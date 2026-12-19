@@ -35,11 +35,17 @@ export function drawThrowHud(
   ctx,
   g,
   st,
-  { alpha = 1, mono = false, width = Infinity, keepOff = null } = {},
+  {
+    alpha = 1,
+    mono = false,
+    width = Infinity,
+    keepOff = null,
+    railTop = null,
+  } = {},
 ) {
   const t = hudTune;
   const x = g.chanX + g.chanW / 2;
-  const top = armY(g, Math.min(180, (st.releaseHi ?? 90) + 50));
+  const top = armY(g, railTop ?? Math.min(180, (st.releaseHi ?? 90) + 50));
   const bottom = armY(
     g,
     -Math.min(180, Math.max(st.powerHi ?? 120, st.back ?? 0) + 20),

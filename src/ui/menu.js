@@ -152,6 +152,24 @@ export class Menu {
         "data-default": true,
         "data-test": "menu-back",
       });
+      // In play the two sticks and the D-pad are busy. The menu also
+      // reaches the pitch buttons that otherwise need a pointer.
+      if (document.documentElement?.dataset?.input) {
+        for (const control of this.root.querySelectorAll(
+          ".tray-pair button, [data-test=reset], .emote-btn, [data-test=cpu-speed]",
+        )) {
+          if (!control.getClientRects().length || control.disabled) continue;
+          const label =
+            control.getAttribute("aria-label") || control.textContent;
+          grid.push(
+            button(
+              label,
+              act(() => control.click()),
+              "menu-row",
+            ),
+          );
+        }
+      }
       const rows = [
         h("h2.display", "Menu"),
         back,

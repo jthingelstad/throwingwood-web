@@ -434,7 +434,7 @@ export class Cards {
   // { kicker, title, text, actions: [[label, fn, kind?]], test }
   // A kept match against the computer (src/game/solo-save.js): RESUME (go) and NEW
   // MATCH. words: RESUME_WORDS; sceneName the scene's shown name.
-  resume(save, words, sceneName, { resume, fresh }) {
+  resume(save, words, sceneName, { resume, fresh, home }) {
     let close;
     const el = h(
       "div.card.resume-card",
@@ -453,7 +453,14 @@ export class Cards {
         }),
       ),
     );
-    close = this.show(el);
+    // Leaving this question keeps the saved game intact.
+    const back = (e) => {
+      if (e.key === "Escape") home?.();
+    };
+    window.addEventListener("keydown", back);
+    close = this.show(el, null, {
+      onClose: () => window.removeEventListener("keydown", back),
+    });
     return close;
   }
 
@@ -787,6 +794,20 @@ function raisePanel(n, game) {
       { disabled: e.ok === false, "data-test": `end-${i + 1}` },
     ),
   );
+  // The same choice as a tap on another lying kubb, without a pointer.
+  if (n.lying?.length > 1) {
+    const index = n.lying.findIndex((e) => e.id === n.kubb);
+    ends.push(
+      button(
+        "NEXT KUBB",
+        () => {
+          game.pickRaiseKubb(n.lying[(index + 1) % n.lying.length].id);
+        },
+        "small raise-pick",
+        { "data-test": "raise-pick" },
+      ),
+    );
+  }
   return h(
     "div.panel",
     { "data-test": "raise" },

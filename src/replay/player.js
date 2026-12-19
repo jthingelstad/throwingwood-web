@@ -432,11 +432,13 @@ export class ReplayPlayer {
         "div.replay-controls",
         button("BACK", () => this.back(), "small", {
           "data-test": "replay-back",
+          "data-step": "previous",
           title: "The start of the previous turn",
         }),
         this.playBtn,
         button("NEXT THROW", () => this.next(), "small", {
           "data-test": "replay-next",
+          "data-step": "next",
         }),
         h("span.replay-speeds", this.speedBtns),
         this.viewBtn,

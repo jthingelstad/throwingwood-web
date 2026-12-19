@@ -37,6 +37,7 @@ export class GameLoop {
       );
       this.lastT = now;
       try {
+        this.poll?.();
         this.game.tick(dt, now);
       } catch (err) {
         this.stop();

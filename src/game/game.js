@@ -1351,6 +1351,11 @@ export class Game {
     return v;
   }
 
+  pickRaiseKubb(id) {
+    this.raiseKubb = id;
+    this.cards?.clearPanel?.();
+  }
+
   turnRaiseView() {
     this.raiseFromThrower = !this.raiseFromThrower;
     this.raiseHint = null;
@@ -1629,8 +1634,10 @@ export class Game {
       this.applySlide();
       this.applyStand();
       input.plan = this.planWanted();
-      const m = this.keyAxes("ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp");
-      const w = this.keyAxes("KeyA", "KeyD", "KeyS", "KeyW");
+      const m =
+        this.padAim ??
+        this.keyAxes("ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp");
+      const w = this.padStand ?? this.keyAxes("KeyA", "KeyD", "KeyS", "KeyW");
       if (m.dx || m.dy) input.move = m;
       if (w.dx || w.dy) input.walk = w;
     }
@@ -2826,7 +2833,7 @@ export class Game {
     const stroke = this.timedSwing;
     const now = performance.now() / 1000;
     if (stroke) {
-      if (timedLate(stroke, now)) {
+      if (timedLate(stroke, now - (stroke.lag ?? 0))) {
         this.timedLast = {
           words: timedWords({ why: timedLateWhy(stroke) }),
           letDown: true,
@@ -3925,8 +3932,7 @@ export class Game {
         ) {
           const id = this.otherLyingAt(x, y);
           if (id) {
-            this.raiseKubb = id;
-            this.cards?.clearPanel?.();
+            this.pickRaiseKubb(id);
             g = this.raiseShape();
           }
         }
@@ -4237,12 +4243,15 @@ export class Game {
   // one press is THROW, then POWER and RELEASE, as Space is, at time t (s). The bar
   // comes up at its home, clear of the finger on the button. False when it took
   // nothing (not this player's throw, a card or the menu over the pitch).
-  throwButton(t) {
+  throwButton(t, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
     if (this.out?.aim?.watching) return false;
     const stroke = this.timedSwing;
     if (stroke) {
+      // Only the two taps judged against the picture are corrected.
+      t -= lag;
+      stroke.lag = lag;
       this.timedSwing = null;
       if (stroke.phase === "descent") this.timedPowerTap(stroke, t);
       else this.timedTap(stroke, t);
@@ -4251,7 +4260,7 @@ export class Game {
     if (this.ptr) return false;
     this.aimInput();
     this.nudge.input();
-    this.startDescent(t);
+    if (this.startDescent(t) && lag) this.timedSwing.lag = lag;
     return true;
   }
 

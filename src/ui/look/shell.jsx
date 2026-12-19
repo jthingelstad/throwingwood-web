@@ -332,7 +332,7 @@ export function mountShell(
       const loc = globalThis.location;
       const url = `${loc.pathname}${loc.search}${hash}`;
       if (here() === hash) return;
-      if (push) history.pushState(null, "", url);
+      if (push) history.pushState({ gameTab: true }, "", url);
       else history.replaceState(null, "", url);
     } catch {
       /* no history: the tab still shows */
