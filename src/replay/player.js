@@ -402,6 +402,7 @@ export class ReplayPlayer {
     );
     this.playBtn = button("PAUSE", () => this.toggle(), "small", {
       "data-test": "replay-play",
+      "data-default": true,
       "aria-pressed": "true",
     });
     this.speedBtns = replayTune.speeds.map((x) =>
@@ -536,7 +537,7 @@ export class ReplayPlayer {
   }
 
   key(e) {
-    if (this.game.modal || e.repeat) return;
+    if (this.game.modal || this.game.cards?.open || e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLInputElement) return;
     if (e.code === "KeyV") this.toggleView();

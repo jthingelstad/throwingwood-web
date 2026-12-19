@@ -1,7 +1,7 @@
 // The current sheet owns navigation, including when it lives inside the
 // dialog that opened it (a lobby seat, for instance). Never tab through it.
 const layers =
-  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .replay-bar";
+  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings";
 const controls =
   "button, a[href], input, textarea, select, [role=button], [role=slider], [tabindex]";
 const tabs = ".lk-tab, .lk-wtab";
@@ -23,6 +23,12 @@ export function focusLayer(ui, game) {
   for (let i = sheets.length - 1; i >= 0; i--)
     if (shown(sheets[i])) return sheets[i];
   if (!game) return ui;
+  // The replay bar lives after the card layer in the DOM. Its winner
+  // card and any open sheet still take precedence.
+  if (game.driver) {
+    const replay = ui.querySelector(".replay-bar");
+    if (shown(replay)) return replay;
+  }
   const panel = ui.querySelector(".panel-host .panel");
   return shown(panel) ? panel : null;
 }
