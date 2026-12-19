@@ -75,6 +75,7 @@ if (part === "browser") {
     "--test-concurrency=2",
     "tests/game/badges-client.test.mjs",
     "tests/game/home-client.test.mjs",
+    "tests/game/controllers-client.test.mjs",
     "tests/game/browser-smoke.test.mjs",
     "tests/game/share-client.test.mjs",
     "tests/game/offline-client.test.mjs",
