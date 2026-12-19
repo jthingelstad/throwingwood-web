@@ -155,6 +155,8 @@ function api({
             : json(route, 401, { error: "signed-out" });
         if (path === "pitches/list")
           return json(route, 200, { pitches: [], next: null, total: 0 });
+        if (path === "account/news")
+          return json(route, 200, { news: [], balance: 0 });
         if (path === "account/games") {
           if (gamesFail > 0) {
             gamesFail -= 1;
