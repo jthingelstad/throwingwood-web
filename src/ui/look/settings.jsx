@@ -1,3 +1,4 @@
+import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 // Settings over the tabs (the canvas's GSettings board; web 3.1.3), opened by the gear
 // in the top bar for every player and by You's "Settings and account". The round back
 // button and "Settings" on the sky, then white sections of rows, each its label, its
@@ -204,6 +205,11 @@ export function Settings({ dev, model, release, onBack }) {
           {row(rows.sound)}
           {rows.haptics ? row(rows.haptics) : null}
           {row(rows.side)}
+          <Row
+            label={CHECK_LABEL}
+            test="controller-check"
+            onClick={() => showCheck()}
+          />
         </Section>
         <Section title={T.games} test="settings-games">
           {row(rows.throw)}

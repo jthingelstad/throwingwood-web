@@ -378,6 +378,31 @@ In the Tournament scene each tick also posts the match clock to the neighbours' 
 never waited on, and plays the other pitches' sounds that are due
 (`Game.neighbourSounds`; docs/SCENES.md "The Tournament's live neighbours").
 
+## Controllers
+
+The action list and bindings live in the workstream's `INPUTS.md`. The web table is
+`src/game/inputs.js`. It reads standard Gamepad positions, keeps edges and directional
+repeat per pad and names the glyphs by device family. `game-input.js` polls once at the
+start of a visible game frame, before the meter can expire. Pages without a running game
+use their own animation frame. A card takes focus over the screen under it
+(`src/ui/game-focus.js`). A pointer clears the extra legends. Only the last input family
+crosses a page change in this tab.
+
+The sticks enter the same movement and walk inputs as keys. Stepping across the visible
+targets calls `setTarget`, and plan changes go through `planStep`. A throw uses
+`Game.throwButton` and the same `timed.js` stroke as the keyboard and the pitch.
+An advancing `Gamepad.timestamp` on the page's clock dates the press. With a missing,
+unchanged, future or stale timestamp the best available time is when the pad was read.
+A press and release entirely between polls cannot be recovered. Even a valid timestamp
+can belong to a more recent change on the same pad.
+
+**Check the controller** in Settings runs the TV's eight sweeps (`CouchThrow.swift`,
+`LatencyCheck`), also offered before the first controller throw. `src/game/latency.js`
+keeps one tap within 400 ms of each mark and takes the median of the last six accepted
+offsets, clamped to 0–250 ms. Fewer than six leave the old value alone. The offer and
+correction stay in this browser's local preferences. Only controller POWER and RELEASE
+subtract that delay. The check never changes the touch, mouse or keyboard clock.
+
 ## The throw
 
 **The timed backswing since web 3.1.2** (Jamie, 2026-12-14: the ring swings down on its

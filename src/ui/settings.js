@@ -1,3 +1,4 @@
+import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 // The device's settings, in one place (the owner's settings sheet, 2026-11-20):
 // your name (a generated one, picked with the name row: src/ui/name-row.js), the
 // throw's level and side, and the sound. Each is kept on
@@ -470,6 +471,9 @@ export function settingsCard(
         SETTINGS_TEXT.device,
       ),
       ...rows,
+      button(CHECK_LABEL, () => showCheck(), "wide", {
+        "data-test": "controller-check",
+      }),
     );
     const body = [
       h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),

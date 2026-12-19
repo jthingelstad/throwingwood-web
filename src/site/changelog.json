@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.20",
+    "date": "2026-12-19",
+    "engine": "3.2.0",
+    "notes": [
+      "Play with a controller or just the keyboard. Check the controller in Settings to line up your taps with the throw."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.19",
     "date": "2026-12-19",
     "engine": "3.2.0",

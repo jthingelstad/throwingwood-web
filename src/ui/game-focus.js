@@ -1,0 +1,195 @@
+// The current sheet owns navigation, including when it lives inside the
+// dialog that opened it (a lobby seat, for instance). Never tab through it.
+const layers =
+  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .replay-bar";
+const controls =
+  "button, a[href], input, textarea, select, [role=button], [role=slider], [tabindex]";
+const tabs = ".lk-tab, .lk-wtab";
+
+export const shown = (el) =>
+  !!el &&
+  !el.closest("[hidden], [inert]") &&
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility !== "hidden";
+const enabled = (el) =>
+  !el.matches(":disabled,[aria-disabled=true]") && shown(el);
+export const typing = (el) =>
+  el.matches("input,textarea,select,[contenteditable=true]");
+
+export function focusLayer(ui, game) {
+  const intro = document.querySelector("dialog.opening[open]");
+  if (intro) return intro;
+  const sheets = ui.querySelectorAll(layers);
+  for (let i = sheets.length - 1; i >= 0; i--)
+    if (shown(sheets[i])) return sheets[i];
+  if (!game) return ui;
+  const panel = ui.querySelector(".panel-host .panel");
+  return shown(panel) ? panel : null;
+}
+
+function places(layer, tab = false) {
+  return [...layer.querySelectorAll(controls)].filter(
+    (el) =>
+      (el.tabIndex >= 0 || (!tab && el.matches(".tile,[role=radio]"))) &&
+      enabled(el),
+  );
+}
+function focus(el) {
+  if (!el) return;
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({
+    block: "nearest",
+    inline: "nearest",
+    behavior: "instant",
+  });
+}
+
+export function takeFocus(layer) {
+  const at = document.activeElement;
+  if (layer.contains(at) && at !== layer && enabled(at)) return at;
+  const all = places(layer, true);
+  const first =
+    all.find((e) => e.hasAttribute("data-default")) ??
+    all.find((e) =>
+      e.matches(
+        ".lk-backyard .lk-big, .lk-choice[aria-checked=true], .tile[aria-checked=true]",
+      ),
+    ) ??
+    all.find((e) => e.matches(".lk-on, .go, .lk-big-go")) ??
+    all[0];
+  focus(first);
+  return first;
+}
+
+// Prefer the next control in the same row or column. Rank by edge gap,
+// then by distance across, so a long button can reach a short one below it.
+function neighbor(at, all, action) {
+  const horizontal = action === "left" || action === "right";
+  const forward = action === "down" || action === "right";
+  const [start, end, lo, hi] = horizontal
+    ? ["left", "right", "top", "bottom"]
+    : ["top", "bottom", "left", "right"];
+  const a = at.getBoundingClientRect();
+  let best,
+    score = Infinity;
+  for (const el of all) {
+    if (el === at) continue;
+    const b = el.getBoundingClientRect();
+    const gap = forward ? b[start] - a[end] : a[start] - b[end];
+    if (gap < -3) continue;
+    const cross = Math.max(0, b[lo] - a[hi], a[lo] - b[hi]);
+    const center = Math.abs((b[lo] + b[hi] - a[lo] - a[hi]) / 2);
+    const weight = gap + cross * 3 + center * 0.2;
+    if (weight < score) {
+      best = el;
+      score = weight;
+    }
+  }
+  return best;
+}
+
+function cycle(all, at, step) {
+  return all[(all.indexOf(at) + step + all.length) % all.length];
+}
+
+export function navigate(layer, action) {
+  const at = takeFocus(layer);
+  if (!at) return;
+  if (
+    (action === "next" || action === "previous") &&
+    layer.querySelector("[data-step]")
+  ) {
+    layer.querySelector(`[data-step="${action}"]`)?.click();
+    return;
+  }
+  if (action === "select") {
+    if (!typing(at) || at.type === "checkbox" || at.type === "radio")
+      at.click();
+    return;
+  }
+  const page = action === "next" || action === "previous";
+  const tab = action === "tab" || action === "reverse";
+  if (page || tab) {
+    const step = action === "previous" || action === "reverse" ? -1 : 1;
+    const bar = page ? [...layer.querySelectorAll(tabs)].filter(enabled) : [];
+    if (bar.length) {
+      const next = cycle(
+        bar,
+        bar.find((t) => t.classList.contains("lk-on")),
+        step,
+      );
+      focus(next);
+      next.click();
+    } else focus(cycle(places(layer, true), at, step));
+    return;
+  }
+  // A segmented choice already has a keyboard action that picks and
+  // restores the focus on redraw. Up/down still leave the row.
+  if (at.matches(".seg-btn") && (action === "left" || action === "right")) {
+    const key = action === "left" ? "ArrowLeft" : "ArrowRight";
+    at.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key,
+        code: key,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    return;
+  }
+  const next = neighbor(at, places(layer), action);
+  if (next) focus(next);
+  else if (action === "down" || action === "up") {
+    const scroller =
+      layer.querySelector(".lk-page-main,.lk-card,.card") ?? layer;
+    scroller.scrollBy({ top: action === "down" ? 100 : -100 });
+  }
+}
+
+// Use each screen's own back action. A sheet with its own Escape handler
+// gets the event at its focused control. No blind history.back() on a pitch.
+export function goBack(layer, ui) {
+  if (layer.matches(".opening")) {
+    layer.click();
+    return true;
+  }
+  const back = [
+    ...layer.querySelectorAll(
+      [
+        ".games-back",
+        ".lk-close",
+        ".by-back",
+        ".welcome-back",
+        "[data-pick-more-close]",
+        ".end-home",
+        "[data-test=settings-back]",
+        "[data-test=locker-back]",
+        "[data-test=lobby-home]",
+        "[data-test=make-pitch-cancel]",
+        "[data-test=replay-close]",
+        "[data-test=replay-back-to-pitch]",
+        "[data-test=tag-page-home]",
+        "[data-test=winner-home]",
+        "[data-test=signin-page-home]",
+        "[data-test=tv-page-home]",
+      ].join(","),
+    ),
+  ].find(enabled);
+  if (back) {
+    back.click();
+    return true;
+  }
+  if (layer === ui) {
+    // Only follow entries this Home pushed. A direct link never goes
+    // back to an unrelated page or to a previous match.
+    if (history.state?.gameTab) {
+      history.back();
+      return true;
+    }
+    const play = [...layer.querySelectorAll('[data-tab="play"]')].find(shown);
+    if (shown(play) && !play.classList.contains("lk-on")) play.click();
+    focus(layer.querySelector(".lk-backyard .lk-big"));
+    return true;
+  }
+  return false;
+}

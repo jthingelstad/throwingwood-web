@@ -27,6 +27,7 @@ import { bot, botLevelOf, botName } from "./ui/bot-words.js";
 import { readConfig, pitchCode, homeOf } from "./site/config.js";
 import { Engine } from "./engine/index.js";
 import { makeRegistry, majorMinor } from "./engine/registry.js";
+import { gameInput } from "./game/game-input.js";
 import { Game } from "./game/game.js";
 import { errorDetailOf } from "./game/error-game.js";
 import { crumb, setDetail } from "./net/crumbs.js";
@@ -201,6 +202,7 @@ else {
     .catch(() => {});
 }
 const ui = document.getElementById("ui");
+const attachInput = config.mode !== "embed" ? gameInput(ui) : null;
 const canvas = document.getElementById("pitch");
 const params = new URLSearchParams(location.search);
 const watching = params.get("watch") === "1";
@@ -1121,6 +1123,7 @@ async function boot() {
   game.onError = fail;
   // closing the tab mid-match asks first (src/game/leave-guard.js)
   guardLeave(() => inPlay(game));
+  attachInput(game);
   const howto = (onDone) => showHowto(ui, game, onDone);
   const code = pitchCode();
   const mode =
@@ -1873,6 +1876,7 @@ function startSolo(
     if (save.over) return resume(save);
     game.newPractice({ ...sceneOpt(save.scene) });
     cards.resume(save, RESUME_WORDS, sceneName(save.scene) ?? null, {
+      home,
       resume: () => resume(save),
       fresh: async () => {
         if (await own(save.id)) {

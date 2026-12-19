@@ -189,13 +189,14 @@ export function showHowto(root, game = null, onDone = null) {
     "data-test": "howto-picture",
   });
   const title = h("h3.display");
-  const text = h("p");
+  const text = h("p", { class: "howto-instructions" });
   const count = h("p.kicker");
   const next = button("NEXT", () => go(i + 1), "go", {
     "data-default": true,
     "data-test": "howto-next",
+    "data-step": "next",
   });
-  const back = button("BACK", () => go(i - 1));
+  const back = button("BACK", () => go(i - 1), "", { "data-step": "previous" });
   const card = h(
     "div.card.howto",
     {
@@ -205,7 +206,17 @@ export function showHowto(root, game = null, onDone = null) {
       "aria-label": "How to throw",
     },
     h("h2.display", "How to throw"),
-    h("div.howto-body", canvas, h("div", count, title, text)),
+    h(
+      "div.howto-body",
+      canvas,
+      h(
+        "div",
+        count,
+        title,
+        text,
+        h("p.howto-buttons", { "aria-hidden": "true" }),
+      ),
+    ),
     h(
       "div.row.howto-row",
       button("CLOSE", () => done(), "quiet", { "data-test": "howto-close" }),
@@ -249,6 +260,7 @@ export function showHowto(root, game = null, onDone = null) {
     i = Math.max(0, Math.min(STEPS.length - 1, n));
     if (n >= STEPS.length) return done();
     t0 = performance.now();
+    card.dataset.stepIndex = String(i);
     count.textContent = `${i + 1} OF ${STEPS.length}`;
     const words = touch ? STEPS[i].touch : STEPS[i].mouse;
     title.textContent = words[0];

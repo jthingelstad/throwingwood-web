@@ -2660,7 +2660,17 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   background: var(--ink);
   color: var(--paper);
 }
-.panel .raise-end:not(:focus-visible) {
+#ui .panel .raise-pick,
+:root[data-input]
+  #ui
+  .panel
+  :is([data-test="raise-text"], [data-test="punish"] .panel-text) {
+  display: none;
+}
+:root[data-input] #ui .panel .raise-pick {
+  display: inline-flex;
+}
+:root:not([data-input]) .panel .raise-end:not(:focus-visible) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -4089,6 +4099,7 @@ body.home
   > :not(
     .pick,
     .lk-shell,
+    .pad-check,
     .account-scrim,
     .name-scrim,
     .join-scrim,
@@ -10462,4 +10473,185 @@ button.lb-row {
   .lb .lk-card {
     max-width: 440px;
   }
+}
+
+/* Keyboard and controller focus, including browsers that only show
+   :focus-visible after a key. Keep the ink rim clear of the hard shadow. */
+:root[data-input] #ui :focus:where(:not(.meter-proxy, .seg-btn)),
+:root[data-input] #ui .seg:focus-within,
+:root[data-input] #ui .look-hint.act {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  scroll-margin: 14px;
+}
+/* A stack clips its rows at the outer edge. Keep all four sides in view. */
+:root[data-input] #ui .lk-set-row:focus {
+  outline-offset: -4px;
+}
+:root[data-input] #ui .seg-btn:focus {
+  outline: none;
+}
+.focus-glyph,
+:root[data-input]
+  #ui
+  :is(.look-hint.act, .menu-btn, .cpu-skip, button.skip-btn)::before {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  color: var(--paper);
+  background: var(--ink);
+  font: 800 16px/1 var(--sans, sans-serif);
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+.focus-glyph {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+}
+.focus-glyph[hidden] {
+  display: none;
+}
+:root[data-input] #ui .look-hint.act:not([hidden]) {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+:root[data-input] #ui :is(.look-hint.act, .cpu-skip, button.skip-btn)::before {
+  content: var(--key-throw);
+}
+:root[data-input] #ui .menu-btn::before {
+  content: var(--key-menu);
+  position: absolute;
+  transform: translate(20px, -19px);
+}
+:root[data-input="keys"] .focus-glyph,
+:root[data-input="keys"]
+  #ui
+  :is(.look-hint.act, .menu-btn, .cpu-skip, button.skip-btn)::before {
+  border-radius: 6px;
+  font-size: 14px;
+}
+:root[data-input]:not([data-input="keys"])[data-plan="side"] #ui .plate-side,
+:root[data-input]:not([data-input="keys"]):not([data-plan="side"])
+  #ui
+  .plate-arc {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+#ui .pad-check {
+  z-index: 40;
+}
+.pad-check .card {
+  max-width: 390px;
+  text-align: center;
+}
+.pad-check .row {
+  justify-content: space-between;
+}
+.check-meter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #275e40;
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  margin-block: 14px;
+  font: 900 22px var(--display);
+}
+.check-meter canvas {
+  height: min(300px, 44vh);
+  width: auto;
+}
+
+:root[data-input] #ui .lk-wtab:focus {
+  outline-color: var(--marigold);
+}
+:root[data-input] .lk-pill {
+  position: relative;
+}
+:root[data-input] .lk-pill::before,
+:root[data-input] .lk-pill::after {
+  position: absolute;
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 var(--ink);
+  padding: 3px 7px;
+}
+:root[data-input] .lk-pill::before {
+  content: var(--key-previous);
+  right: calc(100% + 10px);
+}
+:root[data-input] .lk-pill::after {
+  content: var(--key-next);
+  left: calc(100% + 10px);
+}
+
+/* On a wide pitch there is space beside the score for the camera key. */
+@media (min-width: 1100px) {
+  :root[data-input].look-rail #ui .rail-menu:not(:empty)::after {
+    content: var(--key-view) "  VIEW";
+    position: absolute;
+    margin-left: 70px;
+    align-self: center;
+    background: var(--paper);
+    color: var(--ink);
+    font: 800 15px var(--sans, sans-serif);
+    white-space: pre;
+    padding: 4px 10px;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+  }
+}
+:root[data-input]
+  #ui
+  :is([data-test="menu-back"], .by-back, .end-home)::before {
+  content: var(--key-back);
+  display: inline-grid;
+  place-items: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  margin-right: 8px;
+  font: 800 15px var(--sans, sans-serif);
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 14px;
+}
+:root[data-input="keys"]
+  #ui
+  :is([data-test="menu-back"], .by-back, .end-home)::before {
+  border-radius: 4px;
+}
+/* Short legends in the guide follow the last input too. */
+.howto-buttons {
+  display: none;
+}
+:root[data-input]:not([data-input="keys"]) .howto-instructions {
+  display: none;
+}
+:root[data-input]:not([data-input="keys"]) .howto-buttons {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+}
+.howto-buttons::before {
+  content: var(--key-throw) "  /  " var(--key-trigger);
+}
+[data-step-index="3"] .howto-buttons::before {
+  content: var(--key-aim) "  AIM  ·  " var(--key-stand) "  STAND";
 }
