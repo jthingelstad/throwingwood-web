@@ -121,7 +121,11 @@ export function gameInput(ui) {
       if (layer === ui) return;
       navigate(layer, e.shiftKey ? "reverse" : "tab");
     } else if (!action || typing(e.target)) return;
-    else if (action === "select") {
+    else if (layer.matches(".replay-bar") && e.code === "Space") {
+      // Always use the replay's playback action. Suppress the focused
+      // button's native click and the game's Space-to-skip for this press.
+      if (!e.repeat) layer.querySelector("[data-test=replay-play]")?.click();
+    } else if (action === "select") {
       if (e.repeat && checking()) {
         e.preventDefault();
         return;
@@ -248,7 +252,7 @@ export function gameInput(ui) {
       return;
     }
     if (action === "menu") {
-      if (layer && !layer.matches(".end-scrim,.panel"))
+      if (layer && !layer.matches(".end-scrim,.panel,.replay-bar"))
         layer
           .querySelector("[data-test=lobby-menu], [data-test=home-settings]")
           ?.click();

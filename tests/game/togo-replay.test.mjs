@@ -142,6 +142,21 @@ browserTest(
       await lobbyMenu(page, "lobby-games");
       await page.click("[data-test=pitch-game-watch]");
       await page.waitForSelector("[data-test=replay-bar]");
+      // Space belongs to playback even with the page or BACK focused.
+      // Enter and the pad's Select still activate the focused control.
+      const play = page.locator("[data-test=replay-play]");
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.press("Space");
+      assert.equal(await play.getAttribute("aria-pressed"), "false");
+      await page.locator("[data-test=replay-back]").evaluate((button) => {
+        button.addEventListener("click", () => {
+          button.dataset.rewound = "yes";
+        });
+        button.focus();
+      });
+      await page.keyboard.press("Space");
+      assert.equal(await play.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("[data-rewound]").count(), 0);
       // the batons to go play back together, and the flag says who goes first
       await page.waitForFunction(
         () =>
@@ -167,6 +182,11 @@ browserTest(
         true,
         "played to its end",
       );
+      await page.waitForSelector("[data-test=watch-replay]:focus", {
+        timeout: 5000,
+      });
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("[data-test=lobby]");
       assert.deepEqual(page.errors, []);
     } finally {
       await ctx.close();
