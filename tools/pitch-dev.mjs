@@ -211,6 +211,12 @@ export async function startPitchServer({
         cookie: { name: "tw_session", secure: false },
         cardKey: async () => LOCAL_CARD_KEY,
         webPushKey,
+        // a device no longer in use (API.md "The device in use"): told to its pitch here
+        // at once, as the Worker's POST /release tells the Durable Object
+        release: async ({ pitch, acct, d, u }) => {
+          const p = live.get(pitch);
+          if (p) event(p, { type: "release", acct, d, u });
+        },
         // the mailed link opens the page (the preview), not this api
         signinOrigin: signinOrigin ?? "http://127.0.0.1:4322",
       }

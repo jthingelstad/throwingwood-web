@@ -109,6 +109,17 @@ const tagOf = (t) => (typeof t === "string" && TAG.test(t) ? t : null);
 // it, to the api.
 export const CARD_CHANNELS = ["testflight", "play-beta"];
 const channelOf = (c) => (CARD_CHANNELS.includes(c) ? c : null);
+
+// The device the card was made for (`d`, server 40; backend/api/API.md "The device in
+// use"): 16 hex characters the api derives from the session, so a pitch told that a
+// device is no longer in use knows its members. Never shown; one of another shape is
+// left off.
+const DEVICE = /^[0-9a-f]{16}$/;
+const deviceOf = (d) => (typeof d === "string" && DEVICE.test(d) ? d : null);
+// and the account's move number when it was made (`u`): one more each time the account
+// moves to another device; a pitch told of a move refuses the earlier device's cards
+// with a lower one. A whole number; anything else is left off.
+const moveOf = (u) => (Number.isSafeInteger(u) && u >= 0 ? u : null);
 // A card's owned emotes (`e`), checked: base64url of at most CARD.emoteBytes bytes (""
 // owns none beyond the free ones), or null (left off the card).
 const emotesOf = (e) => {
@@ -341,6 +352,8 @@ function cardOf(json) {
   const t = tagOf(c.t);
   const e = emotesOf(c.e);
   const ch = channelOf(c.ch);
+  const d = deviceOf(c.d);
+  const u = moveOf(c.u);
   return {
     acct: c.acct,
     name: c.name,
@@ -353,6 +366,8 @@ function cardOf(json) {
     ...(t ? { t } : {}),
     ...(e !== null ? { e } : {}),
     ...(ch ? { ch } : {}),
+    ...(d ? { d } : {}),
+    ...(u !== null ? { u } : {}),
     iat: c.iat,
     exp: c.exp,
   };
@@ -360,7 +375,7 @@ function cardOf(json) {
 
 // The token for a card (the api's side; `mac(key, text)` may be node:crypto's, which
 // must give the same 32 bytes as hmacSha256). `card` is { acct, name, king, country,
-// city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, iat, exp }, times in seconds.
+// city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, d?, u?, iat, exp }, times in seconds.
 export function signCard(card, key, mac = hmacSha256) {
   const body = {
     v: CARD.version,
@@ -377,6 +392,8 @@ export function signCard(card, key, mac = hmacSha256) {
     ...(tagOf(card.t) ? { t: card.t } : {}),
     ...(emotesOf(card.e) !== null ? { e: card.e } : {}),
     ...(channelOf(card.ch) ? { ch: card.ch } : {}),
+    ...(deviceOf(card.d) ? { d: card.d } : {}),
+    ...(moveOf(card.u) !== null ? { u: card.u } : {}),
     iat: card.iat,
     exp: card.exp,
   };

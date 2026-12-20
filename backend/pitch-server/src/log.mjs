@@ -15,6 +15,7 @@ export const LOG_EVENTS = Object.freeze({
   wipe: "log", // a pitch was wiped, idle or by the dev op: { pitch }
   abandoned: "log", // a running match nobody of it was on, ended by the pitch: { pitch, n, seq }
   "own-away": "log", // a player back on another device, its own away member gave up its place: { pitch }
+  release: "log", // the api said a device is no longer in use, and its pitch was told (server 42): {}
   refused: "log", // a connection refused, by the Worker or the pitch: { status, why }
   "push-recovered": "log", // a push got through after failing: { pitch, k, topic, tries }
   "push-failed": "warn", // a push was not taken: { pitch, k, topic, status, tries }

@@ -18,6 +18,7 @@ modules, so each client can test its copy against them.
   file. A word the client leaves out on purpose is listed in that test with the reason. When
   the client moves to a newer commit, a new or changed word fails its test until the client
   follows.
-- **What it holds today:** the lobby (phase 1). More word lists join it the same way.
+- **What it holds today:** the lobby (phase 1) and `active`, the words of one device in use
+  (`src/ui/active-words.js`, backend/api/API.md "The device in use"). More word lists join it the same way.
 - Nothing in the game reads it, and it changes nothing a player sees: a pull request that
   only writes it needs no version bump.

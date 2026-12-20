@@ -24,7 +24,7 @@
 
 import { NAMES, typedOutline } from "./names.mjs";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
-import { ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
+import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -143,6 +143,9 @@ export const LIMITS = Object.freeze({
   // match's log is 20 to 60 KB; past the budget `log` is null and the client asks again.
   logBytesPerMinute: 16 * 1024 * 1024, // above the biggest log (3000 actions of 4 KB)
   kickedMax: 64, // members the host has taken off, remembered for the pitch's life
+  // devices the api said are no longer in use (server 42, section 5 "release"),
+  // remembered a card's hour and at most this many
+  releasedMax: 64,
   // The PIN (2.1.2, PROTOCOL.md section 4c): wrong tries one place may make before it
   // waits, how long it waits, and how many places' tries the pitch remembers
   pinTries: 5,
@@ -380,6 +383,12 @@ function blank(code, now, opts) {
     // took off: refused a new member for the pitch's life (persisted, at most kickedMax).
     // Never in a frame, a push or a log line.
     kickedPlaces: [],
+    // Devices no longer in use (server 42, PROTOCOL.md section 5 "release"): { acct, d,
+    // u, at } (u: the account's move number then; at: when told, ms). A card of that
+    // device with a lower `u` is refused (persisted, at most releasedMax, each kept
+    // CARD.ttl, by when every such card has run out). Never in a frame, a push or a log
+    // line.
+    released: [],
     // The PIN (PROTOCOL.md section 4c): { salt, hash } of the four digits, never the
     // digits, or null; and each place's wrong tries, { place, n, until, t } (persisted,
     // at most pinPlacesMax). Never in a frame, a push or a log line.
@@ -523,6 +532,7 @@ export function step(st, event) {
   else if (event.type === "pushed" || event.type === "dropped")
     onPushed(cx, event.k);
   else if (event.type === "record") onRecord(cx, event.record);
+  else if (event.type === "release") onRelease(cx, event);
   else if (event.type === "tick") {
     // nothing but what settle does
   } else throw new TypeError(`unknown event ${event.type}`);
@@ -1663,13 +1673,20 @@ function onJoin(cx, conn, c, msg) {
   // checked once the card is read (typedOf), below
   const me = mergeMe(m ? m.me : {}, msg.me, L, undefined);
 
+  // A device no longer in use (server 42, section 5 "release"): a player's join with a
+  // card the api made before another device took the account is refused, with what to
+  // do; an observer's card is not taken (it watches as a guest).
+  const joinCard =
+    rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null
+      ? readCard(msg.card, st.opts.cardKey, now).card
+      : null;
+  const stale = joinCard ? releasedCard(st, joinCard, now) : false;
+  if (stale && role === "player") throw new PitchError("elsewhere", ELSEWHERE);
+
   // Your other device (PROTOCOL.md section 3b): the account's own away members, found
   // before any count, so a full pitch neither refuses the device whose place is here
   // nor gives up someone else's place for it. They go once the join is taken, below.
-  const ownAway =
-    rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null
-      ? ownAwayOf(st, id, role, readCard(msg.card, st.opts.cardKey, now).card)
-      : [];
+  const ownAway = joinCard ? ownAwayOf(st, id, role, joinCard) : [];
   // Nobody waits on a house pitch (PROTOCOL.md "Nobody waits"): a revision 3 player
   // who would wait here goes to the next copy of the house instead, told where.
   const away =
@@ -1760,7 +1777,9 @@ function onJoin(cx, conn, c, msg) {
   // leaves the member with none. A card that does not pass never refuses the join.
   let cardCheck = null;
   if (rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null) {
-    const r = readCard(msg.card, st.opts.cardKey, now);
+    const r = stale
+      ? { card: null, why: "elsewhere" }
+      : readCard(msg.card, st.opts.cardKey, now);
     m.card = r.card
       ? {
           acct: r.card.acct,
@@ -1778,6 +1797,10 @@ function onJoin(cx, conn, c, msg) {
           // the build it was made for (server 37; card.mjs `ch`), read by badgeFacts
           // for the keep push's `beta` and never shown
           ...(r.card.ch ? { ch: r.card.ch } : {}),
+          // the device it was made for (server 42; card.mjs `d`), read by `release`
+          // and never shown
+          ...(r.card.d ? { d: r.card.d } : {}),
+          ...(r.card.u !== undefined ? { u: r.card.u } : {}),
           exp: r.card.exp,
         }
       : null;
@@ -1986,7 +2009,81 @@ const CARD_WHY = Object.freeze({
   expired:
     "Your player card has run out. You are playing as a guest until it is renewed.",
   name: "The name on your player card cannot be used here. You are playing as a guest.",
+  elsewhere:
+    "You are playing on another device. You are watching as a guest here.",
 });
+
+// ---------- a device no longer in use (server 42, PROTOCOL.md section 5 "release") ----------
+
+const ELSEWHERE =
+  "You are playing on another device. Use this one to play here.";
+
+// whether `card` (one that passed) is of a device the api has said is no longer in use,
+// and from before that
+function releasedCard(st, card, now) {
+  if (!card.d) return false;
+  return st.released.some(
+    (r) =>
+      r.acct === card.acct &&
+      r.d === card.d &&
+      (card.u ?? 0) < r.u &&
+      now < r.at + CARD.ttl * 1000,
+  );
+}
+
+// The api says the device `d` of account `acct` stopped being the one in use when the
+// account's move number became `u`: its players here are told `elsewhere` and closed,
+// staying members that are away (a seat in a running match is played as any away
+// player's is, and the device in use may take the place: "Your other device"); its
+// observers keep watching without the card. Its cards with a lower `u` are refused from
+// now.
+function onRelease(cx, { acct, d, u }) {
+  const { st, now } = cx;
+  if (typeof acct !== "string" || typeof d !== "string") return;
+  if (!Number.isSafeInteger(u)) return;
+  st.released = st.released.filter(
+    (r) => !(r.acct === acct && r.d === d) && now < r.at + CARD.ttl * 1000,
+  );
+  st.released.push({ acct, d, u, at: now });
+  if (st.released.length > st.opts.limits.releasedMax) st.released.shift();
+  cx.dirty.pitch = true;
+  for (const [id, m] of st.members) {
+    if (!m.card || !releasedCard(st, m.card, now)) continue;
+    if (m.role === "observer") {
+      delete m.card;
+      cx.dirty.members = true;
+      if (m.conn) send(cx, m.conn, err("elsewhere", ELSEWHERE));
+      const t = stamp(cx);
+      sendViews(cx, joinedConns(st), true, (r) => ({
+        t: "member",
+        member: memberView(st, id, m, r),
+        host: st.host,
+        ...t,
+      }));
+      continue;
+    }
+    if (!m.conn) continue;
+    const conn = m.conn;
+    send(cx, conn, err("elsewhere", ELSEWHERE));
+    const c = st.conns.get(conn);
+    if (c) c.member = null;
+    cx.out.push({ kind: "attach", conn, member: null, role: null });
+    cx.out.push({ kind: "close", conn, code: 4003, reason: "elsewhere" });
+    // away from here on, as if its connection had gone
+    m.conn = null;
+    m.since = now;
+    if (id === st.host) st.hostAway = now;
+    markGone(cx);
+    cx.dirty.members = true;
+    const t = stamp(cx);
+    sendViews(cx, joinedConns(st), Boolean(m.card), (r) => ({
+      t: "member",
+      member: memberView(st, id, m, r),
+      host: st.host,
+      ...t,
+    }));
+  }
+}
 
 // ---------- the PIN (PROTOCOL.md section 4c) ----------
 
@@ -3666,6 +3763,7 @@ const pitchRecord = (st) => ({
   kicked: st.kicked,
   retired: st.retired,
   kickedPlaces: st.kickedPlaces,
+  ...(st.released.length ? { released: st.released } : {}),
   ...(st.pin ? { pin: st.pin } : {}),
   ...(st.pinTries.length ? { pinTries: st.pinTries } : {}),
   ...(st.record ? { record: st.record } : {}),
@@ -3858,6 +3956,16 @@ export function rebuildPitch({
     kicked: Array.isArray(P.kicked) ? P.kicked : [],
     retired: Array.isArray(P.retired) ? P.retired : [],
     kickedPlaces: Array.isArray(P.kickedPlaces) ? P.kickedPlaces : [],
+    released: Array.isArray(P.released)
+      ? P.released.filter(
+          (r) =>
+            isObject(r) &&
+            typeof r.acct === "string" &&
+            typeof r.d === "string" &&
+            Number.isSafeInteger(r.u) &&
+            Number.isFinite(r.at),
+        )
+      : [],
     pin:
       isObject(P.pin) &&
       typeof P.pin.salt === "string" &&

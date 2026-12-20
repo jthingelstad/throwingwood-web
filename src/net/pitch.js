@@ -16,6 +16,7 @@ import {
   REVISION,
   REVISION_CARDS,
 } from "./pitch-client.js";
+import { ACTIVE_TEXT } from "../ui/active-words.js";
 import {
   cardKeeper,
   cardOf,
@@ -527,12 +528,24 @@ export class Pitch {
         ...(this.fetch ? { fetch: this.fetch } : {}),
       });
       if (this.accounts) {
-        this.cardKeep = cardKeeper({ api: this.finding });
+        // the pitch the cards are for, so playing here keeps this device the one in
+        // use (API.md "The device in use"); a watcher's card never takes it
+        this.cardKeep = cardKeeper({
+          api: this.finding,
+          pitch: this.code,
+          watch: Boolean(this.observe),
+        });
         const token = await Promise.race([
           this.cardKeep.ensure(),
           new Promise((done) => setTimeout(() => done(null), tune.cardWaitMs)),
         ]);
         cardName = cardPayload(token)?.name ?? null;
+        // another device of the account is in use: a player is not joined as a guest,
+        // but told, with USE HERE (a watcher watches as a guest)
+        if (!token && !this.observe && this.cardKeep.elsewhere()) {
+          this.joinFailed(new PitchError("elsewhere", ""));
+          return;
+        }
       }
     }
     // a signed-in player is their card's name on the pitch, typed (3.0) or made; the
@@ -2074,6 +2087,8 @@ export class Pitch {
     // an observer refused for a pitch with nobody on it: a kept match may still be
     // there to watch
     if (code === "no-pitch" && this.observe) return this.nothingToWatch();
+    // another device of the account is in use (API.md "The device in use")
+    if (code === "elsewhere") return this.showElsewhere(reload);
     if (code === "faded")
       return this.showGone(
         err.pitch?.quick || this.record?.quick ? "quick" : "faded",
@@ -2127,6 +2142,36 @@ export class Pitch {
               ["HOME", this.home],
             ],
       test: `join-${code}`,
+    });
+  }
+
+  // Another device of the account is the one in use (Jamie, 2026-12-19; API.md "The
+  // device in use"): this one stays signed in, and USE HERE makes it the one in use,
+  // then joins again.
+  showElsewhere(reload, text = ACTIVE_TEXT.line) {
+    const T = ACTIVE_TEXT;
+    this.cards.notice({
+      kicker: `PITCH ${this.code}`,
+      title: T.title,
+      text,
+      actions: [
+        [
+          T.useHere,
+          async () => {
+            try {
+              await (
+                this.finding ?? findingApi({ base: this.accountUrl })
+              ).useHere();
+              reload();
+            } catch {
+              this.showElsewhere(reload, T.failed);
+            }
+          },
+          "go",
+        ],
+        [T.home, this.home],
+      ],
+      test: "join-elsewhere",
     });
   }
 
@@ -5010,7 +5055,14 @@ export class Pitch {
     }
     if (s === "replaced")
       return this.joinFailed(
-        new PitchError(this.room.kicked ? "kicked" : "replaced", ""),
+        new PitchError(
+          this.room.elsewhere
+            ? "elsewhere"
+            : this.room.kicked
+              ? "kicked"
+              : "replaced",
+          "",
+        ),
       );
     this.renderNet();
     this.renderLobby();

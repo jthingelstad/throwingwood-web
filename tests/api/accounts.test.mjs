@@ -10,7 +10,9 @@ import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import {
   ACCOUNT_LIMITS,
+  ACTIVE_HEADER,
   AVATARS,
+  deviceMark,
   KINGS,
   cityOf,
   emailOf,
@@ -63,6 +65,7 @@ function setup({
   // addresses already on the list (signed up on the website's own form)
   listed = [],
   cardKey = async () => CARD_KEY,
+  release = null,
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -112,6 +115,7 @@ function setup({
       cookie: { name: "__Host-tw_session", secure: true },
       signinOrigin: ORIGIN,
       cardKey,
+      release,
       limits,
     },
   });
@@ -119,7 +123,7 @@ function setup({
   async function call(
     method,
     path,
-    { body, cookie, ip, query = "", app = false } = {},
+    { body, cookie, ip, query = "", app = false, headers = {} } = {},
   ) {
     const res = await api.handle({
       method,
@@ -130,6 +134,7 @@ function setup({
         ...(app ? {} : { origin: ORIGIN }),
         ...(body !== undefined ? { "content-type": "application/json" } : {}),
         ...(cookie ? { cookie } : {}),
+        ...headers,
       },
       body:
         body === undefined
@@ -242,7 +247,8 @@ for (const kind of ["memory", "dynamo"]) {
 
     const me = await s.call("GET", "/account", { cookie: s.cookieOf(v) });
     assert.equal(me.status, 200);
-    assert.deepEqual(me.json, { account: v.json.account });
+    // `here` (API.md "The device in use"): no other device holds the account
+    assert.deepEqual(me.json, { account: v.json.account, here: true });
 
     // the link is good once
     const again = await s.call("POST", "/account/verify", {
@@ -269,11 +275,11 @@ for (const kind of ["memory", "dynamo"]) {
     const second = await s.signIn(" Player@Example.COM ");
     assert.equal(second.res.json.account.id, first.res.json.account.id);
     assert.notEqual(second.cookie, first.cookie);
-    // the newer sign-in is the one that works (one sign-in at a time)
+    // both work: signed in on any number of devices (Jamie, 2026-12-19)
     const status = async (cookie) =>
       (await s.call("GET", "/account", { cookie })).status;
     assert.equal(await status(second.cookie), 200);
-    assert.equal(await status(first.cookie), 401);
+    assert.equal(await status(first.cookie), 200);
     assert.equal(product(s.lines, "account-verify")[1].created, false);
   });
 
@@ -473,14 +479,14 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
-  test(`${kind}: one sign-in at a time; sign out, and sign out everywhere`, async () => {
+  test(`${kind}: signed in on every device; sign out, and sign out everywhere`, async () => {
     const s = setup({ kind });
     const status = async (x, app = false) =>
       (await s.call("GET", "/account", { cookie: x.cookie, app })).status;
     const a = await s.signIn();
     const b = await s.signIn();
-    // signing in on another device signs the first out (the owner, 2026-12-10, "D2")
-    assert.equal(await status(a), 401);
+    // signing in on another device signs nobody out (Jamie, 2026-12-19, replacing D2)
+    assert.equal(await status(a), 200);
     assert.equal(await status(b), 200);
     const out = await s.call("POST", "/account/signout", {
       cookie: b.cookie,
@@ -489,17 +495,22 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(out.status, 204);
     assert.match(out.cookie, /^__Host-tw_session=; .*Max-Age=0/);
     assert.equal(await status(b), 401);
+    assert.equal(await status(a), 200, "signing out one leaves the others");
     const c = await s.signIn();
     await s.call("POST", "/account/signout", {
       cookie: c.cookie,
       body: { everywhere: true },
     });
     assert.equal(await status(c), 401);
+    assert.equal(await status(a), 401, "everywhere ends every session");
+    // a sign-in after it is a new generation's, and works
+    const d = await s.signIn();
+    assert.equal(await status(d), 200);
     // signed out already, or no body: still 204
     assert.equal((await s.call("POST", "/account/signout")).status, 204);
   });
 
-  test(`${kind}: simultaneous sign-ins publish exactly one session`, async () => {
+  test(`${kind}: simultaneous sign-ins both work`, async () => {
     const s = setup({ kind });
     await s.signIn();
     const entered = Promise.withResolvers();
@@ -525,20 +536,30 @@ for (const kind of ["memory", "dynamo"]) {
           (await s.call("GET", "/account", { cookie })).status,
       ),
     );
-    assert.deepEqual(statuses.sort(), [200, 401]);
+    assert.deepEqual(statuses, [200, 200]);
   });
 
-  test(`${kind}: a legacy session lasts until replaced, then stays revoked`, async () => {
+  test(`${kind}: a session from before stays signed in until signed out everywhere`, async () => {
     const s = setup({ kind });
     const a = await s.signIn();
     const pk = `acct#${a.res.json.account.id}`;
-    const active = await s.store.take(pk, "active");
-    const row = await s.store.get(pk, active.primary);
-    delete row.slotted;
+    // a primary session as the rule of 2026-12-10 made it: slotted, named by the
+    // `active` row's primary
+    const sk = (await s.store.query(pk, "session#"))[0].sk;
+    const row = await s.store.get(pk, sk);
+    delete row.multi;
+    delete row.gen;
+    row.slotted = true;
     await s.store.put(row);
+    await s.store.edit(pk, "active", { set: { primary: sk } });
     assert.equal((await s.call("GET", "/account", a)).status, 200);
+    // a new sign-in leaves it
     const b = await s.signIn();
-    await s.call("POST", "/account/signout", b);
+    assert.equal((await s.call("GET", "/account", a)).status, 200);
+    await s.call("POST", "/account/signout", {
+      cookie: b.cookie,
+      body: { everywhere: true },
+    });
     assert.equal((await s.call("GET", "/account", a)).status, 401);
   });
 
@@ -1104,9 +1125,9 @@ for (const kind of ["memory", "dynamo"])
     // another address makes its own
     const other = await s.signIn("someone.else@example.org");
     assert.equal(other.res.json.made, true);
-    // GET account answers the account alone, as before
+    // GET account answers the account and `here`, never `made`
     const me = await s.call("GET", "/account", { cookie: second.cookie });
-    assert.deepEqual(Object.keys(me.json), ["account"]);
+    assert.deepEqual(Object.keys(me.json), ["account", "here"]);
   });
 
 test("the nine kings are the engine's scenes", () => {
@@ -1388,7 +1409,10 @@ for (const kind of ["memory", "dynamo"])
       iat: T0 / 1000,
       exp: T0 / 1000 + CARD.ttl,
       t: res.json.account.tag, // the player's tag (API.md "Tags")
+      d: read.card.d, // the device (API.md "The device in use")
+      u: 0, // the account's move number: nobody has held it yet (an app's call)
     });
+    assert.match(read.card.d, /^[0-9a-f]{16}$/);
     const payload = JSON.parse(
       Buffer.from(ok.json.card.split(".")[1], "base64url").toString(),
     );
@@ -1444,7 +1468,10 @@ for (const kind of ["memory", "dynamo"])
       iat: T0 / 1000,
       exp: T0 / 1000 + CARD.ttl,
       t: res.json.account.tag, // the player's tag (API.md "Tags")
+      d: read.card.d, // the device (API.md "The device in use")
+      u: 0, // the account's move number: nobody has held it yet (an app's call)
     });
+    assert.match(read.card.d, /^[0-9a-f]{16}$/);
     assert.equal(
       readCard(ok.json.card, CARD_KEY, ok.json.expires).why,
       "expired",
@@ -1620,10 +1647,11 @@ for (const kind of ["memory", "dynamo"])
       `acct#${(await s.call("GET", "/account", { cookie: ps })).json.account.id}`,
       "active",
     );
-    assert.ok(row.primary && row.pitchside && row.primary !== row.pitchside);
-    // a phone's sign-in leaves Pitchside's, and ends the earlier phone's
+    // a phone's session is one of many (`multi`), and takes no slot
+    assert.ok(row.pitchside && !row.primary);
+    // a phone's sign-in leaves Pitchside's, and the earlier phone's (Jamie, 2026-12-19)
     const phone2 = (await s.signIn()).cookie;
-    assert.equal(await ok(phone), 401);
+    assert.equal(await ok(phone), 200);
     assert.equal(await ok(phone2), 200);
     assert.equal(await ok(ps), 200);
     // a second Pitchside sign-in ends only the first
@@ -1631,15 +1659,16 @@ for (const kind of ["memory", "dynamo"])
     assert.equal(await ok(ps), 401);
     assert.equal(await ok(ps2), 200);
     assert.equal(await ok(phone2), 200);
-    // the export lists the two live sessions
+    // the export lists the three live sessions
     const out = await s.call("GET", "/account/export", { cookie: ps2 });
-    assert.equal(out.json.sessions.length, 2);
+    assert.equal(out.json.sessions.length, 3);
     // sign out everywhere, from the phone, ends Pitchside's too
     await s.call("POST", "/account/signout", {
       cookie: phone2,
       body: { everywhere: true },
     });
     assert.equal(await ok(ps2), 401);
+    assert.equal(await ok(phone), 401);
     // and deleting the account from Pitchside ends it all
     const ps3 = await pitchside();
     const phone3 = (await s.signIn()).cookie;
@@ -1667,7 +1696,7 @@ test("a verify with any other `app` is refused, and spends nothing", async () =>
   assert.equal(res.status, 200);
   // a normal sign-in's session has no slot of its own but the primary one
   const row = await s.store.get(`acct#${res.json.account.id}`, "active");
-  assert.equal(row.pitchside ?? null, null);
+  assert.equal(row?.pitchside ?? null, null);
 });
 
 test("a TV's code lasts ten minutes, and the limits hold", async () => {
@@ -1804,3 +1833,173 @@ test("a signed-in call reads its session, its account and their flags in one rou
   });
   assert.equal(other.status, 401);
 });
+
+// ---------- the device in use (API.md "The device in use"; Jamie, 2026-12-19) ----------
+
+for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: one device in use: the other's acts are refused, its reads are not, USE HERE takes it`, async () => {
+    const released = [];
+    const s = setup({ kind, release: async (r) => released.push(r) });
+    const knows = { [ACTIVE_HEADER]: "1" };
+    const a = await s.signIn();
+    const b = await s.signIn();
+    const id = a.res.json.account.id;
+    for (const x of [a, b])
+      await s.call("PUT", "/account/card", {
+        cookie: x.cookie,
+        body: { name: NAME, king: "snow", city: CITY },
+      });
+    const token = (x, body = {}) =>
+      s.call("POST", "/account/card-token", {
+        cookie: x.cookie,
+        headers: knows,
+        body,
+      });
+    const here = async (x) =>
+      (await s.call("GET", "/account", { cookie: x.cookie, headers: knows }))
+        .json.here;
+    // the first act holds the account
+    assert.equal((await token(a, { pitch: "k7mpq2rstw" })).status, 200);
+    assert.equal(await here(a), true);
+    assert.equal(await here(b), false);
+    // the other device: refused an act, never a read
+    const refused = await token(b);
+    assert.equal(refused.status, 409);
+    assert.equal(refused.json.error, "active-elsewhere");
+    assert.equal(refused.cookie, null, "still signed in");
+    assert.equal(
+      (await s.call("GET", "/account", { cookie: b.cookie })).status,
+      200,
+    );
+    assert.equal(
+      (await s.call("GET", "/account/export", { cookie: b.cookie })).status,
+      200,
+    );
+    // a `pitch` that is not a code
+    assert.equal((await token(a, { pitch: "NOPE" })).status, 400);
+    // USE HERE: b holds it, and a's pitch is told
+    const use = await s.call("POST", "/account/use-here", {
+      cookie: b.cookie,
+      headers: knows,
+    });
+    assert.equal(use.status, 200);
+    assert.deepEqual(use.json, { here: true });
+    const sk = (await s.store.query(`acct#${id}`, "session#")).map((r) => r.sk);
+    assert.equal(released.length, 1);
+    assert.equal(released[0].pitch, "k7mpq2rstw");
+    assert.equal(released[0].acct, id);
+    assert.ok(sk.map(deviceMark).includes(released[0].d));
+    assert.equal(
+      readCard((await token(b)).json.card, CARD_KEY, T0).card.d !==
+        released[0].d,
+      true,
+      "b's cards carry b's device",
+    );
+    assert.equal(await here(b), true);
+    assert.equal((await token(a)).status, 409);
+    // USE HERE again from a: back, and b had no pitch to tell
+    await s.call("POST", "/account/use-here", {
+      cookie: a.cookie,
+      headers: knows,
+    });
+    assert.equal(released.length, 1);
+    assert.equal((await token(a)).status, 200);
+  });
+
+  test(`${kind}: the device in use lets go when it is idle, signs out or ends`, async () => {
+    const released = [];
+    const s = setup({ kind, release: async (r) => released.push(r) });
+    const knows = { [ACTIVE_HEADER]: "1" };
+    const a = await s.signIn();
+    const b = await s.signIn();
+    await s.call("PUT", "/account/card", {
+      cookie: a.cookie,
+      body: { name: NAME, king: "snow", city: CITY },
+    });
+    const token = (x, body = {}) =>
+      s.call("POST", "/account/card-token", {
+        cookie: x.cookie,
+        headers: knows,
+        body,
+      });
+    assert.equal((await token(a, { pitch: "k7mpq2rstw" })).status, 200);
+    // a card renewed off a pitch is no act on one: it does not keep the account busy
+    s.advance((ACCOUNT_LIMITS.useIdle - 60) * 1000);
+    assert.equal((await token(a)).status, 200);
+    assert.equal((await token(b)).status, 409);
+    s.advance(61 * 1000);
+    // idle past useIdle: b's act takes it without USE HERE, and a's pitch is told
+    assert.equal((await token(b, { pitch: "m3nq8rstwx" })).status, 200);
+    assert.equal(released.at(-1).pitch, "k7mpq2rstw");
+    assert.equal((await token(a)).status, 409);
+    // b signs out: a's next act takes it at once
+    await s.call("POST", "/account/signout", { cookie: b.cookie, body: {} });
+    assert.equal((await token(a)).status, 200);
+    // a third device; the holder's session ends (deleted): taken at once
+    const c = await s.signIn();
+    const pk = `acct#${a.res.json.account.id}`;
+    const holder = (await s.store.get(pk, "active")).use;
+    await s.store.del(pk, holder);
+    assert.equal((await token(c)).status, 200);
+    // sign out everywhere forgets the device in use
+    await s.call("POST", "/account/signout", {
+      cookie: c.cookie,
+      body: { everywhere: true },
+    });
+    assert.equal((await s.store.get(pk, "active")).use, undefined);
+  });
+
+  test(`${kind}: apps from before the rule, a TV and Pitchside are never refused and never hold it`, async () => {
+    const s = setup({
+      kind,
+      limits: { ...ACCOUNT_LIMITS, linksPerAddressHour: 20 },
+    });
+    const knows = { [ACTIVE_HEADER]: "1" };
+    const a = await s.signIn();
+    const old = await s.signIn();
+    await s.call("PUT", "/account/card", {
+      cookie: a.cookie,
+      body: { name: NAME, king: "snow", city: CITY },
+    });
+    assert.equal(
+      (
+        await s.call("POST", "/account/card-token", {
+          cookie: a.cookie,
+          headers: knows,
+        })
+      ).status,
+      200,
+    );
+    // a 3.2 app (no header): its card is made, and a keeps the account
+    const o = await s.call("POST", "/account/card-token", {
+      cookie: old.cookie,
+      app: true,
+    });
+    assert.equal(o.status, 200);
+    assert.equal(
+      (await s.call("GET", "/account", { cookie: a.cookie })).json.here,
+      true,
+    );
+    // Pitchside's session, even saying it knows: apart
+    assert.equal((await s.start({}, { app: true })).status, 202);
+    const ps = await s.call("POST", "/account/verify", {
+      app: true,
+      body: { email: EMAIL, code: s.lastMail().code, app: "pitchside" },
+    });
+    const pc = s.cookieOf(ps);
+    const p = await s.call("POST", "/account/card-token", {
+      cookie: pc,
+      app: true,
+      headers: knows,
+    });
+    assert.equal(p.status, 200);
+    assert.equal(
+      (await s.call("GET", "/account", { cookie: pc, app: true })).json.here,
+      true,
+    );
+    assert.equal(
+      (await s.call("GET", "/account", { cookie: a.cookie })).json.here,
+      true,
+    );
+  });
+}

@@ -82,6 +82,7 @@ import {
 } from "./records.mjs";
 import { errorLine, logLine } from "../log.mjs";
 import { liveReader } from "./pitch-list.mjs";
+import { pitchReleaser } from "./release.mjs";
 import { parseEngines } from "../reels/tag.mjs";
 
 // The origin gate's key when the function is configured to hold to it, else null.
@@ -195,6 +196,11 @@ export function accountsFromEnv(env, { client, read, fetch } = {}) {
     // with the card key (pitch server 34), so this function never holds the push key
     live: env.CARD_KEY_ARN
       ? liveReader({ key: cardKey, fetch, log: logLine })
+      : null,
+    // tells a pitch that a device is no longer in use (release.mjs, API.md "The device
+    // in use"), signed with the card key as the live read is
+    release: env.CARD_KEY_ARN
+      ? pitchReleaser({ key: cardKey, fetch, log: logLine })
       : null,
   };
 }

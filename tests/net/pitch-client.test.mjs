@@ -683,3 +683,71 @@ test("pitch client: an observer on a pitch nobody started is refused when the se
     await s.close();
   }
 });
+
+// One device in use (backend/api/API.md "The device in use", PROTOCOL.md section 5
+// "release"): two browsers signed in to one account, over this machine's api. The
+// first plays; USE HERE on the second tells the first's pitch, which says `elsewhere`
+// and closes it: the client stops for good, and its old card is refused a new join.
+test("pitch client: USE HERE on another device stops this one, which stays signed in", async () => {
+  const email = `two-devices-${makePitchCode(6)}@example.test`;
+  const knows = { "x-throwing-wood-active": "1" };
+  async function api(path, { cookie, body, method = "POST" } = {}) {
+    const res = await fetch(`${server.apiUrl}/${path}`, {
+      method,
+      headers: {
+        ...knows,
+        ...(cookie ? { cookie } : {}),
+        ...(body ? { "content-type": "application/json" } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const set = res.headers.get("set-cookie");
+    return {
+      status: res.status,
+      json: res.status === 204 ? null : await res.json(),
+      cookie: set ? set.split(";")[0] : null,
+    };
+  }
+  async function signIn() {
+    await api("account/start", {
+      body: { email, turnstile: "ok", newsletter: false },
+    });
+    const mail = server.mails.at(-1);
+    const token = /#t=([A-Za-z0-9_-]+)/.exec(mail.text)[1];
+    return (await api("account/verify", { body: { token } })).cookie;
+  }
+  const a = await signIn();
+  const b = await signIn();
+  await api("account/card", {
+    cookie: a,
+    method: "PUT",
+    body: { name: "Brave Birch", king: "snow" },
+  });
+  const code = makePitchCode();
+  const card = (
+    await api("account/card-token", { cookie: a, body: { pitch: code } })
+  ).json.card;
+  const web = join(code, "web", { rev: 3, card: () => card });
+  await web.ready;
+  const errors = [];
+  web.on("error", (e) => errors.push(e.code));
+  // the other device is refused until USE HERE, and is never signed out
+  const refused = await api("account/card-token", {
+    cookie: b,
+    body: { pitch: code },
+  });
+  assert.equal(refused.status, 409);
+  assert.equal(refused.json.error, "active-elsewhere");
+  assert.equal((await api("account/use-here", { cookie: b })).status, 200);
+  await until(() => web.status === "replaced", 2000, "elsewhere");
+  assert.equal(web.elsewhere, true);
+  assert.ok(errors.includes("elsewhere"));
+  assert.equal(
+    (await api("account", { cookie: a, method: "GET" })).json.here,
+    false,
+  );
+  // the first device's old card: refused a new join, for good
+  const again = join(code, "web2", { rev: 3, card: () => card });
+  await assert.rejects(again.ready, (err) => err.code === "elsewhere");
+  closeAll();
+});

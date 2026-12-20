@@ -255,8 +255,9 @@ another player.
 - **A card that does not pass never refuses the join.** The member joins as a guest, and
   its `joined` says why: `card: { taken: false, why, message }`, `why` one of `expired`
   (ask for a new card and join again), `invalid` (not a card, or not signed with this
-  pitch server's key), `name` (the name is neither generated nor a typed name's outline) and `off` (this pitch
-  server has no card key). A card taken is `card: { taken: true }`. A join without a
+  pitch server's key), `name` (the name is neither generated nor a typed name's outline), `off` (this pitch
+  server has no card key) and, from server 42, `elsewhere` (an observer's card from a
+  device no longer in use, section 5 "release"). A card taken is `card: { taken: true }`. A join without a
   card gets no `card` field.
 - **The king is the avatar** (2.1.2): a card's `king` is one of the 28 avatar ids
   (`<scene>-<piece>` with an optional `-b`, such as `neon-kubb-b`; the api holds it to
@@ -322,6 +323,11 @@ another player.
   api made it for a call from a TestFlight app (backend/api/API.md "The card token").
   Any other value is left off and the card stands. `ch` is never shown in a member view
   or any frame: the pitch reads it at a match's start for the `keep` push's `beta` alone.
+- **The device on the card** (server 42, 2026-12-19). A card token carries `d`, 16 hex
+  characters the api derives from the session it was made for, and `u`, the account's
+  move number when it was made (backend/api/API.md "The device in use"). A `d` or `u` of
+  another shape is left off and the card stands. Neither is ever shown: the pitch reads
+  them for `release` alone (section 5).
 - **What a kept match tells the api for badges.** The `keep` push adds `host` (the
   starter's account, when signed in), `series` (`{ of, games }`, when the match is one of
   a series) and `seats`: per side, each seat's commitment to its member key,
@@ -1152,6 +1158,39 @@ A lasting pitch reports itself while anyone is on it and refreshes every 5 minut
 row can lag a join or a leave by up to that long. Counts change as soon as the pitch
 reports. It carries no ranking: the api ranks.
 
+### release: a device no longer in use (server 42, the api alone)
+
+Jamie, 2026-12-19: a player may be signed in on any number of devices but plays on one at
+a time (backend/api/API.md "The device in use"). When the account moves to another
+device, the api tells the pitch the earlier device last asked a card for:
+`POST https://<host>/release` with the JSON `{ "pitch", "acct", "d", "u" }` (`d` the
+earlier device's mark, `u` the account's move number now), `x-release-at` (the time in
+ms) and `x-release-signature: sha256=<hex HMAC-SHA256 of "throwing-wood release <at>
+<pitch> <acct> <d> <u>", key CARD_KEY>`, `at` within 5 minutes of the server's clock.
+Anything else, and a Worker with no `CARD_KEY`, answers 404; a good one 204, whether or
+not the pitch had anyone to tell. Read it on the `throwingwood-pitches` address.
+
+The pitch remembers `{ acct, d, u }` for an hour (`CARD.ttl`: every card from before the
+move has run out by then; at most `releasedMax`, 64, persisted), and:
+
+- that device's **players** here (their card's `d`, with a `u` below the move) get
+  `{ t: "error", code: "elsewhere", message }` and are closed (4003, `elsewhere`). They
+  stay members, away, as after a dropped connection: a seat in a running match is
+  played as any away player's is, and is never handed over mid-match; once no match
+  runs, the device in use takes the place ("Your other device", section 3b).
+- that device's **observers** keep watching without the card (a watcher's card is for
+  emotes; watching is open to every device): they get the same `error` frame, and
+  every member a `member` frame without their card.
+- a later **join** with such a card is refused for a player, `elsewhere`, before any
+  member is made; an observer's card is not taken (`card: { taken: false, why:
+"elsewhere" }`) and it watches as a guest. A card with the move number or a later one
+  (the device pressed USE HERE and asked for a new card) is taken as any card is.
+
+A client that gets `elsewhere` says the account is in use on another device, with USE
+HERE (`account/use-here`, then a new card, then join again), and does not reconnect on its
+own. Only clients that send `x-throwing-wood-active` to the api ever hold the account, so
+only they are ever told; an app from before (3.2) is never sent it.
+
 ### resync
 
 `{ "t": "resync" }`: answered `state`, the whole pitch. Send it on a hash that
@@ -1281,6 +1320,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `no-card`        | an `emote` from a member with no card (section 5 "emote")                                                                                                                                                  |
 | `not-owned`      | an `emote` the card's `e` does not own, not one of the free eight (section 5 "emote")                                                                                                                      |
 | `house`          | a `set` or `start` on a house pitch whose document changes its level or makes it invite only, or any `kick` there (section 4b); only while `HOUSE_PITCHES` is on                                           |
+| `elsewhere`      | the account is in use on another device (server 42, section 5 "release"): a player is then closed (4003), and a player's join with a card from before the move is refused                                  |
 
 ## 6a. Names
 

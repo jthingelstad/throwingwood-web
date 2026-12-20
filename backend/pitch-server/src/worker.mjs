@@ -18,6 +18,7 @@ import {
   socketOriginOk,
 } from "./http.mjs";
 import { houseList, houseOn, playingNowOn } from "./house.mjs";
+import { RELEASE_ACCT, RELEASE_DEVICE, releaseOk } from "./release.mjs";
 import { caught, say } from "./log.mjs";
 import { sign } from "./push.mjs";
 
@@ -86,6 +87,36 @@ export async function liveOk(request, secret, now = Date.now()) {
     return false;
   const want = `sha256=${await sign(secret, `throwing-wood live ${at}`)}`;
   return sameKey(request.headers.get("x-live-signature") ?? "", want);
+}
+
+async function release(request, env) {
+  if (request.method !== "POST") return text("not found", 404);
+  const body = await request.json().catch(() => null);
+  if (
+    !body ||
+    typeof body !== "object" ||
+    typeof body.pitch !== "string" ||
+    !PITCH_CODE.test(body.pitch) ||
+    typeof body.acct !== "string" ||
+    !RELEASE_ACCT.test(body.acct) ||
+    typeof body.d !== "string" ||
+    !RELEASE_DEVICE.test(body.d) ||
+    !Number.isSafeInteger(body.u)
+  )
+    return text("not found", 404);
+  if (!(await releaseOk(request, env.CARD_KEY, body)))
+    return text("not found", 404);
+  const inner = new URL(request.url);
+  inner.pathname = "/release";
+  inner.search = `?pitch=${body.pitch}`;
+  await env.PITCH.get(env.PITCH.idFromName(body.pitch)).fetch(
+    new Request(inner, {
+      method: "POST",
+      body: JSON.stringify({ acct: body.acct, d: body.d, u: body.u }),
+    }),
+  );
+  say(env, "release", {});
+  return new Response(null, { status: 204 });
 }
 
 async function livePitches(request, env) {
@@ -172,6 +203,8 @@ async function route(request, env) {
       return openGames(request, env, origin, allowed);
     case "/live":
       return livePitches(request, env);
+    case "/release":
+      return release(request, env);
     case "/dev/pitch":
       return devPitch(request, url, env);
     default:

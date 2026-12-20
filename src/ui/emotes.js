@@ -20,6 +20,7 @@
 //   emotePreview({ catalog, sounds })           one emote played in the Shop's card
 //   mostUsedSection(list, { title, test })      Most used, or null when there is none
 import { h } from "./dom.js";
+import { ACTIVE_TEXT } from "./active-words.js";
 import { EmoteSounds } from "../game/emote-sound.js";
 import { sectionHead } from "./you.js";
 import {
@@ -830,7 +831,10 @@ export function lockerModel({
             ? T.noChips
             : err?.code === "chips-off"
               ? T.shopShut
-              : T.failed,
+              : // another device of the account is in use (API.md "The device in use")
+                err?.code === "active-elsewhere"
+                ? ACTIVE_TEXT.shop
+                : T.failed,
       };
     }
   }

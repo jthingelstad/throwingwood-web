@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "3.2.25",
+    "date": "2026-12-19",
+    "engine": "3.2.0",
+    "notes": [
+      "Signing in on another device no longer signs you out here.",
+      "You play on one device at a time: on another one, tap USE HERE to play there."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.24",
     "date": "2026-12-19",
     "engine": "3.2.0",

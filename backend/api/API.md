@@ -610,9 +610,10 @@ apps call none of them before 2.1.
 | `account/start`      | POST   | `{ email, turnstile, newsletter }`       | `202 { sent: true }`                                              |
 | `account/link`       | GET    | `?t=<token>`                             | `200 { email }`                                                   |
 | `account/verify`     | POST   | `{ token }` or `{ email, code }`, `app?` | `200 { account, made }` and the cookie                            |
-| `account`            | GET    |                                          | `200 { account }`                                                 |
+| `account`            | GET    |                                          | `200 { account, here }`                                           |
 | `account/card`       | PUT    | `{ name, king, city }`                   | `200 { account }`                                                 |
-| `account/card-token` | POST   | (no body)                                | `200 { card, expires }`                                           |
+| `account/card-token` | POST   | (no body), or `{ pitch?, watch? }`       | `200 { card, expires }`                                           |
+| `account/use-here`   | POST   | (no body)                                | `200 { here: true }`                                              |
 | `account/newsletter` | PUT    | `{ on }`                                 | `200 { account }`                                                 |
 | `account/signout`    | POST   | `{ everywhere? }` (or no body)           | `204`, the cookie cleared                                         |
 | `account/tv`         | POST   | (no body)                                | `201 { code, poll, expires, every }`                              |
@@ -688,22 +689,76 @@ the function URL the cookie comes in the event's `cookies` and goes out in the a
 `cookies` (payload 2.0); `fromEvent` and `toResult` in `handler.mjs` carry it. The local
 stand-in's cookie is `tw_session` without Secure, on http://127.0.0.1.
 
-One sign-in at a time (Jamie, 2026-12-10): a new session (`account/verify`) ends every
-other session of the account, so signing in on one device signs the others out; a client
-finds out at its next call, `401 signed-out`. An Apple TV's session (`account/tv/poll`,
-kept with `tv: true`) is apart: a TV's sign-in ends only an earlier TV's, and a phone's or
-browser's leaves it. Kubb: Pitchside has its own slot the same way (Jamie, 2026-12-12):
-`account/verify` with `app: "pitchside"` keeps its session with `pitchside: true`, a
-Pitchside sign-in ends only an earlier Pitchside session, and a phone's, browser's or TV's
-leaves it (and it leaves them). Any other `app` is `400 bad-message`, before anything is
-counted or used; leaving it out is the primary slot. A single update to the account's
-`active` row replaces the primary, TV or Pitchside session key. Signing out everywhere
-clears all three in one write. A session
-predating these slots works until its slot is first set. Unpublished and displaced
-sessions are ignored, including by the export, even if cleanup is interrupted.
+Signed in on any number of devices (Jamie, 2026-12-19, replacing "one sign-in at a time"
+of 2026-12-10): a phone's or browser's sign-in (`account/verify`) ends no other session.
+Each such session is kept with `multi: true` and the account's sign-out generation (`gen`,
+the `active` row's, 0 before any), and is valid while that generation stands; one of them
+is in use at a time ("The device in use"). An Apple TV's session (`account/tv/poll`, kept
+with `tv: true`) is apart as before: a TV's sign-in ends only an earlier TV's. Kubb:
+Pitchside has its own slot the same way (Jamie, 2026-12-12): `account/verify` with `app:
+"pitchside"` keeps its session with `pitchside: true`, a Pitchside sign-in ends only an
+earlier Pitchside session, and the others leave it. Any other `app` is `400 bad-message`,
+before anything is counted or used; leaving it out is a phone's or browser's. A single
+update to the account's `active` row replaces the TV or Pitchside session key. Signing out
+everywhere ends every session in one write: it clears the three slots and moves `gen` on
+(no session made before it has the new one), then deletes the session rows (one a delete
+misses expires by TTL), and forgets the device in use. A phone's or browser's session from
+before 2026-12-19 (named by the `active` row's `primary`, or from before the slots) stays
+valid until signed out, everywhere or on its own. Unpublished and displaced sessions are
+ignored, including by the export, even if cleanup is interrupted.
 
 `account/signout` ends this session, or with `everywhere: true` every session of the
-account, and answers 204 signed in or not.
+account, and answers 204 signed in or not. Signing out the device in use lets another
+device act at once.
+
+### The device in use
+
+Jamie, 2026-12-19: "The login on one device only needs to be changed. A player can be
+logged into any number of devices, however they cannot be logged into two devices
+SIMULTANEOUSLY, with tvOS being an exception to that. But I shouldn't get logged out of
+other devices. I just can't be actively using more than one at a time."
+
+One phone's or browser's session holds the account at a time: the `active` row's `use`
+(its session key), `useAt` (when it last acted on a pitch, seconds) and `usePitch` (that
+pitch's code). Every device stays signed in; only acting is held.
+
+- **Acts**: `account/card-token` (a card is what joins and sits on a pitch, plays a match
+  as a signed-in player and sends emotes there) and `account/emotes/buy` (chips spent).
+  Everything else is open to every device: reads (the account, Locker, chips, badges,
+  games, score sheets, the export, the lists of pitches), the card, the newsletter, a
+  favorite emote, a match claimed, watching.
+- **Who acts.** An act from the session in use keeps it. Another device's act takes the
+  account when nobody holds it, when the holder has signed out or its session ended, or
+  when the holder has not acted on a pitch for `useIdle` (75 minutes: a card is renewed
+  about hourly while a client is on a pitch, so a device playing keeps it). Otherwise it is
+  `409 active-elsewhere` ("You are playing on another device. Use this one to play
+  here."), and the device is still signed in.
+- **USE HERE**: `account/use-here` (POST, no body; at most `usesPerAccountHour`, 60, an
+  hour) makes this session the one in use whatever the holder is doing, `200 { here: true
+}`. Taking the account, by USE HERE or an idle holder, starts the new holder's
+  `useIdle`, so the earlier device cannot take it straight back without USE HERE.
+- **Where it was playing.** `account/card-token` takes an optional `{ pitch }`, the code of
+  the pitch the card is for, and `{ watch: true }` for a watcher's card. A card for a pitch
+  refreshes `useAt` and sets `usePitch`; a card without one (renewed off a pitch) changes
+  nothing. A watcher's card is refused while another device is in use and never takes the
+  account (watching is a read; without a card the device watches as a guest). When the
+  account moves, the pitch the earlier device last asked a card for is told (PROTOCOL.md
+  section 5 "release": the pitch server's signed POST `/release`, from the client function
+  with the card key, at most 2.5 seconds, never failing the call): that device's players
+  there get `elsewhere` and are closed, staying away members, so a seat in a running match
+  is played as any away player's is (never handed over mid-match); its observers watch on
+  without the card; its cards made before the move are refused a player's join there.
+  Every card carries `d`, its device mark (16 hex characters of the session key's hash;
+  PROTOCOL.md section 3b), a TV's and Pitchside's too.
+- **`here`.** `GET account` answers `{ account, here }`: `here` false while another phone or
+  browser holds the account (a client may say so before the player tries to play).
+- **Apart.** An Apple TV's and Pitchside's sessions never hold the account and are never
+  refused. So is any call without `x-throwing-wood-active: 1`: the clients send it on
+  their signed-in calls from web 3.2.25; the 3.2 apps send none and work as before (their
+  acts never take the account and are never refused). Once the apps that send it are out,
+  an app without it may be refused the same way: that is a later switch.
+- The `product` line `use-taken` (`{ force }`: USE HERE or an idle holder) counts moves;
+  no line names an account or a device.
 
 ### Signing in a TV
 
@@ -1941,8 +1996,8 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `acct#<id>`           | `email`                                                | `{ email, newsletter, listed, created }`: the address, the newsletter's box, whether this account put it on the list                                                                                                                                                    |
 | `acct#<id>`           | `card`                                                 | `{ name, king, city, country, point, changed }`                                                                                                                                                                                                                         |
-| `acct#<id>`           | `active`                                               | `{ primary?, tv?, pitchside? }`: current session keys by class, null when revoked                                                                                                                                                                                       |
-| `acct#<id>`           | `session#<hash>`                                       | `{ made, used, exp, tv?, pitchside?, slotted? }` (seconds): a session, by its token's hash                                                                                                                                                                              |
+| `acct#<id>`           | `active`                                               | `{ primary?, tv?, pitchside?, gen?, use?, useAt?, usePitch? }`: TV and Pitchside session keys (and a primary one from before 2026-12-19), null when revoked; `gen` the sign-out generation; `use`, `useAt` and `usePitch` the device in use ("The device in use")       |
+| `acct#<id>`           | `session#<hash>`                                       | `{ made, used, exp, tv?, pitchside?, slotted?, multi?, gen? }` (seconds): a session, by its token's hash; `multi` a phone's or browser's from 2026-12-19, valid while `gen` is the account's                                                                            |
 | `email#<hash>`        | `acct`                                                 | `{ id }`: which account an address signs in to                                                                                                                                                                                                                          |
 | `login#<hash>`        | `link`                                                 | `{ email, th, ch, newsletter, tries, exp }`: an address's login in flight, 15 minutes; `th` its token's hash, `ch` its code's                                                                                                                                           |
 | `login#<hash>`        | `token`                                                | `{ eh, exp }`: a link's token, to its address's login                                                                                                                                                                                                                   |
@@ -2003,8 +2058,8 @@ the account's own rows, its kept matches, badges and seasons among them ("Badges
 origin key while the gate is on), `not-found` 404, `method` 405, `too-big` 413,
 `too-many` 429 (a day's cap on `game` or `report`), `failed` 500, `unavailable` 503.
 The account calls add `bad-email`, `turnstile`, `bad-code`, `bad-name`,
-`bad-king` and `bad-city` 400, `signed-out` 401, `expired` 404, `slow-down` 429 and
-`accounts-off` 503 ("Accounts"). Badges add `bad-proof` 400, `not-yours` 403, `claimed`
+`bad-king` and `bad-city` 400, `signed-out` 401, `expired` 404, `active-elsewhere` 409
+("The device in use"), `slow-down` 429 and `accounts-off` 503 ("Accounts"). Badges add `bad-proof` 400, `not-yours` 403, `claimed`
 and `not-yet` 409 and `badges-off` 503 ("Badges"). The pitch record adds `bad-mode` and `bad-pin` 400,
 `not-owner` 403, `no-pitch` 404 and `fixed` 409 ("The pitch record"). Tags add `no-tag`
 404 ("Tags"). Emotes add `bad-emote` and `bad-fav` 400, `chips-off` 403 and `chips` 409
@@ -2288,6 +2343,7 @@ list. Adding a field is a decision made there.
 | `account-verify` | a sign-in link or code was used                     | `via` (`link`, `code`), `outcome` (`ok`, `bad-code`, `killed`, `expired`), `created` (a new account)                                                             |
 | `account-delete` | an account was deleted                              | none                                                                                                                                                             |
 | `account-device` | a TV's code was asked for, confirmed or used        | `step` (`start`, `confirm`, `signed-in`), `outcome` (`ok`, `expired`)                                                                                            |
+| `use-taken`      | the account moved to another device                 | `force` (true: USE HERE; false: the device in use was idle, signed out or ended)                                                                                 |
 | `pitch-place`    | a pitch's place was set (`PUT pitch/<code>/place`)  | `listed`, `first` (its maker's first claim)                                                                                                                      |
 | `watch`          | a pitch was watched, or no longer                   | `on`                                                                                                                                                             |
 | `pitch-make`     | a pitch was made (`POST pitches`)                   | `kind` (`quick`, `invite`, `open`, `nearby`), `pin`                                                                                                              |

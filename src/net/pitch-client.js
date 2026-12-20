@@ -81,6 +81,9 @@ const FINAL = new Set([
   "update",
   // 3.0: the pitch's record has faded (PROTOCOL.md 4d), with `pitch` { name, scene }
   "faded",
+  // server 42: the account is in use on another device (PROTOCOL.md section 5
+  // "release"); USE HERE, then join again
+  "elsewhere",
 ]);
 /** The protocol revision this client speaks (PROTOCOL.md section 3a). */
 export const REVISION = 2;
@@ -1014,6 +1017,17 @@ export class PitchClient {
 
   onError(m) {
     if (m.code === "replaced") return this.replaced(m.why === "kicked");
+    // another device of the account became the one in use (server 42, PROTOCOL.md
+    // section 5 "release"): a joined player stops here for good, as a replaced one
+    // does; a watcher watches on as a guest
+    if (m.code === "elsewhere" && this.joined) {
+      if (this.role !== "player") return;
+      this.elsewhere = true;
+      this.stop();
+      this.setStatus("replaced");
+      this.emit("error", { code: "elsewhere", message: m.message ?? "" });
+      return;
+    }
     // a pitch with a PIN (PROTOCOL.md 4c): no member made; the page asks for it and
     // joins again with joinWithPin. why: needed, wrong, or wait (retry ms)
     if (m.code === "pin" && !this.joined) {
