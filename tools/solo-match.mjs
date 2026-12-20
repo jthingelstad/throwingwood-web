@@ -56,14 +56,26 @@ function hand(seed) {
   };
 }
 
-// Where the computer would aim and stand for this throw.
+// Where the computer would aim and stand for this throw. From engine 3.3.0 a person's
+// drill aims where the kubb lands, while the computer's action names the rest it picked:
+// a drill takes the landing the planner shows for it (its aim marker, `landing`), or a
+// person aimed at the rest would throw long by the run on.
 function plan(planner, snapshot) {
   const d = JSON.parse(snapshot);
   d.opts.cpu = ["A", "B"];
   planner.restore(JSON.stringify(d));
+  let last = null; // the aim view of the frame before the throw: the computer's own circle
   for (let f = 0; f < 400; f++) {
-    const a = planner.frame({ dt: 0.1 }).action;
-    if (a) return a;
+    const out = planner.frame({ dt: 0.1 });
+    const a = out.action;
+    if (a) {
+      const landing =
+        last?.landing && last.projectile === "kubb" && last.marker;
+      return landing && a.target
+        ? { ...a, target: { ...a.target, x: landing.x, y: landing.y } }
+        : a;
+    }
+    last = out.aim ?? planner.view().aim ?? null;
   }
   return null;
 }
