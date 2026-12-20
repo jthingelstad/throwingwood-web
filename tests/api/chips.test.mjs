@@ -19,6 +19,7 @@ import {
   matchChips,
   nextMidnight,
   zoneOf,
+  ledgerMatch,
 } from "../../backend/api/chips.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
@@ -395,6 +396,8 @@ for (const kind of ["memory", "dynamo"]) {
     });
     assert.equal(match.opponent, "club");
     assert.equal(match.standing, 3);
+    // a device match names no pitch (a pitch's match does: ledgerMatch)
+    assert.equal("pitch" in match, false);
     const badge = mine.recent.find((r) => r.kind === "badge");
     assert.deepEqual(
       [badge.badge, badge.level, badge.amount],
@@ -606,4 +609,14 @@ test("the fast pay and its check agree on an early resignation, or pay again", a
   const rec = { result: "won", opponent: "club", standing: null };
   assert.equal(samePay(rec, { ...rec }), true);
   assert.equal(samePay(rec, { ...rec, earlyResign: true }), false);
+});
+
+test("ledgerMatch: the pitch match a payment's ledger key names", () => {
+  assert.deepEqual(
+    ledgerMatch("chips#1797703566293#m#nkuduy7c26yy#1797072539753#0001"),
+    { pitch: "nkuduy7c26yy", n: 1 },
+  );
+  assert.deepEqual(ledgerMatch("chips#1797703566293#m#device#ab12cd"), {});
+  assert.deepEqual(ledgerMatch("chips#1797703566293#b#winner.club"), {});
+  assert.deepEqual(ledgerMatch(undefined), {});
 });

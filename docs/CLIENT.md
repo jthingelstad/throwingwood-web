@@ -1869,8 +1869,9 @@ shown as the profile's section is). A match on this device has it in `POST game`
 `reward`. A pitch's match is paid only when the api verifies its result, seconds to half a
 minute after the end (32 s for a 229-action match), so the pitch asks `GET account/chips`
 a few times after the end (`src/net/pitch-chips.js`, waits `pitchChipsTune.waits`, about
-75 s in all) and takes the newest `kind: "match"` payment made since this page saw the
-match begin, won or lost as it was. Before web 3.2.22 a pitch's end card never showed
+75 s in all) and takes the `kind: "match"` payment whose `pitch` and `n` name this match
+(never one guessed by when it was paid: the match before, verified late, can be paid
+after this one began). Before web 3.2.22 a pitch's end card never showed
 chips (playtest 2026-12-19). Signed in only; never an observer or a Kid match.
 `tests/game/pitch-end-client.test.mjs` plays a pitch's match to its end against the local
 api and reads both rows.

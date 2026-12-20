@@ -1067,7 +1067,9 @@ every badge level an account holds is, those reached before it too (Jamie, 2026-
 preview, news }`: `today.paid` matches paid in the running day of `of`, `until` when it ends (ms,
   `null` with no day running), `streak` the wins in a row, `zone` the day's zone,
   `recent` the newest 20 payments (`{ at, kind: "match", amount, parts: { played, won,
-standing, streak, beta? }, opponent, won, standing }`, `{ at, kind: "badge", amount, badge,
+standing, streak, beta? }, opponent, won, standing, pitch?, n? }` (`pitch` and `n` name a
+pitch's match, from its ledger key, so its end card can find what that match paid; a
+device match has neither), `{ at, kind: "badge", amount, badge,
 level }` or a spend, `{ at, kind: "emote", amount, emote }` with `amount` negative, `at`
   in ms), a gift `{ at, kind: "gift", amount, gift, emote }` ("Gifts"), and `preview` true when the account's tag is one of the file's
   `preview` tags: that account sees chips on the web before the switch is on. It pays
