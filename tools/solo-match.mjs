@@ -9,7 +9,7 @@
 //   node tools/solo-match.mjs --level beginner 3  both sides at that level (club by default)
 //
 // The tests' shared and checked matches are played here (tests/reel/, tests/api/), and
-// so is tests/fixtures/solo-<mm>-seed2.json when an engine sync writes it afresh
+// so is tests/fixtures/solo-<mm>-seed<n>.json when an engine sync writes it afresh
 // (docs/ENGINES.md). The file is what a phone keeps of a solo match today: the
 // first snapshot and every action, no hashes. `end` is what the device would claim: the
 // winner and the number of throws (and the hash after the last action, which a device

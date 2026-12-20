@@ -1,5 +1,5 @@
 // The reel function's badges jobs (backend/reels/badges.mjs, backend/api/API.md "Badges")
-// on the engine itself: a match on one device (tests/fixtures/solo-3.3-seed2.json, a
+// on the engine itself: a match on one device (tests/fixtures/solo-3.3-seed22.json, a
 // person against the Club bot, played by tools/solo-match.mjs on engine 3.3.0) gives its
 // seats' facts, the person's counted; a cut log, an engine not carried
 // or one before badges are refused; the event logs no name.
@@ -18,7 +18,7 @@ const sources = bundleLua();
 const ENGINE = engineInfo.tag.replace(/^v/, "");
 const MINOR = ENGINE.split(".").slice(0, 2).join(".");
 const SOLO = JSON.parse(
-  fs.readFileSync("tests/fixtures/solo-3.3-seed2.json", "utf8"),
+  fs.readFileSync("tests/fixtures/solo-3.3-seed22.json", "utf8"),
 );
 const run = (job, engines = [MINOR]) =>
   runBadges({ job, sources, engine: ENGINE, engines });

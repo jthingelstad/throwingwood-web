@@ -88,7 +88,7 @@ A patch of either carried engine moves only that engine (`--tag v3.2.1` on the w
   docs/CLIENT.md "Kid matches"; for 3.0, the pitch's fields: docs/MULTIPLAYER.md "Making
   a pitch"). A newest minor of 0 has no minor below it, so `tests/net/live-engines` uses
   the checkout's live older engine, and a match fixture played on the newest
-  (`tests/fixtures/solo-<mm>-seed2.json`, by `tools/solo-match.mjs 2`, copied from `build/solo-matches/solo-2.json`) is written afresh.
+  (`tests/fixtures/solo-<mm>-seed<n>.json`, by `tools/solo-match.mjs <n>`, copied from `build/solo-matches/solo-<n>.json`; on 3.3 seed 22, a match the guest wins, since the badge tests need a win and a computer that does not come back) is written afresh.
 - **Live** means the page announces it on a pitch beside the newest (`Pitch.carries` is
   `engines.live()`: the newest and each live older engine, newest first), so the room's
   engine (`pitch.engineFor`, "Playing together") is the newest every player and the host
