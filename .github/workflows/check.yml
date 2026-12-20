@@ -197,9 +197,10 @@ jobs:
   deploy:
     name: Deploy
     needs: [check]
-    # Deploys only once the delivery role exists (repository variable set
-    # after npm run infra:apply). Until then main checks and stops here.
+    # A verified tree deliberately skips upstream jobs. Override the implicit
+    # success() across the dependency chain and require the aggregate explicitly.
     if: >-
+      !cancelled() && needs.check.result == 'success' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
       vars.AWS_DEPLOY_ROLE_ARN != ''
