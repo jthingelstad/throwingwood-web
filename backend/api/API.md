@@ -1755,7 +1755,9 @@ The plan's "Watch a pitch" (Jamie, 2026-12-08), called Follow in the game: a sig
 player follows pitches, and when a player comes to one, each of their devices says so.
 Since 2026-12-19 (Jamie: "I could not see any way in the game to 'follow' a pitch and get
 a push notification when a player comes to the pitch") the push names the player who
-came, browsers get it too (Web Push), and the web's lobby has FOLLOW in its head.
+came, browsers get it too (Web Push), and the web's lobby has FOLLOW in its head. Naming
+the player replaces the 2026-12-08 rule (the pitch, never a player); Jamie kept it on
+2026-12-20: "Keep the player name in the push".
 
 | Call                     | Method | Body                                   | Answer                        |
 | ------------------------ | ------ | -------------------------------------- | ----------------------------- |
