@@ -83,6 +83,13 @@ export const tune = {
   arcStopShort: 0.45, // m: the arc in the air ends this far (along the ground) before it lands
   // a drill's landing spot (drawLanding): its centre dot, a share of the radius
   landDot: 0.28,
+  // a drill's flight (3.3 on, when the marker is the landing): the climb to the top of the
+  // flight is drawn smaller and fainter, so the dots coming down into the spot read as the
+  // end of the path, and the ground shadow is the clear line to the spot
+  climbDot: 0.6, // share of arcDot
+  climbAlpha: 0.4,
+  shadowWidth: 3.5, // CSS px
+  shadowDash: [7, 6], // CSS px
   // a piece spinning faster than the frames can show (drawSpin)
   reflectFade: 0.45, // m: a piece's reflection is gone when it is this far up
   spinGhosts: 4, // intermediate orientations for a fast turn
@@ -959,7 +966,22 @@ function arcPath(ctx, cam, arc, ground, terrain) {
   }
 }
 
-function drawArcTrack(ctx, cam, kx, arc, terrain) {
+function drawArcTrack(ctx, cam, kx, arc, terrain, spot) {
+  if (spot) {
+    // a drill: the flight's shadow on the grass, the clear line from the thrower to
+    // the landing spot, ending at its rim
+    const run = arcInAir(arc, spot.r);
+    if (run.length < 2) return;
+    ctx.save();
+    ctx.setLineDash(tune.shadowDash.map((v) => v / kx));
+    ctx.strokeStyle = AIM.shadow;
+    ctx.lineWidth = tune.shadowWidth / kx;
+    ctx.lineCap = "round";
+    arcPath(ctx, cam, run, true, terrain);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.setLineDash([3 / kx, 5 / kx]);
   ctx.strokeStyle = AIM.track;
   ctx.lineWidth = 2.5 / kx;
@@ -1002,7 +1024,9 @@ export function arcInAir(arc, stop = tune.arcStopShort) {
 // ({ x, y, r }): the dots stop at its rim and are never drawn over it, so from behind the
 // throw (where a high arc climbs through the spot on the screen) the spot stays whole.
 function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
-  const air = arcInAir(arc, spot ? spot.r : stop);
+  // a drill's flight runs all the way down; the clip below ends it at the spot's rim, so
+  // the dots coming down meet the spot instead of stopping in the air above it
+  const air = spot ? arc : arcInAir(arc, stop);
   if (air.length < 2) return;
   const d = tune.arcDot;
   ctx.save();
@@ -1017,15 +1041,31 @@ function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
   }
   ctx.lineCap = "round";
   ctx.setLineDash(tune.arcDash.map((v) => v / kx));
-  // an ink dot under each white one: the edge, as strokeTwice draws it for a line
-  ctx.strokeStyle = AIM.arcEdge;
-  ctx.lineWidth = (d + 2.5) / kx;
-  arcPath(ctx, cam, air, false);
-  ctx.stroke();
-  ctx.strokeStyle = AIM.arc;
-  ctx.lineWidth = d / kx;
-  arcPath(ctx, cam, air, false);
-  ctx.stroke();
+  // a drill: the climb to the top of the flight smaller and fainter, the fall into the
+  // spot full, so the path plainly ends at the spot
+  let top = 0;
+  if (spot)
+    for (let i = 1; i < air.length; i++) if (air[i][2] > air[top][2]) top = i;
+  const parts =
+    top > 0
+      ? [
+          [air.slice(0, top + 1), d * tune.climbDot, tune.climbAlpha],
+          [air.slice(top), d, 1],
+        ]
+      : [[air, d, 1]];
+  for (const [run, size, alpha] of parts) {
+    if (run.length < 2) continue;
+    ctx.globalAlpha = alpha;
+    // an ink dot under each white one: the edge, as strokeTwice draws it for a line
+    ctx.strokeStyle = AIM.arcEdge;
+    ctx.lineWidth = (size + 2.5) / kx;
+    arcPath(ctx, cam, run, false);
+    ctx.stroke();
+    ctx.strokeStyle = AIM.arc;
+    ctx.lineWidth = size / kx;
+    arcPath(ctx, cam, run, false);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -2086,7 +2126,15 @@ export function drawWorld(ctx, view, camera, scene) {
 
   if (scene.keepOut) drawKeepOut(ctx, cam, k, scene.keepOut, terrain);
   if (scene.footprints) drawFootprints(ctx, cam, k, scene.footprints, terrain);
-  if (scene.arc) drawArcTrack(ctx, cam, k, scene.arc, terrain);
+  if (scene.arc)
+    drawArcTrack(
+      ctx,
+      cam,
+      k,
+      scene.arc,
+      terrain,
+      scene.marker?.landing ? scene.marker : null,
+    );
   if (scene.thrower) drawThrower(ctx, cam, k, scene.thrower, terrain);
   if (scene.marker) drawMarker(ctx, cam, k, scene.marker, terrain);
   if (scene.kidY != null)

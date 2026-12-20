@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.34",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "A kubb drill's path is easier to read: the climb is drawn faint, the dots coming down run into the landing spot, and the flight's shadow on the grass runs from you to the spot."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.33",
     "date": "2026-12-20",
     "engine": "3.3.0",
