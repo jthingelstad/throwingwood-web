@@ -959,7 +959,7 @@ ${piecesSection(config.pieces)}
 <section class="frame prose" aria-labelledby="versions">
   <h2 class="display" id="versions">Every match keeps its engine</h2>
   <p>A change that could move a throw gets a new engine version. A match belongs to the version it started on for its whole life: its play, its replay and its score sheet.</p>
-  <p>New matches start on the newest version. When a version is replaced, the site keeps the old one for a while, so matches played on it can still be watched again. Once it is gone, such a match says it was made on an older version and can no longer be replayed.</p>
+  <p>New matches start on the newest version. A pitch plays on the version before it when one of its players does not have the newest yet. When a version is replaced, the site keeps the old one for a while, so matches played on it can still be watched again. Once it is gone, such a match says it was made on an older version and can no longer be replayed.</p>
 </section>
 <section class="frame prose" aria-labelledby="notation">
   <h2 class="display" id="notation">What the scorekeeper writes</h2>

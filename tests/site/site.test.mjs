@@ -965,9 +965,12 @@ test("the version label: package.json's version and the newest engine's, never t
     releaseOf("2.3.4", sha, [{ mm: "5.6", version: "5.6.7" }]).text,
     "2.3.4 (5.6.7)",
   );
-  // 3.2 alone since web 3.2.0 (docs/ENGINES.md): no "Also plays"
-  assert.equal(carried.length, 1);
-  assert.equal(release.detail, null);
+  // 3.3 and, live beside it, 3.2 (docs/ENGINES.md): "Also plays 3.2.0"
+  assert.deepEqual(
+    carried.map((e) => e.mm),
+    ["3.3", "3.2"],
+  );
+  assert.equal(release.detail, `Also plays ${carried[1].version}`);
   // more than one carried (when the owner decides one is supported): "Also plays"
   const two = [carried[0], { ...carried[0], mm: "0.9", version: "0.9.0" }];
   assert.equal(releaseOf("0.2.0", sha, two).detail, "Also plays 0.9.0");
@@ -1637,12 +1640,15 @@ test("/engine/ says what is true of old matches", () => {
   assert.match(html, /can no longer be replayed/);
   assert.match(html, /New matches start on the newest version\./);
   assert.ok(!html.includes("newest version only"));
+  // 3.2 is live beside 3.3 (docs/ENGINES.md "Overlap procedure"): a pitch that needs
+  // the version before plays on it
+  assert.match(html, /plays on the version before it/);
 });
 
 test("/engine/ counts the golden corpus the site vendors", () => {
   const html = PAGES.find((p) => p.path === "/engine/").render({});
-  assert.deepEqual(GOLDEN_COUNT, { matches: 32, hashes: 1150 });
-  assert.match(html, /We keep 1,150 hashes from 32 test matches\./);
+  assert.deepEqual(GOLDEN_COUNT, { matches: 34, hashes: 1311 });
+  assert.match(html, /We keep 1,311 hashes from 34 test matches\./);
 });
 
 const pitchsidePage = (path) =>

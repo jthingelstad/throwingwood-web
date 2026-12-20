@@ -116,6 +116,8 @@ browserTest(
           "solo-opt-raising",
           "solo-opt-wind",
           "solo-opt-togo",
+          // Kubb Stacking, engine 3.3's
+          "solo-opt-stacking",
         ],
       );
       await page.click("[data-test=by-options-sheet-close]");

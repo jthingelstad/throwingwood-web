@@ -140,6 +140,8 @@ for (const kind of ["portrait", "desktop"])
             set: "classic",
             scene: "day",
             togo: "on",
+            // Kubb Stacking (engine 3.3) starts off
+            stacking: "off",
           },
         );
         await page.goto(env.base + "/");

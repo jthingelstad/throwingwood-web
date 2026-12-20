@@ -7,10 +7,11 @@ here. Read the section before working in the part it covers.
 
 ## Rules: engines carried
 
-- **Newest engine only** since the December 17 cutoff. Keep 3.2 alone until Jamie
-  chooses a new tag or restores overlap. For an approved replacement minor use
-  `--drop`. A save, replay or shared link on a retired engine gets a plain message
-  and older clients are told to update. See docs/ENGINES.md and docs/VERSIONS.md.
+- **Two engines, 3.3 and 3.2, from 3.3 on** (Jamie, 2026-12-20; the December 17
+  newest-only rule is over). A new minor is synced with `--keep` and the overlap
+  procedure; dropping 3.2 is Jamie's call. A save, replay or shared link on an engine
+  not carried gets a plain message and older clients are told to update. See
+  docs/ENGINES.md and docs/VERSIONS.md.
 
 ## Build and check: the detail
 
