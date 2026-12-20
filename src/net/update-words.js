@@ -14,6 +14,12 @@ const namesLine = (names) =>
     ? (names[0] ?? "")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
+function olderMatchOn(where, watch = true) {
+  return `This match is on an older version of Throwing Wood, which this ${where} no longer plays. ${
+    watch ? "You can watch it, and play" : "You can play"
+  } the next one once everyone has updated.`;
+}
+
 const withNote = (line, note) => (note ? `${line} ${note}` : line);
 
 export const UPDATE_WORDS = Object.freeze({
@@ -32,8 +38,11 @@ export const UPDATE_WORDS = Object.freeze({
       note,
     ),
   // the card over a match on a version this page no longer plays
-  olderMatch:
-    "This match is on an older version of Throwing Wood, which this page no longer plays. You can watch it, and play the next one once everyone has updated.",
+  olderMatch: olderMatchOn("page"),
+  // the same card in every client's words (contract/words.json "update.olderMatch"):
+  // `where` is "page" or "app"; `watch` is false where the client cannot show the match
+  // (the Android and desktop app, which shows nothing of a match on an engine it lacks)
+  olderMatchOn,
   // a tab left open across a deploy that changed the versions it plays
   // (src/ui/update.js): this page is the one behind
   reload: "A new version is out: reload to keep playing with friends",

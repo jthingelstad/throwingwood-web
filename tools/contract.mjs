@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
 import { ACTIVE_TEXT } from "../src/ui/active-words.js";
 import { GAMES_TEXT } from "../src/ui/your-games.js";
+import { UPDATE_WORDS } from "../src/net/update-words.js";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CONTRACT_FILE = path.join(here, "contract", "words.json");
@@ -54,6 +55,8 @@ const SAMPLES = {
   "games.how.king toppled early": [[11]],
   "games.how.king toppled by a thrown kubb": [[11]],
   "games.how.resigned": [[11]],
+  // the card over a match on an engine the client does not carry (docs/ENGINES.md)
+  "update.olderMatch": [["page", true], ["app", true], ["app", false]],
   // From the engine (pitch.optionLabel), which every client already carries: not a web word.
   "lobby.line.wind": "engine",
 };
@@ -88,6 +91,8 @@ export function contract() {
     // one device in use (backend/api/API.md "The device in use")
     active: walk(ACTIVE_TEXT, "active", used),
     games: walk(GAMES_TEXT, "games", used),
+    // what a pitch says about versions (src/net/update-words.js): the words every client shares
+    update: walk({ olderMatch: UPDATE_WORDS.olderMatchOn }, "update", used),
   };
   const stale = Object.keys(SAMPLES).filter((k) => !used.has(k));
   if (stale.length)
