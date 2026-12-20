@@ -45,8 +45,8 @@ const T0 = 1_700_000_000_000;
 test("the package carries one bundle per engine, newest first, the same bytes every time", async () => {
   assert.equal(reelEngines(vendorDir), "0.7,0.6");
   assert.deepEqual(devReelEngines(vendorDir), ["0.7", "0.6"]);
-  // this checkout: 3.2 alone since web 3.2.0 (docs/ENGINES.md), REEL_ENGINES "3.2"
-  assert.equal(reelEngines(), "3.2");
+  // this checkout: 3.3 and, live beside it, 3.2 (docs/ENGINES.md), REEL_ENGINES "3.3,3.2"
+  assert.equal(reelEngines(), "3.3,3.2");
   assert.deepEqual(
     engineEntries().map((e) => e.name),
     carriedEngines().map((e) => `engines/${e.mm}.json`),

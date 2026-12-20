@@ -1,5 +1,5 @@
 // The reel function's badges jobs (backend/reels/badges.mjs, backend/api/API.md "Badges")
-// on the engine itself: a match on one device (tests/fixtures/solo-3.2-seed2.json, a
+// on the engine itself: a match on one device (tests/fixtures/solo-3.3-seed13.json, a
 // person against the Club bot, played by tools/solo-match.mjs on engine 3.2.0) gives its
 // seats' facts, the person's counted; a cut log, an engine not carried
 // or one before badges are refused; the event logs no name.
@@ -18,7 +18,7 @@ const sources = bundleLua();
 const ENGINE = engineInfo.tag.replace(/^v/, "");
 const MINOR = ENGINE.split(".").slice(0, 2).join(".");
 const SOLO = JSON.parse(
-  fs.readFileSync("tests/fixtures/solo-3.2-seed2.json", "utf8"),
+  fs.readFileSync("tests/fixtures/solo-3.3-seed13.json", "utf8"),
 );
 const run = (job, engines = [MINOR]) =>
   runBadges({ job, sources, engine: ENGINE, engines });
@@ -45,7 +45,7 @@ test("badges begin with engine 2.1", () => {
 });
 
 test("a match on one device: each seat's facts, and the person's badges counted", async () => {
-  assert.equal(MINOR, "3.2");
+  assert.equal(MINOR, "3.3");
   const out = await fullFacts();
   assert.equal(out.ok, true, out.why);
   assert.equal(out.match.where, "device");
@@ -93,7 +93,9 @@ test("a match's last snapshot gives the facts its whole replay gives", async () 
     facts: { final: { engine: ENGINE, snap }, date, where: "device" },
   });
   assert.equal(fast.ok, true, fast.why);
-  const drop = ({ behind: _b, ...rest }) => rest;
+  // what only playing the match shows: how far behind a side fell, and its tight drills
+  // (the inkast as the batons begin); no pay reads either, and the check plays it all
+  const drop = ({ behind: _b, tightDrills: _t, ...rest }) => rest;
   assert.deepEqual(drop(fast.match), drop(full.match));
   assert.deepEqual(fast.seats.map(drop), full.seats.map(drop));
   // a match not over, an engine not carried, a snapshot that is not one

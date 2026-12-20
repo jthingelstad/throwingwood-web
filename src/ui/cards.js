@@ -619,7 +619,8 @@ export const soloKept = (saved) =>
 // The rows under the Scene tiles, in the design's order: the engine's rows (its
 // labels and values) but Computer level first, as the design put it; "Computer
 // level" as the iPhone app and the lobby say it (the engine's label is "Computer").
-// (games: a shared pitch's Games row, engine 1.13.1, first after the Scene)
+// (games: a shared pitch's Games row, engine 1.13.1, first after the Scene; stacking:
+// Kubb Stacking, engine 3.3.0, after the throw to go)
 export const ROW_ORDER = [
   "games",
   "computer",
@@ -627,6 +628,7 @@ export const ROW_ORDER = [
   "raising",
   "wind",
   "togo",
+  "stacking",
 ];
 export const ROW_LABEL = { computer: "Computer level" };
 

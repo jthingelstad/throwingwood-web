@@ -45,7 +45,7 @@ function themed(kind) {
 }
 
 test("the engines: 2.1 and later have the themed words, 1.13 does not", () => {
-  assert.equal(ENGINE, "3.2");
+  assert.equal(ENGINE, "3.3");
   assert.equal(themedEngine("3.0"), true);
   assert.equal(themedEngine("2.1"), true);
   assert.equal(themedEngine("2.10"), true);

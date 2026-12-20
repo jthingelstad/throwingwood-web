@@ -552,6 +552,8 @@ function notation.render(game, meta)
 	-- letter or a space is the writer's for good), before Mode in code-point order
 	local firstBy = meta.firstBy or game.firstBy
 	if firstBy then h("Engine:first", firstBy) end
+	-- (3.3.0) Kubb Stacking, a writer's own key like Engine:first: there only when on
+	if game.stacking then h("Engine:stacking", "on") end
 	if meta.mode then h("Mode", meta.mode) end
 	-- the throw levels given (docs/PLAYERS.md decision 7; the computer's players
 	-- since 0.13.2, match.fileLevels): "kim pro, sam club"

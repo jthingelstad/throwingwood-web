@@ -11,16 +11,17 @@ to go back to supporting multiple versions of the engine at the same time. So bu
 3.2 engine as well as the 3.3 engine in all these releases."). The newest-only rule of
 2026-12-17 is over. The builds already in players' hands (the App Store's 3.2.0 apps, the
 Vision Pro's 3.2.0, Android 3.2.0 Preview 3) carry 3.2 alone and cannot change, so every
-new build carries 3.2 beside 3.3 and plays with them.
+new build carries 3.2 beside 3.3 and plays with them. 3.2 rides at v3.2.1 (3.2.0 plus the
+bots' emotes, `banter`; the same golden hashes), so bots emote on either engine.
 
 | Build                                                                             | Carries                          |
 | --------------------------------------------------------------------------------- | -------------------------------- |
-| Web 3.2.x (live today)                                                            | 3.2                              |
+| Web 3.2.x (live until web 3.3.0)                                                  | 3.2                              |
 | App Store iPhone, iPad and Apple TV 3.2.0 (908); Vision Pro 3.2.0                 | 3.2                              |
 | Android 3.2.0 Preview 3                                                           | 3.2                              |
-| The web once it syncs 3.3.0 (`--keep`)                                            | 3.3, 3.2                         |
-| The next Apple builds: iPhone, iPad, Mac, Apple TV, Vision Pro (`OLDER=(v3.2.0)`) | 3.3, 3.2                         |
-| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.0"]`)       | 3.3, 3.2                         |
+| Web 3.3.0 on (`--keep`)                                                           | 3.3.0, 3.2.1                     |
+| The next Apple builds: iPhone, iPad, Mac, Apple TV, Vision Pro (`OLDER=(v3.2.1)`) | 3.3.0, 3.2.1                     |
+| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.1"]`)       | 3.3.0, 3.2.1                     |
 | Playdate                                                                          | its own core; it shares no match |
 
 The rules, in every client:
@@ -67,8 +68,8 @@ own pull request with its tests:
 | Client | Command                                                                                                                               | Then                                                                                       |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Web    | `npm run vendor:sync -- --tag v3.3.0 --keep --repo ../kubb-engine`                                                                    | the steps under "Sync" below; `npm run golden`; a changelog entry with `throws: "changed"` |
-| Apple  | `scripts/vendor-engine.sh`: `OLDER=(v3.2.0)`, `TAG=v3.3.0`, `.copy("Engines")` in Package.swift, then `scripts/vendor-engine.sh sync` | its docs/ENGINES.md; the Swift engine and two-engine tests                                 |
-| Kotlin | `scripts/vendor.py`: `OLDER = ["v3.2.0"]`, `TAG = "v3.3.0"`, then `python3 scripts/vendor.py sync`                                    | its docs/ENGINES.md; the golden tests on desktop and Android                               |
+| Apple  | `scripts/vendor-engine.sh`: `OLDER=(v3.2.1)`, `TAG=v3.3.0`, `.copy("Engines")` in Package.swift, then `scripts/vendor-engine.sh sync` | its docs/ENGINES.md; the Swift engine and two-engine tests                                 |
+| Kotlin | `scripts/vendor.py`: `OLDER = ["v3.2.1"]`, `TAG = "v3.3.0"`, then `python3 scripts/vendor.py sync`                                    | its docs/ENGINES.md; the golden tests on desktop and Android                               |
 
 A patch of either carried engine moves only that engine (`--tag v3.2.1` on the web moves
 3.2 and keeps 3.3).

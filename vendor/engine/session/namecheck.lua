@@ -113,6 +113,7 @@ local NOTE_PATTERNS = {
 	"^b%d+ toppled %d+ base kubbs early; raised %(II%.B%.4a%)$",
 	"^b%d+ pushed a kubb out without toppling; put back %(II%.B%.7%)$",
 	"^b%d+ pushed %d+ kubbs out without toppling; put back %(II%.B%.7%)$",
+	"^%d+ kubbs stacked$",   -- (3.3.0) Kubb Stacking
 }
 local function isNote(v)
 	if NOTES[v] then return true end
@@ -319,6 +320,8 @@ RULES[".save.game.kubbs.{}.where"] = enum(WHERE, "not a place")
 -- (1.7.0) a kubb left lying on another piece (II.D.6, core/outcome's restingOn): that piece's
 -- id. The faithful pieces leave kubbs on kubbs often enough that an honest match writes it
 RULES[".save.game.kubbs.{}.pose.onTop"] = piece
+-- (3.3.0) the kubb a stacked kubb stands on (Kubb Stacking, core/rules)
+RULES[".save.game.kubbs.{}.pose.stack"] = kubb
 RULES[".save.game.lastTosser"] = pid
 RULES[".save.game.opening"] = enum(OPENINGS, "not an opening")
 RULES[".save.game.phase"] = enum(PHASES, "not a phase")

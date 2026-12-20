@@ -296,6 +296,7 @@ local function tryPlan(ctx, rel, tilts, taps)
 	local q = {
 		projectile = kubb and "kubb" or "baton", px = ctx.px, py = ctx.py, tx = ctx.tx, ty = ctx.ty,
 		release = rel, meter = ctx.meter, surface = ctx.surface, law = ctx.law, spin = kubb and taps or 0, aimZ = ctx.aimZ,
+		landing = kubb or nil, -- (3.3.0) a person's kubb is aimed where it lands (throw.lua replan)
 	}
 	local sol = plan.solve(q, {})
 	local maxBack = throw.timedBackLimit()
@@ -434,7 +435,7 @@ local function personThrow(s, a)
 	end
 	-- the target
 	local dt = drill.tune
-	local inArea = abs(target.x) <= dt.markerXMax + EPS and target.y - lineY >= (ts.markerNear or dt.markerNear) - EPS
+	local inArea = abs(target.x) <= dt.markerXMax + EPS and target.y - lineY >= (ts.markerNear or drill.nearFor(ts.projectile == "kubb")) - EPS
 		and target.y - lineY <= dt.markerFar + EPS
 	local onPiece = nil
 	for _, it in ipairs(ts.items or {}) do

@@ -85,14 +85,19 @@ test("the engine's golden corpus, every hash, under this wasmoon", async () => {
         await playInWorker(dir),
       ]),
     );
-  // 3.2 alone (1150 actions): web 3.2.0 dropped 3.1, 3.0, 2.1 and 1.13 together (Jamie,
-  // 2026-12-17; docs/ENGINES.md). Earlier engines' counts are in this file's git log.
+  // 3.3 (34 matches, 1233 actions: 3.3.0 added two with Kubb Stacking on) and, live
+  // beside it for the 3.2 apps, 3.2 (32 matches, 1150 actions) (docs/ENGINES.md). Web
+  // 3.2.0 had dropped 3.1, 3.0, 2.1 and 1.13 together (Jamie, 2026-12-17). Earlier
+  // engines' counts are in this file's git log.
   assert.deepEqual(
     played,
-    carried.map(({ version }) => [version, 1150]),
+    carried.map(({ version }) => [
+      version,
+      version.startsWith("3.2.") ? 1150 : 1233,
+    ]),
   );
   assert.deepEqual(
     carried.map(({ version }) => version.split(".").slice(0, 2).join(".")),
-    ["3.2"],
+    ["3.3", "3.2"],
   );
 });

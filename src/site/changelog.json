@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "3.2.32",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "The game now runs on engine 3.3. Pitches with players on the 3.2 apps still play, on 3.2."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "3.3.0",
+    "date": "2026-12-20",
+    "throws": "changed",
+    "notes": [
+      "Kubb Stacking, a match option, off by default: thrown kubbs that touch in the opposing half stand together as a stack where they landed. A drill's circle is now where the kubb lands. Batons throw as before."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.31",
     "date": "2026-12-20",
     "engine": "3.2.1",

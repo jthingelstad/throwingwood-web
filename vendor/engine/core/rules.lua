@@ -64,6 +64,10 @@ function rules.new(opts)
 	g.opening = opts.opening == "six" and "six" or "2-4-6"
 	g.first = opts.first == "B" and "B" or "A"
 	g.raisePolicy = opts.raisePolicy or "apart"
+	-- (3.3.0) Kubb Stacking, a match option, off unless named: kubbs thrown in that touch
+	-- in the target half stand as one stack (Game:_stackStanding, Game:raise). Absent when
+	-- off, so a match without it saves and hashes as it always did
+	if opts.stacking then g.stacking = true end
 	-- one set of rules (Kid's were removed in 2.1.1)
 	if opts.rules ~= nil then fail("no rules but the standard (" .. tostring(opts.rules) .. ")") end
 	g.kubbs, g.ids = {}, {}
@@ -257,6 +261,7 @@ function Game:_next()
 			return
 		end
 		self.phase = "raise"
+		if self.stacking then self:_stackStanding() end
 	end
 	if self.phase == "raise" then
 		for _, k in ipairs(self:fieldKubbs(self.defender)) do
@@ -342,7 +347,8 @@ end
 
 local function poseFrom(o, fallback)
 	if not o then return copyPose(fallback) end
-	return { x = o.x, y = o.y, standing = o.standing and true or false, angle = o.angle or 0, onTop = o.onTop, lean = o.lean }
+	return { x = o.x, y = o.y, standing = o.standing and true or false, angle = o.angle or 0, onTop = o.onTop, lean = o.lean,
+		stack = o.stack }
 end
 
 -- The kubb throwing is judged at the final position (Jamie, 2026-11-13):
@@ -578,6 +584,7 @@ function Game:toss(o, player)
 	-- still stay where they came to rest.
 	sort(struck, function(a, b) return a.p.id < b.p.id end)
 	for _, s in ipairs(struck) do s.p.pose = s.pose end
+	if self.stacking then self:_keepStacks({}) end
 
 	-- The thrown kubb lies where it stopped, a field kubb of the target half
 	-- (in or out), until the round is judged.
@@ -656,10 +663,154 @@ function Game:raise(choice, policy, id)
 	if choice == nil then choice = raising.choose(dec, ctx, policy or self.raisePolicy) end
 	local c = dec.choices[choice]
 	if not c then fail("no raising choice " .. tostring(choice)) end
+	-- Kubb Stacking: the kubbs lying in touch with it, read as they lie before it stands
+	local group = self.stacking and self:_touchingGroup(k) or nil
 	k.pose = copyPose(c.pose)
 	k.pose.standing, k.pose.onTop = true, nil
+	if group and #group > 0 then
+		self:_stackOnto(k, group)
+		local ids = {}
+		for i, g in ipairs(group) do ids[i] = g.id end
+		c.stacked = ids
+	end
 	self:_next()
 	return c
+end
+
+-- ---------- Kubb Stacking (3.3.0, a match option) ----------
+--
+-- Jamie, 2026-12-20: "When thrown kubbs touch in the opposing half, stand them together
+-- as a stack where they landed, making them easier to knock down." Once the inkast is
+-- judged (lowering, II.D.6, done first), the field kubbs lying in the target half that
+-- touch (raising.touching, through any chain of touches) are one group:
+--   * a group touching a field kubb already standing there goes onto that kubb's stack
+--     as the raising begins (Game:_stackStanding), none of it raised on its own;
+--   * any other group stands on the first of its kubbs the defender raises (Game:raise):
+--     that one is raised as ever, the rest stand on it, in id order.
+-- A kubb on a stack stands upright on the kubb under it, square to it, its pose that
+-- kubb's spot with `stack` naming it. The rules stop there: whether a stack stands, and
+-- what a baton or a kubb does to it, is the physics' (core/outcome gives a stacked kubb
+-- its height, core/world runs it like any other wood).
+
+-- The kubb at the top of the stack `k` stands in (k itself when nothing stands on it).
+function Game:_stackTop(k)
+	local top = k
+	for _ = 1, #self.ids do
+		local above
+		for _, o in ipairs(self:onPitch()) do
+			if o.pose.stack == top.id and o.pose.standing then above = o; break end
+		end
+		if not above then return top end
+		top = above
+	end
+	return top
+end
+
+-- The kubb at the bottom of the stack `k` stands in.
+function Game:_stackBase(k)
+	local base = k
+	for _ = 1, #self.ids do
+		local below = base.pose.stack and self.kubbs[base.pose.stack]
+		if not (below and below.where == "pitch" and below.pose.standing) then return base end
+		base = below
+	end
+	return base
+end
+
+-- The kubbs on the stack `k` stands in, counting k's base: 1 for a kubb alone.
+function Game:stackHeight(k)
+	local n, top = 1, self:_stackBase(k)
+	for _ = 1, #self.ids do
+		local above
+		for _, o in ipairs(self:onPitch()) do
+			if o.pose.stack == top.id and o.pose.standing then above = o; break end
+		end
+		if not above then return n end
+		n, top = n + 1, above
+	end
+	return n
+end
+
+-- The other field kubbs lying in the defender's half that touch lying kubb `k`, through
+-- any chain of touches, in id order.
+function Game:_touchingGroup(k)
+	local lying = {}
+	for _, f in ipairs(self:fieldKubbs(self.defender)) do
+		if f ~= k and not f.pose.standing then lying[#lying + 1] = f end
+	end
+	local inGroup, frontier, group = { [k.id] = true }, { k }, {}
+	while #frontier > 0 do
+		local found = {}
+		for _, a in ipairs(frontier) do
+			for _, b in ipairs(lying) do
+				if not inGroup[b.id] and raising.touching(a.pose, b.pose) then
+					inGroup[b.id] = true
+					found[#found + 1] = b
+					group[#group + 1] = b
+				end
+			end
+		end
+		frontier = found
+	end
+	sort(group, function(a, b) return a.id < b.id end)
+	return group
+end
+
+-- (3.3.0, Kubb Stacking) A kubb still stands on a stack only while it stands, the kubb
+-- under it stands (and is not in `toppled`) and it is still over that kubb; else it is a
+-- kubb on the pitch where it came to rest. After every baton and every kubb thrown in.
+function Game:_keepStacks(toppled)
+	for _, id in ipairs(self.ids) do
+		local k = self.kubbs[id]
+		local under = k.pose.stack and self.kubbs[k.pose.stack]
+		if k.pose.stack and not (k.pose.standing and under and under.where == "pitch" and under.pose.standing
+			and not toppled[under.id]
+			and (k.pose.x - under.pose.x) ^ 2 + (k.pose.y - under.pose.y) ^ 2 <= (pitch.kubbSide / 2) ^ 2) then
+			k.pose.stack = nil
+		end
+	end
+end
+
+-- Stand each kubb of `group` (lying, in order) on top of the stack `k` stands in.
+function Game:_stackOnto(k, group)
+	local top = self:_stackTop(k)
+	for _, g in ipairs(group) do
+		local a = top.pose.angle or 0
+		g.pose = { x = top.pose.x, y = top.pose.y, standing = true, angle = a, stack = top.id }
+		top = g
+	end
+	self.sheet:note(self:stackHeight(k) .. " kubbs stacked")
+end
+
+-- As the raising begins: each group of touching kubbs lying in the target half that
+-- touches a field kubb standing there goes onto that kubb's stack (the stack of the
+-- lowest id when it touches several).
+function Game:_stackStanding()
+	local def = self.defender
+	local standing = {}
+	for _, f in ipairs(self:fieldKubbs(def)) do
+		if f.pose.standing then standing[#standing + 1] = f end
+	end
+	if #standing == 0 then return end
+	local done = {}
+	for _, k in ipairs(self:fieldKubbs(def)) do
+		if not k.pose.standing and not done[k.id] then
+			local group = self:_touchingGroup(k)
+			group[#group + 1] = k
+			sort(group, function(a, b) return a.id < b.id end)
+			for _, g in ipairs(group) do done[g.id] = true end
+			local onto
+			for _, s in ipairs(standing) do
+				for _, g in ipairs(group) do
+					if raising.touching(g.pose, s.pose) then
+						local base = self:_stackBase(s)
+						if not onto or base.id < onto.id then onto = base end
+					end
+				end
+			end
+			if onto then self:_stackOnto(onto, group) end
+		end
+	end
 end
 
 -- Raise kubb `id` on its end `which` (1.4.0; nil: the side's choice, `policy`): the
@@ -799,13 +950,16 @@ function Game:throwBaton(o, player)
 			local piece = id == "king" and self.king or self.kubbs[id]
 			if piece and (id == "king" or piece.where == "pitch") and not (id == "king" and kingDown) then
 				if pitch.onPitch(pose.x, pose.y) then
-					piece.pose = { x = pose.x, y = pose.y, standing = true, angle = pose.angle or piece.pose.angle or 0 }
+					-- (3.3.0) a stacked kubb keeps naming the kubb under it; checked below
+					piece.pose = { x = pose.x, y = pose.y, standing = true, angle = pose.angle or piece.pose.angle or 0,
+						stack = piece.pose.stack }
 				else
 					pushedOut = pushedOut + 1
 				end
 			end
 		end
 	end
+	self:_keepStacks(toppled)
 	if early > 0 then
 		self.sheet:note("b" .. n .. " toppled " .. (early == 1 and "a base kubb" or (early .. " base kubbs"))
 			.. " early; raised (II.B.4a)")

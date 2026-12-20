@@ -18,6 +18,7 @@
 import "core/tw"
 import "core/frame"
 import "core/quat"
+import "core/pitch"
 
 local frame, quat = tw.frame, tw.quat
 local sqrt, atan, cos, sin, pi = math.sqrt, math.atan, math.cos, math.sin, math.pi
@@ -70,10 +71,35 @@ end
 
 -- Every piece the engine has on the pitch (kubbs in id order, then the king),
 -- in `side`'s view frame.
+-- (3.3.0, Kubb Stacking) How many kubbs a stacked kubb stands on: 0 on the pitch.
+local function stackLevel(g, k)
+	local n, at = 0, k
+	while at.pose.stack and n < #g.ids do
+		local under = g.kubbs[at.pose.stack]
+		if not (under and under.where == "pitch" and under.pose.standing) then break end
+		n, at = n + 1, under
+	end
+	return n
+end
+
+-- The height of a kubb's centre standing plumb on the ground: the world's resting height.
+local function standZ()
+	local k = tw.body.kinds.kubb
+	if tw.body.tune.rounded > 0 then return tw.piece.extent(k, 0, 0, 1) end
+	return k.hz
+end
+
 function outcome.pieces(g, side)
 	local out = {}
 	for _, k in ipairs(g:onPitch()) do
-		out[#out + 1] = piece(k.id, "kubb", k.kind, k.half, k.pose, side)
+		local p = piece(k.id, "kubb", k.kind, k.half, k.pose, side)
+		if k.pose.stack and k.pose.standing then
+			-- standing end to end on the kubbs under it: its height from theirs, never
+			-- seated in the turf (`stacked`: core/world.addPiece keeps its z)
+			local n = stackLevel(g, k)
+			if n > 0 then p.z, p.seatAnchor, p.stacked = (2 * n + 1) * standZ(), false, true end
+		end
+		out[#out + 1] = p
 	end
 	out[#out + 1] = piece("king", "king", "king", nil, g.king.pose, side)
 	return out
@@ -177,6 +203,21 @@ local function restingOn(res, pieces, rb, id, standing, z, extraId)
 	return best
 end
 
+-- (3.3.0, Kubb Stacking) Did a stacked kubb (outcome.pieces gave it `stacked`) come to rest
+-- standing on an end, over the kubb under it, and is that kubb still standing too?
+local function stillStacked(res, p, rb)
+	if not (p.stacked and p.pose.stack) then return false end
+	local ub = res.bodies[p.pose.stack]
+	if not ub then return false end
+	local c = outcome.tune.standingCos
+	local function upright(b)
+		local _, _, _, _, _, _, _, _, r33 = quat.toMatrix(b.qw, b.qx, b.qy, b.qz)
+		return r33 >= c or r33 <= -c
+	end
+	local dx, dy, side = rb.x - ub.x, rb.y - ub.y, tw.pitch.kubbSide
+	return upright(rb) and upright(ub) and rb.z > ub.z and dx * dx + dy * dy <= (side / 2) * (side / 2)
+end
+
 -- The kubb-toss outcome for kubb `kubbId` (the projectile body, id kubbId).
 --   rest         its rest pose (world frame); onTop = the id of the piece it
 --                rests on when its center sits clearly above the ground
@@ -202,7 +243,12 @@ function outcome.toss(res, pieces, side, kubbId)
 		local field = outcome.tune.inkastLean > 0 and p.role == "field" and p.half ~= side
 		if b and p.id ~= kubbId and (movedFrom(p, b) or (field and b.touched)) then
 			local pose, pz
-			if p.role == "field" then
+			if p.role == "field" and stillStacked(res, p, b) then
+				-- (3.3.0, Kubb Stacking) the physics left it standing on its stack: it stays
+				-- there, not a kubb resting on another (II.D.6)
+				pose = worldPose(side, b)
+				pose.stack = p.pose.stack
+			elseif p.role == "field" then
 				pose, pz = outcome.inkastPose(side, b)
 				local under = not pose.lean and restingOn(res, pieces, b, p.id, pose.standing, pz, kubbId)
 				if under then pose.onTop, pose.standing = under, false end
