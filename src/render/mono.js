@@ -171,6 +171,7 @@ export const MONO_SKIN = {
     arc: WHITE,
     arcEdge: BLACK,
     track: BLACK,
+    shadow: BLACK,
     thrower: WHITE,
     footAllowed: WHITE,
     footChosen: WHITE,

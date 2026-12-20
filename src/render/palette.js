@@ -70,6 +70,7 @@ export const AIM = {
   arc: "#ffffff", // the planned throw: a row of dots through the air
   arcEdge: INK,
   track: "rgba(22, 19, 15, 0.28)", // the arc's trace on the ground
+  shadow: "rgba(22, 19, 15, 0.62)", // a drill's flight on the ground, to the landing spot
   thrower: "#ffffff",
   footAllowed: "#ffffff",
   footChosen: "#fff6c8",
@@ -302,6 +303,7 @@ export const NEON_SKIN = {
     land: "#ffc94a",
     landFill: "rgba(255, 201, 74, 0.32)",
     track: "rgba(95, 240, 255, 0.22)",
+    shadow: "rgba(95, 240, 255, 0.6)",
     arcEdge: "#02050a",
     markerEdge: "#02050a",
   },

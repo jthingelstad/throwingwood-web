@@ -22,7 +22,7 @@ import {
 
 // Re-pinned for a drill's landing spot and the throw drawn as dots (2026-12-20).
 const PINNED =
-  "3dedb1688f7459a948df0b0a3325d76e8a3726462b5eafb261f8b4fadb67da06";
+  "23347d9b300134885cccbd533980e27a788de437f0e37cdf6f4292df181b5d18";
 
 // A context that writes every call and every property set as a line.
 function recorder() {
