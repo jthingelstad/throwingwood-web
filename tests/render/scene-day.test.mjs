@@ -20,9 +20,9 @@ import {
   SCENES,
 } from "../../src/render/scenes.js";
 
-// Re-pinned for the four valid corners of the King's recessed crown floor.
+// Re-pinned for a drill's landing spot and the throw drawn as dots (2026-12-20).
 const PINNED =
-  "ac891f8521ce829d5471ccf2b18ba520a563cd015d2b03b07be7b8aee911ec8d";
+  "3dedb1688f7459a948df0b0a3325d76e8a3726462b5eafb261f8b4fadb67da06";
 
 // A context that writes every call and every property set as a line.
 function recorder() {
