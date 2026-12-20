@@ -148,7 +148,11 @@ const current = (href, path) => (href === path ? ' aria-current="page"' : "");
 
 // release: the release label ("0.2.0 (0.8.1)": the app's version and the newest engine's,
 // src/site/release.js), small at the foot; none in a build without one.
-export function footer(release = null, path = "") {
+export function footer(release = null, path = "", { photo = true } = {}) {
+  // Sign-in return pages must not request the third-party avatar.
+  const avatar = photo
+    ? `<img class="u-photo" src="${OWNER.avatar}" alt="" width="28" height="28">`
+    : "";
   return `<footer class="foot">
   <div class="frame">
     <nav class="foot__nav" aria-label="Throwing Wood"><ul>${footNav()
@@ -160,7 +164,7 @@ export function footer(release = null, path = "") {
         "",
       )}</ul>${release ? `<p class="foot__release" data-release>Version ${esc(release)}</p>` : ""}</nav>
     <p>Made by
-      <a class="h-card" href="${OWNER.url}" rel="me author"><img class="u-photo" src="${OWNER.avatar}" alt="" width="28" height="28"><span class="p-name">${esc(OWNER.name)}</span><data class="u-url" value="${OWNER.url}"></data><data class="p-note" value="${esc(OWNER.note)}"></data></a>.
+      <a class="h-card" href="${OWNER.url}" rel="me author">${avatar}<span class="p-name">${esc(OWNER.name)}</span><data class="u-url" value="${OWNER.url}"></data><data class="p-note" value="${esc(OWNER.note)}"></data></a>.
       Throw wood in your browser, on iPhone, iPad, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
     </p>
     <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
@@ -207,7 +211,7 @@ ${noReferrer ? '<meta name="referrer" content="no-referrer">\n' : ""}${head({ ti
 <main id="main">
 ${body}
 </main>
-${footer(release, path)}
+${footer(release, path, { photo: !noReferrer })}
 ${scripts.map((src) => `<script src="${src}" defer></script>`).join("\n")}
 ${analytics(tinylytics)}
 </body>
