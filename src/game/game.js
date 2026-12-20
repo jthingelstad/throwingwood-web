@@ -3379,7 +3379,10 @@ export class Game {
       advantageY: aim.advY ?? null,
       // the Kid line (a Kid match, engine 0.15): dots and two cones
       kidY: kidLineOf(aim),
-      marker: marker ? { x: marker.x, y: marker.y, r: marker.r } : null,
+      // a drill's marker is where the kubb first touches the ground (kubb-engine 3.3.0)
+      marker: marker
+        ? { x: marker.x, y: marker.y, r: marker.r, landing: !!aim.drill }
+        : null,
       arc,
       thrower: aim.thrower
         ? { x: aim.thrower.x, y: aim.thrower.y, facing: aim.thrower.facing }
@@ -3510,6 +3513,7 @@ export class Game {
       thrower: aim?.thrower || null,
       aim: aim?.marker ? { x: aim.marker.x, y: aim.marker.y } : null,
       marker: aim?.marker?.shown !== false ? aim?.marker : null,
+      landing: !!aim?.drill,
       advantageY: aim?.advY ?? v.minimap?.advY ?? null,
       kidY: aim ? kidLineOf(aim) : (v.minimap?.kidY ?? null),
       wind: aim?.wind || v.minimap?.wind || null,

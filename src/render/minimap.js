@@ -163,7 +163,8 @@ export function drawMinimap(ctx, rect, st) {
   // the target circle
   if (st.marker) {
     const [mx, my] = toMap(g, st.marker.x, st.marker.y);
-    ctx.fillStyle = "rgba(255, 246, 200, 0.35)";
+    // a drill's landing spot in its own warm colour (render/world.js drawLanding)
+    ctx.fillStyle = st.landing ? AIM.land : "rgba(255, 246, 200, 0.35)";
     ctx.strokeStyle = UI.ink;
     ctx.lineWidth = lw;
     ctx.beginPath();

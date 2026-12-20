@@ -114,7 +114,7 @@ export function restWords(text) {
 
 // The rail's counts in plain words. The engine's rail is the Playdate's
 // (session.lua aimView): "FIELD 2", "BASE 5", "KING", and a drilled kubb's
-// "2.3 M" (how far out the circle is). A new player read "BASE 5" as a level or a score; it is how many
+// "2.3 M" (how far out it lands: the landing spot since kubb-engine 3.3.0, so "LANDING"). A new player read "BASE 5" as a level or a score; it is how many
 // of the far team's kubbs are still standing on their baseline.
 export function railCount(t) {
   const m = /^(FIELD|BASE) (\d+)$/.exec(t || "");
@@ -122,7 +122,7 @@ export function railCount(t) {
     const n = Number(m[2]);
     return `${n} ${m[1]} ${n === 1 ? "KUBB" : "KUBBS"}`;
   }
-  if (/^\d+\.\d M$/.test(t || "")) return `TARGET ${t}`;
+  if (/^\d+\.\d M$/.test(t || "")) return `LANDING ${t}`;
   if (t === "KING") return "AT THE KING";
   return t || "";
 }

@@ -109,7 +109,7 @@ test("the rail counts kubbs in plain words", () => {
   assert.equal(railCount("BASE 5"), "5 BASE KUBBS");
   assert.equal(railCount("FIELD 1"), "1 FIELD KUBB");
   assert.equal(railCount("KING"), "AT THE KING");
-  assert.equal(railCount("2.3 M"), "TARGET 2.3 M");
+  assert.equal(railCount("2.3 M"), "LANDING 2.3 M");
   assert.equal(railCount(""), "");
 });
 

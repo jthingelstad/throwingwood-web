@@ -76,8 +76,13 @@ export const tune = {
   teamTo: 0.13,
   // marks in CSS px
   markWidth: 2.5,
-  arcDash: [7, 6],
+  // the throw's path: round dots (a zero dash with round caps) so it reads as a flight,
+  // never as one of the pitch's dashed lines or the landing spot
+  arcDash: [0, 9],
+  arcDot: 4.5, // CSS px: a dot across
   arcStopShort: 0.45, // m: the arc in the air ends this far (along the ground) before it lands
+  // a drill's landing spot (drawLanding): its centre dot, a share of the radius
+  landDot: 0.28,
   // a piece spinning faster than the frames can show (drawSpin)
   reflectFade: 0.45, // m: a piece's reflection is gone when it is this far up
   spinGhosts: 4, // intermediate orientations for a fast turn
@@ -859,7 +864,41 @@ function drawThrower(ctx, cam, kx, t, terrain) {
   }
 }
 
+// A drilled kubb's landing spot: where it first touches the ground (the engine's marker
+// for a drill since kubb-engine 3.3.0), a warm disc with a solid dot in the middle. No
+// cross: it is a place on the ground, not a sight to aim through.
+function drawLanding(ctx, cam, kx, m, terrain) {
+  const p = groundCircle(cam, m.x, m.y, m.r, 48);
+  if (p.length < 6) return;
+  ctx.fillStyle = AIM.landFill;
+  ctx.beginPath();
+  polyPath(ctx, p);
+  ctx.fill();
+  strokeTwice(
+    ctx,
+    kx,
+    () => {
+      ctx.beginPath();
+      polyPath(ctx, p);
+    },
+    INK,
+    AIM.land,
+    tune.markWidth + 1.5,
+  );
+  const dot = groundCircle(cam, m.x, m.y, m.r * tune.landDot, 24);
+  if (dot.length < 6) return;
+  ctx.fillStyle = AIM.land;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2 / kx;
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  polyPath(ctx, dot);
+  ctx.fill();
+  ctx.stroke();
+}
+
 function drawMarker(ctx, cam, kx, m, terrain) {
+  if (m.landing) return drawLanding(ctx, cam, kx, m, terrain);
   const p = groundCircle(cam, m.x, m.y, m.r, 48);
   if (p.length < 6) return;
   ctx.fillStyle = "rgba(255, 246, 200, 0.18)";
@@ -959,19 +998,35 @@ export function arcInAir(arc, stop = tune.arcStopShort) {
     ]);
 }
 
-function drawArc(ctx, cam, kx, arc) {
-  const air = arcInAir(arc);
+// stop: m along the ground short of where it comes down. spot: a drill's landing spot
+// ({ x, y, r }): the dots stop at its rim and are never drawn over it, so from behind the
+// throw (where a high arc climbs through the spot on the screen) the spot stays whole.
+function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
+  const air = arcInAir(arc, spot ? spot.r : stop);
   if (air.length < 2) return;
+  const d = tune.arcDot;
+  ctx.save();
+  if (spot) {
+    const p = groundCircle(cam, spot.x, spot.y, spot.r, 48);
+    if (p.length >= 6) {
+      ctx.beginPath();
+      ctx.rect(-1e5, -1e5, 2e5, 2e5);
+      polyPath(ctx, p);
+      ctx.clip("evenodd");
+    }
+  }
+  ctx.lineCap = "round";
   ctx.setLineDash(tune.arcDash.map((v) => v / kx));
-  strokeTwice(
-    ctx,
-    kx,
-    () => arcPath(ctx, cam, air, false),
-    AIM.arcEdge,
-    AIM.arc,
-    2.5,
-  );
-  ctx.setLineDash([]);
+  // an ink dot under each white one: the edge, as strokeTwice draws it for a line
+  ctx.strokeStyle = AIM.arcEdge;
+  ctx.lineWidth = (d + 2.5) / kx;
+  arcPath(ctx, cam, air, false);
+  ctx.stroke();
+  ctx.strokeStyle = AIM.arc;
+  ctx.lineWidth = d / kx;
+  arcPath(ctx, cam, air, false);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // ---------- pieces ----------
@@ -2046,7 +2101,16 @@ export function drawWorld(ctx, view, camera, scene) {
     terrain,
     reflect: lk ? (G.reflect ?? lk.reflect ?? 0) : 0,
   });
-  if (scene.arc) drawArc(ctx, cam, k, scene.arc);
+  if (scene.arc)
+    drawArc(
+      ctx,
+      cam,
+      k,
+      scene.arc,
+      undefined,
+      scene.marker?.landing ? scene.marker : null,
+      terrain,
+    );
   ctx.restore();
 }
 
