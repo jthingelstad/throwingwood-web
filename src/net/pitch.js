@@ -4557,10 +4557,8 @@ export class Pitch {
       mine: () => api.mine(),
       since: this.matchSeenAt ?? 0,
       won: w === "A" || w === "B" ? w === me : null,
-      still: () =>
-        this.endExtras === extras &&
-        this.mode === "match" &&
-        this.local.n === m.n,
+      // (through REPLAY too: the card made again after it shows the row)
+      still: () => this.endExtras === extras && this.local.n === m.n,
     });
     if (!paid || this.endExtras !== extras) return;
     if (!chipsShown(paid.answer, socialOn("chips"))) return;
