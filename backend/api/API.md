@@ -654,9 +654,12 @@ sent: true }` whether the address has an account or not.
 
 The mail (from the stack's sender, play@ on throwingwood.com, through its configuration
 set, which does not send to an address that bounced or complained) is plain text with an
-HTML twin dressed as the site (`signin-mail.mjs`: tables and inline styles, a dark palette
-for readers that ask for one, the code copying as six digits) that fetches nothing, so no
-images, web fonts or tracking: a link, `https://play.throwingwood.com/signin/#t=<token>`
+HTML twin dressed as the game's home (`signin-mail.mjs`, "The park": tables and inline
+styles, a dark palette for readers that ask for one, the code copying as six digits). It
+fetches one thing, the site's and the same for every mail, so it tells nobody who opened
+which mail: the logo, `https://throwingwood.com/mail/logo.png` (`public/mail/logo.png`);
+no web font, no other picture and no tracking. With pictures blocked the logo's alt text stands in. The mail carries a link,
+`https://play.throwingwood.com/signin/#t=<token>`
 (`SIGNIN_ORIGIN`), and a six-digit code, both good for 15 minutes and once. The token is
 32 random bytes; it is in the fragment, so it never reaches a server's log. A new
 `start` for the same address replaces its login: the last mail's link and code stop

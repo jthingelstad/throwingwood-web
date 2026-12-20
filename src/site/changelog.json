@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.28",
+    "date": "2026-12-20",
+    "engine": "3.2.0",
+    "notes": [
+      "The sign-in email has the game's new look: the logo, the park and one big SIGN IN button."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.27",
     "date": "2026-12-20",
     "engine": "3.2.0",
