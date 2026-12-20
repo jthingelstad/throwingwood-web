@@ -71,7 +71,14 @@ const L = LOBBY_TEXT;
 // (every PLAY is one game); the scene is the owner's (Change scene in the menu)
 export const HIDDEN_ROWS = new Set(["set", "games"]);
 // the options' order (the LOptions board), the empty side's last
-const LOBBY_ORDER = ["opening", "raising", "wind", "togo", "computer"];
+const LOBBY_ORDER = [
+  "opening",
+  "raising",
+  "wind",
+  "togo",
+  "stacking",
+  "computer",
+];
 
 export class Lobby {
   // hooks: { name(text), team(side|null), option(key, v), start(), share(), home(),

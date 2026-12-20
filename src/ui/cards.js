@@ -596,6 +596,8 @@ export const SOLO_DEFAULTS = {
   scene: "day",
   // the throw to go (engine 1.4): on unless the player turns it off
   togo: "on",
+  // Kubb Stacking (engine 3.3): off unless the player turns it on
+  stacking: "off",
 };
 
 // PLAY NOW on the landing page (the 1.0 design: "drops a first-time visitor
@@ -627,6 +629,7 @@ export const ROW_ORDER = [
   "raising",
   "wind",
   "togo",
+  "stacking",
 ];
 export const ROW_LABEL = { computer: "Computer level" };
 

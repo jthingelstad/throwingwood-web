@@ -1432,6 +1432,8 @@ function startPractice(game, cards, asked) {
 const takesComputer = () => MATCH_OPTIONS.some(([k]) => k === "computer");
 // engine 1.4's throw to go, and engine 1.3's throw levels, by what the newest engine has
 const takesTogo = () => MATCH_OPTIONS.some(([k]) => k === "togo");
+// Kubb Stacking (engine 3.3): only an engine with the row takes it
+const takesStacking = () => MATCH_OPTIONS.some(([k]) => k === "stacking");
 const takesThrow = () => {
   try {
     return Array.isArray(engineConstants()?.THROW_LEVELS);
@@ -1550,6 +1552,8 @@ function startSolo(
       set: o.set,
       // the throw to go (engine 1.4): on unless the card turned it off
       ...(takesTogo() ? { togo: o.togo !== "off" && !togoOff } : {}),
+      // Kubb Stacking (engine 3.3): off unless the card turned it on
+      ...(takesStacking() && o.stacking === "on" ? { stacking: true } : {}),
       start: startStamp(now),
     });
     countStart(o);
