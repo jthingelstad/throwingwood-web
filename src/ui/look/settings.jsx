@@ -42,6 +42,10 @@ export const SETTINGS_TAB_TEXT = {
   side: "Throw side",
   throw: "Throw",
   signedInAs: "Signed in as",
+  methods: "Sign-in methods",
+  email: "Email",
+  apple: "Apple",
+  steam: "Steam",
   newsletter: ACCOUNT_TEXT.newsletterRow,
   download: "Download my data",
   signOut: ACCOUNT_TEXT.signOut,
@@ -236,6 +240,18 @@ export function Settings({ dev, model, release, onBack }) {
               <div class="lk-set-row lk-set-static" data-test="account-email">
                 <span class="lk-set-label">{T.signedInAs}</span>
                 <span class="lk-set-value">{a.email}</span>
+              </div>
+              <div class="lk-set-row lk-set-static" data-test="account-methods">
+                <span class="lk-set-label">{T.methods}</span>
+                <span class="lk-set-value">
+                  {[
+                    T.email,
+                    a.linked?.includes("apple") && T.apple,
+                    a.linked?.includes("steam") && T.steam,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </span>
               </div>
               {row(rows.newsletter)}
               <Row

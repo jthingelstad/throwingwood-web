@@ -1,6 +1,13 @@
 [
   {
     "part": "web",
+    "version": "3.2.30",
+    "date": "2026-12-20",
+    "engine": "3.2.0",
+    "notes": ["Open Settings to see the ways you can sign in to your player."]
+  },
+  {
+    "part": "web",
     "version": "3.2.29",
     "date": "2026-12-20",
     "engine": "3.2.0",

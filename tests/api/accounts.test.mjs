@@ -10,6 +10,7 @@ import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import {
   ACCOUNT_LIMITS,
+  createAccounts,
   ACTIVE_HEADER,
   AVATARS,
   deviceMark,
@@ -180,6 +181,7 @@ function setup({
   }
   return {
     api,
+    now,
     call,
     start,
     signIn,
@@ -259,7 +261,10 @@ for (const kind of ["memory", "dynamo"]) {
       assert.equal((await link(b)).status, 409);
       assert.equal((await link(a, fresh("bb"))).status, 409);
       const via = await login();
-      assert.deepEqual(via.json, { account: a.res.json.account, made: false });
+      assert.deepEqual(via.json, {
+        account: { ...a.res.json.account, linked: ["steam"] },
+        made: false,
+      });
       const cookie = s.cookieOf(via);
       assert.equal(
         (await s.call("GET", "/account", { cookie })).json.account.id,
@@ -2325,3 +2330,281 @@ test("waiting to create a player cannot extend fresh email proof for linking", a
   });
   assert.equal(link.json.error, "email-required");
 });
+
+// Simulated outputs of a future server verifier. No HTTP route takes these.
+function identityFixture(kind) {
+  const s = setup({ kind, verifySteam: async () => "76561190000000001" });
+  const settled = [];
+  const { apple, linkProof, proofChecks } = createAccounts({
+    store: s.store,
+    now: s.now,
+    names: NAMES,
+    badges: { settle: async (id) => settled.push(id) },
+  });
+  const proof = (cookie, id, action = "apple-link") =>
+    linkProof({ headers: { cookie } }, id, action);
+  const verified = {
+    issuer: "https://appleid.apple.com",
+    subject: "simulated-apple-player",
+    verifiedAt: s.now() / 1000,
+    verifiedEmail: "relay@privaterelay.appleid.com",
+  };
+  return { ...s, apple, proof, proofChecks, verified, settled };
+}
+
+for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: email, Apple and Steam reach the same player and delete together`, async () => {
+    const s = identityFixture(kind);
+    const { apple, verified } = s;
+    const { res, cookie } = await s.signIn(EMAIL, { newsletter: true });
+    const { id, tag } = res.json.account;
+    const save = await s.call("PUT", "/account/card", {
+      cookie,
+      body: { name: NAME, king: "day", city: null },
+    });
+    assert.equal(save.status, 200);
+    assert.equal(
+      await apple.signIn({ ...verified, verifiedEmail: EMAIL }),
+      null,
+    );
+    const authorization = await s.proof(cookie, id);
+    const retries = await Promise.all([
+      apple.link(authorization, verified),
+      apple.link(authorization, verified),
+    ]);
+    assert.deepEqual(
+      retries.map((r) => r.status),
+      [200, 200],
+    );
+    await assert.rejects(
+      apple.link(authorization, {
+        ...verified,
+        subject: "another-apple-player",
+      }),
+      { status: 409 },
+    );
+    const link = await s.call("POST", "/account/steam/link", {
+      cookie,
+      app: true,
+      body: { ticket: "aa".repeat(32), account: id },
+    });
+    assert.equal(link.status, 200);
+    const byApple = await apple.signIn({
+      ...verified,
+      verifiedEmail: undefined,
+    });
+    const bySteam = await s.call("POST", "/account/steam", {
+      app: true,
+      body: { ticket: "bb".repeat(32) },
+    });
+    const byEmail = await s.signIn();
+    for (const login of [
+      JSON.parse(byApple.body),
+      bySteam.json,
+      byEmail.res.json,
+    ]) {
+      assert.deepEqual(login, {
+        account: { ...save.json.account, linked: ["apple", "steam"] },
+        made: false,
+      });
+      assert.equal(login.account.tag, tag);
+      assert.equal(login.account.email, EMAIL);
+      assert.equal(login.account.newsletter, true);
+    }
+    assert.deepEqual(s.settled, []);
+    assert.deepEqual(s.list.calls, [["subscribe", EMAIL]]);
+    const data = await s.call("GET", "/account/export", { cookie });
+    assert.equal(data.json.appleLinked, true);
+    assert.equal(data.json.steamLinked, true);
+    const rows = await s.store.query("acct#" + id);
+    const digest = rows.find((r) => r.sk === "apple").identity;
+    assert.deepEqual(
+      rows
+        .filter((r) => r.sk.startsWith("session#"))
+        .map((r) => r.method)
+        .sort(),
+      ["apple", "email", "email", "steam"],
+    );
+    for (const value of [
+      verified.subject,
+      verified.verifiedEmail,
+      digest,
+      "76561190000000001",
+    ])
+      assert.ok(
+        !(data.body + byApple.body + JSON.stringify(s.lines)).includes(value),
+      );
+    assert.ok(!JSON.stringify(rows).includes(verified.subject));
+    await assert.rejects(s.proof(s.cookieOf(bySteam), id, "steam-approve"), {
+      status: 403,
+    });
+    assert.equal((await s.call("DELETE", "/account", { cookie })).status, 204);
+    assert.equal(await apple.signIn(verified), null);
+    const gone = await s.call("POST", "/account/steam", {
+      app: true,
+      body: { ticket: "cc".repeat(32) },
+    });
+    assert.equal(gone.json.error, "steam-unlinked");
+    await assert.rejects(apple.link(authorization, verified), { status: 409 });
+    assert.equal(await apple.signIn(verified), null);
+  });
+
+  test(`${kind}: Apple creation reserves the email, player and both links exactly once`, async () => {
+    const s = identityFixture(kind);
+    const { apple, verified } = s;
+    await assert.rejects(
+      apple.create({ ...verified, verifiedEmail: undefined }),
+      { status: 403 },
+    );
+    await assert.rejects(apple.create({ ...verified, issuer: "other" }), {
+      status: 401,
+    });
+    await assert.rejects(apple.create({ ...verified, subject: "" }), {
+      status: 401,
+    });
+    const attempts = await Promise.allSettled([
+      apple.create(verified),
+      apple.create({ ...verified, subject: "different" }),
+    ]);
+    assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
+    assert.equal(
+      attempts.find((a) => a.status === "rejected").reason.code,
+      "player-exists",
+    );
+    const created = JSON.parse(
+      attempts.find((a) => a.status === "fulfilled").value.body,
+    );
+    const { id, tag, email, card } = created.account;
+    assert.equal(created.made, true);
+    assert.ok(tag);
+    assert.equal(email, verified.verifiedEmail);
+    assert.equal(card, null);
+    assert.deepEqual(created.account.linked, ["apple"]);
+    assert.equal(created.account.newsletter, false);
+    const loser =
+      attempts[0].status === "fulfilled"
+        ? { ...verified, subject: "different" }
+        : verified;
+    assert.equal(await apple.signIn(loser), null);
+    const winner =
+      loser === verified ? { ...verified, subject: "different" } : verified;
+    await assert.rejects(apple.create({ ...winner, verifiedEmail: EMAIL }), {
+      status: 409,
+    });
+    assert.equal((await s.signIn(EMAIL)).res.json.made, true);
+    const back = await s.signIn(email);
+    assert.deepEqual(back.res.json, { account: created.account, made: false });
+    assert.deepEqual(s.settled, [id]);
+    assert.deepEqual(s.list.calls, []);
+  });
+
+  test(`${kind}: two players compete for Apple, matching email does not grant access`, async () => {
+    const s = identityFixture(kind);
+    const { apple, verified } = s;
+    const users = [
+      await s.signIn(verified.verifiedEmail),
+      await s.signIn(EMAIL),
+    ];
+    await assert.rejects(apple.create(verified), { status: 409 });
+    assert.equal(await apple.signIn(verified), null);
+    const attempts = await Promise.allSettled(
+      users.map(async ({ cookie, res }) =>
+        apple.link(await s.proof(cookie, res.json.account.id), verified),
+      ),
+    );
+    assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
+    assert.equal(
+      attempts.find((a) => a.status === "rejected").reason.status,
+      409,
+    );
+    const winner = attempts.findIndex((a) => a.status === "fulfilled");
+    const back = await apple.signIn({
+      ...verified,
+      verifiedEmail: "changed@example.test",
+    });
+    assert.equal(
+      JSON.parse(back.body).account.id,
+      users[winner].res.json.account.id,
+    );
+    const other = await s.call("GET", "/account", {
+      cookie: users[1 - winner].cookie,
+    });
+    assert.deepEqual(other.json.account, users[1 - winner].res.json.account);
+  });
+
+  test(`${kind}: only fresh proof for this action and session can authorize linking`, async () => {
+    const s = identityFixture(kind);
+    const { apple, verified } = s;
+    const start = await apple.create(verified);
+    const { id } = JSON.parse(start.body).account;
+    const cookie = start.headers["set-cookie"].split(";")[0];
+    await assert.rejects(s.proof(cookie, id, "steam-link"), { status: 403 });
+    await assert.rejects(s.proof(cookie, id, "apple-link"), { status: 403 });
+    await assert.rejects(s.proof(cookie, "other", "steam-approve"), {
+      status: 403,
+    });
+    const auth = await s.proof(cookie, id, "steam-approve");
+    const valid = () => s.store.atomic(s.proofChecks(auth, "steam-approve"));
+    assert.equal(await valid(), true);
+    assert.throws(() => s.proofChecks(auth, "steam-link"), { status: 403 });
+    await assert.rejects(apple.link(auth, verified), { status: 403 });
+    const binding = await s.store.take("acct#" + id, "apple");
+    assert.equal(await valid(), false);
+    await assert.rejects(s.proof(cookie, id, "steam-approve"), { status: 403 });
+    await s.store.put(binding);
+    const email = await s.signIn(verified.verifiedEmail);
+    const emailProof = await s.proof(email.cookie, id);
+    await s.call("POST", "/account/signout", { cookie: email.cookie });
+    await assert.rejects(apple.link(emailProof, verified), { status: 409 });
+    assert.equal(await valid(), true);
+    s.advance(600_000);
+    assert.throws(valid, { status: 403 });
+    await assert.rejects(s.proof(cookie, id, "steam-approve"), { status: 403 });
+    await assert.rejects(apple.signIn(verified), { status: 401 });
+  });
+}
+
+for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: TV, Pitchside and a revoked generation cannot add sign-in methods`, async () => {
+    const s = identityFixture(kind);
+    const { res, cookie } = await s.signIn();
+    const { id } = res.json.account;
+    await s.start({}, { app: true });
+    const ps = await s.call("POST", "/account/verify", {
+      app: true,
+      body: { email: EMAIL, code: s.lastMail().code, app: "pitchside" },
+    });
+    const { code, poll } = (await s.call("POST", "/account/tv", { app: true }))
+      .json;
+    await s.call("POST", "/account/tv/confirm", { cookie, body: { code } });
+    const tv = await s.call("POST", "/account/tv/poll", {
+      app: true,
+      body: { code, poll },
+    });
+    for (const secondary of [ps, tv]) {
+      assert.equal(secondary.status, 200);
+      await assert.rejects(
+        s.proof(s.cookieOf(secondary), id, "steam-approve"),
+        { status: 403 },
+      );
+    }
+    const proof = await s.proof(cookie, id);
+    // Sign-out everywhere invalidates the proof even if session cleanup fails.
+    const remove = s.store.del;
+    s.store.del = async (pk, sk) => {
+      if (!sk.startsWith("session#")) return remove(pk, sk);
+    };
+    await s.call("POST", "/account/signout", {
+      cookie,
+      body: { everywhere: true },
+    });
+    assert.ok(await s.store.get("acct#" + id, proof.sk));
+    await assert.rejects(s.apple.link(proof, s.verified), { status: 409 });
+    assert.equal(await s.apple.signIn(s.verified), null);
+    const attempt = await s.call("POST", "/account/apple", {
+      body: s.verified,
+    });
+    assert.equal(attempt.status, 404);
+    assert.equal(attempt.cookie, null);
+  });
+}
