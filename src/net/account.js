@@ -91,6 +91,17 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
     return answer;
   };
   return {
+    startRecovery(account, email) {
+      return call("account/recovery/start", { body: { account, email } });
+    },
+    verifyRecovery(account, email, code) {
+      return call("account/recovery/verify", {
+        body: { account, email, code },
+      });
+    },
+    disconnect(account, method) {
+      return call("account/disconnect", { body: { account, method } });
+    },
     start({ email, turnstile, newsletter }) {
       return call("account/start", {
         body: {

@@ -695,3 +695,107 @@ browserTest(
     }
   },
 );
+
+browserTest(
+  "private sign-in methods: copy, add a recovery address, return and disconnect",
+  async (t) => {
+    const local = await startPitchServer({
+      badges: true,
+      accountRecovery: true,
+    });
+    t.after(() => local.close());
+    const site = await serve({ api: local.httpUrl });
+    t.after(() => site.close());
+    for (const size of ["portrait", "desktop"]) {
+      const ctx = await site.browser.newContext({
+        ...VIEWPORTS[size],
+        permissions: ["clipboard-read", "clipboard-write"],
+      });
+      t.after(() => ctx.close());
+      await ctx.route("http://127.0.0.1:8797/open", (route) =>
+        route.continue({ url: local.httpUrl + "/open" }),
+      );
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      page.on("console", (m) => {
+        if (m.type() === "error" && !signedOutAsk(m))
+          errors.push(m.location().url + " " + m.text());
+      });
+      const post = async (path, data) => {
+        const r = await page.request.post(site.base + "/api/account/" + path, {
+          data,
+        });
+        assert.ok(r.ok(), path + " " + r.status());
+        return r.status() === 204 ? null : r.json();
+      };
+      const relay = size + "@privaterelay.appleid.com";
+      const backup = size + "@example.test";
+      async function signIn(email) {
+        await post("start", { email, turnstile: "good" });
+        const code = /code: (\d{3} \d{3})/
+          .exec(local.mails.at(-1).text)[1]
+          .replace(" ", "");
+        return (await post("verify", { email, code })).account;
+      }
+      const { id, tag } = await signIn(relay);
+      const card = await page.request.put(site.base + "/api/account/card", {
+        data: { name: "Marta Lund", king: "mars-kubb", city: null },
+      });
+      assert.ok(card.ok());
+      const store = local.api.accountStore;
+      const identity = "simulated-" + size;
+      await store.put({ pk: "acct#" + id, sk: "apple", identity });
+      await store.put({ pk: "apple#" + identity, sk: "acct", id });
+      const openMethods = async () => {
+        await page.goto(
+          site.base + "/play/?social=accounts,accountRecovery&nohowto=1",
+        );
+        await page.waitForSelector("[data-test=home-account-card]");
+        await openAccountSettings(page);
+        await page.click("[data-test=account-methods]");
+        await page.waitForSelector("[data-test=account-recovery]");
+      };
+      await openMethods();
+      const panel = page.locator("[data-test=account-recovery]");
+      assert.ok((await panel.innerText()).includes(tag));
+      await page.getByRole("button", { name: "Copy sign-in email" }).click();
+      await page.getByText("Email copied.").waitFor();
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        relay,
+      );
+      await page.click("[data-test=recovery-add]");
+      const confirm = page.locator("[data-test=recovery-confirm]");
+      assert.ok(await confirm.isDisabled());
+      await page.fill("[data-test=recovery-email]", backup);
+      await confirm.click();
+      await page.waitForSelector("[data-test=recovery-code]");
+      const mail = local.mails.at(-1);
+      assert.equal(mail.to, backup);
+      const code = /code is (\d{6})/.exec(mail.text)[1];
+      await page.fill("[data-test=recovery-code]", code);
+      await confirm.click();
+      await page.getByText("Recovery email verified.").waitFor();
+      assert.ok((await panel.innerText()).includes(backup));
+      await page.click("[data-test=disconnect-apple]");
+      await page.click("[data-test=recovery-back]");
+      await page.waitForSelector("[data-test=disconnect-apple]");
+      await post("signout", {});
+      const back = await signIn(backup);
+      assert.equal(back.id, id);
+      assert.equal(back.tag, tag);
+      await openMethods();
+      await page.click("[data-test=disconnect-apple]");
+      await confirm.click();
+      await page.getByText("Apple disconnected.").waitFor();
+      assert.equal(
+        await page.locator("[data-test=disconnect-apple]").count(),
+        0,
+      );
+      assert.equal(await store.get("apple#" + identity, "acct"), null);
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  },
+);

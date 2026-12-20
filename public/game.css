@@ -9502,6 +9502,58 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .lk-set-rows > .lk-set-row:first-child {
   border-top: 0;
 }
+/* Private sign-in methods, including a long Hide My Email address. */
+.lk-recovery {
+  display: grid;
+  gap: 12px;
+  max-height: min(68dvh, 550px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 6px 6px 7px;
+}
+.lk-recovery p {
+  margin: 0;
+  line-height: 1.4;
+}
+.lk-recovery-mail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 12px 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  user-select: text;
+}
+.lk-recovery-mail span {
+  grid-column: 1/-1;
+}
+.lk-recovery-copy {
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 10px 6px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  font: 700 16px var(--jt-font-body);
+  text-decoration: underline;
+}
+.lk-recovery label {
+  font-weight: 700;
+}
+.lk-recovery input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  padding: 12px;
+  font: 600 16px var(--jt-font-body);
+  color: var(--ink);
+  background: white;
+  user-select: text;
+}
 .lk-set-static {
   cursor: default;
 }

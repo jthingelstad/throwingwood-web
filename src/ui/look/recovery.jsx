@@ -1,0 +1,222 @@
+// Private methods for one signed-in player. The API checks the player and
+// session again on every action, including the final confirmation.
+import { useState } from "preact/hooks";
+import {
+  accountWords,
+  cleanCode,
+  validCode,
+  validEmail,
+} from "../../net/account.js";
+import { BigButton, Card } from "./parts.jsx";
+
+const methods = { apple: "Apple", steam: "Steam" };
+const errors = {
+  "email-required":
+    "Sign in again by email, then return to Settings within ten minutes.",
+  "independent-email":
+    "Sign in with your recovery email first. An Apple relay needs Apple to keep working.",
+  "account-changed":
+    "Check the player and email address. Each address can belong to one player.",
+  "bad-email": "Use a separate email address that works without Apple.",
+  "bad-code": "Check the six digits or go back and request a new code.",
+  unavailable: "Couldn’t finish. Try again in a moment.",
+};
+
+function Email({ label, email, onCopy }) {
+  return (
+    <div class="lk-recovery-mail">
+      <strong>{label}</strong>
+      <button
+        type="button"
+        class="lk-recovery-copy"
+        onClick={() => onCopy(email)}
+        aria-label={"Copy " + label.toLowerCase()}
+      >
+        Copy
+      </button>
+      <span>{email}</span>
+    </div>
+  );
+}
+
+export function Recovery({ model, account: a, onClose }) {
+  const [step, setStep] = useState("methods");
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [said, say] = useState("");
+  const method = methods[step];
+  const name = a.card?.name ?? "your player";
+  const player = a.tag ? name + " " + a.tag : name;
+
+  function show(to, message = "") {
+    setStep(to);
+    setCode("");
+    say(message);
+  }
+  async function copy(value) {
+    try {
+      await navigator.clipboard.writeText(value);
+      say("Email copied.");
+    } catch {
+      say("Select the address to copy it.");
+    }
+  }
+  async function submit() {
+    if (busy) return;
+    setBusy(true);
+    say("");
+    try {
+      if (step === "email") {
+        await model.startRecovery(a.id, email.trim());
+        show("code");
+      } else if (step === "code") {
+        await model.verifyRecovery(a.id, email.trim(), cleanCode(code));
+        show("methods", "Recovery email verified.");
+      } else if (method) {
+        await model.disconnect(a.id, step);
+        show("methods", method + " disconnected.");
+      }
+    } catch (err) {
+      say(errors[err.code] ?? accountWords(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const title =
+    step === "methods"
+      ? "Sign-in methods"
+      : method
+        ? "Disconnect " + method + "?"
+        : step === "code"
+          ? "Check your email"
+          : "Recovery email";
+  const disabled =
+    busy ||
+    (step === "email" &&
+      (!validEmail(email) || email.trim().toLowerCase() === a.email)) ||
+    (step === "code" && !validCode(code));
+  return (
+    <Card title={title} test="account-recovery" onClose={busy ? null : onClose}>
+      <div class="lk-recovery">
+        {step === "methods" ? (
+          <>
+            <p>{player}</p>
+            {a.emailDisabled ? (
+              <p>Email forwarding is off for this player.</p>
+            ) : (
+              <Email label="Sign-in email" email={a.email} onCopy={copy} />
+            )}
+            {a.recoveryEmail ? (
+              <Email
+                label="Recovery email"
+                email={a.recoveryEmail}
+                onCopy={copy}
+              />
+            ) : (
+              <>
+                <p>
+                  Keep a way back to this player if you lose access to your
+                  sign-in email.
+                </p>
+                <BigButton test="recovery-add" onClick={() => show("email")}>
+                  Add recovery email
+                </BigButton>
+              </>
+            )}
+            {a.appleInactive ? <p>Apple sign-in is paused.</p> : null}
+            {Object.entries(methods).map(([key, label]) =>
+              a.linked?.includes(key) ? (
+                <BigButton
+                  key={key}
+                  kind="plain"
+                  test={"disconnect-" + key}
+                  onClick={() => show(key)}
+                >
+                  Disconnect {label}
+                </BigButton>
+              ) : null,
+            )}
+          </>
+        ) : (
+          <>
+            {method ? (
+              <p>
+                Disconnect {method} from {player}? This signs out devices that
+                use {method}. Your games, card and chips stay with this player.
+              </p>
+            ) : step === "email" ? (
+              <>
+                <p>
+                  Enter another address you can use without Apple. We’ll send a
+                  code to verify it. Your newsletter choice stays the same.
+                </p>
+                <label>
+                  Recovery email
+                  <input
+                    autoFocus
+                    type="email"
+                    autoComplete="email"
+                    data-test="recovery-email"
+                    maxLength={254}
+                    disabled={busy}
+                    value={email}
+                    onInput={(e) => setEmail(e.currentTarget.value)}
+                  />
+                </label>
+              </>
+            ) : (
+              <>
+                <p>
+                  Enter the six digits we sent to{" "}
+                  <strong>{email.trim()}</strong>.
+                </p>
+                <label>
+                  Verification code
+                  <input
+                    autoFocus
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    data-test="recovery-code"
+                    maxLength={8}
+                    disabled={busy}
+                    value={code}
+                    onInput={(e) => setCode(e.currentTarget.value)}
+                  />
+                </label>
+              </>
+            )}
+            <BigButton
+              kind="plain"
+              test="recovery-back"
+              disabled={busy}
+              onClick={() => show(step === "code" ? "email" : "methods")}
+            >
+              {method ? "Cancel" : "Back"}
+            </BigButton>
+            <BigButton
+              kind={method ? "plain" : "go"}
+              test="recovery-confirm"
+              disabled={disabled}
+              onClick={submit}
+            >
+              {busy
+                ? "Please wait…"
+                : method
+                  ? "Disconnect " + method
+                  : step === "email"
+                    ? "Send code"
+                    : "Verify email"}
+            </BigButton>
+          </>
+        )}
+        {said ? (
+          <p role="status" data-test="recovery-status">
+            {said}
+          </p>
+        ) : null}
+      </div>
+    </Card>
+  );
+}
