@@ -347,6 +347,11 @@ function Foot({ v, act }) {
           {v.engineNote}
         </p>
       ) : null}
+      {v.newerOff ? (
+        <p class="lb-note" role="status" data-test="lobby-newer">
+          {v.newerOff}
+        </p>
+      ) : null}
       {v.note ? (
         <p class="lb-note" role="status" data-test="lobby-note">
           {v.note}
@@ -853,6 +858,17 @@ function OptionsCard({ v, act }) {
             />
           ),
         )}
+        {(v.newerRows ?? []).map((r) => (
+          <div
+            class="opt lobby-opt lobby-opt-read lobby-opt-newer"
+            data-test={`lobby-opt-${r.k}`}
+            data-newer="1"
+          >
+            <span class="lobby-opt-name">{r.label}</span>
+            <span class="opt-value">{L.newerValue}</span>
+            <p class="opt-note">{L.newerNote(v.newerVersion)}</p>
+          </div>
+        ))}
         {["A", "B"]
           .filter((s) => v.counts[s] > 1)
           .map((s) => (

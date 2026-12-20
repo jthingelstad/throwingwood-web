@@ -102,6 +102,38 @@
     },
     "mute": "MUTE HOLLERS",
     "muted": "Muted: their hollers stop on your screen only.",
+    "newerNote": {
+      "cases": [
+        {
+          "args": [
+            "{version}"
+          ],
+          "text": "Needs every player on version {version}."
+        }
+      ]
+    },
+    "newerOff": {
+      "cases": [
+        {
+          "args": [
+            [
+              "Kubb Stacking"
+            ]
+          ],
+          "text": "Kubb Stacking is off for this game: not every player has the newest Throwing Wood."
+        },
+        {
+          "args": [
+            [
+              "Kubb Stacking",
+              "Wind"
+            ]
+          ],
+          "text": "Kubb Stacking and Wind are off for this game: not every player has the newest Throwing Wood."
+        }
+      ]
+    },
+    "newerValue": "Not on this pitch",
     "noProfile": "No profile yet.",
     "noShuffle": "Could not shuffle. Try again.",
     "notReady": "NOT READY",

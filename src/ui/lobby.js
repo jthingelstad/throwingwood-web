@@ -25,7 +25,7 @@ import {
   optionRows,
   optionsOf,
 } from "../net/lobby.js";
-import { roomEngine } from "../net/room-engine.js";
+import { roomEngine, roomEngineMinor } from "../net/room-engine.js";
 import { sceneId, sceneName, takesScene } from "../render/scenes.js";
 import { togoUsed } from "./cards.js";
 import { withoutKid } from "../game/kid-mode.js";
@@ -509,10 +509,12 @@ export class Lobby {
     const scened = loaded && takesScene(engineConstants(mm));
     this.scene = scened ? sceneId(options.scene) : "day";
     let rows, unavailable;
+    let newer = [];
     try {
       const card = optionRows(this.scene, mm);
       rows = card.rows;
       unavailable = card.unavailable;
+      newer = newerRows(st.doc, this.scene, mm, rows);
     } catch {
       rows = mm
         ? engineConstants(mm).MATCH_OPTIONS
@@ -566,6 +568,16 @@ export class Lobby {
       options,
       optRows,
       unavailable: unavailable ?? null,
+      // the newest engine's settings the next game's engine lacks (newerRows)
+      newerRows: newer.map(({ k, label }) => ({
+        k,
+        label: L.rows[k] ?? label,
+      })),
+      newerVersion: newer.length ? roomEngineMinor() : null,
+      newerOff: (() => {
+        const on = newer.filter((r) => r.on).map((r) => L.rows[r.k] ?? r.label);
+        return on.length ? L.newerOff(on) : null;
+      })(),
       computerRow,
       kid,
       throws,
@@ -655,6 +667,43 @@ export class Lobby {
       readyMe: !!this.st?.members?.find((m) => m.id === this.st.you)?.me?.ready,
     };
   }
+}
+
+// The settings the page's newest engine offers that the next game's engine `mm` does
+// not (docs/ENGINES.md "A setting an older pitch lacks"): a pitch plays on the newest
+// engine every player carries, so one player with only an older Throwing Wood makes
+// it an older pitch, and a newer setting (Kubb Stacking, engine 3.3) cannot be played
+// there. Each is shown as not on this pitch, never left out without a word; `on` when
+// the document holds it set away from its default (read by the newest engine, which
+// knows where it is kept), so the lobby says it is off for this game. `rows` the next
+// game's card's rows. Empty on a pitch that plays the newest.
+export function newerRows(doc, scene, mm, rows) {
+  const newest = roomEngineMinor();
+  if (!mm || !newest || mm === newest) return [];
+  let all;
+  try {
+    all = optionRows(scene, newest).rows;
+  } catch {
+    return [];
+  }
+  const have = new Set(rows.map(([k]) => k));
+  const fresh = all.filter(
+    ([k]) => k !== "scene" && !have.has(k) && !HIDDEN_ROWS.has(k),
+  );
+  if (!fresh.length) return [];
+  let held = {};
+  let defaults = {};
+  try {
+    held = optionsOf(doc, newest) ?? {};
+    defaults = engineConstants(newest).OPTION_DEFAULTS ?? {};
+  } catch {
+    // the rows are still shown; nothing is said to be on
+  }
+  return fresh.map(([k, label]) => ({
+    k,
+    label,
+    on: held[k] != null && defaults[k] != null && held[k] !== defaults[k],
+  }));
 }
 
 // Whether the engine `mm` (the next match's) has throw levels (engine 1.3 on).
