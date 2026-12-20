@@ -62,6 +62,29 @@ export function Recovery({ model, account: a, onClose }) {
       say("Select the address to copy it.");
     }
   }
+  async function manage(key) {
+    if (busy) return;
+    setBusy(true);
+    say("Checking sign-in methods…");
+    try {
+      const result = await model.checkDisconnect(a.id, key);
+      if (result.ready === true) show(key);
+      else if (
+        key === "apple" &&
+        a.email?.endsWith("@privaterelay.appleid.com")
+      )
+        say(
+          a.recoveryEmail
+            ? errors["independent-email"]
+            : "Add a recovery email and sign in with it before disconnecting Apple.",
+        );
+      else say(errors[result.reason] ?? errors.unavailable);
+    } catch (err) {
+      say(errors[err.code] ?? accountWords(err));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit() {
     if (busy) return;
     setBusy(true);
@@ -120,7 +143,11 @@ export function Recovery({ model, account: a, onClose }) {
                   Keep a way back to this player if you lose access to your
                   sign-in email.
                 </p>
-                <BigButton test="recovery-add" onClick={() => show("email")}>
+                <BigButton
+                  test="recovery-add"
+                  disabled={busy}
+                  onClick={() => show("email")}
+                >
                   Add recovery email
                 </BigButton>
               </>
@@ -131,10 +158,11 @@ export function Recovery({ model, account: a, onClose }) {
                 <BigButton
                   key={key}
                   kind="plain"
-                  test={"disconnect-" + key}
-                  onClick={() => show(key)}
+                  test={"manage-" + key}
+                  disabled={busy}
+                  onClick={() => manage(key)}
                 >
-                  Disconnect {label}
+                  Manage {label}
                 </BigButton>
               ) : null,
             )}

@@ -159,6 +159,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/create": ["POST"],
   "/account/recovery/start": ["POST"],
   "/account/recovery/verify": ["POST"],
+  "/account/disconnect/check": ["POST"],
   "/account/disconnect": ["POST"],
   "/account/apple/challenge": ["POST"],
   "/account/apple/verify": ["POST"],
@@ -2189,7 +2190,10 @@ export function createAccounts({
     }
     if (!isObject(msg)) fail("bad-message", "Send an object.");
     if (!own) return social.handle(req, path, msg);
-    if (path.startsWith("/account/recovery/") || path === "/account/disconnect")
+    if (
+      path.startsWith("/account/recovery/") ||
+      path.startsWith("/account/disconnect")
+    )
       return handleRecovery(req, path, msg);
     if (path === "/account/apple/notify") {
       await lifecycle.notify(msg.payload);

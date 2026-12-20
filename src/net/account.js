@@ -99,6 +99,9 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
         body: { account, email, code },
       });
     },
+    checkDisconnect(account, method) {
+      return call("account/disconnect/check", { body: { account, method } });
+    },
     disconnect(account, method) {
       return call("account/disconnect", { body: { account, method } });
     },
