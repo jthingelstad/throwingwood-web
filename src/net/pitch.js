@@ -5318,6 +5318,10 @@ export class Pitch {
 
   botEmoteFrame() {
     if (!this.botEmotesMay() || this.botFlying()) return;
+    // an action received but not yet played (a throw waits for its aim to play out,
+    // drain) is not asked about until it is in the engine, or this page would ask about
+    // the state before it and then never about its result
+    if (this.queue.length || this.game?.play?.pending) return;
     const key = `${this.h0}|${this.head?.seq ?? 0}`;
     if (key === this.botEmoteKey) return;
     this.botEmoteKey = key;
