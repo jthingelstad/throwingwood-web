@@ -1171,8 +1171,8 @@ the engine says what they are worth.
   ms an action, as above, and the end card waited on it. A `game` that carries `final`
   (its last snapshot) is instead kept from that snapshot alone: a `facts` job with `final:
 { engine, snap }` (`badges.facts` from the snapshot with an empty log, about 10 ms; the
-  same match and seat facts as the whole replay but `behind` and `tightDrills`, which only
-  playing the match shows and no pay reads). The row
+  same match and seat facts as the whole replay but `behind`, `comeback` and `tightDrills`,
+  which only playing the match shows and no pay reads). The row
   is kept and paid at once, marked `unchecked: true`, and the answer (`tag`, `reward`)
   goes back without waiting. An unchecked row counts toward no badge: `count` jobs and the
   served badges read checked rows alone. The site function then asks the push function
