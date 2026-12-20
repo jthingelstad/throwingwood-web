@@ -112,6 +112,7 @@ test("content publication leaves the client, pages and release markers alone", a
     scope([
       "src/badges/badges-over.json",
       "tools/art/art.json",
+      "docs/art/contact-sheet.png",
       "public/art/badges/next-one-256.png",
       "src/ui/art-list.json",
       "public/art/manifest.json",
@@ -119,8 +120,14 @@ test("content publication leaves the client, pages and release markers alone", a
     "catalog",
   );
   assert.equal(scope(["src/badges/badges-over.json", "src/main.js"]), "full");
+  assert.equal(
+    scope(["src/badges/badges-over.json", "src/site/versions.mjs"]),
+    "full",
+  );
   for (const k of [
     "sw.js",
+    "docs/art/contact-sheet.png",
+    "versions.json",
     "version.json",
     "index.html",
     "assets/main.js",
