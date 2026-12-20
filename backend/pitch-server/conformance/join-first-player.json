@@ -1,0 +1,96 @@
+{
+  "name": "join-first-player",
+  "section": "3a, 5 join",
+  "summary": "The first player on a new pitch joins without a key: the pitch mints one, and the player is host.",
+  "pitch": "cnf2mnpqrstu",
+  "you": "alice",
+  "expect": {
+    "joined": true,
+    "member": "kept",
+    "host": "alice-member-0001",
+    "s": 1,
+    "keyKept": true
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnf2mnpqrstu",
+        "you": "alice-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 1,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "alice_key_0000000000000000000000"
+      }
+    }
+  ]
+}

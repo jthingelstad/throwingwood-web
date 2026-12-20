@@ -1,0 +1,45 @@
+{
+  "name": "refused-update",
+  "section": "3a Revision 1 is gone, 12 item 12",
+  "summary": "A join that does not say `rev` 2 or more is refused `update` with the revision needed; the client ends and does not reconnect.",
+  "pitch": "cnf8mnpqrstu",
+  "you": "alice",
+  "expect": {
+    "joined": false,
+    "final": "update",
+    "reconnects": false
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "c": "web"
+      },
+      "note": "a build from before revision 2"
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "update",
+        "message": "This version of the game is too old to play online. Update it to play.",
+        "rev": 2,
+        "re": "join"
+      }
+    }
+  ]
+}

@@ -1,0 +1,283 @@
+{
+  "name": "kicked",
+  "section": "5 kick, 12 item 5",
+  "summary": "The host takes bob off: bob is told `replaced` with `why: \"kicked\"` and closed 4001 `kicked`; the others get `left` with `kicked: true`; bob's join again, with its key, is refused the same way.",
+  "pitch": "cnfcmnpqrstu",
+  "you": "bob",
+  "expect": {
+    "joined": false,
+    "final": "replaced",
+    "why": "kicked",
+    "reconnects": false
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfcmnpqrstu",
+        "you": "alice-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 1,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "alice_key_0000000000000000000000"
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "bob-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Lucky Larch"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "member",
+        "member": {
+          "id": "bob-member-0001",
+          "role": "player",
+          "connected": true,
+          "joined": 1800000000002,
+          "since": 1800000000000,
+          "me": {
+            "name": "Lucky Larch"
+          }
+        },
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfcmnpqrstu",
+        "you": "bob-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          },
+          {
+            "id": "bob-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000002,
+            "since": 1800000000000,
+            "me": {
+              "name": "Lucky Larch"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "bob_key_000000000000000000000000"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "member"
+      ],
+      "frame": {
+        "t": "kick",
+        "member": "bob-member-0001"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "left",
+        "id": "bob-member-0001",
+        "host": "alice-member-0001",
+        "kicked": true,
+        "s": 3,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "replaced",
+        "message": "The host took you off this pitch.",
+        "why": "kicked"
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "close": {
+        "code": 4001,
+        "reason": "kicked"
+      }
+    },
+    {
+      "conn": "bob-2",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "key",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "bob-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Lucky Larch"
+        },
+        "rev": 3,
+        "c": "web",
+        "key": "bob_key_000000000000000000000000"
+      },
+      "note": "what a client that did reconnect would meet"
+    },
+    {
+      "conn": "bob-2",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "replaced",
+        "message": "The host took this member off the pitch.",
+        "why": "kicked",
+        "re": "join"
+      }
+    }
+  ]
+}

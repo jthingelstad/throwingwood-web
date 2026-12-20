@@ -14,6 +14,10 @@ from a build older than member keys and is refused `update` (section 3a, "Revisi
 gone"). What revision 2 brought is marked "revision 2" where it appears; what a client
 must do, in one list, is section 12, "What the iPhone app mirrors".
 
+The wire as this file defines it is also written down as recorded exchanges in
+[`conformance/`](conformance/README.md), which every client replays: a change here that
+changes what the server sends updates those fixtures in the same pull request.
+
 **Revision 3** (2026-12-09, Throwing Wood 2.1, the social release) adds player cards
 alone (section 3b): a join that says `rev: 3` may carry a signed-in player's card, and
 its connection is shown the cards of the others. A revision 2 join (the 2.0 apps) is
