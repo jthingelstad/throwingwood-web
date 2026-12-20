@@ -54,6 +54,7 @@
 //   APNS_TEAM_ID, APNS_TOPIC   the Apple team and the apps' bundle id; without both, a
 //                    `lobby` push is taken and no Apple push is sent
 
+import { steamVerifier } from "./steam.mjs";
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
@@ -171,6 +172,7 @@ export function accountsFromEnv(env, { client, read, fetch } = {}) {
     : async () => null;
   return {
     store: dynamoAccountsStore({ client, table: env.ACCOUNTS_TABLE }),
+    verifySteam: steamVerifier({ keys, fetch }),
     sendMail: sesMailer({
       from: env.MAIL_FROM,
       configurationSet: env.MAIL_CONFIGURATION_SET || null,
