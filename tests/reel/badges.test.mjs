@@ -79,8 +79,8 @@ test("a match on one device: each seat's facts, and the person's badges counted"
 
 // A device match paid at once (API.md "Badges", "Paid at once, checked after"): its last
 // snapshot alone gives the same match and seats as playing it from its start (all but
-// `behind`, which no pay reads), in a fraction of the time; a snapshot of a match not
-// over is refused.
+// `behind`, `comeback` and `tightDrills`, which only playing it shows), in a fraction of
+// the time; a snapshot of a match not over is refused.
 test("a match's last snapshot gives the facts its whole replay gives", async () => {
   const e = await Engine.create({ sources });
   useRoomEngine(e);
@@ -93,9 +93,11 @@ test("a match's last snapshot gives the facts its whole replay gives", async () 
     facts: { final: { engine: ENGINE, snap }, date, where: "device" },
   });
   assert.equal(fast.ok, true, fast.why);
-  // what only playing the match shows: how far behind a side fell, and its tight drills
-  // (the inkast as the batons begin); no pay reads either, and the check plays it all
-  const drop = ({ behind: _b, tightDrills: _t, ...rest }) => rest;
+  // what only playing the match shows: how far behind a side fell and so whether its win
+  // was a comeback, and its tight drills (the inkast as the batons begin). No pay reads
+  // any of them (PAY_FIELDS), an unchecked row counts toward no badge, and the check
+  // plays it all and keeps its record in place of this one
+  const drop = ({ behind: _b, comeback: _c, tightDrills: _t, ...rest }) => rest;
   assert.deepEqual(drop(fast.match), drop(full.match));
   assert.deepEqual(fast.seats.map(drop), full.seats.map(drop));
   // a match not over, an engine not carried, a snapshot that is not one
