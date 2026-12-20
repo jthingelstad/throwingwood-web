@@ -45,6 +45,7 @@ const config = {
   APPLE_TOKEN_KEY: randomBytes(32).toString("base64url"),
 };
 const flags = {
+  appleWeb: true,
   appleSignIn: true,
   appleLink: true,
   appleCreate: true,
@@ -273,6 +274,41 @@ test("disabled operations do not contact Apple, even with a configured client", 
   assert.deepEqual(s.remote, []);
   const missing = appleProvider({ keys: async () => null });
   await assert.rejects(missing.client("web"), { status: 503 });
+});
+
+test("native Apple sign-in works while the web is closed, including mid-flow shutdown", async () => {
+  const s = setup();
+  const started = await s.begin();
+  const player = await s.emailLogin();
+  s.settings.appleWeb = false;
+  for (const body of [
+    { intent: "sign-in" },
+    { intent: "link", account: player.json.account.id },
+  ]) {
+    const r = await s.call(
+      "/apple/challenge",
+      body,
+      body.account && player.cookie,
+    );
+    assert.equal(r.status, 503);
+  }
+  assert.equal((await s.verify(started)).status, 503);
+  assert.equal((await s.call("/apple/cancel", started)).status, 200);
+  assert.deepEqual(s.remote, []);
+  const nativeLink = await s.begin({ app: true, user: player });
+  assert.equal((await s.verify(nativeLink, {}, player)).json.confirm, true);
+  const linked = await s.call(
+    "/apple/link",
+    { ...nativeLink, account: player.json.account.id },
+    player.cookie,
+    true,
+  );
+  assert.equal(linked.status, 200, linked.body);
+  const signedIn = await s.verify(await s.begin({ app: true }));
+  assert.equal(signedIn.json.account.id, player.json.account.id);
+  assert.equal((await s.notify("consent-revoked")).status, 204);
+  assert.equal((await s.me(signedIn.cookie)).status, 401);
+  assert.equal((await s.me(player.cookie)).status, 200);
 });
 
 test("both identity tokens must be signed for this issuer, audience, nonce and subject", async () => {

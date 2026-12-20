@@ -177,6 +177,7 @@ export function page({
   bodyClass = "",
   noindex = false,
   tinylytics = false,
+  noReferrer = false,
   scripts = [],
   release = null,
   share = SHARE,
@@ -190,7 +191,7 @@ export function page({
   return `<!doctype html>
 <html lang="en">
 <head>
-${head({ title, description, path, noindex, app, ld, pwa, ...share })}
+${noReferrer ? '<meta name="referrer" content="no-referrer">\n' : ""}${head({ title, description, path, noindex, app, ld, pwa, ...share })}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to the page</a>

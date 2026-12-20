@@ -60,6 +60,7 @@ test("a part is on only when the file says exactly true", () => {
           typedNames: false,
           chips: false,
           emotes: false,
+          appleWeb: false,
           appleSignIn: false,
           appleLink: false,
           appleCreate: false,
@@ -182,5 +183,24 @@ test("the embed asks but keeps nothing in another site's frame", async () => {
   } finally {
     if (was === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = was;
+  }
+});
+
+test("Apple on native alone cannot open any browser Apple operation", async () => {
+  const social = {
+    appleSignIn: true,
+    appleLink: true,
+    appleCreate: true,
+    accountRecovery: true,
+  };
+  for (const value of [undefined, false, "true", true]) {
+    resetSocial();
+    await startSocial({
+      fetch: answer({ schema: 1, social: { ...social, appleWeb: value } }),
+      keep: false,
+    });
+    for (const k of ["appleSignIn", "appleLink", "appleCreate"])
+      assert.equal(socialOn(k), value === true);
+    assert.equal(socialOn("accountRecovery"), true);
   }
 });

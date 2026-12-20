@@ -64,8 +64,15 @@ export function forcedSocial(search = "", hostname = "") {
   );
 }
 
+const enabled = (name) => forced.has(name) || fromFile[name] === true;
 export function socialOn(name) {
-  return forced.has(name) || fromFile[name] === true;
+  // The app can ship before the website is ready for Apple authentication.
+  if (
+    ["appleSignIn", "appleLink", "appleCreate"].includes(name) &&
+    !enabled("appleWeb")
+  )
+    return false;
+  return enabled(name);
 }
 
 // Starts the one ask (again only after resetSocial). Resolves the parts that are on.

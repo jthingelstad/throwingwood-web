@@ -300,7 +300,7 @@
             },
             "FrameOptions": { "FrameOption": "DENY", "Override": true },
             "ContentSecurityPolicy": {
-              "ContentSecurityPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://tinylytics.app https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.micro.blog https://tinylytics.app https://playdate.thingelstad.xyz; font-src 'self'; connect-src 'self' wss://pitch.throwingwood.workers.dev https://pitch.throwingwood.workers.dev https://tinylytics.app; media-src 'self' data: blob: https://playdate.thingelstad.xyz; worker-src 'self' blob:; frame-src 'self' https://throwingwood.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buttondown.com; frame-ancestors 'none'",
+              "ContentSecurityPolicy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://tinylytics.app https://challenges.cloudflare.com https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.micro.blog https://tinylytics.app https://playdate.thingelstad.xyz https://appleid.cdn-apple.com/appleid/button; font-src 'self'; connect-src 'self' wss://pitch.throwingwood.workers.dev https://pitch.throwingwood.workers.dev https://tinylytics.app; media-src 'self' data: blob: https://playdate.thingelstad.xyz; worker-src 'self' blob:; frame-src 'self' https://throwingwood.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://buttondown.com; frame-ancestors 'none'",
               "Override": true
             }
           },

@@ -844,7 +844,7 @@ browserTest(
     const site = await serve({ api: local.httpUrl });
     t.after(() => site.close());
     const flags =
-      "?social=accounts,appleSignIn,appleCreate,appleLink&nohowto=1";
+      "?social=accounts,appleWeb,appleSignIn,appleCreate,appleLink&nohowto=1";
     for (const size of ["portrait", "desktop"]) {
       const ctx = await site.browser.newContext({ ...VIEWPORTS[size] });
       t.after(() => ctx.close());
