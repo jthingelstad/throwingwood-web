@@ -62,7 +62,12 @@ export { SETS };
 export const AIM = {
   marker: "#fff6c8", // the target circle and its cross
   markerEdge: INK,
-  arc: "#ffffff", // the planned throw, dashed
+  // A drilled kubb's landing spot (Jamie, 2026-12-20: show only where it first touches
+  // the ground): a solid warm disc with a dot, never the cross, and never white, so it is
+  // not taken for the throw's path or the pitch's lines
+  land: "#ffc93c",
+  landFill: "rgba(255, 201, 60, 0.38)",
+  arc: "#ffffff", // the planned throw: a row of dots through the air
   arcEdge: INK,
   track: "rgba(22, 19, 15, 0.28)", // the arc's trace on the ground
   thrower: "#ffffff",
@@ -294,6 +299,8 @@ export const NEON_SKIN = {
     chip: ["#5ff0ff", "#ff5c9d", "#ffc94a", "#02050a"],
   },
   aim: {
+    land: "#ffc94a",
+    landFill: "rgba(255, 201, 74, 0.32)",
     track: "rgba(95, 240, 255, 0.22)",
     arcEdge: "#02050a",
     markerEdge: "#02050a",

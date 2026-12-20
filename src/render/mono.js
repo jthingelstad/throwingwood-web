@@ -164,6 +164,8 @@ export const MONO_SKIN = {
     chip: [WHITE, BLACK, WHITE, BLACK],
   },
   aim: {
+    land: WHITE,
+    landFill: "rgba(255, 255, 255, 0.3)",
     marker: WHITE,
     markerEdge: BLACK,
     arc: WHITE,
