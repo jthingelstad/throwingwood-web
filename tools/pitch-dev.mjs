@@ -116,6 +116,7 @@ export async function startPitchServer({
   reelEngines = [],
   sheetRenderer = false,
   accounts = true,
+  accountRecovery = false,
   // badges (API.md "Badges") on the accounts' memory table, their jobs run in this
   // process (tools/reels-dev.mjs devBadgesRunner): off unless asked, as `npm run dev`
   // does, so a test not about badges is answered 503 as before
@@ -186,10 +187,11 @@ export async function startPitchServer({
   const accountOptions = accounts
     ? {
         store: accountStore,
+        identityFlags: { accountRecovery },
         sendMail: async (mail) => {
           mails.push(mail);
           const code = /code: (\d{3} \d{3})/.exec(mail.text)?.[1];
-          log(`sign-in code for the local api: ${code}`);
+          if (code) log(`sign-in code for the local api: ${code}`);
         },
         turnstile: async (token) => (token === "fail" ? "fail" : "pass"),
         turnstileMode: "enforce",
@@ -543,7 +545,7 @@ export async function startPitchServer({
     httpUrl: `http://${at}`,
     apiUrl: `http://${at}/api`,
     port: server.address().port,
-    api: { store, records, handle: api.handle },
+    api: { store, accountStore, records, handle: api.handle },
     /** The sign-in mails the api would have sent: { to, subject, text, html }. */
     mails,
     /** The Watch a pitch pushes the api would have sent to Apple. */

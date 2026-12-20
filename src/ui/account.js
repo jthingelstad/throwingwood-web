@@ -906,6 +906,11 @@ export function accountModel({
     }
   }
 
+  async function changedMethods(id, pending) {
+    const result = await pending;
+    if (account?.id === id && result.account?.id === id) set(result.account);
+  }
+
   async function download() {
     try {
       save("throwing-wood-account.json", await api.exportData());
@@ -974,6 +979,10 @@ export function accountModel({
     signOut: () => signOut(false),
     signOutAll: () => confirmSignOutAll(root, { onYes: () => signOut(true) }),
     download,
+    startRecovery: (id, email) => api.startRecovery(id, email),
+    verifyRecovery: (id, email, code) =>
+      changedMethods(id, api.verifyRecovery(id, email, code)),
+    disconnect: (id, method) => changedMethods(id, api.disconnect(id, method)),
     setNewsletter: (on) => run(() => api.setNewsletter(!!on)),
     remove: () =>
       confirmDelete(root, {

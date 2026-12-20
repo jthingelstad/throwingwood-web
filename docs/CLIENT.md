@@ -1627,6 +1627,11 @@ works as before without one.
   here, or tap the link in the email.", the six-digit code, "The code works for 15
   minutes." with "Send a new one" beside it, BACK and SIGN IN. A wrong code: "That code
   didn't work. Check the newest email." with "Send a new code" under it.
+- **Sign-in methods.** With `social.accountRecovery` on, open this row in Settings
+  to copy a usable sign-in address or verify one independent recovery address.
+  The player confirms a disconnect on a second screen showing their name and
+  tag. The API checks fresh proof of a remaining sign-in method. The default
+  is the read-only list of methods.
 - **Create a player?** The web checks for an existing player first. After
   verification by code or mail link, an unknown address opens the same choice
   on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or

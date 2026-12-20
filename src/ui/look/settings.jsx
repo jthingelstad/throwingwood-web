@@ -20,6 +20,8 @@ import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 //     model  the account (accountModel), or null while accounts are off
 //   -> { el, close(why) }
 import { useEffect, useState } from "preact/hooks";
+import { Recovery } from "./recovery.jsx";
+import { socialOn } from "../../net/social.js";
 import { faceImg } from "../art.js";
 import { onProfile } from "../../game/profile.js";
 import { THROWS, THROW_NOTE } from "../../game/throw-level.js";
@@ -153,6 +155,7 @@ export function Settings({ dev, model, release, onBack }) {
   const [, bump] = useState(0);
   const redraw = () => bump((n) => n + 1);
   const [pick, setPick] = useState(null);
+  const [manage, setManage] = useState(null);
   useModel(model);
   // signing in or out turns the guest's name row on or off
   useEffect(() => onProfile(redraw), []);
@@ -162,6 +165,15 @@ export function Settings({ dev, model, release, onBack }) {
   };
   const choose = (p) => () => setPick(p);
   const a = model?.account ?? null;
+  const recovery = socialOn("accountRecovery");
+  const methods = [
+    (!a?.emailDisabled || a.recoveryEmail) && T.email,
+    a?.linked?.includes("apple") && !a.appleInactive && T.apple,
+    a?.linked?.includes("steam") && T.steam,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const editing = recovery && a && a.id === manage;
   const rows = {
     sound: {
       label: T.sound,
@@ -217,7 +229,19 @@ export function Settings({ dev, model, release, onBack }) {
       test="settings-over"
       cls="lk-settings"
       back={{ label: T.back, onClick: onBack, test: "settings-back" }}
-      over={pick ? <Choice pick={pick} onClose={() => setPick(null)} /> : null}
+      covered={!!editing}
+      over={
+        editing ? (
+          <Recovery
+            key={a.id}
+            model={model}
+            account={a}
+            onClose={() => setManage(null)}
+          />
+        ) : pick ? (
+          <Choice pick={pick} onClose={() => setPick(null)} />
+        ) : null
+      }
     >
       <div class="lk-set" data-test="settings">
         {dev.profile ? null : <GuestName dev={dev} redraw={redraw} />}
@@ -239,20 +263,26 @@ export function Settings({ dev, model, release, onBack }) {
             <Section title={T.account} test="settings-account">
               <div class="lk-set-row lk-set-static" data-test="account-email">
                 <span class="lk-set-label">{T.signedInAs}</span>
-                <span class="lk-set-value">{a.email}</span>
-              </div>
-              <div class="lk-set-row lk-set-static" data-test="account-methods">
-                <span class="lk-set-label">{T.methods}</span>
                 <span class="lk-set-value">
-                  {[
-                    T.email,
-                    a.linked?.includes("apple") && T.apple,
-                    a.linked?.includes("steam") && T.steam,
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
+                  {a.emailDisabled ? (a.recoveryEmail ?? a.tag) : a.email}
                 </span>
               </div>
+              {recovery ? (
+                <Row
+                  test="account-methods"
+                  label={T.methods}
+                  value={methods}
+                  onClick={() => setManage(a.id)}
+                />
+              ) : (
+                <div
+                  class="lk-set-row lk-set-static"
+                  data-test="account-methods"
+                >
+                  <span class="lk-set-label">{T.methods}</span>
+                  <span class="lk-set-value">{methods}</span>
+                </div>
+              )}
               {row(rows.newsletter)}
               <Row
                 label={T.download}
