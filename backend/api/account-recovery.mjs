@@ -1,0 +1,193 @@
+// A recovery code can only add its address to the original player's account.
+// It is never a login code, and it has no link that opens on another device.
+import { ApiError } from "./checks.mjs";
+import { isRelay } from "./apple-lifecycle.mjs";
+
+const conflict = () =>
+  new ApiError("account-changed", "Check the player and try again.", 409);
+const badCode = () =>
+  new ApiError("bad-code", "Request a new recovery code.", 400);
+const unavailable = () => new ApiError("unavailable", "Try again later.", 503);
+
+export function accountRecovery({
+  store,
+  flags,
+  lifecycle,
+  linkProof,
+  proofChecks,
+  accountOf,
+  answer,
+  json,
+  within,
+  netKey,
+  limits,
+  hash,
+  sameHash,
+  emailOf,
+  code6,
+  random,
+  seconds,
+  sendMail,
+}) {
+  async function start(req, proof, email) {
+    const { id, sk } = proof;
+    if (!email || isRelay(email))
+      throw new ApiError("bad-email", "Use an independent email address.");
+    const pk = "acct#" + id;
+    if (await store.get(pk, "recovery")) throw conflict();
+    const eh = hash("email", email);
+    await within("start-net", netKey(req), limits.linksPerNetworkHour);
+    await within("start-email", eh, limits.linksPerAddressHour);
+    await within("mail", "day", limits.mailsPerDay, 24 * 3600);
+    const code = code6();
+    const th = random(32).toString("base64url");
+    const item = {
+      pk,
+      sk: "recovery-code",
+      email,
+      th,
+      session: sk,
+      ch: hash("recovery", th + ":" + code),
+      tries: 0,
+      exp: seconds() + 600,
+    };
+    if (
+      !(await store.atomic([...proofChecks(proof, "recovery"), { put: item }]))
+    )
+      throw conflict();
+    const text =
+      "Your Throwing Wood recovery code is " +
+      code +
+      ". Use it only in Settings on the device where you requested it. Never share it. If you did not request this, ignore this message.";
+    try {
+      await sendMail({
+        to: email,
+        subject: "Your Throwing Wood recovery code",
+        text,
+        html: "<p>" + text + "</p>",
+      });
+    } catch {
+      throw unavailable();
+    }
+    return json(202, { sent: true });
+  }
+
+  async function verify(proof, email, code) {
+    const { id, sk } = proof;
+    const pk = "acct#" + id;
+    const row = await store.get(pk, "recovery-code");
+    if (
+      !row ||
+      sk !== row.session ||
+      email !== row.email ||
+      row.tries >= limits.codeTries
+    )
+      throw badCode();
+    if (
+      typeof code !== "string" ||
+      !/^\d{6}$/.test(code) ||
+      !sameHash(row.ch, hash("recovery", row.th + ":" + code))
+    ) {
+      await store.addTry(pk, row.sk, limits.codeTries, row.th);
+      throw badCode();
+    }
+    if (
+      row.exp <= seconds() ||
+      !(await store.atomic([
+        ...proofChecks(proof, "recovery"),
+        {
+          pk,
+          sk: row.sk,
+          equals: { th: row.th },
+          below: { tries: limits.codeTries },
+          remove: true,
+        },
+        { put: { pk, sk: "recovery", email }, absent: true },
+        {
+          put: {
+            pk: "email#" + hash("email", email),
+            sk: "acct",
+            id,
+            recovery: true,
+          },
+          absent: true,
+        },
+      ]))
+    )
+      throw conflict();
+  }
+
+  async function disconnect(proof, method) {
+    const { id, action } = proof;
+    const pk = "acct#" + id;
+    const binding = await store.get(pk, method);
+    if (!binding) throw conflict();
+    const { identity } = binding;
+    const match = {
+      identity,
+      ...(binding.epoch ? { epoch: binding.epoch } : {}),
+    };
+    const removals = [
+      { pk, sk: method, equals: match, remove: true },
+      { pk: method + "#" + identity, sk: "acct", equals: { id }, remove: true },
+    ];
+    if (method === "apple") {
+      const mail = await store.get(pk, "email");
+      const backup = await store.get(pk, "recovery");
+      if (
+        ![mail?.email, backup?.email].some(
+          (email) =>
+            email &&
+            !isRelay(email) &&
+            hash("email", email) === proof.emailAddress,
+        )
+      )
+        throw new ApiError(
+          "independent-email",
+          "Sign in with a separate email address first.",
+          403,
+        );
+      // Stop new Apple sessions and token replacement before revocation.
+      // A failed revoke keeps the link closed and retryable.
+      if (
+        !(await store.atomic([
+          ...proofChecks(proof, action),
+          { pk, sk: method, equals: match, set: { closing: true } },
+        ]))
+      )
+        throw conflict();
+      await lifecycle.revoke(id, identity);
+      removals.push(...lifecycle.retire(id, identity));
+      if (isRelay(mail.email))
+        removals.push({
+          put: {
+            pk: "email#" + hash("email", mail.email),
+            sk: "forwarding",
+            disabled: true,
+          },
+        });
+    }
+    if (!(await store.atomic([...proofChecks(proof, action), ...removals])))
+      throw conflict();
+  }
+
+  return async function handle(req, path, msg) {
+    if (flags.accountRecovery !== true) throw unavailable();
+    await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+    if (path === "/account/disconnect") {
+      if (!["apple", "steam"].includes(msg.method)) throw conflict();
+      const proof = await linkProof(
+        req,
+        msg.account,
+        msg.method + "-disconnect",
+      );
+      await disconnect(proof, msg.method);
+    } else {
+      const proof = await linkProof(req, msg.account, "recovery");
+      const email = emailOf(msg.email);
+      if (path.endsWith("/start")) return start(req, proof, email);
+      await verify(proof, email, msg.code);
+    }
+    return json(200, answer(await accountOf(msg.account, true)));
+  };
+}

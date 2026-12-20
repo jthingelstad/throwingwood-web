@@ -72,6 +72,7 @@ import {
 } from "./accounts-services.mjs";
 import { NAMES } from "../pitch-server/names.mjs";
 import { anthropicClient, haikuJudge } from "./typed-names.mjs";
+import { appleProvider } from "./apple-provider.mjs";
 import { SOCIAL } from "../../src/site/versions.mjs";
 import {
   s3GameReader,
@@ -173,6 +174,8 @@ export function accountsFromEnv(env, { client, read, fetch } = {}) {
   return {
     store: dynamoAccountsStore({ client, table: env.ACCOUNTS_TABLE }),
     verifySteam: steamVerifier({ keys, fetch }),
+    appleService: appleProvider({ keys, fetch }),
+    identityFlags: SOCIAL,
     sendMail: sesMailer({
       from: env.MAIL_FROM,
       configurationSet: env.MAIL_CONFIGURATION_SET || null,

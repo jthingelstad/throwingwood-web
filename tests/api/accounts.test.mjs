@@ -2550,7 +2550,8 @@ for (const kind of ["memory", "dynamo"]) {
     await assert.rejects(apple.link(auth, verified), { status: 403 });
     const binding = await s.store.take("acct#" + id, "apple");
     assert.equal(await valid(), false);
-    await assert.rejects(s.proof(cookie, id, "steam-approve"), { status: 403 });
+    // An unbound provider now invalidates its session altogether.
+    await assert.rejects(s.proof(cookie, id, "steam-approve"), { status: 401 });
     await s.store.put(binding);
     const email = await s.signIn(verified.verifiedEmail);
     const emailProof = await s.proof(email.cookie, id);

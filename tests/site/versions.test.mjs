@@ -86,6 +86,11 @@ test("the file has exactly the contract's fields", () => {
     "typedNames",
     "chips",
     "emotes",
+    "appleSignIn",
+    "appleLink",
+    "appleCreate",
+    "accountRecovery",
+    "steamPair",
   ]);
   for (const v of Object.values(f.social)) assert.equal(typeof v, "boolean");
   assert.ok(f.announcement === null || typeof f.announcement === "string");
@@ -161,6 +166,11 @@ test("the App Store's version is the one set by hand, never the repository's", (
       // Chips and emotes, on together for 3.0 (Jamie, 2026-12-14)
       chips: true,
       emotes: true,
+      appleSignIn: false,
+      appleLink: false,
+      appleCreate: false,
+      accountRecovery: false,
+      steamPair: false,
     },
   );
   for (const x of [IOS, TVOS, VISIONOS, PITCH_SERVERS, FEATURES, SOCIAL])
@@ -332,6 +342,11 @@ test("the social switches: exactly the list, each true or false", () => {
     "typedNames",
     "chips",
     "emotes",
+    "appleSignIn",
+    "appleLink",
+    "appleCreate",
+    "accountRecovery",
+    "steamPair",
   ]);
   assert.equal(checkSocial(), SOCIAL);
   assert.doesNotThrow(() =>
@@ -344,6 +359,11 @@ test("the social switches: exactly the list, each true or false", () => {
       typedNames: false,
       chips: false,
       emotes: false,
+      appleSignIn: false,
+      appleLink: false,
+      appleCreate: false,
+      accountRecovery: false,
+      steamPair: false,
     }),
   );
   assert.throws(() => checkSocial({ accounts: false }), /exactly/);
@@ -358,6 +378,11 @@ test("the social switches: exactly the list, each true or false", () => {
         typedNames: false,
         chips: false,
         emotes: false,
+        appleSignIn: false,
+        appleLink: false,
+        appleCreate: false,
+        accountRecovery: false,
+        steamPair: false,
         x: true,
       }),
     /exactly/,
@@ -373,6 +398,11 @@ test("the social switches: exactly the list, each true or false", () => {
         typedNames: false,
         chips: false,
         emotes: false,
+        appleSignIn: false,
+        appleLink: false,
+        appleCreate: false,
+        accountRecovery: false,
+        steamPair: false,
       }),
     /exactly/,
   );
@@ -387,6 +417,11 @@ test("the social switches: exactly the list, each true or false", () => {
         typedNames: false,
         chips: false,
         emotes: false,
+        appleSignIn: false,
+        appleLink: false,
+        appleCreate: false,
+        accountRecovery: false,
+        steamPair: false,
       }),
     /true or false/,
   );
@@ -403,6 +438,11 @@ test("the social switches: exactly the list, each true or false", () => {
           typedNames: false,
           chips: false,
           emotes: false,
+          appleSignIn: false,
+          appleLink: false,
+          appleCreate: false,
+          accountRecovery: false,
+          steamPair: false,
         },
       }),
     /true or false/,
@@ -417,6 +457,11 @@ test("the social switches: exactly the list, each true or false", () => {
       typedNames: false,
       chips: false,
       emotes: false,
+      appleSignIn: false,
+      appleLink: false,
+      appleCreate: false,
+      accountRecovery: false,
+      steamPair: false,
     },
   });
   assert.deepEqual(f.social, {
@@ -428,5 +473,10 @@ test("the social switches: exactly the list, each true or false", () => {
     typedNames: false,
     chips: false,
     emotes: false,
+    appleSignIn: false,
+    appleLink: false,
+    appleCreate: false,
+    accountRecovery: false,
+    steamPair: false,
   });
 });

@@ -834,14 +834,77 @@ Export includes `steamLinked` when linked. Deletion removes both sides. Sign out
 everywhere ends sessions on both clients. The link survives signing out.
 Review the privacy disclosure before enabling Steam in production.
 
-### Proposed sign-in extensions
+### Sign in with Apple
 
-No Apple or Steam pairing routes are open yet. Apple sign-in will verify the
-provider on the server, look up the stable user identifier and offer explicit
-creation or linking for an unknown identity. An email match alone cannot link
-a player. Steam pairing will use a separate one-use code, phone approval with
-fresh account proof, then desktop confirmation with a new ticket for the same
-Steam user. A scan alone never grants a session. Neither path changes the TV slot.
+These POSTs are gated independently by the server's switches in
+`src/site/versions.mjs`. The public flags start off. Keep the account cookie
+on all calls, use JSON and keep codes, proofs and tokens out of URLs and logs.
+
+1. `account/apple/challenge` takes `{ intent: "sign-in" }` when signed out, or
+   `{ intent: "link", account }` after fresh email proof. The answer has
+   `state`, `nonce`, `verifier`, `expires` (epoch ms), `audience` and the web's
+   `redirectUri`. Send the nonce unchanged and check the returned state.
+   Keep the independent verifier on this device. Never send it to Apple.
+   A browser's Origin selects the web client and must stay the same. The
+   native app uses the app ID. Each attempt lasts five minutes in total.
+2. `account/apple/verify` takes `{ state, verifier, identityToken, code }`.
+   The server checks the signed identity, exchanges the one-time code and
+   checks the returned token against the same issuer, audience, subject and
+   nonce. A recognized sign-in returns the usual cookie and
+   `{ account, made: false }`. Refuse a switch of player or linking session.
+3. An unknown sign-in gets `{ unlinked: true, canCreate }`. Offer the existing
+   email flow first. To attach Apple after that sign-in, start a new link
+   challenge. Only an explicitly chosen `account/apple/create` with
+   `{ state, verifier }` can create the account. This requires an Apple-verified
+   email and the creation switch. A claimed address requires email proof.
+   The answer includes the session and `{ account, made: true }`.
+4. A link gets `{ confirm: true, account }`. Confirm the player before calling
+   `account/apple/link` with `{ state, verifier, account }`. Success is
+   `{ linked: true }`. To abandon either flow, POST `{ state, verifier }` to
+   `account/apple/cancel`. A choice expires with its challenge and works once.
+
+The server uses Apple's [verification](https://developer.apple.com/documentation/signinwithapple/verifying-a-user)
+and [token exchange](https://developer.apple.com/documentation/signinwithapplerestapi/generate-and-validate-tokens)
+with `APPLE_APP_ID`, `APPLE_WEB_ID`, `APPLE_REDIRECT_URI`, `APPLE_TEAM_ID`,
+`APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` in the API runtime secret.
+`APPLE_TOKEN_KEY` is a separate 32-byte base64url key for encrypted choices
+and refresh tokens. Keep this key available for existing credentials.
+Only the API needs these values. Refresh tokens live outside the profile.
+Disconnect and account deletion [revoke them](https://developer.apple.com/documentation/technotes/tn3194-handling-account-deletions-and-revoking-tokens-for-sign-in-with-apple)
+before cleanup. A failure leaves cleanup retryable. No token is required
+when one is missing.
+
+`account/apple/notify` takes Apple's signed
+[`{ payload }`](https://developer.apple.com/documentation/signinwithapple/processing-changes-for-sign-in-with-apple-accounts)
+and returns 204, including on redelivery. Keep notifications and deletion
+working while new sign-ins are off. Disabling forwarding pauses relay mail.
+Revoking consent invalidates Apple sessions, approvals and credentials.
+Renewing consent for the same subject can reopen that sign-in. Permanent
+Apple deletion removes the link and retires its relay. The Throwing Wood
+player and independent ways back in survive both events.
+
+### Recovery and disconnect
+
+With `accountRecovery` enabled, POST `{ account, email }` to
+`account/recovery/start` after fresh email or linked Apple proof. A separate
+non-relay address gets a six-digit code. POST the same fields plus `code` to
+`account/recovery/verify` in the same session. The code lasts ten minutes
+with five tries. Only one player can claim an address. Signing in with either
+address returns the same ID. The original newsletter choice stays with the
+original address. Private responses can include `account.recoveryEmail`,
+`account.emailDisabled` and `account.appleInactive`. Account deletion releases
+the recovery address and clears outstanding challenges.
+
+POST `{ account, method }` to `account/disconnect` after confirmation.
+For `apple`, sign in by an independent email first. For `steam`, use fresh
+email or linked Apple proof. Disconnect invalidates that provider's sessions.
+Both verification and disconnect answer `{ account }`.
+
+### Proposed Steam pairing
+
+Steam pairing will use a separate one-use code, phone approval with fresh
+account proof and desktop confirmation with a new ticket for the same
+Steam user. A scan alone never grants a session. The TV slot stays separate.
 
 ### Signing in a TV
 
