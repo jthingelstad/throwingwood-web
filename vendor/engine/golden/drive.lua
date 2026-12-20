@@ -238,9 +238,26 @@ function golden.matches()
 				wind = pitch.wind or "off", first = "A", start = START, maxTurns = 3 },
 		}
 	end
+	-- Since 3.3.0, Kubb Stacking (core/rules): kubbs thrown in that touch stand as one stack.
+	-- The computer both sides on grass (seed 2001 stacks in five of its turns, a stack of
+	-- three among them, and batons take stacks whole) ...
+	local n = 29 + #pitches
+	out[n + 1] = {
+		name = "m" .. (n + 1) .. "-grass-off-A-stacking",
+		opts = { mode = "match", cpu = "both", seed = 2001, surface = "grass", wind = "off", first = "A",
+			start = START, maxTurns = 8, stacking = true },
+	}
+	-- ... and a person (throwing as m13's does) raising by hand against the computer on sand,
+	-- so a raise by hand stands the kubbs touching it on top.
+	out[n + 2] = {
+		name = "m" .. (n + 2) .. "-sand-off-B-near-stacking",
+		opts = { mode = "match", cpu = "B", seed = 2006, surface = "sand", wind = "off", first = "B",
+			start = START, maxTurns = 10, stacking = true, raising = "hand" },
+		near = { 0.35, 0.75, 1.25, 1.9, 2.0 }, wantHandStack = true,
+	}
 	-- in order, without the retired numbers' holes
 	local list = {}
-	for i = 1, 29 + #pitches do if out[i] then list[#list + 1] = out[i] end end
+	for i = 1, n + 2 do if out[i] then list[#list + 1] = out[i] end end
 	return list
 end
 
@@ -548,6 +565,13 @@ function golden.play(match, dt)
 	return res
 end
 
+-- (3.3.0) the stacks the match's score sheet notes so far (Kubb Stacking)
+local function stacksIn()
+	local n = 0
+	for _ in call("sheet").text:gmatch("%d+ kubbs stacked") do n = n + 1 end
+	return n
+end
+
 function golden.playMatch(match, dt, seen)
 	call("new", match.opts)
 	local res = { name = match.name, start = call("hash").hash, actions = {} }
@@ -615,7 +639,9 @@ function golden.playMatch(match, dt, seen)
 			if not a then error(match.name .. ": the person's swing did not throw") end
 			typ = a.type
 		elseif need.kind == "raise" and not need.cpu and match.near then
+			local before = match.handStack and 0 or stacksIn()
 			typ = "raise"; call("apply", { type = "raise" })
+			if not match.handStack and stacksIn() > before then match.handStack = true end
 		elseif need.kind == "punish" and not need.cpu and match.near then
 			typ = "punish"; call("apply", { type = "punish", x = need.cursor.x, y = need.cursor.y })
 		else
@@ -633,6 +659,8 @@ function golden.playMatch(match, dt, seen)
 	if match.anyOrder and not match.anyRaised then error(match.name .. ": no kubb raised out of order") end
 	if match.cpuPlay and not match.cpuPlays then error(match.name .. ": cpuPlay played nothing") end
 	if match.resign and not match.resign.done then error(match.name .. ": no resignation") end
+	if match.opts and match.opts.stacking and stacksIn() == 0 then error(match.name .. ": no kubbs stacked") end
+	if match.wantHandStack and not match.handStack then error(match.name .. ": no stack from a raise by hand") end
 	return res
 end
 

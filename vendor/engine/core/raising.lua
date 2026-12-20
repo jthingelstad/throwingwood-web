@@ -8,6 +8,8 @@
 --             standing: yaw of the 7 x 7 square
 --   onTop     id of a kubb it rests on (II.D.6), else nil
 --   lean      signed vertical component of the long axis when propped (II.D.5d)
+--   stack     (3.3.0, Kubb Stacking) id of the kubb it stands on, end to end, when the
+--             match's stacking option stood it there; never set otherwise
 --
 -- Raising a lying kubb tips it onto one end, keeping that end's two bottom
 -- corners on the ground (II.D.1). Pivoting about that bottom edge leaves the
@@ -49,6 +51,7 @@ raising.tune = {
 	parSide = 0.5,           -- weight of each end of the throwing line's view, straight on being 1
 	parTie = 0.02,           -- exposures closer than this are a tie, which goes to apart
 	parSweeps = 3,           -- passes of the plan over the kubbs still lying (0: no plan)
+	stackTouch = 0.01,       -- m (3.3.0, Kubb Stacking): footprints closer than this touch
 }
 
 local HALF_LONG, HALF_SIDE = pitch.kubbLong / 2, pitch.kubbSide / 2
@@ -59,9 +62,21 @@ function raising.pose(x, y, standing, angle, onTop)
 end
 
 local function copyPose(p)
-	return { x = p.x, y = p.y, standing = p.standing, angle = p.angle or 0, onTop = p.onTop, lean = p.lean }
+	return { x = p.x, y = p.y, standing = p.standing, angle = p.angle or 0, onTop = p.onTop, lean = p.lean,
+		stack = p.stack }
 end
 raising.copyPose = copyPose
+
+-- (3.3.0, Kubb Stacking) Do two kubbs in these poses touch on the ground? Their
+-- footprints (raising.kubbRect: a lying kubb's whole length, a standing one's square)
+-- overlap once each is grown by half of stackTouch, so wood a hair apart counts, as a
+-- person sees it, and the physics' resting slop never splits a pair that touches.
+function raising.touching(p, q)
+	local g = raising.tune.stackTouch / 2
+	local a, b = raising.kubbRect(p), raising.kubbRect(q)
+	a.hl, a.hw, b.hl, b.hw = a.hl + g, a.hw + g, b.hl + g, b.hw + g
+	return rect.overlap(a, b)
+end
 
 -- The flat starting pose for the two-corner raise. Keep the lower
 -- edge fixed as the upper end comes down. Only the raise uses this

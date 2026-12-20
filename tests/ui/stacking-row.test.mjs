@@ -34,7 +34,10 @@ test("the words: Jamie's sentence, and the game line names it only when on", () 
   assert.equal(LOBBY_TEXT.notes.stacking.on, JAMIE);
   assert.equal(LOBBY_TEXT.notes.stacking.off, JAMIE);
   assert.match(gameLine({ opening: "2-4-6", stacking: "on" }), /kubb stacking/);
-  assert.doesNotMatch(gameLine({ opening: "2-4-6", stacking: "off" }), /stacking/);
+  assert.doesNotMatch(
+    gameLine({ opening: "2-4-6", stacking: "off" }),
+    /stacking/,
+  );
 });
 
 test("a pitch keeps it at the document's top level, where a 3.2 engine's write keeps it", () => {

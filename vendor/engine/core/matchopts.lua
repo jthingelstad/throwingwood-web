@@ -3,8 +3,8 @@
 -- match, after the names. Pure: no playdate.*.
 --
 --   matchopts.list           the rows, in order: key, label, values, shown
---   matchopts.defaults()     a choice table { surface = 1, opening = 1, raising = 1, wind = 1,
---                            computer = 2 } (a row's `default`, else its first value)
+--   matchopts.defaults()     a choice table { surface = 1, opening = 1, raising = 1, stacking = 1,
+--                            wind = 1, computer = 2 } (a row's `default`, else its first value)
 --   matchopts.valid(c)       a choice table read back from the datastore, or the defaults
 --   matchopts.step(c, key, d)  the value of row `key` moved by d (-1 or 1), wrapping
 --   matchopts.value(c, key)  the chosen value; matchopts.shown(c, key) its words
@@ -31,6 +31,8 @@ matchopts.list = {
 	{ key = "opening", label = "OPENING", values = { "2-4-6", "six" },
 		shown = { "2-4-6", "SIX FROM THE START" } },
 	{ key = "raising", label = "RAISING", values = { "hand", "auto" }, shown = { "BY HAND", "AUTOMATIC" } },
+	-- Kubb Stacking (3.3.0, Jamie, 2026-12-20; core/rules): off unless turned on
+	{ key = "stacking", label = "STACKING", values = { "off", "on" }, shown = { "OFF", "ON" } },
 	-- the wind (Jamie and Tyler, 2026-11-14; core/wind)
 	{ key = "wind", label = "WIND", values = { "off", "light", "strong" }, shown = { "OFF", "LIGHT", "STRONG" } },
 	-- the computer's throw level, a game setting (Jamie, 2026-11-20: "yes this should be
@@ -91,6 +93,7 @@ function matchopts.apply(opts, c)
 	opts.surface = matchopts.value(c, "surface")
 	opts.opening = matchopts.value(c, "opening")
 	opts.autoSettle = matchopts.value(c, "raising") == "auto" or nil
+	opts.stacking = matchopts.value(c, "stacking") == "on" or nil
 	opts.wind = matchopts.value(c, "wind")
 	opts.computer = matchopts.value(c, "computer")
 	opts.scene = matchopts.scene

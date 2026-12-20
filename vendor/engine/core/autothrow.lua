@@ -179,6 +179,10 @@ autothrow.tune = {
 	-- apart holds every number the switch changes, so off is exactly 1.5's hand (kept for the
 	-- Gym's side-against-side measurements: --set autothrow.tune.tiltApart=0).
 	tiltApart = 1,
+	-- (3.3.0) a drill aimed where it lands, as a person aims (autothrow.solve): the rest
+	-- it chose becomes its landing, solved again with drill.solveAt's landing; 0 aims the
+	-- rest itself as before 3.3 (the 0.11 fixture's test switches it off)
+	aimLanding = 1,
 	apart = {
 		swingScale = { beginner = 2.55, club = 1.6, pro = 1 },
 		kingScale = { beginner = 1, club = 1.15, pro = 1.3 },
@@ -360,6 +364,16 @@ function autothrow.solve(q)
 	local timed = autothrow.tune.sharedHand == 1
 	if timed then q.meter = plan.meter("standard") end
 	local sol = plan.solve(q, {})
+	if q.projectile == "kubb" and not q.landing and autothrow.tune.aimLanding == 1 then
+		-- (3.3.0) the computer picks where its kubb rests, then aims where it lands, as a
+		-- person aims (drill.solveAt's landing): q.tx, q.ty become the landing, so the
+		-- circle it shows is the landing and a person who sets the same circle, stance,
+		-- arc and spin throws the same throw to the bit (the shared hand)
+		q.tx = sol.x + sol.land * math.sin(sol.swivel)
+		q.ty = q.py + sol.land * math.cos(sol.swivel)
+		q.landing = true
+		plan.solve(q, sol)
+	end
 	if timed and q.projectile == "baton" and sol.back > plan.timedBackLimit() then
 		local f, raised = plan.arcFloor(q, plan.timedBackLimit())
 		if raised and sol.release < f then

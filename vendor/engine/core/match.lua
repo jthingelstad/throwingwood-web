@@ -92,6 +92,7 @@ function match.new(opts)
 		},
 		surface = opts.surface or "Grass", opening = opts.opening or "2-4-6", first = opts.first or "A",
 		rules = opts.rules,   -- nil: the standard rules, the only ones (Kid's went in 2.1.1)
+		stacking = opts.stacking,   -- (3.3.0) Kubb Stacking: true, else off
 	}
 	local m = {
 		game = g, scene = opts.scene,
@@ -394,7 +395,7 @@ function match.settle(m)
 			raised = raised + 1
 			list[#list + 1] = { kind = "raise", id = n.kubb, side = n.side, which = c.which, lying = lying,
 				standing = poseCopy(c.pose), displaced = c.displaced or false, crowded = c.crowded or false,
-				others = others, king = king }
+				others = others, king = king, stacked = c.stacked }
 			list[#list].standing.standing = true
 			list[#list].seat = seatOf(g, list[#list].standing, pitch)
 		elseif n.kind == "punish" then
@@ -581,7 +582,11 @@ function match.settleStanding(m, s)
 			if rb.toppled or not wp.standing or not pitch.onPitch(wp.x, wp.y) then
 				d.exact[p.id] = nil
 			elseif (wp.x - old.x) ^ 2 + (wp.y - old.y) ^ 2 > eps * eps then
-				piece.pose = { x = wp.x, y = wp.y, standing = true, angle = wp.angle }
+				-- (3.3.0, Kubb Stacking) still over the kubb it stood on: still on its stack
+				local under = old.stack and g.kubbs[old.stack]
+				local still = under and under.where == "pitch" and under.pose.standing
+					and (wp.x - under.pose.x) ^ 2 + (wp.y - under.pose.y) ^ 2 <= (pitch.kubbSide / 2) ^ 2
+				piece.pose = { x = wp.x, y = wp.y, standing = true, angle = wp.angle, stack = still and old.stack or nil }
 			end
 		end
 	end
@@ -1026,7 +1031,7 @@ function match.setFirst(m, side, how)
 		teams[sd] = { name = g.teams[sd].name, players = ps }
 	end
 	local ng = rules.new { teams = teams, surface = g.surface, opening = g.opening, first = side, rules = g.rules,
-		raisePolicy = g.raisePolicy }
+		raisePolicy = g.raisePolicy, stacking = g.stacking }
 	for _, sd in ipairs { "A", "B" } do
 		for i, p in ipairs(g.teams[sd].players) do ng.teams[sd].players[i].id = p.id end
 	end
