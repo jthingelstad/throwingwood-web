@@ -142,6 +142,53 @@ test("the VAPID header verifies with the public key, for the endpoint's origin",
   );
 });
 
+test("a private key that lost its leading zero bytes still signs", () => {
+  // getPrivateKey() drops leading zeros: about one key in 256 is 31 bytes (a flaky run
+  // of the test above found it, 2026-12-19)
+  let ecdh;
+  do {
+    ecdh = createECDH("prime256v1");
+    ecdh.generateKeys();
+  } while (ecdh.getPrivateKey().length === 32);
+  const pub = ecdh.getPublicKey();
+  const short = ecdh.getPrivateKey();
+  assert.ok(short.length < 32);
+  const h = vapidHeader({
+    endpoint: "https://web.push.apple.com/x",
+    publicKey: b64(pub),
+    privateKey: b64(short),
+  });
+  const m = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=/.exec(h);
+  const key = createPublicKey({
+    key: {
+      kty: "EC",
+      crv: "P-256",
+      x: b64(pub.subarray(1, 33)),
+      y: b64(pub.subarray(33)),
+    },
+    format: "jwk",
+  });
+  assert.ok(
+    verify(
+      "sha256",
+      Buffer.from(`${m[1]}.${m[2]}`),
+      { key, dsaEncoding: "ieee-p1363" },
+      unb64(m[3]),
+    ),
+  );
+  // nothing, or more than 32 bytes, is no key
+  for (const bad of ["", b64(Buffer.alloc(33, 1))])
+    assert.throws(
+      () =>
+        vapidHeader({
+          endpoint: "https://web.push.apple.com/x",
+          publicKey: b64(pub),
+          privateKey: bad,
+        }),
+      /vapid key/,
+    );
+});
+
 test("only the browsers' push services, over https, are endpoints", () => {
   for (const ok of [
     "https://fcm.googleapis.com/fcm/send/abc:def",

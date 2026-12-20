@@ -124,9 +124,12 @@ export function vapidHeader({
   now = Date.now,
 }) {
   const pub = unb64(publicKey);
-  const d = unb64(privateKey);
-  if (pub.length !== 65 || pub[0] !== 4 || d.length !== 32)
+  // the scalar as 32 bytes: a key written from a bare ECDH getPrivateKey() loses its
+  // leading zero bytes (about one key in 256 is 31 bytes long), so it is padded back
+  const raw = unb64(privateKey);
+  if (pub.length !== 65 || pub[0] !== 4 || raw.length < 1 || raw.length > 32)
     throw new Error("vapid key");
+  const d = Buffer.concat([Buffer.alloc(32 - raw.length), raw]);
   const key = createPrivateKey({
     key: {
       kty: "EC",
