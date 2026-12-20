@@ -1883,7 +1883,7 @@ test("Apple return URL is a private fallback with no code exchange or trackers",
   assert.ok(entry.noindex);
   assert.match(html, /Return to the game/);
   assert.match(html, /name="referrer" content="no-referrer"/);
-  assert.doesNotMatch(html, /<script|<form|tinylytics|appleid\.|\/api\//i);
+  assert.doesNotMatch(html, /<script|<form|<img|tinylytics|appleid\.|\/api\//i);
 });
 
 test("Apple sign-in only adds the SDK and button image to the site policy", () => {
