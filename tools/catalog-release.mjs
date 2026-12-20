@@ -12,7 +12,9 @@ export const lists = [
   "art/emotes/sound-index.json",
   "art/emotes/catalog.json",
 ];
+// The Badges tab icon has a fixed checksum in the installed worker (pwa.mjs).
 export const media = (key) =>
+  key !== "art/badges/winner-club-128.png" &&
   /^art\/(badges\/[a-zA-Z]+-(one|beginner|club|pro)-(64|128|256|512)\.png|emotes\/(stills|animations|sounds)\/[a-z0-9-]+\.[0-9a-f]{12}\.(png|wav))$/.test(
     key,
   );
