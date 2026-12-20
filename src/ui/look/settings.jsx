@@ -165,7 +165,7 @@ export function Settings({ dev, model, release, onBack }) {
   };
   const choose = (p) => () => setPick(p);
   const a = model?.account ?? null;
-  const recovery = socialOn("accountRecovery");
+  const recovery = socialOn("accountRecovery") || socialOn("appleLink");
   const methods = [
     (!a?.emailDisabled || a.recoveryEmail) && T.email,
     a?.linked?.includes("apple") && !a.appleInactive && T.apple,

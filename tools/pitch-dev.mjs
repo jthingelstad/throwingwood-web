@@ -117,6 +117,8 @@ export async function startPitchServer({
   sheetRenderer = false,
   accounts = true,
   accountRecovery = false,
+  // Tests may supply a simulated provider. Never construct a live client here.
+  appleService = null,
   // badges (API.md "Badges") on the accounts' memory table, their jobs run in this
   // process (tools/reels-dev.mjs devBadgesRunner): off unless asked, as `npm run dev`
   // does, so a test not about badges is answered 503 as before
@@ -187,7 +189,13 @@ export async function startPitchServer({
   const accountOptions = accounts
     ? {
         store: accountStore,
-        identityFlags: { accountRecovery },
+        appleService,
+        identityFlags: {
+          accountRecovery,
+          appleSignIn: !!appleService,
+          appleLink: !!appleService,
+          appleCreate: !!appleService,
+        },
         sendMail: async (mail) => {
           mails.push(mail);
           const code = /code: (\d{3} \d{3})/.exec(mail.text)?.[1];

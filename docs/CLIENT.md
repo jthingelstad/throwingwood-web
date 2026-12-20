@@ -1627,6 +1627,23 @@ works as before without one.
   here, or tap the link in the email.", the six-digit code, "The code works for 15
   minutes." with "Send a new one" beside it, BACK and SIGN IN. A wrong code: "That code
   didn't work. Check the newest email." with "Send a new code" under it.
+- **Continue with Apple.** When `social.appleSignIn` is on, the shared sign-in
+  sheet, including the phone's TV approval page, prepares an Apple challenge.
+  [Apple's popup](https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple)
+  opens directly from the button. Its promise is the callback. The initiating
+  tab retains the pitch or pending TV code and the private verifier in memory.
+  Closing, retrying or choosing email discards the attempt. A blocked popup
+  leaves email available. A known player goes straight back to the game.
+  An unlinked player can use their existing email or explicitly create a
+  player when both the API and `appleCreate` permit it.
+  With `appleLink` on, Settings → Sign-in methods → Link Apple shows the
+  original name and tag before confirmation. Linking requires fresh email proof.
+- **Rollout.** Register the play host and exact `APPLE_REDIRECT_URI` with
+  the Services ID grouped under the app. Use the popup flow only. No form
+  POST from Apple goes to the session API. Before enabling the buttons,
+  generate the site template for the enabled switches and deploy its headers
+  through the approved stack change. Only the SDK and button image paths
+  are added to the policy. Verify both in real browsers with isolated players.
 - **Sign-in methods.** With `social.accountRecovery` on, open this row in Settings
   to copy a usable sign-in address or verify one independent recovery address.
   Manage Apple or Manage Steam checks fresh proof of a remaining method before

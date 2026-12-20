@@ -9,6 +9,7 @@ import { loadViewerRequest, cloudfrontRequest } from "../../tools/preview.mjs";
 import { cacheControl, prepareObject } from "../../tools/delivery-plan.mjs";
 import { expectedTemplate, withPlayHost } from "../../tools/site-template.mjs";
 import { zipOne } from "../../tools/api-bundle.mjs";
+import { APPLE_BUTTON, APPLE_SCRIPT } from "../../src/net/apple.js";
 import {
   PITCH_ORIGINS,
   PLAYDATE_SITE,
@@ -1863,8 +1864,34 @@ test("the app banner: the game's on /, /ios/ and /rules/, Pitchside's on /pitchs
   ])
     assert.ok(without.includes(path), path);
   for (const path of without) assert.deepEqual(banners(render(path)), [], path);
-  // the banner sends nothing of the page's: no script and no new origin for the CSP
-  assert.doesNotMatch(contentSecurityPolicy(), /apple/);
+  // Only Apple sign-in needs Apple's CDN. The banner has no script.
+  assert.doesNotMatch(
+    contentSecurityPolicy(undefined, { apple: false }),
+    /apple/,
+  );
+});
+
+test("Apple sign-in only adds the SDK and button image to the site policy", () => {
+  const on = contentSecurityPolicy(undefined, { apple: true });
+  const off = contentSecurityPolicy(undefined, { apple: false });
+  assert.equal(
+    on.replace(" " + APPLE_BUTTON, "").replace(" " + APPLE_SCRIPT, ""),
+    off,
+  );
+  assert.ok(
+    on
+      .split("; ")
+      .find((d) => d.startsWith("script-src "))
+      .includes(APPLE_SCRIPT),
+  );
+  assert.ok(
+    on
+      .split("; ")
+      .find((d) => d.startsWith("img-src "))
+      .includes(APPLE_BUTTON),
+  );
+  for (const p of [embedSecurityPolicy(), handoffSecurityPolicy()])
+    assert.ok(!p.includes("appleid."));
 });
 
 // The banner cannot say which version plays online with the web, so the page does:
