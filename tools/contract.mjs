@@ -56,7 +56,11 @@ const SAMPLES = {
   "games.how.king toppled by a thrown kubb": [[11]],
   "games.how.resigned": [[11]],
   // the card over a match on an engine the client does not carry (docs/ENGINES.md)
-  "update.olderMatch": [["page", true], ["app", true], ["app", false]],
+  "update.olderMatch": [
+    ["page", true],
+    ["app", true],
+    ["app", false],
+  ],
   // From the engine (pitch.optionLabel), which every client already carries: not a web word.
   "lobby.line.wind": "engine",
 };
