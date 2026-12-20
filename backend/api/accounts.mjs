@@ -31,6 +31,9 @@
 // logs an address, a token, a code or an account id. The `product` lines it writes
 // (account-start, account-verify, account-delete) carry only how it went.
 
+import { accountRecovery } from "./account-recovery.mjs";
+import { appleFlow } from "./apple-flow.mjs";
+import { appleLifecycle } from "./apple-lifecycle.mjs";
 import { errorLine } from "../log.mjs";
 import { closed, closeGate, openGate } from "./social-writes.mjs";
 import {
@@ -154,6 +157,15 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/link": ["GET"],
   "/account/verify": ["POST"],
   "/account/create": ["POST"],
+  "/account/recovery/start": ["POST"],
+  "/account/recovery/verify": ["POST"],
+  "/account/disconnect": ["POST"],
+  "/account/apple/challenge": ["POST"],
+  "/account/apple/verify": ["POST"],
+  "/account/apple/create": ["POST"],
+  "/account/apple/link": ["POST"],
+  "/account/apple/cancel": ["POST"],
+  "/account/apple/notify": ["POST"],
   "/account/steam": ["POST"],
   "/account/steam/link": ["POST"],
   "/account": ["GET", "DELETE"],
@@ -295,6 +307,8 @@ export function createAccounts({
   turnstile = null,
   turnstileMode = "observe",
   verifySteam = null,
+  appleService = null,
+  identityFlags = {},
   newsletter = null,
   places,
   names,
@@ -329,6 +343,15 @@ export function createAccounts({
   if (!["observe", "enforce"].includes(turnstileMode))
     throw new Error("TURNSTILE_MODE is observe or enforce");
   const seconds = () => Math.floor(now() / 1000);
+  const lifecycle = appleLifecycle({
+    store,
+    service: appleService,
+    seconds,
+    hash,
+    emailOf,
+    newsletter,
+    random,
+  });
   const failed = (where, error) => log(errorLine(where, error));
   // tags (tags.mjs, API.md "Tags"): an account's, a lasting pitch's, a kept game's
   const tags = createTags({ store, now });
@@ -405,6 +428,19 @@ export function createAccounts({
     return current === undefined ? !row.slotted : current === row.sk;
   }
 
+  // Disconnect and revocation rotate or retire the binding. An old cookie
+  // never comes back to life, even if the same identity reconnects.
+  function currentProvider(session, link) {
+    return (
+      !session.providerIdentity ||
+      (link &&
+        link.identity === session.providerIdentity &&
+        link.epoch === session.providerEpoch &&
+        !link.inactive &&
+        !link.closing)
+    );
+  }
+
   // The session a request carries, refreshed when its last use is an hour old, or null.
   // The refresh writes only over a row still there, so a session that SIGN OUT
   // EVERYWHERE, a sign-out or a deleted account took away between the read and the
@@ -421,11 +457,17 @@ export function createAccounts({
     const [s, active, gone] = await Promise.all([
       store.get(pk, sk),
       store.get(pk, "active"),
-      deleting ? false : closed(store, c.id),
+      closed(store, c.id),
       also?.(c.id),
     ]);
     if (!s || !activeSession(s, active)) return null;
     if (!deleting && gone) return null;
+    if (
+      s.providerIdentity &&
+      !gone &&
+      !currentProvider(s, await store.get(pk, s.method))
+    )
+      return null;
     const slot = slotOf(s);
     const t = seconds();
     if (t >= s.made + limits.sessionMax) return null;
@@ -502,14 +544,36 @@ export function createAccounts({
       emailProof = false,
       proofAt = null,
       provider = null,
+      claim = null,
+      emailAddress = null,
     } = {},
   ) {
     const token = random(32).toString("base64url");
     const t = seconds();
     const sk = `session#${hash("session", token)}`;
+    const binding = provider
+      ? await store.get("acct#" + id, provider.method)
+      : null;
+    if (
+      provider &&
+      (!binding ||
+        binding.identity !== provider.identity ||
+        binding.closing ||
+        (binding.inactive && !provider.credential))
+    )
+      throw new ApiError("signed-out", "Sign in first.", 401);
     const row = {
       pk: `acct#${id}`,
       sk,
+      ...(provider
+        ? {
+            providerIdentity: provider.identity,
+            ...(binding.epoch ? { providerEpoch: binding.epoch } : {}),
+          }
+        : {}),
+      ...(emailProof && emailAddress
+        ? { emailAddress: hash("email", emailAddress) }
+        : {}),
       made: t,
       used: t,
       exp: t + limits.sessionIdle,
@@ -533,7 +597,13 @@ export function createAccounts({
       if (
         !(await store.atomic([
           openGate(id),
-          ...(provider ? bindingChecks(id, provider) : []),
+          ...(claim ? [claim] : []),
+          ...(provider
+            ? [
+                ...bindingChecks(id, { ...provider, epoch: binding.epoch }),
+                ...lifecycle.grant(id, provider),
+              ]
+            : []),
           { put: { ...row, multi: true, gen: old?.gen ?? 0 } },
         ]))
       )
@@ -584,7 +654,11 @@ export function createAccounts({
   async function holderLive(pk, sk, active) {
     const h = await store.get(pk, sk);
     return Boolean(
-      h && activeSession(h, active) && seconds() < h.made + limits.sessionMax,
+      h &&
+      activeSession(h, active) &&
+      seconds() < h.made + limits.sessionMax &&
+      (!h.providerIdentity ||
+        currentProvider(h, await store.get(pk, h.method))),
     );
   }
 
@@ -698,10 +772,11 @@ export function createAccounts({
 
   // The account as the api answers it, from its email and card rows, or null.
   async function accountOf(id, includeLinks = false) {
-    const [mail, card, tagRow, ...links] = await Promise.all([
+    const [mail, card, tagRow, recovery, ...links] = await Promise.all([
       store.get(`acct#${id}`, "email"),
       store.get(`acct#${id}`, "card"),
       store.get(`acct#${id}`, "tag"),
+      includeLinks ? store.get("acct#" + id, "recovery") : null,
       ...(includeLinks
         ? PROVIDERS.map((method) => store.get(`acct#${id}`, method))
         : []),
@@ -715,6 +790,13 @@ export function createAccounts({
       tag: tagRow?.tag ?? null,
       email: mail.email,
       ...(linked.length ? { linked } : {}),
+      ...(links[0]?.inactive || links[0]?.closing
+        ? { appleInactive: true }
+        : {}),
+      ...(recovery ? { recoveryEmail: recovery.email } : {}),
+      ...(includeLinks && (await lifecycle.held(mail.email))
+        ? { emailDisabled: true }
+        : {}),
       newsletter: mail.newsletter === true,
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
       created: mail.created,
@@ -731,7 +813,13 @@ export function createAccounts({
     if (
       !(await store.atomic([
         ...claim,
-        ...(provider ? [openGate(id), ...newBinding(id, provider)] : []),
+        ...(provider
+          ? [
+              openGate(id),
+              ...newBinding(id, provider),
+              ...lifecycle.grant(id, provider),
+            ]
+          : []),
         {
           put: { pk: "email#" + hash("email", email), sk: "acct", id },
           absent: true,
@@ -911,6 +999,7 @@ export function createAccounts({
         did("account-start", { turnstile: checked, outcome: error.code });
       throw error;
     }
+    if (await lifecycle.held(email)) return json(202, { sent: true });
     const token = random(32).toString("base64url");
     const code = code6();
     const th = hash("token", token);
@@ -1024,6 +1113,8 @@ export function createAccounts({
     const existing = login.intent === "existing";
     if (msg.intent !== undefined && (msg.intent !== "existing" || !existing))
       fail("expired", "Request a new sign-in code.");
+    if (await lifecycle.held(login.email))
+      fail("expired", "Request a new sign-in code.");
     const had = await store.get("email#" + eh, "acct");
     const proof = existing && !had ? random(32).toString("base64url") : null;
     const guard = {
@@ -1066,8 +1157,11 @@ export function createAccounts({
       if (!(await closed(store, had.id)))
         return emailSession(had.id, false, login, via, msg.app);
       // A lost cookie must not prevent finishing an interrupted deletion.
-      const old = await accountOf(had.id);
-      if (!old || old.email !== login.email)
+      const old = await accountOf(had.id, true);
+      if (
+        !old ||
+        (old.email !== login.email && old.recoveryEmail !== login.email)
+      )
         throw new Error("account changed during sign-in");
       await finishRemoval(had.id, old);
       if (existing) fail("expired", "Request a new sign-in code.");
@@ -1087,6 +1181,8 @@ export function createAccounts({
     if (!email || typeof msg.proof !== "string" || !TOKEN.test(msg.proof))
       fail("expired", "Request a new sign-in code.");
     const pk = "login#" + hash("email", email);
+    if (await lifecycle.held(email))
+      fail("expired", "Request a new sign-in code.");
     const pending = await store.get(pk, "link");
     const th = hash("create", msg.proof);
     if (!pending?.createVia || !sameHash(pending.th, th))
@@ -1107,7 +1203,12 @@ export function createAccounts({
     let acct = await accountOf(id, true);
     if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
     // the newsletter only now, so nobody can sign up an address that is not theirs
-    if (taken.newsletter === true && !acct.newsletter && newsletter) {
+    if (
+      taken.email === acct.email &&
+      taken.newsletter === true &&
+      !acct.newsletter &&
+      newsletter
+    ) {
       try {
         const sub = await newsletter.subscribe(taken.email);
         await setNewsletter(id, true, sub?.created === true);
@@ -1119,6 +1220,7 @@ export function createAccounts({
     const result = await signInPlayer(acct, made, {
       pitchside: app === "pitchside",
       emailProof: !app,
+      emailAddress: taken.email,
       proofAt: taken.proofAt,
     });
     did("account-verify", { via, outcome: "ok", created: made });
@@ -1146,19 +1248,36 @@ export function createAccounts({
   // transaction that grants a session, uses Apple proof, or retries a link.
   function newBinding(id, { method, identity }) {
     return [
-      { put: { pk: "acct#" + id, sk: method, identity }, absent: true },
+      {
+        put: {
+          pk: "acct#" + id,
+          sk: method,
+          identity,
+          epoch: random(16).toString("base64url"),
+        },
+        absent: true,
+      },
       { put: { pk: method + "#" + identity, sk: "acct", id }, absent: true },
     ];
   }
-  function bindingChecks(id, { method, identity }) {
+  function bindingChecks(id, { method, identity, epoch, credential }) {
     return [
-      { pk: "acct#" + id, sk: method, equals: { identity }, set: { identity } },
+      {
+        pk: "acct#" + id,
+        sk: method,
+        equals: { identity, ...(epoch ? { epoch } : {}) },
+        missing: ["closing", ...(!credential ? ["inactive"] : [])],
+        set: { identity },
+        ...(credential ? { unset: ["inactive"] } : {}),
+      },
       { pk: method + "#" + identity, sk: "acct", equals: { id }, set: { id } },
     ];
   }
 
   // A server-side authorization belongs to this action on this player and
-  // session. Never take it from a request body. Only pairing can use Apple.
+  // session. Never accept a proof object from a request body.
+  const acceptsApple = (action) =>
+    ["steam-approve", "steam-disconnect", "recovery"].includes(action);
   const fresh = (at) =>
     Number.isInteger(at) && at <= seconds() && seconds() - at < 600;
   function requireProof() {
@@ -1174,7 +1293,14 @@ export function createAccounts({
     if (
       account !== id ||
       slot !== "primary" ||
-      !["apple-link", "steam-link", "steam-approve"].includes(action)
+      ![
+        "apple-link",
+        "steam-link",
+        "steam-approve",
+        "recovery",
+        "apple-disconnect",
+        "steam-disconnect",
+      ].includes(action)
     )
       requireProof();
     const row = await store.get("acct#" + id, sk);
@@ -1187,16 +1313,17 @@ export function createAccounts({
       gen: active?.gen ?? 0,
       proofAt,
       legacy: row.proofAt === undefined,
+      ...(row.emailAddress ? { emailAddress: row.emailAddress } : {}),
     };
     // Older email sessions predate the method field.
     if (row.emailProof && (!row.method || row.method === "email")) return proof;
     if (
-      action === "steam-approve" &&
+      acceptsApple(action) &&
       row.method === "apple" &&
       row.appleProof &&
       (await store.get("acct#" + id, "apple"))?.identity === row.appleProof
     )
-      return { ...proof, appleProof: row.appleProof };
+      return { ...proof, appleProof: row.appleProof, epoch: row.providerEpoch };
     requireProof();
   }
 
@@ -1205,7 +1332,7 @@ export function createAccounts({
     if (
       proof.action !== action ||
       !fresh(proofAt) ||
-      (appleProof && action !== "steam-approve")
+      (appleProof && !acceptsApple(action))
     )
       requireProof();
     const pk = "acct#" + id;
@@ -1231,7 +1358,11 @@ export function createAccounts({
         set: { gen },
       },
       ...(appleProof
-        ? bindingChecks(id, { method: "apple", identity: appleProof })
+        ? bindingChecks(id, {
+            method: "apple",
+            identity: appleProof,
+            epoch: proof.epoch,
+          })
         : []),
     ];
   }
@@ -1245,10 +1376,12 @@ export function createAccounts({
     if (
       !(await store.atomic([
         ...proofChecks(proof, action),
+        ...lifecycle.grant(id, provider),
         ...newBinding(id, provider),
       ])) &&
       !(await store.atomic([
         ...proofChecks(proof, action),
+        ...lifecycle.grant(id, provider),
         ...bindingChecks(id, provider),
       ]))
     )
@@ -1262,7 +1395,13 @@ export function createAccounts({
 
   // Internal only. These inputs are the result of server verification, never
   // HTTP parameters. No route accepts them. A returning subject needs no email.
-  function appleIdentity({ issuer, subject, verifiedAt }) {
+  function appleIdentity({
+    issuer,
+    subject,
+    verifiedAt,
+    credential,
+    issuedAt,
+  }) {
     if (
       issuer !== "https://appleid.apple.com" ||
       typeof subject !== "string" ||
@@ -1273,15 +1412,17 @@ export function createAccounts({
     return {
       method: "apple",
       identity: hash("apple", JSON.stringify([issuer, subject])),
+      ...(credential ? { credential, issuedAt } : {}),
     };
   }
 
   const apple = {
-    async signIn(verified) {
+    async signIn(verified, claim = null) {
       const provider = appleIdentity(verified);
       const linked = await store.get("apple#" + provider.identity, "acct");
       if (!linked) return null;
       return signInPlayer(await accountOf(linked.id, true), false, {
+        claim,
         provider,
         proofAt: verified.verifiedAt,
       });
@@ -1289,7 +1430,7 @@ export function createAccounts({
     async create(verified) {
       const provider = appleIdentity(verified);
       const email = emailOf(verified.verifiedEmail);
-      if (!email) requireProof();
+      if (!email || (await lifecycle.held(email))) requireProof();
       const id = await makeAccount(email, [], provider);
       if (!id)
         throw new ApiError(
@@ -1306,6 +1447,40 @@ export function createAccounts({
       return bind(proof, appleIdentity(verified));
     },
   };
+
+  const handleRecovery = accountRecovery({
+    store,
+    flags: identityFlags,
+    lifecycle,
+    linkProof,
+    proofChecks,
+    accountOf,
+    answer,
+    json,
+    within,
+    netKey,
+    limits,
+    hash,
+    sameHash,
+    emailOf,
+    code6,
+    random,
+    seconds,
+    sendMail,
+  });
+  const handleApple = appleFlow({
+    service: appleService,
+    flags: identityFlags,
+    store,
+    apple,
+    random,
+    seconds,
+    hash,
+    sessionOf,
+    linkProof,
+    emailOf,
+    json,
+  });
 
   // A Steam identity is an additional way into an existing email account.
   // Linking and sign-in are distinct, with no implicit account creation or merge.
@@ -1623,6 +1798,8 @@ export function createAccounts({
     if (typeof msg.on !== "boolean")
       fail("bad-message", "`on` must be true or false.");
     await within("change", hash("acct", id), limits.changesPerAccountHour);
+    if (msg.on && (await lifecycle.held(acct.email)))
+      fail("unavailable", "Email forwarding is off.");
     if (msg.on !== acct.newsletter) {
       if (!newsletter)
         throw new ApiError(
@@ -1686,11 +1863,19 @@ export function createAccounts({
   }
 
   async function exportRoute(req) {
-    const { id, acct } = await signedIn(req);
+    const { id, acct } = await signedIn(req, false, true);
     const rows = await store.query(`acct#${id}`);
     const active = rows.find((r) => r.sk === "active");
     const sessions = rows
-      .filter((r) => r.sk.startsWith("session#") && activeSession(r, active))
+      .filter(
+        (r) =>
+          r.sk.startsWith("session#") &&
+          activeSession(r, active) &&
+          currentProvider(
+            r,
+            rows.find((b) => b.sk === r.method),
+          ),
+      )
       .map((r) => ({
         made: r.made * 1000,
         used: r.used * 1000,
@@ -1758,6 +1943,8 @@ export function createAccounts({
   async function finishRemoval(id, acct, sessionKey = null) {
     const eh = hash("email", acct.email);
     const rows = await store.query(`acct#${id}`);
+    const appleLink = rows.find((row) => row.sk === "apple");
+    if (appleLink) await lifecycle.revoke(id, appleLink.identity);
     // the rows elsewhere that name it first: watchers, devices, places, regulars
     await social.removeAccount(id, rows);
     // its tags stay drawn, naming nobody (API.md "Tags")
@@ -1772,6 +1959,7 @@ export function createAccounts({
       const removals = bindingChecks(id, { method, identity }).map(
         ({ pk, sk, equals }) => ({ pk, sk, equals, remove: true }),
       );
+      if (method === "apple") removals.push(...lifecycle.retire(id, identity));
       if (
         !(await store.atomic(removals)) &&
         (await store.get("acct#" + id, method))
@@ -1779,7 +1967,14 @@ export function createAccounts({
         throw new Error("Could not remove " + method + " link");
     }
     // Leave authentication intact for a retry until cleanup is complete.
-    const last = ["email", "active", ...(sessionKey ? [sessionKey] : [])];
+    const backup = rows.find((row) => row.sk === "recovery")?.email;
+    const addresses = [eh, ...(backup ? [hash("email", backup)] : [])];
+    const last = [
+      "email",
+      "active",
+      ...(backup ? ["recovery"] : []),
+      ...(sessionKey ? [sessionKey] : []),
+    ];
     const remaining = rows.filter(
       (row) => !PROVIDERS.includes(row.sk) && !last.includes(row.sk),
     );
@@ -1790,22 +1985,29 @@ export function createAccounts({
           .map(({ pk, sk }) => ({ pk, sk, remove: true })),
       );
     }
-    const login = await store.get(`login#${eh}`, "link");
-    if (login) {
-      await store.atomic([
-        {
-          pk: `login#${eh}`,
-          sk: "link",
-          remove: true,
-          equals: { th: login.th },
-        },
-        { pk: `login#${login.th}`, sk: "token", remove: true },
-      ]);
+    for (const address of addresses) {
+      const login = await store.get(`login#${address}`, "link");
+      if (login) {
+        await store.atomic([
+          {
+            pk: `login#${address}`,
+            sk: "link",
+            remove: true,
+            equals: { th: login.th },
+          },
+          { pk: `login#${login.th}`, sk: "token", remove: true },
+        ]);
+      }
     }
     if (
       !(await store.atomic([
         ...last.map((sk) => ({ pk: `acct#${id}`, sk, remove: true })),
-        { pk: `email#${eh}`, sk: "acct", equals: { id }, remove: true },
+        ...addresses.map((address) => ({
+          pk: "email#" + address,
+          sk: "acct",
+          equals: { id },
+          remove: true,
+        })),
       ]))
     )
       throw new Error("account changed during removal");
@@ -1985,6 +2187,16 @@ export function createAccounts({
     }
     if (!isObject(msg)) fail("bad-message", "Send an object.");
     if (!own) return social.handle(req, path, msg);
+    if (path.startsWith("/account/recovery/") || path === "/account/disconnect")
+      return handleRecovery(req, path, msg);
+    if (path === "/account/apple/notify") {
+      await lifecycle.notify(msg.payload);
+      return empty(204);
+    }
+    if (path.startsWith("/account/apple/")) {
+      await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+      return handleApple(req, path.split("/").at(-1), msg);
+    }
     switch (path) {
       case "/account/start":
         return start(req, msg);

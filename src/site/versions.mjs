@@ -156,6 +156,12 @@ export const SOCIAL = Object.freeze({
   // Emotes (3.0, Jamie 2026-12-14): the emote button, the shop and Most used; on since
   // web 3.0.25 with chips (docs/EMOTES.md)
   emotes: true,
+  // The API checks these independently of what a client displays.
+  appleSignIn: false,
+  appleLink: false,
+  appleCreate: false,
+  accountRecovery: false,
+  steamPair: false,
 });
 
 // One line an app may show on its first screen, or null (the default): plain text, at
