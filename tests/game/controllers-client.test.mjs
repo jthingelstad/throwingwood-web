@@ -254,9 +254,9 @@ test("keyboard alone: page through Home and return from Settings", async (t) => 
   const page = await pageAt("/play/?nohowto=1");
   t.after(() => page.context().close());
   await visible(page, "look-backyard-play");
-  await page.keyboard.press("PageUp");
-  await page.waitForURL(/#pitches$/, { timeout: 5000 });
   await page.keyboard.press("PageDown");
+  await page.waitForURL(/#pitches$/, { timeout: 5000 });
+  await page.keyboard.press("PageUp");
   await visible(page, "look-backyard-play");
   await page.keyboard.press("Escape");
   await page.waitForURL(/#pitches$/, { timeout: 5000 });

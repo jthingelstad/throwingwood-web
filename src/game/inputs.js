@@ -23,8 +23,8 @@ export const menuKeys = {
   ArrowDown: "down",
   ArrowLeft: "left",
   ArrowRight: "right",
-  PageUp: "next",
-  PageDown: "previous",
+  PageUp: "previous",
+  PageDown: "next",
   Escape: "back",
   Enter: "select",
   Space: "select",
@@ -52,8 +52,8 @@ export function glyph(family, action) {
       view: "V",
       aim: "↔",
       stand: "WASD",
-      next: "PgUp",
-      previous: "PgDn",
+      next: "PgDn",
+      previous: "PgUp",
     }[action];
   const row = controls.find(
     ([, play, menu]) => play === action || menu === action,
