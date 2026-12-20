@@ -48,6 +48,10 @@ function gameDevice(game, sound) {
       return game.throwLevel;
     },
     setThrowLevel: (v) => game.setThrowLevel(v),
+    // why the throw cannot change now (a match on a pitch), or null
+    get throwLocked() {
+      return game.throwLocked?.() ?? null;
+    },
     get muted() {
       return sound?.muted;
     },

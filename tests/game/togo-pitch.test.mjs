@@ -188,11 +188,37 @@ for (const mm of carriedEngines().map((e) => e.mm))
             .join("|");
           return w.includes("easy") && w.includes("standard");
         });
+        // every person's seat says their throw on a line of its own, yours too
+        // (Jamie, 2026-12-19), and the others see it change live
         assert.match(
           await guest.textContent(
-            "[data-test=lobby-you] [data-test=seat-line]",
+            "[data-test=lobby-you] [data-test=seat-throw]",
           ),
           /Standard throw/,
+        );
+        assert.match(
+          await guest.textContent(
+            "[data-test=seat-person] [data-test=seat-throw]",
+          ),
+          /Easy throw/,
+        );
+        await guest.evaluate(() => window.__kubb.game.setThrowLevel("hard"));
+        await waitFor(host, () =>
+          /Hard throw/.test(
+            document.querySelector(
+              "[data-test=seat-person] [data-test=seat-throw]",
+            )?.textContent || "",
+          ),
+        );
+        await guest.evaluate(() =>
+          window.__kubb.game.setThrowLevel("standard"),
+        );
+        await waitFor(host, () =>
+          /Standard throw/.test(
+            document.querySelector(
+              "[data-test=seat-person] [data-test=seat-throw]",
+            )?.textContent || "",
+          ),
         );
 
         await host.click("[data-test=lobby-start]");
@@ -210,6 +236,16 @@ for (const mm of carriedEngines().map((e) => e.mm))
         assert.ok(opts.togo, "the match has the throw to go");
         assert.equal(!!opts.togoBlind, true);
         assert.equal(opts.teams.A.players[0].throw, "easy", "me.throw carried");
+        // the level is locked for the match: a pick changes nothing, MENU's Throw
+        // row says why (PROTOCOL.md section 5 "me")
+        const locked = await host.evaluate(() => {
+          const g = window.__kubb.game;
+          return { why: g.throwLocked(), after: g.setThrowLevel("hard") };
+        });
+        assert.deepEqual(locked, {
+          why: "Locked until this game ends.",
+          after: "easy",
+        });
 
         // each browser is offered only its own baton
         await myTogo(host);

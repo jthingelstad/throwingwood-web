@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "3.2.22",
+    "date": "2026-12-19",
+    "engine": "3.2.0",
+    "notes": [
+      "Watchers can send emotes too: theirs slide in from the side, and players see who is watching and can tap them for their card.",
+      "Swipe the emote picker past your favorites to send any emote you own.",
+      "Each lobby seat shows its player's throw, Easy, Standard or Hard, and it is locked once the game starts."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.21",
     "date": "2026-12-19",
     "engine": "3.2.0",

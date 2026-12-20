@@ -1340,6 +1340,34 @@ function mergeMe(me, fields, L, typed) {
   return typed === undefined ? next : checkedMe(next, typed);
 }
 
+// The throw level is locked for the match (server 40, PROTOCOL.md section 5 "me"; Jamie,
+// 2026-12-19: "once the game starts, you should not be able to change your difficulty
+// level"). While a match runs, a member seated in its header (`doc.match.players`) keeps
+// `me.throw` at its seat's `throw` (none, Standard, when the seat has none), whatever a
+// `me` or a join says: the change is dropped, never refused, like a name the names check
+// drops, and the `member` frame everyone gets (the sender too) says what is kept. Anyone
+// not seated (an observer, a player sitting out) and everyone between matches is as before.
+export function seatThrow(st, id) {
+  if (!running(st)) return null;
+  const players = st.doc.value?.match?.players;
+  if (!isObject(players)) return null;
+  for (const side of SIDES)
+    for (const p of Array.isArray(players[side]) ? players[side] : [])
+      if (isObject(p) && p.id === id)
+        return { throw: typeof p.throw === "string" ? p.throw : null };
+  return null;
+}
+
+function lockThrow(st, id, me) {
+  const seat = seatThrow(st, id);
+  if (!seat || !isObject(me)) return me;
+  if ((me.throw ?? null) === seat.throw) return me;
+  const out = { ...me };
+  if (seat.throw === null) delete out.throw;
+  else out.throw = seat.throw;
+  return out;
+}
+
 // A member's fields with its name checked (PROTOCOL.md "Names", "Typed names"): a `name` that is not a
 // generated player name or one of the engine's defaults is dropped, never refused, so
 // the member stays and everyone (the member too) shows them as "Player n", the
@@ -1801,7 +1829,7 @@ function onJoin(cx, conn, c, msg) {
   // runs (read before `since` moves)
   const arrived =
     role === "player" && (isNew || (!old && now - m.since >= WATCH.awayMs));
-  m.me = checkedMe(me, typedOf(st, m));
+  m.me = lockThrow(st, id, checkedMe(me, typedOf(st, m)));
   m.conn = conn;
   if (place) m.addr = place;
   m.since = now;
@@ -1915,7 +1943,11 @@ function onJoin(cx, conn, c, msg) {
 // several `me` in a burst reach the others as one.
 function onMe(cx, c, who, msg) {
   const L = cx.st.opts.limits;
-  who.m.me = mergeMe(who.m.me, msg.me ?? {}, L, typedOf(cx.st, who.m));
+  who.m.me = lockThrow(
+    cx.st,
+    who.id,
+    mergeMe(who.m.me, msg.me ?? {}, L, typedOf(cx.st, who.m)),
+  );
   cx.dirty.members = true;
   if (!take(c.me, L.meRate, L.meBurst, cx.now)) {
     c.owedMe = true;

@@ -514,6 +514,9 @@ export class Game {
     // A shared pitch (src/net/pitch.js): someone else's aim to draw, asked each frame of
     // their throw (null: nothing new), and this browser's aim just before its throw went.
     this.remoteFeed = null; // () => aimState | null
+    // () => why this device's throw cannot change now, or null: a pitch's, while this
+    // browser plays a match there (src/net/pitch.js throwLock)
+    this.throwLocked = null;
     this.onRelease = null; // (aimState | null) => void, before onAction
 
     this.hud = new Hud(ui, {
@@ -1302,6 +1305,8 @@ export class Game {
   }
 
   setThrowLevel(v) {
+    // locked for a match on a pitch (Jamie, 2026-12-19): nothing changes, nothing is kept
+    if (this.throwLocked?.()) return this.throwLevel;
     const t = saveThrow(prefs, v);
     if (t === this.throwLevel) return t;
     this.throwLevel = t;

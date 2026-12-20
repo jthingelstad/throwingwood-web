@@ -19,6 +19,7 @@
 //   emotesApi({ base })        mine(), buy(id), setFav(ids): API.md "Emotes"
 //   quickEight(cat, mine)      the favorites: the picker's eight, the collection's top
 //   collectionOrder(cat, mine) { fav, rest }: the collection's two grids
+//   pickerPages(cat, mine)     [[id]]: the picker's pages, the favorites first
 //   marketOrder(cat, mine)     [{ tier, ids }]: the market's groups, not owned
 //   toggleFav(fav, id, owned)  a tap in the collection: { fav, full }
 //   placeOf(by, near)          "near", "far" or "crowd" for a sender's side
@@ -42,7 +43,8 @@ export const emoteTune = {
   cooldownMs: 2000, // the button rests after a send: the pitch takes one every 2 s
   replayCapMs: 3000, // a replay waits at most this long for an emote
   kept: 300, // a match keeps at most this many (the pitch's emotesKept)
-  quick: 8, // the picker: the favorites, 4 by 2
+  quick: 8, // the picker: the favorites, 4 by 2, and each further page as many
+  swipePx: 36, // a swipe this far sideways turns the picker's page
   favMax: 8, // favorites, at most
   top: 3, // Most used
 };
@@ -518,10 +520,21 @@ export function collectionOrder(cat, mine) {
   if (!cat) return { fav: [], rest: [] };
   const m = mineOf(cat, mine);
   const fav = quickEight(cat, mine);
-  const rest = cat.list
+  const rest = (cat.list ?? [])
     .filter((e) => m.owned.has(e.id) && !fav.includes(e.id))
     .map((e) => e.id);
   return { fav, rest };
+}
+
+// The picker's pages (web 3.2.x, Jamie, 2026-12-19): the favorites first (the quick
+// eight), then every other emote owned, in the catalog's order, eight to a page. Any
+// owned emote may be sent: the pitch checks the card's `e`, never the favorites.
+export function pickerPages(cat, mine) {
+  const { fav, rest } = collectionOrder(cat, mine);
+  const pages = [fav];
+  for (let i = 0; i < rest.length; i += emoteTune.quick)
+    pages.push(rest.slice(i, i + emoteTune.quick));
+  return pages;
 }
 
 export const MARKET_TIERS = ["beginner", "club", "pro", "flags"];

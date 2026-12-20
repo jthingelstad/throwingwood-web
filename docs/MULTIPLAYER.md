@@ -80,8 +80,12 @@ the class Pitch drives `src/ui/lobby.js`, its words and seat rules
   pitch that lasts." under it. The code is never on screen.
 - **The seats**, one box of two columns: **Us** (your side, at the left) and **Them**; someone with no seat reads the teams' names, "Team A"
   and "Team B" or the names they play as. Each seat is a card (the GSeat part): a face
-  ringed in the side's colour, the name, and one line (`you`, `host`, `ready`, `away`,
-  else the person's throw, "Easy throw", or `guest`). A bot's seat is "Club Bot" with
+  ringed in the side's colour, the name, one line (`you`, `host`, `ready`, `away`, else
+  `guest`) and, on every person's seat, their throw on a tag of its own ("Easy throw",
+  "Standard throw", "Hard throw": `me.throw`, live with each `member`; web 3.2.22, Jamie,
+  2026-12-19). Once a match this browser plays starts, MENU's Throw row is disabled,
+  "Locked until this game ends.", and the pitch keeps the seat's level (PROTOCOL.md
+  section 5 "me"). A bot's seat is "Club Bot" with
   its level. An open seat is dashed, a "+", "Tap to fill" ("Tap to sit" while you have no
   seat). A side shows as many seats as the host's **Sides** (`doc.sides`, 1, 2, 3 or 6;
   1 when unset), never fewer than it has; someone with no seat still sees one open seat
@@ -1445,8 +1449,11 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
     picker never starts, moves or releases the throw or freezes the aim, and its keys never
     throw); hidden only while a card covers the pitch (not the end card), resting 2 s after
     a send. Not in the lobby, whose card covers the pitch. Guests: no button,
-    everyone's emotes shown. The picker: a small panel by the button, 4 by 2, the quick
-    eight (favorites, else the free eight) and nothing else. A tap sends
+    everyone's emotes shown. The picker: a small panel by the button, 4 by 2, opening on
+    the quick eight (favorites, else the free eight), then pages of every other emote
+    owned (swipe, ‹ ›, arrows, Page Up and Down, LB and RB; PROTOCOL.md section 12 item
+    20). A watcher's emotes come in from a side of the screen, and players see the
+    watchers' faces under the header (a tap: their card). A tap sends
     `{ t: "emote", id }`, plays it at once at your near place and closes the picker; a tap
     outside closes it. The panel keeps clear of the throw's controls (the light bar,
     STAND, ARC, TILT/SPIN), sideways on a phone too.

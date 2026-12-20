@@ -1,0 +1,111 @@
+// Who is watching, over the pitch in a match (web 3.2.x; Jamie, 2026-12-19: "make sure
+// that the players can see that there is an observer watching and they should see the
+// observers icon, and be able to tap that icon to see their player card"). A row of
+// faces just under the header (the `.hud-rail`, at its left: the screen's right has the
+// throw's steps, the meter and the turn's card), one for each watcher connected (an observer, the
+// pitch's `role: "observer"`), the newest last: their avatar from their card (a guest's
+// grey mark), a tap opening their player card. Past `max` the last place says how many
+// more, and opens the first of them. Shown while a match is on the screen and nothing
+// covers the pitch; the faces never take the throw's touches (#ui > * takes touches only
+// on the row itself).
+//
+//   const row = new WatchersRow({ open(id) })
+//   row.el                  the row, appended to the game's layer
+//   row.set(list, shown)    list: [{ id, name, face, you }]; shown: may it show now;
+//                           placed under the header as it is drawn now
+import { h } from "./dom.js";
+import { faceImg } from "./art.js";
+import { LOBBY_TEXT as L } from "./lobby-words.js";
+
+export const WATCHERS_TEXT = {
+  label: L.watching,
+  one: (name) => `${name}, watching`,
+  more: (n) => `${n} more watching`,
+};
+
+export class WatchersRow {
+  constructor({ open, max = 4 }) {
+    this.open = open;
+    this.max = max;
+    this.key = null;
+    this.faces = h("div.watchers-faces");
+    this.el = h(
+      "div.watchers-row",
+      {
+        hidden: true,
+        role: "group",
+        "aria-label": WATCHERS_TEXT.label,
+        "data-test": "watchers-row",
+      },
+      h("span.watchers-label", { "aria-hidden": "true" }, WATCHERS_TEXT.label),
+      this.faces,
+    );
+  }
+
+  set(list, shown = true) {
+    const on = shown && list.length > 0;
+    this.el.hidden = !on;
+    if (!on) return;
+    this.place();
+    // drawn again only when who watches (or how they look) changes
+    const key = JSON.stringify(
+      list.map((w) => [w.id, w.name, w.face?.card?.king ?? null, !!w.you]),
+    );
+    if (key === this.key) return;
+    this.key = key;
+    const seen = list.slice(0, this.max);
+    const rest = list.slice(this.max);
+    const btn = (w) =>
+      h(
+        "button.watcher",
+        {
+          type: "button",
+          "aria-label": WATCHERS_TEXT.one(w.name),
+          title: w.name,
+          "data-test": "watcher",
+          "data-member": w.id,
+          "data-you": w.you ? "1" : null,
+          onclick: () => this.open(w.id),
+        },
+        faceImg(w.face ?? {}, 30),
+      );
+    this.faces.replaceChildren(
+      ...seen.map(btn),
+      ...(rest.length
+        ? [
+            h(
+              "button.watcher.watcher-more",
+              {
+                type: "button",
+                "aria-label": WATCHERS_TEXT.more(rest.length),
+                "data-test": "watcher-more",
+                onclick: () => this.open(rest[0].id),
+              },
+              `+${rest.length}`,
+            ),
+          ]
+        : []),
+    );
+  }
+
+  // Under the header, at its left, a little below its lowest part (its pills wrap to a
+  // second row for a watcher, and a phone held upright has its own). With no header
+  // drawn, where the stylesheet puts it.
+  place() {
+    const root = this.el.parentNode;
+    const rail = root?.querySelector?.(".hud-rail");
+    const r = rail?.getBoundingClientRect?.();
+    const u = root?.getBoundingClientRect?.();
+    if (!r || !u || !r.width || !r.height) {
+      this.el.style.left = "";
+      this.el.style.top = "";
+      return;
+    }
+    this.el.style.left = `${Math.round(r.left - u.left)}px`;
+    this.el.style.top = `${Math.round(r.bottom - u.top + 8)}px`;
+  }
+
+  destroy() {
+    this.el.remove();
+  }
+}

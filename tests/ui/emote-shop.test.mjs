@@ -132,18 +132,50 @@ test("the picker: exactly the favorites, on their bubbles; one tap sends and clo
   assert.equal(bar.open, false);
   assert.equal(byTest(ui, "emote-picker"), null);
 
-  // the player's favorites, in their order, and nothing more
+  // the player's favorites, in their order, first; then a page of every other emote
+  // owned, in the catalog's order (Jamie, 2026-12-19)
   mine = {
     owned: [...FREE, "timber", "flag-se"],
     fav: ["timber", FREE[2], "flag-se"],
   };
   await bar.openSheet();
   picker = byTest(ui, "emote-picker");
-  const tiles = [...picker.querySelectorAll(".emote-tile")];
+  const tiles = [
+    ...byTest(picker, "emote-quick").querySelectorAll(".emote-tile"),
+  ];
   assert.deepEqual(
     tiles.map((t) => t.dataset.emote),
     ["timber", FREE[2], "flag-se"],
   );
+  const more = byTest(picker, "emote-page");
+  assert.deepEqual(
+    [...more.querySelectorAll(".emote-tile")].map((t) => t.dataset.emote),
+    FREE.filter((id) => id !== FREE[2]),
+  );
+  assert.equal(more.inert, true, "opens on the favorites");
+  assert.equal(byTest(picker, "emote-previous").disabled, true);
+  // › turns to the next page, and any emote there sends
+  byTest(picker, "emote-next").dispatch("click");
+  assert.equal(more.inert, false);
+  assert.equal(byTest(picker, "emote-quick").inert, true);
+  assert.equal(byTest(picker, "emote-next").disabled, true);
+  byTest(picker, "emote-previous").dispatch("click");
+  assert.equal(more.inert, true);
+  // a swipe to the left turns it on, and the click that ends the swipe sends nothing
+  const view = picker.querySelector(".emote-pages");
+  view.dispatch("pointerdown", { clientX: 200, clientY: 50 });
+  view.dispatch("pointerup", { clientX: 120, clientY: 60 });
+  assert.equal(more.inert, false, "swiped on");
+  tiles[0].dispatch("click");
+  assert.deepEqual(sent, [], "a swipe is no tap");
+  // a move mostly up or down is no swipe
+  view.dispatch("pointerdown", { clientX: 200, clientY: 0 });
+  view.dispatch("pointerup", { clientX: 240, clientY: 90 });
+  assert.equal(more.inert, false);
+  view.dispatch("pointerdown", { clientX: 100, clientY: 50 });
+  view.dispatch("pointerup", { clientX: 180, clientY: 50 });
+  assert.equal(more.inert, true, "swiped back");
+  await new Promise((r) => setTimeout(r, 0)); // the next tap is a tap
   const name = RAW.emotes.find((e) => e.id === "timber").name;
   assert.equal(tiles[0].getAttribute("aria-label"), name);
   for (const t of tiles) assertOnBubble(t);

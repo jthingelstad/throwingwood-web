@@ -1977,8 +1977,14 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   clear of the throw's controls (`placePicker`, `KEEP_CLEAR`: the plates, the tray, SKIP,
   the camera bar), kept inside the screen; `min(352px, 100vw - 24px)` wide, 8px inside, a 4 by 2 grid
   (`data-test=emote-quick`) of the quick eight (`quickEight`: the favorites, or the free
-  eight until the account answer is in or none are chosen) and nothing else, no title or
-  words. Each tile is a button named for its emote. A tap sends `{ t: "emote", id }`,
+  eight until the account answer is in or none are chosen), no title or words. Then
+  (web 3.2.22) a page (`data-test=emote-page`) for each further eight the account owns
+  (`pickerPages`), side by side on a track that slides, the pages not shown inert; under
+  them ‹ (`emote-previous`), a dot a page and › (`emote-next`), shown only with more than
+  one page. A sideways swipe of 36 px or more (`emoteTune.swipePx`, mostly sideways) turns
+  the page and sends nothing; so do the arrows past a row's end (game-focus.js
+  `data-edge`), Page Up and Page Down, and LB and RB (`data-step`). A keyboard or
+  controller on a tile goes on to the new page's. Each tile is a button named for its emote. A tap sends `{ t: "emote", id }`,
   plays it here at once, closes the picker and rests the button. A tap outside it or
   Escape closes it; focus starts on the first tile, and a send or Escape gives it back
   to the button. A refusal says nothing; `not-owned` or `no-card` asks for a new card

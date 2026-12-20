@@ -28,9 +28,14 @@ in full in `backend/pitch-server/PROTOCOL.md` and `backend/api/API.md` as each p
     its price dimmed, and its card says how many chips are still needed, with no BUY.
     Prices by the art's tier: Beginner 250, Club 1,000, Pro 2,500. Flags have no tier: any
     player may wave any flag, 250 each.
-- **The picker** (the emote button, the blank bubble `button.png`, named "Emotes"): the
-  player's eight favorites, four by two, and nothing else. One tap sends and closes it.
-  Until any are chosen the favorites are the eight free emotes.
+- **The picker** (the emote button, the blank bubble `button.png`, named "Emotes"): it
+  opens on the player's eight favorites, four by two; then come pages of eight with every
+  other emote the player owns, in the catalog's order (web 3.2.22; Jamie, 2026-12-19:
+  "Favorites is just a way to prioritize the first eight you use the most"). A sideways
+  swipe, ‹ and › under the grid (with a dot a page), the left or right arrow past a row's
+  end, Page Up and Page Down, or a controller's LB and RB turn the page. One tap sends
+  and closes it; any owned emote sends. Until any are chosen the favorites are the eight
+  free emotes.
 - **Every emote in a list sits on its bubble**: the picker, the Collection, the Shop and
   Most used draw each still on the tail-free collection bubble (below), never bare.
 - **Most used**: a profile shows the player's three most used emotes, and a pitch its three
@@ -187,7 +192,8 @@ The wire is PROTOCOL.md section 5, "emote" (server 36).
 
 - A revision 3 join may say `"emotes": 1`. Only such connections are sent emote frames, so an
   older app never meets one.
-- A member with a card sends `{ "t": "emote", "id": "<id>" }`, player or watcher. The pitch
+- A member with a card sends `{ "t": "emote", "id": "<id>" }`, player or watcher, any
+  emote its card owns (the favorites are only the picker's first page). The pitch
   refuses (an `error` with `re: "emote"`) an id not in its catalog copy (`unknown-emote`), a
   member without a card (`no-card`), an emote the card's `e` does not own (`not-owned`; the
   free eight always pass) and more than one every 2 seconds a connection (`rate`). Each
@@ -224,9 +230,10 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   tap on it or in the picker never starts, moves or releases the throw, never freezes the
   aim, and its keys stay with it (Space and Enter never throw). It hides only while a card
   covers the pitch (a dim card, a sheet, the menu, a badge moment, a replay). The picker is
-  a small panel beside the button holding the eight favorites, four by two, placed clear of
-  the throw's controls (the light bar, STAND, ARC, TILT/SPIN): one tap sends and closes, a
-  tap outside or Escape closes. A refusal is quiet; `not-owned` and `no-card` ask for a new
+  a small panel beside the button, opening on the eight favorites, four by two, with a page
+  for each further eight owned after them (above), placed clear of the throw's controls
+  (the light bar, STAND, ARC, TILT/SPIN): one tap sends and closes, a tap outside or
+  Escape closes. A refusal is quiet; `not-owned` and `no-card` ask for a new
   card and join again, at most once in 10 seconds.
 - **Between games** (web 3.0.28): the end card leaves the pitch in view above it, so the
   button stays there and a member sends and sees emotes after a match, at the sender's
@@ -238,7 +245,20 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   view (the player's own; for a watcher Team A in the wide view, else the thrower's), the
   far for the other, the crowd's for a watcher (the catalog's `bubbleShells` and
   `bubbleRect`; `art/emotes/review/match.html` shows the three), with the sender's name
-  over it, never the player's own. A newer emote at the same place replaces the older.
+  over it, never the player's own.
+- **A watcher's comes from the side** (web 3.2.22; Jamie, 2026-12-19: "those emotes should
+  notably come from the sides of the screen to make it clear that it isn't from a
+  player"). The crowd's place is at the screen's left or right edge, the same side for
+  the same watcher on every screen (`crowdSide`, a hash of the member id written out in
+  PROTOCOL.md section 12 item 20), and the emote slides in from that edge (none with
+  reduced motion). The spectator bubble's tail points to that edge: on the left the
+  bubble is turned round and the emote, never turned, moves with it. Its name is on a
+  dashed `CROWD · NAME` tag. A signed-in watcher has the button and the picker as a
+  player has.
+- **Who watches** (web 3.2.22): in a match, a row of the connected watchers' faces under
+  the header, at its left (`src/ui/watchers-row.js`), on every screen, players' too; a tap
+  on one opens that watcher's player card. It goes with the button while a card covers
+  the pitch. A newer emote at the same place replaces the older.
   Each plays 2.5 seconds, once; with reduced motion the still shows instead.
 - The animations are large (about 1.6 MB each), so a client fetches one when it is first
   needed, shows its still at once and swaps in the animation when it has loaded, and keeps

@@ -43,6 +43,7 @@ commit (below) and fixes what no longer replays.
 | `replaced.json`                    | 3                       | the same member on a second connection: `replaced`, close 4001      |
 | `refused-set-rate.json`            | 5 set, 9                | lobby writes past the rate: `error rate`, `re: "set"`               |
 | `observer-no-pitch.json`           | 3a Who may watch, 12.11 | an observer at an unused code: `no-pitch`, final                    |
+| `throw-locked.json`                | 5 me, 12 item 20c       | a seated player's `throw` kept for the match; a sitter-out's free   |
 
 ## The form
 

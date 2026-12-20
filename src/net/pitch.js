@@ -94,6 +94,7 @@ import { openSharePitch, pinInHash } from "../ui/share-pitch.js";
 import { makePitchCard } from "../ui/make-pitch.js";
 import { SCENE_TEXT, openScenePicker } from "../ui/scene-tiles.js";
 import { WatchCard } from "../ui/watching.js";
+import { WatchersRow } from "../ui/watchers-row.js";
 import { WatchView } from "../ui/watch-view.js";
 import { END_TEXT } from "../ui/end-card.js";
 import { openShareCard } from "../ui/cards.js";
@@ -105,11 +106,12 @@ import {
   profileSignedIn,
 } from "../game/profile.js";
 import { prefs } from "../game/prefs.js";
-import { throwEntry } from "../game/throw-level.js";
+import { throwEntry, THROW_LOCKED } from "../game/throw-level.js";
 import { h, button } from "../ui/dom.js";
 import { CrowdLine, HollerBar, HollerPops, MomentRow } from "../ui/holler.js";
 import {
   EmoteBar,
+  crowdSide,
   EmotePlaces,
   coveredByCard,
   prefetchQuick,
@@ -656,6 +658,8 @@ export class Pitch {
     game.onRelease = (pre) => this.castRelease(pre);
     // a blind baton's reveal, kept on the device with the match (keepBlind)
     game.onBlindKept = (kept) => this.keepBlind(kept);
+    // the throw is locked while this browser plays a match here (PROTOCOL.md "me")
+    game.throwLocked = () => this.throwLock();
     cards.who = (need) => this.who(need);
 
     room.on("status", () => this.onStatus());
@@ -4990,6 +4994,16 @@ export class Pitch {
     this.aimOut.reset();
   }
 
+  // Why this device's throw cannot change now, or null (Jamie, 2026-12-19: "once the
+  // game starts, you should not be able to change your difficulty level"): while a
+  // match this browser has a seat in runs, MENU's Throw row is shown disabled with this
+  // reason, and the pitch keeps the seat's level whatever a `me` says (PROTOCOL.md
+  // section 5 "me"). Free again on the end card and in the lobby.
+  throwLock() {
+    if (this.mode !== "match" || this.game?.need?.kind === "over") return null;
+    return this.sideHere() ? THROW_LOCKED : null;
+  }
+
   // The side this browser plays in the match: none for an observer or a refused engine.
   sideHere() {
     return this.refused || this.observe
@@ -5042,6 +5056,30 @@ export class Pitch {
       send: (id) => this.sendEmote(id),
     });
     this.ui.append(this.emotePlaces.el, this.emoteBar.bar);
+    // who watches, as faces under the header in a match: a tap opens their player card
+    // (src/ui/watchers-row.js; Jamie, 2026-12-19)
+    this.watchersRow = new WatchersRow({ open: (id) => this.openPlayer(id) });
+    this.ui.append(this.watchersRow.el);
+  }
+
+  // Each frame: the watchers' faces while a match is on the screen and nothing covers it
+  // (a 3.0 pitch: the faces are the cards'), the connected observers in the order they
+  // joined
+  watchersFrame() {
+    if (!this.watchersRow) return;
+    const shown =
+      !!this.pitches && this.mode === "match" && !coveredByCard(this.ui);
+    const list = shown
+      ? (this.room?.members ?? [])
+          .filter((m) => m.role === "observer" && m.connected)
+          .map((m) => ({
+            id: m.id,
+            name: this.lobbyNameOf(m.id),
+            face: this.faceOf(m.id),
+            you: m.id === this.you,
+          }))
+      : [];
+    this.watchersRow.set(list, shown);
   }
 
   // ---------- emotes (3.0; docs/EMOTES.md, docs/CLIENT.md "Emotes") ----------
@@ -5138,6 +5176,7 @@ export class Pitch {
   // Each frame: the button while it may send, through your own aim too (web 3.0.28);
   // quiet while a card, sheet or the menu covers the pitch
   emoteFrame() {
+    this.watchersFrame();
     if (!this.emoteBar) return;
     this.emoteBar.show(this.mayEmote());
     this.emoteBar.quiet(coveredByCard(this.ui));
@@ -5200,12 +5239,15 @@ export class Pitch {
     return s === "A" || s === "B" ? s : "A";
   }
 
+  // A watcher's comes in from a side of the screen, the same side each time for the
+  // same watcher (crowdSide), so nobody takes it for a player's
   playEmote(from, id) {
     const place = this.emotePlace(from);
     this.emotePlaces?.play(
       place,
       id,
       from === this.you ? null : this.nameOf(from),
+      place === "crowd" ? { side: crowdSide(from) } : {},
     );
   }
 

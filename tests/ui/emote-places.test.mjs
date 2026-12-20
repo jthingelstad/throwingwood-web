@@ -152,3 +152,17 @@ test("the far place plays below the header when it would land on it", () => {
     "",
   );
 });
+
+test("a watcher's side: the same for the same member id, the hash PROTOCOL.md writes out", async () => {
+  const { crowdSide } = await import("../../src/ui/emotes.js");
+  // n = 0; n = (n * 31 + unit) mod 2^32; odd is left
+  assert.equal(crowdSide("a"), "left"); // 97
+  assert.equal(crowdSide("b"), "right"); // 98
+  assert.equal(crowdSide("ab"), "left"); // 97 * 31 + 98 = 3105
+  // past 2^32 it wraps as the apps' unsigned 32-bit arithmetic does
+  const id = "olga-member-0001-zzzzzzzzzzzzzzzz";
+  let n = 0n;
+  for (const ch of id) n = (n * 31n + BigInt(ch.charCodeAt(0))) % 2n ** 32n;
+  assert.equal(crowdSide(id), n % 2n ? "left" : "right");
+  assert.equal(crowdSide(id), crowdSide(id));
+});
