@@ -1,6 +1,7 @@
 // Checks the built site (dist/) after npm run build, and the repository's
 // Markdown, for what must never ship.
 import assert from "node:assert/strict";
+import { validateCatalog } from "./catalog-release.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { contentType } from "./delivery-plan.mjs";
@@ -565,3 +566,5 @@ for (const file of markdown) {
 console.log(
   `Site checks passed (${files.length} files, ${markdown.length} Markdown files)`,
 );
+
+await validateCatalog("dist");

@@ -3,6 +3,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { catalogInput } from "./catalog-release.mjs";
 import { isDocsOnly } from "./docs-only.mjs";
 export function scope(files) {
   if (!files.length) return "full";
@@ -15,7 +16,12 @@ export function scope(files) {
       !f.startsWith("contract/"),
   );
   if (!changed.length) return "none";
-  if (changed.every((f) => f.startsWith("backend/api/"))) return "api";
+  if (changed.every(catalogInput)) return "catalog";
+  if (
+    !changed.includes("backend/api/emotes.json") &&
+    changed.every((f) => f.startsWith("backend/api/"))
+  )
+    return "api";
   return "full";
 }
 export function plan({ sha, event, before, api, diff }) {

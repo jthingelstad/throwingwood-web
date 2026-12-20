@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.27",
+    "date": "2026-12-20",
+    "engine": "3.2.0",
+    "notes": [
+      "New emotes and badges can arrive between game updates. Reopen the game online to see what's new."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.26",
     "date": "2026-12-19",
     "engine": "3.2.0",

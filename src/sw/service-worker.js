@@ -156,7 +156,54 @@ async function keptArt(request) {
   return response;
 }
 
+// These lists change between game builds. Hashed media still goes through keptArt.
+// Keep the last readable response for an offline launch or interrupted publish.
+const catalogs = new Map([
+  [
+    "/art/emotes/catalog.json",
+    (x) =>
+      x?.schemaVersion === 1 &&
+      !!x.catalogRevision &&
+      Array.isArray(x.emotes) &&
+      x.emotes.some((e) => e?.id && e.still && e.asset),
+  ],
+  [
+    "/art/emotes/sound-index.json",
+    (x) =>
+      x?.schemaVersion === 1 &&
+      !!x.catalogRevision &&
+      x.format === "wav" &&
+      !!x.emotes &&
+      Object.values(x.emotes).some((s) => s?.asset && s.sha256),
+  ],
+  [
+    "/badges.json",
+    (x) =>
+      x?.v === 1 &&
+      Array.isArray(x.badges) &&
+      x.badges.some((b) => b?.id && b.levels),
+  ],
+]);
+async function catalogFile(request, valid) {
+  const cache = await caches.open(CACHE);
+  try {
+    const res = await fetch(request, {
+      cache: "no-cache",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok && valid(await res.clone().json())) {
+      await cache.put(request, res.clone()).catch(() => {});
+      return res;
+    }
+  } catch {
+    // No connection or a partial response.
+  }
+  return (await cache.match(request)) ?? Response.error();
+}
+
 async function cachedFile(request) {
+  const valid = catalogs.get(new URL(request.url).pathname);
+  if (valid) return catalogFile(request, valid);
   if (KEPT_ART.test(new URL(request.url).pathname)) return keptArt(request);
   const cache = await caches.open(CACHE);
   const hit = await cache.match(request, { ignoreSearch: true });

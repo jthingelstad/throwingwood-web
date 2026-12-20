@@ -251,3 +251,72 @@ test("a new build's worker takes over and the older cache goes", async () => {
     await env.close();
   }
 });
+
+test("same installed game discovers a new emote, sound and badge without a new worker", async () => {
+  const env = await serve();
+  try {
+    const ctx = await env.browser.newContext();
+    const page = await ctx.newPage();
+    await page.goto(env.base + "/rules/");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+    });
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const keys = [
+      "/art/emotes/catalog.json",
+      "/art/emotes/sound-index.json",
+      "/badges.json",
+    ];
+    const read = () =>
+      page.evaluate(
+        (paths) =>
+          Promise.all(
+            paths.map(async (p) =>
+              (await fetch(p, { credentials: "omit" })).json(),
+            ),
+          ),
+        keys,
+      );
+    const [cat, index, badges] = await read();
+    const build = await page.evaluate(() => caches.keys());
+    const id = "unreleased-local";
+    const base = cat.emotes.find((e) => e.tier === "club");
+    const n = Math.max(...cat.emotes.map((e) => e.n)) + 1;
+    cat.emotes.push({ ...base, id, n, defaultAvailable: false });
+    index.emotes[id] = index.emotes[base.id];
+    cat.catalogRevision = index.catalogRevision = "000000000073";
+    badges.badges.push({
+      ...badges.badges.find((b) => b.id === "tester"),
+      id: "localOnly",
+      icon: "/art/badges/localOnly-{level}-{size}.png",
+    });
+    await Promise.all(
+      keys.map((k, i) =>
+        fs.writeFile(env.root + k, JSON.stringify([cat, index, badges][i])),
+      ),
+    );
+    await page.reload();
+    const fresh = await read();
+    assert.deepEqual(fresh, [cat, index, badges]);
+    const { readCatalog, readSoundIndex, marketOrder, pickerPages } =
+      await import("../../src/net/emotes.js");
+    const { readBadgeList } = await import("../../src/net/badge-list.js");
+    const catalog = readCatalog(fresh[0]);
+    assert(marketOrder(catalog, {}).some((group) => group.ids.includes(id)));
+    assert(
+      pickerPages(catalog, { owned: [id] })
+        .flat()
+        .includes(id),
+    );
+    assert(readSoundIndex(fresh[1], catalog).has(id));
+    assert.equal(readBadgeList(fresh[2]).badges.at(-1).id, "localOnly");
+    assert.deepEqual(await page.evaluate(() => caches.keys()), build);
+    for (const k of keys) await fs.writeFile(env.root + k, "{}");
+    assert.deepEqual(await read(), fresh);
+    await ctx.setOffline(true);
+    assert.deepEqual(await read(), fresh);
+  } finally {
+    await env.close();
+  }
+});

@@ -1,5 +1,6 @@
 // The Worker's checks: health, the upgrade, the code, the Origin filter, /open's CORS,
 // the dev endpoint's key.
+import emotes from "../emotes.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
 import { connect, join, newCode, raw, waitUntil } from "./helpers.js";
 import { CARD_TEST_KEY, RECEIVER_SECRET } from "./receiver.mjs";
@@ -11,6 +12,7 @@ describe("the Worker", () => {
     const res = await raw("/health");
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("ok test");
+    expect(await (await raw("/health?emotes=1")).json()).toEqual(emotes);
   });
 
   it("refuses what is not a pitch socket", async () => {

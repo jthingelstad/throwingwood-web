@@ -93,3 +93,55 @@ test("both endpoints must converge and a failed installer is never green", async
     assert.deepEqual(saved, receipt);
   }
 });
+
+test("content publication leaves the client, pages and release markers alone", async () => {
+  const { media, lists, compatible, checkPitch } =
+    await import("../../tools/catalog-release.mjs");
+  assert.equal(
+    scope([
+      "backend/api/emotes.json",
+      "backend/pitch-server/emotes.json",
+      "public/art/emotes/catalog.json",
+      "public/art/emotes/sound-index.json",
+      "public/art/emotes/stills/next.000000000000.png",
+    ]),
+    "catalog",
+  );
+  assert.equal(
+    scope([
+      "src/badges/badges-over.json",
+      "tools/art/art.json",
+      "public/art/badges/next-one-256.png",
+      "src/ui/art-list.json",
+      "public/art/manifest.json",
+    ]),
+    "catalog",
+  );
+  assert.equal(scope(["src/badges/badges-over.json", "src/main.js"]), "full");
+  for (const k of [
+    "sw.js",
+    "version.json",
+    "index.html",
+    "assets/main.js",
+    "revision.json",
+  ])
+    assert(!media(k) && !lists.includes(k));
+  const previous = { emotes: [{ id: "old", n: 1, defaultAvailable: true }] };
+  compatible(previous, { emotes: [...previous.emotes, { id: "new", n: 2 }] });
+  assert.throws(() =>
+    compatible(previous, {
+      emotes: [{ id: "old", n: 2, defaultAvailable: true }],
+    }),
+  );
+  const expected = { emotes: { old: 1, new: 2 }, free: ["old"] };
+  const bytes = Buffer.from(JSON.stringify(expected));
+  await checkPitch(bytes, async () => Response.json(expected));
+  let i = 0;
+  await assert.rejects(
+    checkPitch(bytes, async () =>
+      ++i === 1 ? Response.json(expected) : new Response("ok 43"),
+    ),
+    /pitch server/,
+  );
+  assert.equal(i, 2);
+});
