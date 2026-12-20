@@ -1,6 +1,26 @@
 [
   {
     "part": "web",
+    "version": "3.2.32",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "Kubb Stacking is a new match option, off unless you turn it on: kubbs thrown in that touch in the other half stand together as one stack, easier to knock down.",
+      "The game plays the newest engine, 3.3, and still plays 3.2 games and pitches with players on 3.2."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "3.3.0",
+    "date": "2026-12-20",
+    "throws": "changed",
+    "notes": [
+      "Kubb Stacking: when it is on, kubbs thrown in that touch in the other half stand together as a stack where they landed.",
+      "A drill's circle is where the kubb lands, not where it ends up after it rolls."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.31",
     "date": "2026-12-20",
     "engine": "3.2.1",

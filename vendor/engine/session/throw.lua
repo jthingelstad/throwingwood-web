@@ -73,6 +73,7 @@ throw.tune = {
 	drillKeep = 10,       -- drilled kubbs kept on the practice pitch; the oldest goes past this
 	markerRadius = 0.25,  -- m: the target circle (0.5 m across, DESIGN 4)
 	arc = true,           -- the planned arc shows
+	offerShort = true,    -- (3.3.0) a drill's offered circle lands short of home by its run on
 	arcPoints = 24,       -- points along the arc, release to landing
 	arcSkip = 2,          -- the first points (at the hand, under the camera) are left out
 	arcFitFrom = 6,       -- the plan view keeps the arc on screen from this point on
@@ -135,7 +136,7 @@ local function newItem(p, surface, pitch)
 		qw, qx, qy, qz = math.cos(yaw), 0, 0, math.sin(yaw)
 	end
 	local seated = false
-	if surface then
+	if surface and not p.stacked then
 		qw, qx, qy, qz, seated = phys.seat(surface, p.kind, p.x or 0, p.y or 0, qw, qx, qy, qz, pitch, p.seatAnchor)
 	end
 	local z
@@ -148,7 +149,7 @@ local function newItem(p, surface, pitch)
 		id = p.id, kind = p.kind, x = p.x, y = p.y, z = z,
 		qw = qw, qx = qx, qy = qy, qz = qz,
 		toppled = p.toppled or false, base = p.base, role = p.role, half = p.half,
-		debris = p.debris, exact = p.z ~= nil, seatAnchor = p.seatAnchor,
+		debris = p.debris, exact = p.z ~= nil, seatAnchor = p.seatAnchor, stacked = p.stacked,
 	}
 end
 
@@ -339,6 +340,17 @@ local function arcOrigin(s)
 	if s.projectile ~= "kubb" and sol and sol.handZ then h, f = sol.handZ, sol.handFwd or 0 end
 	local sw = sol and sol.swivel or 0
 	return s.playerX + f * math.sin(sw), s.playerY + f * math.cos(sw), h
+end
+
+-- (3.3.0) Where the planned drill first touches the ground: the end of the arc drawn
+-- (arcLaunch: sol.land out from the hand along the swivel). A person's is the circle;
+-- a watched computer's is short of the rest it aims at. nil for a baton.
+function throw.landingOf(s)
+	if not s.drill or s.projectile ~= "kubb" then return nil end
+	local sol = throw.aimPlan(s)
+	if not (sol and sol.land and sol.swivel) then return nil end
+	local x0, y0 = arcOrigin(s)
+	return x0 + sol.land * math.sin(sol.swivel), y0 + sol.land * math.cos(sol.swivel)
 end
 
 -- A parabola through the right endpoints can miss a high arc by several
@@ -734,6 +746,8 @@ local function replan(s)
 		release = s.release, meter = throw.meterFor(s),
 		-- a drill runs on by the ground and less with spin (drill.slideFor)
 		surface = s.surface, law = s.law, spin = kubb and s.spin or 0,
+		-- (3.3.0) a person's kubb is aimed where it first touches the ground
+		landing = kubb or nil,
 	}
 	local on
 	q.aimZ, on = throw.aimHeight(s, s.markerX, s.markerY, s.markerOnId)
@@ -844,6 +858,21 @@ local function markerHome(s, aside)
 		x = inkastSide(s, off, y) * off
 	end
 	s.markerX, s.markerY, s.markerOnId = x, y, nil
+	-- (3.3.0) a drill's circle is where the kubb lands, so the circle offered is the landing
+	-- that brings a clean drill at the default arc and no spin to rest at home (it runs on
+	-- from where it lands, drill.landFor and drill.rollFor): only the offer knows the run
+	-- on; the circle shows the landing, and a person who moves it aims the landing
+	if throw.tune.offerShort then
+		local px, py = throw.autoStance(s, x, y)
+		local sol = plan.solve({ projectile = "kubb", px = px, py = py, tx = x, ty = y,
+			release = plan.arcFor("drill"), meter = throw.meterFor(s), surface = s.surface,
+			law = s.law, spin = 0 }, {})
+		if sol.land and sol.swivel then
+			local lx, ly = throw.clampMarker(s, px + sol.land * math.sin(sol.swivel),
+				py + sol.land * math.cos(sol.swivel) - s.lineY)
+			s.markerX, s.markerY = lx, s.lineY + ly
+		end
+	end
 	s.planDirty = true
 end
 
@@ -1079,7 +1108,7 @@ end
 -- setup.markerNear, m from the line; nil: drill's).
 local function clampMarker(s, x, my)
 	local near = s.markerNear
-	local mx, cy = drill.clampMarker(x, my)
+	local mx, cy = drill.clampMarker(x, my, s.projectile == "kubb")
 	if near and my < cy then cy = max(near, my) end
 	return mx, cy
 end
@@ -1613,7 +1642,8 @@ function throw.fire(s, L, how, info)
 	local pieces = {}
 	for i, it in ipairs(s.items) do
 		pieces[i] = { id = it.id, kind = it.kind, x = it.x, y = it.y, z = it.z,
-			qw = it.qw, qx = it.qx, qy = it.qy, qz = it.qz, toppled = it.toppled, seatAnchor = it.seatAnchor }
+			qw = it.qw, qx = it.qx, qy = it.qy, qz = it.qz, toppled = it.toppled, seatAnchor = it.seatAnchor,
+			stacked = it.stacked }
 	end
 	local w = phys.new { surface = s.surface, pieces = pieces, windX = s.windX, windY = s.windY,
 		ground = s.ground, scene = s.scene, side = s.side }

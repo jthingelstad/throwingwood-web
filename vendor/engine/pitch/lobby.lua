@@ -76,7 +76,7 @@ lobby.REPLAY_VERSION = 1
 
 local OPTION_KEYS = { "surface", "opening", "raising", "wind", "set" }
 lobby.OPTION_DEFAULTS = { surface = "grass", opening = "2-4-6", raising = "hand", wind = "off", set = "classic",
-	computer = "club", scene = "day", togo = "off" }
+	computer = "club", scene = "day", togo = "off", stacking = "off" }
 
 -- The engine's own options (docs/PITCH.md "Differences"), which the JavaScript does not
 -- know. They live in the document's top-level `settings` ({ computer?, scene? }), not
@@ -88,6 +88,13 @@ lobby.OPTION_DEFAULTS = { surface = "grass", opening = "2-4-6", raising = "hand"
 -- client wrote) reads, cleans and writes exactly as before; an absent one is its
 -- default. Each key's test of a value:
 local OWN_KEYS = { "computer", "scene", "togo" }
+
+-- (3.3.0) Kubb Stacking (core/rules), a game option kept in the document's top-level
+-- `stacking`: "on", or absent (off). Not in `settings`: an engine before 3.3 writes
+-- `settings` back with only the keys it knows, and keeps every top-level key it does not
+-- know, so a pitch that plays a 3.2 game while a seated player carries only 3.2 keeps the
+-- host's choice for the next 3.3 game (that 3.2 game plays without it).
+lobby.STACKING = "stacking"
 
 -- A scene (Jamie, 2026-11-20: scenes and effects are new settings; since 0.14 a scene
 -- decides the surfaces and the kubb sets a match may have, core/scenes). The engine
@@ -140,6 +147,9 @@ lobby.MATCH_OPTIONS = {
 	-- (1.4.0) who throws first, thrown for before turn 1 (core/togo); off: Team A first.
 	-- Before Computer, which stays the last row
 	{ "togo", "Throw to go", { { "on", "On" }, { "off", "Off" } } },
+	-- (3.3.0) Kubb Stacking (Jamie, 2026-12-20; core/rules): off unless the host turns it on.
+	-- Kept in the document's top-level `stacking` (lobby.STACKING), not `settings`
+	{ "stacking", "Kubb Stacking", { { "off", "Off" }, { "on", "On" } } },
 	-- (2.1.0) Beginner, Club and Pro
 	{ "computer", "Computer", { { "beginner", "Beginner" }, { "club", "Club" }, { "pro", "Pro" } } },
 }
@@ -363,7 +373,7 @@ end
 -- ---------- the document ----------
 
 local KNOWN = { v = true, teams = true, options = true, open = true, started = true, n = true, match = true,
-	settings = true, computers = true, series = true, again = true }
+	settings = true, computers = true, series = true, again = true, stacking = true }
 
 -- ---------- best of and play again (since 1.13.1) ----------
 --
@@ -471,6 +481,7 @@ function lobby.lobbyOf(doc)
 	l.computers = anySeat and computers or nil
 	l.options = lobby.cleanOptions(get(d, "options"))
 	l.settings = cleanSettings(get(d, "settings"))
+	l.stacking = (get(d, "stacking") == "on") and "on" or nil
 	l.open = get(d, "open") == true
 	l.started = truthy(get(d, "started"))
 	local n = get(d, "n")
@@ -573,6 +584,11 @@ function lobby.setOptions(doc, options)
 		if truthy(options) and v ~= nil and OWN_SET[k] and OWN_SET[k](v) then st[k] = v else st[k] = had[k] end
 		if st[k] ~= had[k] then changed = true end
 	end
+	-- (3.3.0) Kubb Stacking: "on" kept, "off" leaves the key out (lobby.STACKING)
+	local stacking = l.stacking
+	local sv = truthy(options) and get(options, "stacking") or nil
+	if sv == "on" then stacking = "on" elseif sv == "off" then stacking = nil end
+	if stacking ~= l.stacking then changed = true end
 	-- a scene decides: the surface and the set held to the scene's (0.14)
 	if st.scene ~= nil and not scenes.unavailable(st.scene) then
 		local _, surface, set = scenes.resolve(st.scene, next.surface, next.set)
@@ -595,6 +611,7 @@ function lobby.setOptions(doc, options)
 	if truthy(doc) and not changed then return nil end
 	l.options = next
 	l.settings = cleanSettings(st)
+	l.stacking = stacking
 	return l
 end
 
@@ -614,6 +631,7 @@ function lobby.optionsOf(doc)
 		out.scene, out.surface, out.set = scenes.resolve(st.scene, out.surface, out.set)
 	end
 	if scenes.get(st.scene).still then out.wind = "off" end
+	out.stacking = l.stacking or "off"
 	-- (1.13.1) the series' length, as the Games row says it: "1", "3", "5" or "7"
 	out.games = l.series and tostring(l.series.of) or "1"
 	return out
@@ -691,7 +709,7 @@ lobby.PITCH_FIELDS = {
 }
 -- The game's: what setOptions takes (the host's, before each START) and the bots
 -- (addComputer and the seat calls). surface, set and wind follow the pitch's scene.
-lobby.GAME_OPTIONS = { "opening", "raising", "togo", "computer", "wind", "surface", "set" }
+lobby.GAME_OPTIONS = { "opening", "raising", "togo", "stacking", "computer", "wind", "surface", "set" }
 
 -- A pitch's name: one the engine makes (core/pitchnames) or (3.0) one its maker typed, in
 -- the shape core/typednames allows; the api vouched for it in the pitch record.
@@ -1064,6 +1082,7 @@ function lobby.matchOptions(doc, lu, seed, start)
 	-- (2.1: a Computer setting of Kid starts at club, the default, so it is not passed)
 	local st = settingsOf(l.settings)
 	for _, k in ipairs(OWN_KEYS) do o[k] = st and st[k] or nil end
+	o.stacking = l.stacking
 	-- a scene named decides (0.14): the match starts on the scene's surface and set
 	if o.scene ~= nil then o.scene, o.surface, o.set = scenes.resolve(o.scene, o.surface, o.set) end
 	if scenes.get(o.scene).still then o.wind = "off" end

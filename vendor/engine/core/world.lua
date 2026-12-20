@@ -534,7 +534,12 @@ function world.addPiece(w, p)
 	local seated
 	local anchor = p.seatAnchor
 	if world.tune.seatHistory <= 0 then anchor = nil end
-	qw, qx, qy, qz, seated = world.seat(w.surface, p.kind, p.x or 0, p.y or 0, qw, qx, qy, qz, w.pitch, anchor)
+	if p.stacked then
+		-- (3.3.0, Kubb Stacking) standing on another kubb: at its z, never seated in the turf
+		anchor, seated = false, false
+	else
+		qw, qx, qy, qz, seated = world.seat(w.surface, p.kind, p.x or 0, p.y or 0, qw, qx, qy, qz, w.pitch, anchor)
+	end
 	body.setPose(b, p.x or 0, p.y or 0, 0, qw, qx, qy, qz)
 	if p.z and not seated then
 		b.z = p.z

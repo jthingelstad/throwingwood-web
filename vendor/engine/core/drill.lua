@@ -36,6 +36,8 @@ drill.tune = {
 	-- the marker (relative to the thrower's baseline)
 	markerXMax = 3.0,       -- m either side of the middle: a little past the 2.5 m sidelines
 	markerNear = 3.5,       -- m out: a little short of the middle line (4 m)
+	landNear = 1.0,         -- m out (3.3.0): a drill's circle is its landing, which runs on
+	                        -- up to 2 m to rest: near enough for every landing the computer aims
 	markerFar = 8.6,        -- m out: a little past the far baseline (8 m)
 	markerStartY = 5.5,     -- m out where the marker starts
 	markerSpeed = 0.6,      -- m/s the d-pad moves the marker at first ...
@@ -175,10 +177,17 @@ local function lerp(a, b, f)
 	return a + (b - a) * f
 end
 
--- Keep the marker in its area: mx across, my as distance from lineY.
-function drill.clampMarker(mx, my)
+-- The nearest circle, m from the line: a drill's (its landing, 3.3.0) or a baton's.
+function drill.nearFor(kubb)
 	local t = drill.tune
-	return max(-t.markerXMax, min(t.markerXMax, mx)), max(t.markerNear, min(t.markerFar, my))
+	return kubb and t.landNear or t.markerNear
+end
+
+-- Keep the marker in its area: mx across, my as distance from lineY (kubb: a drill's
+-- landing, which may be nearer, drill.nearFor).
+function drill.clampMarker(mx, my, kubb)
+	local t = drill.tune
+	return max(-t.markerXMax, min(t.markerXMax, mx)), max(drill.nearFor(kubb), min(t.markerFar, my))
 end
 
 
@@ -331,16 +340,22 @@ end
 -- grass) and spin the planned spin (rad/s, nil: none), for how far it runs
 -- on (drill.slideFor). Fills and returns `out` with the fields of
 -- drill.solve. No table is made when `out` is given.
-function drill.solveAt(mx, my, lineY, loftDeg, out, px, surface, spin, law)
+-- landing (3.3.0): the marker is where the kubb first touches the ground, as a person
+-- aims (Jamie, 2026-12-20: "The user should only know where the Kubb is going to impact
+-- the ground"): no run on (drill.landFor) and no roll (drill.rollFor) are taken off, so
+-- out.land is the distance to the marker. The computer still aims at where it rests.
+function drill.solveAt(mx, my, lineY, loftDeg, out, px, surface, spin, law, landing)
 	local t = drill.tune
 	out = out or {}
 	local x = px or max(-t.throwerXMax, min(t.throwerXMax, mx))
 	local dx, dy = mx - x, my - lineY
 	local d = sqrt(dx * dx + dy * dy)
-	local R = drill.landFor(d, loftDeg, surface, spin)
+	local R = landing and d or drill.landFor(d, loftDeg, surface, spin)
 	-- aimed to the side of the marker by the roll its spin gives it (drill.rollFor),
 	-- so it rests on the marker
-	if aimTable(surface) ~= t then
+	if landing then
+		-- straight at the landing: where it rolls after is the throw's to show
+	elseif aimTable(surface) ~= t then
 		local ahead = R + drill.slideFor(loftDeg, surface, spin, R)
 		local right = drill.rollFor(loftDeg, surface, spin, R)
 		dx, dy = dx * ahead - dy * right, dy * ahead + dx * right
