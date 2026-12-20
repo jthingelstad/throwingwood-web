@@ -267,6 +267,7 @@ test("with the game's own host: the game moves to play., the reading pages stay"
   moved(`${SITE}/practice`, `${PLAY}/practice`);
   moved(`${SITE}/settings/`, `${PLAY}/settings/`);
   moved(`${SITE}/signin/`, `${PLAY}/signin/`);
+  moved(`${SITE}/steam/`, `${PLAY}/steam/`);
   moved(`${SITE}/pitch/`, `${PLAY}/pitch/`);
   moved(`${SITE}/embed/`, `${PLAY}/embed/`);
   moved(`${SITE}/play/`, `${PLAY}/`);
@@ -290,6 +291,7 @@ test("with the game's own host: the game moves to play., the reading pages stay"
   served(`${PLAY}/practice/`, "/practice/index.html");
   served(`${PLAY}/settings/`, "/settings/index.html");
   served(`${PLAY}/signin/`, "/signin/index.html");
+  served(`${PLAY}/steam/`, "/steam/index.html");
   served(`${PLAY}/pitchside/stats/`, "/pitchside/stats/index.html");
   served(`${PLAY}/og/abcd2345.png`, "/share/kubb.png");
   served(`${PLAY}/assets/main-abc.js`, "/assets/main-abc.js");

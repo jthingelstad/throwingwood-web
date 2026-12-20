@@ -11011,3 +11011,23 @@ button.lb-row {
   padding: 8px 16px;
   font-size: 18px;
 }
+
+/* /steam/ uses the same account sheet for a scan and for manual entry. */
+.steam-pair .steam-code {
+  margin: 16px 0;
+  padding: 12px 4px;
+  background: var(--field);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  text-align: center;
+  font-size: clamp(20px, 6vw, 30px);
+  letter-spacing: 0.04em;
+}
+.steam-pair .steam-player {
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+.steam-pair .steam-player strong {
+  display: block;
+  font-size: 22px;
+}

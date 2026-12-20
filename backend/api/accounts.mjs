@@ -32,6 +32,7 @@
 // (account-start, account-verify, account-delete) carry only how it went.
 
 import { accountRecovery } from "./account-recovery.mjs";
+import { steamPairing, clearReservations } from "./steam-pair.mjs";
 import { appleFlow } from "./apple-flow.mjs";
 import { appleLifecycle } from "./apple-lifecycle.mjs";
 import { errorLine } from "../log.mjs";
@@ -169,6 +170,11 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/apple/notify": ["POST"],
   "/account/steam": ["POST"],
   "/account/steam/link": ["POST"],
+  "/account/steam/pair/start": ["POST"],
+  "/account/steam/pair/approve": ["POST"],
+  "/account/steam/pair/poll": ["POST"],
+  "/account/steam/pair/finish": ["POST"],
+  "/account/steam/pair/cancel": ["POST"],
   "/account": ["GET", "DELETE"],
   "/account/card": ["PUT"],
   "/account/card-token": ["POST"],
@@ -1344,6 +1350,7 @@ export function createAccounts({
       {
         pk,
         sk,
+        live: true,
         equals: {
           multi: true,
           gen,
@@ -1381,6 +1388,7 @@ export function createAccounts({
         ...proofChecks(proof, action),
         ...lifecycle.grant(id, provider),
         ...newBinding(id, provider),
+        ...(method === "steam" ? clearReservations(id, provider.identity) : []),
       ])) &&
       !(await store.atomic([
         ...proofChecks(proof, action),
@@ -1487,7 +1495,7 @@ export function createAccounts({
 
   // A Steam identity is an additional way into an existing email account.
   // Linking and sign-in are distinct, with no implicit account creation or merge.
-  async function steam(req, msg, linking) {
+  async function steamTicket(req, msg, linking = false) {
     if (!verifySteam || req.headers?.origin)
       fail("unavailable", "Steam sign-in is unavailable.");
     if (
@@ -1530,7 +1538,31 @@ export function createAccounts({
         401,
       );
     const identity = hash("steam", player);
-    const provider = { method: "steam", identity };
+    return { owner, provider: { method: "steam", identity } };
+  }
+
+  const handlePair = steamPairing({
+    store,
+    tags,
+    flags: identityFlags,
+    steamTicket,
+    linkProof,
+    proofChecks,
+    newBinding,
+    signedIn,
+    within,
+    netKey,
+    seconds,
+    random,
+    hash,
+    sameHash,
+    json,
+    did,
+  });
+
+  async function steam(req, msg, linking) {
+    const { owner, provider } = await steamTicket(req, msg, linking);
+    const { identity } = provider;
     if (owner) return bind(owner, provider);
     const linked = await store.get("steam#" + identity, "acct");
     const acct = linked && (await accountOf(linked.id, true));
@@ -2195,6 +2227,8 @@ export function createAccounts({
       path.startsWith("/account/disconnect")
     )
       return handleRecovery(req, path, msg);
+    if (path.startsWith("/account/steam/pair/"))
+      return handlePair(req, path.split("/").at(-1), msg);
     if (path === "/account/apple/notify") {
       await lifecycle.notify(msg.payload);
       return empty(204);

@@ -834,6 +834,60 @@ Export includes `steamLinked` when linked. Deletion removes both sides. Sign out
 everywhere ends sessions on both clients. The link survives signing out.
 Review the privacy disclosure before enabling Steam in production.
 
+### Pair Steam with a phone
+
+Only with `social.steamPair`. POST JSON to `account/steam/pair/` plus the
+operation below. Replies are uncached. None issues a session or takes the
+device in use. Desktop calls use no Origin or account cookie. The direct
+email path above stays available independently.
+
+| Operation | Body                                                                         | Success                                        |
+| --------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| `start`   | `{ ticket }`                                                                 | `201 { code, poll, expires, every }`           |
+| `approve` | `{ code, account }` and the phone's session                                  | `200 { approved: true, expires }`              |
+| `poll`    | `{ code, poll }`                                                             | `200 { waiting: true }` or `200 { name, tag }` |
+| `finish`  | `{ code, poll, confirm: tag, ticket }`                                       | `200 { linked: true }`                         |
+| `cancel`  | desktop `{ code, poll }` or approving player `{ code, account }` and session | `200 { cancelled: true }`                      |
+
+1. Start with a fresh ticket as above. Already linked gives `409 steam-linked`.
+   Starting again replaces this Steam user's request. Show the current Steam
+   user, the code (`STEAM-` and two groups of four tag characters separated by
+   a dash), and a locally drawn QR of `https://play.throwingwood.com/steam/#<code>`.
+   Keep `poll` (32 random bytes, base64url) only in desktop memory. Stop after
+   ten minutes (`expires` in epoch ms), cancellation or a Steam user change.
+2. The browser removes the fragment immediately. Manual entry also requires
+   the Steam prefix. Show the code, name and player tag, offer Switch player
+   and Cancel, and warn that this Steam user can sign in again. Only send
+   approval after the player compares the screens. Require the confirmed
+   account ID and primary Apple or email proof under ten minutes old. The
+   approval lasts only until the earlier of code or proof expiry. A code
+   accepts just one approval. A new approval by this player replaces their
+   previous one. Neither scan nor approval links anything.
+3. Poll every `every` seconds (5), backing off on `429 slow-down`. Show the
+   public player name (nullable before card setup) and tag beside the current
+   Steam user. Only on Link Steam, send that tag and a new ticket for the same
+   Steam user. Completion checks both reservations, expiry, proof, session,
+   generation, deletion and link ownership in the transaction that consumes
+   the request and creates both links. Cancel before completion to withdraw
+   approval. Afterwards use Disconnect.
+4. After success or a lost finish response, sign in with `account/steam` and
+   another fresh ticket. Verify the returned tag against the approved one
+   before displaying success. Never use a poll response as a session.
+
+Invalid or spent requests give `409 pair-expired`. Sign in again on
+`403 email-required` or `401 signed-out`. Tickets are single use across
+all Steam calls. Per network per hour allow 10 starts, 60 approval or
+phone cancel attempts and 1,500 desktop checks. Also limit approvals to
+10 per player per hour. Keep only digests of codes and secrets. No identifying
+values in telemetry. Keep the code out of query strings and paths.
+
+The request (`steam-pair#<code digest>/request`) holds a Steam identity
+digest, polling secret digest, expiry and, after approval, the public tag.
+The latest request for that Steam identity (`steam#<digest>/pair`) and
+latest approval for that player (`acct#<id>/steam-pair`) must both match
+the secret digest. The proof stays with the player. All three rows expire.
+The direct email link also invalidates both reservations.
+
 ### Sign in with Apple
 
 These POSTs are gated independently by the server's switches in
@@ -2497,6 +2551,7 @@ list. Adding a field is a decision made there.
 | `account-verify` | a sign-in link or code was used                     | `via` (`link`, `code`), `outcome` (`ok`, `bad-code`, `killed`, `expired`), `created` (a new account)                                                             |
 | `account-delete` | an account was deleted                              | none                                                                                                                                                             |
 | `account-device` | a TV's code was asked for, confirmed or used        | `step` (`start`, `confirm`, `signed-in`), `outcome` (`ok`, `expired`)                                                                                            |
+| `steam-pair`     | Steam phone pairing                                 | `step` (operation), `outcome` (`ok`, `refused`)                                                                                                                  |
 | `use-taken`      | the account moved to another device                 | `force` (true: USE HERE; false: the device in use was idle, signed out or ended)                                                                                 |
 | `pitch-place`    | a pitch's place was set (`PUT pitch/<code>/place`)  | `listed`, `first` (its maker's first claim)                                                                                                                      |
 | `watch`          | a pitch was watched, or no longer                   | `on`                                                                                                                                                             |

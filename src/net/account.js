@@ -188,7 +188,13 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
     games(cursor = null) {
       return call("account/games", cursor ? { query: { cursor } } : {});
     },
-    // (3.0) a TV's code, confirmed by this signed-in phone (API.md "Signing in a TV")
+    approveSteam(code, account) {
+      return call("account/steam/pair/approve", { body: { code, account } });
+    },
+    cancelSteam(code, account) {
+      return call("account/steam/pair/cancel", { body: { code, account } });
+    },
+    // A TV code grants a session only.
     confirmDevice(code) {
       return expiring(call("account/tv/confirm", { body: { code } }));
     },

@@ -127,6 +127,7 @@ import { loadName, saveName } from "./game/player-name.js";
 import { accountModel, openSignIn } from "./ui/account.js";
 import { badgesCaller } from "./engine/badges-host.js";
 import { bootSignIn } from "./ui/signin.js";
+import { bootSteamPair, steamCode } from "./ui/steam-pair.jsx";
 import { bootTvSignIn } from "./ui/tv-signin.js";
 import { mountHomeAccount, whoFrom } from "./ui/home-account.js";
 import { mountShell } from "./ui/look/shell.jsx";
@@ -164,6 +165,11 @@ import {
 } from "./net/counts.js";
 
 const config = readConfig();
+// Consume a scanned code before any asynchronous startup or storage handoff.
+const steamRequest =
+  config.mode === "steam" ? steamCode(location.hash.slice(1)) : null;
+if (config.mode === "steam" && location.hash)
+  history.replaceState(null, "", location.pathname + location.search);
 // Start Park before the storage handoff. A pitch link or sign-in is itself
 // an entry into the game, so don't run the opening when coming home from it.
 if (config.mode === "home") {
@@ -178,7 +184,7 @@ if (config.mode === "home") {
 }
 // What a match needs of the emotes, fetched now with the opening's progress line, the
 // rest on Wi-Fi behind (src/net/preload.js). Never in the embed, which keeps nothing.
-if (config.mode !== "embed")
+if (config.mode !== "embed" && config.mode !== "steam")
   preloadGame({
     catalog: emoteCatalog(),
     sound: !prefs.get("muted", false),
@@ -1105,6 +1111,19 @@ async function boot() {
   if (config.mode === "settings") return bootSettings();
   if (config.mode === "signin") return bootSignInPage();
   if (config.mode === "tag") return bootTag();
+  if (config.mode === "steam") {
+    await socialReady();
+    loading.remove();
+    const on = socialOn("accounts") && socialOn("steamPair") && config.apiUrl;
+    bootSteamPair(ui, {
+      code: steamRequest,
+      home,
+      turnstile: config.turnstile,
+      api: on ? accountApi({ base: config.apiUrl }) : null,
+    });
+    document.body.dataset.ready = "1";
+    return;
+  }
   if (config.mode === "tv") return bootTvPage();
   const engine = await makeEngine();
   // the social switches (src/net/social.js), which have almost always answered by now:

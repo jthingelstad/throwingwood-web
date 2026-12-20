@@ -150,6 +150,10 @@ export const PRODUCT_FIELDS = Object.freeze({
     step: oneOf(["start", "confirm", "signed-in"]),
     outcome: oneOf(["ok", "expired"]),
   },
+  "steam-pair": {
+    step: oneOf(["start", "approve", "poll", "finish", "cancel"]),
+    outcome: oneOf(["ok", "refused"]),
+  },
   // a pitch's place was set by its maker (`PUT pitch/<code>/place`): listed or not, and
   // whether this was the first time
   "pitch-place": { listed: flag, first: flag },

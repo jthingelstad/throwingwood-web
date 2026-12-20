@@ -119,6 +119,7 @@ export async function startPitchServer({
   accountRecovery = false,
   // Tests may supply a simulated provider. Never construct a live client here.
   appleService = null,
+  verifySteam = null,
   // badges (API.md "Badges") on the accounts' memory table, their jobs run in this
   // process (tools/reels-dev.mjs devBadgesRunner): off unless asked, as `npm run dev`
   // does, so a test not about badges is answered 503 as before
@@ -190,7 +191,9 @@ export async function startPitchServer({
     ? {
         store: accountStore,
         appleService,
+        verifySteam,
         identityFlags: {
+          steamPair: !!verifySteam,
           accountRecovery,
           appleSignIn: !!appleService,
           appleLink: !!appleService,
