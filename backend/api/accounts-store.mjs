@@ -54,6 +54,7 @@
 //
 //   atomic(operations) -> bool   apply distinct conditional puts, edits and
 //     deletes together. A failed condition writes nothing. Other errors throw.
+// `live` in a transaction requires a row with a future exp, even before TTL cleanup.
 // Rows without `exp` never expire.
 
 import {
@@ -89,6 +90,7 @@ export function memoryAccountsStore({ now = Date.now } = {}) {
           Object.entries(op.below ?? {}).some(([f, v]) => had?.[f] >= v) ||
           (op.absent && had) ||
           (op.present && !had) ||
+          (op.live && !(had?.exp > seconds())) ||
           op.missing?.some((f) => had?.[f] !== undefined) ||
           Object.entries(op.equals ?? {}).some(([f, v]) => had?.[f] !== v)
         )
@@ -239,6 +241,7 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
     "attribute_exists(pk) AND (attribute_not_exists(#exp) OR #exp > :now)";
   return {
     async atomic(ops) {
+      const clocks = [];
       const TransactItems = ops.map((op) => {
         const names = {},
           values = {};
@@ -255,6 +258,7 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
         const conditions = [
           ...(op.absent ? ["attribute_not_exists(pk)"] : []),
           ...(op.present ? ["attribute_exists(pk)"] : []),
+          ...(op.live ? [field("exp") + " > :now"] : []),
           ...Object.entries(op.below ?? {}).map(([f, v]) => {
             const k = field(f);
             return `(attribute_not_exists(${k}) OR ${k} < ${value(v)})`;
@@ -277,6 +281,10 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
           .join(" ");
         if (op.unset?.length)
           expression += " REMOVE " + op.unset.map(field).join(", ");
+        if (op.live) {
+          values[":now"] = seconds();
+          clocks.push(values);
+        }
         const base = {
           TableName: table,
           ...(conditions.length
@@ -297,6 +305,7 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
       });
       for (let attempt = 0; ; attempt++)
         try {
+          for (const values of clocks) values[":now"] = seconds();
           await client.send(new TransactWriteCommand({ TransactItems }));
           return true;
         } catch (error) {

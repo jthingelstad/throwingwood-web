@@ -835,7 +835,11 @@ browserTest(
       seal: async (value) => JSON.stringify(value),
       open: async (value) => JSON.parse(value),
     };
-    const local = await startPitchServer({ badges: true, appleService });
+    const local = await startPitchServer({
+      badges: true,
+      appleService,
+      verifySteam: steamUser,
+    });
     t.after(() => local.close());
     const site = await serve({ api: local.httpUrl });
     t.after(() => site.close());
@@ -957,6 +961,32 @@ browserTest(
       );
       assert.equal((await call("")).account.id, id);
       await call("/signout", {});
+      const pc = await steamDesktop(local, size);
+      await page.goto(
+        site.base +
+          "/steam/" +
+          flags.replace("accounts,", "accounts,steamPair,") +
+          "#" +
+          pc.code,
+      );
+      const button = (name) =>
+        page
+          .getByRole("button", { name, exact: true })
+          .click({ timeout: 5000 });
+      await button("Continue");
+      await button("Sign in");
+      await click("apple-start");
+      await button("Switch player");
+      await click("apple-start");
+      await button("Approve");
+      await page
+        .getByText("Approved on this device.")
+        .waitFor({ timeout: 5000 });
+      assert.deepEqual(await pc.check(), { name: "Marta Lund", tag });
+      await button("Cancel request");
+      await page.getByText(/Request cancelled/).waitFor({ timeout: 5000 });
+      assert.deepEqual((await call("")).account.linked, ["apple"]);
+      await call("/signout", {});
       await page.evaluate(() => localStorage.clear());
       await play();
       await click("home-signin");
@@ -967,6 +997,139 @@ browserTest(
       assert.notEqual((await call("")).account.id, id);
       assert.deepEqual(errors, []);
       await ctx.close();
+    }
+  },
+);
+
+// Stand in for the signed-out Steam desktop. Only the short code crosses
+// into the browser. Fresh tickets exercise the same API as the native client.
+async function steamDesktop(local, size) {
+  const ticket = () =>
+    (size === "portrait" ? "aa" : "bb") +
+    crypto.randomUUID().replaceAll("-", "");
+  async function post(path, body) {
+    const reply = await fetch(local.httpUrl + "/api/account/steam" + path, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.ok(reply.ok, path + " " + reply.status);
+    return reply.json();
+  }
+  const { code, poll } = await post("/pair/start", { ticket: ticket() });
+  return {
+    code,
+    check: () => post("/pair/poll", { code, poll }),
+    finish: async (tag) => {
+      await post("/pair/finish", {
+        code,
+        poll,
+        confirm: tag,
+        ticket: ticket(),
+      });
+      const reply = await post("", { ticket: ticket() });
+      assert.equal(reply.account.tag, tag);
+      assert.equal(reply.made, false);
+      return reply.account;
+    },
+  };
+}
+const steamUser = async (ticket) =>
+  ticket.startsWith("aa") ? "76561190000000001" : "76561190000000002";
+
+browserTest(
+  "Steam QR and manual entry keep the email player through two confirmations",
+  async (t) => {
+    const local = await startPitchServer({
+      badges: true,
+      verifySteam: steamUser,
+    });
+    t.after(() => local.close());
+    const site = await serve({ api: local.httpUrl });
+    t.after(() => site.close());
+    for (const size of ["portrait", "desktop"]) {
+      const ctx = await site.browser.newContext(VIEWPORTS[size]);
+      t.after(() => ctx.close());
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(5000);
+      const errors = [],
+        requests = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {
+        if (m.type() === "error" && !signedOutAsk(m)) errors.push(m.text());
+      });
+      page.on("request", (r) => requests.push(r.url()));
+      await fakeCloudflare(page);
+      const api = site.base + "/api/account";
+      const post = async (path, data) => {
+        const r = await page.request.post(api + path, { data });
+        assert.ok(r.ok(), path + " " + r.status());
+        return r.status() === 204 ? null : r.json();
+      };
+      const email = size + "-steam@example.test";
+      const mailed = () =>
+        /code: (\d{3} \d{3})/.exec(local.mails.at(-1).text)[1].replace(" ", "");
+      await post("/start", { email, turnstile: "good" });
+      const { account } = await post("/verify", { email, code: mailed() });
+      assert.ok(
+        (
+          await page.request.put(api + "/card", {
+            data: { name: "Marta Lund", king: "mars-kubb", city: null },
+          })
+        ).ok(),
+      );
+      await post("/signout", {});
+      const pc = await steamDesktop(local, size);
+      const url = site.base + "/steam/";
+      const enabled = url + "?social=accounts,steamPair";
+      const click = (name) =>
+        page.getByRole("button", { name, exact: true }).click();
+      const sheet = page.locator("[data-test=steam-page]");
+      await page.goto(url + "#" + pc.code);
+      await page.getByText("This sign-in option isn’t available.").waitFor();
+      assert.equal(new URL(page.url()).hash, "");
+      assert.ok(!(await sheet.textContent()).includes(pc.code));
+      if (size === "portrait") await page.goto(enabled + "#" + pc.code);
+      else {
+        await page.goto(enabled);
+        await page.getByLabel("Steam code").fill("K7QM3RXT");
+        await click("Next");
+        await page.getByText(/Use the Steam code/).waitFor();
+        await page
+          .getByLabel("Steam code")
+          .fill(pc.code.toLowerCase().replaceAll("-", " "));
+        await click("Next");
+      }
+      await page.getByText(pc.code).waitFor();
+      assert.equal(new URL(page.url()).hash, "");
+      assert.ok(!requests.some((u) => u.includes("/api/account")));
+      await click("Continue");
+      await click("Sign in");
+      await page.fill("[data-test=signin-email]", email);
+      await page.click("[data-test=signin-send]");
+      await page.waitForSelector("[data-test=signin-code]");
+      await page.fill("[data-test=signin-code]", mailed());
+      await page.click("[data-test=signin-verify]");
+      await page.getByText("Marta Lund").waitFor();
+      assert.ok((await sheet.textContent()).includes(account.tag));
+      assert.ok(!(await sheet.textContent()).includes(email));
+      assert.deepEqual(await pc.check(), { waiting: true });
+      assert.ok(
+        await page.getByRole("button", { name: "Switch player" }).isVisible(),
+      );
+      assert.ok(await sheet.evaluate((el) => el.scrollWidth <= el.clientWidth));
+      await click("Approve");
+      await page.getByText("Approved on this device.").waitFor();
+      const approval = await pc.check();
+      assert.deepEqual(approval, { name: "Marta Lund", tag: account.tag });
+      const me = async () =>
+        (await (await page.request.get(api)).json()).account;
+      assert.equal((await me()).linked, undefined);
+      assert.equal((await pc.finish(approval.tag)).id, account.id);
+      assert.equal((await me()).id, account.id);
+      assert.deepEqual((await me()).linked, ["steam"]);
+      assert.ok(requests.every((u) => !u.includes(pc.code)));
+      assert.deepEqual(errors, []);
     }
   },
 );

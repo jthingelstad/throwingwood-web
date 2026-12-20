@@ -305,6 +305,13 @@ const GAME_PAGES = {
     // no screen of its own (docs/ANALYTICS.md has no name for it), but the counter is
     // on: an account made from the mail's link counts account_created here
   },
+  steam: {
+    path: "/steam/",
+    title: `Sign in · ${SITE_TITLE}`,
+    description: "Confirm your player in Kubb: Throwing Wood.",
+    pwa: false,
+    counts: false,
+  },
   // /tv/#<code> (3.0, src/ui/tv-signin.js): a phone signs in an Apple TV; the code is in
   // the fragment, so this one page serves every TV
   tv: {
@@ -339,7 +346,12 @@ function game(mode) {
       path,
       title,
       description,
-      config: counts ? { ...config, mode } : { ...config, mode, counts: null },
+      config: {
+        ...config,
+        mode,
+        ...(!counts ? { counts: null } : {}),
+        ...(mode === "steam" ? { errors: null } : {}),
+      },
       script: assets.main,
       styles: ["/game.css", ...(assets.css ? [assets.css] : [])],
       // A pitch is one person's link: never indexed. Practice is a page.
@@ -460,6 +472,16 @@ export const PAGES = [
     // screen of its own: docs/ANALYTICS.md has no name for it)
     analytics: false,
     counts: true,
+    sources: ["src"],
+  },
+  {
+    path: "/steam/",
+    file: "steam/index.html",
+    render: game("steam"),
+    game: true,
+    noindex: true,
+    analytics: false,
+    counts: false,
     sources: ["src"],
   },
   {

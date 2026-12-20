@@ -1627,11 +1627,22 @@ works as before without one.
   here, or tap the link in the email.", the six-digit code, "The code works for 15
   minutes." with "Send a new one" beside it, BACK and SIGN IN. A wrong code: "That code
   didn't work. Check the newest email." with "Send a new code" under it.
+- **Link Steam.** With accounts and `steamPair` on, `/steam/` accepts a code
+  from the desktop QR fragment or manual entry (`STEAM-XXXX-XXXX`). Clear
+  the fragment before startup. Continue checks the current player. Sign in
+  uses the ordinary sheet, Switch player signs this browser out before
+  reopening it. Compare the codes and review the name and tag before
+  Approve. The player can withdraw approval until the desktop finishes.
+  No session or Steam credential crosses screens. See
+  [the pairing contract](../backend/api/API.md#pair-steam-with-a-phone).
+  Before activation apply the site stack with the play host route, check
+  the privacy disclosure and make Disconnect available. The browser test
+  pairs a simulated desktop and two browser sizes on loopback.
 - **Continue with Apple.** When `social.appleSignIn` is on, the shared sign-in
-  sheet, including the phone's TV approval page, prepares an Apple challenge.
+  sheet, including the phone's TV and Steam pages, prepares an Apple challenge.
   [Apple's popup](https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple)
   opens directly from the button. Its promise is the callback. The initiating
-  tab retains the pitch or pending TV code and the private verifier in memory.
+  tab retains the pitch or pending approval code and the private verifier in memory.
   Closing, retrying or choosing email discards the attempt. A blocked popup
   leaves email available. A known player goes straight back to the game.
   An unlinked player can use their existing email or explicitly create a

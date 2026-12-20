@@ -123,7 +123,12 @@ function setup(kind = "memory") {
       appleService: provider,
       identityFlags: settings,
       sendMail: async (mail) => mails.push(mail),
-      verifySteam: async () => "76561190000000001",
+      verifySteam: async (ticket) => {
+        await options.onTicket?.();
+        return ticket.startsWith("ff")
+          ? "76561190000000002"
+          : "76561190000000001";
+      },
       newsletter: {
         subscribe: async (email) => {
           list.push(["on", email]);
@@ -817,3 +822,254 @@ for (const kind of ["memory", "dynamo"]) {
     },
   );
 }
+
+// Steam pair requests share the real Apple and email session proof here.
+function pairing(kind) {
+  const s = setup(kind);
+  s.settings.steamPair = true;
+  let n = 0;
+  const ticket = (other = false) =>
+    (other ? "ff" : "aa") + (++n).toString(16).padStart(62, "0");
+  const pc = (op, body) => s.call("/steam/pair/" + op, body, null, true);
+  const start = async (other = false) => {
+    const r = await pc("start", { ticket: ticket(other) });
+    assert.equal(r.status, 201, r.body);
+    assert.equal(r.json.expires, (s.time() + 600) * 1000);
+    assert.equal(r.json.every, 5);
+    const { code, poll } = r.json;
+    assert.match(code, /^STEAM-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    assert.equal(poll.length, 43);
+    assert.ok(!s.items().includes(code) && !s.items().includes(poll));
+    return { code, poll };
+  };
+  const phone = (pair, user, step = "approve") =>
+    s.call(
+      "/steam/pair/" + step,
+      { code: pair.code, account: user.json.account.id },
+      user.cookie,
+    );
+  const finish = (pair, user, token = ticket()) =>
+    pc("finish", { ...pair, confirm: user.json.account.tag, ticket: token });
+  const login = (token = ticket()) =>
+    s.call("/steam", { ticket: token }, null, true);
+  return { ...s, pc, ticket, start, phone, finish, login };
+}
+
+for (const kind of ["memory", "dynamo"]) {
+  test(
+    kind + ": two phones race, one player wins, a lost finish can be recovered",
+    async () => {
+      const s = pairing(kind);
+      const users = [await s.emailLogin(), await s.create()];
+      const pair = await s.start();
+      assert.deepEqual((await s.pc("poll", pair)).json, { waiting: true });
+      const race = await Promise.all(users.map((u) => s.phone(pair, u)));
+      assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+      const i = race.findIndex((r) => r.status === 200);
+      const winner = users[i],
+        loser = users[1 - i];
+      assert.equal((await s.phone(pair, loser, "cancel")).status, 409);
+      assert.equal((await s.login()).json.error, "steam-unlinked");
+      const poll = await s.pc("poll", pair);
+      assert.equal(poll.cookie, undefined);
+      assert.equal(poll.headers["cache-control"], "no-store");
+      assert.deepEqual(poll.json, { name: null, tag: winner.json.account.tag });
+      assert.equal((await s.finish(pair, loser)).status, 409);
+      assert.equal(
+        (await s.finish(pair, winner, "aa" + "1".padStart(62, "0"))).json.error,
+        "invalid-ticket",
+      );
+      const last = s.ticket();
+      const finished = await s.finish(pair, winner, last);
+      assert.deepEqual(finished.json, { linked: true });
+      assert.equal(finished.cookie, undefined);
+      assert.equal((await s.finish(pair, winner)).status, 409);
+      assert.equal((await s.login(last)).status, 401);
+      assert.equal((await s.pc("cancel", pair)).status, 409);
+      assert.equal((await s.pc("poll", pair)).status, 409);
+      assert.equal(
+        (await s.pc("start", { ticket: s.ticket() })).json.error,
+        "steam-linked",
+      );
+      const recovered = await s.login();
+      assert.equal(recovered.json.account.id, winner.json.account.id);
+      assert.equal(recovered.json.made, false);
+      assert.equal((await s.me(winner.cookie)).status, 200);
+      assert.deepEqual(
+        (await s.me(loser.cookie)).json.account.linked,
+        loser.json.account.linked,
+      );
+      const logs = JSON.stringify(s.logs);
+      for (const value of [
+        pair.code,
+        pair.poll,
+        winner.json.account.id,
+        winner.cookie,
+        regular,
+        relay,
+        last,
+        "76561190000000001",
+      ])
+        assert.ok(!logs.includes(value));
+    },
+  );
+
+  test(
+    kind +
+      ": a different Steam user ends the request, Apple and email still reach the same player",
+    async () => {
+      const s = pairing(kind);
+      const user = await s.create();
+      assert.equal((await addBackup(s, user)).status, 200);
+      const first = await s.start();
+      assert.equal((await s.phone(first, user)).status, 200);
+      assert.equal(
+        (await s.finish(first, user, s.ticket(true))).json.error,
+        "account-changed",
+      );
+      assert.equal((await s.finish(first, user)).status, 409);
+      assert.equal((await s.login()).json.error, "steam-unlinked");
+      const second = await s.start();
+      assert.equal((await s.phone(second, user)).status, 200);
+      assert.equal((await s.finish(second, user)).status, 200);
+      for (const reply of [
+        await s.login(),
+        await s.emailLogin(),
+        await s.verify(await s.begin({ app: true }), { email: undefined }),
+      ]) {
+        assert.equal(reply.json.account.id, user.json.account.id);
+        assert.deepEqual(reply.json.account.linked, ["apple", "steam"]);
+      }
+    },
+  );
+
+  test(
+    kind +
+      ": refuse previews, TV codes, wrong secrets, stale evidence and replacement",
+    async () => {
+      const s = pairing(kind);
+      const user = await s.emailLogin();
+      const pair = await s.start();
+      const tv = (await s.call("/tv", {}, null, true)).json;
+      assert.equal(
+        (await s.call("/tv/confirm", { code: pair.code }, user.cookie)).status,
+        404,
+      );
+      assert.equal((await s.phone(tv, user)).status, 409);
+      assert.equal(
+        (await s.call("/steam/pair/approve", pair, user.cookie, false, "GET"))
+          .status,
+        405,
+      );
+      assert.equal(
+        (await s.call("/steam/pair/start", { ticket: s.ticket() })).status,
+        503,
+      );
+      assert.equal((await s.call("/steam/pair/poll", pair)).status, 409);
+      for (const step of ["poll", "cancel", "finish"])
+        assert.equal(
+          (await s.pc(step, { ...pair, poll: tv.poll })).status,
+          409,
+        );
+      assert.equal((await s.phone(pair, user)).status, 200);
+      const next = await s.start();
+      assert.equal((await s.finish(pair, user)).status, 409);
+      assert.equal((await s.pc("cancel", pair)).status, 409);
+      assert.equal((await s.phone(next, user)).status, 200);
+      const other = await s.start(true);
+      assert.equal((await s.phone(other, user)).status, 200);
+      assert.equal((await s.finish(next, user)).status, 409);
+      assert.equal((await s.pc("cancel", other)).status, 200);
+      assert.equal((await s.finish(other, user, s.ticket(true))).status, 409);
+      s.advance(599);
+      const fresh = await s.start();
+      assert.equal(
+        (await s.phone(fresh, user)).json.expires,
+        (s.time() + 1) * 1000,
+      );
+      s.advance(1);
+      assert.equal((await s.finish(fresh, user)).status, 409);
+      assert.equal((await s.phone(fresh, user)).status, 403);
+      assert.equal((await s.login()).json.error, "steam-unlinked");
+    },
+  );
+
+  for (const change of [
+    "sign out",
+    "everywhere",
+    "delete",
+    "phone cancel",
+    "desktop cancel",
+    "expire",
+    "revoke",
+    "direct link",
+  ]) {
+    test(
+      kind + ": " + change + " while Valve checks the finish ticket",
+      async () => {
+        const s = pairing(kind);
+        const user =
+          change === "revoke" ? await s.create() : await s.emailLogin();
+        const pair = await s.start();
+        assert.equal((await s.phone(pair, user)).status, 200);
+        let changed;
+        s.options.onTicket = async () => {
+          s.options.onTicket = null;
+          if (change === "expire") {
+            s.advance(600);
+            changed = true;
+            return;
+          }
+          const res =
+            change === "revoke"
+              ? await s.notify("consent-revoked")
+              : change === "delete"
+                ? await s.remove(user.cookie)
+                : change === "phone cancel"
+                  ? await s.phone(pair, user, "cancel")
+                  : change === "desktop cancel"
+                    ? await s.pc("cancel", pair)
+                    : change === "direct link"
+                      ? await s.call(
+                          "/steam/link",
+                          {
+                            ticket: s.ticket(true),
+                            account: user.json.account.id,
+                          },
+                          user.cookie,
+                          true,
+                        )
+                      : await s.call(
+                          "/signout",
+                          { everywhere: change === "everywhere" },
+                          user.cookie,
+                        );
+          changed = [200, 204].includes(res.status);
+        };
+        const result = await s.finish(pair, user);
+        assert.equal(changed, true);
+        assert.ok([403, 409].includes(result.status), result.body);
+        assert.equal((await s.pc("poll", pair)).status, 409);
+        assert.equal((await s.login()).json.error, "steam-unlinked");
+        if (change === "delete")
+          assert.ok(!s.items().includes(user.json.account.id));
+      },
+    );
+  }
+}
+
+test("the Steam pairing switch and limits apply before contacting Valve", async () => {
+  const s = pairing("memory");
+  let asked = 0;
+  s.options.onTicket = async () => {
+    asked++;
+  };
+  s.settings.steamPair = false;
+  for (const step of ["start", "poll", "approve", "finish", "cancel"])
+    assert.equal((await s.pc(step, { ticket: s.ticket() })).status, 503);
+  assert.equal(asked, 0);
+  s.settings.steamPair = true;
+  for (let i = 0; i < 10; i++) await s.start();
+  assert.equal((await s.pc("start", { ticket: s.ticket() })).status, 429);
+  assert.equal(asked, 10);
+});
