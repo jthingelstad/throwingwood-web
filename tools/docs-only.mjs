@@ -16,6 +16,8 @@ import { fileURLToPath } from "node:url";
 // Markdown a test reads (its words are checked), so a change to it runs the tests.
 export const READ_BY_TESTS = [
   "docs/MULTIPLAYER.md",
+  "backend/api/API.md",
+  "backend/pitch-server/PROTOCOL.md",
   "docs/ANALYTICS.md",
   "docs/VERSIONS.md",
 ];
