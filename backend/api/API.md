@@ -895,7 +895,12 @@ original address. Private responses can include `account.recoveryEmail`,
 `account.emailDisabled` and `account.appleInactive`. Account deletion releases
 the recovery address and clears outstanding challenges.
 
-POST `{ account, method }` to `account/disconnect` after confirmation.
+Before offering Disconnect, POST `{ account, method }` to
+`account/disconnect/check`. Only show confirmation on `{ ready: true }`.
+Otherwise `{ ready: false, reason }` asks for a fresh sign-in
+(`email-required`) or an address independent of Apple (`independent-email`).
+After confirmation POST the same fields to `account/disconnect`, which
+checks the proof again.
 For `apple`, sign in by an independent email first. For `steam`, use fresh
 email or linked Apple proof. Disconnect invalidates that provider's sessions.
 Both verification and disconnect answer `{ account }`.

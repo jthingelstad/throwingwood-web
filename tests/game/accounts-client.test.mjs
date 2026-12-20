@@ -765,6 +765,12 @@ browserTest(
         await page.evaluate(() => navigator.clipboard.readText()),
         relay,
       );
+      await page.click("[data-test=manage-apple]");
+      await page.getByText(/Add a recovery email and sign in/).waitFor();
+      assert.equal(
+        await page.locator("[data-test=recovery-confirm]").count(),
+        0,
+      );
       await page.click("[data-test=recovery-add]");
       const confirm = page.locator("[data-test=recovery-confirm]");
       assert.ok(await confirm.isDisabled());
@@ -778,21 +784,23 @@ browserTest(
       await confirm.click();
       await page.getByText("Recovery email verified.").waitFor();
       assert.ok((await panel.innerText()).includes(backup));
-      await page.click("[data-test=disconnect-apple]");
-      await page.click("[data-test=recovery-back]");
-      await page.waitForSelector("[data-test=disconnect-apple]");
+      await page.click("[data-test=manage-apple]");
+      await page.getByText(/Sign in with your recovery email first/).waitFor();
+      assert.equal(await confirm.count(), 0);
       await post("signout", {});
       const back = await signIn(backup);
       assert.equal(back.id, id);
       assert.equal(back.tag, tag);
       await openMethods();
-      await page.click("[data-test=disconnect-apple]");
+      await page.click("[data-test=manage-apple]");
+      await confirm.waitFor();
+      await page.click("[data-test=recovery-back]");
+      await page.waitForSelector("[data-test=manage-apple]");
+      assert.equal((await store.get("apple#" + identity, "acct")).id, id);
+      await page.click("[data-test=manage-apple]");
       await confirm.click();
       await page.getByText("Apple disconnected.").waitFor();
-      assert.equal(
-        await page.locator("[data-test=disconnect-apple]").count(),
-        0,
-      );
+      assert.equal(await page.locator("[data-test=manage-apple]").count(), 0);
       assert.equal(await store.get("apple#" + identity, "acct"), null);
       assert.deepEqual(errors, []);
       await ctx.close();

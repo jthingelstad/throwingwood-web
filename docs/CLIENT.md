@@ -1629,9 +1629,9 @@ works as before without one.
   didn't work. Check the newest email." with "Send a new code" under it.
 - **Sign-in methods.** With `social.accountRecovery` on, open this row in Settings
   to copy a usable sign-in address or verify one independent recovery address.
-  The player confirms a disconnect on a second screen showing their name and
-  tag. The API checks fresh proof of a remaining sign-in method. The default
-  is the read-only list of methods.
+  Manage Apple or Manage Steam checks fresh proof of a remaining method before
+  offering Disconnect. The player confirms on a second screen showing their
+  name and tag. The API checks the proof again. By default the list is read-only.
 - **Create a player?** The web checks for an existing player first. After
   verification by code or mail link, an unknown address opens the same choice
   on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or

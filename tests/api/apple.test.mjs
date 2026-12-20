@@ -258,7 +258,12 @@ function setup(kind = "memory") {
 test("disabled operations do not contact Apple, even with a configured client", async () => {
   const s = setup();
   for (const key of Object.keys(flags)) s.settings[key] = false;
-  for (const path of ["/apple/challenge", "/recovery/start", "/disconnect"])
+  for (const path of [
+    "/apple/challenge",
+    "/recovery/start",
+    "/disconnect",
+    "/disconnect/check",
+  ])
     assert.equal((await s.call(path, { intent: "sign-in" })).status, 503);
   assert.deepEqual(s.remote, []);
   const missing = appleProvider({ keys: async () => null });
@@ -463,9 +468,19 @@ for (const kind of ["memory", "dynamo"]) {
       const user = await s.create();
       const account = user.json.account.id;
       const body = { account, method: "apple" };
+      const preview = async (cookie) =>
+        (await s.call("/disconnect/check", body, cookie)).json;
       const disconnect = (cookie) => s.call("/disconnect", body, cookie);
+      assert.deepEqual(await preview(user.cookie), {
+        ready: false,
+        reason: "email-required",
+      });
       assert.equal((await disconnect(user.cookie)).status, 403);
       const byRelay = await s.emailLogin(relay);
+      assert.deepEqual(await preview(byRelay.cookie), {
+        ready: false,
+        reason: "independent-email",
+      });
       assert.equal((await disconnect(byRelay.cookie)).status, 403);
       assert.equal(
         (
@@ -485,6 +500,10 @@ for (const kind of ["memory", "dynamo"]) {
       assert.equal(byEmail.json.account.id, account);
       assert.equal(byEmail.json.account.email, relay);
       assert.deepEqual(s.list, []);
+      assert.deepEqual(await preview(byEmail.cookie), { ready: true });
+      assert.equal((await s.me(user.cookie)).status, 200);
+      assert.equal(s.remote.includes("/auth/revoke"), false);
+      assert.equal((await disconnect(byRelay.cookie)).status, 403);
       s.options.unavailable = true;
       assert.equal((await disconnect(byEmail.cookie)).status, 503);
       assert.equal((await s.me(user.cookie)).status, 401);

@@ -982,6 +982,7 @@ export function accountModel({
     startRecovery: (id, email) => api.startRecovery(id, email),
     verifyRecovery: (id, email, code) =>
       changedMethods(id, api.verifyRecovery(id, email, code)),
+    checkDisconnect: (id, method) => api.checkDisconnect(id, method),
     disconnect: (id, method) => changedMethods(id, api.disconnect(id, method)),
     setNewsletter: (on) => run(() => api.setNewsletter(!!on)),
     remove: () =>

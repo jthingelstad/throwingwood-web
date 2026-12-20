@@ -117,11 +117,36 @@ export function accountRecovery({
       throw conflict();
   }
 
-  async function disconnect(proof, method) {
-    const { id, action } = proof;
-    const pk = "acct#" + id;
+  // The preview never closes a link or revokes a token. Confirmation must
+  // check the current session and the remaining method again.
+  async function checkDisconnect(req, account, method) {
+    if (!["apple", "steam"].includes(method)) throw conflict();
+    const proof = await linkProof(req, account, method + "-disconnect");
+    const pk = "acct#" + proof.id;
     const binding = await store.get(pk, method);
     if (!binding) throw conflict();
+    if (method === "steam") return { proof, binding };
+    const mail = await store.get(pk, "email");
+    const backup = await store.get(pk, "recovery");
+    if (
+      ![mail?.email, backup?.email].some(
+        (email) =>
+          email &&
+          !isRelay(email) &&
+          hash("email", email) === proof.emailAddress,
+      )
+    )
+      throw new ApiError(
+        "independent-email",
+        "Sign in with a separate email address first.",
+        403,
+      );
+    return { proof, binding, mail };
+  }
+
+  async function disconnect({ proof, binding, mail }, method) {
+    const { id, action } = proof;
+    const pk = "acct#" + id;
     const { identity } = binding;
     const match = {
       identity,
@@ -132,21 +157,6 @@ export function accountRecovery({
       { pk: method + "#" + identity, sk: "acct", equals: { id }, remove: true },
     ];
     if (method === "apple") {
-      const mail = await store.get(pk, "email");
-      const backup = await store.get(pk, "recovery");
-      if (
-        ![mail?.email, backup?.email].some(
-          (email) =>
-            email &&
-            !isRelay(email) &&
-            hash("email", email) === proof.emailAddress,
-        )
-      )
-        throw new ApiError(
-          "independent-email",
-          "Sign in with a separate email address first.",
-          403,
-        );
       // Stop new Apple sessions and token replacement before revocation.
       // A failed revoke keeps the link closed and retryable.
       if (
@@ -158,7 +168,7 @@ export function accountRecovery({
         throw conflict();
       await lifecycle.revoke(id, identity);
       removals.push(...lifecycle.retire(id, identity));
-      if (isRelay(mail.email))
+      if (isRelay(mail?.email))
         removals.push({
           put: {
             pk: "email#" + hash("email", mail.email),
@@ -174,14 +184,19 @@ export function accountRecovery({
   return async function handle(req, path, msg) {
     if (flags.accountRecovery !== true) throw unavailable();
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+    if (path === "/account/disconnect/check") {
+      try {
+        await checkDisconnect(req, msg.account, msg.method);
+        return json(200, { ready: true });
+      } catch (err) {
+        if (["independent-email", "email-required"].includes(err.code))
+          return json(200, { ready: false, reason: err.code });
+        throw err;
+      }
+    }
     if (path === "/account/disconnect") {
-      if (!["apple", "steam"].includes(msg.method)) throw conflict();
-      const proof = await linkProof(
-        req,
-        msg.account,
-        msg.method + "-disconnect",
-      );
-      await disconnect(proof, msg.method);
+      const checked = await checkDisconnect(req, msg.account, msg.method);
+      await disconnect(checked, msg.method);
     } else {
       const proof = await linkProof(req, msg.account, "recovery");
       const email = emailOf(msg.email);
