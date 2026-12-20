@@ -1,10 +1,10 @@
 // The badge list the site serves (docs/VERSIONS.md "/badges.json"): /badges.json, the newest engine's
 // badges.list with the server's own badges laid over it (src/badges/badges-over.json),
-// so a badge added there shows here with no new build. Fetched once a page; anything
+// so a badge added there shows here with no new build. Refreshed after five minutes; anything
 // that fails (offline, an old cache, a file that is not a list) leaves the engine's own
 // list, put in the same shape (servedList).
 //
-//   loadBadgeList({ fetch })   fetch /badges.json once; resolves to the list or null
+//   loadBadgeList({ fetch })   refresh /badges.json; resolves to the list or null
 //   badgeList(engineList)      the served list once loaded, else the engine's list in
 //                              its shape (null with neither)
 //   readBadgeList(text)        a served list checked and kept to what is drawn, or null
@@ -26,6 +26,7 @@ const TEXT_MAX = 64 * 1024;
 
 let served = null;
 let loading = null;
+let refreshAt = 0;
 
 const str = (v, max) =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
@@ -94,6 +95,7 @@ export function loadBadgeList({
   fetch = (...a) => globalThis.fetch(...a),
   url = BADGES_PATH,
 } = {}) {
+  if (served && Date.now() < refreshAt) return Promise.resolve(served);
   loading ??= (async () => {
     try {
       const res = await fetch(url, { credentials: "omit" });
@@ -101,12 +103,19 @@ export function loadBadgeList({
       const text = await res.text();
       if (text.length > TEXT_MAX) return null;
       const list = readBadgeList(text);
-      if (list) useBadgeList(list);
+      if (list) {
+        useBadgeList(list);
+        refreshAt = Date.now() + 300000;
+      }
       return list;
     } catch {
       return null;
     }
-  })();
+  })()
+    .then((list) => list ?? served)
+    .finally(() => {
+      loading = null;
+    });
   return loading;
 }
 
@@ -124,5 +133,6 @@ export function badgeList(engineList = null) {
 // for tests: forget the loaded list
 export function resetBadgeList() {
   served = null;
+  refreshAt = 0;
   loading = null;
 }

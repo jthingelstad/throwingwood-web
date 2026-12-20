@@ -569,8 +569,8 @@ export class EmotePlaces {
     const cat = this.catalog.current();
     const e = cat?.byId.get(id);
     if (!p || !e) {
-      // the catalog not in yet: the emote plays once it is
-      if (p && !cat)
+      // A new id may have arrived while watching. load() bounds refreshes.
+      if (p)
         this.catalog
           .load()
           .then((c) => c?.byId.has(id) && this.play(place, id, who, { side }));

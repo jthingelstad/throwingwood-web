@@ -296,3 +296,31 @@ server, and since web 3.0.28 they have the same button, picker and favorites
 
 Behind `social.emotes` in `/versions.json`, off, with the same preview tag list as chips
 (`src/chips/chips.json`). Chips, the shop and emotes turn on together when 3.0 ships.
+
+## Publishing additions between client releases
+
+Keep the schema, tier vocabulary, original free eight, stable ids and numbers. Use
+the next unused number (up to 512). For an emote, build the art and sound as above,
+run both `node tools/emotes-catalog.mjs write` and `node tools/pitch-emotes.mjs write`,
+and publish the hashed animations and WAVs from Otto before merging. For a badge of
+an existing kind, add its rule to `src/badges/badges-over.json` and drawing to
+`tools/art/art.json`, then run `npm run art`. Keep older files and rules.
+
+Keep these changes in a content-only PR (tools/catalog-release.mjs lists the inputs).
+On a verified base the catalog delivery updates the API, uploads art, then the
+lists, sound index before catalog. It verifies all three lists on both public hosts.
+The production build is checked but no HTML, client code, service worker or version
+marker is published. Mixed changes and uncertain history use full recovery.
+
+Increment VERSION in backend/pitch-server/cloudflare.config.ts with each new pitch map.
+A new pitch map requires the normal pitch publish on Otto from merged main. The
+delivery checks both Workers' public maps at `/health?emotes=1` before touching the
+API or lists. If the deploy reached that gate first, publish the Worker, verify its
+receipt and rerun the failed deploy job for the same push. Server 43 predates the map check and cannot
+accept new ids. Never remove a purchased id to roll back.
+Restore compatible art and sound references together and ship a forward correction.
+
+The installed game's worker revalidates all three lists on demand and uses cached
+responses offline. The client checks stale in-memory lists after five minutes. The
+test in tests/game/offline-client.test.mjs replaces only the lists on a running
+local server, then reopens with the same browser storage.

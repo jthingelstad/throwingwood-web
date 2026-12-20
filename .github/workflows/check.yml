@@ -227,21 +227,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm ci
-        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'api'
+        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'catalog' || steps.delivery.outputs.scope == 'api'
       - run: npm run build && npm run validate:site
-        if: steps.delivery.outputs.scope == 'full'
+        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'catalog'
         env:
           KUBB_PRODUCTION: "true"
           ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
           APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
       - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'api'
+        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'catalog' || steps.delivery.outputs.scope == 'api'
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-east-1
       - id: publish
         run: npm run deploy
-        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'api'
+        if: steps.delivery.outputs.scope == 'full' || steps.delivery.outputs.scope == 'catalog' || steps.delivery.outputs.scope == 'api'
         env:
           DELIVERY_SCOPE: ${{ steps.delivery.outputs.scope }}
           GH_TOKEN: ${{ github.token }}

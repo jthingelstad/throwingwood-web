@@ -9,6 +9,7 @@
 //                                with CARD_KEY; PROTOCOL.md section 5 "live")
 //   GET|POST /dev/pitch?pitch=   local only: a pitch's stats, or ?op=wipe (needs DEV_KEY,
 //                                which only `wrangler dev`'s .dev.vars sets)
+import emotes from "../emotes.json" with { type: "json" };
 import { PITCH_CODE } from "../core.mjs";
 import {
   allowed,
@@ -196,6 +197,7 @@ async function route(request, env) {
   const allowed = parseOrigins(env.ALLOWED_ORIGINS);
   switch (url.pathname) {
     case "/health":
+      if (url.searchParams.get("emotes") === "1") return Response.json(emotes);
       return text(`ok ${env.VERSION ?? "0"}`);
     case "/ws":
       return socket(request, url, env, origin, allowed);

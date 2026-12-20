@@ -305,6 +305,7 @@ export function createEmoteCatalog({
   makeUrl = (blob) => URL.createObjectURL(blob),
 } = {}) {
   let good = null;
+  let refreshAt = 0;
   let asking = null;
   const kept = new Map(); // animation URL -> Promise<Blob|null>
   const heard = new Map(); // id -> Promise<ArrayBuffer|null>, a sound's checked bytes
@@ -312,8 +313,9 @@ export function createEmoteCatalog({
   let indexAsk = null;
 
   function load({ again = false } = {}) {
-    if (good && !again) return Promise.resolve(good);
+    if (good && !again && Date.now() < refreshAt) return Promise.resolve(good);
     if (asking) return asking;
+    refreshAt = Date.now() + 30000;
     asking = (async () => {
       try {
         if (typeof fetch !== "function") return good;
@@ -331,6 +333,7 @@ export function createEmoteCatalog({
             index = null;
             indexAsk = null;
           }
+          refreshAt = Date.now() + 300000;
           good = next;
         }
       } catch {
@@ -369,14 +372,22 @@ export function createEmoteCatalog({
   function soundIndex() {
     const cat = good;
     if (!cat?.soundIndex) return Promise.resolve(null);
-    if (index?.revision === cat.revision) return Promise.resolve(index.map);
+    if (
+      index?.revision === cat.revision &&
+      (index.map || Date.now() < index.retryAt)
+    )
+      return Promise.resolve(index.map);
     if (indexAsk) return indexAsk;
     indexAsk = (async () => {
       try {
         const res = await fetch(cat.soundIndex, { credentials: "omit" });
         if (!res.ok) throw new Error(String(res.status));
         const map = readSoundIndex(await res.json(), cat, cat.soundIndex);
-        if (good === cat) index = { revision: cat.revision, map };
+        if (
+          good?.revision === cat.revision &&
+          good?.soundIndex === cat.soundIndex
+        )
+          index = { revision: cat.revision, map, retryAt: Date.now() + 30000 };
         return map;
       } finally {
         if (
@@ -398,7 +409,9 @@ export function createEmoteCatalog({
     let p = heard.get(key);
     if (!p) {
       p = (async () => {
-        const s = (await soundIndex())?.get(emote.id);
+        const map = await soundIndex();
+        if (!map) throw new Error("sound index unavailable");
+        const s = map.get(emote.id);
         if (!s || s.revision !== emote.revision) return null;
         const res = await fetch(s.url, { credentials: "omit" });
         if (!res.ok) throw new Error(String(res.status));
