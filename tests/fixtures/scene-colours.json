@@ -672,6 +672,8 @@
     ]
    },
    "aim": {
+    "land": "#ffc94a",
+    "landFill": "rgba(255, 201, 74, 0.32)",
     "track": "rgba(95, 240, 255, 0.22)",
     "arcEdge": "#02050a",
     "markerEdge": "#02050a"
