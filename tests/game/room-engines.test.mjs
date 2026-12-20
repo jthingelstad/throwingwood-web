@@ -239,6 +239,79 @@ browserTest(
   },
 );
 
+// The App Store's 3.2.0 apps carry 3.2 alone (docs/ENGINES.md "Engines 3.2 and 3.3
+// together"): one in a seat makes the game a 3.2 one, played in step on 3.2 by every
+// page, and the newest's Kubb Stacking row shows as not on this pitch.
+browserTest(
+  "a 3.2-only player in a seat: the game plays 3.2, in step, and Kubb Stacking is not on this pitch",
+  async () => {
+    const code = makePitchCode();
+    const host = await join(code, "Happy Hazel");
+    const guest = await join(code, "Lucky Larch");
+    try {
+      await sit(host, "A");
+      await sit(guest, "B");
+      await waitFor(
+        host,
+        () => window.__kubb.pitch.room.doc?.teams.B.length === 1,
+      );
+      assert.equal(await roomEngine(host), "3.3");
+      // the guest stands in for an App Store 3.2.0 app
+      await only(guest, ["3.2"]);
+      await waitFor(host, () =>
+        window.__kubb.pitch.room.members.some(
+          (m) =>
+            m.id !== window.__kubb.pitch.you && m.me.engines?.join() === "3.2",
+        ),
+      );
+      assert.equal(await roomEngine(host), "3.2");
+      assert.equal(await host.isHidden("[data-test=lobby-engine]"), true);
+      // the newest's row the 3.2 card lacks: shown, read only, with its reason
+      await lobbyOptions(host);
+      await host.waitForSelector("[data-test=lobby-opt-stacking][data-newer]");
+      assert.match(
+        await host.textContent("[data-test=lobby-opt-stacking]"),
+        /Not on this pitch[\s\S]*Needs every player on version 3\.3\./,
+      );
+      await host.click("[data-test=lobby-options-done]");
+      await host.click("[data-test=lobby-start]");
+      await waitFor(guest, () => window.__kubb.pitch.mode === "match");
+      for (const p of [host, guest])
+        await waitFor(p, () => !!window.__kubb.pitch.state().matchEngine);
+      const [h, g] = await Promise.all([pst(host), pst(guest)]);
+      assert.deepEqual([h.matchEngine, g.matchEngine], ["3.2", "3.2"]);
+      // a throw by whoever opens, and both pages agree on the match after it
+      const first = (await myThrowPage([host, guest])) ?? host;
+      await throwOnce(first);
+      await inStep([host, guest]);
+      for (const p of [host, guest]) assert.deepEqual(p.errors, []);
+    } finally {
+      await close(host, guest);
+    }
+  },
+);
+
+// Whichever page holds the first throw.
+async function myThrowPage(pages, ms = 30000) {
+  const deadline = Date.now() + ms;
+  while (Date.now() < deadline) {
+    for (const page of pages) {
+      const ok = await page.evaluate(() => {
+        const g = window.__kubb.game;
+        return (
+          g.phase === "aim" &&
+          g.need?.kind === "throw" &&
+          g.mayAct() &&
+          !g.modal
+        );
+      });
+      if (ok) return page;
+    }
+    await pages[0].waitForTimeout(80);
+  }
+  return null;
+}
+
 browserTest(
   "a player on an older client: both sides are told the pitch needs the newest version, and START stays off",
   async () => {
