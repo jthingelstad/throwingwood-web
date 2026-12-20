@@ -157,6 +157,7 @@ export const SOCIAL = Object.freeze({
   // web 3.0.25 with chips (docs/EMOTES.md)
   emotes: true,
   // The API checks these independently of what a client displays.
+  appleWeb: false,
   appleSignIn: false,
   appleLink: false,
   appleCreate: false,

@@ -195,6 +195,7 @@ export async function startPitchServer({
         identityFlags: {
           steamPair: !!verifySteam,
           accountRecovery,
+          appleWeb: !!appleService,
           appleSignIn: !!appleService,
           appleLink: !!appleService,
           appleCreate: !!appleService,

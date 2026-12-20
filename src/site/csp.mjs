@@ -16,7 +16,6 @@ import {
   httpOrigin,
 } from "./site.mjs";
 import { APPLE_SCRIPT, APPLE_BUTTON } from "../net/apple.js";
-import { SOCIAL } from "./versions.mjs";
 
 export const PITCH_ORIGINS = [new URL(PITCH_URL).origin, httpOrigin(PITCH_URL)];
 
@@ -69,7 +68,9 @@ export function contentSecurityPolicy(
     formAction = FORM_SITE,
     mediaSites = [PLAYDATE_SITE],
     checks = TURNSTILE,
-    apple = SOCIAL.appleSignIn || SOCIAL.appleLink,
+    // Deploy these exact paths before enabling browser sign-in. Granting
+    // permission does not load either resource or turn on any sign-in flow.
+    apple = true,
   } = {},
 ) {
   const media = mediaSites.map((site) => ` ${site}`).join("");

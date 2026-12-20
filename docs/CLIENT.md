@@ -1638,7 +1638,7 @@ works as before without one.
   Before activation apply the site stack with the play host route, check
   the privacy disclosure and make Disconnect available. The browser test
   pairs a simulated desktop and two browser sizes on loopback.
-- **Continue with Apple.** When `social.appleSignIn` is on, the shared sign-in
+- **Continue with Apple.** When `social.appleWeb` and `social.appleSignIn` are on, the shared sign-in
   sheet, including the phone's TV and Steam pages, prepares an Apple challenge.
   [Apple's popup](https://developer.apple.com/documentation/signinwithapple/configuring-your-webpage-for-sign-in-with-apple)
   opens directly from the button. Its promise is the callback. The initiating
@@ -1651,10 +1651,11 @@ works as before without one.
   original name and tag before confirmation. Linking requires fresh email proof.
 - **Rollout.** Register the play host and exact `APPLE_REDIRECT_URI` with
   the Services ID grouped under the app. Use the popup flow only. No form
-  POST from Apple goes to the session API. Before enabling the buttons,
-  generate the site template for the enabled switches and deploy its headers
-  through the approved stack change. Only the SDK and button image paths
-  are added to the policy. Verify both in real browsers with isolated players.
+  POST from Apple goes to the session API. The registered `/signin/apple/`
+  page just offers directions back to the original tab. It consumes no credentials.
+  Deploy the site template with the SDK and button image paths in the policy
+  before enabling `appleWeb`. Keep that switch off until the native app using
+  Sign in with Apple is in the App Store. Verify both in real browsers with isolated players.
 - **Sign-in methods.** With `social.accountRecovery` on, open this row in Settings
   to copy a usable sign-in address or verify one independent recovery address.
   Manage Apple or Manage Steam checks fresh proof of a remaining method before

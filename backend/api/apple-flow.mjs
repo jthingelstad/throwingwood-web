@@ -47,6 +47,10 @@ export function appleFlow({
     if (!service) unavailable();
     const origin = req.headers?.origin ?? "";
     const platform = origin ? "web" : "app";
+    // The web client has its own rollout. Still allow disposal of previously
+    // issued state. Provider notifications have a separate route.
+    if (origin && operation !== "cancel" && flags.appleWeb !== true)
+      unavailable();
     if (operation === "challenge") {
       const proof = await player(req, msg.intent, msg.account);
       const client = await service.client(platform);

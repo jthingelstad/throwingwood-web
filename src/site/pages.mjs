@@ -462,6 +462,28 @@ export const PAGES = [
     counts: true,
     sources: ["src"],
   },
+  // The Apple JS popup returns its result to the initiating tab. This
+  // registered URL is an inert fallback for a direct visit or interrupted flow.
+  {
+    path: "/signin/apple/",
+    file: "signin/apple/index.html",
+    render: ({ config = {} }) =>
+      page({
+        path: "/signin/apple/",
+        title: `Return to the game · ${SITE_TITLE}`,
+        description: "Continue signing in from the game.",
+        body: `<section class="frame intro">
+  <h1 class="display">Return to the game</h1>
+  <p class="lede">Close this window and return to the tab where you started signing in. If you’re still signed out, try again there.</p>
+</section>`,
+        noindex: true,
+        noReferrer: true,
+        release: config.release?.text,
+      }),
+    noindex: true,
+    analytics: false,
+    sources: ["src/site"],
+  },
   {
     path: "/signin/",
     file: "signin/index.html",

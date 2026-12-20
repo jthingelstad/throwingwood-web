@@ -291,6 +291,7 @@ test("with the game's own host: the game moves to play., the reading pages stay"
   served(`${PLAY}/practice/`, "/practice/index.html");
   served(`${PLAY}/settings/`, "/settings/index.html");
   served(`${PLAY}/signin/`, "/signin/index.html");
+  served(`${PLAY}/signin/apple/`, "/signin/apple/index.html");
   served(`${PLAY}/steam/`, "/steam/index.html");
   served(`${PLAY}/pitchside/stats/`, "/pitchside/stats/index.html");
   served(`${PLAY}/og/abcd2345.png`, "/share/kubb.png");
@@ -619,13 +620,15 @@ test("only /e/ may be framed; every other route keeps DENY and 'none'", async ()
       .replace("frame-ancestors 'none'", "")
       .replace(`form-action 'self' ${NEWSLETTER_ORIGIN}`, "")
       .replaceAll(` ${PLAYDATE_SITE}`, "")
-      .replaceAll(` ${TURNSTILE_ORIGIN}`, ""),
+      .replaceAll(` ${TURNSTILE_ORIGIN}`, "")
+      .replace(` ${APPLE_SCRIPT}`, "")
+      .replace(` ${APPLE_BUTTON}`, ""),
   );
   // Turnstile (the sign-in sheet's check): scripts and frames on the site, never in
   // the embed or /handoff/, which sign nobody in
   assert.match(
     contentSecurityPolicy(),
-    /script-src 'self' 'wasm-unsafe-eval' https:\/\/tinylytics\.app https:\/\/challenges\.cloudflare\.com;/,
+    /script-src 'self' 'wasm-unsafe-eval' https:\/\/tinylytics\.app https:\/\/challenges\.cloudflare\.com /,
   );
   for (const p of [embedSecurityPolicy(), handoffSecurityPolicy()])
     assert.ok(!p.includes(TURNSTILE_ORIGIN), p);
@@ -1873,8 +1876,19 @@ test("the app banner: the game's on /, /ios/ and /rules/, Pitchside's on /pitchs
   );
 });
 
+test("Apple return URL is a private fallback with no code exchange or trackers", () => {
+  const entry = PAGES.find((p) => p.path === "/signin/apple/");
+  const html = entry.render({ tinylytics: true });
+  assert.equal(entry.file, "signin/apple/index.html");
+  assert.ok(entry.noindex);
+  assert.match(html, /Return to the game/);
+  assert.match(html, /name="referrer" content="no-referrer"/);
+  assert.doesNotMatch(html, /<script|<form|tinylytics|appleid\.|\/api\//i);
+});
+
 test("Apple sign-in only adds the SDK and button image to the site policy", () => {
   const on = contentSecurityPolicy(undefined, { apple: true });
+  assert.equal(contentSecurityPolicy(), on);
   const off = contentSecurityPolicy(undefined, { apple: false });
   assert.equal(
     on.replace(" " + APPLE_BUTTON, "").replace(" " + APPLE_SCRIPT, ""),

@@ -893,6 +893,11 @@ The direct email link also invalidates both reservations.
 These POSTs are gated independently by the server's switches in
 `src/site/versions.mjs`. The public flags start off. Keep the account cookie
 on all calls, use JSON and keep codes, proofs and tokens out of URLs and logs.
+Browser requests (with Origin) also require `appleWeb`, including the later
+steps of an existing flow. Cancellation and server notifications stay open.
+The native flow verifies the app audience independently. The web uses the
+Apple JS popup with the exact HTTPS return URL on the play host at
+`/signin/apple/`. That static page never consumes an authorization response.
 
 1. `account/apple/challenge` takes `{ intent: "sign-in" }` when signed out, or
    `{ intent: "link", account }` after fresh email proof. The answer has
