@@ -91,6 +91,10 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
     return answer;
   };
   return {
+    apple(operation, body) {
+      const result = call("account/apple/" + operation, { body });
+      return operation === "create" ? result.then(signedIn) : result;
+    },
     startRecovery(account, email) {
       return call("account/recovery/start", { body: { account, email } });
     },

@@ -807,3 +807,166 @@ browserTest(
     }
   },
 );
+
+browserTest(
+  "Apple popup keeps the player and TV request, with explicit linking and creation",
+  async (t) => {
+    const exchanges = [];
+    const appleService = {
+      async client(platform) {
+        assert.equal(platform, "web");
+        return {
+          audience: "test.web",
+          redirectUri: "https://play.example.test/signin/apple/",
+        };
+      },
+      async exchange(flow, msg) {
+        assert.equal(msg.identityToken, flow.nonce);
+        exchanges.push(msg.code);
+        const now = Math.floor(Date.now() / 1000);
+        return {
+          issuer: "https://appleid.apple.com",
+          subject: msg.code,
+          verifiedEmail: msg.code + "@example.test",
+          verifiedAt: now,
+          issuedAt: now,
+        };
+      },
+      seal: async (value) => JSON.stringify(value),
+      open: async (value) => JSON.parse(value),
+    };
+    const local = await startPitchServer({ badges: true, appleService });
+    t.after(() => local.close());
+    const site = await serve({ api: local.httpUrl });
+    t.after(() => site.close());
+    const flags =
+      "?social=accounts,appleSignIn,appleCreate,appleLink&nohowto=1";
+    for (const size of ["portrait", "desktop"]) {
+      const ctx = await site.browser.newContext({ ...VIEWPORTS[size] });
+      t.after(() => ctx.close());
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      page.on("console", (m) => {
+        if (m.type() === "error" && !signedOutAsk(m)) errors.push(m.text());
+      });
+      await fakeCloudflare(page);
+      await ctx.route("http://127.0.0.1:8797/open", (route) =>
+        route.continue({ url: local.httpUrl + "/open" }),
+      );
+      await ctx.route("https://appleid.cdn-apple.com/**", (route) => {
+        if (route.request().resourceType() === "image")
+          return route.fulfill({
+            contentType: "image/svg+xml",
+            body: '<svg xmlns="http://www.w3.org/2000/svg" width="260" height="44"><text x="130" y="28" fill="white" text-anchor="middle" font-family="sans-serif" font-size="18">Continue with Apple</text></svg>',
+          });
+        return route.fulfill({
+          contentType: "text/javascript",
+          body: `
+        window.AppleID={auth:{
+          init(config){window.popup=config;},
+          async signIn(){
+            const {state,nonce}=window.popup;
+            if(window.mode==="blocked")throw {error:"popup_blocked"};
+            if(window.mode==="cancel")throw {error:"user_cancelled_authorize"};
+            return {authorization:{state:window.mode==="wrong"?"wrong":state,id_token:nonce,code:window.mode||"${size}"}};
+          }
+        }};`,
+        });
+      });
+      const call = async (path, data, method = data ? "POST" : "GET") => {
+        const r = await page.request.fetch(site.base + "/api/account" + path, {
+          data,
+          method,
+        });
+        assert.ok(r.ok(), path + " " + r.status());
+        return r.status() === 204 ? null : r.json();
+      };
+      const click = (test) => page.click("[data-test=" + test + "]");
+      const play = async () => {
+        await page.goto(site.base + "/play/" + flags);
+        await page.waitForSelector("body[data-ready='1']");
+      };
+      await play();
+      await click("home-signin");
+      const before = exchanges.length;
+      for (const mode of ["blocked", "cancel", "wrong"]) {
+        await page.evaluate((mode) => (window.mode = mode), mode);
+        await click("apple-start");
+        await click("apple-retry");
+      }
+      assert.equal(exchanges.length, before);
+      await page.evaluate(() => (window.mode = null));
+      await click("apple-start");
+      await page.waitForSelector("[data-test=apple-create]");
+      const config = await page.evaluate(() => window.popup);
+      assert.equal(config.usePopup, true);
+      assert.equal(config.scope, "email");
+      assert.equal(config.clientId, "test.web");
+      assert.ok(config.nonce && config.state && !config.verifier);
+      await click("apple-existing");
+      assert.ok(await page.isEnabled("[data-test=signin-email]"));
+      await click("signin-back");
+      const email = size + "-original@example.test";
+      await call("/start", { email, turnstile: "good" });
+      const code = /code: (\d{3} \d{3})/
+        .exec(local.mails.at(-1).text)[1]
+        .replace(" ", "");
+      const {
+        account: { id, tag },
+      } = await call("/verify", { email, code });
+      await call(
+        "/card",
+        { name: "Marta Lund", king: "mars-kubb", city: null },
+        "PUT",
+      );
+      await play();
+      await openAccountSettings(page);
+      await click("account-methods");
+      await click("link-apple");
+      await click("apple-start");
+      await page.waitForSelector("[data-test=apple-link]");
+      assert.ok(
+        (await page.textContent("[data-test=apple-access]")).includes(tag),
+      );
+      await click("apple-cancel");
+      assert.equal((await call("")).account.linked, undefined);
+      await click("apple-start");
+      await click("apple-link");
+      await page.getByText("Apple linked.").waitFor();
+      assert.deepEqual((await call("")).account.linked, ["apple"]);
+      await page.keyboard.press("Escape");
+      await click("account-signout");
+      await page.waitForSelector("[data-test=home-signin]");
+      await play();
+      await click("home-signin");
+      await click("apple-start");
+      await page.waitForSelector("[data-test=home-account-card]");
+      assert.equal((await call("")).account.id, id);
+      assert.equal(await count(page, "card-editor"), 0);
+      await openAccountSettings(page);
+      await click("account-signout");
+      await page.waitForSelector("[data-test=home-signin]");
+      await page.goto(site.base + "/tv/" + flags + "#K7QM3RXT");
+      await click("tv-page-signin");
+      await click("apple-start");
+      await page.waitForSelector("[data-test=tv-page-go]");
+      assert.equal(
+        await page.textContent("[data-test=tv-page-shown]"),
+        "K7QM 3RXT",
+      );
+      assert.equal((await call("")).account.id, id);
+      await call("/signout", {});
+      await page.evaluate(() => localStorage.clear());
+      await play();
+      await click("home-signin");
+      await page.evaluate((value) => (window.mode = value), size + "-new");
+      await click("apple-start");
+      await click("apple-create");
+      await page.waitForSelector("[data-test=card-editor]");
+      assert.notEqual((await call("")).account.id, id);
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
+  },
+);

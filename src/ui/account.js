@@ -20,6 +20,8 @@
 // else typed here reaches another player.
 import { h, button } from "./dom.js";
 import { offerPlayer } from "./new-player.jsx";
+import { AppleAccess } from "./apple-access.jsx";
+import { mount } from "./preact/bridge.js";
 import { nameBuilder } from "./name-row.js";
 import { typedNameField, TYPED_WORDS } from "./typed-name.js";
 import { socialOn } from "../net/social.js";
@@ -181,8 +183,10 @@ export function openSignIn(
     "aria-label": T.sheetTitle,
   });
   let widget = null;
+  let unmountApple = null;
   const ov = overlay(root, body, {
     onClose: () => {
+      unmountApple?.();
       widget?.remove();
       onClose?.();
     },
@@ -191,6 +195,7 @@ export function openSignIn(
 
   function askEmail(value) {
     let token = null;
+    let appleBusy = false;
     const email = h("input.account-field", {
       type: "email",
       autocomplete: "email",
@@ -213,10 +218,12 @@ export function openSignIn(
       disabled: true,
     });
     const update = () => {
-      send.disabled = !canSend({
-        email: email.value,
-        turnstile: token,
-      });
+      send.disabled =
+        appleBusy ||
+        !canSend({
+          email: email.value,
+          turnstile: token,
+        });
       send.classList.toggle("go", !send.disabled);
     };
     email.addEventListener("input", update);
@@ -243,6 +250,31 @@ export function openSignIn(
         send,
       ),
     );
+    if (socialOn("appleSignIn")) {
+      const host = h("div.apple-host");
+      email.removeAttribute("data-first");
+      host.tabIndex = -1;
+      host.setAttribute("data-first", "");
+      body.firstChild.after(host);
+      unmountApple = mount(
+        AppleAccess,
+        {
+          api,
+          onBusy: (busy) => {
+            appleBusy = busy;
+            body.classList.toggle("apple-busy", busy);
+            email.disabled = news.input.disabled = busy;
+            update();
+          },
+          onEmail: () => email.focus(),
+          onSignedIn: (account) => {
+            ov.close();
+            onSignedIn?.(account);
+          },
+        },
+        host,
+      );
+    }
     widget?.remove();
     widget = null;
     if (turnstile?.sitekey && turnstile?.script)
@@ -269,6 +301,8 @@ export function openSignIn(
     async function go() {
       if (sending || send.disabled) return;
       sending = true;
+      const host = body.querySelector(".apple-host");
+      if (host) host.inert = true;
       send.disabled = true;
       said.textContent = "Sending...";
       const address = email.value.trim();
@@ -278,10 +312,14 @@ export function openSignIn(
           turnstile: token,
           newsletter: news.input.checked,
         });
+        if (!body.isConnected) return;
+        unmountApple?.();
+        unmountApple = null;
         widget?.remove();
         widget = null;
         askCode(address);
       } catch (err) {
+        if (host) host.inert = false;
         said.textContent = accountWords(err);
         token = null;
         widget?.reset();
@@ -974,6 +1012,17 @@ export function accountModel({
     badgeList,
     sceneNames,
     signIn,
+    appleApi: api,
+    async appleLinked(id) {
+      const updated = await api.me();
+      if (
+        account?.id !== id ||
+        updated?.id !== id ||
+        !updated.linked?.includes("apple")
+      )
+        throw new Error("Player changed");
+      set(updated);
+    },
     // the card editor; first: a first sign-in's card (the SignIn board's step 3)
     editCard: (first = false) => editCard(first),
     signOut: () => signOut(false),

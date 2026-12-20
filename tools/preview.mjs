@@ -49,7 +49,7 @@ const CONNECT = [
   "http://127.0.0.1:*",
   "http://localhost:*",
 ];
-const CSP = contentSecurityPolicy(CONNECT);
+const CSP = contentSecurityPolicy(CONNECT, { apple: true });
 // /e/<code> is the one route any site may frame, as on the distribution.
 const EMBED_CSP = embedSecurityPolicy(CONNECT);
 // Additional policy for an offline build. The browser enforces both, including

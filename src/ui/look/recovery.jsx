@@ -8,6 +8,8 @@ import {
   validEmail,
 } from "../../net/account.js";
 import { BigButton, Card } from "./parts.jsx";
+import { AppleAccess } from "../apple-access.jsx";
+import { socialOn } from "../../net/social.js";
 
 const methods = { apple: "Apple", steam: "Steam" };
 const errors = {
@@ -46,6 +48,7 @@ export function Recovery({ model, account: a, onClose }) {
   const [busy, setBusy] = useState(false);
   const [said, say] = useState("");
   const method = methods[step];
+  const recovery = socialOn("accountRecovery");
   const name = a.card?.name ?? "your player";
   const player = a.tag ? name + " " + a.tag : name;
 
@@ -108,13 +111,15 @@ export function Recovery({ model, account: a, onClose }) {
   }
 
   const title =
-    step === "methods"
-      ? "Sign-in methods"
-      : method
-        ? "Disconnect " + method + "?"
-        : step === "code"
-          ? "Check your email"
-          : "Recovery email";
+    step === "link"
+      ? "Link Apple"
+      : step === "methods"
+        ? "Sign-in methods"
+        : method
+          ? "Disconnect " + method + "?"
+          : step === "code"
+            ? "Check your email"
+            : "Recovery email";
   const disabled =
     busy ||
     (step === "email" &&
@@ -123,9 +128,36 @@ export function Recovery({ model, account: a, onClose }) {
   return (
     <Card title={title} test="account-recovery" onClose={busy ? null : onClose}>
       <div class="lk-recovery">
-        {step === "methods" ? (
+        {step === "link" ? (
+          <>
+            <AppleAccess
+              api={model.appleApi}
+              account={a}
+              onLinked={async () => {
+                await model.appleLinked(a.id);
+                show("methods", "Apple linked.");
+              }}
+            />
+            <BigButton
+              kind="plain"
+              test="apple-back"
+              onClick={() => show("methods")}
+            >
+              Back
+            </BigButton>
+          </>
+        ) : step === "methods" ? (
           <>
             <p>{player}</p>
+            {socialOn("appleLink") && !a.linked?.includes("apple") ? (
+              <BigButton
+                test="link-apple"
+                disabled={busy}
+                onClick={() => show("link")}
+              >
+                Link Apple
+              </BigButton>
+            ) : null}
             {a.emailDisabled ? (
               <p>Email forwarding is off for this player.</p>
             ) : (
@@ -137,7 +169,7 @@ export function Recovery({ model, account: a, onClose }) {
                 email={a.recoveryEmail}
                 onCopy={copy}
               />
-            ) : (
+            ) : recovery ? (
               <>
                 <p>
                   Keep a way back to this player if you lose access to your
@@ -151,10 +183,10 @@ export function Recovery({ model, account: a, onClose }) {
                   Add recovery email
                 </BigButton>
               </>
-            )}
+            ) : null}
             {a.appleInactive ? <p>Apple sign-in is paused.</p> : null}
             {Object.entries(methods).map(([key, label]) =>
-              a.linked?.includes(key) ? (
+              recovery && a.linked?.includes(key) ? (
                 <BigButton
                   key={key}
                   kind="plain"

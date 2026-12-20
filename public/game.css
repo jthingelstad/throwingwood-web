@@ -10974,3 +10974,40 @@ button.lb-row {
 [data-step-index="3"] .howto-buttons::before {
   content: var(--key-aim) "  AIM  ·  " var(--key-stand) "  STAND";
 }
+
+/* Apple supplies the button artwork. Keep its size in both account sheets. */
+.apple-access {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+  margin-block: 10px;
+}
+.apple-busy .apple-host ~ :not(.card-foot),
+.apple-busy [data-test="signin-send"] {
+  display: none;
+}
+.apple-access p {
+  margin: 0;
+  line-height: 1.35;
+}
+.apple-button {
+  width: min(260px, 100%);
+  padding: 0;
+  border: 0;
+  background: black;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.apple-button img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.apple-action {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 18px;
+}

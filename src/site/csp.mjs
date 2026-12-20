@@ -15,6 +15,8 @@ import {
   TURNSTILE_ORIGIN,
   httpOrigin,
 } from "./site.mjs";
+import { APPLE_SCRIPT, APPLE_BUTTON } from "../net/apple.js";
+import { SOCIAL } from "./versions.mjs";
 
 export const PITCH_ORIGINS = [new URL(PITCH_URL).origin, httpOrigin(PITCH_URL)];
 
@@ -67,15 +69,17 @@ export function contentSecurityPolicy(
     formAction = FORM_SITE,
     mediaSites = [PLAYDATE_SITE],
     checks = TURNSTILE,
+    apple = SOCIAL.appleSignIn || SOCIAL.appleLink,
   } = {},
 ) {
   const media = mediaSites.map((site) => ` ${site}`).join("");
   const check = checks.map((site) => ` ${site}`).join("");
+  const allowApple = apple && checks.includes(TURNSTILE_ORIGIN);
   return [
     "default-src 'self'",
-    `script-src 'self' 'wasm-unsafe-eval' https://tinylytics.app${check}`,
+    `script-src 'self' 'wasm-unsafe-eval' https://tinylytics.app${check}${allowApple ? " " + APPLE_SCRIPT : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: https://avatars.micro.blog https://tinylytics.app${media}`,
+    `img-src 'self' data: blob: https://avatars.micro.blog https://tinylytics.app${media}${allowApple ? " " + APPLE_BUTTON : ""}`,
     "font-src 'self'",
     `connect-src ${connect.join(" ")}`,
     `media-src 'self' data: blob:${media}`,
