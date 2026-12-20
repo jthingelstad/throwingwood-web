@@ -242,7 +242,7 @@ const SCENARIOS = [
       await r.join("alice");
       await r.join("bob");
       await r.drop("bob");
-      await r.join("bob", { v: 0 });
+      await r.join("bob");
     },
   },
   {
@@ -503,6 +503,8 @@ const SCENARIOS = [
     },
     play: async (r) => {
       await r.join("alice");
+      // each write as soon as the last is answered, as a client that waits for its
+      // answers does: the burst of 12 is spent well inside the rate's 250 ms
       const sock = r.socks.get("alice");
       for (let i = 0; i < 13; i++) {
         const frame = {
@@ -519,6 +521,8 @@ const SCENARIOS = [
           frame,
         });
         sock.send(frame);
+        const answer = await sock.next((f) => f.id === frame.id);
+        r.frames.push({ conn: "alice", dir: "server->client", frame: answer });
       }
       await r.quiet();
     },
