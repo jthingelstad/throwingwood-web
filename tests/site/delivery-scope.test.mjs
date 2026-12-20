@@ -95,6 +95,7 @@ test("both endpoints must converge and a failed installer is never green", async
 });
 
 test("content publication leaves the client, pages and release markers alone", async () => {
+  assert.equal(scope(["public/art/badges/winner-club-128.png"]), "full");
   const { media, lists, compatible, checkPitch } =
     await import("../../tools/catalog-release.mjs");
   assert.equal(
