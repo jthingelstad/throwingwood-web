@@ -31,6 +31,7 @@ import { cardLine, openPlayerSheet } from "../ui/player-sheet.js";
 import { openPlayer } from "../ui/you.js";
 import { accountApi } from "./account.js";
 import { openPitchCard } from "../ui/pitch-card.js";
+import { webPush } from "./web-push.js";
 import { kingChoices } from "../ui/king-picker.js";
 import { AimSender, AimBuffer, aimTune } from "./aim.js";
 import {
@@ -627,6 +628,8 @@ export class Pitch {
             mute: (id, on) => this.setMuted(id, on),
             // the head's picture: the pitch's card (src/ui/pitch-card.js)
             pitchCard: () => this.openCard(),
+            // FOLLOW in the head (Follow a pitch)
+            follow: () => this.toggleFollow(),
             root: () => this.ui,
             moveSeat: (id, side, index, how) =>
               this.moveSeat(id, side, index, how),
@@ -765,6 +768,9 @@ export class Pitch {
           : "pitch_joined",
     );
     if (this.mode === "lobby") counter().screen("/online/lobby");
+    // opened from a Follow a pitch notification (src/sw/service-worker.js adds
+    // ?from=push): counted once, and the address made plain again
+    this.countPushOpened();
     // the host who made this pitch goes straight to the lobby
     if (this.welcoming && room.isHost() && fresh) this.endWelcome();
     // the host's own options go in on a new pitch, and OPEN from the web game's page
@@ -1410,7 +1416,96 @@ export class Pitch {
             ? (this.pinDigits ?? null)
             : null,
       maker: rec?.maker?.name ?? null,
+      // FOLLOW: null when not offered (a guest, a Quick Pitch, a house pitch, a faded
+      // one, your own), else whether you follow it
+      following:
+        this.signedIn &&
+        !house &&
+        !quick &&
+        rec &&
+        rec.faded == null &&
+        !rec.mine
+          ? (this.following ?? null)
+          : null,
+      followBusy: !!this.followBusy,
+      followSaid: this.followSaid ?? "",
     };
+  }
+
+  // FOLLOW / FOLLOWING in the lobby's head (Jamie, 2026-12-19: "I could not see any way
+  // in the game to 'follow' a pitch and get a push notification when a player comes to
+  // the pitch"). Following asks this browser for notifications from the same tap
+  // (src/net/web-push.js) and says what came of it; unfollowing leaves the browser's
+  // subscription alone (other pitches may be followed).
+  async toggleFollow() {
+    if (!this.finding || this.following == null || this.followBusy) return;
+    const on = !this.following;
+    this.followBusy = true;
+    this.followSaid = "";
+    this.renderLobby();
+    const T = LOBBY_TEXT;
+    try {
+      // the permission is asked first, while the tap still counts
+      const asked = on
+        ? webPush({
+            base: this.accountUrl,
+            ...(this.fetch ? { fetch: this.fetch } : {}),
+          }).enable()
+        : null;
+      if (on) await this.finding.watch(this.code);
+      else await this.finding.unwatch(this.code);
+      this.following = on;
+      if (on) counter().action("pitch_followed");
+      const push = on ? await asked : null;
+      this.followSaid = !on
+        ? T.unfollowed
+        : push === "on"
+          ? T.followOn
+          : push === "denied"
+            ? T.followDenied
+            : push === "unsupported"
+              ? T.followNoPush
+              : T.followQuiet;
+    } catch (err) {
+      this.followSaid =
+        err?.code === "too-many" ? T.followTooMany : T.followFailed;
+    } finally {
+      this.followBusy = false;
+      this.renderLobby();
+    }
+  }
+
+  countPushOpened() {
+    const loc = globalThis.location;
+    if (this.pushCounted || !loc) return;
+    const url = new URL(loc.href);
+    if (url.searchParams.get("from") !== "push") return;
+    this.pushCounted = true;
+    counter().action("push_opened");
+    url.searchParams.delete("from");
+    try {
+      globalThis.history?.replaceState(
+        globalThis.history.state,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    } catch {
+      // the address keeps it: nothing reads it again
+    }
+  }
+
+  // Whether the signed-in player follows this pitch (GET account/watch), for FOLLOW.
+  async loadFollowing() {
+    if (!this.signedIn || !this.finding?.watching) {
+      this.following = null;
+      return;
+    }
+    try {
+      const list = await this.finding.watching();
+      this.following = list.some((w) => w.code === this.code);
+    } catch {
+      this.following = null;
+    }
   }
 
   // ---------- the owner's scene (3.0, server 32) ----------
@@ -1433,6 +1528,8 @@ export class Pitch {
     }
     if (ask !== this.ownedAsk) return;
     this.record = rec && typeof rec === "object" ? rec : null;
+    await this.loadFollowing();
+    if (ask !== this.ownedAsk) return;
     this.owned =
       rec?.mine === true &&
       !rec.quick &&

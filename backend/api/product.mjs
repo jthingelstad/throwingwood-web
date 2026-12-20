@@ -167,14 +167,20 @@ export const PRODUCT_FIELDS = Object.freeze({
   "tag-lookup": { kind: oneOf(["player", "pitch", "game", "none"]) },
   // a pitch was watched, or no longer (`PUT` or `DELETE account/watch/<code>`)
   watch: { on: flag },
-  // people came to a watched pitch's lobby (a `lobby` push): its watchers, how many were
-  // pushed, the devices Apple took and the tokens it said are gone
+  // a player came to a followed pitch's lobby (a `lobby` push): its followers, how many
+  // were pushed, the pushes the services took (all, then Apple's, Android's and the
+  // browsers') and the tokens they said are gone. Counts of pushes, never who.
   "watch-push": {
     watchers: count(1000),
     pushed: count(1000),
     devices: count(10_000),
     gone: count(10_000),
+    apple: count(10_000),
+    android: count(10_000),
+    web: count(10_000),
   },
+  // a device was registered for pushes, or taken off (`PUT` or `DELETE account/device`)
+  device: { platform: oneOf(["ios", "android", "web"]), on: flag },
   // an emote was bought, or asked for (`POST account/emotes/buy`, Throwing Wood 3.0): its
   // tier (`flags` for a flag), which emote (a catalog id, never who) and what came of it
   "emote-buy": {

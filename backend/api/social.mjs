@@ -46,6 +46,7 @@ import {
   tagOf,
 } from "./tags.mjs";
 import { resultOfKept } from "./kept.mjs";
+import { pushEndpoint, subscriptionKeys } from "./webpush.mjs";
 import { gameLine, watchedOf } from "./push.mjs";
 import {
   ACCT,
@@ -209,14 +210,24 @@ export function pitchNameValid(names, text) {
 
 const LEVELS = { beginner: "Beginner", club: "Club", pro: "Pro" };
 
-// What a watcher's phone says: the pitch's name and how many players are on it, never
-// who. "2 players on Driftwood Cove (Club). Tap to join."
-export function pushText({ people, name = null, level = null }) {
-  const who = `${people} ${people === 1 ? "player" : "players"}`;
-  const where = name ? name : "a pitch you watch";
+// What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
+// the pitch") it names the player who came, when the pitch server says (`who`, its
+// lobby's name for them), else how many players are on, as before:
+//   "Epic Hickory is on Driftwood Cove (Club). Tap to join."
+//   "Epic Hickory came to Driftwood Cove (Club), 3 players on. Tap to join."
+//   "2 players on Driftwood Cove (Club). Tap to join."
+export function pushText({ people, name = null, level = null, who = null }) {
+  const where = name ? name : "a pitch you follow";
   const lv = LEVELS[level] ? ` (${LEVELS[level]})` : "";
-  return `${who} on ${where}${lv}. Tap to join.`;
+  const count = `${people} ${people === 1 ? "player" : "players"}`;
+  if (who && people > 1)
+    return `${who} came to ${where}${lv}, ${count} on. Tap to join.`;
+  if (who) return `${who} is on ${where}${lv}. Tap to join.`;
+  return `${count} on ${where}${lv}. Tap to join.`;
 }
+
+// The title a browser shows above it (Web Push; the apps show their own name).
+export const PUSH_TITLE = "Kubb: Throwing Wood";
 
 // The signed-in accounts a `keep` push names as having played: the seat accounts of
 // protocol revision 3 (PROTOCOL.md section 3b), `body.accounts` as push.mjs's
@@ -442,7 +453,7 @@ export function serverRecord(row, now, fadeMs, tag = null) {
 // An APNs device token: hex, as the device gives it (Apple says not to rely on its
 // length, which is 64 today).
 const TOKEN = /^[0-9a-f]{64,200}$/;
-const PLATFORMS = ["ios", "android"];
+const PLATFORMS = ["ios", "android", "web"];
 
 const fail = (code, message, status) => {
   throw new ApiError(code, message, status);
@@ -484,6 +495,8 @@ export function socialRoute(path) {
     return { name: "account/games", methods: ["GET"] };
   if (path === "/account/device")
     return { name: "account/device", methods: ["PUT", "DELETE"] };
+  if (path === "/account/device/web-key")
+    return { name: "account/device/web-key", methods: ["GET"] };
   let m = /^\/account\/watch\/([^/]+)$/.exec(path);
   if (m) return { name: "account/watch/pitch", methods: ["PUT", "DELETE"] };
   m = /^\/pitch\/([^/]+)\/place$/.exec(path);
@@ -543,6 +556,8 @@ export function createSocial({
   // /live row, or null; none at all without the production push secret
   live = async () => null,
   listLimits = LIST_LIMITS,
+  // Web Push's public key (webpush.mjs publicKey), or null: notifications are off
+  webPushKey = async () => null,
 }) {
   const seconds = () => Math.floor(now() / 1000);
   const madeBy = (id) => made(id).catch(() => {});
@@ -1646,6 +1661,8 @@ export function createSocial({
 
   // ---------- devices ----------
 
+  // A device's token: an Apple token in hex, an FCM registration token, or a browser
+  // subscription's endpoint (Web Push, 2026-12-19) on a known push service.
   const tokenOf = (msg) => {
     if (msg.platform === "android") {
       if (
@@ -1655,23 +1672,39 @@ export function createSocial({
         fail("bad-token", "Invalid device token.");
       return msg.token;
     }
+    if (msg.platform === "web") {
+      const url = pushEndpoint(msg.token);
+      if (!url) fail("bad-token", "That is not a push subscription.");
+      return url.href;
+    }
     const t = typeof msg.token === "string" ? msg.token.toLowerCase() : "";
     if (!TOKEN.test(t)) fail("bad-token", "That is not a device token.");
     return t;
   };
+  // the key a token is kept under: the platform's prefix keeps one platform's tokens
+  // from ever meeting another's
+  const deviceHash = (msg, token) =>
+    kit.hash(
+      "device",
+      msg.platform === "android"
+        ? "android:" + token
+        : msg.platform === "web"
+          ? "web:" + token
+          : token,
+    );
 
   async function putDevice(req, msg) {
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
-    const token = tokenOf(msg);
     if (!PLATFORMS.includes(msg.platform))
       fail("bad-platform", "Unknown notification platform.");
+    const token = tokenOf(msg);
+    const keys = msg.platform === "web" ? subscriptionKeys(msg.keys) : null;
+    if (msg.platform === "web" && !keys)
+      fail("bad-token", "A push subscription needs its keys.");
     if (msg.sandbox !== undefined && typeof msg.sandbox !== "boolean")
       fail("bad-message", "`sandbox` must be true or false.");
-    const th = kit.hash(
-      "device",
-      msg.platform === "android" ? "android:" + token : token,
-    );
+    const th = deviceHash(msg, token);
     // one account a device: a token another account had (signed out there, signed in
     // here) is that account's no longer
     const owner = await store.get(`device#${th}`, "acct");
@@ -1700,6 +1733,7 @@ export function createSocial({
             token,
             platform: msg.platform,
             sandbox: msg.sandbox === true,
+            ...(keys ? { p256dh: keys.p256dh, auth: keys.auth } : {}),
             at: now(),
           },
         },
@@ -1710,7 +1744,19 @@ export function createSocial({
       ]))
     )
       fail("unavailable", "Try again later.", 503);
+    did("device", { platform: msg.platform, on: true });
     return empty(204);
+  }
+
+  // GET account/device/web-key: the key a browser subscribes with (VAPID's public key),
+  // or 503 push-off while the key pair is not made. Needs no session: it is public.
+  async function webKey() {
+    const key = await webPushKey().catch((error) => {
+      kit.failed("web push key", error);
+      return null;
+    });
+    if (!key) fail("push-off", "Notifications are not on yet.", 503);
+    return json(200, { key });
   }
 
   async function dropOwner(th, id) {
@@ -1721,12 +1767,12 @@ export function createSocial({
 
   async function delDevice(req, msg) {
     const { id } = await kit.signedIn(req);
-    const th = kit.hash(
-      "device",
-      (msg.platform === "android" ? "android:" : "") + tokenOf(msg),
-    );
+    if (msg.platform !== undefined && !PLATFORMS.includes(msg.platform))
+      fail("bad-platform", "Unknown notification platform.");
+    const th = deviceHash(msg, tokenOf(msg));
     await store.del(`acct#${id}`, `device#${th}`);
     await dropOwner(th, id);
+    did("device", { platform: msg.platform ?? "ios", on: false });
     return empty(204);
   }
 
@@ -2455,6 +2501,7 @@ export function createSocial({
     if (route.name === "account/pitches") return myPitches(req);
     if (route.name === "account/watch") return listWatch(req);
     if (route.name === "account/games") return myGames(req);
+    if (route.name === "account/device/web-key") return webKey();
     if (route.name === "account/device")
       return req.method === "PUT" ? putDevice(req, msg) : delDevice(req, msg);
     const code = codeIn(path);
@@ -2494,8 +2541,9 @@ export function createSocial({
 export function createWatch({
   store,
   pitches = null,
-  fcm = null,
-  apns = null, // apnsSender (accounts-services.mjs), or null: no pushes go
+  fcm = null, // fcmSender (fcm.mjs), or null: no Android pushes go
+  apns = null, // apnsSender (accounts-services.mjs), or null: no Apple pushes go
+  web = null, // webPushSender (webpush.mjs), or null: no browser pushes go
   limits = SOCIAL_LIMITS,
   now = Date.now,
   log = () => {},
@@ -2504,18 +2552,32 @@ export function createWatch({
   const seconds = () => Math.floor(now() / 1000);
   const failed = (where, error) => log(errorLine(where, error));
   const tags = createTags({ store, now });
+  // each platform's sender and the name its failures are logged under
+  const SENDERS = {
+    ios: ["apns", apns],
+    android: ["fcm", fcm],
+    web: ["web-push", web],
+  };
 
-  // People came to a pitch's lobby: each watcher not on it, not pushed about this pitch
-  // in the last hour, gets one push on each of their devices. A token Apple says is no
-  // longer good goes. Answers what it did, for the push log: counts only.
-  async function lobby({ pitch, people, accounts = [] }) {
+  // A player came to a pitch's lobby: each follower not on it, not pushed about this
+  // pitch in the last hour, gets one push on each of their devices. A token its service
+  // says is no longer good goes. Answers what it did, for the push log: counts only.
+  async function lobby({ pitch, people, accounts = [], who = null }) {
     const rows = await groups(store, `pitch#${pitch}`, "watcher#", "place");
     const watchers = rows
       .filter((r) => r.sk.startsWith("watcher#"))
       .sort((a, b) => a.at - b.at)
       .slice(0, limits.watchersPerJoin);
-    const out = { watchers: watchers.length, pushed: 0, devices: 0, gone: 0 };
-    if (!watchers.length || (!apns && !fcm)) return out;
+    const out = {
+      watchers: watchers.length,
+      pushed: 0,
+      devices: 0,
+      gone: 0,
+      apple: 0,
+      android: 0,
+      web: 0,
+    };
+    if (!watchers.length || (!apns && !fcm && !web)) return out;
     const on = new Set(accounts);
     const place = rows.find((r) => r.sk === "place") ?? null;
     let level = null;
@@ -2528,6 +2590,7 @@ export function createWatch({
       people,
       name: shownPitchName(place?.name) ?? place?.tag ?? null,
       level,
+      who,
     });
     const t = seconds();
     for (const w of watchers) {
@@ -2539,29 +2602,35 @@ export function createWatch({
       const follow = await store.get(`acct#${id}`, `watch#${pitch}`);
       if (!follow || follow.auto === true || (await closed(store, id)))
         continue;
+      const devices = (await store.query(`acct#${id}`, "device#")).filter(
+        (r) => r.sk.startsWith("device#") && SENDERS[r.platform ?? "ios"]?.[1],
+      );
+      // nothing to push to: the hour is not spent, so a device added later is pushed
+      if (!devices.length) continue;
       if (!(await store.claim(w.pk, w.sk, "pushed", t - limits.watchGap, t)))
         continue;
       out.pushed++;
-      const devices = (await store.query(`acct#${id}`, "device#")).filter((r) =>
-        r.sk.startsWith("device#"),
-      );
       for (const d of devices) {
+        const platform = d.platform ?? "ios";
+        const [where, sender] = SENDERS[platform];
         let res;
         try {
-          const sender = d.platform === "android" ? fcm : apns;
-          if (!sender) continue;
           res = await sender.send({
             token: d.token,
             sandbox: d.sandbox === true,
+            keys: { p256dh: d.p256dh, auth: d.auth },
+            title: PUSH_TITLE,
             text,
             pitch,
           });
         } catch (error) {
-          failed(d.platform === "android" ? "fcm" : "apns", error);
+          failed(where, error);
           continue;
         }
-        if (res.ok) out.devices++;
-        else if (res.gone) {
+        if (res.ok) {
+          out.devices++;
+          out[platform === "ios" ? "apple" : platform]++;
+        } else if (res.gone) {
           out.gone++;
           await store.atomic([
             { pk: d.pk, sk: d.sk, remove: true, equals: { at: d.at } },
@@ -2570,18 +2639,13 @@ export function createWatch({
         } else
           log({
             event: "error",
-            error: d.platform === "android" ? "fcm" : "apns",
+            error: where,
             status: res.status,
             reason: res.reason,
           });
       }
     }
-    did("watch-push", {
-      watchers: out.watchers,
-      pushed: out.pushed,
-      devices: out.devices,
-      gone: out.gone,
-    });
+    did("watch-push", out);
     return out;
   }
 

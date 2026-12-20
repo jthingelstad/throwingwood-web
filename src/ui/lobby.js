@@ -187,6 +187,7 @@ export class Lobby {
         close();
         this.games.open();
       },
+      follow: () => hk.follow?.(),
       pitchCard: () => {
         const s = hk.pitchCard?.();
         if (s) {
@@ -280,7 +281,8 @@ export class Lobby {
 
   // ---------- what Pitch tells it ----------
 
-  // head: { mode, pin, quick, house, card, signedIn, pinCode, maker }
+  // head: { mode, pin, quick, house, card, signedIn, pinCode, maker, following,
+  //   followBusy, followSaid }
   setHead(head) {
     this.head = head ?? {};
     this.draw();
@@ -630,6 +632,9 @@ export class Lobby {
       pinCode: hd.pinCode ?? null,
       maker: hd.maker ?? null,
       cardOn: !!hd.card,
+      following: hd.following ?? null,
+      followBusy: !!hd.followBusy,
+      followSaid: hd.followSaid ?? "",
       ownScene: !!this.ownScene && !!this.sceneChoices,
       sceneName: sceneName(scene),
       statusText: status,

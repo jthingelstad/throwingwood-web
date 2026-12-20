@@ -26,6 +26,7 @@
 // turnstile, slow-down, expired, bad-code, signed-out, bad-name, bad-king, bad-city,
 // accounts-off, or the network's own (timeout, closed, unavailable).
 import { apiCall, ApiError } from "./api.js";
+import { webPush } from "./web-push.js";
 import { counter } from "./counts.js";
 import { reads } from "./read-cache.js";
 
@@ -147,7 +148,10 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
         body: { on: on === true },
       });
     },
-    signOut(everywhere = false) {
+    async signOut(everywhere = false) {
+      // this browser's notifications are the account's: taken off first, while the
+      // session still lets it (src/net/web-push.js)
+      await webPush({ base, fetch }).disable();
       return call("account/signout", {
         body: everywhere ? { everywhere: true } : {},
       });

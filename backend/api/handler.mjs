@@ -178,6 +178,8 @@ export function accountsFromEnv(env, { client, read, fetch } = {}) {
     turnstileMode: env.TURNSTILE_MODE === "enforce" ? "enforce" : "observe",
     newsletter: buttondownList({ fetch, keys }),
     places: openMeteoPlaces({ fetch }),
+    // Web Push's public key for GET account/device/web-key, null until it is made
+    webPushKey: () => webPushSender({ keys }).publicKey(),
     names: NAMES,
     // typed names (typed-names.mjs): Claude Haiku with the runtime secret's
     // ANTHROPIC_API_KEY, on only while /versions.json's social.typedNames is (one switch
@@ -221,6 +223,7 @@ export function badgesFromEnv(env, { client, lambda } = {}) {
 // The push function's Watch a pitch (core.mjs `watch`) from the environment, or null
 // (off) without an accounts table. Apple pushes need the team and the topic too.
 import { fcmSender } from "./fcm.mjs";
+import { webPushSender } from "./webpush.mjs";
 export function watchFromEnv(env, { client, read, transport } = {}) {
   if (!env.ACCOUNTS_TABLE) return null;
   const apns =
@@ -236,6 +239,9 @@ export function watchFromEnv(env, { client, read, transport } = {}) {
     store: dynamoAccountsStore({ client, table: env.ACCOUNTS_TABLE }),
     apns,
     fcm: fcmSender({ keys: runtimeSecrets(env, read) }),
+    // browsers (Follow a pitch, 2026-12-19): off until the runtime secret has the
+    // VAPID pair (API.md "Watch a pitch", "The keys")
+    web: webPushSender({ keys: runtimeSecrets(env, read) }),
   };
 }
 

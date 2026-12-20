@@ -53,6 +53,7 @@
 // tests. A gift in the file that does not pass is left out and said in the log.
 
 import fs from "node:fs";
+import { createECDH } from "node:crypto";
 import http from "node:http";
 import { pathToFileURL } from "node:url";
 import { WebSocketServer } from "ws";
@@ -174,6 +175,14 @@ export async function startPitchServer({
   const newsletter = new Set();
   const accountStore = memoryAccountsStore();
   const apnsSent = [];
+  // Follow a pitch's browser pushes (webpush.mjs) go nowhere either: each is kept in
+  // `webSent` ({ token, keys, title, text, pitch }). The key a browser subscribes with is
+  // a local pair made here, so a page can subscribe (a test's stand-in PushManager).
+  const webSent = [];
+  const localVapid = createECDH("prime256v1");
+  localVapid.generateKeys();
+  const webPushKey = async () =>
+    localVapid.getPublicKey().toString("base64url");
   const accountOptions = accounts
     ? {
         store: accountStore,
@@ -201,6 +210,7 @@ export async function startPitchServer({
         },
         cookie: { name: "tw_session", secure: false },
         cardKey: async () => LOCAL_CARD_KEY,
+        webPushKey,
         // the mailed link opens the page (the preview), not this api
         signinOrigin: signinOrigin ?? "http://127.0.0.1:4322",
       }
@@ -248,6 +258,13 @@ export async function startPitchServer({
               apnsSent.push(m);
               log(`a Watch a pitch push: ${m.text}`);
               return { ok: true, gone: false, status: 200, reason: null };
+            },
+          },
+          web: {
+            send: async (m) => {
+              webSent.push(m);
+              log(`a Follow a pitch browser push: ${m.text}`);
+              return { ok: true };
             },
           },
         }
@@ -348,7 +365,12 @@ export async function startPitchServer({
             k: `lobby:${Date.now()}`,
             made: p.state.made,
             topic: "lobby",
-            body: { pitch: p.code, people: e.people },
+            body: {
+              pitch: p.code,
+              people: e.people,
+              ...(e.accounts?.length ? { accounts: e.accounts } : {}),
+              ...(e.who ? { who: e.who } : {}),
+            },
             lobby: true,
           });
           break;
@@ -520,6 +542,7 @@ export async function startPitchServer({
     mails,
     /** The Watch a pitch pushes the api would have sent to Apple. */
     apnsSent,
+    webSent,
     /** The addresses on the newsletter in memory. */
     newsletter,
     lobby,

@@ -52,6 +52,17 @@ const isHash = (h) =>
   (typeof h === "string" && h.length > 0 && h.length <= 128) ||
   (typeof h === "number" && Number.isFinite(h));
 
+// A lobby push's `who`: a generated player name, or a typed one in the shape the api
+// takes (letters, digits, spaces and a few marks; at most 32 characters). Else null.
+const TYPED_WHO = /^[\p{L}\p{N}][\p{L}\p{N} '’.-]{0,31}$/u;
+export function shownWho(who) {
+  if (typeof who !== "string") return null;
+  if (NAMES.passes("player", who)) return who;
+  return TYPED_WHO.test(who) && !/\s{2}/.test(who) && who.trim() === who
+    ? who
+    : null;
+}
+
 // The envelope, checked against its own key and the idempotency-key header. Returns
 // { pitch, made, k, topic, sent, body } with `body` checked for its topic. Throws a
 // bad-message ApiError: a signed push this function cannot read is a bug in one of the
@@ -110,13 +121,17 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
       !accounts.every((a) => typeof a === "string" && ACCOUNT_ID.test(a))
     )
       bad("`body.accounts` must be a list of account ids.");
+    // the player who came, as the lobby shows them (pitch server 41, 2026-12-19): a
+    // name that is not one the api would show is left out, never refused, so the
+    // push still goes with how many are on
+    const who = shownWho(body.who);
     return {
       pitch,
       made,
       k,
       topic,
       sent,
-      body: { pitch, people: body.people, accounts },
+      body: { pitch, people: body.people, accounts, who },
     };
   }
   // emotes sent while no match ran, due before any `keep` carried them (API.md
