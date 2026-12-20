@@ -45,7 +45,7 @@ export const GAMES_TEXT = {
   lost: "Lost",
   played: "Played",
   watched: "Watched",
-  empty: "Games you play show here, with who you played and where.",
+  empty: "Games you play or watch show here, with who was in them and where.",
   play: "PLAY",
   you: "You",
   withYou: (n) => (n === 1 ? "1 game with you" : `${n} games with you`),

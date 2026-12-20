@@ -6,7 +6,7 @@ hand. `words.json` writes the words the other clients mirror out as data, from t
 modules, so each client can test its copy against them.
 
 - **Made, never edited.** `node tools/contract.mjs write` makes it from `src/ui/lobby-words.js`
-  (`LOBBY_TEXT`, `SIDE_WORD`); `tests/contract/words.test.mjs` fails when it is stale. A pull
+  (`LOBBY_TEXT`, `SIDE_WORD`), `src/ui/active-words.js` (`ACTIVE_TEXT`) and `src/ui/your-games.js` (`GAMES_TEXT`); `tests/contract/words.test.mjs` fails when it is stale. A pull
   request that changes one of those words writes the file again in the same pull request.
 - **The shape.** A plain word is its text. A word made by a function is its `cases`: the
   arguments it was called with and the text it gave (plural forms, names passed through as
@@ -18,7 +18,9 @@ modules, so each client can test its copy against them.
   file. A word the client leaves out on purpose is listed in that test with the reason. When
   the client moves to a newer commit, a new or changed word fails its test until the client
   follows.
-- **What it holds today:** the lobby (phase 1) and `active`, the words of one device in use
-  (`src/ui/active-words.js`, backend/api/API.md "The device in use"). More word lists join it the same way.
+- **What it holds today:** the lobby (phase 1), `active`, the words of one device in use
+  (`src/ui/active-words.js`, backend/api/API.md "The device in use"), and Your games
+  (`games`, 2026-12-19: the log, with a game watched as "Watched · Ana vs Lukas"). More
+  word lists join it the same way.
 - Nothing in the game reads it, and it changes nothing a player sees: a pull request that
   only writes it needs no version bump.

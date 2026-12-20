@@ -280,7 +280,7 @@ browserTest(
     await empty.waitForSelector("[data-test=games-backyard]");
     assert.match(
       await empty.textContent(".games-empty"),
-      /Games you play show here/,
+      /Games you play or watch show here/,
     );
     await empty.context().close();
   },

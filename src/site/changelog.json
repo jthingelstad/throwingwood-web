@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.26",
+    "date": "2026-12-19",
+    "engine": "3.2.0",
+    "notes": [
+      "Your games keeps every game you watched on an online pitch while signed in, even one you left before the end."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.25",
     "date": "2026-12-19",
     "engine": "3.2.0",

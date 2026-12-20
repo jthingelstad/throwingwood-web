@@ -1643,13 +1643,13 @@ is `[id, key]` of members who left or gave up their place.
 
 ### Pushes
 
-| `topic` | `body`                                                                                                                                            | When                                 |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `start` | `{ pitch, n, m, ts, v, doc, meta, h0, snap, accounts?, apps?, watching? }`                                                                        | each start                           |
-| `act`   | `{ pitch, n, id, seq, m, a, h, s, ts, over, c?, snap }`                                                                                           | each stored action                   |
-| `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching? }` | the action with `over`               |
-| `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                           | the pitch is made                    |
-| `tally` | `{ pitch, tally }`                                                                                                                                | the tally is due (section 5 "emote") |
+| `topic` | `body`                                                                                                                                                       | When                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| `start` | `{ pitch, n, m, ts, v, doc, meta, h0, snap, accounts?, apps?, watching? }`                                                                                   | each start                           |
+| `act`   | `{ pitch, n, id, seq, m, a, h, s, ts, over, c?, snap }`                                                                                                      | each stored action                   |
+| `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching?, watchers? }` | the action with `over`               |
+| `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                                      | the pitch is made                    |
+| `tally` | `{ pitch, tally }`                                                                                                                                           | the tally is due (section 5 "emote") |
 
 A `keep`'s `emotes` and `tally` (server 36, section 5 "emote") are the emotes kept with
 the match, `[{ s, d, by, seat?, id, acct }]` in the order they came, and the tally of
@@ -1677,9 +1677,23 @@ actions in this match (every app sent that before server 39), else `unknown`. Co
 only: no member id, seat or name. Each is left out when empty; an api from before it
 ignores them.
 
-A `keep`'s `watched` (server 33) lists the accounts of the signed-in observers on the
-pitch as the match ends, at most 50 (their cards' `acct`, section 3b), for their game
-logs (`backend/api/API.md` "Your games"). It is left out when no observer is signed in.
+A `keep`'s `watched` lists the accounts of the signed-in members who watched the match
+at some point, at most 50 (their cards' `acct`, section 3b), for their game logs
+(`backend/api/API.md` "Your games"). It is left out when none was signed in. Server 33 to
+42 named only the observers connected as the match ended; since server 43 (Jamie,
+2026-12-19: a watcher who left before the end was not in their log) it names everyone
+noted in the match's `watchers` below, signed in.
+
+A `keep`'s `watchers` (server 43) counts everyone who watched the match at some point by
+client tag, as `watching` does (`{ "ios": 1, "web": 2 }`), for the api's `match-over`
+line alone. The match notes a watcher, each member connected with no seat in the match
+header (observers and players sitting out alike), as it starts, as a member joins while
+it runs and as each action comes, into the match record (`match.watchers`, `{ <member
+id>: { a?: account, c?: client tag } }`, at most 200, persisted with the match, so a
+sleep loses none). The member ids stay in the object: the push carries accounts in
+`watched` and counts in `watchers`, never a member id. A member who later takes a seat
+in the match is not counted. Left out when nobody watched; an api from before it
+ignores the field.
 
 Every push goes through the outbox: it is in the same `persist` as the change it
 reports, and stays there until the object sends `{ type: "pushed", k }` once the AWS
@@ -1953,6 +1967,18 @@ false`) take `hosts` from the `match` there. `log` is not stamped (it
       `member`. While a match the device plays a seat in runs, its throw picker is
       disabled with `lobby.throwLocked`, and the pitch keeps the seat's level (section
       5 "me"); it is free again on the end card.
+
+21. **A game watched stays in the watcher's log** (web 3.2.26, server 43; Jamie,
+    2026-12-19: "the game should still be tracking that I was there at some point during
+    the game"). Nothing on the wire to a client changes. The pitch notes every member who
+    watches a match while it runs, and its `keep` names each signed-in one in `watched`,
+    whether or not they are still on at the end (section 10 "Pushes"). The api writes
+    them a `watched` row, which `GET /api/account/games` already serves as `kind:
+"watched"` with `vs` and `split` (`backend/api/API.md` "Your games"). An app's game
+    log shows such a row apart from a game played: "Watched · Ana vs Lukas" (`games.watched`
+    in `contract/words.json`, which now carries Your games' words), no win or loss, and
+    on its one game the side that won (`games.sideWon`), never "You won". A watcher must
+    join signed in, with its card (section 3b), to be named.
 
 ### Android beta cards
 

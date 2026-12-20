@@ -92,6 +92,8 @@ export const PRODUCT_FIELDS = Object.freeze({
     minutes: count(100_000),
     apps: fronts(12), // the people's seats by front, as it ended
     watching: fronts(100), // the watchers connected as it ended, by front
+    // everyone who watched it at some point, by front (server 43; PROTOCOL.md "Pushes")
+    watchers: fronts(200),
   },
   // a match on one device, against or between computers, was kept (`game`)
   game: {
@@ -315,6 +317,7 @@ export function overFacts(body) {
     minutes: Number.isFinite(ms) && ms >= 0 ? Math.round(ms / 60_000) : null,
     apps: frontsOf(body?.apps, 12),
     watching: frontsOf(body?.watching, 100),
+    watchers: frontsOf(body?.watchers, 200),
   };
 }
 

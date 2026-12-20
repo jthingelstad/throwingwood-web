@@ -1871,6 +1871,8 @@ function onJoin(cx, conn, c, msg) {
   if (id === st.host) st.hostAway = null;
   succeed(cx);
   cx.dirty.members = true;
+  // a member who came to watch the match under way (server 43)
+  noteWatchers(cx);
   cx.dirty.pitch = true;
 
   cx.out.push({
@@ -2801,6 +2803,7 @@ function onStart(cx, conn, who, msg) {
     accounts: null,
     badge: null,
     emotes: [], // the emotes kept with it (PROTOCOL.md section 5 "emote")
+    watchers: {}, // everyone who watched it at some point (noteWatchers)
   };
   // each seat's account as the cards stood at the start (section 3b), for the pushes only
   st.match.accounts = seatAccounts(st);
@@ -2808,6 +2811,7 @@ function onStart(cx, conn, who, msg) {
   // who started it, the series it is a game of, and each person seat's member, whose
   // key's commitment the keep push carries in its place (src/push.mjs sealPush)
   st.match.badge = badgeFacts(st, who);
+  noteWatchers(cx);
   cx.dirty.match = true;
   cx.dirty.head = true;
   cx.clearActs = true;
@@ -3064,6 +3068,8 @@ function onAct(cx, conn, who, msg) {
   if (msg.c) r.c = msg.c;
   M.ids.set(r.id, M.acts.length);
   M.acts.push(r);
+  // whoever is watching now, as each action comes (server 43): the keep's `watched`
+  noteWatchers(cx);
   M.seq = r.seq;
   M.h = r.h;
   M.snap = msg.snap;
@@ -3238,15 +3244,87 @@ export function keptReplay(st, now) {
   };
 }
 
-// The signed-in observers connected as a match ends (their cards' `acct`, section 3b),
-// at most 50, for their game logs ("Your games", backend/api/API.md "Your games"; server
-// 33). Only in the `keep` push; nothing when none is signed in.
+// Everyone who watched the match at some point (server 43; Jamie, 2026-12-19: "the
+// game should still be tracking that I was there at some point during the game"): each
+// member connected with no seat in the match header, noted as the match starts, as a
+// member joins while it runs and as each action comes, into `match.watchers`
+// ({ <member id>: { a?: account, c?: client tag } }, at most WATCHERS_MAX, persisted
+// with the match). A member seen again keeps its first entry, given an account or a tag
+// it lacked. Member ids stay in the object: the pushes carry only accounts and counts.
+const WATCHERS_MAX = 200;
+
+function noteWatchers(cx) {
+  const { st } = cx;
+  const M = st.match;
+  if (!M || M.over) return;
+  M.watchers ??= {};
+  const seated = seatedIds(st);
+  for (const [id, m] of st.members) {
+    if (!m.conn || seated.has(id)) continue;
+    const acct = typeof m.card?.acct === "string" ? m.card.acct : null;
+    const had = M.watchers[id];
+    if (!had) {
+      if (Object.keys(M.watchers).length >= WATCHERS_MAX) continue;
+      M.watchers[id] = {
+        ...(acct ? { a: acct } : {}),
+        ...(m.c ? { c: m.c } : {}),
+      };
+      cx.dirty.match = true;
+    } else if ((acct && !had.a) || (m.c && !had.c)) {
+      if (acct && !had.a) had.a = acct;
+      if (m.c && !had.c) had.c = m.c;
+      cx.dirty.match = true;
+    }
+  }
+}
+
+// The member ids of the match header's seats.
+function seatedIds(st) {
+  const seated = new Set();
+  const players = st.doc.value?.match?.players;
+  if (isObject(players))
+    for (const side of SIDES)
+      for (const p of Array.isArray(players[side]) ? players[side] : [])
+        if (typeof p?.id === "string") seated.add(p.id);
+  return seated;
+}
+
+// A match record's watchers again, each checked; {} when none.
+function readWatchers(w) {
+  const out = {};
+  if (!isObject(w)) return out;
+  for (const [id, e] of Object.entries(w)) {
+    if (Object.keys(out).length >= WATCHERS_MAX) break;
+    if (!MEMBER_ID.test(id) || !isObject(e)) continue;
+    out[id] = {
+      ...(typeof e.a === "string" ? { a: e.a } : {}),
+      ...(typeof e.c === "string" ? { c: e.c } : {}),
+    };
+  }
+  return out;
+}
+
+// The `keep`'s watchers (PROTOCOL.md "Pushes"): `watched`, the accounts of the
+// signed-in members who watched the match at some point (server 33 to 42 sent those connected
+// as it ended; server 43 every one noted), at most 50, for their game logs ("Your
+// games", backend/api/API.md); and `watchers`, everyone who watched it at some point
+// counted by client tag ({ ios: 1, web: 2 }), for the api's product lines alone. A
+// member who took a seat is never a watcher. Each is left out when empty.
 function watchedBy(st) {
-  const out = new Set();
-  for (const m of st.members.values())
-    if (m.role !== "player" && m.conn && m.card?.acct && out.size < 50)
-      out.add(m.card.acct);
-  return out.size ? { watched: [...out] } : {};
+  const M = st.match;
+  const seated = seatedIds(st);
+  const accounts = new Set();
+  const counts = {};
+  for (const [id, e] of Object.entries(M?.watchers ?? {})) {
+    if (seated.has(id)) continue;
+    if (e.a && accounts.size < 50) accounts.add(e.a);
+    const t = e.c ?? st.members.get(id)?.c ?? "unknown";
+    counts[t] = (counts[t] ?? 0) + 1;
+  }
+  return {
+    ...(accounts.size ? { watched: [...accounts] } : {}),
+    ...(Object.keys(counts).length ? { watchers: counts } : {}),
+  };
 }
 
 // The size of the replay the receiver makes from a `keep` (backend/api/push.mjs
@@ -3796,6 +3874,9 @@ function matchRecord(m) {
     hosts: m.hosts,
     ...(m.accounts ? { accounts: m.accounts } : {}),
     ...(m.badge ? { badge: m.badge } : {}),
+    ...(m.watchers && Object.keys(m.watchers).length
+      ? { watchers: m.watchers }
+      : {}),
   };
 }
 
@@ -3871,6 +3952,7 @@ function readMatch(stored) {
       : [stored.pitch.host].filter(Boolean),
     accounts: isObject(match.accounts) ? match.accounts : null,
     badge: isObject(match.badge) ? match.badge : null,
+    watchers: readWatchers(match.watchers),
     // the emotes kept with it, in the order they came (PROTOCOL.md section 5 "emote")
     emotes: (stored.emotes ?? [])
       .filter((e) => e?.n === match.n)
