@@ -33,7 +33,14 @@ test("the whole list: every action and the fields it may carry", () => {
         "apps",
         "watching",
       ],
-      "match-over": ["engine", "actions", "minutes", "apps", "watching"],
+      "match-over": [
+        "engine",
+        "actions",
+        "minutes",
+        "apps",
+        "watching",
+        "watchers",
+      ],
       game: [
         "mode",
         "front",
@@ -347,6 +354,17 @@ test("which apps: a pitch push's counts by client tag become counts by front", (
       watching: { tvos: 1 },
     },
   );
+  // everyone who watched at some point (server 43): on match-over alone
+  const over = productLine(
+    "match-over",
+    overFacts({ watching: { ios: 1 }, watchers: { ios: 2, web: 1, x: 1 } }),
+  );
+  assert.deepEqual(over.watchers, { ios: 2, web: 1, other: 1 });
+  assert.equal("watchers" in productLine("match-over", overFacts({})), false);
+  assert.equal(
+    "watchers" in productLine("match-start", { watchers: { ios: 1 } }),
+    false,
+  );
 });
 
 test("overFacts and gameFacts: how long, how it ended, who won as player or computer", () => {
@@ -357,7 +375,14 @@ test("overFacts and gameFacts: how long, how it ended, who won as player or comp
       meta: { engine: "1.0.0" },
       log: [{}, {}, {}],
     }),
-    { engine: "1.0", actions: 3, minutes: 15, apps: null, watching: null },
+    {
+      engine: "1.0",
+      actions: 3,
+      minutes: 15,
+      apps: null,
+      watching: null,
+      watchers: null,
+    },
   );
   assert.deepEqual(overFacts({ at: 5, started: 10 }), {
     engine: null,
@@ -365,6 +390,7 @@ test("overFacts and gameFacts: how long, how it ended, who won as player or comp
     minutes: null,
     apps: null,
     watching: null,
+    watchers: null,
   });
   const g = {
     mode: "solo",

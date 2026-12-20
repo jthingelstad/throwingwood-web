@@ -329,5 +329,143 @@
     "shop": "Playing on another device",
     "title": "Playing on another device",
     "useHere": "USE HERE"
+  },
+  "games": {
+    "aPitch": "A pitch",
+    "again": "PLAY HERE AGAIN",
+    "back": "BACK",
+    "backyard": "Backyard",
+    "copied": "Copied the link.",
+    "empty": "Games you play or watch show here, with who was in them and where.",
+    "failed": "Your games did not load. Try again in a moment.",
+    "follow": "FOLLOW",
+    "following": "FOLLOWING",
+    "gone": "That game is not kept any more.",
+    "guestCome": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "Today's game comes with you."
+        },
+        {
+          "args": [
+            2
+          ],
+          "text": "Today's two come with you."
+        },
+        {
+          "args": [
+            9
+          ],
+          "text": "Today's 9 come with you."
+        }
+      ]
+    },
+    "guestStrip": "Sign in to keep your games.",
+    "how": {
+      "king": {
+        "cases": [
+          {
+            "args": [
+              11
+            ],
+            "text": "king down on turn 11"
+          }
+        ]
+      },
+      "king toppled by a thrown kubb": {
+        "cases": [
+          {
+            "args": [
+              11
+            ],
+            "text": "king down by a kubb on turn 11"
+          }
+        ]
+      },
+      "king toppled early": {
+        "cases": [
+          {
+            "args": [
+              11
+            ],
+            "text": "king down too soon on turn 11"
+          }
+        ]
+      },
+      "resigned": {
+        "cases": [
+          {
+            "args": [
+              11
+            ],
+            "text": "resigned on turn 11"
+          }
+        ]
+      }
+    },
+    "lost": "Lost",
+    "madeBy": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "made by {name}"
+        }
+      ]
+    },
+    "more": "SHOW 20 MORE",
+    "over": "Game over",
+    "play": "PLAY",
+    "played": "Played",
+    "replay": "REPLAY",
+    "share": "SHARE",
+    "sideWon": {
+      "cases": [
+        {
+          "args": [
+            "{side}"
+          ],
+          "text": "Team {side} won"
+        }
+      ]
+    },
+    "signIn": "SIGN IN",
+    "team": {
+      "cases": [
+        {
+          "args": [
+            "{side}"
+          ],
+          "text": "Team {side}"
+        }
+      ]
+    },
+    "title": "Your games",
+    "tryAgain": "TRY AGAIN",
+    "watched": "Watched",
+    "withYou": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 game with you"
+        },
+        {
+          "args": [
+            14
+          ],
+          "text": "14 games with you"
+        }
+      ]
+    },
+    "won": "Won",
+    "you": "You",
+    "youLost": "You lost",
+    "youWon": "You won"
   }
 }

@@ -1925,8 +1925,9 @@ written whole on its key, so writing it again changes nothing:
 
 - a `keep` push (the push function's `watch.keep`, including a resumed delivery)
   writes a `pitch` row for each seat account and a `watched` row for each account in its
-  `watched` (pitch server 33: the signed-in observers on the pitch as it ended, at most
-  50 account ids, else none), a Quick Pitch's games too. Each seat is `{ acct, tag }`,
+  `watched` (the signed-in members who watched the match at some point, at most 50
+  account ids, else none; pitch server 33 to 42 named only the observers on as it ended), a Quick Pitch's games too.
+  A seat account never gets a `watched` row for the same game. Each seat is `{ acct, tag }`,
   `{ bot }` (its level), `{ name }` (a guest's generated name) or `{}`.
 - the verify (`verify`, once the result is checked) sets `won` on each seat account's
   row and each claimed seat's.
@@ -2334,7 +2335,7 @@ list. Adding a field is a decision made there.
 | ---------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pitch-open`     | a pitch was made (its `open`, the first time)       | none                                                                                                                                                             |
 | `match-start`    | a match started on a pitch (its `start`, once)      | `engine`, `scene`, `opening`, `raising`, `sides` ("2v1"), `people`, `computers`, `level`, `rematch`, `apps`, `watching`                                          |
-| `match-over`     | a pitch's match ended and was kept (`keep`, once)   | `engine`, `actions`, `minutes`, `apps`, `watching`                                                                                                               |
+| `match-over`     | a pitch's match ended and was kept (`keep`, once)   | `engine`, `actions`, `minutes`, `apps`, `watching`, `watchers`                                                                                                   |
 | `game`           | a match on one device was kept (`game`)             | `mode`, `front`, `engine`, `scene`, `level`, `outcome` (`finished`, `left`), `how`, `winner` (`player`, `computer`), `actions`                                   |
 | `report`         | a report was kept                                   | `kind`, `mode`, `front`, `engine`                                                                                                                                |
 | `share`          | a match against the computer was shared, or not     | `front`, `engine`, `outcome` (`shared`, `again`, `refused`), `why`                                                                                               |
@@ -2364,8 +2365,10 @@ match lines say which apps it was on (pitch server 39), as counts by the same fr
 only those with one or more: `apps` the people's seats (`{ "web": 2, "ios": 1 }`, adding
 up to the people seated), `watching` the members connected with no seat in it
 (observers, and an Apple TV hosting), each as the match started (`match-start`) or
-ended (`match-over`). A seat whose app joined without saying is the tag on its own
-actions, else `unknown`; a line from before server 39 has neither field. Counts, never
+ended (`match-over`). `watchers` (`match-over` only, pitch server 43) counts everyone
+who watched the match at some point, by front, including those who left before the end;
+a line from before server 43 has none. A seat whose app joined without saying is the tag
+on its own actions, else `unknown`; a line from before server 39 has neither field. Counts, never
 a seat or who. `people` are the people seated and `computers` the computers playing: each
 computer player in a team, and one more when a whole side is the computer's. `level` is
 the level those computers play at (`mixed` when they play at several, absent when no

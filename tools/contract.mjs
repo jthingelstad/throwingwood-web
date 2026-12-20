@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
 import { ACTIVE_TEXT } from "../src/ui/active-words.js";
+import { GAMES_TEXT } from "../src/ui/your-games.js";
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CONTRACT_FILE = path.join(here, "contract", "words.json");
@@ -37,6 +38,16 @@ const SAMPLES = {
   "lobby.setBy": [["{host}"]],
   "lobby.teamName": [["{side}"]],
   "lobby.watchingTitle": [[3]],
+  // Your games (src/ui/your-games.js), phase 2: the log, a game you played or watched
+  "games.withYou": [[1], [14]],
+  "games.team": [["{side}"]],
+  "games.sideWon": [["{side}"]],
+  "games.madeBy": [["{name}"]],
+  "games.guestCome": [[1], [2], [9]],
+  "games.how.king": [[11]],
+  "games.how.king toppled early": [[11]],
+  "games.how.king toppled by a thrown kubb": [[11]],
+  "games.how.resigned": [[11]],
   // From the engine (pitch.optionLabel), which every client already carries: not a web word.
   "lobby.line.wind": "engine",
 };
@@ -70,6 +81,7 @@ export function contract() {
     sides: walk(SIDE_WORD, "sides", used),
     // one device in use (backend/api/API.md "The device in use")
     active: walk(ACTIVE_TEXT, "active", used),
+    games: walk(GAMES_TEXT, "games", used),
   };
   const stale = Object.keys(SAMPLES).filter((k) => !used.has(k));
   if (stale.length)
