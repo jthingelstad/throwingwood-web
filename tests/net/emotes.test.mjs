@@ -59,7 +59,10 @@ beforeEach(() => {
 test("the switch: social.emotes, on with chips, after chips", () => {
   assert.equal(SOCIAL.emotes, true);
   assert.equal(SOCIAL.chips, true);
-  assert.equal(SOCIAL_NAMES.at(-1), "emotes");
+  assert.equal(
+    SOCIAL_NAMES.indexOf("emotes"),
+    SOCIAL_NAMES.indexOf("chips") + 1,
+  );
   const doc = readFileSync(
     new URL("../../docs/VERSIONS.md", import.meta.url),
     "utf8",

@@ -666,3 +666,69 @@ for (const kind of ["memory", "dynamo"]) {
     },
   );
 }
+
+for (const kind of ["memory", "dynamo"]) {
+  test(
+    kind +
+      ": an old Steam session cannot outlive disconnect or return when the same identity reconnects",
+    async () => {
+      const s = setup(kind);
+      const owner = await s.emailLogin();
+      const account = owner.json.account.id;
+      const pk = "acct#" + account;
+      const link = (ticket) =>
+        s.call(
+          "/steam/link",
+          { account, ticket: ticket.repeat(32) },
+          owner.cookie,
+          true,
+        );
+      assert.equal((await link("aa")).status, 200);
+      await s.store.edit(pk, "steam", { unset: ["epoch"] });
+      const old = await s.call(
+        "/steam",
+        { ticket: "bb".repeat(32) },
+        null,
+        true,
+      );
+      const legacy = (await s.store.query(pk, "session#")).find(
+        (r) => r.method === "steam",
+      );
+      await s.store.edit(pk, legacy.sk, {
+        unset: ["providerIdentity", "providerEpoch"],
+      });
+      assert.equal((await s.me(old.cookie)).status, 200);
+      const current = await s.call(
+        "/steam",
+        { ticket: "cc".repeat(32) },
+        null,
+        true,
+      );
+      assert.equal((await s.me(current.cookie)).status, 200);
+      assert.equal(
+        (
+          await s.call(
+            "/disconnect",
+            { account, method: "steam" },
+            owner.cookie,
+          )
+        ).status,
+        200,
+      );
+      for (const session of [old, current])
+        assert.equal((await s.me(session.cookie)).status, 401);
+      assert.equal((await link("dd")).status, 200);
+      for (const session of [old, current])
+        assert.equal((await s.me(session.cookie)).status, 401);
+      assert.equal((await s.me(owner.cookie)).status, 200);
+      const exported = await s.call(
+        "/export",
+        null,
+        owner.cookie,
+        false,
+        "GET",
+      );
+      assert.equal(exported.json.sessions.length, 1);
+    },
+  );
+}

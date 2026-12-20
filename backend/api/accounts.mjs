@@ -431,13 +431,15 @@ export function createAccounts({
   // Disconnect and revocation rotate or retire the binding. An old cookie
   // never comes back to life, even if the same identity reconnects.
   function currentProvider(session, link) {
+    if (!PROVIDERS.includes(session.method)) return true;
+    if (!link || link.inactive || link.closing) return false;
+    // Phase 1 Steam sessions and bindings have no epoch. A replacement
+    // binding always has one, even for the very same Steam user.
+    if (!session.providerIdentity)
+      return session.method === "steam" && !link.epoch;
     return (
-      !session.providerIdentity ||
-      (link &&
-        link.identity === session.providerIdentity &&
-        link.epoch === session.providerEpoch &&
-        !link.inactive &&
-        !link.closing)
+      link.identity === session.providerIdentity &&
+      link.epoch === session.providerEpoch
     );
   }
 
@@ -463,7 +465,7 @@ export function createAccounts({
     if (!s || !activeSession(s, active)) return null;
     if (!deleting && gone) return null;
     if (
-      s.providerIdentity &&
+      PROVIDERS.includes(s.method) &&
       !gone &&
       !currentProvider(s, await store.get(pk, s.method))
     )
@@ -657,7 +659,7 @@ export function createAccounts({
       h &&
       activeSession(h, active) &&
       seconds() < h.made + limits.sessionMax &&
-      (!h.providerIdentity ||
+      (!PROVIDERS.includes(h.method) ||
         currentProvider(h, await store.get(pk, h.method))),
     );
   }
