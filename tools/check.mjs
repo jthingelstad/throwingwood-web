@@ -26,10 +26,11 @@
 //
 //   --part=static          1-3, 5-7: everything but node --test
 //   --part=tests           4 without the golden corpus; --shard=<i>/<n> runs every
-//                          n-th file (node --test-shard), so n jobs run them all
+//                          shard by estimated time, so n jobs run them all
 //   --part=golden          the golden corpus alone, when it is due (as 4 decides)
 //
 // With no --part it is the whole check, in order, as before.
+import { testShard } from "./test-shard.mjs";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -118,12 +119,11 @@ if (runs("tests") || runs("golden")) {
   const tests = testFiles("tests").filter((f) =>
     part === "golden" ? golden && isGolden(f) : golden || !isGolden(f),
   );
-  const sharded = shard ? [`--test-shard=${shard}`] : [];
-  if (tests.length)
+  const selected = shard ? testShard(tests, shard) : tests;
+  if (selected.length)
     nodeTest(
-      `node --test (${tests.length} files${shard ? `, shard ${shard}` : ""})`,
-      ...sharded,
-      ...tests,
+      `node --test (${selected.length} files${shard ? `, shard ${shard}` : ""})`,
+      ...selected,
     );
 }
 if (part && part !== "static") {

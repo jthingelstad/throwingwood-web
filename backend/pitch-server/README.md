@@ -181,18 +181,17 @@ Before the first scoped deploy, apply the pitches stack as described in
 `docs/PITCH-SERVER.md`, "Signing keys". Install the Worker dependencies with `npm ci`
 in this directory. Bump `VERSION` in `cloudflare.config.ts` for each release.
 
-For an authorized deploy, run the script from this directory on any machine where the
-`cloud-engineer` AWS profile works (Otto, or a development Mac with it set up):
+On the release machine from the repository root, use a clean, current main
+with the Cloudflare login and `asm-exec` configured.
 
 ```sh
-sh deploy.sh production
+node tools/publish-pitch.mjs production
 ```
 
-When `PUSH_SECRET` is not in the environment, the script reads it from Secrets Manager,
-`throwing-wood/push-secret-production`, as `AWS_PROFILE` (default `cloud-engineer`) in
-`AWS_REGION` (default `us-east-1`). A value already in the environment is used as it
-is. Any other mode is refused (the `dev` mode went with the dev Worker on 2026-12-02). Cloudflare is `CLOUDFLARE_API_TOKEN` when it is set, else this machine's `cf`
-login.
+The wrapper resolves both key references at runtime for the installer. It checks the
+expected version at both addresses even after a partial failure. Keep the timestamped
+receipt under `build/pitch/` and retry the same commit if a step fails. A passing
+health response alone cannot turn a failed install into a success.
 
 The script stops before `cf deploy` on a value that is empty, an unresolved
 `{{resolve:...}}` reference, or a read that fails, so none of them can replace a working

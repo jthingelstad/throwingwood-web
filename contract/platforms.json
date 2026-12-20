@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "words": "88e06679b84aeeacacf32aa51cda0656b38eb0ac7021f82b81bdc5b0b0fa04f6",
+  "conformance": {
+    "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
+    "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
+    "join-first-player.json": "9192c53831ad35eeaa8cb3433187fd7cb5457c8c55983737f14c7e23cbc45057",
+    "kicked.json": "a3731211ab560889d36dd6980f82d6b53ee7e578161dcc23731937e94cf1d09e",
+    "observer-no-pitch.json": "11693087f7f71837c902a793e02dc0bad663f06002ec15b7c1a58e8b3ca61246",
+    "refused-bad-key.json": "8c630269514f4dde0f2f42225c1cdfb9ab5fca5f2422b920bc6acd756696ae02",
+    "refused-not-host.json": "61bf54c10cddfaa395ca30978bbd2e494258ba485754bc8953eec38bce505e4f",
+    "refused-sender.json": "64b71c0a5f8b708daf00bc00d2abafe3cb099afe2989485eb57c6a1b222ff105",
+    "refused-set-rate.json": "8288d52fd84865d6df52ffd87ebf06d317f0e65576921d13d022b33a5869de40",
+    "refused-update.json": "8a2ab91c8b06cb94b0843026dfe5c9282eb45d3160b41acd7ed0577d46e961f5",
+    "rejoin-with-key.json": "173ecb579e88c0d0b06d2b7d35c9057246a945684d2ef9974f02fc28b97a7951",
+    "replaced.json": "93a6f7cceac3dea0716bea4503d823fec52a0f47531f53e46da5d85b7cf8eb47",
+    "resync-on-gap.json": "4aab29bf3576da758ac311b2cf38733aa4f3feb94b4a77b1ac7488163fecd37e",
+    "start-and-act.json": "fe3765c0414ad80cb810f8fa1b3a7a539b2560f0cd01f20e9af59df4a1e499f0",
+    "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
+  },
+  "references": {
+    "backend/api/API.md": "5869fdc73162f1261a8952c0c26b961d62030a3f0c602f02fb249382d7a13421",
+    "backend/pitch-server/PROTOCOL.md": "b0942b51d92ec649e926d82ba767df2cbc0a03e38e82ae83597d7971a2e871b8",
+    "tests/fixtures/replay-north-south.json": "5e5e549b352d6a024958ab3af0f228c9aa4cfb3e4037803984b97b984716bb71",
+    "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",
+    "tests/fixtures/solo-3.2-seed2.json": "1a27b6fe0568a8d0dc6c11fce01aa20db186881de5983d276c8ffe0d8aac1176"
+  },
+  "input": {
+    "controls": [
+      [
+        0,
+        "throw",
+        "select",
+        "A",
+        "×",
+        "B",
+        "●"
+      ],
+      [
+        1,
+        "back",
+        "back",
+        "B",
+        "○",
+        "A",
+        "▶"
+      ],
+      [
+        3,
+        "view",
+        null,
+        "Y",
+        "△",
+        "X",
+        "▲"
+      ],
+      [
+        4,
+        "targetLeft",
+        "previous",
+        "LB",
+        "L1",
+        "L",
+        "L"
+      ],
+      [
+        5,
+        "targetRight",
+        "next",
+        "RB",
+        "R1",
+        "R",
+        "R"
+      ],
+      [
+        7,
+        "trigger",
+        "trigger",
+        "RT",
+        "R2",
+        "ZR",
+        "RT"
+      ],
+      [
+        9,
+        "menu",
+        "menu",
+        "☰",
+        "☰",
+        "+",
+        "☰"
+      ],
+      [
+        12,
+        "arc",
+        "up",
+        "↑"
+      ],
+      [
+        13,
+        "side",
+        "down",
+        "↓"
+      ],
+      [
+        14,
+        "lower",
+        "left",
+        "←"
+      ],
+      [
+        15,
+        "higher",
+        "right",
+        "→"
+      ],
+      [
+        "leftStick",
+        "aim",
+        "focus",
+        "LS",
+        "L",
+        "L",
+        "L"
+      ],
+      [
+        "rightStick",
+        "stand",
+        null,
+        "RS",
+        "R",
+        "R",
+        "R"
+      ]
+    ],
+    "menuKeys": {
+      "ArrowUp": "up",
+      "ArrowDown": "down",
+      "ArrowLeft": "left",
+      "ArrowRight": "right",
+      "PageUp": "previous",
+      "PageDown": "next",
+      "Escape": "back",
+      "Enter": "select",
+      "Space": "select"
+    }
+  },
+  "switches": [
+    {
+      "file": null,
+      "enabled": {}
+    },
+    {
+      "file": {
+        "schema": 1,
+        "social": {
+          "accounts": true,
+          "pitches": true,
+          "badges": true,
+          "names": true,
+          "bots": true,
+          "typedNames": true,
+          "chips": true,
+          "emotes": true
+        }
+      },
+      "enabled": {
+        "accounts": true,
+        "pitches": true,
+        "badges": true,
+        "names": true,
+        "bots": true,
+        "typedNames": true,
+        "chips": true,
+        "emotes": true
+      }
+    },
+    {
+      "file": {
+        "schema": 1,
+        "social": {
+          "accounts": "true",
+          "pitches": "true",
+          "badges": "true",
+          "names": "true",
+          "bots": "true",
+          "typedNames": "true",
+          "chips": "true",
+          "emotes": "true"
+        }
+      },
+      "enabled": {}
+    },
+    {
+      "file": {
+        "schema": -1,
+        "social": {
+          "accounts": true,
+          "pitches": true,
+          "badges": true,
+          "names": true,
+          "bots": true,
+          "typedNames": true,
+          "chips": true,
+          "emotes": true
+        }
+      },
+      "enabled": {}
+    }
+  ]
+}

@@ -28,14 +28,12 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   Merging deploys (below).
 - **`vendor/engine/` is never edited.** It is kubb-engine at the tag in
   `vendor/engine.json`, byte for byte. Change how the game plays in kubb-engine, tag it,
-  then `npm run vendor:sync -- --tag vX.Y.Z --keep` (`vendor:check` holds it to the
+  then `npm run vendor:sync -- --tag vX.Y.Z` (`vendor:check` holds it to the
   engine's manifest). Never write in the kubb-engine or throwingwood-playdate checkouts from here.
-- **Engines overlap: play on the newest and the live, replays for 28 days** (the owner,
-  2026-12-08: "we need to bring back overlap for engine versions... The web for sure
-  needs to support multiple versions"). Engine 3.2 broke this once on purpose: web 3.2.0
-  carries 3.2 alone (Jamie, 2026-12-17; docs/ENGINES.md). A save, replay or shared link
-  from an engine no longer carried fails with one plain sentence, never a crash. Syncing,
-  retiring and dropping an engine: docs/AGENT-REFERENCE.md "Rules: engines carried".
+- **Newest engine only** since the December 17 cutoff. Keep 3.2 alone until Jamie
+  chooses a new tag or restores overlap. For an approved replacement minor use
+  `--drop`. A save, replay or shared link on a retired engine gets a plain message
+  and older clients are told to update. See docs/ENGINES.md and docs/VERSIONS.md.
 - **Game logic is Lua, in kubb-engine.** This repository has no Lua. JavaScript draws,
   listens and talks to the network, and exchanges JSON strings with the engine in a few
   coarse calls a frame. Pitch rules are the engine's too: `src/net/lobby.js`, `seats.js`
@@ -97,7 +95,7 @@ sentences in player words, no people's names, internal names, Gym numbers or pro
   `tools/deploy.mjs` uploads and updates the api's code). Roll back by reverting. Jamie's
   standing approval covers deploys for authorized work.
 - **Not deployed by a merge:** the pitch server
-  (`backend/pitch-server/deploy.sh production`), the pitch pages function and anything in
+  (`node tools/publish-pitch.mjs production`), the pitch pages function and anything in
   a stack (`npm run infra:plan` then `npm run infra:apply -- <site|pitches|delivery>` as
   `AWS_PROFILE=cloud-engineer`, through change sets). Never edit the stacks' records in
   the console.

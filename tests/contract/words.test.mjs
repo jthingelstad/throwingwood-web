@@ -4,8 +4,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CONTRACT_FILE, contract } from "../../tools/contract.mjs";
+import {
+  CONTRACT_FILE,
+  contract,
+  MANIFEST,
+  manifest,
+} from "../../tools/contract.mjs";
 
 test("contract/words.json is the web's words (node tools/contract.mjs write)", () => {
+  assert.equal(readFileSync(MANIFEST, "utf8"), manifest());
   assert.equal(readFileSync(CONTRACT_FILE, "utf8"), contract());
 });
