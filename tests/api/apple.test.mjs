@@ -750,4 +750,70 @@ for (const kind of ["memory", "dynamo"]) {
       assert.equal(exported.json.sessions.length, 1);
     },
   );
+
+  test(
+    kind +
+      ": Apple, Steam and recovery email all return to one card after sign out everywhere",
+    async () => {
+      const s = setup(kind);
+      const start = await s.create();
+      const { id, tag } = start.json.account;
+      const card = await s.call(
+        "/card",
+        { name: "Brave Birch", king: "mars-kubb", city: null },
+        start.cookie,
+        false,
+        "PUT",
+      );
+      assert.equal(card.status, 200, card.body);
+      assert.equal((await addBackup(s, start)).status, 200);
+      const recovery = await s.emailLogin();
+      const steam = async (x) =>
+        s.call("/steam", { ticket: x.repeat(32) }, null, true);
+      const link = await s.call(
+        "/steam/link",
+        { account: id, ticket: "aa".repeat(32) },
+        recovery.cookie,
+        true,
+      );
+      assert.equal(link.status, 200);
+      const desktop = await steam("bb");
+      assert.equal(
+        (await s.call("/signout", { everywhere: true }, desktop.cookie)).status,
+        204,
+      );
+      for (const { cookie } of [start, recovery, desktop])
+        assert.equal((await s.me(cookie)).status, 401);
+      const apple = await s.verify(await s.begin({ app: true }), {
+        email: undefined,
+      });
+      const pc = await steam("cc");
+      const email = await s.emailLogin();
+      for (const session of [apple, pc, email]) {
+        const player = session.json.account;
+        assert.equal(session.status, 200);
+        assert.equal(session.json.made, false);
+        assert.equal(player.id, id);
+        assert.equal(player.tag, tag);
+        assert.equal(player.card.name, "Brave Birch");
+        assert.deepEqual(player.linked, ["apple", "steam"]);
+      }
+      const fields = { account: id, method: "steam" };
+      assert.deepEqual(
+        (await s.call("/disconnect/check", fields, apple.cookie)).json,
+        { ready: true },
+      );
+      assert.deepEqual(
+        (await s.call("/disconnect/check", fields, pc.cookie)).json,
+        { ready: false, reason: "email-required" },
+      );
+      assert.equal(
+        (await s.call("/disconnect", fields, apple.cookie)).status,
+        200,
+      );
+      assert.equal((await s.me(pc.cookie)).status, 401);
+      for (const { cookie } of [apple, email])
+        assert.equal((await s.me(cookie)).json.account.id, id);
+    },
+  );
 }
