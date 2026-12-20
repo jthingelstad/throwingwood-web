@@ -284,13 +284,38 @@ server, and since web 3.0.28 they have the same button, picker and favorites
 - An emote plays here only, with its sound by the same rules: at the near place when the
   player plays (solo and practice), with the crowd when they only watch.
 - **For now** it is sent nowhere and counted nowhere: not in Most used, not in a tally. The
-  bots do not answer.
+  bots may answer (below, "Bots").
 - The REPLAY on a solo match's end card carries the match's emotes, kept as a pitch keeps
   them (`s`, `d` from this browser's clock, `by` `"A"` or `"w"`, at most 300, none after
   the match is over). The match's record (`src/net/record.js`) and its share
   (`POST /api/share`, sealed by the reel function, docs/CHECKS.md) do not: carrying them
   would need the api's record and share checks and the apps' contract to take an `emotes`
   field, and it would send them off the device, which "for now" leaves out.
+
+## Bots
+
+The bots emote (web 3.2.31, engine 3.2.1; Jamie, 2026-12-20: "Bots at all levels should use
+emotes when they are playing against a person. It needs to be smart though!"). The engine
+decides (its docs/SESSION.md "Banter", `banter`), so the web, the Apple apps and Android
+behave alike:
+
+- **When**: after each action of a match with a person and a bot in it, the engine says
+  whether a bot reacts: a king (won, or toppled early), a missed king shot, two or more
+  field kubbs with one baton, a base kubb with two or fewer left, a miss that hands over
+  the line, a penalty kubb, a comeback, the opening greeting, and in answer to a player's
+  emote. One small reaction a side a turn at most; the big moments always may.
+- **Who and how**: the bot that threw reacts to its own throw; to a person's throw the bot
+  across the pitch. Beginner is friendly and chatty, Club sporty with some cheek, Pro cool
+  and sparing. A person well behind is never teased.
+- **Where**: at the bot's place (the far bubble against you, the near one for a bot on
+  your side) with the bot's name over it, its sound by the rules above, after the
+  engine's delay (about half a second to a second once the throw has settled). Dropped
+  if a throw is in flight by then or a card covers the pitch.
+- **Who sees them**: everyone while emotes are on, signed in or not (a guest sees emotes).
+  The Backyard (`src/game/local-emotes.js`) and a pitch with bot seats, such as a house
+  (`src/net/pitch.js` `botEmoteFrame`): there every client asks its own engine, the draws
+  agree, and nothing goes on the wire. A bot owns no chips: nothing is counted, tallied
+  or kept by the pitch. The Backyard's end-card REPLAY keeps them (`by` the bot's side).
 
 ## The switch
 

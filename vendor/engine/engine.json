@@ -1,19 +1,19 @@
 {
   "name": "kubb-engine",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "extractedFrom": {
-    "repository": "jthingelstad/playdate-kubb",
+    "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
     "commit": "d32e1e00ec4b59dfb1471caefc88559003959224"
   },
   "sessionFrom": {
-    "repository": "jthingelstad/kubb.thingelstad.xyz",
+    "repository": "jthingelstad/throwingwood-web",
     "path": "lua/web",
     "commit": "ff76a61ecd3ac84b0b03683d589f4e944ee37b33",
     "note": "session/ is lua/web's session, throw, replay, json, api and wide; tune/pointer.lua is lua/web/tune.lua"
   },
   "pitchFrom": {
-    "repository": "jthingelstad/kubb.thingelstad.xyz",
+    "repository": "jthingelstad/throwingwood-web",
     "path": "src/net",
     "commit": "36f27e623b80b545d7d90bd3604de4423e9e70a7",
     "note": "pitch/ (room/ before 0.13) began as src/net's lobby.js, seats.js and sync.js in Lua, now the one implementation; tests/pitch/vectors/ are a frozen corpus recorded from this commit (docs/PITCH.md)"
@@ -82,9 +82,10 @@
     "pitch/lobby.lua": "f53ffc41ff05f77b8ec0b19656eef4acb6b52034ad245dadb144569881e0c3d6",
     "pitch/seats.lua": "dd3629e79b005681fe73ee2924b29f0599c7787aee77caf699a952199ea0af37",
     "pitch/sync.lua": "ceb479dbce1465e1986fde6beb7591ba884b6488d2b200c96b5e395c4a507686",
-    "session/api.lua": "43df954392360fbfa5cfbf6628f5f0ff1ad1eca95479603d28259c8b53fe51f7",
+    "session/api.lua": "02dc885129ae698b6b44a8aa77d708e99ee4a45c5af959914d4297ea4e28c832",
     "session/badgefacts.lua": "05399eeafb1a15d070c6294c696c56422ca98835210845f6e1c98717c4d24f70",
     "session/badges.lua": "9957c1fadabf84eaad3db56ac9aecdb8d31817d740cdb411a1741d03e1e34181",
+    "session/banter.lua": "e85a2cee6b9647d6728122717af90db7331370dfdad9d92363218a0f200a1ac1",
     "session/check.lua": "b301c2e3f1c8343fa3b5ee4d41ebb7cf0e158018d83523a11575caedcafdc03a",
     "session/fnv.lua": "5767b06c34abce99f6fdf2aed47f9240ac55ff1fa1e90d9f7841dfeba2cba473",
     "session/json.lua": "8ffc45f74e880e9b5f0e963b773104985c62f22b0841bba105f41c0b44bd7904",
@@ -113,9 +114,9 @@
     "tune/fieldaim.lua": "4f524aa36559bf18ddee2bc7924ee861e77a1fcf1c93d590a6f1998a037bbd0d",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "4db5445ebabb5cd305296ac172efdd6077cf9cc43e2eaf0af0e52cde4be3ddf1"
+    "version.lua": "f51f2d7d6ee6cdb402d4a190a62f63882c91291664e540b63cf77e45348a9312"
   },
   "bundle": {
-    "sha256": "73942b98893fa7f1cf0c44e25a365f4a88c05a5291c610b3cd372cc3280f8b8b"
+    "sha256": "337623cb67c04b154ad8a5c232ad55765c9349d032326d1370c4aa2f9ab85d96"
   }
 }

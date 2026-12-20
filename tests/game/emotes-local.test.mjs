@@ -162,9 +162,12 @@ browserTest(
       await sendEmote(page, "ready");
       await waitShown(page, "near", "ready");
       assert.deepEqual(await aimState(page), before, "the aim is untouched");
-      const kept = await page.evaluate(() =>
-        window.__kubb.emotes.keptFor(window.__kubb.game.trail),
-      );
+      // yours (the bot's own greeting or answer may be kept beside it, by "B")
+      const kept = (
+        await page.evaluate(() =>
+          window.__kubb.emotes.keptFor(window.__kubb.game.trail),
+        )
+      )?.filter((e) => e.by === "A");
       assert.equal(kept?.length, 1);
       assert.deepEqual([kept[0].by, kept[0].id], ["A", "ready"]);
 
@@ -179,7 +182,7 @@ browserTest(
           await page.evaluate(() =>
             window.__kubb.emotes.keptFor(window.__kubb.game.trail),
           )
-        )?.length,
+        )?.filter((e) => e.by === "A").length,
         1,
       );
 
@@ -216,6 +219,52 @@ browserTest(
           .context()
           .close()
           .catch(() => {});
+    }
+  },
+);
+
+// The bots emote (docs/EMOTES.md "Bots"): the engine is asked after each action of a match
+// against a bot, a guest sees a bot's emote at the far place with the bot's name, and
+// nothing about it is sent anywhere.
+browserTest(
+  "a bot's emotes: asked of the engine, shown to a guest at the bot's place",
+  { timeout: 90000 },
+  async () => {
+    const page = await newPage();
+    try {
+      await go(page, "/p/abcdefgh?solo=1&play=1&nohowto=1&social=emotes");
+      await myAim(page);
+      // the engine was asked about the match's start (its greeting, if any)
+      await page.waitForFunction(() => !!window.__kubb.emotes.botKey, null, {
+        timeout: 10000,
+      });
+      const r = await page.evaluate(() =>
+        window.__kubb.game.engine.call("banterIds", {}),
+      );
+      assert.ok(r.ids.includes("crown-tip"));
+      // a bot's emote plays at the far place with its name, never during a throw
+      await page.evaluate(() =>
+        window.__kubb.emotes.botShow({
+          side: "B",
+          id: "pitch-wave",
+          name: "Oak Bot",
+          delay: 0,
+        }),
+      );
+      await waitShown(page, "far", "pitch-wave");
+      assert.equal(
+        (
+          await page.textContent("[data-test=emote-far] .emote-who")
+        )?.toUpperCase(),
+        "OAK BOT",
+      );
+      assert.deepEqual(page.emoteWrites, [], "a bot's emote goes nowhere");
+      assert.deepEqual(page.errors, []);
+    } finally {
+      await page
+        .context()
+        .close()
+        .catch(() => {});
     }
   },
 );

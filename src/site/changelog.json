@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "3.2.31",
+    "date": "2026-12-20",
+    "engine": "3.2.1",
+    "notes": [
+      "The bots send emotes now: a cheer for a great throw, a crown tip when you topple the king, a wave hello. Each level has its own manner, and they never chatter."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "3.2.1",
+    "date": "2026-12-20",
+    "throws": "same",
+    "notes": [
+      "Bots react to the big moments of a match with emotes, and answer yours."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.30",
     "date": "2026-12-20",
     "engine": "3.2.0",

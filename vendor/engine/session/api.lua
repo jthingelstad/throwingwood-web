@@ -27,6 +27,7 @@ import "session/neighbours"
 import "session/record"
 import "session/badges"
 import "session/badgefacts"
+import "session/banter"
 import "session/trust"
 import "session/slice"
 import "core/wood"
@@ -196,7 +197,7 @@ end
 -- major.minor its matches are pinned to (what a snapshot names), the snapshot's version and
 -- what this engine offers a shared match (docs/SESSION.md "A shared match you do not have
 -- to trust"): a client feature-detects by them, never by comparing versions.
-M.FEATURES = { "applyFrom", "rebuild", "togoBlind", "reasons", "snapshotEngine", "slices", "ground", "snapshotTransfer", "servedNames", "servedLook", "nameReels", "pitchNames", "botNames", "snapshotWithHash", "verifiedFacts" }
+M.FEATURES = { "applyFrom", "rebuild", "togoBlind", "reasons", "snapshotEngine", "slices", "ground", "snapshotTransfer", "servedNames", "servedLook", "nameReels", "pitchNames", "botNames", "snapshotWithHash", "verifiedFacts", "banter" }
 function M.engineVersion()
 	local features = { table.unpack(M.FEATURES) }
 	if tw.body.tune.rounded > 0 then features[#features+1] = "pieceGeometry" end
@@ -453,6 +454,36 @@ function M.cpuPlay(a)
 	if a.slice ~= nil then return startJob("cpuPlay", function() return s:cpuPlay(a) end, a.slice) end
 	return s:cpuPlay(a)
 end
+-- ---------- the bots' emotes (session/banter.lua, 3.2.1; docs/SESSION.md "Banter") ----------
+-- banter {} after an action has been applied (any time: nothing new, nothing back), or
+-- banter { emote = "<id>", side?, now = <ms> } when the person sends one: { emote = {
+-- side, player, name, level, id, delay, moment } } when a bot reacts, else {}. Nothing in
+-- a replay or outside a match. Its memory (the caps, the comeback) lives beside the
+-- session, never in its snapshot, and starts again with each new session.
+-- banterIds {}: { ids } every emote a bot may send.
+local B = nil
+-- A new session (new, restore, rebuild, a match installed): banter's baseline is where it
+-- stands now, before any action, so the first `banter` after an action still sees it.
+-- Run after every call (cheap unless the session changed); nothing in a replay.
+local function banterSeed()
+	if R or not S or S.kind ~= "match" or not S.m or (B and B.s == S) then return end
+	B = { s = S, mem = tw.web.banter.new() }
+	tw.web.banter.seed(B.mem, S.m)
+end
+function M.banter(a)
+	a = a or {}
+	if R or not S or S.kind ~= "match" or not S.m then return json.object() end
+	banterSeed()
+	local r
+	if type(a.emote) == "string" then
+		r = tw.web.banter.answer(B.mem, S.m, S.seed, a.emote, a.now, a.side)
+	else
+		r = tw.web.banter.after(B.mem, S.m, S.seed)
+	end
+	if not r then return json.object() end
+	return { emote = r }
+end
+function M.banterIds() return { ids = tw.web.banter.ids() } end
 function M.checkStart(a)
 	local ok, why = session.startCheck(a and a.start)
 	return { ok = ok, why = why }
@@ -555,9 +586,14 @@ local function call(method, arg)
 	local f = M[method]
 	if not f then error("unknown call " .. tostring(method), 0) end
 	local a = nil
-	if method == "restore" then return json.encode(wideOut(method, f(nil, arg))) end
+	if method == "restore" then
+		local out = json.encode(wideOut(method, f(nil, arg)))
+		banterSeed()
+		return out
+	end
 	if arg and arg ~= "" then a = json.decode(arg) end
 	local r = wideOut(method, f(a))
+	banterSeed()
 	if r == nil then r = json.object() end
 	return json.encode(r)
 end
