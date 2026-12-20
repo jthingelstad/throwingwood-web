@@ -7,6 +7,7 @@
 //
 // The worker registers only on the game's host; here the `testSw` pref asks for it
 // (public/js/pwa.js).
+import { execFileSync } from "node:child_process";
 import { test as nodeTest } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
@@ -278,19 +279,39 @@ test("same installed game discovers a new emote, sound and badge without a new w
           ),
         keys,
       );
-    const [cat, index, badges] = await read();
+    const [cat, index, oldBadges] = await read();
+    const files = [
+      "/version.json",
+      "/versions.json",
+      "/revision.json",
+      "/sw.js",
+    ];
+    const fingerprints = () =>
+      Promise.all(files.map((path) => fs.readFile(env.root + path, "utf8")));
+    const original = await fingerprints();
     const build = await page.evaluate(() => caches.keys());
     const id = "unreleased-local";
     const base = cat.emotes.find((e) => e.tier === "club");
     const n = Math.max(...cat.emotes.map((e) => e.n)) + 1;
     cat.emotes.push({ ...base, id, n, defaultAvailable: false });
     index.emotes[id] = index.emotes[base.id];
-    cat.catalogRevision = index.catalogRevision = "000000000073";
-    badges.badges.push({
-      ...badges.badges.find((b) => b.id === "tester"),
-      id: "localOnly",
-      icon: "/art/badges/localOnly-{level}-{size}.png",
-    });
+    cat.catalogRevision = index.catalogRevision = String(n).padStart(12, "0");
+    const badge = "localOnly";
+    assert.ok(!oldBadges.badges.some((b) => b.id === badge));
+    const { mine, badges, level } = JSON.parse(
+      execFileSync(process.execPath, ["tests/game/catalog-server.mjs"], {
+        input: JSON.stringify({ catalog: cat, id, badge }),
+        encoding: "utf8",
+      }),
+    );
+    const icon = badges.badges
+      .find((b) => b.id === badge)
+      .icon.replace("{level}", level)
+      .replace("{size}", "256");
+    await fs.copyFile(
+      env.root + "/art/badges/winner-beginner-256.png",
+      env.root + icon,
+    );
     await Promise.all(
       keys.map((k, i) =>
         fs.writeFile(env.root + k, JSON.stringify([cat, index, badges][i])),
@@ -304,13 +325,19 @@ test("same installed game discovers a new emote, sound and badge without a new w
     const { readBadgeList } = await import("../../src/net/badge-list.js");
     const catalog = readCatalog(fresh[0]);
     assert(marketOrder(catalog, {}).some((group) => group.ids.includes(id)));
-    assert(
-      pickerPages(catalog, { owned: [id] })
-        .flat()
-        .includes(id),
-    );
+    assert(pickerPages(catalog, mine)[0].includes(id));
     assert(readSoundIndex(fresh[1], catalog).has(id));
     assert.equal(readBadgeList(fresh[2]).badges.at(-1).id, "localOnly");
+    assert.equal(
+      await page.evaluate(async (url) => {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        return image.naturalWidth;
+      }, icon),
+      256,
+    );
+    assert.deepEqual(await fingerprints(), original);
     assert.deepEqual(await page.evaluate(() => caches.keys()), build);
     for (const k of keys) await fs.writeFile(env.root + k, "{}");
     assert.deepEqual(await read(), fresh);
