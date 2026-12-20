@@ -27,6 +27,7 @@ export function catalogInput(path) {
       "backend/pitch-server/cloudflare.config.ts",
       "src/ui/art-list.json",
       "tools/art/art.json",
+      "docs/art/contact-sheet.png", // generated alongside the badge icons by npm run art
       "public/art/manifest.json",
     ].includes(path) ||
     path.startsWith("art/emotes/") ||
