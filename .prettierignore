@@ -18,3 +18,5 @@ backend/api/typed-rules.json
 # generated from engine colours by tools/render-paints.mjs
 src/render/painted-sets.json
 src/render/scene-paints.json
+# written from the web's words by tools/contract.mjs, checked by a test
+contract/words.json
