@@ -144,7 +144,7 @@ export function manifest() {
           "backend/api/API.md",
           "backend/pitch-server/PROTOCOL.md",
           "tests/fixtures/social-contract.json",
-          "tests/fixtures/solo-3.3-seed2.json",
+          "tests/fixtures/solo-3.3-seed22.json",
           "tests/fixtures/replay-north-south.json",
         ]),
         input: { controls, menuKeys },
