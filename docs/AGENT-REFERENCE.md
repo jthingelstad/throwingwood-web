@@ -7,20 +7,10 @@ here. Read the section before working in the part it covers.
 
 ## Rules: engines carried
 
-- **Engines overlap: play on the newest and the live, replays for 28 days** (the owner,
-  2026-12-08: "we need to bring back overlap for engine versions... The web for sure
-  needs to support multiple versions"). A new minor is synced with `--keep`, and the
-  engine it replaces stays in `older`, `live`: a pitch with a player whose client carries
-  nothing newer (the App Store's iPhone) plays on it; solo, practice and watch start on
-  the newest. Retire it (`node tools/vendor.mjs retire <mm>`) once `onlinePlay` names no
-  iPhone version on it; it is then kept for replays until its `replaysUntil`, 28 days on,
-  and `vendor:check` says to drop it (`node tools/vendor.mjs drop <mm>`). A finished
-  match replays for 28 days after it ends; then
-  its link shows the result for a year (`src/replay/window.js`, API.md "The replay
-  window"). Engine 3.2 broke this once on purpose: web 3.2.0 carries 3.2 alone (Jamie,
-  2026-12-17; docs/ENGINES.md). A save, replay or shared link from an engine no longer carried fails
-  with one plain sentence, never a crash; a client older than every live engine is told to update
-  (`docs/ENGINES.md`, `docs/VERSIONS.md`).
+- **Newest engine only** since the December 17 cutoff. Keep 3.2 alone until Jamie
+  chooses a new tag or restores overlap. For an approved replacement minor use
+  `--drop`. A save, replay or shared link on a retired engine gets a plain message
+  and older clients are told to update. See docs/ENGINES.md and docs/VERSIONS.md.
 
 ## Build and check: the detail
 
@@ -59,14 +49,16 @@ build (`KUBB_PRODUCTION=true`) with `validate:site`, then the default build with
 
 ## Hosting and deploys: the detail
 
-- **Merging to `main` deploys**: CI builds with `KUBB_PRODUCTION=true`, `tools/deploy.mjs`
-  uploads, invalidates, checks the live bytes and updates the api's code when its bundle
-  changed: `throwing-wood-api` and `throwing-wood-site-api` (Lambda functions), and a new
+- **Delivery on main.** The production job checks the current head under the lock.
+  With a confirmed previous delivery it skips docs, tests and contracts, and an
+  API-only change avoids the site build and CloudFront. A gap, failed deploy or manual
+  run reconciles everything. A full publish keeps the wildcard invalidation because
+  page rewrites and aliases share output. The API must remain compatible with existing
+  clients. It updates before publishing pages. Delivery targets include `throwing-wood-api` and `throwing-wood-site-api` (Lambda functions), and a new
   revision of the Web Function `throwing-wood-web-api` (`tools/web-api-deploy.mjs`). Roll back by reverting. Jamie's standing approval covers deploys for
   authorized work.
 - **Not deployed by a merge:** the pitch server
-  (`backend/pitch-server/deploy.sh production`; it reads its push secret from Secrets
-  Manager itself; `/health` says which build runs), the pitch pages function and anything
+  (`node tools/publish-pitch.mjs production`; the wrapper uses asm-exec and checks both addresses, `/health` says which build runs), the pitch pages function and anything
   in a stack
   (`npm run infra:plan` then `npm run infra:apply -- <site|pitches|delivery>` as
   `AWS_PROFILE=cloud-engineer`, through change sets).

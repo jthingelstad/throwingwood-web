@@ -4,19 +4,7 @@ A match belongs to the engine it was started on: its `match.engine` major.minor,
 whole life (the engine's `docs/VERSIONING.md`). A new minor can change how a throw goes,
 so a match from an older minor only plays as it was played on that minor's engine.
 
-## The rule: play on the newest and the live, replays for 28 days
-
-**A new engine minor does not cut anyone off: the engine it replaces stays live, so a
-pitch still plays on it, until a person retires it; then it is carried 28 more days for
-replays only.** The owner, 2026-12-08: "we need to bring back overlap for engine
-versions. That was suspended in the 1.x release cycle to make it easier but that is now
-a requirement with 2.0 and going forward... The web for sure needs to support multiple
-versions." Engines are versioned by release since then (kubb-engine docs/VERSIONING.md
-"Versions follow the release"): the App Store's iPhone 2.0.0 plays engine 1.13, and the
-next minor, 2.1.0, comes with app 2.1.0. So when the web takes 2.1, 1.13 stays live, and
-a pitch with a 2.0.0 iPhone on it plays 1.13 while a pitch of web tabs (or 2.1 iPhones)
-plays 2.1. Since web 1.75.0 the newest is 3.0 (app 3.0), with 2.1 live for the 2.1.2
-apps (TestFlight build 675) and 1.13 for the App Store's 2.0.
+## Newest engine only
 
 **Since web 3.2.0 the site carries engine 3.2 alone** (Jamie, 2026-12-17: "We are
 REMOVING SUPPORT FOR ALL OTHER ENGINES which will temporarily break online play"; the
@@ -24,7 +12,10 @@ engine's docs/CLIENTS.md "3.2.0"). 3.1 was replaced with `--drop`, and 3.0, 2.1 
 were retired and dropped at once, skipping the 28 days of replays: `older` is empty. A
 save, replay or pitch from any earlier engine says it was made on an older version, and
 an iPhone or Apple TV before 3.2.0 is told to update to play online (`onlinePlay`,
-docs/VERSIONS.md). The overlap rule below applies again from the next minor.
+docs/VERSIONS.md). Use `--drop` for an approved replacement minor. Only the
+owner can reinstate overlap.
+
+## Previous overlap procedure, retained for reference
 
 - **Sync** a new minor with `--keep` (`npm run vendor:sync -- --tag vX.Y.0 --keep --repo
 ../kubb-engine`). The engine it replaces moves to `vendor/engines/<mm>/`, pinned in
@@ -85,7 +76,7 @@ since web 1.75.0 the newest is 3.0 and `older` holds 2.1 and 1.13, both live, fo
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm run vendor:sync -- --tag v2.1.2`        | A patch: moves the engine of that minor to the tag (the newest or an older one; an older one stays as pinned).                                            |
 | `npm run vendor:sync -- --tag v2.1.0 --keep` | A new minor, the old one carried beside it in `vendor/engines/<mm>/`, live.                                                                               |
-| `npm run vendor:sync -- --tag v2.1.0 --drop` | A new minor that replaces the newest and drops it (not done while the rule above stands).                                                                 |
+| `npm run vendor:sync -- --tag v2.1.0 --drop` | A new minor that replaces the newest and drops it (current procedure).                                                                                    |
 | `node tools/vendor.mjs retire 1.13`          | A live older engine stops playing new matches; kept for replays until its `replaysUntil`, 28 days on.                                                     |
 | `node tools/vendor.mjs drop 1.13`            | Stops carrying a retired older engine (once `vendor:check` says its 28 days are over).                                                                    |
 | `npm run vendor:sync`                        | Writes every pinned engine again at its own tag, and `backend/pitch-server/names-words.json` from the newest.                                             |

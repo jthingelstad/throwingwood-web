@@ -3,8 +3,7 @@
 // differently when one of its inputs changes, so check plays it when one has, or when
 // it is asked for, and says which. In doubt it plays.
 //
-//   asked for    npm run check -- --golden, or KUBB_GOLDEN=1 (the workflow's
-//                "Run workflow" box sets it)
+//   asked for    npm run check -- --golden, or KUBB_GOLDEN=1 (manual runs and changed nightlies play it)
 //   an input     a file under GOLDEN_INPUTS, or the wasmoon package-lock.json
 //                resolves, differs from the base
 //   the base     KUBB_GOLDEN_BASE when set (CI on main: the commit before the push),

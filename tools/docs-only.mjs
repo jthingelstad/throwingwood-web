@@ -2,7 +2,7 @@
 // test parts of its check (.github/workflows/check.yml: the node tests, the golden
 // corpus and the pitch server's tests). The static part still runs on every pull
 // request: Prettier and validate:site read every Markdown file, and the builds run.
-// A push to main never asks: it always runs the whole check before it deploys.
+// Deployment uses the same rule when a prior successful delivery is confirmed.
 //
 // Docs only means every changed path is a Markdown file outside vendor/ and content/
 // (the reading pages' words) that no test

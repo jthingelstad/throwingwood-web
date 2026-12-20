@@ -1,5 +1,5 @@
-// Publish dist/ to the site bucket, refresh CloudFront, check the live bytes,
-// and bring the api's code up to date: throwing-wood-api's and throwing-wood-site-api's
+// Update the API first, then publish and verify the site for a full delivery.
+// The API targets are throwing-wood-api's and throwing-wood-site-api's
 // (Lambda functions) and the site api's Web Function, throwing-wood-web-api
 // (tools/web-api-deploy.mjs).
 //
@@ -75,7 +75,19 @@ if (ci) {
     "A publish from this machine runs as the cloud-engineer identity",
   );
 
-async function assertCurrentHead() {
+// The production job is serialized. Recheck after the build, just before
+// publication. Once started, finish the API, site and invalidation together.
+const apiOnly = ci && process.env.DELIVERY_SCOPE === "api";
+const revision = apiOnly
+  ? { production: true, commit: process.env.GITHUB_SHA }
+  : JSON.parse(await fs.readFile("dist/revision.json", "utf8"));
+if (!revision.production)
+  throw new Error(
+    "dist/ is not the deploy build: KUBB_PRODUCTION=true npm run build",
+  );
+if (ci && revision.commit !== process.env.GITHUB_SHA)
+  throw new Error("Build does not match this commit");
+async function beginPublication() {
   if (!ci) return;
   const response = await fetch(
     `https://api.github.com/repos/${REPOSITORY}/git/ref/heads/main`,
@@ -87,20 +99,15 @@ async function assertCurrentHead() {
       signal: AbortSignal.timeout(15000),
     },
   );
-  if (
-    !response.ok ||
-    (await response.json()).object.sha !== process.env.GITHUB_SHA
-  )
-    throw new Error("Refusing to publish a superseded main revision");
+  if (!response.ok) throw new Error("Could not confirm main revision");
+  const head = (await response.json()).object.sha;
+  if (!/^[0-9a-f]{40}$/.test(head)) throw new Error("Invalid main revision");
+  if (head !== process.env.GITHUB_SHA) {
+    await fs.appendFile(process.env.GITHUB_OUTPUT, "superseded=true\n");
+    console.log("Superseded before publication");
+    process.exit(0);
+  }
 }
-await assertCurrentHead();
-const revision = JSON.parse(await fs.readFile("dist/revision.json", "utf8"));
-if (!revision.production)
-  throw new Error(
-    "dist/ is not the deploy build: KUBB_PRODUCTION=true npm run build",
-  );
-if (ci && revision.commit !== process.env.GITHUB_SHA)
-  throw new Error("Build does not match this commit");
 
 async function files(folder) {
   const result = [];
@@ -142,78 +149,36 @@ async function upload(key) {
   uploaded++;
 }
 
-// The emote animations and sounds are published apart from the site (tools/emotes.mjs):
-// a catalog or sound index goes out only once every file it names is in the bucket, or
-// in dist/ to go up with this deploy (a local copy in public/art/emotes/, which git
-// ignores; the deploy job's checkout has none).
-await refuseUnpublished(
-  await emoteDeliveries("dist/art/emotes"),
-  async (item) => {
-    try {
-      const bytes = await fs.readFile(path.join("dist/art/emotes", item.file));
-      if (createHash("sha256").update(bytes).digest("hex") === item.sha256)
+if (!apiOnly) {
+  // The emote animations and sounds are published apart from the site (tools/emotes.mjs):
+  // a catalog or sound index goes out only once every file it names is in the bucket, or
+  // in dist/ to go up with this deploy (a local copy in public/art/emotes/, which git
+  // ignores; the deploy job's checkout has none).
+  await refuseUnpublished(
+    await emoteDeliveries("dist/art/emotes"),
+    async (item) => {
+      try {
+        const bytes = await fs.readFile(
+          path.join("dist/art/emotes", item.file),
+        );
+        if (createHash("sha256").update(bytes).digest("hex") === item.sha256)
+          return true;
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+      try {
+        await s3.send(
+          new HeadObjectCommand({ Bucket: config.siteBucket, Key: item.key }),
+        );
         return true;
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-    try {
-      await s3.send(
-        new HeadObjectCommand({ Bucket: config.siteBucket, Key: item.key }),
-      );
-      return true;
-    } catch (error) {
-      if (error.$metadata?.httpStatusCode === 404) return false;
-      throw error;
-    }
-  },
-);
-
-// Assets and scripts first, then pages, then the revision and version
-// markers, so a page never points at a file that is not there yet and no open
-// tab is told of a release before its pages are up.
-const ordered = publicationOrder(await files("dist"));
-// A later deploy without the team variable also withdraws a published association.
-if (!ordered.includes(associationKey)) {
-  const object = { Bucket: config.siteBucket, Key: associationKey };
-  let exists = true;
-  try {
-    await s3.send(new HeadObjectCommand(object));
-  } catch (error) {
-    if (error.$metadata?.httpStatusCode !== 404) throw error;
-    exists = false;
-  }
-  if (exists) await s3.send(new DeleteObjectCommand(object));
-}
-for (const group of [
-  ordered.filter((k) => !k.endsWith(".html") && !MARKERS.includes(k)),
-  ordered.filter((k) => k.endsWith(".html")),
-  MARKERS,
-]) {
-  await assertCurrentHead();
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: 8 }, async () => {
-      while (next < group.length) await upload(group[next++]);
-    }),
+      } catch (error) {
+        if (error.$metadata?.httpStatusCode === 404) return false;
+        throw error;
+      }
+    },
   );
 }
-
-const invalidation = await cdn.send(
-  new CreateInvalidationCommand({
-    DistributionId: config.distributionId,
-    InvalidationBatch: {
-      CallerReference: ci
-        ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`
-        : `local-${Date.now()}`,
-      Paths: { Quantity: 1, Items: ["/*"] },
-    },
-  }),
-);
-await waitUntilInvalidationCompleted(
-  { client: cdn, maxWaitTime: 900, minDelay: 10 },
-  { DistributionId: config.distributionId, Id: invalidation.Invalidation.Id },
-);
-
+await beginPublication();
 // The api function's code (throwing-wood-api), when its bundle changed since the last
 // deploy (or infra:apply pitches), once the pitches stack runs it ("pitchesStack").
 const api = {};
@@ -234,7 +199,7 @@ if (apiFunctions.length) {
       api[name] = "unchanged";
       continue;
     }
-    await assertCurrentHead();
+
     if (!uploadedCode) {
       await s3.send(
         new PutObjectCommand({
@@ -279,94 +244,142 @@ if (config.pitchesStack && config.pitches?.webFunctionName) {
           ContentType: "application/zip",
         }),
       ),
-    beforeChange: assertCurrentHead,
   });
 }
 
-// The pitch pages function is the site stack's (a web function revision names its
-// package), so a deploy only says when its code has moved on: the delivery role
-// never changes infrastructure, and npm run infra:apply -- site brings it live.
-let pages = "not deployed";
-if (config.pages?.codeKey) {
-  const { key } = await bundlePages();
-  pages =
-    key === config.pages.codeKey
-      ? "unchanged"
-      : `differs (${key}): npm run infra:apply -- site`;
-}
+if (apiOnly) {
+  console.log(JSON.stringify({ commit: revision.commit, api }));
+} else {
+  // Assets and scripts first, then pages, then the revision and version
+  // markers, so a page never points at a file that is not there yet and no open
+  // tab is told of a release before its pages are up.
+  const ordered = publicationOrder(await files("dist"));
+  // A later deploy without the team variable also withdraws a published association.
+  if (!ordered.includes(associationKey)) {
+    const object = { Bucket: config.siteBucket, Key: associationKey };
+    let exists = true;
+    try {
+      await s3.send(new HeadObjectCommand(object));
+    } catch (error) {
+      if (error.$metadata?.httpStatusCode !== 404) throw error;
+      exists = false;
+    }
+    if (exists) await s3.send(new DeleteObjectCommand(object));
+  }
+  for (const group of [
+    ordered.filter((k) => !k.endsWith(".html") && !MARKERS.includes(k)),
+    ordered.filter((k) => k.endsWith(".html")),
+    MARKERS,
+  ]) {
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: 8 }, async () => {
+        while (next < group.length) await upload(group[next++]);
+      }),
+    );
+  }
 
-const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const live = async (route) => {
-  const response = await fetch(new URL(route, config.productionUrl), {
-    signal: AbortSignal.timeout(30000),
-  });
-  return { response, bytes: Buffer.from(await response.arrayBuffer()) };
-};
-const page = await fs.readFile("dist/pitch/index.html", "utf8");
-const wasm = JSON.parse(
-  page.match(/id="kubb-config">(.*?)<\/script>/s)[1],
-).wasmUrl;
-for (const [route, file] of [
-  ["/", "index.html"],
-  ["/rules/", "rules/index.html"],
-  ["/practice/", "practice/index.html"],
-  ["/p/abcd2345", "pitch/index.html"],
-  ["/style.css", "style.css"],
-  [wasm, wasm.slice(1)],
-  ["/revision.json", "revision.json"],
-  ["/version.json", "version.json"],
-  ["/names-words.json", "names-words.json"],
-  ["/look.json", "look.json"],
-  ["/hollers.json", "hollers.json"],
-  ["/badges.json", "badges.json"],
-  ...(ordered.includes(associationKey)
-    ? [["/" + associationKey, associationKey]]
-    : []),
-]) {
-  const { response, bytes } = await live(route);
+  const invalidation = await cdn.send(
+    new CreateInvalidationCommand({
+      DistributionId: config.distributionId,
+      InvalidationBatch: {
+        CallerReference: ci
+          ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`
+          : `local-${Date.now()}`,
+        Paths: { Quantity: 1, Items: ["/*"] },
+      },
+    }),
+  );
+  await waitUntilInvalidationCompleted(
+    { client: cdn, maxWaitTime: 900, minDelay: 10 },
+    { DistributionId: config.distributionId, Id: invalidation.Invalidation.Id },
+  );
+
+  // The pitch pages function is the site stack's (a web function revision names its
+  // package), so a deploy only says when its code has moved on: the delivery role
+  // never changes infrastructure, and npm run infra:apply -- site brings it live.
+  let pages = "not deployed";
+  if (config.pages?.codeKey) {
+    const { key } = await bundlePages();
+    pages =
+      key === config.pages.codeKey
+        ? "unchanged"
+        : `differs (${key}): npm run infra:apply -- site`;
+  }
+
+  const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const live = async (route) => {
+    const response = await fetch(new URL(route, config.productionUrl), {
+      signal: AbortSignal.timeout(30000),
+    });
+    return { response, bytes: Buffer.from(await response.arrayBuffer()) };
+  };
+  const page = await fs.readFile("dist/pitch/index.html", "utf8");
+  const wasm = JSON.parse(
+    page.match(/id="kubb-config">(.*?)<\/script>/s)[1],
+  ).wasmUrl;
+  for (const [route, file] of [
+    ["/", "index.html"],
+    ["/rules/", "rules/index.html"],
+    ["/practice/", "practice/index.html"],
+    ["/p/abcd2345", "pitch/index.html"],
+    ["/style.css", "style.css"],
+    [wasm, wasm.slice(1)],
+    ["/revision.json", "revision.json"],
+    ["/version.json", "version.json"],
+    ["/names-words.json", "names-words.json"],
+    ["/look.json", "look.json"],
+    ["/hollers.json", "hollers.json"],
+    ["/badges.json", "badges.json"],
+    ...(ordered.includes(associationKey)
+      ? [["/" + associationKey, associationKey]]
+      : []),
+  ]) {
+    const { response, bytes } = await live(route);
+    if (
+      !response.ok ||
+      sha(bytes) !== sha(await fs.readFile(path.join("dist", file)))
+    )
+      throw new Error(`Published bytes differ: ${route} (${response.status})`);
+    if (
+      file === associationKey &&
+      (response.redirected ||
+        response.headers.get("content-type") !== "application/json")
+    )
+      throw new Error("The pitch association must serve JSON directly");
+    if (
+      route === wasm &&
+      response.headers.get("content-type") !== "application/wasm"
+    )
+      throw new Error(
+        `The Lua VM is served as ${response.headers.get("content-type")}`,
+      );
+  }
+  // The deployed release must never be cached, by CloudFront or a browser.
+  const version = await live("/version.json");
   if (
-    !response.ok ||
-    sha(bytes) !== sha(await fs.readFile(path.join("dist", file)))
-  )
-    throw new Error(`Published bytes differ: ${route} (${response.status})`);
-  if (
-    file === associationKey &&
-    (response.redirected ||
-      response.headers.get("content-type") !== "application/json")
-  )
-    throw new Error("The pitch association must serve JSON directly");
-  if (
-    route === wasm &&
-    response.headers.get("content-type") !== "application/wasm"
+    !/no-store/.test(version.response.headers.get("cache-control") || "") ||
+    /^Hit/i.test(version.response.headers.get("x-cache") || "")
   )
     throw new Error(
-      `The Lua VM is served as ${response.headers.get("content-type")}`,
+      `version.json is cacheable: ${version.response.headers.get("cache-control")}, ${version.response.headers.get("x-cache")}`,
     );
-}
-// The deployed release must never be cached, by CloudFront or a browser.
-const version = await live("/version.json");
-if (
-  !/no-store/.test(version.response.headers.get("cache-control") || "") ||
-  /^Hit/i.test(version.response.headers.get("x-cache") || "")
-)
-  throw new Error(
-    `version.json is cacheable: ${version.response.headers.get("cache-control")}, ${version.response.headers.get("x-cache")}`,
-  );
-const missing = await live("/no-such-page/");
-if (
-  missing.response.status !== 404 ||
-  !missing.bytes.toString().includes("There is no page at this address")
-)
-  throw new Error(`The 404 page is not served (${missing.response.status})`);
+  const missing = await live("/no-such-page/");
+  if (
+    missing.response.status !== 404 ||
+    !missing.bytes.toString().includes("There is no page at this address")
+  )
+    throw new Error(`The 404 page is not served (${missing.response.status})`);
 
-console.log(
-  JSON.stringify({
-    commit: revision.commit,
-    uploaded,
-    unchanged,
-    url: config.productionUrl,
-    invalidation: invalidation.Invalidation.Id,
-    api,
-    pages,
-  }),
-);
+  console.log(
+    JSON.stringify({
+      commit: revision.commit,
+      uploaded,
+      unchanged,
+      url: config.productionUrl,
+      invalidation: invalidation.Invalidation.Id,
+      api,
+      pages,
+    }),
+  );
+}

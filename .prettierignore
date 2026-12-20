@@ -20,5 +20,6 @@ src/render/painted-sets.json
 src/render/scene-paints.json
 # written from the web's words by tools/contract.mjs, checked by a test
 contract/words.json
+contract/platforms.json
 # written by backend/pitch-server/test/conformance.spec.js, which compares them byte for byte
 backend/pitch-server/conformance/*.json

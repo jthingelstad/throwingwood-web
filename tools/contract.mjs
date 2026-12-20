@@ -11,6 +11,10 @@
 //   node tools/contract.mjs write    writes contract/words.json
 //   node tools/contract.mjs check    fails when contract/words.json is not what write makes
 import fs from "node:fs";
+import { createHash } from "node:crypto";
+import { controls, menuKeys } from "../src/game/inputs.js";
+import { SOCIAL_NAMES, VERSIONS_SCHEMA } from "../src/site/versions.mjs";
+import { readSocial } from "../src/net/social.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
@@ -91,20 +95,74 @@ export function contract() {
   return JSON.stringify(words, null, 2) + "\n";
 }
 
+export const MANIFEST = path.join(here, "contract", "platforms.json");
+export function manifest() {
+  const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
+  const hashes = (folder, names) =>
+    Object.fromEntries(
+      names
+        .sort()
+        .map((name) => [
+          name,
+          digest(fs.readFileSync(path.join(here, folder, name))),
+        ]),
+    );
+  const fixtures = "backend/pitch-server/conformance";
+  const social = Object.fromEntries(SOCIAL_NAMES.map((name) => [name, true]));
+  const switches = [
+    null,
+    { schema: VERSIONS_SCHEMA, social },
+    {
+      schema: VERSIONS_SCHEMA,
+      social: Object.fromEntries(SOCIAL_NAMES.map((name) => [name, "true"])),
+    },
+    { schema: -1, social },
+  ];
+  return (
+    JSON.stringify(
+      {
+        schema: 1,
+        words: digest(contract()),
+        conformance: hashes(
+          fixtures,
+          fs
+            .readdirSync(path.join(here, fixtures))
+            .filter((n) => n.endsWith(".json")),
+        ),
+        references: hashes("", [
+          "backend/api/API.md",
+          "backend/pitch-server/PROTOCOL.md",
+          "tests/fixtures/social-contract.json",
+          "tests/fixtures/solo-3.2-seed2.json",
+          "tests/fixtures/replay-north-south.json",
+        ]),
+        input: { controls, menuKeys },
+        switches: switches.map((file) => ({ file, enabled: readSocial(file) })),
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
 const mode = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const made = contract();
   if (mode === "write") {
     fs.mkdirSync(path.dirname(CONTRACT_FILE), { recursive: true });
     fs.writeFileSync(CONTRACT_FILE, made);
+    fs.writeFileSync(MANIFEST, manifest());
     console.log(`wrote ${path.relative(here, CONTRACT_FILE)}`);
   } else if (mode === "check") {
     const kept = fs.existsSync(CONTRACT_FILE)
       ? fs.readFileSync(CONTRACT_FILE, "utf8")
       : "";
-    if (kept !== made) {
+    if (
+      kept !== made ||
+      !fs.existsSync(MANIFEST) ||
+      fs.readFileSync(MANIFEST, "utf8") !== manifest()
+    ) {
       console.error(
-        "contract/words.json is stale: run node tools/contract.mjs write",
+        "platform or words contract is stale: run node tools/contract.mjs write",
       );
       process.exit(1);
     }

@@ -24,3 +24,12 @@ modules, so each client can test its copy against them.
   word lists join it the same way.
 - Nothing in the game reads it, and it changes nothing a player sees: a pull request that
   only writes it needs no version bump.
+
+## Platform checks
+
+The same write and check commands produce `contract/platforms.json`. It records
+controller actions, rollout examples (including malformed settings), the words
+digest, hashes of all conformance fixtures and the API, protocol, saved-game and
+replay references. Review the changed examples when a hash moves. Only the
+words and conformance files are copied by client syncs. A matching hash proves
+identical data. Each client still needs behavioral tests.
