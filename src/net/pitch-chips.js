@@ -4,13 +4,13 @@
 // with the call that sends it (`POST game`'s `reward`); a pitch's match is paid by the
 // api when it verifies the result the pitch server pushed ("Verified results"), seconds
 // to half a minute after the end, and nothing tells the page. So the page asks
-// `GET account/chips` a few times after the end, and the newest match payment made
-// since this match began, won or lost as it was, is this match's.
+// `GET account/chips` a few times after the end for the match payment that names this
+// match (`pitch` and `n` on a pitch match's `recent` entry, from its ledger key: never
+// guessed from when it was paid, which a match before it, verified late, could share).
 //
-//   const paid = await pitchPayment({ mine, since, won })
+//   const paid = await pitchPayment({ mine, pitch, n })
 //     mine   () -> account/chips's answer (chipsApi(...).mine), null signed out
-//     since  ms: when this page saw the match begin; a payment before it is another's
-//     won    true, false or null (no winner): a payment that says otherwise is another's
+//     pitch  the pitch's code; n: the match's number on it
 //     still  () -> bool: whether the end card is still this match's (asked between tries)
 //   -> { amount, balance, answer } or null (signed out, nothing paid, the sixth match of
 //      the day, a refused call, or not paid within the tries)
@@ -24,18 +24,16 @@ export const pitchChipsTune = {
 
 const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// The match payment in `answer` (account/chips) made at or after `since`, won as `won`;
-// null when there is none.
-export function paymentSince(answer, since, won = null) {
+// Match n of pitch `pitch`'s payment in `answer` (account/chips); null when it has none.
+export function paymentFor(answer, pitch, n) {
   const recent = Array.isArray(answer?.recent) ? answer.recent : [];
   const hit = recent.find(
     (p) =>
       p?.kind === "match" &&
-      Number.isFinite(p.at) &&
-      p.at >= since &&
+      p.pitch === pitch &&
+      p.n === n &&
       Number.isSafeInteger(p.amount) &&
-      p.amount > 0 &&
-      (won === null || !!p.won === won),
+      p.amount > 0,
   );
   if (!hit || !Number.isSafeInteger(answer.balance) || answer.balance < 0)
     return null;
@@ -44,8 +42,8 @@ export function paymentSince(answer, since, won = null) {
 
 export async function pitchPayment({
   mine,
-  since,
-  won = null,
+  pitch,
+  n,
   still = () => true,
   waits = pitchChipsTune.waits,
   sleep = sleepMs,
@@ -61,7 +59,7 @@ export async function pitchPayment({
     }
     // signed out: nothing is paid
     if (!answer) return null;
-    const paid = paymentSince(answer, since, won);
+    const paid = paymentFor(answer, pitch, n);
     if (paid) return { ...paid, answer };
   }
   return null;

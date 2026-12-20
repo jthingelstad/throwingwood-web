@@ -35,6 +35,15 @@ export const DEFAULT_ZONE = "America/Chicago";
 const OPPONENTS = ["beginner", "club", "pro", "person"];
 const LEVELS = ["beginner", "club", "pro"];
 export const LEDGER = "chips#";
+
+// The pitch match a match payment's ledger key names (`chips#<at>#m#<code>#<made>#<n>`,
+// from the match row's `match#<code>#<made>#<n>`): { pitch, n }, or {} for a device
+// match (`#m#device#...`) or a key that is not one.
+export function ledgerMatch(sk) {
+  const m = /#m#([a-z0-9]+)#(\d{13})#(\d{1,4})$/.exec(String(sk ?? ""));
+  if (!m || m[1] === "device") return {};
+  return { pitch: m[1], n: Number(m[3]) };
+}
 const RECENT = 20;
 // a day of chips is at most this long (a day that daylight saving lengthens)
 const DAY_MS = 25 * 3600 * 1000;
@@ -422,6 +431,8 @@ export function createChips({
           opponent: row.opponent ?? null,
           won: !!row.won,
           standing: row.standing ?? null,
+          // a pitch's match: which one paid (its end card asks: src/net/pitch-chips.js)
+          ...ledgerMatch(row.sk),
         }
       : row.kind === "emote"
         ? { emote: row.emote }

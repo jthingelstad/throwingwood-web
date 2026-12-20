@@ -128,8 +128,10 @@ async function endRows(page) {
   const chips = await (
     await page.request.get(`${env.base}/api/account/chips`)
   ).json();
+  const code = await page.evaluate(() => window.__kubb.pitch.code);
   const paid = chips.recent.find((p) => p.kind === "match");
   assert.ok(paid?.amount > 0, "the api paid the match");
+  assert.deepEqual([paid.pitch, paid.n], [code, 1], "and says which");
   assert.match(
     await page.textContent("[data-test=end-chips-paid]"),
     new RegExp(`\\b${paid.amount}\\b`),

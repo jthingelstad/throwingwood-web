@@ -3187,7 +3187,6 @@ export class Pitch {
         : null;
     // a new match: the last one's badge moment, if still up, goes (no winner card after)
     this.moment?.close?.(true);
-    this.matchSeenAt = Date.now();
     this.acts = [];
     this.emotesHere = [];
     this.actAt = Date.now();
@@ -3617,8 +3616,6 @@ export class Pitch {
     // another match than the one out of step: it starts afresh
     if (this.outOfStep && this.outOfStep.n !== m.n) this.clearOutOfStep();
     if (this.local.n !== m.n) {
-      // (a match joined part way: its payment comes after this, whenever it began)
-      if (!m.fresh) this.matchSeenAt = Date.now();
       this.game.forgetBlind?.();
       this.restoreBlind(m.n);
     }
@@ -4495,7 +4492,7 @@ export class Pitch {
   // keeps the match. Only for a player of a match this browser saw whole, on an engine
   // with badges (2.1: never on a 1.13 match), never a Kid match, never an observer; once
   // a match. The chips the match paid fill their row once the api has verified the
-  // match (pitchChips; before web 3.2.5 a pitch's end card never showed them).
+  // match (pitchChips; before web 3.2.22 a pitch's end card never showed them).
   badgeMoment(need, m, data, winner) {
     winner();
     const b = this.badges;
@@ -4527,7 +4524,7 @@ export class Pitch {
       card().setGuest(extras.guest);
     };
     if (profileSignedIn() === false) strip();
-    if (profileSignedIn() === true) this.pitchChips(need, m, extras, card);
+    if (profileSignedIn() === true) this.pitchChips(m, extras, card);
     badgesOnCard(
       ({ open }) => this.runMoment(m, data, b, open),
       (changes, list, me) => {
@@ -4548,15 +4545,13 @@ export class Pitch {
   // The chips match m paid, on its end card once the api has verified it (the pitch's
   // keep push, then "Verified results": src/net/pitch-chips.js). Signed in only; shown
   // as a device match's are, while socialOn("chips") or for a preview account.
-  async pitchChips(need, m, extras, card) {
+  async pitchChips(m, extras, card) {
     const api = this.badges?.chips;
     if (!api) return;
-    const w = need?.winner?.winner;
-    const me = this.sideHere();
     const paid = await pitchPayment({
       mine: () => api.mine(),
-      since: this.matchSeenAt ?? 0,
-      won: w === "A" || w === "B" ? w === me : null,
+      pitch: this.code,
+      n: m.n,
       // (through REPLAY too: the card made again after it shows the row)
       still: () => this.endExtras === extras && this.local.n === m.n,
     });
