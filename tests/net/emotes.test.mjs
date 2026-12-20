@@ -19,6 +19,7 @@ import {
   mineOf,
   notePreview,
   onEmotesGate,
+  pickerPages,
   placeOf,
   quickEight,
   readCatalog,
@@ -223,6 +224,24 @@ test("the collection: the favorites, then every other one owned in catalog order
     [...ids].sort((a, b) => CAT.byId.get(a).n - CAT.byId.get(b).n);
   const rest = [...FREE.filter((id) => id !== "ready"), "flag-se"];
   assert.deepEqual(o.rest, byN(rest), "not repeated, the catalog's order");
+});
+
+test("the picker's pages: the favorites first, then every other one owned, eight a page", () => {
+  // nothing chosen and nothing bought: the free eight, one page
+  assert.deepEqual(pickerPages(CAT, null), [FREE]);
+  const all = CAT.list.map((e) => e.id);
+  const mine = { owned: all, fav: ["timber", "ready"] };
+  const pages = pickerPages(CAT, mine);
+  assert.deepEqual(pages[0], ["timber", "ready"], "the favorites alone first");
+  const rest = all.filter((id) => !["timber", "ready"].includes(id));
+  assert.deepEqual(
+    pages.slice(1).flat(),
+    rest,
+    "every other one, once, in order",
+  );
+  for (const p of pages.slice(1))
+    assert.ok(p.length <= emoteTune.quick && p.length);
+  assert.equal(pages.length, 1 + Math.ceil(rest.length / emoteTune.quick));
 });
 
 test("the shop: only what is not owned, by price group, catalog order", () => {

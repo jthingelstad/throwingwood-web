@@ -143,8 +143,21 @@ export function navigate(layer, action) {
     );
     return;
   }
-  const next = neighbor(at, places(layer), action);
-  if (next) focus(next);
+  // past a row's end, a layer with pages turns the page (the emote picker's `data-edge`):
+  // sideways from a tile only the tiles are its neighbours, never ‹ or › under them
+  const sideways = action === "left" || action === "right";
+  const paged = sideways && !!layer.querySelector("[data-edge]");
+  const next = neighbor(
+    at,
+    paged && at.matches(".emote-tile")
+      ? places(layer).filter((el) => el.matches(".emote-tile"))
+      : places(layer),
+    action,
+  );
+  const edge =
+    !next && paged ? layer.querySelector(`[data-edge="${action}"]`) : null;
+  if (edge && enabled(edge)) edge.click();
+  else if (next) focus(next);
   else if (action === "down" || action === "up") {
     const scroller =
       layer.querySelector(".lk-page-main,.lk-card,.card") ?? layer;

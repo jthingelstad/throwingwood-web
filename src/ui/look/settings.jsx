@@ -54,14 +54,27 @@ const T = SETTINGS_TAB_TEXT;
 const wordOf = (choices, v) => choices.find(([k]) => k === v)?.[1] ?? "";
 
 // One row: the label, the value, the chevron; `test` names it as deviceRows did
-function Row({ label, value, onClick, test }) {
+function Row({ label, value, onClick, test, locked = null }) {
   return (
-    <button class="lk-set-row" type="button" data-test={test} onClick={onClick}>
+    <button
+      class="lk-set-row"
+      type="button"
+      data-test={test}
+      onClick={onClick}
+      disabled={!!locked}
+      aria-description={locked || undefined}
+    >
       <span class="lk-set-label">{label}</span>
       <span class="lk-set-value" data-test={`${test}-value`}>
         {value}
       </span>
-      <Chevron size={20} />
+      {locked ? (
+        <span class="lk-set-locked" data-test={`${test}-locked`}>
+          {locked}
+        </span>
+      ) : (
+        <Chevron size={20} />
+      )}
     </button>
   );
 }
@@ -173,6 +186,8 @@ export function Settings({ dev, model, release, onBack }) {
       choices: THROWS,
       value: dev.throwLevel,
       note: THROW_NOTE,
+      // locked while a match on a pitch runs: the row says why and opens nothing
+      locked: dev.throwLocked ?? null,
       onPick: set((v) => dev.setThrowLevel(v)),
     },
     newsletter: a && {
@@ -187,7 +202,8 @@ export function Settings({ dev, model, release, onBack }) {
     <Row
       label={r.label}
       value={wordOf(r.choices, r.value)}
-      onClick={choose(r)}
+      onClick={r.locked ? null : choose(r)}
+      locked={r.locked}
       test={r.test}
     />
   );

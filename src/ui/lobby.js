@@ -449,8 +449,10 @@ export class Lobby {
         ready ? L.isReady : null,
         away ? L.away : null,
       ].filter(Boolean);
-      if (words.length <= (you ? 1 : 0))
-        words.push(thr ? L.throwLine(thr) : guest ? L.guest : null);
+      // the throw has a line of its own on every person's seat, yours too (Jamie,
+      // 2026-12-19: "it should show what playing level each player is using"), so
+      // the line keeps the guest word when there is room
+      if (words.length <= (you ? 1 : 0)) words.push(guest ? L.guest : null);
       return {
         kind: you ? "you" : "person",
         id,
@@ -464,6 +466,7 @@ export class Lobby {
         away,
         guest,
         throw: thr,
+        throwLine: thr ? L.throwLine(thr) : null,
         tag: st.cardOf?.(id)?.tag ?? null,
         about: aboutOf(id),
         line: words.filter(Boolean).join(" · "),

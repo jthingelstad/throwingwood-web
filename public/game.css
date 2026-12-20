@@ -3587,6 +3587,88 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   background: var(--grass);
   box-shadow: var(--shadow-sm);
 }
+/* The picker's pages (web 3.2.x): the favorites, then every other emote owned, eight a
+   page side by side on a track that slides; a swipe across it, ‹ and › or the keys turn
+   it. The pages not shown are inert. */
+.emote-pages {
+  touch-action: pan-y;
+}
+/* the page not shown: gone from sight (the panel clips the track at its edge, so the
+   tiles' art keeps the room it always had) */
+.emote-track > .emote-page[inert] {
+  visibility: hidden;
+}
+.emote-track {
+  display: flex;
+  transition: transform 0.2s ease-out;
+}
+.emote-track > .emote-page {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+.emote-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.emote-step {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper, #fff6e0);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.emote-step::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: translateX(-2px) rotate(-45deg);
+}
+.emote-step[data-step="previous"]::before {
+  transform: translateX(2px) rotate(135deg);
+}
+.emote-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#ui .emote-step:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+}
+.emote-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.emote-dot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+}
+.emote-dot.on {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-track {
+    transition: none;
+  }
+}
 /* The end card leaves the pitch undimmed above it (src/ui/end-card.js): the button stays
    above the card, and an emote plays over it (the places never take a touch) */
 #ui:has(> .card-layer > .end-scrim) > :is(.emote-bar, .emote-places) {
@@ -3618,12 +3700,64 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   left: calc(var(--safe-left) + 6px + var(--look-l));
   bottom: calc(var(--safe-bottom) + 18%);
 }
-/* crowd: a watcher's, at the right (tail right) */
+/* crowd: a watcher's, never where a player's plays (Jamie, 2026-12-19: "those emotes
+   should notably come from the sides of the screen"): it slides in from its side of the
+   screen (each watcher keeps one side, src/ui/emotes.js crowdSide), its tail to that
+   edge, the name on a dashed crowd tag */
 .emote-place[data-place="crowd"] {
   right: calc(var(--safe-right) + 4px + var(--look-r));
   top: 41%;
   scale: 0.875;
   transform-origin: top right;
+}
+.emote-place[data-place="crowd"][data-side="left"] {
+  right: auto;
+  left: calc(var(--safe-left) + 4px + var(--look-l));
+  top: 27%;
+  transform-origin: top left;
+}
+/* on the left the bubble is turned round, its tail to the left edge; the emote, never
+   turned (a flag reads the right way), moves with the bubble: the catalog's bubbleRect
+   (x 16, 80 wide, in the 164 artboard) has its centre at 56, turned at 108 */
+.emote-place[data-place="crowd"][data-side="left"] .shell {
+  transform: scaleX(-1);
+}
+.emote-place[data-place="crowd"][data-side="left"] .foreground {
+  translate: calc(52 / 164 * 100%) 0;
+}
+.emote-place[data-place="crowd"].arrive {
+  animation: crowd-in-right 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.emote-place[data-place="crowd"][data-side="left"].arrive {
+  animation-name: crowd-in-left;
+}
+@keyframes crowd-in-right {
+  from {
+    translate: calc(100% + 40px + var(--safe-right)) 0;
+    rotate: 8deg;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes crowd-in-left {
+  from {
+    translate: calc(-100% - 40px - var(--safe-left)) 0;
+    rotate: -8deg;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+.emote-place[data-place="crowd"] .emote-who {
+  border-style: dashed;
+  background: #dde8f4;
+}
+.emote-place[data-place="crowd"][data-side="right"] .emote-who {
+  left: auto;
+  right: 5px;
 }
 .emote-stage {
   position: relative;
@@ -3673,10 +3807,75 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   .emote-stage.playing .shell {
     animation: none;
   }
+  .emote-place[data-place="crowd"].arrive {
+    animation: none;
+  }
   .emote-btn.resting::after {
     animation: none;
     --rest: 50%;
   }
+}
+
+/* Who is watching (src/ui/watchers-row.js): their faces under the header, at its left
+   (placed there by the row; this is where it goes with no header), each a button that
+   opens their player card */
+#ui > .watchers-row {
+  position: absolute;
+  top: calc(var(--safe-top) + 120px);
+  left: calc(var(--safe-left) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+}
+#ui > .watchers-row[hidden] {
+  display: none;
+}
+.watchers-label {
+  padding: 1px 6px;
+  border: 1px dashed var(--ink);
+  border-radius: 3px;
+  background: #dde8f4;
+  font: 800 9px/1.2 var(--sans, Inter, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.watchers-faces {
+  display: flex;
+  gap: 4px;
+}
+.watcher {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font: 800 12px var(--sans, Inter, sans-serif);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.watcher > img {
+  width: 30px;
+  height: 30px;
+}
+.watcher[data-you] {
+  border-style: dashed;
+}
+#ui .watcher:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+}
+.replaying .watchers-row {
+  display: none;
 }
 
 /* the advantage line and the shouts give the bottom to the replay */
@@ -9317,6 +9516,23 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* a row locked for now (the Throw row while a match on a pitch runs): its reason in
+   place of the chevron, and no press */
+.lk-set-row:disabled {
+  cursor: default;
+}
+.lk-set-locked {
+  flex: none;
+  max-width: 45%;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+/* MENU's Throw bar while locked: shown as it stands, dimmed, nothing picks */
+.seg[aria-disabled="true"] > .seg-btn {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
 .lk-set-guest {
   display: flex;
   align-items: center;
@@ -10229,6 +10445,26 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   white-space: nowrap;
   color: var(--muted);
   font-size: 13px;
+}
+/* each person's throw level (Jamie, 2026-12-19), on a line of its own: a small tag */
+.lb-seat-throw {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper, #fff6e0);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lb-seat-throw[data-throw="easy"] {
+  background: #dff3d6;
+}
+.lb-seat-throw[data-throw="hard"] {
+  background: #f8d9d2;
 }
 .lb-seat .lobby-holler {
   position: absolute;

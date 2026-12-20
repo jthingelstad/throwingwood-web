@@ -301,6 +301,11 @@ function Seat({ s, v, act, ring }) {
       <span class="lb-seat-line" data-test="seat-line">
         {s.line}
       </span>
+      {s.throwLine ? (
+        <span class="lb-seat-throw" data-test="seat-throw" data-throw={s.throw}>
+          {s.throwLine}
+        </span>
+      ) : null}
       {said ? (
         <span class="lobby-holler" data-test="lobby-holler">
           {said}

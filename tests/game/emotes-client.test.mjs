@@ -301,6 +301,43 @@ browserTest(
         await b.textContent("[data-test=emote-crowd] .emote-who"),
         /Wes Elmer/i,
       );
+      // it came in from a side of the screen, the same side on every screen (the
+      // watcher's own: src/ui/emotes.js crowdSide), slid in, never a player's place
+      const sides = await Promise.all(
+        [a, b, w, g].map((p) =>
+          p.getAttribute("[data-test=emote-crowd]", "data-side"),
+        ),
+      );
+      assert.ok(["left", "right"].includes(sides[0]), sides[0]);
+      assert.equal(new Set(sides).size, 1, "one side for one watcher");
+      assert.match(
+        (await a.getAttribute("[data-test=emote-crowd]", "class")) ?? "",
+        /arrive/,
+      );
+
+      // the players see who watches, by their faces at the right; a tap on one opens
+      // that watcher's player card (Jamie, 2026-12-19)
+      const wId = await w.evaluate(() => window.__kubb.pitch.you);
+      await a.waitForFunction(
+        () =>
+          document.querySelectorAll(
+            "[data-test=watchers-row]:not([hidden]) [data-test=watcher]",
+          ).length === 2,
+        null,
+        { timeout: 10000 },
+      );
+      await a.click(`[data-test=watcher][data-member="${wId}"]`);
+      await a.waitForSelector("[data-test=player-sheet]");
+      assert.match(
+        await a.textContent("[data-test=player-sheet] .player-name"),
+        /Wes Elmer/,
+      );
+      // the card covers the pitch: the row goes with the button
+      await a.waitForSelector("[data-test=watchers-row]", { state: "hidden" });
+      await a.keyboard.press("Escape");
+      await a.waitForSelector("[data-test=player-sheet]", {
+        state: "detached",
+      });
 
       // A, during its own aim: the button stays, and a tap on it or the picker
       // neither starts, moves nor releases the throw, nor freezes the aim
@@ -342,6 +379,68 @@ browserTest(
         false,
         "still no button for a guest",
       );
+
+      // the picker opens on the favorites and pages to every other emote owned: B's
+      // two favorites first, then the other six free ones; the arrow past the row's end
+      // turns the page, and any of them sends (Jamie, 2026-12-19)
+      const favs = ["crown-tip", "pitch-wave"];
+      const put = await b.request.put(`${env.base}/api/account/emotes/fav`, {
+        headers: { origin: env.base },
+        data: { fav: favs },
+      });
+      assert.equal(put.status(), 200, await put.text());
+      await b.evaluate(() => window.__kubb.pitch.loadEmoteMine());
+      await b.waitForFunction(
+        (n) => window.__kubb.pitch.emoteMine?.fav?.length === n,
+        favs.length,
+      );
+      await b.waitForFunction(() => {
+        const el = document.querySelector("[data-test=emote-button]");
+        return el && !el.hasAttribute("aria-disabled");
+      });
+      await b.click("[data-test=emote-button]");
+      await b.waitForSelector("[data-test=emote-picker]");
+      assert.deepEqual(
+        await b.$$eval("[data-test=emote-quick] .emote-tile", (ts) =>
+          ts.map((t) => t.dataset.emote),
+        ),
+        favs,
+      );
+      const page2 = await b.$$eval("[data-test=emote-page] .emote-tile", (ts) =>
+        ts.map((t) => t.dataset.emote),
+      );
+      assert.equal(page2.length, 6);
+      assert.ok(!page2.some((id) => favs.includes(id)));
+      await b.waitForFunction(() =>
+        document.activeElement?.matches("[data-test=emote-quick] .emote-tile"),
+      );
+      await b.keyboard.press("ArrowRight");
+      await b.keyboard.press("ArrowRight");
+      await b.waitForFunction(
+        () =>
+          document.querySelector("[data-test=emote-picker]")?.dataset.page ===
+          "1",
+      );
+      assert.equal(
+        await b.evaluate(() => document.activeElement?.dataset.emote),
+        page2[0],
+        "the focus went on to the new page",
+      );
+      await b.keyboard.press("PageUp");
+      await b.waitForFunction(
+        () =>
+          document.querySelector("[data-test=emote-picker]")?.dataset.page ===
+          "0",
+      );
+      await b.keyboard.press("PageDown");
+      await b.waitForFunction(
+        () =>
+          document.querySelector("[data-test=emote-picker]")?.dataset.page ===
+          "1",
+      );
+      await b.click(`[data-test=emote-page] [data-emote="${page2[0]}"]`);
+      assert.equal(await shownAt(b, "near"), page2[0]);
+      await waitShown(a, "far", page2[0]);
 
       for (const p of [a, b, w, g]) assert.deepEqual(p.errors, []);
     } finally {

@@ -74,6 +74,9 @@ export const THROWS = [
 export const THROW_WORD = Object.fromEntries(THROWS);
 export const THROW_DEFAULT = "standard";
 export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
+// Why the throw cannot change: a match on a pitch has started (Jamie, 2026-12-19). The
+// lobby's words carry it too (LOBBY_TEXT.throwLocked, contract/words.json).
+export const THROW_LOCKED = "Locked until this game ends.";
 const knownThrow = (v) => THROWS.some(([k]) => k === v);
 
 export function loadThrow(prefs) {

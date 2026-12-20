@@ -250,7 +250,8 @@ export function deviceRows(
           ),
         )
       : null,
-    // the person's throw (engine 1.3 on): the meter's bars, the device's
+    // the person's throw (engine 1.3 on): the meter's bars, the device's. Locked while
+    // this browser plays a match on a pitch (`throwLocked`, its reason in the note)
     dev.setThrowLevel
       ? wide(
           "menu-throw",
@@ -264,8 +265,9 @@ export function deviceRows(
             },
             "throw",
             "Throw",
+            !!dev.throwLocked,
           ),
-          THROW_NOTE,
+          dev.throwLocked || THROW_NOTE,
           "menu-throw-note",
         )
       : null,
@@ -537,6 +539,13 @@ export function settingsCard(
 
 // A row's segmented bar (src/ui/seg.js). key: the row's data-key (the Scene row's
 // swatches; the keyboard's focus kept across a redraw).
-export function seg(choices, value, onPick, key = null, label = null) {
-  return segBar({ choices, value, onPick, key, label }).el;
+export function seg(
+  choices,
+  value,
+  onPick,
+  key = null,
+  label = null,
+  disabled = false,
+) {
+  return segBar({ choices, value, onPick, key, label, disabled }).el;
 }

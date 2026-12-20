@@ -5,7 +5,7 @@
 // the Apple apps' mirror read one list.
 import { bot } from "./bot-words.js";
 import { optionLabel } from "../net/lobby.js";
-import { THROW_WORD } from "../game/throw-level.js";
+import { THROW_WORD, THROW_LOCKED } from "../game/throw-level.js";
 
 // Us and Them (Jamie, 2026-12-14): your own side is Us; someone with no seat reads the
 // teams' names.
@@ -64,6 +64,8 @@ export const LOBBY_TEXT = {
   done: "DONE",
   withSide: (side) => `with ${side === SIDE_WORD.us ? "us" : side}`,
   yourThrow: "Your throw",
+  // MENU's Throw row while a match this player plays runs (the pitch keeps the level)
+  throwLocked: THROW_LOCKED,
   shuffleName: "NEW NAME",
   sitOut: "SIT OUT",
   mute: "MUTE HOLLERS",

@@ -46,6 +46,10 @@ An observer:
 - never becomes host (the host runs the computer and keeps the open listing): the pitch
   server hands the host only to players, so an observer has nothing to do about it. When
   only observers are left on a pitch it has no host until a player comes back;
+- sends emotes when signed in (web 3.2.22, docs/EMOTES.md): the emote button and the
+  picker as a player's, one each 2 s; everyone else sees them come in from a side of the
+  screen, at the crowd's place. The players see it too: its face in the watchers' row
+  under the header, which opens its player card;
 - sends no aim. At revision 3 (`socialOn("pitches")`) it has HOLLER and the moment
   row, at most one holler each 2 s, shown in everyone's Crowd line (docs/MULTIPLAYER.md
   "Being there", the crowd); a pitch whose `CROWD_HOLLERS` is off refuses the cast
@@ -129,4 +133,7 @@ On while a watcher sees the wide view and no card is over the pitch.
   lens unchanged; RESET VIEW eases 0.45 s, or at once with Reduce Motion. The gestures
   map one to one: one finger turns, two fingers pinch, twist and slide.
 - Same honesty: the observer shows in the lobby's Watching line (the open games count
-  is players only). Nothing new goes in a record or a replay.
+  is players only), and in a match in the watchers' row (its face, a tap for its card).
+  Nothing new goes in a record or a replay.
+- Same emotes: a signed-in observer sends them, and every screen shows a watcher's from
+  its side (PROTOCOL.md section 12 item 20).

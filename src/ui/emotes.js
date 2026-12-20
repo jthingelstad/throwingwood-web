@@ -26,6 +26,7 @@ import {
   emoteCatalog,
   emoteTune,
   mineOf,
+  pickerPages,
   quickEight,
   toggleFav,
   topUsed,
@@ -76,6 +77,10 @@ export const EMOTES_TEXT = {
   mostUsedHere: "Most used here",
   times: (n) => (n === 1 ? "1 time" : `${count(n)} times`),
   crowd: "CROWD",
+  // the picker's pages (web 3.2.x): the favorites, then every other emote owned
+  pagePrevious: "Previous emotes",
+  pageNext: "More emotes",
+  page: (i, n) => `Page ${i} of ${n}`,
 };
 const T = EMOTES_TEXT;
 
@@ -236,19 +241,28 @@ export class EmoteBar {
     return Date.now() < this.restUntil;
   }
 
-  // The picker: the favorites, 4 by 2, in a small panel by the button, nothing else.
-  // One tap sends that emote and closes it; a tap anywhere else or Escape closes it.
+  // The picker: the favorites, 4 by 2, in a small panel by the button, and then a page
+  // for each further eight of the emotes the player owns (Jamie, 2026-12-19: "the
+  // favorite 8 are the first options I should see however I should be able to swipe to
+  // see all the emotes I own and send any of them"). It opens on the favorites. A swipe
+  // across the grid, the ‹ and › under it, the left or right arrow past the row's end,
+  // Page Up and Page Down or a controller's LB and RB (src/ui/game-focus.js
+  // `data-step`) go to the page before or after. One tap sends that emote and closes it;
+  // a tap anywhere else or Escape closes it.
   async openSheet() {
     if (this.sheet || this.resting()) return;
     const cat = await this.catalog.load();
     if (!cat || this.sheet || this.bar.hidden) return;
     // focus goes back to the button after a key (a click's `detail` is 0), never
     // after a tap: a focused button would take the Space that throws next
+    let swiped = false;
     const pick = (id) => (e) => {
+      // the click that ends a swipe sends nothing
+      if (swiped) return;
       this.close(e?.detail === 0);
       this.send(id);
     };
-    const tile = (id) => {
+    const tile = (id, lazy) => {
       const e = cat.byId.get(id);
       return h(
         "button.emote-tile",
@@ -259,9 +273,99 @@ export class EmoteBar {
           "data-emote": id,
           onclick: pick(id),
         },
-        emoteArt(e, cat, { lazy: false }),
+        emoteArt(e, cat, { lazy }),
       );
     };
+    const lists = pickerPages(cat, this.mine());
+    const pages = lists.map((ids, i) =>
+      h(
+        `div.emote-grid.emote-page${i === 0 ? ".emote-quick" : ""}`,
+        {
+          "data-test": i === 0 ? "emote-quick" : "emote-page",
+          "data-page": String(i),
+        },
+        ids.map((id) => tile(id, i > 0)),
+      ),
+    );
+    const track = h("div.emote-track", pages);
+    const view = h("div.emote-pages", track);
+    let at = 0;
+    const prev = h("button.emote-step", {
+      type: "button",
+      "aria-label": T.pagePrevious,
+      "data-step": "previous",
+      "data-edge": "left",
+      "data-test": "emote-previous",
+      onclick: () => go(at - 1),
+    });
+    const next = h("button.emote-step", {
+      type: "button",
+      "aria-label": T.pageNext,
+      "data-step": "next",
+      "data-edge": "right",
+      "data-test": "emote-next",
+      onclick: () => go(at + 1),
+    });
+    const dots = h(
+      "span.emote-dots",
+      { "aria-hidden": "true" },
+      pages.map(() => h("span.emote-dot")),
+    );
+    const nav =
+      pages.length > 1
+        ? h(
+            "div.emote-nav",
+            { "data-test": "emote-nav", role: "group" },
+            prev,
+            dots,
+            next,
+          )
+        : null;
+    // page i shown: the others are inert (no focus, no tap, no screen reader)
+    const go = (i, { focus = null } = {}) => {
+      if (i < 0 || i >= pages.length) return;
+      const hadTile = !!pages[at]?.contains?.(document.activeElement);
+      const back = i < at;
+      at = i;
+      track.style.transform = i ? `translateX(${-100 * i}%)` : "";
+      pages.forEach((p, k) => {
+        p.inert = k !== i;
+        if (k === i) p.removeAttribute?.("inert");
+        else p.setAttribute?.("inert", "");
+      });
+      [...dots.children].forEach((d, k) =>
+        k === i ? d.classList.add("on") : d.classList.remove("on"),
+      );
+      prev.disabled = i === 0;
+      next.disabled = i === pages.length - 1;
+      panel.dataset.page = String(i);
+      if (nav) nav.setAttribute("aria-label", T.page(i + 1, pages.length));
+      // the keyboard or a controller was on a tile: it goes on to the new page's
+      const tiles = pages[i].querySelectorAll(".emote-tile");
+      if (focus === "last" || (hadTile && focus !== "first" && back))
+        tiles[tiles.length - 1]?.focus({ preventScroll: true });
+      else if (hadTile || focus === "first")
+        tiles[0]?.focus({ preventScroll: true });
+    };
+    // a swipe across the pages: one page on, or back, for a move mostly sideways
+    let down = null;
+    view.addEventListener("pointerdown", (e) => {
+      swiped = false;
+      down = { x: e.clientX ?? 0, y: e.clientY ?? 0 };
+    });
+    view.addEventListener("pointerup", (e) => {
+      if (!down) return;
+      const dx = (e.clientX ?? 0) - down.x;
+      const dy = (e.clientY ?? 0) - down.y;
+      down = null;
+      if (Math.abs(dx) < emoteTune.swipePx || Math.abs(dx) < Math.abs(dy) * 1.2)
+        return;
+      swiped = true;
+      // only the click this release makes is a swipe's: the next tap sends
+      setTimeout(() => (swiped = false), 0);
+      go(at + (dx < 0 ? 1 : -1));
+    });
+    view.addEventListener("pointercancel", () => (down = null));
     const panel = h(
       "div.emote-pop",
       {
@@ -270,12 +374,10 @@ export class EmoteBar {
         "aria-label": T.title,
         "data-test": "emote-picker",
       },
-      h(
-        "div.emote-grid.emote-quick",
-        { "data-test": "emote-quick" },
-        quickEight(cat, this.mine()).map(tile),
-      ),
+      view,
+      nav,
     );
+    go(0);
     // see-through over the pitch: a tap outside the panel closes it and goes no
     // further (never a throw)
     const scrim = h("div.emote-pop-scrim", panel);
@@ -286,13 +388,20 @@ export class EmoteBar {
     scrim.addEventListener("keydown", (e) => {
       keepPress(e);
       if (e.key === "Escape") this.close(true);
+      // with no game listening (src/game/game-input.js pages it first, as
+      // game-focus.js `data-step`): Page Up and Page Down
+      else if (!e.defaultPrevented && e.key === "PageDown")
+        go(at + 1, { focus: "first" });
+      else if (!e.defaultPrevented && e.key === "PageUp")
+        go(at - 1, { focus: "first" });
     });
     scrim.addEventListener("keyup", keepRelease);
     this.sheet = scrim;
+    this.pageTo = go;
     this.ui.append(scrim);
     this.place(panel);
     requestAnimationFrame(() =>
-      panel.querySelector(".emote-tile")?.focus({ preventScroll: true }),
+      pages[0].querySelector(".emote-tile")?.focus({ preventScroll: true }),
     );
   }
 
@@ -405,6 +514,16 @@ export function prefetchQuick(catalog, mine, { sounds = false } = {}) {
 
 // ---------- where emotes play ----------
 
+// The side of the screen a watcher's emotes come in from: the same for the same member
+// every time (a hash of its id), so two watchers are told apart, and either side.
+export function crowdSide(id) {
+  const s = String(id ?? "");
+  let n = 0;
+  for (let i = 0; i < s.length; i++)
+    n = (Math.imul(n, 31) + s.charCodeAt(i)) >>> 0;
+  return n % 2 ? "left" : "right";
+}
+
 // Three places over the pitch (art/emotes/review/match.html): near, the bottom of this
 // view's side (yours, or the side at the bottom for a watcher); far, the other side;
 // crowd, a watcher's. Each shows one emote at a time: a newer one there replaces it.
@@ -442,8 +561,9 @@ export class EmotePlaces {
     }
   }
 
-  // id: the emote; who: the sender's name (or null)
-  play(place, id, who = null) {
+  // id: the emote; who: the sender's name (or null); side: at the crowd's place, the
+  // screen's side a watcher's comes in from ("left" or "right", crowdSide)
+  play(place, id, who = null, { side = "right" } = {}) {
     const p = this.places[place];
     const cat = this.catalog.current();
     const e = cat?.byId.get(id);
@@ -452,7 +572,7 @@ export class EmotePlaces {
       if (p && !cat)
         this.catalog
           .load()
-          .then((c) => c?.byId.has(id) && this.play(place, id, who));
+          .then((c) => c?.byId.has(id) && this.play(place, id, who, { side }));
       return false;
     }
     const n = ++p.n;
@@ -473,6 +593,14 @@ export class EmotePlaces {
       "";
     p.box.dataset.emote = id;
     p.box.setAttribute("aria-label", e.name);
+    // a watcher's slides in from its side of the screen, its bubble's tail to that
+    // edge (game.css `.emote-place[data-place="crowd"]`): never where a player's plays
+    if (place === "crowd") {
+      p.box.dataset.side = side === "left" ? "left" : "right";
+      p.box.classList.remove("arrive");
+      void p.box.offsetWidth;
+      p.box.classList.add("arrive");
+    }
     p.who.textContent = who
       ? place === "crowd"
         ? `${T.crowd} · ${String(who).toUpperCase()}`
@@ -541,7 +669,7 @@ export class EmotePlaces {
         ? ".hud-rail"
         : place === "near"
           ? ".end-scrim > .end-card, .plate"
-          : ".end-scrim > .end-card";
+          : ".end-scrim > .end-card, .plate";
     const hit = [...(root.querySelectorAll?.(sel) ?? [])]
       .map((el) => el.getBoundingClientRect?.())
       .filter(

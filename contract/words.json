@@ -264,6 +264,7 @@
         }
       ]
     },
+    "throwLocked": "Locked until this game ends.",
     "unmute": "UNMUTE HOLLERS",
     "values": {
       "opening": {

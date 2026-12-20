@@ -38,6 +38,12 @@ app (section 3b, `ch`), and the `keep` push then says which seats played from on
 (`beta`, section 10 "Pushes"), for the api's beta bonus on chips. Nothing a client sends or
 is sent changes.
 
+**The throw locked for the match** (server 40, 2026-12-19; Jamie: "once the game starts,
+you should not be able to change your difficulty level"): while a match runs, a seated
+player's `me.throw` stays at its seat's level (section 5 "me"). Nothing new is sent and
+nothing is refused: a change is dropped as a bad name is, and the `member` frame says what
+was kept, so every app from before reads it as it always did.
+
 The pitch knows no Kubb. It keeps who is on the pitch, the host, one lobby document,
 the current match's head and its action log, and relays casts. It never runs the
 engine: clients run it and cross-check hashes, as they do today. The one thing it reads
@@ -727,6 +733,23 @@ merged and kept at once, but the `member` frame waits until one is due and then 
 once, with the fields as they are by then: a burst of `me` reaches the others as one
 frame, a moment late, and is never refused or lost.
 
+**The throw level** (`me.throw`: `easy` or `hard`, none for Standard; engine 1.3 on) is
+each player's own, and everyone on the pitch reads it from the members: the lobby shows
+it on every person's seat, and it changes there live with each `member`. The match header
+(`doc.match.players`) takes each seat's `throw` from its member's `me` at START (the
+engine's `pitch/lobby.lua`).
+
+**Locked for the match** (server 40). While a match runs (started, its last action not
+`over`), a member whose id is a seat of the match header keeps `me.throw` at that seat's
+`throw` (none when the seat has none), whatever a `me` or a join (a reconnect) says. The
+rest of the fields are merged as ever. The change is dropped, never refused: no `error`,
+and the `member` frame everyone gets, the sender too, carries the level kept, so a
+client that changed its own shows the kept one again. A member with no seat in the match
+(an observer, a player sitting it out) and every member between matches change it as
+before. A client should not offer the change while it plays a match: the web shows
+MENU's Throw row disabled, "Locked until this game ends." (`contract/words.json`
+`lobby.throwLocked`). `conformance/throw-locked.json` records it.
+
 ### set: a lobby write
 
 ```json
@@ -893,7 +916,11 @@ is off is refused `observer`, as before.
 
 Throwing Wood 3.0's emotes, which replace the hollers in the 3.0 clients (docs/EMOTES.md;
 the hollers above are unchanged for the apps that send them). From a member whose card
-was taken (section 3b), player or observer. Refused, with an `error` (`re: "emote"`, and
+was taken (section 3b), player or observer: a signed-in watcher sends them as a player
+does, and its relayed `m` is an observer in the members list, which a client shows at the
+crowd's place, coming in from a side of the screen (docs/EMOTES.md "In the client"). Any
+emote the card owns passes, not only the player's eight favorites: the favorites are the
+client's order, and the pitch never sees them. Refused, with an `error` (`re: "emote"`, and
 the message's `id` back when it had one shaped as an action's), for:
 
 - an `id` that is not a string of 1 to 40 of `a-z 0-9 -`: `bad-message`;
@@ -1852,6 +1879,33 @@ false`) take `hosts` from the `match` there. `log` is not stamped (it
     name, scene and host from the refusal's `pitch`, and joins again on
     the same socket with `pin` (a join past a few on one socket is `rate`: reconnect); the
     open games list's `pin: true` shows a lock and asks first.
+
+20. **Watchers' emotes and faces, the picker's pages, the throw on every seat** (web
+    3.2.22, server 40; Jamie's playtest, 2026-12-19). Nothing on the wire is new but the
+    lock (item c), so each is a client change, and an app that does not take it keeps
+    working:
+    - **(a) A watcher sends emotes.** A signed-in observer joins with its card and
+      `emotes: 1`, has the emote button, and sends `emote` as a player does (one each
+      2 s, `rate`). Every client shows an emote whose `m` is an observer at the crowd's
+      place: in from the left or right edge of the screen, the same side for the same
+      member on every screen (`crowdSide` in `src/ui/emotes.js`: n = 0, then for each
+      UTF-16 unit c of the member id n = (n × 31 + c) mod 2³²; odd is left, even
+      right), the bubble's tail to that edge, a dashed `CROWD · NAME` tag, never at a
+      player's near or far place. Players see the watchers too: a row of the
+      connected observers' faces (their card's king; a guest's grey mark) under the
+      header, a tap opening that member's player card (`src/ui/watchers-row.js`).
+    - **(b) Any owned emote.** The picker opens on the eight favorites (four by two), then
+      pages of eight with every other emote the account owns, in the catalog's order
+      (`pickerPages` in `src/net/emotes.js`), by a sideways swipe, ‹ and › under the
+      grid, the arrow past a row's end, Page Up and Page Down, or a controller's LB and
+      RB. The pitch takes any emote the card's `e` owns (section 3b): a client that
+      buys one asks for a new card and joins again before sending it.
+    - **(c) The throw on every seat, locked for the match.** Each person's seat in the
+      lobby shows their throw (`lobby.throwLine`, "Easy throw", "Standard throw", "Hard
+      throw"; Standard when `me.throw` is absent) on a line of its own, updated by each
+      `member`. While a match the device plays a seat in runs, its throw picker is
+      disabled with `lobby.throwLocked`, and the pitch keeps the seat's level (section
+      5 "me"); it is free again on the end card.
 
 ### Android beta cards
 

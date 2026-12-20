@@ -8,6 +8,9 @@
 //   s.value()     the value chosen
 //   s.set(v)      shows another value as chosen (a change made elsewhere)
 //
+// disabled: shown, chosen part and all, and nothing picks (the throw locked for a
+// match, src/game/throw-level.js throwLockOf)
+//
 // choices: [[value, label], ...]. label names the group for a screen reader (else the
 // row's label names it through aria-labelledby, `labelledBy`). key: data-key, so a
 // row is found (the Scene row's swatches, tests).
@@ -27,6 +30,7 @@ export function segBar({
   key = null,
   label = null,
   labelledBy = null,
+  disabled = false,
 }) {
   let current = choices.some(([v]) => v === value) ? value : choices[0][0];
   const el = h("div.seg", {
@@ -34,6 +38,7 @@ export function segBar({
     "data-key": key,
     "aria-label": labelledBy ? null : label,
     "aria-labelledby": labelledBy,
+    "aria-disabled": disabled ? "true" : null,
   });
   const btns = choices.map(([v, text]) =>
     h(
@@ -44,6 +49,7 @@ export function segBar({
         "aria-checked": String(v === current),
         tabindex: v === current ? "0" : "-1",
         "data-value": v,
+        disabled: disabled ? "" : null,
         onclick: () => pick(v, false),
         onkeydown: (e) => onKey(e),
       },
@@ -62,6 +68,7 @@ export function segBar({
   }
 
   function pick(v, fromKey) {
+    if (disabled) return;
     const changed = v !== current;
     show(v);
     if (fromKey) btns.find((b) => b.dataset.value === v)?.focus();
@@ -85,7 +92,7 @@ export function segBar({
     if (e.key in NEXT) j = (i + NEXT[e.key] + choices.length) % choices.length;
     else if (e.key === "Home") j = 0;
     else if (e.key === "End") j = choices.length - 1;
-    if (j === null) return;
+    if (j === null || disabled) return;
     e.preventDefault();
     pick(choices[j][0], true);
   }

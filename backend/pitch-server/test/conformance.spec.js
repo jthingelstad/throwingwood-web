@@ -538,6 +538,50 @@ const SCENARIOS = [
       await r.join("olga", { role: "observer", member: "olga-watcher-0001" });
     },
   },
+  {
+    name: "throw-locked",
+    section: "5 me",
+    summary:
+      "While a match runs, a seated player's `me` that changes `throw` keeps the seat's level (here Easy, from the match header): the rest of the `me` is merged, and everyone, the sender too, gets `member` with what is kept. Never an error. A player with no seat in the match changes it as before.",
+    you: "alice",
+    expect: {
+      joined: true,
+      host: "alice-member-0001",
+      s: 6,
+      throw: { asked: "hard", kept: "easy" },
+    },
+    play: async (r) => {
+      await r.join("alice", { me: { name: NAMES.alice, throw: "easy" } });
+      await r.join("bob");
+      await r.send(
+        "alice",
+        {
+          ...start(),
+          doc: {
+            started: true,
+            match: {
+              players: {
+                A: [{ id: idOf("alice"), throw: "easy" }],
+                B: [{ id: idOf("bob") }],
+              },
+            },
+          },
+        },
+        { cause: "app", check: START_CHECK },
+      );
+      await r.send(
+        "alice",
+        { t: "me", me: { throw: "hard", ready: true } },
+        { cause: "app", check: ["t", "me"] },
+      );
+      await r.join("carol");
+      await r.send(
+        "carol",
+        { t: "me", me: { throw: "hard" } },
+        { cause: "app", check: ["t", "me"] },
+      );
+    },
+  },
 ];
 
 describe("pitch protocol conformance fixtures", () => {
