@@ -27,6 +27,17 @@ Every watcher gets the watcher's view: the wide view by default, the free camera
 THROWER'S VIEW / WIDE VIEW, MENU's View and the V key. Players keep the view they had:
 the thrower's view, no free camera.
 
+**A watcher keeps up** (QA 2026-11-22; playtest 2026-12-19, "I was on turn 12 and the
+players were on turn 14"). Players skip a throw's playback, the rest after it and the
+raises, so a watcher who plays everything through falls turns behind. A watcher with
+others' actions waiting behind the one in flight (`Game.catchingUp`) plays that one
+skipped, takes no rest after it, skips any raise it would watch (`liftFrame`) and takes
+the next action without waiting for its aim to play out (`src/net/pitch.js` `drain`),
+until nothing waits; the throw in flight then plays at full length. Players are never
+hurried. `tests/game/watch-catch-up.test.mjs` holds a watcher back eight actions and
+times it back to live. Every client's watcher does the same (the Apple apps' watcher
+plays every throw through; the Android app cuts the throw in flight off instead).
+
 ## What an observer can and cannot do
 
 An observer:

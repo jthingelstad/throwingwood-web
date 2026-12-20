@@ -1031,7 +1031,8 @@ export class Game {
   liftFrame(dt) {
     const L = this.liftState;
     if (!L) return;
-    if (this.quiet) return this.finishLifts();
+    // a hidden tab, or a watcher with actions waiting behind (catchingUp): skipped
+    if (this.quiet || this.catchingUp()) return this.finishLifts();
     // actions waiting here, or in a shared pitch's own queue (src/net/pitch.js `backlog`)
     const waiting = this.queue.length + (this.backlog?.() || 0);
     const k = 1 + liftTune.catchUp * waiting;
@@ -2109,10 +2110,22 @@ export class Game {
   // A watcher (an observer, a member with no side) with others' actions waiting behind
   // the one playing plays it skipped, until it is within one throw of live, then at
   // full length again: players SKIP and move on, and a watcher who played every throw
-  // through fell turns behind (QA, 2026-11-22). Players are never hurried.
+  // through fell turns behind (QA, 2026-11-22). Behind, it skips the rest after the
+  // throw and the raises it would watch too, and takes the next action without
+  // waiting for its aim to play out (src/net/pitch.js drain): a watcher who skipped
+  // only the throws still fell behind players who skip everything (playtest
+  // 2026-12-19, "I was on turn 12 and the players were on turn 14"). Players are never
+  // hurried.
+  watcher() {
+    return !(
+      this.mode !== "match" ||
+      this.localSide ||
+      this.seat?.sides?.length
+    );
+  }
+
   catchingUp() {
-    if (this.mode !== "match" || this.localSide || this.seat?.sides?.length)
-      return false;
+    if (!this.watcher()) return false;
     return (this.backlogOf?.() ?? 0) + this.queue.length > 0;
   }
 
@@ -2236,7 +2249,9 @@ export class Game {
       );
       // the calm rest is for a watcher: a hidden tab keeps the match's
       const rest = (!this.quiet && this.zen?.holdAfter) || tune.holdAfter;
-      if (p.hold >= rest && !burstsLive) return this.endPlayback();
+      // a watcher behind (catchingUp) takes no rest after a throw it skipped
+      const behind = p.skipped && !p.local && this.catchingUp();
+      if ((p.hold >= rest || behind) && !burstsLive) return this.endPlayback();
     }
     const s = p.last;
     if (s && !this.quiet) this.drawPlay(s, now);

@@ -182,6 +182,9 @@ import { socialOn } from "./social.js";
 const namesOn = () => socialOn("accounts") && socialOn("names");
 import { counter, sceneAction } from "./counts.js";
 import { knownFrom, momentSelf, momentSeries, seatProof } from "./badges.js";
+import { pitchPayment } from "./pitch-chips.js";
+import { chipsShown } from "./chips.js";
+import { matchPayment } from "../ui/end-chips.jsx";
 import { badgeList } from "./badge-list.js";
 import { crumb } from "./crumbs.js";
 import {
@@ -3184,6 +3187,7 @@ export class Pitch {
         : null;
     // a new match: the last one's badge moment, if still up, goes (no winner card after)
     this.moment?.close?.(true);
+    this.matchSeenAt = Date.now();
     this.acts = [];
     this.emotesHere = [];
     this.actAt = Date.now();
@@ -3535,7 +3539,10 @@ export class Pitch {
       !game.engine.job
     ) {
       const e = this.queue[0];
-      if (e.due > Date.now()) {
+      // a throw waits for its aim to play out, but not for a watcher behind (more
+      // than this one waiting): it catches up (Game.catchingUp)
+      const behind = this.queue.length > 1 && !!game.watcher?.();
+      if (e.due > Date.now() && !behind) {
         clearTimeout(this.drainTimer);
         this.drainTimer = setTimeout(() => this.drain(), e.due - Date.now());
         return;
@@ -3610,6 +3617,8 @@ export class Pitch {
     // another match than the one out of step: it starts afresh
     if (this.outOfStep && this.outOfStep.n !== m.n) this.clearOutOfStep();
     if (this.local.n !== m.n) {
+      // (a match joined part way: its payment comes after this, whenever it began)
+      if (!m.fresh) this.matchSeenAt = Date.now();
       this.game.forgetBlind?.();
       this.restoreBlind(m.n);
     }
@@ -4386,6 +4395,9 @@ export class Pitch {
       label
     )
       this.offerFollow(this.endCard, label);
+    // a card made again (the kept replay come in, REPLAY's way back): the badge row, the
+    // chips row or the guest's strip the first one had
+    this.endExtrasAgain(m.n);
   }
 
   // FOLLOW by the pitch's name on the end card, once the api says it is not followed.
@@ -4482,7 +4494,8 @@ export class Pitch {
   // (src/game/badge-flow.js badgesOnCard); a guest sees the wood strip that signs in and
   // keeps the match. Only for a player of a match this browser saw whole, on an engine
   // with badges (2.1: never on a 1.13 match), never a Kid match, never an observer; once
-  // a match.
+  // a match. The chips the match paid fill their row once the api has verified the
+  // match (pitchChips; before web 3.2.5 a pitch's end card never showed them).
   badgeMoment(need, m, data, winner) {
     winner();
     const b = this.badges;
@@ -4494,7 +4507,12 @@ export class Pitch {
     this.momentFor = m.n;
     if (!this.endCard) return;
     // what the badges call puts on this match's card, kept for a card made again
-    const extras = (this.endExtras = { n: m.n, guest: null, badges: null });
+    const extras = (this.endExtras = {
+      n: m.n,
+      guest: null,
+      badges: null,
+      chips: null,
+    });
     const card = () =>
       this.endExtras === extras && this.endCardN === m.n ? this.endCard : null;
     const strip = () => {
@@ -4509,6 +4527,7 @@ export class Pitch {
       card().setGuest(extras.guest);
     };
     if (profileSignedIn() === false) strip();
+    if (profileSignedIn() === true) this.pitchChips(need, m, extras, card);
     badgesOnCard(
       ({ open }) => this.runMoment(m, data, b, open),
       (changes, list, me) => {
@@ -4526,14 +4545,38 @@ export class Pitch {
     );
   }
 
+  // The chips match m paid, on its end card once the api has verified it (the pitch's
+  // keep push, then "Verified results": src/net/pitch-chips.js). Signed in only; shown
+  // as a device match's are, while socialOn("chips") or for a preview account.
+  async pitchChips(need, m, extras, card) {
+    const api = this.badges?.chips;
+    if (!api) return;
+    const w = need?.winner?.winner;
+    const me = this.sideHere();
+    const paid = await pitchPayment({
+      mine: () => api.mine(),
+      since: this.matchSeenAt ?? 0,
+      won: w === "A" || w === "B" ? w === me : null,
+      still: () =>
+        this.endExtras === extras &&
+        this.mode === "match" &&
+        this.local.n === m.n,
+    });
+    if (!paid || this.endExtras !== extras) return;
+    if (!chipsShown(paid.answer, socialOn("chips"))) return;
+    extras.chips = matchPayment(paid);
+    if (extras.chips) card()?.setChips(extras.chips);
+  }
+
   // Match n's end card made again: its badge row, or the guest's strip (not once
-  // signed in), as the badges call left them on the first.
+  // signed in), and its chips row, as the end's calls left them on the first.
   endExtrasAgain(n) {
     const x = this.endExtras;
     const card = this.endCardN === n ? this.endCard : null;
     if (!x || x.n !== n || !card) return;
     if (x.badges) card.setBadges(...x.badges);
     else if (x.guest && profileSignedIn() !== true) card.setGuest(x.guest);
+    if (x.chips) card.setChips(x.chips);
   }
 
   async runMoment(m, data, b, openMoment) {
