@@ -28,7 +28,10 @@ build (`KUBB_PRODUCTION=true`) with `validate:site`, then the default build with
   the required check `check` passes when all did. A pull request changing only Markdown no
   test reads (`tools/docs-only.mjs`, `READ_BY_TESTS`) runs `static` alone. Budget: 5
   minutes wall clock for a full run; a change that adds tests stays inside it or reshards.
-  Full local release checks need Chromium installed.
+  Full local release checks need Chromium and the local emote assets
+  (`node tools/emotes.mjs pull`). A changed nightly or manual run plays the
+  full suite. A push reuses a successful PR only with a matching base and tree.
+  If proof is missing, validation runs again.
 - `npm run build` writes `dist/` (esbuild bundle, `glue.wasm`, one Lua bundle per carried
   engine, the pages from `src/site/`). Game pages carry their settings as a JSON block read
   by `readConfig()` (`src/site/config.js`); no inline scripts (the CSP allows none).

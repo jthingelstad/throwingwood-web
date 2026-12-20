@@ -7,7 +7,13 @@ import { READ_BY_TESTS, isDocsOnly } from "../../tools/docs-only.mjs";
 
 test("only Markdown no test reads is docs only", () => {
   assert.equal(isDocsOnly(["docs/ENGINES.md"]), true);
-  assert.equal(isDocsOnly(["README.md", "backend/api/API.md"]), true);
+  assert.equal(isDocsOnly(["README.md", "docs/ENGINES.md"]), true);
+  const manifest = JSON.parse(
+    fs.readFileSync("contract/platforms.json", "utf8"),
+  );
+  for (const name of Object.keys(manifest.references)) {
+    if (name.endsWith(".md")) assert.equal(isDocsOnly([name]), false, name);
+  }
   for (const files of [
     [],
     ["docs/MULTIPLAYER.md"],

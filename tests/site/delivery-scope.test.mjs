@@ -5,6 +5,10 @@ import { testShard } from "../../tools/test-shard.mjs";
 import { publish } from "../../tools/publish-pitch.mjs";
 test("delivery scopes and recovery", () => {
   assert.equal(scope(["docs/notes.md"]), "none");
+  assert.equal(
+    scope(["backend/api/API.md", "contract/platforms.json"]),
+    "none",
+  );
   assert.equal(scope(["content/marketing.md"]), "full");
   assert.equal(
     scope(["backend/api/social.mjs", "tests/api/s.test.mjs"]),

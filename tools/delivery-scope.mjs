@@ -8,7 +8,11 @@ export function scope(files) {
   if (!files.length) return "full";
   const changed = files.filter(
     (f) =>
-      !isDocsOnly([f]) && !f.startsWith("tests/") && !f.startsWith("contract/"),
+      !isDocsOnly([f]) &&
+      f !== "backend/api/API.md" &&
+      f !== "backend/pitch-server/PROTOCOL.md" &&
+      !f.startsWith("tests/") &&
+      !f.startsWith("contract/"),
   );
   if (!changed.length) return "none";
   if (changed.every((f) => f.startsWith("backend/api/"))) return "api";
