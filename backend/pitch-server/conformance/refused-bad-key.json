@@ -1,0 +1,239 @@
+{
+  "name": "refused-bad-key",
+  "section": "3a, 12 item 4",
+  "summary": "A client kept a member id whose key the pitch does not take: refused `bad-key`; once, it takes a new member id and joins again on the same socket, with no key.",
+  "pitch": "cnf9mnpqrstu",
+  "you": "bob",
+  "expect": {
+    "joined": true,
+    "member": "new",
+    "host": "alice-member-0001",
+    "s": 2
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnf9mnpqrstu",
+        "you": "alice-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 1,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "alice_key_0000000000000000000000"
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "key",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Lucky Larch"
+        },
+        "rev": 3,
+        "c": "web",
+        "key": "stale_key_0000000000000000000000"
+      },
+      "note": "the identity this device kept for the pitch"
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "bad-key",
+        "message": "That member is on this pitch with a key, and this is not it.",
+        "re": "join"
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "bob-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Lucky Larch"
+        },
+        "rev": 3,
+        "c": "web"
+      },
+      "note": "a new member id of the client's own, never the refused one, and no key"
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "member",
+        "member": {
+          "id": "bob-member-0001",
+          "role": "player",
+          "connected": true,
+          "joined": 1800000000002,
+          "since": 1800000000000,
+          "me": {
+            "name": "Lucky Larch"
+          }
+        },
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnf9mnpqrstu",
+        "you": "bob-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          },
+          {
+            "id": "bob-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000002,
+            "since": 1800000000000,
+            "me": {
+              "name": "Lucky Larch"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "bob_key_000000000000000000000000"
+      }
+    }
+  ]
+}

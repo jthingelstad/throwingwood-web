@@ -1,0 +1,500 @@
+{
+  "name": "refused-set-rate",
+  "section": "5 set, 9",
+  "summary": "Lobby writes past the rate (4 a second, a burst of 12) are refused `error rate` with `re: \"set\"` and the write's id: a write that did not land.",
+  "pitch": "cnfemnpqrstu",
+  "you": "alice",
+  "expect": {
+    "joined": true,
+    "host": "alice-member-0001",
+    "s": 13,
+    "write": {
+      "landed": false,
+      "error": "rate"
+    }
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfemnpqrstu",
+        "you": "alice-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 1,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "alice_key_0000000000000000000000"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w1",
+        "base": 0,
+        "doc": {
+          "teams": {},
+          "round": 1
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w2",
+        "base": 1,
+        "doc": {
+          "teams": {},
+          "round": 2
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w3",
+        "base": 2,
+        "doc": {
+          "teams": {},
+          "round": 3
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w4",
+        "base": 3,
+        "doc": {
+          "teams": {},
+          "round": 4
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w5",
+        "base": 4,
+        "doc": {
+          "teams": {},
+          "round": 5
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w6",
+        "base": 5,
+        "doc": {
+          "teams": {},
+          "round": 6
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w7",
+        "base": 6,
+        "doc": {
+          "teams": {},
+          "round": 7
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w8",
+        "base": 7,
+        "doc": {
+          "teams": {},
+          "round": 8
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w9",
+        "base": 8,
+        "doc": {
+          "teams": {},
+          "round": 9
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w10",
+        "base": 9,
+        "doc": {
+          "teams": {},
+          "round": 10
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w11",
+        "base": 10,
+        "doc": {
+          "teams": {},
+          "round": 11
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w12",
+        "base": 11,
+        "doc": {
+          "teams": {},
+          "round": 12
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc"
+      ],
+      "frame": {
+        "t": "set",
+        "id": "w13",
+        "base": 12,
+        "doc": {
+          "teams": {},
+          "round": 13
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w1",
+        "v": 1,
+        "s": 2,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w2",
+        "v": 2,
+        "s": 3,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w3",
+        "v": 3,
+        "s": 4,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w4",
+        "v": 4,
+        "s": 5,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w5",
+        "v": 5,
+        "s": 6,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w6",
+        "v": 6,
+        "s": 7,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w7",
+        "v": 7,
+        "s": 8,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w8",
+        "v": 8,
+        "s": 9,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w9",
+        "v": 9,
+        "s": 10,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w10",
+        "v": 10,
+        "s": 11,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w11",
+        "v": 11,
+        "s": 12,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "set",
+        "id": "w12",
+        "v": 12,
+        "s": 13,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "rate",
+        "message": "Too many lobby writes. Wait a moment and try again.",
+        "re": "set",
+        "id": "w13"
+      }
+    }
+  ]
+}

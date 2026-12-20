@@ -1,0 +1,546 @@
+{
+  "name": "refused-sender",
+  "section": "5 act",
+  "summary": "A player on the pitch who plays no side of the running match, and is not host, acts: refused `why: \"sender\"`, taken as any refusal.",
+  "pitch": "cnfbmnpqrstu",
+  "you": "carol",
+  "expect": {
+    "joined": true,
+    "host": "alice-member-0001",
+    "s": 4,
+    "outbox": [],
+    "refused": {
+      "id": "carol-1",
+      "why": "sender"
+    }
+  },
+  "frames": [
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "alice-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfbmnpqrstu",
+        "you": "alice-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 1,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "alice_key_0000000000000000000000"
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "bob-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Lucky Larch"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "member",
+        "member": {
+          "id": "bob-member-0001",
+          "role": "player",
+          "connected": true,
+          "joined": 1800000000002,
+          "since": 1800000000000,
+          "me": {
+            "name": "Lucky Larch"
+          }
+        },
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfbmnpqrstu",
+        "you": "bob-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 2,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          },
+          {
+            "id": "bob-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000002,
+            "since": 1800000000000,
+            "me": {
+              "name": "Lucky Larch"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 0,
+        "by": null,
+        "match": null,
+        "doc": null,
+        "rev": 3,
+        "key": "bob_key_000000000000000000000000"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "base",
+        "doc",
+        "n",
+        "h",
+        "snap",
+        "meta"
+      ],
+      "frame": {
+        "t": "start",
+        "id": "go1",
+        "base": 0,
+        "doc": {
+          "started": true,
+          "match": {
+            "players": {
+              "A": [
+                {
+                  "id": "alice-member-0001"
+                }
+              ],
+              "B": [
+                {
+                  "id": "bob-member-0001"
+                }
+              ]
+            }
+          }
+        },
+        "n": 1,
+        "h": "h0-1",
+        "snap": "snapshot-start-1",
+        "meta": {
+          "engine": "3.2",
+          "setup": {
+            "seed": 1
+          }
+        }
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "ok",
+        "re": "start",
+        "id": "go1",
+        "v": 1,
+        "n": 1,
+        "s": 3,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "start",
+        "m": "alice-member-0001",
+        "v": 1,
+        "by": "alice-member-0001",
+        "doc": {
+          "started": true,
+          "match": {
+            "players": {
+              "A": [
+                {
+                  "id": "alice-member-0001"
+                }
+              ],
+              "B": [
+                {
+                  "id": "bob-member-0001"
+                }
+              ]
+            }
+          }
+        },
+        "n": 1,
+        "h": "h0-1",
+        "snap": "snapshot-start-1",
+        "meta": {
+          "engine": "3.2",
+          "setup": {
+            "seed": 1
+          }
+        },
+        "s": 3,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "carol",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "carol-member-0001",
+        "role": "player",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "alice",
+      "dir": "server->client",
+      "frame": {
+        "t": "member",
+        "member": {
+          "id": "carol-member-0001",
+          "role": "player",
+          "connected": true,
+          "joined": 1800000000003,
+          "since": 1800000000000,
+          "me": {
+            "name": "Mighty Maple"
+          }
+        },
+        "host": "alice-member-0001",
+        "s": 4,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "bob",
+      "dir": "server->client",
+      "frame": {
+        "t": "member",
+        "member": {
+          "id": "carol-member-0001",
+          "role": "player",
+          "connected": true,
+          "joined": 1800000000003,
+          "since": 1800000000000,
+          "me": {
+            "name": "Mighty Maple"
+          }
+        },
+        "host": "alice-member-0001",
+        "s": 4,
+        "ts": 1800000000000
+      }
+    },
+    {
+      "conn": "carol",
+      "dir": "server->client",
+      "frame": {
+        "t": "joined",
+        "pitch": "cnfbmnpqrstu",
+        "you": "carol-member-0001",
+        "role": "player",
+        "host": "alice-member-0001",
+        "s": 4,
+        "ts": 1800000000000,
+        "members": [
+          {
+            "id": "alice-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000001,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          },
+          {
+            "id": "bob-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000002,
+            "since": 1800000000000,
+            "me": {
+              "name": "Lucky Larch"
+            }
+          },
+          {
+            "id": "carol-member-0001",
+            "role": "player",
+            "connected": true,
+            "joined": 1800000000003,
+            "since": 1800000000000,
+            "me": {
+              "name": "Mighty Maple"
+            }
+          }
+        ],
+        "limits": {
+          "players": 16,
+          "observers": 20,
+          "messageBytes": 131072,
+          "docBytes": 65536,
+          "metaBytes": 16384,
+          "snapBytes": 65536,
+          "actionBytes": 4096,
+          "meBytes": 512,
+          "castBytes": 2048,
+          "msgRate": 30,
+          "msgBurst": 60,
+          "castRate": 16,
+          "castBurst": 24,
+          "resyncRate": 1,
+          "resyncBurst": 3,
+          "meRate": 2,
+          "meBurst": 4,
+          "observerCastMs": 100,
+          "resumeMax": 64,
+          "seatsMax": 12,
+          "hostGraceMs": 15000,
+          "actsMax": 3000,
+          "actsPerMinute": 120,
+          "actsBurst": 240,
+          "startsPerHour": 30,
+          "startsBurst": 10
+        },
+        "v": 1,
+        "by": "alice-member-0001",
+        "match": {
+          "n": 1,
+          "seq": 0,
+          "h": "h0-1",
+          "over": false,
+          "full": true,
+          "at": 1800000000000,
+          "h0": "h0-1",
+          "meta": {
+            "engine": "3.2",
+            "setup": {
+              "seed": 1
+            }
+          },
+          "snap": "snapshot-start-1",
+          "log": 1
+        },
+        "doc": {
+          "started": true,
+          "match": {
+            "players": {
+              "A": [
+                {
+                  "id": "alice-member-0001"
+                }
+              ],
+              "B": [
+                {
+                  "id": "bob-member-0001"
+                }
+              ]
+            }
+          }
+        },
+        "rev": 3,
+        "key": "carol_key_0000000000000000000000"
+      }
+    },
+    {
+      "conn": "carol",
+      "dir": "server->client",
+      "frame": {
+        "t": "log",
+        "n": 1,
+        "i": 0,
+        "of": 1,
+        "start": {
+          "snap": "snapshot-start-1",
+          "h0": "h0-1",
+          "meta": {
+            "engine": "3.2",
+            "setup": {
+              "seed": 1
+            }
+          },
+          "at": 1800000000000,
+          "hosts": [
+            "alice-member-0001"
+          ]
+        },
+        "acts": []
+      }
+    },
+    {
+      "conn": "carol",
+      "dir": "client->server",
+      "cause": "app",
+      "check": [
+        "t",
+        "id",
+        "n",
+        "seq",
+        "a",
+        "h",
+        "snap"
+      ],
+      "frame": {
+        "t": "act",
+        "id": "carol-1",
+        "n": 1,
+        "seq": 1,
+        "a": {
+          "k": "throw",
+          "x": 1
+        },
+        "h": "h-1-1",
+        "snap": "snapshot-1-1",
+        "c": "web"
+      }
+    },
+    {
+      "conn": "carol",
+      "dir": "server->client",
+      "frame": {
+        "t": "refused",
+        "id": "carol-1",
+        "n": 1,
+        "seq": 1,
+        "why": "sender",
+        "head": {
+          "n": 1,
+          "seq": 0,
+          "h": "h0-1",
+          "over": false
+        }
+      }
+    }
+  ]
+}

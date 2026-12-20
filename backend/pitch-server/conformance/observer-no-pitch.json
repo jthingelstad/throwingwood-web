@@ -1,0 +1,45 @@
+{
+  "name": "observer-no-pitch",
+  "section": "3a Who may watch, 12 item 11",
+  "summary": "An observer at a code nobody has used is refused `no-pitch`; the client ends and shows \"No game here\".",
+  "pitch": "cnffmnpqrstu",
+  "you": "olga",
+  "expect": {
+    "joined": false,
+    "final": "no-pitch",
+    "reconnects": false
+  },
+  "frames": [
+    {
+      "conn": "olga",
+      "dir": "client->server",
+      "cause": "client",
+      "check": [
+        "t",
+        "member",
+        "role",
+        "rev"
+      ],
+      "frame": {
+        "t": "join",
+        "member": "olga-watcher-0001",
+        "role": "observer",
+        "me": {
+          "name": "Mighty Maple"
+        },
+        "rev": 3,
+        "c": "web"
+      }
+    },
+    {
+      "conn": "olga",
+      "dir": "server->client",
+      "frame": {
+        "t": "error",
+        "code": "no-pitch",
+        "message": "Nobody is on this pitch.",
+        "re": "join"
+      }
+    }
+  ]
+}
