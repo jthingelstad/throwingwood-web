@@ -1194,8 +1194,10 @@ export class Pitch {
     }
     this.setCardName(cardPayload(token)?.name ?? null);
     this.room?.rejoin();
-    // signed in or out here: FOLLOW follows the account (Codex on #555)
-    this.signedIn = await this.askSignedIn(!!token);
+    // signed in or out here: FOLLOW follows the account (Codex on #555). The card
+    // token says so with no call of its own (an account with no card yet plays as a
+    // guest, and follows nothing from here until it has one)
+    this.signedIn = !!token;
     // signed in, out or as someone else: whether this account owns the pitch (Codex
     // on #411)
     this.loadOwned();
@@ -1363,24 +1365,20 @@ export class Pitch {
     if (!this.pitches || !this.finding || this.observe || this.findingOn)
       return;
     this.findingOn = true;
-    this.signedIn = await this.askSignedIn(false);
-    this.loadOwned();
-  }
-
-  // Whether this page is signed in: a card token says so at once, else the api's
-  // GET account (null signed out); false with accounts off or the api unreachable.
-  async askSignedIn(hasCard) {
-    if (hasCard) return true;
-    if (!this.accounts) return false;
-    try {
-      const acc = await accountApi({
-        base: this.accountUrl,
-        ...(this.fetch ? { fetch: this.fetch } : {}),
-      }).me();
-      return !!acc;
-    } catch {
-      return false;
+    let signedIn = false;
+    if (this.accounts) {
+      try {
+        const acc = await accountApi({
+          base: this.accountUrl,
+          ...(this.fetch ? { fetch: this.fetch } : {}),
+        }).me();
+        signedIn = !!acc;
+      } catch {
+        signedIn = false;
+      }
     }
+    this.signedIn = signedIn;
+    this.loadOwned();
   }
 
   // The head's picture: the pitch's card, while the pitch has a lasting record. The
