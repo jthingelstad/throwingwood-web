@@ -30,10 +30,11 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   `vendor/engine.json`, byte for byte. Change how the game plays in kubb-engine, tag it,
   then `npm run vendor:sync -- --tag vX.Y.Z` (`vendor:check` holds it to the
   engine's manifest). Never write in the kubb-engine or throwingwood-playdate checkouts from here.
-- **Newest engine only** since the December 17 cutoff. Keep 3.2 alone until Jamie
-  chooses a new tag or restores overlap. For an approved replacement minor use
-  `--drop`. A save, replay or shared link on a retired engine gets a plain message
-  and older clients are told to update. See docs/ENGINES.md and docs/VERSIONS.md.
+- **Two engines, 3.3 and 3.2, from 3.3 on** (Jamie, 2026-12-20; the December 17
+  newest-only rule is over). New games play the newest; a pitch plays the newest every
+  seated player carries; saves, replays and links play on their own engine from 3.2.0 on.
+  Add a minor with `--keep`. Dropping 3.2 is Jamie's call. See docs/ENGINES.md and
+  docs/VERSIONS.md.
 - **Game logic is Lua, in kubb-engine.** This repository has no Lua. JavaScript draws,
   listens and talks to the network, and exchanges JSON strings with the engine in a few
   coarse calls a frame. Pitch rules are the engine's too: `src/net/lobby.js`, `seats.js`

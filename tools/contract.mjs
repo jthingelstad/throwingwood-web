@@ -40,6 +40,8 @@ const SAMPLES = {
   "lobby.optionsLine": [["{line}"]],
   "lobby.sidesChoice": [[1], [2], [3]],
   "lobby.setBy": [["{host}"]],
+  "lobby.newerNote": [["{version}"]],
+  "lobby.newerOff": [[["Kubb Stacking"]], [["Kubb Stacking", "Wind"]]],
   "lobby.teamName": [["{side}"]],
   "lobby.watchingTitle": [[3]],
   // Your games (src/ui/your-games.js), phase 2: the log, a game you played or watched

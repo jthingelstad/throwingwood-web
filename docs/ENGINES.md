@@ -4,18 +4,76 @@ A match belongs to the engine it was started on: its `match.engine` major.minor,
 whole life (the engine's `docs/VERSIONING.md`). A new minor can change how a throw goes,
 so a match from an older minor only plays as it was played on that minor's engine.
 
-## Newest engine only
+## Engines 3.2 and 3.3 together (since 2026-12-20)
 
-**Since web 3.2.0 the site carries engine 3.2 alone** (Jamie, 2026-12-17: "We are
-REMOVING SUPPORT FOR ALL OTHER ENGINES which will temporarily break online play"; the
-engine's docs/CLIENTS.md "3.2.0"). 3.1 was replaced with `--drop`, and 3.0, 2.1 and 1.13
-were retired and dropped at once, skipping the 28 days of replays: `older` is empty. A
-save, replay or pitch from any earlier engine says it was made on an older version, and
-an iPhone or Apple TV before 3.2.0 is told to update to play online (`onlinePlay`,
-docs/VERSIONS.md). Use `--drop` for an approved replacement minor. Only the
-owner can reinstate overlap.
+**Every client but the Playdate carries two engines again** (Jamie, 2026-12-20: "we need
+to go back to supporting multiple versions of the engine at the same time. So bundle the
+3.2 engine as well as the 3.3 engine in all these releases."). The newest-only rule of
+2026-12-17 is over. The builds already in players' hands (the App Store's 3.2.0 apps, the
+Vision Pro's 3.2.0, Android 3.2.0 Preview 3) carry 3.2 alone and cannot change, so every
+new build carries 3.2 beside 3.3 and plays with them.
 
-## Previous overlap procedure, retained for reference
+| Build                                                                             | Carries                          |
+| --------------------------------------------------------------------------------- | -------------------------------- |
+| Web 3.2.x (live today)                                                            | 3.2                              |
+| App Store iPhone, iPad and Apple TV 3.2.0 (908); Vision Pro 3.2.0                 | 3.2                              |
+| Android 3.2.0 Preview 3                                                           | 3.2                              |
+| The web once it syncs 3.3.0 (`--keep`)                                            | 3.3, 3.2                         |
+| The next Apple builds: iPhone, iPad, Mac, Apple TV, Vision Pro (`OLDER=(v3.2.0)`) | 3.3, 3.2                         |
+| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.0"]`)       | 3.3, 3.2                         |
+| Playdate                                                                          | its own core; it shares no match |
+
+The rules, in every client:
+
+- **A new solo, practice or local game** runs on the newest engine (3.3).
+- **An online pitch** runs on the newest major.minor that the host and every seated
+  player carry (the engine's `pitch.engineFor`, below "Playing together"). A 3.2-only
+  player taking a seat makes the next game a 3.2 game; when they leave their seat it is
+  3.3 again. A watcher never holds a pitch back. The pitch server only relays: it needs
+  no change and no engine of its own for this.
+- **A setting only the newer engine has** (Kubb Stacking, 3.3) is shown on an older
+  pitch as "Not on this pitch" with the reason "Needs every player on version 3.3.", and
+  while the document holds it on, the lobby says "Kubb Stacking is off for this game: not
+  every player has the newest Throwing Wood." (`newerRows` in `src/ui/lobby.js`; the words
+  in `contract/words.json` `lobby.newerValue`, `newerNote`, `newerOff`, which the Apple
+  and Kotlin clients follow). The setting stays in the document, never dropped: it plays
+  again once every seated player carries 3.3. An engine before 3.3 rewrites the
+  document's `settings` with only the keys it knows, so a 3.3-only setting has to live
+  where a 3.2 write keeps it (a top-level key: 3.2's `lobbyOf` keeps every key it does
+  not know).
+- **A 3.2-only player arriving while a 3.3 game is being played** (stacking on or off):
+  the game goes on, on 3.3, untouched. Their app cannot show a 3.3 game, so it shows the card it
+  already has for a newer match ("This pitch is playing on a newer version of
+  Throwing Wood", the store apps' own words), and they can wait for the next game. If they take a seat for the
+  next game, it plays on 3.2, and with Kubb Stacking on everyone reads the two lines
+  above before PLAY. The host can wait for them to update, or play on 3.2. Nobody is
+  named as at fault.
+- **Saved games, replays, watching and pitch links** play on the engine they were made
+  on, when the build carries it: every game from 3.2.0 on. A game from before 3.2.0 is a
+  record only, with the one sentence of "Looking back at a match" below.
+- **Each engine is vendored byte for byte from its own tag**, with its own golden corpus
+  checked in CI, and runs in its own Lua state (a wasmoon state each here, a separate
+  `lua_State` on Apple and Kotlin), so the two never share anything mutable. An older
+  engine is loaded only when a game needs it.
+- **When 3.2 is dropped is Jamie's call.** Nothing here retires it on a date: 3.2 stays
+  `live` until Jamie decides, and then follows "Retire" and "Drop" below (`onlinePlay`
+  raised first, docs/VERSIONS.md).
+
+### Adding an engine beside the newest
+
+The tag first (kubb-engine, the engine's own release), then each client, each in its
+own pull request with its tests:
+
+| Client | Command                                                                                                                               | Then                                                                                       |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Web    | `npm run vendor:sync -- --tag v3.3.0 --keep --repo ../kubb-engine`                                                                    | the steps under "Sync" below; `npm run golden`; a changelog entry with `throws: "changed"` |
+| Apple  | `scripts/vendor-engine.sh`: `OLDER=(v3.2.0)`, `TAG=v3.3.0`, `.copy("Engines")` in Package.swift, then `scripts/vendor-engine.sh sync` | its docs/ENGINES.md; the Swift engine and two-engine tests                                 |
+| Kotlin | `scripts/vendor.py`: `OLDER = ["v3.2.0"]`, `TAG = "v3.3.0"`, then `python3 scripts/vendor.py sync`                                    | its docs/ENGINES.md; the golden tests on desktop and Android                               |
+
+A patch of either carried engine moves only that engine (`--tag v3.2.1` on the web moves
+3.2 and keeps 3.3).
+
+## Overlap procedure (in force again from 3.3)
 
 - **Sync** a new minor with `--keep` (`npm run vendor:sync -- --tag vX.Y.0 --keep --repo
 ../kubb-engine`). The engine it replaces moves to `vendor/engines/<mm>/`, pinned in

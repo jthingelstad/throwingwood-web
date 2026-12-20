@@ -11,6 +11,12 @@ import { THROW_WORD, THROW_LOCKED } from "../game/throw-level.js";
 // teams' names.
 export const SIDE_WORD = { us: "Us", them: "Them" };
 
+// "Wind", "Wind and Kubb Stacking", "A, B and C"
+const andList = (xs) =>
+  xs.length < 2
+    ? (xs[0] ?? "")
+    : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+
 export const LOBBY_TEXT = {
   back: "Back",
   menu: "Pitch menu",
@@ -115,6 +121,14 @@ export const LOBBY_TEXT = {
   sides: "Sides",
   sidesChoice: (n) => `${n} v ${n}`,
   setBy: (host) => `${host} sets these.`,
+  // a setting the newest engine has and the next game's does not: a player here
+  // carries only an older engine, so the game plays on it (docs/ENGINES.md "A setting
+  // an older pitch lacks"). Kept in the document, shown, never dropped.
+  newerValue: "Not on this pitch",
+  newerNote: (version) => `Needs every player on version ${version}.`,
+  // under the seats while such a setting is on: no names, nobody at fault
+  newerOff: (names) =>
+    `${andList(names)} ${names.length > 1 ? "are" : "is"} off for this game: not every player has the newest Throwing Wood.`,
   teamName: (side) => `${side} plays as`,
   // who is watching
   watchingTitle: (n) => `Watching · ${n}`,
