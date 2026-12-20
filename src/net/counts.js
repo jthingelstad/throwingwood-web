@@ -70,6 +70,8 @@ export const ACTIONS = Object.freeze([
   "feedback_sent",
   "watch_started", // the computer against itself (the web's alone)
   "account_created", // the first sign-in of an address makes its account (never whose)
+  "pitch_followed", // FOLLOW on a pitch (never which)
+  "push_opened", // a Follow a pitch notification opened the pitch (never which)
 ]);
 
 const SCENES = [

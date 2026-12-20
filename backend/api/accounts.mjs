@@ -287,6 +287,8 @@ export function createAccounts({
   // emotes (emotes.mjs, API.md "Emotes"): createEmotes's options (the tests' `chipsOn`);
   // emotes are open wherever chips are (badges with chips)
   emotes: emoteOptions = {},
+  // Web Push's public key (webpush.mjs), or null: GET account/device/web-key is 503
+  webPushKey = async () => null,
   limits = ACCOUNT_LIMITS,
   socialLimits = SOCIAL_LIMITS,
   now = Date.now,
@@ -622,6 +624,7 @@ export function createAccounts({
     names,
     scenes: KINGS,
     limits: socialLimits,
+    webPushKey,
     ...(live ? { live } : {}),
     now,
     did,

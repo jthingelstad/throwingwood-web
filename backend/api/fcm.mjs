@@ -5,6 +5,19 @@ import { sign } from "node:crypto";
 const audience = "https://oauth2.googleapis.com/token";
 const encoded = (value) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
+// The service account, an object or its JSON as a string: the console's key/value editor
+// keeps every value a string.
+export function serviceAccount(value) {
+  if (value && typeof value === "object") return value;
+  if (typeof value !== "string") return null;
+  try {
+    const v = JSON.parse(value);
+    return v && typeof v === "object" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 export function fcmSender({ keys, fetch = globalThis.fetch, now = Date.now }) {
   let bearer,
     expires = 0,
@@ -47,7 +60,7 @@ export function fcmSender({ keys, fetch = globalThis.fetch, now = Date.now }) {
   return {
     async send({ token, pitch, text }) {
       try {
-        const service = (await keys())?.FCM_SERVICE_ACCOUNT;
+        const service = serviceAccount((await keys())?.FCM_SERVICE_ACCOUNT);
         if (!service?.project_id)
           return { ok: false, status: 503, reason: "unconfigured" };
         await authorize(service);

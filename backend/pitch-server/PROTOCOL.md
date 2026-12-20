@@ -1570,7 +1570,7 @@ Durable Object is synchronous), and serialize each `send` frame once.
 | `persist` | any of `pitch, doc, members, match, head, acts, clearActs, outbox, unbox` | one transaction (below); also `emotes` and `tally` (server 36)                                                                                  |
 | `push`    | `k, made, topic, body`                                                    | send to the AWS function, signed (topics below); retry, never block the pitch                                                                   |
 | `listing` | `pitch, entry \| null`                                                    | tell the `LobbyDO`: list `entry`, or take the pitch off                                                                                         |
-| `lobby`   | `people, accounts?`                                                       | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on          |
+| `lobby`   | `people, accounts?, who?`                                                 | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on          |
 | `alarm`   | `at \| null`                                                              | `setAlarm(at)`, or `deleteAlarm()`                                                                                                              |
 | `wipe`    | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                           |
 | `note`    | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                          |
@@ -1700,13 +1700,19 @@ On, a join is a `lobby` effect `{ people, accounts }` when it is a player new to
 pitch, or back after at least `WATCH.awayMs` (10 minutes) away (a dropped connection back
 at once is not news), and no match is running; `people` is how many players are connected
 then, and `accounts` the accounts of those whose join carried a card that passed (section
-3b), each once. The object sends it as a push of its own, not through the outbox and
+3b), each once, and `who` (server 41, 2026-12-19) the player who came by the name the
+lobby shows them: their card's typed name, else their generated name, left out when it
+is neither. The object sends it as a push of its own, not through the outbox and
 never retried (a join an hour late is no news): topic `lobby`, `k` `lobby:<the object's
-clock>`, body `{ pitch, people, accounts? }` (`accounts` only when there are any), signed
-as every push. At most one goes a pitch in `WATCH_GAP_MS` (60 s); one inside the gap
-waits for it to end, and only the newest waiting goes then. A push not taken is logged
-`lobby-failed`. It names no member; its `accounts` let the api push none of the watchers
-already on the pitch. The api must take the topic before `WATCH_PUSH` is turned on
+clock>`, body `{ pitch, people, accounts?, who? }` (`accounts` only when there are any,
+`who` only when there is one), signed as every push. At most one goes a pitch in
+`WATCH_GAP_MS` (60 s); one inside the gap waits for it to end, and only the newest
+waiting goes then (so its `who` is the newest arrival). A push not taken is logged
+`lobby-failed`. It names no member id; its `accounts` let the api push none of the
+followers already on the pitch, and `who` is the name the followers' push says
+(backend/api/API.md "Watch a pitch"). The api takes a `who` it does not know as none, so
+the field is additive: an api before it ignores it, and the apps on the pitch see nothing
+new. The api must take the topic before `WATCH_PUSH` is turned on
 (backend/api/API.md "Pushes").
 
 ### The record read

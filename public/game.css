@@ -10334,6 +10334,37 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .lb-pill .lobby-lock svg {
   stroke: var(--paper);
 }
+/* FOLLOW in the lobby's head (Follow a pitch): quiet, ink on paper; FOLLOWING filled */
+.lb-follow {
+  margin: 0;
+  padding: 6px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.lb-follow-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lb-follow:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.lb-follow-said {
+  margin: 0;
+  max-width: 32em;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+}
 .lb-quick {
   margin: 0;
   padding: 4px 12px;

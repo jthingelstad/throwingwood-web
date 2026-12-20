@@ -484,7 +484,7 @@ function context(st, now) {
     resend: [], // pending pushes from the outbox, sent again on waking
     unbox: [],
     listing: null,
-    lobby: null, // people came to the lobby: { kind: "lobby", people } (watchPush)
+    lobby: null, // a player came to the lobby: { kind: "lobby", people, accounts, who? } (watchPush)
     notes: [], // what the object should log: { what, ...fields }
     wipe: false,
     readRecord: false, // a player asked for the record again: { kind: "read-record" }
@@ -1887,7 +1887,19 @@ function onJoin(cx, conn, c, msg) {
         people++;
         if (x.card?.acct) accounts.add(x.card.acct);
       }
-    cx.lobby = { kind: "lobby", people, accounts: [...accounts] };
+    // who came, by the name the lobby shows them (server 41, 2026-12-19: the push
+    // names the player): a card's typed name, else a generated one, else none
+    const who =
+      typedOf(st, m) ??
+      (typeof m.me?.name === "string" && NAMES.passes("player", m.me.name)
+        ? m.me.name
+        : null);
+    cx.lobby = {
+      kind: "lobby",
+      people,
+      accounts: [...accounts],
+      ...(who ? { who } : {}),
+    };
   }
   for (const gone of frames)
     send(cx, joinedConns(st, { except: conn }), {

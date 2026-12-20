@@ -879,6 +879,8 @@ export class PitchDO extends DurableObject {
             pitch: this.code,
             people: e.people,
             ...(e.accounts?.length ? { accounts: e.accounts } : {}),
+            // the player who came, by the lobby's name for them (server 41)
+            ...(e.who ? { who: e.who } : {}),
           },
           sent: t,
         });

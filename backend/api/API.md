@@ -856,8 +856,12 @@ The Turnstile secret key, the Buttondown key and the Anthropic key (`ANTHROPIC_A
 "Typed names") are in the Secrets Manager secret
 `throwing-wood/api-runtime` (made and filled by hand, never by the stack and never read by
 a session: `RUNTIME_SECRET`), read when first needed and cached five minutes like the
-push secret; a value is never logged. Its Apple push key (`APNS_KEY_P8`, `APNS_KEY_ID`)
-is read by the push function alone, for Watch a pitch ("Watch a pitch").
+push secret; a value is never logged. Its push keys are read by the push function alone,
+for Watch a pitch ("Watch a pitch"): Apple's (`APNS_KEY_P8`, `APNS_KEY_ID`), Android's
+(`FCM_SERVICE_ACCOUNT`, the service account's JSON as an object) and the browsers' VAPID
+pair (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, base64url as `npx web-push
+generate-vapid-keys` writes them; the client function reads the public half too, for
+`account/device/web-key`). A key not there turns that platform off and nothing else.
 
 ## Badges
 
@@ -1691,20 +1695,22 @@ nobody is on, null without a read).
 
 ## Watch a pitch
 
-The plan's "Watch a pitch" (Jamie, 2026-12-08): a signed-in player watches pitches, and
-when someone comes to one's lobby their iPhone or iPad says so, "2 players on Driftwood
-Cove (Club). Tap to join.", naming the pitch and how many players are on it, never a
-player.
+The plan's "Watch a pitch" (Jamie, 2026-12-08), called Follow in the game: a signed-in
+player follows pitches, and when a player comes to one, each of their devices says so.
+Since 2026-12-19 (Jamie: "I could not see any way in the game to 'follow' a pitch and get
+a push notification when a player comes to the pitch") the push names the player who
+came, browsers get it too (Web Push), and the web's lobby has FOLLOW in its head.
 
-| Call                   | Method | Body                                   | Answer                        |
-| ---------------------- | ------ | -------------------------------------- | ----------------------------- |
-| `account/watch`        | GET    |                                        | `200 { watching: [watch] }`   |
-| `account/watch/<code>` | PUT    |                                        | `200 { watch: { code, at } }` |
-| `account/watch/<code>` | DELETE |                                        | `204`                         |
-| `account/tv`           | PUT    | `{ token, platform: "ios", sandbox? }` | `204`                         |
-| `account/tv`           | DELETE | `{ token }`                            | `204`                         |
+| Call                     | Method | Body                                   | Answer                        |
+| ------------------------ | ------ | -------------------------------------- | ----------------------------- |
+| `account/watch`          | GET    |                                        | `200 { watching: [watch] }`   |
+| `account/watch/<code>`   | PUT    |                                        | `200 { watch: { code, at } }` |
+| `account/watch/<code>`   | DELETE |                                        | `204`                         |
+| `account/device`         | PUT    | `{ token, platform, sandbox?, keys? }` | `204`                         |
+| `account/device`         | DELETE | `{ token, platform? }`                 | `204`                         |
+| `account/device/web-key` | GET    |                                        | `200 { key }`                 |
 
-All need a session. `watch` is `{ code, name, scene, at, auto }`, the name and scene from
+All but `web-key` need a session. `watch` is `{ code, name, scene, at, auto }`, the name and scene from
 the pitch's place (null without one). A faded pitch (90 days without a game, or its
 stakes pulled) leaves the list and is not counted against the 50; its `watch#` row stays.
 
@@ -1715,33 +1721,81 @@ playing on a pitch watched it on its own (a `keep` push, or a seat claimed); tho
 "Following": `account/watch` and `account/pitches`' `followed` leave them out, they are
 not counted against the 50, and no lobby push goes to them (only the export lists them,
 with `auto`). A tap on one makes it a follow. `DELETE account/watch/<code>` still leaves
-an `unwatched#<code>` row; `PUT` takes it away. The pushes keep their guards: never to
-someone on the pitch, at most one an hour a watcher a pitch. An account follows at most
-50 pitches (`400 too-many`); following one again changes nothing. `token` is the device's APNs token
-in hex (`400 bad-token`), `platform` `ios` for an iPhone or iPad (`400 bad-platform`; the
-Apple TV and Vision Pro get no pushes, web push may follow), `sandbox` true for a build
-that Xcode signed for development. A token belongs to one account: signed in to another,
-it moves. An account keeps 10 tokens; an eleventh replaces the oldest. The app asks for
-permission on the first tap of Watch, never at launch.
+an `unwatched#<code>` row; `PUT` takes it away. An account follows at most 50 pitches
+(`400 too-many`); following one again changes nothing.
+
+**Devices.** One call for every platform, `platform` one of (`400 bad-platform`):
+
+- `ios`: an iPhone or iPad. `token` is its APNs token in hex (`400 bad-token`), `sandbox`
+  true for a build Xcode signed for development. The Apple TV and Vision Pro get no pushes.
+- `android`: an FCM registration token (`400 bad-token`).
+- `web` (2026-12-19): a browser's Web Push subscription. `token` is its `endpoint`, an
+  https URL on a browser vendor's push service (Google's `fcm.googleapis.com`, Mozilla's
+  `updates.push.services.mozilla.com`, Apple's `*.push.apple.com`, Microsoft's
+  `*.notify.windows.com`; anything else is `400 bad-token`, so the push function only ever
+  calls those), and `keys` its `{ p256dh, auth }` (`PushSubscription.toJSON().keys`,
+  base64url; `400 bad-token` without them).
+
+A token belongs to one account: signed in to another, it moves. An account keeps 10; an
+eleventh replaces the oldest. `DELETE` takes the token off (`platform` as it was put,
+`ios` when left out); the web does it on SIGN OUT, before the session ends. Each is a
+`device` product line (`platform`, `on`).
+
+`GET account/device/web-key` is the VAPID public key a browser subscribes with
+(`PushManager.subscribe`'s `applicationServerKey`), or `503 push-off` while the key pair
+is not made ("The keys"): then the web follows without offering notifications.
+
+**Asking.** Every client asks the device for permission on the first tap of FOLLOW, never
+at launch, and follows whatever the answer: a player who said no still follows (the
+pitch is under Following), and the web says how to turn them on. The web asks from the
+tap itself, before any network call, as browsers require.
 
 **The pushes.** The pitch server sends the push function a signed `lobby` push when a
-player comes to a pitch's lobby, at most one a pitch a minute ("Pushes", PROTOCOL.md
-"Watch a pitch"). For each of the pitch's watchers, the earliest 200, that follows it by
-a tap (not an `auto` row): one Apple push on
-each of their devices, unless they were pushed about this pitch in the last hour (a
-conditional write on the watcher's row, so two pushes at once push once) or are on the
-pitch. Who is on the pitch is the push's `accounts`: the accounts of the signed-in
-players connected to it, from their cards (PROTOCOL.md section 3b and "Watch a pitch");
-without cards it is empty and the hour is the only guard. The text is `<n> player(s) on
-<pitch name> (<level>). Tap to join.`: the name from the place ("a pitch you watch" without one), the level the pitch's
-last match's bot played (Beginner, Club or Pro; left out when none did). The Apple push is
-an alert to `api.push.apple.com` (`api.sandbox.push.apple.com` for a sandbox token) over
-HTTP/2, token-based (a JWT signed ES256 with the push key, for the Team ID, made again
-every 50 minutes), `apns-topic` the apps' bundle id, collapsed and grouped by the pitch,
-good for ten minutes, carrying `pitch` (the code) for the app to open. A token Apple
-answers 410, or 400 `BadDeviceToken`, `Unregistered` or `DeviceTokenNotForTopic`, is
-deleted. Without the accounts table the push function takes a `lobby` push and sends
-nothing (`kept: false, why: "off"`); without the Team ID and topic it sends no Apple push.
+player comes to a pitch's lobby (new to it, or back after ten minutes away, no match
+running), at most one a pitch a minute ("Pushes", PROTOCOL.md "Watch a pitch"); `who`, the
+player who came by the lobby's name for them (pitch server 41), is left out when it is not
+a name the game shows. For each of the pitch's followers, the earliest 200, that follows
+it by a tap (not an `auto` row) and has a device: one push on each of their devices,
+unless they were pushed about this pitch in the last hour (a conditional write on the
+follower's row, so two pushes at once push once) or are on the pitch. A follower with no
+device is not counted as pushed and keeps its hour. Who is on the pitch is the push's
+`accounts`: the accounts of the signed-in players connected to it, from their cards
+(PROTOCOL.md section 3b); without cards it is empty and the hour is the only guard.
+
+The words (`pushText` in `social.mjs`), the pitch's name from its place ("a pitch you
+follow" without one), its level the last match's bot played (Beginner, Club or Pro; left
+out when none did):
+
+| When                             | Text                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------ |
+| `who`, one player on             | `Epic Hickory is on Driftwood Cove (Club). Tap to join.`                 |
+| `who`, more on                   | `Epic Hickory came to Driftwood Cove (Club), 3 players on. Tap to join.` |
+| no `who` (an older pitch server) | `2 players on Driftwood Cove (Club). Tap to join.`                       |
+
+Each platform's push carries the text and the pitch's code, for the device to open the
+pitch (`/p/<code>` on the web):
+
+- **Apple**: an alert to `api.push.apple.com` (`api.sandbox.push.apple.com` for a sandbox
+  token) over HTTP/2, token-based (a JWT signed ES256 with the push key, for the Team ID,
+  made again every 50 minutes; the key is read however it was pasted, escaped line breaks
+  and all), `apns-topic` the apps' bundle id, collapsed and grouped by the pitch, good for
+  ten minutes, `{ aps: { alert: { body }, sound, thread-id }, pitch }`. A token Apple
+  answers 410, or 400 `BadDeviceToken`, `Unregistered` or `DeviceTokenNotForTopic`, is
+  deleted. Without the Team ID and topic no Apple push goes.
+- **Android**: FCM HTTP v1, a data message `{ pitch, text }`, high priority, ten minutes,
+  collapsed by the pitch (`fcm.mjs`); the app shows it. A token FCM answers 404
+  `UNREGISTERED` is deleted. Without `FCM_SERVICE_ACCOUNT` none goes (`unconfigured`).
+- **Web**: Web Push (`webpush.mjs`): the JSON `{ title: "Kubb: Throwing Wood", body, pitch }`
+  encrypted for the subscription (RFC 8291, aes128gcm) and posted to its endpoint with a
+  VAPID JWT (RFC 8292, ES256, subject `https://throwingwood.com/support/`), `TTL` ten
+  minutes, `Urgency: high`, `Topic` the pitch's code (a newer push replaces one not yet
+  shown). The service worker shows one notification a pitch and opens `/p/<code>` (or
+  brings forward a window already there) on a tap. An endpoint answered 404 or 410 is
+  deleted. Without the VAPID pair none goes.
+
+Without the accounts table the push function takes a `lobby` push and sends nothing
+(`kept: false, why: "off"`). The `watch-push` product line counts what happened, never
+who ("Logs").
 
 **Regulars.** A `keep` push (a match finished) adds one to its pitch's place's `games` and
 sets `last`. For each signed-in player it names (`body.accounts`, the seats' accounts of
@@ -2220,30 +2274,31 @@ on it and any value that is not the plain kind its field takes (a generated name
 capital and a space, so it is never a value), and `tests/api/product.test.mjs` pins the
 list. Adding a field is a decision made there.
 
-| `action`         | When                                               | Fields                                                                                                                                         |
-| ---------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pitch-open`     | a pitch was made (its `open`, the first time)      | none                                                                                                                                           |
-| `match-start`    | a match started on a pitch (its `start`, once)     | `engine`, `scene`, `opening`, `raising`, `sides` ("2v1"), `people`, `computers`, `level`, `rematch`, `apps`, `watching`                        |
-| `match-over`     | a pitch's match ended and was kept (`keep`, once)  | `engine`, `actions`, `minutes`, `apps`, `watching`                                                                                             |
-| `game`           | a match on one device was kept (`game`)            | `mode`, `front`, `engine`, `scene`, `level`, `outcome` (`finished`, `left`), `how`, `winner` (`player`, `computer`), `actions`                 |
-| `report`         | a report was kept                                  | `kind`, `mode`, `front`, `engine`                                                                                                              |
-| `share`          | a match against the computer was shared, or not    | `front`, `engine`, `outcome` (`shared`, `again`, `refused`), `why`                                                                             |
-| `reel`           | an app asked for a highlight reel (retired)        | `outcome` (`none` only since web 3.0.24), `why` (`unavailable`)                                                                                |
-| `replay`         | a kept replay was asked for                        | `outcome` (`found`, `expired`: past its 28 days, `none`)                                                                                       |
-| `account-start`  | a sign-in mail was asked for (`account/start`)     | `turnstile` (`pass`, `fail`, `missing`, `error`, `app`: from an app, which sends none), `outcome` (`sent`, `turnstile`, `slow-down`, `failed`) |
-| `account-verify` | a sign-in link or code was used                    | `via` (`link`, `code`), `outcome` (`ok`, `bad-code`, `killed`, `expired`), `created` (a new account)                                           |
-| `account-delete` | an account was deleted                             | none                                                                                                                                           |
-| `account-device` | a TV's code was asked for, confirmed or used       | `step` (`start`, `confirm`, `signed-in`), `outcome` (`ok`, `expired`)                                                                          |
-| `pitch-place`    | a pitch's place was set (`PUT pitch/<code>/place`) | `listed`, `first` (its maker's first claim)                                                                                                    |
-| `watch`          | a pitch was watched, or no longer                  | `on`                                                                                                                                           |
-| `pitch-make`     | a pitch was made (`POST pitches`)                  | `kind` (`quick`, `invite`, `open`, `nearby`), `pin`                                                                                            |
-| `pitch-stakes`   | an owner pulled up stakes (`DELETE pitch/<code>`)  | none                                                                                                                                           |
-| `pitch-reopen`   | an owner opened a faded pitch again                | none                                                                                                                                           |
-| `pitches-list`   | the list of pitches was read (`pitches/list`)      | `filter`, `n` (the rows on the page)                                                                                                           |
-| `tag-lookup`     | a tag was looked up (`tag/<TAG>`)                  | `kind` (`player`, `pitch`, `game`, `none`)                                                                                                     |
-| `watch-push`     | people came to a watched pitch's lobby (`lobby`)   | `watchers`, `pushed` (watchers pushed), `devices` (pushes Apple took), `gone` (tokens Apple said are gone)                                     |
-| `emote-buy`      | an emote was bought, or asked for                  | `tier` (`beginner`, `club`, `pro`, `flags`), `emote` (its id), `outcome` (`bought`, `owned`, `chips`, `off`)                                   |
-| `chips-gift`     | a gift was settled for an account ("Gifts")        | `gift` (its id), `outcome` (`paid`; `already`, another call paid it first; `ineligible`, once an instance; `failed`), `chips` (paid, else 0)   |
+| `action`         | When                                                | Fields                                                                                                                                                           |
+| ---------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pitch-open`     | a pitch was made (its `open`, the first time)       | none                                                                                                                                                             |
+| `match-start`    | a match started on a pitch (its `start`, once)      | `engine`, `scene`, `opening`, `raising`, `sides` ("2v1"), `people`, `computers`, `level`, `rematch`, `apps`, `watching`                                          |
+| `match-over`     | a pitch's match ended and was kept (`keep`, once)   | `engine`, `actions`, `minutes`, `apps`, `watching`                                                                                                               |
+| `game`           | a match on one device was kept (`game`)             | `mode`, `front`, `engine`, `scene`, `level`, `outcome` (`finished`, `left`), `how`, `winner` (`player`, `computer`), `actions`                                   |
+| `report`         | a report was kept                                   | `kind`, `mode`, `front`, `engine`                                                                                                                                |
+| `share`          | a match against the computer was shared, or not     | `front`, `engine`, `outcome` (`shared`, `again`, `refused`), `why`                                                                                               |
+| `reel`           | an app asked for a highlight reel (retired)         | `outcome` (`none` only since web 3.0.24), `why` (`unavailable`)                                                                                                  |
+| `replay`         | a kept replay was asked for                         | `outcome` (`found`, `expired`: past its 28 days, `none`)                                                                                                         |
+| `account-start`  | a sign-in mail was asked for (`account/start`)      | `turnstile` (`pass`, `fail`, `missing`, `error`, `app`: from an app, which sends none), `outcome` (`sent`, `turnstile`, `slow-down`, `failed`)                   |
+| `account-verify` | a sign-in link or code was used                     | `via` (`link`, `code`), `outcome` (`ok`, `bad-code`, `killed`, `expired`), `created` (a new account)                                                             |
+| `account-delete` | an account was deleted                              | none                                                                                                                                                             |
+| `account-device` | a TV's code was asked for, confirmed or used        | `step` (`start`, `confirm`, `signed-in`), `outcome` (`ok`, `expired`)                                                                                            |
+| `pitch-place`    | a pitch's place was set (`PUT pitch/<code>/place`)  | `listed`, `first` (its maker's first claim)                                                                                                                      |
+| `watch`          | a pitch was watched, or no longer                   | `on`                                                                                                                                                             |
+| `pitch-make`     | a pitch was made (`POST pitches`)                   | `kind` (`quick`, `invite`, `open`, `nearby`), `pin`                                                                                                              |
+| `pitch-stakes`   | an owner pulled up stakes (`DELETE pitch/<code>`)   | none                                                                                                                                                             |
+| `pitch-reopen`   | an owner opened a faded pitch again                 | none                                                                                                                                                             |
+| `pitches-list`   | the list of pitches was read (`pitches/list`)       | `filter`, `n` (the rows on the page)                                                                                                                             |
+| `tag-lookup`     | a tag was looked up (`tag/<TAG>`)                   | `kind` (`player`, `pitch`, `game`, `none`)                                                                                                                       |
+| `watch-push`     | a player came to a followed pitch's lobby (`lobby`) | `watchers`, `pushed` (followers pushed), `devices` (pushes the services took), `apple`, `android`, `web` (the same by platform), `gone` (tokens said to be gone) |
+| `device`         | a device was put or taken off (`account/device`)    | `platform` (`ios`, `android`, `web`), `on`                                                                                                                       |
+| `emote-buy`      | an emote was bought, or asked for                   | `tier` (`beginner`, `club`, `pro`, `flags`), `emote` (its id), `outcome` (`bought`, `owned`, `chips`, `off`)                                                     |
+| `chips-gift`     | a gift was settled for an account ("Gifts")         | `gift` (its id), `outcome` (`paid`; `already`, another call paid it first; `ineligible`, once an instance; `failed`), `chips` (paid, else 0)                     |
 
 `engine` is a major.minor, `front` the program that sent it (`web`, `ios`, `android`,
 `tvos`, `visionos`, `other` for any other tag, `unknown` when it named none; the Apple

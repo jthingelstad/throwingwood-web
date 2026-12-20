@@ -87,7 +87,7 @@ export function LobbyScreen({ view, card, act }) {
             <MenuIcon />
           </RoundButton>
         </div>
-        <Head v={v} />
+        <Head v={v} act={act} />
         <section class="lb-box" data-test="lobby-seats">
           {order.map((side, i) => (
             <div
@@ -180,9 +180,24 @@ function MenuIcon() {
   );
 }
 
-function Head({ v }) {
+function Head({ v, act }) {
   const f = v.facts;
   const lock = useLock();
+  // FOLLOW (Follow a pitch): null when it is not offered (a guest, a Quick Pitch, a
+  // house pitch, your own pitch), else whether you follow it
+  const follow =
+    v.following == null ? null : (
+      <button
+        type="button"
+        class={`lb-follow${v.following ? " lb-follow-on" : ""}`}
+        aria-pressed={v.following ? "true" : "false"}
+        disabled={v.followBusy}
+        data-test="lobby-follow"
+        onClick={act.follow}
+      >
+        {v.following ? L.following : L.follow}
+      </button>
+    );
   return (
     <header class="lb-head">
       {v.title ? (
@@ -214,6 +229,12 @@ function Head({ v }) {
           </span>
         ) : null}
       </p>
+      {follow}
+      {v.followSaid ? (
+        <p class="lb-follow-said" role="status" data-test="lobby-follow-said">
+          {v.followSaid}
+        </p>
+      ) : null}
       {v.quickNote ? (
         <p class="lb-quick" data-test="lobby-quick-note">
           {L.quickNote}

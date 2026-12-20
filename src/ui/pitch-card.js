@@ -54,6 +54,8 @@ import {
 } from "./you.js";
 import { emotesOn } from "../net/emotes.js";
 import { EMOTES_TEXT, mostUsedSection } from "./emotes.js";
+import { webPush } from "../net/web-push.js";
+import { LOBBY_TEXT } from "./lobby-words.js";
 
 export const PITCH_CARD_TEXT = {
   kicker: "Pitch",
@@ -380,9 +382,19 @@ export function openPitchCard(
         act.disabled = true;
         followSaid = "";
         try {
+          // following asks this browser for notifications from the same tap, first
+          // (src/net/web-push.js; the lobby's FOLLOW says the same)
+          const asked = follows ? null : webPush().enable();
           if (follows) await api.unwatch(p.code ?? code);
           else await api.watch(p.code ?? code);
           follows = !follows;
+          const push = asked ? await asked : null;
+          followSaid =
+            push === "on"
+              ? LOBBY_TEXT.followOn
+              : push === "denied"
+                ? LOBBY_TEXT.followDenied
+                : "";
           onChanged?.(code);
         } catch (err) {
           followSaid =

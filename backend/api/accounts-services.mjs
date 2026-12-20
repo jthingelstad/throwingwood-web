@@ -201,6 +201,22 @@ const GONE_REASONS = [
 
 const b64url = (x) => Buffer.from(x).toString("base64url");
 
+// The .p8 key as a key, however it was pasted into the secret. On 2026-12-10 the one push
+// tried failed "DECODER routines::unsupported": a PEM kept in a JSON string loses its
+// line breaks (escaped `\n`, spaces) or its header. The base64 between the markers is
+// the PKCS #8 key, so it is read alone, whatever surrounds it.
+export function apnsKey(p8, createPrivateKey) {
+  const text = String(p8 ?? "").replace(/\\n/g, "\n");
+  const body = text
+    .replace(/-----(BEGIN|END)[A-Z ]*-----/g, "")
+    .replace(/[^A-Za-z0-9+/=]/g, "");
+  return createPrivateKey({
+    key: Buffer.from(body, "base64"),
+    format: "der",
+    type: "pkcs8",
+  });
+}
+
 // The provider token: { alg: ES256, kid } . { iss: team, iat }, signed with the key.
 export async function apnsJwt({ p8, keyId, teamId, now = Date.now }) {
   const { createPrivateKey, sign } = await import("node:crypto");
@@ -210,7 +226,7 @@ export async function apnsJwt({ p8, keyId, teamId, now = Date.now }) {
   );
   const data = `${head}.${claims}`;
   const sig = sign("sha256", Buffer.from(data), {
-    key: createPrivateKey(p8),
+    key: apnsKey(p8, createPrivateKey),
     dsaEncoding: "ieee-p1363",
   });
   return `${data}.${b64url(sig)}`;

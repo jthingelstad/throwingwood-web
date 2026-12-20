@@ -206,3 +206,56 @@ self.addEventListener("fetch", (event) => {
   if (request.headers.has("range")) return;
   event.respondWith(cachedFile(request));
 });
+
+// Follow a pitch (src/net/web-push.js, backend/api/webpush.mjs): the api's push is
+// `{ title, body, pitch }`. Every push shows a notification (the browser asks it of
+// a subscription made `userVisibleOnly`), one a pitch, a newer one in its place.
+// Tapping it opens the pitch, or brings forward a window already on it.
+const CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
+
+function pushNote(data) {
+  const d = data && typeof data === "object" ? data : {};
+  const code =
+    typeof d.pitch === "string" && CODE.test(d.pitch) ? d.pitch : null;
+  return {
+    title:
+      typeof d.title === "string" && d.title ? d.title : "Kubb: Throwing Wood",
+    options: {
+      body: typeof d.body === "string" ? d.body.slice(0, 200) : "",
+      tag: code ? `pitch-${code}` : "pitch",
+      renotify: true,
+      icon: "/icons/icon-192.png",
+      // ?from=push: the page counts it (docs/ANALYTICS.md push_opened) and drops it
+      data: { url: code ? `/p/${code}?from=push` : "/" },
+    },
+  };
+}
+
+self.addEventListener("push", (event) => {
+  let data = null;
+  try {
+    data = event.data?.json() ?? null;
+  } catch {
+    data = null;
+  }
+  const { title, options } = pushNote(data);
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = event.notification.data?.url ?? "/";
+  const url = new URL(path, self.location.origin).href;
+  event.waitUntil(
+    (async () => {
+      const open = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const path = new URL(url).pathname;
+      const there = open.find((c) => new URL(c.url).pathname === path);
+      if (there) return there.focus();
+      return self.clients.openWindow(url);
+    })(),
+  );
+});

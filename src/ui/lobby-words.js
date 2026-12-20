@@ -94,6 +94,19 @@ export const LOBBY_TEXT = {
   replay: "REPLAY",
   card: "This pitch",
   cardLine: "Follow, players, games",
+  // FOLLOW in the head (Follow a pitch, 2026-12-19): signed in, on a pitch with a
+  // record that is not your own; a tap follows and asks this browser for notifications
+  follow: "FOLLOW",
+  following: "FOLLOWING",
+  followOn: "Following. You'll get a notification when a player comes.",
+  followQuiet: "Following. Find it under Following on Pick a pitch.",
+  followDenied:
+    "Following. Notifications are blocked for this site in your browser's settings.",
+  followNoPush: "Following. This browser can't show notifications.",
+  unfollowed: "Not following this pitch.",
+  followTooMany:
+    "You follow 50 pitches, the most there can be. Unfollow one first.",
+  followFailed: "Couldn't do that. Try again.",
   open: "OPEN",
   games: "Games",
   // the options card (LOptions)

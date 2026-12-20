@@ -35,6 +35,8 @@ import { sign } from "../../backend/api/push.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import PITCH_NAME_LIST from "../../backend/pitch-server/pitch-names.json" with { type: "json" };
 import { fakeDynamo } from "./fake-dynamo.mjs";
+import { webPushSender } from "../../backend/api/webpush.mjs";
+import { browser, vapidPair } from "./webpush.test.mjs";
 
 const T0 = Date.UTC(2026, 11, 9, 18, 0, 0);
 const ORIGIN = "https://play.throwingwood.com";
@@ -77,6 +79,7 @@ function setup({
   kind = "memory",
   socialLimits = SOCIAL_LIMITS,
   apns = "fake",
+  web = null, // a webPushSender (webpush.mjs), or none
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -133,11 +136,12 @@ function setup({
       cookie: { name: "__Host-tw_session", secure: true },
       signinOrigin: ORIGIN,
       socialLimits,
+      ...(web ? { webPushKey: () => web.publicKey() } : {}),
     },
     watch:
       apns === "off-watch"
         ? null
-        : { store, apns: sender, limits: socialLimits },
+        : { store, apns: sender, web, limits: socialLimits },
   });
   let ip = 0;
   async function call(method, path, { body, cookie, query = "" } = {}) {
@@ -555,6 +559,149 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: Follow a pitch on the web: the key, a browser's subscription, a push naming who came`, async () => {
+    const pair = vapidPair();
+    const calls = [];
+    let answer = 201;
+    let keys = {};
+    const web = webPushSender({
+      keys: async () => keys,
+      fetch: async (url, init) => {
+        calls.push({ url, init });
+        return new Response(null, { status: answer });
+      },
+    });
+    const s = setup({ kind, web });
+    const a = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    await s.opened();
+    await s.place(a.cookie, { scene: "beach" });
+    // no key pair yet: the web offers no notifications
+    let res = await s.call("GET", "/account/device/web-key");
+    assert.equal(res.status, 503);
+    assert.equal(res.json.error, "push-off");
+    keys = pair;
+    res = await s.call("GET", "/account/device/web-key");
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.json, { key: pair.VAPID_PUBLIC_KEY });
+    // a subscription: a known push service and its keys, nothing else
+    const br = browser();
+    const endpoint = "https://fcm.googleapis.com/fcm/send/abc:XYZ";
+    for (const [body, error] of [
+      [
+        { platform: "web", token: "https://evil.example/push", keys: br.keys },
+        "bad-token",
+      ],
+      [{ platform: "web", token: endpoint }, "bad-token"],
+      [
+        { platform: "web", token: endpoint, keys: { ...br.keys, auth: "x" } },
+        "bad-token",
+      ],
+      [{ platform: "fax", token: endpoint }, "bad-platform"],
+    ])
+      assert.equal(
+        (await s.call("PUT", "/account/device", { cookie: b.cookie, body }))
+          .json.error,
+        error,
+        JSON.stringify(body),
+      );
+    assert.equal(
+      (
+        await s.call("PUT", "/account/device", {
+          cookie: b.cookie,
+          body: { platform: "web", token: endpoint, keys: br.keys },
+        })
+      ).status,
+      204,
+    );
+    assert.deepEqual(
+      product(s.lines, "device").map((l) => [l.platform, l.on]),
+      [["web", true]],
+    );
+    // b follows; a player comes, named by the pitch server
+    await s.call("PUT", `/account/watch/${CODE}`, { cookie: b.cookie });
+    res = await s.push("lobby", {
+      people: 1,
+      accounts: [a.id],
+      who: "Epic Hickory",
+    });
+    assert.deepEqual(res.json, { ok: true });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, endpoint);
+    assert.deepEqual(JSON.parse(br.open(calls[0].init.body)), {
+      title: "Kubb: Throwing Wood",
+      body: "Epic Hickory is on a pitch you follow. Tap to join.",
+      pitch: CODE,
+    });
+    assert.deepEqual(
+      product(s.lines, "watch-push").map((l) => [
+        l.pushed,
+        l.devices,
+        l.web,
+        l.apple,
+      ]),
+      [[1, 1, 1, 0]],
+    );
+    // nothing in any line says who, or where the browser is
+    for (const l of s.lines) {
+      const t = JSON.stringify(l);
+      assert.ok(!t.includes("Epic Hickory") && !t.includes("abc:XYZ"), t);
+    }
+    // within the hour, nobody again; after it, a subscription gone is dropped
+    await s.push("lobby", { people: 2, who: "Brave Birch" });
+    assert.equal(calls.length, 1);
+    s.advance(61 * 60_000);
+    answer = 410;
+    await s.push("lobby", { people: 2, who: "Brave Birch" });
+    assert.equal(calls.length, 2);
+    assert.equal(
+      (await s.store.query(`acct#${b.id}`)).filter((r) =>
+        r.sk.startsWith("device#"),
+      ).length,
+      0,
+    );
+    // taken off by its own call too
+    answer = 201;
+    await s.call("PUT", "/account/device", {
+      cookie: b.cookie,
+      body: { platform: "web", token: endpoint, keys: br.keys },
+    });
+    assert.equal(
+      (
+        await s.call("DELETE", "/account/device", {
+          cookie: b.cookie,
+          body: { platform: "web", token: endpoint },
+        })
+      ).status,
+      204,
+    );
+    assert.equal(
+      (await s.store.query(`acct#${b.id}`)).filter((r) =>
+        r.sk.startsWith("device#"),
+      ).length,
+      0,
+    );
+  });
+
+  test(`${kind}: a follower with no device is not spent: a device added later is pushed`, async () => {
+    const s = setup({ kind });
+    const a = await s.signIn("a@example.com");
+    await s.opened();
+    await s.call("PUT", `/account/watch/${CODE}`, { cookie: a.cookie });
+    await s.push("lobby", { people: 1 });
+    assert.equal(s.sent.length, 0);
+    s.advance(60_000);
+    await s.call("PUT", "/account/device", {
+      cookie: a.cookie,
+      body: { token: TOKEN_A, platform: "ios" },
+    });
+    await s.push("lobby", { people: 2, who: "Epic Hickory" });
+    assert.deepEqual(
+      s.sent.map((x) => x.body.aps.alert.body),
+      ["Epic Hickory came to a pitch you follow, 2 players on. Tap to join."],
+    );
+  });
+
   test(`${kind}: a lobby push: once an hour a watcher, never to one on the pitch, gone tokens dropped`, async () => {
     const s = setup({ kind });
     const a = await s.signIn("a@example.com");
@@ -592,7 +739,7 @@ for (const kind of ["memory", "dynamo"]) {
     const first = s.sent.find((x) => x.token === TOKEN_A);
     assert.deepEqual(first.body, {
       aps: {
-        alert: { body: "2 players on a pitch you watch (Club). Tap to join." },
+        alert: { body: "2 players on a pitch you follow (Club). Tap to join." },
         sound: "default",
         "thread-id": CODE,
       },
@@ -633,7 +780,7 @@ for (const kind of ["memory", "dynamo"]) {
     await s.push("lobby", { people: 1 });
     assert.deepEqual(
       s.sent.at(-1).body.aps.alert.body,
-      "1 player on a pitch you watch (Club). Tap to join.",
+      "1 player on a pitch you follow (Club). Tap to join.",
     );
     assert.equal(
       (await s.store.query(`acct#${a.id}`)).filter((r) =>
@@ -651,8 +798,9 @@ for (const kind of ["memory", "dynamo"]) {
     );
     assert.deepEqual(counts, [
       [3, 2, 2, 0],
-      // C, on the pitch the first time and with no device, is claimed now
-      [3, 1, 0, 0],
+      // C, on the pitch the first time, has no device: nothing to push, its hour kept
+      // (since 2026-12-19; it was claimed before)
+      [3, 0, 0, 0],
       [3, 1, 0, 1],
       [3, 1, 0, 1],
     ]);
@@ -1316,11 +1464,24 @@ test("small helpers: areas, distance, the push's words, names, seat accounts, th
   );
   assert.equal(
     pushText({ people: 1 }),
-    "1 player on a pitch you watch. Tap to join.",
+    "1 player on a pitch you follow. Tap to join.",
   );
   assert.equal(
     pushText({ people: 3, name: "X", level: "kid" }),
     "3 players on X. Tap to join.",
+  );
+  assert.equal(
+    pushText({
+      people: 1,
+      name: "Driftwood Cove",
+      level: "club",
+      who: "Epic Hickory",
+    }),
+    "Epic Hickory is on Driftwood Cove (Club). Tap to join.",
+  );
+  assert.equal(
+    pushText({ people: 3, name: "Driftwood Cove", who: "Epic Hickory" }),
+    "Epic Hickory came to Driftwood Cove, 3 players on. Tap to join.",
   );
   // the engine's pitch names (2.1, every one pitch-names.json lists), and a team name
   // from a page before them; never anything else
