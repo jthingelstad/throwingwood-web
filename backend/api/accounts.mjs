@@ -153,6 +153,8 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/start": ["POST"],
   "/account/link": ["GET"],
   "/account/verify": ["POST"],
+  "/account/steam": ["POST"],
+  "/account/steam/link": ["POST"],
   "/account": ["GET", "DELETE"],
   "/account/card": ["PUT"],
   "/account/card-token": ["POST"],
@@ -290,6 +292,7 @@ export function createAccounts({
   sendMail,
   turnstile = null,
   turnstileMode = "observe",
+  verifySteam = null,
   newsletter = null,
   places,
   names,
@@ -489,7 +492,10 @@ export function createAccounts({
   // in from a phone, `tv`) still ends only an earlier TV's, and Kubb: Pitchside's
   // (`pitchside`, a verify that says `app: "pitchside"`; Jamie, 2026-12-12) only an
   // earlier Pitchside sign-in.
-  async function newSession(id, { tv = false, pitchside = false } = {}) {
+  async function newSession(
+    id,
+    { tv = false, pitchside = false, emailProof = false, steam = null } = {},
+  ) {
     const token = random(32).toString("base64url");
     const t = seconds();
     const sk = `session#${hash("session", token)}`;
@@ -499,6 +505,7 @@ export function createAccounts({
       made: t,
       used: t,
       exp: t + limits.sessionIdle,
+      ...(emailProof ? { emailProof: true } : {}),
       ...(tv ? { tv: true } : {}),
       ...(pitchside ? { pitchside: true } : {}),
     };
@@ -510,6 +517,16 @@ export function createAccounts({
       if (
         !(await store.atomic([
           openGate(id),
+          ...(steam
+            ? [
+                {
+                  pk: row.pk,
+                  sk: "steam",
+                  equals: { identity: steam },
+                  set: { identity: steam },
+                },
+              ]
+            : []),
           { put: { ...row, multi: true, gen: old?.gen ?? 0 } },
         ]))
       )
@@ -1015,11 +1032,110 @@ export function createAccounts({
     }
     const headers = await newSession(id, {
       pitchside: msg.app === "pitchside",
+      emailProof: !msg.app,
     });
     said("ok", { created: made });
     // `made`: this sign-in made the account (its first), for the clients' anonymous
     // account_created count; a key the 2.0 apps never read
     return withHeaders(json(200, { ...answer(acct), made }), headers);
+  }
+
+  // A Steam identity is an additional way into an existing email account.
+  // Linking and sign-in are distinct, with no implicit account creation or merge.
+  async function steam(req, msg, linking) {
+    if (!verifySteam || req.headers?.origin)
+      fail("unavailable", "Steam sign-in is unavailable.");
+    if (
+      typeof msg.ticket !== "string" ||
+      !/^(?:[a-f0-9]{2}){16,2000}$/i.test(msg.ticket)
+    )
+      fail("bad-message", "Expected a Steam ticket.");
+    await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+    const owner = linking ? await signedIn(req) : null;
+    if (owner) {
+      const login = await store.get(`acct#${owner.id}`, owner.sk);
+      if (
+        msg.account !== owner.id ||
+        !login?.emailProof ||
+        seconds() - login.made >= 600
+      )
+        throw new ApiError(
+          "email-required",
+          "Sign in by email again before linking Steam.",
+          403,
+        );
+    } else if (await sessionOf(req)) {
+      throw new ApiError(
+        "account-changed",
+        "Sign out before changing accounts.",
+        409,
+      );
+    }
+    const ticket = msg.ticket.toLowerCase();
+    let player;
+    try {
+      player = await verifySteam(ticket);
+    } catch {
+      fail("unavailable", "Steam sign-in is unavailable.");
+    }
+    if (
+      !player ||
+      !(await store.put(
+        {
+          pk: "steam-ticket#" + hash("ticket", ticket),
+          sk: "used",
+          exp: seconds() + 86400,
+        },
+        { ifAbsent: true },
+      ))
+    )
+      throw new ApiError(
+        "invalid-ticket",
+        "Request a fresh Steam ticket.",
+        401,
+      );
+    const identity = hash("steam", player);
+    const pk = "steam#" + identity;
+    const linked = await store.get(pk, "acct");
+    if (owner) {
+      const { id, sk, active } = owner;
+      const acct = "acct#" + id;
+      const conflict = () =>
+        new ApiError(
+          "steam-linked",
+          "One of these accounts is already linked.",
+          409,
+        );
+      if (linked && linked.id !== id) throw conflict();
+      if (
+        !linked &&
+        !(await store.atomic([
+          openGate(id),
+          { pk: acct, sk, equals: { emailProof: true }, set: { linked: true } },
+          {
+            pk: acct,
+            sk: "active",
+            ...(active?.gen === undefined
+              ? { missing: ["gen"] }
+              : { equals: { gen: active.gen } }),
+            set: { gen: active?.gen ?? 0 },
+          },
+          { put: { pk: acct, sk: "steam", identity }, absent: true },
+          { put: { pk, sk: "acct", id }, absent: true },
+        ]))
+      )
+        throw conflict();
+      return json(200, { linked: true });
+    }
+    const acct = linked && (await accountOf(linked.id));
+    if (!acct)
+      throw new ApiError(
+        "steam-unlinked",
+        "Sign in by email and link Steam first.",
+        409,
+      );
+    const headers = await newSession(acct.id, { steam: identity });
+    return withHeaders(json(200, { ...answer(acct), made: false }), headers);
   }
 
   // ---------- signing in a TV (API.md "Signing in a TV") ----------
@@ -1357,6 +1473,7 @@ export function createAccounts({
       exported: now(),
       ...answer(acct),
       sessions,
+      ...(rows.some((r) => r.sk === "steam") ? { steamLinked: true } : {}),
       ...(await social.exportOf(id, rows)),
       // the facts kept from each match, and the badges (API.md "Badges")
       matches: await Promise.all(
@@ -1419,9 +1536,33 @@ export function createAccounts({
     for (const row of rows)
       if ((row.sk === "tag" || row.sk.startsWith("gtag#")) && row.tag)
         await tags.retire(row.tag, row.sk === "tag" ? "player" : "game");
+    // A concurrent retry may have removed the pair already. Never remove a
+    // mapping that a subsequent owner has just established.
+    const linked = rows.find((r) => r.sk === "steam");
+    if (
+      linked &&
+      !(await store.atomic([
+        {
+          pk: linked.pk,
+          sk: "steam",
+          equals: { identity: linked.identity },
+          remove: true,
+        },
+        {
+          pk: "steam#" + linked.identity,
+          sk: "acct",
+          equals: { id },
+          remove: true,
+        },
+      ])) &&
+      (await store.get(linked.pk, "steam"))
+    )
+      throw new Error("Could not remove Steam link");
     // Leave authentication intact for a retry until cleanup is complete.
     const last = ["email", "active", ...(sessionKey ? [sessionKey] : [])];
-    const remaining = rows.filter((row) => !last.includes(row.sk));
+    const remaining = rows.filter(
+      (row) => row.sk !== "steam" && !last.includes(row.sk),
+    );
     for (let i = 0; i < remaining.length; i += 50) {
       await store.atomic(
         remaining
@@ -1627,6 +1768,9 @@ export function createAccounts({
     switch (path) {
       case "/account/start":
         return start(req, msg);
+      case "/account/steam":
+      case "/account/steam/link":
+        return steam(req, msg, path.endsWith("/link"));
       case "/account/verify":
         return verify(req, msg);
       case "/account/card":

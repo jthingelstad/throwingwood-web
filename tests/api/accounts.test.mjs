@@ -56,6 +56,7 @@ const CITY = {
 
 function setup({
   kind = "memory",
+  verifySteam,
   turnstileMode = "enforce",
   turnstile,
   places = fakePlaces(),
@@ -117,6 +118,7 @@ function setup({
       cardKey,
       release,
       limits,
+      verifySteam,
     },
   });
   let ipSeq = 0;
@@ -193,6 +195,102 @@ function setup({
 
 const product = (lines, action) =>
   lines.filter((l) => l.event === "product" && l.action === action);
+
+import { steamVerifier } from "../../backend/api/steam.mjs";
+
+test("Valve verifier binds the server App ID, identity and authenticated player, never the shared copy owner", async () => {
+  const verify = steamVerifier({
+    keys: async () => ({ STEAM_APP_ID: "42", STEAM_PUBLISHER_KEY: "test" }),
+    fetch: async (url, opts) => {
+      assert.equal(url.hostname, "partner.steam-api.com");
+      assert.equal(url.searchParams.get("appid"), "42");
+      assert.equal(url.searchParams.get("identity"), "throwingwood");
+      assert.equal(opts.redirect, "error");
+      return Response.json({
+        response: {
+          params: {
+            result: "OK",
+            steamid: "76561190000000001",
+            ownersteamid: "76561190000000002",
+          },
+        },
+      });
+    },
+  });
+  assert.equal(await verify("ab".repeat(32)), "76561190000000001");
+  await assert.rejects(
+    steamVerifier({ keys: async () => null })("ab".repeat(32)),
+  );
+});
+
+for (const kind of ["memory", "dynamo"]) {
+  test(
+    kind +
+      " Steam adds a second sign-in to the same email account, never replaces or creates one",
+    async () => {
+      const s = setup({
+        kind,
+        verifySteam: async (ticket) =>
+          ticket.startsWith("ff")
+            ? null
+            : ticket.startsWith("bb")
+              ? "76561190000000002"
+              : "76561190000000001",
+      });
+      let serial = 0;
+      const fresh = (first = "aa") =>
+        first.repeat(16) + (++serial).toString(16).padStart(2, "0");
+      const login = (ticket = fresh()) =>
+        s.call("POST", "/account/steam", { app: true, body: { ticket } });
+      const link = (user, ticket = fresh()) =>
+        s.call("POST", "/account/steam/link", {
+          app: true,
+          cookie: user.cookie,
+          body: { ticket, account: user.res.json.account.id },
+        });
+      assert.equal((await login()).json.error, "steam-unlinked");
+      assert.equal((await login(fresh("ff"))).json.error, "invalid-ticket");
+      const a = await s.signIn(),
+        b = await s.signIn("second@example.com");
+      const ticket = fresh();
+      assert.equal((await link(a, ticket)).status, 200);
+      assert.equal((await login(ticket.toUpperCase())).status, 401);
+      assert.equal((await link(b)).status, 409);
+      assert.equal((await link(a, fresh("bb"))).status, 409);
+      const via = await login();
+      assert.deepEqual(via.json, { account: a.res.json.account, made: false });
+      const cookie = s.cookieOf(via);
+      assert.equal(
+        (await s.call("GET", "/account", { cookie })).json.account.id,
+        a.res.json.account.id,
+      );
+      assert.equal((await link({ cookie, res: via })).status, 403);
+      const exported = await s.call("GET", "/account/export", { cookie });
+      assert.equal(exported.json.steamLinked, true);
+      assert.ok(!exported.body.includes("7656119"));
+      assert.equal(
+        (
+          await s.call("POST", "/account/signout", {
+            cookie: a.cookie,
+            body: { everywhere: true },
+          })
+        ).status,
+        204,
+      );
+      assert.equal((await s.call("GET", "/account", { cookie })).status, 401);
+      const again = await s.signIn();
+      assert.equal(again.res.json.account.id, a.res.json.account.id);
+      assert.equal(
+        (await s.call("DELETE", "/account", { cookie: again.cookie })).status,
+        204,
+      );
+      assert.equal((await login()).json.error, "steam-unlinked");
+      assert.equal((await link(b)).status, 200);
+      s.advance(601000);
+      assert.equal((await link(b)).status, 403);
+    },
+  );
+}
 
 for (const kind of ["memory", "dynamo"]) {
   test(`${kind}: sign up by link, the account, the cookie`, async () => {
@@ -2009,3 +2107,40 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 }
+
+test("Steam link is explicit, gated and single-owner under concurrent email sessions", async () => {
+  const make = () => setup({ verifySteam: async () => "76561190000000001" });
+  const s = make();
+  const a = await s.signIn(),
+    b = await s.signIn("second@example.com");
+  const bind = (who, ticket, account = who.res.json.account.id) =>
+    s.call("POST", "/account/steam/link", {
+      app: true,
+      cookie: who.cookie,
+      body: { ticket: ticket.repeat(32), account },
+    });
+  assert.equal((await bind(a, "a", b.res.json.account.id)).status, 403);
+  const res = await Promise.all([bind(a, "b"), bind(b, "c")]);
+  assert.deepEqual(res.map((x) => x.status).sort(), [200, 409]);
+  const winner = res[0].status === 200 ? a : b;
+  const ticket = "d".repeat(32);
+  const login = await s.call("POST", "/account/steam", {
+    app: true,
+    body: { ticket },
+  });
+  assert.equal(login.json.account.id, winner.res.json.account.id);
+  assert.equal(
+    (await s.call("POST", "/account/steam", { body: { ticket } })).status,
+    503,
+  );
+  assert.equal(
+    (
+      await setup().call("POST", "/account/steam", {
+        app: true,
+        body: { ticket },
+      })
+    ).status,
+    503,
+  );
+  assert.ok(!JSON.stringify(s.lines).includes("7656119"));
+});

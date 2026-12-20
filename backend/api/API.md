@@ -761,6 +761,32 @@ the pitches it asked cards for, newest first, at most `usePitchesMax`, 8). Every
 - The `product` line `use-taken` (`{ force }`: USE HERE or an idle holder) counts moves;
   no line names an account or a device.
 
+### Steam sign-in
+
+Steam is a second sign-in for one existing Throwing Wood account. The desktop app
+uses the normal email code first. After the player chooses Link Steam, send
+`POST account/steam/link` with `{ account, ticket }`. The account ID must match
+the current email session, less than ten minutes old. Success returns
+`{ linked: true }`. Each side can have one binding. Conflicts leave both accounts
+unchanged. No games or balances are copied.
+
+On a signed-out desktop, `POST account/steam` with `{ ticket }` returns the same
+primary cookie and account as email verification, with `made: false`. An unlinked
+player gets `409 steam-unlinked` and should sign in by email. A Steam session cannot
+link another account. Both routes are for native clients without an Origin header.
+
+Each attempt needs a fresh hexadecimal Steamworks web API ticket for the identity
+`throwingwood`. Cancel it after the response. Only the server checks the Steam app ID
+and publisher key with Valve. Both come from the existing runtime secret
+(`STEAM_APP_ID`, `STEAM_PUBLISHER_KEY`). Missing configuration leaves Steam disabled.
+The player ID belongs to the authenticated user even on a shared copy.
+
+The table holds a one-way ID digest under `acct#<id>/steam` and the reverse
+`steam#<digest>/acct` in one transaction, and spent ticket digests for one day.
+Export includes `steamLinked` when linked. Deletion removes both sides. Sign out
+everywhere ends sessions on both clients. The link survives signing out.
+Review the privacy disclosure before enabling Steam in production.
+
 ### Signing in a TV
 
 An Apple TV has no keyboard worth typing an address on, so it signs in by a code that a
