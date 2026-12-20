@@ -323,6 +323,11 @@ browserTest(
       /player@/,
     );
 
+    assert.equal(
+      await page.textContent("[data-test=account-methods] .lk-set-value"),
+      "Email",
+    );
+
     // the newsletter (its row opens a card of the choices), then signed in still after
     // a reload
     await page.click("[data-test=account-newsletter]");
@@ -334,6 +339,7 @@ browserTest(
     );
     assert.equal(api.state.account.newsletter, true);
     // a card kept as a scene's id (made before the 28) shows picked as that scene's king
+    api.state.account.linked = ["apple", "steam"];
     api.state.account.card.king = "night";
     await page.reload();
     await openProfile(page);
@@ -377,6 +383,10 @@ browserTest(
     assert.equal(await count(page, "card-editor"), 0, "card-editor closed");
     assert.equal(await count(page, "profile-page"), 1, "the profile stays");
     await openAccountSettings(page);
+    assert.equal(
+      await page.textContent("[data-test=account-methods] .lk-set-value"),
+      "Email, Apple, Steam",
+    );
     await page.click("[data-test=account-delete]");
     await page.waitForSelector("[data-test=delete-confirm]");
     await page.click("[data-test=delete-no]");

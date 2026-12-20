@@ -786,6 +786,28 @@ the pitches it asked cards for, newest first, at most `usePitchesMax`, 8). Every
 - The `product` line `use-taken` (`{ force }`: USE HERE or an idle holder) counts moves;
   no line names an account or a device.
 
+### Sign-in methods
+
+Private account responses may include `account.linked`, the additional sign-in
+methods (`apple`, `steam`) in that order. Missing means email alone. Settings
+shows these names only to the player. The export includes `appleLinked` and
+`steamLinked` when true. Provider identifiers, digests and session proofs stay
+on the server. The public card is unchanged.
+
+Each new session records its method. Only a primary session with email proof
+less than ten minutes old can link Apple or link Steam directly. Future Steam
+pairing may also accept fresh proof from the Apple identity still bound to
+that player. Check the action, player, session, sign-out generation and deletion
+guard at commit. TV, Pitchside and Steam sessions cannot add sign-in methods.
+
+The internal Apple operations take a server-verified issuer and subject.
+Their combined digest identifies the user. A new player must also have a verified
+email. Claim the email, account and both Apple rows in a single transaction.
+A claimed email requires fresh verification of the existing account. Linking
+does not replace the account address or affect its card, rewards or newsletter.
+Each provider has one owner per identity and one identity per owner. Repeating
+the same link is safe. Account deletion removes both directions for each method.
+
 ### Steam sign-in
 
 Steam is a second sign-in for one existing Throwing Wood account. The desktop app

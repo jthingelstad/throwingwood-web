@@ -285,6 +285,7 @@ export const SLOTS = Object.freeze(["primary", "tv", "pitchside"]);
 // session key, when it last acted on a pitch (seconds) and that pitch's code. Its move
 // number, `useN`, stays.
 const USE_FIELDS = ["use", "useAt", "usePitches"];
+const PROVIDERS = ["apple", "steam"];
 const slotOf = (row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
@@ -443,10 +444,10 @@ export function createAccounts({
     return { id: c.id, sk, slot, active: active ?? null };
   }
 
-  async function signedIn(req, deleting = false) {
+  async function signedIn(req, deleting = false, includeLinks = false) {
     let read = null;
     const s = await sessionOf(req, deleting, (id) => {
-      read = accountOf(id);
+      read = accountOf(id, includeLinks);
       return read.catch(() => null);
     });
     if (!s)
@@ -500,7 +501,7 @@ export function createAccounts({
       pitchside = false,
       emailProof = false,
       proofAt = null,
-      steam = null,
+      provider = null,
     } = {},
   ) {
     const token = random(32).toString("base64url");
@@ -512,7 +513,15 @@ export function createAccounts({
       made: t,
       used: t,
       exp: t + limits.sessionIdle,
+      method: tv
+        ? "tv"
+        : pitchside
+          ? "pitchside"
+          : (provider?.method ?? "email"),
       ...(emailProof ? { emailProof: true, proofAt: proofAt ?? t } : {}),
+      ...(provider?.method === "apple"
+        ? { appleProof: provider.identity, proofAt }
+        : {}),
       ...(tv ? { tv: true } : {}),
       ...(pitchside ? { pitchside: true } : {}),
     };
@@ -524,16 +533,7 @@ export function createAccounts({
       if (
         !(await store.atomic([
           openGate(id),
-          ...(steam
-            ? [
-                {
-                  pk: row.pk,
-                  sk: "steam",
-                  equals: { identity: steam },
-                  set: { identity: steam },
-                },
-              ]
-            : []),
+          ...(provider ? bindingChecks(id, provider) : []),
           { put: { ...row, multi: true, gen: old?.gen ?? 0 } },
         ]))
       )
@@ -697,19 +697,24 @@ export function createAccounts({
   // ---------- the account ----------
 
   // The account as the api answers it, from its email and card rows, or null.
-  async function accountOf(id) {
-    const [mail, card, tagRow] = await Promise.all([
+  async function accountOf(id, includeLinks = false) {
+    const [mail, card, tagRow, ...links] = await Promise.all([
       store.get(`acct#${id}`, "email"),
       store.get(`acct#${id}`, "card"),
       store.get(`acct#${id}`, "tag"),
+      ...(includeLinks
+        ? PROVIDERS.map((method) => store.get(`acct#${id}`, method))
+        : []),
     ]);
     if (!mail) return null;
+    const linked = PROVIDERS.filter((_, i) => links[i]);
     return {
       id,
       // the account's tag (API.md "Tags"): null only for an account the backfill has
       // not reached yet
       tag: tagRow?.tag ?? null,
       email: mail.email,
+      ...(linked.length ? { linked } : {}),
       newsletter: mail.newsletter === true,
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
       created: mail.created,
@@ -721,11 +726,12 @@ export function createAccounts({
 
   // Claim the address and the player together. A caller with a creation proof
   // must spend it in that same transaction, even if another client races it.
-  async function makeAccount(email, claim = []) {
+  async function makeAccount(email, claim = [], provider = null) {
     const id = random(12).toString("base64url");
     if (
       !(await store.atomic([
         ...claim,
+        ...(provider ? [openGate(id), ...newBinding(id, provider)] : []),
         {
           put: { pk: "email#" + hash("email", email), sk: "acct", id },
           absent: true,
@@ -1098,17 +1104,30 @@ export function createAccounts({
   }
 
   async function emailSession(id, made, taken, via, app) {
-    let acct = await accountOf(id);
+    let acct = await accountOf(id, true);
+    if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
     // the newsletter only now, so nobody can sign up an address that is not theirs
     if (taken.newsletter === true && !acct.newsletter && newsletter) {
       try {
         const sub = await newsletter.subscribe(taken.email);
         await setNewsletter(id, true, sub?.created === true);
-        acct = await accountOf(id);
+        acct = await accountOf(id, true);
       } catch (error) {
         failed("newsletter", error);
       }
     }
+    const result = await signInPlayer(acct, made, {
+      pitchside: app === "pitchside",
+      emailProof: !app,
+      proofAt: taken.proofAt,
+    });
+    did("account-verify", { via, outcome: "ok", created: made });
+    return result;
+  }
+
+  async function signInPlayer(acct, made, options) {
+    if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
+    const { id } = acct;
     // a new account may take a place in a first-N line (API.md "Badges")
     if (made && badges) {
       try {
@@ -1117,16 +1136,176 @@ export function createAccounts({
         failed("badges settle", error);
       }
     }
-    const headers = await newSession(id, {
-      pitchside: app === "pitchside",
-      emailProof: !app,
-      proofAt: taken.proofAt,
-    });
-    did("account-verify", { via, outcome: "ok", created: made });
+    const headers = await newSession(id, options);
     // `made`: this sign-in made the account (its first), for the clients' anonymous
     // account_created count; a key the 2.0 apps never read
     return withHeaders(json(200, { ...answer(acct), made }), headers);
   }
+
+  // Both directions always change together. Check both again in the same
+  // transaction that grants a session, uses Apple proof, or retries a link.
+  function newBinding(id, { method, identity }) {
+    return [
+      { put: { pk: "acct#" + id, sk: method, identity }, absent: true },
+      { put: { pk: method + "#" + identity, sk: "acct", id }, absent: true },
+    ];
+  }
+  function bindingChecks(id, { method, identity }) {
+    return [
+      { pk: "acct#" + id, sk: method, equals: { identity }, set: { identity } },
+      { pk: method + "#" + identity, sk: "acct", equals: { id }, set: { id } },
+    ];
+  }
+
+  // A server-side authorization belongs to this action on this player and
+  // session. Never take it from a request body. Only pairing can use Apple.
+  const fresh = (at) =>
+    Number.isInteger(at) && at <= seconds() && seconds() - at < 600;
+  function requireProof() {
+    throw new ApiError(
+      "email-required",
+      "Sign in by email again before linking.",
+      403,
+    );
+  }
+
+  async function linkProof(req, account, action) {
+    const { id, sk, slot, active } = await signedIn(req);
+    if (
+      account !== id ||
+      slot !== "primary" ||
+      !["apple-link", "steam-link", "steam-approve"].includes(action)
+    )
+      requireProof();
+    const row = await store.get("acct#" + id, sk);
+    const proofAt = row?.proofAt ?? row?.made;
+    if (!row?.multi || !fresh(proofAt)) requireProof();
+    const proof = {
+      id,
+      sk,
+      action,
+      gen: active?.gen ?? 0,
+      proofAt,
+      legacy: row.proofAt === undefined,
+    };
+    // Older email sessions predate the method field.
+    if (row.emailProof && (!row.method || row.method === "email")) return proof;
+    if (
+      action === "steam-approve" &&
+      row.method === "apple" &&
+      row.appleProof &&
+      (await store.get("acct#" + id, "apple"))?.identity === row.appleProof
+    )
+      return { ...proof, appleProof: row.appleProof };
+    requireProof();
+  }
+
+  function proofChecks(proof, action) {
+    const { id, sk, gen, proofAt, appleProof } = proof;
+    if (
+      proof.action !== action ||
+      !fresh(proofAt) ||
+      (appleProof && action !== "steam-approve")
+    )
+      requireProof();
+    const pk = "acct#" + id;
+    return [
+      openGate(id),
+      {
+        pk,
+        sk,
+        equals: {
+          multi: true,
+          gen,
+          ...(appleProof ? { appleProof } : { emailProof: true }),
+          [proof.legacy ? "made" : "proofAt"]: proofAt,
+        },
+        set: { linked: true },
+      },
+      {
+        pk,
+        sk: "active",
+        // The first generation starts absent and may be written as zero
+        // by a concurrent link. Sign out everywhere only increments it.
+        ...(gen === 0 ? { below: { gen: 1 } } : { equals: { gen } }),
+        set: { gen },
+      },
+      ...(appleProof
+        ? bindingChecks(id, { method: "apple", identity: appleProof })
+        : []),
+    ];
+  }
+
+  async function bind(proof, provider) {
+    const { id } = proof;
+    const { method } = provider;
+    const action = method + "-link";
+    // If the first call committed but its answer was lost, a retry can
+    // succeed only for that exact pair with a still-valid authorization.
+    if (
+      !(await store.atomic([
+        ...proofChecks(proof, action),
+        ...newBinding(id, provider),
+      ])) &&
+      !(await store.atomic([
+        ...proofChecks(proof, action),
+        ...bindingChecks(id, provider),
+      ]))
+    )
+      throw new ApiError(
+        method + "-linked",
+        "One of these accounts is already linked.",
+        409,
+      );
+    return json(200, { linked: true });
+  }
+
+  // Internal only. These inputs are the result of server verification, never
+  // HTTP parameters. No route accepts them. A returning subject needs no email.
+  function appleIdentity({ issuer, subject, verifiedAt }) {
+    if (
+      issuer !== "https://appleid.apple.com" ||
+      typeof subject !== "string" ||
+      !subject.trim() ||
+      !fresh(verifiedAt)
+    )
+      throw new ApiError("apple-proof", "Verify with Apple again.", 401);
+    return {
+      method: "apple",
+      identity: hash("apple", JSON.stringify([issuer, subject])),
+    };
+  }
+
+  const apple = {
+    async signIn(verified) {
+      const provider = appleIdentity(verified);
+      const linked = await store.get("apple#" + provider.identity, "acct");
+      if (!linked) return null;
+      return signInPlayer(await accountOf(linked.id, true), false, {
+        provider,
+        proofAt: verified.verifiedAt,
+      });
+    },
+    async create(verified) {
+      const provider = appleIdentity(verified);
+      const email = emailOf(verified.verifiedEmail);
+      if (!email) requireProof();
+      const id = await makeAccount(email, [], provider);
+      if (!id)
+        throw new ApiError(
+          "player-exists",
+          "Verify the existing player first.",
+          409,
+        );
+      return signInPlayer(await accountOf(id, true), true, {
+        provider,
+        proofAt: verified.verifiedAt,
+      });
+    },
+    async link(proof, verified) {
+      return bind(proof, appleIdentity(verified));
+    },
+  };
 
   // A Steam identity is an additional way into an existing email account.
   // Linking and sign-in are distinct, with no implicit account creation or merge.
@@ -1139,20 +1318,10 @@ export function createAccounts({
     )
       fail("bad-message", "Expected a Steam ticket.");
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
-    const owner = linking ? await signedIn(req) : null;
-    if (owner) {
-      const login = await store.get(`acct#${owner.id}`, owner.sk);
-      if (
-        msg.account !== owner.id ||
-        !login?.emailProof ||
-        seconds() - (login.proofAt ?? login.made) >= 600
-      )
-        throw new ApiError(
-          "email-required",
-          "Sign in by email again before linking Steam.",
-          403,
-        );
-    } else if (await sessionOf(req)) {
+    const owner = linking
+      ? await linkProof(req, msg.account, "steam-link")
+      : null;
+    if (!owner && (await sessionOf(req))) {
       throw new ApiError(
         "account-changed",
         "Sign out before changing accounts.",
@@ -1183,47 +1352,17 @@ export function createAccounts({
         401,
       );
     const identity = hash("steam", player);
-    const pk = "steam#" + identity;
-    const linked = await store.get(pk, "acct");
-    if (owner) {
-      const { id, sk, active } = owner;
-      const acct = "acct#" + id;
-      const conflict = () =>
-        new ApiError(
-          "steam-linked",
-          "One of these accounts is already linked.",
-          409,
-        );
-      if (linked && linked.id !== id) throw conflict();
-      if (
-        !linked &&
-        !(await store.atomic([
-          openGate(id),
-          { pk: acct, sk, equals: { emailProof: true }, set: { linked: true } },
-          {
-            pk: acct,
-            sk: "active",
-            ...(active?.gen === undefined
-              ? { missing: ["gen"] }
-              : { equals: { gen: active.gen } }),
-            set: { gen: active?.gen ?? 0 },
-          },
-          { put: { pk: acct, sk: "steam", identity }, absent: true },
-          { put: { pk, sk: "acct", id }, absent: true },
-        ]))
-      )
-        throw conflict();
-      return json(200, { linked: true });
-    }
-    const acct = linked && (await accountOf(linked.id));
+    const provider = { method: "steam", identity };
+    if (owner) return bind(owner, provider);
+    const linked = await store.get("steam#" + identity, "acct");
+    const acct = linked && (await accountOf(linked.id, true));
     if (!acct)
       throw new ApiError(
         "steam-unlinked",
         "Sign in by email and link Steam first.",
         409,
       );
-    const headers = await newSession(acct.id, { steam: identity });
-    return withHeaders(json(200, { ...answer(acct), made: false }), headers);
+    return signInPlayer(acct, false, { provider });
   }
 
   // ---------- signing in a TV (API.md "Signing in a TV") ----------
@@ -1301,7 +1440,7 @@ export function createAccounts({
     const taken = await store.take(pk, "pair");
     if (!taken?.acct || !sameHash(taken.ph, pair.ph))
       fail("expired", "That TV code has run out. Start again on the TV.");
-    const acct = await accountOf(taken.acct);
+    const acct = await accountOf(taken.acct, true);
     if (!acct)
       fail("expired", "That TV code has run out. Start again on the TV.");
     const headers = await newSession(taken.acct, { tv: true });
@@ -1310,7 +1449,7 @@ export function createAccounts({
   }
 
   async function get(req) {
-    const s = await signedIn(req);
+    const s = await signedIn(req, false, true);
     const { id, acct } = s;
     // `here` (API.md "The device in use"): false while another device holds the account
     const out = { ...answer(acct), here: isHere(s) };
@@ -1358,7 +1497,7 @@ export function createAccounts({
       ))
     )
       throw new ApiError("signed-out", "Sign in first.", 401);
-    return json(200, answer(await accountOf(id)));
+    return json(200, answer(await accountOf(id, true)));
   }
 
   // A player card for the pitch (PROTOCOL.md section 3b, API.md "The card token"): the
@@ -1504,7 +1643,7 @@ export function createAccounts({
       }
       await setNewsletter(id, msg.on, created);
     }
-    return json(200, answer(await accountOf(id)));
+    return json(200, answer(await accountOf(id, true)));
   }
 
   // Signing out everywhere ends every session in one write: the three slots cleared, the
@@ -1561,6 +1700,7 @@ export function createAccounts({
       exported: now(),
       ...answer(acct),
       sessions,
+      ...(rows.some((r) => r.sk === "apple") ? { appleLinked: true } : {}),
       ...(rows.some((r) => r.sk === "steam") ? { steamLinked: true } : {}),
       ...(await social.exportOf(id, rows)),
       // the facts kept from each match, and the badges (API.md "Badges")
@@ -1626,30 +1766,22 @@ export function createAccounts({
         await tags.retire(row.tag, row.sk === "tag" ? "player" : "game");
     // A concurrent retry may have removed the pair already. Never remove a
     // mapping that a subsequent owner has just established.
-    const linked = rows.find((r) => r.sk === "steam");
-    if (
-      linked &&
-      !(await store.atomic([
-        {
-          pk: linked.pk,
-          sk: "steam",
-          equals: { identity: linked.identity },
-          remove: true,
-        },
-        {
-          pk: "steam#" + linked.identity,
-          sk: "acct",
-          equals: { id },
-          remove: true,
-        },
-      ])) &&
-      (await store.get(linked.pk, "steam"))
-    )
-      throw new Error("Could not remove Steam link");
+    for (const { sk: method, identity } of rows.filter((row) =>
+      PROVIDERS.includes(row.sk),
+    )) {
+      const removals = bindingChecks(id, { method, identity }).map(
+        ({ pk, sk, equals }) => ({ pk, sk, equals, remove: true }),
+      );
+      if (
+        !(await store.atomic(removals)) &&
+        (await store.get("acct#" + id, method))
+      )
+        throw new Error("Could not remove " + method + " link");
+    }
     // Leave authentication intact for a retry until cleanup is complete.
     const last = ["email", "active", ...(sessionKey ? [sessionKey] : [])];
     const remaining = rows.filter(
-      (row) => row.sk !== "steam" && !last.includes(row.sk),
+      (row) => !PROVIDERS.includes(row.sk) && !last.includes(row.sk),
     );
     for (let i = 0; i < remaining.length; i += 50) {
       await store.atomic(
@@ -1896,7 +2028,16 @@ export function createAccounts({
   const deviceLogged = (acct, mk, level, record = null) =>
     social.deviceLogged(acct, mk, level, record);
 
-  return { handle, sessionAccount, sessionCardName, tags, deviceLogged };
+  return {
+    handle,
+    sessionAccount,
+    sessionCardName,
+    tags,
+    deviceLogged,
+    apple,
+    linkProof,
+    proofChecks,
+  };
 }
 
 const HEADERS = {

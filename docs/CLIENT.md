@@ -1604,7 +1604,8 @@ works as before without one.
 
 - **The account's actions** (`accountModel` in `src/ui/account.js`, headless since web
   3.1.2; You and Settings draw it): the profile, badges and pitches on the You tab;
-  Settings' Account section has "Signed in as <email>.", the Newsletter row (On, Off),
+  Settings' Account section has "Signed in as <email>", Sign-in methods (Email and
+  any linked methods, visible only to the player), the Newsletter row (On, Off),
   DOWNLOAD MY DATA (the api's export as `throwing-wood-account.json`), SIGN OUT, SIGN OUT
   EVERYWHERE and Delete account. Signed out, the tabs' Sign in opens the sign-in sheet.
   With no profile yet You shows MAKE YOUR PROFILE. DELETE ACCOUNT and SIGN OUT EVERYWHERE ask first (`confirmSheet` in
