@@ -5,7 +5,13 @@
 // takes the pitch's snapshot when this browser is out of step. The rules of who acts and
 // the lobby document's reducers are the engine's (vendor/engine/room/), through
 // src/net/seats.js and lobby.js.
-import { bot, botName, botLevelOf, saysBot } from "../ui/bot-words.js";
+import {
+  bot,
+  botName,
+  botLevelOf,
+  saysBot,
+  shownSide,
+} from "../ui/bot-words.js";
 import { linkOrigin } from "../site/config.js";
 import { startStamp } from "../game/clock.js";
 import {
@@ -5337,7 +5343,7 @@ export class Pitch {
         this.emotePlaces?.play(
           placeOf(e.side, this.nearSide()),
           e.id,
-          e.name ?? null,
+          shownSide(e.name, e.level) ?? null,
         );
       },
       Math.max(0, Number(e.delay) || 0),

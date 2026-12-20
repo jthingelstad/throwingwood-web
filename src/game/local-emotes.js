@@ -35,6 +35,7 @@ import {
   onEmotesFavSaved,
   onEmotesGate,
 } from "../net/emotes.js";
+import { shownSide } from "../ui/bot-words.js";
 import { socialOn } from "../net/social.js";
 import { profileSignedIn } from "./profile.js";
 
@@ -194,7 +195,8 @@ export class LocalEmotes {
         const place = (mine ? e.side === mine : e.withPerson === true)
           ? "near"
           : "far";
-        this.places.play(place, e.id, e.name ?? null);
+        // the bot as the header names it ("Beginner Bot", not the match's "Computer")
+        this.places.play(place, e.id, shownSide(e.name, e.level) ?? null);
         this.keep(place, e.id, e.side);
       },
       Math.max(0, Number(e.delay) || 0),
