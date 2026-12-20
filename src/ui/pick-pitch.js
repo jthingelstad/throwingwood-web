@@ -41,6 +41,7 @@ import {
   listQuery,
   readList,
   rowAction,
+  rowCard,
   rowLine,
   rowTitle,
   searchText,
@@ -161,6 +162,24 @@ export function mountPickPitch(
     const title = t.tag
       ? h("b.pick-row-name", h("span.tag", t.text))
       : h("b.pick-row-name", t.text);
+    // a wide screen's card says more (rowCard); a phone's row hides both (game.css)
+    const card = rowCard(row, { sceneName, filter });
+    const facts = card.facts.length
+      ? h(
+          "span.pick-row-facts",
+          { "data-test": "pick-row-facts" },
+          card.facts.join(" · "),
+        )
+      : null;
+    const badge = card.badge
+      ? h(
+          `span.pick-badge${card.badge.live ? ".pick-badge-live" : ""}`,
+          { "data-test": "pick-row-badge" },
+          card.badge.score
+            ? [card.badge.words, h("b", card.badge.score)]
+            : card.badge.words,
+        )
+      : null;
     // the row itself opens the pitch's card (its facts, follow, the owner's tools);
     // JOIN and WATCH are the action beside it. A house has no card (no pitch record):
     // its row goes in, as JOIN does
@@ -174,13 +193,13 @@ export function mountPickPitch(
               onclick: () => openCard(row),
             },
             pic(row.scene),
-            h("span.pick-row-text", title, lineEl(row)),
+            h("span.pick-row-text", title, lineEl(row), facts),
           )
         : h(
             "a.pick-row-main",
             { href, "data-test": "pick-row-open" },
             pic(row.scene),
-            h("span.pick-row-text", title, lineEl(row)),
+            h("span.pick-row-text", title, lineEl(row), facts),
           );
     const action =
       act === "join" || act === "watch"
@@ -211,6 +230,7 @@ export function mountPickPitch(
         "data-why": row.why,
       },
       main,
+      badge,
       action,
     );
   };

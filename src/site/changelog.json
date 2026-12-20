@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.35",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "On a wide screen, Pitches is a grid of cards: each shows its scene big, the score of a game under way, who is playing and watching, the seats free and when it was last played."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.34",
     "date": "2026-12-20",
     "engine": "3.3.0",

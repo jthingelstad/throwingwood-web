@@ -118,6 +118,10 @@ export const PICK_WORDS = Object.freeze({
   games: (n) => (n === 1 ? "1 game" : `${n} games`),
   fadesIn: (n) => (n <= 1 ? "fades tomorrow" : `fades in ${n} days`),
   km: (n) => `${n} km`,
+  // a wide screen's card (rowCard): the badge over its picture, the seats left
+  live: "Live",
+  waiting: "Waiting",
+  seatsFree: (n) => (n === 1 ? "1 seat free" : `${n} seats free`),
   noMatch: (q) => `No pitch called "${q}".`,
   noMatchMore: "A pitch with a PIN opens from its link or #tag. Ask its maker.",
   badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
@@ -361,6 +365,50 @@ export function rowLine(row, { sceneName, now = Date.now(), filter } = {}) {
   if (filter === "near" && row.km != null)
     parts.push(W.km(Math.max(1, Math.round(row.km))));
   return parts;
+}
+
+// A wide screen's card (web 3.2.31; Jamie, 2026-12-20: "a grid of cards with more
+// display per pitch"): what the card shows beyond the row's line, from the same row.
+// `badge` goes over the picture while someone is on: { live: true, words: "Live",
+// score: "3–1" } during a game (the score only when the pitch server has one), else
+// { live: false, words: "Waiting" }; null when nobody is. `facts` are who is on (friends
+// by name), watchers, seats free, games and the last game, less what the line already
+// says. Faces are not here: the list's rows carry no kings (API.md "The list of
+// pitches").
+export function rowCard(row, { sceneName, now = Date.now(), filter } = {}) {
+  const W = PICK_WORDS;
+  const playing = row.players > 0;
+  let badge = null;
+  if (playing) {
+    const s = row.score;
+    const whole = (n) => Number.isInteger(n) && n >= 0 && n <= 999;
+    const score =
+      s && typeof s === "object" && whole(s.A) && whole(s.B)
+        ? `${s.A}\u2013${s.B}`
+        : null;
+    badge =
+      row.state === "playing" || row.state === "match"
+        ? { live: true, words: W.live, score }
+        : { live: false, words: W.waiting, score: null };
+  }
+  const last = row.last ? whenWords(row.last, now) : null;
+  const facts = [
+    row.friends.length
+      ? W.playing(friendNames(row))
+      : playing
+        ? W.playingCount(row.players)
+        : null,
+    row.watchers > 0 ? W.watching(row.watchers) : null,
+    playing && row.free > 0 ? W.seatsFree(row.free) : null,
+    row.games > 0 ? W.games(row.games) : playing ? null : W.noGames,
+    !playing && last ? W.lastGame(last) : null,
+  ].filter(Boolean);
+  const said = new Set(
+    rowLine(row, { sceneName, now, filter }).filter(
+      (p) => typeof p === "string",
+    ),
+  );
+  return { badge, facts: facts.filter((f) => !said.has(f)) };
 }
 
 // The row's word (the Pitches board's one rule): JOIN when a seat is open, WATCH when
