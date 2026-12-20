@@ -1162,7 +1162,7 @@ reports. It carries no ranking: the api ranks.
 
 Jamie, 2026-12-19: a player may be signed in on any number of devices but plays on one at
 a time (backend/api/API.md "The device in use"). When the account moves to another
-device, the api tells the pitch the earlier device last asked a card for:
+device, the api tells each pitch the earlier device lately asked a card for (at most 8):
 `POST https://<host>/release` with the JSON `{ "pitch", "acct", "d", "u" }` (`d` the
 earlier device's mark, `u` the account's move number now), `x-release-at` (the time in
 ms) and `x-release-signature: sha256=<hex HMAC-SHA256 of "throwing-wood release <at>
@@ -1171,7 +1171,8 @@ Anything else, and a Worker with no `CARD_KEY`, answers 404; a good one 204, whe
 not the pitch had anyone to tell. Read it on the `throwingwood-pitches` address.
 
 The pitch remembers `{ acct, d, u }` for an hour (`CARD.ttl`: every card from before the
-move has run out by then; at most `releasedMax`, 64, persisted), and:
+move has run out by then; at most `releasedMax`, 64, persisted; releases can arrive out
+of order, so a device's highest `u` stands), and:
 
 - that device's **players** here (their card's `d`, with a `u` below the move) get
   `{ t: "error", code: "elsewhere", message }` and are closed (4003, `elsewhere`). They
