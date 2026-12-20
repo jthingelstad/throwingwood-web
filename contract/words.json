@@ -499,5 +499,32 @@
     "you": "You",
     "youLost": "You lost",
     "youWon": "You won"
+  },
+  "update": {
+    "olderMatch": {
+      "cases": [
+        {
+          "args": [
+            "page",
+            true
+          ],
+          "text": "This match is on an older version of Throwing Wood, which this page no longer plays. You can watch it, and play the next one once everyone has updated."
+        },
+        {
+          "args": [
+            "app",
+            true
+          ],
+          "text": "This match is on an older version of Throwing Wood, which this app no longer plays. You can watch it, and play the next one once everyone has updated."
+        },
+        {
+          "args": [
+            "app",
+            false
+          ],
+          "text": "This match is on an older version of Throwing Wood, which this app no longer plays. You can play the next one once everyone has updated."
+        }
+      ]
+    }
   }
 }
