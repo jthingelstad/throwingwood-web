@@ -12,6 +12,7 @@
 import { h, button } from "./dom.js";
 import { accountWords, linkToken } from "../net/account.js";
 import { openCardEditor } from "./account.js";
+import { offerPlayer } from "./new-player.jsx";
 
 export const SIGNIN_TEXT = {
   title: "Sign in",
@@ -112,11 +113,26 @@ export async function bootSignIn(
     try {
       ({ account } = await api.verify({ token }));
     } catch (err) {
+      if (err?.code === "no-player" && err.body?.proof) {
+        offerPlayer(card, {
+          api,
+          email,
+          proof: err.body.proof,
+          onBack: home,
+          onSignedIn: signedIn,
+        });
+        return;
+      }
       said.textContent = accountWords(err);
       homeOnly();
       busy = false;
       return;
     }
+    return signedIn(account);
+  }
+
+  async function signedIn(account) {
+    card.replaceChildren(lead, said, row);
     said.textContent = T.done;
     homeOnly();
     if (account?.card) return home();

@@ -1626,6 +1626,11 @@ works as before without one.
   here, or tap the link in the email.", the six-digit code, "The code works for 15
   minutes." with "Send a new one" beside it, BACK and SIGN IN. A wrong code: "That code
   didn't work. Check the newest email." with "Send a new code" under it.
+- **Create a player?** The web checks for an existing player first. After
+  verification by code or mail link, an unknown address opens the same choice
+  on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or
+  home. CREATE PLAYER uses the verified address once, then opens Your profile.
+  No new email is needed unless the original sign-in expires or is replaced.
 - **Your profile** (`openCardEditor`, the SignIn board's step 3; "profile", never "card",
   since web 1.52.0), after a first sign-in and from the profile's EDIT: "Your profile",
   "This is what other players see.", then Your name (while `socialOn("typedNames")` a

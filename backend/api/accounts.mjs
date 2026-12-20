@@ -153,6 +153,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/start": ["POST"],
   "/account/link": ["GET"],
   "/account/verify": ["POST"],
+  "/account/create": ["POST"],
   "/account/steam": ["POST"],
   "/account/steam/link": ["POST"],
   "/account": ["GET", "DELETE"],
@@ -494,7 +495,13 @@ export function createAccounts({
   // earlier Pitchside sign-in.
   async function newSession(
     id,
-    { tv = false, pitchside = false, emailProof = false, steam = null } = {},
+    {
+      tv = false,
+      pitchside = false,
+      emailProof = false,
+      proofAt = null,
+      steam = null,
+    } = {},
   ) {
     const token = random(32).toString("base64url");
     const t = seconds();
@@ -505,7 +512,7 @@ export function createAccounts({
       made: t,
       used: t,
       exp: t + limits.sessionIdle,
-      ...(emailProof ? { emailProof: true } : {}),
+      ...(emailProof ? { emailProof: true, proofAt: proofAt ?? t } : {}),
       ...(tv ? { tv: true } : {}),
       ...(pitchside ? { pitchside: true } : {}),
     };
@@ -712,46 +719,38 @@ export function createAccounts({
   }
   const answer = ({ _listed, ...account }) => ({ account });
 
-  // The account an address signs in to, made the first time.
-  async function accountFor(email) {
-    const eh = hash("email", email);
-    const had = await store.get(`email#${eh}`, "acct");
-    if (had) {
-      if (!(await closed(store, had.id))) return { id: had.id, made: false };
-      // Verification consumed the sign-in token. A previous DELETE already
-      // closed this account. Finish it even when the original cookie expired.
-      const old = await accountOf(had.id);
-      if (!old || old.email !== email)
-        throw new Error("account changed during sign-in");
-      await finishRemoval(had.id, old);
-    }
+  // Claim the address and the player together. A caller with a creation proof
+  // must spend it in that same transaction, even if another client races it.
+  async function makeAccount(email, claim = []) {
     const id = random(12).toString("base64url");
-    // the address row first, so two sign-ins at once make one account
     if (
-      !(await store.put(
-        { pk: `email#${eh}`, sk: "acct", id },
-        { ifAbsent: true },
-      ))
-    ) {
-      const won = await store.get(`email#${eh}`, "acct");
-      if (!won) throw new Error("the account row went missing");
-      return { id: won.id, made: false };
-    }
-    await store.put({
-      pk: `acct#${id}`,
-      sk: "email",
-      email,
-      newsletter: false,
-      listed: false,
-      created: now(),
-    });
+      !(await store.atomic([
+        ...claim,
+        {
+          put: { pk: "email#" + hash("email", email), sk: "acct", id },
+          absent: true,
+        },
+        {
+          put: {
+            pk: "acct#" + id,
+            sk: "email",
+            email,
+            newsletter: false,
+            listed: false,
+            created: now(),
+          },
+          absent: true,
+        },
+      ]))
+    )
+      return null;
     // its tag, at its making; one that fails is given by the backfill (API.md "Tags")
     try {
       await tags.assign(playerTarget(id));
     } catch (error) {
       failed("tag", error);
     }
-    return { id, made: true };
+    return id;
   }
 
   // `listed` marks an address this account put on the list, so deleting the account
@@ -863,6 +862,8 @@ export function createAccounts({
   // ---------- the routes ----------
 
   async function start(req, msg) {
+    if (msg.intent !== undefined && msg.intent !== "existing")
+      fail("bad-message", "Unknown sign-in intent.");
     const email = emailOf(msg.email);
     if (!email) fail("bad-email", "That is not an email address.");
     // No age question (Jamie, 2026-12-11: the 13+ box came only with kid mode, gone since
@@ -916,6 +917,7 @@ export function createAccounts({
       email,
       th,
       ch: hash("code", `${th}:${code}`),
+      ...(msg.intent === "existing" ? { intent: msg.intent } : {}),
       newsletter: msg.newsletter === true,
       tries: 0,
       exp,
@@ -984,7 +986,7 @@ export function createAccounts({
       }
       eh = hash("email", email);
       login = await store.get(`login#${eh}`, "link");
-      if (!login || (login.tries ?? 0) >= limits.codeTries) {
+      if (!login?.ch || (login.tries ?? 0) >= limits.codeTries) {
         said("expired");
         fail("expired", "That code has expired. Ask for a new one.");
       }
@@ -993,24 +995,109 @@ export function createAccounts({
           `login#${eh}`,
           "link",
           limits.codeTries,
+          login.th,
         );
         if (tries === null || tries >= limits.codeTries) {
           // five wrong: the login is over, the link with it
-          await store.del(`login#${eh}`, "link");
-          await store.del(`login#${login.th}`, "token");
+          await store.atomic([
+            {
+              pk: login.pk,
+              sk: "link",
+              equals: { th: login.th },
+              remove: true,
+            },
+            { pk: "login#" + login.th, sk: "token", remove: true },
+          ]);
           said("killed");
         } else said("bad-code");
         fail("bad-code", "That code is not right.");
       }
     }
-    // once: of two tries at the same moment, one signs in
-    const taken = await store.take(`login#${eh}`, "link");
-    if (!taken || !sameHash(taken.th, login.th)) {
+    // A new mail can replace this one while the code is being checked. Never
+    // spend its proof or let a client turn an existing-player login into signup.
+    const existing = login.intent === "existing";
+    if (msg.intent !== undefined && (msg.intent !== "existing" || !existing))
+      fail("expired", "Request a new sign-in code.");
+    const had = await store.get("email#" + eh, "acct");
+    const proof = existing && !had ? random(32).toString("base64url") : null;
+    const guard = {
+      equals: { th: login.th },
+      below: { tries: limits.codeTries },
+    };
+    if (
+      login.exp <= seconds() ||
+      !(await store.atomic([
+        proof
+          ? {
+              put: {
+                pk: login.pk,
+                sk: "link",
+                th: hash("create", proof),
+                createVia: via,
+                proofAt: seconds(),
+                newsletter: login.newsletter,
+                exp: login.exp,
+              },
+              ...guard,
+            }
+          : { pk: login.pk, sk: "link", remove: true, ...guard },
+        { pk: "login#" + login.th, sk: "token", remove: true },
+      ]))
+    ) {
       said("expired");
       fail("expired", "That sign-in has been used. Ask for a new one.");
     }
-    await store.del(`login#${taken.th}`, "token");
-    const { id, made } = await accountFor(taken.email);
+    if (proof)
+      throw new ApiError(
+        "no-player",
+        "No player uses this address.",
+        409,
+        {},
+        { proof },
+      );
+
+    if (had) {
+      if (!(await closed(store, had.id)))
+        return emailSession(had.id, false, login, via, msg.app);
+      // A lost cookie must not prevent finishing an interrupted deletion.
+      const old = await accountOf(had.id);
+      if (!old || old.email !== login.email)
+        throw new Error("account changed during sign-in");
+      await finishRemoval(had.id, old);
+      if (existing) fail("expired", "Request a new sign-in code.");
+    }
+    // Only clients without an intent retain first-sign-in creation.
+    const id = await makeAccount(login.email);
+    if (id) return emailSession(id, true, login, via, msg.app);
+    const winner = await store.get("email#" + eh, "acct");
+    if (!winner || (await closed(store, winner.id)))
+      fail("expired", "Request a new sign-in code.");
+    return emailSession(winner.id, false, login, via, msg.app);
+  }
+
+  async function createPlayer(req, msg) {
+    await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+    const email = emailOf(msg.email);
+    if (!email || typeof msg.proof !== "string" || !TOKEN.test(msg.proof))
+      fail("expired", "Request a new sign-in code.");
+    const pk = "login#" + hash("email", email);
+    const pending = await store.get(pk, "link");
+    const th = hash("create", msg.proof);
+    if (!pending?.createVia || !sameHash(pending.th, th))
+      fail("expired", "Request a new sign-in code.");
+    const id = await makeAccount(email, [
+      { pk, sk: "link", equals: { th }, remove: true },
+    ]);
+    if (!id) fail("expired", "Request a new sign-in code.");
+    return emailSession(
+      id,
+      true,
+      { email, newsletter: pending.newsletter, proofAt: pending.proofAt },
+      pending.createVia,
+    );
+  }
+
+  async function emailSession(id, made, taken, via, app) {
     let acct = await accountOf(id);
     // the newsletter only now, so nobody can sign up an address that is not theirs
     if (taken.newsletter === true && !acct.newsletter && newsletter) {
@@ -1031,10 +1118,11 @@ export function createAccounts({
       }
     }
     const headers = await newSession(id, {
-      pitchside: msg.app === "pitchside",
-      emailProof: !msg.app,
+      pitchside: app === "pitchside",
+      emailProof: !app,
+      proofAt: taken.proofAt,
     });
-    said("ok", { created: made });
+    did("account-verify", { via, outcome: "ok", created: made });
     // `made`: this sign-in made the account (its first), for the clients' anonymous
     // account_created count; a key the 2.0 apps never read
     return withHeaders(json(200, { ...answer(acct), made }), headers);
@@ -1057,7 +1145,7 @@ export function createAccounts({
       if (
         msg.account !== owner.id ||
         !login?.emailProof ||
-        seconds() - login.made >= 600
+        seconds() - (login.proofAt ?? login.made) >= 600
       )
         throw new ApiError(
           "email-required",
@@ -1771,6 +1859,8 @@ export function createAccounts({
       case "/account/steam":
       case "/account/steam/link":
         return steam(req, msg, path.endsWith("/link"));
+      case "/account/create":
+        return createPlayer(req, msg);
       case "/account/verify":
         return verify(req, msg);
       case "/account/card":

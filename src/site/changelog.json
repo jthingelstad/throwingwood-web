@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.29",
+    "date": "2026-12-20",
+    "engine": "3.2.0",
+    "notes": [
+      "When you sign in with an email you haven't used here before, you can try another address or choose to create a new player."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.28",
     "date": "2026-12-20",
     "engine": "3.2.0",
