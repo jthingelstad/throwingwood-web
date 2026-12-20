@@ -5290,6 +5290,67 @@ export class Pitch {
     this.emoteBar.show(this.mayEmote());
     this.emoteBar.quiet(coveredByCard(this.ui));
     if (this.mode !== "match") this.emotePlaces?.clearAll();
+    this.botEmoteFrame();
+  }
+
+  // ---- the bots' emotes (engine 3.2.1 `banter`, docs/EMOTES.md "Bots") ----
+  // A house's bots (or any bot seat) react to the match's moments. Every client asks its
+  // own engine after each action: the draws come from the match seed and the actions, so
+  // they agree, and nothing goes on the wire. Never while a throw is in flight.
+  botEmotesMay() {
+    return (
+      this.emotesOn() &&
+      this.mode === "match" &&
+      !!this.game?.engine?.has?.("banter")
+    );
+  }
+
+  botFlying() {
+    const g = this.game;
+    return g?.phase === "play" || g?.phase === "lift" || !!g?.engine?.job;
+  }
+
+  botEmoteFrame() {
+    if (!this.botEmotesMay() || this.botFlying()) return;
+    const key = `${this.h0}|${this.head?.seq ?? 0}`;
+    if (key === this.botEmoteKey) return;
+    this.botEmoteKey = key;
+    this.botEmoteAsk({});
+  }
+
+  botEmoteAsk(arg) {
+    let r = null;
+    try {
+      r = this.game.engine.call("banter", arg);
+    } catch {
+      return;
+    }
+    const e = r?.emote;
+    if (typeof e?.id !== "string") return;
+    const n = (this.botEmoteN = (this.botEmoteN ?? 0) + 1);
+    clearTimeout(this.botEmoteTimer);
+    this.botEmoteTimer = setTimeout(
+      () => {
+        if (n !== this.botEmoteN || !this.botEmotesMay() || this.botFlying())
+          return;
+        if (coveredByCard(this.ui)) return;
+        this.emotePlaces?.play(
+          placeOf(e.side, this.nearSide()),
+          e.id,
+          e.name ?? null,
+        );
+      },
+      Math.max(0, Number(e.delay) || 0),
+    );
+  }
+
+  // A player's emote: a bot across may answer (a watcher's is left alone)
+  botEmoteAnswer(from, id) {
+    if (!this.botEmotesMay() || this.isWatcher(from) || this.game.engine.job)
+      return;
+    const side = playingSide(this.ctx(), from);
+    if (side !== "A" && side !== "B") return;
+    this.botEmoteAsk({ emote: id, side, now: Date.now() });
   }
 
   sendEmote(id) {
@@ -5302,6 +5363,7 @@ export class Pitch {
     // the sender's own plays here at once (the pitch does not echo it)
     this.playEmote(this.you, id);
     this.keepEmote(this.you, id);
+    this.botEmoteAnswer(this.you, id);
   }
 
   // Someone else's (PROTOCOL.md section 5 "emote"): in a match, at their place
@@ -5311,6 +5373,7 @@ export class Pitch {
       return; // an id this page does not know
     this.playEmote(e.from, e.id);
     this.keepEmote(e.from, e.id);
+    this.botEmoteAnswer(e.from, e.id);
   }
 
   // An emote kept for the replay offered at the match's end, as the pitch keeps it

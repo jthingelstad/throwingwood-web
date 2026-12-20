@@ -4,9 +4,14 @@
 // own emotes (GET account/emotes), for a signed-in player while emotes are on. A send
 // plays here only: at your place (near) when you play, at the crowd's when you only
 // watch, with its sound by the same rules. Nothing goes anywhere and nothing is counted
-// in Most used (for now); the bots do not answer. A match's own emotes ride along in the
-// REPLAY its end card offers (kept the way a pitch keeps them), never in its record or
-// its share.
+// in Most used (for now). A match's own emotes ride along in the REPLAY its end card
+// offers (kept the way a pitch keeps them), never in its record or its share.
+//
+// The bots emote too (engine 3.2.1 `banter`, docs/EMOTES.md "Bots"): after each action of
+// a match against bots, and when you send one, the engine says whether a bot reacts;
+// it plays at the bot's place with its name after the engine's delay, unless a throw is
+// in flight by then or a card covers the pitch. For everyone while emotes are on (a guest
+// sees emotes too). A bot owns no chips: nothing is counted or sent.
 //
 //   new LocalEmotes({ game, ui, base, place, when })
 //     place()   "near" or "crowd": where your emotes play
@@ -66,6 +71,9 @@ export class LocalEmotes {
     this.kept = null; // { start, list }: this match's emotes for its replay
     this.acts = 0; // the match's actions at the last tick, and when that changed
     this.actAt = now();
+    this.botKey = null; // the match and action the engine was last asked about
+    this.botN = 0; // the bot emote waiting its delay (a newer one replaces it)
+    this.botTimer = null;
     this.places = new EmotePlaces({ catalog, sound: game?.sound ?? null });
     this.bar = new EmoteBar({
       ui,
@@ -125,8 +133,72 @@ export class LocalEmotes {
     // a card over the pitch, a sheet, the menu or a replay: no button (the end card
     // leaves the pitch above it, so the button stays)
     this.bar.quiet(coveredByCard(this.ui));
-    if (!may) this.places.clearAll();
+    if (!may && !this.botsMay()) this.places.clearAll();
     this.track();
+    this.botTick();
+  }
+
+  // ---- the bots' emotes ----
+
+  // A match against bots on the pitch, emotes on, and this page plays in it
+  botsMay() {
+    const g = this.game;
+    return (
+      emotesOn() &&
+      g?.mode === "match" &&
+      !!g.engine?.has?.("banter") &&
+      this.place() !== "crowd" &&
+      !!this.when()
+    );
+  }
+
+  // Is a throw in flight, or the engine busy with one?
+  flying() {
+    const g = this.game;
+    return g.phase === "play" || g.phase === "lift" || !!g.engine?.job;
+  }
+
+  // After each action (once it has settled), ask the engine whether a bot reacts
+  botTick() {
+    const g = this.game;
+    if (!this.botsMay() || this.flying()) return;
+    const trail = g.trail;
+    if (trail?.kind !== "match") return;
+    const key = `${trail.start}|${trail.actions?.length ?? 0}`;
+    if (key === this.botKey) return;
+    this.botKey = key;
+    this.botAsk({});
+  }
+
+  botAsk(arg) {
+    let r = null;
+    try {
+      r = this.game.engine.call("banter", arg);
+    } catch {
+      return;
+    }
+    if (r?.emote) this.botShow(r.emote);
+  }
+
+  // One bot emote, after its delay: at the near place for a bot on your side, else far
+  botShow(e) {
+    if (typeof e?.id !== "string") return;
+    const n = ++this.botN;
+    clearTimeout(this.botTimer);
+    this.botTimer = setTimeout(
+      () => {
+        if (n !== this.botN || !this.botsMay() || this.flying()) return;
+        if (coveredByCard(this.ui)) return;
+        // a bot on your side (a teammate) at your place, else across the pitch
+        const mine = this.game.mySide?.();
+        const place = (mine ? e.side === mine : e.withPerson === true)
+          ? "near"
+          : "far";
+        this.places.play(place, e.id, e.name ?? null);
+        this.keep(place, e.id, e.side);
+      },
+      Math.max(0, Number(e.delay) || 0),
+    );
   }
 
   // The match's actions, so an emote is kept after the last one, `d` ms on
@@ -170,11 +242,19 @@ export class LocalEmotes {
     const place = this.place();
     this.places.play(place, id, null);
     this.keep(place, id);
+    // a bot may answer
+    if (place !== "crowd" && this.botsMay() && !this.game.engine.job)
+      this.botAsk({
+        emote: id,
+        side: this.game.mySide?.() ?? "A",
+        now: this.now(),
+      });
   }
 
   // Kept for the REPLAY on the end card, as a pitch keeps one: after action s, d ms on,
-  // by your side (A) or "w" when you only watch; never once the match is over
-  keep(place, id) {
+  // by your side (A), a bot's side, or "w" when you only watch; never once the match is
+  // over
+  keep(place, id, side = "A") {
     const trail = this.game?.trail;
     if (trail?.kind !== "match" || this.game.need?.kind === "over") return;
     this.track();
@@ -184,7 +264,7 @@ export class LocalEmotes {
     this.kept.list.push({
       s: this.acts,
       d: Math.max(0, this.now() - this.actAt),
-      by: place === "crowd" ? "w" : "A",
+      by: place === "crowd" ? "w" : side === "B" ? "B" : "A",
       id,
     });
   }
@@ -197,6 +277,7 @@ export class LocalEmotes {
 
   destroy() {
     clearInterval(this.timer);
+    clearTimeout(this.botTimer);
     for (const stop of this.stops) stop();
     this.bar.destroy();
     this.places.destroy();

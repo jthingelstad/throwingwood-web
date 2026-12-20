@@ -95,7 +95,7 @@ test("this checkout carries 3.2 alone", () => {
   // what a page says of itself: its engines, newest first, and no app version
   // since 3.0.3 the whole version, and that it takes bot names
   assert.deepEqual(page, {
-    engine: "3.2.0+engines",
+    engine: "3.2.1+engines",
     engines: ["3.2"],
     features: ["botNames"],
   });
