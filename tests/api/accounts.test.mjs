@@ -36,6 +36,7 @@ import {
   toResult,
   viewerIp,
 } from "../../backend/api/handler.mjs";
+import { MAIL_COLOURS, MAIL_LOGO } from "../../backend/api/signin-mail.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
 import { Harness } from "../pitch-server/harness.mjs";
@@ -1309,21 +1310,34 @@ test("small helpers: addresses, networks, cities, the mail", () => {
   const mail = signinMail({ link: "https://x/signin/#t=abc", code: "012345" });
   assert.match(mail.text, /012 345/);
   assert.match(mail.text, /15 minutes/);
-  assert.doesNotMatch(mail.html, /<img|<script|utm_/i);
+  assert.doesNotMatch(mail.html, /<script|utm_/i);
 });
 
-test("the sign-in mail: dressed as the site, fetches nothing, the code copies whole", () => {
+test("the sign-in mail: the park, fetches only the site's logo, the code copies whole", () => {
   const link = "https://play.throwingwood.com/signin/#t=a&b<c";
   const mail = signinMail({ link, code: "012345" });
   assert.equal(mail.subject, "Sign in to Throwing Wood");
   // the plain text carries everything without the HTML
   assert.match(mail.text, /Sign in to Throwing Wood with this link:/);
   assert.ok(mail.text.includes(link));
-  assert.match(mail.text, /Or type this code: 012 345/);
-  // nothing fetched: no images, web fonts, stylesheets, scripts or frames
-  assert.doesNotMatch(
+  assert.match(mail.text, /Or type this code: 012 345\n/);
+  assert.match(
+    mail.text,
+    /work once, for 15 minutes\. Asking again replaces them\./,
+  );
+  // the one thing fetched is the logo, the site's and the same for every mail: no web
+  // font, other picture, stylesheet, script, frame or tracking
+  const fetched = [
+    ...mail.html.matchAll(/(?:src=|url\()["']?([^"')\s]+)/g),
+  ].map((m) => m[1]);
+  assert.deepEqual(fetched, [MAIL_LOGO]);
+  assert.equal(MAIL_LOGO, "https://throwingwood.com/mail/logo.png");
+  assert.equal(mail.html.match(/<img/g).length, 1);
+  assert.doesNotMatch(mail.html, /<script|<link|<iframe|@import|utm_/i);
+  // with pictures blocked, the logo's words stand in for it
+  assert.match(
     mail.html,
-    /<img|<script|<link|<iframe|@import|url\(|src=|utm_/i,
+    /<img [^>]*width="320" height="160" alt="Throwing Wood"/,
   );
   // the link escaped wherever it is written
   assert.ok(!mail.html.includes(link));
@@ -1332,16 +1346,35 @@ test("the sign-in mail: dressed as the site, fetches nothing, the code copies wh
   assert.match(mail.html, /<span>012<\/span><span[^>]*>345<\/span>/);
   // and in the preview line
   assert.match(mail.html, /Your code is 012 345/);
-  // the site's colours, one marigold button, and a dark palette
-  for (const colour of ["#16130f", "#f7f0de", "#fbf6ea", "#f2b705"])
+  // the new look's colours: sky, grass, paper, ink, marigold; one SIGN IN; a dark palette
+  for (const colour of ["#9ecdec", "#5fa43c", "#f7f0de", "#16130f", "#f2b705"])
     assert.ok(mail.html.includes(colour), colour);
-  assert.equal(mail.html.match(/class="tw-button"/g).length, 1);
+  assert.equal(mail.html.match(/class="tw-button[" ]/g).length, 1);
   assert.match(mail.html, /<meta name="color-scheme" content="light dark">/);
   assert.match(mail.html, /@media \(prefers-color-scheme: dark\)/);
   assert.match(mail.html, /\[data-ogsc\]/);
+  // every dark colour the mail names has its rule
+  for (const [name, [light, dark]] of Object.entries(MAIL_COLOURS))
+    if (light !== dark && mail.html.includes(`tw-bg-${name}`))
+      assert.ok(
+        mail.html.includes(`.tw-bg-${name} { background:${dark}`),
+        name,
+      );
+  // one class attribute an element
+  assert.doesNotMatch(mail.html, /<[^>]*\sclass="[^"]*"[^>]*\sclass="/);
   // no italics on sans-serif type
   assert.doesNotMatch(mail.html, /italic|<em>|<i>/i);
   assert.throws(() => signinMail({ link, code: "12345" }));
+});
+
+test("the sign-in mail's logo is in the site and small enough for a mail", () => {
+  const png = fs.readFileSync(
+    new URL("../../public/mail/logo.png", import.meta.url),
+  );
+  assert.ok(png.length < 80_000, `public/mail/logo.png is ${png.length} bytes`);
+  // 640 by 320, drawn at 320 by 160
+  assert.equal(png.readUInt32BE(16), 640);
+  assert.equal(png.readUInt32BE(20), 320);
 });
 
 test("the function URL's cookies and the viewer's address", () => {
