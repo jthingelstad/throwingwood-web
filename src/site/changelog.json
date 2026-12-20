@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "3.2.23",
+    "date": "2026-12-19",
+    "engine": "3.2.0",
+    "notes": [
+      "After a game on an online pitch, the end card shows the chips you earned once the game is counted.",
+      "Watching a pitch keeps up with the players: when you fall behind, the throws you missed go by quickly."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.22",
     "date": "2026-12-19",
     "engine": "3.2.0",

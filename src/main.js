@@ -383,6 +383,8 @@ function badgesEnv(engine) {
   return {
     call: badgesCall,
     api: badgesApi({ base: apiUrl() }),
+    // what a pitch's match paid, asked after its end (src/net/pitch-chips.js)
+    chips: chipsApi({ base: apiUrl() }),
     accounts,
     // the sign-in sheet over the moment; resolves true once signed in
     signIn: () =>
