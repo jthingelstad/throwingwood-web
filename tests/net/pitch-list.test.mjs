@@ -12,6 +12,7 @@ import {
   listQuery,
   readList,
   rowAction,
+  rowCard,
   rowLine,
   rowTitle,
   searchText,
@@ -271,4 +272,61 @@ test("the Backyard row's line counts each team: ADD A BOT may leave them one apa
     backyardLine({ bots: { A: ["pro"], B: ["club", "club"] } }, name),
     / · 2 v 2 with bots$/,
   );
+});
+
+test("a wide screen's card: the badge while someone is on, and the facts the line leaves out", () => {
+  const card = (over, opts = {}) =>
+    rowCard(row(over), { sceneName, now: NOW, ...opts });
+  // a game under way with a score: LIVE 3–1, friends by name, watchers, seats, games
+  const live = card({
+    why: "busy",
+    scene: "beach",
+    players: 4,
+    watchers: 2,
+    free: 2,
+    state: "playing",
+    score: { A: 3, B: 1 },
+    friends: [{ name: "Birch Bandit" }, { name: "Maple Moth" }],
+    games: 41,
+    last: day(0),
+  });
+  assert.deepEqual(live.badge, {
+    live: true,
+    words: "Live",
+    score: "3\u20131",
+  });
+  // the line says "2 watching" (why busy), so the facts do not say it again
+  assert.equal(
+    line({ why: "busy", players: 4, watchers: 2 }),
+    "Park · 2 watching",
+  );
+  assert.deepEqual(live.facts, [
+    "Birch Bandit, Maple Moth playing",
+    "2 seats free",
+    "41 games",
+  ]);
+  // someone waiting: no score, WAITING
+  assert.deepEqual(
+    card({ players: 1, free: 3, state: "waiting", score: { A: 1, B: 0 } })
+      .badge,
+    { live: false, words: "Waiting", score: null },
+  );
+  // a score the pitch server would never send is left off
+  assert.equal(
+    card({ players: 2, state: "playing", score: { A: -1, B: "x" } }).badge
+      .score,
+    null,
+  );
+  // nobody on: no badge, the games and the last game the line has not said
+  const quiet = card({
+    why: "played",
+    games: 3,
+    last: day(40),
+    playedAt: NOW - 40 * 86400000,
+  });
+  assert.equal(quiet.badge, null);
+  assert.deepEqual(quiet.facts, ["3 games", "last game November"]);
+  // the open row's line already has the games and the last game: nothing more
+  assert.deepEqual(card({ games: 12, last: day(2) }).facts, []);
+  assert.deepEqual(card({}).facts, []);
 });

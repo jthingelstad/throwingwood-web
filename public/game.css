@@ -4647,6 +4647,11 @@ body.home
   line-height: 1.35;
   color: var(--ink);
 }
+/* a wide screen's card says more (src/ui/pick-pitch.js rowEl); a phone's row does not */
+.pick-row-facts,
+.pick-badge {
+  display: none;
+}
 .pick-row-line .pin-lock {
   width: 11px;
   height: 13px;
@@ -10293,15 +10298,78 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   font-size: 22px;
   box-shadow: 5px 5px 0 var(--ink);
 }
+/* a wide screen's Pitches: a grid of cards that reflows with the window (Jamie,
+   2026-12-20: "a grid of cards with more display per pitch"), each the scene's picture,
+   the badge over it while someone is on, the name, the line, the facts and the word */
 .lk-wide .lk-host .pick-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.lk-wide .lk-host .pick-row {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 10px 6px;
+  border-width: var(--line);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-wide .lk-host .pick-row-main {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
 }
 .lk-wide .lk-host .pick-row-main .pick-pic {
-  width: 56px;
-  height: 56px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: 8px;
+}
+.lk-wide .lk-host .pick-row-text {
+  gap: 4px;
+}
+.lk-wide .lk-host .pick-row-name {
+  font-size: 22px;
+}
+.lk-wide .lk-host .pick-row-line {
+  color: var(--ink);
+}
+.lk-wide .lk-host .pick-row-facts {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lk-wide .lk-host .pick-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+.lk-wide .lk-host .pick-badge-live {
+  background: var(--marigold);
+}
+.lk-wide .lk-host .pick-badge-live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  background: #c8321e;
+}
+.lk-wide .lk-host .pick-row > .pick-act {
+  align-self: flex-end;
 }
 
 /* ---------- the pitch's lobby (web 3.1.4; src/ui/lobby.jsx) ----------
