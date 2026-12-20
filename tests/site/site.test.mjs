@@ -965,7 +965,7 @@ test("the version label: package.json's version and the newest engine's, never t
     releaseOf("2.3.4", sha, [{ mm: "5.6", version: "5.6.7" }]).text,
     "2.3.4 (5.6.7)",
   );
-  // 3.3 and, live beside it, 3.2 (docs/ENGINES.md): "Also plays 3.2.0"
+  // 3.3 and, live beside it, 3.2 (docs/ENGINES.md): "Also plays 3.2.1"
   assert.deepEqual(
     carried.map((e) => e.mm),
     ["3.3", "3.2"],
@@ -1647,8 +1647,8 @@ test("/engine/ says what is true of old matches", () => {
 
 test("/engine/ counts the golden corpus the site vendors", () => {
   const html = PAGES.find((p) => p.path === "/engine/").render({});
-  assert.deepEqual(GOLDEN_COUNT, { matches: 34, hashes: 1311 });
-  assert.match(html, /We keep 1,311 hashes from 34 test matches\./);
+  assert.deepEqual(GOLDEN_COUNT, { matches: 34, hashes: 1233 });
+  assert.match(html, /We keep 1,233 hashes from 34 test matches\./);
 });
 
 const pitchsidePage = (path) =>

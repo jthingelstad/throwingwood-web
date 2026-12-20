@@ -51,6 +51,9 @@
         "auto": "raise auto",
         "hand": null
       },
+      "stacking": {
+        "on": "kubb stacking"
+      },
       "togo": {
         "on": "throw for first"
       },
@@ -142,6 +145,10 @@
         "2-4-6": "The first team throws 2 batons, the next 4, then 6 each.",
         "six": "Every turn is 6 batons, the first one too."
       },
+      "stacking": {
+        "off": "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
+        "on": "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down."
+      },
       "togo": {
         "off": "Team A throws first.",
         "on": "A throw at the king picks who goes first."
@@ -211,6 +218,7 @@
     "rows": {
       "opening": "First turns",
       "raising": "Raising",
+      "stacking": "Kubb Stacking",
       "togo": "Throw for first",
       "wind": "Wind"
     },
