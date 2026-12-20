@@ -139,6 +139,8 @@ const STATUS = {
   "bad-king": 400,
   "bad-city": 400,
   "no-card": 409,
+  // the account is in use on another device (API.md "The device in use")
+  "active-elsewhere": 409,
   "account-changed": 409,
   "signed-out": 401,
   expired: 404,

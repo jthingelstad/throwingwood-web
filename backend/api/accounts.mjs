@@ -40,7 +40,7 @@ import {
   randomInt,
   timingSafeEqual,
 } from "node:crypto";
-import { ApiError, asciiJson, isObject } from "./checks.mjs";
+import { ApiError, PITCH_CODE, asciiJson, isObject } from "./checks.mjs";
 import { CARD, CARD_CHANNELS, signCard } from "../pitch-server/card.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
@@ -98,7 +98,22 @@ export const ACCOUNT_LIMITS = Object.freeze({
   placesMax: 8, // cities a search answers
   sheetsPerAccountHour: 120, // score sheets one account reads an hour (account/sheet)
   newsPerAccountHour: 120, // account/news reads and seens one account makes an hour
+  // One device in use at a time (API.md "The device in use"): the device that acted last
+  // keeps the account this long after its last act on a pitch, then another device's
+  // act takes it without asking (a card is renewed about hourly while on a pitch)
+  useIdle: 75 * 60,
+  usesPerAccountHour: 60, // USE HERE taps one account makes an hour
 });
+
+// The header a client sends on its signed-in calls to say it knows the device in use
+// (API.md "The device in use"): `x-throwing-wood-active: 1`. A client without it (the
+// 3.2 apps) is let through and never takes the account or is refused.
+export const ACTIVE_HEADER = "x-throwing-wood-active";
+
+// A session's device mark (API.md "The device in use"): 16 hex characters of its key's
+// hash, on its cards as `d`, so the pitch can tell the device that is no longer in use
+// from the one that is. Never the session key, and nothing to sign in with.
+export const deviceMark = (sk) => hash("device", sk).slice(0, 16);
 
 // The nine scene kings: the engine's scene catalogue (core/scenes, its `id`s; held to
 // the vendored engine by tests/api/accounts.test.mjs). day is Park, night Camping, neon
@@ -154,6 +169,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/emotes/buy": ["POST"],
   "/account/emotes/fav": ["PUT"],
   "/account/claim": ["POST"],
+  "/account/use-here": ["POST"],
   "/account/sheet": ["GET"],
   "/places": ["GET"],
 });
@@ -261,6 +277,10 @@ const fail = (code, message) => {
 // The session slots (API.md "The session"), each one sign-in at a time: the phone's or
 // browser's, the Apple TV's and Kubb: Pitchside's. A session row says which.
 export const SLOTS = Object.freeze(["primary", "tv", "pitchside"]);
+// the device in use on the account's `active` row (API.md "The device in use"): its
+// session key, when it last acted on a pitch (seconds) and that pitch's code. Its move
+// number, `useN`, stays.
+const USE_FIELDS = ["use", "useAt", "usePitch"];
 const slotOf = (row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
@@ -277,6 +297,9 @@ export function createAccounts({
   cardKey = async () => null,
   // who is on each pitch now (pitch-list.mjs liveReader), or null: no live read
   live = null,
+  // tells a pitch that a device is no longer in use (release.mjs pitchReleaser):
+  // async ({ pitch, acct, d, at }) -> void, never a failure; null: no pitch is told
+  release = null,
   pitches = null,
   badges = null,
   // typed names (typed-names.mjs): { judge, on }, or null: only made names
@@ -365,9 +388,13 @@ export function createAccounts({
     ].join("; ");
   const clearCookie = () => ({ "set-cookie": cookieLine("", 0) });
 
-  // Older sessions are valid until the first replacement of their class.
+  // A phone's or browser's session from 2026-12-19 (`multi`) is one of many: it is valid
+  // while the account's sign-out generation is the one it was made in (Jamie,
+  // 2026-12-19: "I shouldn't get logged out of other devices"). A TV's and Pitchside's,
+  // and a primary one from before, are valid until the first replacement of their class.
   // An unpublished new session is never valid, even if its write was interrupted.
   function activeSession(row, active) {
+    if (row.multi) return (row.gen ?? 0) === (active?.gen ?? 0);
     const current = active?.[slotOf(row)];
     return current === undefined ? !row.slotted : current === row.sk;
   }
@@ -393,6 +420,7 @@ export function createAccounts({
     ]);
     if (!s || !activeSession(s, active)) return null;
     if (!deleting && gone) return null;
+    const slot = slotOf(s);
     const t = seconds();
     if (t >= s.made + limits.sessionMax) return null;
     if (
@@ -407,7 +435,7 @@ export function createAccounts({
       ))
     )
       return null;
-    return { id: c.id, sk };
+    return { id: c.id, sk, slot, active: active ?? null };
   }
 
   async function signedIn(req, deleting = false) {
@@ -454,12 +482,12 @@ export function createAccounts({
     }
   }
 
-  // One sign-in at a time (the owner, 2026-12-10, "D2"): a new session ends every other
-  // session of the account, so signing in on one device signs the others out. An Apple
-  // TV's (signed in from a phone, `tv`) is apart: it ends only an earlier TV's, and a
-  // phone's or browser's sign-in leaves it. So is Kubb: Pitchside's (`pitchside`, a
-  // verify that says `app: "pitchside"`; Jamie, 2026-12-12): it ends only an earlier
-  // Pitchside sign-in, and the others leave it.
+  // Signed in on any number of devices (Jamie, 2026-12-19, replacing "one sign-in at a
+  // time" of 2026-12-10): a phone's or browser's sign-in ends no other session; one of
+  // them is in use at a time ("The device in use", takeUse below). An Apple TV's (signed
+  // in from a phone, `tv`) still ends only an earlier TV's, and Kubb: Pitchside's
+  // (`pitchside`, a verify that says `app: "pitchside"`; Jamie, 2026-12-12) only an
+  // earlier Pitchside sign-in.
   async function newSession(id, { tv = false, pitchside = false } = {}) {
     const token = random(32).toString("base64url");
     const t = seconds();
@@ -473,10 +501,22 @@ export function createAccounts({
       ...(tv ? { tv: true } : {}),
       ...(pitchside ? { pitchside: true } : {}),
     };
-    // Publish the session and its slot together. Only the active slot can
-    // authenticate. Cleanup removes the predecessor seen before publication.
     const slot = tv ? "tv" : pitchside ? "pitchside" : "primary";
     const old = await store.get(row.pk, "active");
+    // A phone's or browser's: one of many, of the account's sign-out generation, so
+    // SIGN OUT EVERYWHERE (a new generation) ends it however many there are.
+    if (slot === "primary") {
+      if (
+        !(await store.atomic([
+          openGate(id),
+          { put: { ...row, multi: true, gen: old?.gen ?? 0 } },
+        ]))
+      )
+        throw new ApiError("signed-out", "Sign in first.", 401);
+      return { "set-cookie": cookieLine(`${id}.${token}`, limits.sessionMax) };
+    }
+    // Publish the session and its slot together. Only the active slot can
+    // authenticate. Cleanup removes the predecessor seen before publication.
     if (
       !(await store.atomic([
         openGate(id),
@@ -494,6 +534,126 @@ export function createAccounts({
     }
     return { "set-cookie": cookieLine(`${id}.${token}`, limits.sessionMax) };
   }
+
+  // ---------- the device in use (API.md "The device in use") ----------
+  //
+  // Jamie, 2026-12-19: "A player can be logged into any number of devices, however they
+  // cannot be logged into two devices SIMULTANEOUSLY, with tvOS being an exception to
+  // that." One phone's or browser's session holds the account (the `active` row's
+  // `use`). Its acts (a card for a pitch, an emote bought) keep it; another device's act
+  // takes it only when the holder has not acted on a pitch for `useIdle`, or has signed
+  // out or ended, else `409 active-elsewhere`; USE HERE (`account/use-here`) takes it
+  // whatever. Reads are never refused. The device that loses it is told on the pitch it
+  // last asked a card for (`release`). A TV's and Pitchside's sessions are apart, and a
+  // client that does not send ACTIVE_HEADER (the 3.2 apps) is let through as before.
+
+  const knowsUse = (req) => req.headers?.[ACTIVE_HEADER] === "1";
+  const elsewhere = () => {
+    throw new ApiError(
+      "active-elsewhere",
+      "You are playing on another device. Use this one to play here.",
+    );
+  };
+
+  // whether the holder's session can still be used
+  async function holderLive(pk, sk, active) {
+    const h = await store.get(pk, sk);
+    return Boolean(
+      h && activeSession(h, active) && seconds() < h.made + limits.sessionMax,
+    );
+  }
+
+  // `s` acts (on `pitch`, when it said where): it holds the account after, or this
+  // throws `409 active-elsewhere`. `force`: USE HERE. `watch`: a card to watch with,
+  // which is no act: refused only while another device is in use, and never takes it.
+  // Answers the account's move number (`useN`, one more each time the account moves to
+  // another device), which this device's cards carry as `u`: a pitch told of a move
+  // refuses the earlier device's cards with a lower one.
+  async function takeUse(
+    req,
+    s,
+    { pitch = null, force = false, watch = false } = {},
+    active = s.active,
+    again = true,
+  ) {
+    const n = active?.useN ?? 0;
+    if (s.slot !== "primary" || (!force && !knowsUse(req))) return n;
+    const pk = `acct#${s.id}`;
+    const holder = typeof active?.use === "string" ? active.use : null;
+    const t = seconds();
+    if (holder === s.sk) {
+      if (!pitch || watch) return n;
+      const kept = await store.edit(
+        pk,
+        "active",
+        { set: { useAt: t, usePitch: pitch } },
+        { equals: { use: s.sk } },
+      );
+      if (kept) return n;
+      elsewhere(); // another device took it between the read and the write
+    }
+    if (
+      holder &&
+      !force &&
+      t - (active?.useAt ?? 0) < limits.useIdle &&
+      (await holderLive(pk, holder, active))
+    )
+      elsewhere();
+    if (watch) return n;
+    // the new holder: from now, so the device it took from waits useIdle too
+    const r = await store.edit(
+      pk,
+      "active",
+      {
+        set: {
+          use: s.sk,
+          useAt: t,
+          useN: n + 1,
+          ...(pitch ? { usePitch: pitch } : {}),
+        },
+        ...(pitch ? {} : { unset: ["usePitch"] }),
+      },
+      holder ? { equals: { use: holder } } : { missing: ["use"] },
+    );
+    if (!r) {
+      // another device moved it between the read and the write: USE HERE reads again
+      if (force && again)
+        return takeUse(
+          req,
+          s,
+          { pitch, force, watch },
+          await store.get(pk, "active"),
+          false,
+        );
+      elsewhere();
+    }
+    const was = r.old;
+    if (was?.use && was.use !== s.sk) {
+      did("use-taken", { force });
+      if (typeof was.usePitch === "string" && release)
+        await release({
+          pitch: was.usePitch,
+          acct: s.id,
+          d: deviceMark(was.use),
+          u: n + 1,
+        });
+    }
+    return n + 1;
+  }
+
+  // POST account/use-here: USE HERE. This device holds the account from now.
+  async function useHere(req) {
+    const s = await signedIn(req);
+    await within("use-here", hash("acct", s.id), limits.usesPerAccountHour);
+    await takeUse(req, s, { force: true });
+    return json(200, { here: true });
+  }
+
+  // whether this session may act now without USE HERE (the `here` of GET account)
+  const isHere = (s) =>
+    s.slot !== "primary" ||
+    typeof s.active?.use !== "string" ||
+    s.active.use === s.sk;
 
   // ---------- the account ----------
 
@@ -931,8 +1091,10 @@ export function createAccounts({
   }
 
   async function get(req) {
-    const { id, acct } = await signedIn(req);
-    const out = answer(acct);
+    const s = await signedIn(req);
+    const { id, acct } = s;
+    // `here` (API.md "The device in use"): false while another device holds the account
+    const out = { ...answer(acct), here: isHere(s) };
     // the player's three most used emotes, for their own profile (API.md "Emotes")
     if (emotes) out.account.emotes = await emotes.top(`acct#${id}`);
     return json(200, out);
@@ -983,9 +1145,15 @@ export function createAccounts({
   // A player card for the pitch (PROTOCOL.md section 3b, API.md "The card token"): the
   // account's card signed with the key the pitch server shares, good for CARD.ttl. The
   // pitch shows its name, king and country; the account id in it reaches only the pitch.
-  async function cardToken(req) {
-    const { id, acct } = await signedIn(req);
+  async function cardToken(req, msg) {
+    const s = await signedIn(req);
+    const { id, acct } = s;
     if (!acct.card) fail("no-card", "Make your player card first.");
+    // the pitch the card is for (API.md "The device in use"), when the client says
+    if (msg.pitch !== undefined && !PITCH_CODE.test(msg.pitch))
+      fail("bad-message", "`pitch` is a pitch code.");
+    if (msg.watch !== undefined && typeof msg.watch !== "boolean")
+      fail("bad-message", "`watch` is true or false.");
     await within(
       "card-token",
       hash("acct", id),
@@ -1002,6 +1170,10 @@ export function createAccounts({
         "unavailable",
         "Player cards cannot be made now. Try again later.",
       );
+    const useN = await takeUse(req, s, {
+      pitch: msg.pitch ?? null,
+      watch: msg.watch === true,
+    });
     const iat = seconds();
     const exp = iat + CARD.ttl;
     const { name, king, city } = acct.card;
@@ -1054,6 +1226,9 @@ export function createAccounts({
         // the build the card is made for (card.mjs `ch`): the pitch says which seats
         // played from TestFlight in its keep push, for the beta bonus (API.md "Chips")
         ...(buildChannel(req) ? { ch: buildChannel(req) } : {}),
+        // the device (API.md "The device in use"): a TV's and Pitchside's cards too
+        d: deviceMark(s.sk),
+        u: useN,
         iat,
         exp,
       },
@@ -1113,17 +1288,41 @@ export function createAccounts({
     return json(200, answer(await accountOf(id)));
   }
 
+  // Signing out everywhere ends every session in one write: the three slots cleared, the
+  // device in use forgotten and a new sign-out generation, which no session made before
+  // it has. The rows go after, by TTL if a delete fails. Signing out this one session
+  // lets the account go to another device at once if this one was in use.
   async function signout(req, msg) {
     const s = await sessionOf(req);
     if (s) {
+      const pk = `acct#${s.id}`;
       if (msg.everywhere === true) {
-        const pk = `acct#${s.id}`;
-        const { old } = await store.edit(pk, "active", {
-          set: Object.fromEntries(SLOTS.map((slot) => [slot, null])),
-        });
-        for (const sk of [...SLOTS.map((slot) => old?.[slot]), s.sk])
-          if (sk) await store.del(pk, sk);
-      } else await store.del(`acct#${s.id}`, s.sk);
+        await store.tally(
+          pk,
+          "active",
+          {
+            add: { gen: 1 },
+            set: Object.fromEntries(SLOTS.map((slot) => [slot, null])),
+          },
+          {},
+        );
+        await store.edit(pk, "active", { unset: USE_FIELDS });
+        for (const row of await store.query(pk, "session#"))
+          try {
+            await store.del(pk, row.sk);
+          } catch (error) {
+            failed("session cleanup", error); // already invalid, expires by TTL
+          }
+      } else {
+        await store.del(pk, s.sk);
+        if (s.active?.use === s.sk)
+          await store.edit(
+            pk,
+            "active",
+            { unset: USE_FIELDS },
+            { equals: { use: s.sk } },
+          );
+      }
     }
     return withHeaders(empty(204), clearCookie());
   }
@@ -1324,7 +1523,9 @@ export function createAccounts({
   // POST account/emotes/buy { id }
   async function buyRoute(req, msg) {
     emotesOn();
-    const { id } = await signedIn(req);
+    const s = await signedIn(req);
+    const { id } = s;
+    await takeUse(req, s);
     return json(200, await emotes.buy(id, msg.id));
   }
 
@@ -1416,7 +1617,9 @@ export function createAccounts({
       case "/account/card":
         return card(req, msg);
       case "/account/card-token":
-        return cardToken(req);
+        return cardToken(req, msg);
+      case "/account/use-here":
+        return useHere(req);
       case "/account/newsletter":
         return setNews(req, msg);
       case "/account/signout":

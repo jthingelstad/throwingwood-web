@@ -35,6 +35,11 @@ export function zoneHeaders(intl = globalThis.Intl) {
   return z ? { [ZONE_HEADER]: z } : {};
 }
 
+// One device in use (backend/api/API.md "The device in use"): sent on every signed-in
+// call to the page's own /api, so the api may refuse this browser's acts with
+// `409 active-elsewhere` while another device holds the account (USE HERE takes it).
+export const ACTIVE_HEADER = "x-throwing-wood-active";
+
 // Hears every write (any call but GET) the page sends with its sign-in cookie, once
 // answered: { call, method, answer } (src/net/read-cache.js forgets its kept answers).
 const writes = new Set();
@@ -112,7 +117,7 @@ export async function apiCall({
       method: verb,
       headers: {
         ...(credentials === "same-origin" && String(base).startsWith("/")
-          ? zoneHeaders()
+          ? { ...zoneHeaders(), [ACTIVE_HEADER]: "1" }
           : {}),
         ...headers,
         ...(body === undefined ? {} : { "content-type": "application/json" }),

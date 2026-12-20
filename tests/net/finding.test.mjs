@@ -227,6 +227,55 @@ test("the card token: kept in memory, asked again with under five minutes left",
   keep.forget();
 });
 
+test("another device in use: no card, `elsewhere()` says so, and a card after USE HERE clears it", async () => {
+  // API.md "The device in use": the keeper names the pitch, and a watcher's card says
+  // it is for watching
+  const asks = [];
+  let answer = () => {
+    throw new ApiError("active-elsewhere", "in use elsewhere", 409);
+  };
+  const keep = cardKeeper({
+    api: {
+      cardToken: async (pitch, watch) => {
+        asks.push([pitch, watch]);
+        return answer();
+      },
+    },
+    pitch: "k7mpq2rstwxy",
+    watch: false,
+    timers: { set: () => 0, clear: () => {} },
+  });
+  assert.equal(await keep.ensure(), null);
+  assert.equal(keep.elsewhere(), true);
+  assert.deepEqual(asks, [["k7mpq2rstwxy", false]]);
+  // not `none`: the next join asks again (USE HERE may have been pressed)
+  answer = () => ({ card: "tw1.a.b", expires: Date.now() + 3600_000 });
+  assert.equal(await keep.ensure(), "tw1.a.b");
+  assert.equal(keep.elsewhere(), false);
+  keep.forget();
+  // the api call: the pitch and the watch in the body, the header on a signed call
+  const seen = [];
+  const api = findingApi({
+    base: "/api",
+    fetch: async (url, init) => {
+      seen.push([String(url), init]);
+      return { ok: true, status: 200, json: async () => ({ here: true }) };
+    },
+  });
+  await api.cardToken("k7mpq2rstwxy", true);
+  await api.cardToken();
+  await api.useHere();
+  assert.deepEqual(JSON.parse(seen[0][1].body), {
+    pitch: "k7mpq2rstwxy",
+    watch: true,
+  });
+  assert.equal(seen[1][1].body, undefined);
+  assert.equal(seen[2][0], "/api/account/use-here");
+  assert.equal(seen[2][1].method, "POST");
+  for (const [, init] of seen)
+    assert.equal(init.headers["x-throwing-wood-active"], "1");
+});
+
 test("a card's payload names the player; a member view's card is read strictly", () => {
   assert.equal(cardPayload(token("Bold Birch")).name, "Bold Birch");
   assert.equal(cardPayload("nonsense"), null);

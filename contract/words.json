@@ -321,5 +321,13 @@
   "sides": {
     "them": "Them",
     "us": "Us"
+  },
+  "active": {
+    "failed": "That did not work. Try again in a moment.",
+    "home": "HOME",
+    "line": "You are signed in here too. Use this device to play here; the other one stops.",
+    "shop": "Playing on another device",
+    "title": "Playing on another device",
+    "useHere": "USE HERE"
   }
 }

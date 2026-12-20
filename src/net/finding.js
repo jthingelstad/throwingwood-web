@@ -328,9 +328,20 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
     apiCall({ base, call: name, fetch, credentials: "same-origin", ...opts });
   const path = (code) => `pitch/${encodeURIComponent(code)}/place`;
   return {
-    // POST account/card-token: { card, expires }
-    cardToken() {
-      return call("account/card-token", { method: "POST" });
+    // POST account/card-token: { card, expires }; `pitch`, the pitch it is for (API.md
+    // "The device in use": an act there keeps this device the one in use)
+    // and `watch`: a watcher's card, which never makes this device the one in use
+    cardToken(pitch = null, watch = false) {
+      return call("account/card-token", {
+        method: "POST",
+        ...(pitch
+          ? { body: { pitch, ...(watch ? { watch: true } : {}) } }
+          : {}),
+      });
+    },
+    // POST account/use-here: USE HERE, this device is the one in use from now
+    useHere() {
+      return call("account/use-here", { method: "POST" });
     },
     // GET pitch/<code>/place: the place, or null before it has one
     async place(code) {
@@ -478,6 +489,10 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
 // the member a guest); `forget()` stops it.
 export function cardKeeper({
   api,
+  // the pitch the cards are for (API.md "The device in use"), or null, and whether this
+  // page watches it
+  pitch = null,
+  watch = false,
   now = () => Date.now(),
   timers = {
     set: (fn, ms) => setTimeout(fn, ms),
@@ -489,6 +504,8 @@ export function cardKeeper({
   let asking = null;
   let timer = null;
   let none = false; // the api said there is no card to have (signed out, no card)
+  // the api said another device is in use (409 active-elsewhere): no card until USE HERE
+  let elsewhere = false;
   const fresh = () => token && expires - now() >= CARD_RENEW_MS;
   function schedule() {
     if (timer !== null) timers.clear(timer);
@@ -504,14 +521,19 @@ export function cardKeeper({
     if (asking) return asking;
     asking = (async () => {
       try {
-        const r = await api.cardToken();
+        const r = await api.cardToken(pitch, watch);
         if (typeof r?.card === "string" && r.card.startsWith("tw1.")) {
           token = r.card;
           expires = Number(r.expires) || 0;
           none = false;
+          elsewhere = false;
           schedule();
         }
       } catch (err) {
+        if (err instanceof ApiError && err.code === "active-elsewhere") {
+          token = null;
+          elsewhere = true;
+        }
         if (
           err instanceof ApiError &&
           ["signed-out", "no-card", "accounts-off"].includes(err.code)
@@ -543,6 +565,8 @@ export function cardKeeper({
       none = false;
       return ask();
     },
+    // whether the api's last answer was that another device is in use
+    elsewhere: () => elsewhere,
     forget() {
       token = null;
       expires = 0;

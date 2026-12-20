@@ -284,6 +284,15 @@ export class PitchDO extends DurableObject {
     if (!PITCH_CODE.test(code))
       return new Response("bad pitch", { status: 400 });
     if (url.pathname === "/dev") return this.dev(request, url, code);
+    // a device no longer in use (server 42, PROTOCOL.md section 5 "release"), from the
+    // Worker once it checked the api's signature; a pitch nobody has used has no one to
+    // tell
+    if (url.pathname === "/release") {
+      const r = await request.json().catch(() => null);
+      if (this.state && r)
+        this.handle({ type: "release", acct: r.acct, d: r.d, u: r.u });
+      return new Response(null, { status: 204 });
+    }
     if (!this.state) this.build(code, {}, []);
     // the place it comes from, as this pitch names it (never the address itself);
     // worked out before the room is counted, so nothing awaits between the count and
