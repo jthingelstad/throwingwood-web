@@ -2,7 +2,7 @@
 // replays for 28 days") through the real controller, the built site and the local
 // pitch server and api (tools/pitch-dev.mjs). The site's own live older engine is used
 // when it carries one (the first of them, newest first, stands for the older engine).
-// When it carries none (web 3.2.0 carries 3.2 alone, docs/ENGINES.md), the built site
+// When it carries none (as web 3.2.x carried 3.2 alone, docs/ENGINES.md), the built site
 // is given one after it is built: a second engine
 // made at test time (tests/engine/engine-fixture.mjs: the vendored sources with only the
 // version changed, one minor below the newest) as a bundle beside the newest's, marked

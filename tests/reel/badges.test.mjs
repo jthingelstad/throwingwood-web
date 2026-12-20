@@ -1,6 +1,6 @@
 // The reel function's badges jobs (backend/reels/badges.mjs, backend/api/API.md "Badges")
-// on the engine itself: a match on one device (tests/fixtures/solo-3.2-seed2.json, a
-// person against the Club bot, played by tools/solo-match.mjs on engine 3.2.0) gives its
+// on the engine itself: a match on one device (tests/fixtures/solo-3.3-seed2.json, a
+// person against the Club bot, played by tools/solo-match.mjs on engine 3.3.0) gives its
 // seats' facts, the person's counted; a cut log, an engine not carried
 // or one before badges are refused; the event logs no name.
 import assert from "node:assert/strict";
@@ -18,7 +18,7 @@ const sources = bundleLua();
 const ENGINE = engineInfo.tag.replace(/^v/, "");
 const MINOR = ENGINE.split(".").slice(0, 2).join(".");
 const SOLO = JSON.parse(
-  fs.readFileSync("tests/fixtures/solo-3.2-seed2.json", "utf8"),
+  fs.readFileSync("tests/fixtures/solo-3.3-seed2.json", "utf8"),
 );
 const run = (job, engines = [MINOR]) =>
   runBadges({ job, sources, engine: ENGINE, engines });
@@ -45,7 +45,7 @@ test("badges begin with engine 2.1", () => {
 });
 
 test("a match on one device: each seat's facts, and the person's badges counted", async () => {
-  assert.equal(MINOR, "3.2");
+  assert.equal(MINOR, "3.3");
   const out = await fullFacts();
   assert.equal(out.ok, true, out.why);
   assert.equal(out.match.where, "device");
