@@ -23,7 +23,7 @@
 //                                         `mark` and `award` put where absent, one more
 //                                         on `line` (n) unless `cap` are in; false and
 //                                         nothing written when any of them fails
-//   addTry(pk, sk, max) -> number | null  one more wrong try on a live row whose tries
+//   addTry(pk, sk, max, th) -> number | null  one more wrong try on a live row whose tries
 //                                         are under `max`: the new count, or null
 //   tally(pk, sk, { add, set }, { ifPresent, atLeast }) -> bool
 //                                         numbers added (a missing one counts from 0)
@@ -160,9 +160,9 @@ export function memoryAccountsStore({ now = Date.now } = {}) {
       items.set(k(pk, sk), { pk, sk, n: (had?.n ?? 0) + 1, exp });
       return true;
     },
-    async addTry(pk, sk, max) {
+    async addTry(pk, sk, max, th) {
       const had = live(pk, sk);
-      if (!had || (had.tries ?? 0) >= max) return null;
+      if (!had || had.th !== th || (had.tries ?? 0) >= max) return null;
       had.tries = (had.tries ?? 0) + 1;
       return had.tries;
     },
@@ -456,18 +456,23 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
         throw error;
       }
     },
-    async addTry(pk, sk, max) {
+    async addTry(pk, sk, max, th) {
       try {
         const out = await client.send(
           new UpdateCommand({
             TableName: table,
             Key: { pk, sk },
             UpdateExpression: "ADD #t :one",
-            ConditionExpression: `${LIVE} AND (attribute_not_exists(#t) OR #t < :max)`,
-            ExpressionAttributeNames: { "#t": "tries", "#exp": "exp" },
+            ConditionExpression: `${LIVE} AND #th = :th AND (attribute_not_exists(#t) OR #t < :max)`,
+            ExpressionAttributeNames: {
+              "#t": "tries",
+              "#exp": "exp",
+              "#th": "th",
+            },
             ExpressionAttributeValues: {
               ":one": 1,
               ":max": max,
+              ":th": th,
               ":now": seconds(),
             },
             ReturnValues: "UPDATED_NEW",

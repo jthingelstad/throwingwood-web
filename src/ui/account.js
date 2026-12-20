@@ -19,6 +19,7 @@
 // name instead (src/ui/typed-name.js); the api judges it before it is kept, and nothing
 // else typed here reaches another player.
 import { h, button } from "./dom.js";
+import { offerPlayer } from "./new-player.jsx";
 import { nameBuilder } from "./name-row.js";
 import { typedNameField, TYPED_WORDS } from "./typed-name.js";
 import { socialOn } from "../net/social.js";
@@ -388,6 +389,23 @@ export function openSignIn(
         ov.close();
         onSignedIn?.(account);
       } catch (err) {
+        if (err?.code === "no-player" && err.body?.proof) {
+          if (!code.isConnected) return;
+          offerPlayer(body, {
+            api,
+            email: address,
+            proof: err.body.proof,
+            onBack: () => {
+              askEmail(address);
+              body.querySelector("[data-first]").focus();
+            },
+            onSignedIn: (account) => {
+              ov.close();
+              onSignedIn?.(account);
+            },
+          });
+          return;
+        }
         // a wrong code and an old one get the same line, the boxes empty, and SEND A
         // NEW CODE sits right under it
         if (err?.code === "bad-code" || err?.code === "expired") {

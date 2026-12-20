@@ -86,6 +86,10 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
         throw new ApiError("expired", err.message, 404, err.body);
       throw err;
     });
+  const signedIn = (answer) => {
+    if (madeNow(answer)) counter().action("account_created");
+    return answer;
+  };
   return {
     start({ email, turnstile, newsletter }) {
       return call("account/start", {
@@ -93,6 +97,7 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
           email: String(email ?? "").trim(),
           turnstile,
           newsletter: newsletter === true,
+          intent: "existing",
         },
       });
     },
@@ -105,13 +110,14 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
         : {
             email: String(args.email ?? "").trim(),
             code: cleanCode(args.code),
+            intent: "existing",
           };
-      return expiring(call("account/verify", { body })).then((answer) => {
-        // the first sign-in of an address makes its account: counted, never whose
-        // (docs/ANALYTICS.md account_created)
-        if (madeNow(answer)) counter().action("account_created");
-        return answer;
-      });
+      return expiring(call("account/verify", { body })).then(signedIn);
+    },
+    create({ email, proof }) {
+      return expiring(call("account/create", { body: { email, proof } })).then(
+        signedIn,
+      );
     },
     // { cached: true }: the kept answer at once, asked again in the background, and
     // onFresh(account|null) hears a different one (src/net/read-cache.js)

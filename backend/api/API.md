@@ -605,23 +605,24 @@ pitches stack with the table is applied. The web shows nothing about accounts un
 `/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.js`). The Apple
 apps call none of them before 2.1.
 
-| Call                 | Method | Body or query                            | Answer                                                            |
-| -------------------- | ------ | ---------------------------------------- | ----------------------------------------------------------------- |
-| `account/start`      | POST   | `{ email, turnstile, newsletter }`       | `202 { sent: true }`                                              |
-| `account/link`       | GET    | `?t=<token>`                             | `200 { email }`                                                   |
-| `account/verify`     | POST   | `{ token }` or `{ email, code }`, `app?` | `200 { account, made }` and the cookie                            |
-| `account`            | GET    |                                          | `200 { account, here }`                                           |
-| `account/card`       | PUT    | `{ name, king, city }`                   | `200 { account }`                                                 |
-| `account/card-token` | POST   | (no body), or `{ pitch?, watch? }`       | `200 { card, expires }`                                           |
-| `account/use-here`   | POST   | (no body)                                | `200 { here: true }`                                              |
-| `account/newsletter` | PUT    | `{ on }`                                 | `200 { account }`                                                 |
-| `account/signout`    | POST   | `{ everywhere? }` (or no body)           | `204`, the cookie cleared                                         |
-| `account/tv`         | POST   | (no body)                                | `201 { code, poll, expires, every }`                              |
-| `account/tv/confirm` | POST   | `{ code }`                               | `200 { confirmed: true }`                                         |
-| `account/tv/poll`    | POST   | `{ code, poll }`                         | `200 { waiting: true }` or `200 { account, made }` and the cookie |
-| `account/export`     | GET    |                                          | `200`, everything kept, as JSON                                   |
-| `account`            | DELETE |                                          | `204`, the cookie cleared                                         |
-| `places`             | GET    | `?q=<text>`                              | `200 { places: [city] }`                                          |
+| Call                 | Method | Body or query                               | Answer                                                            |
+| -------------------- | ------ | ------------------------------------------- | ----------------------------------------------------------------- |
+| `account/start`      | POST   | `{ email, turnstile, newsletter, intent? }` | `202 { sent: true }`                                              |
+| `account/link`       | GET    | `?t=<token>`                                | `200 { email }`                                                   |
+| `account/verify`     | POST   | `{ token }` or `{ email, code }`, `app?`    | `200 { account, made }` and the cookie                            |
+| `account/create`     | POST   | `{ email, proof }`                          | `200 { account, made: true }` and the cookie                      |
+| `account`            | GET    |                                             | `200 { account, here }`                                           |
+| `account/card`       | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
+| `account/card-token` | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
+| `account/use-here`   | POST   | (no body)                                   | `200 { here: true }`                                              |
+| `account/newsletter` | PUT    | `{ on }`                                    | `200 { account }`                                                 |
+| `account/signout`    | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
+| `account/tv`         | POST   | (no body)                                   | `201 { code, poll, expires, every }`                              |
+| `account/tv/confirm` | POST   | `{ code }`                                  | `200 { confirmed: true }`                                         |
+| `account/tv/poll`    | POST   | `{ code, poll }`                            | `200 { waiting: true }` or `200 { account, made }` and the cookie |
+| `account/export`     | GET    |                                             | `200`, everything kept, as JSON                                   |
+| `account`            | DELETE |                                             | `204`, the cookie cleared                                         |
+| `places`             | GET    | `?q=<text>`                                 | `200 { places: [city] }`                                          |
 
 The calls for places, near me and Watch a pitch are below ("Pitch places", "Pitches near
 me", "Watch a pitch"); they are closed the same way.
@@ -672,12 +673,33 @@ as ..." before the tap, or `404 expired`. `account/verify` takes the token, or t
 address and the code. A wrong code is `400 bad-code`; the fifth wrong code ends the login
 (its link too), and after that it is `404 expired`. A used, replaced or old link or
 code is `404 expired`. Two tries of one login at the same moment: one signs in. The
-first sign-in of an address makes its account, and its answer says so: `made` is `true`
+first sign-in of an address on a client without an intent makes its account, and its answer says so: `made` is `true`
 for the sign-in that made the account and `false` for every later one (Throwing Wood
 2.1.2, for the clients' anonymous `account_created` count, docs/ANALYTICS.md; an added
 key, so a client that does not read it is unchanged). When the box was ticked the address goes
 on the Buttondown list then (a list that does not answer is logged; the sign-in still
 works and the box stays off). The answer sets the session cookie.
+
+### Finding an existing player
+
+The web sends `intent: "existing"` on `account/start`. Omit it for the original
+sign-in or sign-up behavior. Other intents are `400 bad-message`. The mail and
+the start reply are identical for all addresses. The login row binds this choice
+to both the code and the link, even when the link opens on another device.
+An optional `intent: "existing"` on `account/verify` refuses a replacement
+login with no such intent. Omitting it never overrides the stored choice.
+
+After proof of the email, a known player gets the normal session and `made: false`.
+For an unknown address, both ways of verifying spend the login and answer
+`409 no-player` with a one-use `proof`. There is no cookie, player, newsletter
+change or reward. The web offers BACK and CREATE PLAYER. Only the latter sends
+`account/create` with the same email and that proof. It spends the proof,
+claims the address and creates the account in one transaction, then follows
+the regular first sign-in path, including the original newsletter choice.
+A mismatch, replay, newer mail, expired login or competing address claim
+requires a fresh sign-in (`404 expired`). The proof is 32 random bytes, kept
+only as a digest on the login row, with the original expiry. Never put it in
+a URL or save it on the device. Creation shares the network verification limit.
 
 ### The session
 
@@ -769,7 +791,7 @@ the pitches it asked cards for, newest first, at most `usePitchesMax`, 8). Every
 Steam is a second sign-in for one existing Throwing Wood account. The desktop app
 uses the normal email code first. After the player chooses Link Steam, send
 `POST account/steam/link` with `{ account, ticket }`. The account ID must match
-the current email session, less than ten minutes old. Success returns
+the current session, with email verified less than ten minutes ago. Success returns
 `{ linked: true }`. Each side can have one binding. Conflicts leave both accounts
 unchanged. No games or balances are copied.
 
@@ -789,6 +811,15 @@ The table holds a one-way ID digest under `acct#<id>/steam` and the reverse
 Export includes `steamLinked` when linked. Deletion removes both sides. Sign out
 everywhere ends sessions on both clients. The link survives signing out.
 Review the privacy disclosure before enabling Steam in production.
+
+### Proposed sign-in extensions
+
+No Apple or Steam pairing routes are open yet. Apple sign-in will verify the
+provider on the server, look up the stable user identifier and offer explicit
+creation or linking for an unknown identity. An email match alone cannot link
+a player. Steam pairing will use a separate one-use code, phone approval with
+fresh account proof, then desktop confirmation with a new ticket for the same
+Steam user. A scan alone never grants a session. Neither path changes the TV slot.
 
 ### Signing in a TV
 
@@ -2032,7 +2063,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `active`                                               | `{ primary?, tv?, pitchside?, gen?, use?, useAt?, usePitches? }`: TV and Pitchside session keys (and a primary one from before 2026-12-19), null when revoked; `gen` the sign-out generation; `use`, `useAt` and `usePitches` the device in use ("The device in use")   |
 | `acct#<id>`           | `session#<hash>`                                       | `{ made, used, exp, tv?, pitchside?, slotted?, multi?, gen? }` (seconds): a session, by its token's hash; `multi` a phone's or browser's from 2026-12-19, valid while `gen` is the account's                                                                            |
 | `email#<hash>`        | `acct`                                                 | `{ id }`: which account an address signs in to                                                                                                                                                                                                                          |
-| `login#<hash>`        | `link`                                                 | `{ email, th, ch, newsletter, tries, exp }`: an address's login in flight, 15 minutes; `th` its token's hash, `ch` its code's                                                                                                                                           |
+| `login#<hash>`        | `link`                                                 | `{ email, th, ch, newsletter, tries, exp, intent? }` for 15 minutes, or `{ th, createVia, proofAt, newsletter, exp }` while waiting for CREATE PLAYER. `th` hashes the token or creation proof, `ch` the code                                                           |
 | `login#<hash>`        | `token`                                                | `{ eh, exp }`: a link's token, to its address's login                                                                                                                                                                                                                   |
 | `limit#<what>#<hash>` | `<window>`                                             | `{ n, exp }`: a limit's counter                                                                                                                                                                                                                                         |
 | `acct#<id>`           | `watch#<code>`                                         | `{ at, auto? }`: a pitch the account follows (`auto` when playing there added it, 2026-12-09 to 12-11: "Played on", not a follow)                                                                                                                                       |

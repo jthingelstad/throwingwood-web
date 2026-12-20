@@ -1,0 +1,62 @@
+// Both the code sheet and /signin/ arrive here only after email verification.
+// Keep the one-use proof in this view alone. Back always requires a fresh mail.
+import { useState } from "preact/hooks";
+import { accountWords } from "../net/account.js";
+import { element } from "./preact/bridge.js";
+
+function NewPlayer({ api, email, proof, onBack, onSignedIn }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function create() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const { account } = await api.create({ email, proof });
+      onSignedIn(account);
+    } catch (err) {
+      setError(err);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div data-test="new-player">
+      <h2 class="display">Create a player?</h2>
+      <p style={{ overflowWrap: "anywhere" }}>No player uses {email}.</p>
+      <p class="you-muted">
+        Already play? Go back and try the email you used before.
+      </p>
+      <p class="account-status" role="status">
+        {error ? accountWords(error) : ""}
+      </p>
+      <div class="card-foot">
+        <button
+          type="button"
+          class="btn quiet"
+          data-default
+          data-test="player-back"
+          disabled={busy}
+          onClick={onBack}
+        >
+          BACK
+        </button>
+        <button
+          type="button"
+          class="btn go"
+          data-test="player-create"
+          disabled={busy || error?.code === "expired"}
+          onClick={create}
+        >
+          CREATE PLAYER
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function offerPlayer(card, props) {
+  const { el } = element(NewPlayer, props);
+  card.replaceChildren(el);
+  el.querySelector("[data-default]").focus({ preventScroll: true });
+}

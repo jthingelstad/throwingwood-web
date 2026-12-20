@@ -2177,3 +2177,151 @@ test("Steam link is explicit, gated and single-owner under concurrent email sess
   );
   assert.ok(!JSON.stringify(s.lines).includes("7656119"));
 });
+
+for (const kind of ["memory", "dynamo"]) {
+  for (const via of ["link", "code"])
+    test(`${kind}: existing by ${via} only creates after a separate, one-use choice`, async () => {
+      const s = setup({ kind });
+      const email = "relay@privaterelay.appleid.com";
+      const started = await s.start({
+        email,
+        intent: "existing",
+        newsletter: true,
+      });
+      assert.deepEqual(started.json, { sent: true });
+      const { token, code } = s.lastMail();
+      const body = via === "link" ? { token } : { email, code };
+      const check = () => s.call("POST", "/account/verify", { body });
+      const pending = await check();
+      assert.equal(pending.status, 409);
+      assert.equal(pending.json.error, "no-player");
+      assert.equal(pending.cookie, null);
+      const { proof } = pending.json;
+      assert.match(proof, /^[A-Za-z0-9_-]{43}$/);
+      assert.deepEqual(s.list.calls, []);
+      assert.equal(product(s.lines, "account-verify").length, 0);
+      assert.equal((await check()).json.error, "expired");
+      assert.equal(
+        (await s.call("GET", "/account/link", { query: "t=" + token })).status,
+        404,
+      );
+      const create = (address = email, value = proof) =>
+        s.call("POST", "/account/create", {
+          body: { email: address, proof: value, newsletter: false },
+        });
+      assert.equal((await create(EMAIL)).json.error, "expired");
+      assert.equal((await create(email, token)).json.error, "expired");
+      const results = await Promise.all([create(), create()]);
+      assert.deepEqual(results.map((r) => r.status).sort(), [200, 404]);
+      const made = results.find((r) => r.status === 200);
+      assert.equal(made.json.made, true);
+      assert.ok(made.cookie);
+      assert.equal(made.json.account.email, email);
+      assert.equal(made.json.account.newsletter, true);
+      assert.deepEqual(s.list.calls, [["subscribe", email]]);
+      assert.equal(
+        product(s.lines, "account-verify").filter((l) => l.created).length,
+        1,
+      );
+      assert.ok(!JSON.stringify(s.lines).includes(proof));
+      assert.equal((await create()).json.error, "expired");
+      await s.start({ email, intent: "existing" });
+      const again = await s.call("POST", "/account/verify", {
+        body: { email, code: s.lastMail().code, intent: "existing" },
+      });
+      assert.deepEqual(again.json, { account: made.json.account, made: false });
+    });
+
+  test(`${kind}: a pending creation expires, is replaced by a new mail and never signs into a competing account`, async () => {
+    const s = setup({ kind });
+    assert.equal((await s.start({ intent: "missing" })).status, 400);
+    const ask = async () => {
+      await s.start({ intent: "existing" });
+      const response = await s.call("POST", "/account/verify", {
+        body: { token: s.lastMail().token },
+      });
+      assert.equal(response.json.error, "no-player");
+      return response.json.proof;
+    };
+    const create = (proof) =>
+      s.call("POST", "/account/create", { body: { email: EMAIL, proof } });
+    const first = await ask();
+    s.advance(ACCOUNT_LIMITS.loginTtl * 1000);
+    assert.equal((await create(first)).json.error, "expired");
+    const second = await ask();
+    await s.start();
+    assert.equal((await create(second)).json.error, "expired");
+    const body = { email: EMAIL, code: s.lastMail().code };
+    assert.equal(
+      (
+        await s.call("POST", "/account/verify", {
+          body: { ...body, intent: "existing" },
+        })
+      ).json.error,
+      "expired",
+    );
+    const legacy = await s.call("POST", "/account/verify", { body });
+    assert.equal(legacy.json.made, true);
+    assert.equal((await create(second)).cookie, null);
+    assert.equal(
+      (await s.signIn()).res.json.account.id,
+      legacy.json.account.id,
+    );
+  });
+
+  test(`${kind}: a Steam player is found by the verified relay address without making a second player`, async () => {
+    const s = setup({ kind, verifySteam: async () => "76561190000000001" });
+    const email = "relay@privaterelay.appleid.com";
+    const { cookie, res } = await s.signIn(email);
+    const id = res.json.account.id;
+    const linked = await s.call("POST", "/account/steam/link", {
+      app: true,
+      cookie,
+      body: { account: id, ticket: "aa".repeat(32) },
+    });
+    assert.equal(linked.status, 200);
+    await s.start({ intent: "existing" });
+    const unknown = await s.call("POST", "/account/verify", {
+      body: { token: s.lastMail().token, create: true },
+    });
+    assert.equal(unknown.json.error, "no-player");
+    assert.equal(unknown.cookie, null);
+    await s.start({ email, intent: "existing" });
+    const back = await s.call("POST", "/account/verify", {
+      body: { token: s.lastMail().token },
+    });
+    const steam = await s.call("POST", "/account/steam", {
+      app: true,
+      body: { ticket: "bb".repeat(32) },
+    });
+    for (const login of [back, steam]) {
+      assert.equal(login.json.account.id, id);
+      assert.equal(login.json.made, false);
+    }
+    assert.equal(
+      product(s.lines, "account-verify").filter((l) => l.created).length,
+      1,
+    );
+  });
+}
+
+test("waiting to create a player cannot extend fresh email proof for linking", async () => {
+  const s = setup({ verifySteam: async () => "76561190000000001" });
+  await s.start({ intent: "existing" });
+  const { proof } = (
+    await s.call("POST", "/account/verify", {
+      body: { token: s.lastMail().token },
+    })
+  ).json;
+  s.advance(600000);
+  const made = await s.call("POST", "/account/create", {
+    body: { email: EMAIL, proof },
+  });
+  assert.equal(made.status, 200);
+  const link = await s.call("POST", "/account/steam/link", {
+    app: true,
+    cookie: s.cookieOf(made),
+    body: { account: made.json.account.id, ticket: "aa".repeat(32) },
+  });
+  assert.equal(link.json.error, "email-required");
+});

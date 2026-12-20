@@ -16,7 +16,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import { chromium } from "playwright";
-import { serve, open, SOCIAL_OFF } from "./browser.mjs";
+import {
+  serve,
+  open,
+  SOCIAL_OFF,
+  VIEWPORTS,
+  signedOutAsk,
+} from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
 try {
@@ -232,6 +239,7 @@ browserTest(
       (c) => c.key === "POST /api/account/start",
     );
     assert.deepEqual(start.body, {
+      intent: "existing",
       email: EMAIL,
       turnstile: "XXXX.DUMMY.TOKEN.XXXX",
       newsletter: false,
@@ -599,5 +607,81 @@ browserTest(
     );
     assert.deepEqual(page.errors, []);
     await ctx.close();
+  },
+);
+
+browserTest(
+  "an unfamiliar email offers a way back after the code and the mail link",
+  async (t) => {
+    const local = await startPitchServer({ badges: true });
+    t.after(() => local.close());
+    const site = await serve({ api: local.httpUrl });
+    t.after(() => site.close());
+    for (const via of ["code", "link"]) {
+      const ctx = await site.browser.newContext(
+        via === "link" ? VIEWPORTS.portrait : VIEWPORTS.desktop,
+      );
+      // The mail page goes home without a pitchserver query. Use this
+      // test's pitch server for the home page's open-pitches count.
+      await ctx.route("http://127.0.0.1:8797/open", (route) =>
+        route.continue({ url: local.httpUrl + "/open" }),
+      );
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {
+        if (m.type() !== "error" || signedOutAsk(m)) return;
+        if (
+          m.location().url.endsWith("/api/account/verify") &&
+          m.text().includes("409")
+        )
+          return;
+        errors.push(m.location().url + " " + m.text());
+      });
+      await fakeCloudflare(page);
+      const email = via === "code" ? EMAIL : "other@example.com";
+      for (const back of [true, false]) {
+        await page.goto(site.base + "/play/?social=accounts&nohowto=1");
+        await page.click("[data-test=home-signin]");
+        await page.fill("[data-test=signin-email]", email);
+        await page.click("[data-test=signin-send]");
+        await page.waitForSelector("[data-test=signin-code]");
+        const mail = local.mails.at(-1);
+        assert.equal(mail.to, email);
+        if (via === "link") {
+          const token = /#t=([A-Za-z0-9_-]+)/.exec(mail.text)[1];
+          await page.goto(site.base + "/signin/?social=accounts#t=" + token);
+          await page.click("[data-test=signin-page-go]");
+        } else {
+          const code = /code: (\d{3} \d{3})/.exec(mail.text)[1];
+          await page.fill("[data-test=signin-code]", code);
+          await page.click("[data-test=signin-verify]");
+        }
+        const choice = page.locator("[data-test=new-player]");
+        await choice.waitFor();
+        assert.ok((await choice.textContent()).includes(email));
+        assert.equal(
+          (await ctx.cookies()).some((c) => c.name === "tw_session"),
+          false,
+        );
+        if (back) {
+          await page.click("[data-test=player-back]");
+          if (via === "link")
+            await page.waitForURL((u) => !u.pathname.startsWith("/signin/"));
+          else await page.waitForSelector("[data-test=signin-email]");
+          assert.equal(
+            (await ctx.cookies()).some((c) => c.name === "tw_session"),
+            false,
+          );
+        } else {
+          await page.click("[data-test=player-create]");
+          await page.waitForSelector("[data-test=card-editor]");
+          const me = await page.request.get(site.base + "/api/account");
+          assert.equal((await me.json()).account.email, email);
+        }
+      }
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    }
   },
 );

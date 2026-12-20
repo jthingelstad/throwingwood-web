@@ -141,6 +141,7 @@ test("each call is the contract's route and method, with the cookie", async () =
     { sent: true },
   );
   assert.deepEqual(calls.at(-1).body, {
+    intent: "existing",
     email: "player@example.com",
     turnstile: "tok",
     newsletter: false,
@@ -151,6 +152,7 @@ test("each call is the contract's route and method, with the cookie", async () =
   assert.deepEqual(calls.at(-1).body, { token: "t".repeat(20) });
   await api.verify({ email: "player@example.com", code: "123 456" });
   assert.deepEqual(calls.at(-1).body, {
+    intent: "existing",
     email: "player@example.com",
     code: "123456",
   });
