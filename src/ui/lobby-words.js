@@ -137,6 +137,7 @@ export const LOBBY_TEXT = {
     raising: "Raising",
     wind: "Wind",
     togo: "Throw for first",
+    stacking: "Kubb Stacking",
   },
   values: {
     opening: { "2-4-6": "2-4-6", six: "6 batons" },
@@ -151,6 +152,11 @@ export const LOBBY_TEXT = {
       on: "A throw at the king picks who goes first.",
       off: "Team A throws first.",
     },
+    // Jamie's words for the setting (2026-12-20)
+    stacking: {
+      on: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
+      off: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
+    },
   },
   // the "This game" line: "2 v 2 · 2-4-6 · wind off"
   line: {
@@ -158,6 +164,7 @@ export const LOBBY_TEXT = {
     raising: { hand: null, auto: "raise auto" },
     wind: (v) => `wind ${optionLabel("wind", v).toLowerCase()}`,
     togo: { on: "throw for first" },
+    stacking: { on: "kubb stacking" },
   },
 };
 const L = LOBBY_TEXT;
@@ -254,6 +261,7 @@ export function gameLine(options, { sides = null } = {}) {
     W.raising[options.raising] ?? null,
     options.wind ? W.wind(options.wind) : null,
     W.togo[options.togo] ?? null,
+    W.stacking[options.stacking] ?? null,
   ]
     .filter(Boolean)
     .join(" · ");

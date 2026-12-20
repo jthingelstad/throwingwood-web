@@ -70,12 +70,16 @@ const OPTION_LABEL = {
   raising: "Raise kubbs",
   wind: "Wind",
   togo: "Throw for first",
+  stacking: "Kubb Stacking",
 };
 const OPTION_NOTE = {
   opening: "The first team throws 2 batons, the next 4, then 6 each.",
   togo: "A throw at the king picks who goes first.",
+  // Jamie's words for the setting (2026-12-20)
+  stacking:
+    "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
 };
-const OPTION_KEYS = ["opening", "raising", "wind", "togo"];
+const OPTION_KEYS = ["opening", "raising", "wind", "togo", "stacking"];
 // The engine's togo row says on/off; the board says On / Off
 const word = (choices, v) => choices?.find(([c]) => c === v)?.[1] ?? v;
 
