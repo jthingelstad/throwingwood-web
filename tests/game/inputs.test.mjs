@@ -104,8 +104,8 @@ test("positions keep their own legends", () => {
       [a, b, y],
     );
   }
-  assert.equal(menuKeys.PageUp, "next");
-  assert.equal(menuKeys.PageDown, "previous");
+  assert.equal(menuKeys.PageUp, "previous");
+  assert.equal(menuKeys.PageDown, "next");
 });
 
 test("a late poll cannot move an on-time Hard release off the mark", () => {
