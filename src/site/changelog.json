@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.33",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "When you drill a kubb, the yellow spot is where it first lands, not where it ends up after it rolls. The throw's path is drawn as dots, so the spot and the path no longer look alike."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.32",
     "date": "2026-12-20",
     "engine": "3.3.0",
