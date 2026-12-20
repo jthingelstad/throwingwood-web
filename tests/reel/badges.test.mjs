@@ -93,7 +93,9 @@ test("a match's last snapshot gives the facts its whole replay gives", async () 
     facts: { final: { engine: ENGINE, snap }, date, where: "device" },
   });
   assert.equal(fast.ok, true, fast.why);
-  const drop = ({ behind: _b, ...rest }) => rest;
+  // what only playing the match shows: how far behind a side fell, and its tight drills
+  // (the inkast as the batons begin); no pay reads either, and the check plays it all
+  const drop = ({ behind: _b, tightDrills: _t, ...rest }) => rest;
   assert.deepEqual(drop(fast.match), drop(full.match));
   assert.deepEqual(fast.seats.map(drop), full.seats.map(drop));
   // a match not over, an engine not carried, a snapshot that is not one
