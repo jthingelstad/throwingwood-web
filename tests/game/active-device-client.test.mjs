@@ -132,6 +132,25 @@ browserTest(
     await b.page.waitForSelector("[data-test=join-elsewhere]", {
       timeout: 30000,
     });
+    // a refusal slower than the card wait (Codex on #556): joined as a guest meanwhile,
+    // then told, and the guest connection closed
+    await b.page.route("**/api/account/card-token", async (route) => {
+      await new Promise((done) => setTimeout(done, 4500));
+      await route.continue();
+    });
+    await b.page.goto(url);
+    await b.page.waitForFunction(
+      () => window.__kubb?.pitch?.state().status === "open",
+      null,
+      { timeout: 30000 },
+    );
+    await b.page.waitForSelector("[data-test=join-elsewhere]", {
+      timeout: 15000,
+    });
+    assert.equal(
+      await b.page.evaluate(() => window.__kubb?.pitch?.state().status),
+      "closed",
+    );
     assert.deepEqual(a.page.errors, []);
     assert.deepEqual(b.page.errors, []);
     await a.ctx.close();

@@ -103,6 +103,7 @@ export const ACCOUNT_LIMITS = Object.freeze({
   // act takes it without asking (a card is renewed about hourly while on a pitch)
   useIdle: 75 * 60,
   usesPerAccountHour: 60, // USE HERE taps one account makes an hour
+  usePitchesMax: 8, // pitches a release goes to when the account moves
 });
 
 // The header a client sends on its signed-in calls to say it knows the device in use
@@ -280,7 +281,7 @@ export const SLOTS = Object.freeze(["primary", "tv", "pitchside"]);
 // the device in use on the account's `active` row (API.md "The device in use"): its
 // session key, when it last acted on a pitch (seconds) and that pitch's code. Its move
 // number, `useN`, stays.
-const USE_FIELDS = ["use", "useAt", "usePitch"];
+const USE_FIELDS = ["use", "useAt", "usePitches"];
 const slotOf = (row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
@@ -569,6 +570,12 @@ export function createAccounts({
   // Answers the account's move number (`useN`, one more each time the account moves to
   // another device), which this device's cards carry as `u`: a pitch told of a move
   // refuses the earlier device's cards with a lower one.
+  // the pitches the device in use took cards for, newest first, at most usePitchesMax
+  function withPitch(list, pitch) {
+    const old = Array.isArray(list) ? list.filter((p) => p !== pitch) : [];
+    return [pitch, ...old].slice(0, limits.usePitchesMax);
+  }
+
   async function takeUse(
     req,
     s,
@@ -586,7 +593,7 @@ export function createAccounts({
       const kept = await store.edit(
         pk,
         "active",
-        { set: { useAt: t, usePitch: pitch } },
+        { set: { useAt: t, usePitches: withPitch(active?.usePitches, pitch) } },
         { equals: { use: s.sk } },
       );
       if (kept) return n;
@@ -609,9 +616,9 @@ export function createAccounts({
           use: s.sk,
           useAt: t,
           useN: n + 1,
-          ...(pitch ? { usePitch: pitch } : {}),
+          ...(pitch ? { usePitches: [pitch] } : {}),
         },
-        ...(pitch ? {} : { unset: ["usePitch"] }),
+        ...(pitch ? {} : { unset: ["usePitches"] }),
       },
       holder ? { equals: { use: holder } } : { missing: ["use"] },
     );
@@ -630,13 +637,21 @@ export function createAccounts({
     const was = r.old;
     if (was?.use && was.use !== s.sk) {
       did("use-taken", { force });
-      if (typeof was.usePitch === "string" && release)
-        await release({
-          pitch: was.usePitch,
-          acct: s.id,
-          d: deviceMark(was.use),
-          u: n + 1,
-        });
+      // every pitch it took a card for lately: a tab on each may still be playing
+      const pitches = Array.isArray(was.usePitches) ? was.usePitches : [];
+      if (release)
+        await Promise.all(
+          pitches
+            .filter((p) => typeof p === "string" && PITCH_CODE.test(p))
+            .map((p) =>
+              release({
+                pitch: p,
+                acct: s.id,
+                d: deviceMark(was.use),
+                u: n + 1,
+              }),
+            ),
+        );
     }
     return n + 1;
   }

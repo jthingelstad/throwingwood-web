@@ -2041,10 +2041,12 @@ function onRelease(cx, { acct, d, u }) {
   const { st, now } = cx;
   if (typeof acct !== "string" || typeof d !== "string") return;
   if (!Number.isSafeInteger(u)) return;
-  st.released = st.released.filter(
-    (r) => !(r.acct === acct && r.d === d) && now < r.at + CARD.ttl * 1000,
-  );
-  st.released.push({ acct, d, u, at: now });
+  const live = (r) => now < r.at + CARD.ttl * 1000;
+  const same = (r) => r.acct === acct && r.d === d;
+  // releases can arrive out of order: the highest move number stands
+  const top = st.released.find((r) => same(r) && live(r) && r.u > u);
+  st.released = st.released.filter((r) => !same(r) && live(r));
+  st.released.push({ acct, d, u: top ? top.u : u, at: now });
   if (st.released.length > st.opts.limits.releasedMax) st.released.shift();
   cx.dirty.pitch = true;
   for (const [id, m] of st.members) {

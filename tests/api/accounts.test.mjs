@@ -1860,6 +1860,8 @@ for (const kind of ["memory", "dynamo"]) {
         .json.here;
     // the first act holds the account
     assert.equal((await token(a, { pitch: "k7mpq2rstw" })).status, 200);
+    // a second tab on another pitch: both are told when the account moves (Codex on #556)
+    assert.equal((await token(a, { pitch: "m3nq8rstwx" })).status, 200);
     assert.equal(await here(a), true);
     assert.equal(await here(b), false);
     // the other device: refused an act, never a read
@@ -1885,8 +1887,12 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(use.status, 200);
     assert.deepEqual(use.json, { here: true });
     const sk = (await s.store.query(`acct#${id}`, "session#")).map((r) => r.sk);
-    assert.equal(released.length, 1);
-    assert.equal(released[0].pitch, "k7mpq2rstw");
+    assert.equal(released.length, 2);
+    assert.deepEqual(released.map((r) => r.pitch).sort(), [
+      "k7mpq2rstw",
+      "m3nq8rstwx",
+    ]);
+    assert.equal(released[1].d, released[0].d);
     assert.equal(released[0].acct, id);
     assert.ok(sk.map(deviceMark).includes(released[0].d));
     assert.equal(
@@ -1902,7 +1908,7 @@ for (const kind of ["memory", "dynamo"]) {
       cookie: a.cookie,
       headers: knows,
     });
-    assert.equal(released.length, 1);
+    assert.equal(released.length, 2);
     assert.equal((await token(a)).status, 200);
   });
 

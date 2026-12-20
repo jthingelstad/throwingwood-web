@@ -119,6 +119,21 @@ test("a player's join with a card made before the release is refused; a newer on
   assert.equal(h.join("g", "guest", { rev: 3 }).t, "joined");
 });
 
+test("releases that arrive out of order keep the highest move number (Codex on #556)", () => {
+  const h = pitch();
+  h.join("a", "anna", { rev: 3 });
+  release(h, OLD, 4, 10_000);
+  release(h, OLD, 2, 1_000);
+  assert.equal(h.state.released.find((r) => r.d === OLD).u, 4);
+  const refused = h.join("web", "web", { rev: 3, card: card(OLD, 3) });
+  assert.equal(refused.t, "error");
+  assert.equal(refused.code, "elsewhere");
+  assert.equal(
+    h.join("web2", "web", { rev: 3, card: card(OLD, 4) }).t,
+    "joined",
+  );
+});
+
 test("an observer of the released device watches on without the card", () => {
   const h = pitch();
   h.join("a", "anna", { rev: 3 });

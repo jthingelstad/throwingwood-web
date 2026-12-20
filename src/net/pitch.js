@@ -556,7 +556,7 @@ export class Pitch {
       if (!cardName)
         this.cardKeep.ensure().then(
           (t) => this.cardCame(t),
-          () => {},
+          () => this.cardCame(null),
         );
       // a profile made, saved or signed out of in Settings while here (Codex on #395):
       // a new card, and the lobby's and welcome's name with it
@@ -1185,6 +1185,18 @@ export class Pitch {
   // the pitch joined again with it, so the others see the card and its games carry the
   // account.
   cardCame(token) {
+    // refused after the wait because another device is in use (Codex on #556): the
+    // guest joined meanwhile does not play on, the player is told, with USE HERE
+    if (
+      !token &&
+      !this.observe &&
+      this.cardKeep?.elsewhere?.() &&
+      !this.wentOn
+    ) {
+      this.room?.close();
+      this.joinFailed(new PitchError("elsewhere", ""));
+      return;
+    }
     const n = cardPayload(token)?.name ?? null;
     if (!n || n === this.cardName || this.wentOn) return;
     this.setCardName(n);

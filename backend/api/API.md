@@ -719,8 +719,8 @@ SIMULTANEOUSLY, with tvOS being an exception to that. But I shouldn't get logged
 other devices. I just can't be actively using more than one at a time."
 
 One phone's or browser's session holds the account at a time: the `active` row's `use`
-(its session key), `useAt` (when it last acted on a pitch, seconds) and `usePitch` (that
-pitch's code). Every device stays signed in; only acting is held.
+(its session key), `useAt` (when it last acted on a pitch, seconds) and `usePitches` (the codes of
+the pitches it asked cards for, newest first, at most `usePitchesMax`, 8). Every device stays signed in; only acting is held.
 
 - **Acts**: `account/card-token` (a card is what joins and sits on a pitch, plays a match
   as a signed-in player and sends emotes there) and `account/emotes/buy` (chips spent).
@@ -739,10 +739,11 @@ pitch's code). Every device stays signed in; only acting is held.
   `useIdle`, so the earlier device cannot take it straight back without USE HERE.
 - **Where it was playing.** `account/card-token` takes an optional `{ pitch }`, the code of
   the pitch the card is for, and `{ watch: true }` for a watcher's card. A card for a pitch
-  refreshes `useAt` and sets `usePitch`; a card without one (renewed off a pitch) changes
+  refreshes `useAt` and puts the pitch first in `usePitches`; a card without one (renewed off a pitch) changes
   nothing. A watcher's card is refused while another device is in use and never takes the
   account (watching is a read; without a card the device watches as a guest). When the
-  account moves, the pitch the earlier device last asked a card for is told (PROTOCOL.md
+  account moves, every pitch in the earlier device's `usePitches` is told (a tab on each
+  may still be playing) (PROTOCOL.md
   section 5 "release": the pitch server's signed POST `/release`, from the client function
   with the card key, at most 2.5 seconds, never failing the call): that device's players
   there get `elsewhere` and are closed, staying away members, so a seat in a running match
@@ -1996,7 +1997,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | --------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `acct#<id>`           | `email`                                                | `{ email, newsletter, listed, created }`: the address, the newsletter's box, whether this account put it on the list                                                                                                                                                    |
 | `acct#<id>`           | `card`                                                 | `{ name, king, city, country, point, changed }`                                                                                                                                                                                                                         |
-| `acct#<id>`           | `active`                                               | `{ primary?, tv?, pitchside?, gen?, use?, useAt?, usePitch? }`: TV and Pitchside session keys (and a primary one from before 2026-12-19), null when revoked; `gen` the sign-out generation; `use`, `useAt` and `usePitch` the device in use ("The device in use")       |
+| `acct#<id>`           | `active`                                               | `{ primary?, tv?, pitchside?, gen?, use?, useAt?, usePitches? }`: TV and Pitchside session keys (and a primary one from before 2026-12-19), null when revoked; `gen` the sign-out generation; `use`, `useAt` and `usePitches` the device in use ("The device in use")   |
 | `acct#<id>`           | `session#<hash>`                                       | `{ made, used, exp, tv?, pitchside?, slotted?, multi?, gen? }` (seconds): a session, by its token's hash; `multi` a phone's or browser's from 2026-12-19, valid while `gen` is the account's                                                                            |
 | `email#<hash>`        | `acct`                                                 | `{ id }`: which account an address signs in to                                                                                                                                                                                                                          |
 | `login#<hash>`        | `link`                                                 | `{ email, th, ch, newsletter, tries, exp }`: an address's login in flight, 15 minutes; `th` its token's hash, `ch` its code's                                                                                                                                           |
