@@ -26,6 +26,8 @@ test("the contract's api names are the api's", async () => {
   const { frontOf } = await import("../../backend/api/product.mjs");
   const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
   assert.deepEqual(words.api.fronts, [...API_FRONTS]);
+  const { ERROR_OSES } = await import("../../src/net/errors.js");
+  assert.deepEqual(words.api.errorOses, [...ERROR_OSES]);
   for (const f of API_FRONTS) assert.equal(frontOf(f), f, f);
   assert.equal(frontOf("playdate"), "other");
   const api = readFileSync("backend/api/API.md", "utf8");

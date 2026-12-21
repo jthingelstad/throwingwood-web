@@ -3276,7 +3276,7 @@
     {
       "id": "report-error-steam",
       "route": "POST /report",
-      "about": "An error report from a Steam desktop build, as it sends one: its client is its os.",
+      "about": "An error report from a Steam desktop build, as it sends one: client steam, the computer's own os.",
       "request": {
         "method": "POST",
         "path": "/api/report",
@@ -3294,7 +3294,7 @@
             "engine": "3.3.0",
             "client": "steam",
             "mode": "solo",
-            "os": "steam"
+            "os": "windows"
           }
         }
       },
