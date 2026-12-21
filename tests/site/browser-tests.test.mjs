@@ -70,4 +70,10 @@ test("CI plays the smoke on a pull request and the whole suite on main", () => {
   assert.match(suite, /schedule:/);
   assert.match(suite, /playwright install/);
   assert.doesNotMatch(suite, /pull_request/);
+  // a push cancels only an older push's run, never the nightly or one by hand
+  assert.match(suite, /group: kubb-browser-suite-.*github\.event_name/);
+  assert.match(
+    suite,
+    /cancel-in-progress: \$\{\{ github\.event_name == 'push' \}\}/,
+  );
 });
