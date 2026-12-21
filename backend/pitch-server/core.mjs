@@ -27,6 +27,7 @@ export { matchView };
 import { NAMES, typedOutline } from "./names.mjs";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
+import { VARIANT_ID } from "./variants.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -170,6 +171,10 @@ export const LIMITS = Object.freeze({
   // ... and a running match none of whose people has been on for 10 minutes is ended,
   // the pitch back in its lobby, so whoever is on can play (it waited for them before).
   abandonMs: 10 * 60 * 1000,
+  // A game mode's match (the api's record says `variant`; PROTOCOL.md section 4e) is
+  // played over days: it waits a week for its people, who take it up again from any of
+  // their devices.
+  variantAbandonMs: 7 * 24 * 3600 * 1000,
   // A Quick Pitch (Throwing Wood 3.0: the api's pitch record says `quick`) ends 24 hours
   // after the last person leaves it, not 30 days; its games are kept (the api's).
   quickIdleMs: 24 * 3600 * 1000,
@@ -1055,7 +1060,7 @@ function abandonIfDue(cx) {
   const { st, now } = cx;
   const since = matchAwaySince(st);
   if (since === null) return;
-  if (now - since < st.opts.limits.abandonMs && !houseMatchLeft(st)) return;
+  if (now - since < abandonOf(st) && !houseMatchLeft(st)) return;
   const M = st.match;
   // it keeps no replay: its emotes are counted in the tally
   foldEmotes(cx);
@@ -1541,6 +1546,7 @@ function onJoin(cx, conn, c, msg) {
   const role = msg.role ?? "player";
   if (!ROLES.includes(role))
     throw new PitchError("bad-message", "`role` is player or observer.");
+  checkVariant(st, msg, rev, now);
   // A pitch that has faded (PROTOCOL.md "The pitch record"): pulled up, 90 days with no
   // game, or a Quick Pitch that ended. Revision 2 cannot say so: no-pitch, as a code
   // nobody has used.
@@ -1551,9 +1557,21 @@ function onJoin(cx, conn, c, msg) {
       });
     throw new PitchError("no-pitch", "There is no such pitch.");
   }
-  const id = msg.member;
+  let id = msg.member;
   if (typeof id !== "string" || !MEMBER_ID.test(id))
     throw new PitchError("bad-member", "That is not a member id.");
+  // A device no longer in use (server 42, section 5 "release"): a player's join with a
+  // card the api made before another device took the account is refused, with what to
+  // do; an observer's card is not taken (it watches as a guest).
+  const joinCard =
+    rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null
+      ? readCard(msg.card, st.opts.cardKey, now).card
+      : null;
+  const stale = joinCard ? releasedCard(st, joinCard, now) : false;
+  // a mode's match taken up on another device: this join is its account's seat there
+  const seat =
+    role === "player" && !stale ? seatHeldBy(st, joinCard?.acct) : null;
+  if (seat) id = seat;
   if (c.member && c.member !== id)
     throw new PitchError(
       "already-joined",
@@ -1585,13 +1603,14 @@ function onJoin(cx, conn, c, msg) {
   // Every member has a key and is joined only with it: the member id is not a
   // credential. So is a member that left or gave up its place (`retired`).
   const kept = m ? m.key : (st.retired.find(([r]) => r === id)?.[1] ?? null);
-  if (kept !== null && !sameKey(msg.key, kept))
+  // (the signed card stands for the key of its own account's seat)
+  if (!seat && kept !== null && !sameKey(msg.key, kept))
     throw new PitchError(
       "bad-key",
       "That member is on this pitch with a key, and this is not it.",
     );
   // A key forgotten (its member left long ago) does not free a seat for someone else.
-  if (kept === null && placedIds(st).has(id))
+  if (!seat && kept === null && placedIds(st).has(id))
     throw new PitchError(
       "bad-key",
       "That member is on this pitch with a key, and this is not it.",
@@ -1612,18 +1631,10 @@ function onJoin(cx, conn, c, msg) {
     );
   // The PIN (PROTOCOL.md section 4c): a new member's join carries it; one already on the
   // pitch is never asked again. A revision 2 client cannot ask for one: update.
-  if (!m && hasPin(st)) checkPin(cx, conn, c, msg, rev);
+  if (!m && !seat && hasPin(st)) checkPin(cx, conn, c, msg, rev);
   // checked once the card is read (typedOf), below
   const me = mergeMe(m ? m.me : {}, msg.me, L, undefined);
 
-  // A device no longer in use (server 42, section 5 "release"): a player's join with a
-  // card the api made before another device took the account is refused, with what to
-  // do; an observer's card is not taken (it watches as a guest).
-  const joinCard =
-    rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null
-      ? readCard(msg.card, st.opts.cardKey, now).card
-      : null;
-  const stale = joinCard ? releasedCard(st, joinCard, now) : false;
   if (stale && role === "player") throw new PitchError("elsewhere", ELSEWHERE);
 
   // Your other device (PROTOCOL.md section 3b): the account's own away members, found
@@ -1845,7 +1856,7 @@ function onJoin(cx, conn, c, msg) {
           : null),
       by: id,
     });
-  if (st.opts.watchPush && arrived && !running(st)) {
+  if (st.opts.watchPush && arrived && !running(st) && !variantOf(st)) {
     // the signed-in players among them (their cards, section 3b), so the api pushes
     // none of the watchers already here; never a member id
     let people = 0;
@@ -2364,6 +2375,10 @@ export function cleanRecord(r) {
       HEX64.test(r.pin.hash ?? "")
         ? { salt: r.pin.salt, hash: r.pin.hash }
         : null,
+    // a game mode's pitch (section 4e); absent for Kubb
+    ...(typeof r.variant === "string" && VARIANT_ID.test(r.variant)
+      ? { variant: r.variant }
+      : {}),
   };
 }
 
@@ -2381,6 +2396,64 @@ export const recordFaded = (st) =>
 // How long the pitch is kept with nobody on it.
 const idleOf = (st) =>
   st.record?.quick ? st.opts.limits.quickIdleMs : st.opts.limits.idleMs;
+
+// ---------- a game mode's pitch (PROTOCOL.md section 4e) ----------
+
+// The mode this pitch plays, as the api's record says, or null for Kubb.
+const variantOf = (st) => (st.opts.house ? null : (st.record?.variant ?? null));
+
+// How long a running match waits with none of its people on.
+const abandonOf = (st) =>
+  variantOf(st) ? st.opts.limits.variantAbandonMs : st.opts.limits.abandonMs;
+
+const VARIANT_WHY = Object.freeze({
+  card: "This pitch plays a game mode. Sign in to play or watch it.",
+  account:
+    "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.",
+  other: "This pitch plays another game mode.",
+});
+
+// Who may join a mode's pitch, to play or to watch. A join that names no mode comes from
+// a client that has none (every app before them, whatever its card says): it is answered
+// as at a code nobody has used, which each of them already shows. One that does needs a
+// card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
+// nothing, and one of readCard's (`expired`) a new card.
+function checkVariant(st, msg, rev, now) {
+  const variant = variantOf(st);
+  if (!variant) return;
+  if (rev < CARD_REVISION || typeof msg.variant !== "string")
+    throw new PitchError("no-pitch", "There is no such pitch.");
+  const r =
+    msg.card === undefined || msg.card === null
+      ? { why: "card" }
+      : readCard(msg.card, st.opts.cardKey, now);
+  let why = null;
+  if (msg.variant !== variant) why = "other";
+  else if (!r.card) why = r.why;
+  else if (!r.card.m?.includes(variant)) why = "account";
+  if (why)
+    throw new PitchError("variant", VARIANT_WHY[why] ?? VARIANT_WHY.card, {
+      why,
+      variant,
+    });
+}
+
+// The member id an account's seat in a mode's running match is played by, or null: a
+// player whose signed card is that account's takes the seat up from any device, as that
+// member. The accounts are the cards' as the match started.
+function seatHeldBy(st, acct) {
+  if (!variantOf(st) || !running(st) || !acct) return null;
+  const { accounts, badge } = st.match;
+  const playing = matchPlayers(st);
+  for (const side of SIDES) {
+    const list = accounts?.[side] ?? [];
+    for (let i = 0; i < list.length; i++) {
+      const id = list[i] === acct ? badge?.seatIds?.[side]?.[i] : null;
+      if (id && playing?.has(id)) return id;
+    }
+  }
+  return null;
+}
 
 // The record read. The PIN is a 3.0 pitch's from its making: the record's hash, or none.
 function onRecord(cx, record) {
@@ -2457,6 +2530,7 @@ export function recordLobby(doc, record) {
       match: null,
       ...(record.name ? { pitchName: record.name } : {}),
       ...(record.tag ? { pitchTag: record.tag } : {}),
+      ...(record.variant ? { variant: record.variant } : {}),
     };
   const out = { ...doc };
   let changed = false;
@@ -2483,6 +2557,10 @@ export function recordLobby(doc, record) {
   // the pitch's tag, the engine's `pitchTag` (its setPitch writes it once; 3.0.2)
   if (record.tag && out.pitchTag !== record.tag) {
     out.pitchTag = record.tag;
+    changed = true;
+  }
+  if (record.variant && out.variant !== record.variant) {
+    out.variant = record.variant;
     changed = true;
   }
   return changed ? out : null;
@@ -2523,6 +2601,8 @@ export function recordProblem(record, prev, next, rev = CARD_REVISION) {
     next.pitchTag !== record.tag
   )
     return "tag";
+  // a game mode's pitch keeps its mode (section 4e)
+  if (record.variant && next.variant !== record.variant) return "variant";
   if (
     typeof record.open === "boolean" &&
     next.open !== record.open &&
@@ -3074,6 +3154,9 @@ function onAct(cx, conn, who, msg) {
 
 function queuePush(cx, k, topic, body) {
   const st = cx.st;
+  // every push of a mode's pitch says so, for the api to keep it apart from Kubb's
+  const variant = variantOf(st);
+  if (variant) body = { ...body, variant };
   const entry = { k, topic, body, bytes: jsonBytes(body) };
   if (!withinPushBudget(cx, entry)) return;
   const had = st.outbox.get(k);
@@ -3511,7 +3594,8 @@ const isScore = (x) =>
 //
 // Counts, state, level and score: never a name or a member id.
 export function listingEntry(st) {
-  const o = st.open;
+  // a mode's pitch is on no open list, whatever its lobby says
+  const o = variantOf(st) ? null : st.open;
   const house = st.opts.house;
   // a lasting pitch (a 3.0 record, not a Quick Pitch) is reported while anyone is on it,
   // open or not, for the api's ranked list alone (GET /live, server 33)
@@ -3667,7 +3751,7 @@ function nextAlarm(st, now) {
   if (!st.fresh && !st.opts.house && !anyoneOn(st) && st.outbox.size === 0)
     due.push(st.touched + idleOf(st));
   const away = matchAwaySince(st);
-  if (away !== null) due.push(Math.max(away + L.abandonMs, now + 1));
+  if (away !== null) due.push(Math.max(away + abandonOf(st), now + 1));
   if (st.tally.at !== null)
     due.push(Math.max(st.tally.at + L.tallyMs, now + 1));
   return due.length ? Math.min(...due) : null;

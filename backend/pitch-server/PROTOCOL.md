@@ -43,6 +43,11 @@ player's `me.throw` stays at its seat's level (section 5 "me"). Nothing new is s
 nothing is refused: a change is dropped as a bad name is, and the `member` frame says what
 was kept, so every app from before reads it as it always did.
 
+**A game mode's pitch** (server 50, 2026-12-21; a preview for flagged accounts): a pitch
+whose record says `variant` takes only joins that name that mode with a card that may play
+it, keeps a match for a week and lets an account take its seat up from any device (section
+4e). Every other pitch answers exactly as before.
+
 The pitch knows no Kubb. It keeps who is on the pitch, the host, one lobby document,
 the current match's head and its action log, and relays casts. It never runs the
 engine: clients run it and cross-check hashes, as they do today. The one thing it reads
@@ -392,7 +397,7 @@ hour, 10 minutes"). Three rules make that work with the clients as they are:
   to anyone else on (an observer who is a member). Members, keys and the host it passed
   from are kept: whoever comes back is themselves and picks a side again. An observer's
   join never does this, nor any join while a player is on.
-- **A stuck match ends after 10 minutes.** A running match none of whose people (the
+- **A stuck match ends after 10 minutes** (a game mode's after 7 days, section 4e). A running match none of whose people (the
   match header's members; every player member when it names none) has been connected for
   10 minutes (`abandonMs`, from the latest of the match's start, its last action and
   each of them going away, a `leave` too: the `pitch` record's `matchLeft`) is ended by the pitch: it takes no more actions (`over`; an
@@ -676,6 +681,47 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
   check (`fixed`, `not-host` for an option), so the client retries it on the new one,
   as before.
 
+## 4e. A game mode's pitch
+
+The api's record of a pitch may say `variant`, the mode it plays (`baseball`, `power`, `speed`;
+backend/api/API.md "Modes"). Kubb's pitches have no such key and nothing here touches them.
+The pitch never asks which mode it is: every one is held to the same rules.
+
+- **Who may join, to play or to watch.** A join must be revision 3, name the mode
+  (`variant: "<id>"`) and carry a card whose `m` has it (section 3b).
+  - A join that names no mode comes from an app that has none, whatever its card says. It
+    is refused `no-pitch`, "There is no such pitch.", as at a code nobody has used, which
+    every such app shows and stops at.
+  - One that names a mode is refused `variant`, with `variant` (the pitch's mode), a
+    `message` to show and `why`:
+
+| `why`                                       | What it means                      | What to do            |
+| ------------------------------------------- | ---------------------------------- | --------------------- |
+| `card`                                      | no card came                       | sign in               |
+| `expired`                                   | the card is out of date            | get a new one, rejoin |
+| `account`                                   | the account does not have the mode | say `message`; stop   |
+| `other`                                     | the pitch plays another mode       | open the pitch in it  |
+| `invalid`, `off` or another of section 3b's | the card could not be read         | a new one once; stop  |
+
+A client that has only a link asks the api which mode it is (`GET
+pitch/<code>?variant=any`). A member already on when its account loses the mode is not put
+off; its next join is refused.
+
+- **The document says it.** The lobby document carries `variant` from its making, and a
+  `set` or `start` that drops or changes it is refused `fixed`.
+- **A match waits a week.** With none of its people on it ends after 7 days
+  (`variantAbandonMs`), not section 4a's 10 minutes.
+- **A seat is its account's.** While a match runs, a player's join whose card is the
+  account of one of its seats is that seat's member, on any device: `member` and `key` may
+  be the device's own, no PIN is asked, and `joined.you` and `joined.key` are the seat's,
+  which the client keeps for this pitch from then on. A connection already in the seat is
+  `replaced`, as when a member connects twice. The accounts are the cards' as the match
+  started. An observer's join takes no seat.
+- **Never listed, never followed.** Its record is Invite only, it is on no open list
+  whatever its document says, and it sends no `lobby` push.
+- **Its pushes say it.** The `body` of each has `variant`, so the api keeps its matches
+  apart from Kubb's (section 10 "Pushes").
+
 ## 5. Client to pitch
 
 `id`, where a message has one, is the client's own: a string of 1 to 64 of
@@ -706,6 +752,8 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
   revision 2 join.
 - `pin`: revision 3, the pitch's PIN, four digits as a string (section 4c). Read only
   when the join would make a new member and the pitch has a PIN.
+- `variant`: revision 3, the game mode this client is opening the pitch in (section 4e).
+  Read only on a pitch that plays one; left out for Kubb.
 - `emotes`: revision 3, exactly `1` when this client shows emotes (server 36, section 5
   "emote"); only then is the connection sent `emote` frames. Every join sets it again.
 - `key`: the key the pitch gave this member on its first join (section 3a). Left out on
@@ -1330,6 +1378,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `not-owned`      | an `emote` the card's `e` does not own, not one of the free eight (section 5 "emote")                                                                                                                      |
 | `house`          | a `set` or `start` on a house pitch whose document changes its level or makes it invite only, or any `kick` there (section 4b); only while `HOUSE_PITCHES` is on                                           |
 | `elsewhere`      | the account is in use on another device (server 42, section 5 "release"): a player is then closed (4003), and a player's join with a card from before the move is refused                                  |
+| `variant`        | a join that names a mode, at a mode's pitch it may not join, with `why` and `variant` (section 4e)                                                                                                         |
 
 ## 6a. Names
 
@@ -1660,6 +1709,9 @@ is `[id, key]` of members who left or gave up their place.
 | `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching?, watchers? }` | the action with `over`               |
 | `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                                      | the pitch is made                    |
 | `tally` | `{ pitch, tally }`                                                                                                                                           | the tally is due (section 5 "emote") |
+
+Every `body` of a game mode's pitch also has `variant` (server 50, section 4e). It is
+absent for Kubb.
 
 A `keep`'s `emotes` and `tally` (server 36, section 5 "emote") are the emotes kept with
 the match, `[{ s, d, by, seat?, id, acct }]` in the order they came, and the tally of

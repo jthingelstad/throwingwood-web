@@ -1168,7 +1168,7 @@ generate-vapid-keys` writes them; the client function reads the public half too,
 
 Game modes are a preview, for flagged accounts alone. In code, on the wire and in storage
 a mode is a **`variant`** (`mode` was taken: a pitch's is invite, open or nearby). The ids
-are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`. Kubb is the
+are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`, `speed`. Kubb is the
 absence of the key: a client that names no mode is answered byte for byte as before.
 
 **The flag.** An account that may play modes has them in every `account` answer,
@@ -1197,6 +1197,11 @@ that names nothing, unless the request's query names it: `?variant=<id>`, or
 | `GET tag/<TAG>` of a mode's pitch                                 | `404 no-tag`                      | its card, `variant` on it, never its code      |
 | `GET account/pitches`                                             | Kubb's                            | `?variant=<id>`: that mode's alone (not `any`) |
 | `PUT account/watch/<code>`                                        | `403 variant`: nobody follows one | the same                                       |
+
+**On the pitch.** The pitch server reads `variant` on the record and takes only a join that
+names it with a card whose `m` has it, keeps a match for a week, lets the account take its
+seat up from any device, and puts `variant` in the `body` of every push of that pitch
+(PROTOCOL.md section 4e). It sends no `lobby` push for one.
 
 A Kubb pitch is answered the same whatever `variant` says. The account's own rows are
 `mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
