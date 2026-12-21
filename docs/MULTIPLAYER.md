@@ -545,8 +545,8 @@ action one the pitch has authenticated). Feature-detected (`engine.has("applyFro
   made-up "Team A won" uploaded beside an honest action) is never adopted: the rebuilt
   match is (`head-refused` in the page's log).
 - **Long match heads.** If a committed snapshot exceeds the pitch's 64 KiB snapshot
-  limit, a match engine with `snapshotTransfer` can compact the score sheet in the
-  outgoing head. Saved snapshots and action hashes still use the canonical form.
+  limit, the match's engine compacts the score sheet in the outgoing head
+  (`snapshotTransfer`). Saved snapshots and action hashes still use the canonical form.
   The receiving engine expands the sheet for name checks, restore and comparison
   against the rebuilt head. The pitch server and API store the head as opaque text.
 - **Out of step.** An incoming action refused, or a rebuild that stops short (an action

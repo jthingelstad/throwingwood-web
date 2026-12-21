@@ -84,14 +84,15 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     ...FIXTURE,
     calls: FIXTURE.calls.filter((c) => !names.includes(c.name)),
   });
-  const r = checkCalls(without(["new", "snapshotWithHash"]), web);
+  // rebuild is asked first (Pitch.trusted: e.has("rebuild"))
+  const r = checkCalls(without(["new", "rebuild"]), web);
   assert.deepEqual(
     r.missing.map((c) => c.name),
     ["new"],
   );
   assert.deepEqual(
     r.optional.map((c) => c.name),
-    ["snapshotWithHash"],
+    ["rebuild"],
   );
   assert.deepEqual(checkCalls({ version: "3.3.0" }, web), {
     checked: false,

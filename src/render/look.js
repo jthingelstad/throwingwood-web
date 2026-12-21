@@ -209,7 +209,7 @@ export function useLook(look, sets = SET_TABLES, paints = PAINT_TABLES) {
 
 // The site's served look, given to the page's newest engine and, when it takes it, drawn.
 // Never throws and shows nothing; resolves to the hash in use, or null when the build's
-// tables stay. An engine without the call (feature "servedLook") is left as it is.
+// tables stay.
 export async function takeServedLook({
   engine,
   fetch = (...a) => globalThis.fetch(...a),
@@ -217,8 +217,7 @@ export async function takeServedLook({
   use = useLook,
 } = {}) {
   try {
-    if (!engine?.call("engineVersion").features?.includes("servedLook"))
-      return null;
+    if (!engine) return null;
     const res = await fetch(url, { credentials: "omit" });
     if (!res.ok) return null;
     const text = await res.text();

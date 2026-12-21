@@ -1066,10 +1066,8 @@ docs/CLIENTS.md "1.7.0", "1.7.0: sliced throws") a throw is computed a few milli
 frame instead of whole at the release. On 1.7 that is required, not a choice: its faithful
 pieces (a weighed tournament set, switched on by the pointer tune) cost two to five times
 the old pieces' where pieces touch, so a throw computed whole stops the page for up to
-about a second on a phone's browser (a hit into a pile). The page asks for slices on an
-engine that lists `slices` and nowhere else: an engine from before 1.7.0, were one
-carried again, is called exactly as before (docs/ENGINES.md says which engines the site
-carries).
+about a second on a phone's browser (a hit into a pile). Every engine the site carries
+(3.2 on; docs/ENGINES.md) slices, so the page asks every one for slices.
 
 - **One budget**, `SLICE_MS` (4 ms) in `src/engine/index.js`, on the host's clock
   (`__kubbClock`, `performance.now`, set before the first call). `engine.sliceMs` is the

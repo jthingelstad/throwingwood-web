@@ -117,16 +117,4 @@ test("anything else keeps the build's colours", async () => {
     assert.equal(used, false, why);
     assert.equal(engine.call("look.doc").hash, bundled, why);
   }
-  // an engine from before the served look is left alone
-  let asked = false;
-  const old = {
-    call: (m) =>
-      m === "engineVersion" ? { features: [] } : assert.fail(`called ${m}`),
-  };
-  const hash = await takeServedLook({
-    engine: old,
-    fetch: async () => ((asked = true), answer("{}")()),
-  });
-  assert.equal(hash, null);
-  assert.equal(asked, false);
 });
