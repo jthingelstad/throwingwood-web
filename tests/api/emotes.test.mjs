@@ -87,10 +87,10 @@ function setup({ kind = "memory", chipsOn = true, rules = CHIPS_RULES } = {}) {
   const now = () => t;
   const lines = [];
   const mails = [];
-  const store =
-    kind === "dynamo"
-      ? dynamoAccountsStore({ client: fakeDynamo(), table: "accounts", now })
-      : memoryAccountsStore({ now });
+  const fake = kind === "dynamo" ? fakeDynamo() : null;
+  const store = fake
+    ? dynamoAccountsStore({ client: fake, table: "accounts", now })
+    : memoryAccountsStore({ now });
   const pitches = memoryStore({ now });
   const switches = { chips: chipsOn };
   const api = createApi({
@@ -212,6 +212,7 @@ function setup({ kind = "memory", chipsOn = true, rules = CHIPS_RULES } = {}) {
     push("tally", `tally:${at}`, { pitch: code, tally }, { code });
   return {
     api,
+    fake,
     call,
     signIn,
     giveChips,
@@ -962,4 +963,31 @@ test("badges off: the emote calls answer badges-off", async () => {
   });
   assert.equal(res.status, 503);
   assert.equal(JSON.parse(res.body).error, "badges-off");
+});
+
+// A purchase is one transaction (chips, emotes, ledger): over a few TransactionConflicts
+// (accounts-store.mjs `atomic` tries again) it charges once; when every try conflicts it
+// charges nothing, owns nothing and the player may buy again.
+test("dynamo: buying survives transaction conflicts, and never charges without the emote", async () => {
+  const s = setup({ kind: "dynamo" });
+  const a = await s.signIn("anna@example.com");
+  await s.giveChips(a.id, 1500);
+  const buy = (id) =>
+    s.call("POST", "/account/emotes/buy", { cookie: a.cookie, body: { id } });
+  s.fake.conflict(3);
+  const bought = await buy(CLUB);
+  assert.equal(bought.status, 200, JSON.stringify(bought.json));
+  assert.equal(bought.json.bought, true);
+  assert.equal(bought.json.balance, 500);
+  assert.equal((await ledger(s.store, a.id)).length, 1);
+
+  const before = new Map(s.fake.items);
+  s.fake.conflict(5, () => true);
+  const failed = await buy(FLAG);
+  assert.equal(failed.status, 500, JSON.stringify(failed.json));
+  assert.deepEqual(s.fake.items, before);
+  const retried = await buy(FLAG);
+  assert.equal(retried.json.bought, true);
+  assert.equal(retried.json.balance, 250);
+  assert.equal((await ledger(s.store, a.id)).length, 2);
 });
