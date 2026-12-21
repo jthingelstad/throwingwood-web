@@ -19,6 +19,7 @@
 //   mountPickPitch(root, { base, carry, sceneName, saved, level, signedIn, onSignIn,
 //                          openCard, go, fetch, locate, online })
 //     -> { setSignedIn(bool), setHouse(names), refresh(), stop() }
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { lockIcon } from "./pin.js";
 import { fillScenePicture, scenePicture } from "./scene-picture.js";
@@ -455,7 +456,7 @@ export function mountPickPitch(
     FILTERS.slice(0, FILTERS_SHOWN).map(([id]) => id),
   );
   const moreKey = (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation?.();
     showMore(false);
   };

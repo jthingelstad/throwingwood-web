@@ -26,6 +26,7 @@
 //   row.el / row.text / row.set(text)
 //
 //   nameBuilder(opts)   namePicker: what Settings and the profile use
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
 // The widest a name and a word are drawn, in CSS px: a name's text at NAME_FIT.text
@@ -132,7 +133,7 @@ function sheet(root, body, { onClose = null, test = null } = {}) {
       opener.focus({ preventScroll: true });
   };
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });

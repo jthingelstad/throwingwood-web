@@ -1,5 +1,6 @@
 // The current sheet owns navigation, including when it lives inside the
 // dialog that opened it (a lobby seat, for instance). Never tab through it.
+import { keysFor } from "../game/inputs.js";
 const layers =
   ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings";
 const controls =
@@ -132,7 +133,7 @@ export function navigate(layer, action) {
   // A segmented choice already has a keyboard action that picks and
   // restores the focus on redraw. Up/down still leave the row.
   if (at.matches(".seg-btn") && (action === "left" || action === "right")) {
-    const key = action === "left" ? "ArrowLeft" : "ArrowRight";
+    const key = keysFor(action)[0];
     at.dispatchEvent(
       new KeyboardEvent("keydown", {
         key,

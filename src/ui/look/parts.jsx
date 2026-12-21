@@ -17,6 +17,7 @@
 //   <GearIcon/>, <CloseIcon/>, <BackIcon/>   the canvas's glyphs (Lucide 1.91.0 gear,
 //       ISC licence; the X and the chevron drawn as 3 px ink strokes)
 //   <PitchArt h={36}/>   the Pitches tab's art: a small pitch, as the minimap draws one
+import { keyNamed } from "../../game/inputs.js";
 import { useLayoutEffect } from "preact/hooks";
 
 export const PARTS_TEXT = {
@@ -115,7 +116,7 @@ export function Card({
   useLayoutEffect(() => {
     if (!onClose) return undefined;
     const key = (e) => {
-      if (e.key !== "Escape") return;
+      if (!keyNamed("back", e)) return;
       e.stopPropagation?.();
       onClose("escape");
     };

@@ -6,6 +6,10 @@ import {
   familyOf,
   sampleTime,
   menuKeys,
+  keyRows,
+  keysFor,
+  keyIs,
+  keyNamed,
 } from "../../src/game/inputs.js";
 import { latencyCheck, latencyResult } from "../../src/game/latency.js";
 import { beginDescent, powerTap, timedRelease } from "../../src/game/timed.js";
@@ -191,4 +195,115 @@ test("a trigger held across focus loss stays quiet and a penalty uses the aim st
   assert.deepEqual(read(true).actions, ["right"]);
   assert.equal(menuKeys.PageUp, "previous");
   assert.equal(menuKeys.PageDown, "next");
+});
+
+// INPUTS.md "The actions" (the workstream's private repo, decided 2026-12-19), its
+// "Mouse and keyboard" column as written there, by KeyboardEvent.code. Each action must
+// have exactly these keys in keyRows: a change to either is a change to both.
+const INPUTS_KEYS = {
+  throw: ["Space", "Enter"], // Space or Enter (and a left click on the pitch)
+  aim: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], // arrows
+  stand: ["KeyW", "KeyA", "KeyS", "KeyD"], // W A S D
+  arc: ["KeyR", "KeyF"], // R and F (arc)
+  side: ["KeyQ", "KeyE"], // Q and E (side)
+  skip: ["Space"],
+  back: ["Escape"],
+  menu: ["Escape"],
+  view: ["KeyV"],
+  focus: ["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"], // Tab, arrows
+  select: ["Enter", "Space"],
+  next: ["PageDown"],
+  previous: ["PageUp"],
+};
+// INPUTS.md's actions as keyRows splits them (one row a direction).
+const ROWS_OF = {
+  aim: ["aimLeft", "aimRight", "aimUp", "aimDown"],
+  stand: ["standLeft", "standRight", "standUp", "standDown"],
+  arc: ["arcUp", "arcDown"],
+  side: ["sideLeft", "sideRight"],
+  focus: ["focus", "up", "down", "left", "right"],
+};
+
+test("every action has the keys INPUTS.md gives it, and only those", () => {
+  for (const [action, keys] of Object.entries(INPUTS_KEYS)) {
+    const rows = ROWS_OF[action] ?? [action];
+    const got = rows.flatMap((a) => keysFor(a));
+    assert.deepEqual([...got].sort(), [...keys].sort(), action);
+    for (const a of rows)
+      assert.equal(
+        keyRows.find(([r]) => r === a)[2],
+        true,
+        `${a} is INPUTS.md's`,
+      );
+  }
+  // every row INPUTS.md lists is one of its actions: a key it does not list says false
+  const listed = new Set(
+    Object.keys(INPUTS_KEYS).flatMap((a) => ROWS_OF[a] ?? [a]),
+  );
+  for (const [action, , inInputs] of keyRows)
+    assert.equal(inInputs, listed.has(action), action);
+});
+
+test("the key table: one row an action, codes only, the helpers read it", () => {
+  const actions = keyRows.map(([a]) => a);
+  assert.equal(new Set(actions).size, actions.length, "an action once");
+  for (const [, keys] of keyRows)
+    for (const code of keys) assert.match(code, /^[A-Z][A-Za-z0-9]+$/, code);
+  assert.throws(() => keysFor("dance"), /no key action/);
+  assert.equal(keyIs("throw", { code: "Enter" }), true);
+  assert.equal(keyIs("throw", "Space"), true);
+  assert.equal(keyIs("view", { code: "KeyB" }), false);
+  // by name: Space is " ", and a code's name is itself
+  assert.equal(keyNamed("select", { key: " " }), true);
+  assert.equal(keyNamed("back", { key: "Escape" }), true);
+  assert.equal(keyNamed("submit", { key: " " }), false);
+  // the menu's keys are the table's, as they were written before it
+  assert.deepEqual(menuKeys, {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    PageUp: "previous",
+    PageDown: "next",
+    Escape: "back",
+    Enter: "select",
+    Space: "select",
+  });
+  // the glyphs a keyboard player sees name the table's keys
+  assert.equal(glyph("keys", "view"), "V");
+  assert.equal(glyph("keys", "next"), "PgDn");
+});
+
+test("no source file names a key the table should hold", async () => {
+  const { readdirSync, readFileSync, statSync } = await import("node:fs");
+  const files = [];
+  const walk = (d) => {
+    for (const f of readdirSync(d)) {
+      const p = `${d}/${f}`;
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.(js|jsx|mjs)$/.test(f)) files.push(p);
+    }
+  };
+  walk("src");
+  // a key's name or code: a capital first ("Escape", "KeyV") or a space; the modifiers
+  // and a PIN's Backspace are a text field's, not actions
+  const named =
+    /\b(?:e|ev|event|u)\.(?:key|code) [!=]== "(?!Shift"|Meta"|Backspace")(?:[A-Z]| ")/;
+  const found = files.flatMap((p) =>
+    readFileSync(p, "utf8")
+      .split("\n")
+      .map((line, i) => [p, i + 1, line])
+      .filter(([, , line]) => named.test(line)),
+  );
+  // Space on a link: the browser opens a link on Enter but not on Space, so the menu
+  // lets Space through to it (src/game/game-input.js)
+  const allowed = (p, line) =>
+    p === "src/game/game-input.js" &&
+    line.includes('e.code === "Space" && e.target.matches("a")');
+  assert.deepEqual(
+    found
+      .filter(([p, , line]) => !allowed(p, line))
+      .map(([p, n]) => `${p}:${n}`),
+    [],
+  );
 });

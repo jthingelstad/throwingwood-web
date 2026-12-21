@@ -23,6 +23,7 @@
 //
 // The words are YOU_TEXT; the iPhone and the TV mirror them (docs/MULTIPLAYER.md "What
 // the iPhone app mirrors").
+import { keyNamed } from "../game/inputs.js";
 import { slide } from "./push.js";
 import { h, button, clear } from "./dom.js";
 import { scenePicture } from "./scene-picture.js";
@@ -552,7 +553,7 @@ export function youSheet(
   scrim.closeLayer = (why) => close(why);
   const onKey = (e) => {
     // a tab's screen stays until another tab is picked
-    if (e.key !== "Escape" || tab) return;
+    if (!keyNamed("back", e) || tab) return;
     // only the sheet on top: a picker or confirm opened over this one (the scene
     // picker from CHANGE SCENE, a confirm) takes its own Escape first
     const tops = [...document.querySelectorAll(".scrim:not([hidden])")];

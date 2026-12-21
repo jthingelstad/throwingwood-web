@@ -7,6 +7,7 @@
 // who played and how long, REPLAY (its replay, where its own SHARE, score sheet and
 // embed are) and SHARE (its own link: /t/<TAG> when the game has a tag, 3.0, else
 // /p/<code>#<n>). Each game's tag shows small under its words, with COPY.
+import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { evenings, eveningTitle, streaks } from "../replay/games.js";
 import { shownSide } from "./bot-words.js";
@@ -114,7 +115,7 @@ export class GamesList {
         opener.focus({ preventScroll: true });
     };
     scrim.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
+      if (!keyNamed("back", e)) return;
       e.stopPropagation();
       close();
     });

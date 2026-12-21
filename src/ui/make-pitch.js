@@ -32,6 +32,7 @@
 // names door; the field is src/ui/typed-name.js), or leave it empty, and the pitch goes
 // by its tag. The api judges a typed one on MAKE THE PITCH; a refusal is said under the
 // field with its suggestions. A Quick Pitch has no name: it goes by its tag.
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { typedNameField } from "./typed-name.js";
 import { segBar } from "./seg.js";
@@ -269,7 +270,7 @@ export function makePitchCard({
   pinInput.addEventListener("focus", paintPin);
   pinInput.addEventListener("blur", paintPin);
   pinInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") make();
+    if (keyNamed("submit", e)) make();
   });
   const pinBar = segBar({
     choices: M.pinOff,

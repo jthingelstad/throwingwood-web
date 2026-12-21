@@ -19,6 +19,7 @@
 //                                               and buying (src/ui/look/locker.jsx)
 //   emotePreview({ catalog, sounds })           one emote played in the Shop's card
 //   mostUsedSection(list, { title, test })      Most used, or null when there is none
+import { keyNamed, keysFor } from "../game/inputs.js";
 import { h } from "./dom.js";
 import { ACTIVE_TEXT } from "./active-words.js";
 import { EmoteSounds } from "../game/emote-sound.js";
@@ -148,7 +149,8 @@ export function coveredByCard(ui) {
 // on a key meant for an emote (docs/CLIENT.md "Emotes"). A key's release stays only
 // when its press did: one pressed for the game (an arrow held to aim, Space winding
 // a throw) is let go for the game too, wherever the focus is by then.
-const ACTIVATE = new Set(["Space", "Enter", "NumpadEnter"]);
+// the keys that press a focused button: Select's, and the number pad's Enter
+const ACTIVATE = new Set([...keysFor("select"), "NumpadEnter"]);
 const kept = new Set(); // the codes whose press stayed here, until their release
 let watching = false;
 const keepPress = (e) => {
@@ -165,7 +167,7 @@ export const keepRelease = (e) => {
   e.stopPropagation?.();
 };
 const keepKey = (e) => {
-  if (ACTIVATE.has(e.code) || e.key === " " || e.key === "Enter") keepPress(e);
+  if (ACTIVATE.has(e.code) || keyNamed("select", e)) keepPress(e);
 };
 
 export class EmoteBar {
@@ -388,12 +390,12 @@ export class EmoteBar {
     // every key in the picker stays in it (the game's keys listen on the window)
     scrim.addEventListener("keydown", (e) => {
       keepPress(e);
-      if (e.key === "Escape") this.close(true);
+      if (keyNamed("back", e)) this.close(true);
       // with no game listening (src/game/game-input.js pages it first, as
       // game-focus.js `data-step`): Page Up and Page Down
-      else if (!e.defaultPrevented && e.key === "PageDown")
+      else if (!e.defaultPrevented && keyNamed("next", e))
         go(at + 1, { focus: "first" });
-      else if (!e.defaultPrevented && e.key === "PageUp")
+      else if (!e.defaultPrevented && keyNamed("previous", e))
         go(at - 1, { focus: "first" });
     });
     scrim.addEventListener("keyup", keepRelease);

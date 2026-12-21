@@ -25,6 +25,7 @@
 //                                                   board), and a go button named by
 //                                                   go(name); Escape or a tap outside
 //                                                   closes it with no change
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { scenePicture } from "./scene-picture.js";
 
@@ -169,8 +170,8 @@ export function sceneTiles({
             e.key
           ];
           let j = d ? (i + d + choices.length) % choices.length : null;
-          if (e.key === "Home") j = 0;
-          if (e.key === "End") j = choices.length - 1;
+          if (keyNamed("first", e)) j = 0;
+          if (keyNamed("last", e)) j = choices.length - 1;
           if (j === null) return;
           e.preventDefault();
           pick(choices[j][0]);
@@ -377,7 +378,7 @@ export function openScenePicker(
   // Escape closes the picker alone, wherever the focus is, while it is the top
   // layer (a sheet or card under it never sees it: src/styles/game/base.css's one order)
   const onKey = (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     const tops = [...document.querySelectorAll(".scrim:not([hidden])")];
     if (tops.at(-1) !== scrim) return;
     e.stopPropagation();

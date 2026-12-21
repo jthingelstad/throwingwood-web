@@ -5,6 +5,7 @@
 // cannot be reached), and the raise and punishment panels. On a shared pitch
 // `cards.who(need)` (set by src/net/pitch.js) says who acts: the engine's cues
 // then name them.
+import { keyNamed } from "../game/inputs.js";
 import { faceImg } from "./art.js";
 import { endCard } from "./end-card.js";
 import { bot, shownSide } from "./bot-words.js";
@@ -455,7 +456,7 @@ export class Cards {
     );
     // Leaving this question keeps the saved game intact.
     const back = (e) => {
-      if (e.key === "Escape") home?.();
+      if (keyNamed("back", e)) home?.();
     };
     window.addEventListener("keydown", back);
     close = this.show(el, null, {
@@ -704,7 +705,7 @@ export function openShareCard(root, { link = null, embed = null }) {
     if (e.target === scrim) close();
   });
   const esc = (e) => {
-    if (e.key === "Escape") close();
+    if (keyNamed("back", e)) close();
   };
   root.append(scrim);
   const quieted = [...root.children].filter((el) => el !== scrim && !el.inert);

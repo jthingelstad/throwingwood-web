@@ -13,6 +13,7 @@
 // The test ids the Play a bot card had stay where they still mean the same thing:
 // options (the lobby), start (PLAY), solo-home (BACK), solo-scene (the scene, its
 // -name and -change), solo-opt-<key> (an option row), solo-opt-throw (your throw's).
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { segBar } from "./seg.js";
 import { avatarImg, botImg, faceImg } from "./art.js";
@@ -116,7 +117,7 @@ export function openPickSheet(root, { kicker, title, quiet, body, test }) {
   );
   const scrim = h("div.scrim.pick-sheet-scrim", sheet);
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });

@@ -9,6 +9,7 @@
 // plays its part of the ghost's timeline (`ghostWindow`); the last plays it all. So
 // when the throw's display changes, this picture changes with it (Jamie, 2026-12-11:
 // "this dialog shows the OLD 1.x throwing controls"; a test holds the two together).
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { linearGeometry } from "../render/linear.js";
 import {
@@ -231,7 +232,7 @@ export function showHowto(root, game = null, onDone = null) {
   if (game) game.modal++;
   const first = card.querySelector("[data-test=howto-close]");
   scrim.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
+    if (!keyNamed("focus", event)) return;
     const edge = event.shiftKey ? first : next;
     if (document.activeElement !== edge) return;
     event.preventDefault();
@@ -293,7 +294,7 @@ export function showHowto(root, game = null, onDone = null) {
     });
   }
   const esc = (e) => {
-    if (e.key === "Escape") done();
+    if (keyNamed("back", e)) done();
   };
   window.addEventListener("keydown", esc);
   go(0);

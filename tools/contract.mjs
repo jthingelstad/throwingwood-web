@@ -12,7 +12,7 @@
 //   node tools/contract.mjs check    fails when either is not what write makes
 import fs from "node:fs";
 import { createHash } from "node:crypto";
-import { controls, menuKeys } from "../src/game/inputs.js";
+import { controls, menuKeys, keyRows } from "../src/game/inputs.js";
 import { SOCIAL_NAMES, VERSIONS_SCHEMA } from "../src/site/versions.mjs";
 import { readSocial } from "../src/net/social.js";
 import path from "node:path";
@@ -344,7 +344,7 @@ export function manifest() {
           "tests/fixtures/solo-3.3-seed22.json",
           "tests/fixtures/replay-north-south.json",
         ]),
-        input: { controls, menuKeys },
+        input: { controls, menuKeys, keys: keyRows },
         switches: switches.map((file) => ({ file, enabled: readSocial(file) })),
       },
       null,

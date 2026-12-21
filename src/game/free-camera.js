@@ -27,22 +27,24 @@ import {
   mixOrbit,
   twoFingers,
 } from "../render/freecam.js";
+import { keysFor } from "./inputs.js";
 
-const KEYS = {
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  ArrowUp: "up",
-  ArrowDown: "down",
-  KeyW: "ahead",
-  KeyS: "back",
-  KeyA: "west",
-  KeyD: "east",
-  Equal: "in",
-  NumpadAdd: "in",
-  Minus: "out",
-  NumpadSubtract: "out",
-};
-const RESET_KEYS = new Set(["Digit0", "Numpad0", "Home"]);
+// The camera's keys (src/game/inputs.js keyRows) by code, as the move each one makes.
+const KEYS = Object.fromEntries(
+  [
+    ["cameraLeft", "left"],
+    ["cameraRight", "right"],
+    ["cameraUp", "up"],
+    ["cameraDown", "down"],
+    ["cameraAhead", "ahead"],
+    ["cameraBack", "back"],
+    ["cameraWest", "west"],
+    ["cameraEast", "east"],
+    ["cameraIn", "in"],
+    ["cameraOut", "out"],
+  ].flatMap(([action, move]) => keysFor(action).map((code) => [code, move])),
+);
+const RESET_KEYS = new Set(keysFor("cameraReset"));
 
 export class FreeCamera {
   // reduced: a MediaQueryList for prefers-reduced-motion (or null)

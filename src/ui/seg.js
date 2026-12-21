@@ -19,6 +19,7 @@
 // part; the arrow keys (and Home, End) move the choice inside it and pick as they go,
 // as a radio group does. A row drawn again after a pick (MENU's render) keeps the
 // keyboard's focus on the new bar's chosen part.
+import { keyNamed } from "../game/inputs.js";
 import { h } from "./dom.js";
 
 const NEXT = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
@@ -90,8 +91,8 @@ export function segBar({
     const i = choices.findIndex(([v]) => v === current);
     let j = null;
     if (e.key in NEXT) j = (i + NEXT[e.key] + choices.length) % choices.length;
-    else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = choices.length - 1;
+    else if (keyNamed("first", e)) j = 0;
+    else if (keyNamed("last", e)) j = choices.length - 1;
     if (j === null || disabled) return;
     e.preventDefault();
     pick(choices[j][0], true);

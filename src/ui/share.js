@@ -12,6 +12,7 @@
 //
 // The match is read from the Game when the share is made: its trail (the first snapshot
 // and every action) and its `over` need. Like the link card, the share card is modal.
+import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { openShareCard } from "./cards.js";
 import { EMBED_ORIGIN } from "./embed.js";
@@ -139,7 +140,7 @@ export class Share {
     // Escape in Settings opened over the card (SETTINGS by the name) closes Settings
     // alone, back to the card
     const esc = (e) => {
-      if (e.key !== "Escape") return;
+      if (!keyNamed("back", e)) return;
       if (
         scrim.nextElementSibling ||
         document.querySelector("[data-test=settings]")

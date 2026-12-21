@@ -7,6 +7,7 @@
 // them (the engine's `shown`); SHOW POSITIONS puts them back. COPY and DOWNLOAD always
 // take the whole file, positions included. Like the report card, it is
 // modal while open and everything else under the root is inert.
+import { keyNamed } from "../game/inputs.js";
 import { openScore } from "../pitchside/handoff.js";
 import { MAX_MINUTES } from "../game/clock.js";
 import { h, button } from "./dom.js";
@@ -177,7 +178,7 @@ export function openSheet(root, opts) {
   });
   let closed = false;
   const esc = (e) => {
-    if (e.key === "Escape") close();
+    if (keyNamed("back", e)) close();
   };
   function close() {
     if (closed) return;
