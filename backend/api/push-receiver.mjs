@@ -43,6 +43,7 @@ export function createPushReceiver({
       topic: p.topic,
       pitch: p.pitch,
       made: p.made,
+      ...(p.body.variant ? { variant: p.body.variant } : {}),
       ...(Number.isSafeInteger(p.sent)
         ? {
             lag: Math.max(0, t - p.sent),
@@ -166,11 +167,12 @@ export function createPushReceiver({
         made: p.made,
         host: p.body.host,
         maker: p.body.maker,
+        variant: p.body.variant,
         exp: expiry(limits.openTtl),
       }))
         ? "kept"
         : "had";
-      if (recorded === "kept") did("pitch-open");
+      if (recorded === "kept" && !p.body.variant) did("pitch-open");
       // a Quick Pitch remembers its first opening (social.mjs opened); best effort
       if (watch?.opened)
         try {
@@ -185,9 +187,19 @@ export function createPushReceiver({
       // counted once, the first time the start is recorded, and before the state is
       // folded: a fold that fails is tried again by the pitch, and that try finds the
       // start already recorded, so it would count nothing
-      if (p.topic === "start" && recorded === "kept")
+      if (p.topic === "start" && recorded === "kept" && !p.body.variant)
         did("match-start", startFacts(p.body.meta, p.body.n, p.body));
       await foldState(p);
+      if (p.topic === "start" && p.body.variant && watch)
+        await watch.modeStarted({
+          variant: p.body.variant,
+          pitch: p.pitch,
+          made: p.made,
+          n: p.body.n,
+          started: Number.isSafeInteger(p.body.ts) ? p.body.ts : p.made,
+          meta: p.body.meta,
+          accounts: p.body.accounts,
+        });
       if (p.topic === "act" && p.body.over === true) {
         await store.putFinal(p.pitch, {
           made: p.made,
@@ -246,20 +258,31 @@ export function createPushReceiver({
           ? { emotes: asciiJson(servedEmotes(p.body.emotes)) }
           : {}),
         social: !!watch,
+        ...(p.body.variant
+          ? {
+              variant: p.body.variant,
+              started: Number.isSafeInteger(p.body.started)
+                ? p.body.started
+                : null,
+            }
+          : {}),
         exp: expiry(limits.keepTtl),
       }))
         ? "kept"
         : "had";
-      if (recorded === "kept") did("match-over", overFacts(p.body));
+      if (recorded === "kept" && !p.body.variant)
+        did("match-over", overFacts(p.body));
+      // (a game mode's match is written once it is whole: askVerify)
       if (
-        recorded === "kept" ||
-        (watch &&
-          (await store.resumeSocial?.(p.pitch, {
-            made: p.made,
-            n: p.body.n,
-            v: p.body.at,
-            hash: kept.hash,
-          })))
+        !p.body.variant &&
+        (recorded === "kept" ||
+          (watch &&
+            (await store.resumeSocial?.(p.pitch, {
+              made: p.made,
+              n: p.body.n,
+              v: p.body.at,
+              hash: kept.hash,
+            }))))
       ) {
         // the place's games, and its regulars once seats carry accounts
         if (watch)
@@ -287,10 +310,19 @@ export function createPushReceiver({
   // has no verdict, this function is asked to verify it (API.md "Verified results"). On
   // a push sent again too, so an ask that failed is made again; an ask that fails fails
   // the push, and the pitch sends it again.
+  //
+  // A game mode's match (API.md "Modes") goes on its players' lists instead, the same
+  // way: nothing of Kubb's (counts, logs, badges, chips, the check on Kubb's engines)
+  // is asked for it.
   async function askVerify(p) {
-    if (!startVerify) return;
+    if (!startVerify && !p.body.variant) return;
     const item = await store.getGame(p.pitch, p.body.n);
     if (!item || item.made !== p.made || item.sealed) return;
+    if (p.body.variant || item.variant) {
+      if (item.variant && watch) await watch.modeFinished(p.pitch, item);
+      return;
+    }
+    if (!startVerify) return;
     if (item.checked && item.checked.v === item.v) return;
     await startVerify({ pitch: p.pitch, made: p.made, n: p.body.n });
   }
@@ -336,7 +368,13 @@ export function createPushReceiver({
       const next = mergeState(old, change);
       if (!next) return false;
       const rev = (old?.rev ?? 0) + 1;
-      const exp = expiry(next.over ? limits.keepTtl : limits.pitchTtl);
+      const exp = expiry(
+        next.over
+          ? limits.keepTtl
+          : next.variant
+            ? limits.modeTtl
+            : limits.pitchTtl,
+      );
       if (await store.putState(p.pitch, { ...next, rev, exp }, old?.rev ?? 0))
         return true;
     }

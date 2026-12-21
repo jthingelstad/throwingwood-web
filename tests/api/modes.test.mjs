@@ -4,7 +4,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
-import { setup } from "./pitch-setup.mjs";
+import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
+import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
+import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
+import { T0, setup } from "./pitch-setup.mjs";
 
 const both = (name, fn) => {
   for (const kind of ["memory", "dynamo"])
@@ -193,4 +196,331 @@ both("deleting the account lets its mode pitches go", async (s) => {
   const row = await s.store.get(`pitch#${code}`, "place");
   assert.deepEqual([row.maker, row.unlisted], [undefined, true]);
   assert.deepEqual(await s.store.query(`acct#${id}`), []);
+});
+
+// ---------- a mode's matches ----------
+
+const DAY = 24 * 3600 * 1000;
+const snap = (game) => JSON.stringify({ save: { game } });
+const META = {
+  engine: "4.0.0",
+  setup: {
+    variant: "baseball",
+    teams: {
+      A: { players: [{ name: "Brave Birch" }] },
+      B: { players: [{ name: "Epic Hickory" }] },
+    },
+  },
+};
+
+// One match on a pitch as its pushes: `variant` null for Kubb's
+function match(s, code, accounts, { n = 1, variant = "baseball", meta } = {}) {
+  const more = { ...(variant ? { variant } : {}) };
+  const start = () => ({
+    n,
+    ts: began,
+    meta: meta ?? META,
+    h0: "h0",
+    snap: snap({ phase: "batons", attacker: "A" }),
+    accounts,
+    ...more,
+  });
+  let began = null;
+  return {
+    start() {
+      began ??= s.now();
+      return s.push("start", code, start(), { k: `start:${n}` });
+    },
+    act: (seq, game = { phase: "batons", attacker: "B" }) =>
+      s.push(
+        "act",
+        code,
+        {
+          n,
+          seq,
+          a: { type: "throw" },
+          h: `h${seq}`,
+          ts: s.now(),
+          over: game.phase === "over",
+          snap: snap(game),
+          ...more,
+        },
+        { k: `act:${n}:${seq}` },
+      ),
+    keep: (extra = {}) =>
+      s.push(
+        "keep",
+        code,
+        {
+          n,
+          at: s.now(),
+          started: began,
+          meta: meta ?? META,
+          h0: "h0",
+          log: [{ a: { type: "throw" }, h: "h1", ts: s.now() }],
+          accounts,
+          ...more,
+          ...extra,
+        },
+        { k: `keep:${n}` },
+      ),
+  };
+}
+const OVER = { phase: "over", winner: "A", how: "nine", attacker: "A" };
+
+async function two(s) {
+  const a = await s.signIn("a@example.com");
+  const b = await s.signIn("b@example.com");
+  for (const { id } of [a, b])
+    await grantModes(s.store, id, ["baseball", "power"], { now: s.now });
+  const pitch = (await s.make(a.cookie, { variant: "baseball" })).json.pitch;
+  const games = async (who, query = "variant=baseball") =>
+    (await s.call("GET", "/account/games", { cookie: who.cookie, query })).json
+      .games;
+  return { a, b, code: pitch.code, games, seats: { A: [a.id], B: [b.id] } };
+}
+
+both(
+  "a mode's match is on both players' lists, from its start to its end",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const m = match(s, code, seats);
+    assert.deepEqual(await games(a), []);
+    assert.equal((await m.start()).status, 200);
+    const [g] = await games(b);
+    assert.deepEqual(
+      [g.variant, g.game, g.n, g.over, g.side, g.turn, g.won, g.actions],
+      ["baseball", null, 1, false, "B", "A", null, 0],
+    );
+    assert.deepEqual([g.pitch.code, g.pitch.faded], [code, false]);
+    assert.deepEqual([g.with.length, g.vs.length], [0, 1]);
+    assert.match(g.vs[0].tag, /^#/);
+    // who joined it finds the pitch too
+    const mine = await s.call("GET", "/account/pitches", {
+      cookie: b.cookie,
+      query: "variant=baseball",
+    });
+    assert.deepEqual(
+      mine.json.pitches.map((p) => [p.code, p.mine]),
+      [[code, false]],
+    );
+    // days later, still there, with the turn moved on
+    s.advance(6 * DAY);
+    await m.act(1);
+    const [later] = await games(a);
+    assert.deepEqual(
+      [later.over, later.turn, later.actions, later.at],
+      [false, "B", 1, s.now()],
+    );
+    s.advance(6 * DAY);
+    // its end, the two pushes in either order, each sent again
+    await m.keep();
+    assert.equal((await games(a))[0].over, false);
+    await m.act(2, OVER);
+    for (let i = 0; i < 2; i++) {
+      const [won] = await games(a);
+      const [lost] = await games(b);
+      assert.deepEqual(
+        [won.over, won.won, won.how, won.turn, won.started, won.at],
+        [true, true, "nine", null, T0, s.now()],
+      );
+      assert.deepEqual([lost.over, lost.won], [true, false]);
+      assert.equal((await games(a)).length, 1);
+      assert.equal((await m.act(2, OVER)).status, 200);
+      assert.equal((await m.keep()).status, 200);
+      assert.equal((await m.start()).status, 200);
+    }
+    // counted on its pitch, once, which so does not fade
+    const place = await s.store.get(`pitch#${code}`, "place");
+    assert.deepEqual([place.games, place.last], [1, s.now()]);
+    assert.deepEqual(await games(a, "variant=power"), []);
+  },
+);
+
+both("a match left behind leaves the list", async (s) => {
+  const { a, code, games, seats } = await two(s);
+  await match(s, code, seats).start();
+  // the pitch went on to its next match
+  s.advance(1000);
+  await match(s, code, seats, { n: 2 }).start();
+  assert.deepEqual(
+    (await games(a)).map((g) => g.n),
+    [2],
+  );
+  // (a session is used now and then, or it ends)
+  s.advance(SOCIAL_LIMITS.modeWaitMs / 2);
+  assert.equal((await games(a)).length, 1);
+  s.advance(SOCIAL_LIMITS.modeWaitMs / 2 + 1);
+  assert.deepEqual(await games(a), []);
+});
+
+both("its pages go back in time", async (s) => {
+  const { a, code, seats } = await two(s);
+  for (let n = 1; n <= SOCIAL_LIMITS.gamesPage + 2; n++) {
+    const m = match(s, code, seats, { n });
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    s.advance(60_000);
+  }
+  const page = async (cursor) =>
+    (
+      await s.call("GET", "/account/games", {
+        cookie: a.cookie,
+        query: `variant=baseball${cursor ? `&cursor=${cursor}` : ""}`,
+      })
+    ).json;
+  const first = await page();
+  assert.deepEqual(
+    [first.games.length, first.games[0].n],
+    [SOCIAL_LIMITS.gamesPage, SOCIAL_LIMITS.gamesPage + 2],
+  );
+  const next = await page(first.next);
+  assert.deepEqual([next.games.map((g) => g.n), next.next], [[2, 1], null]);
+  // and Kubb's list takes no cursor of a mode's
+  const wrong = await s.call("GET", "/account/games", {
+    cookie: a.cookie,
+    query: `cursor=${first.next}`,
+  });
+  assert.equal(wrong.json.error, "bad-cursor");
+});
+
+both(
+  "its replay is kept, and read only when the request names it",
+  async (s) => {
+    const { a, code, seats } = await two(s);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    const proof = seatProof(code, 1, "k".repeat(22));
+    await m.keep({ seats: { A: [seatCommitment(proof)], B: [null] } });
+    const read = (query) => s.call("GET", "/replay", { query });
+    const never = (await read("pitch=zzzzzzzzzzzz")).json;
+    for (const q of ["", "&n=1", "&variant=power"])
+      assert.deepEqual((await read(`pitch=${code}${q}`)).json, {
+        ...never,
+        pitch: code,
+      });
+    for (const q of ["&variant=baseball", "&variant=any", "&n=1&variant=any"]) {
+      const r = (await read(`pitch=${code}${q}`)).json;
+      assert.equal(r.variant, "baseball");
+      assert.equal(r.replay.setup.variant, "baseball");
+      assert.equal(r.replay.snap, snap(OVER));
+      assert.deepEqual(
+        r.games.map((g) => [g.n, g.winner, g.variant]),
+        [[1, "A", "baseball"]],
+      );
+    }
+    // nobody claims a seat of one for Kubb's badges, whether they are open or not
+    const claim = await s.call("POST", "/account/claim", {
+      cookie: a.cookie,
+      body: { pitch: code, n: 1, proof },
+    });
+    assert.notEqual(claim.status, 200);
+    // the match is kept as long as any, its unfinished state past its week
+    assert.ok(LIMITS.modeTtl * 1000 > 7 * DAY);
+  },
+);
+
+// Kubb's own: each answer, and each row on both accounts, before and after a mode's
+// matches, unfinished and finished.
+both("a mode's matches change nothing of Kubb's", async (s) => {
+  const { a, b, code, seats } = await two(s);
+  const kubb = (await s.make(a.cookie, { mode: "open" })).json.pitch;
+  const meta = { setup: { teams: META.setup.teams } };
+  const old = match(s, kubb.code, seats, { variant: null, meta });
+  await old.start();
+  await old.act(1, OVER);
+  await old.keep();
+  const tag = async (who) =>
+    (
+      await s.call("GET", "/account", { cookie: who.cookie })
+    ).json.account.tag.slice(1);
+  const tags = [await tag(a), await tag(b)];
+  const seen = async () => {
+    const out = {};
+    for (const cookie of [undefined, a.cookie, b.cookie])
+      for (const [path, query] of [
+        ["/pitches/list"],
+        ["/pitches/list", "filter=played"],
+        ["/account/pitches"],
+        ["/account/watch"],
+        ["/account/games"],
+        ["/account/badges"],
+        ["/account/chips"],
+        ["/account/friends"],
+        [`/tag/${tags[0]}`],
+        [`/tag/${tags[1]}`],
+        [`/pitch/${kubb.code}`],
+        [`/pitch/${kubb.code}/players`],
+        ["/replay", `pitch=${kubb.code}`],
+      ]) {
+        const r = await s.call("GET", path, { cookie, query });
+        out[`${cookie} ${path} ${query}`] = `${r.status} ${r.body}`;
+      }
+    for (const { id } of [a, b])
+      out[id] = (await s.store.query(`acct#${id}`)).filter(
+        (r) => !r.sk.startsWith("mode-") && !r.sk.startsWith("session#"),
+      );
+    out.lines = s.lines.filter((l) => l.event === "product").length;
+    return out;
+  };
+  const before = await seen();
+  const m = match(s, code, seats);
+  await m.start();
+  await m.act(1);
+  const next = match(s, code, seats, { n: 2 });
+  await next.start();
+  await next.act(1, OVER);
+  await next.keep({ watched: [b.id] });
+  const after = await seen();
+  // (limits are counted by the hour, and `lines` by each read above)
+  const reads = before.lines;
+  delete before.lines;
+  assert.ok(after.lines <= reads * 2);
+  delete after.lines;
+  assert.deepEqual(after, before);
+  assert.deepEqual(
+    s.lines
+      .filter((l) => l.event === "product")
+      .filter((l) => /^match-/.test(l.action)).length,
+    2,
+  );
+  const mode = (await s.store.query(`acct#${a.id}`, "mode-")).map((r) =>
+    r.sk.slice(0, r.sk.indexOf("#")),
+  );
+  assert.deepEqual([...new Set(mode)].sort(), [
+    "mode-game",
+    "mode-made",
+    "mode-played",
+  ]);
+  // the export says them apart, by tag, and deleting the account takes them
+  const out = (await s.call("GET", "/account/export", { cookie: a.cookie }))
+    .json;
+  assert.equal(out.modeGames.length, 2);
+  assert.equal(JSON.stringify(out.modeGames).includes(b.id), false);
+  await s.call("DELETE", "/account", { cookie: a.cookie });
+  assert.deepEqual(await s.store.query(`acct#${a.id}`), []);
+});
+
+both("a mode's push must name a mode by its shape", async (s) => {
+  const { code, seats } = await two(s);
+  for (const variant of ["Base Ball", 7, null, ""]) {
+    const r = await match(s, code, seats, { variant: "x" }).keep({ variant });
+    assert.deepEqual([r.status, r.json.error], [400, "bad-message"]);
+  }
+});
+
+test("a mode's match is no device match and is not shared", () => {
+  const start = JSON.stringify({ opts: { variant: "baseball" } });
+  assert.equal(startsMode(start), true);
+  assert.equal(
+    startsMode(JSON.stringify({ opts: {}, save: { game: { variant: {} } } })),
+    true,
+  );
+  for (const x of [JSON.stringify({ opts: {} }), "-", undefined])
+    assert.equal(startsMode(x), false);
+  const g = { log: [{ a: { type: "throw" } }], end: { throws: 1 } };
+  assert.equal(shareProblem({ ...g, start }), "engine");
+  assert.equal(shareProblem({ ...g, start: '{"opts":{}}' }), null);
 });

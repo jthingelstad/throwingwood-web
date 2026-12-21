@@ -41,6 +41,7 @@ export const LIMITS = Object.freeze({
   pushBytes: 6 * 1024 * 1024, // a whole push (a Lambda function URL takes 6 MB)
   keepTtl: 365 * 24 * 3600, // seconds a finished pitch (its state and replay) lives on
   pitchTtl: 48 * 3600, // seconds a pitch in play outlives its last push
+  modeTtl: 30 * 24 * 3600, // the same for a game mode's, whose match waits a week
   // seconds a pitch's `open` record (its link's preview before any match) lives: as long
   // as the pitch server keeps a pitch nobody is on (its idleMs, a pitch that lasts)
   openTtl: 30 * 24 * 3600,
@@ -498,7 +499,19 @@ export function shareProblem(g) {
     start = null;
   }
   if (!isObject(start) || !isObject(start.opts)) return "does-not-replay";
+  // a game mode's match is played, and kept, on its pitch alone (API.md "Modes")
+  if (startsMode(g.start)) return "engine";
   return null;
+}
+
+// Whether a match's first snapshot is a game mode's.
+export function startsMode(start) {
+  try {
+    const s = JSON.parse(start);
+    return Boolean(s?.opts?.variant || s?.save?.game?.variant);
+  } catch {
+    return false;
+  }
 }
 
 // The origin gate's key against what a request carried, in constant time: both are

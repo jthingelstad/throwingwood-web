@@ -971,6 +971,8 @@ export function createBadges({
     const item = await pitches.getGame(code, n);
     // not whole yet: its last pushes are on their way (the client asks again)
     if (!item) fail("not-yet", "That match is not kept yet. Try again.");
+    // a game mode's match earns none of Kubb's badges, and has no guests
+    if (item.variant) fail("not-yours", "That seat is not yours to keep.");
     if (t - Math.floor(item.v / 1000) > limits.claimWindow)
       fail("expired", "That match is too old to keep.");
     const seats = item.badge?.seats;

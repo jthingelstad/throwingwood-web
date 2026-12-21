@@ -21,6 +21,8 @@ function replayOf(r) {
     // the emotes kept with the match, as served (API.md "Emotes"), or null
     emotes: r.emotes ?? null,
     exp: r.exp,
+    // a game mode's match and when it started (API.md "Modes")
+    ...(r.variant ? { variant: r.variant, started: r.started ?? null } : {}),
   };
 }
 
@@ -78,7 +80,7 @@ export function memoryStore({ now = Date.now } = {}) {
       const had = get(pk, "games");
       if (!had || had.made <= made) {
         const keep = had && had.made === made ? had.list : [];
-        const line = gameLine({ n, v: h.v, snap: h.s });
+        const line = gameLine({ n, v: h.v, snap: h.s, variant: h.variant });
         const list = [...keep.filter((x) => x.n !== n), line].sort(
           (a, b) => a.n - b.n,
         );
@@ -97,13 +99,14 @@ export function memoryStore({ now = Date.now } = {}) {
   return {
     items,
     writes,
-    async putOpen(code, { made, host, maker = null, exp }) {
+    async putOpen(code, { made, host, maker = null, variant = null, exp }) {
       const had = get(`pitch#${code}`, "open");
       if (had && had.made >= made) return false;
       put(`pitch#${code}`, "open", {
         made,
         host,
         ...(maker ? { maker } : {}),
+        ...(variant ? { variant } : {}),
         exp,
       });
       return true;
@@ -140,6 +143,8 @@ export function memoryStore({ now = Date.now } = {}) {
         badge = null,
         emotes = null,
         social = false,
+        variant = null,
+        started = null,
         exp,
       },
     ) {
@@ -156,6 +161,7 @@ export function memoryStore({ now = Date.now } = {}) {
           ...(badge ? { badge } : {}),
           ...(emotes ? { emotes } : {}),
           ...(social ? { social: true } : {}),
+          ...(variant ? { variant, started } : {}),
           exp,
         },
         (had) => !(had.v >= v),

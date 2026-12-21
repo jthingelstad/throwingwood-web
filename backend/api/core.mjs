@@ -102,9 +102,10 @@ import {
   originKeyMatches,
   shareHash,
   shareProblem,
+  startsMode,
 } from "./checks.mjs";
 import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
-import { createWatch } from "./social.mjs";
+import { createWatch, variantAsked, variantShown } from "./social.mjs";
 import { CheckUnavailable, createBadges, deviceMatchKey } from "./badges.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
@@ -136,8 +137,11 @@ export const VERIFY_TRIES = 10;
 
 // A line of a pitch's list of games as the replay answer gives it: the winner and the
 // turn only once that game's result is verified (API.md "Verified results").
+// A game mode's is as its match ended: nothing is shown of it but to its own client.
 export const gameAnswer = ({ checked, ...line }) =>
-  checked === true ? line : { ...line, winner: null, turn: null };
+  checked === true || line.variant
+    ? line
+    : { ...line, winner: null, turn: null };
 
 export function createApi({
   store,
@@ -360,7 +364,8 @@ export function createApi({
     let tag = null;
     let logged = null;
     let reward = null;
-    if (badger && account) {
+    // (a game mode's earns nothing here: it is played on a pitch, API.md "Modes")
+    if (badger && account && !startsMode(g.start)) {
       try {
         const acct = owner ?? (await account.sessionAccount(req));
         if (acct) {
@@ -449,11 +454,15 @@ export function createApi({
   async function replay(req) {
     const code = codeOf(req.query.get("pitch"));
     const n = gameOf(req.query.get("n"));
+    // a game mode's matches only when the request names the mode (API.md "Modes")
+    const asked = variantAsked(req, { any: true });
     let item = null;
     let games = [];
     try {
       item = n ? await store.getGame(code, n) : await store.getReplay(code);
       games = await store.getGames(code);
+      if (!variantShown(item, asked)) item = null;
+      games = games.filter((line) => variantShown(line, asked));
     } catch (error) {
       failed("replay", error);
       throw new ApiError("unavailable", "The replay could not be read.");
@@ -475,6 +484,7 @@ export function createApi({
       v: item?.v ?? 0,
       at: item?.v ?? null,
       sealed: !!item?.sealed,
+      ...(item?.variant ? { variant: item.variant } : {}),
       // with tags open (the accounts table): the served match's and each game's
       ...(account?.tags ? { tag: (item && tagged.get(item.n)) ?? null } : {}),
       games: games.map((line) => ({
@@ -530,6 +540,8 @@ export function createApi({
     // not whole yet (its other half's push asks again), or a later pitch's match
     if (!item || item.made !== made) return say("not-whole");
     if (item.sealed) return say("sealed");
+    // a game mode's match is not checked on Kubb's engines, nor paid (API.md "Modes")
+    if (item.variant) return say("variant");
     let ok = null;
     let out = null;
     if (item.checked && item.checked.v === item.v)
