@@ -207,10 +207,45 @@ It checks both before deploying either and verifies the new versions and
 bindings afterward. It sends no signing keys. Stop on a staged version,
 a rollback or unexpected bindings and reconcile them before publishing.
 
-For a first install or a separately authorized key change, use
-`node tools/publish-pitch.mjs production` with `asm-exec` configured. This
-resolves both references at runtime for the installer. An empty or unresolved
-reference stops the install. Neither command switches to the other on failure.
+### Rotating a pitch server key
+
+For a first install or a rotated key, run the full path, from the same clean, current
+main:
+
+```sh
+node tools/publish-pitch.mjs production
+```
+
+**Who runs it.** It reads both signing keys' values from Secrets Manager, inside
+`deploy.sh`, as `cloud-engineer`. That is Jamie's to run, or an agent's only with his
+`Approved: ...` line naming the rotation. Agents publish code with `--keep-bindings`
+alone, which reads no key.
+
+It runs `sh deploy.sh production` directly, never through `asm-exec` (which resolves
+nothing on these machines), with `PUSH_SECRET`, `CARD_KEY` and `DEV_KEY` taken out of
+its environment, so `deploy.sh`'s own `take` reads each key from Secrets Manager into
+its environment alone and hands `cf` a secrets file of references; nothing prints a
+value, and an empty or failed read stops it before any deploy. Around it stand the same
+checks as a code update: the pinned `cf` (`1.0.0-rc.2`; `deploy.sh` runs it with `npx
+--no`), both Workers' bindings and fully active latest uploads before, a new active
+version with the same bindings on each after, `PITCH_COMMIT` (so `X-Pitch-Commit` names
+the commit), the health wait on both addresses and the receipt in `build/pitch/`.
+`tests/site/delivery-scope.test.mjs` pins its argv and the stripped environment.
+Neither command switches to the other on failure.
+
+Put the new value in Secrets Manager first (`throwing-wood/push-secret-production` or
+`throwing-wood/card-key`, in the console), then publish. The api reads the same secrets
+and caches each for five minutes (`backend/api/handler.mjs` `cachedSecret`), so a
+rotation has a window:
+
+- **`PUSH_SECRET`: up to five minutes.** Until the api's cache reads the new key it
+  refuses the Worker's pushes as `bad-signature`. The pitch keeps each refused push in
+  its outbox and sends it again, so nothing is lost; it lands once the api has the new
+  key. Avoiding the window would need the api to accept the previous key for a while.
+- **`CARD_KEY`: up to a card's lifetime, an hour (`CARD.ttl`), plus those five
+  minutes.** The Worker checks cards with the new key at once; a card the api signed
+  with the old one (before the rotation, or from its cache in the first five minutes)
+  stops passing until the client fetches a new card token.
 
 Keep the timestamped receipt under `build/pitch/`. Both commands check both
 health addresses even after a partial failure, and pass only when each answers

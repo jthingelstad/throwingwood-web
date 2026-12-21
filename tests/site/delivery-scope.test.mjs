@@ -2,7 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scope, plan } from "../../tools/delivery-scope.mjs";
 import { testShard } from "../../tools/test-shard.mjs";
-import { codeOnly, keepBindings, publish } from "../../tools/publish-pitch.mjs";
+import {
+  codeOnly,
+  keepBindings,
+  publish,
+  rotation,
+  withoutKeys,
+} from "../../tools/publish-pitch.mjs";
 test("delivery scopes and recovery", () => {
   assert.equal(scope(["docs/notes.md"]), "none");
   assert.equal(
@@ -210,7 +216,7 @@ function fakeCloudflare(change = () => {}) {
     change(data, mode, id);
     return JSON.stringify(data[resource]);
   };
-  return { ...codeOnly(run), deployments, commands };
+  return { ...codeOnly(run), run, deployments, commands };
 }
 
 test("code updates check both addresses before any deployment and preserve the signing keys", () => {
@@ -277,4 +283,77 @@ test("green health cannot hide unchanged versions or lost bindings after a code 
     assert.equal(receipt.bindingsVerified, false);
     assert.equal(receipt.passed, false);
   }
+});
+
+// A rotated key (backend/pitch-server/README.md "Rotating a pitch server key"): deploy.sh run directly,
+// never through asm-exec, with no signing key and no reference to one in its
+// environment, so its own `take` reads them; PITCH_COMMIT and the rest pass through.
+// The binding checks stand before and after it, as for a code update.
+test("a rotation runs deploy.sh directly with the keys stripped, between the binding checks", async () => {
+  const env = {
+    PATH: "/usr/bin",
+    AWS_PROFILE: "cloud-engineer",
+    PITCH_COMMIT: "sample",
+    CLOUDFLARE_API_TOKEN: "token",
+    PUSH_SECRET:
+      "{{resolve:secretsmanager:throwing-wood/push-secret-production}}",
+    CARD_KEY: "a-local-card-key",
+    DEV_KEY: "a-dev-key",
+  };
+  const worker = fakeCloudflare();
+  const ran = [];
+  const rotate = rotation(
+    (...args) => {
+      // the deploy is deploy.sh's, never cf's own from here
+      assert.notEqual(args[0], "deploy");
+      return worker.run(...args);
+    },
+    (file, args, options) => {
+      ran.push({ file, args, cwd: options.cwd, env: options.env });
+      // deploy.sh's two cf deploys, as the fake sees them
+      worker.deployments.push("production", "pitch");
+    },
+    env,
+  );
+  const receipt = await publish({
+    ...rotate,
+    commit: "sample",
+    version: "5",
+    health: async () =>
+      new Response("ok 5", { headers: { "x-pitch-commit": "sample" } }),
+    pause: async () => {},
+    save: () => {},
+  });
+  assert.deepEqual(ran, [
+    {
+      file: "sh",
+      args: ["deploy.sh", "production"],
+      cwd: "backend/pitch-server",
+      env: {
+        PATH: "/usr/bin",
+        AWS_PROFILE: "cloud-engineer",
+        PITCH_COMMIT: "sample",
+        CLOUDFLARE_API_TOKEN: "token",
+      },
+    },
+  ]);
+  assert.deepEqual(withoutKeys(env), ran[0].env);
+  assert.equal(receipt.bindingsVerified, true);
+  assert.equal(receipt.passed, true);
+  // the caller's environment is left as it was
+  assert.equal(env.CARD_KEY, "a-local-card-key");
+  // bindings that are not what they should be: deploy.sh never runs
+  const blocked = fakeCloudflare((d, m) => {
+    if (m === "production") d.secrets.pop();
+  });
+  const none = [];
+  assert.throws(() =>
+    rotation(blocked.run, (...a) => none.push(a), env).install(),
+  );
+  assert.deepEqual(none, []);
+  // and no path left in the tool goes through asm-exec
+  const source = await import("node:fs").then((fs) =>
+    fs.readFileSync("tools/publish-pitch.mjs", "utf8"),
+  );
+  assert.doesNotMatch(source, /asm-exec|\{\{resolve:/);
 });

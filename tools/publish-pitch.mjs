@@ -26,14 +26,21 @@ export function keepBindings(args) {
   return args.length === 2;
 }
 
+// The environment with no signing key in it, the development key included: a key
+// set on this machine, or a Secrets Manager reference to one, never reaches a Worker.
+export const KEYS = ["DEV_KEY", "CARD_KEY", "PUSH_SECRET"];
+export function withoutKeys(env) {
+  const out = { ...env };
+  for (const key of KEYS) delete out[key];
+  return out;
+}
+
 // The pinned cf deploy keeps existing secret bindings when no secrets file is
 // supplied. Never inherit a local signing key, including the development key.
 function cf(...args) {
-  const env = { ...process.env };
-  for (const key of ["DEV_KEY", "CARD_KEY", "PUSH_SECRET"]) delete env[key];
   return execFileSync("node_modules/.bin/cf", args, {
     cwd,
-    env,
+    env: withoutKeys(process.env),
     encoding: "utf8",
     timeout: 120000,
     stdio: ["ignore", "pipe", "pipe"],
@@ -90,9 +97,13 @@ function activeVersion({ name, mode, keys }, run) {
 
 export function codeOnly(run = cf) {
   let previous;
+  const before = () => {
+    previous = targets.map((target) => activeVersion(target, run));
+  };
   return {
+    before,
     install() {
-      previous = targets.map((target) => activeVersion(target, run));
+      before();
       for (const { mode } of targets) run("deploy", "--mode", mode);
     },
     verify() {
@@ -100,6 +111,29 @@ export function codeOnly(run = cf) {
         (target, i) => activeVersion(target, run) !== previous[i],
       );
     },
+  };
+}
+
+// A rotated key (backend/pitch-server/README.md "Rotating a pitch server key"): the full path, run by
+// Jamie or by an agent with his "Approved:" line naming the rotation. deploy.sh is run
+// directly, with no signing key in its environment, so its own `take` reads each key
+// from Secrets Manager (as AWS_PROFILE, default cloud-engineer) into its environment
+// alone and hands cf a secrets file of references. The same checks as a code update
+// stand around it: both Workers' bindings and fully active latest uploads before, and
+// after, a new active version on each with the same bindings.
+export const ROTATE = ["sh", ["deploy.sh", "production"]];
+export function rotation(run = cf, exec = execFileSync, env = process.env) {
+  const checks = codeOnly(run);
+  return {
+    install() {
+      checks.before();
+      exec(ROTATE[0], ROTATE[1], {
+        cwd,
+        stdio: "inherit",
+        env: withoutKeys(env),
+      });
+    },
+    verify: checks.verify,
   };
 }
 
@@ -180,8 +214,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     git("ls-remote", "origin", "refs/heads/main").split(/\s/)[0] !== commit
   )
     throw new Error("Requires clean current main");
+  // both paths: deploy.sh runs the same pinned cf (npx --no)
   if (
-    preserve &&
     JSON.parse(
       fs.readFileSync(path.join(cwd, "node_modules/cf/package.json"), "utf8"),
     ).version !== "1.0.0-rc.2"
@@ -199,21 +233,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const result = await publish({
     commit,
     version,
-    ...(preserve
-      ? codeOnly()
-      : {
-          install: () =>
-            execFileSync("asm-exec", ["--", "sh", "deploy.sh", "production"], {
-              cwd,
-              stdio: "inherit",
-              env: {
-                ...process.env,
-                PUSH_SECRET:
-                  "{{resolve:secretsmanager:throwing-wood/push-secret-production}}",
-                CARD_KEY: "{{resolve:secretsmanager:throwing-wood/card-key}}",
-              },
-            }),
-        }),
+    ...(preserve ? codeOnly() : rotation()),
     health: (host) =>
       fetch(host, {
         cache: "no-store",
