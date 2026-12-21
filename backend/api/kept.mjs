@@ -1,7 +1,9 @@
 // A kept replay's result, for an answer past the replay window and for a game looked up
 // by its tag: the checked team names, the winner, the turn, how, the computer's side
 // (backend/pages/pitch.mjs resultOf), the winner, turn and how only once the result is
-// verified (API.md "Verified results"). Null when it cannot be read.
+// verified (API.md "Verified results"). A game mode's is as its match ended: nothing
+// checks one, and it is read by its own client alone (API.md "Modes"). Null when it
+// cannot be read.
 
 import { resultOf } from "../pages/pitch.mjs";
 
@@ -17,7 +19,7 @@ export function resultOfKept(item) {
       cpu: item.cpu ?? null,
       level: item.level ?? null,
       ...(item.sealed ? { sealed: true } : {}),
-      checked: item.checked ?? null,
+      checked: item.variant ? { v: item.v, ok: true } : (item.checked ?? null),
     });
   } catch {
     return null;

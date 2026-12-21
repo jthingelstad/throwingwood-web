@@ -47,6 +47,11 @@
 // follow /versions.json's social.typedNames, as the api's do, and are judged here with
 // no network: every name is fine but one with "grumpy" in it (`localJudge`).
 //
+// Game modes (API.md "Modes"): a pitch's record is read from this api when a socket comes
+// and nobody is on, as the Worker does, and handed to the core when it is a mode's (a
+// Kubb pitch's is not, as before). KUBB_DEV_MODES ("baseball,power"), or `modes`, flags
+// every account here for them.
+//
 // Gifts (API.md "Gifts", "On this machine"): the config's gifts are chips.json's, or the
 // file KUBB_DEV_GIFTS names (a list of gifts, or `{ "gifts": [...] }`), read again on
 // every settle so it can change while this runs; `gifts` (a function or a list) for the
@@ -94,6 +99,7 @@ async function localJudge(kind, list, suggest) {
 import { memoryStore } from "../backend/api/memory-store.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
+import { MODES_SK } from "../backend/api/modes-flag.mjs";
 import { giftsProblems } from "../backend/api/gifts.mjs";
 import { fakePlaces } from "../backend/api/accounts-services.mjs";
 import { NAMES } from "../backend/pitch-server/names.mjs";
@@ -147,6 +153,8 @@ export async function startPitchServer({
   // gifts (API.md "Gifts"): a list or () -> list in place of chips.json's; by default
   // the file KUBB_DEV_GIFTS names, when it is set
   gifts = null,
+  // game modes every account here plays: a list, by default KUBB_DEV_MODES's
+  modes = (process.env.KUBB_DEV_MODES ?? "").split(",").filter(Boolean),
   signinOrigin = null,
   // the Worker's switches for the 2.1 parts (PROTOCOL.md 4b and section 5 "open"):
   // { HOUSE_PITCHES: "on", PLAYING_NOW: "on", HOUSE_COPIES, HOUSE_CODES_LOCAL }
@@ -198,6 +206,12 @@ export async function startPitchServer({
   const mails = [];
   const newsletter = new Set();
   const accountStore = memoryAccountsStore();
+  if (modes.length) {
+    const get = accountStore.get;
+    accountStore.get = async (pk, sk) =>
+      (await get(pk, sk)) ??
+      (sk === MODES_SK && pk.startsWith("acct#") ? { pk, sk, modes } : null);
+  }
   const apnsSent = [];
   // Follow a pitch's browser pushes (webpush.mjs) go nowhere either: each is kept in
   // `webSent` ({ token, keys, title, text, pitch }). The key a browser subscribes with is
@@ -458,6 +472,32 @@ export async function startPitchServer({
     else if (res.status >= 300) log("push refused", res.status, res.body);
   }
 
+  // A pitch's record, asked of the api as the Worker asks (pitch-do.mjs readRecord),
+  // for a game mode's pitch alone: the tests of Kubb's pitches here have no record.
+  async function readRecord(code) {
+    if (live.get(code)?.sockets.size) return;
+    const now = Date.now();
+    const req = await pushRequest({
+      url: "/api/push",
+      secret: LOCAL_PUSH_KEY,
+      pitch: code,
+      made: now,
+      k: `record:${now}`,
+      topic: "record",
+      body: { pitch: code },
+      sent: now,
+    });
+    const res = await api.handle({
+      method: "POST",
+      path: "/push",
+      query: new URLSearchParams(),
+      headers: req.init.headers,
+      body: Buffer.from(req.init.body),
+    });
+    const record = res.status === 200 ? JSON.parse(res.body).pitch : null;
+    if (record?.variant) event(pitchOf(code), { type: "record", record });
+  }
+
   // ---------- the server ----------
 
   const server = http.createServer(async (req, res) => {
@@ -502,7 +542,7 @@ export async function startPitchServer({
   });
 
   const wss = new WebSocketServer({ noServer: true });
-  server.on("upgrade", (req, socket, head) => {
+  server.on("upgrade", async (req, socket, head) => {
     const url = new URL(req.url, "http://127.0.0.1");
     const code = url.searchParams.get("pitch") ?? "";
     const origin = req.headers.origin;
@@ -531,6 +571,7 @@ export async function startPitchServer({
       socket.destroy();
       return;
     }
+    await readRecord(code);
     wss.handleUpgrade(req, socket, head, (ws) => {
       const p = pitchOf(code);
       const conn = `c${++connSeq}`;

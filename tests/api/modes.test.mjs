@@ -411,6 +411,14 @@ both(
         [[1, "A", "baseball"]],
       );
     }
+    // past the replay window the ending is still said, as in the list
+    s.advance(40 * DAY);
+    const late = (await read(`pitch=${code}&n=1&variant=baseball`)).json;
+    assert.deepEqual(
+      [late.expired, late.replay, late.result.winner, late.result.how],
+      [true, null, "A", "nine"],
+    );
+    assert.equal(late.games[0].winner, "A");
     // nobody claims a seat of one for Kubb's badges, whether they are open or not
     const claim = await s.call("POST", "/account/claim", {
       cookie: a.cookie,
