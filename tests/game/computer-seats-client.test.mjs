@@ -324,11 +324,41 @@ async function playUntil(pages, done, { ms = 600000, seen = null } = {}) {
     }
     await pages[0].waitForTimeout(150);
   }
+  // where each page stands, so a stall says whose turn it is and what holds it
+  const where = [];
+  for (const p of pages) {
+    if (p.isClosed()) continue;
+    where.push(
+      await p
+        .evaluate(() => {
+          const g = window.__kubb.game;
+          const s = window.__kubb.pitch.state();
+          return {
+            phase: g.phase,
+            need: g.need?.kind ?? null,
+            side: g.need?.side ?? null,
+            thrower: g.need?.setup?.thrower?.key ?? null,
+            mayAct: g.mayAct(),
+            modal: g.modal ? String(g.modal.kind ?? g.modal.id ?? "yes") : null,
+            card:
+              document.querySelector("[data-test$=-card], .card")?.dataset
+                ?.test ?? null,
+            seq: s.local?.seq,
+            docSeq: s.docSeq,
+            queued: s.queued,
+            pending: s.pending,
+            outOfStep: !!s.outOfStep,
+          };
+        })
+        .catch((e) => String(e.message)),
+    );
+  }
   throw new Error(
     `played for ${ms} ms: ${JSON.stringify({
       threw: [...seen.threw],
       raisedBy: [...seen.raisedBy],
       settledBy: [...seen.settledBy],
+      where,
     })}`,
   );
 }
