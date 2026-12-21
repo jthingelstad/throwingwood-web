@@ -61,6 +61,23 @@ test("a transaction is refused as AWS refuses it, and writes nothing", async () 
     validation(/4 MB/),
   );
   await send(fake, [put("b0", { z: big })]);
+  // what counts is the items' size, not the request's JSON: twelve items of 200 KiB of
+  // backslashes are 2.4 MB, though their JSON is twice that
+  fake.items.clear();
+  const slashes = "\\".repeat(200 * 1024);
+  await send(
+    fake,
+    Array.from({ length: 12 }, (_, i) => put(`s${i}`, { s: slashes })),
+  );
+  assert.equal(fake.items.size, 12);
+  // strings by their UTF-8 bytes: 5 items of a million two-byte letters is 10 MB
+  await assert.rejects(
+    send(
+      fake,
+      [0, 1, 2, 3, 4].map((i) => put(`u${i}`, { s: "é".repeat(1 << 20) })),
+    ),
+    validation(/4 MB/),
+  );
   // empty, or an item with two operations in it
   await assert.rejects(send(fake, []), validation(/empty/));
   await assert.rejects(

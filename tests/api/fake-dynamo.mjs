@@ -12,18 +12,41 @@
 
 const key = (k) => `${k.pk}|${k.sk}`;
 
-// A request's size, near enough to AWS's count of names and values: its JSON, with
-// binary attributes at their length.
-const bytes = (value) =>
-  Buffer.byteLength(
-    JSON.stringify(value, (k, v) =>
-      Buffer.isBuffer(v) || v instanceof Uint8Array
-        ? "x".repeat(v.length)
-        : v?.type === "Buffer" && Array.isArray(v.data)
-          ? "x".repeat(v.data.length)
-          : v,
-    ),
+// An attribute value's size as DynamoDB counts it ("Item sizes and formats"): a string
+// or binary by its bytes, a number by its digits (about one byte for two, plus one), a
+// boolean or null one byte, a map or list 3 bytes plus its members, each member of a map
+// with its name.
+function size(value) {
+  if (value == null || typeof value === "boolean") return 1;
+  if (typeof value === "string") return Buffer.byteLength(value);
+  if (typeof value === "number" || typeof value === "bigint")
+    return Math.ceil(String(value).replace(/[-.]|e.*$/gi, "").length / 2) + 1;
+  if (Buffer.isBuffer(value) || value instanceof Uint8Array)
+    return value.length;
+  if (value instanceof Set) return [...value].reduce((n, v) => n + size(v), 0);
+  if (Array.isArray(value))
+    return 3 + value.reduce((n, v) => n + 1 + size(v), 0);
+  return (
+    3 +
+    Object.entries(value).reduce(
+      (n, [k, v]) => n + 1 + Buffer.byteLength(k) + size(v),
+      0,
+    )
   );
+}
+const itemSize = (item) =>
+  Object.entries(item).reduce(
+    (n, [k, v]) => n + Buffer.byteLength(k) + size(v),
+    0,
+  );
+// A transaction's size toward its 4 MB: each Put's item, and each other operation's
+// key and the values it sets.
+const bytes = (TransactItems) =>
+  TransactItems.reduce((n, { Put, Update, Delete, ConditionCheck }) => {
+    if (Put) return n + itemSize(Put.Item);
+    const op = Update ?? Delete ?? ConditionCheck;
+    return n + itemSize(op.Key) + itemSize(op.ExpressionAttributeValues ?? {});
+  }, 0);
 
 class ConditionalCheckFailedException extends Error {
   name = "ConditionalCheckFailedException";

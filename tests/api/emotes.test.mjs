@@ -31,6 +31,9 @@ import * as pitchCard from "../../backend/pitch-server/card.mjs";
 import { API_EMOTES_FILE, wanted } from "../../tools/emotes-catalog.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
+// the one test address for the signed-in player in these tests
+const ANNA = "anna@example.com";
+
 const T0 = Date.UTC(2026, 11, 14, 18, 0, 0);
 const ORIGIN = "https://play.throwingwood.com";
 const SECRET = "test-push-key";
@@ -461,7 +464,7 @@ test("the most used: count first, then the catalog's order, three at most", () =
 for (const kind of ["memory", "dynamo"]) {
   test(`${kind}: buying: enough chips, too few, already owned, unknown, free`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     // nothing bought yet: the free eight, no favorites (the balance is what signing
     // up paid: the badges' chips)
     const first = await s.call("GET", "/account/emotes", { cookie: a.cookie });
@@ -552,7 +555,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: buying needs a session, badges and the chips switch (or a preview tag)`, async () => {
     const s = setup({ kind, chipsOn: false });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     await s.giveChips(a.id, 5000);
     const off = await s.call("POST", "/account/emotes/buy", {
       cookie: a.cookie,
@@ -646,7 +649,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: favorites: at most eight, each owned, each once`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const fav = (list) =>
       s.call("PUT", "/account/emotes/fav", {
         cookie: a.cookie,
@@ -683,7 +686,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: the card token carries what the player owns as \`e\``, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const card = async () =>
       (await s.call("POST", "/account/card-token", { cookie: a.cookie })).json
         .card;
@@ -722,7 +725,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: a keep's emotes are counted once, even when the push comes again`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const b = await s.signIn("bo@example.com");
     const emotes = [
       { s: 0, d: 400, by: "A", seat: 0, id: CLUB, acct: a.id },
@@ -773,7 +776,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: at most 300 kept a game`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const one = { s: 1, d: 0, by: "A", seat: 0, id: FREE, acct: a.id };
     await s.keepMatch({ emotes: Array(350).fill(one) });
     assert.equal((await s.store.get(`acct#${a.id}`, "emote-use"))[FREE], 300);
@@ -783,7 +786,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: a tally on a keep or a push of its own is counted once a push`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const b = await s.signIn("bo@example.com");
     await s.keepMatch({
       tally: { [a.id]: { [PRO]: 2, [FREE]: 1 }, [b.id]: { [FLAG]: 4 } },
@@ -820,7 +823,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: the three most used on a profile, the pitch's on its card`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     const made = await s.call("POST", "/pitches", {
       cookie: a.cookie,
       body: { name: "Brave Kings", scene: "beach", mode: "invite" },
@@ -885,7 +888,7 @@ for (const kind of ["memory", "dynamo"]) {
 
   test(`${kind}: the export carries emotes and counts; leaving deletes both`, async () => {
     const s = setup({ kind });
-    const a = await s.signIn("anna@example.com");
+    const a = await s.signIn(ANNA);
     await s.giveChips(a.id, 1000);
     await s.call("POST", "/account/emotes/buy", {
       cookie: a.cookie,
@@ -970,7 +973,7 @@ test("badges off: the emote calls answer badges-off", async () => {
 // charges nothing, owns nothing and the player may buy again.
 test("dynamo: buying survives transaction conflicts, and never charges without the emote", async () => {
   const s = setup({ kind: "dynamo" });
-  const a = await s.signIn("anna@example.com");
+  const a = await s.signIn(ANNA);
   await s.giveChips(a.id, 1500);
   const buy = (id) =>
     s.call("POST", "/account/emotes/buy", { cookie: a.cookie, body: { id } });
