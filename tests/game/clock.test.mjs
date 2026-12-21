@@ -82,7 +82,16 @@ test("a stamp that cannot be true is not made; an old start gets none", () => {
 
 test("solo, watch and a pitch's START make the start with the same function", () => {
   const main = fs.readFileSync("src/main.js", "utf8");
-  const pitch = fs.readFileSync("src/net/pitch.js", "utf8");
+  // pitch.js and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.js")
+  const top = fs.readFileSync("src/net/pitch.js", "utf8");
+  const pitch = [
+    top,
+    ...[
+      ...top.matchAll(
+        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.js)";$/gm,
+      ),
+    ].map((m) => fs.readFileSync(`src/net/${m[1]}`, "utf8")),
+  ].join("\n");
   assert.equal((main.match(/start: startStamp\(now\)/g) || []).length, 2);
   assert.equal((pitch.match(/start: startStamp\(now\)/g) || []).length, 1);
   for (const src of [main, pitch])
