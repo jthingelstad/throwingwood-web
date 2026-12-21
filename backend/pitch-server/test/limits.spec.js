@@ -269,20 +269,6 @@ describe("listing reports", () => {
   });
 });
 
-describe("Throwing Wood 2.1.2's switches", () => {
-  it("the crowd hollers only while CROWD_HOLLERS is exactly on", () => {
-    for (const [v, on] of [
-      [undefined, false],
-      ["off", false],
-      ["ON", false],
-      ["on", true],
-    ])
-      expect(pitchOptions({ CROWD_HOLLERS: v }, "abcdefgh").crowdShout).toBe(
-        on,
-      );
-  });
-});
-
 describe("Throwing Wood 2.1.2's PIN switch", () => {
   it("the PIN only while PITCH_PIN is exactly on", () => {
     for (const [v, on] of [

@@ -785,8 +785,7 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
 - **No Holler** (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes replaced
   it."): the web has no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
   Hollers setting, with emotes on or off; with them off there are simply no reactions. A
-  `shout` cast an older app still sends (the pitch server relays them) is dropped
-  unread, and the web casts only aim (a watcher casts nothing). docs/EMOTES.md "No more
+  `shout` cast that arrives is dropped unread (the pitch server relays none), and the web casts only aim (a watcher casts nothing). docs/EMOTES.md "No more
   Holler".
 
 ## Finding a game

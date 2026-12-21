@@ -46,7 +46,7 @@ in full in `backend/pitch-server/PROTOCOL.md` and `backend/api/API.md` as each p
   2026-12-21 (Jamie: "Holler should be removed entirely. Emotes replaced it.") the web
   has no Holler at all: with emotes off there are no reactions. `/versions.json`'s
   `features.holler` is `false`, which turns it off in the Apple apps up to 3.2. The pitch
-  server keeps relaying hollers between older apps until they are gone.
+  server relays no holler: a player's is dropped and a watcher's refused `observer`.
 
 ## The catalog
 
