@@ -2447,13 +2447,15 @@ const APP_ERROR = {
 for (const kind of STORES)
   test(`${kind}: an app's error report is logged and kept like the web's, its front its platform`, async () => {
     const h = harness(kind, {
-      limits: { ...LIMITS, errorsPerDay: 4, errorBytesPerDay: 1 << 20 },
+      limits: { ...LIMITS, errorsPerDay: 5, errorBytesPerDay: 1 << 20 },
     });
     const sent = [
       APP_ERROR,
       { ...APP_ERROR, client: "tvos", os: "tvos", mode: "solo" },
       { ...APP_ERROR, client: "visionos", os: "visionos", mode: "practice" },
       { ...APP_ERROR, client: "android", os: "android", mode: "practice" },
+      // a Steam desktop build sends its client as its os (throwingwood-kotlin ErrorReports)
+      { ...APP_ERROR, client: "steam", os: "steam", mode: "solo" },
     ];
     for (const r of sent) {
       const ok = await h.post("/report", { r });
@@ -2465,15 +2467,15 @@ for (const kind of STORES)
       keptErrors(h.records)
         .map((k) => k.error.front)
         .sort(),
-      ["android", "ios", "tvos", "visionos"],
+      ["android", "ios", "steam", "tvos", "visionos"],
     );
     assert.deepEqual(
       lines.map((l) => l.front),
-      ["ios", "tvos", "visionos", "android"],
+      ["ios", "tvos", "visionos", "android", "steam"],
     );
     assert.deepEqual(
       lines.map((l) => l.os),
-      ["ios", "tvos", "visionos", "android"],
+      ["ios", "tvos", "visionos", "android", "steam"],
     );
     const [line] = lines;
     assert.equal(line.build, "565");
@@ -2500,7 +2502,7 @@ test("an app's error report: the web's privacy rules, and nothing only a browser
       status,
       JSON.stringify(r),
     );
-  for (const client of ["ios", "tvos", "visionos", "android"]) {
+  for (const client of ["ios", "tvos", "visionos", "android", "steam"]) {
     await bad({ ...APP_ERROR, client, browser: "safari" });
     await bad({ ...APP_ERROR, client, installed: true });
     await bad({ ...APP_ERROR, client, commit: "16c1be7" });

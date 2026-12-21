@@ -172,6 +172,7 @@ export const API_FRONTS = Object.freeze([
   "android",
   "tvos",
   "visionos",
+  "steam",
 ]);
 
 // The timings both native clients must share with the web (docs/MULTIPLAYER.md "Aim",

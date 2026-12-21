@@ -251,7 +251,7 @@ export function checkReport(msg, bytes, limits = LIMITS) {
 // says what each is; the last four, version 2, src/net/error-detail.js). A `context`,
 // `crumbs` or `game` that is not as the game makes it (a name that is no placeholder,
 // a field the game has not) is left out and named in `dropped`. `client`,
-// when sent, is one of ERROR_CLIENTS; an app's (ios, tvos, visionos) carries no
+// when sent, is one of ERROR_CLIENTS; an app's (ios, tvos, visionos, android, steam) carries no
 // `browser`, `installed` or `commit`. Returns what is logged and kept: the same fields,
 // the message and stack scrubbed again (no query, fragment or pitch code), `sig`, a
 // short hash of the source, the message and the stack's first frame, and `fp`, the

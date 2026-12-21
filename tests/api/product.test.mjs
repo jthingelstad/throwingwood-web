@@ -173,6 +173,8 @@ test("frontOf and engineOf: the program and the engine's major.minor", () => {
   // the Apple TV and the Vision Pro are their own (Jamie, 2026-12-18)
   assert.equal(frontOf("tvos"), "tvos");
   assert.equal(frontOf("visionos"), "visionos");
+  // the Steam desktop builds, any OS (2026-12-21)
+  assert.equal(frontOf("steam"), "steam");
   assert.equal(frontOf("playdate"), "other");
   assert.equal(frontOf(undefined), "unknown");
   assert.equal(frontOf(null), "unknown");

@@ -1428,6 +1428,48 @@ async function story(w) {
     200,
   );
   await ex(
+    "report-error-steam",
+    "An error report from a Steam desktop build, as it sends one: its client is its os.",
+    POST(
+      "/report",
+      {
+        r: {
+          kind: "error",
+          source: "error",
+          message: "IllegalStateException: the board has no turn",
+          stack: "com.throwingwood.app.Game.play(Game.kt:120)",
+          version: "3.3.0",
+          build: "12",
+          engine: "3.3.0",
+          client: "steam",
+          mode: "solo",
+          os: "steam",
+        },
+      },
+      { origin: false },
+    ),
+    200,
+  );
+  await ex(
+    "report-error-steam-browser",
+    "Refused: an app's error report carries no browser.",
+    POST(
+      "/report",
+      {
+        r: {
+          kind: "error",
+          source: "error",
+          message: "IllegalStateException: the board has no turn",
+          client: "steam",
+          os: "steam",
+          browser: "chrome",
+        },
+      },
+      { origin: false },
+    ),
+    400,
+  );
+  await ex(
     "report-bad-message",
     "Refused: a report that says nothing.",
     POST("/report", {
