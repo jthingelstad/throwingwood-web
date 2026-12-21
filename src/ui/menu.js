@@ -66,7 +66,7 @@ function gameDevice(game, sound) {
 }
 
 export class Menu {
-  // hooks: { game, sound, howto, home, resign?, scene?, sheet?, report?, view?, release?: { text, detail }, mode }
+  // hooks: { game, sound, howto, home, resign?, scene?, sheet?, rules?, report?, view?, release?: { text, detail }, mode }
   // view: { get() -> "wide" | "thrower", set(v) }
   constructor(root, hooks) {
     this.hooks = hooks;
@@ -134,6 +134,12 @@ export class Menu {
         button("How to throw", act(howto), "menu-row", {
           "data-test": "menu-howto",
         }),
+        // a game mode's own rules (docs/MODES.md)
+        this.hooks.rules
+          ? button("How it plays", act(this.hooks.rules), "menu-row", {
+              "data-test": "menu-rules",
+            })
+          : null,
         this.hooks.report
           ? button("Feedback", act(this.hooks.report), "menu-row", {
               "data-test": "report",

@@ -1,0 +1,84 @@
+// A mode's game against the computer (src/modes/solo.js) and the Game's side of a mode's
+// computer (engine 4.0's actions with no throw), with a stand-in engine.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { Game } from "../../src/game/game.js";
+import { revOf, soloMatch } from "../../src/modes/solo.js";
+
+test("a new game: the person on A, the computer on B at the level picked, the mode's own options", () => {
+  const o = soloMatch({
+    mod: { id: "one", match: { raising: "auto" } },
+    name: "Mighty Maple",
+    level: "beginner",
+    pro: "club",
+    now: new Date(2026, 11, 21, 9, 5),
+  });
+  assert.equal(o.variant, "one");
+  assert.equal(o.raising, "auto");
+  assert.equal(o.cpu, "B");
+  assert.equal(o.computer, "beginner");
+  assert.equal(o.teams.A.players[0].name, "Mighty Maple");
+  // Kubb's own options are never in it
+  for (const k of ["scene", "wind", "stacking", "surface", "set"])
+    assert.equal(k in o, false, k);
+});
+
+test("the rules' revision is the engine's", () => {
+  const engine = { call: () => ({ modes: [{ id: "one", rev: 3 }] }) };
+  assert.equal(revOf(engine, "one"), 3);
+  assert.equal(revOf(engine, "two"), null);
+  assert.equal(revOf({ call: () => ({}) }, "one"), null);
+});
+
+function playing(need, out) {
+  const g = Object.create(Game.prototype);
+  const did = [];
+  return Object.assign(g, {
+    did,
+    need,
+    phase: need.kind === "variant" ? "wait" : "aim",
+    modal: 0,
+    quiet: false,
+    out: {},
+    touchSamples: [],
+    modeHost: { holding: false },
+    mayAct: () => false,
+    cancelSwipe() {},
+    stamp: () => undefined,
+    releaseSliced: () => null,
+    cpuFactor: () => 1,
+    engine: { job: null, frame: () => out, view: () => "view" },
+    emit: (a) => did.push(a.act),
+    enter: (v) => did.push(v),
+  });
+}
+const chose = { action: { type: "variant", act: "choose" } };
+
+test("the computer answers a mode's question after a moment, and never the person's", () => {
+  const cpu = { kind: "variant", cpu: true, local: true };
+  const g = playing(cpu, chose);
+  g.variantCpuTick(0.5);
+  assert.deepEqual(g.did, []);
+  g.variantCpuTick(0.5);
+  assert.deepEqual(g.did, ["choose", "view"]);
+
+  const held = playing(cpu, chose);
+  held.modeHost.holding = true;
+  held.variantCpuTick(5);
+  assert.deepEqual(held.did, []);
+
+  for (const need of [
+    { kind: "variant", cpu: false, local: true },
+    { kind: "variant", cpu: true, local: false },
+  ]) {
+    const other = playing(need, chose);
+    other.variantCpuTick(5);
+    assert.deepEqual(other.did, []);
+  }
+});
+
+test("a mode's action the computer takes before its throw is logged like any other", () => {
+  const g = playing({ kind: "throw", cpu: true, local: true }, chose);
+  g.aimFrame(1 / 60, 0);
+  assert.deepEqual(g.did, ["choose", "view"]);
+});

@@ -4,6 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import {
   check,
@@ -19,6 +20,7 @@ import {
   bundleLua,
   carriedEngines,
   engineVersion,
+  modesEngine,
 } from "../../tools/lua-bundle.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 
@@ -221,4 +223,49 @@ test("check finds an unpinned folder, a missing one and a mislabelled pin", (t) 
   const problems = check({ root }).problems.join("\n");
   assert.match(problems, /older engine 0\.9 is pinned at v0\.7\.4/);
   assert.match(problems, /0\.9 is not older than the newest/);
+});
+
+test("--modes vendors the game modes' engine apart from every engine Kubb plays on", (t) => {
+  const root = fresh(t);
+  const vendor = path.join(root, "vendor");
+  sync({ root, repo: repo.dir, tag: "v0.8.0" });
+  assert.equal(modesEngine(vendor), null);
+  assert.throws(
+    () => sync({ root, repo: repo.dir, modes: true }),
+    /no modes engine pinned/,
+  );
+  sync({ root, repo: repo.dir, tag: "v0.9.0", modes: true });
+  assert.deepEqual(check({ root }).problems, []);
+  // Kubb's engines are as they were: the pin, the carried list and the live ones
+  assert.equal(readPin(root).tag, "v0.8.0");
+  assert.equal(readPin(root).modes.tag, "v0.9.0");
+  assert.deepEqual(
+    carriedEngines(vendor).map((e) => e.version),
+    ["0.8.0"],
+  );
+  assert.deepEqual(liveEngines(root), []);
+  assert.equal(modesEngine(vendor).version, "0.9.0");
+  // a plain sync writes it again; an edit is found
+  const file = path.join(vendorPaths(root).modes, "version.lua");
+  fs.appendFileSync(file, "-- edited");
+  assert.match(
+    check({ root }).problems.join(),
+    /vendor\/engine-modes\/version\.lua was edited/,
+  );
+  sync({ root, repo: repo.dir });
+  assert.deepEqual(check({ root }).problems, []);
+});
+
+test("an engine's modes/ is taken deep: list.lua and a folder a mode", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kubb-modes-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const f of ["version.lua", "modes/list.lua", "modes/one/mode.lua"]) {
+    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+    fs.writeFileSync(path.join(dir, f), "return 1\n");
+  }
+  assert.deepEqual(Object.keys(bundleLua(dir)), [
+    "modes/list",
+    "modes/one/mode",
+    "version",
+  ]);
 });
