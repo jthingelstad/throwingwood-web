@@ -320,6 +320,30 @@ test("the game's options are the host's on every pitch: another player's write c
   assert.equal(h.take("a").at(-1).t, "ok");
 });
 
+test("only the host switches stacking on or removes it, even across older seat writes", () => {
+  const h = new Harness();
+  h.join("a", "anna", r3());
+  h.join("b", "bert", r3());
+  const off = { v: 1, teams: { A: [id("anna")], B: [] } };
+  const on = { ...off, stacking: "on" };
+  const set = (player, base, doc) => {
+    h.send(player, { t: "set", id: "s", base, doc });
+    return h.take(player).at(-1);
+  };
+  assert.equal(set("a", 0, off).t, "ok");
+  assert.equal(set("b", 1, on).code, "not-host");
+  assert.equal(set("a", 1, on).t, "ok");
+  assert.equal(set("b", 1, off).t, "no");
+  assert.equal(set("b", 2, off).code, "not-host");
+  assert.equal(set("b", 2, { ...off, stacking: "off" }).code, "not-host");
+  assert.equal(
+    set("b", 2, { ...on, teams: { ...on.teams, B: [id("bert")] } }).t,
+    "ok",
+  );
+  assert.equal(set("a", 3, off).t, "ok");
+  assert.equal(gameChanged(off, { ...off, stacking: "off" }), false);
+});
+
 test("a write on an older version is answered `no`, not `not-host` or `fixed`, so it retries", () => {
   const h = new Harness();
   read(h, fixed());

@@ -665,7 +665,9 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
 - **The game's options are the host's**, on every pitch, record or none, match or no
   match: a `set` or `start` from a player who is not host that changes a game option
   (`options`, the settings other than the pitch's own fields, the bot seats' levels and
-  names, which side a bot sits on, the series' length) is refused `not-host`. Only keys
+  names, which side a bot sits on, the series' length and Kubb Stacking) is refused
+  `not-host`. Top-level `stacking` is on for `"on"` and off otherwise, including
+  when absent. A 3.2 writer preserves it. For nested options and settings only keys
   both documents hold are compared, so an older engine that drops a key it does not know
   is not refused. Taking one's own seat, changing teams and a team's name stay anyone's.
 - **A write on an older version** is answered `no` with the document before either

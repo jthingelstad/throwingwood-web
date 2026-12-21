@@ -60,6 +60,19 @@ function testFiles(dir) {
 }
 const arg = (name) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+// Run an explicit set of files with the same loader as the full suite.
+if (process.argv[2] === "--files") {
+  const files = process.argv.slice(3);
+  if (
+    !files.length ||
+    files.some(
+      (file) => !file.startsWith("tests/") || !file.endsWith(".test.mjs"),
+    )
+  )
+    throw new Error("Pass test files under tests/ to --files");
+  nodeTest("focused tests", ...files);
+  process.exit(0);
+}
 const part = arg("part");
 const shard = arg("shard");
 if (
