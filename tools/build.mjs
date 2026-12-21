@@ -139,10 +139,12 @@ export async function configEngines(carried, asset, live = []) {
   return engines;
 }
 
-// The game modes' engine for the page config ({ version, luaUrl }, docs/MODES.md "The
-// engine"), or null while none is vendored. A local build may be given an engine under
+// The game modes' engine for the page config ({ version, luaUrl, modes }, docs/MODES.md
+// "The engine"; `modes` the ids it plays), or null while none is vendored. A local build may be given an engine under
 // development instead: KUBB_MODES_SOURCES, its module map (kubb-engine's
 // build/development/sources.json). Never the deploy build.
+const modesIn = (map) =>
+  Object.keys(map).flatMap((k) => /^modes\/([^/]+)\/mode$/.exec(k)?.[1] ?? []);
 export async function modeEngineConfig(asset, { production, env, vendored }) {
   const dev = env.KUBB_MODES_SOURCES;
   if (dev && production)
@@ -152,12 +154,18 @@ export async function modeEngineConfig(asset, { production, env, vendored }) {
     const version = /["'](\d+\.\d+\.\d+)["']/.exec(map.version ?? "")?.[1];
     if (!version || !map["session/api"])
       throw new Error(`${dev} is not an engine's module map`);
-    return { version, luaUrl: await asset(dev, "lua-sources-modes") };
+    return {
+      version,
+      luaUrl: await asset(dev, "lua-sources-modes"),
+      modes: modesIn(map),
+    };
   }
   if (!vendored) return null;
+  const file = bundleFile("build", "modes");
   return {
     version: vendored.version,
-    luaUrl: await asset(bundleFile("build", "modes"), "lua-sources-modes"),
+    luaUrl: await asset(file, "lua-sources-modes"),
+    modes: modesIn(JSON.parse(await fs.readFile(file, "utf8"))),
   };
 }
 

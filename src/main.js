@@ -1221,7 +1221,7 @@ async function modeDoor(cards) {
   const door = {
     account: () => ({ modes: profileModes() }),
     signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
-    engine: !!config.modeEngine,
+    engine: !!config.modeEngine?.modes?.includes(variant),
     signIn:
       socialOn("accounts") && apiUrl()
         ? () =>

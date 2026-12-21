@@ -20,5 +20,15 @@
       },
       "live": true
     }
+  },
+  "modes": {
+    "tag": "v4.0.1",
+    "commit": "9557e8ca7e61726b337821186ed37bf6ee316c04",
+    "files": {
+      "engine.json": "c982b594f40b529c8d912ff2365797a6c837abb3a52be1d39b47adfdf7e6e9df",
+      "LICENSE": "de0c7d070681e50fdd7aa83fa32408c86867238eeedaa75ccea617fe854de4b3",
+      "golden/drive.lua": "ab5b79e279f6cdfab8a7891bfbd15a918eae020a847b3d4746f54ea8c5eb2662",
+      "golden/hashes.json": "dddad53a13a35387e8ca7ef9ec1aed4384ed01f76790808f729754b19bfbd4b8"
+    }
   }
 }
