@@ -96,6 +96,30 @@ test("rebump puts the branch's own entry on top with the next version", () => {
   );
 });
 
+test("rebump finds the branch's entry even when its notes repeat an older one", () => {
+  const base = [
+    { part: "web", version: "3.2.38", date: "2026-12-21", notes: ["Fixes."] },
+    { part: "web", version: "3.2.37", date: "2026-12-20", notes: ["Fixes."] },
+  ];
+  const current = [
+    { part: "web", version: "3.2.39", date: "2026-12-21", notes: ["Fixes."] },
+    ...base,
+  ];
+  for (const notes of [undefined, ["Other words."]]) {
+    const next = rebump({
+      current,
+      base,
+      version: "3.2.39",
+      day: "2026-12-21",
+      engine: "3.3.0",
+      notes,
+    });
+    assert.equal(next.filter((e) => e.version === "3.2.39").length, 1);
+    assert.deepEqual(next.slice(1), base);
+    assert.deepEqual(next[0].notes, notes ?? ["Fixes."]);
+  }
+});
+
 test("today is the day in US Central", () => {
   assert.equal(chicagoDay(new Date("2026-12-22T03:00:00Z")), "2026-12-21");
 });
