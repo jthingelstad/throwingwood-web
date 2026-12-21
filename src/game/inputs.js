@@ -18,55 +18,56 @@ export const controls = [
   ["rightStick", "stand", null, "RS", "R", "R", "R"],
 ];
 
-// The keyboard's column of INPUTS.md "The actions": each action and the keys that do it,
-// by KeyboardEvent.code (the key's place, whatever letter the layout prints on it). The
-// third field says whether INPUTS.md lists the key; false marks one the web has that it
-// does not (contract/README.md "Platform checks"). contract/platforms.json
-// carries this table for the Apple and Kotlin keyboard maps.
+// The keyboard's columns of INPUTS.md ("The actions" and "Web keys"): each action and the
+// keys that do it, by KeyboardEvent.code (the key's place, whatever letter the layout
+// prints on it). The third field, `only`, names the only fronts that have the action
+// (["web"]: a part only the web has), or is null where every client with a keyboard has
+// it (contract/README.md "Platform checks"). contract/platforms.json carries this table
+// for the Apple and Kotlin keyboard maps.
 export const keyRows = [
-  // action, keys, in INPUTS.md
-  ["throw", ["Space", "Enter"], true],
-  ["aimLeft", ["ArrowLeft"], true],
-  ["aimRight", ["ArrowRight"], true],
-  ["aimUp", ["ArrowUp"], true],
-  ["aimDown", ["ArrowDown"], true],
-  ["standLeft", ["KeyA"], true],
-  ["standRight", ["KeyD"], true],
-  ["standUp", ["KeyW"], true],
-  ["standDown", ["KeyS"], true],
-  ["arcUp", ["KeyR"], true],
-  ["arcDown", ["KeyF"], true],
-  ["sideLeft", ["KeyQ"], true],
-  ["sideRight", ["KeyE"], true],
-  ["planHold", ["ShiftLeft", "ShiftRight", "KeyB"], false],
-  ["skip", ["Space"], true],
-  ["back", ["Escape"], true],
-  ["menu", ["Escape"], true],
-  ["view", ["KeyV"], true],
-  ["focus", ["Tab"], true],
-  ["up", ["ArrowUp"], true],
-  ["down", ["ArrowDown"], true],
-  ["left", ["ArrowLeft"], true],
-  ["right", ["ArrowRight"], true],
-  ["select", ["Enter", "Space"], true],
-  ["next", ["PageDown"], true],
-  ["previous", ["PageUp"], true],
-  ["first", ["Home"], false],
-  ["last", ["End"], false],
-  ["submit", ["Enter"], false],
-  ["pause", ["Space"], false],
+  // action, keys, only
+  ["throw", ["Space", "Enter"], null],
+  ["aimLeft", ["ArrowLeft"], null],
+  ["aimRight", ["ArrowRight"], null],
+  ["aimUp", ["ArrowUp"], null],
+  ["aimDown", ["ArrowDown"], null],
+  ["standLeft", ["KeyA"], null],
+  ["standRight", ["KeyD"], null],
+  ["standUp", ["KeyW"], null],
+  ["standDown", ["KeyS"], null],
+  ["arcUp", ["KeyR"], null],
+  ["arcDown", ["KeyF"], null],
+  ["sideLeft", ["KeyQ"], null],
+  ["sideRight", ["KeyE"], null],
+  ["planHold", ["ShiftLeft", "ShiftRight", "KeyB"], ["web"]],
+  ["skip", ["Space"], null],
+  ["back", ["Escape"], null],
+  ["menu", ["Escape"], null],
+  ["view", ["KeyV"], null],
+  ["focus", ["Tab"], null],
+  ["up", ["ArrowUp"], null],
+  ["down", ["ArrowDown"], null],
+  ["left", ["ArrowLeft"], null],
+  ["right", ["ArrowRight"], null],
+  ["select", ["Enter", "Space"], null],
+  ["next", ["PageDown"], null],
+  ["previous", ["PageUp"], null],
+  ["first", ["Home"], ["web"]],
+  ["last", ["End"], ["web"]],
+  ["submit", ["Enter"], null],
+  ["pause", ["Space"], ["web"]],
   // a watcher's free camera (docs/OBSERVER.md, src/game/free-camera.js)
-  ["cameraLeft", ["ArrowLeft"], false],
-  ["cameraRight", ["ArrowRight"], false],
-  ["cameraUp", ["ArrowUp"], false],
-  ["cameraDown", ["ArrowDown"], false],
-  ["cameraAhead", ["KeyW"], false],
-  ["cameraBack", ["KeyS"], false],
-  ["cameraWest", ["KeyA"], false],
-  ["cameraEast", ["KeyD"], false],
-  ["cameraIn", ["Equal", "NumpadAdd"], false],
-  ["cameraOut", ["Minus", "NumpadSubtract"], false],
-  ["cameraReset", ["Digit0", "Numpad0", "Home"], false],
+  ["cameraLeft", ["ArrowLeft"], ["web"]],
+  ["cameraRight", ["ArrowRight"], ["web"]],
+  ["cameraUp", ["ArrowUp"], ["web"]],
+  ["cameraDown", ["ArrowDown"], ["web"]],
+  ["cameraAhead", ["KeyW"], ["web"]],
+  ["cameraBack", ["KeyS"], ["web"]],
+  ["cameraWest", ["KeyA"], ["web"]],
+  ["cameraEast", ["KeyD"], ["web"]],
+  ["cameraIn", ["Equal", "NumpadAdd"], ["web"]],
+  ["cameraOut", ["Minus", "NumpadSubtract"], ["web"]],
+  ["cameraReset", ["Digit0", "Numpad0", "Home"], ["web"]],
 ];
 
 const keyMap = new Map(keyRows.map(([action, keys]) => [action, keys]));

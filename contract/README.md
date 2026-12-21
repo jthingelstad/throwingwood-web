@@ -58,11 +58,13 @@ replay references. Review the changed examples when a hash moves. The switch exa
 values. The browser applies its own Apple gate when reading them.
 
 `input.keys` is the web's keyboard map, `keyRows` in `src/game/inputs.js`: one row an
-action, `[action, codes, inInputs]`, each code a `KeyboardEvent.code` (the key's place,
-whatever the layout prints on it). `inInputs` is true where the workstream's INPUTS.md
-lists the key and false for one the web has that INPUTS.md does not (Shift or B held for
-the side view, Home and End, Enter to send a text field, Space to pause a replay, a
-watcher's camera keys). An Apple or Kotlin keyboard map holds its keys to this table.
+action, `[action, codes, only]`, each code a `KeyboardEvent.code` (the key's place,
+whatever the layout prints on it). The workstream's INPUTS.md lists every row.
+`only` is `null` where every client with a keyboard has the action, or names the only
+fronts that have it: `["web"]` for a part only the web has (Shift or B held for the side
+view, Home and End, Space to pause a replay, a watcher's camera keys; INPUTS.md "Web
+keys"). An Apple or Kotlin keyboard map has every action whose `only` is `null` with
+these keys, and may leave out one whose `only` does not name it.
 
 Both native clients also test a copy of `tests/fixtures/pitch-transition.json`.
 It contains the first two throws of golden match m01 on each supported minor.

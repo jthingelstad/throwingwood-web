@@ -198,8 +198,9 @@ test("a trigger held across focus loss stays quiet and a penalty uses the aim st
 });
 
 // INPUTS.md "The actions" (the workstream's private repo, decided 2026-12-19), its
-// "Mouse and keyboard" column as written there, by KeyboardEvent.code. Each action must
-// have exactly these keys in keyRows: a change to either is a change to both.
+// "Mouse and keyboard" column, and its "Web keys" (decided 2026-12-21), as written
+// there, by KeyboardEvent.code. Each action must have exactly these keys in keyRows: a
+// change to either is a change to both.
 const INPUTS_KEYS = {
   throw: ["Space", "Enter"], // Space or Enter (and a left click on the pitch)
   aim: ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], // arrows
@@ -215,6 +216,21 @@ const INPUTS_KEYS = {
   next: ["PageDown"],
   previous: ["PageUp"],
 };
+// "Web keys": the web's, and Send the desktop's too
+const WEB_KEYS = {
+  planHold: ["ShiftLeft", "ShiftRight", "KeyB"], // Shift or B, held
+  first: ["Home"],
+  last: ["End"],
+  submit: ["Enter"], // web and desktop
+  pause: ["Space"],
+  camera: [
+    ...["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], // arrows turn and tilt
+    ...["KeyW", "KeyS", "KeyA", "KeyD"], // W A S D move
+    ...["Equal", "NumpadAdd", "Minus", "NumpadSubtract"], // + and -
+    ...["Digit0", "Numpad0", "Home"], // 0 or Home
+  ],
+};
+const NOT_ONLY_WEB = new Set(["submit"]);
 // INPUTS.md's actions as keyRows splits them (one row a direction).
 const ROWS_OF = {
   aim: ["aimLeft", "aimRight", "aimUp", "aimDown"],
@@ -222,26 +238,42 @@ const ROWS_OF = {
   arc: ["arcUp", "arcDown"],
   side: ["sideLeft", "sideRight"],
   focus: ["focus", "up", "down", "left", "right"],
+  camera: [
+    "cameraLeft",
+    "cameraRight",
+    "cameraUp",
+    "cameraDown",
+    "cameraAhead",
+    "cameraBack",
+    "cameraWest",
+    "cameraEast",
+    "cameraIn",
+    "cameraOut",
+    "cameraReset",
+  ],
 };
 
 test("every action has the keys INPUTS.md gives it, and only those", () => {
-  for (const [action, keys] of Object.entries(INPUTS_KEYS)) {
+  const only = (a) => keyRows.find(([r]) => r === a)[2];
+  for (const [action, keys] of Object.entries({
+    ...INPUTS_KEYS,
+    ...WEB_KEYS,
+  })) {
     const rows = ROWS_OF[action] ?? [action];
     const got = rows.flatMap((a) => keysFor(a));
     assert.deepEqual([...got].sort(), [...keys].sort(), action);
-    for (const a of rows)
-      assert.equal(
-        keyRows.find(([r]) => r === a)[2],
-        true,
-        `${a} is INPUTS.md's`,
-      );
+    // the table's actions are every client's; a web key is the web's alone, but Send
+    const want =
+      action in WEB_KEYS && !NOT_ONLY_WEB.has(action) ? ["web"] : null;
+    for (const a of rows) assert.deepEqual(only(a), want, a);
   }
-  // every row INPUTS.md lists is one of its actions: a key it does not list says false
+  // every row is one INPUTS.md lists
   const listed = new Set(
-    Object.keys(INPUTS_KEYS).flatMap((a) => ROWS_OF[a] ?? [a]),
+    Object.keys({ ...INPUTS_KEYS, ...WEB_KEYS }).flatMap(
+      (a) => ROWS_OF[a] ?? [a],
+    ),
   );
-  for (const [action, , inInputs] of keyRows)
-    assert.equal(inInputs, listed.has(action), action);
+  for (const [action] of keyRows) assert.ok(listed.has(action), action);
 });
 
 test("the key table: one row an action, codes only, the helpers read it", () => {

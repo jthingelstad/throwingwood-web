@@ -153,91 +153,91 @@
           "Space",
           "Enter"
         ],
-        true
+        null
       ],
       [
         "aimLeft",
         [
           "ArrowLeft"
         ],
-        true
+        null
       ],
       [
         "aimRight",
         [
           "ArrowRight"
         ],
-        true
+        null
       ],
       [
         "aimUp",
         [
           "ArrowUp"
         ],
-        true
+        null
       ],
       [
         "aimDown",
         [
           "ArrowDown"
         ],
-        true
+        null
       ],
       [
         "standLeft",
         [
           "KeyA"
         ],
-        true
+        null
       ],
       [
         "standRight",
         [
           "KeyD"
         ],
-        true
+        null
       ],
       [
         "standUp",
         [
           "KeyW"
         ],
-        true
+        null
       ],
       [
         "standDown",
         [
           "KeyS"
         ],
-        true
+        null
       ],
       [
         "arcUp",
         [
           "KeyR"
         ],
-        true
+        null
       ],
       [
         "arcDown",
         [
           "KeyF"
         ],
-        true
+        null
       ],
       [
         "sideLeft",
         [
           "KeyQ"
         ],
-        true
+        null
       ],
       [
         "sideRight",
         [
           "KeyE"
         ],
-        true
+        null
       ],
       [
         "planHold",
@@ -246,70 +246,72 @@
           "ShiftRight",
           "KeyB"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "skip",
         [
           "Space"
         ],
-        true
+        null
       ],
       [
         "back",
         [
           "Escape"
         ],
-        true
+        null
       ],
       [
         "menu",
         [
           "Escape"
         ],
-        true
+        null
       ],
       [
         "view",
         [
           "KeyV"
         ],
-        true
+        null
       ],
       [
         "focus",
         [
           "Tab"
         ],
-        true
+        null
       ],
       [
         "up",
         [
           "ArrowUp"
         ],
-        true
+        null
       ],
       [
         "down",
         [
           "ArrowDown"
         ],
-        true
+        null
       ],
       [
         "left",
         [
           "ArrowLeft"
         ],
-        true
+        null
       ],
       [
         "right",
         [
           "ArrowRight"
         ],
-        true
+        null
       ],
       [
         "select",
@@ -317,105 +319,127 @@
           "Enter",
           "Space"
         ],
-        true
+        null
       ],
       [
         "next",
         [
           "PageDown"
         ],
-        true
+        null
       ],
       [
         "previous",
         [
           "PageUp"
         ],
-        true
+        null
       ],
       [
         "first",
         [
           "Home"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "last",
         [
           "End"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "submit",
         [
           "Enter"
         ],
-        false
+        null
       ],
       [
         "pause",
         [
           "Space"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraLeft",
         [
           "ArrowLeft"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraRight",
         [
           "ArrowRight"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraUp",
         [
           "ArrowUp"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraDown",
         [
           "ArrowDown"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraAhead",
         [
           "KeyW"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraBack",
         [
           "KeyS"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraWest",
         [
           "KeyA"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraEast",
         [
           "KeyD"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraIn",
@@ -423,7 +447,9 @@
           "Equal",
           "NumpadAdd"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraOut",
@@ -431,7 +457,9 @@
           "Minus",
           "NumpadSubtract"
         ],
-        false
+        [
+          "web"
+        ]
       ],
       [
         "cameraReset",
@@ -440,7 +468,9 @@
           "Numpad0",
           "Home"
         ],
-        false
+        [
+          "web"
+        ]
       ]
     ]
   },
