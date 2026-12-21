@@ -42,7 +42,7 @@ import { accountApi } from "./account.js";
 import { openPitchCard } from "../ui/pitch-card.js";
 import { webPush } from "./web-push.js";
 import { kingChoices } from "../ui/king-picker.js";
-import { AimSender, AimBuffer, aimTune } from "./aim.js";
+import { AimSender, AimBuffer } from "./aim.js";
 import {
   lobbyOf,
   joinTeam,
@@ -186,16 +186,9 @@ const utf8 = new TextEncoder();
 export { AWAY_WORDS } from "./away-words.js";
 import { AWAY_WORDS } from "./away-words.js";
 
-export const tune = {
-  tickMs: 200, // the controller's clock: drain, seats, the open listing
-  aimMs: 1000 / aimTune.hz, // the aim's clock while it is this browser's throw
-  emoteCardGapMs: 10000, // a refused emote asks for a new card at most this often
-  stuckMs: 8000, // still not connected after this: say so
-  watchNoteMs: 7000,
-  logWaitMs: 5000, // a head waiting for its log (rebuildMatch): asked again after this
-  logTries: 4, // and this many times, then the match is out of step
-  cardWaitMs: 3000, // 2.1: the card token is waited for at most this long before a join
-};
+export { tune } from "./pitch-tune.js";
+import { tune } from "./pitch-tune.js";
+import { PitchEmotes } from "./pitch-emotes.js";
 
 // The seat of a browser that may not play (watching, or an engine the match's is not).
 const NO_CONTROL = Object.freeze({ sides: [], cpu: false });
@@ -4944,232 +4937,6 @@ export class Pitch {
     this.watchersRow.set(list, shown);
   }
 
-  // ---------- emotes (3.0; docs/EMOTES.md, docs/CLIENT.md "Emotes") ----------
-
-  // Shown while the switch is on (or the account sees them first) on a pitch with
-  // revision 3 and accounts
-  emotesOn() {
-    return !!this.pitches && !!this.accounts && emotesSwitch();
-  }
-
-  // Once, as the pitch starts: the account's emotes for the picker, the preview asked
-  // when the switch is off, and a new card after a purchase in the shop
-  startEmotes() {
-    this.emoteMine = null;
-    this.emotesWere = this.emotesOn();
-    // the switch or the preview turned on or off while here: joined again, so the
-    // pitch sends emotes to this connection or stops
-    this.stopEmotes?.();
-    this.stopEmotes = subscribeEmotes(this);
-    if (!this.pitches || !this.accounts || !this.accountUrl) return;
-    if (!socialOn("emotes"))
-      learnPreview({
-        base: this.accountUrl,
-        ...(this.fetch ? { fetch: this.fetch } : {}),
-      });
-    if (this.emotesOn()) this.loadEmoteMine();
-  }
-
-  // The account's emotes: what is owned, the favorites and the counts (the picker's
-  // order); the quick eight fetched ahead
-  async loadEmoteMine() {
-    // only the newest ask counts (the account may change while one is out)
-    const n = (this.emoteMineAsk = (this.emoteMineAsk ?? 0) + 1);
-    if (!this.accountUrl || !this.emotesOn()) return;
-    try {
-      const mine = await emotesApi({
-        base: this.accountUrl,
-        ...(this.fetch ? { fetch: this.fetch } : {}),
-      }).mine();
-      if (n !== this.emoteMineAsk) return;
-      this.emoteMine = mine;
-      if (mine) {
-        await emoteCatalog().load();
-        prefetchQuick(emoteCatalog(), mine, {
-          sounds: !!this.game?.sound && !this.game.sound.muted,
-        });
-      }
-    } catch {
-      // the free eight until it answers
-    }
-  }
-
-  // A card that knows what this player owns: after a purchase (bought), or when the
-  // pitch said an emote is not owned or there is no card. At most once in 10 seconds
-  // for a refusal, so a card that still does not own it is not asked for again and again.
-  async emoteCardAgain(bought = false) {
-    if (!this.cardKeep) return;
-    const now = Date.now();
-    if (!bought && now - (this.emoteCardAt ?? 0) < tune.emoteCardGapMs) return;
-    this.emoteCardAt = now;
-    let token = null;
-    try {
-      token = await this.cardKeep.renew();
-    } catch {
-      token = null;
-    }
-    if (token) this.room?.rejoin();
-    this.loadEmoteMine();
-  }
-
-  // May this browser send emotes now: a signed-in member (a card) of a match, joined
-  // at revision 3. The match's end card is part of it (mode "match" until the next
-  // game or the lobby): between games an emote is tallied, not kept (docs/EMOTES.md)
-  mayEmote() {
-    return (
-      this.emotesOn() &&
-      this.mode === "match" &&
-      !!this.cardKeep?.get() &&
-      (this.room?.rev ?? 0) >= REVISION_CARDS &&
-      !!this.room?.joined
-    );
-  }
-
-  // Each frame: the button while it may send, through your own aim too (web 3.0.28);
-  // quiet while a card, sheet or the menu covers the pitch
-  emoteFrame() {
-    this.watchersFrame();
-    if (!this.emoteBar) return;
-    this.emoteBar.show(this.mayEmote());
-    this.emoteBar.quiet(coveredByCard(this.ui));
-    if (this.mode !== "match") this.emotePlaces?.clearAll();
-    this.botEmoteFrame();
-  }
-
-  // ---- the bots' emotes (engine 3.2.1 `banter`, docs/EMOTES.md "Bots") ----
-  // A house's bots (or any bot seat) react to the match's moments. Every client asks its
-  // own engine after each action: the draws come from the match seed and the actions, so
-  // they agree, and nothing goes on the wire. Never while a throw is in flight.
-  botEmotesMay() {
-    return (
-      this.emotesOn() &&
-      this.mode === "match" &&
-      !!this.game?.engine?.has?.("banter")
-    );
-  }
-
-  botFlying() {
-    const g = this.game;
-    return g?.phase === "play" || g?.phase === "lift" || !!g?.engine?.job;
-  }
-
-  botEmoteFrame() {
-    if (!this.botEmotesMay() || this.botFlying()) return;
-    // an action received but not yet played (a throw waits for its aim to play out,
-    // drain) is not asked about until it is in the engine, or this page would ask about
-    // the state before it and then never about its result
-    if (this.queue.length || this.game?.play?.pending) return;
-    const key = `${this.h0}|${this.head?.seq ?? 0}`;
-    if (key === this.botEmoteKey) return;
-    this.botEmoteKey = key;
-    this.botEmoteAsk({});
-  }
-
-  botEmoteAsk(arg) {
-    let r = null;
-    try {
-      r = this.game.engine.call("banter", arg);
-    } catch {
-      return;
-    }
-    const e = r?.emote;
-    if (typeof e?.id !== "string") return;
-    const n = (this.botEmoteN = (this.botEmoteN ?? 0) + 1);
-    clearTimeout(this.botEmoteTimer);
-    this.botEmoteTimer = setTimeout(
-      () => {
-        if (n !== this.botEmoteN || !this.botEmotesMay() || this.botFlying())
-          return;
-        if (coveredByCard(this.ui)) return;
-        this.emotePlaces?.play(
-          placeOf(e.side, this.nearSide()),
-          e.id,
-          shownSide(e.name, e.level) ?? null,
-        );
-      },
-      Math.max(0, Number(e.delay) || 0),
-    );
-  }
-
-  // A player's emote: a bot across may answer (a watcher's is left alone)
-  botEmoteAnswer(from, id) {
-    if (!this.botEmotesMay() || this.isWatcher(from) || this.game.engine.job)
-      return;
-    const side = playingSide(this.ctx(), from);
-    if (side !== "A" && side !== "B") return;
-    this.botEmoteAsk({ emote: id, side, now: Date.now() });
-  }
-
-  sendEmote(id) {
-    if (!this.mayEmote() || this.emoteBar.resting()) return;
-    // a tap: the game's sound may start (browsers ask for a gesture)
-    this.game?.sound?.unlock();
-    if (!this.room.sendEmote(id)) return;
-    this.note("emote", id);
-    this.emoteBar.rest();
-    // the sender's own plays here at once (the pitch does not echo it)
-    this.playEmote(this.you, id);
-    this.keepEmote(this.you, id);
-    this.botEmoteAnswer(this.you, id);
-  }
-
-  // Someone else's (PROTOCOL.md section 5 "emote"): in a match, at their place
-  onEmote(e) {
-    if (!this.emotesOn() || this.mode !== "match") return;
-    if (!emoteCatalog().current()?.byId.has(e.id) && emoteCatalog().current())
-      return; // an id this page does not know
-    this.playEmote(e.from, e.id);
-    this.keepEmote(e.from, e.id);
-    this.botEmoteAnswer(e.from, e.id);
-  }
-
-  // An emote kept for the replay offered at the match's end, as the pitch keeps it
-  // (PROTOCOL.md section 5 "Kept with the game"): after action s, d ms on, by a side
-  // or "w". While the log here is whole and the match runs, at most emotesKept a match.
-  keepEmote(from, id) {
-    if (!this.acts || !this.emotesHere) return;
-    // the match is over: the pitch tallies it, it is not in the game's replay
-    if (this.game?.need?.kind === "over") return;
-    if (this.emotesHere.length >= emoteTune.kept) return;
-    const side = this.isWatcher(from) ? null : playingSide(this.ctx(), from);
-    this.emotesHere.push({
-      s: this.acts.length,
-      d: Math.max(0, Date.now() - (this.actAt ?? Date.now())),
-      by: side === "A" || side === "B" ? side : "w",
-      id,
-    });
-  }
-
-  // Where a member's emote plays: a watcher's in the crowd's bubble, a player's on
-  // the near side when theirs is at the bottom of this view, else the far
-  emotePlace(from) {
-    if (this.isWatcher(from)) return "crowd";
-    const side = playingSide(this.ctx(), from);
-    return placeOf(side ?? "w", this.nearSide());
-  }
-
-  // The side at the bottom of this view: yours, or for a watcher (or a replay) the
-  // wide view's Team A, or the thrower's side in the thrower's view
-  nearSide() {
-    const mine = this.sideHere();
-    if (mine) return mine;
-    if (this.game?.wide) return "A";
-    const s = this.game?.need?.side;
-    return s === "A" || s === "B" ? s : "A";
-  }
-
-  // A watcher's comes in from a side of the screen, the same side each time for the
-  // same watcher (crowdSide), so nobody takes it for a player's
-  playEmote(from, id) {
-    const place = this.emotePlace(from);
-    this.emotePlaces?.play(
-      place,
-      id,
-      from === this.you ? null : this.nameOf(from),
-      place === "crowd" ? { side: crowdSide(from) } : {},
-    );
-  }
-
   // Is this member a watcher (an observer: their emotes play in the crowd's bubble)
   isWatcher(id) {
     if (id === this.you) return !!this.observe;
@@ -5252,6 +5019,14 @@ export class Pitch {
     };
   }
 }
+
+// The pitch's parts kept in their own modules (their methods are Pitch's, `this` the
+// pitch), each copied onto Pitch.prototype as a method of the class would be.
+for (const part of [PitchEmotes])
+  for (const [name, d] of Object.entries(
+    Object.getOwnPropertyDescriptors(part.prototype),
+  ))
+    if (name !== "constructor") Object.defineProperty(Pitch.prototype, name, d);
 
 // "Mighty Maple, Lucky Larch  v  Brave Birch" for the winner card of a match this
 // browser arrived at after its end, each name as `shown(side, k, name)` gives it: the
