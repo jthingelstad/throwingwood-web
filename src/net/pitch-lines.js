@@ -1,6 +1,6 @@
 // What more than one of the pitch's parts uses: the teams of a match ("A, B  v  C"), a
 // list of names, a pitch error in plain words, whether pitch names are on, and the
-// options a background practice can show.
+// options a background practice can show, and the seat of one who may not play.
 import { bot } from "../ui/bot-words.js";
 import { socialOn } from "./social.js";
 import { sceneId } from "../render/scenes.js";
@@ -56,3 +56,7 @@ export function previewOptions(options, mm) {
     scene: choices?.some(([value]) => value === id) ? id : "day",
   };
 }
+
+// The seat of a browser that may not play (watching, or an engine the match's is not).
+export const NO_CONTROL = Object.freeze({ sides: [], cpu: false });
+export const NO_PLAYERS = Object.freeze({ A: [], B: [] });
