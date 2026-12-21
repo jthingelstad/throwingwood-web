@@ -33,6 +33,8 @@ browser tab's freshness, never cached.
 ```json
 {
   "schema": 1,
+  "android": { "appStore": null, "onlinePlay": null, "supported": null },
+  "steam": { "appStore": "3.3.0", "onlinePlay": "3.3.0", "supported": null },
   "ios": { "appStore": "2.0.0", "onlinePlay": "1.9.0", "supported": null },
   "tvos": { "appStore": "2.0.0", "onlinePlay": "1.9.0", "supported": null },
   "visionos": { "appStore": "2.0.0", "onlinePlay": null, "supported": null },
@@ -84,6 +86,7 @@ schema stayed 1: builds from 1.2.0 read `schema` and `ios` alone, as before.
 | `ios.onlinePlay`   | The oldest iPhone version that may play online, or null for no limit. A build older than it plays the computer and practices as before; online play shows one card instead: update to play online.                                                                                |
 | `ios.supported`    | The oldest iPhone version that may be played at all, or null (the default). A build older than it shows one card on launch, update to keep playing, and nothing else.                                                                                                             |
 | `tvos`, `visionos` | The same three fields for the Apple TV app and the Vision Pro app, each platform's own App Store release. `appStore` is null while the platform is not in the App Store, and then both floors are null too.                                                                       |
+| `android`, `steam` | The same three fields for the Android app (below, "Android") and the Steam desktop builds (below, "Steam").                                                                                                                                                                       |
 | `pitch.servers`    | The pitch server's addresses, newest first, at least one: each `wss://<name>.throwingwood.workers.dev`, no path. The first is where an app plays; the others reach the same pitches (backend/pitch-server/README.md "Two addresses") and still answer for builds that carry them. |
 | `features.<name>`  | A switch for one of the apps' riskier features: `false` is off. Anything else (true, absent, another value, no file) is on. The names are below.                                                                                                                                  |
 | `social.<name>`    | A switch for one part of the social release (2.1), built dark: on only when exactly `true`. Anything else (false, absent, another value, no file) is off, the opposite of `features`. The names are below.                                                                        |
@@ -462,3 +465,16 @@ workflow takes the Play app signing certificate SHA-256 fingerprint from the
 (`com.throwingwood.app.preview`) is listed always, with its signing certificate
 in `tools/build.mjs` (`ANDROID_PREVIEW_CERT`), so its pitch and tag links open the
 app. Without the Play fingerprint the Play app's links still open in the browser.
+
+## Steam
+
+The `steam` block is for the Steam desktop builds (throwingwood-kotlin `docs/DESKTOP.md`,
+read by `ReleaseSettings.steamOnline`). Its three fields mean what the Apple platforms'
+do, for the version on Steam, and `checkPlatform` holds them to the same rules. Its
+reader has the opposite default from Android's: a production Steam build stays offline
+with no file, no block, no `onlinePlay`, a value it cannot read, or a floor above
+`appStore` (nothing to update to); a null `onlinePlay` is no floor. So the block was set
+before the first Steam release (Jamie, 2026-12-21): `appStore` and `onlinePlay` are
+`3.3.0`, the first version a Steam build carries, and `supported` is null. The floor equals
+`appStore`, so no build is sent to update to a version Steam lacks. Raise `appStore` the
+day Steam publishes a newer version, and `onlinePlay` as for the iPhone.

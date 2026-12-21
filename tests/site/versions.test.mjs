@@ -14,6 +14,7 @@ import {
   PITCH_SERVERS,
   SOCIAL,
   SOCIAL_NAMES,
+  STEAM,
   TVOS,
   VERSIONS_SCHEMA,
   VISIONOS,
@@ -48,6 +49,7 @@ test("the file has exactly the contract's fields", () => {
   assert.deepEqual(Object.keys(f), [
     "schema",
     "android",
+    "steam",
     "ios",
     "tvos",
     "visionos",
@@ -61,7 +63,7 @@ test("the file has exactly the contract's fields", () => {
   // every field since the first file was added beside the old ones: builds from 1.2.0
   // read `schema` and `ios` alone, unchanged, so the schema stays 1
   assert.equal(f.schema, 1);
-  for (const p of ["ios", "tvos", "visionos", "android"])
+  for (const p of ["ios", "tvos", "visionos", "android", "steam"])
     assert.deepEqual(Object.keys(f[p]), [
       "appStore",
       "onlinePlay",
@@ -147,6 +149,16 @@ test("the App Store's version is the one set by hand, never the repository's", (
       supported: null,
     },
   );
+  // Steam (Jamie, 2026-12-21): set before its first release, because a Steam build with
+  // no block stays offline; the floor is the newest version, so nobody is sent to update
+  assert.deepEqual(
+    { ...STEAM },
+    {
+      appStore: "3.3.0",
+      onlinePlay: "3.3.0",
+      supported: null,
+    },
+  );
   // every switch on but the Holler's (gone, Jamie 2026-12-21), no line
   for (const k of FEATURE_NAMES) assert.equal(FEATURES[k], k !== "holler", k);
   assert.equal(ANNOUNCEMENT, null);
@@ -175,7 +187,7 @@ test("the App Store's version is the one set by hand, never the repository's", (
       steamPair: false,
     },
   );
-  for (const x of [IOS, TVOS, VISIONOS, PITCH_SERVERS, FEATURES, SOCIAL])
+  for (const x of [IOS, TVOS, VISIONOS, STEAM, PITCH_SERVERS, FEATURES, SOCIAL])
     assert.ok(Object.isFrozen(x));
 });
 
@@ -284,6 +296,16 @@ test("a value set by hand that an app could not trust fails the build", () => {
     versionsFile(release, { pitchServers: ["wss://x.example"] }),
   );
   assert.throws(() => versionsFile(release, { announcement: "a\nb" }));
+  assert.throws(() =>
+    versionsFile(release, {
+      steam: { appStore: "3.3.0", onlinePlay: "3.3.0", supported: "3.4.0" },
+    }),
+  );
+  assert.throws(() =>
+    versionsFile(release, {
+      steam: { appStore: null, onlinePlay: "3.3.0", supported: null },
+    }),
+  );
   assert.throws(() =>
     versionsFile(release, { ios: { ...IOS, supported: "9.0.0" } }),
   );
