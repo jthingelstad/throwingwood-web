@@ -11,21 +11,30 @@ const doneKey = (id) => `mode:${id}:done`;
 
 // Keep the game being played in mode `id`, with its few words (the module's `brief`) and
 // the computer's level. A finished one leaves the slot for the list of finished games.
+// Another game in the slot is another tab's, begun or gone on with since: it is written
+// over only by a `claim` (this tab begins its game, or goes on with it).
 export function keepModeGame(
   id,
   game,
   engine,
-  { rev = null, brief = null, level = null, now = Date.now() } = {},
+  {
+    rev = null,
+    brief = null,
+    level = null,
+    claim = false,
+    now = Date.now(),
+  } = {},
   store = prefs,
 ) {
   const s = saveOf(game, engine);
   if (!s) return false;
   const save = { ...s, variant: id, rev, brief, level, at: now };
+  const cur = store.get(openKey(id), null);
   if (!save.over) {
+    if (!claim && cur?.id && cur.id !== save.id) return false;
     store.set(openKey(id), save);
     return true;
   }
-  const cur = store.get(openKey(id), null);
   if (cur?.id === save.id) store.set(openKey(id), null);
   const done = finishedModeGames(id, store).filter((g) => g.id !== save.id);
   store.set(
