@@ -34,14 +34,10 @@ const ID = "AbCdEfGhIjKlMnOp";
 function setup({ kind = "memory" } = {}) {
   let t = T0;
   const now = () => t;
-  const store =
-    kind === "dynamo"
-      ? dynamoAccountsStore({
-          client: fakeDynamo(),
-          table: "accounts",
-          now,
-        })
-      : memoryAccountsStore({ now });
+  const fake = kind === "dynamo" ? fakeDynamo() : null;
+  const store = fake
+    ? dynamoAccountsStore({ client: fake, table: "accounts", now })
+    : memoryAccountsStore({ now });
   const next = {
     result: "won",
     how: "king",
@@ -135,6 +131,7 @@ function setup({ kind = "memory" } = {}) {
   };
   return {
     store,
+    fake,
     badges,
     chips: badges.chips,
     play,
@@ -619,4 +616,37 @@ test("ledgerMatch: the pitch match a payment's ledger key names", () => {
   assert.deepEqual(ledgerMatch("chips#1797703566293#m#device#ab12cd"), {});
   assert.deepEqual(ledgerMatch("chips#1797703566293#b#winner.club"), {});
   assert.deepEqual(ledgerMatch(undefined), {});
+});
+
+// DynamoDB cancels a transaction that meets another write to one of its items
+// (TransactionConflict): accounts-store.mjs `atomic` tries it again, up to five times in
+// all, then throws. A match's payment over a few conflicts pays exactly as without
+// them; over five, nothing of it is written and the match can be sent again.
+test("dynamo: a match's payment survives transaction conflicts, and never half-pays", async () => {
+  const s = setup({ kind: "dynamo" });
+  s.fake.conflict(4);
+  assert.equal(await s.play({ knocked: 2 }), "kept");
+  let mine = await s.chips.mine(ID);
+  assert.equal(mine.balance, 26 + 25);
+  assert.equal(mine.today.paid, 1);
+
+  const before = new Map(s.fake.items);
+  const tries = s.fake.calls.length;
+  s.fake.conflict(5, () => true);
+  await assert.rejects(s.play(), (e) =>
+    e.CancellationReasons?.every((r) => r.Code === "TransactionConflict"),
+  );
+  const sent = s.fake.calls
+    .slice(tries)
+    .filter((c) => c.op === "TransactWriteCommand");
+  assert.equal(sent.length, 5);
+  assert.deepEqual(s.fake.items, before);
+  // sent again once the conflicts pass: paid once
+  await s.badges.deviceGame({
+    acct: ID,
+    g: { mode: "solo", engine: "3.0.5", start: "start-2", actions: [] },
+  });
+  mine = await s.chips.mine(ID);
+  assert.equal(mine.today.paid, 2);
+  assert.equal((await s.store.query(`acct#${ID}`, "match#")).length, 2);
 });

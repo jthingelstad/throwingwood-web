@@ -94,10 +94,10 @@ function setup({ kind = "memory", list = [XMAS], created = T0 } = {}) {
   let t = T0;
   const now = () => t;
   const lines = [];
-  const store =
-    kind === "dynamo"
-      ? dynamoAccountsStore({ client: fakeDynamo(), table: "accounts", now })
-      : memoryAccountsStore({ now });
+  const fake = kind === "dynamo" ? fakeDynamo() : null;
+  const store = fake
+    ? dynamoAccountsStore({ client: fake, table: "accounts", now })
+    : memoryAccountsStore({ now });
   const gifts = { list };
   const badges = createBadges({
     store,
@@ -124,6 +124,7 @@ function setup({ kind = "memory", list = [XMAS], created = T0 } = {}) {
   const balance = async () =>
     (await store.get(`acct#${ID}`, "chips"))?.balance ?? 0;
   return {
+    fake,
     store,
     badges,
     gifts,
@@ -746,4 +747,35 @@ test("the Christmas gift: chips.json's entry passes, buys a Club emote, and pays
   const late = await s.signIn("late@example.com");
   res = await s.call("GET", "/account/news", { cookie: late.cookie });
   assert.deepEqual(res.json.news, []);
+});
+
+// A gift's payment is one transaction (chips, receipt, ledger): over a few
+// TransactionConflicts (accounts-store.mjs `atomic` tries again) it pays once; when every
+// try conflicts it pays nothing, says the gift failed, and the next call pays it.
+test("dynamo: a gift survives transaction conflicts, and never half-pays", async () => {
+  const s = setup({ kind: "dynamo" });
+  await s.made;
+  s.setTime(FROM + 3600e3);
+  const before = await s.balance();
+  const gifts = () =>
+    s.store
+      .query(`acct#${ID}`, "chips#")
+      .then((rows) => rows.filter((r) => r.kind === "gift"));
+  const items = new Map(s.fake.items);
+  s.fake.conflict(5, () => true);
+  assert.deepEqual(await s.badges.gifts.pay(ID), { paid: [], chips: 0 });
+  assert.deepEqual(s.fake.items, items);
+  assert.deepEqual(
+    products(s.lines).map((l) => [l.gift, l.outcome]),
+    [["christmas-2026", "failed"]],
+  );
+  assert.equal(await s.balance(), before);
+  s.fake.conflict(4);
+  assert.deepEqual(await s.badges.gifts.pay(ID), {
+    paid: ["christmas-2026"],
+    chips: 1000,
+  });
+  assert.equal(await s.balance(), before + 1000);
+  assert.equal((await gifts()).length, 1);
+  assert.deepEqual(await s.badges.gifts.pay(ID), { paid: [], chips: 0 });
 });

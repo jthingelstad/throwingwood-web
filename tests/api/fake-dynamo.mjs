@@ -3,13 +3,37 @@
 // to run backend/api/dynamo-store.mjs as it runs on AWS.
 // The grammar is what those files write: attribute_exists / attribute_not_exists,
 // = <> < > <= >=, AND, OR and parentheses; SET a = :v, ..., ADD a :v and REMOVE a, ...
-// A transaction takes Put and Update items.
+// A transaction takes Put, Update and Delete items, and is refused as AWS refuses it
+// (ValidationException): two operations on one item, more than 100 items, or more than
+// 4 MB in all. `conflict(n, which)` makes the next n transactions fail as a concurrent
+// write would (TransactionCanceledException, the reason TransactionConflict on the
+// items `which(op, index)` picks, default the first; None on the others), so a caller's
+// retry is exercised.
 
 const key = (k) => `${k.pk}|${k.sk}`;
+
+// A request's size, near enough to AWS's count of names and values: its JSON, with
+// binary attributes at their length.
+const bytes = (value) =>
+  Buffer.byteLength(
+    JSON.stringify(value, (k, v) =>
+      Buffer.isBuffer(v) || v instanceof Uint8Array
+        ? "x".repeat(v.length)
+        : v?.type === "Buffer" && Array.isArray(v.data)
+          ? "x".repeat(v.data.length)
+          : v,
+    ),
+  );
 
 class ConditionalCheckFailedException extends Error {
   name = "ConditionalCheckFailedException";
 }
+class ValidationException extends Error {
+  name = "ValidationException";
+}
+// TransactWriteItems' own limits (DynamoDB's "Service, account, and table quotas")
+export const TRANSACTION_ITEMS = 100;
+export const TRANSACTION_BYTES = 4 * 1024 * 1024;
 class TransactionCanceledException extends Error {
   name = "TransactionCanceledException";
   constructor(reasons) {
@@ -127,6 +151,8 @@ export function fakeDynamo() {
   const items = new Map();
   const calls = [];
   const copy = (x) => (x ? structuredClone(x) : x);
+  // conflict(): transactions still to fail, and which of their items conflicted
+  const conflicts = [];
 
   function put({
     Item,
@@ -261,24 +287,63 @@ export function fakeDynamo() {
       return { Items: list.map(copy) };
     },
     TransactWriteCommand({ TransactItems }) {
-      const reasons = TransactItems.map(({ Put, Update, Delete }) => {
-        const op = Put ?? Update ?? Delete;
-        const had = items.get(key(Put ? Put.Item : op.Key));
-        return evaluate(
-          op.ConditionExpression,
-          had,
-          op.ExpressionAttributeNames,
-          op.ExpressionAttributeValues,
+      if (!Array.isArray(TransactItems) || TransactItems.length === 0)
+        throw new ValidationException("TransactItems must not be empty");
+      if (TransactItems.length > TRANSACTION_ITEMS)
+        throw new ValidationException(
+          `Member must have length less than or equal to ${TRANSACTION_ITEMS}`,
+        );
+      if (bytes(TransactItems) > TRANSACTION_BYTES)
+        throw new ValidationException(
+          "Transaction request size exceeds the maximum of 4 MB",
+        );
+      const touched = new Set();
+      for (const entry of TransactItems) {
+        const kinds = Object.keys(entry);
+        if (
+          kinds.length !== 1 ||
+          !["Put", "Update", "Delete", "ConditionCheck"].includes(kinds[0])
         )
-          ? { Code: "None" }
-          : { Code: "ConditionalCheckFailed" };
-      });
+          throw new ValidationException(
+            `A transaction item is one operation: ${kinds.join(", ")}`,
+          );
+        const op = entry[kinds[0]];
+        const k = key(entry.Put ? op.Item : op.Key);
+        if (touched.has(`${op.TableName}|${k}`))
+          throw new ValidationException(
+            "Transaction request cannot include multiple operations on one item",
+          );
+        touched.add(`${op.TableName}|${k}`);
+      }
+      if (conflicts.length) {
+        const which = conflicts.shift();
+        const reasons = TransactItems.map((entry, i) => ({
+          Code: which(entry, i) ? "TransactionConflict" : "None",
+        }));
+        if (reasons.every((r) => r.Code === "None"))
+          reasons[0] = { Code: "TransactionConflict" };
+        throw new TransactionCanceledException(reasons);
+      }
+      const reasons = TransactItems.map(
+        ({ Put, Update, Delete, ConditionCheck }) => {
+          const op = Put ?? Update ?? Delete ?? ConditionCheck;
+          const had = items.get(key(Put ? Put.Item : op.Key));
+          return evaluate(
+            op.ConditionExpression,
+            had,
+            op.ExpressionAttributeNames,
+            op.ExpressionAttributeValues,
+          )
+            ? { Code: "None" }
+            : { Code: "ConditionalCheckFailed" };
+        },
+      );
       if (reasons.some((r) => r.Code !== "None"))
         throw new TransactionCanceledException(reasons);
       for (const { Put, Update, Delete } of TransactItems)
         if (Put) items.set(key(Put.Item), copy(Put.Item));
         else if (Delete) items.delete(key(Delete.Key));
-        else
+        else if (Update)
           items.set(
             key(Update.Key),
             update(
@@ -295,6 +360,10 @@ export function fakeDynamo() {
   return {
     items,
     calls,
+    // the next n transactions conflict (the header)
+    conflict(n = 1, which = (entry, i) => i === 0) {
+      for (let i = 0; i < n; i++) conflicts.push(which);
+    },
     async send(command) {
       const op = command.constructor.name;
       calls.push({ op, input: command.input });
