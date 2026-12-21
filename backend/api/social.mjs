@@ -24,7 +24,7 @@ import {
 } from "./checks.mjs";
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
 import { shownPitchName } from "../pitch-shown.mjs";
-import { isVariant } from "../pitch-server/variants.mjs";
+import { isModeGame, isVariant, modeScene } from "../pitch-server/variants.mjs";
 import { houseList, houseOf } from "../pitch-server/src/house.mjs";
 import { houseFor } from "../pitch-server/src/lobby.mjs";
 import RULES from "./typed-rules.json" with { type: "json" };
@@ -331,7 +331,6 @@ export function variantAsked(req, { any = false } = {}) {
 // whether that read may be told of the row: always Kubb's, a mode's only when named
 export const variantShown = (row, asked) =>
   !row?.variant || asked === "any" || asked === row.variant;
-const MODE_SCENE = /^[a-z0-9-]{1,24}$/;
 const PIN = /^[0-9]{4}$/;
 
 // A Quick Pitch (Jamie, 2026-12-10: "lets officially call ephemeral pitches "Quick
@@ -440,6 +439,7 @@ export function pitchAnswer(
     faded: fadedAt(row, now, fadeMs),
     mine,
     ...(row.variant ? { variant: row.variant } : {}),
+    ...(row.game ? { game: row.game } : {}),
   };
 }
 
@@ -469,6 +469,7 @@ export function serverRecord(row, now, fadeMs, tag = null) {
         : null,
     // a game mode's pitch: who may join and how long its match waits
     ...(row.variant ? { variant: row.variant } : {}),
+    ...(row.game ? { game: row.game } : {}),
   };
 }
 
@@ -759,20 +760,21 @@ export function createSocial({
       fail("bad-name", "That is not a name the game makes.");
     let name = none || made ? null : msg.name;
     // a game mode's pitch (API.md "Modes"): Invite only, on one of the mode's own
-    // scenes. Those are the engine's to know: here an id that is not one of Kubb's, or
-    // none for the mode's first
+    // scenes, its first when none is named
     const variant = msg.variant ?? null;
     if (variant !== null && !isVariant(variant))
       fail("bad-variant", "That is not a game mode.");
     if (variant !== null && quick)
       fail("bad-variant", "A game mode has no Quick Pitch.");
-    const scene = variant !== null ? (msg.scene ?? null) : msg.scene;
-    if (
-      variant === null
-        ? !scenes.includes(scene)
-        : scene !== null && (!MODE_SCENE.test(scene) || scenes.includes(scene))
-    )
+    const scene =
+      variant !== null ? modeScene(variant, msg.scene ?? null) : msg.scene;
+    if (variant === null ? !scenes.includes(scene) : scene === null)
       fail("bad-scene", "That is not a scene.");
+    // the one of the mode's games it is made for; a pitch of Kubb ignores the key, as
+    // it does any it does not know
+    const game = variant !== null ? (msg.game ?? null) : null;
+    if (game !== null && !isModeGame(variant, game))
+      fail("bad-game", "That is not one of the mode's games.");
     let id = null;
     let mode = "invite";
     let point = null;
@@ -839,6 +841,7 @@ export function createSocial({
         scene,
         mode,
         ...(variant ? { variant } : {}),
+        ...(game ? { game } : {}),
         listed: mode === "nearby",
         town: null,
         point,

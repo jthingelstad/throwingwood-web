@@ -19,8 +19,8 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "66408281ef683c5938a0da7934b65b1ff45720c0ab0f6fe22e96bd1a1d140958",
-    "backend/pitch-server/PROTOCOL.md": "ba8e5df43436fa643d55206f42d963da16efd0bcb27677810638f424c0d4af8c",
+    "backend/api/API.md": "e1277cd7065f4471ca174f5bf173a712a5584fc9d13be2de73fb3e1c3e0b88e0",
+    "backend/pitch-server/PROTOCOL.md": "2032cce3f5e70caa67c43e3cab05248fcb97596ce93aeadd8989d2c3411b2778",
     "contract/api-exchanges.json": "433d3e3234b10e1dd32cf1c100ccecc4ba948055dc627fb84f32ba9af17a31d0",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
