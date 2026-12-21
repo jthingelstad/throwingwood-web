@@ -83,6 +83,8 @@ if (
     "Usage: node tools/infra.mjs plan|apply [pitches] [site] [delivery]",
   );
 const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
+// checked before anything is asked of AWS, so a plan refuses a bad value too
+if (named.length === 0 || named.includes("pitches")) turnstileMode(config);
 const settings = { region: config.region, maxAttempts: 5 };
 const identity = await new STSClient(settings).send(
   new GetCallerIdentityCommand({}),
@@ -124,6 +126,16 @@ const outputs = (s) =>
   );
 
 const KEEP = Symbol("keep the stack's value");
+
+// infra/deployment.json's "turnstileMode", refused unless it is one the template allows.
+function turnstileMode(deployment) {
+  const mode = deployment.turnstileMode;
+  if (mode !== "observe" && mode !== "enforce")
+    throw new Error(
+      `infra/deployment.json "turnstileMode" must be "observe" or "enforce" (the live value; enforcing is the owner's call), not ${JSON.stringify(mode)}`,
+    );
+  return mode;
+}
 
 async function converge(name, file, parameters = {}, capabilities = []) {
   const existing = await stack(name);
@@ -333,6 +345,11 @@ if (selected.includes("pitches")) {
         // badges (backend/api/API.md "Badges"): `"badges": true` in deployment.json; the
         // pitch server that takes a card with badges (18) goes first
         Badges: config.badges === true ? "on" : "off",
+        // the sign-in's Turnstile check (backend/api/API.md "Signing in"), given on
+        // every apply so that no apply falls back to the template's default:
+        // "turnstileMode" in deployment.json, observe or enforce. Enforcing is the
+        // owner's call.
+        TurnstileMode: turnstileMode(config),
       },
       ["CAPABILITY_IAM"],
     ),

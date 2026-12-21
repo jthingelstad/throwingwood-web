@@ -658,8 +658,9 @@ the vendored engine's `core/scenes.lua` by a test). A body is at most 4 KB.
 `account/start` checks the address (one plain address, at most 254 characters, kept in
 lower case: else `400 bad-email`) and the Cloudflare Turnstile token, server side with the secret key (the widget's site key
 is public and in the web code). There is no age question (Jamie, 2026-12-11: the 13+ box went with kid mode): `over13`, which
-older clients send (App Store 3.0.0), is optional and ignored. `TURNSTILE_MODE` (the pitches stack's `TurnstileMode`)
-is `observe` by default: the answer is logged and nothing is refused. With `enforce`, a
+older clients send (App Store 3.0.0), is optional and ignored. `TURNSTILE_MODE` (the pitches stack's `TurnstileMode`,
+given on every apply from `"turnstileMode"` in `infra/deployment.json`, so an apply never
+falls back to the template's default) is `observe`: the answer is logged and nothing is refused. With `enforce`, a
 token that does not pass, is missing or could not be checked is `400 turnstile`.
 Turnstile is the website's alone (Jamie, 2026-12-09: "We don't need bot check for iPhone
 sign in. Only web."): a request with no `Origin` header is an app's (a browser always
