@@ -50,6 +50,22 @@ test("a mode's game is kept under its own key, never in Kubb's slot", () => {
   assert.equal(keptModeGame("two", {}, store), null);
 });
 
+test("a game begun in another tab since is never written over by the older one", () => {
+  const store = memory();
+  const old = game({ seed: 1 });
+  const newer = game({ seed: 2 });
+  keepModeGame("one", old, "4.0", { ...about, claim: true }, store);
+  keepModeGame("one", newer, "4.0", { ...about, claim: true }, store);
+  const id = keptModeGame("one", {}, store).id;
+  assert.equal(keepModeGame("one", old, "4.0", about, store), false);
+  assert.equal(keptModeGame("one", {}, store).id, id);
+  assert.ok(keepModeGame("one", newer, "4.0", about, store));
+  // the older one finished is still among the finished, and the newer one stays
+  keepModeGame("one", game({ seed: 1, over: true }), "4.0", about, store);
+  assert.equal(finishedModeGames("one", store).length, 1);
+  assert.equal(keptModeGame("one", {}, store).id, id);
+});
+
 test("other rules or another engine: the game is there and cannot go on", () => {
   const store = memory();
   keepModeGame("one", game(), "4.0", about, store);
@@ -77,7 +93,13 @@ test("a finished game leaves the slot for the finished ones, newest first, once"
     [["Won", 9]],
   );
   // another game's end leaves the one being played alone
-  keepModeGame("one", game({ seed: 8 }), "4.0", about, store);
+  keepModeGame(
+    "one",
+    game({ seed: 8 }),
+    "4.0",
+    { ...about, claim: true },
+    store,
+  );
   keepModeGame("one", over, "4.0", about, store);
   assert.ok(keptModeGame("one", {}, store));
   for (let seed = 20; seed < 20 + FINISHED + 3; seed++)

@@ -79,16 +79,17 @@ export async function startModeSolo({
   game.localSide = "A";
   game.fastCpu = true;
 
-  const keep = () => {
+  const keep = (claim = false) => {
     if (!release) return;
     const need = game.engine.need();
     keepModeGame(mod.id, game, engine, {
       rev,
       level,
       brief: mod.brief?.(need.variant, need) ?? null,
+      claim,
     });
   };
-  game.onTracked = keep;
+  game.onTracked = () => keep();
   const own = async (id) => {
     release?.();
     release = await holdMatch(id);
@@ -100,7 +101,7 @@ export async function startModeSolo({
     level = modeLevel(mod);
     const { name, throwEntry } = you();
     game.newMatch(soloMatch({ mod, name, level, throwEntry, pro: game.level }));
-    if (await own(matchId(game.trail?.start))) keep();
+    if (await own(matchId(game.trail?.start))) keep(true);
   };
   const goOn = async (save) => {
     cards.close();
@@ -108,6 +109,7 @@ export async function startModeSolo({
     try {
       level = save.level ?? level;
       game.resumeMatch(save);
+      keep(true);
     } catch (err) {
       console.warn("The kept game could not be resumed:", err);
       dropModeGame(mod.id);

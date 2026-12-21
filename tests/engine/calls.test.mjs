@@ -16,9 +16,9 @@ const FIXTURE = JSON.parse(
   fs.readFileSync("vendor/engine/engine.json", "utf8"),
 );
 
-for (const { dir, json } of carriedEngineJsons()) {
+for (const { dir, json, modes } of carriedEngineJsons()) {
   test(`every call the web makes is one ${dir} (${json.version}) answers`, (t) => {
-    const r = checkCalls(json, web);
+    const r = checkCalls(json, web, { modes });
     if (!r.checked)
       return t.skip(
         `${dir} (${json.version}): its engine.json has no calls (from 3.3.1), so its calls are not checked`,
@@ -36,6 +36,18 @@ test("the newest carried engine lists its calls, and answers every one the web m
   assert.equal(r.checked, true, `${FIXTURE.version} has no calls`);
   assert.deepEqual(r.missing, []);
   assert.equal(carriedEngineJsons()[0].json.version, FIXTURE.version);
+});
+
+test("a call only the game modes make is their engine's to answer, not Kubb's", () => {
+  const made = (files) => ({
+    calls: new Map([["modes", files]]),
+    asked: new Set(),
+  });
+  const names = (files, at) =>
+    checkCalls(FIXTURE, made(files), at).missing.map((c) => c.name);
+  assert.deepEqual(names(["src/modes/solo.js"]), []);
+  assert.deepEqual(names(["src/modes/solo.js"], { modes: true }), ["modes"]);
+  assert.deepEqual(names(["src/game/game.js", "src/modes/solo.js"]), ["modes"]);
 });
 
 test("the scan finds each way the web calls the engine", () => {

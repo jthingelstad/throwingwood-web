@@ -83,8 +83,15 @@ export function webCalls() {
 
 // The web's calls against one engine.json. { checked: false } when the engine lists no
 // calls (before 3.3.1); else the calls it lacks: `missing` (a failure) and `optional`
-// (asked for first, so the web goes on without them).
-export function checkCalls(engineJson, web = webCalls()) {
+// (asked for first, so the web goes on without them). A call only the game modes make
+// (src/modes/, docs/MODES.md "The engine") is their own engine's to answer, never Kubb's:
+// with `modes`, for that engine, it is checked like any other.
+const MODES = "src/modes/";
+export function checkCalls(
+  engineJson,
+  web = webCalls(),
+  { modes = false } = {},
+) {
   if (!Array.isArray(engineJson.calls))
     return { checked: false, version: engineJson.version };
   const listed = new Set(engineJson.calls.map((c) => c.name));
@@ -92,20 +99,25 @@ export function checkCalls(engineJson, web = webCalls()) {
   const optional = [];
   for (const [name, files] of web.calls) {
     if (listed.has(name)) continue;
+    if (!modes && files.every((f) => f.startsWith(MODES))) continue;
     (web.asked.has(name) ? optional : missing).push({ name, files });
   }
   return { checked: true, version: engineJson.version, missing, optional };
 }
 
-// Each carried engine's engine.json: vendor/engine (the newest) and vendor/engines/<mm>.
+// Each carried engine's engine.json: vendor/engine (the newest), vendor/engines/<mm>, and
+// the game modes' own (`modes`), once it is vendored.
 export function carriedEngineJsons() {
   const out = [{ dir: "vendor/engine" }];
   const older = path.join(ROOT, "vendor/engines");
   if (fs.existsSync(older))
     for (const mm of fs.readdirSync(older).sort())
       out.push({ dir: `vendor/engines/${mm}` });
-  return out.map(({ dir }) => ({
+  if (fs.existsSync(path.join(ROOT, "vendor/engine-modes/engine.json")))
+    out.push({ dir: "vendor/engine-modes", modes: true });
+  return out.map(({ dir, modes = false }) => ({
     dir,
+    modes,
     json: JSON.parse(
       fs.readFileSync(path.join(ROOT, dir, "engine.json"), "utf8"),
     ),
@@ -116,8 +128,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const web = webCalls();
   console.log(`the web makes ${web.calls.size} engine calls`);
   let failed = false;
-  for (const { dir, json } of carriedEngineJsons()) {
-    const r = checkCalls(json, web);
+  for (const { dir, json, modes } of carriedEngineJsons()) {
+    const r = checkCalls(json, web, { modes });
     if (!r.checked) {
       console.log(
         `${dir} (${r.version}): no calls in engine.json, not checked`,
