@@ -283,6 +283,19 @@ test("whose turn it is, from the engine's own snapshot", () => {
   // the side that owes the mode an action comes first
   assert.equal(turn(game({ attacker: "A", variant: { wait: "B" } })), "B");
   assert.equal(turn(game({ attacker: "A", phase: "over" })), null);
+  // raising and punishing are the defender's
+  for (const phase of ["raise", "punish"])
+    assert.equal(
+      turn(
+        game({ attacker: "A", defender: "B", phase, variant: { wait: "A" } }),
+      ),
+      "B",
+    );
+  // a computer's side owes no baton to go
+  const alone = { ...game({ attacker: "B" }), togo: { round: 1 } };
+  assert.equal(turn({ ...alone, opts: { cpu: ["B"] } }), "A");
+  const teams = { A: { players: [{ cpu: true }] }, B: { players: [{}] } };
+  assert.equal(turn({ ...alone, opts: { teams } }), "B");
   // the throw to go is both sides' until one is in, open or sealed
   const togo = (t) => turn({ ...game({ attacker: "A" }), togo: t });
   assert.equal(togo({ round: 1 }), null);
@@ -375,6 +388,94 @@ test("nobody is told of a turn that is nobody's, over, or Kubb's", () => {
   assert.equal(told("not json"), 0);
   assert.equal(told(waits("B"), { over: true }), 0);
   assert.equal(told(waits("B"), { variant: null }), 0);
+});
+
+test("the host moves everyone who can play it to a pitch in another mode", () => {
+  const both = ["baseball", "power"];
+  const h = pitch();
+  const on = (conn, name, acct, m, extra) =>
+    enter(h, conn, name, acct, { card: card(h, acct, m), moves: 1, ...extra });
+  on("a", "anna", ANNA, both);
+  on("b", "bert", BERT, both);
+  on("c", "cara", "CaraCaraCaraCara", ["baseball"]);
+  on("d", "dora", "DoraDoraDoraDora", both, { moves: undefined });
+  on("o", "olga", "OlgaOlgaOlgaOlga", both, { role: "observer" });
+  on("e", "edda", "EddaEddaEddaEdda", both);
+  h.close("e");
+  h.wake();
+  const all = ["a", "b", "c", "d", "o"];
+  const move = (conn, extra = {}) => {
+    for (const x of all) h.take(x);
+    h.send(conn, {
+      t: "move",
+      id: "m1",
+      to: "zz9mpq2rstw",
+      variant: "power",
+      ...extra,
+    });
+    return Object.fromEntries(all.map((x) => [x, h.take(x)]));
+  };
+  const goes = {
+    t: "move",
+    m: id("anna"),
+    to: "zz9mpq2rstw",
+    variant: "power",
+  };
+  assert.deepEqual(move("a"), {
+    a: [{ t: "ok", re: "move", id: "m1", moved: 2, stayed: 2 }],
+    b: [goes],
+    c: [{ t: "move", m: id("anna"), to: null }],
+    d: [],
+    o: [goes],
+  });
+  // to Kubb, everyone that follows
+  const kubb = move("a", { variant: undefined });
+  assert.deepEqual(kubb.c, [{ ...goes, variant: null }]);
+  assert.deepEqual([kubb.a[0].moved, kubb.d], [3, []]);
+  const refused = (conn, extra) => {
+    const got = move(conn, extra);
+    for (const x of all) if (x !== conn) assert.deepEqual(got[x], []);
+    return got[conn][0].code;
+  };
+  assert.equal(refused("b"), "not-host");
+  assert.equal(refused("o"), "not-host");
+  for (const bad of [
+    { to: h.code },
+    { to: "https://example.com" },
+    { to: null },
+    { variant: "baseball" },
+    { variant: "Bad Id" },
+  ])
+    assert.equal(refused("a", bad), "bad-message");
+  assert.equal(refused("a", { variant: "speed" }), "variant");
+  // not out of a running match
+  const p = playing();
+  p.send("a", { t: "move", to: "zz9mpq2rstw" });
+  assert.equal(p.take("a").at(-1).code, "playing");
+});
+
+test("from Kubb, a mode is named only to who has it, and never to an app", () => {
+  const h = pitch({ variant: null });
+  const on = (conn, name, extra) => h.join(conn, name, { rev: 3, ...extra });
+  on("a", "anna", { moves: 1, card: card(h, ANNA) });
+  on("b", "bert", { moves: 1, card: card(h, BERT, null) });
+  on("c", "cara", { moves: 1 });
+  h.join("d", "dora", { rev: 2, moves: 1 });
+  on("e", "edda", { card: card(h, "EddaEddaEddaEdda") });
+  for (const x of ["a", "b", "c", "d", "e"]) h.take(x);
+  h.send("a", { t: "move", to: "zz9mpq2rstw", variant: "baseball" });
+  const stay = [{ t: "move", m: id("anna"), to: null }];
+  assert.deepEqual(h.take("b"), stay);
+  assert.deepEqual(h.take("c"), stay);
+  assert.deepEqual(h.take("d"), []);
+  assert.deepEqual(h.take("e"), []);
+  assert.equal(h.take("a")[0].stayed, 4);
+  // which modes a card may play is nobody's to see
+  h.send("b", { t: "resync" });
+  assert.equal(JSON.stringify(h.take("b")).includes("baseball"), false);
+  // and an app's `move` is the unknown message it always was
+  h.send("d", { t: "move", to: "zz9mpq2rstw" });
+  assert.equal(h.take("d")[0].code, "bad-message");
 });
 
 test("an account takes its seat up from another device", () => {
