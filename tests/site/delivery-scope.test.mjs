@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scope, plan } from "../../tools/delivery-scope.mjs";
 import { testShard } from "../../tools/test-shard.mjs";
-import { publish } from "../../tools/publish-pitch.mjs";
+import { codeOnly, keepBindings, publish } from "../../tools/publish-pitch.mjs";
 test("delivery scopes and recovery", () => {
   assert.equal(scope(["docs/notes.md"]), "none");
   assert.equal(
@@ -152,4 +152,119 @@ test("content publication leaves the client, pages and release markers alone", a
     /pitch server/,
   );
   assert.equal(i, 2);
+});
+
+test("preserving Worker bindings requires an explicit production option", () => {
+  assert.equal(keepBindings(["production"]), false);
+  assert.equal(keepBindings(["production", "--keep-bindings"]), true);
+  for (const args of [
+    [],
+    ["pitch"],
+    ["production", "--keep"],
+    ["production", "--keep-bindings", "oops"],
+  ])
+    assert.throws(() => keepBindings(args));
+});
+
+function fakeCloudflare(change = () => {}) {
+  const deployments = [];
+  const commands = [];
+  const run = (...args) => {
+    commands.push(args);
+    if (args[0] === "deploy") {
+      deployments.push(args[2]);
+      return;
+    }
+    const [, resource, , flag, name, modeFlag, mode] = args;
+    assert.equal(flag, "--worker");
+    assert.equal(modeFlag, "--mode");
+    assert.equal(
+      name,
+      mode === "production" ? "throwingwood-pitches" : "pitch",
+    );
+    const created_on = "2026-12-11T00:00:00Z";
+    const id = deployments.includes(mode) ? "next" : "previous";
+    const data = {
+      secrets: (mode === "production" ? ["PUSH_SECRET", "CARD_KEY"] : []).map(
+        (name) => ({ name, type: "secret_text" }),
+      ),
+      versions: [
+        { id, number: 2, created_on },
+        { id: "old", number: 1, created_on: "2026-12-10T00:00:00Z" },
+      ],
+      deployments: {
+        deployments: [
+          { created_on, versions: [{ version_id: id, percentage: 100 }] },
+        ],
+      },
+    };
+    change(data, mode, id);
+    return JSON.stringify(data[resource]);
+  };
+  return { ...codeOnly(run), deployments, commands };
+}
+
+test("code updates check both addresses before any deployment and preserve the signing keys", () => {
+  const worker = fakeCloudflare();
+  worker.install();
+  assert.deepEqual(worker.commands.slice(6), [
+    ["deploy", "--mode", "production"],
+    ["deploy", "--mode", "pitch"],
+  ]);
+  assert.ok(worker.verify());
+  for (const change of [
+    (d, m) => {
+      if (m === "production") d.secrets.pop();
+    },
+    (d, m) => {
+      if (m === "production") d.secrets[0].type = "text";
+    },
+    (d, m) => {
+      if (m === "pitch")
+        d.secrets.push({ name: "DEV_KEY", type: "secret_text" });
+    },
+    (d) => {
+      d.deployments.deployments[0].versions[0].version_id = "old";
+    },
+    (d) => {
+      d.deployments.deployments[0].versions[0].percentage = 90;
+    },
+    (d) => {
+      d.versions[1].created_on = d.versions[0].created_on;
+    },
+    (d) => {
+      d.versions = [];
+    },
+  ]) {
+    const blocked = fakeCloudflare(change);
+    assert.throws(() => blocked.install());
+    assert.deepEqual(blocked.deployments, []);
+  }
+});
+
+test("green health cannot hide unchanged versions or lost bindings after a code update", async () => {
+  for (const change of [
+    (data, mode, id) => {
+      if (id === "next" && mode === "production") data.secrets.pop();
+    },
+    (data, mode) => {
+      if (mode === "pitch") {
+        data.versions[0].id = "previous";
+        data.deployments.deployments[0].versions[0].version_id = "previous";
+      }
+    },
+  ]) {
+    const worker = fakeCloudflare(change);
+    const receipt = await publish({
+      ...worker,
+      commit: "sample",
+      version: "5",
+      health: async () => new Response("ok 5"),
+      pause: async () => {},
+      save: () => {},
+    });
+    assert.deepEqual(worker.deployments, ["production", "pitch"]);
+    assert.equal(receipt.bindingsVerified, false);
+    assert.equal(receipt.passed, false);
+  }
 });

@@ -181,26 +181,29 @@ Before the first scoped deploy, apply the pitches stack as described in
 `docs/PITCH-SERVER.md`, "Signing keys". Install the Worker dependencies with `npm ci`
 in this directory. Bump `VERSION` in `cloudflare.config.ts` for each release.
 
-On the release machine from the repository root, use a clean, current main
-with the Cloudflare login and `asm-exec` configured.
+For a code update, start from a clean, current main on the release machine.
+Use the existing Cloudflare login and run from the repository root.
 
 ```sh
-node tools/publish-pitch.mjs production
+node tools/publish-pitch.mjs production --keep-bindings
 ```
 
-The wrapper resolves both key references at runtime for the installer. It checks the
-expected version at both addresses even after a partial failure. Keep the timestamped
-receipt under `build/pitch/` and retry the same commit if a step fails. A passing
-health response alone cannot turn a failed install into a success.
+The pinned CLI keeps the existing secret bindings. The publisher checks that
+the owner has exactly `PUSH_SECRET` and `CARD_KEY`, that the second Worker has
+none, and that the latest upload is serving all traffic on each address.
+It checks both before deploying either and verifies the new versions and
+bindings afterward. It sends no signing keys. Stop on a staged version,
+a rollback or unexpected bindings and reconcile them before publishing.
 
-The script stops before `cf deploy` on a value that is empty, an unresolved
-`{{resolve:...}}` reference, or a read that fails, so none of them can replace a working
-Worker secret. A value read stays in the script's own environment: the aws call's
-stderr is discarded, nothing prints a value, and `cf deploy` gets a temporary file
-(mode 600, removed on exit) of variable references only.
+For a first install or a separately authorized key change, use
+`node tools/publish-pitch.mjs production` with `asm-exec` configured. This
+resolves both references at runtime for the installer. An empty or unresolved
+reference stops the install. Neither command switches to the other on failure.
 
-The `asm-exec` resolver route this section used to give (2026-11-29) does not resolve
-anything on the owner's machines as of 2026-12-01, and it is no longer needed.
+Keep the timestamped receipt under `build/pitch/`. Both commands check both
+health addresses even after a partial failure. Check the receipt, audit and
+live versions before any retry. A passing health response alone cannot turn
+a failed install into a success.
 
 ## Deploy by hand, from 1Password
 
