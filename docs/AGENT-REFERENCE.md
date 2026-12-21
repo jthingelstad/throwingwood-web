@@ -33,6 +33,14 @@ build (`KUBB_PRODUCTION=true`) with `validate:site`, then the default build with
   (`node tools/emotes.mjs pull`). A changed nightly or manual run plays the
   full suite. A push reuses a successful PR only with a matching base and tree.
   If proof is missing, validation runs again.
+- **The version rule** (AGENTS.md "The version and What's new") is checked on every pull
+  request by `tools/version-rule.mjs` in `static`: a change that deploys (the delivery
+  scope, `tools/delivery-scope.mjs`) under `src/`, `public/`, `content/`, `vendor/` or
+  `backend/api/` must carry a `package.json` version above the base branch's, unless a
+  commit says why a player sees nothing with a `No-Version-Bump: <why>` trailer. After a
+  rebase onto a newer main, `node tools/bump.mjs` redoes the bump and moves the branch's
+  changelog entry to the new version (`--note` to give its words when the changelog
+  conflicted). Run the rule locally with `node tools/version-rule.mjs`.
 - `npm run build` writes `dist/` (esbuild bundle, `glue.wasm`, one Lua bundle per carried
   engine, the pages from `src/site/`). Game pages carry their settings as a JSON block read
   by `readConfig()` (`src/site/config.js`); no inline scripts (the CSP allows none).
