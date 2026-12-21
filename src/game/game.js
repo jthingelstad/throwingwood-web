@@ -204,12 +204,24 @@ export function kidLineOf(aim) {
   return Math.abs(k - (aim.lineY ?? 0)) <= 4 ? k : null;
 }
 
+// A race's playback rate at its time: real speed until a beat after the baton's first
+// touch (the recording's firstContact), the settle fast after it (Game.racePace).
+export function racePlayRate(p) {
+  const touch = p?.rec?.timeline?.firstContact?.t;
+  if (p?.pending || !Number.isFinite(touch)) return 1;
+  return p.t >= touch + tune.raceBeat ? tune.raceSettle : 1;
+}
+
 export const tune = {
   // s: the other side's throw waits up to this long, its pitch still, for its recording,
   // so a watch camera (engine 1.13.2) is not cut to after a frame of the end camera
   watchWait: 0.3,
   maxDt: 1 / 20, // s: a longer frame (a hitch, a background tab) is cut to this
   holdAfter: pacing.restAfterThrow, // s the pitch rests after a throw (src/game/pacing.js)
+  // a race (racePace): how fast the wood settles once the baton has touched down, and
+  // how long after that touch it starts to
+  raceSettle: pacing.raceSettle,
+  raceBeat: pacing.raceBeat,
   raiseZoom: 1.8, // a tall canvas's raise scene, over the whole frame across
   grabTouch: 56, // px round the target circle a finger grabs it
   grabMouse: 30,
@@ -2199,6 +2211,14 @@ export class Game {
     return (this.backlogOf?.() ?? 0) + this.queue.length > 0;
   }
 
+  // A race's pace for this playback (a mode's `pace: "race"`, docs/MODES.md "The
+  // module"): your own throw, its flight at the speed you threw it, then the settle
+  // fast (racePlayRate), with no slow motion and no rest after it, so the next aim
+  // opens as soon as the wood is still.
+  racePace(p = this.play) {
+    return !!p?.local && this.modeHost?.pace === "race";
+  }
+
   skip() {
     let p = this.play;
     if (!p) return;
@@ -2256,7 +2276,9 @@ export class Game {
       }
       p.last = s;
       if (!this.quiet) this.stage.observe(s.items, p.t);
-      p.slow = s.speed < 0.99;
+      // a race's pace (a mode's `pace: "race"`, docs/MODES.md): no slow motion
+      const race = this.racePace(p);
+      p.slow = !race && s.speed < 0.99;
       // the knocks: one each, at each piece's first touch (and, where the scene
       // has one, the floor's sound at each strike on the ground)
       // (the index moves outside the call: with no sound, `?.` would skip it and the
@@ -2301,7 +2323,7 @@ export class Game {
           age: 0,
         };
       } else {
-        p.t += dt * (s.speed || 1);
+        p.t += dt * (race ? racePlayRate(p) : s.speed || 1);
         // a throw in flight: the picture never runs ahead of what is computed; past it
         // the newest computed frame holds (showAt's `held`) until more is
         if (s.provisional && Number.isFinite(s.computed))
@@ -2315,10 +2337,15 @@ export class Game {
         (b) => b.realAt > 0 && (now - b.realAt) / 1000 < burstLength(b.kind),
       );
       // the calm rest is for a watcher: a hidden tab keeps the match's
-      const rest = (!this.quiet && this.zen?.holdAfter) || tune.holdAfter;
+      const race = this.racePace(p);
+      const rest = race
+        ? 0
+        : (!this.quiet && this.zen?.holdAfter) || tune.holdAfter;
       // a watcher behind (catchingUp) takes no rest after a throw it skipped
       const behind = p.skipped && !p.local && this.catchingUp();
-      if ((p.hold >= rest || behind) && !burstsLive) return this.endPlayback();
+      // (a race waits for no burst either: the next aim opens under it)
+      if ((p.hold >= rest || behind) && (race || !burstsLive))
+        return this.endPlayback();
     }
     const s = p.last;
     if (s && !this.quiet) this.drawPlay(s, now);

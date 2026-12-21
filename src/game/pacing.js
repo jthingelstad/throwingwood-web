@@ -10,4 +10,10 @@ export const pacing = {
   // 0.17.0, when raises were not watched. Each kubb is then watched for its beat
   // (lift.js liftPace: 0.5 s, less when there are many, the whole raise 4 s at most).
   autoRaiseWait: 0.4,
+  // A race (a mode with `pace: "race"`, Speed Kubb): nothing stands between one baton
+  // and the next. Your throw flies at its own speed; from this many s after the baton
+  // first touches anything, the wood settles at raceSettle times real speed, and the
+  // next aim opens with no rest.
+  raceBeat: 0.35,
+  raceSettle: 3,
 };

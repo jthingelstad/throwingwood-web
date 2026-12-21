@@ -45,6 +45,11 @@ export class ModeHost {
     this.parts.moments = mod.moments?.(this.context("moments"));
   }
 
+  // How the game paces this mode's throws: "race" (src/game/game.js racePace), or null.
+  get pace() {
+    return this.mod.pace ?? null;
+  }
+
   // What a part is given: its own element, and the game through a few calls. A part keeps
   // to these; it never reaches for the Game.
   context(part) {

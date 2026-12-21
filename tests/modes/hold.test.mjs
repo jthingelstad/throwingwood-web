@@ -41,3 +41,21 @@ test("another player's action waits, and goes on when the moment is over", () =>
   g.modeReleased();
   assert.deepEqual(applied, ["x"]);
 });
+
+// A race (a mode's `pace: "race"`): your own throw flies at real speed and its wood
+// settles fast from a beat after the baton's first touch; anyone else's plays as in Kubb.
+test("a race's playback: real flight, fast settle, only for your own throw", async () => {
+  const { racePlayRate, tune } = await import("../../src/game/game.js");
+  const p = (t) => ({ t, rec: { timeline: { firstContact: { t: 0.9 } } } });
+  assert.equal(racePlayRate(p(0.5)), 1);
+  assert.equal(racePlayRate(p(0.9 + tune.raceBeat - 0.01)), 1);
+  assert.equal(racePlayRate(p(0.9 + tune.raceBeat)), tune.raceSettle);
+  assert.equal(racePlayRate({ t: 2, pending: true, rec: {} }), 1);
+  assert.equal(racePlayRate({ t: 2, rec: { timeline: {} } }), 1);
+  const g = Object.create(Game.prototype);
+  g.modeHost = { pace: "race" };
+  assert.equal(g.racePace({ local: true }), true);
+  assert.equal(g.racePace({ local: false }), false);
+  g.modeHost = { pace: null };
+  assert.equal(g.racePace({ local: true }), false);
+});
