@@ -13,15 +13,14 @@ to go back to supporting multiple versions of the engine at the same time. So bu
 Vision Pro's 3.2.0, Android 3.2.0 Preview 3) carry 3.2 alone and cannot change, so every
 new build carries 3.2 beside 3.3 and plays with them.
 
-| Build                                                                             | Carries                          |
-| --------------------------------------------------------------------------------- | -------------------------------- |
-| Web 3.2.x (live today)                                                            | 3.2                              |
-| App Store iPhone, iPad and Apple TV 3.2.0 (908); Vision Pro 3.2.0                 | 3.2                              |
-| Android 3.2.0 Preview 3                                                           | 3.2                              |
-| The web once it syncs 3.3.0 (`--keep`)                                            | 3.3, 3.2                         |
-| The next Apple builds: iPhone, iPad, Mac, Apple TV, Vision Pro (`OLDER=(v3.2.0)`) | 3.3, 3.2                         |
-| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.0"]`)       | 3.3, 3.2                         |
-| Playdate                                                                          | its own core; it shares no match |
+| Build                                                                                                             | Carries                          |
+| ----------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Web 3.2.35 (live today)                                                                                           | 3.3, 3.2                         |
+| App Store iPhone, iPad and Apple TV 3.2.0 (908); Vision Pro 3.2.0                                                 | 3.2                              |
+| Android 3.2.0 Preview 3                                                                                           | 3.2                              |
+| TestFlight iPhone, iPad, Apple TV and Vision Pro 3.3.0 (962), at Beta App Review; Mac 3.3.0 (962), Internal group | 3.3, 3.2                         |
+| The next Kotlin builds: Android and the Steam images (`OLDER = ["v3.2.0"]`)                                       | 3.3, 3.2                         |
+| Playdate                                                                                                          | its own core; it shares no match |
 
 The rules, in every client:
 
