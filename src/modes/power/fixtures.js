@@ -12,6 +12,17 @@ export const MOVES = [
   M("bandit", "Baton Bandit", "baton", 280),
   M("heal", "Heal a Kubb", "kubb", 380, "kubb"),
 ];
+// the engine's own lines (modes/power/numbers.lua)
+const WORDS = {
+  lowg: "This throw flies at half gravity.",
+  bonus: "One more baton this turn.",
+  giant: "Your next baton is twice as long.",
+  shield: "Stops one baton dead on the kubb you pick.",
+  boulder: "Stands in your half for their next turn.",
+  bomb: "Goes off where it stops.",
+  bandit: "Their next turn has one baton fewer, yours one more.",
+  heal: "Stand a kubb on your baseline instead of throwing it in.",
+};
 export const OWN = ["a1", "a2", "a3", "a4", "a5"];
 export const THEIRS = ["b1", "b2", "b3", "b4", "b5"];
 
@@ -34,7 +45,7 @@ export function at(A, B, more = {}) {
     heals: { A: 0, B: 0 },
     moves: MOVES.map((m) => {
       const why = armed ? "armed" : m.cost > have ? "power" : undefined;
-      const e = { ...m, ok: !why, why };
+      const e = { ...m, words: WORDS[m.id], ok: !why, why };
       if (e.ok && m.id === "shield") e.targets = OWN.map((kubb) => ({ kubb }));
       if (e.ok && m.id === "heal") e.targets = [{ kubb: "gone" }];
       return e;

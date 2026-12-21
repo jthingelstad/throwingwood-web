@@ -48,7 +48,7 @@ test("the tray: what can be bought first, each part cheapest first", () => {
     ["lowg", "bonus", "shield", "boulder", "giant", "bomb", "bandit", "heal"],
   );
   assert.equal(whyNot(order[0], 150), "");
-  assert.equal(whyNot(order.at(-1), 150), "230 more to go");
+  assert.equal(whyNot(order.at(-1), 150), "230 more");
   assert.equal(
     whyNot({ ok: false, cost: 60, why: "armed" }, 150),
     "One move a throw",
