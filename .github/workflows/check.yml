@@ -76,6 +76,10 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # The version rule (tools/version-rule.mjs): a pull request that deploys a change a
+      # player gets bumps package.json above the base's. HEAD is the merge commit.
+      - if: github.event_name == 'pull_request'
+        run: node tools/version-rule.mjs HEAD^1 HEAD^2
       - run: npm run format:check && npm run check -- --part=static
       - run: pipx run --spec cfn-lint==1.57.2 cfn-lint infra/site.json infra/delivery.json infra/pitches.json
       - run: npm audit --audit-level=high
