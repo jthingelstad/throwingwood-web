@@ -2140,3 +2140,26 @@ test("/privacy/: the game's error reports", () => {
     /it sends Jamie a report so he can fix it; it never carries your name or email, only the tags of the match you were in, and he keeps it for good, like feedback/,
   );
 });
+
+test("Sign-in help and privacy follow the independent account switches", () => {
+  const render = (path, social) =>
+    PAGES.find((p) => p.path === path).render({ config: {}, social });
+  const support = (social) => render("/support/", social);
+  const privacy = (social) => render("/privacy/", social);
+  for (const html of [support({}), privacy({})]) {
+    assert.doesNotMatch(
+      html,
+      /Sign in with Apple|Continue with Apple|recovery email/,
+    );
+  }
+  const native = { appleLink: true, appleSignIn: true, appleWeb: false };
+  assert.match(privacy(native), /Hide My Email/);
+  assert.match(privacy(native), /encrypted token/);
+  assert.match(support(native), /Check your player name and tag/);
+  assert.match(support(native), /I have a player/);
+  assert.doesNotMatch(support(native), /Create a player|Manage Apple/);
+  assert.match(support({ ...native, appleCreate: true }), /Create a player/);
+  assert.match(support({ ...native, accountRecovery: true }), /Manage Apple/);
+  assert.match(privacy({ accountRecovery: true }), /recovery email/);
+  assert.doesNotMatch(support({ accountRecovery: true }), /Manage Apple/);
+});
