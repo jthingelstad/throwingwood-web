@@ -209,8 +209,7 @@ a rollback or unexpected bindings and reconcile them before publishing.
 
 ### Rotating a pitch server key
 
-For a first install or a rotated key, run the full path, from the same clean, current
-main:
+For a rotated key, run the full path, from the same clean, current main:
 
 ```sh
 node tools/publish-pitch.mjs production
@@ -231,7 +230,10 @@ checks as a code update: the pinned `cf` (`1.0.0-rc.2`; `deploy.sh` runs it with
 version with the same bindings on each after, `PITCH_COMMIT` (so `X-Pitch-Commit` names
 the commit), the health wait on both addresses and the receipt in `build/pitch/`.
 `tests/site/delivery-scope.test.mjs` pins its argv and the stripped environment.
-Neither command switches to the other on failure.
+Neither command switches to the other on failure. Both need the two Workers already
+there with their bindings: a first install, with no Worker yet (both have been live
+since 2026-11-21), is `sh deploy.sh production` run by hand by Jamie, then a check of
+both `/health` addresses.
 
 Put the new value in Secrets Manager first (`throwing-wood/push-secret-production` or
 `throwing-wood/card-key`, in the console), then publish. The api reads the same secrets
