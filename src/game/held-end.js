@@ -14,6 +14,9 @@
 // Returns { shown, held }: the result to draw (its camera the held one when it is held)
 // and the camera to keep for the next frame.
 export function holdEnd(shown, held, { reduced, first }) {
+  // A slice with nothing new to draw reuses the previous frame in playFrame.
+  // Keep its camera when the completed recording replaces the provisional one.
+  if (reduced && shown?.pending) return { shown, held };
   const cam = shown?.camera;
   if (!reduced || cam?.kind !== "end") return { shown, held: null };
   if (!held) {

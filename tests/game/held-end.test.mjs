@@ -25,6 +25,24 @@ test("reduced motion: the first frame's end camera, held for the whole throw", (
   assert.equal(asked, 1, "showAt t = 0 asked once a playback");
 });
 
+test("reduced motion holds the provisional view through a pending slice and the final recording", () => {
+  const first = endAt(0);
+  const start = holdEnd({ ...shownAt(0, first), provisional: true }, null, {
+    reduced: true,
+    first: () => first,
+  });
+  const pending = { pending: true, provisional: true, held: true };
+  const wait = holdEnd(pending, start.held, { reduced: true });
+  assert.equal(wait.shown, pending);
+  assert.equal(wait.held, first);
+  const next = holdEnd(shownAt(0.08, endAt(0.3)), wait.held, {
+    reduced: true,
+    first: () => endAt(0.2),
+  });
+  assert.equal(next.shown.camera, first);
+  assert.equal(holdEnd(pending, first, { reduced: false }).held, null);
+});
+
 test("reduced motion from a skipped start: still t = 0's, never the frame it began on", () => {
   const first = endAt(0);
   const r = holdEnd(shownAt(3, endAt(3)), null, {
