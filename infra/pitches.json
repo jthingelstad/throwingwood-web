@@ -119,6 +119,8 @@
   "Resources": {
     "PitchesTable": {
       "Type": "AWS::DynamoDB::Table",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
       "Properties": {
         "BillingMode": "PAY_PER_REQUEST",
         "AttributeDefinitions": [
@@ -129,7 +131,10 @@
           { "AttributeName": "pk", "KeyType": "HASH" },
           { "AttributeName": "sk", "KeyType": "RANGE" }
         ],
-        "TimeToLiveSpecification": { "AttributeName": "exp", "Enabled": true }
+        "TimeToLiveSpecification": { "AttributeName": "exp", "Enabled": true },
+        "PointInTimeRecoverySpecification": {
+          "PointInTimeRecoveryEnabled": true
+        }
       }
     },
     "AccountsTable": {
@@ -166,8 +171,15 @@
             { "ServerSideEncryptionByDefault": { "SSEAlgorithm": "AES256" } }
           ]
         },
+        "VersioningConfiguration": { "Status": "Enabled" },
         "LifecycleConfiguration": {
           "Rules": [
+            {
+              "Id": "NoncurrentVersionsExpire",
+              "Status": "Enabled",
+              "NoncurrentVersionExpiration": { "NoncurrentDays": 30 },
+              "ExpiredObjectDeleteMarker": true
+            },
             {
               "Id": "DevPushesExpire",
               "Status": "Enabled",

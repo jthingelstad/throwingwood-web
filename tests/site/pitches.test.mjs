@@ -84,13 +84,14 @@ test("the pitches stack: exactly these resources, named throwing-wood", () => {
   assert.doesNotMatch(JSON.stringify(pitches), /—|kubb-xyz/);
 });
 
-// As the old rooms stack's table and bucket were (that stack was deleted on 2026-11-21):
-// on demand, TTL on `exp`, no point-in-time recovery, deleted with the stack; the bucket
-// kept when the stack goes, private, SSE-S3, owner enforced, TLS only, no versioning or
-// lifecycle.
+// On demand, TTL on `exp`, point-in-time recovery, kept when the stack goes or the table
+// is replaced (Jamie, 2026-12-21: "Yes to AWS improvements"); the bucket kept when the
+// stack goes, private, SSE-S3, owner enforced, TLS only, versioned, with a replaced or
+// deleted object's old version kept 30 days.
 test("the pitches table and games bucket", () => {
   const table = R.PitchesTable;
-  assert.equal(table.DeletionPolicy, undefined);
+  assert.equal(table.DeletionPolicy, "Retain");
+  assert.equal(table.UpdateReplacePolicy, "Retain");
   assert.equal(table.Properties.BillingMode, "PAY_PER_REQUEST");
   assert.deepEqual(table.Properties.KeySchema, [
     { AttributeName: "pk", KeyType: "HASH" },
@@ -100,7 +101,9 @@ test("the pitches table and games bucket", () => {
     AttributeName: "exp",
     Enabled: true,
   });
-  assert.equal(table.Properties.PointInTimeRecoverySpecification, undefined);
+  assert.deepEqual(table.Properties.PointInTimeRecoverySpecification, {
+    PointInTimeRecoveryEnabled: true,
+  });
   const bucket = R.GamesBucket;
   assert.equal(bucket.DeletionPolicy, "Retain");
   assert.equal(bucket.UpdateReplacePolicy, "Retain");
@@ -118,7 +121,9 @@ test("the pitches table and games bucket", () => {
   assert.deepEqual(bucket.Properties.OwnershipControls, {
     Rules: [{ ObjectOwnership: "BucketOwnerEnforced" }],
   });
-  assert.equal(bucket.Properties.VersioningConfiguration, undefined);
+  assert.deepEqual(bucket.Properties.VersioningConfiguration, {
+    Status: "Enabled",
+  });
   // kept for good, but for the retired dev Worker's pushes (games/dev/), test play,
   // 14 days: no longer written, kept until what is there has expired; and the kept
   // replays' backups (replays/), a year and a day, as long as the table keeps a replay.
@@ -126,6 +131,12 @@ test("the pitches table and games bucket", () => {
   // 2026-12-18: "keep them for good, like player reports"): no rule names them.
   assert.deepEqual(bucket.Properties.LifecycleConfiguration, {
     Rules: [
+      {
+        Id: "NoncurrentVersionsExpire",
+        Status: "Enabled",
+        NoncurrentVersionExpiration: { NoncurrentDays: 30 },
+        ExpiredObjectDeleteMarker: true,
+      },
       {
         Id: "DevPushesExpire",
         Status: "Enabled",
@@ -440,7 +451,8 @@ test("the accounts table and the client function's grants for it", () => {
 // No alert mails anyone: no budget, no CloudWatch alarm, no SNS topic. The
 // owner removed the three alarms and the whole-account budget on 2026-11-30 and wants
 // none added (backend/api/API.md "No budget, no alarms"). No address is in this public
-// repository. No expiry rule on what is kept for good.
+// repository. No expiry rule on what is kept for good: only the dev pushes and the
+// replays' backups expire; the one rule for the whole bucket touches old versions alone.
 test("alerts: no budget and no alarm at all; the games bucket keeps games and reports", () => {
   assert.ok(!("AlertEmail" in pitches.Parameters));
   const types = Object.values(R).map((r) => r.Type);
@@ -451,9 +463,18 @@ test("alerts: no budget and no alarm at all; the games bucket keeps games and re
   assert.doesNotMatch(JSON.stringify(pitches), /@[a-z0-9-]+\.[a-z]/i);
   const rules = R.GamesBucket.Properties.LifecycleConfiguration.Rules;
   assert.deepEqual(
-    rules.map((r) => r.Prefix),
+    rules.filter((r) => "ExpirationInDays" in r).map((r) => r.Prefix),
     ["games/dev/", "replays/"],
   );
+  for (const rule of rules.filter((r) => !("ExpirationInDays" in r))) {
+    assert.equal(rule.Prefix, undefined);
+    assert.deepEqual(Object.keys(rule).sort(), [
+      "ExpiredObjectDeleteMarker",
+      "Id",
+      "NoncurrentVersionExpiration",
+      "Status",
+    ]);
+  }
 });
 
 test("the old rooms stack is gone from the repository and the deployment record", async () => {

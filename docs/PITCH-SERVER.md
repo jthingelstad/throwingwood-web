@@ -379,12 +379,15 @@ stack can later go whole:
   Manager (64 letters and digits). The original shared `throwing-wood/push-secret` and
   its export were deleted on 2026-12-04 ("Signing keys").
 - The pitches table (a generated name, `throwing-wood-pitches-PitchesTable-...`): `pk`
-  and `sk` strings, TTL on `exp`, on demand, no point-in-time recovery, deleted with the
-  stack: as the rooms table. Every kept replay is also backed up to the games bucket's
+  and `sk` strings, TTL on `exp`, on demand, point-in-time recovery (35 days), kept
+  (`Retain`) when the stack goes or the table is replaced, as the accounts table is
+  (Jamie, 2026-12-21: "Yes to AWS improvements"). Every kept replay is also backed up to the games bucket's
   `replays/` for a year (API.md "Records").
 - `throwing-wood-pitches-games-<account>`: the private games bucket, kept when the stack
-  goes; public access blocked, SSE-S3, bucket owner enforced, TLS only, no versioning: as
-  the rooms games bucket. Two lifecycle rules: `games/dev/` expires after 14 days (the
+  goes; public access blocked, SSE-S3, bucket owner enforced, TLS only, versioned since
+  2026-12-21: an object overwritten or deleted keeps its old version for 30 days, then
+  it goes (rule `NoncurrentVersionsExpire`, which also clears the delete markers left
+  behind). Two more lifecycle rules: `games/dev/` expires after 14 days (the
   retired dev Worker's test play; the prefix held nothing on 2026-12-02, and the rule can
   go in a later change to the bucket), and `replays/`, the kept replays' backups, after
   366 days (the owner, 2026-12-04: "back up the replays, just normal S3 backup that keeps
@@ -455,8 +458,9 @@ without a change set, and every change set it makes is deleted once printed.
 
 There is no rolling back to the rooms server: it is deleted. The pitches stack stays until
 the owner deletes it (`aws cloudformation delete-stack --stack-name throwing-wood-pitches`:
-the function, URL, role, logs, table and secret go, Secrets Manager keeping a deleted
-secret 7 to 30 days; the games bucket stays and is emptied and deleted by hand).
+the function, URL, role, logs and secret go, Secrets Manager keeping a deleted secret 7
+to 30 days; the pitches and accounts tables and the games bucket stay and are deleted by
+hand).
 
 ### What cutover deleted
 
