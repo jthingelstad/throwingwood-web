@@ -42,6 +42,33 @@ export const isModeGame = (variant, game) =>
 export const VARIANT_ID = /^[a-z]{1,16}$/;
 export const isVariant = (v) => typeof v === "string" && VARIANTS.includes(v);
 
+// What a match's snapshot says, read alike by the pitch server and the api, whichever
+// mode wrote it: how it ended (`winner`, `how`) and `turn`, the side the game waits on,
+// from the engine's own state (its docs/MODES.md): the side that owes an action of the
+// mode's (`variant.wait`), else the thrower's; before turn 1 the one side whose baton to
+// go is not in yet. Null when it waits on nobody in particular: over, both sides still to
+// throw to go, or a race, where everyone throws at once. Nulls when unreadable.
+const sideOf = (x) => (x === "A" || x === "B" ? x : null);
+export function snapFacts(snap) {
+  let s = null;
+  try {
+    s = JSON.parse(snap);
+  } catch {}
+  const g = s?.save?.game ?? s?.race;
+  return {
+    winner: sideOf(g?.winner),
+    how: typeof g?.how === "string" ? g.how.slice(0, 40) : null,
+    turn: s?.race || g?.phase === "over" ? null : turnIn(s, g),
+  };
+}
+function turnIn(s, g) {
+  if (s?.togo) {
+    const owe = ["A", "B"].filter((x) => !s.togo[x] && !s.togo.commits?.[x]);
+    return owe.length === 1 ? owe[0] : null;
+  }
+  return sideOf(g?.variant?.wait) ?? sideOf(g?.attacker);
+}
+
 // A list of modes, checked: the known ids in it, each once, in VARIANTS' order, or null
 // when none. `shape` keeps any id of the right shape instead (what a card carries).
 export function variantsOf(list, { shape = false } = {}) {

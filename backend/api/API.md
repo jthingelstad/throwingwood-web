@@ -623,24 +623,25 @@ pitches stack with the table is applied. The web shows nothing about accounts un
 `/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.js`). The Apple
 apps call none of them before 2.1.
 
-| Call                 | Method | Body or query                               | Answer                                                            |
-| -------------------- | ------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| `account/start`      | POST   | `{ email, turnstile, newsletter, intent? }` | `202 { sent: true }`                                              |
-| `account/link`       | GET    | `?t=<token>`                                | `200 { email }`                                                   |
-| `account/verify`     | POST   | `{ token }` or `{ email, code }`, `app?`    | `200 { account, made }` and the cookie                            |
-| `account/create`     | POST   | `{ email, proof }`                          | `200 { account, made: true }` and the cookie                      |
-| `account`            | GET    |                                             | `200 { account, here }`                                           |
-| `account/card`       | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
-| `account/card-token` | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
-| `account/use-here`   | POST   | (no body)                                   | `200 { here: true }`                                              |
-| `account/newsletter` | PUT    | `{ on }`                                    | `200 { account }`                                                 |
-| `account/signout`    | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
-| `account/tv`         | POST   | (no body)                                   | `201 { code, poll, expires, every }`                              |
-| `account/tv/confirm` | POST   | `{ code }`                                  | `200 { confirmed: true }`                                         |
-| `account/tv/poll`    | POST   | `{ code, poll }`                            | `200 { waiting: true }` or `200 { account, made }` and the cookie |
-| `account/export`     | GET    |                                             | `200`, everything kept, as JSON                                   |
-| `account`            | DELETE |                                             | `204`, the cookie cleared                                         |
-| `places`             | GET    | `?q=<text>`                                 | `200 { places: [city] }`                                          |
+| Call                   | Method | Body or query                               | Answer                                                            |
+| ---------------------- | ------ | ------------------------------------------- | ----------------------------------------------------------------- |
+| `account/start`        | POST   | `{ email, turnstile, newsletter, intent? }` | `202 { sent: true }`                                              |
+| `account/link`         | GET    | `?t=<token>`                                | `200 { email }`                                                   |
+| `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`    | `200 { account, made }` and the cookie                            |
+| `account/create`       | POST   | `{ email, proof }`                          | `200 { account, made: true }` and the cookie                      |
+| `account`              | GET    |                                             | `200 { account, here }`                                           |
+| `account/card`         | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
+| `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
+| `account/use-here`     | POST   | (no body)                                   | `200 { here: true }`                                              |
+| `account/newsletter`   | PUT    | `{ on }`                                    | `200 { account }`                                                 |
+| `account/turn-notices` | PUT    | `{ on }`                                    | `200 { account }`; `404` without a mode ("Your turn")             |
+| `account/signout`      | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
+| `account/tv`           | POST   | (no body)                                   | `201 { code, poll, expires, every }`                              |
+| `account/tv/confirm`   | POST   | `{ code }`                                  | `200 { confirmed: true }`                                         |
+| `account/tv/poll`      | POST   | `{ code, poll }`                            | `200 { waiting: true }` or `200 { account, made }` and the cookie |
+| `account/export`       | GET    |                                             | `200`, everything kept, as JSON                                   |
+| `account`              | DELETE |                                             | `204`, the cookie cleared                                         |
+| `places`               | GET    | `?q=<text>`                                 | `200 { places: [city] }`                                          |
 
 The calls for places, near me and Watch a pitch are below ("Pitch places", "Pitches near
 me", "Watch a pitch"); they are closed the same way.
@@ -1172,7 +1173,7 @@ are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`, `spe
 absence of the key: a client that names no mode is answered byte for byte as before.
 
 **The flag.** An account that may play modes has them in every `account` answer,
-`modes: ["baseball", "power"]`; the key is absent for one with none, and so for every
+`modes: ["baseball", "power"]`, with `turnNotices` ("Your turn" below); the key is absent for one with none, and so for every
 account without the flag. Its card token carries the same list as `m` ("The card token"),
 so a change reaches a pitch with the next token. No call of the api sets it: the operator
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
@@ -1256,7 +1257,8 @@ when they started, newest first, 20 a page:
 ```
 
 `over` false is a match still being played: `at` is its last throw, `turn` the side to throw
-next as its last snapshot says (`save.game.attacker`; null when it does not). Over, `won` and
+act next as its last snapshot says (PROTOCOL.md section 4e "Your turn"; null when it is
+nobody's in particular). Over, `won` and
 `how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it: it
 is not played again to check. `game` is the one of the mode's games it was, from its options,
 null for the first. A match that ended with no result (its pitch went on to another, or
@@ -1266,6 +1268,18 @@ played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay,
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
 with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) shows a mode's pitch as a code
 nobody has used. The export lists them as `modeGames`, absent when there are none.
+
+**Your turn.** When a mode's match waits on a player who has been off the pitch for a
+minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
+once for that turn: "It’s your turn on Driftwood Cove. Tap to play." It goes to the account's
+**browsers alone** (`account/device` rows of platform `web`), never to an app, which cannot
+open a mode's pitch; the push service keeps it a day (`turnTtl`) for a browser that is off. Its
+payload is Watch a pitch's, `{ title, body, pitch }`, so a tap opens the pitch. Nothing goes to an
+account without the mode, or when anybody has played since the push was made (`head`, the last action it knew of). `PUT account/turn-notices`
+`{ on: false }` turns them off for the account (its `turn-notices` row; every device),
+`{ on: true }` on again; `turnNotices` in the `account` answer, beside `modes` and absent
+without it, says which. They are on until turned off, and a browser gets them once it has
+registered as for Watch a pitch.
 
 On this machine `KUBB_DEV_MODES=baseball,power npm run dev` flags every account for those
 modes, and the local pitch server reads a mode pitch's record as the Worker does.
@@ -2383,6 +2397,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
+| `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                                                                 |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
@@ -2405,6 +2420,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `pitch#<code>`        | `place`                                                | `{ name, scene, town, point, area, listed, maker, games, last, regulars, changed }` (`town` null since points; older rows keep theirs); the 3.0 record adds `made`, `mode`, `quick`, `pin`, `pinSalt`, `pinHash`, `faded`, `opened` (a Quick Pitch's first opening)     |
 | `pitch#<code>`        | `emote-use`                                            | `{ "<emote>": count }`: the emotes sent on a pitch with a record, for all time ("Emotes")                                                                                                                                                                               |
 | `pitch#<code>`        | `emotes#<made>#<k>#<hash>`                             | `{ exp }`: a push's emotes counted for one account or the pitch (a hash of which, never an id); 30 days                                                                                                                                                                 |
+| `pitch#<code>`        | `turn#<made>#<n>#<seq>#<id>`                           | `{ exp }`: this account was told of this turn of a mode's match; gone in a day                                                                                                                                                                                          |
 | `pitch#<code>`        | `watcher#<id>`                                         | `{ at, pushed }`: who watches the pitch, and when they were last pushed (seconds)                                                                                                                                                                                       |
 | `pitch#<code>`        | `player#<id>`                                          | `{ games, first, last, counted }`: a regular (`counted` once the place's `regulars` holds them)                                                                                                                                                                         |
 | `near#<area>`         | `pitch#<code>`                                         | `{ point }`: a listed pitch on the map                                                                                                                                                                                                                                  |
@@ -2516,8 +2532,8 @@ The pitch server's contract (PROTOCOL.md "Pushes to AWS"): `POST` with
 - `idempotency-key: <pitch>:<made>:<k>`;
 - the body `{ "v": 1, "pitch", "made", "k", "topic", "sent", "body" }`, `topic` one of
   `start` (`k` `start:<n>`), `act` (`act:<n>:<seq>`), `keep` (`keep:<n>`), `open`
-  (`k` `open`), `lobby` (`k` `lobby:<time>`), `record` (`k` `record:<time>`) and `tally`
-  (`k` `tally:<time>`).
+  (`k` `open`), `lobby` (`k` `lobby:<time>`), `record` (`k` `record:<time>`), `tally`
+  (`k` `tally:<time>`) and `turn` (`k` `turn:<n>:<seq>`).
 
 The function checks the signature over the raw bytes, in constant time, before it
 parses anything. A wrong or missing signature is `401 bad-signature` and nothing is
@@ -2568,6 +2584,11 @@ it):
   pass is left out (an id the catalog does not have, an entry of another shape; past 300
   emotes, or past 256 (account, emote) counts in a tally); neither fails the push. They are
   counted ("Emotes"), and the emotes, `acct` taken out, are kept beside the replay.
+- `turn` (game modes, `k` `turn:<n>:<seq>`: `{ pitch, n, seq, head, side, accounts, variant }`): the
+  side a mode's match waits on is told ("Modes", "Your turn"), once an account by the row
+  `pitch#<code>` / `turn#<made>#<n>#<seq>#<id>`, so one sent again tells nobody twice. `400`
+  without `variant`. This function must take `turn` before a pitch server that sends it is
+  deployed;
 - `tally` (Throwing Wood 3.0, `k` `tally:<time>`: `{ pitch, tally }`): emotes sent while
   no match ran, when the tally is due before any `keep` carried it (PROTOCOL.md section 5
   "emote"). Checked as a keep's `tally` and counted once by `(pitch, made, k)` ("Emotes");
@@ -2675,7 +2696,7 @@ per request. A panel built on `platform.report` covers the Lambda functions only
 | `event`        | When                                                                    | Fields                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | -------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `request`      | every call, once, as it is answered                                     | `route` (the call's name, or `other`: a path that is no call is never written), `method` (`GET`, `POST`, `PUT`, `DELETE`, `OPTIONS` or `other`), `status`, `ms`, `code` when it was refused, and for an app's call (not `push`) `edge`, whether it carried the origin header ("The origin gate")                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `push`         | every push that was signed and read                                     | `push` (its key), `topic`, `pitch`, `made`, `lag`, `wait`, `recorded` (`kept`, `had`), `scope` (`production`); a `lobby` push `kept` and the counts `watchers`, `pushed`, `devices`, `gone`, or `why: "off"`; a `tally` push `kept`, `senders` (the accounts whose counts it wrote) and `place` (whether it wrote the pitch's), or `why: "off"`                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `push`         | every push that was signed and read                                     | `push` (its key), `topic`, `pitch`, `made`, `lag`, `wait`, `recorded` (`kept`, `had`), `scope` (`production`); a `lobby` push `kept` and the counts `watchers`, `pushed`, `devices`, `gone`, or `why: "off"`; a `tally` push `kept`, `senders` (the accounts whose counts it wrote) and `place` (whether it wrote the pitch's), or `why: "off"`; a `turn` push `kept`, `pushed` (accounts told), `devices`, `web`, `gone`, or `why: "off"`                                                                                                                                                                                                                                                                                                              |
 | `product`      | a thing a player did that we count                                      | `action` and that action's few fields: below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `verify`       | a finished match's result checked ("Verified results")                  | `pitch`, `made`, `n`, `verify` (`ok`, `does-not-replay`, `engine`, `had`, `busy`, `sealed`, `not-whole`, `bad-job`, `unavailable`), `step` when refused, `tries` when busy, `engine`, `ms`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `badges`       | an account's badges kept something ("Badges")                           | `badges` (what: `kept`, `none`, `kid`, `engine`, `facts-<why>`, `failed`, `first-won`, `first-closed`, `claimed`, `claim-pending`), `kind` for a match: `pitch`, `device` (played again in the request) or `device-fast` (paid from `final`, with `ms`, the keep's time; `final-<why>` when the reel function could not read it, and the match is then played again: a `device` line follows)                                                                                                                                                                                                                                                                                                                                                           |

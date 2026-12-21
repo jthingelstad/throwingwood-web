@@ -164,6 +164,26 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
     };
   }
   if (!int(body.n, 1)) bad("`body.n` must be the match number.");
+  // a mode's match waits on a player who is away (pitch server 52; API.md "Your turn")
+  if (topic === "turn") {
+    if (!variant) bad("Only a game mode's pitch says whose turn it is.");
+    if (!int(body.seq, 0) || k !== `turn:${body.n}:${body.seq}`)
+      bad("A turn's key is turn:<n>:<seq>.");
+    if (body.side !== "A" && body.side !== "B")
+      bad("`body.side` must be A or B.");
+    if (!int(body.head, body.seq))
+      bad("`body.head` must be the last action's.");
+    const { n, seq, head, side } = body;
+    const accounts = watchedOf(body.accounts, 12);
+    return {
+      pitch,
+      made,
+      k,
+      topic,
+      sent,
+      body: { pitch, n, seq, head, side, accounts, variant },
+    };
+  }
   if (topic === "start") {
     if (k !== `start:${body.n}`) bad("A start's key is start:<n>.");
     checkSnap(body.snap, limits);
@@ -221,7 +241,7 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
       },
     };
   }
-  bad("`topic` must be start, act, keep, open, lobby, record or tally.");
+  bad("`topic` must be start, act, keep, open, lobby, record, tally or turn.");
 }
 
 // Each seat's account, as the pitch names them in a `start` or `keep` (PROTOCOL.md

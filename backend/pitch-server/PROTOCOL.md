@@ -727,6 +727,14 @@ off; its next join is refused.
   unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
   (section 9) and is not logged.
 - **Emotes are Kubb's**, sent, kept and counted the same.
+- **Your turn** (server 52). The pitch reads whose turn it is from the snapshot a `start` or
+  an `act` carries, so no client says it: the side that owes the mode an action
+  (`save.game.variant.wait`), else the thrower's (`save.game.attacker`); in the throw to go
+  the one side whose baton is not in. It is nobody's when the match is over, when both sides
+  still throw to go, and in a race (`race` in the snapshot). When every player and device of
+  that side's accounts has been off the pitch for a minute (`turnAwayMs`) since the turn came
+  to it, one `turn` push goes to the api, which tells them ("Your turn" in API.md). There is
+  one a turn, and none once somebody of the side has acted in it.
 - **Never listed, never followed.** Its record is Invite only, it is on no open list
   whatever its document says, and it sends no `lobby` push.
 - **Its pushes say it.** The `body` of each has `variant`, so the api keeps its matches
@@ -1702,7 +1710,7 @@ is `[id, key]` of members who left or gave up their place.
 | `doc`       | `{ v, by, sid, text }` (`text`: the document as JSON)                                                                                                                                     | each lobby write, and the pitch's own (section 4a)   |
 | `members`   | `[{ id, joined, since, role, me, on, key, addr?, card? }]` (`on`: connected; `key`: the member's key; `addr`: its place's name; `card`: `{ acct, name, king, country, exp }`, section 3b) | member changes                                       |
 | `match`     | `{ n, meta, h0, at, snap0, hosts, accounts? }` (`snap0`: the first snapshot; `accounts`: the seats' accounts, section 3b)                                                                 | each start, and a host change during the match       |
-| `head`      | `{ n, seq, h, snap, over }`                                                                                                                                                               | each start and action                                |
+| `head`      | `{ n, seq, h, snap, over, turn? }` (`turn`: whose turn a mode's match waits on, `{ side, seq, at, told }`)                                                                                | each start and action                                |
 | `acts`      | a list of `{ n, seq, id, m, a, h, s, ts, over, c? }` to append                                                                                                                            | each action                                          |
 | `clearActs` | `true`: drop every stored action and kept emote before appending                                                                                                                          | each start                                           |
 | `emotes`    | a list of `{ n, i, s, d, by, seat?, id, acct }` to append (`i`: its place in the match's emotes, section 5 "emote")                                                                       | each emote kept with a match                         |
@@ -1712,13 +1720,14 @@ is `[id, key]` of members who left or gave up their place.
 
 ### Pushes
 
-| `topic` | `body`                                                                                                                                                       | When                                 |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| `start` | `{ pitch, n, m, ts, v, doc, meta, h0, snap, accounts?, apps?, watching? }`                                                                                   | each start                           |
-| `act`   | `{ pitch, n, id, seq, m, a, h, s, ts, over, c?, snap }`                                                                                                      | each stored action                   |
-| `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching?, watchers? }` | the action with `over`               |
-| `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                                      | the pitch is made                    |
-| `tally` | `{ pitch, tally }`                                                                                                                                           | the tally is due (section 5 "emote") |
+| `topic` | `body`                                                                                                                                                       | When                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `start` | `{ pitch, n, m, ts, v, doc, meta, h0, snap, accounts?, apps?, watching? }`                                                                                   | each start                                                           |
+| `act`   | `{ pitch, n, id, seq, m, a, h, s, ts, over, c?, snap }`                                                                                                      | each stored action                                                   |
+| `keep`  | `{ pitch, n, at, started, meta, h0, log: [{ a, h, ts }], accounts?, watched?, host?, series?, seats?, beta?, emotes?, tally?, apps?, watching?, watchers? }` | the action with `over`                                               |
+| `open`  | `{ pitch, host, by }`, sent as `{ pitch, host, maker }`                                                                                                      | the pitch is made                                                    |
+| `tally` | `{ pitch, tally }`                                                                                                                                           | the tally is due (section 5 "emote")                                 |
+| `turn`  | `{ pitch, n, seq, head, side, accounts }` (`seq`: the action the turn came with; `head`: the last there is)                                                  | a mode's match waits on a player who is away (server 52, section 4e) |
 
 Every `body` of a game mode's pitch also has `variant` (server 50, section 4e). It is
 absent for Kubb.

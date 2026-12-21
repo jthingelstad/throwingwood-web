@@ -136,6 +136,19 @@ export function createPushReceiver({
         }),
       );
       return { ok: true, ...(sent ? {} : { kept: false, why: "off" }) };
+    } else if (p.topic === "turn") {
+      // a player a mode's match waits on, told once a turn (API.md "Your turn"). A table
+      // that fails fails the push, and the pitch sends it again
+      const sent = watch?.turn
+        ? await watch.turn({ ...p.body, made: p.made })
+        : null;
+      log(
+        pushLine(p, scope, {
+          kept: sent !== null,
+          ...(sent ? sent : { why: "off" }),
+        }),
+      );
+      return { ok: true };
     } else if (p.topic === "tally") {
       // the emotes sent between matches, due before a `keep` carried them (API.md
       // "Emotes"): counted once a push key; a count that fails fails the push, and the

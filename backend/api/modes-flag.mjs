@@ -11,6 +11,8 @@ import { openGate } from "./social-writes.mjs";
 import { VARIANTS, variantsOf } from "../pitch-server/variants.mjs";
 
 export const MODES_SK = "modes";
+// `{ off: true }` on an account that wants no "your turn" notices; no row, they are on
+export const TURN_NOTICES_SK = "turn-notices";
 const MODES_PK = "modes";
 export const modesIndex = (id) => ({ pk: MODES_PK, sk: `acct#${id}` });
 

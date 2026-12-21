@@ -5,7 +5,11 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, act, id, start } from "./harness.mjs";
 import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
-import { MODES, VARIANTS } from "../../backend/pitch-server/variants.mjs";
+import {
+  MODES,
+  VARIANTS,
+  snapFacts,
+} from "../../backend/pitch-server/variants.mjs";
 import {
   LIMITS,
   cleanRecord,
@@ -266,6 +270,111 @@ test("a mode's match waits a week for its people", () => {
   h.close("a");
   h.tick(WEEK);
   assert.equal(h.state.match.over, true);
+});
+
+const waits = (side) => JSON.stringify({ save: { game: { attacker: side } } });
+const turns = (h) =>
+  h.pushes.filter((p) => p.topic === "turn").map((p) => [p.k, p.body]);
+
+test("whose turn it is, from the engine's own snapshot", () => {
+  const turn = (s) => snapFacts(JSON.stringify(s)).turn;
+  const game = (g) => ({ save: { game: { phase: "batons", ...g } } });
+  assert.equal(turn(game({ attacker: "A" })), "A");
+  // the side that owes the mode an action comes first
+  assert.equal(turn(game({ attacker: "A", variant: { wait: "B" } })), "B");
+  assert.equal(turn(game({ attacker: "A", phase: "over" })), null);
+  // the throw to go is both sides' until one is in, open or sealed
+  const togo = (t) => turn({ ...game({ attacker: "A" }), togo: t });
+  assert.equal(togo({ round: 1 }), null);
+  assert.equal(togo({ round: 1, A: {} }), "B");
+  assert.equal(togo({ round: 1, commits: { B: "c" } }), "A");
+  // a race is everyone's
+  assert.equal(turn({ race: { phase: "race" }, lanes: {} }), null);
+  assert.deepEqual(
+    snapFacts(JSON.stringify({ race: { winner: "B", how: "king" } })),
+    { winner: "B", how: "king", turn: null },
+  );
+  for (const s of ["", "snap", "null", "7"])
+    assert.deepEqual(snapFacts(s), { winner: null, how: null, turn: null });
+});
+
+test("a player the match waits on is told once, when they have been away a while", () => {
+  const wait = LIMITS.turnAwayMs;
+  const h = playing();
+  h.send("a", act(2, { snap: waits("B") }));
+  // on the pitch: never
+  h.tick(DAY);
+  assert.deepEqual(turns(h), []);
+  // gone, and back before long
+  h.close("b");
+  h.tick(wait - 1);
+  enter(h, "b", "bert", BERT);
+  h.tick(wait);
+  assert.deepEqual(turns(h), []);
+  // watching it on another device is there too
+  h.close("b");
+  enter(h, "o", "olga", BERT, { role: "observer" });
+  h.tick(wait);
+  assert.deepEqual(turns(h), []);
+  h.close("o");
+  const due = h.now + wait;
+  h.wake();
+  assert.equal(h.alarm, due);
+  h.tick(wait);
+  const told = [
+    "turn:1:2",
+    {
+      pitch: h.code,
+      n: 1,
+      seq: 2,
+      head: 2,
+      side: "B",
+      accounts: [BERT],
+      variant: "baseball",
+    },
+  ];
+  assert.deepEqual(turns(h), [told]);
+  // once a turn, asleep or awake, whoever comes and goes
+  h.wake();
+  h.tick(DAY);
+  enter(h, "b", "bert", BERT);
+  h.close("b");
+  h.tick(wait);
+  assert.equal(turns(h).length, 1);
+  // back and throwing, they know: leaving in the middle of their turn tells nobody
+  enter(h, "b", "bert", BERT);
+  h.send("b", act(3, { snap: waits("A") }));
+  h.send("a", act(4, { snap: waits("B") }));
+  h.send("b", act(5, { snap: waits("B") }));
+  h.close("b");
+  h.tick(wait);
+  assert.equal(turns(h).length, 1);
+  // the next turn is news again
+  enter(h, "b", "bert", BERT);
+  h.send("b", act(6, { snap: waits("A") }));
+  h.close("b");
+  h.send("a", act(7, { snap: waits("B") }));
+  h.tick(wait);
+  assert.deepEqual(
+    turns(h).map(([k]) => k),
+    ["turn:1:2", "turn:1:7"],
+  );
+});
+
+test("nobody is told of a turn that is nobody's, over, or Kubb's", () => {
+  const told = (snap, { over = false, ...options } = {}) => {
+    const h = playing(options);
+    h.send("a", act(2, { snap, over }));
+    h.close("a");
+    h.close("b");
+    h.tick(DAY);
+    return turns(h).length;
+  };
+  assert.equal(told(waits("B")), 1);
+  assert.equal(told(JSON.stringify({ race: { phase: "race" } })), 0);
+  assert.equal(told("not json"), 0);
+  assert.equal(told(waits("B"), { over: true }), 0);
+  assert.equal(told(waits("B"), { variant: null }), 0);
 });
 
 test("an account takes its seat up from another device", () => {

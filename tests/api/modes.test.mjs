@@ -10,9 +10,9 @@ import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 
-const both = (name, fn) => {
+const both = (name, fn, options = () => ({})) => {
   for (const kind of ["memory", "dynamo"])
-    test(`${kind}: ${name}`, () => fn(setup({ kind })));
+    test(`${kind}: ${name}`, () => fn(setup({ kind, ...options() })));
 };
 
 both("a flagged account makes a mode's pitch, no other does", async (s) => {
@@ -195,8 +195,8 @@ both("mode pitches change no answer a client without them gets", async (s) => {
     "baseball",
     "power",
   ]);
-  const { modes, ...plain } = account;
-  assert.deepEqual(modes, ["baseball", "power"]);
+  const { modes, turnNotices, ...plain } = account;
+  assert.deepEqual([modes, turnNotices], [["baseball", "power"], true]);
   const was = JSON.parse(before[key].slice(4));
   assert.deepEqual({ account: plain, ...rest }, { ...was });
   delete before[key];
@@ -351,6 +351,98 @@ both(
     assert.deepEqual([place.games, place.last], [1, s.now()]);
     assert.deepEqual(await games(a, "variant=power"), []);
   },
+);
+
+// senders that keep what they are given; `gone`, a token its service has dropped
+function senders() {
+  const sent = [];
+  const one = (platform) => ({
+    async send(notice) {
+      sent.push({ platform, ...notice });
+      return notice.token === "gone" ? { ok: false, gone: true } : { ok: true };
+    },
+  });
+  return {
+    sent,
+    ...Object.fromEntries(["ios", "android", "web"].map((p) => [p, one(p)])),
+  };
+}
+let heard;
+both(
+  "your turn: one notice a turn, in the player's browsers alone, unless turned off",
+  async (s) => {
+    const { a, b, code, seats } = await two(s);
+    const device = async (id, name, platform) => {
+      const [pk, sk] = [`acct#${id}`, `device#${name}`];
+      await s.store.put({ pk, sk, token: name, platform, at: 1 });
+      await s.store.put({ pk: sk, sk: "acct", id });
+    };
+    for (const p of ["ios", "android", "web"]) await device(b.id, p, p);
+    await device(b.id, "gone", "web");
+    await device(a.id, "anna", "web");
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1);
+    const turn = (body = {}, k = null) => {
+      const t = {
+        n: 1,
+        seq: 1,
+        side: "B",
+        accounts: [b.id],
+        variant: "baseball",
+        ...body,
+      };
+      t.head ??= t.seq;
+      return s.push("turn", code, t, { k: k ?? `turn:${t.n}:${t.seq}` });
+    };
+    const told = async (body) => {
+      heard.sent.length = 0;
+      assert.equal((await turn(body)).status, 200);
+      return heard.sent.map((x) => x.token).sort();
+    };
+    assert.deepEqual(await told(), ["gone", "web"]);
+    const [n] = heard.sent;
+    assert.deepEqual(
+      [n.platform, n.pitch, n.ttl],
+      ["web", code, SOCIAL_LIMITS.turnTtl],
+    );
+    assert.match(n.text, /^It’s your turn on .+\. Tap to play\.$/);
+    assert.equal(await s.store.get(`acct#${b.id}`, "device#gone"), null);
+    // the same push again tells nobody twice
+    assert.deepEqual(await told(), []);
+    // one that comes before the action it follows is believed; one anybody has played
+    // since is not, their turn still or again
+    assert.deepEqual(await told({ seq: 3 }), ["web"]);
+    await m.act(4, { phase: "batons", attacker: "A" });
+    assert.deepEqual(await told({ seq: 2 }), []);
+    await m.act(5);
+    assert.deepEqual(await told({ seq: 2, head: 4 }), []);
+    // off, and on again; only who has a mode has the switch
+    const put = (who, body) =>
+      s.call("PUT", "/account/turn-notices", { cookie: who?.cookie, body });
+    assert.equal((await put(b, { on: "no" })).json.error, "bad-message");
+    assert.equal((await put(null, { on: false })).status, 401);
+    const off = await put(b, { on: false });
+    assert.deepEqual([off.status, off.json.account.turnNotices], [200, false]);
+    assert.deepEqual(await told({ seq: 5 }), []);
+    assert.equal((await put(b, { on: true })).json.account.turnNotices, true);
+    assert.deepEqual(await told({ seq: 5 }), ["web"]);
+    const c = await s.signIn("c@example.com");
+    assert.equal((await put(c, { on: false })).status, 404);
+    // an account whose mode was taken away hears nothing
+    await revokeModes(s.store, b.id, null, { now: s.now });
+    assert.deepEqual(await told({ seq: 6 }), []);
+    // a turn is a mode's push, and says itself whole
+    for (const bad of [
+      { variant: undefined },
+      { side: "C" },
+      { seq: -1 },
+      { seq: 7, head: 6 },
+    ])
+      assert.equal((await turn(bad)).status, 400);
+    assert.equal((await turn({}, "turn:1:9")).status, 400);
+  },
+  () => ({ senders: (heard = senders()) }),
 );
 
 both("a match left behind leaves the list", async (s) => {

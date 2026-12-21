@@ -7,7 +7,7 @@ import { shownPitchName } from "../pitch-shown.mjs";
 import { createTags, pitchGameTarget, pitchTarget } from "./tags.mjs";
 import { watchedOf } from "./push.mjs";
 import { ACCT, logGame, logKey, pad, pitchSource } from "./game-log.mjs";
-import { countGame, receipt, closed } from "./social-writes.mjs";
+import { countGame, openGate, receipt, closed } from "./social-writes.mjs";
 import { createEmotes } from "./emotes.mjs";
 import { createModeGames } from "./mode-games.mjs";
 import {
@@ -19,8 +19,10 @@ import {
   pushText,
   serverRecord,
   syncIndex,
+  turnText,
   winnerOf,
 } from "./social.mjs";
+import { TURN_NOTICES_SK, readModes } from "./modes-flag.mjs";
 
 export function createWatch({
   store,
@@ -42,6 +44,44 @@ export function createWatch({
     android: ["fcm", fcm],
     web: ["web-push", web],
   };
+
+  // One notice to each of an account's devices, what became of it added to `out`. A
+  // token its service says is no longer good goes, with its owner's row.
+  async function send(devices, notice, out) {
+    for (const d of devices) {
+      const platform = d.platform ?? "ios";
+      const [where, sender] = SENDERS[platform];
+      let res;
+      try {
+        res = await sender.send({
+          token: d.token,
+          sandbox: d.sandbox === true,
+          keys: { p256dh: d.p256dh, auth: d.auth },
+          ...notice,
+        });
+      } catch (error) {
+        failed(where, error);
+        continue;
+      }
+      if (res.ok) {
+        out.devices++;
+        out[platform === "ios" ? "apple" : platform]++;
+      } else if (res.gone) {
+        out.gone++;
+        const id = d.pk.slice("acct#".length);
+        await store.atomic([
+          { pk: d.pk, sk: d.sk, remove: true, equals: { at: d.at } },
+          { pk: d.sk, sk: "acct", remove: true, equals: { id } },
+        ]);
+      } else
+        log({
+          event: "error",
+          error: where,
+          status: res.status,
+          reason: res.reason,
+        });
+    }
+  }
 
   // A player came to a pitch's lobby: each follower not on it, not pushed about this
   // pitch in the last hour, gets one push on each of their devices. A token its service
@@ -94,42 +134,47 @@ export function createWatch({
       if (!(await store.claim(w.pk, w.sk, "pushed", t - limits.watchGap, t)))
         continue;
       out.pushed++;
-      for (const d of devices) {
-        const platform = d.platform ?? "ios";
-        const [where, sender] = SENDERS[platform];
-        let res;
-        try {
-          res = await sender.send({
-            token: d.token,
-            sandbox: d.sandbox === true,
-            keys: { p256dh: d.p256dh, auth: d.auth },
-            title: PUSH_TITLE,
-            text,
-            pitch,
-          });
-        } catch (error) {
-          failed(where, error);
-          continue;
-        }
-        if (res.ok) {
-          out.devices++;
-          out[platform === "ios" ? "apple" : platform]++;
-        } else if (res.gone) {
-          out.gone++;
-          await store.atomic([
-            { pk: d.pk, sk: d.sk, remove: true, equals: { at: d.at } },
-            { pk: d.sk, sk: "acct", remove: true, equals: { id } },
-          ]);
-        } else
-          log({
-            event: "error",
-            error: where,
-            status: res.status,
-            reason: res.reason,
-          });
-      }
+      await send(devices, { title: PUSH_TITLE, text, pitch }, out);
     }
     did("watch-push", out);
+    return out;
+  }
+
+  // A game mode's match waits on a player who is away (the pitch server's `turn` push,
+  // API.md "Your turn"): each account of that side is told once for that turn, in its
+  // browsers alone (the apps cannot open a mode's pitch), unless it turned that off or
+  // the match has gone on meanwhile. Answers what it did, for the push log.
+  async function turn({ pitch, made, n, seq, head, accounts, variant }) {
+    const out = { pushed: 0, devices: 0, gone: 0, web: 0 };
+    if (!web || !accounts.length) return out;
+    // the match as its pushes tell it, which may be behind this one; an action past the
+    // last this one knew of means somebody has played since
+    const state = (await pitches?.getState(pitch)) ?? null;
+    if (state && (state.made !== made || state.n > n)) return out;
+    if (state?.n === n && state.seq > head) return out;
+    const place = await store.get(`pitch#${pitch}`, "place");
+    const text = turnText(shownPitchName(place?.name) ?? place?.tag ?? null);
+    for (const id of accounts) {
+      if (!(await readModes(store, id)).includes(variant)) continue;
+      if ((await store.get(`acct#${id}`, TURN_NOTICES_SK))?.off) continue;
+      const devices = (await store.query(`acct#${id}`, "device#")).filter(
+        (r) => r.sk.startsWith("device#") && r.platform === "web",
+      );
+      if (!devices.length) continue;
+      const once = {
+        pk: `pitch#${pitch}`,
+        sk: `turn#${made}#${n}#${seq}#${id}`,
+        exp: seconds() + limits.turnTtl,
+      };
+      if (!(await store.put(once, { ifAbsent: true, guard: openGate(id) })))
+        continue;
+      out.pushed++;
+      await send(
+        devices,
+        { title: PUSH_TITLE, text, pitch, ttl: limits.turnTtl },
+        out,
+      );
+    }
     return out;
   }
 
@@ -271,6 +316,7 @@ export function createWatch({
     record,
     opened,
     countEmotes,
+    turn,
     modeStarted: modeGames.started,
     modeFinished: modeGames.finished,
   };

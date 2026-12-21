@@ -68,6 +68,7 @@
     "PUT /account/device",
     "PUT /account/emotes/fav",
     "PUT /account/newsletter",
+    "PUT /account/turn-notices",
     "PUT /account/watch/{code}",
     "PUT /pitch/{code}/place",
     "PUT /pitch/{code}/scene"
@@ -5926,6 +5927,79 @@
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-turn-notices-none",
+      "route": "PUT /account/turn-notices",
+      "about": "Refused: her account has no game mode.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/turn-notices",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "on": false
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "not-found",
+          "message": "There is nothing here."
+        }
+      }
+    },
+    {
+      "id": "account-turn-notices",
+      "route": "PUT /account/turn-notices",
+      "about": "Anna turns the \"your turn\" notices off.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/turn-notices",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "on": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
         }
       }
     },

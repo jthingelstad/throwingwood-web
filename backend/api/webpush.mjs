@@ -179,7 +179,8 @@ export function webPushSender({
     async publicKey() {
       return (await pair())?.publicKey ?? null;
     },
-    async send({ token, keys: sub, text, title, pitch }) {
+    // `ttl`: how many seconds the push service keeps it for a device that is off
+    async send({ token, keys: sub, text, title, pitch, ttl = TTL_S }) {
       const vapid = await pair();
       if (!vapid) return { ok: false, status: 503, reason: "unconfigured" };
       const url = pushEndpoint(token);
@@ -201,7 +202,7 @@ export function webPushSender({
             authorization: vapidHeader({ endpoint: url.href, ...vapid, now }),
             "content-encoding": "aes128gcm",
             "content-type": "application/octet-stream",
-            ttl: String(TTL_S),
+            ttl: String(ttl),
             urgency: "high",
             // one waiting notification a pitch: a newer one replaces it
             topic: pitch,

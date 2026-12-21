@@ -70,6 +70,7 @@ export const SOCIAL_LIMITS = Object.freeze({
   nearMax: 50, // pitches a near-me answer lists
   nearPerNetworkHour: 120, // near-me searches from one network an hour
   watchGap: 3600, // seconds: at most one push a watcher, a pitch, an hour
+  turnTtl: 24 * 3600, // seconds a "your turn" notice waits for a browser that is off
   watchersPerJoin: 200, // watchers one lobby push reaches, the earliest first
   // the pitch record (Throwing Wood 3.0, "The pitch record" below)
   fadeMs: 90 * 24 * 3600 * 1000, // a pitch with no game this long has faded
@@ -228,6 +229,10 @@ export function pushText({ people, name = null, level = null, who = null }) {
   if (who) return `${who} is on ${where}${lv}. Tap to join.`;
   return `${count} on ${where}${lv}. Tap to join.`;
 }
+
+// A game mode's match waits on the player it is sent to (API.md "Your turn").
+export const turnText = (name = null) =>
+  `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
 
 // The title a browser shows above it (Web Push; the apps show their own name).
 export const PUSH_TITLE = "Kubb: Throwing Wood";

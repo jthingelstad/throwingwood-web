@@ -47,7 +47,12 @@ import {
 } from "node:crypto";
 import { ApiError, PITCH_CODE, asciiJson, isObject } from "./checks.mjs";
 import { CARD, CARD_CHANNELS, signCard } from "../pitch-server/card.mjs";
-import { MODES_SK, modesIndex, modesOfRow } from "./modes-flag.mjs";
+import {
+  MODES_SK,
+  TURN_NOTICES_SK,
+  modesIndex,
+  modesOfRow,
+} from "./modes-flag.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
 import {
@@ -182,6 +187,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account/card": ["PUT"],
   "/account/card-token": ["POST"],
   "/account/newsletter": ["PUT"],
+  "/account/turn-notices": ["PUT"],
   "/account/signout": ["POST"],
   "/account/tv": ["POST"],
   "/account/tv/confirm": ["POST"],
@@ -803,6 +809,7 @@ export function createAccounts({
     if (!mail) return null;
     const linked = PROVIDERS.filter((_, i) => links[i]);
     const modes = modesOfRow(flag);
+    const quiet = modes && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
     return {
       id,
       // the account's tag (API.md "Tags"): null only for an account the backfill has
@@ -820,7 +827,7 @@ export function createAccounts({
       newsletter: mail.newsletter === true,
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
       // absent for an account with none, so its answer is what it was before modes
-      ...(modes ? { modes } : {}),
+      ...(modes ? { modes, turnNotices: quiet?.off !== true } : {}),
       created: mail.created,
       // kept beside it, never answered
       _listed: mail.listed === true,
@@ -1844,6 +1851,21 @@ export function createAccounts({
     return json(200, { places: out.slice(0, limits.placesMax) });
   }
 
+  // "Your turn" notices on or off (API.md "Your turn"), for an account with a game mode
+  async function setTurnNotices(req, msg) {
+    const { id, acct } = await signedIn(req);
+    if (!acct.modes) fail("not-found", "There is nothing here.");
+    if (typeof msg.on !== "boolean")
+      fail("bad-message", "`on` must be true or false.");
+    await within("change", hash("acct", id), limits.changesPerAccountHour);
+    const row = { pk: `acct#${id}`, sk: TURN_NOTICES_SK };
+    const kept = msg.on
+      ? await store.atomic([openGate(id), { ...row, remove: true }])
+      : await store.put({ ...row, off: true }, { guard: openGate(id) });
+    if (!kept) fail("unavailable", "Try again later.");
+    return json(200, answer(await accountOf(id, true)));
+  }
+
   async function setNews(req, msg) {
     const { id, acct } = await signedIn(req);
     if (typeof msg.on !== "boolean")
@@ -2208,6 +2230,8 @@ export function createAccounts({
         return useHere(req);
       case "/account/newsletter":
         return setNews(req, msg);
+      case "/account/turn-notices":
+        return setTurnNotices(req, msg);
       case "/account/signout":
         return signout(req, msg);
       case "/account/tv":

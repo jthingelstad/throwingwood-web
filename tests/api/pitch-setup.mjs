@@ -23,6 +23,8 @@ export function setup({
   socialLimits = SOCIAL_LIMITS,
   // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
   typedNames = null,
+  // each platform's push sender ({ ios, android, web }), or none
+  senders = {},
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -60,7 +62,13 @@ export function setup({
       cardKey: async () => CARD_KEY,
       typedNames,
     },
-    watch: { store, apns: null, limits: socialLimits },
+    watch: {
+      store,
+      apns: senders.ios ?? null,
+      fcm: senders.android ?? null,
+      web: senders.web ?? null,
+      limits: socialLimits,
+    },
   });
   let ip = 0;
   async function call(method, path, { body, cookie, from, query = "" } = {}) {
