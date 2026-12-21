@@ -204,3 +204,59 @@ test("Apple on native alone cannot open any browser Apple operation", async () =
     assert.equal(socialOn("accountRecovery"), true);
   }
 });
+
+test("the partial rollout cases keep account access while individual entry points close", async (t) => {
+  const { readFileSync } = await import("node:fs");
+  const { setProfile, profileId } = await import("../../src/game/profile.js");
+  const { chipsShown } = await import("../../src/net/chips.js");
+  const { switches } = JSON.parse(
+    readFileSync(new URL("../../contract/platforms.json", import.meta.url)),
+  );
+  const cases = switches.filter(
+    ({ file }) =>
+      file?.schema === 1 &&
+      file.social.steamPair === false &&
+      file.social.accounts === true,
+  );
+  assert.ok(
+    cases.some(
+      ({ file }) => file.social.appleWeb === false && file.social.appleSignIn,
+    ),
+  );
+  assert.ok(
+    cases.some(
+      ({ file }) =>
+        file.social.appleWeb === true && !file.social.accountRecovery,
+    ),
+  );
+  assert.ok(
+    cases.some(({ file }) => file.social.chips === false && file.social.badges),
+  );
+  t.after(() => {
+    resetSocial();
+    setProfile(null);
+  });
+  setProfile({ id: "existing" });
+  for (const { file, enabled } of cases) {
+    resetSocial();
+    await startSocial({ fetch: answer(file), keep: false });
+    assert.deepEqual(readSocial(file), enabled);
+    assert.equal(socialOn("accounts"), true);
+    assert.equal(profileId(), "existing");
+    for (const key of ["appleSignIn", "appleCreate", "appleLink"])
+      assert.equal(
+        socialOn(key),
+        file.social.appleWeb === true && file.social[key] === true,
+      );
+    assert.equal(
+      socialOn("accountRecovery"),
+      file.social.accountRecovery === true,
+    );
+    assert.equal(socialOn("steamPair"), false);
+    assert.equal(chipsShown({ amount: 10 }, socialOn("chips")), false);
+    assert.equal(
+      chipsShown({ amount: 10, preview: true }, socialOn("chips")),
+      true,
+    );
+  }
+});

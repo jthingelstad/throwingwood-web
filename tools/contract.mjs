@@ -128,6 +128,39 @@ export function manifest() {
       social: Object.fromEntries(SOCIAL_NAMES.map((name) => [name, "true"])),
     },
     { schema: -1, social },
+    // Keep the file's native switches distinct from the browser's extra gate.
+    {
+      schema: VERSIONS_SCHEMA,
+      social: {
+        accounts: true,
+        appleSignIn: true,
+        appleLink: true,
+        appleWeb: false,
+        accountRecovery: false,
+        steamPair: false,
+      },
+    },
+    {
+      schema: VERSIONS_SCHEMA,
+      social: {
+        accounts: true,
+        appleSignIn: true,
+        appleLink: false,
+        appleWeb: true,
+        accountRecovery: false,
+        steamPair: false,
+      },
+    },
+    {
+      schema: VERSIONS_SCHEMA,
+      social: {
+        accounts: true,
+        badges: true,
+        chips: false,
+        accountRecovery: true,
+        steamPair: false,
+      },
+    },
   ];
   return (
     JSON.stringify(
@@ -144,6 +177,7 @@ export function manifest() {
           "backend/api/API.md",
           "backend/pitch-server/PROTOCOL.md",
           "tests/fixtures/social-contract.json",
+          "tests/fixtures/pitch-transition.json",
           "tests/fixtures/solo-3.3-seed22.json",
           "tests/fixtures/replay-north-south.json",
         ]),

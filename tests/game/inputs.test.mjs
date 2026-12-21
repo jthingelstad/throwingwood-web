@@ -167,3 +167,28 @@ test("shoulders order standing targets in screen space and wrap, inkasts step ac
   state.aim.projectile = "kubb";
   assert.deepEqual(stepTarget(state, -1), [-0.5, 8, false]);
 });
+
+test("a trigger held across focus loss stays quiet and a penalty uses the aim stick", () => {
+  const { pad, read, at } = device();
+  pad.buttons[7].pressed = true;
+  assert.deepEqual(read(false).actions, ["trigger"]);
+  assert.equal(read(true, true), null);
+  at(2100);
+  assert.equal(read(true), null);
+  assert.equal(read(false), null);
+  pad.buttons[7].pressed = false;
+  read(false);
+  pad.buttons[7].pressed = true;
+  assert.deepEqual(read(false).actions, ["trigger"]);
+  pad.buttons[7].pressed = false;
+  pad.axes = [1, 0, -1, 0];
+  const penalty = read("punish");
+  assert.equal(penalty.aim.dx, 1);
+  assert.equal(penalty.stand, undefined);
+  assert.deepEqual(penalty.actions, []);
+  assert.deepEqual(read(true).actions, ["right"]);
+  at(2440);
+  assert.deepEqual(read(true).actions, ["right"]);
+  assert.equal(menuKeys.PageUp, "previous");
+  assert.equal(menuKeys.PageDown, "next");
+});
