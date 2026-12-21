@@ -13,7 +13,6 @@
 // Nothing here logs an account id, a pitch code, a device token or a name. A push names
 // a pitch and how many players are on it, never a player.
 
-import { errorLine } from "../log.mjs";
 import { groups, batches } from "./row-groups.mjs";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import {
@@ -38,7 +37,6 @@ import {
   rankedPage,
 } from "./pitch-list.mjs";
 import {
-  createTags,
   deviceGameTarget,
   pitchGameTarget,
   pitchTarget,
@@ -47,7 +45,7 @@ import {
 } from "./tags.mjs";
 import { resultOfKept } from "./kept.mjs";
 import { pushEndpoint, subscriptionKeys } from "./webpush.mjs";
-import { gameLine, watchedOf } from "./push.mjs";
+import { gameLine } from "./push.mjs";
 import {
   ACCT,
   pad,
@@ -59,9 +57,9 @@ import {
   pitchSource,
 } from "./game-log.mjs";
 export { LEVEL_IDS, seatsOfMatch, deviceSource, logKey, pitchSource };
-import { countGame, receipt, openGate, closed } from "./social-writes.mjs";
+import { openGate } from "./social-writes.mjs";
 import { botName } from "../bot-name.mjs";
-import { createEmotes, topUsed } from "./emotes.mjs";
+import { topUsed } from "./emotes.mjs";
 import { replayOpen } from "../../src/replay/window.js";
 
 export const SOCIAL_LIMITS = Object.freeze({
@@ -278,7 +276,7 @@ export async function syncIndex(store, code, row, tag = null) {
 }
 
 // The winner of a kept pitch game from its final snapshot, or null.
-function winnerOf(item) {
+export function winnerOf(item) {
   try {
     return gameLine({ n: item.n, v: item.v, snap: JSON.parse(item.data).snap })
       .winner;
@@ -2536,249 +2534,7 @@ export function createSocial({
   };
 }
 
-// ---------- the push function's part ----------
-
-export function createWatch({
-  store,
-  pitches = null,
-  fcm = null, // fcmSender (fcm.mjs), or null: no Android pushes go
-  apns = null, // apnsSender (accounts-services.mjs), or null: no Apple pushes go
-  web = null, // webPushSender (webpush.mjs), or null: no browser pushes go
-  limits = SOCIAL_LIMITS,
-  now = Date.now,
-  log = () => {},
-  did = () => {},
-}) {
-  const seconds = () => Math.floor(now() / 1000);
-  const failed = (where, error) => log(errorLine(where, error));
-  const tags = createTags({ store, now });
-  // each platform's sender and the name its failures are logged under
-  const SENDERS = {
-    ios: ["apns", apns],
-    android: ["fcm", fcm],
-    web: ["web-push", web],
-  };
-
-  // A player came to a pitch's lobby: each follower not on it, not pushed about this
-  // pitch in the last hour, gets one push on each of their devices. A token its service
-  // says is no longer good goes. Answers what it did, for the push log: counts only.
-  async function lobby({ pitch, people, accounts = [], who = null }) {
-    const rows = await groups(store, `pitch#${pitch}`, "watcher#", "place");
-    const watchers = rows
-      .filter((r) => r.sk.startsWith("watcher#"))
-      .sort((a, b) => a.at - b.at)
-      .slice(0, limits.watchersPerJoin);
-    const out = {
-      watchers: watchers.length,
-      pushed: 0,
-      devices: 0,
-      gone: 0,
-      apple: 0,
-      android: 0,
-      web: 0,
-    };
-    if (!watchers.length || (!apns && !fcm && !web)) return out;
-    const on = new Set(accounts);
-    const place = rows.find((r) => r.sk === "place") ?? null;
-    let level = null;
-    try {
-      level = (await pitches?.getState(pitch))?.level ?? null;
-    } catch (error) {
-      failed("watch state", error);
-    }
-    const text = pushText({
-      people,
-      name: shownPitchName(place?.name) ?? place?.tag ?? null,
-      level,
-      who,
-    });
-    const t = seconds();
-    for (const w of watchers) {
-      const id = w.sk.slice("watcher#".length);
-      // never to someone on the pitch: they caused the join, or are in the lobby
-      if (on.has(id)) continue;
-      // only to a follow by a tap: a watch playing there added before the 3.0 polish
-      // (`auto`) is not one (its row may be gone too: the account stopped following)
-      const follow = await store.get(`acct#${id}`, `watch#${pitch}`);
-      if (!follow || follow.auto === true || (await closed(store, id)))
-        continue;
-      const devices = (await store.query(`acct#${id}`, "device#")).filter(
-        (r) => r.sk.startsWith("device#") && SENDERS[r.platform ?? "ios"]?.[1],
-      );
-      // nothing to push to: the hour is not spent, so a device added later is pushed
-      if (!devices.length) continue;
-      if (!(await store.claim(w.pk, w.sk, "pushed", t - limits.watchGap, t)))
-        continue;
-      out.pushed++;
-      for (const d of devices) {
-        const platform = d.platform ?? "ios";
-        const [where, sender] = SENDERS[platform];
-        let res;
-        try {
-          res = await sender.send({
-            token: d.token,
-            sandbox: d.sandbox === true,
-            keys: { p256dh: d.p256dh, auth: d.auth },
-            title: PUSH_TITLE,
-            text,
-            pitch,
-          });
-        } catch (error) {
-          failed(where, error);
-          continue;
-        }
-        if (res.ok) {
-          out.devices++;
-          out[platform === "ios" ? "apple" : platform]++;
-        } else if (res.gone) {
-          out.gone++;
-          await store.atomic([
-            { pk: d.pk, sk: d.sk, remove: true, equals: { at: d.at } },
-            { pk: d.sk, sk: "acct", remove: true, equals: { id } },
-          ]);
-        } else
-          log({
-            event: "error",
-            error: where,
-            status: res.status,
-            reason: res.reason,
-          });
-      }
-    }
-    did("watch-push", out);
-    return out;
-  }
-
-  // A failed delivery is retried. Count each effect once, and let a
-  // duplicate finish the remaining work after an interrupted keep.
-  async function keep({
-    pitch,
-    at,
-    made,
-    n,
-    accounts = [],
-    seats = null,
-    watched = [],
-  }) {
-    // the game's tag (API.md "Tags"): every game kept on a pitch, a Quick Pitch's
-    // included. One that fails is logged; the backfill gives it.
-    let gtag = null;
-    if (Number.isSafeInteger(made) && Number.isSafeInteger(n))
-      try {
-        gtag = await tags.assign(pitchGameTarget(pitch, made, n));
-      } catch (error) {
-        failed("game tag", error);
-      }
-    try {
-      // a Quick Pitch counts its games, and nobody's: it is in no one's pitches
-      if (isQuick(await store.get(`pitch#${pitch}`, "place"))) accounts = [];
-      const match = receipt(pitch, made, n, at);
-      await countGame(store, match, at, pitch);
-      for (const id of accounts) {
-        await countGame(store, match, at, pitch, id);
-        await store.countOnce(
-          { pk: `pitch#${pitch}`, sk: `player#${id}`, flag: "counted" },
-          { pk: `pitch#${pitch}`, sk: "place", field: "regulars" },
-        );
-      }
-    } catch (error) {
-      failed("place tally", error);
-      throw error;
-    }
-    // its row on the list of pitches, with the game counted
-    try {
-      const place = await store.get(`pitch#${pitch}`, "place");
-      if (listedMode(place)) await syncIndex(store, pitch, place, place.tag);
-    } catch (error) {
-      failed("list index", error);
-      throw error;
-    }
-    // the game in each player's and watcher's log, and its friends (a Quick Pitch's
-    // too: the log is the players', not the pitch's). Its result comes with the verify.
-    if (seats && Number.isSafeInteger(made) && Number.isSafeInteger(n))
-      try {
-        await logGame(store, tags, {
-          code: pitch,
-          at,
-          made,
-          n,
-          seats,
-          gtag,
-          watched: watchedOf(watched, limits.watchedMax),
-        });
-        // the verify may have finished while the rows were written (a last `act` push
-        // can verify before the keep is done; it skips rows not written yet, and the
-        // keep's own verify then skips a match already checked): read the game again
-        // and give the rows its result
-        const item = pitches?.getGame ? await pitches.getGame(pitch, n) : null;
-        if (
-          item?.checked?.ok === true &&
-          item.checked.v === item.v &&
-          item.made === made
-        )
-          await verified({ code: pitch, item });
-      } catch (error) {
-        failed("games log", error);
-        throw error;
-      }
-  }
-
-  // A kept match verified (core.mjs verify): who won, on each seat account's row in
-  // its log, the claimed seats' too. A row the keep has not written yet is left alone.
-  async function verified({ code, item }) {
-    const winner = winnerOf(item);
-    if (!winner || !Number.isSafeInteger(item?.made)) return;
-    const sk = logKey(item.v, pitchSource(code, item.made, item.n));
-    const sides = new Map();
-    for (const side of ["A", "B"])
-      for (const a of item.accounts?.[side] ?? [])
-        if (typeof a === "string" && ACCT.test(a) && !sides.has(a))
-          sides.set(a, side);
-    const claims = `claim#${pad(item.made, 13)}#${pad(item.n, 4)}#`;
-    for (const r of await store.query(`pitch#${code}`, claims))
-      if (r.sk.startsWith(claims) && typeof r.acct === "string") {
-        const side = r.sk.slice(claims.length, claims.length + 1);
-        if ((side === "A" || side === "B") && !sides.has(r.acct))
-          sides.set(r.acct, side);
-      }
-    for (const [id, side] of sides)
-      await store.edit(
-        `acct#${id}`,
-        sk,
-        { set: { won: side === winner } },
-        { equals: { kind: "pitch" } },
-      );
-  }
-
-  // The pitch server reads the record when a pitch opens (a signed `record` push):
-  // serverRecord, or null for a code with no record.
-  async function record({ pitch }) {
-    const row = await store.get(`pitch#${pitch}`, "place");
-    const tag = isRecord(row) ? await tags.tagFor(pitchTarget(pitch)) : null;
-    return serverRecord(row, now(), limits.fadeMs, tag);
-  }
-
-  // A pitch was opened (its `open` push): a Quick Pitch remembers its first opening, so
-  // the pitch server can tell a Quick Pitch that ended (its room cleared 24 hours after
-  // the last person left) from one nobody has opened yet.
-  async function opened({ pitch, made }) {
-    const row = await store.get(`pitch#${pitch}`, "place");
-    if (!isQuick(row) || row.opened) return;
-    await store.edit(
-      `pitch#${pitch}`,
-      "place",
-      { set: { opened: made } },
-      { equals: { quick: true }, missing: ["opened"] },
-    );
-  }
-
-  // A push's emotes counted onto each sender's account and the pitch, once a push key
-  // (emotes.mjs count, API.md "Emotes")
-  const emotes = createEmotes({ store, now, log, did });
-  const countEmotes = (push) => emotes.count(push);
-
-  return { lobby, keep, verified, record, opened, countEmotes };
-}
+export { createWatch } from "./social-watch.mjs";
 
 const HEADERS = {
   "content-type": "application/json",
