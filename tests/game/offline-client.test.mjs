@@ -159,14 +159,15 @@ test("a worker refuses a game page from another build", async () => {
   }
 });
 
-test("a worker refuses a stylesheet from another build", async () => {
+test("a worker refuses a file from another build", async () => {
   const env = await serve();
   try {
-    // a deploy half out: CloudFront still has the older /game.css (web 3.1.12)
-    const css = `${env.root}/game.css`;
+    // a deploy half out: CloudFront still has an older file without a hash in its
+    // name (web 3.1.12 was the stylesheet, which has one now)
+    const file = `${env.root}/js/start.js`;
     await fs.writeFile(
-      css,
-      (await fs.readFile(css, "utf8")) + "\n/* older */\n",
+      file,
+      (await fs.readFile(file, "utf8")) + "\n// older\n",
     );
     const ctx = await env.browser.newContext({ ...VIEWPORTS.desktop });
     await ctx.addInitScript(() => localStorage.setItem("kubb:testSw", '"on"'));

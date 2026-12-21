@@ -8,23 +8,23 @@ system" says how it works.
 
 ## Tokens
 
-| Token      | Value                      | Where                                                  |
-| ---------- | -------------------------- | ------------------------------------------------------ |
-| ink        | `#16130f`                  | `public/style.css` `--ink`; canvas `INK` (palette.js)  |
-| paper      | `#f7f0de`                  | cards, plain buttons                                   |
-| baton      | `#fbf6ea`                  | insides: a boxed name row, tiles                       |
-| field      | `#ffffff`                  | the unchosen parts of a segmented bar, steppers        |
-| wood       | `#ecd09a`                  | plate title bands only                                 |
-| muted      | `#5b4a2c`                  | helper text, the header's line, captions               |
-| marigold   | `#f2b705`                  | the one go button a screen; Team A                     |
-| violet     | `#8e44ad`                  | Team B (white type); `#6c3483` in Camping and Techno   |
-| line       | 3 px                       | every card and control                                 |
-| chip line  | 2 px, no shadow            | chips, the header's numbers                            |
-| radius     | 6 px controls, 8 px cards  |                                                        |
-| shadow     | 3 px controls, 5 px cards  |                                                        |
-| focus ring | 3 px ink, 2 px off         | every control; round a whole segmented bar             |
-| touch      | 44 px, 48 on a touchscreen | every control; the tray's plates are 58 by 48          |
-| dim        | ink at 45%                 | the pitch under a card (the header is not shown there) |
+| Token      | Value                      | Where                                                    |
+| ---------- | -------------------------- | -------------------------------------------------------- |
+| ink        | `#16130f`                  | `src/styles/site.css` `--ink`; canvas `INK` (palette.js) |
+| paper      | `#f7f0de`                  | cards, plain buttons                                     |
+| baton      | `#fbf6ea`                  | insides: a boxed name row, tiles                         |
+| field      | `#ffffff`                  | the unchosen parts of a segmented bar, steppers          |
+| wood       | `#ecd09a`                  | plate title bands only                                   |
+| muted      | `#5b4a2c`                  | helper text, the header's line, captions                 |
+| marigold   | `#f2b705`                  | the one go button a screen; Team A                       |
+| violet     | `#8e44ad`                  | Team B (white type); `#6c3483` in Camping and Techno     |
+| line       | 3 px                       | every card and control                                   |
+| chip line  | 2 px, no shadow            | chips, the header's numbers                              |
+| radius     | 6 px controls, 8 px cards  |                                                          |
+| shadow     | 3 px controls, 5 px cards  |                                                          |
+| focus ring | 3 px ink, 2 px off         | every control; round a whole segmented bar               |
+| touch      | 44 px, 48 on a touchscreen | every control; the tray's plates are 58 by 48            |
+| dim        | ink at 45%                 | the pitch under a card (the header is not shown there)   |
 
 ## Type
 
@@ -90,7 +90,7 @@ system" says how it works.
   note, and the place for Open, nearby), PIN to get in (optional); MAKE THE PITCH across
   the card and CANCEL in the foot. A guest's card (a Quick Pitch, 3.0) has Scene, then a
   Quick Pitch step (its note and a small SIGN IN) in place of the other two.
-- **Header** (`src/game/hud.js`, `public/game.css` `.hud-rail`): one plate 10 px under the
+- **Header** (`src/game/hud.js`, `src/styles/game/hud.css` `.hud-rail`): one plate 10 px under the
   safe top and 12 px in from the left; padding 5 px (12 px at the left); a grid of the line
   across the top, then the name, the two numbers (chips at least 32 px wide, 6 px apart,
   Inter 700 16) and MENU (2 px line, no shadow); 6 px between them. Since stage 3 its width
@@ -103,7 +103,7 @@ system" says how it works.
 
 ## Screens
 
-- **One stacking order** (`public/game.css` `--layer-page`, `--layer-sheet`,
+- **One stacking order** (`src/styles/game/base.css` `--layer-page`, `--layer-sheet`,
   `--layer-confirm`): a page (the Backyard) under every sheet; every sheet and picker on
   one layer, so the one opened last stands over the one that opened it (CHANGE SCENE's
   picker over a pitch's card, Badges over a profile); a confirm above them all. A new
@@ -572,7 +572,7 @@ docs/SCENES.md has the looks; these are the numbers a second client matches.
 
 ## Emotes (3.0)
 
-Numbers in `emoteTune` (`src/net/emotes.js`) and `public/game.css`; docs/CLIENT.md
+Numbers in `emoteTune` (`src/net/emotes.js`) and the game's stylesheet (`src/styles/game/`); docs/CLIENT.md
 "Emotes".
 
 | What             | Number                                                                 |

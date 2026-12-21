@@ -1,20 +1,18 @@
 // Fewer boxes (the canvas's "Decided, 9 Dec"; web 1.53.0): outlines are for things you
 // can press. A group is rows with hairlines between them, or a band, never a card
 // inside a card: the lobby's sides (web 3.1.4: one box of seats, as the canvas's
-// LWait board draws it), the profile, Playing now and the watch card. This reads public/game.css and holds the parts that are not pressed to no
+// LWait board draws it), the profile, Playing now and the watch card. This reads the game's stylesheet (src/styles/game.css) and holds the parts that are not pressed to no
 // outline.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { styleSource } from "../../tools/styles.mjs";
 
 const landing = readFileSync(
   new URL("../../src/site/landing.mjs", import.meta.url),
   "utf8",
 );
-const css = readFileSync(
-  new URL("../../public/game.css", import.meta.url),
-  "utf8",
-);
+const css = styleSource("game");
 
 // every rule whose selector list is exactly `selector`, top level or in a block
 function rules(selector) {

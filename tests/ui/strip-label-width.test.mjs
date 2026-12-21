@@ -2,15 +2,12 @@
 // spans the strip's and MENU's columns, and a long one ("SLOW MOTION", the turn line, or
 // "YOUR THROW FOR ..." on a shared pitch) made the grid widen MENU's auto column and
 // narrow the strip, so the names were cut and the pips crowded "vs". This reads
-// public/game.css: the label takes the rail's width without asking for more.
+// the game's stylesheet: the label takes the rail's width without asking for more.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { styleSource } from "../../tools/styles.mjs";
 
-const css = readFileSync(
-  new URL("../../public/game.css", import.meta.url),
-  "utf8",
-).replace(/\/\*[\s\S]*?\*\//g, "");
+const css = styleSource("game").replace(/\/\*[\s\S]*?\*\//g, "");
 
 // the declarations of every top-level rule whose selector list is exactly `selector`
 function rules(selector) {

@@ -33,7 +33,7 @@ export const tune = {
   anchorAt: 0.41,
   stillAt: 0.42, // a tall canvas's raise and punishment scenes
   // a short wide canvas (a phone on its side): the raise and punishment panel
-  // is a bar along the bottom (public/game.css, max-height 460px), at most
+  // is a bar along the bottom (src/styles/game/screens.css, max-height 460px), at most
   // stillBar px tall with its 8 px off the safe area, and the near baseline
   // stays stillClear px above it (stillFit)
   stillShort: 460,

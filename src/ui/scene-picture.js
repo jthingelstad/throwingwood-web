@@ -6,7 +6,7 @@
 // Each scene's postcard (src/render/postcard.js) is drawn once a page, one scene a
 // frame, and kept as an image every picture of that scene then shows. Until it is drawn,
 // or where nothing can draw, the picture is the scene's sky over its ground
-// (`.scene-pic` in public/game.css).
+// (`.scene-pic` in src/styles/game/).
 //
 //   scenePicture(id, { cls }) -> span.scene-pic[data-scene] (img inside once drawn)
 //   fillScenePicture(el)      -> draws into a page's own span (the Backyard row)

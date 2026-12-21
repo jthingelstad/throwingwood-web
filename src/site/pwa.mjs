@@ -75,13 +75,12 @@ export function pwaHead() {
 export function precacheFiles({ config, assets, dist = "dist" }) {
   const files = new Set([
     assets.main,
-    assets.css,
+    // the two stylesheets, tokens and all (tools/build.mjs buildStyles)
+    assets.siteCss,
+    assets.gameCss,
     assets.neighbours,
     config.wasmUrl,
     ...Object.values(config.engines ?? {}).map((e) => e.luaUrl),
-    "/game.css",
-    "/style.css",
-    "/shared/tokens.css",
     "/fonts/LondrinaSolid-Black.woff2",
     "/favicon.png",
     "/apple-touch-icon.png",
@@ -138,7 +137,7 @@ export function swSource({ gameBase = "", files, main, dist = "dist" }) {
     h.update(p).update(fs.readFileSync(`${dist}/${pageFile(p)}`));
   for (const f of files) h.update(f).update(fs.readFileSync(`${dist}${f}`));
   // what each file without a content hash in its name must hash to: CloudFront keeps
-  // a copy up to a minute, so during a deploy /game.css could answer from the older
+  // a copy up to a minute, so during a deploy /js/start.js could answer from the older
   // build beside this build's client (web 3.1.12: the Shop came up unstyled)
   const sums = {};
   for (const f of files)

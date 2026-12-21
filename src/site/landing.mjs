@@ -1106,7 +1106,6 @@ function launcher({ config = {}, assets = {} }) {
     // with the apps as "/home", never with the website's counter
     config: { ...config, mode: "home" },
     script: assets.main,
-    styles: ["/game.css", ...(assets.css ? [assets.css] : [])],
     noindex: true,
     tinylytics: false,
     bodyClass: "game home",

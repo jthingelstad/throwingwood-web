@@ -1,0 +1,1094 @@
+/* ---------- you, other players and the pitch card (3.0 polish, src/ui/you.js) ----------
+   The canvas's Profile, Settings, SignIn, Player, Badges, PitchCard, MakePitch, Confirms
+   and YourPitches boards: ink on paper, 2px wood hairlines between rows, a shadow only on
+   the sheets and the go button, nothing under 14px. */
+
+.you-label {
+  margin: 0;
+  color: var(--muted);
+  font: 700 15px/1.3 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.you-ink {
+  color: var(--ink);
+}
+.you-muted {
+  margin: 0;
+  color: var(--muted);
+  font: 400 14px/1.4 var(--jt-font-body);
+}
+.you-empty {
+  margin: 0;
+  color: var(--muted);
+  font: 400 15px/1.4 var(--jt-font-body);
+}
+.you-said {
+  margin: 0;
+  color: var(--ink);
+  font: 700 14px/1.4 var(--jt-font-body);
+}
+.you-said:empty {
+  display: none;
+}
+.you-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the sheet: a fixed head, a body that scrolls, a fixed foot */
+.you-scrim {
+  z-index: var(--layer-sheet);
+  justify-content: flex-end;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.scrim > .you-sheet {
+  margin: auto auto 0;
+}
+.you-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(480px, 100%);
+  max-height: 100%;
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+}
+.you-sheet.you-tall {
+  height: 100%;
+}
+/* a page of its own (a pitch's card, who played here): the whole screen, the paper
+   from edge to edge, the column no wider than a sheet; its head stays, its body
+   scrolls, its foot stays */
+.scrim.you-page-scrim {
+  padding: 0;
+  background: var(--paper);
+}
+.scrim > .you-sheet.you-page {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.you-page > .you-sheet-head {
+  padding-top: calc(var(--safe-top) + 14px);
+}
+.you-page > .you-sheet-head,
+.you-page > .you-sheet-body,
+.you-page > .you-sheet-foot {
+  padding-inline: max(18px, calc((100% - 560px) / 2));
+}
+.you-page > .you-sheet-head.you-band {
+  border-radius: 0;
+}
+.you-page.pitch-card > .you-sheet-head {
+  border-bottom: 2px solid #ecd09a;
+}
+.you-sheet-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 12px;
+}
+.you-sheet-head.you-band {
+  background: var(--wood, #ecd09a);
+  border-radius: 9px 9px 0 0;
+}
+.you-sheet-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+}
+.you-sheet-bar:has(.you-label:empty):not(:has(.btn)) {
+  display: none;
+}
+.you-sheet-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  padding: 0 18px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.you-tall .you-sheet-head,
+.badges-sheet .you-sheet-head {
+  border-bottom: 3px solid var(--ink);
+}
+.you-tall .you-sheet-body {
+  padding-top: 6px;
+}
+.you-sheet-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 18px calc(var(--safe-bottom) + 12px);
+  border-top: 3px solid var(--ink);
+}
+.you-sheet-foot .you-said {
+  flex: 1 1 100%;
+}
+.you-sheet-foot .btn.go {
+  min-width: 140px;
+}
+.you-title,
+.you-ask {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1;
+}
+.you-ask {
+  font-size: 28px;
+}
+.you-ask-line {
+  margin: 0 0 8px;
+  font: 400 16px/1.4 var(--jt-font-body);
+}
+.scrim.you-confirm-scrim {
+  z-index: var(--layer-confirm);
+}
+.you-confirm .you-sheet-foot {
+  justify-content: space-between;
+  border-top: 0;
+}
+
+/* a profile's top: face, name, line, the tag chip */
+.you-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.you-top-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+}
+.you-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.you-who-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.you-big-face,
+.you-face {
+  flex: none;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.you-name {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.you-card-name {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+.you-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.you-card-top .pick-pic {
+  width: 96px;
+  height: 68px;
+}
+.you-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.you-tag-row .tag-line {
+  gap: 10px;
+  color: var(--ink);
+  font-size: 14px;
+}
+.you-tag-row .tag-text {
+  padding: 5px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font:
+    700 14px/1 ui-monospace,
+    Menlo,
+    monospace;
+}
+.you-tag-row .tag-copy {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  font: 900 18px/1 var(--display);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.you-push {
+  margin-left: auto;
+}
+.you-facts {
+  margin: 0;
+  font: 400 15px/1.4 var(--jt-font-body);
+}
+.you-faded {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--wood, #ecd09a);
+}
+.you-faded p {
+  margin: 0;
+  font: 400 15px/1.4 var(--jt-font-body);
+}
+.you-faded p.display {
+  font: 900 22px/1.1 var(--display);
+}
+
+/* sections and rows */
+.you-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0 8px;
+  border-top: 2px solid #ecd09a;
+}
+.you-sheet-body > .you-section:first-child,
+.account-top > .you-section:first-child {
+  border-top: 0;
+}
+.you-section > .btn.quiet {
+  align-self: flex-start;
+}
+.you-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 4px;
+}
+.you-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.you-row-item:not(:last-child) .you-row {
+  border-bottom: 2px solid #ecd09a;
+}
+.you-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+button.you-row {
+  cursor: pointer;
+}
+.you-person {
+  padding: 6px 0;
+}
+.you-row-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/* a pitch's name with a note at the right (your games there, on your profile) */
+.you-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.you-row-top > .you-row-name {
+  min-width: 0;
+}
+.you-row-name {
+  overflow: hidden;
+  font: 900 20px/1.1 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.you-chip {
+  align-self: flex-start;
+  padding: 5px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font:
+    700 14px/1 ui-monospace,
+    Menlo,
+    monospace;
+}
+.you-person-name {
+  font: 700 16px/1.3 var(--jt-font-body);
+}
+.you-row-line,
+.you-row-note {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--jt-font-body);
+}
+.you-row-note {
+  flex: none;
+}
+.you-chevron {
+  flex: none;
+  color: var(--ink);
+  font: 900 24px/1 var(--display);
+}
+.you-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 0;
+  background: var(--paper);
+}
+.you-band-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.you-band-row b,
+.you-owner b {
+  font: 700 15px/1.3 var(--jt-font-body);
+}
+
+/* the owner's wood band on a pitch card */
+.you-owner {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px -18px -16px;
+  padding: 12px 18px 16px;
+  border-top: 3px solid var(--ink);
+  background: var(--wood, #ecd09a);
+}
+.you-owner > .btn.quiet {
+  align-self: flex-start;
+}
+.you-owner .you-row-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.you-band-row > .btn {
+  flex: none;
+  font-size: 17px;
+  padding: 4px 12px;
+}
+/* a shadow only on the go button and the sheet itself */
+.you-sheet .btn:not(.go) {
+  box-shadow: none;
+}
+
+/* emotes on the profile and in the shop (3.0, src/ui/emotes.js): Collection and Shop
+   in one sheet, the balance and the tabs at the top; each grid on a grass band */
+.emote-row-pic {
+  flex: none;
+  width: 40px;
+  height: 36px;
+}
+.emote-shop-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.emote-shop-top .seg-btn {
+  min-width: 96px;
+}
+.emote-said:empty {
+  display: none;
+}
+.emote-said {
+  margin: 0;
+  font-weight: 700;
+}
+.emote-balance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 900 26px/1.1 var(--display);
+}
+.emote-counter {
+  width: 24px;
+  height: 24px;
+}
+.emote-help {
+  margin: 0 0 6px;
+}
+.emote-collection,
+.emote-market {
+  display: flex;
+  flex-direction: column;
+  padding-top: 8px;
+}
+.emote-collection .you-section-head,
+.emote-market .you-section-head {
+  margin-bottom: 2px;
+}
+.emote-well {
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--grass);
+}
+.emote-well .emote-grid {
+  gap: 6px 4px;
+}
+/* an empty place among the favorites: the bubble, faint */
+.emote-slot {
+  opacity: 0.35;
+}
+.emote-divider {
+  width: 100%;
+  margin: 16px 0 10px;
+  border: 0;
+  border-top: 3px solid var(--ink);
+}
+/* the shop: 3 a row, each the emote on its bubble, its name, then the price on ink */
+.emote-tier {
+  margin: 0 0 12px;
+}
+.emote-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.emote-card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.emote-card:active {
+  transform: translate(1px, 2px);
+}
+.emote-card-art {
+  display: block;
+  overflow: hidden;
+  padding: 6px 8px;
+  background: var(--grass);
+}
+.emote-card .emote-name,
+.emote-used-item .emote-name {
+  display: block;
+  overflow: hidden;
+  padding: 4px 6px 2px;
+  font: 800 14px/1.2 var(--jt-font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emote-price {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: auto;
+  padding: 5px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 900 17px/1.1 var(--display);
+}
+.emote-card[data-short] .emote-price {
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+}
+.emote-card[data-short] .emote-chip {
+  opacity: 0.45;
+}
+.emote-chip {
+  width: 16px;
+  height: 16px;
+}
+/* Most used: 3 a row, each on its bubble with its name and count */
+.emote-used {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.emote-used-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  text-align: center;
+}
+.emote-used-item .emote-card-art {
+  border-radius: 10px;
+}
+.emote-times {
+  color: var(--muted, #5b4a2c);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* chips (3.0, src/ui/chips.js): the balance, today's five baseline kubbs (one knocked
+   down by each match that earns), the newest payments */
+.chips-balance {
+  margin: 0;
+  color: var(--ink);
+  font: 900 28px/1.1 var(--display);
+}
+.chips-today {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 4px 0 6px;
+}
+.chips-kubbs {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 5px;
+  height: 24px;
+}
+.chips-kubb {
+  width: 10px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--knob-face);
+}
+.chips-kubb.down {
+  width: 22px;
+  height: 10px;
+  border-color: var(--muted);
+  background: none;
+}
+/* the kubb a match just paid falls as the five are shown (web 3.1.29, chips.js
+   kubbsToFall): it stands (turned up on its corner), rocks back, tips over to the right,
+   bounces once and lies down; its delay is set inline. Reduce Motion: simply down */
+.chips-kubb.falling {
+  transform-origin: 0 100%;
+  animation: kubb-fall 650ms linear both;
+}
+.chips-kubbs.waiting .chips-kubb.falling {
+  animation-play-state: paused;
+}
+@keyframes kubb-fall {
+  0% {
+    transform: translateX(10px) rotate(-90deg);
+    border-color: var(--ink);
+    background-color: var(--knob-face);
+  }
+  12% {
+    transform: translateX(10px) rotate(-97deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  70% {
+    transform: translateX(2px) rotate(0deg);
+    border-color: var(--ink);
+    background-color: var(--knob-face);
+    animation-timing-function: ease-out;
+  }
+  82% {
+    transform: translateX(0) rotate(-9deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+    border-color: var(--muted);
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chips-kubb.falling {
+    animation: none;
+  }
+}
+.chips-plus {
+  flex: none;
+  color: var(--ink);
+  font: 700 16px/1.3 var(--jt-font-body);
+}
+
+/* the badges' shelf: sideways, then ALL */
+.you-shelf {
+  display: flex;
+  gap: 12px;
+  margin: 0 -18px;
+  padding: 4px 18px 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+.you-shelf > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.you-shelf-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+}
+.you-shelf-btn b {
+  font: 700 14px/1.2 var(--jt-font-body);
+}
+.you-shelf-btn span:not(.you-shelf-n) {
+  color: var(--muted);
+  font: 400 14px/1.2 var(--jt-font-body);
+}
+.you-shelf-n {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font: 900 22px/1 var(--display);
+}
+
+/* the profile on Settings */
+.settings .account-top,
+.settings .account-tail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.settings .settings-device {
+  margin-top: 8px;
+}
+.settings .settings-heading {
+  margin: 0 0 4px;
+}
+.account-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.account-stack > .btn {
+  width: 100%;
+  box-shadow: none;
+}
+.account-stack > .btn.quiet {
+  align-self: flex-start;
+  width: auto;
+}
+.settings-foot .menu-version {
+  font-size: 14px;
+}
+.you-earn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--wood, #ecd09a);
+}
+.you-earn h3 {
+  margin: 0;
+  font-size: 24px;
+}
+.you-earn p {
+  margin: 0;
+  font: 400 15px/1.4 var(--jt-font-body);
+}
+.you-earn .btn {
+  align-self: flex-start;
+  box-shadow: none;
+}
+.you-guest-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.you-guest-text {
+  flex: 1;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.you-guest-name .btn {
+  box-shadow: none;
+}
+
+/* sign in and the profile editor */
+.you-form .card-foot .btn:not(.go),
+.make-pitch .card-foot .btn:not(.go) {
+  box-shadow: none;
+}
+.account-ink {
+  margin: 8px 0 0;
+  color: var(--ink);
+  font: 700 15px/1.4 var(--jt-font-body);
+}
+.account-ink:empty {
+  display: none;
+}
+.account-code-boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.account-code-boxes.pin-boxes {
+  grid-template-columns: repeat(4, 56px);
+}
+.account-code-boxes[hidden] {
+  display: none;
+}
+.account-code-box {
+  display: grid;
+  height: 56px;
+  place-items: center;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font: 900 28px/1 var(--display);
+}
+.account-code-box.next {
+  outline: 3px solid var(--marigold);
+  outline-offset: 1px;
+}
+.account-code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  font-size: 16px;
+  opacity: 0.01;
+}
+.you-kings .avatar-tiles {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  /* room for the picked king's ring, which the scroller would clip (web 3.1.19) */
+  padding: 2px;
+  scroll-padding-inline: 2px;
+}
+.you-kings .avatar-tiles > .tile {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  min-height: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  scroll-snap-align: start;
+}
+.you-kings .avatar-tiles .tile img.avatar {
+  width: 52px;
+  margin: 2px;
+  border-radius: 50%;
+}
+.you-kings .avatar-tiles > .tile[aria-checked="true"] {
+  box-shadow: none;
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+}
+/* the profile page: no rules between its fields, words in the body face */
+.you-form > .opt {
+  border-bottom: 0;
+}
+.you-form input[type="text"],
+.you-form input[type="email"],
+.you-form input[type="search"],
+.you-form input:not([type]) {
+  font: 400 17px/1.3 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.opt-label .you-aside {
+  font: 400 14px/1.3 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.you-kings .avatar-tiles .tile-name {
+  display: none;
+}
+
+/* the badges board */
+.badges-sheet .badges-lead {
+  padding: 2px 0 6px;
+}
+.badges-sheet .badges-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badges-sheet .badges-item:not(:last-child) {
+  border-bottom: 2px solid #ecd09a;
+}
+.badges-sheet .badges-item.not-yet {
+  opacity: 0.55;
+}
+.badges-sheet .badges-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.badges-sheet .badges-row-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+.badges-sheet .badges-row-top {
+  display: flex;
+  justify-content: space-between;
+}
+.badges-sheet .badges-row-top b {
+  font-size: 20px;
+}
+.badges-sheet .badges-row-next {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--jt-font-body);
+}
+.badges-family-name {
+  margin: 12px 0 4px;
+}
+.badge-sheet .badge-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.badge-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.badge-detail-words {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.badge-detail-words h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+}
+.badge-sheet .badge-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.badge-sheet .badge-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 14px/1.3 var(--jt-font-body);
+  opacity: 1;
+}
+.badge-sheet .badge-level b {
+  font: 700 15px/1.3 var(--jt-font-body);
+}
+.badge-sheet .badge-level.got {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+/* make a pitch */
+.tiles.tiles-flat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.make-pitch .seg {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+.make-pitch .card-foot {
+  justify-content: space-between;
+}
+.you-sheet .badge-fill {
+  background: var(--accent);
+}
+.you-sheet .badge-detail {
+  align-items: stretch;
+  text-align: left;
+}
+/* a link inside a line of words: "Send a new one" */
+.btn.you-inline {
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  font: 700 15px/1.4 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: baseline;
+}
+.btn.you-wide {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 18px;
+}
+.settings .btn:not(.go) {
+  box-shadow: none;
+}
+.you-earn .btn {
+  align-self: stretch;
+}
+.you-earn + .you-section {
+  border-top: 0;
+}
+.you-form .account-check-row > span {
+  font: 400 16px/1.3 var(--jt-font-body);
+}
+/* Make a pitch's scene grid: each scene's picture, the names under them in sentence
+   case, a marigold ring on the one picked */
+.tiles-flat > .tile {
+  box-shadow: none;
+}
+.tiles-flat .scene-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 96 / 44;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+.tiles-flat .tile-name {
+  padding: 4px 2px;
+  font: 700 14px/1.15 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.tiles-flat > .tile[aria-checked="true"] {
+  box-shadow: none;
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.make-pitch h3.opt-label {
+  margin: 0 0 6px;
+  font: 700 15px/1.3 var(--jt-font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.make-pitch input {
+  font: 400 17px/1.3 var(--jt-font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.make-pitch hr.rule,
+.you-form hr.rule {
+  border-color: #ecd09a;
+}
+.make-pitch {
+  width: min(480px, 100%);
+}
+.make-pitch .make-pitch-step {
+  border-top-color: #ecd09a;
+}
+.make-pitch-step > .make-pitch-name-row {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 2px solid #ecd09a;
+}
+/* PIN to get in: the label and Off / On on one line, the boxes and the note under */
+.make-pitch-step[data-test="make-pitch-pin-row"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.make-pitch-step[data-test="make-pitch-pin-row"] > :not(h3):not(.seg) {
+  grid-column: 1 / -1;
+}
+.make-pitch-step[data-test="make-pitch-pin-row"] > .seg {
+  min-width: 150px;
+}
+.make-pitch-step > .btn:not(.go) {
+  box-shadow: none;
+}
+/* the Throw row (the 3.0 polish's Settings board): its label over a bar the card's width */
+.opt.opt-wide > .seg {
+  flex: 1 0 100%;
+}
+.opt.opt-wide > .seg > .seg-btn {
+  flex: 1 1 0;
+}

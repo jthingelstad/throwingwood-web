@@ -4,8 +4,8 @@
 // moving between tabs, opening each tab's screen in the middle and closing it again.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { fakeDom, byTest } from "./fake-dom.mjs";
+import { styleSource } from "../../tools/styles.mjs";
 
 const { createElement: c } = await import("preact");
 const { mount } = await import("../../src/ui/preact/bridge.js");
@@ -411,10 +411,7 @@ test("the account half: heard once, sign in, set", async () => {
 });
 
 test("the style has every part, and the home shows the shell", () => {
-  const css = readFileSync(
-    new URL("../../public/game.css", import.meta.url),
-    "utf8",
-  );
+  const css = styleSource("game");
   for (const sel of [
     ".lk-shell",
     ".lk-host",

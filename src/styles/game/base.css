@@ -1,0 +1,139 @@
+/* The game's variables, its page and its buttons (src/styles/game.css lists the areas). */
+
+:root {
+  /* One stacking order over the page (Jamie, 2026-12-11: the scene picker opened from
+     a pitch's card was "behind the other div"): a page (the Backyard) under every
+     sheet, and the sheets all on one layer, so the one opened last stands on top of
+     the one that opened it; the confirms above them all */
+  --layer-page: 30;
+  --layer-sheet: 40;
+  --layer-confirm: 60;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  /* px the plates at a top corner move in to stand beside a wide screen's
+     linear meter (src/game/layout.js meterRoom; set by the game) */
+  --look-l: 0px;
+  --look-r: 0px;
+  --marigold: #f2b705;
+  --violet: #8e44ad;
+  --power: #ff7a3d;
+  --release: #33b6e8;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  /* the line between rows of a group (2.1.2 "Fewer boxes": outlines only on what
+     you press; groups are rows with hairlines between them, or a band) */
+  --hairline: color-mix(in srgb, var(--ink) 20%, transparent);
+  /* the rest of the controls' colours; a scene's skin may set them all
+     (src/render/scenes.js skinPage), the day's are these */
+  --muted: #5b4a2c;
+  --stand-run: #b7c79a;
+  --stand-zone: #e9f0d6;
+  --field: #ffffff;
+  --stem: #7a5530;
+  --knob-face: #f2e2c0;
+  --held: #fffbea;
+  /* the scene's own colour for the plates that call (SLOW MOTION, GO
+     buttons such as BACK TO THE PITCH) and the type on it, 7:1 or better */
+  --accent: var(--marigold);
+  --on-accent: #16130f;
+}
+
+body.game {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  position: fixed;
+  inset: 0;
+  /* pan for the cards and sheets that scroll, never a pinch or a double tap's zoom
+     (Safari on an iPhone, QA 2026-12-04; game.js stops WebKit's gesturestart too) */
+  touch-action: pan-x pan-y;
+}
+#pitch {
+  touch-action: none;
+}
+#ui {
+  font-family: var(--jt-font-body);
+  font-size: 15px;
+  line-height: 1.35;
+  z-index: 1;
+}
+#ui [hidden] {
+  display: none !important;
+}
+
+/* ---------- buttons ----------
+   The 1.0 design's three kinds, no others: go (marigold with ink type, the one
+   thing to press next, one per screen, last in its row), plain (paper) and quiet
+   (underlined display capitals, a full 44 px target, for leaving: HOME, RESIGN,
+   NOT NOW, JUST WATCH). A control is a 3 px ink line, radius 6 and a 3 px shadow;
+   44 px tall, 48 on a touchscreen. Every control's focus is a 3 px ink ring 2 px
+   off it. */
+
+.btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+#ui :is(button, a, select, textarea, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.btn.go {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn.big {
+  min-height: 56px;
+  font-size: 26px;
+  padding-inline: 30px;
+}
+.btn.small {
+  font-size: 17px;
+  padding: 4px 12px;
+}
+/* quiet: for leaving. Its words are the target: no line, no shadow, the full 44 px
+   (48 on a touchscreen) all the same */
+.btn.quiet,
+.btn.plain {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 8px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.btn.quiet:active,
+.btn.plain:active {
+  transform: none;
+}

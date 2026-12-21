@@ -1,0 +1,685 @@
+/* ---------- a replay (src/replay/player.js) ---------- */
+
+/* the controls along the bottom, the score sheet down the right */
+.replay-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 12px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
+  padding: 8px 10px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.replay-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.replay-kicker {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1;
+}
+.replay-count {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.replay-note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #7a3b00;
+}
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.replay-speeds {
+  display: inline-flex;
+  gap: 4px;
+}
+.replay-controls .btn[aria-pressed="true"][data-speed] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.replay-sheet {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  right: calc(var(--safe-right) + 12px);
+  width: min(300px, 32vw);
+  max-height: calc(100% - 64px - 150px - var(--safe-top) - var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.replay-sheet-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 6px 0 0;
+  overflow: auto;
+  font: 500 14px/1.45 var(--jt-font-mono);
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+/* Emotes (3.0, src/ui/emotes.js, docs/CLIENT.md "Emotes"): the button where HOLLER was,
+   its picker (the favorites in a small panel by the button), and the three places an
+   emote plays, each the catalog's 164 by 124 artboard: the bubble's shell under the
+   emote */
+.emote-btn {
+  appearance: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 46px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.emote-btn img {
+  display: block;
+  width: 40px;
+  height: 36px;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.25));
+}
+.emote-btn:active img {
+  transform: translate(1px, 1px);
+}
+.emote-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+/* resting 2 s after a send: dimmed, a ring running out around it */
+.emote-btn.resting {
+  cursor: default;
+}
+.emote-btn.resting img {
+  opacity: 0.45;
+}
+.emote-btn.resting::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(0 0 0 / 0.28) var(--rest, 100%),
+    transparent 0
+  );
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+  mask: radial-gradient(circle, transparent 58%, #000 60%);
+  animation: emote-rest 2s linear both;
+}
+@property --rest {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+@keyframes emote-rest {
+  from {
+    --rest: 100%;
+  }
+  to {
+    --rest: 0%;
+  }
+}
+/* An emote in a list (the picker, the collection, the shop, Most used): the catalog's
+   164 by 124 artboard, the tail-free bubble under the still in the same box. The bubble
+   stands at the artboard's left ((16, 28), 80 by 68), so the box is drawn 1.15 times the
+   tile and moved to put the bubble's centre (56, 62) on the tile's: the bubble fills
+   the tile, and what pops out of it (at most to x 153) stops short of the next one's.
+   The grid around it clips at its edge. */
+.emote-art,
+.emote-slot {
+  --emote-k: 1.15;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 164 / 124;
+}
+.emote-art > img,
+.emote-slot > img {
+  position: absolute;
+  left: calc(50% - 34.146% * var(--emote-k));
+  top: calc(50% - 50% * var(--emote-k));
+  display: block;
+  width: calc(100% * var(--emote-k));
+  height: calc(100% * var(--emote-k));
+  max-width: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.emote-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.emote-tile {
+  appearance: none;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.emote-tile:active .emote-art {
+  transform: translate(1px, 2px) scale(0.96);
+}
+#ui .emote-tile:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: -3px;
+}
+/* The picker: the favorites, 4 by 2, in a small panel by the button (placed by
+   EmoteBar.place), on grass as on the pitch. The layer over the pitch is see-through
+   and takes the tap that closes it. */
+.emote-pop-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  pointer-events: auto;
+}
+.emote-pop {
+  position: absolute;
+  top: calc(var(--safe-top) + 140px);
+  left: calc(var(--safe-left) + 12px);
+  box-sizing: border-box;
+  width: min(352px, calc(100vw - 24px - var(--safe-left) - var(--safe-right)));
+  padding: 8px;
+  border: 3px solid var(--ink);
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--grass);
+  box-shadow: var(--shadow-sm);
+}
+/* The picker's pages (web 3.2.x): the favorites, then every other emote owned, eight a
+   page side by side on a track that slides; a swipe across it, ‹ and › or the keys turn
+   it. The pages not shown are inert. */
+.emote-pages {
+  touch-action: pan-y;
+}
+/* the page not shown: gone from sight (the panel clips the track at its edge, so the
+   tiles' art keeps the room it always had) */
+.emote-track > .emote-page[inert] {
+  visibility: hidden;
+}
+.emote-track {
+  display: flex;
+  transition: transform 0.2s ease-out;
+}
+.emote-track > .emote-page {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  align-content: start;
+}
+.emote-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+.emote-step {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper, #fff6e0);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.emote-step::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: translateX(-2px) rotate(-45deg);
+}
+.emote-step[data-step="previous"]::before {
+  transform: translateX(2px) rotate(135deg);
+}
+.emote-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+#ui .emote-step:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+}
+.emote-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+.emote-dot {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: transparent;
+}
+.emote-dot.on {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-track {
+    transition: none;
+  }
+}
+/* The end card leaves the pitch undimmed above it (src/ui/end-card.js): the button stays
+   above the card, and an emote plays over it (the places never take a touch) */
+#ui:has(> .card-layer > .end-scrim) > :is(.emote-bar, .emote-places) {
+  z-index: 5;
+}
+/* over the whole pitch, never in the way of a throw (#ui > * takes touches) */
+#ui > .emote-places,
+.emote-places {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.emote-place {
+  position: absolute;
+  width: 164px;
+  height: 124px;
+}
+.emote-place[hidden] {
+  display: none;
+}
+/* far: the other side, at the top past the header (tail up) */
+.emote-place[data-place="far"] {
+  left: 50%;
+  top: calc(var(--safe-top) + 84px);
+  transform: translateX(-50%);
+}
+/* near: your side (or the side at the bottom of a watcher's view), low at the left */
+.emote-place[data-place="near"] {
+  left: calc(var(--safe-left) + 6px + var(--look-l));
+  bottom: calc(var(--safe-bottom) + 18%);
+}
+/* crowd: a watcher's, never where a player's plays (Jamie, 2026-12-19: "those emotes
+   should notably come from the sides of the screen"): it slides in from its side of the
+   screen (each watcher keeps one side, src/ui/emotes.js crowdSide), its tail to that
+   edge, the name on a dashed crowd tag */
+.emote-place[data-place="crowd"] {
+  right: calc(var(--safe-right) + 4px + var(--look-r));
+  top: 41%;
+  scale: 0.875;
+  transform-origin: top right;
+}
+.emote-place[data-place="crowd"][data-side="left"] {
+  right: auto;
+  left: calc(var(--safe-left) + 4px + var(--look-l));
+  top: 27%;
+  transform-origin: top left;
+}
+/* on the left the bubble is turned round, its tail to the left edge; the emote, never
+   turned (a flag reads the right way), moves with the bubble: the catalog's bubbleRect
+   (x 16, 80 wide, in the 164 artboard) has its centre at 56, turned at 108 */
+.emote-place[data-place="crowd"][data-side="left"] .shell {
+  transform: scaleX(-1);
+}
+.emote-place[data-place="crowd"][data-side="left"] .foreground {
+  translate: calc(52 / 164 * 100%) 0;
+}
+.emote-place[data-place="crowd"].arrive {
+  animation: crowd-in-right 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.emote-place[data-place="crowd"][data-side="left"].arrive {
+  animation-name: crowd-in-left;
+}
+@keyframes crowd-in-right {
+  from {
+    translate: calc(100% + 40px + var(--safe-right)) 0;
+    rotate: 8deg;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes crowd-in-left {
+  from {
+    translate: calc(-100% - 40px - var(--safe-left)) 0;
+    rotate: -8deg;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+.emote-place[data-place="crowd"] .emote-who {
+  border-style: dashed;
+  background: #dde8f4;
+}
+.emote-place[data-place="crowd"][data-side="right"] .emote-who {
+  left: auto;
+  right: 5px;
+}
+.emote-stage {
+  position: relative;
+  width: 164px;
+  height: 124px;
+  isolation: isolate;
+}
+.emote-stage > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.emote-stage.playing .shell {
+  animation: emote-shell 2.5s linear both;
+}
+@keyframes emote-shell {
+  0%,
+  91% {
+    opacity: 1;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+.emote-who {
+  position: absolute;
+  top: -1px;
+  left: 5px;
+  max-width: 150px;
+  overflow: hidden;
+  padding: 2px 4px;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: #fff6e0;
+  font: 800 9px/1.2 var(--sans, Inter, sans-serif);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.emote-who[hidden],
+.emote-who:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .emote-stage.playing .shell {
+    animation: none;
+  }
+  .emote-place[data-place="crowd"].arrive {
+    animation: none;
+  }
+  .emote-btn.resting::after {
+    animation: none;
+    --rest: 50%;
+  }
+}
+
+/* Who is watching (src/ui/watchers-row.js): their faces under the header, at its left
+   (placed there by the row; this is where it goes with no header), each a button that
+   opens their player card */
+#ui > .watchers-row {
+  position: absolute;
+  top: calc(var(--safe-top) + 120px);
+  left: calc(var(--safe-left) + 12px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+}
+#ui > .watchers-row[hidden] {
+  display: none;
+}
+.watchers-label {
+  padding: 1px 6px;
+  border: 1px dashed var(--ink);
+  border-radius: 3px;
+  background: #dde8f4;
+  font: 800 9px/1.2 var(--sans, Inter, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.watchers-faces {
+  display: flex;
+  gap: 4px;
+}
+.watcher {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  color: var(--ink);
+  font: 800 12px var(--sans, Inter, sans-serif);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.watcher > img {
+  width: 30px;
+  height: 30px;
+}
+.watcher[data-you] {
+  border-style: dashed;
+}
+#ui .watcher:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+}
+.replaying .watchers-row {
+  display: none;
+}
+
+/* the advantage line and the emote button give the bottom to the replay */
+.replaying .adv,
+.replaying .emote-bar {
+  display: none;
+}
+.teams-line {
+  font-weight: 700;
+}
+/* a best-of series' standing (engine 1.13.1): under the winner, and in the lobby
+   between games */
+.winner .series {
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+/* ---------- the embed, /e/<code> (src/embed/embed.js) ---------- */
+
+/* It fills whatever frame it is given; below this it scrolls rather than crush. */
+body.embed {
+  min-width: 300px;
+  min-height: 188px;
+  overflow: auto;
+  background: var(--paper);
+}
+.embed-link {
+  position: absolute;
+  top: calc(var(--safe-top) + 8px);
+  left: calc(var(--safe-left) + 8px);
+  z-index: 30;
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 14px/1.2 var(--jt-font-sans, system-ui, sans-serif);
+  text-decoration: none;
+}
+/* the link has the top-left corner, so the HUD's panel sits below it */
+body.embed .hud-rail {
+  top: calc(var(--safe-top) + 40px);
+}
+.embed-link:hover,
+.embed-link:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.embed-scrim {
+  background: rgba(22, 19, 15, 0.2);
+}
+.embed-quiet {
+  text-align: center;
+}
+.embed-quiet .btn {
+  text-decoration: none;
+}
+/* in a small frame the bar keeps to one tight row and the end card scrolls */
+body.embed .replay-bar {
+  max-width: calc(100% - 16px);
+}
+body.embed .replay-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.embed-text {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+  font: 500 14px/1.45 var(--jt-font-mono);
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* the share card of a match against the computer (src/ui/share.js) */
+.share-card {
+  width: min(460px, 100%);
+}
+.share-text {
+  font-size: 15px;
+}
+/* the state line under the title: CHECKING THE MATCH */
+.share-line {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+/* a slow bar that never says how far: the server gives no fraction */
+.share-bar {
+  position: relative;
+  height: 14px;
+  margin: 10px 0 12px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+}
+.share-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 34%;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-right: 3px solid var(--ink);
+  animation: share-bar 4.5s ease-in-out infinite alternate;
+}
+@keyframes share-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .share-bar > span {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+.share-name {
+  grid-template-columns: 1fr;
+}
+.share-name + .share-text {
+  margin-top: 10px;
+}
+.share-when {
+  font-size: 14px;
+}
+.share-say {
+  min-height: 1.45em;
+  margin: 4px 0 0;
+  font-weight: 800;
+}
+
+/* ---------- the free camera's bar (a watcher, docs/OBSERVER.md) ---------- */
+
+.cam-bar {
+  position: absolute;
+  left: calc(var(--safe-left) + 12px);
+  bottom: calc(var(--safe-bottom) + 12px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 24px - var(--safe-left) - var(--safe-right));
+  pointer-events: none;
+}
+.cam-bar > * {
+  pointer-events: auto;
+}
+.cam-bar[hidden],
+.cam-bar > [hidden] {
+  display: none;
+}
+.cam-hint {
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+/* a replay has the bottom: the bar goes where the emote button would be */
+.replaying .cam-bar {
+  bottom: auto;
+  top: calc(var(--safe-top) + 92px);
+}

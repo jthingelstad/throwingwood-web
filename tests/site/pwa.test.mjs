@@ -231,8 +231,13 @@ test("the built worker caches one build, named by what it caches", () => {
   const build = JSON.parse(sw.match(/const BUILD = (\{.*\});/)[1]);
   assert.match(build.version, /^[0-9a-f]{16}$/);
   for (const file of build.files) assert.ok(fs.existsSync(`dist${file}`), file);
-  for (const want of ["/game.css", "/sounds/knock-1.wav", MANIFEST_PATH])
+  for (const want of ["/sounds/knock-1.wav", MANIFEST_PATH])
     assert.ok(build.files.includes(want), want);
+  // the two stylesheets, hashed (tools/build.mjs buildStyles); never the legacy names
+  assert.ok(build.files.some((f) => /^\/assets\/site-.*\.css$/.test(f)));
+  assert.ok(build.files.some((f) => /^\/assets\/game-.*\.css$/.test(f)));
+  for (const never of ["/game.css", "/style.css", "/shared/tokens.css"])
+    assert.ok(!build.files.includes(never), never);
   assert.ok(build.files.some((f) => /^\/assets\/glue-.*\.wasm$/.test(f)));
   assert.ok(
     build.files.some((f) => /^\/assets\/lua-sources-.*\.json$/.test(f)),
@@ -247,7 +252,7 @@ test("the built worker caches one build, named by what it caches", () => {
     createHash("sha256")
       .update(fs.readFileSync(`dist${f}`))
       .digest("hex");
-  assert.equal(build.sums["/game.css"], sum("/game.css").slice(0, 16));
+  assert.equal(build.sums["/js/start.js"], sum("/js/start.js").slice(0, 16));
   for (const f of build.files)
     if (f.startsWith("/assets/")) assert.equal(build.sums[f], undefined, f);
     else assert.equal(build.sums[f], sum(f).slice(0, 16), f);

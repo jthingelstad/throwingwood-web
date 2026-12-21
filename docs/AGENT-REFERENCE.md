@@ -50,7 +50,10 @@ single part runs every file: see "CI" below.
   rebase onto a newer main, `node tools/bump.mjs` redoes the bump and moves the branch's
   changelog entry to the new version (`--note` to give its words when the changelog
   conflicted). Run the rule locally with `node tools/version-rule.mjs`.
-- `npm run build` writes `dist/` (esbuild bundle, `glue.wasm`, one Lua bundle per carried
+- `npm run build` writes `dist/` (esbuild bundle, the two stylesheets from `src/styles/`
+  (`tools/build.mjs` `buildStyles`: a reading page's `site-<hash>.css` and a game page's
+  `game-<hash>.css`, each the shared tokens and the site's rules, the game's adding its
+  areas; one request a page), `glue.wasm`, one Lua bundle per carried
   engine, the pages from `src/site/`). Game pages carry their settings as a JSON block read
   by `readConfig()` (`src/site/config.js`); no inline scripts (the CSP allows none).
 - New UI is Preact in `.jsx` (automatic runtime, `JSX` in `tools/jsx.mjs`), beside the

@@ -1,0 +1,494 @@
+/* ---------- a shared pitch: the lobby, whose throw, emotes ---------- */
+
+.lobby {
+  width: min(640px, 100%);
+  container: lobby / inline-size;
+}
+
+/* a wide screen (2.1.2, the Desktop board): two columns, the pitch and its teams at
+   the left, tonight's games, the match and About this pitch at the right; the notes
+   and START across both */
+
+.lobby-status {
+  color: #b3123f;
+}
+
+/* the two teams side by side: a rule between them, not two boxes */
+.team-b {
+  padding-left: 10px;
+  border-left: 2px solid var(--hairline);
+}
+
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #2f9e44;
+}
+
+.tag {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--hairline);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.tag.you {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------- computer seats (engine 0.17; docs/SYSTEM.md "Computer seats") ---------- */
+/* with a seat on the pitch, on a card under 540 px inside the teams stand one over
+   the other, so a seat's row has the card's width */
+
+.seat-what {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.seat-host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0;
+  padding-top: 6px;
+  border-top: 2px solid var(--hairline);
+}
+
+.seat-head {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 700;
+}
+.seat-host .seg {
+  max-width: 100%;
+}
+.seat-moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.seat-moves .btn.small {
+  margin: 0;
+  min-width: 44px;
+  padding-inline: 10px;
+}
+.seat-moves .btn.quiet {
+  margin: 0 0 0 auto;
+  font-size: 17px;
+}
+.seat-kid {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--hairline);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.watch-row,
+.share-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.card .watchers {
+  flex: 1 1 14em;
+  margin: 0;
+}
+.watchers .who.away {
+  color: #6b6255;
+}
+.link-text {
+  min-width: 0;
+  font-family: var(--jt-font-mono);
+  font-size: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.lobby-options {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 2px solid var(--hairline);
+}
+/* the lobby's rows, the watch card's and the profile's: hairlines between them */
+.lobby-options > .opt,
+.watch-card .watch-team,
+.watch-card .watch-row,
+.account > .opt,
+.account-card > .opt {
+  margin-top: 0;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--hairline);
+}
+.lobby-options h3 {
+  font-size: 22px;
+}
+.opt-value {
+  font-weight: 700;
+}
+/* the button after a shown value (CHANGE IN MENU) sits under the value, not in
+   the label's narrow column, where its words were cut off */
+.opt-value + button {
+  grid-column: 2;
+  justify-self: start;
+}
+/* ---------- the name row (src/ui/name-row.js): the name and CHANGE on one line,
+   or the picker (Settings, the profile). It spans the option's whole width, so the widest name fits on a
+   phone (tests/game/names-fit-client.test.mjs measures every name against
+   NAME_FIT). ---------- */
+.opt > .name-row {
+  flex: 1 0 100%;
+}
+.name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+/* the name and CHANGE on one line where the card has the room; on a window too
+   narrow for both (320 px) CHANGE goes under the name rather than past the card's
+   edge */
+.name-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+.name-text {
+  /* NAME_FIT.text: the widest name the engine makes, in this type (the
+     display face's "name", 24 px) */
+  min-width: 200px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+/* ---------- the name picker (src/ui/name-row.js; 2.1.2, the Names board, option A):
+   a button per word (tap it for the sheet of words), four names to take, SHUFFLE
+   THESE. Each control 44 px, 48 to a finger (the touchscreen block below). ---------- */
+.name-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.name-prefix {
+  font: 700 15px var(--jt-font-body);
+  padding: 0 2px 12px;
+}
+.name-word-box {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.name-word-what {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.name-word,
+.name-suggestion,
+.name-choice {
+  appearance: none;
+  margin: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--field);
+  color: var(--ink);
+  font: 700 15px/1.2 var(--jt-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.name-word {
+  /* NAME_FIT.word: the widest word the engine has, in this type, with its
+     padding and border */
+  min-width: 120px;
+  padding: 0 4px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.name-suggestion[aria-pressed="true"],
+.name-choice[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#ui .name-word:focus-visible,
+#ui .name-suggestion:focus-visible,
+#ui .name-choice:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.card p.name-tap {
+  margin: 0;
+}
+.card .name-or {
+  margin: 4px 0 0;
+}
+.name-suggest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.name-shuffle {
+  display: flex;
+}
+/* the sheet of words, by theme, and the picker over a card (CHANGE) */
+.name-scrim {
+  z-index: var(--layer-sheet);
+}
+.name-sheet {
+  width: min(560px, 100%);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+}
+.name-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.name-group + .name-group {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 2px solid var(--hairline);
+}
+/* a theme's name over its words: the label style (the Names board), not a heading's face */
+.card .name-group-title {
+  margin: 0 0 6px;
+  font: 700 14px/1.2 var(--jt-font-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.name-group-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+/* the name with a caption over it, in a box (the lobby's "You are", the welcome
+   card's "You will be") */
+.you.boxed {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+  padding: 6px 0;
+  border-block: 2px solid var(--hairline);
+}
+.you-caption {
+  color: var(--muted);
+}
+/* signed in with a profile (src/ui/settings.js youRow): the profile's name, no CHANGE */
+.you-profile {
+  display: grid;
+  gap: 2px;
+}
+.you-profile > .name-text {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* a guest's name on a pitch (src/ui/settings.js guestName): the name, and SETTINGS
+   beside it, where it changes */
+.you-guest-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.you-guest-line > .name-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.options > .you {
+  margin-top: 6px;
+}
+
+.team-title {
+  margin: 0;
+  font: 800 16px var(--jt-font-body);
+}
+.access-note {
+  margin: 4px 0 10px;
+  font-size: 14px;
+}
+.card .waiting {
+  flex: 1 1 12em;
+  margin: 0;
+  font-weight: 800;
+}
+.card .lobby-note {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+
+/* ---------- the 3.0 polish's lobby (the Lobby, LobbySheets and Pickers boards) ----------
+   the head is the pitch; one 44 px line a player; the shadow only on PLAY and the
+   sheets; nothing under 14 px */
+.lobby .btn:not(.go) {
+  box-shadow: none;
+}
+
+.lobby-lock {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 3px;
+}
+.lobby-lock svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lobby .lobby-status {
+  font-size: 15px;
+}
+
+/* the tag as a chip, COPY a quiet word beside it (no text under 14 px) */
+.lobby .tag-line {
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.lobby .tag-text {
+  padding: 3px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font-weight: 800;
+}
+.lobby .tag-copy {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.lobby .card-empty {
+  padding: 10px 12px;
+  font-size: 15px;
+}
+
+/* the host's rows: capitals over a full bar, the note under it (the Pickers board) */
+.lobby-options > .opt.lobby-opt {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  margin-top: 0;
+  padding: 6px 0 8px;
+  border-bottom: 0;
+}
+.lobby-options > .opt.lobby-opt > .seg {
+  width: 100%;
+}
+.lobby-options > .opt.lobby-opt-read {
+  flex-direction: row;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.lobby .lobby-options .opt-label {
+  font-size: 14px;
+}
+.lobby-options .opt-note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lobby-opt-read {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+}
+
+.lobby .lobby-tonight,
+.lobby .lobby-last {
+  font-size: 15px;
+}
+
+/* the last match's result once its replay has expired (src/ui/lobby.js setLast) */
+.card .lobby-last {
+  margin: 8px 0 0;
+}
+
+.whose {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 10px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+}
+.whose.mine {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.status.theirs {
+  background: var(--paper);
+  color: var(--ink);
+}
+.status.mine {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.net {
+  position: absolute;
+  top: calc(var(--safe-top) + 48px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 24px);
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+.net.warn {
+  background: #e2483d;
+  color: var(--paper);
+}
+.emote-bar {
+  position: absolute;
+  /* past the minimap where it stands at the top left (game.js --map-clear) */
+  left: max(
+    calc(var(--safe-left) + 12px + var(--look-l)),
+    var(--map-clear, 0px)
+  );
+  top: calc(var(--safe-top) + 92px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100% - 24px - var(--look-l) - var(--look-r));
+}
