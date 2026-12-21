@@ -316,7 +316,7 @@ behave alike:
   if a throw is in flight by then or a card covers the pitch.
 - **Who sees them**: everyone while emotes are on, signed in or not (a guest sees emotes).
   The Backyard (`src/game/local-emotes.js`) and a pitch with bot seats, such as a house
-  (`src/net/pitch.js` `botEmoteFrame`): there every client asks its own engine, the draws
+  (`src/net/pitch-emotes.js` `botEmoteFrame`): there every client asks its own engine, the draws
   agree, and nothing goes on the wire. A bot owns no chips: nothing is counted, tallied
   or kept by the pitch. The Backyard's end-card REPLAY keeps them (`by` the bot's side).
 
