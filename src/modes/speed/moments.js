@@ -1,0 +1,72 @@
+// King Race's moments: a word that flashes over the pitch and is gone. None of them
+// holds the game (each answers at once): in a race nothing stands between one baton and
+// the next, so the next aim opens under the word, never after it.
+import { h } from "../../ui/dom.js";
+import { WORDS, clock } from "./words.js";
+
+export function makeMoments(ctx, race) {
+  const root = h("div.sp-calls", { "data-test": "speed-calls" });
+  ctx.root.append(root);
+  const timers = new Set();
+
+  // A word for `ms` over the pitch: `big` for yours, small under the lanes for theirs.
+  function call(words, { kind = "", big = true, ms = 1100 } = {}) {
+    const el = h(
+      `div.sp-call.sp-word${big ? ".sp-big" : ".sp-small"}${kind ? `.sp-${kind}` : ""}`,
+      {
+        role: "status",
+      },
+    );
+    for (const w of [].concat(words)) el.append(h("span", w));
+    root.append(el);
+    const t = setTimeout(
+      () => {
+        timers.delete(t);
+        el.remove();
+      },
+      ctx.reduced?.() ? ms + 400 : ms,
+    );
+    timers.add(t);
+    return el;
+  }
+
+  function play(event) {
+    const mine = event.lane === race.side;
+    const who = ctx.side(event.lane)?.name ?? "They";
+    switch (event.kind) {
+      case "open":
+        if (mine) {
+          call(WORDS.open, { kind: "open", ms: 1000 });
+          navigator.vibrate?.([30, 40, 30]);
+        } else
+          call(WORDS.openThem(who), { big: false, kind: "them", ms: 1800 });
+        break;
+      case "finish":
+        if (mine)
+          call([WORDS.finish, clock(event.t)], { kind: "finish", ms: 1600 });
+        else
+          call(`${who} ${clock(event.t)}`, {
+            big: false,
+            kind: "them",
+            ms: 1800,
+          });
+        break;
+      case "earlyKing":
+        if (mine) call(WORDS.early, { kind: "out", ms: 1600 });
+        else call(WORDS.earlyThem(who), { big: false, kind: "them", ms: 2000 });
+        break;
+      default:
+        break;
+    }
+    // never awaited: the race goes on under the word
+    return undefined;
+  }
+
+  return {
+    play,
+    destroy() {
+      for (const t of timers) clearTimeout(t);
+      root.remove();
+    },
+  };
+}
