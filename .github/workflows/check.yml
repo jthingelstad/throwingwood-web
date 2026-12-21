@@ -266,7 +266,11 @@ jobs:
   tag:
     name: Release tag
     needs: [deploy]
-    if: needs.deploy.outputs.live == 'true'
+    # as the deploy's: a verified tree skips upstream jobs, so the implicit success()
+    # across the chain is overridden and the deploy's own result required
+    if: >-
+      !cancelled() && needs.deploy.result == 'success' &&
+      needs.deploy.outputs.live == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
