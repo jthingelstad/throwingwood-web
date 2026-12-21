@@ -1,6 +1,10 @@
-// The pitch's short lines that more than one of its parts writes: the teams of a match
-// ("A, B  v  C"), a list of names, and a pitch error in plain words.
+// What more than one of the pitch's parts uses: the teams of a match ("A, B  v  C"), a
+// list of names, a pitch error in plain words, whether pitch names are on, and the
+// options a background practice can show.
 import { bot } from "../ui/bot-words.js";
+import { socialOn } from "./social.js";
+import { sceneId } from "../render/scenes.js";
+import { engineConstants } from "./lobby.js";
 
 // "Mighty Maple, Lucky Larch  v  Brave Birch" for the winner card of a match this
 // browser arrived at after its end, each name as `shown(side, k, name)` gives it: the
@@ -33,4 +37,22 @@ export function plainError(err) {
   if (c === "fixed")
     return "This pitch keeps the name and scene it was made with.";
   return "The pitch did not take that. Try again.";
+}
+
+// A pitch's own name (2.1): with accounts and the `names` switch both on, since the pitch
+// server checks names with the words it was deployed with (docs/VERSIONS.md "social").
+export const namesOn = () => socialOn("accounts") && socialOn("names");
+
+// A fresh background practice can use only a scene its engine offers. A
+// previously stored preference is separate from the shared lobby document:
+// preserve that document so the host can see and replace a retired choice.
+export function previewOptions(options, mm) {
+  const id = sceneId(options.scene);
+  const choices = engineConstants(mm).MATCH_OPTIONS.find(
+    ([key]) => key === "scene",
+  )?.[2];
+  return {
+    surface: options.surface,
+    scene: choices?.some(([value]) => value === id) ? id : "day",
+  };
 }

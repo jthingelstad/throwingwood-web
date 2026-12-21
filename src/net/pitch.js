@@ -17,13 +17,7 @@ import {
   REVISION_CARDS,
 } from "./pitch-client.js";
 import { PitchResult } from "./pitch-result.js";
-import {
-  cardKeeper,
-  cardOf,
-  cardPayload,
-  findingApi,
-  makerProof,
-} from "./finding.js";
+import { cardKeeper, cardOf, cardPayload, findingApi } from "./finding.js";
 import { cardLine, openPlayerSheet } from "../ui/player-sheet.js";
 import { openPlayer } from "../ui/you.js";
 import { accountApi } from "./account.js";
@@ -67,7 +61,6 @@ import {
   setPitch,
   pitchFixed,
   gameOptions,
-  optionRows,
   ENGINE,
 } from "./lobby.js";
 import { decide } from "./sync.js";
@@ -88,7 +81,6 @@ import { Lobby, SEAT_SAYS, LEVEL_WORD, LOBBY_TEXT } from "../ui/lobby.js";
 import { shuffled } from "../ui/lobby-words.js";
 import { firstVisit, openJoinCode } from "../ui/welcome.js";
 import { openSharePitch, pinInHash } from "../ui/share-pitch.js";
-import { makePitchCard } from "../ui/make-pitch.js";
 import { SCENE_TEXT, openScenePicker } from "../ui/scene-tiles.js";
 import { WatchCard } from "../ui/watching.js";
 import { WatchersRow } from "../ui/watchers-row.js";
@@ -125,7 +117,7 @@ import { openEmbed, EMBED_ORIGIN } from "../ui/embed.js";
 import { KID, levelShown } from "../game/kid-mode.js";
 import { majorMinor, withEngineFor } from "../engine/registry.js";
 import { UPDATE_WORDS } from "./update-words.js";
-import { sceneId, sceneName } from "../render/scenes.js";
+import { sceneId } from "../render/scenes.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { apartNames, playerDefault, teamDefault } from "../game/names.js";
 import {
@@ -135,16 +127,12 @@ import {
   checkedLineup,
   lineupFor,
   withCardNames,
-  spinPitchName,
   themedEngine,
   themesSafe,
   withPitchName,
 } from "./pitch-names.js";
 import { socialOn } from "./social.js";
 
-// A pitch's own name (2.1): with accounts and the `names` switch both on, since the pitch
-// server checks names with the words it was deployed with (docs/VERSIONS.md "social").
-const namesOn = () => socialOn("accounts") && socialOn("names");
 import { counter, sceneAction } from "./counts.js";
 import { momentSelf, seatProof } from "./badges.js";
 import { badgeList } from "./badge-list.js";
@@ -163,7 +151,14 @@ export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
 import { PitchEmotes } from "./pitch-emotes.js";
 import { PitchDoors } from "./pitch-doors.js";
-import { teamsLine, namesLine, plainError } from "./pitch-lines.js";
+import { PitchMaking } from "./pitch-making.js";
+import {
+  teamsLine,
+  namesLine,
+  plainError,
+  namesOn,
+  previewOptions,
+} from "./pitch-lines.js";
 
 // The seat of a browser that may not play (watching, or an engine the match's is not).
 const NO_CONTROL = Object.freeze({ sides: [], cpu: false });
@@ -190,20 +185,6 @@ export function startPitch(env) {
   const p = new Pitch(env);
   p.begin();
   return p;
-}
-
-// A fresh background practice can use only a scene its engine offers. A
-// previously stored preference is separate from the shared lobby document:
-// preserve that document so the host can see and replace a retired choice.
-function previewOptions(options, mm) {
-  const id = sceneId(options.scene);
-  const choices = engineConstants(mm).MATCH_OPTIONS.find(
-    ([key]) => key === "scene",
-  )?.[2];
-  return {
-    surface: options.surface,
-    scene: choices?.some(([value]) => value === id) ? id : "day",
-  };
 }
 
 // Asking again for a pitch's games while a result is being verified (lookAgainForResults)
@@ -690,307 +671,6 @@ export class Pitch {
     this.renderLobby();
     this.lookForReplay();
     this.mountFinding();
-  }
-
-  // ---------- making a pitch (2.1.2, src/ui/make-pitch.js) ----------
-
-  // 3.0, the pitch record (API.md "The pitch record"): START A PITCH comes as
-  // /p/<any code>?make=1, and while the `pitches` and `accounts` switches are on and the
-  // newest engine fixes a pitch's fields, the making card comes before any join and the
-  // api makes the pitch. Otherwise the card is shown over the new pitch, as in 2.1.2.
-  recordMaking() {
-    return (
-      !this.observe &&
-      !!this.pitches &&
-      !!this.accounts &&
-      !!this.signIn &&
-      !!this.accountUrl &&
-      !!this.pitchUrl &&
-      pitchFixed() &&
-      new URLSearchParams(location.search).get("make") === "1"
-    );
-  }
-
-  // The making card before the pitch exists: MAKE THE PITCH asks the api for it
-  // (POST pitches: a lasting pitch signed in, a Quick Pitch as a guest), then this page
-  // takes its code. Resolves true once made; CANCEL goes home.
-  makeRecord() {
-    const saved = prefs.get("pitchOptions", {});
-    const scene = previewOptions(saved).scene;
-    const open = new URLSearchParams(location.search).get("open") === "1";
-    return new Promise((resolve) =>
-      this.showRecordCard({ scene, open, resolve }),
-    );
-  }
-
-  async showRecordCard({ scene, open, resolve }) {
-    const api = findingApi({
-      base: this.accountUrl,
-      ...(this.fetch ? { fetch: this.fetch } : {}),
-    });
-    const account = accountApi({
-      base: this.accountUrl,
-      ...(this.fetch ? { fetch: this.fetch } : {}),
-    });
-    let choices;
-    try {
-      choices = optionRows(sceneId(scene)).rows.find(
-        ([k]) => k === "scene",
-      )?.[2];
-    } catch {
-      choices = null;
-    }
-    choices ??= [[sceneId(scene), sceneName(sceneId(scene))]];
-    let signedIn = false;
-    try {
-      signedIn = !!(await account.me());
-    } catch {
-      signedIn = false;
-    }
-    if (this.mode !== "lobby") return;
-    const card = makePitchCard({
-      choices,
-      scene: sceneId(scene),
-      mode: open ? "open" : "invite",
-      game: this.game,
-      nearby: true,
-      signedIn,
-      pin: true,
-      // a guest makes a Quick Pitch, or signs in here for a lasting one: the card
-      // comes back, signed in, on the scene picked
-      onSignIn: async (sc) => {
-        if (!(await this.signIn())) return false;
-        if (this.mode !== "lobby") return true;
-        closeCard();
-        await this.showRecordCard({ scene: sc, open, resolve });
-        return true;
-      },
-      // 3.0: a lasting pitch's maker may type its name (the api judges it), or leave
-      // it empty and the pitch goes by its tag; nothing is spun (Jamie, 2026-12-10)
-      typed: namesOn() && socialOn("typedNames"),
-      // this.names is set only after the record is made: the game's own door
-      names: this.game.names,
-      places: account,
-      onPreview: (sc) => this.game.showScene?.(sc),
-      onCancel: () => this.home(),
-      onMake: async ({ scene: sc, mode, name, pin, point }) => {
-        // a typed name, or none: the pitch goes by its tag (a Quick Pitch has none)
-        const pitchName = !signedIn ? null : (name ?? null);
-        const quick = !signedIn;
-        const body = pitchBody({
-          quick,
-          name: pitchName,
-          scene: sc,
-          mode,
-          pin,
-          point,
-        });
-        let rec;
-        try {
-          rec = await api.makePitch(body);
-        } catch (err) {
-          throw makeError(err);
-        }
-        if (!PITCH_CODE.test(rec?.code ?? "")) throw makeError(null);
-        // the scene this maker picks first next time
-        prefs.set("pitchOptions", {
-          ...prefs.get("pitchOptions", {}),
-          scene: sc,
-        });
-        this.takeCode(rec.code);
-        this.fixed = true;
-        this.madePin = quick ? null : pin || null;
-        this.pinDigits = this.madePin;
-        this.madeWith = {
-          scene: typeof rec.scene === "string" ? rec.scene : sc,
-          open: typeof rec.open === "boolean" ? rec.open : mode !== "invite",
-          name: typeof rec.name === "string" ? rec.name : null,
-          tag: typeof rec.tag === "string" ? rec.tag : null,
-        };
-        closeCard();
-        resolve(true);
-      },
-    });
-    const closeCard = this.cards.show(card.el, this.game, {
-      onClose: () => card.close(),
-    });
-  }
-
-  // The api's code becomes this page's: its address, /p/<code>, without make= and open=
-  takeCode(code) {
-    this.code = code;
-    try {
-      const q = new URLSearchParams(location.search);
-      q.delete("make");
-      q.delete("open");
-      const rest = q.toString();
-      history.replaceState(
-        history.state,
-        "",
-        `/p/${code}${rest ? `?${rest}` : ""}${location.hash}`,
-      );
-    } catch {
-      // a page that cannot change its address keeps the old one; the pitch is the same
-    }
-  }
-
-  // The card over a new pitch's lobby, for its maker. MAKE THE PITCH lists it first
-  // (Open, nearby: the place, from the maker's proof), then writes the document (the
-  // scene, open or invite only, the name), then the PIN; a refused listing leaves the
-  // card up and nothing written. A guest's card makes a Quick Pitch (3.0): the scene
-  // only, Invite only, unless they sign in on it. The choices go into the document and
-  // the pitch server as today; the api's pitch record (a later step) takes them from
-  // the same onMake.
-  async showMaking({ options, open, made }) {
-    const room = this.room;
-    // the lobby waits under the card: nothing shows it until the pitch is made
-    this.lobby.held = true;
-    this.lobby.hide();
-    let choices;
-    try {
-      choices = optionRows(sceneId(options.scene)).rows.find(
-        ([k]) => k === "scene",
-      )?.[2];
-    } catch {
-      choices = null;
-    }
-    choices ??= [[sceneId(options.scene), sceneName(sceneId(options.scene))]];
-    let signedIn = false;
-    const nearby = !!(this.pitches && this.finding);
-    if (this.accounts) {
-      try {
-        signedIn = !!(await accountApi({
-          base: this.accountUrl,
-          ...(this.fetch ? { fetch: this.fetch } : {}),
-        }).me());
-      } catch {
-        signedIn = false;
-      }
-    }
-    if (this.mode !== "lobby" || this.room !== room) return;
-    // a place this card listed (Open, nearby) whose pitch was not yet made
-    let listedAs = null;
-    const card = makePitchCard({
-      choices,
-      scene: sceneId(options.scene),
-      mode: open ? "open" : "invite",
-      game: this.game,
-      nearby,
-      signedIn,
-      // a PIN is set only over revision 3 (PROTOCOL.md 4c): with the pitches switch off
-      // this page joins with 2, so the card offers none
-      pin: (room.rev ?? 0) >= REVISION_CARDS,
-      // 3.0 (Jamie, 2026-12-10): a guest starts a Quick Pitch (Invite only, no PIN, never
-      // listed) or signs in here for a lasting one; the card comes back, signed in, on
-      // the scene picked
-      onSignIn:
-        this.accounts && this.signIn
-          ? async (scene) => {
-              if (!(await this.signIn())) return false;
-              if (this.mode !== "lobby" || this.room !== room) return true;
-              closeCard();
-              this.making = null;
-              // the pitch knows a member's account only from its join: ask for the
-              // card again and join with it, before anything is written
-              await this.joinSignedIn(room);
-              if (this.mode !== "lobby" || this.room !== room) return true;
-              // the pitch's panel was drawn signed out (FOLLOW): draw it again
-              if (this.findingOn) {
-                this.findingOn = false;
-                await this.mountFinding();
-              }
-              await this.showMaking({
-                options: { ...options, scene },
-                open,
-                made,
-              });
-              return true;
-            }
-          : null,
-      // no name on this card: nothing is spun (Jamie, 2026-12-10), and a pitch made
-      // here before 3.0's record takes no typed one
-      places: accountApi({
-        base: this.accountUrl,
-        ...(this.fetch ? { fetch: this.fetch } : {}),
-      }),
-      onPreview: (scene) => this.game.showScene?.(scene),
-      onCancel: () => this.home(),
-      onMake: async ({ scene, mode, name, pin, point }) => {
-        const place = async (p, listed) =>
-          this.finding.setPlace(this.code, {
-            ...p,
-            listed,
-            proof: await makerProof(this.code, room.key ?? null),
-          });
-        if (mode === "nearby") {
-          // a listing from before 3.0 needs a name the game makes (PUT place): one
-          // spun from the scene's words, which no list shows (the api answers it as
-          // none) and the document never keeps
-          const listed =
-            name ??
-            spinPitchName(sceneId(scene), Math.floor(Math.random() * 2 ** 31))
-              ?.name ??
-            null;
-          await place({ name: listed, scene, point }, true);
-          listedAs = { name: listed, scene, point };
-        } else if (listedAs) {
-          // an earlier try listed it, then failed: this pitch is not nearby
-          await place(listedAs, false);
-          listedAs = null;
-        }
-        const ok = await made({ scene, open: mode !== "invite", name });
-        // the document was not written: nothing stays listed for a pitch not made
-        if (!ok && listedAs) {
-          try {
-            await place(listedAs, false);
-            listedAs = null;
-          } catch {
-            // kept in listedAs: the next try unlists it first
-          }
-        }
-        // the scene this host picks first next time, as the lobby kept it before
-        if (ok)
-          prefs.set("pitchOptions", {
-            ...prefs.get("pitchOptions", {}),
-            scene,
-          });
-        if (!ok) {
-          const err = new Error("access");
-          err.code = "access";
-          throw err;
-        }
-        if (pin) this.setPin(pin);
-        closeCard();
-        this.making = null;
-        this.lobby.held = false;
-        this.lobby.show();
-        this.renderLobby();
-        this.loadOwned();
-        this.lookForReplay();
-      },
-    });
-    const closeCard = this.cards.show(card.el, this.game, {
-      onClose: () => card.close(),
-    });
-    this.making = { close: closeCard };
-  }
-
-  // Signed in while on the pitch (the making card): the card token kept while signed
-  // out is renewed and the pitch joined again with it, so the games played here carry
-  // the account (PROTOCOL.md 3b). Waits, a few seconds at most, for the new connection's
-  // `joined` (rejoin() leaves the status "open" while its new socket connects).
-  async joinSignedIn(room) {
-    if (!this.cardKeep || !this.pitches) return;
-    let token = null;
-    try {
-      token = await this.cardKeep.renew();
-    } catch {
-      token = null;
-    }
-    if (!token || this.room !== room) return;
-    room.rejoin();
-    for (let i = 0; i < 40 && !(room.joined && room.status === "open"); i++)
-      await new Promise((r) => setTimeout(r, 100));
   }
 
   // ---------- finding a game (2.1, while socialOn("pitches")) ----------
@@ -4531,7 +4211,7 @@ export class Pitch {
 
 // The pitch's parts kept in their own modules (their methods are Pitch's, `this` the
 // pitch), each copied onto Pitch.prototype as a method of the class would be.
-for (const part of [PitchEmotes, PitchDoors])
+for (const part of [PitchEmotes, PitchDoors, PitchMaking])
   for (const [name, d] of Object.entries(
     Object.getOwnPropertyDescriptors(part.prototype),
   ))
