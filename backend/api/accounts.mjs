@@ -2052,8 +2052,6 @@ export function createAccounts({
           .map(({ pk, sk }) => ({ pk, sk, remove: true })),
       );
     }
-    if (rows.some((row) => row.sk === MODES_SK))
-      await store.atomic([{ ...modesIndex(id), remove: true }]);
     for (const address of addresses) {
       const login = await store.get(`login#${address}`, "link");
       if (login) {
@@ -2071,6 +2069,8 @@ export function createAccounts({
     if (
       !(await store.atomic([
         ...last.map((sk) => ({ pk: `acct#${id}`, sk, remove: true })),
+        // whatever this read of its rows saw: a retry may find the flag's row gone
+        { ...modesIndex(id), remove: true },
         ...addresses.map((address) => ({
           pk: "email#" + address,
           sk: "acct",
