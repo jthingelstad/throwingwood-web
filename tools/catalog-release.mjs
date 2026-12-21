@@ -25,6 +25,7 @@ export function catalogInput(path) {
       "backend/api/emotes.json",
       "backend/pitch-server/emotes.json",
       "backend/pitch-server/cloudflare.config.ts",
+      "backend/pitch-server/version-sources.json", // follows VERSION (tools/pitch-version.mjs)
       "src/ui/art-list.json",
       "tools/art/art.json",
       "docs/art/contact-sheet.png", // generated alongside the badge icons by npm run art

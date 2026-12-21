@@ -2,7 +2,7 @@
 // each request and hands it on; the pitches themselves are PitchDO, the open games list
 // LobbyDO.
 //
-//   GET /health                  "ok <VERSION>"
+//   GET /health                  "ok <VERSION>", the commit in X-Pitch-Commit
 //   GET /ws?pitch=<code>         WebSocket upgrade, to the pitch's PitchDO by name
 //   GET /open                    the open games list (JSON, CORS for the site origins)
 //   GET /live                    every pitch with someone on it, for the api alone (signed
@@ -198,7 +198,12 @@ async function route(request, env) {
   switch (url.pathname) {
     case "/health":
       if (url.searchParams.get("emotes") === "1") return Response.json(emotes);
-      return text(`ok ${env.VERSION ?? "0"}`);
+      // the body stays exactly "ok <VERSION>": publish-pitch, ./tw status and otto-ops
+      // compare it whole. Which commit was published rides in a header (README.md
+      // "Operate").
+      return text(`ok ${env.VERSION ?? "0"}`, 200, {
+        "X-Pitch-Commit": env.COMMIT || "unknown",
+      });
     case "/ws":
       return socket(request, url, env, origin, allowed);
     case "/open":

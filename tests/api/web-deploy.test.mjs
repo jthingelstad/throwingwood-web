@@ -179,3 +179,51 @@ test("web api package: index.js and package.json, the same bytes each time, name
   assert.ok(text.includes("index.js"));
   assert.ok(text.includes("package.json"));
 });
+
+test("the deploy waits until both hosts answer the new build on /api/health", async () => {
+  const { checkApiHealth } = await import("../../tools/web-api-deploy.mjs");
+  const expected = { commit: "a".repeat(40), bundle: "b".repeat(64) };
+  const hosts = ["throwingwood.com", "play.throwingwood.com"];
+  let calls = 0;
+  const answers = (old) => async (url) => {
+    calls++;
+    const body = old(url)
+      ? { ok: true, commit: "0".repeat(40), bundle: "1".repeat(64) }
+      : { ok: true, ...expected };
+    return { ok: true, status: 200, json: async () => body };
+  };
+  // the play host lags one try behind, then both agree
+  let round = 0;
+  const seen = await checkApiHealth({
+    hosts,
+    expected,
+    everyMs: 0,
+    fetch: answers((url) => url.includes("play.") && round++ < 1),
+  });
+  assert.deepEqual(seen, {
+    "throwingwood.com": expected,
+    "play.throwingwood.com": expected,
+  });
+  assert.equal(calls, 4);
+  // an old build, a failure or an error throughout: refused after its tries
+  await assert.rejects(
+    checkApiHealth({
+      hosts,
+      expected,
+      everyMs: 0,
+      tries: 2,
+      fetch: answers(() => true),
+    }),
+    /does not answer/,
+  );
+  await assert.rejects(
+    checkApiHealth({
+      hosts,
+      expected,
+      everyMs: 0,
+      tries: 2,
+      fetch: async () => ({ ok: false, status: 403 }),
+    }),
+    /"status":403/,
+  );
+});

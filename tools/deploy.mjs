@@ -41,7 +41,7 @@ import {
 } from "./delivery-plan.mjs";
 import { LambdaWebClient } from "@aws-sdk/client-lambda-web";
 import { bundleApi, bundleWebApi } from "./api-bundle.mjs";
-import { deployWebApi } from "./web-api-deploy.mjs";
+import { checkApiHealth, deployWebApi } from "./web-api-deploy.mjs";
 import { deliveries as emoteDeliveries, refuseUnpublished } from "./emotes.mjs";
 import { bundlePages } from "./pages-bundle.mjs";
 
@@ -197,9 +197,10 @@ const apiFunctions = config.pitchesStack
       Boolean,
     )
   : [];
+const apiBundle = apiFunctions.length ? await bundleApi() : null;
 if (apiFunctions.length) {
   const lambda = new LambdaClient(settings);
-  const bundle = await bundleApi();
+  const bundle = apiBundle;
   let uploadedCode = false;
   for (const name of apiFunctions) {
     const live = await lambda.send(
@@ -238,11 +239,15 @@ if (apiFunctions.length) {
 
 // The site api's Web Function (throwing-wood-web-api), once the pitches stack runs it:
 // a new revision of the new package, the endpoint moved to it (tools/web-api-deploy.mjs).
-if (config.pitchesStack && config.pitches?.webFunctionName) {
+const webBundle =
+  config.pitchesStack && config.pitches?.webFunctionName
+    ? await bundleWebApi()
+    : null;
+if (webBundle) {
   const name = config.pitches.webFunctionName;
   api[name] = await deployWebApi({
     client: new LambdaWebClient(settings),
-    bundle: await bundleWebApi(),
+    bundle: webBundle,
     functionName: name,
     codeBucket: config.codeBucket,
     putCode: (key, zip) =>
@@ -254,6 +259,20 @@ if (config.pitchesStack && config.pitches?.webFunctionName) {
           ContentType: "application/zip",
         }),
       ),
+  });
+}
+
+// Which api answers /api/* now, asked through both hosts (API.md "GET /api/health"):
+// the Web Function's bundle where the site sends /api/* to it, else the site function's.
+const answering = config.apiWebFunction ? webBundle : apiBundle;
+if (answering) {
+  const hosts = [
+    new URL(config.productionUrl).host,
+    ...(config.playHost ? ["play.throwingwood.com"] : []),
+  ];
+  api.health = await checkApiHealth({
+    hosts,
+    expected: { commit: answering.commit, bundle: answering.codeHash },
   });
 }
 

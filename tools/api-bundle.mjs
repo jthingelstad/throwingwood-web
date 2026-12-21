@@ -22,6 +22,7 @@
 //
 //   node tools/api-bundle.mjs web   write build/api-web.zip and print its key
 import { build } from "esbuild";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -83,8 +84,55 @@ export function zipOne(name, data) {
   return Buffer.concat([local, nameBytes, stored, central, nameBytes, end]);
 }
 
-export async function bundleApi() {
+// The newest commit that changed any of `files` (and package-lock.json, which pins
+// what node_modules gave the bundle), "+dirty" when one of them differs from it, or
+// null where git cannot say: outside a repository or in a shallow clone, whose oldest
+// commit would claim every file. The api answers it on GET /api/health
+// (backend/api/build.mjs). Two builds of the same code on main agree, so a merge that
+// leaves the api alone leaves its bundle alone.
+export function sourceCommit(files, git = gitCommand) {
+  const paths = [
+    ...new Set([
+      ...files.filter((f) => !f.includes("node_modules/")),
+      "package-lock.json",
+    ]),
+  ].sort();
+  try {
+    if (git("rev-parse", "--is-shallow-repository") !== "false") return null;
+    const commit = git("log", "-1", "--format=%H", "--", ...paths);
+    if (!/^[0-9a-f]{40}$/.test(commit)) return null;
+    const dirty = git("status", "--porcelain", "--", ...paths);
+    return dirty ? `${commit}+dirty` : commit;
+  } catch {
+    return null;
+  }
+}
+function gitCommand(...args) {
+  return execFileSync("git", args, {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  }).trim();
+}
+
+// esbuild twice: once to learn what the bundle is made from, then with its commit.
+async function bundled(options) {
+  const first = await build({ ...options, metafile: true, write: false });
+  const commit = sourceCommit(Object.keys(first.metafile.inputs));
   const result = await build({
+    ...options,
+    write: false,
+    define: { __API_COMMIT__: JSON.stringify(commit) },
+  });
+  const code = Buffer.from(result.outputFiles[0].contents);
+  return {
+    code,
+    commit,
+    codeHash: createHash("sha256").update(code).digest("hex"),
+  };
+}
+
+export async function bundleApi() {
+  const { code, commit, codeHash } = await bundled({
     entryPoints: [API_ENTRY],
     bundle: true,
     platform: "node",
@@ -93,22 +141,23 @@ export async function bundleApi() {
     external: ["@aws-sdk/*"],
     minify: false,
     legalComments: "none",
-    write: false,
     logLevel: "silent",
   });
-  const code = Buffer.from(result.outputFiles[0].contents);
   const zip = zipOne("index.mjs", code);
   const hex = createHash("sha256").update(zip).digest("hex");
   return {
     zip,
     key: `api/${hex}.zip`,
     codeSha256: createHash("sha256").update(zip).digest("base64"),
+    commit,
+    codeHash,
   };
 }
 
-// The Web Function's package: { zip, key }, the key api-web/<content hash>.zip.
+// The Web Function's package: { zip, key, commit, codeHash }, the key
+// api-web/<content hash>.zip.
 export async function bundleWebApi() {
-  const result = await build({
+  const { code, commit, codeHash } = await bundled({
     entryPoints: [WEB_API_ENTRY],
     bundle: true,
     platform: "node",
@@ -116,7 +165,6 @@ export async function bundleWebApi() {
     target: "node24",
     minify: false,
     legalComments: "none",
-    write: false,
     logLevel: "silent",
     // the SDK's CommonJS parts ask for require
     banner: {
@@ -124,10 +172,15 @@ export async function bundleWebApi() {
     },
   });
   const entries = [
-    { name: "index.js", data: Buffer.from(result.outputFiles[0].contents) },
+    { name: "index.js", data: code },
     { name: "package.json", data: Buffer.from('{"type":"module"}\n') },
   ];
-  return { zip: zipFiles(entries), key: `api-web/${contentHash(entries)}.zip` };
+  return {
+    zip: zipFiles(entries),
+    key: `api-web/${contentHash(entries)}.zip`,
+    commit,
+    codeHash,
+  };
 }
 
 if (
@@ -138,13 +191,13 @@ if (
   await fs.mkdir("build", { recursive: true });
   await fs.writeFile("build/api-web.zip", bundle.zip);
   console.log(
-    `build/api-web.zip ${bundle.zip.length} bytes, key ${bundle.key}`,
+    `build/api-web.zip ${bundle.zip.length} bytes, key ${bundle.key}, commit ${bundle.commit}, code ${bundle.codeHash}`,
   );
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const bundle = await bundleApi();
   await fs.mkdir("build", { recursive: true });
   await fs.writeFile("build/api.zip", bundle.zip);
   console.log(
-    `build/api.zip ${bundle.zip.length} bytes, key ${bundle.key}, CodeSha256 ${bundle.codeSha256}`,
+    `build/api.zip ${bundle.zip.length} bytes, key ${bundle.key}, CodeSha256 ${bundle.codeSha256}, commit ${bundle.commit}, code ${bundle.codeHash}`,
   );
 }
