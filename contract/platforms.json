@@ -21,6 +21,7 @@
   "references": {
     "backend/api/API.md": "7a64def151bf1777c02f0467ca07120ad60c4d6125c30b48c6f6ebf68bbe5a2d",
     "backend/pitch-server/PROTOCOL.md": "c0f87d73a09764a1585e1dd5e3e23b1c0e81f30ee383e0ef82c3ce06a85aeeb7",
+    "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
     "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",
     "tests/fixtures/solo-3.3-seed22.json": "16e6403c50b60b2a023c8cf0c83f2ca4f72e4d1185b448288b2656e15bc76219"
@@ -230,6 +231,59 @@
         }
       },
       "enabled": {}
+    },
+    {
+      "file": {
+        "schema": 1,
+        "social": {
+          "accounts": true,
+          "appleSignIn": true,
+          "appleLink": true,
+          "appleWeb": false,
+          "accountRecovery": false,
+          "steamPair": false
+        }
+      },
+      "enabled": {
+        "accounts": true,
+        "appleSignIn": true,
+        "appleLink": true
+      }
+    },
+    {
+      "file": {
+        "schema": 1,
+        "social": {
+          "accounts": true,
+          "appleSignIn": true,
+          "appleLink": false,
+          "appleWeb": true,
+          "accountRecovery": false,
+          "steamPair": false
+        }
+      },
+      "enabled": {
+        "accounts": true,
+        "appleWeb": true,
+        "appleSignIn": true
+      }
+    },
+    {
+      "file": {
+        "schema": 1,
+        "social": {
+          "accounts": true,
+          "badges": true,
+          "chips": false,
+          "accountRecovery": true,
+          "steamPair": false
+        }
+      },
+      "enabled": {
+        "accounts": true,
+        "badges": true,
+        "accountRecovery": true
+      }
     }
   ]
 }

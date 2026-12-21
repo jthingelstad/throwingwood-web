@@ -30,6 +30,14 @@ modules, so each client can test its copy against them.
 The same write and check commands produce `contract/platforms.json`. It records
 controller actions, rollout examples (including malformed settings), the words
 digest, hashes of all conformance fixtures and the API, protocol, saved-game and
-replay references. Review the changed examples when a hash moves. Only the
-words and conformance files are copied by client syncs. A matching hash proves
-identical data. Each client still needs behavioral tests.
+replay references. Review the changed examples when a hash moves. The switch examples keep the file’s
+values. The browser applies its own Apple gate when reading them.
+
+Both native clients also test a copy of `tests/fixtures/pitch-transition.json`.
+It contains the first two throws of golden match m01 on each supported minor.
+When the supported pair changes, use the reference engine to record those
+actions at 60 Hz and compare each hash with the tagged corpus. Keep the
+initial setup, next side and turn with the actions. Sync the file to the
+Apple pitch test fixtures and Kotlin desktop test resources. The workstream
+compares the copies. Transport tests exercise disconnect and watcher behavior
+separately from the shared engine checks.
