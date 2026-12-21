@@ -1451,6 +1451,29 @@ async function story(w) {
     200,
   );
   await ex(
+    "report-error-ipad",
+    "An error report from the Apple app on an iPad: its client is the app (ios), its os the device (ipados; mac from the Mac app, tvos from an Apple TV).",
+    POST(
+      "/report",
+      {
+        r: {
+          kind: "error",
+          source: "error",
+          message: "Fatal error: Index out of range",
+          stack: "KubbRenderer/PitchView.swift:212",
+          version: "3.3.0",
+          build: "990",
+          engine: "3.3.0",
+          client: "ios",
+          mode: "pitch",
+          os: "ipados",
+        },
+      },
+      { origin: false },
+    ),
+    200,
+  );
+  await ex(
     "report-error-steam-browser",
     "Refused: an app's error report carries no browser.",
     POST(

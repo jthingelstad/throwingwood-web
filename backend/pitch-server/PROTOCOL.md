@@ -708,7 +708,10 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
 - `key`: the key the pitch gave this member on its first join (section 3a). Left out on
   that first join; a member is joined only with it.
 - `c`: server 39, the app this member plays from, a client tag as an action's (`web`,
-  `ios`, `android`, `tvos`, `visionos`). Kept with the member for the counts of the
+  `ios`, `android`, `tvos`, `visionos`, `steam`). The Apple app names its device here
+  (2026-12-21): `ios` an iPhone, `ipados` an iPad, `mac` the Mac app, `tvos` an Apple
+  TV; a build from before says `ios` on all three of iPhone, iPad and Mac. Any tag is
+  taken; the api counts these by front (backend/api/API.md "Logs"). Kept with the member for the counts of the
   `start` and `keep` pushes (section 10 "Pushes", `apps` and `watching`) and nothing
   else: never in a frame. Every join sets it again; a value that is not a tag is
   dropped, never refused, and a join without one leaves the member with none.
@@ -850,8 +853,9 @@ such a pitch and plays it on 1.13 as ever, and offers no Kid itself (docs/MULTIP
   engine. The snapshot and message size limits apply to the bytes sent.
 - `over`: true on the action that ends the match. The pitch then takes no more actions
   for it and reports the kept replay.
-- `c`: optional client tag (`web`, `ios`, `android`), kept in the record, and counted for
-  a member whose join said no `c` (section 10 "Pushes", `apps`).
+- `c`: optional client tag (`web`, `ios`, `android`; from the Apple app `ipados`, `mac`
+  or `tvos` as on its join), kept in the record, and counted for a member whose join
+  said no `c` (section 10 "Pushes", `apps`).
 
 Decided in this order:
 

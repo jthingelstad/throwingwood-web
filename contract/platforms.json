@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "4cb530927801a5eea71bd2fb6f3fd240cf39df112d4d30882eaebb92a0202636",
+  "words": "519ec929af711285bcad7f4beb068a96e839cb1dc40616ae4cd0d8bb19dd13da",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -19,9 +19,9 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "17bbb275b9c248e5341aa140abf09a3c5ebbc70fac5baf20885c0060ed82a2eb",
-    "backend/pitch-server/PROTOCOL.md": "f431d5f6eeda4cd28396cf241c9867c11b0053db41ffccbe523d172b06b5a07d",
-    "contract/api-exchanges.json": "aa1b56eb8e3e42a5a8a9ecc794e0d4cbb9725244d2b9fdfecaef7882f8993f5c",
+    "backend/api/API.md": "4638d08b374ae7ff89affeb7960ae1eedb2e71c8a4a54cfd1a8b27d4e4ae93f0",
+    "backend/pitch-server/PROTOCOL.md": "b2f3f1a9fc4ca27e1a2a9673af81e75e919377809e790a0e6bb8038020b5e0dd",
+    "contract/api-exchanges.json": "b3a5a5ac06f6a29375d8677c33b37b376250249668ff5986d410ea28870c8937",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
     "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",

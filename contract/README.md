@@ -33,7 +33,9 @@ modules, so each client can test its copy against them.
     `Steam Linux x64`).
   - `api`: the names the api takes, a device's `platform` (API.md "Devices") and the
     `front` its product lines and error reports name (anything else is `other`). A
-    Steam build's front is `steam`, whatever its OS and CPU.
+    Steam build's front is `steam`, whatever its OS and CPU. The Apple app's pitch
+    member `c` names its device (`ios` an iPhone, `ipados` an iPad, `mac` the Mac,
+    `tvos` an Apple TV), and so does its error report's `os`; its `client` stays the app.
   - `numbers`: the timings both native clients must share, as the web's own tunes: the
     aim on the wire (`aim`: samples a second, how far behind a watcher draws, how long
     an action waits for its aim, a silent sender), the socket (`pitch`: keep-alive,

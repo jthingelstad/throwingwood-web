@@ -3307,6 +3307,39 @@
       }
     },
     {
+      "id": "report-error-ipad",
+      "route": "POST /report",
+      "about": "An error report from the Apple app on an iPad: its client is the app (ios), its os the device (ipados; mac from the Mac app, tvos from an Apple TV).",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "error",
+            "source": "error",
+            "message": "Fatal error: Index out of range",
+            "stack": "KubbRenderer/PitchView.swift:212",
+            "version": "3.3.0",
+            "build": "990",
+            "engine": "3.3.0",
+            "client": "ios",
+            "mode": "pitch",
+            "os": "ipados"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
       "id": "report-error-steam-browser",
       "route": "POST /report",
       "about": "Refused: an app's error report carries no browser.",
@@ -3955,8 +3988,8 @@
         "status": 201,
         "headers": {},
         "body": {
-          "code": "A8TAQTWE",
-          "poll": "YgR5yNPH15ywsaLxT9_80qR1IKTgO9MopuQ1ZEqNHH4",
+          "code": "EVNFTV2R",
+          "poll": "sLGi8U_f_NKkdSCk4DvTKKbkNWRKjRx-dwMLnbeqoMc",
           "expires": 1797876660000,
           "every": 5
         }
@@ -3973,8 +4006,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "A8TAQTWE",
-          "poll": "YgR5yNPH15ywsaLxT9_80qR1IKTgO9MopuQ1ZEqNHH4"
+          "code": "EVNFTV2R",
+          "poll": "sLGi8U_f_NKkdSCk4DvTKKbkNWRKjRx-dwMLnbeqoMc"
         }
       },
       "response": {
@@ -4023,7 +4056,7 @@
           "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
         },
         "body": {
-          "code": "A8TAQTWE"
+          "code": "EVNFTV2R"
         }
       },
       "response": {
@@ -4045,14 +4078,14 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "A8TAQTWE",
-          "poll": "YgR5yNPH15ywsaLxT9_80qR1IKTgO9MopuQ1ZEqNHH4"
+          "code": "EVNFTV2R",
+          "poll": "sLGi8U_f_NKkdSCk4DvTKKbkNWRKjRx-dwMLnbeqoMc"
         }
       },
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.dwMLnbeqoMf-kKscRjLvxd8Z4GqVGfz0ZBvBRnjPmhk; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8._pCrHEYy78XfGeBqlRn89GQbwUZ4z5oZWKHKyCJFBk0; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
@@ -4088,8 +4121,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "A8TAQTWE",
-          "poll": "YgR5yNPH15ywsaLxT9_80qR1IKTgO9MopuQ1ZEqNHH4"
+          "code": "EVNFTV2R",
+          "poll": "sLGi8U_f_NKkdSCk4DvTKKbkNWRKjRx-dwMLnbeqoMc"
         }
       },
       "response": {
@@ -4137,14 +4170,14 @@
         },
         "body": {
           "email": "anna@example.test",
-          "code": "282529",
+          "code": "029424",
           "intent": "existing"
         }
       },
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
@@ -4203,7 +4236,7 @@
         "path": "/api/account/steam/link",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
           "ticket": "aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01",
@@ -4235,7 +4268,7 @@
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.mJmK7zw4sMSmzYDwGC5TWXhKpumaaM6Up6AFkXgOquw; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.ps2A8BguU1l4SqbpmmjOlKegBZF4Dqrs5GDZm3OZWbk; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
@@ -4351,8 +4384,8 @@
         "status": 201,
         "headers": {},
         "body": {
-          "code": "STEAM-NACF-JSYK",
-          "poll": "WdExGv1c4AFUqohAfI8dyDl3-h2ek1bLUHKbVGJKeHA",
+          "code": "STEAM-Y8TX-KVXH",
+          "poll": "VKqIQHyPHcg5d_odnpNWy1Bym1RiSnhwTLJJol_kmdE",
           "expires": 1797876660000,
           "every": 5
         }
@@ -4392,8 +4425,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-NACF-JSYK",
-          "poll": "WdExGv1c4AFUqohAfI8dyDl3-h2ek1bLUHKbVGJKeHA"
+          "code": "STEAM-Y8TX-KVXH",
+          "poll": "VKqIQHyPHcg5d_odnpNWy1Bym1RiSnhwTLJJol_kmdE"
         }
       },
       "response": {
@@ -4440,14 +4473,14 @@
         },
         "body": {
           "email": "bruno@example.test",
-          "code": "939890",
+          "code": "271379",
           "intent": "existing"
         }
       },
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
@@ -4475,7 +4508,7 @@
         "path": "/api/account/steam/pair/approve",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         },
         "body": {
           "account": "JykrxF6KDlm36Usz",
@@ -4500,11 +4533,11 @@
         "path": "/api/account/steam/pair/approve",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         },
         "body": {
           "account": "JykrxF6KDlm36Usz",
-          "code": "STEAM-NACF-JSYK"
+          "code": "STEAM-Y8TX-KVXH"
         }
       },
       "response": {
@@ -4527,8 +4560,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-NACF-JSYK",
-          "poll": "WdExGv1c4AFUqohAfI8dyDl3-h2ek1bLUHKbVGJKeHA"
+          "code": "STEAM-Y8TX-KVXH",
+          "poll": "VKqIQHyPHcg5d_odnpNWy1Bym1RiSnhwTLJJol_kmdE"
         }
       },
       "response": {
@@ -4551,8 +4584,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-NACF-JSYK",
-          "poll": "WdExGv1c4AFUqohAfI8dyDl3-h2ek1bLUHKbVGJKeHA",
+          "code": "STEAM-Y8TX-KVXH",
+          "poll": "VKqIQHyPHcg5d_odnpNWy1Bym1RiSnhwTLJJol_kmdE",
           "confirm": "#ZZZZZZZZ",
           "ticket": "bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03"
         }
@@ -4577,8 +4610,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-NACF-JSYK",
-          "poll": "WdExGv1c4AFUqohAfI8dyDl3-h2ek1bLUHKbVGJKeHA",
+          "code": "STEAM-Y8TX-KVXH",
+          "poll": "VKqIQHyPHcg5d_odnpNWy1Bym1RiSnhwTLJJol_kmdE",
           "confirm": "#KAQMW5SD",
           "ticket": "bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04"
         }
@@ -4609,8 +4642,8 @@
         "status": 201,
         "headers": {},
         "body": {
-          "code": "STEAM-3VHM-RR8H",
-          "poll": "TWOVtnq177akxeT8bQlwQfffrYSrcuEvaMATEBHFQ2U",
+          "code": "STEAM-NXPF-ZQQP",
+          "poll": "pMXk_G0JcEH3362Eq3LhL2jAExARxUNlElONOdOpehY",
           "expires": 1797876660000,
           "every": 5
         }
@@ -4627,8 +4660,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-3VHM-RR8H",
-          "poll": "TWOVtnq177akxeT8bQlwQfffrYSrcuEvaMATEBHFQ2U"
+          "code": "STEAM-NXPF-ZQQP",
+          "poll": "pMXk_G0JcEH3362Eq3LhL2jAExARxUNlElONOdOpehY"
         }
       },
       "response": {
@@ -4650,8 +4683,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "code": "STEAM-3VHM-RR8H",
-          "poll": "TWOVtnq177akxeT8bQlwQfffrYSrcuEvaMATEBHFQ2U"
+          "code": "STEAM-NXPF-ZQQP",
+          "poll": "pMXk_G0JcEH3362Eq3LhL2jAExARxUNlElONOdOpehY"
         }
       },
       "response": {
@@ -4681,9 +4714,9 @@
         "status": 200,
         "headers": {},
         "body": {
-          "state": "ElONOdOpehYt00L2ChXI8UXpErOUPOinmkkAMH5yBgA",
-          "verifier": "ec6NEL90MW0FSrEnsetanRcnO7v0r52JQz7bzvM4VcE",
-          "nonce": "OQadSXRoYbJSTJ-czdK07ub-T9MGe1fnqY5V416Z0LM",
+          "state": "LdNC9goVyPFF6RKzlDzop5pJADB-cgYAec6NEL90MW0",
+          "verifier": "BUqxJ7HrWp0XJzu79K-diUM-287zOFXBOQadSXRoYbI",
+          "nonce": "UkyfnM3StO7m_k_TBntX56mOVeNemdCzME0EQSoZTL4",
           "expires": 1797876360000,
           "audience": "com.example.throwingwood"
         }
@@ -4726,8 +4759,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "state": "ElONOdOpehYt00L2ChXI8UXpErOUPOinmkkAMH5yBgA",
-          "verifier": "ec6NEL90MW0FSrEnsetanRcnO7v0r52JQz7bzvM4VcE",
+          "state": "LdNC9goVyPFF6RKzlDzop5pJADB-cgYAec6NEL90MW0",
+          "verifier": "BUqxJ7HrWp0XJzu79K-diUM-287zOFXBOQadSXRoYbI",
           "identityToken": "apple-dora",
           "code": "apple-code-1"
         }
@@ -4752,19 +4785,19 @@
           "content-type": "application/json"
         },
         "body": {
-          "state": "ElONOdOpehYt00L2ChXI8UXpErOUPOinmkkAMH5yBgA",
-          "verifier": "ec6NEL90MW0FSrEnsetanRcnO7v0r52JQz7bzvM4VcE"
+          "state": "LdNC9goVyPFF6RKzlDzop5pJADB-cgYAec6NEL90MW0",
+          "verifier": "BUqxJ7HrWp0XJzu79K-diUM-287zOFXBOQadSXRoYbI"
         }
       },
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.UBO7Z_oeFC3cXOBQGf95SBVs7bsOHbPwAcKmzNqvW_k; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.3FzgUBn_eUgVbO27Dh2z8AHCpszar1v5_JVWkC6kHXQ; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
-            "id": "ME0EQSoZTL5ZNFak",
-            "tag": "#AGYJTYG7",
+            "id": "WTRWpABvnaj0BTyh",
+            "tag": "#SA4ZHZQ7",
             "email": "dora@example.test",
             "linked": [
               "apple"
@@ -4795,9 +4828,9 @@
         "status": 200,
         "headers": {},
         "body": {
-          "state": "_JVWkC6kHXQ13BdTIquCvSfS6ohLE4LEK9EM7CTxOJI",
-          "verifier": "mx4NOecaAmdaaTSebckEVijSsyxFm6NSBNQoltN2x9c",
-          "nonce": "AMaL5jviSZ0OtDuaqtEYLp_diG5WXL_P-0eYaIIx7CU",
+          "state": "NdwXUyKrgr0n0uqISxOCxCvRDOwk8TiSmx4NOecaAmc",
+          "verifier": "Wmk0nm3JBFYo0rMsRZujUgTUKJbTdsfXAMaL5jviSZ0",
+          "nonce": "DrQ7mqrRGC6f3YhuVly_z_tHmGiCMewls9fDt0OmY3E",
           "expires": 1797876360000,
           "audience": "com.example.throwingwood"
         }
@@ -4814,8 +4847,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "state": "_JVWkC6kHXQ13BdTIquCvSfS6ohLE4LEK9EM7CTxOJI",
-          "verifier": "mx4NOecaAmdaaTSebckEVijSsyxFm6NSBNQoltN2x9c",
+          "state": "NdwXUyKrgr0n0uqISxOCxCvRDOwk8TiSmx4NOecaAmc",
+          "verifier": "Wmk0nm3JBFYo0rMsRZujUgTUKJbTdsfXAMaL5jviSZ0",
           "identityToken": "apple-dora",
           "code": "apple-code-2"
         }
@@ -4823,12 +4856,12 @@
       "response": {
         "status": 200,
         "headers": {
-          "set-cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.s9fDt0OmY3H0h_XetcL2ke3OwcOiPxe-1MdiJX4fjcY; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+          "set-cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.9If13rXC9pHtzsHDoj8XvtTHYiV-H43GexuftAEtrxU; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
         },
         "body": {
           "account": {
-            "id": "ME0EQSoZTL5ZNFak",
-            "tag": "#AGYJTYG7",
+            "id": "WTRWpABvnaj0BTyh",
+            "tag": "#SA4ZHZQ7",
             "email": "dora@example.test",
             "linked": [
               "apple"
@@ -4850,7 +4883,7 @@
         "path": "/api/account/apple/challenge",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
           "intent": "link",
@@ -4861,9 +4894,9 @@
         "status": 200,
         "headers": {},
         "body": {
-          "state": "exuftAEtrxXC6blBuiW3yFExEIq1WJ_6DeoRXkW2Nr0",
-          "verifier": "rki76d59aiHtt8Mlnq5X6JM6G50Z2-KS5Re4DYdCVXE",
-          "nonce": "sHyizRH487PdbXO-DrTkuGLIczJYR1GHsI8V_6ZPFvg",
+          "state": "wum5Qbolt8hRMRCKtVif-g3qEV5Ftja9rki76d59aiE",
+          "verifier": "7bfDJZ6uV-iTOhudGdvikuUXuA2HQlVxsHyizRH487M",
+          "nonce": "3W1zvg605LhiyHMyWEdRh7CPFf-mTxb4uhldbobpmx4",
           "expires": 1797876360000,
           "audience": "com.example.throwingwood"
         }
@@ -4878,11 +4911,11 @@
         "path": "/api/account/apple/verify",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
-          "state": "exuftAEtrxXC6blBuiW3yFExEIq1WJ_6DeoRXkW2Nr0",
-          "verifier": "rki76d59aiHtt8Mlnq5X6JM6G50Z2-KS5Re4DYdCVXE",
+          "state": "wum5Qbolt8hRMRCKtVif-g3qEV5Ftja9rki76d59aiE",
+          "verifier": "7bfDJZ6uV-iTOhudGdvikuUXuA2HQlVxsHyizRH487M",
           "identityToken": "apple-anna",
           "code": "apple-code-3"
         }
@@ -4905,11 +4938,11 @@
         "path": "/api/account/apple/link",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
-          "state": "exuftAEtrxXC6blBuiW3yFExEIq1WJ_6DeoRXkW2Nr0",
-          "verifier": "rki76d59aiHtt8Mlnq5X6JM6G50Z2-KS5Re4DYdCVXE",
+          "state": "wum5Qbolt8hRMRCKtVif-g3qEV5Ftja9rki76d59aiE",
+          "verifier": "7bfDJZ6uV-iTOhudGdvikuUXuA2HQlVxsHyizRH487M",
           "account": "JykrxF6KDlm36Usz"
         }
       },
@@ -4931,11 +4964,11 @@
         "path": "/api/account/apple/link",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
-          "state": "exuftAEtrxXC6blBuiW3yFExEIq1WJ_6DeoRXkW2Nr0",
-          "verifier": "rki76d59aiHtt8Mlnq5X6JM6G50Z2-KS5Re4DYdCVXE",
+          "state": "wum5Qbolt8hRMRCKtVif-g3qEV5Ftja9rki76d59aiE",
+          "verifier": "7bfDJZ6uV-iTOhudGdvikuUXuA2HQlVxsHyizRH487M",
           "account": "TAWReTBLC7J_w6H8"
         }
       },
@@ -4965,9 +4998,9 @@
         "status": 200,
         "headers": {},
         "body": {
-          "state": "8RfEw82aXl6xfe5FShFiH4s2N-WRhSoh3W74qYNzwCA",
-          "verifier": "JTmh-zGq404frkP6zF160OuVwGB5A1FWmkgnjYF2uK4",
-          "nonce": "B20_s-jSAu94H5pNnh_RMC_DZVvGpSQS6f1NBKxCBoY",
+          "state": "sX3uRUoRYh-LNjflkYUqId1u-KmDc8AgJTmh-zGq404",
+          "verifier": "H65D-sxdetDrlcBgeQNRVppIJ42BdriuB20_s-jSAu8",
+          "nonce": "eB-aTZ4f0TAvw2VbxqUkEun9TQSsQgaGZL5G_xaMvh4",
           "expires": 1797876360000,
           "audience": "com.example.throwingwood"
         }
@@ -4984,8 +5017,8 @@
           "content-type": "application/json"
         },
         "body": {
-          "state": "8RfEw82aXl6xfe5FShFiH4s2N-WRhSoh3W74qYNzwCA",
-          "verifier": "JTmh-zGq404frkP6zF160OuVwGB5A1FWmkgnjYF2uK4"
+          "state": "sX3uRUoRYh-LNjflkYUqId1u-KmDc8AgJTmh-zGq404",
+          "verifier": "H65D-sxdetDrlcBgeQNRVppIJ42BdriuB20_s-jSAu8"
         }
       },
       "response": {
@@ -5024,10 +5057,10 @@
         "path": "/api/account/recovery/start",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.s9fDt0OmY3H0h_XetcL2ke3OwcOiPxe-1MdiJX4fjcY"
+          "cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.9If13rXC9pHtzsHDoj8XvtTHYiV-H43GexuftAEtrxU"
         },
         "body": {
-          "account": "ME0EQSoZTL5ZNFak",
+          "account": "WTRWpABvnaj0BTyh",
           "email": "dora.backup@example.test"
         }
       },
@@ -5048,10 +5081,10 @@
         "path": "/api/account/recovery/verify",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.s9fDt0OmY3H0h_XetcL2ke3OwcOiPxe-1MdiJX4fjcY"
+          "cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.9If13rXC9pHtzsHDoj8XvtTHYiV-H43GexuftAEtrxU"
         },
         "body": {
-          "account": "ME0EQSoZTL5ZNFak",
+          "account": "WTRWpABvnaj0BTyh",
           "email": "dora.backup@example.test",
           "code": "000000"
         }
@@ -5074,12 +5107,12 @@
         "path": "/api/account/recovery/verify",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.s9fDt0OmY3H0h_XetcL2ke3OwcOiPxe-1MdiJX4fjcY"
+          "cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.9If13rXC9pHtzsHDoj8XvtTHYiV-H43GexuftAEtrxU"
         },
         "body": {
-          "account": "ME0EQSoZTL5ZNFak",
+          "account": "WTRWpABvnaj0BTyh",
           "email": "dora.backup@example.test",
-          "code": "686412"
+          "code": "985325"
         }
       },
       "response": {
@@ -5087,8 +5120,8 @@
         "headers": {},
         "body": {
           "account": {
-            "id": "ME0EQSoZTL5ZNFak",
-            "tag": "#AGYJTYG7",
+            "id": "WTRWpABvnaj0BTyh",
+            "tag": "#SA4ZHZQ7",
             "email": "dora@example.test",
             "linked": [
               "apple"
@@ -5112,7 +5145,7 @@
           "content-type": "application/json"
         },
         "body": {
-          "account": "ME0EQSoZTL5ZNFak",
+          "account": "WTRWpABvnaj0BTyh",
           "email": "dora.backup@example.test"
         }
       },
@@ -5136,7 +5169,7 @@
         "path": "/api/account/disconnect/check",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
           "account": "TAWReTBLC7J_w6H8",
@@ -5160,10 +5193,10 @@
         "path": "/api/account/disconnect/check",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=ME0EQSoZTL5ZNFak.s9fDt0OmY3H0h_XetcL2ke3OwcOiPxe-1MdiJX4fjcY"
+          "cookie": "__Host-tw_session=WTRWpABvnaj0BTyh.9If13rXC9pHtzsHDoj8XvtTHYiV-H43GexuftAEtrxU"
         },
         "body": {
-          "account": "ME0EQSoZTL5ZNFak",
+          "account": "WTRWpABvnaj0BTyh",
           "method": "apple"
         }
       },
@@ -5185,7 +5218,7 @@
         "path": "/api/account/disconnect",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
           "account": "TAWReTBLC7J_w6H8",
@@ -5229,7 +5262,7 @@
         "path": "/api/account/disconnect",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         },
         "body": {
           "account": "TAWReTBLC7J_w6H8",
@@ -5253,7 +5286,7 @@
         "method": "DELETE",
         "path": "/api/account/watch/xwbj934egw2g",
         "headers": {
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         }
       },
       "response": {
@@ -5269,7 +5302,7 @@
         "method": "DELETE",
         "path": "/api/account/watch/nope",
         "headers": {
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         }
       },
       "response": {
@@ -5290,7 +5323,7 @@
         "path": "/api/account/device",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         },
         "body": {
           "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -5333,7 +5366,7 @@
         "method": "DELETE",
         "path": "/api/pitch/xwbj934egw2g",
         "headers": {
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         }
       },
       "response": {
@@ -5371,7 +5404,7 @@
         "path": "/api/pitch/xwbj934egw2g/open-again",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         },
         "body": {}
       },
@@ -5821,7 +5854,7 @@
         "path": "/api/account/signout",
         "headers": {
           "content-type": "application/json",
-          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.rk6vsN0kpdNmbouLbGo91buHmq1ORabWU1tW9FOb6RA"
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.Zm6Li2xqPdW7h5qtTkWm1lNbVvRTm-kQv5irPYgf8Rk"
         },
         "body": {
           "everywhere": true
@@ -5864,7 +5897,7 @@
         "method": "POST",
         "path": "/api/account/signout",
         "headers": {
-          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.Br_E5ahKzXCxqPF0maDSNIH2NvIPx2f4Zi6Rd5eZyBo"
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.sajxdJmg0jSB9jbyD8dn-GYukXeXmcga3BE9csT-TeU"
         }
       },
       "response": {

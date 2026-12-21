@@ -59,9 +59,14 @@ export const ERROR_MODES = Object.freeze([
   "other",
 ]);
 // "tvos" and "visionos" only ever come from the Apple apps, and "steam" from the Steam
-// desktop builds, which send their client as their os (platformOf never says these)
+// desktop builds, which send their client as their os (platformOf never says these).
+// The Apple apps name their device in `os` (backend/api/API.md "An error report from an
+// app"): "ios" an iPhone, "ipados" an iPad, "mac" the Mac app, "tvos" an Apple TV,
+// "visionos" a Vision Pro; builds before it say their client ("ios" on all three of
+// iPhone, iPad and Mac). "ipados" comes only from the iPad app.
 export const ERROR_OSES = Object.freeze([
   "ios",
+  "ipados",
   "android",
   "mac",
   "windows",
