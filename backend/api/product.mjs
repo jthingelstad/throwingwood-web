@@ -222,7 +222,7 @@ export function productLine(action, fields = {}) {
 
 // The program that sent a request: "web", "ios", "android", "tvos", "visionos", another
 // tag ("other") or none ("unknown").
-const NAMED = ["web", "ios", "android", "tvos", "visionos"];
+const NAMED = ["web", "ios", "android", "tvos", "visionos", "steam"];
 export function frontOf(client) {
   if (client === undefined || client === null || client === "unknown")
     return "unknown";

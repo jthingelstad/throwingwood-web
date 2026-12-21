@@ -58,7 +58,8 @@ export const ERROR_MODES = Object.freeze([
   "embed",
   "other",
 ]);
-// "tvos" and "visionos" only ever come from the Apple apps (platformOf never says them)
+// "tvos" and "visionos" only ever come from the Apple apps, and "steam" from the Steam
+// desktop builds, which send their client as their os (platformOf never says these)
 export const ERROR_OSES = Object.freeze([
   "ios",
   "android",
@@ -68,6 +69,7 @@ export const ERROR_OSES = Object.freeze([
   "linux",
   "tvos",
   "visionos",
+  "steam",
   "other",
 ]);
 export const ERROR_BROWSERS = Object.freeze([
@@ -80,21 +82,23 @@ export const ERROR_BROWSERS = Object.freeze([
 ]);
 // The programs that send error reports (the owner, 2026-12-08: the apps' errors go
 // "through the existing feedback mechanism so it is one channel"): the web, and the
-// Apple apps on iPhone and iPad, Apple TV and Vision Pro (backend/api/API.md "An error
-// report from an app"). An app sends no `browser`, `installed` or `commit`; it may send
-// its `build`, the CFBundleVersion number.
+// Apple apps on iPhone and iPad, Apple TV and Vision Pro, Android and the Steam desktop
+// builds (backend/api/API.md "An error report from an app"). An app sends no `browser`,
+// `installed` or `commit`; it may send its `build`, the CFBundleVersion number.
 export const ERROR_CLIENTS = Object.freeze([
   "web",
   "ios",
   "tvos",
   "visionos",
   "android",
+  "steam",
 ]);
 export const APP_CLIENTS = Object.freeze([
   "ios",
   "tvos",
   "visionos",
   "android",
+  "steam",
 ]);
 export const WEB_ONLY_FIELDS = Object.freeze([
   "browser",

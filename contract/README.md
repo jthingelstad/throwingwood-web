@@ -33,7 +33,7 @@ modules, so each client can test its copy against them.
     `Steam Linux x64`).
   - `api`: the names the api takes, a device's `platform` (API.md "Devices") and the
     `front` its product lines and error reports name (anything else is `other`). A
-    Steam build is `other` there until the api names it.
+    Steam build's front is `steam`, whatever its OS and CPU.
   - `numbers`: the timings both native clients must share, as the web's own tunes: the
     aim on the wire (`aim`: samples a second, how far behind a watcher draws, how long
     an action waits for its aim, a silent sender), the socket (`pitch`: keep-alive,

@@ -20,14 +20,14 @@ test("contract/words.json is the web's words (node tools/contract.mjs write)", (
 });
 
 // The api's names, as the contract writes them, are the ones the api takes: the fronts
-// through backend/api/product.mjs's frontOf (a Steam build is "other" until the api
-// names it), and the device platforms as backend/api/API.md "Devices" lists them.
+// through backend/api/product.mjs's frontOf (a Steam build's is "steam" since
+// 2026-12-21; any other tag is "other"), and the device platforms as backend/api/API.md "Devices" lists them.
 test("the contract's api names are the api's", async () => {
   const { frontOf } = await import("../../backend/api/product.mjs");
   const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
   assert.deepEqual(words.api.fronts, [...API_FRONTS]);
   for (const f of API_FRONTS) assert.equal(frontOf(f), f, f);
-  assert.equal(frontOf("steam"), "other");
+  assert.equal(frontOf("playdate"), "other");
   const api = readFileSync("backend/api/API.md", "utf8");
   assert.ok(
     api.includes(
