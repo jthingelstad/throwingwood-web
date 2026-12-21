@@ -37,12 +37,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { PAGES } from "../src/site/pages.mjs";
-import { setStylesheets } from "../src/site/layout.mjs";
+import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.mjs";
 import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
 import { bundleFile, carriedEngines } from "./lua-bundle.mjs";
-import { JSX } from "./jsx.mjs";
+import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
 import { NAMES_WORDS_PATH, engineWords, wordsText } from "./names-words.mjs";
 import { LOOK_PATH, engineLook, lookText } from "./look.mjs";
@@ -236,6 +236,25 @@ async function buildStyles({ quiet }) {
   return out;
 }
 
+// The files an entry needs before it runs: what it imports, and what those import, but
+// nothing it imports on demand. `outputs` is esbuild's metafile's.
+export function staticImports(outputs, entryPoint) {
+  const first = Object.keys(outputs).find(
+    (file) => outputs[file].entryPoint === entryPoint,
+  );
+  const found = new Set();
+  const walk = (file) => {
+    for (const i of outputs[file]?.imports ?? []) {
+      if (i.external || i.kind !== "import-statement" || found.has(i.path))
+        continue;
+      found.add(i.path);
+      walk(i.path);
+    }
+  };
+  walk(first);
+  return [...found];
+}
+
 export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
   quiet = false,
@@ -265,15 +284,22 @@ export async function buildSite({
 
   // The client. wasmoon's Node-only branches import Node modules it never
   // reaches in a browser; they stay external.
-  const entries = {
+  // main is built apart, in pieces (`splitting`): a game mode's code (src/modes/) is a
+  // file of its own, fetched when the mode is opened. What main needs from the start is
+  // `assets.chunks`, which the pages preload and the installed game keeps.
+  const paged = {
     main: "src/main.js",
+    // the modes' development page (docs/MODES.md), never in the deploy build
+    ...(production ? {} : { modesDev: "src/modes/dev.js" }),
+  };
+  const workers = {
     neighbours: "src/engine/neighbours-worker.js",
     badges: "src/engine/badges-worker.js",
     stats: "src/pitchside/view.js",
     statsWorker: "src/pitchside/report-worker.js",
   };
-  const result = await build({
-    entryPoints: entries,
+  const entries = { ...paged, ...workers };
+  const bundle = {
     bundle: true,
     format: "esm",
     platform: "browser",
@@ -285,13 +311,24 @@ export async function buildSite({
     external: ["url", "module", "fs", "path", "node:*"],
     outdir: "dist/assets",
     entryNames: "[name]-[hash]",
+    chunkNames: "chunk-[hash]",
     assetNames: "[name]-[hash]",
+    publicPath: "/assets",
+    // a mode's own stylesheet and pictures
+    loader: ASSET_LOADERS,
     metafile: true,
     logLevel: quiet ? "silent" : "warning",
-  });
+  };
+  const results = await Promise.all([
+    build({ ...bundle, entryPoints: paged, splitting: true }),
+    build({ ...bundle, entryPoints: workers }),
+  ]);
+  const outputs = Object.assign({}, ...results.map((r) => r.metafile.outputs));
+  const urlOf = (file) =>
+    `/${path.relative("dist", file).split(path.sep).join("/")}`;
   const assets = {};
-  for (const [file, meta] of Object.entries(result.metafile.outputs)) {
-    const url = `/${path.relative("dist", file).split(path.sep).join("/")}`;
+  for (const [file, meta] of Object.entries(outputs)) {
+    const url = urlOf(file);
     if (!file.endsWith(".js")) continue;
     const entry = Object.keys(entries).find(
       (name) => entries[name] === meta.entryPoint,
@@ -302,10 +339,13 @@ export async function buildSite({
     if (!assets[name]) throw new Error(`esbuild wrote no ${name} entry`);
   }
 
+  assets.chunks = staticImports(outputs, "src/main.js").map(urlOf);
+
   // The stylesheets: one per kind of page (src/styles/pages/), bundled and minified
   // like the scripts, with the content's hash in the name.
   Object.assign(assets, await buildStyles({ quiet }));
   setStylesheets({ site: assets.siteCss, game: assets.gameCss });
+  setPreloads(assets.main, assets.chunks);
 
   const commit = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || null;
   const engine = carried[0].version;
@@ -360,6 +400,21 @@ export async function buildSite({
     await fs.writeFile(
       file,
       page.render({ tinylytics: production, config, assets }),
+    );
+  }
+
+  if (!production) {
+    await fs.mkdir("dist/modes-dev", { recursive: true });
+    await fs.writeFile(
+      "dist/modes-dev/index.html",
+      gamePage({
+        path: "/modes-dev/",
+        title: "Modes",
+        description: "A game mode on made-up views, on this machine only.",
+        config: { ...config, mode: "modes-dev", counts: null, errors: null },
+        script: assets.modesDev,
+        noindex: true,
+      }),
     );
   }
 

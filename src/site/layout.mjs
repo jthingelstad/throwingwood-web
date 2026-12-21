@@ -57,6 +57,17 @@ export function jsonLd(data) {
 
 // origin: the host the page is canonical on (the game's pages: the game's host once it
 // is live, config.gameBase); ld: the page's structured data, or none.
+// The files a page's script imports from the start (tools/build.mjs `assets.chunks`),
+// fetched beside it, not after it.
+const PRELOADS = new Map();
+export function setPreloads(script, files = []) {
+  PRELOADS.set(script, files);
+}
+const preloads = (script) =>
+  (PRELOADS.get(script) ?? [])
+    .map((href) => `<link rel="modulepreload" href="${href}">\n`)
+    .join("");
+
 // The page's one stylesheet, by kind of page: the build's hashed bundles
 // (tools/build.mjs buildStyles), set before the pages are written. Until then (a test
 // that renders a page alone) names without the hash.
@@ -262,7 +273,7 @@ export function gamePage({
 <head>
 ${head({ title, description, path, noindex, origin, pwa, ...SHARE, stylesheet: STYLESHEETS.game })}
 <script type="application/json" id="kubb-config">${json}</script>
-<script type="module" src="${script}"></script>
+${preloads(script)}<script type="module" src="${script}"></script>
 </head>
 <body class="${bodyClass}">
 <canvas id="pitch" aria-label="The pitch"></canvas>

@@ -1,0 +1,38 @@
+// The game modes this page can play beside Kubb. Kubb is not in the list: it is the game
+// with no mode. One line a mode; removing one is deleting its folder and its line. Shared
+// code asks this list and the mode's module, and never names a mode (docs/MODES.md).
+//
+// `variant` is a mode's key in code, on the wire and in storage; players see "mode".
+const MODES = {
+  baseball: () => import("./baseball/index.js"),
+  power: () => import("./power/index.js"),
+};
+
+const loaded = new Map();
+
+// Whether this page carries mode `id`.
+export const hasMode = (id) =>
+  typeof id === "string" && Object.hasOwn(MODES, id);
+
+// Every mode this page carries, in the home screen's order.
+export const modeIds = () => Object.keys(MODES);
+
+// The modes an account may play here, in the home screen's order: what the api's
+// `account.modes` lists (absent for nearly everybody) and this page carries.
+export function modesFor(account) {
+  const mine = Array.isArray(account?.modes) ? account.modes : [];
+  return modeIds().filter((id) => mine.includes(id));
+}
+
+// Mode `id`'s module, its code fetched the first time it is asked for. Rejects for an id
+// this page does not carry, and when the code cannot be fetched (asked again, it tries
+// again).
+export function loadMode(id) {
+  if (!hasMode(id)) return Promise.reject(new Error("no such mode"));
+  if (!loaded.has(id)) {
+    const p = MODES[id]().then((m) => m.default);
+    p.catch(() => loaded.delete(id));
+    loaded.set(id, p);
+  }
+  return loaded.get(id);
+}

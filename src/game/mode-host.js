@@ -1,0 +1,240 @@
+// A game mode over the pitch (docs/MODES.md "The module"): the one place the game and a
+// mode's module (src/modes/<id>/) meet. The Game holds a host while it plays a mode
+// (Game.useMode) and tells it each view it takes; the host mounts the module's parts over
+// the canvas, hands them the engine's `need().variant`, plays the moments of what the last
+// action caused, and shows the end. It knows no mode by name.
+import { h } from "../ui/dom.js";
+
+// The longest the game stands still for one moment, ms: a part that never finishes must
+// not stop a match.
+export const MOMENT_MAX_MS = 8000;
+
+export class ModeHost {
+  // game: the Game. mod: the module. root: the page's #ui. actions: what the shell offers
+  // at the end ({ again, home, games }, each a function or absent).
+  constructor(game, mod, { root, actions = {} } = {}) {
+    this.game = game;
+    this.mod = mod;
+    this.actions = actions;
+    this.root = root;
+    this.holding = false; // a moment is playing: no aim, no computer, no input
+    this.seen = null; // the action whose events were played (stampOf)
+    this.gone = false;
+    this.view = null;
+    this.parts = {};
+    this.picking = null;
+    this.ended = false;
+    this.layer = h("div.mode-layer", { "data-test": "mode" });
+    this.slots = {};
+    for (const part of ["hud", "moments", "end", "how"]) {
+      this.slots[part] = h(`div.mode-${part}`, {
+        "data-test": `mode-${part}`,
+      });
+      this.layer.append(this.slots[part]);
+    }
+    if (mod.css)
+      this.layer.prepend(h("style", { "data-mode": mod.id }, mod.css));
+    root.append(this.layer);
+    // the page's own parts that are Kubb's alone hide by these (styles/game/modes.css)
+    root.dataset.variant = mod.id;
+    if (mod.strip === false) root.dataset.variantStrip = "off";
+    if (mod.place)
+      game.useLook(mod.place({ reduced: !!game.reducedMotion?.matches }));
+    this.parts.hud = mod.hud?.(this.context("hud"));
+    this.parts.moments = mod.moments?.(this.context("moments"));
+  }
+
+  // What a part is given: its own element, and the game through a few calls. A part keeps
+  // to these; it never reaches for the Game.
+  context(part) {
+    const { game } = this;
+    const host = this;
+    return {
+      root: this.slots[part],
+      // the engine's words now
+      view: () => host.view,
+      need: () => game.need,
+      // whether this device acts now, the side it plays ("A", "B", or null watching) and
+      // a side's { name, face } as the score strip has them
+      mayAct: () => game.mayAct() && !host.holding,
+      mySide: () => game.mySide(),
+      side: (X) => game.sideLook(X),
+      // the mode's own action: act({ act: "choose", bat: "last" }) -> { ok, why? }
+      act: (action) => host.act(action),
+      // the next tap on the pitch, for a move that is aimed: { kubb } or { x, y } in the
+      // frame the view is in, or null when it is given up (cancelPick, Escape)
+      pick: (kind) => host.pick(kind),
+      cancelPick: () => host.endPick(null),
+      // a ground point ({ x, y }, the view's frame) on the screen, CSS px, or null
+      screenOf: (pt) => game.screenOf(pt),
+      items: () => game.items,
+      sound: game.sound,
+      reduced: () => !!game.reducedMotion?.matches,
+      openHow: () => host.showHow(),
+      actions: this.actions,
+    };
+  }
+
+  // What tells one action's events from the next: how many actions the match has had. A
+  // view is read again for many reasons (a new seat, a new camera) with the same events.
+  stampOf() {
+    const t = this.game.trail;
+    return `${t?.start?.length ?? 0}:${t?.actions?.length ?? 0}`;
+  }
+
+  // The Game took a view (Game.enter).
+  enter(need) {
+    const view = need?.variant ?? null;
+    if (!view || this.gone) return;
+    this.view = view;
+    const stamp = this.stampOf();
+    const first = this.seen === null;
+    // a match opened part way (a reload, a pitch joined) does not play its last moment
+    const events =
+      stamp !== this.seen && !(first && this.game.trail?.actions?.length !== 0)
+        ? (view.events ?? [])
+        : [];
+    this.seen = stamp;
+    this.endPick(null);
+    this.parts.hud?.update?.(view, need);
+    // a match that is not over after all (a new game on the same page)
+    if (need.kind !== "over" && this.ended) this.dropEnd();
+    this.playing = this.play(events, view)
+      .catch((err) => this.game.onError?.(err))
+      .then(() => {
+        // (the same view read again while its moments play waits for them)
+        if (this.gone || this.holding || this.game.need?.kind !== "over")
+          return;
+        this.showEnd();
+      });
+  }
+
+  async play(events, view) {
+    if (!events.length || !this.parts.moments?.play) return;
+    const turn = (this.turn = (this.turn ?? 0) + 1);
+    this.holding = true;
+    try {
+      for (const event of events) {
+        let timer;
+        await Promise.race([
+          Promise.resolve(this.parts.moments.play(event, view)),
+          new Promise((done) => {
+            timer = setTimeout(done, MOMENT_MAX_MS);
+          }),
+        ]).finally(() => clearTimeout(timer));
+        // a newer action's moments took over, or the mode is gone
+        if (this.gone || turn !== this.turn) return;
+      }
+    } finally {
+      if (turn === this.turn) this.holding = false;
+    }
+  }
+
+  act(action) {
+    const { game } = this;
+    if (this.holding) return { ok: false, why: "wait" };
+    if (!game.mayAct()) return { ok: false, why: "not yours" };
+    return game.actVariant(action);
+  }
+
+  // ---------- picking on the pitch ----------
+
+  pick(kind) {
+    this.endPick(null);
+    return new Promise((done) => {
+      const { game } = this;
+      const at = (e) => {
+        const box = game.canvas.getBoundingClientRect();
+        const x = e.clientX - box.left;
+        const y = e.clientY - box.top;
+        const got = kind === "kubb" ? this.kubbAt(x, y) : this.pointAt(x, y);
+        // a tap on nothing leaves the pick open: the next tap may hit
+        if (got) this.endPick(got);
+      };
+      const cover = h("div.mode-pick", { "data-test": "mode-pick" });
+      cover.addEventListener("pointerup", at);
+      const key = (e) => {
+        if (e.key !== "Escape") return;
+        e.stopPropagation();
+        this.endPick(null);
+      };
+      addEventListener("keydown", key, true);
+      this.layer.prepend(cover);
+      this.picking = (got) => {
+        removeEventListener("keydown", key, true);
+        cover.remove();
+        done(got);
+      };
+    });
+  }
+
+  endPick(got) {
+    const end = this.picking;
+    this.picking = null;
+    end?.(got);
+  }
+
+  // The kubb whose box on the screen holds the tap, a finger's width round it, nearest
+  // first.
+  kubbAt(x, y, slack = 14) {
+    let best = null;
+    for (const it of this.game.items ?? []) {
+      if (it?.kind !== "kubb" || it.id == null) continue;
+      const b = this.game.pieceBox(it, { h: 0.16 });
+      if (!b) continue;
+      const dx = Math.max(b.x - x, 0, x - (b.x + b.width));
+      const dy = Math.max(b.y - y, 0, y - (b.y + b.height));
+      const d = Math.hypot(dx, dy);
+      if (d <= slack && (!best || d < best.d)) best = { d, kubb: it.id };
+    }
+    return best && { kubb: best.kubb };
+  }
+
+  pointAt(x, y) {
+    const g = this.game.ground(x, y);
+    return g ? { x: g.x, y: g.y } : null;
+  }
+
+  // ---------- the end and the rules ----------
+
+  showEnd() {
+    if (this.ended) return;
+    this.ended = true;
+    this.parts.end ??= this.mod.end?.(this.context("end"));
+    this.parts.end?.show?.(this.game.need, this.view);
+  }
+
+  dropEnd() {
+    this.ended = false;
+    this.parts.end?.destroy?.();
+    this.parts.end = null;
+    this.slots.end.replaceChildren();
+  }
+
+  showHow() {
+    if (this.parts.how || !this.mod.how) return;
+    this.game.modal++;
+    const close = () => {
+      if (!this.parts.how) return;
+      this.parts.how.destroy?.();
+      this.parts.how = null;
+      this.slots.how.replaceChildren();
+      this.game.modal = Math.max(0, this.game.modal - 1);
+    };
+    this.closeHow = close;
+    this.parts.how = this.mod.how({ ...this.context("how"), close }) ?? {};
+  }
+
+  destroy() {
+    if (this.gone) return;
+    this.endPick(null);
+    this.closeHow?.();
+    this.gone = true;
+    this.holding = false;
+    for (const part of Object.values(this.parts)) part?.destroy?.();
+    this.layer.remove();
+    delete this.root.dataset.variant;
+    delete this.root.dataset.variantStrip;
+    if (this.mod.place) this.game.useLook(null);
+  }
+}
