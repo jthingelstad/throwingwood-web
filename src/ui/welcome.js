@@ -29,6 +29,7 @@
 //   readCode(text)                     the pitch code in a typed code or a pasted link,
 //                                      or null
 //   openJoinCode(root, { go })         the sheet; go(code) on JOIN
+import { keyNamed } from "../game/inputs.js";
 import { faceImg } from "./art.js";
 import { h, button } from "./dom.js";
 import { sceneThumb } from "./scene-tiles.js";
@@ -333,7 +334,7 @@ export function openJoinCode(root, { go, onClose = null }) {
       opener.focus({ preventScroll: true });
   }
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });

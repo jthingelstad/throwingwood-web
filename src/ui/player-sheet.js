@@ -15,6 +15,7 @@
 //                null (a match on an engine before badges)
 //     sceneNames [[id, name]] for the avatar's name (kingChoices)
 //   -> { el, close }
+import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { avatarImg, avatarName } from "./art.js";
 import { badgesModel, coin, pips, levelWord } from "./badges-board.js";
@@ -291,7 +292,7 @@ export function openPlayerSheet(
   }
 
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });

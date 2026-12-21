@@ -36,6 +36,7 @@
 // and the score sheet beside the pitch; at the end the winner card with REPLAY AGAIN and
 // HOME. Read only: nothing here sends anything, and the engine refuses every action
 // from outside while the replay is loaded.
+import { keyIs } from "../game/inputs.js";
 import { bot, botLevelOf, saysBot } from "../ui/bot-words.js";
 import { h, button } from "../ui/dom.js";
 import { VIEWS, CamBar } from "../ui/watch-view.js";
@@ -540,8 +541,8 @@ export class ReplayPlayer {
     if (this.game.modal || this.game.cards?.open || e.repeat) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target instanceof HTMLInputElement) return;
-    if (e.code === "KeyV") this.toggleView();
-    else if (e.code === "Space") this.toggle();
+    if (keyIs("view", e)) this.toggleView();
+    else if (keyIs("pause", e)) this.toggle();
     else return;
     e.preventDefault();
   }

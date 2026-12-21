@@ -18,6 +18,7 @@
 // api's search answers. From 3.0, while socialOn("typedNames"), the player may type their
 // name instead (src/ui/typed-name.js); the api judges it before it is kept, and nothing
 // else typed here reaches another player.
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { offerPlayer } from "./new-player.jsx";
 import { AppleAccess } from "./apple-access.jsx";
@@ -130,7 +131,7 @@ export function overlay(root, body, { onClose = null, test = null } = {}) {
       opener.focus({ preventScroll: true });
   };
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     // the card's own: the Settings card and the menu under it keep theirs
     e.stopPropagation();
     close();
@@ -228,7 +229,7 @@ export function openSignIn(
     };
     email.addEventListener("input", update);
     email.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !send.disabled) go();
+      if (keyNamed("submit", e) && !send.disabled) go();
     });
     body.replaceChildren(
       h("h2.display", T.sheetTitle),
@@ -389,7 +390,7 @@ export function openSignIn(
     code.addEventListener("focus", paint);
     code.addEventListener("blur", paint);
     code.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !enter.disabled) go();
+      if (keyNamed("submit", e) && !enter.disabled) go();
     });
     const works = h(
       "p.you-muted",

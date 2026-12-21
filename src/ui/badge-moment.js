@@ -22,6 +22,7 @@
 //     keep()   -> Promise<string | null>: sign in and keep this match; the words to say
 //              after ("Kept. These are yours."), null when nothing came of it
 //   m is null when nothing is new, else { el, close, at() }
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { avatarImg, badgeImg } from "./art.js";
 import { LEVEL_NAMES, changeWords } from "../net/badges.js";
@@ -306,7 +307,7 @@ export function openBadgeMoment(
     if (i < list.length - 1) go(i + 1);
   });
   el.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
+    if (keyNamed("back", e)) close();
   });
   root.append(el);
   draw();

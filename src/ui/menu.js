@@ -9,6 +9,7 @@
 // not drawn: its rows stay as they were, under the grid). A match's own options are
 // not here: they are set on the solo card or in the lobby; Raising is the part-way
 // choice the raise panel also offers (REST OF GAME, BY HAND).
+import { keyNamed } from "../game/inputs.js";
 import { prefs } from "../game/prefs.js";
 import { h, button, clear } from "./dom.js";
 import { seg, settingsCard } from "./settings.js";
@@ -240,7 +241,7 @@ export class Menu {
     this.body = body;
     this.btn.setAttribute("aria-expanded", "true");
     this.esc = (e) => {
-      if (e.key !== "Escape") return;
+      if (!keyNamed("back", e)) return;
       if (this.settings) this.closeSettings();
       else this.close();
     };

@@ -18,17 +18,85 @@ export const controls = [
   ["rightStick", "stand", null, "RS", "R", "R", "R"],
 ];
 
-export const menuKeys = {
-  ArrowUp: "up",
-  ArrowDown: "down",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  PageUp: "previous",
-  PageDown: "next",
-  Escape: "back",
-  Enter: "select",
-  Space: "select",
-};
+// The keyboard's column of INPUTS.md "The actions": each action and the keys that do it,
+// by KeyboardEvent.code (the key's place, whatever letter the layout prints on it). The
+// third field says whether INPUTS.md lists the key; false marks one the web has that it
+// does not (contract/README.md "Platform checks"). contract/platforms.json
+// carries this table for the Apple and Kotlin keyboard maps.
+export const keyRows = [
+  // action, keys, in INPUTS.md
+  ["throw", ["Space", "Enter"], true],
+  ["aimLeft", ["ArrowLeft"], true],
+  ["aimRight", ["ArrowRight"], true],
+  ["aimUp", ["ArrowUp"], true],
+  ["aimDown", ["ArrowDown"], true],
+  ["standLeft", ["KeyA"], true],
+  ["standRight", ["KeyD"], true],
+  ["standUp", ["KeyW"], true],
+  ["standDown", ["KeyS"], true],
+  ["arcUp", ["KeyR"], true],
+  ["arcDown", ["KeyF"], true],
+  ["sideLeft", ["KeyQ"], true],
+  ["sideRight", ["KeyE"], true],
+  ["planHold", ["ShiftLeft", "ShiftRight", "KeyB"], false],
+  ["skip", ["Space"], true],
+  ["back", ["Escape"], true],
+  ["menu", ["Escape"], true],
+  ["view", ["KeyV"], true],
+  ["focus", ["Tab"], true],
+  ["up", ["ArrowUp"], true],
+  ["down", ["ArrowDown"], true],
+  ["left", ["ArrowLeft"], true],
+  ["right", ["ArrowRight"], true],
+  ["select", ["Enter", "Space"], true],
+  ["next", ["PageDown"], true],
+  ["previous", ["PageUp"], true],
+  ["first", ["Home"], false],
+  ["last", ["End"], false],
+  ["submit", ["Enter"], false],
+  ["pause", ["Space"], false],
+  // a watcher's free camera (docs/OBSERVER.md, src/game/free-camera.js)
+  ["cameraLeft", ["ArrowLeft"], false],
+  ["cameraRight", ["ArrowRight"], false],
+  ["cameraUp", ["ArrowUp"], false],
+  ["cameraDown", ["ArrowDown"], false],
+  ["cameraAhead", ["KeyW"], false],
+  ["cameraBack", ["KeyS"], false],
+  ["cameraWest", ["KeyA"], false],
+  ["cameraEast", ["KeyD"], false],
+  ["cameraIn", ["Equal", "NumpadAdd"], false],
+  ["cameraOut", ["Minus", "NumpadSubtract"], false],
+  ["cameraReset", ["Digit0", "Numpad0", "Home"], false],
+];
+
+const keyMap = new Map(keyRows.map(([action, keys]) => [action, keys]));
+
+// The keys of an action; an action not in the table is a mistake, not "no keys".
+export function keysFor(action) {
+  const keys = keyMap.get(action);
+  if (!keys) throw new Error(`no key action "${action}"`);
+  return keys;
+}
+
+// Whether a keyboard event (or a code) is one of the action's keys, by its place.
+export function keyIs(action, e) {
+  return keysFor(action).includes(typeof e === "string" ? e : e?.code);
+}
+
+// The same by KeyboardEvent.key, for a handler that reads what the key means rather
+// than where it is. Only for keys whose name is their code, and Space (" "); never for
+// letter keys, whose name depends on the layout.
+const KEY_NAMES = { Space: " " };
+export function keyNamed(action, e) {
+  return keysFor(action).some((code) => (KEY_NAMES[code] ?? code) === e?.key);
+}
+
+// Moving between buttons (focusLayer, game-input.js): a key's code and its menu action.
+export const menuKeys = Object.fromEntries(
+  ["up", "down", "left", "right", "previous", "next", "back", "select"].flatMap(
+    (action) => keysFor(action).map((code) => [code, action]),
+  ),
+);
 
 export function familyOf(id) {
   if (

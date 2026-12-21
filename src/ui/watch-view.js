@@ -11,6 +11,7 @@
 // CamBar is the free camera's own small bar, low on the left: a one-line hint until
 // the first move, and RESET VIEW once the view has been moved. The camera itself is
 // the Game's (src/game/free-camera.js); it is on whenever a watcher sees the wide view.
+import { keyIs } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { prefs } from "../game/prefs.js";
 
@@ -95,7 +96,7 @@ export class WatchView {
     this.tray = h("div.tray.view-tray", this.btn);
     this.cam = new CamBar({ game, ui });
     this.onKey = (e) => {
-      if (e.code !== "KeyV" || e.repeat || this.game.modal) return;
+      if (!keyIs("view", e) || e.repeat || this.game.modal) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.target instanceof HTMLInputElement) return;
       e.preventDefault();

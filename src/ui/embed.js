@@ -3,6 +3,7 @@
 // like an embed option that allows me to put a Kubb game played as an embed on
 // another website"). The frame is /e/<code>, which plays the pitch's replay read
 // only (src/embed/embed.js). Like the score sheet, it is modal while open.
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
 // The game's host, where a pitch's link, its replay and its embed live (the owner,
@@ -71,7 +72,7 @@ export function openEmbed(root, { game = null, code, n = null }) {
   });
   let closed = false;
   const esc = (e) => {
-    if (e.key === "Escape") close();
+    if (keyNamed("back", e)) close();
   };
   function close() {
     if (closed) return;

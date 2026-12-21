@@ -378,10 +378,17 @@ In the Tournament scene each tick also posts the match clock to the neighbours' 
 never waited on, and plays the other pitches' sounds that are due
 (`Game.neighbourSounds`; docs/SCENES.md "The Tournament's live neighbours").
 
-## Controllers
+## Controllers and keys
 
-The action list and bindings live in the workstream's `INPUTS.md`. The web table is
-`src/game/inputs.js`. It reads standard Gamepad positions, keeps edges and directional
+The action list and bindings live in the workstream's `INPUTS.md`. The web's tables are
+in `src/game/inputs.js`: `controls` for a controller and `keyRows` for the keyboard, one
+row an action with its `KeyboardEvent.code`s. Every key handler asks the table
+(`keyIs` by the key's place, `keyNamed` by its name for a handler that reads `e.key`),
+`menuKeys` is built from it, and `contract/platforms.json` carries it for the Apple and
+Kotlin keyboard maps. `tests/game/inputs.test.mjs` holds each action to the keys INPUTS.md
+gives it and fails on a handler that names a key itself.
+
+The controller table It reads standard Gamepad positions, keeps edges and directional
 repeat per pad and names the glyphs by device family. `game-input.js` polls once at the
 start of a visible game frame, before the meter can expire. Pages without a running game
 use their own animation frame. A card takes focus over the screen under it

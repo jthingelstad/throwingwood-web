@@ -6,6 +6,7 @@
 // input reaches the pitch and a throw being aimed here waits, but a throw already playing
 // back, the computer's turn and an unattended match (watching the computer) go on. The
 // rest of the root is inert until it closes, so a card shown under it takes no focus.
+import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import {
   REPORT_LIMITS,
@@ -152,7 +153,7 @@ export function openReport(root, opts) {
   let closed = false;
   let sending = false;
   const esc = (e) => {
-    if (e.key === "Escape" && !sending) close();
+    if (keyNamed("back", e) && !sending) close();
   };
   function close() {
     if (closed) return;

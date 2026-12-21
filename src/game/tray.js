@@ -20,6 +20,7 @@
 //
 // The pure part (the plates' words and pictures) is exported for tests; Tray
 // is the DOM, the keys and the pointer.
+import { keyIs } from "./inputs.js";
 import { h } from "../ui/dom.js";
 import {
   arcLabel,
@@ -271,7 +272,7 @@ export class Tray {
     window.addEventListener(
       "keydown",
       (e) => {
-        if (e.code !== "Escape" || !this.open) return;
+        if (!keyIs("back", e) || !this.open) return;
         e.preventDefault();
         e.stopImmediatePropagation();
         const p = this.plates[this.open];

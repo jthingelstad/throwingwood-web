@@ -38,6 +38,7 @@
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
 import { kingMoment } from "./king-moment.js";
+import { keyIs, keysFor } from "./inputs.js";
 import { GameLoop } from "./game-loop.js";
 import { sideNamesOf, botName } from "../ui/bot-words.js";
 import { soloSides } from "./end-sides.js";
@@ -1640,10 +1641,8 @@ export class Game {
       this.applySlide();
       this.applyStand();
       input.plan = this.planWanted();
-      const m =
-        this.padAim ??
-        this.keyAxes("ArrowLeft", "ArrowRight", "ArrowDown", "ArrowUp");
-      const w = this.padStand ?? this.keyAxes("KeyA", "KeyD", "KeyS", "KeyW");
+      const m = this.padAim ?? this.keyAxes("aim");
+      const w = this.padStand ?? this.keyAxes("stand");
       if (m.dx || m.dy) input.move = m;
       if (w.dx || w.dy) input.walk = w;
     }
@@ -1810,10 +1809,11 @@ export class Game {
     this.standPeekUntil = performance.now() + tune.standPeek * 1000;
   }
 
-  keyAxes(left, right, down, up) {
-    const k = this.keys;
-    const dx = (k.has(right) ? 1 : 0) - (k.has(left) ? 1 : 0);
-    const dy = (k.has(up) ? 1 : 0) - (k.has(down) ? 1 : 0);
+  // The held keys of `aim` or `stand` (src/game/inputs.js keyRows) as a step.
+  keyAxes(what) {
+    const held = (dir) => keysFor(what + dir).some((c) => this.keys.has(c));
+    const dx = (held("Right") ? 1 : 0) - (held("Left") ? 1 : 0);
+    const dy = (held("Up") ? 1 : 0) - (held("Down") ? 1 : 0);
     return dx || dy ? { dx: dx * tune.keyMove, dy: dy * tune.keyMove } : ZERO;
   }
 
@@ -4459,13 +4459,14 @@ export class Game {
     const code = e.code;
     // the throw from the keyboard: Space (or Enter) is THROW, then the power tap,
     // then the release tap
-    if ((code === "Space" || code === "Enter") && this.keyThrow(e)) return;
+    if (keyIs("throw", e) && this.keyThrow(e)) return;
     // a watched raise: a key skips to its end
     if (
       this.phase === "lift" &&
       !isTyping(e.target) &&
       !e.repeat &&
-      !["Tab", "ShiftLeft", "ShiftRight"].includes(code)
+      !keyIs("focus", e) &&
+      e.key !== "Shift"
     ) {
       if (this.skipLifts()) {
         e.preventDefault();
@@ -4477,29 +4478,19 @@ export class Game {
       e.preventDefault();
       return;
     }
-    const aimKeys = [
-      "ArrowLeft",
-      "ArrowRight",
-      "ArrowUp",
-      "ArrowDown",
-      "KeyA",
-      "KeyD",
-      "KeyW",
-      "KeyS",
-    ];
     this.nudge.input();
     if (!isTyping(e.target)) this.aimInput();
-    if (aimKeys.includes(code)) {
+    if (HELD.some((action) => keyIs(action, e))) {
       this.keys.add(code);
       e.preventDefault();
       return;
     }
     if (e.repeat) return;
-    if (code === "KeyR") this.planStep("arc", 1);
-    else if (code === "KeyF") this.planStep("arc", -1);
-    else if (code === "KeyQ") this.planStep("side", -1);
-    else if (code === "KeyE") this.planStep("side", 1);
-    else if (code === "ShiftLeft" || code === "ShiftRight" || code === "KeyB") {
+    if (keyIs("arcUp", e)) this.planStep("arc", 1);
+    else if (keyIs("arcDown", e)) this.planStep("arc", -1);
+    else if (keyIs("sideLeft", e)) this.planStep("side", -1);
+    else if (keyIs("sideRight", e)) this.planStep("side", 1);
+    else if (keyIs("planHold", e)) {
       this.planHeld = true;
       const up = (u) => {
         if (u.code === code) {
@@ -4508,11 +4499,23 @@ export class Game {
         }
       };
       window.addEventListener("keyup", up);
-    } else if (code === "Space" && this.phase === "play") this.skip();
+    } else if (keyIs("skip", e) && this.phase === "play") this.skip();
     else return;
     e.preventDefault();
   }
 }
+
+// The keys held while pressed (Game.keys): the aim's and the stand's.
+const HELD = [
+  "aimLeft",
+  "aimRight",
+  "aimUp",
+  "aimDown",
+  "standLeft",
+  "standRight",
+  "standUp",
+  "standDown",
+];
 
 // The throw's distance as the meter shows it beside the prompt, on an inverted
 // tab: the plan's own distance, from the stance to the circle (session aimView's

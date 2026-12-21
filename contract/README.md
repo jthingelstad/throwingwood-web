@@ -47,10 +47,17 @@ modules, so each client can test its copy against them.
 ## Platform checks
 
 The same write and check commands produce `contract/platforms.json`. It records
-controller actions, rollout examples (including malformed settings), the words
+controller actions and keyboard keys (`input`), rollout examples (including malformed settings), the words
 digest, hashes of all conformance fixtures and the API, protocol, saved-game and
 replay references. Review the changed examples when a hash moves. The switch examples keep the file’s
 values. The browser applies its own Apple gate when reading them.
+
+`input.keys` is the web's keyboard map, `keyRows` in `src/game/inputs.js`: one row an
+action, `[action, codes, inInputs]`, each code a `KeyboardEvent.code` (the key's place,
+whatever the layout prints on it). `inInputs` is true where the workstream's INPUTS.md
+lists the key and false for one the web has that INPUTS.md does not (Shift or B held for
+the side view, Home and End, Enter to send a text field, Space to pause a replay, a
+watcher's camera keys). An Apple or Kotlin keyboard map holds its keys to this table.
 
 Both native clients also test a copy of `tests/fixtures/pitch-transition.json`.
 It contains the first two throws of golden match m01 on each supported minor.

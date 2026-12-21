@@ -18,6 +18,7 @@
 //
 //   pinInHash(hash)        the four digits in "#pin=4821", else null
 //   linkWithPin(link, pin) the link with its PIN fragment
+import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
 export const SHARE_TEXT = {
@@ -151,7 +152,7 @@ export function openSharePitch(
     }
   }
   scrim.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
+    if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });

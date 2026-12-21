@@ -1,4 +1,4 @@
-import { controllerReader, glyph, menuKeys } from "./inputs.js";
+import { controllerReader, glyph, menuKeys, keyIs, keysFor } from "./inputs.js";
 import { stepTarget } from "./target-step.js";
 import {
   focusLayer,
@@ -103,7 +103,7 @@ export function gameInput(ui) {
       if (!e.repeat && !back(layer)) return;
     } else if (!layer) {
       if (
-        e.code === "Space" &&
+        keyIs("skip", e) &&
         !e.repeat &&
         !typing(e.target) &&
         game.fastCpu &&
@@ -114,14 +114,14 @@ export function gameInput(ui) {
         e.stopImmediatePropagation();
         return;
       }
-      if (e.code !== "KeyV" || game.observing || game.modal || typing(e.target))
+      if (!keyIs("view", e) || game.observing || game.modal || typing(e.target))
         return;
       if (!e.repeat) game.setPitchView(!game.pitchOn());
-    } else if (e.code === "Tab") {
+    } else if (keyIs("focus", e)) {
       if (layer === ui) return;
       navigate(layer, e.shiftKey ? "reverse" : "tab");
     } else if (!action || typing(e.target)) return;
-    else if (layer.matches(".replay-bar") && e.code === "Space") {
+    else if (layer.matches(".replay-bar") && keyIs("pause", e)) {
       // Always use the replay's playback action. Suppress the focused
       // button's native click and the game's Space-to-skip for this press.
       if (!e.repeat) layer.querySelector("[data-test=replay-play]")?.click();
@@ -242,8 +242,8 @@ export function gameInput(ui) {
         const el = layer ? takeFocus(layer) : null;
         (el ?? window).dispatchEvent(
           new KeyboardEvent("keydown", {
-            code: "Escape",
-            key: "Escape",
+            code: keysFor("back")[0],
+            key: keysFor("back")[0],
             bubbles: true,
             cancelable: true,
           }),

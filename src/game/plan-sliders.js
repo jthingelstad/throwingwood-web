@@ -25,6 +25,7 @@
 // The pure part (the scale both ways) is exported for tests; PlanSlider is
 // the DOM and the pointer. The game decides what a drag does (game.js
 // planSlide): the engine is called at most once a frame.
+import { keyIs } from "./inputs.js";
 import { h } from "../ui/dom.js";
 
 // The engine's plan limits (vendor/engine/core/throwplan.lua plan.tune):
@@ -424,24 +425,26 @@ export class PlanSlider {
     // the arrow keys while it has the focus (they would move the target
     // circle otherwise): a step, as R/F and Q/E
     this.el.addEventListener("keydown", (e) => {
-      const up = this.vertical ? "ArrowUp" : "ArrowRight";
-      const down = this.vertical ? "ArrowDown" : "ArrowLeft";
+      const up = this.vertical ? "up" : "right";
+      const down = this.vertical ? "down" : "left";
       // Home and End: the ends of its range, as a slider's keys are
-      if (e.code === "Home" || e.code === "End") {
+      if (keyIs("first", e) || keyIs("last", e)) {
         e.preventDefault();
         e.stopPropagation();
-        const f = e.code === "Home" ? 0 : 1;
+        const f = keyIs("first", e) ? 0 : 1;
         if (this.onSlide(this.what, f, "down") !== false)
           this.onSlide(this.what, f, "up");
         return;
       }
       let step = 0;
-      if (e.code === up || e.code === "PageUp") step = 1;
-      else if (e.code === down || e.code === "PageDown") step = -1;
+      // Page Up and Page Down: a whole step; an arrow: a tick
+      const page = keyIs("previous", e) || keyIs("next", e);
+      if (keyIs(up, e) || keyIs("previous", e)) step = 1;
+      else if (keyIs(down, e) || keyIs("next", e)) step = -1;
       else return;
       e.preventDefault();
       e.stopPropagation();
-      this.onKey(this.what, step, !e.code.startsWith("Page"));
+      this.onKey(this.what, step, !page);
     });
   }
 

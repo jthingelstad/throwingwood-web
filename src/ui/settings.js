@@ -1,3 +1,4 @@
+import { keyNamed } from "../game/inputs.js";
 import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 // The device's settings, in one place (the owner's settings sheet, 2026-11-20):
 // your name (a generated one, picked with the name row: src/ui/name-row.js), the
@@ -319,7 +320,7 @@ export function openSettingsPage(root, { home, names, release = null }) {
   });
   root.append(h("div.scrim", body.el));
   const esc = (e) => {
-    if (e.key === "Escape") home();
+    if (keyNamed("back", e)) home();
   };
   window.addEventListener("keydown", esc);
   return body.el;

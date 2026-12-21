@@ -8,6 +8,7 @@
 //   one says "Tap to fill"); "This game: ..." and "Watching: ..." at the box's foot; the
 //   one note and PLAY (READY for everyone but the host) at the bottom. A tap on anything
 //   opens its card (src/ui/look/parts.jsx Card), one at a time.
+import { keyNamed } from "../game/inputs.js";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import {
   BigButton,
@@ -1011,8 +1012,8 @@ export function Seg({ k, choices, value, onPick, labelledBy, off = [] }) {
     let j = null;
     if (e.key in NEXT) {
       j = i < 0 ? 0 : (i + NEXT[e.key] + on.length) % on.length;
-    } else if (e.key === "Home") j = 0;
-    else if (e.key === "End") j = on.length - 1;
+    } else if (keyNamed("first", e)) j = 0;
+    else if (keyNamed("last", e)) j = on.length - 1;
     if (j === null) return;
     e.preventDefault();
     const v = on[j];

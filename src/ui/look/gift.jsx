@@ -28,6 +28,7 @@
 //   await whenQuiet(ok, { stop })  true once nothing else is over the page (the
 //                            opening gone, no other dialog showing) and ok() says yes;
 //                            false once stop() does
+import { keyNamed } from "../../game/inputs.js";
 import { render } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { CHIP_COUNTER, EMOTES_TEXT } from "../emotes.js";
@@ -276,13 +277,13 @@ export function openGiftCard(
   host.append(el);
   let done = false;
   const keys = (e) => {
-    if (e.key === "Escape") {
+    if (keyNamed("back", e)) {
       e.stopPropagation?.();
       e.preventDefault?.();
       choose("later");
       return;
     }
-    if (e.key !== "Tab") return;
+    if (!keyNamed("focus", e)) return;
     // Tab and Shift-Tab go round the card's two buttons
     const stops = [...(el.querySelectorAll?.("button") ?? [])];
     if (!stops.length) return;
