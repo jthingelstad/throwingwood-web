@@ -98,7 +98,7 @@ const WHY = {
 export const whyWords = (why) => WHY[why] ?? "Not right now";
 export function whyNot(m, have) {
   if (m.ok) return "";
-  if (m.cost > have) return `${m.cost - have} more to go`;
+  if (m.cost > have) return `${m.cost - have} more`;
   return whyWords(m.why);
 }
 
