@@ -7,6 +7,7 @@ import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
 import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
+import { MODES } from "../../backend/pitch-server/variants.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 
 const both = (name, fn) => {
@@ -27,11 +28,11 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
   const p = made.json.pitch;
   assert.deepEqual(
     [p.variant, p.mode, p.open, p.scene, p.listed, p.pinCode, p.mine],
-    ["baseball", "invite", false, null, false, "1234", true],
+    ["baseball", "invite", false, "ballpark", false, "1234", true],
   );
   // the pitch server is told
   assert.equal((await s.record(p.code)).json.pitch.variant, "baseball");
-  // a scene is the mode's own, never one of Kubb's
+  // a scene is the mode's own, its first for none, and never another's either way
   const at = await s.make(cookie, {
     variant: "baseball",
     scene: "ballpark",
@@ -51,8 +52,23 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
   await refused({ variant: "baseball", quick: true }, 400, "bad-variant");
   await refused({ variant: "baseball", mode: "open" }, 400, "bad-mode");
   await refused({ variant: "baseball", scene: "mars" }, 400, "bad-scene");
-  await refused({ variant: "baseball", scene: "No!" }, 400, "bad-scene");
-  await refused({ scene: "ballpark" }, 400, "bad-scene");
+  await refused({ variant: "baseball", scene: "forge" }, 400, "bad-scene");
+  for (const { scenes } of Object.values(MODES))
+    for (const scene of scenes) await refused({ scene }, 400, "bad-scene");
+  // a mode of several games is told which; one without them takes none
+  await refused({ variant: "baseball", game: "kingrace" }, 400, "bad-game");
+  await grantModes(s.store, id, ["speed"], { now: s.now });
+  await refused({ variant: "speed", game: "marathon" }, 400, "bad-game");
+  const race = await s.make(cookie, { variant: "speed", game: "kingrace" });
+  assert.deepEqual(
+    [race.json.pitch.scene, race.json.pitch.game],
+    ["speedway", "kingrace"],
+  );
+  assert.equal(
+    (await s.record(race.json.pitch.code)).json.pitch.game,
+    "kingrace",
+  );
+  assert.equal("game" in p, false);
   await refused({ variant: "baseball" }, 401, "signed-out", null);
   // taken away again, and the pitch stays
   await revokeModes(s.store, id, null, { now: s.now });
@@ -531,4 +547,15 @@ test("a mode's match is no device match and is not shared", () => {
   const g = { log: [{ a: { type: "throw" } }], end: { throws: 1 } };
   assert.equal(shareProblem({ ...g, start }), "engine");
   assert.equal(shareProblem({ ...g, start: '{"opts":{}}' }), null);
+});
+
+both("emotes sent in a mode's match count as any do", async (s) => {
+  const { a, code, seats } = await two(s);
+  const m = match(s, code, seats);
+  await m.start();
+  await m.act(1, OVER);
+  const one = { s: 0, d: 1, by: "A", seat: 0, id: "crying-baton", acct: a.id };
+  for (let i = 0; i < 2; i++) await m.keep({ emotes: [one, one] });
+  for (const pk of [`acct#${a.id}`, `pitch#${code}`])
+    assert.equal((await s.store.get(pk, "emote-use"))["crying-baton"], 2);
 });

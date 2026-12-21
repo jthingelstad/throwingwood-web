@@ -708,7 +708,12 @@ pitch/<code>?variant=any`). A member already on when its account loses the mode 
 off; its next join is refused.
 
 - **The document says it.** The lobby document carries `variant` from its making, and a
-  `set` or `start` that drops or changes it is refused `fixed`.
+  `set` or `start` that drops or changes it is refused `fixed`. Where the record names one of
+  the mode's games, the document starts with that `game`; the host may pick another.
+- **A scene belongs to one mode** (server 51). The document's `settings.scene` is the
+  record's, one of the mode's own (its first when the record named none), and a write that
+  moves it is refused `fixed`. A mode's scene is refused `fixed` the same way on every pitch
+  of Kubb, lasting or not. The lists are `MODES` in `variants.mjs`.
 - **A match waits a week.** With none of its people on it ends after 7 days
   (`variantAbandonMs`), not section 4a's 10 minutes.
 - **A seat is its account's.** While a match runs, a player's join whose card is the
@@ -717,6 +722,11 @@ off; its next join is refused.
   which the client keeps for this pitch from then on. A connection already in the seat is
   `replaced`, as when a member connects twice. The accounts are the cards' as the match
   started. An observer's join takes no seat.
+- **Two may act at once.** In a race both players commit as they throw, so an `act` whose
+  `seq` was just taken is refused `seq` as anywhere, several a minute, and is sent again
+  unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
+  (section 9) and is not logged.
+- **Emotes are Kubb's**, sent, kept and counted the same.
 - **Never listed, never followed.** Its record is Invite only, it is on no open list
   whatever its document says, and it sends no `lobby` push.
 - **Its pushes say it.** The `body` of each has `variant`, so the api keeps its matches

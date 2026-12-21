@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, act, id, start } from "./harness.mjs";
 import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
+import { MODES, VARIANTS } from "../../backend/pitch-server/variants.mjs";
 import {
   LIMITS,
   cleanRecord,
@@ -153,12 +154,99 @@ test("the lobby keeps its mode", () => {
   const doc = enter(at, "a", "anna", ANNA).doc;
   assert.deepEqual(doc.settings, { scene: "ballpark" });
   const first = pitch({ record: { scene: null } });
-  assert.deepEqual(enter(first, "a", "anna", ANNA).doc.settings, {});
+  assert.deepEqual(enter(first, "a", "anna", ANNA).doc.settings, {
+    scene: "ballpark",
+  });
+  // never one of Kubb's, nor another mode's
+  for (const scene of ["day", "forge"])
+    assert.equal(
+      cleanRecord({ ...RECORD, variant: "baseball", scene }).scene,
+      "ballpark",
+    );
+  h.send("a", {
+    t: "set",
+    id: 1,
+    base: h.state.doc.v,
+    doc: { ...j.doc, settings: { scene: "mars" } },
+  });
+  assert.equal(h.take("a").at(-1).code, "fixed");
   const { variant, ...bare } = j.doc;
   for (const doc of [bare, { ...j.doc, variant: "power" }]) {
     h.send("a", { t: "set", id: 1, base: h.state.doc.v, doc });
     assert.equal(h.take("a").at(-1).code, "fixed");
   }
+});
+
+test("no pitch of Kubb takes a mode's scene, whoever made it", () => {
+  assert.equal(cleanRecord({ ...RECORD, scene: "forge" }).scene, null);
+  // a lasting pitch and one with no record, as the apps before 3.0 make
+  for (const h of [pitch({ variant: null }), new Harness()]) {
+    const j = h.join("a", "anna");
+    const write = (scene) => {
+      h.send("a", {
+        t: "set",
+        id: 1,
+        base: h.state.doc.v,
+        doc: { ...(j.doc ?? { v: 1 }), settings: { scene } },
+      });
+      return h.take("a").at(-1);
+    };
+    for (const scene of VARIANTS.flatMap((v) => MODES[v].scenes))
+      assert.equal(write(scene).code, "fixed");
+    assert.equal(write("day").t, "ok");
+  }
+});
+
+test("a mode's game is the lobby's first, and the host's to change", () => {
+  const h = pitch({ variant: "speed", record: { game: "kingrace" } });
+  const j = h.join("a", "anna", {
+    rev: 3,
+    variant: "speed",
+    card: card(h, ANNA, ["speed"]),
+  });
+  assert.equal(j.doc.game, "kingrace");
+  const { game, ...doc } = j.doc;
+  h.send("a", { t: "set", id: 1, base: h.state.doc.v, doc });
+  assert.equal(h.take("a").at(-1).t, "ok");
+  // a game the mode has not is dropped
+  assert.equal(
+    "game" in cleanRecord({ ...RECORD, variant: "baseball", game: "kingrace" }),
+    false,
+  );
+});
+
+// A race: both throw at once, so every other commit names a `seq` already taken, is
+// refused and goes again unchanged. Five minutes of it at a baton each two seconds.
+test("a race of five minutes is inside every budget, refusals and all", () => {
+  const h = playing();
+  h.now += 60_000;
+  let seq = 1;
+  let refused = 0;
+  const throwing = { a: 0, b: 0 };
+  for (let round = 0; round < 150; round++) {
+    h.now += 2000;
+    const next = seq + 1;
+    for (const conn of ["a", "b"]) {
+      const msg = act(next, { id: `${conn}-${++throwing[conn]}` });
+      h.send(conn, msg);
+      const got = h.take(conn).find((f) => f.t === "ok" || f.t === "refused");
+      if (got.t === "ok") {
+        seq = got.seq;
+        continue;
+      }
+      assert.deepEqual([got.why, got.head.seq], ["seq", next]);
+      refused++;
+      // the same action, sent again on the head it was told
+      h.send(conn, { ...msg, seq: got.head.seq + 1 });
+      const again = h.take(conn).find((f) => f.t === "ok" || f.t === "refused");
+      assert.equal(again.t, "ok", JSON.stringify(again));
+      seq = again.seq;
+    }
+  }
+  assert.deepEqual([refused, seq], [150, 301]);
+  // nothing said of any of it, and every action kept
+  assert.deepEqual(h.notes, []);
+  assert.equal(h.pushes.filter((p) => p.topic === "act").length, 301);
 });
 
 test("a mode's match waits a week for its people", () => {
@@ -234,4 +322,22 @@ test("its pushes say the mode, and it is on no open list", () => {
   assert.ok(!e || e.listed === false || e.lasting);
   const k = playing({ variant: null });
   assert.ok(k.pushes.every((p) => !("variant" in p.body)));
+});
+
+test("emotes go round a mode's pitch and are kept with its match as Kubb's are", () => {
+  const h = playing();
+  const o = enter(h, "o", "olga", "OlgaOlgaOlgaOlga", {
+    role: "observer",
+    emotes: 1,
+  });
+  assert.equal(o.t, "joined");
+  h.now += 3000;
+  h.send("a", { t: "emote", id: "crying-baton" });
+  assert.equal(h.take("o").find((f) => f.t === "emote").id, "crying-baton");
+  h.send("a", act(2, { over: true }));
+  const { body } = h.pushes.find((p) => p.topic === "keep");
+  assert.deepEqual(
+    [body.variant, body.emotes.map((e) => [e.id, e.by, e.acct])],
+    ["baseball", [["crying-baton", "A", ANNA]]],
+  );
 });

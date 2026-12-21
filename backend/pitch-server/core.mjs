@@ -27,7 +27,7 @@ export { matchView };
 import { NAMES, typedOutline } from "./names.mjs";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
-import { VARIANT_ID } from "./variants.mjs";
+import { VARIANT_ID, isModeGame, isModeScene, modeScene } from "./variants.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -2359,9 +2359,19 @@ export function cleanRecord(r) {
   if (!isObject(r)) return null;
   const str = (v, max) =>
     typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
+  const variant =
+    typeof r.variant === "string" && VARIANT_ID.test(r.variant)
+      ? r.variant
+      : null;
+  const scene = str(r.scene, 40);
   return {
     name: str(r.name, 80),
-    scene: str(r.scene, 40),
+    // a mode's pitch is on a scene of its own, its first when the record names none
+    scene: variant
+      ? (modeScene(variant, scene) ?? modeScene(variant))
+      : isModeScene(scene)
+        ? null
+        : scene,
     open: typeof r.open === "boolean" ? r.open : null,
     fixed: r.fixed === true,
     quick: r.quick === true,
@@ -2376,9 +2386,8 @@ export function cleanRecord(r) {
         ? { salt: r.pin.salt, hash: r.pin.hash }
         : null,
     // a game mode's pitch (section 4e); absent for Kubb
-    ...(typeof r.variant === "string" && VARIANT_ID.test(r.variant)
-      ? { variant: r.variant }
-      : {}),
+    ...(variant ? { variant } : {}),
+    ...(variant && isModeGame(variant, r.game) ? { game: r.game } : {}),
   };
 }
 
@@ -2531,6 +2540,8 @@ export function recordLobby(doc, record) {
       ...(record.name ? { pitchName: record.name } : {}),
       ...(record.tag ? { pitchTag: record.tag } : {}),
       ...(record.variant ? { variant: record.variant } : {}),
+      // the mode's game it was made for; the host may pick another in the lobby
+      ...(record.game ? { game: record.game } : {}),
     };
   const out = { ...doc };
   let changed = false;
@@ -2687,6 +2698,11 @@ function checkDocWrite(cx, who, msg) {
       "A name here is not one the game makes. Pick names with the game.",
     );
   // A house pitch stays at its level and open (PROTOCOL.md "House pitches").
+  // a scene belongs to one mode: no Kubb pitch takes one of a mode's (section 4e; a
+  // mode's pitch is held to its record's below)
+  const settings = msg.doc?.settings;
+  if (!variantOf(cx.st) && isObject(settings) && isModeScene(settings.scene))
+    throw new PitchError("fixed", "That scene is another game mode's.");
   const house = cx.st.opts.house;
   if (house && houseProblem(msg.doc, house))
     throw new PitchError(

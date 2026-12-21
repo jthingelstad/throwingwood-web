@@ -6,7 +6,36 @@
 // games apart from Kubb's, and lets in only accounts flagged for the mode. Removing a
 // mode is its one line here.
 
-export const VARIANTS = Object.freeze(["baseball", "power", "speed"]);
+// Each mode's own scenes, the first its default (a scene belongs to one mode ever, and
+// Kubb's list is the api's `scenes`), and its games where it has several, the first the
+// one played when none is named. The engine's definitions are the source; these ids
+// follow them.
+export const MODES = Object.freeze({
+  baseball: { scenes: ["ballpark"] },
+  power: { scenes: ["forge"] },
+  speed: { scenes: ["speedway"], games: ["kingrace"] },
+});
+
+export const VARIANTS = Object.freeze(Object.keys(MODES));
+const scenesOf = (variant) =>
+  Object.hasOwn(MODES, variant) ? MODES[variant].scenes : [];
+const MODE_SCENES = new Set(VARIANTS.flatMap(scenesOf));
+
+// Whether a scene is some mode's, so never Kubb's.
+export const isModeScene = (scene) => MODE_SCENES.has(scene);
+
+// A mode's scene: the one named when it is the mode's own, its first for none, or null
+// for one that is not its own.
+export const modeScene = (variant, scene = null) =>
+  scene === null
+    ? (scenesOf(variant)[0] ?? null)
+    : scenesOf(variant).includes(scene)
+      ? scene
+      : null;
+
+// Whether a mode has a game of this id.
+export const isModeGame = (variant, game) =>
+  Object.hasOwn(MODES, variant) && (MODES[variant].games ?? []).includes(game);
 
 // the shape of a mode id anywhere it is read (a card's `m`, a pitch record): a card made
 // for a mode this server does not list yet still reads, so the two deploys need no order
