@@ -1,19 +1,43 @@
-// Power Kubb's module (docs/MODES.md "The module"). A placeholder: its own lane fills it.
-import { h } from "../../ui/dom.js";
+// Power Kubb (docs/MODES.md "The module"): Kubb where what you do earns power, and power
+// buys a move for the next baton. The rules, prices and numbers are the engine's
+// (modes/power there); this folder is the picture of them.
+import art from "./art.svg";
+import css from "./style.css";
+import { PowerFx } from "./fx.js";
+import { hud } from "./hud.js";
+import { makeForge } from "./forge.js";
+import { end, how } from "./pages.js";
+
+// The one game in play: the place draws its effects, the HUD feeds them, and the moments
+// are the HUD's.
+const play = { fx: null, hud: null };
+
+const forge = ({ reduced = false } = {}) => {
+  play.fx = new PowerFx({ reduced });
+  return makeForge({ reduced, fx: play.fx });
+};
 
 export default {
   id: "power",
   name: "Power Kubb",
   line: "Earn power, spend it",
-  home: { place: "Arena", go: "PLAY" },
-  hud: ({ root }) => {
-    const line = h("p.visually-hidden", { role: "status" });
-    root.append(line);
-    return {
-      update: (view) => {
-        line.textContent = view.name ?? "Power Kubb";
-      },
-    };
-  },
+  about:
+    "Every kubb you topple earns power. Spend it on a move for your next baton.",
+  home: { place: "The Forge", line: "Kubb with power", go: "PLAY" },
+  brief: (view) =>
+    view?.power ? `Power ${view.power.A} to ${view.power.B}` : "",
+  art,
+  css,
+  scenes: { forge },
+  place: forge,
+  hud: (ctx) => (play.hud = hud(ctx, play.fx)),
+  // Nothing is waited for: a throw's earnings fly while the next one is aimed.
+  moments: () => ({
+    play(event) {
+      play.hud?.event(event);
+    },
+  }),
+  end,
+  how,
   fixtures: () => import("./fixtures.js"),
 };
