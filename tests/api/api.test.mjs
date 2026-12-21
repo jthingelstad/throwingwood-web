@@ -2508,6 +2508,7 @@ test("an app's error report: the web's privacy rules, and nothing only a browser
     await bad({ ...APP_ERROR, client, commit: "16c1be7" });
   }
   await bad({ ...APP_ERROR, client: "ipados" });
+  await bad({ ...APP_ERROR, client: "mac" });
   await bad({ ...APP_ERROR, client: "unknown" });
   await bad({ ...APP_ERROR, build: 565 });
   await bad({ ...APP_ERROR, build: "565 (2.0.0)" });
@@ -2702,5 +2703,35 @@ test("an error's fingerprint: one fault across builds, hosts and numbers; apart 
       message: "Index 12 out of range 0x1f",
     }),
     a,
+  );
+});
+
+// The Apple apps name their device in `os` (API.md "An error report from an app"): the
+// client stays the app (ios on an iPhone, iPad and the Mac; tvos), and a released
+// build's os "ios" still passes.
+test("an Apple app's error report names its device in os", async () => {
+  const h = harness("memory", {
+    limits: { ...LIMITS, errorsPerDay: 10, errorBytesPerDay: 1 << 20 },
+  });
+  const sent = [
+    { ...APP_ERROR, os: "ios" },
+    { ...APP_ERROR, os: "ipados" },
+    { ...APP_ERROR, os: "mac" },
+    { ...APP_ERROR, client: "tvos", os: "tvos" },
+  ];
+  for (const r of sent)
+    assert.equal((await h.post("/report", { r })).status, 200, r.os);
+  assert.deepEqual(
+    clientErrors(h.logs).map((l) => [l.front, l.os]),
+    [
+      ["ios", "ios"],
+      ["ios", "ipados"],
+      ["ios", "mac"],
+      ["tvos", "tvos"],
+    ],
+  );
+  assert.equal(
+    (await h.post("/report", { r: { ...APP_ERROR, os: "iPadOS" } })).status,
+    400,
   );
 });

@@ -1470,6 +1470,8 @@
     "fronts": [
       "web",
       "ios",
+      "ipados",
+      "mac",
       "android",
       "tvos",
       "visionos",

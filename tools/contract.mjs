@@ -169,6 +169,8 @@ export const API_DEVICE_PLATFORMS = Object.freeze(["ios", "android", "web"]);
 export const API_FRONTS = Object.freeze([
   "web",
   "ios",
+  "ipados",
+  "mac",
   "android",
   "tvos",
   "visionos",

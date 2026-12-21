@@ -38,14 +38,20 @@ const FILTER_NAMES = [
   "new",
 ];
 
-// The program that sent a request or played a seat: the web, the iPhone and iPad app,
-// the Android app, the Apple TV and the Vision Pro apps, another tag, or none said.
+// The program that sent a request or played a seat: the web, the Apple apps (on an
+// iPhone "ios", an iPad "ipados", the Mac "mac": what a pitch member's `c` says from the
+// Apple builds that take this, 2026-12-21; "ios" for any of the three before), the Android app,
+// the Apple TV and the Vision Pro apps, the Steam desktop builds, another tag, or none
+// said.
 const FRONTS = [
   "web",
   "ios",
+  "ipados",
+  "mac",
   "android",
   "tvos",
   "visionos",
+  "steam",
   "other",
   "unknown",
 ];
@@ -220,9 +226,18 @@ export function productLine(action, fields = {}) {
 
 // ---------- reading the small facts out of what was sent ----------
 
-// The program that sent a request: "web", "ios", "android", "tvos", "visionos", another
-// tag ("other") or none ("unknown").
-const NAMED = ["web", "ios", "android", "tvos", "visionos", "steam"];
+// The program that sent a request: "web", "ios", "ipados", "mac", "android", "tvos",
+// "visionos", "steam", another tag ("other") or none ("unknown").
+const NAMED = [
+  "web",
+  "ios",
+  "ipados",
+  "mac",
+  "android",
+  "tvos",
+  "visionos",
+  "steam",
+];
 export function frontOf(client) {
   if (client === undefined || client === null || client === "unknown")
     return "unknown";

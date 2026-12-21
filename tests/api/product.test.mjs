@@ -175,6 +175,9 @@ test("frontOf and engineOf: the program and the engine's major.minor", () => {
   assert.equal(frontOf("visionos"), "visionos");
   // the Steam desktop builds, any OS (2026-12-21)
   assert.equal(frontOf("steam"), "steam");
+  // the Apple apps' devices (2026-12-21): an iPad, the Mac app
+  assert.equal(frontOf("ipados"), "ipados");
+  assert.equal(frontOf("mac"), "mac");
   assert.equal(frontOf("playdate"), "other");
   assert.equal(frontOf(undefined), "unknown");
   assert.equal(frontOf(null), "unknown");
@@ -431,4 +434,24 @@ test("overFacts and gameFacts: how long, how it ended, who won as player or comp
       actions: 2,
     },
   );
+});
+
+// A pitch member's `c` from the Apple apps names its device (backend/api/API.md "Logs",
+// PROTOCOL.md section 5 "join"): an iPhone ios, an iPad ipados, the Mac app mac, an
+// Apple TV tvos; a released build's "ios" stays ios. And a Steam seat or front is
+// kept, not dropped (it was missing from the fronts a line takes until 2026-12-21).
+test("which apps: the Apple devices and Steam are their own fronts in a line", () => {
+  const facts = startFacts({ players: PLAYERS }, 1, {
+    apps: { ios: 1, ipados: 1, mac: 1, steam: 1 },
+    watching: { tvos: 1 },
+  });
+  const line = productLine("match-start", facts);
+  assert.deepEqual(line.apps, { ios: 1, ipados: 1, mac: 1, steam: 1 });
+  assert.deepEqual(line.watching, { tvos: 1 });
+  for (const front of ["ipados", "mac", "steam"])
+    assert.equal(
+      productLine("game", { front, mode: "solo" }).front,
+      front,
+      front,
+    );
 });
