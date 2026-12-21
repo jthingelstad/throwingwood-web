@@ -169,7 +169,7 @@ export default {
     },
     {
       label: "Early king",
-      need: { kind: "over", winner: "B", how: "early" },
+      need: { kind: "over", winner: "B", how: "last" },
       view: {
         ...base,
         phase: "over",

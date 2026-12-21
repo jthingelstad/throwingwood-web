@@ -18,23 +18,42 @@ const glyph = (svg, cls = "") => {
   return el;
 };
 
-// What the end says first: who won, and how.
+// What the end says first: who won, and how. The engine's endings (race.lua): "king" (first
+// to the king), "last" (the other lane went out: an early king, or left), "out" (every
+// lane went out), "time" (most kubbs down at the limit), "dead heat". A lane's `out` says
+// why it went out: "early" or "left".
 function headline(need, view, side, nameOf) {
   const winner = need?.over?.winner ?? need?.winner ?? null;
   const how = need?.over?.how ?? need?.how ?? null;
-  const won = winner === side;
-  const other = nameOf(otherOf(side));
-  if (how === "early")
-    return won
-      ? { won, title: "You win", why: `${other} toppled the king early` }
-      : { won, title: WORDS.early, why: "The king fell before your five" };
+  const won = winner != null && winner === side;
+  const other = otherOf(side);
+  const them = nameOf(other);
+  const outOf = (X) => view?.lanes?.[X]?.out ?? null;
+  const title = won ? "You win" : winner == null ? WORDS.dead : `${them} wins`;
+  if (how === "dead heat") return { won, title, why: WORDS.deadWhy };
   if (how === "time")
-    return won
-      ? { won, title: "You win", why: "Most kubbs down at five minutes" }
-      : { won, title: `${other} wins`, why: "Most kubbs down at five minutes" };
-  return won
-    ? { won, title: "You win", why: null }
-    : { won, title: `${other} wins`, why: null };
+    return {
+      won,
+      title,
+      why: `Most kubbs down at ${clock(view?.limit ?? 300000, { tenths: false })}`,
+    };
+  if (how === "last" || how === "out" || how === "early") {
+    const mine = outOf(side);
+    if (!won && (mine === "early" || how === "early"))
+      return {
+        won,
+        title: WORDS.early,
+        why: `The king fell before your ${kubbsOf(view)} kubbs`,
+      };
+    const theirs = outOf(other);
+    if (won && (theirs === "early" || how === "early"))
+      return { won, title, why: `${them} toppled the king early` };
+    if (won && theirs === "left")
+      return { won, title, why: `${them} left the race` };
+    if (!won && mine === "left")
+      return { won, title, why: "You left the race" };
+  }
+  return { won, title, why: null };
 }
 
 export function end(ctx) {

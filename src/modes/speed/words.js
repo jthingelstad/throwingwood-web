@@ -89,6 +89,8 @@ export const WORDS = {
   openThem: (who) => `${who}'s king is open`,
   finish: "Finish",
   photo: "Photo finish",
+  dead: "Dead heat",
+  deadWhy: "Level to the last thousandth",
   early: "Early king",
   earlyThem: (who) => `${who} toppled the king early`,
   time: "Time",
