@@ -39,6 +39,13 @@ import {
 } from "../../backend/api/handler.mjs";
 import { MAIL_COLOURS, MAIL_LOGO } from "../../backend/api/signin-mail.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
+import {
+  grantModes,
+  listModes,
+  readModes,
+  revokeModes,
+  setModes,
+} from "../../backend/api/modes-flag.mjs";
 import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
 import { Harness } from "../pitch-server/harness.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
@@ -1572,6 +1579,65 @@ for (const kind of ["memory", "dynamo"])
     // and a city can be added again later
     const back = await put({ name: NAME, king: "snow", city: CITY });
     assert.deepEqual(back.json.account.card.city, CITY);
+  });
+
+for (const kind of ["memory", "dynamo"])
+  test(`${kind}: game modes: the flag, the account's answer and the card`, async () => {
+    const s = setup({ kind });
+    const { cookie, res } = await s.signIn();
+    const id = res.json.account.id;
+    await s.call("PUT", "/account/card", {
+      cookie,
+      body: { name: NAME, king: "mars", city: CITY },
+    });
+    const account = () => s.call("GET", "/account", { cookie });
+    const card = async () => {
+      const r = await s.call("POST", "/account/card-token", { cookie });
+      return readCard(r.json.card, CARD_KEY, T0).card;
+    };
+    // no flag: the answer and the card say nothing about modes
+    const before = await account();
+    const plain = await card();
+    assert.equal("modes" in before.json.account, false);
+    assert.equal("m" in plain, false);
+    assert.deepEqual(await listModes(s.store), []);
+    // and nobody sets one through the api
+    await s.call("PUT", "/account/card", {
+      cookie,
+      body: { name: NAME, king: "mars", city: CITY, modes: ["baseball"] },
+    });
+    assert.equal((await account()).body, before.body);
+
+    // granted, in the list's own order, each once; an unknown mode is refused
+    assert.equal((await setModes(s.store, id, ["cricket"])).ok, false);
+    assert.deepEqual(await grantModes(s.store, id, ["power"], { now: s.now }), {
+      ok: true,
+      before: [],
+      after: ["power"],
+    });
+    await grantModes(s.store, id, ["baseball", "power"], { now: s.now });
+    assert.deepEqual((await account()).json.account.modes, [
+      "baseball",
+      "power",
+    ]);
+    assert.deepEqual((await card()).m, ["baseball", "power"]);
+    assert.deepEqual(await listModes(s.store), [
+      { id, modes: ["baseball", "power"] },
+    ]);
+
+    // one taken away, then all: the answers are byte for byte what they were
+    await revokeModes(s.store, id, ["baseball"], { now: s.now });
+    assert.deepEqual(await readModes(s.store, id), ["power"]);
+    await revokeModes(s.store, id, null, { now: s.now });
+    assert.equal((await account()).body, before.body);
+    assert.deepEqual(await card(), plain);
+    assert.deepEqual(await listModes(s.store), []);
+
+    // a deleted account leaves no flag and takes none
+    await grantModes(s.store, id, ["baseball"], { now: s.now });
+    assert.equal((await s.call("DELETE", "/account", { cookie })).status, 204);
+    assert.deepEqual(await s.store.query("modes"), []);
+    assert.equal((await grantModes(s.store, id, ["power"])).ok, false);
   });
 
 for (const kind of ["memory", "dynamo"])

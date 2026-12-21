@@ -32,6 +32,7 @@ only while it may stand in for someone (PROTOCOL.md section 4, section 5 `act`).
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
 | `core.mjs`             | the pitch core: pure logic, no Cloudflare APIs (tested in `tests/pitch-server/`)                |
 | `card.mjs`             | player cards (revision 3): the token, its HMAC-SHA256 in JavaScript, its check, pure            |
+| `variants.mjs`         | the game modes' ids and their check (backend/api/API.md "Modes"), pure                          |
 | `names.mjs`            | the names check, from `names-words.json` (PROTOCOL.md section 6a)                               |
 | `names-words.json`     | the engine's word lists, written by `tools/names-words.mjs`; never edited                       |
 | `emotes.json`          | the emote catalog's ids and numbers, written by `tools/pitch-emotes.mjs`; never edited          |
