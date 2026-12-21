@@ -59,8 +59,8 @@ export function jsonLd(data) {
 // is live, config.gameBase); ld: the page's structured data, or none.
 // The page's one stylesheet, by kind of page: the build's hashed bundles
 // (tools/build.mjs buildStyles), set before the pages are written. Until then (a test
-// that renders a page alone) the source's names.
-const STYLESHEETS = { site: "/style.css", game: "/game.css" };
+// that renders a page alone) names without the hash.
+const STYLESHEETS = { site: "/assets/site.css", game: "/assets/game.css" };
 export function setStylesheets({ site, game }) {
   STYLESHEETS.site = site;
   STYLESHEETS.game = game;

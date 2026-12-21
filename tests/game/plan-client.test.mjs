@@ -842,7 +842,7 @@ browserTest(
   },
 );
 
-// The advantage line's chip on an upright phone (public/game.css): beside the throw's
+// The advantage line's chip on an upright phone (src/styles/game/): beside the throw's
 // steps it ran over THROW at 390 px wide; it stands under their column while they show.
 browserTest(
   "an upright phone keeps the advantage line clear of the throw's steps",

@@ -1,6 +1,5 @@
 // The stylesheets' sources (src/styles/): a sheet with its @imports written in, in
-// order. The build writes the legacy /game.css from it (tools/build.mjs buildStyles);
-// the tests that read the game's rules read it too.
+// order. The tests that read the game's rules read it.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

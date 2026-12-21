@@ -296,7 +296,7 @@ test("with the game's own host: the game moves to play., the reading pages stay"
   served(`${PLAY}/pitchside/stats/`, "/pitchside/stats/index.html");
   served(`${PLAY}/og/abcd2345.png`, "/share/kubb.png");
   served(`${PLAY}/assets/main-abc.js`, "/assets/main-abc.js");
-  served(`${PLAY}/game.css`, "/game.css");
+  served(`${PLAY}/assets/game-abc.css`, "/assets/game-abc.css");
   served(`${PLAY}/names-words.json`, "/names-words.json");
   served(`${PLAY}/look.json`, "/look.json");
   served(`${PLAY}/hollers.json`, "/hollers.json");
@@ -405,7 +405,7 @@ test("an embed and a share image at any code, each with the code as ?pitch=", ()
 test("directories serve index.html; other paths get the slash", () => {
   assert.equal(request("/").uri, "/index.html");
   assert.equal(request("/rules/").uri, "/rules/index.html");
-  assert.equal(request("/style.css").uri, "/style.css");
+  assert.equal(request("/assets/site-abc.css").uri, "/assets/site-abc.css");
   const moved = request("/rules?ref=x");
   assert.equal(moved.statusCode, 301);
   assert.equal(moved.headers.location.value, "/rules/?ref=x");
