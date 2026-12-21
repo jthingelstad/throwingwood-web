@@ -10,17 +10,17 @@ the engine's.
 
 `src/main.js` shows the title while wasmoon and the Lua load (`data-test=loading`), then:
 
-| Page                | What it is                                                                                                                                                                                                                                                                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/practice/`        | The open practice pitch: BATONS or KUBBS (the drill), reset, and its scene in MENU.                                                                                                                                                                                                                                                               |
-| `/settings/`        | The device's settings alone (your name in its name row, Throw, Sound, Throw control, Throw side): the same rows as MENU's, from Settings on the web game's page, with DONE back to it; signed in with a profile, the same without the name row (the profile is its own page on Pick a pitch, web 3.0.8). The engine is loaded for the names only. |
-| `/p/<code>?solo=1`  | A match against the computer. The options card first (your name and SHUFFLE; Scene as nine picture tiles; the engine's rows for it: no Surface or Kubbs row, Computer level (Beginner, Club, Pro), opening, raising, wind, throw to go; remembered), then START.                                                                                  |
-| `/p/<code>?kid=1`   | KID MODE's old link, now the same as `?solo=1` (Kid is gone: "Kid matches", below).                                                                                                                                                                                                                                                               |
-| `/p/<code>?watch=1` | The computer against itself, match after match: no options card, the solo card's saved options, North against South. The winner card stays up 20 s (NEXT MATCH, STOP, HOME), then the next match starts by itself, the other team first. Seen in the wide view by default ("The wide view", below).                                               |
-| `/p/<code>`         | A shared pitch: the lobby (your name, Team A or B or watching, a side of several's team name, the host's match options, START), then the match with everyone on the link. docs/MULTIPLAYER.md.                                                                                                                                                    |
-| `/e/<code>`         | The embed: a kept replay alone, for a frame on another site ("The embed", below).                                                                                                                                                                                                                                                                 |
-| `/signin/#t=<t>`    | Where a sign-in mail's link lands, while accounts are on ("Accounts", below): "Sign in as <email>?" and SIGN IN.                                                                                                                                                                                                                                  |
-| `/t/<TAG>`          | What a tag names (3.0, while accounts are on: "Tags", below): a player, a pitch or a game, with WATCH for a kept game's replay.                                                                                                                                                                                                                   |
+| Page                | What it is                                                                                                                                                                                                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/practice/`        | The open practice pitch: BATONS or KUBBS (the drill), reset, and its scene in MENU.                                                                                                                                                                                                                                                    |
+| `/settings/`        | The device's settings alone (your name in its name row, Throw, Sound, Throw control, Throw side): the same rows as MENU's, from Settings on the web game's page, with DONE back to it; signed in with a profile, the same without the name row (the profile is its own page on Pick a pitch). The engine is loaded for the names only. |
+| `/p/<code>?solo=1`  | A match against the computer. The options card first (your name and SHUFFLE; Scene as nine picture tiles; the engine's rows for it: no Surface or Kubbs row, Computer level (Beginner, Club, Pro), opening, raising, wind, throw to go; remembered), then START.                                                                       |
+| `/p/<code>?kid=1`   | KID MODE's old link, the same as `?solo=1` (there is no Kid: "Kid matches", below).                                                                                                                                                                                                                                                    |
+| `/p/<code>?watch=1` | The computer against itself, match after match: no options card, the solo card's saved options, North against South. The winner card stays up 20 s (NEXT MATCH, STOP, HOME), then the next match starts by itself, the other team first. Seen in the wide view by default ("The wide view", below).                                    |
+| `/p/<code>`         | A shared pitch: the lobby (your name, Team A or B or watching, a side of several's team name, the host's match options, START), then the match with everyone on the link. docs/MULTIPLAYER.md.                                                                                                                                         |
+| `/e/<code>`         | The embed: a kept replay alone, for a frame on another site ("The embed", below).                                                                                                                                                                                                                                                      |
+| `/signin/#t=<t>`    | Where a sign-in mail's link lands, while accounts are on ("Accounts", below): "Sign in as <email>?" and SIGN IN.                                                                                                                                                                                                                       |
+| `/t/<TAG>`          | What a tag names (while accounts are on: "Tags", below): a player, a pitch or a game, with WATCH for a kept game's replay.                                                                                                                                                                                                             |
 
 `/p/<code>?observe=1` is a shared pitch watched without a seat (WATCH on the open games
 list): in step at once, mid-match or not, it never acts or hosts and has its own card
@@ -30,12 +30,12 @@ With the game on its own host (`"playHost"`, AGENTS.md "Hosting") these pages ar
 play.throwingwood.com's, and throwingwood.com sends a browser there. A pitch's link, its
 replay and its embed are play.'s too, `https://play.throwingwood.com/p/<code>` (the owner,
 2026-12-04: "the replay URLs feel like they should be on the play URL"), and play.'s
-robots.txt keeps every crawler off the whole host; a link made before, on throwingwood.com,
+robots.txt keeps every crawler off the whole host; a link on throwingwood.com
 takes the 301. The first time a browser opens a game page
 on play., before anything reads its prefs, it takes the settings it kept on throwingwood.com
 (`src/net/handoff.js`: a hidden frame of throwingwood.com's `/handoff/`, at most 1.5 s, once).
 
-**The tabs** (web 3.1.1, the redesign boards GHome, GPitches, GYou and WHome; Jamie,
+**The tabs** (the redesign boards GHome, GPitches, GYou and WHome; Jamie,
 2026-12-14: "Just build it for everyone."). The home is a tab shell (`mountShell`,
 `src/ui/look/shell.jsx`, mounted by `bootHome`): the opening's Park stays behind as a still
 (`openingPark(canvas, {still: true})`), a TopBar (logo, chips, Sign in, the gear to
@@ -46,7 +46,7 @@ the first tab: a hello, the Backyard card (CHANGE and PLAY), the day's chip line
 tiles (Play a friend, Practice, Watch bots). Pitches is Pick a pitch below. The chips pill
 opens the Locker.
 
-Each tab has its own address (web 3.1.3): PLAY the page's own, then `#pitches`,
+Each tab has its own address: PLAY the page's own, then `#pitches`,
 `#locker`, `#badges`, `#you`, and `#settings` for Settings over the tab it was opened
 from (`TAB_HASH`, `tabFromHash`). A tab picked pushes its address, so the browser's back
 steps back through the tabs and leaves the game only from where the visit began; back
@@ -54,7 +54,7 @@ and forward show the tab the address names (`followAddress`). `#games` is Your g
 over Pitches. A tab not there (signed out) is PLAY; one asked for before the account
 is heard waits for it. Signing out inside Settings keeps Settings open over PLAY.
 
-The tabs' pages (web 3.1.3, the boards GPitches, GLocker, GBadges, GYou and GSettings and
+The tabs' pages (the boards GPitches, GLocker, GBadges, GYou and GSettings and
 their wide W boards) share `TabPage` (`src/ui/look/page.jsx`): on a phone the title on
 the sky with the paper under it, its top corners round, only the paper scrolling; wide,
 one paper panel under the bar with the title inside it. `useModel` redraws a page when
@@ -75,8 +75,8 @@ its model says something changed; `mountScreen` mounts a tab in the host.
   Your emotes (every one owned, the favorites starred: a tap stars or unstars, eight at
   most, the last one stays), New in the shop (three) and Most used; SHOP (one button)
   opens the whole shop in the tab, its back button returns. The shop
-  (`src/ui/look/shop.jsx`, web 3.1.9) is a grid of tiles by tier, the emote large over
-  its price (no name since web 3.1.12: the card names it); a tap on one (there or in New in the shop) opens its centered card
+  (`src/ui/look/shop.jsx`) is a grid of tiles by tier, the emote large over
+  its price (no name: the card names it); a tap on one (there or in New in the shop) opens its centered card
   (`Card`, never a sheet; the page under it inert, the focus on its close and back on the
   tile), which plays the emote with its sound (`emotePreview`), REPLAY, its price and the
   one BUY (Owned, or `Need 750 more`). Wide, the chips stand in a card at the left.
@@ -85,18 +85,16 @@ its model says something changed; `mountScreen` mounts a tab in the host.
   rows (email, Newsletter, DOWNLOAD MY DATA, SIGN OUT, SIGN OUT EVERYWHERE, Delete
   account) and the version. A row with choices opens a small card of them. The parts are `src/ui/look/parts.jsx` (PopTitle, BigButton,
   RoundButton, Card, icons) and `src/ui/look/bars.jsx` (TopBar, GameBar, WideBar,
-  `tabsFor`); `src/ui/home-account.js` is now headless (who is signed in, sign-in, the
+  `tabsFor`); `src/ui/home-account.js` is headless (who is signed in, sign-in, the
   first profile).
-  The bars (web 3.1.20): on a phone the game bar lies 18 px over the page (web
-  3.1.12) and, off PLAY, has the paper under its rounded top corners, so no sky shows
+  The bars: on a phone the game bar lies 18 px over the page and, off PLAY, has the paper under its rounded top corners, so no sky shows
   there; a card open in a tab (its dim stays inside the middle) dims the top bar and
   the game bar too and blocks their taps (`:has()` on the shell); a card over the whole
   game (`overlay`, the profile and signing in) keeps between the two bars; the wide
   bar's two sides share the room the pill leaves, so the pill stands in the middle.
 
-**The game's home: Pick a pitch** (web 1.91.0, the 3.0 polish boards "Pitches", "Filters",
-"Backyard" and "Kinds"; it replaced the menu over a computer match, Play online and the
-solo card). play.throwingwood.com/ (built as `/play/`) is a game page, not a reading page.
+**The game's home: Pick a pitch** (the 3.0 polish boards "Pitches", "Filters",
+"Backyard" and "Kinds"). play.throwingwood.com/ (built as `/play/`) is a game page, not a reading page.
 On a fresh home visit in a tab, the two kubbs and the King trade a look over Park.
 The logo plays once over a slow orbit drawn by the game renderer. After 2.65 seconds
 the entire opening fades in place for 300 ms, revealing Pick a pitch. Tap or Escape
@@ -108,11 +106,11 @@ Its frame is the page's own HTML (`homeScreen` in `src/site/landing.mjs`), so it
 the first paint and the Backyard works before anything loads; `mountPickPitch`
 (`src/ui/pick-pitch.js`, mounted by `bootHome` in `src/main.js`) fills it. Top to foot:
 
-- **The head** (web 3.1.3): "Pitches" and NEW PITCH in the sky band (`/p/?make=1`:
+- **The head**: "Pitches" and NEW PITCH in the sky band (`/p/?make=1`:
   signed in it makes a pitch, signed out a Quick Pitch), then the field. Your face,
   Sign in and the gear are in the tabs' bars. Wide, the list is one paper panel and
   its rows three a row. No logo.
-- **Push navigation** (web 3.0.9; Jamie, 2026-12-11: "The ui naturally feels like you
+- **Push navigation** (Jamie, 2026-12-11: "The ui naturally feels like you
   should tap a pitch and it would slide left revealing the thing you tapped"): a pitch's
   card, a player and Your games (`#games`, the `games-open` class) slide in from the right while the
   list moves a third of the way left; BACK or the browser's back slides them out
@@ -120,12 +118,12 @@ the first paint and the Backyard works before anything loads; `mountPickPitch`
   direction in `<html data-nav>`; a plain swap where the API is missing, with reduced
   motion, and in automated browsers unless a local test asks for it). The list keeps
   its scroll. Sheets stay for short pickers and confirms only. JOIN on a house pitch and
-  PLAY on the Backyard still go straight into the game. No edge swipe.
+  PLAY on the Backyard go straight into the game. No edge swipe.
 - **The one field** ("Name, #tag or code", `fieldIntent` in `src/net/pitch-list.js`): a
   `#tag` goes to `/t/<TAG>`, a code or a pitch link joins `/p/<code>`, anything else
   searches the list by name (300 ms after typing stops). A word that could be a code is a
   name while the search finds pitches by it. There is no player-name search.
-- **The filters** (web 3.1.3): All, Playing and Yours as one segmented bar
+- **The filters**: All, Playing and Yours as one segmented bar
   (`FILTERS_SHOWN`), then MORE, a small card with Need players, Following, Played on,
   House, Near me, New and By scene (`FILTERS`); MORE shows the name of a filter picked
   from the card. Signed out, Yours,
@@ -171,13 +169,12 @@ again on RESUME); the page shows its players joined instead, "Marta & Club Bot",
 "Marta, Pro Bot & Club Bot" (`sideNamesOf` in `src/ui/bot-words.js`, read from the
 match's start): the header, the map's summary and the winner card ("Marta & Club Bot
 win"). The match, its save and its score sheet keep the engine's name. The lineup is kept with the solo options (prefs
-`solo`: `computer`, `bots: { A, B }`). Watch the bots is no longer offered on the home;
-its code stays. The screen counts as `/home`. The reading pages stay on throwingwood.com.
+`solo`: `computer`, `bots: { A, B }`). The screen counts as `/home`. The reading pages stay on throwingwood.com.
 
 A failure to start shows a plain error card with RELOAD and HOME. HOME, on every card, is
 `config.home`: play.'s home, `/`, where the game has its own host, else
-the landing page's `/#play` (`/` is the landing page and the web game's page in one since
-the 1.0 design; `/web/` answers 301 there for links from before). `/p/<code>?solo=1&play=1` (the Backyard row's PLAY,
+the landing page's `/#play` (`/` is the landing page and the web game's page in one; `/web/` answers 301
+there). `/p/<code>?solo=1&play=1` (the Backyard row's PLAY,
 the landing page's PLAY NOW) always starts at once: with no kept match options
 (`soloKept`) on `FIRST_MATCH` (Park, a Beginner bot, 2-4-6, by hand, no wind), and those
 options are kept; otherwise on the kept options and lineup. `?solo=1` opens the Backyard
@@ -189,9 +186,9 @@ ghost's call) on a patch of the pitch's green, with the player's bands
 (`Game.throwBands`), Throw side and Throw setting, a finger beside the bar on touch and on
 it with a mouse; each step plays its part of the ghost's timeline (`ghostWindow`) and the
 last plays the whole gesture. With reduced motion each step shows a still of its gesture, ending with the aim circle. Its words follow the input: touch, a mouse and keys, or One
-key's three presses. Until web 3.0.13 it drew the 1.x linear meter (Jamie, 2026-12-11:
+key's three presses. It never draws the 1.x linear meter (Jamie, 2026-12-11:
 "this dialog shows the OLD 1.x throwing controls"); `tests/ui/howto.test.mjs` holds the
-picture to `drawThrowGhost` call for call, and the meter's drawing is gone from the code.
+picture to `drawThrowGhost` call for call.
 
 ## Files
 
@@ -200,9 +197,9 @@ picture to `drawThrowGhost` call for call, and the meter's drawing is gone from 
 | `src/main.js`                                                                                | Boot, the routes above, the practice tray, the solo flow; hands `/p/<code>` to `src/net/pitch.js`.                                                                                                                                                           |
 | `src/game/game.js`                                                                           | `Game`: the loop, input, playback, the raise and punishment scenes, framing. The seam.                                                                                                                                                                       |
 | `src/game/hud.js`                                                                            | `Hud`: the rail (who throws, what, the counts), the verdict flag and chips, the rest distance, SLOW MOTION and WATCH, the advantage, the tray's place, the stand-ins.                                                                                        |
-| `src/game/look-parts.jsx`                                                                    | The score strip's plate (faces, names, pips, the counts for a screen reader), the throw's steps (THROW, POWER, RELEASE) and the hint, Preact components `hud.js` places and renders (web 3.1.8).                                                             |
-| `src/ui/end-chips.jsx`                                                                       | The end card's chips row (what the match paid and the balance), a Preact component `end-card.js` puts in through the bridge (web 3.1.8).                                                                                                                     |
-| `src/ui/motion.js`, `src/ui/look/count-up.jsx`                                               | The moments: a number counting to its new value (`countTo`, `CountUp`), a picture flying from one place to another (`flyTo`), a one-shot bump; none under Reduce Motion (web 3.1.25).                                                                        |
+| `src/game/look-parts.jsx`                                                                    | The score strip's plate (faces, names, pips, the counts for a screen reader), the throw's steps (THROW, POWER, RELEASE) and the hint, Preact components `hud.js` places and renders.                                                                         |
+| `src/ui/end-chips.jsx`                                                                       | The end card's chips row (what the match paid and the balance), a Preact component `end-card.js` puts in through the bridge.                                                                                                                                 |
+| `src/ui/motion.js`, `src/ui/look/count-up.jsx`                                               | The moments: a number counting to its new value (`countTo`, `CountUp`), a picture flying from one place to another (`flyTo`), a one-shot bump; none under Reduce Motion.                                                                                     |
 | `src/game/tray.js`                                                                           | The tray (the 1.0 design): ARC, TILT/SPIN and STAND as plates of one size, opened one at a time, ARC and TILT/SPIN also set by a slide on the plate; their words, pictures and the slide's scale (pure, `tests/game/tray.test.mjs`).                         |
 | `src/game/plan-sliders.js`                                                                   | The plan's ARC and TILT/SPIN sliders (`PlanSlider`, DOM) and their scales and words (pure, `tests/game/plan-sliders.test.mjs`).                                                                                                                              |
 | `src/game/layout.js`                                                                         | Pure: where the dial (or the linear meter), the tray, the header and the minimap go, the tall-canvas framing (`worldFit`, `stillFit`, `panFor`), and the wide view's box (`wideBox`).                                                                        |
@@ -230,7 +227,7 @@ picture to `drawThrowGhost` call for call, and the meter's drawing is gone from 
 | `src/ui/look/settings.jsx`                                                                   | Settings from the gear (`openSettingsTab`).                                                                                                                                                                                                                  |
 | `src/net/pitch-list.js`                                                                      | Pick a pitch's pure half: the list query, reading the answer, a row's title, line and action, the one field, the empty and count words.                                                                                                                      |
 | `src/ui/backyard.js`, `src/game/backyard.js`                                                 | The Backyard lobby and its sheets; the lineup of you and bots, kept with the solo options and turned into the match's teams.                                                                                                                                 |
-| `src/ui/lobby.js`                                                                            | `Lobby`: the shared pitch's lobby (web 3.1.4): reads the pitch into one view, runs its cards' actions.                                                                                                                                                       |
+| `src/ui/lobby.js`                                                                            | `Lobby`: the shared pitch's lobby: reads the pitch into one view, runs its cards' actions.                                                                                                                                                                   |
 | `src/ui/lobby.jsx`, `lobby-words.js`                                                         | The lobby's screen (seats under Us and Them, PLAY or READY, the seat, menu and options cards); its words and seat rules.                                                                                                                                     |
 | `src/ui/watching.js`                                                                         | `WatchCard`: an observer's card between matches, in place of the lobby (docs/OBSERVER.md).                                                                                                                                                                   |
 | `src/ui/watch-view.js`                                                                       | `WatchView` (WIDE VIEW or THROWER'S VIEW, MENU's View, V) and `CamBar` (the hint, RESET VIEW) for anyone watching.                                                                                                                                           |
@@ -279,9 +276,8 @@ Shared state is a signal (`@preact/signals`): the module that owns it exports `s
 components read `.value`, and `h()` code sets `.value` and follows a change with
 `effect()`. Given as a child or a prop (`{words}`, not `{words.value}`), a signal changes
 that text or attribute alone, a microtask or two later, without drawing the component
-again. The first piece written this way is the tag line (`src/ui/tag-line.jsx`; its `h()`
-door is `tagLine()` in `src/ui/tag-line.js`), with the same element, classes and words as
-before.
+again. The tag line is one such component (`src/ui/tag-line.jsx`; its `h()` door is
+`tagLine()` in `src/ui/tag-line.js`).
 
 JSX has one setting, `JSX` in `tools/jsx.mjs`: `tools/build.mjs` bundles with it, and the
 tests run under `node --import ./tools/jsx-register.mjs`, which turns a `.jsx` module into
@@ -310,8 +306,8 @@ const game = new Game({ engine, canvas, ui, sound, cards, seat, onAction });
   with the engine's snapshot and hash after it, for the pitch to commit.
 - **`game.applyRemote(action, trust?)`**: an action taken elsewhere. Applied with
   `engine.apply` and played back here; queued while a throw is still playing back. With
-  `trust` `{ from, ctx }` on an engine that has it (1.5.0) it goes through
-  `engine.applyFrom` with the live check instead: who sent it, and a person's throw held
+  `trust` `{ from, ctx }` it goes through `engine.applyFrom` (engine 1.5.0) with the
+  live check instead: who sent it, and a person's throw held
   to the dial, before anything changes. Returns the engine's result (`{ ok: false,
 refused?, why }` on a refused action, nothing changed).
 - **The blind throw to go** (engine 1.5.0, a pitch match started with `togoBlind`): a
@@ -331,9 +327,9 @@ refused?, why }` on a refused action, nothing changed).
 - **`game.onRelease`** (optional): called with the aim as it stood the frame before this
   browser's throw went, before `onAction`; the pitch sends it as the release's frame.
 - **`game.adopt(snapshotText)`**: take a match snapshot through the engine's strict door
-  (`restoreChecked`: `names: "check"`, and on 1.5 `strict: true`). On engine 1.5 a
-  shared pitch hands it only the snapshot of a match it made again from the pitch's log
-  (`rebuild`), never the head it was offered; on an older engine, the head as before.
+  (`restoreChecked`: `names: "check"`, `strict: true`). In a match it plays, a shared
+  pitch hands it only the snapshot of a match it made again from the pitch's log
+  (`rebuild`), never the head it was offered.
 - **`game.aimState()`**: this browser's aim, for the pitch to send while aiming.
 - **`game.whoActs(need)`** and **`cards.who(need)`** (optional): `{ text, mine }`, who acts
   for this need. The HUD's status pill shows the text (marigold when it is this browser's),
@@ -350,8 +346,8 @@ Solo is only this seam with no network: `seat = { sides: ["A"], cpu: true }`, th
 player owns team A and this browser runs the computer as B (`src/main.js` `startSolo`).
 A shared pitch is the same seam with the pitch server behind it: `src/net/pitch.js` joins
 the pitch, builds the seat from the match's teams, sends what `onAction` gives it and
-calls the three methods as actions, states and casts arrive. On engine 1.5 every action
-another member sent goes through `applyFrom` with its sender and the host, a head is
+calls the three methods as actions, states and casts arrive. Every action another
+member sent goes through `applyFrom` with its sender and the host, a head is
 verified against the match rebuilt from the log, and a refusal is "out of step": one
 calm card, the last good state, nothing more sent (`src/ui/out-of-step.js`, its words
 the iPhone app's too). docs/MULTIPLAYER.md has the rules ("Checked move by move").
@@ -412,30 +408,29 @@ subtract that delay. The check never changes the touch, mouse or keyboard clock.
 
 ## The throw
 
-**The timed backswing since web 3.1.2** (Jamie, 2026-12-14: the ring swings down on its
+**The timed backswing** (Jamie, 2026-12-14: the ring swings down on its
 own, a tap in the stripes is the power, a tap on the solid mark the release, one motion on
 one bar; "Just build it for everyone"). THROW starts it: a press on the bar (a mouse), a
 tap on the THROW button (the hint in the throw tray or the rail, below) or Space. The ring then drops on its own (`timed.js beginDescent`, `descentBack`): at one
 even speed, `descent` 90°/s, from 6 o'clock through the stripes to `maxBack` 175°, about
-1.9 s after THROW (web 3.1.5; Jamie, 2026-12-14: "It should go one even speed"). Web 3.1.10
-ran it at the forward sweep's 400°/s; a tap's timing error is then four times the
-backswing error and the stripes could not be hit (Jamie: "way too fast"), so 3.1.14 is back
-on 90°/s. Where an untapped
+1.9 s after THROW (Jamie, 2026-12-14: "It should go one even speed"). At the forward
+sweep's 400°/s a tap's timing error is four times the backswing error and the stripes
+cannot be hit (Jamie: "way too fast"). Where an untapped
 swing is let down ("TOO LATE"). The next tap is POWER (`powerTap`): its depth is
 the backswing, exactly what a pull to that depth was, and the forward swing starts from it
 at the throw's tempo (400°/s; Easy's slower, below). POWER reads the active engine's
 `dial.deadDeg` (currently 30°). A shallower tap shows TOO EARLY before RELEASE.
 RELEASE uses the tap time for feedback and accepts through 180°. When the engine
 supplies `dial.timedStopMax`, `timedSamples` caps the emitted stroke at that last
-safe tick so a legal tap cannot round onto a sky penalty. Older engines keep the
-original samples (`tests/game/timed-power.test.mjs`).
+safe tick so a legal tap cannot round onto a sky penalty. Without it the samples are
+not capped (`tests/game/timed-power.test.mjs`).
 The shared pull fixtures keep their historical `minBack`. Space is pressed three
 times, and so is the button.
 After a let-down (TOO LATE or TOO EARLY) THROW waits half a second (`timedTune.rearm`,
-`timedRearmed`; web 3.1.28) so a fumbled swing's next tap is not a second swing at once;
+`timedRearmed`) so a fumbled swing's next tap is not a second swing at once;
 nothing is lost, the throw is still to come.
 
-**The THROW button since web 3.1.15** (Jamie, 2026-12-14: "It is really annoying that you
+**The THROW button** (Jamie, 2026-12-14: "It is really annoying that you
 cannot tap throw to throw on mobile. I do not like the swipe down to start a throw at
 all. I think the throw button should do it"). The hint (`look-parts.jsx LookHint`, the
 throw tray's pill upright, the rail's over ARC and TILT on a phone on its side and on a
@@ -444,22 +439,19 @@ updateLook`): a press on it is THROW, then POWER, then RELEASE at the press's ow
 (`Game.throwButton`), its words saying which. On touch the bar, hidden while aiming,
 comes up at its home (`L.dial`: over the tray at the Throw side's edge upright, in the
 rail above the button on its side), so the finger on the button never covers the ring or
-the bands; a tap anywhere on the pitch is still POWER and RELEASE too. The swipe down
-that was THROW on touch is gone, and with it the bar summoned beside the finger: every
-press on the pitch aims, a tap places the circle and a drag nudges it, the target's ring
+the bands; a tap anywhere on the pitch is POWER and RELEASE too. On touch there is no
+swipe down to THROW and no bar summoned beside the finger: every press on the pitch aims, a tap places the circle and a drag nudges it, the target's ring
 included. A press on the controls' own ground (the bar under a tall pitch, the rail beside
-a wide one) that misses THROW, ARC and TILT/SPIN does nothing (`Game.onControlsGround`,
-web 3.1.18), so a near miss of THROW never moves the circle. With a mouse the button is one more way beside the bar (and its throw zone)
+a wide one) that misses THROW, ARC and TILT/SPIN does nothing (`Game.onControlsGround`), so a near miss of THROW never moves the circle. With a mouse the button is one more way beside the bar (and its throw zone)
 and Space. On touch the idle ghost's three taps press the button in (`nudgeShown.press`, its
 `ghost-press` class) and draw no fingertip (`drawThrowGhost`'s `finger: false`), since the
 button stands over the canvas.
 
 The words on the bar are one each (Jamie, 2026-12-14: labels of one or two words, no
 instruction sentences): THROW, POWER, RELEASE, and TOO EARLY or TOO LATE; HOW TO THROW and the nudge's
-ghost show the same three taps (`ghostAt`: throw, power, tap). Settings, One key is gone (a stored `oneKey` pref is not read): every throw is three presses. The pull's functions (`beginTimed`,
-`trackTimed`, `startTimed`) stay in `timed.js` for the shared fixture the Apple and
-Playdate tests read. The paragraphs below describe the pull this replaced where they speak
-of pulling and letting go.
+ghost show the same three taps (`ghostAt`: throw, power, tap). Settings has no One key (a stored `oneKey` pref is not read): every throw is three presses. The pull's functions (`beginTimed`,
+`trackTimed`, `startTimed`) are in `timed.js` for the shared fixture the Apple and
+Playdate tests read.
 
 The descent's speed is the power's difficulty: a tap's timing error (the same spread the
 release is measured with, 25 / 45 / 90 ms for pro, club and beginner) times the ring's
@@ -469,15 +461,14 @@ speed is the backswing error. The Gym check below (the engine's session, n 300 a
 level's base and field rates inside docs/reference/PLAY.md while making power a skill of
 its own, where a faster ring dropped beginners and clubs below it.
 
-**Easy swings slower, Hard has smaller targets (web 3.1.17, engine 3.1.1).** Jamie,
+**Easy swings slower, Hard has smaller targets.** Jamie,
 2026-12-14: "the diff between easy and standard should be the speed of the throw with easy
 slower. And then standard to hard should be the targets are smaller." `timedTune.sweep` and
 `timedTune.descent` are by throw level: Easy 240 and 54°/s, Standard and Hard 400 and 90°/s
 (`sweepFor`, `descentFor`). `beginDescent` keeps the level's descent on the stroke, so
 `descentBack`, `descentTime`, `descentAt` and `timedLate` follow the stroke's own speed, and
-the ghost (`ghostAt`'s `descent`, HOW TO THROW) shows the player's own tempo. Engine 3.1.1
-gives Easy Standard's bars and gains (it had bars 2.5 times as wide); Hard keeps its narrower
-release bar. A tap's timing error times the ring's speed is its error in degrees, so Easy at
+the ghost (`ghostAt`'s `descent`, HOW TO THROW) shows the player's own tempo. The engine
+gives Easy Standard's bars and gains; Hard keeps its narrower release bar. A tap's timing error times the ring's speed is its error in degrees, so Easy at
 0.6 of the speed is a hand 0.6 as loose on Standard's bars. The engine's meter probe
 (`lua5.4 tools/meterprobe.lua --n 400 --ranges 4,6,8 --parts hand --meter standard --hands
 2,1.4,1.2,1`, a lone field kubb felled at 4 / 6 / 8 m) puts a beginner's hand (x2) at 55 /
@@ -487,9 +478,7 @@ easier (a beginner near club at 4 m, between beginner and club farther out) whil
 still reaches 130° of backswing in about 2.4 s; 0.5 would match club everywhere but takes
 3.9 s to the bottom. The probe scales the recorded pull's misses, an approximation of a
 slower ring's; the timed-power probe above was not rerun. Settings' note says it in a line
-(`THROW_NOTE`: "Easy swings slower. Hard has smaller targets."). A match on an older engine
-(3.1.0 and before, kept for mixed pitches and replays) still has Easy's wide bars, so there
-Easy is both wider and slower.
+(`THROW_NOTE`: "Easy swings slower. Hard has smaller targets.").
 
 | Throw (engine 3.1.0, n 300)                            | Level    | Pull: hits | Timed: hits | Power off by (pull → timed) |
 | ------------------------------------------------------ | -------- | ---------- | ----------- | --------------------------- |
@@ -514,24 +503,22 @@ Easy is both wider and slower.
 
 "Power off by" is the typical miss of the backswing from the plan's: the pull's was
 3% of the distance, the timed tap's is its timing error at the ring's speed. A pro hits as
-before; a club player loses a few points at 6 and 8 m; a beginner, whose tap is about
-twice as loose, now finds power as hard as the release (about half their taps at 4 m and
+with the pull; a club player loses a few points at 6 and 8 m; a beginner, whose tap is about
+twice as loose, finds power as hard as the release (about half their taps at 4 m and
 most at 8 m fall outside the stripes), and drops to the low end of PLAY.md's base range.
-The close drive does not change: at 1 m the bar is wide and a hard tap only adds pace.
+The close drive is the same either way: at 1 m the bar is wide and a hard tap only adds pace.
 
-**One throw since web 1.26.0** (the owner, 2026-12-03 and 12-04, after he and Tyler played
-it: the timed release everywhere; Clock, Linear and Direct are gone from Settings). Pull
-back for distance, let go to start the swing, tap to release: `src/game/timed.js` turns
-the three into the engine's ordinary touch samples (`timedSamples`, at the throw level's
-tempo since 3.1.17, above; one tempo of 400°/s for every level before it), so the
-engine is unchanged and the live check believes it. The display is a light heads-up bar
+**One throw** (the owner, 2026-12-03 and 12-04, after he and Tyler played it: the timed
+release everywhere; Settings has no Clock, Linear or Direct). `src/game/timed.js` turns
+THROW, POWER and RELEASE into the engine's ordinary touch samples (`timedSamples`, at the
+throw level's tempo, above), so the engine takes them as any touch throw and the live
+check believes it. The display is a light heads-up bar
 on the linear meter's geometry (`src/render/throw-hud.js`, "Think more like a heads up
 display, something that's kind of transparent and light that appears when you start
 pulling down"): on touch it is hidden while aiming (`timedHidden`), comes up at its home
-when the throw starts (since web 3.1.15 by the THROW button; before, a pull summoned it
-beside the finger), and fades 1.2 to 1.6 s after the tap; with a mouse or keys it
-stands at its edge. A tap on the pitch still aims. Keys: hold Space (or Enter) to pull,
-let go to swing, press on the solid mark.
+when the throw starts (by the THROW button), and fades 1.2 to 1.6 s after the tap; with a
+mouse or keys it stands at its edge. A tap on the pitch aims. Keys: Space (or Enter) three
+times, THROW, POWER and RELEASE.
 A stuck player (the nudge's trigger, `src/game/nudge.js`: a new device after 8 s, any after
 30 s idle or two fumbles) is shown a ghost of the gesture on the display
 (`drawThrowGhost`, `ghostAt`: THROW, POWER in the stripes, RELEASE on the solid mark,
@@ -539,14 +526,13 @@ the THROW button pressing in on touch and a fingertip on the ring with a mouse; 
 under reduced motion), drawing only, until the next press.
 Standing has no control on touch: two fingers dragged on the pitch walk the stance
 (sideways along the line, up forward, `twoFingers`, `standBy`), and a sideways wheel or
-trackpad scroll walks it along the line; A/D and W/S still step. STAND's plate is hidden
+trackpad scroll walks it along the line; A/D and W/S step. STAND's plate is hidden
 while the timed throw is on (`noStand`). Settings, Throw side moves the bar to either
-edge. Since web 1.26.1 the clock's, the linear meter's and Direct's own drawing and
-strokes are gone from the code (the dial's drag and its feed, the touch pendulum trial,
-Direct's gesture, the old nudge's ghost knob and the coach's stroke lines). What stays of
-them is geometry: the layout still gives the bar its box where the screen has the room
-and the clock's box where it has not, and the press order below still tells the pull
-from the aim. The notes below on the meters' looks, words and strokes are their history.
+edge. The code has no drawing or strokes of the clock, the linear meter or Direct (the
+dial's drag and its feed, the touch pendulum trial, Direct's gesture, the old nudge's
+ghost knob and the coach's stroke lines). What it keeps of them is geometry: the bar's box
+is the linear meter's (the layout's `meter` is always `"linear"`), and the press order
+below tells a press on the bar from the aim.
 
 All by Pointer Events with pointer capture; the canvas has `touch-action: none` and the
 game page no text selection. A press is tried in this order: the bar's knob or the
@@ -564,12 +550,12 @@ body is throw zone (a tap aims, a drag pulls): `linearFirst` and `inLinearZone` 
   drag anywhere on the pitch with a finger. A baton drag keeps the final marker
   coordinates on lift. Its lens looks down at 65° from the player's side.
   The view spans 45 cm at the aim point. A dashed line shows the approach
-  from the stance. On 3.2 an amber ! marks a fallen kubb the last miss hit
+  from the stance. An amber ! marks a fallen kubb the last miss hit
   first if it still crosses the approach. It moves to the rim for a blocker
   outside the lens. Walk sideways or change ARC to try a different shot.
   Slow moves near standing wood ease down to 2 mm per pixel,
   fast moves travel 10 mm per pixel. The axes stay fixed from the press through
-  lift. Inkasts retain the half-travel touch projection. Arrow keys still nudge.
+  lift. Inkasts retain the half-travel touch projection. Arrow keys nudge.
 - **Standing**: STAND in the plan, a drag on a picture of the line ("Standing", below).
   Or A/D and W/S, or STAND's arrow keys. There is no WALK.
 - **The plan**: the ARC and TILT (a baton) or SPIN (a kubb) sliders and STAND, each a
@@ -577,7 +563,7 @@ body is throw zone (a tap aims, a drag pulls): `linearFirst` and `inLinearZone` 
   and TILT (SPIN) set by a slide on the plate itself ("A slide on the plate", below); R/F
   and Q/E step them without opening anything.
 - **Side view** (the engine's plan view: the camera out over the shoulder, the planned arc
-  dashed): shown while ARC's plate is open (SIDE VIEW is no longer a button: the 1.0
+  dashed): shown while ARC's plate is open (SIDE VIEW is not a button: the 1.0
   design); held Shift peeks; dragging TILT shows it. Starting a throw turns it off (the
   press closes the plate).
 - Space skips a playback.
@@ -585,8 +571,8 @@ body is throw zone (a tap aims, a drag pulls): `linearFirst` and `inLinearZone` 
 **The plan's sliders** (2026-11-19, `src/game/plan-sliders.js`). Jamie: "I'd like to make
 arc and tilt less buttons and more a slider with continuous movement. "Plan View" is also
 a super weird label. Need a different word. ... It is all a hangover from us starting on
-play date". The four step buttons were the Playdate's "hold B and press the d-pad"; they
-are two sliders now, and PLAN VIEW is SIDE VIEW.
+play date". ARC and TILT are two sliders, not the Playdate's four step buttons ("hold B and
+press the d-pad"), and the plan view is SIDE VIEW.
 
 - **ARC** is vertical, up a higher arc, and continuous: the track is the engine's planned
   release on the clock, fed through `engine.setArc`. A higher release is a higher loft,
@@ -607,7 +593,7 @@ are two sliders now, and PLAN VIEW is SIDE VIEW.
   knee and has no drive. Numbers in docs/SYSTEM.md "The drive".
 - **TILT** (a baton) or **SPIN** (a kubb) is horizontal, 0 in the middle with a long heavy
   mark, to 20 degrees either way for a baton's tilt and 3 for a kubb's spin.
-- **Any value** (engine 0.9 on; Jamie, 2026-11-20: "sliders, not step buttons"). The
+- **Any value** (Jamie, 2026-11-20: "sliders, not step buttons"). The
   engine gives each slider's range in `aim.controls` (`{ min, max, value, default, tick,
 step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any value in it:
   `setArc`, `setTilt {deg}` and `setSpin {spin}`. Its marks are drawn from `tick` (a small
@@ -616,9 +602,9 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
   Only neutral reads `SPIN 0`. Smaller nonzero settings read `SPIN <0.01L` or
   `SPIN <0.01R`, spoken as “Spin less than 0.01 left” or “Spin less than 0.01 right”.
   An arrow key moves one tick. PageUp and PageDown, R/F and Q/E move a step.
-- **On 0.8 and 0.7** (no longer carried since 2026-11-21; a match played or replayed on its own engine) there is no
-  `aim.controls`: TILT and SPIN settle on the engine's steps, 5 degrees and 1, through
-  `stepSide(target - current)`, the knob easing onto the nearest when let go, as before.
+- **With no `aim.controls`** (no engine the web carries) TILT and SPIN settle on the
+  engine's steps, 5 degrees and 1, through `stepSide(target - current)`, the knob easing
+  onto the nearest when let go.
 - **Spin is kept for the turn** (engine 0.9): the spin a kubb was thrown with is where the
   same side's next kubb starts (`aim.plan.spin`, `controls.spin.value`; in practice, throw
   to throw). The slider shows the kept value when the next kubb comes up, and nothing on
@@ -639,7 +625,7 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
   a separate how to page"). While a slider is held, and through the peek after, one line
   above the plan says what it does, in the iPhone's words set in the HUD's capitals:
   ARC "Higher drops steeper. Lower drives harder." (a kubb's "Higher drops steeper.
-  Lower skids in.", and a drive's "Low and hard, no flip."; terse since web 3.1.21), TILT "Tilt leans the baton
+  Lower skids in.", and a drive's "Low and hard, no flip."), TILT "Tilt leans the baton
   to steer it through a group.", SPIN "Spin keeps a drilled kubb steady in the air."
   (`plan-sliders.js` `CAPTIONS`, `Hud.showCaption`). It sits above the plan's block (and
   above the linear meter's prompt tab), where the finger on the slider is not, below the
@@ -656,10 +642,10 @@ step, unit, scope }` for `arc`, `tilt` and `spin`), and the slider takes any val
   walking or dragging the circle does, under the pitch server's 16 a second.
 - **Where.** In the tray ("The tray", below): each slider is the inside of its plate,
   shown while the plate is open. ARC's lane of marks is toward the screen's centre.
-- B still peeks as Shift does (the Playdate's B button) but is not documented on the
+- B peeks as Shift does (the Playdate's B button) but is not documented on the
   page.
 
-**A slide on the plate** (web 3.1.16; the owner, 2026-12-14: "I'd like to be able to change
+**A slide on the plate** (the owner, 2026-12-14: "I'd like to be able to change
 spin, angle, arc without multiple taps. Just slide on it to change angle or spin and same
 with arc?"). ARC's and TILT's (SPIN's) plates in the tray take a slide as well as a tap
 (`src/game/tray.js` `bindSlide`): one stroke, no tap to open or close.
@@ -675,14 +661,13 @@ with arc?"). ARC's and TILT's (SPIN's) plates in the tray take a slide as well a
 - The value is continuous: the engine takes any value in `aim.controls` (`setArc`,
   `setTilt {deg}`, `setSpin {spin}`; `throw.setTilt`, `throw.setSpin` in
   `vendor/engine/session/throw.lua` clamp and keep fractions), so the slide does not snap
-  to the marks. Only a match on an engine with no `controls` settles TILT and SPIN on
-  their steps, as before.
+  to the marks.
 - It is the control's own hold (`PlanSlider` `grab`, `glide`, `letGo`), so the game sees
   what a drag on the open slider sends (`Game.planSlide`, once a frame). The press stays on
   the plate's band by pointer capture, with `touch-action: none` there: a slide never aims,
   pulls or throws on the pitch behind it. A slide the other way (down on TILT) is neither
   a slide nor a tap: nothing changes and nothing opens.
-- A tap (a press that moved less than the slop) opens and closes the plate as before.
+- A tap (a press that moved less than the slop) opens and closes the plate.
 - Two small arrows on the closed plate's edges, ARC's at its top and foot, TILT's and
   SPIN's at its sides, show which way it slides (taught on the control, no words). STAND
   takes no slide (it is hidden with the timed throw).
@@ -691,9 +676,9 @@ with arc?"). ARC's and TILT's (SPIN's) plates in the tray take a slide as well a
 
 **Standing** (Jamie, 2026-11-19: "Can you audit the control surface from a broader level
 that would catch these type of odd engagements. It is all a hangover from us starting on
-play date"). WALK, the Playdate's held A, was a toggle that made the next drag on the
-pitch a joystick for the thrower: the same press meant something else depending on a
-button pressed before it. The pitch could not take a direct drag instead: in the
+play date"). There is no WALK, the Playdate's held A, a toggle that made the next drag on
+the pitch a joystick for the thrower: the same press meant something else depending on a
+button pressed before it. The pitch cannot take a direct drag instead: in the
 thrower's view the camera stands behind the thrower, whose spot projects below the
 screen's bottom edge (about 180 px below a phone's, far more on a desktop). So STAND
 (`src/game/stand-pad.js`) is a plate in the tray, at least 44 px tall open: the throwing line
@@ -713,23 +698,18 @@ when there is one, and a ring where the thrower stands.
   what: "1.2 M LEFT, 0.5 M BACK. Stand on your line or behind it." (or "... or
   up to the advantage line."). The aria-label carries the same words. STAND is the tray's
   third plate: closed, the line from above with the ring; open, this plate.
-- With the focus, the arrow keys step it `tune.keyStep` (0.25 m). A/D/W/S still walk as
+- With the focus, the arrow keys step it `tune.keyStep` (0.25 m). A/D/W/S walk as
   the engine's keys do. The pitch's presses (a tap aims, a drag moves the circle, the
   linear zone's stroke) never walk.
-- The pitch's own "stance" press (on the thrower where it is drawn) is still in the press
+- The pitch's own "stance" press (on the thrower where it is drawn) is in the press
   order, and only matters in a view where the thrower is on screen.
 
-**What the old meters left** (Clock, Linear and Direct were the player's choice until web
-1.26.0; their drawing and strokes went in 1.26.1, and their history is in git). Still in
-use:
+**What the old meters left**: what the timed throw keeps of Clock, Linear and Direct.
 
 - **The bar's box** is the linear meter's: 47% of a tall screen (`linearH` 0.47, between
   `linearHMin` 390 and `linearHMax` 450 px), its foot where the thumb is; on a wide canvas
   the whole safe height at its edge, from `tune.linearTopWide` (10 px) under the safe top
-  to 7 px over the safe bottom, at most 450. Where the track would be shorter than
-  `minTravel` (320 px upright) or `wideMinTravel` (210 px wide, lower than the iPhone's 260
-  so a 6.1-inch phone's Safari with its bars showing keeps it) the layout's `meter` is
-  `"clock"`, and the display uses the clock's box. Since web 3.1.8 the box is always the
+  to 7 px over the safe bottom, at most 450. The box is always the
   linear one: on a tall screen its foot stands on the throw tray, on a wide one it is the
   rail's middle (`--look-r` and `--look-l` for `game.css`).
 - **The marks**: the power band striped, the release band solid, both end-marked; the
@@ -742,34 +722,33 @@ use:
   height), or the meter's half with a finger on a wide canvas, a press is the pull; a
   release within `tapSlop` (10 px) is a tap and aims. Beside the clock's box a touch counts
   out to 2.1 radii (`touchReach`).
-- **A press on the target's ring always aims** (web 1.5.2; the owner, 2026-11-27): the ring
+- **A press on the target's ring always aims** (the owner, 2026-11-27): the ring
   as drawn, 10 px round its line and never under 44 px across (`src/game/target-ring.js`,
   the iPhone's `TargetRing`), before the bar's body and zone; only the knob comes first.
   Upright, while the ring's centre is in the throw zone, the zone narrows to the meter's
-  half of the width (`zoneNarrows`), so a drag on the other half moves the aim. From
-  web 1.42.0 to 3.1.14 a finger's pull mostly down from the ring was the throw on a
-  touchscreen; since 3.1.15 THROW is the button and every press on the ring aims.
+  half of the width (`zoneNarrows`), so a drag on the other half moves the aim. On a
+  touchscreen THROW is the button, so every press on the ring aims.
 - **Throw side**: Settings, Throw side (the `meterSide` pref, right by default) puts the bar
   at either edge, mirrored (`linearGeometry(rect, side)`); on a wide canvas the clock's box
   goes lower left, and a box that reaches the header row on the left moves the rail in
   beside it.
 
-**The match screens** (web 3.1.8, the new look's boards MReady, MLength, MLine, MHit,
+**The match screens** (the new look's boards MReady, MLength, MLine, MHit,
 MEmotes, MMenu, MSetup, MEnd, WPower, WRelease and WEnd, with the shared parts GScore and
 GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game.css`
 "the look" styles them; docs/SYSTEM.md "Match screens" has the numbers.
 
-- **The score strip** (GScore; `hud.js` `updateStrip`, `.hud-rail > .strip`) takes the
-  old header's place at the top left: your face, your name and your side's kubbs
+- **The score strip** (GScore; `hud.js` `updateStrip`, `.hud-rail > .strip`) stands at
+  the top left: your face, your name and your side's kubbs
   standing as pips, "vs", the other side's the same way round, then MENU as a round
   button beside it. Under it the status label is one ink pill (whose turn, the baton
   count: "Ole · Turn 1 · Baton 1 of 2", THROW TO GO). Pips are the kubbs standing in a
   side's half, five places at least (`pipsFor`), in the team's colour. A side of several
   says Us and Them; a bot is "<Level> Bot" from the match's lineup (`Game.lineupBot`), a
-  signed-in player their profile's name and face, a guest the generated name. The old
-  rail's counts (`rail-n-A`, `rail-n-B`) stay for screen readers and the stand-ins.
+  signed-in player their profile's name and face, a guest the generated name. The rail's
+  counts (`rail-n-A`, `rail-n-B`) are there for screen readers and the stand-ins.
 - **The throw tray** (GTray; a tall screen): 80 px over the safe bottom (`L.bar`), with
-  no ground of its own since web 3.1.30 (the pitch runs on under it), with ARC and TILT (SPIN for a kubb) as two small plates (58 by 48, the word
+  no ground of its own (the pitch runs on under it), with ARC and TILT (SPIN for a kubb) as two small plates (58 by 48, the word
   over the value), the hint, and the emote button (56, round). The plates stand at the end
   away from the throw's bar and the emote button at the other (mirrored with Throw side,
   Left). The bar's home stands on the tray.
@@ -784,7 +763,7 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   corner's plates wherever they would meet. The world is framed
   in the room the rail leaves (`layout.js` `railFit`, the view's `fit` beside the rail;
   the pitch camera fits that width too, `roomW`), so nothing to aim at or pick is ever
-  under the rail. The rail has no ground of its own since web 3.1.30: the sky and grass
+  under the rail. The rail has no ground of its own: the sky and grass
   run on to the edge under it, and each control carries its own dark plate.
 - **The hint** (`hintFor`): one or two words for what to do now, THROW, POWER or RELEASE
   from the throw's own state (`Game.throwStep`, the timed backswing's stroke: its descent
@@ -792,7 +771,7 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   (`Game.throwWord`, timed.js `timedWords`), NEXT BATON (NEXT KUBB) while the last
   throw's verdict shows, WATCH on the other side's turn and SEND ONE with the emote picker
   open. Gold for POWER and RELEASE. The bar keeps only the distance beside its knob.
-  Since web 3.1.15 it is the THROW button while this player's own throw waits or runs
+  It is the THROW button while this player's own throw waits or runs
   (`act`; "The throw", above): a press on it is THROW, POWER or RELEASE, whatever word
   it shows. Otherwise (WATCH, SEND ONE, the flight) it is words only and a press falls
   through to the pitch.
@@ -800,31 +779,29 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   ticked and the one now in gold; a column under the strip on a tall screen, two rows at
   the rail's top on a wide one, left out on a wide screen under 480 px tall (a phone on
   its side: the hint says the same).
-- **Emotes** stay anytime (web 3.0.28) and dim to 0.35 while POWER or RELEASE runs; the
+- **Emotes** are there anytime and dim to 0.35 while POWER or RELEASE runs; the
   board hid them while aiming, which is Jamie's call to make.
 - **An open plate** grows from its plate in the tray up to the strip's foot (ARC 86 wide
   by 256, 300 on a wide screen; TILT, SPIN and STAND 200 wide, 240 on a wide screen), or,
   from the rail, beside it over the pitch, under the minimap where they meet. ARC open is
   the side view. Its band, Escape, a press outside or another plate closes it; the keys
-  are as before. The held slider's caption stands above the open plate, or beside it
+  are the same. The held slider's caption stands above the open plate, or beside it
   toward the middle, never on the bar or the minimap (`hud.js` `showCaption`; "the plan
   keeps clear" holds it in every layout).
 - **Cards**: the set-up (the Backyard, `backyard.js`), MENU (`menu.js`: BACK TO THE
   PITCH first, then Settings, Score sheet, How to throw and Feedback as plain rows,
   Raising and View, RESIGN and HOME quiet) and the end card (`end-card.js`: the result as
   a pop title, the winners' faces beside how it ended, the chips this match paid with the
-  balance, the badge levels, PLAY AGAIN across, REPLAY and SHARE under it, HOME last since web
-  3.1.25) are lk cards over the pitch, 420 to 440 px wide.
-- **Moments** (web 3.1.25, `src/ui/motion.js`; Jamie, 2026-12-15: "add some animation and
+  balance, the badge levels, PLAY AGAIN across, REPLAY and SHARE under it, HOME last) are lk cards over the pitch, 420 to 440 px wide.
+- **Moments** (`src/ui/motion.js`; Jamie, 2026-12-15: "add some animation and
   impact to certain game events"): a chips balance counts to its new value
   (`src/ui/look/count-up.jsx` `CountUp`: the end card from before the match to after, the
   top bar and the Locker); the end card's chips row and badge levels pop in, the
   levels one after another; a purchase in the Shop flies chips off the price while the
-  top bar's balance counts down (the one balance on the page: the Shop's head has none
-  since web 3.1.26), says Yours!, then flies the emote to the way back to the Locker,
+  top bar's balance counts down (the one balance on the page: the Shop's head has none), says Yours!, then flies the emote to the way back to the Locker,
   where it is marked NEW. Under Reduce Motion the numbers are simply the new ones and
   nothing moves.
-- **Today's five kubbs fall** (web 3.1.29, `src/ui/chips.js` `kubbsToFall`, `KUBBS_FALL`;
+- **Today's five kubbs fall** (`src/ui/chips.js` `kubbsToFall`, `KUBBS_FALL`;
   Jamie, 2026-12-15): the device keeps `{ until, paid }`, the day's count it last showed
   (prefs `chipsKubbsSeen`, `today.until` from account/chips). When the Locker shows the
   five, each match paid since then tips its kubb over, once, in the order paid (the n-th
@@ -833,7 +810,7 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   and greys), 250 ms between two. The falls wait until the five are on the screen, and
   the count is kept only then (`onSeen`), so one not scrolled to falls next time. The
   end card does not show the five. Reduce Motion: simply down.
-- **The king topples** (web 3.1.29, `src/game/king-moment.js` `KING_MOMENT`; Jamie,
+- **The king topples** (`src/game/king-moment.js` `KING_MOMENT`; Jamie,
   2026-12-15): when a playback reaches a king burst not taken back (not the throw to go),
   for everyone who sees the throw, replays too: the canvas shakes 320 ms through six
   small offsets (6 px at most, grown 3% so no edge shows; the controls stay still), KING!
@@ -846,10 +823,10 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
 **The nudge** (2026-11-19). Jamie: "A couple of users have had a lot of confusion on how
 to throw. It would be awesome if we see the user not making progress on a throw to
 animate a nudge in the screen on what to do. Have the UI show it not a separate how to
-page." `src/game/nudge.js` is the trigger (every number in its `tune`); since web 1.26.0
-what it shows is the ghost of the one throw on the display (`drawThrowGhost`, `ghostAt`
-in `src/render/throw-hud.js`: a fingertip pulls to the stripes, lets go and taps on the
-solid mark; a still picture under reduced motion). `Game.nudgeFor` and `drawGhostOn` are
+page." `src/game/nudge.js` is the trigger (every number in its `tune`); what it shows is the
+ghost of the one throw on the display (`drawThrowGhost`, `ghostAt` in
+`src/render/throw-hud.js`: THROW, POWER in the stripes, RELEASE on the solid mark; a still
+picture under reduced motion). `Game.nudgeFor` and `drawGhostOn` are
 the hooks.
 
 - **When.** Only while it is this player's own throw: the aim, `mayAct()`, no card or
@@ -866,25 +843,23 @@ the hooks.
   `window.__kubb.game.nudge.tune`, which exists only on test hosts; `game.nudgeFreeze`
   holds the ghost at a time and `game.nudgeState()` reads it.
 
-**The coach chip.** It once followed the clock's and the linear meter's stroke (PULL BACK
-TO THE STRIPES, a SLOW flick's lead); since web 1.26.0 the one throw teaches on its own
-display, and the chip carries only the king in the line. `src/game/coach.js` (`withKing`,
+**The coach chip.** The one throw teaches on its own display, so the chip carries only
+the king in the line. `src/game/coach.js` (`withKing`,
 `stageOf`; tested in `tests/game/coach.test.mjs`); `Hud.showCoach` places it over the
-bar's tab from its inner edge (over the clock's box where the screen has no room for the
-bar), never on the king, and it takes no presses.
+bar's tab from its inner edge, never on the king, and it takes no presses.
 
-**The king in the line** (web 1.25.0, engine 1.13.0; its docs/SESSION.md "The king out of
+**The king in the line** (engine 1.13.0; its docs/SESSION.md "The king out of
 the line" and docs/CLIENTS.md "1.13.0"). The iPhone QA of 2026-12-02 found a first-time
 player who only swung with the aim offered losing on the second baton of the match, "KING
-TOO EARLY: GAME OVER". Engine 1.13 offers a person a line clear of the king and says when
+TOO EARLY: GAME OVER". The engine offers a person a line clear of the king and says when
 the line as aimed is not: `aim.kingInLine`, true while the line from the stance to the
 circle passes within the king's reach on its way to a field kubb (and from the start of a
 turn whose offered aim could not avoid it, `need.setup.kingInLine`, which the aim already
 carries). While it is true the coach's chip shows **The king is in the way** (the
 chip's capitals: THE KING IS IN THE WAY), and it goes on the
 frame the aim or the stance moves off the line (`withKing` in `src/game/coach.js`). The
-chip keeps off the king and the target's ring together (`Game.coachAvoid`, web 3.1.8:
-the bar's home on the throw tray brought the words up to where the ring can be).
+chip keeps off the king and the target's ring together (`Game.coachAvoid`: the
+bar's home on the throw tray puts the words where the ring can be).
 
 - **Who and when.** This player's own aim only (the plan showing), a Kid match too, over
   the nudge's ghost; never while watching (the computer's throw, the Thrower's View,
@@ -897,9 +872,9 @@ the bar's home on the throw tray brought the words up to where the ring can be).
   prompt, else beside it on the side with more room (wrapping to fit, never onto the linear
   meter), else over it. Placed again only when the king moves on the screen. No animation,
   so reduced motion needs nothing of its own. No setting.
-- **The stance.** A stance not set may now stand off the target's axis (engine
+- **The stance.** A stance not set may stand off the target's axis (engine
   `throw.autoStance`). The page draws the stance, the STAND plate, the minimap and the
-  camera from `aim.thrower` and the engine's camera, so none of it changed.
+  camera from `aim.thrower` and the engine's camera, so they follow it.
 - Tested in `tests/game/coach.test.mjs`, `tests/engine/king-line.test.mjs` (the scripted
   new player on Park and the Court, two turns a side: the king never falls early, no offered
   line through it; the field on and off) and `tests/game/king-line-client.test.mjs`.
@@ -910,8 +885,7 @@ On a landscape screen the renderer's scale rule holds. A tall canvas (a phone up
 would show the 400 x 240 frame as a thin band, so the client passes its own mapping as
 `view.fit` (docs/RENDER.md): `worldFit` zooms to 1.3 times the width fit, places the far
 baseline at 41% of the height (its frame y read from each throw's aim camera,
-`Game.farFrameY`; 33% of a fixed frame y until web 0.17.0, which left the far kubbs at
-30% and under the verdict), and pans across (eased) to keep the target circle in sight;
+`Game.farFrameY`), and pans across (eased) to keep the target circle in sight;
 the pan holds while the circle is dragged. The raise and punishment scenes use
 `stillFit`, the whole width (the raise zoomed 1.8 on its kubb). Every un-projection goes
 through the same `view.fit`, so a finger lands where it points (tested in
@@ -927,20 +901,17 @@ sits at least `tune.stillClear` (8 px) above the bar's top, taken as `tune.still
 safe area's bottom inset. Where the renderer's rule would bring the baseline lower, as on
 a 640 x 300 window, the scene is lifted by just the difference at the same scale and
 nothing else moves. The raise needs no lift: its kubb, both numbers and a drag along it
-sit near frame y 91, far above the bar. Taller canvases and tall screens are unchanged.
+sit near frame y 91, far above the bar. Taller canvases and tall screens are not lifted.
 
 The raise and punishment cameras are the client's own (`src/game/scenes.js`): across the
-lying kubb from the defender's side, and high over the defender's baseline. Since web
-0.17.0 the raise camera stands twice as far off (2.3 m back, 2.1 m up), so twice the
-ground shows round the kubb: its numbers in docs/SYSTEM.md "The raise view".
+lying kubb from the defender's side, and high over the defender's baseline. The raise
+camera stands 2.3 m back and 2.1 m up, so a wide patch of ground shows round the kubb: its numbers in docs/SYSTEM.md "The raise view".
 
 ### The whole pitch
 
-The thrower's view shows the whole pitch, in every mode, on a computer and a tablet (a
-trial behind `?view=pitch` from the owner's word of 2026-12-04, "on a computer, you should
-probably see the whole pitch"; the default since web 1.39.0, his word the same day). **A
-phone opens on the engine's aim camera**, as the iPhone app does (web 1.41.2, the owner's
-pick of 2026-12-04 after a match played in Safari on an iPhone against the app: on a
+The thrower's view shows the whole pitch, in every mode, on a computer and a tablet (the
+owner, 2026-12-04: "on a computer, you should probably see the whole pitch"). **A phone
+opens on the engine's aim camera**, as the iPhone app does (the owner's pick of 2026-12-04 after a match played in Safari on an iPhone against the app: on a
 393 x 659 window the whole pitch drew the far kubbs a few px tall and the two players saw
 different games). A phone is a touchscreen whose screen's short side is under 500 CSS px
 (`phoneScreen`, `isPhone` in `pitch-view.js`), read from the screen so a turned phone or
@@ -998,7 +969,7 @@ some Kubb being played"), so the camera never moves.
   every result through `wide.out`, which puts in the wide camera and un-turns the pieces,
   the aim, the minimap and the bursts' anchors into the world frame (Team A's) whenever
   the session's frame (`Session.frameSide`) or its last recording's (`Session.recSide`)
-  is Team B's. JavaScript still never flips anything: it draws what Lua gives it. The
+  is Team B's. JavaScript never flips anything: it draws what Lua gives it. The
   thrower's arrow takes `facing = -1` for Team B there. Turning only the camera would show
   the same pitch, but the light and the rough are fixed in the drawn frame, so the shadows
   would swing round at every change of ends.
@@ -1006,7 +977,7 @@ some Kubb being played"), so the camera never moves.
   flag, SLOW MOTION, and the thrower's ring with its arrow. No dial, target circle, arc,
   minimap or advantage label: they are a thrower's tools. The bursts are drawn at 16% of
   the window's short side (30% in the thrower's view). The calm pacing and the hidden tab
-  are unchanged.
+  are the thrower's view's.
 - **Switching.** A button beside MENU names the other view (THROWER'S VIEW while the wide
   view shows, WIDE VIEW otherwise), MENU has View (Wide, Thrower's), and V toggles. The
   choice is remembered as the `watchView` pref; wide is the default. Players (solo,
@@ -1015,7 +986,7 @@ some Kubb being played"), so the camera never moves.
 - **Too small.** Where the smallest base kubb would stand under 2 CSS px for a watcher
   (`tune.observeMinPx`) or 6 otherwise (`tune.wideMinPx`), the thrower's view shows
   whatever is chosen and the button is hidden; it comes back when the window grows. Every
-  wide view today has a watcher, so a phone held upright (about 4.5 px) now keeps it.
+  wide view has a watcher, so a phone held upright (about 4.5 px) keeps it.
 - **The free camera.** A watcher (watching the computer, a member with no side on a shared
   pitch, an observer, a replay outside the embed) may fly round in the wide view: drag,
   wheel, two fingers, the arrows, W A S D, + and -, with RESET VIEW to go back. It starts
@@ -1040,10 +1011,9 @@ PULLED LEFT, PULLED RIGHT) in a `.chip.off`: inverted like the flag (ink with pa
 larger and heavier, and ahead of the on-target chips (POWER ON, ARC ON, STEADY, STRAIGHT),
 which keep the plain paper pill (`verdictChips` in `src/game/hud.js`). Tyler's report,
 2026-11-16: a long throw's POWER LONG read just like POWER ON under a MISS, and three
-throws he took for perfect had been judged long. The verdict never stops an aim (web
-0.17.0): it takes no presses, goes at the first aim input (`Game.aimInput`), else 3.5 s
+throws he took for perfect had been judged long. The verdict never stops an aim: it takes no presses, goes at the first aim input (`Game.aimInput`), else 3.5 s
 after the throw rests (`tune.flagFor`), and stands under the header upright or in the
-header's row on a wide screen (at the pitch's foot on a phone on its side, web 3.1.8,
+header's row on a wide screen (at the pitch's foot on a phone on its side,
 where the rail leaves the row no room), clear of the target, the tray, the minimap and the meter
 (`layout.js` `verdictBox`; docs/SYSTEM.md "The verdict").
 
@@ -1053,7 +1023,7 @@ The other side's throws are watched through the engine's watch cameras (engine 1
 `setView`'s `watch`, its docs/SESSION.md "A view from one side"; the owner, 2026-12-04:
 the end camera is "too far back", with "a wide angle ... that seems strange", and "we
 should not be seeing first person through the computer ... let's do something that's
-more visually interesting"). Since web 1.34.0 the director, `tv`, is the default (the
+more visually interesting"). The director, `tv`, is the default (the
 owner, 2026-12-04: "TV is great!"): each throw gets a shot list from three angles (`near`,
 the player's end a step in with a 40 degree lens; `side`, a broadcast camera tracking
 along the sideline; `target`, low behind the kubbs looking back at the thrower), and a
@@ -1063,16 +1033,15 @@ this device, `?cam=off` keeps the end camera and `?cam=tv` goes back to the defa
 `cam` pref, null for the default). `Game.applySideView` passes it with the side and box,
 and passes none under reduced motion (the held end camera, held-end.js, stays the calm
 view; a change of the setting is followed). The camera comes in `showAt` with kind
-`"watch"` and is drawn as any. The trial that came first (web PR 260) drew these from
-`src/game/watch-cam.js`; the engine's are its numbers, and the file is gone.
+`"watch"` and is drawn as any. The angles' numbers come from the web's trial in PR 260.
 
 ### Sliced throws
 
-From engine 1.7.0 (`slices` in its features; its docs/SESSION.md "Sliced throws" and
-docs/CLIENTS.md "1.7.0", "1.7.0: sliced throws") a throw is computed a few milliseconds a
-frame instead of whole at the release. On 1.7 that is required, not a choice: its faithful
+A throw is computed a few milliseconds a frame instead of whole at the release (engine
+1.7.0, `slices` in its features; its docs/SESSION.md "Sliced throws" and docs/CLIENTS.md
+"1.7.0", "1.7.0: sliced throws"). That is required, not a choice: the engine's faithful
 pieces (a weighed tournament set, switched on by the pointer tune) cost two to five times
-the old pieces' where pieces touch, so a throw computed whole stops the page for up to
+plain pieces' where pieces touch, so a throw computed whole stops the page for up to
 about a second on a phone's browser (a hit into a pile). Every engine the site carries
 (3.2 on; docs/ENGINES.md) slices, so the page asks every one for slices.
 
@@ -1102,7 +1071,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
     the pitch's queue waits as it does behind a playback, and `Pitch.applied` judges it
     (the hash after it, a refusal) once it completes; an action that computes nothing
     (a raise, another side's baton to go while this side still aims) completes in its
-    first slice, as before;
+    first slice;
   - a pitch's rebuild (`rebuilding` holds the queue the same way), the computer's skipped
     turn (`cpuPlay`; the pitch stands still meanwhile), the computer's turn played out
     when a person resigns against it (`resignSteps`), and a replay's every step, NEXT
@@ -1122,14 +1091,14 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
 - **Tests**: `tests/engine/slices.test.mjs` (a match frame by frame sliced at 4 ms and
   one step a slice against unsliced, hash for hash, and the pieces drawn mid-flight
   against the finished throw's; applyFrom and rebuild sliced; an action mid-flight
-  finishes the job first; 1.5 and 1.4 are never sent `slice`) and
+  finishes the job first; an engine without `slices` is never sent `slice`) and
   `tests/game/slices-client.test.mjs` (the page watching the computer: releases in
   flight, the picture never ahead of what is computed, the trail's hashes as the same
   actions give unsliced, a hidden tab completing a throw in flight).
 
 ## Match flow
 
-- **The hand-off** (the 1.0 design's, said rather than asked since web 1.33.0; the
+- **The hand-off** (the 1.0 design's, said rather than asked; the
   owner, 2026-12-04: "too many of these confirmation style things you have to click on"):
   a status cue (`Cards.cue`), a short plate in the verdict's box with the pitch live and
   undimmed under it: the title ("Your turn" for this browser's own turn, else the name's:
@@ -1137,10 +1106,10 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   first one takes the cue away at once, and otherwise it fades after 2.5 s. It is a
   status region for screen readers, and the keyboard goes to the meter's stand-in (not on
   a touchscreen whose keys have not been used, where the bar is hidden and the stand-in's
-  focus ring drew an empty box at its home: web 1.41.2, `nextControl`). No
+  focus ring would draw an empty box at its home: `nextControl`). No
   turn number (the header says it), no map (the minimap is the map), no bases. The
   settle before a raise or punishment by hand, the pass inside a team ("Over to …") and
-  the throw to go are the same cue. Cards that still ask for a tap in a match: HOW TO
+  the throw to go are the same cue. Cards that ask for a tap in a match: HOW TO
   THROW on a first visit, MENU and its RESIGN, the winner card, and the notices for
   something gone wrong (a pitch out of step, an engine it cannot play). The line says what the thrower faces, from the session's need, in plain words
   (`handoffLine` in `src/ui/handoff-words.js`, the words in one table, `HANDOFF_LINES`):
@@ -1166,17 +1135,16 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   engine's choice for this kubb. With more than one kubb still
   to raise the panel also has AUTO ALL: the rest of this turn's are stood on the engine's
   choice, one after another, each watched (below). REST OF GAME, on the panel by hand and beside
-  BY HAND while AUTO ALL runs, does that for every kubb for the rest of the match (it was
-  also MENU's Raising row until the settings restructure: raising is a match option, so
-  the part-way choice is on the raise controls, not in the device's settings; the 1.0
-  design put it back in MENU as Raising, By hand or Automatic). While it is
+  BY HAND while AUTO ALL runs, does that for every kubb for the rest of the match (as does
+  MENU's Raising, By hand or Automatic, the 1.0 design's: raising is a match option, so
+  the part-way choice is on the raise controls, not in the device's settings). While it is
   automatic the panel only says so, with BY HAND to take it back. It is this player's
   choice, never sent or recorded apart from the raises themselves, never for the other
   team, held while a card or the menu is open, and given back to the player if the
   engine refuses a raise. It is not kept on the device: a match that always raises
   itself is the match's own Raising option (the solo card, the lobby), which never asks.
   `src/game/auto-raise.js` (pure, its 0.4 s in `tune`), `Game.autoRaiseTick`.
-- **Watching a raise** (web 0.17.0; the owner, 2026-11-22: "When you hit auto to raise
+- **Watching a raise** (the owner, 2026-11-22: "When you hit auto to raise
   kubbs you should watch the computer raise them."): every raise that comes as a `raise`
   action with its need, and was not made by hand here, is shown on the raise view, each
   kubb tipped up onto its end with the hand's own tip, one after another, from the need's
@@ -1184,26 +1152,24 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
 })`, `Game.raiseAuto`), a `raise` from another browser on a shared pitch
   (`applyRemote`) and a replay's log (`ReplayPlayer.step`). The action is applied and
   sent first, then the clip plays (`Game.showAction`, `startLifts`, `liftFrame`, phase
-  `lift`), then the next view is entered: the actions and their order are what they
-  were. 0.4 s before the first kubb, half a second a kubb, 4 s at most in all; actions
+  `lift`), then the next view is entered: the clip changes no action and no order. 0.4 s before the first kubb, half a second a kubb, 4 s at most in all; actions
   arriving meanwhile wait (a shared pitch holds its queue through `lift`) and hurry it;
   a tap or a key skips to the end and stands the rest of the turn's at once; a hidden
   tab shows none; reduced motion stands each kubb without tipping, still one at a time.
   The kubbs the engine raises itself (a match raising automatically, the computer's
-  raises, watching) and a punishment kubb it places are watched the same way since web
-  0.19.0, from engine 0.16.0's `setup.settled` on the next throw need, in its order
+  raises, watching) and a punishment kubb it places are watched the same way,
+  from the engine's `setup.settled` (engine 0.16.0) on the next throw need, in its order
   (`lift.js` `settledClips`, `Game.settledLifts`): each kubb's poses are the raiser's
-  frame, drawn as given, and since web 0.21.0 (engine 0.17.0) each entry's own
-  surroundings (`others`, `king`) round it, as the raise-by-hand view draws its need;
+  frame, drawn as given, and each entry's own surroundings (`others`, `king`, engine
+  0.17.0) round it, as the raise-by-hand view draws its need;
   after a restore there is none. `src/game/lift.js` (pure), numbers in
   docs/SYSTEM.md "Watching a raise".
 - **Punishment**: drag or tap the kubb in the defender's half; the stakes and the king carry
   keep-out circles and a refused spot says why (TOO NEAR A STAKE); PLACE IT when allowed.
-  Engine 1.8.1 supplies the final orientation in `entry.seat` and the absolute
+  The engine (1.8.1) supplies the final orientation in `entry.seat` and the absolute
   centre height in metres in `entry.restZ`. The tip starts relative to the local
   surface, then the clip settles at that world height. The wide view and either
-  end use the frame supplied by the engine. Older carried engines supply only a
-  quaternion, and their flat-pitch clips retain the original edge height.
+  end use the frame supplied by the engine.
 - **The panel on a phone on its side** (a screen 460 px high or less): the raise and
   punishment panel is a bar across the bottom, 12 px in from the safe area's sides and 8
   px up from its bottom, at most 760 px wide and centred. The kicker sits on its first
@@ -1213,13 +1179,13 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   covers grass outside the pitch only: never the kubb being raised or its numbers, never
   the half a punishment kubb goes in (`stillFit` above). END 1 and END 2 join the row
   when the keyboard reaches them. On a shared pitch the bar shows only for the player
-  who acts; the others see the status pill and no panel, as before.
+  who acts; the others see the status pill and no panel.
 - **The raise and punishment panel** keeps two slots in every state (the 1.0 design's one
-  rule for it; nothing else about it changed): the automatic choices, plain, at the left
+  rule for it): the automatic choices, plain, at the left
   (AUTO, AUTO ALL, REST OF GAME; BY HAND and REST OF GAME while it raises itself), and the
   one confirming action at the right (PLACE IT, go; raising by hand, END 1 and END 2, out
   of sight until focused). `slots` in `src/ui/cards.js`.
-- **The end card** (web 3.0.4, the 3.0 polish's MatchEnd board: "one card in place of
+- **The end card** (the 3.0 polish's MatchEnd board: "one card in place of
   three"; `src/ui/end-card.js`, its words in `END_TEXT`, shown by `Cards.end`): one card at
   the foot of the pitch, which stays undimmed above it, and MENU stays above it. The head is
   the pitch's name (else its tag; a Quick Pitch "Quick Pitch · today only", a match
@@ -1236,17 +1202,17 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   the end). HOME and SCORE SHEET are on MENU. SHARE on a match against the computer is the
   share card (src/ui/share.js), which makes the link; on a finished pitch "Share this
   match" (`openShareCard`): the game's link with COPY LINK and EMBED, BACK quiet. REPLAY on a match against the computer plays it here.
-  Watching the computer, a replay's end and a shared match keep the older winner card
+  Watching the computer, a replay's end and a shared match use the winner card
   (`Cards.winner`): NEXT MATCH, SCORE SHEET, STOP THE BOTS and HOME.
 - **The menu** (the 1.0 design), from MENU, a word inside the header's plate: a two by two
   grid of plain buttons, SETTINGS, SCORE SHEET (a match), HOW TO THROW and FEEDBACK (with
   an api address); Raising (By hand, Automatic) in a match that raises by hand, for the
   side this browser plays: Automatic is the raise panel's REST OF GAME, By hand its BY
   HAND (`Game.setRaise`; `Game.matchRaising` says the match's option); View when
-  watching, and on the practice pitch that pitch's own Scene (the practice
-  menu was not drawn: its rows stay under the grid); BACK TO THE MATCH as the one go
+  watching, and on the practice pitch that pitch's own Scene (the design draws
+  no practice menu: its rows stand under the grid); BACK TO THE MATCH as the one go
   button (BACK TO THE PITCH in practice), RESIGN and HOME quiet, and the release label at
-  its foot. RESIGN against the computer ends the match at once (web 1.5.2; the owner,
+  its foot. RESIGN against the computer ends the match at once (the owner,
   2026-11-27, with the iPhone app's `PitchSession.endResignation`: "they should not have
   to watch the computer play out its turn"): the engine takes a resignation only on the
   side's own turn and holds it as `need.resignPending` until then, so `Game.endResignation`
@@ -1257,12 +1223,11 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   the trail and the kept match with the hash after it, exactly the actions and hashes the
   resignation played out would give (`tests/game/resign-client.test.mjs`); then the winner
   card. A kept match reopened with its resignation waiting ends on its first frame, once
-  a throw still being computed is in (web 3.1.22: cut in flight, its action was lost). It
-  still waits at the throw to go (only a person throws their own baton; once it is out
-  the match ends the same way), on a pitch and on an engine before 1.4
-  (`Game.resignationWaits`). SETTINGS opens the device's settings as their own card in the menu's place
+  a throw still being computed is in (cut in flight, its action would be lost). It
+  waits at the throw to go (only a person throws their own baton; once it is out
+  the match ends the same way) and on a pitch (`Game.resignationWaits`). SETTINGS opens the device's settings as their own card in the menu's place
   (`settingsCard`), DONE at its bottom right (or Escape) back to the menu; Escape closes
-  the menu. RULES left the menu with the design (the rules are on the site). A match's
+  the menu. There is no RULES (the rules are on the site). A match's
   options are never in it.
 - **Settings** (the owner's settings sheet, 2026-11-20: each setting lives where its
   scope says). Device settings are kept on the device and never asked per match: your
@@ -1270,16 +1235,15 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   (`throw`), the throw's side (`meterSide`, shown as Throw side) and the sound (`muted`). They are one set of rows,
   `deviceRows` in `src/ui/settings.js`, shown by MENU's SETTINGS in every mode and as the
   `/settings/` page, linked as Settings on the web game's page (`prefsDevice` reads and
-  writes the same prefs there). One column at every width (web 3.0.7, the 3.0
-  polish's Settings and Profile boards; the wide two-column page is gone). A guest's
+  writes the same prefs there). One column at every width (the 3.0 polish's
+  Settings and Profile boards). A guest's
   Settings: "Settings", "Kept on this device. Game options are in each game's lobby.",
   "Your name for now"
   (the grey guest face, the name and SHUFFLE, which spins a new one from the engine's
   words; "A name we picked for you. Players see it on the pitch."; no word pickers), then
   "This device" and its rows: Sound, Throw (its label over a full-width bar),
   Throw side. **Signed in with a profile** it is the same card without the
-  name row (web 3.0.8: the profile and its Account rows are a page of their own on Pick
-  a pitch, which undid web 1.81.0's "Settings is a section of your profile"). The foot is the version line at the left and DONE, a quiet word, at the
+  name row (the profile and its Account rows are a page of their own on Pick a pitch). The foot is the version line at the left and DONE, a quiet word, at the
   right. Game settings (Computer level,
   scene, opening, raising, wind, throw to go, and online who can join; a scene brings its
   own surface, kubb set and sounds) live on the match options only: the solo card, the
@@ -1288,9 +1252,9 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   engine keeps their scope. The solo card and the lobby show your name as one row, You
   (`youRow` in `src/ui/settings.js`), with SETTINGS where a guest changes it: a pick in
   Settings is the device's name everywhere (`Game.setPlayerName`, heard through `Game.onPlayerName`; the pitch
-  sends it to the room), and a pick in MENU shows in the card's row. The solo card no
-  longer saves a name in `solo`, and its old `solo.name` is dropped unread.
-- **Your name, signed in** (web 1.81.0; Jamie, 2026-12-10: the name picker "is only for
+  sends it to the room), and a pick in MENU shows in the card's row. The solo card saves
+  no name in `solo`, and an old `solo.name` is dropped unread.
+- **Your name, signed in** (Jamie, 2026-12-10: the name picker "is only for
   anonymous players that do not have an account"). `src/game/profile.js` holds the
   signed-in player's profile name (the card's, typed or made): asked of the api once a
   page while accounts are on (`loadProfile`, never waited on by a match; on `/settings/`
@@ -1302,11 +1266,11 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   (`youRow`'s `profile`; the lobby and the welcome card take the name the pitch got from
   the card, `Pitch.cardName`), Settings (no name row) and the share card (below). A
   match against the computer is played under it (`playedName`: a made name always, a
-  typed one when the newest engine's `names.typed` takes it, from engine 3.0.1; else the
+  typed one when the newest engine's `names.typed` takes it (engine 3.0.1); else the
   device's), and so it is recorded and shown in the badge moment under it. Changing it is
   the profile's EDIT. The device's generated name (`kubb:name`) is never changed by any of this:
   it is the guest's name and is there again on signing out.
-- **Faces beside names** (web 1.85.0, Throwing Wood 3.0, while `socialOn("pitches")`).
+- **Faces beside names** (while `socialOn("pitches")`).
   Wherever a player acts, a small picture stands before their name
   (`src/ui/art.js` `faceImg`): a signed-in member's card avatar, a bot's level avatar
   (`bot-beginner`, `bot-club`, `bot-pro`: renders of the engine's pieces in the level's
@@ -1318,14 +1282,13 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   and the winner card (the winning side's). `Pitch.faceOf` reads
   the member's card, and a match keeps every player's from START (`takeFaces`, by
   `match.players` id), so one who drops keeps theirs to the winner card.
-- **Account names on a pitch** (web 1.83.0; Jamie, 2026-12-10: "All account holders use
+- **Account names on a pitch** (Jamie, 2026-12-10: "All account holders use
   their username"). A member with a card (PROTOCOL.md 3b) is shown by the card's name
   everywhere the pitch names them (`Pitch.cardNameOf`, in `shownNames`: the lobby, the
   player sheet, the welcome's people, the crowd, the turn lines), when the
   page's engine takes it (a made name, or `names.typed`), never by the classic stand-in
   their `me.name` may carry. START names each signed-in player by their card
-  (`withCardNames`, kept by `checkedLineup`); a match on an engine before 3.0 still takes
-  the stand-in (`lineupFor`). This page's own card follows Settings: a profile made,
+  (`withCardNames`, kept by `checkedLineup`). This page's own card follows Settings: a profile made,
   saved or signed out of while on a pitch asks for a fresh card and joins again with it
   (`Pitch.profileChanged`, from `onProfile`), and a card that comes after the join's
   short wait does the same (`Pitch.cardCame`); the lobby's and the welcome card's You row
@@ -1334,21 +1297,20 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   carries it, each held to the outline and the never-fine words
   (`backend/typed-shown.mjs`).
 - **One level: the computer's** (the owner, 2026-11-21, with engine 0.13;
-  `src/game/throw-level.js`). From engine 0.13 a level is the computer's standard only:
+  `src/game/throw-level.js`). A level is the computer's standard only:
   every person throws on one meter, the bars going by the throw's distance (the engine's
   docs/notes/throw.md "The person's meter"), so nobody is asked for their own level. The
-  device's stored level (prefs `level`) is still read and passed as before (practice's
-  `level`, a player's `level` in a start, `setLevel` before each of a person's throws,
-  `me.level` on a pitch), never reset: it changes nothing on 0.13 (the 0.9 engine where it
-  counted is no longer carried). A device that never chose one throws at Club. The
+  device's stored level (prefs `level`) is read and passed (practice's `level`, a
+  player's `level` in a start, `setLevel` before each of a person's throws, `me.level` on
+  a pitch), never reset: it changes nothing. A device that never chose one throws at Club. The
   computer's level is a match option, Computer level (Beginner, Club, Pro; the web offers
   no Kid, "Kid matches" below): the solo
   card's row (prefs `solo.computer`, passed as `computer` and on the computer's player),
-  and on a pitch the host's row (engine 0.9 on). A device's older choices move across
+  and on a pitch the host's row. A device's older choices move across
   once: the device level is the `level` pref, else the solo card's old Level, else Club;
   the solo card's old Level becomes its Computer level.
 - **The scene, first** (docs/SCENES.md; engine 0.14). The engine owns the scenes and
-  decides each one's surface and set, one unit since engine 1.10.0: Park (`day`), Beach
+  decides each one's surface and set, one unit (engine 1.10.0): Park (`day`), Beach
   (`beach`), Camping (`night`), Tournament (`tournament`, the USA set), Court (`court`,
   the `foam` mat), Snow (`snow`, the Minnesota set), Black & White (`bw`, grass), Techno
   (`neon`, the `grid` floor) and Mars (`mars`).
@@ -1357,10 +1319,9 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   names (`src/ui/scene-tiles.js`), no Surface or Kubbs row (no scene leaves a choice), then Computer level, Opening, Raising, Wind and Throw to go (`ROW_ORDER` in `src/ui/cards.js`:
   the engine's rows, the design's order). Throw to go is left out while the match would be a
   Kid match (`togoUsed`: the engine never throws for who goes first there, and its rows do
-  not say so; in the lobby of a pitch on 1.13 whose document says Kid while a computer
-  plays). Picking a scene takes its rows and defaults
-  (`throughScene`). The Backyard lobby (prefs `solo`, watching the computer takes it; web
-  1.91.0: the scene plate with CHANGE SCENE, which opens the scene sheet; "The game's home"),
+  not say so). Picking a scene takes its rows and defaults
+  (`throughScene`). The Backyard lobby (prefs `solo`, watching the computer takes it;
+  the scene plate with CHANGE SCENE, which opens the scene sheet; "The game's home"),
   the card that makes a pitch
   (the grouped tiles, its first step; `src/ui/make-pitch.js`), the lobby (a scene plate
   every player sees, read only: the scene is the pitch's) and MENU on the practice pitch (prefs
@@ -1370,28 +1331,13 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   back changed (`soloSaved`). The pitch behind the card or lobby is started again in the
   pick (`Game.showScene`); a match draws its view's `scene` through the `Stage`. `?scene=`
   sets it off a pitch. An id the page does not draw is Park.
-- **Kid matches** (engine 0.15 to 1.13, the engine's docs/notes/kid-mode.md). Kid mode is
-  gone from Throwing Wood (Jamie, 2026-12-09: "remove kid mode from throwing wood
-  entirely"; engine 2.1.1 has none): the web offers Kid nowhere, no KID MODE on the home
+- **Kid matches** (engine 0.15 to 1.13, the engine's docs/notes/kid-mode.md). Throwing Wood
+  has no Kid mode (Jamie, 2026-12-09: "remove kid mode from throwing wood
+  entirely"; no engine from 2.1.1 on has it): the web offers Kid nowhere, no KID MODE on the home
   menu and no Kid on any Computer level row, and `?kid=1` is `?solo=1`
-  (`src/game/kid-mode.js`: `withoutKid` takes Kid out of a 1.13 row, and a kept Kid level
-  shows as Beginner, `levelShown`, on the solo card, watch and a new pitch). A match KID
+  (`src/game/kid-mode.js`: a kept Kid level shows as Beginner, `levelShown`, on the solo card, watch and a new pitch). A match KID
   MODE kept unfinished on a device is let go without a word, never offered for RESUME
   (`kidStart`, its first snapshot's `opts.rules`).
-  The App Store's iPhone app (2.0, engine 1.13) still plays Kid, and the web still plays
-  with it: on a pitch on 1.13 whose 2.0 host chose Kid (docs/MULTIPLAYER.md "Kid
-  matches") the engine does the rest (three base kubbs a side, the Kid line, the king
-  stood back up, no punishment kubbs, a helicopter counts, the wide meter). The page draws
-  the Kid line from `aim.kidY` and `minimap.kidY` (dots across the pitch and an orange cone
-  at each end, `drawKidCones` in `src/render/world.js`; on the minimap the same dots and
-  cones), the hand-off says "Kid match · throw from the cones" (the king shot: "Kid match ·
-  the king from your line"; `handoffKid`), STAND's caption speaks of the Kid line, and the
-  flag after a throw follows the ruling's codes (`flagFor` in `src/game/rulings.js`): OUT
-  TWICE: PLACED (`placed`), and a counted helicopter shows what it knocked down
-  (`helicopterCounts`). A king stood back up is the engine's own flag since 0.17.0, read
-  as it comes: KING BACK UP, or the kubbs it felled ("1 DOWN"). A computer player in a Kid
-  match is the Kid computer, and the lobby's seats read Kid (docs/MULTIPLAYER.md
-  "Computer players"). Such a match counts only its start and end.
   The page waits at most 1.5 s for `/versions.json` after the engine has loaded; until it
   answers, and offline, a social switch reads as the device last saw it.
 - **Ground impacts and the spin** (engine 0.14; `src/render/impacts.js`). The game asks
@@ -1407,7 +1353,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
 - **The header** (the 1.0 design; `hud.js`, `headerLine`, `headerName`): one plate at the
   top left. Over the name, in the label's capitals, "Turn 4 · baton 2 of 6" ("kubb 1 of 3"
   throwing kubbs in; a kubb rethrown counted in its own round, "rethrow 1 of 1", from the
-  rail's `rethrow`, since engine 0.17.0), with what the thrower aims at when it is not
+  rail's `rethrow`, engine 0.17.0), with what the thrower aims at when it is not
   the base kubbs ("· 2 field kubbs", "· at the king"), and "· computer · Pro" while a
   computer player throws (engine 0.17, `need.setup.thrower.cpu`); practice: "Batons · 5 base kubbs", "Kubbs · target 2.3
   m". The name in sentence case (the engine's rail says it in capitals; the header takes
@@ -1431,7 +1377,7 @@ screens; docs/SYSTEM.md has its numbers and words in one place for the iPhone, w
 matches them.
 
 - **Tokens** (`src/styles/site.css` and `src/styles/game/base.css`; the canvas's `INK` in
-  `src/render/palette.js`): ink `#16130f` (the canvas's `#17140f` went), paper, baton,
+  `src/render/palette.js`): ink `#16130f` (the canvas's too), paper, baton,
   wood for title bands only, muted for helper text, marigold the one go colour; a 3 px
   ink line, radius 6 on controls and 8 on cards, shadow 3 on controls and 5 on cards;
   chips 2 px with no shadow. A scene's skin keeps its own go colour (`--accent`) at 7:1.
@@ -1449,7 +1395,7 @@ matches them.
 - **Focus and touch**: a 3 px ink ring 2 px off every control; Escape closes an open card
   (the menu, Settings back to the menu, the share, sheet, embed and report cards, the
   how-to), and an open plate of the tray; every control 44 px tall, 48 on a touchscreen,
-  the steppers and quiet links included, the tray's plates 58 by 48 (web 3.1.8).
+  the steppers and quiet links included, the tray's plates 58 by 48.
 - **The play screens** (stage 3; docs/SYSTEM.md "Play screens"): the tray ("The tray"
   under "The throw"), the minimap under the header's right end with Team A's kubbs
   circles and Team B's squares, the meter's striped and solid marks and the distance tab,
@@ -1467,8 +1413,8 @@ matches them.
 No name is typed anywhere on the web (the owner, 2026-11-21; the engine's docs/NAMES.md,
 section 10). Every player and team name is a generated one, made from the engine's word
 lists through its `names.*` calls (the engine's docs/SESSION.md "Names"). A name is kept
-and sent as its text. The one exception is 3.0's typed names, below, behind `social.typedNames`
-(built dark, on since web 1.80.0, 2026-12-10).
+and sent as its text. The one exception is typed names, below, behind `social.typedNames`
+(on in `/versions.json`).
 
 - **The device's name** (`loadName` in `src/game/player-name.js`, prefs `name`). The
   first run rolls one: `names.roll` with a seed from the browser's own randomness
@@ -1478,12 +1424,12 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   never shown. A once-generated name that lost a word for safety keeps the word still in
   its list (`names.roll` with both words as locks). `saveName` keeps only a generated
   name. The solo card's old `solo.name` is dropped unread.
-- **Typed names** (3.0, Jamie, 2026-12-10; only while `socialOn("typedNames")`, off in
-  `/versions.json` until the privacy words go up). A signed-in player may type the name
+- **Typed names** (Jamie, 2026-12-10; only while `socialOn("typedNames")`, on in
+  `/versions.json`). A signed-in player may type the name
   on their card (the profile's card editor, `openCardEditor` in `src/ui/account.js`), and
   a lasting pitch's maker its name (the making card, `src/ui/make-pitch.js`; a Quick
   Pitch's name is always the scene's words). Both use one field, `typedNameField` in
-  `src/ui/typed-name.js`, a plain field with no picker beside it (web 3.0.7, the
+  `src/ui/typed-name.js`, a plain field with no picker beside it (the
   SignIn and MakePitch boards; empty on a first profile and a new pitch); as it is typed, the engine's `names.typed` (`Names.typed`, engine
   3.0) says what is wrong with its shape in the api's own words (`TYPED_WORDS.why`,
   held equal to `backend/api/typed-names.mjs` by `tests/ui/typed-name.test.mjs`). The
@@ -1499,7 +1445,7 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   name maps to a fixed classic one), which a 2.1 or 1.13 check takes. The pitch server
   keeps a typed `me.name` only when it is the member's signed card's name, on a 3.0
   pitch (PROTOCOL.md "Typed names").
-- **The name picker** (`namePicker` and `nameRow` in `src/ui/name-row.js`; web 1.54.0,
+- **The name picker** (`namePicker` and `nameRow` in `src/ui/name-row.js`;
   the canvas's Names board, option A, Jamie, 2026-12-09: "Names nobody types"). Nobody
   types a name: it is words from the engine's lists, which are the safety policy. The
   picker (Settings' name row, MENU's SETTINGS, `/settings/`, and the profile): the name as
@@ -1515,8 +1461,8 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   Nothing to hold. The host's team names are the one other place a name is picked: the
   row is the name and CHANGE, which opens the picker over the card with CANCEL and SAVE.
   A guest's own name changes only in Settings (Jamie, 2026-12-10): on a pitch (the lobby's
-  "You are", the welcome card's "You'll play as"; web 1.82.0), on the solo card and on the
-  share card (web 1.86.1) it is plain text with SETTINGS and "Change your name in
+  "You are", the welcome card's "You'll play as"), on the solo card and on the
+  share card it is plain text with SETTINGS and "Change your name in
   Settings.", no CHANGE (`youRow(key, { change: false, settings })`, `guestName`). The picker
   is a labelled group (`role="group"`, `aria-label` "Your name"); a word button says
   "Tree: Birch. Choose another"; a taken name is pressed among the four; a change is
@@ -1525,8 +1471,7 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   `<key>`, `<key>-text`, `<key>-word-<slot>`, `<key>-sheet`, `<key>-choice` (with
   `data-word`), `<key>-sheet-done`, `<key>-suggest-<i>`, `<key>-shuffle`; a row's
   `<key>-change`, `<key>-pick-card`, `<key>-pick-cancel`, `<key>-pick-save` (the picker
-  inside is `<key>-pick`). SPIN, SURPRISE ME, HOLD, HELD, "Words from" and the steppers
-  went in 1.54.0 (`src/ui/name-reels.js` is gone).
+  inside is `<key>-pick`).
 - **Fit.** The longest name in characters is not the widest, so every name from
   `names.all` (4,133 player and 6,530 team names in 0.13.3) is measured in the game's own
   fonts by `tests/game/names-fit-client.test.mjs`: the row's text (Londrina Solid 24 px)
@@ -1540,7 +1485,7 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
 - **A team of several** plays under a team name the host picks in the lobby. When a side
   first has two players the host rolls one (`Pitch.rollTeamNames`) and writes it into
   the document's own top-level `teamNames` (`setTeamName` in `src/net/lobby.js`: the
-  engine's reducers keep a key they do not know; it has no reducer for it yet). The host
+  engine's reducers keep a key they do not know; it has no reducer for it). The host
   sees a name row under the side's heading ("Plays as"); everyone else sees the name.
   START puts it on the side (`opts.teams[side].name`, rolled then if missing). A side of
   one plays under its player's name (the engine's `matchOptions`).
@@ -1549,7 +1494,7 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   Never by changing a name: the wire, the device and the match keep the name as it is.
 - **The display check** (a client is not proof: docs/MULTIPLAYER.md "Names"). The web
   reads no snapshot's fields to judge names: the engine does (`names.check` and its
-  strict doors, since 0.13.4; the engine's docs/SESSION.md "Names"). A name not passed
+  strict doors, engine 0.13.4; the engine's docs/SESSION.md "Names"). A name not passed
   is shown as the default for its place: "Player n" for a member (n their place on their
   side, as the engine's lineup numbers a player with no name; a watcher, their place on
   the pitch), "Team A" / "Team B" for a team.
@@ -1578,7 +1523,7 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
   but as a private record.
 - **Themed words and the 1.13 engine** (`src/net/pitch-names.js`; the engine's
   docs/NAMES.md "Older clients"). A name from the picker can hold a word 2.1 added, which
-  the App Store's 2.0 iPhone (engine 1.13.10) cannot read: it refuses a match whose
+  the 2.0 iPhone app (engine 1.13.10) cannot read: it refuses a match whose
   snapshot holds one and shows such a member as "Player n". So a pitch gets the name in
   classic words (`names.fallback` on the newest engine, `Names.classic`: the same name on
   every client) unless it is known to be all 2.1: open, the next match's engine 2.1 or
@@ -1594,18 +1539,18 @@ and sent as its text. The one exception is 3.0's typed names, below, behind `soc
 
 ## Accounts
 
-Throwing Wood 2.1's accounts (the plan's "Accounts"; Jamie, 2026-12-08), built dark and
-on for everyone on the web since web 1.45.0 (Jamie, 2026-12-09), with /privacy/ ("If you
+Throwing Wood's accounts (the plan's "Accounts"; Jamie, 2026-12-08), on for everyone on
+the web (Jamie, 2026-12-09), with /privacy/ ("If you
 make an account") and /support/ saying what an account keeps. All of it shows only while
 `socialOn("accounts")` (`src/net/social.js`), which is the site's
 `/versions.json` `social.accounts` being exactly `true` (docs/VERSIONS.md). The page asks
 for that file once at start (never in the embed); until it answers, and on any failure,
 every social part is off. On 127.0.0.1 and localhost, `?social=accounts` (or
 `?social=accounts,pitches`) turns parts on for a test. Accounts are optional: every mode
-works as before without one.
+works without one.
 
-- **The account's actions** (`accountModel` in `src/ui/account.js`, headless since web
-  3.1.2; You and Settings draw it): the profile, badges and pitches on the You tab;
+- **The account's actions** (`accountModel` in `src/ui/account.js`, headless; You and
+  Settings draw it): the profile, badges and pitches on the You tab;
   Settings' Account section has "Signed in as <email>", Sign-in methods (Email and
   any linked methods, visible only to the player), the Newsletter row (On, Off),
   DOWNLOAD MY DATA (the api's export as `throwing-wood-account.json`), SIGN OUT, SIGN OUT
@@ -1668,15 +1613,15 @@ works as before without one.
   on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or
   home. CREATE PLAYER uses the verified address once, then opens Your profile.
   No new email is needed unless the original sign-in expires or is replaced.
-- **Your profile** (`openCardEditor`, the SignIn board's step 3; "profile", never "card",
-  since web 1.52.0), after a first sign-in and from the profile's EDIT: "Your profile",
+- **Your profile** (`openCardEditor`, the SignIn board's step 3; "profile", never "card"),
+  after a first sign-in and from the profile's EDIT: "Your profile",
   "This is what other players see.", then Your name (while `socialOn("typedNames")` a
   field, empty on a first sign-in: "Your real name or a nickname. We check every name is
   kind.", the api's refusal "Pick another name. That one isn't kind." with its chips;
   with typed names off the name picker, `nameBuilder`, "Names" above), Your king (the
   28 avatars as round tiles in one row that scrolls sideways, `src/ui/king-picker.js`;
   "<Avatar>. 28 to pick from, swipe for more."; a card kept as a scene's id shows picked
-  as that scene's king) and City (you can skip it) (web 1.65.0, API.md "city optional":
+  as that scene's king) and City (you can skip it) (API.md "city optional":
   the api's search, `/api/places`, with REMOVE); LATER and SAVE (PUT `account/card`),
   plain until an avatar is picked and the name passes. With no city, Pitches near me asks
   for the device's location. A saved card's generated name becomes the device's name
@@ -1697,7 +1642,7 @@ with its `#` and a page shows it as it comes; an address carries the 8 character
 - **The tag line** (`src/ui/tag-line.js`): small under a name, with COPY. On your
   profile in Settings (`account.tag`), the pitch's card (`pitch.tag`; a Quick Pitch has none), each line of THIS PITCH'S GAMES and
   the replay's bar (the replay answer's `tag`; never in an embed). The lobby shows a
-  player's tag in their card's line and the pitch's in its head (web 3.1.4), without COPY.
+  player's tag in their card's line and the pitch's in its head, without COPY.
 - **`/t/<TAG>`** (`src/ui/tag-page.js`, served from `/tag/index.html` by the viewer
   request function, a game page on play.): GET `tag/<TAG>`, then the player (name,
   avatar, country, badges, the pitches they play on most), the pitch (its card, JOIN to
@@ -1710,7 +1655,7 @@ with its `#` and a page shows it as it comes; an address carries the 8 character
   wrong one says so without asking the api.
 - **Sharing a game** shares `https://play.throwingwood.com/t/<TAG>` when the game has a
   tag (THIS PITCH'S GAMES' SHARE, the replay's and winner card's link, a shared match's
-  link card); else `/p/<code>#<n>` as before. `/p/` and `/e/` links keep working.
+  link card); else `/p/<code>#<n>`. `/p/` and `/e/` links keep working.
 
 The account's calls (`accountApi`) go to the page's own `/api` with
 `credentials: "same-origin"`, the only api calls that carry a cookie
@@ -1740,7 +1685,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.js`), `ACCOUNT_TEX
   `src/ui/badges-board.js`): "<n> of <all> badges · <m> of <all> levels", Next up, the
   All / Earned bar, the grid; a badge's sheet shows its levels with "Got it <day>" or
   "<count> of <goal>" and a marigold bar.
-- **Pitches on your profile** (web 3.0.8; Jamie, 2026-12-11): "Pitches you play on most"
+- **Pitches on your profile** (Jamie, 2026-12-11): "Pitches you play on most"
   and the count, 3 of `GET account/pitches` (`playedMost`: your games there most first,
   then the latest game), the name the row's width and "<n> games" at its right
   (`profileNote`), the line "Beach · made it · last game today", "Snow · yesterday" or
@@ -1814,17 +1759,15 @@ the page's own `/api` with the sign-in cookie, as the account's do.
 
 ## Badges
 
-Throwing Wood 2.1's badges (the plan's "Badges"; Jamie, 2026-12-08), built dark: shown only
+Throwing Wood's badges (the plan's "Badges"; Jamie, 2026-12-08): shown only
 while both `socialOn("badges")` and `socialOn("accounts")` are on (`?social=accounts,badges`
 on this machine), and only for a match on an engine with badges (2.1 and later,
-`engineHasBadges` in `src/game/badge-flow.js`). Never for a Kid match, a 1.13 match, a
-replay or an observer.
+`engineHasBadges` in `src/game/badge-flow.js`). Never for a replay or an observer.
 
-- **The badge moment** (`src/ui/badge-moment.js`, `runBadgeMoment`): since web 3.0.4
-  (the 3.0 polish's MatchEnd board) nothing stands over the end of a match: the end card
+- **The badge moment** (`src/ui/badge-moment.js`, `runBadgeMoment`; the 3.0
+  polish's MatchEnd board): nothing stands over the end of a match: the end card
   shows at once and the levels this game earned fill its badge row when the facts are in
-  (`badgesOnCard` in `src/game/badge-flow.js`); a tap on one opens it. Before, each
-  player's card turned over in turn before the winner card. The game's header and controls hide under it as under a
+  (`badgesOnCard` in `src/game/badge-flow.js`); a tap on one opens it. The game's header and controls hide under it as under a
   card. A local browser test not about badges plays without it (the `testMoment` pref,
   `tests/game/browser.mjs`). Each card is the Badges board's
   moment: NEW LEVEL (NEW LEVELS for more than one; BADGES on a guest's), the player's
@@ -1857,8 +1800,7 @@ replay or an observer.
   matches in a row.", levels at 3, 5 and 10, counted by the api over every match it keeps
   for the account, oldest first (a loss or a resign ends a run). One match cannot tell
   whether a run goes on, so the moment never adds a match to it (`NOT_ADDED` in
-  `src/net/badges.js`); the api's count shows on the profile. A 2.0 host's best of on
-  1.13 still gives its series to the facts; no badge reads it.
+  `src/net/badges.js`); the api's count shows on the profile.
 - **What is new is worked out here.** The engine's `badges.facts` over the match's start
   and log (about four seconds, so in a Web Worker: `src/engine/badges-worker.js`, the
   `badgesUrl` bundle, which takes badges calls only), then `badges.diff` between the
@@ -1913,14 +1855,13 @@ minute after the end (32 s for a 229-action match), so the pitch asks `GET accou
 a few times after the end (`src/net/pitch-chips.js`, waits `pitchChipsTune.waits`, about
 75 s in all) and takes the `kind: "match"` payment whose `pitch` and `n` name this match
 (never one guessed by when it was paid: the match before, verified late, can be paid
-after this one began). Before web 3.2.22 a pitch's end card never showed
-chips (playtest 2026-12-19). Signed in only; never an observer or a Kid match.
+after this one began). Signed in only; never an observer or a Kid match.
 `tests/game/pitch-end-client.test.mjs` plays a pitch's match to its end against the local
 api and reads both rows.
 
 ## Gifts
 
-The gift card (web 3.2.12; backend/api/API.md "Gifts" and "The gift screen"): the home
+The gift card (backend/api/API.md "Gifts" and "The gift screen"): the home
 (`bootHome` in `src/main.js`) asks `account/news` (`src/net/news.js`) once a load once
 the account is heard, and shows the gifts not yet seen in one card over the home
 (`src/ui/look/gift.jsx`) once the chips call has answered (so the Locker's tab, and the
@@ -1942,17 +1883,16 @@ card. A ledger entry from another match cannot supply that amount.
 
 The badge row's facts (`badges.facts`, the match played again in the badges worker:
 about 45 ms of a laptop's time an action, five seconds for a 110-action match) are begun
-the moment the match ends (`factsAhead`, web 3.2.7), while the POST is in flight; the
-moment uses them once the baseline and the POST are in. Before, they were begun only
-after the POST answered, so the row waited for the api's own replay of the match (about
-85 ms an action on the reel function, API.md "Badges") and then for this one. The row
-still shows only for a match the api kept.
+the moment the match ends (`factsAhead`), while the POST is in flight; the moment uses
+them once the baseline and the POST are in, so the row does not wait for the api's own
+replay of the match (about 85 ms an action on the reel function, API.md "Badges") and
+then for this one. The row shows only for a match the api kept.
 
 ## Kept answers
 
-Web 3.1.11 (the owner, 2026-12-14: "there is noticable lag from when I open a page before
+The owner, 2026-12-14: "there is noticable lag from when I open a page before
 the API responses fill in… seems slower than it should be and also seems like no
-caching"): the read calls a tab opens on are kept (`src/net/read-cache.js`, one cache a
+caching". The read calls a tab opens on are kept (`src/net/read-cache.js`, one cache a
 page, `reads()`), so the home, You, Badges and the Locker draw what they last heard at
 once and ask again behind it (stale while revalidate). Kept: the account (`account`),
 chips, badges, the account's pitches, its emotes and the first page of each Pick a pitch
@@ -1964,7 +1904,7 @@ have signed in), shown at most a day old, kept in memory and in `localStorage`
 
 - A caller opts in with `{ cached: true, onFresh }` (`accountApi.me`, `chipsApi.mine`,
   `badgesApi.mine`, `findingApi.myPitches`, `emotesApi.mine`); without it a call waits
-  for the api as before and only refreshes what is kept (the badge moment, a pitch's
+  for the api and only refreshes what is kept (the badge moment, a pitch's
   own emotes). `onFresh` hears an answer that differs from the one shown, and the tab
   redraws with it.
 - Every write the page sends to its `/api` with the cookie (`onWrite` in
@@ -2008,7 +1948,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   when it has loaded. Only the player's quick eight are fetched ahead, with their stills
   and the list bubble, so the picker opens drawn.
 - **The button** ("Emotes", the catalog's `button.png`, 52 by 46 with the art at 40 by 36) stands under the rail, for a signed-in player or watcher of a match on a pitch
-  joined at revision 3 with a card, and (web 3.0.28) in a match against bots, practice
+  joined at revision 3 with a card, and in a match against bots, practice
   and watching the computer ("Off a pitch" below). It stays through this browser's own
   aim: it is its own element over the pitch, so a press on it or in the picker never
   reaches the canvas the throw listens on, and its keys and the picker's never reach the
@@ -2032,7 +1972,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   the camera bar), kept inside the screen; `min(352px, 100vw - 24px)` wide, 8px inside, a 4 by 2 grid
   (`data-test=emote-quick`) of the quick eight (`quickEight`: the favorites, or the free
   eight until the account answer is in or none are chosen), no title or words. Then
-  (web 3.2.22) a page (`data-test=emote-page`) for each further eight the account owns
+  a page (`data-test=emote-page`) for each further eight the account owns
   (`pickerPages`), side by side on a track that slides, the pages not shown inert; under
   them ‹ (`emote-previous`), a dot a page and › (`emote-next`), shown only with more than
   one page. A sideways swipe of 36 px or more (`emoteTune.swipePx`, mostly sideways) turns
@@ -2047,7 +1987,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   tier's outline under the emote): the near place, low on the left, for the side at the
   bottom of this view (your own; a watcher's is Team A in the wide view, else the
   thrower's); the far place, at the top in the middle, for the other side, kept below
-  the header and its pills when it would land on them (web 3.1.22); the crowd's,
+  the header and its pills when it would land on them; the crowd's,
   at the right at 87.5%, for a watcher. Each shows the sender's name over it (CROWD ·
   NAME for a watcher), never your own. A newer emote at a place replaces the older; each
   plays 2.5 seconds, once. With reduced motion the still shows instead, with no fade.
@@ -2070,12 +2010,12 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   replaced it."): no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
   Hollers row, with emotes on or off, and a `shout` cast that arrives is not shown.
   Emotes heard in the lobby are not shown, and the web sends none there.
-- **Off a pitch** (web 3.0.28, `LocalEmotes` in `src/game/local-emotes.js`, docs/EMOTES.md
+- **Off a pitch** (`LocalEmotes` in `src/game/local-emotes.js`, docs/EMOTES.md
   "Off a pitch"): solo, the Backyard's matches against bots, practice and watching the
   computer have the same button and picker for a signed-in player while emotes and
   accounts are on, with the account's favorites (`GET account/emotes`). A send plays here
-  only, with its sound: at the near place when you play, the crowd's when you watch. For
-  now nothing is sent or counted and the bots do not answer. The solo end card's REPLAY
+  only, with its sound: at the near place when you play, the crowd's when you watch. Nothing
+  is sent or counted and the bots do not answer. The solo end card's REPLAY
   carries the match's emotes (`keptFor`); its record and share do not.
 - **The Emotes sheet** (your profile's Emotes row, under Chips, while emotes are shown):
   the head holds the balance with the chip icon, two tabs (Collection, Shop; the
@@ -2093,7 +2033,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
     empty list means "not chosen" to the api and the picker, which would show the free
     eight again. Each change is saved with `PUT account/emotes/fav`, one at a time, the
     newest list last.
-  - **Shop** (`data-test=emote-market`, web 3.1.9): every emote not owned, in sections
+  - **Shop** (`data-test=emote-market`): every emote not owned, in sections
     Beginner, Club, Pro, Flags (the catalog's order inside each), tiles three across on a
     phone and as many 168 px tiles as fit on a wide screen. A tile is the emote large on
     its bubble on a grass band, the name (cut short with an ellipsis) and the chip icon
@@ -2131,8 +2071,8 @@ is finished playing on a pitch I'd like the URL to allow people to come and watc
 replay of the match."). A replay is not a video: the match is set out again from its
 `newMatch` options and every committed action goes through the engine in order
 (the engine's `session/replay.lua`), the same throws with the same physics, on the match's
-own engine (`match.engine`, carried in the replay). One made on an engine the site no
-longer carries is not played: "This match was made on an older version of the game and
+own engine (`match.engine`, carried in the replay). One made on an engine the site does
+not carry is not played: "This match was made on an older version of the game and
 can no longer be replayed." (`docs/ENGINES.md` "Looking back at a match"). What the pitch keeps is `docs/MULTIPLAYER.md` "The document"; the api keeps
 the finished match's replay (`backend/api/API.md`, `GET /api/replay?pitch=<code>`), and
 the page that played it builds one from the actions it holds without asking.
@@ -2191,9 +2131,9 @@ previews as the pitch; the page opens game n's replay once the lobby is up
   pitch's games once it has two, in place of WATCH THE LAST MATCH: "Game 2 · Lucky Larch won · 18 turns" with WATCH and SHARE (its
   link) each (`src/ui/games-list.js`). A game's replay carries its own link, embed and
   score sheet.
-- **Your games** (web 3.0.4, the 3.0 polish's Games board; `src/ui/your-games.js`,
+- **Your games** (the 3.0 polish's Games board; `src/ui/your-games.js`,
   words in `GAMES_TEXT`): who you played and where, at `#games` on the game's home (YOUR
-  GAMES at the foot of Pick a pitch, pushed in over the list since web 3.0.9; BACK goes
+  GAMES at the foot of Pick a pitch, pushed in over the list; BACK goes
   back to the list). Signed in it is the api's log (`GET
 account/games`, API.md "Your games"), newest first, 20 a page with SHOW 20 MORE: each
   row the pitch's scene picture and name (else its tag; "Backyard" for a game on this
@@ -2211,8 +2151,8 @@ account/games`, API.md "Your games"), newest first, 20 a page with SHOW 20 MORE:
   today (`src/net/guest-games.js`, the `guestGames` pref, at most 8, a game on a pitch
   opening its replay) and one wood strip, "Sign in to keep your games." with SIGN IN; on sign-in they
   are sent once for the account (a device game's record again, a pitch seat by its
-  claim) and forgotten. `kubb:onlineGames` (`src/net/history.js`) is still kept for the
-  replays and the pitch's games, but no longer listed.
+  claim) and forgotten. `kubb:onlineGames` (`src/net/history.js`) is kept for the
+  replays and the pitch's games, but not listed.
 
 ## The embed
 
@@ -2240,12 +2180,11 @@ kept replay (`GET /api/replay`) and shows "No match here" when there is none.
 
 ## Highlight reels (gone)
 
-The web made highlight reels, videos of a finished match's best throws rendered on the
-server, until web 3.0.23. They went in web 3.0.24 (Jamie, 2026-12-14: "We are going
-to remove reels entirely and just focus on replay on the web. No more making videos.";
-docs/CHECKS.md "What went with the reels"): the reel card, its buttons (MAKE A HIGHLIGHT
-REEL, WATCH THE REEL, HIGHLIGHT REEL on an old shared match) and the page's `og:video`.
-A finished match has its replay, its link, its embed and its score sheet.
+The web makes no highlight reels, videos of a finished match's best throws (Jamie,
+2026-12-14: "We are going to remove reels entirely and just focus on replay on the web.
+No more making videos."; docs/CHECKS.md "What went with the reels"): no reel card, no reel
+buttons and no `og:video` on the page. A finished match has its replay, its link, its
+embed and its score sheet.
 
 ## Sharing a match
 
@@ -2267,10 +2206,10 @@ and the card's states are a pure reducer in `src/net/share.js` (`shareStart`,
   kept). Then GET THE LINK and NOT NOW. Nothing
   is sent before SHARE. NOT NOW (BACK once sent), Escape and a press outside close it.
 - **The name.** Signed in with a profile, no name row: the profile's name as plain text
-  with "From your profile.", typed or made (web 1.84.0: the share goes with the sign-in
+  with "From your profile.", typed or made (the share goes with the sign-in
   cookie, and the api vouches for the sharer's own card name, the one typed name the
-  share check takes: backend/api/API.md "share"). On an engine before 3.0.1, which takes
-  no typed name, the engine's made name for it (`names.classic`, `profileShareName`)
+  share check takes: backend/api/API.md "share"). When the match's engine does not take
+  the typed name (`names.typed`), the engine's made name for it (`names.classic`, `profileShareName`)
   with "Shared matches use names the game makes, so your profile name shows as this one." Else the name row
   starts with the name the match was played under (the
   device's generated name; when that is not a generated name, the device's name now:
@@ -2311,7 +2250,7 @@ and the card's states are a pure reducer in `src/net/share.js` (`shareStart`,
 
 ## Closing the tab mid-match
 
-Since web 1.44.0 (the owner, 2026-12-05): closing or reloading the tab while this page's
+The owner, 2026-12-05: closing or reloading the tab while this page's
 person plays a match that is not over (a match against the computer, or a seat on a
 shared pitch) asks first, through `beforeunload`, in the browser's own words
 (`src/game/leave-guard.js`, `inPlay`). Never on home, practice, the lobby, a finished
@@ -2322,7 +2261,7 @@ the page has had a tap or a key, which any match has.
 
 ## A match against the computer is kept
 
-Since QA, 2026-11-22 (the iPhone app keeps its own the same way, its docs/MATCH.md): a
+QA, 2026-11-22 (the iPhone app keeps its own the same way, its docs/MATCH.md): a
 match against the computer is kept on the device after every action
 (`src/game/solo-save.js`, the `soloMatch` pref): its identity (`id`, the match's seed and
 start), its start, every action and the hash after it, the snapshot after the last, the
@@ -2374,7 +2313,7 @@ What can overlap, and what holds (each tested in `tests/game/client.test.mjs` or
 | the save after each action, and a newer match in another tab                           | the newer match's claim wins; the older tab stops writing and is told once           |
 | RESUME in one tab, and the same match live in another                                  | not offered while it is locked there                                                 |
 | a reload during the winning throw                                                      | the save says over; its winner card records it once, whole                           |
-| watching the computer starting its next match                                          | nothing: watching keeps no save and sends its record as before                       |
+| watching the computer starting its next match                                          | nothing: watching keeps no save and sends its record at each end                     |
 | a share request from the winner card                                                   | nothing: they read the match's trail, never the save or the waiting record           |
 
 ## Score sheet
@@ -2386,12 +2325,11 @@ whole match.", a link "How to read it" to the Planet Kubb Notation page
 engine writes (`engine.sheet()`, `Session:sheet()` in the engine's session/session.lua: the core's
 score sheet as it stands), SHOW POSITIONS / HIDE POSITIONS, COPY, DOWNLOAD and BACK.
 
-- Positions are hidden by default; the toggle shows them. From engine 0.13.1 the file is
+- Positions are hidden by default; the toggle shows them. The file is
   Planet Kubb Notation 2 (`[Notation "2"]` first) and its positions are lines of their
   own under a turn: `@a` or `@b` with where the pitch's kubbs stood in the half under
   attack, and `*a` or `*b` with where each baton's felled kubbs were (`-` for a baton
-  that felled none), in the notation's frame in metres. A match on an older engine
-  writes them as `(@ ...)` comments on the turn line. The engine's `shown` leaves either
+  that felled none), in the notation's frame in metres. The engine's `shown` leaves either
   out. COPY and DOWNLOAD always take the whole file, positions included: COPY says
   "Copied the game file." (or "Could not copy. The file is selected to copy."), DOWNLOAD
   saves the game file under its notation file name (a `.txt`) and says "Saved <file name>.".
@@ -2414,15 +2352,15 @@ min }`, the start's shape; session.lua `applyThrow` and `resign`) and subtracts 
   solo, watch and a pitch's START alike), and a resign's `at` is the sender's UTC clock
   on that offset (`stampOn`), part of the action, so every browser applies the same stamp
   and a resigner two time zones away, or a daylight-saving change mid-match, still gives
-  the true length. A start without the offset (made before) gets no stamp, and a stamp
-  before the start or past `MAX_MINUTES` (12 hours) is not made. Since engine 0.18.0
-  every action is stamped (its docs/SESSION.md "Actions" `at`): `Game.stamp` is the one
+  the true length. A start without the offset gets no stamp, and a stamp
+  before the start or past `MAX_MINUTES` (12 hours) is not made. Every action is
+  stamped (engine 0.18.0, its docs/SESSION.md "Actions" `at`): `Game.stamp` is the one
   place, passed as `at` on every `frame` (so the throws the engine makes, a person's and
   the computer's, carry it) and put on the raise, punish and resign actions the page
   makes; every browser takes the stamp from the action, so all write the same End and
   Duration. A finished match with no stamp has no End or Duration at all and the winner
   card's `minutes` is nil: the winner card shows a length from 1 min to `MAX_MINUTES`,
-  and the sheet shown still leaves out an older match's untrue `0m` (the record keeps the
+  and the sheet shown leaves out an untrue `0m` (the record keeps the
   engine's file). What the engine could still do: carry the start's UTC instant as a
   field of its own and take `at` as a UTC instant, so it reckons the length itself.
 
@@ -2438,7 +2376,7 @@ member id. Practice is not recorded. It goes as `POST /api/game`. A build withou
 
 ## Reports
 
-MENU, FEEDBACK (SEND FEEDBACK until the 1.0 design; shown in every mode whenever the build has an api address) closes
+MENU, FEEDBACK (shown in every mode whenever the build has an api address) closes
 the menu and opens the "Send feedback" card. It starts with a choice, two real radio
 inputs drawn as the site's segmented buttons in a fieldset with a hidden legend (arrow
 keys move between them): "A throw looked wrong" and "Something else". The first is chosen
@@ -2473,7 +2411,7 @@ of them. Painting never scrolls the card (`touch-action: none` and the touch's d
 held on the picture only); scrolling outside it still works. Sent as `paint`, in the
 report's own frame and metres (backend/api/API.md "report"), at most 32 strokes and 800
 points; past that it says "That is as much paint as one report can carry." No piece is
-picked any more, so new clients send no `selectedPieces` (older ones still may). The paint
+picked, so the web sends no `selectedPieces` (an older app may). The paint
 is never cut to fit, and a painted report's `pieces` are the ones its picture showed, never dropped, so the strokes lie on what the player saw. `npm run reports:show` prints the pieces under the paint and a text
 map of the pitch with it.
 For a long practice session, a trimmed throw report keeps an opaque checkpoint
@@ -2548,7 +2486,7 @@ host alone is the app; throwingwood.com's reading pages are not.
 - **Registering** (`public/js/pwa.js`): `/sw.js` on play.throwingwood.com only. On
   127.0.0.1 and localhost only when the `testSw` pref is `"on"`, so a local build being
   worked on is never served from a cache. Offline, Pick a pitch dims its list and
-  says so; the Backyard still plays.
+  says so; the Backyard plays.
 - **The worker** (`src/sw/service-worker.js`, written to `dist/sw.js` by the build with
   its `BUILD` filled in by `swSource`): one cache per build, `kubb-<version>`, where the
   version hashes every page and file it caches, beside one that outlives builds,
@@ -2562,8 +2500,8 @@ host alone is the app; throwingwood.com's reading pages are not.
   caches: during a deploy, or before CloudFront's copies are invalidated, an older page
   can answer), or if a file named without a hash (the fonts,
   sounds, art and the home's scripts) is not this build's bytes (`BUILD.sums`, the first 16 hex digits of
-  each one's SHA-256: web 3.1.12, after an installed app kept an older stylesheet beside
-  a newer client and drew the Shop unstyled; the stylesheets have a hash in their names now); the browser installs it on a later visit. The deploy publishes `sw.js`
+  each one's SHA-256, so an installed app never keeps an older file beside a newer client;
+  the stylesheets have a hash in their names); the browser installs it on a later visit. The deploy publishes `sw.js`
   last, with the markers (`MARKERS` in `tools/delivery-plan.mjs`).
   It takes over at once (`skipWaiting`, `clients.claim`) and deletes every older
   `kubb-` cache.
@@ -2576,14 +2514,14 @@ host alone is the app; throwingwood.com's reading pages are not.
   - An avatar or badge icon (`/art/`, `src/ui/art.js`) not cached: fetched and kept,
     then served from the cache; with no network, the same picture at any size already
     kept. Badge icons are kept the first time each is shown, never at install.
-  - Never from the cache: `/api/`, `version.json` (so `src/net/freshness.js` still
+  - Never from the cache: `/api/`, `version.json` (so `src/net/freshness.js`
     sees a deploy), `versions.json`, `revision.json`, `sw.js` itself, other origins
     (the pitch server), range requests.
 - **Updating.** Every deploy writes a new `sw.js` (`cacheControl` gives it a page's
   `max-age=0`); the browser finds it on the next visit, installs it whole, and it
-  replaces the older cache. A tab still open on the older build keeps working: the
+  replaces the older cache. A tab open on the older build keeps working: the
   older hashed assets stay published (`tools/deploy.mjs`), and freshness offers the
-  reload as before.
+  reload.
 - **Offline play.** Practice, a match against the computer (`?solo=1`) and watching the
   computer (`?watch=1`) play from the cache; a finished match's record waits in
   `pending` and is sent on a later visit (`src/game/solo-save.js`). A shared pitch or
@@ -2602,9 +2540,9 @@ host alone is the app; throwingwood.com's reading pages are not.
 
 ## Version and freshness
 
-Two versions: the web game's own (`version` in `package.json`, 1.25.0) and the version of
-each kubb-engine it vendors (`vendor/engine/engine.json`, and `vendor/engines/<mm>/` for
-any older one it still plays, none since web 1.21.0; read in Lua as `engineVersion`).
+Two versions: the web game's own (`version` in `package.json`) and the version of each
+kubb-engine it vendors (`vendor/engine/engine.json` for the newest, and
+`vendor/engines/<mm>/` for each older one it plays, 3.2; read in Lua as `engineVersion`).
 The game file's "Scored by" is "Throwing Wood web <web version>" (`setClient`); records,
 reports and the `with` rider carry the engine's version as `engine` / `e`.
 Room joins also announce `me.engine` (the room's engine, marked `+engines`) and
@@ -2654,7 +2592,7 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
 
 ## Tests and screenshots
 
-- `tests/game/plan-client.test.mjs` (Playwright): dragging ARC lands between the old
+- `tests/game/plan-client.test.mjs` (Playwright): dragging ARC lands between
   15-degree steps and its header follows; TILT takes a value off its ticks, reaches 20
   either way and an arrow moves it a tick, SPIN (KUBBS) 3; a kubb's spin is the next
   kubb's; ARC open is the side view until it closes and a TILT drag peeks; the plates
@@ -2669,7 +2607,7 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
   control's hit area is at least 44 px across its drag.
 - `tests/game/settings-client.test.mjs` (Playwright): `/settings/` from the web game's
   page replaces a device's typed name with a generated one and shows no text field, has
-  no match option and no level of your own, keeps the device's older level, and what it
+  no match option and no level of your own, keeps the device's stored level, and what it
   sets is what the game reads; the first run rolls a name, SHUFFLE rolls a whole new one
   with no KEEP or picker, a stepper steps its word and keeps the other, the keyboard
   reaches every control of the row in order and a pick is announced; a segmented bar is
@@ -2692,12 +2630,12 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
 - `tests/game/names-fit-client.test.mjs` (Playwright): every name from `names.all`,
   measured in the game's fonts, fits the name row, its steppers, the lobby and the header.
 - `tests/game/names-client.test.mjs` (Playwright, the local pitch server): a page that
-  sends a typed name is "Player 1" to everyone and still plays; two members with one
+  sends a typed name is "Player 1" to everyone and plays; two members with one
   name are "Mighty Maple" and "Mighty Maple II"; the host's team name for a side of
   several is seen by all and carried by the match; a forged snapshot's match is not
   shown, and a start naming a typed name is refused `bad-name`.
-- `tests/game/levels-client.test.mjs` (Playwright): a device from before keeps its
-  level, passed as before though nothing shows or sets it; the solo card's Computer level
+- `tests/game/levels-client.test.mjs` (Playwright): a device with a stored level keeps
+  it, passed though nothing shows or sets it; the solo card's Computer level
   sets the computer, and neither the card, its You row nor MENU has a level of your own;
   on a pitch the host sets the computer's
   level, a watcher reads it, and the match starts with it. `tests/game/throw-level.test.mjs`
@@ -2706,7 +2644,7 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
   desktop, a finger on a portrait phone) puts the thrower at `groundAt` and the engine
   clamps it at the corners, with the caption shown, the circle kept and nothing thrown; a
   tap and a drag on the pitch aim and never walk; after STAND the linear meter's stroke
-  throws from STAND's place; the arrow keys step 0.25 m and A still walks.
+  throws from STAND's place; the arrow keys step 0.25 m and A walks.
   `tests/game/stand-pad.test.mjs` is the pure map and words.
 - `tests/game/labels-client.test.mjs` (Playwright): BATONS | KUBBS shows the one in use
   and the rail agrees; the menu's row labels, and Sound On/Off mutes.
@@ -2738,7 +2676,7 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
   on a free port too and plays a shared pitch (docs/MULTIPLAYER.md "Tests"). Both are
   skipped with a notice when Chromium is not installed (`npx playwright install chromium`).
 - `window.__kubb` (engine, game, sound, cards, menu, config, and on a shared pitch `pitch`)
-  exists only on 127.0.0.1 or localhost (since web 1.8.0 `?test=1` turns nothing on
+  exists only on 127.0.0.1 or localhost (`?test=1` turns nothing on
   anywhere else, the production site included). There too, `?pitchserver=ws://...`
   points a pitch at another pitch server and `?api=http://...` the page at another api.
 - No test saves screenshots unless asked: `KUBB_MP_SHOTS=<dir>` makes the multiplayer

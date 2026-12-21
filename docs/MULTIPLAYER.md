@@ -36,8 +36,8 @@ the calls that are not live (replays, shares, reports, records) are the api,
 
 A device that has never played (no throw of its own kept: `firstVisit`, the `throwsMade`
 pref the nudge counts) arriving on someone else's pitch sees one card before the lobby
-(`src/ui/welcome.js`, its words in `WELCOME_WORDS`). Since web 3.0.4 it is the 3.0
-polish's Join board, "Signed out: play as a guest": BACK (home), the pitch first (its
+(`src/ui/welcome.js`, its words in `WELCOME_WORDS`). It is the 3.0 polish's Join
+board, "Signed out: play as a guest": BACK (home), the pitch first (its
 scene's picture, its name, else its tag, a Quick Pitch "Quick Pitch", and one line,
 `arrivingLine`: "Beach · 🔒 PIN · Sam playing", the scene's name, a lock for a PIN, then
 who is on a side), "Jump in as a guest?", the device's generated name with its face and
@@ -56,13 +56,13 @@ lobby, and a device that has played before never sees it; the first visit's auto
 TO THROW is not shown on a pitch link to a new device (the welcome offers it). Arriving
 mid-match, the match takes the screen; PLAY AS GUEST then only closes the card.
 
-**Join with a code** (web 1.58.0, the Arriving board; `openJoinCode` in
+**Join with a code** (the Arriving board; `openJoinCode` in
 `src/ui/welcome.js`): a pitch's "No such pitch" card opens one sheet
 that takes the whole code as the host read it out ("k7q2 xbm4 9hft": spaces, dashes and
 capitals left out) or a pasted link (the code after `/p/`, whatever comes with it), shows
 "Pitch K7Q2XBM49HFT" as soon as it reads as one, and JOIN opens that pitch; anything else
 says "No pitch with that code. Check the letters, or paste the whole link." under the
-field and keeps the letters (`readCode`), as JOIN ANOTHER. Since web 1.91.0 the home has no
+field and keeps the letters (`readCode`), as JOIN ANOTHER. The home has no such
 sheet: Pick a pitch's one field takes the code, a link or a `#tag` ("Finding a game").
 
 ## The lobby
@@ -73,7 +73,7 @@ browser's member id (`kubb.member` in localStorage) as a `player` with
 vendored engine's major.minor (`"1.4"`), read from `pitch.constants`. `throw` is the
 device's throw level (engine 1.3 on: `"easy"` or `"hard"`, left out for Standard).
 
-The lobby (web 3.1.4, the redesign's "A pitch with friends" boards LWait, LSeatOpen,
+The lobby (the redesign's "A pitch with friends" boards LWait, LSeatOpen,
 LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; the screen `src/ui/lobby.jsx`,
 the class Pitch drives `src/ui/lobby.js`, its words and seat rules
 `src/ui/lobby-words.js`) is one screen with one thing to do. Top to bottom:
@@ -90,17 +90,17 @@ the class Pitch drives `src/ui/lobby.js`, its words and seat rules
   and "Team B" or the names they play as. Each seat is a card (the GSeat part): a face
   ringed in the side's colour, the name, one line (`you`, `host`, `ready`, `away`, else
   `guest`) and, on every person's seat, their throw on a tag of its own ("Easy throw",
-  "Standard throw", "Hard throw": `me.throw`, live with each `member`; web 3.2.22, Jamie,
+  "Standard throw", "Hard throw": `me.throw`, live with each `member`; Jamie,
   2026-12-19). Once a match this browser plays starts, MENU's Throw row is disabled,
   "Locked until this game ends.", and the pitch keeps the seat's level (PROTOCOL.md
   section 5 "me"). A bot's seat is "Club Bot" with
   its level. An open seat is dashed, a "+", "Tap to fill" ("Tap to sit" while you have no
   seat). A side shows as many seats as the host's **Sides** (`doc.sides`, 1, 2, 3 or 6;
-  1 when unset), never fewer than it has; someone with no seat still sees one open seat
+  1 when unset), never fewer than it has; someone with no seat sees one open seat
   on a side that is not full. At the foot of the box "This game: 2 v 2 · 2-4-6 · wind off"
   (opens the options) and "Watching: Lea Moss and 4 more" (opens who is watching; not
-  there while nobody watches, web 3.1.21; "Watching: You" when you alone have no seat,
-  so your row and card are still a tap away).
+  there while nobody watches; "Watching: You" when you alone have no seat,
+  so your row and card are a tap away).
 - **The foot**: one short note, then **PLAY** for the host or **READY** for everyone
   else. The host's note says why PLAY waits or what is left: "Tap a seat to play" (no
   person seated: PLAY is off), "2 seats open: tap to fill", "Them: Club Bot plays" (a
@@ -158,7 +158,7 @@ document key, `sides`, that only the web reads and writes (`setSides` in
 `src/net/lobby.js`); the engine's reducers keep it. MOVE TO THEM is the engine's
 `joinTeam`, nothing new.
 
-**Making a pitch** (web 1.74.0; Jamie, 2026-12-10: "the pitch and the game are
+**Making a pitch** (Jamie, 2026-12-10: "the pitch and the game are
 different. The pitch is the scene, its mode, a possible PIN code. Those are not
 changeable. A game (progressive open, auto Kubb raise) are per game and changeable by
 the players."). The maker of a new pitch (its host at `v` 0, not a house pitch, not an
@@ -194,10 +194,10 @@ nearby, or with a PIN." and SIGN IN. A Quick Pitch is Invite only, never
 listed, with no place and no PIN. SIGN IN opens the sign-in sheet; signed in, the card
 comes back with every step, on the scene picked; closed, it says "Not signed in. You can
 still start a Quick Pitch." With accounts off there is no sign-in and the card asks
-every step it can, as in web 1.74.0. How long a Quick Pitch lasts is the pitch server's
+every step it can. How long a Quick Pitch lasts is the pitch server's
 (24 hours after the last person leaves, PROTOCOL.md 4d).
 
-**The pitch record** (web 1.76.0; API.md "The pitch record", PROTOCOL.md 4d). START A
+**The pitch record** (API.md "The pitch record", PROTOCOL.md 4d). START A
 PITCH links go to `/p/?make=1` (the home's buttons, Playing now's, a join error's), and
 with the `pitches` and `accounts` switches on and engine 3.0 the card comes **before** the
 page joins anything. MAKE THE PITCH sends `POST /api/pitches`: signed in, `{ name, scene,
@@ -226,23 +226,21 @@ written, the card is shown over the new pitch and writes the document as below.
 MAKE THE PITCH (go) and CANCEL (home). MAKE lists the place first (Open, nearby: PUT
 `pitch/<code>/place` with `listed: true` and the maker's proof); a refusal is said in
 the card, which stays, and nothing is written. Then it writes the document and sends the
-PIN, and the lobby opens. On engine 3.0 (web 1.75.0; feature `pitchFixed`) the document
-is the game's options by `setOptions`, which takes no scene, then the pitch's own fields
-by `pitch.setPitch { scene, open, name }`, `open` written both ways; on an older engine
-the scene goes in `setOptions`, then `setAccess` and `pitchName`. Both land where 1.13
-reads them (`settings.scene`, `open`, `pitchName`), so the 2.0 apps see the same pitch. A
-3.0 client never sends `setAccess`, and the host's later option writes send the scene
-only to an older engine (`gameOptions` in `src/net/lobby.js`). A reload
+PIN, and the lobby opens. The document is the game's options by `setOptions`, which
+takes no scene, then the pitch's own fields by `pitch.setPitch { scene, open, name }`
+(engine 3.0, feature `pitchFixed`), `open` written both ways, landing in
+`settings.scene`, `open` and `pitchName`. The page never sends `setAccess`, and the
+host's later option writes carry no scene (`gameOptions` in `src/net/lobby.js`). A reload
 before MAKE shows the card again. Nothing on the card changes afterwards: the lobby shows
 the scene, Who can find it and the PIN read only, for the host too, and a host who took
-over keeps what the pitch was made with. Local tests not about it make a pitch as before
-(the `testMakePitch` pref).
+over keeps what the pitch was made with. Local tests not about it make a pitch without the
+card (the `testMakePitch` pref).
 
 **The throw to go** (engine 1.4) is on by default, though the engine's own default is
 off: the host writes `settings.togo` "on" (or "off" when their last pitch had it off)
 with `setOptions` when it makes the pitch, and, once a document, into a pitch with no
 `settings.togo` that has not started while the room engine has the row (a pitch made
-by an older host). A room on 1.0 has no row and never gets the setting.
+by an older host).
 
 Teams change only between matches. A member who leaves the pitch for good is taken off their team by the host's browser.
 
@@ -251,9 +249,8 @@ Teams change only between matches. A member who leaves the pitch for good is tak
 The owner, 2026-11-22: "In online play we should be able to add computer players to the
 match, with a specified level. I may have three friends and we want to play a team of
 three computers (two at club and one at pro). Or we want to play 2 v 2 where Tyler and I
-each have a pro computer player as a partner." Since engine 0.17 (its docs/PITCH.md
-"Computer seats", docs/SESSION.md "Computer players") a team holds people, computers or
-both, six at most together, each computer at its own level. The numbers and words are
+each have a pro computer player as a partner." A team holds people, computers or both
+(engine 0.17, its docs/PITCH.md "Computer seats", docs/SESSION.md "Computer players"), six at most together, each computer at its own level. The numbers and words are
 docs/SYSTEM.md "Computer seats".
 
 - **The seat.** A computer player sits in its team's list in its place in the throwing
@@ -275,24 +272,16 @@ docs/SYSTEM.md "Computer seats".
   to 3.0.2 take); on 1.13 or 2.1, "Computer". The lobby shows that name and START plays
   it (`checkedLineup` keeps a bot name on a seat only). The web announces it on join and
   on every `me` through `pitch.announce` ("3.0.3+engines"). A match against the bot
-  alone (solo, a pitch's empty side) still names that side "Computer", which the share
+  alone (solo, a pitch's empty side) names that side "Computer", which the share
   check and older engines require; the page shows it as "Club Bot" (`shownSide`).
-- **Kid matches.** Kid mode is gone from Throwing Wood (Jamie, 2026-12-09: "remove kid
+- **Kid matches.** Throwing Wood has no Kid mode (Jamie, 2026-12-09: "remove kid
   mode from throwing wood entirely"; docs/CLIENT.md "Kid matches"): the web offers no
-  Kid on a pitch, on any engine. The empty side's row is Beginner, Club and Pro
-  (`withoutKid` over `pitch.optionRows`, which takes Kid out of 1.13's row; 2.1's has
-  none), there is no "Kid match" switch to turn on, and a host's kept Kid goes into a new
-  pitch as Beginner (`levelShown`). Engine 2.1 never plays a Kid match on a pitch
-  (`setOptions` takes none, an older document's Kid reads as Club).
-  The App Store's iPhone app (2.0) still plays Kid on a pitch on 1.13, and nothing it
-  does changes (Jamie's rule: never break 2.0). The pitch server takes its Kid match like
-  any other and never refuses one (backend/pitch-server/PROTOCOL.md "Kid matches"). On
-  such a pitch the Computer setting is the match's: Kid there with any computer in the
-  match makes a Kid match, every computer plays as the Kid computer, and the seats read
-  Kid (each keeps its own level, which comes back when Kid is switched off). The web
-  joins and plays it on 1.13 as ever; a web host of a document that already says Kid
-  (with no empty side and a seat on the pitch) sees a "Kid match" Off / On switch only
-  to turn it off.
+  Kid on a pitch. The empty side's row is Beginner, Club and Pro (the engine's rows
+  have no Kid), there is no "Kid match" switch to turn on, and a host's kept Kid goes into
+  a new pitch as Beginner (`levelShown`). No engine the web carries plays a Kid match on a
+  pitch (`setOptions` takes none, an older document's Kid reads as Club). A web host of a
+  document that already says Kid (with no empty side and a seat on the pitch) sees a
+  "Kid match" Off / On switch only to turn it off.
 - **START.** `lineup` has each seat in its place (`cpu: true`, its level); a side of
   computers only is not empty. `startCheck` refuses a lineup with no person, a team over
   six or a seat's bad level, with `why` and a sentence, `text`, which the lobby shows.
@@ -331,7 +320,7 @@ kubb-engine's `pitch/lobby.lua` write it, through `src/net/lobby.js`:
   computers: { seatId: { level, name } },      // engine 0.17: only while a seat exists
   teamNames: { A, B },                         // the host's team names (setTeamName)
   pitchName: "Driftwood Cove",                 // 2.1: the pitch's own name (below)
-  sides:    1 | 2 | 3 | 6,                     // web 3.1.4: seats shown a side (setSides)
+  sides:    1 | 2 | 3 | 6,                     // seats shown a side (setSides)
   options:  { surface, opening, raising, wind, set },
   settings: { computer, scene },               // engine 0.9: the computer's level, the scene
   open:     false | true,                      // listed under Open games
@@ -414,16 +403,15 @@ side, as `lineup` numbers them, so the lobby, the host's START and every page ag
 
 **Words added in a patch.** Adding words to the lists is an engine patch, so a page on the
 newest patch can make a name from a word an older client's engine lacks, and that client
-refused the match. Since engine 1.13.11 the site serves the newest engine's words at
+refuses the match. The site serves the newest engine's words at
 `/names-words.json` (docs/VERSIONS.md "/names-words.json"), the same words the pitch server
 checks with, and an app gives them to its engine (`names.extend`), so its checks take every
 name the web makes. The web needs none: its engine is the newest.
 
 **What a client that sends a typed name sees** (an old build, or anyone sending their own
-messages; no older iPhone build can join a web pitch since the site carries only the
-newest engine): the pitch takes its join, drops the name, and every page, its own
+messages): the pitch takes its join, drops the name, and every page, its own
 included, shows it as "Player 1" (its place on its side; a watcher, its place on the
-pitch). Its own name row, if it has one, still shows what it sent: that text goes
+pitch). Its own name row, if it has one, shows what it sent: that text goes
 nowhere. It can sit on a side and play; START puts it in the match as "Player n". If it
 writes a team name or starts a match naming a typed name, the pitch refuses the write
 (`error bad-name`). Others never see its text.
@@ -440,7 +428,7 @@ and computer seats are never typed.
 pitch's join order) shows "II", the third "III" (`apartNames`); the name itself is
 never changed.
 
-**Themed words (engine 2.1).** 2.1's lists add themed words the App Store's 2.0 iPhone
+**Themed words (engine 2.1).** 2.1's lists add themed words the 2.0 iPhone app
 (engine 1.13.10, no `names.extend`) cannot read. A web page sends its name in classic
 words (`names.fallback`) unless the pitch is open, its next match's engine is 2.1 or newer
 and every other member carries 2.1 or newer, and a host starting a match on 1.13 puts
@@ -452,14 +440,13 @@ name its maker typed or by its tag, never a spun one (Jamie, 2026-12-10: "Never 
 generator"). The typed name is the record's, written into the document's top-level
 `pitchName` by the pitch server and the maker's `setPitch`, with the tag as `pitchTag`.
 The lobby's title is the name, with the tag under it, or with no name the tag alone; there
-is no SPIN AGAIN. A name the game spun (2.1 to 3.0's makers, still in old documents and
+is no SPIN AGAIN. A name the game spun (2.1 to 3.0's makers, in old documents and
 records) is never shown: `pitchNameShown` in `src/net/pitch-names.js` takes only what the
 engine's `pitch.checkName` says is typed, and the api answers a spun name as null
 (`backend/pitch-shown.mjs`), so those pitches go by their tags with no migration. The
 lists (Playing now, your pitches, the tag page, the pitch card) show `pitchTitle`: the
 name, else the tag. A house pitch shows its fixed name (`pitch.houseNames`, from
-`house.level`). The document was
-chosen over the api's place (PUT `/api/pitch/<code>/place`, which needs a signed-in maker
+`house.level`). The name lives in the document, not the api's place (PUT `/api/pitch/<code>/place`, which needs a signed-in maker
 and a town): it is the simplest store that every pitch has, an unknown top-level key every
 engine's reducers keep (1.13's too, checked by `tests/net/pitch-names.test.mjs`), so a 2.0
 iPhone carries it through its writes and never shows it.
@@ -471,20 +458,19 @@ calls over the same JSON bridge as the session (`kubbCall`). The engine's `docs/
 is their API; its 8,851 recorded vector steps cover the rules. There is no second
 JavaScript implementation. `useRoomEngine` reads the newest engine's constants once
 during boot; tools that use these wrappers initialize it too. A page carries older
-engines beside it: since the owner's rule of 2026-12-08 (`docs/ENGINES.md`) the engine a
-new minor replaces stays live until a person retires it, and each live older engine,
-once loaded, is registered with the room's logic too (`useOlderEngine`), so its calls
-name its major.minor ("Engine 1.4 on a mixed pitch" and "On a mixed pitch" below describe
-how the page plays one). Today the page carries the newest, 2.1, and 1.13 live beside it
-for the App Store's 2.0 apps (web 1.45.0). A pitch plays
+engines beside it (`docs/ENGINES.md`): the engine a new minor replaces stays live until
+Jamie retires it, and each live older engine, once loaded, is registered with the room's
+logic too (`useOlderEngine`), so its calls name its major.minor. The page carries the
+newest, 3.3, and 3.2 beside it for the 3.2.0 apps. A pitch plays
 on the room's engine, the newest every player and the host carry: with an App Store
 iPhone a minor behind, the live older one; among web tabs, the newest. Practice, solo
 and watch start on the newest. A player on a client older than every live engine leaves
 no engine in common: both the host and that player are told "This pitch needs the
-newest version of the game", and START is off.
+newest version of the game", and START is off. Every control is keyed on the match's
+engine, and the lobby is drawn from the room engine's `MATCH_OPTIONS` and constants, so
+each control is there only when the match's engine gives it.
 
-Every web build from PR #40 sends its engine’s major.minor in join presence; from
-engine 0.8.1 the page sends the room's engine marked `+engines` and every engine it
+The page sends the room's engine marked `+engines` in join presence and every engine it
 carries (`docs/ENGINES.md` "Playing together"). `LENIENT_ENGINES` is false. START
 checks the host and seated players. When they share no engine the lobby says who and
 what to do and START is off. A running match must also name its engine, and is played
@@ -502,28 +488,9 @@ control and hides the player's resignation action. The house-style card says:
 A guest on a team in the lobby checks the host's announced engine too. A host whose
 START is refused sees which players need to reload; no match is committed.
 
-### Engine 1.4 on a mixed pitch
-
-The site carries 2.1 and, live beside it, 1.13 (`docs/ENGINES.md`): a pitch with a 2.0
-iPhone on it plays 1.13, and a player on any other minor has no engine in common with the
-web, so START is off and that player is told to update. A pitch with a player on a live
-older engine is played on it, and every control is keyed on the match's engine, so what
-follows is how the page plays a 1.4 or 1.0 room when it carries that engine.
-1.4's controls are
-1.5's too, so a 1.4 match looks as a 1.5 one does but for the blind throw to go and
-engine 1.5's checks ("On a mixed pitch", below). The
-lobby is drawn from the room engine's `MATCH_OPTIONS` and constants, so on a 1.0 room
-there is no Throw to go row, no Throw row and no throw words in the roster, and the
-host writes no `togo`. The match then runs on the 1.0 engine on every web page: no
-throw to go, no view from one side (`setView` is a 1.4 call; on 1.0 the pitch turns at
-a change of ends as before), raises one kubb after another with the client's own raise
-camera and `{ type: "raise", choice }`, punishment kubbs without `frame`, and no throw
-level (the `throw` the page announces is ignored). Nothing of 1.4 shows broken: each
-control is there only when the match's engine gives it.
-
 ## Checked move by move
 
-Since web 1.8.0 a match on engine 1.5 is checked move by move on every page: no member
+A match is checked move by move on every page (engine 1.5's `applyFrom`): no member
 has to trust another's browser (the engine's docs/SESSION.md and docs/PITCH.md, "... you
 do not have to trust"; the pitch's member keys, revision 2, make the sender of each
 action one the pitch has authenticated). Every engine the web carries (3.2 on) has
@@ -540,7 +507,7 @@ whether this page plays the match and the pitch has not refused it.
   dial cannot make are refused before anything changes. The action goes in as it came:
   nothing on the way builds or copies an action field by field (the pitch client, the
   recorder, reports, shares and replays pass the engine's action through as JSON), so
-  1.5's `launch.tip` arrives with every throw. The hash is still compared after.
+  the engine's `launch.tip` arrives with every throw. The hash is compared after too.
 - **A head is never taken on trust.** Offered a head (a full `joined` or `state`, a
   gap, a hash that differs), the page asks `pitch.decide` with `verify` (it says
   `"rebuild"` where it said `"adopt"`) and makes the match again with `rebuild` from the
@@ -555,7 +522,7 @@ whether this page plays the match and the pitch has not refused it.
   match is (`head-refused` in the page's log).
 - **Long match heads.** If a committed snapshot exceeds the pitch's 64 KiB snapshot
   limit, the match's engine compacts the score sheet in the outgoing head
-  (`snapshotTransfer`). Saved snapshots and action hashes still use the canonical form.
+  (`snapshotTransfer`). Saved snapshots and action hashes use the canonical form.
   The receiving engine expands the sheet for name checks, restore and comparison
   against the rebuilt head. The pitch server and API store the head as opaque text.
 - **Out of step.** An incoming action refused, or a rebuild that stops short (an action
@@ -577,7 +544,7 @@ whether this page plays the match and the pitch has not refused it.
   `Game.blindStep` applies the reveal here and sends it, and a commitment the match lost
   (the pitch took the other side's in its seq first, and the match was made again from
   the log) is applied and sent again. "WAITING FOR <TEAM>" while a side owes its
-  baton, as before. Solo and a 1.4 match keep the open, single-step form. A page reloaded
+  baton. Solo keeps the open, single-step form. A page reloaded
   between its commitment and its reveal takes the reveal back (`restoreBlind`) and
   sends it once the match is made again from the log.
 - **The host's TAKE OFF.** In the lobby, the host's own control on every other member's
@@ -600,13 +567,14 @@ The words, kept in one place for the iPhone app to match (`OUT_OF_STEP_WORDS` an
 
 ### On a mixed pitch
 
-A match on 1.4 or 1.0 (a pitch with an iPhone build on one of them) has none of 1.5's
-calls, so the page does what those engines allow:
+A match on an engine without 1.5's calls (1.4 or 1.0) gets what those engines allow.
+No engine the web carries lacks them (`docs/ENGINES.md`), so this is the page's
+fallback (`Pitch.trusted()` false), not met on a pitch the web plays:
 
 - **Protected**: who sent an action. Before it is applied, `senderMay` in
   `src/net/seats.js` asks the match's own engine's `pitch.mayAct` with only the sender
   connected ("a person of that side, or a host"; a resignation only for the sender's
-  own side; the computer's throw a host's), and a refusal is out of step, as on 1.5. The
+  own side; the computer's throw a host's), and a refusal is out of step, as in a checked match. The
   pitch itself refuses an act from a member who plays no side and keeps a member's
   place to its key.
 - **Not protected**: a throw the dial cannot make (no live check: a player can send any
@@ -640,9 +608,9 @@ action and every later one in flight, and the game adopts the pitch's snapshot.
 
 Every other browser gets each action as `act { m, n, seq, a, h, over, ts }` in order and
 plays it (`game.applyRemote`, watching the same throw), then compares its hash with `h`.
-A hash that differs asks for the whole pitch again (`resync`); on engine 1.5 the match
-is then made again from its log and an action the engine refuses is "out of step"
-("Checked move by move", above); on an older engine the pitch's snapshot is adopted. Actions that arrive while a throw is still playing
+A hash that differs asks for the whole pitch again (`resync`); the match is then made
+again from its log and an action the engine refuses is "out of step" ("Checked move by
+move", above). Actions that arrive while a throw is still playing
 back wait in a queue and play one after another; a throw also waits for its own aim to
 be drawn (see "Aim").
 
@@ -741,10 +709,9 @@ browser with no side, an observer and a watcher keep the wide view. A throw this
 browser aims for the other side (the host standing in for a player who left) is seen
 from the thrower's end (`setView` with that side), because the aim calls (`setTarget`,
 `setStance`) take the thrower's frame; the view goes back to the player's own end
-after it. Since web 1.5.2 (engine 1.4.1, whose held raise camera stands over the lying
-group from the raiser's side) a raise by hand this browser makes for the other side is
-seen from that side too, as the iPhone app's is. From engine 1.4.1 the end camera is a
-person's eyes on the player's own baseline, turning part of the way toward the baton as
+after it. A raise by hand this browser makes for the other side is seen from that side
+too, as the iPhone app's is (engine 1.4.1, whose held raise camera stands over the lying
+group from the raiser's side). The end camera is a person's eyes on the player's own baseline, turning part of the way toward the baton as
 it flies (the engine's docs/SESSION.md "A view from one side"); with
 prefers-reduced-motion the page holds the recording's first frame's camera, fitted to
 the whole throw, for all of it (`src/game/held-end.js`, the app's `Playback.heldEnd`).
@@ -788,9 +755,9 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
   under it, fading after 2.5 s. It says whose turn and the one line.
 - **Pace** (`src/game/pacing.js`, one tune): the pitch rests 0.8 s after a throw lands
   (`restAfterThrow`) and an automatic raise's first kubb lies 0.4 s (`autoRaiseWait`),
-  then each is watched for half a second, 4 s at most (`src/game/lift.js` `liftPace`;
-  0.7 s a kubb before web 0.17.0, when raises were not watched). The rest is the value
-  from before the pitch server, and online play keeps it (the owner, 2026-11-21).
+  then each is watched for half a second, 4 s at most (`src/game/lift.js` `liftPace`).
+  The rest is the value from before the pitch server, and online play keeps it (the
+  owner, 2026-11-21).
 - **No Holler** (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes replaced
   it."): the web has no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
   Hollers setting, with emotes on or off; with them off there are simply no reactions. A
@@ -799,23 +766,23 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
 
 ## Finding a game
 
-Throwing Wood 2.1's "Finding a game" (the plan's section; Jamie, 2026-12-08), built dark:
-all of it is on only while `socialOn("pitches")` (`src/net/social.js`, the site's
+Throwing Wood's "Finding a game" (the plan's section; Jamie, 2026-12-08): all of it is
+on only while `socialOn("pitches")` (`src/net/social.js`, the site's
 `/versions.json` `social.pitches` being exactly `true`; docs/VERSIONS.md). Off, the web
-joins with protocol revision 2 and shows the open games list exactly as before. On
+joins with protocol revision 2 and shows the open games list. On
 127.0.0.1 and localhost, `?social=pitches` (with `accounts` for the signed-in parts) turns
 it on for a test. The pieces are `src/net/finding.js` (GET /open read row by row, the
-api's calls, the card token and the maker's proof), `src/ui/playing-now.js` (the home) and
-`src/ui/pitch-place.js` (the place and FOLLOW panel; since web 1.90.0 the lobby no longer
-mounts it: its head and the pitch's card carry what it said). "Bot" is their word (Jamie, 2026-12-08); the rest of
+api's calls, the card token and the maker's proof), `src/ui/playing-now.js` (Playing now) and
+`src/ui/pitch-place.js` (the place and FOLLOW panel; the lobby does not mount it: its
+head and the pitch's card carry the same). "Bot" is their word (Jamie, 2026-12-08); the rest of
 the game says "computer" until that rename is made everywhere.
 
-- **Pick a pitch** (web 1.91.0, the 3.0 polish boards; docs/CLIENT.md "The game's home"):
-  the home is one list, `GET /api/pitches/list` (backend/api/API.md), with the Backyard
-  first, one field and ten filters. It took the home's place for Playing now, Your
-  pitches, Pitches near me and Join with a code; the bullets below on those lists are
-  what they were and what `src/ui/playing-now.js` still holds, no longer on the home. A
-  row opens the pitch's card; follow is on the card only.
+- **Pick a pitch** (the 3.0 polish boards; docs/CLIENT.md "The game's home"): the home
+  is one list, `GET /api/pitches/list` (backend/api/API.md), with the Backyard first, one
+  field and ten filters. The home has no Playing now, Your pitches, Pitches near me or Join
+  with a code of their own; the bullets below on those lists are what
+  `src/ui/playing-now.js` holds, not on the home. A row opens the pitch's card; follow is
+  on the card only.
 - **Revision 3 and cards** (PROTOCOL.md section 3b). A pitch joins with `rev: 3`. A
   signed-in player with a card asks the api for a card token first (POST
   `account/card-token`, waited for at most 3 s), keeps it in memory only, asks again
@@ -823,12 +790,12 @@ the game says "computer" until that rename is made everywhere.
   join; its `me.name` is the card's name. `joined`'s answer is kept as the client's
   `cardStatus`: a card that ran out (`why: "expired"`) is asked for again once and the
   player joins again on a new socket (`rejoin()`); any other refusal leaves them a
-  guest. Another member's card shows on its roster row: its avatar before the name (web
-  1.85.0: the picture, no longer "<Scene> king" in words), " · <country>" and a
+  guest. Another member's card shows on its roster row: its avatar before the name (the
+  picture, not "<Scene> king" in words), " · <country>" and a
   signed-in mark (✓); a guest's row has the grey guest mark. A computer seat carries the
   BOT mark and its level's bot avatar.
-- **Tap a player** (2.1.2, the Player board; `src/ui/player-sheet.js`). Since web 3.1.4
-  the lobby's own cards show a player ("The lobby"); the sheet below is what VIEW PROFILE
+- **Tap a player** (2.1.2, the Player board; `src/ui/player-sheet.js`). The lobby's
+  own cards show a player ("The lobby"); the sheet below is what VIEW PROFILE
   and the pitch's card open. A member with a card opens a sheet from the bottom: their
   avatar, name, "<avatar's name> · <city>, <country>" (the card's `city` while the pitch
   server's `CARD_CITY` is on, else the country alone; never where they are now), "Team B ·
@@ -846,8 +813,7 @@ the game says "computer" until that rename is made everywhere.
   answered `{ t: "house", go }`: the client stops, and the page opens `/p/<go>` with the
   same query, saying nothing for the move (`Pitch.toHouseCopy`). A house pitch has no
   place to set and no host takes anyone off.
-- **Playing now** (the game's home, `#online`, in place of the open games list; the
-  reading page keeps its list). Join: open games waiting for players, with the bots'
+- **Playing now** (`#online`; the reading page keeps its own list). Join: open games waiting for players, with the bots'
   level, the seats free and the host's country when the server sends one; JOIN opens
   the pitch. Watch: games under way with the score so far; WATCH opens them as an
   observer (`?observe=1`, docs/OBSERVER.md). GET /open is asked every 30 s while the page
@@ -865,36 +831,34 @@ the game says "computer" until that rename is made everywhere.
   about 1 km, told only to its maker), listed. It is sent with the maker's proof, sha256
   of `throwing-wood maker <code> <member key>`, made on the device from the member key it
   holds (`makerProof`); the key is never sent. The api takes it only from the maker
-  (`403 not-maker`, shown in words). The lobby has no place editor (web 1.74.0).
-- **Who can find it** (web 1.57.0; the canvas's Lobby board, Jamie, 2026-12-09: one
+  (`403 not-maker`, shown in words). The lobby has no place editor.
+- **Who can find it** (the canvas's Lobby board, Jamie, 2026-12-09: one
   visibility choice in place of Who can join and Listed). In About this pitch, with the
   pitches switch on: **Invite only** (the document invite only, the place unlisted),
   **Open** (the document open, on Playing now; the place unlisted) or **Open, nearby**
   (open, and the place listed for Pitches near me). Chosen when the pitch is made and
-  shown read only to everyone, the host too (web 1.74.0); since web 1.90.0 the lobby's head
+  shown read only to everyone, the host too; the lobby's head
   line says it (`Invite`, `Open`, `Nearby`). The value reads from both halves
   (`visibilityOf` in `src/ui/pitch-place.js`): invite only whenever the document is. A
   house pitch has no row: it is always open.
-- **Follow a pitch** (signed in; the words since web 1.52.0, Jamie, 2026-12-09: "watch"
+- **Follow a pitch** (signed in; Jamie, 2026-12-09: "watch"
   means watching live, "follow" means alerts). Every pitch a signed-in player plays on is
   followed for them, but the house pitches (API.md "Watching on its own": the api's routes
   and records keep the name `watch`); UNFOLLOW or FOLLOWING stops one for good. FOLLOW (on
-  the pitch's card only since web 1.90.0; the lobby's head picture opens it) puts the pitch on the account's list (PUT `account/watch/<code>`);
-  the card then says "Following" with UNFOLLOW (web 3.0.7). Only a signed-in player
+  the pitch's card only; the lobby's head picture opens it) puts the pitch on the account's list (PUT `account/watch/<code>`);
+  the card then says "Following" with UNFOLLOW. Only a signed-in player
   follows (Jamie, 2026-12-11: "you can only follow a pitch if you have an account"): a
   guest's card shows neither, with no sign-in prompt in its place, and the api answers
   401 to `PUT account/watch/<code>` without a session. Your pitches lists them under
   Following. There is
-  one alert, "<Pitch> is playing" (the api's push). The web gets no pushes yet (the iPhone
-  and iPad first), and says so plainly.
-- **Your pitches** (signed in; web 1.77.0, Throwing Wood 3.0; since web 3.0.7 the
-  YourPitches board): the pitches the player made, plays on and follows (`GET
+  one alert, "<Pitch> is playing" (the api's push). The web gets no pushes (the iPhone
+  and iPad do), and says so plainly.
+- **Your pitches** (signed in; the YourPitches board): the pitches the player made, plays on and follows (`GET
 /api/account/pitches`, at most 50; faded pitches leave it), from the profile's SEE ALL,
   in three groups, Made by you, Played on and Following, 10 each then SHOW <n> MORE. Rows
   carry no buttons: a row opens the pitch's card, where OPEN, UNFOLLOW, CHANGE SCENE and
   PULL UP STAKES are. A signed-out player sees no list.
-- **A pitch's card** (web 1.77.0, rebuilt in web 3.0.7 to the 3.0 polish's PitchCard
-  board, `src/ui/pitch-card.js`; docs/CLIENT.md "You, other players and the pitch card"
+- **A pitch's card** (the 3.0 polish's PitchCard board, `src/ui/pitch-card.js`; docs/CLIENT.md "You, other players and the pitch card"
   has its words), a page of its own with a history entry (back and DONE return to Pick a
   pitch at its scroll and filter; who played here is a page under it), built from `GET /api/pitch/<code>` and `GET
 /api/pitch/<code>/players`: the scene's picture, the name, "<Scene> · <Mode>", the
@@ -904,21 +868,21 @@ the game says "computer" until that rename is made everywhere.
   <name>?") with CANCEL the default and PULL UP STAKES plain; then `DELETE
 /api/pitch/<code>`, and the card says the pitch has faded (OPEN AGAIN for its maker)
   and the list lets it go at once. A 404 is no record, whatever its body.
-- **The owner changes the scene** (web 1.89.0, pitch server 32; Jamie, 2026-12-11: "the
+- **The owner changes the scene** (pitch server 32; Jamie, 2026-12-11: "the
   owner of a pitch should be able to change its scene."): CHANGE SCENE on the owner's
   pitch card, and CHANGE SCENE under the lobby's head line for the owner between games
   (`mine` from `GET /api/pitch/<code>`, asked on arriving). The card opens the scene
-  picker, the lobby the Change scene sheet (web 1.90.0, the Pickers board); then `PUT /api/pitch/<code>/scene`; the lobby then sends the pitch server `{
+  picker, the lobby the Change scene sheet (the Pickers board); then `PUT /api/pitch/<code>/scene`; the lobby then sends the pitch server `{
 "t": "record" }`, and the new scene comes as the pitch's own `doc`. A match being
   played keeps its scene; the next game uses the new one (PROTOCOL.md "The pitch
-  record"). Everyone else sees the scene read only, as before. A lobby whose scene is
+  record"). Everyone else sees the scene read only. A lobby whose scene is
   not the owner's record's yet asks the pitch to read it once a visit.
-- **Pitches on a profile** (web 1.77.0): your own profile (Settings' Account rows) shows
+- **Pitches on a profile**: your own profile (Settings' Account rows) shows
   PITCHES YOU PLAY ON MOST, your top three by your games there (`plays` on
   account/pitches). Another player's whole profile (VIEW PROFILE) shows PLAYS MOST ON,
   from their card's `pitches` (pitch server 25: Open and Open, nearby pitches only, up to
   three, names only; API.md "The card token"). A card without it shows no row.
-- **The States board's lines** (web 1.52.0; the iPhone says the same words): Playing now
+- **The States board's lines** (the iPhone says the same words): Playing now
   shows three grey rows until the first answer; "Nobody is on a pitch right now. The house
   pitches always have bots." with START A PITCH when nobody is on a pitch to join or
   watch; "You're offline. Practice and bots still work." offline; "Couldn't load
@@ -929,9 +893,9 @@ the game says "computer" until that rename is made everywhere.
   watcher can take a seat when one opens." with WATCH; `kicked` "The host took you off
   this pitch." with HOME alone; `update` "Update needed", "This pitch plays on a newer
   Throwing Wood." with RELOAD (UPDATE on the iPhone).
-- **"<Level> Bot"** (web 1.52.0): the side the game plays is named by its level, "Club
+- **"<Level> Bot"**: the side the game plays is named by its level, "Club
   Bot wins", wherever a page shows it (`botName` in `src/ui/bot-words.js`). The match
-  itself still names that side "Computer" (the engine's default, which names.check takes,
+  itself names that side "Computer" (the engine's default, which names.check takes,
   and what records, replays and the pitch server keep): only the words a page shows
   change.
 
@@ -945,16 +909,16 @@ and a host who took over finding nothing to change) hold it; `tools/pitch-dev.mj
 
 2.1.2's PIN (the Pin board; PROTOCOL.md section 4c, dark until the pitch server's
 `PITCH_PIN` is on): an optional lock on a pitch, like a meeting passcode. The long link
-still finds the pitch; with a PIN, someone new needs the link and the PIN to play or watch.
+finds the pitch; with a PIN, someone new needs the link and the PIN to play or watch.
 `src/ui/pin.js` draws it; `PitchClient` carries it.
 
 - **The maker sets it** when the pitch is made ("Making a pitch" above): four numbers,
   or none. It goes as `{ t: "pin", pin }` (`PitchClient.setPin`) once the document is
   written. The lobby's place block shows it read only, under Who can find it ("PIN to get
-  in", `pinRow`, web 1.74.0): No PIN in plain type ("Anyone with the link gets in."), or •••• with SHOW
+  in", `pinRow`): No PIN in plain type ("Anyone with the link gets in."), or •••• with SHOW
   and HIDE on the device that set it ("Anyone new needs the link and this PIN."). The
   digits stay in this page's memory only (never stored), and are forgotten when another
-  member sets a new one (a 2.0 app's host still may) or the page comes back from a drop.
+  member sets a new one or the page comes back from a drop.
   Every other player reads "This pitch has a PIN. Ask the host."; a host without the
   digits (took over, another device, a reload) reads "This pitch has a PIN. Only the
   device that set it can show it." Never on a house pitch.
@@ -968,7 +932,7 @@ still finds the pitch; with a PIN, someone new needs the link and the PIN to pla
   digits staying. Five wrong from one place: "Too many tries. Try again in 10 minutes.",
   JOIN off until then. JUST WATCH is the observer link, which asks for the PIN too. A
   member already on the pitch is never asked.
-- **A link that skips the PIN** (web 3.0.4, the Join board's "The owner shares"):
+- **A link that skips the PIN** (the Join board's "The owner shares"):
   SHARE in the lobby opens "Share <pitch>" (`src/ui/share-pitch.js`): the message "Come
   throw some wood on <pitch>." with the link, and for the pitch's owner who knows the
   digits (the record's `pinCode`, or the PIN this device set) "Let the link skip the
@@ -980,7 +944,7 @@ still finds the pitch; with a PIN, someone new needs the link and the PIN to pla
   from the address at once (`history.replaceState`) and answers the first `pin` refusal
   with them, once; a wrong one shows the gate as above. The fragment never reaches a
   server, and the link's preview never shows the PIN or the code.
-- **A dead link** (web 3.0.4, the Join board's "A dead link"; `src/ui/gone-pitch.js`):
+- **A dead link** (the Join board's "A dead link"; `src/ui/gone-pitch.js`):
   a pitch the pitch server no longer has (`no-pitch`, 30 days with no game), whose record
   faded, or a Quick Pitch from another day shows BACK, the pitch's scene faded, "This
   pitch is gone.", one line ("Nobody played on it for 30 days, so its stakes came up.",
@@ -990,7 +954,7 @@ still finds the pitch; with a PIN, someone new needs the link and the PIN to pla
   the Backyard row with PLAY, the first two of `GET pitches/list` with JOIN or WATCH, and
   PICK A PITCH (home). The maker of a faded pitch sees OPEN AGAIN as the go button in
   place of the list (`POST pitch/<code>/open-again`, API.md), and the page loads again.
-  A bad code is still "No such pitch".
+  A bad code is "No such pitch".
 - **Playing now** shows a lock and "PIN" on a listed pitch whose entry has `pin: true`;
   its JOIN opens the link, whose welcome asks for the PIN.
 
@@ -1032,19 +996,18 @@ null`), so the teams hold only who is on and the computer seats, and a PLAY AGAI
 - **The end**: the action that ends the match goes with `over: true`; there is nothing
   else to send. Everyone gets the end card at once (it never waits on `ok`; docs/CLIENT.md
   "The end card"), with REPLAY played from the actions this browser holds. PLAY AGAIN
-  (NEXT GAME from web 1.56.0 to 1.92, PLAY AGAIN before) is every player's
-  (engine 1.13.1; before, the host's REMATCH): it writes `backToLobby` with the match's
+  is every player's (engine 1.13.1): it writes `backToLobby` with the match's
   winner and `again: true`, and the host's browser, seeing `again` between matches,
   starts the next match with the same teams and options at once (`startAgain`, once a
   match number). LOBBY, every player's too, goes back to the lobby without starting, to
   change teams or options. An observer reads that the players can play again. HOME is on
   MENU.
-- **No Games setting** (web 1.56.0; the canvas's "A pitch over time", Jamie,
+- **No Games setting** (the canvas's "A pitch over time", Jamie,
   2026-12-09: "a pitch lasts as long as people play"). Every START is one game; the web's
   lobby has no Games row (`HIDDEN_ROWS`, and `optionRows` without `pitch`), the host's
-  kept best-of length is no longer written into a new pitch, and the end card's go
-  button is PLAY AGAIN on a pitch as against a bot (the MatchEnd board; NEXT GAME on a
-  pitch from web 1.56.0 to 1.92) with no series line. The pitch keeps the evening's running score instead:
+  kept best-of length is not written into a new pitch, and the end card's go
+  button is PLAY AGAIN on a pitch as against a bot (the MatchEnd board) with no series
+  line. The pitch keeps the evening's running score instead:
   "Tonight: Team A 2 · Team B 1" under the lobby's title and on the watch card, from the
   pitch's games (`games` on the api's replay answer: each line's `v` is when the match
   ended, and only a verified result counts). An evening is a run of games with at most
@@ -1055,18 +1018,11 @@ null`), so the teams hold only who is on and the computer seats, and a PLAY AGAI
   its availability when known (today only for a Quick Pitch, otherwise the record’s fadesAt), then the games by evening, newest first, each evening headed "TONIGHT · TEAM A 2 · TEAM B 1" or
   its day's, each game with REPLAY and SHARE, and STREAK on the game that ends a run of
   three or more wins by one side.
-- **A 2.0 host's best of** (engine 1.13.1, the engine's docs/PITCH.md "Best of and play
-  again"): an App Store 2.0 app hosting can still make a pitch on engine 1.13 a best of 3,
-  5 or 7 (its own Games row). The engine's series plays on underneath exactly as before
-  (each game its own match, the opening alternating, the document's `series` counting
-  each game, NEXT GAME continuing it), so the 2.0 apps see no change; the web shows its
-  games one by one, like any other, with no series line. A 1.13.0 iPhone app keeps the
-  keys, plays each game as a match and its REMATCH counts no result.
 - **The record**: the pitch server pushes the log, `meta` and the
   final snapshot to the api, which keeps the replay (API.md); the page looks for it there
   (`GET /api/replay`) for the embed and anyone who arrives later. Someone who
   arrives at a finished pitch gets the winner card with the teams and WATCH REPLAY as its
-  lead, if the api kept one. After a rematch the lobby offers REPLAY (WATCH THE LAST MATCH before web 1.59.0) until
+  lead, if the api kept one. After a rematch the lobby offers REPLAY until
   the next one ends. A match in play is never offered. A pitch left empty for 30 days
   is wiped on the pitch server while the api keeps its replay a year: whoever opens the
   link after that gets a new lobby that offers REPLAY; an observer's link
@@ -1082,7 +1038,7 @@ null`), so the teams hold only who is on and the computer seats, and a PLAY AGAI
 The iPhone app (`../throwingwood-apple`, its docs/ONLINE.md) speaks the same wire and must
 keep these the same, or the two disagree on screen:
 
-- A scene's picture (web 3.0.5, docs/SCENES.md "A scene's picture"): one picture per
+- A scene's picture (docs/SCENES.md "A scene's picture"): one picture per
   scene, the drawn postcard of the bare pitch, on every screen that shows a scene (the
   pitch list's rows, By scene, the Backyard, a pitch's card, every scene picker, Make a
   pitch, the lobby), never flat colour blocks. A picker opened from a sheet or card
@@ -1095,7 +1051,7 @@ keep these the same, or the two disagree on screen:
   `id`, `n`, `seq`, `a`, `h`, `snap` (and `over` on the last), resent with the same `id`
   after a reconnect and never waited for; `open` with `{ seats, state }`; `resync` on a
   gap in `s` or a hash that differs; no `keep`, no host claims.
-- The lobby (web 3.1.4, "The lobby": the redesign's boards LWait to LTablet; the words
+- The lobby ("The lobby": the redesign's boards LWait to LTablet; the words
   and seat rules are `LOBBY_TEXT`, `BOT_PLAYS` and `seatPlan` in `src/ui/lobby-words.js`).
   BACK and the pitch menu at the top; the name and one pill of facts (`<Scene> ·
 <Invite only|Open pitch|Nearby>`, ` · 🔒 PIN`, the tag; a house pitch's `Park · House ·
@@ -1108,9 +1064,9 @@ keep these the same, or the two disagree on screen:
   you (your throw, MOVE TO, SIT OUT), a bot (the host's Level, REMOVE BOT). The pitch menu:
   Share, Options, Change scene (the owner's), PIN (read only), Shuffle teams, Last game,
   This pitch. The options card: Sides, the game's rows, the empty side's bot, the team
-  names. READY (`me.ready`) and Sides (`doc.sides`) are the web's alone so far: an app
+  names. READY (`me.ready`) and Sides (`doc.sides`) are the web's alone: an app
   that skips them shows nothing of either, and a pitch plays the same.
-- The pitch record (web 1.76.0, "The pitch record" under "The lobby"): START A PITCH shows
+- The pitch record ("The pitch record" under "The lobby"): START A PITCH shows
   the making card before any join; MAKE THE PITCH is `POST /api/pitches` (lasting signed
   in, a Quick Pitch as a guest), then the page joins the api's code with the PIN on its first
   join, and the host writes the game's options and `setPitch` with the record's fields.
@@ -1118,24 +1074,24 @@ keep these the same, or the two disagree on screen:
   changes game options (`not-host`). A `faded` join refusal shows "This pitch has
   faded." with its name and scene. A 404 from `GET /api/pitch/<code>` is no record,
   whatever its body.
-- Your name, signed in (web 1.81.0; docs/CLIENT.md "Your name, signed in" and "Settings"):
+- Your name, signed in (docs/CLIENT.md "Your name, signed in" and "Settings"):
   with a profile, the name everywhere the player's own name shows is the profile's, as
   plain text with "From your profile." and no CHANGE, word buttons or SHUFFLE: the solo
   card's You row, the lobby's "You are", the welcome card's "You'll play as", Settings
-  (no name row), and the share card (the profile's name, typed or made: web 1.84.0, the
+  (no name row), and the share card (the profile's name, typed or made: the
   api vouches for the sharer's own card name). A
   match against the computer starts with the profile's name when the engine's
   `names.typed` takes it (3.0.1 on), else the device's. Settings keeps its title and
-  the device's rows alone (web 3.0.8: the profile is its own page, below). Signed out, or with no profile yet, all of it is as before, and the device's generated
+  the device's rows alone (the profile is its own page, below). Signed out, or with no profile yet, none of this applies, and the device's generated
   name is the guest's name again. Every other member with a card is shown by the card's
-  name, and START names each by it (web 1.83.0; docs/CLIENT.md "Account names on a
+  name, and START names each by it (docs/CLIENT.md "Account names on a
   pitch"), and a profile changed in Settings while on a pitch joins again with the new
   card.
-- **Your profile and Settings, two pages** (web 3.0.8; Jamie, 2026-12-11: "your profile
+- **Your profile and Settings, two pages** (Jamie, 2026-12-11: "your profile
   and the game settings should be two diff things. And then I should be able to easily
   see my profile and login and such on the list of pitches"; this replaces the Profile
   and Settings boards where they differ). Pick a pitch's head is two rows
-  since web 3.0.14 (below). The gear opens Settings for every player, signed in
+  (below). The gear opens Settings for every player, signed in
   or not. The face opens **Your profile**, a page of its own on the list's paper (no
   game behind it, not a sheet), "Profile" and BACK in its head, back to the list: the
   face, name, tag with COPY, the avatar's line and the city, the badges with ALL, the
@@ -1148,43 +1104,43 @@ keep these the same, or the two disagree on screen:
   haptics and the rest, with the guest's name for now only when signed out.
   The iPhone, iPad and Apple TV mirror this: the profile and Settings as two screens (on
   the TV, the profile from the face's button and Settings from the gear).
-- **Pick a pitch's head, two rows** (web 3.0.14; Jamie, 2026-12-11: "Settings and Profile don't need boxes around them... a better option I think would be to put 'New Pitch' as a button to the right of the search box... Settings could go there too and leave the profile by itself at the top"). Row 1: "Pick a pitch" on
+- **Pick a pitch's head, two rows** (Jamie, 2026-12-11: "Settings and Profile don't need boxes around them... a better option I think would be to put 'New Pitch' as a button to the right of the search box... Settings could go there too and leave the profile by itself at the top"). Row 1: "Pick a pitch" on
   the left, on one line, and the profile alone on the right with no box: the face and the
   whole name, flowing without truncation (an ellipsis only on a very long name); signed
   out a plain "Sign in" text link in the same place, also with no box. Row 2: the search
   field, NEW PITCH as the head's one button (the only boxed control), then the Settings
   gear as a plain icon with no box and a 44 point target. At 390 points wide the title
   stays on one line and row 2 fits without wrapping, NEW PITCH in full; a field narrower
-  than 220 points drops its magnifier so "Name, #tag or code" fits whole (web 3.0.16). The iPhone and
+  than 220 points drops its magnifier so "Name, #tag or code" fits whole. The iPhone and
   iPad mirror it: the name and face (or Sign in) at the title's right with no button
   shape, NEW PITCH and the gear beside the search field, not in the toolbar.
-- **The sign-in sheet asks nothing about age** (web 3.0.12; Jamie, 2026-12-11: "we got
+- **The sign-in sheet asks nothing about age** (Jamie, 2026-12-11: "we got
   rid of kid mode specifically for this. none of my other products have this, it was
   only added because we had kid mode. Remove it. No notice needed."). The sheet is the
   email, one "Send me the newsletter" box that starts unticked ("Fine, we'll leave this
   unchecked."), the check on the web, then NOT NOW and SEND CODE; SEND CODE waits only
   for an address that looks right (and, on the web, the check). No 13+ box and no line
-  in its place. The api ignores `over13`, so builds that still send it sign in as before.
-- **Push, not sheets, for pages** (web 3.0.9; Jamie, 2026-12-11: "I really don't like
+  in its place. The api ignores `over13`, so builds that send it sign in all the same.
+- **Push, not sheets, for pages** (Jamie, 2026-12-11: "I really don't like
   this panel coming up from the bottom. The ui naturally feels like you should tap a
   pitch and it would slide left revealing the thing you tapped"). A pitch's card, a
   player's page, Your profile, Settings and Your games slide in from the right as the
   list moves left, and back slides them out, the list where it was. Sheets from the
   bottom are only for short pickers (a scene, a level) and confirms. The iPhone, iPad and
   Apple TV mirror this with NavigationStack pushes for those five pages, and sheets only
-  for pickers and confirms. A house pitch's JOIN and the Backyard's PLAY still go
+  for pickers and confirms. A house pitch's JOIN and the Backyard's PLAY go
   straight into the game. A page closed by back takes anything opened over it with it.
-- Typed names (3.0, behind `social.typedNames`; docs/CLIENT.md "Names", "Typed names"):
+- Typed names (behind `social.typedNames`; docs/CLIENT.md "Names", "Typed names"):
   the card editor and the making card (lasting pitches only) take a typed name in a
-  plain field, empty to start (web 3.0.7: no picker or SHUFFLE beside it); the engine's `names.typed` checks its shape as it is typed, in the
+  plain field, empty to start (no picker or SHUFFLE beside it); the engine's `names.typed` checks its shape as it is typed, in the
   api's `TYPED_WORDS`; the api's `400 bad-name` gives `why`, up to three `suggestions`
   shown as chips that fill the box, and `picker` (true: the api could not judge it,
   said in the why's words). The device's name stays generated. On a pitch the typed name goes only
   when the next match is on 3.0 and every other member carries 3.0, else
   `names.fallback`'s classic name.
-- **You, other players and the pitch card** (web 3.0.7; docs/CLIENT.md "You, other
+- **You, other players and the pitch card** (docs/CLIENT.md "You, other
   players and the pitch card" has every word and number): your profile (a page of its
-  own since web 3.0.8, above; the top: "What players see", EDIT, avatar, name, "<Avatar> · <city>"
+  own, above; the top: "What players see", EDIT, avatar, name, "<Avatar> · <city>"
   with no country, the tag with COPY and SHARE to `/t/<TAG>`; Badges, 8 newest first and
   ALL; Pitches you play on most, 3 of `GET /api/account/pitches` and SEE ALL;
   Account), a guest's Settings is "Your name for now" with SHUFFLE (no word pickers) over
@@ -1204,24 +1160,22 @@ keep these the same, or the two disagree on screen:
   default and the act plain. The profile editor types the name while typed names are on
   (no picker), shows the 28 avatars in one sideways row and takes City (you can skip it);
   a signed-in player changes their name there only.
-- The owner changes the scene (web 1.89.0): `PUT /api/pitch/<code>/scene` from the
+- The owner changes the scene: `PUT /api/pitch/<code>/scene` from the
   owner's card and lobby, then `{ "t": "record" }` to the pitch (server 32), which writes
   the new scene into the lobby once no match runs (API.md and PROTOCOL.md "The pitch
   record").
-- Making a pitch (web 1.74.0, "Making a pitch" under "The lobby"): one card for the new
+- Making a pitch ("Making a pitch" under "The lobby"): one card for the new
   pitch's maker, in this order: the scene (the grouped tiles, then Name (optional), typed
-  or empty: nothing is spun since 2026-12-10),
+  or empty: nothing is spun),
   Who can find it (Invite only, Open, Open, nearby; nearby with USE MY LOCATION or a
   town, signed in), PIN to get in (optional); MAKE THE PITCH lists the place first, then
   writes the document and the PIN. In the lobby the scene plate (no CHANGE), Who can find
   it and the PIN are read only for everyone, the host too; the PIN's SHOW and HIDE only on
   the device that set it. The game's options stay the host's. A guest's card makes a
   Quick Pitch: the scene only, Invite only, no PIN, with SIGN IN for a lasting one (the
-  card comes back with every step). The pitch server still takes `open` and `pin`
-  changes from the App Store's 2.0 app. On engine 3.0 (web 1.75.0) the document is made
-  with `setOptions` (the game's options, no scene) and `pitch.setPitch { scene, open,
-name }`, read back with `pitch.pitchOf`; no `setAccess`, and no scene in a later
-  `setOptions` (an older engine's pitch still names it).
+  card comes back with every step). The document is made with `setOptions` (the game's
+  options, no scene) and `pitch.setPitch { scene, open, name }` (engine 3.0), read back
+  with `pitch.pitchOf`; no `setAccess`, and no scene in a later `setOptions`.
 - What a pitch says when a member is too old to share an engine (docs/VERSIONS.md "What a
   pitch says", `src/net/update-words.js`): the host hears who needs to update, everyone
   else that a player does, and nobody is named as at fault.
@@ -1237,20 +1191,17 @@ name }`, read back with `pitch.pitchOf`; no `setAccess`, and no scene in a later
   250 ms for its aim.
 - Pace: 0.8 s rest after a throw; an automatic raise's first kubb 0.4 s, then half a
   second a kubb, 4 s at most.
-- Engine 1.4 (web 1.5.0): `me.throw` (`"easy"`, `"hard"`, absent for Standard) and the
+- Engine 1.4: `me.throw` (`"easy"`, `"hard"`, absent for Standard) and the
   roster's "· Easy throw" words; the host's `settings.togo` "on" by default, written
-  when the pitch is made and once into a pitch that lacks it before START, never on a
-  1.0 room; the throw to go's control from `controlFor { ctx, me, need }`, "WAITING FOR
+  when the pitch is made and once into a pitch that lacks it before START; the throw to go's control from `controlFor { ctx, me, need }`, "WAITING FOR
   <TEAM>" with nothing of the other baton shown, the recording played and the verdict
   words after; a baton to go refused for its seq applied again and committed after
   the resync; raises as `{ type: "raise", kubb, which }` (AUTO: `{ type: "raise",
 kubb }`, the end the engine's), a `not lying` refusal redrawn;
   `{ type: "punish", x, y, frame }`; `setView` with the player's own side (the
-  thrower's while standing in for the other side's throw, and since engine 1.4.1 the
-  raiser's while raising for it). On a 1.0
-  room none of these: the lobby rows come from the room engine, and the match is
-  played as on 1.0.
-- Engine 1.5 (web 1.8.0, "Checked move by move" above): every other member's action
+  thrower's while standing in for the other side's throw, and the raiser's while
+  raising for it, engine 1.4.1).
+- Engine 1.5 ("Checked move by move" above): every other member's action
   through `applyFrom { a, from: m, ctx: { host }, check: true }`, the host as of the
   act's frame (every host of the match for a resumed one); a refusal is out of step,
   never a resync. A head is verified with `pitch.decide { verify }` and `rebuild`, never
@@ -1262,33 +1213,31 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   is on; a release that answers `held`, `togoSeal` with 16 bytes of `SecRandomCopyBytes`
   as 32 lowercase hex, the commitment sent, the reveal kept beside the match and sent
   once every person's side has committed (applied here too), a lost commitment applied
-  and sent again. A 1.4 or 1.0 match: the sender checked with `pitch.mayAct` with only
-  the sender connected (a resignation only for one's own side, the computer's throw a
-  host's), and the rest as before.
+  and sent again.
 - Names (engine 1.13.11, docs/VERSIONS.md "/names-words.json"): on an engine with feature
   `"servedNames"`, fetch `https://throwingwood.com/names-words.json` over HTTPS at launch
   and when the app comes back to the front with old words, and call
   `names.extend({ words: <the file's text> })` on each engine state before a lobby, a
   resync or a replay is checked (again for each new state). A failed fetch or `ok: false`
-  keeps the bundled words and shows nothing. Names are still generated from the bundled
+  keeps the bundled words and shows nothing. Names are generated from the bundled
   words alone.
-- Tags (3.0, docs/CLIENT.md "Tags", backend/api/API.md "Tags"): a tag line, small under
+- Tags (docs/CLIENT.md "Tags", backend/api/API.md "Tags"): a tag line, small under
   its name with COPY, on the profile, the lobby's player sheet, the lobby under the
   pitch's name (the document's `pitchTag`, none on a Quick Pitch), the pitch's card and
   each kept game; Find by tag, and the tag's screen from `GET /api/tag/<TAG>`; a game
   is shared by its tag's link. A 404 from the lookup is nothing found, whatever its body.
-- Badges (3.0, docs/VERSIONS.md "/badges.json" and its "What the Apple apps mirror"):
+- Badges (docs/VERSIONS.md "/badges.json" and its "What the Apple apps mirror"):
   every badge comes from `https://throwingwood.com/badges.json`, the engine's
   `badges.list` only when it cannot be had. Draw any badge it names, of any kind, with
   its own levels (three, or one: "Got it"), and its icon from the list's template when
   the app has no art for it. `level` `"one"` is rank 1. A TestFlight build sends
   `x-throwing-wood-channel: testflight` on its signed-in api calls.
 - No Holler (Jamie, 2026-12-21): send no `shout` and draw none; `/versions.json`'s
-  `features.holler` is `false` for the apps up to 3.2 that still have one, and
+  `features.holler` is `false` for the apps up to 3.2 that have one, and
   `/hollers.json` is a frozen list kept only for them (docs/VERSIONS.md).
-- Protocol revision 2 (2026-11-28, `backend/pitch-server/PROTOCOL.md` section 3a and its
-  numbered list in section 12, "What the iPhone app mirrors"), the only revision the
-  pitch takes since 2026-12-01 (a join that does not say `rev: 2` is refused `update`):
+- Protocol revision 2 (`backend/pitch-server/PROTOCOL.md` section 3a and its numbered
+  list in section 12, "What the iPhone app mirrors"), the only revision the pitch takes
+  (a join that does not say `rev: 2` is refused `update`):
   the web joins with `rev: 2`; keeps the member key the pitch mints, with its member id, per
   pitch (`pitchIdentity` in `src/net/pitch-client.js`: localStorage
   `kubb.pitch.<code>`, an observer's in sessionStorage) and sends it on every join; takes
@@ -1298,14 +1247,13 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   during a match." for a lobby write refused `not-host`; and keeps the running match's
   start and log (`PitchClient.log`, from START and every `act`, or from the `log` pages
   after a full join or resync) for engine 1.5's `rebuild`; and takes `update` on a join as
-  final ("Update to play online", RELOAD). The iPhone app mirrors all of it (every
-  build since App Store build 359 joins with `rev: 2`); a build from before revision 2
-  cannot join a pitch at all and is told to update. Every member has a key, so nobody
+  final ("Update to play online", RELOAD). The iPhone app mirrors all of it; a build
+  without revision 2 cannot join a pitch at all and is told to update. Every member has a key, so nobody
   who reads a member id can take that member's place.
 - The host's comings and goings (version 11 of the Worker, PROTOCOL.md section 4 and its
-  section 12, item 13): nothing new on the wire. The host may now change back to the
+  section 12, item 13): nothing new on the wire. The host may change back to the
   member it passed from when that member returns (read `host` from `member`, `left` and
-  `host` frames, as already done, and add it to the match's `hosts`); a sideless host's
+  `host` frames, and add it to the match's `hosts`); a sideless host's
   action can be refused `why: "sender"` (taken as any refusal); TAKE OFF is refused
   `bad-member` for the member the host passed from, so do not offer it there.
 - The per-connection rates of version 11 of the Worker (PROTOCOL.md section 9 and its
@@ -1333,9 +1281,9 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
 
   Emoji: 🎯 🔥 🎉 😮 😬 😅 😭 😏 😂 👀 👑 🪵
 
-- **Pick a pitch and the Backyard** (web 1.91.0; docs/CLIENT.md "The game's home"). The
+- **Pick a pitch and the Backyard** (docs/CLIENT.md "The game's home"). The
   home is "Pick a pitch": your face and name (signed out Sign in) by the title, NEW PITCH
-  and the gear to Settings beside the field (web 3.0.14, above), no logo. One
+  and the gear to Settings beside the field (above), no logo. One
   field, "Name, #tag or code": a `#tag` opens `/t/<TAG>`, a code or a pitch link joins, a
   word that is not a tag is a name search (no player names), and a word that could be a
   code joins only when the search finds nothing. Filters in this order: All, Playing now,
@@ -1361,13 +1309,13 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   the scene with CHANGE SCENE, your seat with your throw (Easy, Std, Hard; this game only), Team
   A and Team B with each bot's Level, ADD A BOT (to the team with fewer players, you
   counted on Team A, and Team A when they are even; 6 a team at most), SIDES 1, 2, 3, 6, the
-  game line with OPTIONS, PLAY. 1 v 1 is the match against the computer as before; more a
+  game line with OPTIONS, PLAY. 1 v 1 is the match against the computer; more a
   side names its bots "<Level> Bot", "<Level> Bot 2". A side of several keeps the engine's
   "Team A" in the match (a team name must be a generated one); the page shows its players
   joined instead, "Marta & Club Bot" (`sideNamesOf`: the header, the map's summary, the
   winner card).
 
-- **The end of a game, Your games and joining from a link** (web 3.0.4, the 3.0
+- **The end of a game, Your games and joining from a link** (the 3.0
   polish's MatchEnd, Games and Join boards; docs/CLIENT.md "The end card" and "A pitch's
   games and Your games", "The welcome" and "The PIN" above). The end card: one card at the
   pitch's foot (head: the pitch's name or tag, "Quick Pitch · today only", "Backyard";
@@ -1375,8 +1323,8 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   ("You toppled the king on turn 9. Club Bot had 2 kubbs left."), faces and names with
   "vs" (yours first, each opening that player's profile), the earned levels' row or the
   guest strip ("Sign in and games like this earn badges.", SIGN IN), then SHARE and REPLAY
-  quiet and PLAY AGAIN the go, on a pitch too (it writes `backToLobby` with `again: true`
-  as NEXT GAME did; LOBBY quiet beside them); HOME and the score sheet on MENU; no badge
+  quiet and PLAY AGAIN the go, on a pitch too (it writes `backToLobby` with `again: true`;
+  LOBBY quiet beside them); HOME and the score sheet on MENU; no badge
   moment over it. Your games: rows "Won with Kai · vs Jo, Noor", "Lost vs Sam", "Played vs
   Sam" (not verified), "Watched · Ana vs Lukas" (the teams split at the api's `split`), the day "Today", "Yesterday", "Tue", "2
   Dec"; one game "You won" over "Today at 7:40 PM · 2 v 2 · king down on turn 11." (too
@@ -1396,7 +1344,7 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   OPEN AGAIN for the maker of a faded pitch). The link's preview: the pitch's name as the
   title, "<host> invites you · <Scene>", the scene's ground; never the PIN or the code.
 
-- **Emotes** (web 3.0.24, behind `social.emotes`; docs/EMOTES.md, docs/CLIENT.md
+- **Emotes** (behind `social.emotes`; docs/EMOTES.md, docs/CLIENT.md
   "Emotes", the words `EMOTES_TEXT` in `src/ui/emotes.js`, the numbers in docs/SYSTEM.md
   "Emotes (3.0)"). Exactly these:
   - Shown while `social.emotes` is on, or when `GET account/chips` answers
@@ -1409,7 +1357,7 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
     purchase, or a `not-owned` or `no-card` refusal (at most once in 10 s), a new card and
     a new join. Every other refusal (`re: "emote"`) is quiet.
   - The button "Emotes" (`button.png`): a signed-in player or watcher, in
-    a match and on its end card, and through your own aim (web 3.0.28: a tap on it or the
+    a match and on its end card, and through your own aim (a tap on it or the
     picker never starts, moves or releases the throw or freezes the aim, and its keys never
     throw); hidden only while a card covers the pitch (not the end card), resting 2 s after
     a send. Not in the lobby, whose card covers the pitch. Guests: no button,
@@ -1432,10 +1380,10 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
     older; 2.5 s, once; the still under reduced motion. Emotes heard on the end card are
     shown at the sender's place (the crowd's for a watcher or a member with no seat);
     those heard in the lobby are not.
-  - Off a pitch (web 3.0.28, docs/EMOTES.md "Off a pitch"): against bots, in practice and
+  - Off a pitch (docs/EMOTES.md "Off a pitch"): against bots, in practice and
     watching the computer, a signed-in player gets the same button and favorites; a send
     plays only on the device (near when playing, crowd when watching), is counted
-    nowhere for now, and the bots do not answer.
+    nowhere, and the bots do not answer.
   - The sound (docs/EMOTES.md "Sound"): `art/emotes/sound-index.json` beside the catalog,
     used only when `schemaVersion` 1, its `catalogRevision` the catalog's and each entry's
     `animationRevision` the emote's `revision`; the WAV checked by `byteLength` and
@@ -1448,8 +1396,8 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
     favorites 4 across with an empty place for each not chosen, then "More of yours",
     everything else owned 4 across. A tap toggles a favorite (eight at most; at eight "You
     have eight favorites. Take one off first."; the last stays, "Keep at least one
-    favorite."), saved with `PUT account/emotes/fav`, the newest list last. Shop (web
-    3.1.9): every emote not owned, large tiles (3 across on a phone, more on a wide
+    favorite."), saved with `PUT account/emotes/fav`, the newest list last. Shop:
+    every emote not owned, large tiles (3 across on a phone, more on a wide
     screen) under Beginner, Club, Pro, Flags, each the emote, its name and its price
     (chip icon; dimmed when the balance is short). A tap opens the emote's centered card
     (never a sheet): the emote plays once with its sound (the sound setting; reduced

@@ -34,8 +34,8 @@ The game is kubb-engine (`jthingelstad/kubb-engine`, the sibling checkout
 `vendor/engine/` is one tagged release of it, byte for byte (`npm run vendor:sync -- --tag
 vX.Y.Z` reads the tag from the engine's git objects; `npm run vendor:check` holds every
 file and the bundle to the engine's `engine.json`; `vendor/engine.json` pins the tag and
-commit). Never edit it. Older minors the site still plays back sit beside it in
-`vendor/engines/<major.minor>/` (none today; `docs/ENGINES.md`). It is pure Lua 5.4 and runs in the browser in WebAssembly
+commit). Never edit it. Older minors the site plays sit beside it in
+`vendor/engines/<major.minor>/` (3.2; `docs/ENGINES.md`). It is pure Lua 5.4 and runs in the browser in WebAssembly
 (wasmoon 1.16.0, MIT: the reference Lua 5.4 VM compiled to wasm, pinned exactly: it is
 the engine's reference platform). Measured 2026-11-15 under Node: whole physics matches,
 about 5 ms a throw.
@@ -88,7 +88,7 @@ The core's cameras work in a 400 x 240 frame (the Playdate's): a camera is the t
 `camera.project` is the projection. The web keeps those numbers and scales the picture:
 the canvas shows the 400 x 240 frame scaled by `k = min(W / 400, H / 240)` and centred;
 the area outside that frame (a wider or taller canvas) shows more of the same world, never
-bars. So framing rules proven on the Playdate (a far base kubb at least 12 px tall, now
+bars. So framing rules proven on the Playdate (a far base kubb at least 12 px tall, here
 times `k`) hold on any screen.
 
 The renderer is a pure function of what it is given:
@@ -170,38 +170,24 @@ The wire protocol is written down in `docs/PITCH-SERVER.md`. The first room serv
 The Playdate's crank is an arm on a clock: 6 is the arm hanging down, the backswing goes
 up the left side, the forward swing up the right; how far back is the power, where the
 arm stops is the arc, the flick's speed delivers the power, its steadiness keeps it
-straight. On the web the **dial is the control**:
+straight. On the web there is one throw, the timed release (docs/CLIENT.md "The
+throw", `src/game/timed.js`): THROW is a tap, the meter's arm swings down on its own, a
+tap sets POWER (lower is a deeper backswing), and it swings forward to the RELEASE tap on
+the solid mark. The taps become the touch samples a stroke of that depth and timing
+makes (the engine's `session/touch.lua`), so the swing itself is the core's, not a copy,
+and the release's error is the player's timing alone.
 
-- The dial sits large at the lower right (lower centre on a phone), with the same face:
-  power target on the back side, release target on the forward side, dead zone,
-  overpowered slice, the last throw's ghosts (a faded arm where it went), the prompt (WIND BACK, FLICK!, EASE OFF).
-- **Press on the dial and drag around it.** The pointer's angle about the dial's centre
-  is the arm. Drag from the bottom up the left side to wind back; the arm follows your
-  finger or mouse. Then swing down through the bottom and up the right side, and **let
-  go** where the throw should leave: releasing the button or lifting the finger is the
-  release, like letting go of a baton. Holding the arm still at the end also releases, as
-  the crank's stop does.
-- The pointer's motion is turned into the same crank stream `core/swing` reads (degrees
-  a frame), so the wind-up, the flick speed, the steadiness, the let-down (bring it back
-  to 6 slowly and nothing is thrown) and the sky ball are the core's, not a copy.
-- A mouse is faster and steadier than a crank, so the swing's speed and shake tunables
-  get web values, fitted by play; the throw levels (Beginner, Club, Pro) stay the
-  Playdate's and set how wide the targets are. Since engine 0.13 a level is the
-  computer's only: every person throws on one meter (docs/CLIENT.md "One level: the
+- The throw levels (Beginner, Club, Pro) are the computer's only (engine 0.13): every person throws on one meter (docs/CLIENT.md "One level: the
   computer's").
 - **Aiming is direct**: drag the target circle on the pitch (or arrow keys); drag the
   thrower along the line (or A/D and W/S); the plan is the tray (the 1.0 design: ARC,
   TILT or SPIN and STAND as three plates at the edge away from the meter, each opened by a
   tap into its slider), and keys; ARC open takes the camera out over the shoulder as B
-  does on the Playdate (SIDE VIEW is no longer a button), and a drag of TILT shows it
+  does on the Playdate (there is no SIDE VIEW button), and a drag of TILT shows it
   while it lasts (Jamie, 2026-11-19: "I'd like to make arc and tilt
   less buttons and more a slider with continuous movement. "Plan View" is also a super
-  weird label."; docs/CLIENT.md "The plan's sliders"). Point and throw still works: touch nothing but the dial and the
+  weird label."; docs/CLIENT.md "The plan's sliders"). Point and throw works: touch nothing but the meter and the
   defaults are a sensible throw.
-
-Since web 1.26.0 there is one throw, the timed release: pull back for distance, let go to
-swing, tap on the solid mark (docs/CLIENT.md "The throw"). Clock, Linear and Direct, and the
-touch pendulum prototype, are gone.
 
 ## 6. Look
 

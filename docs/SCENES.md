@@ -29,7 +29,7 @@ colour per side, light from edges and rims, lingering light, haze), never their 
 The match carries its scene as an id: the engine's `scene` option, shown as `view.scene`.
 The scene can also supply obstacles, still air and gravity. Every options card names the scene
 with every `newMatch`, `newPractice` and `setOptions`, and draws what the view says
-(`scene`, `surface`, `set`). Engines since 1.8 refuse the retired Minnesota id. Other unknown ids fall back to Park; an id this client does not draw (a newer engine's) is drawn as Park too.
+(`scene`, `surface`, `set`). The carried engines refuse the retired Minnesota id. Other unknown ids fall back to Park; an id this client does not draw (a newer engine's) is drawn as Park too.
 
 ## One entry: the Stage
 
@@ -49,9 +49,9 @@ stage.draw(ctx, view, camera, scene, time); // drawWorld in the scene
 ```
 
 `drawWorld` with no look is the pinned picture: a recording of four pictures is pinned
-by hash (`tests/render/scene-day.test.mjs`). Since web 1.36.0 a Stage draws the day, and
+by hash (`tests/render/scene-day.test.mjs`). A Stage draws the day, and
 any id this client does not draw, as Park (`src/render/park.js`): that pinned picture with
-Park's scenery round it; `stage.useLook(null)` still draws the bare picture.
+Park's scenery round it; `stage.useLook(null)` draws the bare picture.
 
 The share image of a pitch (`/og/`, `pitchCardImage` in `src/site/art.mjs`) is a
 drawing from above of its own, on the scene's ground (`CARD_GROUNDS`).
@@ -88,14 +88,14 @@ the pick (`Game.showScene`), skin and ground.
   (with the scene named every time) into the room's `settings.scene`. House pitches stay
   on Park (Jamie, 2026-12-09): no CHANGE there. The host's pick is kept for their next
   pitch (`pitchOptions.scene`).
-- **Scene first** (web 1.55.0; the canvas's Scenes board, Jamie, 2026-12-09): PLAY A BOT
+- **Scene first** (the canvas's Scenes board, Jamie, 2026-12-09): PLAY A BOT
   opens on the scene picker, the nine scenes in three labelled rows, Everyday,
   Demanding and Unreal, from easy to hard (the engine's `group`), with one line about the
   scene picked (`SCENE_INFO` in `src/ui/scene-tiles.js`), and PLAY SNOW (the scene's name)
   as its go button; the pitch behind shows each tile pressed, and CANCEL goes home. Then
   the solo card, the scene as a plate at its top with CHANGE. A `?scene=` link skips the
   picker. Playing now shows each row's scene as a picture: the house pitches on Park, and
-  an open game's when GET /open names its `scene` (not yet: a pitch server change).
+  an open game's when GET /open names its `scene`.
 - **`?scene=beach`** (any id) picks one for practice, solo and watch over the saved one,
   for links and testing. Never a shared pitch's.
 
@@ -145,12 +145,12 @@ between it and the pitch. (The Tournament had people too, players and watchers, 
 0.17.0: the owner, 2026-11-22, "Tournament mode should not have people. Just pitches
 with live play.")
 
-## Park, Techno and Camping's scenery (web 1.36.0)
+## Park, Techno and Camping's scenery
 
 The owner, 2026-12-04: "Park is too empty. Techno really needs more scenery to go with
 the look." (the review, Claude Doc "Throwing Wood: making the nine scenes fuller"). All of
-it is drawing only, outside the field, its variety from the renderer's own `hash`, and still
-under reduced motion (pinned in `tests/render/scene-day.test.mjs`).
+it is drawing only, outside the field, its variety from the renderer's own `hash`, and held
+still under reduced motion (pinned in `tests/render/scene-day.test.mjs`).
 
 - **Park** (`src/render/park.js`, colours `PARK` in `palette.js`): a summer sky (drawn only
   over the horizon) with seven flat clouds drifting 0.35 degrees a second, a kite, and a
@@ -168,7 +168,7 @@ under reduced motion (pinned in `tests/render/scene-day.test.mjs`).
 - **Camping** (`src/render/woods.js`): three rows of pine silhouettes past the clearing's
   rim on a dark floor of their own, so the edge reads as a wood and not a cliff; the
   nearest row lit warm on the side facing the campfire within 8 m of it. The fire is
-  decoration (Jamie, 2026-12-04; web 1.41.1): its light is a fixed point
+  decoration (Jamie, 2026-12-04): its light is a fixed point
   (`campfire().light`) for that warm side and the ground's baked warm wash, no piece casts
   a shadow from it, and only the flame's tip (`tip`) sways. A pine taller
   than the frame (`tallest`, 200 of its 240 units: a low watch camera beside the rim) is
@@ -184,10 +184,9 @@ looks down, about nothing.
 
 The Tournament's neighbours are data drawn by one function, `drawNeighbours(ctx, cam,
 kx, B, pitches)` (`NEIGHBOURS`, or a scene's own `neighbours`): each pitch's place and
-its pieces in its own frame. Since web 0.16.0 they are live (below); since 0.17.0 they
-have no people.
+its pieces in its own frame. They are live (below) and have no people.
 
-## The other six scenes' scenery (web 1.40.0)
+## The other six scenes' scenery
 
 The owner, 2026-12-04, of the review's suggestions for the six scenes it called full or
 his call: "no do them all. I love the idea of court having a pitch on either side… both
@@ -229,8 +228,7 @@ place changed here fails there until the port follows.
 
 ## The Court's live neighbours
 
-Since web 1.40.0 on engine 1.13.4 (each neighbour plays inside its own boards; before it
-a baton could run through them): the same machinery as the Tournament's ("The
+Each neighbour plays inside its own boards (engine 1.13.4). The same machinery as the Tournament's ("The
 Tournament's live neighbours", below), opened with `{ scene: "court", layout: "row",
 count: 2 }` (`NEIGHBOUR_SCENES` in `src/game/neighbours.js`), so the engine's row puts
 pitch 1 at x -8 and pitch 2 at +8. `drawNeighbours` takes a style (`COURT_STYLE`): each
@@ -270,7 +268,7 @@ snapshot or its hashes.
   with another seed opens it again. Leaving the scene or the match closes it and ends
   the worker. No worker is ever started for another scene,
   under a card (a card over an open field only stops its clock), with
-  `prefers-reduced-motion` (the still `NEIGHBOURS` as before), or once the worker has
+  `prefers-reduced-motion` (the still `NEIGHBOURS` instead), or once the worker has
   failed.
 - **The clock.** Once a frame the page posts the match clock (seconds since the field
   opened), stopped under a card, in a hidden tab (no frames, or the unattended timer's
@@ -285,7 +283,7 @@ snapshot or its hashes.
   `tests/node/neighbours.test.mjs`, at `t = now - event.at`, its last poses kept as
   the items at its end (`tests/engine/neighbours.test.mjs` holds the page's model to
   `neighbours.view`). Team names are never drawn.
-- **No people** (web 0.17.0; the owner, 2026-11-22: "Tournament mode should not have
+- **No people** (the owner, 2026-11-22: "Tournament mode should not have
   people. Just pitches with live play."). No thrower, no teams walking, no one at the
   kubbs, no cheer, and no one watching beside the pitches, in every
   view, the still pitches, the options tile and the share card. Without a
@@ -295,10 +293,10 @@ snapshot or its hashes.
   king stand up where they will stand over **0.5 s**, **0.07 s** apart (`Field.shownAt`,
   `riseOf`; drawing only, `itemsAt` stays the engine's model). The canopy stands between two columns beyond the grid’s far row (x 12, y 26).
 - **Pitch numbers.** A small ivory card rests just outside the far-right corner in Team A’s frame. The player’s pitch is 1 and each neighbour carries its engine ID plus one. The numbers stay with their pitches as the camera changes ends.
-- **Sounds** (web 0.17.0; "We should hear the sounds from the other pitches.";
+- **Sounds** (the owner: "We should hear the sounds from the other pitches.";
   `src/game/neighbour-sound.js`, `Field.takeCues`, `Game.neighbourSounds`,
   `Sound.distant`). The game's own knock takes, cued on the match clock from each
-  neighbour throw's recording, by its `hits` and `landing` (engine 0.16.0; web 0.19.0):
+  neighbour throw's recording, by its `hits` and `landing` (engine 0.16.0):
   each body struck knocks once, at its first contact's `t`; one that toppled at a share
   of the full knock by the hit's `strength` (0.35 + 0.65 x strength: a graze is quiet, a
   hard hit full; a king's half as loud again), one struck and left standing (a kubb, a
@@ -469,23 +467,21 @@ fetched when a match, practice, restore or replay is installed and drawn until t
 of those (`GROUND_REPLACES` in `src/engine/index.js`); a throw, a replay's step back and
 a rewind keep it. Nothing in the client draws, stores or transfers changing ground: no
 worn grass, craters, footprints or fine detail grids, and no `groundRevision` or
-`groundDelta`. Since engine 1.11.0 every pitch is flat (`flat = true`, every height and
+`groundDelta`. Every pitch is flat (engine 1.11.0; `flat = true`, every height and
 slope 0): Real Pitch is each surface's own contact and, on Park, Camping, the Tournament,
 Snow, Black & White and Mars, its patches of harder and softer ground (`hard`, `thick`),
 which give the ground its contours of tone on the plane (a flat pitch with no patches,
 the Court, Techno and Beach, has no mesh). Only Tournament grass adds regular mowing
 stripes to those contours. `src/render/terrain.js` reads only `hard` and `thick`: its
 contours lie on the plane z = 0, its `height` is 0 everywhere, and a tap's ground is the
-plane's (the height mesh and the slope term in the tone went in the clean-up of 2026-12-02,
-every scene's ground pixel for pixel as before). Beach is loose sand, the same everywhere: the sea and the
+plane's (no height mesh, and no slope term in the tone). Beach is loose sand, the same everywhere: the sea and the
 wet strip past the far baseline are scenery. Snow's falling snow and the puffs and sprays
 where pieces land are drawing only. The lines, target ring, thrower's mark and shadows
 lie on the plane. Team B's view half-turns the fixed pitch by `(-x,
 8-y)`; moving pieces and the camera arrive in their own display frame. The observer's
 wide view keeps Team A's frame.
 
-The Court's floor is a soft 25 mm foam mat (surface `foam`, shown as Foam; it was
-`acrylic` until engine 1.10.0): matte, laid in metre tiles whose seams show, with
+The Court's floor is a soft 25 mm foam mat (surface `foam`, shown as Foam): matte, laid in metre tiles whose seams show, with
 nothing on it that shines (`src/render/court.js`).
 Court paints the two halves teal and blue, with centre grouping bands, metre ticks,
 a 30 cm radius around the king and a marked throwing box behind each baseline.

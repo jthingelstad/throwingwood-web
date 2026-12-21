@@ -18,19 +18,19 @@ in full in `backend/pitch-server/PROTOCOL.md` and `backend/api/API.md` as each p
     one not chosen, then everything else the player owns. A tap makes an emote a favorite
     or takes it off; with eight already it says to take one off first, and the last one
     stays (an empty list means not chosen, which is the free eight).
-  - **Shop** (web 3.1.9): every emote the player does not own, as large tiles under
-    Beginner, Club, Pro and Flags, each the emote large over its price (no name since web
-    3.1.12; the name is on the card and in the tile's label). A tap opens the emote's
+  - **Shop**: every emote the player does not own, as large tiles under
+    Beginner, Club, Pro and Flags, each the emote large over its price (no name; the name is
+    on the card and in the tile's label). A tap opens the emote's
     card: it plays once with its sound (REPLAY plays it again), with its price and one BUY,
     and the emote is theirs: the chips fly off the price as the balance counts down, the
     card says Yours!, then closes and the emote flies to the Collection, where it is
-    marked NEW until the page is left (web 3.1.25; docs/CLIENT.md "Moments"). One the player cannot pay for yet shows
+    marked NEW until the page is left (docs/CLIENT.md "Moments"). One the player cannot pay for yet shows
     its price dimmed, and its card says how many chips are still needed, with no BUY.
     Prices by the art's tier: Beginner 250, Club 1,000, Pro 2,500. Flags have no tier: any
     player may wave any flag, 250 each.
 - **The picker** (the emote button, the blank bubble `button.png`, named "Emotes"): it
   opens on the player's eight favorites, four by two; then come pages of eight with every
-  other emote the player owns, in the catalog's order (web 3.2.22; Jamie, 2026-12-19:
+  other emote the player owns, in the catalog's order (Jamie, 2026-12-19:
   "Favorites is just a way to prioritize the first eight you use the most"). A sideways
   swipe, ‹ and › under the grid (with a dot a page), the left or right arrow past a row's
   end, Page Up and Page Down, or a controller's LB and RB turn the page. One tap sends
@@ -119,7 +119,7 @@ preload (`src/net/preload.js`) at start:
   `kubb:preload` event (the latest on `window.__kubbPreload`); the opening
   (`public/js/opening.js`) draws it as a thin line under its words and holds its last
   frame until the set is in, at most 6 seconds more. A tap skips; every failure counts as
-  done, so a device offline starts as before. The favorites follow when the account's
+  done, so a device offline starts all the same. The favorites follow when the account's
   answer comes (`prefetchQuick`).
 - **The Wi-Fi fill**: then every other animation (and sound), one at a time, only on
   Wi-Fi or a cable as the browser says, never with Save-Data, and where the browser does
@@ -229,7 +229,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   others' emotes and has no button.
 - The button is in every match the player is in, nearly anytime (the
   owner, 2026-12-14: "I should be able to send emotes pretty much anytime in the game"),
-  and rests 2 seconds after a send. It stays through the player's own aim (web 3.0.28): a
+  and rests 2 seconds after a send. It stays through the player's own aim: a
   tap on it or in the picker never starts, moves or releases the throw, never freezes the
   aim, and its keys stay with it (Space and Enter never throw). It hides only while a card
   covers the pitch (a dim card, a sheet, the menu, a badge moment, a replay). The picker is
@@ -238,7 +238,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   (the light bar, STAND, ARC, TILT/SPIN): one tap sends and closes, a tap outside or
   Escape closes. A refusal is quiet; `not-owned` and `no-card` ask for a new
   card and join again, at most once in 10 seconds.
-- **Between games** (web 3.0.28): the end card leaves the pitch in view above it, so the
+- **Between games**: the end card leaves the pitch in view above it, so the
   button stays there and a member sends and sees emotes after a match, at the sender's
   place (the crowd's for a watcher or a member with no seat). The pitch tallies them and
   keeps none (above). The lobby is left out: it is a card over a dimmed pitch, the whole
@@ -249,7 +249,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   far for the other, the crowd's for a watcher (the catalog's `bubbleShells` and
   `bubbleRect`; `art/emotes/review/match.html` shows the three), with the sender's name
   over it, never the player's own.
-- **A watcher's comes from the side** (web 3.2.22; Jamie, 2026-12-19: "those emotes should
+- **A watcher's comes from the side** (Jamie, 2026-12-19: "those emotes should
   notably come from the sides of the screen to make it clear that it isn't from a
   player"). The crowd's place is at the screen's left or right edge, the same side for
   the same watcher on every screen (`crowdSide`, a hash of the member id written out in
@@ -258,7 +258,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   bubble is turned round and the emote, never turned, moves with it. Its name is on a
   dashed `CROWD · NAME` tag. A signed-in watcher has the button and the picker as a
   player has.
-- **Who watches** (web 3.2.22): in a match, a row of the connected watchers' faces under
+- **Who watches**: in a match, a row of the connected watchers' faces under
   the header, at its left (`src/ui/watchers-row.js`), on every screen, players' too; a tap
   on one opens that watcher's player card. It goes with the button while a card covers
   the pitch. A newer emote at the same place replaces the older.
@@ -277,27 +277,27 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   rest owned, four across) and Shop (tiles grouped by tier, three across on a phone, more
   on a wide screen; a tap opens the emote's card with BUY).
 
-## Off a pitch (for now)
+## Off a pitch
 
 A match against bots (the Backyard), practice and watching the computer have no pitch
-server, and since web 3.0.28 they have the same button, picker and favorites
+server, and they have the same button, picker and favorites
 (`GET /account/emotes`) for a signed-in player with emotes on
 (`src/game/local-emotes.js`). A guest has no button there either.
 
 - An emote plays here only, with its sound by the same rules: at the near place when the
   player plays (solo and practice), with the crowd when they only watch.
-- **For now** it is sent nowhere and counted nowhere: not in Most used, not in a tally. The
+- It is sent nowhere and counted nowhere: not in Most used, not in a tally. The
   bots may answer (below, "Bots").
 - The REPLAY on a solo match's end card carries the match's emotes, kept as a pitch keeps
   them (`s`, `d` from this browser's clock, `by` `"A"` or `"w"`, at most 300, none after
   the match is over). The match's record (`src/net/record.js`) and its share
   (`POST /api/share`, sealed by the reel function, docs/CHECKS.md) do not: carrying them
   would need the api's record and share checks and the apps' contract to take an `emotes`
-  field, and it would send them off the device, which "for now" leaves out.
+  field, and it would send them off the device.
 
 ## Bots
 
-The bots emote (web 3.2.31, engine 3.2.1; Jamie, 2026-12-20: "Bots at all levels should use
+The bots emote (engine 3.2.1; Jamie, 2026-12-20: "Bots at all levels should use
 emotes when they are playing against a person. It needs to be smart though!"). The engine
 decides (its docs/SESSION.md "Banter", `banter`), so the web, the Apple apps and Android
 behave alike:
