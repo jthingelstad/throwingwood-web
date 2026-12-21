@@ -20,8 +20,12 @@ export const gapOf = (ms) => (Math.abs(ms) / 1000).toFixed(1);
 
 // How far a lane is through its race: one for each baseline kubb down, one more for the
 // king. The splits are the times of those, in order.
-export const progressOf = (lane) =>
-  Math.max(lane?.splits?.length ?? 0, 5 - (lane?.left ?? 5));
+export const progressOf = (lane, kubbs = KUBBS) =>
+  Math.max(lane?.splits?.length ?? 0, kubbs - (lane?.left ?? kubbs));
+
+// The baseline's kubbs: the race's rule, so the race view's number when it gives one.
+export const KUBBS = 5;
+export const kubbsOf = (view) => view?.kubbs ?? KUBBS;
 
 // Who is ahead, from lane `me`'s side: { lead: 1 | 0 | -1, words, kubbs?, ms? }.
 // More down is ahead; level on kubbs, the one who got there sooner is.
