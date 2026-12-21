@@ -27,6 +27,9 @@
 #ui[data-variant-strip="off"] .strip {
   display: none;
 }
+#ui[data-variant-turns="off"] .strip-label {
+  display: none;
+}
 /* a mode's rules opened from the home, with no game under them (src/modes/how.js) */
 .mode-layer-page {
   z-index: var(--layer-sheet);
@@ -384,6 +387,24 @@ button.lk-tile {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.lk-games-notices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+.lk-games-notices p {
+  margin: 0;
+}
+.lk-games-notices button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
 .lk-games-none {
   display: grid;
   gap: 16px;
@@ -395,4 +416,24 @@ button.lk-tile {
   .lk-mode-art {
     animation: none;
   }
+}
+
+/* a mode's pitch between games (src/modes/lobby.js) */
+.mode-places {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.mode-places li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-weight: 700;
+}
+.mode-places .open {
+  color: var(--muted);
+  font-weight: 400;
 }

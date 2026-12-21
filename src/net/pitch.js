@@ -221,6 +221,7 @@ export class Pitch {
     this.control = null;
     this.watchNoteUntil = 0;
     this.observe = !!env.observe;
+    this.welcomes = true; // a device that has never played is shown the welcome
     this.aimOut = new AimSender();
     this.aimIn = new AimBuffer();
     this.view = null; // the watcher's view (src/ui/watch-view.js), made when first needed
@@ -246,7 +247,7 @@ export class Pitch {
   async begin() {
     const { game, cards } = this;
     const kept = prefs.get("pitchOptions", {});
-    game.newPractice(previewOptions(kept));
+    this.behind(kept);
     if (!PITCH_CODE.test(this.code))
       return this.joinFailed(new PitchError("bad-pitch"));
     // 3.0, the pitch record: START A PITCH (/p/?make=1) asks the making card's choices
@@ -328,7 +329,9 @@ export class Pitch {
         });
         const token = await Promise.race([
           this.cardKeep.ensure(),
-          new Promise((done) => setTimeout(() => done(null), tune.cardWaitMs)),
+          new Promise((done) =>
+            setTimeout(() => done(null), this.cardWaitMs ?? tune.cardWaitMs),
+          ),
         ]);
         cardName = cardPayload(token)?.name ?? null;
         // another device of the account is in use: a player is not joined as a guest,
@@ -339,6 +342,7 @@ export class Pitch {
         }
       }
     }
+    if (!(await this.mayOpen())) return;
     // a signed-in player is their card's name on the pitch, typed (3.0) or made; the
     // device's name is a guest's
     this.cardName = cardName;
@@ -364,6 +368,7 @@ export class Pitch {
         // exactly as before (PROTOCOL.md section 3b)
         rev: this.pitches ? REVISION_CARDS : REVISION,
         card: () => this.cardKeep?.get() ?? null,
+        ...this.joinWith(),
         // emotes (3.0): the join says `emotes: 1` while this page shows them
         emotes: () => this.emotesOn(),
         pitch: this.code,
@@ -398,57 +403,7 @@ export class Pitch {
     }
     const room = this.room;
 
-    this.lobby = this.observe
-      ? new WatchCard(
-          cards,
-          game,
-          {
-            replay: () => this.lastReplay && this.watch(this.lastReplay),
-            join: () => this.joinPitch(),
-            home: this.home,
-          },
-          { code: this.code },
-        )
-      : new Lobby(
-          cards,
-          game,
-          {
-            name: (t) => this.setName(t),
-            // the name row's SETTINGS: a guest's name changes there (Jamie, 2026-12-10)
-            settings: this.menu ? () => this.menu.settingsAlone() : null,
-            teamName: (side, t) => this.setTeamName(side, t),
-            team: (side) => this.pickTeam(side),
-            addComputer: (side, level) => this.addSeat(side, level),
-            seatLevel: (id, level) => this.seatLevel(id, level),
-            // the host's MOVE TO on a player's card (the LSeatPerson board)
-            moveMember: (id, side) => this.moveMember(id, side),
-            // VIEW PROFILE on a player's card
-            view: (id) => this.viewPlayer(id),
-            // READY on everyone's but the host's (me.ready, PROTOCOL.md "me")
-            ready: (on) => this.setReady(on),
-            // the host's Shuffle teams and Sides (the LMenu and LOptions boards)
-            shuffle: () => this.shuffleTeams(),
-            sides: (n) => this.setSides(n),
-            // the head's picture: the pitch's card (src/ui/pitch-card.js)
-            pitchCard: () => this.openCard(),
-            // FOLLOW in the head (Follow a pitch)
-            follow: () => this.toggleFollow(),
-            root: () => this.ui,
-            moveSeat: (id, side, index, how) =>
-              this.moveSeat(id, side, index, how),
-            removeSeat: (id) => this.removeSeat(id),
-            option: (k, v) => this.setOption(k, v),
-            // the owner changes the pitch's scene (3.0, server 32)
-            scene: (choices, value) => this.pickScene(choices, value),
-            start: () => this.start(),
-            kick: (id) => this.askKick(id),
-            share: () => this.share(),
-            replay: () => this.lastReplay && this.watch(this.lastReplay),
-            home: this.home,
-          },
-          // signed in with a profile, its name, with no picker (Jamie, 2026-12-10)
-          { code: this.code, name, profile: this.cardName },
-        );
+    this.lobby = this.makeLobby(name);
 
     // a change of name in MENU (or the first one typed in the lobby): the pitch hears it
     this.stopName = game.onPlayerName((v) => this.nameChanged(v));
@@ -515,7 +470,7 @@ export class Pitch {
 
     // a device that has never played sees the welcome first, on a pitch someone else
     // made (onReady takes it away for the host of a new pitch)
-    this.welcoming = !this.observe && firstVisit(prefs);
+    this.welcoming = !this.observe && this.welcomes && firstVisit(prefs);
     if (this.welcoming) this.showWelcome();
     else this.lobby.show();
     this.renderLobby();
@@ -529,6 +484,79 @@ export class Pitch {
     }, tune.stuckMs);
     this.timer = setInterval(() => this.tick(), tune.tickMs);
     this.aimTimer = setInterval(() => this.castAim(), tune.aimMs);
+  }
+
+  // ---------- what a game mode's pitch does its own way (src/modes/pitch.js) ----------
+
+  // What stands behind the lobby: a practice pitch on the document's options.
+  behind(options, mm) {
+    this.game.newPractice(previewOptions(options, mm));
+  }
+
+  // Whether this page may join the code (nothing said by Kubb: the pitch decides), what
+  // else its join says, and what else its match's setup has.
+  async mayOpen() {
+    return true;
+  }
+  joinWith() {
+    return {};
+  }
+  matchSetup() {}
+
+  // The card between matches: the lobby, or an observer's.
+  makeLobby(name) {
+    const { game, cards } = this;
+    return this.observe
+      ? new WatchCard(
+          cards,
+          game,
+          {
+            replay: () => this.lastReplay && this.watch(this.lastReplay),
+            join: () => this.joinPitch(),
+            home: this.home,
+          },
+          { code: this.code },
+        )
+      : new Lobby(
+          cards,
+          game,
+          {
+            name: (t) => this.setName(t),
+            // the name row's SETTINGS: a guest's name changes there (Jamie, 2026-12-10)
+            settings: this.menu ? () => this.menu.settingsAlone() : null,
+            teamName: (side, t) => this.setTeamName(side, t),
+            team: (side) => this.pickTeam(side),
+            addComputer: (side, level) => this.addSeat(side, level),
+            seatLevel: (id, level) => this.seatLevel(id, level),
+            // the host's MOVE TO on a player's card (the LSeatPerson board)
+            moveMember: (id, side) => this.moveMember(id, side),
+            // VIEW PROFILE on a player's card
+            view: (id) => this.viewPlayer(id),
+            // READY on everyone's but the host's (me.ready, PROTOCOL.md "me")
+            ready: (on) => this.setReady(on),
+            // the host's Shuffle teams and Sides (the LMenu and LOptions boards)
+            shuffle: () => this.shuffleTeams(),
+            sides: (n) => this.setSides(n),
+            // the head's picture: the pitch's card (src/ui/pitch-card.js)
+            pitchCard: () => this.openCard(),
+            // FOLLOW in the head (Follow a pitch)
+            follow: () => this.toggleFollow(),
+            root: () => this.ui,
+            moveSeat: (id, side, index, how) =>
+              this.moveSeat(id, side, index, how),
+            removeSeat: (id) => this.removeSeat(id),
+            option: (k, v) => this.setOption(k, v),
+            // the owner changes the pitch's scene (3.0, server 32)
+            scene: (choices, value) => this.pickScene(choices, value),
+            start: () => this.start(),
+            kick: (id) => this.askKick(id),
+            share: () => this.share(),
+            replay: () => this.lastReplay && this.watch(this.lastReplay),
+            home: this.home,
+          },
+          // signed in with a profile, its name, with no picker (Jamie, 2026-12-10)
+          { code: this.code, name, profile: this.cardName },
+        );
   }
 
   async onReady() {
@@ -1283,6 +1311,7 @@ export class Pitch {
       },
       mm,
     );
+    this.matchSetup(opts);
     // the blind throw to go (engine 1.5.0): the match's engine has it, so every player
     // has it (mayPlay), and the option is in the start, so every member's engine plays
     // commit and reveal. An older match engine plays the open form.

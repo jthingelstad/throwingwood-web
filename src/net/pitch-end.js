@@ -18,7 +18,7 @@ import { openEmbed, EMBED_ORIGIN } from "../ui/embed.js";
 import { majorMinor, withEngineFor } from "../engine/registry.js";
 import { counter } from "./counts.js";
 import { seatProof } from "./badges.js";
-import { teamsLine, previewOptions } from "./pitch-lines.js";
+import { teamsLine } from "./pitch-lines.js";
 
 export class PitchEnd {
   toLobby() {
@@ -41,7 +41,7 @@ export class PitchEnd {
     const engine = this.engines?.loaded?.(next) ?? this.newestEngine;
     this.game.useEngine(engine);
     const mm = majorMinor(engine.version);
-    this.game.newPractice(previewOptions(optionsOf(this.room.doc, mm), mm));
+    this.behind(optionsOf(this.room.doc, mm), mm);
     this.syncView();
     this.lobby.show();
     counter().setKid(false);

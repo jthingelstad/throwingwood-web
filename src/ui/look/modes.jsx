@@ -37,6 +37,13 @@ export const MODES_TEXT = {
   resume: "RESUME",
   none: (name) => `No games of ${name} yet.`,
   levels: "Who do you play?",
+  notices: "Get a note when it is your turn.",
+  noticesOn: "You get a note when it is your turn.",
+  noticesDenied:
+    "This browser does not let us tell you when it is your turn. Its settings for this site can.",
+  noticesFailed: "That did not work. Try again.",
+  turnOn: "TURN ON",
+  turnOff: "TURN OFF",
 };
 
 // Kubb as the first of the modes.
@@ -273,7 +280,8 @@ export function LevelCard({ levels, level, botArt, title, onPick, onClose }) {
 
 // A mode's Games (docs/MODES.md "Games"): the ones to go back to, then the finished ones.
 //   games  [{ key, href, name, line, when, open }], newest first
-export function GamesScreen({ mode, games, playHref }) {
+//   notices  { state, failed, onSet(on) }: the "your turn" notices (src/modes/turn-notices.js)
+export function GamesScreen({ mode, games, playHref, notices = null }) {
   const open = games.filter((g) => g.open);
   const done = games.filter((g) => !g.open);
   const list = (rows, title) =>
@@ -293,7 +301,7 @@ export function GamesScreen({ mode, games, playHref }) {
                   <span>{[g.line, g.when].filter(Boolean).join(" · ")}</span>
                 </span>
                 {g.open ? (
-                  <span class="lk-game-go">{MODES_TEXT.resume}</span>
+                  <span class="lk-game-go">{g.go ?? MODES_TEXT.resume}</span>
                 ) : null}
               </a>
             </li>
@@ -319,6 +327,29 @@ export function GamesScreen({ mode, games, playHref }) {
           </a>
         </div>
       )}
+      {notices?.state ? (
+        <div class="lk-games-notices" data-test="mode-notices">
+          <p role="status">
+            {notices.failed
+              ? MODES_TEXT.noticesFailed
+              : {
+                  on: MODES_TEXT.noticesOn,
+                  off: MODES_TEXT.notices,
+                  denied: MODES_TEXT.noticesDenied,
+                }[notices.state]}
+          </p>
+          {notices.state === "denied" ? null : (
+            <button
+              type="button"
+              class="lk-game-go"
+              data-test="mode-notices-set"
+              onClick={() => notices.onSet(notices.state !== "on")}
+            >
+              {notices.state === "on" ? MODES_TEXT.turnOff : MODES_TEXT.turnOn}
+            </button>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

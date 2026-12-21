@@ -1,0 +1,341 @@
+// A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
+// (src/net/pitch.js) with a mode's own way of being made, joined, filled and ended. The
+// document, the log, the checks and the reconnects are Kubb's as they are. What Kubb does
+// for a person's record (badges, counts, the device's own game log, replays, following) is
+// left out: none of it is a mode's.
+import { Pitch } from "../net/pitch.js";
+import { PitchError, PITCH_CODE } from "../net/pitch-client.js";
+import { findingApi } from "../net/finding.js";
+import { joinTeam, lobbyOf, setPitch } from "../net/lobby.js";
+import { linkOrigin } from "../site/config.js";
+import { openSharePitch } from "../ui/share-pitch.js";
+import { goTo, reload } from "../game/leave-guard.js";
+import { shownActor } from "../net/seats.js";
+import { ModeLobby } from "./lobby.js";
+import { SOLO_WORDS } from "./solo.js";
+
+export const PITCH_WORDS = {
+  making: "Making a place to play…",
+  notMade: "That did not work",
+  notMadeText: "The game could not be made. Try again in a moment.",
+  slowDown: "You have made a lot of games just now. Try again in a while.",
+  gone: "There is no game here",
+  goneText: "This link has no game behind it, or its game has faded.",
+  closed: "This one is not open yet",
+  noCard: "We could not see who you are",
+  noCardText: "Check your connection, then try again.",
+  again: "TRY AGAIN",
+  fresh: "NEW GAME",
+  games: "GAMES",
+  home: "HOME",
+  shareTitle: "Ask a friend to play",
+  shareText: (mode) => `Come play ${mode} with me.`,
+  away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
+};
+const T = PITCH_WORDS;
+
+// Where a code opens: in its mode, or as Kubb's.
+export function pitchHref(code, variant, here = globalThis.location) {
+  const q = new URLSearchParams(here?.search ?? "");
+  for (const k of ["make", "open", "solo", "resume", "play"]) q.delete(k);
+  if (variant) q.set("variant", variant);
+  else q.delete("variant");
+  const s = q.toString();
+  return `/p/${code}${s ? `?${s}` : ""}`;
+}
+
+// The side a member with no place takes on `doc`, or null when both are taken (they watch).
+export function freeSide(doc, you) {
+  const l = lobbyOf(doc);
+  if (l.started || l.teams.A.includes(you) || l.teams.B.includes(you))
+    return null;
+  return ["A", "B"].find((s) => l.teams[s].length === 0) ?? null;
+}
+
+export function startModePitch(env) {
+  const p = new ModePitch(env);
+  p.begin();
+  return p;
+}
+
+export class ModePitch extends Pitch {
+  // env: Pitch's, and { mod, games() }
+  constructor(env) {
+    super({ ...env, badges: null });
+    this.variant = env.mod.id;
+    this.welcomes = false;
+    // the card says this account may play: worth waiting for
+    this.cardWaitMs = 15000;
+    this.game.useMode(env.mod, {
+      actions: {
+        ...(this.observe ? {} : { again: () => this.rematch(true) }),
+        home: this.home,
+        games: this.games,
+      },
+    });
+  }
+
+  api() {
+    return findingApi({
+      base: this.accountUrl,
+      ...(this.fetch ? { fetch: this.fetch } : {}),
+    });
+  }
+
+  // ---------- making and joining ----------
+
+  // The mode's own place, with nothing thrown.
+  behind() {
+    this.game.newPractice({});
+  }
+
+  recordMaking() {
+    return (
+      !this.observe &&
+      !!this.accountUrl &&
+      new URLSearchParams(location.search).get("make") === "1"
+    );
+  }
+
+  // Nothing to ask: the api makes an Invite only pitch in the mode's own scene.
+  async makeRecord() {
+    const close = this.cards.notice({
+      kicker: this.mod.name,
+      title: T.making,
+      actions: [[T.home, this.home]],
+      test: "mode-making",
+    });
+    let rec = null;
+    let why = null;
+    try {
+      rec = await this.api().makePitch({
+        mode: "invite",
+        variant: this.variant,
+      });
+    } catch (err) {
+      why = err?.code ?? null;
+    }
+    close();
+    if (this.mode === "gone") return false;
+    if (!PITCH_CODE.test(rec?.code ?? "")) {
+      this.stop({
+        title: T.notMade,
+        text: why === "slow-down" ? T.slowDown : T.notMadeText,
+        again: true,
+        test: "mode-not-made",
+      });
+      return false;
+    }
+    this.takeCode(rec.code);
+    this.record = rec;
+    this.fixed = true;
+    return true;
+  }
+
+  // The code is this mode's before anything of the mode is said to it: Kubb's pitch, or
+  // another mode's, opens as what it is.
+  async mayOpen() {
+    if (!this.cardName && !this.cardKeep?.get()) {
+      this.stop({
+        title: T.noCard,
+        text: T.noCardText,
+        again: true,
+        test: "mode-no-card",
+      });
+      return false;
+    }
+    if (this.record) return true;
+    let rec;
+    try {
+      rec = await this.finding.pitchRecord(this.code, "any");
+    } catch {
+      this.joinFailed(new PitchError("lookup"));
+      return false;
+    }
+    if (this.mode === "gone") return false;
+    if (!rec || rec.faded != null) {
+      this.noPitch();
+      return false;
+    }
+    if ((rec.variant ?? null) !== this.variant) {
+      this.shut();
+      goTo(pitchHref(this.code, rec.variant));
+      return false;
+    }
+    this.record = rec;
+    return true;
+  }
+
+  joinWith() {
+    return { variant: this.variant, renew: () => this.cardKeep?.renew() };
+  }
+
+  // A card in place of the page's game, for good.
+  stop({ title, text, again = false, test }) {
+    this.shut();
+    this.cards.notice({
+      kicker: this.mod.name,
+      title,
+      text,
+      actions: [
+        ...(again ? [[T.again, reload, "go"]] : []),
+        [T.games, this.games, again ? "" : "go"],
+        [T.home, this.home, "quiet"],
+      ],
+      test,
+    });
+  }
+
+  noPitch() {
+    this.stop({ title: T.gone, text: T.goneText, test: "mode-no-pitch" });
+  }
+
+  joinFailed(err) {
+    if (err?.code === "variant") {
+      if (err.why === "other" && err.variant) {
+        this.shut();
+        return goTo(pitchHref(this.code, err.variant));
+      }
+      const card = err.why !== "account";
+      return this.stop({
+        title: card ? T.noCard : T.closed,
+        text: card ? T.noCardText : err.message,
+        again: card,
+        test: "mode-refused",
+      });
+    }
+    if (err?.code === "no-pitch" || err?.code === "faded")
+      return this.noPitch();
+    return super.joinFailed(err);
+  }
+
+  async onReady() {
+    clearTimeout(this.stuckTimer);
+    this.closePinGate();
+    if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");
+    this.ready = true;
+    this.renderLobby();
+  }
+
+  // ---------- filling it ----------
+
+  makeLobby() {
+    return new ModeLobby(this.cards, this.mod, {
+      share: () => this.share(),
+      start: () => this.start(),
+      games: this.games,
+      home: this.home,
+    });
+  }
+
+  // The link names the mode, so whoever opens it comes in by the mode's own door.
+  linkFor() {
+    return `${linkOrigin()}/p/${this.code}?variant=${this.variant}`;
+  }
+  share() {
+    openSharePitch(this.ui, {
+      link: this.linkFor(),
+      title: T.shareTitle,
+      text: T.shareText(this.mod.name),
+    });
+  }
+
+  renderLobby() {
+    super.renderLobby();
+    this.fill();
+  }
+
+  // Whoever comes takes the free side, and the host's page begins the game once both are
+  // taken: once a game number, so one the engine refuses is said, and left to START.
+  async fill() {
+    const r = this.room;
+    if (!this.ready || this.mode !== "lobby" || r?.status !== "open") return;
+    if (this.observe || this.filling || this.starting) return;
+    const l = lobbyOf(r.doc);
+    if (l.started) return;
+    if (freeSide(r.doc, this.you)) {
+      this.filling = true;
+      await this.write((d) => {
+        // the pitch server writes the mode as it makes the document
+        const doc = d?.variant ? d : setPitch(d, { variant: this.variant });
+        const side = doc && freeSide(doc, this.you);
+        return side ? (joinTeam(doc, this.you, side) ?? undefined) : undefined;
+      });
+      this.filling = false;
+      return this.renderLobby();
+    }
+    if (!r.isHost() || !l.teams.A.length || !l.teams.B.length) return;
+    if (this.begunFor === l.n) return;
+    this.begunFor = l.n;
+    await this.start();
+    if (this.mode !== "lobby") return;
+    this.lobby.startBtn.hidden = false;
+  }
+
+  // (fill starts every game, the next one too)
+  startAgain() {}
+  rollTeamNames() {}
+  publishOpen() {}
+  mountFinding() {}
+  async loadOwned() {}
+  catchUpScene() {}
+  lookForReplay() {}
+  takesTogo() {
+    return false;
+  }
+
+  // A mode that opens with a throw to go plays its blind form, as Kubb's pitches do: neither
+  // player sees the other's first, and two pages agree on it to the last bit (the open form
+  // keeps 22.0 where a page that got it as JSON has 22). A mode without one ignores it.
+  matchSetup(opts) {
+    Object.assign(opts, { togoBlind: true }, this.mod.match ?? {});
+  }
+
+  // ---------- playing ----------
+
+  // A turn is its player's alone and waits for them: to the seats' rules, which would give
+  // an absent player's turn to somebody here, both players are always here.
+  ctx() {
+    const ctx = super.ctx();
+    if (ctx !== this.ctxSeen) {
+      this.ctxSeen = ctx;
+      const players = [...(ctx.players.A ?? []), ...(ctx.players.B ?? [])];
+      this.ctxHere = ctx.connected;
+      ctx.connected = [
+        ...new Set([...ctx.connected, ...players.map((p) => p.id)]),
+      ].filter(Boolean);
+    }
+    return ctx;
+  }
+
+  awayLine(need = this.game?.need) {
+    if (this.mode !== "match" || !need || need.kind === "over") return "";
+    const ctx = this.ctx();
+    const actor = shownActor(need, ctx);
+    if (!actor || actor === this.you || this.ctxHere.includes(actor)) return "";
+    return T.away(this.nameOf(actor));
+  }
+
+  countMatch() {}
+
+  onNeed(need) {
+    setTimeout(() => this.drain(), 0);
+    this.renderNet();
+    if (this.mode !== "match" || need.kind !== "over") return;
+    this.overSnap ??= this.game.engine.snapshot();
+    if (this.mod.end) return; // the mode's own (src/game/mode-host.js)
+    this.cards.notice({
+      kicker: this.mod.name,
+      title: need.title ?? SOLO_WORDS.over,
+      text: need.text ?? null,
+      actions: [
+        ...(this.observe
+          ? []
+          : [[SOLO_WORDS.again, () => this.rematch(true), "go"]]),
+        [SOLO_WORDS.games, this.games],
+        [SOLO_WORDS.home, this.home, "quiet"],
+      ],
+      test: "mode-over",
+    });
+  }
+}

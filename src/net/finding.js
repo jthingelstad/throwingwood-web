@@ -381,9 +381,18 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
     // GET pitch/<code>: the pitch's record, or null when it has none (a pitch from
     // before 3.0). A code with no record is a 404 that may be CloudFront's HTML, so
     // the status decides, not the body.
-    async pitchRecord(code) {
+    // `variant`: a game mode's id, or "any" (API.md "Modes"); without it a mode's pitch
+    // answers as a code with none
+    async pitchRecord(code, variant = null) {
       try {
-        return (await call(`pitch/${encodeURIComponent(code)}`)).pitch ?? null;
+        return (
+          (
+            await call(
+              `pitch/${encodeURIComponent(code)}`,
+              variant ? { query: { variant } } : {},
+            )
+          ).pitch ?? null
+        );
       } catch (err) {
         if (err instanceof ApiError && err.status === 404) return null;
         throw err;
@@ -412,6 +421,17 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
           : [];
       };
       return cache.read("account/pitches", ask, { onFresh, wait: !cached });
+    },
+    // The account's pitches and matches of a game mode, on every device (API.md "Modes")
+    async modePitches(variant) {
+      const r = await call("account/pitches", { query: { variant } });
+      return Array.isArray(r.pitches)
+        ? r.pitches.filter((p) => CODE.test(p?.code ?? ""))
+        : [];
+    },
+    async modeGames(variant) {
+      const r = await call("account/games", { query: { variant } });
+      return Array.isArray(r.games) ? r.games : [];
     },
     // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
     // as its owner reads it

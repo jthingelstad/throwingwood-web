@@ -51,6 +51,8 @@ export class ModeHost {
     // the page's own parts that are Kubb's alone hide by these (styles/game/modes.css)
     root.dataset.variant = mod.id;
     if (mod.strip === false) root.dataset.variantStrip = "off";
+    // nobody's turn to say (a race)
+    if (mod.turns === false) root.dataset.variantTurns = "off";
     this.dress(game.viewData?.scene);
     this.parts.hud = mod.hud?.(this.context("hud"));
     this.parts.moments = mod.moments?.(this.context("moments"));
@@ -141,7 +143,13 @@ export class ModeHost {
   // The Game took a view (Game.enter).
   enter(need) {
     const view = need?.variant ?? null;
-    if (!view || this.gone) return;
+    if (this.gone) return;
+    // practice behind a card (a pitch's lobby, a kept game's) is no mode's game
+    this.layer.hidden = !view;
+    if (!view) {
+      if (this.ended) this.dropEnd();
+      return;
+    }
     this.view = view;
     const stamp = this.stampOf();
     const first = this.seen === null;
@@ -323,6 +331,7 @@ export class ModeHost {
     this.layer.remove();
     delete this.root.dataset.variant;
     delete this.root.dataset.variantStrip;
+    delete this.root.dataset.variantTurns;
     if (this.dressed) this.game.useLook(null);
   }
 }

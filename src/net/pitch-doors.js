@@ -198,13 +198,7 @@ export class PitchDoors {
     // a join refused after the PIN (full, no-pitch): the notice is the visitor's to
     // read, not under the gate
     this.closePinGate({ welcome: false });
-    clearTimeout(this.stuckTimer);
-    clearInterval(this.timer);
-    clearInterval(this.aimTimer);
-    if (this.mode === "gone") return;
-    this.stopEmotes?.();
-    this.mode = "gone";
-    this.lobby?.hide();
+    if (!this.shut()) return;
     if (err instanceof PitchError && err.code === "lookup") {
       return this.cards.notice({
         kicker: `PITCH ${this.code}`,
@@ -234,7 +228,7 @@ export class PitchDoors {
         err.pitch ?? null,
       );
     // a dead link (the Join board): what happened, and a game to play instead
-    if (code === "no-pitch") return this.showGone("closed");
+    if (code === "no-pitch") return this.noPitch();
     // the States board's lines (the same on the web and iPhone)
     const text = {
       full: "This pitch is full. Watch it: a watcher can take a seat when one opens.",
@@ -282,6 +276,25 @@ export class PitchDoors {
             ],
       test: `join-${code}`,
     });
+  }
+
+  // This page is off the pitch for good; false when it already was.
+  shut() {
+    clearTimeout(this.stuckTimer);
+    clearInterval(this.timer);
+    clearInterval(this.aimTimer);
+    if (this.mode === "gone") return false;
+    this.stopEmotes?.();
+    this.mode = "gone";
+    this.lobby?.hide();
+    return true;
+  }
+
+  // Nobody has used this code, or it plays a game mode this link does not name: an
+  // account that has modes is taken there (openMode, main.js).
+  async noPitch() {
+    if (await this.openMode?.(this.code)) return;
+    this.showGone("closed");
   }
 
   // Another device of the account is the one in use (Jamie, 2026-12-19; API.md "The

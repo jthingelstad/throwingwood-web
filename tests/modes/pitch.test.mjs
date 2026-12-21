@@ -1,0 +1,82 @@
+// A mode's game with another person (src/modes/pitch.js, lobby.js) and the client's side
+// of a mode's pitch (src/net/pitch-client.js; PROTOCOL.md section 4e).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import "../net/room-engine.mjs";
+import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.js";
+import { PitchClient } from "../../src/net/pitch-client.js";
+
+test("a code opens in its own mode, and Kubb's with none", () => {
+  const here = { search: "?make=1&variant=one&nohowto=1" };
+  assert.equal(
+    pitchHref("k7m2qx4p", "two", here),
+    "/p/k7m2qx4p?variant=two&nohowto=1",
+  );
+  assert.equal(pitchHref("k7m2qx4p", null, here), "/p/k7m2qx4p?nohowto=1");
+  assert.equal(pitchHref("k7m2qx4p", null, { search: "" }), "/p/k7m2qx4p");
+});
+
+const doc = (A, B, more) => ({ variant: "one", teams: { A, B }, ...more });
+test("whoever comes takes the free side; a third watches", () => {
+  assert.equal(freeSide(doc([], []), "ann"), "A");
+  assert.equal(freeSide(doc(["ann"], []), "bo"), "B");
+  assert.equal(freeSide(doc(["ann"], []), "ann"), null);
+  assert.equal(freeSide(doc(["ann"], ["bo"]), "cy"), null);
+});
+
+test("a match takes the blind throw to go, and the mode's own options", () => {
+  const p = Object.create(ModePitch.prototype);
+  p.mod = { id: "one", match: { raising: "auto" } };
+  const opts = { seed: 1 };
+  p.matchSetup(opts);
+  assert.deepEqual(opts, { seed: 1, togoBlind: true, raising: "auto" });
+});
+
+class QuietSocket {
+  constructor() {
+    this.readyState = 0;
+  }
+  send() {}
+  close() {}
+}
+const client = (more) =>
+  new PitchClient({
+    url: "ws://127.0.0.1:1",
+    pitch: "k7m2qx4p",
+    member: "one-member-id",
+    rev: 3,
+    card: () => "tw1.card",
+    WebSocket: QuietSocket,
+    ...more,
+  });
+
+test("a join names the mode and carries the card, a watcher's too; Kubb's says neither", () => {
+  const w = client({ variant: "one", role: "observer" });
+  assert.equal(w.joinMessage().variant, "one");
+  assert.equal(w.joinMessage().card, "tw1.card");
+  w.close();
+  const k = client({ role: "observer" });
+  assert.equal("variant" in k.joinMessage(), false);
+  assert.equal("card" in k.joinMessage(), false);
+  k.close();
+});
+
+test("a card asked for is fetched and the pitch joined again; an account without the mode is told", async () => {
+  let asked = 0;
+  const c = client({ variant: "one", renew: async () => void asked++ });
+  let again = 0;
+  c.rejoin = () => again++;
+  let failed = null;
+  c.on("failed", (e) => (failed = e));
+  c.ready.catch(() => {});
+  c.onError({ t: "error", code: "variant", why: "expired", variant: "one" });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.deepEqual([asked, again, failed], [1, 1, null]);
+  c.onError({ t: "error", code: "variant", why: "account", variant: "one" });
+  assert.equal(asked, 1);
+  assert.deepEqual(
+    [failed.code, failed.why, failed.variant],
+    ["variant", "account", "one"],
+  );
+  assert.equal(c.status, "closed");
+});

@@ -85,7 +85,10 @@ const FINAL = new Set([
   // server 42: the account is in use on another device (PROTOCOL.md section 5
   // "release"); USE HERE, then join again
   "elsewhere",
+  // server 50: a game mode's pitch this account may not join (section 4e), with `why`
+  "variant",
 ]);
+const CARD_ASKS = 3;
 /** The protocol revision this client speaks (PROTOCOL.md section 3a). */
 export const REVISION = 2;
 /** The revision that carries player cards (PROTOCOL.md section 3b). */
@@ -257,6 +260,10 @@ export class PitchClient {
     card = null,
     // the PIN to send on the first join (3.0: the maker's own, PROTOCOL.md 4d)
     pin = null,
+    // the game mode the pitch plays (PROTOCOL.md section 4e), and () => a promise of a new
+    // card, asked for when the pitch wants one before it lets this page in
+    variant = null,
+    renew = null,
     // emotes (3.0, PROTOCOL.md section 5 "emote"): () => whether this page shows them;
     // at revision 3 a join then says `emotes: 1`, and a watcher's carries its card too
     emotes = null,
@@ -272,6 +279,9 @@ export class PitchClient {
     this.key = key;
     this.rev = rev === REVISION_CARDS ? REVISION_CARDS : REVISION;
     this.card = typeof card === "function" ? card : null;
+    this.variant = variant;
+    this.renewCard = renew;
+    this.cardAsks = 0; // joins refused for want of a card, since the last one taken
     this.cardStatus = null; // joined's `card`: { taken, why?, message? }, or null
     this.emotes = typeof emotes === "function" ? emotes : () => false;
     // the PIN this player typed, in memory only (PROTOCOL.md 4c)
@@ -421,7 +431,10 @@ export class PitchClient {
     const emotes = this.rev >= REVISION_CARDS && this.emotesOn();
     // a watcher's card only with emotes: a signed-in watcher sends them (the pitch
     // reads a card on any role's join and gives a watcher no seat for it)
-    if (this.rev >= REVISION_CARDS && (this.role === "player" || emotes)) {
+    if (
+      this.rev >= REVISION_CARDS &&
+      (this.role === "player" || emotes || this.variant)
+    ) {
       let token = null;
       try {
         token = this.card?.() ?? null;
@@ -429,6 +442,7 @@ export class PitchClient {
       if (typeof token === "string" && token) m.card = token;
     }
     if (emotes) m.emotes = 1;
+    if (this.variant) m.variant = this.variant;
     if (this.key) m.key = this.key;
     // the PIN this player typed (PROTOCOL.md 4c): carried on every join until joined
     if (this.rev >= REVISION_CARDS && this.pin) m.pin = this.pin;
@@ -688,6 +702,10 @@ export class PitchClient {
     this.ever = true;
     this.attempt = 0;
     this.you = m.you ?? this.member;
+    // a game mode's pitch gives an account its own seat back on any device (section 4e):
+    // this page is that member from here on
+    if (this.variant) this.member = this.you;
+    this.cardAsks = 0;
     this.made = Number.isSafeInteger(m.made) && m.made > 0 ? m.made : null;
     // the member's key, kept for every later join
     this.key = typeof m.key === "string" ? m.key : null;
@@ -1053,6 +1071,21 @@ export class PitchClient {
       this.sendRaw(this.joinMessage());
       return;
     }
+    // a mode's pitch wants a card, or a newer one (section 4e): asked for, then joined
+    // again, a few times at most
+    if (
+      !this.joined &&
+      m.code === "variant" &&
+      (m.why === "card" || m.why === "expired") &&
+      this.renewCard &&
+      this.cardAsks < CARD_ASKS
+    ) {
+      const wait = this.cardAsks++ * 2000;
+      Promise.resolve(this.renewCard())
+        .catch(() => null)
+        .then(() => setTimeout(() => this.rejoin(), wait));
+      return;
+    }
     if (!this.joined && FINAL.has(m.code)) {
       const err = new PitchError(
         m.code,
@@ -1064,7 +1097,9 @@ export class PitchClient {
                 scene: typeof m.pitch.scene === "string" ? m.pitch.scene : null,
               },
             }
-          : {},
+          : m.code === "variant"
+            ? { why: m.why ?? null, variant: m.variant ?? null }
+            : {},
       );
       this.stop();
       this.setStatus("closed");

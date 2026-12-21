@@ -138,11 +138,15 @@ import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
 import { sceneMaker } from "./game/mode-host.js";
-import { mount } from "./ui/preact/bridge.js";
+import { element } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
 import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
 import { startModeSolo } from "./modes/solo.js";
+import { pitchHref, startModePitch } from "./modes/pitch.js";
+import { loadOnline, onlineRows } from "./modes/online-games.js";
+import { noticesNow, setNotices } from "./modes/turn-notices.js";
+import { webPush } from "./net/web-push.js";
 import {
   finishedModeGames,
   keptModeGame,
@@ -773,23 +777,50 @@ async function bootHome() {
           onSettings: settings,
         });
       },
-      games: (host) => {
+      games: async (host) => {
         const mode = modes.find((m) => m.id === pickedMode());
         if (!mode?.id) return null;
-        const el = host.appendChild(h("div.lk-page-host"));
-        const close = mount(
-          GamesScreen,
-          {
-            mode,
-            games: gamesOf(mode.id),
-            playHref: `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${mode.id}&play=1`)}`,
+        // the newest, waited for a moment: else what the page already has
+        await Promise.race([
+          askOnline(mode.id),
+          new Promise((done) => setTimeout(done, 2500)),
+        ]);
+        const push = webPush({ base: apiUrl() });
+        const props = {
+          mode,
+          games: gamesOf(mode.id),
+          playHref: `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${mode.id}&play=1`)}`,
+          notices: {
+            state: apiUrl() ? noticesNow(account, push) : null,
+            onSet: async (on) => {
+              let got;
+              try {
+                got = await setNotices(on, {
+                  push,
+                  api: accountApi({ base: apiUrl() }),
+                  account,
+                });
+                if (got.account) account = got.account;
+              } catch {
+                got = null;
+              }
+              props.notices = {
+                ...props.notices,
+                state: got?.state ?? props.notices.state,
+                failed: !got,
+              };
+              page.update({ ...props });
+            },
           },
-          el,
-        );
+        };
+        // allowed here before: this browser may have been taken off the account since
+        if (props.notices.state === "on") push.enable();
+        const page = element(GamesScreen, props);
+        host.append(page.el);
         return {
           close: () => {
-            close();
-            el.remove();
+            page.unmount();
+            page.el.remove();
           },
         };
       },
@@ -876,6 +907,16 @@ async function bootHome() {
     const mod = modes.find((m) => m.id === pickedMode())?.mod;
     parkView?.look(sceneMaker(mod)?.({ reduced: true }) ?? null);
   }
+  // the games with other people the api last listed, by mode, and asking again
+  let online = {};
+  async function askOnline(id) {
+    if (!account || !apiUrl()) return;
+    const whose = account.id;
+    const got = await loadOnline(findingApi({ base: apiUrl() }), id);
+    if (!got || whose !== account?.id) return;
+    online[id] = got;
+    showModes();
+  }
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {
     const at = (t) =>
@@ -885,6 +926,7 @@ async function bootHome() {
       });
     const row = (g, open) => ({
       key: g.id,
+      at: g.at,
       open,
       href: open
         ? `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${id}&play=1&resume=1`)}`
@@ -894,10 +936,15 @@ async function bootHome() {
       when: at(g.at),
     });
     const kept = keptModeGame(id);
+    const others = onlineRows({
+      ...online[id],
+      href: (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`,
+    }).map((g) => ({ ...g, when: at(g.at) }));
     return [
       ...(kept ? [row(kept, true)] : []),
       ...finishedModeGames(id).map((g) => row(g, false)),
-    ];
+      ...others,
+    ].sort((a, b) => b.at - a.at);
   };
   function showModes() {
     const now = modes.find((m) => m.id === pickedMode()) ?? null;
@@ -905,7 +952,10 @@ async function bootHome() {
       modes,
       mode: now?.id ?? null,
       modeLevel: modeLevel(now?.mod),
-      toFinish: now?.id ? gamesOf(now.id).filter((g) => g.open).length : 0,
+      // those that wait for this player
+      toFinish: now?.id
+        ? gamesOf(now.id).filter((g) => g.open && g.yours !== false).length
+        : 0,
     });
   }
   async function loadModes() {
@@ -914,6 +964,7 @@ async function bootHome() {
     const key = `${whose}:${ids.join()}`;
     if (key === modesKey) return;
     modesKey = key;
+    online = {};
     const mods = await Promise.all(
       ids.map((id) =>
         loadMode(id).catch((err) => {
@@ -942,6 +993,7 @@ async function bootHome() {
     if (!modes.length && !had) return;
     showModes();
     showPlace();
+    for (const m of modes) if (m.id) askOnline(m.id).catch(() => {});
   }
   const who = () => whoFrom(account);
   // the tabs there are: Locker and Badges with their switches (chips shown as the
@@ -1212,6 +1264,20 @@ function loadProfileOnce() {
   profileAsking = true;
   profileAsked = loadProfile(accountApi({ base: apiUrl() }));
   return profileAsked;
+}
+
+// A code that is no Kubb pitch, for an account that has modes: a mode's pitch whose link
+// lost its `variant` opens in the mode. True when the page is on its way there.
+async function openMode(code) {
+  if (!profileModes().length || !apiUrl()) return false;
+  try {
+    const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");
+    if (!rec?.variant) return false;
+    goTo(pitchHref(code, rec.variant));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // A game mode's page opens only for an account that has the mode: its module, once it may
@@ -1487,7 +1553,8 @@ async function boot() {
   } else if (navigator.onLine === false) {
     offlinePitch();
   } else {
-    pitch = startPitch({
+    pitch = (mod ? startModePitch : startPitch)({
+      ...(mod ? { mod, games: () => goTo(modeGamesUrl()) } : { openMode }),
       game,
       togoOff,
       makeOff,
