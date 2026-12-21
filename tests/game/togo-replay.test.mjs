@@ -166,8 +166,10 @@ browserTest(
         null,
         { timeout: 30000, polling: 50 },
       );
-      // then NEXT THROW to the end
-      for (let i = 0; i < 200; i++) {
+      // then NEXT THROW to the end: each one computes its throw, so the replay is
+      // stepped until it ends, however long the machine takes
+      const end = Date.now() + 90000;
+      while (Date.now() < end) {
         const done = await page.evaluate(() => {
           const p = window.__kubb.pitch.replay;
           if (!p || p.ended) return true;

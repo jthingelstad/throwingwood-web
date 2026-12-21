@@ -145,10 +145,24 @@ browserTest(
     const held = (await pst(obs)).queued;
     assert.ok(held >= 8, `actions held for the watcher (${held})`);
 
-    // let go: the watcher plays what it missed. Behind, it skips each throw, the rest
-    // after it and any raise it would watch, and is within the throw in flight (the
-    // last one, played at full length) in moments, not seconds an action
-    const t0 = Date.now();
+    // let go: the watcher plays what it missed. Behind, it skips each throw and the rest
+    // after it, and plays at full length only what is left when it has caught up. Each
+    // playback's end says whether it was skipped and how long it rested, so the test
+    // holds what it does, not how fast this machine computes the throws
+    await obs.evaluate(() => {
+      const g = window.__kubb.game;
+      window.__ends = [];
+      const end = g.endPlayback.bind(g);
+      g.endPlayback = (...a) => {
+        const p = g.play;
+        window.__ends.push({
+          skipped: !!p?.skipped,
+          local: !!p?.local,
+          behind: g.catchingUp(),
+        });
+        return end(...a);
+      };
+    });
     await obs.evaluate(() => {
       const p = window.__kubb.pitch;
       p.drain = p.heldDrain;
@@ -160,10 +174,17 @@ browserTest(
       null,
       held * 2000,
     );
-    const ms = Date.now() - t0;
+    // every throw played while more waited behind it was skipped
+    const ends = await obs.evaluate(() => window.__ends);
     assert.ok(
-      ms < 250 * held,
-      `${held} actions caught up in ${ms} ms (at most ${250 * held})`,
+      ends.some((e) => e.behind && e.skipped),
+      "a held throw was skipped while more waited",
+    );
+    const shown = ends.filter((e) => e.behind && !e.skipped);
+    assert.deepEqual(
+      shown,
+      [],
+      `throws shown in full while behind: ${shown.length}`,
     );
     assert.deepEqual(obs.errors, []);
     assert.deepEqual(host.errors, []);

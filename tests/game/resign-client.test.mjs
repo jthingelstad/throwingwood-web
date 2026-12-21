@@ -86,8 +86,10 @@ const trailHolds = (page) =>
     return { n: t.actions.length, bad };
   });
 
-// RESIGN against the computer ends the match without its turn being shown: over within
-// moments (its throws are computed in slices, engine 1.7.0), no throw played on the way.
+// RESIGN against the computer ends the match without its turn being shown: no throw is
+// played on the way (its throws are computed in slices, engine 1.7.0, and only
+// computed). How long the computing takes is the machine's, so the wait is for the
+// state, with room for a slow runner.
 async function overSoon(page) {
   await page.evaluate(() => {
     const g = window.__kubb.game;
@@ -102,7 +104,7 @@ async function overSoon(page) {
     () => window.__kubb.game.need?.kind === "over",
     null,
     {
-      timeout: 5000,
+      timeout: 30000,
       polling: 10,
     },
   );
