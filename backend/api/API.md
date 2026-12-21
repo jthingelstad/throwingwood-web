@@ -2507,7 +2507,9 @@ its `room#` items were deleted on 2026-11-21.
 
 The pitches stack's private games bucket (`throwing-wood-pitches-games-<account>`): the
 pushes above, `games/browser/` and `reports/` as the rooms function wrote them, and
-`replays/`. Nothing in it is ever served.
+`replays/`. Nothing in it is ever served. The client functions' roles may delete under
+`games/browser/` alone (`EraseDeletedAccountsGames`: a deleted account's recordings,
+"The newsletter, your data, leaving"); no role may delete an object's version.
 
 `replays/<code>/<made, 13 digits>/<n, 4 digits>.json.gz` is the backup of every kept
 replay (`backend/api/records.mjs`): `{ code, made, n, v, hash, replay }`, `replay` the

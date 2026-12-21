@@ -231,6 +231,27 @@ test("the client function runs behind the edge and can only archive client recor
   assert.deepEqual(read.Resource, {
     "Fn::Sub": "${GamesBucket.Arn}/games/browser/*",
   });
+  // a deleted account's recordings (API.md "The newsletter, your data, leaving"):
+  // the two client roles may delete those objects alone, never a version (the
+  // bucket's 30 days of old versions stay), and the push function may not
+  for (const role of ["SiteApiRole", "WebApiRole"]) {
+    const st = R[role].Properties.Policies[0].PolicyDocument.Statement;
+    const erase = st.find((s) => s.Sid === "EraseDeletedAccountsGames");
+    assert.equal(erase.Action, "s3:DeleteObject", role);
+    assert.deepEqual(erase.Resource, {
+      "Fn::Sub": "${GamesBucket.Arn}/games/browser/*",
+    });
+    assert.deepEqual(
+      st.filter((s) => JSON.stringify(s).includes("s3:Delete")),
+      [erase],
+      role,
+    );
+  }
+  assert.doesNotMatch(
+    JSON.stringify(R.ApiRole.Properties.Policies),
+    /s3:Delete/,
+  );
+  assert.doesNotMatch(JSON.stringify(pitches), /DeleteObjectVersion/);
   assert.deepEqual(R.SiteApiUrl.Properties.TargetFunctionArn, {
     Ref: "SiteApiFunction",
   });

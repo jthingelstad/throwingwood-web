@@ -557,6 +557,14 @@
                   }
                 },
                 {
+                  "Sid": "EraseDeletedAccountsGames",
+                  "Effect": "Allow",
+                  "Action": "s3:DeleteObject",
+                  "Resource": {
+                    "Fn::Sub": "${GamesBucket.Arn}/games/browser/*"
+                  }
+                },
+                {
                   "Sid": "OriginKey",
                   "Effect": "Allow",
                   "Action": "secretsmanager:GetSecretValue",
@@ -782,6 +790,14 @@
                   "Sid": "ReadGames",
                   "Effect": "Allow",
                   "Action": "s3:GetObject",
+                  "Resource": {
+                    "Fn::Sub": "${GamesBucket.Arn}/games/browser/*"
+                  }
+                },
+                {
+                  "Sid": "EraseDeletedAccountsGames",
+                  "Effect": "Allow",
+                  "Action": "s3:DeleteObject",
                   "Resource": {
                     "Fn::Sub": "${GamesBucket.Arn}/games/browser/*"
                   }
