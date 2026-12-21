@@ -15,18 +15,27 @@ here. Read the section before working in the part it covers.
 
 ## Build and check: the detail
 
-`npm ci`, then `npm run check` and `npm run format:check`. `check` runs `vendor:check`,
-`shared:check`, the `infra/site.json` sync check, every `tests/**/*.test.mjs`, the deploy
-build (`KUBB_PRODUCTION=true`) with `validate:site`, then the default build with
-`validate:site` again, so the `dist/` it leaves points at this machine.
+`npm ci`, then `npm run check` and `npm run format:check`. With no `--part`, `check` runs
+`vendor:check`, `shared:check`, the `infra/site.json` sync check, every
+`tests/**/*.test.mjs` (the browser files too, so it needs Chromium), the deploy build
+(`KUBB_PRODUCTION=true`) with `validate:site`, then the default build with `validate:site`
+again, so the `dist/` it leaves points at this machine. CI splits it into parts, and no
+single part runs every file: see "CI" below.
 
 - **The golden corpus** (`tests/engine/golden.test.mjs`) plays only when something it
   depends on changed (`GOLDEN_INPUTS` in `tools/golden-due.mjs`: `vendor/`, `src/engine/`,
   the Lua bundle, wasmoon, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or
   `tools/check.mjs --golden`.
 - **CI** (`.github/workflows/check.yml`) runs `static`, `tests` (four shards), `golden`
-  (when due, three shards), `browser` (Chromium flows) and `pitch-server` side by side;
-  the required check `check` passes when all did. A pull request changing only Markdown no
+  (when due, three shards), `browser` and `pitch-server` side by side; the required check
+  `check` passes when all did. `tests` leaves out the browser files (those that import
+  Playwright, `tools/browser-tests.mjs`) and lists them by name; `browser` plays only the
+  pull request's smoke set. **The whole browser suite** (`--part=browser-all`, four
+  shards) runs in `.github/workflows/browser.yml` nightly and on every push to main, apart
+  from the deploy; a failure opens or comments on the issue "Browser suite failing on
+  main", closed by the next passing run. A browser part fails when Chromium is missing or
+  a file it ran skipped for want of it. A file failing for a reason outside the change
+  at hand goes in `QUARANTINE` there with a dated reason, never deleted. A pull request changing only Markdown no
   test reads (`tools/docs-only.mjs`, `READ_BY_TESTS`) runs `static` alone. Budget: 5
   minutes wall clock for a full run; a change that adds tests stays inside it or reshards.
   Full local release checks need Chromium and the local emote assets

@@ -25,17 +25,31 @@
 // its `check` job passes only when every part passed:
 //
 //   --part=static          1-3, 5-7: everything but node --test
-//   --part=tests           4 without the golden corpus; --shard=<i>/<n> runs every
-//                          shard by estimated time, so n jobs run them all
+//   --part=tests           4 without the golden corpus and without the browser files
+//                          (tools/browser-tests.mjs names them); --shard=<i>/<n> runs
+//                          every shard by estimated time, so n jobs run them all
 //   --part=golden          the golden corpus alone, when it is due (as 4 decides)
+//   --part=browser         the pull request's browser smoke (tools/browser-tests.mjs)
+//   --part=browser-all     every browser file, --shard=<i>/<n> as for tests; the nightly
+//                          and each push to main (.github/workflows/browser.yml)
+//
+// A browser part fails before it starts without Chromium, and fails after if any file
+// it ran still printed that it skipped for want of a browser.
 //
 // With no --part it is the whole check, in order, as before.
-import { testShard } from "./test-shard.mjs";
-import { spawnSync } from "node:child_process";
+import { BROWSER_DEFAULT, testShard } from "./test-shard.mjs";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
 import { GOLDEN_TEST, goldenDue } from "./golden-due.mjs";
+import {
+  NO_BROWSER,
+  QUARANTINE,
+  SMOKE,
+  SMOKE_LOBBY,
+  isBrowserTest,
+} from "./browser-tests.mjs";
 
 function run(label, command, args, env = process.env) {
   console.log(`\n> ${label}`);
@@ -75,40 +89,85 @@ if (process.argv[2] === "--files") {
 }
 const part = arg("part");
 const shard = arg("shard");
-if (
-  (!part || part === "browser") &&
-  !fs.existsSync(chromium.executablePath())
-) {
+const browserPart = part === "browser" || part === "browser-all";
+if ((!part || browserPart) && !fs.existsSync(chromium.executablePath())) {
   throw new Error(
     "Install the release browser with npx playwright install chromium",
   );
 }
-if (part === "browser") {
-  nodeTest(
-    "browser smoke",
-    "--test-concurrency=2",
-    "tests/game/badges-client.test.mjs",
-    "tests/game/home-client.test.mjs",
-    "tests/game/controllers-client.test.mjs",
-    "tests/game/browser-smoke.test.mjs",
-    "tests/game/share-client.test.mjs",
-    "tests/game/offline-client.test.mjs",
+// node --test in a browser part: its output passes through as it comes, and a file
+// that still skipped for want of Chromium fails the part.
+async function browserTest(label, ...args) {
+  console.log(`\n> ${label}`);
+  const child = spawn(
+    process.execPath,
+    ["--import", "./tools/jsx-register.mjs", "--test", ...args],
+    { stdio: ["inherit", "pipe", "inherit"] },
   );
-  // The two full multiplayer matches belong in the long run.
-  nodeTest(
+  const skipped = [];
+  let rest = "";
+  child.stdout.on("data", (chunk) => {
+    process.stdout.write(chunk);
+    const lines = (rest + chunk).split("\n");
+    rest = lines.pop();
+    skipped.push(...lines.filter((line) => NO_BROWSER.test(line)));
+  });
+  const status = await new Promise((resolve) => child.on("close", resolve));
+  if (NO_BROWSER.test(rest)) skipped.push(rest);
+  if (status !== 0) {
+    console.error(`\n${label} failed`);
+    process.exit(status || 1);
+  }
+  if (skipped.length) {
+    console.error(
+      `\n${label}: ${skipped.length} file(s) skipped for want of a browser, which this part was meant to run:\n${skipped.join("\n")}`,
+    );
+    process.exit(1);
+  }
+}
+if (part === "browser") {
+  await browserTest("browser smoke", "--test-concurrency=2", ...SMOKE);
+  // The two full multiplayer matches belong in browser-all.
+  await browserTest(
     "lobby browser smoke",
     "--test-name-pattern=^the lobby:",
-    "tests/game/computer-seats-client.test.mjs",
+    SMOKE_LOBBY,
   );
   process.exit(0);
 }
-if (part && !["static", "tests", "golden"].includes(part)) {
-  console.error(`unknown --part=${part} (static, tests or golden)`);
+if (part && !["static", "tests", "golden", "browser-all"].includes(part)) {
+  console.error(
+    `unknown --part=${part} (static, tests, golden, browser or browser-all)`,
+  );
   process.exit(2);
 }
-if (shard && (part !== "tests" || !/^[1-9]\d*\/[1-9]\d*$/.test(shard))) {
-  console.error(`--shard=${shard} goes with --part=tests, as <i>/<n>`);
+if (
+  shard &&
+  (!["tests", "browser-all"].includes(part) ||
+    !/^[1-9]\d*\/[1-9]\d*$/.test(shard))
+) {
+  console.error(
+    `--shard=${shard} goes with --part=tests or browser-all, as <i>/<n>`,
+  );
   process.exit(2);
+}
+if (part === "browser-all") {
+  const all = testFiles("tests").filter(isBrowserTest);
+  const held = all.filter((f) => QUARANTINE[f.replaceAll("\\", "/")]);
+  for (const f of held)
+    console.log(`quarantined: ${f} (${QUARANTINE[f.replaceAll("\\", "/")]})`);
+  const files = all.filter((f) => !held.includes(f));
+  const selected = shard ? testShard(files, shard, BROWSER_DEFAULT) : files;
+  if (selected.length)
+    await browserTest(
+      `browser suite (${selected.length} of ${files.length} files${shard ? `, shard ${shard}` : ""})`,
+      "--test-concurrency=2",
+      ...selected,
+    );
+  console.log(
+    `\nAll checks passed (--part=browser-all${shard ? ` --shard=${shard}` : ""})`,
+  );
+  process.exit(0);
 }
 const runs = (p) => !part || part === p;
 
@@ -129,9 +188,18 @@ if (runs("tests") || runs("golden")) {
         : "\ngolden corpus: not played, nothing it depends on changed (npm run golden plays it)",
     );
   const isGolden = (f) => f === path.normalize(GOLDEN_TEST);
-  const tests = testFiles("tests").filter((f) =>
+  let tests = testFiles("tests").filter((f) =>
     part === "golden" ? golden && isGolden(f) : golden || !isGolden(f),
   );
+  if (part === "tests") {
+    // The browser files play in the browser jobs, by name, never skipped here.
+    const browser = tests.filter(isBrowserTest);
+    tests = tests.filter((f) => !browser.includes(f));
+    if (!shard || shard.startsWith("1/"))
+      console.log(
+        `\n${browser.length} browser files are left to --part=browser and browser-all: ${browser.join(", ")}`,
+      );
+  }
   const selected = shard ? testShard(tests, shard) : tests;
   if (selected.length)
     nodeTest(

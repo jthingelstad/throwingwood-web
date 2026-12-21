@@ -1,0 +1,78 @@
+name: Browser suite
+# Every browser test file (tools/browser-tests.mjs), in Chromium, sharded: nightly and
+# on every push to main. A pull request plays only the browser smoke inside its
+# 5-minute check (check.yml, --part=browser); this workflow plays the rest. It is its
+# own workflow so that it never holds up or narrows a deploy (tools/delivery-scope.mjs
+# reads check.yml's runs only).
+#
+# A failure is hard to miss: besides the red run on the commit, the `report` job opens
+# an issue titled "Browser suite failing on main" (or comments on the open one) with
+# the run's link, and closes it when a later run on main passes.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 10 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kubb-browser-suite-${{ github.ref }}
+  # a newer main supersedes an older one's run; the nightly is never cut short
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # The emotes' animations and sounds are not in git (docs/EMOTES.md): fetched from
+      # the live site by content hash, as a checkout does for local play. A setup read
+      # of public files; no test talks to the cloud.
+      - run: node tools/emotes.mjs pull
+      - run: npm run check -- --part=browser-all --shard=${{ matrix.shard }}/4
+
+  report:
+    needs: [suite]
+    if: always() && github.ref == 'refs/heads/main' && needs.suite.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULT: ${{ needs.suite.result }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          title="Browser suite failing on main"
+          open=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [[ "$RESULT" == success ]]; then
+            [[ -n "$open" ]] && gh issue close "$open" --comment "Passing again at $SHA ($EVENT): $RUN"
+            exit 0
+          fi
+          body="The full browser suite ($EVENT) did not pass at $SHA: $RUN
+
+          Each shard's log names the failing files. Fix the test or the code, or quarantine the file with a reason in tools/browser-tests.mjs. Run one shard locally with: npm run check -- --part=browser-all --shard=<i>/4"
+          if [[ -n "$open" ]]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
