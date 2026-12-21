@@ -1791,8 +1791,8 @@ export class Pitch {
       }
       this.queue.shift();
       const trusted = this.trusted();
-      // an older match engine (1.4, 1.0) has no applyFrom: the sender is checked here
-      // first, with what those engines have (senderMay over pitch.mayAct)
+      // a match this page does not check move by move (refused): the sender is
+      // checked here first (senderMay over pitch.mayAct)
       if (!trusted && this.matchMm !== undefined && this.senderRefused(e))
         return;
       let r;

@@ -84,8 +84,14 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     ...FIXTURE,
     calls: FIXTURE.calls.filter((c) => !names.includes(c.name)),
   });
-  // rebuild is asked first (Pitch.trusted: e.has("rebuild"))
-  const r = checkCalls(without(["new", "rebuild"]), web);
+  // the web asks for no call first today (every carried engine has them all): one
+  // that it asked for (as `e.has("rebuild")`) is optional
+  assert.deepEqual(
+    checkCalls(without(["rebuild"]), web).missing.map((c) => c.name),
+    ["rebuild"],
+  );
+  const asking = { ...web, asked: new Set([...web.asked, "rebuild"]) };
+  const r = checkCalls(without(["new", "rebuild"]), asking);
   assert.deepEqual(
     r.missing.map((c) => c.name),
     ["new"],

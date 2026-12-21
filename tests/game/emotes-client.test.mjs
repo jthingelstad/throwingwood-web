@@ -287,9 +287,8 @@ browserTest(
       );
 
       // the watcher's: with the crowd for everyone else, and on its own screen at
-      // once. This pitch server takes no crowd hollers (CROWD_HOLLERS off, as
-      // deployed): a watcher's emotes go regardless. (This took over from observer
-      // test's "the crowd hollers", gone with the Holler.)
+      // once. (This took over from the observer test's "the crowd hollers", gone with
+      // the Holler.)
       await sendEmote(w, "pitch-wave");
       assert.equal(await shownAt(w, "crowd"), "pitch-wave");
       // one in 2 s: the resting button opens no picker (force: it says it is
