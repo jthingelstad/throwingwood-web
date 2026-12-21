@@ -1180,11 +1180,11 @@ does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantMo
 
 **Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch: a lasting one,
 Invite only (`mode` absent or `invite`, else `400 bad-mode`; `quick` is `400
-bad-variant`), with a `name` and `pin` as any other. The mode brings its own place, so
-`scene` may be left out (kept as `day`, which the game document needs) and cannot be
-changed later (`409 fixed`). `400 bad-variant` for an id that is not one, `403 variant`
-for an account without the flag. Its record and every answer that shows it carry
-`variant`. Making one earns nothing and is no `pitch-make` line.
+bad-variant`), with a `name` and `pin` as any other. `scene` is one of the mode's own
+(`400 bad-scene` for one of Kubb's; the engine knows which are whose), or left out for its
+first, when the record's is null. It cannot be changed later (`409 fixed`). `400
+bad-variant` for an id that is not one, `403 variant` for an account without the flag. Its
+record and every answer that shows it carry `variant`. Making one earns nothing and is no `pitch-make` line.
 
 A client that says nothing about modes never learns of one. A mode's pitch is on no list,
 map, profile or card, and the calls that take a code or a tag answer for it as for one

@@ -113,7 +113,11 @@ export function setup({
     call("POST", "/pitches", {
       cookie,
       // a pitch made by 3.0 has no name unless its maker typed one
-      body: { scene: "beach", mode: "invite", ...body },
+      // (a game mode's pitch: on the mode's first scene)
+      body: {
+        ...(body?.variant ? {} : { scene: "beach", mode: "invite" }),
+        ...body,
+      },
     });
   const record = (pitch) =>
     push("record", pitch, {}, { k: `record:${t}`, made: t });

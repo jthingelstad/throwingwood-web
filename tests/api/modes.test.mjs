@@ -19,17 +19,25 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
   const made = await s.make(cookie, {
     variant: "baseball",
     pin: "1234",
-    scene: undefined,
-    mode: undefined,
   });
   assert.equal(made.status, 201);
   const p = made.json.pitch;
   assert.deepEqual(
     [p.variant, p.mode, p.open, p.scene, p.listed, p.pinCode, p.mine],
-    ["baseball", "invite", false, "day", false, "1234", true],
+    ["baseball", "invite", false, null, false, "1234", true],
   );
   // the pitch server is told
   assert.equal((await s.record(p.code)).json.pitch.variant, "baseball");
+  // a scene is the mode's own, never one of Kubb's
+  const at = await s.make(cookie, {
+    variant: "baseball",
+    scene: "ballpark",
+  });
+  assert.equal(at.json.pitch.scene, "ballpark");
+  assert.equal(
+    (await s.record(at.json.pitch.code)).json.pitch.scene,
+    "ballpark",
+  );
   const refused = async (body, status, error, who = cookie) => {
     const r = await s.make(who, body);
     assert.deepEqual([r.status, r.json.error], [status, error]);
@@ -39,6 +47,9 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
   await refused({ variant: 7 }, 400, "bad-variant");
   await refused({ variant: "baseball", quick: true }, 400, "bad-variant");
   await refused({ variant: "baseball", mode: "open" }, 400, "bad-mode");
+  await refused({ variant: "baseball", scene: "mars" }, 400, "bad-scene");
+  await refused({ variant: "baseball", scene: "No!" }, 400, "bad-scene");
+  await refused({ scene: "ballpark" }, 400, "bad-scene");
   await refused({ variant: "baseball" }, 401, "signed-out", null);
   // taken away again, and the pitch stays
   await revokeModes(s.store, id, null, { now: s.now });
