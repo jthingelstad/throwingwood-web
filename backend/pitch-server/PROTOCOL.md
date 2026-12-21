@@ -1276,6 +1276,11 @@ socket after it. Closing without `leave` keeps the member, marked away.
 | `emote`   | the others that said `emotes: 1`            | `m, id` (unstamped; section 5 "emote")                                                                |
 
 `card` in `joined` is revision 3's, only when the join carried a card (section 3b).
+A revision 3 player may send `matchPay: 1` in `join`. The server then includes
+`made` in `joined`, the pitch instance timestamp used in keep pushes. Together
+with the pitch code and match number this identifies one match across reconnects
+and code reuse. Older servers omit it.
+
 `pin: true` in `joined` and `state` is revision 3's, only while the pitch has a PIN
 (section 4c).
 `by` is the member id of the document's last writer (null before any write); `sid` the

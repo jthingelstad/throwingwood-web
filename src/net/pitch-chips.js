@@ -3,10 +3,9 @@
 // doesn't display the chips and badges earned"). A device match's payment comes back
 // with the call that sends it (`POST game`'s `reward`); a pitch's match is paid by the
 // api when it verifies the result the pitch server pushed ("Verified results"), seconds
-// to half a minute after the end, and nothing tells the page. So the page asks
-// `GET account/chips` a few times after the end for the match payment that names this
-// match (`pitch` and `n` on a pitch match's `recent` entry, from its ledger key: never
-// guessed from when it was paid, which a match before it, verified late, could share).
+// to half a minute after the end. With a pitch creation time from the server,
+// ask for the exact signed-in match. Older servers still use the recent payments
+// list. A known unpaid result stops the lookup, a pending one can be tried again.
 //
 //   const paid = await pitchPayment({ mine, pitch, n })
 //     mine   () -> account/chips's answer (chipsApi(...).mine), null signed out
@@ -42,6 +41,7 @@ export function paymentFor(answer, pitch, n) {
 
 export async function pitchPayment({
   mine,
+  status = null,
   pitch,
   n,
   still = () => true,
@@ -53,12 +53,29 @@ export async function pitchPayment({
     if (!still()) return null;
     let answer;
     try {
+      if (status) {
+        const receipt = await status();
+        if (!still() || !receipt || receipt.status === "unpaid") return null;
+        if (receipt.status !== "paid") continue;
+        if (
+          !Number.isSafeInteger(receipt.amount) ||
+          receipt.amount <= 0 ||
+          !Number.isSafeInteger(receipt.balance) ||
+          receipt.balance < 0
+        )
+          return null;
+        return {
+          amount: receipt.amount,
+          balance: receipt.balance,
+          answer: receipt,
+        };
+      }
       answer = await mine();
     } catch {
       continue;
     }
     // signed out: nothing is paid
-    if (!answer) return null;
+    if (!answer || !still()) return null;
     const paid = paymentFor(answer, pitch, n);
     if (paid) return { ...paid, answer };
   }

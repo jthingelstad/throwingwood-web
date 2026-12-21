@@ -65,7 +65,7 @@ browserTest(
       );
       await nextFrame(page);
       r = await rail(page);
-      assert.match(r.what, /^Kubbs · target \d+\.\d m$/);
+      assert.match(r.what, /^Kubbs · landing \d+\.\d m$/);
       assert.equal(r.kubbs, "true");
       assert.equal(r.batons, "false");
       // pressing the one in use changes nothing

@@ -86,3 +86,46 @@ test("pitchPayment: null signed out, when the card moved on, or never paid", asy
     null,
   );
 });
+
+test("the exact receipt stops polling on zero and never scans the ledger", async () => {
+  for (const status of ["paid", "unpaid"]) {
+    let calls = 0,
+      full = 0;
+    const result = await pitchPayment({
+      mine: () => {
+        full++;
+      },
+      status: async () =>
+        ++calls === 1
+          ? { status: "pending" }
+          : { status, amount: 4, balance: 16 },
+      waits: [0, 0, 0],
+      sleep: async () => {},
+    });
+    assert.equal(result?.amount ?? null, status === "paid" ? 4 : null);
+    assert.equal(calls, 2);
+    assert.equal(full, 0);
+  }
+});
+
+test("a late answer belongs to the previous account or match", async () => {
+  for (const direct of [true, false]) {
+    let active = true;
+    const answerLate = async () => {
+      active = false;
+      return { status: "paid", amount: 5, balance: 80, recent: [match(22, 5)] };
+    };
+    assert.equal(
+      await pitchPayment({
+        mine: answerLate,
+        status: direct ? answerLate : null,
+        pitch: "abcdefghjkmn",
+        n: 2,
+        still: () => active,
+        waits: [0],
+        sleep: async () => {},
+      }),
+      null,
+    );
+  }
+});

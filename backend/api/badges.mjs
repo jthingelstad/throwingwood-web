@@ -1042,7 +1042,27 @@ export function createBadges({
       { equals: { acct: id } },
     );
   }
+  // Account-scoped, one strongly keyed row. Absence reveals nothing
+  // about another player's game, and a zero payment is final.
+  async function matchPayment(id, { pitch, made, n }) {
+    if (
+      typeof pitch !== "string" ||
+      !PITCH_CODE.test(pitch) ||
+      !Number.isSafeInteger(made) ||
+      made < 1 ||
+      !Number.isSafeInteger(n) ||
+      n < 1 ||
+      n > 9999
+    )
+      fail("bad-message", "Invalid match reference.");
+    const row = await store.get(`acct#${id}`, matchKey(pitch, made, n));
+    if (!row) return { status: "pending" };
+    if (!row.paid) return { status: "unpaid" };
+    return { status: "paid", ...(await chips.receipt(id, row.paid)) };
+  }
+
   return {
+    matchPayment,
     finishClaim,
     factsFor,
     matchKept,

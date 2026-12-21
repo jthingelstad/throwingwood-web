@@ -134,7 +134,11 @@ export async function apiCall({
       : new ApiError("closed", "Could not reach the server.");
   }
   // 204, no body (the account's sign out and delete): an empty answer
-  const signedWrite = verb !== "GET" && credentials === "same-origin";
+  // Match status is read-only. POST keeps private pitch references out of URLs.
+  const signedWrite =
+    verb !== "GET" &&
+    credentials === "same-origin" &&
+    (call !== "account/chips/match" || !res.ok);
   if (res.status === 204) {
     clearTimeout(timer);
     if (signedWrite) wrote(call, verb, {});

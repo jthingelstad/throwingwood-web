@@ -1,0 +1,47 @@
+// An action as it is relayed: never the snapshot.
+export const relayAct = (n, r) => {
+  const f = {
+    t: "act",
+    m: r.m,
+    s: r.s,
+    ts: r.ts,
+    id: r.id,
+    n,
+    seq: r.seq,
+    a: r.a,
+    h: r.h,
+  };
+  if (r.over) f.over = true;
+  return f;
+};
+
+// The match as a joining or resuming client needs it. With the client's own `n` and
+// `seq`, and that match still in play here, close enough behind: the actions it missed
+// (`full: false`). Otherwise the whole state (`full: true`): the start info, the hash
+// at the start and the snapshot at the head.
+export function matchView(st, n, seq, forceFull = false) {
+  const M = st.match;
+  if (!M) return null;
+  const head = { n: M.n, seq: M.seq, h: M.h, over: M.over };
+  if (
+    !forceFull &&
+    n === M.n &&
+    Number.isSafeInteger(seq) &&
+    seq >= 0 &&
+    seq <= M.seq &&
+    M.seq - seq <= st.opts.limits.resumeMax
+  )
+    return {
+      ...head,
+      full: false,
+      acts: M.acts.slice(seq).map((r) => relayAct(M.n, r)),
+    };
+  return {
+    ...head,
+    full: true,
+    at: M.at,
+    h0: M.h0,
+    meta: M.meta,
+    snap: M.snap,
+  };
+}

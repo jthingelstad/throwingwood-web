@@ -400,6 +400,61 @@ import { bundleLua } from "../../tools/lua-bundle.mjs";
 
 for (const kind of ["memory", "dynamo"]) {
   test(
+    kind +
+      ": match payment follows the exact game and signed-in seat without settling gifts",
+    async () => {
+      const s = setup({ kind });
+      s.advance(CHIPS_FROM);
+      const a = await s.signIn("anna@example.com");
+      const b = await s.signIn("bob@example.com");
+      const lookup = (user, fields = {}) =>
+        s.call("POST", "/account/chips/match", {
+          cookie: user.cookie,
+          body: {
+            forAccount: user.id,
+            pitch: CODE,
+            made: MADE,
+            n: 1,
+            ...fields,
+          },
+        });
+      assert.equal((await lookup(a)).json.status, "pending");
+      assert.equal((await lookup(a, { n: -1 })).status, 400);
+      assert.equal(
+        (await lookup(b, { forAccount: a.id })).json.error,
+        "account-changed",
+      );
+      await s.keepMatch({
+        accounts: { A: [a.id], B: [null, null] },
+        host: a.id,
+      });
+      assert.equal((await lookup(b)).json.status, "pending");
+      assert.equal(
+        (await lookup(a, { made: MADE + 1 })).json.status,
+        "pending",
+      );
+      const ledger = await rows(s.store, a.id, "chips#");
+      const result = (await lookup(a)).json;
+      assert.equal(result.status, "paid");
+      assert.equal(
+        result.amount,
+        (await rows(s.store, a.id, "match#"))[0].paid,
+      );
+      assert.equal(
+        result.balance,
+        (await s.store.get("acct#" + a.id, "chips")).balance,
+      );
+      assert.deepEqual((await lookup(a)).json, result);
+      assert.deepEqual(await rows(s.store, a.id, "chips#"), ledger);
+      await s.store.put({
+        pk: "acct#" + a.id,
+        sk: `match#${CODE}#${MADE}#0002`,
+        paid: 0,
+      });
+      assert.deepEqual((await lookup(a, { n: 2 })).json, { status: "unpaid" });
+    },
+  );
+  test(
     kind + " pending and verified guest claims count the same three countries",
     async (t) => {
       const lua = await Engine.create({ sources: bundleLua() });
@@ -1665,6 +1720,7 @@ for (const kind of ["memory", "dynamo"]) {
     const [row] = await rows(s.store, a.id, "match#device#");
     assert.equal(row.unchecked, true);
     const line = events("device-check").at(-1);
+    assert.ok(line.ageMs >= 0);
     assert.deepEqual(
       [line.check, line.why, line.tries],
       ["gave-up", "engine-error", 10],
@@ -1725,3 +1781,80 @@ for (const kind of ["memory", "dynamo"]) {
     assert.ok(kept.every((r) => r.unchecked === undefined));
   });
 }
+
+test("the match lookup skips account history and settlement", async (t) => {
+  const s = setup({ kind: "memory" });
+  s.advance(CHIPS_FROM);
+  const a = await s.signIn("anna@example.com");
+  const methods = [];
+  for (const name of [
+    "get",
+    "page",
+    "query",
+    "put",
+    "atomic",
+    "update",
+    "count",
+  ]) {
+    const op = s.store[name];
+    if (typeof op === "function")
+      s.store[name] = function (...args) {
+        methods.push(name);
+        return op.apply(this, args);
+      };
+  }
+  const measure = async (method, path, body) => {
+    methods.length = 0;
+    const start = performance.now();
+    const out = await s.call(method, path, { cookie: a.cookie, body });
+    assert.equal(out.status, 200);
+    t.diagnostic(
+      path +
+        " " +
+        methods.length +
+        " store calls in " +
+        (performance.now() - start).toFixed(2) +
+        "ms",
+    );
+    return methods.slice();
+  };
+  const body = { forAccount: a.id, pitch: CODE, made: MADE, n: 1 };
+  const pending = await measure("POST", "/account/chips/match", body);
+  await s.keepMatch({ accounts: { A: [a.id], B: [null, null] }, host: a.id });
+  const paid = await measure("POST", "/account/chips/match", body);
+  const full = await measure("GET", "/account/chips");
+  for (const calls of [pending, paid]) {
+    assert.ok(calls.length > 0 && calls.length < full.length);
+    assert.ok(!calls.includes("page") && !calls.includes("query"));
+  }
+});
+
+test("synthetic badge recount reads the complete history at each size", async (t) => {
+  const store = memoryAccountsStore({ now: () => T0 });
+  const acct = "AbCdEfGhIjKlMnOp";
+  let count;
+  const badges = createBadges({
+    store,
+    pitches: null,
+    now: () => T0,
+    runBadges: async (job) => {
+      count = job.count.players[0].length;
+      return { ok: true, counts: [{ badges: [] }], adornments: [10, 30, 60] };
+    },
+  });
+  for (const size of [10, 100, 1000]) {
+    for (let i = count ?? 0; i < size; i++)
+      await store.put({
+        pk: "acct#" + acct,
+        sk: "match#device#" + i,
+        rec: { tag: String(i) },
+        at: T0 + i,
+      });
+    const start = performance.now();
+    await badges.recount([acct]);
+    assert.equal(count, size);
+    t.diagnostic(
+      count + " rows in " + (performance.now() - start).toFixed(2) + "ms",
+    );
+  }
+});

@@ -152,3 +152,76 @@ test("a match started on the older engine is stamped with it, and its calls go t
     older.call = call;
   }
 });
+
+import { Harness, act, start } from "../pitch-server/harness.mjs";
+
+test("a lost acknowledgement, a watcher and a rematch on the current engine", async () => {
+  const fixture = JSON.parse(
+    fs.readFileSync(
+      new URL("../fixtures/pitch-transition.json", import.meta.url),
+    ),
+  );
+  const h = new Harness();
+  h.join("a", "anna");
+  h.join("b", "bert");
+  for (const [i, game] of fixture.games.entries()) {
+    const n = i + 1;
+    const members = [member("a", page), member("b", i ? page : iphone)];
+    const mm = roomEngineFor(doc, members, "a").engine;
+    assert.equal(mm, game.minor);
+    const engine = mm === OLD ? older : newest;
+    const watcher = await Engine.create({
+      sources: bundleLua(mm === OLD ? dir : current.dir),
+    });
+    engine.newMatch(fixture.start);
+    watcher.newMatch(fixture.start);
+    assert.equal(engine.hash().hash, game.initial);
+    h.send(
+      "a",
+      start(h.state.doc.v, n, {
+        meta: { engine: mm, setup: fixture.start },
+        h: game.initial,
+        snap: engine.snapshot(),
+      }),
+    );
+    assert.ok(h.take("a").some((x) => x.t === "ok"));
+    for (const [index, step] of game.actions.entries()) {
+      const seq = index + 1;
+      const { need } = engine.apply(step.action);
+      assert.deepEqual(
+        [need.turn, need.side, engine.hash().hash],
+        [step.turn, step.side, step.hash],
+      );
+      const msg = act(seq, {
+        n,
+        id: "throw-" + n + "-" + seq,
+        a: step.action,
+        h: step.hash,
+        snap: engine.snapshot(),
+        over: seq === 2,
+      });
+      h.send("a", msg, { dt: 50 });
+      if (seq === 1) {
+        h.take("a");
+        h.close("a");
+        const back = h.join("a", "anna", { n, seq: 0, v: h.state.doc.v });
+        assert.equal(back.match.seq, 1);
+        h.send("a", msg, { dt: 50 });
+        assert.ok(h.take("a").some((x) => x.dup));
+        const watch = h.join("w", "wren", { role: "observer" });
+        assert.deepEqual(
+          [watch.match.n, watch.match.seq, watch.match.h],
+          [n, seq, step.hash],
+        );
+        watcher.restore(watch.match.snap);
+      } else {
+        const frame = h.take("w").find((x) => x.t === "act");
+        assert.equal(frame.seq, seq);
+        watcher.apply(frame.a);
+        h.close("w");
+      }
+      assert.equal(watcher.hash().hash, step.hash);
+      assert.equal(h.state.match.acts.length, seq);
+    }
+  }
+});

@@ -1,0 +1,172 @@
+{
+  "start": {
+    "mode": "match",
+    "cpu": "both",
+    "seed": 1001,
+    "surface": "grass",
+    "wind": "off",
+    "first": "A",
+    "maxTurns": 6,
+    "start": {
+      "year": 2026,
+      "month": 11,
+      "day": 17,
+      "hour": 12,
+      "min": 0
+    }
+  },
+  "games": [
+    {
+      "minor": "3.2",
+      "initial": "e4577e58",
+      "actions": [
+        {
+          "action": {
+            "how": "baton",
+            "launch": {
+              "legal": true,
+              "loft": 22,
+              "speed": 9.965740510632823,
+              "swivel": -0.0038486082577028546,
+              "tilt": -4,
+              "tip": 1.0471975511965976,
+              "tumble": 7.630650499837965
+            },
+            "scripted": true,
+            "seq": 0,
+            "stance": {
+              "set": false,
+              "x": -2,
+              "y": 0
+            },
+            "swing": {
+              "back": 126.0771484375,
+              "stop": 64.3984375
+            },
+            "target": {
+              "on": "b1",
+              "set": false,
+              "x": -2,
+              "y": 8
+            },
+            "type": "throw"
+          },
+          "hash": "1bf04ffd",
+          "turn": 1,
+          "side": "A"
+        },
+        {
+          "action": {
+            "how": "baton",
+            "launch": {
+              "legal": true,
+              "loft": 22,
+              "speed": 9.964296242216394,
+              "swivel": -0.000662227220186437,
+              "tilt": -2,
+              "tip": 1.0471975511965976,
+              "tumble": 7.629045757153043
+            },
+            "scripted": true,
+            "seq": 1,
+            "stance": {
+              "set": false,
+              "x": -1,
+              "y": 0
+            },
+            "swing": {
+              "back": 126.0634765625,
+              "stop": 60.7568359375
+            },
+            "target": {
+              "on": "b2",
+              "set": false,
+              "x": -1,
+              "y": 8
+            },
+            "type": "throw"
+          },
+          "hash": "66b6e289",
+          "turn": 2,
+          "side": "B"
+        }
+      ]
+    },
+    {
+      "minor": "3.3",
+      "initial": "3b1b01e3",
+      "actions": [
+        {
+          "action": {
+            "how": "baton",
+            "launch": {
+              "legal": true,
+              "loft": 22,
+              "speed": 9.965740510632823,
+              "swivel": -0.0038486082577028546,
+              "tilt": -4,
+              "tip": 1.0471975511965976,
+              "tumble": 7.630650499837965
+            },
+            "scripted": true,
+            "seq": 0,
+            "stance": {
+              "set": false,
+              "x": -2,
+              "y": 0
+            },
+            "swing": {
+              "back": 126.0771484375,
+              "stop": 64.3984375
+            },
+            "target": {
+              "on": "b1",
+              "set": false,
+              "x": -2,
+              "y": 8
+            },
+            "type": "throw"
+          },
+          "hash": "a4f6bec8",
+          "turn": 1,
+          "side": "A"
+        },
+        {
+          "action": {
+            "how": "baton",
+            "launch": {
+              "legal": true,
+              "loft": 22,
+              "speed": 9.964296242216394,
+              "swivel": -0.000662227220186437,
+              "tilt": -2,
+              "tip": 1.0471975511965976,
+              "tumble": 7.629045757153043
+            },
+            "scripted": true,
+            "seq": 1,
+            "stance": {
+              "set": false,
+              "x": -1,
+              "y": 0
+            },
+            "swing": {
+              "back": 126.0634765625,
+              "stop": 60.7568359375
+            },
+            "target": {
+              "on": "b2",
+              "set": false,
+              "x": -1,
+              "y": 8
+            },
+            "type": "throw"
+          },
+          "hash": "a701c9c0",
+          "turn": 2,
+          "side": "B"
+        }
+      ]
+    }
+  ]
+}

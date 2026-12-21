@@ -320,6 +320,15 @@ test("the game's options are the host's on every pitch: another player's write c
   assert.equal(h.take("a").at(-1).t, "ok");
 });
 
+test("the match payment reference is the same for every player on this instance", () => {
+  const h = new Harness();
+  const a = h.join("a", "anna", { ...r3(), matchPay: 1 });
+  const b = h.join("b", "bert", { ...r3(), matchPay: 1 });
+  assert.ok(Number.isSafeInteger(a.made));
+  assert.equal(a.made, b.made);
+  assert.equal(h.join("c", "cara", r3()).made, undefined);
+});
+
 test("only the host switches stacking on or removes it, even across older seat writes", () => {
   const h = new Harness();
   h.join("a", "anna", r3());

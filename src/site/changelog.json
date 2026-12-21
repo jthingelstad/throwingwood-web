@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.36",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "On a shared pitch, chips and badges that arrive after a rematch stay with the game that earned them."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.35",
     "date": "2026-12-20",
     "engine": "3.3.0",
