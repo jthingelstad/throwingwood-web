@@ -113,7 +113,7 @@ test("throw flags agree with the shared Apple fixtures", () => {
   for (const { result, flag } of examples) assert.equal(flagFor(result), flag);
 });
 
-test("capture the snapshot and hash together only when advertised", async () => {
+test("the snapshot and its hash come in one call", async () => {
   const e = await Engine.create({ sources });
   e.newMatch({ seed: 3, start: START });
   const expected = { snap: e.snapshot(), ...e.hash() };
@@ -123,7 +123,6 @@ test("capture the snapshot and hash together only when advertised", async () => 
     calls.push(method);
     return JSON.stringify(expected);
   });
-  newest.features = ["snapshotWithHash"];
   assert.deepEqual(newest.snapshotWithHash(), expected);
   assert.deepEqual(calls, ["snapshotWithHash"]);
 });

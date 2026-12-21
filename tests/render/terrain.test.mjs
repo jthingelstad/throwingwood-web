@@ -228,9 +228,6 @@ test("geometry is cached once per accepted session and reading cannot force a sl
     if (arg === "bad") return '{"error":"refused"}';
     return "{}";
   });
-  assert.equal(e.ground(), null);
-  assert.deepEqual(calls, []);
-  e.features = ["ground"];
   e.job = { method: "frame" };
   assert.equal(e.ground(), null);
   assert.deepEqual(calls, []);
@@ -264,8 +261,6 @@ test("geometry is cached once per accepted session and reading cannot force a sl
   assert.equal(e.ground({}), prior);
   e.rebuild({ use: true });
   assert.notEqual(e.ground({}), prior);
-  e.features = [];
-  assert.equal(e.ground(), null);
 });
 
 test("the pitch is fetched once a match and kept through every view", () => {
@@ -278,7 +273,6 @@ test("the pitch is fetched once a match and kept through every view", () => {
     }
     return "{}";
   });
-  e.features = ["ground"];
   const g = Object.create(Game.prototype);
   g.engine = e;
   let rendered;

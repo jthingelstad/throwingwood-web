@@ -151,8 +151,9 @@ export class Engine {
       });
     const v = engine.call("engineVersion");
     engine.version = v.version;
-    // what this engine offers a shared match (since 1.5.0: applyFrom, rebuild,
-    // togoBlind, reasons, snapshotEngine); [] for an older engine. Feature-detect with
+    // what this engine offers (engineVersion's `features`). Every engine the page
+    // carries (3.2 on) has the shared match's features, so only a feature a carried
+    // engine may lack is asked: pieceGeometry, with a rounded tune. Feature-detect with
     // engine.has(name), never by comparing versions (the engine's docs/CLIENTS.md "1.5").
     engine.features = Array.isArray(v.features) ? [...v.features] : [];
     // One model per engine instance. Replays can run a different minor.
@@ -202,15 +203,15 @@ export class Engine {
   }
 
   // ---- sliced calls (engine 1.7.0, its docs/SESSION.md "Sliced throws") ----
-  // `method` with `slice` on an engine that has `slices` and when `done` is given, else
-  // the call as it always was. The first slice runs before it returns: an answer with
+  // `method` with `slice` when `done` is given (every carried engine slices: `slices`
+  // since 1.7.0), else the call as it always was. The first slice runs before it returns: an answer with
   // `inFlight: true` (a frame's release also carries its `action`) means the rest is
   // computed by advance (a slice a frame) or finish (now), and `done` is called with the
   // call's own answer, exactly the unsliced call's, once it is complete. Any other answer
   // is complete already and `done` is not called. One job at a time: a call made while
   // one is in flight that needs the match finishes it first (callText).
   sliced(method, args, done) {
-    if (!done || !this.has("slices")) return this.call(method, args);
+    if (!done) return this.call(method, args);
     const r = this.call(method, { ...args, slice: { budgetMs: this.sliceMs } });
     if (r?.inFlight === true && !r.flight?.done) {
       this.job = { method, done };
@@ -297,14 +298,14 @@ export class Engine {
   restoreChecked(snapshot) {
     if (typeof snapshot !== "string")
       throw new EngineError("restore takes the snapshot text");
-    // since 1.5.0 also `strict`: a top-level field the engine never writes is refused
+    // `strict`: a top-level field the engine never writes is refused
     const out = JSON.parse(
       this.callText(
         "restore",
         JSON.stringify({
           snap: snapshot,
           names: "check",
-          ...(this.has("snapshotEngine") ? { strict: true } : {}),
+          strict: true,
         }),
       ),
     );
@@ -324,16 +325,13 @@ export class Engine {
     return text;
   }
   // A canonical match head whose score history is too large for the pitch wire.
-  // Only the engine changes its representation, and only for engines that support it.
+  // Only the engine changes its representation.
   snapshotTransfer(snapshot) {
-    return this.has("snapshotTransfer")
-      ? this.call("snapshotTransfer", { snap: snapshot }).snap
-      : snapshot;
+    return this.call("snapshotTransfer", { snap: snapshot }).snap;
   }
   // Keep the canonical snapshot opaque, including the Lua number spellings.
   snapshotWithHash() {
-    if (this.has("snapshotWithHash")) return this.call("snapshotWithHash");
-    return { snap: this.snapshot(), ...this.hash() };
+    return this.call("snapshotWithHash");
   }
   hash() {
     return this.call("hash");
@@ -344,7 +342,6 @@ export class Engine {
   // A sliced rebuild can replace the match. Wait for it to finish naturally
   // before asking for its pitch; drawing must never finish a pending throw.
   ground() {
-    if (!this.has("ground")) return null;
     if (!this.job && this.pitchGround === undefined) {
       const result = this.call("ground", { step: 0.5 });
       this.pitchGround = result.on ? result.pitch : null;
@@ -431,9 +428,9 @@ export class Engine {
       throw err;
     }
   }
-  // done: sliced (an engine without `slices` steps as it always did)
+  // done: sliced
   replayStep(done = null) {
-    if (!done || !this.has("slices")) return this.call("replayStep");
+    if (!done) return this.call("replayStep");
     return this.sliced("replayStep", {}, done);
   }
   replayBack() {
@@ -541,7 +538,7 @@ export class Engine {
   // done: sliced (the engine's `apply { a, slice }`); an action that computes a throw
   // (a baton to go's reveal, the last baton in) then comes back in flight.
   apply(action, done = null) {
-    if (!done || !this.has("slices")) return this.call("apply", action);
+    if (!done) return this.call("apply", action);
     return this.sliced("apply", { a: action }, done);
   }
   // ---- a match you do not have to trust (engine 1.5.0, its docs/SESSION.md) ----
