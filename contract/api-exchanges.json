@@ -1,0 +1,5856 @@
+{
+  "schema": 1,
+  "about": "Every route the Throwing Wood api answers (backend/api/API.md), each with at least one request that succeeds and its main refusals, recorded by running the api's own handlers (backend/api/core.mjs) over in-memory stores and stubbed outside services, in one made-up world with a fixed clock (tools/api-exchanges.mjs; contract/README.md \"Api exchanges\"). Each exchange stands alone: `request` is exactly what a client sends (method, path, query, the headers that matter, the body), cookies included as an earlier step set them, and `response` is what the api answered (status, set-cookie and the like, the body). A client sends nothing: for each exchange it decodes `response.body` with its own model for `route` and checks `status`. Made by `node tools/contract.mjs write`; never edited by hand.",
+  "routes": [
+    "DELETE /account",
+    "DELETE /account/device",
+    "DELETE /account/watch/{code}",
+    "DELETE /pitch/{code}",
+    "GET /account",
+    "GET /account/badges",
+    "GET /account/chips",
+    "GET /account/device/web-key",
+    "GET /account/emotes",
+    "GET /account/export",
+    "GET /account/games",
+    "GET /account/link",
+    "GET /account/news",
+    "GET /account/pitches",
+    "GET /account/sheet",
+    "GET /account/watch",
+    "GET /health",
+    "GET /pitch/{code}",
+    "GET /pitch/{code}/place",
+    "GET /pitch/{code}/players",
+    "GET /pitches/list",
+    "GET /pitches/near",
+    "GET /places",
+    "GET /replay",
+    "GET /tag/{tag}",
+    "POST /account/apple/cancel",
+    "POST /account/apple/challenge",
+    "POST /account/apple/create",
+    "POST /account/apple/link",
+    "POST /account/apple/notify",
+    "POST /account/apple/verify",
+    "POST /account/card-token",
+    "POST /account/chips/match",
+    "POST /account/claim",
+    "POST /account/create",
+    "POST /account/disconnect",
+    "POST /account/disconnect/check",
+    "POST /account/emotes/buy",
+    "POST /account/news/seen",
+    "POST /account/recovery/start",
+    "POST /account/recovery/verify",
+    "POST /account/signout",
+    "POST /account/start",
+    "POST /account/steam",
+    "POST /account/steam/link",
+    "POST /account/steam/pair/approve",
+    "POST /account/steam/pair/cancel",
+    "POST /account/steam/pair/finish",
+    "POST /account/steam/pair/poll",
+    "POST /account/steam/pair/start",
+    "POST /account/tv",
+    "POST /account/tv/confirm",
+    "POST /account/tv/poll",
+    "POST /account/use-here",
+    "POST /account/verify",
+    "POST /game",
+    "POST /pitch/{code}/open-again",
+    "POST /pitches",
+    "POST /push",
+    "POST /reel",
+    "POST /report",
+    "POST /share",
+    "PUT /account/card",
+    "PUT /account/device",
+    "PUT /account/emotes/fav",
+    "PUT /account/newsletter",
+    "PUT /account/watch/{code}",
+    "PUT /pitch/{code}/place",
+    "PUT /pitch/{code}/scene"
+  ],
+  "exchanges": [
+    {
+      "id": "health",
+      "route": "GET /health",
+      "about": "The api answers, with the build it runs.",
+      "request": {
+        "method": "GET",
+        "path": "/api/health",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true,
+          "commit": "0123456789abcdef0123456789abcdef01234567",
+          "bundle": "made-up-bundle"
+        }
+      }
+    },
+    {
+      "id": "places",
+      "route": "GET /places",
+      "about": "The city search a player card picks from.",
+      "request": {
+        "method": "GET",
+        "path": "/api/places",
+        "query": {
+          "q": "Minn"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "places": [
+            {
+              "name": "Minneapolis",
+              "region": "Minnesota",
+              "country": "United States",
+              "lat": 45,
+              "lon": -93.3
+            },
+            {
+              "name": "Minnetonka",
+              "region": "Minnesota",
+              "country": "United States",
+              "lat": 44.9,
+              "lon": -93.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "account-signed-out",
+      "route": "GET /account",
+      "about": "Refused: no session cookie.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-start",
+      "route": "POST /account/start",
+      "about": "The website asks for a sign-in mail (its bot check passed).",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna@example.test",
+          "turnstile": "good",
+          "newsletter": false
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-start-bad-email",
+      "route": "POST /account/start",
+      "about": "Refused: not an email address.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna",
+          "turnstile": "good",
+          "newsletter": false
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-email",
+          "message": "That is not an email address."
+        }
+      }
+    },
+    {
+      "id": "account-start-turnstile",
+      "route": "POST /account/start",
+      "about": "Refused: the website's bot check did not pass.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna@example.test",
+          "turnstile": "bad",
+          "newsletter": false
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "turnstile",
+          "message": "The check did not pass. Try again."
+        }
+      }
+    },
+    {
+      "id": "account-start-again",
+      "route": "POST /account/start",
+      "about": "A second ask replaces the first mail.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna@example.test",
+          "turnstile": "good",
+          "newsletter": false
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-link",
+      "route": "GET /account/link",
+      "about": "What a sign-in link is for, before it is used.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/link",
+        "query": {
+          "t": "fvRdflInpsMOefORhN3vxx6fzxiEImVXrsTTXjPvNic"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "email": "anna@example.test"
+        }
+      }
+    },
+    {
+      "id": "account-link-expired",
+      "route": "GET /account/link",
+      "about": "Refused: a link that is not the address's latest.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/link",
+        "query": {
+          "t": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "That sign-in link has expired. Ask for a new one."
+        }
+      }
+    },
+    {
+      "id": "account-verify-expired",
+      "route": "POST /account/verify",
+      "about": "Refused: a link that is not the address's latest.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "That sign-in link has expired. Ask for a new one."
+        }
+      }
+    },
+    {
+      "id": "account-verify-link",
+      "route": "POST /account/verify",
+      "about": "The link signs in: a new account, and the session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "token": "fvRdflInpsMOefORhN3vxx6fzxiEImVXrsTTXjPvNic"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": false,
+            "card": null,
+            "created": 1797789600000
+          },
+          "made": true
+        }
+      }
+    },
+    {
+      "id": "account-start-app",
+      "route": "POST /account/start",
+      "about": "The app asks for a sign-in mail for a returning player (no bot check, no Origin).",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "newsletter": true,
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-verify-bad-code",
+      "route": "POST /account/verify",
+      "about": "Refused: the code is not the mail's.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "code": "000000",
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-code",
+          "message": "That code is not right."
+        }
+      }
+    },
+    {
+      "id": "account-verify-no-player",
+      "route": "POST /account/verify",
+      "about": "The code is right but no player uses the address: a proof to make one.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "code": "049743",
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "proof": "WNdLWbuJT7oKgh6yF961t9ynEQGKsTrZNipMx-lxjCg",
+          "error": "no-player",
+          "message": "No player uses this address."
+        }
+      }
+    },
+    {
+      "id": "account-create-expired",
+      "route": "POST /account/create",
+      "about": "Refused: a proof that is not the one the code gave.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/create",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "proof": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "Request a new sign-in code."
+        }
+      }
+    },
+    {
+      "id": "account-create",
+      "route": "POST /account/create",
+      "about": "The proof makes the account: the account and the session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/create",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "proof": "WNdLWbuJT7oKgh6yF961t9ynEQGKsTrZNipMx-lxjCg"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "JykrxF6KDlm36Usz",
+            "tag": "#KAQMW5SD",
+            "email": "bruno@example.test",
+            "newsletter": true,
+            "card": null,
+            "created": 1797789600000
+          },
+          "made": true
+        }
+      }
+    },
+    {
+      "id": "account",
+      "route": "GET /account",
+      "about": "The signed-in account, and whether this device is the one in use.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": false,
+            "card": null,
+            "created": 1797789600000,
+            "emotes": []
+          },
+          "here": true
+        }
+      }
+    },
+    {
+      "id": "account-card-bad-king",
+      "route": "PUT /account/card",
+      "about": "Refused: not one of the avatars.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/card",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Brave Birch",
+          "king": "nobody",
+          "city": {
+            "name": "Minneapolis",
+            "region": "Minnesota",
+            "country": "United States",
+            "lat": 45,
+            "lon": -93.3
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-king",
+          "message": "That is not one of the avatars."
+        }
+      }
+    },
+    {
+      "id": "account-card-bad-city",
+      "route": "PUT /account/card",
+      "about": "Refused: a city the search did not give.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/card",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Brave Birch",
+          "king": "day",
+          "city": {
+            "name": "Atlantis",
+            "region": "Minnesota",
+            "country": "United States",
+            "lat": 45,
+            "lon": -93.3
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-city",
+          "message": "Pick a city from the search."
+        }
+      }
+    },
+    {
+      "id": "account-card",
+      "route": "PUT /account/card",
+      "about": "Anna's player card: a name the game makes, a king, a city.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/card",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Brave Birch",
+          "king": "day",
+          "city": {
+            "name": "Minneapolis",
+            "region": "Minnesota",
+            "country": "United States",
+            "lat": 45,
+            "lon": -93.3
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": false,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-card-token-no-card",
+      "route": "POST /account/card-token",
+      "about": "Refused: a player with no card yet.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/card-token",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "no-card",
+          "message": "Make your player card first."
+        }
+      }
+    },
+    {
+      "id": "account-card-no-city",
+      "route": "PUT /account/card",
+      "about": "Bruno's card, without a city.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/card",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "name": "Lucky Larch",
+          "king": "beach",
+          "city": null
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "JykrxF6KDlm36Usz",
+            "tag": "#KAQMW5SD",
+            "email": "bruno@example.test",
+            "newsletter": true,
+            "card": {
+              "name": "Lucky Larch",
+              "king": "beach",
+              "city": null
+            },
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-newsletter",
+      "route": "PUT /account/newsletter",
+      "about": "Anna takes the newsletter.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/newsletter",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "on": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-newsletter-bad",
+      "route": "PUT /account/newsletter",
+      "about": "Refused: `on` is not true or false.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/newsletter",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "on": "yes"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "`on` must be true or false."
+        }
+      }
+    },
+    {
+      "id": "pitches-make",
+      "route": "POST /pitches",
+      "about": "Anna makes an Open, nearby pitch with a PIN.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "scene": "beach",
+          "mode": "nearby",
+          "point": {
+            "lat": 44.98,
+            "lon": -93.27
+          },
+          "pin": "2468"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "xwbj934egw2g",
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "beach",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "pinCode": "2468",
+            "point": {
+              "lat": 44.98,
+              "lon": -93.27
+            },
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true
+          }
+        }
+      }
+    },
+    {
+      "id": "pitches-make-invite",
+      "route": "POST /pitches",
+      "about": "Bruno makes an Invite only pitch.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "scene": "day",
+          "mode": "invite"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "nm5z8yqa7p7s",
+            "tag": "#QW7DD24P",
+            "name": null,
+            "scene": "day",
+            "mode": "invite",
+            "open": false,
+            "quick": false,
+            "listed": false,
+            "pin": false,
+            "point": null,
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true
+          }
+        }
+      }
+    },
+    {
+      "id": "pitches-make-quick",
+      "route": "POST /pitches",
+      "about": "A Quick Pitch: nobody's, Invite only, no sign-in.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "scene": "day",
+          "quick": true
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "yep29seazetr",
+            "tag": "#HVXQ5VSY",
+            "name": null,
+            "scene": "day",
+            "mode": "invite",
+            "open": false,
+            "quick": true,
+            "listed": false,
+            "pin": false,
+            "point": null,
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": false
+          }
+        }
+      }
+    },
+    {
+      "id": "pitches-make-signed-out",
+      "route": "POST /pitches",
+      "about": "Refused: a lasting pitch needs a signed-in maker.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "scene": "beach",
+          "mode": "open"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "pitches-make-bad-scene",
+      "route": "POST /pitches",
+      "about": "Refused: not a scene.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "scene": "moon",
+          "mode": "open"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-scene",
+          "message": "That is not a scene."
+        }
+      }
+    },
+    {
+      "id": "pitches-make-bad-point",
+      "route": "POST /pitches",
+      "about": "Refused: an Open, nearby pitch without its place.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "scene": "beach",
+          "mode": "nearby"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-point",
+          "message": "Give the pitch's `lat` and `lon`."
+        }
+      }
+    },
+    {
+      "id": "pitch",
+      "route": "GET /pitch/{code}",
+      "about": "A pitch as its owner sees it.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/xwbj934egw2g",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "xwbj934egw2g",
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "beach",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "pinCode": "2468",
+            "point": {
+              "lat": 44.98,
+              "lon": -93.27
+            },
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true,
+            "maker": {
+              "name": "Brave Birch",
+              "king": "day",
+              "tag": "#GP7A7ES4"
+            },
+            "you": {
+              "games": 0
+            },
+            "on": null,
+            "players": [],
+            "emotes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "pitch-guest",
+      "route": "GET /pitch/{code}",
+      "about": "The same pitch as anyone else sees it.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/xwbj934egw2g",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "xwbj934egw2g",
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "beach",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "point": null,
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": false,
+            "maker": {
+              "name": "Brave Birch",
+              "king": "day",
+              "tag": "#GP7A7ES4"
+            },
+            "on": null,
+            "players": [],
+            "emotes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "pitch-bad-pitch",
+      "route": "GET /pitch/{code}",
+      "about": "Refused: not a pitch code.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/not-a-code",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-pitch",
+          "message": "That is not a pitch code."
+        }
+      }
+    },
+    {
+      "id": "pitch-no-pitch",
+      "route": "GET /pitch/{code}",
+      "about": "Refused: a pitch code with no record.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/zz9mpq2rst23",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "no-pitch",
+          "message": "This pitch has no record."
+        }
+      }
+    },
+    {
+      "id": "pitch-scene",
+      "route": "PUT /pitch/{code}/scene",
+      "about": "The owner changes the pitch's scene.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/pitch/xwbj934egw2g/scene",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "scene": "day"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "xwbj934egw2g",
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "day",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "pinCode": "2468",
+            "point": {
+              "lat": 44.98,
+              "lon": -93.27
+            },
+            "made": 1797789600000,
+            "last": null,
+            "games": 0,
+            "regulars": 0,
+            "faded": null,
+            "mine": true
+          }
+        }
+      }
+    },
+    {
+      "id": "pitch-scene-not-owner",
+      "route": "PUT /pitch/{code}/scene",
+      "about": "Refused: only the owner changes the scene.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/pitch/xwbj934egw2g/scene",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "scene": "beach"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "not-owner",
+          "message": "Only the pitch's owner can change its scene."
+        }
+      }
+    },
+    {
+      "id": "pitch-players-empty",
+      "route": "GET /pitch/{code}/players",
+      "about": "Who has played on a pitch: nobody yet.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/xwbj934egw2g/players",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "players": [
+            {
+              "name": "Brave Birch",
+              "king": "day",
+              "tag": "#GP7A7ES4",
+              "games": 0,
+              "last": null,
+              "maker": true,
+              "you": false
+            }
+          ],
+          "total": 1,
+          "next": null
+        }
+      }
+    },
+    {
+      "id": "push-open",
+      "route": "POST /push",
+      "about": "The pitch server says an older pitch was opened, with its maker's commitment.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=2341240d3096d37faf51d4893e40d8b85056954cfeddaae3e55a00aa7ad4ddb5",
+          "idempotency-key": "k7mpq2rstw:1797789540000:open"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "k7mpq2rstw",
+          "made": 1797789540000,
+          "k": "open",
+          "topic": "open",
+          "sent": 1797789600000,
+          "body": {
+            "pitch": "k7mpq2rstw",
+            "host": null,
+            "maker": "ad61c1c20605c298649874e22c807ad7b78c87e648ab4f1902e42fc36e07c23c"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "pitch-place-none",
+      "route": "GET /pitch/{code}/place",
+      "about": "Refused: an older pitch with no place yet.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/k7mpq2rstw/place",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "no-place",
+          "message": "This pitch has no place yet."
+        }
+      }
+    },
+    {
+      "id": "pitch-place-put-bad-proof",
+      "route": "PUT /pitch/{code}/place",
+      "about": "Refused: a proof that is not the maker's.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/pitch/k7mpq2rstw/place",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Acorn Commons",
+          "scene": "beach",
+          "point": {
+            "lat": 44.98,
+            "lon": -93.27
+          },
+          "listed": false,
+          "proof": "b09779818639adc375cd0e5c44123befb159fe031e15349f1fd816e73587741c"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "not-maker",
+          "message": "Only the pitch's maker can change this."
+        }
+      }
+    },
+    {
+      "id": "pitch-place-put",
+      "route": "PUT /pitch/{code}/place",
+      "about": "The older pitch's maker gives it a place.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/pitch/k7mpq2rstw/place",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Acorn Commons",
+          "scene": "beach",
+          "point": {
+            "lat": 44.98,
+            "lon": -93.27
+          },
+          "listed": true,
+          "proof": "f1827250265ffcb3f029bdd0129de05f3c70db7cbd64d1d2a2c0efdbaad3bd8c"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "place": {
+            "code": "k7mpq2rstw",
+            "name": null,
+            "tag": null,
+            "scene": "beach",
+            "point": {
+              "lat": 44.98,
+              "lon": -93.27
+            },
+            "listed": true,
+            "regulars": 0,
+            "games": 0,
+            "last": null,
+            "mine": true
+          }
+        }
+      }
+    },
+    {
+      "id": "pitch-place-put-fixed",
+      "route": "PUT /pitch/{code}/place",
+      "about": "Refused: a 3.0 pitch's place is fixed when it is made.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/pitch/xwbj934egw2g/place",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "name": "Acorn Commons",
+          "scene": "beach",
+          "point": {
+            "lat": 44.98,
+            "lon": -93.27
+          },
+          "listed": true,
+          "proof": "2be9fb9c7ed341589a25b2671d82e5ebab94ef7c810f8c4a33818bfa1d3a2c39"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "fixed",
+          "message": "This pitch's place was set when it was made."
+        }
+      }
+    },
+    {
+      "id": "pitch-place",
+      "route": "GET /pitch/{code}/place",
+      "about": "An older pitch's place.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/k7mpq2rstw/place",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "place": {
+            "code": "k7mpq2rstw",
+            "name": null,
+            "tag": null,
+            "scene": "beach",
+            "point": null,
+            "listed": true,
+            "regulars": 0,
+            "games": 0,
+            "last": null,
+            "mine": false
+          }
+        }
+      }
+    },
+    {
+      "id": "pitches-near",
+      "route": "GET /pitches/near",
+      "about": "Pitches near a point.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitches/near",
+        "query": {
+          "lat": "44.97",
+          "lon": "-93.26"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitches": [
+            {
+              "code": "k7mpq2rstw",
+              "name": null,
+              "tag": null,
+              "scene": "beach",
+              "km": 1,
+              "regulars": 0,
+              "games": 0,
+              "last": null
+            },
+            {
+              "code": "xwbj934egw2g",
+              "name": null,
+              "tag": "#DCRYHAV9",
+              "scene": "day",
+              "km": 1,
+              "regulars": 0,
+              "games": 0,
+              "last": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pitches-near-bad",
+      "route": "GET /pitches/near",
+      "about": "Refused: a point that is not one.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitches/near",
+        "query": {
+          "lat": "north",
+          "lon": "-93.26"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-place",
+          "message": "Give `lat` and `lon`, or sign in with a city."
+        }
+      }
+    },
+    {
+      "id": "pitches-list",
+      "route": "GET /pitches/list",
+      "about": "The list of pitches, nearest first.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitches/list",
+        "query": {
+          "lat": "44.97",
+          "lon": "-93.26"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitches": [
+            {
+              "code": "kubbhaus2cub",
+              "tag": null,
+              "name": "Clubhouse Green",
+              "scene": "day",
+              "mode": "open",
+              "house": true,
+              "level": "club",
+              "pin": false,
+              "quick": false,
+              "games": 0,
+              "last": null,
+              "made": null,
+              "faded": false,
+              "fadesAt": null,
+              "mine": false,
+              "followed": false,
+              "played": false,
+              "players": 0,
+              "watchers": 0,
+              "seats": null,
+              "free": null,
+              "state": "waiting",
+              "score": null,
+              "friends": [],
+              "why": "house"
+            },
+            {
+              "code": "kubbhaus2beg",
+              "tag": null,
+              "name": "Sapling Meadow",
+              "scene": "day",
+              "mode": "open",
+              "house": true,
+              "level": "beginner",
+              "pin": false,
+              "quick": false,
+              "games": 0,
+              "last": null,
+              "made": null,
+              "faded": false,
+              "fadesAt": null,
+              "mine": false,
+              "followed": false,
+              "played": false,
+              "players": 0,
+              "watchers": 0,
+              "seats": null,
+              "free": null,
+              "state": "waiting",
+              "score": null,
+              "friends": [],
+              "why": "house"
+            },
+            {
+              "code": "kubbhaus2ace",
+              "tag": null,
+              "name": "Baseline Grounds",
+              "scene": "day",
+              "mode": "open",
+              "house": true,
+              "level": "pro",
+              "pin": false,
+              "quick": false,
+              "games": 0,
+              "last": null,
+              "made": null,
+              "faded": false,
+              "fadesAt": null,
+              "mine": false,
+              "followed": false,
+              "played": false,
+              "players": 0,
+              "watchers": 0,
+              "seats": null,
+              "free": null,
+              "state": "waiting",
+              "score": null,
+              "friends": [],
+              "why": "house"
+            },
+            {
+              "code": "k7mpq2rstw",
+              "tag": null,
+              "name": null,
+              "scene": "beach",
+              "mode": "nearby",
+              "house": false,
+              "level": null,
+              "pin": false,
+              "quick": false,
+              "games": 0,
+              "last": null,
+              "made": null,
+              "faded": false,
+              "fadesAt": 1805565600000,
+              "mine": false,
+              "followed": false,
+              "played": false,
+              "players": 0,
+              "watchers": 0,
+              "seats": null,
+              "free": null,
+              "state": "waiting",
+              "score": null,
+              "friends": [],
+              "why": "open"
+            },
+            {
+              "code": "xwbj934egw2g",
+              "tag": "#DCRYHAV9",
+              "name": null,
+              "scene": "day",
+              "mode": "nearby",
+              "house": false,
+              "level": null,
+              "pin": true,
+              "quick": false,
+              "games": 0,
+              "last": null,
+              "made": 1797789600000,
+              "faded": false,
+              "fadesAt": 1805565600000,
+              "mine": false,
+              "followed": false,
+              "played": false,
+              "players": 0,
+              "watchers": 0,
+              "seats": null,
+              "free": null,
+              "state": "waiting",
+              "score": null,
+              "friends": [],
+              "why": "new"
+            }
+          ],
+          "next": null,
+          "total": 5,
+          "fallback": null
+        }
+      }
+    },
+    {
+      "id": "pitches-list-bad-cursor",
+      "route": "GET /pitches/list",
+      "about": "Refused: a cursor this call did not give.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitches/list",
+        "query": {
+          "cursor": "nonsense"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-cursor",
+          "message": "That is not a cursor this call gave."
+        }
+      }
+    },
+    {
+      "id": "account-watch-put",
+      "route": "PUT /account/watch/{code}",
+      "about": "Bruno watches Anna's pitch.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/watch/xwbj934egw2g",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "watch": {
+            "code": "xwbj934egw2g",
+            "at": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-watch-put-signed-out",
+      "route": "PUT /account/watch/{code}",
+      "about": "Refused: no session cookie.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/watch/xwbj934egw2g",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-watch",
+      "route": "GET /account/watch",
+      "about": "The pitches Bruno watches.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/watch",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "watching": [
+            {
+              "code": "xwbj934egw2g",
+              "name": null,
+              "tag": "#DCRYHAV9",
+              "scene": "day",
+              "at": 1797789600000,
+              "auto": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "account-device-put",
+      "route": "PUT /account/device",
+      "about": "Bruno's iPhone takes notifications.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/device",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "platform": "ios"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {}
+      }
+    },
+    {
+      "id": "account-device-put-bad-token",
+      "route": "PUT /account/device",
+      "about": "Refused: not a device token.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/device",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "token": "xyz",
+          "platform": "ios"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-token",
+          "message": "That is not a device token."
+        }
+      }
+    },
+    {
+      "id": "account-device-put-bad-platform",
+      "route": "PUT /account/device",
+      "about": "Refused: not a platform the api sends to.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/device",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        },
+        "body": {
+          "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "platform": "fax"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-platform",
+          "message": "Unknown notification platform."
+        }
+      }
+    },
+    {
+      "id": "account-device-web-key",
+      "route": "GET /account/device/web-key",
+      "about": "The Web Push public key a browser subscribes with.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/device/web-key",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "key": "BMadeUpWebPushPublicKeyForTheContractOnly0123456789abcdefghijklmnopqrstuvwxyzABCDEFG"
+        }
+      }
+    },
+    {
+      "id": "push-start",
+      "route": "POST /push",
+      "about": "The pitch server: match 1 started.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=2f6c41d229256abf5abdce47eb18e17c2cdb93e142f33964ba2f91859bccb086",
+          "idempotency-key": "xwbj934egw2g:1797789540000:start:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "start:1",
+          "topic": "start",
+          "sent": 1797789600000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "n": 1,
+            "m": 1,
+            "ts": 1797789600000,
+            "v": 1,
+            "doc": {},
+            "meta": {
+              "v": 1,
+              "engine": "3.3",
+              "setup": {}
+            },
+            "h0": "0",
+            "snap": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "accounts": {
+              "A": [
+                "TAWReTBLC7J_w6H8"
+              ],
+              "B": [
+                null
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "push-act",
+      "route": "POST /push",
+      "about": "The pitch server: the last action, the match over.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=fc41565f0b0a130335ecdf9e8fd961312b8511916fffe4e44f5c61a7ddfdd359",
+          "idempotency-key": "xwbj934egw2g:1797789540000:act:1:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "act:1:1",
+          "topic": "act",
+          "sent": 1797789660000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "n": 1,
+            "id": "m-anna",
+            "seq": 1,
+            "m": 1,
+            "a": {
+              "type": "throw"
+            },
+            "h": "1",
+            "s": 1,
+            "ts": 1797789660000,
+            "over": true,
+            "snap": "{\"opts\":{},\"save\":{\"game\":{\"winner\":\"A\",\"turn\":9}}}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "push-keep",
+      "route": "POST /push",
+      "about": "The pitch server keeps match 1: its log, its seats' accounts and commitments.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=f2f6db9bf2eb54ae0ddaf6cce8922fce0e90db642bd1e0e6b19a74182fed9864",
+          "idempotency-key": "xwbj934egw2g:1797789540000:keep:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "keep:1",
+          "topic": "keep",
+          "sent": 1797789660000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "n": 1,
+            "at": 1797789660000,
+            "started": 1797789600000,
+            "meta": {
+              "v": 1,
+              "engine": "3.3",
+              "setup": {}
+            },
+            "h0": "0",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                },
+                "h": "1",
+                "ts": 1797789660000
+              }
+            ],
+            "accounts": {
+              "A": [
+                "TAWReTBLC7J_w6H8"
+              ],
+              "B": [
+                null
+              ]
+            },
+            "seats": {
+              "A": [
+                null
+              ],
+              "B": [
+                "2109b5984f7adc39902696572087b1a119df33bbf3d60987c486520449b3b3b2"
+              ]
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "push-bad-signature",
+      "route": "POST /push",
+      "about": "Refused: a push not signed with the pitch server's key.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=4d5fbd79a220970c7acd50dfa84cfbe943ae637fa2a1db3d82aca51a71f0a326",
+          "idempotency-key": "xwbj934egw2g:1797789540000:keep:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "keep:1",
+          "topic": "keep",
+          "sent": 1797789660000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "n": 1,
+            "at": 1797789660000,
+            "meta": {},
+            "h0": "0",
+            "log": []
+          }
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {},
+        "body": {
+          "error": "bad-signature",
+          "message": "That push is not signed."
+        }
+      }
+    },
+    {
+      "id": "replay",
+      "route": "GET /replay",
+      "about": "A pitch's last match: its replay and the list of its games.",
+      "request": {
+        "method": "GET",
+        "path": "/api/replay",
+        "query": {
+          "pitch": "xwbj934egw2g"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "v": 1797789660000,
+          "at": 1797789660000,
+          "sealed": false,
+          "tag": "#XSY7T398",
+          "games": [
+            {
+              "n": 1,
+              "v": 1797789660000,
+              "winner": "A",
+              "turn": 9,
+              "names": {
+                "A": null,
+                "B": null
+              },
+              "tag": "#XSY7T398"
+            }
+          ],
+          "replay": {
+            "v": 1,
+            "engine": "3.3",
+            "setup": {},
+            "n": 1,
+            "h0": "0",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                },
+                "h": "1",
+                "ts": 1797789660000
+              }
+            ],
+            "hash": "1",
+            "snap": "{\"opts\":{},\"save\":{\"game\":{\"winner\":\"A\",\"turn\":9}}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "replay-n",
+      "route": "GET /replay",
+      "about": "One match of a pitch by its number.",
+      "request": {
+        "method": "GET",
+        "path": "/api/replay",
+        "query": {
+          "pitch": "xwbj934egw2g",
+          "n": "1"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "v": 1797789660000,
+          "at": 1797789660000,
+          "sealed": false,
+          "tag": "#XSY7T398",
+          "games": [
+            {
+              "n": 1,
+              "v": 1797789660000,
+              "winner": "A",
+              "turn": 9,
+              "names": {
+                "A": null,
+                "B": null
+              },
+              "tag": "#XSY7T398"
+            }
+          ],
+          "replay": {
+            "v": 1,
+            "engine": "3.3",
+            "setup": {},
+            "n": 1,
+            "h0": "0",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                },
+                "h": "1",
+                "ts": 1797789660000
+              }
+            ],
+            "hash": "1",
+            "snap": "{\"opts\":{},\"save\":{\"game\":{\"winner\":\"A\",\"turn\":9}}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "replay-none",
+      "route": "GET /replay",
+      "about": "A pitch with no kept match: no replay.",
+      "request": {
+        "method": "GET",
+        "path": "/api/replay",
+        "query": {
+          "pitch": "yep29seazetr"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": "yep29seazetr",
+          "v": 0,
+          "at": null,
+          "sealed": false,
+          "tag": null,
+          "games": [],
+          "replay": null
+        }
+      }
+    },
+    {
+      "id": "replay-bad-pitch",
+      "route": "GET /replay",
+      "about": "Refused: not a pitch code.",
+      "request": {
+        "method": "GET",
+        "path": "/api/replay",
+        "query": {
+          "pitch": "nope"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-pitch",
+          "message": "That is not a pitch code."
+        }
+      }
+    },
+    {
+      "id": "replay-bad-n",
+      "route": "GET /replay",
+      "about": "Refused: not a match number.",
+      "request": {
+        "method": "GET",
+        "path": "/api/replay",
+        "query": {
+          "pitch": "xwbj934egw2g",
+          "n": "first"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "`n` must be a match number."
+        }
+      }
+    },
+    {
+      "id": "reel",
+      "route": "POST /reel",
+      "about": "Highlight reels are gone: every well formed ask is answered unavailable.",
+      "request": {
+        "method": "POST",
+        "path": "/api/reel",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "pitch": "xwbj934egw2g"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "v": 0,
+          "reel": null,
+          "why": "unavailable"
+        }
+      }
+    },
+    {
+      "id": "reel-bad-pitch",
+      "route": "POST /reel",
+      "about": "Refused: not a pitch code.",
+      "request": {
+        "method": "POST",
+        "path": "/api/reel",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "pitch": "nope"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-pitch",
+          "message": "That is not a pitch code."
+        }
+      }
+    },
+    {
+      "id": "pitch-players",
+      "route": "GET /pitch/{code}/players",
+      "about": "Who has played on the pitch.",
+      "request": {
+        "method": "GET",
+        "path": "/api/pitch/xwbj934egw2g/players",
+        "query": {
+          "sort": "last"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "players": [
+            {
+              "name": "Brave Birch",
+              "king": "day",
+              "tag": "#GP7A7ES4",
+              "games": 1,
+              "last": 1797789660000,
+              "maker": true,
+              "you": false
+            }
+          ],
+          "total": 1,
+          "next": null
+        }
+      }
+    },
+    {
+      "id": "account-pitches",
+      "route": "GET /account/pitches",
+      "about": "The pitches Anna has played on and made.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/pitches",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitches": [
+            {
+              "code": "xwbj934egw2g",
+              "tag": "#DCRYHAV9",
+              "name": null,
+              "scene": "day",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": true,
+              "pinCode": "2468",
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": 1797789600000,
+              "last": 1797789660000,
+              "games": 1,
+              "regulars": 1,
+              "faded": null,
+              "mine": true,
+              "played": true,
+              "followed": false,
+              "plays": 1,
+              "fadesAt": 1805565660000
+            },
+            {
+              "code": "k7mpq2rstw",
+              "tag": null,
+              "name": null,
+              "scene": "beach",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": false,
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": null,
+              "last": null,
+              "games": 0,
+              "regulars": 0,
+              "faded": null,
+              "mine": true,
+              "played": false,
+              "followed": false,
+              "plays": 0,
+              "fadesAt": 1805565600000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "account-games",
+      "route": "GET /account/games",
+      "about": "Anna's games.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/games",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "games": [
+            {
+              "tag": "#XSY7T398",
+              "at": 1797789660000,
+              "kind": "pitch",
+              "won": true,
+              "pitch": {
+                "tag": "#DCRYHAV9",
+                "name": null,
+                "scene": "day",
+                "code": "xwbj934egw2g",
+                "faded": false
+              },
+              "with": [],
+              "vs": [
+                {
+                  "name": null,
+                  "king": null,
+                  "tag": null,
+                  "bot": null,
+                  "gone": false
+                }
+              ]
+            }
+          ],
+          "next": null
+        }
+      }
+    },
+    {
+      "id": "account-games-bad-cursor",
+      "route": "GET /account/games",
+      "about": "Refused: a cursor this call did not give.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/games",
+        "query": {
+          "cursor": "nonsense"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-cursor",
+          "message": "That is not a cursor this call gave."
+        }
+      }
+    },
+    {
+      "id": "account-start-carla",
+      "route": "POST /account/start",
+      "about": "Carla asks for a sign-in mail in the app.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "carla@example.test",
+          "newsletter": false
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-verify-code",
+      "route": "POST /account/verify",
+      "about": "Carla signs in with the mail's code.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "carla@example.test",
+          "code": "059887"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=2YZ2JS2ySUKgKKxZ.qHGVm9qAkH-jFSvU2gQ81jkAFdrOt5yloxDARzKPAcs; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "2YZ2JS2ySUKgKKxZ",
+            "tag": "#MQ3A25EZ",
+            "email": "carla@example.test",
+            "newsletter": false,
+            "card": null,
+            "created": 1797789660000
+          },
+          "made": true
+        }
+      }
+    },
+    {
+      "id": "account-claim-bad-proof",
+      "route": "POST /account/claim",
+      "about": "Refused: a proof that is not a seat's.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/claim",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=2YZ2JS2ySUKgKKxZ.qHGVm9qAkH-jFSvU2gQ81jkAFdrOt5yloxDARzKPAcs"
+        },
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "n": 1,
+          "proof": "abc"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-proof",
+          "message": "That is not a proof of a seat."
+        }
+      }
+    },
+    {
+      "id": "account-claim-signed-out",
+      "route": "POST /account/claim",
+      "about": "Refused: no session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/claim",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "n": 1,
+          "proof": "fe0420c413d02955f21062c86b6ceeaa64e8b4f26a6a614487d712be7ed44274"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-claim",
+      "route": "POST /account/claim",
+      "about": "Carla claims the guest seat she played, with its proof: claimed, its badges once the match is checked again.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/claim",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=2YZ2JS2ySUKgKKxZ.qHGVm9qAkH-jFSvU2gQ81jkAFdrOt5yloxDARzKPAcs"
+        },
+        "body": {
+          "pitch": "xwbj934egw2g",
+          "n": 1,
+          "proof": "fe0420c413d02955f21062c86b6ceeaa64e8b4f26a6a614487d712be7ed44274"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "claimed": true,
+          "pending": true
+        }
+      }
+    },
+    {
+      "id": "game",
+      "route": "POST /game",
+      "about": "Anna's match against the computer on one device: kept, with its tag.",
+      "request": {
+        "method": "POST",
+        "path": "/api/game",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "g": {
+            "mode": "solo",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "actions": [
+              {
+                "type": "throw"
+              }
+            ],
+            "hashes": [
+              "1"
+            ],
+            "options": {}
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true,
+          "tag": "#MZGHH7AM"
+        }
+      }
+    },
+    {
+      "id": "game-guest",
+      "route": "POST /game",
+      "about": "A guest's match on one device: kept, no tag.",
+      "request": {
+        "method": "POST",
+        "path": "/api/game",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "g": {
+            "mode": "solo",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":2}}}",
+            "actions": [
+              {
+                "type": "throw"
+              }
+            ],
+            "hashes": [
+              "1"
+            ],
+            "options": {}
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "game-bad-message",
+      "route": "POST /game",
+      "about": "Refused: not a mode recorded this way.",
+      "request": {
+        "method": "POST",
+        "path": "/api/game",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "g": {
+            "mode": "pitch",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "actions": [
+              {
+                "type": "throw"
+              }
+            ],
+            "hashes": [
+              "1"
+            ],
+            "options": {}
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "The match's `mode` is not one that is recorded this way."
+        }
+      }
+    },
+    {
+      "id": "game-not-json",
+      "route": "POST /game",
+      "about": "Refused: the body is not JSON.",
+      "request": {
+        "method": "POST",
+        "path": "/api/game",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": "this is not json"
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "Send JSON."
+        }
+      }
+    },
+    {
+      "id": "account-sheet",
+      "route": "GET /account/sheet",
+      "about": "The score sheet of Anna's match on one device.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/sheet",
+        "query": {
+          "game": "#MZGHH7AM"
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "tag": "#MZGHH7AM",
+          "name": "brave-birch-vs-computer.txt",
+          "text": "Brave Birch v Computer (Club)\n1. A throws: 1 kubb\n"
+        }
+      }
+    },
+    {
+      "id": "account-sheet-bad",
+      "route": "GET /account/sheet",
+      "about": "Refused: no game named.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/sheet",
+        "query": {
+          "game": ""
+        },
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "Give the game's tag as `game`."
+        }
+      }
+    },
+    {
+      "id": "account-sheet-no-game",
+      "route": "GET /account/sheet",
+      "about": "Refused: a game that is not one of the player's.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/sheet",
+        "query": {
+          "game": "#MZGHH7AM"
+        },
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "no-game",
+          "message": "You have no game with that tag."
+        }
+      }
+    },
+    {
+      "id": "tag-game",
+      "route": "GET /tag/{tag}",
+      "about": "A game by its tag.",
+      "request": {
+        "method": "GET",
+        "path": "/api/tag/MZGHH7AM",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "kind": "game",
+          "tag": "#MZGHH7AM",
+          "game": {
+            "tag": "#MZGHH7AM",
+            "n": null,
+            "at": 1797789660000,
+            "sealed": false,
+            "pitch": null,
+            "result": {
+              "teams": null,
+              "winner": "A",
+              "turn": null,
+              "how": null,
+              "computer": {
+                "side": "B",
+                "level": "club"
+              }
+            },
+            "players": [
+              {
+                "side": "A",
+                "name": "Brave Birch",
+                "tag": "#GP7A7ES4",
+                "bot": false
+              },
+              {
+                "side": "B",
+                "name": "Club Bot",
+                "tag": null,
+                "bot": true,
+                "level": "club"
+              }
+            ],
+            "expired": true
+          },
+          "replay": null
+        }
+      }
+    },
+    {
+      "id": "tag-player",
+      "route": "GET /tag/{tag}",
+      "about": "A player by their tag.",
+      "request": {
+        "method": "GET",
+        "path": "/api/tag/GP7A7ES4",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "kind": "player",
+          "tag": "#GP7A7ES4",
+          "player": {
+            "tag": "#GP7A7ES4",
+            "name": "Brave Birch",
+            "king": "day",
+            "country": "United States",
+            "city": {
+              "name": "Minneapolis",
+              "region": "Minnesota"
+            },
+            "adorn": 0,
+            "badges": {
+              "firstHundred": [
+                1,
+                1
+              ],
+              "firstMakers": [
+                1,
+                1
+              ],
+              "pitchHopper": [
+                1,
+                0
+              ],
+              "pitchMaker": [
+                2,
+                1
+              ],
+              "played": [
+                2,
+                1
+              ]
+            },
+            "earned": {
+              "firstHundred": 1797789600000,
+              "firstMakers": 1797789600000,
+              "pitchMaker": 1797789600000,
+              "played": 1797789660000
+            },
+            "pitches": [
+              "#DCRYHAV9"
+            ],
+            "pitchList": [
+              {
+                "tag": "#DCRYHAV9",
+                "name": null,
+                "scene": "day",
+                "games": 1,
+                "made": true,
+                "code": "xwbj934egw2g"
+              },
+              {
+                "tag": null,
+                "name": null,
+                "scene": "beach",
+                "games": 0,
+                "made": true,
+                "code": "k7mpq2rstw"
+              }
+            ],
+            "pitchesTotal": 2,
+            "emotes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "tag-pitch",
+      "route": "GET /tag/{tag}",
+      "about": "A pitch by its tag.",
+      "request": {
+        "method": "GET",
+        "path": "/api/tag/DCRYHAV9",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "kind": "pitch",
+          "tag": "#DCRYHAV9",
+          "pitch": {
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "day",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "made": 1797789600000,
+            "last": 1797789660000,
+            "games": 1,
+            "regulars": 1,
+            "faded": null,
+            "join": true,
+            "code": "xwbj934egw2g",
+            "players": [
+              {
+                "name": "Brave Birch",
+                "king": "day",
+                "games": 1,
+                "tag": "#GP7A7ES4"
+              }
+            ],
+            "emotes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "tag-none",
+      "route": "GET /tag/{tag}",
+      "about": "Refused: a tag nobody has.",
+      "request": {
+        "method": "GET",
+        "path": "/api/tag/ZZZZZZZZ",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "no-tag",
+          "message": "Nothing has that tag."
+        }
+      }
+    },
+    {
+      "id": "share",
+      "route": "POST /share",
+      "about": "A match against the computer shared: a code and its tag.",
+      "request": {
+        "method": "POST",
+        "path": "/api/share",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "g": {
+            "client": "ios-3.3.0",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                }
+              },
+              {
+                "a": {
+                  "type": "throw"
+                }
+              }
+            ],
+            "end": {
+              "winner": "A",
+              "throws": 2
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "code": "c4gh9zeg9h",
+          "v": 1,
+          "tag": "#5B85MQRZ"
+        }
+      }
+    },
+    {
+      "id": "share-again",
+      "route": "POST /share",
+      "about": "The same match shared again: the code it already has.",
+      "request": {
+        "method": "POST",
+        "path": "/api/share",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "g": {
+            "client": "ios-3.3.0",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                }
+              },
+              {
+                "a": {
+                  "type": "throw"
+                }
+              }
+            ],
+            "end": {
+              "winner": "A",
+              "throws": 2
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "code": "c4gh9zeg9h",
+          "v": 1,
+          "tag": "#5B85MQRZ"
+        }
+      }
+    },
+    {
+      "id": "share-does-not-replay",
+      "route": "POST /share",
+      "about": "Not shared: the end says more throws than the log has.",
+      "request": {
+        "method": "POST",
+        "path": "/api/share",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "g": {
+            "client": "ios-3.3.0",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                }
+              },
+              {
+                "a": {
+                  "type": "throw"
+                }
+              }
+            ],
+            "end": {
+              "winner": "A",
+              "throws": 5
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "code": null,
+          "v": 0,
+          "why": "does-not-replay"
+        }
+      }
+    },
+    {
+      "id": "share-engine",
+      "route": "POST /share",
+      "about": "Not shared: an engine the api does not check.",
+      "request": {
+        "method": "POST",
+        "path": "/api/share",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "g": {
+            "client": "ios-3.3.0",
+            "engine": "0.1.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                }
+              },
+              {
+                "a": {
+                  "type": "throw"
+                }
+              }
+            ],
+            "end": {
+              "winner": "A",
+              "throws": 2
+            }
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "code": null,
+          "v": 0,
+          "why": "engine"
+        }
+      }
+    },
+    {
+      "id": "share-bad-message",
+      "route": "POST /share",
+      "about": "Refused: no `end`.",
+      "request": {
+        "method": "POST",
+        "path": "/api/share",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "g": {
+            "client": "ios-3.3.0",
+            "engine": "3.3.0",
+            "start": "{\"opts\":{},\"save\":{\"game\":{\"winner\":null,\"turn\":1}}}",
+            "log": [
+              {
+                "a": {
+                  "type": "throw"
+                }
+              },
+              {
+                "a": {
+                  "type": "throw"
+                }
+              }
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "`end` must be { winner, throws }."
+        }
+      }
+    },
+    {
+      "id": "report-throw",
+      "route": "POST /report",
+      "about": "A player's report about a throw.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "throw",
+            "mode": "solo",
+            "happened": "The baton went left.",
+            "should": "It should have gone straight."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "report-feedback",
+      "route": "POST /report",
+      "about": "Feedback from the app.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "feedback",
+            "mode": "solo",
+            "text": "More scenes, please."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "report-error",
+      "route": "POST /report",
+      "about": "An error report from the web game.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "error",
+            "source": "error",
+            "message": "Something broke."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "report-bad-message",
+      "route": "POST /report",
+      "about": "Refused: a report that says nothing.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "throw",
+            "mode": "solo",
+            "happened": "",
+            "should": ""
+          }
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "Say what happened, or what should have happened."
+        }
+      }
+    },
+    {
+      "id": "report-bad-origin",
+      "route": "POST /report",
+      "about": "Refused: an origin that may not call the api.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "content-type": "application/json",
+          "origin": "https://example.com"
+        },
+        "body": {
+          "r": {
+            "kind": "feedback",
+            "mode": "solo",
+            "text": "Hello."
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "forbidden",
+          "message": "That origin may not call this."
+        }
+      }
+    },
+    {
+      "id": "account-badges",
+      "route": "GET /account/badges",
+      "about": "Anna's badges.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/badges",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "badges": [
+            {
+              "id": "firstHundred",
+              "count": 1,
+              "level": "one",
+              "earned": {
+                "one": 1797789600
+              }
+            },
+            {
+              "id": "firstMakers",
+              "count": 1,
+              "level": "one",
+              "earned": {
+                "one": 1797789600
+              }
+            },
+            {
+              "id": "pitchHopper",
+              "count": 1,
+              "level": null,
+              "earned": {}
+            },
+            {
+              "id": "pitchMaker",
+              "count": 2,
+              "level": "beginner",
+              "earned": {
+                "beginner": 1797789600
+              }
+            },
+            {
+              "id": "played",
+              "count": 2,
+              "level": "beginner",
+              "earned": {
+                "beginner": 1797789660
+              }
+            }
+          ],
+          "levels": 4,
+          "adornment": 0
+        }
+      }
+    },
+    {
+      "id": "account-chips",
+      "route": "GET /account/chips",
+      "about": "Anna's chips: the balance and the payments.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/chips",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "balance": 191,
+          "today": {
+            "paid": 2,
+            "of": 5,
+            "until": 1797832800000
+          },
+          "streak": 2,
+          "zone": "America/Chicago",
+          "recent": [
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 18,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 0
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "n": 1
+            },
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 23,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 5
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3
+            },
+            {
+              "at": 1797789660000,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "played",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600001,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "pitchMaker",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstMakers",
+              "level": "one"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstHundred",
+              "level": "one"
+            }
+          ],
+          "preview": false,
+          "news": []
+        }
+      }
+    },
+    {
+      "id": "account-chips-match",
+      "route": "POST /account/chips/match",
+      "about": "What a pitch match paid Anna.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/chips/match",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "forAccount": "TAWReTBLC7J_w6H8",
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "n": 1
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "status": "paid",
+          "amount": 18,
+          "balance": 191,
+          "preview": false
+        }
+      }
+    },
+    {
+      "id": "account-chips-match-changed",
+      "route": "POST /account/chips/match",
+      "about": "Refused: the signed-in player is not the one asked about.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/chips/match",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "forAccount": "JykrxF6KDlm36Usz",
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "n": 1
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "account-changed",
+          "message": "The signed-in player changed."
+        }
+      }
+    },
+    {
+      "id": "account-news",
+      "route": "GET /account/news",
+      "about": "Anna's news: a gift of chips, paid.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/news",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "news": [
+            {
+              "id": "welcome-2026",
+              "kind": "gift",
+              "chips": 1000,
+              "emote": null,
+              "title": "A gift for you",
+              "message": "Some chips to spend on an emote.",
+              "at": 1797876060000
+            }
+          ],
+          "balance": 1191
+        }
+      }
+    },
+    {
+      "id": "account-news-seen",
+      "route": "POST /account/news/seen",
+      "about": "Anna has seen the gift.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/news/seen",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "ids": [
+            "welcome-2026"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "news": [],
+          "balance": 1191
+        }
+      }
+    },
+    {
+      "id": "account-news-seen-bad",
+      "route": "POST /account/news/seen",
+      "about": "Refused: not a list of ids.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/news/seen",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "ids": "welcome-2026"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "`ids` is a list of at most 50 gift ids."
+        }
+      }
+    },
+    {
+      "id": "account-emotes",
+      "route": "GET /account/emotes",
+      "about": "The emotes Anna owns and their prices.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/emotes",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "catalogRevision": "cbd4ef92f798",
+          "owned": [
+            "crying-baton",
+            "laughing-kubb",
+            "my-bad",
+            "crown-tip",
+            "pitch-wave",
+            "close-one",
+            "heartwood",
+            "ready"
+          ],
+          "fav": [],
+          "prices": {
+            "beginner": 250,
+            "club": 1000,
+            "pro": 2500,
+            "flags": 250
+          },
+          "balance": 1191,
+          "used": {}
+        }
+      }
+    },
+    {
+      "id": "account-emotes-buy",
+      "route": "POST /account/emotes/buy",
+      "about": "Anna buys an emote with chips.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/emotes/buy",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "id": "side-eye-king"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "bought": true,
+          "catalogRevision": "cbd4ef92f798",
+          "owned": [
+            "crying-baton",
+            "side-eye-king",
+            "laughing-kubb",
+            "my-bad",
+            "crown-tip",
+            "pitch-wave",
+            "close-one",
+            "heartwood",
+            "ready"
+          ],
+          "fav": [],
+          "prices": {
+            "beginner": 250,
+            "club": 1000,
+            "pro": 2500,
+            "flags": 250
+          },
+          "balance": 941,
+          "used": {}
+        }
+      }
+    },
+    {
+      "id": "account-emotes-buy-unknown",
+      "route": "POST /account/emotes/buy",
+      "about": "Refused: not an emote.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/emotes/buy",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "id": "no-such-emote"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-emote",
+          "message": "That is not one of the emotes."
+        }
+      }
+    },
+    {
+      "id": "account-emotes-buy-too-poor",
+      "route": "POST /account/emotes/buy",
+      "about": "Refused: not enough chips.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/emotes/buy",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "id": "timber"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "chips",
+          "message": "Not enough chips for that emote yet."
+        }
+      }
+    },
+    {
+      "id": "account-emotes-fav",
+      "route": "PUT /account/emotes/fav",
+      "about": "Anna's favorite emotes.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/emotes/fav",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "fav": [
+            "side-eye-king",
+            "crying-baton"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "catalogRevision": "cbd4ef92f798",
+          "owned": [
+            "crying-baton",
+            "side-eye-king",
+            "laughing-kubb",
+            "my-bad",
+            "crown-tip",
+            "pitch-wave",
+            "close-one",
+            "heartwood",
+            "ready"
+          ],
+          "fav": [
+            "side-eye-king",
+            "crying-baton"
+          ],
+          "prices": {
+            "beginner": 250,
+            "club": 1000,
+            "pro": 2500,
+            "flags": 250
+          },
+          "balance": 941,
+          "used": {}
+        }
+      }
+    },
+    {
+      "id": "account-emotes-fav-not-owned",
+      "route": "PUT /account/emotes/fav",
+      "about": "Refused: an emote Anna does not own.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/emotes/fav",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "fav": [
+            "timber"
+          ]
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-fav",
+          "message": "A favorite must be an emote you own."
+        }
+      }
+    },
+    {
+      "id": "account-card-token",
+      "route": "POST /account/card-token",
+      "about": "Anna's signed player card for a pitch.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/card-token",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA",
+          "x-throwing-wood-active": "1"
+        },
+        "body": {
+          "pitch": "xwbj934egw2g"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "card": "tw1.eyJ2IjoxLCJhY2N0IjoiVEFXUmVUQkxDN0pfdzZIOCIsIm5hbWUiOiJCcmF2ZSBCaXJjaCIsImtpbmciOiJkYXkiLCJjb3VudHJ5IjoiVW5pdGVkIFN0YXRlcyIsImNpdHkiOnsibmFtZSI6Ik1pbm5lYXBvbGlzIiwicmVnaW9uIjoiTWlubmVzb3RhIn0sImFkb3JuIjowLCJiIjp7ImZpcnN0SHVuZHJlZCI6WzEsMV0sImZpcnN0TWFrZXJzIjpbMSwxXSwicGl0Y2hIb3BwZXIiOlsxLDBdLCJwaXRjaE1ha2VyIjpbMiwxXSwicGxheWVkIjpbMiwxXX0sInAiOlsiI0RDUllIQVY5Il0sInQiOiIjR1A3QTdFUzQiLCJlIjoiX3dBQUFBUSIsImQiOiJlMGE3NTEyZWI5YzVjNGRkIiwidSI6MSwiaWF0IjoxNzk3ODc2MDYwLCJleHAiOjE3OTc4Nzk2NjB9.dZjPe5FJmU4597gp6GBoqzow_Q_jk8kbWBjPiHpdr3I",
+          "expires": 1797879660000
+        }
+      }
+    },
+    {
+      "id": "account-use-here",
+      "route": "POST /account/use-here",
+      "about": "This device becomes the one in use.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/use-here",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA",
+          "x-throwing-wood-active": "1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "here": true
+        }
+      }
+    },
+    {
+      "id": "account-tv",
+      "route": "POST /account/tv",
+      "about": "The Apple TV asks for a code to show.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv",
+        "headers": {}
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "code": "6D4TYTQ6",
+          "poll": "ODi61Xd-6chiBHnI08fXnLCxovFP3_zSpHUgpOA70yg",
+          "expires": 1797876660000,
+          "every": 5
+        }
+      }
+    },
+    {
+      "id": "account-tv-poll-waiting",
+      "route": "POST /account/tv/poll",
+      "about": "The TV polls: still waiting for a phone.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv/poll",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "6D4TYTQ6",
+          "poll": "ODi61Xd-6chiBHnI08fXnLCxovFP3_zSpHUgpOA70yg"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "waiting": true
+        }
+      }
+    },
+    {
+      "id": "account-tv-confirm-expired",
+      "route": "POST /account/tv/confirm",
+      "about": "Refused: a code no TV is showing.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv/confirm",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "code": "ZZZZZZZZ"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "That TV code has run out. Start again on the TV."
+        }
+      }
+    },
+    {
+      "id": "account-tv-confirm",
+      "route": "POST /account/tv/confirm",
+      "about": "Anna's phone confirms the code her TV shows.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv/confirm",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "code": "6D4TYTQ6"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "confirmed": true
+        }
+      }
+    },
+    {
+      "id": "account-tv-poll",
+      "route": "POST /account/tv/poll",
+      "about": "The TV polls again: signed in, with its own session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv/poll",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "6D4TYTQ6",
+          "poll": "ODi61Xd-6chiBHnI08fXnLCxovFP3_zSpHUgpOA70yg"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.puQ1ZEqNHH53Awudt6qgx_6QqxxGMu_F3xngapUZ_PQ; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          },
+          "made": false
+        }
+      }
+    },
+    {
+      "id": "account-tv-poll-expired",
+      "route": "POST /account/tv/poll",
+      "about": "Refused: the code was used.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/tv/poll",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "6D4TYTQ6",
+          "poll": "ODi61Xd-6chiBHnI08fXnLCxovFP3_zSpHUgpOA70yg"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "That TV code has run out. Start again on the TV."
+        }
+      }
+    },
+    {
+      "id": "account-start-existing",
+      "route": "POST /account/start",
+      "about": "Anna asks for a code in the app, as a returning player.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna@example.test",
+          "newsletter": false,
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-verify-existing",
+      "route": "POST /account/verify",
+      "about": "The code signs Anna in: a fresh proof of her address for linking.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "anna@example.test",
+          "code": "082749",
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          },
+          "made": false
+        }
+      }
+    },
+    {
+      "id": "account-steam-link-email-required",
+      "route": "POST /account/steam/link",
+      "about": "Refused: the session's proof of the address is too old to link.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/link",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "ticket": "aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00aa00",
+          "account": "TAWReTBLC7J_w6H8"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "email-required",
+          "message": "Sign in by email again before linking."
+        }
+      }
+    },
+    {
+      "id": "account-steam-link",
+      "route": "POST /account/steam/link",
+      "about": "Anna links her Steam account from the desktop app.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/link",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "ticket": "aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01aa01",
+          "account": "TAWReTBLC7J_w6H8"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "linked": true
+        }
+      }
+    },
+    {
+      "id": "account-steam",
+      "route": "POST /account/steam",
+      "about": "Steam signs Anna in on the desktop.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.IsVCb1a74y2YmYrvPDiwxKbNgPAYLlNZeEqm6ZpozpQ; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "steam"
+            ],
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          },
+          "made": false
+        }
+      }
+    },
+    {
+      "id": "account-steam-ticket-used",
+      "route": "POST /account/steam",
+      "about": "Refused: a Steam ticket used before.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02aa02"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {},
+        "body": {
+          "error": "invalid-ticket",
+          "message": "Request a fresh Steam ticket."
+        }
+      }
+    },
+    {
+      "id": "account-steam-unlinked",
+      "route": "POST /account/steam",
+      "about": "Refused: a Steam account no player has linked.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01bb01"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "steam-unlinked",
+          "message": "Sign in by email and link Steam first."
+        }
+      }
+    },
+    {
+      "id": "account-steam-web",
+      "route": "POST /account/steam",
+      "about": "Refused: Steam sign-in is the desktop app's, never a browser's.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03aa03"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {},
+        "body": {
+          "error": "unavailable",
+          "message": "Steam sign-in is unavailable."
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-start",
+      "route": "POST /account/steam/pair/start",
+      "about": "The desktop app, with Bruno's Steam ticket, asks for a code to type on the phone.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02bb02"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "code": "STEAM-W9KG-DKTF",
+          "poll": "5GaRFxy470lZ0TEa_VzgAVSqiEB8jx3IOXf6HZ6TVss",
+          "expires": 1797876660000,
+          "every": 5
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-start-linked",
+      "route": "POST /account/steam/pair/start",
+      "about": "Refused: that Steam account is linked already.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04aa04"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "steam-linked",
+          "message": "One of these accounts is already linked."
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-poll-waiting",
+      "route": "POST /account/steam/pair/poll",
+      "about": "The desktop polls: no phone has approved yet.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/poll",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-W9KG-DKTF",
+          "poll": "5GaRFxy470lZ0TEa_VzgAVSqiEB8jx3IOXf6HZ6TVss"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "waiting": true
+        }
+      }
+    },
+    {
+      "id": "account-start-bruno-again",
+      "route": "POST /account/start",
+      "about": "Bruno asks for a code to prove his address afresh.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "newsletter": false,
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-verify-bruno-again",
+      "route": "POST /account/verify",
+      "about": "Bruno's code signs him in again.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "email": "bruno@example.test",
+          "code": "866119",
+          "intent": "existing"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "JykrxF6KDlm36Usz",
+            "tag": "#KAQMW5SD",
+            "email": "bruno@example.test",
+            "newsletter": true,
+            "card": {
+              "name": "Lucky Larch",
+              "king": "beach",
+              "city": null
+            },
+            "created": 1797789600000
+          },
+          "made": false
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-approve-expired",
+      "route": "POST /account/steam/pair/approve",
+      "about": "Refused: a code no desktop asked for.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/approve",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        },
+        "body": {
+          "account": "JykrxF6KDlm36Usz",
+          "code": "STEAM-2222-2222"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "pair-expired",
+          "message": "Start again on Steam."
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-approve",
+      "route": "POST /account/steam/pair/approve",
+      "about": "Bruno's phone approves the code the desktop shows.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/approve",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        },
+        "body": {
+          "account": "JykrxF6KDlm36Usz",
+          "code": "STEAM-W9KG-DKTF"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "approved": true,
+          "expires": 1797876660000
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-poll",
+      "route": "POST /account/steam/pair/poll",
+      "about": "The desktop polls: approved, with the player's name and tag to confirm.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/poll",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-W9KG-DKTF",
+          "poll": "5GaRFxy470lZ0TEa_VzgAVSqiEB8jx3IOXf6HZ6TVss"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "name": "Lucky Larch",
+          "tag": "#KAQMW5SD"
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-finish-wrong",
+      "route": "POST /account/steam/pair/finish",
+      "about": "Refused: the desktop confirmed a different tag.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/finish",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-W9KG-DKTF",
+          "poll": "5GaRFxy470lZ0TEa_VzgAVSqiEB8jx3IOXf6HZ6TVss",
+          "confirm": "#ZZZZZZZZ",
+          "ticket": "bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03bb03"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "pair-expired",
+          "message": "Start again on Steam."
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-finish",
+      "route": "POST /account/steam/pair/finish",
+      "about": "The desktop confirms the tag: Steam is linked to Bruno's account.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/finish",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-W9KG-DKTF",
+          "poll": "5GaRFxy470lZ0TEa_VzgAVSqiEB8jx3IOXf6HZ6TVss",
+          "confirm": "#KAQMW5SD",
+          "ticket": "bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04bb04"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "linked": true
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-start-other",
+      "route": "POST /account/steam/pair/start",
+      "about": "Another desktop asks for a code.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket": "cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01cc01"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {},
+        "body": {
+          "code": "STEAM-GP8S-CTQM",
+          "poll": "KqYuEyszxTFNY5W2erXvtqTF5PxtCXBB99-thKty4S8",
+          "expires": 1797876660000,
+          "every": 5
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-cancel",
+      "route": "POST /account/steam/pair/cancel",
+      "about": "The desktop cancels its code.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/cancel",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-GP8S-CTQM",
+          "poll": "KqYuEyszxTFNY5W2erXvtqTF5PxtCXBB99-thKty4S8"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "cancelled": true
+        }
+      }
+    },
+    {
+      "id": "account-steam-pair-cancel-expired",
+      "route": "POST /account/steam/pair/cancel",
+      "about": "Refused: the code was cancelled.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/steam/pair/cancel",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "code": "STEAM-GP8S-CTQM",
+          "poll": "KqYuEyszxTFNY5W2erXvtqTF5PxtCXBB99-thKty4S8"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "pair-expired",
+          "message": "Start again on Steam."
+        }
+      }
+    },
+    {
+      "id": "account-apple-challenge",
+      "route": "POST /account/apple/challenge",
+      "about": "The app starts Sign in with Apple: the state, verifier and nonce for Apple.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/challenge",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "intent": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "state": "aMATEBHFQ2USU40506l6Fi3TQvYKFcjxRekSs5Q86Kc",
+          "verifier": "mkkAMH5yBgB5zo0Qv3QxbQVKsSex61qdFyc7u_SvnYk",
+          "nonce": "Qz7bzvM4VcE5Bp1JdGhhslJMn5zN0rTu5v5P0wZ7V-c",
+          "expires": 1797876360000,
+          "audience": "com.example.throwingwood"
+        }
+      }
+    },
+    {
+      "id": "account-apple-verify-expired",
+      "route": "POST /account/apple/verify",
+      "about": "Refused: a state the api did not give.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "state": "SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS",
+          "verifier": "VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+          "identityToken": "apple-dora",
+          "code": "apple-code"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {},
+        "body": {
+          "error": "expired",
+          "message": "Start again with Apple."
+        }
+      }
+    },
+    {
+      "id": "account-apple-verify-unlinked",
+      "route": "POST /account/apple/verify",
+      "about": "Apple vouches for Dora, whom no player is: she may make one.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "state": "aMATEBHFQ2USU40506l6Fi3TQvYKFcjxRekSs5Q86Kc",
+          "verifier": "mkkAMH5yBgB5zo0Qv3QxbQVKsSex61qdFyc7u_SvnYk",
+          "identityToken": "apple-dora",
+          "code": "apple-code-1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "unlinked": true,
+          "canCreate": true
+        }
+      }
+    },
+    {
+      "id": "account-apple-create",
+      "route": "POST /account/apple/create",
+      "about": "Dora makes her account with Apple: the account and the session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/create",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "state": "aMATEBHFQ2USU40506l6Fi3TQvYKFcjxRekSs5Q86Kc",
+          "verifier": "mkkAMH5yBgB5zo0Qv3QxbQVKsSex61qdFyc7u_SvnYk"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.NZzyq7n42_VQE7tn-h4ULdxc4FAZ_3lIFWztuw4ds_A; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "qY5V416Z0LMwTQRB",
+            "tag": "#S7E4P2NR",
+            "email": "dora@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": false,
+            "card": null,
+            "created": 1797876060000
+          },
+          "made": true
+        }
+      }
+    },
+    {
+      "id": "account-apple-challenge-again",
+      "route": "POST /account/apple/challenge",
+      "about": "Dora signs in with Apple again, on another device.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/challenge",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "intent": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "state": "AcKmzNqvW_n8lVaQLqQddDXcF1Miq4K9J9LqiEsTgsQ",
+          "verifier": "K9EM7CTxOJKbHg055xoCZ1ppNJ5tyQRWKNKzLEWbo1I",
+          "nonce": "BNQoltN2x9cAxovmO-JJnQ60O5qq0Rgun92IblZcv88",
+          "expires": 1797876360000,
+          "audience": "com.example.throwingwood"
+        }
+      }
+    },
+    {
+      "id": "account-apple-verify-signin",
+      "route": "POST /account/apple/verify",
+      "about": "Apple vouches for Dora, whose account it is linked to: signed in.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/verify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "state": "AcKmzNqvW_n8lVaQLqQddDXcF1Miq4K9J9LqiEsTgsQ",
+          "verifier": "K9EM7CTxOJKbHg055xoCZ1ppNJ5tyQRWKNKzLEWbo1I",
+          "identityToken": "apple-dora",
+          "code": "apple-code-2"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "set-cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.-0eYaIIx7CWz18O3Q6ZjcfSH9d61wvaR7c7Bw6I_F74; Path=/; HttpOnly; SameSite=Lax; Max-Age=7776000; Secure"
+        },
+        "body": {
+          "account": {
+            "id": "qY5V416Z0LMwTQRB",
+            "tag": "#S7E4P2NR",
+            "email": "dora@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": false,
+            "card": null,
+            "created": 1797876060000
+          },
+          "made": false
+        }
+      }
+    },
+    {
+      "id": "account-apple-challenge-link",
+      "route": "POST /account/apple/challenge",
+      "about": "Anna starts linking Apple to her account.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/challenge",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "intent": "link",
+          "account": "TAWReTBLC7J_w6H8"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "state": "1MdiJX4fjcZ7G5-0AS2vFcLpuUG6JbfIUTEQirVYn_o",
+          "verifier": "DeoRXkW2Nr2uSLvp3n1qIe23wyWerlfokzobnRnb4pI",
+          "nonce": "5Re4DYdCVXGwfKLNEfjzs91tc74OtOS4YshzMlhHUYc",
+          "expires": 1797876360000,
+          "audience": "com.example.throwingwood"
+        }
+      }
+    },
+    {
+      "id": "account-apple-verify-link",
+      "route": "POST /account/apple/verify",
+      "about": "Apple vouches for Anna: confirm the link.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/verify",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "state": "1MdiJX4fjcZ7G5-0AS2vFcLpuUG6JbfIUTEQirVYn_o",
+          "verifier": "DeoRXkW2Nr2uSLvp3n1qIe23wyWerlfokzobnRnb4pI",
+          "identityToken": "apple-anna",
+          "code": "apple-code-3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "confirm": true,
+          "account": "TAWReTBLC7J_w6H8"
+        }
+      }
+    },
+    {
+      "id": "account-apple-link-changed",
+      "route": "POST /account/apple/link",
+      "about": "Refused: the account named is not the signed-in one.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/link",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "state": "1MdiJX4fjcZ7G5-0AS2vFcLpuUG6JbfIUTEQirVYn_o",
+          "verifier": "DeoRXkW2Nr2uSLvp3n1qIe23wyWerlfokzobnRnb4pI",
+          "account": "JykrxF6KDlm36Usz"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "account-changed",
+          "message": "The signed-in player changed."
+        }
+      }
+    },
+    {
+      "id": "account-apple-link",
+      "route": "POST /account/apple/link",
+      "about": "Apple is linked to Anna's account.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/link",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "state": "1MdiJX4fjcZ7G5-0AS2vFcLpuUG6JbfIUTEQirVYn_o",
+          "verifier": "DeoRXkW2Nr2uSLvp3n1qIe23wyWerlfokzobnRnb4pI",
+          "account": "TAWReTBLC7J_w6H8"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "linked": true
+        }
+      }
+    },
+    {
+      "id": "account-apple-challenge-cancelled",
+      "route": "POST /account/apple/challenge",
+      "about": "A Sign in with Apple the player gives up.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/challenge",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "intent": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "state": "Hutf6eauAF_xF8TDzZpeXrF97kVKEWIfizY35ZGFKiE",
+          "verifier": "3W74qYNzwCAlOaH7MarjTh-uQ_rMXXrQ65XAYHkDUVY",
+          "nonce": "mkgnjYF2uK4HbT-z6NIC73gfmk2eH9EwL8NlW8alJBI",
+          "expires": 1797876360000,
+          "audience": "com.example.throwingwood"
+        }
+      }
+    },
+    {
+      "id": "account-apple-cancel",
+      "route": "POST /account/apple/cancel",
+      "about": "The flow is thrown away.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/cancel",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "state": "Hutf6eauAF_xF8TDzZpeXrF97kVKEWIfizY35ZGFKiE",
+          "verifier": "3W74qYNzwCAlOaH7MarjTh-uQ_rMXXrQ65XAYHkDUVY"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "cancelled": true
+        }
+      }
+    },
+    {
+      "id": "account-apple-notify",
+      "route": "POST /account/apple/notify",
+      "about": "Apple's server-to-server notice: Dora turned email forwarding off.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/apple/notify",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "payload": "eyJ0eXBlIjoiZW1haWwtZGlzYWJsZWQiLCJzdWJqZWN0Ijoic3ViamVjdC1kb3JhIiwianRpIjoibm90aWNlLTEiLCJlbWFpbCI6ImRvcmFAZXhhbXBsZS50ZXN0In0"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {}
+      }
+    },
+    {
+      "id": "account-recovery-start",
+      "route": "POST /account/recovery/start",
+      "about": "Dora adds a recovery address: a code is mailed to it.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/recovery/start",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.-0eYaIIx7CWz18O3Q6ZjcfSH9d61wvaR7c7Bw6I_F74"
+        },
+        "body": {
+          "account": "qY5V416Z0LMwTQRB",
+          "email": "dora.backup@example.test"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {},
+        "body": {
+          "sent": true
+        }
+      }
+    },
+    {
+      "id": "account-recovery-verify-bad-code",
+      "route": "POST /account/recovery/verify",
+      "about": "Refused: not the code that was mailed.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/recovery/verify",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.-0eYaIIx7CWz18O3Q6ZjcfSH9d61wvaR7c7Bw6I_F74"
+        },
+        "body": {
+          "account": "qY5V416Z0LMwTQRB",
+          "email": "dora.backup@example.test",
+          "code": "000000"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-code",
+          "message": "Request a new recovery code."
+        }
+      }
+    },
+    {
+      "id": "account-recovery-verify",
+      "route": "POST /account/recovery/verify",
+      "about": "The code adds the recovery address to Dora's account.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/recovery/verify",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.-0eYaIIx7CWz18O3Q6ZjcfSH9d61wvaR7c7Bw6I_F74"
+        },
+        "body": {
+          "account": "qY5V416Z0LMwTQRB",
+          "email": "dora.backup@example.test",
+          "code": "149570"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "qY5V416Z0LMwTQRB",
+            "tag": "#S7E4P2NR",
+            "email": "dora@example.test",
+            "linked": [
+              "apple"
+            ],
+            "recoveryEmail": "dora.backup@example.test",
+            "newsletter": false,
+            "card": null,
+            "created": 1797876060000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-recovery-start-signed-out",
+      "route": "POST /account/recovery/start",
+      "about": "Refused: no session cookie.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/recovery/start",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "account": "qY5V416Z0LMwTQRB",
+          "email": "dora.backup@example.test"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-disconnect-check",
+      "route": "POST /account/disconnect/check",
+      "about": "Can Anna disconnect Apple? Yes: she signs in by email too.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/disconnect/check",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "method": "apple"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ready": true
+        }
+      }
+    },
+    {
+      "id": "account-disconnect-check-not-ready",
+      "route": "POST /account/disconnect/check",
+      "about": "Not yet: Dora's Apple session is no proof of an email address.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/disconnect/check",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=qY5V416Z0LMwTQRB.-0eYaIIx7CWz18O3Q6ZjcfSH9d61wvaR7c7Bw6I_F74"
+        },
+        "body": {
+          "account": "qY5V416Z0LMwTQRB",
+          "method": "apple"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ready": false,
+          "reason": "email-required"
+        }
+      }
+    },
+    {
+      "id": "account-disconnect",
+      "route": "POST /account/disconnect",
+      "about": "Anna disconnects Steam.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/disconnect",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "method": "steam"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-disconnect-none",
+      "route": "POST /account/disconnect",
+      "about": "Refused: nothing of that kind is linked.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/disconnect",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "method": "steam"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "account-changed",
+          "message": "Check the player and try again."
+        }
+      }
+    },
+    {
+      "id": "account-watch-delete",
+      "route": "DELETE /account/watch/{code}",
+      "about": "Bruno stops watching the pitch.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/account/watch/xwbj934egw2g",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {}
+      }
+    },
+    {
+      "id": "account-watch-delete-bad-pitch",
+      "route": "DELETE /account/watch/{code}",
+      "about": "Refused: not a pitch code.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/account/watch/nope",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-pitch",
+          "message": "That is not a pitch code."
+        }
+      }
+    },
+    {
+      "id": "account-device-delete",
+      "route": "DELETE /account/device",
+      "about": "Bruno's iPhone stops taking notifications.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/account/device",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        },
+        "body": {
+          "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "platform": "ios"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {}
+      }
+    },
+    {
+      "id": "pitch-open-again-not-faded",
+      "route": "POST /pitch/{code}/open-again",
+      "about": "Refused: the pitch has not faded.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitch/xwbj934egw2g/open-again",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "not-faded",
+          "message": "This pitch has not faded."
+        }
+      }
+    },
+    {
+      "id": "pitch-delete-not-owner",
+      "route": "DELETE /pitch/{code}",
+      "about": "Refused: only the owner pulls up stakes.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/pitch/xwbj934egw2g",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "not-owner",
+          "message": "Only the pitch's owner can pull up stakes."
+        }
+      }
+    },
+    {
+      "id": "pitch-delete",
+      "route": "DELETE /pitch/{code}",
+      "about": "Anna pulls up stakes: the pitch fades.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/pitch/xwbj934egw2g",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {}
+      }
+    },
+    {
+      "id": "pitch-open-again-not-owner",
+      "route": "POST /pitch/{code}/open-again",
+      "about": "Refused: only the owner opens it again.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitch/xwbj934egw2g/open-again",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "not-owner",
+          "message": "Only the pitch's owner can open it again."
+        }
+      }
+    },
+    {
+      "id": "pitch-open-again",
+      "route": "POST /pitch/{code}/open-again",
+      "about": "Anna opens the faded pitch again.",
+      "request": {
+        "method": "POST",
+        "path": "/api/pitch/xwbj934egw2g/open-again",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "pitch": {
+            "code": "xwbj934egw2g",
+            "tag": "#DCRYHAV9",
+            "name": null,
+            "scene": "day",
+            "mode": "nearby",
+            "open": true,
+            "quick": false,
+            "listed": true,
+            "pin": true,
+            "pinCode": "2468",
+            "point": {
+              "lat": 44.98,
+              "lon": -93.27
+            },
+            "made": 1797789600000,
+            "last": 1797789660000,
+            "games": 1,
+            "regulars": 1,
+            "faded": null,
+            "mine": true,
+            "maker": {
+              "name": "Brave Birch",
+              "king": "day",
+              "tag": "#GP7A7ES4"
+            },
+            "you": {
+              "games": 1
+            },
+            "on": null,
+            "players": [
+              {
+                "name": "Brave Birch",
+                "king": "day",
+                "games": 1,
+                "tag": "#GP7A7ES4"
+              }
+            ],
+            "emotes": []
+          }
+        }
+      }
+    },
+    {
+      "id": "account-export",
+      "route": "GET /account/export",
+      "about": "Everything kept about Anna, as JSON.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/export",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "exported": 1797962460000,
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "created": 1797789600000
+          },
+          "sessions": [
+            {
+              "made": 1797789600000,
+              "used": 1797962460000,
+              "until": 1799172060000
+            },
+            {
+              "made": 1797876060000,
+              "used": 1797876060000,
+              "until": 1799085660000
+            },
+            {
+              "made": 1797876060000,
+              "used": 1797876060000,
+              "until": 1799085660000
+            }
+          ],
+          "appleLinked": true,
+          "places": [
+            {
+              "code": "k7mpq2rstw",
+              "tag": null,
+              "name": null,
+              "scene": "beach",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": false,
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": null,
+              "last": null,
+              "games": 0,
+              "regulars": 0,
+              "faded": null,
+              "mine": true
+            },
+            {
+              "code": "xwbj934egw2g",
+              "tag": "#DCRYHAV9",
+              "name": null,
+              "scene": "day",
+              "mode": "nearby",
+              "open": true,
+              "quick": false,
+              "listed": true,
+              "pin": true,
+              "pinCode": "2468",
+              "point": {
+                "lat": 44.98,
+                "lon": -93.27
+              },
+              "made": 1797789600000,
+              "last": 1797789660000,
+              "games": 1,
+              "regulars": 1,
+              "faded": null,
+              "mine": true
+            }
+          ],
+          "watching": [],
+          "with": [
+            {
+              "tag": "#MQ3A25EZ",
+              "games": 1,
+              "last": 1797789660000
+            }
+          ],
+          "games": [
+            {
+              "at": 1797789660000,
+              "kind": "device",
+              "pitch": null,
+              "tag": "#MZGHH7AM",
+              "side": "A",
+              "won": true,
+              "seats": {
+                "A": [
+                  {
+                    "tag": "#GP7A7ES4"
+                  }
+                ],
+                "B": [
+                  {
+                    "bot": "club"
+                  }
+                ]
+              }
+            },
+            {
+              "at": 1797789660000,
+              "kind": "pitch",
+              "pitch": "xwbj934egw2g",
+              "tag": "#XSY7T398",
+              "side": "A",
+              "won": true,
+              "seats": {
+                "A": [
+                  {
+                    "tag": "#GP7A7ES4"
+                  }
+                ],
+                "B": [
+                  {
+                    "tag": "#MQ3A25EZ"
+                  }
+                ]
+              }
+            }
+          ],
+          "unwatched": [],
+          "devices": [],
+          "regular": [
+            {
+              "code": "xwbj934egw2g",
+              "games": 1,
+              "last": 1797789660000
+            }
+          ],
+          "matches": [
+            {
+              "date": "2026-12-20",
+              "season": "2026-12",
+              "where": "device",
+              "side": "A",
+              "seat": 1,
+              "name": "Brave Birch",
+              "bot": false,
+              "result": "won",
+              "how": "king",
+              "doubles": 1,
+              "throws": 10,
+              "field": 6,
+              "base": 1,
+              "triples": 0,
+              "king": true,
+              "opponent": null,
+              "standing": 3,
+              "opponents": 0,
+              "tag": "#MZGHH7AM"
+            },
+            {
+              "date": "2026-12-20",
+              "season": "2026-12",
+              "where": "pitch",
+              "side": "A",
+              "seat": 1,
+              "name": "Brave Birch",
+              "bot": false,
+              "result": "won",
+              "how": "king",
+              "doubles": 1,
+              "throws": 10,
+              "field": 6,
+              "base": 1,
+              "triples": 0,
+              "king": true,
+              "opponent": null,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "host": false,
+              "countries": [
+                "United States"
+              ],
+              "accounts": 1,
+              "opponents": 0,
+              "tag": "#XSY7T398"
+            }
+          ],
+          "badges": {
+            "badges": [
+              {
+                "id": "firstHundred",
+                "count": 1,
+                "level": "one",
+                "earned": {
+                  "one": 1797789600
+                }
+              },
+              {
+                "id": "firstMakers",
+                "count": 1,
+                "level": "one",
+                "earned": {
+                  "one": 1797789600
+                }
+              },
+              {
+                "id": "pitchHopper",
+                "count": 1,
+                "level": null,
+                "earned": {}
+              },
+              {
+                "id": "pitchMaker",
+                "count": 2,
+                "level": "beginner",
+                "earned": {
+                  "beginner": 1797789600
+                }
+              },
+              {
+                "id": "played",
+                "count": 2,
+                "level": "beginner",
+                "earned": {
+                  "beginner": 1797789660
+                }
+              }
+            ],
+            "levels": 4,
+            "adornment": 0
+          },
+          "chips": {
+            "balance": 941,
+            "zone": null,
+            "payments": [
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstHundred",
+                "level": "one"
+              },
+              {
+                "at": 1797789600000,
+                "kind": "badge",
+                "amount": 50,
+                "badge": "firstMakers",
+                "level": "one"
+              },
+              {
+                "at": 1797789600001,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "pitchMaker",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789660000,
+                "kind": "badge",
+                "amount": 25,
+                "badge": "played",
+                "level": "beginner"
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 23,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 5
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3
+              },
+              {
+                "at": 1797789660000,
+                "kind": "match",
+                "amount": 18,
+                "parts": {
+                  "played": 10,
+                  "won": 5,
+                  "standing": 3,
+                  "streak": 0
+                },
+                "opponent": null,
+                "won": true,
+                "standing": 3,
+                "pitch": "xwbj934egw2g",
+                "n": 1
+              },
+              {
+                "at": 1797876060000,
+                "kind": "emote",
+                "amount": -250,
+                "emote": "side-eye-king"
+              },
+              {
+                "at": 1797876060000,
+                "kind": "gift",
+                "amount": 1000,
+                "gift": "welcome-2026",
+                "emote": null
+              }
+            ]
+          },
+          "gifts": {
+            "received": [
+              {
+                "id": "welcome-2026",
+                "kind": "gift",
+                "chips": 1000,
+                "emote": null,
+                "title": "A gift for you",
+                "message": "Some chips to spend on an emote.",
+                "at": 1797876060000,
+                "seen": 1797876060000
+              }
+            ],
+            "waiting": []
+          },
+          "emotes": {
+            "owned": [
+              "crying-baton",
+              "side-eye-king",
+              "laughing-kubb",
+              "my-bad",
+              "crown-tip",
+              "pitch-wave",
+              "close-one",
+              "heartwood",
+              "ready"
+            ],
+            "fav": [
+              "side-eye-king",
+              "crying-baton"
+            ],
+            "used": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "account-signout-everywhere",
+      "route": "POST /account/signout",
+      "about": "Bruno signs out everywhere: the cookie cleared.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/signout",
+        "headers": {
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.R5ftxu0lHLKuTq-w3SSl02Zui4tsaj3Vu4earU5FptY"
+        },
+        "body": {
+          "everywhere": true
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        }
+      }
+    },
+    {
+      "id": "account-signed-out-after",
+      "route": "GET /account",
+      "about": "Refused: the session ended.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-signout",
+      "route": "POST /account/signout",
+      "about": "Anna signs out of the app.",
+      "request": {
+        "method": "POST",
+        "path": "/api/account/signout",
+        "headers": {
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.c2ZQ7swyOyEGv8TlqErNcLGo8XSZoNI0gfY28g_HZ_g"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        }
+      }
+    },
+    {
+      "id": "account-delete-signed-out",
+      "route": "DELETE /account",
+      "about": "Refused: no session cookie.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/account",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        },
+        "body": {
+          "error": "signed-out",
+          "message": "Sign in first."
+        }
+      }
+    },
+    {
+      "id": "account-delete",
+      "route": "DELETE /account",
+      "about": "Anna deletes her account: the cookie cleared.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/account",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
+        }
+      }
+    }
+  ]
+}
