@@ -617,6 +617,10 @@ function dispatch(cx, conn, c, msg, bytes) {
       return onKick(cx, who, msg);
     case "leave":
       return onLeave(cx, conn, c, who);
+    case "move":
+      // revision 3's (server 53); to anyone else it is an unknown message
+      if (c.rev >= CARD_REVISION) return onMove(cx, conn, who, msg);
+      throw new PitchError("bad-message", 'Unknown message "move".');
     case "emote":
       // revision 3's (Throwing Wood 3.0); to a revision 2 connection it is the unknown
       // message it always was
@@ -1764,6 +1768,9 @@ function onJoin(cx, conn, c, msg) {
           // and never shown
           ...(r.card.d ? { d: r.card.d } : {}),
           ...(r.card.u !== undefined ? { u: r.card.u } : {}),
+          // the game modes it may play (server 53; card.mjs `m`), read by `move` and
+          // never shown
+          ...(r.card.m ? { m: r.card.m } : {}),
           exp: r.card.exp,
         }
       : null;
@@ -1778,6 +1785,10 @@ function onJoin(cx, conn, c, msg) {
   // refused, so a join without one (an app from before) leaves the member with none.
   if (typeof msg.c === "string" && CLIENT_TAG.test(msg.c)) m.c = msg.c;
   else delete m.c;
+  // It can follow the others to another pitch (server 53, section 5 "move"). Every join
+  // sets it again.
+  if (rev >= CARD_REVISION && msg.moves === 1) m.moves = true;
+  else delete m.moves;
   // One player, one place (3.0; PROTOCOL.md section 3b, "Your other device"): a player
   // whose card's account already has a member here that is away (the browser or iPad it
   // played on before) takes that member's place. The away one goes as if it gave up its
@@ -2299,6 +2310,51 @@ function retire(st, id, m) {
   const placed = placedIds(st);
   const i = st.retired.findIndex(([r]) => !placed.has(r));
   st.retired.splice(i >= 0 ? i : 0, 1);
+}
+
+// Play something else (section 5 "move"): the host has made a pitch in another mode and
+// everyone here who can play that goes to it. Who cannot stays: a client that said
+// `moves` is told the others went and nothing more, and one that did not (every app)
+// is sent nothing, so a mode is never named to somebody without it.
+function onMove(cx, conn, who, msg) {
+  const { st } = cx;
+  if (st.opts.house)
+    throw new PitchError("house", "A house pitch's players stay on it.");
+  if (who.m.role === "observer" || who.id !== st.host)
+    throw new PitchError("not-host", "Only the host moves everyone.");
+  if (running(st))
+    throw new PitchError("playing", "Finish the match here first.");
+  const { to, variant = null } = msg;
+  if (
+    !optId(msg.id) ||
+    typeof to !== "string" ||
+    !PITCH_CODE.test(to) ||
+    to === st.code ||
+    (variant !== null &&
+      (typeof variant !== "string" || !VARIANT_ID.test(variant)))
+  )
+    throw new PitchError("bad-message", "`to` must be another pitch's code.");
+  if (variant === variantOf(st))
+    throw new PitchError("bad-message", "That pitch plays the same game.");
+  const plays = (m) => variant === null || !!m.card?.m?.includes(variant);
+  if (!plays(who.m))
+    throw new PitchError("variant", VARIANT_WHY.account, {
+      why: "account",
+      variant,
+    });
+  const count = { moved: 0, stayed: 0 };
+  for (const [id, m] of st.members) {
+    if (id === who.id || !m.conn) continue;
+    const goes = m.moves === true && plays(m);
+    count[goes ? "moved" : "stayed"]++;
+    if (m.moves)
+      send(cx, m.conn, {
+        t: "move",
+        m: who.id,
+        ...(goes ? { to, variant } : { to: null }),
+      });
+  }
+  send(cx, conn, { t: "ok", re: "move", id: msg.id ?? null, ...count });
 }
 
 function onLeave(cx, conn, c, who) {
@@ -3939,6 +3995,7 @@ const membersRecord = (st) =>
     ...(m.addr ? { addr: m.addr } : {}),
     ...(m.card ? { card: m.card } : {}),
     ...(m.c ? { c: m.c } : {}),
+    ...(m.moves ? { moves: true } : {}),
   }));
 
 function matchRecord(m) {
@@ -4178,6 +4235,7 @@ export function rebuildPitch({
       ...(typeof r.addr === "string" ? { addr: r.addr } : {}),
       ...(keptCard(r.card) ? { card: r.card } : {}),
       ...(typeof r.c === "string" && CLIENT_TAG.test(r.c) ? { c: r.c } : {}),
+      ...(r.moves === true ? { moves: true } : {}),
     });
     if (r.on) wasOn.push(r.id);
     else wasOff.add(r.id);
