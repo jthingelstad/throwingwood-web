@@ -6,23 +6,31 @@ pitch server and its wire are `backend/pitch-server/PROTOCOL.md` (docs/PITCH-SER
 the calls that are not live (replays, shares, reports, records) are the api,
 `backend/api/API.md`; the Game's seam is docs/CLIENT.md. This is the client as built.
 
-| File                              | What it does                                                                                          |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `src/net/pitch.js`                | `Pitch`, the controller: joins the pitch, runs the lobby, drives the Game, sends aim.                 |
-| `src/net/pitch-client.js`         | `PitchClient`, the socket: join and resume, lobby writes, actions in flight, casts, reconnects.       |
-| `src/net/aim.js`                  | The aim on the wire: the sender's rate and the watcher's buffer, drawn 100 ms behind between samples. |
-| `src/net/api.js`                  | The HTTPS api's one call (`apiCall`), its address from the page's `kubb-config`.                      |
-| `src/game/pacing.js`              | The match's online pacing, one named tune (see "Pace").                                               |
-| `src/net/lobby.js`                | Wrappers over the engine's `pitch.*` document reducers (what `update(fn)` runs), and `setTeamName`.   |
-| `src/net/seats.js`                | Cached wrappers over the engine's seat and actor rules.                                               |
-| `src/net/room-engine.js`          | The bridge: `engine.call("pitch.<name>", args).value` on the newest engine or a named one.            |
-| `src/ui/lobby.js`                 | `Lobby`, the lobby (its screen `lobby.jsx`, words `lobby-words.js`).                                  |
-| `src/ui/welcome.js`               | The welcome card a device new to the game sees before the lobby ("The welcome", below).               |
-| `tools/pitch-dev.mjs`             | The pitch core and the api on this machine, for `npm run dev` and the tests (see Tests).              |
-| `tests/net/pitch-client.test.mjs` | The socket against the pitch core: resume, retries, every socket dropped, refusals, two clients.      |
-| `tests/net/aim.test.mjs`          | The aim maths.                                                                                        |
-| `tests/game/multiplayer.test.mjs` | Playwright: real browsers against the local pitch server (see Tests).                                 |
-| `tests/game/pitch-e2e.test.mjs`   | Playwright: two players and an observer complete a turn; the observer's dial moves between samples.   |
+| File                              | What it does                                                                                                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/net/pitch.js`                | `Pitch`, the controller: joins the pitch, starts a match on the room's engine, reads the pitch's news, sends aim. |
+| `src/net/pitch-doors.js`          | Methods of `Pitch`: the welcome, the PIN, joining or watching, a refused join, a pitch gone, a sealed match.      |
+| `src/net/pitch-making.js`         | Methods of `Pitch`: making a pitch and the code the api gives.                                                    |
+| `src/net/pitch-cards.js`          | Methods of `Pitch`: the player cards, the faces beside names, the player sheet, following.                        |
+| `src/net/pitch-lobby.js`          | Methods of `Pitch`: the lobby document's writes, names, teams, computer seats, options, drawing it.               |
+| `src/net/pitch-checked.js`        | Methods of `Pitch`: a match checked move by move, rebuilt, out of step, adopted.                                  |
+| `src/net/pitch-end.js`            | Methods of `Pitch`: the winner card, keeping a guest's match, the replay after it.                                |
+| `src/net/pitch-emotes.js`         | Methods of `Pitch`: emotes on a shared pitch.                                                                     |
+| `src/net/pitch-lines.js`          | What several parts of `Pitch` use: the teams line, a pitch error in words, the seat of one who may not play.      |
+| `src/net/pitch-client.js`         | `PitchClient`, the socket: join and resume, lobby writes, actions in flight, casts, reconnects.                   |
+| `src/net/aim.js`                  | The aim on the wire: the sender's rate and the watcher's buffer, drawn 100 ms behind between samples.             |
+| `src/net/api.js`                  | The HTTPS api's one call (`apiCall`), its address from the page's `kubb-config`.                                  |
+| `src/game/pacing.js`              | The match's online pacing, one named tune (see "Pace").                                                           |
+| `src/net/lobby.js`                | Wrappers over the engine's `pitch.*` document reducers (what `update(fn)` runs), and `setTeamName`.               |
+| `src/net/seats.js`                | Cached wrappers over the engine's seat and actor rules.                                                           |
+| `src/net/room-engine.js`          | The bridge: `engine.call("pitch.<name>", args).value` on the newest engine or a named one.                        |
+| `src/ui/lobby.js`                 | `Lobby`, the lobby (its screen `lobby.jsx`, words `lobby-words.js`).                                              |
+| `src/ui/welcome.js`               | The welcome card a device new to the game sees before the lobby ("The welcome", below).                           |
+| `tools/pitch-dev.mjs`             | The pitch core and the api on this machine, for `npm run dev` and the tests (see Tests).                          |
+| `tests/net/pitch-client.test.mjs` | The socket against the pitch core: resume, retries, every socket dropped, refusals, two clients.                  |
+| `tests/net/aim.test.mjs`          | The aim maths.                                                                                                    |
+| `tests/game/multiplayer.test.mjs` | Playwright: real browsers against the local pitch server (see Tests).                                             |
+| `tests/game/pitch-e2e.test.mjs`   | Playwright: two players and an observer complete a turn; the observer's dial moves between samples.               |
 
 ## The welcome
 
@@ -519,7 +527,7 @@ Since web 1.8.0 a match on engine 1.5 is checked move by move on every page: no 
 has to trust another's browser (the engine's docs/SESSION.md and docs/PITCH.md, "... you
 do not have to trust"; the pitch's member keys, revision 2, make the sender of each
 action one the pitch has authenticated). Feature-detected (`engine.has("applyFrom")`,
-`pitch.features`), never by version: `Pitch.trusted()` in `src/net/pitch.js`.
+`pitch.features`), never by version: `Pitch.trusted()` in `src/net/pitch-checked.js`.
 
 - **Every incoming action through `applyFrom`** (`drain`, `Game.applyRemote` with
   `{ from, ctx }`): `from` is the act frame's `m`, `ctx.host` the host as of that frame
