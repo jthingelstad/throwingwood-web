@@ -88,7 +88,7 @@ single part runs every file: see "CI" below.
   `contents: write`; the deploy job, which holds the AWS role, cannot write to the
   repository. A tag marks what went live; "What's new" stays the players' record.
 - **Not deployed by a merge:** the pitch server
-  (`node tools/publish-pitch.mjs production`; the wrapper uses asm-exec and checks both addresses, `/health` says which build runs), the pitch pages function and anything
+  (`node tools/publish-pitch.mjs production --keep-bindings` for code; without the flag only for a key rotation, which reads the keys and is Jamie's or needs his "Approved:" line: `backend/pitch-server/README.md` "Rotating a pitch server key"; both check both addresses, `/health` says which build runs), the pitch pages function and anything
   in a stack
   (`npm run infra:plan` then `npm run infra:apply -- <site|pitches|delivery>` as
   `AWS_PROFILE=cloud-engineer`, through change sets).
