@@ -9,6 +9,33 @@ const lane = (left, splits = [], more = {}) => ({
   splits,
   ...more,
 });
+// A lane's pieces as the engine's view gives them (view().lanes[K].items): the five on
+// the far baseline, the first `down` of them lying (a quarter turn about x), the king.
+const R = Math.SQRT1_2;
+const items = (down, king = false) => [
+  ...[-2, -1, 0, 1, 2].map((x, i) => ({
+    id: `b${i + 1}`,
+    kind: "kubb",
+    team: "B",
+    x,
+    y: i < down ? 8.07 : 8,
+    z: i < down ? 0.035 : 0.075,
+    ...(i < down
+      ? { qw: R, qx: -R, qy: 0, qz: 0 }
+      : { qw: 1, qx: 0, qy: 0, qz: 0 }),
+  })),
+  {
+    id: "king",
+    kind: "king",
+    x: 0,
+    y: king ? 4.15 : 4,
+    z: king ? 0.045 : 0.15,
+    ...(king
+      ? { qw: R, qx: -R, qy: 0, qz: 0 }
+      : { qw: 1, qx: 0, qy: 0, qz: 0 }),
+  },
+];
+
 const base = {
   id: "speed",
   rev: 1,
@@ -21,18 +48,28 @@ const base = {
   events: [],
 };
 const midA = lane(3, [6200, 11800], { batons: 6 });
-const midB = lane(2, [4100, 9300, 13900], { batons: 7 });
+const midB = lane(2, [4100, 9300, 13900], {
+  batons: 7,
+  name: "Computer",
+  items: items(3),
+});
 const openA = lane(0, [6200, 11800, 17400, 22100, 26800], {
   batons: 17,
   kingOpen: true,
 });
-const lateB = lane(1, [4100, 9300, 13900, 21000], { batons: 15 });
+const lateB = lane(1, [4100, 9300, 13900, 21000], {
+  batons: 15,
+  name: "Computer",
+  items: items(4),
+});
 const doneA = lane(0, [6200, 11800, 17400, 22100, 26800, 31450], {
   batons: 19,
   kingOpen: true,
   time: 31450,
 });
 const doneB = lane(0, [4100, 9300, 13900, 21000, 27300, 31900], {
+  name: "Computer",
+  items: items(5, true),
   batons: 21,
   kingOpen: true,
   time: 31900,
