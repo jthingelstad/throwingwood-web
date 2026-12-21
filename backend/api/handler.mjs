@@ -75,6 +75,7 @@ import { anthropicClient, haikuJudge } from "./typed-names.mjs";
 import { appleProvider } from "./apple-provider.mjs";
 import { SOCIAL } from "../../src/site/versions.mjs";
 import {
+  s3GameEraser,
   s3GameReader,
   s3Games,
   s3Pushes,
@@ -493,6 +494,9 @@ export function apiFromEnv(env = process.env) {
     // a game's score sheet (API.md "A game's score sheet"); the push function's device
     // checks read the recording back (API.md "Paid at once, checked after")
     readGame: s3 ? s3GameReader({ client: s3, bucket }) : null,
+    // a deleted account's recordings go with it (API.md "The newsletter, your data,
+    // leaving"); only the site functions delete accounts and may delete them
+    eraseGames: site && s3 ? s3GameEraser({ client: s3, bucket }) : null,
     renderSheet: reels
       ? lambdaShareChecker({
           client: new LambdaClient({ maxAttempts: 1 }),

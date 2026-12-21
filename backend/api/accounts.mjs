@@ -58,6 +58,7 @@ import {
 } from "./tags.mjs";
 import { TYPED_LIMITS, createTypedNames } from "./typed-names.mjs";
 import { createSheets } from "./sheets.mjs";
+import { isRecording } from "./records.mjs";
 import { createEmotes, withCardBits } from "./emotes.mjs";
 
 // The sign-in mail (signin-mail.mjs), exported here as before.
@@ -336,6 +337,10 @@ export function createAccounts({
   // a game's score sheet (sheets.mjs): { readGame, renderSheet, engines }; without
   // them a sheet that has to be made answers 503 unavailable
   sheets = null,
+  // deletes a deleted account's one-device recordings from the games bucket
+  // (records.mjs s3GameEraser): async (keys) -> n, throwing when any is left; null: none
+  // are kept here (the tests' memory records pass theirs)
+  eraseGames = null,
   // emotes (emotes.mjs, API.md "Emotes"): createEmotes's options (the tests' `chipsOn`);
   // emotes are open wherever chips are (badges with chips)
   emotes: emoteOptions = {},
@@ -1980,6 +1985,22 @@ export function createAccounts({
   async function finishRemoval(id, acct, sessionKey = null) {
     const eh = hash("email", acct.email);
     const rows = await store.query(`acct#${id}`);
+    // Its one-device recordings first, named by its `device` log rows' `record`
+    // (API.md "The newsletter, your data, leaving"): before any row goes, so a
+    // recording that could not be deleted stops the deletion with every row (and
+    // so every recording's key) still there, and the retry (the same session, or
+    // the next verified sign-in) asks again. A key already gone deletes as nothing.
+    const recordings = rows
+      .filter((row) => row.sk.startsWith("log#") && isRecording(row.record))
+      .map((row) => row.record);
+    if (recordings.length && eraseGames) {
+      try {
+        await eraseGames(recordings);
+      } catch (error) {
+        failed("account recordings", error);
+        throw error;
+      }
+    }
     const appleLink = rows.find((row) => row.sk === "apple");
     if (appleLink) await lifecycle.revoke(id, appleLink.identity);
     // the rows elsewhere that name it first: watchers, devices, places, regulars
