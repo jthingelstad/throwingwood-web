@@ -34,6 +34,8 @@ export function openingCamera(width, height, seconds) {
 // current match. The modal owns its lifetime, skip and fade even without JS here.
 // `still`: the Park at rest, where the opening's camera settles, drawn again only when
 // the canvas changes size (behind the PLAY tab, src/ui/look/shell.jsx).
+// Returns { look }: look(l) draws a game mode's place (docs/MODES.md) in the Park's stead,
+// look(null) the Park again.
 export function openingPark(canvas, { still = false } = {}) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -85,4 +87,12 @@ export function openingPark(canvas, { still = false } = {}) {
     requestAnimationFrame(frame);
   }
   frame(start);
+  return {
+    look(look) {
+      if (look) stage.useLook(look);
+      else stage.use("day");
+      drawn = "";
+      last = -Infinity;
+    },
+  };
 }

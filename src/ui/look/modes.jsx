@@ -1,0 +1,324 @@
+// The home's game modes (docs/MODES.md "Home"), for an account that has some: the mode's
+// picture floating in the open middle with an arrow either side, the picker of them all,
+// and a mode's own card in the Backyard's place. Kubb is the first of the list, with no id.
+//
+//   <ModeCarousel modes={modes} mode={id} dir onMode={(id, dir) => ...} onAll={...} />
+//   <ModePicker modes mode onMode onClose />
+//   <ModeCard mode level botArt href onLevel change />, <LevelCard ... />, <GamesScreen ... />
+//
+//   modes  [{ id, name, line, about, art, home }], Kubb's id null
+import { useLayoutEffect, useRef } from "preact/hooks";
+import { keyNamed } from "../../game/inputs.js";
+import { botName } from "../bot-words.js";
+import { Card, PopTitle } from "./parts.jsx";
+import kubbArt from "./kubb-mode.svg";
+
+export const MODES_TEXT = {
+  kubb: "Kubb",
+  kubbLine: "The standard game",
+  kubbAbout: "Scenes, wind and stacking.",
+  region: (name) => `Game mode: ${name}. Use the arrow keys to change it`,
+  all: (name) => `${name}. Show all modes`,
+  prev: (name) => `Previous mode: ${name}`,
+  next: (name) => `Next mode: ${name}`,
+  title: "Choose a mode",
+  sub: "The same wood and the same throw, with different rules.",
+  close: "CLOSE",
+  now: "PLAYING NOW",
+  preview: "PREVIEW · WEB ONLY",
+  versus: (line, bot) => [line, `you vs ${bot}`].filter(Boolean).join(" · "),
+  play: "PLAY",
+  how: "How it plays",
+  howLine: "What changes from Kubb",
+  games: "Games",
+  gamesOpen: (n) => (n ? `Games: ${n} to finish` : "Games"),
+  open: "To finish",
+  done: "Finished",
+  resume: "RESUME",
+  none: (name) => `No games of ${name} yet.`,
+  levels: "Who do you play?",
+};
+
+// Kubb as the first of the modes.
+export const KUBB_MODE = {
+  id: null,
+  name: MODES_TEXT.kubb,
+  line: MODES_TEXT.kubbLine,
+  about: MODES_TEXT.kubbAbout,
+  art: kubbArt,
+  home: {},
+};
+
+// The mode `by` steps from `id`, round the end.
+export function modeBeside(modes, id, by) {
+  const i = Math.max(
+    0,
+    modes.findIndex((m) => m.id === id),
+  );
+  return modes[(i + by + modes.length) % modes.length];
+}
+
+// How far a finger goes sideways before it is a swipe, px.
+const SWIPE = 40;
+
+function Arrow({ dir }) {
+  const d = dir < 0 ? "M22 8 8 36l14 28" : "M10 8l14 28-14 28";
+  return (
+    <svg viewBox="0 0 34 74" aria-hidden="true">
+      <path d={d} class="lk-arrow-ink" transform="translate(2 2)" />
+      <path d={d} class="lk-arrow-ink" />
+      <path d={d} class="lk-arrow-paper" />
+    </svg>
+  );
+}
+
+export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
+  const press = useRef(null);
+  const swiped = useRef(false);
+  const at = modes.find((m) => m.id === mode) ?? modes[0];
+  const step = (by) => onMode(modeBeside(modes, at.id, by).id, by);
+  return (
+    <section
+      class="lk-modes"
+      tabIndex={0}
+      aria-roledescription="carousel"
+      aria-label={MODES_TEXT.region(at.name)}
+      data-test="modes"
+      onKeyDown={(e) => {
+        const by = keyNamed("right", e) ? 1 : keyNamed("left", e) ? -1 : 0;
+        if (!by) return;
+        e.preventDefault();
+        step(by);
+      }}
+      onPointerDown={(e) => {
+        press.current = { x: e.clientX, y: e.clientY };
+        swiped.current = false;
+      }}
+      onPointerUp={(e) => {
+        const p = press.current;
+        press.current = null;
+        if (!p) return;
+        const dx = e.clientX - p.x;
+        if (Math.abs(dx) < SWIPE || Math.abs(dx) < Math.abs(e.clientY - p.y))
+          return;
+        swiped.current = true;
+        step(dx < 0 ? 1 : -1);
+      }}
+      onPointerCancel={() => (press.current = null)}
+    >
+      <button
+        type="button"
+        class="lk-arrow"
+        aria-label={MODES_TEXT.prev(modeBeside(modes, at.id, -1).name)}
+        data-test="modes-prev"
+        onClick={() => step(-1)}
+      >
+        <Arrow dir={-1} />
+      </button>
+      <button
+        type="button"
+        key={at.id ?? "kubb"}
+        class={`lk-mode${dir ? (dir > 0 ? " lk-from-right" : " lk-from-left") : ""}`}
+        aria-label={MODES_TEXT.all(at.name)}
+        data-test="mode-now"
+        data-mode={at.id ?? "kubb"}
+        onClick={() => {
+          // the click that ends a swipe is not a tap
+          if (!swiped.current) onAll();
+          swiped.current = false;
+        }}
+      >
+        {at.art ? (
+          <img class="lk-mode-art" src={at.art} alt="" draggable={false} />
+        ) : (
+          <span class="lk-mode-art" />
+        )}
+        <span class="lk-mode-name lk-pop">{at.name}</span>
+        {at.line ? <span class="lk-mode-line">{at.line}</span> : null}
+      </button>
+      <button
+        type="button"
+        class="lk-arrow"
+        aria-label={MODES_TEXT.next(modeBeside(modes, at.id, 1).name)}
+        data-test="modes-next"
+        onClick={() => step(1)}
+      >
+        <Arrow dir={1} />
+      </button>
+    </section>
+  );
+}
+
+export function ModePicker({ modes, mode, onMode, onClose }) {
+  const first = useRef(null);
+  useLayoutEffect(() => {
+    first.current
+      ?.querySelector("[aria-pressed=true]")
+      ?.focus({ preventScroll: true });
+    const key = (e) => {
+      if (!keyNamed("back", e)) return;
+      e.stopPropagation();
+      onClose();
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [onClose]);
+  return (
+    <div
+      class="lk-modes-all"
+      role="dialog"
+      aria-modal="true"
+      aria-label={MODES_TEXT.title}
+      data-test="modes-all"
+      ref={first}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <h2>{MODES_TEXT.title}</h2>
+      <p>{MODES_TEXT.sub}</p>
+      <div class="lk-modes-grid">
+        {modes.map((m) => (
+          <button
+            type="button"
+            key={m.id ?? "kubb"}
+            class="lk-mode"
+            aria-pressed={m.id === mode}
+            data-mode={m.id ?? "kubb"}
+            onClick={() => onMode(m.id)}
+          >
+            {m.art ? (
+              <img class="lk-mode-art" src={m.art} alt="" />
+            ) : (
+              <span class="lk-mode-art" />
+            )}
+            <span class="lk-mode-name lk-pop">{m.name}</span>
+            <span class="lk-mode-about">{m.about ?? m.line}</span>
+            <span class="lk-mode-status">
+              {m.id === mode ? MODES_TEXT.now : m.id ? MODES_TEXT.preview : ""}
+            </span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        class="lk-link lk-modes-close"
+        data-test="modes-close"
+        onClick={onClose}
+      >
+        {MODES_TEXT.close}
+      </button>
+    </div>
+  );
+}
+
+// The mode's card, where Kubb's Backyard card is.
+export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
+  const home = mode.home ?? {};
+  return (
+    <section class="lk-backyard" data-test="mode-card">
+      <span class="lk-mode-tag">{MODES_TEXT.preview}</span>
+      <div class="lk-backyard-head">
+        <img
+          class="lk-backyard-bot"
+          src={botArt(level)}
+          alt=""
+          width="52"
+          height="52"
+        />
+        <div class="lk-backyard-words">
+          <h2>{home.place ?? mode.name}</h2>
+          <p data-test="mode-card-line">
+            {MODES_TEXT.versus(home.line, botName(level))}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="lk-change"
+          data-test="mode-level"
+          onClick={onLevel}
+        >
+          {change}
+        </button>
+      </div>
+      <a class="lk-big lk-big-go lk-big-xl" href={href} data-test="mode-play">
+        {home.go ?? MODES_TEXT.play}
+      </a>
+    </section>
+  );
+}
+
+// How well the computer plays in a mode, the levels its engine has.
+export function LevelCard({ levels, level, botArt, title, onPick, onClose }) {
+  return (
+    <Card title={title} onClose={onClose} test="mode-levels">
+      <div class="lk-levels" role="group" aria-label={title}>
+        {levels.map((id) => (
+          <button
+            type="button"
+            key={id}
+            class="lk-level"
+            aria-pressed={id === level}
+            data-level={id}
+            onClick={() => onPick(id)}
+          >
+            <img src={botArt(id)} alt="" width="52" height="52" />
+            {botName(id)}
+          </button>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+// A mode's Games (docs/MODES.md "Games"): the ones to go back to, then the finished ones.
+//   games  [{ key, href, name, line, when, open }], newest first
+export function GamesScreen({ mode, games, playHref }) {
+  const open = games.filter((g) => g.open);
+  const done = games.filter((g) => !g.open);
+  const list = (rows, title) =>
+    rows.length ? (
+      <section class="lk-games-part">
+        <h2>{title}</h2>
+        <ul>
+          {rows.map((g) => (
+            <li key={g.key}>
+              <a
+                class="lk-game"
+                href={g.href || undefined}
+                data-test="mode-game"
+              >
+                <span class="lk-game-words">
+                  <b>{g.name}</b>
+                  <span>{[g.line, g.when].filter(Boolean).join(" · ")}</span>
+                </span>
+                {g.open ? (
+                  <span class="lk-game-go">{MODES_TEXT.resume}</span>
+                ) : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ) : null;
+  return (
+    <section class="lk-games" data-test="mode-games">
+      <PopTitle as="h1" size={44}>
+        {MODES_TEXT.games}
+      </PopTitle>
+      {games.length ? (
+        <>
+          {list(open, MODES_TEXT.open)}
+          {list(done, MODES_TEXT.done)}
+        </>
+      ) : (
+        <div class="lk-games-none">
+          <p>{MODES_TEXT.none(mode.name)}</p>
+          <a class="lk-big lk-big-go lk-big-lg" href={playHref}>
+            {mode.home?.go ?? MODES_TEXT.play}
+          </a>
+        </div>
+      )}
+    </section>
+  );
+}

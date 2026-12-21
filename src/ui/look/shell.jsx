@@ -25,10 +25,20 @@
 //   who    { state: "unknown" | "out" | "in" | "no-card", name, king } (src/ui/look/bars.jsx)
 //   chips  the balance, or null; today { paid, of } from the chips call, or null
 //   tabs   the tabs there are (tabsFor(state) less any switched off)
+//   modes  the game modes this account has, Kubb first ([], nearly everybody: no sign of
+//          any), and mode the one picked (null: Kubb); modeLevel its computer's level,
+//          toFinish the games waiting in it (docs/MODES.md "Home")
 //   solo   { line, level }: the Backyard's line ("Park · You vs Club Bot") and its bot
 import { render } from "preact";
 import { TopBar, GameBar, WideBar, tabsFor, CHIP_ART } from "./bars.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
+import {
+  LevelCard,
+  ModeCard,
+  ModeCarousel,
+  ModePicker,
+  MODES_TEXT,
+} from "./modes.jsx";
 import { ART_LIST } from "../art.js";
 
 export const PLAY_TEXT = {
@@ -67,7 +77,7 @@ export const BOT_ART = (level) => {
   return `/art/bots/${id}-128.png`;
 };
 
-// Lucide 1.91.0 (ISC licence): users, target, eye
+// Lucide 1.91.0 (ISC licence): users, target, eye, scroll-text
 const ICONS = {
   friend: (
     <>
@@ -82,6 +92,14 @@ const ICONS = {
       <circle cx="12" cy="12" r="10" />
       <circle cx="12" cy="12" r="6" />
       <circle cx="12" cy="12" r="2" />
+    </>
+  ),
+  how: (
+    <>
+      <path d="M15 12h-5" />
+      <path d="M15 8h-5" />
+      <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+      <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
     </>
   ),
   watch: (
@@ -127,6 +145,34 @@ function PitchLink({ query, pitchHref, children, ...rest }) {
   );
 }
 
+// A mode's ways to play: its game with a friend, and its rules.
+function ModeTiles({ mode, pitchHref, onHow }) {
+  return (
+    <nav class="lk-tiles lk-tiles-two" aria-label={PLAY_TEXT.more}>
+      <Tile
+        id="friend"
+        query={`make=1&variant=${mode.id}`}
+        pitchHref={pitchHref}
+        test="mode-friend"
+      />
+      {mode.how ? (
+        <button
+          type="button"
+          class="lk-tile"
+          data-test="mode-how"
+          onClick={() => onHow(mode)}
+        >
+          <Icon id="how" />
+          <span class="lk-tile-text">
+            <b>{MODES_TEXT.how}</b>
+            <span class="lk-tile-line">{MODES_TEXT.howLine}</span>
+          </span>
+        </button>
+      ) : null}
+    </nav>
+  );
+}
+
 function Tile({ id, href, query, pitchHref, test }) {
   const inner = (
     <>
@@ -160,9 +206,18 @@ export function PlayScreen({
   wide = false,
   pitchHref,
   onSignIn,
+  modes = [],
+  mode = null,
+  modeDir = 0,
+  modeLevel = "beginner",
+  onMode,
+  onModes,
+  onModeLevel,
+  onHow,
 }) {
+  const now = mode ? modes.find((m) => m.id === mode) : null;
   const name = who?.state === "in" ? who.name : null;
-  const hello = PLAY_TEXT.hello(name);
+  const hello = now?.home?.hello ?? PLAY_TEXT.hello(name);
   const line = chipLine(who, today);
   return (
     <section class="lk-play" data-test="look-play" aria-label={PLAY_TEXT.play}>
@@ -170,12 +225,34 @@ export function PlayScreen({
         <PopTitle as="h1" size={44} test="look-hello">
           {hello}
         </PopTitle>
-      ) : (
+      ) : modes.length ? null : (
         <p class="lk-bubble" data-test="look-hello">
           {hello}
         </p>
       )}
-      <div class="lk-play-main">
+      {modes.length ? (
+        <ModeCarousel
+          modes={modes}
+          mode={mode}
+          dir={modeDir}
+          onMode={onMode}
+          onAll={onModes}
+        />
+      ) : null}
+      {now ? (
+        <div class="lk-play-main">
+          <ModeCard
+            mode={now}
+            level={modeLevel}
+            botArt={BOT_ART}
+            href={pitchHref(`solo=1&variant=${now.id}&play=1`)}
+            change={PLAY_TEXT.change}
+            onLevel={onModeLevel}
+          />
+          <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+        </div>
+      ) : null}
+      <div class="lk-play-main" hidden={!!now}>
         <section class="lk-backyard" data-test="look-backyard">
           <div class="lk-backyard-head">
             <img
@@ -246,6 +323,9 @@ export function PlayScreen({
 // BigButton is re-exported for the tab screens
 export { BigButton };
 
+// The computer's levels in a mode that names none of its own.
+const MODE_LEVELS = ["beginner", "club", "pro"];
+
 // Each tab has its own address, so the browser's back moves between them and never
 // leaves the game from a tab (web 3.1.3): PLAY is the page's own address, the others a
 // hash. #games is Your games over Pitches; #settings is Settings over the tab it was
@@ -256,6 +336,8 @@ export const TAB_HASH = {
   locker: "#locker",
   badges: "#badges",
   you: "#you",
+  // a game mode's Games, in Pitches' place
+  games: "#mode-games",
 };
 export const SETTINGS_HASH = "#settings";
 
@@ -279,6 +361,9 @@ export function mountShell(
     openSettings = null,
     signIn = null,
     park = null,
+    onMode = null,
+    onModeLevel = null,
+    onHow = null,
   } = {},
 ) {
   const make = (tag, cls, test) => {
@@ -296,7 +381,8 @@ export function mountShell(
   const bottom = make("div", "lk-bottom");
   host.append(play);
   if (pick) host.append(pick);
-  shell.append(canvas, top, host, bottom);
+  const overHost = make("div", "lk-over");
+  shell.append(canvas, top, host, bottom, overHost);
   ui.insertBefore(shell, ui.firstChild);
 
   const here = () => globalThis.location?.hash ?? "";
@@ -311,6 +397,12 @@ export function mountShell(
     today: null,
     tabs: null,
     solo: null,
+    modes: [],
+    mode: null,
+    modeDir: 0,
+    modeLevel: "beginner",
+    toFinish: 0,
+    over: null, // "modes" (every mode) or "levels", over the home
   };
   let want = asked !== state.tab ? asked : null;
   let screen = null; // the tab's screen: { close(why) }
@@ -318,11 +410,18 @@ export function mountShell(
   let settingsPushed = false; // Settings has a history entry of its own
   let opening = 0; // the newest tab asked for, so a late screen is dropped
 
-  const tabs = () => state.tabs ?? tabsFor(state.who.state);
+  // in a game mode, its Games stand where Pitches do
+  const tabs = () =>
+    (state.tabs ?? tabsFor(state.who.state)).map((id) =>
+      id === "pitches" && state.mode ? "games" : id,
+    );
   // a tab not shown yet that may still come: the account not heard, or this player has
   // it and its switches (chips, Locker) have not answered yet
   const mayCome = (id) =>
-    state.who.state === "unknown" || tabsFor(state.who.state).includes(id);
+    state.who.state === "unknown" ||
+    tabsFor(state.who.state).includes(id) ||
+    // the mode picked last is not heard of yet
+    (id === "games" && !state.modes.length && state.who.state !== "out");
   const wide = () => !!wideMedia?.matches;
 
   // the address: pushed for a tab the player picks, so back returns to the one before;
@@ -351,6 +450,7 @@ export function mountShell(
       who: state.who,
       chips: state.chips,
       tabs: tabs(),
+      toFinish: state.toFinish,
       onTab: (id) => show(id),
       onSignIn: () => signIn?.(),
       onSettings: () => showSettings(),
@@ -366,11 +466,65 @@ export function mountShell(
         wide={w}
         pitchHref={pitchHref}
         onSignIn={() => signIn?.()}
+        modes={state.modes}
+        mode={state.mode}
+        modeDir={state.modeDir}
+        modeLevel={state.modeLevel}
+        onMode={(id, dir) => pickMode(id, dir)}
+        onModes={() => openOver("modes")}
+        onModeLevel={() => openOver("levels")}
+        onHow={onHow}
       />,
       play,
     );
+    const now = state.modes.find((m) => m.id === state.mode);
+    render(
+      state.over === "modes" && state.modes.length ? (
+        <ModePicker
+          modes={state.modes}
+          mode={state.mode}
+          onMode={(id) => {
+            state.over = null;
+            pickMode(id);
+          }}
+          onClose={closeOver}
+        />
+      ) : state.over === "levels" && now?.id ? (
+        <LevelCard
+          title={MODES_TEXT.levels}
+          levels={now.home?.levels ?? MODE_LEVELS}
+          level={state.modeLevel}
+          botArt={BOT_ART}
+          onPick={(level) => {
+            state.over = null;
+            state.modeLevel = level;
+            onModeLevel?.(state.mode, level);
+            draw();
+          }}
+          onClose={closeOver}
+        />
+      ) : null,
+      overHost,
+    );
     if (pick) pick.hidden = state.tab !== "pitches";
     play.hidden = state.tab !== "play";
+  }
+
+  const openOver = (what) => {
+    state.over = what;
+    draw();
+  };
+  const closeOver = () => {
+    state.over = null;
+    draw();
+  };
+  // Another mode: `dir` the way it comes in from (1 the right, -1 the left, 0 at once)
+  function pickMode(id, dir = 0) {
+    if (id === state.mode) return draw();
+    state.modeDir = dir;
+    state.mode = id;
+    onMode?.(id, dir);
+    draw();
   }
 
   // Settings goes: `why` "tab" when a tab was picked over it, "back" when the browser's

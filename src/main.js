@@ -136,6 +136,18 @@ import { openSettingsTab } from "./ui/look/settings.jsx";
 import { openBadgesTab } from "./ui/look/badges.jsx";
 import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
+import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
+import { mount } from "./ui/preact/bridge.js";
+import { loadMode, modesFor } from "./modes/index.js";
+import { openHow } from "./modes/how.js";
+import {
+  finishedModeGames,
+  keptModeGame,
+  modeLevel,
+  pickMode,
+  pickedMode,
+  setModeLevel,
+} from "./modes/saves.js";
 import { newsApi, giftsOf } from "./net/news.js";
 import { tabsFor } from "./ui/look/bars.jsx";
 import { WIDE_QUERY } from "./ui/wide.js";
@@ -688,7 +700,18 @@ async function bootHome() {
     wideQuery: WIDE_QUERY,
     pitchHref: (q) => `/p/${makePitchCode()}${pitchQuery(q)}`,
     park: (canvas) =>
-      requestAnimationFrame(() => openingPark(canvas, { still: true })),
+      requestAnimationFrame(() => {
+        parkView = openingPark(canvas, { still: true });
+        showPlace();
+      }),
+    // the game modes (docs/MODES.md "Home"), for an account that has some
+    onMode: (id, dir) => {
+      pickMode(id);
+      showPlace(dir);
+      showModes();
+    },
+    onModeLevel: (id, level) => setModeLevel(id, level),
+    onHow: (mode) => openHow(mode.mod, ui),
     signIn: () => acct?.signIn(),
     // Settings over the tabs (src/ui/look/settings.jsx): the device's settings, and the
     // account's rows while signed in
@@ -734,6 +757,26 @@ async function bootHome() {
           },
           onSettings: settings,
         });
+      },
+      games: (host) => {
+        const mode = modes.find((m) => m.id === pickedMode());
+        if (!mode?.id) return null;
+        const el = host.appendChild(h("div.lk-page-host"));
+        const close = mount(
+          GamesScreen,
+          {
+            mode,
+            games: gamesOf(mode.id),
+            playHref: `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${mode.id}&play=1`)}`,
+          },
+          el,
+        );
+        return {
+          close: () => {
+            close();
+            el.remove();
+          },
+        };
       },
       badges: async (host, { onClose }) => {
         let tab = null;
@@ -808,6 +851,83 @@ async function bootHome() {
       },
     },
   });
+  // The game modes the account may play (docs/MODES.md): none for nearly everybody, and
+  // then nothing here is loaded or shown.
+  let modes = [];
+  let modesKey = null; // whose they are
+  let parkView = null;
+  // behind PLAY: the picked mode's place, or the Park
+  function showPlace() {
+    const mod = modes.find((m) => m.id === pickedMode())?.mod;
+    parkView?.look(mod?.place?.({ reduced: true }) ?? null);
+  }
+  // the games of a mode for its Games tab, newest first
+  const gamesOf = (id) => {
+    const at = (t) =>
+      new Date(t).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+      });
+    const row = (g, open) => ({
+      key: g.id,
+      open,
+      href: open
+        ? `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${id}&play=1&resume=1`)}`
+        : null,
+      name: `You vs ${botName(g.level)}`,
+      line: g.brief,
+      when: at(g.at),
+    });
+    const kept = keptModeGame(id);
+    return [
+      ...(kept ? [row(kept, true)] : []),
+      ...finishedModeGames(id).map((g) => row(g, false)),
+    ];
+  };
+  function showModes() {
+    const now = modes.find((m) => m.id === pickedMode()) ?? null;
+    shell.set({
+      modes,
+      mode: now?.id ?? null,
+      modeLevel: modeLevel(now?.mod),
+      toFinish: now?.id ? gamesOf(now.id).filter((g) => g.open).length : 0,
+    });
+  }
+  async function loadModes() {
+    const whose = account?.id ?? null;
+    const ids = modesFor(account);
+    const key = `${whose}:${ids.join()}`;
+    if (key === modesKey) return;
+    modesKey = key;
+    const mods = await Promise.all(
+      ids.map((id) =>
+        loadMode(id).catch((err) => {
+          console.warn("A game mode did not load:", err);
+          return null;
+        }),
+      ),
+    );
+    if (key !== modesKey) return;
+    const had = modes.length;
+    modes = mods.some(Boolean)
+      ? [
+          KUBB_MODE,
+          ...mods.filter(Boolean).map((mod) => ({
+            id: mod.id,
+            name: mod.name,
+            line: mod.line,
+            about: mod.about,
+            art: mod.art,
+            home: mod.home,
+            how: !!mod.how,
+            mod,
+          })),
+        ]
+      : [];
+    if (!modes.length && !had) return;
+    showModes();
+    showPlace();
+  }
   const who = () => whoFrom(account);
   // the tabs there are: Locker and Badges with their switches (chips shown as the
   // profile shows them, src/net/chips.js chipsShown)
@@ -938,6 +1058,7 @@ async function bootHome() {
       if (!was !== !account || was?.id !== account?.id) earned = null;
       showWho();
       loadChips();
+      loadModes();
       knowAccount();
       if (account) prefetchTabs();
       offerGifts();

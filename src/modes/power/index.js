@@ -4,6 +4,8 @@ import { h } from "../../ui/dom.js";
 export default {
   id: "power",
   name: "Power Kubb",
+  line: "Earn power, spend it",
+  home: { place: "Arena", go: "PLAY" },
   hud: ({ root }) => {
     const line = h("p.visually-hidden", { role: "status" });
     root.append(line);

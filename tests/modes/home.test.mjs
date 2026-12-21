@@ -1,0 +1,130 @@
+// The home's game modes (docs/MODES.md "Home", "Games"): nothing for an account with
+// none; the carousel, the picker, a mode's card and its Games for one that has some.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fakeDom, byTest, allByTest } from "../ui/fake-dom.mjs";
+
+fakeDom();
+document.addEventListener ??= () => {};
+document.removeEventListener ??= () => {};
+globalThis.location = { pathname: "/play/", search: "", hash: "" };
+globalThis.history = { pushState() {}, replaceState() {}, back() {} };
+globalThis.addEventListener ??= () => {};
+globalThis.removeEventListener ??= () => {};
+
+const { h } = await import("../../src/ui/dom.js");
+const { mountShell } = await import("../../src/ui/look/shell.jsx");
+const { GamesScreen, KUBB_MODE, modeBeside } =
+  await import("../../src/ui/look/modes.jsx");
+const { mount } = await import("../../src/ui/preact/bridge.js");
+
+const IN = { state: "in", name: "Ole", king: "day-king" };
+const A = {
+  id: "one",
+  name: "Mode One",
+  line: "Its line",
+  art: "/one.svg",
+  how: true,
+  home: { place: "Its place", line: "9 innings", go: "GO", level: "beginner" },
+};
+const B = { id: "two", name: "Mode Two", home: {} };
+const modes = [KUBB_MODE, A, B];
+const click = (el) => el.dispatch("click", { button: 0 });
+
+function home(options = {}) {
+  const ui = h("div");
+  document.body.append(ui);
+  const shell = mountShell(ui, { pitchHref: (q) => `/p/x?${q}`, ...options });
+  shell.set({ who: IN });
+  return shell;
+}
+const tabIds = (shell) => shell.el.all("[data-tab]").map((e) => e.dataset.tab);
+
+test("an account with no modes sees the home as it was", () => {
+  const shell = home();
+  assert.equal(byTest(shell.el, "modes"), null);
+  assert.ok(byTest(shell.el, "look-hello"));
+  assert.ok(tabIds(shell).includes("pitches"));
+  assert.ok(!tabIds(shell).includes("games"));
+});
+
+test("arrows go round the modes; a mode has its card and Games, Kubb its Backyard", () => {
+  const picked = [];
+  const shell = home({ onMode: (id, dir) => picked.push([id, dir]) });
+  shell.set({ modes, mode: null });
+  assert.equal(byTest(shell.el, "mode-now").dataset.mode, "kubb");
+  assert.equal(byTest(shell.el, "look-hello"), null, "no speech bubble");
+  assert.equal(byTest(shell.el, "mode-card"), null);
+
+  click(byTest(shell.el, "modes-next"));
+  assert.equal(byTest(shell.el, "mode-now").dataset.mode, "one");
+  const card = byTest(shell.el, "mode-card");
+  assert.match(card.textContent, /Its place/);
+  assert.match(card.textContent, /9 innings · you vs /);
+  assert.equal(
+    byTest(shell.el, "mode-play").getAttribute("href"),
+    "/p/x?solo=1&variant=one&play=1",
+  );
+  assert.ok(tabIds(shell).includes("games"));
+  assert.ok(!tabIds(shell).includes("pitches"));
+  assert.ok(byTest(shell.el, "mode-how"));
+
+  click(byTest(shell.el, "modes-prev"));
+  click(byTest(shell.el, "modes-prev"));
+  assert.equal(byTest(shell.el, "mode-now").dataset.mode, "two");
+  assert.equal(byTest(shell.el, "mode-how"), null, "no rules, no button");
+  assert.deepEqual(picked, [
+    ["one", 1],
+    [null, -1],
+    ["two", -1],
+  ]);
+});
+
+test("a tap opens every mode, and picking one closes it", () => {
+  const shell = home();
+  shell.set({ modes, mode: null });
+  click(byTest(shell.el, "mode-now"));
+  const all = byTest(shell.el, "modes-all");
+  const rows = all.all("[data-mode]");
+  assert.deepEqual(
+    rows.map((r) => r.dataset.mode),
+    ["kubb", "one", "two"],
+  );
+  click(rows[1]);
+  assert.equal(byTest(shell.el, "modes-all"), null);
+  assert.equal(byTest(shell.el, "mode-now").dataset.mode, "one");
+});
+
+test("the computer's level in a mode is picked on its card", () => {
+  const levels = [];
+  const shell = home({ onModeLevel: (id, level) => levels.push([id, level]) });
+  shell.set({ modes, mode: "one", modeLevel: "beginner" });
+  click(byTest(shell.el, "mode-level"));
+  const card = byTest(shell.el, "mode-levels");
+  click(card.all("[data-level]").find((b) => b.dataset.level === "club"));
+  assert.deepEqual(levels, [["one", "club"]]);
+  assert.equal(byTest(shell.el, "mode-levels"), null);
+});
+
+test("modeBeside goes round the end both ways", () => {
+  assert.equal(modeBeside(modes, null, -1).id, "two");
+  assert.equal(modeBeside(modes, "two", 1).id, null);
+});
+
+test("Games: the ones to finish, then the finished; or a way to start one", () => {
+  const host = h("div");
+  const games = [
+    { key: "a", open: true, href: "/a", name: "You vs Bot", line: "Now" },
+    { key: "b", open: false, href: null, name: "You vs Bot", line: "Done" },
+  ];
+  const close = mount(GamesScreen, { mode: A, games, playHref: "/play" }, host);
+  const rows = allByTest(host, "mode-game");
+  assert.deepEqual(
+    rows.map((r) => r.getAttribute("href")),
+    ["/a", null],
+  );
+  assert.match(host.textContent, /To finish.*Finished/);
+  close();
+  mount(GamesScreen, { mode: A, games: [], playHref: "/play" }, host);
+  assert.match(host.textContent, /No games of Mode One yet/);
+});
