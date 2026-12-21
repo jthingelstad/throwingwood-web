@@ -2,8 +2,9 @@
    The layer holds the mode's own parts (its hud, moments, end and rules), each in a slot
    that covers the screen and lets taps through to the pitch: a part's own controls take
    them back with pointer-events: auto. A mode's look is its own stylesheet (`css` in its
-   module). Kubb's score plate is away where the module says so (`strip: false`). */
-.mode-layer,
+   module). Kubb's score plate is away where the module says so (`strip: false`). By #ui,
+   whose own children take taps (site.css `#ui > *`). */
+#ui > .mode-layer,
 .mode-layer > div {
   position: absolute;
   inset: 0;

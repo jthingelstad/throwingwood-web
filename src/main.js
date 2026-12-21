@@ -130,7 +130,7 @@ import { bootSignIn } from "./ui/signin.js";
 import { bootSteamPair, steamCode } from "./ui/steam-pair.jsx";
 import { bootTvSignIn } from "./ui/tv-signin.js";
 import { mountHomeAccount, whoFrom } from "./ui/home-account.js";
-import { mountShell } from "./ui/look/shell.jsx";
+import { mountShell, TAB_HASH } from "./ui/look/shell.jsx";
 import { openYouTab } from "./ui/look/you.jsx";
 import { openSettingsTab } from "./ui/look/settings.jsx";
 import { openBadgesTab } from "./ui/look/badges.jsx";
@@ -139,7 +139,9 @@ import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
 import { mount } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
+import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
+import { startModeSolo } from "./modes/solo.js";
 import {
   finishedModeGames,
   keptModeGame,
@@ -157,6 +159,7 @@ import {
   onProfile,
   playedName,
   profileKing,
+  profileModes,
   profileName,
   profileSignedIn,
   onSignedIn,
@@ -347,12 +350,23 @@ function offlinePitch() {
 const home = () => {
   goTo(homeOf(config));
 };
+// a game mode's Games on the game's home (/play/ where the home page is not it)
+const modeGamesUrl = () =>
+  `${homeOf(config) === "/" ? "/" : "/play/"}${TAB_HASH.games}`;
 
 // Every engine the site carries, each made the first time it is asked for
 // (docs/ENGINES.md). The page plays on the newest.
+// A page opened in a game mode (`?variant=<id>`, docs/MODES.md) plays wholly on the
+// modes' engine, which no Kubb page ever loads or names.
+const variant = pitchCode() && !watching ? params.get("variant") : null;
+const modeMinor = majorMinor(config.modeEngine?.version);
 const engines = makeRegistry({
-  engines: config.engines,
-  newest: config.engine,
+  engines: variant
+    ? modeMinor
+      ? { [modeMinor]: config.modeEngine }
+      : {}
+    : config.engines,
+  newest: variant ? modeMinor : config.engine,
   create: ({ luaUrl }) =>
     Engine.create({
       sources: luaUrl,
@@ -1199,6 +1213,40 @@ function loadProfileOnce() {
   return profileAsked;
 }
 
+// A game mode's page opens only for an account that has the mode: its module, once it may
+// (src/modes/door.js). Until then the card says why not, over the bare pitch.
+async function modeDoor(cards) {
+  await switches();
+  await loadProfileOnce();
+  const door = {
+    account: () => ({ modes: profileModes() }),
+    signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
+    engine: !!config.modeEngine,
+    signIn:
+      socialOn("accounts") && apiUrl()
+        ? () =>
+            new Promise((resolve) => {
+              openSignIn(ui, {
+                api: accountApi({ base: apiUrl() }),
+                turnstile: config.turnstile ?? null,
+                onSignedIn: (acc) => {
+                  if (acc) setProfile(acc);
+                  resolve(true);
+                },
+                onClose: () => setTimeout(() => resolve(false), 0),
+              });
+            })
+        : null,
+    cards,
+    home,
+    reload,
+  };
+  loading.hidden = true;
+  const mod = await openDoor(variant, door);
+  loading.hidden = false;
+  return mod;
+}
+
 // Your games shown again (bootHome sets it; elsewhere nothing to show)
 let gamesAgain = () => {};
 // A guest's games of today go with them once they sign in (the Games board; src/net/
@@ -1246,6 +1294,9 @@ async function boot() {
     return;
   }
   if (config.mode === "tv") return bootTvPage();
+  const cards = new Cards(ui);
+  // a game mode's page: the door first (src/modes/door.js), then its engine
+  const mod = variant ? await modeDoor(cards) : null;
   const engine = await makeEngine();
   // the social switches (src/net/social.js), which have almost always answered by now:
   // waited for a moment at most, then read as the device last saw them
@@ -1253,7 +1304,6 @@ async function boot() {
   // who is signed in (src/game/profile.js), in the background
   loadProfileOnce();
   const sound = new Sound(config.sounds || "/sounds/");
-  const cards = new Cards(ui);
   const game = new Game({
     engine,
     canvas,
@@ -1290,16 +1340,17 @@ async function boot() {
     }),
   );
   // Feedback goes to the api: none in this build, no SEND FEEDBACK.
-  const report = apiUrl()
-    ? () =>
-        openReport(ui, {
-          game,
-          mode,
-          config,
-          pitch,
-          url: apiUrl(),
-        })
-    : null;
+  const report =
+    apiUrl() && !mod
+      ? () =>
+          openReport(ui, {
+            game,
+            mode,
+            config,
+            pitch,
+            url: apiUrl(),
+          })
+      : null;
   // a shared pitch's finished match is read from its own engine (docs/ENGINES.md)
   const sheet = () =>
     pitch?.openSheet ? pitch.openSheet() : openSheet(ui, { game });
@@ -1329,7 +1380,9 @@ async function boot() {
             if (scene) count.action(scene);
           }
         : null,
-    sheet,
+    // Kubb's notation is Kubb's alone; a mode has its rules instead
+    sheet: mod ? null : sheet,
+    rules: mod?.how ? () => game.modeHost?.showHow() : null,
     report,
     // watching: WIDE VIEW or THROWER'S VIEW (startWatch sets it)
     view: null,
@@ -1397,6 +1450,19 @@ async function boot() {
 
   if (mode === "practice") {
     startPractice(game, cards, asked);
+  } else if (mod && mode === "solo") {
+    await startModeSolo({
+      game,
+      cards,
+      mod,
+      you: () => ({
+        name: playedName(game.names, profileName(), game.playerName),
+        throwEntry: throwEntry(game.throwLevel, takesThrow()),
+      }),
+      resume: params.get("resume") === "1",
+      home,
+      games: () => goTo(modeGamesUrl()),
+    });
   } else if (mode === "solo" || mode === "watch") {
     const env = {
       sheet,

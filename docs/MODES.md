@@ -24,6 +24,7 @@ is unchanged.
 | `about`      | one sentence for the picker of all modes                                                                               |
 | `home`       | the home screen's card: `{ place, line, go, hello, level, levels }`, below                                             |
 | `brief`      | `brief(view, need)`: a game in a few words for the list of games ("Bottom of the 4th, 3 to 3")                         |
+| `match`      | newMatch options the mode sets on every new game (`{ raising: "auto" }`)                                               |
 | `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                    |
 | `strip`      | `false` hides Kubb's score plate, for a mode with a score of its own                                                   |
 | `place`      | `place({ reduced })` gives the look the pitch is drawn in: a scene's object (`src/render/scenes.js`, docs/SCENES.md)   |
@@ -40,6 +41,42 @@ the same one: it draws what it is given. Then `moments.play` is called once for 
 `view.events`, in order, each after the one before it has finished. The game stands still
 meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way does
 not play its last moment again. `end.show` comes after the last moment, once.
+
+## Who may open one
+
+A mode's address names it: `/p/<code>?variant=<id>`. The page asks who is signed in first
+(`src/modes/door.js`). An account whose `modes` has it goes in; anybody else reads one
+plain card that names no mode, and neither the mode's code nor its engine is loaded.
+
+## The engine
+
+A page opened in a mode plays wholly on the modes' engine (4.0), which is its whole engine
+registry. A Kubb page never loads it, names it or announces it: it is in the page config as
+`modeEngine`, apart from `engines`. It is vendored in `vendor/engine-modes/`, pinned as
+`modes` in `vendor/engine.json`:
+
+    npm run vendor:sync -- --modes --tag v4.0.0 --repo ../kubb-engine
+
+No other engine moves with it, and the release label does not name it. Until one is
+vendored `modeEngine` is null and a mode's page cannot start. A local build may take an
+engine still being written, by its module map (kubb-engine's `tools/development.mjs` writes
+one as `build/development/sources.json`); the deploy build refuses it:
+
+    KUBB_MODES_SOURCES=<path to sources.json> npm run build
+
+## Against the computer
+
+`/p/<code>?solo=1&variant=<id>&play=1` (`src/modes/solo.js`) starts a game at once: you on
+side A, the computer on B at the level picked on the home, with the module's `match` over
+the engine's own options. A game left unfinished is offered first, or gone on with at once
+with `&resume=1` (Games). It is kept as "Games" below says and nothing of it is sent: no
+record, badges, chips or share. MENU has How it plays in place of the score sheet, and no
+Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
+plain card with the engine's title.
+
+The engine's computer may act in a mode before it throws, or answer the mode's question:
+an action with no throw, which the Game logs and shows like any other (`variantCpuTick`,
+`aimFrame`).
 
 ## Home
 

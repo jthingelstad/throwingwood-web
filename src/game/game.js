@@ -221,6 +221,7 @@ export const tune = {
   // s the side view stays out after a plan slider is let go, so the player
   // sees what the change did without a second button
   slidePeek: 0.5,
+  variantCpu: 0.9, // s the computer takes over a mode's own question
   // The linear meter's throw zone (Jamie, 2026-11-19: "if you can have the
   // control and the touch be slightly distant from each other"): a drag
   // that starts this far down the canvas or lower drives the knob as a grab
@@ -605,6 +606,24 @@ export class Game {
   actVariant(action) {
     const at = this.stamp();
     return this.applyOwn({ ...action, type: "variant", ...(at ? { at } : {}) });
+  }
+
+  // A mode's question the computer answers (engine 4.0): the frame that asks it gives its
+  // action, after a moment for the player to see who is choosing.
+  variantCpuTick(dt) {
+    const n = this.need;
+    if (n?.kind !== "variant" || !n.cpu || !n.local || this.phase !== "wait") {
+      this.variantCpuFor = 0;
+      return;
+    }
+    if (this.modal || this.modeHost?.holding || this.engine.job) return;
+    this.variantCpuFor = (this.variantCpuFor ?? 0) + dt * this.cpuFactor();
+    if (!this.quiet && this.variantCpuFor < tune.variantCpu) return;
+    this.variantCpuFor = 0;
+    const out = this.engine.frame({ dt, at: this.stamp() });
+    if (!out.action) return;
+    this.emit(out.action);
+    this.enter(this.engine.view());
   }
 
   setSeat(seat) {
@@ -1656,6 +1675,7 @@ export class Game {
     else if (this.phase === "lift")
       this.liftFrame(dt * (this.liftState?.cpu ? this.cpuFactor() : 1));
     else this.drawStill();
+    this.variantCpuTick(dt);
     this.autoRaiseTick(dt);
     if (this.result) this.result.age += dt;
     // a cue that waited for the verdict to go (showCard)
@@ -1706,6 +1726,12 @@ export class Game {
         this.releaseSliced(),
       );
       fed = true;
+    }
+    if (out.action && out.event !== "release") {
+      // a mode's computer acted before its throw (engine 4.0): an action with no throw
+      this.emit(out.action);
+      this.enter(this.engine.view());
+      return;
     }
     if (out.event === "release" && out.held && !out.action) {
       // a blind throw to go (engine 1.5.0): the baton is held until it is sealed

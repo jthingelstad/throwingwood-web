@@ -18,6 +18,9 @@
 //       site goes on playing new matches on it with any player whose client carries
 //       nothing newer, the App Store's iPhone among them, until a person retires it;
 //       --drop removes it. Without either it stops.
+//   node tools/vendor.mjs sync --modes --tag vX.Y.Z [--repo ../kubb-engine]
+//       the game modes' engine alone (vendor/engine-modes/, pinned as `modes`;
+//       docs/MODES.md "The engine"): none of the engines above moves
 //   node tools/vendor.mjs retire <major.minor>
 //       stops playing new matches on a live older engine: it stays for replays only,
 //       pinned with `replaysUntil`, 28 days on (src/replay/window.js). Done once
@@ -49,7 +52,8 @@ const REPOSITORY = "jthingelstad/kubb-engine";
 // What is taken from the tag: [path in the engine, path in the engine folder].
 // The shared pitch is pitch/ from 0.13 and room/ before it; a tag has one or the
 // other, and only what the tag has is taken.
-const ENGINE_DIRS = ["core", "pitch", "room", "session", "tune"];
+// modes/ (engine 4.0) has a folder a game mode, so it is taken deep.
+const ENGINE_DIRS = ["core", "modes", "pitch", "room", "session", "tune"];
 const EXTRA = [
   ["engine.json", "engine.json"],
   ["LICENSE", "LICENSE"],
@@ -68,6 +72,8 @@ export function vendorPaths(root = here) {
     newest: path.join(vendor, "engine"),
     olderDir: path.join(vendor, "engines"),
     older: (mm) => path.join(vendor, "engines", mm),
+    // the game modes' engine (docs/MODES.md "The engine"): no Kubb game plays on it
+    modes: path.join(vendor, "engine-modes"),
     pin: path.join(vendor, "engine.json"),
   };
 }
@@ -130,7 +136,7 @@ function extract(repo, tag, dest) {
       p === "version.lua" ||
       (ENGINE_DIRS.includes(p.split("/")[0]) &&
         p.endsWith(".lua") &&
-        p.split("/").length === 2),
+        (p.split("/").length === 2 || p.startsWith("modes/"))),
   );
 
   // The tag's own manifest must describe exactly these files, and name the tag.
@@ -187,6 +193,7 @@ export function sync({
   tag,
   keep = false,
   drop = false,
+  modes = false,
   today = new Date(),
 } = {}) {
   repo = path.resolve(repo);
@@ -198,6 +205,17 @@ export function sync({
       `vendored kubb-engine ${entry.tag} (${entry.commit.slice(0, 7)}) into ${path.relative(root, dest)}: ${luaFiles} Lua files`,
     );
   if (keep && drop) throw new Error("--keep or --drop, not both");
+  if (modes) {
+    if (keep || drop) throw new Error("--modes takes no --keep or --drop");
+    const to = tag ?? pin.modes?.tag;
+    if (!to)
+      throw new Error("no modes engine pinned yet: --modes --tag vX.Y.Z");
+    const made = extract(repo, to, paths.modes);
+    pin.modes = made.entry;
+    did(paths.modes, made);
+    writePin(root, pin);
+    return said;
+  }
 
   if (!tag) {
     if (!pin.tag) throw new Error("nothing pinned yet: sync --tag vX.Y.Z");
@@ -208,6 +226,11 @@ export function sync({
       const old = extract(repo, pin.older[mm].tag, paths.older(mm));
       pin.older[mm] = withDate(old.entry, pin.older[mm]);
       did(paths.older(mm), old);
+    }
+    if (pin.modes) {
+      const made = extract(repo, pin.modes.tag, paths.modes);
+      pin.modes = made.entry;
+      did(paths.modes, made);
     }
     writePin(root, pin);
     return said;
@@ -382,7 +405,10 @@ export function check({ root = here, today = new Date() } = {}) {
       .sort(compareMinor)
       .reverse()
       .map((mm) => [`vendor/engines/${mm}`, paths.older(mm), pin.older[mm]]),
+    ...(pin.modes ? [["vendor/engine-modes", paths.modes, pin.modes]] : []),
   ];
+  if (!pin.modes && fs.existsSync(paths.modes))
+    problems.push("vendor/engine-modes is not pinned in vendor/engine.json");
   const due = [];
   const day = new Date(today).toISOString().slice(0, 10);
   for (const mm of Object.keys(pin.older)) {
@@ -450,6 +476,7 @@ function main(argv) {
         repo: opt("repo"),
         keep: flag("keep"),
         drop: flag("drop"),
+        modes: flag("modes"),
       }))
         console.log(line);
       // Refresh the two native JS consumers of data from the newest engine.
@@ -470,6 +497,7 @@ function main(argv) {
     } else if (mode !== "check") {
       console.error(
         "usage: node tools/vendor.mjs sync [--tag vX.Y.Z [--keep | --drop]] [--repo <path>]\n" +
+          "       node tools/vendor.mjs sync --modes [--tag vX.Y.Z] [--repo <path>]\n" +
           "       node tools/vendor.mjs retire <major.minor>\n" +
           "       node tools/vendor.mjs drop <major.minor>\n" +
           "       node tools/vendor.mjs check",

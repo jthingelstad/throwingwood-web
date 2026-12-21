@@ -22,8 +22,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // The engine's Lua: these folders' *.lua files and version.lua, as kubb-engine's
 // tools/bundle.mjs takes them. Module names are the paths without ".lua". The
 // shared pitch is pitch/ from 0.13 and room/ before it; an engine has one or the
-// other, and a folder an engine does not have is skipped.
-const DIRS = ["core", "pitch", "room", "session", "tune"];
+// other, and a folder an engine does not have is skipped. modes/ (engine 4.0) holds a
+// folder a game mode, so it is read deep.
+const DIRS = ["core", "modes", "pitch", "room", "session", "tune"];
 const TOP = ["version.lua"];
 
 export const majorMinor = (version) =>
@@ -43,6 +44,15 @@ export function carriedEngines(vendorDir = path.join(root, "vendor")) {
     for (const mm of fs.readdirSync(older).sort(compareMinor).reverse())
       add(path.join(older, mm));
   return list;
+}
+
+// The engine the game modes play on (docs/MODES.md "The engine"), beside the ones above
+// and in none of their lists: { mm, version, dir }, or null while none is vendored.
+export function modesEngine(vendorDir = path.join(root, "vendor")) {
+  const dir = path.join(vendorDir, "engine-modes");
+  if (!fs.existsSync(dir)) return null;
+  const version = engineVersion(dir);
+  return { mm: majorMinor(version), version, dir };
 }
 
 // "0.10" after "0.9": major.minor strings compared as numbers.
@@ -68,8 +78,9 @@ function engineFiles(dir) {
   for (const sub of DIRS) {
     const folder = path.join(dir, sub);
     if (!fs.existsSync(folder)) continue;
-    for (const f of fs.readdirSync(folder))
-      if (f.endsWith(".lua")) files.push(`${sub}/${f}`);
+    for (const f of fs.readdirSync(folder, { recursive: sub === "modes" }))
+      if (f.endsWith(".lua"))
+        files.push(`${sub}/${f.split(path.sep).join("/")}`);
   }
   return files.sort();
 }
@@ -110,7 +121,11 @@ function main() {
     if (args[i] === "--out") outDir = args[++i];
     else throw new Error(`unknown argument ${args[i]}`);
   }
-  for (const { mm, version, dir } of carriedEngines()) {
+  const modes = modesEngine();
+  for (const { mm, version, dir } of [
+    ...carriedEngines(),
+    ...(modes ? [{ ...modes, mm: "modes" }] : []),
+  ]) {
     const { text, sha256 } = bundleText(dir);
     const target = path.resolve(root, bundleFile(outDir, mm));
     fs.mkdirSync(path.dirname(target), { recursive: true });

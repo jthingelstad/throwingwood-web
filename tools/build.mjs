@@ -41,7 +41,7 @@ import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.mjs";
 import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
-import { bundleFile, carriedEngines } from "./lua-bundle.mjs";
+import { bundleFile, carriedEngines, modesEngine } from "./lua-bundle.mjs";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
 import { NAMES_WORDS_PATH, engineWords, wordsText } from "./names-words.mjs";
@@ -137,6 +137,28 @@ export async function configEngines(carried, asset, live = []) {
       ...(i > 0 && live.includes(mm) ? { live: true } : {}),
     };
   return engines;
+}
+
+// The game modes' engine for the page config ({ version, luaUrl }, docs/MODES.md "The
+// engine"), or null while none is vendored. A local build may be given an engine under
+// development instead: KUBB_MODES_SOURCES, its module map (kubb-engine's
+// build/development/sources.json). Never the deploy build.
+export async function modeEngineConfig(asset, { production, env, vendored }) {
+  const dev = env.KUBB_MODES_SOURCES;
+  if (dev && production)
+    throw new Error("KUBB_MODES_SOURCES is for local builds only");
+  if (dev) {
+    const map = JSON.parse(await fs.readFile(dev, "utf8"));
+    const version = /["'](\d+\.\d+\.\d+)["']/.exec(map.version ?? "")?.[1];
+    if (!version || !map["session/api"])
+      throw new Error(`${dev} is not an engine's module map`);
+    return { version, luaUrl: await asset(dev, "lua-sources-modes") };
+  }
+  if (!vendored) return null;
+  return {
+    version: vendored.version,
+    luaUrl: await asset(bundleFile("build", "modes"), "lua-sources-modes"),
+  };
 }
 
 export async function writeAssociation(root, team) {
@@ -350,6 +372,11 @@ export async function buildSite({
   const commit = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || null;
   const engine = carried[0].version;
   const engines = await configEngines(carried, hashedAsset, liveEngines());
+  const modeEngine = await modeEngineConfig(hashedAsset, {
+    production,
+    env: process.env,
+    vendored: modesEngine(),
+  });
   const newest = carried[0].mm;
   const release = releaseOf(pkg.version, commit, carried);
   // /engine/'s pieces in 3D (tools/pieces.mjs, public/js/pieces.js): the newest carried
@@ -373,6 +400,8 @@ export async function buildSite({
     badgesUrl: assets.badges,
     engine,
     engines,
+    // the game modes' engine, apart from the ones Kubb plays on, or null
+    modeEngine,
     release,
     sounds: "/sounds/",
     // the game's own host where it is live (play.throwingwood.com, the deploy build
