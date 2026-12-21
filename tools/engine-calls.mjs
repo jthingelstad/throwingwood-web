@@ -20,6 +20,18 @@ const FORMS = [
     file: "src/game/names.js",
     name: (n) => `names.${n}`,
   },
+  // the lobby's reducers (src/net/lobby.js write, which forwards to roomCall): pitch.<name>
+  {
+    re: /\bwrite\(\s*"([A-Za-z.]+)"/g,
+    file: "src/net/lobby.js",
+    name: (n) => `pitch.${n}`,
+  },
+  // the badges' caller (src/net/badges.js, a call from badgesCaller): the name as it is
+  {
+    re: /(?<![\w$.])call\(\s*"([A-Za-z.]+)"/g,
+    file: "src/net/badges.js",
+    name: (n) => n,
+  },
   // the names door from a card (src/ui/name-row.js): names.call("<name>")
   { re: /\bnames\.call\(\s*"([A-Za-z.]+)"/g, name: (n) => `names.${n}` },
   // a call the engine may answer in slices (src/engine/index.js sliced)
