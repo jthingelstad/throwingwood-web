@@ -31,7 +31,9 @@
 //   --part=golden          the golden corpus alone, when it is due (as 4 decides)
 //   --part=browser         the pull request's browser smoke (tools/browser-tests.mjs)
 //   --part=browser-all     every browser file, --shard=<i>/<n> as for tests; the nightly
-//                          and each push to main (.github/workflows/browser.yml)
+//                          and each push to main (.github/workflows/browser.yml);
+//                          --concurrency=<n> files at once (2 unless given; the runner
+//                          gives 1: see browser.yml)
 //
 // A browser part fails before it starts without Chromium, and fails after if any file
 // it ran still printed that it skipped for want of a browser.
@@ -151,6 +153,16 @@ if (
   );
   process.exit(2);
 }
+const concurrency = arg("concurrency") ?? "2";
+if (
+  !/^[1-8]$/.test(concurrency) ||
+  (arg("concurrency") && part !== "browser-all")
+) {
+  console.error(
+    `--concurrency=${concurrency} goes with --part=browser-all, 1 to 8`,
+  );
+  process.exit(2);
+}
 if (part === "browser-all") {
   const all = testFiles("tests").filter(isBrowserTest);
   const held = all.filter((f) => QUARANTINE[f.replaceAll("\\", "/")]);
@@ -161,7 +173,7 @@ if (part === "browser-all") {
   if (selected.length)
     await browserTest(
       `browser suite (${selected.length} of ${files.length} files${shard ? `, shard ${shard}` : ""})`,
-      "--test-concurrency=2",
+      `--test-concurrency=${concurrency}`,
       ...selected,
     );
   console.log(

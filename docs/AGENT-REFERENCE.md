@@ -30,8 +30,9 @@ single part runs every file: see "CI" below.
   (when due, three shards), `browser` and `pitch-server` side by side; the required check
   `check` passes when all did. `tests` leaves out the browser files (those that import
   Playwright, `tools/browser-tests.mjs`) and lists them by name; `browser` plays only the
-  pull request's smoke set. **The whole browser suite** (`--part=browser-all`, four
-  shards) runs in `.github/workflows/browser.yml` nightly and on every push to main, apart
+  pull request's smoke set. **The whole browser suite** (`--part=browser-all`, eight
+  shards of one file at a time: two files side by side on a runner's four cores missed
+  their waits) runs in `.github/workflows/browser.yml` nightly and on every push to main, apart
   from the deploy; a failure opens or comments on the issue "Browser suite failing on
   main", closed by the next passing run. A browser part fails when Chromium is missing or
   a file it ran skipped for want of it. A file failing for a reason outside the change

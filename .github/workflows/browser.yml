@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -44,7 +44,11 @@ jobs:
       # the live site by content hash, as a checkout does for local play. A setup read
       # of public files; no test talks to the cloud.
       - run: node tools/emotes.mjs pull
-      - run: npm run check -- --part=browser-all --shard=${{ matrix.shard }}/4
+      # One file at a time: a file's pages compute their throws in the browser, and two
+      # files side by side on the runner's four cores made the computer's turn, a
+      # replay's step and a watcher's catch-up miss their waits (issue #603). Eight
+      # shards keep the wall clock where four shards of two files were.
+      - run: npm run check -- --part=browser-all --shard=${{ matrix.shard }}/8 --concurrency=1
 
   report:
     needs: [suite]
