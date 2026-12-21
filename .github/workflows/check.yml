@@ -217,6 +217,10 @@ jobs:
       contents: read
       actions: read
       id-token: write
+    # live: the whole site went up and passed its live check (deploy.mjs compares
+    # the published bytes), on the commit that is still main's head
+    outputs:
+      live: ${{ steps.live.outputs.live }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -252,3 +256,31 @@ jobs:
       - name: Delivery confirmed
         if: steps.delivery.outputs.scope != 'superseded' && steps.publish.outputs.superseded != 'true'
         run: echo "Current main reconciled"
+      - id: live
+        if: steps.delivery.outputs.scope == 'full' && steps.publish.outputs.superseded != 'true'
+        run: echo "live=true" >> "$GITHUB_OUTPUT"
+
+  # The release tag (tools/release-tag.mjs): v<package.json version> on the commit that
+  # went live, when the version is new. Its own job, holding only contents: write; the
+  # deploy job, which holds the AWS role, cannot write to the repository.
+  tag:
+    name: Release tag
+    needs: [deploy]
+    if: needs.deploy.outputs.live == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: release-tag
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+      - run: node tools/release-tag.mjs --apply
+        env:
+          GH_TOKEN: ${{ github.token }}
