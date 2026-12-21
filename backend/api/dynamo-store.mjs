@@ -64,6 +64,7 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { gunzipSync, gzipSync } from "node:zlib";
+import { retryConflicts } from "./conflict-retry.mjs";
 import { gameKey, gameLine, halfKey, withSnap } from "./push.mjs";
 
 const lost = (error) => error?.name === "ConditionalCheckFailedException";
@@ -600,14 +601,6 @@ export function dynamoStore({ client, table, now = Date.now }) {
     // only under a code not in use; the key only when there is none (or it still names
     // `stale`). False when a condition failed.
     async keepShare(hash, code, { state, replay }, { stale = null } = {}) {
-      const fresh = {
-        ConditionExpression: "attribute_not_exists(pk) OR #exp < :now",
-        ExpressionAttributeNames: { "#exp": "exp" },
-        ExpressionAttributeValues: { ":now": seconds() },
-      };
-      const put = (Item, condition = fresh) => ({
-        Put: { TableName: table, Item, ...condition },
-      });
       const kept = {
         pk: `pitch#${code}`,
         sk: "replay",
@@ -622,8 +615,17 @@ export function dynamoStore({ client, table, now = Date.now }) {
       };
       if (replay.cpu) kept.cpu = replay.cpu;
       if (replay.level) kept.level = replay.level;
-      try {
-        await client.send(
+      // built afresh each try, so `:now` is read again
+      const send = () => {
+        const fresh = {
+          ConditionExpression: "attribute_not_exists(pk) OR #exp < :now",
+          ExpressionAttributeNames: { "#exp": "exp" },
+          ExpressionAttributeValues: { ":now": seconds() },
+        };
+        const put = (Item, condition = fresh) => ({
+          Put: { TableName: table, Item, ...condition },
+        });
+        return client.send(
           new TransactWriteCommand({
             TransactItems: [
               put(stateItem(code, state)),
@@ -648,6 +650,9 @@ export function dynamoStore({ client, table, now = Date.now }) {
             ],
           }),
         );
+      };
+      try {
+        await retryConflicts(send);
         return true;
       } catch (error) {
         if (refused(error)) return false;
