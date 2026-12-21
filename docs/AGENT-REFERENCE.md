@@ -81,6 +81,11 @@ single part runs every file: see "CI" below.
   clients. It updates before publishing pages. Delivery targets include `throwing-wood-api` and `throwing-wood-site-api` (Lambda functions), and a new
   revision of the Web Function `throwing-wood-web-api` (`tools/web-api-deploy.mjs`). Roll back by reverting. Jamie's standing approval covers deploys for
   authorized work.
+- **Release tags.** After a full publish passes its live check on main's head, the
+  `tag` job tags that commit `v<package.json version>` when the version is new: no such
+  tag, and above every `v` tag (`tools/release-tag.mjs`). The job holds only
+  `contents: write`; the deploy job, which holds the AWS role, cannot write to the
+  repository. A tag marks what went live; "What's new" stays the players' record.
 - **Not deployed by a merge:** the pitch server
   (`node tools/publish-pitch.mjs production`; the wrapper uses asm-exec and checks both addresses, `/health` says which build runs), the pitch pages function and anything
   in a stack
