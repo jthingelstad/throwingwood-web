@@ -22,6 +22,8 @@ import {
   REVISION,
   REVISION_CARDS,
 } from "./pitch-client.js";
+import { PitchResult } from "./pitch-result.js";
+import { subscribeEmotes } from "./pitch-subscriptions.js";
 import { ACTIVE_TEXT } from "../ui/active-words.js";
 import {
   cardKeeper,
@@ -106,7 +108,6 @@ import { WatchersRow } from "../ui/watchers-row.js";
 import { WatchView } from "../ui/watch-view.js";
 import { END_TEXT } from "../ui/end-card.js";
 import { openShareCard } from "../ui/cards.js";
-import { openBadges } from "../ui/badges-board.js";
 import {
   onProfile,
   profileId,
@@ -129,10 +130,7 @@ import {
   emoteCatalog,
   emotesApi,
   learnPreview,
-  onEmotesBought,
-  onEmotesFavSaved,
   emoteTune,
-  onEmotesGate,
   placeOf,
 } from "./emotes.js";
 import {
@@ -153,12 +151,7 @@ import {
   replayProblem,
 } from "../replay/player.js";
 import { NamesRefused } from "../engine/index.js";
-import {
-  askReplay,
-  fetchReplay,
-  lookupReplay,
-  replayFrom,
-} from "../replay/fetch.js";
+import { askReplay, lookupReplay, replayFrom } from "../replay/fetch.js";
 import { gameInHash, gameLines } from "../replay/games.js";
 import { readTag, tagLink } from "./tags.js";
 import { gameEnded, gameStarted } from "./history.js";
@@ -189,17 +182,10 @@ import { socialOn } from "./social.js";
 // server checks names with the words it was deployed with (docs/VERSIONS.md "social").
 const namesOn = () => socialOn("accounts") && socialOn("names");
 import { counter, sceneAction } from "./counts.js";
-import { knownFrom, momentSelf, momentSeries, seatProof } from "./badges.js";
-import { pitchPayment } from "./pitch-chips.js";
-import { chipsShown } from "./chips.js";
-import { matchPayment } from "../ui/end-chips.jsx";
+import { momentSelf, seatProof } from "./badges.js";
 import { badgeList } from "./badge-list.js";
 import { crumb } from "./crumbs.js";
-import {
-  engineHasBadges,
-  badgesOnCard,
-  runBadgeMoment,
-} from "../game/badge-flow.js";
+import { engineHasBadges } from "../game/badge-flow.js";
 
 const SNAPSHOT_BYTES = 64 * 1024; // the existing pitch wire limit
 const utf8 = new TextEncoder();
@@ -1077,6 +1063,7 @@ export class Pitch {
     clearTimeout(this.stuckTimer);
     clearInterval(this.timer);
     clearInterval(this.aimTimer);
+    this.stopEmotes?.();
     this.mode = "gone";
     this.note("house-copy", go);
     const u = new URL(location.href);
@@ -1783,6 +1770,7 @@ export class Pitch {
   noGame() {
     clearInterval(this.timer);
     clearInterval(this.aimTimer);
+    this.stopEmotes?.();
     this.mode = "gone";
     this.note("no-game");
     this.room.leave();
@@ -1990,6 +1978,7 @@ export class Pitch {
     clearInterval(this.timer);
     clearInterval(this.aimTimer);
     if (this.mode === "gone") return;
+    this.stopEmotes?.();
     this.mode = "gone";
     this.lobby?.hide();
     if (err instanceof PitchError && err.code === "lookup") {
@@ -2190,6 +2179,7 @@ export class Pitch {
       if (this.mode !== "sealed") return;
     }
     if (!r || (!why && !engine)) {
+      this.stopEmotes?.();
       this.mode = "gone";
       this.cards.notice({
         kicker: `PITCH ${this.code}`,
@@ -2207,6 +2197,7 @@ export class Pitch {
     // the game did not make): the one sentence (docs/ENGINES.md "Looking back at a
     // match")
     if (why) {
+      this.stopEmotes?.();
       this.mode = "gone";
       this.note("sealed-refused", why);
       this.arrivedOver = r.n;
@@ -2237,6 +2228,7 @@ export class Pitch {
   // it ended and one sentence. No engine is loaded and nothing is played.
   showExpired({ join = false } = {}) {
     const kept = this.keptBeforeJoin;
+    this.stopEmotes?.();
     this.mode = "gone";
     this.note("expired", kept.sealed ? "sealed" : "kept");
     const n = Number.isInteger(kept.n) ? kept.n : null;
@@ -3220,6 +3212,7 @@ export class Pitch {
   // false): back to the lobby to change teams or options. `win` is the side this
   // browser's own engine saw win.
   rematch(again = true) {
+    this.result = null;
     this.moment?.close?.(true);
     const win = this.game?.need?.kind === "over" ? this.winSide() : null;
     this.write((d) => backToLobby(d, this.local.n, win, again));
@@ -3248,6 +3241,7 @@ export class Pitch {
   // A new match's log, kept here so its replay can be watched at its end without asking
   // the api; null when this browser has not seen every action.
   newLog(n, h0, meta) {
+    if (this.result?.n !== n) this.result = null;
     // Take the signed-in baseline before verification can count this game.
     this.badgeStart =
       this.badges &&
@@ -4255,6 +4249,7 @@ export class Pitch {
   }
 
   toLobby() {
+    this.result = null;
     this.clearOutOfStep();
     this.mode = "lobby";
     this.match = null;
@@ -4343,39 +4338,15 @@ export class Pitch {
       if (this.mode === "match" && this.local.n === m.n)
         this.winnerCard(need, m, data, arrived);
     };
+    if (!this.result?.current(m.n)) this.result = new PitchResult(this);
     if (arrived) winner();
-    else this.badgeMoment(need, m, data, winner);
+    else this.result.badgeMoment(need, m, data, winner);
     // `/p/<code>#<n>` opened on a pitch whose last match is over and not yet back in
     // the lobby (everyone left at the winner card): game n's replay, as in the lobby
     if (arrived) this.openHashGame();
     // arrived part way or after the end: the replay is the api's, offered when it is
     // this match and ends on the same hash
-    if (!data) this.lookForKept(need, m);
-  }
-
-  async lookForKept(need, m, tries = 0) {
-    if (!this.apiUrl) return;
-    const r = await fetchReplay({
-      ...this.apiOpts(),
-      code: this.code,
-      check: (r) => this.keptCheck(r),
-    });
-    const still =
-      this.mode === "match" &&
-      this.local.n === m.n &&
-      this.game.need?.kind === "over";
-    if (!still) return;
-    if (!r || r.n !== m.n || (m.hash && r.hash !== m.hash)) {
-      // the api may not have made it whole yet (the last pushes are on their way)
-      if (tries < 3)
-        setTimeout(
-          () => this.lookForKept(need, m, tries + 1),
-          1500 * (tries + 1),
-        );
-      return;
-    }
-    this.note("kept", m.n);
-    this.winnerCard(need, m, r, this.arrivedOver === m.n);
+    if (!data) this.result.lookForKept(need, m);
   }
 
   // A side's name in match `m`: a side of one plays under its player's name, a side of
@@ -4466,7 +4437,7 @@ export class Pitch {
       this.offerFollow(this.endCard, label);
     // a card made again (the kept replay come in, REPLAY's way back): the badge row, the
     // chips row or the guest's strip the first one had
-    this.endExtrasAgain(m.n);
+    this.result?.endExtrasAgain(m.n);
   }
 
   // FOLLOW by the pitch's name on the end card, once the api says it is not followed.
@@ -4557,155 +4528,6 @@ export class Pitch {
   }
 
   // ---------- the badge levels on the end card (docs/CLIENT.md "Badges") ----------
-
-  // At a match's end the end card shows at once (the MatchEnd board) and the badge
-  // levels this match made new fill its row when the facts are in
-  // (src/game/badge-flow.js badgesOnCard); a guest sees the wood strip that signs in and
-  // keeps the match. Only for a player of a match this browser saw whole, on an engine
-  // with badges (2.1: never on a 1.13 match), never a Kid match, never an observer; once
-  // a match. The chips the match paid fill their row once the api has verified the
-  // match (pitchChips; before web 3.2.22 a pitch's end card never showed them).
-  badgeMoment(need, m, data, winner) {
-    winner();
-    const b = this.badges;
-    if (!b || !data || this.observe || this.refused) return;
-    if (!engineHasBadges(this.matchMm) || this.kidHere()) return;
-    if (!this.sideHere()) return;
-    // the card made again (REPLAY, then BACK TO THE PITCH): what the first one had
-    if (this.momentFor === m.n) return this.endExtrasAgain(m.n);
-    this.momentFor = m.n;
-    if (!this.endCard) return;
-    // what the badges call puts on this match's card, kept for a card made again
-    const extras = (this.endExtras = {
-      n: m.n,
-      guest: null,
-      badges: null,
-      chips: null,
-    });
-    const card = () =>
-      this.endExtras === extras && this.endCardN === m.n ? this.endCard : null;
-    const strip = () => {
-      if (extras.guest || !card()) return;
-      extras.guest = async () => {
-        if (!(await b.signIn())) return null;
-        const r = await this.claimMatch(m.n);
-        return r?.pending
-          ? "Kept. Your badges are counted in a moment."
-          : "Kept. This game is yours.";
-      };
-      card().setGuest(extras.guest);
-    };
-    if (profileSignedIn() === false) strip();
-    if (profileSignedIn() === true) this.pitchChips(m, extras, card);
-    badgesOnCard(
-      ({ open }) => this.runMoment(m, data, b, open),
-      (changes, list, me) => {
-        if (!card()) return;
-        if (me.guest) return strip();
-        extras.badges = [
-          changes,
-          {
-            open: (id) =>
-              openBadges(this.ui, { list, mine: me.after ?? {}, start: id }),
-          },
-        ];
-        card().setBadges(...extras.badges);
-      },
-    );
-  }
-
-  // The chips match m paid, on its end card once the api has verified it (the pitch's
-  // keep push, then "Verified results": src/net/pitch-chips.js). Signed in only; shown
-  // as a device match's are, while socialOn("chips") or for a preview account.
-  async pitchChips(m, extras, card) {
-    const api = this.badges?.chips;
-    if (!api) return;
-    const paid = await pitchPayment({
-      mine: () => api.mine(),
-      pitch: this.code,
-      n: m.n,
-      // (through REPLAY too: the card made again after it shows the row)
-      still: () => this.endExtras === extras && this.local.n === m.n,
-    });
-    if (!paid || this.endExtras !== extras) return;
-    if (!chipsShown(paid.answer, socialOn("chips"))) return;
-    extras.chips = matchPayment(paid);
-    if (extras.chips) card()?.setChips(extras.chips);
-  }
-
-  // Match n's end card made again: its badge row, or the guest's strip (not once
-  // signed in), and its chips row, as the end's calls left them on the first.
-  endExtrasAgain(n) {
-    const x = this.endExtras;
-    const card = this.endCardN === n ? this.endCard : null;
-    if (!x || x.n !== n || !card) return;
-    if (x.badges) card.setBadges(...x.badges);
-    else if (x.guest && profileSignedIn() !== true) card.setGuest(x.guest);
-    if (x.chips) card.setChips(x.chips);
-  }
-
-  async runMoment(m, data, b, openMoment) {
-    // guest or not from the account, never from a failed badges call (momentSelf)
-    const start = this.badgeStart;
-    if (start?.n === m.n && start.owner !== profileId()) return null;
-    const self = await (start?.n === m.n
-      ? start.self
-      : momentSelf(b.api, profileSignedIn()));
-    if (start?.n === m.n && start.owner !== profileId()) return null;
-    if (!self) return null;
-    const mine = self.mine;
-    const members = this.room?.members ?? [];
-    const players = [];
-    for (const side of ["A", "B"])
-      (m.players?.[side] ?? []).forEach((p, i) => {
-        if (!p || p.cpu) return;
-        const me = p.id === this.you;
-        const card = members.find((x) => x.id === p.id)?.card ?? null;
-        players.push({
-          side,
-          seat: i + 1,
-          name: card?.name ?? p.name,
-          king: card?.king ?? null,
-          me,
-          guest: me ? self.guest : !card,
-          known: me && mine ? knownFrom(mine) : knownFrom(card?.badges),
-        });
-      });
-    const meSeat = players.find((p) => p.me);
-    // signed in, but the pitch has no card of ours (a revision 2 join): the match is kept
-    // for the account by the seat's proof, quietly (backend/api/API.md "Claiming a match")
-    if (mine && meSeat && !members.find((x) => x.id === this.you)?.card)
-      this.claimMatch(m.n).catch(() => {});
-    this.moment = await runBadgeMoment({
-      root: this.ui,
-      call: b.call,
-      inputs: {
-        ...(data.start ? { start: data.start } : { setup: data.setup }),
-        h0: data.h0 ?? undefined,
-        log: data.log.map((x) => ({ a: x.a, h: x.h ?? undefined })),
-        players: data.players ?? undefined,
-        // the best of this match is a game of (a 2.0 host's; no badge reads it since 2.1.2)
-        series:
-          momentSeries(this.room?.doc?.series, m.n, this.winSide()) ??
-          undefined,
-      },
-      where: "pitch",
-      players,
-      // still this match's end once the facts are in (not the lobby, not the next match)
-      open: (root, o) =>
-        this.mode === "match" && this.local.n === m.n
-          ? openMoment(root, o)
-          : null,
-      keep: async () => {
-        if (!(await b.signIn())) return null;
-        const r = await this.claimMatch(m.n);
-        return r?.pending
-          ? "Kept. Your badges are counted in a moment."
-          : "Kept. These are yours.";
-      },
-    });
-    return this.moment;
-  }
 
   // This seat of match n kept for the signed-in account (POST account/claim), with the
   // proof of the member key this browser holds for the pitch. The match may not be kept
@@ -5212,18 +5034,8 @@ export class Pitch {
     this.emotesWere = this.emotesOn();
     // the switch or the preview turned on or off while here: joined again, so the
     // pitch sends emotes to this connection or stops
-    this.stopEmotesGate = onEmotesGate(() => {
-      if (this.emotesOn() !== this.emotesWere) {
-        this.emotesWere = this.emotesOn();
-        if (!this.emotesWere) this.emotePlaces?.clearAll();
-        else this.loadEmoteMine();
-        this.room?.rejoin();
-      }
-    });
-    this.stopEmotesBought = onEmotesBought(() => this.emoteCardAgain(true));
-    this.stopEmotesFav = onEmotesFavSaved((mine) => {
-      if (mine && this.emotesOn()) this.emoteMine = mine;
-    });
+    this.stopEmotes?.();
+    this.stopEmotes = subscribeEmotes(this);
     if (!this.pitches || !this.accounts || !this.accountUrl) return;
     if (!socialOn("emotes"))
       learnPreview({

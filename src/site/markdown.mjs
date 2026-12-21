@@ -13,7 +13,7 @@
 // host where it is live (config.gameBase), else the home page's ways to start.
 import fs from "node:fs";
 import { esc, page } from "./layout.mjs";
-import { clip, webpSize } from "./landing.mjs";
+import { clip, webpSize } from "./media.mjs";
 import { signup } from "./newsletter.mjs";
 import { PLAY_ORIGIN, SITE_TITLE } from "./site.mjs";
 

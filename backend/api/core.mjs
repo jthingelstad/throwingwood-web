@@ -623,6 +623,7 @@ export function createApi({
     const say = (check, fields = {}) => {
       log({
         event: "device-check",
+        ...(Number.isFinite(job?.t) ? { ageMs: Math.max(0, t0 - job.t) } : {}),
         check,
         ...fields,
         engine: engineOf(g?.engine),

@@ -416,6 +416,7 @@ export class PitchClient {
       c: "web",
     };
     m.rev = this.rev;
+    if (this.rev >= REVISION_CARDS && this.role === "player") m.matchPay = 1;
     const emotes = this.rev >= REVISION_CARDS && this.emotesOn();
     // a watcher's card only with emotes: a signed-in watcher sends them (the pitch
     // reads a card on any role's join and gives a watcher no seat for it)
@@ -686,6 +687,7 @@ export class PitchClient {
     this.ever = true;
     this.attempt = 0;
     this.you = m.you ?? this.member;
+    this.made = Number.isSafeInteger(m.made) && m.made > 0 ? m.made : null;
     // the member's key, kept for every later join
     this.key = typeof m.key === "string" ? m.key : null;
     this.identity?.save(this.member, this.key);

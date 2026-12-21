@@ -591,9 +591,10 @@ test("favorites saved in the shop reach the pitch's picker", () => {
   p.accounts = false;
   emotesFavSaved({ owned: [], fav: [], used: {} });
   assert.equal(p.emoteMine, mine);
-  p.stopEmotesFav();
-  p.stopEmotesBought();
-  p.stopEmotesGate();
+  p.stopEmotes();
+  p.accounts = true;
+  emotesFavSaved({ owned: [], fav: [], used: {} });
+  assert.equal(p.emoteMine, mine);
 });
 
 test("a new account on the pitch gets its own emotes, never the last one's", async () => {

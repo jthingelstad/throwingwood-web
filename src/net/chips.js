@@ -23,6 +23,24 @@ export { zoneHeaders, localZone, ZONE_HEADER };
 
 export function chipsApi({ base, fetch = globalThis.fetch }) {
   return {
+    async match(body) {
+      try {
+        return await apiCall({
+          base,
+          fetch,
+          call: "account/chips/match",
+          body,
+          credentials: "same-origin",
+        });
+      } catch (err) {
+        if (
+          err instanceof ApiError &&
+          ["signed-out", "account-changed"].includes(err.code)
+        )
+          return null;
+        throw err;
+      }
+    },
     // { cached: true, onFresh }: the kept answer at once (src/net/read-cache.js)
     async mine({ cached = false, onFresh = null, cache = reads() } = {}) {
       const ask = async () => {

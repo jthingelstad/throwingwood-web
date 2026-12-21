@@ -1,0 +1,145 @@
+import { ApiError } from "./checks.mjs";
+
+// Authentication and account transactions stay with createAccounts.
+export function rewardRoutes({
+  badges,
+  emotes,
+  social,
+  signedIn,
+  takeUse,
+  failed,
+  store,
+  within,
+  limits,
+  hash,
+  isBetaBuild,
+  json,
+}) {
+  // ---------- badges (badges.mjs, API.md "Badges") ----------
+
+  const badgesOn = () => {
+    if (!badges) throw new ApiError("badges-off", "Badges are not open yet.");
+  };
+
+  async function badgesRoute(req) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    return json(200, await badges.mine(id));
+  }
+
+  // GET account/chips (API.md "Chips"): the balance, today's matches paid and the
+  // newest payments. Badge levels reached and not yet paid are paid first.
+  async function chipsRoute(req) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    try {
+      await badges.chips.payBadges(id);
+    } catch (error) {
+      failed("chips badges", error);
+    }
+    // the gifts due, and the ones not yet seen (API.md "Gifts"): a client that reads
+    // its chips needs no other call to show them
+    await badges.gifts.pay(id);
+    const mine = await badges.chips.mine(id);
+    return json(200, { ...mine, news: await newsOf(id) });
+  }
+
+  // ---------- gifts (gifts.mjs, API.md "Gifts") ----------
+
+  // the news, or [] when it cannot be read (the chips answer never fails for it)
+  async function newsOf(id) {
+    try {
+      return await badges.gifts.news(id);
+    } catch (error) {
+      failed("chips news", error);
+      return [];
+    }
+  }
+
+  // GET account/news: the gifts due paid, then those received and not yet seen
+  async function newsRoute(req) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    await within("news", hash("acct", id), limits.newsPerAccountHour);
+    await badges.gifts.pay(id);
+    const balance = (await store.get(`acct#${id}`, "chips"))?.balance ?? 0;
+    return json(200, { news: await badges.gifts.news(id), balance });
+  }
+
+  // POST account/news/seen { ids }: those gifts seen, on every device
+  async function seenRoute(req, msg) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    await within("news", hash("acct", id), limits.newsPerAccountHour);
+    await badges.gifts.seen(id, msg.ids);
+    const balance = (await store.get(`acct#${id}`, "chips"))?.balance ?? 0;
+    return json(200, { news: await badges.gifts.news(id), balance });
+  }
+
+  // ---------- emotes (emotes.mjs, API.md "Emotes") ----------
+
+  const emotesOn = () => {
+    if (!emotes) throw new ApiError("badges-off", "Badges are not open yet.");
+  };
+
+  // GET account/emotes: what the player owns, the favorites, the prices, the balance and
+  // the counts
+  async function emotesRoute(req) {
+    emotesOn();
+    const { id } = await signedIn(req);
+    return json(200, await emotes.mine(id));
+  }
+
+  // POST account/emotes/buy { id }
+  async function buyRoute(req, msg) {
+    emotesOn();
+    const s = await signedIn(req);
+    const { id } = s;
+    await takeUse(req, s);
+    return json(200, await emotes.buy(id, msg.id));
+  }
+
+  // PUT account/emotes/fav { fav: [<id>] }
+  async function favRoute(req, msg) {
+    emotesOn();
+    const { id } = await signedIn(req);
+    return json(200, await emotes.setFav(id, msg.fav));
+  }
+
+  async function claimRoute(req, msg) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    if (msg.forAccount !== undefined && msg.forAccount !== id)
+      throw new ApiError("account-changed", "The signed-in player changed.");
+    // a claim from a TestFlight build earns the beta bonus on a seat with no build of
+    // its own (API.md "Chips")
+    const out = await badges.claim(id, msg, { beta: isBetaBuild(req) });
+    // a seat claimed is a game played: it goes in the account's log, with its friends
+    // (API.md "Your games"; following a pitch is a tap since the 3.0 polish)
+    if ((out.status === 200 || out.status === 202) && out.seat) {
+      await social.claimed(id, out.seat);
+      await badges.finishClaim?.(id, out.seat);
+    }
+    return json(out.status, out.body);
+  }
+
+  async function matchPaymentRoute(req, msg) {
+    badgesOn();
+    const { id } = await signedIn(req);
+    if (msg.forAccount !== id)
+      throw new ApiError("account-changed", "The signed-in player changed.");
+    return json(200, await badges.matchPayment(id, msg));
+  }
+
+  return {
+    badgesRoute,
+    chipsRoute,
+    matchPaymentRoute,
+    newsRoute,
+    seenRoute,
+    emotesRoute,
+    buyRoute,
+    favRoute,
+    claimRoute,
+  };
+}

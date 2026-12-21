@@ -1,3 +1,5 @@
+import { matchView, relayAct } from "./match-view.mjs";
+export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
 // PROTOCOL.md beside this file; the design is docs/PITCH-SERVER.md.
 //
@@ -711,54 +713,6 @@ function publicLimits(L) {
     "startsBurst",
   ];
   return Object.fromEntries(keys.map((k) => [k, L[k]]));
-}
-
-// An action as it is relayed: never the snapshot.
-const relayAct = (n, r) => {
-  const f = {
-    t: "act",
-    m: r.m,
-    s: r.s,
-    ts: r.ts,
-    id: r.id,
-    n,
-    seq: r.seq,
-    a: r.a,
-    h: r.h,
-  };
-  if (r.over) f.over = true;
-  return f;
-};
-
-// The match as a joining or resuming client needs it. With the client's own `n` and
-// `seq`, and that match still in play here, close enough behind: the actions it missed
-// (`full: false`). Otherwise the whole state (`full: true`): the start info, the hash
-// at the start and the snapshot at the head.
-export function matchView(st, n, seq, forceFull = false) {
-  const M = st.match;
-  if (!M) return null;
-  const head = { n: M.n, seq: M.seq, h: M.h, over: M.over };
-  if (
-    !forceFull &&
-    n === M.n &&
-    Number.isSafeInteger(seq) &&
-    seq >= 0 &&
-    seq <= M.seq &&
-    M.seq - seq <= st.opts.limits.resumeMax
-  )
-    return {
-      ...head,
-      full: false,
-      acts: M.acts.slice(seq).map((r) => relayAct(M.n, r)),
-    };
-  return {
-    ...head,
-    full: true,
-    at: M.at,
-    h0: M.h0,
-    meta: M.meta,
-    snap: M.snap,
-  };
 }
 
 function stateFrame(st, now, rev = REVISION) {
@@ -1966,6 +1920,9 @@ function onJoin(cx, conn, c, msg) {
   if (!(msg.v === st.doc.v && st.doc.v > 0)) frame.doc = st.doc.value;
   // The revision, and the member's key, to this socket only. Never in any other frame,
   // record or push.
+  // This is the incarnation on the keep push. The account's pitch
+  // record has a different creation time. Older players need neither.
+  if (rev >= CARD_REVISION && msg.matchPay === 1) frame.made = st.made;
   frame.rev = rev;
   frame.key = m.key;
   // revision 3: what became of the card this join carried (section 3b)

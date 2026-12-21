@@ -47,7 +47,7 @@
 // size from the file, so a new capture is a new file of the same name.
 import { STATS_PATH } from "../pitchside/handoff.js";
 import { esc, page } from "./layout.mjs";
-import { img } from "./landing.mjs";
+import { img } from "./media.mjs";
 import {
   APP_STORE_BADGE,
   PITCHSIDE_APP_STORE_ID,
