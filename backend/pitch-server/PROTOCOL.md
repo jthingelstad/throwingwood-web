@@ -414,7 +414,7 @@ pitch's other write.)
 Three houses, one each at Beginner, Club and Pro, always open with bots ready, so
 there is always someone to play (the plan's "House pitches", Jamie, 2026-12-08). They
 are **dark until release day**: only while the Worker's `HOUSE_PITCHES` is exactly `"on"`
-(`off` on both deployed Workers and in `wrangler.jsonc`) is a house code a house pitch
+(on both deployed Workers since pitch server 18, and in `wrangler.jsonc`) is a house code a house pitch
 (the core's option `house`, its level). Off, the three codes are pitches like any other,
 exactly as they always were.
 

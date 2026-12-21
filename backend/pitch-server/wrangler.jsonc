@@ -37,21 +37,25 @@
     // Pitch codes starting with this play write-first, to measure both orders (local only).
     "DEV_WRITE_FIRST_PREFIX": "wf",
     "ALLOWED_ORIGINS": "https://throwingwood.com,https://play.throwingwood.com,http://localhost,http://127.0.0.1",
-    // The three house pitches (PROTOCOL.md "House pitches") and Playing now's sections of
-    // GET /open: "on" on release day only, as on the deployed Workers.
-    "HOUSE_PITCHES": "off",
-    "PLAYING_NOW": "off",
-    // Watch a pitch's lobby pushes (PROTOCOL.md "Watch a pitch"): "on" on release day only.
+    // The switches are as on the deployed Workers (cloudflare.config.ts), held there by
+    // tests/pitch-server/worker-config.test.mjs; a test of a switch's off behaviour turns
+    // it off itself. The three house pitches (PROTOCOL.md "House pitches") and Playing
+    // now's sections of GET /open:
+    "HOUSE_PITCHES": "on",
+    "PLAYING_NOW": "on",
+    // Watch a pitch's lobby pushes (PROTOCOL.md "Watch a pitch"): on when deployed, but
+    // off here, the one switch that differs: the push tests (test/push.spec.js,
+    // pitch.spec.js, emotes.spec.js) count a pitch's pushes exactly, and a lobby push
+    // would add to them. test/watch.spec.js turns it on, and DEV_WATCH_PREFIX below.
     "WATCH_PUSH": "off",
     // Pitch codes starting with this send lobby pushes whatever WATCH_PUSH says (local
     // only, for the tests).
     "DEV_WATCH_PREFIX": "wa",
-    // Throwing Wood 2.1.2's switches (PROTOCOL.md), "off" as on the deployed Workers
-    // until the web uses each: a card's city in revision 3 member views (section 3b),
-    // the crowd hollers (section 5 "cast") and the PIN (section 4c).
-    "CARD_CITY": "off",
-    "CROWD_HOLLERS": "off",
-    "PITCH_PIN": "off",
+    // Throwing Wood 2.1.2's switches (PROTOCOL.md): a card's city in revision 3 member
+    // views (section 3b), the crowd hollers (section 5 "cast") and the PIN (section 4c).
+    "CARD_CITY": "on",
+    "CROWD_HOLLERS": "on",
+    "PITCH_PIN": "on",
   },
   "observability": { "enabled": false },
 }
