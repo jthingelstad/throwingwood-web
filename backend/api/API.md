@@ -1096,7 +1096,18 @@ flight, ends every session, and asks Buttondown to remove the address when this 
 put it on the list (an address signed up on the website's own form stays, even when the
 account later ticked the box: a subscribe that finds the address there already is not the
 account's). A Buttondown
-that does not answer is logged; the account is deleted anyway. Kept matches stay and can contain the names used during play.
+that does not answer is logged; the account is deleted anyway. It also deletes the
+account's one-device recordings from the games bucket: every key a `device`
+log row names as `record` ("Your games"), and nothing else, before any row of the account
+goes. The bucket is versioned, so each leaves a delete marker and its old version expires
+30 days later (docs/PITCH-SERVER.md, `NoncurrentVersionsExpire`): a recording is gone from use at once and from the bucket within
+30 days. A recording that cannot be deleted stops the deletion there (`500`; the log's
+`error` line `account recordings`) with every row still in place, so the retry below asks
+again; a key already gone deletes as nothing. Not found this way, and so kept: a signed-in
+match sent before web 3.0.22 (2026-12-12; its log row has no `record`), one whose log row
+was never written (`games log` failed, or the match came in after the deletion began),
+and a guest's. Pitch matches (`games/pitch/`,
+`replays/`), shared matches and reports stay, and can contain the names used during play.
 Deletion first closes a one-way hash of the random account ID. This marker keeps
 late game deliveries from recreating account rows. The original session can retry
 an interrupted deletion until the last transaction removes the session and address.

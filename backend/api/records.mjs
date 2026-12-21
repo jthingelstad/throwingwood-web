@@ -1,4 +1,4 @@
-// What the api function keeps in the private games bucket, for good. Nothing in it is
+// What the api function keeps in the private games bucket, for good (but below). Nothing in it is
 // ever served; tools/games.mjs and tools/reports.mjs pull it.
 //
 //   games/pitch/<code>/<made>/<n>-<seq>.json.gz   every push of a pitch's start and actions,
@@ -9,7 +9,9 @@
 //                                                 left expires 14 days after it was
 //                                                 written (infra/pitches.json)
 //   games/browser/<yyyy-mm-dd>/<ms>-<random>.json.gz   a match played on one device:
-//                                                 { t, game }, as the rooms function kept it
+//                                                 { t, game }, as the rooms function kept it;
+//                                                 a signed-in player's is deleted with the
+//                                                 account (s3GameEraser, below)
 //   reports/<yyyy-mm-dd>/<ms>-<random>.json.gz    a player's report: { t, report }, the same
 //                                                 (its key is on the account's log row
 //                                                 for a signed-in player's match: read
@@ -31,7 +33,11 @@
 // string or member id is added here (a push's actions carry the pitch's member ids, as
 // the rooms function's records did).
 
-import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+} from "@aws-sdk/client-s3";
 import { randomBytes } from "node:crypto";
 import { gunzipSync, gzipSync } from "node:zlib";
 
@@ -146,6 +152,40 @@ export function s3GameReader({ client, bucket }) {
   };
 }
 
+// A deleted account's one-device recordings taken away (API.md "The newsletter, your
+// data, leaving"): only keys under games/browser/, the one prefix the api's role may
+// delete. The bucket is versioned, so each delete leaves a delete marker and the old
+// version expires 30 days later (infra/pitches.json); nothing here deletes a version.
+// A key with nothing under it is not an error. Any key S3 could not delete throws, so
+// the account's deletion stops before its rows go and a retry asks again.
+export const RECORDING_PREFIX = "games/browser/";
+export const isRecording = (key) =>
+  typeof key === "string" &&
+  key.startsWith(RECORDING_PREFIX) &&
+  !key.includes("..");
+
+export function s3GameEraser({ client, bucket }) {
+  return async function eraseGames(keys) {
+    const mine = [...new Set(keys.filter(isRecording))];
+    for (let i = 0; i < mine.length; i += 1000) {
+      const out = await client.send(
+        new DeleteObjectsCommand({
+          Bucket: bucket,
+          Delete: {
+            Objects: mine.slice(i, i + 1000).map((Key) => ({ Key })),
+            Quiet: true,
+          },
+        }),
+      );
+      if (out?.Errors?.length)
+        throw new Error(
+          `${out.Errors.length} recordings not deleted: ${out.Errors[0].Code}`,
+        );
+    }
+    return mine.length;
+  };
+}
+
 // A replay backed up once a match: a second write of the same key (a `keep` push sent
 // again) is refused by S3 and the first copy stays.
 export function s3Replays({ client, bucket }) {
@@ -185,6 +225,11 @@ export function memoryRecords() {
       const key = gameKey(entry);
       kept.set(key, gameText(entry));
       return key;
+    },
+    async eraseGames(keys) {
+      const mine = [...new Set(keys.filter(isRecording))];
+      for (const key of mine) kept.delete(key);
+      return mine.length;
     },
     async readGame(key) {
       const v = kept.get(key);

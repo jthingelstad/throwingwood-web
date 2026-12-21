@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
-import { memoryRecords } from "../../backend/api/records.mjs";
+import { memoryRecords, s3GameEraser } from "../../backend/api/records.mjs";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
@@ -29,6 +29,7 @@ function setup({
   kind = "memory",
   render = null,
   records = memoryRecords(),
+  eraseGames = records.eraseGames,
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -49,6 +50,7 @@ function setup({
     recordPush: async () => "kept",
     recordGame: records.recordGame,
     readGame: records.readGame,
+    eraseGames,
     renderSheet: async (input) => {
       asked.push(input);
       return render
@@ -330,6 +332,169 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal((await s.sheet(a2, tag)).json.text, "pitch\n");
   });
 }
+
+// API.md "The newsletter, your data, leaving": a deleted account's one-device
+// recordings go with it, nobody else's; a recording that cannot be deleted stops the
+// deletion before any row goes, and the retry finishes it.
+const recordingsOf = async (s, who) =>
+  (await s.store.query(`acct#${who.id}`))
+    .filter((r) => r.sk.startsWith("log#") && r.record)
+    .map((r) => r.record);
+
+for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: deleting an account deletes its recordings and nobody else's`, async () => {
+    const s = setup({ kind });
+    const a = await s.signIn("anna@example.com");
+    const b = await s.signIn("bert@example.com");
+    await s.deviceGame(a, { file: FILE });
+    s.advance(60_000);
+    // another match (another start, so its own match key)
+    await s.deviceGame(a, { start: '{"n":2}' });
+    s.advance(60_000);
+    await s.deviceGame(b);
+    // a guest's match: kept, on no account
+    const guest = await s.call("/game", {
+      method: "POST",
+      body: {
+        g: {
+          mode: "solo",
+          engine: "2.1.0",
+          start: "{}",
+          actions: [{ type: "throw" }],
+        },
+      },
+    });
+    assert.equal(guest.status, 200, guest.body);
+    const anna = await recordingsOf(s, a);
+    const bert = await recordingsOf(s, b);
+    assert.equal(anna.length, 2);
+    assert.equal(bert.length, 1);
+    const before = [...s.records.kept.keys()].filter((k) =>
+      k.startsWith("games/browser/"),
+    );
+    assert.equal(before.length, 4);
+    assert.equal(
+      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
+      204,
+    );
+    const after = [...s.records.kept.keys()].filter((k) =>
+      k.startsWith("games/browser/"),
+    );
+    assert.deepEqual(
+      after.sort(),
+      before.filter((k) => !anna.includes(k)).sort(),
+      "only the deleted account's recordings are gone",
+    );
+    for (const k of bert) assert.ok(s.records.kept.has(k));
+    assert.deepEqual(await s.store.query(`acct#${a.id}`), []);
+  });
+
+  test(`${kind}: a recording that cannot be deleted stops the deletion; the retry finishes it`, async () => {
+    const records = memoryRecords();
+    let refuse = true;
+    const asked = [];
+    const s = setup({
+      kind,
+      records,
+      eraseGames: async (keys) => {
+        asked.push(keys);
+        if (refuse) throw new Error("AccessDenied");
+        return records.eraseGames(keys);
+      },
+    });
+    const a = await s.signIn("anna@example.com");
+    await s.deviceGame(a);
+    const [key] = await recordingsOf(s, a);
+    assert.ok(records.kept.has(key));
+    const rows = (await s.store.query(`acct#${a.id}`)).length;
+    assert.equal(
+      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
+      500,
+    );
+    // nothing of the account went: its rows, so its recordings' keys, are all there
+    assert.equal((await s.store.query(`acct#${a.id}`)).length, rows);
+    assert.ok(records.kept.has(key));
+    // and the account is closed to play (signed-in calls refuse it) until it is done
+    assert.equal((await s.call("/account", { cookie: a.cookie })).status, 401);
+    refuse = false;
+    assert.equal(
+      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
+      204,
+    );
+    assert.deepEqual(asked, [[key], [key]]);
+    assert.ok(!records.kept.has(key));
+    assert.deepEqual(await s.store.query(`acct#${a.id}`), []);
+  });
+}
+
+test("a lost deletion session: the next verified sign-in deletes the recordings first", async () => {
+  const records = memoryRecords();
+  let refuse = true;
+  const s = setup({
+    records,
+    eraseGames: async (keys) => {
+      if (refuse) throw new Error("AccessDenied");
+      return records.eraseGames(keys);
+    },
+  });
+  const a = await s.signIn("anna@example.com");
+  await s.deviceGame(a);
+  const [key] = await recordingsOf(s, a);
+  assert.equal(
+    (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
+    500,
+  );
+  refuse = false;
+  const fresh = await s.signIn("anna@example.com");
+  assert.notEqual(fresh.id, a.id);
+  assert.ok(!records.kept.has(key));
+  assert.deepEqual(await s.store.query(`acct#${a.id}`), []);
+});
+
+test("the bucket's eraser: recordings only, a thousand a call, nothing left unsaid", async () => {
+  const sent = [];
+  let errors = [];
+  const client = {
+    send: async (cmd) => {
+      sent.push(cmd.input);
+      return { Errors: errors };
+    },
+  };
+  const erase = s3GameEraser({ client, bucket: "games" });
+  const keys = Array.from(
+    { length: 1001 },
+    (_, i) =>
+      `games/browser/2026-12-21/${String(i).padStart(13, "0")}-x.json.gz`,
+  );
+  // other prefixes and climbing keys are never asked for; a key twice is asked once
+  const n = await erase([
+    ...keys,
+    keys[0],
+    "games/pitch/k7mpq2rstw/1/1-1.json.gz",
+    "reports/2026-12-21/1-x.json.gz",
+    "games/browser/../reports/x",
+    null,
+  ]);
+  assert.equal(n, 1001);
+  assert.deepEqual(
+    sent.map((i) => [i.Bucket, i.Delete.Quiet, i.Delete.Objects.length]),
+    [
+      ["games", true, 1000],
+      ["games", true, 1],
+    ],
+  );
+  assert.deepEqual(
+    sent.flatMap((i) => i.Delete.Objects.map((o) => o.Key)),
+    keys,
+  );
+  // none: no call
+  sent.length = 0;
+  assert.equal(await erase([]), 0);
+  assert.equal(sent.length, 0);
+  // a key S3 could not delete throws
+  errors = [{ Key: keys[0], Code: "AccessDenied" }];
+  await assert.rejects(erase([keys[0]]), /AccessDenied/);
+});
 
 test("an older one-device game with no recording kept has no sheet", async () => {
   const s = setup();

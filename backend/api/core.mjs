@@ -55,6 +55,9 @@
 //                           only once played again, in the request
 //   readGame(key) -> text | null   a one-device match's recording, as recordGame kept
 //                           it (recordGame answers its key), for its score sheet
+//   eraseGames(keys) -> n   deletes those recordings (games/browser/ keys only) when
+//                           their account is deleted; throws when any is left, so the
+//                           deletion stops and can be retried (records.mjs s3GameEraser)
 //   renderSheet(input) -> { ok, name, text } | { ok: false, why }   the reel function's score
 //                           sheet of a kept replay or a recording (waited for; API.md
 //                           "A game's score sheet")
@@ -149,6 +152,7 @@ export function createApi({
   startDeviceCheck = null,
   verifyMatch = null,
   readGame = null,
+  eraseGames = null,
   renderSheet = null,
   reelEngines = [],
   secret = async () => null,
@@ -199,6 +203,7 @@ export function createApi({
         pitches: store,
         badges: badger,
         sheets: { readGame, renderSheet, engines: reelEngines },
+        eraseGames,
         ...accounts,
       })
     : null;
