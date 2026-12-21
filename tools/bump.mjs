@@ -31,14 +31,14 @@ export function chicagoDay(now = new Date()) {
 }
 
 // current: the branch's changelog (or null when it does not parse); base: the base's.
+// An entry the branch added is a web entry the base does not have whole: its version,
+// date, engine and notes together (notes alone repeat across releases).
+const entryKey = (e) =>
+  JSON.stringify([e.part, e.version, e.date, e.engine ?? null, e.notes]);
 export function rebump({ current, base, version, day, engine, notes }) {
-  const known = new Set(
-    base.filter((e) => e.part === "web").map((e) => JSON.stringify(e.notes)),
-  );
+  const known = new Set(base.map(entryKey));
   const list = current ?? base;
-  const own = list.filter(
-    (e) => e.part === "web" && !known.has(JSON.stringify(e.notes)),
-  );
+  const own = list.filter((e) => e.part === "web" && !known.has(entryKey(e)));
   const carried = own.flatMap((e) => e.notes);
   const words = notes?.length ? notes : carried;
   if (!words.length)
