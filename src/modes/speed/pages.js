@@ -213,7 +213,7 @@ export function how(ctx) {
     },
     h(
       "div.sp-how-in",
-      h("h2.sp-word#sp-how-title", WORDS.game),
+      h("h2.sp-word", { id: "sp-how-title" }, WORDS.game),
       h(
         "ol",
         h(
