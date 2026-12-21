@@ -14,6 +14,6 @@ export const pacing = {
   // and the next. Your throw flies at its own speed; from this many s after the baton
   // first touches anything, the wood settles at raceSettle times real speed, and the
   // next aim opens with no rest.
-  raceBeat: 0.35,
+  raceBeat: 0.5, // the engine's "result known": contact plus half a second (modes/speed)
   raceSettle: 3,
 };
