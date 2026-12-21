@@ -59,6 +59,8 @@ export default {
     "Race the other player down your own pitch: five kubbs, then the king.",
   home: { place: "Speedway", line: "King Race", go: "RACE" },
   brief,
+  // the race is run at the Speedway, the engine's scene for it (modes/speed/)
+  match: { scene: "speedway" },
   css,
   strip: false,
   // a race: nothing stands between one baton and the next (game.js, when it has the seam)
