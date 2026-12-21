@@ -27,6 +27,7 @@ import {
 } from "../backend/api/social.mjs";
 import { seatCommitment, seatProof } from "../backend/api/badges.mjs";
 import { sign } from "../backend/api/push.mjs";
+import { grantModes } from "../backend/api/modes-flag.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { NAMES } from "../backend/pitch-server/names.mjs";
 
@@ -2200,6 +2201,20 @@ async function story(w) {
     "Refused: no session cookie.",
     DELETE("/account"),
     401,
+  );
+  // a game mode's switch, for an account that has one
+  await ex(
+    "account-turn-notices-none",
+    "Refused: her account has no game mode.",
+    PUT("/account/turn-notices", { on: false }, { cookie: annaCookie }),
+    404,
+  );
+  await grantModes(w.store, annaId, ["baseball"], { now: w.now });
+  await ex(
+    "account-turn-notices",
+    'Anna turns the "your turn" notices off.',
+    PUT("/account/turn-notices", { on: false }, { cookie: annaCookie }),
+    200,
   );
   await ex(
     "account-delete",

@@ -27,7 +27,13 @@ export { matchView };
 import { NAMES, typedOutline } from "./names.mjs";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
-import { VARIANT_ID, isModeGame, isModeScene, modeScene } from "./variants.mjs";
+import {
+  VARIANT_ID,
+  isModeGame,
+  isModeScene,
+  modeScene,
+  snapFacts,
+} from "./variants.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -175,6 +181,9 @@ export const LIMITS = Object.freeze({
   // played over days: it waits a week for its people, who take it up again from any of
   // their devices.
   variantAbandonMs: 7 * 24 * 3600 * 1000,
+  // ... and a player it waits on who has been away this long is told once that it is
+  // their turn (the `turn` push): a dropped connection or a glance away is not away.
+  turnAwayMs: 60_000,
   // A Quick Pitch (Throwing Wood 3.0: the api's pitch record says `quick`) ends 24 hours
   // after the last person leaves it, not 30 days; its games are kept (the api's).
   quickIdleMs: 24 * 3600 * 1000,
@@ -2464,6 +2473,54 @@ function seatHeldBy(st, acct) {
   return null;
 }
 
+// Whose turn a mode's match waits on (section 4e "Your turn"), read from the snapshot a
+// `start` or an `act` carries: kept as `match.turn`, { side, seq, at, told }, from the
+// moment it came to that side. `by`, who acted: a side that acts in its own turn knows it.
+function noteTurn(cx, by = null) {
+  const { st, now } = cx;
+  if (!variantOf(st)) return;
+  const M = st.match;
+  const side = M.over ? null : snapFacts(M.snap).turn;
+  if (!side) M.turn = null;
+  else if (M.turn?.side !== side)
+    M.turn = { side, seq: M.seq, at: now, told: false };
+  else if (by && M.badge?.seatIds?.[side]?.includes(by)) M.turn.told = true;
+}
+
+// When the side a match waits on is to be told so, or null: nobody of it with an account,
+// one of them on the pitch (on any device, playing or watching), or told already.
+function turnDue(st) {
+  if (!running(st) || !st.match.turn || st.match.turn.told) return null;
+  const { turn, accounts, badge } = st.match;
+  const accts = (accounts?.[turn.side] ?? []).filter(Boolean);
+  if (!accts.length) return null;
+  const ids = badge?.seatIds?.[turn.side] ?? [];
+  let since = Math.max(turn.at, st.matchLeft ?? 0);
+  for (const [id, m] of st.members) {
+    if (!ids.includes(id) && !accts.includes(m.card?.acct)) continue;
+    if (m.conn) return null;
+    since = Math.max(since, m.since);
+  }
+  return since + st.opts.limits.turnAwayMs;
+}
+
+// One `turn` push a turn, for the api to tell them by.
+function tellTurn(cx) {
+  const due = turnDue(cx.st);
+  if (due === null || cx.now < due) return;
+  const { n, seq, turn, accounts } = cx.st.match;
+  turn.told = true;
+  cx.dirty.head = true;
+  queuePush(cx, `turn:${n}:${turn.seq}`, "turn", {
+    pitch: cx.st.code,
+    n,
+    seq: turn.seq,
+    head: seq,
+    side: turn.side,
+    accounts: accounts[turn.side].filter(Boolean),
+  });
+}
+
 // The record read. The PIN is a 3.0 pitch's from its making: the record's hash, or none.
 function onRecord(cx, record) {
   const st = cx.st;
@@ -2856,6 +2913,7 @@ function onStart(cx, conn, who, msg) {
   // who started it, the series it is a game of, and each person seat's member, whose
   // key's commitment the keep push carries in its place (src/push.mjs sealPush)
   st.match.badge = badgeFacts(st, who);
+  noteTurn(cx);
   noteWatchers(cx);
   cx.dirty.match = true;
   cx.dirty.head = true;
@@ -3122,6 +3180,7 @@ function onAct(cx, conn, who, msg) {
     M.over = true;
     readAfterMatch(cx);
   }
+  noteTurn(cx, who.id);
   cx.dirty.head = true;
   cx.acts.push({ n: M.n, ...r });
 
@@ -3735,6 +3794,9 @@ function settle(cx) {
     cx.dirty.pitch = true;
   }
 
+  // a player a mode's match waits on, away long enough, is told once
+  tellTurn(cx);
+
   // emotes counted between games go to the api once the tally has waited tallyMs
   if (st.tally.at !== null && now >= st.tally.at + L.tallyMs) pushTally(cx);
 
@@ -3768,6 +3830,8 @@ function nextAlarm(st, now) {
     due.push(st.touched + idleOf(st));
   const away = matchAwaySince(st);
   if (away !== null) due.push(Math.max(away + abandonOf(st), now + 1));
+  const turn = turnDue(st);
+  if (turn !== null) due.push(Math.max(turn, now + 1));
   if (st.tally.at !== null)
     due.push(Math.max(st.tally.at + L.tallyMs, now + 1));
   return due.length ? Math.min(...due) : null;
@@ -3938,7 +4002,14 @@ function readEmote(r) {
 }
 
 function headRecord(m) {
-  return { n: m.n, seq: m.seq, h: m.h, snap: m.snap, over: m.over };
+  return {
+    n: m.n,
+    seq: m.seq,
+    h: m.h,
+    snap: m.snap,
+    over: m.over,
+    ...(m.turn ? { turn: m.turn } : {}),
+  };
 }
 
 function readMatch(stored) {
@@ -3957,6 +4028,7 @@ function readMatch(stored) {
     h: head.h,
     snap: head.snap,
     over: head.over,
+    ...(isObject(head.turn) ? { turn: head.turn } : {}),
     acts,
     ids: new Map(acts.map((r, i) => [r.id, i])),
     snap0: match.snap0 ?? null,

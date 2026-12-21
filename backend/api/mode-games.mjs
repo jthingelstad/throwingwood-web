@@ -11,6 +11,7 @@
 //
 // Every write is whole on its key, so a push sent again changes nothing.
 import { isObject } from "./checks.mjs";
+import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, pad, seatsOfMatch } from "./game-log.mjs";
 import { countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
@@ -23,20 +24,6 @@ const rowKey = ({ variant, started, pitch, made, n }) =>
 const GAME_ID = /^[a-z0-9-]{1,24}$/;
 const gameOf = (meta) =>
   GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup.game : null;
-
-// The side to throw next and how it ended, from a snapshot; nulls when unreadable.
-export function snapFacts(snap) {
-  let g = null;
-  try {
-    g = JSON.parse(snap)?.save?.game;
-  } catch {}
-  const side = (x) => (x === "A" || x === "B" ? x : null);
-  return {
-    winner: side(g?.winner),
-    how: typeof g?.how === "string" ? g.how.slice(0, 40) : null,
-    turn: g?.phase === "over" ? null : side(g?.attacker),
-  };
-}
 
 export function createModeGames({ store, tags }) {
   async function write(match, meta, accounts, more, ifAbsent) {
