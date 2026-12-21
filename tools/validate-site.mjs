@@ -504,8 +504,8 @@ for (const file of files.filter((f) => TEXT.includes(path.extname(f)))) {
 {
   assert.ok(resolves("/hollers.json"), "/hollers.json does not resolve");
   const served = await read("hollers.json");
-  const own = await fs.readFile("src/net/hollers.json", "utf8");
-  assert.equal(served, own, "hollers.json is not src/net/hollers.json");
+  const own = await fs.readFile("public/hollers.json", "utf8");
+  assert.equal(served, own, "hollers.json is not public/hollers.json");
 }
 
 // /look.json (docs/VERSIONS.md "/look.json"): served on both hosts, the newest vendored

@@ -8,7 +8,7 @@ the calls that are not live (replays, shares, reports, records) are the api,
 
 | File                              | What it does                                                                                          |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `src/net/pitch.js`                | `Pitch`, the controller: joins the pitch, runs the lobby, drives the Game, sends aim and hollers.     |
+| `src/net/pitch.js`                | `Pitch`, the controller: joins the pitch, runs the lobby, drives the Game, sends aim.                 |
 | `src/net/pitch-client.js`         | `PitchClient`, the socket: join and resume, lobby writes, actions in flight, casts, reconnects.       |
 | `src/net/aim.js`                  | The aim on the wire: the sender's rate and the watcher's buffer, drawn 100 ms behind between samples. |
 | `src/net/api.js`                  | The HTTPS api's one call (`apiCall`), its address from the page's `kubb-config`.                      |
@@ -93,8 +93,6 @@ the class Pitch drives `src/ui/lobby.js`, its words and seat rules
   (opens the options) and "Watching: Lea Moss and 4 more" (opens who is watching; not
   there while nobody watches, web 3.1.21; "Watching: You" when you alone have no seat,
   so your row and card are still a tap away).
-- **The hollers** (READY!, ONE MORE?, GOOD GAME!, HANG ON) in one row while hollers are
-  on. A holler shows for 4 s on its sender's seat.
 - **The foot**: one short note, then **PLAY** for the host or **READY** for everyone
   else. The host's note says why PLAY waits or what is left: "Tap a seat to play" (no
   person seated: PLAY is off), "2 seats open: tap to fill", "Them: Club Bot plays" (a
@@ -112,7 +110,7 @@ bottom), one at a time, over the lobby; Escape, its × or a tap outside closes i
   seats that bot and closes.
 - **A person** (LSeatPerson): the face, the name, "<Scene> king · <city> · #TAG · Easy
   throw · with us"; a guest's says `guest` and "No profile yet."; **VIEW PROFILE** (not a
-  guest's), MUTE HOLLERS while hollers are on, and for the host **MOVE TO THEM** (the
+  guest's), and for the host **MOVE TO THEM** (the
   engine's `joinTeam` written by the host) and **REMOVE FROM PITCH** (the pitch's `kick`,
   asked first).
 - **You**: your name, NEW NAME (a guest with no seat), **Your throw** Easy | Standard |
@@ -784,43 +782,12 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
   then each is watched for half a second, 4 s at most (`src/game/lift.js` `liftPace`;
   0.7 s a kubb before web 0.17.0, when raises were not watched). The rest is the value
   from before the pitch server, and online play keeps it (the owner, 2026-11-21).
-- **HOLLER** (`src/ui/holler.js` over `src/net/hollers.js`; 2.1.2, the Hollers board):
-  three parts, none of them ever over the throw.
-  - **The moment row**: when a throw lands, everyone but the next thrower gets three
-    hollers that fit what it did, and MORE, for 4 s under a bar that runs down; a tap
-    sends one and the row goes. The kicker names the thrower ("BRAVE BIRCH KNOCKED ONE
-    DOWN"). The kinds come from the throw's result: the king fell (`king`), a kubb thrown
-    in (`tight`), two or more down (`double`), one down (`kubb`), a miss (`miss`); a
-    helicopter, a ruling or the throw to go gets none (`momentKind`). MORE opens the sheet.
-  - **The sheet**: HOLLER under the rail opens one sheet from the bottom with the 12
-    emoji on top and each group's phrases in a row (CHEERS, GROANS, CALLS, BANTER; no
-    tabs). One tap sends it and closes the sheet; CLOSE, Escape or a press outside closes
-    it. There is no HOLLER while this browser aims, so the sheet never has to keep clear
-    of the meter.
-  - **Pops**: a holler pops at the top from its sender's name for 2.6 s (four at most),
-    an emoji floating up as it fades, on every screen including the sender's. Hollers
-    heard while this browser aims wait until the throw is let go.
-  - **Between games**, the lobby has its own four (READY!, ONE MORE?, GOOD GAME!, HANG
-    ON), each shown on its sender's row for 4 s.
-  - **The crowd** (`CrowdLine`; PROTOCOL.md section 5 "cast", item 18): a watcher
-    (`?observe=1`) at revision 3 gets HOLLER, the sheet and the moment row too, at most
-    one holler each 2 s (`crowdGapMs`). Everyone's screen shows a watcher's holler in
-    the Crowd line at the head of the pops ("Jolly Pine: HOLY COW! · Witty Elm 🎉 · 2
-    watching", the newest two for 6 s), never as a pop over the players' names. A pitch
-    whose `CROWD_HOLLERS` is off refuses the cast `observer`, and that watcher's HOLLER
-    goes for the visit. A watcher at revision 2 has no HOLLER.
-  - **MUTE HOLLERS** on a person's sheet (tap a player) stops their hollers on this
-    screen only, for this visit; they are not told. **Hollers** in Settings (On or Off,
-    kept on the device) turns them all off here: no HOLLER, no row, nothing shown.
-
-  A phrase is the cast `{ t: "shout", w }`, an emoji `{ t: "shout", e }` with no `w`,
-  each with `all: true`, so the observer feed's thinning never drops it (at most one each
-  0.7 s from a browser, spending the aim's slot). A receiver draws only an exact member of
-  the list (the sheet's, the lobby's, or a retired word an older app still sends) and
-  drops anything else without a word, so no text a player could write ever reaches a
-  screen. A watcher casts a shout only (the crowd, above). The list is `src/net/hollers.json`, served at
-  `/hollers.json` (docs/VERSIONS.md "/hollers.json"), and is under "What the iPhone app
-  mirrors".
+- **No Holler** (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes replaced
+  it."): the web has no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
+  Hollers setting, with emotes on or off; with them off there are simply no reactions. A
+  `shout` cast an older app still sends (the pitch server relays them) is dropped
+  unread, and the web casts only aim (a watcher casts nothing). docs/EMOTES.md "No more
+  Holler".
 
 ## Finding a game
 
@@ -1030,7 +997,7 @@ still finds the pitch; with a PIN, someone new needs the link and the PIN to pla
 - **Observers** (`/p/<code>?observe=1`, WATCH on the open games list): join with
   `role: "observer"` under a member id of their own. They never take a side, the computer
   or the host (the server never makes one host), never write the document and cannot
-  cast, so they have no HOLLER; between matches they see their own card, not the lobby.
+  cast; between matches they see their own card, not the lobby.
   Listed under Watching like anyone on neither team. An observer arriving at a pitch with
   no player connected, or refused `no-pitch` (the pitch server keeps no pitch for the
   code), leaves at once and looks at the api's answer for the code (asked before the
@@ -1170,7 +1137,7 @@ keep these the same, or the two disagree on screen:
   DELETE ACCOUNT. Nothing from Settings is on it. Signing out or deleting closes it. SIGN
   IN opens the sign-in sheet over the list; a first sign-in goes on to the profile page
   with the card editor over it. **Settings** is the device's alone: the throw, sound,
-  haptics, hollers and the rest, with the guest's name for now only when signed out.
+  haptics and the rest, with the guest's name for now only when signed out.
   The iPhone, iPad and Apple TV mirror this: the profile and Settings as two screens (on
   the TV, the profile from the face's button and Settings from the gear).
 - **Pick a pitch's head, two rows** (web 3.0.14; Jamie, 2026-12-11: "Settings and Profile don't need boxes around them... a better option I think would be to put 'New Pitch' as a button to the right of the search box... Settings could go there too and leave the profile by itself at the top"). Row 1: "Pick a pitch" on
@@ -1308,19 +1275,9 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   its own levels (three, or one: "Got it"), and its icon from the list's template when
   the app has no art for it. `level` `"one"` is rank 1. A TestFlight build sends
   `x-throwing-wood-channel: testflight` on its signed-in api calls.
-- HOLLER: the list below, in this order, exactly (its one source is
-  `src/net/hollers.json`, read by the sheet, the moment row, the lobby, the receiver and
-  the tests, and served at `https://throwingwood.com/hollers.json`, docs/VERSIONS.md
-  "/hollers.json"; read it from there). A phrase is sent as the cast
-  `{ "t": "shout", "w": "<phrase>" }`, an emoji as `{ "t": "shout", "e": "<emoji>" }`
-  with no `w`, with `all: true`, at most one each 0.7 s, spending the aim's slot. A
-  receiver shows a `w` only when it is exactly one of the sheet's 21 phrases, the
-  lobby's four or a retired word, and an `e` only when it is exactly one of the 12 emoji,
-  and drops anything else silently: never draw text that is not on the list. A
-  watcher sends only at revision 3, at most one each 2 s; a shout whose `m` is a watcher
-  goes in the Crowd line, by name (item 18). An app on an older list (the iPhone's App Store 1.0.0 knows only NICE!,
-  OOH!, TOK! and UNLUCKY) shows nothing for the others. The moment row's three for each
-  kind are the file's `moments`; nothing sends a retired word.
+- No Holler (Jamie, 2026-12-21): send no `shout` and draw none; `/versions.json`'s
+  `features.holler` is `false` for the apps up to 3.2 that still have one, and
+  `/hollers.json` is a frozen list kept only for them (docs/VERSIONS.md).
 - Protocol revision 2 (2026-11-28, `backend/pitch-server/PROTOCOL.md` section 3a and its
   numbered list in section 12, "What the iPhone app mirrors"), the only revision the
   pitch takes since 2026-12-01 (a join that does not say `rev: 2` is refused `update`):
@@ -1435,16 +1392,15 @@ kubb }`, the end the engine's), a `not lying` refusal redrawn;
   "Emotes", the words `EMOTES_TEXT` in `src/ui/emotes.js`, the numbers in docs/SYSTEM.md
   "Emotes (3.0)"). Exactly these:
   - Shown while `social.emotes` is on, or when `GET account/chips` answers
-    `preview: true` for the signed-in account (forgotten on signing out). With emotes on
-    there is no Holler anywhere: no HOLLER, no lobby hollers, no moment row, no MUTE
-    HOLLERS, no Hollers setting, and a `shout` cast is not drawn.
+    `preview: true` for the signed-in account (forgotten on signing out). There is no
+    Holler, with emotes on or off, and a `shout` cast is not drawn.
   - The catalog from `/art/emotes/catalog.json`, never built in: `schemaVersion` 1 only,
     the last good one kept, unknown ids ignored everywhere. The still at once, the APNG
     swapped in once loaded, fetched once and kept; only the quick eight fetched ahead.
   - A revision 3 join says `"emotes": 1`; a signed-in watcher sends its card too. After a
     purchase, or a `not-owned` or `no-card` refusal (at most once in 10 s), a new card and
     a new join. Every other refusal (`re: "emote"`) is quiet.
-  - The button "Emotes" (`button.png`) where HOLLER was: a signed-in player or watcher, in
+  - The button "Emotes" (`button.png`): a signed-in player or watcher, in
     a match and on its end card, and through your own aim (web 3.0.28: a tap on it or the
     picker never starts, moves or releases the throw or freezes the aim, and its keys never
     throw); hidden only while a card covers the pitch (not the end card), resting 2 s after

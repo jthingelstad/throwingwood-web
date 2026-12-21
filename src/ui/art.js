@@ -75,8 +75,7 @@ export function botImg(level, cssPx, { alt = null } = {}) {
 }
 
 // The picture beside a name where a player acts (Throwing Wood 3.0: lobby rows, the turn
-// header, hollers, the crowd, the moment row, the watching list, the welcome card, the
-// winner card): { card } a signed-in player's avatar, { bot: level } a bot's, anything
+// header, the watching list, the welcome card, the winner card): { card } a signed-in player's avatar, { bot: level } a bot's, anything
 // else a guest's grey mark (the Park king, greyed, as the Player board shows a guest).
 // faceImg's picture as an <img>'s attributes (its class in `class`), for a Preact
 // component (src/game/look-parts.jsx's score strip).

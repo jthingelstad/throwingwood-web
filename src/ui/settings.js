@@ -21,7 +21,6 @@ import { segBar } from "./seg.js";
 import { profileName, onProfile } from "../game/profile.js";
 import { faceImg } from "./art.js";
 import { youSheet } from "./you.js";
-import { emotesOn } from "../net/emotes.js";
 import { canVibrate, hapticsOn } from "../game/king-moment.js";
 
 // The words (docs/SYSTEM.md "Words", Settings and the profile).
@@ -150,8 +149,7 @@ export const SOUND = [
 
 // The rows for a device:
 //   { names, name, setName(t), profile, meterSide, setMeterSide(v),
-//     muted, setMuted(on), haptics, setHaptics(on) (null where nothing vibrates),
-//     hollers, setHollers(on) }
+//     muted, setMuted(on), haptics, setHaptics(on) (null where nothing vibrates) }
 // render() draws them again after a pick. `profile`: the signed-in player's profile
 // name (src/game/profile.js), or null; with one there is no name row (the name is the
 // profile's, changed with EDIT PROFILE).
@@ -232,24 +230,6 @@ export function deviceRows(
           ),
         )
       : null,
-    // Hollers on a shared pitch (the Hollers board): off, none sent or shown here.
-    // Gone with emotes on, which replace them (docs/EMOTES.md "No more Holler")
-    dev.setHollers && !emotesOn()
-      ? row(
-          "hollers",
-          "Hollers",
-          seg(
-            SOUND,
-            dev.hollers ? "on" : "off",
-            (v) => {
-              dev.setHollers(v === "on");
-              render();
-            },
-            "hollers",
-            "Hollers",
-          ),
-        )
-      : null,
     // the person's throw (engine 1.3 on): the meter's bars, the device's. Locked while
     // this browser plays a match on a pitch (`throwLocked`, its reason in the note)
     dev.setThrowLevel
@@ -324,12 +304,6 @@ export function prefsDevice(store = prefs, names) {
           store.set("haptics", on ? "on" : "off");
         }
       : null,
-    // Hollers (the Hollers board): off, no HOLLER and no holler shown on this device
-    hollers: store.get("hollers", "on") !== "off",
-    setHollers(on) {
-      this.hollers = !!on;
-      store.set("hollers", on ? "on" : "off");
-    },
   };
 }
 

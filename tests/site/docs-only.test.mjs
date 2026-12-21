@@ -46,9 +46,6 @@ test("every Markdown file a test reads is in READ_BY_TESTS", () => {
         if (fs.existsSync(named)) read.add(named.split(path.sep).join("/"));
       }
     }
-  assert.ok(
-    read.has("docs/MULTIPLAYER.md"),
-    "the scan finds the holler test's",
-  );
+  assert.ok(read.has("docs/ANALYTICS.md"), "the scan finds the counts test's");
   for (const f of read) assert.ok(READ_BY_TESTS.includes(f), f);
 });

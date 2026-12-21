@@ -84,8 +84,7 @@ export class Lobby {
   // hooks: { name(text), team(side|null), option(key, v), start(), share(), home(),
   //   teamName(side, t), addComputer(side, level), seatLevel(id, level),
   //   removeSeat(id), moveMember(id, side), kick(id), scene(choices, value),
-  //   pitchCard(), holler(item), replay(), view(id), ready(on), shuffle(),
-  //   sides(n), mute(id, on), root() }
+  //   pitchCard(), replay(), view(id), ready(on), shuffle(), sides(n), root() }
   constructor(cards, game, hooks, { code, name, profile = null }) {
     this.cards = cards;
     this.game = game;
@@ -104,8 +103,6 @@ export class Lobby {
     this.gamesOn = false;
     this.lastText = "";
     this.tonightText = "";
-    this.hollersOn = !!hooks.holler;
-    this.hollerSaid = new Map();
     this.finding = null;
     this.base = null;
     // what the screen draws, and the one card open over it (null: none)
@@ -170,10 +167,6 @@ export class Lobby {
         close();
         hk.view?.(id);
       },
-      mute: (id, on) => {
-        hk.mute?.(id, on);
-        this.draw();
-      },
       option: (k, v) => hk.option?.(k, v),
       sides: (n) => hk.sides?.(n),
       teamName: (side, t) => hk.teamName?.(side, t),
@@ -206,29 +199,8 @@ export class Lobby {
       ready: (on) => hk.ready?.(on),
       newName: () => this.shuffle(),
       setThrow: (v) => this.game.setThrowLevel?.(v),
-      holler: (w) => hk.holler?.({ phrase: w }),
       names: this.names,
     };
-  }
-
-  // ---------- hollers ----------
-
-  // A lobby holler: on its sender's seat for four seconds
-  holler(from, { phrase, emoji }) {
-    this.hollerSaid.set(from, {
-      text: phrase ?? emoji,
-      until: Date.now() + 4000,
-    });
-    this.draw();
-    setTimeout(() => this.draw(), 4050);
-  }
-
-  // hollers on or off here (Settings' Hollers; off with emotes)
-  hollersShown(on) {
-    const v = !!on && !!this.hooks.holler;
-    if (v === this.hollersOn) return;
-    this.hollersOn = v;
-    this.draw();
   }
 
   // ---------- showing ----------
@@ -376,7 +348,7 @@ export class Lobby {
 
   // st: { you, host, members, doc, status, nameOf(id), teamName(side), seatName(id),
   //   seatIsBot(id), bots, cardOf(id), cardLine(card), faceOf(id), engine, ownScene, pitchName,
-  //   pitchTag, pitchRecord, mutedOf(id) }, engine the major.minor the next match runs
+  //   pitchTag, pitchRecord }, engine the major.minor the next match runs
   //   on (null when none is carried by all: then the newest's options are shown)
   update(st) {
     this.st = st;
@@ -592,7 +564,6 @@ export class Lobby {
       bots: !!st.bots,
       emptyBot: botLevelName(options.computer),
       gameLine: gameLine(options, { sides }),
-      mutedOf: st.mutedOf ?? null,
       hasProfile: !!st.cardOf,
     };
     // the pitch's games: their head's name and scene
@@ -625,12 +596,6 @@ export class Lobby {
       house: hd.house ?? null,
       tag: !quick && b?.pitchName ? b.pitchTag : null,
     });
-    const now = Date.now();
-    const hollers = {};
-    for (const [id, { text, until }] of this.hollerSaid) {
-      if (until <= now) this.hollerSaid.delete(id);
-      else hollers[id] = text;
-    }
     const status =
       b?.status === "connecting"
         ? "Connecting…"
@@ -664,8 +629,6 @@ export class Lobby {
       gamesOn: this.gamesOn,
       lastText: this.lastText,
       tonightText: this.tonightText,
-      hollersOn: this.hollersOn,
-      hollers,
       youName: this.youShown(),
       guestYou: !this.profile,
       throwV: this.throwV,

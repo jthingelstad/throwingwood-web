@@ -6,7 +6,7 @@
 // sheet says there is no profile yet; a bot's says how it plays. KICK is never here (it
 // stays on the lobby row, so looking at someone is never one tap from removing them).
 //
-//   openPlayerSheet(root, { who, list, sceneNames, mute })
+//   openPlayerSheet(root, { who, list, sceneNames })
 //     who        { kind: "player", name, card, team? } | { kind: "guest", name, team? }
 //                | { kind: "bot", level, team? }
 //                card: a member's card as the pitch shows it (PROTOCOL.md 3b: king,
@@ -14,8 +14,6 @@
 //     list       the badge list (src/net/badge-list.js: served, or the engine's), or
 //                null (a match on an engine before badges)
 //     sceneNames [[id, name]] for the avatar's name (kingChoices)
-//     mute       { on, set(on) } | null: MUTE HOLLERS (the Hollers board), this device's
-//                alone; never for a bot or yourself
 //   -> { el, close }
 import { h, button, clear } from "./dom.js";
 import { avatarImg, avatarName } from "./art.js";
@@ -36,9 +34,6 @@ export const PLAYER_TEXT = {
     n ? `${n} ${n === 1 ? "level" : "levels"} of badges` : "No badges yet",
   levelsOf: (n, of) => `${n} of ${of} levels`,
   guest: "Guest · no profile yet",
-  mute: "MUTE HOLLERS",
-  unmute: "UNMUTE HOLLERS",
-  muted: "Muted: their hollers stop on your screen only. They are not told.",
   plays: {
     beginner: "Plays like a beginner",
     club: "Plays like a club player",
@@ -79,7 +74,7 @@ export function topBadges(model, n = 5) {
 
 export function openPlayerSheet(
   root,
-  { who, list = null, sceneNames = [], mute = null, start = "short" },
+  { who, list = null, sceneNames = [], start = "short" },
 ) {
   const opener = document.activeElement;
   const body = h("div.player-sheet", {
@@ -278,22 +273,6 @@ export function openPlayerSheet(
   }
 
   function foot(more) {
-    // MUTE HOLLERS beside VIEW PROFILE (the Hollers board): this device's alone
-    const said = h("p.player-muted.muted", { "data-test": "player-muted" });
-    const muteBtn = mute
-      ? button(
-          mute.on ? T.unmute : T.mute,
-          () => {
-            mute.set(!mute.on);
-            mute.on = !mute.on;
-            muteBtn.textContent = mute.on ? T.unmute : T.mute;
-            said.textContent = mute.on ? T.muted : "";
-          },
-          "quiet small",
-          { "data-test": "player-mute", "aria-pressed": String(!!mute.on) },
-        )
-      : null;
-    if (mute?.on) said.textContent = T.muted;
     return [
       h(
         "div.player-foot",
@@ -301,7 +280,6 @@ export function openPlayerSheet(
           "data-test": "player-close",
           "data-default": !more || undefined,
         }),
-        muteBtn,
         more
           ? button(T.view, full, "", {
               "data-test": "player-view",
@@ -309,7 +287,6 @@ export function openPlayerSheet(
             })
           : null,
       ),
-      mute ? said : null,
     ];
   }
 

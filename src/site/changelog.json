@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.38",
+    "date": "2026-12-21",
+    "engine": "3.3.0",
+    "notes": [
+      "The Holler is gone: emotes are how you react on a shared pitch. Its setting and its mute on a player’s card went with it."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.37",
     "date": "2026-12-20",
     "engine": "3.3.0",

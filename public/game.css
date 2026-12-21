@@ -2696,7 +2696,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   font-size: 18px;
 }
 
-/* ---------- a shared pitch: the lobby, whose throw, shouts ---------- */
+/* ---------- a shared pitch: the lobby, whose throw, emotes ---------- */
 
 .lobby {
   width: min(640px, 100%);
@@ -3177,7 +3177,6 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   background: #e2483d;
   color: var(--paper);
 }
-.shout-bar,
 .emote-bar {
   position: absolute;
   /* past the minimap where it stands at the top left (game.js --map-clear) */
@@ -3190,183 +3189,6 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   flex-wrap: wrap;
   gap: 6px;
   max-width: calc(100% - 24px - var(--look-l) - var(--look-r));
-}
-/* HOLLER's sheet (src/ui/holler.js, the Hollers board): from the bottom, the emoji
-   on top, then each group's phrases in a row. It never opens while you aim, so it
-   never has to keep clear of the meter. */
-.holler-scrim {
-  z-index: var(--layer-sheet);
-  justify-content: flex-end;
-  padding-bottom: 0;
-}
-.scrim > .holler-sheet {
-  margin: auto auto 0;
-}
-.holler-sheet {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(520px, 100%);
-  max-height: 100%;
-  overflow-y: auto;
-  padding: 14px 18px calc(var(--safe-bottom) + 20px);
-  border: 3px solid var(--ink);
-  border-bottom: 0;
-  border-radius: 20px 20px 0 0;
-  background: var(--paper);
-}
-.holler-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.holler-head h2 {
-  margin: 0;
-}
-.holler-group .opt-label {
-  display: block;
-  margin: 2px 0 6px;
-}
-.holler-phrases {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-  gap: 6px;
-}
-.holler-emoji {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
-  gap: 4px;
-}
-.holler-btn {
-  appearance: none;
-  min-height: 44px;
-  margin: 0;
-  border: 2px solid var(--ink);
-  border-radius: var(--radius-control);
-  background: var(--field);
-  color: var(--ink);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.holler-btn:active {
-  transform: translate(2px, 2px);
-}
-.holler-w {
-  padding: 4px 6px;
-  border-left-width: 6px;
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 15px;
-  line-height: 1.05;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-/* each group its own edge colour, so a glance tells them apart */
-.holler-group[data-group="cheers"] .holler-w {
-  border-left-color: #2f8f4e;
-}
-.holler-group[data-group="groans"] .holler-w {
-  border-left-color: #3a6fb0;
-}
-.holler-group[data-group="banter"] .holler-w {
-  border-left-color: var(--violet);
-}
-.holler-group[data-group="calls"] .holler-w {
-  border-left-color: var(--power);
-}
-.holler-e {
-  padding: 0;
-  font-size: 26px;
-  line-height: 1;
-}
-/* hollers pop at the top, each with its sender's name (the Hollers board) */
-.holler-pops {
-  position: absolute;
-  top: calc(var(--safe-top) + 92px);
-  left: 50%;
-  z-index: 7;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: min(420px, 90%);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-/* the watchers' hollers (2.1.2, the crowd hollers): one line at the head of the pops */
-.crowd-line {
-  order: -1;
-  max-width: 100%;
-  margin: 0;
-  padding: 3px 10px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  box-shadow: var(--shadow-sm);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.3;
-  text-align: center;
-}
-.crowd-line .opt-label {
-  margin-right: 4px;
-}
-.holler-float {
-  position: absolute;
-  top: 40px;
-  font-size: 40px;
-  animation: holler-float 2.6s ease-out forwards;
-}
-@keyframes holler-float {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(-120px);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .holler-float {
-    animation: none;
-    opacity: 0;
-  }
-}
-.shout {
-  padding: 2px 10px 4px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: var(--shadow-sm);
-  animation: shout-in 0.18s ease-out;
-}
-.shout-name {
-  margin-right: 6px;
-  font-size: 14px;
-  font-weight: 800;
-}
-.shout-word {
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 20px;
-}
-/* a received emoji: clearly bigger than a phrase beside the name */
-.shout-emoji {
-  display: inline-block;
-  font-size: 40px;
-  line-height: 1;
-  vertical-align: middle;
-}
-.shout[data-emoji] {
-  display: flex;
-  align-items: center;
-  padding: 2px 10px;
-}
-@keyframes shout-in {
-  from {
-    transform: scale(0.6);
-  }
 }
 
 /* ---------- a replay (src/replay/player.js) ---------- */
@@ -3878,11 +3700,9 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   display: none;
 }
 
-/* the advantage line and the shouts give the bottom to the replay */
+/* the advantage line and the emote button give the bottom to the replay */
 .replaying .adv,
-.replaying .shout-bar,
-.replaying .emote-bar,
-.replaying .moment-row {
+.replaying .emote-bar {
   display: none;
 }
 .teams-line {
@@ -4051,7 +3871,7 @@ body.embed .replay-controls {
   letter-spacing: 0.05em;
   pointer-events: none;
 }
-/* a replay has the bottom: the bar goes where the shouts would be */
+/* a replay has the bottom: the bar goes where the emote button would be */
 .replaying .cam-bar {
   bottom: auto;
   top: calc(var(--safe-top) + 92px);
@@ -4094,7 +3914,6 @@ body.embed .replay-controls {
   .net {
     top: calc(var(--below-rail) + 30px);
   }
-  .shout-bar,
   .emote-bar {
     top: calc(var(--below-rail) + 42px);
   }
@@ -4109,14 +3928,6 @@ body.embed .replay-controls {
   }
   .replaying .cam-bar {
     top: calc(var(--below-rail) + 42px);
-  }
-  .holler-pops {
-    top: calc(var(--below-rail) + 96px);
-  }
-  /* the Crowd line keeps left of the minimap (top right, upright) */
-  .crowd-line {
-    align-self: flex-start;
-    max-width: calc(100% - 84px);
   }
   .adv {
     bottom: auto;
@@ -4164,11 +3975,6 @@ body.embed .replay-controls {
   }
   .flag {
     font-size: 30px;
-  }
-  /* the newest shout only: on a touchscreen the plan block stands at the
-     left edge under it, and on the left a clock (layout.js planAt) */
-  .holler-pops > .shout:has(~ .shout) {
-    display: none;
   }
   /* the raise and punishment panel: a bar under the near baseline, the
      words on the left and the buttons in a row on the right, so it covers
@@ -4230,8 +4036,7 @@ body.embed .replay-controls {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loading-text,
-  .shout {
+  .loading-text {
     animation: none;
   }
 }
@@ -6292,76 +6097,6 @@ button.games-pitch {
   font-weight: 700;
   line-height: 1.1;
 }
-/* the moment row (the Hollers board): after a throw lands, three hollers that fit it
-   and MORE, over the bottom of the pitch for four seconds, its bar running down */
-.moment-row {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--safe-bottom) + 16px);
-  z-index: 8;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  box-sizing: border-box;
-  width: min(440px, calc(100% - 24px));
-  padding: 12px 14px;
-  border: 3px solid var(--ink);
-  border-radius: 8px;
-  background: var(--paper);
-  box-shadow: var(--shadow);
-  transform: translateX(-50%);
-}
-.moment-row[hidden] {
-  display: none;
-}
-.card p.moment-kicker,
-.moment-kicker {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-}
-.moment-items {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.moment-items .holler-btn {
-  flex: 1 1 0;
-  min-width: 0;
-}
-.moment-bar {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--hairline);
-  overflow: hidden;
-}
-.moment-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: var(--ink);
-  transition-property: width;
-  transition-timing-function: linear;
-}
-
-.lobby-holler {
-  margin-left: 8px;
-  padding: 0 6px;
-  border: 2px solid var(--ink);
-  border-radius: 4px;
-  background: var(--marigold);
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: 14px;
-  animation: shout-in 0.18s ease-out;
-}
-.player-muted {
-  margin: 0;
-}
-
 /* ---------- the PIN (src/ui/pin.js; 2.1.2, the Pin board) ---------- */
 
 /* arriving at a pitch with a PIN: over the page until the right PIN is taken */
@@ -10617,11 +10352,6 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .lb-seat-throw[data-throw="hard"] {
   background: #f8d9d2;
 }
-.lb-seat .lobby-holler {
-  position: absolute;
-  top: -10px;
-  right: -6px;
-}
 .lb-face {
   display: inline-flex;
   flex: none;
@@ -10678,11 +10408,6 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .lb-game {
   flex: 1;
   min-width: 0;
-}
-.lb-hollers {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
 }
 .lb-foot {
   display: flex;

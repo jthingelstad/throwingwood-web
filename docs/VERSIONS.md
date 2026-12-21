@@ -47,7 +47,7 @@ browser tab's freshness, never cached.
     "share": true,
     "openGames": true,
     "bestOf": true,
-    "holler": true,
+    "holler": false,
     "errorReports": true
   },
   "social": {
@@ -99,7 +99,7 @@ The switches (`FEATURES`), each for a fault found in the field, until a fixed bu
 | `share`        | Sharing a match against the computer is not offered (the api's `share`).                                                      |
 | `openGames`    | The open games list is hidden (the pitch server's `GET /open`); a pitch's link or code still joins and watches.               |
 | `bestOf`       | A host's lobby offers one game, no best-of series; a series already on a pitch plays on, and a guest plays what the host set. |
-| `holler`       | HOLLER is neither sent nor shown.                                                                                             |
+| `holler`       | HOLLER is neither sent nor shown. `false` since 2026-12-21: the Holler is gone; the key stays for the Apple apps up to 3.2.   |
 | `errorReports` | The app sends no error reports (API.md "An error report from an app").                                                        |
 
 The social release's switches (`SOCIAL`; Jamie, 2026-12-08: everything new is built dark
@@ -186,7 +186,7 @@ the first build that takes this section) does this, and nothing else:
    already joined keeps the address it was joined on until it ends. If the chosen address
    does not connect, the build may try its own built-in address once.
 5. **Switches**: a feature is off only when `features.<name>` is exactly `false`. Off
-   hides its way in (above), never mid-action: a holler already on the screen may fade. Unknown names are ignored, and a build hides
+   hides its way in (above), never mid-action. Unknown names are ignored, and a build hides
    only what it has.
 6. **Announcement**: a string of 1 to 120 characters with no control character, shown as
    plain text (no Markdown, no link detection) on the first screen, in the quiet place of
@@ -342,11 +342,15 @@ The iPhone, iPad, Apple TV and Vision Pro apps, from the first build on engine 1
 
 ## /hollers.json
 
-The hollers' list as the web plays it (2.1.2, the Hollers board): `src/net/hollers.json`,
-copied by `tools/build.mjs` and served at `https://throwingwood.com/hollers.json` and the
-same path on play.throwingwood.com, with `Cache-Control: public, max-age=300,
-s-maxage=60`, as versions.json. `validate:site` holds the built file to the source and
-`tools/deploy.mjs` checks the live bytes. A new word reaches an app without an update.
+**Frozen.** The Holler is gone (Jamie, 2026-12-21: "Holler should be removed entirely.
+Emotes replaced it."): the web neither sends nor shows a holler and `features.holler` is
+`false`. This file is the last hollers' list, kept unchanged only for the Apple apps up to
+3.2, which fetch it (they keep their bundled list on any failure, so it can go once
+`tools/deploy.mjs` and `tools/delivery-plan.mjs` stop naming it). It is
+`public/hollers.json`, served at `https://throwingwood.com/hollers.json` and the same path
+on play.throwingwood.com, with `Cache-Control: public, max-age=300, s-maxage=60`, as
+versions.json. `validate:site` holds the built file to the source and `tools/deploy.mjs`
+checks the live bytes. Never add a word to it.
 
 The object: `groups` (each `id`, `name`, `phrases`, in the sheet's order), `emoji`,
 `lobby` (between games), `moments` (`kubb`, `double`, `miss`, `king`, `tight`: three

@@ -104,14 +104,17 @@ export const PITCH_SERVERS = Object.freeze([
 //   code still joins.
 // - bestOf: a host offering a best-of series in the lobby; a series already on a pitch
 //   plays on.
-// - holler: HOLLER, the preset words and emoji: neither sent nor shown.
+// - holler: HOLLER, the preset words and emoji: neither sent nor shown. Off for good
+//   (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes replaced it."): the
+//   web has no Holler, and the Apple apps up to 3.2 read it (exactly false is off; an
+//   absent key is on), so the key stays, false, while such an app is in players' hands.
 // - errorReports: the app's own error reports to the api's `report` (kind "error").
 export const FEATURES = Object.freeze({
   reels: true,
   share: true,
   openGames: true,
   bestOf: true,
-  holler: true,
+  holler: false,
   errorReports: true,
 });
 

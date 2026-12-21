@@ -103,8 +103,6 @@
         }
       ]
     },
-    "mute": "MUTE HOLLERS",
-    "muted": "Muted: their hollers stop on your screen only.",
     "newerNote": {
       "cases": [
         {
@@ -314,7 +312,6 @@
     },
     "throwLocked": "Locked until this game ends.",
     "unfollowed": "Not following this pitch.",
-    "unmute": "UNMUTE HOLLERS",
     "values": {
       "opening": {
         "2-4-6": "2-4-6",

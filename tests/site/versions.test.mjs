@@ -147,8 +147,8 @@ test("the App Store's version is the one set by hand, never the repository's", (
       supported: null,
     },
   );
-  // every switch on, no line
-  for (const k of FEATURE_NAMES) assert.equal(FEATURES[k], true, k);
+  // every switch on but the Holler's (gone, Jamie 2026-12-21), no line
+  for (const k of FEATURE_NAMES) assert.equal(FEATURES[k], k !== "holler", k);
   assert.equal(ANNOUNCEMENT, null);
   // the social release's parts are built dark (Jamie, 2026-12-08): each goes on in
   // the pull request that releases it. Accounts went on for everyone on the web
@@ -240,13 +240,16 @@ test("a switch is true or false, and the list is fixed", () => {
     () => checkFeatures({ ...FEATURES, newThing: true }),
     /exactly/,
   );
+  // the Holler is gone (Jamie, 2026-12-21): its switch stays, off, for the Apple apps
+  // up to 3.2, which read an absent key as on
   const { holler, ...fewer } = FEATURES;
-  assert.equal(holler, true);
+  assert.equal(holler, false);
   assert.throws(() => checkFeatures(fewer), /exactly/);
   // a switch set off reaches the file as false
-  const f = versionsFile(release, { features: { ...FEATURES, holler: false } });
+  const f = versionsFile(release, { features: { ...FEATURES, reels: false } });
+  assert.equal(f.features.reels, false);
   assert.equal(f.features.holler, false);
-  assert.equal(f.features.reels, true);
+  assert.equal(f.features.share, true);
 });
 
 test("the announcement is one plain line or nothing", () => {
