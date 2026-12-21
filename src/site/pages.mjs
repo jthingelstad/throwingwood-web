@@ -374,7 +374,6 @@ function game(mode) {
         ...(mode === "steam" ? { errors: null } : {}),
       },
       script: assets.main,
-      styles: ["/game.css", ...(assets.css ? [assets.css] : [])],
       // A pitch is one person's link: never indexed. Practice is a page.
       noindex: mode !== "practice",
       // canonical on the game's host once it is live (throwingwood.com/practice/ sends
@@ -408,7 +407,6 @@ function embed({ config, assets }) {
       turnstile: null,
     },
     script: assets.main,
-    styles: ["/game.css", ...(assets.css ? [assets.css] : [])],
     noindex: true,
     tinylytics: false,
     bodyClass: "game embed",

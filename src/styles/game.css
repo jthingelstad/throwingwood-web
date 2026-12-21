@@ -1,0 +1,18 @@
+/*
+ * The game client's look (docs/CLIENT.md), over the canvas on the game pages, after
+ * site.css: one file per area, in the order they cascade. Woodcut in color: ink
+ * outlines, hard ink shadows, flat paper and wood; Londrina Solid Black for the display
+ * words, Inter for labels. No italics, no gradients, no glass. Every button is at least
+ * 44 px tall for a thumb.
+ */
+@import "./game/base.css";
+@import "./game/hud.css";
+@import "./game/cards.css";
+@import "./game/lobby.css";
+@import "./game/replay.css";
+@import "./game/screens.css";
+@import "./game/home.css";
+@import "./game/pin-tags-names.css";
+@import "./game/you.css";
+@import "./game/look.css";
+@import "./game/pitch-lobby.css";

@@ -1,7 +1,7 @@
 // The new look's small parts (the canvas's GSystem board, "The parts and the rules";
 // docs/CLIENT.md "The new look"): every screen of the redesign is built from these and
-// the bars (src/ui/look/bars.jsx). Their styles are public/game.css "the new look",
-// every class `lk-`; the tokens are the 1.0 system's (public/style.css: --ink, --paper,
+// the bars (src/ui/look/bars.jsx). Their styles are src/styles/game/look.css,
+// every class `lk-`; the tokens are the 1.0 system's (src/styles/site.css: --ink, --paper,
 // --wood, --marigold, --muted, --display), 3 px ink lines and hard ink shadows.
 //
 //   <PopTitle as="h1" size={44}>Pitches</PopTitle>

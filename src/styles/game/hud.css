@@ -1,0 +1,1406 @@
+/* ---------- the HUD ---------- */
+
+#ui .hud {
+  pointer-events: none;
+}
+/* The score strip (the new look, web 3.1.8; the GScore board, src/game/hud.js):
+   one paper plate with your face, your name and the kubbs standing in your half as
+   pips, "vs", the other side's, then MENU round beside it, and under them the
+   label: the status pill and the turn's line with the thrower's name, light on
+   ink. Its box is the layout's (layout.js headerBox: --head-x, --head-y,
+   --rail-w): across the top upright, beside the minimap on a wide screen. */
+.hud-rail {
+  position: absolute;
+  color: var(--ink);
+  top: var(--head-y, calc(var(--safe-top) + 10px));
+  left: var(--head-x, calc(var(--safe-left) + 12px));
+  box-sizing: border-box;
+  width: var(--rail-w, auto);
+  max-width: var(--rail-w, max(44vw, 260px));
+  display: grid;
+  grid-template-columns: minmax(0, 312px) auto;
+  grid-template-areas:
+    "strip menu"
+    "label label";
+  justify-content: start;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 8px;
+}
+.strip {
+  grid-area: strip;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 64px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.strip-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid var(--marigold);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.strip-face[data-team="B"] {
+  border-color: var(--violet);
+}
+.strip-face[hidden] {
+  display: none;
+}
+.strip-face .face {
+  width: 100%;
+  height: 100%;
+}
+.strip-side {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.strip-side.them {
+  align-items: flex-end;
+  text-align: right;
+}
+.strip-side[hidden] {
+  display: none;
+}
+.strip-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.strip-adv {
+  font-size: 14px;
+  font-weight: 800;
+}
+.strip-pips {
+  display: flex;
+  gap: 3px;
+}
+.strip-pips[hidden] {
+  display: none;
+}
+.pip {
+  width: 10px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+.strip-pips.many {
+  gap: 2px;
+}
+.strip-pips.many .pip {
+  width: 7px;
+}
+.strip-side[data-team="A"] .pip.on {
+  background: var(--marigold);
+}
+.strip-side[data-team="B"] .pip.on {
+  background: var(--violet);
+}
+.strip-vs {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 15px;
+}
+.strip-vs[hidden] {
+  display: none;
+}
+/* the counts as numbers, for a screen reader (the pips are the picture) */
+.rail-score {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.strip-label {
+  grid-area: label;
+  /* The label spans both columns; sized by its words, a long one ("SLOW MOTION",
+     "Beginner Bot · TURN 2 · BATON 2 OF 4 · 2 FIELD KUBBS", or "YOUR THROW FOR ..."
+     on a shared pitch) made the grid widen MENU's column and narrow the plate, so the
+     names were cut ("Faithf…", "Bri…") and the pips crowded "vs" (3.2 QA,
+     2026-12-18). It takes the rail's width and wraps in it instead. */
+  contain: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.strip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.strip-pill[hidden] {
+  display: none;
+}
+/* under a card that dims the pitch the header is not shown: dimmed, its words
+   fell short of 4.5:1 (the design's accessibility list), and the card has its own
+   way out. A status cue leaves it. */
+#ui:has(
+    > .scrim,
+    > .badge-moment,
+    .card-layer > .scrim:not(.end-scrim),
+    .menu-scrim,
+    .sheet-scrim,
+    .report-scrim
+  )
+  .hud-rail {
+  visibility: hidden;
+}
+/* nothing of the aim's controls shows round a card that dims the pitch (the
+   lobby or the options card over the practice pitch on a short window): the
+   tray, SKIP, the coach and the caption go with the header */
+#ui:has(
+    > .scrim,
+    > .badge-moment,
+    .card-layer > .scrim:not(.end-scrim),
+    .menu-scrim,
+    .sheet-scrim,
+    .report-scrim
+  )
+  :is(.plans, .skip-btn, .coach, .plan-caption, .meter-proxy) {
+  visibility: hidden;
+}
+.rail-what {
+  min-width: 0;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.rail-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rail-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rail-name:not([hidden]) + .rail-what:not([hidden])::before {
+  content: "· ";
+}
+/* the team colours keep their own type in every scene: ink on marigold, white on
+   violet (the numbers a screen reader hears; the pips use the same) */
+.rail-n.team-a {
+  background: var(--marigold);
+  color: #16130f;
+}
+.rail-n.team-b {
+  background: var(--violet);
+  color: #fff;
+}
+.rail-menu {
+  grid-area: menu;
+  display: flex;
+}
+.rail-menu:empty {
+  display: none;
+}
+/* MENU round, three bars (the GScore board), its name "Menu" */
+#ui .rail-menu .menu-btn {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  min-width: 0;
+  padding: 0;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.menu-bars {
+  display: grid;
+  gap: 3px;
+}
+.menu-bars i {
+  display: block;
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.center {
+  position: absolute;
+  top: calc(var(--safe-top) + 74px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 92vw;
+  text-align: center;
+}
+.center-placed .center {
+  top: var(--center-t);
+  left: var(--center-l);
+  width: var(--center-w);
+  max-width: none;
+  transform: none;
+}
+/* a wide screen's verdict: the flag and its chips in one row (wrapping), so it stays
+   short in the header's row */
+.center-placed.verdict-row .center {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.center-placed.verdict-row .flag {
+  flex: none;
+}
+.center-placed.verdict-row .verdicts {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: flex-start;
+}
+/* a narrow verdict box (beside the tray upright, layout.js verdictCompactW): the flag
+   26 px, an off word 15 px and the on-target chips 12 px, so the verdict keeps to two
+   rows of chips over the target */
+.verdict-compact .flag {
+  font-size: 26px;
+  padding: 3px 14px 5px;
+}
+.verdict-compact .chip {
+  padding: 1px 7px;
+  font-size: 12px;
+}
+.verdict-compact .chip.off {
+  gap: 4px;
+  padding: 3px 9px 4px;
+  font-size: 15px;
+}
+.flag {
+  padding: 4px 18px 6px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 rgba(22, 19, 15, 0.45);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(28px, 5vw, 46px);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+/* the king toppled (web 3.1.29, src/game/king-moment.js): KING! over the pitch for a
+   second, a flag in the display face but larger; it pops in and fades out at the end.
+   Reduce Motion (.still, and the media query): it simply shows */
+.king-word {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  z-index: 5;
+  padding: 6px 26px 10px;
+  border: 4px solid var(--ink);
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 6px 6px 0 rgba(22, 19, 15, 0.45);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(56px, 13vw, 112px);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  animation: king-word 1000ms linear both;
+}
+.king-word.still {
+  animation: none;
+}
+@keyframes king-word {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5) rotate(-6deg);
+    animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12) rotate(-3deg);
+  }
+  24% {
+    transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.04) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .king-word {
+    animation: none;
+  }
+}
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.chip {
+  display: inline-block;
+  padding: 2px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+/* an off-target verdict (LONG, SHORT, SHAKY, PULLED LEFT, ...): first, inverted
+   like the flag, 18 px, with an arrow that says which way it went (the 1.0
+   design, "Verdict"), so it cannot read as an on-target chip */
+.chip.off {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 5px;
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 rgba(22, 19, 15, 0.45);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+.verdict-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.rest {
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--wood);
+  font-size: 14px;
+  font-weight: 800;
+}
+/* the status pill in the strip's label (SLOW MOTION, whose throw, WATCH) */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.status[hidden] {
+  display: none;
+}
+.adv {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--safe-bottom) + 14px);
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* The throw tray and the rail's parts (the new look, web 3.1.8; the GTray, MReady
+   and WPower boards; hud.js updateLook, layout.js barParts and railParts). Their
+   dark ground is the canvas's (Game.drawLookBack). The hint: one or two words,
+   paper, gold while the throw is under way. The steps: THROW, POWER, RELEASE as
+   numbered chips, the one now gold, the ones done ticked. The emote button sits
+   in the tray's right end or the rail's foot, dimmed while the throw is under way
+   (it still works: emotes are sent anytime). */
+.look-hint {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--look-hint-edge);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.look-hint.gold {
+  background: var(--marigold);
+  color: #16130f;
+}
+/* the hint is a button (look-parts.jsx LookHint): no border or margin of its own */
+button.look-hint {
+  margin: 0;
+  border: 0;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* the THROW button (web 3.1.15): THROW, then POWER and RELEASE, under a finger or a
+   mouse; a double tap never zooms */
+#ui .look-hint.act {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#ui .look-hint.act:active,
+#ui .look-hint.ghost-press {
+  transform: translateY(1px) scale(0.97);
+}
+/* the idle ghost's tap (Game.drawGhostOn): pressed in, with a light ring */
+#ui .look-hint.ghost-press {
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.55);
+}
+.look-hint[hidden],
+.look-steps[hidden] {
+  display: none;
+}
+.look-rail .look-hint {
+  font-size: 19px;
+  border-radius: 24px;
+}
+.look-steps {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.look-steps.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+.look-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 3px 10px 3px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: rgb(247 240 222 / 0.5);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+}
+.look-steps.row .look-step {
+  border-color: var(--look-plate-ink);
+  background: var(--look-plate);
+  color: var(--look-plate-ink);
+}
+.look-step-n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #16130f;
+  color: #f7f0de;
+  font-size: 12px;
+}
+.look-steps.row .look-step-n {
+  background: var(--look-plate-ink);
+  color: #16130f;
+}
+.look-step.is-done {
+  background: var(--paper);
+}
+.look-step.is-done .look-step-n {
+  font-size: 0;
+}
+.look-step.is-done .look-step-n::after {
+  content: "\2713";
+  font-size: 12px;
+}
+.look-steps .look-step.is-now {
+  border-color: var(--ink);
+  background: var(--marigold);
+  color: #16130f;
+}
+.look-steps.row .look-step.is-done {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: #16130f;
+}
+.look-steps .look-step.is-now .look-step-n,
+.look-steps.row .look-step.is-done .look-step-n {
+  background: #16130f;
+  color: #f7f0de;
+}
+/* in the tray or the rail, practice's corner row or not (the upright rule that puts the
+   emote under that row is older and more specific) */
+.look-on .emote-bar,
+html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
+  left: var(--emote-x);
+  top: var(--emote-y);
+  max-width: none;
+  transition: opacity 0.15s;
+}
+.look-on .emote-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+.look-swing .emote-bar {
+  opacity: 0.35;
+}
+/* SKIP and the computer's speed over the throw tray upright, and on the pitch
+   beside the rail */
+.look-bar .skip-btn {
+  bottom: calc(var(--bar-h, 0px) + 12px);
+}
+.look-rail .adv {
+  left: calc(
+    var(--safe-left) + var(--look-l) +
+      (
+        100% - var(--look-l) - var(--look-r) - var(--safe-left) -
+          var(--safe-right)
+      ) /
+      2
+  );
+}
+
+/* the closed plates' and the rail's steps' own ground (web 3.1.30): the tray and
+   the rail have none, so the pitch runs on under them */
+:root {
+  --look-plate: rgb(22 19 15 / 0.82);
+  --look-plate-ink: #f7f0de;
+  --look-hint-edge: none;
+}
+
+/* stand-ins over the canvas's prompt, meter and minimap (hud.js proxies): a
+   place for the keyboard's focus ring and a screen reader's words, never a
+   press */
+.meter-proxy {
+  position: absolute;
+  border-radius: var(--radius-control);
+  pointer-events: none;
+}
+#ui .meter-proxy {
+  pointer-events: none;
+}
+
+/* The plates (src/game/tray.js, layout.js plateRow, hud.js place; the new look's
+   GTray board): ARC and TILT (or SPIN) as small boxes in a row, in the throw tray
+   at a tall screen's foot or at the rail's, each its word over its value, light on
+   the dark ground. A tap opens one (data-open): it grows up from its place into
+   its control, a paper plate, shifted to stay on the screen (--open-*-x). STAND
+   stays hidden (the timed throw walks the thrower with two fingers). */
+.plans {
+  position: absolute;
+}
+#ui .plans {
+  pointer-events: none;
+}
+.plate[hidden] {
+  display: none;
+}
+.plate {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: var(--plate-w, 58px);
+  height: var(--plate-h, 48px);
+  border: 2px solid var(--look-plate-ink);
+  border-radius: 8px;
+  background: var(--look-plate);
+  color: var(--look-plate-ink);
+  pointer-events: auto;
+}
+.plate-arc {
+  left: 0;
+}
+.plate-side {
+  left: calc(var(--plate-w) + var(--plate-gap));
+}
+.plate-stand {
+  left: calc(2 * (var(--plate-w) + var(--plate-gap)));
+}
+.plate-toggle {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.plate-head {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.plate-word {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+.plate-value {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1;
+}
+/* Keep the direction in <0.01R clear of the arrows on a phone. */
+.plate-side:not([data-open]) .plate-value.compact {
+  font-size: 16px;
+}
+/* ARC and TILT (SPIN) slide as well as open (tray.js bindSlide): the press is the
+   tray's, never the page's, and two small arrows on the closed plate's edges say
+   which way it slides (up and down for ARC, across for TILT and SPIN) */
+.plate-arc .plate-toggle,
+.plate-side .plate-toggle {
+  position: relative;
+  touch-action: none;
+}
+.plate-arc:not([data-open]) .plate-toggle::before,
+.plate-arc:not([data-open]) .plate-toggle::after,
+.plate-side:not([data-open]) .plate-toggle::before,
+.plate-side:not([data-open]) .plate-toggle::after {
+  content: "";
+  position: absolute;
+  border: 4px solid transparent;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.plate-arc:not([data-open]) .plate-toggle::before {
+  top: 1px;
+  left: calc(50% - 4px);
+  border-top: 0;
+  border-bottom: 4px solid currentColor;
+}
+.plate-arc:not([data-open]) .plate-toggle::after {
+  bottom: 1px;
+  left: calc(50% - 4px);
+  border-bottom: 0;
+  border-top: 4px solid currentColor;
+}
+.plate-side:not([data-open]) .plate-toggle::before {
+  left: 1px;
+  top: calc(50% - 4px);
+  border-left: 0;
+  border-right: 4px solid currentColor;
+}
+.plate-side:not([data-open]) .plate-toggle::after {
+  right: 1px;
+  top: calc(50% - 4px);
+  border-right: 0;
+  border-left: 4px solid currentColor;
+}
+/* the small picture shows only in an open plate's band, never closed */
+.plate-pic {
+  display: none;
+}
+.plate-pic svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+/* the focus ring round the whole plate, not clipped inside it */
+#ui .plate :focus-visible {
+  outline: none;
+}
+.plate:has(:focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--ink);
+}
+/* the bar's stand-in stands on the pitch itself: a paper ring with an ink edge
+   shows on every scene's grass, day or night */
+#ui .meter-proxy:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--ink);
+}
+/* closed: the control is out of sight; open: the band closes it again, the
+   picture gives way to the control, which fills the plate */
+.plate > .slider {
+  display: none;
+}
+.plate[data-open] {
+  z-index: 1;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--baton);
+  color: var(--ink);
+  box-shadow: var(--shadow-control);
+}
+.plate[data-open] .plate-toggle {
+  flex: none;
+  border-bottom: var(--line) solid var(--ink);
+  border-radius: 3px 3px 0 0;
+  background: var(--wood);
+}
+.plate[data-open] .plate-head {
+  flex-direction: row;
+  gap: 6px;
+  padding: 2px 6px;
+}
+.plate[data-open] .plate-word {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+}
+.plate[data-open] .plate-value {
+  font-size: 17px;
+}
+.plate[data-open] > .slider {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0 0 3px 3px;
+  box-shadow: none;
+  background: var(--paper);
+}
+.plate .slider-head {
+  display: none;
+}
+.plate-arc[data-open] {
+  left: var(--open-arc-x);
+  width: var(--open-arc-w);
+  height: var(--open-arc-h);
+}
+.plate-side[data-open] {
+  left: var(--open-side-x);
+  width: var(--open-side-w);
+  height: var(--open-side-h);
+}
+.plate-stand[data-open] {
+  left: var(--open-stand-x);
+  width: var(--open-stand-w);
+  height: var(--open-stand-h);
+}
+.plate[data-open] .slider-body,
+.plate[data-open] .slider.vertical .slider-body {
+  min-height: 0;
+}
+
+/* STAND: the throwing line from above (src/game/stand-pad.js). The run is
+   the ground it shows: --line and --limit are the line's and the forward
+   limit's places down it (0 the top, toward the target), --fx and --fy
+   the thrower's. The ground the rules allow is light, the rest shaded; the
+   line is ink, the advantage line dashed, and the thrower a ring with an
+   arrow toward the target, as on the pitch. */
+.slider.stand .stand-body {
+  min-height: 44px;
+}
+.stand-run {
+  position: absolute;
+  inset: 6px 8px;
+  border-radius: 2px;
+  background: var(--stand-run);
+  pointer-events: none;
+}
+.stand-zone,
+.stand-line,
+.stand-adv,
+.stand-mark {
+  position: absolute;
+  pointer-events: none;
+}
+.stand-zone {
+  left: 0;
+  right: 0;
+  top: calc(var(--limit) * 100%);
+  bottom: 0;
+  background: var(--stand-zone);
+}
+.stand-line {
+  left: -2px;
+  right: -2px;
+  height: 3px;
+  margin-top: -1.5px;
+  top: calc(var(--line) * 100%);
+  background: var(--ink);
+}
+.stand-adv {
+  left: 0;
+  right: 0;
+  margin-top: -1px;
+  top: calc(var(--limit) * 100%);
+  border-top: 2px dashed var(--ink);
+}
+.stand-adv[hidden] {
+  display: none;
+}
+.stand-mark {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  left: calc(var(--fx) * 100%);
+  top: calc(var(--fy) * 100%);
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--field);
+}
+.stand-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-bottom: 6px solid var(--ink);
+  border-top: 0;
+}
+.slider.stand.held .stand-mark {
+  transform: scale(1.25);
+}
+
+/* What the held slider does (hud.js showCaption): a paper line above the
+   plan, where the finger on a slider is not, shown while a slider is held
+   and through the side view's peek after. In the HUD's capitals, never
+   italic. While TILT is held a small baton beside it leans by the tilt
+   (the dashed line is upright). */
+.plan-caption {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 4px 10px 5px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  text-align: right;
+}
+.plan-caption.split {
+  justify-content: center;
+  text-align: center;
+}
+.plan-caption.from-left {
+  justify-content: flex-start;
+  text-align: left;
+}
+.plan-caption[hidden] {
+  display: none;
+}
+.cap-text {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* the throw's coach (src/game/coach.js), just over the meter's prompt:
+   words only, never a control, so a press goes through to the pitch */
+.coach {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  pointer-events: none;
+  text-align: center;
+}
+.coach[data-align="right"] {
+  align-items: flex-end;
+  text-align: right;
+}
+.coach[data-align="left"] {
+  align-items: flex-start;
+  text-align: left;
+}
+.coach[hidden] {
+  display: none;
+}
+/* one style (the 1.0 design): an inverted ink chip over the prompt, the SLOW
+   lead (if any) on its own line inside it */
+.coach-chip {
+  display: inline-flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 5px 10px 6px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.coach-lead[hidden] {
+  display: none;
+}
+.cap-baton {
+  position: relative;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 36px;
+}
+.cap-baton[hidden] {
+  display: none;
+}
+.cap-plumb {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dashed rgba(22, 19, 15, 0.45);
+}
+.cap-wood {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 3px;
+  width: 8px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--wood);
+  transform-origin: 50% 50%;
+  transition: transform 120ms ease-out;
+}
+
+/* a slider: a paper plate with an ink rim and a hard shadow, its value on
+   a wooden header (where the finger is not), and in the body a lane of
+   scale marks beside the ink slot the wooden knob runs in. --f is the
+   knob's place on the run, 0 to 1 (bottom to top, left to right). */
+.slider {
+  --knob: 26px;
+  --slot: 6px;
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  touch-action: none;
+}
+.slider:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.slider-head {
+  padding: 5px 4px 4px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--wood);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.slider-body {
+  position: relative;
+  flex: 1 0 auto;
+  cursor: grab;
+  touch-action: none;
+}
+.slider.held .slider-body {
+  cursor: grabbing;
+}
+.slider-run {
+  position: absolute;
+}
+.slider-slot,
+.slider-stem,
+.slider-lane,
+.slider-index,
+.slider-knob {
+  position: absolute;
+  pointer-events: none;
+}
+.slider-slot {
+  background: var(--ink);
+  border-radius: 3px;
+}
+.slider-stem {
+  background: var(--stem);
+  border-radius: 2px;
+}
+.slider-tick {
+  position: absolute;
+  background: var(--ink);
+}
+.slider-index {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+}
+/* the knob: a baton's end, wood with an ink rim and end-grain rings */
+.slider-knob {
+  width: var(--knob);
+  height: var(--knob);
+  margin: calc(var(--knob) / -2) 0 0 calc(var(--knob) / -2);
+  box-sizing: border-box;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--knob-face);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.slider-knob::before,
+.slider-knob::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.slider-knob::before {
+  inset: 4px;
+  border: 1.5px solid var(--stem);
+}
+.slider-knob::after {
+  inset: 8.5px;
+  background: var(--stem);
+}
+.slider.held .slider-knob {
+  background: var(--field);
+  transform: scale(1.08);
+}
+.slider.held {
+  background: var(--held);
+}
+
+/* ARC, vertical: the run from a little above the foot to a little below
+   the head; the lane of marks on the inner side (toward TILT), the slot on
+   the outer, and the wooden stem up the slot from the foot to the knob */
+.slider.vertical .slider-body {
+  min-height: 84px;
+}
+.slider.vertical .slider-run {
+  inset: 15px 0 15px 0;
+}
+.slider.vertical .slider-slot {
+  left: calc(68% - var(--slot) / 2);
+  width: var(--slot);
+  top: -3px;
+  bottom: -3px;
+}
+.slider.vertical .slider-stem {
+  left: calc(68% - 1.5px);
+  width: 3px;
+  bottom: 0;
+  height: calc(var(--f) * 100%);
+}
+.slider.vertical .slider-knob {
+  left: 68%;
+  top: calc((1 - var(--f)) * 100%);
+}
+.slider.vertical .slider-lane {
+  left: 6%;
+  width: 24%;
+  top: 0;
+  bottom: 0;
+}
+.slider.vertical .slider-tick {
+  right: 0;
+  width: 45%;
+  height: 2px;
+  margin-top: -1px;
+  top: calc((1 - var(--at)) * 100%);
+}
+.slider.vertical .slider-tick.long {
+  width: 100%;
+  height: 3px;
+  margin-top: -1.5px;
+}
+/* engine 0.9's ticks between the steps: the value is free between them */
+.slider.vertical .slider-tick.minor {
+  width: 22%;
+  height: 1px;
+  margin-top: -0.5px;
+  opacity: 0.6;
+}
+.slider.vertical .slider-index {
+  left: calc(30% + 1px);
+  top: calc((1 - var(--f)) * 100%);
+  margin-top: -6px;
+  border-left-color: var(--ink);
+}
+/* engine 0.16's drive: the track under the knee (plan-sliders.js driveZone),
+   tinted across the run and named DRIVE up its lane side, its top the knee's
+   heavy mark; none where the floor is the knee */
+.slider.vertical .slider-drive {
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: calc(var(--knee) * 100% + 3px);
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--wood) 55%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+  border-top: 3px solid var(--ink);
+  container-type: size;
+}
+/* too short for its word (a floor close under the knee, a short plate): the
+   tint and the knee's mark alone */
+@container (max-height: 44px) {
+  .slider-drive-word {
+    display: none;
+  }
+}
+/* the word stands in the lane of marks, which has none under the knee */
+.slider-drive-word {
+  position: absolute;
+  bottom: 5px;
+  left: 10%;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.plans.at-left .slider-drive-word {
+  left: auto;
+  right: 10%;
+}
+.slider.vertical .slider-tick.knee {
+  width: 100%;
+  height: 3px;
+  margin-top: -1.5px;
+}
+.slider.vertical .slider-tick.drive {
+  display: none;
+}
+/* the tray at the left edge: ARC's lane of marks toward the screen's centre
+   (the right), away from the thumb on the knob */
+.plans.at-left .slider.vertical .slider-slot {
+  left: calc(32% - var(--slot) / 2);
+}
+.plans.at-left .slider.vertical .slider-stem {
+  left: calc(32% - 1.5px);
+}
+.plans.at-left .slider.vertical .slider-knob {
+  left: 32%;
+}
+.plans.at-left .slider.vertical .slider-lane {
+  left: 70%;
+}
+.plans.at-left .slider.vertical .slider-tick {
+  right: auto;
+  left: 0;
+}
+.plans.at-left .slider.vertical .slider-index {
+  left: auto;
+  right: calc(30% + 1px);
+  border-left-color: transparent;
+  border-right-color: var(--ink);
+}
+
+/* TILT or SPIN, horizontal: the lane of detents above the slot (the
+   finger comes from below), the middle's mark long and heavy, the wooden
+   stem along the slot from the middle to the knob */
+.slider.horizontal .slider-body {
+  height: 48px;
+}
+.slider.horizontal .slider-run {
+  inset: 0 16px;
+}
+.slider.horizontal .slider-slot {
+  top: calc(31px - var(--slot) / 2);
+  height: var(--slot);
+  left: -4px;
+  right: -4px;
+}
+.slider.horizontal .slider-stem {
+  top: 29.5px;
+  height: 3px;
+  left: calc(min(var(--f), 0.5) * 100%);
+  right: calc((1 - max(var(--f), 0.5)) * 100%);
+  transition:
+    left 0.12s ease-out,
+    right 0.12s ease-out;
+}
+.slider.horizontal.held .slider-stem {
+  transition: none;
+}
+.slider.horizontal .slider-knob {
+  top: 31px;
+  left: calc(var(--f) * 100%);
+  transition: left 0.12s ease-out;
+}
+.slider.horizontal.held .slider-knob {
+  transition: none;
+}
+.slider.horizontal .slider-lane {
+  top: 5px;
+  height: 13px;
+  left: 0;
+  right: 0;
+}
+.slider.horizontal .slider-tick {
+  bottom: 0;
+  width: 2px;
+  height: 7px;
+  margin-left: -1px;
+  left: calc(var(--at) * 100%);
+}
+.slider.horizontal .slider-tick.minor {
+  width: 1px;
+  height: 4px;
+  margin-left: -0.5px;
+  opacity: 0.6;
+}
+.slider.horizontal .slider-tick.centre {
+  width: 3px;
+  height: 13px;
+  margin-left: -1.5px;
+}
+.slider.horizontal .slider-index {
+  display: none;
+}
+
+/* SKIP (the 1.0 design: a plain button of normal size): the top right corner
+   on a wide screen, moved in beside a linear meter that reaches the header row;
+   upright, the bottom corner away from the meter (the right beside the clock,
+   the left beside a linear meter at the right: .skip-left, set by the game) */
+.skip-btn {
+  position: absolute;
+  right: calc(var(--safe-right) + 12px + var(--look-r));
+  top: calc(var(--safe-top) + 10px);
+}
+/* a phone on its side: the strip reaches over SKIP's corner, so SKIP (and the
+   computer's bar) stands under the strip's right end (layout.js skipPlace) */
+.skip-under .skip-btn {
+  top: var(--skip-y);
+}
+/* the computer's turn (solo): its speed and skip, in SKIP's place */
+.cpu-bar {
+  display: flex;
+  gap: 8px;
+}
+.cpu-bar[hidden] {
+  display: none;
+}
+.cpu-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+}
+
+.tray {
+  position: absolute;
+  top: calc(var(--safe-top) + 10px);
+  right: calc(var(--safe-right) + 12px + var(--look-r));
+  display: flex;
+  gap: 8px;
+}
+/* a wide screen whose strip's row is too short beside the rail (a phone on its side):
+   the row under the strip, at its left (layout.js cornerRow) */
+.corner-under .tray {
+  top: var(--corner-y);
+  left: var(--corner-x);
+  right: auto;
+}
+/* BATONS and KUBBS, joined: the one practice throws is pressed */
+.tray-pair {
+  display: flex;
+}
+.tray-pair .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.tray-pair .btn:last-child {
+  margin-left: -3px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.tray .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}

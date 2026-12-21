@@ -1,0 +1,2403 @@
+/* ---------- push navigation (src/ui/push.js; Jamie, 2026-12-11) ---------- */
+/* A page off Pick a pitch slides in from the right while what was there moves left,
+   and back out to the right: the View Transitions API, about 250 ms, ease-out. Where
+   the browser has none, or reduced motion is asked for, the page just swaps. */
+@keyframes push-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes push-out {
+  to {
+    transform: translateX(-30%);
+  }
+}
+@keyframes back-in {
+  from {
+    transform: translateX(-30%);
+  }
+}
+@keyframes back-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+:root[data-nav]::view-transition-old(root),
+:root[data-nav]::view-transition-new(root) {
+  animation-duration: 250ms;
+  animation-timing-function: ease-out;
+  mix-blend-mode: normal;
+}
+:root[data-nav="push"]::view-transition-old(root) {
+  animation-name: push-out;
+}
+:root[data-nav="push"]::view-transition-new(root) {
+  z-index: 1;
+  animation-name: push-in;
+  box-shadow: none;
+}
+:root[data-nav="back"]::view-transition-old(root) {
+  z-index: 1;
+  animation-name: back-out;
+}
+:root[data-nav="back"]::view-transition-new(root) {
+  animation-name: back-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Settings as a page off Pick a pitch (src/ui/settings.js openSettingsOver): the
+   page's own head and paper, so the card's box goes */
+.card.settings.settings-in-page {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Cold launch over Pick a pitch. Keep the entire opening together in the
+   fade. The menu has its normal dimensions and can load underneath. */
+dialog.opening {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  background: #9ecdec;
+}
+.opening::backdrop {
+  background: transparent;
+}
+.opening button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  color: var(--ink);
+  touch-action: manipulation;
+}
+.opening canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.opening img {
+  --size: min(94vw, 86dvh);
+  width: var(--size);
+  height: auto;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: calc(50.2% - 0.035 * var(--size));
+  visibility: hidden;
+}
+.opening span {
+  position: absolute;
+  top: 52.6%;
+  inset-inline: 0;
+  text-align: center;
+  font: 700 clamp(14px, 2.3dvh, 24px)/1.2 var(--jt-font-body);
+  letter-spacing: 0.035em;
+}
+@media (max-aspect-ratio: 9/10) {
+  .opening img {
+    --size: min(94vw, 83dvh);
+    bottom: calc(50.8% - 0.035 * var(--size));
+  }
+  .opening span {
+    font-size: clamp(14px, 2dvh, 24px);
+  }
+}
+.opening.playing img {
+  visibility: visible;
+  animation: opening-arrive 0.4s ease-out;
+}
+.opening.leaving {
+  animation: opening-fade 0.3s ease-in-out forwards;
+}
+/* the game's preload (src/net/preload.js), a thin line under the words */
+.opening i {
+  position: absolute;
+  top: calc(52.6% + clamp(28px, 4.6dvh, 48px));
+  left: 50%;
+  translate: -50% 0;
+  width: min(44vw, 220px);
+  height: 3px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(33 26 18 / 0.16);
+}
+.opening i b {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+@keyframes opening-arrive {
+  from {
+    transform: translateY(3dvh) rotate(-1.2deg) scale(0.89);
+  }
+  56% {
+    transform: scale(1.024);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes opening-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- the tabs and the new look's parts (web 3.1.1; src/ui/look/) ----------
+   The game's home is five tabs (src/ui/look/shell.jsx): on a phone the top bar and the
+   game bar stay put and only the middle (.lk-host) scrolls; wide (src/ui/wide.js) one
+   bar at the top carries the tabs in an ink pill. PLAY shows the Park at rest behind
+   the Backyard card. The parts (src/ui/look/parts.jsx) are the canvas's: 3 px ink
+   lines, hard ink shadows, Londrina Solid in the outlined "pop" for titles. */
+
+.lk-shell {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+.lk-shell[data-shown="play"] {
+  background: #5fa43c;
+}
+.lk-shell[data-shown="pitches"] {
+  background: #9ecdec;
+}
+.lk-park {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lk-shell:not([data-shown="play"]) .lk-park {
+  visibility: hidden;
+}
+/* a phone: the Park lifted, so the King stands between the word and the card */
+.lk-shell:not(.lk-wide) .lk-park {
+  transform: translateY(-24%);
+}
+.lk-top,
+.lk-bottom {
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+.lk-top {
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+/* the middle: every tab's screen and the pages it opens stay inside it (contain:
+   paint makes it the frame of anything fixed inside too) */
+.lk-host {
+  --safe-top: 0px;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  contain: paint;
+}
+.lk-shell:not(.lk-wide) .lk-host {
+  --safe-bottom: 0px;
+}
+.lk-host > [hidden] {
+  display: none !important;
+}
+.lk-grow {
+  flex: 1;
+}
+
+/* before the script has drawn the tabs, Pick a pitch waits (public/js/opening.js) */
+.lk-first-play body.home #ui > .pick {
+  visibility: hidden;
+  animation: lk-show 0s 4s forwards;
+}
+@keyframes lk-show {
+  to {
+    visibility: visible;
+  }
+}
+
+/* the pop title */
+.lk-pop {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--paper);
+  text-shadow:
+    3px 0 var(--ink),
+    -3px 0 var(--ink),
+    0 3px var(--ink),
+    0 -3px var(--ink),
+    2px 2px var(--ink),
+    -2px -2px var(--ink),
+    2px -2px var(--ink),
+    -2px 2px var(--ink),
+    4px 5px 0 var(--ink);
+}
+
+/* buttons: marigold to go (one a screen), white otherwise */
+.lk-big {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 18px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.lk-big-go {
+  background: var(--marigold);
+}
+.lk-big-lg {
+  min-height: 56px;
+  font-size: 22px;
+}
+.lk-big-xl {
+  min-height: 60px;
+  font-size: 28px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.lk-big:active,
+.lk-round:active,
+.lk-chips:active,
+.lk-signin:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.lk-big[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.lk-round {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.lk-round-lg {
+  width: 48px;
+  height: 48px;
+}
+
+/* the card: one centered card over a dim, the close X at its top right */
+.lk-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(22, 19, 15, 0.45);
+  pointer-events: auto;
+}
+.lk-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.lk-wide .lk-card {
+  max-width: 440px;
+}
+.lk-close {
+  position: absolute;
+  top: -14px;
+  right: -12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.lk-card-title {
+  margin: 0;
+  padding-right: 24px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1.05;
+}
+.lk-card-sub {
+  margin: -4px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* the gift card (web 3.2; src/ui/look/gift.jsx, the gift screen canvas): a paper card
+   over the page dimmed with ink, a wood band in label type, the gift, LATER (quiet) and
+   the one go button */
+.lk-gift-scrim {
+  position: fixed;
+  z-index: var(--layer-confirm);
+  overflow-y: auto;
+}
+.lk-gift {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100% - 8px);
+  margin: auto;
+  overflow-y: auto;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+}
+.lk-gift-band {
+  margin: 0;
+  padding: 10px 20px;
+  border-bottom: var(--line) solid var(--ink);
+  background: var(--wood);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lk-gift-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 20px 20px;
+  text-align: center;
+}
+.lk-gift-several .lk-gift-body {
+  align-items: stretch;
+  padding-top: 20px;
+  text-align: left;
+}
+.lk-gift-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background: var(--baton);
+}
+.lk-gift-disc .lk-gift-chip {
+  width: 72px;
+  height: 72px;
+}
+.lk-gift-frame {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  padding: 8px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--baton);
+}
+.lk-gift-frame .lk-gift-still {
+  width: 246px;
+  max-width: 100%;
+  height: auto;
+}
+.lk-gift-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 1;
+}
+.lk-gift-plus {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 48px;
+  line-height: 1;
+}
+.lk-gift-plus-sm,
+.lk-gift-row-what {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.02;
+}
+.lk-gift-message {
+  max-width: 300px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.lk-gift-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.02;
+}
+.lk-gift-tier {
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--baton);
+  font-family: var(--jt-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lk-gift-balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--baton);
+}
+.lk-gift-label {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lk-gift-count {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+}
+.lk-gift-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-control);
+  background: #fff;
+}
+.lk-gift-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.lk-gift-row + .lk-gift-row {
+  border-top: 2px solid rgba(22, 19, 15, 0.2);
+}
+.lk-gift-thumb {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--baton);
+}
+.lk-gift-thumb-emote {
+  border-radius: var(--radius-control);
+}
+.lk-gift-thumb .lk-gift-chip {
+  width: 36px;
+  height: 36px;
+}
+.lk-gift-thumb .lk-gift-still {
+  width: 54px;
+  height: 41px;
+}
+.lk-gift-row-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lk-gift-row-note {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.lk-gift-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: stretch;
+  margin-top: 8px;
+}
+.lk-gift-later {
+  min-width: 88px;
+  min-height: var(--touch);
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.lk-gift-go {
+  flex: 1;
+  font-size: 20px;
+}
+
+/* the top bar (phone): the logo, your chips or SIGN IN, the gear */
+.lk-topbar,
+.lk-widebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.lk-logo {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+.lk-chips {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 12px 0 4px;
+  border: var(--line) solid var(--ink);
+  border-radius: 22px;
+  background: var(--wood);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+.lk-chips-wide {
+  height: 48px;
+  border-radius: 24px;
+  font-size: 24px;
+}
+.lk-signin {
+  flex: none;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+
+/* the game bar (phone): five tabs on ink, PLAY the King medallion in the middle */
+.lk-gamebar {
+  padding-top: 18px;
+}
+/* the room PLAY stands up in lies over the page, so no strip of sky shows between
+   the paper and the bar (web 3.1.12); only the ink and its tabs take a tap */
+.lk-shell:not(.lk-wide) .lk-bottom {
+  margin-top: -18px;
+  pointer-events: none;
+}
+.lk-shell:not(.lk-wide) .lk-gamebar-ink {
+  pointer-events: auto;
+}
+/* under the bar's rounded top corners, the paper of the page above, not the sky
+   behind the shell (web 3.1.20); the room PLAY stands up in stays clear */
+.lk-shell:not(.lk-wide):not([data-shown="play"]) .lk-bottom {
+  background: linear-gradient(transparent 18px, var(--paper) 18px);
+}
+/* a card open in a tab dims the bars with the page (web 3.1.20): the card's dim
+   stays inside the middle, so the top bar takes the same dim over it and the game
+   bar the same darkening, and neither takes a tap until the card closes */
+.lk-shell:has(
+    .lk-host
+      > :not([hidden])
+      :is(.lk-scrim, .scrim, .pick-more-scrim):not([hidden])
+  )
+  .lk-top::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(22, 19, 15, 0.45);
+}
+.lk-shell:has(
+    .lk-host
+      > :not([hidden])
+      :is(.lk-scrim, .scrim, .pick-more-scrim):not([hidden])
+  )
+  .lk-bottom {
+  filter: brightness(0.59);
+}
+.lk-shell:has(
+    .lk-host
+      > :not([hidden])
+      :is(.lk-scrim, .scrim, .pick-more-scrim):not([hidden])
+  )
+  .lk-gamebar-ink {
+  pointer-events: none;
+}
+/* a card over the whole game (the profile, signing in) keeps clear of the phone's
+   two bars, as a tab's own cards do: below the top bar's buttons (60 px) and above
+   the game bar's ink (92 px) with room for the card's shadow */
+body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
+  padding-top: calc(var(--safe-top) + 60px);
+  padding-bottom: calc(var(--safe-bottom) + 94px);
+}
+.lk-gamebar-ink {
+  display: grid;
+  grid-template-columns: repeat(var(--lk-tabs, 5), 1fr);
+  align-items: end;
+  box-sizing: border-box;
+  min-height: 86px;
+  padding: 0 calc(var(--safe-right) + 6px) calc(var(--safe-bottom) + 10px)
+    calc(var(--safe-left) + 6px);
+  border-radius: 18px 18px 0 0;
+  background: var(--ink);
+}
+.lk-gamebar[data-tabs="2"] .lk-gamebar-ink {
+  --lk-tabs: 2;
+}
+.lk-tab {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  cursor: pointer;
+}
+.lk-tab-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1;
+}
+.lk-tab.lk-on .lk-tab-plate {
+  width: 70px;
+  height: 74px;
+  margin-bottom: 4px;
+  border: 3px solid var(--paper);
+  background: var(--wood);
+  color: var(--ink);
+  font-size: 17px;
+  box-shadow: 0 4px 0 #000;
+}
+.lk-tab-word {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-tab-art,
+.lk-tab-face {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+.lk-tab.lk-on :is(.lk-tab-art, .lk-tab-face) {
+  width: 44px;
+  height: 44px;
+}
+.lk-tab-face,
+.lk-wtab .lk-tab-face {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.lk-tab-play .lk-tab-plate,
+.lk-tab-play.lk-on .lk-tab-plate {
+  width: 76px;
+  height: 76px;
+  margin-bottom: 6px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 4px 0 #000;
+}
+.lk-tab-play.lk-on .lk-tab-plate {
+  box-shadow:
+    0 0 0 4px var(--marigold),
+    0 5px 0 4px #000;
+}
+.lk-tab-king {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+}
+.lk-tab:focus-visible .lk-tab-plate,
+.lk-wtab:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* the wide bar: the logo, the tabs in an ink pill, the chips, the gear */
+.lk-widebar {
+  gap: 14px;
+  padding: 10px calc(var(--safe-right) + 20px) 10px
+    calc(var(--safe-left) + 20px);
+}
+.lk-wide-side {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 14px;
+}
+.lk-wide-end {
+  justify-content: flex-end;
+}
+.lk-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0 8px;
+  border-radius: 32px;
+  background: var(--ink);
+  box-shadow: 0 4px 0 #000;
+}
+.lk-wtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 50px;
+  padding: 0 16px 0 8px;
+  border: 3px solid transparent;
+  border-radius: 25px;
+  background: transparent;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lk-wtab-play {
+  padding: 0 18px 0 4px;
+}
+.lk-wtab.lk-on {
+  border-color: var(--paper);
+  background: var(--wood);
+  color: var(--ink);
+}
+.lk-wtab > span {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lk-wtab .lk-tab-art,
+.lk-wtab .lk-tab-face {
+  width: 36px;
+  height: 36px;
+}
+.lk-wtab .lk-tab-king {
+  width: 44px;
+  height: 44px;
+}
+.lk-wtab .lk-pitch-art {
+  width: 24px;
+  height: 36px;
+}
+
+/* PLAY: the Park behind, a word from the King, the Backyard card and three ways more */
+.lk-play-host {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lk-play {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 12px calc(var(--safe-right) + 16px) 16px
+    calc(var(--safe-left) + 16px);
+}
+.lk-bubble {
+  position: relative;
+  align-self: center;
+  margin: 6vh 0 0;
+  padding: 10px 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 16px;
+  height: 16px;
+  border: solid var(--ink);
+  border-width: 0 var(--line) var(--line) 0;
+  background: var(--paper);
+  transform: translateX(-50%) rotate(45deg);
+}
+.lk-play-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(480px, 100%);
+  margin: auto auto 0;
+  padding-top: 24px;
+}
+.lk-backyard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.lk-backyard-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lk-backyard-bot {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.lk-backyard-words {
+  flex: 1;
+  min-width: 0;
+}
+.lk-backyard-words h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1;
+}
+.lk-backyard-words p {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.lk-change {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.lk-backyard .lk-big-xl {
+  border-radius: var(--radius-control);
+}
+.lk-chipline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.lk-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.lk-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.lk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 10px 6px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-tile b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  line-height: 1.05;
+}
+.lk-tile-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lk-tile-line {
+  display: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lk-tile-icon {
+  flex: none;
+}
+/* wide: the hello as a pop title at the top left, the Backyard card at the bottom
+   left, the three ways in a column at the bottom right */
+.lk-wide .lk-play {
+  position: relative;
+  display: block;
+  padding: 0;
+}
+.lk-wide .lk-play > .lk-pop {
+  position: absolute;
+  top: 28px;
+  left: calc(var(--safe-left) + 40px);
+  right: 40px;
+}
+.lk-wide .lk-play-main {
+  position: absolute;
+  left: calc(var(--safe-left) + 40px);
+  right: calc(var(--safe-right) + 40px);
+  bottom: calc(var(--safe-bottom) + 40px);
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: auto;
+  margin: 0;
+  padding: 0;
+}
+.lk-wide .lk-backyard {
+  width: 420px;
+  padding: 18px;
+  border-radius: 14px;
+}
+.lk-wide .lk-backyard .lk-big-xl {
+  min-height: 72px;
+  font-size: 34px;
+}
+.lk-wide .lk-tiles {
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+}
+.lk-wide .lk-tile {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  text-align: left;
+  background: #fff;
+}
+.lk-wide .lk-tile-line {
+  display: block;
+}
+
+/* Pitches: Pick a pitch in the middle, its title on the sky over the paper's top */
+.lk-host .pick {
+  padding: 0 calc(var(--safe-right) + 18px) calc(var(--safe-bottom) + 14px)
+    calc(var(--safe-left) + 18px);
+  background: var(--paper);
+}
+.lk-host .pick-head {
+  position: relative;
+  box-sizing: border-box;
+  width: auto;
+  margin: 0 calc(-18px - var(--safe-right)) 0 calc(-18px - var(--safe-left));
+  padding: 6px 16px 32px;
+  background: #9ecdec;
+}
+.lk-host .pick-head::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16px;
+  border-top: var(--line) solid var(--ink);
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+}
+.lk-host .pick-title {
+  width: min(680px, 100%);
+  margin-inline: auto;
+  color: var(--paper);
+  font-size: 44px;
+  text-shadow:
+    3px 0 var(--ink),
+    -3px 0 var(--ink),
+    0 3px var(--ink),
+    0 -3px var(--ink),
+    2px 2px var(--ink),
+    -2px -2px var(--ink),
+    2px -2px var(--ink),
+    -2px 2px var(--ink),
+    4px 5px 0 var(--ink);
+}
+
+/* ---------- the tabs' pages (web 3.1.2; src/ui/look/page.jsx and the tabs) ----------
+   The canvas's GLocker, GBadges, GYou and GSettings boards and their wide WLocker,
+   WBadges and WYou. A phone: the title on the sky, the paper under it with its top
+   corners rounded over the sky, and only the paper scrolls. Wide: one paper panel that
+   hangs under the bar, the title inside it. Rows are white with a 2 px line; a card
+   that asks something is the centered .lk-card. */
+.lk-shell:is(
+  [data-shown="you"],
+  [data-shown="badges"],
+  [data-shown="locker"],
+  [data-page="settings"]
+) {
+  background: #9ecdec;
+}
+.lk-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+}
+.lk-screen-over {
+  z-index: 3;
+}
+.lk-page {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #9ecdec;
+}
+.lk-page-paper {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.lk-page-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px calc(var(--safe-right) + 16px) 14px calc(var(--safe-left) + 16px);
+}
+.lk-page-head .lk-pop {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lk-page-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 16px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 24px)
+    calc(var(--safe-left) + 16px);
+  overflow-y: auto;
+  /* What pops out of an emote's bubble in the grid's last column (.emote-art draws
+     the art 1.15 times its tile) reaches past the page's edge: clip it there rather
+     than let the page scroll sideways (3.2 QA, 2026-12-18: the Locker at 844 and
+     1024 px wide). */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  border-top: var(--line) solid var(--ink);
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+}
+.lk-page-main > * {
+  flex: none;
+}
+.lk-wide .lk-page {
+  background: transparent;
+}
+.lk-wide .lk-page-paper {
+  position: absolute;
+  top: 12px;
+  left: calc(var(--safe-left) + 20px);
+  right: calc(var(--safe-right) + 20px);
+  bottom: 0;
+  display: block;
+  box-sizing: border-box;
+  padding: 22px 26px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: var(--line) solid var(--ink);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--paper);
+}
+.lk-wide .lk-page-head {
+  padding: 0 0 18px;
+}
+.lk-wide .lk-page-main {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* the pieces every page uses */
+.lk-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lk-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lk-h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 26px;
+  line-height: 1.05;
+}
+.lk-muted {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.lk-help {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lk-said {
+  margin: 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+.lk-said:empty {
+  display: none;
+}
+.lk-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.lk-panel p {
+  margin: 0;
+}
+.lk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lk-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 66px;
+  padding: 10px 12px 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lk-row-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lk-row-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+}
+.lk-row-line {
+  overflow: hidden;
+  font-size: 14px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lk-chevron {
+  flex: none;
+}
+.lk-art {
+  display: inline-flex;
+  flex: none;
+}
+.lk-bar {
+  display: block;
+  height: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+}
+.lk-bar-fill {
+  display: block;
+  height: 100%;
+  background: #4f9a3b;
+}
+
+/* You: the face, name, tag and city on the sky; the numbers, the badges' strip, the
+   rows, EDIT and SHARE on the paper */
+.lk-you-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lk-you-face img {
+  width: 88px;
+  height: 88px;
+  box-sizing: border-box;
+  border: var(--line) solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-you-who {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.lk-you-tagline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.lk-you-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.lk-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.lk-stat-n {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+}
+.lk-stat-word {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lk-you-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--wood);
+  color: var(--ink);
+  cursor: pointer;
+}
+.lk-you-coins {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.lk-you-coins .lk-coin:nth-child(n + 5) {
+  display: none;
+}
+.lk-you-strip-word {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.lk-you-acts,
+.lk-set-acts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lk-wide .lk-you .lk-page-paper {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  align-content: start;
+  column-gap: 32px;
+  row-gap: 16px;
+}
+.lk-wide .lk-you .lk-page-main {
+  display: contents;
+}
+.lk-wide .lk-you :is(.lk-page-head, .lk-you-stats, .lk-you-acts, .lk-you-make) {
+  grid-column: 1;
+}
+.lk-wide .lk-you :is(.lk-you-strip, .lk-you-rows, .lk-said) {
+  grid-column: 2;
+}
+.lk-wide .lk-you .lk-page-head {
+  grid-row: 1 / span 2;
+  padding: 0;
+}
+.lk-wide .lk-you .lk-you-strip {
+  grid-row: 1;
+}
+.lk-wide .lk-you .lk-you-rows {
+  grid-row: 2 / span 3;
+}
+.lk-wide .lk-you-head {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.lk-wide .lk-you-face img {
+  width: 128px;
+  height: 128px;
+}
+.lk-wide .lk-you-coins .lk-coin:nth-child(n + 5) {
+  display: inline-flex;
+}
+
+/* Settings: white sections of rows, each its label, its value and a chevron */
+.lk-set {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(640px, 100%);
+  margin-inline: auto;
+}
+.lk-set-sec {
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.lk-set-head {
+  margin: 0;
+  padding: 12px 14px 2px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  text-transform: uppercase;
+}
+.lk-set-rows {
+  display: flex;
+  flex-direction: column;
+}
+.lk-set-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-top: 2px solid var(--wood);
+  background: none;
+  color: var(--ink);
+  font: 600 16px var(--jt-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.lk-set-rows > .lk-set-row:first-child {
+  border-top: 0;
+}
+/* Private sign-in methods, including a long Hide My Email address. */
+.lk-recovery {
+  display: grid;
+  gap: 12px;
+  max-height: min(68dvh, 550px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 6px 6px 7px;
+}
+.lk-recovery p {
+  margin: 0;
+  line-height: 1.4;
+}
+.lk-recovery-mail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 12px 10px;
+  border: var(--line) solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  user-select: text;
+}
+.lk-recovery-mail span {
+  grid-column: 1/-1;
+}
+.lk-recovery-copy {
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 10px 6px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  font: 700 16px var(--jt-font-body);
+  text-decoration: underline;
+}
+.lk-recovery label {
+  font-weight: 700;
+}
+.lk-recovery input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 6px;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  padding: 12px;
+  font: 600 16px var(--jt-font-body);
+  color: var(--ink);
+  background: white;
+  user-select: text;
+}
+.lk-set-static {
+  cursor: default;
+}
+.lk-set-label {
+  flex: 1;
+  min-width: 0;
+}
+.lk-set-value {
+  overflow: hidden;
+  font-weight: 700;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* a row locked for now (the Throw row while a match on a pitch runs): its reason in
+   place of the chevron, and no press */
+.lk-set-row:disabled {
+  cursor: default;
+}
+.lk-set-locked {
+  flex: none;
+  max-width: 45%;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: right;
+}
+/* MENU's Throw bar while locked: shown as it stands, dimmed, nothing picks */
+.seg[aria-disabled="true"] > .seg-btn {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.lk-set-guest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+.lk-set-guest-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+.lk-set-note {
+  margin: 0;
+  padding: 0 14px 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lk-set-delete {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: #a8321e;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.lk-set-version {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+/* a choice's card: one big button a choice, the picked one ink */
+.lk-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lk-choice {
+  min-height: 52px;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 21px;
+  cursor: pointer;
+}
+.lk-choice[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Badges: "9 of 24" beside the title, the Next card, then the grid */
+.lk-badges-count {
+  flex: none;
+  font-size: 26px;
+}
+.lk-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-next-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.lk-next-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+}
+.lk-next-way {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lk-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lk-badge-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: center;
+  cursor: pointer;
+}
+.lk-badge-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 17px;
+  line-height: 1.1;
+}
+.lk-badge-line {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lk-badge-grid .coin-not-yet {
+  outline: 0;
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.lk-wide .lk-next {
+  max-width: 420px;
+}
+.lk-wide .lk-badge-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.lk-wide .lk-badge-btn {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 12px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.lk-wide .lk-badge-not-yet .lk-badge-btn {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+/* Locker: the chips card, your emotes with the favorites starred, New in the shop */
+.lk-chips-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: 14px;
+  background: var(--wood);
+}
+.lk-chips-art {
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+.lk-chips-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lk-chips-n {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 40px;
+  line-height: 1;
+}
+.lk-chips-line {
+  font-weight: 700;
+  font-size: 15px;
+}
+.lk-locker-day .chips-balance {
+  display: none;
+}
+.lk-locker-day .you-section {
+  align-items: stretch;
+  margin: 0;
+  text-align: left;
+}
+.lk-locker-day .you-section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+/* a phone: one column, the chips first and the day's chips after the emotes */
+.lk-shell:not(.lk-wide) .lk-locker :is(.lk-locker-side, .lk-locker-main) {
+  display: contents;
+}
+.lk-shell:not(.lk-wide) .lk-locker .lk-locker-day {
+  order: 2;
+}
+.lk-shell:not(.lk-wide) .lk-locker .lk-locker-side > .lk-big {
+  display: none;
+}
+.lk-emote-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.lk-emote {
+  position: relative;
+  padding: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.lk-emote-fav {
+  border-width: var(--line);
+  padding: 5px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-star {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink);
+}
+/* the Shop (web 3.1.6, src/ui/look/shop.jsx): the emote is the picture, large on its
+   bubble on the grass, its name and price short beneath; three a row on a phone,
+   wider tiles filling the row on a wide screen. A tap opens its card. */
+.lk-locker-host {
+  display: contents;
+}
+.lk-shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.lk-shop-tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.lk-shop-tile:active {
+  transform: translate(1px, 2px);
+}
+.lk-shop-tile:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+.lk-shop-art {
+  display: block;
+  overflow: hidden;
+  padding: 4px 4px 2px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--grass);
+}
+/* the bubble larger than in the other lists, nearly the tile's width, and no name
+   under it: a tap opens the card that plays it (Jamie, web 3.1.12: "make the emotes
+   bigger, let the user tap on them to experience them. The names can be removed");
+   what pops out of it is clipped at the tile's edge */
+.lk-shop-art .emote-art {
+  --emote-k: 1.6;
+  margin-top: 10%;
+}
+.lk-shop-tile .emote-price,
+.lk-shop-card-foot .emote-price {
+  margin: 0;
+  padding: 6px 6px 7px;
+  background: none;
+  color: var(--ink);
+  font: 800 15px/1.1 var(--jt-font-body);
+}
+.lk-shop-tile[data-short] .emote-price {
+  color: var(--muted);
+}
+.lk-shop-tile[data-short] .emote-chip {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .lk-shop-tile:hover {
+    box-shadow: 3px 3px 0 var(--ink);
+    transform: translate(-1px, -1px);
+  }
+}
+/* the emote's card: the emote played large on the grass, its name and REPLAY, the
+   price and BUY (or Owned, or the chips still to earn) */
+.lk-shop-stage {
+  overflow: hidden;
+  padding: 4px 16px 0;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--grass);
+}
+.lk-shop-stage .emote-art {
+  /* smaller on a short screen (a phone on its side), so the card fits */
+  max-width: min(360px, calc(40dvh * 164 / 124));
+  margin: 0 auto;
+}
+/* a card taller than the page still scrolls to its close and BUY (as the lobby's) */
+.lk-locker .lk-scrim {
+  overflow-y: auto;
+  align-items: safe center;
+}
+.lk-shop-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lk-shop-card-head .lk-card-title {
+  flex: 1;
+  min-width: 0;
+  padding-right: 0;
+  overflow-wrap: anywhere;
+}
+.lk-shop-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+}
+.lk-shop-card-foot .emote-price {
+  gap: 6px;
+  padding: 0;
+  font: 900 28px/1 var(--display);
+}
+.lk-shop-card-foot .emote-chip {
+  width: 26px;
+  height: 26px;
+}
+.lk-shop-owned,
+.lk-shop-short {
+  font-weight: 800;
+  font-size: 17px;
+}
+.lk-shop-owned {
+  padding: 6px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--marigold);
+}
+.lk-shop-short {
+  color: var(--muted);
+}
+/* a purchase (web 3.1.25): the chips fly up off the price, the emote pops, Yours!
+   pops in its place, and the way back to the Locker bumps when the emote lands there */
+.lk-shop-paid {
+  position: relative;
+  display: inline-flex;
+}
+.lk-chip-burst {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  pointer-events: none;
+}
+.lk-chip-fly {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+  animation: chip-fly 760ms cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+.lk-chip-fly-0 {
+  --x: -26px;
+  --y: -70px;
+  animation-delay: 0ms;
+}
+.lk-chip-fly-1 {
+  --x: 8px;
+  --y: -92px;
+  animation-delay: 70ms;
+}
+.lk-chip-fly-2 {
+  --x: 38px;
+  --y: -64px;
+  animation-delay: 140ms;
+}
+.lk-chip-fly-3 {
+  --x: -6px;
+  --y: -110px;
+  animation-delay: 210ms;
+}
+.lk-chip-fly-4 {
+  --x: 56px;
+  --y: -96px;
+  animation-delay: 280ms;
+}
+.lk-chip-fly-5 {
+  --x: 22px;
+  --y: -122px;
+  animation-delay: 350ms;
+}
+@keyframes chip-fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(200deg) scale(0.6);
+  }
+}
+.lk-shop-stage.got .emote-art {
+  animation: moment-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.lk-shop-got {
+  animation: moment-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.moment-bump {
+  animation: moment-tick 360ms ease-in-out;
+}
+/* bought on this page: NEW on the tile, which pops in */
+.lk-emote-new {
+  animation: moment-pop 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.lk-new {
+  position: absolute;
+  top: -9px;
+  left: -6px;
+  padding: 1px 6px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--marigold);
+  font: 900 11px/1.3 var(--display);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-chip-burst {
+    display: none;
+  }
+  .lk-shop-stage.got .emote-art,
+  .lk-shop-got,
+  .moment-bump,
+  .lk-emote-new {
+    animation: none;
+  }
+}
+.lk-help > svg {
+  vertical-align: -2px;
+}
+.lk-market {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.lk-wide .lk-locker:not(.lk-locker-shop) .lk-page-head .lk-big {
+  display: none;
+}
+.lk-wide .lk-locker:not(.lk-locker-shop) .lk-page-main {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+.lk-wide .lk-locker-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.lk-wide .lk-locker-side .lk-chips-card {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lk-wide .lk-locker-side .lk-chips-art {
+  width: 72px;
+  height: 72px;
+}
+.lk-wide .lk-locker-side .lk-chips-n {
+  font-size: 48px;
+}
+.lk-wide .lk-locker-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.lk-wide .lk-emote-grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.lk-wide .lk-shop-grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 16px;
+}
+.lk-wide .lk-card[data-test="emote-buy"] {
+  max-width: 480px;
+}
+
+/* Pitches: NEW PITCH on the sky beside the title; the field; All / Playing / Yours as
+   one segmented bar and MORE, whose card holds the other filters; white rows */
+.lk-host .pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.lk-host .pick-title {
+  width: auto;
+  margin: 0;
+}
+.lk-host .pick-new {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-host .pick-filters {
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: 0;
+  overflow: visible;
+  border-bottom: 0;
+}
+.lk-host .pick-seg {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.lk-host .pick-seg .pick-filter {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 17px;
+}
+.lk-host .pick-seg .pick-filter + .pick-filter {
+  border-left: var(--line) solid var(--ink);
+}
+.lk-host :is(.pick-seg, .pick-filters) .pick-filter[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lk-host .pick-filter-more {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  min-height: 48px;
+  border: var(--line) solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.pick-more-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sheet);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(22, 19, 15, 0.45);
+}
+.pick-more-scrim[hidden] {
+  display: none;
+}
+.pick-more-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  padding: 16px;
+  border: var(--line) solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.lk-wide .pick-more-card {
+  max-width: 440px;
+}
+.pick-more-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick-more-list .pick-filter {
+  min-height: 44px;
+  border-width: var(--line);
+  background: #fff;
+}
+.lk-host .pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lk-host .pick-row {
+  box-sizing: border-box;
+  min-height: 66px;
+  padding: 8px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+}
+.lk-host .pick-row-main .pick-pic {
+  width: 48px;
+  height: 48px;
+}
+.lk-host .pick-row-line {
+  color: var(--muted);
+}
+.lk-host .pick-act:not(.pick-chevron) {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--wood);
+  font-size: 16px;
+  text-decoration: none;
+}
+.lk-wide .lk-host .pick {
+  top: 12px;
+  left: calc(var(--safe-left) + 20px);
+  right: calc(var(--safe-right) + 20px);
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-rows: min-content;
+  align-content: start;
+  gap: 14px 16px;
+  padding: 22px 26px 24px;
+  border: var(--line) solid var(--ink);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+.lk-wide .lk-host .pick > * {
+  grid-column: 1 / -1;
+  width: auto;
+  margin-inline: 0;
+}
+.lk-wide .lk-host .pick > .pick-find-row {
+  grid-column: 1;
+}
+.lk-wide .lk-host .pick > .pick-filters {
+  grid-column: 2;
+  width: 360px;
+}
+.lk-wide .lk-host .pick-head {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.lk-wide .lk-host .pick-head::after {
+  display: none;
+}
+.lk-wide .lk-host .pick-new {
+  min-height: 52px;
+  background: var(--marigold);
+  font-size: 22px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+/* a wide screen's Pitches: a grid of cards that reflows with the window (Jamie,
+   2026-12-20: "a grid of cards with more display per pitch"), each the scene's picture,
+   the badge over it while someone is on, the name, the line, the facts and the word */
+.lk-wide .lk-host .pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.lk-wide .lk-host .pick-row {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 10px 10px 6px;
+  border-width: var(--line);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.lk-wide .lk-host .pick-row-main {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+.lk-wide .lk-host .pick-row-main .pick-pic {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  border-radius: 8px;
+}
+.lk-wide .lk-host .pick-row-text {
+  gap: 4px;
+}
+.lk-wide .lk-host .pick-row-name {
+  font-size: 22px;
+}
+.lk-wide .lk-host .pick-row-line {
+  color: var(--ink);
+}
+.lk-wide .lk-host .pick-row-facts {
+  display: block;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.lk-wide .lk-host .pick-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  text-transform: uppercase;
+}
+.lk-wide .lk-host .pick-badge-live {
+  background: var(--marigold);
+}
+.lk-wide .lk-host .pick-badge-live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8321e;
+}
+.lk-wide .lk-host .pick-row > .pick-act {
+  align-self: flex-end;
+}

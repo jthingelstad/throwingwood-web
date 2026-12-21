@@ -1,0 +1,5 @@
+/* A game page's one stylesheet (tools/build.mjs): the shared tokens, the site's, then
+   the game's. */
+@import "../../../public/shared/tokens.css";
+@import "../site.css";
+@import "../game.css";

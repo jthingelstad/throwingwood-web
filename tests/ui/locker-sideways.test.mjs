@@ -1,17 +1,14 @@
 // A tab's page scrolls up and down only (3.2 QA, 2026-12-18): in the Locker the art
 // that pops out of an emote's bubble (.emote-art draws it 1.15 times its tile) reached
 // past the page's right edge in the grid's last column, and on a phone on its side or a
-// 1024 px laptop the page scrolled sideways. This reads public/game.css: the tab page's
+// 1024 px laptop the page scrolled sideways. This reads the game's stylesheet (src/styles/game.css): the tab page's
 // scroller clips what reaches past it, and the emote art is still drawn larger than
 // its tile (the reason for the clip).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { styleSource } from "../../tools/styles.mjs";
 
-const css = readFileSync(
-  new URL("../../public/game.css", import.meta.url),
-  "utf8",
-).replace(/\/\*[\s\S]*?\*\//g, "");
+const css = styleSource("game").replace(/\/\*[\s\S]*?\*\//g, "");
 
 // the declarations of every top-level rule whose selector list is exactly `selector`
 function rules(selector) {

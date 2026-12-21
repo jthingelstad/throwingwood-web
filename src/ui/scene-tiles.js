@@ -375,7 +375,7 @@ export function openScenePicker(
       opener.focus({ preventScroll: true });
   }
   // Escape closes the picker alone, wherever the focus is, while it is the top
-  // layer (a sheet or card under it never sees it: public/game.css's one order)
+  // layer (a sheet or card under it never sees it: src/styles/game/base.css's one order)
   const onKey = (e) => {
     if (e.key !== "Escape") return;
     const tops = [...document.querySelectorAll(".scrim:not([hidden])")];

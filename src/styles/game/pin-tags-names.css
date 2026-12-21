@@ -1,0 +1,510 @@
+/* ---------- the PIN (src/ui/pin.js; 2.1.2, the Pin board) ---------- */
+
+/* arriving at a pitch with a PIN: over the page until the right PIN is taken */
+.pin-scrim {
+  z-index: var(--layer-sheet);
+}
+.pin-card {
+  max-width: 440px;
+}
+.card .pin-label {
+  margin: 4px 0 -6px;
+}
+.pin-has {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pin-lock {
+  flex: none;
+  vertical-align: -2px;
+}
+.pin-boxes {
+  display: flex;
+  width: fit-content;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0;
+  border-radius: 8px;
+}
+.pin-boxes:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.pin-boxes.shake {
+  animation: pin-shake 0.4s ease-in-out;
+}
+@keyframes pin-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin-boxes.shake {
+    animation: none;
+  }
+}
+.pin-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 58px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+}
+.pin-box.on {
+  box-shadow: inset 0 -4px 0 var(--accent);
+}
+.card p.pin-said {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.pin-key {
+  height: 56px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.pin-key[data-key="back"] {
+  font-size: 16px;
+}
+.pin-key:active {
+  background: var(--hairline);
+}
+.pin-card .btn.go:disabled {
+  opacity: 0.55;
+}
+/* a computer has a keyboard: the pad only on a touchscreen */
+@media (pointer: fine) {
+  .pin-pad {
+    display: none;
+  }
+}
+/* the PIN on the card that makes a pitch (src/ui/make-pitch.js) */
+.make-pitch .pin-optional {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* the lobby's PIN row, read only: No PIN in the row's plain type, or the dots and
+   SHOW */
+.pitch-pin .pin-value {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  letter-spacing: 4px;
+}
+.pitch-pin .pin-value.pin-none {
+  font-family: inherit;
+  font-weight: 700;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.pin-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 180px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  /* the scene's field, as the city search: white on a dark scene hid the digits */
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  letter-spacing: 6px;
+}
+.find-pin {
+  white-space: nowrap;
+}
+.find-pin .pin-lock {
+  margin-right: 3px;
+}
+/* Your pitches (3.0): the name opens the pitch's card; YOURS marks the ones you made */
+.find-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tag.find-mine {
+  margin-left: 6px;
+}
+/* a pitch's card (3.0): the player profile's sheet, with the pitch's scene for a king */
+.pitch-card .player-who .scene-thumb {
+  flex: none;
+  width: 96px;
+  height: 56px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+.pitch-card-said,
+.pitch-card-faded {
+  margin: 0;
+  font-size: 15px;
+}
+.pitch-card-pin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.pitch-card-digits {
+  font-size: 24px;
+  letter-spacing: 0.12em;
+}
+.pitch-card-section,
+.pitch-card-yours {
+  margin: 0;
+  padding: 0 18px;
+}
+.pitch-card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pitch-card-section .player-king {
+  flex: none;
+}
+.pitch-card-foot {
+  gap: 10px;
+  padding: 0 18px;
+}
+.pitch-card-foot > .btn.go {
+  margin-left: auto;
+}
+.account-pitches,
+.player-pitches {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ---------- tags (3.0, src/ui/tag-line.js, src/ui/tag-page.js, src/ui/find-tag.js) ---------- */
+
+/* a tag, small and quiet under its name, with COPY */
+.tag-line {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.tag-text {
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.tag-copy {
+  padding: 1px 6px;
+  border: 2px solid var(--hairline);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.tag-copy:hover,
+.tag-copy:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.tag-copy[data-copied] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+/* the tag's page: the profile's sheet, standing in the middle of the page */
+.scrim > .tag-page {
+  margin: auto;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.account-scrim,
+.tag-scrim {
+  z-index: var(--layer-sheet);
+}
+.tag-scrim[hidden] {
+  display: none;
+}
+.tag-page .pitch-card-said {
+  margin: 0;
+  font-weight: 700;
+}
+.tag-page-section {
+  padding: 0 18px;
+}
+.tag-page .player-foot {
+  gap: 10px;
+  padding: 0 18px;
+}
+.tag-page .player-foot .btn.go {
+  margin-left: auto;
+}
+.tag-row-words {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 1px;
+  min-width: 0;
+}
+
+/* Find by tag: on the home's Play online card, and on the tag page */
+.home-find-tag[hidden] {
+  display: none;
+}
+.find-tag {
+  display: grid;
+  gap: 4px;
+}
+.find-tag-row {
+  display: flex;
+  gap: 8px;
+}
+.find-tag-row .find-tag-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+  text-transform: uppercase;
+}
+.find-tag-row .btn {
+  flex: none;
+}
+.find-tag-said {
+  margin: 0;
+  font-size: 14px;
+}
+.find-tag-said:empty {
+  display: none;
+}
+/* ---------- a typed name (3.0, src/ui/typed-name.js): the box, what the engine says
+   of it as it is typed, and the api's suggestions as chips. It spans the option's
+   whole width, as the name row does. ---------- */
+.opt > .typed-name,
+.make-pitch-name-row > .typed-name {
+  flex: 1 0 100%;
+}
+.make-pitch-name-row:has(> .typed-name:not([hidden])) {
+  flex-wrap: wrap;
+}
+.typed-name {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.typed-name-input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  /* the scene's field, as the PIN and the city search */
+  background: var(--field);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 20px;
+}
+.typed-name-said {
+  margin: 0;
+}
+.typed-name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.typed-name-chips[hidden] {
+  display: none;
+}
+.typed-name-try {
+  font-weight: 700;
+}
+.typed-name[hidden] {
+  display: none;
+}
+
+/* A picture beside a name where a player acts (3.0, src/ui/art.js faceImg): a card's
+   avatar, a bot's (its level's ring), or a guest's grey mark. */
+.face {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.face.guest-face {
+  filter: grayscale(1) opacity(0.55);
+}
+.rail-face,
+.status-face {
+  display: inline-flex;
+  vertical-align: middle;
+}
+.rail-face[hidden],
+.status-face[hidden] {
+  display: none;
+}
+
+.seat-head > .face {
+  margin-right: 4px;
+}
+.winner-faces {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 2px 0 6px;
+}
+.winner-faces .face {
+  margin: 0;
+}
+.rail-name:has(> .rail-face:not([hidden])) {
+  display: flex;
+  align-items: center;
+}
+
+/* Share a pitch (src/ui/share-pitch.js, the Join board's "The owner shares") */
+.share-scrim {
+  z-index: var(--layer-sheet);
+}
+.card.share-pitch {
+  display: grid;
+  gap: 14px;
+  width: min(440px, 100%);
+}
+.card.share-pitch > * {
+  margin: 0;
+}
+.share-pitch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.share-pitch-head h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.share-pitch-message {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 15px;
+}
+.share-pitch-link {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.share-pitch-skip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 17px;
+  cursor: pointer;
+}
+.share-pitch-skip input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.card p.share-pitch-note,
+.card p.share-pitch-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+.card p.share-pitch-status:empty {
+  display: none;
+}
+
+/* A dead link (src/ui/gone-pitch.js, the Join board's "A dead link") */
+.card.gone-card {
+  display: grid;
+  gap: 12px;
+  width: min(440px, 100%);
+}
+.card.gone-card > * {
+  margin: 0;
+}
+.gone-pic {
+  height: 148px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  opacity: 0.45;
+  background: linear-gradient(#9fd3ea 0 45%, #4f9a3b 45%);
+}
+.gone-pic[data-scene="beach"] {
+  background: linear-gradient(#9fd3ea 0 45%, #e9cf8f 45%);
+}
+.gone-pic[data-scene="night"] {
+  background: linear-gradient(#1d2540 0 45%, #2f5a2a 45%);
+}
+.gone-pic[data-scene="snow"] {
+  background: linear-gradient(#cfe3f0 0 45%, #ffffff 45%);
+}
+.gone-pic[data-scene="mars"] {
+  background: linear-gradient(#e8b48a 0 45%, #c0643c 45%);
+}
+.gone-pic[data-scene="neon"] {
+  background: linear-gradient(#120a2a 0 45%, #1b1550 45%);
+}
+.gone-pic[data-scene="court"] {
+  background: linear-gradient(#9fd3ea 0 45%, #2f7f74 45%);
+}
+.card .gone-card h2,
+.gone-card h2 {
+  font-size: 28px;
+}
+.card p.gone-why {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.gone-list .pick-row-main {
+  flex: 1;
+}
+.btn.gone-pick {
+  box-shadow: none;
+}
+.card p.gone-status:empty {
+  display: none;
+}

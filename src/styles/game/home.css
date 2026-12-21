@@ -1,0 +1,2012 @@
+/* ---------- the game's home: Pick a pitch (play.throwingwood.com/; 3.0 polish) ----------
+   src/site/landing.mjs homeScreen draws it, src/ui/pick-pitch.js fills the list. One
+   paper column: the title with your face, the one field with NEW PITCH and the gear, the filters as
+   one scrolling row, the Backyard first, then the api's pitches, SHOW 20 MORE, and at
+   the foot YOUR GAMES and the version. No match plays behind it; only the screen and
+   the sheets it opens show in #ui. A shadow only on the go button and on sheets. */
+
+body.home {
+  background: var(--paper);
+}
+body.home #pitch {
+  display: none;
+}
+body.home
+  #ui
+  > :not(
+    .pick,
+    .lk-shell,
+    .pad-check,
+    .account-scrim,
+    .name-scrim,
+    .join-scrim,
+    .pitch-card-scrim,
+    .player-scrim,
+    .scene-scrim,
+    .lk-gift-host
+  ) {
+  display: none !important;
+}
+.pick {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 18px) calc(var(--safe-right) + 18px)
+    calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 18px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  background: var(--paper);
+  color: var(--ink);
+}
+.pick > * {
+  flex: none;
+  width: min(680px, 100%);
+  margin-inline: auto;
+}
+/* row 1: the title, and your face and whole name (or Sign in) alone at the right, with
+   no box (web 3.0.14; Jamie, 2026-12-11). The title keeps one line; the name takes
+   the room left and an ellipsis only when it runs out */
+.pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pick-title {
+  flex: none;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pick .btn {
+  box-shadow: none;
+}
+.pick .btn.go {
+  box-shadow: var(--shadow-sm);
+}
+.pick-account {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.pick-account .home-account-card,
+.pick-account .home-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--jt-font-body);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pick-account .home-signin {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.home-account-king {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+}
+.home-account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* a narrow phone (375 to 400): the title a little smaller so it stays one line */
+@media (max-width: 400px) {
+  .pick-title {
+    font-size: 26px;
+  }
+}
+/* signed in with no profile yet: MAKE YOUR PROFILE, PROFILE on a phone */
+.home-make-short {
+  display: none;
+}
+@media (max-width: 599px) {
+  .home-make-long {
+    display: none;
+  }
+  .home-make-short {
+    display: inline;
+  }
+}
+/* row 2: the field, NEW PITCH (the head's one button) and the gear, a plain icon with
+   a 44 px target */
+.pick-find-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pick-find-row .pick-find {
+  flex: 1;
+  min-width: 0;
+}
+.pick-new {
+  flex: none;
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.pick-gear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  border-radius: 6px;
+}
+.pick-gear[hidden] {
+  display: none;
+}
+/* the one field: a name, a #tag or a code */
+.pick-find {
+  margin: 0 auto;
+  container-type: inline-size;
+}
+.pick-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+}
+.pick-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 17px var(--jt-font-body);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pick-field:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.pick-field input::-webkit-search-cancel-button {
+  display: none;
+}
+/* a narrow field (a phone, beside NEW PITCH and the gear) drops the magnifier so
+   "Name, #tag or code" fits whole, as the iPhone does (web 3.0.16) */
+@container (max-width: 220px) {
+  .pick-field > svg {
+    display: none;
+  }
+}
+/* the filters: one row of pills that scrolls, the pressed one filled ink */
+.pick-filters {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 3px solid var(--ink);
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.pick-filters::-webkit-scrollbar {
+  display: none;
+}
+.pick-filter {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 15px var(--jt-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pick-filter[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pick.pick-offline :is(.pick-find, .pick-filters) {
+  opacity: 0.45;
+}
+/* By scene: the nine as a grid of pictures */
+.pick-scenes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.pick-scene {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 14px var(--jt-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.pick-scene .pick-pic {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 88 / 56;
+}
+.pick-scene[aria-pressed="true"] .pick-pic {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+/* the list: rows with hairlines between them */
+.pick-list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+}
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 10px;
+  border-bottom: 2px solid #ecd09a;
+}
+.pick-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pick-pic {
+  flex: none;
+  width: 88px;
+  height: 56px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+/* A scene's picture (src/ui/scene-picture.js), the same on every screen: the scene's
+   postcard once drawn, its sky over its ground until then */
+.scene-pic {
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(#9fd3ea 0 45%, #4f9a3b 45%);
+}
+.scene-pic > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.scene-pic[data-scene="beach"] {
+  background: linear-gradient(#9fd3ea 0 45%, #e9cf8f 45%);
+}
+.scene-pic[data-scene="night"] {
+  background: linear-gradient(#1d2540 0 45%, #2f5a2a 45%);
+}
+.scene-pic[data-scene="tournament"] {
+  background: linear-gradient(#9fd3ea 0 45%, #3d7f2c 45%);
+}
+.scene-pic[data-scene="court"] {
+  background: linear-gradient(#9fd3ea 0 45%, #2f7f74 45%);
+}
+.scene-pic[data-scene="snow"] {
+  background: linear-gradient(#cfe3f0 0 45%, #ffffff 45%);
+}
+.scene-pic[data-scene="neon"] {
+  background: linear-gradient(#120a2a 0 45%, #1b1550 45%);
+}
+.scene-pic[data-scene="mars"] {
+  background: linear-gradient(#e8b48a 0 45%, #c0643c 45%);
+}
+.scene-pic[data-scene="bw"] {
+  background: #ffffff;
+}
+.pick-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pick-row-name {
+  overflow: hidden;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-row-name .tag {
+  display: inline-block;
+  padding: 5px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font:
+    700 14px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  letter-spacing: 0.04em;
+}
+/* the Pitches board's row: the name 20px, its line 14px in ink, the row's word 18px */
+.pick-row-line {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+/* a wide screen's card says more (src/ui/pick-pitch.js rowEl); a phone's row does not */
+.pick-row-facts,
+.pick-badge {
+  display: none;
+}
+.pick-row-line .pin-lock {
+  width: 11px;
+  height: 13px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+/* the row's word: JOIN, WATCH or PLAY, a quiet underlined word; else a chevron */
+.pick-act {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.pick-chevron {
+  text-decoration: none;
+}
+/* the states: a title in display type and one plain line, at most one way on */
+.pick-status:empty {
+  display: none;
+}
+.pick-loading,
+.pick-count {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pick-state {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 10px 0;
+}
+.pick-state p {
+  margin: 0;
+}
+.pick-state-title {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.pick-state-text {
+  font-size: 15px;
+  color: var(--muted);
+}
+.pick-state-acts {
+  margin-top: 6px;
+}
+.pick-more {
+  width: min(680px, 100%);
+}
+.pick-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.pick-games {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.pick-version {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pick-foot .home-install {
+  display: grid;
+  flex-basis: 100%;
+  order: 3;
+  gap: 4px;
+}
+.home-ios {
+  margin: 0;
+  font-size: 14px;
+}
+/* Your games (#games, src/ui/your-games.js, the Games board): over the list while the
+   address is #games (src/main.js sets .games-open, pushed: src/ui/push.js) */
+.pick .home-games {
+  display: none;
+}
+.pick .home-games.games-open {
+  display: grid;
+  gap: 10px;
+  /* fixed: the list may be scrolled, and it keeps its place under the page */
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  width: auto;
+  padding: calc(var(--safe-top) + 18px) calc(var(--safe-right) + 18px)
+    calc(var(--safe-bottom) + 14px) calc(var(--safe-left) + 18px);
+  align-content: start;
+  background: var(--paper);
+  overflow-y: auto;
+}
+.pick .home-games.games-open > * {
+  width: min(680px, 100%);
+  margin-inline: auto;
+}
+.games-back,
+.btn.plain.games-back {
+  justify-content: flex-start;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  box-shadow: none;
+}
+.games-title,
+.games-result {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1;
+}
+.games-list .pick-row-main {
+  width: 100%;
+}
+.games-day {
+  flex: none;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 14px;
+}
+.games-pic.games-faded {
+  opacity: 0.4;
+  filter: grayscale(0.6);
+}
+.home-games p.games-empty,
+.home-games p.games-line {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.games-status {
+  margin: 0;
+  font-size: 14px;
+}
+.games-status:empty {
+  display: none;
+}
+.games-more,
+.games-pair .btn {
+  width: 100%;
+  box-shadow: none;
+}
+.games-guest {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #ecd09a;
+}
+.games-guest b {
+  font-size: 17px;
+}
+.games-guest p {
+  margin: 0;
+}
+.games-pitch-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.games-pitch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.games-pitch {
+  cursor: pointer;
+}
+.games-pitch-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.games-pitch-name {
+  font-size: 26px;
+  line-height: 1;
+}
+.games-pitch-line {
+  font-size: 14px;
+}
+.games-follow:empty {
+  display: none;
+}
+.games-team {
+  display: grid;
+}
+.games-team-name {
+  margin: 4px 0 2px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+}
+.games-people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.games-person {
+  border-bottom: 2px solid #ecd09a;
+}
+.games-person-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  color: inherit;
+  text-decoration: none;
+}
+.games-person-main .face {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+.games-person-text {
+  display: grid;
+  flex: 1;
+  font-size: 14px;
+}
+.games-person-text b {
+  font-size: 15px;
+}
+.games-chevron {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+.games-acts {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.games-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.games-pair:has(> .btn:only-child) {
+  grid-template-columns: 1fr;
+}
+.games-acts .btn {
+  width: 100%;
+  margin: 0;
+}
+.home-panel__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 1;
+}
+.home-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.find-title {
+  margin: 10px 0 4px;
+  font-size: 16px;
+  font-weight: 800;
+}
+.find-lead,
+.find-none,
+.find-status {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.find-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.find-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--hairline);
+}
+.find-row:last-child {
+  border-bottom: 0;
+}
+.find-acts {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+/* the bot mark on a computer seat, and a signed-in player's mark (2.1) */
+.tag.bot {
+  margin-left: 6px;
+}
+
+/* on a phone a row with a card keeps the face, the name, its signed-in mark and its
+   HOST or YOU on the first line, then the country and the throw each on a line of
+   their own under the name (QA 2026-12-10: at 500 px "· Standard throw HOST" wrapped
+   alone onto a second line) */
+
+.tag.signed-in {
+  margin-left: 6px;
+}
+
+/* ---------- the Backyard (3.0 polish; src/ui/backyard.js) ----------
+   Your own pitch's set-up as one lk card over the scene it will be played in (the
+   MSetup board, web 3.1.8): BACK, the scene with CHANGE SCENE, Team A (marigold) and
+   Team B (violet) as boxes of seat rows, SIDES, the "This game" line, and PLAY, the one
+   go button. A wide screen sets the teams side by side and shows the options open. Its
+   sheets come up from the foot (.pick-sheet). */
+.scrim.backyard-scrim {
+  z-index: var(--layer-page);
+  background: rgb(22 19 15 / 0.2);
+}
+.backyard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, 100%);
+  box-sizing: border-box;
+  margin: auto;
+  padding: 16px 18px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  color: var(--ink);
+}
+.backyard .btn:not(.go) {
+  box-shadow: none;
+}
+.by-head {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--ink);
+}
+.by-back {
+  justify-self: start;
+  margin-left: -8px;
+}
+.by-head-row {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.by-place {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.by-place .scene-thumb {
+  flex: none;
+  width: 88px;
+  height: 56px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+.by-place-text {
+  display: grid;
+  min-width: 0;
+}
+.backyard h2.by-title {
+  margin: 0;
+  font-size: 32px;
+}
+.by-scene-name {
+  font-size: 14px;
+}
+.by-change {
+  min-height: 48px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+.by-body {
+  display: grid;
+  gap: 12px;
+}
+.by-teams {
+  display: grid;
+  gap: 12px;
+}
+.by-team-head {
+  display: flex;
+  padding: 6px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px 6px 0 0;
+  background: var(--marigold);
+  color: var(--ink);
+}
+.by-team-b .by-team-head {
+  background: var(--violet);
+  color: #fff;
+}
+.by-team-head .display {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1;
+}
+.by-team-seats {
+  list-style: none;
+  margin: 0;
+  padding: 2px 10px;
+  border: 3px solid var(--ink);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  background: #fff;
+}
+.by-seat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-bottom: 2px solid #ecd09a;
+}
+.by-seat:last-child {
+  border-bottom: 0;
+}
+.by-seat .face,
+.by-seat .avatar {
+  flex: none;
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.by-seat-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.by-seat-you {
+  margin-right: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.backyard .btn.by-seat-act {
+  min-height: 48px;
+  padding: 0 4px;
+  font-family: var(--jt-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.by-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 15px var(--jt-font-body);
+  cursor: pointer;
+}
+.by-add-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 2px dashed var(--ink);
+  border-radius: 50%;
+  font-size: 18px;
+}
+.by-add-text {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.by-side {
+  display: grid;
+  gap: 10px;
+}
+.by-sides {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+.by-sides .seg-btn {
+  white-space: nowrap;
+}
+.by-sides .seg,
+.by-options .seg,
+.pick-sheet .opt .seg {
+  display: flex;
+  width: 100%;
+}
+.by-sides .seg-btn,
+.by-options .seg-btn,
+.pick-sheet .opt .seg-btn {
+  flex: 1;
+}
+.by-sides .opt-label,
+.by-game .opt-label {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.by-game {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.by-game-line {
+  flex: 1;
+  font-size: 14px;
+  color: var(--muted);
+}
+.by-game.open {
+  display: grid;
+}
+.by-options {
+  display: grid;
+  gap: 8px;
+}
+.backyard .opt-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.btn.by-play {
+  width: 100%;
+  min-height: 56px;
+  margin-top: auto;
+  font-size: 22px;
+  box-shadow: var(--shadow-sm);
+}
+@media (min-width: 900px) {
+  .backyard.by-wide {
+    width: min(1040px, 100%);
+  }
+  .by-wide .by-body {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .by-wide .by-teams {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .by-wide .by-side {
+    padding-left: 24px;
+    border-left: 2px solid #ecd09a;
+  }
+  .by-wide .btn.by-play {
+    width: auto;
+    min-width: 260px;
+    justify-self: end;
+    align-self: flex-end;
+    margin-top: 12px;
+  }
+}
+
+/* a sheet from the foot (the Pickers board): Change scene, Add a bot, a bot's Level,
+   Your throw, This game. Paper, a 3 px line, the one shadow; a kicker and one quiet
+   button at the top, the title, then its rows */
+.scrim.pick-sheet-scrim {
+  justify-content: flex-end;
+  align-items: center;
+  z-index: var(--layer-sheet);
+}
+.scrim.pick-sheet-scrim > .pick-sheet {
+  margin: auto auto 0;
+}
+.pick-sheet {
+  display: grid;
+  gap: 10px;
+  width: min(560px, 100%);
+  max-height: 100%;
+  padding: 14px 18px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--ink);
+  overflow-y: auto;
+}
+.pick-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pick-sheet-kicker {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pick-sheet .btn.quiet {
+  margin-right: -8px;
+}
+.pick-sheet h2.pick-sheet-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1;
+}
+.pick-sheet-line {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.pick-sheet .tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.choice-rows {
+  display: grid;
+}
+.choice-row {
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid #ecd09a;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choice-row:last-child {
+  border-bottom: 0;
+}
+.choice-row .avatar {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.choice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+.choice-text b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+}
+.choice-line {
+  font-size: 14px;
+  color: var(--muted);
+}
+.choice-tick {
+  flex: none;
+  width: 24px;
+  font-weight: 900;
+  font-size: 20px;
+  text-align: center;
+}
+
+/* Your profile's Settings section (src/ui/settings.js, signed in with a profile) */
+.card .settings-heading {
+  margin: 4px 0 2px;
+  font-size: 26px;
+}
+
+/* A pitch's games (src/ui/games-list.js): each with WATCH and SHARE */
+.pitch-games {
+  margin-top: 12px;
+}
+.pitch-games-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pitch-game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.pitch-game-words {
+  flex: 1 1 12em;
+}
+
+/* Accounts (src/ui/account.js, src/ui/signin.js; shown only while accounts are on):
+   the sign-in sheet, the player card editor and Settings' Account rows */
+.account-card .account-label {
+  display: block;
+  margin-top: 12px;
+}
+.account-field {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+  font: 500 17px/1.4 var(--jt-font-body);
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.account-code {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+}
+.account-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.account-check {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.account-turnstile {
+  min-height: 65px;
+  margin-top: 10px;
+}
+.account-status {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.account-status:empty {
+  display: none;
+}
+.account {
+  display: grid;
+  /* the column is the page's width: the badges' row scrolls inside it */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.account-summary {
+  display: grid;
+  gap: 2px;
+}
+.account-name {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.account-detail {
+  font-size: 15px;
+  color: var(--muted);
+}
+.account-city {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.account-places {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+.account-places .btn {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+/* The badge moment (src/ui/badge-moment.js, docs/CLIENT.md "Badges"): over the
+   winner card, each player's card turning over in turn */
+.badge-moment {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px)
+    calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+  background: rgba(22, 19, 15, 0.45);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+.badge-moment > .card {
+  margin: auto;
+  max-width: 420px;
+  width: 100%;
+}
+.badge-face {
+  perspective: 800px;
+}
+.badge-turn .badge-flip {
+  animation: badge-turn 420ms ease-out;
+}
+@keyframes badge-turn {
+  from {
+    transform: rotateY(90deg);
+  }
+  to {
+    transform: rotateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-turn .badge-flip {
+    animation: none;
+  }
+}
+.badge-face .account-status {
+  text-align: center;
+}
+.badge-keep {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+.badge-flip {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.badge-faded {
+  opacity: 0.5;
+}
+/* the avatars are round and carry their own ring (src/ui/art.js) */
+.badge-king,
+.account-king {
+  border-radius: 50%;
+}
+.badge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.badge-change {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  padding: 4px 12px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* a badge's icon at its level, round with its ring (src/ui/art.js) */
+.badge-icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  margin-left: -6px;
+}
+.badge-change.badge-club {
+  background: var(--marigold);
+}
+.badge-change.badge-pro {
+  background: var(--violet);
+  color: var(--paper);
+}
+.badge-count {
+  text-align: center;
+  color: var(--muted);
+}
+/* the States board's lines on Playing now (2.1.2, src/ui/playing-now.js) */
+.find-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.find-ghost-row {
+  height: 28px;
+  margin: 4px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.playing-now.find-stale .find-section {
+  opacity: 0.5;
+}
+/* Scene first (2.1.2, src/ui/scene-tiles.js): the picker's three labelled rows and the
+   picked scene's line; the scene plate (the solo card, the lobby, practice's MENU) */
+.scene-groups {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.tile-group .tiles {
+  margin-top: 4px;
+}
+/* a labelled row is three scenes across at every width, the card's width filled */
+@media (min-width: 600px) {
+  .tile-group .tiles > .tile {
+    flex-basis: calc((100% - 16px) / 3);
+  }
+}
+.card .tile-group-name {
+  margin: 0;
+}
+.card p.scene-line {
+  margin: 4px 0 0;
+  min-height: 2.6em;
+  font-size: 15px;
+}
+.scene-plate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 0 100%;
+  padding: 6px 0;
+}
+.scene-plate .scene-thumb {
+  flex: none;
+  width: 96px;
+  height: 56px;
+  border-radius: 4px;
+}
+.scene-plate-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.scene-plate-name {
+  font-size: 18px;
+}
+.scene-plate-feel {
+  color: var(--muted);
+  font-size: 14px;
+}
+.scene-picker {
+  width: min(640px, 100%);
+}
+.scene-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.scene-picker > .btn.go {
+  margin-top: 10px;
+}
+.scene-scrim {
+  z-index: var(--layer-sheet);
+}
+/* Making a pitch (2.1.2, src/ui/make-pitch.js): the scene picker's card, then who can
+   find it, then the PIN, one step under the other */
+.make-pitch {
+  width: min(640px, 100%);
+}
+.make-pitch-step {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 2px solid var(--hairline);
+}
+.make-pitch-step > h3.opt-label {
+  margin: 0;
+}
+/* a guest's SIGN IN (the Quick Pitch step): its own width, under MAKE THE PITCH's */
+.make-pitch-step > .btn {
+  justify-self: start;
+}
+.make-pitch-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.make-pitch-name {
+  flex: 1;
+  font-weight: 800;
+}
+.make-pitch-place {
+  display: grid;
+  gap: 8px;
+}
+.make-said:empty {
+  display: none;
+}
+.make-said {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+.make-pitch > .btn.go {
+  margin-top: 14px;
+}
+/* Playing now's scene pictures */
+.find-row .scene-thumb {
+  flex: none;
+  width: 64px;
+  height: 37px;
+  border-radius: 3px;
+}
+.find-row .find-text {
+  flex: 1;
+}
+/* No Games setting (2.1.2): tonight's running score, and a pitch's games by evening */
+.card p.lobby-tonight {
+  margin: 4px 0 0;
+  font-weight: 800;
+}
+.pitch-evening + .pitch-evening {
+  margin-top: 8px;
+}
+.card .pitch-evening-title {
+  margin: 6px 0 2px;
+}
+.pitch-games-evening {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.pitch-streak {
+  margin-left: 6px;
+}
+/* THIS PITCH'S GAMES over the card (2.1.2, the "A pitch over time" board) */
+.games-scrim {
+  z-index: var(--layer-sheet);
+}
+.pitch-games-sheet {
+  width: min(560px, 100%);
+}
+.pitch-games-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card p.pitch-games-sub {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.pitch-games-sheet .pitch-game {
+  flex-wrap: nowrap;
+  padding: 6px 0;
+  border-bottom: 2px solid var(--hairline);
+}
+.pitch-game-n {
+  flex: none;
+  min-width: 1.6em;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+}
+.pitch-game-words {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pitch-game-who {
+  color: var(--muted);
+  font-size: 14px;
+}
+/* Arriving (the 3.0 polish's Join board, src/ui/welcome.js): BACK, the pitch first,
+   "Jump in as a guest?", the picked name, PLAY AS GUEST and SIGN IN; Join with a code */
+.card.welcome {
+  display: grid;
+  gap: 12px;
+  width: min(440px, 100%);
+}
+.card.welcome > * {
+  margin: 0;
+}
+.btn.plain.welcome-back {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+.welcome-pitch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.welcome-pic {
+  flex: none;
+  width: 88px;
+  height: 56px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: linear-gradient(#9fd3ea 0 45%, #4f9a3b 45%);
+}
+.welcome-scene canvas,
+.welcome-scene .scene-pic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.welcome-pitch-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.welcome-pitch-name {
+  font-size: 26px;
+  line-height: 1;
+}
+.welcome-pitch-line {
+  font-size: 14px;
+}
+.card h2.welcome-title {
+  margin: 4px 0 0;
+  font-size: 28px;
+}
+.welcome-you {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.welcome-you .face {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+.welcome-name {
+  display: grid;
+}
+.welcome-name .name-text {
+  font-size: 17px;
+}
+.welcome-name-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+.btn.welcome-signin {
+  box-shadow: none;
+}
+.card p.welcome-why {
+  color: var(--muted);
+  font-size: 14px;
+}
+.join-code {
+  width: min(480px, 100%);
+}
+.join-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.join-code-field {
+  font-family: var(--jt-font-mono);
+  letter-spacing: 0.08em;
+}
+.card p.join-code-said {
+  min-height: 1.4em;
+  margin: 6px 0 10px;
+}
+.join-scrim {
+  z-index: var(--layer-sheet);
+}
+/* The Badges board (2.1.2, src/ui/badges-board.js): a coin, its pips, the way to the next
+   level; the Badges sheet, one badge, the profile's BADGES row and the moment's lead */
+.coin {
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+}
+.coin-blank {
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+}
+.coin-not-yet {
+  filter: grayscale(1) opacity(0.6);
+  outline: 3px dashed var(--ink);
+  outline-offset: 1px;
+}
+.pips {
+  display: inline-flex;
+  gap: 3px;
+}
+.pip {
+  box-sizing: border-box;
+  width: var(--pip, 10px);
+  height: var(--pip, 10px);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--field);
+}
+.pip.on {
+  background: var(--ink);
+}
+.badge-bar {
+  display: block;
+  box-sizing: border-box;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+  overflow: hidden;
+}
+.badge-bar.big {
+  height: 16px;
+}
+.badge-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.badges-scrim {
+  z-index: var(--layer-sheet);
+}
+.badges-sheet {
+  width: min(480px, 100%);
+}
+.badges-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.card p.badges-sub {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.badges-family .opt-label {
+  display: block;
+  padding: 10px 0 2px;
+}
+.badges-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.badges-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 2px solid var(--hairline);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.badges-row-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.badges-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.badges-row-top b {
+  flex: 1;
+}
+.badges-row-next {
+  color: var(--muted);
+  font-size: 14px;
+}
+.badge-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.badge-detail h2 {
+  margin: 0;
+}
+.card p.badge-detail-words,
+.card p.badge-detail-level {
+  margin: 0;
+}
+.badge-detail-level {
+  font-size: 24px;
+}
+.badge-detail-way {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+  text-align: left;
+}
+.card p.badge-detail-counts {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 14px;
+}
+.badge-detail-more {
+  color: var(--muted);
+}
+.badge-levels {
+  align-self: stretch;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 0;
+  text-align: left;
+}
+.badge-level {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--hairline);
+  font-size: 15px;
+}
+.badge-level:last-child {
+  border-bottom: 0;
+}
+.badge-level.not-yet {
+  color: var(--muted);
+}
+.badges-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+}
+.badges-profile-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.badges-profile-levels {
+  color: var(--muted);
+  font-size: 14px;
+}
+.badges-newest {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.badges-newest-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.badges-newest-btn span {
+  color: var(--muted);
+}
+.badge-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.badge-who .badge-king {
+  width: 32px;
+  height: 32px;
+}
+.badge-lead {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.badge-lead h3 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1;
+}
+.card p.badge-said {
+  margin: 0;
+  font-size: 15px;
+}
+.badge-way {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: stretch;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+.badge-closer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+  width: 100%;
+  padding-top: 6px;
+  text-align: left;
+}
+.badge-closer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.badge-closer-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+/* the MatchEnd board: a guest's own card is crisp, SIGN IN TO KEEP THESE across it */
+.badge-keep .btn {
+  width: 100%;
+}
+/* the city picked, with REMOVE beside it (optional since 2.1.2) */
+.account-city-picked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Another player (2.1.2, src/ui/player-sheet.js, the Player board): a name is a button;
+   a sheet from the bottom over the game, and their whole profile */
+.name-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.player-scrim {
+  z-index: var(--layer-sheet);
+  justify-content: flex-end;
+  padding-bottom: 0;
+}
+.scrim > .player-sheet {
+  margin: auto auto 0;
+}
+.player-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(480px, 100%);
+  padding: 12px 18px calc(var(--safe-bottom) + 24px);
+  border: 3px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--paper);
+}
+.player-sheet.full {
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 0 0 calc(var(--safe-bottom) + 24px);
+}
+.sheet-grip {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.6;
+}
+.player-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.player-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.player-name {
+  font-size: 28px;
+  line-height: 1;
+}
+.player-line {
+  font-size: 15px;
+}
+.player-sheet .muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.player-king {
+  flex: none;
+  border-radius: 50%;
+}
+.player-guest-king {
+  flex: none;
+  border-radius: 50%;
+  filter: grayscale(1) opacity(0.5);
+  outline: 2px dashed var(--ink);
+  outline-offset: 1px;
+}
+.player-bot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--marigold);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 12px;
+}
+.player-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.player-top li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 56px;
+}
+.player-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.player-band {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--wood);
+}
+.player-band-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.player-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px 0;
+}
+.player-badges-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.player-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+}
+.player-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+}

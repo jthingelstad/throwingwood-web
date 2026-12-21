@@ -65,7 +65,7 @@ draws each scene's postcard once a page (`src/render/postcard.js`: the bare pitc
 behind the near baseline, low, looking down to past the far end, on the scene's own
 ground and set, 192 by 112 at 2x), one scene a frame, and every picture of that scene
 shows it cut to its own box. Until it is drawn the picture is the scene's sky over its
-ground (`.scene-pic` in `public/game.css`), never left as that. The Apple apps show
+ground (`.scene-pic` in the game's stylesheet, `src/styles/game/`), never left as that. The Apple apps show
 their own render of the same postcard wherever a scene is shown.
 
 ## Picking one: scene first

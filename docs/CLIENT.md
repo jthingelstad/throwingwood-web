@@ -255,7 +255,7 @@ picture to `drawThrowGhost` call for call, and the meter's drawing is gone from 
 | `src/ui/dom.js`                                                                              | `h()` and `button()`.                                                                                                                                                                                                                                        |
 | `src/ui/preact/bridge.js`                                                                    | Preact beside the `h()` cards: `mount`, `element`, `DomNode` ("Preact", below).                                                                                                                                                                              |
 | `src/ui/tag-line.jsx`, `src/ui/tag-line.js`                                                  | The tag line with COPY, a Preact component, and `tagLine()`, its door for the `h()` cards.                                                                                                                                                                   |
-| `public/game.css`                                                                            | The game pages' styles, linked by `src/site/pages.mjs` after the site's.                                                                                                                                                                                     |
+| `src/styles/game.css`, `src/styles/game/`                                                    | The game pages' styles, one file per area in the order `src/styles/game.css` lists; built into `/assets/game-<hash>.css` with the site's.                                                                                                                    |
 | `tests/game/`                                                                                | Among them `layout.test.mjs` (pure), `client.test.mjs` and `multiplayer.test.mjs` (Playwright); `browser.mjs` is their helper.                                                                                                                               |
 
 ## Preact
@@ -1425,7 +1425,7 @@ The Throwing Wood 1.0 design (the owner's review of 2026-11-21) on the game's ow
 screens; docs/SYSTEM.md has its numbers and words in one place for the iPhone, which
 matches them.
 
-- **Tokens** (`public/style.css` and `public/game.css`; the canvas's `INK` in
+- **Tokens** (`src/styles/site.css` and `src/styles/game/base.css`; the canvas's `INK` in
   `src/render/palette.js`): ink `#16130f` (the canvas's `#17140f` went), paper, baton,
   wood for title bands only, muted for helper text, marigold the one go colour; a 3 px
   ink line, radius 6 on controls and 8 on cards, shadow 3 on controls and 5 on cards;
@@ -1763,7 +1763,7 @@ with the one go button. The words are `YOU_TEXT` (`src/ui/you.js`), `ACCOUNT_TEX
   both return to what opened it (Pick a pitch at the same scroll and filter). Who played
   here (SEE ALL) is a page under it with BACK, its own history entry too. A picker or a
   confirm opened from it stands over it: one stacking order, page < sheet < confirm
-  (`--layer-page`, `--layer-sheet`, `--layer-confirm` in `public/game.css`). From `GET pitch/<code>`
+  (`--layer-page`, `--layer-sheet`, `--layer-confirm` in `src/styles/game/base.css`). From `GET pitch/<code>`
   (maker, you, on and players inside `pitch`) with `GET pitch/<code>/players?sort=games`
   and, signed in, `GET account/watch`. The head: the scene's picture (`src/ui/scene-picture.js`), the name (else
   the tag: a pitch known by its tag shows it once), "<Scene> · <Invite|Open|Nearby>" and
@@ -2555,10 +2555,10 @@ host alone is the app; throwingwood.com's reading pages are not.
   them) and fails whole if one fails,
   or if a game page is not this build's (it must name `BUILD.main`, the client it
   caches: during a deploy, or before CloudFront's copies are invalidated, an older page
-  can answer), or if a file named without a hash (`/game.css`, `/style.css`, the fonts,
-  sounds and art) is not this build's bytes (`BUILD.sums`, the first 16 hex digits of
-  each one's SHA-256: web 3.1.12, after an installed app kept an older `/game.css` beside
-  a newer client and drew the Shop unstyled); the browser installs it on a later visit. The deploy publishes `sw.js`
+  can answer), or if a file named without a hash (the fonts,
+  sounds, art and the home's scripts) is not this build's bytes (`BUILD.sums`, the first 16 hex digits of
+  each one's SHA-256: web 3.1.12, after an installed app kept an older stylesheet beside
+  a newer client and drew the Shop unstyled; the stylesheets have a hash in their names now); the browser installs it on a later visit. The deploy publishes `sw.js`
   last, with the markers (`MARKERS` in `tools/delivery-plan.mjs`).
   It takes over at once (`skipWaiting`, `clients.claim`) and deletes every older
   `kubb-` cache.
@@ -2745,7 +2745,6 @@ The version policy (`LENIENT_ENGINES` is false) and version refusal cards are in
 ## Not done yet
 
 - Portrait zoom crops the outer kubbs of the far baseline; the pan follows the target.
-- `public/game.css` is linked by a plain path, not a hashed asset name.
 
 ## Grip comparisons for future playtests
 

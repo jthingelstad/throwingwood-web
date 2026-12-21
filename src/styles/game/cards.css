@@ -1,0 +1,1144 @@
+/* ---------- loading ---------- */
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  background: var(--grass);
+  color: var(--paper);
+  text-align: center;
+}
+.loading-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(64px, 16vw, 140px);
+  line-height: 0.9;
+  color: var(--paper);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 6px 6px 0 var(--ink);
+}
+.loading-title span {
+  display: block;
+  font-size: 0.36em;
+  color: var(--wood);
+}
+.loading-text {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  animation: kubb-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes kubb-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- cards ---------- */
+
+#ui .card-layer,
+#ui .panel-host {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+#ui .card-layer {
+  z-index: 4;
+}
+/* the report card stays above the winner card and the panels, which go on under it;
+   the menu too, opened from a card's CHANGE IN MENU (the solo card, the lobby) */
+#ui .report-scrim,
+#ui .sheet-scrim,
+#ui .menu-scrim {
+  z-index: 5;
+}
+/* HOW TO THROW on a first visit opens over the first hand-off: it stands above the card
+   layer, and the hand-off's cue is not shown under it */
+#ui .howto-scrim {
+  z-index: 5;
+}
+#ui:has(> .howto-scrim) .card-layer > .cue {
+  visibility: hidden;
+}
+.panel-host > *,
+.card-layer > * {
+  pointer-events: auto;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 12px)
+    calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px);
+  background: rgba(22, 19, 15, 0.45);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+}
+/* Black & White (the Playdate's look): the dim under a card is a 50% dither of
+   black dots, never a grey */
+:root[data-scene="bw"] .scrim {
+  background-color: transparent;
+  background-image: repeating-conic-gradient(#000000 0 25%, transparent 0 50%);
+  background-size: 4px 4px;
+}
+.scrim > * {
+  /* centred, and still scrolled from the top when taller than the screen */
+  margin: auto;
+  flex: none;
+}
+.card {
+  width: min(460px, 100%);
+  padding: 18px 20px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+/* a card that is the page itself (/settings/) titles it with an h1, in the h2's type */
+.card h1,
+.card h2,
+.card h3 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 1;
+}
+.card h1,
+.card h2 {
+  font-size: clamp(32px, 7vw, 42px);
+}
+.card h3 {
+  font-size: 26px;
+}
+.card p {
+  margin: 0 0 8px;
+}
+.kicker {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+  align-items: center;
+}
+.card .detail {
+  font-family: var(--jt-font-mono);
+  font-size: 14px;
+  word-break: break-word;
+}
+
+/* a status cue (src/ui/cards.js cue): the hand-off, the pass, the settle and the
+   throw to go said on a short plate where the verdict stands (layout.js
+   verdictBox: off the header, the minimap, the tray and the meter, above what is
+   aimed at), the pitch live and undimmed under it; nothing on it takes a tap, and
+   it fades by itself (since web 1.33.0, the owner: no tap-to-continue cards in
+   play) */
+.card-layer > .cue {
+  position: absolute;
+  top: calc(var(--safe-top) + 74px);
+  left: calc(var(--safe-left) + 12px);
+  right: calc(var(--safe-right) + 12px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 300ms ease-in;
+  animation: cue-in 180ms ease-out;
+}
+.center-placed .card-layer > .cue {
+  top: var(--center-t);
+  left: var(--center-l);
+  right: auto;
+  width: var(--center-w);
+}
+/* a phone on its side: the verdict and the cue at the pitch's foot (layout.js
+   verdictBox), the strip's row having no room beside the rail */
+.center-placed.center-foot .center,
+.center-placed.center-foot .card-layer > .cue {
+  top: auto;
+  bottom: var(--center-b);
+}
+.card-layer > .cue.out {
+  opacity: 0;
+}
+.card-layer > .cue.out.quick {
+  transition-duration: 120ms;
+}
+@keyframes cue-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-layer > .cue {
+    animation: none;
+  }
+}
+.cue-card {
+  width: min(380px, 100%);
+  box-sizing: border-box;
+  padding: 10px 16px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.cue-card h2 {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1;
+}
+.cue-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.cue-card .kicker {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+/* a turn that opens with a computer player (engine 0.17): who, and at what level */
+.cue-card .handoff-cpu {
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.winner .stats {
+  font-weight: 800;
+}
+/* The end of a game (src/ui/end-card.js; the MEnd and WEnd boards, web 3.1.8): one lk
+   card in the middle of the pitch, no dim, MENU live above it. The head's label and
+   FOLLOW, the result as a pop title, the winners' faces beside how; the chips row and
+   the badge levels (or a guest's wood strip); PLAY AGAIN across, REPLAY and SHARE. */
+.scrim.end-scrim {
+  justify-content: center;
+  padding: 0 calc(var(--safe-right) + 8px) calc(var(--safe-bottom) + 8px)
+    calc(var(--safe-left) + 8px);
+  background: none;
+  pointer-events: none;
+}
+:root[data-scene="bw"] .scrim.end-scrim {
+  background-image: none;
+}
+.scrim.end-scrim > .end-card {
+  margin: auto;
+  pointer-events: auto;
+}
+.card.end-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(440px, 100%);
+  max-height: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden auto;
+  color: var(--ink);
+}
+.end-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.end-card p {
+  margin: 0;
+}
+.end-head {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.end-label {
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.end-card .btn {
+  box-shadow: 3px 3px 0 var(--ink);
+}
+/* FOLLOW keeps a 44 px target, drawn in the head's line */
+.end-card .btn.end-follow {
+  margin: -12px -8px -12px 0;
+  font-size: 18px;
+}
+.end-card h2.end-title {
+  margin: 0;
+  font-size: 46px;
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.end-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.end-faces {
+  flex: none;
+  display: flex;
+}
+.end-faces > * + * {
+  margin-left: -12px;
+}
+.end-how {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 19px;
+  line-height: 1.15;
+}
+.end-person {
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.end-person .face {
+  display: block;
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 3px solid var(--marigold);
+  border-radius: 50%;
+}
+/* the chips this game paid, and the balance (the MEnd board) */
+.end-chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #ecd09a;
+}
+.end-chips[hidden] {
+  display: none;
+}
+.end-chip-art {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+.end-chips-paid {
+  flex: 1;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 21px;
+}
+.end-chips-balance {
+  font-weight: 700;
+  font-size: 14px;
+}
+.end-note,
+.end-card .teams-line,
+.end-card .series {
+  font-size: 15px;
+  color: var(--muted);
+}
+.end-badges {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+.end-badges-head {
+  display: flex;
+  justify-content: space-between;
+}
+.end-count {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* the levels this game earned, in one row that scrolls sideways past four */
+.end-badge-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.end-badge-row::-webkit-scrollbar {
+  display: none;
+}
+.end-badge {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.end-coin {
+  width: 60px;
+  height: 60px;
+}
+.end-badge-name {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+.end-badge-level {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* a guest: one wood strip in place of the badges */
+.end-badges.end-guest {
+  align-items: flex-start;
+  background: #ecd09a;
+}
+.end-guest-text {
+  font-weight: 700;
+  font-size: 15px;
+}
+.end-card .btn.end-signin {
+  min-height: 44px;
+  font-size: 17px;
+}
+.end-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.end-foot .btn.go.wide {
+  margin: 0;
+  min-height: 60px;
+  font-size: 24px;
+}
+.end-pair {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.end-pair .btn {
+  min-height: 48px;
+  justify-content: center;
+}
+/* HOME, last, across the card as REPLAY and SHARE look (web 3.1.25) */
+.end-foot .btn.end-home {
+  margin: 0;
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+}
+/* The moments (web 3.1.25, src/ui/motion.js): the chips row pops in, its chip turns
+   once and the balance counts; the badge levels pop in one after another. */
+@keyframes moment-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes moment-flip {
+  0% {
+    transform: rotateY(0) scale(1);
+  }
+  50% {
+    transform: rotateY(180deg) scale(1.25);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+@keyframes moment-tick {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.end-chips:not([hidden]) {
+  animation: moment-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.end-chips:not([hidden]) .end-chip-art {
+  animation: moment-flip 700ms ease-in-out 200ms both;
+}
+.end-chips:not([hidden]) .end-chips-paid {
+  animation: moment-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms both;
+}
+.end-badges:not([hidden]) .end-badge {
+  animation: moment-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(500ms + var(--i, 0) * 160ms);
+}
+.end-badge[data-i="1"] {
+  --i: 1;
+}
+.end-badge[data-i="2"] {
+  --i: 2;
+}
+.end-badge[data-i="3"] {
+  --i: 3;
+}
+.end-badge[data-i="4"] {
+  --i: 4;
+}
+.end-badge[data-i="5"] {
+  --i: 5;
+}
+/* a count running: the number swells a little (end card, top bar, Locker, Shop) */
+.counting {
+  display: inline-block;
+  animation: moment-tick 300ms ease-in-out infinite;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .end-chips:not([hidden]),
+  .end-chips:not([hidden]) .end-chip-art,
+  .end-chips:not([hidden]) .end-chips-paid,
+  .end-badges:not([hidden]) .end-badge,
+  .counting {
+    animation: none;
+  }
+}
+.players {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.options {
+  width: min(560px, 100%);
+}
+/* A row (the 1.0 design's "Row"): the label at the left, the control at the
+   right, 48 px tall; where the card is too narrow the control drops under its
+   label. */
+.opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 48px;
+  margin-top: 8px;
+}
+/* a line under an option: why it is not as chosen */
+.opt-note {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.card p.opt-note {
+  margin: 0;
+}
+/* row labels and kickers: Inter bold 14, capitals, 0.06em */
+.opt-label {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* a rule between a card's groups of rows */
+.card hr.rule {
+  height: 0;
+  margin: 10px 0 2px;
+  border: 0;
+  border-top: 2px solid var(--ink);
+}
+
+/* The segmented bar (src/ui/seg.js; the 1.0 design): one joined bar for two to
+   four options, the chosen part ink with paper type, the others white. One Tab
+   stop: the focus ring goes round the whole bar, and the part the keyboard is on
+   is ringed inside it. */
+.seg {
+  display: inline-flex;
+  max-width: 100%;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--field);
+}
+.seg:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.seg-btn {
+  appearance: none;
+  flex: 1 1 auto;
+  min-height: 44px;
+  min-width: 52px;
+  margin: 0;
+  padding: 0 12px;
+  border: 0;
+  border-left: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--field);
+  color: var(--ink);
+  font: 700 15px/1.2 var(--jt-font-body);
+  /* words wrap between themselves only where the bar has no room for them on one
+     line: the lobby's Games row (One game, Best of 3, 5, 7) on a 375 px phone was cut
+     off (QA 2026-12-05) */
+  white-space: normal;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.seg-btn:first-child {
+  border-left: 0;
+}
+.seg-btn[aria-checked="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#ui .seg-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 3px var(--paper),
+    inset 0 0 0 5px var(--ink);
+}
+/* The Scene row (the lobby, practice's MENU): each choice carries a small picture
+   of its scene, sky over ground, so the row shows what it picks. The words carry
+   the choice; the swatch is only a hint. */
+.seg[data-key="scene"] .seg-btn::before {
+  content: "";
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+.seg[data-key="scene"] .seg-btn[data-value="day"]::before {
+  background: linear-gradient(#d8ecf2 50%, #5fa43c 50%);
+}
+.seg[data-key="scene"] .seg-btn[data-value="night"]::before {
+  background:
+    radial-gradient(circle at 68% 28%, #f2f4ff 0 9%, transparent 11%),
+    linear-gradient(#0d1424 50%, #284a3b 50%);
+}
+.seg[data-key="scene"] .seg-btn[data-value="neon"]::before {
+  background:
+    linear-gradient(#5ff0ff, #5ff0ff) 50% 50% / 100% 1.5px no-repeat,
+    linear-gradient(#02050a 50%, #0a2a33 50%);
+}
+
+/* The solo card's Scene: picture tiles (src/ui/scene-tiles.js), each
+   the scene's own pitch as the game draws it (src/render/scenes.js), its name
+   under it. Chosen: the name ink on paper type and the tile's shadow; not chosen:
+   flat. One Tab stop, the arrow keys inside, as the segmented bar. */
+/* The nine options from engine 1.8 form a three-by-three picker. The older
+   seven wrap three across on a phone and four across on a wider card. docs/SYSTEM.md "Scene tiles". */
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+/* on a phone the row reaches 6 px into the card's padding and the tiles stand 6 px
+   apart, so TOURNAMENT fits a third of it in capitals at 14 px */
+.tiles > .tile {
+  flex: 0 0 calc((100% - 12px) / 3);
+}
+@media (max-width: 599px) {
+  .tiles {
+    gap: 6px;
+    width: calc(100% + 12px);
+    margin-inline: -6px;
+  }
+  .tiles .tile-name {
+    letter-spacing: -0.01em;
+  }
+}
+/* a 320 px phone (iPhone SE, first generation): a third of the card is too narrow for
+   TOURNAMENT at the 14 px floor, so the tiles stand two to a row (QA 2026-12-05) */
+@media (max-width: 359px) {
+  .tiles > .tile,
+  .tiles[data-count="9"] > .tile {
+    flex-basis: calc((100% - 6px) / 2);
+  }
+}
+@media (min-width: 600px) {
+  .tiles > .tile {
+    flex-basis: calc((100% - 24px) / 4);
+  }
+  /* The nine options since 1.8 arrive as three groups, three scenes each. */
+  .tiles[data-count="9"] > .tile {
+    flex-basis: calc((100% - 16px) / 3);
+  }
+}
+.tile {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 48px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--radius-control);
+  background: var(--baton);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tile canvas,
+.tile .scene-pic {
+  display: block;
+  width: 100%;
+  aspect-ratio: 96 / 56;
+  height: auto;
+}
+/* the profile's avatars (src/ui/king-picker.js, src/ui/art.js): round renders with
+   their ring built in, centred on the tile */
+/* three to a row at every width a scene's tiles take three (TOURNAMENT KUBB wraps
+   under its picture): one scene's king, kubb and baton a row */
+/* the avatars keep to the card's margins at every width (QA 2026-12-10: at 500 px the
+   scene tiles' reach into the padding ran them past the profile's other rows) */
+.avatar-tiles {
+  width: 100%;
+  margin-inline: 0;
+}
+.avatar-tiles > .tile {
+  flex-basis: calc((100% - 12px) / 3);
+}
+@media (min-width: 600px) {
+  .avatar-tiles > .tile {
+    flex-basis: calc((100% - 16px) / 3);
+  }
+}
+@media (max-width: 359px) {
+  .avatar-tiles > .tile {
+    flex-basis: calc((100% - 6px) / 2);
+  }
+}
+.avatar-tiles .tile img.avatar {
+  display: block;
+  width: min(72%, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 8px auto;
+}
+.tile-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 1px;
+  border-top: var(--line) solid var(--ink);
+  font: 700 14px/1.2 var(--jt-font-body);
+  /* tight enough for TOURNAMENT on a phone's third of the card */
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-align: center;
+}
+.tile[aria-checked="true"] {
+  box-shadow: var(--shadow-control);
+}
+.tile[aria-checked="true"] .tile-name {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* a card's foot: what is quiet at the left, the go button at the right */
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 16px;
+}
+.card-foot .menu-version {
+  margin: 0;
+}
+/* a card's main button across its width (REMATCH, BACK TO THE MATCH) */
+.card .btn.wide {
+  display: flex;
+  width: 100%;
+  margin-top: 12px;
+}
+.card .btn.go.wide {
+  min-height: 56px;
+  font-size: 26px;
+}
+/* two plain buttons side by side (WATCH REPLAY and SCORE SHEET); the menu's two
+   by two grid */
+.card-pair,
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.card-pair:empty {
+  display: none;
+}
+.card-pair .btn,
+.menu-grid .btn {
+  white-space: normal;
+  text-align: center;
+}
+/* the menu's rows under its go button (the MMenu board): one a line, full width,
+   plain words at the left */
+.card.menu .menu-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.card.menu .btn.go.wide {
+  margin-top: 4px;
+}
+.card.menu .btn.menu-row {
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: none;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--jt-font-body, inherit);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+}
+.card.menu .btn.menu-row:active {
+  transform: none;
+}
+/* the share card's link and COPY LINK */
+.share-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 8px;
+}
+
+/* the release label at the menu's foot, "0.2.0 (0.8.1)" (src/site/release.js) */
+.menu-version {
+  margin: 12px 0 0;
+  font-size: var(--jt-size-meta);
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* a new version is out (src/ui/update.js): small, under MENU on a wide
+   screen (the minimap is bottom left, the dial bottom right) */
+.update-note {
+  position: absolute;
+  right: calc(var(--safe-right) + 12px + var(--look-r));
+  top: calc(var(--safe-top) + 66px);
+  max-width: min(420px, calc(100% - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  font-weight: 700;
+}
+/* beside a wide screen's linear meter (Game.placeRoom): it wraps rather
+   than reach the rail's widest (44vw) */
+.meter-room .update-note {
+  max-width: min(
+    420px,
+    calc(56vw - 32px - var(--look-r) - var(--safe-left) - var(--safe-right))
+  );
+}
+
+/* the feedback card (src/ui/report.js) */
+.report {
+  width: min(560px, 100%);
+}
+/* the kind of feedback: real radio inputs drawn as the site's segmented buttons */
+.report-kind {
+  border: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+.report-kind-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+.report-kind-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.report-kind-btn:has(.report-kind-input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.report-kind-btn:has(.report-kind-input:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.report-kind:disabled .report-kind-btn {
+  opacity: 0.6;
+  cursor: default;
+}
+.report-part[hidden] {
+  display: none;
+}
+.report-hint {
+  margin: 0;
+  font-size: 14px;
+}
+/* the picture of the pitch to paint on (src/ui/paint.js): it takes its own touches,
+   so painting never scrolls the card; the card scrolls from anywhere else */
+.report-paint {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.report-paint-frame {
+  display: flex;
+  justify-content: center;
+}
+.report-paint-canvas {
+  display: block;
+  max-width: 100%;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-control);
+  touch-action: none;
+  cursor: crosshair;
+}
+.report-paint-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.report-paint-full {
+  margin: 0;
+  font-size: 14px;
+}
+.report-paint.is-locked {
+  opacity: 0.6;
+}
+.report-field {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+}
+.report-text {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+  font: 500 16px/1.4 var(--jt-font-body);
+  color: var(--ink);
+  resize: vertical;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.report-text:disabled {
+  opacity: 0.6;
+}
+.report-note {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.report-status:empty {
+  display: none;
+}
+.report-status {
+  font-weight: 700;
+}
+
+/* the score sheet (src/ui/sheet.js) */
+.sheet {
+  width: min(640px, 100%);
+}
+.sheet-note {
+  font-size: 14px;
+}
+.sheet-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+.sheet-text {
+  margin: 8px 0 0;
+  max-height: min(52vh, 460px);
+  overflow: auto;
+  padding: 8px 10px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--field);
+  font: 500 14px/1.45 var(--jt-font-mono);
+  color: var(--ink);
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.sheet-status:empty {
+  display: none;
+}
+.sheet-status {
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+.howto {
+  width: min(520px, 100%);
+}
+.howto-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+/* the throw's heads-up bar on a patch of pitch (src/ui/howto.js) */
+.howto-dial {
+  width: 240px;
+  height: 260px;
+}
+
+/* the raise and punishment panels: at the bottom, the pitch above */
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--safe-bottom) + 12px);
+  transform: translateX(-50%);
+  width: min(520px, calc(100% - 24px));
+  padding: 10px 14px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.panel .row {
+  margin-top: 8px;
+}
+/* two fixed slots (src/ui/cards.js slots): the automatic choices at the left,
+   the confirming action at the right */
+.panel-slots {
+  justify-content: space-between;
+}
+.panel-auto,
+.panel-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.panel-confirm {
+  margin-left: auto;
+}
+.panel-text {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+/* the raise panel's END 1 and END 2: the kubb itself is the control, so they
+   are out of sight until the keyboard reaches one (src/ui/cards.js raisePanel) */
+.raise-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.raise-heading .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+#ui .panel .raise-pick,
+:root[data-input]
+  #ui
+  .panel
+  :is([data-test="raise-text"], [data-test="punish"] .panel-text) {
+  display: none;
+}
+:root[data-input] #ui .panel .raise-pick {
+  display: inline-flex;
+}
+:root:not([data-input]) .panel .raise-end:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.why {
+  margin: 6px 0 0;
+  display: inline-block;
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #e2483d;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 18px;
+}

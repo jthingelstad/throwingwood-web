@@ -57,6 +57,15 @@ export function jsonLd(data) {
 
 // origin: the host the page is canonical on (the game's pages: the game's host once it
 // is live, config.gameBase); ld: the page's structured data, or none.
+// The page's one stylesheet, by kind of page: the build's hashed bundles
+// (tools/build.mjs buildStyles), set before the pages are written. Until then (a test
+// that renders a page alone) the source's names.
+const STYLESHEETS = { site: "/style.css", game: "/game.css" };
+export function setStylesheets({ site, game }) {
+  STYLESHEETS.site = site;
+  STYLESHEETS.game = game;
+}
+
 function head({
   title,
   description,
@@ -68,6 +77,7 @@ function head({
   origin = ORIGIN,
   ld = null,
   pwa = false,
+  stylesheet = STYLESHEETS.site,
 }) {
   const url = `${origin}${path}`;
   const imageUrl = `${ORIGIN}${image}`;
@@ -79,8 +89,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : ""}${app ? `${appBanner
 <meta name="theme-color" content="#4f9a3b">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${pwa ? `${pwaHead()}\n` : ""}<link rel="stylesheet" href="/shared/tokens.css">
-<link rel="stylesheet" href="/style.css">
+${pwa ? `${pwaHead()}\n` : ""}<link rel="stylesheet" href="${stylesheet}">
 <link rel="preload" href="/fonts/LondrinaSolid-Black.woff2" as="font" type="font/woff2" crossorigin>
 ${noindex ? "" : `<link rel="canonical" href="${url}">\n`}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
@@ -233,7 +242,6 @@ export function gamePage({
   description,
   config,
   script,
-  styles = [],
   noindex = false,
   tinylytics = false,
   bodyClass = "game",
@@ -252,8 +260,7 @@ export function gamePage({
   return `<!doctype html>
 <html lang="en" class="game-html">
 <head>
-${head({ title, description, path, noindex, origin, pwa, ...SHARE })}
-${styles.map((href) => `<link rel="stylesheet" href="${href}">`).join("\n")}
+${head({ title, description, path, noindex, origin, pwa, ...SHARE, stylesheet: STYLESHEETS.game })}
 <script type="application/json" id="kubb-config">${json}</script>
 <script type="module" src="${script}"></script>
 </head>

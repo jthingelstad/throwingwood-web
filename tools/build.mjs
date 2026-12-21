@@ -37,6 +37,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { PAGES } from "../src/site/pages.mjs";
+import { setStylesheets } from "../src/site/layout.mjs";
+import { styleSource } from "./styles.mjs";
 import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
@@ -179,6 +181,65 @@ export function androidLinks(fingerprint, preview = ANDROID_PREVIEW_CERT) {
     links.push(androidTarget("com.throwingwood.app.preview", preview));
   return links;
 }
+// A stylesheet's url()s stay the site's own addresses (/fonts/..., the shared tokens'
+// fonts/... under /shared/): the files are public/'s, served where they are, never
+// copied beside the bundle.
+const publicUrls = {
+  name: "public-urls",
+  setup(b) {
+    b.onResolve({ filter: /.*/ }, (args) => {
+      if (args.kind !== "url-token") return undefined;
+      if (/^(\/|[a-z]+:)/i.test(args.path))
+        return { path: args.path, external: true };
+      const file = path.resolve(args.resolveDir, args.path);
+      const rel = path.relative(path.resolve("public"), file);
+      if (rel.startsWith("..") || path.isAbsolute(rel))
+        throw new Error(`${args.importer} names ${args.path}, not in public/`);
+      return { path: `/${rel.split(path.sep).join("/")}`, external: true };
+    });
+  },
+};
+
+// The two stylesheets, a reading page's (siteCss) and a game page's (gameCss), in
+// dist/assets/ with their hash in the name: one request a page, and the cache rules
+// of every hashed asset. Until the deploy's live check names the hashed file,
+// /style.css and /game.css are written too, unminified as before; no page names them.
+export const STYLE_ENTRIES = {
+  site: "src/styles/pages/site.css",
+  game: "src/styles/pages/game.css",
+};
+async function buildStyles({ quiet }) {
+  const result = await build({
+    entryPoints: STYLE_ENTRIES,
+    bundle: true,
+    // whitespace and comments only: a rule's values reach the page as written (a custom
+    // property keeps its text, which a script may read)
+    minifyWhitespace: true,
+    sourcemap: "linked",
+    outdir: "dist/assets",
+    entryNames: "[name]-[hash]",
+    plugins: [publicUrls],
+    metafile: true,
+    logLevel: quiet ? "silent" : "warning",
+  });
+  const out = {};
+  for (const [file, meta] of Object.entries(result.metafile.outputs)) {
+    if (!file.endsWith(".css")) continue;
+    const name = Object.keys(STYLE_ENTRIES).find(
+      (k) => STYLE_ENTRIES[k] === meta.entryPoint,
+    );
+    if (name)
+      out[`${name}Css`] =
+        `/${path.relative("dist", file).split(path.sep).join("/")}`;
+  }
+  for (const name of Object.keys(STYLE_ENTRIES))
+    if (!out[`${name}Css`])
+      throw new Error(`esbuild wrote no ${name} stylesheet`);
+  await fs.copyFile("src/styles/site.css", "dist/style.css");
+  await fs.writeFile("dist/game.css", styleSource("game"));
+  return out;
+}
+
 export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
   quiet = false,
@@ -235,7 +296,6 @@ export async function buildSite({
   const assets = {};
   for (const [file, meta] of Object.entries(result.metafile.outputs)) {
     const url = `/${path.relative("dist", file).split(path.sep).join("/")}`;
-    if (file.endsWith(".css")) assets.css = url;
     if (!file.endsWith(".js")) continue;
     const entry = Object.keys(entries).find(
       (name) => entries[name] === meta.entryPoint,
@@ -245,6 +305,11 @@ export async function buildSite({
   for (const name of Object.keys(entries)) {
     if (!assets[name]) throw new Error(`esbuild wrote no ${name} entry`);
   }
+
+  // The stylesheets: one per kind of page (src/styles/pages/), bundled and minified
+  // like the scripts, with the content's hash in the name.
+  Object.assign(assets, await buildStyles({ quiet }));
+  setStylesheets({ site: assets.siteCss, game: assets.gameCss });
 
   const commit = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || null;
   const engine = carried[0].version;

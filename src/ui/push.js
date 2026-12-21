@@ -3,7 +3,7 @@
 // pitch's card, Your profile, Settings, Your games) slides in from the right while what
 // was there moves left, as an iPhone's navigation does; going back slides it out to the
 // right. The View Transitions API where the browser has it, about 250 ms, ease-out
-// (public/game.css "push navigation"); a plain swap where it does not, and always when
+// (src/styles/game/look.css "push navigation"); a plain swap where it does not, and always when
 // the player asks for reduced motion. Sheets (short pickers and confirms) never slide.
 //
 //   slide(update, { back })  runs update() (which changes the page) as one slide;
