@@ -1600,20 +1600,24 @@ newcomer is sent to, null on the last, section 4b "Nobody waits"; `playingNow`: 
 ### Effects
 
 Carry them out in the order given, synchronously where the platform allows (SQLite in a
-Durable Object is synchronous), and serialize each `send` frame once.
+Durable Object is synchronous), and serialize each `send` frame once. `effects.mjs` is
+the one executor: `effectRunner(ports)` takes a function for every kind in
+`EFFECT_KINDS` (the table below) and refuses a set that misses one, and the Durable
+Object, `tools/pitch-dev.mjs` and the tests' harness each run their effects through it.
 
-| `kind`    | Fields                                                                    | The object does                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `send`    | `to: [conn], frame`                                                       | `JSON.stringify(frame)` once, send it to each socket (ignore one that is gone)                                                                  |
-| `close`   | `conn, code, reason`                                                      | close that socket                                                                                                                               |
-| `attach`  | `conn, member, role, rev?, emotes?`                                       | `serializeAttachment` of the five (`member: null` after a leave; `rev`, 2 or 3, and `emotes: true` after a join; all back in `conns` on waking) |
-| `persist` | any of `pitch, doc, members, match, head, acts, clearActs, outbox, unbox` | one transaction (below); also `emotes` and `tally` (server 36)                                                                                  |
-| `push`    | `k, made, topic, body`                                                    | send to the AWS function, signed (topics below); retry, never block the pitch                                                                   |
-| `listing` | `pitch, entry \| null`                                                    | tell the `LobbyDO`: list `entry`, or take the pitch off                                                                                         |
-| `lobby`   | `people, accounts?, who?`                                                 | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on          |
-| `alarm`   | `at \| null`                                                              | `setAlarm(at)`, or `deleteAlarm()`                                                                                                              |
-| `wipe`    | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                           |
-| `note`    | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                          |
+| `kind`        | Fields                                                                    | The object does                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `send`        | `to: [conn], frame`                                                       | `JSON.stringify(frame)` once, send it to each socket (ignore one that is gone)                                                                  |
+| `close`       | `conn, code, reason`                                                      | close that socket                                                                                                                               |
+| `attach`      | `conn, member, role, rev?, emotes?`                                       | `serializeAttachment` of the five (`member: null` after a leave; `rev`, 2 or 3, and `emotes: true` after a join; all back in `conns` on waking) |
+| `persist`     | any of `pitch, doc, members, match, head, acts, clearActs, outbox, unbox` | one transaction (below); also `emotes` and `tally` (server 36)                                                                                  |
+| `push`        | `k, made, topic, body`                                                    | send to the AWS function, signed (topics below); retry, never block the pitch                                                                   |
+| `listing`     | `pitch, entry \| null`                                                    | tell the `LobbyDO`: list `entry`, or take the pitch off                                                                                         |
+| `lobby`       | `people, accounts?, who?`                                                 | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on          |
+| `alarm`       | `at \| null`                                                              | `setAlarm(at)`, or `deleteAlarm()`                                                                                                              |
+| `read-record` | none                                                                      | a player asked for the pitch's record (a `record` frame): read it from the api now                                                              |
+| `wipe`        | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                           |
+| `note`        | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                          |
 
 With `commitOrder: "relay-first"` (the default) the `persist` comes after the frames;
 with `write-first` before them. `push`, `listing`, `lobby` and `alarm` always come last.

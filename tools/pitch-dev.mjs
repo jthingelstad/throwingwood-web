@@ -63,6 +63,7 @@ import {
   step,
   PITCH_CODE,
 } from "../backend/pitch-server/core.mjs";
+import { effectRunner } from "../backend/pitch-server/effects.mjs";
 import {
   report,
   listing,
@@ -374,67 +375,57 @@ export async function startPitchServer({
     apply(p, r.effects);
   }
 
+  // Each pitch's runner, its ports bound to that pitch (backend/pitch-server/effects.mjs).
   function apply(p, effects) {
-    for (const e of effects) {
-      switch (e.kind) {
-        case "send": {
-          const text = JSON.stringify(e.frame);
-          for (const to of e.to) {
-            const ws = p.sockets.get(to);
-            if (ws && ws.readyState === 1) ws.send(text);
-          }
-          break;
+    p.run ??= effectRunner({
+      send: (e) => {
+        const text = JSON.stringify(e.frame);
+        for (const to of e.to) {
+          const ws = p.sockets.get(to);
+          if (ws && ws.readyState === 1) ws.send(text);
         }
-        case "close": {
-          const ws = p.sockets.get(e.conn);
-          p.sockets.delete(e.conn);
-          try {
-            ws?.close(e.code ?? 1000, String(e.reason ?? "").slice(0, 120));
-          } catch {}
-          break;
-        }
-        case "attach":
-        case "persist":
-          break; // nothing sleeps here, so nothing need be kept
-        case "push":
-          deliver(p, e);
-          break;
-        case "lobby":
-          deliver(p, {
-            k: `lobby:${Date.now()}`,
-            made: p.state.made,
-            topic: "lobby",
-            body: {
-              pitch: p.code,
-              people: e.people,
-              ...(e.accounts?.length ? { accounts: e.accounts } : {}),
-              ...(e.who ? { who: e.who } : {}),
-            },
-            lobby: true,
-          });
-          break;
-        case "listing":
-          report(
-            lobby,
-            { pitch: p.code, entry: e.entry, at: Date.now(), seq: ++listSeq },
-            Date.now(),
-          );
-          break;
-        case "alarm":
-          setPitchAlarm(p, e.at, () => event(p, { type: "tick" }));
-          break;
-        case "wipe":
-          clearTimeout(p.timer);
-          if (p.sockets.size === 0) live.delete(p.code);
-          break;
-        case "note":
-          break; // the Worker logs these diagnostics. No remote logger here.
-        case "read-record":
-          break; // this stand-in reads no pitch record (the Durable Object does)
-        default:
-          throw new Error(`unknown effect ${e.kind}`);
-      }
-    }
+      },
+      close: (e) => {
+        const ws = p.sockets.get(e.conn);
+        p.sockets.delete(e.conn);
+        try {
+          ws?.close(e.code ?? 1000, String(e.reason ?? "").slice(0, 120));
+        } catch {}
+      },
+      // nothing sleeps here, so nothing need be kept
+      attach: () => {},
+      persist: () => {},
+      wipe: () => {
+        clearTimeout(p.timer);
+        if (p.sockets.size === 0) live.delete(p.code);
+      },
+      alarm: (e) => setPitchAlarm(p, e.at, () => event(p, { type: "tick" })),
+      push: (e) => deliver(p, e),
+      lobby: (e) =>
+        deliver(p, {
+          k: `lobby:${Date.now()}`,
+          made: p.state.made,
+          topic: "lobby",
+          body: {
+            pitch: p.code,
+            people: e.people,
+            ...(e.accounts?.length ? { accounts: e.accounts } : {}),
+            ...(e.who ? { who: e.who } : {}),
+          },
+          lobby: true,
+        }),
+      listing: (e) =>
+        report(
+          lobby,
+          { pitch: p.code, entry: e.entry, at: Date.now(), seq: ++listSeq },
+          Date.now(),
+        ),
+      // this stand-in reads no pitch record (the Durable Object does)
+      "read-record": () => {},
+      // the Worker logs these diagnostics. No remote logger here.
+      note: () => {},
+    });
+    p.run(effects);
   }
 
   // A push to the api, signed as the Worker signs it, then confirmed to the core.
