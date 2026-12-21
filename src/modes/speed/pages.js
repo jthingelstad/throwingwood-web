@@ -1,6 +1,7 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
 import { h } from "../../ui/dom.js";
+import { keyNamed } from "../../game/inputs.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
   WORDS,
@@ -232,7 +233,7 @@ export function how(ctx) {
     ),
   );
   const key = (e) => {
-    if (e.key === "Escape") ctx.close();
+    if (keyNamed("back", e)) ctx.close();
   };
   addEventListener("keydown", key);
   ctx.root.append(root);
