@@ -190,14 +190,10 @@ import { engineHasBadges } from "../game/badge-flow.js";
 const SNAPSHOT_BYTES = 64 * 1024; // the existing pitch wire limit
 const utf8 = new TextEncoder();
 
-// The line under the status pill when the member whose turn it is has gone (awayLine).
-const ACTS = { throw: "THROW", raise: "RAISE", punish: "PLACE" };
-export const AWAY_WORDS = {
-  away: (name) => `${name} IS AWAY.`,
-  waiting: "WAITING FOR THEM TO COME BACK.",
-  you: (kind) => `YOU ${ACTS[kind] ?? "PLAY"} FOR THEM.`,
-  other: (name, kind) => `${name} ${ACTS[kind] ?? "PLAY"}S FOR THEM.`,
-};
+// The line under the status pill when the member whose turn it is has gone (awayLine):
+// its words are their own module, so tools/contract.mjs reads them without the controller.
+export { AWAY_WORDS } from "./away-words.js";
+import { AWAY_WORDS } from "./away-words.js";
 
 export const tune = {
   tickMs: 200, // the controller's clock: drain, seats, the open listing

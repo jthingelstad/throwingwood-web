@@ -23,6 +23,21 @@
 export const COLLECTOR =
   "https://tinylytics.app/collector/app/kBzN1rZU3w1qyYHdjiFm";
 export const PLATFORM = "Web";
+// Every client's platform label, one spelling each (docs/ANALYTICS.md "Platform"). The
+// Steam builds name their OS and CPU (Jamie, 2026-12-21: "Steam should be labeled
+// including the architecture"); "macOS" alone is the iPhone app on a Mac.
+export const PLATFORMS = Object.freeze([
+  "Web",
+  "iOS",
+  "iPadOS",
+  "macOS",
+  "tvOS",
+  "visionOS",
+  "Android",
+  "Steam macOS arm64",
+  "Steam Windows x64",
+  "Steam Linux x64",
+]);
 export const FLUSH_EVERY = 180_000;
 export const MAX_EVENTS = 100;
 export const MAX_BYTES = 16 * 1024;

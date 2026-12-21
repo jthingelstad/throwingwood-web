@@ -29,9 +29,14 @@ that device in its name (`/tv/...`, `/display/...`, `/vision/...`).
   minutes, and when the page is hidden or left (the app resigns or goes to the
   background): one POST of JSON, at most 100 events and 16 KB, fire and forget, never
   retried, dropped if it does not go.
-- **Platform**, one spelling each: `Web` (the browser; Tinylytics' own default spelling
-  for a web app), `iOS`, `iPadOS`, `macOS` (the iPhone app on a Mac), `tvOS`,
-  `visionOS`, `Android`.
+- **Platform**, one spelling each (`PLATFORMS` in `src/net/counts.js`, written to
+  `contract/words.json`'s `analytics.platforms`): `Web` (the browser; Tinylytics' own
+  default spelling for a web app), `iOS`, `iPadOS`, `macOS` (the iPhone app on a Mac),
+  `tvOS`, `visionOS`, `Android`, and the Steam builds by OS and CPU (Jamie, 2026-12-21:
+  "Steam should be labeled including the architecture"): `Steam macOS arm64`,
+  `Steam Windows x64`, `Steam Linux x64`. A new Steam image adds its own label here
+  first. The counts go to Tinylytics, never through the api, so the api needs no change
+  for a new label.
 - **`app_version`**: the apps' marketing version (`CFBundleShortVersionString`). The web
   sends none: its version (1.28.0 and on) is not the apps' line and would sit beside
   theirs in one Versions list. The web is always its newest deploy.
