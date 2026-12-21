@@ -6,7 +6,7 @@
 // games apart from Kubb's, and lets in only accounts flagged for the mode. Removing a
 // mode is its one line here.
 
-export const VARIANTS = Object.freeze(["baseball", "power"]);
+export const VARIANTS = Object.freeze(["baseball", "power", "speed"]);
 
 // the shape of a mode id anywhere it is read (a card's `m`, a pitch record): a card made
 // for a mode this server does not list yet still reads, so the two deploys need no order

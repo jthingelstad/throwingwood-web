@@ -1,0 +1,237 @@
+// A game mode's pitch (PROTOCOL.md section 4e): who may join it, its week for a match,
+// the seat an account takes up again from any device, and its pushes and listing.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { Harness, act, id, start } from "./harness.mjs";
+import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
+import {
+  LIMITS,
+  cleanRecord,
+  listingEntry,
+  step,
+} from "../../backend/pitch-server/core.mjs";
+
+const KEY = "test-card-key-not-a-secret";
+const DAY = 24 * 3600 * 1000;
+const WEEK = 7 * DAY;
+const ANNA = "AnnaAnnaAnnaAnna";
+const BERT = "BertBertBertBert";
+const nodeMac = (key, text) => createHmac("sha256", key).update(text).digest();
+const RECORD = {
+  name: null,
+  scene: "day",
+  open: false,
+  fixed: true,
+  quick: false,
+  tag: "#K7QM3RXT",
+  opened: null,
+  faded: false,
+  pin: null,
+};
+
+function pitch({ variant = "baseball", record = {}, ...options } = {}) {
+  const h = new Harness({ options: { cardKey: KEY, ...options } });
+  const given = { ...RECORD, ...(variant ? { variant } : {}), ...record };
+  h.apply(step(h.state, { type: "record", record: given, now: h.now }).effects);
+  return h;
+}
+const card = (h, acct, m = ["baseball"], extra = {}) =>
+  signCard(
+    {
+      acct,
+      name: "Brave Birch",
+      king: "snow",
+      iat: Math.floor(h.now / 1000),
+      exp: Math.floor(h.now / 1000) + CARD.ttl,
+      ...(m ? { m } : {}),
+      ...extra,
+    },
+    KEY,
+    nodeMac,
+  );
+const enter = (h, conn, name, acct, extra = {}) =>
+  h.join(conn, name, {
+    rev: 3,
+    variant: "baseball",
+    card: card(h, acct),
+    ...extra,
+  });
+
+// Anna and Bert in a running match, one a side
+function playing(options) {
+  const h = pitch(options);
+  const j = enter(h, "a", "anna", ANNA);
+  assert.equal(j.t, "joined");
+  enter(h, "b", "bert", BERT);
+  const doc = {
+    ...h.state.doc.value,
+    teams: { A: [id("anna")], B: [id("bert")] },
+    started: true,
+    n: 1,
+    match: {
+      players: { A: [{ id: id("anna") }], B: [{ id: id("bert") }] },
+    },
+  };
+  h.send("a", start(h.state.doc.v, 1, { doc }));
+  assert.equal(h.take("a").find((f) => f.t === "ok")?.re, "start");
+  h.send("a", act(1));
+  h.take("a");
+  h.take("b");
+  return h;
+}
+
+test("a join that names no mode is answered as at a code nobody has used", () => {
+  const h = pitch();
+  const none = {
+    t: "error",
+    code: "no-pitch",
+    message: "There is no such pitch.",
+    re: "join",
+  };
+  assert.deepEqual(h.join("a", "anna"), none);
+  assert.deepEqual(h.join("b", "anna", { rev: 3 }), none);
+  // an app without modes, signed in to an account that has them
+  assert.deepEqual(h.join("c", "anna", { rev: 3, card: card(h, ANNA) }), none);
+  assert.deepEqual(
+    h.join("d", "olga", { rev: 3, role: "observer", card: card(h, ANNA) }),
+    none,
+  );
+  assert.equal(h.state.fresh, true);
+  // faded or not, it learns nothing
+  const f = pitch({ record: { faded: true } });
+  assert.deepEqual(f.join("a", "anna", { rev: 3 }), none);
+});
+
+test("a join that names the mode needs a card whose account has it", () => {
+  const h = pitch();
+  const why = (extra) => {
+    h.tick(60_000); // joins from one place are counted by the minute
+    const f = h.join("a", "anna", { rev: 3, variant: "baseball", ...extra });
+    assert.deepEqual([f.code, f.variant], ["variant", "baseball"]);
+    assert.ok(f.message.length > 10);
+    return f.why;
+  };
+  assert.equal(why({}), "card");
+  assert.equal(why({ card: "nonsense" }), "invalid");
+  assert.equal(why({ card: card(h, ANNA, null) }), "account");
+  assert.equal(why({ card: card(h, ANNA, ["power"]) }), "account");
+  assert.equal(why({ card: card(h, ANNA), variant: "power" }), "other");
+  const old = card(h, ANNA);
+  h.now += (CARD.ttl + 1) * 1000;
+  assert.equal(why({ card: old }), "expired");
+  const j = enter(h, "a", "anna", ANNA);
+  assert.equal(j.t, "joined");
+  assert.equal(j.doc.variant, "baseball");
+  // nobody is shown what the card may play
+  assert.equal(JSON.stringify(j).includes('"m":'), false);
+  // and an observer the same
+  const o = h.join("o", "olga", {
+    rev: 3,
+    variant: "baseball",
+    role: "observer",
+  });
+  assert.deepEqual([o.code, o.why], ["variant", "card"]);
+  assert.equal(enter(h, "o", "olga", BERT, { role: "observer" }).t, "joined");
+});
+
+test("Kubb's pitch is the same whether a join names a mode or not", () => {
+  const plain = pitch({ variant: null });
+  const named = pitch({ variant: null });
+  const a = plain.join("a", "anna", { rev: 3 });
+  const b = named.join("a", "anna", { rev: 3, variant: "baseball" });
+  assert.equal("variant" in a.doc, false);
+  assert.deepEqual({ ...b, key: "" }, { ...a, key: "" });
+  assert.equal("variant" in cleanRecord(RECORD), false);
+});
+
+test("the lobby keeps its mode", () => {
+  const h = pitch();
+  const j = enter(h, "a", "anna", ANNA);
+  // on the mode's own scene, or none named for its first
+  const at = pitch({ record: { scene: "ballpark" } });
+  const doc = enter(at, "a", "anna", ANNA).doc;
+  assert.deepEqual(doc.settings, { scene: "ballpark" });
+  const first = pitch({ record: { scene: null } });
+  assert.deepEqual(enter(first, "a", "anna", ANNA).doc.settings, {});
+  const { variant, ...bare } = j.doc;
+  for (const doc of [bare, { ...j.doc, variant: "power" }]) {
+    h.send("a", { t: "set", id: 1, base: h.state.doc.v, doc });
+    assert.equal(h.take("a").at(-1).code, "fixed");
+  }
+});
+
+test("a mode's match waits a week for its people", () => {
+  const h = playing();
+  h.close("a");
+  h.close("b");
+  const gone = h.now;
+  assert.ok(LIMITS.variantAbandonMs === WEEK);
+  h.tick(LIMITS.hostGraceMs);
+  assert.equal(h.alarm, gone + WEEK);
+  h.tick(WEEK - LIMITS.hostGraceMs - 1);
+  h.wake();
+  assert.equal(h.state.match.over, false);
+  // back the next moment, on the same device, to the running match
+  const j = enter(h, "a", "anna", ANNA);
+  assert.deepEqual([j.t, j.match.seq, j.doc.started], ["joined", 1, true]);
+  h.close("a");
+  h.tick(WEEK);
+  assert.equal(h.state.match.over, true);
+});
+
+test("an account takes its seat up from another device", () => {
+  for (const how of ["away", "left", "connected"]) {
+    const h = playing({ pin: true });
+    if (how === "away") h.close("a");
+    if (how === "left") h.send("a", { t: "leave" });
+    const j = enter(h, "phone", "phone", ANNA, { dt: DAY });
+    assert.deepEqual([j.t, j.you], ["joined", id("anna")], how);
+    assert.equal(typeof j.key, "string");
+    if (how === "connected") assert.equal(h.take("a").at(-1).code, "replaced");
+    assert.equal(h.state.members.has(id("phone")), false);
+    h.send("phone", act(2));
+    assert.equal(h.take("phone").at(-1).t, "ok", how);
+    // its reconnect, by its own member id or by the seat's
+    h.close("phone");
+    assert.equal(enter(h, "phone2", "phone", ANNA).you, id("anna"));
+    h.close("phone2");
+    const again = enter(h, "phone3", "anna", ANNA, { key: j.key });
+    assert.equal(again.you, id("anna"));
+  }
+});
+
+test("nobody else takes a seat, and Kubb's seats stay with their device", () => {
+  const h = playing();
+  h.close("a");
+  const j = enter(h, "c", "cara", "CaraCaraCaraCara");
+  assert.equal(j.you, id("cara"));
+  const f = enter(h, "d", "anna", "CaraCaraCaraCara", { key: null });
+  assert.equal(f.code, "bad-key");
+  // to watch, it is another member
+  const o = enter(h, "o", "olga", ANNA, { role: "observer" });
+  assert.equal(o.you, id("olga"));
+  const k = playing({ variant: null });
+  k.close("a");
+  assert.equal(enter(k, "phone", "phone", ANNA).you, id("phone"));
+  k.tick(LIMITS.abandonMs);
+  k.close("b");
+  k.close("phone");
+  k.tick(LIMITS.abandonMs);
+  assert.equal(k.state.match.over, true);
+});
+
+test("its pushes say the mode, and it is on no open list", () => {
+  const h = playing({ watchPush: true });
+  h.send("a", act(2, { over: true }));
+  const topics = h.pushes.map((p) => p.topic);
+  for (const t of ["open", "start", "act", "keep"])
+    assert.ok(topics.includes(t), t);
+  assert.ok(h.pushes.every((p) => p.body.variant === "baseball"));
+  assert.deepEqual(h.lobbies, []);
+  h.state.open = { state: "lobby", seats: 6 };
+  const e = listingEntry(h.state);
+  assert.ok(!e || e.listed === false || e.lasting);
+  const k = playing({ variant: null });
+  assert.ok(k.pushes.every((p) => !("variant" in p.body)));
+});
