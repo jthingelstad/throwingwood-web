@@ -36,6 +36,9 @@ modules, so each client can test its copy against them.
     Steam build's front is `steam`, whatever its OS and CPU. The Apple app's pitch
     member `c` names its device (`ios` an iPhone, `ipados` an iPad, `mac` the Mac,
     `tvos` an Apple TV), and so does its error report's `os`; its `client` stays the app.
+    `errorOses` is every `os` an error report may name (`ERROR_OSES` in
+    `src/net/errors.js`): a Steam build sends `mac`, `windows` or `linux`, and `steam` is
+    still taken from older desktop builds.
   - `numbers`: the timings both native clients must share, as the web's own tunes: the
     aim on the wire (`aim`: samples a second, how far behind a watcher draws, how long
     an action waits for its aim, a silent sender), the socket (`pitch`: keep-alive,

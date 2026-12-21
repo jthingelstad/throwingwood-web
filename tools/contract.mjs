@@ -30,6 +30,7 @@ import { ACTIONS, KID_ACTIONS, PLATFORMS, SCREENS } from "../src/net/counts.js";
 import { aimTune } from "../src/net/aim.js";
 import { pitchTune } from "../src/net/pitch-client.js";
 import { emoteTune } from "../src/net/emotes.js";
+import { ERROR_OSES } from "../src/net/errors.js";
 import { registerJsx } from "./jsx.mjs";
 import { recordExchanges } from "./api-exchanges.mjs";
 
@@ -259,6 +260,8 @@ export function contract() {
     api: {
       devicePlatforms: [...API_DEVICE_PLATFORMS],
       fronts: [...API_FRONTS],
+      // an error report's `os` (API.md "Error reports"): any other is refused
+      errorOses: [...ERROR_OSES],
     },
     numbers: numbers(),
   };

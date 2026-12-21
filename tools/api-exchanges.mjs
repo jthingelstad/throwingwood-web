@@ -1429,7 +1429,7 @@ async function story(w) {
   );
   await ex(
     "report-error-steam",
-    "An error report from a Steam desktop build, as it sends one: its client is its os.",
+    "An error report from a Steam desktop build, as it sends one: client steam, the computer's own os.",
     POST(
       "/report",
       {
@@ -1443,7 +1443,7 @@ async function story(w) {
           engine: "3.3.0",
           client: "steam",
           mode: "solo",
-          os: "steam",
+          os: "windows",
         },
       },
       { origin: false },
