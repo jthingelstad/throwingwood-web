@@ -74,6 +74,7 @@ export function makeHud(ctx, race) {
   let raf = 0;
   let lit = -1;
   let goneAt = null;
+  let counted = false; // saw the count: GO shows; joined partway, it does not
   const reduced = () => ctx.reduced?.();
 
   function frame() {
@@ -89,6 +90,11 @@ export function makeHud(ctx, race) {
     const counting = v.phase === "ready" || v.phase === "countdown" || t < 0;
     time.textContent = clock(Math.max(0, t));
     time.classList.toggle("sp-stopped", race.mine?.time != null);
+    if (counting) {
+      counted = true; // a rematch's count starts the window afresh
+      if (t < 0) goneAt = null;
+    } else if (goneAt == null && v.phase !== "ready")
+      goneAt = performance.now() - (counted ? 0 : 900);
     // the lights: three come on a second apart, then all go green at GO
     if (counting || (goneAt != null && performance.now() - goneAt < 900)) {
       lights.hidden = false;
@@ -115,8 +121,6 @@ export function makeHud(ctx, race) {
     } else {
       lights.hidden = true;
     }
-    if (t >= 0 && goneAt == null && v.phase !== "ready")
-      goneAt = performance.now() - 900;
   }
 
   function update(view) {
