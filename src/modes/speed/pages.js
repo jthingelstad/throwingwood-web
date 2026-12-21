@@ -8,6 +8,7 @@ import {
   clock,
   keepBest,
   otherOf,
+  kubbsOf,
   progressOf,
 } from "./words.js";
 
@@ -57,9 +58,12 @@ export function end(ctx) {
 
       // the big number: your time; lost, the winner's, and how far you got under it
       const how = need?.over?.how ?? need?.how ?? null;
-      const n = progressOf(me);
+      const kubbs = kubbsOf(view);
+      const n = progressOf(me, kubbs);
       const got =
-        n >= 5 ? "Your king was open" : `You had ${n} of 5 kubbs down`;
+        n >= kubbs
+          ? "Your king was open"
+          : `You had ${n} of ${kubbs} kubbs down`;
       let big = clock(me.time);
       let under = null;
       if (me.time == null && me.out) big = "Out";
