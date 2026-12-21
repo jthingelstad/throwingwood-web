@@ -14,17 +14,11 @@ import { NO_CONTROL, NO_PLAYERS } from "./pitch-lines.js";
 export class PitchChecked {
   // ---------- engine 1.5.0: checked move by move ----------
 
-  // Whether this match is played under engine 1.5's checks: the match's own engine has
-  // applyFrom and rebuild (features, never versions), and this page plays it.
+  // Whether this match is played under engine 1.5's checks: this page plays it, and the
+  // pitch has not refused it. Every engine the web carries (3.2 on) has applyFrom and
+  // rebuild, so the match's own engine is not asked.
   trusted() {
-    const e = this.game?.engine;
-    return (
-      this.mode === "match" &&
-      !this.refused &&
-      this.matchMm !== undefined &&
-      !!e?.has?.("applyFrom") &&
-      !!e.has("rebuild")
-    );
+    return this.mode === "match" && !this.refused && this.matchMm !== undefined;
   }
 
   // Every member who has been host during this match (the socket keeps them with the

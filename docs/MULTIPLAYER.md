@@ -526,8 +526,9 @@ control is there only when the match's engine gives it.
 Since web 1.8.0 a match on engine 1.5 is checked move by move on every page: no member
 has to trust another's browser (the engine's docs/SESSION.md and docs/PITCH.md, "... you
 do not have to trust"; the pitch's member keys, revision 2, make the sender of each
-action one the pitch has authenticated). Feature-detected (`engine.has("applyFrom")`,
-`pitch.features`), never by version: `Pitch.trusted()` in `src/net/pitch-checked.js`.
+action one the pitch has authenticated). Every engine the web carries (3.2 on) has
+`applyFrom` and `rebuild`, so `Pitch.trusted()` (`src/net/pitch-checked.js`) asks only
+whether this page plays the match and the pitch has not refused it.
 
 - **Every incoming action through `applyFrom`** (`drain`, `Game.applyRemote` with
   `{ from, ctx }`): `from` is the act frame's `m`, `ctx.host` the host as of that frame
