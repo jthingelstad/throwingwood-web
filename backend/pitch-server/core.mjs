@@ -2599,6 +2599,9 @@ export function gameChanged(prev, next) {
       if (k in b && JSON.stringify(a[k]) !== JSON.stringify(b[k])) return true;
     return false;
   };
+  // A 3.2 writer preserves this top-level field. Removing it switches
+  // stacking off, unlike dropping an unknown nested option.
+  if ((prev.stacking === "on") !== (next.stacking === "on")) return true;
   if (both(prev.options, next.options)) return true;
   if (both(prev.settings, next.settings)) return true;
   const seats = (d) => {
