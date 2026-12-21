@@ -370,6 +370,15 @@ if (apiOnly) {
       return { response, bytes: Buffer.from(await response.arrayBuffer()) };
     };
     const page = await fs.readFile("dist/pitch/index.html", "utf8");
+    // each kind of page's one stylesheet, the hashed name the page itself gives
+    const sheet = async (file) => {
+      const html = await fs.readFile(path.join("dist", file), "utf8");
+      const href = html.match(
+        /<link rel="stylesheet" href="(\/assets\/[^"]+\.css)">/,
+      )?.[1];
+      if (!href) throw new Error(`${file} names no hashed stylesheet`);
+      return [href, href.slice(1)];
+    };
     const wasm = JSON.parse(
       page.match(/id="kubb-config">(.*?)<\/script>/s)[1],
     ).wasmUrl;
@@ -378,7 +387,8 @@ if (apiOnly) {
       ["/rules/", "rules/index.html"],
       ["/practice/", "practice/index.html"],
       ["/p/abcd2345", "pitch/index.html"],
-      ["/style.css", "style.css"],
+      await sheet("index.html"),
+      await sheet("pitch/index.html"),
       [wasm, wasm.slice(1)],
       ["/revision.json", "revision.json"],
       ["/version.json", "version.json"],

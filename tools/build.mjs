@@ -38,7 +38,6 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { PAGES } from "../src/site/pages.mjs";
 import { setStylesheets } from "../src/site/layout.mjs";
-import { styleSource } from "./styles.mjs";
 import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
@@ -202,8 +201,7 @@ const publicUrls = {
 
 // The two stylesheets, a reading page's (siteCss) and a game page's (gameCss), in
 // dist/assets/ with their hash in the name: one request a page, and the cache rules
-// of every hashed asset. Until the deploy's live check names the hashed file,
-// /style.css and /game.css are written too, unminified as before; no page names them.
+// of every hashed asset.
 export const STYLE_ENTRIES = {
   site: "src/styles/pages/site.css",
   game: "src/styles/pages/game.css",
@@ -235,8 +233,6 @@ async function buildStyles({ quiet }) {
   for (const name of Object.keys(STYLE_ENTRIES))
     if (!out[`${name}Css`])
       throw new Error(`esbuild wrote no ${name} stylesheet`);
-  await fs.copyFile("src/styles/site.css", "dist/style.css");
-  await fs.writeFile("dist/game.css", styleSource("game"));
   return out;
 }
 
