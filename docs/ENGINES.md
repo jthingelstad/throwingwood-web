@@ -139,6 +139,14 @@ since web 1.75.0 the newest is 3.0 and `older` holds 2.1 and 1.13, both live, fo
 | `npm run vendor:sync`                        | Writes every pinned engine again at its own tag, and `backend/pitch-server/names-words.json` from the newest.                                             |
 | `npm run vendor:check`                       | Every pinned engine against its own manifest and bundle hash, nothing unpinned under `vendor/engines/`; names each live engine, warns of one due to drop. |
 
+Each engine release from kubb-engine 3.3.1 lists its calls in `engine.json` (`calls`,
+each with `since`). `node tools/engine-calls.mjs` reads every engine call the web makes
+from `src/` and checks it against each carried engine's list; `tests/engine/calls.test.mjs`
+does the same in `check`, and against engine main's list in
+`tests/fixtures/engine-calls/engine.json`. A call the web makes only after
+`engine.has("name")` may be missing from an older engine. An engine whose `engine.json`
+has no `calls` (3.3.0 and 3.2.1, today's) is skipped by name in the test's output.
+
 How the page holds several engines: the registry (`src/engine/registry.js`) makes each
 carried engine the first time it is asked for, one wasmoon state apiece; each one
 loaded is registered with the room's logic too (`useOlderEngine`,

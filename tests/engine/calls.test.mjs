@@ -1,0 +1,75 @@
+// The web's engine calls against each carried engine's list (engine.json "calls", from
+// kubb-engine 3.3.1; tools/engine-calls.mjs). An engine whose engine.json lists no calls
+// is skipped by name, never passed in silence. The fixture is engine main's list.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {
+  carriedEngineJsons,
+  checkCalls,
+  webCalls,
+} from "../../tools/engine-calls.mjs";
+
+const web = webCalls();
+const FIXTURE = JSON.parse(
+  fs.readFileSync("tests/fixtures/engine-calls/engine.json", "utf8"),
+);
+
+for (const { dir, json } of carriedEngineJsons()) {
+  test(`every call the web makes is one ${dir} (${json.version}) answers`, (t) => {
+    const r = checkCalls(json, web);
+    if (!r.checked)
+      return t.skip(
+        `${dir} (${json.version}): its engine.json has no calls (from 3.3.1), so its calls are not checked`,
+      );
+    assert.deepEqual(r.missing, []);
+    if (r.optional.length)
+      t.diagnostic(
+        `asked for first, not in ${json.version}: ${r.optional.map((c) => c.name).join(", ")}`,
+      );
+  });
+}
+
+test("every call the web makes is in engine main's list (the fixture)", () => {
+  const r = checkCalls(FIXTURE, web);
+  assert.equal(r.checked, true);
+  assert.deepEqual(r.missing, []);
+});
+
+test("the scan finds each way the web calls the engine", () => {
+  for (const name of [
+    "new", // engine.call
+    "restore", // callText
+    "frame", // sliced
+    "neighbours.open", // a worker's callText
+    "pitch.lineup", // roomCall
+    "names.roll", // the names door
+    "names.themes", // names.call from a card
+    "badges.list", // the badges caller
+    "wood.geometry",
+  ])
+    assert.ok(web.calls.has(name), name);
+  // the door's own name and the caller's are not engine calls
+  for (const name of ["roll", "themes", "call"])
+    assert.ok(!web.calls.has(name), name);
+});
+
+test("a call an engine lacks fails, unless the web asks for it first", () => {
+  const without = (names) => ({
+    ...FIXTURE,
+    calls: FIXTURE.calls.filter((c) => !names.includes(c.name)),
+  });
+  const r = checkCalls(without(["new", "snapshotWithHash"]), web);
+  assert.deepEqual(
+    r.missing.map((c) => c.name),
+    ["new"],
+  );
+  assert.deepEqual(
+    r.optional.map((c) => c.name),
+    ["snapshotWithHash"],
+  );
+  assert.deepEqual(checkCalls({ version: "3.3.0" }, web), {
+    checked: false,
+    version: "3.3.0",
+  });
+});

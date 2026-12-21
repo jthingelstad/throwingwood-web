@@ -1,0 +1,125 @@
+// The engine calls the web makes, read from its sources, and the check against an engine's
+// list (engine.json "calls", { name, since }, from kubb-engine 3.3.1 on). Every call the
+// web makes must be one the engine answers; a call the web only makes after asking the
+// engine whether it has it (`has("name")`) may be missing from an older engine.
+//
+//   node tools/engine-calls.mjs          print the web's calls and check every carried engine
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+// How a call is written in the web's sources, and the engine's name for it.
+const FORMS = [
+  // the room's rules (src/net/room-engine.js roomCall): pitch.<name>
+  { re: /\broomCall\(\s*"([A-Za-z.]+)"/g, name: (n) => `pitch.${n}` },
+  // the names door (src/game/names.js Names.call): names.<name>
+  {
+    re: /\bthis\.call\(\s*"([A-Za-z.]+)"/g,
+    file: "src/game/names.js",
+    name: (n) => `names.${n}`,
+  },
+  // the names door from a card (src/ui/name-row.js): names.call("<name>")
+  { re: /\bnames\.call\(\s*"([A-Za-z.]+)"/g, name: (n) => `names.${n}` },
+  // a call the engine may answer in slices (src/engine/index.js sliced)
+  { re: /\.sliced\(\s*"([A-Za-z.]+)"/g, name: (n) => n },
+  // every other call: engine.call("<name>") or callText, the wrapper's this.call, a caller's
+  {
+    re: /(?<!\bnames)\.call(?:Text)?\(\s*"([A-Za-z.]+)"/g,
+    skip: "src/game/names.js",
+    name: (n) => n,
+  },
+];
+// what the web asks before an optional call (engine.has("name"))
+const ASKED = /\.has\(\s*"([A-Za-z.]+)"/g;
+
+function sources(dir = "src") {
+  const out = [];
+  for (const entry of fs.readdirSync(path.join(ROOT, dir), {
+    withFileTypes: true,
+  })) {
+    const rel = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...sources(rel));
+    else if (/\.(m?js|jsx)$/.test(entry.name)) out.push(rel);
+  }
+  return out;
+}
+
+// { calls: Map name -> [files], asked: Set of names the web asks for first }
+export function webCalls() {
+  const calls = new Map();
+  const asked = new Set();
+  for (const file of sources()) {
+    const text = fs.readFileSync(path.join(ROOT, file), "utf8");
+    for (const form of FORMS) {
+      if (form.file && form.file !== file) continue;
+      if (form.skip === file) continue;
+      for (const m of text.matchAll(form.re)) {
+        const name = form.name(m[1]);
+        if (!calls.has(name)) calls.set(name, new Set());
+        calls.get(name).add(file);
+      }
+    }
+    for (const m of text.matchAll(ASKED)) asked.add(m[1]);
+  }
+  return {
+    calls: new Map([...calls].map(([k, v]) => [k, [...v].sort()])),
+    asked,
+  };
+}
+
+// The web's calls against one engine.json. { checked: false } when the engine lists no
+// calls (before 3.3.1); else the calls it lacks: `missing` (a failure) and `optional`
+// (asked for first, so the web goes on without them).
+export function checkCalls(engineJson, web = webCalls()) {
+  if (!Array.isArray(engineJson.calls))
+    return { checked: false, version: engineJson.version };
+  const listed = new Set(engineJson.calls.map((c) => c.name));
+  const missing = [];
+  const optional = [];
+  for (const [name, files] of web.calls) {
+    if (listed.has(name)) continue;
+    (web.asked.has(name) ? optional : missing).push({ name, files });
+  }
+  return { checked: true, version: engineJson.version, missing, optional };
+}
+
+// Each carried engine's engine.json: vendor/engine (the newest) and vendor/engines/<mm>.
+export function carriedEngineJsons() {
+  const out = [{ dir: "vendor/engine" }];
+  const older = path.join(ROOT, "vendor/engines");
+  if (fs.existsSync(older))
+    for (const mm of fs.readdirSync(older).sort())
+      out.push({ dir: `vendor/engines/${mm}` });
+  return out.map(({ dir }) => ({
+    dir,
+    json: JSON.parse(
+      fs.readFileSync(path.join(ROOT, dir, "engine.json"), "utf8"),
+    ),
+  }));
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const web = webCalls();
+  console.log(`the web makes ${web.calls.size} engine calls`);
+  let failed = false;
+  for (const { dir, json } of carriedEngineJsons()) {
+    const r = checkCalls(json, web);
+    if (!r.checked) {
+      console.log(
+        `${dir} (${r.version}): no calls in engine.json, not checked`,
+      );
+      continue;
+    }
+    for (const m of r.missing)
+      console.log(
+        `${dir}: ${m.name} is not in its calls (${m.files.join(", ")})`,
+      );
+    for (const m of r.optional)
+      console.log(`${dir}: ${m.name} is not there; the web asks first`);
+    if (r.missing.length) failed = true;
+    else console.log(`${dir} (${r.version}): every call is in its list`);
+  }
+  if (failed) process.exit(1);
+}
