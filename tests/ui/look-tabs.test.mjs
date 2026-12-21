@@ -133,6 +133,7 @@ test("each tab has its address; #games is Pitches'; anything else is PLAY", () =
     locker: "#locker",
     badges: "#badges",
     you: "#you",
+    games: "#mode-games",
   });
   assert.equal(SETTINGS_HASH, "#settings");
   assert.equal(tabFromHash("#you"), "you");

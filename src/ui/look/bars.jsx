@@ -22,9 +22,11 @@
 import { GearIcon, PitchArt } from "./parts.jsx";
 import { avatarId, ART_LIST } from "../art.js";
 import { CountUp } from "./count-up.jsx";
+import { MODES_TEXT } from "./modes.jsx";
 
 export const BAR_TEXT = {
   pitches: "Pitches",
+  games: "Games",
   locker: "Locker",
   play: "PLAY",
   badges: "Badges",
@@ -168,6 +170,7 @@ function tabArt(id, who, on, wide) {
       />
     );
   if (id === "pitches") return <PitchArt h={wide ? 36 : on ? 44 : 36} />;
+  if (id === "games") return <GamesArt h={wide ? 32 : 36} />;
   const px = wide ? 36 : on ? 44 : 36;
   if (id === "you")
     return (
@@ -190,11 +193,56 @@ function tabArt(id, who, on, wide) {
   );
 }
 
+// The Games tab, in Pitches' place while a game mode is picked: a score board, and how
+// many games are waiting.
+function GamesArt({ h }) {
+  return (
+    <svg
+      class="lk-games-art"
+      width={(h * 30) / 36}
+      height={h}
+      viewBox="0 0 30 36"
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="4"
+        width="26"
+        height="28"
+        rx="3"
+        fill="#16130f"
+        stroke="#fbf6ea"
+        stroke-width="2"
+      />
+      <path
+        d="M2 14h26M2 23h26M12 4v28M20 4v28"
+        stroke="#fbf6ea"
+        stroke-width="1.5"
+      />
+      <rect x="20.5" y="14.5" width="7" height="8" fill="#f2b705" />
+    </svg>
+  );
+}
+
+function Badge({ n }) {
+  return n > 0 ? (
+    <span class="lk-count" aria-hidden="true">
+      {n > 9 ? "9+" : n}
+    </span>
+  ) : null;
+}
+
 function tabWords(id, who) {
   return id === "you" ? youName(who) : BAR_TEXT[id];
 }
 
-export function GameBar({ active = "play", who, tabs = null, onTab }) {
+export function GameBar({
+  active = "play",
+  who,
+  tabs = null,
+  toFinish = 0,
+  onTab,
+}) {
   tabs ??= tabsFor(who?.state);
   return (
     <nav
@@ -216,7 +264,9 @@ export function GameBar({ active = "play", who, tabs = null, onTab }) {
               aria-label={
                 id === "you" && who?.state === "in"
                   ? BAR_TEXT.youLabel(words)
-                  : words
+                  : id === "games"
+                    ? MODES_TEXT.gamesOpen(toFinish)
+                    : words
               }
               data-tab={id}
               data-test={id === "you" ? youTest(who) : `tab-${id}`}
@@ -224,6 +274,7 @@ export function GameBar({ active = "play", who, tabs = null, onTab }) {
             >
               <span class="lk-tab-plate">
                 {tabArt(id, who, on, false)}
+                {id === "games" ? <Badge n={toFinish} /> : null}
                 {id === "play" ? null : (
                   <span
                     class="lk-tab-word"
@@ -250,6 +301,7 @@ export function WideBar({
   who,
   chips = null,
   tabs = null,
+  toFinish = 0,
   onTab,
   onSignIn,
   onSettings,
@@ -277,7 +329,9 @@ export function WideBar({
               aria-label={
                 id === "you" && state === "in"
                   ? BAR_TEXT.youLabel(words)
-                  : undefined
+                  : id === "games"
+                    ? MODES_TEXT.gamesOpen(toFinish)
+                    : undefined
               }
               data-tab={id}
               data-test={id === "you" ? youTest(who) : `tab-${id}`}
@@ -293,6 +347,7 @@ export function WideBar({
               >
                 {words}
               </span>
+              {id === "games" ? <Badge n={toFinish} /> : null}
             </button>
           );
         })}

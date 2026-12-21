@@ -21,6 +21,9 @@ is unchanged.
 | `id`, `name` | the `variant` value, and the name players see                                                                          |
 | `art`        | the picture on the home screen: the address of a transparent `.svg`, `.png` or `.webp` (`import art from "./art.svg"`) |
 | `line`       | the few words under the name on the home screen                                                                        |
+| `about`      | one sentence for the picker of all modes                                                                               |
+| `home`       | the home screen's card: `{ place, line, go, hello, level, levels }`, below                                             |
+| `brief`      | `brief(view, need)`: a game in a few words for the list of games ("Bottom of the 4th, 3 to 3")                         |
 | `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                    |
 | `strip`      | `false` hides Kubb's score plate, for a mode with a score of its own                                                   |
 | `place`      | `place({ reduced })` gives the look the pitch is drawn in: a scene's object (`src/render/scenes.js`, docs/SCENES.md)   |
@@ -37,6 +40,37 @@ the same one: it draws what it is given. Then `moments.play` is called once for 
 `view.events`, in order, each after the one before it has finished. The game stands still
 meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way does
 not play its last moment again. `end.show` comes after the last moment, once.
+
+## Home
+
+For an account that has modes, and nobody else, the home screen shows the picked mode's
+picture (`art`, transparent, about 5:4) floating in the open middle where the speech bubble
+is for everyone else, with its `name` and `line` under it and an arrow either side. The
+arrows, a swipe and the arrow keys change the mode; a tap on the picture opens every mode.
+Kubb is always the first (`KUBB_MODE`, `src/ui/look/modes.jsx`). The mode picked is kept on
+the device. The account, the chips and the other tabs do not change with it.
+
+In a mode its own card stands in the Backyard's place, from the module's `home`:
+
+| `home`   | What it is                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------ |
+| `place`  | where it is played, the card's title ("Ballpark")                                          |
+| `line`   | the few words before "you vs Beginner Bot" ("9 innings")                                   |
+| `go`     | the big button's words (PLAY when absent)                                                  |
+| `hello`  | the wide home's large line, in place of "Hi Name!"                                         |
+| `level`  | the computer's level until the player picks one (`beginner` when absent)                   |
+| `levels` | the levels its engine plays, for the card's CHANGE (`beginner`, `club`, `pro` when absent) |
+
+Under it: Play a friend, and How it plays when the module has a `how`, which opens with no
+game under it (`src/modes/how.js`): there `ctx` has only `root`, `close()` and `reduced()`.
+Behind it, on a wide screen, is the mode's `place`.
+
+## Games
+
+In a mode the Pitches tab is Games: the games to go back to, then the finished ones, each
+with the module's `brief`. A game against the computer is kept on the device after every
+action under the mode's own key (`src/modes/saves.js`), apart from Kubb's kept match. It
+goes on only on the engine and the rules (`rev`) it was started with.
 
 ## What a part is given (`ctx`)
 
