@@ -1,0 +1,132 @@
+// The line score and the box score, as elements. Both are real tables: a row a side, away
+// first, a column an inning, then R (runs), K (kings) and LS (field kubbs left standing).
+import { h } from "../../ui/dom.js";
+import { faceImg } from "../../ui/art.js";
+import { batting, homeOf } from "./words.js";
+
+export const INNINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+// A side's row: what each inning's cell shows, and which one is being played.
+export function cells(view, side) {
+  const line = view.line?.[side] ?? {};
+  // nobody bats before the lag's winner has chosen
+  if (view.phase === "lag" || view.phase === "choose")
+    return INNINGS.map(() => ({ text: "", now: false }));
+  const live = view.phase === "play" && batting(view) === side;
+  return INNINGS.map((n, i) => {
+    const runs = line.innings?.[i];
+    const now = live && n === view.inning;
+    // home's ninth, not needed
+    const skipped =
+      view.phase === "over" &&
+      n === 9 &&
+      runs == null &&
+      side === homeOf(view) &&
+      view.inning === 9 &&
+      view.how !== "resigned";
+    return { text: runs ?? (now ? 0 : skipped ? "X" : ""), now };
+  });
+}
+
+const TOTALS = [
+  ["R", "R", "Runs"],
+  ["K", "K", "Kings"],
+  ["LS", "LS", "Left standing"],
+];
+
+export function lineTable(view, side) {
+  const rows = [view.away, homeOf(view)];
+  return h(
+    "table.bb-line",
+    { "aria-label": "Line score" },
+    h(
+      "thead",
+      h(
+        "tr",
+        h("th.bb-name", { scope: "col" }, h("span.bb-vh", "Player")),
+        INNINGS.map((n) => h("th", { scope: "col" }, n)),
+        TOTALS.map(([k, text, title]) =>
+          h("th.bb-total", { scope: "col", title, class: `bb-${k}` }, text),
+        ),
+      ),
+    ),
+    h(
+      "tbody",
+      rows.map((X) =>
+        h(
+          "tr",
+          { "data-team": X },
+          h(
+            "th.bb-name",
+            { scope: "row" },
+            h("span", { title: side(X).name }, side(X).name),
+          ),
+          cells(view, X).map((c) =>
+            h("td", { class: c.now ? "bb-now" : "" }, c.text),
+          ),
+          TOTALS.map(([k]) =>
+            h("td.bb-total", { class: `bb-${k}` }, view.line?.[X]?.[k] ?? 0),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+const BOX = [
+  ["batons", "B"],
+  ["hits", "H"],
+  ["runs", "R"],
+  ["kings", "K"],
+  ["strikeouts", "SO"],
+  ["left", "LS"],
+];
+
+export function boxTable(view, side) {
+  return h(
+    "table.bb-box",
+    { "aria-label": "Box score" },
+    h(
+      "thead",
+      h(
+        "tr",
+        h("th.bb-name", { scope: "col" }, "Player"),
+        BOX.map(([, k]) => h("th", { scope: "col" }, k)),
+      ),
+    ),
+    h(
+      "tbody",
+      [view.away, homeOf(view)].map((X) => {
+        const { name, face } = side(X);
+        return h(
+          "tr",
+          h(
+            "th.bb-name",
+            { scope: "row" },
+            h(
+              "span.bb-who",
+              h("span.bb-face", { "data-team": X }, faceImg(face ?? {}, 30)),
+              h("span.bb-who-name", name),
+            ),
+          ),
+          BOX.map(([k]) =>
+            h("td", { class: `bb-${k}` }, view.box?.[X]?.[k] ?? 0),
+          ),
+        );
+      }),
+    ),
+  );
+}
+
+export const BOX_KEY =
+  "B batons thrown · H batons that toppled wood · R runs · K kings · SO halves ended by three strikes · LS field kubbs left standing";
+
+// n round lights, the first `on` lit.
+export const lights = (n, on, kind) =>
+  h(
+    `span.bb-lights.bb-${kind}s`,
+    { "aria-hidden": "true" },
+    Array.from({ length: n }, (_, i) =>
+      h("i", { class: i < on ? `on ${kind}` : "" }),
+    ),
+  );

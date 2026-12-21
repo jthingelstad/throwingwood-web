@@ -1,9 +1,9 @@
-// Baseball Kubb's views as the engine will give them (docs/MODES.md "The development
-// page"): what /modes-dev/ steps through. Never loaded by the game.
-const none = [null, null, null, null, null, null, null, null, null];
-const line = (innings, R = 0, K = 0, LS = 0) => ({
-  innings: [...innings, ...none].slice(0, 9),
-  R,
+// Baseball Kubb's views as the engine gives them (docs/MODES.md "The development page"):
+// what /modes-dev/ steps through and tests/modes reads. Never loaded by the game. In them
+// A is home. The view after a half is already the next half's.
+const line = (innings, K = 0, LS = 0) => ({
+  innings: Array.from({ length: 9 }, (_, i) => innings[i] ?? null),
+  R: innings.reduce((n, r) => n + (r ?? 0), 0),
   K,
   LS,
 });
@@ -26,7 +26,7 @@ const base = {
   strikes: 0,
   batonsLeft: 6,
   unlimited: false,
-  line: { A: line([]), B: line([]) },
+  line: { A: line([]), B: line([0]) },
   box: { A: box(0, 0, 0, 0, 0, 0), B: box(0, 0, 0, 0, 0, 0) },
   events: [],
 };
@@ -34,81 +34,200 @@ const mid = {
   ...base,
   inning: 4,
   half: "bottom",
-  line: { A: line([0, 2, 0, 1], 3, 1, 1), B: line([1, 0, 0, 2], 3, 2, 2) },
-  box: { A: box(17, 4, 3, 1, 1, 2), B: box(20, 5, 3, 2, 0, 3) },
+  line: { A: line([0, 2, 0, 1], 1, 1), B: line([1, 0, 0, 2], 0, 2) },
+  box: { A: box(17, 9, 3, 1, 1, 1), B: box(20, 11, 3, 0, 2, 2) },
 };
+const late = {
+  ...base,
+  inning: 9,
+  half: "bottom",
+  unlimited: true,
+  line: {
+    A: line([1, 2, 0, 4, 2, 2, 0, 0, 0], 1, 1),
+    B: line([0, 4, 1, 1, 1, 2, 0, 0, 3], 1, 0),
+  },
+  box: { A: box(46, 28, 11, 1, 3, 1), B: box(52, 32, 12, 1, 4, 0) },
+};
+const tied = {
+  ...late,
+  phase: "throwoff",
+  unlimited: false,
+  batonsLeft: 1,
+  line: { ...late.line, A: line([1, 2, 0, 4, 2, 2, 0, 0, 1], 1, 1) },
+  box: { ...late.box, A: box(49, 30, 12, 1, 3, 1) },
+  throwoff: { round: 1 },
+};
+const toss = (side, n, of) => ({
+  kind: "throw",
+  side,
+  setup: { kind: "toss", projectile: "kubb", n, of },
+});
+const over = (winner, how) => ({ kind: "over", winner, how });
+
+const steps = [
+  { label: "Lag", view: { ...base, phase: "lag" } },
+  {
+    label: "Choose",
+    need: { kind: "variant", side: "A" },
+    view: { ...base, phase: "choose", chooser: "A" },
+  },
+  {
+    label: "They choose",
+    need: { kind: "variant", side: "B" },
+    view: { ...base, phase: "choose", chooser: "B" },
+  },
+  {
+    label: "First pitch",
+    view: { ...base, away: "A", line: { A: line([0]), B: line([]) } },
+  },
+  { label: "At bat", view: mid },
+  { label: "Inkast", need: toss("A", 2, 3), view: mid },
+  {
+    label: "A run",
+    view: {
+      ...mid,
+      batonsLeft: 5,
+      line: { ...mid.line, A: line([0, 2, 0, 2], 1, 1) },
+      events: [{ kind: "run", side: "A", count: 1, kubbs: ["b1"] }],
+    },
+  },
+  {
+    label: "Three runs",
+    view: {
+      ...mid,
+      batonsLeft: 3,
+      line: { ...mid.line, A: line([0, 2, 0, 4], 1, 1) },
+      events: [{ kind: "run", side: "A", count: 3, kubbs: ["b1", "b2", "b3"] }],
+    },
+  },
+  {
+    label: "Strike two",
+    view: {
+      ...mid,
+      strikes: 2,
+      batonsLeft: 2,
+      events: [{ kind: "strike", n: 2, why: "miss" }],
+    },
+  },
+  {
+    label: "The king too soon",
+    view: {
+      ...mid,
+      strikes: 1,
+      batonsLeft: 4,
+      events: [{ kind: "strike", n: 1, why: "early" }],
+    },
+  },
+  {
+    label: "The king",
+    view: {
+      ...mid,
+      batonsLeft: 1,
+      line: { ...mid.line, A: line([0, 2, 0, 7], 2, 1) },
+      events: [{ kind: "king", side: "A" }],
+    },
+  },
+  {
+    label: "Middle, survivors",
+    need: toss("A", 1, 4),
+    view: {
+      ...mid,
+      events: [
+        { kind: "strike", n: 3, why: "miss" },
+        { kind: "joined", side: "A", kubbs: ["a2", "a4"] },
+        { kind: "half", side: "B", runs: 2, why: "strikes" },
+      ],
+    },
+  },
+  {
+    label: "End, no runs",
+    view: {
+      ...mid,
+      inning: 5,
+      half: "top",
+      line: { A: line([0, 2, 0, 0], 1, 1), B: line([1, 0, 0, 2, 0], 0, 2) },
+      events: [{ kind: "half", side: "A", runs: 0, why: "batons" }],
+    },
+  },
+  {
+    label: "Into the ninth",
+    need: toss("A", 1, 5),
+    view: {
+      ...late,
+      events: [{ kind: "half", side: "B", runs: 3, why: "strikes" }],
+    },
+  },
+  {
+    label: "Six more",
+    view: { ...late, strikes: 2, events: [{ kind: "refill" }] },
+  },
+  {
+    label: "Tied after nine",
+    view: {
+      ...tied,
+      events: [
+        { kind: "half", side: "A", runs: 1, why: "strikes" },
+        { kind: "throwoff", round: 1 },
+      ],
+    },
+  },
+  {
+    label: "Throw-off hit",
+    view: {
+      ...tied,
+      throwoff: { round: 1, B: "hit" },
+      events: [{ kind: "throwoff", round: 1, side: "B", result: "hit" }],
+    },
+  },
+  {
+    label: "Walk-off",
+    need: over("A", "walkoff"),
+    view: {
+      ...late,
+      phase: "over",
+      how: "walkoff",
+      line: { ...late.line, A: line([1, 2, 0, 4, 2, 2, 0, 0, 2], 1, 1) },
+      box: { ...late.box, A: box(51, 31, 13, 1, 3, 1) },
+      events: [
+        { kind: "run", side: "A", count: 2, kubbs: ["b1", "b2"] },
+        { kind: "half", side: "A", runs: 2, why: "walkoff" },
+        { kind: "final", winner: "A", how: "walkoff" },
+      ],
+    },
+  },
+  {
+    label: "Final",
+    need: over("A", "nine"),
+    view: {
+      ...late,
+      phase: "over",
+      how: "nine",
+      line: {
+        A: line([1, 2, 0, 4, 2, 2, 2, 0], 1, 1),
+        B: line([0, 4, 1, 1, 1, 2, 0, 0, 2], 1, 0),
+      },
+      box: { A: box(46, 28, 13, 1, 3, 1), B: box(52, 32, 11, 1, 4, 0) },
+      events: [{ kind: "final", winner: "A", how: "nine" }],
+    },
+  },
+  {
+    label: "Final, throw-off",
+    need: over("B", "throwoff"),
+    view: {
+      ...tied,
+      phase: "over",
+      how: "throwoff",
+      throwoff: { round: 2, A: "miss", B: "hit" },
+      events: [
+        { kind: "throwoff", round: 2, side: "A", result: "miss" },
+        { kind: "final", winner: "B", how: "throwoff" },
+      ],
+    },
+  },
+];
 
 export default {
-  steps: [
-    { label: "Lag", view: { ...base, phase: "lag" } },
-    {
-      label: "Choose",
-      need: { kind: "variant" },
-      view: { ...base, phase: "choose", chooser: "A" },
-    },
-    { label: "First pitch", view: base },
-    { label: "At bat", view: mid },
-    {
-      label: "A run",
-      view: {
-        ...mid,
-        batonsLeft: 5,
-        line: { ...mid.line, A: line([0, 2, 0, 2], 4, 1, 1) },
-        events: [{ kind: "run", side: "A", count: 1, kubbs: [6] }],
-      },
-    },
-    {
-      label: "Strike",
-      view: {
-        ...mid,
-        strikes: 2,
-        batonsLeft: 4,
-        events: [{ kind: "strike", n: 2, why: "miss" }],
-      },
-    },
-    {
-      label: "The king",
-      view: {
-        ...mid,
-        unlimited: true,
-        events: [{ kind: "king", side: "A" }],
-      },
-    },
-    {
-      label: "Half over",
-      view: {
-        ...mid,
-        inning: 5,
-        half: "top",
-        events: [{ kind: "half", side: "A", runs: 1, why: "strikes" }],
-      },
-    },
-    {
-      label: "Throw-off",
-      view: {
-        ...mid,
-        phase: "throwoff",
-        inning: 9,
-        throwoff: { round: 1, A: "hit", B: null },
-        events: [{ kind: "throwoff", round: 1 }],
-      },
-    },
-    {
-      label: "Final",
-      need: { kind: "over", winner: { winner: "A", how: "runs" } },
-      view: {
-        ...mid,
-        phase: "over",
-        inning: 9,
-        line: {
-          A: line([0, 2, 0, 2, 0, 0, 1, 0, 0], 5, 2, 3),
-          B: line([1, 0, 0, 2, 0, 0, 0, 1, 0], 4, 3, 4),
-        },
-        box: { A: box(48, 11, 5, 2, 3, 6), B: box(51, 10, 4, 3, 2, 7) },
-        events: [{ kind: "final" }],
-      },
-    },
-  ],
+  steps,
   // an action the module sends, answered as the engine might: the next view, or
   // { ok: false, why }
   act: (action, view) =>
@@ -118,6 +237,10 @@ export default {
           phase: "play",
           chooser: undefined,
           away: action.bat === "first" ? "A" : "B",
+          line:
+            action.bat === "first"
+              ? { A: line([0]), B: line([]) }
+              : { A: line([]), B: line([0]) },
           events: [],
         }
       : { ok: false, why: "no such action" },

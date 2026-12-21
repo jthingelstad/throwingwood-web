@@ -1,0 +1,186 @@
+// What is always on screen: the line score in the place of Kubb's score plate, its lights
+// for batons and strikes, and the line under it. And the question the lag leaves: its
+// winner bats first or last.
+import { button, clear, h } from "../../ui/dom.js";
+import { bump } from "../../ui/motion.js";
+import { lineTable, lights } from "./score.js";
+import { batting, homeOf, status } from "./words.js";
+import { flashEl } from "./moments.js";
+
+export function hud(ctx, park) {
+  const name = (X) => ctx.side(X).name;
+  const table = h("div.bb-table");
+  const foot = h("div.bb-foot");
+  const plate = h("div.bb-plate", { "data-test": "line-score" }, table, foot);
+  const pill = h("div.bb-pill", { "data-test": "half", role: "status" });
+  const box = h("div.bb-hud", plate, pill);
+  const ask = h("div.bb-ask");
+  ctx.root.append(box, ask);
+
+  // the page's header keeps clear of it (style.css), and what stands under the header
+  const doc = document.documentElement;
+  const sized = () =>
+    doc.style.setProperty("--bb-h", `${Math.round(box.offsetHeight)}px`);
+  const seen =
+    typeof ResizeObserver === "function" ? new ResizeObserver(sized) : null;
+  seen?.observe(box);
+
+  let key = "";
+  let was = null; // the view shown before
+  let opening = null;
+
+  function footOf(view) {
+    if (view.phase === "lag" || view.phase === "choose")
+      return [h("span", "One baton each at the king")];
+    if (view.phase === "throwoff") {
+      const t = view.throwoff ?? {};
+      return [view.away, homeOf(view)].map((X) =>
+        h(
+          "span.bb-reply",
+          h("span.bb-reply-name", name(X)),
+          h(
+            "b",
+            { class: t[X] ? `bb-${t[X]}` : "" },
+            t[X] === "hit" ? "Hit" : t[X] === "miss" ? "Miss" : "–",
+          ),
+        ),
+      );
+    }
+    const n = view.batonsLeft ?? 0;
+    return [
+      h(
+        "span.bb-count",
+        { role: "img", "aria-label": `${n} batons left` },
+        "Batons",
+        lights(6, n, "baton"),
+        view.unlimited
+          ? h(
+              "span.bb-more",
+              { title: "Batons keep coming in the ninth" },
+              "+6",
+            )
+          : null,
+      ),
+      h(
+        "span.bb-count",
+        { role: "img", "aria-label": `${view.strikes} of 3 strikes` },
+        "Strikes",
+        lights(3, view.strikes, "strike"),
+      ),
+    ];
+  }
+
+  function update(view, need) {
+    park.view = view;
+    const names = [name("A"), name("B")];
+    const next = JSON.stringify([
+      view.phase,
+      view.away,
+      view.inning,
+      view.half,
+      view.strikes,
+      view.batonsLeft,
+      view.unlimited,
+      view.line,
+      view.throwoff,
+      names,
+    ]);
+    if (next !== key) {
+      key = next;
+      clear(table).append(lineTable(view, ctx.side));
+      clear(foot).append(...footOf(view));
+      plate.dataset.phase = view.phase;
+      for (const X of ["A", "B"])
+        for (const k of ["R", "K"])
+          if (was && (view.line?.[X]?.[k] ?? 0) > (was.line?.[X]?.[k] ?? 0))
+            bump(
+              table.querySelector(`tr[data-team="${X}"] .bb-${k}`),
+              "bb-bump",
+            );
+    }
+    const words = status(view, need, name);
+    if (pill.textContent !== words) pill.textContent = words;
+    pill.dataset.team = view.phase === "play" ? batting(view) : "";
+    if (view.phase === "choose") question(view, need);
+    else {
+      clear(ask);
+      ask.dataset.open = "";
+      // the choice is made: say so, over the pitch as the first batter comes up
+      if (was?.phase === "choose" && view.phase === "play") {
+        opening?.remove();
+        opening = flashEl(ctx, {
+          word: "Play ball!",
+          sub: `${name(view.away)} bats first`,
+          tone: "good",
+          ms: 1500,
+        });
+        ctx.root.append(opening);
+        setTimeout(() => opening?.remove(), 1500);
+      }
+    }
+    was = view;
+  }
+
+  function question(view, need) {
+    const chooser = view.chooser;
+    const mine = chooser && ctx.mySide() === chooser && !need?.cpu;
+    const open = mine ? "mine" : `theirs ${name(chooser ?? "A")}`;
+    if (ask.dataset.open === open) return;
+    ask.dataset.open = open;
+    clear(ask);
+    if (!mine) {
+      ask.append(
+        h(
+          "div.bb-card.bb-wait",
+          { role: "status", "data-test": "lag-wait" },
+          h("p.bb-eyebrow", "The lag"),
+          h("p", `${name(chooser ?? "A")} is choosing to bat first or last.`),
+        ),
+      );
+      return;
+    }
+    const send = (bat) => {
+      const said = ctx.act({ act: "choose", bat });
+      if (said?.ok === false) why.textContent = "Try again in a moment.";
+    };
+    const why = h("p.bb-why", { role: "status" });
+    const pick = (bat, title, line, kind) =>
+      button("", () => send(bat), `${kind} bb-bat`, {
+        "data-test": `bat-${bat}`,
+        "aria-label": `${title}: ${line}`,
+      });
+    const last = pick("last", "Home", "Bat last", "go");
+    last.append(h("b", "Home"), h("span", "Bat last"));
+    const first = pick("first", "Away", "Bat first", "");
+    first.append(h("b", "Away"), h("span", "Bat first"));
+    ask.append(
+      h(
+        "div.bb-card",
+        {
+          role: "dialog",
+          "aria-label": "You won the lag",
+          "data-test": "lag-choice",
+        },
+        h("p.bb-eyebrow", "The lag"),
+        h("h2", "You won the lag"),
+        h("p", "Your baton came to rest closest to the king."),
+        h("div.bb-bats", first, last),
+        h(
+          "p.bb-small",
+          "Home bats in the bottom of each inning and has the last word in the ninth.",
+        ),
+        why,
+      ),
+    );
+    last.focus({ preventScroll: true });
+  }
+
+  return {
+    update,
+    destroy() {
+      seen?.disconnect();
+      doc.style.removeProperty("--bb-h");
+      opening?.remove();
+    },
+  };
+}
