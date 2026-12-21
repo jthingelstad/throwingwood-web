@@ -1088,6 +1088,9 @@ keeps only the fields it knows, so the api adds `e` to its payload and signs it 
 the same key (`withCardBits` in `backend/api/emotes.mjs`). After a purchase the client
 asks for a new token.
 
+From the game modes on ("Modes") the payload carries `m`, the modes the account may play
+(`["baseball"]`), left off when it has none. The pitch never shows it.
+
 ### The newsletter, your data, leaving
 
 `account/newsletter` `{ on: true | false }` adds the address to the Throwing Wood list on
@@ -1160,6 +1163,20 @@ for Watch a pitch ("Watch a pitch"): Apple's (`APNS_KEY_P8`, `APNS_KEY_ID`), And
 pair (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, base64url as `npx web-push
 generate-vapid-keys` writes them; the client function reads the public half too, for
 `account/device/web-key`). A key not there turns that platform off and nothing else.
+
+## Modes
+
+Game modes are a preview, for flagged accounts alone. In code, on the wire and in storage
+a mode is a **`variant`** (`mode` was taken: a pitch's is invite, open or nearby). The ids
+are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`. Kubb is the
+absence of the key: a client that names no mode is answered byte for byte as before.
+
+**The flag.** An account that may play modes has them in every `account` answer,
+`modes: ["baseball", "power"]`; the key is absent for one with none, and so for every
+account without the flag. Its card token carries the same list as `m` ("The card token"),
+so a change reaches a pitch with the next token. No call of the api sets it: the operator
+does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
+`revokeModes`, `listModes`). Which players hold it is in the table alone.
 
 ## Badges
 
@@ -2268,6 +2285,8 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `match#<code>#<made>#<n>`, `match#device#<id>`         | `{ rec, at, t }`: a kept match's seat record, `t` when the match ended (since 2026-12-10) (the engine's `badges.facts`, the member id taken out) ("Badges")                                                                                                             |
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
+| `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
+| `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |
 | `acct#<id>`           | `badges`                                               | `{ levels, adornment, b, at }`: the summary the card token carries                                                                                                                                                                                                      |

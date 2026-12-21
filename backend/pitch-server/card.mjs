@@ -13,7 +13,7 @@
 // Worker), of the ASCII text `tw1.<payload>`, base64url without padding. The card:
 //
 //   { v: 1, acct, name, king, country, city: { name, region }, adorn?, b?, p?, t?, e?,
-//     iat, exp }
+//     ch?, d?, u?, m?, iat, exp }
 //
 // `acct` the account's id (16 of base64url), `name` its generated player name, `king` a
 // scene id, `country` the country of its city, `city` the city's name and region (for
@@ -34,8 +34,13 @@
 // the pitch reads it to let the card's emotes through (PROTOCOL.md section 5 "emote").
 // One that is not that shape, or longer than CARD.emoteBytes, is left off, and the card
 // stands with only the free emotes.
+// `m` (Throwing Wood 4.0 preview, backend/api/API.md "Modes") is the game modes the
+// account may play, e.g. ["baseball"]: each a mode id of the right shape (variants.mjs),
+// at most 16. Never shown to anyone: the pitch reads it to let a member onto a mode's
+// pitch. A card without `m` plays Kubb alone, as every card did before.
 
 import { NAMES, typedOutline } from "./names.mjs";
+import { variantsOf } from "./variants.mjs";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 
 export const CARD = Object.freeze({
@@ -120,6 +125,8 @@ const deviceOf = (d) => (typeof d === "string" && DEVICE.test(d) ? d : null);
 // moves to another device; a pitch told of a move refuses the earlier device's cards
 // with a lower one. A whole number; anything else is left off.
 const moveOf = (u) => (Number.isSafeInteger(u) && u >= 0 ? u : null);
+// The modes the card may play (`m`), checked, or null (left off the card).
+const modesOf = (m) => variantsOf(m, { shape: true });
 // A card's owned emotes (`e`), checked: base64url of at most CARD.emoteBytes bytes (""
 // owns none beyond the free ones), or null (left off the card).
 const emotesOf = (e) => {
@@ -354,6 +361,7 @@ function cardOf(json) {
   const ch = channelOf(c.ch);
   const d = deviceOf(c.d);
   const u = moveOf(c.u);
+  const m = modesOf(c.m);
   return {
     acct: c.acct,
     name: c.name,
@@ -368,6 +376,7 @@ function cardOf(json) {
     ...(ch ? { ch } : {}),
     ...(d ? { d } : {}),
     ...(u !== null ? { u } : {}),
+    ...(m ? { m } : {}),
     iat: c.iat,
     exp: c.exp,
   };
@@ -375,7 +384,8 @@ function cardOf(json) {
 
 // The token for a card (the api's side; `mac(key, text)` may be node:crypto's, which
 // must give the same 32 bytes as hmacSha256). `card` is { acct, name, king, country,
-// city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, d?, u?, iat, exp }, times in seconds.
+// city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, d?, u?, m?, iat, exp }, times in
+// seconds.
 export function signCard(card, key, mac = hmacSha256) {
   const body = {
     v: CARD.version,
@@ -394,6 +404,7 @@ export function signCard(card, key, mac = hmacSha256) {
     ...(channelOf(card.ch) ? { ch: card.ch } : {}),
     ...(deviceOf(card.d) ? { d: card.d } : {}),
     ...(moveOf(card.u) !== null ? { u: card.u } : {}),
+    ...(modesOf(card.m) ? { m: modesOf(card.m) } : {}),
     iat: card.iat,
     exp: card.exp,
   };

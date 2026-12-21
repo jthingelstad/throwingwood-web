@@ -47,6 +47,7 @@ import {
 } from "node:crypto";
 import { ApiError, PITCH_CODE, asciiJson, isObject } from "./checks.mjs";
 import { CARD, CARD_CHANNELS, signCard } from "../pitch-server/card.mjs";
+import { MODES_SK, modesIndex, modesOfRow } from "./modes-flag.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
 import {
@@ -788,10 +789,12 @@ export function createAccounts({
 
   // The account as the api answers it, from its email and card rows, or null.
   async function accountOf(id, includeLinks = false) {
-    const [mail, card, tagRow, recovery, ...links] = await Promise.all([
+    const [mail, card, tagRow, flag, recovery, ...links] = await Promise.all([
       store.get(`acct#${id}`, "email"),
       store.get(`acct#${id}`, "card"),
       store.get(`acct#${id}`, "tag"),
+      // the game modes it may play (API.md "Modes"), set only by `./tw modes`
+      store.get(`acct#${id}`, MODES_SK),
       includeLinks ? store.get("acct#" + id, "recovery") : null,
       ...(includeLinks
         ? PROVIDERS.map((method) => store.get(`acct#${id}`, method))
@@ -799,6 +802,7 @@ export function createAccounts({
     ]);
     if (!mail) return null;
     const linked = PROVIDERS.filter((_, i) => links[i]);
+    const modes = modesOfRow(flag);
     return {
       id,
       // the account's tag (API.md "Tags"): null only for an account the backfill has
@@ -815,6 +819,8 @@ export function createAccounts({
         : {}),
       newsletter: mail.newsletter === true,
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
+      // absent for an account with none, so its answer is what it was before modes
+      ...(modes ? { modes } : {}),
       created: mail.created,
       // kept beside it, never answered
       _listed: mail.listed === true,
@@ -1804,6 +1810,9 @@ export function createAccounts({
         // the device (API.md "The device in use"): a TV's and Pitchside's cards too
         d: deviceMark(s.sk),
         u: useN,
+        // the game modes the account may play (API.md "Modes"): the pitch lets a member
+        // onto a mode's pitch only with it
+        ...(acct.modes ? { m: acct.modes } : {}),
         iat,
         exp,
       },
@@ -2043,6 +2052,8 @@ export function createAccounts({
           .map(({ pk, sk }) => ({ pk, sk, remove: true })),
       );
     }
+    if (rows.some((row) => row.sk === MODES_SK))
+      await store.atomic([{ ...modesIndex(id), remove: true }]);
     for (const address of addresses) {
       const login = await store.get(`login#${address}`, "link");
       if (login) {

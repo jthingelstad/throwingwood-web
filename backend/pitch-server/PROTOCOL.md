@@ -327,6 +327,9 @@ another player.
   move number when it was made (backend/api/API.md "The device in use"). A `d` or `u` of
   another shape is left off and the card stands. Neither is ever shown: the pitch reads
   them for `release` alone (section 5).
+- **The modes on the card.** A card token may carry `m`, the game modes the account may
+  play (`["baseball"]`; backend/api/API.md "Modes"): at most 16 ids of 1 to 16 lower case
+  letters. One of another shape is left off and the card stands. `m` is never shown.
 - **What a kept match tells the api for badges.** The `keep` push adds `host` (the
   starter's account, when signed in), `series` (`{ of, games }`, when the match is one of
   a series) and `seats`: per side, each seat's commitment to its member key,
