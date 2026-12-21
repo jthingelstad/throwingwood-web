@@ -1,0 +1,93 @@
+// Speed Kubb's words and numbers on the page: how a race time is written, who is ahead,
+// and the best time this browser has seen. The race itself is the engine's
+// (modes/speed/); nothing here decides it.
+
+// A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Tenths, cut, never rounded
+// up (a clock that shows 42.3 has not reached 42.4).
+export function clock(ms, { tenths = true } = {}) {
+  if (ms == null || !Number.isFinite(ms)) return "–";
+  const neg = ms < 0;
+  const t = Math.floor(Math.abs(ms) / 100);
+  const m = Math.floor(t / 600);
+  const s = Math.floor(t / 10) % 60;
+  const d = t % 10;
+  const sec = m ? String(s).padStart(2, "0") : String(s);
+  return `${neg ? "-" : ""}${m ? `${m}:` : ""}${sec}${tenths ? `.${d}` : ""}`;
+}
+
+// A gap, ms, as a short number: 1.4, 12.0.
+export const gapOf = (ms) => (Math.abs(ms) / 1000).toFixed(1);
+
+// How far a lane is through its race: one for each baseline kubb down, one more for the
+// king. The splits are the times of those, in order.
+export const progressOf = (lane) =>
+  Math.max(lane?.splits?.length ?? 0, 5 - (lane?.left ?? 5));
+
+// Who is ahead, from lane `me`'s side: { lead: 1 | 0 | -1, words, kubbs?, ms? }.
+// More down is ahead; level on kubbs, the one who got there sooner is.
+export function standing(me, them) {
+  if (!me || !them) return null;
+  const a = progressOf(me);
+  const b = progressOf(them);
+  if (a !== b) {
+    const n = Math.abs(a - b);
+    const what = n === 1 ? "1 kubb" : `${n} kubbs`;
+    return a > b
+      ? { lead: 1, kubbs: n, words: `${what} ahead` }
+      : { lead: -1, kubbs: n, words: `${what} behind` };
+  }
+  const i = a - 1;
+  const ms =
+    i >= 0 && me.splits?.[i] != null && them.splits?.[i] != null
+      ? me.splits[i] - them.splits[i]
+      : 0;
+  if (Math.abs(ms) < 100) return { lead: 0, ms: 0, words: "level" };
+  return ms < 0
+    ? { lead: 1, ms: -ms, words: `${gapOf(ms)} s ahead` }
+    : { lead: -1, ms, words: `${gapOf(ms)} s behind` };
+}
+
+// The other lane: in a race of two, the one that is not `side`.
+export const otherOf = (side) => (side === "B" ? "A" : "B");
+
+// This browser's best King Race, ms, kept where nothing else reads it. A best is a
+// finished race's time; a race lost to an early king or the clock is no time.
+const KEY = (game) => `tw.speed.best.${game || "kingrace"}`;
+export function bestOf(game) {
+  try {
+    const v = Number(localStorage.getItem(KEY(game)));
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+// Keep `ms` if it beats the best: the best before it (null for the first).
+export function keepBest(game, ms) {
+  const before = bestOf(game);
+  if (!Number.isFinite(ms) || ms <= 0) return before;
+  if (before == null || ms < before) {
+    try {
+      localStorage.setItem(KEY(game), String(Math.round(ms)));
+    } catch {
+      // private browsing: no best kept
+    }
+  }
+  return before;
+}
+
+export const WORDS = {
+  name: "Speed Kubb",
+  game: "King Race",
+  line: "Race to the king",
+  ready: "On your marks",
+  go: "GO",
+  open: "King's open",
+  openThem: (who) => `${who}'s king is open`,
+  finish: "Finish",
+  photo: "Photo finish",
+  early: "Early king",
+  earlyThem: (who) => `${who} toppled the king early`,
+  time: "Time",
+  rematch: "Rematch",
+  home: "Home",
+};

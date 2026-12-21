@@ -6,6 +6,7 @@
 const MODES = {
   baseball: () => import("./baseball/index.js"),
   power: () => import("./power/index.js"),
+  speed: () => import("./speed/index.js"),
 };
 
 const loaded = new Map();

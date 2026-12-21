@@ -1,0 +1,660 @@
+/* Speed Kubb's own styles (the module's `css`). Classes start sp-; type and colours are the
+   game's (src/styles/game/base.css). Words float over the pitch in paper with an ink edge,
+   no plates: the top of the screen is the race, the bottom is the throw. */
+.sp,
+.sp-calls,
+.sp-end,
+.sp-how {
+  --sp-me: #ffd23f;
+  --sp-them: #3b82f6;
+  --sp-ahead: #4fe08f;
+  --sp-behind: #ff6f61;
+  --sp-ink: #16130f;
+  --sp-paper: #fbf6ea;
+  font-family: var(--jt-font-body, Inter, sans-serif);
+  color: var(--sp-paper);
+}
+.sp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sp *,
+.sp-end *,
+.sp-how * {
+  box-sizing: border-box;
+}
+.sp [hidden] {
+  display: none !important;
+}
+.sp-word {
+  font-family: var(--display, "Londrina Solid", sans-serif);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--sp-paper);
+  -webkit-text-stroke: 6px var(--sp-ink);
+  paint-order: stroke fill;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* the clock and the two races under it */
+.sp-top {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.sp-time {
+  font-size: clamp(50px, 15vw, 78px);
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke-width: 8px;
+  min-width: 3.4ch;
+  text-align: center;
+}
+.sp-time.sp-stopped {
+  color: var(--sp-me);
+}
+.sp-gap {
+  font-size: 20px;
+  min-height: 20px;
+  -webkit-text-stroke-width: 5px;
+}
+.sp-gap[data-lead="1"] {
+  color: var(--sp-ahead);
+}
+.sp-gap[data-lead="-1"] {
+  color: var(--sp-behind);
+}
+.sp-gap[data-lead="photo"] {
+  color: var(--sp-me);
+  animation: sp-blink 1s steps(2, jump-none) infinite;
+}
+@keyframes sp-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.sp-lanes {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  gap: 3px 7px;
+  margin-top: 2px;
+}
+.sp-lane {
+  display: contents;
+}
+.sp-who {
+  font-size: 16px;
+  -webkit-text-stroke-width: 5px;
+  justify-self: end;
+  max-width: 4.6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-track {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.sp-pip {
+  display: block;
+  width: 13px;
+  height: 24px;
+  transform-origin: 50% 100%;
+}
+.sp-pip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sp-pip .w,
+.sp-pip .hd,
+.sp-pip .cr {
+  fill: rgba(251, 246, 234, 0.42);
+}
+.sp-pip.down .w {
+  fill: var(--c);
+}
+.sp-pip.down .hd {
+  fill: var(--sp-ink);
+}
+.sp-me {
+  --c: var(--sp-me);
+}
+.sp-them {
+  --c: var(--sp-them);
+}
+.sp-king {
+  width: 19px;
+  height: 26px;
+  margin-left: 4px;
+  opacity: 0.6;
+}
+.sp-king.open {
+  opacity: 1;
+}
+.sp-king.open .cr {
+  fill: var(--sp-me);
+  animation: sp-glow 1s ease-in-out infinite alternate;
+}
+.sp-them .sp-king.open .cr {
+  fill: var(--sp-them);
+}
+.sp-king.down {
+  opacity: 1;
+}
+.sp-king.down .w,
+.sp-king.down .cr {
+  fill: var(--c);
+}
+.sp-king.out .w,
+.sp-king.out .cr {
+  fill: var(--sp-behind);
+}
+@keyframes sp-glow {
+  to {
+    transform: translateY(-1px);
+    filter: drop-shadow(0 0 5px var(--sp-me));
+  }
+}
+.sp-pip.pop {
+  animation: sp-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes sp-pop {
+  0% {
+    transform: scale(1.6, 0.6);
+  }
+  55% {
+    transform: scale(0.9, 1.15);
+  }
+  100% {
+    transform: none;
+  }
+}
+.sp-batons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 16px;
+  -webkit-text-stroke-width: 5px;
+  font-variant-numeric: tabular-nums;
+  min-width: 3ch;
+}
+.sp-b {
+  display: block;
+  width: 9px;
+  height: 20px;
+}
+.sp-b svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* theirs is smaller: yours is the one you read first */
+.sp-lane.sp-them .sp-pip {
+  width: 10px;
+  height: 18px;
+}
+.sp-lane.sp-them .sp-king {
+  width: 14px;
+  height: 19px;
+  margin-left: 4px;
+}
+.sp-lane.sp-them :is(.sp-who, .sp-batons) {
+  font-size: 14px;
+  -webkit-text-stroke-width: 4px;
+}
+.sp-lane.sp-them .sp-b {
+  width: 7px;
+  height: 15px;
+}
+.sp-lane.out :is(.sp-who, .sp-batons) {
+  color: var(--sp-behind);
+}
+
+/* the count to GO: 3, 2, 1 then GO, big in the middle (the hall's lights count it too) */
+.sp-lights {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.sp-go {
+  font-size: 30px;
+  -webkit-text-stroke-width: 6px;
+}
+.sp-go.sp-num {
+  font-size: 120px;
+  -webkit-text-stroke-width: 12px;
+  color: #f25c54;
+  animation: sp-tick 1s ease-out;
+}
+.sp-go.sp-hot {
+  font-size: 120px;
+  -webkit-text-stroke-width: 12px;
+  color: #4fe08f;
+  animation: sp-go 0.6s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes sp-tick {
+  from {
+    transform: scale(1.5);
+    opacity: 0.2;
+  }
+  25% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes sp-go {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.sp-lights.sp-calm .sp-go {
+  animation: none;
+}
+
+/* the moments: a word over the pitch, gone in a second */
+.sp-calls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sp-call {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.sp-big {
+  top: 21%;
+  font-size: 58px;
+  -webkit-text-stroke-width: 9px;
+  animation: sp-call 1.1s ease-out forwards;
+}
+.sp-big span + span {
+  font-size: 0.7em;
+  font-variant-numeric: tabular-nums;
+}
+.sp-small {
+  top: calc(160px + env(safe-area-inset-top, 0px));
+  font-size: 18px;
+  -webkit-text-stroke-width: 5px;
+  color: var(--sp-them);
+  animation: sp-in 0.2s ease-out;
+}
+.sp-open {
+  color: var(--sp-me);
+}
+.sp-finish {
+  color: var(--sp-me);
+}
+.sp-out {
+  color: var(--sp-behind);
+}
+@keyframes sp-call {
+  0% {
+    transform: translateX(-50%) scale(0.5);
+    opacity: 0;
+  }
+  14% {
+    transform: translateX(-50%) scale(1.08);
+    opacity: 1;
+  }
+  24% {
+    transform: translateX(-50%) scale(1);
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-24px);
+  }
+}
+@keyframes sp-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-gap,
+  .sp-big,
+  .sp-small,
+  .sp-pip.pop,
+  .sp-go.sp-hot,
+  .sp-go.sp-num,
+  .sp-king.open .cr {
+    animation: none;
+  }
+}
+
+/* the end: your time first, the splits, REMATCH under the thumb */
+.sp-end {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sp-end:empty {
+  display: none;
+}
+.sp-end-in {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  padding: 72px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(
+    to top,
+    rgba(22, 19, 15, 0.84) 0,
+    rgba(22, 19, 15, 0.74) calc(100% - 56px),
+    rgba(22, 19, 15, 0)
+  );
+  animation: sp-in 0.25s ease-out;
+}
+.sp-end-title {
+  font-size: 46px;
+  -webkit-text-stroke-width: 8px;
+}
+.sp-won .sp-end-title {
+  color: var(--sp-me);
+}
+.sp-end-why {
+  font-size: 18px;
+  -webkit-text-stroke-width: 5px;
+  white-space: normal;
+  text-align: center;
+}
+.sp-end-time {
+  font-size: 88px;
+  -webkit-text-stroke-width: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.sp-end-under {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+.sp-end-best {
+  margin: 0;
+  min-height: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sp-new {
+  color: var(--sp-me);
+}
+.sp-splits-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.sp-splits {
+  margin: 2px auto 6px;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.sp-splits th,
+.sp-splits td {
+  padding: 4px 4px;
+  text-align: right;
+  font-weight: 500;
+}
+.sp-splits thead th {
+  padding-bottom: 2px;
+}
+.sp-splits tbody th {
+  text-align: left;
+  font-weight: 700;
+  max-width: 5.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-splits tbody tr + tr {
+  border-top: 1px solid rgba(251, 246, 234, 0.25);
+}
+.sp-splits .sp-fast {
+  color: var(--sp-ahead);
+  font-weight: 700;
+}
+.sp-g {
+  display: inline-block;
+  width: 10px;
+  height: 18px;
+  vertical-align: middle;
+}
+.sp-g.sp-k {
+  width: 14px;
+}
+.sp-g.sp-bt {
+  width: 7px;
+}
+.sp-g.sp-bt rect {
+  fill: #ecd09a;
+}
+.sp-g svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sp-g .w,
+.sp-g .hd,
+.sp-g .cr {
+  fill: var(--sp-paper);
+}
+.sp-end-go {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 4px;
+}
+.sp-rematch {
+  appearance: none;
+  min-width: 220px;
+  height: 60px;
+  padding: 0 28px;
+  border: 4px solid var(--sp-ink);
+  border-radius: 30px;
+  background: var(--sp-me);
+  color: var(--sp-ink);
+  box-shadow: 4px 4px 0 var(--sp-ink);
+  font: 900 32px/1 var(--display, "Londrina Solid", sans-serif);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sp-rematch:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--sp-ink);
+}
+.sp-rematch:focus-visible,
+.sp-home:focus-visible {
+  outline: 3px solid var(--sp-paper);
+  outline-offset: 3px;
+}
+.sp-home {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--sp-paper);
+  font: 700 17px/1 var(--jt-font-body, Inter, sans-serif);
+  padding: 12px 6px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* the rules, one screen */
+.sp-how {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  background: rgba(22, 19, 15, 0.86);
+  animation: sp-in 0.16s ease-out;
+}
+.sp-how-in {
+  max-width: 440px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.sp-how h2 {
+  font-size: 48px;
+  -webkit-text-stroke-width: 8px;
+  color: var(--sp-me);
+}
+.sp-how ol {
+  margin: 0;
+  padding: 0 0 0 1.4em;
+  display: grid;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 1.38;
+  font-weight: 500;
+}
+.sp-how li::marker {
+  font-weight: 800;
+  color: var(--sp-me);
+}
+
+/* wide, with a mouse: the same parts, bigger, the lanes beside the clock */
+@media (min-width: 900px) and (min-height: 560px) {
+  .sp-top {
+    top: 14px;
+  }
+  .sp-time {
+    font-size: 84px;
+  }
+  .sp-pip {
+    width: 18px;
+    height: 33px;
+  }
+  .sp-king {
+    width: 26px;
+    height: 35px;
+  }
+  .sp-lane.sp-them .sp-pip {
+    width: 14px;
+    height: 25px;
+  }
+  .sp-lane.sp-them .sp-king {
+    width: 20px;
+    height: 27px;
+  }
+  .sp-who,
+  .sp-batons {
+    font-size: 20px;
+  }
+  .sp-small {
+    top: 212px;
+  }
+  .sp-end-in {
+    max-width: 640px;
+    border-radius: 0;
+  }
+}
+/* a phone held sideways: the clock and both lanes in one row across the top middle,
+   clear of the minimap at the left and the throw at the right */
+@media (max-height: 500px) and (orientation: landscape) {
+  .sp-top {
+    top: calc(4px + env(safe-area-inset-top, 0px));
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 14px;
+    align-items: center;
+  }
+  .sp-time {
+    grid-row: 1/3;
+    font-size: 50px;
+    -webkit-text-stroke-width: 7px;
+  }
+  .sp-gap {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 15px;
+    min-height: 15px;
+    -webkit-text-stroke-width: 4px;
+    justify-self: start;
+  }
+  .sp-lanes {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .sp-lights {
+    top: 40%;
+  }
+  .sp-go.sp-num,
+  .sp-go.sp-hot {
+    font-size: 84px;
+  }
+  .sp-big {
+    top: 24%;
+    font-size: 44px;
+  }
+  .sp-small {
+    top: calc(74px + env(safe-area-inset-top, 0px));
+  }
+  .sp-end-in {
+    max-width: none;
+    padding: 28px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 28px;
+    row-gap: 2px;
+    justify-content: center;
+    align-items: center;
+  }
+  .sp-end-in > :not(.sp-splits-wrap, .sp-end-go) {
+    grid-column: 1;
+    justify-self: center;
+  }
+  .sp-splits-wrap,
+  .sp-end-go {
+    grid-column: 2;
+  }
+  .sp-splits-wrap {
+    grid-row: 1/4;
+  }
+  .sp-end-go {
+    grid-row: 4/6;
+    justify-content: center;
+  }
+  .sp-end-time {
+    font-size: 56px;
+  }
+  .sp-end-title {
+    font-size: 34px;
+  }
+  .sp-rematch {
+    height: 52px;
+    font-size: 28px;
+  }
+}

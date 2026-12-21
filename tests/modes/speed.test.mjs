@@ -1,0 +1,58 @@
+// Speed Kubb's words on the page (src/modes/speed/words.js): how a race time is written
+// and who is ahead, the two things a racer reads without looking away from the throw.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  clock,
+  keepBest,
+  progressOf,
+  standing,
+} from "../../src/modes/speed/words.js";
+
+test("a race time reads like a stopwatch, tenths cut", () => {
+  assert.equal(clock(0), "0.0");
+  assert.equal(clock(42399), "42.3");
+  assert.equal(clock(67900), "1:07.9");
+  assert.equal(clock(300000, { tenths: false }), "5:00");
+  assert.equal(clock(null), "–");
+});
+
+test("progress counts the five, then the king", () => {
+  assert.equal(progressOf({ left: 5, splits: [] }), 0);
+  assert.equal(progressOf({ left: 2, splits: [1, 2, 3] }), 3);
+  assert.equal(progressOf({ left: 0, splits: [1, 2, 3, 4, 5, 6] }), 6);
+});
+
+test("more kubbs down is ahead; level, the sooner split is", () => {
+  const a = { left: 3, splits: [6200, 11800] };
+  const b = { left: 2, splits: [4100, 9300, 13900] };
+  assert.deepEqual(standing(a, b), {
+    lead: -1,
+    kubbs: 1,
+    words: "1 kubb behind",
+  });
+  assert.equal(standing(b, a).words, "1 kubb ahead");
+  const c = { left: 3, splits: [6200, 13300] };
+  assert.equal(
+    standing(c, { left: 3, splits: [5000, 11800] }).words,
+    "1.5 s behind",
+  );
+  assert.equal(
+    standing({ left: 5, splits: [] }, { left: 5, splits: [] }).lead,
+    0,
+  );
+});
+
+test("a best is kept only when it is beaten", () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: (k) => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v),
+  };
+  assert.equal(keepBest("kingrace", 40000), null);
+  assert.equal(keepBest("kingrace", 45000), 40000);
+  assert.equal(keepBest("kingrace", 38000), 40000);
+  assert.equal(store.get("tw.speed.best.kingrace"), "38000");
+  assert.equal(keepBest("kingrace", undefined), 38000);
+  delete globalThis.localStorage;
+});
