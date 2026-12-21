@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.37",
+    "date": "2026-12-20",
+    "engine": "3.3.0",
+    "notes": [
+      "With reduced motion on, the view stays still through the other side’s throw even on a busy device."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.36",
     "date": "2026-12-20",
     "engine": "3.3.0",
