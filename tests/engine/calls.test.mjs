@@ -46,12 +46,37 @@ test("the scan finds each way the web calls the engine", () => {
     "names.roll", // the names door
     "names.themes", // names.call from a card
     "badges.list", // the badges caller
+    "badges.facts",
+    "badges.count",
+    "badges.diff",
+    "pitch.startMatch", // the lobby's write, forwarded to roomCall
+    "pitch.commitAction",
+    "pitch.joinTeam",
     "wood.geometry",
   ])
     assert.ok(web.calls.has(name), name);
   // the door's own name and the caller's are not engine calls
   for (const name of ["roll", "themes", "call"])
     assert.ok(!web.calls.has(name), name);
+});
+
+test("a call made through a wrapper is checked too (Codex on #611)", () => {
+  const forwarded = [
+    "pitch.startMatch",
+    "pitch.commitAction",
+    "pitch.setOptions",
+    "badges.facts",
+    "badges.count",
+    "badges.diff",
+  ];
+  const r = checkCalls(
+    {
+      ...FIXTURE,
+      calls: FIXTURE.calls.filter((c) => !forwarded.includes(c.name)),
+    },
+    web,
+  );
+  assert.deepEqual(r.missing.map((c) => c.name).sort(), [...forwarded].sort());
 });
 
 test("a call an engine lacks fails, unless the web asks for it first", () => {
