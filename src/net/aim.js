@@ -5,9 +5,9 @@
 // (its docs/ONLINE.md).
 //
 // The sender (AimSender): while it is this browser's throw, the engine's aimState() is
-// sampled on a timer and sent when it changed, never more often than `hz`; a shout
-// spends a slot too, so the two together stay under the pitch server's cast limit (16 a
-// second). Each sample is { t: "aim", s: state, k, c }: `k` counts this browser's aim
+// sampled on a timer and sent when it changed, never more often than `hz`; any other
+// cast spends a slot too (`spend`), so together they stay under the pitch server's cast
+// limit (16 a second). Each sample is { t: "aim", s: state, k, c }: `k` counts this browser's aim
 // samples, `c` is its clock when taken. The release's frame, the aim as it stood just
 // before the throw went, is sent with `all: true`, which the server never thins, so
 // every watcher sees where the swing let go.
@@ -46,7 +46,7 @@ export class AimSender {
     this.k = 0;
   }
 
-  // A cast went for something else (a shout): the slot is used.
+  // A cast went for something else: the slot is used.
   spend(now) {
     this.last = now;
   }

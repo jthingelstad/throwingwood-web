@@ -2228,9 +2228,6 @@ export class Game {
               ? r.verdicts
               : null,
           restText: tg ? tg.rest : r.restText,
-          // for the hollers' moment row (src/net/pitch.js): the king fell, a kubb thrown in
-          king: !tg && p.bursts.some((b) => b.kind === "king" && !b.takenBack),
-          inkast: !tg && !!p.rec.marker,
           age: 0,
         };
       } else {

@@ -22,7 +22,6 @@ import { lockIcon } from "./pin.js";
 import { nameRow } from "./name-row.js";
 import { THROWS } from "../game/throw-level.js";
 import { optionLabel } from "../net/lobby.js";
-import { HOLLER_LOBBY } from "../net/hollers.js";
 import {
   LOBBY_TEXT as L,
   BOT_LEVELS,
@@ -136,25 +135,6 @@ export function LobbyScreen({ view, card, act }) {
             ) : null}
           </div>
         </section>
-        {v.hollersOn ? (
-          <div
-            class="lb-hollers"
-            role="group"
-            aria-label="Holler"
-            data-test="lobby-hollers"
-          >
-            {HOLLER_LOBBY.map((w) => (
-              <button
-                type="button"
-                class="holler-btn holler-w"
-                data-shout={w}
-                onClick={() => act.holler(w)}
-              >
-                {w}
-              </button>
-            ))}
-          </div>
-        ) : null}
         <Foot v={v} act={act} />
       </div>
       <p
@@ -288,7 +268,6 @@ function Seat({ s, v, act, ring }) {
         <span class="lb-fill">{v.mySide ? L.fill : L.sit}</span>
       </button>
     );
-  const said = v.hollers?.[s.id];
   const attrs =
     s.kind === "bot"
       ? {
@@ -325,11 +304,6 @@ function Seat({ s, v, act, ring }) {
       {s.throwLine ? (
         <span class="lb-seat-throw" data-test="seat-throw" data-throw={s.throw}>
           {s.throwLine}
-        </span>
-      ) : null}
-      {said ? (
-        <span class="lobby-holler" data-test="lobby-holler">
-          {said}
         </span>
       ) : null}
     </button>
@@ -532,7 +506,6 @@ function PersonCard({ s, v, act }) {
     .join(" · ");
   const host = v.isHost && v.open;
   const to = side ? other(side) : null;
-  const muted = v.mutedOf?.(s.id) ?? false;
   return (
     <Card onClose={act.close} test="lobby-person" label={s.name}>
       <WhoHead s={s} line={line} ring={ringOf(v, side)} />
@@ -560,17 +533,6 @@ function PersonCard({ s, v, act }) {
         >
           {L.moveTo(v.word[to])}
         </BigButton>
-      ) : null}
-      {v.hollersOn && v.mutedOf ? (
-        <button
-          type="button"
-          class="lb-text-btn"
-          data-test="player-mute"
-          aria-pressed={muted ? "true" : "false"}
-          onClick={() => act.mute(s.id, !muted)}
-        >
-          {muted ? L.unmute : L.mute}
-        </button>
       ) : null}
       {host ? (
         <button

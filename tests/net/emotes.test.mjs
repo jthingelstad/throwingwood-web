@@ -543,36 +543,37 @@ test("the pitch client: an emote heard, and one sent", () => {
   ]);
 });
 
-test("with emotes on, the Holler is gone: none shown, none sent", async () => {
+test("the Holler is gone: a shout is never drawn and nothing sends one", async () => {
   const p = Object.create(Pitch.prototype);
-  let shown = 0;
+  const pushed = [];
   Object.assign(p, {
     pitches: true,
     accounts: true,
-    hollersOn: () => true,
     mode: "match",
-    showShout: () => shown++,
-    aimIn: { push() {} },
+    aimIn: { push: (e) => pushed.push(e) },
   });
-  assert.equal(p.hollersShown(), true);
-  p.onCast({ from: "m2", d: { t: "shout", w: "NICE STICK!" } });
-  assert.equal(shown, 1);
+  // with emotes off as on, an older app's shout is dropped; aim still comes in
+  for (const preview of [false, true]) {
+    notePreview({ preview });
+    p.onCast({ from: "m2", d: { t: "shout", w: "NICE STICK!" } });
+    p.onCast({ from: "m2", d: { t: "shout", e: "🎉" } });
+  }
+  assert.deepEqual(pushed, []);
+  p.onCast({ from: "m2", d: { t: "aim", s: {} } });
+  assert.equal(pushed.length, 1);
+  for (const gone of ["shout", "showShout", "hollersShown", "mayHoller"])
+    assert.equal(Pitch.prototype[gone], undefined, gone);
+  // a watcher casts nothing: its shouts went with the Holler
+  const sent = [];
+  const watcher = Object.assign(Object.create(PitchClient.prototype), {
+    role: "observer",
+    rev: 3,
+    send: (f) => sent.push(f),
+  });
+  assert.equal(watcher.cast({ t: "shout", w: "TOK!" }, true), false);
+  assert.deepEqual(sent, []);
   notePreview({ preview: true });
   assert.equal(p.emotesOn(), true);
-  assert.equal(p.hollersShown(), false);
-  p.onCast({ from: "m2", d: { t: "shout", w: "NICE STICK!" } });
-  assert.equal(shown, 1, "a shout is ignored");
-  // shout() sends nothing: it asks hollersShown first
-  let cast = 0;
-  Object.assign(p, {
-    lastShout: 0,
-    observe: false,
-    mayHoller: () => true,
-    room: { cast: () => cast++ },
-    aimOut: { spend() {} },
-  });
-  p.shout({ phrase: "NICE STICK!" });
-  assert.equal(cast, 0);
   // without accounts or pitches, emotes stay off on a pitch
   p.accounts = false;
   assert.equal(p.emotesOn(), false);

@@ -239,7 +239,7 @@ picture to `drawThrowGhost` call for call, and the meter's drawing is gone from 
 | `src/game/neighbours.js`, `src/engine/neighbours-worker.js`, `src/engine/neighbours-host.js` | The Tournament's live neighbours: the page's half (when, the clock, the model, `playRecording`, the people, the turn) and the worker running a second engine (docs/SCENES.md "The Tournament's live neighbours").                                            |
 | `src/game/rulings.js`                                                                        | The flag after a throw, with a Kid match's rulings in their own words.                                                                                                                                                                                       |
 | `src/game/free-camera.js`                                                                    | `FreeCamera`: the mouse, fingers, wheel and keys that move the free camera (docs/OBSERVER.md).                                                                                                                                                               |
-| `src/net/pitch.js`                                                                           | `Pitch`: the shared pitch's controller: joins the pitch, runs the lobby, drives the Game through the seam, aim casts, hollers.                                                                                                                               |
+| `src/net/pitch.js`                                                                           | `Pitch`: the shared pitch's controller: joins the pitch, runs the lobby, drives the Game through the seam, aim casts, emotes.                                                                                                                                |
 | `src/net/lobby.js`, `seats.js`, `sync.js`                                                    | Thin wrappers over kubb-engine's `pitch.*` rules; cached seat/actor reads keep these calls out of the render loop (docs/MULTIPLAYER.md).                                                                                                                     |
 | `src/net/pitch-client.js`, `src/net/aim.js`                                                  | The pitch server's client (`backend/pitch-server/PROTOCOL.md`) and the aim on the wire (docs/MULTIPLAYER.md).                                                                                                                                                |
 | `src/net/api.js`                                                                             | `apiCall`: the HTTPS api (`backend/api/API.md`) that replays, shares, reports and records go through.                                                                                                                                                        |
@@ -836,9 +836,6 @@ GTray). `layout.js` `layoutFor` has every place, `hud.js` draws the parts, `game
   (Settings' "Haptics" row, shown only where the device can vibrate; prefs `haptics`).
   Reduce Motion: no shake, KING! simply shows for the second.
 
-The iPhone's caption strip beside HOLLER has no web counterpart. On
-a short screen only the newest holler shows.
-
 **The nudge** (2026-11-19). Jamie: "A couple of users have had a lot of confusion on how
 to throw. It would be awesome if we see the user not making progress on a throw to
 animate a nudge in the screen on what to do. Have the UI show it not a separate how to
@@ -1274,7 +1271,7 @@ carries).
   "Your name for now"
   (the grey guest face, the name and SHUFFLE, which spins a new one from the engine's
   words; "A name we picked for you. Players see it on the pitch."; no word pickers), then
-  "This device" and its rows: Sound, Hollers, Throw (its label over a full-width bar),
+  "This device" and its rows: Sound, Throw (its label over a full-width bar),
   Throw side. **Signed in with a profile** it is the same card without the
   name row (web 3.0.8: the profile and its Account rows are a page of their own on Pick
   a pitch, which undid web 1.81.0's "Settings is a section of your profile"). The foot is the version line at the left and DONE, a quiet word, at the
@@ -1312,14 +1309,14 @@ carries).
   `public/art/bots/`), or a guest's grey mark (the Park king, greyed). The places: the
   lobby's rows (the avatar replaces the "<Scene> king" words) and its Watching line, the
   watch card's, the welcome card's people, the header's name and the whose-turn line
-  (`who(need).face`, `Pitch.actorFace`; not on your own turn's pill), hollers, the Crowd
-  line, the moment row and the winner card (the winning side's). `Pitch.faceOf` reads
+  (`who(need).face`, `Pitch.actorFace`; not on your own turn's pill), the watchers' row
+  and the winner card (the winning side's). `Pitch.faceOf` reads
   the member's card, and a match keeps every player's from START (`takeFaces`, by
   `match.players` id), so one who drops keeps theirs to the winner card.
 - **Account names on a pitch** (web 1.83.0; Jamie, 2026-12-10: "All account holders use
   their username"). A member with a card (PROTOCOL.md 3b) is shown by the card's name
   everywhere the pitch names them (`Pitch.cardNameOf`, in `shownNames`: the lobby, the
-  player sheet, the welcome's people, the crowd, the turn lines, hollers), when the
+  player sheet, the welcome's people, the crowd, the turn lines), when the
   page's engine takes it (a made name, or `names.typed`), never by the classic stand-in
   their `me.name` may carry. START names each signed-in player by their card
   (`withCardNames`, kept by `checkedLineup`); a match on an engine before 3.0 still takes
@@ -2005,7 +2002,7 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
   starts from its first frame. The still shows at once and the animation takes its place
   when it has loaded. Only the player's quick eight are fetched ahead, with their stills
   and the list bubble, so the picker opens drawn.
-- **The button** ("Emotes", the catalog's `button.png`, 52 by 46 with the art at 40 by 36) stands where HOLLER was, for a signed-in player or watcher of a match on a pitch
+- **The button** ("Emotes", the catalog's `button.png`, 52 by 46 with the art at 40 by 36) stands under the rail, for a signed-in player or watcher of a match on a pitch
   joined at revision 3 with a card, and (web 3.0.28) in a match against bots, practice
   and watching the computer ("Off a pitch" below). It stays through this browser's own
   aim: it is its own element over the pitch, so a press on it or in the picker never
@@ -2064,9 +2061,10 @@ rules (`emotesOn`, `quickEight`, `collectionOrder`, `marketOrder`, `toggleFav`, 
 - **Join and rejoin**: a revision 3 join says `"emotes": 1` while emotes are on, and a
   watcher sends its card too. Emotes turning on or off (the preview learnt) rejoins; a
   purchase in the shop asks for a new card and rejoins.
-- **No more Holler**: with emotes on, HOLLER, the lobby's hollers, the moment row, MUTE
-  HOLLERS and Settings' Hollers row are gone, and a `shout` cast that arrives is not
-  shown. Emotes heard in the lobby are not shown, and the web sends none there.
+- **No more Holler** (Jamie, 2026-12-21: "Holler should be removed entirely. Emotes
+  replaced it."): no HOLLER, lobby hollers, moment row, Crowd line, MUTE HOLLERS or
+  Hollers row, with emotes on or off, and a `shout` cast that arrives is not shown.
+  Emotes heard in the lobby are not shown, and the web sends none there.
 - **Off a pitch** (web 3.0.28, `LocalEmotes` in `src/game/local-emotes.js`, docs/EMOTES.md
   "Off a pitch"): solo, the Backyard's matches against bots, practice and watching the
   computer have the same button and picker for a signed-in player while emotes and
@@ -2166,7 +2164,7 @@ data, ... })` fetches a replay by its pitch code and plays it. It needs nothing 
   `watchView`), SHEET, and BACK TO THE PITCH where there is a pitch to go back to. Space
   plays and pauses. The score sheet stands beside the pitch from 900 px wide and opens
   over it below that; on a phone the bar spans the width. The status pill names who acts
-  (COMPUTER THROWS, HANNA THROWS, TEAM B RAISES); HOLLER and advice are hidden.
+  (COMPUTER THROWS, HANNA THROWS, TEAM B RAISES); the emote button and advice are hidden.
 - **The end.** The winner card with REPLAY AGAIN (the lead), SCORE SHEET, BACK TO THE
   PITCH and HOME. A replay that differs, or that did not end on the result, shows the
   match's own last snapshot instead, with "This replay may differ from the match as

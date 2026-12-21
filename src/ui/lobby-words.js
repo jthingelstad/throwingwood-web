@@ -74,9 +74,6 @@ export const LOBBY_TEXT = {
   throwLocked: THROW_LOCKED,
   shuffleName: "NEW NAME",
   sitOut: "SIT OUT",
-  mute: "MUTE HOLLERS",
-  unmute: "UNMUTE HOLLERS",
-  muted: "Muted: their hollers stop on your screen only.",
   noProfile: "No profile yet.",
   // the pitch menu (LMenu)
   madeBy: (name) => `made by ${name}`,

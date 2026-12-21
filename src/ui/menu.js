@@ -55,11 +55,6 @@ function gameDevice(game, sound) {
     get muted() {
       return sound?.muted;
     },
-    // Hollers (the Hollers board): the device's choice, read by a pitch each time
-    get hollers() {
-      return prefs.get("hollers", "on") !== "off";
-    },
-    setHollers: (on) => prefs.set("hollers", on ? "on" : "off"),
     setMuted: sound
       ? (on) => {
           sound.unlock();

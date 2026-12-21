@@ -42,8 +42,11 @@ in full in `backend/pitch-server/PROTOCOL.md` and `backend/api/API.md` as each p
   most used ("Most used here"), counted for all time.
 - **In the replay**: emotes play again when the throw before them has played, after the same
   delay (scaled by the replay's speed, never more than 3 seconds).
-- **No more Holler.** A 3.0 client neither sends hollers nor shows them. The pitch server
-  keeps relaying hollers between older apps until they are gone.
+- **No more Holler.** A 3.0 client neither sends hollers nor shows them, and since
+  2026-12-21 (Jamie: "Holler should be removed entirely. Emotes replaced it.") the web
+  has no Holler at all: with emotes off there are no reactions. `/versions.json`'s
+  `features.holler` is `false`, which turns it off in the Apple apps up to 3.2. The pitch
+  server keeps relaying hollers between older apps until they are gone.
 
 ## The catalog
 
@@ -224,7 +227,7 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
 - The button and the picker show only when the switch is on (or the account is a preview
   one) and the player is signed in; the shop is reached from the profile. A guest sees
   others' emotes and has no button.
-- The button is where HOLLER was, in every match the player is in, nearly anytime (the
+- The button is in every match the player is in, nearly anytime (the
   owner, 2026-12-14: "I should be able to send emotes pretty much anytime in the game"),
   and rests 2 seconds after a send. It stays through the player's own aim (web 3.0.28): a
   tap on it or in the picker never starts, moves or releases the throw, never freezes the
