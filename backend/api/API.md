@@ -38,6 +38,7 @@ A trailing slash is ignored. Every answer is JSON with `cache-control: no-store`
 | `replay` | GET    | `?pitch=<code>`, or `?pitch=<code>&n=<match>`                    |
 | `reel`   | POST   | `{ "pitch": <code>, "n"?: <game>, "v"?: <kept replay version> }` |
 | `share`  | POST   | `{ "g": { "client"?, "engine", "start", "log", "end" } }`        |
+| `health` | GET    | none ("health" below)                                            |
 
 The account calls (`account/...` and `places`) are in "Accounts" below, and the pitch
 record's (`pitches`, `pitch/<code>`) in "The pitch record".
@@ -426,6 +427,23 @@ A client that does not ask is right: no new client asks.
 
 The `product` line is `reel` with `outcome: "none"` and `why: "unavailable"`, one a
 request ("Logs").
+
+### health
+
+`GET /api/health` says which build of the api answers (since 2026-12-21): `200`,
+`{ "ok": true, "commit": <sha or null>, "bundle": <sha256 or null> }`, never cached.
+`commit` is the newest commit on `main` that changed any file the bundle is made from
+(`tools/api-bundle.mjs` `sourceCommit`, `+dirty` when a file differed from it, `null`
+from a shallow clone), so a merge that leaves the api's code alone leaves its bundle
+alone; `bundle` is the sha256 of the bundled file itself (`index.js` on the Web
+Function), the `codeHash` the bundler prints. Both are `null` unbundled (tests, the dev
+server). Only the site's routes answer it, behind the origin gate like every app call;
+the push function does not. Its `request` log line has `route: "health"`.
+
+`tools/deploy.mjs` asks it through `throwingwood.com` and `play.throwingwood.com` after
+every deploy, until both answer the bundle the deploy built (the Web Function's while the
+site sends `/api/*` there, else the site function's), and fails the deploy if they do not
+within about 30 seconds. To see what is live: `curl -s https://throwingwood.com/api/health`.
 
 ### share
 

@@ -118,6 +118,7 @@ export async function publish({
     started: new Date().toISOString(),
     installed: false,
     health: {},
+    commits: {},
     passed: false,
   };
   save(receipt);
@@ -137,12 +138,19 @@ export async function publish({
           const body = (await response.text()).trim();
           receipt.health[host] =
             response.ok && /^ok [0-9]+$/.test(body) ? body : "invalid response";
+          // cloudflare.config.ts COMMIT, from PITCH_COMMIT below
+          receipt.commits[host] =
+            response.headers.get("x-pitch-commit") || "none";
         } catch {
           receipt.health[host] = "unavailable";
+          receipt.commits[host] = "unavailable";
         }
       }),
     );
-    const ready = hosts.every((h) => receipt.health[h] === "ok " + version);
+    const ready = hosts.every(
+      (h) =>
+        receipt.health[h] === "ok " + version && receipt.commits[h] === commit,
+    );
     if (verify && receipt.installed && ready) {
       try {
         receipt.bindingsVerified = verify();
@@ -184,6 +192,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const version = fs
     .readFileSync(path.join(cwd, "cloudflare.config.ts"), "utf8")
     .match(/const VERSION = "(\d+)";/)[1];
+  // cloudflare.config.ts reads it: /health's X-Pitch-Commit on both Workers
+  process.env.PITCH_COMMIT = commit;
   const target = "build/pitch/" + commit + "-" + Date.now() + ".json";
   fs.mkdirSync(path.dirname(target), { recursive: true });
   const result = await publish({

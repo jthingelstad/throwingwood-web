@@ -71,7 +71,7 @@ test("shards cover new and timed files once regardless of input order", () => {
   assert.throws(() => testShard(files, "5/4"));
 });
 test("both endpoints must converge and a failed installer is never green", async () => {
-  for (const mode of ["good", "partial", "failed"]) {
+  for (const mode of ["good", "partial", "failed", "stale-commit"]) {
     let saved;
     const receipt = await publish({
       commit: "sample",
@@ -82,6 +82,14 @@ test("both endpoints must converge and a failed installer is never green", async
       health: async (url) =>
         new Response(
           mode === "partial" && url.includes("://pitch.") ? "ok 4" : "ok 5",
+          {
+            headers: {
+              "x-pitch-commit":
+                mode === "stale-commit" && url.includes("://pitch.")
+                  ? "older"
+                  : "sample",
+            },
+          },
         ),
       save: (value) => {
         saved = structuredClone(value);
@@ -90,6 +98,7 @@ test("both endpoints must converge and a failed installer is never green", async
     });
     assert.equal(receipt.passed, mode === "good");
     assert.equal(Object.keys(receipt.health).length, 2);
+    assert.equal(Object.keys(receipt.commits).length, 2);
     assert.deepEqual(saved, receipt);
   }
 });
@@ -259,7 +268,8 @@ test("green health cannot hide unchanged versions or lost bindings after a code 
       ...worker,
       commit: "sample",
       version: "5",
-      health: async () => new Response("ok 5"),
+      health: async () =>
+        new Response("ok 5", { headers: { "x-pitch-commit": "sample" } }),
       pause: async () => {},
       save: () => {},
     });

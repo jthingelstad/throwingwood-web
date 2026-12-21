@@ -12,6 +12,7 @@ describe("the Worker", () => {
     const res = await raw("/health");
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("ok test");
+    expect(res.headers.get("X-Pitch-Commit")).toBe("dev");
     expect(await (await raw("/health?emotes=1")).json()).toEqual(emotes);
   });
 

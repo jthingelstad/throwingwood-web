@@ -86,6 +86,7 @@ import { errorLine, logLine } from "../log.mjs";
 import { liveReader } from "./pitch-list.mjs";
 import { pitchReleaser } from "./release.mjs";
 import { parseEngines } from "../reels/tag.mjs";
+import { buildInfo } from "./build.mjs";
 
 // The origin gate's key when the function is configured to hold to it, else null.
 export function originGate(env, read = secretsManagerReader) {
@@ -480,6 +481,7 @@ export function apiFromEnv(env = process.env) {
     env.AWS_LAMBDA_FUNCTION_NAME;
   return createApi({
     routes,
+    build: buildInfo,
     store: dynamoStore({
       client: DynamoDBDocumentClient.from(new DynamoDBClient({})),
       table: env.TABLE,

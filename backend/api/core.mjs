@@ -124,6 +124,7 @@ const ROUTES = {
   "/replay": "GET",
   "/reel": "POST",
   "/share": "POST",
+  "/health": "GET",
 };
 
 // How many times a verification is asked while the reel function is busy (each waits
@@ -160,6 +161,8 @@ export function createApi({
   now = Date.now,
   pick = undefined,
   log = logLine,
+  // which build answers (build.mjs): GET /health's { commit, bundle }
+  build = async () => ({ commit: null, bundle: null }),
 }) {
   if (!["all", "site", "push"].includes(routes))
     throw new Error("Unknown API routes");
@@ -980,6 +983,8 @@ export function createApi({
         throw new ApiError("method", `Use ${want} here.`);
       if (path === "/push") return json(200, await receivePush(req));
       if (path === "/replay") return withHeaders(await replay(req), extra);
+      if (path === "/health")
+        return withHeaders(json(200, { ok: true, ...(await build()) }), extra);
       if (req.body.length > limits.bodyBytes)
         throw new ApiError("too-big", "That request is too big.");
       let msg;

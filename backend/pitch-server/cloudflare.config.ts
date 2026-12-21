@@ -52,7 +52,15 @@ const WORKERS = {
   pitch: { name: "pitch", owner: false },
 } as const;
 // Bump with each deploy; both Workers carry the same code and the same number.
-const VERSION = "44";
+const VERSION = "45";
+// The commit being published, answered in /health's X-Pitch-Commit header:
+// tools/publish-pitch.mjs sets PITCH_COMMIT (its clean, current main), and a deploy
+// without it says "unknown".
+const COMMIT = /^[0-9a-f]{40}$/.test(
+  globalThis.process?.env?.PITCH_COMMIT ?? "",
+)
+  ? globalThis.process.env.PITCH_COMMIT
+  : "unknown";
 const ORIGINS = "https://throwingwood.com,https://play.throwingwood.com";
 const NAMESPACES = { connections: "1001", pitches: "1002" };
 
@@ -90,6 +98,7 @@ export default defineConfig(({ mode }) => {
         : {}),
       env: {
         VERSION: bindings.text(VERSION),
+        COMMIT: bindings.text(COMMIT),
         ALLOWED_ORIGINS: bindings.text(ORIGINS),
         // the objects push, and they run on the owner with the owner's env
         ...(w.owner ? { PUSH_URL: bindings.text(PUSH_URL) } : {}),

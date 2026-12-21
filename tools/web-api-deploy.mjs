@@ -113,3 +113,47 @@ export async function deployWebApi({
   );
   return `updated to ${bundle.key} (${revisionId})`;
 }
+
+// After a deploy: GET /api/health through each host until every one answers `expected`
+// ({ commit, bundle }: tools/api-bundle.mjs's commit and codeHash), or throws. A new
+// revision takes the endpoint whole, but a Lambda function's warm environments finish
+// what they hold first, so a few tries. `{ host: { commit, bundle } }` on success.
+export async function checkApiHealth({
+  hosts,
+  expected,
+  fetch: get = globalThis.fetch,
+  tries = 10,
+  everyMs = 3000,
+}) {
+  const seen = {};
+  for (let attempt = 1; ; attempt++) {
+    await Promise.all(
+      hosts.map(async (host) => {
+        try {
+          const response = await get(`https://${host}/api/health`, {
+            cache: "no-store",
+            redirect: "error",
+            signal: AbortSignal.timeout(15000),
+          });
+          const body = response.ok ? await response.json() : null;
+          seen[host] = body
+            ? { commit: body.commit ?? null, bundle: body.bundle ?? null }
+            : { status: response.status };
+        } catch (error) {
+          seen[host] = { error: error.message };
+        }
+      }),
+    );
+    const ok = hosts.every(
+      (h) =>
+        seen[h].commit === expected.commit &&
+        seen[h].bundle === expected.bundle,
+    );
+    if (ok) return seen;
+    if (attempt >= tries)
+      throw new Error(
+        `/api/health does not answer ${JSON.stringify(expected)}: ${JSON.stringify(seen)}`,
+      );
+    await sleep(everyMs);
+  }
+}

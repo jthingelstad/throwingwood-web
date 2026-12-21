@@ -49,7 +49,9 @@ only while it may stand in for someone (PROTOCOL.md section 4, section 5 `act`).
 
 ## Endpoints
 
-- `GET /health`: `ok <VERSION>`.
+- `GET /health`: `ok <VERSION>`, and the published commit in the `X-Pitch-Commit` header
+  (`unknown` when deployed without `tools/publish-pitch.mjs`, `dev` locally). The body
+  never changes: the publish, `./tw status` and otto-ops compare it whole.
 - `GET /ws?pitch=<code>`: the pitch's WebSocket (PROTOCOL.md section 1). 426 without an
   upgrade, 400 on a bad code, 403 on an `Origin` not in `ALLOWED_ORIGINS`; no `Origin`
   (the iPhone app) is let through; 429 past the address's connections (`admit()` in
@@ -71,7 +73,8 @@ Plain variables (`env` in `cloudflare.config.ts`, `vars` in `wrangler.jsonc`;
 
 | Name                     | Meaning                                                                                          |
 | ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `VERSION`                | shown by `/health` and `/dev/pitch`; change it with each deploy                                  |
+| `VERSION`                | shown by `/health` and `/dev/pitch`; change it with each change to the code (below)              |
+| `COMMIT`                 | `/health`'s `X-Pitch-Commit`; `PITCH_COMMIT` from `tools/publish-pitch.mjs`, else `unknown`      |
 | `ALLOWED_ORIGINS`        | comma separated; an origin without a port matches any port (`http://localhost`)                  |
 | `PUSH_URL`               | the AWS receiver; unset, nothing is pushed and the outbox waits                                  |
 | `COMMIT_ORDER`           | `relay-first` (the core's default) or `write-first`                                              |
@@ -181,6 +184,13 @@ Before the first scoped deploy, apply the pitches stack as described in
 `docs/PITCH-SERVER.md`, "Signing keys". Install the Worker dependencies with `npm ci`
 in this directory. Bump `VERSION` in `cloudflare.config.ts` for each release.
 
+`VERSION` follows the code: `version-sources.json` records it with a hash of what
+`cf deploy` uploads (`src/`, the modules and data beside it, `cloudflare.config.ts`;
+not the tests, docs or `wrangler.jsonc`), and `tests/pitch-server/version.test.mjs`
+fails when the sources change under the recorded `VERSION`. Bump `VERSION`, then run
+`node tools/pitch-version.mjs` (it refuses to record changed sources under an unchanged
+`VERSION`). So a live `ok <n>` equal to `main`'s means the live code is `main`'s.
+
 For a code update, start from a clean, current main on the release machine.
 Use the existing Cloudflare login and run from the repository root.
 
@@ -201,7 +211,9 @@ resolves both references at runtime for the installer. An empty or unresolved
 reference stops the install. Neither command switches to the other on failure.
 
 Keep the timestamped receipt under `build/pitch/`. Both commands check both
-health addresses even after a partial failure. Check the receipt, audit and
+health addresses even after a partial failure, and pass only when each answers
+`ok <VERSION>` with `X-Pitch-Commit` equal to the commit published (the receipt's
+`commits`). Check the receipt, audit and
 live versions before any retry. A passing health response alone cannot turn
 a failed install into a success.
 
@@ -284,7 +296,8 @@ Roll back by deploying the previous commit.
   never shown on a panel. What the api sees of the pitch server is its pushes: how late
   each came and each one refused (`backend/api/API.md` "Logs").
 
-- Is the running build the one on `main`? `GET /health` answers `ok <version>`. A merge
+- Is the running build the one on `main`? `GET /health` answers `ok <version>`, and its
+  `X-Pitch-Commit` header the commit published. A merge
   does not deploy a Worker, and twice in November 2026 a merged change waited days for
   its deploy. otto-ops checks every hour that production answers and runs `main`'s
   `version`, and tells the owner when it has been behind for a while.
