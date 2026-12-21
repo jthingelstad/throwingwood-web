@@ -1767,6 +1767,7 @@ export class Pitch {
   drain() {
     const game = this.game;
     game.backlog ??= () => this.queue.length;
+    game.onReleased ??= () => this.drain();
     // a head waiting for its log to be made again, or a match out of step: nothing is
     // applied (rebuildMatch drains once it is in step)
     // (a rebuild or an action computed in slices, engine 1.7.0: what comes after waits
@@ -1778,7 +1779,9 @@ export class Pitch {
       this.queue.length &&
       game.phase !== "play" &&
       game.phase !== "lift" &&
-      !game.engine.job
+      !game.engine.job &&
+      // a game mode's moment is playing (src/game/mode-host.js): onReleased drains
+      !game.modeHost?.holding
     ) {
       const e = this.queue[0];
       // a throw waits for its aim to play out, but not for a watcher behind (more

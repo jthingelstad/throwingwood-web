@@ -79,7 +79,8 @@ test("each action's events play once, in order, and the game stands still meanwh
   const played = [];
   const views = [];
   let done;
-  const game = fakeGame();
+  let released = 0;
+  const game = fakeGame({ modeReleased: () => released++ });
   const host = new ModeHost(
     game,
     {
@@ -111,9 +112,12 @@ test("each action's events play once, in order, and the game stands still meanwh
   done();
   await settle();
   assert.deepEqual(played, ["a", "b"]);
+  assert.equal(released, 0);
   done();
   await settle();
   assert.equal(host.holding, false);
+  // what waited for the moment (another player's actions) goes on
+  assert.equal(released, 1);
   assert.equal(host.act({ act: "z" }).ok, true);
   assert.deepEqual(views, [0, 1, 1]);
 });
