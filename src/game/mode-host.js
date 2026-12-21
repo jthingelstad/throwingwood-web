@@ -4,6 +4,7 @@
 // the canvas, hands them the engine's `need().variant`, plays the moments of what the last
 // action caused, and shows the end. It knows no mode by name.
 import { h } from "../ui/dom.js";
+import { keyNamed } from "./inputs.js";
 
 // The longest the game stands still for one moment, ms: a part that never finishes must
 // not stop a match.
@@ -126,7 +127,10 @@ export class ModeHost {
         if (this.gone || turn !== this.turn) return;
       }
     } finally {
-      if (turn === this.turn) this.holding = false;
+      if (turn === this.turn) {
+        this.holding = false;
+        if (!this.gone) this.game.modeReleased?.();
+      }
     }
   }
 
@@ -154,7 +158,7 @@ export class ModeHost {
       const cover = h("div.mode-pick", { "data-test": "mode-pick" });
       cover.addEventListener("pointerup", at);
       const key = (e) => {
-        if (e.key !== "Escape") return;
+        if (!keyNamed("back", e)) return;
         e.stopPropagation();
         this.endPick(null);
       };

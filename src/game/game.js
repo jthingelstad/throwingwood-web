@@ -588,6 +588,19 @@ export class Game {
       : null;
   }
 
+  // A mode's moment is over: what waited for it goes on, the actions that came in here
+  // and a shared pitch's (onReleased, src/net/pitch.js).
+  modeReleased() {
+    while (
+      this.queue.length &&
+      this.phase !== "play" &&
+      this.phase !== "lift" &&
+      !this.modeHost?.holding
+    )
+      this.applyRemote(this.queue.shift());
+    this.onReleased?.();
+  }
+
   // The mode's own action, logged, hashed and sent like a throw. { ok, why? }.
   actVariant(action) {
     const at = this.stamp();
@@ -853,7 +866,12 @@ export class Game {
   applyRemote(action, trust = null, then = null) {
     if (action instanceof Queued)
       return this.applyRemote(action.a, action.trust, then);
-    if (this.phase === "play" || this.phase === "lift" || this.engine.job) {
+    if (
+      this.phase === "play" ||
+      this.phase === "lift" ||
+      this.engine.job ||
+      this.modeHost?.holding
+    ) {
       this.queue.push(trust ? new Queued(action, trust) : action);
       return;
     }
@@ -1103,7 +1121,12 @@ export class Game {
     if (!L) return;
     this.phase = "idle";
     this.enter(L.then || this.engine.view());
-    while (this.queue.length && this.phase !== "play" && this.phase !== "lift")
+    while (
+      this.queue.length &&
+      this.phase !== "play" &&
+      this.phase !== "lift" &&
+      !this.modeHost?.holding
+    )
       this.applyRemote(this.queue.shift());
   }
 
@@ -2289,7 +2312,11 @@ export class Game {
     }
     this.enter(v);
     // actions that came in while the throw played
-    while (this.queue.length && this.phase !== "play") {
+    while (
+      this.queue.length &&
+      this.phase !== "play" &&
+      !this.modeHost?.holding
+    ) {
       this.applyRemote(this.queue.shift());
     }
     // a practice press made while the throw played (whilePlaying)
@@ -2416,6 +2443,7 @@ export class Game {
     const before = this.need;
     const n = this.raiseNeed();
     if (this.phase !== "raise") return;
+    if (this.modeHost?.holding) return { ok: false, why: "wait" };
     let action;
     // AUTO on engine 1.4: the kubb picked, on the engine's choice of end (an
     // unnamed raise would stand the engine's first lying kubb instead)
@@ -2477,7 +2505,8 @@ export class Game {
     const st = {
       phase: this.phase,
       need: this.need,
-      modal: this.modal,
+      // held under a card, and while a mode's moment plays
+      modal: this.modal || !!this.modeHost?.holding,
       rush: this.liftSkip || this.quiet,
     };
     if (!stepAutoRaise(this.autoRaise, dt, st)) return;
@@ -2502,6 +2531,7 @@ export class Game {
 
   punish() {
     if (this.phase !== "punish" || !this.punishAt) return;
+    if (this.modeHost?.holding) return { ok: false, why: "wait" };
     const { x, y } = this.punishAt;
     const at = this.stamp();
     const action = { type: "punish", x, y };
