@@ -24,6 +24,7 @@ import {
 } from "./checks.mjs";
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
 import { shownPitchName } from "../pitch-shown.mjs";
+import { isVariant } from "../pitch-server/variants.mjs";
 import { houseList, houseOf } from "../pitch-server/src/house.mjs";
 import { houseFor } from "../pitch-server/src/lobby.mjs";
 import RULES from "./typed-rules.json" with { type: "json" };
@@ -256,7 +257,8 @@ export function seatAccounts(body) {
 // The mode a pitch is listed by, or null: a lasting record (never a Quick Pitch), Open
 // or Open nearby (a place from before 3.0 that is listed counts as Open nearby).
 export function listedMode(row) {
-  if (!isRecord(row) || isQuick(row) || row.unlisted) return null;
+  if (!isRecord(row) || isQuick(row) || row.unlisted || row.variant)
+    return null;
   const mode = modeOf(row);
   return mode === "open" || mode === "nearby" ? mode : null;
 }
@@ -308,9 +310,23 @@ export function winnerOf(item) {
 //   pin      the four digits, said only to the owner; pinSalt and pinHash the pitch
 //            server's own salted hash of them (core.mjs pinHash), for the pitch server
 //   faded    when its owner pulled up stakes (epoch ms)
+//   variant  a game mode's pitch (API.md "Modes"): the mode's id; absent for Kubb. Its
+//            accounts' rows are `mode-made#` and `mode-played#`, so nothing that reads
+//            Kubb's `made#` and `played#` (lists, badges, profiles, cards) ever meets one
 //   opened   a Quick Pitch: when the pitch server first opened it (its `open` push)
 
 export const MODES = Object.freeze(["invite", "open", "nearby"]);
+
+// The mode a read names (its query's `variant`): an id, "any" where a call takes one
+// pitch or game, or null for a client that says nothing about modes.
+export function variantAsked(req, { any = false } = {}) {
+  const v = req.query?.get("variant") ?? null;
+  if (v === null || isVariant(v) || (any && v === "any")) return v;
+  throw new ApiError("bad-variant", "That is not a game mode.");
+}
+// whether that read may be told of the row: always Kubb's, a mode's only when named
+export const variantShown = (row, asked) =>
+  !row?.variant || asked === "any" || asked === row.variant;
 const PIN = /^[0-9]{4}$/;
 
 // A Quick Pitch (Jamie, 2026-12-10: "lets officially call ephemeral pitches "Quick
@@ -418,6 +434,7 @@ export function pitchAnswer(
     regulars: row.regulars ?? 0,
     faded: fadedAt(row, now, fadeMs),
     mine,
+    ...(row.variant ? { variant: row.variant } : {}),
   };
 }
 
@@ -445,6 +462,8 @@ export function serverRecord(row, now, fadeMs, tag = null) {
       typeof row.pinSalt === "string" && typeof row.pinHash === "string"
         ? { salt: row.pinSalt, hash: row.pinHash }
         : null,
+    // a game mode's pitch: who may join and how long its match waits
+    ...(row.variant ? { variant: row.variant } : {}),
   };
 }
 
@@ -564,10 +583,18 @@ export function createSocial({
       kit.failed("list index", error),
     );
 
+  // A pitch's record for a read by its code: null for a mode's pitch when the request
+  // does not name modes, so that client is answered as for a code with no record.
+  async function recordFor(req, code) {
+    const asked = variantAsked(req, { any: true });
+    const row = await store.get(`pitch#${code}`, "place");
+    return variantShown(row, asked) ? row : null;
+  }
+
   // ---------- a pitch's place ----------
 
   async function getPlace(req, code) {
-    const row = await store.get(`pitch#${code}`, "place");
+    const row = await recordFor(req, code);
     if (!row || (!row.name && !isRecord(row)))
       fail("no-place", "This pitch has no place yet.", 404);
     // `mine` needs the session; a call without one is simply not the maker's
@@ -726,7 +753,15 @@ export function createSocial({
     if (!none && !made && (quick || typeof msg.name !== "string"))
       fail("bad-name", "That is not a name the game makes.");
     let name = none || made ? null : msg.name;
-    if (!scenes.includes(msg.scene)) fail("bad-scene", "That is not a scene.");
+    // a game mode's pitch (API.md "Modes"): Invite only, and the mode brings its place,
+    // so the scene, which the lobby document needs, may be left out
+    const variant = msg.variant ?? null;
+    if (variant !== null && !isVariant(variant))
+      fail("bad-variant", "That is not a game mode.");
+    if (variant !== null && quick)
+      fail("bad-variant", "A game mode has no Quick Pitch.");
+    const scene = variant !== null ? (msg.scene ?? "day") : msg.scene;
+    if (!scenes.includes(scene)) fail("bad-scene", "That is not a scene.");
     let id = null;
     let mode = "invite";
     let point = null;
@@ -745,10 +780,18 @@ export function createSocial({
         limits.quickPerNetworkHour,
       );
     } else {
-      ({ id } = await kit.signedIn(req));
-      if (!MODES.includes(msg.mode))
-        fail("bad-mode", "`mode` is invite, open or nearby.");
-      mode = msg.mode;
+      let acct;
+      ({ id, acct } = await kit.signedIn(req));
+      if (variant !== null) {
+        if (!acct.modes?.includes(variant))
+          fail("variant", "Your account cannot play this game mode yet.");
+        if (msg.mode !== undefined && msg.mode !== "invite")
+          fail("bad-mode", "A game mode's pitch is Invite only.");
+      } else {
+        if (!MODES.includes(msg.mode))
+          fail("bad-mode", "`mode` is invite, open or nearby.");
+        mode = msg.mode;
+      }
       if (mode === "nearby") {
         point = isObject(msg.point)
           ? pointOf(msg.point.lat, msg.point.lon)
@@ -782,8 +825,9 @@ export function createSocial({
         pk: `pitch#${code}`,
         sk: "place",
         name,
-        scene: msg.scene,
+        scene,
         mode,
+        ...(variant ? { variant } : {}),
         listed: mode === "nearby",
         town: null,
         point,
@@ -806,14 +850,20 @@ export function createSocial({
             ? []
             : [
                 openGate(id),
-                { put: { pk: `acct#${id}`, sk: `made#${code}`, at } },
+                {
+                  put: {
+                    pk: `acct#${id}`,
+                    sk: `${variant ? "mode-made" : "made"}#${code}`,
+                    at,
+                  },
+                },
               ]),
         ])
       )
         row = item;
     }
     if (!row) fail("failed", "No pitch code was free. Try again.", 500);
-    if (!quick) {
+    if (!quick && !variant) {
       await madeBy(id);
     }
     // its tag, at its making, a Quick Pitch's too (API.md "Tags"), kept on the record
@@ -844,7 +894,9 @@ export function createSocial({
         { guard: openGate(id) },
       );
     if (!quick) await indexed(code, row, tag);
-    did("pitch-make", { kind: quick ? "quick" : mode, pin: Boolean(pin) });
+    // the dashboards' pitches are Kubb's
+    if (!variant)
+      did("pitch-make", { kind: quick ? "quick" : mode, pin: Boolean(pin) });
     return json(201, {
       pitch: pitchAnswer(code, row, {
         mine: !quick,
@@ -933,7 +985,7 @@ export function createSocial({
 
   // GET pitch/<code>: anyone with the code, as anyone with it can open the pitch.
   async function getPitch(req, code) {
-    const row = await store.get(`pitch#${code}`, "place");
+    const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     const id = await accountOrNull(req);
     const pitch = pitchAnswer(code, row, {
@@ -951,7 +1003,7 @@ export function createSocial({
   // stay as they were.
   async function openAgain(req, code) {
     const { id } = await kit.signedIn(req);
-    const row = await store.get(`pitch#${code}`, "place");
+    const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     if (row.maker !== id)
       fail("not-owner", "Only the pitch's owner can open it again.", 403);
@@ -1018,7 +1070,7 @@ export function createSocial({
     if (sort !== "games" && sort !== "last")
       fail("bad-message", "`sort` is games or last.");
     const offset = offsetOf(req.query.get("cursor"));
-    const row = await store.get(`pitch#${code}`, "place");
+    const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     if (isQuick(row)) return json(200, { players: [], total: 0, next: null });
     const viewer = await accountOrNull(req);
@@ -1100,10 +1152,11 @@ export function createSocial({
   async function changeScene(req, code, msg) {
     const { id } = await kit.signedIn(req);
     if (!scenes.includes(msg.scene)) fail("bad-scene", "That is not a scene.");
-    const row = await store.get(`pitch#${code}`, "place");
+    const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     if (row.maker !== id)
       fail("not-owner", "Only the pitch's owner can change its scene.", 403);
+    if (row.variant) fail("fixed", "A game mode brings its own place.", 409);
     // a place from before 3.0 keeps its lobby's own scene (PUT pitch/<code>/place)
     if (!Number.isSafeInteger(row.made))
       fail("not-made", "This pitch's scene is its lobby's.", 409);
@@ -1139,12 +1192,15 @@ export function createSocial({
   // pitches stay, to open again (the 3.0 polish).
   async function myPitches(req) {
     const { id } = await kit.signedIn(req);
+    // `?variant=<id>`: that game mode's pitches alone (nobody follows one)
+    const variant = variantAsked(req);
+    const prefix = variant ? "mode-" : "";
     const rows = await groups(
       store,
       `acct#${id}`,
-      "made#",
-      "played#",
-      "watch#",
+      `${prefix}made#`,
+      `${prefix}played#`,
+      ...(variant ? [] : ["watch#"]),
     );
     const codes = new Map(); // code -> { made, played, followed }
     const mark = (prefix, what) => {
@@ -1160,9 +1216,9 @@ export function createSocial({
           codes.set(code, c);
         }
     };
-    mark("made#", "made");
-    mark("played#", "played");
-    mark("watch#", "followed");
+    mark(`${prefix}made#`, "made");
+    mark(`${prefix}played#`, "played");
+    if (!variant) mark("watch#", "followed");
     // followed by a tap: a watch playing there added before 3.0's polish is not one
     for (const r of rows)
       if (r.sk.startsWith("watch#") && r.auto === true) {
@@ -1183,6 +1239,7 @@ export function createSocial({
             c.played ? store.get(`pitch#${code}`, `player#${id}`) : null,
           ]);
           if (!isRecord(row) || isQuick(row) || row.unlisted) return null;
+          if ((row.variant ?? null) !== variant) return null;
           const mine = row.maker === id;
           // the account's own pitch stays when it fades, to open again; one it played
           // or followed leaves
@@ -1618,6 +1675,9 @@ export function createSocial({
   async function watch(req, code) {
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
+    // nobody follows a game mode's pitch: its push would reach apps that have no modes
+    if ((await store.get(`pitch#${code}`, "place"))?.variant)
+      fail("variant", "A game mode's pitch cannot be followed yet.");
     const got = await store.get(`acct#${id}`, `watch#${code}`);
     // a watch playing there added (`auto`) is not a follow: tapping makes it one
     const had = got?.auto === true ? null : got;
@@ -1781,13 +1841,14 @@ export function createSocial({
   // rows come with the account's own rows.
   async function exportOf(id, rows) {
     const made = [];
+    const modes = [];
     const played = [];
     for (const r of rows) {
-      if (r.sk.startsWith("made#")) {
-        const code = r.sk.slice("made#".length);
+      if (/^(mode-)?made#/.test(r.sk)) {
+        const code = r.sk.slice(r.sk.indexOf("#") + 1);
         const p = await store.get(`pitch#${code}`, "place");
         if (p?.maker === id)
-          made.push(
+          (p.variant ? modes : made).push(
             pitchAnswer(code, p, {
               mine: true,
               now: now(),
@@ -1832,6 +1893,8 @@ export function createSocial({
       }));
     return {
       places: made,
+      // the game modes' pitches (API.md "Modes"), only for an account that made one
+      ...(modes.length ? { modePlaces: modes } : {}),
       watching: await watching(id, { all: true }),
       with: friends,
       games,
@@ -1898,8 +1961,8 @@ export function createSocial({
           )
             break;
         }
-      } else if (r.sk.startsWith("made#")) {
-        const code = r.sk.slice("made#".length);
+      } else if (/^(mode-)?made#/.test(r.sk)) {
+        const code = r.sk.slice(r.sk.indexOf("#") + 1);
         const pk = `pitch#${code}`;
         const place = await store.get(pk, "place");
         if (place?.maker !== id) continue;
@@ -2171,7 +2234,8 @@ export function createSocial({
     let out = null;
     const viewer = found ? await accountOrNull(req) : null;
     if (found?.kind === "player") out = await playerByTag(found, viewer);
-    else if (found?.kind === "pitch") out = await pitchByTag(found);
+    else if (found?.kind === "pitch")
+      out = await pitchByTag(found, variantAsked(req, { any: true }));
     else if (found?.kind === "game")
       out = found.mk
         ? await deviceGameByTag(found, viewer)
@@ -2300,8 +2364,9 @@ export function createSocial({
   // A pitch: its card. Its code (for JOIN) only when it is Open (or Open, nearby) and
   // has not faded: an Invite only pitch shows its name and "Invite only" (the code is
   // the invitation). Never its point, its PIN or its owner.
-  async function pitchByTag({ code, tag }) {
+  async function pitchByTag({ code, tag }, asked = null) {
     const row = await store.get(`pitch#${code}`, "place");
+    if (!variantShown(row, asked)) return null;
     if (!isRecord(row) || isQuick(row) || row.unlisted) return null;
     const {
       code: _code,

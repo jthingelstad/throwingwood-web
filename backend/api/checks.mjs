@@ -157,6 +157,10 @@ const STATUS = {
   "bad-fav": 400,
   "chips-off": 403,
   chips: 409,
+  // game modes (API.md "Modes"): a mode this service does not have, and one the account
+  // may not play
+  "bad-variant": 400,
+  variant: 403,
 };
 function statusOf(code) {
   return STATUS[code] ?? 400;

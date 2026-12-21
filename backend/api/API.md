@@ -1178,6 +1178,31 @@ so a change reaches a pitch with the next token. No call of the api sets it: the
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
 
+**Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch: a lasting one,
+Invite only (`mode` absent or `invite`, else `400 bad-mode`; `quick` is `400
+bad-variant`), with a `name` and `pin` as any other. The mode brings its own place, so
+`scene` may be left out (kept as `day`, which the game document needs) and cannot be
+changed later (`409 fixed`). `400 bad-variant` for an id that is not one, `403 variant`
+for an account without the flag. Its record and every answer that shows it carry
+`variant`. Making one earns nothing and is no `pitch-make` line.
+
+A client that says nothing about modes never learns of one. A mode's pitch is on no list,
+map, profile or card, and the calls that take a code or a tag answer for it as for one
+that names nothing, unless the request's query names it: `?variant=<id>`, or
+`?variant=any` for a client that knows every mode and has only the code.
+
+| Call                                                              | Without `variant`                 | With it                                        |
+| ----------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| `GET pitch/<code>`, its `players`, `scene`, `place`, `open-again` | `404 no-pitch` (`no-place`)       | the pitch, `variant` on it                     |
+| `GET tag/<TAG>` of a mode's pitch                                 | `404 no-tag`                      | its card, `variant` on it, never its code      |
+| `GET account/pitches`                                             | Kubb's                            | `?variant=<id>`: that mode's alone (not `any`) |
+| `PUT account/watch/<code>`                                        | `403 variant`: nobody follows one | the same                                       |
+
+A Kubb pitch is answered the same whatever `variant` says. The account's own rows are
+`mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
+profiles and cards, which count those, cannot meet a mode's pitch. The export lists the
+ones it made as `modePlaces`, absent when there are none.
+
 ## Badges
 
 Throwing Wood 2.1's badges (the plan's "Badges"; Jamie, 2026-12-08), built dark behind
@@ -2286,6 +2311,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
+| `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |
