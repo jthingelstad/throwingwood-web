@@ -665,7 +665,12 @@ browserTest("a finished pitch plays its match again", async () => {
   await late.click("[data-test=replay-play]");
   for (let i = 0; i < 40; i++) {
     if (await late.locator("[data-test=winner]").count()) break;
-    await waitFor(late, () => window.__kubb.game.phase !== "play");
+    // the throw NEXT THROW played has ended, or the pause caught a throw mid-flight
+    // and holds it (frozen: NEXT THROW skips it); a slow machine pauses mid-throw
+    await waitFor(
+      late,
+      () => window.__kubb.game.phase !== "play" || window.__kubb.game.frozen,
+    );
     await late.click("[data-test=replay-next]");
     await late.waitForTimeout(50);
   }
