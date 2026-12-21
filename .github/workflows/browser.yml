@@ -17,8 +17,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: kubb-browser-suite-${{ github.ref }}
-  # a newer main supersedes an older one's run; the nightly is never cut short
+  # a newer main supersedes an older one's run; the nightly and a run by hand have
+  # groups of their own, so a push never cuts them short
+  group: kubb-browser-suite-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   suite:
