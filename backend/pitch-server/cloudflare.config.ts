@@ -52,7 +52,7 @@ const WORKERS = {
   pitch: { name: "pitch", owner: false },
 } as const;
 // Bump with each deploy; both Workers carry the same code and the same number.
-const VERSION = "45";
+const VERSION = "46";
 // The commit being published, answered in /health's X-Pitch-Commit header:
 // tools/publish-pitch.mjs sets PITCH_COMMIT (its clean, current main), and a deploy
 // without it says "unknown".
@@ -111,14 +111,11 @@ export default defineConfig(({ mode }) => {
         HOUSE_PITCHES: bindings.text("on"),
         PLAYING_NOW: bindings.text("on"),
         // Watch a pitch's lobby pushes to the api (PROTOCOL.md "Watch a pitch"): on since
-        // 18; the api takes the `lobby` topic. wrangler.jsonc keeps all three `off`: the
-        // Durable Object tests (test/*.spec.js) are written to it and turn each on themselves
+        // 18; the api takes the `lobby` topic. wrangler.jsonc keeps it `off`: the Durable
+        // Object tests count pushes and turn it on where they need it
         WATCH_PUSH: bindings.text("on"),
-        // Throwing Wood 2.1.2's switches, off until the web uses each (PROTOCOL.md):
-        // a card's city in revision 3 member views (section 3b)
+        // a card's city in revision 3 member views (PROTOCOL.md section 3b)
         CARD_CITY: bindings.text("on"),
-        // the crowd hollers (section 5 "cast")
-        CROWD_HOLLERS: bindings.text("on"),
         // the PIN (section 4c)
         PITCH_PIN: bindings.text("on"),
         CONNECT_LIMIT: bindings.rateLimit({

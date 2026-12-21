@@ -159,7 +159,7 @@ The full contract, as built, is `backend/pitch-server/PROTOCOL.md`. What it does
   between samples by `ts`.
 - **Observers** are read-only. They get a thinned feed: about one cast per sender per
   100 ms on average, never two within 50 ms (the proof of concept's "at most one per
-  100 ms" could only give 7.5 Hz from 15 Hz aim). A cast marked `all` (a shout, the
+  100 ms" could only give 7.5 Hz from 15 Hz aim). A cast marked `all` (the
   release) reaches them unthinned.
 - **The host** is the pitch's decision: kept 15 s while away, then passed to the
   earliest-joined connected player (while a match runs, a player of that match), and back

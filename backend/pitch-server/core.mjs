@@ -82,9 +82,6 @@ export const LIMITS = Object.freeze({
   setBurst: 12, // ... after a burst of this many; refused `rate` past it
   observerCastMs: 100, // observers: one cast per sender per this, on average ...
   observerCastGapMs: 50, // ... and never two from one sender closer than this
-  // The crowd hollers (2.1.2): a revision 3 observer's shout, one in this long a
-  // connection, only while the Worker's CROWD_HOLLERS is on (the core's `crowdShout`)
-  crowdShoutMs: 2000,
   // Emotes (Throwing Wood 3.0, PROTOCOL.md section 5 "emote"): one in this long a
   // connection, refused `rate` past it ...
   emoteMs: 2000,
@@ -210,10 +207,6 @@ export const OPTIONS = Object.freeze({
   // "on"): a revision 3 member view's `card` carries the card's `city` beside `country`
   // (PROTOCOL.md section 3b; Jamie, 2026-12-09). Revision 2 never sees it.
   cardCity: false,
-  // false: an observer never casts (as before). true (the Worker's CROWD_HOLLERS "on"):
-  // a revision 3 observer may cast a shout, one in crowdShoutMs, which reaches only
-  // revision 3 connections (PROTOCOL.md section 5 "cast"; the plan's "The crowd hollers").
-  crowdShout: false,
   // false: a pitch has no PIN (as before). true (the Worker's PITCH_PIN "on"): the host
   // of a revision 3 connection may set a four-digit PIN that every new member's join
   // must carry, a lock and not a way in (PROTOCOL.md section 4c; the plan's "The PIN").
@@ -268,9 +261,6 @@ export function resolveOptions(options = {}) {
   const cardCity = options.cardCity ?? OPTIONS.cardCity;
   if (typeof cardCity !== "boolean")
     throw new TypeError(`cardCity: ${cardCity}`);
-  const crowdShout = options.crowdShout ?? OPTIONS.crowdShout;
-  if (typeof crowdShout !== "boolean")
-    throw new TypeError(`crowdShout: ${crowdShout}`);
   const pin = options.pin ?? OPTIONS.pin;
   if (typeof pin !== "boolean") throw new TypeError(`pin: ${pin}`);
   return Object.freeze({
@@ -283,7 +273,6 @@ export function resolveOptions(options = {}) {
     playingNow,
     watchPush,
     cardCity,
-    crowdShout,
     pin,
   });
 }
@@ -3312,11 +3301,17 @@ export function replayBytes(keep) {
 
 // ---------- casts ----------
 
+// A shout (`d.t` "shout") is the Holler, which emotes replaced: the App Store's 3.2.0
+// apps and older may still cast one until they read `/versions.json`. An observer's cast
+// of any kind is refused `observer`, which such an app takes as "this pitch has no
+// HOLLER" and says nothing; a player's shout is dropped before any limit counts it, so it
+// never costs an aim (PROTOCOL.md section 5 "cast").
 function onCast(cx, conn, c, who, msg, bytes) {
   const { st, now } = cx;
   const L = st.opts.limits;
   if (who.m.role === "observer")
-    return onCrowdShout(cx, conn, c, who, msg, bytes);
+    throw new PitchError("observer", "Observers do not cast.");
+  if (isObject(msg.d) && msg.d.t === "shout") return;
   if (bytes > L.castBytes)
     throw new PitchError(
       "too-big",
@@ -3337,48 +3332,6 @@ function onCast(cx, conn, c, who, msg, bytes) {
   const thinned = thinAllow(st.thin, who.id, now, L);
   if (msg.all === true || thinned)
     send(cx, joinedConns(st, { role: "observer" }), frame);
-}
-
-// The crowd hollers (Throwing Wood 2.1.2; PROTOCOL.md section 5 "cast"): with the
-// Worker's CROWD_HOLLERS on, a revision 3 observer may cast a shout (`d.t` "shout") and
-// nothing else, at most one in crowdShoutMs. It reaches every other revision 3
-// connection, players and observers, unthinned, and no revision 2 connection: the 2.0
-// apps never meet a holler from a watcher. Anything else from an observer is refused
-// `observer`, as every observer's cast was before.
-function onCrowdShout(cx, conn, c, who, msg, bytes) {
-  const { st, now } = cx;
-  const L = st.opts.limits;
-  if (
-    !st.opts.crowdShout ||
-    c.rev < CARD_REVISION ||
-    !isObject(msg.d) ||
-    msg.d.t !== "shout"
-  )
-    throw new PitchError("observer", "Observers do not cast.");
-  if (bytes > L.castBytes)
-    throw new PitchError(
-      "too-big",
-      `A cast is limited to ${L.castBytes} bytes.`,
-    );
-  // one a gap, dropped past it and said once until it slows
-  c.shout ??= bucket(1, now);
-  if (!take(c.shout, 1000 / L.crowdShoutMs, 1, now)) {
-    if (!c.castWarned) {
-      c.castWarned = true;
-      send(
-        cx,
-        conn,
-        err("rate", "One holler every 2 seconds.", { re: "cast" }),
-      );
-    }
-    return;
-  }
-  c.castWarned = false;
-  shallow(msg.d, "A cast", L);
-  const to = joinedConns(st, { except: conn }).filter(
-    (k) => connRev(st, k) >= CARD_REVISION,
-  );
-  send(cx, to, { t: "cast", m: who.id, s: st.s, ts: now, d: msg.d });
 }
 
 // ---------- emotes ----------
@@ -3410,7 +3363,7 @@ function onEmote(cx, conn, c, who, msg) {
   if (!card?.acct) throw new PitchError("no-card", "Sign in to send emotes.");
   if (!EMOTE_FREE.has(id) && !ownsEmote(card.e, n))
     throw new PitchError("not-owned", "That emote is not yours yet.");
-  // one a gap a connection (the crowd's hollers' bucket), each one past it refused
+  // one a gap a connection, each one past it refused
   c.emote ??= bucket(1, now);
   if (!take(c.emote, 1000 / L.emoteMs, 1, now))
     throw new PitchError("rate", "One emote every 2 seconds.");

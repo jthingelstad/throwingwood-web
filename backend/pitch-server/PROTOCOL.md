@@ -23,9 +23,8 @@ alone (section 3b): a join that says `rev: 3` may carry a signed-in player's car
 its connection is shown the cards of the others. A revision 2 join (the 2.0 apps) is
 answered, and is sent every frame, exactly as before cards, whoever else is on the pitch.
 Since 2026-12-09 (Throwing Wood 2.1.2) revision 3 changes in place, additively, each part
-behind its own switch on the Worker: a card's city (section 3b, `CARD_CITY`), the
-crowd's hollers (section 5 "cast", `CROWD_HOLLERS`) and the optional PIN (section 4c,
-`PITCH_PIN`). There
+behind its own switch on the Worker: a card's city (section 3b, `CARD_CITY`) and the
+optional PIN (section 4c, `PITCH_PIN`). There
 is no revision 4: only the web and development builds speak 3.
 
 **Emotes** (server 36, 2026-12-14, Throwing Wood 3.0; docs/EMOTES.md) are revision 3's
@@ -891,30 +890,26 @@ look inside an action: a resignation or a throw is the same to it. Two players a
 first is stored and relayed, and the second is refused with the new head; the loser has
 already received the winner's `act`, so both hold the same log.
 
-### cast: aim and shouts
+### cast: aim
 
 ```json
 { "t": "cast", "d": { "t": "aim", "s": {} }, "all": true }
 ```
 
 `d` is opaque. Relayed at once to every other player. Observers get a thinned feed
-(section 8), unless `all` is true (a shout, the last aim before a release), which
-reaches them whatever the thinning. At most 2 KB a message and 16 a second (a burst of
-24); over that, casts are dropped and the sender gets one `error rate` (`re: "cast"`)
-until it slows. Never persisted. Players only, but for the crowd's hollers below.
+(section 8), unless `all` is true (the last aim before a release), which reaches them
+whatever the thinning. At most 2 KB a message and 16 a second (a burst of 24); over
+that, casts are dropped and the sender gets one `error rate` (`re: "cast"`) until it
+slows. Never persisted. Players only: an observer's cast is refused `observer`.
 
-**The crowd hollers** (2026-12-09, Throwing Wood 2.1.2, the plan's "The crowd
-hollers"). While the Worker's `CROWD_HOLLERS` is exactly `"on"` (`off` on the deployed
-Workers until the web sends them), an observer whose join said `rev: 3` may cast a
-shout, `{ "t": "cast", "d": { "t": "shout", "w": "<phrase>" } }` (or `"e": "<emoji>"`:
-the pitch reads only `d.t`), and nothing else. At most one every 2 seconds a connection
-(`crowdShoutMs`, not in `limits`): past it the shout is dropped and the sender gets one
-`error rate` (`re: "cast"`) until it slows. It goes, as a `cast` frame like a player's
-(`m` the observer's member id), to every other revision 3 connection, players and
-observers, unthinned, and to no revision 2 connection: a 2.0 app never meets a holler
-from a watcher, and its frames are byte for byte what they were. Any other cast from an
-observer, any cast from a revision 2 observer, and every observer cast while the switch
-is off is refused `observer`, as before.
+**Shouts are dropped.** A shout, `{ "t": "cast", "d": { "t": "shout", ... } }`, is the
+Holler, which emotes replaced (Jamie, 2026-12-21: "Holler should be removed entirely.
+Emotes replaced it."). The App Store's Apple apps up to 3.2 may still send one until
+they read `/versions.json`'s `features.holler: false`. A player's shout is dropped
+unanswered and relayed to nobody, before the cast limit counts it, so it never costs
+an aim. An observer's is refused `observer` like any observer cast, which those apps
+take as "no HOLLER on this pitch" and show nothing for (item 18). Each still counts as
+one message toward the message limit, as every frame does.
 
 ### emote (revision 3, server 36)
 
@@ -922,8 +917,7 @@ is off is refused `observer`, as before.
 { "t": "emote", "id": "crying-baton" }
 ```
 
-Throwing Wood 3.0's emotes, which replace the hollers in the 3.0 clients (docs/EMOTES.md;
-the hollers above are unchanged for the apps that send them). From a member whose card
+Throwing Wood 3.0's emotes, which replaced the Holler (docs/EMOTES.md). From a member whose card
 was taken (section 3b), player or observer: a signed-in watcher sends them as a player
 does, and its relayed `m` is an observer in the members list, which a client shows at the
 crowd's place, coming in from a side of the screen (docs/EMOTES.md "In the client"). Any
@@ -1318,7 +1312,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `bad-key`        | a join for a member without its key (section 3a)                                                                                                                                                           |
 | `update`         | a join that does not say `rev: 2`: a build from before revision 2 (section 3a); or a revision 2 join that would make a new member on a pitch with a PIN (section 4c); carries `rev`, the revision it needs |
 | `pin`            | a new member's join to a pitch with a PIN: `why` `needed`, `wrong` or `wait` (with `retry`, ms) (section 4c)                                                                                               |
-| `observer`       | an observer tried to act, write or cast (but a revision 3 observer's shout while `CROWD_HOLLERS` is on, section 5 "cast")                                                                                  |
+| `observer`       | an observer tried to act, write or cast                                                                                                                                                                    |
 | `not-host`       | `start`, `open` or `kick` from someone not host; a `set` from someone not host while a match runs, or one that changes a game option (section 4d)                                                          |
 | `bad-name`       | a `set` or `start` naming a name the game does not make (section 6a)                                                                                                                                       |
 | `bad-match`      | `start` with a match number that is not the next one                                                                                                                                                       |
@@ -1510,7 +1504,6 @@ one per 100 ms, gave 7.5 Hz from 15 Hz input.) `all: true` passes regardless.
 | nesting                                  | 32 objects and arrays deep: the document, `meta`, an action, `me` and a cast's `d`                        |
 | messages a connection                    | 30 a second, a burst of 60                                                                                |
 | casts a connection                       | 16 a second, a burst of 24                                                                                |
-| an observer's shouts (2.1.2)             | 1 every 2 s a connection, revision 3 only, while `CROWD_HOLLERS` is on                                    |
 | emotes (server 36)                       | 1 every 2 s a connection (`emoteMs`, section 5 "emote")                                                   |
 | emotes kept a match                      | 300 (`emotesKept`): past it relayed, not kept                                                             |
 | the tally between games                  | 256 (account, emote) counts (`tallyCells`), sent a minute after its first (`tallyMs`)                     |
@@ -1595,10 +1588,9 @@ per-pitch budgets are kept in the `pitch` record, so a wake does not refill them
   and `badNames` (section 6a).
 
 `conn` is any string the object gives each socket (kept in its attachment). Options:
-`{ commitOrder, unknownPitch, cardKey, cardCity, crowdShout, pin, house, houseNext, playingNow, watchPush, limits: { ...overrides } }`
+`{ commitOrder, unknownPitch, cardKey, cardCity, pin, house, houseNext, playingNow, watchPush, limits: { ...overrides } }`
 (`cardKey`: the key cards are checked with, section 3b; `cardCity`: a card's city in
-revision 3 member views, section 3b; `crowdShout`: a revision 3 observer's shout,
-section 5 "cast"; `pin`: the PIN, section 4c; `house`: null, or a house
+revision 3 member views, section 3b; `pin`: the PIN, section 4c; `house`: null, or a house
 pitch's level, section 4b; `houseNext`: on a house pitch, the code of the copy a
 newcomer is sent to, null on the last, section 4b "Nobody waits"; `playingNow`: report games under way to the list, section 5
 "open"; `watchPush`: `lobby` effects, "Watch a pitch"). The core also exports
@@ -1930,12 +1922,10 @@ false`) take `hosts` from the `match` there. `log` is not stamped (it
     names, follows a `house` frame to its `go` (section 4b "Nobody waits"), offers no
     kick on a house pitch, shows the house's level and its bots as bots, and may send
     `score` with `open`.
-18. **The crowd hollers** (2.1.2, section 5 "cast"; dark until `CROWD_HOLLERS` is on).
-    Nothing to change for the 2.0 app: it is never sent a watcher's shout. A 2.1.2
-    client watching at `rev: 3` may send a shout (`d.t` `"shout"`) at most once every 2
-    seconds, taking `error observer` as "no hollers here" and `error rate` as too soon;
-    it shows a shout whose `m` is an observer (the members list says so) in its Crowd
-    line, by the watcher's name.
+18. **No Holler** (section 5 "cast"). A client sends no shout and draws none. The pitch
+    drops a player's shout and refuses an observer's `observer`; an Apple app up to 3.2
+    that still sends one takes that refusal as "no HOLLER here" and says nothing, and
+    neither costs it an aim or an emote.
 19. **The PIN** (2.1.2, section 4c; dark until `PITCH_PIN` is on). The 2.0 app needs
     nothing: a join of a new member to a pitch with a PIN is refused `update`, which it
     already ends on ("Update to play online"), and a pitch it is already on lets it back.
