@@ -13,18 +13,26 @@ export class Race {
     this.takenAt = 0;
     this.fell = new Map(); // lane:id -> when (performance.now()) it fell on the page
     this.listeners = new Set();
+    this.pieces = new Map(); // lane -> { from, to, at, ease } (settle)
   }
 
-  take(view, side) {
+  // view: the engine's need().variant. side: this device's lane when the view does not
+  // say (the engine's `lane`). items: the other lanes' pieces as they stand, by lane, where
+  // the game hands them over (the race's view().lanes[K].items), else the view's own.
+  take(view, side, items = null) {
     const before = this.view;
     this.view = view;
-    this.side = side || "A";
+    this.side = view?.lane || side || "A";
+    const now = performance.now();
+    for (const X of Object.keys(view?.lanes ?? {})) {
+      const got = items?.[X] ?? view.lanes[X].items;
+      if (got) this.settle(X, got, now);
+    }
     if (view?.at != null && view.at !== before?.at) {
       this.at = view.at;
       this.takenAt = performance.now();
     }
     // kubbs newly down on either lane fall from now (the Speedway's pitches)
-    const now = performance.now();
     for (const X of Object.keys(view?.lanes ?? {})) {
       for (const id of view.lanes[X].down ?? []) {
         const k = `${X}:${id}`;
@@ -68,8 +76,61 @@ export class Race {
     return this.at + (performance.now() - this.takenAt);
   }
 
+  // A lane's pieces as they stand, new: each moves from where it was drawn to there over
+  // `ease` s, so a throw that arrives late still plays as a fall, never a jump.
+  settle(X, items, now, ease = 0.35) {
+    const was = this.pieces.get(X);
+    const from = was ? this.piecesAt(X, now) : null;
+    this.pieces.set(X, { from, to: items, at: now, ease: was ? ease : 0 });
+  }
+
+  // A lane's pieces at `now` (performance.now()): { id, kind, team, x, y, z, axis }, or
+  // null when the game gave none (the Speedway then draws from the counts).
+  piecesAt(X, now = performance.now()) {
+    const p = this.pieces.get(X);
+    if (!p) return null;
+    const k = p.ease > 0 ? Math.min(1, (now - p.at) / 1000 / p.ease) : 1;
+    const e = k * k * (3 - 2 * k);
+    const before = new Map((p.from ?? []).map((q) => [q.id, q]));
+    return p.to.map((it) => {
+      const to = posed(it);
+      const a = before.get(it.id);
+      if (!a || e >= 1) return to;
+      const mix = (u, v) => u + (v - u) * e;
+      const ax = a.axis.map((v, i) => mix(v, to.axis[i]));
+      const n = Math.hypot(...ax) || 1;
+      return {
+        ...to,
+        x: mix(a.x, to.x),
+        y: mix(a.y, to.y),
+        z: mix(a.z, to.z),
+        axis: ax.map((v) => v / n),
+      };
+    });
+  }
+
   // When (performance.now()) a lane's piece fell on the page, or null while it stands.
   fellAt(lane, id) {
     return this.fell.get(`${lane}:${id}`) ?? null;
   }
+}
+
+// An engine item ({ id, kind, team, x, y, z, qw, qx, qy, qz }) as the Speedway draws a
+// neighbour's piece: its centre and its long axis, the body's z turned by its rotation.
+export function posed(it) {
+  if (it.axis) return it;
+  const { qw = 1, qx = 0, qy = 0, qz = 0 } = it;
+  return {
+    id: it.id,
+    kind: it.kind,
+    team: it.team,
+    x: it.x,
+    y: it.y,
+    z: it.z ?? 0,
+    axis: [
+      2 * (qx * qz + qw * qy),
+      2 * (qy * qz - qw * qx),
+      1 - 2 * (qx * qx + qy * qy),
+    ],
+  };
 }

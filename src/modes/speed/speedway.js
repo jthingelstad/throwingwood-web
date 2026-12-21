@@ -361,7 +361,14 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
       for (const n of LANES) {
         if (n === 0) continue;
         const live = n === 1 && race?.view;
-        let pieces = live ? lanePieces(race, race.other, now) : STILL;
+        // the other lane's real pieces where the game hands them over, else drawn
+        // from how many are down
+        let pieces = live
+          ? (race
+              .piecesAt(race.other, now)
+              ?.filter((q) => q.kind !== "stake") ??
+            lanePieces(race, race.other, now))
+          : STILL;
         let x = n * tune.spacing;
         let y = 0;
         if (turned) {

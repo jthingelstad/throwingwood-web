@@ -42,7 +42,7 @@ export function end(ctx) {
   let shown = null;
   return {
     show(need, view) {
-      const side = ctx.mySide() ?? "A";
+      const side = view?.lane ?? ctx.mySide() ?? "A";
       if (shown === view) return;
       shown = view;
       const other = otherOf(side);

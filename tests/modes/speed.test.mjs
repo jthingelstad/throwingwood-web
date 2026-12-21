@@ -56,3 +56,34 @@ test("a best is kept only when it is beaten", () => {
   assert.equal(keepBest("kingrace", undefined), 38000);
   delete globalThis.localStorage;
 });
+
+test("an engine piece is drawn by its long axis, turned by its rotation", async () => {
+  const { posed } = await import("../../src/modes/speed/race.js");
+  const up = posed({
+    id: "b1",
+    kind: "kubb",
+    x: 1,
+    y: 8,
+    z: 0.075,
+    qw: 1,
+    qx: 0,
+    qy: 0,
+    qz: 0,
+  });
+  assert.deepEqual(up.axis, [0, 0, 1]);
+  const r = Math.SQRT1_2;
+  const lying = posed({
+    id: "b1",
+    kind: "kubb",
+    x: 1,
+    y: 8,
+    z: 0.035,
+    qw: r,
+    qx: -r,
+    qy: 0,
+    qz: 0,
+  });
+  assert.ok(
+    Math.abs(lying.axis[1] - 1) < 1e-9 && Math.abs(lying.axis[2]) < 1e-9,
+  );
+});

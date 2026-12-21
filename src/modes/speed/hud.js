@@ -120,11 +120,11 @@ export function makeHud(ctx, race) {
   }
 
   function update(view) {
-    race.take(view, ctx.mySide() ?? "A");
+    race.take(view, ctx.mySide() ?? "A", ctx.lanes?.() ?? null);
     const mine = race.mine;
     const theirs = race.theirs;
     me.update(mine, "You");
-    them.update(theirs, ctx.side(race.other)?.name ?? "Them");
+    them.update(theirs, theirs?.name ?? ctx.side(race.other)?.name ?? "Them");
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";
     // finished, waiting for the other lane to show it was not sooner: the photo
