@@ -371,7 +371,9 @@ stack can later go whole:
     start `pitch#`, `share#`, `shares#`, `games#` or `reports#` (`reels#` went with the
     reels in web 3.0.24);
   - `PutObject` under `games/pitch/`, `games/browser/`, `reports/` and `replays/` in
-    the pitches games bucket (no reads, no deletes);
+    the pitches games bucket (no reads, no deletes; the client functions' roles may
+    also delete under `games/browser/`, a deleted account's recordings: API.md "The
+    newsletter, your data, leaving");
   - `GetSecretValue` on the production push key and the origin key;
   - write its own log group;
   - invoke the reel function (its checks: docs/CHECKS.md), when it is on.
