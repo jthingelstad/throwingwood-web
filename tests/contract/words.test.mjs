@@ -5,13 +5,44 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  API_DEVICE_PLATFORMS,
+  API_FRONTS,
   CONTRACT_FILE,
   contract,
   MANIFEST,
   manifest,
+  numbers,
 } from "../../tools/contract.mjs";
 
 test("contract/words.json is the web's words (node tools/contract.mjs write)", () => {
   assert.equal(readFileSync(MANIFEST, "utf8"), manifest());
   assert.equal(readFileSync(CONTRACT_FILE, "utf8"), contract());
+});
+
+// The api's names, as the contract writes them, are the ones the api takes: the fronts
+// through backend/api/product.mjs's frontOf (a Steam build is "other" until the api
+// names it), and the device platforms as backend/api/API.md "Devices" lists them.
+test("the contract's api names are the api's", async () => {
+  const { frontOf } = await import("../../backend/api/product.mjs");
+  const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  assert.deepEqual(words.api.fronts, [...API_FRONTS]);
+  for (const f of API_FRONTS) assert.equal(frontOf(f), f, f);
+  assert.equal(frontOf("steam"), "other");
+  const api = readFileSync("backend/api/API.md", "utf8");
+  assert.ok(
+    api.includes(
+      "`platform` (" +
+        API_DEVICE_PLATFORMS.map((p) => "`" + p + "`").join(", ") +
+        ")",
+    ),
+    "API.md names the device platforms the contract writes",
+  );
+});
+
+test("the contract's numbers are the web's own tunes", () => {
+  const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  assert.deepEqual(words.numbers, numbers());
+  assert.equal(words.numbers.aim.hz, 15);
+  assert.equal(words.numbers.pitch.retryJitter, 0.25);
+  assert.equal(words.numbers.emotes.cooldownMs, 2000);
 });

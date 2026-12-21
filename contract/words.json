@@ -534,5 +534,979 @@
         }
       ]
     }
+  },
+  "away": {
+    "away": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "{name} IS AWAY."
+        }
+      ]
+    },
+    "other": {
+      "cases": [
+        {
+          "args": [
+            "{name}",
+            "throw"
+          ],
+          "text": "{name} THROWS FOR THEM."
+        },
+        {
+          "args": [
+            "{name}",
+            "raise"
+          ],
+          "text": "{name} RAISES FOR THEM."
+        },
+        {
+          "args": [
+            "{name}",
+            "punish"
+          ],
+          "text": "{name} PLACES FOR THEM."
+        }
+      ]
+    },
+    "waiting": "WAITING FOR THEM TO COME BACK.",
+    "you": {
+      "cases": [
+        {
+          "args": [
+            "throw"
+          ],
+          "text": "YOU THROW FOR THEM."
+        },
+        {
+          "args": [
+            "raise"
+          ],
+          "text": "YOU RAISE FOR THEM."
+        },
+        {
+          "args": [
+            "punish"
+          ],
+          "text": "YOU PLACE FOR THEM."
+        },
+        {
+          "args": [
+            "other"
+          ],
+          "text": "YOU PLAY FOR THEM."
+        }
+      ]
+    }
+  },
+  "pin": {
+    "back": "BACK",
+    "boxes": "PIN, four numbers",
+    "delete": "DELETE",
+    "has": {
+      "cases": [
+        {
+          "args": [
+            "{host}"
+          ],
+          "text": "Ask {host} for it."
+        },
+        {
+          "args": [
+            null
+          ],
+          "text": "Ask the host for it."
+        }
+      ]
+    },
+    "hidden": "••••",
+    "hide": "HIDE",
+    "join": "JOIN",
+    "label": "PIN",
+    "line": {
+      "cases": [
+        {
+          "args": [
+            "{scene}",
+            "{host}"
+          ],
+          "text": "{scene} · PIN · {host} playing"
+        },
+        {
+          "args": [
+            "{scene}",
+            null
+          ],
+          "text": "{scene} · PIN"
+        }
+      ]
+    },
+    "noPin": "No PIN",
+    "none": "None",
+    "optional": "(optional)",
+    "playingNow": "PIN",
+    "rowHas": "This pitch has a PIN. Ask the host.",
+    "rowHasHost": "This pitch has a PIN. Only the device that set it can show it.",
+    "rowNoteNone": "Anyone with the link gets in.",
+    "rowNoteOn": "Anyone new needs the link and this PIN.",
+    "rowTitle": "PIN to get in",
+    "show": "SHOW",
+    "title": "A pitch with a PIN",
+    "wait": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "Too many tries. Try again in 1 minute."
+        },
+        {
+          "args": [
+            5
+          ],
+          "text": "Too many tries. Try again in 5 minutes."
+        }
+      ]
+    },
+    "watch": "JUST WATCH",
+    "wrong": {
+      "cases": [
+        {
+          "args": [],
+          "text": "That is not it."
+        }
+      ]
+    }
+  },
+  "chips": {
+    "badge": {
+      "cases": [
+        {
+          "args": [
+            "{name}",
+            "{level}"
+          ],
+          "text": "{name} badge, {level}"
+        }
+      ]
+    },
+    "balance": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 chip"
+        },
+        {
+          "args": [
+            1250
+          ],
+          "text": "1,250 chips"
+        }
+      ]
+    },
+    "bought": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "Bought {name}"
+        }
+      ]
+    },
+    "down": {
+      "cases": [
+        {
+          "args": [
+            5
+          ],
+          "text": "All five down. More at midnight."
+        },
+        {
+          "args": [
+            3
+          ],
+          "text": "All down. More at midnight."
+        }
+      ]
+    },
+    "earned": {
+      "cases": [
+        {
+          "args": [
+            25
+          ],
+          "text": "+25"
+        },
+        {
+          "args": [
+            1250
+          ],
+          "text": "+1,250"
+        }
+      ]
+    },
+    "empty": "Play a match to earn your first chips.",
+    "fresh": {
+      "cases": [
+        {
+          "args": [
+            5
+          ],
+          "text": "5 matches today earn chips."
+        }
+      ]
+    },
+    "gift": "A gift",
+    "giftEmote": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "With {name}"
+        }
+      ]
+    },
+    "kubbs": {
+      "cases": [
+        {
+          "args": [
+            3,
+            5
+          ],
+          "text": "3 of 5 kubbs standing"
+        }
+      ]
+    },
+    "left": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 more match earns chips today."
+        },
+        {
+          "args": [
+            3
+          ],
+          "text": "3 more matches earn chips today."
+        }
+      ]
+    },
+    "lost": {
+      "cases": [
+        {
+          "args": [
+            "{who}"
+          ],
+          "text": "Played {who}"
+        }
+      ]
+    },
+    "spent": {
+      "cases": [
+        {
+          "args": [
+            25
+          ],
+          "text": "−25"
+        },
+        {
+          "args": [
+            1250
+          ],
+          "text": "−1,250"
+        }
+      ]
+    },
+    "streak": {
+      "cases": [
+        {
+          "args": [
+            3
+          ],
+          "text": "3 wins in a row"
+        }
+      ]
+    },
+    "title": "Chips",
+    "won": {
+      "cases": [
+        {
+          "args": [
+            "{who}"
+          ],
+          "text": "Won against {who}"
+        }
+      ]
+    }
+  },
+  "pitchCard": {
+    "againFailed": "Couldn't open it again. Try again.",
+    "back": "BACK",
+    "changeScene": "CHANGE SCENE",
+    "done": "DONE",
+    "fadedText": "Nobody played here for 90 days.",
+    "fadedTitle": "This pitch has faded.",
+    "failed": "Couldn't load this pitch.",
+    "fixed": "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.",
+    "follow": "FOLLOW",
+    "followFailed": "Couldn't do that. Try again.",
+    "followTooMany": "You follow 50 pitches, the most there can be. Unfollow one first.",
+    "following": "Following",
+    "followingNote": "Find it under Following.",
+    "games": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 game"
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "4 games"
+        }
+      ]
+    },
+    "kicker": "Pitch",
+    "lastOne": {
+      "cases": [
+        {
+          "args": [
+            "{when}"
+          ],
+          "text": "last one {when}"
+        }
+      ]
+    },
+    "loading": "Loading the pitch...",
+    "madeBy": "Made by",
+    "madeIt": {
+      "cases": [
+        {
+          "args": [
+            "{when}"
+          ],
+          "text": "made it {when}"
+        },
+        {
+          "args": [
+            null
+          ],
+          "text": "made it"
+        }
+      ]
+    },
+    "madeItRow": "Made it",
+    "modes": {
+      "invite": "Invite",
+      "nearby": "Nearby",
+      "open": "Open"
+    },
+    "none": "This pitch was made before pitches kept a record, so there is nothing to show.",
+    "notFollowing": "Follow this pitch",
+    "notFollowingNote": "Find it under Following on Pick a pitch.",
+    "on": {
+      "cases": [
+        {
+          "args": [
+            0
+          ],
+          "text": "nobody on now"
+        },
+        {
+          "args": [
+            1
+          ],
+          "text": "1 on now"
+        },
+        {
+          "args": [
+            3
+          ],
+          "text": "3 on now"
+        }
+      ]
+    },
+    "open": "OPEN",
+    "openAgain": "OPEN AGAIN",
+    "pin": "PIN",
+    "pinDigits": {
+      "cases": [
+        {
+          "args": [
+            "{digits}"
+          ],
+          "text": "PIN {digits}"
+        }
+      ]
+    },
+    "pinNote": "Only you see it.",
+    "playedFacts": {
+      "cases": [
+        {
+          "args": [
+            1,
+            1
+          ],
+          "text": "1 player · 1 game"
+        },
+        {
+          "args": [
+            6,
+            4
+          ],
+          "text": "6 players · 4 games"
+        }
+      ]
+    },
+    "playedHere": "Played here",
+    "playedNone": "Nobody signed in has played here yet.",
+    "playedTitle": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "{name} · played here"
+        }
+      ]
+    },
+    "players": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 player"
+        },
+        {
+          "args": [
+            6
+          ],
+          "text": "6 players"
+        }
+      ]
+    },
+    "quick": "Quick Pitch",
+    "scene": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "Scene: {name}"
+        }
+      ]
+    },
+    "sceneNote": "A new scene starts with the next game.",
+    "seeAll": {
+      "cases": [
+        {
+          "args": [
+            12
+          ],
+          "text": "SEE ALL 12"
+        }
+      ]
+    },
+    "share": "SHARE",
+    "shared": "LINK COPIED",
+    "showMore": {
+      "cases": [
+        {
+          "args": [
+            5
+          ],
+          "text": "SHOW 5 MORE"
+        }
+      ]
+    },
+    "sortGames": "Most games",
+    "sortLast": "Last played",
+    "stakes": "PULL UP STAKES",
+    "stakesDone": "You pulled up stakes. Its games stay in each player's game log.",
+    "stakesFailed": "Couldn't pull up stakes. Try again.",
+    "stakesNotOwner": "Only the player who made this pitch can pull up stakes.",
+    "stakesStays": {
+      "cases": [
+        {
+          "args": [
+            0
+          ],
+          "text": "Nothing is lost from anyone's game log."
+        },
+        {
+          "args": [
+            1
+          ],
+          "text": "The 1 game played here stays in each player's game log."
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "The 4 games played here stay in each player's game log."
+        }
+      ]
+    },
+    "stakesStops": "The pitch, its link and its tag stop working. Nobody can join or watch.",
+    "stakesTitle": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "Pull up stakes at {name}?"
+        }
+      ]
+    },
+    "tryAgain": "TRY AGAIN",
+    "unfollow": "UNFOLLOW",
+    "you": "You",
+    "youPlayed": {
+      "cases": [
+        {
+          "args": [
+            4
+          ],
+          "text": "you played 4"
+        }
+      ]
+    },
+    "yours": "You made this pitch"
+  },
+  "you": {
+    "all": "ALL",
+    "back": "BACK",
+    "badges": "Badges",
+    "badgesOwn": {
+      "cases": [
+        {
+          "args": [
+            3,
+            40
+          ],
+          "text": "3 of 40 · newest first"
+        }
+      ]
+    },
+    "badgesTheirs": {
+      "cases": [
+        {
+          "args": [
+            3
+          ],
+          "text": "3 · newest first"
+        }
+      ]
+    },
+    "cancel": "CANCEL",
+    "done": "DONE",
+    "edit": "EDIT",
+    "faded": "Faded",
+    "fadesIn": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "Fades in 1 day"
+        },
+        {
+          "args": [
+            3
+          ],
+          "text": "Fades in 3 days"
+        }
+      ]
+    },
+    "failed": "Couldn't load this player. Check the connection and try again.",
+    "following": "following",
+    "followingGroup": "Following",
+    "games": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 game"
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "4 games"
+        }
+      ]
+    },
+    "gone": "Nobody has that tag.",
+    "guest": "Guest · no profile yet",
+    "lastGame": {
+      "cases": [
+        {
+          "args": [
+            "{when}"
+          ],
+          "text": "last game {when}"
+        }
+      ]
+    },
+    "lastGameCap": {
+      "cases": [
+        {
+          "args": [
+            "{when}"
+          ],
+          "text": "Last game {when}"
+        }
+      ]
+    },
+    "loading": "Loading...",
+    "madeByYou": "Made by you",
+    "madeIt": "made it",
+    "noBadgesOwn": "No badges yet. Win a game to earn your first one.",
+    "noBadgesTheirs": "No badges yet. Every game counts toward one.",
+    "noGames": "no games yet",
+    "noGamesCap": "No games yet",
+    "noPitchesOwn": "No pitches yet. Pitches you make and play on show here.",
+    "noPitchesTheirs": "No pitches yet.",
+    "pin": "PIN",
+    "pitchCount": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 pitch"
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "4 pitches"
+        }
+      ]
+    },
+    "pitches": "Pitches",
+    "playedOn": "Played on",
+    "player": "Player",
+    "playsOn": "Plays on",
+    "seeAll": {
+      "cases": [
+        {
+          "args": [
+            12
+          ],
+          "text": "SEE ALL 12"
+        }
+      ]
+    },
+    "share": "SHARE",
+    "shared": "LINK COPIED",
+    "showMore": {
+      "cases": [
+        {
+          "args": [
+            5
+          ],
+          "text": "SHOW 5 MORE"
+        }
+      ]
+    },
+    "tryAgain": "TRY AGAIN",
+    "whatPlayersSee": "What players see",
+    "withYou": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 game with you"
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "4 games with you"
+        }
+      ]
+    },
+    "withoutGame": "without a game",
+    "youPlayHere": "you play here too",
+    "youPlayedCap": {
+      "cases": [
+        {
+          "args": [
+            4
+          ],
+          "text": "You played 4"
+        }
+      ]
+    },
+    "yourLead": {
+      "cases": [
+        {
+          "args": [
+            1
+          ],
+          "text": "1 pitch. The ones you made come first."
+        },
+        {
+          "args": [
+            4
+          ],
+          "text": "4 pitches. The ones you made come first."
+        }
+      ]
+    },
+    "yourTitle": "Your pitches"
+  },
+  "end": {
+    "again": "PLAY AGAIN",
+    "backyard": "Backyard",
+    "balance": {
+      "cases": [
+        {
+          "args": [
+            0
+          ],
+          "text": "0"
+        },
+        {
+          "args": [
+            1250
+          ],
+          "text": "1,250"
+        }
+      ]
+    },
+    "chips": {
+      "cases": [
+        {
+          "args": [
+            25
+          ],
+          "text": "+25 chips"
+        },
+        {
+          "args": [
+            1250
+          ],
+          "text": "+1,250 chips"
+        }
+      ]
+    },
+    "follow": "FOLLOW",
+    "following": "FOLLOWING",
+    "guest": "Sign in and games like this earn badges.",
+    "home": "HOME",
+    "left": {
+      "cases": [
+        {
+          "args": [
+            "{who}",
+            1
+          ],
+          "text": "{who} had 1 kubb left."
+        },
+        {
+          "args": [
+            "{who}",
+            3
+          ],
+          "text": "{who} had 3 kubbs left."
+        }
+      ]
+    },
+    "newLevels": "New badge levels",
+    "onTurn": {
+      "cases": [
+        {
+          "args": [
+            7
+          ],
+          "text": " on turn 7."
+        }
+      ]
+    },
+    "quick": "Quick Pitch · today only",
+    "replay": "REPLAY",
+    "share": "SHARE",
+    "signIn": "SIGN IN",
+    "vs": "vs",
+    "wins": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "{name} wins"
+        }
+      ]
+    },
+    "you": "You",
+    "youWin": "You win!"
+  },
+  "outOfStep": {
+    "host": "This match is out of step. You can take a player off this pitch, start a new match, or leave.",
+    "leave": "LEAVE THE PITCH",
+    "line": "THIS MATCH IS OUT OF STEP.",
+    "newMatch": "NEW MATCH",
+    "takeOff": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "TAKE OFF {NAME}"
+        }
+      ]
+    },
+    "text": "This match is out of step. Wait for the host, or leave the pitch.",
+    "title": "Out of step",
+    "wait": "WAIT"
+  },
+  "scene": {
+    "cancel": "CANCEL",
+    "change": "CHANGE",
+    "changeFailed": "Couldn't change the scene. Try again.",
+    "changeNotOwner": "Only the player who made this pitch can change its scene.",
+    "changeScene": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "Change the scene, {name}"
+        }
+      ]
+    },
+    "changed": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "The scene is now {name}. The next game uses it."
+        }
+      ]
+    },
+    "done": "DONE",
+    "pick": "Pick a scene"
+  },
+  "analytics": {
+    "screens": [
+      "/home",
+      "/practice",
+      "/solo",
+      "/watch",
+      "/online/lobby",
+      "/online/match",
+      "/replay",
+      "/settings"
+    ],
+    "actions": [
+      "match_started_solo",
+      "match_started_online",
+      "match_started_kid",
+      "practice_started",
+      "match_finished_solo",
+      "match_finished_online",
+      "match_finished_kid",
+      "match_resigned",
+      "scene_day",
+      "scene_beach",
+      "scene_night",
+      "scene_tournament",
+      "scene_court",
+      "scene_snow",
+      "scene_bw",
+      "scene_neon",
+      "scene_mars",
+      "opponent_beginner",
+      "opponent_club",
+      "opponent_pro",
+      "pitch_created",
+      "pitch_joined",
+      "pitch_watched",
+      "share_card_made",
+      "old_data_refused",
+      "feedback_sent",
+      "watch_started",
+      "account_created",
+      "pitch_followed",
+      "push_opened"
+    ],
+    "kidActions": [
+      "match_started_kid",
+      "match_finished_kid"
+    ],
+    "platforms": [
+      "Web",
+      "iOS",
+      "iPadOS",
+      "macOS",
+      "tvOS",
+      "visionOS",
+      "Android",
+      "Steam macOS arm64",
+      "Steam Windows x64",
+      "Steam Linux x64"
+    ]
+  },
+  "api": {
+    "devicePlatforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "fronts": [
+      "web",
+      "ios",
+      "android",
+      "tvos",
+      "visionos"
+    ]
+  },
+  "numbers": {
+    "aim": {
+      "hz": 15,
+      "delayMs": 100,
+      "holdMaxMs": 250,
+      "staleMs": 1500
+    },
+    "pitch": {
+      "pingMs": 20000,
+      "pongMs": 10000,
+      "firstRetryMs": 300,
+      "retryMs": 1000,
+      "retryMaxMs": 10000,
+      "retryJitter": 0.25,
+      "answerMs": 10000,
+      "actWindow": 1,
+      "actBurst": 20,
+      "actRate": 15,
+      "rateRetryMs": 1000,
+      "logRetryMs": 5000
+    },
+    "emotes": {
+      "playMs": 2500,
+      "cooldownMs": 2000,
+      "replayCapMs": 3000,
+      "kept": 300,
+      "quick": 8,
+      "favMax": 8,
+      "top": 3
+    }
   }
 }

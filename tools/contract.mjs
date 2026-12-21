@@ -21,6 +21,23 @@ import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
 import { ACTIVE_TEXT } from "../src/ui/active-words.js";
 import { GAMES_TEXT } from "../src/ui/your-games.js";
 import { UPDATE_WORDS } from "../src/net/update-words.js";
+import { AWAY_WORDS } from "../src/net/away-words.js";
+import { PIN_WORDS } from "../src/ui/pin.js";
+import { CHIPS_TEXT } from "../src/ui/chips.js";
+import { OUT_OF_STEP_WORDS } from "../src/ui/out-of-step.js";
+import { SCENE_TEXT } from "../src/ui/scene-tiles.js";
+import { ACTIONS, KID_ACTIONS, PLATFORMS, SCREENS } from "../src/net/counts.js";
+import { aimTune } from "../src/net/aim.js";
+import { pitchTune } from "../src/net/pitch-client.js";
+import { emoteTune } from "../src/net/emotes.js";
+import { registerJsx } from "./jsx.mjs";
+
+// The cards' words come from modules that load .jsx parts: Node loads those once the
+// hook is in (tools/jsx.mjs), so they are imported after it.
+registerJsx();
+const { PITCH_CARD_TEXT } = await import("../src/ui/pitch-card.js");
+const { YOU_TEXT } = await import("../src/ui/you.js");
+const { END_TEXT } = await import("../src/ui/end-card.js");
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CONTRACT_FILE = path.join(here, "contract", "words.json");
@@ -63,7 +80,124 @@ const SAMPLES = {
   ],
   // From the engine (pitch.optionLabel), which every client already carries: not a web word.
   "lobby.line.wind": "engine",
+  // the line under the status pill when the member whose turn it is has gone
+  "away.away": [["{name}"]],
+  "away.you": [["throw"], ["raise"], ["punish"], ["other"]],
+  "away.other": [
+    ["{name}", "throw"],
+    ["{name}", "raise"],
+    ["{name}", "punish"],
+  ],
+  // the PIN (src/ui/pin.js)
+  "pin.line": [
+    ["{scene}", "{host}"],
+    ["{scene}", null],
+  ],
+  "pin.has": [["{host}"], [null]],
+  "pin.wrong": [[]],
+  "pin.wait": [[1], [5]],
+  // chips (src/ui/chips.js): counts as the web writes them, 1,250 with its comma
+  "chips.balance": [[1], [1250]],
+  "chips.fresh": [[5]],
+  "chips.left": [[1], [3]],
+  "chips.down": [[5], [3]],
+  "chips.streak": [[3]],
+  "chips.won": [["{who}"]],
+  "chips.lost": [["{who}"]],
+  "chips.badge": [["{name}", "{level}"]],
+  "chips.bought": [["{name}"]],
+  "chips.giftEmote": [["{name}"]],
+  "chips.earned": [[25], [1250]],
+  "chips.spent": [[25], [1250]],
+  "chips.kubbs": [[3, 5]],
+  // a pitch's card (src/ui/pitch-card.js)
+  "pitchCard.games": [[1], [4]],
+  "pitchCard.lastOne": [["{when}"]],
+  "pitchCard.youPlayed": [[4]],
+  "pitchCard.on": [[0], [1], [3]],
+  "pitchCard.madeIt": [["{when}"], [null]],
+  "pitchCard.players": [[1], [6]],
+  "pitchCard.seeAll": [[12]],
+  "pitchCard.playedTitle": [["{name}"]],
+  "pitchCard.playedFacts": [
+    [1, 1],
+    [6, 4],
+  ],
+  "pitchCard.showMore": [[5]],
+  "pitchCard.scene": [["{name}"]],
+  "pitchCard.pinDigits": [["{digits}"]],
+  "pitchCard.stakesTitle": [["{name}"]],
+  "pitchCard.stakesStays": [[0], [1], [4]],
+  // the player's own page (src/ui/you.js)
+  "you.badgesOwn": [[3, 40]],
+  "you.badgesTheirs": [[3]],
+  "you.pitchCount": [[1], [4]],
+  "you.seeAll": [[12]],
+  "you.withYou": [[1], [4]],
+  "you.games": [[1], [4]],
+  "you.lastGame": [["{when}"]],
+  "you.yourLead": [[1], [4]],
+  "you.showMore": [[5]],
+  "you.youPlayedCap": [[4]],
+  "you.lastGameCap": [["{when}"]],
+  "you.fadesIn": [[1], [3]],
+  // the end card (src/ui/end-card.js)
+  "end.wins": [["{name}"]],
+  "end.chips": [[25], [1250]],
+  "end.balance": [[0], [1250]],
+  "end.onTurn": [[7]],
+  "end.left": [
+    ["{who}", 1],
+    ["{who}", 3],
+  ],
+  // the match out of step (src/ui/out-of-step.js)
+  "outOfStep.takeOff": [["{name}"]],
+  // the scene picker (src/ui/scene-tiles.js)
+  "scene.changeScene": [["{name}"]],
+  "scene.changed": [["{name}"]],
 };
+
+// The names the api takes (backend/api/API.md): a device's `platform` ("Devices"), and
+// the fronts its product lines and error reports name (`front`; anything else is
+// "other", none said "unknown"). tests/contract/words.test.mjs holds these to the api.
+export const API_DEVICE_PLATFORMS = Object.freeze(["ios", "android", "web"]);
+export const API_FRONTS = Object.freeze([
+  "web",
+  "ios",
+  "android",
+  "tvos",
+  "visionos",
+]);
+
+// The timings both native clients must share with the web (docs/MULTIPLAYER.md "Aim",
+// PROTOCOL.md, docs/EMOTES.md): written as the web's own tunes, in milliseconds unless
+// the name says otherwise.
+export function numbers() {
+  return {
+    // the aim on the wire (src/net/aim.js): samples a second at most, how far behind a
+    // watcher draws, how long an action waits for its aim, a silent sender
+    aim: {
+      hz: aimTune.hz,
+      delayMs: aimTune.delayMs,
+      holdMaxMs: aimTune.holdMaxMs,
+      staleMs: aimTune.staleMs,
+    },
+    // the socket (src/net/pitch-client.js): keep-alive, reconnect and backoff, and the
+    // pace of our own actions
+    pitch: { ...pitchTune },
+    // emotes (src/net/emotes.js): how long one plays, the button's rest, the replay's
+    // wait, how many a match keeps, the picker's page and favorites, Most used
+    emotes: {
+      playMs: emoteTune.playMs,
+      cooldownMs: emoteTune.cooldownMs,
+      replayCapMs: emoteTune.replayCapMs,
+      kept: emoteTune.kept,
+      quick: emoteTune.quick,
+      favMax: emoteTune.favMax,
+      top: emoteTune.top,
+    },
+  };
+}
 
 function walk(value, at, used) {
   if (typeof value === "function") {
@@ -97,6 +231,28 @@ export function contract() {
     games: walk(GAMES_TEXT, "games", used),
     // what a pitch says about versions (src/net/update-words.js): the words every client shares
     update: walk({ olderMatch: UPDATE_WORDS.olderMatchOn }, "update", used),
+    // the word tables the Apple app cites most (2026-12-21)
+    away: walk(AWAY_WORDS, "away", used),
+    pin: walk(PIN_WORDS, "pin", used),
+    chips: walk(CHIPS_TEXT, "chips", used),
+    pitchCard: walk(PITCH_CARD_TEXT, "pitchCard", used),
+    you: walk(YOU_TEXT, "you", used),
+    end: walk(END_TEXT, "end", used),
+    outOfStep: walk(OUT_OF_STEP_WORDS, "outOfStep", used),
+    scene: walk(SCENE_TEXT, "scene", used),
+    // the analytics names (docs/ANALYTICS.md, src/net/counts.js): only these are counted
+    analytics: {
+      screens: [...SCREENS],
+      actions: [...ACTIONS],
+      kidActions: [...KID_ACTIONS],
+      platforms: [...PLATFORMS],
+    },
+    // the names the api takes
+    api: {
+      devicePlatforms: [...API_DEVICE_PLATFORMS],
+      fronts: [...API_FRONTS],
+    },
+    numbers: numbers(),
   };
   const stale = Object.keys(SAMPLES).filter((k) => !used.has(k));
   if (stale.length)

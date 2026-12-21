@@ -12,6 +12,7 @@ import {
   FLUSH_EVERY,
   MAX_EVENTS,
   PLATFORM,
+  PLATFORMS,
   SCREENS,
   bodies,
   enabled,
@@ -159,6 +160,15 @@ test("docs/ANALYTICS.md lists every screen and action the web counts", async () 
   const doc = await fs.readFile("docs/ANALYTICS.md", "utf8");
   for (const name of [...SCREENS, ...ACTIONS])
     assert.ok(doc.includes(`\`${name}\``), name);
+});
+
+test("docs/ANALYTICS.md names every platform label, the Steam builds by OS and CPU", async () => {
+  const doc = await fs.readFile("docs/ANALYTICS.md", "utf8");
+  for (const name of PLATFORMS) assert.ok(doc.includes(`\`${name}\``), name);
+  assert.equal(new Set(PLATFORMS).size, PLATFORMS.length);
+  assert.ok(PLATFORMS.includes(PLATFORM));
+  for (const os of ["macOS arm64", "Windows x64", "Linux x64"])
+    assert.ok(PLATFORMS.includes(`Steam ${os}`), os);
 });
 
 test("during a Kid match only its start and its end are counted", () => {

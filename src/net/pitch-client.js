@@ -52,7 +52,8 @@ export const pitchTune = {
   pongMs: 10000, // no "pong" (or anything) by then: the socket is dead, connect again
   firstRetryMs: 300, // after a drop: once at a random wait under this ...
   retryMs: 1000, // ... then this, doubled each time ...
-  retryMaxMs: 10000, // ... up to this, each with a quarter of jitter either way
+  retryMaxMs: 10000, // ... up to this ...
+  retryJitter: 0.25, // ... each with this much jitter either way (a quarter)
   answerMs: 10000, // a lobby write with no answer by then: connect again to find out
   // Our own actions go one at a time: each waits for the answer to the one before, so
   // none is sent on top of a predecessor the pitch may refuse (someone else committed
@@ -468,7 +469,7 @@ export class PitchClient {
       this.attempt === 0
         ? Math.random() * t.firstRetryMs
         : Math.min(t.retryMaxMs, t.retryMs * 2 ** (this.attempt - 1)) *
-          (0.75 + Math.random() * 0.5);
+          (1 - t.retryJitter + Math.random() * 2 * t.retryJitter);
     this.attempt++;
     this.retryTimer = setTimeout(() => this.dial(), wait);
   }
