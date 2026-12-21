@@ -10,7 +10,7 @@ import { makeMoments } from "./moments.js";
 import { end, how } from "./pages.js";
 import { Race } from "./race.js";
 import { makeSpeedway } from "./speedway.js";
-import { WORDS } from "./words.js";
+import { WORDS, clock, kubbsOf, progressOf } from "./words.js";
 
 export const id = "speed";
 export const name = WORDS.name;
@@ -40,11 +40,25 @@ export function hud(ctx) {
 
 export const moments = (ctx) => makeMoments(ctx, raceNow());
 
+// A race in a few words for the list of games, from the player's own lane.
+export function brief(view) {
+  const me = view?.lanes?.[view?.lane ?? "A"];
+  if (!me) return "";
+  if (me.time != null) return `King down in ${clock(me.time)}`;
+  if (me.out) return "Out";
+  const kubbs = kubbsOf(view);
+  return `${Math.min(kubbs, progressOf(me, kubbs))} of ${kubbs} down`;
+}
+
 export default {
   id,
   name,
   art,
   line: WORDS.line,
+  about:
+    "Race the other player down your own pitch: five kubbs, then the king.",
+  home: { place: "Speedway", line: "King Race", go: "RACE" },
+  brief,
   css,
   strip: false,
   // a race: nothing stands between one baton and the next (game.js, when it has the seam)
