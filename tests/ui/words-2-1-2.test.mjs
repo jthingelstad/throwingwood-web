@@ -73,10 +73,18 @@ test("Playing now's states: loading, list, empty, offline, failed, stale", () =>
 });
 
 test("a pitch's refusals say the States board's lines", () => {
-  const src = readFileSync(
-    new URL("../../src/net/pitch.js", import.meta.url),
-    "utf8",
-  );
+  // pitch.js and the parts it mixes in (import { Pitch<Part> } from "./pitch-<part>.js")
+  const read = (f) =>
+    readFileSync(new URL(`../../src/net/${f}`, import.meta.url), "utf8");
+  const top = read("pitch.js");
+  const src = [
+    top,
+    ...[
+      ...top.matchAll(
+        /^import \{ Pitch\w+ \} from "\.\/(pitch-[a-z-]+\.js)";$/gm,
+      ),
+    ].map((m) => read(m[1])),
+  ].join("\n");
   for (const line of [
     "No pitch with that code. It may have closed: a pitch closes 30 days after its last game.",
     "This pitch is full. Watch it: a watcher can take a seat when one opens.",
