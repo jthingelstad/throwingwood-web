@@ -7,8 +7,8 @@
 // docs/VERSIONS.md; the Apple apps read it (throwingwood-apple docs/ONLINE.md "Telling a
 // player to update").
 //
-// Everything a person sets is in this first part of the file, and nowhere else: IOS,
-// TVOS, VISIONOS, PITCH_SERVERS, FEATURES, SOCIAL and ANNOUNCEMENT. Each is changed by pull
+// Everything a person sets is in this first part of the file, and nowhere else: ANDROID,
+// STEAM, IOS, TVOS, VISIONOS, PITCH_SERVERS, FEATURES, SOCIAL and ANNOUNCEMENT. Each is changed by pull
 // request; it is live once the merge has deployed, and an app sees it at its next ask.
 // Nothing here is read from the repository's own versions: the App Store's version is
 // what the App Store has, never what an app's main says (a build in review is not in
@@ -51,6 +51,21 @@
 export const ANDROID = Object.freeze({
   appStore: null,
   onlinePlay: null,
+  supported: null,
+});
+// STEAM, the Steam desktop builds (throwingwood-kotlin docs/DESKTOP.md, read by its
+// ReleaseSettings.steamOnline): the same three fields, for the version on Steam. The
+// opposite default from ANDROID's: a production Steam build stays offline with no file,
+// no block, no onlinePlay or a value it cannot read, and with a floor above appStore
+// (nothing to update to); a null onlinePlay is no floor. So the block is set before the
+// first release, unlike the Apple platforms' "never before" (Jamie, 2026-12-21, taking the
+// recommendation: appStore and onlinePlay "3.3.0", supported null): 3.3.0 is the first
+// version a Steam build carries, no Steam build is in players' hands yet, and the floor
+// equals appStore, so no build is asked to update to a version Steam lacks. checkPlatform
+// holds it as it holds the others.
+export const STEAM = Object.freeze({
+  appStore: "3.3.0",
+  onlinePlay: "3.3.0",
   supported: null,
 });
 export const IOS = Object.freeze({
@@ -298,6 +313,7 @@ export function checkAnnouncement(text = ANNOUNCEMENT) {
 export function checkSettings(settings = {}) {
   const s = {
     android: ANDROID,
+    steam: STEAM,
     ios: IOS,
     tvos: TVOS,
     visionos: VISIONOS,
@@ -308,6 +324,7 @@ export function checkSettings(settings = {}) {
     ...settings,
   };
   checkPlatform("ANDROID", s.android);
+  checkPlatform("STEAM", s.steam);
   checkIos(s.ios);
   checkPlatform("TVOS", s.tvos);
   checkPlatform("VISIONOS", s.visionos);
@@ -345,6 +362,7 @@ export function versionsFile(release, settings = {}) {
   return {
     schema: VERSIONS_SCHEMA,
     android: platform(s.android),
+    steam: platform(s.steam),
     ios: platform(s.ios),
     tvos: platform(s.tvos),
     visionos: platform(s.visionos),
