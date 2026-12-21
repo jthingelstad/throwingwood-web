@@ -14,6 +14,7 @@
 //     pin     the four digits the owner may put in the link, or null; with `owner`
 //             false, true when the pitch has a PIN
 //     maker   who to ask for the PIN, or null
+//     title, text  the sheet's title and the message, where Kubb's do not fit
 //   -> { el, close, message() }
 //
 //   pinInHash(hash)        the four digits in "#pin=4821", else null
@@ -54,6 +55,8 @@ export function openSharePitch(
     pin = null,
     owner = false,
     maker = null,
+    title = T.title(name),
+    text = T.message(name),
     onClose = null,
   },
 ) {
@@ -61,12 +64,12 @@ export function openSharePitch(
   const ownPin = owner && /^\d{4}$/.test(pin ?? "");
   let skip = ownPin;
   const url = () => (skip ? linkWithPin(link, pin) : link);
-  const message = () => `${T.message(name)}\n${url()}`;
+  const message = () => `${text}\n${url()}`;
   const linkText = h("span.share-pitch-link", { "data-test": "share-link" });
   const box = h(
     "div.share-pitch-message",
     { "data-test": "share-message" },
-    h("span", T.message(name)),
+    h("span", text),
     linkText,
   );
   const note = h("p.share-pitch-note", { "data-test": "share-note" });
@@ -108,7 +111,7 @@ export function openSharePitch(
     },
     h(
       "div.share-pitch-head",
-      h("h2.display", { id: "share-pitch-title" }, T.title(name)),
+      h("h2.display", { id: "share-pitch-title" }, title),
       button(T.close, () => close(), "quiet small", {
         "data-test": "share-close",
       }),

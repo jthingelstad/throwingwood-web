@@ -172,6 +172,14 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
         body: { on: on === true },
       });
     },
+    // a game mode's "your turn" notices (API.md "Your turn"), on every device
+    async setTurnNotices(on) {
+      const r = await call("account/turn-notices", {
+        method: "PUT",
+        body: { on: on === true },
+      });
+      return r.account;
+    },
     async signOut(everywhere = false) {
       // this browser's notifications are the account's: taken off first, while the
       // session still lets it (src/net/web-push.js)

@@ -1,0 +1,82 @@
+// A mode's games with other people, for its Games (docs/MODES.md "Games"): the api's list
+// of the account's matches in the mode, on every device, and its pitches nobody else has
+// come to yet (backend/api/API.md "Modes").
+export const ONLINE_WORDS = {
+  vs: (name) => `You vs ${name}`,
+  somebody: "somebody",
+  yours: "Your turn",
+  theirs: (name) => `${name}'s turn`,
+  going: "Under way",
+  won: "You won",
+  lost: "You lost",
+  over: "Finished",
+  waiting: "Waiting for a friend",
+  waitingLine: "Send the link again, or play when they come.",
+  play: "PLAY",
+  open: "OPEN",
+};
+const T = ONLINE_WORDS;
+
+// Rows as the Games screen draws them, newest first: { key, at, open, yours, href, name,
+// line, go }. `href(code)` is a pitch's page. Only a pitch's newest match can be opened.
+export function onlineRows({ games = [], pitches = [], href }) {
+  const newest = new Map();
+  for (const g of games) {
+    const code = g?.pitch?.code;
+    if (code && !(newest.get(code) >= g.n)) newest.set(code, g.n);
+  }
+  const rows = games
+    .filter((g) => g?.pitch && Number.isFinite(g.at ?? g.started))
+    .map((g) => {
+      const { code } = g.pitch;
+      const name = g.vs?.[0]?.name ?? T.somebody;
+      const here = !g.pitch.faded && newest.get(code) === g.n;
+      const yours = !g.over && g.turn != null && g.turn === g.side;
+      return {
+        key: `${code}:${g.n}`,
+        at: g.at ?? g.started,
+        open: !g.over && here,
+        yours,
+        href: here ? href(code) : null,
+        name: T.vs(name),
+        line: g.over
+          ? g.won == null
+            ? T.over
+            : g.won
+              ? T.won
+              : T.lost
+          : yours
+            ? T.yours
+            : g.turn
+              ? T.theirs(name)
+              : T.going,
+        go: yours ? T.play : T.open,
+      };
+    });
+  for (const p of pitches)
+    if (p?.code && p.faded == null && !newest.has(p.code) && !p.games)
+      rows.push({
+        key: p.code,
+        at: Number(p.made) || 0,
+        open: true,
+        yours: false,
+        href: href(p.code),
+        name: T.waiting,
+        line: T.waitingLine,
+        go: T.open,
+      });
+  return rows.sort((a, b) => b.at - a.at);
+}
+
+// Both lists, or what of them answered: null when neither did.
+export async function loadOnline(api, variant) {
+  const [games, pitches] = await Promise.allSettled([
+    api.modeGames(variant),
+    api.modePitches(variant),
+  ]);
+  if (games.status === "rejected") return null;
+  return {
+    games: games.value,
+    pitches: pitches.status === "fulfilled" ? pitches.value : [],
+  };
+}

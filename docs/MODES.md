@@ -28,6 +28,7 @@ is unchanged.
 | `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                                   |
 | `togo`       | `{ line, again, won(name) }`: the words of the throw to go, where winning it is not going first                                       |
 | `strip`      | `false` hides Kubb's score plate, for a mode with a score of its own                                                                  |
+| `turns`      | `false` hides the words that say whose turn it is, for a race                                                                         |
 | `scenes`     | the mode's scenes by id, the first the default (`{ ballpark }`): each `({ reduced })` gives a look, a scene's object (docs/SCENES.md) |
 | `hud`        | `hud(ctx)` gives `{ update(view, need), destroy? }`: the parts always on screen                                                       |
 | `moments`    | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                  |
@@ -86,6 +87,27 @@ The engine's computer may act in a mode before it throws, or answer the mode's q
 an action with no throw, which the Game logs and shows like any other (`variantCpuTick`,
 `aimFrame`).
 
+## With a friend
+
+`/p/<code>?make=1&variant=<id>` (Play a friend) makes a pitch at once, Invite only, and shows
+one card: who is here and the link to send, which names the mode. `src/modes/pitch.js` is
+Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
+
+- **In.** The pitch's record is read first, so a code opens as what it is: a mode's link
+  without its mode, or Kubb's with one, goes to the right page. A join names the mode and
+  always carries the account's card, a watcher's too (PROTOCOL.md section 4e).
+- **Sides.** One a side and nothing to set. Whoever comes takes the free side, and the
+  host's page starts the game when both are taken. Anybody after them watches.
+- **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
+  week, and an account takes its seat up again from any device.
+- **The match** has the module's `match` over the engine's options, and the blind throw to
+  go where the mode opens with one.
+- **The end** is the module's `end`, whose `actions.again` starts the next game on the same
+  pitch; a module with none gets a plain card.
+
+Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
+happens: no counts, badges, chips, replays, following or open list.
+
 ## Home
 
 For an account that has modes, and nobody else, the home screen shows the picked mode's
@@ -116,6 +138,11 @@ In a mode the Pitches tab is Games: the games to go back to, then the finished o
 with the module's `brief`. A game against the computer is kept on the device after every
 action under the mode's own key (`src/modes/saves.js`), apart from Kubb's kept match. It
 goes on only on the engine and the rules (`rev`) it was started with.
+
+Games with other people come from the api (`src/modes/online-games.js`), on every device:
+whose turn it is, how it ended, and a pitch nobody has come to yet. The tab counts the
+games that wait for this player. Under the list, "your turn" notices are turned on and off
+(`src/modes/turn-notices.js`; the browser is asked only from that tap).
 
 ## What a part is given (`ctx`)
 
