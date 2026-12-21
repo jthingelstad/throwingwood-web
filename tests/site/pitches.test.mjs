@@ -775,10 +775,12 @@ test("the site api Web Function keeps the site api function's limits", () => {
 
 // The sign-in's Turnstile check is given on every apply of the pitches stack, from
 // infra/deployment.json, so an apply never falls back to the template's default and
-// changes it by accident. Enforcing is the owner's call: the record says observe.
-test("every apply passes the Turnstile mode it was given, and the record says observe", async () => {
+// changes it by accident. Enforcing is the owner's call: Jamie approved it on
+// 2026-12-21 once a week of observe mode showed no real sign-in it would refuse.
+// The apps are untouched: tests/api/accounts.test.mjs "Turnstile is the website's".
+test("every apply passes the Turnstile mode it was given, and the record says enforce", async () => {
   const deployment = await json("infra/deployment.json");
-  assert.equal(deployment.turnstileMode, "observe");
+  assert.equal(deployment.turnstileMode, "enforce");
   assert.ok(
     pitches.Parameters.TurnstileMode.AllowedValues.includes(
       deployment.turnstileMode,

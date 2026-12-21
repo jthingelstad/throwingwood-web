@@ -660,8 +660,11 @@ lower case: else `400 bad-email`) and the Cloudflare Turnstile token, server sid
 is public and in the web code). There is no age question (Jamie, 2026-12-11: the 13+ box went with kid mode): `over13`, which
 older clients send (App Store 3.0.0), is optional and ignored. `TURNSTILE_MODE` (the pitches stack's `TurnstileMode`,
 given on every apply from `"turnstileMode"` in `infra/deployment.json`, so an apply never
-falls back to the template's default) is `observe`: the answer is logged and nothing is refused. With `enforce`, a
-token that does not pass, is missing or could not be checked is `400 turnstile`.
+falls back to the template's default) is `enforce` since 2026-12-21 (Jamie's approval, after
+a week of `observe`, in which the answer was logged and nothing refused: five web starts,
+all `pass`, each followed by a sign-in): a browser's token that does not pass, is missing
+or could not be checked is `400 turnstile`. `observe` (log the answer, refuse nothing) is
+the template's default and the way back.
 Turnstile is the website's alone (Jamie, 2026-12-09: "We don't need bot check for iPhone
 sign in. Only web."): a request with no `Origin` header is an app's (a browser always
 sends one with a POST; the apps send none), is logged as `turnstile: "app"`, and is never
