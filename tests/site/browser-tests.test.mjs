@@ -62,10 +62,12 @@ test("CI plays the smoke on a pull request and the whole suite on main", () => {
   const check = fs.readFileSync(".github/workflows/check.yml", "utf8");
   assert.match(check, /--part=browser\n/);
   const suite = fs.readFileSync(".github/workflows/browser.yml", "utf8");
+  // eight shards, one file at a time (two side by side missed their waits, #603)
   assert.match(
     suite,
-    /--part=browser-all --shard=\$\{\{ matrix\.shard \}\}\/4/,
+    /--part=browser-all --shard=\$\{\{ matrix\.shard \}\}\/8 --concurrency=1/,
   );
+  assert.match(suite, /shard: \[1, 2, 3, 4, 5, 6, 7, 8\]/);
   assert.match(suite, /branches: \[main\]/);
   assert.match(suite, /schedule:/);
   assert.match(suite, /playwright install/);
