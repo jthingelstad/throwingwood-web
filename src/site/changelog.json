@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.39",
+    "date": "2026-12-21",
+    "engine": "3.3.0",
+    "notes": [
+      "Throwing Wood 3.2 is in the App Store for Apple Vision Pro. Older versions there show that an update is available."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.38",
     "date": "2026-12-21",
     "engine": "3.3.0",
