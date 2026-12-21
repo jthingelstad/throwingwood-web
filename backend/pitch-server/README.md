@@ -169,8 +169,11 @@ them), then deleting `throwingwood-pitches`, on the owner's word.
 
 ## Release day: house pitches and Playing now
 
-Both ship dark (`off` in `cloudflare.config.ts` and `wrangler.jsonc`), so a deploy before
-release day changes nothing a 2.0 app or today's web sees. On release day, once App
+Both are on, in `cloudflare.config.ts` since pitch server 18 and in `wrangler.jsonc`
+since 2026-12-21 (`tests/pitch-server/worker-config.test.mjs` keeps the two alike; the
+tests of the off behaviour turn them off themselves). How they were released: they shipped
+dark, so a deploy before release day changed nothing a 2.0 app or the web of then saw. On
+release day, once App
 Review has approved the 2.1 builds: set `HOUSE_PITCHES` and `PLAYING_NOW` to `"on"` in
 `cloudflare.config.ts` (and `wrangler.jsonc`, to keep them alike), bump `VERSION`, and
 deploy as below. A house pitch takes its option when its object next builds the pitch

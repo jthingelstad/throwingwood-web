@@ -58,10 +58,12 @@ describe("player cards (revision 3)", () => {
     expect(bert.joined.rev).toBe(3);
     expect(bert.joined.card).toEqual({ taken: true });
     const cara = await join(code, "cara", { rev: 3 });
+    // the city too: CARD_CITY is on, as deployed
     const shown = {
       name: "Brave Birch",
       king: "mars",
       country: "Norway",
+      city: { name: "Bergen", region: "Vestland" },
       signedIn: true,
     };
     expect(

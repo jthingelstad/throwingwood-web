@@ -78,14 +78,17 @@ describe("the switches", () => {
     );
   });
 
-  it("are off in wrangler.jsonc, as on the deployed Workers", () => {
-    expect(env.HOUSE_PITCHES).toBe("off");
-    expect(env.PLAYING_NOW).toBe("off");
+  it("are on in wrangler.jsonc, as on the deployed Workers", () => {
+    expect(env.HOUSE_PITCHES).toBe("on");
+    expect(env.PLAYING_NOW).toBe("on");
   });
 });
 
+// Each test turns both off itself (the suite runs with them on, as deployed).
+const OFF = { HOUSE_PITCHES: "off", PLAYING_NOW: "off" };
 describe("with the switches off (2.0 apps, today's web)", () => {
   it("a house code is a pitch like any other: no lobby made", async () => {
+    await setEnv(HOUSE_CODES.beginner, OFF);
     const a = await join(HOUSE_CODES.beginner, "anna");
     expect(a.joined.t).toBe("joined");
     expect(a.joined.doc).toBe(null);
@@ -96,10 +99,11 @@ describe("with the switches off (2.0 apps, today's web)", () => {
 
   it("GET /open is { now, games } with the fields it always had", async () => {
     const code = newCode();
+    await setEnv(code, OFF);
     const a = await join(code, "anna");
     a.send({ t: "open", open: { seats: 12, state: "waiting" } });
     const body = await waitUntil(async () => {
-      const b = await (await raw("/open")).json();
+      const b = await openWith(OFF);
       return b.games.some((g) => g.pitch === code) && b;
     }, 8000);
     expect(Object.keys(body)).toEqual(["now", "games"]);
