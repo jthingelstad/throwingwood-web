@@ -529,26 +529,31 @@ end
 -- wood.palette { scene } -> { scene, palette = { ground, wood, stake, ink, ... } } (1.13.7,
 -- core/palette.lua; an id the catalogue does not have is Park's), and with no scene
 -- -> { scenes = { id = palette } }.
+local WOOD = {}
+function WOOD.geometry() return json.encode(tw.wood.geometry()) end
+function WOOD.piece(a)
+	local kind = a.kind
+	if kind ~= "kubb" and kind ~= "king" and kind ~= "baton" and kind ~= "stake" then
+		error("wood.piece: kind must be kubb, king, baton or stake", 0)
+	end
+	return json.encode(tw.wood.piece(kind, a.set, a.look, a.team))
+end
+function WOOD.sets()
+	return json.encode { sets = json.object(tw.wood.sets), order = tw.scenes.SETS,
+		names = json.object(tw.scenes.setName) }
+end
+function WOOD.field(a) return json.encode(tw.field.describe { advantageY = tonumber(a.advantageY) }) end
+function WOOD.palette(a)
+	if a.scene == nil then return json.encode { scenes = json.object(tw.palette.scenes) } end
+	local id = tw.palette.scenes[a.scene] and a.scene or "day"
+	return json.encode { scene = id, palette = tw.palette.of(id) }
+end
+
 local function woodCall(name, arg)
 	local a = (arg and arg ~= "") and json.decode(arg) or {}
-	if name == "geometry" then return json.encode(tw.wood.geometry()) end
-	if name == "piece" then
-		local kind = a.kind
-		if kind ~= "kubb" and kind ~= "king" and kind ~= "baton" and kind ~= "stake" then
-			error("wood.piece: kind must be kubb, king, baton or stake", 0)
-		end
-		return json.encode(tw.wood.piece(kind, a.set, a.look, a.team))
-	elseif name == "sets" then
-		return json.encode { sets = json.object(tw.wood.sets), order = tw.scenes.SETS,
-			names = json.object(tw.scenes.setName) }
-	elseif name == "field" then
-		return json.encode(tw.field.describe { advantageY = tonumber(a.advantageY) })
-	elseif name == "palette" then
-		if a.scene == nil then return json.encode { scenes = json.object(tw.palette.scenes) } end
-		local id = tw.palette.scenes[a.scene] and a.scene or "day"
-		return json.encode { scene = id, palette = tw.palette.of(id) }
-	end
-	error("unknown call wood." .. tostring(name), 0)
+	local f = rawget(WOOD, name)
+	if not f then error("unknown call wood." .. tostring(name), 0) end
+	return f(a)
 end
 
 -- These namespaces run independently of the active session, even during a sliced call.
@@ -596,6 +601,32 @@ local function call(method, arg)
 	banterSeed()
 	if r == nil then r = json.object() end
 	return json.encode(r)
+end
+
+-- Every call kubbCall answers (3.3.1; engine.json "calls", written by `make manifest` through
+-- tools/calls.mjs): { { name, namespace }, ... } sorted by name, `name` the method as a host
+-- passes it ("new", "pitch.commitAction") and `namespace` its prefix (nil at the top). The
+-- old spelling room.<name> reaches the pitch's calls and is not listed again. Not a call
+-- itself: a tool reads it, and a host diffs its wrappers against engine.json.
+local CALL_TABLES = {
+	pitch = tw.shared.api.calls, names = tw.web.names.calls, neighbours = tw.web.neighbours.calls,
+	record = tw.web.record.calls, wood = WOOD, look = tw.web.look.calls, badges = tw.web.badges.calls,
+}
+function api.calls()
+	local out = { { name = "snapshot" } }
+	for name, f in pairs(M) do
+		if type(f) == "function" then out[#out + 1] = { name = name } end
+	end
+	for prefix, handler in pairs(namespaces) do
+		if prefix ~= "room" then
+			local t = assert(CALL_TABLES[prefix], "api.calls: no call table for the namespace " .. prefix)
+			for name, f in pairs(t) do
+				if type(f) == "function" then out[#out + 1] = { name = prefix .. "." .. name, namespace = prefix } end
+			end
+		end
+	end
+	table.sort(out, function(x, y) return x.name < y.name end)
+	return out
 end
 
 function kubbCall(method, arg)

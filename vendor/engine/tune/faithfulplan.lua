@@ -8,7 +8,8 @@
 --
 -- What the plan reads from the pieces, and where:
 --   the ground   measured final positions of drilled kubbs across surfaces, spins,
---                lofts and ranges (tune/drillaim.lua, tools/courtaim.lua).
+--                lofts and ranges (tune/fieldaim.lua, tools/calibrate-drills.lua; before
+--                3.2 tools/drillaim.lua, tools/courtaim.lua).
 --   the mass     the air's drag. flight.tune.dragK is k = 0.5 rho Cd A / m per kind, its
 --                figures worked out for the core's masses (flight.tune.dragMass); a piece
 --                of another mass has the same Cd A and k in inverse proportion. The aim

@@ -430,6 +430,8 @@ end
 function R.verify(a) return tw.web.badgefacts.of(a, true) end
 function R.facts(a) return tw.web.badgefacts.of(a) end
 
+badges.calls = R
+
 function badges.call(name, argText)
 	local f = R[name]
 	if not f then error("unknown call badges." .. tostring(name), 0) end

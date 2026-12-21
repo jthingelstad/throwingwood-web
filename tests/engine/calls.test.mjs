@@ -1,6 +1,7 @@
 // The web's engine calls against each carried engine's list (engine.json "calls", from
 // kubb-engine 3.3.1; tools/engine-calls.mjs). An engine whose engine.json lists no calls
-// is skipped by name, never passed in silence. The fixture is engine main's list.
+// is skipped by name, never passed in silence. The wrapper tests below edit the newest
+// carried engine's own list (vendor/engine/engine.json, 3.3.2 on), which must have one.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,7 +13,7 @@ import {
 
 const web = webCalls();
 const FIXTURE = JSON.parse(
-  fs.readFileSync("tests/fixtures/engine-calls/engine.json", "utf8"),
+  fs.readFileSync("vendor/engine/engine.json", "utf8"),
 );
 
 for (const { dir, json } of carriedEngineJsons()) {
@@ -30,10 +31,11 @@ for (const { dir, json } of carriedEngineJsons()) {
   });
 }
 
-test("every call the web makes is in engine main's list (the fixture)", () => {
+test("the newest carried engine lists its calls, and answers every one the web makes", () => {
   const r = checkCalls(FIXTURE, web);
-  assert.equal(r.checked, true);
+  assert.equal(r.checked, true, `${FIXTURE.version} has no calls`);
   assert.deepEqual(r.missing, []);
+  assert.equal(carriedEngineJsons()[0].json.version, FIXTURE.version);
 });
 
 test("the scan finds each way the web calls the engine", () => {

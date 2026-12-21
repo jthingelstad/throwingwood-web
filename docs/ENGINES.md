@@ -138,10 +138,9 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 Each engine release from kubb-engine 3.3.1 lists its calls in `engine.json` (`calls`,
 each with `since`). `node tools/engine-calls.mjs` reads every engine call the web makes
 from `src/` and checks it against each carried engine's list; `tests/engine/calls.test.mjs`
-does the same in `check`, and against engine main's list in
-`tests/fixtures/engine-calls/engine.json`. A call the web makes only after
+does the same in `check` (the newest engine, 3.3.2, must have a list). A call the web makes only after
 `engine.has("name")` may be missing from an older engine. An engine whose `engine.json`
-has no `calls` (3.3.0 and 3.2.1, today's) is skipped by name in the test's output.
+has no `calls` (3.2.1, today's older one) is skipped by name in the test's output.
 
 How the page holds several engines: the registry (`src/engine/registry.js`) makes each
 carried engine the first time it is asked for, one wasmoon state apiece; each one
