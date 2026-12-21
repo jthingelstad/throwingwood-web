@@ -11,6 +11,7 @@ import { LANDING_PAGES } from "./landing.mjs";
 import { PITCHSIDE_PAGES } from "./pitchside.mjs";
 import { CHANGELOG_PAGES } from "./changelog.mjs";
 import { MARKDOWN_PAGES, fragment } from "./markdown.mjs";
+import { SOCIAL } from "./versions.mjs";
 import { signup } from "./newsletter.mjs";
 
 // HOW TO PLAY, the Playdate game's six cards (throwingwood-playdate
@@ -116,7 +117,7 @@ ${signup()}`;
 // src/net/where.js). The apps (2.1): sign-in by the code with no Turnstile token, the
 // session in the Keychain, error reports and the iPhone's MetricKit crashes
 // (throwingwood-apple docs/DISTRIBUTION.md "From 2.1", API.md "An error report from an app").
-function privacy({ tinylytics, config = {} }) {
+function privacy({ tinylytics, config = {}, social = SOCIAL }) {
   const body = `<section class="frame intro">
   <h1 class="display">Privacy</h1>
   <p class="lede">Kubb: Throwing Wood is a hobby project. There is no company behind it, just me, Jamie Thingelstad, making a Kubb game for fun. Accounts are optional, there are no ads, and nothing is ever sold. This page says what the game keeps and why, on this website and in the apps for iPhone, iPad, Apple TV and Apple Vision Pro.</p>
@@ -140,6 +141,8 @@ function privacy({ tinylytics, config = {} }) {
 <section class="frame prose" aria-labelledby="account">
   <h2 class="display" id="account">If you make an account</h2>
   <p>An account is optional. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. You make one on the website or in the iPhone and iPad app (an Apple TV signs in with a code you confirm on a signed-in phone): you type your email address, and the game sends a link and a six-digit code to it; both work for 15 minutes. The mail is sent through Amazon’s email service (Amazon SES). On the website, before any mail is sent, Cloudflare Turnstile checks that a person is asking, not a program. The game keeps your address only to sign you in, and for the newsletter if you tick its box. No other player ever sees it.</p>
+  ${social.appleSignIn || social.appleLink ? `<p>If you use Sign in with Apple, Apple gives the game an identifier and may share your email address. Hide My Email gives the game a forwarding address. The game keeps a coded form of the identifier to find your player and an encrypted token to revoke access when you disconnect Apple or delete your account. The app keeps the identifier with your Apple session in Keychain. Apple tells the game if forwarding changes or you withdraw access. Linking Apple keeps your original sign-in address and newsletter choice.</p>` : ""}
+  ${social.accountRecovery ? `<p>If you add a recovery email, the game verifies it with a code and keeps it as another way to sign in to the same player. Adding it does not subscribe you to the newsletter.</p>` : ""}
   <p>An account has a profile: a name you pick from the game’s words or type yourself, one of the nine kings and, if you like, a city you pick from a search. The city is kept only to about 10 km. The words you type to find it go to Open-Meteo, which answers with places; nothing else about you goes with them.</p>
   <p>On a pitch, the others see your profile’s name, its king and your country. With badges, they see your badges too. Anyone can open your profile from your tag: it shows its name, king, badges, the open pitches you play on and your city, if your profile has one. You can remove your city from your profile at any time. Never your address.</p>
   <p>When you are signed in, a match you finish against a bot is sent to the game server when it ends, from the website and from the apps, so your badges can count it; anyone with that game’s tag can look up the result and your player name. I keep the recording private unless you share it. If you play as a guest in the app, it stays on your device until you sign in or choose to share it.</p>
@@ -213,7 +216,7 @@ function privacy({ tinylytics, config = {} }) {
 // - The game's error reports: AGENTS.md "Reports", kept for good as /privacy/ says
 //   ("Visiting the website").
 // Nothing here names the App Store or the TestFlight: /ios/ is where the app is got.
-function support({ tinylytics, config = {} }) {
+function support({ tinylytics, config = {}, social = SOCIAL }) {
   const mail = `<a href="mailto:${esc(SUPPORT_EMAIL)}">${esc(SUPPORT_EMAIL)}</a>`;
   const body = `<section class="frame intro">
   <h1 class="display">Support</h1>
@@ -228,6 +231,24 @@ function support({ tinylytics, config = {} }) {
   <h2 class="display" id="answers">Quick answers</h2>
   <h3>Do I need an account?</h3>
   <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the iPhone and iPad app, and enter your email; the game sends a link and a six-digit code.</p>
+  ${
+    social.appleLink
+      ? `<h3>How do I link Apple to my player?</h3>
+  <p>In an app that offers Sign in with Apple, sign in with your usual email code first. Within ten minutes, open Settings, then Sign-in methods and Link Apple. Choose Continue with Apple. Check your player name and tag before you confirm. You keep your games, badges and chips.</p>`
+      : ""
+  }
+  ${
+    social.appleSignIn
+      ? `<h3>How do I sign back in with Apple?</h3>
+  <p>Choose Continue with Apple and use the same Apple Account. If you see I have a player, choose it and use your original sign-in email.${social.appleCreate ? " Choose Create a player only if you want a new account." : ""}</p>`
+      : ""
+  }
+  ${
+    social.accountRecovery
+      ? `<h3>How do I keep a way back in?</h3>
+  <p>In Settings, open Sign-in methods and choose Add recovery email. Use an address you can reach without Apple. Enter the code on the device that asked for it.${social.appleSignIn || social.appleLink ? " To disconnect Apple, sign back in with an independent email code, then choose Manage Apple and confirm. Your player stays." : ""}</p>`
+      : ""
+  }
   <h3>How do I delete my account?</h3>
   <p>On the web or in the iPhone and iPad app, tap your name at the top of the home screen to open your profile. Press DELETE ACCOUNT and confirm. It removes your email, your profile and everything kept with them. DOWNLOAD MY DATA, beside it, gives you a copy first.</p>
   <h3>How do I play a friend?</h3>
