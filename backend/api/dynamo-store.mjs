@@ -31,6 +31,10 @@
 //                         replaces an older `made`'s game n, never a newer. A year.
 //                         `checked` { v, ok } on both: the verdict on the match's result
 //                         (putChecked, API.md "Verified results").
+//                         `variant` (on state, open, half, replay and game items, and
+//                         its line in `games`): a game mode's match (API.md "Modes"),
+//                         with `at` (state) when it was last played and `started` (the
+//                         kept ones). Absent for Kubb.
 //   pitch#<code>  games   { made, list, c, exp }
 //                         the pitch's finished matches, one line each (push.mjs
 //                         gameLine: n, v, winner, turn, names, and `checked` once its
@@ -90,7 +94,8 @@ function stateItem(code, s) {
     rev: s.rev,
     exp: s.exp,
   };
-  for (const k of ["names", "cpu", "level"]) if (s[k] != null) item[k] = s[k];
+  for (const k of ["names", "cpu", "level", "variant", "at"])
+    if (s[k] != null) item[k] = s[k];
   if (s.sealed) item.sealed = true;
   return item;
 }
@@ -112,6 +117,10 @@ function replayOf(item) {
     // the emotes kept with the match, as served (API.md "Emotes"), or null
     emotes: item.emotes ?? null,
     exp: item.exp,
+    // a game mode's match and when it started (API.md "Modes")
+    ...(item.variant
+      ? { variant: item.variant, started: item.started ?? null }
+      : {}),
   };
 }
 
@@ -303,7 +312,12 @@ export function dynamoStore({ client, table, now = Date.now }) {
     await listGame(
       code,
       match.made,
-      gameLine({ n: match.n, v: h.v, snap: unzip(h.s) }),
+      gameLine({
+        n: match.n,
+        v: h.v,
+        snap: unzip(h.s),
+        variant: h.variant,
+      }),
       h.exp,
     );
     await client.send(new DeleteCommand({ TableName: table, Key: { pk, sk } }));
@@ -375,7 +389,7 @@ export function dynamoStore({ client, table, now = Date.now }) {
   return {
     // the pitch was made (an `open` push): kept unless an item for a later `made` is
     // there; true when written
-    async putOpen(code, { made, host, maker = null, exp }) {
+    async putOpen(code, { made, host, maker = null, variant = null, exp }) {
       try {
         await client.send(
           new PutCommand({
@@ -386,6 +400,7 @@ export function dynamoStore({ client, table, now = Date.now }) {
               made,
               host,
               ...(maker ? { maker } : {}),
+              ...(variant ? { variant } : {}),
               exp,
             },
             ConditionExpression:
@@ -470,6 +485,8 @@ export function dynamoStore({ client, table, now = Date.now }) {
         badge = null,
         emotes = null,
         social = false,
+        variant = null,
+        started = null,
         exp,
       },
     ) =>
@@ -487,6 +504,7 @@ export function dynamoStore({ client, table, now = Date.now }) {
           ...(badge ? { badge } : {}),
           ...(emotes ? { emotes } : {}),
           ...(social ? { social: true } : {}),
+          ...(variant ? { variant, started } : {}),
         },
         {
           condition: "attribute_not_exists(#v) OR #v < :v",

@@ -1203,6 +1203,68 @@ names it with a card whose `m` has it, keeps a match for a week, lets the accoun
 seat up from any device, and puts `variant` in the `body` of every push of that pitch
 (PROTOCOL.md section 4e). It sends no `lobby` push for one.
 
+**Its matches.** A mode's pushes say `variant`, and its matches are kept apart from Kubb's:
+the replay and the result as any other's, for a year (an unfinished one's state 30 days),
+and a row for each player's account. They are on no `account/games` page, game log, list of
+friends or regulars, have no tag, no claim and no product line, and earn no badge or chip:
+nothing here asks the reel function about one. The pitch counts its own games and takes the
+time of the last, so it does not fade while it is played. Emotes sent on it count as on any
+pitch. A mode's match sent to `game` is kept as a recording that earns nothing, and one sent
+to `share` is refused `why: "engine"`.
+
+`GET account/games?variant=<id>` is the account's matches of that mode, on every device, by
+when they started, newest first, 20 a page:
+
+```json
+{
+  "games": [
+    {
+      "variant": "baseball",
+      "game": null,
+      "n": 2,
+      "started": 1797962400000,
+      "at": 1798048800000,
+      "over": false,
+      "side": "A",
+      "turn": "B",
+      "won": null,
+      "how": null,
+      "actions": 41,
+      "pitch": {
+        "tag": "#K7QM3RXT",
+        "name": null,
+        "scene": "ballpark",
+        "code": "…",
+        "faded": false
+      },
+      "with": [],
+      "vs": [
+        {
+          "name": "Brave Birch",
+          "king": "snow",
+          "tag": "#…",
+          "bot": null,
+          "gone": false
+        }
+      ]
+    }
+  ],
+  "next": null
+}
+```
+
+`over` false is a match still being played: `at` is its last throw, `turn` the side to throw
+next as its last snapshot says (`save.game.attacker`; null when it does not). Over, `won` and
+`how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it: it
+is not played again to check. `game` is the one of the mode's games it was, from its options,
+null for the first. A match that ended with no result (its pitch went on to another, or
+nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A pitch with
+no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
+played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
+`variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
+with nothing kept. The link's preview page (`backend/pages`) shows a mode's pitch as a code
+nobody has used. The export lists them as `modeGames`, absent when there are none.
+
 A Kubb pitch is answered the same whatever `variant` says. The account's own rows are
 `mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
 profiles and cards, which count those, cannot meet a mode's pitch. The export lists the
@@ -2317,6 +2379,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
+| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                                                                 |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |
@@ -2467,6 +2530,9 @@ Then, with the envelope checked against its key and the header (`400 bad-message
 it does not agree; the pitch keeps retrying such a push until a fixed receiver takes
 it):
 
+- any topic, with `variant` in its `body` (a game mode's pitch): taken, with what it writes
+  kept apart ("Modes"). A `variant` that is not 1 to 16 lower case letters is
+  `400 bad-message`.
 - `start` and `act`: the signed body byte for byte, gzipped, to
   `games/pitch/<code>/<made, 13 digits>/<n, 4 digits>-<seq, 6 digits>.json.gz` (a start
   is seq 0), only if nothing is there (`If-None-Match: *`), and folded into the pitch's

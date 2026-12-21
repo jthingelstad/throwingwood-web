@@ -45,6 +45,7 @@ import {
   tagOf,
 } from "./tags.mjs";
 import { resultOfKept } from "./kept.mjs";
+import { modeGameLine, modeGamesOf } from "./mode-games.mjs";
 import { pushEndpoint, subscriptionKeys } from "./webpush.mjs";
 import { gameLine } from "./push.mjs";
 import {
@@ -81,6 +82,9 @@ export const SOCIAL_LIMITS = Object.freeze({
   tagPerNetworkHour: 120, // tag lookups from one network an hour (API.md "Tags")
   // the 3.0 polish (API.md "Your games", "Who played here")
   gamesPage: 20, // games one account/games page lists
+  // how long after its last throw a game mode's unfinished match is listed: past the
+  // week the pitch server keeps it with nobody on, which starts when the last one leaves
+  modeWaitMs: 14 * 24 * 3600 * 1000,
   gamesPerAccountHour: 120, // account/games pages one account reads an hour
   playersPage: 20, // players one pitch/<code>/players page lists
   playersPerNetworkHour: 120, // pitch/<code>/players pages from one network an hour
@@ -1898,10 +1902,27 @@ export function createSocial({
           B: (Array.isArray(r.seats?.B) ? r.seats.B : []).map(seatOut),
         },
       }));
+    // the game modes' matches, the same way (API.md "Modes")
+    const modeGames = rows
+      .filter((r) => r.sk.startsWith("mode-game#"))
+      .map((r) => ({
+        variant: r.variant,
+        game: r.game ?? null,
+        started: r.started ?? null,
+        at: r.at ?? null,
+        pitch: r.pitch ?? null,
+        side: r.side ?? null,
+        won: r.over && r.winner ? r.winner === r.side : null,
+        seats: {
+          A: (Array.isArray(r.seats?.A) ? r.seats.A : []).map(seatOut),
+          B: (Array.isArray(r.seats?.B) ? r.seats.B : []).map(seatOut),
+        },
+      }));
     return {
       places: made,
-      // the game modes' pitches (API.md "Modes"), only for an account that made one
+      // only for an account that made a mode's pitch or has a seat in a match of one
       ...(modes.length ? { modePlaces: modes } : {}),
+      ...(modeGames.length ? { modeGames } : {}),
       watching: await watching(id, { all: true }),
       with: friends,
       games,
@@ -2150,26 +2171,11 @@ export function createSocial({
     };
   }
 
-  // GET account/games: the account's games, newest first, a page at a time.
-  async function myGames(req) {
-    const { id } = await kit.signedIn(req);
-    await kit.within("games", kit.hash("acct", id), limits.gamesPerAccountHour);
-    const c = cursorIn(req.query.get("cursor"));
-    let before = null;
-    if (c !== null) {
-      if (typeof c.k !== "string" || !c.k.startsWith("log#"))
-        fail("bad-cursor", "That is not a cursor this call gave.");
-      before = c.k;
-    }
-    const rows = await store.page(`acct#${id}`, "log#", {
-      before,
-      limit: limits.gamesPage + 1,
-    });
-    const list = rows.slice(0, limits.gamesPage);
-    const show = seatShower();
+  // A pitch as a page of games shows it, read once a page.
+  function placeShower() {
     const places = new Map();
     const t = now();
-    const placeOf = async (code) => {
+    return async (code) => {
       if (!places.has(code)) {
         const row = await store.get(`pitch#${code}`, "place");
         let pitch = null;
@@ -2189,6 +2195,67 @@ export function createSocial({
       }
       return places.get(code);
     };
+  }
+
+  // GET account/games?variant=<id>: the account's matches of a game mode, by when they
+  // started, newest first, on whichever device (API.md "Modes"). One that ended with
+  // no result is left out, so a page may hold fewer than its size.
+  async function myModeGames(req, id, variant) {
+    const prefix = modeGamesOf(variant);
+    const c = cursorIn(req.query.get("cursor"));
+    if (c !== null && (typeof c.k !== "string" || !c.k.startsWith(prefix)))
+      fail("bad-cursor", "That is not a cursor this call gave.");
+    const rows = await store.page(`acct#${id}`, prefix, {
+      before: c?.k ?? null,
+      limit: limits.gamesPage + 1,
+    });
+    const list = rows.slice(0, limits.gamesPage);
+    const show = seatShower();
+    const placeOf = placeShower();
+    const games = await Promise.all(
+      list.map(async (row) => {
+        const state = row.over ? null : await pitches?.getState(row.pitch);
+        const line = modeGameLine(row, state, now(), limits.modeWaitMs);
+        if (!line) return null;
+        const own = row.seats?.[row.side] ?? [];
+        const other = row.seats?.[row.side === "A" ? "B" : "A"] ?? [];
+        return {
+          ...line,
+          pitch: await placeOf(row.pitch),
+          with: await Promise.all(own.filter((s) => s?.acct !== id).map(show)),
+          vs: await Promise.all(other.map(show)),
+        };
+      }),
+    );
+    return json(200, {
+      games: games.filter(Boolean),
+      next:
+        rows.length > limits.gamesPage
+          ? cursorOf({ k: list[list.length - 1].sk })
+          : null,
+    });
+  }
+
+  // GET account/games: the account's games, newest first, a page at a time.
+  async function myGames(req) {
+    const { id } = await kit.signedIn(req);
+    await kit.within("games", kit.hash("acct", id), limits.gamesPerAccountHour);
+    const variant = variantAsked(req);
+    if (variant) return myModeGames(req, id, variant);
+    const c = cursorIn(req.query.get("cursor"));
+    let before = null;
+    if (c !== null) {
+      if (typeof c.k !== "string" || !c.k.startsWith("log#"))
+        fail("bad-cursor", "That is not a cursor this call gave.");
+      before = c.k;
+    }
+    const rows = await store.page(`acct#${id}`, "log#", {
+      before,
+      limit: limits.gamesPage + 1,
+    });
+    const list = rows.slice(0, limits.gamesPage);
+    const show = seatShower();
+    const placeOf = placeShower();
     const games = [];
     for (const r of list) {
       const seats = isObject(r.seats) ? r.seats : {};
@@ -2474,7 +2541,8 @@ export function createSocial({
   async function gameByTag({ code, made, n, tag }, viewer = null) {
     if (!pitches?.getGame) return null;
     const item = await pitches.getGame(code, n);
-    if (!item || item.made !== made) return null;
+    // (a game mode's match has no tag: nothing leads here)
+    if (!item || item.made !== made || item.variant) return null;
     const open = replayOpen(item.v, now());
     return {
       game: {

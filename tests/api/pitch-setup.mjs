@@ -34,7 +34,13 @@ export function setup({
       ? dynamoAccountsStore({ client: fake, table: "accounts", now })
       : memoryAccountsStore({ now });
   const pitches = memoryStore({ now });
+  const recorded = new Set(); // the pushes kept in the games bucket
   const api = createApi({
+    recordPush: async ({ key }) => {
+      const had = recorded.has(key);
+      recorded.add(key);
+      return had ? "had" : "kept";
+    },
     store: pitches,
     origins: [ORIGIN],
     now,

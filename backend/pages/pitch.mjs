@@ -331,7 +331,12 @@ export async function readPitch(item, code, { place: placeItem = item } = {}) {
     "cpu",
     "level",
     "exp",
+    "variant",
   ]);
+  // a game mode's pitch (backend/api/API.md "Modes") previews as a code nobody has
+  // used: what a link shows is Kubb's
+  const none = { state: null, kept: null, open: null };
+  if (st?.variant) return none;
   const state = st
     ? {
         ...(st.sealed && { sealed: true }),
@@ -359,7 +364,7 @@ export async function readPitch(item, code, { place: placeItem = item } = {}) {
   // expires 48 hours after its last push, and the pitch is wiped only 30 days after
   // its last change.)
   const [op, kp, pl] = await Promise.all([
-    item(pk, "open", ["made", "host", "exp"]),
+    item(pk, "open", ["made", "host", "exp", "variant"]),
     item(pk, "replay", [
       "v",
       "made",
@@ -371,10 +376,12 @@ export async function readPitch(item, code, { place: placeItem = item } = {}) {
       "exp",
       "sealed",
       "checked",
+      "variant",
     ]),
     // the pitch's record (3.0): its name and tag, unless its stakes are pulled up
-    placeItem(pk, "place", ["name", "faded", "tag", "scene"]),
+    placeItem(pk, "place", ["name", "faded", "tag", "scene", "variant"]),
   ]);
+  if (op?.variant || kp?.variant || pl?.variant) return none;
   const open = op ? { made: op.made, host: op.host ?? null } : null;
   const place = pl
     ? {

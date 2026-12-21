@@ -829,6 +829,44 @@ test("a pitch with a name of its own (3.0) is that name while it waits; a spun o
   assert.equal(pitchState(readTag).pitch, TAGGED);
 });
 
+// A game mode's pitch (backend/api/API.md "Modes"): its link previews as a code nobody
+// has used, whatever is kept for it.
+test("a game mode's pitch previews as one nobody has used", async () => {
+  const variant = "baseball";
+  const kept = {
+    v: M,
+    made: M,
+    n: 1,
+    s: gzipSync(r.snap),
+    hash: "h",
+    exp: 2e9,
+  };
+  const state = {
+    rev: 1,
+    made: M,
+    n: 1,
+    seq: 0,
+    z: gzipSync(inPlay),
+    exp: 2e9,
+  };
+  const none = pitchState(await readPitch(async () => null, "abcd2345"));
+  for (const items of [
+    { state: { ...state, variant } },
+    { state: { ...state, over: true, variant }, replay: { ...kept, variant } },
+    { replay: { ...kept, variant } },
+    { open: { made: M, host: "Brave Birch", exp: 2e9, variant } },
+    { place: { name: "Brave Birch", tag: "#K7QM3RXT", scene: null, variant } },
+  ])
+    assert.deepEqual(
+      previewOf(
+        pitchState(
+          await readPitch(async (_, sk) => items[sk] ?? null, "abcd2345"),
+        ),
+      ),
+      previewOf(none),
+    );
+});
+
 test("readPitch: a match in play costs one read; a finished one reads its open record and replay together", async () => {
   const code = "abcd2345";
   const pk = `pitch#${code}`;
@@ -853,7 +891,11 @@ test("readPitch: a match in play costs one read; a finished one reads its open r
   assert.equal(playing.state, "playing");
   assert.equal(playing.v, 3);
   assert.deepEqual(asked, [
-    [pk, "state", "sealed,rev,made,n,seq,over,z,hash,names,cpu,level,exp"],
+    [
+      pk,
+      "state",
+      "sealed,rev,made,n,seq,over,z,hash,names,cpu,level,exp,variant",
+    ],
   ]);
   // over, with its own kept replay and the computer's side and level
   asked.length = 0;
@@ -879,10 +921,14 @@ test("readPitch: a match in play costs one read; a finished one reads its open r
   };
   const s = pitchState(await readPitch(item, code));
   assert.deepEqual(asked, [
-    [pk, "state", "sealed,rev,made,n,seq,over,z,hash,names,cpu,level,exp"],
-    [pk, "open", "made,host,exp"],
-    [pk, "replay", "v,made,n,s,hash,cpu,level,exp,sealed,checked"],
-    [pk, "place", "name,faded,tag,scene"],
+    [
+      pk,
+      "state",
+      "sealed,rev,made,n,seq,over,z,hash,names,cpu,level,exp,variant",
+    ],
+    [pk, "open", "made,host,exp,variant"],
+    [pk, "replay", "v,made,n,s,hash,cpu,level,exp,sealed,checked,variant"],
+    [pk, "place", "name,faded,tag,scene,variant"],
   ]);
   assert.equal(s.state, "over");
   assert.equal(s.replay, true);

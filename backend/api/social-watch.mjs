@@ -9,6 +9,7 @@ import { watchedOf } from "./push.mjs";
 import { ACCT, logGame, logKey, pad, pitchSource } from "./game-log.mjs";
 import { countGame, receipt, closed } from "./social-writes.mjs";
 import { createEmotes } from "./emotes.mjs";
+import { createModeGames } from "./mode-games.mjs";
 import {
   PUSH_TITLE,
   SOCIAL_LIMITS,
@@ -260,5 +261,17 @@ export function createWatch({
   const emotes = createEmotes({ store, now, log, did });
   const countEmotes = (push) => emotes.count(push);
 
-  return { lobby, keep, verified, record, opened, countEmotes };
+  // a game mode's matches, on their players' accounts (API.md "Modes")
+  const modeGames = createModeGames({ store, tags });
+
+  return {
+    lobby,
+    keep,
+    verified,
+    record,
+    opened,
+    countEmotes,
+    modeStarted: modeGames.started,
+    modeFinished: modeGames.finished,
+  };
 }

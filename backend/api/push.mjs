@@ -14,6 +14,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NAMES } from "../pitch-server/names.mjs";
+import { VARIANT_ID } from "../pitch-server/variants.mjs";
 import { keptEmotesOf, tallyOf } from "./emotes.mjs";
 import {
   ApiError,
@@ -89,6 +90,14 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
     bad("The idempotency-key header must be <pitch>:<made>:<k>.");
   if (!isObject(body) || body.pitch !== pitch)
     bad("`body` must be the push for this pitch.");
+  // a game mode's pitch says so on every push (API.md "Modes"); Kubb's never does
+  const { variant } = body;
+  if (
+    variant !== undefined &&
+    (typeof variant !== "string" || !VARIANT_ID.test(variant))
+  )
+    bad("`body.variant` must be a game mode's id.");
+  const named = variant ? { variant } : {};
   // the pitch was made: its host's name, for the link's preview before any match
   if (topic === "open") {
     if (k !== "open") bad("An open's key is open.");
@@ -100,7 +109,14 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
     const maker = body.maker ?? null;
     if (maker !== null && (typeof maker !== "string" || !HEX64.test(maker)))
       bad("`body.maker` must be a sha256, hex.");
-    return { pitch, made, k, topic, sent, body: { pitch, host, maker } };
+    return {
+      pitch,
+      made,
+      k,
+      topic,
+      sent,
+      body: { pitch, host, maker, ...named },
+    };
   }
   // the pitch server reads a pitch's record when the pitch opens (API.md "Pushes",
   // Throwing Wood 3.0): nothing in the body but the code, and nothing kept
@@ -144,7 +160,7 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
       k,
       topic,
       sent,
-      body: { pitch, tally: tallyOf(body.tally) },
+      body: { pitch, tally: tallyOf(body.tally), ...named },
     };
   }
   if (!int(body.n, 1)) bad("`body.n` must be the match number.");
@@ -367,6 +383,8 @@ export function mergeState(old, push) {
     snap: push.snap,
     hash: push.hash ?? null,
     ...info,
+    // a game mode's match, and when it was last played (API.md "Modes")
+    ...(push.variant ? { variant: push.variant, at: push.at ?? null } : {}),
   });
   if (!old) return fresh();
   if (old.sealed) return null;
@@ -388,6 +406,7 @@ export function mergeState(old, push) {
       over: old.over || push.over === true,
       snap: push.snap,
       hash: push.hash ?? null,
+      ...(push.variant ? { variant: push.variant, at: push.at ?? null } : {}),
     });
     changed = true;
   }
@@ -399,8 +418,10 @@ export function mergeState(old, push) {
 
 // The push's part in mergeState: { topic, made, n, seq?, over?, snap, hash?, meta? }.
 export function statePush({ made, topic, body }) {
+  const mode = body.variant ? { variant: body.variant, at: body.ts } : {};
   return topic === "start"
     ? {
+        ...mode,
         topic,
         made,
         n: body.n,
@@ -409,6 +430,7 @@ export function statePush({ made, topic, body }) {
         meta: body.meta,
       }
     : {
+        ...mode,
         topic,
         made,
         n: body.n,
@@ -459,7 +481,7 @@ export const gameKey = (n) => `game#${String(n).padStart(4, "0")}`;
 // One finished match as a pitch's list of games shows it (`games` in the replay
 // answer, API.md): its number, when it ended, the winning side, its turns and the
 // sides' names, read from its final snapshot. Nothing else: no member ids.
-export function gameLine({ n, v, snap }) {
+export function gameLine({ n, v, snap, variant = null }) {
   let g = null;
   try {
     g = JSON.parse(snap)?.save?.game;
@@ -477,6 +499,7 @@ export function gameLine({ n, v, snap }) {
     winner: g?.winner === "A" || g?.winner === "B" ? g.winner : null,
     turn: Number.isInteger(g?.turn) ? g.turn : null,
     names: { A: side("A"), B: side("B") },
+    ...(variant ? { variant } : {}),
   };
 }
 
