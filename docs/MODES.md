@@ -55,10 +55,10 @@ registry. A Kubb page never loads it, names it or announces it: it is in the pag
 `modeEngine`, apart from `engines`. It is vendored in `vendor/engine-modes/`, pinned as
 `modes` in `vendor/engine.json`:
 
-    npm run vendor:sync -- --modes --tag v4.0.0 --repo ../kubb-engine
+    npm run vendor:sync -- --modes --tag v4.0.1 --repo ../kubb-engine
 
-No other engine moves with it, and the release label does not name it. Until one is
-vendored `modeEngine` is null and a mode's page cannot start. A local build may take an
+No other engine moves with it, and the release label does not name it. `modeEngine.modes`
+lists the modes it plays: the page of one it lacks says that it is not on the site yet. A local build may take an
 engine still being written, by its module map (kubb-engine's `tools/development.mjs` writes
 one as `build/development/sources.json`); the deploy build refuses it:
 

@@ -18,7 +18,7 @@ export const DOOR_WORDS = {
 };
 
 // "open", or why not: "closed" (not this account's, or no such mode), "signed-out",
-// "away" (the api did not answer), or "soon" (this build carries no engine for modes).
+// "away" (the api did not answer), or "soon" (this build's engine does not play it yet).
 export function doorTo(variant, { account, signedIn, engine = true }) {
   if (signedIn == null) return "away";
   if (!signedIn) return "signed-out";
@@ -29,7 +29,7 @@ export function doorTo(variant, { account, signedIn, engine = true }) {
 
 // The mode's module, or null once the card that says why not is up.
 //   account(), signedIn()   the page's account now (src/game/profile.js)
-//   engine                  whether this build carries the modes' engine
+//   engine                  whether this build's engine for modes plays this one
 //   signIn()                the sign-in sheet; true once signed in, or null without one
 export async function openDoor(
   variant,
