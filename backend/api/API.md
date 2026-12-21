@@ -1262,8 +1262,11 @@ nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A 
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
-with nothing kept. The link's preview page (`backend/pages`) shows a mode's pitch as a code
+with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) shows a mode's pitch as a code
 nobody has used. The export lists them as `modeGames`, absent when there are none.
+
+On this machine `KUBB_DEV_MODES=baseball,power npm run dev` flags every account for those
+modes, and the local pitch server reads a mode pitch's record as the Worker does.
 
 A Kubb pitch is answered the same whatever `variant` says. The account's own rows are
 `mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
