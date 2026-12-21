@@ -1,0 +1,148 @@
+// The api with accounts and the push receiver on one table, for the tests of pitches and
+// game modes: over the memory table or the DynamoDB table on a fake.
+import assert from "node:assert/strict";
+import { createApi } from "../../backend/api/core.mjs";
+import { memoryStore } from "../../backend/api/memory-store.mjs";
+import {
+  dynamoAccountsStore,
+  memoryAccountsStore,
+} from "../../backend/api/accounts-store.mjs";
+import { fakePlaces } from "../../backend/api/accounts-services.mjs";
+import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
+import { sign } from "../../backend/api/push.mjs";
+import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { fakeDynamo } from "./fake-dynamo.mjs";
+
+export const T0 = Date.UTC(2026, 11, 10, 18, 0, 0);
+export const ORIGIN = "https://play.throwingwood.com";
+export const SECRET = "test-push-key";
+export const CARD_KEY = "test-card-key-not-a-secret";
+
+export function setup({
+  kind = "memory",
+  socialLimits = SOCIAL_LIMITS,
+  // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
+  typedNames = null,
+} = {}) {
+  let t = T0;
+  const now = () => t;
+  const lines = [];
+  const mails = [];
+  const fake = kind === "dynamo" ? fakeDynamo() : null;
+  const store =
+    kind === "dynamo"
+      ? dynamoAccountsStore({ client: fake, table: "accounts", now })
+      : memoryAccountsStore({ now });
+  const pitches = memoryStore({ now });
+  const api = createApi({
+    store: pitches,
+    origins: [ORIGIN],
+    now,
+    secret: async () => SECRET,
+    log: (line) => lines.push(line),
+    accounts: {
+      store,
+      sendMail: async (m) => mails.push(m),
+      turnstile: async () => "pass",
+      turnstileMode: "enforce",
+      newsletter: null,
+      places: fakePlaces(),
+      names: NAMES,
+      cookie: { name: "__Host-tw_session", secure: true },
+      signinOrigin: ORIGIN,
+      socialLimits,
+      cardKey: async () => CARD_KEY,
+      typedNames,
+    },
+    watch: { store, apns: null, limits: socialLimits },
+  });
+  let ip = 0;
+  async function call(method, path, { body, cookie, from, query = "" } = {}) {
+    const res = await api.handle({
+      method,
+      path: `/api${path}`,
+      query: new URLSearchParams(query),
+      headers: { origin: ORIGIN, ...(cookie ? { cookie } : {}) },
+      body:
+        body === undefined
+          ? Buffer.alloc(0)
+          : Buffer.from(JSON.stringify(body)),
+      ip: from ?? `10.1.${++ip % 250}.9`,
+    });
+    return { ...res, json: res.body ? JSON.parse(res.body) : null };
+  }
+  async function signIn(email) {
+    const s = await call("POST", "/account/start", {
+      body: { email, turnstile: "ok", newsletter: false },
+    });
+    assert.equal(s.status, 202);
+    const token = /#t=([A-Za-z0-9_-]+)/.exec(mails.at(-1).text)[1];
+    const res = await call("POST", "/account/verify", { body: { token } });
+    assert.equal(res.status, 200);
+    return {
+      cookie: res.headers["set-cookie"].split(";")[0],
+      id: res.json.account.id,
+    };
+  }
+  async function push(topic, pitch, body, { k, made = T0 } = {}) {
+    const raw = Buffer.from(
+      JSON.stringify({
+        v: 1,
+        pitch,
+        made,
+        k,
+        topic,
+        sent: t,
+        body: { pitch, ...body },
+      }),
+    );
+    const res = await api.handle({
+      method: "POST",
+      path: "/push",
+      query: new URLSearchParams(),
+      headers: {
+        "x-pitch-scope": "production",
+        "x-pitch-signature": sign(raw, SECRET),
+        "idempotency-key": `${pitch}:${made}:${k}`,
+      },
+      body: raw,
+    });
+    return { ...res, json: JSON.parse(res.body) };
+  }
+  const make = (cookie, body) =>
+    call("POST", "/pitches", {
+      cookie,
+      // a pitch made by 3.0 has no name unless its maker typed one
+      body: { scene: "beach", mode: "invite", ...body },
+    });
+  const record = (pitch) =>
+    push("record", pitch, {}, { k: `record:${t}`, made: t });
+  const keep = (pitch, n, accounts) =>
+    push(
+      "keep",
+      pitch,
+      {
+        n,
+        at: t,
+        started: T0,
+        meta: {},
+        h0: "h",
+        log: [{ a: { t: "x" }, h: "h1", ts: T0 }],
+        ...(accounts ? { accounts } : {}),
+      },
+      { k: `keep:${n}` },
+    );
+  return {
+    call,
+    signIn,
+    push,
+    make,
+    record,
+    keep,
+    store,
+    pitches,
+    lines,
+    advance: (ms) => (t += ms),
+    now,
+  };
+}
