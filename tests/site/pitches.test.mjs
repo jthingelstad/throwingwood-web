@@ -751,3 +751,19 @@ test("the site api Web Function keeps the site api function's limits", () => {
       "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${DistributionId}",
   });
 });
+
+// The sign-in's Turnstile check is given on every apply of the pitches stack, from
+// infra/deployment.json, so an apply never falls back to the template's default and
+// changes it by accident. Enforcing is the owner's call: the record says observe.
+test("every apply passes the Turnstile mode it was given, and the record says observe", async () => {
+  const deployment = await json("infra/deployment.json");
+  assert.equal(deployment.turnstileMode, "observe");
+  assert.ok(
+    pitches.Parameters.TurnstileMode.AllowedValues.includes(
+      deployment.turnstileMode,
+    ),
+  );
+  const infra = await fs.readFile("tools/infra.mjs", "utf8");
+  assert.match(infra, /TurnstileMode: turnstileMode\(config\),/);
+  assert.match(infra, /mode !== "observe" && mode !== "enforce"/);
+});
