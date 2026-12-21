@@ -2,6 +2,7 @@
 // effects on an in-memory store and inboxes, as PROTOCOL.md "Effects" says the real
 // object must, so the tests can drive a pitch and put it to sleep.
 import { rebuildPitch, step } from "../../backend/pitch-server/core.mjs";
+import { effectRunner } from "../../backend/pitch-server/effects.mjs";
 
 export const CODE = "k7mpq2rstw";
 export const id = (name) => `${name}-member-id`; // made-up member ids, 8+ characters
@@ -42,83 +43,71 @@ export class Harness {
   apply(effects, { stopAt = null, top = true } = {}) {
     if (top) this.effects = effects;
     const delivered = [];
-    for (const e of effects) {
-      if (e.kind === stopAt) return;
-      switch (e.kind) {
-        case "send":
-          for (const to of e.to) {
-            if (!this.open.has(to)) continue;
-            this.box(to).push(JSON.parse(JSON.stringify(e.frame)));
-          }
-          break;
-        case "close":
-          this.closed.push(e);
-          this.open.delete(e.conn);
-          break;
-        case "attach":
-          if (e.member)
-            this.attached.set(e.conn, {
-              member: e.member,
-              role: e.role,
-              ...(e.rev ? { rev: e.rev } : {}),
-              ...(e.emotes ? { emotes: true } : {}),
-            });
-          else this.attached.delete(e.conn);
-          break;
-        case "persist": {
-          for (const k of ["pitch", "doc", "members", "match", "head", "tally"])
-            if (e[k] !== undefined) this.store[k] = clone(e[k]);
-          if (e.clearActs) {
-            this.store.acts = [];
-            delete this.store.emotes;
-          }
-          if (e.acts)
-            this.store.acts = [...(this.store.acts ?? []), ...clone(e.acts)];
-          if (e.emotes)
-            this.store.emotes = [
-              ...(this.store.emotes ?? []).filter(
-                (x) => !e.emotes.some((y) => y.n === x.n && y.i === x.i),
-              ),
-              ...clone(e.emotes),
-            ];
-          if (e.outbox)
-            this.store.outbox = [
-              ...(this.store.outbox ?? []),
-              ...clone(e.outbox),
-            ];
-          if (e.unbox)
-            this.store.outbox = (this.store.outbox ?? []).filter(
-              (x) => !e.unbox.includes(x.k),
-            );
-          break;
+    this.delivered = delivered;
+    this.runEffects ??= effectRunner({
+      send: (e) => {
+        for (const to of e.to) {
+          if (!this.open.has(to)) continue;
+          this.box(to).push(JSON.parse(JSON.stringify(e.frame)));
         }
-        case "push":
-          this.pushes.push(clone(e));
-          if (this.deliver) delivered.push(e.k);
-          break;
-        case "listing":
-          this.listings.push(clone(e));
-          break;
-        case "lobby":
-          this.lobbies.push(clone(e));
-          break;
-        case "read-record":
-          this.recordReads++;
-          break;
-        case "alarm":
-          this.alarm = e.at;
-          break;
-        case "wipe":
-          this.store = {};
-          this.wiped++;
-          break;
-        case "note":
-          this.notes.push(clone(e));
-          break;
-        default:
-          throw new Error(`unknown effect ${e.kind}`);
-      }
-    }
+      },
+      close: (e) => {
+        this.closed.push(e);
+        this.open.delete(e.conn);
+      },
+      attach: (e) => {
+        if (e.member)
+          this.attached.set(e.conn, {
+            member: e.member,
+            role: e.role,
+            ...(e.rev ? { rev: e.rev } : {}),
+            ...(e.emotes ? { emotes: true } : {}),
+          });
+        else this.attached.delete(e.conn);
+      },
+      persist: (e) => {
+        for (const k of ["pitch", "doc", "members", "match", "head", "tally"])
+          if (e[k] !== undefined) this.store[k] = clone(e[k]);
+        if (e.clearActs) {
+          this.store.acts = [];
+          delete this.store.emotes;
+        }
+        if (e.acts)
+          this.store.acts = [...(this.store.acts ?? []), ...clone(e.acts)];
+        if (e.emotes)
+          this.store.emotes = [
+            ...(this.store.emotes ?? []).filter(
+              (x) => !e.emotes.some((y) => y.n === x.n && y.i === x.i),
+            ),
+            ...clone(e.emotes),
+          ];
+        if (e.outbox)
+          this.store.outbox = [
+            ...(this.store.outbox ?? []),
+            ...clone(e.outbox),
+          ];
+        if (e.unbox)
+          this.store.outbox = (this.store.outbox ?? []).filter(
+            (x) => !e.unbox.includes(x.k),
+          );
+      },
+      wipe: () => {
+        this.store = {};
+        this.wiped++;
+      },
+      alarm: (e) => {
+        this.alarm = e.at;
+      },
+      push: (e) => {
+        this.pushes.push(clone(e));
+        if (this.deliver) this.delivered.push(e.k);
+      },
+      lobby: (e) => this.lobbies.push(clone(e)),
+      listing: (e) => this.listings.push(clone(e)),
+      "read-record": () => this.recordReads++,
+      note: (e) => this.notes.push(clone(e)),
+    });
+    if (!this.runEffects(effects, { stopAt })) return;
     for (const k of delivered) {
       const r = step(this.state, { type: "pushed", k, now: this.now });
       this.apply(r.effects, { top: false });

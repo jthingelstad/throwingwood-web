@@ -33,6 +33,7 @@ import {
   rebuildPitch,
   step,
 } from "../core.mjs";
+import { effectRunner } from "../effects.mjs";
 import { houseLevel, houseNext, playingNowOn } from "./house.mjs";
 import { allowed, placeHash } from "./http.mjs";
 import { caught, say, short } from "./log.mjs";
@@ -521,76 +522,62 @@ export class PitchDO extends DurableObject {
   // ---------- effects ----------
 
   apply(effects) {
-    for (const e of effects) {
-      switch (e.kind) {
-        case "send": {
-          const text = JSON.stringify(e.frame); // once, for every receiver
-          for (const conn of e.to) {
-            const ws = this.sockets.get(conn);
-            if (!ws) continue;
-            try {
-              ws.send(text);
-            } catch {
-              // closing already; its close event follows
-            }
-          }
-          break;
-        }
-        case "close": {
-          const ws = this.sockets.get(e.conn);
-          this.sockets.delete(e.conn);
+    this.runEffects ??= effectRunner({
+      // sockets
+      send: (e) => {
+        const text = JSON.stringify(e.frame); // once, for every receiver
+        for (const conn of e.to) {
+          const ws = this.sockets.get(conn);
+          if (!ws) continue;
           try {
-            ws?.close(e.code, e.reason);
-          } catch {}
-          break;
+            ws.send(text);
+          } catch {
+            // closing already; its close event follows
+          }
         }
-        case "attach": {
-          const ws = this.sockets.get(e.conn);
-          if (!ws) break;
-          const at = ws.deserializeAttachment() ?? {};
-          ws.serializeAttachment({
-            ...at,
-            conn: e.conn,
-            member: e.member,
-            role: e.role,
-            rev: e.rev ?? 1,
-            emotes: e.emotes === true,
-          });
-          break;
-        }
-        case "persist":
-          this.persist(e);
-          break;
-        case "push":
-          this.push(e);
-          break;
-        case "listing":
-          this.listing(e);
-          break;
-        case "lobby":
-          this.lobby(e);
-          break;
-        case "read-record":
-          // a player asked (a `record` frame, server 32): read it now, while players
-          // are on, and again after a read in flight
-          this.readRecord(this.code, { asked: true });
-          break;
-        case "alarm":
-          this.coreAlarm = e.at;
-          this.syncAlarm();
-          break;
-        case "wipe":
-          this.wipe();
-          break;
-        case "note": {
-          const { kind: _k, what, ...fields } = e;
-          say(this.env, what, { pitch: this.code, ...fields });
-          break;
-        }
-        default:
-          throw new Error(`unknown effect ${e.kind}`);
-      }
-    }
+      },
+      close: (e) => {
+        const ws = this.sockets.get(e.conn);
+        this.sockets.delete(e.conn);
+        try {
+          ws?.close(e.code, e.reason);
+        } catch {}
+      },
+      attach: (e) => {
+        const ws = this.sockets.get(e.conn);
+        if (!ws) return;
+        const at = ws.deserializeAttachment() ?? {};
+        ws.serializeAttachment({
+          ...at,
+          conn: e.conn,
+          member: e.member,
+          role: e.role,
+          rev: e.rev ?? 1,
+          emotes: e.emotes === true,
+        });
+      },
+      // storage
+      persist: (e) => this.persist(e),
+      wipe: () => this.wipe(),
+      // the alarm
+      alarm: (e) => {
+        this.coreAlarm = e.at;
+        this.syncAlarm();
+      },
+      // pushes and the lobby
+      push: (e) => this.push(e),
+      lobby: (e) => this.lobby(e),
+      listing: (e) => this.listing(e),
+      // a player asked (a `record` frame, server 32): read it now, while players are
+      // on, and again after a read in flight
+      "read-record": () => this.readRecord(this.code, { asked: true }),
+      // logs
+      note: (e) => {
+        const { kind: _k, what, ...fields } = e;
+        say(this.env, what, { pitch: this.code, ...fields });
+      },
+    });
+    this.runEffects(effects);
   }
 
   // One transaction. SQLite in a Durable Object is synchronous: the write is in place
