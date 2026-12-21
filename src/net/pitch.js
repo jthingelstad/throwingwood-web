@@ -4806,8 +4806,8 @@ export class Pitch {
   onCast(e) {
     const d = e.d;
     if (!d || typeof d !== "object") return;
-    // only aim is drawn; a `shout` (the retired Holler, still relayed between older
-    // apps) and anything else is dropped (docs/EMOTES.md "No more Holler")
+    // only aim is drawn; anything else is dropped (a `shout`, the retired Holler, the
+    // pitch drops before it reaches here: docs/EMOTES.md "No more Holler")
     if (d.t === "aim" && this.mode === "match") this.aimIn.push(e, Date.now());
   }
 

@@ -329,15 +329,16 @@ browserTest("two browsers on opposite teams play the same throws", async () => {
     );
     assert.equal(await p.locator("[data-test=moment-row]").isVisible(), false);
   }
-  // a holler cast by an older app (the pitch still relays them) is never drawn, on
-  // the list or not. The host counts the hollers that reach it, so nothing drawn
-  // means none shown, not none sent.
+  // a holler cast by an older app is dropped by the pitch (Worker 46, PROTOCOL.md
+  // section 5 "Shouts are dropped") and never drawn here. The guest's casts reach the
+  // host in order, so once a mark cast after the shouts has arrived, none of the shouts
+  // will: the host counts both.
   await host.evaluate(() => {
     const p = window.__kubb.pitch;
-    window.__shouts = 0;
+    window.__casts = { shout: 0, mark: 0 };
     const on = p.onCast.bind(p);
     p.onCast = (e) => {
-      if (e.d?.t === "shout") window.__shouts++;
+      if (e.d?.t in window.__casts) window.__casts[e.d.t]++;
       return on(e);
     };
   });
@@ -346,9 +347,10 @@ browserTest("two browsers on opposite teams play the same throws", async () => {
     room.cast({ t: "shout", w: "TOK!" }, true);
     room.cast({ t: "shout", e: "🎉" }, true);
     room.cast({ t: "shout", w: "ANYTHING I LIKE" }, true);
+    room.cast({ t: "mark" }, true);
   });
-  await waitFor(host, () => window.__shouts >= 3);
-  await host.waitForTimeout(400);
+  await waitFor(host, () => window.__casts.mark === 1);
+  assert.equal(await host.evaluate(() => window.__casts.shout), 0);
   for (const p of [host, guest, late]) {
     assert.equal(await p.locator("[class*=holler], .shout").count(), 0);
   }
