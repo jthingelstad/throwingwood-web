@@ -133,6 +133,7 @@ import {
   numberedEndAt,
   tune as raiseTune,
 } from "./raise-touch.js";
+import { ModeHost } from "./mode-host.js";
 import { Hud } from "./hud.js";
 import { FONT, TEAM } from "../render/palette.js";
 import {
@@ -333,6 +334,7 @@ export class Game {
     this.sound = sound;
     this.seat = seat;
     this.onAction = onAction;
+    this.modeHost = null; // a game mode's parts (useMode), null in Kubb
     this.cards = cards; // the card host (src/ui/cards.js), set by main
     this.mode = null; // "practice" | "match"
     // what the page's corner row holds (layout.js cornerRow):
@@ -575,6 +577,21 @@ export class Game {
     this.result = null;
     resetAutoRaise(this.autoRaise);
     this.enter(this.engine.view());
+  }
+
+  // Play in a game mode (docs/MODES.md): its module's place, parts and moments over this
+  // game, until useMode(null). Called before the match is made or adopted.
+  useMode(mod, opts = {}) {
+    this.modeHost?.destroy();
+    this.modeHost = mod
+      ? new ModeHost(this, mod, { root: this.ui, ...opts })
+      : null;
+  }
+
+  // The mode's own action, logged, hashed and sent like a throw. { ok, why? }.
+  actVariant(action) {
+    const at = this.stamp();
+    return this.applyOwn({ ...action, type: "variant", ...(at ? { at } : {}) });
   }
 
   setSeat(seat) {
@@ -1468,6 +1485,8 @@ export class Game {
       delete this.canvas.dataset.raiseLabel;
       this.canvas.setAttribute("aria-label", "The pitch");
     }
+    // a game mode's own question (src/game/mode-host.js asks it): no aim meanwhile
+    if (n.kind === "variant") this.phase = "wait";
     if (n.kind === "punish") {
       this.phase = "punish";
       this.punishAt = { ...n.cursor };
@@ -1482,6 +1501,7 @@ export class Game {
     }
     this.cards?.tick?.(this);
     this.showCard();
+    this.modeHost?.enter(n);
     this.onNeed?.(n, this);
     // a blind throw to go's reveal (or a commitment to send again): once what is
     // running now is done (a shared pitch checks each action's hash right after it is
@@ -1568,6 +1588,7 @@ export class Game {
   }
 
   destroy() {
+    this.useMode(null);
     this.finishJob();
     this.loop.destroy();
     this.endNeighbours();
@@ -1634,7 +1655,7 @@ export class Game {
     }
     // the pause holds the engine still: a zero dt would not (the session
     // reads it as a sixtieth), so the aim as it stands is drawn again
-    const paused = this.zenPause > 0 || this.frozen;
+    const paused = this.zenPause > 0 || this.frozen || !!this.modeHost?.holding;
     if (this.modal || !may || paused) this.cancelSwipe();
     if (!this.modal && may && !paused) {
       if (this.touchSamples.length) input.touch = this.touchSamples.splice(0);

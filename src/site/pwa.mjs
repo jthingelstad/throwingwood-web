@@ -75,6 +75,7 @@ export function pwaHead() {
 export function precacheFiles({ config, assets, dist = "dist" }) {
   const files = new Set([
     assets.main,
+    ...(assets.chunks ?? []),
     // the two stylesheets, tokens and all (tools/build.mjs buildStyles)
     assets.siteCss,
     assets.gameCss,

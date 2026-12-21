@@ -1,0 +1,28 @@
+/* ---------- a game mode over the pitch (docs/MODES.md) ----------
+   The layer holds the mode's own parts (its hud, moments, end and rules), each in a slot
+   that covers the screen and lets taps through to the pitch: a part's own controls take
+   them back with pointer-events: auto. A mode's look is its own stylesheet (`css` in its
+   module). Kubb's score plate is away where the module says so (`strip: false`). */
+.mode-layer,
+.mode-layer > div {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.mode-layer > .mode-moments {
+  z-index: 3;
+}
+.mode-layer > .mode-pick {
+  z-index: 2;
+  pointer-events: auto;
+  touch-action: none;
+}
+.mode-layer > .mode-end {
+  z-index: 4;
+}
+.mode-layer > .mode-how {
+  z-index: 5;
+}
+#ui[data-variant-strip="off"] .strip {
+  display: none;
+}

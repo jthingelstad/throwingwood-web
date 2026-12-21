@@ -1,0 +1,238 @@
+// The seam between the game and a mode's module (docs/MODES.md), with a made-up mode: no
+// mode is named here.
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { ModeHost } from "../../src/game/mode-host.js";
+import { hasMode, loadMode, modeIds, modesFor } from "../../src/modes/index.js";
+
+// Just enough of a page for the host's own elements.
+class El {
+  constructor(tag) {
+    this.tag = tag;
+    this.dataset = {};
+    this.children = [];
+    this.on = {};
+  }
+  setAttribute() {}
+  append(...c) {
+    for (const e of c) if (e instanceof El) e.parent = this;
+    this.children.push(...c);
+  }
+  prepend(...c) {
+    for (const e of c) if (e instanceof El) e.parent = this;
+    this.children.unshift(...c);
+  }
+  replaceChildren() {
+    this.children = [];
+  }
+  remove() {
+    const c = this.parent?.children;
+    c?.splice(c.indexOf(this), 1);
+  }
+  addEventListener(ev, fn) {
+    this.on[ev] = fn;
+  }
+}
+const kept = {};
+beforeEach(() => {
+  for (const k of [
+    "document",
+    "Node",
+    "addEventListener",
+    "removeEventListener",
+  ])
+    kept[k] = globalThis[k];
+  globalThis.document = { createElement: (t) => new El(t) };
+  globalThis.Node = El;
+  globalThis.addEventListener = () => {};
+  globalThis.removeEventListener = () => {};
+});
+afterEach(() => {
+  for (const [k, v] of Object.entries(kept))
+    if (v === undefined) delete globalThis[k];
+    else globalThis[k] = v;
+});
+
+const fakeGame = (more = {}) => ({
+  trail: { start: "s", actions: [] },
+  need: null,
+  modal: 0,
+  items: [],
+  looks: [],
+  canvas: { getBoundingClientRect: () => ({ left: 0, top: 0 }) },
+  useLook(l) {
+    this.looks.push(l);
+  },
+  mayAct: () => true,
+  mySide: () => "A",
+  sideLook: () => ({}),
+  actVariant: (a) => ({ ok: true, a }),
+  ...more,
+});
+const settle = () => new Promise((r) => setTimeout(r, 5));
+const take = (game, host, need) => {
+  game.need = need;
+  host.enter(need);
+};
+
+test("each action's events play once, in order, and the game stands still meanwhile", async () => {
+  const played = [];
+  const views = [];
+  let done;
+  const game = fakeGame();
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      hud: () => ({ update: (v) => views.push(v.n) }),
+      moments: () => ({
+        play: (e) => {
+          played.push(e.kind);
+          return new Promise((r) => (done = r));
+        },
+      }),
+    },
+    { root: new El("div") },
+  );
+  take(game, host, { kind: "throw", variant: { n: 0, events: [] } });
+  assert.equal(host.holding, false);
+  game.trail.actions.push({});
+  const need = {
+    kind: "throw",
+    variant: { n: 1, events: [{ kind: "a" }, { kind: "b" }] },
+  };
+  take(game, host, need);
+  assert.deepEqual(played, ["a"]);
+  assert.equal(host.holding, true);
+  assert.deepEqual(host.act({ act: "z" }), { ok: false, why: "wait" });
+  // the same view again (a new camera, a new seat) plays nothing and lets nothing go
+  take(game, host, need);
+  assert.equal(host.holding, true);
+  done();
+  await settle();
+  assert.deepEqual(played, ["a", "b"]);
+  done();
+  await settle();
+  assert.equal(host.holding, false);
+  assert.equal(host.act({ act: "z" }).ok, true);
+  assert.deepEqual(views, [0, 1, 1]);
+});
+
+test("a match opened part way does not play its last moment again", () => {
+  const played = [];
+  const game = fakeGame({ trail: { start: "s", actions: [{}, {}] } });
+  const host = new ModeHost(
+    game,
+    { id: "x", moments: () => ({ play: (e) => played.push(e.kind) }) },
+    { root: new El("div") },
+  );
+  take(game, host, { kind: "throw", variant: { events: [{ kind: "old" }] } });
+  assert.deepEqual(played, []);
+});
+
+test("the end comes after the last moment, once, and goes with a new game", async () => {
+  const log = [];
+  const game = fakeGame();
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      moments: () => ({ play: async () => log.push("moment") }),
+      end: () => ({
+        show: () => log.push("end"),
+        destroy: () => log.push("gone"),
+      }),
+    },
+    { root: new El("div") },
+  );
+  const over = { kind: "over", variant: { events: [{ kind: "final" }] } };
+  take(game, host, over);
+  await settle();
+  take(game, host, over);
+  await settle();
+  assert.deepEqual(log, ["moment", "end"]);
+  game.trail = { start: "t", actions: [] };
+  take(game, host, { kind: "throw", variant: { events: [] } });
+  await settle();
+  assert.deepEqual(log, ["moment", "end", "gone"]);
+});
+
+test("a part that throws does not stop the game", async () => {
+  const errors = [];
+  const game = fakeGame({ onError: (e) => errors.push(e.message) });
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      moments: () => ({
+        play: () => {
+          throw new Error("oops");
+        },
+      }),
+    },
+    { root: new El("div") },
+  );
+  take(game, host, { kind: "throw", variant: { events: [{ kind: "a" }] } });
+  await settle();
+  assert.deepEqual(errors, ["oops"]);
+  assert.equal(host.holding, false);
+});
+
+test("a pick answers the next tap that finds something, or null when it is given up", async () => {
+  const game = fakeGame({
+    items: [{ kind: "kubb", id: "k1" }],
+    pieceBox: () => ({ x: 100, y: 100, width: 10, height: 20 }),
+    ground: (x, y) => ({ x, y, z: 0 }),
+  });
+  const host = new ModeHost(game, { id: "x" }, { root: new El("div") });
+  const tap = (x, y) =>
+    host.layer.children[0].on.pointerup({ clientX: x, clientY: y });
+  const kubb = host.pick("kubb");
+  tap(300, 300); // nothing there: still picking
+  tap(105, 118);
+  assert.deepEqual(await kubb, { kubb: "k1" });
+  const point = host.pick("point");
+  tap(3, 4);
+  assert.deepEqual(await point, { x: 3, y: 4 });
+  const never = host.pick("point");
+  host.enter({ kind: "throw", variant: { events: [] } });
+  assert.equal(await never, null);
+});
+
+test("the place is the mode's while it is open, and the page is as it was after", () => {
+  const root = new El("div");
+  const game = fakeGame();
+  const look = { id: "somewhere" };
+  const host = new ModeHost(
+    game,
+    { id: "x", strip: false, css: ".a{}", place: () => look },
+    { root },
+  );
+  assert.equal(root.dataset.variant, "x");
+  host.showHow(); // no rules: nothing opens
+  assert.equal(game.modal, 0);
+  host.destroy();
+  assert.deepEqual(game.looks, [look, null]);
+  assert.deepEqual(root.dataset, {});
+  assert.equal(root.children.length, 0);
+});
+
+test("only an account's own modes, and only the ones this page carries", () => {
+  assert.deepEqual(modesFor(null), []);
+  assert.deepEqual(modesFor({}), []);
+  assert.deepEqual(modesFor({ modes: ["nope", modeIds()[1]] }), [modeIds()[1]]);
+  assert.equal(hasMode("constructor"), false);
+});
+
+test("each mode's module keeps to the seam", async () => {
+  await assert.rejects(loadMode("nope"));
+  for (const id of modeIds()) {
+    const mod = await loadMode(id);
+    assert.equal(mod.id, id);
+    assert.ok(mod.name);
+    for (const part of ["place", "hud", "moments", "end", "how", "fixtures"])
+      assert.ok(["undefined", "function"].includes(typeof mod[part]), part);
+    const { default: fixtures } = await mod.fixtures();
+    for (const s of fixtures.steps) assert.equal(s.view.id, id, s.label);
+  }
+});
