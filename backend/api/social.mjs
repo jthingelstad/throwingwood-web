@@ -327,6 +327,7 @@ export function variantAsked(req, { any = false } = {}) {
 // whether that read may be told of the row: always Kubb's, a mode's only when named
 export const variantShown = (row, asked) =>
   !row?.variant || asked === "any" || asked === row.variant;
+const MODE_SCENE = /^[a-z0-9-]{1,24}$/;
 const PIN = /^[0-9]{4}$/;
 
 // A Quick Pitch (Jamie, 2026-12-10: "lets officially call ephemeral pitches "Quick
@@ -753,15 +754,21 @@ export function createSocial({
     if (!none && !made && (quick || typeof msg.name !== "string"))
       fail("bad-name", "That is not a name the game makes.");
     let name = none || made ? null : msg.name;
-    // a game mode's pitch (API.md "Modes"): Invite only, and the mode brings its place,
-    // so the scene, which the lobby document needs, may be left out
+    // a game mode's pitch (API.md "Modes"): Invite only, on one of the mode's own
+    // scenes. Those are the engine's to know: here an id that is not one of Kubb's, or
+    // none for the mode's first
     const variant = msg.variant ?? null;
     if (variant !== null && !isVariant(variant))
       fail("bad-variant", "That is not a game mode.");
     if (variant !== null && quick)
       fail("bad-variant", "A game mode has no Quick Pitch.");
-    const scene = variant !== null ? (msg.scene ?? "day") : msg.scene;
-    if (!scenes.includes(scene)) fail("bad-scene", "That is not a scene.");
+    const scene = variant !== null ? (msg.scene ?? null) : msg.scene;
+    if (
+      variant === null
+        ? !scenes.includes(scene)
+        : scene !== null && (!MODE_SCENE.test(scene) || scenes.includes(scene))
+    )
+      fail("bad-scene", "That is not a scene.");
     let id = null;
     let mode = "invite";
     let point = null;

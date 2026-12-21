@@ -19,7 +19,7 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "655f32958deab6947e616f06f7a0b63447bf63d2dd5cc1d869534ad233693a0e",
+    "backend/api/API.md": "67469858ae1897dab864da2e50fe736095f11cce4445c3eebcbc7f90c973e34a",
     "backend/pitch-server/PROTOCOL.md": "f8ca7543ecea5116baa637b6264fabe3051166159247885eee497874f3660fe1",
     "contract/api-exchanges.json": "433d3e3234b10e1dd32cf1c100ccecc4ba948055dc627fb84f32ba9af17a31d0",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
