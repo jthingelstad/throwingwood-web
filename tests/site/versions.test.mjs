@@ -130,7 +130,7 @@ test("the App Store's version is the one set by hand, never the repository's", (
   assert.equal(ONLINE_NOTE, null);
   assert.ok(Object.isFrozen(IOS));
   // Apple TV 3.2.0 has been in the App Store since 2026-12-18 and plays online as the
-  // iPhone does, from 3.2.0; Vision Pro 2.0.0 is in the store and plays no online game yet
+  // iPhone does, from 3.2.0; Vision Pro 3.2.0 is in the store (2026-12-21) and plays no online game
   assert.deepEqual(
     { ...TVOS },
     {
@@ -142,7 +142,7 @@ test("the App Store's version is the one set by hand, never the repository's", (
   assert.deepEqual(
     { ...VISIONOS },
     {
-      appStore: "2.0.0",
+      appStore: "3.2.0",
       onlinePlay: null,
       supported: null,
     },

@@ -65,15 +65,16 @@ export const IOS = Object.freeze({
 // to these). appStore is null while the platform is not in the App Store; then both
 // floors are null too, so no build is sent to a store that lacks it. Apple released
 // Apple TV 2.0.0 on 2026-12-09 and 3.2.0 on 2026-12-18, so its appStore is "3.2.0"; its
-// onlinePlay is "3.2.0", as the iPhone's. Vision Pro 2.0.0 is in the App Store and plays no online game yet,
-// so its onlinePlay is null.
+// onlinePlay is "3.2.0", as the iPhone's. Apple released Vision Pro 2.0.0 on 2026-12-07 and
+// 3.2.0 on 2026-12-21, so its appStore is "3.2.0". It plays no online game, so its
+// onlinePlay is null. visionOS is frozen (Jamie, 2026-12-21): no later Vision Pro build.
 export const TVOS = Object.freeze({
   appStore: "3.2.0",
   onlinePlay: "3.2.0",
   supported: null,
 });
 export const VISIONOS = Object.freeze({
-  appStore: "2.0.0",
+  appStore: "3.2.0",
   onlinePlay: null,
   supported: null,
 });
