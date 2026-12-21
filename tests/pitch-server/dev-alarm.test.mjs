@@ -33,3 +33,19 @@ test("a nearer alarm replaces a long wait, and either can be cancelled", (t) => 
   clock.tick(LIMITS.idleMs);
   assert.deepEqual(ticks, ["near"]);
 });
+
+test("a timer one millisecond early still delivers the host handover at its deadline", (t) => {
+  const clock = t.mock.timers;
+  clock.enable({ apis: ["setTimeout"] });
+  let now = 100;
+  t.mock.method(Date, "now", () => now);
+  const at = now + LIMITS.hostGraceMs;
+  const ticks = [];
+  setPitchAlarm({}, at, () => ticks.push(now));
+  now = at - 1;
+  clock.tick(LIMITS.hostGraceMs);
+  assert.deepEqual(ticks, []);
+  now = at;
+  clock.tick(1);
+  assert.deepEqual(ticks, [at]);
+});

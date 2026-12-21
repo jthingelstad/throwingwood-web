@@ -113,11 +113,13 @@ export function setPitchAlarm(p, at, tick) {
   if (at == null) return;
   const max = 2 ** 31 - 1;
   function schedule() {
-    const remaining = at - Date.now();
-    p.timer =
-      remaining > max
-        ? setTimeout(schedule, max)
-        : setTimeout(tick, Math.max(0, remaining));
+    const delay = Math.min(max, Math.max(0, at - Date.now()));
+    p.timer = setTimeout(() => {
+      // Even a short timer can fire just before the wall-clock deadline.
+      // The core only emits a new alarm when the deadline changes.
+      if (Date.now() < at) schedule();
+      else tick();
+    }, delay);
   }
   schedule();
 }
