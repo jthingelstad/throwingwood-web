@@ -65,6 +65,7 @@ import {
   TransactWriteCommand,
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
+import { retryConflicts } from "./conflict-retry.mjs";
 
 // above every character a key here holds: a prefix's last possible key is the prefix
 // and this
@@ -303,32 +304,22 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
           ? { Delete: { ...base, Key } }
           : { Update: { ...base, Key, UpdateExpression: expression } };
       });
-      for (let attempt = 0; ; attempt++)
-        try {
+      try {
+        await retryConflicts(() => {
           for (const values of clocks) values[":now"] = seconds();
-          await client.send(new TransactWriteCommand({ TransactItems }));
-          return true;
-        } catch (error) {
-          if (
-            attempt < 4 &&
-            error.CancellationReasons?.some(
-              (r) => r.Code === "TransactionConflict",
-            )
-          ) {
-            await new Promise((resolve) =>
-              setTimeout(resolve, Math.random() * 25 * 2 ** attempt),
-            );
-            continue;
-          }
-          if (
-            lost(error) &&
-            error.CancellationReasons?.some(
-              (r) => r.Code === "ConditionalCheckFailed",
-            )
+          return client.send(new TransactWriteCommand({ TransactItems }));
+        });
+        return true;
+      } catch (error) {
+        if (
+          lost(error) &&
+          error.CancellationReasons?.some(
+            (r) => r.Code === "ConditionalCheckFailed",
           )
-            return false;
-          throw error;
-        }
+        )
+          return false;
+        throw error;
+      }
     },
     async get(pk, sk) {
       const { Item } = await client.send(
@@ -577,34 +568,36 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
     },
     async countOnce(mark, counter) {
       const live = { "#exp": "exp" };
-      const now = { ":now": seconds() };
       try {
-        await client.send(
-          new TransactWriteCommand({
-            TransactItems: [
-              {
-                Update: {
-                  TableName: table,
-                  Key: { pk: mark.pk, sk: mark.sk },
-                  UpdateExpression: "SET #f = :yes",
-                  ConditionExpression: `${LIVE} AND attribute_not_exists(#f)`,
-                  ExpressionAttributeNames: { ...live, "#f": mark.flag },
-                  ExpressionAttributeValues: { ...now, ":yes": true },
+        await retryConflicts(() => {
+          const now = { ":now": seconds() };
+          return client.send(
+            new TransactWriteCommand({
+              TransactItems: [
+                {
+                  Update: {
+                    TableName: table,
+                    Key: { pk: mark.pk, sk: mark.sk },
+                    UpdateExpression: "SET #f = :yes",
+                    ConditionExpression: `${LIVE} AND attribute_not_exists(#f)`,
+                    ExpressionAttributeNames: { ...live, "#f": mark.flag },
+                    ExpressionAttributeValues: { ...now, ":yes": true },
+                  },
                 },
-              },
-              {
-                Update: {
-                  TableName: table,
-                  Key: { pk: counter.pk, sk: counter.sk },
-                  UpdateExpression: "ADD #f :one",
-                  ConditionExpression: LIVE,
-                  ExpressionAttributeNames: { ...live, "#f": counter.field },
-                  ExpressionAttributeValues: { ...now, ":one": 1 },
+                {
+                  Update: {
+                    TableName: table,
+                    Key: { pk: counter.pk, sk: counter.sk },
+                    UpdateExpression: "ADD #f :one",
+                    ConditionExpression: LIVE,
+                    ExpressionAttributeNames: { ...live, "#f": counter.field },
+                    ExpressionAttributeValues: { ...now, ":one": 1 },
+                  },
                 },
-              },
-            ],
-          }),
-        );
+              ],
+            }),
+          );
+        });
         return true;
       } catch (error) {
         if (lost(error)) return false;
