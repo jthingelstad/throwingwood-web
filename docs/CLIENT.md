@@ -378,7 +378,8 @@ never waited on, and plays the other pitches' sounds that are due
 
 The action list and bindings live in the workstream's `INPUTS.md`. The web's tables are
 in `src/game/inputs.js`: `controls` for a controller and `keyRows` for the keyboard, one
-row an action with its `KeyboardEvent.code`s. Every key handler asks the table
+row an action with its `KeyboardEvent.code`s and `only`: `["web"]` for a part only the web
+has (INPUTS.md "Web keys"), else `null`. Every key handler asks the table
 (`keyIs` by the key's place, `keyNamed` by its name for a handler that reads `e.key`),
 `menuKeys` is built from it, and `contract/platforms.json` carries it for the Apple and
 Kotlin keyboard maps. `tests/game/inputs.test.mjs` holds each action to the keys INPUTS.md
