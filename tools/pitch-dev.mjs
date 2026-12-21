@@ -105,6 +105,23 @@ export const LOCAL_PUSH_KEY = "local-dev-pushes-only";
 export const LOCAL_CARD_KEY = "local-dev-cards-only";
 export const DEV_ORIGINS = ["http://localhost", "http://127.0.0.1"];
 
+// The idle alarm is 30 days away. Node reduces a delay above 2^31-1 ms
+// to 1 ms, so wait in chunks and keep only the current timer cancellable.
+export function setPitchAlarm(p, at, tick) {
+  clearTimeout(p.timer);
+  p.timer = null;
+  if (at == null) return;
+  const max = 2 ** 31 - 1;
+  function schedule() {
+    const remaining = at - Date.now();
+    p.timer =
+      remaining > max
+        ? setTimeout(schedule, max)
+        : setTimeout(tick, Math.max(0, remaining));
+  }
+  schedule();
+}
+
 export async function startPitchServer({
   port = 0,
   host = "127.0.0.1",
@@ -402,13 +419,7 @@ export async function startPitchServer({
           );
           break;
         case "alarm":
-          clearTimeout(p.timer);
-          p.timer = null;
-          if (e.at != null)
-            p.timer = setTimeout(
-              () => event(p, { type: "tick" }),
-              Math.max(0, e.at - Date.now()),
-            );
+          setPitchAlarm(p, e.at, () => event(p, { type: "tick" }));
           break;
         case "wipe":
           clearTimeout(p.timer);
