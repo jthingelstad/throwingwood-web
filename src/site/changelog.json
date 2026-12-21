@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "3.2.40",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": [
+      "The game runs on Kubb Engine 3.3.2. Matches, saves and replays from 3.3.0 play on unchanged."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "3.3.2",
+    "date": "2026-12-21",
+    "throws": "same",
+    "notes": [
+      "The physics is reorganised inside, with every throw landing exactly where it did before."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.39",
     "date": "2026-12-21",
     "engine": "3.3.0",

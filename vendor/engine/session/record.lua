@@ -125,6 +125,7 @@ function M.build(a)
 end
 
 local door = {}
+door.calls = M
 
 function door.call(name, arg)
 	local f = M[name]

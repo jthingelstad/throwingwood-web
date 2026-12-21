@@ -795,6 +795,7 @@ end
 
 -- kubbCall("neighbours.<name>", argJson): session/api routes here.
 local CALLS = { open = neighbours.open, advance = neighbours.advance, view = neighbours.view, close = neighbours.close }
+neighbours.calls = CALLS
 
 function neighbours.call(name, arg)
 	local f = CALLS[name]
