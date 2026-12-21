@@ -117,7 +117,7 @@ export class ShareBusy extends Error {
   name = "ShareBusy";
 }
 
-const ROUTES = {
+export const ROUTES = {
   "/push": "POST",
   "/report": "POST",
   "/game": "POST",

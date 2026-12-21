@@ -8,8 +8,8 @@
 // the function called with each of the sample arguments in SAMPLES below, and the text it
 // gave. A new function word without samples fails the write, so the contract never skips one.
 //
-//   node tools/contract.mjs write    writes contract/words.json
-//   node tools/contract.mjs check    fails when contract/words.json is not what write makes
+//   node tools/contract.mjs write    writes contract/words.json and contract/api-exchanges.json
+//   node tools/contract.mjs check    fails when either is not what write makes
 import fs from "node:fs";
 import { createHash } from "node:crypto";
 import { controls, menuKeys } from "../src/game/inputs.js";
@@ -31,6 +31,7 @@ import { aimTune } from "../src/net/aim.js";
 import { pitchTune } from "../src/net/pitch-client.js";
 import { emoteTune } from "../src/net/emotes.js";
 import { registerJsx } from "./jsx.mjs";
+import { recordExchanges } from "./api-exchanges.mjs";
 
 // The cards' words come from modules that load .jsx parts: Node loads those once the
 // hook is in (tools/jsx.mjs), so they are imported after it.
@@ -41,6 +42,10 @@ const { END_TEXT } = await import("../src/ui/end-card.js");
 
 const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const CONTRACT_FILE = path.join(here, "contract", "words.json");
+// the api's exchanges (tools/api-exchanges.mjs, contract/README.md "Api exchanges")
+export const EXCHANGES_FILE = path.join(here, "contract", "api-exchanges.json");
+export const exchanges = async () =>
+  JSON.stringify(await recordExchanges(), null, 2) + "\n";
 
 // The sample arguments for each function word, by its path. Placeholders such as "{host}"
 // stand for a name a client passes through unchanged; numbers pick plural forms.
@@ -331,6 +336,7 @@ export function manifest() {
         ),
         references: hashes("", [
           "backend/api/API.md",
+          "contract/api-exchanges.json",
           "backend/pitch-server/PROTOCOL.md",
           "tests/fixtures/social-contract.json",
           "tests/fixtures/pitch-transition.json",
@@ -348,26 +354,36 @@ export function manifest() {
 const mode = process.argv[2];
 if (import.meta.url === `file://${process.argv[1]}`) {
   const made = contract();
+  const recorded =
+    mode === "write" || mode === "check" ? await exchanges() : "";
   if (mode === "write") {
     fs.mkdirSync(path.dirname(CONTRACT_FILE), { recursive: true });
     fs.writeFileSync(CONTRACT_FILE, made);
+    // before the manifest, which hashes it
+    fs.writeFileSync(EXCHANGES_FILE, recorded);
     fs.writeFileSync(MANIFEST, manifest());
     console.log(`wrote ${path.relative(here, CONTRACT_FILE)}`);
+    console.log(`wrote ${path.relative(here, EXCHANGES_FILE)}`);
   } else if (mode === "check") {
     const kept = fs.existsSync(CONTRACT_FILE)
       ? fs.readFileSync(CONTRACT_FILE, "utf8")
       : "";
+    const keptExchanges = fs.existsSync(EXCHANGES_FILE)
+      ? fs.readFileSync(EXCHANGES_FILE, "utf8")
+      : "";
     if (
       kept !== made ||
+      keptExchanges !== recorded ||
       !fs.existsSync(MANIFEST) ||
       fs.readFileSync(MANIFEST, "utf8") !== manifest()
     ) {
       console.error(
-        "platform or words contract is stale: run node tools/contract.mjs write",
+        "platform, words or api exchanges contract is stale: run node tools/contract.mjs write",
       );
       process.exit(1);
     }
     console.log("contract/words.json matches the web's words");
+    console.log("contract/api-exchanges.json matches the api's answers");
   } else {
     console.error("usage: node tools/contract.mjs write|check");
     process.exit(2);

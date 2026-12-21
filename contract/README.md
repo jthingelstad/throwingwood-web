@@ -60,3 +60,30 @@ initial setup, next side and turn with the actions. Sync the file to the
 Apple pitch test fixtures and Kotlin desktop test resources. The workstream
 compares the copies. Transport tests exercise disconnect and watcher behavior
 separately from the shared engine checks.
+
+## Api exchanges
+
+`api-exchanges.json` holds a request and the api's answer for every route the api takes
+(`routes`, from `ROUTES` in `backend/api/core.mjs`, `ACCOUNT_ROUTES` in `accounts.mjs` and
+the templates `social.mjs` answers, a pitch code written `{code}` and a tag `{tag}`): at least
+one that succeeds for each, and the main refusals (signed out, a bad body, the route's own
+error codes such as `bad-pitch`, `expired` or `not-owner`).
+
+- **Made, never edited.** `node tools/contract.mjs write` makes it with the words, by running
+  the api's own handlers (`createApi`) in one process over the in-memory stores, every outside
+  service a stub (mail, the bot check, the newsletter, Steam, Apple, the reel function). One
+  made-up world plays one story in order: made-up players at `@example.test`, names the game
+  makes, made-up pitch codes, a fixed clock moved on by hand and every random draw from one
+  seeded stream, so the file is the same bytes on every run (`tools/api-exchanges.mjs`).
+- **How a client reads it.** It vendors the file at a web commit, as it vendors `words.json`.
+  For each exchange it sends nothing: it decodes `response.body` with its own model for
+  `route` and checks `status`. `request` is exactly what a client sends (method, path, query,
+  the headers that matter, the body), with the cookie an earlier step set written in, so each
+  exchange stands alone; `response.headers` keeps only `set-cookie`, `retry-after`,
+  `location` and a `content-type` that is not JSON. An exchange the client has no model for
+  is listed in its test with the reason.
+- **What fails.** `tests/contract/api-exchanges.test.mjs` records the story again and fails
+  when an answer's status or shape (its keys and their types) moves from the file, naming the
+  exchange and where; when the file is stale; when a route has no answer that succeeds; or
+  when a route API.md names in its tables has no recording. A pull request that changes an
+  answer writes the file again in the same pull request.
