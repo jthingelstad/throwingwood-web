@@ -8,7 +8,6 @@ import {
   lastHit,
   lanesOf,
   manyLaneWords,
-  nextLanding,
   ordinal,
   placeOut,
   pressureWords,
@@ -58,10 +57,7 @@ test("the kubbs down are the pitch's own, not the splits run on across clears", 
   assert.equal(downNow({}), 0);
 });
 
-test("what lands on you next, and who you hit last", () => {
-  assert.deepEqual(nextLanding(view, "C", 5000), { n: 3, at: 5200, from: "B" });
-  assert.deepEqual(nextLanding(view, "C", 5300), { n: 1, at: 6100, from: "A" });
-  assert.equal(nextLanding(view, "C", 7000), null);
+test("who you hit last", () => {
   assert.equal(lastHit(view, "C").to, "A");
   assert.equal(lastHit(view, "B").to, "C");
   assert.equal(lastHit(view, "Z"), null);

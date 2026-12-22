@@ -6,8 +6,8 @@
 //                 x1                                 and the pressure ("x2 in 9 s", near it)
 //    [7 ●●○] [4 ●●○] [2 ●○○] ...                     the rivals, most trouble first, by number
 //    [ ▮▮▯▯▯ ♛    ●○○ ]                              yours: the five and the king, your cracks,
-//    [ 4|6|_|_|_   2 in 1.2 s ]                      your field (who sent each kubb), and what
-//                                                    lands in it next, or how full it is
+//    [ 4|6|_|_|_   Next throw: 2 land ]              your field (who sent each kubb), and what
+//    [             4 in the air       ]              your next baton brings, or how full it is
 //    You cracked Bot 4                               one short callout at a time
 //
 // Nothing here is over the throw. The name of the game is the engine's one field (many.name),
@@ -17,20 +17,21 @@ import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
 import { laneName } from "./race.js";
 import { countdown } from "./countdown.js";
+import { CRACK_SHOW } from "./race.js";
 import { pausedCard } from "./paused.js";
 import {
   Callouts,
   byTrouble,
   callouts,
+  comingWords,
   colourOf,
   danger,
-  crackComing,
   downNow,
   fieldOf,
   isIn,
   lastHit,
   manyLaneWords,
-  nextLanding,
+  nextBaton,
   ordinal,
   placeNow,
   pressureWords,
@@ -88,7 +89,7 @@ function pipsRow(cls, king = true) {
 }
 
 // Your field, a slot for each kubb it holds: a kubb in it in its sender's colour with the
-// sender's number, one on its way hollow, in the slot it will take.
+// sender's number, one your next baton brings hollow, in the slot it will take.
 function fieldRow() {
   const el = h("span.many-field", {
     "aria-hidden": "true",
@@ -98,11 +99,16 @@ function fieldRow() {
   let was = "";
   return {
     el,
-    set(view, lane, me) {
+    // `t`: when what is due is judged; `over`: the kubbs of a field cracking now
+    set(view, lane, me, t, over = null) {
       const { max } = fieldOf(view, lane);
       const kubbs = [
-        ...(lane?.field ?? []).map((k) => ({ from: k.from, in: true })),
-        ...waitingFrom(lane).map((from) => ({ from, in: false })),
+        ...(over ?? lane?.field ?? []).map((k) => ({ from: k.from, in: true })),
+        ...(over
+          ? []
+          : waitingFrom(lane)
+              .slice(0, nextBaton(view, lane, t).lands)
+              .map((from) => ({ from, in: false }))),
       ].slice(0, max);
       const key = `${max}|${kubbs.map((k) => k.from + (k.in ? 1 : 0)).join()}`;
       if (key === was) return;
@@ -149,7 +155,15 @@ export function makeManyHud(ctx, race) {
   const mineSaid = h("span.sp-sr");
   const minePips = pipsRow("many-mine-pips sp-track");
   const mineCracks = cracksRow("many-mine-cracks");
-  const coming = h("p.many-coming.sp-word", { "data-test": "many-coming" });
+  // what your next baton brings, and under it what else was sent
+  const comingLine = h("b");
+  const comingMore = h("small");
+  const coming = h(
+    "p.many-coming.sp-word",
+    { "data-test": "many-coming" },
+    comingLine,
+    comingMore,
+  );
   const gauge = fieldRow();
   const plate = h(
     "div.many-plate",
@@ -297,7 +311,6 @@ export function makeManyHud(ctx, race) {
     press.dataset.level = String(Math.min(4, v.many?.pressure ?? 1));
     pressNext.textContent = pw.next;
     const mine = v.lanes?.[race.side];
-    const next = nextLanding(v, race.side, t);
     // a rival whose kubbs are in the air at you flashes
     const at = new Set(
       (v.many?.attacks ?? [])
@@ -308,25 +321,44 @@ export function makeManyHud(ctx, race) {
       const on = at.has(L) ? "1" : "";
       if (r.li.dataset.atMe !== on) r.li.dataset.atMe = on;
     }
-    const inc = mine?.incoming ?? 0;
     const f = fieldOf(v, mine);
-    const crack = crackComing(v, mine, t);
-    let say;
-    if (mine?.out) say = "Out";
-    else if (inc > 0) {
-      const when = next ? `${((next.at - t) / 1000).toFixed(1)} s` : "next";
-      say = crack ? `Crack ${when}` : `${inc} ${next ? "in " : ""}${when}`;
-    } else say = f.n >= f.max ? "Full!" : `${f.n} of ${f.max}`;
-    if (coming.textContent !== say) coming.textContent = say;
-    coming.dataset.soon = crack || f.n >= f.max ? "1" : inc > 0 ? "0" : "";
-    plate.dataset.full = crack
+    const due = race.dueAt();
+    // your field cracking: over full as the kubbs land, then the crack, then what is left
+    const over = race.cracking(now);
+    const { crack, lands } = nextBaton(v, mine, due);
+    const words = comingWords(v, mine, due);
+    const line = mine?.out
+      ? "Out"
+      : over
+        ? over.stage
+          ? "Cracked!"
+          : "Too full!"
+        : words.line || (f.n >= f.max ? "Full!" : `${f.n} of ${f.max}`);
+    const more = over || mine?.out ? "" : words.more;
+    if (comingLine.textContent !== line) {
+      // (a phone held sideways has room for "Next" alone: style.css)
+      const [next, rest] = line.split(" throw:");
+      comingLine.replaceChildren(
+        ...(rest ? [next, h("span", " throw"), `:${rest}`] : [line]),
+      );
+    }
+    if (comingMore.textContent !== more) comingMore.textContent = more;
+    comingMore.hidden = !more;
+    const bad = !!over || crack;
+    coming.dataset.soon = bad || f.n >= f.max ? "1" : words.line ? "0" : "";
+    plate.dataset.full = bad
       ? "3"
       : f.n >= f.max
         ? "2"
         : f.n === f.max - 1
           ? "1"
           : "";
-    const d = String(danger(v, race.side, t));
+    gauge.set(v, mine, race.side, due, over?.field);
+    mineCracks.set(
+      over?.stage === 0 ? over.cracks : (mine?.cracks ?? 0),
+      v.many?.cracksOut ?? 3,
+    );
+    const d = String(danger(v, race.side, due));
     if (root.dataset.danger !== d) {
       root.dataset.danger = d;
       warn.textContent =
@@ -348,14 +380,12 @@ export function makeManyHud(ctx, race) {
     const mine = view.lanes?.[me];
     const of = view.many?.cracksOut ?? 3;
     minePips.set(mine);
-    mineCracks.set(mine?.cracks ?? 0, of);
     mineSaid.textContent = manyLaneWords("You", mine, of);
     plate.dataset.out = mine?.out ? "1" : "";
     const all = Object.keys(view.lanes ?? {}).length;
     const n = placeNow(view, me);
     place.textContent = n == null ? "" : ordinal(n);
     placeOf.textContent = `of ${all}`;
-    gauge.set(view, mine, me);
     // a crack of your own: felt too, where the device can (the callout names whose it was)
     if (
       was &&
@@ -373,7 +403,13 @@ export function makeManyHud(ctx, race) {
       r.li.dataset.hit = last?.to === L && isIn(lane) ? "1" : "";
       r.said.textContent = manyLaneWords(nameOf(L), lane, of);
     }
-    if (was !== view) calls.push(callouts(was, view, me), performance.now());
+    if (was !== view)
+      calls.push(
+        callouts(was, view, me).map((c) =>
+          c.crack && race.cracking() ? { ...c, after: CRACK_SHOW.cracks } : c,
+        ),
+        performance.now(),
+      );
     was = view;
     root.dataset.phase = view.phase;
     root.setAttribute("aria-label", `Speed Kubb, ${view.many?.name ?? ""}`);
