@@ -952,6 +952,43 @@ const listHome = async (s, who, variant = "baseball") =>
   ).json.games;
 
 both(
+  "a mode's match a side with nobody on it resigned is played, and not won",
+  async (s) => {
+    const { a, code, games } = await two(s);
+    const had = (await chipsOf(s, a)).balance;
+    const setup = (b) => ({
+      ...META,
+      setup: {
+        ...META.setup,
+        teams: { ...META.setup.teams, B: { players: b } },
+      },
+    });
+    const bot = { name: "Pro Bot", level: "pro", cpu: true };
+    const gaveUp = { ...OVER, how: "resigned" };
+    // the computer's side alone; then with a person on it, who may
+    for (const [n, players, won] of [
+      [1, [bot], null],
+      [2, [bot, { name: "Calm Cedar" }], true],
+    ]) {
+      const seats = { A: [a.id], B: players.map(() => null) };
+      const m = match(s, code, seats, { n, meta: setup(players) });
+      await m.start();
+      await m.act(1, gaveUp);
+      await m.keep();
+      assert.deepEqual(await s.verify(), ["ok"]);
+      const game = (await games(a)).find((g) => g.n === n);
+      assert.equal(game.won, won, `match ${n}`);
+      assert.equal(game.chips > 0, won === true, `match ${n}`);
+    }
+    const rows = await s.store.query(`acct#${a.id}`, "mode-game#");
+    const row = rows.find((r) => r.n === 1);
+    assert.deepEqual([row.checked, row.paid, row.facts], [true, 0, undefined]);
+    assert.ok((await chipsOf(s, a)).balance > had);
+  },
+  checking,
+);
+
+both(
   "a match from Home is kept once, checked and paid",
   async (s) => {
     const a = await s.signIn("a@example.com");

@@ -16,6 +16,7 @@ import {
   createChips,
   levelsHeld,
   chipsFields,
+  whoResigned,
   matchChips,
   nextMidnight,
   zoneOf,
@@ -583,10 +584,10 @@ test("export carries the balance and every payment", async () => {
   assert.equal(out.payments.length, 2);
 });
 
-test("a device match the bot resigned early: played only, the run held; later, the win", async () => {
+test("a match the other side resigned early: played only, the run held; later, the win", async () => {
   const s = setup();
   await s.play({ knocked: 5 }); // a club win: 20, the run 1
-  await s.play({ how: "resigned", turns: 3 });
+  await s.play({ how: "resigned", turns: 3, person: true, level: "club" });
   let mine = await s.chips.mine(ID);
   assert.equal(mine.recent[0].amount, 10);
   assert.equal(mine.streak, 1);
@@ -596,9 +597,65 @@ test("a device match the bot resigned early: played only, the run held; later, t
   assert.equal(row.rec.earlyResign, true);
   await s.play({ how: "resigned", turns: 4 });
   mine = await s.chips.mine(ID);
-  // 10 + 10 and the run's 5
-  assert.equal(mine.recent[0].amount, 25);
+  // 10 + 20 and the run's 5
+  assert.equal(mine.recent[0].amount, 35);
   assert.equal(mine.streak, 2);
+});
+
+test("who may resign: a side with nobody on it leaves a match played, and not won", async () => {
+  const s = setup();
+  await s.play({ knocked: 5 }); // a club win: 20, the run 1
+  const before = await s.chips.mine(ID);
+  const others = async () =>
+    (await s.store.query(`acct#${ID}`)).filter(
+      (r) => r.sk.startsWith("season#") || r.sk.startsWith("badge#"),
+    );
+  const counted = await others();
+  for (const turns of [2, 12])
+    assert.equal(await s.play({ how: "resigned", turns }), "kept");
+  // no pay, no payment listed, the run and the day as they were, no badge, no season
+  assert.deepEqual(await s.chips.mine(ID), before);
+  assert.deepEqual(await others(), counted);
+  // the matches are kept
+  const kept = (await s.store.query(`acct#${ID}`, "match#")).filter(
+    (r) => r.rec.how === "resigned",
+  );
+  assert.equal(kept.length, 2);
+  for (const r of kept)
+    assert.deepEqual(
+      [r.rec.result, r.rec.counts, r.paid],
+      [null, false, undefined],
+    );
+  // the next win goes on from the run
+  await s.play({ how: "king" });
+  assert.equal((await s.chips.mine(ID)).streak, 2);
+});
+
+test("whoResigned: only a win over a side with nobody on it", async () => {
+  const { samePay } = await import("../../backend/api/badges.mjs");
+  const rec = { side: "A", result: "won", opponent: "pro", standing: null };
+  const over = { winner: "A", how: "resigned", people: { A: 1, B: 0 } };
+  const out = whoResigned(over, { ...rec, king: true, earlyResign: true });
+  assert.deepEqual(out, {
+    ...rec,
+    result: null,
+    king: false,
+    counts: false,
+  });
+  assert.equal(matchChips(out, 3).parts.won, 0);
+  // paid at once and checked after agree
+  assert.equal(samePay(out, whoResigned(over, rec)), true);
+  assert.equal(samePay(rec, out), false);
+  for (const match of [
+    // a person on the side that resigned, with bots or without
+    { ...over, people: { A: 1, B: 1 } },
+    // the person's own side
+    { ...over, winner: "B" },
+    { ...over, how: "king" },
+    { ...over, winner: null },
+    null,
+  ])
+    assert.equal(whoResigned(match, rec), rec);
 });
 
 test("the fast pay and its check agree on an early resignation, or pay again", async () => {

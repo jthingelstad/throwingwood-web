@@ -1542,6 +1542,12 @@ every badge level an account holds is, those reached before it too (Jamie, 2026-
   turns, so the match's turn count stands in for it. `chipsFields` marks such a seat
   record `earlyResign: true` when it is kept, and the fast pay and its check compare it
   (`PAY_FIELDS`). Matches kept before 2026-12-18 are not paid again.
+- **A side with nobody on it that resigned.** The match was played, and nobody won it: it
+  stays in "Your games" with no winner (`won` null), pays nothing, leaves the run of wins
+  and the day's count alone, and counts toward no badge and no season. `whoResigned` keeps
+  its record with `result` null and `counts` false, on a device or a pitch; a mode's match
+  is kept `checked` with no `facts`. A person on the side, with bots or without, may
+  resign as always. Matches kept before 2026-12-21 stay as they were.
 - **The beta bonus** (Jamie, 2026-12-14: "I would like to give a 20% "bonus" chips for
   games that players play on the test flight or beta builds."). A match played on a
   TestFlight build of an app pays `betaPercent` (20) of its whole payment more, rounded up

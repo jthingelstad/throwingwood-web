@@ -35,6 +35,37 @@ const gameOf = (meta) =>
 const SIDES = ["A", "B"];
 const otherOf = (side) => (side === "A" ? "B" : "A");
 
+// The sides the computer plays whole, by a match's own options.
+const computerSides = (opts) => {
+  const cpu = [opts?.cpu ?? []].flat();
+  return SIDES.filter((side) => {
+    const players = opts?.teams?.[side]?.players;
+    return (
+      cpu.includes(side) ||
+      (Array.isArray(players) &&
+        players.length > 0 &&
+        players.every((p) => p?.cpu === true))
+    );
+  });
+};
+
+// Check who may resign: whether a kept pitch match ended because a side with nobody on it
+// resigned. It was played, and nobody won it (API.md "Chips").
+export function nobodyWon(data) {
+  try {
+    const r = typeof data === "string" ? JSON.parse(data) : data;
+    const { winner, how } = snapFacts(r.snap);
+    return (
+      how === "resigned" &&
+      computerSides(r.setup ?? JSON.parse(r.start).opts).includes(
+        otherOf(winner),
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 // What the row of a match from Home is read from: its start's own options. The mode, the
 // person's side, and when it started by the device's clock (which orders the list and
 // names the row, so a match sent twice is one). Null for anything but one side of people
@@ -45,16 +76,7 @@ export function homeStart(start) {
     opts = JSON.parse(start)?.opts;
   } catch {}
   if (!isObject(opts) || typeof opts.variant !== "string") return null;
-  const cpu = [opts.cpu ?? []].flat();
-  const bots = SIDES.filter((side) => {
-    const players = opts.teams?.[side]?.players;
-    return (
-      cpu.includes(side) ||
-      (Array.isArray(players) &&
-        players.length > 0 &&
-        players.every((p) => p?.cpu === true))
-    );
-  });
+  const bots = computerSides(opts);
   if (bots.length !== 1) return null;
   const s = isObject(opts.start) ? opts.start : {};
   const at =
@@ -181,6 +203,16 @@ export function createModeGames({ store, tags, now }) {
     for (const [id, on] of sides) {
       const row = await store.get(`acct#${id}`, sk);
       if (!row?.over || row.checked !== undefined) continue;
+      // played, and nobody won it: no facts for anything to count, and no pay
+      if (played && nobodyWon(item.data)) {
+        await store.edit(
+          row.pk,
+          sk,
+          { set: { checked: true, paid: 0, winner: null, how: null } },
+          { equals: { over: true }, missing: ["checked"] },
+        );
+        continue;
+      }
       const others = Object.entries(played?.seats ?? {})
         .filter(([side]) => side !== row.side)
         .map(([, seat]) => seat);

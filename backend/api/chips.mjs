@@ -130,6 +130,23 @@ export function chipsFields(match, rec, rules = RULES) {
   return { opponent, standing, ...(early ? { earlyResign: true } : {}) };
 }
 
+// Check who may resign: a match that ended because a side with nobody on it resigned was
+// played, and nobody won it. Its record says neither (`result` null, `counts` false), so
+// it pays nothing, leaves the run of wins alone, and no badge or season counts it.
+export function whoResigned(match, rec) {
+  const loser = { A: "B", B: "A" }[match?.winner];
+  if (match?.how !== "resigned" || !loser || !rec) return rec;
+  if (Number(match.people?.[loser] ?? 0) > 0) return rec;
+  const { earlyResign: _early, ...played } = rec;
+  return {
+    ...played,
+    result: null,
+    standing: null,
+    king: false,
+    counts: false,
+  };
+}
+
 // One match's chips for a seat record (pure): `streak` the wins in a row before it.
 // -> { amount, parts: { played, won, standing, streak, beta? }, streak } (the streak
 // after it). A seat played from a TestFlight build (`rec.beta`, API.md "Chips") adds
