@@ -41,6 +41,7 @@ import {
 } from "./delivery-plan.mjs";
 import { LambdaWebClient } from "@aws-sdk/client-lambda-web";
 import { bundleApi, bundleWebApi } from "./api-bundle.mjs";
+import { publishedAs } from "./published.mjs";
 import { checkApiHealth, deployWebApi } from "./web-api-deploy.mjs";
 import { deliveries as emoteDeliveries, refuseUnpublished } from "./emotes.mjs";
 import { bundlePages } from "./pages-bundle.mjs";
@@ -332,19 +333,23 @@ if (apiOnly) {
   );
 
   for (const host of ["throwingwood.com", "play.throwingwood.com"])
-    for (const key of lists) {
-      const response = await fetch("https://" + host + "/" + key, {
-        redirect: "error",
-        signal: AbortSignal.timeout(30000),
-      });
-      if (
-        !response.ok ||
-        !Buffer.from(await response.arrayBuffer()).equals(
-          await fs.readFile("dist/" + key),
-        )
-      )
-        throw Error("Catalog verification failed on " + host + "/" + key);
-    }
+    for (const key of lists)
+      await publishedAs(
+        `https://${host}/${key}`,
+        await fs.readFile("dist/" + key),
+        {
+          live: async (url) => {
+            const response = await fetch(url, {
+              redirect: "error",
+              signal: AbortSignal.timeout(30000),
+            });
+            return {
+              response,
+              bytes: Buffer.from(await response.arrayBuffer()),
+            };
+          },
+        },
+      );
   if (catalogOnly) {
     console.log(
       JSON.stringify({ catalog: revision.commit, uploaded, unchanged, api }),
@@ -362,7 +367,6 @@ if (apiOnly) {
           : `differs (${key}): npm run infra:apply -- site`;
     }
 
-    const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
     const live = async (route) => {
       const response = await fetch(new URL(route, config.productionUrl), {
         signal: AbortSignal.timeout(30000),
@@ -400,14 +404,11 @@ if (apiOnly) {
         ? [["/" + associationKey, associationKey]]
         : []),
     ]) {
-      const { response, bytes } = await live(route);
-      if (
-        !response.ok ||
-        sha(bytes) !== sha(await fs.readFile(path.join("dist", file)))
-      )
-        throw new Error(
-          `Published bytes differ: ${route} (${response.status})`,
-        );
+      const { response } = await publishedAs(
+        route,
+        await fs.readFile(path.join("dist", file)),
+        { live },
+      );
       if (
         file === associationKey &&
         (response.redirected ||
