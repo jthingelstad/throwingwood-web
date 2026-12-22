@@ -1466,7 +1466,10 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
 - **Live or waiting.** Only a badge marked `live` in the list is counted, told or exported; a
   group with none is not named. A badge goes live there, by data alone, once it can really be
   earned, and the games already kept count for it from the first count after that.
-- **When:** after a game's check, whose row takes the levels it brought (`badges`), and when
+- **When:** after a game's check, whose row takes the levels it brought (`badges`): those whose
+  place in the games' order is its own, and any new with this count whose place is a game that
+  has its `badges` already, as when an older game is checked last. Two counts at one moment
+  never leave the lower one: the one that finds the row changed counts again. And when
   the list is read, which is when a match of Kubb's counts. Badges that cannot be
   counted never hold up the check or its chips: it is tried three times, then
   an `error` line `mode badges` says so, the game's line keeps `badges` null, and the
@@ -2618,7 +2621,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
-| `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                               |
+| `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, told?, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                        |
 | `first#game#<id>`     | `paid`                                                 | `{ at }`: a match on one device, Kubb's or a game mode's, that has been paid for ("A device match"); it names no account                                                                                                                                                |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
