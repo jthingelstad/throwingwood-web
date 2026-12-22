@@ -105,10 +105,11 @@ export class ModeHost {
       // the minimap's box on the screen, CSS px ({ x, y, width, height }), or null
       minimap: () => game.L?.minimap ?? null,
       // a race against the computer held while the page is away, and let go: pause()
-      // says whether it paused (a shared pitch's never does)
+      // says whether it paused (a shared pitch's never does). The game itself holds one
+      // while the menu or a sheet is open (Game.raceHold)
       pause: () => game.racePause(),
       paused: () => game.racePausedAt != null,
-      resume: () => game.raceResume(),
+      resume: () => game.raceBack(),
       sound: game.sound,
       reduced: () => !!game.reducedMotion?.matches,
       openHow: () => host.showHow(),

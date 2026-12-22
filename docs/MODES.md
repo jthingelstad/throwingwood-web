@@ -105,6 +105,11 @@ of their time (engine 4.0.12): every `frame` of a race passes a slice (`Game.rac
 `aimFrame`), and the computer is never held back for a swing. The rest of the race after its
 player is out runs in slices too (`Game.raceRushOn`).
 
+A race against the computer stands still while the menu or a sheet covers it
+(`Game.raceHold`, by `game.modal`), a throw in the air with it, and goes on when the last one
+closes. One held because the page was away waits for Go on (`ctx.pause`, `ctx.resume`). A
+shared pitch's race never stops: its clock is the server's.
+
 The engine's computer may act in a mode before it throws, or answer the mode's question:
 an action with no throw, which the Game logs and shows like any other (`variantCpuTick`,
 `aimFrame`).
