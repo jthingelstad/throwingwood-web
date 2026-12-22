@@ -512,6 +512,12 @@ export class Pitch {
     return {};
   }
   matchSetup() {}
+  // A race's lanes, to ask that it is played in each lane's own order, and the pitch's
+  // answer (src/modes/lanes.js).
+  lanesFor() {
+    return null;
+  }
+  lanesAnswered() {}
 
   // PLAY SOMETHING ELSE: the host's, on a page whose account has game modes
   // (`env.others`, src/main.js), between matches; null when there is nothing to offer.
@@ -1460,9 +1466,10 @@ export class Pitch {
     // the host gets no `start` frame of its own (onStart): its faces are taken here
     this.takeFaces(header.match);
     this.newLog(n, hash, meta);
+    const lanes = this.lanesFor();
     let r = null;
     try {
-      r = await room.start({ doc: header, n, h: hash, snap, meta });
+      r = await room.start({ doc: header, n, h: hash, snap, meta, lanes });
     } catch (err) {
       this.note("start", err.code);
     }
@@ -1476,6 +1483,7 @@ export class Pitch {
       room.resync();
       return;
     }
+    if (lanes) this.lanesAnswered(n, r.lanes ?? null);
     // the host's own start is not entered from the pitch's news: counted here
     if (this.mode === "match" && this.local.n === n)
       this.countMatch({ n, fresh: true }, mm);
@@ -1675,11 +1683,7 @@ export class Pitch {
       return;
     }
     const engine = this.game.engine;
-    const limit = this.room.limits?.snapBytes ?? SNAPSHOT_BYTES;
-    const wireSnap =
-      engine.has?.("snapshotTransfer") && utf8.encode(snap).byteLength > limit
-        ? engine.snapshotTransfer(snap)
-        : snap;
+    const wireSnap = this.wireSnap(snap);
     const n = this.local.n;
     const seq = this.local.seq + 1;
     this.local.seq = seq;
@@ -1701,6 +1705,16 @@ export class Pitch {
     // a baton to go is kept until the pitch takes it: both sides release at once, so
     // the other's may take this seq first (onRefused)
     if (action?.type === "togo") this.togoSent = { n, seq, a: action };
+  }
+
+  // A snapshot as the pitch takes it: compact where whole it is too large.
+  wireSnap(snap) {
+    const engine = this.game.engine;
+    const limit = this.room.limits?.snapBytes ?? SNAPSHOT_BYTES;
+    return engine.has?.("snapshotTransfer") &&
+      utf8.encode(snap).byteLength > limit
+      ? engine.snapshotTransfer(snap)
+      : snap;
   }
 
   onOk({ seq, dup }) {
@@ -1906,13 +1920,13 @@ export class Pitch {
   }
 
   // The host started a match.
-  onStart({ doc, n, h, snap, meta }) {
+  onStart({ doc, n, h, snap, meta, lanes }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
     if (this.mode === "replay" || this.engineWait) {
       this.stale = true;
       return;
     }
-    this.newLog(n, h, meta);
+    this.newLog(n, h, meta, lanes && Object.keys(lanes));
     this.takeFaces(doc.match);
     // READY is for one game: off again as it starts
     if (this.room?.me?.ready) this.room.setMe({ ready: null });

@@ -1713,8 +1713,10 @@ export class Game {
       // a race's own throw goes out by RACE_SEND_MS after its release, whole if its
       // slices have not done it: the pitch takes a throw stamped within 2 s of its `t`
       // (the engine's race.ALLOWANCE), and a slow phone's slices took longer than that
+      // (one sent at its release, sendRace, has all the time it needs)
       const late =
         this.raceSlicedActs &&
+        !this.raceSlicedActs.sent &&
         performance.now() - this.raceSlicedActs.at > RACE_SEND_MS;
       if (this.quiet || late) this.engine.finish();
       else this.engine.advance();
@@ -1818,6 +1820,8 @@ export class Game {
           at: performance.now(),
           actions: out.actions,
           hashes: out.hashes ?? [],
+          // a race in its lanes' own order: gone already, with no hash to wait for
+          sent: this.sendRace?.(out.actions) === true,
         };
         this.startPlayback(null, may, out);
         return;
@@ -1914,14 +1918,14 @@ export class Game {
     const held = this.raceSlicedActs;
     this.raceSlicedActs = null;
     if (!held) return;
-    held.actions.forEach((a, i) =>
-      this.emit(
-        a,
+    held.actions.forEach((a, i) => {
+      const own =
         held.hashes[i] === false
           ? (full?.hash ?? null)
-          : held.hashes[i] || null,
-      ),
-    );
+          : held.hashes[i] || null;
+      if (held.sent) this.track(a, own);
+      else this.emit(a, own);
+    });
     this.raceSeen();
   }
 

@@ -3,7 +3,7 @@
 // document, the log, the checks and the reconnects are Kubb's as they are. What Kubb does
 // for a person's record (badges, counts, the device's own game log, replays, following) is
 // left out: none of it is a mode's.
-import { Pitch } from "../net/pitch.js";
+import { LanePitch } from "./lanes.js";
 import { PitchError, PITCH_CODE } from "../net/pitch-client.js";
 import { findingApi } from "../net/finding.js";
 import { joinTeam, lobbyOf } from "../net/lobby.js";
@@ -75,7 +75,7 @@ export function startModePitch(env) {
   return p;
 }
 
-export class ModePitch extends Pitch {
+export class ModePitch extends LanePitch {
   // env: Pitch's, and { mod, games() }
   constructor(env) {
     super({ ...env, badges: null });
@@ -83,6 +83,8 @@ export class ModePitch extends Pitch {
     this.welcomes = false;
     // the card says this account may play: worth waiting for
     this.cardWaitMs = 15000;
+    // a race's throw goes out at its release where the race is in its lanes' own order
+    this.game.sendRace = (actions) => this.sendRace(actions);
     this.game.useMode(env.mod, {
       actions: {
         ...(this.observe ? {} : { again: () => this.rematch(true) }),
@@ -198,7 +200,11 @@ export class ModePitch extends Pitch {
   }
 
   joinWith() {
-    return { variant: this.variant, renew: () => this.cardKeep?.renew() };
+    return {
+      variant: this.variant,
+      renew: () => this.cardKeep?.renew(),
+      lanes: true,
+    };
   }
 
   // A card in place of the page's game, for good.
@@ -249,6 +255,7 @@ export class ModePitch extends Pitch {
       this.stop({ title: T.closed, text: DOOR_WORDS.soon, test: "mode-soon" });
       return this.room.close();
     }
+    this.room.on("end", (e) => this.onEnd(e));
     clearTimeout(this.stuckTimer);
     this.closePinGate();
     if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");

@@ -95,6 +95,33 @@ test("each action a frame makes is sent with its own hash; a sliced throw's once
   assert.equal(g.sent.length, 2, "sent once");
 });
 
+test("in a race of lanes a sliced throw is sent at its release, and only kept once it is in", () => {
+  const own = { type: "throw", lane: "A", t: 900 };
+  const g = racing([
+    {
+      event: "release",
+      inFlight: true,
+      actions: [own],
+      hashes: [false],
+      need,
+    },
+  ]);
+  const out = [];
+  const kept = [];
+  g.sendRace = (actions) => (out.push(...actions), true);
+  g.track = (a, h) => kept.push([a, h]);
+  g.startPlayback = () => {};
+  g.onRelease = null;
+  g.aimFrame(1 / 60, 0);
+  assert.deepEqual(out, [own], "out as it left the hand");
+  assert.deepEqual(kept, []);
+  g.play = null;
+  g.raceSeen = () => {};
+  g.raceLanded({ hash: "h1" });
+  assert.deepEqual(kept, [[own, "h1"]]);
+  assert.deepEqual([out.length, g.sent.length], [1, 0], "sent once");
+});
+
 test("the computer waits through this lane's swing and flight, and goes in as it lands", () => {
   const told = [];
   const g = racing([]);
