@@ -146,6 +146,53 @@ test("a race's frames are given a slice while its own flight plays; a hidden tab
   ]);
 });
 
+// Done while it aims: by RESIGN, or by the crack that puts it out as other lanes throw.
+for (const how of ["resigns", "is put out"])
+  test(`a lane that ${how} while it aims lets the rest of the race run on fast`, () => {
+    const aiming = {
+      ...need,
+      variant: { phase: "race", computersOnly: false },
+    };
+    const done = {
+      ...need,
+      kind: "wait",
+      variant: { phase: "race", computersOnly: true },
+    };
+    let now = aiming;
+    const g = racing([]);
+    delete g.enter; // the Game's own
+    Object.assign(g, {
+      need: aiming,
+      raceGo: performance.now() - 5000,
+      applySideView: () => false,
+      adoptView() {},
+      showCard() {},
+      emit: (a) => g.sent.push(a.t),
+    });
+    g.engine.need = () => now;
+    g.engine.view = () => ({ need: now, lanes: {} });
+    g.engine.frame = () => {
+      now = done;
+      return { actions: [{ t: 1 }], hashes: ["h1"], need: now };
+    };
+    g.engine.apply = () => {
+      now = done;
+      return { ok: true, need: now };
+    };
+    let asked = 0;
+    g.engine.cpuPlay = () => (asked++, { steps: [], need: done });
+    // (the mode's host starts the rush as it shows the early end)
+    g.modeHost.enter = (n) => n.kind === "wait" && g.raceRush();
+    if (how === "resigns") {
+      g.engine.apply({ type: "resign", side: "A" });
+      g.enter(g.engine.view());
+    } else g.aimFrame(1 / 60, 0);
+    assert.equal(g.phase, "wait", "no aim is left to run");
+    assert.equal(g.raceRushing, true);
+    g.raceTick(1 / 60);
+    assert.equal(asked, 1, "the computers play on");
+  });
+
 test("the rush plays the computers on in slices, each action sent once with its hash", () => {
   const over = { kind: "over", variant: {} };
   const g = racing([]);

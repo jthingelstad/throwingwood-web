@@ -182,3 +182,29 @@ browserTest("How it plays has the rules of the game being played", async () => {
     await ctx.close();
   }
 });
+
+browserTest(
+  "resigned while aiming, the rest of the race runs out fast and REMATCH starts the next",
+  async () => {
+    const { ctx, page, errors } = await open(390, 844);
+    await page.evaluate(() => {
+      window.__first = window.__kubb.game.trail;
+    });
+    await page.click(".menu-btn");
+    await page.click("[data-test=menu-resign]");
+    const card = page.locator("[data-test=speed-end]");
+    await card.locator("h2", { hasText: "You're out" }).waitFor();
+    // asked for at once: it waits for the finished race to be sent, then goes
+    await page.click("[data-test=speed-rematch]");
+    await page.waitForFunction(
+      () => {
+        const g = window.__kubb.game;
+        return g.trail !== window.__first && g.need?.kind === "throw";
+      },
+      null,
+      { timeout: 90000 },
+    );
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  },
+);
