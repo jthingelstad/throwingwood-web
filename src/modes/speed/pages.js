@@ -5,13 +5,17 @@ import { endCard } from "../end-card.js";
 import { laneName } from "./race.js";
 import { endShade } from "./end-shade.js";
 import { keyNamed } from "../../game/inputs.js";
-import { VERDICT, tooCloseHead, watchVerdict } from "./verdict.js";
+import {
+  VERDICT,
+  tooCloseHead,
+  watchVerdict,
+  whenItStands,
+} from "./verdict.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
   WORDS,
   bestOf,
   clock,
-  dropBest,
   finish,
   finishes,
   keepBest,
@@ -123,8 +127,6 @@ export function end(ctx) {
       const me = view?.lanes?.[side] ?? {};
       const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf);
-      const before = keepBest(view?.game, me.time);
-      const isBest = me.time != null && (before == null || me.time < before);
 
       // the big number: your time; lost, the winner's, and how far you got under it
       const how = need?.over?.how ?? need?.how ?? null;
@@ -198,23 +200,25 @@ export function end(ctx) {
         ),
       );
 
-      // your best, once the race is known to stand: one too close to call is no best
+      // your best: a time counts for it once the race is known to stand
       const bestLine = h("p.sp-end-best");
-      const sayBest = (isBest, best) =>
+      const sayBest = () => {
+        const best = bestOf(view?.game);
+        bestLine.textContent = best != null ? `Your best ${finish(best)}` : "";
+      };
+      const keep = () => {
+        const before = keepBest(view?.game, me.time);
+        if (me.time == null || (before != null && me.time >= before))
+          return sayBest();
         bestLine.replaceChildren(
-          ...(isBest
-            ? [
-                h(
-                  "b.sp-new",
-                  before == null
-                    ? "Your first King Race time"
-                    : `New best, ${finish(before - me.time)} faster`,
-                ),
-              ]
-            : best != null
-              ? [`Your best ${finish(best)}`]
-              : []),
+          h(
+            "b.sp-new",
+            before == null
+              ? "Your first King Race time"
+              : `New best, ${finish(before - me.time)} faster`,
+          ),
         );
+      };
       const top = endHead();
       const paid = ctx.actions?.paid?.() || null;
       const card = endCard(
@@ -231,14 +235,11 @@ export function end(ctx) {
           h("div.sp-end-go", again, elsewhere, home, games),
         ],
       );
+      sayBest();
+      whenItStands(view, paid, keep);
       unwatch?.();
       unwatch = watchVerdict(view, paid, (state, row) => {
         top.say(card.el, state, head, () => tooCloseHead(view, row, side));
-        if (state === "stands") sayBest(isBest, bestOf(view?.game));
-        else if (state === "close") {
-          if (isBest) dropBest(view?.game, before);
-          sayBest(false, before);
-        }
       });
       root.replaceChildren(card.el);
       card.focus();
