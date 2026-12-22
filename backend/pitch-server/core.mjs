@@ -114,6 +114,11 @@ export const LIMITS = Object.freeze({
   // commits under 40 actions a minute, and a reconnect's backlog is one turn's worth.
   actsPerMinute: 120, // stored actions a minute, for the whole pitch ...
   actsBurst: 240, // ... after a burst of this many
+  // A race of lanes (PROTOCOL.md section 5b) has its own, apart from those: eight racers
+  // throwing every 3.6 s make about 135 a minute, before the computer's and the marks.
+  lanesMax: 16, // lanes a race may have
+  laneActsPerMinute: 360,
+  laneActsBurst: 480,
   startsPerHour: 30, // matches started an hour (one every two minutes) ...
   startsBurst: 10, // ... after a burst of this many
   // `record` frames (server 32: read the pitch record again, after the owner changed
@@ -607,6 +612,10 @@ function dispatch(cx, conn, c, msg, bytes) {
       return onStart(cx, conn, who, msg);
     case "act":
       return onAct(cx, conn, who, msg);
+    case "end":
+      // a mode's pitch's (server 54, section 5b); on Kubb's it is an unknown message
+      if (variantOf(cx.st)) return onEnd(cx, conn, who, msg);
+      throw new PitchError("bad-message", 'Unknown message "end".');
     case "cast":
       return onCast(cx, conn, c, who, msg, bytes);
     case "open":
@@ -750,6 +759,7 @@ function stateFrame(st, now, rev = REVISION) {
 
 const logEntry = (r) => {
   const e = { seq: r.seq, id: r.id, m: r.m, a: r.a, h: r.h, ts: r.ts };
+  if (r.lane !== undefined) Object.assign(e, laneOf(r));
   if (r.over) e.over = true;
   return e;
 };
@@ -765,6 +775,7 @@ function logPages(cx) {
     meta: M.meta,
     at: M.at,
     hosts: [...M.hosts],
+    ...(M.lanes ? { lanes: M.lanes } : {}),
   };
   const pages = [];
   let page = { start, acts: [] };
@@ -1590,6 +1601,14 @@ function onJoin(cx, conn, c, msg) {
       "already-joined",
       "This connection is already in the pitch as another member.",
     );
+  // A race of lanes under way (section 5b): a page that does not know the rule could not
+  // follow it. Said only to one that may be on this pitch (checkVariant, above).
+  if (lanesOpen(st.match) && msg.lanes !== 1)
+    throw new PitchError(
+      "update",
+      "This race needs the newest version of the game. Reload to join it.",
+      { rev: CARD_REVISION, why: "lanes" },
+    );
   let m = st.members.get(id);
   // Who may watch: an observer who is not a member yet watches only while a player is
   // connected, and is otherwise answered exactly as at a code nobody has used, so a
@@ -1789,6 +1808,10 @@ function onJoin(cx, conn, c, msg) {
   // sets it again.
   if (rev >= CARD_REVISION && msg.moves === 1) m.moves = true;
   else delete m.moves;
+  // It knows a race of lanes (server 54, section 5b), on a mode's pitch only. Every join
+  // sets it again.
+  if (rev >= CARD_REVISION && variantOf(st) && msg.lanes === 1) m.lanes = true;
+  else delete m.lanes;
   // One player, one place (3.0; PROTOCOL.md section 3b, "Your other device"): a player
   // whose card's account already has a member here that is away (the browser or iPad it
   // played on before) takes that member's place. The away one goes as if it gave up its
@@ -1931,7 +1954,7 @@ function onJoin(cx, conn, c, msg) {
     s: st.s,
     ts: now,
     members: membersView(st, rev),
-    limits: publicLimits(L),
+    limits: { ...publicLimits(L), ...(m.lanes ? { lanes: L.lanesMax } : {}) },
     v: st.doc.v,
     by: st.doc.by,
     match: matchView(st, msg.n ?? null, msg.seq ?? null),
@@ -2932,6 +2955,7 @@ function onStart(cx, conn, who, msg) {
       "too-big",
       `A match's meta is limited to ${L.metaBytes} bytes.`,
     );
+  const asked = readLanes(st, msg.lanes, L);
   if (msg.base !== st.doc.v) return refuseWrite(cx, conn, msg);
   // Refused as the message rate is (PROTOCOL.md section 9): the web takes it as a
   // start that did not land and stays in the lobby; the iPhone app says "The pitch did
@@ -2963,6 +2987,12 @@ function onStart(cx, conn, who, msg) {
     emotes: [], // the emotes kept with it (PROTOCOL.md section 5 "emote")
     watchers: {}, // everyone who watched it at some point (noteWatchers)
   };
+  // a race of lanes (section 5b), when everyone in it and here knows the rule
+  const lanes = asked && lanesKnown(st) ? asked : null;
+  if (lanes) {
+    st.match.lanes = lanes;
+    st.match.k = laneCounts(lanes, []);
+  }
   // each seat's account as the cards stood at the start (section 3b), for the pushes only
   st.match.accounts = seatAccounts(st);
   // what the api's badges need that the log does not say (backend/api/API.md "Badges"):
@@ -2985,6 +3015,7 @@ function onStart(cx, conn, who, msg) {
     h: msg.h,
     snap: msg.snap,
     meta,
+    ...(lanes ? { lanes } : {}),
     ...t,
   });
   send(cx, conn, {
@@ -2993,6 +3024,7 @@ function onStart(cx, conn, who, msg) {
     id: msg.id ?? null,
     v: st.doc.v,
     n,
+    ...(lanes ? { lanes } : {}),
     ...t,
   });
   queuePush(cx, `start:${n}`, "start", {
@@ -3126,15 +3158,81 @@ function keptCard(c) {
   );
 }
 
-function onAct(cx, conn, who, msg) {
-  const { st, now } = cx;
-  const L = st.opts.limits;
+// ---------- a race of lanes (PROTOCOL.md section 5b) ----------
+//
+// Everyone acts at once, each in a lane of their own, and what one lane does never waits
+// on another's. So the pitch puts a lane's action where it arrives and checks only that
+// lane's own count: none is refused because someone else's came first. What the pitch
+// put in order nobody has a snapshot of, so a lane's action carries no hash or snapshot
+// and the head has none until the race ends. It never asks which mode or game it is: the
+// `start` says which lanes there are and whose each is.
+
+const LANE_ID = /^[A-Za-z0-9]{1,8}$/;
+
+// `lanes` of a start, checked: { <lane>: <member id> | null for the computer's }, or null
+// for none. Read on a mode's pitch only: on Kubb's it is a field nobody reads.
+function readLanes(st, lanes, L) {
+  if (!variantOf(st) || lanes === undefined || lanes === null) return null;
+  const ok =
+    isObject(lanes) &&
+    Object.keys(lanes).length >= 1 &&
+    Object.keys(lanes).length <= L.lanesMax &&
+    Object.entries(lanes).every(
+      ([k, m]) =>
+        LANE_ID.test(k) &&
+        (m === null || (typeof m === "string" && MEMBER_ID.test(m))),
+    );
+  if (!ok)
+    throw new PitchError(
+      "bad-message",
+      "`lanes` must name each lane's member, or null for the computer's.",
+    );
+  return { ...lanes };
+}
+
+// Whether everyone who will be sent the race knows the rule: every member connected, to
+// play or to watch, and every person seated in it who is a member, away or not. One who
+// does not, and the race is played by the ordinary rule (section 5 `act`).
+function lanesKnown(st) {
+  const seated = matchPlayers(st);
+  for (const [id, m] of st.members)
+    if ((m.conn || seated?.has(id)) && !m.lanes) return false;
+  return true;
+}
+
+// Each lane's count of actions, from the match's log.
+function laneCounts(lanes, acts) {
+  const k = Object.fromEntries(Object.keys(lanes).map((x) => [x, 0]));
+  for (const r of acts) if (Object.hasOwn(k, r.lane)) k[r.lane] = r.k;
+  return k;
+}
+
+// A race of lanes whose head has no snapshot, or may lose the one it started with.
+const lanesOpen = (M) => Boolean(M?.lanes) && !(M.over && M.snap !== null);
+
+const headOf = (M) =>
+  M
+    ? {
+        n: M.n,
+        seq: M.seq,
+        h: M.h,
+        over: M.over,
+        ...(M.lanes ? { k: { ...M.k } } : {}),
+      }
+    : null;
+
+// What every `act` is held to, a lane's or not.
+function checkAct(who, msg, L) {
   if (who.m.role === "observer")
     throw new PitchError("observer", "Observers do not act.");
   if (typeof msg.id !== "string" || !ACT_ID.test(msg.id))
     throw new PitchError("bad-message", "`id` must be the action's own id.");
-  if (!Number.isSafeInteger(msg.n) || !Number.isSafeInteger(msg.seq))
-    throw new PitchError("bad-message", "`n` and `seq` must be integers.");
+  const place = msg.lane === undefined ? "seq" : "k";
+  if (!Number.isSafeInteger(msg.n) || !Number.isSafeInteger(msg[place]))
+    throw new PitchError(
+      "bad-message",
+      `\`n\` and \`${place}\` must be integers.`,
+    );
   if (!isObject(msg.a))
     throw new PitchError("bad-message", "`a` must be the action.");
   shallow(msg.a, "An action", L);
@@ -3143,6 +3241,18 @@ function onAct(cx, conn, who, msg) {
       "too-big",
       `An action is limited to ${L.actionBytes} bytes.`,
     );
+  if (msg.lane === undefined) checkHead(msg, L);
+  if (msg.over !== undefined && typeof msg.over !== "boolean")
+    throw new PitchError("bad-message", "`over` is true or absent.");
+  if (
+    msg.c !== undefined &&
+    (typeof msg.c !== "string" || !CLIENT_TAG.test(msg.c))
+  )
+    throw new PitchError("bad-message", "`c` must be a client tag.");
+}
+
+// The hash and snapshot after an action.
+function checkHead(msg, L) {
   if (!isHash(msg.h, L))
     throw new PitchError("bad-message", "`h` must be the hash after it.");
   if (typeof msg.snap !== "string" || !msg.snap)
@@ -3155,13 +3265,24 @@ function onAct(cx, conn, who, msg) {
       "too-big",
       `A snapshot is limited to ${L.snapBytes} bytes.`,
     );
-  if (msg.over !== undefined && typeof msg.over !== "boolean")
-    throw new PitchError("bad-message", "`over` is true or absent.");
-  if (
-    msg.c !== undefined &&
-    (typeof msg.c !== "string" || !CLIENT_TAG.test(msg.c))
-  )
-    throw new PitchError("bad-message", "`c` must be a client tag.");
+}
+
+// Whether `who` may act in the running match, or end it: a player of it, or the host
+// while it may stand in for someone.
+function mayAct(st, who) {
+  const players = matchPlayers(st);
+  return (
+    !players || players.has(who.id) || (who.id === st.host && standInOpen(st))
+  );
+}
+
+function onAct(cx, conn, who, msg) {
+  const { st, now } = cx;
+  const L = st.opts.limits;
+  // (`lane` is read on a mode's pitch only)
+  if (msg.lane !== undefined && !variantOf(st))
+    msg = { ...msg, lane: undefined };
+  checkAct(who, msg, L);
 
   const M = st.match;
   // Already stored: ack again with its stored place, whatever it claims now.
@@ -3174,12 +3295,13 @@ function onAct(cx, conn, who, msg) {
       id: r.id,
       n: M.n,
       seq: r.seq,
+      ...laneOf(r),
       s: r.s,
       ts: r.ts,
       dup: true,
     });
   }
-  const players = M ? matchPlayers(st) : null;
+  if (msg.lane !== undefined) return onLaneAct(cx, conn, who, msg);
   const why = !M
     ? "no-match"
     : msg.n !== M.n
@@ -3190,9 +3312,7 @@ function onAct(cx, conn, who, msg) {
           // for players who have gone, so a host who plays no side only while it may
           // stand in for someone: standInOpen), commits its actions; whose turn it is
           // stays the engine's, on the clients, from the relayed `m`
-          players &&
-            !players.has(who.id) &&
-            !(who.id === st.host && standInOpen(st))
+          !mayAct(st, who)
           ? "sender"
           : msg.seq !== M.seq + 1
             ? "seq"
@@ -3210,8 +3330,14 @@ function onAct(cx, conn, who, msg) {
       n: msg.n,
       seq: msg.seq,
       why,
-      head: M ? { n: M.n, seq: M.seq, h: M.h, over: M.over } : null,
+      head: headOf(M),
     });
+  // the one action of a race of lanes that is no lane's is its last
+  if (M.lanes && msg.over !== true)
+    throw new PitchError(
+      "bad-message",
+      "In a race an action names its lane, or ends the race.",
+    );
 
   const t = stamp(cx);
   const r = {
@@ -3249,31 +3375,188 @@ function onAct(cx, conn, who, msg) {
     seq: r.seq,
     ...t,
   });
+  pushAct(cx, r);
+  if (r.over) pushKeep(cx);
+}
+
+function pushAct(cx, r) {
+  const M = cx.st.match;
   queuePush(cx, `act:${M.n}:${r.seq}`, "act", {
-    pitch: st.code,
+    pitch: cx.st.code,
     n: M.n,
     ...r,
-    snap: msg.snap,
+    snap: M.snap,
   });
-  if (r.over) {
-    const keep = keptReplay(st, now);
-    const bytes = replayBytes(keep);
-    if (bytes <= L.keepBytes) {
-      // the tally of emotes between games rides it, and is cleared as it goes in the
-      // outbox (a keep is never held back by the push budget)
-      const tally = takeTally(cx);
-      queuePush(cx, `keep:${M.n}`, "keep", tally ? { ...keep, tally } : keep);
-    } else {
-      // not pushed: its emotes are counted in the tally instead
-      foldEmotes(cx);
-      cx.notes.push({
-        what: "keep-too-long",
-        n: M.n,
-        acts: M.acts.length,
-        bytes,
-      });
-    }
+}
+
+// A finished match's kept replay, pushed.
+function pushKeep(cx) {
+  const { st, now } = cx;
+  const M = st.match;
+  const L = st.opts.limits;
+  const keep = keptReplay(st, now);
+  const bytes = replayBytes(keep);
+  if (bytes <= L.keepBytes) {
+    // the tally of emotes between games rides it, and is cleared as it goes in the
+    // outbox (a keep is never held back by the push budget)
+    const tally = takeTally(cx);
+    queuePush(cx, `keep:${M.n}`, "keep", tally ? { ...keep, tally } : keep);
+  } else {
+    // not pushed: its emotes are counted in the tally instead
+    foldEmotes(cx);
+    cx.notes.push({
+      what: "keep-too-long",
+      n: M.n,
+      acts: M.acts.length,
+      bytes,
+    });
   }
+}
+
+const laneOf = (r) => (r.lane === undefined ? {} : { lane: r.lane, k: r.k });
+
+// A lane's action (section 5b): stored where it arrives. Its lane is its member's alone,
+// a computer's the host's (the engine's own rule for a race), so nobody uses up the count
+// of a lane that is not theirs.
+function onLaneAct(cx, conn, who, msg) {
+  const { st, now } = cx;
+  const L = st.opts.limits;
+  const M = st.match;
+  const { lane } = msg;
+  if (typeof lane !== "string")
+    throw new PitchError("bad-message", "`lane` must be a lane's name.");
+  const owner =
+    M?.lanes && Object.hasOwn(M.lanes, lane) ? M.lanes[lane] : undefined;
+  const why = !M
+    ? "no-match"
+    : msg.n !== M.n
+      ? "match"
+      : M.over
+        ? "over"
+        : !M.lanes
+          ? "seq" // played by the ordinary rule: the page takes the pitch's state
+          : who.id !== (owner === null ? st.host : owner)
+            ? "sender"
+            : msg.k !== M.k[lane] + 1
+              ? "lane"
+              : M.acts.length >= L.actsMax ||
+                  !spend(
+                    st,
+                    "laneActs",
+                    L.laneActsPerMinute / 60,
+                    L.laneActsBurst,
+                    now,
+                  )
+                ? "full"
+                : null;
+  if (why)
+    return send(cx, conn, {
+      t: "refused",
+      id: msg.id,
+      n: msg.n,
+      lane,
+      k: msg.k,
+      why,
+      head: headOf(M),
+    });
+
+  const t = stamp(cx);
+  const r = {
+    id: msg.id,
+    seq: M.seq + 1,
+    m: who.id,
+    lane,
+    k: msg.k,
+    a: msg.a,
+    s: t.s,
+    ts: t.ts,
+    over: false,
+  };
+  if (msg.c) r.c = msg.c;
+  M.ids.set(r.id, M.acts.length);
+  M.acts.push(r);
+  noteWatchers(cx);
+  M.seq = r.seq;
+  M.k[lane] = r.k;
+  M.h = null;
+  M.snap = null;
+  cx.dirty.head = true;
+  cx.acts.push({ n: M.n, ...r });
+  send(cx, joinedConns(st, { except: conn }), relayAct(M.n, r));
+  send(cx, conn, {
+    t: "ok",
+    re: "act",
+    id: r.id,
+    n: M.n,
+    seq: r.seq,
+    ...laneOf(r),
+    ...t,
+  });
+}
+
+// The race of lanes is over and no action said so (every lane is done): a racer who has
+// every action up to `seq`, the last there is, gives the hash and snapshot after it.
+function onEnd(cx, conn, who, msg) {
+  const { st } = cx;
+  const L = st.opts.limits;
+  if (who.m.role === "observer")
+    throw new PitchError("observer", "Observers do not act.");
+  if (typeof msg.id !== "string" || !ACT_ID.test(msg.id))
+    throw new PitchError("bad-message", "`id` must be the message's own id.");
+  if (!Number.isSafeInteger(msg.n) || !Number.isSafeInteger(msg.seq))
+    throw new PitchError("bad-message", "`n` and `seq` must be integers.");
+  checkHead(msg, L);
+  const M = st.match;
+  // two racers see the end at once: the second is told it is so, when theirs is the same
+  const again =
+    M?.lanes && M.over && msg.n === M.n && msg.seq === M.seq && msg.h === M.h;
+  const why = again
+    ? null
+    : !M
+      ? "no-match"
+      : msg.n !== M.n || !M.lanes
+        ? "match"
+        : M.over
+          ? "over"
+          : !mayAct(st, who)
+            ? "sender"
+            : msg.seq !== M.seq || !M.acts.length
+              ? "seq"
+              : null;
+  if (why)
+    return send(cx, conn, {
+      t: "refused",
+      re: "end",
+      id: msg.id,
+      n: msg.n,
+      seq: msg.seq,
+      why,
+      head: headOf(M),
+    });
+  const ok = { t: "ok", re: "end", id: msg.id, n: M.n, seq: M.seq };
+  if (again) return send(cx, conn, { ...ok, dup: true });
+  // the race's last action is the one that ended it, as in every other match's log
+  const r = M.acts.at(-1);
+  r.h = msg.h;
+  r.over = true;
+  M.h = msg.h;
+  M.snap = msg.snap;
+  M.over = true;
+  readAfterMatch(cx);
+  cx.dirty.head = true;
+  cx.acts.push({ n: M.n, ...r }); // written again in its place
+  const t = stamp(cx);
+  send(cx, joinedConns(st, { except: conn }), {
+    t: "end",
+    m: who.id,
+    n: M.n,
+    seq: M.seq,
+    h: M.h,
+    ...t,
+  });
+  send(cx, conn, { ...ok, ...t });
+  pushAct(cx, r);
+  pushKeep(cx);
 }
 
 // ---------- pushes to AWS, through an outbox ----------
@@ -3955,7 +4238,8 @@ function finish(cx) {
 //                                                key: the member's key
 //   match    { n, meta, h0, at, snap0, hosts }       the current match's start
 //   head     { n, seq, h, snap, over }               where it stands
-//   act      { n, seq, id, m, a, h, s, ts, over, c? }  one per committed action
+//   act      { n, seq, id, m, a, h, s, ts, over, c? }  one per committed action (a
+//                                                lane's: `lane` and `k`, and no `h`)
 //   outbox   { k, topic, body }                   one per push until `pushed` or `dropped`
 //                                                (unbox: [k]), or pushed out by outboxMax
 
@@ -3996,6 +4280,7 @@ const membersRecord = (st) =>
     ...(m.card ? { card: m.card } : {}),
     ...(m.c ? { c: m.c } : {}),
     ...(m.moves ? { moves: true } : {}),
+    ...(m.lanes ? { lanes: true } : {}),
   }));
 
 function matchRecord(m) {
@@ -4006,6 +4291,7 @@ function matchRecord(m) {
     at: m.at,
     snap0: m.snap0 ?? null,
     hosts: m.hosts,
+    ...(m.lanes ? { lanes: m.lanes } : {}),
     ...(m.accounts ? { accounts: m.accounts } : {}),
     ...(m.badge ? { badge: m.badge } : {}),
     ...(m.watchers && Object.keys(m.watchers).length
@@ -4089,6 +4375,9 @@ function readMatch(stored) {
     acts,
     ids: new Map(acts.map((r, i) => [r.id, i])),
     snap0: match.snap0 ?? null,
+    ...(isObject(match.lanes)
+      ? { lanes: match.lanes, k: laneCounts(match.lanes, acts) }
+      : {}),
     hosts: Array.isArray(match.hosts)
       ? match.hosts
       : [stored.pitch.host].filter(Boolean),
@@ -4236,6 +4525,7 @@ export function rebuildPitch({
       ...(keptCard(r.card) ? { card: r.card } : {}),
       ...(typeof r.c === "string" && CLIENT_TAG.test(r.c) ? { c: r.c } : {}),
       ...(r.moves === true ? { moves: true } : {}),
+      ...(r.lanes === true ? { lanes: true } : {}),
     });
     if (r.on) wasOn.push(r.id);
     else wasOff.add(r.id);

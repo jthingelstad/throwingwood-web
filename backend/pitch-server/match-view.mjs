@@ -11,6 +11,10 @@ export const relayAct = (n, r) => {
     a: r.a,
     h: r.h,
   };
+  if (r.lane !== undefined) {
+    f.lane = r.lane;
+    f.k = r.k;
+  }
   if (r.over) f.over = true;
   return f;
 };
@@ -22,7 +26,14 @@ export const relayAct = (n, r) => {
 export function matchView(st, n, seq, forceFull = false) {
   const M = st.match;
   if (!M) return null;
-  const head = { n: M.n, seq: M.seq, h: M.h, over: M.over };
+  const head = {
+    n: M.n,
+    seq: M.seq,
+    h: M.h,
+    over: M.over,
+    // a race of lanes: whose each is, and how many actions each has
+    ...(M.lanes ? { lanes: M.lanes, k: { ...M.k } } : {}),
+  };
   if (
     !forceFull &&
     n === M.n &&
