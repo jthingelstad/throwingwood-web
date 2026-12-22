@@ -540,6 +540,10 @@
 .pw.low .pw-call {
   top: 30%;
 }
+/* under the last throw's verdict: its two rows of chips end at 262 px on a shared pitch */
+.pw.tall .pw-call {
+  top: max(27%, 268px);
+}
 @media (prefers-reduced-motion: reduce) {
   .pw * {
     animation-duration: 0.01s !important;
