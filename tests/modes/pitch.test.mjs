@@ -102,3 +102,59 @@ test("a card asked for is fetched and the pitch joined again; an account without
   );
   assert.equal(c.status, "closed");
 });
+
+// A game begun under rules the mode has changed since (a deploy, then a reload).
+function changedPitch({ host, was = 1, now = 2, why = "rebuild" } = {}) {
+  const p = Object.create(ModePitch.prototype);
+  const said = [];
+  Object.assign(p, {
+    variant: "one",
+    mode: "match",
+    mod: {
+      name: "One Kubb",
+      changed: { title: "New rules, new game", text: "Solo words." },
+    },
+    meta: { setup: { variant: "one", variantRev: was } },
+    game: { engine: { call: () => ({ modes: [{ id: "one", rev: now }] }) } },
+    room: { host: "ada", isHost: () => host },
+    outOfStep: { why },
+    cards: { notice: (n) => (said.push(n), () => said.push("closed")) },
+    nameOf: (id) => ({ ada: "Ada Birch" })[id],
+    rematch: () => said.push("rematch"),
+    home() {},
+  });
+  return { p, said };
+}
+
+test("a game the mode's new rules cannot play: the host starts a new one here, the other may too", () => {
+  const host = changedPitch({ host: true });
+  assert.equal(host.p.changedRules(), true);
+  host.p.showOutOfStep();
+  const [card] = host.said;
+  assert.equal(card.test, "mode-changed");
+  assert.equal(card.title, "New rules, new game");
+  assert.match(card.text, /One Kubb's rules changed/);
+  assert.match(card.text, /you both stay on this pitch/);
+  assert.deepEqual(
+    card.actions.map((a) => a[0]),
+    ["NEW GAME", "HOME"],
+  );
+  card.actions[0][1]();
+  assert.deepEqual(host.said.slice(1), ["closed", "rematch"]);
+
+  const guest = changedPitch({ host: false });
+  guest.p.showOutOfStep();
+  const [g] = guest.said;
+  assert.match(g.text, /Ada Birch can start a new one here/);
+  assert.deepEqual(
+    g.actions.map((a) => a[0]),
+    ["WAIT", "NEW GAME", "HOME"],
+  );
+});
+
+test("the same rules out of step is Kubb's card, not the mode's", () => {
+  const { p } = changedPitch({ host: true, was: 2, now: 2 });
+  assert.equal(p.changedRules(), false);
+  const { p: none } = changedPitch({ host: true, was: null });
+  assert.equal(none.changedRules(), false);
+});

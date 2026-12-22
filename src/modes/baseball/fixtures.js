@@ -1,8 +1,10 @@
 // Baseball Kubb's views as the engine gives them (docs/MODES.md "The development page"):
 // what /modes-dev/ steps through and tests/modes reads. Never loaded by the game. In them
-// A is home. The view after a half is already the next half's.
+// A is home. The view after a half is already the next half's. Six innings, Andy
+// Terveer's rules.
+const INNINGS = 6;
 const line = (innings, K = 0, LS = 0) => ({
-  innings: Array.from({ length: 9 }, (_, i) => innings[i] ?? null),
+  innings: Array.from({ length: INNINGS }, (_, i) => innings[i] ?? null),
   R: innings.reduce((n, r) => n + (r ?? 0), 0),
   K,
   LS,
@@ -17,8 +19,9 @@ const box = (batons, hits, runs, kings, strikeouts, left) => ({
 });
 const base = {
   id: "baseball",
-  rev: 1,
+  rev: 2,
   name: "Baseball Kubb",
+  innings: INNINGS,
   phase: "play",
   away: "B",
   inning: 1,
@@ -39,22 +42,22 @@ const mid = {
 };
 const late = {
   ...base,
-  inning: 9,
+  inning: 6,
   half: "bottom",
   unlimited: true,
   line: {
-    A: line([1, 2, 0, 4, 2, 2, 0, 0, 0], 1, 1),
-    B: line([0, 4, 1, 1, 1, 2, 0, 0, 3], 1, 0),
+    A: line([1, 2, 0, 4, 2, 0], 1, 1),
+    B: line([0, 4, 1, 1, 1, 3], 1, 0),
   },
-  box: { A: box(46, 28, 11, 1, 3, 1), B: box(52, 32, 12, 1, 4, 0) },
+  box: { A: box(31, 19, 9, 1, 2, 1), B: box(35, 22, 10, 1, 3, 0) },
 };
 const tied = {
   ...late,
   phase: "throwoff",
   unlimited: false,
   batonsLeft: 1,
-  line: { ...late.line, A: line([1, 2, 0, 4, 2, 2, 0, 0, 1], 1, 1) },
-  box: { ...late.box, A: box(49, 30, 12, 1, 3, 1) },
+  line: { ...late.line, A: line([1, 2, 0, 4, 2, 1], 1, 1) },
+  box: { ...late.box, A: box(34, 21, 10, 1, 2, 1) },
   throwoff: { round: 1 },
 };
 const toss = (side, n, of) => ({
@@ -110,12 +113,21 @@ const steps = [
     },
   },
   {
-    label: "The king too soon",
+    label: "Early king",
     view: {
       ...mid,
-      strikes: 1,
-      batonsLeft: 4,
-      events: [{ kind: "strike", n: 1, why: "early" }],
+      inning: 5,
+      half: "top",
+      line: {
+        A: line([0, 2, 0, 1, 0], 1, 1),
+        // the given run is in R and K; the engine puts it in a cell when home bats
+        B: { ...line([1, 0, 0, 3], 1, 2), R: 5 },
+      },
+      box: { A: box(19, 10, 3, 1, 1, 1), B: box(20, 11, 4, 1, 2, 2) },
+      events: [
+        { kind: "early", side: "A", to: "B" },
+        { kind: "half", side: "A", runs: 0, why: "early" },
+      ],
     },
   },
   {
@@ -125,6 +137,26 @@ const steps = [
       batonsLeft: 1,
       line: { ...mid.line, A: line([0, 2, 0, 7], 2, 1) },
       events: [{ kind: "king", side: "A" }],
+    },
+  },
+  {
+    label: "King on the rebound",
+    view: {
+      ...mid,
+      batonsLeft: 2,
+      line: { ...mid.line, A: line([0, 2, 0, 6], 2, 1) },
+      events: [{ kind: "king", side: "A", rebound: true }],
+    },
+  },
+  {
+    label: "No run",
+    view: {
+      ...mid,
+      batonsLeft: 3,
+      events: [
+        { kind: "field", side: "A", count: 1, kubbs: ["b2"] },
+        { kind: "returned", kubbs: ["b4"], why: "order" },
+      ],
     },
   },
   {
@@ -150,7 +182,7 @@ const steps = [
     },
   },
   {
-    label: "Into the ninth",
+    label: "Into the last",
     need: toss("A", 1, 5),
     view: {
       ...late,
@@ -162,7 +194,7 @@ const steps = [
     view: { ...late, strikes: 2, events: [{ kind: "refill" }] },
   },
   {
-    label: "Tied after nine",
+    label: "Tied after six",
     view: {
       ...tied,
       events: [
@@ -186,8 +218,8 @@ const steps = [
       ...late,
       phase: "over",
       how: "walkoff",
-      line: { ...late.line, A: line([1, 2, 0, 4, 2, 2, 0, 0, 2], 1, 1) },
-      box: { ...late.box, A: box(51, 31, 13, 1, 3, 1) },
+      line: { ...late.line, A: line([1, 2, 0, 4, 2, 2], 1, 1) },
+      box: { ...late.box, A: box(35, 22, 11, 1, 2, 1) },
       events: [
         { kind: "run", side: "A", count: 2, kubbs: ["b1", "b2"] },
         { kind: "half", side: "A", runs: 2, why: "walkoff" },
@@ -197,17 +229,35 @@ const steps = [
   },
   {
     label: "Final",
-    need: over("A", "nine"),
+    need: over("A", "innings"),
     view: {
       ...late,
       phase: "over",
-      how: "nine",
+      how: "innings",
       line: {
-        A: line([1, 2, 0, 4, 2, 2, 2, 0], 1, 1),
-        B: line([0, 4, 1, 1, 1, 2, 0, 0, 2], 1, 0),
+        A: line([1, 2, 0, 4, 2], 1, 1),
+        B: line([0, 4, 1, 1, 1, 0], 1, 0),
       },
-      box: { A: box(46, 28, 13, 1, 3, 1), B: box(52, 32, 11, 1, 4, 0) },
-      events: [{ kind: "final", winner: "A", how: "nine" }],
+      box: { A: box(28, 17, 9, 1, 2, 1), B: box(35, 21, 7, 1, 3, 0) },
+      events: [{ kind: "final", winner: "A", how: "innings" }],
+    },
+  },
+  {
+    label: "Final, on kings",
+    need: over("A", "kings"),
+    view: {
+      ...late,
+      phase: "over",
+      how: "kings",
+      line: {
+        A: line([1, 2, 0, 4, 2, 1], 2, 1),
+        B: line([0, 4, 1, 1, 1, 3], 1, 0),
+      },
+      box: { A: box(34, 21, 10, 2, 2, 1), B: box(35, 22, 10, 1, 3, 0) },
+      events: [
+        { kind: "half", side: "A", runs: 1, why: "strikes" },
+        { kind: "final", winner: "A", how: "kings" },
+      ],
     },
   },
   {

@@ -188,8 +188,9 @@ export async function startModeSolo({
     save.refused
       ? {
           kicker: mod.name,
-          title: SOLO_WORDS.changed,
-          text: SOLO_WORDS.changedText(mod.name),
+          // a mode may say in its own words what changed (docs/MODES.md `changed`)
+          title: mod.changed?.title ?? SOLO_WORDS.changed,
+          text: mod.changed?.text ?? SOLO_WORDS.changedText(mod.name),
           actions: [
             [SOLO_WORDS.fresh, fresh, "go"],
             [SOLO_WORDS.home, home, "quiet"],

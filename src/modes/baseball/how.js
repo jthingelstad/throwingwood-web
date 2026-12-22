@@ -1,6 +1,7 @@
 // The rules on one screen.
 import { button, h } from "../../ui/dom.js";
 import { lights } from "./score.js";
+import { cap, count, inningsOf, ordinal } from "./words.js";
 
 const svg = (box, inner) => {
   const el = h("span.bb-pic", { "aria-hidden": "true" });
@@ -8,20 +9,20 @@ const svg = (box, inner) => {
   return el;
 };
 
-const RULES = () => [
+const RULES = (n) => [
   [
     h(
-      "span.bb-pic.bb-nine",
+      "span.bb-pic.bb-innings",
       { "aria-hidden": "true" },
-      Array.from({ length: 9 }, () => h("i")),
+      Array.from({ length: n }, () => h("i")),
     ),
-    "Nine innings",
-    "Away throws in the top of each inning, home in the bottom.",
+    `${cap(count(n))} innings`,
+    "Away bats in the top of each inning, home in the bottom.",
   ],
   [
     h("span.bb-pic.bb-six", lights(6, 6, "baton"), lights(3, 3, "strike")),
     "Six batons, three strikes",
-    "Your half ends after six batons, or sooner on three misses.",
+    "A half ends after six batons, or sooner on three misses.",
   ],
   [
     svg(
@@ -29,7 +30,7 @@ const RULES = () => [
       `<path d="M22 36l12-5 12 5-12 4z" fill="#fff"/><path d="M28 34V8h12v26z" fill="#ecd09a"/><path d="M52 37V25h24v12z" fill="#c79a58"/><path d="M52 14q8-10 16 0M68 14V6M68 14h-8" />`,
     ),
     "A baseline kubb is a run",
-    "Clear the field kubbs first, as in Kubb. Then every baseline kubb you topple scores.",
+    "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.",
   ],
   [
     svg(
@@ -37,7 +38,15 @@ const RULES = () => [
       `<path d="M34 39V15h16v24z" fill="#ecd09a"/><path d="M34 15V3l4 5 4-7 4 7 4-5v12z" fill="#f2b705"/>`,
     ),
     "King: a run and a reset",
-    "Topple it once your targets are down: one run, one king, and the pitch stands back up. Your half goes on.",
+    "Once your targets are down, even on a rebound: a run, a king, the pitch stands again and your half goes on.",
+  ],
+  [
+    svg(
+      "0 0 84 40",
+      `<path d="M14 38h56" stroke-width="3"/><path d="M22 37V25h30v12z" fill="#ecd09a"/><path d="M52 37V25h10l-4 3 6 3-6 3 4 3z" fill="#f2b705"/><path d="M66 4l12 12M78 4L66 16" stroke="#c0392b" stroke-width="3.5"/>`,
+    ),
+    "An early king gives a run away",
+    "Too soon, and the other side gets the run and the king. The pitch stands again and your half is over.",
   ],
   [
     svg(
@@ -45,12 +54,12 @@ const RULES = () => [
       `<path d="M4 8h76" stroke-width="3"/><path d="M26 38V24h9v14z" fill="#ecd09a"/><path d="M42 30q12-2 14-16M50 18l6-5 5 6"/>`,
     ),
     "No advantage line",
-    "A field kubb you leave standing joins the baseline you were attacking.",
+    "A field kubb left standing joins the baseline you were attacking.",
   ],
   [
-    h("span.bb-pic.bb-ninth", { "aria-hidden": "true" }, "9th"),
-    "The ninth never runs dry",
-    "Batons keep coming until three strikes. Tied after nine? One baton each at the other baseline, away first.",
+    h("span.bb-pic.bb-last", { "aria-hidden": "true" }, ordinal(n)),
+    "The last inning never runs dry",
+    `Batons keep coming until three strikes. Tied after ${count(n)}? Most kings wins, then a throw-off: one baton each, away first.`,
   ],
 ];
 
@@ -73,14 +82,14 @@ export function how(ctx) {
           h("h1", "Baseball Kubb"),
           h(
             "p",
-            "Same wood, same throw, same pitch. You win on runs, not on the king.",
+            "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.",
           ),
         ),
         h(
           "div.bb-body",
           h(
             "ul.bb-rules",
-            RULES().map(([pic, title, text]) =>
+            RULES(inningsOf(ctx.view?.() ?? null)).map(([pic, title, text]) =>
               h("li", pic, h("span", h("b", title), h("span", text))),
             ),
           ),

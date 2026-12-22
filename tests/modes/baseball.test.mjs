@@ -8,13 +8,15 @@ import {
   homeIsNear,
   makeBallpark,
 } from "../../src/modes/baseball/ballpark.js";
-import { cells } from "../../src/modes/baseball/score.js";
+import { cells, onKings } from "../../src/modes/baseball/score.js";
 import {
   batting,
   brief,
   finish,
   flash,
   halfCard,
+  inningsOf,
+  lastInning,
   ordinal,
   status,
 } from "../../src/modes/baseball/words.js";
@@ -103,25 +105,63 @@ test("a bag lies at each place of both baselines, and under a kubb that joined",
   assert.equal(bagPlaces([{ ...joined, y: 6 }]).length, 10);
 });
 
-test("the line score: the inning being played, what is not played, the ninth not needed", () => {
+test("six innings, from the view: never nine", () => {
+  assert.equal(inningsOf(view("At bat")), 6);
+  // a view that does not say takes its line's length
+  const { innings, ...bare } = view("At bat");
+  assert.equal(innings, 6);
+  assert.equal(inningsOf(bare), 6);
+  assert.equal(lastInning(view("Into the last")), true);
+  assert.equal(lastInning(view("At bat")), false);
+  for (const s of fixtures.steps) {
+    for (const said of [
+      status(s.view, s.need, name),
+      brief(s.view),
+      ...(s.view.events ?? []).map((e) =>
+        JSON.stringify([
+          flash(e, s.view, name),
+          e.kind === "half" ? halfCard(e, s.view, s.need, name) : null,
+        ]),
+      ),
+      s.need?.kind === "over"
+        ? JSON.stringify(finish(s.need, s.view, name))
+        : "",
+    ])
+      assert.doesNotMatch(String(said), /\bnine\b|ninth|\b9th\b/i, s.label);
+  }
+});
+
+test("the line score: the inning being played, what is not played, the last not needed", () => {
   const mid = view("At bat");
   assert.deepEqual(
     cells(mid, "A").map((c) => c.text),
-    [0, 2, 0, 1, "", "", "", "", ""],
+    [0, 2, 0, 1, "", ""],
   );
   assert.deepEqual(
     cells(mid, "A").map((c) => c.now),
-    [false, false, false, true, false, false, false, false, false],
+    [false, false, false, true, false, false],
   );
   assert.ok(cells(mid, "B").every((c) => !c.now));
-  assert.equal(cells(view("Final"), "A")[8].text, "X");
-  assert.equal(cells(view("Final"), "B")[8].text, 2);
+  assert.equal(cells(view("Final"), "A")[5].text, "X");
+  assert.equal(cells(view("Final"), "B")[5].text, 0);
+  // a top-half early king: home's run shows in its cell for that inning at once
+  const early = view("Early king");
+  assert.equal(cells(early, "B")[4].text, 1);
+  assert.equal(cells(early, "A")[4].text, 0);
+  // and once the engine has put it there, it is not counted twice
+  const filled = structuredClone(early);
+  filled.line.B.innings[4] = 1;
+  assert.equal(cells(filled, "B")[4].text, 1);
+  // in the bottom the engine adds it to away's cell itself
+  const bottom = { ...structuredClone(early), half: "bottom" };
+  bottom.events = [{ kind: "early", side: "B", to: "A" }];
+  assert.equal(cells(bottom, "A")[5].text, "");
 });
 
 test("who bats", () => {
   assert.equal(batting(view("At bat")), "A");
   assert.equal(batting(view("End, no runs")), "B");
-  assert.equal(batting(view("Tied after nine")), "B");
+  assert.equal(batting(view("Tied after six")), "B");
   assert.equal(batting(view("Throw-off hit")), "A");
 });
 
@@ -146,7 +186,28 @@ test("each event is said once, or not at all", () => {
   assert.equal(said("A run", "run").sub, "+1 · 2 this inning");
   assert.equal(said("Three runs", "run").word, "3 runs!");
   assert.equal(said("Strike two", "strike").sub, "One more ends the half");
-  assert.match(said("The king too soon", "strike").sub, /too soon/);
+  assert.equal(said("The king", "king").sub, "+1 run · +1 king");
+  assert.match(said("King on the rebound", "king").sub, /On the rebound/);
+  // the early king: who got the run, said plainly
+  assert.equal(said("Early king", "early").word, "Early king");
+  assert.equal(
+    said("Early king", "early").sub,
+    "Computer gets a run and a king",
+  );
+  // a base back up because the baton hit it before the last field kubb
+  assert.equal(said("No run", "returned").word, "No run");
+  assert.match(said("No run", "returned").sub, /before the last field kubb/);
+  // its field event is not said: the one moment is "No run"
+  assert.equal(said("No run", "field"), null);
+  // a base that fell while a field kubb stands is said only when there is no strike
+  const standing = structuredClone(view("No run"));
+  standing.events = [
+    { kind: "returned", kubbs: ["b4"], why: "field" },
+    { kind: "strike", n: 1, why: "base" },
+  ];
+  const ev = standing.events[0];
+  assert.equal(flash(ev, standing, name), null);
+  assert.match(said("Six more", "refill").sub, /last inning/);
   assert.equal(said("Walk-off", "half").word, "Walk-off!");
   assert.equal(said("Walk-off", "final"), null);
   assert.equal(said("Middle, survivors", "joined"), null);
@@ -174,8 +235,18 @@ test("the card between halves names the half just played", () => {
   const five = card("End, no runs");
   assert.equal(five.title, "End of the 4th");
   assert.equal(five.go, "Top of the 5th");
-  assert.match(card("Into the ninth").rows.at(-1).text, /one to tie and two/);
-  assert.equal(card("Tied after nine").title, "Throw-off");
+  assert.match(card("Into the last").rows.at(-1).text, /one to tie and two/);
+  assert.equal(card("Into the last").rows.at(-1).mark, "6");
+  assert.equal(card("Tied after six").title, "Throw-off");
+  assert.equal(card("Tied after six").eyebrow, "Tied after six");
+  assert.match(card("Tied after six").rows.at(-1).text, /kings are level/);
+  const early = card("Early king");
+  assert.equal(early.eyebrow, "Early king");
+  assert.equal(early.title, "End of the 4th");
+  assert.match(
+    early.rows.find((r) => r.mark === "K").text,
+    /Computer gets a run and a king/,
+  );
   // a game that is over has its own page
   assert.equal(card("Walk-off"), null);
 });
@@ -185,17 +256,29 @@ test("the final says who won and how", () => {
     const s = step(label);
     return finish(s.need, s.view, name, me);
   };
-  assert.equal(end("Final").title, "Mighty Maple wins 13 to 11");
-  assert.equal(end("Final", "A").title, "You win 13 to 11");
-  assert.match(end("Final").line, /bottom was not needed/);
-  assert.match(end("Walk-off").line, /walk-off/);
+  assert.equal(end("Final").title, "Mighty Maple wins 9 to 7");
+  assert.equal(end("Final", "A").title, "You win 9 to 7");
+  assert.equal(
+    end("Final").line,
+    "Home led after the top of the 6th, so the bottom was not needed.",
+  );
+  assert.equal(end("Walk-off").line, "A walk-off in the bottom of the 6th.");
   assert.equal(end("Final, throw-off").title, "Computer wins the throw-off");
-  assert.match(end("Final, throw-off").line, /round 2/);
+  assert.match(end("Final, throw-off").line, /level on kings.*round 2/);
+  // tied on runs, the most kings wins
+  assert.equal(end("Final, on kings", "A").title, "You win on kings");
+  // and the line and box scores mark the kings that did it
+  assert.equal(onKings(view("Final, on kings")), "A");
+  assert.equal(onKings(view("Final")), null);
+  assert.equal(
+    end("Final, on kings").line,
+    "Tied 10 to 10 after six. Two kings to one settles it.",
+  );
 });
 
 test("a game in a few words", () => {
   assert.equal(brief(view("At bat")), "Bottom of the 4th, 3 to 3");
-  assert.equal(brief(view("Final")), "Final, 13 to 11");
+  assert.equal(brief(view("Final")), "Final, 9 to 7");
   assert.equal(brief(view("Lag")), "The lag");
 });
 

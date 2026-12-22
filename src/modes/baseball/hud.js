@@ -56,7 +56,7 @@ export function hud(ctx, park) {
         view.unlimited
           ? h(
               "span.bb-more",
-              { title: "Batons keep coming in the ninth" },
+              { title: "Batons keep coming in the last inning" },
               "+6",
             )
           : null,
@@ -167,7 +167,7 @@ export function hud(ctx, park) {
         h("div.bb-bats", first, last),
         h(
           "p.bb-small",
-          "Home bats in the bottom of each inning and has the last word in the ninth.",
+          "Home bats in the bottom of each inning, so home has the last word.",
         ),
         why,
       ),

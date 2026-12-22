@@ -12,7 +12,7 @@ import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
-import { SOLO_WORDS } from "./solo.js";
+import { SOLO_WORDS, revOf } from "./solo.js";
 import { paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
 
@@ -33,6 +33,14 @@ export const PITCH_WORDS = {
   shareTitle: "Ask a friend to play",
   shareText: (mode) => `Come play ${mode} with me.`,
   away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
+  // a game begun under rules the mode has changed since (its `rev`)
+  changedHost: (mode) =>
+    `${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
+  changedGuest: (mode, host) =>
+    `${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
+  wait: "WAIT",
+  // the line over the pitch while that card is closed
+  changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
 };
 const T = PITCH_WORDS;
 
@@ -347,6 +355,59 @@ export class ModePitch extends Pitch {
   }
 
   countMatch() {}
+
+  // A game begun under rules this page no longer plays: the mode's `rev` moved on while it
+  // was played (a deploy, and a reload). The match is out of step for good, so it is said
+  // in the mode's own words, never as a fault: the host starts a new game on this pitch,
+  // which everybody here plays (NEW GAME is Kubb's NEW MATCH), and the other player waits
+  // for that or makes a pitch of their own. Any other out of step is Kubb's card.
+  changedRules() {
+    const was = (this.meta ?? this.room?.log?.start?.meta)?.setup?.variantRev;
+    const now = revOf(this.game.engine, this.variant);
+    return was != null && now != null && was !== now;
+  }
+
+  renderNet() {
+    super.renderNet();
+    if (this.mode === "match" && this.outOfStep && this.changedRules())
+      this.net.textContent = T.changedLine;
+  }
+
+  showOutOfStep() {
+    if (!this.outOfStep || this.mode !== "match" || !this.changedRules())
+      return super.showOutOfStep();
+    const r = this.room;
+    const host = !!r?.isHost();
+    this.outOfStepHost = host;
+    this.closeOutOfStep?.();
+    const mine = () => {
+      this.shut();
+      const q = new URLSearchParams(location.search);
+      for (const k of ["open", "solo", "resume", "play", "moved"]) q.delete(k);
+      q.set("make", "1");
+      q.set("variant", this.variant);
+      goTo(`/p/?${q}`);
+    };
+    const close = this.cards.notice({
+      kicker: this.mod.name,
+      title: this.mod.changed?.title ?? SOLO_WORDS.changed,
+      text: host
+        ? T.changedHost(this.mod.name)
+        : T.changedGuest(this.mod.name, this.nameOf(r?.host)),
+      actions: host
+        ? [
+            [T.fresh, () => (close(), this.rematch()), "go"],
+            [T.home, this.home, "quiet"],
+          ]
+        : [
+            [T.wait, () => close()],
+            [T.fresh, mine, "go"],
+            [T.home, this.home, "quiet"],
+          ],
+      test: "mode-changed",
+    });
+    this.closeOutOfStep = close;
+  }
 
   onNeed(need) {
     setTimeout(() => this.drain(), 0);
