@@ -14,8 +14,18 @@ import {
   pressureWords,
   stillIn,
 } from "../../src/modes/speed/many-hud.js";
-import { finishOrder, manyHead } from "../../src/modes/speed/many-end.js";
-import { gamesOf, manyPlayers, soloMatch } from "../../src/modes/solo.js";
+import {
+  finishOrder,
+  manyHead,
+  outHead,
+} from "../../src/modes/speed/many-end.js";
+import speed from "../../src/modes/speed/index.js";
+import {
+  gameLevelKey,
+  gamesOf,
+  manyPlayers,
+  soloMatch,
+} from "../../src/modes/solo.js";
 
 const view = {
   lane: "C",
@@ -174,4 +184,37 @@ test("the engine's place and when each went out, where it gives them (4.0.8)", (
   assert.equal(placeOut(v), 3);
   assert.deepEqual(finishOrder(v).slice(0, 2), ["A", "B"]);
   assert.equal(manyHead(v, "C", (X) => X).why, "You came 3rd of 4");
+});
+
+test("the second game's computers keep a level of their own, apart from King Race's", () => {
+  const mod = { id: "speed" };
+  assert.equal(gameLevelKey(mod, "kingrace", "kingrace"), "speed");
+  assert.equal(gameLevelKey(mod, null, "kingrace"), "speed");
+  assert.equal(gameLevelKey(mod, "many", "kingrace"), "speed.many");
+});
+
+test("out is done at Home in the second game, never in King Race", () => {
+  const done = speed.doneEarly;
+  assert.equal(
+    done({ many: {}, lane: "A", lanes: { A: { out: "cracked" } } }),
+    true,
+  );
+  assert.equal(done({ many: {}, lane: "A", lanes: { A: {} } }), false);
+  assert.equal(done({ lane: "A", lanes: { A: { out: "early" } } }), false);
+});
+
+test("the end as you go out: your place is final", () => {
+  const v = {
+    lanes: Object.fromEntries(
+      [..."ABCDEFGH"].map((L) => [
+        L,
+        L === "A" ? { out: "cracked", place: 6 } : {},
+      ]),
+    ),
+  };
+  assert.deepEqual(outHead(v, "A"), {
+    won: false,
+    title: "You're out",
+    why: "You came 6th of 8",
+  });
 });
