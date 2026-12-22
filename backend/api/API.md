@@ -383,7 +383,7 @@ teams and that the match is over, and nothing from the snapshot. A shared match
   it again. A push sent again asks again while the match has no verdict.
 - That invocation reads the match's `game#<n>` item and asks the reel function, which
   carries the engines, with `{ verify: <the kept replay, with its final snapshot> }`,
-  waiting at most 50 seconds. The reel function (`backend/reels/verify.mjs`) loads the
+  waiting at most 280 seconds, of which at most 50 for a free place. The reel function (`backend/reels/verify.mjs`) loads the
   replay as a share is checked (from its setup, or from a start snapshot only when it is exactly a new match's, `checkStart`; every action taken in order, the hashes the log carries,
   the computer's throws its own, each person's throw one the dial could make, every
   name one the engine allows), requires the match over at its last action and its own

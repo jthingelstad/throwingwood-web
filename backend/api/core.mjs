@@ -138,7 +138,7 @@ export const ROUTES = {
 };
 
 // How many times a verification is asked while the reel function is busy (each waits
-// LIMITS.verifyWaitMs for it): about ten minutes in all (API.md "Verified results").
+// LIMITS.verifyQueueMs for a place): about ten minutes in all (API.md "Verified results").
 export const VERIFY_TRIES = 10;
 
 // A line of a pitch's list of games as the replay answer gives it: the winner and the

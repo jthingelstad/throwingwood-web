@@ -229,6 +229,7 @@ export function badgesFromEnv(env, { client, lambda } = {}) {
       functionName: env.REELS_FUNCTION,
       key: "badges",
       waitMs: LIMITS.verifyWaitMs,
+      queueMs: LIMITS.verifyQueueMs,
     }),
   };
 }
@@ -292,8 +293,8 @@ export function lambdaVerifyStarter({ client, functionName, key = "verify" }) {
 }
 
 // Asks the reel function to check a shared match, synchronously, waiting at most
-// `waitMs` and asking again every `retryMs` while it is throttled. Throttled or out of
-// time is a ShareBusy; a function error is thrown. `key`: the event's one field,
+// `waitMs` and asking again every `retryMs` while it is throttled, for `queueMs` of it at
+// most. Throttled that long or out of time is a ShareBusy; a function error is thrown. `key`: the event's one field,
 // "check" (a share), "verify" (a kept pitch match, API.md "Verified results") or
 // "sheet" (a game's score sheet, API.md "A game's score sheet").
 export function lambdaShareChecker({
@@ -301,6 +302,7 @@ export function lambdaShareChecker({
   functionName,
   key = "check",
   waitMs = LIMITS.shareWaitMs,
+  queueMs = waitMs,
   retryMs = 2000,
   now = Date.now,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -309,7 +311,9 @@ export function lambdaShareChecker({
     g,
     { vouched = [], facts = null, started = null, home = false } = {},
   ) {
-    const deadline = now() + waitMs;
+    const start = now();
+    const deadline = start + waitMs;
+    const queueEnds = start + Math.min(queueMs, waitMs);
     const payload = Buffer.from(
       JSON.stringify({
         [key]: g,
@@ -342,7 +346,7 @@ export function lambdaShareChecker({
         if (abort.signal.aborted || error?.name === "AbortError")
           throw new ShareBusy("the check took too long");
         if (error?.name !== "TooManyRequestsException") throw error;
-        if (deadline - now() <= retryMs) throw new ShareBusy("throttled");
+        if (queueEnds - now() <= retryMs) throw new ShareBusy("throttled");
         await sleep(retryMs);
       } finally {
         clearTimeout(timer);
@@ -530,6 +534,7 @@ export function apiFromEnv(env = process.env) {
           functionName: env.REELS_FUNCTION,
           key: "verify",
           waitMs: LIMITS.verifyWaitMs,
+          queueMs: LIMITS.verifyQueueMs,
         })
       : null,
     reelEngines,

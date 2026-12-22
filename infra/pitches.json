@@ -434,7 +434,7 @@
         "Architectures": ["arm64"],
         "Handler": "index.handler",
         "MemorySize": 1024,
-        "Timeout": 60,
+        "Timeout": 300,
         "ReservedConcurrentExecutions": 5,
         "Role": { "Fn::GetAtt": ["ApiRole", "Arn"] },
         "Code": {
