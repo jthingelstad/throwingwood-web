@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200" stroke="#21190f" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><rect x="0" y="0" width="200" height="200" fill="#69c6d9"/>
+<g transform="translate(21.875 21.875) scale(0.78125)">
+<path fill="#fff6de" stroke-width="0" d="M0 71L130 58L125 70ZM0 104L100 88L113 99ZM0 141L127 114L107 131Z"/>
+<g transform="translate(-4 54) rotate(-6) scale(1.12)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<ellipse cx="16" cy="45" rx="12" ry="12" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="44" cy="45" rx="12" ry="12" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="21" cy="43" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<ellipse cx="49" cy="43" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<path fill="none" d="M6 21L26 31M35 31L53 24M18 77Q32 77 50 68"/>
+</g>
+<g transform="translate(128 41) rotate(12) scale(1.15)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<ellipse cx="17" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="44" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="14" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<ellipse cx="40" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<path fill="none" d="M8 20L21 16M42 16L53 22"/>
+<ellipse cx="30" cy="73" rx="8" ry="11" fill="#21190f" stroke-width="0"/>
+</g>
+<path fill="#e63823" stroke-width="6" d="M-10 157Q106 133 222 170L220 195Q126 161 -10 184Z"/>
+</g></svg>

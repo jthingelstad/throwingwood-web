@@ -765,23 +765,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "657d1e156798f9319033e15356a4a052a31c116d406957e98af61fc06433790a",
+      "drawing": "2370df10003abfe2559d30e6c306b57663faccb1e3e63cbf773de2af7d6d72b4",
       "files": {
         "64": {
           "path": "badges/double-beginner-64.png",
-          "sha256": "0f5061c662d7d805ffd23e50cfa53a240831a157eea97a62dec0634a1b7e1c00"
+          "sha256": "4dbd9bac733fc6bf47f092f5227a88f39345118c9b4b80999e718def7e6ba397"
         },
         "128": {
           "path": "badges/double-beginner-128.png",
-          "sha256": "ef83225e98a963d2b3cf5b1ed0a6fc97e8bcf0186545cf9771282dde8780db83"
+          "sha256": "16118d627302da9bcb20ce460a9d8898e0d558ff93290dfe7dc9c8438c5070af"
         },
         "256": {
           "path": "badges/double-beginner-256.png",
-          "sha256": "3b650ff8b0e624de3b3b0c72f321ddd9fa9cb7239da3415695eb57af99d7cd3f"
+          "sha256": "55677007814e8c8e73656432b152af91c41330771bcf160c7a6bcee13466a2fa"
         },
         "512": {
           "path": "badges/double-beginner-512.png",
-          "sha256": "32e6bff8b02b0626605885b278265f81b74bf354a2ad443d0d825887490cf556"
+          "sha256": "8278467f82056ee1510550dd878d3db48ed16454543e8dab14e2ddd6d50dd863"
         }
       }
     },
@@ -791,23 +791,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "31fd9a875d13424fd59a09a8d43bffca26e2328c2dc7b255277956cf73a2dbab",
+      "drawing": "9a7ee73c4229e65f057136265d4218aa098bb605abc3003e91a20542258670d3",
       "files": {
         "64": {
           "path": "badges/double-club-64.png",
-          "sha256": "42bb229f3c37c221cc50484958766f3950de51ce65ee29022ce8ba2914d3cf02"
+          "sha256": "f06834d117ea40056c7d7283e32a829021457f2851a4a29968cb51506dd927c8"
         },
         "128": {
           "path": "badges/double-club-128.png",
-          "sha256": "c3ae128b7414afd8275973c77d90f73e24303aedb907ad8ed2f81237a45bd52f"
+          "sha256": "b7e4c3a834a7debce388dca93793dc2f7b7a3209d2f748846acfe97454fe8ad6"
         },
         "256": {
           "path": "badges/double-club-256.png",
-          "sha256": "ba29a784e60122e17efc6f0d2fef98e53f5f7b9fa50499c7b904ba017335c46a"
+          "sha256": "4bb9176a526d9f315544fab434f87f7681291ed836ecddaca5ea9af92cf572e3"
         },
         "512": {
           "path": "badges/double-club-512.png",
-          "sha256": "6eab6ca587c8ac3b87234d14ea28bda3cf49e367f9d2ed0d1db253f4fa6b1e33"
+          "sha256": "b787794f8555f4d66553ed5f2ca7b21f18eca539ab9d439d5daca11824c7fe48"
         }
       }
     },
@@ -817,23 +817,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "16a50b80e589d51b406098d3f90372776acf75bf035f1756f5fd1ca0d6968b72",
+      "drawing": "5d746bcd3d0dbe3160e994dc61bd8d55ddf4a6a9a9f496a402666bbe5af127ca",
       "files": {
         "64": {
           "path": "badges/double-pro-64.png",
-          "sha256": "38240e8e9ad415e1bd926c100ae345b0d63adc033993f9ee1a79ee6fbac1dfb5"
+          "sha256": "6ad3ecb34336f887ad663bb90de5e81a05c64aa035a8f3372df0f206eb2ca81e"
         },
         "128": {
           "path": "badges/double-pro-128.png",
-          "sha256": "80eef8738eabdb7c1870afb26dbba5bc67b102e5d82a485d71318c2a6f0cacfa"
+          "sha256": "2bcd72e15f0deb1408f931d023ed2db6c361ae8fd71948733502f3c511df9882"
         },
         "256": {
           "path": "badges/double-pro-256.png",
-          "sha256": "ee1744b4d0f343c17b8f9e76545a9eb764e1a6b09a3fb4e67d3fc0b125eb4faa"
+          "sha256": "da6d11ae6d6a3d015e9c2ac45d50cbc8bbfd8ff7ba0c06b6d44317d2933d3861"
         },
         "512": {
           "path": "badges/double-pro-512.png",
-          "sha256": "b8caaa2f75c894820a11f7db24c81075a35be8d01554f88e322d1acee95a58d5"
+          "sha256": "eb83c78d523468b6466c6dca5e72935093121c2ef6dfcf7c20c6fd34324f1e68"
         }
       }
     },
@@ -843,23 +843,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "85bf2b75d0e6eb3444f3bedfbdaca98b8956b0248c687ae700db3cbf4fb22dab",
+      "drawing": "700a2006cad5dca30575a79bf02eeb30d7adc413bf7ea0870daed830380fd7f9",
       "files": {
         "64": {
           "path": "badges/triple-beginner-64.png",
-          "sha256": "36241f202937d96405d2dfc0ffabb7e3dc78c6a35538e900848504cfc697ca05"
+          "sha256": "d065264031e287ba5aa10b895b2bced582b36dcb9b5ba70bb571c60c36ac1bce"
         },
         "128": {
           "path": "badges/triple-beginner-128.png",
-          "sha256": "84a1c78a5b030e54f95102fd7e605a636449b6a6c9fe1f50855eb01ff6ad270f"
+          "sha256": "bb71bb650d33d0097dceb10fb08c4d70e7d1663314b51244c852f0cc3b202575"
         },
         "256": {
           "path": "badges/triple-beginner-256.png",
-          "sha256": "16fa2781e3b19e1abaa663c5b6c0b3a686d87143e5b5acff0e5f9badec2e2d87"
+          "sha256": "1615dca1e52b3dbc090e63890a46af905632f11cf25439ade4ca6cab0f0ba425"
         },
         "512": {
           "path": "badges/triple-beginner-512.png",
-          "sha256": "8b0668e727fed04811d940eca0ec37b4794443b892d215f2c121aad888b56c8e"
+          "sha256": "ab5dae00903ecd56440b97cb0345dc07741204ff26640e239a5def13712390f2"
         }
       }
     },
@@ -869,23 +869,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "4160102923e7187f7662e00d351967c8684c8307f9b05185e65d8c1205352d2c",
+      "drawing": "7ed77d0dc183e61e7ab0d41a0eae8a3c78c189832d43f2e7b52fa2c14da23c35",
       "files": {
         "64": {
           "path": "badges/triple-club-64.png",
-          "sha256": "5e3d8b3d4d65f17a30284ee462bce3b2238d4766b09dc42ca644162615d9150c"
+          "sha256": "f1d3d930f4f23a6eb5d55596c34b272c69c3a7a4cc20e4c62609afd1cd1617e3"
         },
         "128": {
           "path": "badges/triple-club-128.png",
-          "sha256": "2bf9241ca684d5e224b5d420c8950b19a341d0c91b0c783123f6f8f186c1f0f1"
+          "sha256": "72232d7cc40102fb970f2bdb48af0833982ddac1aed3a73970a2a33ffcc059d5"
         },
         "256": {
           "path": "badges/triple-club-256.png",
-          "sha256": "50ecd08f3de3a790dedc2fe383f6a11247e2612fb887160e3d1ac0854841a8f7"
+          "sha256": "d6dd079bfefcc5ee42044cbcc5535da567ffcd7b6b8026e20659d8f0bf7ab33b"
         },
         "512": {
           "path": "badges/triple-club-512.png",
-          "sha256": "bf846ba073b3101472a1a1b875855e670b64df3c6acd448fac616065c83e05c8"
+          "sha256": "b183b75b3fd92d0494cddd8c85d630419adfa92426cc80e17082e35842672344"
         }
       }
     },
@@ -895,23 +895,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "72dfcc72bb927e67510dbe1a660bb4b6a6f48c675027685eb87762b7dd94093e",
+      "drawing": "1c9ddbdca3a74f51e873a65da82397d9381f3427a8f7a65ac4a8fef11098a366",
       "files": {
         "64": {
           "path": "badges/triple-pro-64.png",
-          "sha256": "23fc2a6405592e59b845800a38a8b1e3d75be4767625d4192011beb814661fc9"
+          "sha256": "4a044ce0858e052cdea60ccbe99636240321c50262f139cd484e530d7e7f57d8"
         },
         "128": {
           "path": "badges/triple-pro-128.png",
-          "sha256": "ecf11529ce82bfd4ff285df27a8b044583ede594fd8c09a30efb643c0cae4a44"
+          "sha256": "7295df03c06bbfa3c2f88f4d552633faeac3f575f97b563e27eabc8e760cca6c"
         },
         "256": {
           "path": "badges/triple-pro-256.png",
-          "sha256": "6c3471898ca299d1f1f440a134f6a1a86655b9a51ad3a5fe41455eb2d5d7c52a"
+          "sha256": "98a71bae9e547b8fe19a583b60666ff1daa345b133132506432cb80cfa4cb7ab"
         },
         "512": {
           "path": "badges/triple-pro-512.png",
-          "sha256": "8baddb5ed55256244ef4710ac73ef0d2158835ecc13f2f4b0fcff1108de0a021"
+          "sha256": "b1b99d83f732766d29cb5c6a760985b3b8f3650f3a36d1ff94c0f42335a18bb9"
         }
       }
     },
@@ -921,23 +921,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "8c86a3845790c1d10e17822bc324a742d5b1639e502b020700d08f95ea661e06",
+      "drawing": "cef0deff2b20f4a1f3ee3e4106362853a411d76983b3d342a2bb98ec416610c7",
       "files": {
         "64": {
           "path": "badges/firstBase-beginner-64.png",
-          "sha256": "0a4c5074167b720e353c473e685f449c4987a2ef3de1520b785a2f728d8212ca"
+          "sha256": "eba878e7599b30b64270a718dcb1445f204da1ad24d42ffbd95234c357f0f67b"
         },
         "128": {
           "path": "badges/firstBase-beginner-128.png",
-          "sha256": "e6ffadd9c11d15aeaa1b64cab9578f835c33dd69e72e886dfabf71b664233c85"
+          "sha256": "483019cc55e2ba66b00ace5f3dd614b6f91041775f9bd5e9993751ba0dd3a6e3"
         },
         "256": {
           "path": "badges/firstBase-beginner-256.png",
-          "sha256": "bca0b0153cfb7624167ab7b52236eb096cd41c917a5f6aec28b615c4b9d9d2a4"
+          "sha256": "0778e5911e03efd47be71936bde6337fcca73a0db3bf637622aa6540fc7735b1"
         },
         "512": {
           "path": "badges/firstBase-beginner-512.png",
-          "sha256": "eee5e10ebae29ba0202b027e24a29b196a7d522b6bddf99f56e10447b05b56e1"
+          "sha256": "a41539b0f0b300afb6a1faa7cb669aa9c8e6ea28b68a5d780fa07e1b730943d2"
         }
       }
     },
@@ -947,23 +947,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "e93552e5ef0f68a3d6fa73ea286bfe6d1e286df4ecbc8fc327c1954677db490d",
+      "drawing": "37847a7de1b32c0a3af311eee5031bc5bc8c7512e3817aa76d50fa6dcd752b4c",
       "files": {
         "64": {
           "path": "badges/firstBase-club-64.png",
-          "sha256": "e9bbe5788411ed14f9829c0fa683b7028b2fb4da7a4ad746623d5b2070f02c7a"
+          "sha256": "2884a15e1cc04e8fc445ec5651ae176afdcc963a64411b2139cabec3e0e67ca6"
         },
         "128": {
           "path": "badges/firstBase-club-128.png",
-          "sha256": "8db2a51e984af19030e8f1ce3cc9e94177c1d970f8ab1b3ab9b50cbe38554415"
+          "sha256": "73487e544cbdff45eb87cb43b06a2a195192b30384a977c239d14fc3edd5756f"
         },
         "256": {
           "path": "badges/firstBase-club-256.png",
-          "sha256": "2c99aa80e2b35ba93fb2eca264b961a2c35eddb7aa90bcba1301d7e68c92dee4"
+          "sha256": "89c7bf310abae3090b95e903663f7fe5558e7fb45e012f9fa2b5df3ff419c623"
         },
         "512": {
           "path": "badges/firstBase-club-512.png",
-          "sha256": "ba02284af4b329e43dc69cdd53e45279d086cc4bc81cdfeb1780f49ae58163cd"
+          "sha256": "e35196be0950309539d59aff835fa618ce93ada518968836605ea55f2194a2bc"
         }
       }
     },
@@ -973,23 +973,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "79fec8a12cae871bd4b7774d91e5f4af5462cabb66a9a6c8ca12d199bc50dc7e",
+      "drawing": "1a5e30d8bb01ae3570eb969c82ff77b2945edaa49b55bca0aacf23408a84dd7c",
       "files": {
         "64": {
           "path": "badges/firstBase-pro-64.png",
-          "sha256": "7776bca57065c27006b12b52a0511c61a7819c84997e822ae6df79c16a2fdc24"
+          "sha256": "e43819d5f3672a431605bcbb3205a864e855a0fb628dc3fe692c64af43416796"
         },
         "128": {
           "path": "badges/firstBase-pro-128.png",
-          "sha256": "1345051b83de89d78e95c6a76a73e4eb02e9efca26d8c6f3e580ce329499ee91"
+          "sha256": "eaa79611d9110b987868ac23bf524fdecf06fdaaefcc8e1528e321166c8b1293"
         },
         "256": {
           "path": "badges/firstBase-pro-256.png",
-          "sha256": "c5ce9e0c478ae70e98ce163a50af6098577b21f4271cf4f668a76b61e109892d"
+          "sha256": "5a9a1faccc9fe98c60a9df9935691d46710929f2c612147167a078b8108dbf40"
         },
         "512": {
           "path": "badges/firstBase-pro-512.png",
-          "sha256": "94722959229c8bc0e9bdf6556f49d112a98e2ba53281a0d7ab1abd8421f0cd0c"
+          "sha256": "c568afeb10e0bba530158dfa3974535e709d2358bba9f47ea901393490ca7743"
         }
       }
     },
@@ -999,23 +999,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "921dbeed5ff5cfa0c395fb3aa0772a352d3e808faab6ad86d07968ff82d7ad27",
+      "drawing": "d2ce8f2046f9ce6dbe3ad24893381570436290b101eb2f4a303dfb2def164db3",
       "files": {
         "64": {
           "path": "badges/eightMetres-beginner-64.png",
-          "sha256": "63da0a9a8b12bdf91003478006c46e06c695e732161a91c397bdcd9e75ef6f99"
+          "sha256": "eacbcaab03310f7bef1e9494e886be1838179c7d2c4b085b5b9a84be68e5aad0"
         },
         "128": {
           "path": "badges/eightMetres-beginner-128.png",
-          "sha256": "6f3e5c9e5d645622891850dda03c87576cddabe1c3fea88f1d8d2e40b2897ae0"
+          "sha256": "f270d9f25347a541ad40bda311f6fda9ac6cd3be2aa4748793c99cc42e264213"
         },
         "256": {
           "path": "badges/eightMetres-beginner-256.png",
-          "sha256": "ed8eee3ff413db750c6e865a7930feaf5659e4c55d807bb482e0f9d115ca2ae5"
+          "sha256": "4546b5170d90e25a40c5f25faa899560f2d592a90d5c39cca5a6606be519bc44"
         },
         "512": {
           "path": "badges/eightMetres-beginner-512.png",
-          "sha256": "68ef216d8f78f4d31bc9e0f9669aa6866acfd0baaddb9d9758809f479e1267ca"
+          "sha256": "3eb9816ae68fc5fe97069902cf7a7c4a174c32284e9b42239ef2219bbe240670"
         }
       }
     },
@@ -1025,23 +1025,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "914d0558dcead74912a12b0975051a294a8ffc662432935859ca86877d55eb59",
+      "drawing": "32b4ec5852fbdaaeda3358672f541de0246b4fa6f829fa6486caae5925440b79",
       "files": {
         "64": {
           "path": "badges/eightMetres-club-64.png",
-          "sha256": "f7ae90e3ac40df5c71d6b115da705f3e1b062bb38c661c80e2b247f14b6ac836"
+          "sha256": "c6ffb45c61f6ded83c2471261c06388def71d1b937ee4044db3b0f5f549f3340"
         },
         "128": {
           "path": "badges/eightMetres-club-128.png",
-          "sha256": "3a03e57d9b6ae0c41fc538d132ced9f8170f8b2cae032129e0cbb866eeb25550"
+          "sha256": "910163d6734be3528adf8986fc507372eae8fd6bd02216d1656643525c2c8c62"
         },
         "256": {
           "path": "badges/eightMetres-club-256.png",
-          "sha256": "a38c5256a054adf086267d134e475cee0c95a50d01704b952e2316bde250d36a"
+          "sha256": "f04f0b1fbe127eae6254e4a2e213698f9e56b475857fb096e0432364a8133569"
         },
         "512": {
           "path": "badges/eightMetres-club-512.png",
-          "sha256": "eb69497833fad0f6b1a2281e636f5d2b7bbddf8ce70d29779f941ff4f8903c0a"
+          "sha256": "22d2f1fa8c5644c134b3f98f6a1bd51faf8cd22638c63d8e63db6da6d6ccf3ac"
         }
       }
     },
@@ -1051,23 +1051,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "63934ec854ce7035fd8baa34fe628db9bbaae74d4536f865c4b761bdc5a9eb55",
+      "drawing": "8bca3bf6dc10fdde3a8397b131f557824b6880001a246513eff65c2e6cb059b0",
       "files": {
         "64": {
           "path": "badges/eightMetres-pro-64.png",
-          "sha256": "ec6dce4e02da699f43877f89fcbe9bdf35d5ba37099042ad8cb102270dfce615"
+          "sha256": "a80e671fcdafadec0e776be4bacd6390249d0f719f2e60497e819dcf504e3085"
         },
         "128": {
           "path": "badges/eightMetres-pro-128.png",
-          "sha256": "55724de625ec6e5ed675a9311e9da1253c5c1c5d42cf5a67b85f728d2739d8b0"
+          "sha256": "e4013360eb78fab1dcf275bd2bcd1162d62a5d353c8e53df29f2f4b50c5b7d07"
         },
         "256": {
           "path": "badges/eightMetres-pro-256.png",
-          "sha256": "74e1e0bb6f9ac2b194fd744d8c6a5fecdbb0dc9ac68cd7701abcdabf37376892"
+          "sha256": "893e6ee956e1f8d7a6a87219e813dc5e88e258cf1279c6692ab5aabfaf6cdbf9"
         },
         "512": {
           "path": "badges/eightMetres-pro-512.png",
-          "sha256": "62bb25a48f8b6734047e572c655f1092d8200104aea22ec46cb6f0561c2f4972"
+          "sha256": "77c2dace239752a0b191cc8911062cd4be50f75cd4d6194b69897d92125cd071"
         }
       }
     },
@@ -1077,23 +1077,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "ae4109c957ed59305c85f882198612aaafde319792e63241fc7b8bde0d4362f0",
+      "drawing": "b255571f3864836708ae0fa11dc71047626c9f702a7069ee52fac78c895dea7e",
       "files": {
         "64": {
           "path": "badges/kingsEnd-beginner-64.png",
-          "sha256": "2dc716083e23849db3974b3326a284de06c0b4ae0c72636da65e9c7b93778522"
+          "sha256": "cb89238674dcb3a0172121582894c42ed36d559f162c4de12e30a2545b6a3a9d"
         },
         "128": {
           "path": "badges/kingsEnd-beginner-128.png",
-          "sha256": "cce891906929f40266f743371837c0e85c72d7743e250aceceeecc99dfa757ac"
+          "sha256": "4427a402ed9ae11089f30d0cfcf4b2d1c5d4ed11a3ff226eca4fc750cad2a7cb"
         },
         "256": {
           "path": "badges/kingsEnd-beginner-256.png",
-          "sha256": "c23c0924d5d41311e5b38f18f4c4d7d47af25d72c90014f46f224a24f5cacf8c"
+          "sha256": "5e21438532e7bee009e28954ead0c4043ec00097f282b14df0370fba9b5ebabc"
         },
         "512": {
           "path": "badges/kingsEnd-beginner-512.png",
-          "sha256": "2dcbb7c76c8bb7f9521f95974410165ed6bd442c70d67831a526b0943f6385bd"
+          "sha256": "3dc73d9cc8a0926cd3b415d7c736cb2beb2ff75abba28e37fd41716d4511e193"
         }
       }
     },
@@ -1103,23 +1103,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "451887b420641636f506ad79537b9f6c48fdc0cd701cdc7c00a24cb601dc34e9",
+      "drawing": "e9db2c03f44727943cb0e39c308d09bfba72ec760d21500e65ab6e39a8c19501",
       "files": {
         "64": {
           "path": "badges/kingsEnd-club-64.png",
-          "sha256": "ec6aa3cfa0aa0d3ce58cf352c3aa0f9cf58545dfd1b8fb97305c314cc5a16511"
+          "sha256": "38934bf718f6b82135be9cf07d47fc286ebec53754490e042557d72868521877"
         },
         "128": {
           "path": "badges/kingsEnd-club-128.png",
-          "sha256": "ca0222eb8e6d0f08d28e164b80cadd1979e2b609fa929615dc4d2ef774309830"
+          "sha256": "ddd1b5bb783979d7d721bc9fab6c78cbfc5f8a9a7807c4bf6966c51e171bd1df"
         },
         "256": {
           "path": "badges/kingsEnd-club-256.png",
-          "sha256": "e6e414ea7dcd5d7841a58f99773f20cc44934a489798705de70116166f187a52"
+          "sha256": "c921ff92ac62a8011c00a2ffd8dbf92ff8deeae60960400767dcfe416c316303"
         },
         "512": {
           "path": "badges/kingsEnd-club-512.png",
-          "sha256": "55f8e8d4bae46fec02da163ec9ea3703104c129b26943eca4e883d05ded0eb3b"
+          "sha256": "54a3a013ee0646423c2bb953e97c9dd3149b6ee9e5df5a1ad453f67c59687be5"
         }
       }
     },
@@ -1129,23 +1129,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "21f98be0c9da6e7b77969f67e1243c4aa2babfce35448243c4010777e51270f6",
+      "drawing": "1cfea2c8a72ec384327cc3c8f2f80d1e9b89efd50c4b96743fea1261a8a56e0e",
       "files": {
         "64": {
           "path": "badges/kingsEnd-pro-64.png",
-          "sha256": "9218cef696dd4d2ba7c03eb243afb2d411e1249e63ddca42dc5b24013cff4624"
+          "sha256": "1d84e579decabbb6d78a7ccdbdda7db630eeee3af107492ed41808c671cfeb94"
         },
         "128": {
           "path": "badges/kingsEnd-pro-128.png",
-          "sha256": "90546fc9168e42d80cb9b2b40a5a8ef47185b55e4ac1daf2314c438c231c4b39"
+          "sha256": "a46aedd4561e09d2b7197b6081a2c9cf3c27c8d059c9059e2ebf714ac9dc19f7"
         },
         "256": {
           "path": "badges/kingsEnd-pro-256.png",
-          "sha256": "d9072fc22e188fd5ce75b2f1bd26501d304cbec897c6ad960e810e500b209d37"
+          "sha256": "4b5919f1086fe297409498586949083d1fada81fee9b1d10458296497d89495d"
         },
         "512": {
           "path": "badges/kingsEnd-pro-512.png",
-          "sha256": "6baf0c5c139210c05056eaa395e946bc32ef4aef9196b2b22e242809edb6cba0"
+          "sha256": "ac231455c394164bb2e75665dc875f2d6a57f252e370571dfd64f6619fe8ebb4"
         }
       }
     },
@@ -1155,23 +1155,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "135a400deb85a4e6a45bf39257eaad3b8d6519d396964c0f41b8445a11de1086",
+      "drawing": "94849cf2a7dd8e8a285e3d9321a4888ba90568ab2f247ba8172c9784ac4efd7a",
       "files": {
         "64": {
           "path": "badges/cleanTurn-beginner-64.png",
-          "sha256": "6eea341b82e2bfe3ea3082df6118e331d927148a28caec298bd921fd323521c5"
+          "sha256": "e81cb9bd5f33fb0f159203141d0b1e3740115d20139b01823394e71cbb8831ca"
         },
         "128": {
           "path": "badges/cleanTurn-beginner-128.png",
-          "sha256": "a68a171cfdf9486c21c020b5e3b7242187dc3b2821a99668f2fcece4e0ac7d92"
+          "sha256": "f854420ba878223344d2b8639bfaccd1ef22cd8981cb1ab6e42155f8af05ac92"
         },
         "256": {
           "path": "badges/cleanTurn-beginner-256.png",
-          "sha256": "02d06218d558f61577c82516442b7f7797806dda4ce6c96a8e3a9514177b6b04"
+          "sha256": "a02e9c80f68d176a375a048c33970b63067371c308c3ddec1ad4137b05ddae04"
         },
         "512": {
           "path": "badges/cleanTurn-beginner-512.png",
-          "sha256": "85312d9684aabcb4f01d9db080db37ddb523082a4deb6d70816e25c6d30352e5"
+          "sha256": "5781818abdf0167052cbae835666101357f2a35b4c1f7bc65e12494297dbd7e3"
         }
       }
     },
@@ -1181,23 +1181,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "8e0b5885c2a3e61a312c588732ddee3622049e8e23eaed319cf90b993e94e7ab",
+      "drawing": "67b98a6a8430ae01d062ea5e4e592eaa8cc95a96ff9a757db7780a74caf301e7",
       "files": {
         "64": {
           "path": "badges/cleanTurn-club-64.png",
-          "sha256": "f29e0e79005079b446c759f10ecb01bb72e9a93e882878f7503bbc67e2a9eb02"
+          "sha256": "957da8f122cf44d18b6a3609f3b800e1449e92c6067e093d6ba3e89547566e3a"
         },
         "128": {
           "path": "badges/cleanTurn-club-128.png",
-          "sha256": "3f4feee358f3f2555f5591d1e085d0e733e51d1babed695c87ae98b5e7d95d31"
+          "sha256": "4fac9c8a79dcaf2632414401215373c94ff406aff75c20db21c579fa894762c8"
         },
         "256": {
           "path": "badges/cleanTurn-club-256.png",
-          "sha256": "da8cc3417da6d85526e362396a12e0d6b7770f5e48ba0d999bd1d7cbb3da228f"
+          "sha256": "d1b49210930322c6fdf3682966d661d885ac6b1004d08fc1eb7be079d8d78d14"
         },
         "512": {
           "path": "badges/cleanTurn-club-512.png",
-          "sha256": "8328b3c0750bff9f8183a0fb7a9803abfd9fcef05c97db1f339824afc1195cf6"
+          "sha256": "87b7408facbe1632a120284b99bd410bb2cd145a93ae44a6a7bfcf6e852835a5"
         }
       }
     },
@@ -1207,23 +1207,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "4124b09d4593caf444c9a37a4621dd03bc5681cc9294dadc1ebda31628c473e5",
+      "drawing": "125f94d46e5d6bac93fe767353308b414c53d86df36043ca520a546e4e9b2923",
       "files": {
         "64": {
           "path": "badges/cleanTurn-pro-64.png",
-          "sha256": "086e54d9a0f7e8f4a200cc282e50526b1e7d7dfd064a596b959961d15ad79341"
+          "sha256": "024d35a79564bb02c7bcc2f62e36071d3d07b7b1723d0cd89a5d5baedb0c715f"
         },
         "128": {
           "path": "badges/cleanTurn-pro-128.png",
-          "sha256": "68a431855d539ddf6aeaafc2e02832a2a4128c9d0872116515a5aafbf512f0c5"
+          "sha256": "d681091f7df3fd3753206b48d356cb5161f315c40682b402dc397609de954194"
         },
         "256": {
           "path": "badges/cleanTurn-pro-256.png",
-          "sha256": "98a6e2b886ea266a203c06ff9e740ff1f6b5ffdb46a0728d4c45f940c66e13ab"
+          "sha256": "bfb32ce21780c4247fd80556d7908d5bff03c7d7869677fae0e59ea17e026446"
         },
         "512": {
           "path": "badges/cleanTurn-pro-512.png",
-          "sha256": "602dc183b0d5186b55a1e60aec5b4aabcb00b4ae974de621de684173e7f32db0"
+          "sha256": "58bbe45ea6398383226b593bdf46ba675768bc648ca3290821be8856164aabf3"
         }
       }
     },
@@ -1233,23 +1233,23 @@
       "family": "throws",
       "level": "beginner",
       "scene": "day",
-      "drawing": "c398782aa36db2a8973587cb2d6a5c346bebea8583633a7cf5e5f703bedc6baa",
+      "drawing": "481d34acd2a04c44a1ac3bdebeb2d72ff48957ee8a14623866e8b079932f5d02",
       "files": {
         "64": {
           "path": "badges/tightDrill-beginner-64.png",
-          "sha256": "735b1c6c49b0c9c148500e498c1f9b8c3ebd5d1f1480cc32ca32d7f923ed86c3"
+          "sha256": "b01a581faee3a48efb2532c07500f987f9ad33a7632c42b00b4d5bc145e9ecae"
         },
         "128": {
           "path": "badges/tightDrill-beginner-128.png",
-          "sha256": "b48f4bd62ebd65de07bb59afaf23d02d2f27136110a458f60aa4fe42956d88cd"
+          "sha256": "c41c4d3ecfa61ad04de01572f33a54cf1c30a3c4fc2f4e58b8c72648da116ff4"
         },
         "256": {
           "path": "badges/tightDrill-beginner-256.png",
-          "sha256": "f614fa3a47f8e3770026ad68910fd50f64fadcc882962ad12d15820bc7e79f6f"
+          "sha256": "96b113111083858075853c52f39a109822d776d32ae563132673bb69865fbc34"
         },
         "512": {
           "path": "badges/tightDrill-beginner-512.png",
-          "sha256": "796083b35b0cb3f1f2aa0d8fe1305a30b5c2de93782772ca9175e1ff27990af2"
+          "sha256": "6b41b84401e2de2767cda8091435878ca1103dfeb9c624b72f93f2fa41f646d3"
         }
       }
     },
@@ -1259,23 +1259,23 @@
       "family": "throws",
       "level": "club",
       "scene": "tournament",
-      "drawing": "1016aa3890e7e5e25d71901d093fd714d31a33baa1c3a829da6aab90d63eafa5",
+      "drawing": "11e520889f9f55f159d84ee901dab8bd919d8e22826d287b7f8ae782d76e2efd",
       "files": {
         "64": {
           "path": "badges/tightDrill-club-64.png",
-          "sha256": "a1e94ced683fac3450e215c5bd6c8658ebd63c171ea60ea5da8eabdf49e90eb5"
+          "sha256": "aa4a3c87e9f12bc4656c8256c55f03e7bb4d933c6379df46619e1061a7dcf3f4"
         },
         "128": {
           "path": "badges/tightDrill-club-128.png",
-          "sha256": "9f9a194306169bed987cbed295e8d8520adf0968291364df5dc9ad7643f15eb1"
+          "sha256": "1da5f643670ff859f1e51095263d1aefe628dcba919db9cc4dd5be7d91d2aa9e"
         },
         "256": {
           "path": "badges/tightDrill-club-256.png",
-          "sha256": "70f6aa566d7e2838a2a95bedf67e337bbfa9ed8b1dd5e63aaa464d52ced8c9fc"
+          "sha256": "5ad95d38f183fa8e67e0d7a16bc27af588a0117bfe25f92cdabf469b8bcb22e9"
         },
         "512": {
           "path": "badges/tightDrill-club-512.png",
-          "sha256": "b23df5974215ccb1a0e5022d6ece29a17b7eca9c8e613359735cd51365f7248d"
+          "sha256": "f0a750510d28380381858f457892f1710fbdcdcf40d3ebba9107fb799d8facfa"
         }
       }
     },
@@ -1285,23 +1285,23 @@
       "family": "throws",
       "level": "pro",
       "scene": "mars",
-      "drawing": "21e5d78a0510b980f8ca7a973181e4f8c18c2c26ce65235de8cebb8ae9d8fe17",
+      "drawing": "25e9edc15569f4517342b1fbe55e20f785ac8c21b697bbb559b0e6fb2f16ab15",
       "files": {
         "64": {
           "path": "badges/tightDrill-pro-64.png",
-          "sha256": "c9d967766ed46a3cbf99080502ca00048b3252509f62bd7ef39e7745d61d579a"
+          "sha256": "548fb460ece24eb505a7586ab2850d2ffab24b44450da9bbe3dd786e7a632d76"
         },
         "128": {
           "path": "badges/tightDrill-pro-128.png",
-          "sha256": "6f7be3b04b42246ed0c22d3482667b2a4079be119f474a1a0828b7b841a70eae"
+          "sha256": "d451ed55304ae71ea7e8752b57009b6f95e4507deeb87cab86b240d7acec5b88"
         },
         "256": {
           "path": "badges/tightDrill-pro-256.png",
-          "sha256": "dc2d888b90e02ee5b12d56cf5ce4d0c480a3591c5566b3d2997ecda3ef98af4e"
+          "sha256": "6bd90b90f89bb5dd565d583b21025664d9b029cc733e2013999bc9ca5c8c0011"
         },
         "512": {
           "path": "badges/tightDrill-pro-512.png",
-          "sha256": "ea2f05e9ddab3f5e9087c32c0d370c6d75298e7149db29231c2f894d1d1ab9bb"
+          "sha256": "2a34541dc5b7cee50e0a194e2efe99cd80d5cfee6bdc4c7bd239e307b1cdf42f"
         }
       }
     },
@@ -1311,23 +1311,23 @@
       "family": "matches",
       "level": "beginner",
       "scene": "day",
-      "drawing": "83c628a7acdddf76f309c45bf8bb9e5c7d91a56ef1c8b4aa49bcced2df7d685c",
+      "drawing": "540ccecf54d186b5e5628abedcb20c222beab6b31c5d25ab7fcf261950f9c1ab",
       "files": {
         "64": {
           "path": "badges/played-beginner-64.png",
-          "sha256": "d797e02c8c64ddb140eb43a597bdca92fdf04b0947e7a3058d0b7daba3f45ae5"
+          "sha256": "1c774b66f31e1e8523abab0152c0825cb61eedfeb13219b296d388cef6f44e1a"
         },
         "128": {
           "path": "badges/played-beginner-128.png",
-          "sha256": "92753021f67435cd1de4afbca0dbed6ed9a6e10d709dc6c27520d128e04950ae"
+          "sha256": "78b026261374e2085ca51a6ad9692bf2a99d2aa3b64eb3d5b6cba7ac005c899f"
         },
         "256": {
           "path": "badges/played-beginner-256.png",
-          "sha256": "0cdd321de08a6753e53fb3de3aab6b94fa0d6d570c2e52837418cbe07ba9aee1"
+          "sha256": "66e2b2f43564832191dd2460fba308db49fc58a284180c93678582833e63d362"
         },
         "512": {
           "path": "badges/played-beginner-512.png",
-          "sha256": "a511fd0357821f2d971e89efc39350d5e980636a73c4f4cea0930e2ee9ba2a55"
+          "sha256": "cf6c8b5e99d7f53df5766e58b5a4d6239516efc822fc6de9da1370a04fd242a1"
         }
       }
     },
@@ -1337,23 +1337,23 @@
       "family": "matches",
       "level": "club",
       "scene": "tournament",
-      "drawing": "8a4bb43789605d5e078726e87a9de784807fe74bf05d1feebf0bd09f8167e5b6",
+      "drawing": "d79fdaa4152a1240577e935e239975deedd7d3062103e7c7b7381ed053137b2e",
       "files": {
         "64": {
           "path": "badges/played-club-64.png",
-          "sha256": "c846fdf91b9db396cbfd03a4f47dcb62972c1a80f7ba65568e96c7bb688158f7"
+          "sha256": "ee5ad89ddf4cd8c531abb4835de92311d2248a737fd559580b0f0088b74368bb"
         },
         "128": {
           "path": "badges/played-club-128.png",
-          "sha256": "d109dfbe625a754f5f97d50f3fa58bfbfb0f46cc3f96a69c53812c90b28cfec1"
+          "sha256": "cbcd8d93ac9afdfc0b5dbd4cdabd2ef5cb9a241fcfc454bfa107f65fc38457cc"
         },
         "256": {
           "path": "badges/played-club-256.png",
-          "sha256": "dacbe2ba446e7cb2a7257b2e7637899760c5bb0601fde862b9e2036898049150"
+          "sha256": "45edda2f5187667b6185c2672c5f568b199c2e00a073b468b49819cac70baf1f"
         },
         "512": {
           "path": "badges/played-club-512.png",
-          "sha256": "88128bf43a858f776b903c1e8e50f5984e864ab6322a0ca131b932b7ab44bd82"
+          "sha256": "3dccadcc03098fde001c2f2361f98db1aac8911adb391ee33587c0020690d09d"
         }
       }
     },
@@ -1363,23 +1363,23 @@
       "family": "matches",
       "level": "pro",
       "scene": "mars",
-      "drawing": "f7e4182577d2bb16f921eab4c7ff43db74ea2c3039a2f5af0fcc7a527f304f50",
+      "drawing": "23959a538be5c70a38cc2ea1f3db9eb0312fa1d77f27d68beaff56b0ba78dc7e",
       "files": {
         "64": {
           "path": "badges/played-pro-64.png",
-          "sha256": "e6232478384f364e78201f21b222a52e82de09f83e4c7f5641f13e9ac549e3b0"
+          "sha256": "076cdf0286d742504466ab9509bf0985a206c864e056ac18fe0cb085ee0b417c"
         },
         "128": {
           "path": "badges/played-pro-128.png",
-          "sha256": "d13882c6a5c0fd8a643a22a265d95a316216a640e419c4b0cd78ac20b3758795"
+          "sha256": "cd4293c9735da83c3834f977cc1f4f91a9d2b37b8e94dbd7ae6bde89fe3f2fd2"
         },
         "256": {
           "path": "badges/played-pro-256.png",
-          "sha256": "c18926336ad7e315283a17d89ea356025faf56a82ebf258a44e2f65e8b47c812"
+          "sha256": "8b38bf4b6a34726d8ad5dfcf9421026ecb4629f4bb2e05bdbae214f29bf9106a"
         },
         "512": {
           "path": "badges/played-pro-512.png",
-          "sha256": "c81f5736c8efdc6982feb672f982a31f311edf3b9063287b291c2e6de12758ee"
+          "sha256": "1ea8be09058c421e2977acd8f165ffd7006e0803c9cf72180de209312892331b"
         }
       }
     },
@@ -1389,23 +1389,23 @@
       "family": "matches",
       "level": "beginner",
       "scene": "day",
-      "drawing": "1af3d25178d3797705e34006d3e3dd375fbbf6089fdba5d5922b45ff36ba6294",
+      "drawing": "edeaa01ad390bce7883fd0b6fb8e9182bad5b53365ba4fc19a68c980f105102e",
       "files": {
         "64": {
           "path": "badges/winner-beginner-64.png",
-          "sha256": "40bbae8b9624a89b72993ed716455242cb9ba8dfbbd3b780d43620fa15f1974f"
+          "sha256": "04d84f4f7673fabba3ba03e1d4fa498bbdddaac9b1a666586e441028657a5904"
         },
         "128": {
           "path": "badges/winner-beginner-128.png",
-          "sha256": "f30fd7554d93ff357d3a548bd08af20c6a9e8638d33fef0b5c45377170d0cc23"
+          "sha256": "b30337a9dc5a3a09702d088f13cf206318fc1a5bd54f705e48750bfeeb9b6e6d"
         },
         "256": {
           "path": "badges/winner-beginner-256.png",
-          "sha256": "fe488e5957a293c4fe03cfa74c9a76b3e5451abe9a55edc90f04a56608d60eed"
+          "sha256": "28fc1328d2671e583034dbf40a5db8608ab0ba7dd96e69044f437c68c7927c88"
         },
         "512": {
           "path": "badges/winner-beginner-512.png",
-          "sha256": "6d126f50cf739593243c178f6af354d6eef27961eff735ef6d106c0420244c73"
+          "sha256": "2469150e84164dfeac23de7e59cbf26f67aef45aa8995fa57a061b79850111b8"
         }
       }
     },
@@ -1415,23 +1415,23 @@
       "family": "matches",
       "level": "club",
       "scene": "tournament",
-      "drawing": "0ce1bba6abcec120947adf48dbd098f16c290b785c2b2a8e400c6c1b3ce4d263",
+      "drawing": "6e0e64884fd5eddb4eaf400555cfc3e65a6478c170ddcb90638445ea3ee39e01",
       "files": {
         "64": {
           "path": "badges/winner-club-64.png",
-          "sha256": "04b167ac1a99019eae63acdfb8bbb69357ba7a5982eb3b42929a52edbf54e74f"
+          "sha256": "f2ddf9a920cca89a27284deb3e961603f4c5392865d4a40d9ddbd960c03ae6fd"
         },
         "128": {
           "path": "badges/winner-club-128.png",
-          "sha256": "2d99233484846e9e85fa997cc52998f353595bf97abef002289c51d17b5223b2"
+          "sha256": "f769d3be6b8451f779e31f604b28d551f76cf154bdec179e52e8026d74efc998"
         },
         "256": {
           "path": "badges/winner-club-256.png",
-          "sha256": "afe89c026d46901d53de510a376dd099396ece4fbc7b26a2e3fd6b289c1826bf"
+          "sha256": "be9837325f1657d7ad7de085edbe6c1d9a9781e03fc6b872dfa3aa2550c6fcbd"
         },
         "512": {
           "path": "badges/winner-club-512.png",
-          "sha256": "d741f2a39523b91af2dba993942b691b0606ce544a7ba6585ade335f6e8c440d"
+          "sha256": "8959f08e169881dbf9472c344f218a4bf3901f3e119b04e109bd3e004c68424b"
         }
       }
     },
@@ -1441,23 +1441,23 @@
       "family": "matches",
       "level": "pro",
       "scene": "mars",
-      "drawing": "609add756718bb5ee60f79ad7c5dfa1ddff01b670b90c88401146aacbb2d90e1",
+      "drawing": "e0351dd6803800da7f3797da1a153d06ac21a1ad5d7c45333f0688a8c3ed266c",
       "files": {
         "64": {
           "path": "badges/winner-pro-64.png",
-          "sha256": "a06b96cbbfd4ba05034937024f68751e3dc2e9d72e2508f281aa62225c79ab22"
+          "sha256": "cf0aab2839178e1b4d3de10dbcf1577bbde639bf98039ba35174f23bdb1d6619"
         },
         "128": {
           "path": "badges/winner-pro-128.png",
-          "sha256": "2d3d6566add60177ca6f8436afdb72b341d4a6f73370bdfb4db407c2be0c6b5d"
+          "sha256": "3044bd3f8368d0f71b1a8420a65f8f250fca2725dcb9bff87690d49c0de63ed7"
         },
         "256": {
           "path": "badges/winner-pro-256.png",
-          "sha256": "19a4a689cd3319d1b137c4869389a3e87656981749d0b7e5f46d18e62e23519d"
+          "sha256": "0e41a254dc8a1564bc9f0510436474eb77d161e41599892f4ae0c0a5c634647f"
         },
         "512": {
           "path": "badges/winner-pro-512.png",
-          "sha256": "1fb01645cf985d32060351dd519065646a0d6ad978370818196e042cc2d02523"
+          "sha256": "ece2f62e812a2aea7b8d24ce5e9183f25096dd3750b1c8009399a85fe48eac20"
         }
       }
     },
@@ -1467,23 +1467,23 @@
       "family": "matches",
       "level": "beginner",
       "scene": "day",
-      "drawing": "7eca1310ae8a0b71baec585211e4d4a87e1f1f5a7733c087c132811eee8b0a08",
+      "drawing": "05a7bf36cdb6091258e859c2687ff8ed7484f24ba4010e55523709635355a0ea",
       "files": {
         "64": {
           "path": "badges/comeback-beginner-64.png",
-          "sha256": "d67bed3ab7c7f491dd7836a68da544171b75aed0702c5fb1d31f16d4e0987bcf"
+          "sha256": "03cdcc619c599cc97de7111627107c0267c565f443ba3f234908cbce141ed9d7"
         },
         "128": {
           "path": "badges/comeback-beginner-128.png",
-          "sha256": "c0f890717d390d429d3056d866d16ba49bf9fb87b72773c28dc1c3df5b78ea29"
+          "sha256": "2d86eb4a9e8695f2cbd140572da0ff9ed992c3375bd01555c365830792533aa6"
         },
         "256": {
           "path": "badges/comeback-beginner-256.png",
-          "sha256": "02798a6e66ef83d2fa2bb2cca805631122e2f3df731d7f07255976f00f810ab7"
+          "sha256": "f8badcf3c15614871de0428e683ea8186f8ab286739ee357c2e54d8f4ea97216"
         },
         "512": {
           "path": "badges/comeback-beginner-512.png",
-          "sha256": "070e491e5f60b540eeff8e02711faa176642268d3f6c159155568c5b76cd65be"
+          "sha256": "60b1abab47519c76f594e22ff71b8e76a33be066e2232bdea4f3d47283f0275e"
         }
       }
     },
@@ -1493,23 +1493,23 @@
       "family": "matches",
       "level": "club",
       "scene": "tournament",
-      "drawing": "d031b0bc3784cb1435a0d560f75abb85fc3d1a4fc3b650ce15888b48e0152821",
+      "drawing": "91ff47d78de41289417b4e8499c5f06f2c622078cf6a23bc3223b0b7d1224ce1",
       "files": {
         "64": {
           "path": "badges/comeback-club-64.png",
-          "sha256": "e0f79870f25b6a29a77246e751b95e0b7f617f06dd1e3504cd9517bf2775b9a3"
+          "sha256": "1d9502ce45a58222de19762091f6d39e8613d5d07624410c85d88250bedb5932"
         },
         "128": {
           "path": "badges/comeback-club-128.png",
-          "sha256": "64ab0820c781d67ab767e5bd0d560f483ca0cd5cd4d3c347843c412187ec75e8"
+          "sha256": "8bb8d0584e936eade064756a0b76f55c8b44acf54affc30234d496b25781a543"
         },
         "256": {
           "path": "badges/comeback-club-256.png",
-          "sha256": "730abae23d2a190b23a83efcf602df4038a8551812ccd1aa087ca9c752be1cd2"
+          "sha256": "5e912ac18c3ee7278c00e74bfb7416d28d363683e3ebe7645b90e00d7eddbfd7"
         },
         "512": {
           "path": "badges/comeback-club-512.png",
-          "sha256": "04359c2603a998efb3fd77c6158c39d6584137fb22905081a74bdee4bb1a9dd2"
+          "sha256": "43914ae528437f298bc2973bc44605da7a89a7021615422607962f3e15ebdf48"
         }
       }
     },
@@ -1519,23 +1519,23 @@
       "family": "matches",
       "level": "pro",
       "scene": "mars",
-      "drawing": "34d4db00768ccea378ccdc2ab4080b170f199597eae5d7ca0206cb751aee4b36",
+      "drawing": "c5d2ef0e91a103dccbd7bca1b5d54528ee5ca40145e413a62fb774cf7aa9cd54",
       "files": {
         "64": {
           "path": "badges/comeback-pro-64.png",
-          "sha256": "98de3ceb3bc55e0e822f6362c4f9af506d1441780445269648ce60470e3942a2"
+          "sha256": "794a4187ec7e559fb5eb540f325ceca9b35561ddf38be87011f243e5bc4ceae6"
         },
         "128": {
           "path": "badges/comeback-pro-128.png",
-          "sha256": "95a583778fcd32f9eb0c52bddd7a817ef37a3406d136c450c520df01207bc0cd"
+          "sha256": "713ebf70933d5a888579738da302c94dde62fedfad1b3cb1204b5c898ad55703"
         },
         "256": {
           "path": "badges/comeback-pro-256.png",
-          "sha256": "acd2d8b8caedc3bb1083f09f14900321037dac4b0a0a8c710a95afe10aa2fffd"
+          "sha256": "8f8da524c3928d507d8e810fea71e817bcfdc53b762e17b6c132042619f51761"
         },
         "512": {
           "path": "badges/comeback-pro-512.png",
-          "sha256": "b8170153e1329412575e8d9f58bd8ab82cffb7cbf8298cbc3c62fb734476d7fe"
+          "sha256": "48b925ec7e3cd5e7074caf1edaa5d918e324b886478adc2f901a1d9ca4a1faec"
         }
       }
     },
@@ -1545,23 +1545,23 @@
       "family": "matches",
       "level": "beginner",
       "scene": "day",
-      "drawing": "14983791b8268ac6fa9dd155cd01faf21cd409b972cb4c54246ad9377b612d03",
+      "drawing": "be5a43aae7469ce1f90858c1c825496c2d7e285d3b0621260ca6edddb7ac5b76",
       "files": {
         "64": {
           "path": "badges/winStreak-beginner-64.png",
-          "sha256": "cd99c33a302f31bb2b994584fa97fa92b3f6ef105d4ea7d4ba58e1fa60f5f610"
+          "sha256": "004a4f9b7249cbb7baaa61d87c48d829327fb6d95138a12ff1e2feca0130d9b2"
         },
         "128": {
           "path": "badges/winStreak-beginner-128.png",
-          "sha256": "efcb15505a4e36c98a474547f930e46e8f9e80bc31629f0a686bf2f765a58df5"
+          "sha256": "cdde70da22832671ace5b3122acfe979747fee01dc9ca65d5ebb06109b69b32c"
         },
         "256": {
           "path": "badges/winStreak-beginner-256.png",
-          "sha256": "529f8f36e82cc383e6a13c8d5c4bc5239672ebcbb502cf90300a606dbc5fa769"
+          "sha256": "bf46bcd0897434e344065b3a3c8e05afdebc41cbcacf53bca2a2753fc28f1507"
         },
         "512": {
           "path": "badges/winStreak-beginner-512.png",
-          "sha256": "15b651a017b1ea160b639a4fc7d06f7fc4eb47fbfcf3d42e6547b6573e53ed18"
+          "sha256": "9a6954fd2fee285899caf0d05590f8d248c3c73c3b39a1b97ab1cda27197db4e"
         }
       }
     },
@@ -1571,23 +1571,23 @@
       "family": "matches",
       "level": "club",
       "scene": "tournament",
-      "drawing": "5ff84015dfba6aaaee962057a138177f20e8a1ece52a475e242bf0cba804d1a8",
+      "drawing": "cbab7a587d756c61d99a26641b08346acd8e327e86cfcaea54f9cf14f870640a",
       "files": {
         "64": {
           "path": "badges/winStreak-club-64.png",
-          "sha256": "cd996433cf81f3cc8def372db01bd9879773607ab6e50e1544b7770418c95e20"
+          "sha256": "b41e21f9fb00c7aefc9daf8f9568b8464b571f4783ec77636465452b33b73534"
         },
         "128": {
           "path": "badges/winStreak-club-128.png",
-          "sha256": "e9ca4b77704f6d9a16fb8bcf08aa8c7c5346a75e59158095944d97befa0537bb"
+          "sha256": "9eaef945935e7c03c23b22b221049932ea29c8ef8554af9b712939f5a55b580d"
         },
         "256": {
           "path": "badges/winStreak-club-256.png",
-          "sha256": "de3fbcdd7ccb80b9fea40816c6119602af37d0a47b28947aebde3bad2bed8e24"
+          "sha256": "8970211f5c2203345f3875510408b78d28e10d398547dcd98e985a28d9a33888"
         },
         "512": {
           "path": "badges/winStreak-club-512.png",
-          "sha256": "afb73ff11e251b20639b7e62b04d54a43639c71870ca42423d07e00d0df75456"
+          "sha256": "b6d215efdf80ef752fa3a00a36d0ac00c0f1fd2c9eefc9e1581eb4293dea6018"
         }
       }
     },
@@ -1597,23 +1597,23 @@
       "family": "matches",
       "level": "pro",
       "scene": "mars",
-      "drawing": "ea5510c079c61284c4bc556d5eb9b3cafff9c7f9512e13cac6f606ccb2efb182",
+      "drawing": "d2a103b95fad757f5fd11115323da6665ea78822046fc17850721df9e4e81ee0",
       "files": {
         "64": {
           "path": "badges/winStreak-pro-64.png",
-          "sha256": "bf609e8da3b850fa1fd2b9e655e596e636cd8aca178426250611e11419acdf9f"
+          "sha256": "741fbe8858c742f9f81ef3ad9bd9df599968663bf1d650f0c0b1909cd36832ce"
         },
         "128": {
           "path": "badges/winStreak-pro-128.png",
-          "sha256": "bb2cae3008e8a1a3e0676f23673553fe0bf829915ff45160fcd27a0375fb1858"
+          "sha256": "3c4ebf862cc29477af0ec730b2ba97a4e3505877eed5ff27c8fe102950d87f9d"
         },
         "256": {
           "path": "badges/winStreak-pro-256.png",
-          "sha256": "4a1908045c097c26a591f3ed3ce58d0ff0fa0d7424062aa5bb8618d4a23cdd25"
+          "sha256": "fe17919620d17a889d3d74f0ea19d46d0c36ab64f27a59de0e8804565d6c3b49"
         },
         "512": {
           "path": "badges/winStreak-pro-512.png",
-          "sha256": "16d791d19d6649b3bb22859b4d7af82dd936969bc03426acfcba78eaa6c8083e"
+          "sha256": "9face7d439827b9f5491c2ae432f6c2399c94f57bf7791942cb89782ee1ae616"
         }
       }
     },
@@ -1623,23 +1623,23 @@
       "family": "matches",
       "level": "beginner",
       "scene": "day",
-      "drawing": "22356b0c6eb14693c694a0c0b19d8efbad7c946fc65a54656246ca27276aa48a",
+      "drawing": "3fe953a0fe8e529cff63917afe8b72ffd04866dfeabc0a3d5830355d756ea0e7",
       "files": {
         "64": {
           "path": "badges/beatPro-beginner-64.png",
-          "sha256": "d960a3e193318d9483729af275eb2c633ddb02e2cbdec34f49546e0a41705ab1"
+          "sha256": "fb9f11600f8eed2708299553bd98d8a4644ed9111757acccefccbb1cdb33cf49"
         },
         "128": {
           "path": "badges/beatPro-beginner-128.png",
-          "sha256": "01cce83f9e1633caa7ff13188102b43f0a6eb4a62b7b23f9ab94e9abeb3df467"
+          "sha256": "927a7be41875e81adcad94f83be41d129c8c6e71550feda054fc387a2b2c9c80"
         },
         "256": {
           "path": "badges/beatPro-beginner-256.png",
-          "sha256": "8e05892667200afb3a204a5f9379fc35e02f5ecb1a04150be826b2507b8510a1"
+          "sha256": "39571b98b09ac59d7b36a0d589e8943942aa693603aeb8ce495541af9dc9daac"
         },
         "512": {
           "path": "badges/beatPro-beginner-512.png",
-          "sha256": "b70b280bd424057601a0917c130ab6c56f1a4d8b450dfe2e3f5fd79587b36708"
+          "sha256": "142c3f90b61d99446ecac9bdf135b0d1a37281d387d46072cf7f6ff6e0294023"
         }
       }
     },
@@ -1649,23 +1649,23 @@
       "family": "matches",
       "level": "club",
       "scene": "tournament",
-      "drawing": "8e8d99c1b6835554eb64da1f27b5f60ec33a5632fee12d69e0c6f04f403e64b1",
+      "drawing": "ea85146319d64b5657264b6b1aa91c37811ab4789182cd79a4ad23321013ed17",
       "files": {
         "64": {
           "path": "badges/beatPro-club-64.png",
-          "sha256": "0a362e45694b47fee248a132b34378f10713b80c18e76731c013d951a5aebb2f"
+          "sha256": "7bccfe7ad70086da1cd4df737a20a8f4df85d14a5158e87aaf34e2daacea71e5"
         },
         "128": {
           "path": "badges/beatPro-club-128.png",
-          "sha256": "a4ba7c057767ef81d1549add01ee42d233ff12aed7ecc00e9167790346904470"
+          "sha256": "dd0735d02b93305fe23a720b6cb15e3ade17127b8a85bfa8daeadcf35c9bf7f4"
         },
         "256": {
           "path": "badges/beatPro-club-256.png",
-          "sha256": "e179253968a26e76f3fc903900d0df49f036a8742e20733710f84861cdebe7bf"
+          "sha256": "9c5fbf61f682fc2bde662b8d7f8eab9f2b645fa763ec7551b86a16655b0358ce"
         },
         "512": {
           "path": "badges/beatPro-club-512.png",
-          "sha256": "41801fca4855707fc9ee09e6fd599d9dfdfa58be956dcd0ba7272acf6a59e85c"
+          "sha256": "c4af533a7310307a6ee60370fec6ca3e48b97ff70c9066f8e75c2f6749a99a6c"
         }
       }
     },
@@ -1675,23 +1675,23 @@
       "family": "matches",
       "level": "pro",
       "scene": "mars",
-      "drawing": "0a3f5a5c01b4dfad15747da5bec4d223872d7d1b4466ef9e0175b8bb276d70a6",
+      "drawing": "2f84fee9266bed1cd267933fc803c8434d0860fafee7f6ab6993f56e42eae4a2",
       "files": {
         "64": {
           "path": "badges/beatPro-pro-64.png",
-          "sha256": "463e2ecd395db4de3fcfdadada4cf6b59440c41541affe69a9976d2e220afa2a"
+          "sha256": "4fe157d60a23fe3f28af917ea7b99897f901fcb132d1b8833a09c67c29907961"
         },
         "128": {
           "path": "badges/beatPro-pro-128.png",
-          "sha256": "e138d7f68407916d4230d1ae2bc5d7a68be935670c00c546a08a58e543fcb361"
+          "sha256": "579d143cf5be91557819f38de524882feed389c8c3b87e9c55a1ef4f6374a36e"
         },
         "256": {
           "path": "badges/beatPro-pro-256.png",
-          "sha256": "84d5088c4da736ffdb750ae34d5e48d3dec4b247b4b8559e71fd44cba1625c53"
+          "sha256": "42875395514d83f394d2492d52eba2e6c253f5deeab9918563ef6178a02f5a2e"
         },
         "512": {
           "path": "badges/beatPro-pro-512.png",
-          "sha256": "f0a242b4adeafe98094f3fe35fe365725307ed325a82535a7d57733ba3a38731"
+          "sha256": "f8aed9c793a79af9350b136a538a1079f659f0f13c7494995590d94b11dcc8b4"
         }
       }
     },
@@ -1701,23 +1701,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "63b58612cfd2bbd58390e3bc83d061399110fae08a9bc7580a17068287691a78",
+      "drawing": "86d0604306078a787b8763a47547edd8e78e18a70c2a4bca7c6c3b243acd573a",
       "files": {
         "64": {
           "path": "badges/fullPitch-beginner-64.png",
-          "sha256": "fe9213d81bb0aa08d95eadb79c2d4da5bc09da725c0447ae9f22977a7a5f1070"
+          "sha256": "0fa9ac08b6814403206588fc2fc55ce039fe0a90401202babc8c6e71be09cb0f"
         },
         "128": {
           "path": "badges/fullPitch-beginner-128.png",
-          "sha256": "4c069dfd12ba5e7ef306723b07aafcef7faa757c9210e9f8e4f63448175b35e8"
+          "sha256": "c282ae0de13f212ce7aaeb4d926743b746bd1bcce3f04199cfdd54fb9e71ac03"
         },
         "256": {
           "path": "badges/fullPitch-beginner-256.png",
-          "sha256": "e0065d10cbe3daec0becb359640ad6068a1373441b3f7d4e22fa2083f60affd5"
+          "sha256": "ebc58ed1219a89570659d88ca25edea1c1e0536b52662d6ed85521b397c1ce33"
         },
         "512": {
           "path": "badges/fullPitch-beginner-512.png",
-          "sha256": "a2634adc83d76516f2f076de3b01d97fcad2f3e54cda00b5ea98154b32494e28"
+          "sha256": "0f3820486b651e1991a5cb9c9b7d4c2e2417eac7339b5a28ae2d8c16922301f0"
         }
       }
     },
@@ -1727,23 +1727,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "de202c8f1702be03a736ac16431713f04593668ced5388a3e5c9ccf96b7de5bc",
+      "drawing": "d839454909fc254193a2365b26d559c4d99426745da353ff9cc6f8718481386b",
       "files": {
         "64": {
           "path": "badges/fullPitch-club-64.png",
-          "sha256": "23e3360437838ae867463edf8a75daaa125c42c9f6e5066e23e4bd650fdad59f"
+          "sha256": "560eb51aeebc2fa6740941f94dc02721c7cdb46bcc70db18ca410a686c081bd0"
         },
         "128": {
           "path": "badges/fullPitch-club-128.png",
-          "sha256": "40a4fd1bf2f8ca866db5cfcb4f064e228d794dd64803ee5f68f3526aa828ac3a"
+          "sha256": "519667fa62c20e94da417040246aa3cbf1d50a62a0331370463fcf6411b0c7bb"
         },
         "256": {
           "path": "badges/fullPitch-club-256.png",
-          "sha256": "311b41fdabd57468e84190cc1edd9edd6efd942e76ff2dc7568f3b2dc63c42cd"
+          "sha256": "2f5b84c989ac4d163b476711debde55f203d882c8a68052c32fb630b0acf3554"
         },
         "512": {
           "path": "badges/fullPitch-club-512.png",
-          "sha256": "9dd894a678d88ca41c220fd00fa9a9f2cf90f77dcdd1742607f77b32d1946696"
+          "sha256": "bf7391a0e87d692569066cb610550afbb56ac2fd16b3044d67bfaafd653c3048"
         }
       }
     },
@@ -1753,23 +1753,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "e10fa1b6ef0214859fa0c11b165b6abf165435d2b9bf1fc4b76d1678b9088e90",
+      "drawing": "8c23402942d7cc64cce9a3bc6c7d7fd9e8b21ec00c4ed0fadeae5b725479999a",
       "files": {
         "64": {
           "path": "badges/fullPitch-pro-64.png",
-          "sha256": "afca3b2ac9f3a6f659aa3240a4fe2bbd07d74263edeea5ccf42a57bb9d657e84"
+          "sha256": "f9ffa2382ae0687d0a3c4675793b5e09daf0106ff8b1d4ffb5cf1e04910620d5"
         },
         "128": {
           "path": "badges/fullPitch-pro-128.png",
-          "sha256": "9473831f8237ee10fef93fd186651bb12d5dc16ae95e8703ec67c3cc6158e72f"
+          "sha256": "0c7a3457c40be1fd550f1ce1a0eb5997424a45fa087724498795c445fed8c643"
         },
         "256": {
           "path": "badges/fullPitch-pro-256.png",
-          "sha256": "1112e40fd9a593036e5097e533bd809f6f4b17ef31f38febb0101a4cb4f8a8aa"
+          "sha256": "83b6574a21a30a09c6f256a6aa3b82924d5ace4c2f098332fc745ea1e33c8339"
         },
         "512": {
           "path": "badges/fullPitch-pro-512.png",
-          "sha256": "10b0873f49ef64990c0ca4dc78bc344130ec2047f0cbef8ccaf8bbd932806b41"
+          "sha256": "2c7f1ba3a4957a90e1bd4dda10774febf5bc46ef8f4cabd2fdba64ab5f99f5d8"
         }
       }
     },
@@ -1779,23 +1779,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "5886ccc25038c9afa482c24dfc382abea52aa5397e1d7c794d28623255476cbe",
+      "drawing": "93185de3169f713cc58b3df7d241732a9075b8c58a59fa24ee443c73e41f5e16",
       "files": {
         "64": {
           "path": "badges/regular-beginner-64.png",
-          "sha256": "dd6c47ae7d19e3d18202fc953935fc65c44b9701cd0991abc7448c8a9db54fc1"
+          "sha256": "98577481181109eeb24e9a6943382ad43c3b65b24ac6734b57cca7261ef21006"
         },
         "128": {
           "path": "badges/regular-beginner-128.png",
-          "sha256": "09a9436b1d9ddb783fee33ddb8cefb18376f8ac15b57b5715b65011374c981d7"
+          "sha256": "4be195ee08cf3c51e9828d17882dedfedde5f7611d6a27ac75bc8c87a853a238"
         },
         "256": {
           "path": "badges/regular-beginner-256.png",
-          "sha256": "35c6aeca025e276fabb7cbeb854dc7837bfa0a8163349544873cbf81a8e85eed"
+          "sha256": "cbf05117663c90cbea722a42e49d93af531560f1731dcdc3498bace29e3e12ef"
         },
         "512": {
           "path": "badges/regular-beginner-512.png",
-          "sha256": "95bcb294c0ef205fd5349c37b1312c9d826b89b2880d5910e4e93c823a4c5529"
+          "sha256": "2c3b21224bcab16dc89afa52bbe5081257413803d7b81b07e58be4c5cd4e26b3"
         }
       }
     },
@@ -1805,23 +1805,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "e96e80372e7661e6e1eb4e356cb918897ee2348681040a9ce878faa526e0a2cd",
+      "drawing": "32b40f222a6267c4a5caa22056fd2212e60db238e48015ce9da89802ec0e5591",
       "files": {
         "64": {
           "path": "badges/regular-club-64.png",
-          "sha256": "3db2070efd3061856e2802184457cbc927c1960e67eede1f850354a8d4d08527"
+          "sha256": "a42682467020ac5e58f00eda691eb90d5b4c3b76976d73d06ad26a57c25d203d"
         },
         "128": {
           "path": "badges/regular-club-128.png",
-          "sha256": "82ac031816537b7c3f64324af920fc1b639b08bcdf5a60fb97b2d0e3f8900dcd"
+          "sha256": "2a3441f910d99c20a29f7097938bbab7e8487ccd3f067e95e736fe38c4db623a"
         },
         "256": {
           "path": "badges/regular-club-256.png",
-          "sha256": "abd6df3a7a9aceef405d4a0e0462098782029dc68ab8d7674821a66148ab3e42"
+          "sha256": "25ff58cba7d8b0c1be61b720e2755cc0ede3a013b3e58d9db146b9d55cb27be6"
         },
         "512": {
           "path": "badges/regular-club-512.png",
-          "sha256": "1b1768981de3e9be59d7220e58a3b8b096f08d43bafc37957f593caf057e92e4"
+          "sha256": "5f890f31db1a0703e6f5ab84fd1b882928b502a296da9973d03e75bdacc05c77"
         }
       }
     },
@@ -1831,23 +1831,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "8b960b2acf7f2a497885a84c9b5be3c0a2513e6215c5b4a93937a49b6d1d00ec",
+      "drawing": "69c7effc125f6d4b9147b726d483ba2e4c4ed17f1548e1a01eab7028ba6ce203",
       "files": {
         "64": {
           "path": "badges/regular-pro-64.png",
-          "sha256": "eafa39d1955e07228e6dbdf10ad112457ceffc2dcc8baac0e3711c358b1599f0"
+          "sha256": "cf5ffb9e98b18c8537cfab78a88903cb97da9ca065e6373c898ac5cb41c6dd3b"
         },
         "128": {
           "path": "badges/regular-pro-128.png",
-          "sha256": "77ec929523b07b475c05c8ea89130afacdf5e9eba810e8c7a28bc970c46361c9"
+          "sha256": "e10ec6e88e5649de2f0a8d953dd408e2d881e205bbe3c7b61dbe9d7f7e7c4d47"
         },
         "256": {
           "path": "badges/regular-pro-256.png",
-          "sha256": "0a21b3abc90766742367daff79381f3f9afab798517c91353e220f64469664af"
+          "sha256": "16a4c54ffc8da00e6dc410353abf7d85f9216ea9592d99a4df7a8cd7a6df2546"
         },
         "512": {
           "path": "badges/regular-pro-512.png",
-          "sha256": "e33b08ebb1af4a976da8a4052351091ff25bc147e03a3f4f1a1cb05cd0410d4b"
+          "sha256": "542e42200eb36fd64ebcd00ab756c63ad39bbbc61cb2c898215f2c891170de53"
         }
       }
     },
@@ -1857,23 +1857,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "b85c0da790f9213bb4321bb2d9725345b2df543d726a9fe58f755af0fabd0002",
+      "drawing": "8c81c43e630ef6f457c0654daff1d0b77417d4b7af230524200ed6642759d7b2",
       "files": {
         "64": {
           "path": "badges/threeCountries-beginner-64.png",
-          "sha256": "2a110f6ff5c427427182bdaaf2439b30b752e21bbbff4e7d6543342970d5b83b"
+          "sha256": "b1dda3e8fec673b15429215959a260c8c2c90f218d17cff7e6591ffbf1040ccb"
         },
         "128": {
           "path": "badges/threeCountries-beginner-128.png",
-          "sha256": "814fa966d58bb7c91ec166d3bbc0bc932563f1fca38ff62e37b763ba568f54b8"
+          "sha256": "5dbd60fcde3bd60064b7a4dd020032ad26d995d3e40fa362e6a2377a2fc697e5"
         },
         "256": {
           "path": "badges/threeCountries-beginner-256.png",
-          "sha256": "e70675238ee60194dd6a1944d2ec2dc9ed4917c04a9cbce0e43756a119495d72"
+          "sha256": "9735ba101680493aafdeba4e0c78936a5d160f05707651f4f1df2b3bd24498af"
         },
         "512": {
           "path": "badges/threeCountries-beginner-512.png",
-          "sha256": "f977b1e4133d7785b75301fde4fccdc73ccaf0fadb664d5454f3d848401d20ef"
+          "sha256": "70ffe808185a7ae9c403763589ab1cebb87739e72d85384b15d821fe8d199872"
         }
       }
     },
@@ -1883,23 +1883,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "1ef462c311baf1f89a7d1760e735e80cd56783a0f0efb52856a015bd818e25d3",
+      "drawing": "25701886d09e72825f007aa338cdd5006d79d32db5cb6510fcf497d9caf10824",
       "files": {
         "64": {
           "path": "badges/threeCountries-club-64.png",
-          "sha256": "98b8f91a09b923587c22e887b8db197c2911e153a0669eb857dad4e1157fa778"
+          "sha256": "e48dffe4d84535baf087b169b24201f34357234ff914ded643e1bbfcf1ad5f21"
         },
         "128": {
           "path": "badges/threeCountries-club-128.png",
-          "sha256": "df05f00ae377ac23ffd0c51222396aad3e2ec17ed2de7c419f489e5292dc8a02"
+          "sha256": "d58967bf6cdd205888647153adab62c19bdae45ce8c1d4ea005213adc114693a"
         },
         "256": {
           "path": "badges/threeCountries-club-256.png",
-          "sha256": "70bbccda7a6eb2fc5a28975ba5f614b9826cef23757105a2cf3b9df9adc05e02"
+          "sha256": "c21ec306157518b029d3dc50f32f3a3ab0f40c766d05590a3e0ebbda171e97a3"
         },
         "512": {
           "path": "badges/threeCountries-club-512.png",
-          "sha256": "8318188f68832d6a32ea2e22740cf0f70e24931144ad429f1396971f72163b20"
+          "sha256": "43dc3ddf61264e12571eb56e68e001890fb88450cdb99bc9eadcff7a86357d14"
         }
       }
     },
@@ -1909,23 +1909,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "939c91dbdabb83546d2d1f6f92536e35fc6d143ed95dab268cb7e6d63e6f02c0",
+      "drawing": "c2b16803e9b036dba0380373cce51179e7b99304de9d5a674d7755384678d2ad",
       "files": {
         "64": {
           "path": "badges/threeCountries-pro-64.png",
-          "sha256": "ec3037cced6fef2e9fd3e1cd4c27fc24ff10d2906e780b7e0f16b3e67d6591de"
+          "sha256": "f0886202b59e0867d9fc4c148a7d35245dc6240873254e9c75777ad2279b7a4f"
         },
         "128": {
           "path": "badges/threeCountries-pro-128.png",
-          "sha256": "3026ba18e9120cd0d944eda24b467ddeb2a0fd1d39d2e2c861ed64e080324c11"
+          "sha256": "fbfe31042266a1521c201c73412060f3bbb712adc0c411d095ba15d28c86b6e4"
         },
         "256": {
           "path": "badges/threeCountries-pro-256.png",
-          "sha256": "808d199f1d6d3f8705f6389e516c2ca6c845dbe1689f7b7180f1c21ddb1b2b9a"
+          "sha256": "a3993a7063e8f5a7dae9511b3ea4464624bfcc82128eef41b73b06d793437d4e"
         },
         "512": {
           "path": "badges/threeCountries-pro-512.png",
-          "sha256": "e748961a56cf5549a58be3ff4342f45a3514ec2639658803bc7a5180a3705a31"
+          "sha256": "068bbf4ab546b7f3023855c2a78689e26d34e78b490d9df0e8a2391469eb6fb7"
         }
       }
     },
@@ -1935,23 +1935,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "14336e3a682340c0ef66c0aa4a861a75e80daf219e22edc8ba02752bbe3773ce",
+      "drawing": "df8a38f8c8cd9884e78de23ea3ce153507a9c1bf4b2c8cb420ce9e4744504d7c",
       "files": {
         "64": {
           "path": "badges/host-beginner-64.png",
-          "sha256": "9e68dfc6fb80b194ed21e8c9c14c0883971f26e74dd4a7a0d3e68a7534a7d506"
+          "sha256": "1b082a11e012206e5aa34b03ee19553cddfac79c737d764f1aae1e8982a50c9a"
         },
         "128": {
           "path": "badges/host-beginner-128.png",
-          "sha256": "4125ca5433af8dc6f1cefaa9e819f48f214aa09c833f019006cf770107874be6"
+          "sha256": "5451f32f93179ed39773eeb0c39615ad6ddaf38e2d247cb248fea7df267d72f4"
         },
         "256": {
           "path": "badges/host-beginner-256.png",
-          "sha256": "f003f5efc44b520e218bc47943e3034012b49dd5828925a3a258dbfaaeba9370"
+          "sha256": "733f8297a575642c5fee14ca9d671254d11a30906da197e9924221cca8256efc"
         },
         "512": {
           "path": "badges/host-beginner-512.png",
-          "sha256": "b986afe188ed35e3bf0a6453ec2274a8842d47cdc825d74d74c6b4343602685a"
+          "sha256": "8a10137d1de0c70be5f24b0a0f27bdc4852c1280deb23c5dec2b141ae25dc85e"
         }
       }
     },
@@ -1961,23 +1961,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "aeb03c91c0fcbb94f12bb5db50dc0eca14fa9c498028f64c0d4ec875297a40d5",
+      "drawing": "26bd7e9c4a84a2acd51d3facd9dc1491c46ca08a6270a2f967ae6b58f1022b1d",
       "files": {
         "64": {
           "path": "badges/host-club-64.png",
-          "sha256": "8b02122c72587fecb3604cbee96476bf4136e928f3063593a4880e5c048708c7"
+          "sha256": "64418a846d1f5fb051dcaac15d677c818811b98459ab8b91afb5678cf13eabc8"
         },
         "128": {
           "path": "badges/host-club-128.png",
-          "sha256": "5524b69698b96b2c34fe78f6144b0a0e89aeb82b789ae7238ccd6f7be4d3eb84"
+          "sha256": "0b35580f83d0a2de8e39c1e33aaf608cea06e1293534d6ba94d529899aea2abb"
         },
         "256": {
           "path": "badges/host-club-256.png",
-          "sha256": "e252b7af84a6e4fc7c1b49313e890dc299c8c616f8a6efaa64fdf67645179ad0"
+          "sha256": "51974daf14cd0bfe188f59c6e3bb6250a3c4a6c4f397a8a80029d65fc2099b8a"
         },
         "512": {
           "path": "badges/host-club-512.png",
-          "sha256": "4dc19d09bc73045ef1aa174bc82e0e0e5e840dfd09b1688495771fb7674dbb27"
+          "sha256": "1f4609620aace4cbeeba9dd7bd2144216652a0a94a2e1d9ecc21eb99650360c4"
         }
       }
     },
@@ -1987,23 +1987,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "75c7f284669ad397245dd2d0fadb4e1a03006f0318f73220350b7f70cb0db15b",
+      "drawing": "d072179cc1c711e1ee9e4e7d7c1a67cc1cb91d507ccf806095c661fdb1dfe815",
       "files": {
         "64": {
           "path": "badges/host-pro-64.png",
-          "sha256": "07676419e6b32b89ef70a1061f1a924010c38c7ffe44478681f79ab2fb30de76"
+          "sha256": "5a4179fa97fa7d7c1fd01cd28a7102908226881439ff68c9101806c1f2c0392b"
         },
         "128": {
           "path": "badges/host-pro-128.png",
-          "sha256": "deb8ec02881ac501f7e5d882b8221a53cf8df32b950d6f2cbc08ff752ddb43fb"
+          "sha256": "bd1ee1e5fa5a69a524728a242182b7cf01666fa75f40341b938da88e8276962d"
         },
         "256": {
           "path": "badges/host-pro-256.png",
-          "sha256": "52bf631c74a174e861d76c688f8d24ec5cbf1722b7c0d8e26dca124b699cd664"
+          "sha256": "c922835e05607c702acef43c3f5819c2ebaa54726181ad493f75ebaaa60bfc08"
         },
         "512": {
           "path": "badges/host-pro-512.png",
-          "sha256": "2d3bc08929391ba0c42cddb5531a7e0dfa00fe94073cdc25ab3ba4d3d304b3e5"
+          "sha256": "b84364c7ffc42a994322f172f51c8afadd12fdc8f42fc3077f4f7065d93aa58e"
         }
       }
     },
@@ -2013,23 +2013,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "f09e330fd8cb832949e2b43ce9456785e7cd2eaf74fe30b094017d9e24bad541",
+      "drawing": "53e0ee53388df1d88e81d4e430eb5a582c65cf7583e868e86e4b01563027198e",
       "files": {
         "64": {
           "path": "badges/rivals-beginner-64.png",
-          "sha256": "3f5711f9e885d69b780a6d137394c74572d4fca1fad78a268ad70b2d3a70a673"
+          "sha256": "f02909100450a45be0d9a07d4a3dc57c093bf059c8852baaaf900366f1109829"
         },
         "128": {
           "path": "badges/rivals-beginner-128.png",
-          "sha256": "ed7b8853c5f7c065881ff9b579239e7e4d4c96b0e609168a1a9763c2d803eea9"
+          "sha256": "2db860c89829a3de29aadcf50ae642d3381c2e2a702aa9ec920dfa6a7fdfe043"
         },
         "256": {
           "path": "badges/rivals-beginner-256.png",
-          "sha256": "97e522d6156631631ebaed900267c4616dcb565061f463e8791227697443310f"
+          "sha256": "a95860a2fd6d837da9d80c6397d30ee85937b07c7d7f357f04564efffbec9302"
         },
         "512": {
           "path": "badges/rivals-beginner-512.png",
-          "sha256": "c926d5423e65149735229c62efb6efb4bd229531aa0f5536a6d01a7b604360fa"
+          "sha256": "55cbbf5428e42ce099d84b5266e6293eac4a111e77ee6a735034b71dc783f35e"
         }
       }
     },
@@ -2039,23 +2039,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "64dda1b2413dc19563daf1e00cd7e1d16e28f25c5c1ac7929e547ce70c1e4b83",
+      "drawing": "b943079dd5aa1b8a26e96d690c9cc876da1a026a95d3080c94d933e8a94db8ad",
       "files": {
         "64": {
           "path": "badges/rivals-club-64.png",
-          "sha256": "909c262947a9abe8902bba4887e2490fddcce7a7789c08e896c5364de6abfa9c"
+          "sha256": "a53808655afef8673ed5a6bb74e5c1622d7e9bd9ee8acbd946fc870b3596b2de"
         },
         "128": {
           "path": "badges/rivals-club-128.png",
-          "sha256": "5f66533d3e40a82dc55b41f44abe791a1e8cb81eee320decab980c3ca685a533"
+          "sha256": "b61728f5e5278a037115ce20c7e304a74fc0be5be36d6bd9b35bcdd5d58cad61"
         },
         "256": {
           "path": "badges/rivals-club-256.png",
-          "sha256": "f73e16b6d8a4cea2965ea0e12a1fe834430c761018531adc188bc9947410c1e2"
+          "sha256": "5e976733e3a5d8089978c9d8cdae7f60ab30698dc72ccb3e98cee3ae996d56be"
         },
         "512": {
           "path": "badges/rivals-club-512.png",
-          "sha256": "8bfdf0b76c89991ea8da91f6cf0bd89545500267b8cd92e18cdc0be9b4cc722b"
+          "sha256": "7aaa8db211c7afdb3d776b869a6d89618b47787481a1604cd151d4064400f9ce"
         }
       }
     },
@@ -2065,23 +2065,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "20014e91ed7194949c92fc30bab36046d487a254872b067b37bf911aa30cda1d",
+      "drawing": "b06fe49813b66a48a8d521ba0387953c642ac9db7f2b017284f3d1d8ed89248a",
       "files": {
         "64": {
           "path": "badges/rivals-pro-64.png",
-          "sha256": "b2d2403243a63c95f004ad197ee27b02dc53a75c814a2e53c02a9774e60b8b06"
+          "sha256": "4390511d794db74de243a60c508b0bccfc08cd5fb45b03804f00f4be6828357b"
         },
         "128": {
           "path": "badges/rivals-pro-128.png",
-          "sha256": "6df4d8fd384116a747819346097ea82187f8cc5f02e1aaa1ddaaecc5d3643e69"
+          "sha256": "ed09f696086d926a6c350388224211ecb657e04c5e67557c69ff679a5b4b5199"
         },
         "256": {
           "path": "badges/rivals-pro-256.png",
-          "sha256": "b8980abb870f5fd0d137630664cb68f36cbcf927e7db01ce851a7cbffa753fb9"
+          "sha256": "8ad3b94ca390f2d068fe5cf7b454302be2c7ea66ab0b1d3858ca532574b8bfd2"
         },
         "512": {
           "path": "badges/rivals-pro-512.png",
-          "sha256": "a79a8cbd192988f5daa4c8423610bb9e326a4188bc137c734010bafd1d835e0d"
+          "sha256": "95f4a6ca61741a3b11b0d3c3d917253b240518561fd55a47ba528605a4b2ccc6"
         }
       }
     },
@@ -2091,23 +2091,23 @@
       "family": "rhythm",
       "level": "beginner",
       "scene": "day",
-      "drawing": "2caf9a25c1937d484967b1d11f0632183e958371ca4e3c7ee608e486a4d41201",
+      "drawing": "a3a06f144026b6c7288207741a5e2328a81de01cca1f73525cc04dbe090680f9",
       "files": {
         "64": {
           "path": "badges/kubbNight-beginner-64.png",
-          "sha256": "4897e21c4084bd7b6a841eea11e8299ff7d85aab66845242adcbbb154b263611"
+          "sha256": "33a846cda3c28b05fcff69ea04a925027500f5ff60fce346c497c12576ea6c85"
         },
         "128": {
           "path": "badges/kubbNight-beginner-128.png",
-          "sha256": "5780df5a6962ec131a3462d84ce358b7f518ecaceea81e8cf2c3fc9e2c63aecb"
+          "sha256": "32e526fcdd9df243e7ec96066372e9aa363a26ca51bc2ee31eef995468cc48a3"
         },
         "256": {
           "path": "badges/kubbNight-beginner-256.png",
-          "sha256": "991a42d8fc93a3e66ce05b1bf07cb9a05fc63a90792dd2165195dce9257d32d9"
+          "sha256": "37ef3e32c5f2e82f3f0cc826bd86db70aa364673239c128e2166ff7bcf3ddb55"
         },
         "512": {
           "path": "badges/kubbNight-beginner-512.png",
-          "sha256": "0f748d854fb65431fd3d31794f7151d170728c686864690de5ad38f2e64b62f1"
+          "sha256": "612ff3b1a6c385ebe824375c270fbc5d7d9f51e815c39160ac92a2ff0f7ae7d0"
         }
       }
     },
@@ -2117,23 +2117,23 @@
       "family": "rhythm",
       "level": "club",
       "scene": "tournament",
-      "drawing": "b6208c1a6ee3b1334d4ece86ff9160c05eaa9766502b4d23e5b7af81403dd3ff",
+      "drawing": "ce091a8812faf7c344c8da3df8b731c011c605155f969c1e3fd4f08ccd5ef6e7",
       "files": {
         "64": {
           "path": "badges/kubbNight-club-64.png",
-          "sha256": "652373490ecb2b938fab5b4a9050a059e4e8fb0dbb1d29c046d418f1d5619a08"
+          "sha256": "20e98bbeb4389a235470691d7f50fd563fd35de306d5b7e533567ad8c8baf6f9"
         },
         "128": {
           "path": "badges/kubbNight-club-128.png",
-          "sha256": "390317bc78d4652157371cfd295cab1c0316589a723a567353995aafc7ee355d"
+          "sha256": "05b0f2091e78c873bcf53b8e40ec7eb608ae653c67920cc1646379c48b2e5ed6"
         },
         "256": {
           "path": "badges/kubbNight-club-256.png",
-          "sha256": "8b86e4f848a838db1e6fe8be9ca07d7d97b9f490d922ad15cc275dc9ca8ed457"
+          "sha256": "5f73b4c0006bc405ce817fab6880a14a83505773156713194f8d3b7787af72e8"
         },
         "512": {
           "path": "badges/kubbNight-club-512.png",
-          "sha256": "caa8bd7f3f1c70e403b4e03b6c67a8c8702a5cdc6522364a0f079468e9a55fce"
+          "sha256": "46a64ca997fe01dbb73ee7dd97c359a47f16bafe94afe3a6d6ed16b05dbe8253"
         }
       }
     },
@@ -2143,23 +2143,23 @@
       "family": "rhythm",
       "level": "pro",
       "scene": "mars",
-      "drawing": "3f4d62d2f6075fde52ddbe2f43a78b0f6c036da73fa619c824f63da26f14041e",
+      "drawing": "cc29d7239ed2c0497bf4ab9f22f77934bf7e9b493ad270fb39a44dd3aff52c6e",
       "files": {
         "64": {
           "path": "badges/kubbNight-pro-64.png",
-          "sha256": "c73a7167bdee6baabe4cd58df127fea18ba209670b5dfe3372736ea2fa7795b9"
+          "sha256": "3a7eea69181563b5987913bb49fcc48bb621e9f024205a52d6477fe4166227a4"
         },
         "128": {
           "path": "badges/kubbNight-pro-128.png",
-          "sha256": "325bccf1778796153f59c34b551c2f4711226bf831a615bd95088d762a1d117e"
+          "sha256": "22b8b7f3ef5342c4274ada534b9bdeb8a2f439787113afa4e95d0f129924a0e8"
         },
         "256": {
           "path": "badges/kubbNight-pro-256.png",
-          "sha256": "366bd7e79958d3b4ebd09f57d037086f76ae7decdb1525d6c081e6c41422ffd9"
+          "sha256": "3fdb606be9860a94ba9095ac0973911abc728bc7a84912561d37fd546ab1564c"
         },
         "512": {
           "path": "badges/kubbNight-pro-512.png",
-          "sha256": "c8e13511c90dd533e0e0927fb1873e3a3b77ee54c4e33c8409749ba335b209ea"
+          "sha256": "c7381d1418d8792e6584aaa1dc231356fbeaec3bfc53eba92ca4b8c310defbe6"
         }
       }
     },
@@ -2169,23 +2169,23 @@
       "family": "rhythm",
       "level": "beginner",
       "scene": "day",
-      "drawing": "80f3b33ce55ccc3f8a48d3828d7d93ea8bc6e6a854169e4e6c159176ca75a45a",
+      "drawing": "fd790943e8c2c0af8868849e4db540923930bc2b1ecf68fa4f235c2461b36756",
       "files": {
         "64": {
           "path": "badges/allScenes-beginner-64.png",
-          "sha256": "87c52b854045625e6a18f647ac50f043287bb1602ebd7333e6a11ea572fc940e"
+          "sha256": "6af5e67755f54b9299a7516e266716fa6ba1ac9ee4a1bab546ab61725beb76ea"
         },
         "128": {
           "path": "badges/allScenes-beginner-128.png",
-          "sha256": "ccb3682fd71d96eeb00a4e89a2bcecc8c17ac9b9eb10926a4cc4f4eb16c23d4e"
+          "sha256": "21195b74115dcd7d9e3f5577e73070a771ec657047b0fb276da0275c4d6e4284"
         },
         "256": {
           "path": "badges/allScenes-beginner-256.png",
-          "sha256": "251daf70f9a8f3d9fd5aefcd61b8a329cd2bb66c4b59d2a6b09123d8273c10d2"
+          "sha256": "d7da4d83d2b4bd1edc3acde93988093e8e57e289e1650cda24829761ef6181da"
         },
         "512": {
           "path": "badges/allScenes-beginner-512.png",
-          "sha256": "5a8a53dfca4ca7923d7b2abf995aedaf37c765b6f3d3ec9f2a97dd5ffd71c9f6"
+          "sha256": "bdab69df6db7a98e645df2584b432492692bfb91db24de737a6ce4d996ccbd90"
         }
       }
     },
@@ -2195,23 +2195,23 @@
       "family": "rhythm",
       "level": "club",
       "scene": "tournament",
-      "drawing": "07eea3c06d9b9ac7dd8315893a4fdffdbd4ef3efb492f5623ac48d53fbc64119",
+      "drawing": "db720453bdac08e5e81e4c4ca401249b48b0f53e6174030ae06e15cadd914614",
       "files": {
         "64": {
           "path": "badges/allScenes-club-64.png",
-          "sha256": "9ab6c003804e573d694afb21ad36d6630e119cfa10bea46494a807174501f013"
+          "sha256": "56391c3d3679152dd1a39c97c4685741036da6699144b5e27a93b20a578e0507"
         },
         "128": {
           "path": "badges/allScenes-club-128.png",
-          "sha256": "2181d3d4924e5db94a3e4d273b047012f89defd2fae098a78675bb1b2aea88c0"
+          "sha256": "637eb2fa8f335289b6e6c25d119d953466eab2cfe6a98e21f0b0a18fef8612fe"
         },
         "256": {
           "path": "badges/allScenes-club-256.png",
-          "sha256": "c7f1ed03409e227e52a7fd65f0adf39a1ad8be9ddddb7a91463e79b211bf0f21"
+          "sha256": "d1499f7de6330c39813b8754369301224879c1172d86e19ddb7a1d0f093753f0"
         },
         "512": {
           "path": "badges/allScenes-club-512.png",
-          "sha256": "40f3a14f05bece9f02ce85a67ed910b45eabf062d549b38eb19dc6d13830637a"
+          "sha256": "3a61a3e33801c9ebe665dc6db000fb8aa08fd62bed531bc7c6de365d2c1e4c83"
         }
       }
     },
@@ -2221,23 +2221,23 @@
       "family": "rhythm",
       "level": "pro",
       "scene": "mars",
-      "drawing": "007d6309f02e3d95a357cf34fd8dcd634e95096f8fc74e437be04e281910c58a",
+      "drawing": "9769f6ee45e06528ff904c8cc5e96158d0e1fd93816a642c55e089d526315ba1",
       "files": {
         "64": {
           "path": "badges/allScenes-pro-64.png",
-          "sha256": "c2d6d6644074d708d3310aa820f41bbcd0bbf8c56a25069130c409e9efdc8507"
+          "sha256": "244e588401b9cd7deff80b029625264f69c6cd132c0ef1805f2441541a8ac8d2"
         },
         "128": {
           "path": "badges/allScenes-pro-128.png",
-          "sha256": "179beaac59b19a0377e8ac75bbd4611688670320feca9373cd8f83f81659abff"
+          "sha256": "5c66e45df21ec623df72fd8e59a284ebb5fa6e19e9f24d73bbe2f98ff753cd42"
         },
         "256": {
           "path": "badges/allScenes-pro-256.png",
-          "sha256": "1e39c262cc2ba76686733528223671f00e3ecc14babe2443098c268704111195"
+          "sha256": "378662e274e75eb42634699711aef89a60c3ecab0654412829b2f2babb752084"
         },
         "512": {
           "path": "badges/allScenes-pro-512.png",
-          "sha256": "8ec5aacf77c5a4ad670c01f7259a13abec20747f1a25094bd5b9681c69b73c20"
+          "sha256": "23a29f8fea5a6d2a6240e45e0779a3b15b5003a2bf437bbc992c24e1ffb02124"
         }
       }
     },
@@ -2247,23 +2247,23 @@
       "family": "rhythm",
       "level": "beginner",
       "scene": "day",
-      "drawing": "88e107187cddf4ca0bc311ef026f1c4e1ce9063a0a049a7973ed8cf9c45093df",
+      "drawing": "aa021f0864f1d0dcd95e82c8b85bd3347a7b84ad9a71b360b7b1ba377c7efd4e",
       "files": {
         "64": {
           "path": "badges/everySurface-beginner-64.png",
-          "sha256": "041a577d418eda829f9a4e3d4895a52104256202e7d64835b0ac67cad518f201"
+          "sha256": "4a359dd963c653dda7368d9eb66feb74b4f8e0dcefac39f12bedc1925d1f6f1d"
         },
         "128": {
           "path": "badges/everySurface-beginner-128.png",
-          "sha256": "b23e45243441d4d6ee06afdef4c8249dd926ad48dd31a10102c70c6c269b6bb6"
+          "sha256": "02261fb24c58be5f4efa9212f5e950928ce69739da41723cb95eccb0145d2933"
         },
         "256": {
           "path": "badges/everySurface-beginner-256.png",
-          "sha256": "c338e9fa172e21b6916f257d7b252cd465a6f1c6107f7b58b52893151f0d9bf1"
+          "sha256": "d053fabd0a1f080e30f7726074695b0dc80839fa45de83e99b54aecbc204cb65"
         },
         "512": {
           "path": "badges/everySurface-beginner-512.png",
-          "sha256": "baa02b6027970ad45efd048bde121bb900958077d230529dc613de6bdcf064b4"
+          "sha256": "679570de393ee07c88b9e8bcdfa0eb6d8880160e4463a2dfc109da7fe59ab3fe"
         }
       }
     },
@@ -2273,23 +2273,23 @@
       "family": "rhythm",
       "level": "club",
       "scene": "tournament",
-      "drawing": "a0c1608371f17fa832df0b4378e1de9b087b08fb7e2e01ba3c61a373db9771a6",
+      "drawing": "f13aaf8c9ab10c5e4843d51a3e7e2c6f7f247071e8db9d00aec175da3a5f0f97",
       "files": {
         "64": {
           "path": "badges/everySurface-club-64.png",
-          "sha256": "0779b6c276245b86194e09f8bf5b21305f7e378dfb79359d64ca034a520543e1"
+          "sha256": "626d692bd0537efac2420104c36fe1ece77624cff539a8017a066fc201e6fa08"
         },
         "128": {
           "path": "badges/everySurface-club-128.png",
-          "sha256": "cecf21514830f98bc461e005852fb32946b2977459d072debd51ad041661992e"
+          "sha256": "22fb8451a29b8a350b621fd59463bc8f281145d5999b35917a900b513a8ce46d"
         },
         "256": {
           "path": "badges/everySurface-club-256.png",
-          "sha256": "076667601feeb38cb256c65551b1d26780f4b2e7ba8435cefe58a72c90c6911a"
+          "sha256": "1fee37bc120397f6814b233e405b2ee61500124dd284b64581eb48515232021b"
         },
         "512": {
           "path": "badges/everySurface-club-512.png",
-          "sha256": "a77c494bc0527761d40d775aa5e6fcea6c639d66eb65a29126e75970a6da8d6c"
+          "sha256": "352adbaf2af47e857de6dbbee56ab96b4a89073485a3c23f476bca358ecbaf7c"
         }
       }
     },
@@ -2299,23 +2299,23 @@
       "family": "rhythm",
       "level": "pro",
       "scene": "mars",
-      "drawing": "0bad481552a2ca2d50aa28645f7a9e9719e923fe27432bec878fe2825a420c66",
+      "drawing": "a13ed071329d2059aa024caab215514b8fb036a0c7d973238c48da33277277cd",
       "files": {
         "64": {
           "path": "badges/everySurface-pro-64.png",
-          "sha256": "7728cb491a670fcac97def3db29bbad9518b07204c7b73579512cdd8c0d6ed5d"
+          "sha256": "e70e2cc7ced70ec102028401a83241d400e67904691cdcf3bdeb8620aa25d78f"
         },
         "128": {
           "path": "badges/everySurface-pro-128.png",
-          "sha256": "ed88fca8e41b0f5c94261a3079025d2bd6c1b30d0dcd84ddd5264dd522021d9e"
+          "sha256": "7cccf69a11366c09398953644997c2d053abe2d11163d8ee59abc57222f82517"
         },
         "256": {
           "path": "badges/everySurface-pro-256.png",
-          "sha256": "37c97c4f0f5d971434eb58e44718a82511b24336724fdbd419112e29cb832a6e"
+          "sha256": "71824189efb90f396f376bcbd30f3083a69fb5a54678fb45b7999fcb08413790"
         },
         "512": {
           "path": "badges/everySurface-pro-512.png",
-          "sha256": "4d408d09137275d4414ae348b5aed05cfcd4adaa74265773c226d0eac04af636"
+          "sha256": "c6b8b3aecfa285e65b4b738527c8bfd3e359522f1f17cffee0ba3e0a15e59132"
         }
       }
     },
@@ -2325,23 +2325,23 @@
       "family": "rhythm",
       "level": "beginner",
       "scene": "day",
-      "drawing": "f0dcca4a7148295a057b55995edd3befd4721bd388bc54e1593e72336ed43f2a",
+      "drawing": "b70dbc68a255ec4f88d5949c3e1ece491881f1f4be0d8391c4b1ac3ca453770b",
       "files": {
         "64": {
           "path": "badges/yearOfKubb-beginner-64.png",
-          "sha256": "c46ed24806f55ef9d99f59123612904023208bc4d977560f2ed906fcc6a99f86"
+          "sha256": "3379ae8333fe349865d0242302e3dd4b732fd86e47277fad8c16055f0915e096"
         },
         "128": {
           "path": "badges/yearOfKubb-beginner-128.png",
-          "sha256": "2fea102a515b9d74975846872ecc6874d1da00e1eb36ce9ba0643df17fd4e5d8"
+          "sha256": "ff7b545b02c38c159e73b7b89b47019347b2dbc195e95e0bed5dc05738363c72"
         },
         "256": {
           "path": "badges/yearOfKubb-beginner-256.png",
-          "sha256": "b9834d444d5742268db73f6b4fc3dd9b75e0b94d9653103da69ac1cb5c747a37"
+          "sha256": "ade57a6773cddce2b530752bfe36a1f02a6721082da04cabfbb6b1b35ffe925c"
         },
         "512": {
           "path": "badges/yearOfKubb-beginner-512.png",
-          "sha256": "b9dbc6934b762ec6cad879cc27ecf8ae89c61442a955c17b193c9afd929390ca"
+          "sha256": "b8ab6bb6776990b023f6fe8ff591a888925f7beb2e0b70bfd0be380021d340b7"
         }
       }
     },
@@ -2351,23 +2351,23 @@
       "family": "rhythm",
       "level": "club",
       "scene": "tournament",
-      "drawing": "eea1c6e1152c14ccae60a729850c637407d173f50c42c85c188e7b931e865d11",
+      "drawing": "6258953cb1c5fb8c9dd79a81e3721d75857f12a16166399b2e762d9e3af8f2f6",
       "files": {
         "64": {
           "path": "badges/yearOfKubb-club-64.png",
-          "sha256": "4ba5b649e25c5b264b2bf606fcb0bc7f0d8c44bf3b39610fde4e3de27a4eef05"
+          "sha256": "8b767c416be67dbb34e9f2215c3c89aba5b94d9af7993c6ffeae331a6f487e3b"
         },
         "128": {
           "path": "badges/yearOfKubb-club-128.png",
-          "sha256": "c9df44537b1a766d218af1c8687f460dcd5598327e116a049ca3a3213ae4efad"
+          "sha256": "c252aeed713f3a3b65e32f56685b010eb1a7b1edde634b8b2441c95d8e512f29"
         },
         "256": {
           "path": "badges/yearOfKubb-club-256.png",
-          "sha256": "8401ff82fc603c33836c41624c788c84ac41f57410e74d0d8c969067fb32ba06"
+          "sha256": "5b0882d845c3a914d9fbb79065afd5a40f707bf0e69da981d9a00af18ea7f070"
         },
         "512": {
           "path": "badges/yearOfKubb-club-512.png",
-          "sha256": "6a1bb27cc6732d0c3855ad4823517b8d919ab9be540d1f5773ddf785508aa59f"
+          "sha256": "4ae689926b1c92874bf4d88735da3078b13ff0265d6ab8e82530a55250ea6d77"
         }
       }
     },
@@ -2377,23 +2377,23 @@
       "family": "rhythm",
       "level": "pro",
       "scene": "mars",
-      "drawing": "9ffc89ff36cb1606b75e9feab2ca35edecb9c30d33a36046b37254212cc80171",
+      "drawing": "ac0da2340a9dd63854a6e1e34415a36db849cf56db4547cdfc59bae151dadff1",
       "files": {
         "64": {
           "path": "badges/yearOfKubb-pro-64.png",
-          "sha256": "a12cc829ccade42412129f68f9a125f75fc1b26890fb435c3c9745b6a2291e80"
+          "sha256": "1d0a62bb7197a0ebfb96efe049c3d30af8be9a21ae1249f95ed258e4fd495b9d"
         },
         "128": {
           "path": "badges/yearOfKubb-pro-128.png",
-          "sha256": "302f308b948dc5007d686b9e36c3d7d5d9766d57dc3f41e615a231f59c376904"
+          "sha256": "5e81444767590412d085d2a319c7aa52d78895d5f8d780e4506984f2acc58362"
         },
         "256": {
           "path": "badges/yearOfKubb-pro-256.png",
-          "sha256": "ba03656b1f0889d0021d3a6c94e3a3b4505577e05458d456401e646f30d75ea6"
+          "sha256": "a02bbb7247277795e430cec580d9996c1ffb6e7dccb67bb48c629cf97405f596"
         },
         "512": {
           "path": "badges/yearOfKubb-pro-512.png",
-          "sha256": "10ca175e032adf7156474ca9ec2de4e45ce43b56bb9cb1afbe30e7c8bd9bf3ba"
+          "sha256": "78216aca4426faa779c630d0fb96399ca096063da33c2772442989c499486e67"
         }
       }
     },
@@ -2403,23 +2403,23 @@
       "family": "together",
       "level": "beginner",
       "scene": "day",
-      "drawing": "eb35524e83f8d3d3192341907bfb788c053bbf3e66cea61ff383b24d50909698",
+      "drawing": "68816682a2167afdc0a0799357b2e82e5fa1ca19b41b46e0a896bcaf6277c2be",
       "files": {
         "64": {
           "path": "badges/pitchMaker-beginner-64.png",
-          "sha256": "ffa408ec42c42cc6b0e6dfc5eb2a6c0cec90e1ac2e7bd275495148be5a962831"
+          "sha256": "7b83dda201d2dd44d0c2eb88a0a1c9c7afd6f1cdde4d146187f9f5e649399fa5"
         },
         "128": {
           "path": "badges/pitchMaker-beginner-128.png",
-          "sha256": "a6a06360bc86bea25df0fa0fcc121a0c8ef3bda004c7aadf7abdf8dde5fa51d2"
+          "sha256": "d2c483cff28b5021d1898398e6473c4073d1b4eff8b4f981ab6434fd80cbd458"
         },
         "256": {
           "path": "badges/pitchMaker-beginner-256.png",
-          "sha256": "be3da9322cd60f914cb509c3968c944294169106e6e553cddd6451363291a0f2"
+          "sha256": "f1eee35c2294eab55434cf9b856c4ae95721cedaa738b9ae8256c4eba96b19c9"
         },
         "512": {
           "path": "badges/pitchMaker-beginner-512.png",
-          "sha256": "6cea4ba8a659549e35d5731b6912c0799df02ddba39cdc2ecadde4da95ffd48c"
+          "sha256": "554e757926893a4e93c5fbb4c2cc6949189f185a50907379516d0008a359afb9"
         }
       }
     },
@@ -2429,23 +2429,23 @@
       "family": "together",
       "level": "club",
       "scene": "tournament",
-      "drawing": "408af73bb3ba8413bb8b4bc2680aaa5e6b1b35f531445775e7fded510675b26c",
+      "drawing": "1ea5b5662ada2a58979684c62dd507f4d8422935b5732921e14aa215032e8e9b",
       "files": {
         "64": {
           "path": "badges/pitchMaker-club-64.png",
-          "sha256": "0950fd7b576d8720f5673f26a1ce8c38d1be8aec8eacba8ae8a5bc38164a5c44"
+          "sha256": "3fc35159c98f33b0fc0e4c9a693c5c18f4a2c1e30f85f9d4c48f4edcbd64a310"
         },
         "128": {
           "path": "badges/pitchMaker-club-128.png",
-          "sha256": "8dcb7e90c918bd4acab06ec1d1d46909cc826952b8035331495b580fefa7e8c4"
+          "sha256": "0f85e50a0beab022a271a52abf78e05a289baee65748821ad9ee4c6a1b1dc4f1"
         },
         "256": {
           "path": "badges/pitchMaker-club-256.png",
-          "sha256": "28b8e0377ac394458cdd38dfb2568956406db2a0894edf23aa4713292006a61b"
+          "sha256": "6374b9f9efaca8935a7e3593486bae52da010c77800f37d17bb9fa30340a6eb2"
         },
         "512": {
           "path": "badges/pitchMaker-club-512.png",
-          "sha256": "dfb179f501552ce05042afed1defe5623921bb76e16f4c0bffebedb249ce2643"
+          "sha256": "4f34d43a77cec897fca824b35ef72291fd878b579cdfead8d2e97aa874bc6557"
         }
       }
     },
@@ -2455,23 +2455,23 @@
       "family": "together",
       "level": "pro",
       "scene": "mars",
-      "drawing": "71943fdee3c548ee3ab0d494b810db5c6245ec9bb06266484cd893640c09c55d",
+      "drawing": "1c551da20e9e1534c57015aab0900f11fc456af4fb5171d7ba330f3f03057c63",
       "files": {
         "64": {
           "path": "badges/pitchMaker-pro-64.png",
-          "sha256": "5122299d639618649e0d3c9b84d44ae09babd1ee21814d97c40eb27fd2ee9ce4"
+          "sha256": "bea622e5505086b293d84b4b426d9a564f9240d7a33b751cda8fa4bde3181fe6"
         },
         "128": {
           "path": "badges/pitchMaker-pro-128.png",
-          "sha256": "7babd3b8b39f5c67b4eed527c0edb943314f184b085fa6f10c8d00d5c04ca6b0"
+          "sha256": "822297d8bdd8770caf24f77b3f57395f86ff0ad60e43417c16a3c63a3eaf89dc"
         },
         "256": {
           "path": "badges/pitchMaker-pro-256.png",
-          "sha256": "e1012d3303a67c45d908fd7f817540dce562912e68a3dcbb02980809223070c2"
+          "sha256": "4a68b4aa52372099f12c5c6eca2e262efcfe3cdc3e400aa912ea72b06a967d24"
         },
         "512": {
           "path": "badges/pitchMaker-pro-512.png",
-          "sha256": "f78818c01967be6f0141ae282757f3fb4ab7a3a1ebdcb159fbf554d956f8b2dd"
+          "sha256": "76b609102a249b32601352109bdf7ee740b174849aa70fd0d4bd8e082d6b086d"
         }
       }
     },
@@ -2481,23 +2481,23 @@
       "family": "rhythm",
       "level": "beginner",
       "scene": "day",
-      "drawing": "87f3af5ba9a1352fb022e4edead1e34ad6e36f6a52b56df40541922c6acfd03b",
+      "drawing": "da8be6ad373152f39f5969517ab7056902585ccdfa36696e7ff0bae095076716",
       "files": {
         "64": {
           "path": "badges/pitchHopper-beginner-64.png",
-          "sha256": "d4536027bb0399f069314c1e5532676f77eb9fcb7dd1b5a762b0dfc84a74502c"
+          "sha256": "14ebbae6f9c7f25a1d83d674c2c216f6390c5b2dee9b54a0f67514946c5fe36b"
         },
         "128": {
           "path": "badges/pitchHopper-beginner-128.png",
-          "sha256": "37ba7203687ca77c8a70c9c94a859b00a8e916baaf2b4a4e22804581521014ca"
+          "sha256": "36b31ce3d39c513e5c075d226a46ba434dc4cff0fdd9b84a0cb20823ec5401f3"
         },
         "256": {
           "path": "badges/pitchHopper-beginner-256.png",
-          "sha256": "142d78609206604683b6de6ebe7c601292bcd97d0ba97d93ab11a58a392ce079"
+          "sha256": "b10ca8c8a9ca98ba8082f8c32c12f8f17b68e4bb687ea0e39882fe3d038925ef"
         },
         "512": {
           "path": "badges/pitchHopper-beginner-512.png",
-          "sha256": "6bf41e205188b02a905b375cc089150e6d282ab3aeb209a91db202d20978e021"
+          "sha256": "e3e237385461cacfb6e0e491a028426e8a4da611afc03f063f9beaf1f3e729ec"
         }
       }
     },
@@ -2507,23 +2507,23 @@
       "family": "rhythm",
       "level": "club",
       "scene": "tournament",
-      "drawing": "d805fe3d86d6a7bfab4ab8168c0f9acc77defa97ef982e4954ec9c27e1344283",
+      "drawing": "8b9331e7829e0aa38965ff9ca234b68cf02339d53c3e52dc7707e175be993a4b",
       "files": {
         "64": {
           "path": "badges/pitchHopper-club-64.png",
-          "sha256": "c5dde5655502ee0f29bdeaa8bf1c461fee5fcacdf232a95f43a3f39e3aa56a78"
+          "sha256": "1f648ac256074d4008c46a2f4fc4cb5636f2c79c290b7a887d22cab052a18146"
         },
         "128": {
           "path": "badges/pitchHopper-club-128.png",
-          "sha256": "b3a7b769636e1022f06f1198178239fcc5e7959310035081c94d73c000e32726"
+          "sha256": "145528d723fce3e50e3c706d8c2bc048e520aa3aeeebabca1297a259b7b30995"
         },
         "256": {
           "path": "badges/pitchHopper-club-256.png",
-          "sha256": "a03745164aa0051fa8f8aff2a3532f5bbf8495d902df290de8480825ca272e5b"
+          "sha256": "a67bdf1e6a266836ff5e58316443cae0e999dd30230b263ac863fe5635375b33"
         },
         "512": {
           "path": "badges/pitchHopper-club-512.png",
-          "sha256": "ff673a92b750495ff6893a513ee255585265295ab486badc9978c239596f8cba"
+          "sha256": "a35d176902fb43caecc05658cb7fde57cc6c512a0f169d82f831f92f6be8df3c"
         }
       }
     },
@@ -2533,23 +2533,23 @@
       "family": "rhythm",
       "level": "pro",
       "scene": "mars",
-      "drawing": "55e3d71be4f9b11686d84068e6636c66485503572d3531aa4200ec2867c12f7a",
+      "drawing": "b92fb108023da3c254c45494dfaf1a9a2d395c9780840f3826446af7d9898778",
       "files": {
         "64": {
           "path": "badges/pitchHopper-pro-64.png",
-          "sha256": "93581fec1ee6683a48a61ea4d61d598003fbda15f7a26233f891f07051c14201"
+          "sha256": "9d298e80c5acbd5bb8870531131a4e8e5ccbdc510c66822921c18c8d6335f47f"
         },
         "128": {
           "path": "badges/pitchHopper-pro-128.png",
-          "sha256": "a560f11a310bafe67eab9d65314c3f624d0c597c822a9ec663644dc489ada28e"
+          "sha256": "eaee462dee08718ea668adee07538eb538fc384dd123edb3831fb84485b4b727"
         },
         "256": {
           "path": "badges/pitchHopper-pro-256.png",
-          "sha256": "d45aae0c35b2d0b2d0fcb26c9b62c79af619433477add64836a5cbc8d71c1b3f"
+          "sha256": "294c1de747b4cd36d6516b343af85d51a745b06e5b5ac5fdb127d7be3d7229da"
         },
         "512": {
           "path": "badges/pitchHopper-pro-512.png",
-          "sha256": "8a53052ec1dec2840a5852922627fc1ea7908c1c03103195fc8a5da7699d69a5"
+          "sha256": "cdf990a0c0e89ce75a1e6d03391594a79848b2dbad0e214039fe5aed9a9c53d4"
         }
       }
     },
@@ -2559,23 +2559,23 @@
       "family": "special",
       "level": "one",
       "scene": "tournament",
-      "drawing": "c605cad83dd94e2ebc7dfc5c9504eeac3c9bd600ae8ee4eaea2a3c0015448d3d",
+      "drawing": "3d9b6d33d7a6ba4ec9066229917036a1b0a44a5efd07c2ab1744dbe981976ef5",
       "files": {
         "64": {
           "path": "badges/usNationals-one-64.png",
-          "sha256": "4a501ff1b727eb2e1470f2d70c375285a25feef48d4f288588a26d04fec5c6cd"
+          "sha256": "c0e698bcb195d96dd4c7c8760be1ac62aaf56d14feb7aa0c52237784599506ff"
         },
         "128": {
           "path": "badges/usNationals-one-128.png",
-          "sha256": "3d852822286e0eb13908de63c185723310c5367c9559721c6bfc47ea6c6eeda6"
+          "sha256": "ed1c4850434e54562b081c126944ce1555380ce31d5f62e65a241c25765af8b1"
         },
         "256": {
           "path": "badges/usNationals-one-256.png",
-          "sha256": "09eebb58b9c49458721524bf02b52884c15a81bac5a958ec01ee07aa97f2600c"
+          "sha256": "0f2af3a9b3df7b8b785f7cbf7857a1bff6b44d6803a565180c572c3f88f0d8f5"
         },
         "512": {
           "path": "badges/usNationals-one-512.png",
-          "sha256": "641eadfec2b799a9d9ba0a100494ed77241237f5918ea51ce008e3f8a871c30d"
+          "sha256": "2699463c5c2fdd0c7972c9e11138bc9220f9c853c756c326bbc76296cf366c4a"
         }
       }
     },
@@ -2585,23 +2585,23 @@
       "family": "special",
       "level": "one",
       "scene": "night",
-      "drawing": "8194f642dca0ce418fbc8aeb91cc5cbb12ba5dfde2525bf961097ea92a5bff6e",
+      "drawing": "06dce23b2b64035f1c129688af760e260640d1565148fa1ef1371d6efabac239",
       "files": {
         "64": {
           "path": "badges/firstHundred-one-64.png",
-          "sha256": "ce480751292d88d6eee8d68776d8b34db6cee16dd53aaadb2f4152dc3f8bdf84"
+          "sha256": "6131b9d45d0c2a50666e93d8a8295477f1b2a79c3c7599af405aa9e757f44972"
         },
         "128": {
           "path": "badges/firstHundred-one-128.png",
-          "sha256": "fe73684ff45e7664069b5c684ef55840564186680a7e3dadd964714b4d4a085a"
+          "sha256": "00294a1269c3ada0cd217333249955c3cdf5db82f5a92b7889a0c4fe4d673d67"
         },
         "256": {
           "path": "badges/firstHundred-one-256.png",
-          "sha256": "e94152be8ab5bac0f7e3a6baceea6d4db6c9445c12cdd6f945948da1f207daa5"
+          "sha256": "f61bd4a4e79025609335622b4ac993913c8170b4ac9fbf00c18f0fb19bcbc6b2"
         },
         "512": {
           "path": "badges/firstHundred-one-512.png",
-          "sha256": "e8b24895b4b73faf1a06f15da8cbf5c6b6497c0a740bf41bbb8e01a88b194f9e"
+          "sha256": "cd82cea15622fc340fc3df60f520ad0102cc9532a1946d49d4d1b573c771bf74"
         }
       }
     },
@@ -2611,23 +2611,23 @@
       "family": "special",
       "level": "one",
       "scene": "night",
-      "drawing": "00699757de61483061c1d35b16f5aff27af9669a3160a02620a84bb8c0011db2",
+      "drawing": "0c39d9c790dab2b8fe5733158ff47e724f24ac773efeca7824baf0f6b6b6526c",
       "files": {
         "64": {
           "path": "badges/firstMakers-one-64.png",
-          "sha256": "4b2c0a7312742efa1aebc1c3f8f3e9458a8d1a59d3659a5f6e877674657f7aa7"
+          "sha256": "87062a331dab2ac6b6a28aac94e107dcc0bd7e4c1c3bc74a3bd9031c21d13e80"
         },
         "128": {
           "path": "badges/firstMakers-one-128.png",
-          "sha256": "3fcd7dd64d00bd1ff9b701e1def9c5e7c5f0b2ee466056cd9bacf5d036ee895c"
+          "sha256": "87e53c18b4955524d2f017b7c39cacbca087358fb8d8512d8b99344de31171e1"
         },
         "256": {
           "path": "badges/firstMakers-one-256.png",
-          "sha256": "7bbfd0bd31a1623570be23133814bda97a8e6f479b7d24bc0599a82085546d53"
+          "sha256": "824d4160b4c47698b2bdf3894dda8bb17412f8ea543cf9a61ff524f9342243da"
         },
         "512": {
           "path": "badges/firstMakers-one-512.png",
-          "sha256": "d502cba85fe53b77de4c1596dc17a00caf30c5e1aea56160d142c6f5bd7c1fd4"
+          "sha256": "323f587bf756abf2da67d423fd5b78906b39709b818265d82f609b086a3cd8fc"
         }
       }
     },
@@ -2637,23 +2637,23 @@
       "family": "special",
       "level": "one",
       "scene": "neon",
-      "drawing": "8a13fa268bfb6414816e1bd0c9949752be41fc54848598a9f9a79b2422661713",
+      "drawing": "a2368cc87749f488f6e9ade1a1970a7326b46339f147b4deae0615fe9df088cf",
       "files": {
         "64": {
           "path": "badges/tester-one-64.png",
-          "sha256": "f690c19170a9feb031f5174427c9a2a2e7c900b5bd211384748127824fd8cb19"
+          "sha256": "14eb7aa33fd0103e2ccfed3659f17a9485a132d6dfaacfad8cbae544806e4de7"
         },
         "128": {
           "path": "badges/tester-one-128.png",
-          "sha256": "181ac0e22924d2a3499d598a31edc00e4866ecc840cb9bc0e1cff44fbf2c4a18"
+          "sha256": "0f81f93968a01cccdf98e425ea1dab23626c31c9119a5bf16df780400d47b807"
         },
         "256": {
           "path": "badges/tester-one-256.png",
-          "sha256": "016dec5cdd50727ad5c7836f45414cd8cc3e10ce56c7b34a1390f24c7b0215aa"
+          "sha256": "8473e2385b89a3a63fe84e58cc2a4cd8b3cb1b53037f1a56ede6fd71c6369299"
         },
         "512": {
           "path": "badges/tester-one-512.png",
-          "sha256": "b7b199c0af428497c903ea5595184f5c41dd79b2c3086a0d41be1f9e2475db0a"
+          "sha256": "e048eb80b966a63dd2537b49364b379a692b0578ff1cbbea9855d306a39c5d91"
         }
       }
     }

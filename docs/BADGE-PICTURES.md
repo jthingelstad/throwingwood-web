@@ -28,3 +28,7 @@ picture changed. Take the file away and draw again to go back.
 - **The apps, a badge newer than the app**: fetched from the site by its `icon` path, and
   kept as any image is.
 - **The modes' badges** are only on the web so far, so nothing waits for a release.
+
+## Ink portraits
+
+The editable SVGs in `art/badges/ink/` have square backgrounds with room for the level rings and mode rims. Run `node tools/render-ink-portraits.mjs` to write the corresponding full-size pictures, then `npm run art` and `npm run art:modes` for the client sizes. Use `node tools/render-ink-portraits.mjs --check` to compare the pictures with the SVGs. A level-specific picture still takes precedence.
