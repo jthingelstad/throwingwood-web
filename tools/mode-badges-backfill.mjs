@@ -2,13 +2,13 @@
 // "Mode badges"). Their facts have been kept since December 21, 2026, so this counts every
 // account that has a mode again from what is there. Two things, for each account:
 //
-//   1. a race won on a pitch against another player takes its `margin`, from the two
+//   1. a race won on a pitch against another player takes its `rivalDown`, from the other
 //      players' own kept times (a check since then writes it itself)
 //   2. its mode badges are counted and kept, as after any checked game
 //
 // Only the badges marked `live` in src/badges/mode-badges.json are looked at. (Opening the
 // Badges tab counts an account the same way: this is for who has not opened it, for the
-// margins, and to see beforehand what the games so far bring.)
+// races, and to see beforehand what the games so far bring.)
 //
 // It pays nothing and touches no balance, no badge of Kubb's and no game's result.
 //
@@ -29,29 +29,29 @@ import {
   gameOfRow,
   liveBadges,
 } from "../backend/api/mode-badges.mjs";
-import { withMargin } from "../backend/api/mode-games.mjs";
+import { withRival } from "../backend/api/mode-games.mjs";
 import { listModes } from "../backend/api/modes-flag.mjs";
 
-// The races of an account that lack their margin, by row key: their facts with it.
-async function margins(store, id) {
+// The races an account won that lack `rivalDown`, by row key: their facts with it.
+async function rivals(store, id) {
   const out = {};
   for (const row of await store.query(`acct#${id}`, "mode-game#")) {
     const game = gameOfRow(row);
-    if (!game?.people.length || row.home || game.facts.margin !== undefined)
+    if (!game?.people.length || row.home || game.facts.rivalDown !== undefined)
       continue;
-    const rivals = await Promise.all(
+    const others = await Promise.all(
       game.people.map((other) => store.get(`acct#${other}`, row.sk)),
     );
-    const facts = withMargin(
+    const facts = withRival(
       game.facts,
-      rivals.map((r) => r?.facts),
+      others.map((r) => r?.facts),
     );
     if (facts !== game.facts) out[row.sk] = facts;
   }
   return out;
 }
 
-// Answers { players, margins, changes, failed }: `changes` how many badge rows were
+// Answers { players, races, changes, failed }: `changes` how many badge rows were
 // written, or on a dry run would be.
 export async function backfillModeBadges({
   store,
@@ -61,13 +61,13 @@ export async function backfillModeBadges({
   rules = liveBadges(MODE_BADGES),
 }) {
   const badges = createModeBadges({ store, now, rules });
-  // (a race's margin is looked for only once a badge players have asks for it)
-  const wantsMargin = rules.badges.some((b) => b.count.where?.margin);
-  const counts = { players: 0, margins: 0, changes: 0, failed: 0 };
+  // (looked for only while a badge players have asks for it)
+  const wantsRival = rules.badges.some((b) => b.count.where?.rivalDown);
+  const counts = { players: 0, races: 0, changes: 0, failed: 0 };
   for (const { id } of await listModes(store)) {
     const who = `player ${++counts.players}`;
     try {
-      const facts = wantsMargin ? await margins(store, id) : {};
+      const facts = wantsRival ? await rivals(store, id) : {};
       for (const [sk, f] of Object.entries(facts)) {
         if (write)
           await store.edit(
@@ -76,8 +76,8 @@ export async function backfillModeBadges({
             { set: { facts: f } },
             { equals: { checked: true } },
           );
-        counts.margins++;
-        log(`${who}: a race won by ${f.margin} ms`);
+        counts.races++;
+        log(`${who}: a race won with a rival at ${f.rivalDown} kubbs down`);
       }
       const { changes } = await badges.settle(id, { write, facts });
       for (const { id: badge, count, level } of changes) {
@@ -121,7 +121,7 @@ async function main(argv) {
   });
   console.log(write ? "Written:" : "Dry run (nothing written):");
   console.log(
-    `  ${n.players} players, ${n.margins} race margins, ${n.changes} badge counts, ${n.failed} failed`,
+    `  ${n.players} players, ${n.races} races, ${n.changes} badge counts, ${n.failed} failed`,
   );
   if (n.failed) process.exitCode = 1;
 }

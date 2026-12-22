@@ -10,7 +10,7 @@ import {
   liveBadges,
   rankAt,
 } from "../../backend/api/mode-badges.mjs";
-import { withMargin } from "../../backend/api/mode-games.mjs";
+import { withRival } from "../../backend/api/mode-games.mjs";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
 import { servedList } from "../../src/badges/served.js";
@@ -58,17 +58,10 @@ test("the list is whole: groups, words, levels that go one way, ids of its own",
 
 test("the badges players have so far, and no level pays chips", () => {
   const live = liveBadges(MODE_BADGES);
-  assert.deepEqual(
-    live.groups.map((g) => g.id),
-    ["baseball", "power", "kingrace", "across"],
-  );
-  // (a race's rival is seldom timed, so Photo finish waits for another rule)
-  assert.deepEqual(
-    MODE_BADGES.badges
-      .filter((b) => !b.live && live.groups.some((g) => g.id === b.group))
-      .map((b) => b.id),
-    ["photoFinish"],
-  );
+  const waiting = MODE_BADGES.badges.filter((b) => !live.badges.includes(b));
+  // (Kubb 99's need facts of the modes' next engine)
+  assert.ok(waiting.every((b) => b.group === "many"));
+  assert.ok(live.groups.some((g) => g.id === "kingrace"));
   assert.equal(MODE_BADGES.pays, false);
 });
 
@@ -112,9 +105,9 @@ test("a race's badges: the fewest batons, and a finish against a person", () => 
   const g = [
     race({ batons: 15, vsBot: "pro" }),
     race({ batons: 6, finished: false }),
-    race({ batons: 12, margin: 999 }),
-    race({ batons: 30, margin: 1000 }),
-    race({ batons: 30, margin: 10, vsBot: "club" }),
+    race({ batons: 12, rivalDown: 5 }),
+    race({ batons: 30, rivalDown: 4 }),
+    race({ batons: 30, rivalDown: 5, vsBot: "club" }),
   ];
   const n = counts(g);
   assert.deepEqual(
@@ -144,21 +137,21 @@ test("a race lost was still raced; one given up was not", () => {
   assert.deepEqual([n.onYourMarks, n.firstToTheKing], [1, 0]);
 });
 
-test("a race's margin is the winner's, over the next to finish", () => {
-  const won = { result: "won", time: 60_000 };
-  assert.equal(withMargin(won, [{ time: 60_400 }, {}]).margin, 400);
-  assert.equal(
-    withMargin(won, [{ time: 61_000 }, { time: 60_100 }]).margin,
-    100,
-  );
-  for (const [facts, others] of [
-    [won, [{}]],
-    [won, []],
-    [{ ...won, ownClock: true }, [{ time: 60_400 }]],
-    [{ ...won, result: "lost" }, [{ time: 60_400 }]],
-    [{ result: "won", runs: 7 }, [{ runs: 2 }]],
+test("a race's winner is told how near the nearest rival still racing was", () => {
+  const won = { result: "won", finished: true };
+  const near = (others) => withRival(won, others).rivalDown;
+  assert.equal(near([{ down: 3 }]), 3);
+  // both down to the king, whether or not the second king fell
+  assert.equal(near([{ down: 5 }, { down: 2 }]), 5);
+  assert.equal(near([{ down: 5, finished: true }]), 5);
+  for (const gone of [{ earlyKing: true }, { left: true }, { resigned: true }])
+    assert.equal(near([{ down: 5, ...gone }]), undefined);
+  for (const facts of [
+    { ...won, result: "lost" },
+    { ...won, finished: false },
+    { result: "won", runs: 7 },
   ])
-    assert.equal(withMargin(facts, others), facts);
+    assert.equal(withRival(facts, [{ down: 5 }]), facts);
 });
 
 test("across the modes: Kubb is one, by day, by person and by the Pro bot", () => {
@@ -459,8 +452,8 @@ both(
       A: [a.id],
       B: [b.id],
       facts: {
-        A: { ...won, how: "king", finished: true, time: 60_000, batons: 9 },
-        B: { ...lost, how: "king", finished: true, time: 60_300, batons: 14 },
+        A: { ...won, how: "king", finished: true, down: 5, batons: 9 },
+        B: { ...lost, how: "king", finished: false, down: 5, batons: 14 },
       },
     });
     // a refused game, and one of a player without a mode
@@ -484,7 +477,7 @@ both(
       });
     const dry = await run(false);
     assert.deepEqual(await all(), before);
-    assert.deepEqual([dry.players, dry.margins, dry.failed], [2, 1, 0]);
+    assert.deepEqual([dry.players, dry.races, dry.failed], [2, 1, 0]);
     assert.ok(lines.some((l) => /photoFinish, .*to beginner/.test(l)));
     for (const { id } of [a, b, c])
       assert.ok(!lines.join("\n").includes(id), "it names nobody");
@@ -493,14 +486,14 @@ both(
     assert.deepEqual(await run(true), dry);
     assert.deepEqual(lines, said);
     const after = await all();
-    assert.equal((await s.store.get(`acct#${a.id}`, race)).facts.margin, 300);
+    assert.equal((await s.store.get(`acct#${a.id}`, race)).facts.rivalDown, 5);
     assert.deepEqual(await rowsOf(s, c.id), []);
     assert.deepEqual(
       after.filter((r) => !/^mode-(badge|game)#/.test(r.sk)),
       before.filter((r) => !/^mode-game#/.test(r.sk)),
     );
     const again = await run(true);
-    assert.deepEqual([again.margins, again.changes], [0, 0]);
+    assert.deepEqual([again.races, again.changes], [0, 0]);
     assert.deepEqual(await all(), after);
   },
 );

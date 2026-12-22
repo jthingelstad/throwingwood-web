@@ -290,7 +290,9 @@ async function two(s, variant = "baseball") {
   const a = await s.signIn("a@example.com");
   const b = await s.signIn("b@example.com");
   for (const { id } of [a, b])
-    await grantModes(s.store, id, ["baseball", "power"], { now: s.now });
+    await grantModes(s.store, id, ["baseball", "power", variant], {
+      now: s.now,
+    });
   const pitch = (await s.make(a.cookie, { variant })).json.pitch;
   const games = async (who, query = `variant=${variant}`) =>
     (await s.call("GET", "/account/games", { cookie: who.cookie, query })).json
@@ -1395,6 +1397,27 @@ both(
     assert.deepEqual(await s.verify(), ["does-not-replay"]);
     assert.deepEqual(await badges(a), []);
     assert.equal(await wins(), 1);
+  },
+  checking,
+);
+
+both(
+  "a race won with the other racer down to the king",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s, "speed");
+    reel.facts = { result: "won", finished: true, resigned: false, down: 5 };
+    reel.other = { finished: false };
+    const m = match(s, code, seats, {
+      variant: "speed",
+      meta: { ...META, setup: { ...META.setup, variant: "speed" } },
+    });
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    assert.deepEqual(await s.verify(), ["ok"]);
+    const has = async (who) =>
+      (await games(who))[0].badges.some((x) => x.id === "photoFinish");
+    assert.deepEqual([await has(a), await has(b)], [true, false]);
   },
   checking,
 );

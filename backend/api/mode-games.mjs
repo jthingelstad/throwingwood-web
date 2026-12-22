@@ -161,17 +161,16 @@ const settledOld = [
   { equals: { over: true }, missing: ["checked"] },
 ];
 
-// A race's facts with the winner's lead over the next to finish (`margin`, ms), which each
-// lane's own facts do not say. None for a race on one device: its times are the device's.
-export function withMargin(facts, others) {
-  if (facts.result !== "won" || facts.ownClock || !Number.isFinite(facts.time))
-    return facts;
-  const next = Math.min(
-    ...others.map((s) => s?.time).filter((t) => Number.isFinite(t)),
-  );
-  return Number.isFinite(next) && next >= facts.time
-    ? { ...facts, margin: next - facts.time }
-    : facts;
+// A race's facts with how many kubbs the nearest rival still in it had down (`rivalDown`),
+// on the row of a racer who won by the king: a lane's own facts do not say. A rival who left
+// or knocked the king down early was no longer racing.
+export function withRival(facts, others) {
+  if (facts.result !== "won" || facts.finished !== true) return facts;
+  const down = others
+    .filter((s) => s && !s.earlyKing && !s.left && !s.resigned)
+    .map((s) => s.down)
+    .filter(Number.isFinite);
+  return down.length ? { ...facts, rivalDown: Math.max(...down) } : facts;
 }
 
 export function createModeGames({ store, tags, now, log = () => {} }) {
@@ -313,7 +312,7 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
       if (played?.old) await store.edit(row.pk, sk, ...settledOld);
       else if (played) {
         await chips.pay(id, row, {
-          facts: withMargin(played.seats[row.side] ?? {}, others),
+          facts: withRival(played.seats[row.side] ?? {}, others),
           left: others.length > 0 && others.every((s) => s?.resigned === true),
           rev: played.rev,
           engine: played.engine,
