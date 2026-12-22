@@ -271,6 +271,14 @@
 .tag-page-section {
   padding: 0 18px;
 }
+/* a player's rows stand in from the card's edge, as their profile's do */
+.tag-page > .you-section {
+  padding-right: 18px;
+  padding-left: 18px;
+}
+.tag-page > .player-band + .you-section {
+  border-top: 0;
+}
 .tag-page .player-foot {
   gap: 10px;
   padding: 0 18px;

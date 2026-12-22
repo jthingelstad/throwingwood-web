@@ -668,6 +668,7 @@ button.you-row {
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x proximity;
+  scroll-padding: 0 18px; /* the first badge snaps to the words above it, not the edge */
 }
 .you-shelf > li {
   flex: none;

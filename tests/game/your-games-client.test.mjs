@@ -127,6 +127,22 @@ const DEVICE_GAME = {
   replay: null,
 };
 
+// another player's tag page; First 100 is in the served badge list alone
+const KAI_PAGE = {
+  kind: "player",
+  tag: KAI.tag,
+  player: {
+    ...KAI,
+    country: null,
+    badges: { firstHundred: [1, 1], firstBase: [3, 1] },
+    earned: {},
+    pitches: [],
+    pitchList: [],
+    pitchesTotal: 0,
+    emotes: [],
+  },
+};
+
 // routes: the api as the contract answers it; signedIn: an account, else 401
 function api({
   signedIn = true,
@@ -165,6 +181,7 @@ function api({
           return json(route, 200, { games: log, next: null });
         }
         if (path === "tag/GAME2345") return json(route, 200, GAME);
+        if (path === "tag/KAZ23456") return json(route, 200, KAI_PAGE);
         if (path === "tag/GAME3456") return json(route, 200, DEVICE_GAME);
         if (path === "pitch/frostyla")
           return json(route, 200, {
@@ -378,5 +395,31 @@ browserTest(
     await failed.waitForSelector("[data-test=games-row]");
     assert.equal((await failed.$$("[data-test=games-row]")).length, 3);
     await failed.context().close();
+  },
+);
+
+browserTest(
+  "A player's tag page has the badges the site alone knows, inside the card's edge",
+  async () => {
+    const page = await open(env, "/t/KAZ23456", "portrait", {
+      routes: api({ signedIn: false }).routes,
+    });
+    await page.waitForSelector("[data-test=tag-page-badges]");
+    assert.deepEqual(
+      (
+        await page.$$eval("[data-test=you-badge]", (els) =>
+          els.map((e) => e.dataset.badge),
+        )
+      ).sort(),
+      ["firstBase", "firstHundred"],
+    );
+    const inset = await page.evaluate(() => {
+      const left = (sel) =>
+        document.querySelector(sel).getBoundingClientRect().left;
+      return left(".tag-page .you-section-head") - left(".tag-page");
+    });
+    assert.ok(inset >= 16, `the words stand ${inset} px in`);
+    assert.deepEqual(page.errors, []);
+    await page.context().close();
   },
 );
