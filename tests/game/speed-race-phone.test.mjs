@@ -140,3 +140,67 @@ browserTest(
     await ctx.close();
   },
 );
+
+// The race's strip: upright, clear of the minimap with the clock still centred; held
+// sideways, either side of MENU wherever a notch's inset puts it
+const boxes = (page) =>
+  page.evaluate(() => {
+    const r = (s) => {
+      const b = document.querySelector(s).getBoundingClientRect();
+      return { l: b.left, r: b.right, t: b.top, b: b.bottom };
+    };
+    const m = window.__kubb.game.L.minimap;
+    return {
+      W: innerWidth,
+      lanes: r(".sp-lanes"),
+      time: r(".sp-time"),
+      menu: r(".menu-btn"),
+      map: { l: m.x, r: m.x + m.width, t: m.y, b: m.y + m.height },
+    };
+  });
+const apart = (a, b) => a.r <= b.l || b.r <= a.l || a.b <= b.t || b.b <= a.t;
+
+for (const [w, h] of [
+  [320, 568],
+  [375, 667],
+  [390, 844],
+])
+  browserTest(
+    `the strip is clear of the minimap on a ${w}×${h} phone`,
+    async () => {
+      const { ctx, page } = await racing(w, h);
+      const b = await boxes(page);
+      assert.ok(apart(b.lanes, b.map), JSON.stringify(b));
+      assert.ok(b.lanes.l >= 0, "on the screen");
+      assert.ok(
+        Math.abs((b.time.l + b.time.r) / 2 - b.W / 2) < 2,
+        "the clock centred",
+      );
+      await ctx.close();
+    },
+  );
+
+browserTest(
+  "held sideways, the clock and the strip stand either side of MENU, wherever it is",
+  async () => {
+    const { ctx, page } = await racing(874, 338);
+    for (const dx of [0, 44]) {
+      // (a notch's inset moves MENU; the strip's grid follows what it measures)
+      await page.addStyleTag({
+        content: `.menu-btn { translate: ${dx}px 0; }`,
+      });
+      await page.evaluate(() => dispatchEvent(new Event("resize")));
+      await page.waitForTimeout(100);
+      const b = await boxes(page);
+      assert.ok(
+        b.time.r <= b.menu.l + 1,
+        `clock before MENU (${dx}): ${JSON.stringify(b)}`,
+      );
+      assert.ok(
+        b.lanes.l >= b.menu.r - 1,
+        `lanes after MENU (${dx}): ${JSON.stringify(b)}`,
+      );
+    }
+    await ctx.close();
+  },
+);

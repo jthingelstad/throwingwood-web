@@ -102,6 +102,8 @@ export class ModeHost {
       // a race's clock, ms since GO; null for any other mode
       clock: () => (game.racing ? game.raceNow() : null),
       lanes: () => game.raceLanes ?? null,
+      // the minimap's box on the screen, CSS px ({ x, y, width, height }), or null
+      minimap: () => game.L?.minimap ?? null,
       // a race against the computer held while the page is away, and let go: pause()
       // says whether it paused (a shared pitch's never does)
       pause: () => game.racePause(),
