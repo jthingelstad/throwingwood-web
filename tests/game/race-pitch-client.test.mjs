@@ -134,7 +134,13 @@ const throwOnce = (page, label = "") =>
       if (g.timedSwing !== s) continue;
       g.timedSwing = null;
       g.timedTap(s, rel);
-      for (let i = 0; i < 30 && g.phase === "aim"; i++) await frame();
+      // until it is sent: a sliced throw goes once its job has completed
+      for (
+        let i = 0;
+        i < 60 && (g.phase === "aim" || g.engine.job || g.raceSlicedActs);
+        i++
+      )
+        await frame();
       return;
     }
     const v = g.need?.variant;
