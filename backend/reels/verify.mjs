@@ -64,9 +64,6 @@ function optionsOf(r) {
 // The most a throw's message may come after the throw, ms, in a race that is still counted
 // (the engine's own lower bound for what a slow line had heard, races.md `lag`)
 const LATE_MS = 20_000;
-// The games won by the moment of a finish: only of these does the engine's `sameWinner` say
-// that a late throw decided nothing
-const BY_FINISH = new Set(["kingrace"]);
 
 export async function verifyMatch({
   replay,
@@ -212,27 +209,17 @@ export function revStep(modes, id, rev, { game, rules } = {}) {
   return at(was) && was < now.rules ? "old" : "engine";
 }
 
-// Whether what the engine says of a match can be believed as to its times: always for one
-// played in turns, for a race only once it has held them to the stamps.
-export const stampsHeld = (snap, out) =>
-  !JSON.parse(snap).race || out.stamped === true;
-
-// The seats of a race whose throws came later after their time than the engine takes as
-// proven, when the race stands all the same: every action has its stamp, none came later
-// than LATE_MS, and the same racer wins with each finish moved back by what its last throw
-// was late. `out`: the engine's facts, with its `late` and `sameWinner`. "stamps" when the
-// race does not stand, null when the engine has not said (no stamp, or an engine that says
-// nothing).
+// The lanes of a race on a pitch with a throw that came later than the engine takes as
+// proven: its times are its device's own word. "stamps" when one came later than LATE_MS
+// and the race does not stand, null when the engine has not said (no stamp, or an engine
+// that says nothing). `out`: the engine's facts, with its `late` (people's lanes).
 export function lateSeats(log, started, out) {
   const stamped =
     Number.isFinite(started) && log.every((x) => Number.isFinite(x?.ts));
   if (!stamped || !out.late) return null;
-  const lanes = Object.entries(out.late).filter(([, x]) => x.over > 0);
-  return BY_FINISH.has(out.game) &&
-    out.sameWinner === true &&
-    lanes.every(([, x]) => x.most <= LATE_MS)
-    ? lanes.map(([lane]) => lane)
-    : "stamps";
+  const lanes = Object.entries(out.late);
+  if (lanes.some(([, x]) => x.most > LATE_MS)) return "stamps";
+  return lanes.filter(([, x]) => x.over > 0).map(([lane]) => lane);
 }
 
 // A race is closed only once every computer lane is done: each throw of the computer's that
@@ -296,7 +283,8 @@ const botPlays = (seats, side) =>
 // result is what the engine makes of the start and the actions, held to the same rules. A
 // race's times have only the device's own clock behind them, and its facts say so
 // (`ownClock`): it is paid, and its times count for nothing anybody else sees. So do those
-// of a racer on a pitch whose throws came late (lateSeats), and of nobody else in the race.
+// of a racer on a pitch whose throws came late, and of everyone in a race too close to call
+// (the engine's `tooClose`).
 async function verifyMode(r, own, variant, { started, home }) {
   let e = null;
   try {
@@ -351,11 +339,13 @@ async function verifyMode(r, own, variant, { started, home }) {
     if (out?.ok !== true) return no("does-not-replay", out?.step ?? "load");
     // a race's actions carry times its players' devices wrote: no verdict until the engine
     // says it held them to the pitch's stamps
-    if (!stampsHeld(r.snap, out)) {
+    if (JSON.parse(r.snap).race) {
       const late = lateSeats(log, started, out);
-      if (late === "stamps") return no("does-not-replay", "stamps");
       if (!late) return no("engine", "stamps");
-      for (const lane of late) out.seats[lane].ownClock = true;
+      if (late === "stamps") return no("does-not-replay", "stamps");
+      // too close to call (the engine's `tooClose`): none of its times is a best
+      const own = out.tooClose ? Object.keys(out.seats) : late;
+      for (const lane of own) out.seats[lane].ownClock = true;
     }
     if (!closedInTime(e, r)) return no("does-not-replay", "close");
     return facts(out);

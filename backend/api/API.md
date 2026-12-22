@@ -1360,12 +1360,16 @@ counts its own rules (the engine's `modes`: `games[].rules`, kept in the match's
 A mode's match with a turn limit (`maxTurns`) is refused (`step: "options"`). No verdict
 either on a race whose times the engine has not held to the pitch
 server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
-`stamped`): it is asked for again. A King Race where a throw's message came more than 2 s
-after the throw, and none more than 20 s, stands when the same racer wins with each finish moved
-back by what its last throw was late: the late racer's seat alone then carries `ownClock: true`
-("Games from Home"). When the late throw decided it, or it came later than that, the match is
-refused (`step: "stamps"`). Until a verdict its result is shown as its players' devices
+`stamped`): it is asked for again. A racer with a throw whose
+message came more than 2 s after it has `ownClock: true` on their seat ("Games from Home"); one
+later than 20 s refuses the match (`step: "stamps"`). Until a verdict its result is shown as its players' devices
 ended it.
+
+**A race too close to call.** A race between people is judged by each racer's own times, and again
+by when their last throw reached the pitch. When the two do not give the same winner, the line's delay
+decided it and nobody wins: every seat's facts say `result: "tied"`, `how: "too-close"` and
+`ownClock: true`, it pays `played` alone, and none of its times is a best. The computer's lanes have
+no line, so a race of one person is never too close.
 
 **Asked again.** A finished match with no verdict is asked for again when its account next reads
 `account/games?variant=<id>` (the matches on that page) or `account/chips` (the newest 20 of each
