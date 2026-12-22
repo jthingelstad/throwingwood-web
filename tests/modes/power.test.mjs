@@ -18,7 +18,7 @@ import {
   whyNot,
 } from "../../src/modes/power/moves.js";
 import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.js";
-import { bestWords } from "../../src/modes/power/pages.js";
+import { bestWords, howWords } from "../../src/modes/power/pages.js";
 import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
 import { PowerFx, world } from "../../src/modes/power/fx.js";
 import { makeForge, sideAt } from "../../src/modes/power/forge.js";
@@ -111,10 +111,25 @@ test("the best move is said of a person", () => {
   const best = { side: "A", move: "bomb", felled: 4 };
   assert.equal(bestWords(best, "A", name), "Your best move took 4 kubbs");
   assert.equal(
-    bestWords({ ...best, felled: 1 }, "B", name),
-    "Mighty Maple's best move took 1 kubb",
+    bestWords({ ...best, felled: 2 }, "B", name),
+    "Mighty Maple's best move took 2 kubbs",
   );
+  assert.equal(bestWords({ ...best, felled: 1 }, "A", name), null);
   assert.equal(bestWords(null, "A", name), null);
+});
+
+test("the end says how a game ended when it was not the plain way", () => {
+  const names = ["Ole", "Club Bot"];
+  const totals = ["Ole: 380 power, 2 moves", "Club Bot: 180 power, 1 move"];
+  const best = "Best move: Ole's Bomb Baton, 4 kubbs";
+  assert.equal(howWords([best, ...totals], names), null);
+  assert.equal(howWords(undefined, names), null);
+  const bomb = "Ole's bomb took the king too soon";
+  assert.equal(howWords([bomb, best, ...totals], names), bomb);
+  assert.equal(
+    howWords(["Club Bot resigned", ...totals], names),
+    "Club Bot resigned",
+  );
 });
 
 test("a fixture's purchase spends and arms; one out of reach is refused", () => {

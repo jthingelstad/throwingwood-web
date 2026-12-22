@@ -424,6 +424,9 @@
     0 0 0 5px var(--c),
     4px 4px 0 5px #16130f;
 }
+.pw-call > div {
+  max-width: calc(100% - 128px);
+}
 .pw-call .pw-word {
   font-size: clamp(34px, 11vw, 56px);
   -webkit-text-stroke-width: 9px;
@@ -461,6 +464,9 @@
   pointer-events: auto;
   touch-action: none;
   cursor: crosshair;
+}
+.pw-over {
+  cursor: default;
 }
 .pw-ask {
   position: absolute;
@@ -501,6 +507,13 @@
 .pw.low .pw-dock {
   bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   gap: 5px;
+}
+/* above the raise panel */
+.pw.tall.panelled .pw-dock {
+  bottom: calc(232px + env(safe-area-inset-bottom, 0px));
+}
+.pw.low.panelled .pw-dock {
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 }
 .pw.low .pw-num {
   font-size: 24px;

@@ -26,13 +26,20 @@ function sideLine(name, side, t, most) {
   );
 }
 
-// "Your best move took 4 kubbs", from the engine's totals.best; null when it has none.
+// "Your best move took 4 kubbs", from the engine's totals.best; null when none
+// took more than one.
 export function bestWords(best, me, nameOf) {
-  if (!best?.move) return null;
+  if (!best?.move || !(best.felled > 1)) return null;
   const whose = best.side === me ? "Your" : `${nameOf(best.side)}'s`;
-  const n = best.felled ?? 0;
-  if (!n) return `${whose} best move`;
-  return `${whose} best move took ${n} ${n === 1 ? "kubb" : "kubbs"}`;
+  return `${whose} best move took ${best.felled} kubbs`;
+}
+
+// How it ended when the king did not simply fall at the end ("Ole's bomb took the king too
+// soon", "Ole resigned"): the engine's line that is neither the best move nor a side's
+// totals, which this page draws itself.
+export function howWords(lines, names) {
+  const drawn = ["Best move: ", ...names.map((n) => `${n}: `)];
+  return (lines ?? []).find((l) => !drawn.some((d) => l.startsWith(d))) ?? null;
 }
 
 export function end(ctx) {
@@ -44,6 +51,7 @@ export function end(ctx) {
       const T = view?.totals;
       const best = T?.best;
       const words = bestWords(best, me, nameOf);
+      const ended = howWords(need.lines, [nameOf("A"), nameOf("B")]);
       const title =
         won !== "A" && won !== "B"
           ? "Game over"
@@ -57,6 +65,7 @@ export function end(ctx) {
         "div.pw-page.pw-end",
         { role: "dialog", "aria-label": title, "data-test": "power-end" },
         h("h1", title),
+        ended ? h("p", ended) : null,
         most
           ? h(
               "div.pw-vs",
