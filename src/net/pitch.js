@@ -1469,15 +1469,19 @@ export class Pitch {
     const lanes = this.lanesFor();
     let r = null;
     let why = null;
+    let said = "";
     try {
       r = await room.start({ doc: header, n, h: hash, snap, meta, lanes });
     } catch (err) {
       why = err.code;
+      said = err.message;
       this.note("start", why);
     }
-    // a race whose racer had just gone (PROTOCOL.md section 4e): it waits in the lobby
-    if (!r && why === "away") {
+    // a race whose racer had just gone, or an option newer than this page (PROTOCOL.md
+    // section 4e): it waits in the lobby, and the second says why
+    if (!r && (why === "away" || why === "options")) {
       if (this.mode === "match" && this.local.n === n) this.toLobby();
+      if (why === "options") this.lobby.say(said);
       return;
     }
     if (!r) {

@@ -270,6 +270,51 @@ test("a mode that takes turns starts without the other player", () => {
   assert.equal(h.take("a").find((f) => f.t === "ok")?.re, "start");
 });
 
+test("a host starts a game only with the options its client knows", () => {
+  const h = pitch();
+  const FEATURE = "variant:baseball:2";
+  enter(h, "a", "anna", ANNA, { me: { features: [FEATURE] } });
+  enter(h, "b", "bert", BERT);
+  const doc = {
+    ...h.state.doc.value,
+    variantOptions: { innings: 9 },
+    started: true,
+    n: 1,
+    match: {
+      players: { A: [{ id: id("anna") }], B: [{ id: id("bert") }] },
+    },
+  };
+  h.take("a");
+  h.send("a", start(h.state.doc.v, 1, { doc }));
+  const no = h.take("a").at(-1);
+  assert.deepEqual([no.t, no.code, no.re], ["error", "options", "start"]);
+  assert.deepEqual(no.options, ["innings"]);
+  assert.equal(h.state.match, null);
+  h.send("a", {
+    t: "me",
+    me: { features: [FEATURE, `${FEATURE}:innings`] },
+  });
+  h.take("a");
+  h.send("a", start(h.state.doc.v, 1, { doc }));
+  assert.equal(h.take("a").at(-1).re, "start");
+  assert.equal(h.state.match.n, 1);
+});
+
+test("the next game starts from the lobby, never over one being played", () => {
+  const h = playing();
+  const doc = { ...h.state.doc.value, n: 2 };
+  h.send("a", start(h.state.doc.v, 2, { doc }));
+  const no = h.take("a").at(-1);
+  assert.deepEqual([no.code, no.re], ["playing", "start"]);
+  assert.equal(h.state.match.n, 1);
+  // back to the lobby, then the next
+  const lobby = { ...doc, started: false, match: null };
+  h.send("a", { t: "set", id: "lobby", base: h.state.doc.v, doc: lobby });
+  h.send("a", start(h.state.doc.v, 2, { doc }));
+  assert.equal(h.take("a").at(-1).re, "start");
+  assert.equal(h.state.match.n, 2);
+});
+
 test("a mode's match waits a week for its people", () => {
   const h = playing();
   h.close("a");

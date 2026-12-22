@@ -230,6 +230,26 @@ test("the close is held to the race's order, and nothing follows it", () => {
   assert.deepEqual([after.why, after.head.over], ["over", true]);
 });
 
+test("the close is the host's, or one who was host during the race", () => {
+  const h = race();
+  h.send("anna", lane("A", 1));
+  const no = answer(h, "bert", close(2));
+  assert.deepEqual([no.t, no.why], ["refused", "sender"]);
+  assert.equal(h.state.match.over, false);
+  // the host passes on: bert's now, and anna's sent before she went still counts
+  h.close("anna");
+  h.tick(LIMITS.hostGraceMs + 1);
+  assert.equal(h.state.host, id("bert"));
+  enter(h, "anna");
+  assert.equal(answer(h, "anna", close(2)).t, "ok");
+  assert.equal(h.state.match.over, true);
+  const b = race();
+  b.send("anna", lane("A", 1));
+  b.close("anna");
+  b.tick(LIMITS.hostGraceMs + 1);
+  assert.equal(answer(b, "bert", close(2)).t, "ok");
+});
+
 test("a race every lane finished ends with the hash one racer gives", () => {
   const h = race();
   assert.equal(answer(h, "anna", end(0)).why, "seq");

@@ -96,8 +96,14 @@ test("the budget survives the pitch sleeping and waking", () => {
 test("matches an hour: an honest rematch passes; past the budget a start is `error rate`", () => {
   const h = playing({ limits: { startsBurst: 3, startsPerHour: 30 } });
   let n = 1;
+  // back to the lobby first, as every client goes before the next match
+  const lobby = () => {
+    const doc = { ...h.state.doc.value, started: false };
+    h.send("a", { t: "set", id: `lobby-${n}`, base: h.state.doc.v, doc });
+  };
   const startNext = () => {
     n++;
+    lobby();
     h.send("a", start(h.state.doc.v, n), { dt: 1000 });
     return h.take("a").at(-1);
   };

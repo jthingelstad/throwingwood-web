@@ -2928,6 +2928,21 @@ function onSet(cx, conn, c, who, msg) {
 
 // ---------- matches ----------
 
+// The mode's options `doc` names that `who`'s client has not said it knows: its `me.features`
+// has `variant:<mode>:<rev>:<option>` for each it does (the engine's docs/PITCH.md). An
+// option left at its default is never in the document.
+function optionsUnknown(st, who, doc) {
+  const variant = variantOf(st);
+  if (!variant || !isObject(doc?.variantOptions)) return [];
+  const known = new Set();
+  const said = Array.isArray(who.m.me?.features) ? who.m.me.features : [];
+  for (const f of said) {
+    const [kind, id, , option] = typeof f === "string" ? f.split(":") : [];
+    if (kind === "variant" && id === variant && option) known.add(option);
+  }
+  return Object.keys(doc.variantOptions).filter((k) => !known.has(k));
+}
+
 // The people `doc`'s match header names who are not connected (a computer's seat has no
 // member, and is never away).
 function awayFrom(st, doc) {
@@ -2970,6 +2985,22 @@ function onStart(cx, conn, who, msg) {
     );
   const asked = readLanes(st, msg.lanes, L);
   if (msg.base !== st.doc.v) return refuseWrite(cx, conn, msg);
+  // a match is put aside by a lobby write first (section 5 "start"), never by the next
+  // one's start over it
+  if (running(st) && st.doc.value?.started === true)
+    throw new PitchError(
+      "playing",
+      "A match is being played here. Go back to the lobby to start another.",
+    );
+  // the host's engine starts the match, so it knows each of the mode's options the
+  // document names, or it would leave them out (section 4e)
+  const lacks = optionsUnknown(st, who, msg.doc);
+  if (lacks.length)
+    throw new PitchError(
+      "options",
+      "Reload to get the newest version, then start: this game has an option yours does not know.",
+      { options: lacks },
+    );
   // a race starts only with everyone in it here (section 4e). An older page takes this as
   // a start that did not land, and stays in the lobby with its START
   if (isRace(variantOf(st)) && awayFrom(st, msg.doc).length)
@@ -3333,7 +3364,10 @@ function onAct(cx, conn, who, msg) {
           // for players who have gone, so a host who plays no side only while it may
           // stand in for someone: standInOpen), commits its actions; whose turn it is
           // stays the engine's, on the clients, from the relayed `m`
-          !mayAct(st, who)
+          !mayAct(st, who) ||
+            // in a race of lanes this is the close: the host's, or that of one who was
+            // host when it was made (section 5b)
+            (M.lanes && !M.hosts.includes(who.id))
           ? "sender"
           : msg.seq !== M.seq + 1
             ? "seq"
