@@ -13,6 +13,7 @@ import { goTo, reload } from "../game/leave-guard.js";
 import { shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
 import { SOLO_WORDS } from "./solo.js";
+import { paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
 
 export const PITCH_WORDS = {
@@ -79,6 +80,18 @@ export class ModePitch extends Pitch {
         ...(this.observe ? {} : { again: () => this.rematch(true) }),
         // asked when the end shows: a function for the host, else null
         other: () => this.playOther(),
+        // the line of what the game paid this player, asked when the end shows
+        ...(this.observe
+          ? {}
+          : {
+              paid: () =>
+                this.local &&
+                paidLine(this.api(), {
+                  variant: this.variant,
+                  code: this.code,
+                  n: this.local.n,
+                }),
+            }),
         home: this.home,
         games: this.games,
       },
