@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.44",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": [
+      "On a small phone the Backyard's card keeps its teams and sides inside its edge, and a shared link wraps. Pitches closes Your games. With no signal, the Backyard in Your games plays in the installed game."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.43",
     "date": "2026-12-21",
     "engine": "3.3.2",

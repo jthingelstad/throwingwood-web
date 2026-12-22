@@ -88,6 +88,8 @@ test("the installed game: offline play, the pitch's message, a new build's cache
       "/practice/",
       `/p/${CODE}?solo=1`,
       `/p/${CODE}?watch=1`,
+      // Your games' Backyard: the page picks the code
+      "/p/?solo=1&play=1",
     ]) {
       await page.goto(`${env.base}${path}`);
       await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });

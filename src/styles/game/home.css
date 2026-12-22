@@ -791,12 +791,12 @@ button.games-pitch {
   padding: 0 10px;
   font-size: 16px;
 }
-.by-body {
-  display: grid;
-  gap: 12px;
-}
+/* minmax(0, ...): the card is the width, never the SIDES bar's words, which pushed the
+   teams through its edge on a 360 px phone */
+.by-body,
 .by-teams {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 .by-team-head {
@@ -897,11 +897,12 @@ button.games-pitch {
 }
 .by-side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 .by-sides {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 .by-sides .seg-btn {
@@ -1345,6 +1346,15 @@ button.games-pitch {
   width: 96px;
   height: 56px;
   border-radius: 4px;
+}
+@media (max-width: 359px) {
+  .scene-plate {
+    gap: 10px;
+  }
+  .scene-plate .scene-thumb {
+    width: 72px;
+    height: 42px;
+  }
 }
 .scene-plate-text {
   display: grid;
