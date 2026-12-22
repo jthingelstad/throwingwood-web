@@ -32,6 +32,20 @@ test("a match takes the blind throw to go, and the mode's own options", () => {
   assert.deepEqual(opts, { seed: 1, togoBlind: true, raising: "auto" });
 });
 
+test("a pitch server that knows no modes: said so and left, before anything is written", async () => {
+  const p = Object.create(ModePitch.prototype);
+  const did = [];
+  Object.assign(p, {
+    variant: "one",
+    room: { doc: { teams: { A: [], B: [] } }, close: () => did.push("close") },
+    stop: (o) => did.push(o.test),
+    write: () => did.push("write"),
+  });
+  await p.onReady();
+  assert.deepEqual(did, ["mode-soon", "close"]);
+  assert.notEqual(p.ready, true);
+});
+
 class QuietSocket {
   constructor() {
     this.readyState = 0;

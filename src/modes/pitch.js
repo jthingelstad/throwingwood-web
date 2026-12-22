@@ -6,13 +6,14 @@
 import { Pitch } from "../net/pitch.js";
 import { PitchError, PITCH_CODE } from "../net/pitch-client.js";
 import { findingApi } from "../net/finding.js";
-import { joinTeam, lobbyOf, setPitch } from "../net/lobby.js";
+import { joinTeam, lobbyOf } from "../net/lobby.js";
 import { linkOrigin } from "../site/config.js";
 import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
 import { SOLO_WORDS } from "./solo.js";
+import { DOOR_WORDS } from "./door.js";
 
 export const PITCH_WORDS = {
   making: "Making a place to play…",
@@ -210,6 +211,13 @@ export class ModePitch extends Pitch {
   }
 
   async onReady() {
+    // The pitch server writes the mode into the document from the pitch's record, before
+    // anybody plays. One that does not is older than game modes (before server 50): it
+    // would keep the match as Kubb's, so nothing is played on it.
+    if (this.room.doc?.variant !== this.variant) {
+      this.stop({ title: T.closed, text: DOOR_WORDS.soon, test: "mode-soon" });
+      return this.room.close();
+    }
     clearTimeout(this.stuckTimer);
     this.closePinGate();
     if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");
@@ -256,10 +264,8 @@ export class ModePitch extends Pitch {
     if (freeSide(r.doc, this.you)) {
       this.filling = true;
       await this.write((d) => {
-        // the pitch server writes the mode as it makes the document
-        const doc = d?.variant ? d : setPitch(d, { variant: this.variant });
-        const side = doc && freeSide(doc, this.you);
-        return side ? (joinTeam(doc, this.you, side) ?? undefined) : undefined;
+        const side = d?.variant === this.variant && freeSide(d, this.you);
+        return side ? (joinTeam(d, this.you, side) ?? undefined) : undefined;
       });
       this.filling = false;
       return this.renderLobby();
