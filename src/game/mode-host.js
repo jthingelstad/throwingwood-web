@@ -174,15 +174,23 @@ export class ModeHost {
     this.endPick(null);
     this.whole(false);
     this.parts.hud?.update?.(view, need);
+    // done: over, or (against the computer) the mode's player done before the rest
+    const done = need.kind === "over" || this.doneEarly(view);
     // a match that is not over after all (a new game on the same page)
-    if (need.kind !== "over" && this.ended) this.dropEnd();
+    if (!done && this.ended) this.dropEnd();
+    // the end shown early, and now the match is over: the end again, with what that adds
+    if (need.kind === "over" && this.endEarly) {
+      this.endEarly = false;
+      this.parts.end?.show?.(need, view);
+    }
     this.playing = this.play(events, view)
       .catch((err) => this.game.onError?.(err))
       .then(() => {
         // (the same view read again while its moments play waits for them)
-        if (this.gone || this.holding || this.game.need?.kind !== "over")
-          return;
-        this.showEnd();
+        if (this.gone || this.holding) return;
+        const over = this.game.need?.kind === "over";
+        if (!over && !this.doneEarly(this.view)) return;
+        this.showEnd(!over);
       });
   }
 
@@ -303,15 +311,27 @@ export class ModeHost {
 
   // ---------- the end and the rules ----------
 
-  showEnd() {
+  // A mode's player done before its match is over (`doneEarly(view)`: out of a race the
+  // computers play on in), at Home only: a shared pitch's match is everybody's to the end.
+  doneEarly(view) {
+    if (!view || !this.mod.doneEarly) return false;
+    if (this.game.raceSince?.() != null) return false;
+    return !!this.mod.doneEarly(view);
+  }
+
+  showEnd(early = false) {
     if (this.ended) return;
     this.ended = true;
+    this.endEarly = early;
+    // the rest of the match runs out behind the end, fast (Game.raceRush)
+    if (early) this.game.raceRush?.();
     this.parts.end ??= this.mod.end?.(this.context("end"));
     this.parts.end?.show?.(this.game.need, this.view);
   }
 
   dropEnd() {
     this.ended = false;
+    this.endEarly = false;
     this.parts.end?.destroy?.();
     this.parts.end = null;
     this.slots.end.replaceChildren();

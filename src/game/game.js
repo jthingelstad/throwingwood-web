@@ -188,6 +188,8 @@ import { crumb } from "../net/crumbs.js";
 // is finished whole and sent (Game.tick): its flight hides a hitch better than the release
 // frame, and the pitch stamps a throw against its `t`
 export const RACE_SEND_MS = 250;
+// ms of a race run on each frame once its player is done (raceRush)
+export const RACE_RUSH_MS = 1000;
 
 // The Kid line to draw from an aim view (engine 0.15's `kidY`), or null. It is on the
 // thrower's side of the middle, within 4 m of their line (`lineY`). Engine 0.15.0's wide
@@ -2342,6 +2344,7 @@ export class Game {
   raceStart(resumed = false) {
     this.raceGo = null;
     this.racePausedAt = null;
+    this.raceRushing = false;
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
     const mine = v?.lanes?.[v?.lane];
@@ -2364,6 +2367,18 @@ export class Game {
   // clock stops, the computer waits, and a swing under way is let go. Its times are only
   // this device's own (a shared pitch's clock is the server's, and it never pauses).
   // Whether it paused.
+  // A race against the computer whose player is done (out, the end shown at once): the
+  // computers' lanes run on to the end faster than the clock, RACE_RUSH_MS more of the
+  // race each frame, each throw due the same as in real time, so the match comes out the
+  // same. A shared pitch's race keeps its clock (false).
+  raceRush() {
+    if (this.raceSince?.() != null || !this.racing || this.raceGo == null)
+      return false;
+    if (this.racePausedAt != null) this.raceResume();
+    this.raceRushing = true;
+    return true;
+  }
+
   racePause() {
     if (this.racePausedAt != null) return true;
     const since = this.raceSince?.();
@@ -2385,6 +2400,8 @@ export class Game {
   // A frame of the race while this device does not aim (its own throw playing, its lane
   // done, the photo): the computer's lanes throw, a mark or the close goes when due.
   raceTick(dt) {
+    if (this.raceRushing && this.need?.kind !== "over")
+      this.raceGo -= RACE_RUSH_MS;
     const now = this.raceNow();
     if (now == null || this.need?.kind === "over") return;
     const out = this.engine.frame({ dt, at: this.stamp(), now });

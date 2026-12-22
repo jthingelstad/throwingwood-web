@@ -164,36 +164,26 @@ export function makeManyHud(ctx, race) {
     ),
     coming,
   );
-  const aim = h("p.many-aim.sp-word", {
-    "data-test": "many-aim",
+  // the other seven: a row of small tiles, three crack dots each and no name. The one you
+  // hit last is lit, one whose kubbs are coming at you flashes red, one out goes dark.
+  const tiles = h("ol.many-tiles", { "data-test": "many-others" });
+  // the hit line: one hit at a time, the only place a rival's name shows
+  const hit = h("p.many-hit.sp-word", {
+    "data-test": "many-hit",
     "aria-live": "polite",
   });
-  // the moments: the hit sent and the hit taken, under the plate
-  const flash = h("div.many-flash", { "aria-live": "polite" });
-  const others = h("ol.many-others", { "data-test": "many-others" });
-  const top = h("div.many-top", head, plate, flash, aim, others);
+  const side = h("div.many-side", tiles, hit);
+  const top = h("div.many-top", h("div.many-row", head, side), plate);
 
-  // the other seven, a line each
   const rows = new Map();
   const rowOf = (L) => {
     let r = rows.get(L);
     if (r) return r;
     const said = h("span.sp-sr");
-    const name = h("span.many-o-name", { "aria-hidden": "true" });
-    const pips = pipsRow("many-o-pips", false); // (wide screens only)
-    const cracks = cracksRow("many-o-cracks");
-    const inc = h("span.many-o-inc", { "aria-hidden": "true" });
-    const li = h(
-      "li.many-o",
-      { "data-lane": L },
-      said,
-      name,
-      pips.el,
-      cracks.el,
-      inc,
-    );
-    others.append(li);
-    r = { li, said, name, pips, cracks, inc };
+    const cracks = cracksRow("many-t-cracks");
+    const li = h("li.many-t", { "data-lane": L }, said, cracks.el);
+    tiles.append(li);
+    r = { li, said, cracks };
     rows.set(L, r);
     return r;
   };
@@ -239,11 +229,14 @@ export function makeManyHud(ctx, race) {
 
   const nameOf = (L) => manyName(ctx, race.view, L, race.side);
 
+  // A hit or a moment on the hit line: the newest replaces the one before.
   function say(text, cls) {
-    const el = h(`p.many-moment.sp-word.${cls}`, text);
-    flash.append(el);
-    while (flash.children.length > 2) flash.firstChild.remove();
-    setTimeout(() => el.remove(), ctx.reduced?.() ? 1600 : 1800);
+    hit.className = `many-hit sp-word ${cls}`;
+    hit.textContent = text;
+    // (again from the start when the same words come twice)
+    hit.style.animation = "none";
+    void hit.offsetWidth;
+    hit.style.animation = "";
   }
 
   function frame() {
@@ -269,6 +262,16 @@ export function makeManyHud(ctx, race) {
     pressNext.textContent = pw.next;
     const mine = v.lanes?.[race.side];
     const next = nextLanding(v, race.side, t);
+    // a rival whose kubbs are in the air at you flashes
+    const at = new Set(
+      (v.many?.attacks ?? [])
+        .filter((a) => a.to === race.side && a.at > t && !mine?.out)
+        .map((a) => a.from),
+    );
+    for (const [L, r] of rows) {
+      const on = at.has(L) ? "1" : "";
+      if (r.li.dataset.atMe !== on) r.li.dataset.atMe = on;
+    }
     const inc = mine?.incoming ?? 0;
     if (mine?.out)
       coming.textContent = outAt
@@ -318,25 +321,14 @@ export function makeManyHud(ctx, race) {
     mineCracks.set(mine?.cracks ?? 0, of);
     mineSaid.textContent = manyLaneWords("You", mine, of);
     plate.dataset.out = mine?.out ? "1" : "";
-    const hit = lastHit(view, me);
-    const left = stillIn(view);
-    const total = Object.keys(view.lanes ?? {}).length;
-    aim.textContent = `${hit ? `You hit ${nameOf(hit.to)} · ` : ""}${left} of ${total} in`;
+    const last = lastHit(view, me);
     for (const L of lanesOf(view).slice(1)) {
       const lane = view.lanes[L];
       const r = rowOf(L);
-      const label = nameOf(L);
-      r.name.textContent = label;
-      r.pips.set(lane);
       r.cracks.set(lane?.cracks ?? 0, of);
-      r.inc.textContent = lane?.out
-        ? "out"
-        : lane?.incoming
-          ? `▼${lane.incoming}`
-          : "";
       r.li.dataset.out = lane?.out ? "1" : "";
-      r.li.dataset.hit = hit?.to === L ? "1" : "";
-      r.said.textContent = manyLaneWords(label, lane, of);
+      r.li.dataset.hit = last?.to === L && !lane?.out ? "1" : "";
+      r.said.textContent = manyLaneWords(nameOf(L), lane, of);
     }
     // the moments: each attack once, from you or on you; a clear; a crack; out
     const attacks = view.many?.attacks ?? [];

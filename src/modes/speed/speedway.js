@@ -285,7 +285,23 @@ function drawHall(ctx, cam, kx, B, race, turned) {
     );
     if (p) {
       const b = boxOf(p);
-      if (b.h * kx > 5 && lane && t != null) {
+      const many = race?.view?.many;
+      // the second game: your board says how many are still in (the HUD has the time),
+      // and the others' boards are blank (a lane beside yours is none of the race's eight)
+      if (b.h * kx > 5 && many && n === 0 && t != null) {
+        const lanes = Object.values(race.view.lanes ?? {});
+        const inn = lanes.filter((l) => !l.out).length;
+        ctx.fillStyle = PAINT.digits;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `900 ${b.h * 0.6}px "Londrina Solid", sans-serif`;
+        ctx.fillText(
+          `${inn} of ${lanes.length} in`,
+          b.x0 + b.w / 2,
+          b.y0 + b.h * 0.55,
+          b.w * 0.86,
+        );
+      } else if (b.h * kx > 5 && lane && t != null && !many) {
         const ms = lane.time ?? Math.max(0, race.race());
         ctx.fillStyle =
           lane.time != null ? PAINT.lanes[n === 0 ? 0 : 1] : PAINT.digits;
