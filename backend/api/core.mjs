@@ -108,13 +108,14 @@ import {
 } from "./checks.mjs";
 import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
 import { createWatch, variantAsked, variantShown } from "./social.mjs";
-import { CheckUnavailable, createBadges, deviceMatchKey } from "./badges.mjs";
+import { CheckUnavailable, createBadges } from "./badges.mjs";
 import {
   OLD_RULES,
   createModeGames,
   homeSeats,
   homeStart,
 } from "./mode-games.mjs";
+import { gameIds } from "./game-id.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
 import { homeLog, homePositions } from "./sections.mjs";
@@ -381,6 +382,7 @@ export function createApi({
     let tag = null;
     let logged = null;
     let reward = null;
+    let played = false;
     if (badger && account) {
       try {
         const acct = owner ?? (await account.sessionAccount(req));
@@ -411,14 +413,16 @@ export function createApi({
             });
             // paid unchecked: the check is asked for now, or made here when it cannot be
             if (kept === "kept") await askCheck(job, g);
-            else kept = null;
+            else if (kept !== "played") kept = null;
           }
           if (kept === null) {
             kept = await badger.deviceGame({ acct, g, beta });
             log({ event: "badges", kind: "device", badges: kept });
           }
+          // another account has been paid for this game: there is nothing to add
+          played = kept === "played";
           if (kept === "kept") {
-            const mk = deviceMatchKey(g).slice("match#device#".length);
+            const mk = await badger.deviceId(acct, g);
             tag = await account.tags.assign(deviceGameTarget(acct, mk));
             // the Backyard's game in the account's log (API.md "Your games")
             try {
@@ -439,7 +443,7 @@ export function createApi({
         failed("badges", error);
       }
     }
-    if (transfer && !logged)
+    if (transfer && !logged && !played)
       throw new ApiError(
         "unavailable",
         "The game could not be added to Your games yet.",
@@ -455,7 +459,7 @@ export function createApi({
 
   // One against the computer, played on one device by an account that has the mode: its
   // recording and its row on the account are kept, and the push function plays it again
-  // and pays it. Sent again it is the same match (its engine, start and actions), and one
+  // and pays it. Sent again it is the same match (game-id.mjs), and one
   // still waiting for its check is asked for again. Nothing of Kubb's is written.
   async function modeGame(req, msg, g) {
     const acct = (await account?.sessionAccount(req)) ?? null;
@@ -475,11 +479,10 @@ export function createApi({
       );
     if (!recordGame || !startDeviceCheck)
       throw new ApiError("unavailable", "Matches are not kept here.");
-    const id = deviceMatchKey(g).slice("match#device#".length);
     const t = now();
     const say = (kept) =>
       log({ event: "mode-game", variant: from.variant, kept });
-    let row = await modeGames.home(acct, from, id);
+    let { id, row } = await modeGames.homeOf(acct, from, gameIds(g));
     if (!row) {
       const text = asciiJson(g);
       await withinDay("game", text.length, t);
@@ -576,11 +579,10 @@ export function createApi({
       return say("engine", { step: out.step });
     if (out?.ok === true && !homeSeats(from, out.mode?.seats))
       out = { ok: false, step: "seats" };
-    const id = deviceMatchKey(g).slice("match#device#".length);
     const gave = await watcher.modeHomeChecked(
       job.acct,
       from,
-      id,
+      gameIds(g),
       old ? OLD_RULES : out?.ok === true ? out.mode : null,
     );
     if (!gave) return say("had");

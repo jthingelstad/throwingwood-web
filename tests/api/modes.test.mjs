@@ -1,6 +1,7 @@
 // Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by a flagged
 // account, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
+import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
@@ -1129,6 +1130,95 @@ both(
     // and the mark outlives the account that was paid
     await s.call("DELETE", "/account", { cookie: a.cookie });
     assert.ok(await s.store.get(`first#game#${id}`, "paid"));
+  },
+  () => checking(),
+);
+
+// The same game as its device might have written it down another day.
+const rewritten = (g) => {
+  const start = JSON.parse(g.start);
+  start.opts.start.day += 1;
+  const actions = g.actions.map((a) => ({ ...a, note: "x" }));
+  return { ...g, engine: "4.0.9", start: JSON.stringify(start), actions };
+};
+// A row kept before 2026-12-23, under its recording's id then.
+async function asKeptBefore(s, who, g, id) {
+  const [row] = (await s.store.query(`acct#${who.id}`, "mode-game#")).filter(
+    (r) => r.home === id,
+  );
+  const old = sentId(g);
+  await s.store.del(row.pk, row.sk);
+  await s.store.put({ ...row, sk: row.sk.replace(id, old), home: old });
+  return old;
+}
+
+both(
+  "a game from Home is paid once, however its recording is written",
+  async (s) => {
+    const [a, b] = [
+      await s.signIn("a@example.com"),
+      await s.signIn("b@example.com"),
+    ];
+    for (const x of [a, b])
+      await grantModes(s.store, x.id, ["baseball"], { now: s.now });
+    const paid = async (who) =>
+      (await listHome(s, who)).filter((x) => x.chips > 0).length;
+    const wins = async (who) =>
+      (await s.store.query(`acct#${who.id}`, "mode-game#")).filter(
+        (r) => r.facts,
+      ).length;
+    const g = homeGame();
+    const { id } = (await sendHome(s, a, g)).json;
+    await s.checkDevices();
+    for (const who of [a, b]) {
+      assert.equal((await sendHome(s, who, rewritten(g))).json.id, id);
+      await s.checkDevices();
+    }
+    assert.deepEqual([await paid(a), await wins(a)], [1, 1]);
+    assert.deepEqual([await paid(b), await wins(b)], [0, 0]);
+    // another game is its own
+    await sendHome(s, b, homeGame({ seed: 2 }));
+    await s.checkDevices();
+    assert.deepEqual([await paid(b), await wins(b)], [1, 1]);
+  },
+  () => checking(),
+);
+
+both(
+  "a game from Home kept under its earlier id is found, checked and paid once",
+  async (s) => {
+    const [a, b] = [
+      await s.signIn("a@example.com"),
+      await s.signIn("b@example.com"),
+    ];
+    for (const x of [a, b])
+      await grantModes(s.store, x.id, ["baseball"], { now: s.now });
+    const rows = async (who) =>
+      (await s.store.query(`acct#${who.id}`, "mode-game#")).map((r) => [
+        r.home,
+        r.checked,
+        r.paid > 0,
+      ]);
+    // waiting for its check: sent again it is the same row, and that one is paid
+    const g = homeGame();
+    const sent = (await sendHome(s, a, g)).json.id;
+    const old = await asKeptBefore(s, a, g, sent);
+    assert.equal((await sendHome(s, a, g)).json.id, old);
+    await s.checkDevices();
+    assert.deepEqual(await rows(a), [[old, true, true]]);
+    await sendHome(s, a, g);
+    await s.checkDevices();
+    assert.deepEqual(await rows(a), [[old, true, true]]);
+    // paid under that id before: no other account is paid for it
+    const next = homeGame({ seed: 2 });
+    await s.store.put({
+      pk: `first#game#${sentId(next)}`,
+      sk: "paid",
+      at: s.now(),
+    });
+    await sendHome(s, b, next);
+    await s.checkDevices();
+    assert.deepEqual(await rows(b), [[gameId(next), true, false]]);
   },
   () => checking(),
 );

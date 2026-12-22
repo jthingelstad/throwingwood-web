@@ -44,6 +44,7 @@ import { gate, openGate, closed } from "./social-writes.mjs";
 import { groups } from "./row-groups.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { ApiError, PITCH_CODE, isObject } from "./checks.mjs";
+import { gameId, gameIds, paidMark } from "./game-id.mjs";
 import { gameLine } from "./push.mjs";
 import { hasBadges, majorMinor } from "../reels/tag.mjs";
 import { createChips, chipsFields, whoResigned } from "./chips.mjs";
@@ -153,11 +154,8 @@ function sameHex(a, b) {
 const pad = (x, n) => String(x).padStart(n, "0");
 const matchKey = (code, made, n) =>
   `match#${code}#${pad(made, 13)}#${pad(n, 4)}`;
-// A match on one device: the engine, its start and its actions name it.
-export const deviceMatchKey = (g) =>
-  `match#device#${sha256(
-    JSON.stringify([String(g.engine), g.start, g.actions]),
-  ).slice(0, 32)}`;
+// A match on one device, by what was played (game-id.mjs).
+const deviceKey = (id) => `match#device#${id}`;
 const factsKey = (made, n) => `facts#${pad(made, 13)}#${pad(n, 4)}`;
 const claimKey = (made, n, side, seat) =>
   `claim#${pad(made, 13)}#${pad(n, 4)}#${side}${seat}`;
@@ -587,6 +585,9 @@ export function createBadges({
         },
         absent: true,
       },
+      ...(extra.once
+        ? [{ put: { ...paidMark(extra.once), at: now() }, absent: true }]
+        : []),
       ...(inSeason(rec)
         ? [
             {
@@ -805,10 +806,33 @@ export function createBadges({
     const rec = deviceRec(out, beta);
     if (!rec) return "none";
     // keyed by the match itself, not the time it came in, so the same match sent again
-    // (a retry, a replayed request) is kept once and earns once (keep is ifAbsent)
-    await keep(acct, deviceMatchKey(g), rec, t);
-    await recount([acct]);
-    return "kept";
+    // (a retry, a replayed request) is kept once and earns once
+    const kept = await keepDevice(acct, g, await deviceId(acct, g), rec, t);
+    if (kept === "kept") await recount([acct]);
+    return kept;
+  }
+
+  // The id the account's row for this match has, or would take: a match kept before
+  // 2026-12-23 is under the id its recording had then.
+  async function deviceId(acct, g) {
+    const [id, before] = gameIds(g);
+    return before && (await store.get(`acct#${acct}`, deviceKey(before)))
+      ? before
+      : id;
+  }
+
+  // Kept once for one account: the row and the mark that the game has been paid for are
+  // one write, and the row says it holds the mark (`once`), so a match taken back gives
+  // it up. "kept", now or before, or "played": another account was paid for this game.
+  async function keepDevice(acct, g, id, rec, t, extra = {}) {
+    const sk = deviceKey(id);
+    const once = gameId(g);
+    const had = () => store.get(`acct#${acct}`, sk);
+    const paid = () => store.get(paidMark(once).pk, paidMark(once).sk);
+    if (await had()) return "kept";
+    if (await paid()) return "played";
+    await keep(acct, sk, rec, t, { ...extra, once });
+    return !(await had()) && (await paid()) ? "played" : "kept";
   }
 
   // The same match paid at once (API.md "Badges", "Paid at once, checked after"): its
@@ -831,13 +855,15 @@ export function createBadges({
     if (out.ok !== true) return `final-${out.why ?? "refused"}`;
     const rec = deviceRec(out, beta);
     if (!rec) return "none";
-    await keep(acct, deviceMatchKey(g), rec, t, { unchecked: true });
-    return "kept";
+    return keepDevice(acct, g, await deviceId(acct, g), rec, t, {
+      unchecked: true,
+    });
   }
 
   // That match played again from its start on its own engine, every check made (the
   // `facts` job deviceGame asks). `t`: when it came in (its day for the facts).
-  //   the engine refuses it: its row and its pay taken back ("refused")
+  //   the engine refuses it: its row and its pay taken back ("refused"), unless the row
+  //     has passed a check already ("had")
   //   it agrees on what the pay is read from (result, resigned, opponent, standing, the
   //     beta bonus): the checked record in place of the unchecked one, the pay as it was,
   //     and the account counted ("ok")
@@ -851,7 +877,8 @@ export function createBadges({
   async function deviceCheck({ acct, g, beta = false, t = now() }) {
     const skip = deviceSkip(acct, g);
     if (skip) return { check: "skip", why: skip };
-    const sk = deviceMatchKey(g);
+    const id = await deviceId(acct, g);
+    const sk = deviceKey(id);
     const at = { date: dayOf(t), where: "device" };
     const began = now();
     // in sections when the match came with its positions, else played again whole
@@ -870,10 +897,11 @@ export function createBadges({
     if (out.ok !== true && COULD_NOT_RUN.has(out.why))
       throw new CheckUnavailable(out.why);
     const pk = `acct#${acct}`;
-    // the row and its pay, and the season's counts it added
+    // the row and its pay, its mark, and the season's counts it added
     const takeBack = () =>
-      chips.reverse(acct, sk, (row) =>
-        inSeason(row.rec)
+      chips.reverse(acct, sk, (row) => [
+        ...(row.once ? [{ ...paidMark(row.once), remove: true }] : []),
+        ...(inSeason(row.rec)
           ? [
               {
                 pk,
@@ -881,10 +909,13 @@ export function createBadges({
                 add: negated(seasonAdd(row.rec)),
               },
             ]
-          : [],
-      );
+          : []),
+      ]);
     const rec = out.ok === true ? deviceRec(out, beta) : null;
     if (!rec) {
+      // a match that has passed its check keeps it, whatever another recording of it says
+      const row = await store.get(pk, sk);
+      if (row && row.unchecked !== true) return { check: "had" };
       const back = await takeBack();
       return {
         check: "refused",
@@ -895,13 +926,22 @@ export function createBadges({
     }
     const row = await store.get(pk, sk);
     if (!row) {
-      await keep(acct, sk, rec, t);
-      await recount([acct]);
-      return { check: "kept" };
+      const kept = await keepDevice(acct, g, id, rec, t);
+      if (kept === "kept") await recount([acct]);
+      return { check: kept };
     }
+    // a match kept before 2026-12-23 took no mark: it takes one once its check has agreed
+    const mark = async () => {
+      if (!row.once)
+        await store.put(
+          { ...paidMark(gameId(g)), at: now() },
+          { ifAbsent: true },
+        );
+    };
     // checked already (a check sent twice, or Lambda's next try after a recount that
     // failed): counted again, so a recount that failed once is never left undone
     if (row.unchecked !== true) {
+      await mark();
       await recount([acct]);
       return { check: "had" };
     }
@@ -920,11 +960,12 @@ export function createBadges({
       ]);
       // changed meanwhile (taken back, or a check sent twice): Lambda's next try reads again
       if (!swapped) throw new Error("a device match changed during its check");
+      await mark();
       await recount([acct]);
       return { check: "ok" };
     }
     const back = await takeBack();
-    await keep(acct, sk, rec, t);
+    await keepDevice(acct, g, id, rec, t);
     await recount([acct]);
     return { check: "differs", reversed: back.reversed, amount: back.amount };
   }
@@ -1098,6 +1139,7 @@ export function createBadges({
     deviceGame,
     deviceFast,
     deviceCheck,
+    deviceId,
     mine,
     claim,
     cardBadges,

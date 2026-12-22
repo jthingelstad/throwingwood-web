@@ -16,6 +16,7 @@ import {
   matchChips,
   nextMidnight,
 } from "./chips.mjs";
+import { paidMark } from "./game-id.mjs";
 import { closed, openGate } from "./social-writes.mjs";
 import RULES from "./mode-chips.json" with { type: "json" };
 
@@ -57,9 +58,9 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
   // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
   // in one write. `row` is the match's on the account, finished and not yet checked.
   // Whether this call wrote it.
-  // `more`: other fields the row takes with the verdict. `once`: the recording's own id,
-  // paid for one time whoever sends it: a second account's row says it was played, pays
-  // nothing and has no facts.
+  // `more`: other fields the row takes with the verdict. `once`: the game's own ids, the
+  // one it is marked by first (game-id.mjs), paid for one time whoever sends it: a second
+  // row for it, on any account, says it was played, pays nothing and has no facts.
   async function pay(
     id,
     row,
@@ -69,10 +70,14 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
     const own = Object.hasOwn(rules, row.variant) ? rules[row.variant] : null;
     const rec =
       pays && own ? payRecord(facts, row.actions ?? 0, own, left) : null;
-    const claim = { pk: `first#game#${once}`, sk: "paid" };
+    const marks = (once ?? []).map(paidMark);
     for (let attempt = 0; attempt < 6; attempt++) {
-      // this account's own payment would have checked its row in the same write
-      const before = !!(once && rec && (await store.get(claim.pk, claim.sk)));
+      // this row's own payment would have checked it in the same write
+      const before =
+        !!rec &&
+        (await Promise.all(marks.map(({ pk, sk }) => store.get(pk, sk)))).some(
+          Boolean,
+        );
       const kept = {
         ...more,
         checked: true,
@@ -82,7 +87,7 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
       };
       const ops = [openGate(id)];
       if (rec && !before) {
-        if (once) ops.push({ put: { ...claim, at: now() }, absent: true });
+        if (once) ops.push({ put: { ...marks[0], at: now() }, absent: true });
         const [had, mode] = await Promise.all([
           store.get(pk, "chips"),
           store.get(pk, dayKey(row.variant)),

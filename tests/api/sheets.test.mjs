@@ -351,7 +351,7 @@ for (const kind of ["memory", "dynamo"]) {
     // another match (another start, so its own match key)
     await s.deviceGame(a, { start: '{"n":2}' });
     s.advance(60_000);
-    await s.deviceGame(b);
+    await s.deviceGame(b, { start: '{"n":3}' });
     // a guest's match: kept, on no account
     const guest = await s.call("/game", {
       method: "POST",

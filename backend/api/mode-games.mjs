@@ -342,6 +342,16 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
     return store.get(pk, sk);
   };
 
+  // The one of its ids (game-id.mjs) the account's row for it has, and that row; the first,
+  // and null, when it has none.
+  async function homeOf(acct, from, ids) {
+    for (const id of ids) {
+      const row = await home(acct, from, id);
+      if (row) return { id, row };
+    }
+    return { id: ids[0], row: null };
+  }
+
   // Written once, unchecked: a match sent again finds its row. `final` is the device's
   // own last snapshot, whose winner the row shows until the check says.
   async function homeKept(acct, from, key, { at, record, final, actions }) {
@@ -383,8 +393,8 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
 
   // The match played again: `played` its facts, or null when it did not. Whether this
   // call gave the verdict (false: it had one, or there is no such row).
-  async function homeChecked(acct, from, key, played) {
-    const row = await home(acct, from, key);
+  async function homeChecked(acct, from, ids, played) {
+    const { row } = await homeOf(acct, from, ids);
     if (!row || row.checked !== undefined) return false;
     if (played?.old) return store.edit(row.pk, row.sk, ...settledOld);
     if (!played)
@@ -406,13 +416,13 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
       rev: played.rev,
       engine: played.engine,
       more: { winner, how: facts.how ?? null },
-      once: key,
+      once: ids,
     });
     if (gave) await countBadges(acct, row.sk);
     return gave;
   }
 
-  return { started, finished, checked, home, homeKept, homeChecked };
+  return { started, finished, checked, home, homeOf, homeKept, homeChecked };
 }
 
 // One account's match as its Games screen lists it, or null for one that ended with no
