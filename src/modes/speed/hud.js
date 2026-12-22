@@ -10,6 +10,7 @@ import { h } from "../../ui/dom.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock, progressOf, standing } from "./words.js";
 import { laneName } from "./race.js";
+import { pausedCard } from "./paused.js";
 
 const html = (tag, cls, inner) => {
   const el = h(`${tag}.${cls}`);
@@ -90,39 +91,9 @@ export function makeHud(ctx, race) {
   });
   const go = h("b.sp-go.sp-word");
   lights.append(go);
-  // a race against the computer held while the page was away: it goes on when the
-  // player says so, not mid-swing the moment the phone comes back
-  const pausedWord = h("b.sp-paused-word.sp-word", WORDS.paused);
-  const goOn = h(
-    "button.sp-rematch",
-    { type: "button", "data-test": "speed-go-on" },
-    WORDS.goOn,
-  );
-  const paused = h(
-    "div.sp-paused",
-    {
-      "data-test": "speed-paused",
-      role: "dialog",
-      "aria-label": WORDS.paused,
-      hidden: true,
-    },
-    pausedWord,
-    goOn,
-  );
-  const showPaused = (on) => {
-    if (paused.hidden === !on) return;
-    paused.hidden = !on;
-    if (on) goOn.focus({ preventScroll: true });
-  };
-  goOn.addEventListener("click", () => {
-    ctx.resume?.();
-    showPaused(false);
-  });
-  const onVisible = () => {
-    if (document.hidden && ctx.pause?.()) showPaused(true);
-  };
-  document.addEventListener("visibilitychange", onVisible);
-  root.append(top, lights, paused);
+  root.append(top, lights);
+  // a race against the computer held while the page was away (paused.js)
+  const pause = pausedCard(ctx, root);
   ctx.root.append(root);
 
   let raf = 0;
@@ -204,7 +175,7 @@ export function makeHud(ctx, race) {
     update,
     tick,
     destroy() {
-      document.removeEventListener("visibilitychange", onVisible);
+      pause.destroy();
       cancelAnimationFrame(raf);
       root.remove();
     },

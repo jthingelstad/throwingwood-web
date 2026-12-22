@@ -16,6 +16,7 @@ import { h } from "../../ui/dom.js";
 import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
 import { laneName } from "./race.js";
+import { pausedCard } from "./paused.js";
 
 const html = (tag, cls, inner) => {
   const el = h(`${tag}.${cls}`);
@@ -194,6 +195,8 @@ export function makeManyHud(ctx, race) {
   lights.append(go);
 
   root.append(top, lights);
+  // held while the page is away, as King Race is (paused.js)
+  const pause = pausedCard(ctx, root);
   ctx.root.append(root);
 
   // The block takes the free band at the top: right of the minimap where it stands at the
@@ -368,6 +371,7 @@ export function makeManyHud(ctx, race) {
     update,
     tick,
     destroy() {
+      pause.destroy();
       removeEventListener("resize", clear);
       cancelAnimationFrame(raf);
       root.remove();
