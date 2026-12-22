@@ -11,7 +11,7 @@ import {
 } from "../../tools/lua-bundle.mjs";
 import { devCarried } from "../../tools/reels-dev.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
-import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { stampsHeld, verifyMatch } from "../../backend/reels/verify.mjs";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
 import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
 
@@ -74,6 +74,16 @@ test("a mode's match gives each side's facts, and a forged one none", async () =
   }
   // inside what the reel function is given for one check
   assert.ok(ms < 20_000, `${ms} ms`);
+  // a race the engine has not held to the pitch's stamps gets no verdict
+  const race = JSON.stringify({ race: { phase: "over", winner: "A" } });
+  assert.deepEqual(
+    [
+      stampsHeld(race, { ok: true }),
+      stampsHeld(race, { ok: true, stamped: true }),
+      stampsHeld(r.snap, { ok: true }),
+    ],
+    [false, true, true],
+  );
   const forged = copy(r);
   const snap = JSON.parse(r.snap);
   snap.save.game.winner = winner === "A" ? "B" : "A";

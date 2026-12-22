@@ -512,6 +512,7 @@ both(
     assert.deepEqual(await s.verify(), ["ok"]);
     // nothing of Kubb's facts was asked for
     assert.equal(reel.asked[0].facts, null);
+    assert.equal(reel.asked[0].started, T0);
     const won = B.played + B.win.person;
     assert.deepEqual(
       [(await games(a))[0].chips, (await games(b))[0].chips],
@@ -661,6 +662,9 @@ both(
     assert.equal(await paid(1, seats, { how: "resigned" }), B.played);
     assert.equal(await paid(2, { A: [a.id], B: [a.id] }, {}), 0);
     assert.equal(await paid(3, seats, { result: undefined }), 0);
+    const { streak } = await chipsOf(s, a, "variant=baseball");
+    assert.equal(await paid(6, seats, { result: "tied" }), B.played);
+    assert.equal((await chipsOf(s, a, "variant=baseball")).streak, streak);
     // against the computer, by its level
     assert.equal(
       await paid(4, { A: [a.id], B: [null] }, { vsBot: "pro" }),

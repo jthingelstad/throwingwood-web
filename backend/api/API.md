@@ -1283,13 +1283,16 @@ and what it `paid`. The facts are kept so that a mode's badges can be counted la
 are counted or shown now. A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
 cannot play (it has no such engine, or not that revision of the mode) gets no verdict, and a
-push sent again asks again; until a verdict its result is shown as its players' devices
+push sent again asks again; so does a race whose times the engine has not held to the pitch
+server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
+`stamped`); until a verdict its result is shown as its players' devices
 ended it.
 
 Each mode pays by its own entry in `backend/api/mode-chips.json`: `played`, `win` by opponent
 (from the facts' `vsBot`, a person without it), the run of wins, and `perDay`, how many of
 its games pay in the player's day, or null for no limit. The arithmetic is Kubb's
-("Chips"), without its baseline kubbs and beta bonus. A side that resigned
+("Chips"), without its baseline kubbs and beta bonus. A tie (`result` "tied", a dead heat) pays `played` and
+leaves the run as it was. A side that resigned
 earns nothing; a win by a resignation in fewer than `resign.minActions` actions pays
 `played` alone; an account in seats on both sides is paid nothing. The day's count and the
 run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another's day, nor
