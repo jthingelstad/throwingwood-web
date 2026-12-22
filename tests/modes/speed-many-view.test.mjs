@@ -48,7 +48,7 @@ test("a crack is seen coming: a full field and more on the way, after the grace"
   // no more than landMax land on one baton
   const v = step("calm");
   v.lanes.A.field = full.lanes.A.field.slice(0, 3);
-  v.lanes.A.incoming = 9;
+  v.lanes.A.waiting = [{ from: "H", n: 9, at: 30000 }];
   assert.equal(crackComing(v, v.lanes.A), false);
   v.lanes.A.field = full.lanes.A.field.slice(0, 4);
   assert.equal(crackComing(v, v.lanes.A), true);
@@ -129,7 +129,7 @@ const said = (was, view) => callouts(was, view).map((c) => c.text);
 test("the callouts: who cracked whom, who is out, what was sent", () => {
   assert.deepEqual(said(null, calm), []);
   assert.deepEqual(said(calm, calm), []);
-  assert.deepEqual(said(full, cracked), ["Bot 7 cracked you · 1 left"]);
+  assert.deepEqual(said(full, cracked), ["Field full: cracked · 1 left"]);
 
   const mine = step("calm");
   mine.lanes.E.cracks = 1;
@@ -182,7 +182,7 @@ test("two with one baton: said, unless what it did is the bigger news", () => {
     v.lanes.A.cracks = 1;
     v.events = [{ kind: "crack", lane: "A", by: "H", at: 1, cracks: 1 }];
   });
-  assert.deepEqual(said(calm, mine), ["Bot 7 cracked you · 2 left"]);
+  assert.deepEqual(said(calm, mine), ["Field full: cracked · 2 left"]);
   const early = took(2, (v) => (v.lanes.A.last.early = ["b1"]));
   assert.deepEqual(said(calm, early), ["Double!"]);
 });

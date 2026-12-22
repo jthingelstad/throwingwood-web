@@ -52,6 +52,7 @@ export function makeField(race, { reduced = false } = {}) {
   const landed = new Map(); // id@at -> when (performance.now()) it began to fall here
   let cracks = null;
   let crackedAt = -1e9;
+  let show = null; // the field cracking (race.js cracking)
   let list = [];
 
   // What a kubb of the field is doing now: 0 not here yet, 1 down, between: falling.
@@ -59,7 +60,8 @@ export function makeField(race, { reduced = false } = {}) {
     const key = `${k.id}@${k.at}`;
     let at = landed.get(key);
     if (at == null) {
-      if (t < k.at) return 0;
+      // (nor one that lands after a crack, until the crack has been seen)
+      if (t < k.at || show) return 0;
       // one that landed long since (a page opened part way) is simply there
       at = t - k.at > 1500 ? -1e9 : now;
       landed.set(key, at);
@@ -71,7 +73,10 @@ export function makeField(race, { reduced = false } = {}) {
     const lane = race.view?.many ? race.mine : null;
     list = lane?.field ?? [];
     for (const k of list) if (k.from) from.set(k.id, k.from);
-    const n = lane?.cracks ?? 0;
+    // your own crack is told with the baton's result, once what landed is down
+    const told = lane ? race.seen()?.lanes?.[race.side] : null;
+    show = race.cracking();
+    const n = show?.stage === 0 ? show.cracks : (told?.cracks ?? 0);
     if (cracks != null && n > cracks) crackedAt = performance.now();
     cracks = n;
     return lane;
@@ -105,6 +110,27 @@ export function makeField(race, { reduced = false } = {}) {
         }
         out.push(painted);
       }
+      // the field as it was over full, standing until it is swept
+      for (const k of show?.field ?? []) {
+        if (k.x == null) continue; // (where it landed was not said)
+        const e = k.new ? Math.min(1, Math.max(1e-3, show.age / tune.drop)) : 1;
+        const colour = colourOf(race.view, k.from, race.side);
+        out.push({
+          id: `cracked-${k.id}`,
+          kind: "kubb",
+          team: "A",
+          x: k.x,
+          y: k.y,
+          z: 0.075 + (reduced ? 0 : tune.from * (1 - e * e)),
+          qw: 1,
+          qx: 0,
+          qy: 0,
+          qz: 0,
+          wood: woodOf(colour),
+          fill: colour,
+          sent: { e, tag: tagOf(race.view.lanes[k.from], k.from), colour },
+        });
+      }
       return out;
     },
 
@@ -113,7 +139,9 @@ export function makeField(race, { reduced = false } = {}) {
       const lane = race?.view?.many ? race.mine : null;
       if (!lane) return;
       const now = performance.now();
-      const f = fieldOf(race.view, lane);
+      // (as it is told: the baton in the air has changed nothing yet)
+      const f = fieldOf(race.view, race.seen()?.lanes?.[race.side] ?? lane);
+      if (show) f.n = show.field.length;
       const Y = (y) => (turned ? 8 - y : y);
       const X = (x) => (turned ? -x : x);
       const flash = Math.max(0, 1 - (now - crackedAt) / tune.flash);
@@ -154,7 +182,7 @@ export function makeField(race, { reduced = false } = {}) {
           5 / kx,
         );
       }
-      for (let i = 0; i < (lane.cracks ?? 0) && i < CRACKS.length; i++) {
+      for (let i = 0; i < (cracks ?? 0) && i < CRACKS.length; i++) {
         const segs = CRACKS[i].map(([a, b, c, d]) => [X(a), Y(b), X(c), Y(d)]);
         groundLines(ctx, cam, segs, "#2c3a22", 4 / kx);
         groundLines(ctx, cam, segs, "#120f0b", 2 / kx);
