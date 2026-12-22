@@ -298,6 +298,13 @@ browserTest(
     await empty.click("[data-test=games-back]");
     await empty.waitForFunction(() => !document.querySelector(".games-open"));
     assert.equal(await field.evaluate((e) => !!e.closest("[inert]")), false);
+    // the Pitches tab, pressed while Your games lies over it, goes back to the list too
+    await empty.evaluate(() => (location.hash = "#games"));
+    await empty.waitForSelector(".games-open");
+    await empty.click("[data-test=tab-pitches]");
+    await empty.waitForFunction(() => !document.querySelector(".games-open"));
+    assert.equal(await empty.evaluate(() => location.hash), "#pitches");
+    assert.ok(await field.isVisible());
     await empty.context().close();
   },
 );

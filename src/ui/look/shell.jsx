@@ -451,7 +451,12 @@ export function mountShell(
       chips: state.chips,
       tabs: tabs(),
       toFinish: state.toFinish,
-      onTab: (id) => show(id),
+      onTab: (id) => {
+        // Your games lies over Pitches: its tab goes back to the list, as its BACK does
+        if (id === "pitches" && here() === "#games")
+          globalThis.location.hash = TAB_HASH.pitches;
+        else show(id);
+      },
       onSignIn: () => signIn?.(),
       onSettings: () => showSettings(),
       onChips: tabs().includes("locker") ? () => show("locker") : null,

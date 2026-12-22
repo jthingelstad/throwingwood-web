@@ -2508,7 +2508,7 @@ host alone is the app; throwingwood.com's reading pages are not.
   `kubb-` cache.
   - A page: the network first, so a device online always gets the deployed game; the
     cached page if the network fails or takes longer than 4 seconds (`NETWORK_MS`).
-    `/p/<code>` falls back to the pitch page. A page not cached gets a short "You are
+    `/p/<code>`, and `/p/` where the page picks the code, fall back to the pitch page. A page not cached gets a short "You are
     offline" page with a link to the launcher.
   - A cached file: from the cache. A hashed `/assets/` file not cached (a page newer
     than the worker) is fetched and kept.

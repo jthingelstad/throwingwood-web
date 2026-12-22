@@ -1446,6 +1446,10 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .lk-you-coins .lk-coin:nth-child(n + 5) {
   display: none;
 }
+/* four on a 320 px phone are narrower than they are tall: the pictures stay round */
+.lk-you-coins .coin {
+  object-fit: contain;
+}
 .lk-you-strip-word {
   font-family: var(--display);
   font-weight: 900;

@@ -707,3 +707,29 @@ test("a skipped, unavailable or reduced motion opening lets home through", async
     await env.close();
   }
 });
+
+test("The Backyard's card holds its teams and sides on the smallest phones", async () => {
+  const env = await serve();
+  try {
+    for (const width of [320, 360]) {
+      const page = await env.browser.newPage({
+        viewport: { width, height: 640 },
+      });
+      await page.goto(`${env.base}/p/?solo=1`);
+      await page.waitForSelector("[data-test=start]");
+      const out = await page.evaluate(() => {
+        const card = document.querySelector(".backyard");
+        const box = card.getBoundingClientRect();
+        const edge =
+          box.right - parseFloat(getComputedStyle(card).paddingRight);
+        return [...card.querySelectorAll(".by-team, .by-side, .seg-btn")]
+          .filter((e) => e.getBoundingClientRect().right > edge + 1)
+          .map((e) => e.className);
+      });
+      assert.deepEqual(out, [], `${width} px`);
+      await page.close();
+    }
+  } finally {
+    await env.close();
+  }
+});
