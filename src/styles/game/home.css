@@ -16,6 +16,7 @@ body.home
   > :not(
     .pick,
     .lk-shell,
+    .mode-layer-page,
     .pad-check,
     .account-scrim,
     .name-scrim,

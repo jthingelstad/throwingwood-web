@@ -2311,7 +2311,9 @@ export class Game {
         p.done = true;
         const r = p.rec.result || {};
         // the throw to go's: who goes first, or throw again, and how near each was
-        const tg = r.togo ? togoWords(r, this.need?.teams) : null;
+        const tg = r.togo
+          ? togoWords(r, this.need?.teams, this.modeHost?.mod.togo?.won)
+          : null;
         this.result = {
           flag: tg ? tg.flag : flagFor(r),
           verdicts: r.togo
@@ -3272,6 +3274,13 @@ export class Game {
         ? this.nb.field(this.pitchFrame() === "B")
         : null;
     if (field) scene = { ...scene, neighbours: field };
+    // a mode's scene may show how its game stands, and has a side's end (docs/MODES.md)
+    if (this.modeHost)
+      scene = {
+        ...scene,
+        pitchFrame: this.pitchFrame(),
+        variant: this.modeHost.view,
+      };
     const pitch = this.pitchForScene(this.stage.id);
     if (
       pitch ||

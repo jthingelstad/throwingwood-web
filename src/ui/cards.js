@@ -173,13 +173,17 @@ export class Cards {
     const name =
       need.throwers?.[need.side]?.name || need.teams?.[need.side] || "";
     const mine = (game?.seat?.sides?.length ?? 1) <= 1;
+    // a game mode may say what winning it is worth (docs/MODES.md `togo`)
+    const own = game?.modeHost?.mod.togo;
     this.cue(
       cueCard(
         name,
         mine,
         {
           state: "togo",
-          text: need.again ? HANDOFF_LINES.togoAgain : HANDOFF_LINES.togo,
+          text: need.again
+            ? (own?.again ?? HANDOFF_LINES.togoAgain)
+            : (own?.line ?? HANDOFF_LINES.togo),
         },
         "togo",
       ),

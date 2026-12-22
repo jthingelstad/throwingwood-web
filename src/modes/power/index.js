@@ -29,7 +29,6 @@ export default {
   art,
   css,
   scenes: { forge },
-  place: forge,
   hud: (ctx) => (play.hud = hud(ctx, play.fx)),
   // Nothing is waited for: a throw's earnings fly while the next one is aimed.
   moments: () => ({

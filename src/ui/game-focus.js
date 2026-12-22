@@ -2,7 +2,7 @@
 // dialog that opened it (a lobby seat, for instance). Never tab through it.
 import { keysFor } from "../game/inputs.js";
 const layers =
-  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings";
+  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .mode-layer-page";
 const controls =
   "button, a[href], input, textarea, select, [role=button], [role=slider], [tabindex]";
 const tabs = ".lk-tab, .lk-wtab";

@@ -10,6 +10,17 @@ import { keyNamed } from "./inputs.js";
 // not stop a match.
 export const MOMENT_MAX_MS = 8000;
 
+// The maker of a mode's scene: the one named (a match's `scene`) when it is the mode's,
+// else its first.
+export function sceneMaker(mod, id = null) {
+  const scenes = mod?.scenes ?? {};
+  return (
+    (Object.hasOwn(scenes, id ?? "") ? scenes[id] : null) ??
+    Object.values(scenes)[0] ??
+    null
+  );
+}
+
 export class ModeHost {
   // game: the Game. mod: the module. root: the page's #ui. actions: what the shell offers
   // at the end ({ again, home, games }, each a function or absent).
@@ -25,6 +36,7 @@ export class ModeHost {
     this.parts = {};
     this.picking = null;
     this.ended = false;
+    this.wholeWas = undefined; // the pitch view to go back to, while whole(true)
     this.layer = h("div.mode-layer", { "data-test": "mode" });
     this.slots = {};
     for (const part of ["hud", "moments", "end", "how"]) {
@@ -39,8 +51,7 @@ export class ModeHost {
     // the page's own parts that are Kubb's alone hide by these (styles/game/modes.css)
     root.dataset.variant = mod.id;
     if (mod.strip === false) root.dataset.variantStrip = "off";
-    if (mod.place)
-      game.useLook(mod.place({ reduced: !!game.reducedMotion?.matches }));
+    this.dress(game.viewData?.scene);
     this.parts.hud = mod.hud?.(this.context("hud"));
     this.parts.moments = mod.moments?.(this.context("moments"));
   }
@@ -48,6 +59,14 @@ export class ModeHost {
   // How the game paces this mode's throws: "race" (src/game/game.js racePace), or null.
   get pace() {
     return this.mod.pace ?? null;
+  }
+
+  // The pitch in the mode's own scene.
+  dress(id) {
+    const make = sceneMaker(this.mod, id);
+    if (!make || make === this.dressed) return;
+    this.dressed = make;
+    this.game.useLook(make({ reduced: !!this.game.reducedMotion?.matches }));
   }
 
   // What a part is given: its own element, and the game through a few calls. A part keeps
@@ -71,6 +90,9 @@ export class ModeHost {
       // frame the view is in, or null when it is given up (cancelPick, Escape)
       pick: (kind) => host.pick(kind),
       cancelPick: () => host.endPick(null),
+      // the whole pitch on the screen, a phone's too, while a move is aimed; as it was on
+      // whole(false), the next view, or when the mode goes
+      whole: (on) => host.whole(!!on),
       // a ground point ({ x, y }, the view's frame) on the screen, CSS px, or null
       screenOf: (pt) => game.screenOf(pt),
       items: () => game.items,
@@ -78,7 +100,35 @@ export class ModeHost {
       reduced: () => !!game.reducedMotion?.matches,
       openHow: () => host.showHow(),
       actions: this.actions,
+      ...(part === "moments" ? { hold: () => host.hold() } : {}),
     };
+  }
+
+  whole(on) {
+    const { game } = this;
+    if (on === (this.wholeWas !== undefined)) return;
+    if (on) {
+      this.wholeWas = game.pitchView;
+      game.setPitchView(true);
+    } else {
+      // (null, "this device's own", is not setPitchView's to give)
+      game.pitchView = this.wholeWas;
+      this.wholeWas = undefined;
+      game.resize?.();
+    }
+  }
+
+  // Escape, or a controller's back, before it is the menu's: whether the mode took it.
+  back() {
+    if (this.parts.how) {
+      this.closeHow();
+      return true;
+    }
+    if (this.picking) {
+      this.endPick(null);
+      return true;
+    }
+    return !!this.parts.hud?.back?.();
   }
 
   // What tells one action's events from the next: how many actions the match has had. A
@@ -101,7 +151,9 @@ export class ModeHost {
         ? (view.events ?? [])
         : [];
     this.seen = stamp;
+    this.dress(this.game.viewData?.scene);
     this.endPick(null);
+    this.whole(false);
     this.parts.hud?.update?.(view, need);
     // a match that is not over after all (a new game on the same page)
     if (need.kind !== "over" && this.ended) this.dropEnd();
@@ -121,13 +173,7 @@ export class ModeHost {
     this.holding = true;
     try {
       for (const event of events) {
-        let timer;
-        await Promise.race([
-          Promise.resolve(this.parts.moments.play(event, view)),
-          new Promise((done) => {
-            timer = setTimeout(done, MOMENT_MAX_MS);
-          }),
-        ]).finally(() => clearTimeout(timer));
+        await this.within(() => this.parts.moments.play(event, view));
         // a newer action's moments took over, or the mode is gone
         if (this.gone || turn !== this.turn) return;
       }
@@ -137,6 +183,38 @@ export class ModeHost {
         if (!this.gone) this.game.modeReleased?.();
       }
     }
+  }
+
+  // One moment, MOMENT_MAX_MS at most. That time does not run while the moment holds the
+  // game for a person who is reading (ctx.hold), and starts again once it lets go.
+  async within(play) {
+    const holds = (this.holds = new Set());
+    let timer;
+    let out;
+    const late = new Promise((done) => (out = done));
+    const run = (this.runCap = () => {
+      clearTimeout(timer);
+      if (!holds.size) timer = setTimeout(out, MOMENT_MAX_MS);
+    });
+    run();
+    try {
+      await Promise.race([Promise.resolve(play()), late]);
+    } finally {
+      clearTimeout(timer);
+      if (this.runCap === run) this.holds = this.runCap = null;
+    }
+  }
+
+  // Keeps the game waiting on the moment that is playing; the answer lets it go.
+  hold() {
+    const { holds, runCap } = this;
+    if (!holds) return () => {};
+    const mine = {};
+    holds.add(mine);
+    runCap();
+    return () => {
+      if (holds.delete(mine) && this.holds === holds) runCap();
+    };
   }
 
   act(action) {
@@ -237,6 +315,7 @@ export class ModeHost {
   destroy() {
     if (this.gone) return;
     this.endPick(null);
+    this.whole(false);
     this.closeHow?.();
     this.gone = true;
     this.holding = false;
@@ -244,6 +323,6 @@ export class ModeHost {
     this.layer.remove();
     delete this.root.dataset.variant;
     delete this.root.dataset.variantStrip;
-    if (this.mod.place) this.game.useLook(null);
+    if (this.dressed) this.game.useLook(null);
   }
 }
