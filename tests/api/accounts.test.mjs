@@ -1646,16 +1646,26 @@ for (const kind of ["memory", "dynamo"])
       { id, modes: ["baseball", "power"] },
     ]);
 
-    // one taken away, then all: the answers are byte for byte what they were
+    // one taken away, then all: the card is what it was, and the answer names only what
+    // was taken away
     await revokeModes(s.store, id, ["baseball"], { now: s.now });
     assert.deepEqual(await readModes(s.store, id), ["power"]);
     await revokeModes(s.store, id, null, { now: s.now });
-    assert.equal((await account()).body, before.body);
+    const { modesEnded, turnNotices, ...rest } = (await account()).json.account;
+    assert.deepEqual(rest, before.json.account);
+    assert.deepEqual([modesEnded, turnNotices], [["baseball", "power"], true]);
     assert.deepEqual(await card(), plain);
     assert.deepEqual(await listModes(s.store), []);
 
-    // a deleted account leaves no flag and takes none
+    // given again it is no longer one taken away
     await grantModes(s.store, id, ["baseball"], { now: s.now });
+    const again = (await account()).json.account;
+    assert.deepEqual(
+      [again.modes, again.modesEnded],
+      [["baseball"], ["power"]],
+    );
+
+    // a deleted account leaves no flag and takes none
     assert.equal((await s.call("DELETE", "/account", { cookie })).status, 204);
     assert.deepEqual(await s.store.query("modes"), []);
     assert.equal((await grantModes(s.store, id, ["power"])).ok, false);

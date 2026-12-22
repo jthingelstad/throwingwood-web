@@ -51,8 +51,9 @@ import {
   MODES_SK,
   TURN_NOTICES_SK,
   modesIndex,
+  mayKeepHome,
+  modesEnded,
   modesOfRow,
-  readModes,
 } from "./modes-flag.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
@@ -833,7 +834,10 @@ export function createAccounts({
     if (!mail) return null;
     const linked = PROVIDERS.filter((_, i) => links[i]);
     const modes = modesOfRow(flag);
-    const quiet = modes && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
+    // and those it had, whose started matches may finish
+    const ended = modesEnded(flag);
+    const quiet =
+      (modes || ended) && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
     return {
       id,
       // the account's tag (API.md "Tags"): null only for an account the backfill has
@@ -851,7 +855,9 @@ export function createAccounts({
       newsletter: mail.newsletter === true,
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
       // absent for an account with none, so its answer is what it was before modes
-      ...(modes ? { modes, turnNotices: quiet?.off !== true } : {}),
+      ...(modes ? { modes } : {}),
+      ...(ended ? { modesEnded: ended } : {}),
+      ...(modes || ended ? { turnNotices: quiet?.off !== true } : {}),
       created: mail.created,
       // kept beside it, never answered
       _listed: mail.listed === true,
@@ -1879,7 +1885,8 @@ export function createAccounts({
   // "Your turn" notices on or off (API.md "Your turn"), for an account with a game mode
   async function setTurnNotices(req, msg) {
     const { id, acct } = await signedIn(req);
-    if (!acct.modes) fail("not-found", "There is nothing here.");
+    if (!acct.modes && !acct.modesEnded)
+      fail("not-found", "There is nothing here.");
     if (typeof msg.on !== "boolean")
       fail("bad-message", "`on` must be true or false.");
     await within("change", hash("acct", id), limits.changesPerAccountHour);
@@ -2293,7 +2300,8 @@ export function createAccounts({
 
   return {
     handle,
-    modesOf: (id) => readModes(store, id),
+    mayKeepHome: (id, from) =>
+      mayKeepHome(store, id, from.variant, from.started, now()),
     sessionAccount,
     sessionCardName,
     tags,
