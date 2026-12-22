@@ -1757,7 +1757,15 @@ export class Pitch {
       // no need to read: not the end
     }
     if (over) this.overSnap = snap;
-    this.room.act({ n, seq, a: action, h: hash, snap: wireSnap, over });
+    this.room.act({
+      n,
+      seq,
+      a: action,
+      h: hash,
+      snap: wireSnap,
+      over,
+      ...(this.claiming ? { claim: true } : {}),
+    });
     this.note("commit", seq);
     // a race's own actions until the pitch takes them: one refused for its seq is
     // applied again after the other lane's, unchanged (lanes commute; retryRace)

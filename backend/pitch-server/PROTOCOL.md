@@ -408,7 +408,7 @@ hour, 10 minutes"). Three rules make that work with the clients as they are:
   to anyone else on (an observer who is a member). Members, keys and the host it passed
   from are kept: whoever comes back is themselves and picks a side again. An observer's
   join never does this, nor any join while a player is on.
-- **A stuck match ends after 10 minutes** (a game mode's after 7 days, section 4e). A running match none of whose people (the
+- **A stuck match ends after 10 minutes** (a game mode's after 7 or 14 days, section 4e). A running match none of whose people (the
   match header's members; every player member when it names none) has been connected for
   10 minutes (`abandonMs`, from the latest of the match's start, its last action and
   each of them going away, a `leave` too: the `pitch` record's `matchLeft`) is ended by the pitch: it takes no more actions (`over`; an
@@ -727,7 +727,20 @@ off; its next join is refused.
   moves it is refused `fixed`. A mode's scene is refused `fixed` the same way on every pitch
   of Kubb, lasting or not. The lists are `MODES` in `variants.mjs`.
 - **A match waits a week.** With none of its people on it ends after 7 days
-  (`variantAbandonMs`), not section 4a's 10 minutes.
+  (`variantAbandonMs`), not section 4a's 10 minutes; after 14 while it waits on one side
+  (server 60), so that the other has a week to come back and end it, below.
+- **A week without a throw** (server 60). Once the game has waited on one side for 7 days
+  (`claimAfterMs`), a player of the other side may end it. The week counts from when the
+  turn came to that side, or from the last action one of its people sent since; nobody's
+  visits move it. `joined` and `state` say when, to a player of the waiting side alone:
+  `match.claim`, ms on the pitch's clock. That player sends an `act` with `claim: true`
+  whose action is the absent side's resignation, `{ "type": "resign", "side", "at"? }`,
+  with `over: true` and the snapshot of a match resigned and won. The pitch stores and
+  relays it with the absent side's member as its `m`, so for every client, the kept replay
+  and the api it is that side's resignation. Any other `claim` (too soon, another side's,
+  another action, a match the resignation does not end at once) is refused `sender`. A
+  race waits on nobody and has none. A pitch from before says no `claim`, and a client
+  offers nothing without it.
 - **A seat is its account's.** While a match runs, a player's join whose card is the
   account of one of its seats is that seat's member, on any device: `member` and `key` may
   be the device's own, no PIN is asked, and `joined.you` and `joined.key` are the seat's,
@@ -955,6 +968,8 @@ such a pitch and plays it on 1.13 as ever, and offers no Kid itself (docs/MULTIP
   engine. The snapshot and message size limits apply to the bytes sent.
 - `over`: true on the action that ends the match. The pitch then takes no more actions
   for it and reports the kept replay.
+- `claim`: true to end a mode's match for a side that has not thrown for a week (server 60,
+  section 4e); not read on Kubb's pitches.
 - `c`: optional client tag (`web`, `ios`, `android`; from the Apple app `ipados`, `mac`
   or `tvos` as on its join), kept in the record, and counted for a member whose join
   said no `c` (section 10 "Pushes", `apps`).

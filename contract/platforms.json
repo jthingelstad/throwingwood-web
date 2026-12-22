@@ -20,7 +20,7 @@
   },
   "references": {
     "backend/api/API.md": "90441ea197b658e6cce1785a4f70ae60b197adf50115419bb3a2ede705dcd1e4",
-    "backend/pitch-server/PROTOCOL.md": "3fff2d2b9412f05cf022e7bcc9153d0da6ec1a597bdbd9a7f228d45564f5fcb5",
+    "backend/pitch-server/PROTOCOL.md": "47284cb691ff643dfb81b0f1dc9e139d36ae7f533fb54b570448ba3417ea5308",
     "contract/api-exchanges.json": "d8077fe75885841b6fabb75a69a8da04fedcdaf6f4a7cf78576294479102f6e4",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",

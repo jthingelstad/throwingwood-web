@@ -122,7 +122,11 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   for, and it starts by itself when they are back. The pitch server refuses one started
   sooner (`away`).
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
-  week, and an account takes its seat up again from any device.
+  week, and an account takes its seat up again from any device. When the other player has
+  not thrown for a week, the one who waits is asked on opening the game whether to keep
+  waiting or end it (`watchLong`): it is a win, exactly as if the other had resigned. The
+  pitch says when (`match.claim`, PROTOCOL.md section 4e). Not offered yet while the other
+  owes a throw to go or a kubb to raise: there the engine holds a resignation for later.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
   go where the mode opens with one.
 - **The end** is the module's `end`, whose `actions.again` starts the next game on the same
