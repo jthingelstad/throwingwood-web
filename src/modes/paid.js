@@ -23,9 +23,12 @@ export async function paidFor(
     await pause(s - at);
     at = s;
     if (!live()) return null;
-    // the game just played is on the newest page
-    const games = await api.modeGames(variant, { pages: 1 }).catch(() => []);
-    const mine = games.find((g) => g.n === n && g.pitch?.code === code);
+    // on the newest page, but for a game begun long ago (the list is by when each began)
+    const seek = async (opts) =>
+      (await api.modeGames(variant, opts).catch(() => [])).find(
+        (g) => g.n === n && g.pitch?.code === code,
+      );
+    const mine = (await seek({ pages: 1 })) ?? (await seek());
     if (Number.isFinite(mine?.chips)) return mine.chips;
   }
   return null;
