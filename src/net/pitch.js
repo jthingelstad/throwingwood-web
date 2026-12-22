@@ -1488,7 +1488,10 @@ export class Pitch {
     this.result = null;
     this.moment?.close?.(true);
     const win = this.game?.need?.kind === "over" ? this.winSide() : null;
-    this.write((d) => backToLobby(d, this.local.n, win, again));
+    // the match it was pressed on: tried again after another's press, it never ends the
+    // next one
+    const n = this.local.n;
+    this.write((d) => backToLobby(d, n, win, again));
   }
 
   // The side that won the match on screen ("A" or "B"), or null.

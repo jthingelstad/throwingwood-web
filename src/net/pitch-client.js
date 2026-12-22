@@ -1037,12 +1037,19 @@ export class PitchClient {
     else if (s > this.s + 1) this.resync();
   }
 
+  // A write that crossed another's: the document it lost to. Usually that one came as its
+  // own `doc` just before and is told only once: a host that has since begun the next
+  // match on it (its `start` still on the wire) would take it for the pitch back in the
+  // lobby.
   onNo(m) {
     const w = this.writes.get(m.id);
-    this.doc = m.doc ?? null;
-    this.v = m.v ?? this.v;
-    this.by = m.by ?? null;
-    this.emit("doc", { doc: this.doc, v: this.v, by: this.by, mine: false });
+    const known = this.doc != null && m.v === this.v;
+    if (!known) {
+      this.doc = m.doc ?? null;
+      this.v = m.v ?? this.v;
+      this.by = m.by ?? null;
+      this.emit("doc", { doc: this.doc, v: this.v, by: this.by, mine: false });
+    }
     if (!w) return;
     this.writes.delete(m.id);
     clearTimeout(w.timer);
