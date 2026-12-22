@@ -515,6 +515,27 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: a refusal clears only a cookie its own request carried`, async () => {
+    const s = setup({ kind });
+    // sent before a sign-in and answered after it: its answer must leave the new cookie
+    const none = await s.call("GET", "/account");
+    assert.equal(none.status, 401);
+    assert.equal(none.cookie, null);
+    const other = await s.call("GET", "/account", {
+      cookie: "theme=dark; x__Host-tw_session=1",
+    });
+    assert.equal(other.status, 401);
+    assert.equal(other.cookie, null);
+    // one that is no session of ours, or not a session at all, is cleared as before
+    for (const value of ["AAAAAAAAAAAAAAAA." + "a".repeat(43), "junk", ""]) {
+      const bad = await s.call("GET", "/account", {
+        cookie: `theme=dark; __Host-tw_session=${value}`,
+      });
+      assert.equal(bad.status, 401);
+      assert.match(bad.cookie, /^__Host-tw_session=; .*Max-Age=0/, value);
+    }
+  });
+
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {
     const s = setup({ kind });
     const { cookie } = await s.signIn();

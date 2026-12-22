@@ -145,9 +145,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
@@ -907,9 +905,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
@@ -1685,9 +1681,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
@@ -2530,9 +2524,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
@@ -5152,9 +5144,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."
@@ -5921,9 +5911,7 @@
       },
       "response": {
         "status": 401,
-        "headers": {
-          "set-cookie": "__Host-tw_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0; Secure"
-        },
+        "headers": {},
         "body": {
           "error": "signed-out",
           "message": "Sign in first."

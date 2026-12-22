@@ -438,6 +438,17 @@ export function createAccounts({
       ...(cookie.secure ? ["Secure"] : []),
     ].join("; ");
   const clearCookie = () => ({ "set-cookie": cookieLine("", 0) });
+  // A refusal clears only a cookie its own request carried. One that carried none may be
+  // answered after a sign-in made meanwhile, and clearing then would undo that sign-in.
+  const clearCarried = (req) => {
+    const header = req.headers.cookie;
+    const carried =
+      typeof header === "string" &&
+      header
+        .split(";")
+        .some((part) => part.split("=", 1)[0].trim() === cookie.name);
+    return carried ? clearCookie() : {};
+  };
 
   // A phone's or browser's session from 2026-12-19 (`multi`) is one of many: it is valid
   // while the account's sign-out generation is the one it was made in (Jamie,
@@ -517,10 +528,20 @@ export function createAccounts({
       return read.catch(() => null);
     });
     if (!s)
-      throw new ApiError("signed-out", "Sign in first.", 401, clearCookie());
+      throw new ApiError(
+        "signed-out",
+        "Sign in first.",
+        401,
+        clearCarried(req),
+      );
     const acct = await read;
     if (!acct)
-      throw new ApiError("signed-out", "Sign in first.", 401, clearCookie());
+      throw new ApiError(
+        "signed-out",
+        "Sign in first.",
+        401,
+        clearCarried(req),
+      );
     if (!deleting)
       await Promise.all([noteChannel(req, s.id), noteZone(req, s.id)]);
     return { ...s, acct };
