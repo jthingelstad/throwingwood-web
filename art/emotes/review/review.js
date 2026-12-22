@@ -121,7 +121,7 @@
     q("#blank-button").src = base + catalog.button.asset;
     q("#summary").textContent =
       catalog.emotes.length +
-      " launch picks · " +
+      " emotes · " +
       catalog.emotes.filter((x) => x.defaultAvailable).length +
       " free defaults · one 2.5-second play";
     const gallery = q("#gallery"),
@@ -232,7 +232,8 @@
           ].some((v) => v?.toLowerCase().includes(term));
         const inGroup =
           !which ||
-          (which === "new" && e.edition === 2) ||
+          (which === "new" && e.edition === 3) ||
+          (which === "second" && e.edition === 2) ||
           (which === "flags" && e.collection === "country-flags") ||
           (which === "drill" && e.phase === "drill") ||
           (which === "batons" && hasBaton(e)) ||

@@ -1,6 +1,12 @@
-# Review the 72
+# Review the 90
 
-[Open the new 36](index.html?group=new). The first 36 and eight free defaults are unchanged. The additions include 22 baton-led reactions, six drilling moments, Crowd Goes Wild, Soul Left My Body and the six returning country flags. Three flags have baton bearers.
+[Open the new 18](index.html?group=new), the third edition: numbers 73 to 90, none of them free. The 72 before them are unchanged, record for record and file for file. All 18 are general reactions, for any match.
+
+Watch for the second beat again. **Safe!** needs the slide before the spread arms, **Nope!** the baton's trip back, and **Dead Heat** the tape. Play all three with the sound off.
+
+## The second edition
+
+[Open those 36](index.html?group=second). The first 36 and eight free defaults are unchanged. The additions include 22 baton-led reactions, six drilling moments, Crowd Goes Wild, Soul Left My Body and the six returning country flags. Three flags have baton bearers.
 
 ## Check the outline
 

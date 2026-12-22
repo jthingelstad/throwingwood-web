@@ -1,8 +1,8 @@
 # Throwing Wood emotes
 
-[Open the review gallery](review/index.html) for the full 72, including the [new 36](review/index.html?group=new), [batons](review/index.html?group=batons), [drilling](review/index.html?group=drill) and [flags](review/index.html?group=flags). [Match view](review/match.html) plays a selected emote from the far, near or spectator position. [Contact sheets](review/contacts.html) show the early and payoff poses. Notes entered in the gallery can be exported as JSON by emote ID.
+[Open the review gallery](review/index.html) for all 90, including the [new 18](review/index.html?group=new), [batons](review/index.html?group=batons), [drilling](review/index.html?group=drill) and [flags](review/index.html?group=flags). [Match view](review/match.html) plays a selected emote from the far, near or spectator position. [Contact sheets](review/contacts.html) show the early and payoff poses. Notes entered in the gallery can be exported as JSON by emote ID.
 
-The launch edit contains 28 Beginner, 23 Club and 15 Pro reactions, plus six country flags. Each has an emotion tag in the roster and catalog. The eight defaults are identified in the catalog. The send control is the blank cream bubble in `public/art/emotes/button.png`. Its accessible name is **Emotes**.
+The collection has 34 Beginner, 29 Club and 21 Pro reactions, plus six country flags: the 72 of the launch edit and 18 more (`edition: 3`, numbers 73 to 90). Each has an emotion tag in the roster and catalog. The eight defaults are identified in the catalog. The send control is the blank cream bubble in `public/art/emotes/button.png`. Its accessible name is **Emotes**.
 
 [Chips preview](review/match.html#chips) shows the 24 pt counter icon with a sample balance and the 14 pt icon next to price text. The two transparent PNGs and their metadata are under [`public/art/emotes/chips`](../../public/art/emotes/chips/index.json).
 
@@ -29,8 +29,8 @@ The [score](source/sounds.mjs) times each reaction in milliseconds. The [rendere
 
 ## Source and exports
 
-- [Roster and animation briefs](source/roster.json) hold names, stable IDs, suggested tiers, scenes, sets and country references. The additions have `edition: 2` and a `lead` character. `phase: "drill"` marks a drill reaction. These labels support discovery and do not restrict who can send one.
-- [Motion source](source/motions.mjs) has editable choreography. [Default motion proof](source/default-motion-proof.json) carries the approved reference poses for the original examples, including the retained Crying Baton. Each new expression beat specifies the time, eyes, mouth, optional gaze direction and optional blush. [Drawing tools](tools/draw.js) implement the prop, face and animation layers. [Sprite provenance](source/provenance.md) describes the source pieces and the art direction.
+- [Roster and animation briefs](source/roster.json) hold names, stable IDs, suggested tiers, scenes, sets and country references. The additions have `edition: 2` or `3` and a `lead` character. `phase: "drill"` marks a drill reaction. These labels support discovery and do not restrict who can send one.
+- [Motion source](source/motions.mjs) has editable choreography. The third edition's 18 are in [one file of their own](source/mode-reactions.mjs), each with its keys, peak pose and sound cue. [Default motion proof](source/default-motion-proof.json) carries the approved reference poses for the original examples, including the retained Crying Baton. Each new expression beat specifies the time, eyes, mouth, optional gaze direction and optional blush. [Drawing tools](tools/draw.js) implement the prop, face and animation layers. [Sprite provenance](source/provenance.md) describes the source pieces and the art direction.
 - Source art is composed at 4× on a 164 × 124 pt artboard. The catalog contains 3× transparent Animated PNGs at 492 × 372 px, with a separate 80 × 68 pt bubble anchored at (16, 28). Place the bubble under the full transparent foreground using the same bounds. The crowd preview scales both down together. The usual timing is 60 frames at 24 fps with a one-shot 2.5 second play and a fully transparent last frame.
 
 ### One outline per emote
