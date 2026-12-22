@@ -7,7 +7,9 @@
 // every bubble, the button and the chip icons, and the free eight's animations (and
 // their sounds). Progress goes out by bytes as a `kubb:preload` event, which the opening
 // (public/js/opening.js) draws as a thin line under its words. Every failure counts as
-// done: the game never waits on art.
+// done: the game never waits on art, and the art waits for the engine (`first`): a slow
+// line carries the engine's files alone, not beside four pictures at a time, so a first
+// match starts sooner.
 //
 // Then, on Wi-Fi only (`mayFill`), the rest of the animations (and sounds) one at a time,
 // so every emote ends up on the device before it is first seen. The service worker keeps
@@ -152,6 +154,7 @@ export async function pruneArt(cat, sounds, cacheStorage = globalThis.caches) {
 export async function preloadGame({
   catalog,
   sound = true,
+  first = null, // a promise the pictures wait for: the engine, down or failed
   fill = mayFill,
   emit = announce,
   get = plainGet,
@@ -162,6 +165,7 @@ export async function preloadGame({
   emit({ done: 0, total: head, finished: false });
   const cat = await catalog.load();
   const sounds = sound && cat ? await catalog.sounds().catch(() => null) : null;
+  await Promise.resolve(first).catch(() => {});
   const quick = cat?.free ?? [];
   const ready = readySet(cat, { quick, sounds });
   const get1 = (item) =>

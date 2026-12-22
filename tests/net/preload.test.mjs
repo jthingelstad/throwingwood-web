@@ -149,6 +149,28 @@ test("the preload reports a moving line to finished, then fills only when allowe
   await new Promise((r) => setTimeout(r, 5));
   assert.equal(asked.length, before, "no fill");
 
+  // the pictures wait for the engine, down or failed
+  for (const end of ["resolve", "reject"]) {
+    const waited = [];
+    let settle;
+    const first = new Promise((ok, no) => {
+      settle = () => (end === "resolve" ? ok() : no(new Error("no engine")));
+    });
+    const run = preloadGame({
+      catalog,
+      first,
+      fill: () => false,
+      emit: () => {},
+      get: async (url) => waited.push(url),
+      cacheStorage: undefined,
+    });
+    await new Promise((r) => setTimeout(r, 5));
+    assert.equal(waited.length, 0, "no picture before the engine");
+    settle();
+    await run;
+    assert.ok(waited.length > CAT.list.length, end);
+  }
+
   // sound off, offline: still finishes, nothing to fill
   const off = [];
   await preloadGame({
