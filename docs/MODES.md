@@ -204,7 +204,8 @@ The modes' badges are a list of their own (backend/api/API.md "Mode badges"), wh
 api tells and only to an account that has a mode. `src/badges/mode-badges.json` is all of
 it: names, words, what is counted and every level, each a first guess. A count names facts of the
 engine's (its docs/MODES.md, `facts`), so a new badge is usually an entry there and its
-coin. `new: true` marks one still waiting for the owner's yes.
+coin. Players have the ones marked `live: true`; mark one once it can really be earned, and
+the games already played count for it.
 
 - **The Badges tab** has a grid a mode and one across them under Kubb's, for who has the
   mode (`setModes`, src/ui/look/badges.jsx). Kubb's count, Next card and grid stay its own.

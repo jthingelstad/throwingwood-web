@@ -18,6 +18,16 @@ import { DEFAULT_ZONE, zoneOf } from "./chips.mjs";
 import { openGate } from "./social-writes.mjs";
 
 export const MODE_BADGES = RULES;
+// The badges players have. The rest wait in the list: never counted for an account and
+// never told, until they are marked `live` there.
+export const liveBadges = (rules) => {
+  const badges = rules.badges.filter((b) => b.live);
+  return {
+    ...rules,
+    groups: rules.groups.filter((g) => badges.some((b) => b.group === g.id)),
+    badges,
+  };
+};
 const LEVELS = ["beginner", "club", "pro"];
 const KUBB = "kubb";
 const PREFIX = "mode-badge#";
@@ -170,7 +180,11 @@ export function countModeBadges(games, { zone, rules = RULES } = {}) {
 
 // ---------- the account's ----------
 
-export function createModeBadges({ store, now = Date.now, rules = RULES }) {
+export function createModeBadges({
+  store,
+  now = Date.now,
+  rules = liveBadges(RULES),
+}) {
   // The account's badges counted again and kept. `game`, the row key of a game just
   // checked: answers the levels that game brought, [{ id, level }]. `write: false`
   // answers what would change and writes nothing; `facts`, by row key, are then counted

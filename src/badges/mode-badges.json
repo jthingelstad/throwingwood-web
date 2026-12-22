@@ -1,5 +1,6 @@
 {
-  "about": "The game modes' badges (Throwing Wood 4.0 preview; the workstream's MODES-BADGES.md; docs/MODES.md \"Badges\"). Everything about them is here: names, words, what is counted and every level. A list of its own: nothing here is in /badges.json, on a card, or counted for Kubb's badges, the king's band, ranks, streaks or seasons, and only the api tells a client of it, for an account that has a mode (backend/api/mode-badges.mjs, API.md \"Mode badges\"). EVERY LEVEL IS A FIRST GUESS, to be set again once people have played. A group is a mode's (`variant`, and `game` for one of a mode's games) or, with neither, across the modes. `new: true` is a badge still waiting for the owner's yes. `count.how`: games (how many games are `where`), sum (a fact added up), best (the least of a fact, so its levels go down), different (how many facts that start with `prefix` are above 0 over all games), modes (in how many modes there is a game that is `where`; `same`: day or person, in one day or against one person). `where`: a fact is the value, or { min, max, not }; null is a fact that is missing. The pictures are tools/art/mode-art.json's (`npm run art:modes`).",
+  "about": "The game modes' badges (Throwing Wood 4.0 preview; the workstream's MODES-BADGES.md; docs/MODES.md \"Badges\"). Everything about them is here: names, words, what is counted and every level. A list of its own: nothing here is in /badges.json, on a card, or counted for Kubb's badges, the king's band, ranks, streaks or seasons, and only the api tells a client of it, for an account that has a mode (backend/api/mode-badges.mjs, API.md \"Mode badges\"). EVERY LEVEL IS A FIRST GUESS, to be set again once people have played. A group is a mode's (`variant`, and `game` for one of a mode's games) or, with neither, across the modes. `live: true` is a badge players have: the api counts and tells no other, so one is switched on here, once it can really be earned, and the games played before that count. `pays`: whether a level pays chips; false, and nothing pays yet (API.md \"Mode badges\" says how it will). `count.how`: games (how many games are `where`), sum (a fact added up), best (the least of a fact, so its levels go down), different (how many facts that start with `prefix` are above 0 over all games), modes (in how many modes there is a game that is `where`; `same`: day or person, in one day or against one person). `where`: a fact is the value, or { min, max, not }; null is a fact that is missing. The pictures are tools/art/mode-art.json's (`npm run art:modes`).",
+  "pays": false,
   "groups": [
     { "id": "baseball", "name": "Baseball Kubb", "variant": "baseball" },
     { "id": "power", "name": "Power Kubb", "variant": "power" },
@@ -71,6 +72,7 @@
     {
       "id": "powerPlayed",
       "group": "power",
+      "live": true,
       "name": "In the ring",
       "words": "Play a game to its end.",
       "levels": { "beginner": 1, "club": 10, "pro": 50 },
@@ -79,6 +81,7 @@
     {
       "id": "powerWon",
       "group": "power",
+      "live": true,
       "name": "Winner",
       "words": "Win a game.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
@@ -87,6 +90,7 @@
     {
       "id": "fullArsenal",
       "group": "power",
+      "live": true,
       "name": "Full arsenal",
       "words": "Use different moves, over all your games.",
       "levels": { "beginner": 3, "club": 6, "pro": 8 },
@@ -95,6 +99,7 @@
     {
       "id": "boom",
       "group": "power",
+      "live": true,
       "name": "Boom",
       "words": "Knock down three kubbs or more with one Bomb Baton.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
@@ -103,6 +108,7 @@
     {
       "id": "notToday",
       "group": "power",
+      "live": true,
       "name": "Not today",
       "words": "Stop a baton with a Kubb Shield.",
       "levels": { "beginner": 1, "club": 10, "pro": 50 },
@@ -111,6 +117,7 @@
     {
       "id": "bareHands",
       "group": "power",
+      "live": true,
       "name": "Bare hands",
       "words": "Win without buying a move.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
@@ -174,7 +181,6 @@
       "id": "lastOneIn",
       "group": "many",
       "name": "Last one in",
-      "new": true,
       "words": "Win a game.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
       "count": { "how": "games", "where": { "result": "won" } }
@@ -183,7 +189,6 @@
       "id": "knockout",
       "group": "many",
       "name": "Knockout",
-      "new": true,
       "words": "Put rivals out with the kubbs you send.",
       "levels": { "beginner": 1, "club": 15, "pro": 75 },
       "count": { "how": "sum", "field": "ko" }
@@ -192,7 +197,6 @@
       "id": "notACrack",
       "group": "many",
       "name": "Not a crack",
-      "new": true,
       "words": "Win without a single crack.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
       "count": {
@@ -204,7 +208,6 @@
       "id": "twoAtOnce",
       "group": "many",
       "name": "Two at once",
-      "new": true,
       "words": "Knock down two kubbs or more with one baton.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
       "count": { "how": "games", "where": { "mostDown": { "min": 2 } } }

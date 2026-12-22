@@ -375,8 +375,6 @@ export async function sheet(file, groups, { title, note }) {
       words(ctx, b.words, 285).forEach((line, n) =>
         text(line, tx, top + 72 + n * 27, "21px Helvetica", "#4a4338"),
       );
-      if (b.new)
-        text("NEW IDEA", tx, top + S + 6, "bold 16px Helvetica", "#c0392b");
     }
     y += Math.ceil(badges.length / cols) * row;
   }
