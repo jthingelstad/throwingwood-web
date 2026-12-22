@@ -1404,7 +1404,9 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
   earned, and the games already kept count for it from the first count after that.
 - **When:** after a game's check, whose row takes the levels it brought (`badges`), and when
   the list is read, which is when a match of Kubb's counts. Badges that cannot be
-  counted never hold up the check or its chips (an `error` line `mode badges`).
+  counted never hold up the check or its chips: it is tried three times, then
+  an `error` line `mode badges` says so, the game's line keeps `badges` null, and the
+  account's counts come right the next time they are worked out.
 - **Games from before the badges** have kept their facts since December 21, 2026:
   `node tools/mode-badges-backfill.mjs` says what it would change, and `--write` does it. It
   is safe to run again.

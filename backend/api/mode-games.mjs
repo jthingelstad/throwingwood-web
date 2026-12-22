@@ -162,9 +162,11 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
   const chips = createModeChips({ store, now });
   const badges = createModeBadges({ store, now });
 
-  // The badges a match just checked brought, on its row. A failure keeps nobody's pay
-  // waiting: the badges are counted again with the next match, or when they are read.
-  async function countBadges(id, sk) {
+  // The badges a match just checked brought, on its row. Doing it again gives the same
+  // answer, so a failure is tried again at once. If it still fails nobody's pay waits: the
+  // match's end screen says nothing of badges, and the account's own counts come right with
+  // the next match or when they are read.
+  async function countBadges(id, sk, tries = 3) {
     try {
       const { brought } = await badges.settle(id, { game: sk });
       await store.edit(
@@ -174,6 +176,7 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
         { equals: { checked: true }, missing: ["badges"] },
       );
     } catch (error) {
+      if (tries > 1) return countBadges(id, sk, tries - 1);
       log(errorLine("mode badges", error));
     }
   }
