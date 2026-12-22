@@ -59,6 +59,7 @@ body.weights = tw.piece.legacy.weights
 
 -- The mass a new body of kind k (named kind) gets.
 function body.massOf(kind, k)
+	if k.times then return body.massOf(kind, body.kinds[kind]) * k.times end   -- (body.longer)
 	if body.tune.realWeights > 0 and body.weights[kind] then return body.weights[kind] end
 	return k.mass
 end
@@ -95,6 +96,30 @@ function body.rodRim(b, rho)
 	b.rim, b.rc, b.ec = rho, b.r - rho, b.hl + b.r - rho
 	b.radius = sqrt(b.ec * b.ec + b.rc * b.rc) + rho
 	b.rimN = (body.tune.rimPoints >= 8) and 8 or 4
+end
+
+-- (world.new's special.baton) The shape of a rod of `kind` `times` as long: the same wood and
+-- thickness, so `times` the mass. Kept, one a kind and a length.
+local longer = {}
+function body.longer(kind, times)
+	local key = kind .. times
+	local k = longer[key]
+	if not k then
+		k = {}
+		for f, v in pairs(body.kinds[kind]) do k[f] = v end
+		k.length = k.length * times
+		k.hl = k.length / 2 - k.r
+		k.times = times
+		longer[key] = k
+	end
+	return k
+end
+
+-- (world.new's special.shield) Hold a body where it is: infinite mass, as a fixture's.
+function body.fix(b)
+	b.static, b.held, b.awake = true, true, false
+	b.im, b.iIx, b.iIy, b.iIz = 0, 0, 0, 0
+	b.i11, b.i12, b.i13, b.i22, b.i23, b.i33 = 0, 0, 0, 0, 0, 0
 end
 
 function body.new(kind, id, shape)

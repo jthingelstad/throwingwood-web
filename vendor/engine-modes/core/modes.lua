@@ -44,6 +44,10 @@
 --   setup(m, setup)       adjusts the throw about to be made (core/match.setup). It may run
 --                         more than once for one throw (a restore, an action), so it
 --                         changes `setup` and nothing else
+--   boxes(m)              the boxes the mode has standing on the pitch now (core/world.new's
+--                         `special.boxes`), or nil: they hold up what leans on them while
+--                         the pieces settle between throws. For the throw itself `setup`
+--                         puts them in setup.special
 --   resolved(m, res, o, setup)  after a throw is resolved (core/match.resolve: the physics
 --                         result, the engine's outcome record, the throw's set-up); may set
 --                         m.text and m.ruling
@@ -71,7 +75,7 @@ local games = {}   -- [mode id] = { [game id] = the definition that game plays b
 
 local function fail(msg) error("modes: " .. msg, 3) end
 
-local HOOKS = { "options", "begin", "shape", "firstDecided", "setup", "resolved", "act", "cpu", "view", "over", "facts" }
+local HOOKS = { "options", "begin", "shape", "firstDecided", "setup", "boxes", "resolved", "act", "cpu", "view", "over", "facts" }
 
 -- A definition's defaults, and its Game, which inherits `over`: a method it does not override
 -- is that one's (a game's: its mode's; a mode's: Kubb's).
@@ -167,6 +171,14 @@ end
 function modes.hook(g, name)
 	local def = modes.of(g)
 	return def and def[name] or nil
+end
+
+-- What a world built between throws needs of the mode (core/world.new's `special`): the boxes
+-- it has standing on the pitch, or nil.
+function modes.standing(m)
+	local hook = modes.hook(m.game, "boxes")
+	local boxes = hook and hook(m)
+	return boxes and { boxes = boxes } or nil
 end
 
 function modes.ids()

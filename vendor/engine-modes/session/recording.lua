@@ -33,6 +33,15 @@ local function itemOut(id, kind, x, y, z, qw, qx, qy, qz, toppled)
 end
 recording.itemOut = itemOut
 
+-- A body of a world as an item, at the pose given. (4.0.2) `long`: a thrown baton that many
+-- times a baton's length (core/world.new's `special.baton`); absent for every other piece.
+local function bodyOut(bd, x, y, z, qw, qx, qy, qz, toppled)
+	local o = itemOut(bd.id, bd.kind, x, y, z, qw, qx, qy, qz, toppled)
+	o.long = bd.long
+	return o
+end
+recording.bodyOut = bodyOut
+
 -- The six stakes (static posts) as renderer items.
 local function stakeItems(out)
 	local h = phys.tune.stakeHeight
@@ -96,8 +105,8 @@ function recording.make(pb, how, info, launch, landing, result, events, marker)
 	for i = 1, w.n do
 		local bd = w.bodies[i]
 		local r = pb.rec[i]
-		if not bd.static then
-			items0[#items0 + 1] = itemOut(bd.id, bd.kind, r.x, r.y, r.z, r.qw, r.qx, r.qy, r.qz, bd.wasToppled)
+		if not bd.static or bd.held then
+			items0[#items0 + 1] = bodyOut(bd, r.x, r.y, r.z, r.qw, r.qx, r.qy, r.qz, bd.wasToppled)
 		end
 		if r.start >= 0 then
 			slice.point()
@@ -108,7 +117,7 @@ function recording.make(pb, how, info, launch, landing, result, events, marker)
 				frames = #d // 7,
 				poses = tw.web.json.raw("[" .. table.concat(parts, ",") .. "]"),
 				touchT = bd.touchT, toppleT = bd.toppleT,
-				thrown = bd == w.projectile,
+				thrown = bd == w.projectile, long = bd.long,
 			}
 		end
 	end
@@ -148,7 +157,7 @@ function recording.make(pb, how, info, launch, landing, result, events, marker)
 	return {
 		frameDt = wt.frameDt, frames = pb.frames, duration = pb.frames * wt.frameDt,
 		poseScale = K,
-		projectile = { id = b.id, kind = b.kind, how = how },
+		projectile = { id = b.id, kind = b.kind, how = how, long = b.long },
 		items = items0, bodies = bodies, launch = launch, landing = landing,
 		result = result, timeline = events, marker = marker,
 	}, bursts, hitAt
