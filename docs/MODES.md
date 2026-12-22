@@ -119,6 +119,9 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   go where the mode opens with one.
 - **The end** is the module's `end`, whose `actions.again` starts the next game on the same
   pitch; a module with none gets a plain card.
+- **A race** (`pace: "race"`) is played in its lanes' own order where the pitch and every
+  page there can (`src/modes/lanes.js`, docs/MULTIPLAYER.md "A race"): no throw is refused
+  because another lane's came first.
 
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
 happens: no counts, badges, chips, replays, following or open list.

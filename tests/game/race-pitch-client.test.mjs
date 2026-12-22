@@ -3,7 +3,9 @@
 // Speed Kubb). Both throw in the same tick: each holds back what the pitch relays until
 // its own throw is sent, so both send the race's next action under the same number. The
 // pitch takes one and refuses the other; the refused throw goes in again after the one
-// taken (src/net/pitch.js retryRace), and both browsers go on to the same race.
+// taken (src/net/pitch.js retryRace), and both browsers go on to the same race. That is
+// the rule where a page or the pitch does not know a race of lanes; where all do
+// (src/modes/lanes.js), neither is refused.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -34,8 +36,19 @@ after(async () => {
   if (local) await local.close();
 });
 
-async function racer(name, email) {
+// `lanes` false: a page from before the lanes' own order, whose join does not say it.
+async function racer(name, email, lanes = true) {
   const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
+  if (!lanes)
+    await ctx.addInitScript(() => {
+      const { send } = WebSocket.prototype;
+      WebSocket.prototype.send = function (x) {
+        return send.call(
+          this,
+          typeof x === "string" ? x.replace(',"lanes":1', "") : x,
+        );
+      };
+    });
   await ctx.route("http://127.0.0.1:8797/open", (route) =>
     route.continue({ url: local.httpUrl + "/open" }),
   );
@@ -162,33 +175,37 @@ const throwOnce = (page, label = "") =>
     );
   }, label);
 
+// A makes the pitch and B comes in by its code: the race starts.
+async function meet(a, b) {
+  const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
+  await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
+  // the pitch the api made (the address holds a code of its own until then)
+  const code = await (
+    await a.page.waitForFunction(
+      () => window.__kubb?.pitch?.record?.code,
+      null,
+      {
+        timeout: 30000,
+      },
+    )
+  ).jsonValue();
+  await b.page.goto(site.base + `/p/${code}?variant=speed&${q}`);
+  for (const { page } of [a, b])
+    await page.waitForFunction(
+      () => window.__kubb?.game?.need?.variant?.lane,
+      null,
+      { timeout: 30000 },
+    );
+}
+
 browserTest(
   "two racers throw in the same tick: one throw is refused, goes in again, and both see the same race",
   async (t) => {
     const a = await racer("Ada Birch", "ada@example.test");
-    const b = await racer("Bo Ash", "bo@example.test");
+    const b = await racer("Bo Ash", "bo@example.test", false);
     t.after(() => a.ctx.close());
     t.after(() => b.ctx.close());
-
-    const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
-    await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
-    // the pitch the api made (the address holds a code of its own until then)
-    const code = await (
-      await a.page.waitForFunction(
-        () => window.__kubb?.pitch?.record?.code,
-        null,
-        {
-          timeout: 30000,
-        },
-      )
-    ).jsonValue();
-    await b.page.goto(site.base + `/p/${code}?variant=speed&${q}`);
-    for (const { page } of [a, b])
-      await page.waitForFunction(
-        () => window.__kubb?.game?.need?.variant?.lane,
-        null,
-        { timeout: 30000 },
-      );
+    await meet(a, b);
 
     // both hold what comes in, and both throw: the same next number on both
     await Promise.all([hold(a.page, true), hold(b.page, true)]);
@@ -213,6 +230,53 @@ browserTest(
     const [ea, eb] = [await race(a.page), await race(b.page)];
     for (const r of [ea, eb]) assert.deepEqual(r.batons, { A: 2, B: 2 });
     assert.equal(ea.hash, eb.hash);
+    assert.deepEqual(a.errors, []);
+    assert.deepEqual(b.errors, []);
+  },
+);
+
+browserTest(
+  "in a race of lanes both throws of the same tick are taken, and one made while cut off goes in later",
+  async (t) => {
+    const a = await racer("Cy Elm", "cy@example.test");
+    const b = await racer("Di Fir", "di@example.test");
+    t.after(() => a.ctx.close());
+    t.after(() => b.ctx.close());
+    await meet(a, b);
+    if (!(await a.page.evaluate(() => window.__kubb.pitch.room.limits?.lanes)))
+      return t.skip("this pitch server does not know a race of lanes");
+    for (const { page } of [a, b])
+      assert.ok(await page.evaluate(() => !!window.__kubb.pitch.lanes));
+
+    await Promise.all([hold(a.page, true), hold(b.page, true)]);
+    await Promise.all([throwOnce(a.page, "a1"), throwOnce(b.page, "b1")]);
+    await Promise.all([hold(a.page, false), hold(b.page, false)]);
+    await a.page.waitForTimeout(1500);
+    const both = async (batons) => {
+      const [ra, rb] = [await race(a.page), await race(b.page)];
+      for (const r of [ra, rb]) {
+        assert.deepEqual(r.batons, batons);
+        for (const x of ["refused", "remake", "skipped", "race again"])
+          assert.ok(!r.log.includes(x), x);
+      }
+      assert.equal(ra.hash, rb.hash, "the same race on both");
+    };
+    await both({ A: 1, B: 1 });
+
+    // B's line goes as it throws; A throws on; B is back
+    await b.page.evaluate(() => {
+      const { room } = window.__kubb.pitch;
+      room.dial = () => {};
+      room.ws.close();
+    });
+    await Promise.all([throwOnce(a.page, "a2"), throwOnce(b.page, "b2")]);
+    await b.page.evaluate(() => {
+      const { room } = window.__kubb.pitch;
+      delete room.dial;
+      room.dial();
+    });
+    await a.page.waitForTimeout(2000);
+    await both({ A: 2, B: 2 });
     assert.deepEqual(a.errors, []);
     assert.deepEqual(b.errors, []);
   },

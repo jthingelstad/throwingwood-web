@@ -620,6 +620,35 @@ be drawn (see "Aim").
 kubbs a few dozen bytes; snapshots up to about 13 KB; all far under the server's frame
 limit (PROTOCOL.md).
 
+### A race
+
+In a race (King Race) both players throw at once, so the rule above would refuse a throw
+each time two cross on the wire, the more often the slower the line. Where the pitch server
+and every page there know it, a race is played **in its lanes' own order** instead
+(PROTOCOL.md section 5b; `src/modes/lanes.js`):
+
+- The join of a mode's pitch says `lanes: 1`; the host's `start` names each lane's member;
+  the answer's `lanes` says it is on. Without it the race plays by the rule above. What is
+  thrown before the answer is held for it.
+- A throw goes out at its release with its lane and its count in that lane (`k`), before the
+  engine has finished it, and no other lane's throw can refuse it. The pitch gives it its
+  `seq`. Nothing thrown here is taken back while the race is on.
+- Others' actions go into the engine as they come. The order they come in may differ from
+  page to page: what one lane does changes nothing in another, so every page ends with the
+  same race. There is no hash to compare until the end.
+- An action the engine refuses is passed over and noted (`skipped`): every page passes over
+  the same ones, live or from the log.
+- The race's end is the host's close, which keeps the strict order, or `end`, which any
+  racer's page sends once it holds every action and sees the race over. Its hash is compared
+  on every page.
+- After a dropped line, what was missed is played and what was not answered goes again, in
+  order. A page that joins part way makes the race from the log: the pitch has no snapshot
+  of a race that is running.
+- The race is made again from the log only where what is here can never be the pitch's: a
+  close under which another throw came in, or a throw after the end.
+
+Games of turns, Kubb's among them, never use any of this.
+
 ## Reconnecting
 
 `PitchClient` reconnects by itself for as long as the page is open, and nothing a player
