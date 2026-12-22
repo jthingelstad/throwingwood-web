@@ -1189,6 +1189,68 @@ both(
 );
 
 both(
+  "a race of many lanes from Home is one person's among the computer's",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    await grantModes(s.store, a.id, ["speed"], { now: s.now });
+    const bot = { name: "Club Bot", level: "club", cpu: true };
+    const race = (seed, at = 0) =>
+      homeGame({
+        seed,
+        variant: "speed",
+        over: null,
+        variantOptions: {
+          players: Object.assign(Array(8).fill(bot), {
+            [at]: { name: "Brave Birch" },
+          }),
+        },
+      });
+    const facts = { result: "lost", how: "first", vsBot: "club" };
+    const lanes = (mine, more) =>
+      Object.fromEntries(
+        [..."ABCDEFGH"].map((x) => [
+          x,
+          x === mine ? { ...facts, ...more } : { ...facts, cpu: true },
+        ]),
+      );
+    const one = async (g) => {
+      const { id } = (await sendHome(s, a, g)).json;
+      const [check] = await s.checkDevices();
+      const line = (await listHome(s, a, "speed")).find((x) => x.id === id);
+      return { check, line };
+    };
+    const { win, played } = MODE_CHIPS.speed;
+    reel.seats = lanes("A", { result: "won" });
+    const won = await one(race(1));
+    assert.equal(won.check, "ok");
+    assert.deepEqual(
+      [won.line.side, won.line.won, won.line.checked],
+      ["A", true, true],
+    );
+    assert.ok(won.line.chips >= played + win.club);
+    assert.deepEqual(
+      won.line.vs.map((x) => x.bot),
+      Array(7).fill("club"),
+    );
+    // beaten by any of the seven, from a lane that is not the first
+    reel.seats = lanes("C");
+    const lost = await one(race(2, 2));
+    assert.deepEqual(
+      [lost.check, lost.line.side, lost.line.won, lost.line.chips],
+      ["ok", "C", false, played],
+    );
+    assert.equal(lost.line.vs.length, 7);
+    // the person was in another lane than the start's
+    const other = await one(race(3));
+    assert.deepEqual(
+      [other.check, other.line.checked, other.line.chips],
+      ["refused", false, 0],
+    );
+  },
+  () => checking(),
+);
+
+both(
   "races from Home and from a pitch are paid out of one day",
   async (s) => {
     const { a, code, seats } = await two(s);

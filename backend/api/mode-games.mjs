@@ -18,7 +18,7 @@
 // (mode-chips.mjs); `checked` is false for one that did not play again the same.
 import { ApiError, isObject } from "./checks.mjs";
 import { snapFacts } from "../pitch-server/variants.mjs";
-import { ACCT, pad, seatsOfMatch } from "./game-log.mjs";
+import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.mjs";
 import { createModeChips } from "./mode-chips.mjs";
 import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
@@ -66,18 +66,43 @@ export function nobodyWon(data) {
   }
 }
 
+// A match with a lane for each player names them in its mode's own options, and with more
+// than two of them those are its seats, not the two sides: `{ side, bots }`, the one
+// person's lane and the computers' levels by lane. Null for more people than one, or none.
+const LANES = "ABCDEFGHIJKLMNOP";
+function lanesOf(players) {
+  const people = [];
+  const bots = {};
+  players.forEach((p, i) => {
+    if (p?.cpu === true)
+      bots[LANES[i]] = LEVEL_IDS.includes(p.level) ? p.level : "club";
+    else people.push(LANES[i]);
+  });
+  return people.length === 1 ? { side: people[0], bots } : null;
+}
+
 // What the row of a match from Home is read from: its start's own options. The mode, the
-// person's side, and when it started by the device's clock (which orders the list and
-// names the row, so a match sent twice is one). Null for anything but one side of people
-// against one the computer plays.
+// person's side, the other (`bot`), `bots` when each computer has a lane of its own, and
+// when it started by the device's clock (which orders the list and names the row, so a
+// match sent twice is one). Null for anything but one side of people against one the
+// computer plays, or one person's lane among the computer's.
 export function homeStart(start) {
   let opts = null;
   try {
     opts = JSON.parse(start)?.opts;
   } catch {}
   if (!isObject(opts) || typeof opts.variant !== "string") return null;
-  const bots = computerSides(opts);
-  if (bots.length !== 1) return null;
+  const players = opts.variantOptions?.players;
+  let seated;
+  if (Array.isArray(players) && players.length > 2) {
+    seated = players.length <= LANES.length ? lanesOf(players) : null;
+    if (!seated) return null;
+    seated.bot = otherOf(seated.side);
+  } else {
+    const sides = computerSides(opts);
+    if (sides.length !== 1) return null;
+    seated = { bot: sides[0], side: otherOf(sides[0]) };
+  }
   const s = isObject(opts.start) ? opts.start : {};
   const at =
     Date.UTC(s.year, (s.month ?? 1) - 1, s.day ?? 1, s.hour ?? 0, s.min ?? 0) -
@@ -85,19 +110,25 @@ export function homeStart(start) {
   return {
     variant: opts.variant,
     opts,
-    bot: bots[0],
-    side: otherOf(bots[0]),
+    ...seated,
     started: Number.isSafeInteger(at) && at > 0 ? at : 0,
   };
 }
 
-// Whether the match that was played had those same two sides: the person against the
-// computer, by the check's facts (`vsBot`, on each seat that met the computer). A mode may
-// seat its players from other options than those `homeStart` reads.
-export function homeSeats({ side, bot }, seats) {
-  const met = (x) => typeof seats?.[x]?.vsBot === "string";
+// Whether the match that was played had those same seats: the person against the computer,
+// by the check's facts. Of two, only the person's has met the computer (`vsBot`). Of more,
+// the computers have met each other, and the engine says which lanes it played (`cpu`). A
+// mode may seat its players from other options than those `homeStart` reads.
+export function homeSeats({ side, bot, bots }, seats) {
+  if (!isObject(seats)) return false;
+  const met = (x) => typeof seats[x]?.vsBot === "string";
+  const others = bots ? Object.keys(bots) : [bot];
   return (
-    isObject(seats) && Object.keys(seats).length === 2 && met(side) && !met(bot)
+    Object.keys(seats).length === others.length + 1 &&
+    met(side) &&
+    (bots
+      ? seats[side].cpu !== true && others.every((x) => seats[x]?.cpu === true)
+      : !met(bot))
   );
 }
 
@@ -279,10 +310,11 @@ export function createModeGames({ store, tags, now }) {
         started: from.started,
         side: from.side,
         seats: {
-          [from.side]: seats[from.side]
-            .slice(0, 1)
-            .map((s) => (s.acct ? { ...s, tag } : s)),
-          [from.bot]: seats[from.bot],
+          [from.side]: [{ acct, tag }],
+          // (every computer's lane is the other side of the list's line)
+          [from.bot]: from.bots
+            ? Object.values(from.bots).map((level) => ({ bot: level }))
+            : seats[from.bot],
         },
         over: true,
         at,

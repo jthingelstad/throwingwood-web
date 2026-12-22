@@ -205,10 +205,16 @@ function closedInTime(e, r) {
   return !steps.some((x) => x.a.type === "throw");
 }
 
-// Whether the computer plays `side`: every other seat's facts name it as their opponent.
+// Whether the engine says which seats the computer played (`cpu` in their facts).
+const saysCpu = (seats) => seats.some(([, s]) => s.cpu === true);
+
+// Whether the computer plays `side`: as the engine says, or, of two seats, when the other's
+// facts name it as their opponent.
 const botPlays = (seats, side) =>
-  seats.some(([x]) => x !== side) &&
-  seats.every(([x, s]) => x === side || Boolean(s.vsBot));
+  saysCpu(seats)
+    ? seats.some(([x, s]) => x === side && s.cpu === true)
+    : seats.some(([x]) => x !== side) &&
+      seats.every(([x, s]) => x === side || Boolean(s.vsBot));
 
 // A game mode's match (backend/api/API.md "Modes"), held to all of the above by the
 // engine's own modeFacts, which gives each side's seat facts too:
@@ -257,6 +263,9 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
       if (out?.ok !== true) return no("does-not-replay", "home");
       // check who may resign
       const seats = Object.entries(out.seats);
+      // of more than two seats the computers' have met the computer too: no verdict until
+      // the engine says which it played
+      if (seats.length > 2 && !saysCpu(seats)) return no("engine", "seats");
       if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
         return no("does-not-replay", "computer");
       if (!closedInTime(e, r)) return no("does-not-replay", "close");

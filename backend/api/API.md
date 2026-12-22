@@ -1339,7 +1339,11 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
   computer made, the bounds of every throw a person made and who may resign are held, and a
   match that is not over is refused. Of `hashes` only the last has to agree. Then it is paid
   as a pitch's match is, by the mode's own entry and day. The seats that were played have to be
-  the start's: people on the account's side, the computer on the other. Refused, it is `checked: false`,
+  the start's: people on the account's side, the computer on the other. A match with more than
+  two lanes (`opts.variantOptions.players`) is one person's lane among the computer's: every other
+  lane has to be one the engine says it played (the facts' `cpu`), and from an engine that does not
+  say it gets no verdict (`step: "seats"`). `side` is the person's lane, and `vs` every computer.
+  Refused, it is `checked: false`,
   pays nothing and has no winner. Its `final` is never paid from.
 - **A race** is checked and paid the same way, by its mode's own entry and the one day its
   races on a pitch count in. Its times have only the device's own clock behind them, where a
