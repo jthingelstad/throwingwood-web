@@ -284,7 +284,12 @@ function drawHall(ctx, cam, kx, B, race, turned) {
         : Math.min(3, Math.floor(((t + C) / C) * 3) + 1);
   const G = tune.board;
   const by = f(G.y);
+  // on a phone the second game's own board goes once its lights have: the tiles over it say
+  // who is in, and there is no room to say it twice
+  const phone =
+    Math.min(globalThis.innerWidth ?? 1e9, globalThis.innerHeight ?? 1e9) < 500;
   for (const n of LANES) {
+    if (n === 0 && phone && race?.view?.many && t > tune.lightsFor) continue;
     const x = fx(n * tune.spacing);
     const lane = n === 0 ? race?.mine : n === 1 ? race?.theirs : null;
     // the board and the housing of its lights

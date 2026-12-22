@@ -31,7 +31,7 @@ link to it says it is not on the site yet. Local builds open it.
 | `match`      | newMatch options the mode sets on every new game (`{ raising: "auto" }`)                                                              |
 | `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                                   |
 | `togo`       | `{ line, again, won(name) }`: the words of the throw to go, where winning it is not going first                                       |
-| `changed`    | `{ title, text }`: what a kept game hears when the mode's rules (`rev`) moved on and it cannot go on                                  |
+| `changed`    | `{ title, text }`: what a kept game hears when the mode's rules (`rev`), or its own game's (the engine's code `rules`), moved on      |
 | `strip`      | `false` hides Kubb's score plate, for a mode with a score of its own                                                                  |
 | `turns`      | `false` hides the words that say whose turn it is, for a race                                                                         |
 | `scenes`     | the mode's scenes by id, the first the default (`{ ballpark }`): each `({ reduced })` gives a look, a scene's object (docs/SCENES.md) |

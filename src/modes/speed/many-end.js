@@ -53,6 +53,10 @@ export function outHead(view, side) {
   };
 }
 
+// Why a lane went out, where it was not its cracks: in their place in its row.
+export const outWord = (lane) =>
+  lane?.out === "early" ? "Early king" : lane?.out === "left" ? "Left" : null;
+
 export function manyEnd(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   ctx.root.append(root);
@@ -101,7 +105,7 @@ export function manyEnd(ctx) {
               `tr${L === side ? ".sp-me" : ""}`,
               h("td", early && !l.out ? "" : String(l.place ?? i + 1)),
               h("th", { scope: "row" }, nameOf(L)),
-              h("td", `${l.cracks ?? 0}/${of}`),
+              h("td", outWord(l) ?? `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),
               h("td", String(l.ko ?? 0)),
               h("td", l.outAt != null ? clock(l.outAt) : ""),

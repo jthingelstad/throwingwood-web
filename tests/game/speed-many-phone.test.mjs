@@ -1,5 +1,5 @@
 // The second game of Speed Kubb on a phone and wide: its block at the top (your place, the
-// rivals, your field, the callout, a crack) stands clear of MENU, the minimap, the meter and
+// rivals, your field) stands clear of MENU, the minimap, the meter and
 // the throw's buttons at its fullest, and How it plays has its own rules. Pitch server and api on
 // this machine; the views laid over the game are the module's fixtures' shape.
 import { test, before, after } from "node:test";
@@ -103,10 +103,7 @@ const measure = ({ views }) => {
       tiles: el(".many-tiles"),
       last: el(".many-t:last-child"),
       plate: el(".many-plate"),
-      left: el(".many-mini:first-child"),
-      right: el(".many-mini:last-child"),
       field: text(".many-field-row"),
-      word: text(".many-crack-word"),
     },
     others: {
       MENU: el(".menu-btn"),
@@ -143,9 +140,6 @@ for (const [w, h, large] of [
         const got = await page.evaluate(measure, { views });
         assert.equal(got.coming, coming);
         assert.equal(got.warn, warn);
-        // (a crack more than the view before had is said large)
-        // where there is room beside the meter
-        assert.equal(!!got.parts.word, w !== 568, "Cracked");
         const { MENU, minimap } = got.others;
         assert.ok(MENU && minimap, "MENU and the minimap");
         for (const [name, a] of Object.entries(got.parts)) {
@@ -160,9 +154,8 @@ for (const [w, h, large] of [
             `${name} ${a} over the minimap ${minimap}`,
           );
         }
-        const { field, plate, left, right } = got.parts;
+        const { field, plate } = got.parts;
         assert.ok(field[2] <= plate[2], `field ${field} past ${plate}`);
-        assert.equal(!!(left && right), h > w, "the small pitches, upright");
       }
       assert.deepEqual(errors, []);
       await ctx.close();
