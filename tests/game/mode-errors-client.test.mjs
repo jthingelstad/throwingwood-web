@@ -79,10 +79,10 @@ browserTest(
 browserTest(
   "a mode whose code does not come the first time is there soon after",
   async () => {
-    const file = readdirSync("dist/assets").find(
+    const file = readdirSync(`${site.root}/assets`).find(
       (f) =>
         f.endsWith(".js") &&
-        readFileSync(`dist/assets/${f}`, "utf8").includes(
+        readFileSync(`${site.root}/assets/${f}`, "utf8").includes(
           "How Power Kubb plays",
         ),
     );
