@@ -675,8 +675,8 @@
       "poseTimeMs": 1050
     },
     "outta-here": {
-      "asset": "sounds/outta-here.1d193b5fa707.wav",
-      "sha256": "1d193b5fa707d407db74a65c96846e4cb1e2a5f5c21de85bc7d2daa1c2032d45",
+      "asset": "sounds/outta-here.7c9c2fc9ee54.wav",
+      "sha256": "7c9c2fc9ee54c5840fd8a1b46064379bd391abaa6259bb3e05616760fcfa12f3",
       "byteLength": 240044,
       "durationMs": 2500,
       "animationRevision": "38d5060e4467",
@@ -693,8 +693,8 @@
       "poseTimeMs": 1260
     },
     "bases-loaded": {
-      "asset": "sounds/bases-loaded.1b28788fd3f0.wav",
-      "sha256": "1b28788fd3f096fc5c82a16240b17ff1fd79fbbef0e4c1fb3a368aa1fd630c20",
+      "asset": "sounds/bases-loaded.ffe16480c8cd.wav",
+      "sha256": "ffe16480c8cd727c89b0947190ce251b910d4a5574b21ff35f4dd301e0662d16",
       "byteLength": 240044,
       "durationMs": 2500,
       "animationRevision": "60ad9698a71f",
@@ -702,8 +702,8 @@
       "poseTimeMs": 1290
     },
     "walk-off": {
-      "asset": "sounds/walk-off.2c34b0a88cd5.wav",
-      "sha256": "2c34b0a88cd5af57f58e0cd54dbaad57bdc68cf9d48a9d036a3786687b024bf2",
+      "asset": "sounds/walk-off.753c8e6e4c1e.wav",
+      "sha256": "753c8e6e4c1e996a012bcd0cd4df161225a23d4453e384e51d7a58d88aa667b6",
       "byteLength": 240044,
       "durationMs": 2500,
       "animationRevision": "902d46839786",
@@ -765,8 +765,8 @@
       "poseTimeMs": 1140
     },
     "winded": {
-      "asset": "sounds/winded.38a4490829ec.wav",
-      "sha256": "38a4490829ecbc9735a6c2e1cdaa838d2c84609ab49aa130985beb326776fa67",
+      "asset": "sounds/winded.61ef30e4dc77.wav",
+      "sha256": "61ef30e4dc776ea428ae08fe982f3e04760f2e0fccfff59feb7f5423485fbbec",
       "byteLength": 240044,
       "durationMs": 2500,
       "animationRevision": "305088da22c9",

@@ -70,5 +70,8 @@
   "flag-be": -0.5,
   "flag-ch": -1.2,
   "flag-de": -0.6,
-  "flag-cz": 0
+  "flag-cz": 0,
+  "outta-here": -1,
+  "bases-loaded": 2,
+  "walk-off": 2
 }
