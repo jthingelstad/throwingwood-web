@@ -16,6 +16,7 @@ const { h } = await import("../../src/ui/dom.js");
 const { mountShell } = await import("../../src/ui/look/shell.jsx");
 const { GamesScreen, KUBB_MODE, modeBeside } =
   await import("../../src/ui/look/modes.jsx");
+const { mountScenery } = await import("../../src/ui/look/scenery.js");
 const { mount } = await import("../../src/ui/preact/bridge.js");
 
 const IN = { state: "in", name: "Ole", king: "day-king" };
@@ -127,4 +128,60 @@ test("Games: the ones to finish, then the finished; or a way to start one", () =
   close();
   mount(GamesScreen, { mode: A, games: [], playHref: "/play" }, host);
   assert.match(host.textContent, /No games of Mode One yet/);
+});
+
+test("the picked mode's picture is behind the home; the last one picked is the one shown", async () => {
+  const at = (id) => ({ src: `/${id}.svg`, base: "#123456" });
+  const own = [KUBB_MODE, { ...A, home: { ...A.home, scenery: at("one") } }, B];
+  const shell = home();
+  const behind = byTest(shell.el, "look-scenery");
+  const settled = () => new Promise((r) => setTimeout(r));
+  const shown = () => behind.all("img").map((i) => i.src);
+  shell.set({ who: IN });
+  await settled();
+  assert.deepEqual(shown(), [], "none with no modes");
+
+  shell.set({ modes: own, mode: null });
+  await settled();
+  assert.deepEqual(shown(), [KUBB_MODE.home.scenery.src]);
+  for (let i = 0; i < 4; i++) click(byTest(shell.el, "modes-next"));
+  await settled();
+  assert.deepEqual(shown(), ["/one.svg"]);
+
+  // a mode with none has the Park, and so has an account whose modes went
+  click(byTest(shell.el, "modes-next"));
+  await settled();
+  assert.deepEqual(shown(), []);
+  shell.set({ modes: own, mode: null });
+  await settled();
+  assert.equal(shown().length, 1);
+  shell.set({ modes: [], mode: null });
+  await settled();
+  assert.deepEqual(shown(), []);
+});
+
+test("a picture that does not load leaves the one before it", async () => {
+  const make = document.createElement;
+  const el = h("div");
+  const scenery = mountScenery(el, {
+    document: {
+      createElement(tag) {
+        const e = make.call(document, tag);
+        if (tag === "img")
+          e.decode = async () => {
+            if (e.src === "/gone.svg") throw new Error("no");
+          };
+        return e;
+      },
+    },
+  });
+  const good = { src: "/good.svg", base: "#123456" };
+  await scenery.show(good);
+  await scenery.show({ src: "/gone.svg", base: "#123456" });
+  assert.deepEqual(
+    el.all("img").map((i) => i.src),
+    ["/good.svg"],
+  );
+  await scenery.show(good);
+  assert.equal(el.all("img").length, 1);
 });

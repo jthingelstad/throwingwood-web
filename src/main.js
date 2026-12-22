@@ -138,7 +138,6 @@ import { openBadgesTab } from "./ui/look/badges.jsx";
 import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
-import { sceneMaker } from "./game/mode-host.js";
 import { element } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
 import { openDoor } from "./modes/door.js";
@@ -739,13 +738,11 @@ async function bootHome() {
     pitchHref: (q) => `/p/${makePitchCode()}${pitchQuery(q)}`,
     park: (canvas) =>
       requestAnimationFrame(() => {
-        parkView = openingPark(canvas, { still: true });
-        showPlace();
+        openingPark(canvas, { still: true });
       }),
     // the game modes (docs/MODES.md "Home"), for an account that has some
-    onMode: (id, dir) => {
+    onMode: (id) => {
       pickMode(id);
-      showPlace(dir);
       showModes();
     },
     onModeLevel: (id, level) => setModeLevel(id, level),
@@ -943,12 +940,6 @@ async function bootHome() {
   // then nothing here is loaded or shown.
   let modes = [];
   let modesKey = null; // whose they are
-  let parkView = null;
-  // behind PLAY: the picked mode's place, or the Park
-  function showPlace() {
-    const mod = modes.find((m) => m.id === pickedMode())?.mod;
-    parkView?.look(sceneMaker(mod)?.({ reduced: true }) ?? null);
-  }
   // the games with other people the api last listed, by mode, and asking again
   let online = {};
   async function askOnline(id) {
@@ -1040,7 +1031,6 @@ async function bootHome() {
       : [];
     if (!modes.length && !had) return;
     showModes();
-    showPlace();
     for (const m of modes) if (m.id) askOnline(m.id).catch(() => {});
   }
   const who = () => whoFrom(account);

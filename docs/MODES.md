@@ -26,7 +26,7 @@ link to it says it is not on the site yet. Local builds open it.
 | `art`        | the picture on the home screen: the address of a transparent `.svg`, `.png` or `.webp` (`import art from "./art.svg"`)                |
 | `line`       | the few words under the name on the home screen                                                                                       |
 | `about`      | one sentence for the picker of all modes                                                                                              |
-| `home`       | the home screen's card: `{ place, line, go, hello, level, levels }`, below                                                            |
+| `home`       | the home screen's card and what is behind it: `{ scenery, place, line, go, hello, level, levels }`, below                             |
 | `brief`      | `brief(view, need)`: a game in a few words for the list of games ("Bottom of the 4th, 3 to 3")                                        |
 | `match`      | newMatch options the mode sets on every new game (`{ raising: "auto" }`)                                                              |
 | `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                                   |
@@ -137,19 +137,36 @@ the device. The account, the chips and the other tabs do not change with it.
 
 In a mode its own card stands in the Backyard's place, from the module's `home`:
 
-| `home`   | What it is                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------ |
-| `place`  | where it is played, the card's title ("Ballpark")                                          |
-| `line`   | the few words before "you vs Beginner Bot", when there are any                             |
-| `go`     | the big button's words (PLAY when absent)                                                  |
-| `hello`  | the wide home's large line, in place of "Hi Name!"                                         |
-| `level`  | the computer's level until the player picks one (`beginner` when absent)                   |
-| `levels` | the levels its engine plays, for the card's CHANGE (`beginner`, `club`, `pro` when absent) |
+| `home`    | What it is                                                                                 |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `scenery` | the picture behind the home, `{ src, base }`, below                                        |
+| `place`   | where it is played, the card's title ("Ballpark")                                          |
+| `line`    | the few words before "you vs Beginner Bot", when there are any                             |
+| `go`      | the big button's words (PLAY when absent)                                                  |
+| `hello`   | the wide home's large line, in place of "Hi Name!"                                         |
+| `level`   | the computer's level until the player picks one (`beginner` when absent)                   |
+| `levels`  | the levels its engine plays, for the card's CHANGE (`beginner`, `club`, `pro` when absent) |
 
 Under it: Play a friend, and How it plays when the module has a `how`, which opens with no
 game under it (`src/modes/how.js`): there `ctx` has only `root`, `close()`,
 `reduced()` and `options`, the value of every option as picked ("Options").
-Behind it, on a wide screen, is the mode's first scene.
+
+Behind it all is the picked mode's `scenery` (`src/ui/look/scenery.js`), Kubb's too: `src` an
+address (`import scenery from "./home-background.svg"`, drawn 3:2 and at full strength),
+`base` the colour it fades into on a tall screen. It fades from one mode to the next, or
+swaps with reduced motion. Only the pictures of the account's own modes are fetched. The page
+quiets it under the hero and the controls, and each part of that is one number on
+`.lk-scenery` (`src/styles/game/modes.css`):
+
+| Number                  | What it is                                                                 |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `--dim`                 | how much of the dark brown lies over the picture                           |
+| `--saturation`          | how much of its colour it keeps                                            |
+| `--tall`, `--fade-from` | on a tall screen: its share of the height, and where it starts to fade out |
+| `--fade-time`           | from one mode's picture to the next                                        |
+
+An account with no modes has the Park and the speech bubble as before, and fetches none of
+these pictures.
 
 ## Options
 
