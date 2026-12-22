@@ -116,17 +116,18 @@ const steps = [
     label: "Early king",
     view: {
       ...mid,
+      // the view after the throw: the half is over and home's has begun, its cell
+      // starting at the run the early king gave it (engine-baseball's views)
       inning: 5,
-      half: "top",
+      half: "bottom",
       line: {
-        A: line([0, 2, 0, 1, 0], 1, 1),
-        // the given run is in R and K; the engine puts it in a cell when home bats
-        B: { ...line([1, 0, 0, 3], 1, 2), R: 5 },
+        A: line([0, 2, 0, 1, 1], 2, 1),
+        B: line([1, 0, 0, 2, 0], 0, 2),
       },
-      box: { A: box(19, 10, 3, 1, 1, 1), B: box(20, 11, 4, 1, 2, 2) },
+      box: { A: box(17, 9, 4, 2, 1, 1), B: box(23, 12, 3, 0, 2, 2) },
       events: [
-        { kind: "early", side: "A", to: "B" },
-        { kind: "half", side: "A", runs: 0, why: "early" },
+        { kind: "early", side: "B", to: "A" },
+        { kind: "half", side: "B", runs: 0, why: "early" },
       ],
     },
   },

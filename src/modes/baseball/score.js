@@ -24,15 +24,8 @@ export function cells(view, side) {
     return all.map(() => ({ text: "", now: false }));
   const live = view.phase === "play" && batting(view) === side;
   const last = all.length;
-  // An early king in the top gives home its run before home bats: the engine keeps it out
-  // of the line until the bottom begins, but the run is home's from now, so its cell shows it.
-  const given =
-    view.half === "top" &&
-    view.events?.some((e) => e.kind === "early" && e.to === side)
-      ? view.inning
-      : null;
   return all.map((n, i) => {
-    const runs = line.innings?.[i] ?? (n === given ? 1 : null);
+    const runs = line.innings?.[i];
     const now = live && n === view.inning;
     // home's last inning, not needed
     const skipped =
