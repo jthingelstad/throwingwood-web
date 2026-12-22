@@ -439,6 +439,8 @@ browserTest(
     // round is round on a small phone too: the bar's king, your face, the coins
     const size = page.viewportSize();
     await page.setViewportSize({ width: 320, height: 568 });
+    // the phone's bar is drawn after the page hears of its new size
+    await page.waitForSelector(".lk-tab-king", { state: "visible" });
     const round = (sel) =>
       page
         .locator(sel)
