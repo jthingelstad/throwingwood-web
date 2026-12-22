@@ -120,6 +120,17 @@ async function playToEnd(local, { reload = false } = {}) {
     await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });
     await waitFor(page, () => window.__kubb.pitch?.state().mode === "match");
     await waitFor(page, () => window.__kubb.game.need?.kind === "throw");
+    // from here the badges are answered only once the api has counted this match: what
+    // the player had before it must have been asked on the way back in, not at the end
+    const badges = `${env.base}/api/account/badges`;
+    await page.route(badges, async (route) => {
+      for (let i = 0; i < 100; i++) {
+        const mine = await (await page.request.get(badges)).json();
+        if (mine.badges.some((b) => b.id === "winner" && b.count > 0)) break;
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      await route.continue();
+    });
   }
   await friend.evaluate(() => window.__kubb.game.resign("A"));
   await waitFor(page, () => !!document.querySelector("[data-test=winner]"));

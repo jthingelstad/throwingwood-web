@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.58",
+    "date": "2026-12-22",
+    "engine": "3.3.3",
+    "notes": [
+      "If you load the page again during a match on a pitch, the end card still shows the badge levels the match earned. Sometimes they were left out. The badges themselves were always counted."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.57",
     "date": "2026-12-22",
     "engine": "3.3.3",
