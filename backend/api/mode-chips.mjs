@@ -21,8 +21,11 @@ const LEVELS = ["beginner", "club", "pro"];
 const dayKey = (variant) => `mode-chips#${variant}`;
 
 // A seat's facts as matchChips reads them, or null for a seat nothing is paid for: no win
-// or loss (a race nobody won). `actions`: how long the match's log is.
+// or loss, nor a tie. `actions`: how long the match's log is.
 export function payRecord(facts, actions, rules) {
+  // nobody lost a dead heat: it pays for playing, and the run of wins stays as it is
+  if (facts?.result === "tied")
+    return { result: "won", opponent: "person", earlyResign: true };
   if (facts?.result !== "won" && facts?.result !== "lost") return null;
   const won = facts.result === "won";
   return {

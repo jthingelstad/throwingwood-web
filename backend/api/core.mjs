@@ -559,6 +559,8 @@ export function createApi({
         try {
           out = await verifyMatch(item.data, {
             facts: item.variant ? null : badger?.factsFor?.(item),
+            // the start's stamp, the pitch server's own (the replay's text is a device's)
+            ...(item.variant ? { started: item.started ?? null } : {}),
           });
         } catch (error) {
           // the reel function's two places taken: asked again

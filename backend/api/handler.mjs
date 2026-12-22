@@ -305,12 +305,16 @@ export function lambdaShareChecker({
   now = Date.now,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 }) {
-  return async function checkShare(g, { vouched = [], facts = null } = {}) {
+  return async function checkShare(
+    g,
+    { vouched = [], facts = null, started = null } = {},
+  ) {
     const deadline = now() + waitMs;
     const payload = Buffer.from(
       JSON.stringify({
         [key]: g,
         ...(key === "verify" && facts ? { facts } : {}),
+        ...(key === "verify" && started ? { started } : {}),
         ...(vouched.length ? { vouched } : {}),
       }),
     );

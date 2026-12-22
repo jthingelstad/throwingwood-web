@@ -41,6 +41,7 @@ const no = (why, step) => ({ ok: false, why, step });
 export async function verifyMatch({
   replay,
   facts = null,
+  started = null,
   carried,
   sources,
   engine,
@@ -71,7 +72,7 @@ export async function verifyMatch({
     (!variant && !engines.includes(played))
   )
     return no("engine", "engine");
-  if (variant) return verifyMode(r, own, variant);
+  if (variant) return verifyMode(r, own, variant, started);
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
@@ -168,12 +169,19 @@ function variantOf(r) {
   }
 }
 
+// Whether what the engine says of a match can be believed as to its times: always for one
+// played in turns, for a race only once it has held them to the stamps.
+export const stampsHeld = (snap, out) =>
+  !JSON.parse(snap).race || out.stamped === true;
+
 // A game mode's match (backend/api/API.md "Modes"), held to all of the above by the
 // engine's own modeFacts, which gives each side's seat facts too:
 //   { ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }
 // The modes' engine is in no list of Kubb's (`engines`). A mode, or a revision of it, that
-// the engine carried does not play is "engine": no verdict on the match.
-async function verifyMode(r, own, { id, rev }) {
+// the engine carried does not play is "engine": no verdict on the match. Nor on a race the
+// engine has not held to the pitch server's stamps (each action's `ts`, the start's
+// `started`), which the api hands over: it says `stamped` when it has.
+async function verifyMode(r, own, { id, rev }, started) {
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
@@ -185,12 +193,20 @@ async function verifyMode(r, own, { id, rev }) {
         ? { start: r.start }
         : { setup: r.setup }),
       h0: r.h0 ?? undefined,
-      log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined })),
+      log: r.log.map((x) => ({
+        a: x?.a,
+        h: x?.h ?? undefined,
+        ts: x?.ts ?? undefined,
+      })),
+      started: started ?? undefined,
       snap: r.snap,
       players: r.players ?? undefined,
       verify: true,
     });
     if (out?.ok !== true) return no("does-not-replay", out?.step ?? "load");
+    // a race's actions carry times its players' devices wrote: no verdict until the engine
+    // says it held them to the pitch's stamps
+    if (!stampsHeld(r.snap, out)) return no("engine", "stamps");
     const engine = e.version ?? own.engine;
     return {
       ok: true,

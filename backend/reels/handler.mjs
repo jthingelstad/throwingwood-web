@@ -102,6 +102,7 @@ export async function verifyHandler(
   const out = await verifyMatch({
     replay: event.verify,
     facts: event.facts,
+    started: event.started,
     carried,
     sources,
     engine,
