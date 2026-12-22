@@ -1399,6 +1399,9 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
   give counts nothing. A count is worked out from all of them each time, never added to, so a
   game counts once however often it is sent and a check that runs twice changes nothing. A
   level is never taken away. "One day" is the player's own (the `chips` row's `tz`).
+- **Live or waiting.** Only a badge marked `live` in the list is counted, told or exported; a
+  group with none is not named. A badge goes live there, by data alone, once it can really be
+  earned, and the games already kept count for it from the first count after that.
 - **When:** after a game's check, whose row takes the levels it brought (`badges`), and when
   the list is read, which is when a match of Kubb's counts. Badges that cannot be
   counted never hold up the check or its chips (an `error` line `mode badges`).
@@ -1406,6 +1409,18 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
   `node tools/mode-badges-backfill.mjs` says what it would change, and `--write` does it. It
   is safe to run again.
 - `account/export` carries them as `modeBadges`, absent when there are none.
+- **They pay no chips for now** (`pays` is false in the list, and nothing reads it yet).
+  Every level keeps when it came (`earned`, seconds, on its `mode-badge#` row), so levels
+  reached before can be paid if that changes. How it is to work, not built:
+  - `payBadges` (chips.mjs) reads the account's `mode-badge#` rows beside its `badge#` rows
+    when `pays` is true, and takes each level up to the row's `level` that is not in the
+    `chips` row's `badges` list under `mode.<badge>.<level>`.
+  - The payment, its ledger rows and those keys go in the one conditional write a Kubb badge
+    level is paid by, on the `chips` row's `rev`. So an account is paid once for a level
+    however often it runs, when two runs meet, and when a write is tried again. A level is
+    never taken away, so a key never has to come off the list.
+  - It pays as `account/chips` is read, and a tool can run it for every flagged account with
+    a dry run first. The amount is Kubb's for the level unless the list gives its own.
 
 ## Badges
 

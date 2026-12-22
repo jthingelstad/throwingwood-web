@@ -286,13 +286,13 @@ function match(s, code, accounts, { n = 1, variant = "baseball", meta } = {}) {
 }
 const OVER = { phase: "over", winner: "A", how: "nine", attacker: "A" };
 
-async function two(s) {
+async function two(s, variant = "baseball") {
   const a = await s.signIn("a@example.com");
   const b = await s.signIn("b@example.com");
   for (const { id } of [a, b])
     await grantModes(s.store, id, ["baseball", "power"], { now: s.now });
-  const pitch = (await s.make(a.cookie, { variant: "baseball" })).json.pitch;
-  const games = async (who, query = "variant=baseball") =>
+  const pitch = (await s.make(a.cookie, { variant })).json.pitch;
+  const games = async (who, query = `variant=${variant}`) =>
     (await s.call("GET", "/account/games", { cookie: who.cookie, query })).json
       .games;
   return { a, b, code: pitch.code, games, seats: { A: [a.id], B: [b.id] } };
@@ -528,13 +528,8 @@ both(
       [row.checked, row.facts, row.rev, row.engine, row.paid],
       [true, reel.facts, 1, "4.0.1", won],
     );
-    // the mode badges it brought, on its line and counted once (mode-badges.test.mjs)
-    const first = [{ id: "baseballWon", level: "beginner" }];
-    const brought = (list) => list.filter((x) => x.id === "baseballWon");
-    assert.deepEqual(brought((await games(a))[0].badges), first);
-    assert.deepEqual(brought((await games(b))[0].badges), []);
-    const wins = () => s.store.get(`acct#${a.id}`, "mode-badge#baseballWon");
-    assert.equal((await wins()).count, 1);
+    // no badge of Baseball's is live, so it brings none (src/badges/mode-badges.json)
+    assert.deepEqual((await games(a))[0].badges, []);
     // the pushes again, and the check: the row stays, and nothing is paid twice
     await m.start();
     await m.act(1, OVER);
@@ -545,7 +540,6 @@ both(
       (await s.store.query(`acct#${a.id}`, "mode-game#"))[0],
       row,
     );
-    assert.equal((await wins()).count, 1);
     const mine = await chipsOf(s, a, "variant=baseball");
     assert.deepEqual(
       [mine.balance, mine.today.paid, mine.today.of, mine.streak],
@@ -643,9 +637,6 @@ both(
     assert.equal((await chipsOf(s, a)).balance, balance + paid);
     const [, row] = await s.store.query(`acct#${a.id}`, "mode-game#");
     assert.deepEqual([row.checked, row.facts], [false, undefined]);
-    // and counts for no badge
-    const wins = await s.store.get(`acct#${a.id}`, "mode-badge#baseballWon");
-    assert.equal(wins.count, 1);
     // nor one that plays as another mode than its pitch's
     reel.out = null;
     s.advance(1000);
@@ -1363,11 +1354,53 @@ both(
   () => checking(),
 );
 
+const POWER = {
+  variant: "power",
+  meta: { ...META, setup: { ...META.setup, variant: "power" } },
+};
+
+both(
+  "a checked match's badges are on its line and counted once; a forged one's never",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s, "power");
+    const m = match(s, code, seats, POWER);
+    const whole = async (x) => {
+      await x.start();
+      await x.act(1, OVER);
+      await x.keep();
+    };
+    await whole(m);
+    assert.deepEqual(await s.verify(), ["ok"]);
+    const played = { id: "powerPlayed", level: "beginner" };
+    const badges = async (who) => (await games(who))[0].badges;
+    const first = [played, { id: "powerWon", level: "beginner" }];
+    assert.deepEqual(await badges(a), first);
+    assert.deepEqual(await badges(b), [played]);
+    const wins = async () =>
+      (await s.store.get(`acct#${a.id}`, "mode-badge#powerWon")).count;
+    assert.equal(await wins(), 1);
+    // the pushes again, and the check
+    await whole(m);
+    await s.verify();
+    await s.again({ pitch: code, made: T0, n: 1 });
+    assert.deepEqual(await badges(a), first);
+    assert.equal(await wins(), 1);
+    // one that does not play again
+    s.advance(1000);
+    reel.out = { ok: false, why: "does-not-replay", step: "snap" };
+    await whole(match(s, code, seats, { ...POWER, n: 2 }));
+    assert.deepEqual(await s.verify(), ["does-not-replay"]);
+    assert.deepEqual(await badges(a), []);
+    assert.equal(await wins(), 1);
+  },
+  checking,
+);
+
 both(
   "badges that cannot be counted keep nobody's chips waiting",
   async (s) => {
-    const { a, code, games, seats } = await two(s);
-    const m = match(s, code, seats);
+    const { a, code, games, seats } = await two(s, "power");
+    const m = match(s, code, seats, POWER);
     await m.start();
     await m.act(1, OVER);
     await m.keep();
@@ -1386,7 +1419,7 @@ both(
       cookie: a.cookie,
       query: "variant=any",
     });
-    assert.equal(r.json.badges.find((b) => b.id === "baseballWon").count, 1);
+    assert.equal(r.json.badges.find((b) => b.id === "powerWon").count, 1);
   },
   checking,
 );
