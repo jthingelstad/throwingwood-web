@@ -3,7 +3,8 @@
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
-import { endWay } from "./pages.js";
+import { endHead, endWay } from "./pages.js";
+import { tooCloseHead, watchVerdict } from "./verdict.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
 import { endShade } from "./end-shade.js";
@@ -68,6 +69,7 @@ export function manyEnd(ctx) {
   // a way out asked for while the rest of the race runs on (the end shown early): taken
   // once the race is over, so the finished game is sent before the next begins
   let pending = null;
+  let unwatch = null;
   return {
     show(need, view) {
       if (shown === view) return;
@@ -86,6 +88,12 @@ export function manyEnd(ctx) {
       const head = early ? outHead(view, side) : manyHead(view, side, nameOf);
       const order = finishOrder(view);
       const of = view?.many?.cracksOut ?? 3;
+      // (the last two of a race too close to call share the top, neither the winner)
+      const places = {};
+      const placeOf = (L, i) => {
+        const l = view.lanes[L] ?? {};
+        return early && !l.out ? "" : String(l.place ?? i + 1);
+      };
       const table = h(
         "table.sp-splits.many-table",
         { "data-test": "many-places" },
@@ -107,7 +115,7 @@ export function manyEnd(ctx) {
             const l = view.lanes[L] ?? {};
             return h(
               `tr${L === side ? ".sp-me" : ""}`,
-              h("td", early && !l.out ? "" : String(l.place ?? i + 1)),
+              (places[L] = h("td", placeOf(L, i))),
               h("th", { scope: "row" }, nameOf(L)),
               h("td", outWord(l) ?? `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),
@@ -124,28 +132,38 @@ export function manyEnd(ctx) {
         for (const b of root.querySelectorAll(".sp-end-go button"))
           b.disabled = true;
       };
+      const top = endHead();
+      const paid = early ? null : ctx.actions?.paid?.() || null;
       const card = endCard(
         ctx,
-        `div.sp-end-in${head.won ? ".sp-won" : ""}`,
+        "div.sp-end-in",
         {
           title: head.title,
           way: endWay,
           take: (fn) => (early ? wait(fn) : fn()),
         },
         ({ again, other, home, games }) => [
-          h("h2.sp-word.sp-end-title", head.title),
-          head.why ? h("p.sp-end-why.sp-word", head.why) : null,
+          top.el,
           h("div.sp-splits-wrap", table),
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
-            : (ctx.actions?.paid?.() ?? null),
+            : paid,
           h("div.sp-end-go", again, other, home, games),
         ],
       );
+      unwatch?.();
+      unwatch = watchVerdict(view, paid, (state, row) => {
+        top.say(card.el, state, head, () => tooCloseHead(view, row, side));
+        // (and no place is said for them while it is checked)
+        order.slice(0, 2).forEach((L, i) => {
+          places[L].textContent = state === "stands" ? placeOf(L, i) : "–";
+        });
+      });
       root.replaceChildren(card.el);
       card.focus();
     },
     destroy() {
+      unwatch?.();
       unshade();
       root.remove();
     },

@@ -279,6 +279,10 @@ the games already played count for it.
   mode (`setModes`, src/ui/look/badges.jsx). Kubb's count, Next card and grid stay its own.
 - **The end screen** shows the levels a game brought in `actions.paid()`'s element, under
   its chips, so a mode's own screen does nothing for it (src/modes/paid.js).
+- **The game's row.** On a pitch that element's `row` is a promise of the api's row for the
+  game (null when none came). Speed Kubb's two end cards read it: a race the row says was
+  `too-close` has no winner, so they hold the headline where it could be, 22 s at most, and
+  change it when it is (src/modes/speed/verdict.js).
 - **The coins** are drawn like Kubb's (`npm run art:modes`, tools/render-mode-art.mjs), each in
   its mode's place with the mode's band inside the level's ring; what is on each is
   `tools/art/mode-art.json`. `npm run art:modes -- --sheet <folder>` makes contact sheets, one

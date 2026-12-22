@@ -103,6 +103,16 @@ export function keepBest(game, ms) {
   return before;
 }
 
+// A race that turned out to have no winner is no best: back to the one before it.
+export function dropBest(game, before) {
+  try {
+    if (before == null) localStorage.removeItem(KEY(game));
+    else localStorage.setItem(KEY(game), String(Math.round(before)));
+  } catch {
+    // private browsing: none was kept
+  }
+}
+
 export const WORDS = {
   name: "Speed Kubb",
   game: "King Race",
