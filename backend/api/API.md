@@ -1339,8 +1339,8 @@ beside the others and in no list of Kubb's engines, `REEL_ENGINES` among them) w
 engine's `modeFacts`. It answers `{ ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }`,
 each side's seat as the mode's own rules say it. Then, once and in one write per account, the
 match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` that gave them,
-and what it `paid`. A race's winner takes one more fact, `margin`: the lead in ms over the next to
-finish, by the pitch's times. Then the account's mode badges are counted ("Mode badges" below). A match that does not play again the same gets `checked: false`,
+and what it `paid`. A racer who won by the king takes one more fact, `rivalDown`: how many kubbs the
+nearest rival still racing had down. Then the account's mode badges are counted ("Mode badges" below). A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
 cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and a
 push sent again asks again. One played under an earlier `rev` than the engine's can never be
@@ -1462,7 +1462,9 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
   counted never hold up the check or its chips: it is tried three times, then
   an `error` line `mode badges` says so, the game's line keeps `badges` null, and the
   account's counts come right the next time they are worked out.
-- **Games from before the badges** have kept their facts since December 21, 2026:
+- **Games from before the badges** have kept their facts since December 21, 2026, and count
+  when the list is read. Only Photo finish needs more, `rivalDown` on races checked before
+  it was kept, which the tool alone fills in:
   `node tools/mode-badges-backfill.mjs` says what it would change, and `--write` does it. It
   is safe to run again.
 - `account/export` carries them as `modeBadges`, absent when there are none.

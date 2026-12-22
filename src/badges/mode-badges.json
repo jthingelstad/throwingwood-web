@@ -170,12 +170,13 @@
     {
       "id": "photoFinish",
       "group": "kingrace",
+      "live": true,
       "name": "Photo finish",
-      "words": "Beat another player by less than a second.",
+      "words": "Win while the other player has only the king left.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
       "count": {
         "how": "games",
-        "where": { "result": "won", "vsBot": null, "margin": { "max": 999 } }
+        "where": { "result": "won", "vsBot": null, "rivalDown": { "min": 5 } }
       }
     },
     {
