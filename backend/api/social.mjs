@@ -217,8 +217,8 @@ const LEVELS = { beginner: "Beginner", club: "Club", pro: "Pro" };
 // What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
 // the pitch") it names the player who came, when the pitch server says (`who`, its
 // lobby's name for them), else how many players are on, as before:
-//   "Epic Hickory is on Driftwood Cove (Club). Tap to join."
-//   "Epic Hickory came to Driftwood Cove (Club), 3 players on. Tap to join."
+//   "Calm Cedar is on Driftwood Cove (Club). Tap to join."
+//   "Calm Cedar came to Driftwood Cove (Club), 3 players on. Tap to join."
 //   "2 players on Driftwood Cove (Club). Tap to join."
 export function pushText({ people, name = null, level = null, who = null }) {
   const where = name ? name : "a pitch you follow";

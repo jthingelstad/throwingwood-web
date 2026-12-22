@@ -69,14 +69,14 @@ test("a push from the api: the words, one notification a pitch, the pitch to ope
     "push",
     pushEvent({
       title: "Kubb: Throwing Wood",
-      body: "Epic Hickory is on Driftwood Cove. Tap to join.",
+      body: "Calm Cedar is on Driftwood Cove. Tap to join.",
       pitch: "k7mpq2rstw",
     }),
   );
   assert.equal(w.shown.length, 1);
   const n = w.shown[0];
   assert.equal(n.title, "Kubb: Throwing Wood");
-  assert.equal(n.body, "Epic Hickory is on Driftwood Cove. Tap to join.");
+  assert.equal(n.body, "Calm Cedar is on Driftwood Cove. Tap to join.");
   assert.equal(n.tag, "pitch-k7mpq2rstw");
   assert.deepEqual({ ...n.data }, { url: "/p/k7mpq2rstw?from=push" });
 });

@@ -623,14 +623,14 @@ for (const kind of ["memory", "dynamo"]) {
     res = await s.push("lobby", {
       people: 1,
       accounts: [a.id],
-      who: "Epic Hickory",
+      who: "Calm Cedar",
     });
     assert.deepEqual(res.json, { ok: true });
     assert.equal(calls.length, 1);
     assert.equal(calls[0].url, endpoint);
     assert.deepEqual(JSON.parse(br.open(calls[0].init.body)), {
       title: "Kubb: Throwing Wood",
-      body: "Epic Hickory is on a pitch you follow. Tap to join.",
+      body: "Calm Cedar is on a pitch you follow. Tap to join.",
       pitch: CODE,
     });
     assert.deepEqual(
@@ -645,7 +645,7 @@ for (const kind of ["memory", "dynamo"]) {
     // nothing in any line says who, or where the browser is
     for (const l of s.lines) {
       const t = JSON.stringify(l);
-      assert.ok(!t.includes("Epic Hickory") && !t.includes("abc:XYZ"), t);
+      assert.ok(!t.includes("Calm Cedar") && !t.includes("abc:XYZ"), t);
     }
     // within the hour, nobody again; after it, a subscription gone is dropped
     await s.push("lobby", { people: 2, who: "Brave Birch" });
@@ -695,10 +695,10 @@ for (const kind of ["memory", "dynamo"]) {
       cookie: a.cookie,
       body: { token: TOKEN_A, platform: "ios" },
     });
-    await s.push("lobby", { people: 2, who: "Epic Hickory" });
+    await s.push("lobby", { people: 2, who: "Calm Cedar" });
     assert.deepEqual(
       s.sent.map((x) => x.body.aps.alert.body),
-      ["Epic Hickory came to a pitch you follow, 2 players on. Tap to join."],
+      ["Calm Cedar came to a pitch you follow, 2 players on. Tap to join."],
     );
   });
 
@@ -1475,13 +1475,13 @@ test("small helpers: areas, distance, the push's words, names, seat accounts, th
       people: 1,
       name: "Driftwood Cove",
       level: "club",
-      who: "Epic Hickory",
+      who: "Calm Cedar",
     }),
-    "Epic Hickory is on Driftwood Cove (Club). Tap to join.",
+    "Calm Cedar is on Driftwood Cove (Club). Tap to join.",
   );
   assert.equal(
-    pushText({ people: 3, name: "Driftwood Cove", who: "Epic Hickory" }),
-    "Epic Hickory came to Driftwood Cove, 3 players on. Tap to join.",
+    pushText({ people: 3, name: "Driftwood Cove", who: "Calm Cedar" }),
+    "Calm Cedar came to Driftwood Cove, 3 players on. Tap to join.",
   );
   // the engine's pitch names (2.1, every one pitch-names.json lists), and a team name
   // from a page before them; never anything else
