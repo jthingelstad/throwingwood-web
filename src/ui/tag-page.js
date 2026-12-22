@@ -163,7 +163,7 @@ export async function bootTagPage(
     tag,
     engine = null, // () => Promise<engine>, for badges and avatar names
     sceneNames = () => [], // (engine) => [[id, name]]
-    badgeList = () => null, // (engine) => the engine's badges.list
+    badgeList = () => null, // (engine) => the badge list, or a promise of it
     watch = null, // async (data, back) => { ok } | { problem }: play the replay here
     home,
     go = (code) => globalThis.location.assign(`/t/${code}`),
@@ -250,7 +250,7 @@ export async function bootTagPage(
     let list = null;
     try {
       if (e) names = sceneNames(e);
-      list = e ? badgeList(e) : null;
+      list = e ? await badgeList(e) : null;
     } catch {
       list = null;
     }

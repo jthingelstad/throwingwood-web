@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.46",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": [
+      "A player's tag page shows every badge, First 100 too. Sharing your profile says so where you can see it. High contrast shows which choice is on."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.45",
     "date": "2026-12-21",
     "engine": "3.3.2",

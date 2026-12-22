@@ -598,9 +598,11 @@ async function bootTag() {
     tag: tagInPath(location.pathname),
     engine: () => makeEngine(),
     sceneNames: (engine) => kingChoices(engine),
-    badgeList: (engine) => {
+    // the served list, as everywhere (it has badges the engine does not: First 100)
+    badgeList: async (engine) => {
+      await loadBadgeList().catch(() => null);
       const r = engine.call("badges.list", {}) ?? null;
-      return r?.badges ? r : (r?.value ?? null);
+      return badgeList(r?.badges ? r : (r?.value ?? null));
     },
     watch: async (data, back) => {
       const engine = await makeEngine();

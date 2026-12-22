@@ -137,3 +137,13 @@ body.game {
 .btn.plain:active {
   transform: none;
 }
+
+/* High contrast (Windows' contrast themes): the system takes our fills, and with them
+   what says which choice is on. Its own selection colours say it instead. */
+@media (forced-colors: active) {
+  #ui :is([aria-pressed="true"], [aria-checked="true"]) {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none; /* else the words stand on a black plate */
+  }
+}
