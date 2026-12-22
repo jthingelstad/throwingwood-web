@@ -184,6 +184,8 @@ export const MONO_SKIN = {
     "--paper": WHITE,
     "--look-plate": BLACK,
     "--look-plate-ink": WHITE,
+    // white on the white pitch: THROW has an edge, as at night
+    "--look-hint-edge": `0 0 0 2px ${BLACK}`,
     "--wood": WHITE,
     "--wood-dark": BLACK,
     "--muted": BLACK,

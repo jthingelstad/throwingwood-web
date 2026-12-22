@@ -314,6 +314,8 @@ test("a scene's type is 7:1 or better on its paper and on its accent plates", as
     assert.equal(sceneOf(id).skin, null, id);
   for (const skin of [P.NIGHT_SKIN, P.NEON_SKIN, MONO_SKIN]) {
     const c = skin.css;
+    // THROW is the pitch's own white: only its edge shows it
+    assert.match(c["--look-hint-edge"], /^0 0 0 2px #/);
     assert.ok(contrast(c["--ink"], c["--paper"]) >= 7, "ink on paper");
     assert.ok(contrast(c["--muted"], c["--paper"]) >= 7, "muted on paper");
     assert.ok(contrast(c["--on-accent"], c["--accent"]) >= 7, "on the accent");
