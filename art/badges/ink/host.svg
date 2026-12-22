@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200" stroke="#21190f" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><rect x="0" y="0" width="200" height="200" fill="#357dab"/>
+<g transform="translate(11.328125 11.328125) scale(0.88671875)">
+<g transform="rotate(-12 100 60)">
+<path fill="none" stroke-width="4" d="M-10 28Q100 73 210 28"/>
+<g transform="translate(14 37.5) rotate(0) scale(1)">
+<path fill="#e63823" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+<g transform="translate(47 45.5) rotate(0) scale(1)">
+<path fill="#ffbf12" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+<g transform="translate(80 49.5) rotate(0) scale(1)">
+<path fill="#fff6de" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+<g transform="translate(113 49.5) rotate(0) scale(1)">
+<path fill="#e63823" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+<g transform="translate(146 45.5) rotate(0) scale(1)">
+<path fill="#ffbf12" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+<g transform="translate(179 37.5) rotate(0) scale(1)">
+<path fill="#fff6de" stroke-width="3" d="M-15 0H15L0 25Z"/>
+</g>
+</g>
+<g transform="translate(35 74) rotate(-10) scale(1.12)">
+<path fill="#ca8846" d="M1 1L17 -7L35 7L48 -8L61 6L81 -3L80 157L64 171L0 167Z"/>
+<path fill="#ffd692" d="M0 2L16 18L32 -1L48 18L65 3L64 171L0 167Z"/>
+<path fill="#21190f" stroke-width="0" d="M0 34L64 38L81 28V41L64 51L0 46Z"/>
+<path fill="#ca8846" stroke-width="0" d="M19 94 Q10 131 18 149 L18 115Z M53 106 Q58 126 52 144Z"/>
+<path fill="#21190f" stroke-width="0" d="M31 128L40 139L31 152L23 140Z"/>
+<g transform="translate(0 23) rotate(0) scale(1)">
+<ellipse cx="17" cy="41" rx="11" ry="13" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="45" cy="41" rx="11" ry="13" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="19" cy="42" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<ellipse cx="47" cy="42" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<path fill="none" stroke-width="4" d="M9 20Q15 14 24 18M39 18Q48 13 54 21M12 62Q27 78 51 60"/>
+</g>
+</g>
+<g transform="translate(153 124) rotate(0) scale(1.02)">
+<path fill="#e63823" stroke-width="4" d="M0 23C-52 -10 -17 -38 0 -13C17 -38 52 -10 0 23Z"/>
+</g>
+</g></svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 200 200" stroke="#21190f" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><rect x="0" y="0" width="200" height="200" fill="#438549"/>
+<g transform="translate(11.328125 11.328125) scale(0.88671875)">
+<g transform="translate(100 57) rotate(0) scale(1.5)">
+<path fill="#ffbf12" stroke-width="4" d="M0 -39L8 -12L37 -27L17 -2L39 14L10 10L4 40L-7 14L-38 23L-18 2L-32 -21L-7 -10Z"/>
+</g>
+<g transform="translate(-2 73) rotate(-13) scale(1.05)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<ellipse cx="17" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="44" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="14" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<ellipse cx="40" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<path fill="none" d="M8 20L21 16M42 16L53 22"/>
+<ellipse cx="30" cy="73" rx="8" ry="11" fill="#21190f" stroke-width="0"/>
+</g>
+<g transform="translate(130 48) rotate(12) scale(1.09)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<path fill="none" stroke-width="6" d="M6 28L23 38L6 46M56 28L39 38L56 46"/>
+<ellipse cx="32" cy="66" rx="11" ry="13" fill="#21190f" stroke-width="0"/>
+</g>
+<g transform="translate(43 160) rotate(-15) scale(1.24)">
+<path fill="#ffd692" d="M0 0L99 1Q114 15 99 30L0 30Z"/>
+<ellipse cx="0" cy="15" rx="13" ry="15" fill="#ca8846" stroke-width="4.4"/>
+<path fill="#ca8846" stroke-width="0" d="M20 20L81 16L64 20Z"/>
+</g>
+</g></svg>
