@@ -123,6 +123,8 @@ browserTest(
           [390, 700],
           [320, 568],
           [740, 360],
+          [600, 600],
+          [900, 700],
           [1280, 800],
         ]) {
           await p.setViewportSize({ width, height });
