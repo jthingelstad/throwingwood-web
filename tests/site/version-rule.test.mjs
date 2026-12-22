@@ -46,6 +46,68 @@ test("docs, tests, tooling, infra and the pitch server need no bump", () => {
   }
 });
 
+// what a content-only emote pull request touches (tools/catalog-release.mjs catalogInput)
+const EMOTES = [
+  "art/emotes/source/roster.json",
+  "backend/api/emotes.json",
+  "backend/pitch-server/cloudflare.config.ts",
+  "backend/pitch-server/emotes.json",
+  "backend/pitch-server/version-sources.json",
+  "public/art/emotes/catalog.json",
+  "public/art/emotes/sound-index.json",
+  "public/art/emotes/stills/safe.731e6debcfbf.png",
+];
+const BADGES = [
+  "src/badges/badges-over.json",
+  "src/ui/art-list.json",
+  "tools/art/art.json",
+  "public/badges.json",
+  "public/art/manifest.json",
+];
+
+test("a catalog-only change needs no bump, with its docs and tests", () => {
+  for (const files of [
+    EMOTES,
+    BADGES,
+    [...EMOTES, ...BADGES],
+    [...EMOTES, "docs/EMOTES.md", "tests/api/emotes.test.mjs"],
+    [...EMOTES, "contract/api-exchanges.json"],
+  ]) {
+    const r = judge({ files, base: "3.2.55", head: "3.2.55" });
+    assert.equal(r.ok, true, files.join());
+    assert.equal(r.needed, false, files.join());
+    assert.match(r.message, /catalog-only/);
+  }
+});
+
+test("anything beyond the catalog's own files still needs the bump", () => {
+  for (const extra of [
+    "src/ui/emotes.js",
+    "src/styles/game/look.css",
+    "src/site/changelog.json",
+    "src/badges/served.js",
+    "public/game.css",
+    "public/art/emotes/button.png",
+    "public/art/badges/winner-club-128.png", // its checksum is in the installed worker
+    "backend/api/handler.mjs",
+    "vendor/engine.json",
+    "content/x.md",
+    "tools/build.mjs", // a full deploy, with the catalog's files in it
+    "package-lock.json",
+  ]) {
+    const files = [...EMOTES, extra];
+    const same = judge({ files, base: "3.2.55", head: "3.2.55" });
+    assert.equal(same.ok, false, extra);
+    assert.equal(same.needed, true, extra);
+    assert.equal(judge({ files, base: "3.2.55", head: "3.2.56" }).ok, true);
+  }
+  // and a branch behind main's version is still told to rebase
+  assert.equal(
+    judge({ files: EMOTES, base: "3.2.56", head: "3.2.55" }).ok,
+    false,
+  );
+});
+
 test("a commit's No-Version-Bump trailer excuses a change a player does not see", () => {
   const r = judge({
     files: ["src/net/social.js"],

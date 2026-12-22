@@ -47,7 +47,9 @@ single part runs every file: see "CI" below.
   request by `tools/version-rule.mjs` in `static`: a change that deploys (the delivery
   scope, `tools/delivery-scope.mjs`) under `src/`, `public/`, `content/`, `vendor/` or
   `backend/api/` must carry a `package.json` version above the base branch's, unless a
-  commit says why a player sees nothing with a `No-Version-Bump: <why>` trailer. After a
+  commit says why a player sees nothing with a `No-Version-Bump: <why>` trailer. A
+  catalog-only change (the scope `catalog`: docs/EMOTES.md "Publishing additions between
+  client releases") needs no bump: its delivery leaves the version as it is. After a
   rebase onto a newer main, `node tools/bump.mjs` redoes the bump and moves the branch's
   changelog entry to the new version (`--note` to give its words when the changelog
   conflicted). Run the rule locally with `node tools/version-rule.mjs`.
