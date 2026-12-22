@@ -450,7 +450,13 @@ browserTest(
             .map((e) => e.offsetWidth - e.offsetHeight),
         );
     for (const sel of [".lk-tab-king", ".lk-you-face img", ".lk-coin img"]) {
-      const off = await round(sel);
+      // the first frames at the new size are still being laid out: a moment to settle
+      let off = await round(sel);
+      for (let i = 0; i < 20; i++) {
+        if (off.length > 0 && off.every((d) => Math.abs(d) <= 1)) break;
+        await page.waitForTimeout(100);
+        off = await round(sel);
+      }
       assert.ok(off.length > 0, sel);
       assert.ok(
         off.every((d) => Math.abs(d) <= 1),
