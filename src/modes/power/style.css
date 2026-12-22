@@ -178,6 +178,7 @@
   padding: 4px;
 }
 .pw-spend {
+  position: relative;
   height: 40px;
   min-width: 92px;
   padding: 0 14px;
@@ -299,7 +300,31 @@
 .pw-tray > * {
   pointer-events: auto;
 }
+.pw-tray.long {
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* a move's number, once a keyboard is in use */
+.pw-key {
+  display: none;
+  position: absolute;
+  left: -3px;
+  top: -2px;
+  width: 19px;
+  height: 19px;
+  place-items: center;
+  border-radius: 6px;
+  background: #fbf6ea;
+  color: #16130f;
+  border: 2px solid #16130f;
+  font: 900 12px/1 var(--display, "Londrina Solid", sans-serif);
+}
+:root[data-input="keys"] .pw-key:not(:empty) {
+  display: grid;
+}
 .pw-row {
+  position: relative;
   appearance: none;
   display: grid;
   grid-template-columns: 46px 1fr auto;

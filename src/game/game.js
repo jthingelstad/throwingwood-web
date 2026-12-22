@@ -3628,6 +3628,7 @@ export class Game {
       kidY: aim ? kidLineOf(aim) : (v.minimap?.kidY ?? null),
       wind: aim?.wind || v.minimap?.wind || null,
       surface: v.surface,
+      marks: this.stage.look?.mapMarks,
       ...extra,
     });
   }

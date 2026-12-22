@@ -139,7 +139,7 @@ export function how(ctx) {
         ),
         h(
           "p",
-          "One move a baton. The meter holds 600. Topple the king early and you still lose, whatever knocked him over.",
+          `One move a baton. The meter holds ${ctx.view?.()?.cap ?? 600}. Topple the king early and you still lose, whatever knocked him over.`,
         ),
       ),
       h(
