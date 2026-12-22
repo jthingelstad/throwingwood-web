@@ -329,7 +329,9 @@ function Race:setControl(c)
 			if L == own and not self:laneCpu(L) then self.mine = L end
 		end
 	end
-	if not self.mine then
+	-- (4.0.6) without `me` (or `lane`), the first person's lane in the list is this client's;
+	-- a `me` that owns no seat (a watcher, a host who is not racing) throws for nobody
+	if not self.mine and c.me == nil and c.lane == nil then
 		for _, L in ipairs(list) do
 			if self.lanes[L] and not self:laneCpu(L) then self.mine = L; break end
 		end
@@ -788,15 +790,19 @@ end
 -- computer's lanes throw when they are ready (the host), and marks and the close go when
 -- they are due. Returns the local lane's frame (dial, camera, aim, event, recording) with
 -- `actions`, every action this frame made, in the order to send them, and the need.
+-- (4.0.6) `hashes[i]` is the race's hash just after actions[i] (the api's `hash` then), so
+-- each action carries its own when a frame makes several; false for a sliced throw, whose
+-- hash is the `later` result's `hash`.
 function Race:frame(inp)
 	inp = inp or {}
 	if inp.now ~= nil then self:setClock(inp.now) end
 	local now = self.clock
-	local out = { actions = {} }
+	local out = { actions = {}, hashes = {} }
 	local function sent(a)
 		local r = self:apply(a)
 		assert(r.ok, "frame: the race refused its own action: " .. tostring(r.why))
 		out.actions[#out.actions + 1] = a
+		out.hashes[#out.hashes + 1] = self:hash()
 	end
 	if now and self.control.cpu then
 		for _ = 1, 16 do
@@ -848,16 +854,23 @@ function Race:frame(inp)
 						r.need = self:need()
 						r.over = self.race.phase == "over"
 						r.events = self.events
+						r.hash = self:hash()
 						return r
 					end
 				else
 					finish()
 				end
 				out.actions[#out.actions + 1] = a
+				-- (`x and false or y` is always y in Lua: an explicit branch)
+				local h = false
+				if not o.later then h = self:hash() end
+				out.hashes[#out.hashes + 1] = h
 			end
 		end
 	end
-	if now and self.control.cpu then
+	-- (4.0.6) never while a sliced throw is in flight: the close comes on a later frame, after
+	-- the throw is recorded and its hash taken, so each hash is the race a peer will reach
+	if now and self.control.cpu and not self.slicing then
 		local c = self:closeDue(now)
 		if c then sent(c) end
 	end

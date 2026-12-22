@@ -275,6 +275,27 @@ function badgefacts.of(d, verify)
 	return { ok = true, match = match, seats = out }
 end
 
+-- The level of a side the computer plays alone, its strongest's (the level each throws at); nil
+-- when a person sits there.
+local function botsOnly(s, side)
+	local whole, best = session.isCpu(s, side), nil
+	for _, p in ipairs(s.opts.teams[side].players) do
+		if not (whole or p.cpu == true) then return nil end
+		local level = p.level or s.opts.computer or autothrow.tune.level
+		if not best or BOT_RANK[level] > BOT_RANK[best] then best = level end
+	end
+	return best
+end
+
+-- (4.0.5) What every seat of a mode's game of turns says, whatever its hook does, so that a
+-- service pays any mode the same way. A race's hook gives the same four (docs/notes/races.md).
+local function common(s, g, side, x)
+	x.result = g.winner == nil and "tied" or g.winner == side and "won" or "lost"
+	x.how, x.resigned = g.how, g.how == "resigned" and g.winner ~= side
+	x.vsBot = botsOnly(s, side == "A" and "B" or "A")
+	return x
+end
+
 -- A finished game of a mode, played again from a replay's inputs (4.0.0; docs/MODES.md):
 -- { ok, variant, game?, rev, scene, winner, how, seats = { A, B } }, each seat what the mode's
 -- `facts` hook says of it, for its chips and badges, or `ok` false with `why` (or, with
@@ -305,7 +326,10 @@ function badgefacts.ofMode(d)
 	local seats = json.object {}
 	-- a game's seats are its sides; a race's are all its lanes (it says which)
 	local sides = s.factSides and s:factSides() or { "A", "B" }
-	for _, side in ipairs(sides) do seats[side] = hook and json.object(hook(s, side) or {}) or json.object {} end
+	for _, side in ipairs(sides) do
+		local x = hook and hook(s, side) or {}
+		seats[side] = json.object(g and common(s, g, side, x) or x)
+	end
 	local res = g or s.race
 	return { ok = true, variant = def.id, game = s.opts.game, rev = s.opts.variantRev, scene = s.opts.scene,
 		winner = res.winner, how = res.how, seats = seats, stamped = stamped }

@@ -63,7 +63,9 @@
 --   view(s)               what need().variant shows (id, rev and name are added)
 --   over(s)               { winner, how, title, lines } in place of a game file
 --   facts(s, side)        what a finished game says of a seat, a flat table for its chips and
---                         badges (the API's `modeFacts`), or nil before the end
+--                         badges (the API's `modeFacts`), or nil before the end. For a game of
+--                         turns `modeFacts` adds result, how, resigned and vsBot; a race's
+--                         gives them itself
 --
 -- State is one plain table, g.variant = { id, rev, ... }: numbers, texts in `words`, booleans,
 -- lists without holes and tables with text keys (core/save.plain). `g.variant.wait`, "A" or
