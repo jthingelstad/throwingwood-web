@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.57",
+    "date": "2026-12-22",
+    "engine": "3.3.3",
+    "notes": [
+      "Every badge has a new picture. What earns each one, and the badges you have, stay the same."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.56",
     "date": "2026-12-22",
     "engine": "3.3.3",
