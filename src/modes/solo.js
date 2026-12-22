@@ -59,7 +59,7 @@ export function gamesCard(mod, offered, { choose, home, store }) {
       const now = modeLevel({ id: key, home: mod.home }, store);
       const chips = SOLO_WORDS.levels.map(([id, word]) =>
         h(
-          "button.games-level",
+          "button.mode-games-level",
           {
             type: "button",
             "aria-pressed": String(id === now),
@@ -74,31 +74,31 @@ export function gamesCard(mod, offered, { choose, home, store }) {
         ),
       );
       levelRow = h(
-        "div.games-levels",
+        "div.mode-games-levels",
         { role: "group", "aria-label": SOLO_WORDS.against },
-        h("span.games-against", SOLO_WORDS.against),
+        h("span.mode-games-against", SOLO_WORDS.against),
         ...chips,
       );
     }
     return h(
-      "div.games-row",
+      "div.mode-games-row",
       { "data-game": g.id },
       button(g.name, () => choose(g.id), i === 0 ? "go" : "", {
         "data-test": `game-${g.id}`,
         ...(i === 0 ? { "data-default": true } : {}),
       }),
-      lines[g.id] ? h("p.games-line", lines[g.id]) : null,
+      lines[g.id] ? h("p.mode-games-line", lines[g.id]) : null,
       levelRow,
     );
   });
   return h(
-    "div.card.games-card",
+    "div.card.mode-games-card",
     { "data-test": "mode-pick", role: "dialog", "aria-label": SOLO_WORDS.pick },
     h("p.kicker", mod.name),
     h("h2.display", SOLO_WORDS.pick),
     ...rows,
     h(
-      "div.games-foot",
+      "div.mode-games-foot",
       button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
     ),
   );
@@ -229,7 +229,7 @@ export async function startModeSolo({
           home,
         }),
         null,
-        { scrim: "games-scrim" },
+        { scrim: "mode-games-scrim" },
       );
     });
   const fresh = async () => {
