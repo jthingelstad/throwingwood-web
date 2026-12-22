@@ -10,12 +10,7 @@
 //
 // The match's row (mode-games.mjs) keeps what it paid, in the same write as the balance,
 // so a match is paid once and `account/chips`, which the apps read, never names one.
-import {
-  DEFAULT_ZONE,
-  chipsWrite,
-  matchChips,
-  nextMidnight,
-} from "./chips.mjs";
+import { DEFAULT_ZONE, chipsWrite, dayEnds, matchChips } from "./chips.mjs";
 import { paidMark } from "./game-id.mjs";
 import { closed, openGate } from "./social-writes.mjs";
 import RULES from "./mode-chips.json" with { type: "json" };
@@ -102,7 +97,8 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
             sk: dayKey(row.variant),
             streak: got.streak,
             n: today.n + (paid ? 1 : 0),
-            ends: today.ends ?? nextMidnight(at, had?.tz ?? DEFAULT_ZONE),
+            ends:
+              today.ends ?? dayEnds(at, had?.tz ?? DEFAULT_ZONE, mode?.ends),
             rev: (mode?.rev ?? 0) + 1,
           },
           ...(mode ? { equals: { rev: mode.rev } } : { absent: true }),

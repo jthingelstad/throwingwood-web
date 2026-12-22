@@ -4,6 +4,7 @@
 // since chips began pays once; nothing from before `start`; a zone changed mid-day keeps
 // the day's end. On the accounts table in memory and over DynamoDB on a fake. The
 // engine's jobs are a fake here.
+import { createModeChips } from "../../backend/api/mode-chips.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -18,6 +19,7 @@ import {
   chipsFields,
   whoResigned,
   matchChips,
+  dayEnds,
   nextMidnight,
   zoneOf,
   ledgerMatch,
@@ -559,11 +561,103 @@ test("a zone said mid-day keeps the day's end; the next day is the new zone's", 
   let mine = await s.chips.mine(ID);
   assert.equal(mine.zone, "Asia/Tokyo");
   assert.equal(mine.today.until, until);
-  // after the Central day ends, the next day ends at Tokyo's midnight
-  s.setTime(until + 1000);
-  await s.play({ knocked: 5 });
-  mine = await s.chips.mine(ID);
-  assert.equal(mine.today.until, Date.UTC(2026, 11, 15, 15, 0, 0));
+  // after the Central day ends the days move to Tokyo's midnight (15:00 UTC), each one 20
+  // hours or more after the last: 11 AM there, 7 AM, 3 AM, then midnight
+  const hour = 3600 * 1000;
+  let last = until;
+  for (const hours of [20, 40, 60, 81, 105]) {
+    s.setTime(last + 1000);
+    await s.play({ knocked: 5 });
+    mine = await s.chips.mine(ID);
+    assert.equal(mine.today.paid, 1);
+    assert.equal(mine.today.until, until + hours * hour);
+    last = mine.today.until;
+  }
+});
+
+test("a day ends at midnight, 20 hours or more after the day before it", () => {
+  const at = Date.UTC(2026, 11, 15, 6, 30, 0);
+  const midnight = Date.UTC(2026, 11, 16, 6, 0, 0);
+  const hour = 3600 * 1000;
+  const zone = "America/Chicago";
+  // the first day, the day after another, and one after a week away
+  for (const last of [undefined, null, at - hour / 2, at - 170 * hour])
+    assert.equal(dayEnds(at, zone, last), midnight);
+  // the night clocks go forward: 23 hours, and still midnight
+  const spring = Date.UTC(2027, 2, 14, 6, 0, 0);
+  assert.equal(dayEnds(spring + 1, zone, spring), spring + 23 * hour);
+  // a zone whose midnight is near
+  assert.equal(dayEnds(at, "Asia/Tokyo", at), at + 20 * hour);
+});
+
+test("someone who flies has the five of each of their own days", async () => {
+  // Chicago to Tokyo on the 15th (and there at once), playing at eight each evening where they are
+  const s = setup();
+  const evening = (day, offset) => Date.UTC(2026, 11, day, 20 - offset);
+  const days = [
+    [evening(14, -6), "America/Chicago"],
+    [evening(15, 9), "Asia/Tokyo"],
+    [evening(16, 9), "Asia/Tokyo"],
+    [evening(17, 9), "Asia/Tokyo"],
+    [evening(18, 9), "Asia/Tokyo"],
+    // and home again
+    [evening(19, -6), "America/Chicago"],
+    [evening(20, -6), "America/Chicago"],
+  ];
+  for (const [at, zone] of days) {
+    s.setTime(at);
+    await s.chips.noteZone(ID, zone);
+    for (let i = 1; i <= RULES.perDay; i++) {
+      await s.play({ knocked: 5 });
+      assert.equal((await s.chips.mine(ID)).today.paid, i, `${zone} ${at}`);
+    }
+  }
+});
+
+test("a game mode's day is 20 hours or more after its last one too", async () => {
+  const s = setup();
+  const modes = createModeChips({ store: s.store, now: s.now });
+  const until = async () => (await modes.mine(ID, "power")).today.until;
+  let n = 0;
+  const pay = async () => {
+    const row = {
+      pk: `acct#${ID}`,
+      sk: `mode-game#power#${++n}`,
+      variant: "power",
+      over: true,
+      actions: 40,
+    };
+    await s.store.put(row);
+    const facts = { result: "won" };
+    assert.equal(await modes.pay(ID, row, { facts, rev: 1 }), true);
+    return until();
+  };
+  const first = await pay();
+  await s.chips.noteZone(ID, "Asia/Tokyo");
+  s.setTime(first + 1000);
+  assert.equal(await until(), null);
+  assert.equal(await pay(), first + 20 * 3600 * 1000);
+});
+
+test("a day's five come once in 20 hours, whatever zones are said", async () => {
+  const s = setup();
+  const hour = 3600 * 1000;
+  const zones = Array.from({ length: 24 }, (_, i) =>
+    i < 12 ? `Etc/GMT+${i}` : `Etc/GMT-${i - 11}`,
+  );
+  const ends = new Set();
+  const from = s.now();
+  for (let h = 0; h < 60; h++) {
+    s.setTime(from + h * hour);
+    // the zone whose midnight comes next
+    const [zone] = zones.toSorted(
+      (x, y) => nextMidnight(s.now(), x) - nextMidnight(s.now(), y),
+    );
+    await s.chips.noteZone(ID, zone);
+    await s.play({ knocked: 5 });
+    ends.add((await s.chips.mine(ID)).today.until);
+  }
+  assert.ok(ends.size <= 4, `${ends.size} days in 60 hours`);
 });
 
 test("a zone another instance wrote is said back, not taken as stored", async () => {
