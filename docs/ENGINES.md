@@ -143,7 +143,7 @@ byte for byte, never edited by hand. The supported set is written in that one fi
 Each engine release from kubb-engine 3.3.1 lists its calls in `engine.json` (`calls`,
 each with `since`). `node tools/engine-calls.mjs` reads every engine call the web makes
 from `src/` and checks it against each carried engine's list; `tests/engine/calls.test.mjs`
-does the same in `check` (the newest engine, 3.3.2, must have a list). A call the web makes only after
+does the same in `check` (the newest engine, 3.3.3, must have a list). A call the web makes only after
 `engine.has("name")` may be missing from an older engine. An engine whose `engine.json`
 has no `calls` (3.2.1, today's older one) is skipped by name in the test's output.
 
