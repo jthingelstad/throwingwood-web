@@ -18,11 +18,15 @@ export const VERDICT = {
   paidAll: "Everyone is paid for playing.",
 };
 
+// Whether a race was between people: only one of those is ever found too close.
+export const amongPeople = (view) =>
+  Object.values(view?.lanes ?? {}).filter((l) => !l.cpu).length > 1;
+
 // Whether a race that is over could be found too close: two people or more in it, and in
 // King Race both kings down; in the second game, nobody left in.
 export function mayBeTooClose(view) {
   const lanes = Object.values(view?.lanes ?? {});
-  if (lanes.filter((l) => !l.cpu).length < 2) return false;
+  if (!amongPeople(view)) return false;
   return view.many
     ? lanes.every((l) => l.out)
     : lanes.every((l) => l.time != null);
@@ -42,6 +46,18 @@ export function tooCloseHead(view, row, side) {
       ...(row?.chips > 0 ? [VERDICT.paid[n] ?? VERDICT.paidAll] : []),
     ].join(" "),
   };
+}
+
+// Your time as this browser's best, once the race is known to stand: `keep()` at once for a
+// race against the computer; between people when its row says somebody won, and it is asked
+// for after the card has gone. No row, or one too close to call: not kept.
+export function whenItStands(view, paid, keep) {
+  if (!amongPeople(view)) return keep();
+  if (!paid?.row) return; // (somebody only watching: not their time)
+  paid.stay = true;
+  paid.row.then((row) => {
+    if (row && row.how !== TOO_CLOSE) keep();
+  });
 }
 
 // The end card's state as it is known: say("held") now where it could be too close, then
