@@ -451,6 +451,11 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
       }
       return games;
     },
+    // The modes' badges with this account's counts (API.md "Mode badges"):
+    // { groups, badges, levels }, for an account that has a mode; 403 for any other
+    modeBadges() {
+      return call("account/badges", { query: { variant: "any" } });
+    },
     // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
     // as its owner reads it
     async setScene(code, scene) {

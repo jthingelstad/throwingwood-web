@@ -23,6 +23,7 @@
     "dev": "node tools/dev.mjs",
     "images": "node tools/render-images.mjs",
     "art": "node tools/render-art.mjs",
+    "art:modes": "node tools/render-mode-art.mjs",
     "api:bundle": "node tools/api-bundle.mjs",
     "api:latency": "node tools/api-latency.mjs",
     "pages:bundle": "node tools/pages-bundle.mjs",

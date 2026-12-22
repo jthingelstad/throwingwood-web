@@ -1,0 +1,786 @@
+{
+  "engine": "3.3.2",
+  "sizes": [64, 128, 256, 512],
+  "badges": [
+    {
+      "id": "baseballPlayed-beginner",
+      "drawing": "2d9b6d98a0feeb84c28981aaf2c252ae7ffd2e91ba4b7d3143ba56e3077f4128",
+      "files": {
+        "64": "9ca03bf468a259087dffd975cfd87ad65954ede0ac35a96c0edddb44a02228a4",
+        "128": "e8b927bd7f3db4d30cc4561d02793c1bec0a45bdfc55bac36b2cf0d316a1db5f",
+        "256": "bc0d7de0f43e71099b87d38ec91f98742d68676b0f86a0d20f9fe44b03223a31",
+        "512": "d6e2dff6604524e8f85f5871591e4be54898bffe15d72bf78456efc514860b9a"
+      }
+    },
+    {
+      "id": "baseballPlayed-club",
+      "drawing": "afb86657d793b2131cba7584d867118be0374483a34be047be15b5b0948b0577",
+      "files": {
+        "64": "bdc59146a735b2560f102781846476a28cf6d1acefc043e970aac66c3d5ee936",
+        "128": "44c8a305a1f40ff02fecccf9fc3c848156ad90e699eb4b13e20332032362b8ba",
+        "256": "e9be4f02fed655f546e0026833f399f012b03774dad98ef88a045a3454b96371",
+        "512": "677f29195b32a1cd4a229a9ccb6517c1407df4de4a670d261e505aeb23d49043"
+      }
+    },
+    {
+      "id": "baseballPlayed-pro",
+      "drawing": "7515e174e6be47ef943605d1e868615ef3e1d204ff602829a9a5856ccec2b936",
+      "files": {
+        "64": "ee6db088524d8b54d53e87f5fe2cc5d1e7f2000d872af938e8f16c13ecc8ad98",
+        "128": "5f56f78705604b0368fcfa3c3b87ebdebf50b0b7bbcb08b3d3f6f50372b19907",
+        "256": "638b76d011462b75ae5214c67abe2eda69c3323329e4fd94c85442b03e88c29a",
+        "512": "41f4b5a49ce305c5d4bec199eb040ea5ea217d70db15064968ec5ae326b10605"
+      }
+    },
+    {
+      "id": "baseballWon-beginner",
+      "drawing": "ca3590c47d6cc77b2fea4a22bc91c732a03d0374c68786e73f4763af6c139067",
+      "files": {
+        "64": "b1327199f93f22b3885fbc89e2b89b14ffa62e5792c13d5f3df5dbe39fbcd327",
+        "128": "172682278390f22beb02ad61ae05e9feecccc75648aa37bdec19a1aeb236faa7",
+        "256": "4a9b76d3353b1321f1c14095d6f75d56d3ca90bfc4d68f538d2bb457b64aa97a",
+        "512": "ec3217ff62bd42b1c998459271d3159a7dafa099041871fef0dc37e0ec247ec9"
+      }
+    },
+    {
+      "id": "baseballWon-club",
+      "drawing": "f5602395c22687d645c5934461c37a5b3a152b545d2db5e7f1d06081112561d0",
+      "files": {
+        "64": "2f4d1f5a347a372157bea52c5d0ad4b5a58043961aabd8779d81891531505b7a",
+        "128": "6be0a6b5c4c80ee79ab2e3aabbab736ed973077e974d9a60a58636f35a535971",
+        "256": "b9ee2335f9458edc463e6ecc77fb1734189a371acd4679794f60cf16a6d2341e",
+        "512": "79080dd1a87a89efa0b18f5ce2354810e83badaad8820bf2899486963a873e4e"
+      }
+    },
+    {
+      "id": "baseballWon-pro",
+      "drawing": "479c247dc71ec54c13d5fb6ae87238aa59b7ef708949d63054b972cf9dbe9d73",
+      "files": {
+        "64": "9df0dd3bf0e46e05555a96e77b126de6f9ae2df24e06d081ef4d70c7855d20cb",
+        "128": "3a16bc8f21eef0a4cf3acc20662a7c7c98e860f4454ea4c34c5b67c7da3062ff",
+        "256": "50148244d4eac75558ee883f34c12b9d63eeb6bdcad9b1e77bcf29f9644e447a",
+        "512": "108723892e1e83163e73b3bcdb584cb7f8c9b9bc435a98000b562bb978d76154"
+      }
+    },
+    {
+      "id": "bigInning-beginner",
+      "drawing": "2eccc509ae3db747773259755f1787e9e75fdd2cf8b13a94ba2dad3e42707143",
+      "files": {
+        "64": "f4afef8a11f032009b51d4300a73b2ae664f22113970f376d0f9d6e8488048ff",
+        "128": "28c3e52f5d1c5c36b2e1b73b89f376541f0441ad2db6cf755dd34e66ce3e25d6",
+        "256": "72036c94b519dde8b381474fd27a2e61952d668d48533cb19459bdabf3e6511b",
+        "512": "8336a278093a3dd95e6b7b8dbb677c1a95a606525df764125ef818c6275e03a8"
+      }
+    },
+    {
+      "id": "bigInning-club",
+      "drawing": "13a6afe31d7e6d5dff02490d5704b53f9b82d306575b1847e4c68b7a7616fc1e",
+      "files": {
+        "64": "2dedd15c7a57214ed872e56a11ba5cc4f512f7a84d19fe3eaa87b2b2ecb624af",
+        "128": "2fb6851ae0d37660b24324f48b3a11d8a7f400a790521b491ede2a4f5e7d4bf1",
+        "256": "d68014ddfe248279804a98feef2eb48c662df3feb3c999984af7471b154db8cf",
+        "512": "e4cd9bc54a0c70974d035c57dcb48faffbd479100a2445a6396084c614380206"
+      }
+    },
+    {
+      "id": "bigInning-pro",
+      "drawing": "7de1c8d3aa6fcae074dab78c686d692a94e2d774e1932eef78505fa3d461d0cc",
+      "files": {
+        "64": "2545677093cf34d18da42f579f4b51dd306cdc0efe932ff24f1f0f869b86e671",
+        "128": "7afba7228c3ca3fc382359f95a624443bd92b612ca7bca917d9ad0a2b4f6f37b",
+        "256": "f0beaad313d36181acb13763bf768d5fb9ad98af24ebbd5c2bf062436e3e7dbe",
+        "512": "d85c30f80bf995e7fa8e0f657604a5222f0c760a1f6537df68db8bdfbc1aa703"
+      }
+    },
+    {
+      "id": "walkOff-beginner",
+      "drawing": "e595816c767d3ea70bfef614fc3bf6179ed2a35fce8b37939b9644e3e9afc05d",
+      "files": {
+        "64": "5a68a9fc27ceefc8bca839f892d515e83777b57b8cdaaaeb6a4e33d0087701c4",
+        "128": "def89275b155dad6343a55a0d1e11ff3db38f2a65f9bbf9c1654ba1e0258bd21",
+        "256": "f255948d7488a610db5f2dbc690a58da49d14a3f6669633f4ce5b7743d235b29",
+        "512": "dca137f3fce7bf64a429ef76412c9df671fb173a452fe29c536d139c5aaa1766"
+      }
+    },
+    {
+      "id": "walkOff-club",
+      "drawing": "b959a7ec601648d5be75d8fc9c92d6d79e94d1d24fb9f0d7c4a5fb5ea5d92a83",
+      "files": {
+        "64": "50c12b3caffb3ecbd1d919db43b7c94d3b39107857ea38b190f8f82645ecf7e2",
+        "128": "813967a5639e9f2e45cb6d7b62d9b38beb77c485f02be2893011015ca449f283",
+        "256": "75cd7316d1052051c7b8f7baf235d0fa89ebe4bfe3bbce759ffcb98064311d72",
+        "512": "d5b479e67efdab02b328ea0f5056113d48d251e25ad5509437378037b73ed54c"
+      }
+    },
+    {
+      "id": "walkOff-pro",
+      "drawing": "d585a411630a5b5fce0c104859cb9e85e65761271155eca2a31420be11cd4d80",
+      "files": {
+        "64": "0840ddcf91927224b937b30a689fe9fe6daabac4908bc44b070013d4060e0b43",
+        "128": "2679f34f2efe86f9064685993bc6c0a5def9eecdefac287dec68c33f0b19b219",
+        "256": "f6d930cf032f464752ef9d9bde81d4efddb9ac705724f3cbc3cb098bda2d9e3d",
+        "512": "17282a1daacfa8ed9d753ceecf224ad7046c3a365b279aa36b2e865da7ee3fce"
+      }
+    },
+    {
+      "id": "shutout-beginner",
+      "drawing": "02ae8258ccee86cef9e859ba27e92ce5d70fb7fa20d4a0f2c8335ef47ce12d6a",
+      "files": {
+        "64": "c994a4a7121113ce6af5d683960e7177b6e667265b93ab3d5d8beb1f89988ae8",
+        "128": "db0aa0861de099b0a215955ac22958f670fca4730498bf294b93b51cc0235763",
+        "256": "6b0e11f9012fad1b277649b64c00d7060d8c1c806d5b6741821ccb01a0238324",
+        "512": "0efa1c3105f89aca97053a95508052edf69cd739009968edfb14584da3295b9b"
+      }
+    },
+    {
+      "id": "shutout-club",
+      "drawing": "7a331aa6d8080340b10b989ff3ba428f8a6129ce768cc679c562feb9c2b0ff94",
+      "files": {
+        "64": "f88e38ff70f5f7c2618727f18ddaf9175e4491a2d118d65e907d51c47147be8a",
+        "128": "59ee789718de9a0f173686a9a0f5b9a5fd74986452636bba33dd425edede54c0",
+        "256": "4de22b1f30d1253751fef23498c3f4e91ffc57aae68ad2cd651cacca8b3f4492",
+        "512": "2fb64af66c6e72fcbac201dd719bf5fd615f0b0abad97862aa20ded412f96d61"
+      }
+    },
+    {
+      "id": "shutout-pro",
+      "drawing": "9b542420fd7a9b070e6ecd90416cb6dd4c36731ea0369f5fa3890818b60ddef8",
+      "files": {
+        "64": "b52f3fe9219758fe0f2d220ea937bc46a2cf746eb9af337f0f081256862eba99",
+        "128": "ab90d75940ffe57cdeb18f011621662d8ec65dad3e32b3240f074ac42b334070",
+        "256": "449ffce79653acca85ba1a2cbff5e321811f9fd7524fb4e2791ff0bfdadbe33d",
+        "512": "b09be5c8f818bb2f97782d3627e262db165c4c543c634bc45d38bdd129d7d4a6"
+      }
+    },
+    {
+      "id": "rally-beginner",
+      "drawing": "d2c7c8675d4cb91574339af00af2cdca8a449a88e795bb40f1f7cca72b298164",
+      "files": {
+        "64": "683669c39edd1b83a30dd18253fa3a72dc9f2dbe9d0bf3e562cda77d864b2f15",
+        "128": "822f65aeb525352813c958f5e0491d8a2896367c716ae7a1ae17771ffc141674",
+        "256": "80b54f30c7f5de2f8fd3bcecfa0317ef3cb409065ffd4e79570a6b585ae7bc3f",
+        "512": "5d79da174a94d60d8102dde4a89144c9958070c5c57f82890c24a0b01b12d607"
+      }
+    },
+    {
+      "id": "rally-club",
+      "drawing": "95c52047ae1ec376506a5f23dcfaffc5a75419057e8942d52b3bfd86060f7ab6",
+      "files": {
+        "64": "4f7abd3ac6af83ae9b651a83eaee78be18fc98e18fd09b24d9efcbed2215830c",
+        "128": "b54e9c0c98fb922571aee045b7a81d3818666a6d365490ad62a59c51c490415d",
+        "256": "c23c575e76a01ad7404740e740ad24bdbd4f1665df3ff704eeca9e9c86401587",
+        "512": "b21a553af35daa609245f193cfe1525652d70ad6495dc99b2dbb9ef9733305f6"
+      }
+    },
+    {
+      "id": "rally-pro",
+      "drawing": "eb18e6b7a452bce0b412f29dc9b62916a3a95fd04e7b33d8de88fc09e61e498d",
+      "files": {
+        "64": "9f26cffc23b4f95dde0043e5ea134e43bdb1cbfabc85b68fec2cf05984e08fad",
+        "128": "380a5522ad6dfee07173221d146950c82d38dffcbe8a15195c918388f736a79b",
+        "256": "58b99f614fc05d5c6688d4544924a5406aa0cb9938e8ecccfee3c829a8373f4a",
+        "512": "a5eb9d46cb36349a48e7518a385e7b0c0107c9dddef56ba1c940369ba7a4fc04"
+      }
+    },
+    {
+      "id": "powerPlayed-beginner",
+      "drawing": "a9e622feab758e93d258099187bc27b966401100ee53e3391d0f616a3d46ff1b",
+      "files": {
+        "64": "3f3e999a0a38608bc3e02fca8c4f4a594efb3aaa375d52485deae00bc6f01246",
+        "128": "f87859e66bac1241d4723bd3f7854e22bc3a1aac57b43326a64e0cd42f1ed90f",
+        "256": "3a54e1c38ca09f2689d7ddc54da0b095b4019c3b45a41f1c05550e6638ddbd7d",
+        "512": "d41e7888d62fc19dbf0476cc24eed72395c1152fa146945e7fe719f636ad816e"
+      }
+    },
+    {
+      "id": "powerPlayed-club",
+      "drawing": "c2ab72a7225476656cbd5a2d4a4796bf3159e1d1557d49e1a8331698a5eabd10",
+      "files": {
+        "64": "ef0906f805c3f3a33b2531b0ff1dba67ab605d2142cbe900eab5bf9a03fceafa",
+        "128": "2680578091be44953ae24046817260a82c35fcf7d841ffae346b7f9523ed1d47",
+        "256": "94b9b9d0a72714d44e290585fb83d6fc9091af600ff93b6669a752b58877b8dc",
+        "512": "71fae26b064763d51a402a3230a07ee8bf1fa0fc4c192bb93401c11bfde02bdd"
+      }
+    },
+    {
+      "id": "powerPlayed-pro",
+      "drawing": "76285cbda8be944b30f0df32ca2ef29857da350f585b331d0eb85d09df4c3dbb",
+      "files": {
+        "64": "c17351c442bd30ae935a92f358ffeefc97ce738ae4cd481b4dc34715a8de6eab",
+        "128": "2b6c24801cec7150d23f1b96abe2ebdbf87f356b376701b5b5a053a6eaec2429",
+        "256": "fa47609c2a91893ce8ecc567a0b187b5bf5a8a9a0ab021338a5c8434fffbf7af",
+        "512": "92aeda7beafc4fd620cf43d54f6bfa274d985a516a21fdd2a70430f61d7ae431"
+      }
+    },
+    {
+      "id": "powerWon-beginner",
+      "drawing": "bee20942af2e9a98b02ac07ef317ed3089fe100e154f6e7b55543de6ef0c7686",
+      "files": {
+        "64": "bf5da962588984b5232da0934095fe23ad2b559c7f20e2374964e4a2d5216fb6",
+        "128": "9856e2cac9f9777690280c9273f8254cc5227c1f3ce9805e63f37b28ed454591",
+        "256": "52d155e271b608ec48352b032eba4af295e320444c24537a2c2a0d2d4ed0dc6c",
+        "512": "98080bddc766725f6d003b5f51c73c633b26b531e238609d00e88b8cef56df03"
+      }
+    },
+    {
+      "id": "powerWon-club",
+      "drawing": "9a6251b9bc96b6303c61f91496a2a5c4494d51b815124734b17f059a010b6456",
+      "files": {
+        "64": "b230a6007ac004f551358e7fd806a53412a33625dcbe96b674a6e7d8c9159c7a",
+        "128": "e97bef75e5b3552a32aef563105e1f6d24013135737c072172e6dc04a1c7b254",
+        "256": "d2fcd811208537077c273a464226054b5522b8c8818b6a9e618b3b69dd434d24",
+        "512": "1ca79a3734d7e7935a5a5f8c5de4809c1380c505ea977ccb7e0896eb8d63a089"
+      }
+    },
+    {
+      "id": "powerWon-pro",
+      "drawing": "783a6a001f26c70476e4cb5cee7253b1a3f4736ad9afa1740dac8a30deb23be5",
+      "files": {
+        "64": "a7ae8a3cd350d00df1e72e94ac03f8fd746ded1ee3527b472de703ffdd753219",
+        "128": "c76b898c29dcb4a201caf76b93d8701459cd166a59e51b16281518d336a1333f",
+        "256": "e631120b74a599208043c38fdb9088848302f2cdc34b8c0ef7a4c1da7f08ba6f",
+        "512": "4259a3d3b65125c62b366fe986d208a91fc1d5174033281ef751e6a25142e274"
+      }
+    },
+    {
+      "id": "fullArsenal-beginner",
+      "drawing": "2a321e39e4699912cd83f6cc8936e5aa819a8ebf5049a6bc6faef0f455d1adc2",
+      "files": {
+        "64": "44b8d48bf93f728c11c937b297e1489ec553279f03389d2bfa7b92ae85301e2e",
+        "128": "1382bdd6bbe21b8fd5ae56d8f51bc6ced8b528f4e046fae32de47d3d1da48cef",
+        "256": "c5cc763cc605ce895f3c699276e44397f78a294da3a5b566972fafd2bd0a74d3",
+        "512": "f11be049b09b56b7a3ba92028a8332c26c8eff1d31c029df91057d81bc596fad"
+      }
+    },
+    {
+      "id": "fullArsenal-club",
+      "drawing": "2ee9d42f9e2748420846f1b4688e3fc673c62a7d13a2441a3d6ac1b9a8551ae0",
+      "files": {
+        "64": "a513f8693b9b532f349102c6335398a18f5b6fcb3e97f15f89341c8093247c2e",
+        "128": "44c1dcef0c0e20afe631fbd242c52f1c7f43a789dee658adf191c92fd1b6a6cb",
+        "256": "1027131f81ba7365ef9deb56a0a9b13e7e336940f344eadab6141d7d950b5f70",
+        "512": "50695b231bb32ff7afdb2f09dbd3792047e80b133e565e212cd4a80e0ce698b7"
+      }
+    },
+    {
+      "id": "fullArsenal-pro",
+      "drawing": "ba336c40c18c5a1ba05c3b971ce7642f31c65a48ad54ed33d7052c068eab5df9",
+      "files": {
+        "64": "1470f645c884b30e4bfdb9d03c991f8585e0f9ba663dbf7f199bbe2fea89975d",
+        "128": "978fb917146d9461074ff922c89c386c988dbac05b8dba7acb65b9cabc82ebc6",
+        "256": "7d576330088646eb051b0d2f26f7bafafd99fc47355dc7ae018dcb1a307c019c",
+        "512": "70cf757083547b6d09120f0f10e0241ceb2823a8230ef8a797b5610572d416c9"
+      }
+    },
+    {
+      "id": "boom-beginner",
+      "drawing": "c9c133d07b4740e3dc835adf237efed09e43c3216df0d32cd21dbab12a8c5351",
+      "files": {
+        "64": "4ec13ca03b8a78e5d252862b343ce79cf5fe884c73ef451fe7cc9660ec7c9977",
+        "128": "cbfab83bc51690e00165aafacd3a144b5dae414fd5fc39e7dd30eda13231c067",
+        "256": "53b0d846c5302dd364fc773b1120f9d81c893fda1bb4cb1ac759761ddfdcd402",
+        "512": "91d938f14ec9a819fe3f88ea953e5b42e3b368d55fb5aa2d79b5aaba4579ce51"
+      }
+    },
+    {
+      "id": "boom-club",
+      "drawing": "505ad53e74dfe7a71a54cb840c0d4456cc85c1a0ab5ddbd3d45673527754a98f",
+      "files": {
+        "64": "3a35cf68893597bf8a2ca2fdbff1be18e387a3f3decc3247e471af87dde1c060",
+        "128": "a2adcb8aca033e3d873c8e3324057ca364b9dc0509d1e5fbd141441fbe02cdab",
+        "256": "2e5cf83ec0a248b7f5ea9efbce821feece9631c92015e88fdac004b41e723217",
+        "512": "d6d422be7ad33e93c10756dd4ef29cf17fee1972312f4881709963b09c556d23"
+      }
+    },
+    {
+      "id": "boom-pro",
+      "drawing": "27c12c31fe2233332e4e52f6ce606c6bb6fdef24243db8e02291b859e30a5709",
+      "files": {
+        "64": "eae93da48348177a3ddf57994056379639c45c638ad5d97cda3c609b90d29b37",
+        "128": "0ae1af04bae1b087a6d317bd43c986853d886c4bdd1ef419bca4538c79a9c327",
+        "256": "fe63302e16814a3922d49b3973f0c19731790df7795de6e4bcd3c3bfcf9a1440",
+        "512": "5189fb27d2988d107e7bea9906b8224ab33417a5ee24103eaf4a2b1084a15650"
+      }
+    },
+    {
+      "id": "notToday-beginner",
+      "drawing": "099f3798d268e7f75118345e061c3b3622d1491ac82fb9706492edb483a1ca21",
+      "files": {
+        "64": "8b3d02a19754d9ee42a220ec118236e7fde3c931c0c1da6c416072e547210f1e",
+        "128": "5bd3d7040c430e380660013c3e4ea36c540c0c82d3e0fa57b23051a347bb33a6",
+        "256": "554a4e9d605a3fd7332c7a6218d3d3241711eb0bed6eed387e53f0ae1d7d9d4c",
+        "512": "ec970707ec35c4157cacb887517e26180083b4a818936311dc0663515d6f34c5"
+      }
+    },
+    {
+      "id": "notToday-club",
+      "drawing": "739e903a0d6a82c5b2ea5c7298789896d1129161baf2a3773ad446fc14bea6ef",
+      "files": {
+        "64": "2f8ea8336fe1d17c9cb63ef753d028a6ada0e6e98d44f932d2f7e129c83c70b8",
+        "128": "1d284a45def3e68238d0b2b204ce812072942a0f31544e5df5f710a0fb30c659",
+        "256": "d701d2866ed937c89f6272e18a3f58ae24d759e8b5a1ebab784221a7ecc311b9",
+        "512": "f58b6dea9b6fdb9f11d0a26bd79c2858b3b2c22907156b16bce0c5198ec9715d"
+      }
+    },
+    {
+      "id": "notToday-pro",
+      "drawing": "fb09eaecfe418218035210f104a2f05bab4f211d7a491b8c1c777a0203ea9c73",
+      "files": {
+        "64": "56aa77a210839290cbb168c741a1c21165e7db04b882a0f464d897f4049d42cd",
+        "128": "b18e2828f6f048282eadeaf7cd74589c6fd687e5099e4f8fbf3ab19bb611a077",
+        "256": "637e285070a53d1508560162777828ba6162a4c81721953d4d99596f09b4e7de",
+        "512": "bd2055a0b8cd060a20f6eb2716e641045d0aa2f5b4dc8b9ea59598f494d8a838"
+      }
+    },
+    {
+      "id": "bareHands-beginner",
+      "drawing": "c14b50466df12a3ab5181e9e37f4cdf613f6736c9503fe856246cd9eb7b60ec3",
+      "files": {
+        "64": "5c5b1f77d84743feea4140821f67d88786f0654984053fc21ab3b6f53d3c3d9b",
+        "128": "bb5319f5cefb5e86e0865ae9640b23c924e3aa4eb4f5c52b258004b36e4225f1",
+        "256": "8abb17d9ac66ed92ea475f434fb0e4d36d7361a40b8623d6ad1b417ac852fd2e",
+        "512": "a7abd4b6670855a5c82b7ad3391626757ee1915c6b06a992f82629f9543f3019"
+      }
+    },
+    {
+      "id": "bareHands-club",
+      "drawing": "c70d758de1f051f8817ce0372ee390117b0d5d42c376cb07a34e327e455f76a1",
+      "files": {
+        "64": "693ead897ae48dfcf400bea0c4780d06d9d75862be9484bc67fb757bdde6800d",
+        "128": "b0b34b156e0d0bec30f3358e48d1458a90534a6c6c1d0c7275d3f6b045808b81",
+        "256": "b10a963dcd0cfe6caba3cde38f8c9f9ffae9b40299de73873a4eb03d499e2641",
+        "512": "33359f2bc8af93c107bfeda2ed56c3d04ee923bcc60bedea0ea55923425e756c"
+      }
+    },
+    {
+      "id": "bareHands-pro",
+      "drawing": "58b1c75d1b33ffb0fed0c165078b8e46ea0ef85354f3607c791822dddee52ab5",
+      "files": {
+        "64": "a85b691f8a66809aa54c9369e4344fbbe21fb892a040c452271b54ae06e7a72d",
+        "128": "f37d83e310095a6abef8745ed55e8f926dc07fcfdb7255dc0bf026e8a1b6661c",
+        "256": "4fe3f99a3ef83f2a1af6fc4f1782c5b6689daaa421fbe6815ffb9ab84d17f10f",
+        "512": "92d716393f7bb3ef75845bfa66637f4c9b99799fcd4e33382fa4d10f7ef50d53"
+      }
+    },
+    {
+      "id": "onYourMarks-beginner",
+      "drawing": "999a531b76eb98b9031e93b0504b77134b4a5d55dda1541698a71e53805d8b1b",
+      "files": {
+        "64": "e288bb401cb0bd2873db323fcd2c7ae5d3a38af90e97f1e37e42da8ecd27d14f",
+        "128": "fbeb8a9ca73a03efe96460c10c620e2f73ed432f27f56fbf407ecbc00053b7e3",
+        "256": "54e7d63050617cdaaa0a818b00a98dc8a47e619686ea93ccbc3b353439e159f7",
+        "512": "39c0dff95d8e64742e1c8e13ee9eb4b9386d9ab4f120484770a40fdb4658d927"
+      }
+    },
+    {
+      "id": "onYourMarks-club",
+      "drawing": "92ae84495746c5ebc8fd6214c5596c2adc1a1f25a7b5b7315ab88c02e8001234",
+      "files": {
+        "64": "96b97a3f742485c44de112df1591ee813c19c9cf0d28cf6bf64aa77b0102db20",
+        "128": "6adcf2f72e3dbcf12c362f78cbc32584c4f0eb797f1dff708cc21c0dc3afa5ae",
+        "256": "c6072f784e4643727c2489bfbffd5deb00ef67a9db9458ead5ecfebd17c69b0a",
+        "512": "98e3e664177a31ea794781ec26a2a7ca8f20ab25189499d8fae5b3767fdfc6fc"
+      }
+    },
+    {
+      "id": "onYourMarks-pro",
+      "drawing": "d1dfe19ab9ba6326cf9caf43f7be560041c7079460f46d5c682f80557136ae4f",
+      "files": {
+        "64": "430640404a64e2f0dc78cf0db060ed5f03ae6929a6bccf431cdbe8abaec1ef54",
+        "128": "6ec14608793c6a603b99a3f78aad2e8af5b5cebac326889fcf9e9e40c9dfe9ce",
+        "256": "19603ec204d36001f53377a67a9b59e7208deddf930b6d5d9b300a370e7ef1a3",
+        "512": "abba2308432ff4ee73d5c3eb2fdce2b2c02b04a0f246c558ea0311db9da32826"
+      }
+    },
+    {
+      "id": "firstToTheKing-beginner",
+      "drawing": "1ff616ecf7a57c6f87c1ca3703c715f6d914d355353e9752da267dccbbe8b165",
+      "files": {
+        "64": "5f5655f3a12cd3484dd3308949022377e02fd63f7699abe84273908c01ebedc7",
+        "128": "28e5cc969daa1ff97833428b886c25d1e6cb0bf4304a3d98a8faa1c2edb6b036",
+        "256": "383fbbb1bc1fffaa4b349b04f04acda4edb7d5d24fbd4bae51360b4c289c0eae",
+        "512": "38af8aa8fb424289d2d9c78eafcb67f8eb1206d2f8acd4256b66183fd5144210"
+      }
+    },
+    {
+      "id": "firstToTheKing-club",
+      "drawing": "6730a94307fa0694555e7218de3dec85d341b0b699451e6f00e5facbad9c93cb",
+      "files": {
+        "64": "bcb21e1c544fe563ec65f6ad0d6c2d8f1c0192430f572eb7a60d95c7f779e773",
+        "128": "38f8158f838cfc2a62ffd85b1d1660d0248fbe97b84863e51c3efcaf37bab70b",
+        "256": "19a9b98979a981e5c515de452d2d05d76ad89d73ed1d15b937188a4e4df08f17",
+        "512": "d172573864c8fdbdee4cdad3a6584d43542b5a1d73f5c18eb55dfe92443372a6"
+      }
+    },
+    {
+      "id": "firstToTheKing-pro",
+      "drawing": "e8dd63331c516a9af447452a342091752d9aba52750485f83fe138550a0ea1ff",
+      "files": {
+        "64": "b178ee4a274174e55c6e684c101cf9a4b76cd803ecc07257a0f0aff7dd9a38a3",
+        "128": "b56a7c4ad7d408cb763ab039dc195748e206de0c7707c8d7d8dd1f1fcc8e652a",
+        "256": "b48662562fe2f773e5698733651b6b1b822d14b4fe6dd179fc93c9b8a2c2abcf",
+        "512": "5ad70fd60ebe8921ae535ef18d0df62c24f0ff575abd76ef49721e29edc13686"
+      }
+    },
+    {
+      "id": "nothingWasted-beginner",
+      "drawing": "072e29e879fcce92d5c45232eaff177a806054a80c020cdd2bb85a5080fc08d5",
+      "files": {
+        "64": "5e92e090f48e06138742df40d65af21fd1d3e8e3b9ebf1054f7640d1758e7796",
+        "128": "0c1dbe928d00d14e98a1f66cd54e9f09ef075a7b90ca216a3a2ea25dbde104d7",
+        "256": "67996990fbc7e97592a0d057d7fef01f31d1082e72ae73e8c097a2b63180b151",
+        "512": "8f89724182e8b6a6a2163817cb8606ca91ef23a6a72d04e028f246ec0b51fe4b"
+      }
+    },
+    {
+      "id": "nothingWasted-club",
+      "drawing": "e60a184171f812a5324ef93a25458c9879f60231f2965badaab17366a98aa6d4",
+      "files": {
+        "64": "015fca8bb4029a9e5624c46f5565f2d0ffa0d886c0c22afe4fafbd60533dd942",
+        "128": "195bfbdf6db2ccade28835bfedece0d92d735b5ac017334bcb897cb824c28147",
+        "256": "80e65f93f08fef6bf6353514050adbda9556128ad8c6ec2277eb727f0ad3379d",
+        "512": "997f49dab4931f7d3819a9ed4ec5c328f6da3fa4481b468f40e2b056fda99d53"
+      }
+    },
+    {
+      "id": "nothingWasted-pro",
+      "drawing": "ab4a72262ba4451a07d720dd9895915a095d521f10e2cd9cfcc0747a2c023f56",
+      "files": {
+        "64": "aa8b4ea346c602e0b377e379d7db1443d976dfe0dcebddfd5f0cafa0ab72b983",
+        "128": "9556ebe53da30021e9eeb97d8e21a194e8ca7d468e775bb6441761404da7f1f0",
+        "256": "663954d51222ac0faa16cf1938dc79c495c0464f69be9b76958b37c1f57faf78",
+        "512": "305f6a2a5422b0141ad085a6dd8f11d860ba9d97e0795e7eb1033f62a8547172"
+      }
+    },
+    {
+      "id": "photoFinish-beginner",
+      "drawing": "88b60782b63445e0eadda7b3204370c86b590ef2d8e4ea5fa176d7a2b4f22e37",
+      "files": {
+        "64": "c4dd493af206f2c44eb831f8a299e140f95926ebfe2fc08d1213b2730368b842",
+        "128": "37d09a3ae3a8221e247a6026adc50bd4a5e156ce2388b0de968da2d5067a3429",
+        "256": "34437262dbd72212f9038121a17e810534ab2bae988ce30da982a01d54952bba",
+        "512": "e1b3ac5a6fd6c8da98a42bd6f10f6485410458f7becbe0336843891ec97e5166"
+      }
+    },
+    {
+      "id": "photoFinish-club",
+      "drawing": "66bf79fbdfa068ef5a9988ad3401133b464a70d43c16a24ef298ec52f48e3027",
+      "files": {
+        "64": "6d40799eb9a7094b7fb816261ac8c11ca9553e1ec4044b4db47d2d2796db9289",
+        "128": "e521cd6c3484d17994522647a718dd791e5317a959839c93a6eb5096b3c5e8ea",
+        "256": "19edc56549aba5dcff6fcb970f6f85950781a0daf10ef9d83d317f6024eac4aa",
+        "512": "8c05686e2f147f82614e44e11172a52b11d812ef3c4695aba20f67d08736858d"
+      }
+    },
+    {
+      "id": "photoFinish-pro",
+      "drawing": "f434925a790bac93054b64b77a0e094b4dfe1fbc6c7dd34a20cb831cb27538ac",
+      "files": {
+        "64": "c205be57eddfc14f0e5fe0a40501fb41e022afb412b37158354f89e349978410",
+        "128": "d7a8b852229fe484dd92b4b98db2ecb8384e617c1f69735effbf36f1ad2aeb1e",
+        "256": "3cf5ae79019c9622027efdcbbaf8a89773f9d9099509d4e0b53ebaa0476a3015",
+        "512": "65c30db6707e98315050fc4c2421fb4eb01f3bda0c352cc83aa2a3bcdf7489bb"
+      }
+    },
+    {
+      "id": "beatTheProBot-beginner",
+      "drawing": "d0c9570dd4a1319cc6cbb4fb3672d82f67238f52dc7646305f9439bb4db80459",
+      "files": {
+        "64": "31e93ee6948ff9df8b9c603ed3d95eca0f942dff7493222cb00a86432847ad43",
+        "128": "83328e655f57bac7f16a0b6264067d10582f89621cd942817564b672cbf20a08",
+        "256": "056a471431b07891c08eae41640b99d7f7d389f1ff7a8df8af1bb6d6ec1565d3",
+        "512": "5a97d9d3d63f8292b82cfbb2f6cb186e327b563e01fa1692542b6e6be871141f"
+      }
+    },
+    {
+      "id": "beatTheProBot-club",
+      "drawing": "9c60d3ba795f44489c1b2ad5af34bb6fa352a37cf65aac238bdb161af7c9af9f",
+      "files": {
+        "64": "cd9792a491603645616e7f018b145102007006765cfb98d640ac42f25a2d5e43",
+        "128": "4578fb538ba9f511f6a5982f29620fbd281755e0aa9eea2f10189a6425505a33",
+        "256": "9937a78c6085435e22d0f6b332803e68749de894438d88fc9286a352406f605a",
+        "512": "9a61760ba8c3fcff50e3d9b91030a8396356ff3a76982e920c82e21b3b7e7709"
+      }
+    },
+    {
+      "id": "beatTheProBot-pro",
+      "drawing": "3eb215ce86fc47244ce9ca071cdfe15a1c584b63aeb795e6d69f5d6d93c4d07b",
+      "files": {
+        "64": "ab4a7683569a950e3310fc810aa5dcb88d6e45b9e7727d385830f68c8f434183",
+        "128": "51301c4fe5d1da1b06e306f7a5be99d7fc3b74260472ac479368f58d8202cf5b",
+        "256": "4d8d519835b9f2dfd5f43915d8435497e6c99a7fade7e37a426f407f5f87629e",
+        "512": "41091fb1c2e21795f7653a2a6911417962411bfbcd26d9919426e1bd245a096d"
+      }
+    },
+    {
+      "id": "lastOneIn-beginner",
+      "drawing": "4c313e87a6265ebf63aecaee4766a424cf52343d5cf6a753eb75a72b543677e9",
+      "files": {
+        "64": "8e1c24c54df7818fa4cb9fab8e572432bea1dafc7753950b69f1143251cb9752",
+        "128": "1dea826cc83208b8c7de4e677be31ff76bca1a7be9944215eccacd73d34d0037",
+        "256": "3dfd4b03e0386857fd540e49e0652280720bf9fc7131cc12c3b77ef6ee0e03c2",
+        "512": "682c50f09da0cba9fdb2337a29af69595be4e8a040aa62861fdb5786d468e1c9"
+      }
+    },
+    {
+      "id": "lastOneIn-club",
+      "drawing": "65e8fd408aa5ed80dd231e570eefdad07a13192d8471272798d1feed6f8b884c",
+      "files": {
+        "64": "5ab68a9e1eece700e620694b968967af48a039320706269abffa10554e9a0928",
+        "128": "10a9df5778a78776bf8e585c3c2a644acfe885af1975004b2902a122225fa9e1",
+        "256": "0b77708b20616efb7755150db151c21e6b0ea836c97349f37fe417c12252ba38",
+        "512": "626515707212ce196c65b11d2f89fe4b6dd009cc3b86b0e0c5f695ba528ad8ac"
+      }
+    },
+    {
+      "id": "lastOneIn-pro",
+      "drawing": "eaa55f33f30f71540210db256d523e2f23b717d3044b9c6345e367bb93c4a488",
+      "files": {
+        "64": "56a8746329df84c8268c0d3016902aa70f194279b77bb90fa1f4f01f78d07390",
+        "128": "c50f194e28199051c6732df97b1b9db51f9926dcbc7418c5c2b89294d2b4e475",
+        "256": "727fdfe550f8281d1963432a09204395b924d5657ecb136eb7c4603f701187ea",
+        "512": "c109a175ee57c493159e7c2e6c38725a8c9fcb697325be0d7e3dec3515665619"
+      }
+    },
+    {
+      "id": "knockout-beginner",
+      "drawing": "2f8c33ff5052feaeafabff16e1495ce745d9f23597f3f45d96385db9543aa4a7",
+      "files": {
+        "64": "7fea18f99b8faf2c31a069eab648643bf0ede46362f67d9426a4e45a26378647",
+        "128": "83f65cb69419f07f9e4b25411166a90bae0214b1471eaac53d5c68577e940a99",
+        "256": "df95b1783f7c975c0b2a02c3a3cc33c1a924a35448e6210cd4e04dbeef560071",
+        "512": "b4725e46da7e65a29cb3834c68211a6118781c7ff255b7b6c077901c62529fe6"
+      }
+    },
+    {
+      "id": "knockout-club",
+      "drawing": "1195af6eb2532ef8ccae02a60d85f49b42bb24ea643e1b93908a03e0aa396387",
+      "files": {
+        "64": "68d8db9e1ac751b2506725f80e6ecde66fedb0db0599c039c4dc94df9fd241c4",
+        "128": "17ee1330d93cb4de7c3b05d4f9d10be9f94db7ff87a086efb441af871d9bdc45",
+        "256": "ed2324534a0f291c355eaa174bca14a5aedcca4ed592309b4c5975e08cdc4b6f",
+        "512": "881f886840023539f0bb46c8e6e9ea9a6a2a84f7a18a656c8993239a5f194396"
+      }
+    },
+    {
+      "id": "knockout-pro",
+      "drawing": "5ab5b946095c261a3046d68a7c2bc0c12cfdffcf31086e608adee934d1057f86",
+      "files": {
+        "64": "f7c1a7dd5a63a2572bfd3a60f7297dad93d40389b45bacc569b9243c0c672305",
+        "128": "30290b019c835a899b4bf0b3f3ff35d551181ccc3abefbc1d5063ef316656b79",
+        "256": "680c3fa6f4d04d3c7c13896bc0386554ab15e3938a5392276c82e2791c049afb",
+        "512": "a7e70b81a21a0204e152d14572ac4a128f76d32b1da275dcc7ea5665b2c9c150"
+      }
+    },
+    {
+      "id": "notACrack-beginner",
+      "drawing": "63af4aa067f335cd7a601373258c060257a365aea2ed2e2374447f6000d39303",
+      "files": {
+        "64": "5ab0f4fdec9711d8857123a52a324adeaf6ee5fd065bcf86dd9cd34cdb187155",
+        "128": "8e832729aedf93fe70f4bc927ffca23236dac45edf0dbd2fbe848d079df2fbea",
+        "256": "873776a94b225fe989bd0a17df00536c5db5c1c6249069ce3385afc6b3db880e",
+        "512": "e55bd6fb90c5f14de708f0f69beecb1e4ff9a76a3218e9c70805f43516a50828"
+      }
+    },
+    {
+      "id": "notACrack-club",
+      "drawing": "abf76271d2b0aeab5b3efe5638b79456fc50d01fe715ef01a1f9ab5d09216b40",
+      "files": {
+        "64": "77730b0121ad69a28e812947a485842ff923b13e9b6b37a2ebb6b7a17506a6e3",
+        "128": "fd4fd2352766597f0813382f758656c0c5207a18db86035700595d66303cf5e1",
+        "256": "535a1b95cddbe3d4c98616a6829987d6d91308db93895220c42857e0656ba41d",
+        "512": "04dccfb3a78a19be0a80758ca035e05459f1294d5cda08af3479b0878ce01c44"
+      }
+    },
+    {
+      "id": "notACrack-pro",
+      "drawing": "c7af42c9fa413a90647ca4b853bc50b161e8c6d9acae367f5d5014e7f181089b",
+      "files": {
+        "64": "a3113176c458ebf233336a83460c8e9f48d28323ff2b4ae0f165f112da2dc06a",
+        "128": "d1456e7360da5f5cb5f713f4295a42394f99d3c0729486d8dbf674ec5ec0d2a3",
+        "256": "c99bf881edb9cb1c45e51282679320c1d8a1e0ea4ff3e187de6429d51c65d425",
+        "512": "b0651ac115e2a79d865b30b4fe30b372656e61ec2872b704581071faaa03c3b3"
+      }
+    },
+    {
+      "id": "twoAtOnce-beginner",
+      "drawing": "6c204171ea97d581ec82114c06a49a75ac60384ce30203889770283920678850",
+      "files": {
+        "64": "b521bbd523c993e0a879bbf54a71b24e1f919920ea6ca8686f3769dbb14a3956",
+        "128": "3f3ca3180bcbd6f3031b20d6f28c5244b41b880c77ef13bd961b5b01d8c658d4",
+        "256": "204fb83501b8cc843a877b8693190a425843d51510fbb949d2eb56bc1e036b2a",
+        "512": "b01ecc44c74dd993e091f23c29bdb85ce25234e43f69101671cfcb63c9864a0e"
+      }
+    },
+    {
+      "id": "twoAtOnce-club",
+      "drawing": "98c2c1d3f95388ce409506d8b8abd6d88d49581c43b68338311d9fc216c058d0",
+      "files": {
+        "64": "4f750e846ec6c25c74cdd89f7c08338a2c96cc5e4b2c87393773535a98e24118",
+        "128": "8e1100f2921e4b773b18da47f767d99ac3e648aae63bc3a5498ca199554cd8e6",
+        "256": "6d8c585385044ceee0e452e56e62d9964dcaed3b2362b5f25fc0698cd76e6e08",
+        "512": "256891f55e18b7d30dd1d050374b6111999792d88664f2079cb82feef20d6f3b"
+      }
+    },
+    {
+      "id": "twoAtOnce-pro",
+      "drawing": "eda9aa0b0d84b410cf2c85970a4821387c4ca396bb269baa78c10a35fa42125c",
+      "files": {
+        "64": "36ebca19d6fcf6392d1210433047f1d997f8380b0b926264d9adc7f6932bc848",
+        "128": "a0d84114b1b2cbe54f1ba262d2c4cbfbed3704b961994b8fe609b44317a0a6cb",
+        "256": "d782d26ef920a4d4d59bd8e9f2a15ee565f5091b718b1a9e8d0e9aa695f7ba73",
+        "512": "80f8881135ffde7f44493dce4dc99831a56c9ca7f534575a03b6829166700912"
+      }
+    },
+    {
+      "id": "allRounder-beginner",
+      "drawing": "53eec81f76ca29577baa087be7613dd4318453f409267f97a4cf7e1de8a809e4",
+      "files": {
+        "64": "44978d40b43bfb1def4253ea8ce598e01cabfafe22e1f474fbaf423da4124651",
+        "128": "125e6a3c6b71f50c6f8022e71a60bd3616512802671a15422d4a35f1f4567304",
+        "256": "fb182db5f22b0b7e38f9f5b0d394a17be0b1b773793f8d04016b9f50818b2a51",
+        "512": "4282959a7d0d8f9e77d69b1087dec62d627e5c65e7bc79aa71db4d34548aa28e"
+      }
+    },
+    {
+      "id": "allRounder-club",
+      "drawing": "8b1f2bf34d5b1dbf2202f4d5c694d69f927fbc6a31389eec6c0867357dbb876f",
+      "files": {
+        "64": "ace7821b7b561248faedc2b8bfb774640d8c1a8fc2f2baa6dbbfc1a0314cb7f4",
+        "128": "436de9641cb4e034fda194ca5cc9b3c9d19f88b3cc38769ebbeb503684b952dd",
+        "256": "a3be1079d57d6d928035b37024703ae28a2a0ef9a230170b8e88859d0ac0c422",
+        "512": "09bf154067b57119414c331e167e016d697abe65a6ebb742bc65e9b62860f286"
+      }
+    },
+    {
+      "id": "allRounder-pro",
+      "drawing": "e0c4683192f74b6d67fc9d84be0c94c08979b53a2cf0a11363db9ab2f85c7be0",
+      "files": {
+        "64": "ff782c495f2121dc257aa00cc61ee7ddd6fabb91767498bf988208b35e69a651",
+        "128": "e2b53547c77f79be926d60143824f76003912d8c6c37c9bdb0b927d57795ea53",
+        "256": "da85e53af8fc5de03285c8adca2283202c52e46271db5670ae41e63b03024c14",
+        "512": "e9bfbb6fd79442d7b57f786f7884d6d21771bd9acfc63b7e9927652f4d5d0c14"
+      }
+    },
+    {
+      "id": "grandSlam-beginner",
+      "drawing": "5bc445503d6b76d973484e66c50fe25db5e4dbb0f437006ebb42a984f4b4d879",
+      "files": {
+        "64": "47ddb4e7ae535c563da4966c70bf1ea9b61e27ff7dbe4bbb6ad7895b274457ef",
+        "128": "daba195de1e6658031f725ad16251cebd63310db5ee8b0a2112fdaddb7a93ad0",
+        "256": "726bb3a03c5dbbebdd19826dec224682b1e1f958925af5a6f08f90869b1626be",
+        "512": "efda373382fc8395baf1ef0ce66aab62c66fd1c32ce9096f91bdbb00b6b6ef20"
+      }
+    },
+    {
+      "id": "grandSlam-club",
+      "drawing": "794b1c0414eaabfc172e7d60de57c1fac934e74e3b314f055ae84b331287e1ab",
+      "files": {
+        "64": "218333d7a2bc9669e21b49abd7dbbdca29af077809741a1fc13e56335389708b",
+        "128": "03084e614eae146025bfcd80b1d58d32c97742aed163bbeb5cb0415a15a66d61",
+        "256": "d9b3b470fd1aad315a342c62652ce0c3a7ed2fbf1ae2a57aa199bb63b5da2b00",
+        "512": "145afaf88764f33d292509e55b57e25d8ed5634a3a08ac1b2a2a4060b8776554"
+      }
+    },
+    {
+      "id": "grandSlam-pro",
+      "drawing": "8817b6e23c4e1478bdb87b82e19fb4148bcb846aed105363f7c58f5e7feeb34e",
+      "files": {
+        "64": "8ebbd3751af369a3251a1da99ea62e8649b5f022a7e05f6aec494995015480b2",
+        "128": "7dc91b8463d39f9ebb9c45d4ce83945918103da01a3103aab2d26a51f4c8b6c1",
+        "256": "1006a0f29b90d4e9640cbeb8cba692060e496b8569878cfef5e66edade735ca2",
+        "512": "ea76caf90d2437878ecdb87c84022000c13422b8c83fe7aebeca729c9202d36a"
+      }
+    },
+    {
+      "id": "gameNight-beginner",
+      "drawing": "af6f59a64f77c3bfd05af99a8f85928ab1d549be5c9b535b4694f3924fb7c2de",
+      "files": {
+        "64": "49f99a0047449ab408bfcef7bdfc45b42ea19ed02319ad13f7573438eb2d148d",
+        "128": "ab4fcbbbf4aeb1c1a26f073885bb89097c1e3486be250d333a53cf7c790c204c",
+        "256": "ab3a60684349acecb25e61b29025590f92f8e9b29efc78248af78c847388010a",
+        "512": "aec9e372ed3afd69955125aa130e72ef67d44e1ac222651b196b0ad50d8be86f"
+      }
+    },
+    {
+      "id": "gameNight-club",
+      "drawing": "e621229744e2defc16d5d9c411d1be90a345d9aedf91e501eb31cde1d6b28b63",
+      "files": {
+        "64": "37cecd28a0e8038f287fc8fc72d6adc2daadffebf2e7d822ecbabc2d375f77dd",
+        "128": "37dbf521cca2f0f33226c48d47935ac83b486ca5de904063560323ce9d881ea4",
+        "256": "26742d36bed5b16a80310060fc303f4d5852a2f19c90716b808ee64c1ad5063a",
+        "512": "96db01640460f04b1b6b929a189a02c2484561965cd6814446b28cfc774cc8d6"
+      }
+    },
+    {
+      "id": "gameNight-pro",
+      "drawing": "a6e852ca7413c6e825758c38aad61ee8c24e207a344afcbe72869be5bdcafcea",
+      "files": {
+        "64": "b375db9891b32b182ba808ce8c1e922ed495f7f62188706ea3da968822f83ed7",
+        "128": "d4437a1de4822356eb724a9ae7357cf9ae8f6bae16aa74ef8969288d995325d2",
+        "256": "769eef4638cbfa860548800416c75c1b099b9b47e143a93b5958420827b91597",
+        "512": "0ebb38561c6150a52e561370bddb9291c3d9fdd3f2fc01c5dfdcf13044db1285"
+      }
+    },
+    {
+      "id": "bestOfFriends-beginner",
+      "drawing": "21886878e50f5a2140a1a0b00cfa4f5052ed0050eafa943525ca2aa0d8fb3ee4",
+      "files": {
+        "64": "e1d0cc174cb3e2346881d37882741bd36e0bbf8470ef0359b5b21b79dd007b28",
+        "128": "b64c13f28b2b6812073121293b0d9b86e3f96b4a3ad61ca1446e038f6f859569",
+        "256": "ce8fe2eace17df0f3fc38997680f6fd2c11bbc90d719679fc586648d5b5dd0ce",
+        "512": "f9f159c46052ba00215668e3a446ec8ce1889fbf88eed99471638eb747a91fa9"
+      }
+    },
+    {
+      "id": "bestOfFriends-club",
+      "drawing": "12446b4e958c1befd8691e2418c4c2f1d10fa944c6bba228839dd8a37cd31694",
+      "files": {
+        "64": "7cda12e3d6256182821cf841c0d52ba08b2495d65eb0224b648fc97634779096",
+        "128": "580d2ccba6daa1f6a1f08769d1d8e02c22f72caf04e4506cf7ba39f57de6ec6e",
+        "256": "203cb1545c1a6198f20d00a51d5cf5586a76ad4e16acaa2054e382ed32897146",
+        "512": "091b97ef2e7c23214d1a78d355755db3cdaf81d535865da78bbe0a91bef58ebc"
+      }
+    },
+    {
+      "id": "bestOfFriends-pro",
+      "drawing": "f13430025d27e951a21081428da48270c7e776e826d9e25a4caa14508612ffb6",
+      "files": {
+        "64": "a0ea33de50551b7fbea8bf3e523848fd3100618072746923214312045205b56d",
+        "128": "1e9ea83d95952747d70dd133a75b565a1dcada41107f7703ac9b5a10257f700e",
+        "256": "865021ac3e633f0799021c1cf403db264e0c1698bd63f6674cbdb20326f732f7",
+        "512": "d9605b5b2d6d5a2b10ceeca347c6ae37029a8b5463cc8b11642bd6d56d45121d"
+      }
+    },
+    {
+      "id": "giantKiller-beginner",
+      "drawing": "17d3944e884375c379a99830820add4c4ba2d3cfe62038190e5e54344364f5af",
+      "files": {
+        "64": "40174a3cdae6034a0943e054b07c8db47d885b112bef38169ed77a053a2a1ad6",
+        "128": "91c70eb18955bcc9574058e8b522f7ce98cab2588ce1d8701a1cb20258546273",
+        "256": "5378949346c53cb1534da495b5cbea8953fb4fd012b64fbd3ef48727760b8116",
+        "512": "fec3c0cee556071ecca339b4d4ef0cde2be267d2145eded22fc92b1bf84e5b7a"
+      }
+    },
+    {
+      "id": "giantKiller-club",
+      "drawing": "f5237ca9a67bbd7a3cd2262c960939cc7502267fb40776ba84a0a46c4408202d",
+      "files": {
+        "64": "73a6dd4982888c367986d4b03fd6953a7f540a61311531419ffbc01cbf60591b",
+        "128": "62ec616218f352993638360fad9721c2a3bcee4336dcae616c15b0a7d6059bcd",
+        "256": "7ec565d9e01461a46364e5fd7cd02cc44417779b1331d26f9dd9fa617aa9a0be",
+        "512": "b673dd13b07f8812878d866b286fc152d189e06f0d3bc7261e233667a59ae8d6"
+      }
+    },
+    {
+      "id": "giantKiller-pro",
+      "drawing": "d94c030861356ad39804821d584de0156c79c3fb5867a034f5ab0f0dec2ad936",
+      "files": {
+        "64": "1cb8a49c68a90c0eeea77527d96a9cbbafc049cbfabbc2d34de33ba3deb0e5e0",
+        "128": "fd3d321e1215e4ec179f9d173178ad49baf631bd05ed6d8c9ca5cb659936f4c0",
+        "256": "9ab61307b97468ccdbacdadd41d420eb5c9aa2117d9bda89b450674b6bcc9c88",
+        "512": "5060ed0e096eadcf299c32054a878e4a84898fd86d5527976511fba85bd39c4d"
+      }
+    }
+  ]
+}

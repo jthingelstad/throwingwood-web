@@ -1996,6 +1996,10 @@ export function createAccounts({
           })),
       ),
       ...(badges ? { badges: await badges.mine(id) } : {}),
+      // only for an account that has begun one (API.md "Mode badges")
+      ...(rows.some((r) => r.sk.startsWith("mode-badge#"))
+        ? { modeBadges: await modeBadges.exportOf(id) }
+        : {}),
       // the balance and every payment (API.md "Chips")
       ...(badges?.chips ? { chips: await badges.chips.exportOf(id) } : {}),
       // the gifts received, and the account's own not yet paid (API.md "Gifts")
@@ -2139,6 +2143,7 @@ export function createAccounts({
   }
 
   const {
+    modeBadges,
     badgesRoute,
     chipsRoute,
     matchPaymentRoute,

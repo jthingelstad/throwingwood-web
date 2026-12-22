@@ -2,10 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  OLD,
   PAID_ASKS,
   PAID_WORDS,
   paidFor,
+  paidLine,
   sentLine,
 } from "../../src/modes/paid.js";
 import { fakeDom } from "../ui/fake-dom.mjs";
@@ -35,7 +35,7 @@ test("asks until this game has been checked, past a failure and other games", as
   const other = [row(9, { n: 1 }), row(8, { pitch: { code: "other" } })];
   const away = new Error("away");
   const a = api(away, away, other, other, [...other, row(null)], [row(40)]);
-  assert.equal(await paidFor(a, game, { pause }), 40);
+  assert.equal((await paidFor(a, game, { pause })).chips, 40);
   // the newest page, then every page while the game is not on it
   assert.deepEqual(
     a.asked.map(([, opts]) => opts?.pages ?? "all"),
@@ -44,7 +44,7 @@ test("asks until this game has been checked, past a failure and other games", as
 });
 
 test("a game that paid nothing is an answer; one never checked is none", async () => {
-  assert.equal(await paidFor(api([row(0)]), game, { pause }), 0);
+  assert.equal((await paidFor(api([row(0)]), game, { pause })).chips, 0);
   const never = api([row(null)]);
   assert.equal(await paidFor(never, game, { pause }), null);
   assert.equal(never.asked.length, PAID_ASKS.length);
@@ -60,12 +60,8 @@ test("nothing more is asked once the end screen has gone", async () => {
 });
 
 test("a game the rules changed under is an answer of its own, before its chips", async () => {
-  assert.equal(
-    await paidFor(api([row(0, { old: true, checked: null })]), game, { pause }),
-    OLD,
-  );
-  // without `old`, nought is nought
-  assert.equal(await paidFor(api([row(0)]), game, { pause }), 0);
+  const old = api([row(null, { old: true, checked: null })]);
+  assert.equal((await paidFor(old, game, { pause })).old, true);
 });
 
 // sentLine's words, drawn in the small stand-in DOM (tests/ui/fake-dom.mjs)
@@ -93,4 +89,55 @@ test("the end screen says the rules changed, or that nothing was paid", async ()
     await sentSays([{ id: "g1", chips: 0 }]),
     "No chips for this one.",
   );
+});
+
+test("a game's badges are asked for once more when its chips come first", async () => {
+  const badges = [{ id: "boom", level: "club" }];
+  const late = api([row(40, { badges: null })], [row(40, { badges })]);
+  assert.deepEqual((await paidFor(late, game, { pause })).badges, badges);
+  // never counted: the chips are not kept waiting for them
+  const never = api([row(40, { badges: null })]);
+  assert.equal((await paidFor(never, game, { pause })).chips, 40);
+  assert.equal(never.asked.length, 2);
+});
+
+test("the end screen shows the badge levels a game brought, by the api's list", async () => {
+  fakeDom();
+  const list = {
+    badges: [
+      {
+        id: "boom",
+        name: "Boom",
+        icon: "/art/modes/boom-{level}-{size}.png",
+        levels: {},
+      },
+    ],
+  };
+  const shown = async (badges, modeBadges) => {
+    const a = { ...api([row(40, { badges })]), modeBadges };
+    const el = paidLine(a, game, { pause });
+    el.isConnected = true;
+    for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0));
+    return el;
+  };
+  const brought = [
+    { id: "boom", level: "club" },
+    { id: "unknown", level: "pro" },
+  ];
+  const el = await shown(brought, async () => list);
+  assert.match(el.textContent, /\+40 chips.*New badge levels1BoomClub$/);
+  const none = async () => {
+    throw new Error("not asked for");
+  };
+  for (const [badges, ask] of [
+    [[], none],
+    [undefined, none],
+    [
+      brought,
+      async () => {
+        throw new Error("away");
+      },
+    ],
+  ])
+    assert.equal((await shown(badges, ask)).textContent, "+40 chips");
 });

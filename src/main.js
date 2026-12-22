@@ -876,8 +876,17 @@ async function bootHome() {
         const list = badgeList(defs);
         const mine = latest ?? kept;
         if (!mine || !list) return null;
-        tab = openBadgesTab(host, { list, mine, onClose });
-        return tab;
+        const opened = openBadgesTab(host, { list, mine, onClose });
+        tab = opened;
+        // the game modes' badges, for who has a mode: they come in under Kubb's
+        if (modesHere(account).length)
+          findingApi({ base: apiUrl() })
+            .modeBadges()
+            .then(opened.setModes)
+            .catch((err) =>
+              console.warn("The modes' badges did not load:", err),
+            );
+        return opened;
       },
       // shop: open on the whole shop; emote: an emote to open on its card (both from
       // the gift card; not `show`, which is the shell's own)

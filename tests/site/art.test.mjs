@@ -15,6 +15,7 @@ import {
 } from "../../tools/render-art.mjs";
 import { servedList, stepsOf } from "../../src/badges/served.js";
 import { badgesOver } from "../../tools/badges-list.mjs";
+import MODE_BADGES from "../../src/badges/mode-badges.json" with { type: "json" };
 
 const manifest = JSON.parse(
   fs.readFileSync(path.join(ART_DIR, "manifest.json"), "utf8"),
@@ -123,4 +124,21 @@ test("a posed piece stands on the ground, lying or not", () => {
   assert.ok(
     Math.abs(Math.min(...lifted.corners.map((c) => c[2])) - 0.1) < 1e-9,
   );
+});
+
+test("every level of every mode badge has its coin", () => {
+  const { sizes, badges } = JSON.parse(
+    fs.readFileSync(path.join(ART_DIR, "modes", "manifest.json"), "utf8"),
+  );
+  assert.deepEqual(sizes, SIZES);
+  const want = MODE_BADGES.badges.flatMap((b) =>
+    Object.keys(b.levels).map((l) => `${b.id}-${l}`),
+  );
+  assert.deepEqual(badges.map((b) => b.id).sort(), want.sort());
+  for (const id of want)
+    for (const S of SIZES)
+      assert.deepEqual(pngSize(path.join(ART_DIR, "modes", `${id}-${S}.png`)), [
+        S,
+        S,
+      ]);
 });

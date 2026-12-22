@@ -394,7 +394,7 @@ export function recorder() {
   return { ctx: ctxFor("ctx"), canvas, log };
 }
 
-const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+export const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 
 // A picture's drawing hash: every call at 512 px.
 async function drawingHash(pic, E, cache) {

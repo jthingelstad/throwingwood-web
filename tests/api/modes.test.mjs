@@ -528,6 +528,13 @@ both(
       [row.checked, row.facts, row.rev, row.engine, row.paid],
       [true, reel.facts, 1, "4.0.1", won],
     );
+    // the mode badges it brought, on its line and counted once (mode-badges.test.mjs)
+    const first = [{ id: "baseballWon", level: "beginner" }];
+    const brought = (list) => list.filter((x) => x.id === "baseballWon");
+    assert.deepEqual(brought((await games(a))[0].badges), first);
+    assert.deepEqual(brought((await games(b))[0].badges), []);
+    const wins = () => s.store.get(`acct#${a.id}`, "mode-badge#baseballWon");
+    assert.equal((await wins()).count, 1);
     // the pushes again, and the check: the row stays, and nothing is paid twice
     await m.start();
     await m.act(1, OVER);
@@ -538,6 +545,7 @@ both(
       (await s.store.query(`acct#${a.id}`, "mode-game#"))[0],
       row,
     );
+    assert.equal((await wins()).count, 1);
     const mine = await chipsOf(s, a, "variant=baseball");
     assert.deepEqual(
       [mine.balance, mine.today.paid, mine.today.of, mine.streak],
@@ -635,6 +643,9 @@ both(
     assert.equal((await chipsOf(s, a)).balance, balance + paid);
     const [, row] = await s.store.query(`acct#${a.id}`, "mode-game#");
     assert.deepEqual([row.checked, row.facts], [false, undefined]);
+    // and counts for no badge
+    const wins = await s.store.get(`acct#${a.id}`, "mode-badge#baseballWon");
+    assert.equal(wins.count, 1);
     // nor one that plays as another mode than its pitch's
     reel.out = null;
     s.advance(1000);
@@ -1108,6 +1119,7 @@ both(
     assert.deepEqual(await chips(b), start[1]);
     const [row] = await s.store.query(`acct#${b.id}`, "mode-game#");
     assert.equal(row.facts, undefined);
+    assert.deepEqual(await s.store.query(`acct#${b.id}`, "mode-badge#"), []);
     // two accounts before either is checked: one payment
     const next = homeGame({ seed: 2 });
     await Promise.all([sendHome(s, b, next), sendHome(s, c, next)]);
@@ -1331,6 +1343,7 @@ both(
     assert.deepEqual(await s.checkDevices(), ["old"]);
     const home = async () => (await listHome(s, a)).find((g) => g.id === id);
     assert.deepEqual(settled(await home()), [true, "nine", 0, null, true]);
+    assert.deepEqual(await s.store.query(`acct#${a.id}`, "mode-badge#"), []);
     // settled: sent again it is asked about no more
     reel.out = null;
     assert.equal((await sendHome(s, a, homeGame())).status, 200);
@@ -1348,4 +1361,32 @@ both(
     assert.ok(now.chips > 0);
   },
   () => checking(),
+);
+
+both(
+  "badges that cannot be counted keep nobody's chips waiting",
+  async (s) => {
+    const { a, code, games, seats } = await two(s);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    const { query } = s.store;
+    s.store.query = async (pk, prefix) => {
+      if (prefix === "mode-badge#") throw new Error("throttled");
+      return query.call(s.store, pk, prefix);
+    };
+    assert.deepEqual(await s.verify(), ["ok"]);
+    s.store.query = query;
+    const [game] = await games(a);
+    assert.deepEqual([game.chips > 0, game.badges], [true, null]);
+    assert.ok(s.lines.some((l) => l.error === "mode badges"));
+    // they come when they are read
+    const r = await s.call("GET", "/account/badges", {
+      cookie: a.cookie,
+      query: "variant=any",
+    });
+    assert.equal(r.json.badges.find((b) => b.id === "baseballWon").count, 1);
+  },
+  checking,
 );

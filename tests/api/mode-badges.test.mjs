@@ -1,0 +1,386 @@
+// The game modes' badges (backend/api/API.md "Mode badges"): what each counts, who is told
+// of them, and the tool that counts the games from before there were any.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  MODE_BADGES,
+  countModeBadges,
+  createModeBadges,
+  gameOfRow,
+  rankAt,
+} from "../../backend/api/mode-badges.mjs";
+import { withMargin } from "../../backend/api/mode-games.mjs";
+import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
+import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
+import { servedList } from "../../src/badges/served.js";
+import { badgesOver } from "../../tools/badges-list.mjs";
+import { backfillModeBadges } from "../../tools/mode-badges-backfill.mjs";
+import { T0, setup } from "./pitch-setup.mjs";
+
+const HOUR = 3600 * 1000;
+const badge = (id) => MODE_BADGES.badges.find((b) => b.id === id);
+let made = 0;
+const game = (variant, facts, more = {}) => ({
+  sk: `g${++made}`,
+  variant,
+  game: variant === "speed" ? "kingrace" : null,
+  at: T0 + made * 60_000,
+  facts: { result: "won", resigned: false, ...facts },
+  people: [],
+  ...more,
+});
+const counts = (games, zone) =>
+  Object.fromEntries(
+    Object.entries(countModeBadges(games, { zone })).map(([id, x]) => [
+      id,
+      x.count,
+    ]),
+  );
+
+test("the list is whole: groups, words, levels that go one way, ids of its own", () => {
+  const kubb = new Set(servedList(null, badgesOver()).badges.map((b) => b.id));
+  const ids = MODE_BADGES.badges.map((b) => b.id);
+  assert.equal(new Set(ids).size, ids.length);
+  const groups = new Map(MODE_BADGES.groups.map((g) => [g.id, g]));
+  for (const g of groups.values())
+    assert.ok(!g.variant || VARIANTS.includes(g.variant), g.id);
+  for (const b of MODE_BADGES.badges) {
+    assert.ok(!kubb.has(b.id), `${b.id} is one of Kubb's`);
+    assert.ok(groups.has(b.group) && b.name && b.words, b.id);
+    const { beginner, club, pro } = b.levels;
+    if (b.count.how === "best") {
+      assert.ok(beginner > club && club > pro && pro > 0, b.id);
+      assert.equal(b.unit.length, 2);
+    } else assert.ok(0 < beginner && beginner < club && club < pro, b.id);
+  }
+});
+
+test("each way of counting", () => {
+  const g = [
+    game("baseball", { how: "nine", biggestInning: 5, behind: 3 }),
+    game("baseball", { how: "resigned", behind: 4, shutout: true }),
+    game("baseball", { result: "lost", how: "nine", biggestInning: 4 }),
+    game("power", { how: "king", moves: 0, shieldsHeld: 2 }),
+    game("power", { how: "king", moves: 3, boughtBomb: 2, boughtLowg: 0 }),
+    game("power", { result: "lost", moves: 2, boughtBomb: 1, boughtShield: 1 }),
+    game("power", { how: "king", shieldsHeld: 3, bombBest: 3 }),
+  ];
+  const n = counts(g);
+  assert.deepEqual(
+    [n.baseballPlayed, n.baseballWon, n.bigInning, n.shutout, n.rally],
+    [2, 2, 1, 1, 1],
+  );
+  assert.deepEqual(
+    [n.notToday, n.fullArsenal, n.boom, n.bareHands],
+    [5, 2, 1, 1],
+  );
+  // facts the engine does not give yet count nothing
+  const many = { game: "many" };
+  const before = counts([game("speed", {}, many)]);
+  assert.deepEqual(
+    [before.lastOneIn, before.knockout, before.notACrack, before.twoAtOnce],
+    [1, 0, 0, 0],
+  );
+  const after = counts([
+    game("speed", { ko: 2, cracksTaken: 0, mostDown: 2 }, many),
+  ]);
+  assert.deepEqual(
+    [after.knockout, after.notACrack, after.twoAtOnce, after.onYourMarks],
+    [2, 1, 1, null],
+  );
+});
+
+test("a race's badges: the fewest batons, and a finish against a person", () => {
+  const race = (facts) => game("speed", { finished: true, ...facts });
+  const g = [
+    race({ batons: 15, vsBot: "pro" }),
+    race({ batons: 6, finished: false }),
+    race({ batons: 12, margin: 999 }),
+    race({ batons: 30, margin: 1000 }),
+    race({ batons: 30, margin: 10, vsBot: "club" }),
+  ];
+  const n = counts(g);
+  assert.deepEqual(
+    [n.nothingWasted, n.photoFinish, n.beatTheProBot],
+    [12, 1, 1],
+  );
+  const { earned, rank } = countModeBadges(g).nothingWasted;
+  assert.equal(rank, 2);
+  assert.deepEqual(earned, {
+    beginner: Math.floor(g[0].at / 1000),
+    club: Math.floor(g[2].at / 1000),
+  });
+  const best = badge("nothingWasted");
+  const { beginner, pro } = best.levels;
+  assert.deepEqual(
+    [null, beginner + 1, beginner, pro, 1].map((c) => rankAt(best, c)),
+    [0, 0, 1, 3, 3],
+  );
+});
+
+test("a race's margin is the winner's, over the next to finish", () => {
+  const won = { result: "won", time: 60_000 };
+  assert.equal(withMargin(won, [{ time: 60_400 }, {}]).margin, 400);
+  assert.equal(
+    withMargin(won, [{ time: 61_000 }, { time: 60_100 }]).margin,
+    100,
+  );
+  for (const [facts, others] of [
+    [won, [{}]],
+    [won, []],
+    [{ ...won, ownClock: true }, [{ time: 60_400 }]],
+    [{ ...won, result: "lost" }, [{ time: 60_400 }]],
+    [{ result: "won", runs: 7 }, [{ runs: 2 }]],
+  ])
+    assert.equal(withMargin(facts, others), facts);
+});
+
+test("across the modes: Kubb is one, by day, by person and by the Pro bot", () => {
+  // 11 PM and, two hours on, 1 AM in Chicago: one UTC day, two of the player's
+  const eleven = Date.UTC(2026, 11, 23, 5);
+  const pro = { vsBot: "pro" };
+  const g = [
+    game("kubb", pro, { at: eleven, people: ["ann"] }),
+    game("power", pro, { at: eleven + 2 * HOUR, people: ["ann", "ben"] }),
+    game(
+      "baseball",
+      { result: "lost" },
+      { at: eleven + 3 * HOUR, people: ["ben"] },
+    ),
+    game(
+      "speed",
+      { result: "lost", resigned: true },
+      { at: eleven + 48 * HOUR },
+    ),
+  ];
+  const n = counts(g, "America/Chicago");
+  assert.deepEqual(
+    [n.allRounder, n.grandSlam, n.gameNight, n.bestOfFriends, n.giantKiller],
+    [3, 2, 2, 2, 2],
+  );
+  assert.equal(counts(g, "UTC").gameNight, 3);
+});
+
+test("only a checked game with facts, against somebody else, is one", () => {
+  const seats = { A: [{ acct: "me" }], B: [{ acct: "you" }] };
+  const row = {
+    sk: "x",
+    variant: "speed",
+    over: true,
+    checked: true,
+    side: "A",
+    seats,
+    facts: { result: "won" },
+  };
+  const got = gameOfRow(row);
+  assert.deepEqual([got.game, got.people], ["kingrace", ["you"]]);
+  for (const no of [
+    { over: false },
+    { checked: undefined },
+    { checked: false },
+    { checked: false, old: true },
+    { facts: undefined },
+    { seats: { A: seats.A, B: seats.A } },
+  ])
+    assert.equal(gameOfRow({ ...row, ...no }), null);
+});
+
+// ---------- the account's ----------
+
+const both = (name, fn) => {
+  for (const kind of ["memory", "dynamo"])
+    test(`${kind}: ${name}`, () =>
+      fn(
+        setup({
+          kind,
+          runBadges: async () => {
+            throw new Error("the reel function is not asked");
+          },
+        }),
+      ));
+};
+
+const pad = (x, n) => String(x).padStart(n, "0");
+let n = 0;
+// a finished pitch game on each player's account, as mode-games.mjs keeps it
+async function played(s, { variant = "baseball", A, B = [], facts, ...more }) {
+  n += 1;
+  const at = s.now() + n * 60_000;
+  const sk = `mode-game#${variant}#${pad(at, 13)}#k7m2qx4p#${pad(T0, 13)}#${pad(n, 4)}`;
+  const seats = {
+    A: A.map((acct) => ({ acct, tag: null })),
+    B: B.map((acct) => ({ acct, tag: null })),
+  };
+  for (const side of ["A", "B"])
+    for (const id of new Set(side === "A" ? A : B))
+      await s.store.put({
+        pk: `acct#${id}`,
+        sk,
+        variant,
+        started: at,
+        at,
+        over: true,
+        checked: true,
+        side,
+        seats,
+        facts: facts[side],
+        ...more,
+      });
+  return sk;
+}
+const won = { result: "won", how: "nine", resigned: false };
+const lost = { ...won, result: "lost" };
+const mine = async (s, who, query = "variant=any") => {
+  const r = await s.call("GET", "/account/badges", {
+    cookie: who.cookie,
+    query,
+  });
+  return r;
+};
+const only = (list, id) => list.badges.find((b) => b.id === id);
+const rowsOf = (s, id) => s.store.query(`acct#${id}`, "mode-badge#");
+
+both(
+  "only an account with a mode is told of them, its own modes' alone",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    const plain = (await mine(s, a, "")).body;
+    assert.equal((await mine(s, a)).json.error, "variant");
+    await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+    await played(s, { A: [a.id], B: [b.id], facts: { A: won, B: lost } });
+    const { status, json } = await mine(s, a);
+    assert.equal(status, 200);
+    assert.deepEqual(
+      json.groups.map((g) => g.id),
+      ["baseball", "across"],
+    );
+    const got = only(json, "baseballWon");
+    assert.deepEqual(
+      [got.count, got.level, got.icon],
+      [1, "beginner", "/art/modes/baseballWon-{level}-{size}.png"],
+    );
+    assert.ok(got.earned.beginner < 1e11);
+    assert.equal(only(json, "powerWon"), undefined);
+    assert.equal(json.levels, 2);
+    // Kubb's own answer, the player's page and card are as they were
+    assert.equal((await mine(s, a, "")).body, plain);
+    const tag = (
+      await s.call("GET", "/account", { cookie: a.cookie })
+    ).json.account.tag.slice(1);
+    for (const cookie of [undefined, a.cookie, b.cookie]) {
+      const page = await s.call("GET", `/tag/${tag}`, { cookie });
+      assert.ok(!/baseball|mode/i.test(page.body), page.body);
+    }
+    // who it was played with has them only with the mode
+    assert.deepEqual(
+      [(await mine(s, b)).status, await rowsOf(s, b.id)],
+      [403, []],
+    );
+    assert.equal((await mine(s, a, "variant=power")).json.error, "variant");
+    assert.equal((await mine(s, a, "variant=golf")).json.error, "bad-variant");
+    await revokeModes(s.store, a.id, null, { now: s.now });
+    assert.equal((await mine(s, a)).json.error, "variant");
+  },
+);
+
+both(
+  "a level is never taken away, and a recount changes nothing",
+  async (s) => {
+    const { id } = await s.signIn("a@example.com");
+    const badges = createModeBadges({ store: s.store, now: s.now });
+    const key = await played(s, { A: [id], facts: { A: won } });
+    const { brought } = await badges.settle(id, { game: key });
+    assert.deepEqual(brought, [
+      { id: "baseballPlayed", level: "beginner" },
+      { id: "baseballWon", level: "beginner" },
+    ]);
+    const rows = await rowsOf(s, id);
+    assert.deepEqual((await badges.settle(id, { game: key })).changes, []);
+    assert.deepEqual(await rowsOf(s, id), rows);
+    // a second win brings no level
+    const next = await played(s, { A: [id], facts: { A: won } });
+    assert.deepEqual((await badges.settle(id, { game: next })).brought, []);
+    // the games gone, the level stays
+    for (const sk of [key, next])
+      await s.store.atomic([{ pk: `acct#${id}`, sk, remove: true }]);
+    await badges.settle(id);
+    const kept = (await rowsOf(s, id)).find((r) => r.id === "baseballWon");
+    assert.deepEqual([kept.count, kept.level], [null, "beginner"]);
+    assert.ok(kept.earned.beginner);
+  },
+);
+
+both("the export has them, and deleting the account takes them", async (s) => {
+  const a = await s.signIn("a@example.com");
+  const out = async () =>
+    (await s.call("GET", "/account/export", { cookie: a.cookie })).json;
+  assert.equal("modeBadges" in (await out()), false);
+  await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+  await played(s, { A: [a.id], facts: { A: won } });
+  await mine(s, a);
+  const said = (await out()).modeBadges.find((b) => b.id === "baseballWon");
+  assert.deepEqual([said.count, said.level], [1, "beginner"]);
+  await s.call("DELETE", "/account", { cookie: a.cookie });
+  assert.deepEqual(await rowsOf(s, a.id), []);
+});
+
+both(
+  "the backfill says what it would do, does it, and then has nothing to do",
+  async (s) => {
+    const [a, b, c] = [
+      await s.signIn("a@example.com"),
+      await s.signIn("b@example.com"),
+      await s.signIn("c@example.com"),
+    ];
+    for (const { id } of [a, b])
+      await grantModes(s.store, id, ["speed"], { now: s.now });
+    const race = await played(s, {
+      variant: "speed",
+      A: [a.id],
+      B: [b.id],
+      facts: {
+        A: { ...won, how: "king", finished: true, time: 60_000, batons: 9 },
+        B: { ...lost, how: "king", finished: true, time: 60_300, batons: 14 },
+      },
+    });
+    // a refused game, and one of a player without a mode
+    await played(s, { A: [a.id], checked: false, facts: {} });
+    await played(s, { A: [c.id], facts: { A: won } });
+    const all = async () =>
+      (
+        await Promise.all(
+          [a, b, c].map(({ id }) => s.store.query(`acct#${id}`)),
+        )
+      ).flat();
+    const before = await all();
+    const lines = [];
+    const run = (write) =>
+      backfillModeBadges({
+        store: s.store,
+        now: s.now,
+        write,
+        log: (l) => lines.push(l),
+      });
+    const dry = await run(false);
+    assert.deepEqual(await all(), before);
+    assert.deepEqual([dry.players, dry.margins, dry.failed], [2, 1, 0]);
+    assert.ok(lines.some((l) => /photoFinish, .*to beginner/.test(l)));
+    for (const { id } of [a, b, c])
+      assert.ok(!lines.join("\n").includes(id), "it names nobody");
+    const said = [...lines];
+    lines.length = 0;
+    assert.deepEqual(await run(true), dry);
+    assert.deepEqual(lines, said);
+    const after = await all();
+    assert.equal((await s.store.get(`acct#${a.id}`, race)).facts.margin, 300);
+    assert.deepEqual(await rowsOf(s, c.id), []);
+    assert.deepEqual(
+      after.filter((r) => !/^mode-(badge|game)#/.test(r.sk)),
+      before.filter((r) => !/^mode-game#/.test(r.sk)),
+    );
+    const again = await run(true);
+    assert.deepEqual([again.margins, again.changes], [0, 0]);
+    assert.deepEqual(await all(), after);
+  },
+);

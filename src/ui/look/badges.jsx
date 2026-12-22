@@ -9,7 +9,12 @@
 // nextUp, newestBadges, coin, detail); this only lays them out. Another player's
 // badges still open in openBadges (their profile, the badge moment).
 //
-//   openBadgesTab(host, { list, mine, onClose })  -> { el, close(why), show(id) }
+// An account that has a game mode has the modes' badges under Kubb's, a grid a mode and one
+// across them (`setModes`, the api's answer). The title's count and the Next card stay
+// Kubb's: those badges are apart from its own (backend/api/API.md "Mode badges").
+//
+//   openBadgesTab(host, { list, mine, onClose })
+//     -> { el, close(why), update(mine), setModes(answer) }
 import { useState } from "preact/hooks";
 import {
   BADGE_TEXT,
@@ -17,10 +22,12 @@ import {
   badgesModel,
   coin,
   levelWord,
+  modeBadgeGroups,
   newestBadges,
   nextUp,
   progress,
 } from "../badges-board.js";
+import { registerBadgeIcons } from "../art.js";
 import { Card } from "./parts.jsx";
 import { Art, Bar, TabPage, mountScreen } from "./page.jsx";
 
@@ -47,6 +54,11 @@ export function badgesOrder(model) {
 // What a badge's tile says under its name: its level when had (and the way to the next
 // while there is one, "Club · 25 of 75"), the way while it has begun, else "Not yet"
 export function tileLine(b) {
+  if (b.best) {
+    if (b.count === null) return T.notYet;
+    const best = BADGE_TEXT.best(b.count);
+    return b.level > 0 ? `${levelWord(b.level, b.steps)} · ${best}` : best;
+  }
   const p = progress(b);
   const at = p.next ? b.levels?.[p.next] : null;
   const way =
@@ -79,12 +91,63 @@ function NextCard({ b }) {
   );
 }
 
-export function Badges({ list, mine, start = null }) {
+// A grid of badges, in the order given
+function Grid({ badges, open }) {
+  return (
+    <ul class="lk-badge-grid" data-test="badges-list">
+      {badges.map((b) => (
+        <li
+          key={b.id}
+          class={`lk-badge${b.level > 0 ? "" : " lk-badge-not-yet"}`}
+          data-test="badges-item"
+          data-badge={b.id}
+        >
+          <button
+            type="button"
+            class="lk-badge-btn"
+            aria-label={`${b.name}, ${levelWord(b.level, b.steps)}`}
+            onClick={() => open(b.id)}
+          >
+            <Art
+              cls="lk-coin"
+              make={() => coin(b.id, b.level, 84, b.steps)}
+              keys={[b.id, b.level]}
+            />
+            <b class="lk-badge-name">{b.name}</b>
+            <span class="lk-badge-line">{tileLine(b)}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ModeGroup({ group, open }) {
+  const had = group.badges.filter((b) => b.level > 0).length;
+  return (
+    <section
+      class="lk-badge-group"
+      data-test="badges-group"
+      data-group={group.id}
+    >
+      <div class="lk-sec-head">
+        <h2 class="lk-h2">{group.name}</h2>
+        <span class="lk-muted">{T.count(had, group.badges.length)}</span>
+      </div>
+      <Grid badges={group.badges} open={open} />
+    </section>
+  );
+}
+
+export function Badges({ list, mine, modes = null, start = null }) {
   const model = badgesModel(list, mine);
   const had = model.badges.filter((b) => b.level > 0).length;
   const next = nextUp(model)[0] ?? null;
   const [open, setOpen] = useState(start);
-  const shown = open ? model.badges.find((b) => b.id === open) : null;
+  const groups = modeBadgeGroups(modes);
+  const shown = open
+    ? [model, ...groups].flatMap((g) => g.badges).find((b) => b.id === open)
+    : null;
   return (
     <TabPage
       title={T.title}
@@ -109,31 +172,10 @@ export function Badges({ list, mine, start = null }) {
     >
       {next ? <NextCard b={next} /> : null}
       {had ? null : <p class="lk-muted">{T.none}</p>}
-      <ul class="lk-badge-grid" data-test="badges-list">
-        {badgesOrder(model).map((b) => (
-          <li
-            key={b.id}
-            class={`lk-badge${b.level > 0 ? "" : " lk-badge-not-yet"}`}
-            data-test="badges-item"
-            data-badge={b.id}
-          >
-            <button
-              type="button"
-              class="lk-badge-btn"
-              aria-label={`${b.name}, ${levelWord(b.level, b.steps)}`}
-              onClick={() => setOpen(b.id)}
-            >
-              <Art
-                cls="lk-coin"
-                make={() => coin(b.id, b.level, 84, b.steps)}
-                keys={[b.id, b.level]}
-              />
-              <b class="lk-badge-name">{b.name}</b>
-              <span class="lk-badge-line">{tileLine(b)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      <Grid badges={badgesOrder(model)} open={setOpen} />
+      {groups.map((g) => (
+        <ModeGroup key={g.id} group={g} open={setOpen} />
+      ))}
     </TabPage>
   );
 }
@@ -143,16 +185,21 @@ export function openBadgesTab(
   { list, mine, start = null, onClose = null },
 ) {
   let closed = false;
-  const screen = mountScreen(
-    host,
-    <Badges list={list} mine={mine} start={start} />,
-  );
+  const props = { list, mine, start, modes: null };
+  const screen = mountScreen(host, <Badges {...props} />);
+  const redraw = (more) => {
+    if (!closed) screen.render(<Badges {...Object.assign(props, more)} />);
+  };
   return {
     el: screen.el,
     // a newer answer from the api (src/net/read-cache.js)
     update(next) {
-      if (closed || !next) return;
-      screen.render(<Badges list={list} mine={next} start={start} />);
+      if (next) redraw({ mine: next });
+    },
+    // the modes' badges, for an account that has them (src/net/finding.js modeBadges)
+    setModes(answer) {
+      registerBadgeIcons(answer);
+      redraw({ modes: answer });
     },
     close(why = "tab") {
       if (closed) return;
