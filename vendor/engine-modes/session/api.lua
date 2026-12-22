@@ -644,7 +644,7 @@ end
 function kubbCall(method, arg)
 	local ok, r = pcall(call, method, arg)
 	if ok then return r end
-	return json.encode { error = tostring(r) }
+	return json.encode { error = tostring(r), code = tw.modes.codeOf(r) }
 end
 
 api.call = call

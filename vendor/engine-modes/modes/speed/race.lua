@@ -12,6 +12,7 @@
 --            (modes/speed/many.lua): record?(race, lane, t, before, a) -> events (after the
 --            race's own record), stamp?(race, lane, a) (the race fields a throw carries),
 --            actProblem?(race, lane, a), initRec?(rec), recFields?, recProblem?(race, lane, rec),
+--            laneProblem?(race, lane), facts?(race, lane, f) (a restored lane against its record),
 --            liveKey?(rec) -> two numbers (the order of lanes still in at the limit) }
 --
 -- Lanes commute: a lane action changes only its lane and the race's record of that lane,
@@ -130,9 +131,21 @@ race.laneOptions = laneOptions
 
 -- ---------- making one ----------
 
+-- A race made under other rules than its game has now is refused, with the code "rules".
+function race.checkRules(opts, what)
+	local def = tw.modes.get(opts.variant, opts.game)
+	local why = tw.modes.rulesRefusal(def, opts.variantOptions.rules)
+	if why then tw.modes.refuse(what .. ": " .. why, "rules") end
+end
+
 function race.new(game, o)
 	session = tw.web.session
 	local opts = session.matchOptions(o)
+	-- (4.0.9) a game with a rules number of its own keeps it in its options; a start made
+	-- under another number is refused
+	local vo = opts.variantOptions
+	if vo.rules ~= nil then race.checkRules(opts, "newMatch") end
+	vo.rules = tw.modes.get(opts.variant, opts.game).rules
 	local seats = seatsOf(opts)
 	assert(#seats >= 2 and #seats <= race.MAX_LANES, "newMatch: a race has 2 to " .. race.MAX_LANES .. " lanes")
 	local r = setmetatable({ kind = "match", game = game, opts = opts, seed = opts.seed }, Race)
@@ -268,6 +281,8 @@ function race.restore(game, d, control, opts)
 	if type(d.opts) ~= "table" or d.opts.variant ~= rs.id or d.opts.game ~= rs.game or d.opts.variantRev ~= rs.rev then
 		bad("the race's options are not its own")
 	end
+	if type(d.opts.variantOptions) ~= "table" then bad("the race's options are not its own") end
+	race.checkRules(d.opts, "restore")
 	local shape = race.shapeProblem(d, game)
 	if shape then bad(shape) end
 	local r = setmetatable({ kind = "match", game = game, opts = d.opts, seed = int(d.opts.seed) }, Race)
@@ -314,6 +329,10 @@ function race.restore(game, d, control, opts)
 		end
 		local res = game.result(s)
 		if (res == "finish") ~= (rec.finish ~= nil) then bad("lane " .. L .. "'s finish is not its lane's") end
+		if game.laneProblem then
+			local why = game.laneProblem(r, L)
+			if why then bad("lane " .. L .. "'s " .. why .. " is not its record's") end
+		end
 		if (res == "out") ~= (rec.out == "early") then bad("lane " .. L .. "'s early king is not its lane's") end
 	end
 	if int(d.throws) ~= throws then bad("the race's throws") end
@@ -1162,11 +1181,14 @@ function Race:facts(L)
 	if rs.phase == "over" then
 		if rs.winner == nil then result = "tied" elseif rs.winner == L then result = "won" else result = "lost" end
 	end
-	return { result = result, won = rs.winner == L, place = place, lanes = #rs.lanes, finished = rec.finish ~= nil,
+	local f = { result = result, won = rs.winner == L, place = place, lanes = #rs.lanes, finished = rec.finish ~= nil,
 		time = rec.time, batons = rec.batons, down = rec.down, earlyKing = rec.out == "early" or nil,
 		left = rec.out == "left" or nil, resigned = rec.out == "left", vsBot = vsBot, how = rs.how,
 		-- (4.0.8) the computer plays this lane, by the race's own seating (absent on a person's)
 		cpu = self:laneCpu(L) or nil }
+	-- (4.0.11) what the game itself has to say of the lane
+	if self.game.facts then self.game.facts(self, L, f) end
+	return f
 end
 
 -- The seats a finished race has facts for: every lane (modeFacts).

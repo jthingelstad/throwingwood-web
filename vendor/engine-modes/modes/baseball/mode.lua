@@ -9,7 +9,12 @@ local other = tw.pitch.other
 
 local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 2, seats = 1,
 	batons = 6, togo = true, Game = baseball.Game,
+	choices = { { id = "innings", name = "Innings", default = baseball.INNINGS, choices = {} } },
 	scenes = { { id = "ballpark", name = "Ballpark", surfaces = { "grass" }, sets = { "classic" } } } }
+
+for n = baseball.INNINGS, 9 do
+	def.choices[1].choices[n - baseball.INNINGS + 1] = { value = n, label = tostring(n), text = n .. " innings" }
+end
 
 -- Every fixed string the mode writes into a saved game: its state's values, then its rulings.
 def.words = {}
@@ -20,6 +25,7 @@ for _, w in ipairs { "1 run", "king: 1 run", "king on the rebound: 1 run", "king
 	"throw-off: hit", "throw-off: miss" } do
 	def.words[w] = true
 end
+for w in pairs(baseball.LENGTHS) do def.words[w] = true end
 for n = 2, 10 do def.words[n .. " runs"] = true end
 for n = 1, baseball.STRIKES do def.words["strike " .. n] = true end
 
@@ -125,7 +131,7 @@ function baseball.view(g, null)
 	local v = g.variant
 	local home = other(v.away)
 	local out = { phase = v.phase, away = v.away, chooser = v.wait, inning = v.inning, half = v.half,
-		innings = baseball.INNINGS, last = g:last(),
+		innings = baseball.innings(g), last = g:last(),
 		strikes = v.strikes, batonsLeft = v.phase == "over" and 0 or g.batonsLeft, unlimited = g:unlimited(),
 		line = {}, box = {}, how = g.how, events = copy(v.events) }
 	local batting = v.half == "top" and v.away or home
@@ -135,7 +141,7 @@ function baseball.view(g, null)
 		-- the half being played shows its runs so far
 		if open and side == batting and #innings < v.inning then innings[v.inning] = v.halfRuns end
 		-- (a run an early king gave home in the top is in the bottom's cell once it starts)
-		for i = #innings + 1, baseball.INNINGS do innings[i] = null end
+		for i = #innings + 1, out.innings do innings[i] = null end
 		local b = v.box[side]
 		out.line[side] = { innings = innings, R = b.runs, K = b.kings, LS = b.left }
 		out.box[side] = copy(b)
@@ -153,8 +159,7 @@ function def.view(s)
 	return out
 end
 
-local NUMBER = { "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" }
-local function inningsWord() return NUMBER[baseball.INNINGS] or tostring(baseball.INNINGS) end
+local function inningsWord(g) return g.variant.length or "six" end
 local HOWTEXT = { walkoff = "a walk-off", kings = "more kings", throwoff = "the throw-off", resigned = "resigned" }
 
 function def.over(s)
@@ -169,11 +174,11 @@ function def.over(s)
 	local lines = {}
 	if g.how == "throwoff" then
 		title = name(won) .. " wins the throw-off"
-		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. ", kings level, after " .. inningsWord()
+		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. ", kings level, after " .. inningsWord(g)
 			.. " innings; round " .. v.throwoff.round
 	elseif g.how == "kings" then
 		title = name(won) .. " wins on kings, " .. W.kings .. " to " .. L.kings
-		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. " after " .. inningsWord() .. " innings"
+		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. " after " .. inningsWord(g) .. " innings"
 	elseif g.how == "walkoff" then lines[1] = "A walk-off in the last inning"
 	elseif g.how == "resigned" then lines[1] = name(lost) .. " resigned" end
 	for _, side in ipairs { v.away, other(v.away) } do
@@ -181,14 +186,15 @@ function def.over(s)
 		lines[#lines + 1] = name(side) .. ": " .. b.runs .. (b.runs == 1 and " run, " or " runs, ")
 			.. b.kings .. (b.kings == 1 and " king" or " kings")
 	end
-	return { winner = won, how = HOWTEXT[g.how] or ("after " .. inningsWord() .. " innings"), title = title, lines = lines }
+	return { winner = won, how = HOWTEXT[g.how] or ("after " .. inningsWord(g) .. " innings"), title = title, lines = lines }
 end
 
 -- ---------- what a finished game says of a seat ----------
 
 -- For chips and badges, flat, with session/badgefacts's names where the two games share a
 -- fact. nil until the game is over. `vsBot` is the computer's level, absent against a
--- person; `behind` the most runs it trailed by, won or lost; `field` and `base` kubbs and the
+-- person; `innings` is the inning it ended in and `length` how many it was to have;
+-- `behind` the most runs it trailed by, won or lost; `field` and `base` kubbs and the
 -- `most...` with one baton are read from the turn's record, one turn a half.
 function def.facts(s, sd)
 	local g = s.m.game
@@ -196,7 +202,7 @@ function def.facts(s, sd)
 	if g.phase ~= "over" then return nil end
 	local opp, b = other(sd), v.box[sd]
 	local out = { side = sd, away = sd == v.away, result = g.winner == sd and "won" or "lost", how = g.how,
-		resigned = g.how == "resigned" and g.winner ~= sd, innings = v.inning,
+		resigned = g.how == "resigned" and g.winner ~= sd, innings = v.inning, length = baseball.innings(g),
 		batons = b.batons, hits = b.hits, runs = b.runs, kings = b.kings, strikeouts = b.strikeouts, left = b.left,
 		against = v.box[opp].runs, walkoff = g.how == "walkoff" and g.winner == sd,
 		throwoff = v.throwoff ~= nil, throwoffRounds = v.throwoff and v.throwoff.round or 0,
@@ -209,7 +215,7 @@ function def.facts(s, sd)
 	-- the line, the half a side resigned in with it
 	local line = baseball.view(g, nil).line
 	local mine, theirs = 0, 0
-	for i = 1, baseball.INNINGS do
+	for i = 1, baseball.innings(g) do
 		local a, h = line[v.away].innings[i], line[other(v.away)].innings[i]
 		local me, them = sd == v.away and a or h, sd == v.away and h or a
 		if me then
@@ -223,7 +229,7 @@ function def.facts(s, sd)
 		out.behind = math.max(out.behind, theirs - mine)
 		if sd ~= v.away then mine = mine + (me or 0) end
 	end
-	for n = 1, math.min(#g.sheet.turns, 2 * baseball.INNINGS) do
+	for n = 1, math.min(#g.sheet.turns, 2 * baseball.innings(g)) do
 		local t = g.sheet.turns[n]
 		if t.side == sd then
 			for _, x in ipairs(t.batons) do
@@ -247,8 +253,10 @@ end
 
 local function side(x) return x == "A" or x == "B" end
 
-function def.shape(g)
-	local v, I = g.variant, baseball.INNINGS
+function def.shape(g, vo)
+	local v, I = g.variant, baseball.innings(g)
+	if v.length ~= nil and not baseball.LENGTHS[v.length] then return "not a length a baseball game has" end
+	if I ~= (vo and vo.innings or baseball.INNINGS) then return "the innings are not the ones chosen" end
 	if not PHASES[v.phase] then return "no such phase of a baseball game" end
 	if not side(v.away) then return "no away side" end
 	if v.phase ~= "choose" and g.first ~= v.away then return "the away side does not bat first" end

@@ -211,11 +211,24 @@ end
 -- mode under preview.
 local function modeFeature(def) return "variant:" .. def.id .. ":" .. def.rev end
 
--- What this engine announces: lobby.FEATURES and each mode it carries.
+-- (4.0.10) What says it has the mode's option `id` too (core/modes `choices`). An engine from
+-- before the option announces the same revision and would play the game without it.
+local function optionFeature(def, id) return modeFeature(def) .. ":" .. id end
+
+-- What this engine announces: lobby.FEATURES, each mode it carries and each option of those.
 function lobby.features()
 	local out = {}
 	for i, f in ipairs(lobby.FEATURES) do out[i] = f end
-	for _, id in ipairs(tw.modes.ids()) do out[#out + 1] = modeFeature(tw.modes.get(id)) end
+	for _, id in ipairs(tw.modes.ids()) do
+		local first, seen = tw.modes.get(id), {}
+		out[#out + 1] = modeFeature(first)
+		for _, e in ipairs(first.games or { {} }) do
+			for _, c in ipairs(tw.modes.get(id, e.id).choices or {}) do
+				if not seen[c.id] then out[#out + 1] = optionFeature(first, c.id) end
+				seen[c.id] = true
+			end
+		end
+	end
 	return out
 end
 
@@ -252,6 +265,7 @@ function lobby.mayPlay(engine, match, lenient)
 	local variant = truthy(setup) and get(setup, "variant") or nil
 	if why == nil and variant ~= nil then
 		local text = tw.modes.refusal(variant, get(setup, "variantRev") or 0, get(setup, "game"))
+			or tw.modes.optionsRefusal(tw.modes.get(variant, get(setup, "game")), get(setup, "variantOptions"))
 		if text then out.ok, out.why, out.text = false, "variant", text end
 	end
 	return out
@@ -291,13 +305,22 @@ function lobby.startCheck(players, members, host, lenient, doc)
 	end
 	local def = modeOf(doc)
 	if def then
-		-- (4.0.0) every player's client must play the mode as this engine does
+		-- (4.0.0) every player's client must play the mode as this engine does, and (4.0.10)
+		-- have each option the host chose (a default is never in the document)
+		local needs = { modeFeature(def) }
+		for _, c in ipairs(def.choices or {}) do
+			if get(get(doc, "variantOptions"), c.id) ~= nil then needs[#needs + 1] = optionFeature(def, c.id) end
+		end
+		local function plays(me)
+			for _, f in ipairs(needs) do if not lobby.announces(me, f) then return false end end
+			return true
+		end
 		for _, s in ipairs(lobby.SIDES) do
 			for _, p in ipairs(js.isTable(get(players, s)) and get(players, s) or {}) do
 				local id = get(p, "id")
 				if get(p, "cpu") ~= true and not lobby.isSeat(id) and not same(id, host)
 					and not includes(differ, id) and not includes(unknown, id)
-					and not lobby.announces(get(byId[id], "me"), modeFeature(def)) then
+					and not plays(get(byId[id], "me")) then
 					differ[#differ + 1] = id
 				end
 			end
@@ -313,6 +336,7 @@ function lobby.startCheck(players, members, host, lenient, doc)
 	if unavailable then out.ok, out.why, out.text = false, "scene", unavailable end
 	if variantOf(doc) then
 		local refusal = tw.modes.refusal(variantOf(doc), nil, gameOf(doc))
+			or tw.modes.optionsRefusal(def, get(doc, "variantOptions"))
 			or (#differ > 0 and "a player's app has another version of " .. def.name .. ": update it, then start")
 		if refusal then out.ok, out.why, out.text = false, "variant", refusal end
 	end
