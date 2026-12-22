@@ -458,7 +458,7 @@ test("Most used: known emotes with a count, three at most", () => {
     [
       { id: "ready", count: 2 },
       { id: "timber", count: 9 },
-      { id: "nope", count: 50 },
+      { id: "no-such-emote", count: 50 },
       { id: "my-bad", count: 0 },
       { id: "crown-tip", count: 4 },
       { id: "close-one", count: 1 },

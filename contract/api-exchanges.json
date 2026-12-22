@@ -3726,7 +3726,7 @@
         "status": 200,
         "headers": {},
         "body": {
-          "catalogRevision": "cbd4ef92f798",
+          "catalogRevision": "54fdbbca19fd",
           "owned": [
             "crying-baton",
             "laughing-kubb",
@@ -3770,7 +3770,7 @@
         "headers": {},
         "body": {
           "bought": true,
-          "catalogRevision": "cbd4ef92f798",
+          "catalogRevision": "54fdbbca19fd",
           "owned": [
             "crying-baton",
             "side-eye-king",
@@ -3867,7 +3867,7 @@
         "status": 200,
         "headers": {},
         "body": {
-          "catalogRevision": "cbd4ef92f798",
+          "catalogRevision": "54fdbbca19fd",
           "owned": [
             "crying-baton",
             "side-eye-king",

@@ -417,7 +417,7 @@ test("readPush carries a keep's emotes and tally, and a tally push's", () => {
     log: [],
     emotes: [
       { s: 0, d: 5, by: "B", seat: 0, id: PRO, acct },
-      { s: 0, d: 5, by: "B", seat: 0, id: "nope", acct },
+      { s: 0, d: 5, by: "B", seat: 0, id: "no-such-emote", acct },
     ],
     tally: { [acct]: { [FREE]: 3 } },
   });
@@ -427,7 +427,7 @@ test("readPush carries a keep's emotes and tally, and a tally push's", () => {
   assert.deepEqual(keep.body.tally, { [acct]: { [FREE]: 3 } });
   const tally = msg("tally", `tally:${T0}`, {
     pitch: CODE,
-    tally: { [acct]: { [FREE]: 1, nope: 2 } },
+    tally: { [acct]: { [FREE]: 1, "no-such-emote": 2 } },
   });
   assert.deepEqual(tally.body, {
     pitch: CODE,
@@ -811,7 +811,7 @@ for (const kind of ["memory", "dynamo"]) {
     assert.deepEqual(await use(a), { [FREE]: 1, [PRO]: 4 });
     // a tally with nothing in the catalog is taken and counts nothing
     assert.equal(
-      (await s.tallyPush(T0 + 7, { [a.id]: { nope: 1 } })).status,
+      (await s.tallyPush(T0 + 7, { [a.id]: { "no-such-emote": 1 } })).status,
       200,
     );
     assert.deepEqual(await use(a), { [FREE]: 1, [PRO]: 4 });
