@@ -345,6 +345,14 @@ end
 -- (3.3.0) Where the planned drill first touches the ground: the end of the arc drawn
 -- (arcLaunch: sol.land out from the hand along the swivel). A person's is the circle;
 -- a watched computer's is short of the rest it aims at. nil for a baton.
+-- (4.0.7) The predicted landing { x, y, T } for a recording, or nil when a number is not
+-- finite (an absurd launch): a reply must stay JSON.
+local function finiteLanding(fl)
+	local function ok(v) return type(v) == "number" and v == v and v > -1e9 and v < 1e9 end
+	if ok(fl.lx) and ok(fl.ly) and ok(fl.T) then return { x = fl.lx, y = fl.ly, T = fl.T } end
+	return nil
+end
+
 function throw.landingOf(s)
 	if not s.drill or s.projectile ~= "kubb" then return nil end
 	local sol = throw.aimPlan(s)
@@ -1785,7 +1793,9 @@ function throw.fire(s, L, how, info)
 	local rec, bursts, hitAt = recording.make(pb, how, info,
 		{ x = s.playerX, y = s.playerY, speed = L.speed, loft = L.loft, swivel = L.swivel, tilt = tilt,
 			tumble = tumble, legal = legal },
-		{ x = fl.lx, y = fl.ly, T = fl.T },
+		-- (4.0.7) the predicted landing is for drawing; a launch no person makes (a speed of
+		-- thousands, backwards) can leave it NaN, which no JSON carries: then it is left out
+		finiteLanding(fl),
 		{
 			flag = flag, legal = legal, down = down, toppled = res.toppled, hit = hit,
 			distance = distance, landX = ex, landY = ey,

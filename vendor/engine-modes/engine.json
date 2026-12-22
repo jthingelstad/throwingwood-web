@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "4.0.6",
+  "version": "4.0.7",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -28,7 +28,7 @@
     "core/cards.lua": "ec1bd088a06b1dc4f4a8294050800ddde891d25189ee339aa5568cf61f65cafc",
     "core/carrycache.lua": "9b56dbd0b3356514e4af67d4d6355684d2b0fc887ba69f22091ce85c33feb326",
     "core/collide.lua": "f8895b08ddcd993c17b9c61d46017822bb996f50ac930a0ca8fd76093f11f3c5",
-    "core/cpu.lua": "78a46819651718f88247f2933947e971136ba970fa6989fd684bf3aad98456d2",
+    "core/cpu.lua": "3548a48783217169d23d1040eba5349722cf9b3a4d0107d6753c2254daa26c96",
     "core/debris.lua": "8b83667ca5b8e13af488b558820fd07af32734d4d25b685796a63c7fe6b2d700",
     "core/drill.lua": "521eff03bf9dbb36a0c2a8f622303ce10d1fa860346850f6ef48e177326725b4",
     "core/drills.lua": "ae4113243ab8d677abc80310bad9e998f8da7380b193e1405b311662904a0103",
@@ -49,7 +49,7 @@
     "core/namewords.lua": "f205f5e853390c71e076a9937ff82473a92e6b2ffa4c69c9735ff6dffde2177c",
     "core/notation.lua": "b669147e61ffef659e91965437852d0033907127fb6e28d188aab2f3863b3eb4",
     "core/order.lua": "6f33b8cbf5aacf73ae8d6a8999b5a1a1d33c8185803a0f51fc025947dc051aff",
-    "core/outcome.lua": "067d31c8a2a4b1f680435e5fc11f45fba797a7f10bb57e470a1476b21ac5169d",
+    "core/outcome.lua": "4a7a97303e7506aaeb77d1fa880400c6b380094e3559a51f92a735043acc6ac8",
     "core/palette.lua": "e651528f8baaf9c402f12bf8162fcb4705f89715c56461570cbb0ff0e8c8dc1e",
     "core/piece.lua": "b19d5ef562bd96679a214c3cb62b50b56eb62c284a20ab1d3f0ee6b62f6fcd8c",
     "core/pitch.lua": "225d7ce5e55158978b5f5faa60eada0c14a59cc1906e9dd3e9301e84884dd4b1",
@@ -79,9 +79,9 @@
     "core/watch.lua": "ef3cae3946fbc5dab11e57d68242e0554d0ef4364902fd7862dc71586ad6f5a1",
     "core/wind.lua": "5be8fbc824ab65f875570249012fe334c5327b93f5036d37e2679e8bef93a876",
     "core/wood.lua": "e374a509ac553568a41f6396f6b19d3efc6d2c77ce9963a16fd7ecb15abef701",
-    "core/world.lua": "e38cd22fd76ff895a6c537cf99a6cf3e6928ac981f2ebc48cc90654dd8379429",
-    "modes/baseball/mode.lua": "6a22f67967906edb57c5b67a8583b059bbdbd7d17d5b4327a993d7fc9320ad78",
-    "modes/baseball/rules.lua": "86913b3e5effd606d2d8a19cb1cdd5e6c3e487491eb40cdb8577dffdb7c5ceda",
+    "core/world.lua": "1c491b353cc6a83d7700ada744b99fcd3bed8c218ef80131b3bb0d8257119ac5",
+    "modes/baseball/mode.lua": "2d75356afadd4c856e5236ad2593a4081ea486436824e1ccf033e744d26c6a90",
+    "modes/baseball/rules.lua": "14bf8747443f8e6959dd4213f328165ecdf35af9013d4bc04ec25cae6ee8fb40",
     "modes/list.lua": "955cacb6a8c8babadf2e8368316ea49b33f3f476df5af92449c0bb51fa61546b",
     "modes/power/buyer.lua": "ab467f22a26aa529f14fcfce6409c0d2d13ba18d1c8d6e36304f058e5a04f4ea",
     "modes/power/game.lua": "558eb5525ba61c703e330035d178f3009361f0ec14444558e36371e68f50f63a",
@@ -110,12 +110,12 @@
     "session/record.lua": "550a23b2727d771704fc8aa48dfd57050f843992d3fc3aee6a271975c37db7f6",
     "session/recording.lua": "7c3042eb2ff585731b53d22618576c64ac4c263231d856f3f3538fd1e8cf520a",
     "session/replay.lua": "541f84d59c41495c7173fc0cb7f5ead124a1faac01386ed660877c0d0285ca28",
-    "session/session.lua": "ffecd973829d744162dee75dd73e9174f3741b647f0b11b280f8e57b73406641",
+    "session/session.lua": "27bd2f24458469dcdc70b4819d75f0d7fe7942f8c704c94edddedaa822534590",
     "session/sha256.lua": "ae2c23ba7dd0897b138799f9c81a2798a94487723ec71be7c0c79e751568c2cf",
     "session/shape.lua": "f2e852debe82ffcfed170a725ea2f9aad1249c1878bd968b167f1f93c805e2ae",
     "session/slice.lua": "0ae934a4b1ed47084522e1eec9d83434f2283cb9947993ac92199bc28d2e3f8f",
     "session/snapshottransfer.lua": "bb08d79b3854b799a460d9a6af427f5489cb98078d3ffa2ac50b36f753a493f4",
-    "session/throw.lua": "12f08d4da09c6a6af16f5562f4750fb5315ef9e34a505f61cdea96fc2dd91661",
+    "session/throw.lua": "73818ea775bc82c8e6e2f7395d49dc0011554ca641639bfb54fa2bee5dfe7bdb",
     "session/togo.lua": "8348af231c4a3cb2cc7ac82fe632987dcb3e757d5e8873afc21017c954d5e8c1",
     "session/touch.lua": "fde1fe4151ffcb1efba7d5dc8fdab8f7fbc8dee93cb2f66d705cd59141f26c1e",
     "session/trust.lua": "e52ce4925813f75460c79aa9a91b69f59871a0ab524ec91c633b0e6086b76f88",
@@ -126,10 +126,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "b0aa6020f12d0a0079e548c34a77b686ea33f1e794bc8aa01d0d96da7969ef42"
+    "version.lua": "e029cd04d125f9ff2e2e082389aa0422e0c8ff6ab637a9c5a0fd7446ae69da35"
   },
   "bundle": {
-    "sha256": "03aba4f800853117f63d60a2efd98a4d44702639fd93010fe498f6277a85b592"
+    "sha256": "c62cec66005c7e1991478e444440c691d12b64584eed1455d9f297dd0d7732f7"
   },
   "calls": [
     {
@@ -895,7 +895,7 @@
   "modes": [
     {
       "id": "baseball",
-      "rev": 1,
+      "rev": 2,
       "preview": true
     },
     {

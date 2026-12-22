@@ -3734,6 +3734,13 @@ function DRAG.stageStore(w, t, stamp, bodies, m, nPair, nb, pressure, useGyro)
 			-- knock come at the impact); one test a contact, no arithmetic
 			if not first.touchT then first.touchT = w.time end
 			if not other.touchT then other.touchT = w.time end
+			-- (4.0.7) the first moment the thrown piece itself struck each one: who it met
+			-- first, which a rule may ask (Baseball Kubb: a field kubb before a base)
+			if first == proj then
+				if not other.batonT then other.batonT = w.time end
+			elseif other == proj then
+				if not first.batonT then first.batonT = w.time end
+			end
 			if proj and not w.firstHit and (first == proj or other == proj) then
 				noteContact(w, proj, (first == proj) and other or first, cPx[idx], cPy[idx], cPz[idx])
 			end
@@ -4462,7 +4469,8 @@ end
 --   kingToppled           true if a king toppled
 --   outNotToppled         ids of kubbs that ended outside the pitch without toppling
 --   bodies[id]            {kind, x, y, z, qw, qx, qy, qz, toppled, touched, out, leftPitch,
---                         touchT (4.0.3: when it was first struck, nil if never)}
+--                         touchT (4.0.3: when it was first struck, nil if never),
+--                         batonT (4.0.7: when the thrown piece itself first struck it)}
 --   firstContact, firstHit  the projectile's first contact (any) and first body hit
 --   blast, shieldHit        (opts.special) { t, x, y, r } and { t, x, y, z, id }, when they happened
 function world.result(w)
@@ -4482,7 +4490,7 @@ function world.result(w)
 		r.bodies[b.id] = {
 			kind = b.kind, x = b.x, y = b.y, z = b.z, qw = b.qw, qx = b.qx, qy = b.qy, qz = b.qz,
 			toppled = b.toppled, touched = b.touched, out = out, leftPitch = b.leftPitch,
-			touchT = b.touchT,
+			touchT = b.touchT, batonT = b.batonT,
 		}
 		if world.tune.seatHistory > 0 and b.kind == "kubb" then
 			-- nil means a new placement. A loose or thrown piece has no

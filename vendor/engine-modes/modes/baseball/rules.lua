@@ -1,6 +1,8 @@
--- Baseball Kubb: the rulebook (MODES.md "Baseball view"). Nine innings on an ordinary
+-- Baseball Kubb: the rulebook (MODES.md "Baseball view"). Six innings on an ordinary
 -- pitch. A half is six batons or three strikes. Field kubbs first, then baseline kubbs, a
--- run each, then the king: a run, counted apart, and the pitch is set up again.
+-- run each, then the king: a run, counted apart, and the pitch is set up again. A king down
+-- before its turn gives the other side a run and a king and ends the half. Tied after the
+-- last inning, the side with more kings wins, else the throw-off decides.
 --
 -- It inherits rules.Game (core/rules) and replaces what a baton, the king and the end of a
 -- turn mean; the inkast, its judgment, raising and penalty kubbs are Kubb's own. A half is
@@ -15,7 +17,9 @@
 --   inning, half ("top" | "bottom"), strikes
 --   halfRuns    runs in the half being played; halfBatons its batons
 --   innings     { A = { runs, ... }, B = { ... } }, one number per half finished
---   box         { A = { batons, hits, runs, kings, strikeouts, left }, B = ... }
+--   box         { A = { batons, hits, runs, kings, strikeouts, left, early }, B = ... }
+--               (kings counts the kings a side was given by the other's early king; early
+--               the early kings a side threw)
 --   throwoff    { round, A = "hit" | "miss", B = ... }, from the first tie on
 --   events      what the last throw or choice caused, in order
 import "core/tw"
@@ -30,23 +34,25 @@ local abs, sort = math.abs, table.sort
 
 local baseball = {}
 
-baseball.INNINGS = 9
+baseball.INNINGS = 6   -- read as the game is played: nothing else counts them
 baseball.STRIKES = 3
 
 -- What the creator of the game may still rule on. One place, read as the game is played: a
 -- change here raises the mode's `rev`.
 baseball.rulings = {
-	earlyKing = "strike",        -- a king down before its turn: the throw is void and a strike
-	                             -- ("half": the throw is void and the half is over)
 	strikesThroughKing = true,   -- strikes carry on through a king (false: a king clears them)
-	walkOff = true,              -- a run that puts home ahead in the bottom of the ninth ends it
-	skipNinth = true,            -- home does not bat in the ninth when it is ahead
+	walkOff = true,              -- a run that puts home ahead in the bottom of the last inning
+	                             -- ends it
+	skipLast = true,             -- home does not bat in the last inning when it is ahead
 	survivors = "slot",          -- a field kubb left standing joins the attacked baseline, in
 	                             -- the nearest free place
 }
 
 baseball.tune = {
 	slotClear = 0.3,   -- m; a place on the baseline is taken when a kubb stands this near it
+	kingFear = 1,      -- the computer's reach across for the king, times Kubb's (modes/baseball/mode);
+	                   -- 1 keeps Kubb's margins. Off until the Gym shows a larger one helps: 1.5
+	                   -- measured no different (no early kings at either, 150 games a level pair)
 }
 
 local Game = {}
@@ -59,7 +65,7 @@ local function event(g, e)
 end
 
 local function freshBox()
-	return { batons = 0, hits = 0, runs = 0, kings = 0, strikeouts = 0, left = 0 }
+	return { batons = 0, hits = 0, runs = 0, kings = 0, strikeouts = 0, left = 0, early = 0 }
 end
 
 -- ---------- the start ----------
@@ -109,7 +115,7 @@ function Game:need()
 	return Base.need(self)
 end
 
--- The ninth is played to three strikes, its batons handed back six at a time.
+-- The last inning is played to three strikes, its batons handed back six at a time.
 function Game:unlimited()
 	return self.variant.phase == "play" and self.variant.inning >= baseball.INNINGS
 end
@@ -199,13 +205,20 @@ function Game:_startTurn()
 	elseif v.phase == "play" then
 		local n = self.turn + 1
 		v.inning, v.half = (n + 1) // 2, n % 2 == 1 and "top" or "bottom"
-		v.strikes, v.halfRuns, v.halfBatons = 0, 0, 0
+		-- home's cell may hold a run already: the one the top's early king gave it
+		v.strikes, v.halfRuns, v.halfBatons = 0, v.given or 0, 0
+		v.given = nil
 	end
 	Base._startTurn(self)
 	if v.phase == "throwoff" then self.batonsTotal, self.batonsLeft = 1, 1 end
 end
 
--- The half is over: why is "strikes", "batons", "king" (the early king ruling) or "walkoff".
+-- The last inning, being played or over.
+function Game:last()
+	return self.variant.inning >= baseball.INNINGS
+end
+
+-- The half is over: why is "strikes", "batons", "early" (an early king) or "walkoff".
 function Game:_endHalf(why)
 	local v, att, def = self.variant, self.attacker, self.defender
 	local box, runs = v.box, v.halfRuns
@@ -217,11 +230,20 @@ function Game:_endHalf(why)
 	local away, home = v.away, other(v.away)
 	local lead = box[home].runs - box[away].runs
 	if why == "walkoff" then return self:_finish(home, "walkoff") end
-	if v.inning >= baseball.INNINGS then
+	if self:last() then
 		if v.half == "top" then
-			if lead > 0 and baseball.rulings.skipNinth then return self:_finish(home, "nine") end
+			if lead > 0 and baseball.rulings.skipLast then
+				-- home does not bat; a run the early king gave it is its cell all the same
+				if v.given then
+					local h = v.innings[home]
+					h[#h + 1], v.given = v.given, nil
+				end
+				return self:_finish(home, "innings")
+			end
 		elseif lead ~= 0 then
-			return self:_finish(lead > 0 and home or away, "nine")
+			return self:_finish(lead > 0 and home or away, "innings")
+		elseif box.A.kings ~= box.B.kings then
+			return self:_finish(box.A.kings > box.B.kings and "A" or "B", "kings")
 		else
 			v.phase, v.throwoff = "throwoff", { round = 1 }
 			event(self, { kind = "throwoff", round = 1 })
@@ -273,9 +295,25 @@ end
 
 -- ---------- batons ----------
 
+-- The first moment the baton itself struck one of `list` (o.batonT), or nil.
+local function firstStruck(times, list)
+	local t
+	for _, k in ipairs(list) do
+		local x = times and times[k.id]
+		if x and (not t or x < t) then t = x end
+	end
+	return t
+end
+
 -- What the baton did, judged once it has all come to rest. Nothing is applied here.
--- Returns "void" | "king" | "hit" | "miss", why it is a strike, and the lists { field, base,
--- early } of kubb ids.
+-- Returns "void" | "early" | "king" | "rebound" | "hit" | "miss", why it is a strike, and
+-- the lists { field, base, early } of kubb ids (early: kubbs that are stood up again).
+--
+-- A base counts only once the field is clear: knocked over in the throw that clears it, only
+-- when the baton struck a field kubb before it struck any base (o.batonT); otherwise it is
+-- stood up again. A king down before its turn is an early king, unless the same throw left
+-- nothing of the defender's standing and the king was struck after the last of those kubbs
+-- (o.touchT): a king on the rebound, which counts.
 function Game:_read(o)
 	local def = self.defender
 	local king, down = o.kingToppled or false, {}
@@ -286,25 +324,47 @@ function Game:_read(o)
 			down[id] = true
 		end
 	end
-	local got = { field = {}, base = {}, early = {} }
+	local got = { field = {}, base = {}, early = {}, why = nil }
 	if o.illegal then return "void", "illegal", got end
 	local kingShot = self:allDown(def)
-	if king and not kingShot then return "void", "early", got end
 	if kingShot then
 		if king then return "king", nil, got end
 		return "miss", "king", got
 	end
+	local field, bases = self:fieldKubbs(def), self:baseKubbs(def)
 	local standing = 0
-	for _, k in ipairs(self:fieldKubbs(def)) do
+	for _, k in ipairs(field) do
 		if not down[k.id] then standing = standing + 1 end
 	end
+	local basesCount = standing == 0
+	if basesCount and #field > 0 then
+		local tf, tb = firstStruck(o.batonT, field), firstStruck(o.batonT, bases)
+		basesCount = tf ~= nil and (tb == nil or tf <= tb)
+	end
+	-- why a base down is stood up again: a field kubb still stands, or the baton struck a base
+	-- before it struck a field kubb
+	got.why = standing > 0 and "field" or "order"
 	for _, id in ipairs(self.ids) do
 		local k = self.kubbs[id]
 		-- a kubb of the thrower's own end is stood up again and counts for nothing
 		if down[id] and k.half == def then
-			local list = k.kind == "field" and got.field or standing == 0 and got.base or got.early
+			local list = k.kind == "field" and got.field or basesCount and got.base or got.early
 			list[#list + 1] = id
 		end
+	end
+	if king then
+		-- everything left went down in this throw, and the king after the last of it
+		local all = #got.early == 0
+		local last = 0
+		for _, list in ipairs { field, bases } do
+			for _, k in ipairs(list) do
+				local t = o.touchT and o.touchT[k.id]
+				if not down[k.id] or not t then all = false elseif t > last then last = t end
+			end
+		end
+		local tk = o.touchT and o.touchT.king
+		if all and tk and tk > last then return "rebound", nil, got end
+		return "early", nil, got
 	end
 	if #got.field + #got.base > 0 then return "hit", nil, got end
 	return "miss", #got.early > 0 and "base" or "miss", got
@@ -337,8 +397,9 @@ function Game:throwBaton(o, player)
 	self.batonIndex, self.batonsLeft = self.batonIndex + 1, self.batonsLeft - 1
 	-- The turn's record keeps Kubb's tokens, for core/match: "Z" is a throw whose every effect
 	-- is put back. A king ends no game here, so it is never "K"; the score is in g.variant.
-	local token = what == "void" and "Z" or (what == "king" or why == "king") and "="
-		or what == "hit" and tw.notation.hitToken(#got.field, #got.base, false) or "-"
+	local void = what == "void" or what == "early"
+	local token = void and "Z" or (what == "king" or why == "king") and "="
+		or (what == "hit" or what == "rebound") and tw.notation.hitToken(#got.field, #got.base, false) or "-"
 	local at = {}
 	for _, list in ipairs { got.field, got.base } do
 		for _, id in ipairs(list) do
@@ -347,16 +408,32 @@ function Game:throwBaton(o, player)
 		end
 	end
 	self.sheet:baton(pid, token, at)
-	if #got.early > 0 then
-		event(self, { kind = "returned", kubbs = got.early })
+	if #got.early > 0 and not void then
+		event(self, { kind = "returned", kubbs = got.early, why = got.why })
 	end
-	if what ~= "void" then self:_applyMoved(o, what == "king") end
+	if not void then self:_applyMoved(o, what == "king" or what == "rebound") end
 
-	if v.phase == "throwoff" then return self:_throwoff(what == "hit" and #got.base > 0) end
+	if v.phase == "throwoff" then
+		return self:_throwoff((what == "hit" or what == "rebound") and #got.base > 0)
+	end
 
 	local box = v.box[att]
 	box.batons, v.halfBatons = box.batons + 1, v.halfBatons + 1
-	if what == "hit" then
+	if what == "early" then
+		-- the other side's: a run and a king, in its own cell for this inning
+		local theirs = v.box[def]
+		theirs.runs, theirs.kings, box.early = theirs.runs + 1, theirs.kings + 1, box.early + 1
+		if v.half == "top" then
+			v.given = (v.given or 0) + 1
+		else
+			local line = v.innings[def]
+			line[v.inning] = line[v.inning] + 1
+		end
+		self:_resetPitch()
+		event(self, { kind = "early", side = att, to = def })
+		return self:_endHalf("early")
+	end
+	if what == "hit" or what == "rebound" then
 		for _, list in ipairs { got.field, got.base } do
 			for _, id in ipairs(list) do
 				self.kubbs[id].where = "hand"
@@ -369,13 +446,15 @@ function Game:throwBaton(o, player)
 			self:_score(#got.base)
 			event(self, { kind = "run", side = att, count = #got.base, kubbs = got.base })
 		end
-	elseif what == "king" then
-		box.hits, box.kings = box.hits + 1, box.kings + 1
+	end
+	if what == "king" or what == "rebound" then
+		if what == "king" then box.hits = box.hits + 1 end
+		box.kings = box.kings + 1
 		self:_score(1)
 		self:_resetPitch()
 		if not baseball.rulings.strikesThroughKing then v.strikes = 0 end
-		event(self, { kind = "king", side = att })
-	else
+		event(self, { kind = "king", side = att, rebound = what == "rebound" or nil })
+	elseif what ~= "hit" then
 		v.strikes = v.strikes + 1
 		event(self, { kind = "strike", n = v.strikes, why = why })
 	end
@@ -387,7 +466,6 @@ function Game:throwBaton(o, player)
 		return self:_endHalf("walkoff")
 	end
 	if v.strikes >= baseball.STRIKES then return self:_endHalf("strikes") end
-	if why == "early" and baseball.rulings.earlyKing == "half" then return self:_endHalf("king") end
 	if self.batonsLeft <= 0 then
 		if not self:unlimited() then return self:_endHalf("batons") end
 		self.batonIndex, self.batonsLeft = 0, self.batonsTotal
