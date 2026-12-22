@@ -1443,7 +1443,8 @@ function drawBox(ctx, cam, kx, s, P, set, paint = DAY_PAINT, lt = DAYLIGHT) {
   const { tall, ow } = sizes(s, cam, kx);
   const seed = hashStr(item.id || "x");
   // a set may be a whole body's paint (the night's glowing set) or bands
-  const WOOD = set?.wood || paint.wood;
+  // (a mode may paint one piece's whole body its own: `pieces`, docs/SCENES.md)
+  const WOOD = item.wood || set?.wood || paint.wood;
   // a scene may light each piece its own way (the neon: its side's colour,
   // dimmed while it lies): { ink, bevel, band, bandDeep }
   const lit = paint.litOf ? paint.litOf(item) : null;
@@ -2106,7 +2107,8 @@ export function drawWorld(ctx, view, camera, scene) {
   drawGround(ctx, cam, B, scene, G, k, lk, terrain, fire);
 
   // the pieces' solids, stakes from the scene or the pitch's six
-  const items = scene.items || [];
+  // (a look may show the pieces its own way: `pieces`)
+  const items = lk?.pieces?.(scene.items || []) ?? (scene.items || []);
   const hasStakes = items.some((it) => it.kind === "stake");
   const pieces = hasStakes ? items : items.concat(DEFAULT_STAKES);
   const all = terrain?.obstacles.length
@@ -2295,5 +2297,5 @@ function drawSolids(
       ctx.globalAlpha = 1;
     } else drawPiece(s, projs[i]);
   }
-  if (lk?.afterPieces) lk.afterPieces(ctx, cam, k, B, scene);
+  if (lk?.afterPieces) lk.afterPieces(ctx, cam, k, B, scene, shown);
 }

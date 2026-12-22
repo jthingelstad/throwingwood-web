@@ -4,6 +4,10 @@
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import { otherOf } from "./words.js";
 import { pieceKeys } from "../../render/piece-keys.js";
+import { besides, isIn } from "./many-view.js";
+
+// How long a rival who went out stays on the pitch beside yours, ms: long enough to see it.
+const OUT_STAYS = 3000;
 
 export class Race {
   constructor() {
@@ -15,6 +19,9 @@ export class Race {
     this.fell = new Map(); // lane:id -> when (performance.now()) it fell on the page
     this.listeners = new Set();
     this.pieces = new Map(); // lane -> { from, to, at, ease } (settle)
+    this.pair = []; // the second game's rivals beside yours, [left, right] (beside)
+    this.pairOut = null; // when one of them went out
+    this.told = null; // the view the page tells (seen)
   }
 
   // view: the engine's need().variant. side: this device's lane when the view does not
@@ -52,6 +59,50 @@ export class Race {
   }
   get other() {
     return otherOf(this.side);
+  }
+
+  // The second game's view as the page may tell it: your own throw changes the state as you
+  // release it, and what it did (a kubb down, one landed, a crack) is not told until its wood
+  // has done it (the lane's `known`). The view before, until then.
+  seen() {
+    const v = this.view;
+    const mine = this.mine;
+    const old = this.told?.lanes?.[this.side];
+    if (
+      old &&
+      mine &&
+      v.phase !== "over" &&
+      !mine.out &&
+      mine.batons > old.batons &&
+      mine.known > this.race()
+    )
+      return this.told;
+    return (this.told = v);
+  }
+
+  // The second game: the lanes of the two rivals beside yours, [left, right] (many-view.js
+  // besides). One who goes out stays a moment, then the next one in takes the pitch.
+  beside(now = performance.now()) {
+    const v = this.view;
+    if (!v?.many) return [null, null];
+    const live = this.pair.every((L) => !L || isIn(v.lanes[L]));
+    if (this.pair.length && live) this.pairOut = null;
+    else if (this.pair.length && (this.pairOut ??= now) + OUT_STAYS > now)
+      return this.pair;
+    if (!this.pair.length || !live) {
+      this.pair = besides(v, this.side, this.pair);
+      this.pairOut = null;
+    }
+    return this.pair;
+  }
+
+  // When a lane's pieces last changed, and whether they still move.
+  movedAt(X) {
+    return this.pieces.get(X)?.at ?? 0;
+  }
+  moving(X, now = performance.now()) {
+    const p = this.pieces.get(X);
+    return !!p && now - p.at < p.ease * 1000 + 50;
   }
 
   // Whether the race's clock runs: counting down, racing, or waiting on the photo.

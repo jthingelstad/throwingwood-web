@@ -21,6 +21,8 @@ import { drawNeighbours } from "../../render/tournament.js";
 import { DAYLIGHT, DAY_PAINT } from "../../render/world.js";
 import { INK, setOf } from "../../render/palette.js";
 import { clock } from "./words.js";
+import { colourOf, isIn, shortName } from "./many-view.js";
+import { makeField } from "./field.js";
 
 export const PAINT = {
   ground: {
@@ -117,6 +119,31 @@ function lanePieces(race, X, now) {
       : null;
   pieces.push(posed("king", 0, 4, kingAt));
   return pieces;
+}
+
+// The second game: the rival on the pitch beside yours, its lane's letter (n: -1 to your
+// left, 1 to your right), or null: nobody's pitch, or another game.
+const rivalAt = (race, n) =>
+  race?.view?.many && Math.abs(n) === 1
+    ? (race.beside()[n === 1 ? 1 : 0] ?? null)
+    : null;
+
+// A pitch's colour: its rival's own where one plays on it, else the place's.
+function pitchColour(race, n) {
+  const L = rivalAt(race, n);
+  return L ? colourOf(race.view, L, race.side) : laneColour(n);
+}
+
+// The last batons a rival's pitch keeps on the screen: a lane throws without end, and every
+// one it threw still lies there.
+const BATONS = 4;
+function lastBatons(pieces) {
+  let extra = 0;
+  for (const q of pieces) if (q.kind === "baton") extra++;
+  extra -= BATONS;
+  return pieces.filter(
+    (q) => q.kind !== "stake" && !(q.kind === "baton" && extra-- > 0),
+  );
 }
 
 function markKing(race, X, now) {
@@ -237,7 +264,7 @@ function drawHall(ctx, cam, kx, B, race, turned) {
       Math.min(y0, y1),
       x + 2.2,
       Math.max(y0, y1),
-      laneColour(n),
+      pitchColour(race, n),
     );
     ctx.globalAlpha = 1;
   });
@@ -286,9 +313,23 @@ function drawHall(ctx, cam, kx, B, race, turned) {
     if (p) {
       const b = boxOf(p);
       const many = race?.view?.many;
-      // the second game: your board says how many are still in (the HUD has the time),
-      // and the others' boards are blank (a lane beside yours is none of the race's eight)
-      if (b.h * kx > 5 && many && n === 0 && t != null) {
+      // the second game: your board says how many are still in (the HUD has the time), a
+      // rival's who it is, and OUT once it is
+      const L = rivalAt(race, n);
+      if (b.h * kx > 5 && L) {
+        const them = race.view.lanes[L];
+        const inn = isIn(them);
+        ctx.fillStyle = inn ? "#ffffff" : PAINT.bulb.red;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `900 ${b.h * 0.6}px "Londrina Solid", sans-serif`;
+        ctx.fillText(
+          `${shortName(them, L)}${inn ? "" : " out"}`,
+          b.x0 + b.w / 2,
+          b.y0 + b.h * 0.55,
+          b.w * 0.86,
+        );
+      } else if (b.h * kx > 5 && many && n === 0 && t != null) {
         const lanes = Object.values(race.view.lanes ?? {});
         const inn = lanes.filter((l) => !l.out).length;
         ctx.fillStyle = PAINT.digits;
@@ -319,12 +360,15 @@ function drawHall(ctx, cam, kx, B, race, turned) {
         x + G.half,
         by,
         G.foot + 0.06,
-        laneColour(n),
+        pitchColour(race, n),
         G.foot,
       );
     }
     const zc = G.top + G.housing / 2;
     const r = G.housing * 0.36;
+    // the second game's lights, dark once the start is past, count a rival's cracks
+    const L = lit ? null : rivalAt(race, n);
+    const cracks = L ? (race.view.lanes[L].cracks ?? 0) : 0;
     for (let i = 0; i < 3; i++) {
       const bx = x + (turned ? 1 : -1) * (i - 1) * G.housing * 0.95;
       const q = projectPoly(
@@ -338,7 +382,7 @@ function drawHall(ctx, cam, kx, B, race, turned) {
       const bb = boxOf(q);
       const rr = Math.min(bb.w, bb.h) / 2;
       if (rr * kx < 1) continue;
-      const on = lit === 4 || i < lit;
+      const on = lit === 4 || i < lit || i < cracks;
       ctx.fillStyle = !on
         ? PAINT.bulb.off
         : lit === 4
@@ -358,6 +402,18 @@ function drawCeiling(ctx, cam, kx, B) {
 // race: this match's Race (race.js), or null for a still picture.
 export function makeSpeedway({ reduced = false, race = null } = {}) {
   const set = setOf("usa");
+  const field = race ? makeField(race, { reduced }) : null;
+  // a rival's sent kubbs in their senders' colours, as yours are
+  const sentPaint = (L, pieces) => {
+    const from = new Map(
+      (race.view.lanes[L].field ?? []).map((k) => [k.id, k.from]),
+    );
+    return pieces.map((q) =>
+      q.kind === "kubb" && from.has(q.id)
+        ? { ...q, paint: colourOf(race.view, from.get(q.id), race.side) }
+        : q,
+    );
+  };
   return {
     id: "speedway",
     skin: null,
@@ -376,15 +432,25 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
       const pitches = [];
       for (const n of LANES) {
         if (n === 0) continue;
-        const live = n === 1 && race?.view;
+        const many = !!race?.view?.many;
+        // the second game's two rivals beside yours; King Race's one, to your right
+        const L = many
+          ? rivalAt(race, n)
+          : n === 1 && race?.view
+            ? race.other
+            : null;
+        const got = L ? race.piecesAt(L, now) : null;
         // the other lane's real pieces where the game hands them over, else drawn
         // from how many are down
-        let pieces = live
-          ? (race
-              .piecesAt(race.other, now)
-              ?.filter((q) => q.kind !== "stake") ??
-            lanePieces(race, race.other, now))
-          : STILL;
+        let pieces = L
+          ? got
+            ? many
+              ? sentPaint(L, lastBatons(got))
+              : got.filter((q) => q.kind !== "stake")
+            : lanePieces(race, L, now)
+          : many
+            ? [] // (a pitch nobody plays on)
+            : STILL;
         let x = n * tune.spacing;
         let y = 0;
         if (turned) {
@@ -401,7 +467,7 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
           x: x,
           y,
           pieces,
-          colour: laneColour(n),
+          colour: pitchColour(race, n),
         });
       }
       // each lane in its colour: drawNeighbours draws them farthest first
@@ -419,7 +485,18 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
         turned ? 9.3 : -0.7,
         PAINT.lanes[0],
       );
+      field?.ground(ctx, cam, kx, B, turned);
     },
+    pieces: field ? (items) => field.pieces(items) : undefined,
+    afterPieces: field
+      ? (ctx, cam, kx, B, scene, shown) =>
+          field.tags(
+            ctx,
+            cam,
+            kx,
+            shown.map((s) => s.item),
+          )
+      : undefined,
   };
 }
 

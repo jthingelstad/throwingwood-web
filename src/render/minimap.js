@@ -3,7 +3,8 @@
 //
 // drawMinimap(ctx, rect, st) draws in rect (CSS px, the ctx's current
 // transform). st:
-//   items       render items { id, kind, x, y, toppled, team } (stakes ignored)
+//   items       render items { id, kind, x, y, toppled, team, fill? } (stakes ignored;
+//               fill: a piece's own colour in place of its team's)
 //   thrower     { x, y }: where the thrower stands
 //   aim         { x, y }: the aim line's end (the plan's landing), or null
 //   marker      { x, y, r }: the target circle, or null
@@ -196,9 +197,7 @@ export function drawMinimap(ctx, rect, st) {
     const r = Math.max(king ? 3 : 2.2, s * (king ? 0.17 : 0.12));
     const fill = king
       ? UI.paper
-      : p.team && TEAM[p.team]
-        ? TEAM[p.team].fill
-        : UI.paper;
+      : (p.fill ?? (p.team && TEAM[p.team] ? TEAM[p.team].fill : UI.paper));
     // a thin edge, so the team's colour still shows on a small plaque
     ctx.lineWidth = Math.max(1, Math.min(lw, r * 0.4));
     ctx.strokeStyle = UI.ink;

@@ -231,12 +231,45 @@ export function end(ctx) {
   };
 }
 
+// King Race's rules, one line each.
+export const kingRules = () => [
+  "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
+  "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",
+  "Then the king. First king down wins.",
+  "Topple the king before your five are down and you are out.",
+  "After five minutes, the most kubbs down wins.",
+];
+
+// The second game's, its numbers the view's (`many`) where there is one.
+export function manyRules(view) {
+  const n = view?.lanes ? Object.keys(view.lanes).length : 8;
+  const max = view?.many?.fieldMax ?? 5;
+  const out = view?.many?.cracksOut ?? 3;
+  return [
+    `${n} players, each on a pitch of their own, all at once. The last one in wins.`,
+    "Every kubb you knock down flies to a rival, or stops one on its way to you.",
+    "Kubbs sent to you stand in your field in their sender's color and number. Knock those down first, then your five, then the king.",
+    `Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
+    "Clear your pitch, king and all, to mend a crack and send more.",
+    "Topple the king too early and you are out. The longer it goes, the more each kubb sends.",
+  ];
+}
+
+// The rules on one screen: the game being played's, or with no game (from Home) both, King
+// Race's first and the second game's under its own line (its name is the engine's, and
+// there is no engine here).
 export function how(ctx) {
   const close = h(
     "button.sp-rematch",
     { type: "button", onclick: () => ctx.close() },
     "Got it",
   );
+  const view = ctx.view?.() ?? null;
+  const rules = (list) =>
+    h(
+      "ol",
+      list.map((words) => h("li", words)),
+    );
   const root = h(
     "div.sp-how",
     {
@@ -247,21 +280,15 @@ export function how(ctx) {
     },
     h(
       "div.sp-how-in",
-      h("h2.sp-word", { id: "sp-how-title" }, WORDS.game),
       h(
-        "ol",
-        h(
-          "li",
-          "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
-        ),
-        h(
-          "li",
-          "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",
-        ),
-        h("li", "Then the king. First king down wins."),
-        h("li", "Topple the king before your five are down and you are out."),
-        h("li", "After five minutes, the most kubbs down wins."),
+        "h2.sp-word",
+        { id: "sp-how-title" },
+        view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
       ),
+      rules(view?.many ? manyRules(view) : kingRules()),
+      view
+        ? null
+        : [h("h3.sp-word.sp-how-next", WORDS.manyLine), rules(manyRules(null))],
       close,
     ),
   );

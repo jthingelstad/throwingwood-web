@@ -13,7 +13,7 @@ import {
   placeOut,
   pressureWords,
   stillIn,
-} from "../../src/modes/speed/many-hud.js";
+} from "../../src/modes/speed/many-view.js";
 import {
   finishOrder,
   manyHead,
@@ -86,6 +86,10 @@ test("a lane in words for a screen reader", () => {
   assert.equal(
     manyLaneWords("You", view.lanes.C),
     "You: 1 of 5 kubbs down, 2 of 3 cracks, 4 coming",
+  );
+  assert.equal(
+    manyLaneWords("You", { ...view.lanes.A, field: [{}, {}] }),
+    "You: 3 of 5 kubbs down, 2 in the field, 1 of 3 cracks",
   );
   assert.equal(manyLaneWords("Club Bot", view.lanes.B), "Club Bot: out");
 });

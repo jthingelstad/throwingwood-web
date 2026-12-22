@@ -3,7 +3,8 @@
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
 import { h } from "../../ui/dom.js";
 import { WORDS, clock } from "./words.js";
-import { manyName, ordinal, placeOut } from "./many-hud.js";
+import { manyName } from "./many-hud.js";
+import { ordinal, placeOut } from "./many-view.js";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
@@ -24,9 +25,16 @@ export function manyHead(view, side, nameOf) {
   const order = finishOrder(view);
   const place = view.lanes?.[side]?.place ?? order.indexOf(side) + 1;
   const n = order.length;
-  if (view.winner === side || place === 1)
+  if (view.winner === side)
     return { won: true, title: "You win", why: "The last one in" };
-  const won = view.winner ?? order[0];
+  // (level to the last kubb when the time ran out)
+  if (view.winner == null)
+    return {
+      won: false,
+      title: WORDS.dead,
+      why: `You came ${ordinal(place)} of ${n}`,
+    };
+  const won = view.winner;
   return {
     won: false,
     title: `${nameOf(won)} wins`,
@@ -91,10 +99,7 @@ export function manyEnd(ctx) {
             const l = view.lanes[L] ?? {};
             return h(
               `tr${L === side ? ".sp-me" : ""}`,
-              h(
-                "td",
-                l.place != null ? String(l.place) : early ? "" : String(i + 1),
-              ),
+              h("td", early && !l.out ? "" : String(l.place ?? i + 1)),
               h("th", { scope: "row" }, nameOf(L)),
               h("td", `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),

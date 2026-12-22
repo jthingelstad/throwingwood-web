@@ -1,0 +1,216 @@
+// Speed Kubb's second game told to its player (src/modes/speed/many-view.js, race.js,
+// field.js, pages.js): your place, how full your field is, who is in trouble, the callouts,
+// and whose each sent kubb is. The views are the module's own fixtures.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  Callouts,
+  MINE,
+  RIVALS,
+  besides,
+  byTrouble,
+  callouts,
+  colourOf,
+  crackComing,
+  danger,
+  fieldOf,
+  placeNow,
+  shortName,
+  tagOf,
+  waitingFrom,
+} from "../../src/modes/speed/many-view.js";
+import { makeField } from "../../src/modes/speed/field.js";
+import { kingRules, manyRules } from "../../src/modes/speed/pages.js";
+import { Race } from "../../src/modes/speed/race.js";
+import fixtures from "../../src/modes/speed/fixtures.js";
+
+const step = (words) =>
+  structuredClone(
+    fixtures.steps.find((s) => s.label === `Second game: ${words}`).view,
+  );
+const calm = step("calm");
+const full = step("full, a crack coming");
+const cracked = step("cracked, one left");
+
+test("your place and your field are the engine's", () => {
+  assert.equal(placeNow(calm), 2);
+  assert.deepEqual(fieldOf(calm, calm.lanes.A), { n: 1, max: 5 });
+  assert.deepEqual(waitingFrom(full.lanes.A), ["H", "H"]);
+});
+
+test("a crack is seen coming: a full field and more on the way, after the grace", () => {
+  assert.equal(crackComing(calm, calm.lanes.A), false);
+  assert.equal(crackComing(full, full.lanes.A, 94000), true);
+  const early = step("full, a crack coming");
+  early.many.graceUntil = 20000;
+  assert.equal(crackComing(early, early.lanes.A, 19000), false, "the grace");
+  // no more than landMax land on one baton
+  const v = step("calm");
+  v.lanes.A.field = full.lanes.A.field.slice(0, 3);
+  v.lanes.A.incoming = 9;
+  assert.equal(crackComing(v, v.lanes.A), false);
+  v.lanes.A.field = full.lanes.A.field.slice(0, 4);
+  assert.equal(crackComing(v, v.lanes.A), true);
+});
+
+test("the warning: none, one crack left, the last one coming", () => {
+  assert.equal(danger(full, "A", 94000), 0);
+  assert.equal(danger(cracked, "A", 96000), 1);
+  const v = step("full, a crack coming");
+  v.lanes.A.cracks = 2;
+  assert.equal(danger(v, "A", 94000), 2);
+  v.lanes.A.out = "cracked";
+  assert.equal(danger(v, "A", 94000), 0, "out: nothing left to warn of");
+});
+
+test("the tiles: the most cracks first, then the fullest, those out last", () => {
+  assert.deepEqual(byTrouble(calm).slice(0, 2), ["B", "C"]);
+  assert.equal(byTrouble(calm).at(-1), "D");
+  assert.equal(byTrouble(calm).length, 7);
+});
+
+test("every rival has a colour and a number of its own", () => {
+  const L = [..."BCDEFGH"];
+  assert.deepEqual(
+    L.map((X) => tagOf(calm.lanes[X], X)),
+    ["1", "2", "3", "4", "5", "6", "7"],
+  );
+  assert.equal(new Set(L.map((X) => colourOf(calm, X))).size, 7);
+  assert.deepEqual(
+    L.map((X) => colourOf(calm, X)),
+    RIVALS,
+  );
+  assert.equal(colourOf(calm, "A"), MINE);
+  assert.equal(shortName(calm.lanes.E, "E"), "Bot 4");
+  assert.equal(tagOf({ name: "Ada Birch" }, "B"), "AB");
+  assert.equal(shortName({ name: "Ada Birch" }, "B"), "Ada Birch");
+});
+
+test("the two beside you are the nearest still in, and stay while they are", () => {
+  assert.deepEqual(besides(calm), ["H", "B"]);
+  const v = step("calm");
+  v.lanes.B.out = "cracked";
+  assert.deepEqual(besides(v, "A", ["H", "B"]), ["H", "C"]);
+  for (const L of "CDEFG") v.lanes[L].out = "cracked";
+  assert.deepEqual(besides(v, "A", ["H", "C"]), ["H", "C"], "one left");
+});
+
+test("one who goes out stays beside you a moment", () => {
+  const race = new Race();
+  race.take(step("calm"), "A");
+  assert.deepEqual(race.beside(1000), ["H", "B"]);
+  const v = step("calm");
+  v.lanes.B.out = "cracked";
+  race.take(v, "A");
+  assert.deepEqual(race.beside(2000), ["H", "B"]);
+  assert.deepEqual(race.beside(4900), ["H", "B"]);
+  assert.deepEqual(race.beside(5100), ["H", "C"]);
+});
+
+test("your throw's outcome is told when its wood has done it", () => {
+  const race = new Race();
+  let t = 31000;
+  race.source = () => t;
+  const first = step("calm");
+  race.take(first, "A");
+  assert.equal(race.seen(), first);
+  const next = step("calm");
+  next.lanes.A.batons++;
+  next.lanes.A.known = 32500;
+  race.take(next, "A");
+  assert.equal(race.seen(), first, "still in the air");
+  t = 32500;
+  assert.equal(race.seen(), next);
+});
+
+const said = (was, view) => callouts(was, view).map((c) => c.text);
+
+test("the callouts: who cracked whom, who is out, what was sent", () => {
+  assert.deepEqual(said(null, calm), []);
+  assert.deepEqual(said(calm, calm), []);
+  assert.deepEqual(said(full, cracked), ["Bot 7 cracked you · 1 left"]);
+
+  const mine = step("calm");
+  mine.lanes.E.cracks = 1;
+  mine.events = [{ kind: "crack", lane: "E", by: "A", at: 1, cracks: 1 }];
+  assert.deepEqual(said(calm, mine), ["You cracked Bot 4"]);
+  // a rival cracked by another rival is not worth a line
+  mine.events[0].by = "C";
+  assert.deepEqual(said(calm, mine), []);
+
+  const out = step("calm");
+  Object.assign(out.lanes.H, { out: "cracked", by: "C" });
+  assert.deepEqual(said(calm, out), ["Bot 7 is out"]);
+  out.lanes.H.by = "A";
+  assert.deepEqual(said(calm, out), ["You put Bot 7 out"]);
+
+  const sent = step("calm");
+  sent.many.attacks = [
+    { from: "A", to: "C", n: 1, at: 32000 },
+    { from: "F", to: "A", n: 2, at: 32500 },
+    { from: "F", to: "G", n: 2, at: 32600 },
+  ];
+  assert.deepEqual(said(calm, sent), ["Bot 5 sent you 2", "Sent 1 to Bot 2"]);
+});
+
+test("one callout at a time, the weightier first, none about long ago", () => {
+  const c = new Callouts({ hold: 1000, stay: 2000, stale: 1500 });
+  c.push(
+    [
+      { rank: 1, text: "small" },
+      { rank: 3, text: "big" },
+    ],
+    0,
+  );
+  assert.equal(c.at(0).text, "big");
+  assert.equal(c.at(500).text, "big", "held");
+  assert.equal(c.at(1000).text, "small");
+  c.push([{ rank: 2, text: "old" }], 1100);
+  assert.equal(c.at(2700)?.text, "small", "stale by the time there is room");
+  assert.equal(c.at(3000), null);
+});
+
+test("a sent kubb is in its sender's colour and number, and not there until it lands", () => {
+  const race = new Race();
+  let t = 0;
+  race.source = () => t;
+  const v = step("calm"); // one from H, landing at 0
+  v.lanes.A.field[0].at = 500;
+  race.take(v, "A");
+  const field = makeField(race, { reduced: true });
+  const k = v.lanes.A.field[0];
+  const items = [
+    { id: "b1", kind: "kubb", team: "B", x: 0, y: 8, z: 0.075 },
+    { id: k.id, kind: "kubb", team: "A", x: k.x, y: k.y, z: 0.075 },
+  ];
+  assert.deepEqual(
+    field.pieces(items).map((p) => p.id),
+    ["b1"],
+    "still in the air",
+  );
+  t = 500;
+  const [base, sent] = field.pieces(items);
+  assert.equal(base, items[0], "a kubb of the baseline is as it was");
+  assert.equal(sent.fill, colourOf(v, "H"));
+  assert.equal(sent.sent.tag, "7");
+  // knocked down, it keeps its colour and has no number over it
+  v.lanes.A.field = [];
+  const down = field.pieces([{ ...items[1], toppled: true }])[0];
+  assert.equal(down.fill, colourOf(v, "H"));
+  assert.equal(down.sent, undefined);
+  // King Race's pieces are its own
+  race.take(fixtures.steps[3].view, "A");
+  assert.equal(field.pieces(items), items);
+});
+
+test("How it plays says the rules of the game you are in", () => {
+  const words = manyRules(calm).join(" ");
+  assert.match(words, /^8 players/);
+  assert.match(words, /field holds 5/);
+  assert.match(words, /3 cracks and you are out/);
+  const v = step("calm");
+  v.many.fieldMax = 6;
+  assert.match(manyRules(v).join(" "), /field holds 6/, "the view's numbers");
+  assert.match(manyRules(null).join(" "), /^8 players/, "from Home, no view");
+  assert.match(kingRules().join(" "), /First king down wins/);
+});

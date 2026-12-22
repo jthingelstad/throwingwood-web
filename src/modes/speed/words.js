@@ -107,6 +107,7 @@ export const WORDS = {
   name: "Speed Kubb",
   game: "King Race",
   line: "Race to the king",
+  manyLine: "Last one standing of eight",
   ready: "On your marks",
   go: "GO",
   open: "King's open",
