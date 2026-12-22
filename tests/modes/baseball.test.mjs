@@ -1,5 +1,6 @@
 // Baseball Kubb's own page parts (src/modes/baseball/): its words, its line score and its
 // park, on the fixture views. Goes with the folder.
+import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fixtures from "../../src/modes/baseball/fixtures.js";
@@ -144,18 +145,11 @@ test("the line score: the inning being played, what is not played, the last not 
   assert.ok(cells(mid, "B").every((c) => !c.now));
   assert.equal(cells(view("Final"), "A")[5].text, "X");
   assert.equal(cells(view("Final"), "B")[5].text, 0);
-  // a top-half early king: home's run shows in its cell for that inning at once
+  // a top-half early king: home's half begins with the run it was given, in its cell
   const early = view("Early king");
-  assert.equal(cells(early, "B")[4].text, 1);
-  assert.equal(cells(early, "A")[4].text, 0);
-  // and once the engine has put it there, it is not counted twice
-  const filled = structuredClone(early);
-  filled.line.B.innings[4] = 1;
-  assert.equal(cells(filled, "B")[4].text, 1);
-  // in the bottom the engine adds it to away's cell itself
-  const bottom = { ...structuredClone(early), half: "bottom" };
-  bottom.events = [{ kind: "early", side: "B", to: "A" }];
-  assert.equal(cells(bottom, "A")[5].text, "");
+  assert.equal(cells(early, "A")[4].text, 1);
+  assert.equal(cells(early, "A")[4].now, true);
+  assert.equal(cells(early, "B")[4].text, 0);
 });
 
 test("who bats", () => {
@@ -192,7 +186,7 @@ test("each event is said once, or not at all", () => {
   assert.equal(said("Early king", "early").word, "Early king");
   assert.equal(
     said("Early king", "early").sub,
-    "Computer gets a run and a king",
+    "Mighty Maple gets a run and a king",
   );
   // a base back up because the baton hit it before the last field kubb
   assert.equal(said("No run", "returned").word, "No run");
@@ -242,10 +236,10 @@ test("the card between halves names the half just played", () => {
   assert.match(card("Tied after six").rows.at(-1).text, /kings are level/);
   const early = card("Early king");
   assert.equal(early.eyebrow, "Early king");
-  assert.equal(early.title, "End of the 4th");
+  assert.equal(early.title, "Middle of the 5th");
   assert.match(
     early.rows.find((r) => r.mark === "K").text,
-    /Computer gets a run and a king/,
+    /Mighty Maple gets a run and a king/,
   );
   // a game that is over has its own page
   assert.equal(card("Walk-off"), null);
@@ -291,4 +285,56 @@ test("ordinals", () => {
     "9th",
     "11th",
   ]);
+});
+
+// The engine's own views of rev 2 (kubb-engine 4.0.7, engine-baseball's tools): need()
+// after every action of a whole computer game, and a scripted one with an early king in
+// the top, a base struck before the last field kubb, and a king on the rebound.
+const engineViews = (file) =>
+  fs
+    .readFileSync(new URL(`./fixtures/${file}`, import.meta.url), "utf8")
+    .trim()
+    .split("\n")
+    .map((l) => JSON.parse(l));
+
+test("the engine's own views: six cells, every word said, never nine", () => {
+  const game = engineViews("baseball-rev2-game.jsonl").map((need) => ({
+    need,
+    view: need.variant,
+  }));
+  const early = engineViews("baseball-rev2-early.jsonl").map(({ view }) => ({
+    need: { kind: "throw" },
+    view,
+  }));
+  const said = [];
+  for (const { need, view } of [...game, ...early]) {
+    for (const side of ["A", "B"]) assert.equal(cells(view, side).length, 6);
+    said.push(status(view, need, name), brief(view, need));
+    for (const e of view.events ?? []) {
+      const f = flash(e, view, name);
+      if (f) said.push(f.word, f.sub);
+      const c = e.kind === "half" ? halfCard(e, view, need, name) : null;
+      if (c) said.push(c.eyebrow, c.title, ...c.rows.map((r) => r.text));
+    }
+    if (need.kind === "over") said.push(finish(need, view, name, "A").line);
+  }
+  for (const t of said.filter(Boolean))
+    assert.doesNotMatch(t, /\bnine\b|ninth|\b9th\b/i);
+  const all = said.join("\n");
+  assert.match(
+    all,
+    /Early king\nMighty Maple gets a run and a king|Early king\nComputer gets a run and a king/,
+  );
+  assert.match(
+    all,
+    /No run\nThe baton hit the base before the last field kubb/,
+  );
+  assert.match(all, /On the rebound · \+1 run · \+1 king/);
+  assert.match(all, /A walk-off in the bottom of the 6th/);
+  // the early king in the top: home's half begins with its run in its cell
+  const given = early.find(({ view }) =>
+    view.events?.some((e) => e.kind === "early"),
+  ).view;
+  const home = given.away === "A" ? "B" : "A";
+  assert.equal(cells(given, home)[0].text, 1);
 });
