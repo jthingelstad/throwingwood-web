@@ -1411,6 +1411,7 @@ both(
     };
     assert.deepEqual(await s.verify(), ["ok"]);
     s.store.query = query;
+    assert.equal(s.lines.filter((l) => l.error === "mode badges").length, 2);
     const [game] = await games(a);
     assert.deepEqual([game.chips > 0, game.badges], [true, null]);
     assert.ok(s.lines.some((l) => l.error === "mode badges"));
@@ -1420,6 +1421,21 @@ both(
       query: "variant=any",
     });
     assert.equal(r.json.badges.find((b) => b.id === "powerWon").count, 1);
+    // one failure is not even seen
+    s.advance(1000);
+    const next = match(s, code, seats, { ...POWER, n: 2 });
+    await next.start();
+    await next.act(1, OVER);
+    await next.keep();
+    let failures = 1;
+    s.store.query = async (pk, prefix) => {
+      if (prefix === "mode-badge#" && failures-- > 0)
+        throw new Error("throttled");
+      return query.call(s.store, pk, prefix);
+    };
+    assert.deepEqual(await s.verify(), ["ok"]);
+    s.store.query = query;
+    assert.deepEqual((await games(a))[0].badges, []);
   },
   checking,
 );
