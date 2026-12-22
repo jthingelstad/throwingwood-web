@@ -11,6 +11,8 @@ export function openHow(mod, ui, options = {}) {
     mod.css ? h("style", mod.css) : null,
     root,
   );
+  const reduced = () =>
+    !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   let part = null;
   const close = () => {
     document.removeEventListener("keydown", key, true);
@@ -24,6 +26,6 @@ export function openHow(mod, ui, options = {}) {
   };
   document.addEventListener("keydown", key, true);
   ui.append(layer);
-  part = mod.how({ root, close, options, reduced: () => false }) ?? null;
+  part = mod.how({ root, close, options, reduced }) ?? null;
   return close;
 }

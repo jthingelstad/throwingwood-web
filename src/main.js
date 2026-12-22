@@ -958,6 +958,10 @@ async function bootHome() {
   // what a mode's engine lets a player pick before a game, from the build (the home runs
   // no modes' engine)
   const optionsOfMode = (id) => config.modeEngine?.options?.[id] ?? [];
+  const botsName = ({ level, rivals }) =>
+    rivals > 1
+      ? `You vs ${rivals} ${botName(level)}s`
+      : `You vs ${botName(level)}`;
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {
     const at = (t) =>
@@ -972,7 +976,7 @@ async function bootHome() {
       href: open
         ? `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${id}&play=1&resume=1`)}`
         : null,
-      name: `You vs ${botName(g.level)}`,
+      name: botsName(g),
       line: withOptions(g.brief, optionsOfMode(id), g.options),
       when: at(g.at),
     });
