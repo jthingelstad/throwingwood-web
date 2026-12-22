@@ -336,6 +336,36 @@ both(
   },
 );
 
+both("two games checked before either is counted", async (s) => {
+  const { id } = await s.signIn("a@example.com");
+  const badges = createModeBadges({ store: s.store, now: s.now });
+  const play = () => played(s, { A: [id], facts: { A: won } });
+  const [first, second] = [await play(), await play()];
+  const winner = async (sk) =>
+    (await badges.settle(id, { game: sk })).brought.find(
+      (b) => b.id === "powerWon",
+    )?.level;
+  // the first win's, whichever is counted first
+  assert.equal(await winner(second), undefined);
+  assert.equal(await winner(first), "beginner");
+  // the tenth win's alone, of twelve
+  const more = [];
+  for (let i = 0; i < 10; i++) more.push(await play());
+  const got = [];
+  for (const sk of more.reverse()) got.push(await winner(sk));
+  assert.deepEqual(got.reverse(), [
+    ...Array(7).fill(undefined),
+    "club",
+    undefined,
+    undefined,
+  ]);
+  // an older game checked after them takes no level that was told already
+  const [row] = await s.store.query(`acct#${id}`, "mode-game#");
+  const sk = "mode-game#power#0000000000001#k7m2qx4p#0#0000";
+  await s.store.put({ ...row, sk, at: 1000, started: 1000 });
+  assert.equal(await winner(sk), undefined);
+});
+
 both("the export has them, and deleting the account takes them", async (s) => {
   const a = await s.signIn("a@example.com");
   const out = async () =>

@@ -153,8 +153,8 @@ export function rankAt(badge, count) {
 }
 const rankOf = (level) => LEVELS.indexOf(level) + 1;
 
-// Every badge over the games, oldest first: { id: { count, rank, earned } }, `earned` when
-// (seconds) the game that reached each level was played.
+// Every badge over the games, oldest first: { id: { count, rank, earned, by } }: when
+// (seconds) the game that reached each level was played, and that game's row key.
 export function countModeBadges(games, { zone, rules = RULES } = {}) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: zoneOf(zone) ?? DEFAULT_ZONE,
@@ -165,13 +165,16 @@ export function countModeBadges(games, { zone, rules = RULES } = {}) {
   for (const badge of rules.badges) {
     const next = counter(badge, dayOf);
     const group = groups.get(badge.group);
-    const got = { count: null, rank: 0, earned: {} };
+    const got = { count: null, rank: 0, earned: {}, by: {} };
     for (const game of games) {
       if (!inGroup(group, game)) continue;
       got.count = next(game);
       const rank = rankAt(badge, got.count);
-      for (; got.rank < rank; got.rank++)
-        got.earned[LEVELS[got.rank]] = Math.floor(game.at / 1000);
+      for (; got.rank < rank; got.rank++) {
+        const level = LEVELS[got.rank];
+        got.earned[level] = Math.floor(game.at / 1000);
+        got.by[level] = game.sk;
+      }
     }
     out[badge.id] = got;
   }
@@ -201,9 +204,7 @@ export function createModeBadges({
       modeRows.map((r) => (facts[r.sk] ? { ...r, facts: facts[r.sk] } : r)),
       kubbRows,
     );
-    const count = (list) => countModeBadges(list, { zone: chips?.tz, rules });
-    const counts = count(games);
-    const without = game ? count(games.filter((g) => g.sk !== game)) : null;
+    const counts = countModeBadges(games, { zone: chips?.tz, rules });
     const brought = [];
     const changes = [];
     for (const { id: badge } of rules.badges) {
@@ -212,14 +213,17 @@ export function createModeBadges({
       const before = rankOf(row?.level);
       const rank = Math.max(before, got.rank);
       const level = LEVELS[rank - 1] ?? null;
-      // (a level kept already is this game's when it came with it: the badges may have
-      // been read between the game's check and this count)
-      if (
-        without &&
-        got.rank > without[badge].rank &&
-        (got.rank > before || row.earned[level] === got.earned[level])
-      )
-        brought.push({ id: badge, level });
+      // The highest level reached at this game's place in the history, however many games
+      // were checked before this count. One kept already is this game's only when it came
+      // with it: the badges may have been counted since its check, and a game checked late
+      // takes nothing from the one that was told of the level first.
+      const its = LEVELS.findLast(
+        (l, i) =>
+          game &&
+          got.by[l] === game &&
+          (i >= before || row.earned[l] === got.earned[l]),
+      );
+      if (its) brought.push({ id: badge, level: its });
       if (row ? row.count === got.count && before === rank : !got.count)
         continue;
       changes.push({
