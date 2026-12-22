@@ -523,7 +523,7 @@
     {
       "id": "outta-here",
       "n": 75,
-      "tier": "pro",
+      "tier": "club",
       "collection": "reactions",
       "defaultAvailable": false
     },
@@ -558,7 +558,7 @@
     {
       "id": "nope",
       "n": 80,
-      "tier": "club",
+      "tier": "beginner",
       "collection": "reactions",
       "defaultAvailable": false
     },
@@ -572,14 +572,14 @@
     {
       "id": "baton-bandit",
       "n": 82,
-      "tier": "beginner",
+      "tier": "club",
       "collection": "reactions",
       "defaultAvailable": false
     },
     {
       "id": "boom",
       "n": 83,
-      "tier": "club",
+      "tier": "pro",
       "collection": "reactions",
       "defaultAvailable": false
     },
