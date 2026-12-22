@@ -50,6 +50,7 @@ import { makePark } from "./park.js";
 import { useSkin } from "./palette.js";
 import { drawWorld } from "./world.js";
 import { Stardust } from "./stardust.js";
+import { pieceKeys } from "./piece-keys.js";
 
 export const DAY = { id: "day" };
 
@@ -240,8 +241,10 @@ export class Stage {
     const was = this.poses || new Map();
     const now = new Map();
     let spins = null;
-    for (const it of items || []) {
-      if (!it || it.kind === "stake" || it.id == null) continue;
+    const keys = pieceKeys(items);
+    (items || []).forEach((it, i) => {
+      const key = keys[i];
+      if (!it || it.kind === "stake" || key == null) return;
       const pose = {
         x: it.x,
         y: it.y,
@@ -251,12 +254,12 @@ export class Stage {
         qy: it.qy,
         qz: it.qz,
       };
-      now.set(it.id, pose);
-      const p = was.get(it.id);
-      if (!p) continue;
+      now.set(key, pose);
+      const p = was.get(key);
+      if (!p) return;
       const u = spinAmount(p, pose, it.kind);
-      if (u > 0) (spins ||= new Map()).set(it.id, { spin: u, from: p });
-    }
+      if (u > 0) (spins ||= new Map()).set(key, { spin: u, from: p });
+    });
     this.poses = now;
     this.spins = spins;
   }
@@ -273,8 +276,9 @@ export class Stage {
   // The items with each spinning piece's spin and pose the frame before.
   spun(items) {
     if (!this.spins || !items) return items;
-    return items.map((it) => {
-      const s = this.spins.get(it.id);
+    const keys = pieceKeys(items);
+    return items.map((it, i) => {
+      const s = keys[i] == null ? null : this.spins.get(keys[i]);
       return s ? { ...it, spin: s.spin, from: s.from } : it;
     });
   }

@@ -3,6 +3,7 @@
 // here: ms since GO, from the game's race clock where it has one (ctx.clock, the start's
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import { otherOf } from "./words.js";
+import { pieceKeys } from "../../render/piece-keys.js";
 
 export class Race {
   constructor() {
@@ -94,10 +95,13 @@ export class Race {
     if (!p) return null;
     const k = p.ease > 0 ? Math.min(1, (now - p.at) / 1000 / p.ease) : 1;
     const e = k * k * (3 - 2 * k);
-    const before = new Map((p.from ?? []).map((q) => [q.id, q]));
-    return p.to.map((it) => {
+    // (a lane keeps every baton thrown under one id: pieceKeys tells them apart)
+    const was = p.from ?? [];
+    const before = new Map(pieceKeys(was).map((k, i) => [k, was[i]]));
+    const keys = pieceKeys(p.to);
+    return p.to.map((it, i) => {
       const to = posed(it);
-      const a = before.get(it.id);
+      const a = before.get(keys[i]);
       if (!a || e >= 1) return to;
       const mix = (u, v) => u + (v - u) * e;
       const ax = a.axis.map((v, i) => mix(v, to.axis[i]));
