@@ -4,6 +4,7 @@
 // wins. The race is the engine's (modes/speed/); this folder is the picture of it.
 // Removing the mode is deleting the folder and its line there.
 import art from "./art.svg";
+import scenery from "./home-background.svg";
 import css from "./style.css";
 import { makeHud } from "./hud.js";
 import { makeManyHud } from "./many-hud.js";
@@ -72,7 +73,12 @@ export default {
   line: WORDS.line,
   about:
     "Race the other player down your own pitch: five kubbs, then the king.",
-  home: { place: "Speedway", line: "King Race", go: "RACE" },
+  home: {
+    scenery: { src: scenery, base: "#f1c785" },
+    place: "Speedway",
+    line: "King Race",
+    go: "RACE",
+  },
   brief,
   // the race is run at the Speedway, the engine's scene for it (modes/speed/)
   match: { scene: "speedway" },

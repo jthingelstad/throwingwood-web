@@ -2,6 +2,7 @@
 // ballpark of its own, by Andy Terveer's rules. The rules are the engine's (modes/baseball there); this folder is
 // what they look like.
 import art from "./art.svg";
+import scenery from "./home-background.svg";
 import css from "./style.css";
 import { makeBallpark } from "./ballpark.js";
 import { end } from "./end.js";
@@ -20,6 +21,7 @@ export default {
   line: "Innings and runs",
   about: "Six to nine innings. Every base kubb is a run.",
   home: {
+    scenery: { src: scenery, base: "#d8753e" },
     place: "Ballpark",
     go: "PLAY BALL",
     hello: "Play ball!",

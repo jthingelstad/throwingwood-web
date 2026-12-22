@@ -11,6 +11,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { keyNamed } from "../../game/inputs.js";
 import { botName } from "../bot-words.js";
 import { Card, PopTitle } from "./parts.jsx";
+import kubbScenery from "./kubb-home-background.svg";
 import kubbArt from "./kubb-mode.svg";
 
 export const MODES_TEXT = {
@@ -53,7 +54,7 @@ export const KUBB_MODE = {
   line: MODES_TEXT.kubbLine,
   about: MODES_TEXT.kubbAbout,
   art: kubbArt,
-  home: {},
+  home: { scenery: { src: kubbScenery, base: "#7ca838" } },
 };
 
 // The mode `by` steps from `id`, round the end.

@@ -2,6 +2,7 @@
 // buys a move for the next baton. The rules, prices and numbers are the engine's
 // (modes/power there); this folder is the picture of them.
 import art from "./art.svg";
+import scenery from "./home-background.svg";
 import css from "./style.css";
 import { PowerFx } from "./fx.js";
 import { hud } from "./hud.js";
@@ -23,7 +24,12 @@ export default {
   line: "Earn power, spend it",
   about:
     "Every kubb you topple earns power. Spend it on a move for your next baton.",
-  home: { place: "The Forge", line: "Kubb with power", go: "PLAY" },
+  home: {
+    scenery: { src: scenery, base: "#75424d" },
+    place: "The Forge",
+    line: "Kubb with power",
+    go: "PLAY",
+  },
   brief: (view) =>
     view?.power ? `Power ${view.power.A} to ${view.power.B}` : "",
   art,

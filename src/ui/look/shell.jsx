@@ -39,6 +39,7 @@ import {
   ModePicker,
   MODES_TEXT,
 } from "./modes.jsx";
+import { mountScenery } from "./scenery.js";
 import { ART_LIST } from "../art.js";
 
 export const PLAY_TEXT = {
@@ -375,6 +376,9 @@ export function mountShell(
   const shell = make("div", "lk-shell", "look-shell");
   const canvas = make("canvas", "lk-park");
   canvas.setAttribute("aria-hidden", "true");
+  const behind = make("div", "lk-scenery", "look-scenery");
+  behind.setAttribute("aria-hidden", "true");
+  const scenery = mountScenery(behind);
   const top = make("div", "lk-top");
   const host = make("div", "lk-host", "look-host");
   const play = make("div", "lk-play-host");
@@ -382,7 +386,7 @@ export function mountShell(
   host.append(play);
   if (pick) host.append(pick);
   const overHost = make("div", "lk-over");
-  shell.append(canvas, top, host, bottom, overHost);
+  shell.append(canvas, behind, top, host, bottom, overHost);
   ui.insertBefore(shell, ui.firstChild);
 
   const here = () => globalThis.location?.hash ?? "";
@@ -510,6 +514,12 @@ export function mountShell(
         />
       ) : null,
       overHost,
+    );
+    // with no modes there is nothing here, and the Park is the home's as it was
+    const place = state.modes.find((m) => m.id === state.mode)?.home?.scenery;
+    scenery.show(place ?? null);
+    scenery.warm(
+      state.modes.flatMap((m) => [m.home?.scenery?.src, m.art]).filter(Boolean),
     );
     if (pick) pick.hidden = state.tab !== "pitches";
     play.hidden = state.tab !== "play";
