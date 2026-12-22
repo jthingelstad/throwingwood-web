@@ -79,7 +79,8 @@ the match's major.minor, invoked with `RequestResponse` and waited for up to 20 
    typed name, vouched by the api, in the engine's `names.typed` shape; the engine's
    `names.check` judges the whole start and log first. Else `why: "name"`;
 2. every action is taken, none refused, and the match ends `over` with the winner and
-   the number of throws the device claims;
+   the number of throws the device claims; it was not won by
+   the computer's giving up (only a person does) nor ended by a turn limit in its options;
 3. each of the computer's throws is made again by the engine from the snapshot before
    it, and must be the same action;
 4. each of the person's throws is one the controls could make (`checkThrows`).

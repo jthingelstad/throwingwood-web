@@ -127,9 +127,16 @@ export function variantOf(r, home) {
   try {
     const o = r.setup ?? JSON.parse(r.start)?.opts;
     if (!o?.variant) return null;
-    if (home) return { id: o.variant, rev: o.variantRev ?? null };
-    const last = JSON.parse(r.snap);
-    return { id: o.variant, rev: last?.opts?.variantRev ?? null };
+    const kept = home ? o : JSON.parse(r.snap)?.opts;
+    const game = kept?.game ?? kept?.variantOptions?.game;
+    const rules = kept?.variantOptions?.rules;
+    return {
+      id: o.variant,
+      rev: kept?.variantRev ?? null,
+      // a mode of several games says which, and the rules that game was at
+      ...(game !== undefined ? { game } : {}),
+      ...(rules !== undefined ? { rules } : {}),
+    };
   } catch {
     return null;
   }
