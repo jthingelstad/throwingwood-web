@@ -241,64 +241,139 @@ test("only a mode's match is checked as one from Home", async () => {
   assert.equal(out.ok, false);
 });
 
-// A race from Home: the person's lane on the throwing hand, the computer's by itself.
-async function raceFromHome() {
+// A race against the computer, the person's lane on the throwing hand: as the device that
+// plays both lanes logs it.
+async function raced({ level, seed, think }) {
   const e = await Engine.create({ sources: bundleLua(own.dir) });
   useRoomEngine(e);
-  const team = (name, level) => ({ name, players: [{ name, level }] });
-  e.call("new", {
+  const team = (name, x) => ({ name, players: [{ name, level: x }] });
+  const bot = { beginner: "Beginner Bot", pro: "Pro Bot" }[level];
+  const setup = {
     mode: "match",
     variant: "speed",
     game: "kingrace",
     cpu: "B",
-    computer: "pro",
-    seed: 9,
+    computer: level,
+    seed,
     first: "A",
-    teams: { A: team("Brave Birch"), B: team("Pro Bot", "pro") },
-  });
+    teams: { A: team("Brave Birch"), B: team(bot, level) },
+  };
+  e.call("new", setup);
   const start = e.snapshot();
+  const h0 = e.call("hash").hash;
   const log = [];
   let i = 0;
+  let ready = 0;
+  let dial = null;
   for (let f = 0; f < 60 * 200 && e.need().kind !== "over"; f++) {
     const now = Math.floor((f * 1000) / 60) - 3000;
-    i = now > 0 && e.need().kind === "throw" ? (i + 1) % 110 : 0;
+    i = now > ready && e.need().kind === "throw" ? (i + 1) % 110 : 0;
+    const back =
+      ((dial?.powerLo ?? 112) + (dial?.powerHi ?? 130)) / 2 +
+      ((log.length % 5) - 2) * 2;
+    const stop = ((dial?.releaseLo ?? 72) + (dial?.releaseHi ?? 108)) / 2;
     const arm =
-      i === 0 || i > 40 ? null : i <= 30 ? -4 * i : -120 + 21 * (i - 30);
+      i === 0 || i > 40
+        ? null
+        : i <= 30
+          ? (-back * i) / 30
+          : -back + ((back + stop) * (i - 30)) / 10;
     const out = e.call("frame", {
       dt: 1 / 60,
       now,
       ...(arm === null ? {} : { arm }),
     });
+    dial = out.dial ?? dial;
     for (const a of out.actions ?? []) {
       log.push({ a });
-      if (a.lane === "A") i = 0;
+      if (a.lane !== "A") continue;
+      i = 0;
+      ready = JSON.parse(e.snapshot()).race.rec.A.known + think;
     }
   }
-  return { e, start, log };
+  assert.equal(e.need().kind, "over");
+  const { race } = JSON.parse(e.snapshot());
+  e.lua.global.close();
+  return { e: { version: e.version }, start, h0, log, race };
 }
+// The same race as the pitch keeps it: every action at its time on the server's clock.
+async function onPitch({ e, start, h0 }, log) {
+  const x = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(x);
+  const setup = JSON.parse(start).opts;
+  x.call("new", { mode: "match", ...setup });
+  const { countdown } = x.need().variant;
+  const started = 1_797_900_000_000;
+  let ts = 0;
+  const kept = log.map(({ a }) => {
+    assert.notEqual(x.call("apply", a).ok, false);
+    ts = Math.max(ts, started + countdown + a.t + 40);
+    return { a, h: x.call("hash").hash, ts };
+  });
+  const snap = x.snapshot();
+  x.lua.global.close();
+  return verifyMatch({
+    replay: JSON.stringify({ engine: e.version, setup, h0, log: kept, snap }),
+    started,
+    carried,
+    engines,
+  });
+}
+const closeAt = (t) => ({ a: { type: "variant", act: "close", t } });
+const bots = (x) => x.a.lane === "B";
 
 test("a race from Home is checked, and says its times are its own", async () => {
-  const { e, start, log } = await raceFromHome();
-  assert.equal(e.need().kind, "over");
+  const { e, start, log } = await raced({ level: "pro", seed: 9, think: 300 });
   const out = await home(e, start, log);
   assert.equal(out.ok, true, out.step);
   const { A, B } = out.mode.seats;
   assert.deepEqual([A.ownClock, B.ownClock], [true, true]);
   assert.equal(A.vsBot, "pro");
-  assert.equal(A.result === "won", B.result === "lost");
-  // the computer's part is all there, and as it plays it
-  const at = log.findIndex((x) => x.a.lane === "B" && x.a.launch);
+  assert.deepEqual([A.result, B.result], ["lost", "won"]);
+  // a page that was stalled makes several actions in one frame, each with the last's hash
+  const x = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(x);
+  x.restore(start);
+  const hashed = log.map(({ a }) => {
+    x.call("apply", a);
+    return { a, h: x.call("hash").hash };
+  });
+  x.lua.global.close();
+  hashed[1].h = hashed[2].h = hashed[3].h;
+  assert.equal((await home(e, start, hashed)).ok, true);
+  hashed.at(-1).h = hashed[0].h;
+  assert.equal((await home(e, start, hashed)).ok, false);
   const late = copy(log);
-  late[at].a.t += 50;
-  const without = log.filter((x) => x.a.lane !== "B");
-  const close = { a: { type: "variant", act: "close", t: 600_000 } };
+  late[late.findIndex((x) => bots(x) && x.a.launch)].a.t += 50;
   for (const [name, forged] of Object.entries({
     late,
-    without,
-    closed: [...without, close],
+    without: log.filter((x) => !bots(x)),
     short: log.slice(0, -1),
   }))
     assert.equal((await home(e, start, forged)).ok, false, name);
-  assert.equal((await home(e, start, [...without, close])).step, "close");
-  e.lua.global.close();
+});
+
+test("a race is closed only once every computer lane is done", async () => {
+  const r = await raced({ level: "beginner", seed: 7, think: 300 });
+  const { e, start, log, race } = r;
+  assert.equal(race.winner, "A");
+  const T = race.decided;
+  const throws = log.filter((x) => x.a.type === "throw");
+  const last = throws.findLast(bots);
+  assert.ok(last.a.t <= T);
+  const close = closeAt(T + 20_000);
+  // the computer's next throw comes after the finish: closed, its mark never sent
+  const later = [...throws, close];
+  assert.equal((await home(e, start, later)).ok, true);
+  // its last throw, due before the finish, reaches the log after it: the client held it
+  // while the person swung, or the host was away
+  const others = throws.filter((x) => x !== last);
+  const held = await onPitch(r, [...others, last, close]);
+  assert.equal(held.ok, true, held.step);
+  assert.equal(held.mode.seats.A.result, "won");
+  assert.equal("ownClock" in held.mode.seats.A, false);
+  // a throw it owed that is not there
+  assert.equal((await onPitch(r, [...others, close])).step, "close");
+  const none = [...throws.filter((x) => !bots(x)), close];
+  assert.equal((await home(e, start, none)).step, "close");
 });

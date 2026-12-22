@@ -1328,10 +1328,10 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
   check's after it.
 - **The check.** The push function's `deviceCheck` job plays it again from its start and its
   actions alone (`{ verify, home: true }` to the reel function): the names, every throw the
-  computer made and the bounds of every throw a person made are held, a match that is not over
-  is refused, and only a person may resign. Then it is paid as a pitch's match is,
-  by the mode's own entry and day. Refused, it is `checked: false`, pays nothing and has no
-  winner. Its `final` is never paid from.
+  computer made, the bounds of every throw a person made and who may resign are held, and a
+  match that is not over is refused. Of `hashes` only the last has to agree. Then it is paid
+  as a pitch's match is, by the mode's own entry and day. Refused, it is `checked: false`,
+  pays nothing and has no winner. Its `final` is never paid from.
 - **A race** is checked and paid the same way, by its mode's own entry and the one day its
   races on a pitch count in. Its times have only the device's own clock behind them, where a
   pitch's are held to the server's stamps, so each seat's kept `facts` carry `ownClock: true`:
@@ -1339,6 +1339,10 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
   player sees. A pitch's race has no `ownClock`.
 
 Nothing of Kubb's is written for one: no badges, tag, log row, friend or `product` line.
+
+A race, from Home or on a pitch, is closed only once every computer lane is done: a `close`
+before a computer's throw that was due by the time the race was decided does not replay
+(`step: "close"`). A throw due after that is not waited for.
 
 **Your turn.** When a mode's match waits on a player who has been off the pitch for a
 minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
