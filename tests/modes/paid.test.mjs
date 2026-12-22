@@ -26,10 +26,14 @@ const pause = async () => {};
 
 test("asks until this game has been checked, past a failure and other games", async () => {
   const other = [row(9, { n: 1 }), row(8, { pitch: { code: "other" } })];
-  const a = api(new Error("away"), other, [...other, row(null)], [row(40)]);
+  const away = new Error("away");
+  const a = api(away, away, other, other, [...other, row(null)], [row(40)]);
   assert.equal(await paidFor(a, game, { pause }), 40);
-  assert.equal(a.asked.length, 4);
-  assert.deepEqual(a.asked[0], ["two", { pages: 1 }]);
+  // the newest page, then every page while the game is not on it
+  assert.deepEqual(
+    a.asked.map(([, opts]) => opts?.pages ?? "all"),
+    [1, "all", 1, "all", 1, 1],
+  );
 });
 
 test("a game that paid nothing is an answer; one never checked is none", async () => {
