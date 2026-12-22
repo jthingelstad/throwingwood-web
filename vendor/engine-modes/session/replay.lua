@@ -164,7 +164,7 @@ function Replay:checkAction(a, at)
 	-- (4.0.3) a race checks its own lanes' actions (docs/notes/races.md)
 	if s.raceCheck then
 		if not (self.checkCpu or self.checkThrows) then return end
-		local r = s:raceCheck(a)
+		local r = s:raceCheck(a, true) -- (4.0.8) the end's check
 		if r.computer then self.cpuChecked = self.cpuChecked + 1 else self.throwsChecked = self.throwsChecked + 1 end
 		if not r.ok and r.computer and self.checkCpu and not self.forged then
 			self.forged, self.forgedAt, self.forgedWhy = true, at, r.why

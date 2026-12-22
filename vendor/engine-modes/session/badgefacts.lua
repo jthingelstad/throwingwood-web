@@ -314,11 +314,19 @@ function badgefacts.ofMode(d)
 	local s = r.s
 	-- a race's actions carry times only the pitch's stamps can hold to the clock: with verify,
 	-- each entry's `ts` and the start's stamp `started` (stamped: every action had one and passed)
-	local stamped
+	-- (4.0.8) with `lateness`, a throw past the allowance is reported, never refused: `late`
+	-- by lane ({ most, over, last } ms) and `sameWinner`, whether the winner holds with each
+	-- finish moved back by its last throw's lateness past the allowance (the check's limits)
+	local stamped, late, sameWinner
 	if verify and s.stampsProblem then
-		local why, all, at = s:stampsProblem(d.log, d.started)
+		local why, all, at, byLane = s:stampsProblem(d.log, d.started, d.lateness == true)
 		if why then return { ok = false, step = "stamps", why = why, at = at } end
 		stamped = all or nil
+		if d.lateness == true and type(d.started) == "number" then
+			late = json.object {}
+			for L, x in pairs(byLane) do late[L] = json.object(x) end
+			sameWinner = s:sameWinnerLate(byLane)
+		end
 	end
 	local g = s.m and s.m.game or nil
 	local def = tw.modes.get(s.opts.variant, s.opts.game)
@@ -332,7 +340,7 @@ function badgefacts.ofMode(d)
 	end
 	local res = g or s.race
 	return { ok = true, variant = def.id, game = s.opts.game, rev = s.opts.variantRev, scene = s.opts.scene,
-		winner = res.winner, how = res.how, seats = seats, stamped = stamped }
+		winner = res.winner, how = res.how, seats = seats, stamped = stamped, late = late, sameWinner = sameWinner }
 end
 
 tw.web.badgefacts = badgefacts

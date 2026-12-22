@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "4.0.7",
+  "version": "4.0.8",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -22,7 +22,7 @@
     "core/autothrow.lua": "c8f0817d8e116051fefa3059db33d7fd39df4710c0a07ac410a870b1733c2bf8",
     "core/bench.lua": "be07b63b07cc161b83f899b9e52dded28986ca93019570a76cfba75bdacf0d65",
     "core/body.lua": "7788299174aae10edd80d30f4e3d641b852437ccd6e469527c87402c5219e9a8",
-    "core/botnames.lua": "da9c937812374d8f17f1536b41e86603418afcfb022460d840eef42786c61710",
+    "core/botnames.lua": "25c369b87ebc9a54cd65ad660d09590a68cfeaf4cb4ed7a4cdd923d02881c0fe",
     "core/burstpick.lua": "2c3f468a44b041a4161f2f7db7f49efbba2d16c2585ec7ac5b2610af22a4ce10",
     "core/camera.lua": "96de47d09057752f6b48e6a03d8e02b872b46b966bec397efaec7023fc86ca18",
     "core/cards.lua": "ec1bd088a06b1dc4f4a8294050800ddde891d25189ee339aa5568cf61f65cafc",
@@ -87,8 +87,9 @@
     "modes/power/game.lua": "558eb5525ba61c703e330035d178f3009361f0ec14444558e36371e68f50f63a",
     "modes/power/mode.lua": "990bb745bf2360e785baf9f5c3e24432776e13377542fac1404748df8f1543c4",
     "modes/power/numbers.lua": "47997eb97fd8b78a26b557295675b5fca2b088f20272d54ca238cba3e084eb95",
-    "modes/speed/mode.lua": "f001ef043c05f9513e02f0a3e466db7a1d71fcc2f2c860e6e2bc846806a24c4e",
-    "modes/speed/race.lua": "8ba09ff6618dd58b576e6e495ea46ff579fddaf96f6c0c5635d1dff596b05501",
+    "modes/speed/many.lua": "132b165e3ab92e47197bc4a1bb37ebefce62696a104c61ad8339356641402041",
+    "modes/speed/mode.lua": "c74e4ff1abb3852cf0f9e5ce6ea316e4e587403f3cdb208d7407050bbc4269a9",
+    "modes/speed/race.lua": "a3177a5e1789e202f1c51148900ca6697963a940c4f8f3415d029475ff41ed45",
     "pitch/api.lua": "1a87153abc6d552c834b4dd4b51e7d587f070f8fcd3311b4f7a32c65626c6070",
     "pitch/engines.lua": "752a5406beff7836096857c664501c4cb21df82f990c72514cb45e8364b9aa27",
     "pitch/js.lua": "4861032d59086e78c13d3a3e0628d28b0d147758d780bd659d25cf49d3e7d325",
@@ -96,7 +97,7 @@
     "pitch/seats.lua": "ab6d02d759873310873195e18da4b979034896443fb0c02be544b7953281ccf7",
     "pitch/sync.lua": "ceb479dbce1465e1986fde6beb7591ba884b6488d2b200c96b5e395c4a507686",
     "session/api.lua": "2d611a6c86ad1c79b30b361ab2b7af48df6f55b89f14d760810e5e68a6a4484b",
-    "session/badgefacts.lua": "6e79c21d865248632846412deee86b1669412faf6d7fa8b22dc59e0d2b98d251",
+    "session/badgefacts.lua": "e83c3e5a1c787434b5152e5751fb601d6ce1ffd27ca6080a39dbfe652d395899",
     "session/badges.lua": "828477f2c3b5076bb7febec7e98b24f444a60ba0860d27748b394f01e5a943b9",
     "session/banter.lua": "e85a2cee6b9647d6728122717af90db7331370dfdad9d92363218a0f200a1ac1",
     "session/check.lua": "1d83621039158a92011ede3ee9cda6edb56d82fd09c28406fc05534762a84312",
@@ -109,7 +110,7 @@
     "session/projection.lua": "398cd082d9bf779f6c840a5b55ebc50d76c53ab18d8a130ffbb9d2b71de0ef57",
     "session/record.lua": "550a23b2727d771704fc8aa48dfd57050f843992d3fc3aee6a271975c37db7f6",
     "session/recording.lua": "7c3042eb2ff585731b53d22618576c64ac4c263231d856f3f3538fd1e8cf520a",
-    "session/replay.lua": "541f84d59c41495c7173fc0cb7f5ead124a1faac01386ed660877c0d0285ca28",
+    "session/replay.lua": "c2fce7cac8dd3a5549b7f01809d80de81f02585e81e94517842caca1ae544d9e",
     "session/session.lua": "27bd2f24458469dcdc70b4819d75f0d7fe7942f8c704c94edddedaa822534590",
     "session/sha256.lua": "ae2c23ba7dd0897b138799f9c81a2798a94487723ec71be7c0c79e751568c2cf",
     "session/shape.lua": "f2e852debe82ffcfed170a725ea2f9aad1249c1878bd968b167f1f93c805e2ae",
@@ -126,10 +127,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "e029cd04d125f9ff2e2e082389aa0422e0c8ff6ab637a9c5a0fd7446ae69da35"
+    "version.lua": "0eb1ae56f668a91ecc515bdff99752cbbc465c3ac3cb3e12996e94aed8fa3f47"
   },
   "bundle": {
-    "sha256": "c62cec66005c7e1991478e444440c691d12b64584eed1455d9f297dd0d7732f7"
+    "sha256": "6a99d287223ca11bdeb8942d5fb015e219278a2ff56f370984b5eaea7ba6d6ea"
   },
   "calls": [
     {

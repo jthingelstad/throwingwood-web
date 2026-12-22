@@ -22,10 +22,10 @@
     }
   },
   "modes": {
-    "tag": "v4.0.7",
-    "commit": "6252e5adb7ad0e1e8e3caf1ae684f320d0098d82",
+    "tag": "v4.0.8",
+    "commit": "836dcc9dfd9b4f8d9dd5ec7fbcda9e767cf54b4c",
     "files": {
-      "engine.json": "9278d693a2d76f74be3520fb60e879b5c72bd431aebd442517f60b887f34078e",
+      "engine.json": "aa6e042a4d550c699eb771afff625d603ac93b506ad5167dca775d1401c047db",
       "LICENSE": "de0c7d070681e50fdd7aa83fa32408c86867238eeedaa75ccea617fe854de4b3",
       "golden/drive.lua": "ab5b79e279f6cdfab8a7891bfbd15a918eae020a847b3d4746f54ea8c5eb2662",
       "golden/hashes.json": "dddad53a13a35387e8ca7ef9ec1aed4384ed01f76790808f729754b19bfbd4b8"
