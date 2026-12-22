@@ -1647,8 +1647,8 @@ test("/engine/ says what is true of old matches", () => {
 
 test("/engine/ counts the golden corpus the site vendors", () => {
   const html = PAGES.find((p) => p.path === "/engine/").render({});
-  assert.deepEqual(GOLDEN_COUNT, { matches: 34, hashes: 1233 });
-  assert.match(html, /We keep 1,233 hashes from 34 test matches\./);
+  assert.deepEqual(GOLDEN_COUNT, { matches: 35, hashes: 1251 });
+  assert.match(html, /We keep 1,251 hashes from 35 test matches\./);
 });
 
 const pitchsidePage = (path) =>

@@ -85,7 +85,7 @@ test("the engine's golden corpus, every hash, under this wasmoon", async () => {
         await playInWorker(dir),
       ]),
     );
-  // 3.3 (34 matches, 1233 actions) and, live beside it, 3.2 (32 matches, 1150 actions)
+  // 3.3 (35 matches, 1251 actions) and, live beside it, 3.2 (32 matches, 1150 actions)
   // for the App Store's 3.2.0 apps (Jamie, 2026-12-20; docs/ENGINES.md "Engines 3.2 and
   // 3.3 together"). Earlier engines' counts are in this file's git log.
   assert.deepEqual(
