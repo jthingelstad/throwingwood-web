@@ -14,6 +14,7 @@ import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
 import { stampsHeld, verifyMatch } from "../../backend/reels/verify.mjs";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
 import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
+import { homeSeats, homeStart } from "../../backend/api/mode-games.mjs";
 
 const own = modesEngine();
 const engines = carriedEngines().map((e) => e.mm);
@@ -213,6 +214,56 @@ test("a match from Home is checked from its start and actions", async () => {
   }
 });
 
+// The log with the hash after each action, and whose each was: true for the computer's.
+async function withHashes(start, log) {
+  const x = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(x);
+  x.restore(start);
+  const cpu = [];
+  const hashed = log.map(({ a }) => {
+    cpu.push(x.need().cpu === true);
+    x.call("apply", a);
+    return { a, h: x.call("hash").hash };
+  });
+  x.lua.global.close();
+  return { hashed, cpu };
+}
+
+test("the computer's actions made in one frame may share a hash", async () => {
+  for (const variant of ["baseball", "power"]) {
+    // Power Kubb's computer buys a move and throws with it
+    const { e, start, log, resign } = await fromHome(
+      variant,
+      (x, l) =>
+        threw(l) > 1 &&
+        x.need().side === "A" &&
+        !x.need().cpu &&
+        (variant !== "power" || l.some(({ a }) => a.act === "buy")),
+    );
+    resign();
+    const { hashed, cpu } = await withHashes(start, log);
+    assert.equal((await home(e, start, hashed)).ok, true, variant);
+    const shared = copy(hashed);
+    for (let i = shared.length - 2; i >= 0; i--)
+      if (cpu[i] && cpu[i + 1]) shared[i].h = shared[i + 1].h;
+    assert.notDeepEqual(shared, hashed);
+    if (variant === "power") {
+      const buy = log.findIndex(({ a }) => a.act === "buy");
+      assert.equal(shared[buy].h, shared[buy + 1].h);
+    }
+    const out = await home(e, start, shared);
+    assert.equal(out.ok, true, `${variant} ${out.step}`);
+    // the last has to be the device's own, and every throw the one that was made
+    const end = copy(hashed);
+    end.at(-1).h = end[0].h;
+    assert.equal((await home(e, start, end)).ok, false);
+    const forged = copy(shared);
+    forged.find((x) => x.a.scripted === true).a.launch.speed *= 0.9;
+    assert.equal((await home(e, start, forged)).ok, false);
+    e.lua.global.close();
+  }
+});
+
 test("the computer never gives up a match from Home", async () => {
   const { e, start, log, resign } = await fromHome(
     "baseball",
@@ -331,14 +382,7 @@ test("a race from Home is checked, and says its times are its own", async () => 
   assert.equal(A.vsBot, "pro");
   assert.deepEqual([A.result, B.result], ["lost", "won"]);
   // a page that was stalled makes several actions in one frame, each with the last's hash
-  const x = await Engine.create({ sources: bundleLua(own.dir) });
-  useRoomEngine(x);
-  x.restore(start);
-  const hashed = log.map(({ a }) => {
-    x.call("apply", a);
-    return { a, h: x.call("hash").hash };
-  });
-  x.lua.global.close();
+  const { hashed } = await withHashes(start, log);
   hashed[1].h = hashed[2].h = hashed[3].h;
   assert.equal((await home(e, start, hashed)).ok, true);
   hashed.at(-1).h = hashed[0].h;
@@ -376,4 +420,61 @@ test("a race is closed only once every computer lane is done", async () => {
   assert.equal((await onPitch(r, [...others, close])).step, "close");
   const none = [...throws.filter((x) => !bots(x)), close];
   assert.equal((await home(e, start, none)).step, "close");
+});
+
+test("a race from Home is held to the seats it was played with", async () => {
+  const person = { name: "Brave Birch" };
+  const friend = { name: "Calm Cedar" };
+  const bot = { name: "Beginner Bot", level: "beginner", cpu: true };
+  // every start says side B is the computer's; the mode's own list may say another thing
+  for (const [name, players, held] of [
+    ["as it says", [person, bot], true],
+    ["turned round", [bot, person], false],
+    ["two people", [person, friend], false],
+    [
+      "the computer alone",
+      [{ name: "Pro Bot", level: "pro", cpu: true }, bot],
+      false,
+    ],
+    ["a third lane", [person, bot, friend], false],
+  ]) {
+    const e = await Engine.create({ sources: bundleLua(own.dir) });
+    useRoomEngine(e);
+    const side = (p) => ({ name: p.name, players: [{ name: p.name }] });
+    e.call("new", {
+      mode: "match",
+      variant: "speed",
+      game: "kingrace",
+      cpu: "B",
+      computer: "beginner",
+      seed: 7,
+      // names the engine's own check takes for these players
+      teams: {
+        A: side(players.includes(person) ? person : players[0]),
+        B: side(players.includes(bot) ? bot : friend),
+      },
+      variantOptions: { game: "kingrace", players },
+    });
+    const start = e.snapshot();
+    const log = [];
+    // the people leave at ten seconds, and the computer plays on
+    for (let f = 0; f < 60 * 300 && e.need().kind !== "over"; f++) {
+      const now = Math.floor((f * 1000) / 60) - 3000;
+      const out = e.call("frame", { dt: 1 / 60, now });
+      for (const a of out.actions ?? []) log.push({ a });
+      if (now < 10_000 || log.some((x) => x.a.act === "leave")) continue;
+      players.forEach((p, i) => {
+        if (p.cpu) return;
+        const a = { type: "variant", act: "leave", lane: "ABC"[i], t: now };
+        if (e.call("apply", a).ok !== false) log.push({ a });
+      });
+    }
+    assert.equal(e.need().kind, "over", name);
+    const from = homeStart(start);
+    assert.deepEqual([from.side, from.bot], ["A", "B"], name);
+    const out = await home(e, start, log);
+    assert.equal(out.ok, true, `${name}: ${out.step}`);
+    assert.equal(homeSeats(from, out.mode.seats), held, name);
+    e.lua.global.close();
+  }
 });

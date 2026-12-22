@@ -107,7 +107,7 @@ import {
 import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
 import { createWatch, variantAsked, variantShown } from "./social.mjs";
 import { CheckUnavailable, createBadges, deviceMatchKey } from "./badges.mjs";
-import { createModeGames, homeStart } from "./mode-games.mjs";
+import { createModeGames, homeSeats, homeStart } from "./mode-games.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
@@ -560,6 +560,8 @@ export function createApi({
     // (`shape`: a check function from before matches from Home)
     if (out?.why === "engine" || out?.step === "shape")
       return say("engine", { step: out.step });
+    if (out?.ok === true && !homeSeats(from, out.mode?.seats))
+      out = { ok: false, step: "seats" };
     const id = deviceMatchKey(g).slice("match#device#".length);
     const gave = await watcher.modeHomeChecked(
       job.acct,
