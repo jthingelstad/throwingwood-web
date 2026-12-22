@@ -128,7 +128,8 @@ export function makeHud(ctx, race) {
     const mine = race.mine;
     const theirs = race.theirs;
     me.update(mine, "You");
-    them.update(theirs, theirs?.name ?? ctx.side(race.other)?.name ?? "Them");
+    // the name the page gives the side (the computer's too), as the end screen has it
+    them.update(theirs, ctx.side(race.other)?.name ?? theirs?.name ?? "Them");
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";
     // finished, waiting for the other lane to show it was not sooner: the photo

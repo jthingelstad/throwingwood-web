@@ -98,6 +98,9 @@ export class ModeHost {
       // a ground point ({ x, y }, the view's frame) on the screen, CSS px, or null
       screenOf: (pt) => game.screenOf(pt),
       items: () => game.items,
+      // a race (pace "race"): its clock, ms since GO, and the other lanes' pieces
+      clock: () => game.raceNow?.() ?? null,
+      lanes: () => game.raceLanes ?? null,
       sound: game.sound,
       reduced: () => !!game.reducedMotion?.matches,
       openHow: () => host.showHow(),

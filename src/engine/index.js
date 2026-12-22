@@ -386,6 +386,8 @@ export class Engine {
     if (input.walk) a.walk = input.walk;
     // the stamp on the action this frame makes (engine 0.18.0: a match's length)
     if (input.at) a.at = input.at;
+    // a race's clock, ms since GO (engine 4.0.3)
+    if (Number.isFinite(input.now)) a.now = input.now;
     // the computer's throws and tip-ups run at 2 or 4 times (engine 1.4.0, solo only)
     if (input.speed === 2 || input.speed === 4) a.speed = input.speed;
     return this.sliced("frame", a, done);
