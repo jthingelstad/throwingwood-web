@@ -134,3 +134,41 @@ test("the computer waits through this lane's swing and flight, and goes in as it
   step("wait");
   assert.deepEqual(told, [false, true, false, true]);
 });
+
+test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has passed", async () => {
+  const { RACE_SEND_MS } = await import("../../src/game/game.js");
+  const g = Object.create(Game.prototype);
+  const calls = [];
+  g.need = {};
+  g.quiet = false;
+  g.frozen = true;
+  g.engine = {
+    job: {},
+    advance: () => calls.push("advance"),
+    finish: () => calls.push("finish"),
+  };
+  // what tick draws after the slice is beside the point here
+  g.resizeIfNeeded = () => {};
+  g.sceneryTick = () => {
+    throw new Error("stop");
+  };
+  const tick = () => {
+    try {
+      g.tick(0.016, 0);
+    } catch {
+      // (stopped after the slice)
+    }
+  };
+  // just released: a slice a frame
+  g.raceSlicedActs = { at: performance.now(), actions: [], hashes: [] };
+  tick();
+  assert.deepEqual(calls, ["advance"]);
+  // past the deadline: the rest at once, so it is sent in time for the pitch's stamp
+  g.raceSlicedActs.at = performance.now() - RACE_SEND_MS - 1;
+  tick();
+  assert.deepEqual(calls, ["advance", "finish"]);
+  // a job that is not a race's own throw (a rebuild's, Kubb's) keeps its slices
+  g.raceSlicedActs = null;
+  tick();
+  assert.deepEqual(calls, ["advance", "finish", "advance"]);
+});
