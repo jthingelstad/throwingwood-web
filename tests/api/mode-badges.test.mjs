@@ -436,6 +436,88 @@ both("two games checked before either is counted", async (s) => {
   assert.equal(await winner(sk), undefined);
 });
 
+both("a level an older game brings is told on it", async (s) => {
+  const { id } = await s.signIn("a@example.com");
+  const badges = createModeBadges({ store: s.store, now: s.now });
+  const pk = `acct#${id}`;
+  // each game's news as the check writes it (mode-games.mjs countBadges)
+  const count = async (sk) => {
+    const { brought } = await badges.settle(id, { game: sk });
+    await s.store.edit(pk, sk, { set: { badges: brought } });
+    return brought.find((b) => b.id === "powerWon")?.level;
+  };
+  const games = [];
+  for (let i = 0; i < 10; i++)
+    games.push(await played(s, { A: [id], facts: { A: won } }));
+  // the fourth waits for its check, and the others are counted without it
+  const late = await s.store.get(pk, games[3]);
+  await s.store.edit(pk, late.sk, { unset: ["facts", "checked"] });
+  const told = [];
+  for (const sk of games) if (sk !== late.sk) told.push(await count(sk));
+  assert.deepEqual(told, ["beginner", ...Array(8).fill(undefined)]);
+  await s.store.put(late);
+  // counted again, as after a failure, it says the same
+  assert.equal(await count(late.sk), "club");
+  assert.equal(await count(late.sk), "club");
+  // and no other game says it
+  assert.equal(await count(games[9]), undefined);
+  const [row] = (await rowsOf(s, id)).filter((r) => r.id === "powerWon");
+  assert.deepEqual([row.count, row.level], [10, "club"]);
+});
+
+both("two counts at one moment end with every game counted", async (s) => {
+  const { id } = await s.signIn("a@example.com");
+  const play = () => played(s, { A: [id], facts: { A: won } });
+  const first = await play();
+  // the second game is checked and counted between the first count's reads and its writes
+  let meanwhile = async () => {
+    meanwhile = null;
+    await play();
+    await createModeBadges({ store: s.store, now: s.now }).settle(id);
+  };
+  const fewer = createModeBadges({
+    now: s.now,
+    store: {
+      ...s.store,
+      atomic: async (ops) => {
+        await meanwhile?.();
+        return s.store.atomic(ops);
+      },
+    },
+  });
+  const { brought, changes } = await fewer.settle(id, { game: first });
+  const counted = Object.fromEntries(
+    (await rowsOf(s, id)).map((r) => [r.id, r.count]),
+  );
+  assert.equal(counted.powerWon, 2);
+  assert.deepEqual(changes, []);
+  assert.ok(brought.some((b) => b.id === "powerWon" && b.level === "beginner"));
+
+  // the lower count first, and the higher one refused: it counts again
+  let lower = async () => {
+    lower = null;
+    await createModeBadges({ store: s.store, now: s.now }).settle(id, {
+      facts: { [fourth]: { result: "lost" } },
+    });
+  };
+  await play();
+  const fourth = await play();
+  const more = createModeBadges({
+    now: s.now,
+    store: {
+      ...s.store,
+      atomic: async (ops) => {
+        await lower?.();
+        return s.store.atomic(ops);
+      },
+    },
+  });
+  await more.settle(id, { game: fourth });
+  const rows = await rowsOf(s, id);
+  assert.equal(rows.find((r) => r.id === "powerWon").count, 4);
+  assert.equal(rows.find((r) => r.id === "powerPlayed").count, 4);
+});
+
 both("the export has them, and deleting the account takes them", async (s) => {
   const a = await s.signIn("a@example.com");
   const out = async () =>
