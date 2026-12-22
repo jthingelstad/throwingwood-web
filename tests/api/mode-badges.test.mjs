@@ -56,12 +56,9 @@ test("the list is whole: groups, words, levels that go one way, ids of its own",
   }
 });
 
-test("the badges players have so far, and no level pays chips", () => {
-  const live = liveBadges(MODE_BADGES);
-  const waiting = MODE_BADGES.badges.filter((b) => !live.badges.includes(b));
-  // (Kubb 99's need facts of the modes' next engine)
-  assert.ok(waiting.every((b) => b.group === "many"));
-  assert.ok(live.groups.some((g) => g.id === "kingrace"));
+test("players have all 26 badges, and no level pays chips", () => {
+  assert.equal(MODE_BADGES.badges.length, 26);
+  assert.deepEqual(liveBadges(MODE_BADGES), MODE_BADGES);
   assert.equal(MODE_BADGES.pays, false);
 });
 
