@@ -194,3 +194,46 @@ browserTest("PLAY NOW with only a name kept is a first visit", async () => {
     await page.context().close();
   }
 });
+
+// PLAY's match starts at once, so the account's answer is waited for a moment (web
+// 3.2.42: until then every signed-in player's match had the device's made-up name). An
+// api that does not answer never holds a match up.
+for (const [what, answers] of [
+  ["signed in, the match has the profile's name", true],
+  ["an api that does not answer: the match starts all the same", false],
+])
+  browserTest(`PLAY NOW, ${what}`, async () => {
+    const ctx = await env.browser.newContext(VIEWPORTS.desktop);
+    await ctx.addInitScript(() =>
+      localStorage.setItem("kubb:howtoSeen", "true"),
+    );
+    const page = await ctx.newPage();
+    await page.route("**/api/account", async (route) => {
+      if (!answers) return; // left waiting
+      await new Promise((done) => setTimeout(done, 300));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          account: {
+            id: "a1",
+            tag: "#MARTA234",
+            card: { name: "Marta Lindqvist", king: "snow-king" },
+          },
+        }),
+      });
+    });
+    try {
+      await page.goto(
+        `${env.base}/p/234567abcdef?solo=1&play=1&social=accounts`,
+      );
+      await page.waitForFunction(() => window.__kubb?.game?.mode === "match");
+      const [named, device] = await page.evaluate(() => [
+        JSON.parse(window.__kubb.game.engine.snapshot()).save.game.teams.A.name,
+        window.__kubb.game.playerName,
+      ]);
+      assert.equal(named, answers ? "Marta Lindqvist" : device);
+    } finally {
+      await ctx.close();
+    }
+  });
