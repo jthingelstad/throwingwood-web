@@ -61,6 +61,15 @@ test("kept today, newest first; a game sent twice is kept once", () => {
   assert.deepEqual(guestGamesToday(NOW + 86400e3, s), []);
 });
 
+test("a kept game's record leaves its positions behind", () => {
+  const s = store();
+  const g = { mode: "solo", start: "s", positions: [[1, ["p"]]] };
+  keepGuestGame({ kind: "device", at: NOW, message: { t: "game", g } }, NOW, s);
+  const [kept] = guestGamesToday(NOW, s);
+  assert.deepEqual(kept.message.g, { mode: "solo", start: "s" });
+  assert.ok(g.positions, "the one on its way keeps them");
+});
+
 test("nothing odd is kept, and never more than a day's worth", () => {
   const s = store();
   keepGuestGame({ kind: "elsewhere", at: NOW }, NOW, s);

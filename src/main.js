@@ -51,6 +51,7 @@ import { showHowto, shouldShowHowto } from "./ui/howto.js";
 import { kidStart } from "./game/kid-mode.js";
 import { h, button } from "./ui/dom.js";
 import { startPitch, tune as pitchTune } from "./net/pitch.js";
+import { keepPosition } from "./net/positions.js";
 import { WatchView } from "./ui/watch-view.js";
 import { openReport } from "./ui/report.js";
 import { Share } from "./ui/share.js";
@@ -1843,7 +1844,10 @@ function startSolo(
       test: "kept-elsewhere",
     });
   };
-  game.onTracked = () => keep(false);
+  game.onTracked = () => {
+    keepPosition(game.trail, game.engine); // for the api's check (src/net/positions.js)
+    keep(false);
+  };
   // the lock on the match this tab plays (match-lock.js), and its id
   const locks = new Map();
   const own = async (id) => {

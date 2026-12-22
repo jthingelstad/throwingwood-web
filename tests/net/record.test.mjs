@@ -20,6 +20,11 @@ import {
   recordMatch,
   resendGame,
 } from "../../src/net/record.js";
+import { keepPosition, unpackPositions } from "../../src/net/positions.js";
+import { homeLog, homePositions } from "../../backend/api/sections.mjs";
+import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
+import { checkSection } from "../../backend/reels/sections.mjs";
+import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
 import { Engine } from "../../src/engine/index.js";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import {
@@ -57,7 +62,10 @@ function harness({ recordGame, limits } = {}) {
 
 // A short computer-against-computer match played to its end, with the Game's trail as
 // src/game/game.js fills it (the start, every action, the hash after each).
-async function playedMatch({ maxTurns = 3 } = {}) {
+async function playedMatch({
+  maxTurns = 3,
+  names: [north, south] = ["North", "South"],
+} = {}) {
   const engine = await Engine.create({ sources });
   engine.newMatch({
     seed: 11,
@@ -65,8 +73,8 @@ async function playedMatch({ maxTurns = 3 } = {}) {
     start: { year: 2026, month: 11, day: 16, hour: 9, min: 5 },
     maxTurns,
     teams: {
-      A: { name: "North", players: [{ name: "North" }] },
-      B: { name: "South", players: [{ name: "South" }] },
+      A: { name: north, players: [{ name: north }] },
+      B: { name: south, players: [{ name: south }] },
     },
   });
   const trail = {
@@ -92,6 +100,8 @@ async function playedMatch({ maxTurns = 3 } = {}) {
     }
     trail.actions.push(action);
     trail.hashes.push(engine.hash().hash);
+    trail.now = engine.snapshot();
+    keepPosition(trail, engine);
   }
   assert.equal(engine.need().kind, "over");
   return { engine, trail, need: engine.need() };
@@ -109,6 +119,8 @@ test("the limits and modes agree between the browser and the server", () => {
   assert.equal(GAME_LIMITS.actions, LIMITS.gameActions);
   assert.deepEqual([...CLIENT_MODES], [...GAME_MODES]);
   assert.ok(LIMITS.gameBytes < LIMITS.bodyBytes, "fits a whole request body");
+  assert.ok(GAME_LIMITS.body > GAME_LIMITS.bytes);
+  assert.ok(GAME_LIMITS.body <= LIMITS.bodyBytes - 2048, "with room around it");
 });
 
 test("a finished match is sent whole, kept under games/browser/ and replays", async () => {
@@ -149,6 +161,33 @@ test("a finished match is sent whole, kept under games/browser/ and replays", as
   assert.equal(r.differs + r.refused + r.unjudged, 0);
   assert.equal(r.end, "same");
   assert.equal(engine.need().kind, "over");
+});
+
+test("the positions the page sends are what the check is cut at, and it holds", async () => {
+  // (names the check takes)
+  const game = await playedMatch({ names: ["Brave Birch", "Calm Cedar"] });
+  const { g } = JSON.parse(
+    asciiJson(gameMessage(matchRecord({ game, mode: "solo", config }))),
+  );
+  const sections = sectionsOf({
+    replay: { engine: g.engine, start: g.start, log: homeLog(g) },
+    positions: homePositions(g),
+    facts: { date: "2026-12-22", where: "device" },
+    home: true,
+  });
+  assert.ok(sections.length >= 3, `${sections?.length} sections`);
+  const outs = [];
+  for (const section of sections)
+    outs.push(
+      await checkSection({
+        section,
+        carried: devCarried(),
+        engines: devReelEngines(),
+      }),
+    );
+  const out = joinSections(outs);
+  assert.equal(out.ok, true, out.step);
+  assert.equal(out.facts.seats.length, 2);
 });
 
 test("a replay stops judging at the first action that goes another way", async () => {
@@ -206,6 +245,54 @@ test("an oversized match drops the last snapshot, the hashes, the file, then its
   assert.deepEqual(noFinal.g.dropped, ["final"]);
   assert.equal(noFinal.g.final, null);
   assert.ok(noFinal.g.hashes, "the hashes stay");
+});
+
+test("a match's positions go with it, fewer when they do not fit, and push nothing out", async () => {
+  const at = (i) => `${"s".repeat(300)}${i}${String(i * 7919).repeat(60)}`;
+  const record = {
+    mode: "solo",
+    start: "s".repeat(400),
+    actions: Array.from({ length: 50 }, () => ({ type: "throw" })),
+    hashes: null,
+    file: "f",
+    final: "e",
+    positions: Array.from({ length: 16 }, (_, k) => [k * 3 + 3, at(k)]),
+  };
+  const without = gameMessage({ ...record, positions: [] });
+  assert.equal("positions" in without.g, false);
+  const bare = asciiJson(without).length;
+  const fits = (body, bytes = bare) =>
+    gameMessage(record, { limits: { ...GAME_LIMITS, bytes, body } }).g;
+  const whole = fits(1e6);
+  assert.deepEqual(
+    unpackPositions(record.start, whole.positions),
+    record.positions,
+  );
+  const size = asciiJson({ t: "game", id: 1, g: whole }).length;
+  const half = fits(size - 1);
+  assert.deepEqual(
+    unpackPositions(record.start, half.positions),
+    record.positions.filter((_, k) => k % 2 === 1),
+  );
+  const none = fits(bare);
+  assert.equal("positions" in none, false);
+  assert.deepEqual(
+    [none.final, none.file, none.dropped],
+    ["e", "f", undefined],
+  );
+  // a match without its start or all its actions cannot be checked anyway
+  assert.equal("positions" in fits(1e6, 200), false);
+  // the server takes one that is full both ways
+  const h = harness();
+  const g = {
+    ...record,
+    file: "f".repeat(GAME_LIMITS.bytes - bare - 10),
+    positions: Array.from({ length: 30 }, (_, k) => [k + 1, at(k).repeat(3)]),
+  };
+  const full = gameMessage(g).g;
+  assert.ok(full.positions && !full.dropped);
+  assert.ok(asciiJson({ g: full }).length > LIMITS.gameBytes);
+  assert.equal((await h.post(full)).status, 200);
 });
 
 test("the server refuses what is not a recordable match", async () => {
