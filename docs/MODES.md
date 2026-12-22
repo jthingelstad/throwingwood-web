@@ -66,6 +66,11 @@ registry. A Kubb page never loads it, names it or announces it: it is in the pag
 
     npm run vendor:sync -- --modes --tag v4.0.2 --repo ../kubb-engine
 
+**Once that has merged, the site stack is applied** (`docs/CHECKS.md`, "A new modes
+engine"). The reel function plays every finished mode game again on its own copy of this
+engine, and a merge does not deploy it: until the apply, games on the new engine are played
+and listed, but not checked, and pay no chips.
+
 No other engine moves with it, and the release label does not name it. `modeEngine.modes`
 lists the modes it plays: the page of one it lacks says that it is not on the site yet. A local build may take an
 engine still being written, by its module map (kubb-engine's `tools/development.mjs` writes

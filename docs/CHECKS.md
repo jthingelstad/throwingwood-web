@@ -181,6 +181,23 @@ again later works):
 5. `AWS_PROFILE=cloud-engineer npm run infra:apply -- pitches`
 6. Commit the rewritten `infra/deployment.json` in a pull request.
 
+**A new modes engine** (`vendor:sync -- --modes --tag vX.Y.Z`, a patch too: a mode's game is
+checked only by an engine that has its mode at its revision), after the pull request that
+vendors it has merged:
+
+1. On a clean, current `main`: `npm ci`, then
+   `AWS_PROFILE=cloud-engineer npm run infra:plan -- site`: **Modify** `ReelsFunction` (the
+   code key alone). When the pitch pages code changed too, `PagesRevision` (replaced) and
+   `PagesEndpoint`, and with them `PagesAccess`, `Distribution` and the DNS records, which
+   only refer to those: they are listed and not changed while `infra/site.json` is as last
+   applied. A role, anything added or another replacement is a stop.
+2. `AWS_PROFILE=cloud-engineer npm run infra:apply -- site`
+3. Commit the rewritten `infra/deployment.json` in a pull request.
+
+The modes' engine is in no `REEL_ENGINES`, so the pitches stack is not applied for it. A
+game finished before the apply keeps its result with no verdict, and is asked about again
+only when its push is sent again.
+
 **Dropping an engine** (`node tools/vendor.mjs drop <mm>`): the same steps, site then
 pitches, the two applies back to back. Between them the api still names the dropped
 engine, and a share of it fails the check as `engine`, as it does after.
