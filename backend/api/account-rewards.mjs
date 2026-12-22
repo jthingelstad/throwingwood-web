@@ -36,7 +36,8 @@ export function rewardRoutes({
     const variant = variantAsked(req, { any: true });
     if (!variant) return json(200, await badges.mine(id));
     const modes = acct.modes ?? [];
-    const asked = variant === "any" ? modes : modes.filter((m) => m === variant);
+    const asked =
+      variant === "any" ? modes : modes.filter((m) => m === variant);
     if (!asked.length)
       throw new ApiError("variant", "Your account does not have that mode.");
     // the matches of Kubb since, and any a check could not count; answered whatever
