@@ -732,6 +732,11 @@ off; its next join is refused.
   answered `error away` (`re: "start"`, its `id`) and starts nothing. A client waits in the
   lobby, says who for, and starts when they are back; one from before takes it as a start that
   did not land. A mode that takes turns starts without the other player, whose turn waits.
+- **The host knows the game's options** (server 59). The host's engine starts the match, so a
+  `start` whose document has a `variantOptions` key the host's `me.features` does not name
+  (`variant:<mode>:<rev>:<option>`, the engine's docs/PITCH.md) is answered `error options`
+  (`re: "start"`, its `id`), with `options`, the keys, and starts nothing. A page older than
+  the option takes it as a start that did not land; loaded again it knows it.
 - **Emotes are Kubb's**, sent, kept and counted the same.
 - **Your turn** (server 52). The pitch reads whose turn it is from the snapshot a `start` or
   an `act` carries, so no client says it, by the engine's rule (its docs/MODES.md, "Whose
@@ -896,7 +901,9 @@ and each player's) holds a name that fails the names check is refused `bad-name`
 (`names.check`, and `restore` with `names: "check"`), and do not show a match whose
 snapshot holds one that fails. A start past the pitch's budget of matches (section 9) is
 answered `error rate` (`re: "start"`, its `id`) and starts nothing: the web stays in the
-lobby, the iPhone app says "The pitch did not take that. Try again.". A start of a Kid
+lobby, the iPhone app says "The pitch did not take that. Try again.". While a match runs and
+the document still says `started`, a `start` is answered `error playing` the same way (server
+58): the host goes back to the lobby first, with a `set`, as every client does. A start of a Kid
 match is taken like any other ("Kid matches" below).
 
 #### Kid matches
@@ -1424,7 +1431,8 @@ the host's of the moment. That is the engine's own rule for a race.
 
 - **The host's close** (any action that is no lane's) is an `act` exactly as in section 5:
   `seq` the head's plus one, `h`, `snap`, and `over: true`, which it must have. If a lane's
-  action came first it is refused `seq`: take what came, and send it again if it is still
+  action came first it is refused `seq` (and `sender`, server 59, from a member who has not
+  been the match's host): take what came, and send it again if it is still
   due. Nothing may follow it, so the pitch takes no lane's action after it.
 - **`end`**, when every lane is done and no close is needed. Any racer whose page holds
   every action up to `seq` and sees the race over sends it:
@@ -1551,7 +1559,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `update`         | a join that does not say `rev: 2`: a build from before revision 2 (section 3a); or a revision 2 join that would make a new member on a pitch with a PIN (section 4c); carries `rev`, the revision it needs |
 | `pin`            | a new member's join to a pitch with a PIN: `why` `needed`, `wrong` or `wait` (with `retry`, ms) (section 4c)                                                                                               |
 | `observer`       | an observer tried to act, write or cast                                                                                                                                                                    |
-| `playing`        | a `move` while a match runs (section 5 "move")                                                                                                                                                             |
+| `playing`        | a `move` while a match runs (section 5 "move"); a `start` over a match being played (section 5 "start")                                                                                                    |
 | `not-host`       | `start`, `open`, `kick` or `move` from someone not host; a `set` from someone not host while a match runs, or one that changes a game option (section 4d)                                                  |
 | `bad-name`       | a `set` or `start` naming a name the game does not make (section 6a)                                                                                                                                       |
 | `bad-match`      | `start` with a match number that is not the next one                                                                                                                                                       |
@@ -1562,6 +1570,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `not-owned`      | an `emote` the card's `e` does not own, not one of the free eight (section 5 "emote")                                                                                                                      |
 | `house`          | a `set` or `start` on a house pitch whose document changes its level or makes it invite only, or any `kick` or `move` there (section 4b); only while `HOUSE_PITCHES` is on                                 |
 | `elsewhere`      | the account is in use on another device (server 42, section 5 "release"): a player is then closed (4003), and a player's join with a card from before the move is refused                                  |
+| `options`        | a `start` with a mode's option its host has not said it knows (section 4e), with `options`, their names                                                                                                    |
 | `away`           | a race's `start` while someone in it is not connected (section 4e), with `away`, their member ids                                                                                                          |
 | `variant`        | a join that names a mode, at a mode's pitch it may not join, with `why` and `variant` (section 4e)                                                                                                         |
 
