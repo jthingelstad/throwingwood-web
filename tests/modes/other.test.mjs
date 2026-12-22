@@ -2,7 +2,7 @@
 // section 5): the client's half, on a socket of the test's own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { moveEveryone } from "../../src/modes/other.js";
+import { MOVED_WAIT, movedAgain, moveEveryone } from "../../src/modes/other.js";
 import { PitchClient } from "../../src/net/pitch-client.js";
 
 const api = (code, asked = []) => ({
@@ -66,4 +66,16 @@ test("a move heard: where to, or that the others went", () => {
     ["move", { from: "host", to: "k7m2qx4p", variant: "two" }],
     ["move", { from: "host", to: null, variant: null }],
   ]);
+});
+
+test("a watcher moved to an empty pitch tries again, a set number of times", () => {
+  let at = "https://x.test/p/k7m2qx4p?observe=1&moved=1";
+  let n = 0;
+  while ((at = movedAgain(at))) {
+    assert.match(at, /observe=1&moved=\d+$/);
+    n++;
+  }
+  assert.equal(n, MOVED_WAIT.tries - 1);
+  assert.equal(movedAgain("https://x.test/p/k7m2qx4p?observe=1"), null);
+  assert.equal(movedAgain("https://x.test/p/k7m2qx4p?moved=x"), null);
 });

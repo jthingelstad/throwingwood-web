@@ -23,6 +23,7 @@ import { lockIcon } from "./pin.js";
 import { nameRow } from "./name-row.js";
 import { THROWS } from "../game/throw-level.js";
 import { optionLabel } from "../net/lobby.js";
+import { OTHER_WORDS } from "../modes/other.js";
 import {
   LOBBY_TEXT as L,
   BOT_LEVELS,
@@ -774,9 +775,9 @@ function MenuCard({ v, act }) {
       ) : null}
       {v.otherOn ? (
         <MenuRow
-          title={L.other}
-          line={L.otherLine}
-          go={L.otherGo}
+          title={OTHER_WORDS.title}
+          line={OTHER_WORDS.row}
+          go={OTHER_WORDS.pick}
           onClick={act.other}
           test="lobby-other"
         />

@@ -214,6 +214,7 @@ export class ModePitch extends Pitch {
         test: "mode-refused",
       });
     }
+    if (err?.code === "no-pitch" && this.waitForOthers()) return;
     if (err?.code === "no-pitch" || err?.code === "faded")
       return this.noPitch();
     return super.joinFailed(err);

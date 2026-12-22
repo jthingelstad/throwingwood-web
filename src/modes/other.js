@@ -9,6 +9,10 @@ import { PITCH_CODE } from "../net/pitch-client.js";
 export const OTHER_WORDS = {
   title: "Play something else",
   line: "Everyone here comes along.",
+  // its row in the Kubb lobby's menu
+  row: "Another game, with everyone here",
+  pick: "PICK",
+  waiting: "Waiting for the others",
   back: "BACK",
   going: "Taking everyone there…",
   failed: "That did not work. Try again in a moment.",
@@ -17,6 +21,18 @@ export const OTHER_WORDS = {
   left: "The others went to play something else",
 };
 const T = OTHER_WORDS;
+
+// A watcher who was moved may arrive before any player does, and the pitch server lets
+// nobody watch an empty pitch. The address to try next, a few seconds on, counting the
+// tries in `moved`; null when nobody was moved here or they have been tried.
+export const MOVED_WAIT = { ms: 3000, tries: 12 };
+export function movedAgain(href) {
+  const u = new URL(href);
+  const n = Number(u.searchParams.get("moved"));
+  if (!(n >= 1 && n < MOVED_WAIT.tries)) return null;
+  u.searchParams.set("moved", String(n + 1));
+  return u.toString();
+}
 
 // Makes the pitch in `variant` (null: Kubb), and sends everyone to it. Resolves with the
 // new code, or throws, with nobody moved.

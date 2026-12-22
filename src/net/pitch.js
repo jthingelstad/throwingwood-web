@@ -111,7 +111,7 @@ import { AWAY_WORDS } from "./away-words.js";
 export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
 import { PitchEmotes } from "./pitch-emotes.js";
-import { OTHER_WORDS } from "../modes/other.js";
+import { MOVED_WAIT, OTHER_WORDS, movedAgain } from "../modes/other.js";
 import { PitchDoors } from "./pitch-doors.js";
 import { PitchMaking } from "./pitch-making.js";
 import { PitchChecked } from "./pitch-checked.js";
@@ -528,6 +528,22 @@ export class Pitch {
         tag: rec.tag ?? null,
       };
   }
+  // A watcher the host moved here, before any player has arrived: the page says so and
+  // tries again (src/modes/other.js movedAgain). True when it does.
+  waitForOthers() {
+    const next = this.observe && movedAgain(location.href);
+    if (!next) return false;
+    this.shut();
+    this.room?.leave();
+    this.cards.notice({
+      title: OTHER_WORDS.waiting,
+      actions: [["HOME", this.home]],
+      test: "others-coming",
+    });
+    setTimeout(() => location.replace(next), MOVED_WAIT.ms);
+    return true;
+  }
+
   // The host took everyone to another pitch; or everyone but this player, whose account
   // cannot play it: that is said, and no more.
   onMove({ to, variant }) {
@@ -1013,6 +1029,7 @@ export class Pitch {
   // finished pitch since wiped), is shown as a finished match (showSealed); only a code
   // with nothing kept is "No game here".
   async nothingToWatch() {
+    if (this.waitForOthers()) return;
     this.mode = "lobby";
     clearInterval(this.timer);
     clearInterval(this.aimTimer);

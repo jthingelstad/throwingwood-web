@@ -95,9 +95,6 @@ export const LOBBY_TEXT = {
   lastGame: "Last game",
   replayLine: "Watch the replay",
   replay: "REPLAY",
-  other: "Play something else",
-  otherLine: "Another game, with everyone here",
-  otherGo: "PICK",
   card: "This pitch",
   cardLine: "Follow, players, games",
   // FOLLOW in the head (Follow a pitch, 2026-12-19): signed in, on a pitch with a
