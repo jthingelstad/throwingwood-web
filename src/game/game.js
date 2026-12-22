@@ -1744,6 +1744,7 @@ export class Game {
       this.freeCam.tick(dt);
     }
     dt = this.frozen ? 0 : dt * this.timeScale;
+    this.raceHold();
     if (this.phase !== "play") this.stage.tick(dt);
     // a race runs on while this device does not aim: the computer's lanes, the marks (not
     // in a frame that had a job of its own: a throw's end is enough for one)
@@ -1758,7 +1759,10 @@ export class Game {
     // (while a job not shown here is in flight, a pitch's rebuild, the aim would need
     // the match whole: the pitch stands still until it completes)
     if (this.phase === "aim" && !this.engine.job) this.aimFrame(dt, now);
-    else if (this.phase === "play")
+    else if (this.phase === "play" && this.racePausedAt != null) {
+      // a race held: the throw in the air hangs there, and a hidden tab does not land it
+      if (!this.quiet) this.playFrame(0, now);
+    } else if (this.phase === "play")
       this.playFrame(dt * (this.play?.cpu ? this.cpuFactor() : 1), now);
     else if (this.phase === "lift")
       this.liftFrame(dt * (this.liftState?.cpu ? this.cpuFactor() : 1));
@@ -2358,6 +2362,8 @@ export class Game {
   raceStart(resumed = false) {
     this.raceGo = null;
     this.racePausedAt = null;
+    this.raceAway = false;
+    this.raceCovered = false;
     this.raceRushing = false;
     this.raceRushJob = false;
     if (!this.racing) return;
@@ -2392,11 +2398,29 @@ export class Game {
     return true;
   }
 
-  // A race against the computer held while the page is away (a call, another app): its
-  // clock stops, the computer waits, and a swing under way is let go. Its times are only
-  // this device's own (a shared pitch's clock is the server's, and it never pauses).
-  // Whether it paused.
+  // A race against the computer held while the page is away (a call, another app), until
+  // the player says to go on. Whether it paused.
   racePause() {
+    if (!this.raceStop()) return false;
+    this.raceAway = true;
+    return true;
+  }
+
+  // Each frame: the same race held while the menu or any sheet covers it (`modal`), and
+  // going on with the last one closed, unless it is held for the page too.
+  raceHold() {
+    if (this.modal > 0) {
+      if (!this.raceCovered) this.raceCovered = this.raceStop();
+    } else if (this.raceCovered) {
+      this.raceCovered = false;
+      if (!this.raceAway) this.raceResume();
+    }
+  }
+
+  // The race's clock stops, the computer waits, a throw in the air hangs there (tick) and a
+  // swing under way is let go, its baton still in hand. Its times are only this device's own
+  // (a shared pitch's clock is the server's, and it never pauses). Whether it is stopped.
+  raceStop() {
     if (this.racePausedAt != null) return true;
     const since = this.raceSince?.();
     if (!this.racing || this.raceGo == null || since != null) return false;
@@ -2409,8 +2433,17 @@ export class Game {
     return true;
   }
 
-  // The race paused goes on from the time it stood at.
+  // The player says to go on after the page was away: at once, or when what covers the race
+  // has closed.
+  raceBack() {
+    this.raceAway = false;
+    if (!this.raceCovered) this.raceResume();
+  }
+
+  // The race paused goes on from the time it stood at, whatever held it.
   raceResume() {
+    this.raceAway = false;
+    this.raceCovered = false;
     if (this.racePausedAt == null) return;
     this.raceGo += performance.now() - this.racePausedAt;
     this.racePausedAt = null;
