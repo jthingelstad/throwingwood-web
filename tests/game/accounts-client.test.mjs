@@ -281,6 +281,13 @@ browserTest(
     );
     const save = page.locator("[data-test=card-save]");
     assert.equal(await save.isDisabled(), true);
+    // pictures alone, each with its name for a screen reader
+    assert.equal(
+      await page
+        .getByRole("radio", { name: "Mars kubb" })
+        .getAttribute("data-value"),
+      "mars-kubb",
+    );
     await page.click("[data-test=king-tile-mars-kubb]");
     // the city is optional (2.1.2): an avatar is enough to save
     assert.equal(await save.isDisabled(), false, "an avatar is enough");

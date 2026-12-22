@@ -282,6 +282,9 @@ browserTest(
       await empty.textContent(".games-empty"),
       /Games you play or watch show here/,
     );
+    // the list it covers is out of the keyboard's reach, and back with BACK
+    const field = empty.locator("[data-test=pick-field]");
+    assert.equal(await field.evaluate((e) => !!e.closest("[inert]")), true);
     // the Backyard as Home and Pitches say it, with its scene's picture
     assert.equal(
       await empty.textContent("[data-test=games-backyard] .pick-row-line"),
@@ -292,6 +295,9 @@ browserTest(
         "[data-test=games-backyard] .scene-pic[data-drawn] img",
       ),
     );
+    await empty.click("[data-test=games-back]");
+    await empty.waitForFunction(() => !document.querySelector(".games-open"));
+    assert.equal(await field.evaluate((e) => !!e.closest("[inert]")), false);
     await empty.context().close();
   },
 );
