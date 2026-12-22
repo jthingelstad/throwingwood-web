@@ -1938,6 +1938,300 @@
     c.strokeStyle = ink;
     c.stroke();
   }
+  // Props in the same local coordinates as the emote workshop. Bottom centre is (0,0).
+  const red = "#e43a2b",
+    blue = "#2389ce",
+    gold = "#ffca1e",
+    ivory = "#fff8e6";
+  Object.assign(shapes, {
+    ballCap(c) {
+      ellipse(c, 0, -91, 10, 8, red, ink, 6);
+      filled(
+        c,
+        "M-78 -19 Q-81 -87 0 -89 Q76 -85 76 -17 Q4 -34 -78 -19Z",
+        red,
+        ink,
+        7,
+      );
+      filled(c, "M-30 -28 Q-32 -77 0 -87 Q29 -80 36 -24Z", ivory, ink, 4);
+      filled(
+        c,
+        "M-75 -17 Q-36 -46 55 -25 Q145 4 93 -1 Q22 -16 -75 -17Z",
+        "#bd251c",
+        ink,
+        7,
+      );
+    },
+    ball(c) {
+      ellipse(c, 0, -50, 47, 47, ivory, ink, 7);
+      for (const a of [1, -1]) {
+        c.save();
+        c.scale(a, 1);
+        line(
+          c,
+          [
+            [26, -83],
+            [14, -62],
+            [14, -38],
+            [26, -16],
+          ],
+          red,
+          6,
+        );
+        for (let i = -1; i <= 1; i++)
+          line(
+            c,
+            [
+              [7 + Math.abs(i) * 5, i * 19 - 54],
+              [23 + Math.abs(i) * 5, i * 19 - 48],
+            ],
+            red,
+            5,
+          );
+        c.restore();
+      }
+    },
+    plate(c) {
+      poly(
+        c,
+        [
+          [-122, -88],
+          [73, -94],
+          [132, -54],
+          [26, -7],
+          [-120, -30],
+        ],
+        ivory,
+        ink,
+        10,
+      );
+    },
+    shield(c) {
+      filled(
+        c,
+        "M-48 -78 L0 -99 L48 -78 Q47 -26 0 -2 Q-47 -26 -48 -78Z",
+        ivory,
+        ink,
+        6,
+      );
+      filled(
+        c,
+        "M-38 -72 L0 -88 L38 -72 Q37 -32 0 -14 Q-37 -32 -38 -72Z",
+        blue,
+        ink,
+        3,
+      );
+      c.translate(1, -27);
+      c.scale(0.53, 0.53);
+      shapes.bolt(c);
+    },
+    meter(c, l) {
+      rounded(c, -148, -96, 296, 90, 16, ink, null);
+      for (let i = 0; i < 4; i++)
+        rounded(
+          c,
+          -135 + i * 69,
+          -82,
+          61,
+          62,
+          6,
+          i < l.charge ? ["#ff5837", "#ff9c24", gold, "#6bd25c"][i] : "#7d6453",
+          null,
+        );
+    },
+    clock(c) {
+      rounded(c, -10, -95, 20, 22, 3, ink, null);
+      rounded(c, -18, -99, 36, 12, 3, blue, ink, 5);
+      ellipse(c, 0, -42, 41, 41, gold, ink, 6);
+      ellipse(c, 0, -42, 32, 32, ivory, ink, 3);
+      line(
+        c,
+        [
+          [0, -67],
+          [0, -41],
+          [19, -35],
+        ],
+        ink,
+        6,
+      );
+      ellipse(c, 0, -41, 5, 5, red);
+    },
+    tape(c) {
+      c.save();
+      c.scale(1, 0.94);
+      for (let j = 0; j < 2; j++)
+        for (let i = 0; i < 10; i++) {
+          const y = (x) => -80 + 32 * j + 17 * Math.sin(x * 0.65);
+          poly(
+            c,
+            [
+              [32 * i - 160, y(i)],
+              [32 * i - 128, y(i + 1)],
+              [32 * i - 128, y(i + 1) + 32],
+              [32 * i - 160, y(i) + 32],
+            ],
+            (i + j) % 2 ? ivory : ink,
+            ink,
+            2,
+          );
+        }
+      c.restore();
+    },
+    dash(c) {
+      for (let i = 0; i < 3; i++)
+        poly(
+          c,
+          [
+            [-100 - (i % 2) * 26, -79 + i * 32],
+            [55, -89 + i * 32],
+            [55, -71 + i * 32],
+          ],
+          "#12bce6",
+          null,
+        );
+    },
+  });
+
+  Object.assign(shapes, {
+    infield(c) {
+      poly(
+        c,
+        [
+          [0, -98],
+          [92, -50],
+          [0, -2],
+          [-92, -50],
+        ],
+        "#d88c52",
+        ink,
+        4,
+      );
+      poly(
+        c,
+        [
+          [0, -79],
+          [56, -50],
+          [0, -20],
+          [-56, -50],
+        ],
+        "#73ad48",
+        ivory,
+        4,
+      );
+      for (const [x, y] of [
+        [-66, -50],
+        [0, -85],
+        [66, -50],
+        [0, -15],
+      ]) {
+        poly(
+          c,
+          [
+            [x, y - 9],
+            [x + 16, y],
+            [x, y + 9],
+            [x - 16, y],
+          ],
+          ivory,
+          ink,
+          2,
+        );
+      }
+    },
+    neckerchief(c) {
+      filled(c, "M-70 -97 Q0 -75 70 -97 L66 -60 L0 -1 L-68 -59 Z", red, ink, 8);
+      line(
+        c,
+        [
+          [-43, -58],
+          [0, -29],
+          [46, -60],
+        ],
+        ivory,
+        7,
+      );
+      filled(
+        c,
+        "M-60 -85 Q-113 -111 -120 -57 L-95 -62 L-98 -34 Q-61 -41 -60 -85Z",
+        red,
+        ink,
+        7,
+      );
+    },
+    fuse(c) {
+      line(
+        c,
+        [
+          [0, -4],
+          [-8, -30],
+          [-40, -53],
+          [-38, -80],
+          [-26, -95],
+        ],
+        ink,
+        21,
+      );
+      line(
+        c,
+        [
+          [0, -4],
+          [-8, -30],
+          [-40, -53],
+          [-38, -80],
+          [-26, -95],
+        ],
+        "#a28161",
+        9,
+      );
+      rounded(c, -28, -27, 56, 25, 4, "#55505a", ink, 7);
+    },
+    startLights(c, l) {
+      rounded(c, -27, -99, 54, 98, 11, ink, null);
+      for (let j = 0; j < 3; j++)
+        ellipse(
+          c,
+          0,
+          -80 + 30 * j,
+          12,
+          12,
+          j === l.lit ? ["#ff4037", gold, "#71ca43"][j] : "#605952",
+        );
+      ellipse(c, -4, -84 + 30 * l.lit, 4, 3, ivory);
+    },
+    racingScarf(c) {
+      filled(
+        c,
+        "M-25 -31 Q-75 -104 -137 -73 Q-164 -55 -208 -72 L-179 -46 L-193 -21 Q-155 -3 -125 -28 Q-81 -61 -40 -4Z",
+        red,
+        ink,
+        7,
+      );
+      line(
+        c,
+        [
+          [-155, -63],
+          [-140, -28],
+        ],
+        ivory,
+        10,
+      );
+      filled(c, "M-58 -50 Q0 -33 53 -52 L52 -12 Q0 9 -58 -11Z", red, ink, 7);
+    },
+    photo(c) {
+      rounded(c, -44, -99, 88, 98, 3, ivory, ink, 3);
+      rounded(c, -36, -90, 72, 69, 1, "#76c5ed", ink, 2);
+      filled(c, "M-35 -35 Q0 -46 35 -36 L35 -22 L-35 -22Z", "#6aaa44", null, 0);
+    },
+    camera(c) {
+      rounded(c, -34, -97, 68, 28, 6, "#564f4b", ink, 7);
+      rounded(c, -70, -78, 140, 72, 10, "#514b4e", ink, 7);
+      rounded(c, -55, -65, 22, 13, 2, gold, null);
+      ellipse(c, 4, -42, 30, 30, ivory, ink, 6);
+      ellipse(c, 4, -42, 21, 21, "#2161a0", ink, 5);
+      ellipse(c, -3, -49, 8, 8, ivory);
+    },
+  });
+
   globalThis.createEmoteRenderer = async ({ sprites, artboard, playback }) => {
     const images = Object.fromEntries(
       await Promise.all(

@@ -1,7 +1,15 @@
 // One short score per motion. All offsets are in ms from the first APNG frame.
 // Keep the most recognizable hit on the drawn contact, then leave space.
 // Helpers are built in tools/sound-studio.mjs. Pitch paths are in Hz.
+import { reactions } from "./mode-reactions.mjs";
+const modeScores = new Map(reactions.map(([id, , , , , cue]) => [id, cue]));
+
 export function score(id, desk) {
+  const cue = modeScores.get(id);
+  if (cue) {
+    cue(desk);
+    return desk.finish(0.88);
+  }
   const {
     hit,
     tone,

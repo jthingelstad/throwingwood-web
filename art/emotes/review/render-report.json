@@ -1,7 +1,7 @@
 {
-  "requested": 72,
-  "rendered": 72,
-  "expected": 72,
+  "requested": 18,
+  "rendered": 90,
+  "expected": 90,
   "checks": [
     "PNG dimensions and RGBA",
     "native canvas bounds on every sample",

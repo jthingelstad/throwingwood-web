@@ -3,6 +3,7 @@
  * Frames are [ms, pivotX, pivotY, height, rotationDegrees, stretchY, opacity].
  * Sprite pivots are at the bottom center. The blank shell has its own layer.
  */
+import { reactions } from "./mode-reactions.mjs";
 import { readFileSync } from "node:fs";
 
 const read = (name) =>
@@ -2993,6 +2994,12 @@ for (const [country, [wood, h, tilt, beats, accent]] of Object.entries(
     accent,
     fx("confetti", 620, 97, 36, { count: 8, dx: 23, dy: -14, size: 5 }),
   ]);
+}
+
+// The roster determines which of the prepared reactions enter the catalog.
+for (const [id, , , peakMs, layers] of reactions) {
+  if (Object.hasOwn(motions, id)) throw new Error("Duplicate motion " + id);
+  motions[id] = master(peakMs, layers);
 }
 
 export const recipes = Object.fromEntries(

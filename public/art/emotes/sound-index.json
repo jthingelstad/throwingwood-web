@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogRevision": "cbd4ef92f798",
+  "catalogRevision": "54fdbbca19fd",
   "format": "wav",
   "encoding": "pcm_s16le",
   "sampleRate": 48000,
@@ -655,6 +655,168 @@
       "animationRevision": "d5bf19ee4d36",
       "still": "stills/flag-cz.09b24f138a7b.png",
       "poseTimeMs": 920
+    },
+    "rally-cap": {
+      "asset": "sounds/rally-cap.8bbaff0a082e.wav",
+      "sha256": "8bbaff0a082ebef93881cefacfa8d36b00889e09891318012a00d5c3ff172732",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "cc4e1ed2760d",
+      "still": "stills/rally-cap.a30e59c958b4.png",
+      "poseTimeMs": 1160
+    },
+    "safe": {
+      "asset": "sounds/safe.460e5230834a.wav",
+      "sha256": "460e5230834ac255be3ca697e4ceaee1740896012b8571eaec6d661dc081e7ce",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "be78ff647c58",
+      "still": "stills/safe.731e6debcfbf.png",
+      "poseTimeMs": 1050
+    },
+    "outta-here": {
+      "asset": "sounds/outta-here.1d193b5fa707.wav",
+      "sha256": "1d193b5fa707d407db74a65c96846e4cb1e2a5f5c21de85bc7d2daa1c2032d45",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "38d5060e4467",
+      "still": "stills/outta-here.6b3b39fc0d4f.png",
+      "poseTimeMs": 810
+    },
+    "strike-three": {
+      "asset": "sounds/strike-three.9873ab143a2c.wav",
+      "sha256": "9873ab143a2c9b970abf296e709565e89aa79cfdd33000f57b55e4d01fc2278e",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "bfb790bf3933",
+      "still": "stills/strike-three.22d82d079e96.png",
+      "poseTimeMs": 1260
+    },
+    "bases-loaded": {
+      "asset": "sounds/bases-loaded.1b28788fd3f0.wav",
+      "sha256": "1b28788fd3f096fc5c82a16240b17ff1fd79fbbef0e4c1fb3a368aa1fd630c20",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "60ad9698a71f",
+      "still": "stills/bases-loaded.61cdbbc1db36.png",
+      "poseTimeMs": 1290
+    },
+    "walk-off": {
+      "asset": "sounds/walk-off.2c34b0a88cd5.wav",
+      "sha256": "2c34b0a88cd5af57f58e0cd54dbaad57bdc68cf9d48a9d036a3786687b024bf2",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "902d46839786",
+      "still": "stills/walk-off.623b9a0702e1.png",
+      "poseTimeMs": 1140
+    },
+    "overload": {
+      "asset": "sounds/overload.4bd1556ae225.wav",
+      "sha256": "4bd1556ae225d48281992531b993b0c86f6a8fc03bcbb0b4292daf697bc7f11c",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "efe9ac4ef17e",
+      "still": "stills/overload.40463063cccd.png",
+      "poseTimeMs": 990
+    },
+    "nope": {
+      "asset": "sounds/nope.f602d29cf5bc.wav",
+      "sha256": "f602d29cf5bcc5e141e2dd24d39b896b2fea2135bf06c974086fa7b433405758",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "ff32030bc667",
+      "still": "stills/nope.a71515a6cbef.png",
+      "poseTimeMs": 1000
+    },
+    "low-g": {
+      "asset": "sounds/low-g.0195e0dd8917.wav",
+      "sha256": "0195e0dd89177f0067c301cdc3fa3dbd6626e860264d0ab09e653d8cdf1ad755",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "f16c5c7e5f83",
+      "still": "stills/low-g.b45c37f20dfb.png",
+      "poseTimeMs": 1180
+    },
+    "baton-bandit": {
+      "asset": "sounds/baton-bandit.5b89405080a0.wav",
+      "sha256": "5b89405080a07a1aa8abbd2f5f7d525ffd177df0665b06659af1459d65f42db1",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "ab0316b9b3a1",
+      "still": "stills/baton-bandit.b1af9c14b047.png",
+      "poseTimeMs": 1200
+    },
+    "boom": {
+      "asset": "sounds/boom.d85771b9bc95.wav",
+      "sha256": "d85771b9bc9526e243b281858e38784cbbf4a9b16ecdd628891f6c2183537add",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "f3e70a1f0d63",
+      "still": "stills/boom.3337b38f7529.png",
+      "poseTimeMs": 967
+    },
+    "supercharged": {
+      "asset": "sounds/supercharged.27bc6b124280.wav",
+      "sha256": "27bc6b1242803284749c69ff43b3b7a57f2813bdcbe8bad9eb8e954bde91539d",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "bf0e29d5a7f7",
+      "still": "stills/supercharged.747308127d76.png",
+      "poseTimeMs": 1140
+    },
+    "winded": {
+      "asset": "sounds/winded.38a4490829ec.wav",
+      "sha256": "38a4490829ecbc9735a6c2e1cdaa838d2c84609ab49aa130985beb326776fa67",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "305088da22c9",
+      "still": "stills/winded.9a6727d90418.png",
+      "poseTimeMs": 1050
+    },
+    "blink": {
+      "asset": "sounds/blink.ead1f389adaa.wav",
+      "sha256": "ead1f389adaa970754a9ade6fca334902860faa7429b85267aeea590fdbe21cf",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "de16c140cb27",
+      "still": "stills/blink.453f0646e053.png",
+      "poseTimeMs": 510
+    },
+    "dead-heat": {
+      "asset": "sounds/dead-heat.dc1a9b60c348.wav",
+      "sha256": "dc1a9b60c34897496ee7db21026577323804b55ca83c9eca977746a5186d9057",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "ba21111b35db",
+      "still": "stills/dead-heat.4681df52e3b8.png",
+      "poseTimeMs": 1150
+    },
+    "false-start": {
+      "asset": "sounds/false-start.7ed09c6bee94.wav",
+      "sha256": "7ed09c6bee947644d547647ef1a99d1f2d967c843d837f26626feb60a039e532",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "e5ab5fdb91b8",
+      "still": "stills/false-start.89dd6a002a4d.png",
+      "poseTimeMs": 980
+    },
+    "speed-demon": {
+      "asset": "sounds/speed-demon.bf5c38d0a6fa.wav",
+      "sha256": "bf5c38d0a6fa470223b0ef563731c06d9f0f3ea60d5ccf371df56e588c7e08c2",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "448b669cbfee",
+      "still": "stills/speed-demon.625d7661f3a1.png",
+      "poseTimeMs": 1080
+    },
+    "photo-finish": {
+      "asset": "sounds/photo-finish.cc3ecbbe8473.wav",
+      "sha256": "cc3ecbbe8473cf40729581477cc9eefc30a48c877a4715dc4bebd0483863b4c1",
+      "byteLength": 240044,
+      "durationMs": 2500,
+      "animationRevision": "fbd85d69648a",
+      "still": "stills/photo-finish.d9bc63412ee7.png",
+      "poseTimeMs": 1290
     }
   }
 }

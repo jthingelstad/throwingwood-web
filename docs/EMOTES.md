@@ -135,8 +135,8 @@ preload (`src/net/preload.js`) at start:
 ### Where the art lives
 
 The catalog, the sound index, the stills, the bubbles, the button and the chip icons are
-in git and go out with the site's deploy. The animations (107 MB for the first 72, and every
-redraw would add a full copy to the history) and the sounds (17 MB) are not: they live in
+in git and go out with the site's deploy. The animations (127 MB for the 90, and every
+redraw would add a full copy to the history) and the sounds (22 MB) are not: they live in
 the site bucket under the same content-addressed names,
 `art/emotes/animations/<id>.<hash>.png` and `art/emotes/sounds/<id>.<hash>.wav`, served for
 a year and never deleted, so a client holding an older catalog or index still finds its
