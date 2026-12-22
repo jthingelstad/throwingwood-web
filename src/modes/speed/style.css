@@ -94,7 +94,9 @@
   font-size: 16px;
   -webkit-text-stroke-width: 5px;
   justify-self: end;
-  max-width: 4.6em;
+  /* "Beginner Bot" whole, the longest name the computer has */
+  max-width: 7em;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -682,4 +684,11 @@
   #ui[data-variant="speed"].center-placed .center {
     top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 80px));
   }
+}
+
+/* Over: the end page has the splits, and the hall's board the time; the lanes here
+   would sit over the board and say it again */
+.sp[data-phase="over"] .sp-lanes,
+.sp[data-phase="over"] .sp-gap {
+  visibility: hidden;
 }

@@ -582,8 +582,10 @@ export class Game {
     this.forgetBlind();
     // MENU's Raising row is shown for a match that raises by hand (src/ui/menu.js)
     this.matchRaising = opts?.raising === "auto" ? "auto" : "hand";
+    this.raceHeld = false; // a new match holds nothing of the last one's swing
+    this.raceAfter = 0;
     this.engine.newMatch(opts);
-    this.engine.setControl(this.seat);
+    this.engine.setControl(this.seatControl());
     this.raceStart();
     this.applySideView();
     this.startTrail();
@@ -641,7 +643,7 @@ export class Game {
 
   setSeat(seat) {
     this.seat = seat;
-    if (this.mode === "match") this.engine.setControl(seat);
+    if (this.mode === "match") this.engine.setControl(this.seatControl());
     this.enter(this.engine.view());
   }
 
@@ -1181,6 +1183,8 @@ export class Game {
   // that runs on entering (a match that is over records itself) sees the whole match.
   adopt(snapshotText, trail = null) {
     this.engine.restoreChecked(snapshotText);
+    this.raceHeld = false; // the aim the adopt opens is a fresh one
+    this.raceAfter = 0;
     this.mode = "match";
     this.nbSeed = null;
     try {
@@ -1192,7 +1196,7 @@ export class Game {
     } catch {
       // the snapshot was checked by the engine; a raising it does not say is by hand
     }
-    this.engine.setControl(this.seat);
+    this.engine.setControl(this.seatControl());
     this.applySideView();
     if (trail) {
       if (
@@ -1687,6 +1691,7 @@ export class Game {
     dt = this.frozen ? 0 : dt * this.timeScale;
     if (this.phase !== "play") this.stage.tick(dt);
     // a race runs on while this device does not aim: the computer's lanes, the marks
+    if (this.racing) this.raceHoldTick();
     if (this.racing && this.phase !== "aim" && !this.engine.job)
       this.raceTick(dt);
     // (while a job not shown here is in flight, a pitch's rebuild, the aim would need
@@ -2278,6 +2283,31 @@ export class Game {
     if (acts.length || this.raceMoved(out.need)) this.raceSeen();
   }
 
+  // The computer waits while this lane swings: a computer's throw is worked out whole
+  // (40 to 100 ms here, several times that on a phone), and a frame that long in a
+  // swing judged on its timing is felt. Its throw keeps the time it was due (the
+  // action carries it), so the race comes out the same; it goes in the frame after the
+  // release, in this lane's own flight. Held from the pull, through the release's own
+  // frame (the tap is turned into the throw on the next aim frame), and let go once the
+  // flight plays or a swing let down has left the aim for a few frames.
+  raceHoldTick() {
+    const swing = this.phase === "aim" && !!this.timedSwing;
+    if (swing) this.raceAfter = 3;
+    else if (this.phase === "aim" && this.raceAfter > 0) this.raceAfter--;
+    else this.raceAfter = 0;
+    const on = swing || this.raceAfter > 0;
+    if (on === !!this.raceHeld || !this.seat) return;
+    this.raceHeld = on;
+    this.engine.setControl(this.seatControl());
+  }
+
+  // The seat as the engine is told it: the computer held while this lane swings.
+  seatControl() {
+    return this.raceHeld && this.seat
+      ? { ...this.seat, cpu: false }
+      : this.seat;
+  }
+
   // Another lane's action, or the host's: taken whole, never played back here (this
   // screen shows this lane's throws), and the aim in hand left as it is.
   raceRemote(action, trust) {
@@ -2348,7 +2378,7 @@ export class Game {
 
   skip() {
     let p = this.play;
-    if (!p) return;
+    if (!p || this.racing) return;
     // a throw in flight has no length until it is computed: skipped once its recording
     // comes, still in slices (fillPlayback); a hidden tab's quiet step finishes it now
     if (p.pending) {
@@ -3817,6 +3847,8 @@ export class Game {
       aim: this.out?.aim,
       need: this.need,
       playing: !p.done,
+      // a race has no skip: it would open one racer's next aim sooner than another's
+      skippable: !p.done && !this.racing,
       slow: p.slow,
       practice: this.mode === "practice",
       flag: res && res.flag,

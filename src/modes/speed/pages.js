@@ -98,9 +98,11 @@ export function end(ctx) {
 
       // the splits: each kubb's time, and the king's, the faster of the two marked
       const cols = [0, 1, 2, 3, 4, 5];
+      // the king's split is the lane's time (the race keeps the five kubbs' splits)
+      const at = (lane, i) => lane.splits?.[i] ?? (i === 5 ? lane.time : null);
       const cell = (lane, i, mine) => {
-        const t = lane.splits?.[i];
-        const o = (mine ? them : me).splits?.[i];
+        const t = at(lane, i);
+        const o = at(mine ? them : me, i);
         const faster = t != null && (o == null || t < o);
         return h(`td${faster ? ".sp-fast" : ""}`, t != null ? clock(t) : "–");
       };
