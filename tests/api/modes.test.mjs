@@ -2,6 +2,7 @@
 // account, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
@@ -1050,6 +1051,76 @@ both(
     const gone = await s.call("DELETE", "/account", { cookie: a.cookie });
     assert.equal(gone.status, 204);
     assert.equal(s.records.size, 0);
+  },
+  () => checking(),
+);
+
+both(
+  "a recording from Home is paid for once, whoever sends it",
+  async (s) => {
+    const [a, b, c] = [
+      await s.signIn("a@example.com"),
+      await s.signIn("b@example.com"),
+      await s.signIn("c@example.com"),
+    ];
+    for (const { id } of [a, b, c])
+      await grantModes(s.store, id, ["baseball"], { now: s.now });
+    const chips = async (who) => {
+      const { balance, today, streak } = await chipsOf(
+        s,
+        who,
+        "variant=baseball",
+      );
+      return [balance, today.paid, streak];
+    };
+    const start = await Promise.all([a, b, c].map(chips));
+    const g = homeGame();
+    // the first account's check cannot be made: nothing is paid, and nothing is taken
+    reel.out = { ok: false, why: "engine", step: "engine" };
+    const { id } = (await sendHome(s, a, g)).json;
+    assert.deepEqual(await s.checkDevices(), ["engine"]);
+    assert.ok(!(await s.store.get(`first#game#${id}`, "paid")));
+    reel.out = null;
+    // sent again it is paid, once
+    await sendHome(s, a, g);
+    assert.deepEqual(await s.checkDevices(), ["ok"]);
+    const [paid] = await listHome(s, a);
+    assert.ok(paid.chips > 0);
+    assert.deepEqual(await chips(a), [start[0][0] + paid.chips, 1, 1]);
+    const mark = await s.store.get(`first#game#${id}`, "paid");
+    assert.equal(JSON.stringify(mark).includes(a.id), false);
+    // under a key the push function's role may write (infra/pitches.json)
+    const watch = JSON.parse(
+      fs.readFileSync("infra/pitches.json", "utf8"),
+    ).Resources;
+    const allowed = Object.values(watch)
+      .flatMap((r) => r.Properties?.Policies ?? [])
+      .flatMap((p) => p.PolicyDocument.Statement)
+      .find((x) => x.Sid === "WatchItems").Condition["ForAllValues:StringLike"][
+      "dynamodb:LeadingKeys"
+    ];
+    assert.ok(allowed.some((k) => mark.pk.startsWith(k.replace(/\*$/, ""))));
+    // the same recording from another account is in its games, and pays nothing
+    await sendHome(s, b, g);
+    assert.deepEqual(await s.checkDevices(), ["ok"]);
+    const [other] = await listHome(s, b);
+    assert.deepEqual([other.id, other.checked, other.chips], [id, true, 0]);
+    assert.deepEqual(await chips(b), start[1]);
+    const [row] = await s.store.query(`acct#${b.id}`, "mode-game#");
+    assert.equal(row.facts, undefined);
+    // two accounts before either is checked: one payment
+    const next = homeGame({ seed: 2 });
+    await Promise.all([sendHome(s, b, next), sendHome(s, c, next)]);
+    assert.deepEqual(await s.checkDevices(), ["ok", "ok"]);
+    const both = [await chips(b), await chips(c)];
+    assert.equal(both[0][1] + both[1][1], 1);
+    // a match of its own pays as ever
+    await sendHome(s, b, homeGame({ seed: 3 }));
+    await s.checkDevices();
+    assert.ok((await listHome(s, b)).some((x) => x.chips > 0));
+    // and the mark outlives the account that was paid
+    await s.call("DELETE", "/account", { cookie: a.cookie });
+    assert.ok(await s.store.get(`first#game#${id}`, "paid"));
   },
   () => checking(),
 );
