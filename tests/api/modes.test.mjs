@@ -1168,3 +1168,42 @@ both(
   },
   () => checking(),
 );
+
+both(
+  "a match played under rules since changed is kept as played, and pays nothing",
+  async (s) => {
+    const { a, code, games, seats } = await two(s);
+    const had = (await chipsOf(s, a)).balance;
+    const old = { ok: false, why: "engine", step: "old" };
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    reel.out = old;
+    assert.deepEqual(await s.verify(), ["old"]);
+    const settled = (g) => [g.won, g.how, g.chips, g.checked, g.old];
+    const [pitch] = await games(a);
+    assert.deepEqual(settled(pitch), [true, "nine", 0, null, true]);
+    // one from Home, sent late
+    const { id } = (await sendHome(s, a, homeGame())).json;
+    assert.deepEqual(await s.checkDevices(), ["old"]);
+    const home = async () => (await listHome(s, a)).find((g) => g.id === id);
+    assert.deepEqual(settled(await home()), [true, "nine", 0, null, true]);
+    // settled: sent again it is asked about no more
+    reel.out = null;
+    assert.equal((await sendHome(s, a, homeGame())).status, 200);
+    assert.equal(s.deviceJobs.length, 0);
+    assert.equal((await chipsOf(s, a)).balance, had);
+    // a match of today's rules pays, however it was won, and is not called old
+    reel.facts = { result: "won", how: "a way nobody has named" };
+    const next = (await sendHome(s, a, homeGame({ seed: 2 }))).json.id;
+    assert.deepEqual(await s.checkDevices(), ["ok"]);
+    const now = (await listHome(s, a)).find((g) => g.id === next);
+    assert.deepEqual(
+      [now.won, now.how, now.checked, "old" in now],
+      [true, "a way nobody has named", true, false],
+    );
+    assert.ok(now.chips > 0);
+  },
+  () => checking(),
+);

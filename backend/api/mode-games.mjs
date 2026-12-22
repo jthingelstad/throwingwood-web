@@ -101,6 +101,15 @@ export function homeSeats({ side, bot }, seats) {
   );
 }
 
+// In place of a match's facts: its mode's rules have changed since it was played, so it can
+// never be played again to be checked. Its row is settled: it keeps the result its
+// players' devices gave, pays nothing, and is asked about no more.
+export const OLD_RULES = Object.freeze({ old: true });
+const settledOld = [
+  { set: { checked: false, old: true, paid: 0 } },
+  { equals: { over: true }, missing: ["checked"] },
+];
+
 export function createModeGames({ store, tags, now }) {
   const chips = createModeChips({ store, now });
 
@@ -191,7 +200,7 @@ export function createModeGames({ store, tags, now }) {
 
   // The match played again (backend/reels/verify.mjs): `played` its facts, each side's
   // seat, or null when it did not come out the same. An account with a seat on both
-  // sides played itself, and is paid nothing.
+  // sides played itself, and is paid nothing. OLD_RULES in its place: settled, see below.
   async function checked(pitch, item, played) {
     const { variant, made, n, v: at } = item;
     const sk = rowKey({ variant, pitch, made, n, started: item.started ?? at });
@@ -216,7 +225,8 @@ export function createModeGames({ store, tags, now }) {
       const others = Object.entries(played?.seats ?? {})
         .filter(([side]) => side !== row.side)
         .map(([, seat]) => seat);
-      if (played)
+      if (played?.old) await store.edit(row.pk, sk, ...settledOld);
+      else if (played)
         await chips.pay(id, row, {
           facts: played.seats[row.side] ?? {},
           left: others.length > 0 && others.every((s) => s?.resigned === true),
@@ -289,6 +299,7 @@ export function createModeGames({ store, tags, now }) {
   async function homeChecked(acct, from, key, played) {
     const row = await home(acct, from, key);
     if (!row || row.checked !== undefined) return false;
+    if (played?.old) return store.edit(row.pk, row.sk, ...settledOld);
     if (!played)
       return store.edit(
         row.pk,
@@ -344,7 +355,9 @@ export function modeGameLine(row, state, now, waitMs) {
     actions,
     // what it paid this account, null until it has been checked
     chips: row.paid ?? null,
-    checked: row.checked ?? null,
+    // (no verdict on one whose rules have changed since: it says `old`)
+    checked: row.old ? null : (row.checked ?? null),
+    ...(row.old ? { old: true } : {}),
     // a match from Home: the id its `game` answer gave
     id: row.home ?? null,
   };

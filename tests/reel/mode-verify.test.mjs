@@ -11,7 +11,11 @@ import {
 } from "../../tools/lua-bundle.mjs";
 import { devCarried } from "../../tools/reels-dev.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
-import { stampsHeld, verifyMatch } from "../../backend/reels/verify.mjs";
+import {
+  revStep,
+  stampsHeld,
+  verifyMatch,
+} from "../../backend/reels/verify.mjs";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
 import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
 import { homeSeats, homeStart } from "../../backend/api/mode-games.mjs";
@@ -477,4 +481,19 @@ test("a race from Home is held to the seats it was played with", async () => {
     assert.equal(homeSeats(from, out.mode.seats), held, name);
     e.lua.global.close();
   }
+});
+
+test("a revision played before the rules changed is old; one not here yet is not", () => {
+  const modes = [
+    { id: "baseball", rev: 3 },
+    { id: "speed", rev: 1 },
+  ];
+  const step = (id, rev) => revStep(modes, id, rev);
+  assert.equal(step("baseball", 3), null);
+  assert.deepEqual([step("baseball", 1), step("baseball", 2)], ["old", "old"]);
+  // newer, another mode, or no revision at all: no verdict, asked again
+  assert.equal(step("baseball", 4), "engine");
+  assert.equal(step("power", 1), "engine");
+  for (const rev of [null, undefined, 0, -1, 1.5, "1"])
+    assert.equal(step("baseball", rev), "engine");
 });

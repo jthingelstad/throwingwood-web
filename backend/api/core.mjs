@@ -107,7 +107,12 @@ import {
 import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
 import { createWatch, variantAsked, variantShown } from "./social.mjs";
 import { CheckUnavailable, createBadges, deviceMatchKey } from "./badges.mjs";
-import { createModeGames, homeSeats, homeStart } from "./mode-games.mjs";
+import {
+  OLD_RULES,
+  createModeGames,
+  homeSeats,
+  homeStart,
+} from "./mode-games.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
@@ -558,7 +563,8 @@ export function createApi({
       return say("busy");
     }
     // (`shape`: a check function from before matches from Home)
-    if (out?.why === "engine" || out?.step === "shape")
+    const old = out?.why === "engine" && out.step === "old";
+    if (!old && (out?.why === "engine" || out?.step === "shape"))
       return say("engine", { step: out.step });
     if (out?.ok === true && !homeSeats(from, out.mode?.seats))
       out = { ok: false, step: "seats" };
@@ -567,9 +573,10 @@ export function createApi({
       job.acct,
       from,
       id,
-      out?.ok === true ? out.mode : null,
+      old ? OLD_RULES : out?.ok === true ? out.mode : null,
     );
     if (!gave) return say("had");
+    if (old) return say("old");
     return out?.ok === true
       ? say("ok")
       : say("refused", { step: out?.step ?? null });
@@ -719,6 +726,10 @@ export function createApi({
       // verdict is kept, each written once. One the function has no rules for (its
       // revision is gone, or not here yet) gets no verdict, so it can be asked again
       if (item.variant) {
+        if (out?.why === "engine" && out.step === "old" && watcher) {
+          await watcher.modeChecked(code, item, OLD_RULES);
+          return say("old", { engine });
+        }
         if (out?.why === "engine" || !watcher) return say("engine", { engine });
         // the mode it plays as is the one its pitch keeps it as
         if (out?.ok === true && out.mode?.variant !== item.variant)

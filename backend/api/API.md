@@ -1287,10 +1287,13 @@ match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` th
 and what it `paid`. The facts are kept so that a mode's badges can be counted later; none
 are counted or shown now. A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
-cannot play (it has no such engine, or not that revision of the mode) gets no verdict, and a
-push sent again asks again; so does a race whose times the engine has not held to the pitch
+cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and a
+push sent again asks again. One played under an earlier `rev` than the engine's can never be
+checked: its line says `old: true` with `checked` null and `chips` 0, it keeps the result its
+players' devices gave, and it is not asked about again (a match from Home the same). No verdict
+either on a race whose times the engine has not held to the pitch
 server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
-`stamped`); until a verdict its result is shown as its players' devices
+`stamped`): a push sent again asks again. Until a verdict its result is shown as its players' devices
 ended it.
 
 Each mode pays by its own entry in `backend/api/mode-chips.json`: `played`, `win` by opponent
