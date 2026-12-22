@@ -71,8 +71,12 @@ export const LIMITS = Object.freeze({
   pushFinalReserve: 0.25,
   shareWaitMs: 20_000, // how long the function waits for the reel function's check
   // how long the push function waits for the reel function's check of a finished match's
-  // result (API.md "Verified results"); the function runs 60 s at most
-  verifyWaitMs: 50_000,
+  // result (API.md "Verified results"); the function runs 300 s at most. A long game of a
+  // mode took 38 s to check in December 2026.
+  verifyWaitMs: 280_000,
+  // ... and how long of that it may spend asking for a place while the reel function is
+  // busy: the push function runs five at a time, and the pitches' pushes need them
+  verifyQueueMs: 50_000,
   paint: PAINT_LIMITS, // a report's optional `paint` (src/net/paint.js, the one source)
   // The web game's error reports (kind "error"; src/net/errors.js, the one source of
   // their shape): a whole one, its message and its stack. Logged, and kept for good

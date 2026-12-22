@@ -3,6 +3,8 @@
 // retired (2026-11-21): the api runs the same adapters.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import pitches from "../../infra/pitches.json" with { type: "json" };
+import { LIMITS } from "../../backend/api/checks.mjs";
 import { ShareBusy } from "../../backend/api/core.mjs";
 import {
   checkStarter,
@@ -80,6 +82,39 @@ test("lambda check: throttled, it tries again within the wait, then answers busy
   });
   await assert.rejects(busy({}), ShareBusy);
   assert.ok(always.calls.length <= 10, `${always.calls.length} tries in 20 s`);
+});
+
+test("lambda check: a place is asked for a short while, a running check has the whole wait", async () => {
+  let t = 0;
+  const sleep = async (ms) => {
+    t += ms;
+  };
+  const opts = { functionName: "f", now: () => t, sleep };
+  const waits = { waitMs: LIMITS.verifyWaitMs, queueMs: LIMITS.verifyQueueMs };
+  const always = lambdaFake(
+    Array.from({ length: 200 }, () => new TooManyRequestsException()),
+  );
+  await assert.rejects(
+    lambdaShareChecker({ client: always, ...opts, ...waits })({}),
+    ShareBusy,
+  );
+  assert.ok(t <= LIMITS.verifyQueueMs, `${t} ms for a place`);
+  // a place late in the queue, and a check longer than the queue's whole time
+  t = 0;
+  const late = lambdaFake([
+    ...Array.from({ length: 10 }, () => new TooManyRequestsException()),
+    () => {
+      t += 200_000;
+      return answered({ ok: true });
+    },
+  ]);
+  assert.deepEqual(
+    await lambdaShareChecker({ client: late, ...opts, ...waits })({}),
+    { ok: true },
+  );
+  // the function itself outlives the wait
+  const { Timeout } = pitches.Resources.ApiFunction.Properties;
+  assert.ok(LIMITS.verifyWaitMs < Timeout * 1000);
 });
 
 test("lambda check: a check past the wait is busy; a function error is an error", async () => {
