@@ -197,11 +197,18 @@ export class PitchDO extends DurableObject {
         rev: at.rev ?? 1,
         addr: at.addr ?? null,
         emotes: at.emotes === true,
+        pings: at.pings ?? null,
+        heard: this.pinged(ws) ?? at.at,
       });
     }
     this.woke = { stored: Boolean(stored.pitch), sockets: conns.length };
     // A pitch nobody has used and nobody is on: built on its first connection.
     if (code) this.build(code, stored, conns);
+  }
+
+  // When the runtime last answered this socket's `ping`, or null.
+  pinged(ws) {
+    return this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? null;
   }
 
   readStored() {
@@ -496,7 +503,12 @@ export class PitchDO extends DurableObject {
     if (!this.state) return;
     // The alarm is shared by the core's deadlines and the push retries; a tick the core
     // did not need changes nothing.
-    this.handle({ type: "tick" });
+    const heard = {};
+    for (const [conn, ws] of this.sockets) {
+      const at = this.pinged(ws);
+      if (at !== null) heard[conn] = at;
+    }
+    this.handle({ type: "tick", heard });
     if (this.wiping) return; // the tick wiped the pitch
     const now = this.clock();
     for (const r of this.sql
@@ -554,6 +566,7 @@ export class PitchDO extends DurableObject {
           role: e.role,
           rev: e.rev ?? 1,
           emotes: e.emotes === true,
+          pings: e.pings ?? null,
         });
       },
       // storage
