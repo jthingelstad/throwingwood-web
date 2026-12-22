@@ -636,7 +636,7 @@ export class Hud {
     }
     // the computer's turn (solo): its speed and skip in SKIP's place
     const cpu = !!this.actions.cpuTurn?.();
-    this.show(this.skip, !!st.playing && !cpu);
+    this.show(this.skip, !!(st.skippable ?? st.playing) && !cpu);
     this.show(this.cpuBar, cpu);
     if (cpu) {
       const sp = `${this.actions.cpuSpeedNow?.() ?? 1}X`;
