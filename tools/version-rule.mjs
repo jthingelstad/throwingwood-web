@@ -12,8 +12,12 @@
 //
 //   No-Version-Bump: <why nothing a player sees changes>
 //
-// and the check passes, printing the reason. After a rebase onto a newer main, redo the
-// bump and the changelog entry with tools/bump.mjs.
+// and the check passes, printing the reason. A catalog-only change (delivery-scope's
+// "catalog": emotes and badges added through the served lists, docs/EMOTES.md "Publishing
+// additions between client releases") needs neither: its delivery publishes no page, client
+// code, service worker or version marker, so the version must stay. Anything beside the
+// catalog's own files makes it an ordinary change, and the bump is needed. After a
+// rebase onto a newer main, redo the bump and the changelog entry with tools/bump.mjs.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { scope } from "./delivery-scope.mjs";
@@ -43,18 +47,25 @@ export function compareVersions(a, b) {
 // files: the paths the change touches; base, head: package.json versions; reasons: the
 // No-Version-Bump trailers on its commits. Returns { ok, needed, message }.
 export function judge({ files, base, head, reasons = [] }) {
-  const deploys = scope(files) !== "none";
+  const delivery = scope(files);
   const player = files.filter(
     (f) =>
       PLAYER_PATHS.some((p) => f.startsWith(p)) && f !== "backend/api/API.md",
   );
-  const needed = deploys && player.length > 0;
+  const catalog = delivery === "catalog";
+  const needed = delivery !== "none" && !catalog && player.length > 0;
   const above = compareVersions(head, base) > 0;
   if (compareVersions(head, base) < 0)
     return {
       ok: false,
       needed,
       message: `package.json's version ${head} is below the base's ${base}: rebase, then node tools/bump.mjs`,
+    };
+  if (catalog)
+    return {
+      ok: true,
+      needed,
+      message: `no bump needed: a catalog-only delivery leaves the version as it is (${head})`,
     };
   if (!needed)
     return {

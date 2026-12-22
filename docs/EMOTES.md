@@ -339,7 +339,9 @@ Keep these changes in a content-only PR (tools/catalog-release.mjs lists the inp
 On a verified base the catalog delivery updates the API, uploads art, then the
 lists, sound index before catalog. It verifies all three lists on both public hosts.
 The production build is checked but no HTML, client code, service worker or version
-marker is published. Mixed changes and uncertain history use full recovery.
+marker is published, so such a PR does not bump the version and adds no What's new
+entry (`tools/version-rule.mjs` passes it). Mixed changes and uncertain history use
+full recovery.
 
 Increment VERSION in backend/pitch-server/cloudflare.config.ts with each new pitch map.
 A new pitch map requires the normal pitch publish on Otto from merged main. The
