@@ -88,7 +88,7 @@ export const LOCKER_TEXT = {
 };
 const T = LOCKER_TEXT;
 
-// how many New in the shop shows (the board's few; SHOP has the rest)
+// how many New in the shop shows: the newest not owned, by number (SHOP has the rest)
 export const NEW_IN_SHOP = 3;
 
 // the chips card: the counter, the balance, today's line
@@ -176,8 +176,11 @@ function Collection({ model }) {
 }
 
 function NewInShop({ model, onOpen }) {
-  const groups = marketOrder(model.cat, model.mine);
-  const ids = groups.flatMap((g) => g.ids).slice(0, NEW_IN_SHOP);
+  const n = (id) => model.cat.byId.get(id).n;
+  const ids = marketOrder(model.cat, model.mine)
+    .flatMap((g) => g.ids)
+    .sort((a, b) => n(b) - n(a))
+    .slice(0, NEW_IN_SHOP);
   return (
     <section class="lk-sec" data-test="locker-new">
       <PageHead>{T.newIn}</PageHead>

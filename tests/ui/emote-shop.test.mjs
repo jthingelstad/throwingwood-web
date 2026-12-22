@@ -242,10 +242,18 @@ test("the Locker: chips, Your emotes, New in the shop; SHOP lists the rest, BUY 
   assert.deepEqual(ownedIds(root), FREE);
   assert.equal(root.querySelectorAll(".lk-star").length, FREE.length);
   assert.match(byTest(root, "emote-fav-count").textContent, /8 of 8 favorites/);
-  // New in the shop: the first few not owned, each with its price
+  // New in the shop: the newest few not owned, the newest first, each with its price
   const fresh = byTest(root, "locker-new").querySelectorAll(".lk-shop-tile");
   assert.equal(fresh.length, NEW_IN_SHOP);
   for (const c of fresh) assertOnBubble(c);
+  assert.deepEqual(
+    [...fresh].map((c) => c.dataset.emote),
+    RAW.emotes
+      .filter((e) => !FREE.includes(e.id))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, NEW_IN_SHOP)
+      .map((e) => e.id),
+  );
 
   // the Shop: every emote not owned, each with its price; too dear ones dimmed
   await tab(root, "market");
