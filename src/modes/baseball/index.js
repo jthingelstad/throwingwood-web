@@ -1,4 +1,4 @@
-// Baseball Kubb (docs/MODES.md "The module"): six innings on an ordinary pitch, in a
+// Baseball Kubb (docs/MODES.md "The module"): six to nine innings on an ordinary pitch, in a
 // ballpark of its own, by Andy Terveer's rules. The rules are the engine's (modes/baseball there); this folder is
 // what they look like.
 import art from "./art.svg";
@@ -17,11 +17,10 @@ const ballpark = (opts) => (park.look = makeBallpark(opts));
 export default {
   id: "baseball",
   name: "Baseball Kubb",
-  line: "Six innings, runs win",
-  about: "Six innings. Every base kubb is a run.",
+  line: "Innings and runs",
+  about: "Six to nine innings. Every base kubb is a run.",
   home: {
     place: "Ballpark",
-    line: "6 innings",
     go: "PLAY BALL",
     hello: "Play ball!",
   },
@@ -39,7 +38,7 @@ export default {
   // a game kept from before Andy Terveer's rules came in cannot go on (src/modes/solo.js)
   changed: {
     title: "New rules, new game",
-    text: "Baseball Kubb now plays six innings, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
+    text: "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
   },
   hud: (ctx) => hud(ctx, park),
   moments: (ctx) => moments(ctx, park),

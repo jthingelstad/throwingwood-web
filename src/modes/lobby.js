@@ -1,11 +1,13 @@
 // A mode's pitch between games (docs/MODES.md "With a friend"): one card with who is on it
-// and the link to send. One a side, so there is no team to pick, no option and no START:
-// the first two to come play each other, and the game begins when both are here. It
+// and the link to send. One a side, so there is no team to pick and no START: the first two
+// to come play each other, and the game begins when both are here. A mode's options
+// (options.js) are the host's to pick while they wait, and said to everybody else. It
 // answers the calls the pitch makes on its lobby (src/ui/lobby.js), as an observer's card
 // does (src/ui/watching.js).
 import { faceImg } from "../ui/art.js";
 import { h, button, clear } from "../ui/dom.js";
 import { lobbyOf } from "../net/lobby.js";
+import { optionRows, optionWords } from "./options.js";
 
 export const LOBBY_WORDS = {
   waiting: "Send the link to a friend",
@@ -27,7 +29,8 @@ export const LOBBY_WORDS = {
 const T = LOBBY_WORDS;
 
 export class ModeLobby {
-  // hooks: { share(), start(), other() -> function or null, games(), home() }
+  // hooks: { share(), start(), other() -> function or null, games(), home(),
+  //   options() -> the mode's (options.js), pick(option, value) }
   constructor(cards, mod, hooks) {
     this.cards = cards;
     this.hooks = hooks;
@@ -36,6 +39,10 @@ export class ModeLobby {
     this.title = h("h2.display");
     this.line = h("p", { "data-test": "mode-lobby-line" });
     this.places = h("ul.mode-places", { "data-test": "mode-places" });
+    this.options = h("div.mode-options", {
+      hidden: true,
+      "data-test": "mode-options",
+    });
     this.note = h("p.lobby-note", {
       role: "status",
       hidden: true,
@@ -60,6 +67,7 @@ export class ModeLobby {
       this.title,
       this.line,
       this.places,
+      this.options,
       this.note,
       h(
         "div.row",
@@ -98,6 +106,31 @@ export class ModeLobby {
   }
   setReplay() {}
 
+  // Drawn again only when they change, so a button keeps its focus.
+  showOptions(picked, mine) {
+    const options = this.hooks.options?.() ?? [];
+    const key = JSON.stringify([options, picked ?? null, mine]);
+    if (key === this.optionsKey) return;
+    this.optionsKey = key;
+    const at = this.options.contains?.(document.activeElement)
+      ? document.activeElement.dataset.value
+      : null;
+    clear(this.options);
+    this.options.hidden = !options.length;
+    if (mine) {
+      this.options.append(...optionRows(options, picked, this.hooks.pick));
+      if (at != null)
+        this.options.querySelector(`[data-value="${at}"]`)?.focus();
+    } else
+      this.options.append(
+        h(
+          "p",
+          { "data-test": "mode-options-said" },
+          optionWords(options, picked, { all: true }).join(" · "),
+        ),
+      );
+  }
+
   update({ you, doc, status, nameOf, faceOf, host, stuck = false }) {
     const teams = lobbyOf(doc).teams;
     const ids = [teams.A[0] ?? null, teams.B[0] ?? null];
@@ -113,6 +146,7 @@ export class ModeLobby {
     this.shareBtn.hidden = full || !mine;
     this.startBtn.hidden = !(full && stuck && host === you);
     this.otherBtn.hidden = full || !this.hooks.other?.();
+    this.showOptions(doc?.variantOptions, host === you && !full);
     clear(this.places);
     for (const id of ids)
       this.places.append(

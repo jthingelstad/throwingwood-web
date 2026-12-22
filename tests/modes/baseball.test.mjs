@@ -106,7 +106,7 @@ test("a bag lies at each place of both baselines, and under a kubb that joined",
   assert.equal(bagPlaces([{ ...joined, y: 6 }]).length, 10);
 });
 
-test("six innings, from the view: never nine", () => {
+test("a game of six never says nine, from the view", () => {
   assert.equal(inningsOf(view("At bat")), 6);
   // a view that does not say takes its line's length
   const { innings, ...bare } = view("At bat");
@@ -115,6 +115,7 @@ test("six innings, from the view: never nine", () => {
   assert.equal(lastInning(view("Into the last")), true);
   assert.equal(lastInning(view("At bat")), false);
   for (const s of fixtures.steps) {
+    if (s.view.innings === 9) continue;
     for (const said of [
       status(s.view, s.need, name),
       brief(s.view),
@@ -337,4 +338,14 @@ test("the engine's own views: six cells, every word said, never nine", () => {
   ).view;
   const home = given.away === "A" ? "B" : "A";
   assert.equal(cells(given, home)[0].text, 1);
+});
+
+test("a game of nine is said as nine, to its last inning", () => {
+  const last = view("Nine innings, last half");
+  assert.equal(inningsOf(last), 9);
+  assert.equal(lastInning(last), true);
+  assert.equal(lastInning({ ...last, inning: 6 }), false);
+  assert.equal(brief(last), "Bottom of the 9th, 19 to 22");
+  const over = fixtures.steps.find((s) => s.label === "Nine innings, final");
+  assert.equal(finish(over.need, over.view, name).line, "Nine full innings.");
 });

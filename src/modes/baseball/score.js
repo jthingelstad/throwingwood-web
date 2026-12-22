@@ -4,7 +4,7 @@ import { h } from "../../ui/dom.js";
 import { faceImg } from "../../ui/art.js";
 import { batting, homeOf, inningsOf } from "./words.js";
 
-// The game's innings, numbered: 1 to 6 under Andy Terveer's rules.
+// The game's innings, numbered: 1 to 6, or as many as were picked, to 9.
 export const innings = (view) =>
   Array.from({ length: inningsOf(view) }, (_, i) => i + 1);
 
@@ -49,7 +49,8 @@ export function lineTable(view, side) {
   const rows = [view.away, homeOf(view)];
   const decided = onKings(view);
   return h(
-    "table.bb-line",
+    // more columns, less room for the names (style.css)
+    `table.bb-line${inningsOf(view) > 7 ? ".bb-many" : ""}`,
     { "aria-label": "Line score" },
     h(
       "thead",
@@ -74,7 +75,13 @@ export function lineTable(view, side) {
             h("span", { title: side(X).name }, side(X).name),
           ),
           cells(view, X).map((c) =>
-            h("td", { class: c.now ? "bb-now" : "" }, c.text),
+            h(
+              "td",
+              {
+                class: `${c.now ? "bb-now" : ""}${c.text >= 10 ? " bb-ten" : ""}`,
+              },
+              c.text,
+            ),
           ),
           TOTALS.map(([k]) =>
             h(

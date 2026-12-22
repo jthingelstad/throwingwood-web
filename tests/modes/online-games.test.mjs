@@ -161,3 +161,28 @@ test("a game the mode's rules changed under says so, and that it paid nothing", 
     [ONLINE_WORDS.won, "You won · Old rules, no chips"],
   );
 });
+
+test("what was picked for a game is said after its line, whoever it was against", () => {
+  const rows = onlineRows({
+    href,
+    games: [
+      game("aaaa2222", 1, { over: true, won: true, options: { innings: 9 } }),
+      game("bbbb2222", 2, { over: true, won: true }),
+      {
+        id: "cc",
+        pitch: null,
+        over: true,
+        at: 1,
+        won: false,
+        vs: [{ bot: "club" }],
+        options: { innings: 7 },
+      },
+    ],
+    words: (line, options) => (options ? `${line}, ${options.innings}` : line),
+  });
+  assert.deepEqual(rows.map((r) => r.line).sort(), [
+    "You lost, 7",
+    "You won",
+    "You won, 9",
+  ]);
+});

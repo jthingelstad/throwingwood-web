@@ -4,7 +4,7 @@
 import { button, clear, h } from "../../ui/dom.js";
 import { bump } from "../../ui/motion.js";
 import { lineTable, lights } from "./score.js";
-import { batting, homeOf, status } from "./words.js";
+import { batting, homeOf, inningsOf, status } from "./words.js";
 import { flashEl } from "./moments.js";
 
 export function hud(ctx, park) {
@@ -31,7 +31,11 @@ export function hud(ctx, park) {
 
   function footOf(view) {
     if (view.phase === "lag" || view.phase === "choose")
-      return [h("span", "One baton each at the king")];
+      return [
+        h("span", "One baton each at the king"),
+        // (whoever came by a link did not pick it)
+        inningsOf(view) === 6 ? null : h("b", `${inningsOf(view)} innings`),
+      ].filter(Boolean);
     if (view.phase === "throwoff") {
       const t = view.throwoff ?? {};
       return [view.away, homeOf(view)].map((X) =>

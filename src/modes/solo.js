@@ -9,16 +9,24 @@ import { holdMatch, matchHeld } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
 import { startStamp } from "../game/clock.js";
 import { majorMinor } from "../engine/registry.js";
-import { h, button } from "../ui/dom.js";
+import { clear, h, button } from "../ui/dom.js";
 import {
   dropModeGame,
   finishModeGame,
   keepModeGame,
   keptModeGame,
   modeLevel,
+  modeOptions,
   sentModeGame,
   setModeLevel,
+  setModeOption,
 } from "./saves.js";
+import {
+  optionRows,
+  optionsIn,
+  pickedOptions,
+  withOptions,
+} from "./options.js";
 
 export const SOLO_WORDS = {
   waiting: "Your game is waiting",
@@ -33,6 +41,9 @@ export const SOLO_WORDS = {
   home: "HOME",
   over: "Game over",
   pick: "Pick a game",
+  setup: "Set up your game",
+  start: "PLAY",
+  back: "BACK",
   levels: [
     ["beginner", "Beginner"],
     ["club", "Club"],
@@ -91,17 +102,54 @@ export function gamesCard(mod, offered, { choose, home, store }) {
       levelRow,
     );
   });
-  return h(
+  return beforeCard(mod, {
+    title: SOLO_WORDS.pick,
+    test: "mode-pick",
+    rows,
+    foot: button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
+  });
+}
+
+// A card before a game, in the mode's name: what there is to pick, and the way out.
+const beforeCard = (mod, { title, test, rows, foot }) =>
+  h(
     "div.card.mode-games-card",
-    { "data-test": "mode-pick", role: "dialog", "aria-label": SOLO_WORDS.pick },
+    { "data-test": test, role: "dialog", "aria-label": title },
     h("p.kicker", mod.name),
-    h("h2.display", SOLO_WORDS.pick),
+    h("h2.display", title),
     ...rows,
-    h(
-      "div.mode-games-foot",
-      button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
-    ),
+    h("div.mode-games-foot", foot),
   );
+
+// The card that sets a game up: a row an option of the mode's (options.js), open on what
+// was picked last, and the button that begins. Each pick is kept as it is made.
+export function setupCard(mod, options, { start, home, store }) {
+  const rows = h("div.mode-options", { "data-test": "mode-options" });
+  const draw = (at) => {
+    clear(rows).append(
+      ...optionRows(options, modeOptions(mod.id, store), (id, value) => {
+        setModeOption(mod.id, id, value, store);
+        draw([id, value]);
+      }),
+    );
+    if (at)
+      rows
+        .querySelector(`[data-option="${at[0]}"] [data-value="${at[1]}"]`)
+        ?.focus();
+  };
+  draw();
+  return beforeCard(mod, {
+    title: SOLO_WORDS.setup,
+    test: "mode-setup",
+    rows: [
+      rows,
+      button(mod.home?.go ?? SOLO_WORDS.start, start, "go big", {
+        "data-test": "setup-go",
+        "data-default": true,
+      }),
+    ],
+    foot: button(SOLO_WORDS.back, home, "quiet", { "data-test": "setup-back" }),
+  });
 }
 
 // The games a mode's Home start offers (the mode's `games`, its first the one it had
@@ -185,7 +233,9 @@ export function soloMatch({
     variant: mod.id,
     // a game other than the mode's first (Speed's second: its lanes)
     // (the engine takes the game at the top, beside the variant: session.lua new)
-    ...(variantOptions ? { game: variantOptions.game, variantOptions } : {}),
+    ...(variantOptions?.game ? { game: variantOptions.game } : {}),
+    // (and what was picked of the mode's options: options.js)
+    ...(Object.keys(variantOptions ?? {}).length ? { variantOptions } : {}),
     seed: Math.floor(Math.random() * 2 ** 31),
     teams: side.teams,
     ...(side.cpu ? { cpu: side.cpu } : {}),
@@ -218,6 +268,10 @@ export async function startModeSolo({
   if (rev == null) throw new Error(`engine ${engine} has no mode ${mod.id}`);
   let level = modeLevel(mod);
   let release = null; // the lock on the game this tab plays (match-lock.js)
+  // the mode's options, and what this page's games play with: what was picked on the card
+  // before the first of them, or the resumed game's. A rematch keeps it.
+  const options = optionsIn(game.engine, mod.id);
+  let picked = null;
 
   game.seat = { sides: ["A"], cpu: true };
   game.localSide = "A";
@@ -230,6 +284,7 @@ export async function startModeSolo({
       rev,
       level,
       brief: mod.brief?.(need.variant, need) ?? null,
+      options: picked,
       claim,
     });
   };
@@ -254,18 +309,33 @@ export async function startModeSolo({
         { scrim: "mode-games-scrim" },
       );
     });
+  const setUp = () =>
+    new Promise((resolve) => {
+      const close = cards.show(
+        setupCard(mod, options, { start: () => (close(), resolve()), home }),
+        null,
+        { scrim: "mode-games-scrim" },
+      );
+    });
   const fresh = async () => {
     if (offered.length && !which) which = await pick();
+    const second = which && which !== offered[0]?.id;
+    if (options.length && !second && !picked) {
+      cards.close();
+      await setUp();
+    }
     cards.close();
     level = modeLevel({
       id: gameLevelKey(mod, which, offered[0]?.id),
       home: mod.home,
     });
     const { name, throwEntry } = you();
-    const variantOptions =
-      which && which !== offered[0]?.id
-        ? { game: which, players: manyPlayers(game.engine, { name, level }) }
-        : null;
+    picked = second
+      ? null
+      : pickedOptions(options, picked ?? modeOptions(mod.id));
+    const variantOptions = second
+      ? { game: which, players: manyPlayers(game.engine, { name, level }) }
+      : picked;
     game.newMatch(
       soloMatch({
         mod,
@@ -307,6 +377,7 @@ export async function startModeSolo({
     if (!(await own(save.id))) return fresh();
     try {
       level = save.level ?? level;
+      picked = save.options ?? {};
       game.resumeMatch(save);
       // a rematch plays the game resumed
       if (offered.length)
@@ -315,6 +386,7 @@ export async function startModeSolo({
           : offered[0].id;
       keep(true);
     } catch (err) {
+      picked = null;
       if (err?.code === "rules") return changed(save);
       console.warn("The kept game could not be resumed:", err);
       dropModeGame(mod.id);
@@ -389,7 +461,7 @@ export async function startModeSolo({
   cards.notice({
     kicker: mod.name,
     title: SOLO_WORDS.waiting,
-    text: save.brief,
+    text: withOptions(save.brief, options, save.options),
     actions: [
       [SOLO_WORDS.resume, () => goOn(save), "go"],
       [SOLO_WORDS.fresh, fresh],

@@ -9,8 +9,8 @@ export const FINISHED = 12;
 const openKey = (id) => `mode:${id}:game`;
 const doneKey = (id) => `mode:${id}:done`;
 
-// Keep the game being played in mode `id`, with its few words (the module's `brief`) and
-// the computer's level. A finished one keeps the slot until its end has been shown
+// Keep the game being played in mode `id`, with its few words (the module's `brief`), the
+// computer's level and the options picked for it (options.js). A finished one keeps the slot until its end has been shown
 // (finishModeGame), so a page closed during the last throw still ends and sends it.
 // Another game in the slot is another tab's, begun or gone on with since: it is written
 // over only by a `claim` (this tab begins its game, or goes on with it).
@@ -22,6 +22,7 @@ export function keepModeGame(
     rev = null,
     brief = null,
     level = null,
+    options = null,
     claim = false,
     now = Date.now(),
   } = {},
@@ -29,7 +30,7 @@ export function keepModeGame(
 ) {
   const s = saveOf(game, engine);
   if (!s) return false;
-  const save = { ...s, variant: id, rev, brief, level, at: now };
+  const save = { ...s, variant: id, rev, brief, level, options, at: now };
   const cur = store.get(openKey(id), null);
   if (!claim && cur?.id && cur.id !== save.id) {
     if (save.over) addFinished(id, save, store);
@@ -63,11 +64,11 @@ export function modeOfRecord(message) {
 export const wholeRecord = (message) =>
   !["history", "late-actions"].some((x) => message?.g?.dropped?.includes(x));
 
-function addFinished(id, { id: gameId, at, brief, level }, store) {
+function addFinished(id, { id: gameId, at, brief, level, options }, store) {
   const done = finishedModeGames(id, store).filter((g) => g.id !== gameId);
   store.set(
     doneKey(id),
-    [{ id: gameId, at, brief, level }, ...done].slice(0, FINISHED),
+    [{ id: gameId, at, brief, level, options }, ...done].slice(0, FINISHED),
   );
 }
 
@@ -120,4 +121,15 @@ export function modeLevel(mod, store = prefs) {
 }
 export function setModeLevel(id, level, store = prefs) {
   store.set("modeLevels", { ...store.get("modeLevels", null), [id]: level });
+}
+
+// What was picked last of a mode's options (options.js): { [option]: value }.
+export const modeOptions = (id, store = prefs) =>
+  store.get("modeOptions", null)?.[id] ?? {};
+export function setModeOption(id, option, value, store = prefs) {
+  const all = store.get("modeOptions", null);
+  store.set("modeOptions", {
+    ...all,
+    [id]: { ...all?.[id], [option]: value },
+  });
 }

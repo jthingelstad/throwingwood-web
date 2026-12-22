@@ -3,7 +3,7 @@
 // first or last at bat, raise and place; the computer plays B. A picture at each kind of
 // moment into build/baseball/play/<size>/, and what every throw caused.
 //   node src/modes/baseball/dev/play.mjs [--no-build] [--size=portrait,wide] [--bat=last]
-//     [--fast=6]
+//     [--fast=6] [--innings=9]
 // The account is stubbed in the page (no api is asked). A local build only, with an engine
 // that has the mode (KUBB_MODES_SOURCES=<sources.json> npm run build, docs/MODES.md).
 // Not part of the site: nothing imports it.
@@ -58,6 +58,11 @@ async function run(size) {
     `${env.base}/p/k7m2qx4p?solo=1&variant=baseball&play=1&nohowto=1`,
   );
   await page.waitForSelector("body[data-ready='1']", { timeout: 60000 });
+  // the game set up: --innings=9, or the last choice
+  await page.waitForSelector("[data-test=mode-setup]");
+  if (arg("innings"))
+    await page.click(`[data-option=innings] [data-value="${arg("innings")}"]`);
+  await page.click("[data-test=setup-go]");
   await page.waitForTimeout(1200);
   // your swing: an arm sweep fed to the engine's frames, as a finger would give it
   await page.evaluate(

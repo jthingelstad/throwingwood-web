@@ -10,8 +10,10 @@ import {
   keptModeGame,
   modeLevel,
   modeOfRecord,
+  modeOptions,
   sentModeGame,
   setModeLevel,
+  setModeOption,
   wholeRecord,
 } from "../../src/modes/saves.js";
 
@@ -143,4 +145,30 @@ test("a record's mode, whether it is whole, and the id the api gave the game", (
   assert.equal(sentModeGame("one", "another", "aa", store), false);
   assert.ok(sentModeGame("one", id, "aa", store));
   assert.equal(finishedModeGames("one", store)[0].sent, "aa");
+});
+
+test("what was picked last of a mode's options is kept, each mode's its own", () => {
+  const store = memory();
+  assert.deepEqual(modeOptions("one", store), {});
+  setModeOption("one", "innings", 9, store);
+  setModeOption("one", "other", "x", store);
+  setModeOption("two", "innings", 7, store);
+  assert.deepEqual(modeOptions("one", store), { innings: 9, other: "x" });
+  assert.deepEqual(modeOptions("two", store), { innings: 7 });
+});
+
+test("a game keeps what was picked for it, and so does its line when it is over", () => {
+  const store = memory();
+  const options = { innings: 9 };
+  keepModeGame(
+    "one",
+    game({ over: true }),
+    "4.0",
+    { ...about, options },
+    store,
+  );
+  const kept = keptModeGame("one", {}, store);
+  assert.deepEqual(kept.options, options);
+  finishModeGame("one", kept.id, store);
+  assert.deepEqual(finishedModeGames("one", store)[0].options, options);
 });

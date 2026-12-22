@@ -25,6 +25,7 @@ const endLine = (g) => {
 
 // Rows as the Games screen draws them, newest first: { key, at, open, yours, href, name,
 // line, go }. `href(code)` is a pitch's page. Only a pitch's newest match can be opened. A
+// `words(line, options)` adds what was picked for a game (options.js) to its line. A
 // game against the computer is on no pitch; one in `here`, the ids of those this device
 // lists itself, is left to it. `bot(level)` is the computer's name.
 export function onlineRows({
@@ -33,6 +34,7 @@ export function onlineRows({
   href,
   here: listed = [],
   bot = () => T.somebody,
+  words = (line) => line,
 }) {
   const newest = new Map();
   for (const g of games) {
@@ -53,13 +55,16 @@ export function onlineRows({
         yours,
         href: here ? href(code) : null,
         name: T.vs(name),
-        line: g.over
-          ? endLine(g)
-          : yours
-            ? T.yours
-            : g.turn
-              ? T.theirs(name)
-              : T.going,
+        line: words(
+          g.over
+            ? endLine(g)
+            : yours
+              ? T.yours
+              : g.turn
+                ? T.theirs(name)
+                : T.going,
+          g.options,
+        ),
         go: yours ? T.play : T.open,
       };
     });
@@ -72,7 +77,7 @@ export function onlineRows({
         yours: false,
         href: null,
         name: T.vs(bot(g.vs?.[0]?.bot)),
-        line: endLine(g),
+        line: words(endLine(g), g.options),
         go: T.open,
       });
   for (const p of pitches)

@@ -111,7 +111,7 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   always carries the account's card, a watcher's too (PROTOCOL.md section 4e).
   A pitch server older than modes (before 50) writes no mode into the document: the page
   says that the game is not on the site yet, and nothing is played or written.
-- **Sides.** One a side and nothing to set. Whoever comes takes the free side, and the
+- **Sides.** One a side, and only the mode's options to set ("Options"). Whoever comes takes the free side, and the
   host's page starts the game when both are taken. Anybody after them watches.
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
   week, and an account takes its seat up again from any device.
@@ -140,15 +140,38 @@ In a mode its own card stands in the Backyard's place, from the module's `home`:
 | `home`   | What it is                                                                                 |
 | -------- | ------------------------------------------------------------------------------------------ |
 | `place`  | where it is played, the card's title ("Ballpark")                                          |
-| `line`   | the few words before "you vs Beginner Bot" ("6 innings")                                   |
+| `line`   | the few words before "you vs Beginner Bot", when there are any                             |
 | `go`     | the big button's words (PLAY when absent)                                                  |
 | `hello`  | the wide home's large line, in place of "Hi Name!"                                         |
 | `level`  | the computer's level until the player picks one (`beginner` when absent)                   |
 | `levels` | the levels its engine plays, for the card's CHANGE (`beginner`, `club`, `pro` when absent) |
 
 Under it: Play a friend, and How it plays when the module has a `how`, which opens with no
-game under it (`src/modes/how.js`): there `ctx` has only `root`, `close()` and `reduced()`.
+game under it (`src/modes/how.js`): there `ctx` has only `root`, `close()`,
+`reduced()` and `options`, the value of every option as picked ("Options").
 Behind it, on a wide screen, is the mode's first scene.
+
+## Options
+
+What a player picks before a game, as Baseball Kubb's innings, is the engine's list: `modes`
+gives a mode's `options`, `[{ id, name, default, choices: [{ value, label, text }] }]` (engine
+4.0.10). Nothing on the page names an option, so a mode's next one needs no code here but what
+the mode itself says about it. `src/modes/options.js` reads the list, holds a choice to it and
+puts it in words; what is picked is `{ [id]: value }` with the defaults left out, as the engine
+keeps it.
+
+- **Against the computer** a card sets the game up before it begins (`setupCard`, `solo.js`), after
+  the home's big button: a row of buttons an option, open on the last choice, which is kept on the
+  device (`modeOptions`, `saves.js`). A mode with no options has no such card, and neither does a
+  game gone on with or a rematch: the choice is the match's `variantOptions` and the kept game has
+  it. The home itself says nothing of options.
+- **On a pitch** it is the document's `variantOptions`. A pitch begins with its maker's last
+  choice; the host changes it on the waiting card, and anybody else reads it there. It stays for
+  the next game. START is refused when a player's page is older than the option (the feature
+  `variant:<id>:<rev>:<option>`, the engine's `startCheck`).
+- **In Games** it is said after a game's line when it is not the default ("9 innings"): this
+  device's from the kept game, the others from the api's `options`. The home runs no modes' engine,
+  so the build asks it once and puts the lists in the page (`modeEngine.options`, `tools/build.mjs`).
 
 ## Games
 

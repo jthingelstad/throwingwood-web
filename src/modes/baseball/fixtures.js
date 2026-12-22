@@ -1,10 +1,10 @@
 // Baseball Kubb's views as the engine gives them (docs/MODES.md "The development page"):
 // what /modes-dev/ steps through and tests/modes reads. Never loaded by the game. In them
 // A is home. The view after a half is already the next half's. Six innings, Andy
-// Terveer's rules.
+// Terveer's rules, but for the two of nine at the end.
 const INNINGS = 6;
-const line = (innings, K = 0, LS = 0) => ({
-  innings: Array.from({ length: INNINGS }, (_, i) => innings[i] ?? null),
+const line = (innings, K = 0, LS = 0, length = INNINGS) => ({
+  innings: Array.from({ length }, (_, i) => innings[i] ?? null),
   R: innings.reduce((n, r) => n + (r ?? 0), 0),
   K,
   LS,
@@ -50,6 +50,19 @@ const late = {
     B: line([0, 4, 1, 1, 1, 3], 1, 0),
   },
   box: { A: box(31, 19, 9, 1, 2, 1), B: box(35, 22, 10, 1, 3, 0) },
+};
+// a game of nine, with a big inning a side: the most a line score has to hold
+const nine = {
+  ...base,
+  innings: 9,
+  inning: 9,
+  half: "bottom",
+  unlimited: true,
+  line: {
+    A: line([1, 2, 0, 4, 10, 0, 1, 0, 1], 2, 11, 9),
+    B: line([0, 4, 1, 1, 1, 3, 12, 0, 0], 1, 8, 9),
+  },
+  box: { A: box(47, 32, 19, 2, 3, 11), B: box(52, 34, 22, 1, 5, 8) },
 };
 const tied = {
   ...late,
@@ -273,6 +286,17 @@ const steps = [
         { kind: "throwoff", round: 2, side: "A", result: "miss" },
         { kind: "final", winner: "B", how: "throwoff" },
       ],
+    },
+  },
+  { label: "Nine innings, last half", view: nine },
+  {
+    label: "Nine innings, final",
+    need: over("B", "innings"),
+    view: {
+      ...nine,
+      phase: "over",
+      how: "innings",
+      events: [{ kind: "final", winner: "B", how: "innings" }],
     },
   },
 ];

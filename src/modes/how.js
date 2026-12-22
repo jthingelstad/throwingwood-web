@@ -1,8 +1,9 @@
 // A mode's rules (its module's `how`) with no game under them, over the page `ui`.
+// `options`: what is picked for the next game, every option of the mode's (options.js).
 import { h } from "../ui/dom.js";
 import { keyNamed } from "../game/inputs.js";
 
-export function openHow(mod, ui) {
+export function openHow(mod, ui, options = {}) {
   if (!mod?.how) return () => {};
   const root = h("div.mode-how", { "data-test": "mode-how" });
   const layer = h(
@@ -23,6 +24,6 @@ export function openHow(mod, ui) {
   };
   document.addEventListener("keydown", key, true);
   ui.append(layer);
-  part = mod.how({ root, close, reduced: () => false }) ?? null;
+  part = mod.how({ root, close, options, reduced: () => false }) ?? null;
   return close;
 }

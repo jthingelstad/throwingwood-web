@@ -1324,7 +1324,8 @@ nobody's in particular). Over, `won` and
 mode badge levels it brought (`[{ id, level }]`), null until they have been counted, a moment after its chips. `checked` is
 null until then, true when it played again the same and false when it did not. `id` is a match
 from Home's ("Games from Home"), null for a pitch's. `game` is the one of the mode's games it was, from its options,
-null for the first. A match that ended with no result (its pitch went on to another, or
+null for the first. `options` is what its players picked of the mode's options (`{ "innings": 9 }`), absent when
+that was nothing: the names and values are the engine's (`modes`), and a client says only those its engine offers. A match that ended with no result (its pitch went on to another, or
 nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A pitch with
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
