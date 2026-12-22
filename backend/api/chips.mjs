@@ -26,6 +26,7 @@
 //
 // Nothing here logs an account id, a pitch code or a name.
 
+import { paidMark } from "./game-id.mjs";
 import { openGate, closed } from "./social-writes.mjs";
 import RULES from "../../src/chips/chips.json" with { type: "json" };
 
@@ -294,6 +295,9 @@ export function createChips({
       // kept already (a verdict asked again, the same match sent twice), or the
       // account going: nothing more to pay
       if (record && (await store.get(record.pk, record.sk))) return false;
+      // the same game paid to another account meanwhile (badges.mjs keepDevice)
+      const once = record?.once ? paidMark(record.once) : null;
+      if (once && (await store.get(once.pk, once.sk))) return false;
       if (await closed(store, id)) return false;
     }
     throw new Error("chips changed during a match's keep");

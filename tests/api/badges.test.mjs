@@ -6,6 +6,7 @@
 // before 2.1; the card carries the adornment and the counts; off, nothing answers. The
 // engine's jobs are a fake here (the reel function's own runner is
 // tests/reel/badges.test.mjs, on the engine).
+import { sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createApi } from "../../backend/api/core.mjs";
@@ -1555,11 +1556,11 @@ for (const kind of ["memory", "dynamo"]) {
     const s = setup({ kind, checks: true, ...opts });
     s.advance(CHIPS_FROM);
     const a = await s.signIn("anna@example.com");
-    const send = (over = {}) =>
+    const send = (over = {}, who = { cookie: a.cookie, forAccount: a.id }) =>
       s.call("POST", "/game", {
-        cookie: a.cookie,
+        cookie: who.cookie,
         body: {
-          forAccount: a.id,
+          forAccount: who.forAccount,
           g: {
             mode: "solo",
             engine: "2.1.0",
@@ -1686,6 +1687,109 @@ for (const kind of ["memory", "dynamo"]) {
       2,
       "the older count wrote nothing over the newer",
     );
+  });
+
+  // a match with a seed, as every engine starts one, and the same written another way
+  const seeded = (seed, more = {}) => ({
+    start: JSON.stringify({ opts: { seed, start: more.day ?? 1 } }),
+    actions: [{ type: "throw", ...(more.day ? { note: "x" } : {}) }],
+  });
+
+  test(`${kind}: a device match is paid to one account, once, however it is written`, async () => {
+    const { s, a, send } = await fastSetup();
+    const b = await s.signIn("bert@example.com");
+    const other = (over) => send(over, { cookie: b.cookie, forAccount: b.id });
+    const kept = async (who) => (await rows(s.store, who.id, "match#")).length;
+    assert.equal((await send(seeded(5))).status, 200);
+    await s.api.deviceCheck(s.asked[0]);
+    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
+    // another day's copy, from the same account and from another, before and after a check
+    assert.equal((await send(seeded(5, { day: 2 }))).status, 200);
+    assert.equal(await kept(a), 1);
+    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
+    for (const final of [SNAP, undefined]) {
+      const res = await other({ ...seeded(5, { day: 2 }), final });
+      assert.deepEqual([res.status, res.json], [200, { ok: true }]);
+    }
+    assert.equal(await kept(b), 0);
+    // their own match is theirs
+    assert.ok((await other(seeded(6))).json.reward.amount > 0);
+    assert.equal(await kept(b), 1);
+    // two accounts at once: one of them
+    await Promise.all([send(seeded(7)), other(seeded(7))]);
+    assert.equal((await kept(a)) + (await kept(b)), 3);
+  });
+
+  test(`${kind}: a device match that passed its check keeps it when another recording of it does not`, async () => {
+    const { s, a, send } = await fastSetup();
+    await send(seeded(5));
+    assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+      deviceCheck: "ok",
+    });
+    const kept = await rows(s.store, a.id, "match#device#");
+    await send(seeded(5, { day: 2 }));
+    s.engine.rule.facts = { ok: false, why: "does-not-replay" };
+    assert.deepEqual(await s.api.deviceCheck(s.asked[1]), {
+      deviceCheck: "had",
+    });
+    assert.deepEqual(await rows(s.store, a.id, "match#device#"), kept);
+    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
+  });
+
+  test(`${kind}: a device match taken back may be paid to the one who played it`, async () => {
+    const { s, a, send } = await fastSetup();
+    const b = await s.signIn("bert@example.com");
+    await send(seeded(5));
+    s.engine.rule.facts = { ok: false, why: "does-not-replay" };
+    assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+      deviceCheck: "refused",
+    });
+    s.engine.rule.facts = null;
+    assert.deepEqual(await rows(s.store, a.id, "match#"), []);
+    const res = await send(seeded(5), { cookie: b.cookie, forAccount: b.id });
+    assert.ok(res.json.reward.amount > 0);
+  });
+
+  // a row as it was kept before 2026-12-23: under its recording's id, with no mark
+  async function asKeptBefore(s, id, g) {
+    const [{ once, ...row }] = await rows(s.store, id, "match#device#");
+    await s.store.del(row.pk, row.sk);
+    await s.store.del(`first#game#${once}`, "paid");
+    await s.store.put({ ...row, sk: `match#device#${sentId(g)}` });
+  }
+
+  test(`${kind}: a device match kept under its earlier id is put right by its check`, async () => {
+    const { s, a, send } = await fastSetup();
+    const g = { engine: "2.1.0", ...seeded(5) };
+    await send(g);
+    await asKeptBefore(s, a.id, g);
+    s.engine.rule.flip = true;
+    assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+      deviceCheck: "differs",
+    });
+    const [row] = await rows(s.store, a.id, "match#device#");
+    assert.equal(row.rec.result, "lost");
+    const [[paid]] = await matchPays(s.store, a.id);
+    assert.ok(paid > 0 && paid < 15);
+  });
+
+  test(`${kind}: a device match kept under its earlier id is not kept again`, async () => {
+    const { s, a, send } = await fastSetup();
+    const b = await s.signIn("bert@example.com");
+    const g = { engine: "2.1.0", ...seeded(5) };
+    await send(g);
+    await asKeptBefore(s, a.id, g);
+    assert.equal((await send(g)).status, 200);
+    for (const job of s.asked)
+      assert.match((await s.api.deviceCheck(job)).deviceCheck, /^(ok|had)$/);
+    const kept = await rows(s.store, a.id, "match#device#");
+    assert.deepEqual(
+      kept.map((r) => [r.sk, r.unchecked]),
+      [[`match#device#${sentId(g)}`, undefined]],
+    );
+    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
+    await send(seeded(5), { cookie: b.cookie, forAccount: b.id });
+    assert.deepEqual(await rows(s.store, b.id, "match#"), []);
   });
 
   test(`${kind}: a device match the check refuses gives back its row, its pay and its season`, async () => {
