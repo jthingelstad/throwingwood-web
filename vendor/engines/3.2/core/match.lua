@@ -738,14 +738,15 @@ local function reach(b, x, y)
 	return b.ec*u + b.rc*math.sqrt(math.max(0, 1-u*u)) + b.rim
 end
 
-local function replaceLoose(w, b, e, stayIn)
-	local function blocker()
-		for _, other in ipairs(w.bodies) do
-			if tw.collide.depth(b,other) > 0 then return other end
-		end
+local function blocker(w, b)
+	for _, other in ipairs(w.bodies) do
+		if tw.collide.depth(b,other) > 0 then return other end
 	end
+end
+
+local function replaceLoose(w, b, e, stayIn)
 	b.z = b.z - body.lowestZ(b)
-	local first = blocker()
+	local first = blocker(w, b)
 	if first then
 		-- A separating plane gives a clear placement in one step. If
 		-- that would hit another piece, pass its support plane too.
@@ -764,7 +765,7 @@ local function replaceLoose(w, b, e, stayIn)
 				if d >= best then break end
 				b.x, b.y = x+d*u, y+d*v
 				if stayIn and not pitch.onPitch(b.x,b.y) then break end
-				other = blocker()
+				other = blocker(w, b)
 				if not other then
 					best, e.x, e.y = d, b.x, b.y
 					break
@@ -773,6 +774,27 @@ local function replaceLoose(w, b, e, stayIn)
 		end
 	end
 	b.x, b.y, e.z = e.x, e.y, b.z
+end
+
+-- The round is judged and Kubb `k` is in, so it is raised next: nothing looks again at
+-- whether it can be. Where the nearest clear spot (replaceLoose) leaves neither end in
+-- bounds, take the nearest clear one that does. With none in reach the Kubb stays where it
+-- was judged: it touches the piece put back, and is stood up from there before anything
+-- else is thrown. A spot that can be raised is never changed.
+local function keepRaisable(g, w, b, e, k, x, y)
+	local raising = tw.raising
+	local p = raising.copyPose(k.pose)
+	p.x, p.y = e.x, e.y
+	if raising.canRaise(p, k.half) then return end
+	local fixed = { obstacles = g:context(k.half, k.id).obstacles }
+	p.x, p.y = x, y
+	local q = raising.nearestClear(p, function(at)
+		if raising.probe then raising.probe() end
+		if not raising.canRaise(at, k.half) or raising.obstruction(at, fixed) then return false end
+		b.x, b.y = at.x, at.y
+		return not blocker(w, b)
+	end) or p
+	b.x, b.y, e.x, e.y = q.x, q.y, q.x, q.y
 end
 
 local function clearPutBack(m, s, res, annulled)
@@ -821,7 +843,10 @@ local function clearPutBack(m, s, res, annulled)
 		for _, k in ipairs(g:onPitch()) do
 			local e = d.exact[k.id]
 			if k.kind == "field" and k.half ~= s.side and e and blocked(w.byId[k.id]) then
+				local x, y = e.x, e.y
 				replaceLoose(w, w.byId[k.id], e)
+				-- (with a rethrow to come the next judgment rules on where it lies)
+				if g.phase == "raise" and not k.pose.standing then keepRaisable(g, w, w.byId[k.id], e, k, x, y) end
 				k.pose.x, k.pose.y = e.x, e.y
 				e.ex, e.ey = e.x, e.y
 			end
@@ -921,11 +946,17 @@ function match.carryDebris(m, s, res, turn, batonRec)
 	if tw.raising.tune.clearPlacements > 0 then clearPutBack(m, s, res, putBack) end
 end
 
--- Resign: the team on turn gives up (DESIGN 7: `G` on its own turn).
-function match.resign(m)
+-- Resign: the team on turn gives up (DESIGN 7: `G` on its own turn). The other team may
+-- only where the raising cannot be finished (Game:cannotRaise): its turn begins, and it
+-- gives up on that.
+function match.resign(m, side)
 	local g = m.game
 	if g.phase == "over" then return false end
-	local side = g.attacker
+	side = side or g.attacker
+	if side ~= g.attacker then
+		g:passStuckTurn()
+		countTurn(m)
+	end
 	g:resign(side, order.thrower(orderOf(m), g))
 	m.setup = nil
 	debris.clear(m.debris)

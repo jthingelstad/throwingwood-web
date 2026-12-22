@@ -644,6 +644,24 @@ function Game:canRaise(id, which)
 	return false, "that end"
 end
 
+-- Does a field kubb lie in the defender's half that no end can stand in bounds? The
+-- judgment leaves none, so a throw never does; a match saved with one (before the
+-- put-back in core/match kept a kubb raisable) can never finish its raising.
+function Game:cannotRaise()
+	for _, k in ipairs(self:lyingKubbs()) do
+		if not raising.canRaise(k.pose, self.defender) then return true end
+	end
+	return false
+end
+
+-- The way out of that for the side not on turn: the turn ends with no baton thrown and
+-- the next begins, for that side to resign on (match.resign). The rules' own turn, not a
+-- game mode's: no half or effect of the mode moves on for it.
+function Game:passStuckTurn()
+	if not self:cannotRaise() then fail("the turn can go on") end
+	Game._startTurn(self)
+end
+
 -- choice: an index into need().decision.choices, or nil for the automatic
 -- chooser (game.raisePolicy, or `policy`). id (1.4.0): the lying field kubb to raise,
 -- any of need().lying, its choice an index into its own decision (Game:raiseOptions);
