@@ -257,12 +257,16 @@
       "group": "across",
       "live": true,
       "name": "Game night",
-      "words": "Play different modes in one day.",
+      "words": "Finish a game in different modes in one day.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
       "count": {
         "how": "modes",
         "same": "day",
-        "where": { "result": { "not": null } }
+        "where": {
+          "result": { "not": null },
+          "resigned": false,
+          "how": { "not": "resigned" }
+        }
       }
     },
     {
@@ -270,12 +274,16 @@
       "group": "across",
       "live": true,
       "name": "Best of friends",
-      "words": "Play one person in different modes.",
+      "words": "Finish a game with one person in different modes.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
       "count": {
         "how": "modes",
         "same": "person",
-        "where": { "result": { "not": null } }
+        "where": {
+          "result": { "not": null },
+          "resigned": false,
+          "how": { "not": "resigned" }
+        }
       }
     },
     {

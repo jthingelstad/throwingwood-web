@@ -193,6 +193,21 @@ test("across the modes: Kubb is one, by day, by person and by the Pro bot", () =
   assert.equal(counts(g, "UTC").gameNight, 3);
 });
 
+test("across the modes: a resigned game is finished in none of them", () => {
+  const with_ = (facts) => {
+    const n = counts(
+      ["kubb", "power", "baseball"].map((v, i) =>
+        game(v, i ? facts : {}, { at: 1000 + i, people: ["ann"] }),
+      ),
+      "UTC",
+    );
+    return [n.allRounder, n.gameNight, n.bestOfFriends];
+  };
+  assert.deepEqual(with_({ result: "lost" }), [3, 3, 3]);
+  assert.deepEqual(with_({ result: "lost", resigned: true }), [1, 1, 1]);
+  assert.deepEqual(with_({ result: "won", how: "resigned" }), [1, 1, 1]);
+});
+
 test("only a checked game with facts, against somebody else, is one", () => {
   const seats = { A: [{ acct: "me" }], B: [{ acct: "you" }] };
   const row = {
@@ -345,6 +360,34 @@ both(
     // and a later game does not bring what was there before it
     const later = await played(s, { A: [id], facts: { A: won } });
     assert.deepEqual((await badges.settle(id, { game: later })).brought, []);
+  },
+);
+
+both(
+  "a level across the modes that resigned games brought stays",
+  async (s) => {
+    const { id } = await s.signIn("a@example.com");
+    const badges = createModeBadges({ store: s.store, now: s.now });
+    const gone = { result: "lost", resigned: true };
+    await played(s, { A: [id], facts: { A: gone } });
+    await badges.settle(id);
+    const night = async () =>
+      (await rowsOf(s, id)).find((r) => r.id === "gameNight");
+    // as it was counted before: two modes in a day, one of them resigned
+    await s.store.put({
+      pk: `acct#${id}`,
+      sk: "mode-badge#gameNight",
+      id: "gameNight",
+      count: 2,
+      level: "beginner",
+      earned: { beginner: 1 },
+      changed: 1,
+      rev: 1,
+    });
+    await played(s, { variant: "baseball", A: [id], facts: { A: won } });
+    await badges.settle(id);
+    const { count, level, earned } = await night();
+    assert.deepEqual([count, level, earned], [1, "beginner", { beginner: 1 }]);
   },
 );
 
