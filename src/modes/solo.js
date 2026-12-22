@@ -137,9 +137,7 @@ export async function startModeSolo({
     if (!held) return null;
     release = null;
     finishModeGame(mod.id, id);
-    // (what a race against the computer pays is not decided: none is sent yet)
-    const kept =
-      mod.pace === "race" ? null : send({ id, release: () => held() });
+    const kept = send({ id, release: () => held() });
     if (!kept) held();
     kept?.then((r) => sentModeGame(mod.id, id, r?.id));
     sent = { id, kept };
