@@ -33,8 +33,8 @@ export function makeMoments(ctx, race) {
   function play(event) {
     const mine = event.lane === race.side;
     const who =
-      race.view?.lanes?.[event.lane]?.name ??
       ctx.side(event.lane)?.name ??
+      race.view?.lanes?.[event.lane]?.name ??
       "They";
     switch (event.kind) {
       case "open":

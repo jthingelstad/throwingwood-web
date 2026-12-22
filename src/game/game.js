@@ -584,6 +584,7 @@ export class Game {
     this.matchRaising = opts?.raising === "auto" ? "auto" : "hand";
     this.engine.newMatch(opts);
     this.engine.setControl(this.seat);
+    this.raceStart();
     this.applySideView();
     this.startTrail();
     this.shownCards.clear();
@@ -1457,6 +1458,7 @@ export class Game {
       now: save.snap,
       recorded: false,
     });
+    this.raceStart(true);
   }
 
   mayAct(need = this.need) {
@@ -1494,6 +1496,8 @@ export class Game {
     this.adoptView(view);
     this.need = view.need;
     this.items = view.items || [];
+    // a race's other lanes, their pieces as they stand (Race:view)
+    this.raceLanes = view.lanes ?? null;
     this.out = {
       aim: view.aim,
       camera: view.camera,
@@ -1607,7 +1611,8 @@ export class Game {
       this.cards.togoCard(n, this);
       return;
     }
-    if (!n.card) return;
+    // (a race's lane is Kubb's match with the turn taken out: its turn cards are not the race's)
+    if (!n.card || this.racing) return;
     const key = `${n.turn}:${n.throws}:${n.kind}:${n.card.kind}`;
     if (this.shownCards.has(key)) return;
     this.shownCards.add(key);
@@ -1679,6 +1684,9 @@ export class Game {
     }
     dt = this.frozen ? 0 : dt * this.timeScale;
     if (this.phase !== "play") this.stage.tick(dt);
+    // a race runs on while this device does not aim: the computer's lanes, the marks
+    if (this.racing && this.phase !== "aim" && !this.engine.job)
+      this.raceTick(dt);
     // (while a job not shown here is in flight, a pitch's rebuild, the aim would need
     // the match whole: the pitch stands still until it completes)
     if (this.phase === "aim" && !this.engine.job) this.aimFrame(dt, now);
@@ -1733,11 +1741,25 @@ export class Game {
     if (paused) out = { ...this.out, event: undefined };
     else if (this.modal && may) out = this.out;
     else {
+      const now = this.racing ? this.raceNow() : null;
       out = this.engine.frame(
-        { ...input, at: this.stamp() },
+        { ...input, at: this.stamp(), ...(now != null ? { now } : {}) },
         this.releaseSliced(),
       );
       fed = true;
+    }
+    if (out.actions) {
+      // a race: every action this frame made, applied already (the computer's lanes,
+      // this lane's throw), sent in order; its throw plays as any release does
+      for (const a of out.actions) this.emit(a);
+      if (out.event === "release" && out.recording) {
+        if (may && this.nudgeEnd) this.nudgeThrown();
+        if (may) this.onRelease?.(pre);
+        this.startPlayback(out.recording, may, out);
+        return;
+      }
+      if (out.actions.length || this.raceMoved(out.need)) this.raceSeen();
+      if (this.phase !== "aim") return;
     }
     if (out.action && out.event !== "release") {
       // a mode's computer acted before its throw (engine 4.0): an action with no throw
@@ -1807,7 +1829,8 @@ export class Game {
   // batons are never sliced: each is one baton at the king, cheap whole, and a blind one
   // is sealed at its release (sealHeld).
   releaseSliced() {
-    if (!this.sliceable()) return null;
+    // (a race's throw is whole at its release: its action goes with the others the frame made)
+    if (!this.sliceable() || this.racing) return null;
     return (full) => this.releaseLanded(full);
   }
 
@@ -2209,6 +2232,69 @@ export class Game {
   catchingUp() {
     if (!this.watcher()) return false;
     return (this.backlogOf?.() ?? 0) + this.queue.length > 0;
+  }
+
+  // ---------- a race (a mode's `pace: "race"`, docs/MODES.md) ----------
+
+  // Every player throws at once in a lane of their own, against the race's clock: ms
+  // since GO, negative in the countdown. A shared pitch gives the clock from the
+  // server's stamps (raceClock); against the computer it runs from when this page
+  // started the race, or from where this lane had got to in a race resumed.
+  get racing() {
+    return this.mode === "match" && this.modeHost?.pace === "race";
+  }
+
+  raceStart(resumed = false) {
+    this.raceGo = null;
+    if (!this.racing) return;
+    const v = this.engine.need()?.variant;
+    const mine = v?.lanes?.[v?.lane];
+    this.raceGo = resumed
+      ? performance.now() - Math.max(0, mine?.clock ?? 0)
+      : performance.now() + (v?.countdown ?? 3000);
+  }
+
+  raceNow() {
+    const shared = this.raceClock?.();
+    if (shared != null && Number.isFinite(shared)) return Math.floor(shared);
+    return this.raceGo == null
+      ? null
+      : Math.floor(performance.now() - this.raceGo);
+  }
+
+  // A frame of the race while this device does not aim (its own throw playing, its lane
+  // done, the photo): the computer's lanes throw, a mark or the close goes when due.
+  raceTick(dt) {
+    const now = this.raceNow();
+    if (now == null || this.need?.kind === "over") return;
+    const out = this.engine.frame({ dt, at: this.stamp(), now });
+    const acts = out.actions ?? [];
+    for (const a of acts) this.emit(a);
+    if (acts.length || this.raceMoved(out.need)) this.raceSeen();
+  }
+
+  // Whether the race went on to its next part with no action (the count, GO, the limit).
+  raceMoved(need) {
+    const a = need?.variant;
+    const b = this.need?.variant;
+    return !!a && (a.phase !== b?.phase || need.kind !== this.need?.kind);
+  }
+
+  // The race moved on (another lane threw, the race was decided): its view to the mode
+  // and the other lanes' pieces, without touching the aim in hand or the throw playing.
+  raceSeen() {
+    const view = this.engine.view();
+    this.raceLanes = view.lanes ?? null;
+    const n = view.need;
+    if (
+      this.phase === "play" ||
+      (this.phase === "aim" && n.kind === this.need?.kind)
+    ) {
+      if (this.phase === "aim") this.need = n;
+      this.modeHost?.enter(n);
+      return;
+    }
+    this.enter(view);
   }
 
   // A race's pace for this playback (a mode's `pace: "race"`, docs/MODES.md "The

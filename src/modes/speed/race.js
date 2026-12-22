@@ -25,7 +25,8 @@ export class Race {
     this.side = view?.lane || side || "A";
     const now = performance.now();
     for (const X of Object.keys(view?.lanes ?? {})) {
-      const got = items?.[X] ?? view.lanes[X].items;
+      // (the game's lanes are { X: { items } }, Race:view's)
+      const got = items?.[X]?.items ?? view.lanes[X].items;
       if (got) this.settle(X, got, now);
     }
     if (view?.at != null && view.at !== before?.at) {
@@ -68,6 +69,8 @@ export class Race {
   race() {
     const v = this.view;
     if (!v) return 0;
+    // the race is over: its clock stopped when it was decided
+    if (v.phase === "over" && v.decided != null) return v.decided;
     const real = this.source?.();
     if (real != null && Number.isFinite(real)) return real;
     if (this.at == null)
