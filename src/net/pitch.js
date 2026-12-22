@@ -1920,6 +1920,12 @@ export class Pitch {
     // out of step, nothing more is played; waiting for a head's log, what comes after
     // the head is in the next state (the pitch sends the log before any later frame)
     if (this.mode !== "match" || this.outOfStep || this.rebuildWait) return;
+    // a race's own throw still being computed (Game.raceLanded) goes out first, made and
+    // sent on the sequence it was thrown on: finished inside the loop below, it would go
+    // with the next number and a hash that lacks what came in, which the pitch would take
+    // and no member's rebuild could make again
+    if (this.game.racing && this.game.engine.job && this.game.raceSlicedActs)
+      this.game.engine.finish();
     const now = Date.now();
     for (const a of acts) {
       if (a.n !== this.local.n || a.seq <= this.local.seq) continue;
