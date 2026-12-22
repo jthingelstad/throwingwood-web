@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.42",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": [
+      "Signed in, a match you start with PLAY has your own name all the way through. The turn line and the score sheet could show a made-up one."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.41",
     "date": "2026-12-21",
     "engine": "3.3.2",
