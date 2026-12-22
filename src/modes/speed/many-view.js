@@ -147,7 +147,14 @@ export function landing(was, view, me = view?.lane ?? "A") {
   const first = before - (a.incoming ?? 0);
   const took = b.out ? null : list.length - (b.incoming ?? 0) - first;
   const downed = cleared || (b.last?.took ?? 0) > 0;
-  const blocked = took != null && downed ? Math.max(0, took - landed) : 0;
+  // (before the grace is over, one that finds the field full is gone: no crack, no block. So
+  // there it is counted from what the baton knocked down)
+  const lost =
+    !cleared && now >= max && (b.last?.t ?? 0) < (view.many.graceUntil ?? 0);
+  const blocks = lost
+    ? Math.min(took, (b.last?.took ?? 0) * (view.many.pressure ?? 1))
+    : took - landed;
+  const blocked = took != null && downed ? Math.max(0, blocks) : 0;
   const own = list.slice(first + blocked);
   const room = max - kept.length;
   return {
