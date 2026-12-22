@@ -566,6 +566,7 @@ function makePanel({ ctx, fx, me, taught }) {
     if (e.move === "bandit") steal(e.side);
     // your own move shows on the baton or on the pitch; one that does neither is said
     const own = e.side === me;
+    if (own) unname();
     if (own && !["bonus", "bandit", "heal", "boulder"].includes(e.move)) return;
     call?.remove();
     call = h(
@@ -727,8 +728,10 @@ function makePanel({ ctx, fx, me, taught }) {
         const from = seen[side] ?? goal;
         if (goal > from) {
           const got = reached(view.moves, from, goal).slice(-3);
-          name(got);
-          if (got.length) {
+          // not over the tray or an aim, nor what a purchase just put out of reach
+          const calm = !trayOpen && !aiming && !view.bought;
+          if (calm) name(got);
+          if (got.length && calm) {
             dock.classList.remove("pop");
             void dock.offsetWidth;
             dock.classList.add("pop");
@@ -890,6 +893,7 @@ function makePanel({ ctx, fx, me, taught }) {
   // Two sentences, each once: what fills the meter, and that it can be spent.
   function teach(ready) {
     if (me == null || trayOpen || aiming || fx.thrown) return;
+    if (view.totals?.[mine]?.earned > 0) taught.earn = true;
     if (!taught.earn && canBuy && view.power[mine] === 0) {
       taught.earn = true;
       say("Every baton earns power. Kubbs earn more.", 6);
