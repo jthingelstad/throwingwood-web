@@ -717,7 +717,14 @@ start (`race` in `variants.mjs`).
 
 A client that has only a link asks the api which mode it is (`GET
 pitch/<code>?variant=any`). A member already on when its account loses the mode is not put
-off; its next join is refused.
+off.
+
+- **A match begun is finished** (server 62). A player's join whose card is good but has not
+  the mode is taken while a match runs in which its account has a seat (the accounts as the
+  match started, below), and it is that seat's member. Once that match is over its next join
+  is refused `account` as anybody's, and a `start` that names a player whose card has not
+  the mode is answered `error variant` (`re: "start"`, its `id`, `why: "account"`,
+  `without`: their member ids) and starts nothing. To watch is no seat.
 
 - **The document says it.** The lobby document carries `variant` from its making, and a
   `set` or `start` that drops or changes it is refused `fixed`. Where the record names one of
