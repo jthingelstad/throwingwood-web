@@ -6,11 +6,12 @@
 -- King Race's description of itself to the race.
 import "core/modes"
 import "modes/speed/race"
+import "modes/speed/many"
 
 local race = tw.speedRace
 local rules = tw.rules
 
-local GAMES = { kingrace = true }
+local GAMES = { kingrace = true, many = true }
 local LEVELS = { beginner = true, club = true, pro = true }
 
 -- ---------- the lane's rules: Kubb with the turn taken out ----------
@@ -105,25 +106,36 @@ end
 
 -- The race itself: a match of King Race is made here (session.new and session.restore ask
 -- the game's `race`); a lane's own options (they name the lane) make a plain match.
-local KR_RACE = {
-	new = function(o)
-		local vo = o.variantOptions
-		if type(vo) == "table" and vo.lane ~= nil then return nil end
-		return race.new(KR, o)
-	end,
-	restore = function(d, control, opts) return race.restore(KR, d, control, opts) end,
-	rename = function(o, names) return race.renameOptions(o, names) end,
-}
+local function raceOf(game)
+	return {
+		new = function(o)
+			local vo = o.variantOptions
+			if type(vo) == "table" and vo.lane ~= nil then return nil end
+			return race.new(game, o)
+		end,
+		restore = function(d, control, opts) return race.restore(game, d, control, opts) end,
+		rename = function(o, names) return race.renameOptions(o, names) end,
+	}
+end
+local KR_RACE = raceOf(KR)
+
+-- (4.0.8) the second game: modes/speed/many.lua, on King Race's lane
+local MANY = tw.speedMany
+for _, k in ipairs { "progress", "open", "left", "standingIds", "downIds", "downList", "pace", "clockText",
+	"countdown", "closeWait", "knownGrace", "kubbs" } do
+	MANY[k] = KR[k]
+end
 
 -- ---------- the definition ----------
 
 local def = tw.modes.define {
 	id = "speed", name = "Speed Kubb", preview = true, rev = 1,
-	games = { { id = "kingrace", name = "King Race", play = "race", race = KR_RACE } },
+	games = { { id = "kingrace", name = "King Race", play = "race", race = KR_RACE },
+		{ id = "many", name = MANY.name, play = "race", race = raceOf(MANY) } },
 	-- one throw level for everybody, so a race is the same for both (Jamie, 12-21); the
 	-- computer keeps its three skills
 	throwLevels = { "standard" },
-	words = { kingrace = true, C = true, D = true, E = true, F = true, G = true, H = true },
+	words = { kingrace = true, many = true, C = true, D = true, E = true, F = true, G = true, H = true },
 	scenes = { { id = "speedway", name = "The Speedway", surfaces = { "grass" }, sets = { "classic" },
 		ground = { patch = 0 } } },
 	Game = Lane,
@@ -138,6 +150,13 @@ local def = tw.modes.define {
 			for _, L in ipairs(race.LETTERS) do if o.lane == L then ok = true end end
 			if not ok then error("newMatch: no lane " .. tostring(o.lane), 0) end
 			out.lane = o.lane
+			-- (4.0.8) a lane set up fresh plays its next round (modes/speed/many.lua)
+			if o.round ~= nil then
+				if math.tointeger(o.round) == nil or o.round < 1 or o.round > 999 then
+					error("newMatch: no round " .. tostring(o.round), 0)
+				end
+				out.round = math.tointeger(o.round)
+			end
 		end
 		if o.players ~= nil then
 			if type(o.players) ~= "table" or #o.players < 2 or #o.players > race.MAX_LANES then

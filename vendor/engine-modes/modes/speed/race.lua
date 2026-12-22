@@ -7,7 +7,12 @@
 --            variantOptions), progress(lane) -> kubbs down, open(lane) -> the goal is
 --            open, result(lane) -> nil | "finish" | "out", pace(level) -> { think, swing },
 --            view(race, v), title, lines(race), standingIds, downIds, downList, left,
---            cross?(race, lane, a, result) -> events, deliver?(race, lane, event) }
+--            cross?(race, lane, a, result) -> events, deliver?(race, lane, event),
+--            and (4.0.8) the hooks a game whose lanes send each other kubbs uses
+--            (modes/speed/many.lua): record?(race, lane, t, before, a) -> events (after the
+--            race's own record), stamp?(race, lane, a) (the race fields a throw carries),
+--            actProblem?(race, lane, a), initRec?(rec), recFields?, recProblem?(race, lane, rec),
+--            liveKey?(rec) -> two numbers (the order of lanes still in at the limit) }
 --
 -- Lanes commute: a lane action changes only its lane and the race's record of that lane,
 -- and the result is a function of those records, so every order of the same lane actions
@@ -28,6 +33,7 @@ race.MAX_LANES = #race.LETTERS
 race.PACE_PURPOSE = 7 -- mix(seed, 7, lane * 4096 + throws): the computer's time to aim and swing
 race.LANE_PURPOSE = 8 -- mix(seed, 8, lane): a lane's own seed
 race.ALLOWANCE = 2000 -- ms a lane action's t may be before its stamp's time since GO
+race.OLDER = "a throw older than its message"
 
 local function copy(v)
 	if type(v) ~= "table" then return v end
@@ -94,8 +100,11 @@ race.seatsOf = seatsOf
 
 -- A lane's own newMatch options: the race's, with its player alone on side A (the
 -- thrower), the next lane's player's name on B, its own seed and the lane named.
-local function laneOptions(game, opts, seats, i)
+local function laneOptions(game, opts, seats, i, rec)
 	local o = copy(opts)
+	-- (4.0.8) a game that sets a lane's pitch up fresh (a clear) plays it as the lane's next
+	-- round: its own seed and options; King Race's lanes have only round 0
+	local round = rec and rec.clears or 0
 	local p, q = seats[i], seats[i % #seats + 1]
 	o.mode = "match"
 	o.teams = {
@@ -106,15 +115,18 @@ local function laneOptions(game, opts, seats, i)
 	}
 	o.cpu = p.cpu and { "A" } or {}
 	o.first, o.togo, o.maxTurns = "A", nil, nil
-	o.seed = session.mix(opts.seed, race.LANE_PURPOSE, i)
-	o.variantOptions = game.laneVariant(opts.variantOptions, race.LETTERS[i])
+	o.seed = session.mix(opts.seed, race.LANE_PURPOSE, round > 0 and i + 64 * round or i)
+	o.variantOptions = game.laneVariant(opts.variantOptions, race.LETTERS[i], round)
 	o.modeName = nil
 	return o
 end
 
-local function newRec()
-	return { clock = -1, known = 0, batons = 0, down = 0, splits = {}, open = false }
+local function newRec(game)
+	local rec = { clock = -1, known = 0, batons = 0, down = 0, splits = {}, open = false }
+	if game and game.initRec then game.initRec(rec) end
+	return rec
 end
+race.laneOptions = laneOptions
 
 -- ---------- making one ----------
 
@@ -130,7 +142,7 @@ function race.new(game, o)
 	for i = 1, #seats do
 		local L = race.LETTERS[i]
 		r.race.lanes[i] = L
-		r.race.rec[L] = newRec()
+		r.race.rec[L] = newRec(game)
 		r.lanes[L] = session.new(laneOptions(game, opts, seats, i))
 	end
 	if game.cross then
@@ -169,7 +181,7 @@ end
 local laneState -- below
 local PHASES = { race = true, photo = true, over = true }
 local HOWS = { king = true, out = true, last = true, time = true, ["dead heat"] = true }
-local OUTS = { early = true, left = true }
+local OUTS = { early = true, left = true, cracked = true }
 local TOP = { v = true, engine = true, opts = true, throws = true, race = true, lanes = true }
 local RS = { id = "string", rev = "int", game = "string", lanes = "table", limit = "int", phase = "string",
 	rec = "table", decided = "int", leader = "string", winner = "string", how = "string", order = "table",
@@ -213,9 +225,19 @@ function race.shapeProblem(d, game)
 	for _, L in ipairs(rs.lanes) do
 		local rec = rs.rec[L]
 		if type(rec) ~= "table" then return "lane " .. L .. " has no record" end
+		local extra = game.recFields or {}
 		for k, v in pairs(rec) do
-			if not REC[k] then return "lane " .. L .. "'s record has an unknown field " .. tostring(k) end
-			if not typed(v, REC[k]) then return "lane " .. L .. "'s " .. k .. " is not a " .. REC[k] end
+			local want = REC[k] or extra[k]
+			if not want then return "lane " .. L .. "'s record has an unknown field " .. tostring(k) end
+			if not typed(v, want) then return "lane " .. L .. "'s " .. k .. " is not a " .. want end
+		end
+		for k in pairs(extra) do
+			if rec[k] == nil then return "lane " .. L .. "'s record has no " .. k end
+		end
+		if rec.out == "cracked" and not extra.cracks then return "lane " .. L .. "'s out" end
+		if game.recProblem then
+			local why = game.recProblem(rs, L, rec, isLane)
+			if why then return "lane " .. L .. ": " .. why end
 		end
 		for _, k in ipairs { "clock", "known", "batons", "down", "splits", "open" } do
 			if rec[k] == nil then return "lane " .. L .. "'s record has no " .. k end
@@ -276,7 +298,7 @@ function race.restore(game, d, control, opts)
 		bad("the race's options are not a race's")
 	end
 	for i, L in ipairs(rs.lanes) do
-		local want = session.matchOptions(laneOptions(game, r.opts, r.seats, i))
+		local want = session.matchOptions(laneOptions(game, r.opts, r.seats, i, rs.rec[L]))
 		if not alike(json.decode(json.encode(want)), json.decode(json.encode(r.lanes[L].opts))) then
 			bad("lane " .. L .. "'s options are not its seat's")
 		end
@@ -286,7 +308,10 @@ function race.restore(game, d, control, opts)
 	for _, L in ipairs(rs.lanes) do
 		local rec, s = rs.rec[L], r.lanes[L]
 		throws = throws + s.throws
-		if rec.batons ~= s.throws or rec.down ~= laneState(r, L).progress then bad("lane " .. L .. "'s record is not its lane's") end
+		-- (4.0.8) a lane set up fresh counts its throws from its round's start (`base`)
+		if rec.batons - (rec.base or 0) ~= s.throws or rec.down ~= laneState(r, L).progress then
+			bad("lane " .. L .. "'s record is not its lane's")
+		end
 		local res = game.result(s)
 		if (res == "finish") ~= (rec.finish ~= nil) then bad("lane " .. L .. "'s finish is not its lane's") end
 		if (res == "out") ~= (rec.out == "early") then bad("lane " .. L .. "'s early king is not its lane's") end
@@ -468,6 +493,10 @@ function Race:_order()
 		local rec = rs.rec[L]
 		if rec.finish then return 0, rec.finish, 0 end
 		if rec.out then return 2, -rec.outAt, 0 end
+		if self.game.liveKey then
+			local k2, k3 = self.game.liveKey(rec)
+			return 1, k2, k3
+		end
 		local at = rec.down > 0 and rec.splits[rec.down] or 0
 		return 1, -rec.down, at
 	end
@@ -495,6 +524,12 @@ function Race:_tie(o)
 	if a.finish then return b.finish == a.finish end
 	if a.out or b.out then return false end
 	if b.finish then return false end
+	-- (4.0.8) a game that ranks lanes still in by its own keys ties on them
+	if self.game.liveKey then
+		local a2, a3 = self.game.liveKey(a)
+		local b2, b3 = self.game.liveKey(b)
+		return a2 == b2 and a3 == b3
+	end
 	return a.down == b.down and (a.down == 0 or a.splits[a.down] == b.splits[b.down])
 end
 
@@ -536,6 +571,7 @@ function Race:_laneProblem(a)
 		if t < rec.known then return "too soon" end
 		if int(a.seq) ~= self.lanes[L].throws then return "out of step" end
 		if self.lanes[L].phase ~= "throw" then return "that lane is not throwing" end
+		if self.game.actProblem then return self.game.actProblem(self, L, a) end
 	end
 	return nil
 end
@@ -543,7 +579,7 @@ end
 -- The lane action without the race's fields: what the lane session takes.
 local function inner(a)
 	local o = copy(a)
-	o.lane, o.t = nil, nil
+	o.lane, o.t, o.to, o.got = nil, nil, nil, nil
 	return o
 end
 
@@ -561,6 +597,9 @@ function Race:_throw(L, a)
 	local r = self.lanes[L]:apply(inner(a))
 	if not r.ok then return r end
 	local ev = self:_record(L, t, before)
+	if self.game.record then
+		for _, e in ipairs(self.game.record(self, L, t, before, a)) do ev[#ev + 1] = e end
+	end
 	return { ok = true, recording = r.recording, events = ev }
 end
 
@@ -585,6 +624,21 @@ function Race:_deliver(L, t)
 	if L == self.mine then self.ts = self.lanes[L].ts end
 end
 
+-- (4.0.8) Lane L's session is `s` from now on (a game set its pitch up again): under this
+-- client's control as the old one was, and still showing the throw the old one just made
+-- (its playback and recording are a client's, never saved).
+function Race:_setLane(L, s)
+	self._cpu = nil
+	local old = self.lanes[L]
+	if old and old ~= s then
+		s.ts.last = old.ts.last
+		for k in pairs(LANE_FIELDS) do s[k] = old[k] end
+	end
+	self.lanes[L] = s
+	s:setControl({ sides = L == self.mine and { "A" } or {}, cpu = self.control.cpu and self:laneCpu(L) })
+	if L == self.mine then self.ts = s.ts end
+end
+
 -- A cross event that comes after its target lane acted past its time: the race is made
 -- again from its lanes' starts, every lane action played in order of time then lane, so
 -- every event is in place. The result is the one any order of the log gives.
@@ -601,7 +655,7 @@ function Race:_rebuildAll()
 	self._cpu = nil
 	for _, L in ipairs(rs.lanes) do
 		self.lanes[L] = session.restore(json.encode(rs.hist.base[L]), nil, nil)
-		rs.rec[L] = newRec()
+		rs.rec[L] = newRec(self.game)
 	end
 	self:setControl({ lanes = self.controlList, cpu = self.control.cpu })
 	self.rebuilding = true
@@ -705,12 +759,17 @@ function Race:cpuNext(L)
 	local c = self._cpu[L]
 	local rec0 = self.race.rec[L]
 	local rs = self.race
+	local a
 	if c and c.batons == rec0.batons and c.clock == rec0.clock and c.decided == rs.decided and c.phase == rs.phase then
-		return c.a and copy(c.a)
+		a = c.a
+	else
+		a = self:_cpuNext(L)
+		self._cpu[L] = { batons = rec0.batons, clock = rec0.clock, decided = rs.decided, phase = rs.phase, a = a }
 	end
-	local a = self:_cpuNext(L)
-	self._cpu[L] = { batons = rec0.batons, clock = rec0.clock, decided = rs.decided, phase = rs.phase, a = a }
-	return a and copy(a)
+	a = a and copy(a)
+	-- (4.0.8) the race fields a throw carries, from what this client knows now
+	if a and a.type == "throw" and self.game.stamp then self.game.stamp(self, L, a) end
+	return a
 end
 
 -- free: the seeded throw alone, whatever the other lanes have decided (for checking).
@@ -838,8 +897,12 @@ function Race:frame(inp)
 					-- a cross game: the throw goes through apply so its events are delivered first
 					error("frame: a game with cross events throws through apply")
 				end
+				if self.game.stamp then self.game.stamp(self, L, a) end
 				local function finish()
 					local ev = self:_record(L, a.t, before)
+					if self.game.record then
+						for _, e in ipairs(self.game.record(self, L, a.t, before, a)) do ev[#ev + 1] = e end
+					end
 					if self:_decide() then ev[#ev + 1] = { kind = "final", winner = self.race.winner } end
 					self.events = ev
 				end
@@ -924,6 +987,17 @@ function Race:raceView()
 			local nx = self:cpuNext(L)
 			v.lanes[L].nextAt = nx and nx.type == "throw" and nx.t or nil
 		end
+	end
+	-- (4.0.8) every person is done and computers are still racing: a client that throws for
+	-- the computer may play the rest at once (docs/CLIENTS.md "4.0.8": cpuPlay in slices)
+	if rs.phase ~= "over" then
+		local people, peopleIn, cpuIn = 0, 0, 0
+		for _, L in ipairs(rs.lanes) do
+			local cpu, d = self:laneCpu(L), done(rs.rec[L])
+			if not cpu then people = people + 1 end
+			if not d then if cpu then cpuIn = cpuIn + 1 else peopleIn = peopleIn + 1 end end
+		end
+		if people > 0 and peopleIn == 0 and cpuIn > 0 then v.computersOnly = true end
 	end
 	if self.game.view then self.game.view(self, v) end
 	v.id, v.rev, v.name = rs.id, rs.rev, tw.modes.get(rs.id).name
@@ -1014,9 +1088,16 @@ function Race:raceSender(a, from, ctx, hosts)
 end
 
 -- The live check: a computer lane's action must be exactly its own.
-function Race:raceCheck(a)
+-- `ending`: the check at the end (a replay), which may hold an action to more than a live
+-- peer can (4.0.8: Kubb 99's lower bound on `got`).
+function Race:raceCheck(a, ending)
 	if type(a) ~= "table" then return { ok = false, why = "not an action" } end
 	local L = a.lane
+	-- (4.0.8) a game's own check of what a throw says it knew (modes/speed/many.lua: `got`)
+	if L and self.lanes[L] and a.type == "throw" and self.game.checkProblem and not self:_laneProblem(a) then
+		local why = self.game.checkProblem(self, L, a, ending == true)
+		if why then return { ok = false, computer = self:laneCpu(L) or nil, why = why } end
+	end
 	if L and self.lanes[L] and self:laneCpu(L) and (a.type == "throw" or a.act == "mark") then
 		-- held to its own lane alone, so another lane's news never makes a sent computer
 		-- action wrong: a throw is the seeded one, a mark comes before the seeded throw
@@ -1024,8 +1105,12 @@ function Race:raceCheck(a)
 		-- ".0" of its whole floats (22.0 comes back as 22), and 22 == 22.0 exactly
 		local mine = self:_cpuNext(L, true)
 		if a.type == "throw" then
+			-- (4.0.8) `to` and `got` come from what the host knew; the race holds them to their
+			-- bounds (actProblem), the throw itself to the seed
+			local cmp = a
+			if self.game.stamp then cmp = copy(a); cmp.to, cmp.got = nil, nil end
 			local diff = mine == nil and "the computer has no throw now"
-				or tw.web.check.firstDiff(a, mine)
+				or tw.web.check.firstDiff(cmp, mine)
 			if diff then
 				return { ok = false, computer = true, why = "not the computer's own action: " .. tostring(diff) }
 			end
@@ -1050,7 +1135,7 @@ function race.stampProblem(a, ts, go)
 	local t = int(a.t)
 	if not t then return "no time" end
 	if type(ts) ~= "number" or type(go) ~= "number" then return nil end
-	if t < (ts - go) - race.ALLOWANCE then return "a throw older than its message" end
+	if t < (ts - go) - race.ALLOWANCE then return race.OLDER end
 	-- the host closes no sooner than its own clock says: a close from the future would cut
 	-- off a finish still on its way
 	if a.act == "close" and t > (ts - go) + race.ALLOWANCE then return "a close later than its message" end
@@ -1079,7 +1164,9 @@ function Race:facts(L)
 	end
 	return { result = result, won = rs.winner == L, place = place, lanes = #rs.lanes, finished = rec.finish ~= nil,
 		time = rec.time, batons = rec.batons, down = rec.down, earlyKing = rec.out == "early" or nil,
-		left = rec.out == "left" or nil, resigned = rec.out == "left", vsBot = vsBot, how = rs.how }
+		left = rec.out == "left" or nil, resigned = rec.out == "left", vsBot = vsBot, how = rs.how,
+		-- (4.0.8) the computer plays this lane, by the race's own seating (absent on a person's)
+		cpu = self:laneCpu(L) or nil }
 end
 
 -- The seats a finished race has facts for: every lane (modeFacts).
@@ -1093,11 +1180,16 @@ end
 -- Every logged action held to its stamp (race.stampProblem): log = [{ a, ts }], started =
 -- the start frame's stamp (GO is it plus the countdown). Returns why, at which entry, or
 -- nil and stamped = true when every action had its stamp and passed (a missing stamp is
--- never a pass).
-function Race:stampsProblem(log, started)
-	if type(started) ~= "number" then return nil, false end
+-- never a pass), and (4.0.8) how late each lane's actions were: late[L] = { most, over,
+-- last }, ms its stamp was after its t at worst, how many were over race.ALLOWANCE, and its
+-- last throw's (a person's lanes only; ms from the stamps, never below 0).
+-- `report`: lateness is reported, never a refusal (the check holds its own limits); without
+-- it a throw over the allowance is refused, as before.
+function Race:stampsProblem(log, started, report)
+	local late = {}
+	if type(started) ~= "number" then return nil, false, nil, late end
 	local go = started + self.game.countdown
-	local all = true
+	local all, over = true, false
 	for i, e in ipairs(type(log) == "table" and log or {}) do
 		local a = type(e) == "table" and e.a
 		if type(e.ts) ~= "number" then
@@ -1106,10 +1198,57 @@ function Race:stampsProblem(log, started)
 			-- a computer lane's t is drawn from the seed and checked exactly, not read off a
 			-- clock: a host back from a pause sends overdue ones late, rightly
 			local why = race.stampProblem(a, e.ts, go)
-			if why then return why, false, i end
+			local t = int(a.t)
+			if a.lane ~= nil and self.lanes[a.lane] and t then
+				local by = max(0, floor(e.ts - go - t))
+				local x = late[a.lane] or { most = 0, over = 0 }
+				late[a.lane] = x
+				if by > x.most then x.most = by end
+				if by > race.ALLOWANCE then x.over, over = x.over + 1, true end
+				if a.type == "throw" then x.last = by end
+			end
+			if why == race.OLDER then over = true end -- not proven, whatever it is (a close too)
+			if why and not (report and why == race.OLDER) then return why, false, i, late end
 		end
 	end
-	return nil, all
+	return nil, all and not over, nil, late
+end
+
+-- (4.0.8) Whether the same lane wins once each lane's finish is moved back by whatever its
+-- last throw was late beyond race.ALLOWANCE (late: stampsProblem's). A lane still racing
+-- when the race was decided could have finished in the time added, unless its clock had
+-- gone past the moved finish. True when nothing moves; nil while the race is not over.
+function Race:sameWinnerLate(late)
+	local rs = self.race
+	if rs.phase ~= "over" then return nil end
+	local function excess(L)
+		local x = late and late[L]
+		return x and x.last and max(0, x.last - race.ALLOWANCE) or 0
+	end
+	-- in microseconds, as finishes are ranked (a photo finish inside one ms holds); only a
+	-- finish moves (a lane out or still racing has none to move)
+	local F, moved, oldMin = {}, false, nil
+	for _, L in ipairs(rs.lanes) do
+		local rec = rs.rec[L]
+		if rec.finish then
+			F[L] = rec.finish + excess(L) * 1000
+			if excess(L) > 0 then moved = true end
+			if not oldMin or rec.finish < oldMin then oldMin = rec.finish end
+		end
+	end
+	if not moved then return true end
+	local newMin
+	for _, x in pairs(F) do if not newMin or x < newMin then newMin = x end end
+	-- the lanes in front, before and after: the winner, or the lanes of a dead heat
+	for _, L in ipairs(rs.lanes) do
+		local rec = rs.rec[L]
+		local wasFirst = rs.winner == L or (rs.winner == nil and rec.finish ~= nil and rec.finish == oldMin)
+		local isFirst = F[L] ~= nil and F[L] == newMin
+		if wasFirst ~= isFirst then return false end
+		-- a lane still racing when it was decided could have finished in the time added
+		if not rec.finish and not rec.out and rec.clock * 1000 < newMin then return false end
+	end
+	return true
 end
 
 tw.speedRace = race

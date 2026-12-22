@@ -18,9 +18,10 @@ local botnames = {}
 botnames.LEVELS = { "beginner", "club", "pro" }
 botnames.WORDS = { beginner = "Beginner", club = "Club", pro = "Pro" }
 botnames.WORD = "Bot"
--- The highest number: a side's most players (pitch/lobby TEAM_MAX, which tests hold equal).
--- The first bot of a level on a side has no number; the second is 2.
-botnames.MAX = 6
+-- The highest number: a race's most computers (4.0.8: eight lanes, one a person's, so 7;
+-- modes/speed/race MAX_LANES - 1, which tests hold equal), more than a side's most players
+-- (pitch/lobby TEAM_MAX, 6). The first bot of a level has no number; the second is 2.
+botnames.MAX = 7
 
 local LEVEL_OF = {}
 for level, word in pairs(botnames.WORDS) do LEVEL_OF[word] = level end
