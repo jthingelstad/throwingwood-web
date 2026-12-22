@@ -119,6 +119,10 @@ class FakeElement extends FakeNode {
           .join(" ");
       },
       contains: (c) => el.className.split(" ").includes(c),
+      toggle(c, on = !this.contains(c)) {
+        this[on ? "add" : "remove"](c);
+        return on;
+      },
     };
     this.className = "";
     this.offsetWidth = 0;
@@ -190,6 +194,8 @@ export function fakeDom() {
   const doc = {
     body,
     activeElement: body,
+    addEventListener() {},
+    removeEventListener() {},
     createElement: (tag) => new FakeElement(tag),
     createElementNS: (_ns, tag) => new FakeElement(tag),
     createTextNode: (text) => new FakeText(String(text)),
