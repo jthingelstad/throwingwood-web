@@ -39,7 +39,9 @@ const NETWORK_ONLY = new Set([
 
 // The cached page a navigation falls back to, or null (not one of the game's pages).
 function shellFor(path) {
-  if (PITCH.test(path) || path === "/pitch/") return "/pitch/";
+  // "/p/" with no code: a link that lets the page pick one (Your games' Backyard)
+  if (PITCH.test(path) || path === "/p/" || path === "/pitch/")
+    return "/pitch/";
   if (path === BUILD.launcher || (path === "/play/" && BUILD.launcher === "/"))
     return BUILD.launcher;
   return BUILD.pages.includes(path) ? path : null;

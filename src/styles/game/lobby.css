@@ -114,6 +114,7 @@
 }
 .link-text {
   min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--jt-font-mono);
   font-size: 14px;
   user-select: text;
