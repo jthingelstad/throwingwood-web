@@ -367,13 +367,19 @@
   inset: 0;
   pointer-events: none;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start; /* (with the card's own margin: at the foot, or scrolled) */
   justify-content: center;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.sp-end::-webkit-scrollbar {
+  display: none;
 }
 .sp-end:empty {
   display: none;
 }
 .sp-end-in {
+  margin-top: auto;
   pointer-events: auto;
   width: 100%;
   max-width: 560px;
@@ -390,6 +396,17 @@
     rgba(22, 19, 15, 0)
   );
   animation: sp-in 0.25s ease-out;
+}
+/* a card that nearly fills the screen: the shade over all of it (end-shade.js) */
+.sp-end.sp-full {
+  background: linear-gradient(
+    to top,
+    rgba(22, 19, 15, 0.84) 0,
+    rgba(22, 19, 15, 0.74) 100%
+  );
+}
+.sp-full .sp-end-in {
+  background: none;
 }
 .sp-end-title {
   font-size: clamp(34px, 12vw, 46px);

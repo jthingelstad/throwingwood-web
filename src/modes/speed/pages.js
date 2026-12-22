@@ -2,6 +2,7 @@
 // and the rules on one screen.
 import { h } from "../../ui/dom.js";
 import { laneName } from "./race.js";
+import { endShade } from "./end-shade.js";
 import { keyNamed } from "../../game/inputs.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
@@ -62,6 +63,7 @@ function headline(need, view, side, nameOf) {
 
 export function end(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
+  const unshade = endShade(root);
   ctx.root.append(root);
   let shown = null;
   return {
@@ -226,6 +228,7 @@ export function end(ctx) {
       root.querySelector(".sp-rematch")?.focus({ preventScroll: true });
     },
     destroy() {
+      unshade();
       root.remove();
     },
   };

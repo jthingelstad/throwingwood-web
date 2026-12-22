@@ -385,7 +385,12 @@
   display: none;
 }
 .mode-paid .end-badges-head {
+  gap: 10px;
   margin: 0;
+}
+/* (a mode's card is as wide as its words, and few badges stand in the middle of it) */
+.mode-paid .end-badge-row {
+  justify-content: safe center;
 }
 .end-badges {
   display: flex;
