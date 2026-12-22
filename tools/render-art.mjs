@@ -35,6 +35,7 @@ import { setSpriteMaker } from "../src/render/glow.js";
 import { SIZES as PIECE_SIZES } from "../src/render/world.js";
 import { servedList, stepsOf } from "../src/badges/served.js";
 import { badgesOver } from "./badges-list.mjs";
+import { pictureOf, readPictures } from "./art-pictures.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const ART_DIR = path.join(root, "public", "art");
@@ -157,7 +158,7 @@ async function sceneGround(E, id, cache) {
 
 // Everything drawn, in the order the manifest lists it: { group, id, scene, pieces,
 // camera, ring, meta }.
-export function pictures(data, E, over = badgesOver()) {
+export function pictures(data, E, over = badgesOver(), made = new Map()) {
   const sceneIds = E.scenes.map((s) => s.id);
   const out = [];
   for (const a of data.avatars) {
@@ -222,6 +223,7 @@ export function pictures(data, E, over = badgesOver()) {
         scene,
         shot: typeof shot === "string" ? data.shots[shot] : shot,
         ring: data.rings[level],
+        picture: pictureOf(made, b.id, level),
         meta: {
           badge: b.id,
           family: b.family,
@@ -242,9 +244,21 @@ const CX = 200,
   R = 200;
 
 // Draw one picture on ctx (a canvas, or the recorder) at S px square: the scene's
-// ground and pieces clipped to a circle, then its ring (the ring's tone, and a thin ink
-// edge outside it).
+// ground and pieces, or the picture made for it (tools/art-pictures.mjs), clipped to a
+// circle, then its ring (the ring's tone, and a thin ink edge outside it).
 export async function drawPicture(ctx, S, pic, E, cache, stages) {
+  if (pic.picture) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(S / 2, S / 2, (S / 2) * (1 - pic.ring.width), 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(pic.picture.image, 0, 0, S, S);
+    ctx.restore();
+    return drawRing(ctx, S, pic.ring);
+  }
   const g = await sceneGround(E, pic.scene, cache);
   const posed = pic.shot.pieces.map(poseItem);
   const items = posed.map((p) => p.item);
@@ -292,24 +306,33 @@ export async function drawPicture(ctx, S, pic, E, cache, stages) {
     0,
   );
   ctx.restore();
-  // the ring, and the ink edge outside it
-  const edge = pic.ring.edge * R;
+  drawRing(ctx, S, pic.ring);
+}
+
+// The ring, and the ink edge outside it.
+function drawRing(ctx, S, ring) {
+  const k = S / (2 * R);
+  const fx = (x) => k * x,
+    fy = (y) => k * (y - CY + R);
+  const ringW = ring.width * R;
+  const inner = R - ringW;
+  const edge = ring.edge * R;
   ctx.save();
   ctx.beginPath();
   ctx.arc(fx(CX), fy(CY), k * (inner + ringW / 2), 0, Math.PI * 2);
   ctx.lineWidth = k * ringW;
-  ctx.strokeStyle = pic.ring.tone;
+  ctx.strokeStyle = ring.tone;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(fx(CX), fy(CY), k * (R - edge / 2), 0, Math.PI * 2);
   ctx.lineWidth = Math.max(1, k * edge);
-  ctx.strokeStyle = pic.ring.ink;
+  ctx.strokeStyle = ring.ink;
   ctx.stroke();
-  if (pic.ring.innerEdge) {
+  if (ring.innerEdge) {
     ctx.beginPath();
     ctx.arc(fx(CX), fy(CY), k * inner, 0, Math.PI * 2);
-    ctx.lineWidth = Math.max(1, k * pic.ring.innerEdge * R);
-    ctx.strokeStyle = pic.ring.ink;
+    ctx.lineWidth = Math.max(1, k * ring.innerEdge * R);
+    ctx.strokeStyle = ring.ink;
     ctx.stroke();
   }
   ctx.restore();
@@ -434,7 +457,7 @@ const listText = (manifest) =>
 export async function renderAll({ write = true } = {}) {
   const data = JSON.parse(fs.readFileSync(DATA, "utf8"));
   const E = await openEngine();
-  const pics = pictures(data, E);
+  const pics = pictures(data, E, badgesOver(), await readPictures());
   const cache = new Map();
   setSpriteMaker((w, h) => createCanvas(w, h));
   const manifest = {
@@ -501,7 +524,7 @@ export async function checkArt() {
     problems.push(
       `the art was drawn on engine ${manifest.engine}, the newest carried is ${E.version}`,
     );
-  const pics = pictures(data, E);
+  const pics = pictures(data, E, badgesOver(), await readPictures());
   const listed = new Map(
     [...manifest.avatars, ...(manifest.bots ?? []), ...manifest.badges].map(
       (e) => [e.id, e],
@@ -557,7 +580,7 @@ export async function checkArt() {
 export async function contactSheet(out) {
   const data = JSON.parse(fs.readFileSync(DATA, "utf8"));
   const E = await openEngine();
-  const pics = pictures(data, E);
+  const pics = pictures(data, E, badgesOver(), await readPictures());
   const cache = new Map();
   setSpriteMaker((w, h) => createCanvas(w, h));
   const cols = 9;
