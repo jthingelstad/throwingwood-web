@@ -97,11 +97,12 @@ export default {
   },
   how,
   // the second game at Home: out is done, and the end shows at once with the place, which
-  // is final; the computers' lanes run to the end behind it (mode-host.js doneEarly)
-  // (the engine's `computersOnly`, 4.0.8; your lane out where it says nothing)
+  // is final; the computers' lanes run to the end behind it (mode-host.js doneEarly).
+  // The second game only: King Race's photo finish says computersOnly too, and its end
+  // waits for the result.
   doneEarly: (view) =>
-    view?.computersOnly === true ||
-    (!!view?.many && !!view.lanes?.[view.lane]?.out),
+    !!view?.many &&
+    (view.computersOnly === true || !!view.lanes?.[view.lane]?.out),
   // the games a Home start offers, King Race first (solo.js); their names are the engine's
   games: ["kingrace", "many"],
   // each game in a line, under its name on that card

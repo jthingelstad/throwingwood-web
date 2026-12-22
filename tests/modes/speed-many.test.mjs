@@ -202,6 +202,15 @@ test("out is done at Home in the second game, never in King Race", () => {
   );
   assert.equal(done({ many: {}, lane: "A", lanes: { A: {} } }), false);
   assert.equal(done({ lane: "A", lanes: { A: { out: "early" } } }), false);
+  // King Race's photo finish: only computers racing, and its end waits for the result
+  assert.equal(
+    done({ computersOnly: true, lane: "A", lanes: { A: { done: true } } }),
+    false,
+  );
+  assert.equal(
+    done({ many: {}, computersOnly: true, lane: "A", lanes: { A: {} } }),
+    true,
+  );
 });
 
 test("the end as you go out: your place is final", () => {
