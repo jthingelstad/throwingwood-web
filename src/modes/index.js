@@ -13,7 +13,7 @@ const MODES = {
 // deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so
 // nobody is offered one and a link to one says it is not on the site yet. A local build
 // opens them. Opening a mode is taking its id out of here.
-export const NOT_OPEN = ["speed"];
+export const NOT_OPEN = [];
 
 const loaded = new Map();
 
