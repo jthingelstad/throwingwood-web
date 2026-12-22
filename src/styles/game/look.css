@@ -1631,6 +1631,17 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   gap: 10px;
   padding: 8px 14px;
 }
+.lk-set-guest .you-face {
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+}
+.lk-set-guest .you-face .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
 .lk-set-guest-name {
   flex: 1;
   min-width: 0;

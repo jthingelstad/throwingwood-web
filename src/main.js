@@ -1226,7 +1226,12 @@ async function bootHome() {
   // browser's. A class, not :target, shows it, so the list is still there to slide
   // from when the browser's back has already changed the address.
   const gamesEl = document.querySelector("[data-your-games]");
-  const gamesOpen = (on) => gamesEl?.classList.toggle("games-open", on);
+  // The page it covers is out of the keyboard's and a screen reader's reach meanwhile.
+  const gamesOpen = (on) => {
+    gamesEl?.classList.toggle("games-open", on);
+    for (const el of gamesEl?.parentElement?.children ?? [])
+      if (el !== gamesEl) el.inert = on;
+  };
   let gamesFromList = false;
   gamesOpen(location.hash === "#games");
   addEventListener("hashchange", () => {
