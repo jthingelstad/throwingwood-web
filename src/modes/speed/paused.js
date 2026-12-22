@@ -38,6 +38,10 @@ export function pausedCard(ctx, root) {
   root.append(paused);
   return {
     show,
+    // each frame: the race let go some other way (it ended) takes the card with it
+    tick() {
+      if (!paused.hidden && !ctx.paused?.()) show(false);
+    },
     destroy() {
       document.removeEventListener("visibilitychange", onVisible);
     },

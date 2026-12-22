@@ -282,6 +282,7 @@ export function makeManyHud(ctx, race) {
 
   let cleared = 0;
   function tick() {
+    pause.tick();
     if (!race.view) return;
     // your own throw's outcome, told once its wood has done it
     if (race.seen() !== shown) paint();

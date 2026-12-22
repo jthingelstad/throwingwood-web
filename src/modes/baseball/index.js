@@ -39,6 +39,7 @@ export default {
   },
   // a game kept from before Andy Terveer's rules came in cannot go on (src/modes/solo.js)
   changed: {
+    rev: 2,
     title: "New rules, new game",
     text: "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
   },

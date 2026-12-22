@@ -323,6 +323,8 @@ export class ModeHost {
     if (this.ended) return;
     this.ended = true;
     this.endEarly = early;
+    // a race held while the page was away, and ended by the throw then in the air
+    this.game.raceResume?.();
     // the rest of the match runs out behind the end, fast (Game.raceRush)
     if (early) this.game.raceRush?.();
     this.parts.end ??= this.mod.end?.(this.context("end"));

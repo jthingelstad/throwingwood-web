@@ -4,7 +4,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fakeDom } from "../ui/fake-dom.mjs";
 import { Game } from "../../src/game/game.js";
-import { revOf, soloMatch, startModeSolo } from "../../src/modes/solo.js";
+import {
+  SOLO_WORDS,
+  revOf,
+  soloMatch,
+  startModeSolo,
+} from "../../src/modes/solo.js";
 
 fakeDom();
 
@@ -188,20 +193,37 @@ test("a game kept under older rules is refused in the mode's own words", async (
     const mod = {
       id: "one",
       name: "One",
-      changed: { title: "New rules, new game", text: "Six innings now." },
+      changed: {
+        rev: 2,
+        title: "New rules, new game",
+        text: "Six innings now.",
+      },
     };
-    await startModeSolo({
-      game,
-      cards: { close() {}, tick() {}, notice: (n) => said.push(n) },
-      mod,
-      you: () => ({ name: "Mighty Maple" }),
-      home() {},
-      games() {},
-    });
+    const open = () =>
+      startModeSolo({
+        game,
+        cards: { close() {}, tick() {}, notice: (n) => said.push(n) },
+        mod,
+        you: () => ({ name: "Mighty Maple" }),
+        home() {},
+        games() {},
+      });
+    await open();
     assert.equal(said.length, 1);
     assert.equal(said[0].test, "mode-changed");
     assert.equal(said[0].title, "New rules, new game");
     assert.equal(said[0].text, "Six innings now.");
+    // rules that moved again since, or another engine: not that change, so not those words
+    game.engine.call = () => ({ modes: [{ id: "one", rev: 3 }] });
+    await open();
+    game.engine.call = () => ({ modes: [{ id: "one", rev: 1 }] });
+    game.engine.version = "4.1.0";
+    await open();
+    assert.deepEqual(
+      said.slice(1).map((n) => [n.test, n.title]),
+      Array(2).fill(["mode-changed", SOLO_WORDS.changed]),
+    );
+    assert.match(said[1].text, /^One has changed since you started it/);
   } finally {
     globalThis.localStorage = was;
   }
@@ -264,5 +286,110 @@ test("a mode with options is set up on a card before its game, open on the last 
     assert.deepEqual((await six.done).at.started, [undefined]);
   } finally {
     globalThis.localStorage = was;
+  }
+});
+
+// The mode's one kept game, and a page opened on it. `locks` stands in for the browser's.
+async function openedOn({ held = () => [], broken = false }) {
+  const kept = new Map();
+  const was = [globalThis.localStorage, globalThis.navigator];
+  const save = {
+    id: "m1",
+    variant: "one",
+    engine: "4.0",
+    rev: 1,
+    start: "{}",
+    snap: "{}",
+    actions: ["a"],
+    hashes: ["h"],
+  };
+  kept.set("kubb:mode:one:game", JSON.stringify(save));
+  globalThis.localStorage = {
+    getItem: (k) => kept.get(k) ?? null,
+    setItem: (k, v) => kept.set(k, String(v)),
+    removeItem: (k) => kept.delete(k),
+  };
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: {
+      locks: {
+        query: async () => ({ held: held() }),
+        request: (name, o, fn) => Promise.resolve(fn({ name })),
+      },
+    },
+  });
+  const said = [];
+  const begun = [];
+  const game = {
+    engine: {
+      version: "4.0.9",
+      call: (what) =>
+        what === "modes" ? { modes: [{ id: "one", rev: 1 }] } : {},
+      need: () => ({ kind: "throw" }),
+    },
+    newPractice() {},
+    newMatch: () => begun.push(1),
+    resumeMatch() {
+      if (broken) throw new Error("unreadable");
+      begun.push("resumed");
+    },
+    useMode() {},
+  };
+  await startModeSolo({
+    game,
+    cards: { close() {}, tick() {}, notice: (n) => said.push(n) },
+    mod: { id: "one", name: "One", end: () => ({}) },
+    you: () => ({ name: "Mighty Maple" }),
+    home() {},
+    games() {},
+  });
+  const press = async (label) => {
+    await said
+      .at(-1)
+      .actions.find(([l]) => l === label)[1]();
+    await new Promise((r) => setTimeout(r));
+  };
+  return {
+    said,
+    begun,
+    press,
+    slot: () => JSON.parse(kept.get("kubb:mode:one:game") ?? "null"),
+    done() {
+      globalThis.localStorage = was[0];
+      Object.defineProperty(globalThis, "navigator", {
+        configurable: true,
+        value: was[1],
+      });
+    },
+  };
+}
+
+test("a game open in another tab is left to it, and picked up here once that tab closes", async () => {
+  let held = [{ name: "kubb:solo:m1" }];
+  const p = await openedOn({ held: () => held });
+  try {
+    assert.equal(p.said.at(-1).test, "mode-elsewhere");
+    assert.deepEqual(p.begun, [], "no new game takes its place");
+    assert.equal(p.slot().id, "m1");
+    await p.press("TRY AGAIN");
+    assert.equal(p.said.at(-1).test, "mode-elsewhere", "still there");
+    held = [];
+    await p.press("TRY AGAIN");
+    assert.equal(p.said.at(-1).test, "mode-resume");
+  } finally {
+    p.done();
+  }
+});
+
+test("a kept game that cannot be read is said to be lost before a new one begins", async () => {
+  const p = await openedOn({ broken: true });
+  try {
+    await p.press("RESUME");
+    assert.equal(p.said.at(-1).test, "mode-unread");
+    assert.equal(p.said.at(-1).text, SOLO_WORDS.unreadText);
+    assert.deepEqual(p.begun, []);
+    assert.equal(p.slot(), null);
+  } finally {
+    p.done();
   }
 });

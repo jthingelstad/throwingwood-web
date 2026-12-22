@@ -109,6 +109,7 @@ export function makeHud(ctx, race) {
 
   // The clock and the lights, every frame: the only things here that move by themselves.
   function tick() {
+    pause.tick();
     const v = race.view;
     if (!v) return;
     const t = race.now();
