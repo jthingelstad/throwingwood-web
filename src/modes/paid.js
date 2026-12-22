@@ -133,11 +133,14 @@ function coinOf({ id, level }) {
 }
 
 // The line of a pitch's game, hidden until the game is known to have paid (or that the
-// rules changed under it).
+// rules changed under it). Its `row` is a promise of the api's row, or null when none came: a
+// mode's end card may have more to learn from it.
 export function paidLine(api, game, opts = {}) {
   const line = parts(true);
   const live = () => line.el.isConnected;
-  paidFor(api, game, { live, ...opts }).then((mine) => {
+  const row = paidFor(api, game, { live, ...opts });
+  line.el.row = row;
+  row.then((mine) => {
     if (!live() || !mine) return;
     if (mine.old) return line.say(PAID_WORDS.old);
     if (mine.chips > 0) line.paid(mine.chips);

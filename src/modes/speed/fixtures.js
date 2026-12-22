@@ -311,6 +311,29 @@ export default {
         { phase: "over", winner: "H", decided: 204000 },
       ),
     },
+    {
+      // three people, and the last two out on the same moment: the finish is checked
+      label: "Second game: the last two together",
+      need: { kind: "over", winner: "A", how: "last" },
+      view: eight(
+        204000,
+        { out: "cracked", outAt: 203600, place: 1, cracks: 3, sent: 38 },
+        Object.fromEntries(
+          ["H", "B", "C", "D", "E", "F", "G"].map((L, i) => [
+            L,
+            {
+              ...theirs[L],
+              cpu: i > 1,
+              out: "cracked",
+              outAt: 203100 - i * 9000,
+              place: i + 2,
+              cracks: 3,
+            },
+          ]),
+        ),
+        { phase: "over", winner: "A", decided: 203600 },
+      ),
+    },
   ],
   act: () => ({ ok: false, why: "a race has no mode actions yet" }),
 };
