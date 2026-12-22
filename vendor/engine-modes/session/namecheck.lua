@@ -562,9 +562,55 @@ local function checkSnapshot(rep, d, from)
 	if type(d) == "table" and d.v == session.snapshotVersion and type(d.race) == "table" and type(d.lanes) == "table" then
 		local prefix, pids = (from == "" and "" or (from .. ".")), {}
 		local laneNames = {}
-		for _, L in ipairs(list(d.race.lanes)) do
-			for id in pairs(checkSnapshot(rep, list(d.lanes)[L], prefix .. "lanes." .. tostring(L))) do pids[id] = true end
-			local lo = list(list(list(d.lanes)[L]).opts)
+		local letters = list(d.race.lanes)
+		-- (4.0.4) a lane's side B is the next lane's racer, there only so the lane has a rival:
+		-- nothing in the lane says whether that racer is a computer, so its names are judged as
+		-- the next lane judges its own side A (a computer's bot name passes only for a computer),
+		-- and held to be exactly those names
+		local function sideNames(lane, side)
+			local o, g = list(list(lane).opts), list(list(list(lane).save).game)
+			local function of(t)
+				local ps = {}
+				for i, p in ipairs(list(list(t).players)) do ps[i] = list(p).name end
+				return { team = list(t).name, players = ps }
+			end
+			return of(list(list(o.teams)[side])), of(list(list(g.teams)[side]))
+		end
+		for i, L in ipairs(letters) do
+			local lane = list(list(d.lanes)[L])
+			local nextLane = list(list(d.lanes)[letters[i % #letters + 1]])
+			local judged = lane
+			local nextCpu = computersOf(list(nextLane.opts)).A
+			if nextCpu.whole or nextCpu.seats[1] then
+				judged = json.decode(json.encode(lane))
+				judged.opts.cpu = computersOf(lane.opts).A.whole and { "A", "B" } or { "B" }
+				-- the sheet's mode follows who the computer plays: the copy's from the copy, the
+				-- lane's own held here to the lane's own options
+				local lo = list(lane.opts)
+				local want = lo.mode
+				if want == nil then want = session.modeOf(lo) end
+				local where = prefix .. "lanes." .. tostring(L) .. "."
+				if list(lane.save).mode ~= want then
+					mismatch(rep, where .. "save.mode", where .. "opts.mode", list(lane.save).mode, want)
+				end
+				if judged.opts.mode == nil and type(judged.save) == "table" then
+					judged.save.mode = session.modeOf(judged.opts)
+				end
+			end
+			for id in pairs(checkSnapshot(rep, judged, prefix .. "lanes." .. tostring(L))) do pids[id] = true end
+			local wantO, wantG = sideNames(nextLane, "A")
+			local gotO, gotG = sideNames(lane, "B")
+			for _, pair in ipairs { { gotO, wantO, "opts.teams.B" }, { gotG, wantG, "save.game.teams.B" } } do
+				local got, want, where = pair[1], pair[2], prefix .. "lanes." .. tostring(L) .. "." .. pair[3]
+				if got.team ~= want.team then refuse(rep, where .. ".name", got.team, "name", "not the next racer's name") end
+				if #got.players ~= #want.players then refuse(rep, where .. ".players", nil, "name", "not the next racer's players") end
+				for j, n in ipairs(got.players) do
+					if n ~= want.players[j] then
+						refuse(rep, where .. ".players[" .. (j - 1) .. "].name", n, "name", "not the next racer's name")
+					end
+				end
+			end
+			local lo = list(lane.opts)
 			local A = list(list(lo.teams).A)
 			laneNames[tostring(A.name)] = true
 			for _, p in ipairs(list(A.players)) do laneNames[tostring(list(p).name)] = true end

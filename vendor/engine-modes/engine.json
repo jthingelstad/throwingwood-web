@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "4.0.3",
+  "version": "4.0.4",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -43,7 +43,7 @@
     "core/lineup.lua": "c7c96c0c228d0e584a05dfa72508f998d8492a83af3770ca5db4cab178d11a48",
     "core/match.lua": "a2d5cbf792c5f4ac55c07cb1ee96842313601cb7a12cd97e51127625c67d0f46",
     "core/matchopts.lua": "0504132906662fdea98648415f88e3d845ae2f2849c555ff1c03f90863271be1",
-    "core/modes.lua": "abf1451502aa66dafaca4bc20fe27776f834734bebf17d289c54576e4335b607",
+    "core/modes.lua": "687e461ee34a09b8ab11e0d257ce562c1b60ebd6be69acde26b1ab26bea40abf",
     "core/namegen.lua": "797f0d6a861416a626748a90cb86149a8267ac0274e22e580d1a9f848318c344",
     "core/names.lua": "faec8d960119704c95bd9a72f6462bc2b62daa30e19ff9cedc657a80e452848d",
     "core/namewords.lua": "f205f5e853390c71e076a9937ff82473a92e6b2ffa4c69c9735ff6dffde2177c",
@@ -87,8 +87,8 @@
     "modes/power/game.lua": "558eb5525ba61c703e330035d178f3009361f0ec14444558e36371e68f50f63a",
     "modes/power/mode.lua": "990bb745bf2360e785baf9f5c3e24432776e13377542fac1404748df8f1543c4",
     "modes/power/numbers.lua": "47997eb97fd8b78a26b557295675b5fca2b088f20272d54ca238cba3e084eb95",
-    "modes/speed/mode.lua": "038c5e648bd4fbe3c53593878becedc97ffea80da37ac74fcb51fcfc701ef971",
-    "modes/speed/race.lua": "3b9184a36df0b01d7e9c8e34e2dea51b4b56650b0e57a6b13f06417fb02ae8c4",
+    "modes/speed/mode.lua": "f001ef043c05f9513e02f0a3e466db7a1d71fcc2f2c860e6e2bc846806a24c4e",
+    "modes/speed/race.lua": "ca1107889f5e3323a7fc9a9cf58d3930c1ea32de972ecac60a80f65d522d11dc",
     "pitch/api.lua": "1a87153abc6d552c834b4dd4b51e7d587f070f8fcd3311b4f7a32c65626c6070",
     "pitch/engines.lua": "752a5406beff7836096857c664501c4cb21df82f990c72514cb45e8364b9aa27",
     "pitch/js.lua": "4861032d59086e78c13d3a3e0628d28b0d147758d780bd659d25cf49d3e7d325",
@@ -103,14 +103,14 @@
     "session/fnv.lua": "5767b06c34abce99f6fdf2aed47f9240ac55ff1fa1e90d9f7841dfeba2cba473",
     "session/json.lua": "8ffc45f74e880e9b5f0e963b773104985c62f22b0841bba105f41c0b44bd7904",
     "session/look.lua": "aba472941a209ef12dad38ac08ee8389131329d02dbfd6adedfbeb27bf5e4541",
-    "session/namecheck.lua": "f7928ec994b5b9d6e3cb8ff477485e35c00b647ddc6dcb65ac4643822231ac92",
+    "session/namecheck.lua": "0a0ba39bf803d5220041a71b8f9e9dce8a7fb29596eb607d327fcf515aeb6553",
     "session/names.lua": "867c656a65e04642bc25af6196f419139f63e1b9a5d45a8a7a2cb2c008a07db3",
     "session/neighbours.lua": "a42170e0c1897159c2cf8903aec934393fdba7dcb44be320b969a279cdbfd8b4",
     "session/projection.lua": "398cd082d9bf779f6c840a5b55ebc50d76c53ab18d8a130ffbb9d2b71de0ef57",
     "session/record.lua": "550a23b2727d771704fc8aa48dfd57050f843992d3fc3aee6a271975c37db7f6",
     "session/recording.lua": "7c3042eb2ff585731b53d22618576c64ac4c263231d856f3f3538fd1e8cf520a",
     "session/replay.lua": "541f84d59c41495c7173fc0cb7f5ead124a1faac01386ed660877c0d0285ca28",
-    "session/session.lua": "ba5ff2bb236f11aa13bb7f2b19c5addc72648e1c44621729b743980f07311049",
+    "session/session.lua": "ffecd973829d744162dee75dd73e9174f3741b647f0b11b280f8e57b73406641",
     "session/sha256.lua": "ae2c23ba7dd0897b138799f9c81a2798a94487723ec71be7c0c79e751568c2cf",
     "session/shape.lua": "f2e852debe82ffcfed170a725ea2f9aad1249c1878bd968b167f1f93c805e2ae",
     "session/slice.lua": "0ae934a4b1ed47084522e1eec9d83434f2283cb9947993ac92199bc28d2e3f8f",
@@ -126,10 +126,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "8a0706aade281b7f19646864c1049fd78f2074301e1bacde49570c24e8f5b941"
+    "version.lua": "7f92068fc6fe195134b051847981c960db2ed9b59d80e9ca4a5127f8bb4b5505"
   },
   "bundle": {
-    "sha256": "c8fd883645cdf79514cd136f0c25fa4fcbd6196f32e9d83d375e3b50cdc4497f"
+    "sha256": "a219576f9d4ea35fb5cb40a653ba56406fcdf89880ea114fba653ca4eaf3d560"
   },
   "calls": [
     {

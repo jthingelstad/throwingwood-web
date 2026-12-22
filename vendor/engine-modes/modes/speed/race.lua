@@ -36,6 +36,16 @@ local function copy(v)
 	return o
 end
 local function int(v) return type(v) == "number" and tointeger(v) or nil end
+
+-- Two plain values alike, as numbers compare (22.0 is 22): JSON from JavaScript writes a whole
+-- float as an integer, so a value that went through a browser never matches Lua's text.
+local function alike(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+	for k, v in pairs(a) do if not alike(v, b[k]) then return false end end
+	for k in pairs(b) do if a[k] == nil then return false end end
+	return true
+end
+race.alike = alike
 local function roundMs(sec) return floor(sec * 1000 + 0.5) end
 
 local Race = {}
@@ -136,6 +146,23 @@ function race.new(game, o)
 	return r
 end
 
+-- A race's start options with its racers renamed, when the race lists them itself
+-- (variantOptions.players): names by lane, { C = "<name>" } (or { name } / { players = { n } }).
+-- nil for a race made from the two sides, which renames as a match does.
+function race.renameOptions(o, names)
+	local vo = o.variantOptions
+	if type(vo) ~= "table" or type(vo.players) ~= "table" or #vo.players == 0 then return nil end
+	for k, n in pairs(names) do
+		local idx
+		for i, L in ipairs(race.LETTERS) do if L == k then idx = i end end
+		assert(idx and vo.players[idx], "renameStart: no racer in lane " .. tostring(k))
+		if type(n) == "table" then n = n.name or (type(n.players) == "table" and n.players[1]) end
+		assert(type(n) == "string" and #n >= 1, "renameStart: a name for lane " .. k)
+		vo.players[idx].name = n
+	end
+	return o
+end
+
 -- Why a snapshot's race table is not one a race writes, or nil: exact keys and types, every
 -- text one of the race's own words or lane letters (a snapshot can come from anyone, and no
 -- player's name belongs in it). The records' meaning is checked after the lanes are restored.
@@ -225,9 +252,17 @@ function race.restore(game, d, control, opts)
 	r.race = copy(rs)
 	r.lanes = {}
 	if #rs.lanes < 2 or #rs.lanes > race.MAX_LANES then bad("a race has 2 to " .. race.MAX_LANES .. " lanes") end
+	-- (4.0.4) session.restore has checked the whole race's names (a lane's rival is judged as the
+	-- next lane judges its racer); a lane alone would judge a computer rival's name as a person's
+	local laneOpts = opts
+	if type(opts) == "table" and opts.names ~= nil then
+		laneOpts = {}
+		for k, v in pairs(opts) do laneOpts[k] = v end
+		laneOpts.names = nil
+	end
 	for i, L in ipairs(rs.lanes) do
 		if L ~= race.LETTERS[i] or type(d.lanes[L]) ~= "table" or type(rs.rec[L]) ~= "table" then bad("lane " .. tostring(L)) end
-		r.lanes[L] = session.restore(json.encode(d.lanes[L]), nil, opts)
+		r.lanes[L] = session.restore(json.encode(d.lanes[L]), nil, laneOpts)
 	end
 	r.seats = seatsOf(r.opts)
 	for i, L in ipairs(rs.lanes) do
@@ -237,10 +272,14 @@ function race.restore(game, d, control, opts)
 	if #r.seats ~= #rs.lanes then bad("a lane a seat") end
 	-- the race's options are what a new race makes of them, and each lane's what the race
 	-- makes for its seat
-	if json.encode(session.matchOptions(copy(d.opts))) ~= json.encode(d.opts) then bad("the race's options are not a race's") end
+	if not alike(json.decode(json.encode(session.matchOptions(copy(d.opts)))), json.decode(json.encode(d.opts))) then
+		bad("the race's options are not a race's")
+	end
 	for i, L in ipairs(rs.lanes) do
 		local want = session.matchOptions(laneOptions(game, r.opts, r.seats, i))
-		if json.encode(want) ~= json.encode(r.lanes[L].opts) then bad("lane " .. L .. "'s options are not its seat's") end
+		if not alike(json.decode(json.encode(want)), json.decode(json.encode(r.lanes[L].opts))) then
+			bad("lane " .. L .. "'s options are not its seat's")
+		end
 	end
 	-- the records agree with the lanes, and the result with the records
 	local throws = 0
@@ -968,16 +1007,20 @@ function Race:raceCheck(a)
 	if L and self.lanes[L] and self:laneCpu(L) and (a.type == "throw" or a.act == "mark") then
 		-- held to its own lane alone, so another lane's news never makes a sent computer
 		-- action wrong: a throw is the seeded one, a mark comes before the seeded throw
+		-- compared by value, not by text: an action that went through JavaScript has lost the
+		-- ".0" of its whole floats (22.0 comes back as 22), and 22 == 22.0 exactly
 		local mine = self:_cpuNext(L, true)
-		local ok
 		if a.type == "throw" then
-			ok = mine ~= nil and json.encode(mine) == json.encode(a)
+			local diff = mine == nil and "the computer has no throw now"
+				or tw.web.check.firstDiff(a, mine)
+			if diff then
+				return { ok = false, computer = true, why = "not the computer's own action: " .. tostring(diff) }
+			end
 		else
 			local t = int(a.t)
-			ok = t ~= nil and (mine == nil or t < mine.t)
-		end
-		if not ok then
-			return { ok = false, computer = true, why = "not the computer's own action" }
+			if not (t ~= nil and (mine == nil or t < mine.t)) then
+				return { ok = false, computer = true, why = "not the computer's own action: t" }
+			end
 		end
 	elseif L and self.lanes[L] and a.type == "throw" and not self:laneCpu(L) and tw.web.check then
 		-- a person's throw, held to the dial in its own lane
