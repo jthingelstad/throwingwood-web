@@ -1227,7 +1227,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   card. A kept match reopened with its resignation waiting ends on its first frame, once
   a throw still being computed is in (cut in flight, its action would be lost). It
   waits at the throw to go (only a person throws their own baton; once it is out
-  the match ends the same way) and on a pitch (`Game.resignationWaits`). SETTINGS opens the device's settings as their own card in the menu's place
+  the match ends the same way) and on a pitch (`Game.resignationWaits`). A kept match stopped at a kubb with no end to be raised on (before engine 3.3.4 and 3.2.2) ends from RESIGN too, or on its first frame when the resignation was held already (`Game.resignStuck`, `tests/game/stuck-raise-client.test.mjs`). SETTINGS opens the device's settings as their own card in the menu's place
   (`settingsCard`), DONE at its bottom right (or Escape) back to the menu; Escape closes
   the menu. There is no RULES (the rules are on the site). A match's
   options are never in it.

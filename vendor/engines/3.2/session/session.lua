@@ -1743,6 +1743,11 @@ function Session:applyOther(a, t)
 		if g.attacker == side and self.phase == "throw" then
 			cmatch.resign(self.m)
 			self:over()
+		elseif g:cannotRaise() then
+			-- a kubb no end of which can stand in bounds: the turn waited for never comes
+			cmatch.resign(self.m, side)
+			self.resignPending, self.settle, self.card = nil, nil, nil
+			self:over()
 		else
 			-- the rules allow a resign only on the team's own turn: it waits for it
 			self.resignPending = side

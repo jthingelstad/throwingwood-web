@@ -3083,11 +3083,26 @@ export class Game {
         const at = this.stamp();
         if (at) action.at = at;
         const r = this.engine.apply(action);
-        if (r?.ok === false) break;
+        if (r?.ok === false) {
+          if (n.kind === "raise") this.resignStuck(n.resignPending);
+          break;
+        }
         this.emit(action);
       } else break;
     }
     this.resigned();
+  }
+
+  // A kubb that cannot be raised, in a match kept from before engine 3.3.4 (3.2.2), with
+  // the resignation already held: the engine ends such a match when it is given the
+  // resignation, so it is given once more. An engine that only holds it again changes
+  // nothing, and nothing goes in the trail.
+  resignStuck(side) {
+    const at = this.stamp();
+    const action = at ? { type: "resign", side, at } : { type: "resign", side };
+    const r = this.engine.apply(action);
+    if (r?.ok !== false && this.engine.need()?.kind === "over")
+      this.emit(action);
   }
 
   resigned() {

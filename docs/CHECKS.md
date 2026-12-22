@@ -183,6 +183,13 @@ again later works):
 5. `AWS_PROFILE=cloud-engineer npm run infra:apply -- pitches`
 6. Commit the rewritten `infra/deployment.json` in a pull request.
 
+**A patch of a carried engine** that plays any throw differently (3.3.4 and 3.2.2: a throw
+that stopped the match before): the site stack alone, by the steps under "A new modes
+engine", as soon as the merge has deployed. `REEL_ENGINES` does not change. Until then a
+match with such a throw is refused `does-not-replay`, and that verdict is kept; every other
+match is checked as before. The function on the newer patch still passes the matches of
+pages on the older one.
+
 **A new modes engine** (`vendor:sync -- --modes --tag vX.Y.Z`, a patch too: a mode's game is
 checked only by an engine that has its mode at its revision), after the pull request that
 vendors it has merged:

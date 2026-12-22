@@ -1,0 +1,408 @@
+[
+ {
+  "engine": "3.3",
+  "seed": 683167049,
+  "stuck": {
+   "v": 1,
+   "id": "683167049@2026-12-22T12:0",
+   "over": false,
+   "engine": "3.3",
+   "start": "{\"engine\":{\"match\":\"3.3\",\"name\":\"kubb-engine\"},\"mem\":{\"drill\":false,\"markerOnId\":\"b3\",\"markerSet\":false,\"markerX\":0.0,\"markerY\":8.0,\"playerX\":0.0,\"playerY\":0.0,\"stanceSet\":false},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":683167049,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":1,\"debris\":{\"exact\":[],\"kind\":\"baton\",\"list\":[],\"turn\":1},\"game\":{\"attacker\":\"A\",\"batonIndex\":0,\"batonsLeft\":2,\"batonsTotal\":2,\"defender\":\"B\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":0,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"2-4-6\",\"phase\":\"batons\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":0,\"turn\":1},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":2,\"deal\":[\"player\",\"player\"],\"inkaster\":\"player\",\"side\":\"A\",\"turn\":1},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"tossed\":0,\"turn\":1,\"v\":2},\"throws\":0,\"v\":1}",
+   "actions": [
+    {
+     "how": "baton",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 22,
+      "speed": 10.23169993999994,
+      "swivel": 0.002211594393476844,
+      "tilt": 0,
+      "tip": 1.0471975511965976,
+      "tumble": 7.7733489473553545
+     },
+     "plan": {
+      "release": 60,
+      "tilt": 0
+     },
+     "scripted": false,
+     "seq": 0,
+     "stance": {
+      "set": false,
+      "x": 1,
+      "y": 0
+     },
+     "swing": {
+      "back": 129.64453125,
+      "cant": 0,
+      "stop": 58.26953125
+     },
+     "target": {
+      "set": true,
+      "x": 1,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    },
+    {
+     "how": "baton",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 22,
+      "speed": 10.013266917222072,
+      "swivel": 0.00026334315910935403,
+      "tilt": 0,
+      "tip": 1.0471975511965976,
+      "tumble": 7.7733489473553545
+     },
+     "plan": {
+      "release": 60,
+      "tilt": 0
+     },
+     "scripted": false,
+     "seq": 1,
+     "stance": {
+      "set": false,
+      "x": 1,
+      "y": 0
+     },
+     "swing": {
+      "back": 129.64453125,
+      "cant": 0,
+      "stop": 58.26953125
+     },
+     "target": {
+      "set": true,
+      "x": 1,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    },
+    {
+     "how": "drill",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 47,
+      "noseDown": 43,
+      "rollLand": 0,
+      "scatter": 0,
+      "speed": 9.099254462495447,
+      "spin": 0,
+      "swivel": 0.004568329378031194,
+      "tilt": 0,
+      "tumble": 0,
+      "wobble": 0
+     },
+     "plan": {
+      "release": 135,
+      "spin": 0
+     },
+     "scripted": false,
+     "seq": 2,
+     "stance": {
+      "set": false,
+      "x": 2,
+      "y": 0
+     },
+     "swing": {
+      "back": 120.2587890625,
+      "stop": 134.4169921875
+     },
+     "target": {
+      "set": true,
+      "x": 2,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    }
+   ],
+   "hashes": [
+    "b9d18d1a",
+    "53f57db8",
+    "99f20391"
+   ],
+   "snap": "{\"engine\":{\"match\":\"3.3\",\"name\":\"kubb-engine\"},\"lastThrower\":\"computer\",\"mem\":{\"drill\":true,\"lastBack\":120.2587890625,\"lastStop\":134.4169921875,\"markerSet\":true,\"markerSide\":\"B\",\"markerX\":2.0,\"markerY\":8.0,\"playerX\":2.0,\"playerY\":0.0,\"stanceKind\":\"kubb\",\"stanceSet\":false,\"stanceSide\":\"B\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":683167049,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":8,\"z\":0.075},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":-1.9218438321126934,\"ey\":-0.05660308140186218,\"qw\":0.1221144164625699,\"qx\":0.6964810421907404,\"qy\":0.12213145925268218,\"qz\":-0.6964812515938363,\"x\":-1.9218438321126934,\"y\":-0.05660308140186218,\"z\":0.03500097444785997},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":-1.0,\"qx\":-0.0,\"qy\":-0.0,\"qz\":-0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b4\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":1,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"judgment\":{\"lifted\":[],\"lowered\":0,\"punish\":0,\"rescue\":0,\"rethrow\":0,\"thrown\":1},\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"A\",\"id\":\"b4\",\"inkBy\":\"computer\",\"kind\":\"field\",\"pose\":{\"angle\":-2.79443617827044,\"standing\":false,\"x\":-1.9218438321126934,\"y\":-0.05660308140186218},\"thrown\":1,\"tossSeq\":1,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"lastTosser\":\"computer\",\"opening\":\"2-4-6\",\"phase\":\"raise\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":1,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":{\"computer\":{\"E\":false,\"I\":1,\"N\":0,\"P\":0,\"Q\":0,\"R\":0}},\"inkastOrder\":[\"computer\"],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":1,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"kubb in\",\"tossed\":1,\"turn\":2,\"v\":2},\"settle\":{\"placed\":0,\"raiseTotal\":1,\"raised\":0},\"side\":\"B\",\"throws\":3,\"v\":1}",
+   "turn": 2,
+   "scene": "day"
+  },
+  "pending": {
+   "action": {
+    "type": "resign",
+    "side": "A"
+   },
+   "hash": "5dcf8b6f",
+   "snap": "{\"engine\":{\"match\":\"3.3\",\"name\":\"kubb-engine\"},\"lastThrower\":\"computer\",\"mem\":{\"drill\":true,\"lastBack\":120.2587890625,\"lastStop\":134.4169921875,\"markerSet\":true,\"markerSide\":\"B\",\"markerX\":2.0,\"markerY\":8.0,\"playerX\":2.0,\"playerY\":0.0,\"stanceKind\":\"kubb\",\"stanceSet\":false,\"stanceSide\":\"B\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":683167049,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"resignPending\":\"A\",\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":8,\"z\":0.075},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":-1.9218438321126934,\"ey\":-0.05660308140186218,\"qw\":0.1221144164625699,\"qx\":0.6964810421907404,\"qy\":0.12213145925268218,\"qz\":-0.6964812515938363,\"x\":-1.9218438321126934,\"y\":-0.05660308140186218,\"z\":0.03500097444785997},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":-1.0,\"qx\":-0.0,\"qy\":-0.0,\"qz\":-0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b4\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":1,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"judgment\":{\"lifted\":[],\"lowered\":0,\"punish\":0,\"rescue\":0,\"rethrow\":0,\"thrown\":1},\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"A\",\"id\":\"b4\",\"inkBy\":\"computer\",\"kind\":\"field\",\"pose\":{\"angle\":-2.79443617827044,\"standing\":false,\"x\":-1.9218438321126934,\"y\":-0.05660308140186218},\"thrown\":1,\"tossSeq\":1,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"lastTosser\":\"computer\",\"opening\":\"2-4-6\",\"phase\":\"raise\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":1,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":{\"computer\":{\"E\":false,\"I\":1,\"N\":0,\"P\":0,\"Q\":0,\"R\":0}},\"inkastOrder\":[\"computer\"],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":1,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"kubb in\",\"tossed\":1,\"turn\":2,\"v\":2},\"settle\":{\"placed\":0,\"raiseTotal\":1,\"raised\":0},\"side\":\"B\",\"throws\":3,\"v\":1}"
+  },
+  "before": {
+   "snap": "{\"engine\":{\"match\":\"3.3\",\"name\":\"kubb-engine\"},\"lastThrower\":\"player\",\"mem\":{\"drill\":false,\"lastBack\":129.64453125,\"lastStop\":58.26953125,\"markerSet\":true,\"markerX\":1.0,\"markerY\":8.0,\"playerX\":1.0,\"playerY\":0.0,\"stanceKind\":\"baton\",\"stanceSet\":false,\"stanceSide\":\"A\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":683167049,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":8,\"z\":0.075},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b4\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[\"b4\"],\"firstThrows\":0,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"field\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"hand\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"2-4-6\",\"phase\":\"toss\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":1,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":[],\"inkastOrder\":[],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":0,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"missed\",\"tossed\":0,\"turn\":2,\"v\":2},\"side\":\"A\",\"throws\":2,\"v\":1}",
+   "n": 2
+  },
+  "throw": {
+   "how": "drill",
+   "input": "touch",
+   "launch": {
+    "legal": true,
+    "loft": 47,
+    "noseDown": 43,
+    "rollLand": 0,
+    "scatter": 0,
+    "speed": 9.099254462495447,
+    "spin": 0,
+    "swivel": 0.004568329378031194,
+    "tilt": 0,
+    "tumble": 0,
+    "wobble": 0
+   },
+   "plan": {
+    "release": 135,
+    "spin": 0
+   },
+   "scripted": false,
+   "seq": 2,
+   "stance": {
+    "set": false,
+    "x": 2,
+    "y": 0
+   },
+   "swing": {
+    "back": 120.2587890625,
+    "stop": 134.4169921875
+   },
+   "target": {
+    "set": true,
+    "x": 2,
+    "y": 8
+   },
+   "type": "throw",
+   "verdicts": {
+    "powerV": 0,
+    "releaseV": 0,
+    "sideV": 0,
+    "steady": true
+   }
+  }
+ },
+ {
+  "engine": "3.2",
+  "seed": 338109579,
+  "stuck": {
+   "v": 1,
+   "id": "338109579@2026-12-22T12:0",
+   "over": false,
+   "engine": "3.2",
+   "start": "{\"engine\":{\"match\":\"3.2\",\"name\":\"kubb-engine\"},\"mem\":{\"drill\":false,\"markerOnId\":\"b3\",\"markerSet\":false,\"markerX\":0.0,\"markerY\":8.0,\"playerX\":0.0,\"playerY\":0.0,\"stanceSet\":false},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":338109579,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":1,\"debris\":{\"exact\":[],\"kind\":\"baton\",\"list\":[],\"turn\":1},\"game\":{\"attacker\":\"A\",\"batonIndex\":0,\"batonsLeft\":2,\"batonsTotal\":2,\"defender\":\"B\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":0,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"2-4-6\",\"phase\":\"batons\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":0,\"turn\":1},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":2,\"deal\":[\"player\",\"player\"],\"inkaster\":\"player\",\"side\":\"A\",\"turn\":1},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"tossed\":0,\"turn\":1,\"v\":2},\"throws\":0,\"v\":1}",
+   "actions": [
+    {
+     "how": "baton",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 22,
+      "speed": 10.208477835093758,
+      "swivel": -0.0012847983045503498,
+      "tilt": 0,
+      "tip": 1.0471975511965976,
+      "tumble": 7.7733489473553545
+     },
+     "plan": {
+      "release": 60,
+      "tilt": 0
+     },
+     "scripted": false,
+     "seq": 0,
+     "stance": {
+      "set": false,
+      "x": -2,
+      "y": 0
+     },
+     "swing": {
+      "back": 129.64453125,
+      "cant": 0,
+      "stop": 58.26953125
+     },
+     "target": {
+      "set": true,
+      "x": -2,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    },
+    {
+     "how": "baton",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 22,
+      "speed": 9.992499341106443,
+      "swivel": 0.005654950632713735,
+      "tilt": 0,
+      "tip": 1.0471975511965976,
+      "tumble": 7.7733489473553545
+     },
+     "plan": {
+      "release": 60,
+      "tilt": 0
+     },
+     "scripted": false,
+     "seq": 1,
+     "stance": {
+      "set": false,
+      "x": -2,
+      "y": 0
+     },
+     "swing": {
+      "back": 129.64453125,
+      "cant": 0,
+      "stop": 58.26953125
+     },
+     "target": {
+      "set": true,
+      "x": -2,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    },
+    {
+     "how": "drill",
+     "input": "touch",
+     "launch": {
+      "legal": true,
+      "loft": 47,
+      "noseDown": 43,
+      "rollLand": 0,
+      "scatter": 0,
+      "speed": 9.142137502096594,
+      "spin": 0,
+      "swivel": 0.0010313865076750518,
+      "tilt": 0,
+      "tumble": 0,
+      "wobble": 0
+     },
+     "plan": {
+      "release": 135,
+      "spin": 0
+     },
+     "scripted": false,
+     "seq": 2,
+     "stance": {
+      "set": false,
+      "x": 1,
+      "y": 0
+     },
+     "swing": {
+      "back": 120.2587890625,
+      "stop": 134.4169921875
+     },
+     "target": {
+      "set": true,
+      "x": 1,
+      "y": 8
+     },
+     "type": "throw",
+     "verdicts": {
+      "powerV": 0,
+      "releaseV": 0,
+      "sideV": 0,
+      "steady": true
+     }
+    }
+   ],
+   "hashes": [
+    "8671216c",
+    "db341f27",
+    "e26d84f7"
+   ],
+   "snap": "{\"engine\":{\"match\":\"3.2\",\"name\":\"kubb-engine\"},\"lastThrower\":\"computer\",\"mem\":{\"drill\":true,\"lastBack\":120.2587890625,\"lastStop\":134.4169921875,\"markerSet\":true,\"markerSide\":\"B\",\"markerX\":1.0,\"markerY\":8.0,\"playerX\":1.0,\"playerY\":0.0,\"stanceKind\":\"kubb\",\"stanceSet\":false,\"stanceSide\":\"B\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":338109579,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-1.0065234289791865,\"ey\":-0.11009243347520026,\"qw\":0.0009685160878394913,\"qx\":0.0009657131894975954,\"qy\":0.7071069980418656,\"qz\":0.7071052415976311,\"x\":-1.0065234289791865,\"y\":-0.11009243347520026,\"z\":0.03500029722550986},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":8,\"z\":0.075},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":-1.0,\"qx\":-0.0,\"qy\":-0.0,\"qz\":-0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b1\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":1,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"judgment\":{\"lifted\":[],\"lowered\":0,\"punish\":0,\"rescue\":0,\"rethrow\":0,\"thrown\":1},\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"A\",\"id\":\"b1\",\"inkBy\":\"computer\",\"kind\":\"field\",\"pose\":{\"angle\":1.568060912660402,\"standing\":false,\"x\":-1.0065234289791865,\"y\":-0.11009243347520026},\"thrown\":1,\"tossSeq\":1,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"lastTosser\":\"computer\",\"opening\":\"2-4-6\",\"phase\":\"raise\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":-2,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":{\"computer\":{\"E\":false,\"I\":1,\"N\":0,\"P\":0,\"Q\":0,\"R\":0}},\"inkastOrder\":[\"computer\"],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":1,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"kubb in\",\"tossed\":1,\"turn\":2,\"v\":2},\"settle\":{\"placed\":0,\"raiseTotal\":1,\"raised\":0},\"side\":\"B\",\"throws\":3,\"v\":1}",
+   "turn": 2,
+   "scene": "day"
+  },
+  "pending": {
+   "action": {
+    "type": "resign",
+    "side": "A"
+   },
+   "hash": "4e33fbd5",
+   "snap": "{\"engine\":{\"match\":\"3.2\",\"name\":\"kubb-engine\"},\"lastThrower\":\"computer\",\"mem\":{\"drill\":true,\"lastBack\":120.2587890625,\"lastStop\":134.4169921875,\"markerSet\":true,\"markerSide\":\"B\",\"markerX\":1.0,\"markerY\":8.0,\"playerX\":1.0,\"playerY\":0.0,\"stanceKind\":\"kubb\",\"stanceSet\":false,\"stanceSide\":\"B\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":338109579,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"resignPending\":\"A\",\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-1.0065234289791865,\"ey\":-0.11009243347520026,\"qw\":0.0009685160878394913,\"qx\":0.0009657131894975954,\"qy\":0.7071069980418656,\"qz\":0.7071052415976311,\"x\":-1.0065234289791865,\"y\":-0.11009243347520026,\"z\":0.03500029722550986},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":8,\"z\":0.075},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":-1.0,\"qx\":-0.0,\"qy\":-0.0,\"qz\":-0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b1\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[],\"firstThrows\":1,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"judgment\":{\"lifted\":[],\"lowered\":0,\"punish\":0,\"rescue\":0,\"rethrow\":0,\"thrown\":1},\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"A\",\"id\":\"b1\",\"inkBy\":\"computer\",\"kind\":\"field\",\"pose\":{\"angle\":1.568060912660402,\"standing\":false,\"x\":-1.0065234289791865,\"y\":-0.11009243347520026},\"thrown\":1,\"tossSeq\":1,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"lastTosser\":\"computer\",\"opening\":\"2-4-6\",\"phase\":\"raise\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":-2,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":{\"computer\":{\"E\":false,\"I\":1,\"N\":0,\"P\":0,\"Q\":0,\"R\":0}},\"inkastOrder\":[\"computer\"],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":1,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"kubb in\",\"tossed\":1,\"turn\":2,\"v\":2},\"settle\":{\"placed\":0,\"raiseTotal\":1,\"raised\":0},\"side\":\"B\",\"throws\":3,\"v\":1}"
+  },
+  "before": {
+   "snap": "{\"engine\":{\"match\":\"3.2\",\"name\":\"kubb-engine\"},\"lastThrower\":\"player\",\"mem\":{\"drill\":false,\"lastBack\":129.64453125,\"lastStop\":58.26953125,\"markerSet\":true,\"markerX\":-2.0,\"markerY\":8.0,\"playerX\":-2.0,\"playerY\":0.0,\"stanceKind\":\"baton\",\"stanceSet\":false,\"stanceSide\":\"A\"},\"opts\":{\"cpu\":[\"B\"],\"first\":\"A\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"seed\":338109579,\"set\":\"classic\",\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"level\":\"club\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"level\":\"club\",\"name\":\"Computer\"}]}},\"wind\":\"off\"},\"save\":{\"currentIndex\":2,\"debris\":{\"exact\":{\"a1\":{\"ex\":-2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":0,\"z\":0.075},\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":1,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":8,\"z\":0.075},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":1.0,\"qx\":0.0,\"qy\":0.0,\"qz\":0.0,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"toss\",\"list\":[],\"turn\":2},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":4,\"batonsTotal\":4,\"current\":\"b1\",\"defender\":\"A\",\"first\":\"A\",\"firstQueue\":[\"b1\"],\"firstThrows\":0,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"field\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"hand\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"2-4-6\",\"phase\":\"toss\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":-2,\"y\":8}],\"player\":\"player\",\"token\":\"B\"},{\"player\":\"player\",\"token\":\"-\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"A\"},{\"batons\":[],\"inkast\":[],\"inkastOrder\":[],\"n\":2,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Player 1\",\"players\":[{\"id\":\"player\",\"name\":\"Player 1\"}]},\"B\":{\"name\":\"Computer\",\"players\":[{\"id\":\"computer\",\"name\":\"Computer\"}]}},\"tossSeq\":0,\"turn\":2},\"lineup\":{\"A\":[{\"id\":\"player\",\"level\":\"club\"}],\"B\":[{\"id\":\"computer\",\"level\":\"club\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"player\"],\"start\":1},\"B\":{\"ids\":[\"computer\"],\"start\":1},\"batons\":4,\"deal\":[\"computer\",\"computer\",\"computer\",\"computer\"],\"inkaster\":\"computer\",\"side\":\"B\",\"turn\":2},\"start\":{\"day\":22,\"hour\":12,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"missed\",\"tossed\":0,\"turn\":2,\"v\":2},\"side\":\"A\",\"throws\":2,\"v\":1}",
+   "n": 2
+  },
+  "throw": {
+   "how": "drill",
+   "input": "touch",
+   "launch": {
+    "legal": true,
+    "loft": 47,
+    "noseDown": 43,
+    "rollLand": 0,
+    "scatter": 0,
+    "speed": 9.142137502096594,
+    "spin": 0,
+    "swivel": 0.0010313865076750518,
+    "tilt": 0,
+    "tumble": 0,
+    "wobble": 0
+   },
+   "plan": {
+    "release": 135,
+    "spin": 0
+   },
+   "scripted": false,
+   "seq": 2,
+   "stance": {
+    "set": false,
+    "x": 1,
+    "y": 0
+   },
+   "swing": {
+    "back": 120.2587890625,
+    "stop": 134.4169921875
+   },
+   "target": {
+    "set": true,
+    "x": 1,
+    "y": 8
+   },
+   "type": "throw",
+   "verdicts": {
+    "powerV": 0,
+    "releaseV": 0,
+    "sideV": 0,
+    "steady": true
+   }
+  }
+ }
+]

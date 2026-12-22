@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "3.3.3",
+  "version": "3.3.4",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -41,7 +41,7 @@
     "core/howto.lua": "943e1f7fe422251acab3b6b79e179bc944945c4bb0c58d177010d677c92c6ad2",
     "core/howtoplay.lua": "55bdc5519a010fe79ac94d9ce41f4a998f69bb2741154bd253f20a2a17d39feb",
     "core/lineup.lua": "c7c96c0c228d0e584a05dfa72508f998d8492a83af3770ca5db4cab178d11a48",
-    "core/match.lua": "f091addfea0a18c1eb99ef8c5c00269e7f249b64be10d17489ea43d5d1bcd6ba",
+    "core/match.lua": "bccc203459f89b22616ee71fec1fe90611a88ef508a9e7c2c9740bfa65dd7f09",
     "core/matchopts.lua": "0504132906662fdea98648415f88e3d845ae2f2849c555ff1c03f90863271be1",
     "core/namegen.lua": "797f0d6a861416a626748a90cb86149a8267ac0274e22e580d1a9f848318c344",
     "core/names.lua": "faec8d960119704c95bd9a72f6462bc2b62daa30e19ff9cedc657a80e452848d",
@@ -64,7 +64,7 @@
     "core/rect.lua": "9a89203a29c6c8bc6fbea6cc6b393399622c9eaf9072a4ff47f05faa650c4619",
     "core/roster.lua": "ea99aba74cfc6456d3b6875bfdd64d8b50e3a23ec515835306d5ab95e97072cd",
     "core/roundcontact.lua": "fb49fcdfdb8c7698fad898af662e4dec87bba3bb1c177f473e1ffc06dce47ca9",
-    "core/rules.lua": "7c2d0ead2d0c047db6da6cfc2effc27a28f515e17a2965db58296903cef86a6e",
+    "core/rules.lua": "863247a5fb4b1dd9f6cd05d3dc15c8e167f8af529749057aa800326992421985",
     "core/save.lua": "27cb87941e929a186884b3d38c4eae6ef86adca764b3af04ca5bb9ce3b5cfff2",
     "core/scenes.lua": "6cd1b072c64c17241900d80b9afb02ffb6db67597d190b5c859798fdb829894c",
     "core/swing.lua": "640313d4a5858784af514a7cc05eaab09afd02a15c426cf1405b0159fad2fadf",
@@ -100,7 +100,7 @@
     "session/record.lua": "550a23b2727d771704fc8aa48dfd57050f843992d3fc3aee6a271975c37db7f6",
     "session/recording.lua": "36e2c29d0e1ee5191bbdd2d997c577a68c14f823f4a7e1328652fbda05dafc10",
     "session/replay.lua": "351d4ef61ddaa4c59840268b35c001abf6c918e6cff27b476a7e253150444a96",
-    "session/session.lua": "f903e7dd57d492177125a0365449358594ca827a080b3910365297dea41f40ba",
+    "session/session.lua": "904546d4629844b9ce19ff16c9e2e241d2655b965c6dec0ac27d4cf0e37f1dc5",
     "session/sha256.lua": "ae2c23ba7dd0897b138799f9c81a2798a94487723ec71be7c0c79e751568c2cf",
     "session/shape.lua": "efeb1e1a1b1f09d22008db300c70534b05a92c9a66ba0335fd11e040017760cc",
     "session/slice.lua": "0ae934a4b1ed47084522e1eec9d83434f2283cb9947993ac92199bc28d2e3f8f",
@@ -116,10 +116,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "14612d9a0a11ef8e9d7d25135f6a9b27c77c2a06877072b1d424d8e7d253e5db"
+    "version.lua": "414dcf6a12ba77d711140861200ff0dd06e9b228c8680f6d37d73fc1c436f144"
   },
   "bundle": {
-    "sha256": "63c2abba306dd04a40397d7b45fe5ce3e2b38920b1fed5462d813cd783433007"
+    "sha256": "f525ccc7dcb9cd11e3895f1f1a7f31d21133e2251d9e8334bcb52d03febef9f8"
   },
   "calls": [
     {
