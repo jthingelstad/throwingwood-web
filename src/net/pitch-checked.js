@@ -220,6 +220,7 @@ export class PitchChecked {
     this.queue.length = 0;
     clearTimeout(this.drainTimer);
     this.cancelRebuildWait();
+    this.forgetRace?.();
     this.note("out-of-step", info.seq ?? null, info.refused ?? null, info.why);
     this.control = NO_CONTROL;
     if (this.mode === "match") this.game.setSeat(this.seatFor(NO_CONTROL));

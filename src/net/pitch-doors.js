@@ -282,6 +282,7 @@ export class PitchDoors {
   shut() {
     clearTimeout(this.stuckTimer);
     clearInterval(this.timer);
+    this.forgetRace?.();
     clearInterval(this.aimTimer);
     if (this.mode === "gone") return false;
     this.stopEmotes?.();
