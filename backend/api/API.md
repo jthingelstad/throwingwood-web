@@ -1692,7 +1692,9 @@ every badge level an account holds is, those reached before it too (Jamie, 2026-
   `x-throwing-wood-tz` on its signed-in calls, `POST /api/game` included; the api keeps it
   on the chips row when it changes (a name the runtime does not know is ignored) and uses
   `America/Chicago` until one is said. A zone said mid-day leaves the running day's end
-  where it was; the next day ends at the new zone's midnight. The day counts when the api
+  where it was; the next day ends at the new zone's midnight, but no sooner than 20 hours
+  after the day before it ended, so after a flight a day may end some hours past midnight,
+  each one nearer to it. A game mode's own day ("Modes") is the same. The day counts when the api
   keeps the match, not when it was played.
 - **Badges.** Each badge level an account holds pays once, whenever it was reached:
   Beginner 25, Club 50, Pro 100, a one-level badge 50. A row holds every level up to its

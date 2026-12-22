@@ -103,6 +103,18 @@ export function nextMidnight(ms, zone = DEFAULT_ZONE) {
   return guess > ms ? guess : guess + 24 * 3600 * 1000;
 }
 
+// When a day of paid matches that starts at `ms` ends: at the player's next midnight, but
+// no sooner than 20 hours after the day before it ended (`last`). One zone's midnights are
+// 23 hours apart or more, so only a change of zone meets this. A traveller's day then ends
+// some hours after midnight and each one after it nearer to it, until it is midnight again:
+// a day longer than their own would cost them the next one's matches.
+export const DAY_LEAST_MS = 20 * 3600 * 1000;
+export const dayEnds = (ms, zone, last = null) =>
+  Math.max(
+    nextMidnight(ms, zone),
+    Number.isFinite(last) ? last + DAY_LEAST_MS : 0,
+  );
+
 // What the api keeps beside a seat's record for its chips, from the match's facts
 // (badges.facts `match`): who it played (a person when the other team has one, else the
 // strongest bot there) and, for a win by the king, the winner's baseline kubbs still
@@ -225,11 +237,11 @@ export function createChips({
   const rowOp = chipsWrite;
 
   // the day a payment at `at` falls in: the row's, while it runs, else a new one ending
-  // at the next midnight in the player's zone
+  // at the next midnight in the player's zone (dayEnds)
   function dayOf(had, at) {
     if (Number.isFinite(had?.ends) && at < had.ends)
       return { n: had.n ?? 0, ends: had.ends };
-    return { n: 0, ends: nextMidnight(at, had?.tz ?? DEFAULT_ZONE) };
+    return { n: 0, ends: dayEnds(at, had?.tz ?? DEFAULT_ZONE, had?.ends) };
   }
 
   const eligible = (rec, t) =>

@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.62",
+    "date": "2026-12-22",
+    "engine": "3.3.4",
+    "notes": [
+      "When you travel to another time zone, your day of chips moves to midnight there over a few days, so a day may end some hours past midnight at first. You still get five paid matches a day."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.61",
     "date": "2026-12-22",
     "engine": "3.3.4",
