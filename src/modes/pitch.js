@@ -10,7 +10,7 @@ import { joinTeam, lobbyOf, setOptions } from "../net/lobby.js";
 import { linkOrigin } from "../site/config.js";
 import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
-import { shownActor } from "../net/seats.js";
+import { playingSide, shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
 import { SOLO_WORDS, revOf } from "./solo.js";
 import { optionsIn, pickedOptions } from "./options.js";
@@ -35,6 +35,12 @@ export const PITCH_WORDS = {
   shareTitle: "Ask a friend to play",
   shareText: (mode) => `Come play ${mode} with me.`,
   away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
+  // a week without a throw from the one the game waits for
+  longTitle: (name) => `${name} has not thrown for a week`,
+  longText: (name) =>
+    `You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
+  longLine: (name) => `${name} has not thrown for a week.`,
+  end: "END THE GAME",
   // a game begun under rules the mode has changed since (its `rev`)
   changedHost: (mode) =>
     `${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
@@ -48,6 +54,7 @@ export const PITCH_WORDS = {
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
 };
 const T = PITCH_WORDS;
+const DAY = 24 * 3600 * 1000;
 
 // Where a code opens: in its mode, or as Kubb's.
 // `moved`: by "Play something else", whose Kubb pitch asks nothing (Pitch.movedHere).
@@ -427,7 +434,92 @@ export class ModePitch extends LanePitch {
     const ctx = this.ctx();
     const actor = shownActor(need, ctx);
     if (!actor || actor === this.you || this.ctxHere.includes(actor)) return "";
-    return T.away(this.nameOf(actor));
+    return this.longDue()
+      ? T.longLine(this.nameOf(actor))
+      : T.away(this.nameOf(actor));
+  }
+
+  // ---------- a week without a throw (PROTOCOL.md section 4e) ----------
+
+  // Whether this player may end the game for the other side now: the pitch says from when,
+  // and the engine ends the match at once on that side's resignation only while a throw or
+  // a choice is its own to make.
+  longDue() {
+    const at = this.room?.claimAt?.();
+    if (at == null || this.room.serverNow() < at) return false;
+    return !!this.longSide();
+  }
+
+  // The other side, where its resignation would end the match at once, else null.
+  longSide() {
+    const { game } = this;
+    const need = game?.need;
+    if (this.mode !== "match" || this.observe || this.outOfStep) return null;
+    if (need?.kind !== "throw" && need?.kind !== "variant") return null;
+    if (game.phase === "play" || game.engine.job || game.behind()) return null;
+    const side = { A: "B", B: "A" }[playingSide(this.ctx(), this.you)];
+    if (!side || need.side !== side) return null;
+    return JSON.parse(game.engine.snapshot()).save?.game?.attacker === side
+      ? side
+      : null;
+  }
+
+  // Asked once a visit for each turn that has waited that long, or when it comes to that.
+  watchLong() {
+    clearTimeout(this.longTimer);
+    const at = this.room?.claimAt?.();
+    if (this.mode !== "match" || at == null) {
+      this.askLong();
+      return this.closeLong?.();
+    }
+    const left = at - this.room.serverNow();
+    if (left > 0) {
+      this.longTimer = setTimeout(() => this.renderNet(), Math.min(left, DAY));
+      return;
+    }
+    const key = `${this.local.n}:${this.local.seq}`;
+    if (this.longAsked === key || !this.longDue()) return;
+    this.longAsked = key;
+    const name = this.nameOf(shownActor(this.game.need, this.ctx()));
+    const close = this.cards.notice({
+      kicker: this.mod.name,
+      title: T.longTitle(name),
+      text: T.longText(name),
+      actions: [
+        [T.wait, () => this.closeLong?.()],
+        [T.end, () => this.endLong(), "go"],
+      ],
+      test: "mode-long",
+    });
+    this.closeLong = () => {
+      this.closeLong = null;
+      close();
+    };
+  }
+
+  // The pitch says when in what a page is given as it joins: a page left open since the
+  // last action asks for it again, a day after that.
+  askLong() {
+    const key = `${this.local?.n}:${this.local?.seq}`;
+    if (this.longAsks === key) return;
+    clearTimeout(this.longAskTimer);
+    this.longAsks = this.mode === "match" ? key : null;
+    if (!this.longAsks || this.observe || this.mod.pace === "race") return;
+    this.longAskTimer = setTimeout(() => {
+      if (this.longAsks === key && this.longSide()) this.room.resync();
+    }, DAY);
+  }
+
+  endLong() {
+    const side = this.longDue() ? this.longSide() : null;
+    this.closeLong?.();
+    if (!side) return;
+    this.claiming = true;
+    try {
+      this.game.resign(side);
+    } finally {
+      this.claiming = false;
+    }
   }
 
   countMatch() {}
@@ -445,6 +537,7 @@ export class ModePitch extends LanePitch {
 
   renderNet() {
     super.renderNet();
+    this.watchLong();
     if (this.mode === "match" && this.outOfStep && this.changedRules())
       this.net.textContent = T.changedLine;
   }

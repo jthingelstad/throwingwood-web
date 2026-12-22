@@ -954,6 +954,11 @@ export class PitchClient {
       this.by = m.by ?? null;
     }
     const mt = m.match ?? null;
+    // when this member may end a mode's match for the side it waits on (section 4e), ms on
+    // the pitch's clock, or null; gone with the next action (claimAt)
+    this.claim = Number.isFinite(mt?.claim)
+      ? { n: mt.n, seq: mt.seq, at: mt.claim }
+      : null;
     let match = null;
     let resumed = [];
     clearTimeout(this.logTimer);
@@ -1534,10 +1539,12 @@ export class PitchClient {
    * again after every reconnect until answered); returns its id. Nothing waits for the
    * answer: `ok` and `refused` are events.
    */
-  act({ n, seq, a, h, snap, over = false, c = "web" }) {
+  // `claim`: it ends the match for a side that has not thrown for a week (section 4e).
+  act({ n, seq, a, h, snap, over = false, claim = false, c = "web" }) {
     const id = this.nextId("a");
     const msg = { t: "act", id, n, seq, a, h, snap, c };
     if (over) msg.over = true;
+    if (claim) msg.claim = true;
     this.pending.push({ id, n, seq, msg, sent: false });
     this.keepUnsent();
     this.flushActs();
@@ -1591,6 +1598,14 @@ export class PitchClient {
         this.resync();
       }
     }, this.tune.rateRetryMs);
+  }
+
+  /** When this member may end the running match for the side it waits on, or null. */
+  claimAt() {
+    const c = this.claim;
+    const m = this.match;
+    if (!c || !m || m.over || this.pending.length) return null;
+    return m.n === c.n && m.seq === c.seq ? c.at : null;
   }
 
   /** The member's own fields, merged (a null value removes one). */

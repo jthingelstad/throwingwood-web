@@ -193,6 +193,10 @@ export const LIMITS = Object.freeze({
   // played over days: it waits a week for its people, who take it up again from any of
   // their devices.
   variantAbandonMs: 7 * 24 * 3600 * 1000,
+  // ... and a side the game has waited on this long without a throw may be ended for, by
+  // the other side, as if it had resigned (`act` with `claim`). A match that waits on a
+  // side is kept a week past then, for the other to come back and say so.
+  claimAfterMs: 7 * 24 * 3600 * 1000,
   // ... and a player it waits on who has been away this long is told once that it is
   // their turn (the `turn` push): a dropped connection or a glance away is not away.
   turnAwayMs: 60_000,
@@ -754,7 +758,7 @@ function publicLimits(L) {
   return Object.fromEntries(keys.map((k) => [k, L[k]]));
 }
 
-function stateFrame(st, now, rev = REVISION) {
+function stateFrame(st, now, rev = REVISION, id = null) {
   const f = {
     t: "state",
     s: st.s,
@@ -764,7 +768,7 @@ function stateFrame(st, now, rev = REVISION) {
     v: st.doc.v,
     by: st.doc.by,
     doc: st.doc.value,
-    match: matchView(st, null, null, true),
+    match: withClaim(st, id, matchView(st, null, null, true)),
   };
   if (rev >= CARD_REVISION && hasPin(st)) f.pin = true;
   return f;
@@ -858,7 +862,7 @@ function onResync(cx, conn, c) {
     return;
   }
   c.owedState = false;
-  sendWhole(cx, conn, stateFrame(cx.st, cx.now, c.rev));
+  sendWhole(cx, conn, stateFrame(cx.st, cx.now, c.rev, c.member));
 }
 
 // What each connection is owed (a `state`, its member's `member` frame), sent now if its
@@ -879,7 +883,7 @@ function payOwed(cx) {
     }
     if (c.owedState && take(c.resync, L.resyncRate, L.resyncBurst, now)) {
       c.owedState = false;
-      sendWhole(cx, conn, stateFrame(st, now, c.rev));
+      sendWhole(cx, conn, stateFrame(st, now, c.rev, c.member));
     }
   }
 }
@@ -1974,7 +1978,7 @@ function onJoin(cx, conn, c, msg) {
     limits: { ...publicLimits(L), ...(m.lanes ? { lanes: L.lanesMax } : {}) },
     v: st.doc.v,
     by: st.doc.by,
-    match: matchView(st, msg.n ?? null, msg.seq ?? null),
+    match: withClaim(st, id, matchView(st, msg.n ?? null, msg.seq ?? null)),
   };
   // A client that already holds this version of the document says so and is not sent it.
   if (!(msg.v === st.doc.v && st.doc.v > 0)) frame.doc = st.doc.value;
@@ -2573,8 +2577,11 @@ const idleOf = (st) =>
 const variantOf = (st) => (st.opts.house ? null : (st.record?.variant ?? null));
 
 // How long a running match waits with none of its people on.
-const abandonOf = (st) =>
-  variantOf(st) ? st.opts.limits.variantAbandonMs : st.opts.limits.abandonMs;
+const abandonOf = (st) => {
+  const L = st.opts.limits;
+  if (!variantOf(st)) return L.abandonMs;
+  return L.variantAbandonMs + (st.match?.turn ? L.claimAfterMs : 0);
+};
 
 const VARIANT_WHY = Object.freeze({
   card: "This pitch plays a game mode. Sign in to play or watch it.",
@@ -2637,6 +2644,40 @@ function noteTurn(cx, by = null) {
   else if (M.turn?.side !== side)
     M.turn = { side, seq: M.seq, at: now, told: false };
   else if (by && M.badge?.seatIds?.[side]?.includes(by)) M.turn.told = true;
+}
+
+// When member `id` may end the running match for the side it waits on (section 4e "A week
+// without a throw"), or null when it is not the other side's: `claimAfterMs` from when the
+// turn came to that side, or from the last thing one of it did since. Nobody's visits, nor
+// anything the waiting side does, move it.
+function claimAt(st, id) {
+  if (!running(st) || !st.match.turn) return null;
+  const { turn, badge, acts } = st.match;
+  const seatIds = (side) => badge?.seatIds?.[side] ?? [];
+  if (!seatIds(turn.side === "A" ? "B" : "A").includes(id)) return null;
+  const last = acts.findLast((r) => seatIds(turn.side).includes(r.m));
+  return Math.max(turn.at, last?.ts ?? 0) + st.opts.limits.claimAfterMs;
+}
+const withClaim = (st, id, view) => {
+  const claim = view && claimAt(st, id);
+  return claim ? { ...view, claim } : view;
+};
+
+// Whether `msg` is what ends the match for the side it waits on, and `id` may: that side's
+// resignation and nothing else, the match won by the other side.
+function claimed(st, id, msg, now) {
+  const at = claimAt(st, id);
+  if (at === null || now < at || msg.over !== true) return false;
+  const { side } = st.match.turn;
+  const { type, side: whose, at: _stamp, ...more } = msg.a;
+  const { winner, how } = snapFacts(msg.snap);
+  return (
+    type === "resign" &&
+    whose === side &&
+    !Object.keys(more).length &&
+    how === "resigned" &&
+    winner === (side === "A" ? "B" : "A")
+  );
 }
 
 // When the side a match waits on is to be told so, or null: nobody of it with an account,
@@ -3426,6 +3467,7 @@ function onAct(cx, conn, who, msg) {
     });
   }
   if (msg.lane !== undefined) return onLaneAct(cx, conn, who, msg);
+  const claims = msg.claim === true && Boolean(variantOf(st));
   const why = !M
     ? "no-match"
     : msg.n !== M.n
@@ -3439,7 +3481,9 @@ function onAct(cx, conn, who, msg) {
           !mayAct(st, who) ||
             // in a race of lanes this is the close: the host's, or that of one who was
             // host when it was made (section 5b)
-            (M.lanes && !M.hosts.includes(who.id))
+            (M.lanes && !M.hosts.includes(who.id)) ||
+            // ending it for the other side, which has not thrown for a week (section 4e)
+            (claims && !claimed(st, who.id, msg, now))
           ? "sender"
           : msg.seq !== M.seq + 1
             ? "seq"
@@ -3470,7 +3514,8 @@ function onAct(cx, conn, who, msg) {
   const r = {
     id: msg.id,
     seq: msg.seq,
-    m: who.id,
+    // (that side's own resignation, for every client and the check of the game)
+    m: claims ? M.badge.seatIds[M.turn.side][0] : who.id,
     a: msg.a,
     h: msg.h,
     s: t.s,
