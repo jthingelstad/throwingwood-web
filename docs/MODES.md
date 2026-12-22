@@ -96,6 +96,8 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
 - **In.** The pitch's record is read first, so a code opens as what it is: a mode's link
   without its mode, or Kubb's with one, goes to the right page. A join names the mode and
   always carries the account's card, a watcher's too (PROTOCOL.md section 4e).
+  A pitch server older than modes (before 50) writes no mode into the document: the page
+  says that the game is not on the site yet, and nothing is played or written.
 - **Sides.** One a side and nothing to set. Whoever comes takes the free side, and the
   host's page starts the game when both are taken. Anybody after them watches.
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
