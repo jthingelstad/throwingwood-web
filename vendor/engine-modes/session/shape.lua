@@ -103,7 +103,7 @@ local function kubbList(list, kubbs, what)
 	return nil
 end
 
-local function game(g, def)
+local function game(g, def, vo)
 	if not tbl(g) then return "no game" end
 	if not PHASES[g.phase] then return "the game's phase is not one the rules know" end
 	if not (SIDE[g.attacker] and SIDE[g.defender]) or g.attacker == g.defender then
@@ -122,16 +122,19 @@ local function game(g, def)
 	-- (2.1.1) one set of rules: a Kid game (2.1.0 and before) is not one this engine plays
 	if g.rules ~= nil then return "not rules the engine knows" end
 	if not tbl(g.king) or g.king.id ~= "king" or not pose(g.king.pose) or g.king.pose.lean then return "the king is not the king" end
-	-- exactly the kubbs a game has: five a side, a1.. and b1..
+	-- exactly the kubbs a game has: five a side, a1.. and b1.., and (4.0.9) a mode's own
+	-- beside them, a6.. (its definition's spareKubbs)
 	local per = #tw.pitch.baseX
-	if not tbl(g.kubbs) or not tbl(g.ids) or #g.ids ~= 2 * per then return "not the kubbs a game has" end
+	local spare = def and def.spareKubbs or 0
+	if not tbl(g.kubbs) or not tbl(g.ids) or #g.ids ~= 2 * per + spare then return "not the kubbs a game has" end
 	local n = 0
 	for _ in pairs(g.kubbs) do n = n + 1 end
-	if n ~= 2 * per then return "not the kubbs a game has" end
+	if n ~= 2 * per + spare then return "not the kubbs a game has" end
 	local ids = {}
 	for _, side in ipairs { "A", "B" } do
 		for i = 1, per do ids[side:lower() .. i] = side end
 	end
+	for i = per + 1, per + spare do ids["a" .. i] = "A" end
 	local seen = {}
 	for _, id in ipairs(g.ids) do
 		if not ids[id] or seen[id] then return "not the kubbs a game has" end
@@ -178,7 +181,7 @@ local function game(g, def)
 		local v = g.variant
 		if v.wait ~= nil and not SIDE[v.wait] then return "the mode waits for no side" end
 		if def.shape then
-			local ok, why = pcall(def.shape, g)
+			local ok, why = pcall(def.shape, g, vo)
 			if not ok then return "not a game of this mode" end
 			return why
 		end
@@ -334,11 +337,15 @@ function shape.snapshot(d, strict)
 		why = tw.modes.refusal(vid, gv.rev, gv.game)
 		if why then return why end
 		def = tw.modes.get(vid, gv.game)
+		why = tw.modes.rulesRefusal(def, gv.rules)
+		if why then return why end
 		if def.game ~= gv.game then return "the game does not say which of the mode's it is" end
 	elseif d.opts.variantRev ~= nil or d.opts.variantOptions ~= nil or d.opts.game ~= nil then
 		return "a mode's options with no mode"
 	end
-	why = game(sv.game, def)
+	why = tw.modes.optionsRefusal(def, d.opts.variantOptions)
+	if why then return why end
+	why = game(sv.game, def, d.opts.variantOptions)
 	if why then return why end
 	if tbl(sv.debris) and sv.debris.exact ~= nil and not shape.validSeats(sv.debris.exact, sv.game.kubbs) then
 		return "invalid seat anchor in the saved pitch"

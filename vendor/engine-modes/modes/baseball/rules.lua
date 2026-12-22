@@ -1,8 +1,9 @@
 -- Baseball Kubb: the rulebook (MODES.md "Baseball view"). Six innings on an ordinary
--- pitch. A half is six batons or three strikes. Field kubbs first, then baseline kubbs, a
--- run each, then the king: a run, counted apart, and the pitch is set up again. A king down
--- before its turn gives the other side a run and a king and ends the half. Tied after the
--- last inning, the side with more kings wins, else the throw-off decides.
+-- pitch, or the seven, eight or nine chosen before the game (since 4.0.10). A half is six
+-- batons or three strikes. Field kubbs first, then baseline kubbs, a run each, then the king:
+-- a run, counted apart, and the pitch is set up again. A king down before its turn gives the
+-- other side a run and a king and ends the half. Tied after the last inning, the side with
+-- more kings wins, else the throw-off decides.
 --
 -- It inherits rules.Game (core/rules) and replaces what a baton, the king and the end of a
 -- turn mean; the inkast, its judgment, raising and penalty kubbs are Kubb's own. A half is
@@ -14,6 +15,10 @@
 --               session plays before turn 1, it is "play" and nothing has been thrown)
 --   wait        the side that won the throw to go, while it chooses its bat (core/modes)
 --   away        the side that bats first
+--   length      "seven" | "eight" | "nine": the innings of a game longer than six; absent, six. A
+--               word, not a number, on purpose: an engine from before 4.0.10 would play six
+--               of them and part from the others there, and its name check refuses a word it
+--               does not know as soon as it is given the game
 --   inning, half ("top" | "bottom"), strikes
 --   halfRuns    runs in the half being played; halfBatons its batons
 --   innings     { A = { runs, ... }, B = { ... } }, one number per half finished
@@ -34,7 +39,8 @@ local abs, sort = math.abs, table.sort
 
 local baseball = {}
 
-baseball.INNINGS = 6   -- read as the game is played: nothing else counts them
+baseball.INNINGS = 6   -- unless the players choose more (baseball.LENGTHS)
+baseball.LENGTHS = { seven = 7, eight = 8, nine = 9 }   -- g.variant.length
 baseball.STRIKES = 3
 
 -- What the creator of the game may still rule on. One place, read as the game is played: a
@@ -55,6 +61,11 @@ baseball.tune = {
 	                   -- measured no different (no early kings at either, 150 games a level pair)
 }
 
+-- How many innings game `g` has: the one place that says so.
+function baseball.innings(g)
+	return baseball.LENGTHS[g.variant.length] or baseball.INNINGS
+end
+
 local Game = {}
 baseball.Game = Game
 
@@ -72,8 +83,11 @@ end
 
 -- Before turn 1: the first side bats first. After a throw to go its winner chooses
 -- (Game:lagWon, Game:chooseBat).
-function baseball.begin(g)
+function baseball.begin(g, opts)
 	local v = g.variant
+	for word, n in pairs(baseball.LENGTHS) do
+		if opts and opts.innings == n then v.length = word end
+	end
 	v.phase = "play"
 	v.away = g.first
 	v.inning, v.half, v.strikes, v.halfRuns, v.halfBatons = 1, "top", 0, 0, 0
@@ -117,7 +131,7 @@ end
 
 -- The last inning is played to three strikes, its batons handed back six at a time.
 function Game:unlimited()
-	return self.variant.phase == "play" and self.variant.inning >= baseball.INNINGS
+	return self.variant.phase == "play" and self:last()
 end
 
 -- No advantage line: every baton is thrown from the baseline.
@@ -215,7 +229,7 @@ end
 
 -- The last inning, being played or over.
 function Game:last()
-	return self.variant.inning >= baseball.INNINGS
+	return self.variant.inning >= baseball.innings(self)
 end
 
 -- The half is over: why is "strikes", "batons", "early" (an early king) or "walkoff".

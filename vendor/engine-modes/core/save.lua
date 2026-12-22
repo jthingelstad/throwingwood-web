@@ -100,6 +100,8 @@ function save.unpack(d)
 		local why = tw.modes.refusal(v.id, v.rev or 0, v.game)
 		if why then return nil, why end
 		def = tw.modes.get(v.id, v.game)
+		why = tw.modes.rulesRefusal(def, v.rules)
+		if why then return nil, why end
 	end
 	local g = setmetatable(d.game, def and def.Game or rules.Game)
 	local sheet = g.sheet

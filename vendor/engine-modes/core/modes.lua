@@ -11,7 +11,7 @@
 --   tw.modes.of(g)          the definition g plays (g.variant's id and game), or nil for Kubb
 --   tw.modes.hook(g, name)  the definition's hook `name` for game g, or nil (Kubb: nil)
 --   tw.modes.ids()          every registered id, sorted
---   tw.modes.offered()      { { id, name, rev, preview, play, seats, scenes, games? } } sorted by
+--   tw.modes.offered()      { { id, name, rev, preview, play, seats, scenes, options?, games? } } sorted by
 --                           id: what a client may ask to play (the API's `modes`)
 --
 -- A definition (every hook optional; MODES.md "Definition"):
@@ -33,6 +33,18 @@
 --   togo      true: the match opens with the throw to go
 --   seats     players a side (1)
 --   batons    the most batons a turn may hold (6), for the snapshot's shape
+--   spareKubbs  kubbs its game has beside the ten, ids a6, a7, ... (none), for the snapshot's
+--             shape; its begin adds them to g.kubbs and g.ids
+--   rules     a game's own rules number (in its `games` entry; none), when its rules change
+--             apart from the mode's rev: `modes` reports it, and its state and options keep it
+--   choices   (4.0.10) the options a player picks before a game, as data, so a client draws them
+--             all with one piece of code: a list of { id, name, default, choices = { { value,
+--             label, text }, ... } } (label for a row of buttons, text to say it alone: "9",
+--             "9 innings"). `modes` reports it as `options`. A mode with it needs no `options`
+--             hook: what is chosen is held to the list, and the default is never written, so
+--             a game that chooses nothing keeps the snapshot it always had. Each option is a
+--             feature a client announces, so a game that uses one starts only among clients
+--             that have it (pitch/lobby startCheck). A game of `games` may have its own
 --   words     a set of every fixed string the mode writes into the saved game (its state's
 --             values, a `how`, a ruling m.text): session/namecheck allows these and no others
 --   Game      a table of rules.Game methods the mode overrides (it inherits the rest)
@@ -42,7 +54,8 @@
 --   begin(g, opts)        fills g.variant (it holds { id, rev } already) before turn 1;
 --                         called again when the throw to go makes the game again with the
 --                         winner's side first (core/match.setFirst)
---   shape(g)              nil, or why a restored game is not one this mode writes
+--   shape(g, vo)          nil, or why a restored game is not one this mode writes (vo: the
+--                         match's own options, nil when it has none)
 --   firstDecided(s, side) who throws first is decided (the throw to go, or the options' own
 --                         when there is none), before the first throw; may open a choice
 --   setup(m, setup)       adjusts the throw about to be made (core/match.setup). It may run
@@ -83,6 +96,53 @@ local function fail(msg) error("modes: " .. msg, 3) end
 
 local HOOKS = { "options", "begin", "shape", "firstDecided", "setup", "boxes", "resolved", "act", "cpu", "view", "over", "facts" }
 
+-- A definition's `choices`, checked as it is defined.
+local function checkChoices(list, what)
+	local seen = {}
+	if type(list) ~= "table" or #list == 0 then fail(what .. "'s choices are not a list") end
+	for _, c in ipairs(list) do
+		if type(c.id) ~= "string" or not c.id:match("^[a-z][A-Za-z0-9]*$") or #c.id > 24 or seen[c.id] then
+			fail(what .. ": an option's id is a short word of its own")
+		end
+		seen[c.id] = true
+		if type(c.name) ~= "string" or type(c.choices) ~= "table" then fail(what .. "'s option " .. c.id .. " has no name or choices") end
+		local default = false
+		for _, x in ipairs(c.choices) do
+			if x.value == nil or type(x.label) ~= "string" or type(x.text) ~= "string" then
+				fail(what .. "'s option " .. c.id .. " has a choice with no value, label or text")
+			end
+			if x.value == c.default then default = true end
+		end
+		if not default then fail(what .. "'s option " .. c.id .. " has a default it does not offer") end
+	end
+end
+
+-- Match options `o` held to the definition's `choices`: a plain table of what was chosen, the
+-- defaults left out, or an error in words. An option the mode does not have is refused, not
+-- dropped: the game would be another one than was asked for.
+local function choose(def, o)
+	local out, known = {}, {}
+	for _, c in ipairs(def.choices) do
+		known[c.id] = true
+		local x = o[c.id]
+		if x ~= nil then
+			local found, labels = nil, {}
+			for i, y in ipairs(c.choices) do
+				labels[i] = y.label
+				if y.value == x then found = y.value end   -- (7.0 is 7: the listed value is kept)
+			end
+			if found == nil then
+				error("newMatch: " .. def.name .. "'s " .. c.name:lower() .. ": one of " .. table.concat(labels, ", "), 0)
+			end
+			if found ~= c.default then out[c.id] = found end
+		end
+	end
+	for k in pairs(o) do
+		if not known[k] then error("newMatch: " .. def.name .. " has no option " .. tostring(k), 0) end
+	end
+	return out
+end
+
 -- A definition's defaults, and its Game, which inherits `over`: a method it does not override
 -- is that one's (a game's: its mode's; a mode's: Kubb's).
 local function fill(def, what, over)
@@ -94,6 +154,10 @@ local function fill(def, what, over)
 	if def.play ~= "turns" and def.play ~= "race" then fail(what .. "'s play is turns or race") end
 	for _, h in ipairs(HOOKS) do
 		if def[h] ~= nil and type(def[h]) ~= "function" then fail(what .. "'s " .. h .. " is not a function") end
+	end
+	if rawget(def, "choices") then
+		checkChoices(def.choices, what)
+		def.options = rawget(def, "options") or function(o) return choose(def, o) end
 	end
 	local G = rawget(def, "Game") or {}
 	G.__index = G
@@ -169,6 +233,30 @@ function modes.refusal(id, rev, game)
 	return nil
 end
 
+-- (4.0.9) A game's own rules number (the `rules` of its entry in `games`), for a game whose
+-- rules change apart from its mode's: the mode's `rev` would refuse every game of it. Why a
+-- game made under rules `n` is not one `def` plays, or nil.
+function modes.rulesRefusal(def, n)
+	if def == nil or n == def.rules then return nil end
+	return "this game was started on another version of " .. (def.gameName or def.name)
+		.. ", which is still changing: start a new one"
+end
+
+-- (4.0.10) Why match options `vo` of the definition `def` are not ones it takes here, or nil: an
+-- option or a value a newer version has. Only for a mode that lists its `choices`.
+function modes.optionsRefusal(def, vo)
+	if not def or not def.choices or vo == nil then return nil end
+	if type(vo) == "table" and pcall(def.options, vo) then return nil end
+	return "this game of " .. (def.gameName or def.name) .. " has options this version does not have"
+end
+
+-- An error with a code a client can test beside the words a player reads: the api's answer
+-- carries both ({ error, code }). "rules": a game of other rules (rulesRefusal).
+local Refused = {}
+Refused.__tostring = function(e) return e.text end
+function modes.refuse(text, code) error(setmetatable({ text = text, code = code }, Refused), 0) end
+function modes.codeOf(e) return getmetatable(e) == Refused and e.code or nil end
+
 function modes.of(g)
 	local v = g and g.variant
 	return v and modes.get(v.id, v.game) or nil
@@ -193,6 +281,16 @@ function modes.ids()
 	return out
 end
 
+local function choicesOf(def)
+	if not def.choices then return nil end
+	local out = {}
+	for i, c in ipairs(def.choices) do
+		out[i] = { id = c.id, name = c.name, default = c.default, choices = {} }
+		for j, x in ipairs(c.choices) do out[i].choices[j] = { value = x.value, label = x.label, text = x.text } end
+	end
+	return out
+end
+
 function modes.offered()
 	local out = {}
 	for i, id in ipairs(ids) do
@@ -207,11 +305,12 @@ function modes.offered()
 			own = {}
 			for j, e in ipairs(d.games) do
 				local x = games[id][e.id]
-				own[j] = { id = e.id, name = e.name, play = x.play, seats = x.seats }
+				own[j] = { id = e.id, name = e.name, play = x.play, seats = x.seats, rules = x.rules,
+					options = choicesOf(x) }
 			end
 		end
 		out[i] = { id = id, name = d.name, rev = d.rev, preview = d.preview, play = modes.get(id).play,
-			seats = modes.get(id).seats, scenes = list, games = own }
+			seats = modes.get(id).seats, scenes = list, options = choicesOf(modes.get(id)), games = own }
 	end
 	return out
 end

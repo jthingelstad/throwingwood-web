@@ -1404,6 +1404,29 @@
         {"hash":"f853b661","type":"throw"},
         {"hash":"a9912161","type":"throw"}
       ]
+    },
+    {
+      "name":"m37-grass-off-A-end-first","start":"94c8e3a6","turns":3,"winner":{"hits":8,"thrown":8,"turns":3,"winner":"A","winnerName":"Team A"},
+      "actions": [
+        {"hash":"aee51364","type":"throw"},
+        {"hash":"d962ff10","type":"throw"},
+        {"hash":"61e8c1ce","type":"throw"},
+        {"hash":"995fb07d","type":"throw"},
+        {"hash":"fb08a9b0","type":"raise"},
+        {"hash":"43e8ed9f","type":"raise"},
+        {"hash":"5d77ee66","type":"throw"},
+        {"hash":"35b70a3c","type":"throw"},
+        {"hash":"99bb9294","type":"throw"},
+        {"hash":"de68ac8f","type":"throw"},
+        {"hash":"f8b20539","type":"throw"},
+        {"hash":"db5cfe12","type":"throw"},
+        {"hash":"3db38e63","type":"throw"},
+        {"hash":"8a210c9b","type":"throw"},
+        {"hash":"19431716","type":"throw"},
+        {"hash":"2331e6a9","type":"throw"},
+        {"hash":"33f2908f","type":"throw"},
+        {"hash":"889873e5","type":"throw"}
+      ]
     }
   ]
 }
