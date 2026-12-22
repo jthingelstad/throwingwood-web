@@ -236,7 +236,10 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(r.fixed, true);
     assert.equal(r.pin.salt.length, 32);
     assert.equal(r.pin.hash, pinHashOf(p.code, r.pin.salt, "9001"));
-    assert.ok(!JSON.stringify(r).includes("9001"));
+    // the digits nowhere else in it (the salt and the hash are random hex, which may
+    // hold any four)
+    const rest = { ...r, pin: { ...r.pin, salt: null, hash: null } };
+    assert.ok(!JSON.stringify(rest).includes("9001"));
     // a code with no record: null, and it opens as a pitch from before 3.0
     assert.equal((await s.record("zz9mpq2rstzz")).json.pitch, null);
     // a bad key

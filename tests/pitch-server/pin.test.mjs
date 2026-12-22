@@ -56,7 +56,12 @@ test("the host sets it: revision 3 members are told, the pitch keeps only a salt
   const kept = h.store.pitch.pin;
   assert.match(kept.hash, /^[0-9a-f]{64}$/);
   assert.equal(typeof kept.salt, "string");
-  assert.doesNotMatch(JSON.stringify(h.store), /4071/);
+  // (the salt, the hash and the members' keys are random, and may hold any four digits)
+  const random = ["salt", "hash", "key"];
+  const plain = JSON.stringify(h.store, (k, v) =>
+    random.includes(k) ? undefined : v,
+  );
+  assert.doesNotMatch(plain, /4071/);
   // a revision 3 join and resync say so; cleared, they do not
   const d = h.join("d", "dora", r3({ pin: "4071" }));
   assert.equal(d.pin, true);
