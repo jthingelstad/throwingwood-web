@@ -2333,13 +2333,12 @@ export class Game {
     const r = this.engine.apply(action);
     if (r && r.ok === false) return r;
     this.emit(action);
-    // the throw whose flight the adopt cut short, flown again from its release
-    if (r?.recording) {
-      this.raceLanes = this.engine.view().lanes ?? null;
-      this.startPlayback(r.recording, true, r);
-      return r;
-    }
-    this.raceSeen();
+    // the wood where it lies: the flight the adopt cut short is not flown again (an
+    // apply's answer is not a frame's, which a playback is made from), and the lane
+    // waits for its result as after any throw
+    this.play = null;
+    this.enter(this.engine.view());
+    this.raceLanes = this.engine.view().lanes ?? null;
     return r;
   }
 

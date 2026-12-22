@@ -1693,7 +1693,7 @@ export class Pitch {
 
   // After the pitch's state is taken: a race's own actions the pitch refused, applied
   // again in order after what it holds, each committed as the next action.
-  retryRace() {
+  retryRace(soon = false) {
     const list = this.raceRetry;
     if (!list?.length) return;
     if (this.mode !== "match" || this.outOfStep) {
@@ -1701,9 +1701,19 @@ export class Pitch {
       return;
     }
     // a rebuild still being made: once it is in
-    if (this.rebuilding || this.rebuildWait || this.game.engine.job) {
+    if (this.rebuilding || this.rebuildWait) {
       clearTimeout(this.raceRetryTimer);
       this.raceRetryTimer = setTimeout(() => this.retryRace(), 50);
+      return;
+    }
+    // a sliced rebuild ends inside its own job's last slice: as soon as that returns,
+    // before the next frame, so the aim the adopt opened takes no swing first
+    if (this.game.engine.job) {
+      if (!soon) queueMicrotask(() => this.retryRace(true));
+      else {
+        clearTimeout(this.raceRetryTimer);
+        this.raceRetryTimer = setTimeout(() => this.retryRace(), 16);
+      }
       return;
     }
     this.raceRetry = null;
