@@ -265,7 +265,7 @@ export class ModePitch extends Pitch {
     return `${linkOrigin()}/p/${this.code}?variant=${this.variant}`;
   }
   share() {
-    openSharePitch(this.ui, {
+    this.shareSheet = openSharePitch(this.ui, {
       link: this.linkFor(),
       title: T.shareTitle,
       text: T.shareText(this.mod.name),
@@ -351,7 +351,11 @@ export class ModePitch extends Pitch {
   onNeed(need) {
     setTimeout(() => this.drain(), 0);
     this.renderNet();
-    if (this.mode !== "match" || need.kind !== "over") return;
+    if (this.mode !== "match") return;
+    // the friend came while the link was still on the screen: the game has begun
+    this.shareSheet?.close();
+    this.shareSheet = null;
+    if (need.kind !== "over") return;
     this.overSnap ??= this.game.engine.snapshot();
     if (this.mod.end) return; // the mode's own (src/game/mode-host.js)
     this.cards.notice({
