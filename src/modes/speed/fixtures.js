@@ -78,11 +78,11 @@ const doneB = lane(0, [4100, 9300, 13900, 21000, 27300, 31900], {
 // The second game's views (its field rules): eight lanes, yours the first. `field` and
 // `waiting` name who sent each kubb.
 const FIELD = [
-  { id: "a6", x: -1.2, y: 6.2 },
-  { id: "a7", x: 0.9, y: 5.4 },
-  { id: "a8", x: 0.1, y: 6.8 },
-  { id: "a9", x: 1.6, y: 6.4 },
-  { id: "a10", x: -0.4, y: 5.1 },
+  { id: "a6", x: 0.412, y: 5.086 },
+  { id: "a7", x: -0.572, y: 5.791 },
+  { id: "a8", x: -0.003, y: 5.17 },
+  { id: "a9", x: 0.558, y: 5.069 },
+  { id: "a10", x: 0.179, y: 5.264 },
 ];
 const sent = (...from) =>
   from.map((L, i) => ({ ...FIELD[i], from: L, at: 1000 * i }));

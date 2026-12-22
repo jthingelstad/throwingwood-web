@@ -958,8 +958,20 @@
 .many-bad {
   color: var(--many-bad);
 }
-.many-clear {
+.many-clear,
+.many-multi {
   color: var(--sp-me);
+}
+/* two or three with one baton: it jumps out */
+.many .many-multi {
+  transform-origin: left center;
+  overflow: visible;
+  animation: many-multi 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes many-multi {
+  from {
+    transform: scale(1.7);
+  }
 }
 @keyframes many-hit {
   from {
@@ -968,7 +980,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .many-hit,
+  .many .many-hit,
   .many-slot[data-kubb="coming"],
   .many[data-danger="2"] .many-warn,
   .many-t[data-at-me="1"] {

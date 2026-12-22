@@ -19,7 +19,7 @@ import {
   tagOf,
   waitingFrom,
 } from "../../src/modes/speed/many-view.js";
-import { makeField } from "../../src/modes/speed/field.js";
+import { layTags, makeField } from "../../src/modes/speed/field.js";
 import { kingRules, manyRules } from "../../src/modes/speed/pages.js";
 import { Race } from "../../src/modes/speed/race.js";
 import fixtures from "../../src/modes/speed/fixtures.js";
@@ -157,6 +157,73 @@ test("the callouts: who cracked whom, who is out, what was sent", () => {
     { from: "F", to: "G", n: 2, at: 32600 },
   ];
   assert.deepEqual(said(calm, sent), ["Bot 5 sent you 2", "Sent 1 to Bot 2"]);
+});
+
+test("two with one baton: said, unless what it did is the bigger news", () => {
+  const took = (n, more) => {
+    const v = step("calm");
+    v.lanes.A.last = { t: 30000, down: [], field: [], early: [], took: n };
+    v.many.attacks = [{ from: "A", to: "C", n, at: 32000 }];
+    more?.(v);
+    return v;
+  };
+  assert.deepEqual(said(calm, took(1)), ["Sent 1 to Bot 2"]);
+  assert.deepEqual(said(calm, took(2)), ["Double!"]);
+  assert.deepEqual(said(calm, took(3)), ["Triple!"]);
+  assert.deepEqual(said(calm, took(4)), ["4 with one baton!"]);
+  assert.deepEqual(said(took(2), took(2)), [], "once");
+  const cracked = took(2, (v) => {
+    v.lanes.E.cracks = 1;
+    v.events = [{ kind: "crack", lane: "E", by: "A", at: 1, cracks: 1 }];
+  });
+  assert.deepEqual(said(calm, cracked), ["You cracked Bot 4"]);
+  const mine = took(2, (v) => {
+    v.lanes.A.cracks = 1;
+    v.events = [{ kind: "crack", lane: "A", by: "H", at: 1, cracks: 1 }];
+  });
+  assert.deepEqual(said(calm, mine), ["Bot 7 cracked you · 2 left"]);
+  const early = took(2, (v) => (v.lanes.A.last.early = ["b1"]));
+  assert.deepEqual(said(calm, early), ["Double!"]);
+});
+
+test("the numbers over sent kubbs stay clear of each other and of the kubbs", () => {
+  // five close together, as they land (11 cm apart at the nearest)
+  const at = [
+    [100, 200, 5.0],
+    [111, 192, 5.2],
+    [108, 186, 5.3],
+    [125, 190, 5.25],
+    [96, 170, 5.8],
+  ];
+  const tags = at.map(([x, y, far], i) => ({
+    it: { id: `a${6 + i}`, y: far },
+    x,
+    y,
+    w: 20,
+    h: 20,
+  }));
+  const bodies = tags.map((t) => ({
+    it: t.it,
+    x0: t.x - 4,
+    x1: t.x + 4,
+    y0: t.y,
+    y1: t.y + 18,
+  }));
+  const laid = layTags(tags, bodies, 2);
+  assert.equal(laid.length, 5);
+  const box = (l) => [l.x - 10, l.y - 10, l.x + 10, l.y + 10];
+  const over = (a, b) =>
+    a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  laid.forEach((l, i) => {
+    assert.ok(l.y + 10 < l.top, "over its own kubb");
+    for (const m of laid.slice(i + 1))
+      assert.ok(!over(box(l), box(m)), `${l.it.id} over ${m.it.id}`);
+    for (const b of bodies)
+      assert.ok(!over(box(l), [b.x0, b.y0, b.x1, b.y1]), "over a kubb");
+  });
+  // one alone stands right over its kubb
+  const [one] = layTags(tags.slice(0, 1), bodies.slice(0, 1), 2);
+  assert.equal(one.y, 200 - 2 - 10);
 });
 
 test("one callout at a time, the weightier first, none about long ago", () => {

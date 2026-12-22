@@ -87,7 +87,7 @@ export class EngineError extends Error {}
 // A match from outside refused for its names (the engine's names.check): show "This
 // match has a name the game did not make", never the message's places to a player.
 // What the engine refused with: `code` is its own word for why, where it gives one ("rules":
-// a game of other rules than it plays, engine 4.0.9), to test in place of the sentence.
+// a game of other rules than it plays, engine 4.0.11), to test in place of the sentence.
 const refused = (E, method, out) => {
   const err = new E(`${method}: ${out.error}`);
   if (out.code) err.code = out.code;

@@ -143,7 +143,7 @@ export function revOf(engine, id) {
 }
 
 // Whether this engine refuses a kept game for its rules: a mode's one game may change its own
-// (Speed's second, engine 4.0.9) while its `rev`, and its other games, stay as they were.
+// (Speed's second, engine 4.0.11) while its `rev`, and its other games, stay as they were.
 // Asked of the engine by its code, never by its words, with nothing set up.
 export function rulesRefused(engine, save) {
   try {

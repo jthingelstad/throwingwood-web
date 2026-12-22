@@ -175,6 +175,12 @@ export function lastFrom(view, L) {
   return list[taken - 1] ?? null;
 }
 
+// Two kubbs and more with one baton.
+export const multiWord = (n) =>
+  n === 2 ? "Double!" : n === 3 ? "Triple!" : `${n} with one baton!`;
+
+const FIELD_FIRST = "Field kubbs first";
+
 // What happened between two views, as short callouts: [{ text, kind, rank }], what matters
 // most first. rank 3: yours to know at once; 2: worth a line; 1: only when nothing else is.
 export function callouts(was, view, me = view?.lane ?? "A") {
@@ -204,7 +210,7 @@ export function callouts(was, view, me = view?.lane ?? "A") {
         );
       // a base kubb struck with the field still up was stood up again: say why
       if (b.last?.early?.length && b.last.t !== a.last?.t)
-        add(2, "bad", "Field kubbs first");
+        add(2, "bad", FIELD_FIRST);
     } else if (b.out && !a.out) {
       const mine = b.out === "cracked" && by === me;
       add(
@@ -214,6 +220,16 @@ export function callouts(was, view, me = view?.lane ?? "A") {
       );
     } else if (cracked && by === me) add(2, "good", `You cracked ${who(L)}`);
   }
+  // one baton that took two or more of yours, unless what it did to a rival or your pitch is
+  // the news (one line a baton, the weightier)
+  const last = view.lanes[me]?.last;
+  const took = last?.took ?? 0;
+  const multi = took >= 2 && last.t !== was.lanes?.[me]?.last?.t;
+  if (multi && !out.some((c) => c.rank === 3 || c.kind === "good")) {
+    const i = out.findIndex((c) => c.text === FIELD_FIRST);
+    if (i >= 0) out.splice(i, 1);
+    add(2.5, "multi", multiWord(took));
+  }
   const had = was.many.attacks?.length ?? 0;
   if ((view.many.attacks?.length ?? 0) > had) {
     // (the list is in the order they land: what is new is what the old one has not)
@@ -221,7 +237,8 @@ export function callouts(was, view, me = view?.lane ?? "A") {
     const seen = new Set((was.many.attacks ?? []).map(key));
     for (const a of view.many.attacks) {
       if (seen.has(key(a))) continue;
-      if (a.from === me) add(1, "good", `Sent ${a.n} to ${who(a.to)}`);
+      if (a.from === me && !multi)
+        add(1, "good", `Sent ${a.n} to ${who(a.to)}`);
       else if (a.to === me && isIn(view.lanes[me]))
         add(2, "bad", `${who(a.from)} sent you ${a.n}`);
     }
