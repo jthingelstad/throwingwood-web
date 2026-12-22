@@ -298,6 +298,8 @@ both(
     const rows = await rowsOf(s, id);
     assert.deepEqual((await badges.settle(id, { game: key })).changes, []);
     assert.deepEqual(await rowsOf(s, id), rows);
+    // counted already when the badges were read first, they are still this game's
+    assert.deepEqual((await badges.settle(id, { game: key })).brought, brought);
     // a second win brings no level
     const next = await played(s, { A: [id], facts: { A: won } });
     assert.deepEqual((await badges.settle(id, { game: next })).brought, []);
@@ -308,6 +310,9 @@ both(
     const kept = (await rowsOf(s, id)).find((r) => r.id === "baseballWon");
     assert.deepEqual([kept.count, kept.level], [null, "beginner"]);
     assert.ok(kept.earned.beginner);
+    // and a later game does not bring what was there before it
+    const later = await played(s, { A: [id], facts: { A: won } });
+    assert.deepEqual((await badges.settle(id, { game: later })).brought, []);
   },
 );
 

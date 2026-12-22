@@ -198,7 +198,13 @@ export function createModeBadges({ store, now = Date.now, rules = RULES }) {
       const before = rankOf(row?.level);
       const rank = Math.max(before, got.rank);
       const level = LEVELS[rank - 1] ?? null;
-      if (without && rank > Math.max(before, without[badge].rank))
+      // (a level kept already is this game's when it came with it: the badges may have
+      // been read between the game's check and this count)
+      if (
+        without &&
+        got.rank > without[badge].rank &&
+        (got.rank > before || row.earned[level] === got.earned[level])
+      )
         brought.push({ id: badge, level });
       if (row ? row.count === got.count && before === rank : !got.count)
         continue;
