@@ -1184,6 +1184,11 @@ export class Game {
   // against the restored hash and in place before the view is entered, so a listener
   // that runs on entering (a match that is over records itself) sees the whole match.
   adopt(snapshotText, trail = null) {
+    // a race's own throw still being computed is finished first, so its actions go out
+    // (and the pitch takes them again over its state, src/net/pitch.js retryRace): the
+    // restore would drop it, never completed, and the throw with it
+    if (this.racing && this.engine.job && this.raceSlicedActs)
+      this.engine.finish();
     this.engine.restoreChecked(snapshotText);
     this.raceHeld = false; // the aim the adopt opens is a fresh one
     this.raceLandedFor = 0;
@@ -1220,6 +1225,8 @@ export class Game {
     this.queue.length = 0;
     this.play = null;
     this.enter(this.engine.view());
+    // a race's need leaves the phase as it was: never a playback with nothing playing
+    if (this.phase === "play") this.phase = "wait";
   }
 
   // `own`: the hash the engine gave just after this action (a race's frame makes several
@@ -2450,6 +2457,11 @@ export class Game {
 
   playFrame(dt, now) {
     let p = this.play;
+    // (nothing playing: the view as it stands)
+    if (!p) {
+      this.phase = "idle";
+      return this.enter(this.engine.view());
+    }
     // a throw in flight whose job is gone (the session was replaced under it): nothing
     // will complete it
     if (p.pending && !this.engine.job) {

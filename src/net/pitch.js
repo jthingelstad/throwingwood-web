@@ -1628,6 +1628,23 @@ export class Pitch {
   // client sends it again after a reconnect until the pitch answers; a refusal (someone
   // else was first) brings the whole pitch back (onRefused).
   onAction(action, snap, hash) {
+    // a race's own action made while a rebuild is awaited (a sliced throw completing in
+    // it, Game.adopt): taken again over the pitch's state with any refused (retryRace)
+    if (
+      this.game.racing &&
+      this.mode === "match" &&
+      this.rebuildWait &&
+      !this.refused &&
+      !this.observe &&
+      !this.outOfStep
+    ) {
+      (this.raceRetry ??= []).push({
+        n: this.local.n,
+        seq: Infinity,
+        a: action,
+      });
+      return;
+    }
     if (
       this.mode !== "match" ||
       this.refused ||
