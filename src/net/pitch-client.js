@@ -62,6 +62,7 @@ export const pitchTune = {
   actWindow: 1, // sent and not answered at once, at most ...
   actBurst: 20, // ... and sent at once after a quiet spell, at most ...
   actRate: 15, // ... then this many a second
+  hostLateMs: 10000, // so long after a change of host, the one before may still act as host
   rateRetryMs: 1000, // told "too many messages": what is out unanswered goes again
   logRetryMs: 5000, // a full resync whose log the pitch could not send: asked again
 };
@@ -314,6 +315,8 @@ export class PitchClient {
     this.ws = null;
     this.joined = false; // this connection has had its `joined`
     this.ever = false; // any connection has
+    this.hostSeen = null; // the host last told of, and since when (hostsNow)
+    this.hostAt = 0;
     this.waitState = false; // a resync on its way: stamped frames wait for it
     // the whole pitch was asked for and has not come: a connection lost before it does
     // joins again for all of it, never for what came after the last action (this side
@@ -819,6 +822,8 @@ export class PitchClient {
     if (this.rev >= REVISION_CARDS) this.setPinOn(m.pin === true);
     this.s = m.s ?? this.s;
     this.host = m.host ?? null;
+    this.hostSeen = this.host;
+    this.hostAt = this.now();
     this.members = [...(m.members ?? [])];
     if ("doc" in m) {
       this.doc = m.doc ?? null;
@@ -910,7 +915,7 @@ export class PitchClient {
     for (const f of frames) {
       // the host as of this frame: host frames come in the same order (`s`), so this is
       // who was host when the pitch relayed it (engine 1.5's applyFrom `ctx.host`)
-      const a = actOf(f, this.host);
+      const a = actOf(f, this.hostsNow());
       if (this.match && this.match.n === a.n && a.seq > this.match.seq) {
         this.match.seq = a.seq;
         this.match.h = a.h;
@@ -977,9 +982,23 @@ export class PitchClient {
     L.acts.push(e);
   }
 
+  // Who hosts, for an act relayed now: the host as of its frame, and for a moment after
+  // the host changed (or this side joined) every host of the match, as the log's rebuild
+  // has it. A stand-in's throw made just before the host came back reaches the pitch just
+  // after, and the pitch keeps it: refused here, this page would be out of step for good.
+  hostsNow() {
+    const L = this.log;
+    if (!L || L.n !== this.match?.n) return this.host;
+    if (this.now() - this.hostAt > this.tune.hostLateMs) return this.host;
+    const others = L.start.hosts.filter((x) => x !== this.host);
+    return others.length ? [this.host, ...others].filter(Boolean) : this.host;
+  }
+
   // Every member who has been host during the match (the engine's rebuild takes the
   // computer's actions from any of them).
   logHost() {
+    if (this.host !== this.hostSeen) this.hostAt = this.now();
+    this.hostSeen = this.host;
     const L = this.log;
     if (!L || !this.host || this.match?.over) return;
     if (!L.start.hosts.includes(this.host)) L.start.hosts.push(this.host);

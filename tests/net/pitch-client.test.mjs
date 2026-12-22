@@ -501,6 +501,50 @@ test("pitch client: refused, then cut off before the pitch's state comes: joins 
   closeAll();
 });
 
+test("pitch client: just after the host changed, an action is heard with every host of the match; later with the host alone", async () => {
+  const quick = await startPitchServer({
+    options: { limits: { hostGraceMs: 60 } },
+  });
+  try {
+    const code = makePitchCode();
+    const f = flakyWs();
+    const on = { url: quick.url, tune: { ...fast, hostLateMs: 300 } };
+    const a = join(code, "hanna", { ...on, WebSocket: f.WebSocket });
+    await a.ready;
+    const b = join(code, "gus", on);
+    await b.ready;
+    await a.start({
+      doc: { started: true },
+      n: 1,
+      h: "h0",
+      snap: "s0",
+      meta: {},
+    });
+    await until(() => b.match?.n === 1);
+    // hanna, who hosts, loses the line; gus hosts, and throws for hanna
+    f.ctl.down = true;
+    a.ws.close();
+    await until(() => b.host === "gus-member-id", 3000, "gus hosting");
+    b.act(act(1));
+    await until(() => b.pending.length === 0);
+    const heard = hear(a);
+    f.ctl.down = false;
+    await until(() => a.host === "hanna-member-id", 3000, "hanna hosting");
+    await until(() => heard.length === 1, 2000, "the missed one");
+    // gus's next throw was made before the change of host reached gus
+    b.act(act(2));
+    await until(() => heard.length === 2, 2000, "the late one");
+    assert.deepEqual(heard[1].host, ["hanna-member-id", "gus-member-id"]);
+    await new Promise((r) => setTimeout(r, 350));
+    b.act(act(3));
+    await until(() => heard.length === 3, 2000, "a later one");
+    assert.equal(heard[2].host, "hanna-member-id");
+  } finally {
+    closeAll();
+    await quick.close();
+  }
+});
+
 test("pitch client: a jump in the pitch's sequence asks for the whole pitch", async () => {
   const code = makePitchCode();
   const a = join(code, "hanna");

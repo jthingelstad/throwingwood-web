@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.46",
+    "date": "2026-12-22",
+    "engine": "3.3.2",
+    "notes": [
+      "A throw made for an away player just as the host comes back counts on every screen. The match could stop for everybody."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.45",
     "date": "2026-12-22",
     "engine": "3.3.2",
