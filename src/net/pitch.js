@@ -1525,13 +1525,10 @@ export class Pitch {
     this.start();
   }
 
-  // A new match's log, kept here so its replay can be watched at its end without asking
-  // the api; null when this browser has not seen every action.
-  newLog(n, h0, meta) {
-    if (this.result?.n !== n) this.result = null;
-    this.refusedWait = false;
-    this.forgetRace();
-    // Take the signed-in baseline before verification can count this game.
+  // The signed-in player's badges before match n, asked before verification can count
+  // it: at its start, or on the way back into it (a page loaded again part way through).
+  // Asked only at the end, a level this match earned could look like one held already.
+  takeBadgeStart(n) {
     this.badgeStart =
       this.badges &&
       !this.observe &&
@@ -1540,6 +1537,15 @@ export class Pitch {
       engineHasBadges(this.matchMm)
         ? { n, owner: profileId(), self: momentSelf(this.badges.api, true) }
         : null;
+  }
+
+  // A new match's log, kept here so its replay can be watched at its end without asking
+  // the api; null when this browser has not seen every action.
+  newLog(n, h0, meta) {
+    if (this.result?.n !== n) this.result = null;
+    this.refusedWait = false;
+    this.forgetRace();
+    this.takeBadgeStart(n);
     // a new match: the last one's badge moment, if still up, goes (no winner card after)
     this.moment?.close?.(true);
     this.acts = [];
@@ -2149,6 +2155,9 @@ export class Pitch {
     this.game.seat = this.seatFor(this.control);
     this.game.localSide = this.sideHere();
     this.syncView();
+    // back in a match under way whose start this page did not see
+    if (!m.over && this.game.localSide && this.badgeStart?.n !== m.n)
+      this.takeBadgeStart(m.n);
     this.countMatch(m, mm);
     // a match on an engine this page does not carry (docs/ENGINES.md) is
     // watched at most: its snapshot is drawn when this engine can read it, and the card
