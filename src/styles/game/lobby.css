@@ -491,6 +491,17 @@
     top: calc(var(--safe-top) + 66px);
   }
 }
+/* a window near square: no room beside the header, so under it, at its left */
+@media not all and (max-aspect-ratio: 20/21) {
+  @media (max-width: 1000px) and (min-height: 461px) {
+    .net,
+    #ui:has(> .tray:not([hidden])) > .net {
+      top: calc(var(--safe-top) + 18px + var(--rail-h, 130px));
+      left: var(--head-x, 12px);
+      margin: 0 auto 0 0;
+    }
+  }
+}
 /* a phone on its side: the steps are left out and the bar starts lower, so the rail's
    top is free too */
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
