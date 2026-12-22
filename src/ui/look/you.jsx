@@ -12,6 +12,7 @@
 //   openYouTab(host, { model, first, onClose, onBadges, onGames, onSettings })
 //     first  a first sign-in: the card editor opens once the account shows no card
 //   -> { el, close(why) }
+import { useEffect, useRef } from "preact/hooks";
 import { avatarImg, faceImg } from "../art.js";
 import { badgesModel, coin, levelWord, newestBadges } from "../badges-board.js";
 import { ACCOUNT_TEXT } from "../account.js";
@@ -19,6 +20,20 @@ import { kingLine, playedMost } from "../you.js";
 import { TagLine } from "../tag-line.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
 import { Art, LinkRow, TabPage, mountScreen, useModel } from "./page.jsx";
+
+// What the account answers ("Your profile's link is copied."), brought into sight: it
+// stands under the buttons, below the fold of a small phone.
+function Said({ text }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (text) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [text]);
+  return (
+    <p class="lk-said" role="status" data-test="account-status" ref={ref}>
+      {text}
+    </p>
+  );
+}
 
 export const YOU_TAB_TEXT = {
   title: "You",
@@ -213,9 +228,7 @@ export function You({ model, onBadges, onGames, onSettings }) {
           </BigButton>
         </div>
       ) : null}
-      <p class="lk-said" role="status" data-test="account-status">
-        {model.said}
-      </p>
+      <Said text={model.said} />
     </TabPage>
   );
 }
