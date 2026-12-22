@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
 import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
+import { MODE_CHIPS } from "../../backend/api/mode-chips.mjs";
 import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
@@ -443,6 +444,252 @@ both(
     assert.equal((await turn({}, "turn:1:9")).status, 400);
   },
   () => ({ senders: (heard = senders()) }),
+);
+
+// The reel function's answer about the next mode match (backend/reels/verify.mjs), and
+// each check's own arguments.
+let reel;
+const checking = () => {
+  reel = {
+    asked: [],
+    facts: { result: "won", how: "nine", resigned: false, runs: 7 },
+    out: null,
+  };
+  return {
+    runBadges: async () => {
+      throw new Error("a mode's match is no badge's");
+    },
+    verifyMatch: async (data, options) => {
+      reel.asked.push(options);
+      if (reel.out) return reel.out;
+      const lost = { ...reel.facts, result: "lost", runs: 2 };
+      return {
+        ok: true,
+        engine: "4.0.1",
+        mode: {
+          variant: JSON.parse(data).setup.variant,
+          engine: "4.0.1",
+          rev: 1,
+          seats: { A: reel.facts, B: lost },
+        },
+      };
+    },
+  };
+};
+const chipsOf = async (s, who, query = "") => {
+  const r = await s.call("GET", "/account/chips", {
+    cookie: who.cookie,
+    query,
+  });
+  assert.equal(r.status, 200, r.body);
+  return r.json;
+};
+const B = MODE_CHIPS.baseball;
+
+both(
+  "a checked match keeps each seat's facts and pays its mode's chips, once",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const kubbs = await chipsOf(s, a);
+    await chipsOf(s, b);
+    const rows = async () => {
+      const out = [];
+      for (const { id } of [a, b])
+        for (const prefix of ["match#", "badge#", "chips#"])
+          out.push(...(await s.store.query(`acct#${id}`, prefix)));
+      return out;
+    };
+    const before = await rows();
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    // on the list at once, with what it pays not known yet
+    assert.deepEqual(
+      [(await games(a))[0].won, (await games(a))[0].chips],
+      [true, null],
+    );
+    assert.deepEqual(await s.verify(), ["ok"]);
+    // nothing of Kubb's facts was asked for
+    assert.equal(reel.asked[0].facts, null);
+    const won = B.played + B.win.person;
+    assert.deepEqual(
+      [(await games(a))[0].chips, (await games(b))[0].chips],
+      [won, B.played],
+    );
+    const [row] = await s.store.query(`acct#${a.id}`, "mode-game#");
+    assert.deepEqual(
+      [row.checked, row.facts, row.rev, row.engine, row.paid],
+      [true, reel.facts, 1, "4.0.1", won],
+    );
+    // the pushes again, and the check: the row stays, and nothing is paid twice
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    await s.verify();
+    await s.again({ pitch: code, made: T0, n: 1 });
+    assert.deepEqual(
+      (await s.store.query(`acct#${a.id}`, "mode-game#"))[0],
+      row,
+    );
+    const mine = await chipsOf(s, a, "variant=baseball");
+    assert.deepEqual(
+      [mine.balance, mine.today.paid, mine.today.of, mine.streak],
+      [kubbs.balance + won, 1, B.perDay, 1],
+    );
+    // the balance is one; Kubb's own day, run and payments are as they were
+    assert.deepEqual(await chipsOf(s, a), {
+      ...kubbs,
+      balance: kubbs.balance + won,
+    });
+    // and no badge, no kept match, no payment on Kubb's list
+    assert.deepEqual(await rows(), before);
+    const out = (await s.call("GET", "/account/export", { cookie: a.cookie }))
+      .json;
+    assert.deepEqual(
+      [out.modeGames[0].chips, out.modeGames[0].facts],
+      [won, reel.facts],
+    );
+  },
+  checking,
+);
+
+both(
+  "each mode has its own day and run of wins, into one balance",
+  async (s) => {
+    const { a, code, seats } = await two(s);
+    const power = (await s.make(a.cookie, { variant: "power" })).json.pitch;
+    const play = async (n, variant = "baseball") => {
+      const at = variant === "power" ? power.code : code;
+      const meta = { ...META, setup: { ...META.setup, variant } };
+      const m = match(s, at, seats, { n, variant, meta });
+      await m.start();
+      await m.act(1, OVER);
+      await m.keep();
+      assert.deepEqual(await s.verify(), ["ok"]);
+      s.advance(1000);
+      const mine = await chipsOf(s, a, `variant=${variant}`);
+      return [mine.today.paid, mine.streak, mine.balance];
+    };
+    const win = B.played + B.win.person;
+    let { balance } = await chipsOf(s, a);
+    for (let n = 1; n <= B.perDay; n++) {
+      balance += win + B.streak.step * (n - 1);
+      assert.deepEqual(await play(n), [n, n, balance]);
+    }
+    // past the day's games: kept, its facts too, the run going on, and nothing paid
+    const n = B.perDay + 1;
+    assert.deepEqual(await play(n), [B.perDay, n, balance]);
+    // another mode's day and run are untouched by it
+    const P = MODE_CHIPS.power;
+    balance += P.played + P.win.person;
+    assert.deepEqual(await play(1, "power"), [1, 1, balance]);
+    // the next day pays again
+    s.advance(DAY);
+    balance += win + Math.min(B.streak.cap, B.streak.step * n);
+    assert.deepEqual(await play(n + 1), [1, n + 1, balance]);
+    assert.equal((await chipsOf(s, a)).balance, balance);
+  },
+  checking,
+);
+
+both(
+  "a match that does not play again pays nothing; one that cannot be checked waits",
+  async (s) => {
+    const { a, code, games, seats } = await two(s);
+    const { balance } = await chipsOf(s, a);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    const replay = async (n) =>
+      (
+        await s.call("GET", "/replay", { query: `pitch=${code}&variant=any` })
+      ).json.games.find((g) => g.n === n);
+    // a reel function without the mode's engine, or this revision of its rules
+    reel.out = { ok: false, why: "engine", step: "engine" };
+    assert.deepEqual(await s.verify(), ["engine"]);
+    assert.equal((await games(a))[0].chips, null);
+    assert.equal((await replay(1)).winner, "A");
+    // asked again once it has it
+    reel.out = null;
+    assert.equal((await s.again({ pitch: code, made: T0, n: 1 })).verify, "ok");
+    const paid = (await games(a))[0].chips;
+    assert.ok(paid > 0);
+    // a forged one
+    s.advance(1000);
+    const next = match(s, code, seats, { n: 2 });
+    await next.start();
+    await next.act(1, OVER);
+    await next.keep();
+    reel.out = { ok: false, why: "does-not-replay", step: "snap" };
+    assert.deepEqual(await s.verify(), ["does-not-replay"]);
+    assert.equal((await games(a))[0].chips, 0);
+    assert.equal((await replay(2)).winner, null);
+    assert.equal((await chipsOf(s, a)).balance, balance + paid);
+    const [, row] = await s.store.query(`acct#${a.id}`, "mode-game#");
+    assert.deepEqual([row.checked, row.facts], [false, undefined]);
+    // nor one that plays as another mode than its pitch's
+    reel.out = null;
+    s.advance(1000);
+    const meta = { ...META, setup: { ...META.setup, variant: "power" } };
+    const other = match(s, code, seats, { n: 3, meta });
+    await other.start();
+    await other.act(1, OVER);
+    await other.keep();
+    assert.deepEqual(await s.verify(), ["does-not-replay"]);
+    assert.equal((await games(a))[0].chips, 0);
+  },
+  checking,
+);
+
+both(
+  "who resigned, who played both sides, and a race nobody won",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const paid = async (n, accounts, facts, who = a) => {
+      reel.facts = { result: "won", how: "nine", resigned: false, ...facts };
+      const m = match(s, code, accounts, { n });
+      await m.start();
+      await m.act(1, OVER);
+      await m.keep();
+      assert.deepEqual(await s.verify(), ["ok"]);
+      s.advance(DAY);
+      return (await games(who)).find((g) => g.n === n).chips;
+    };
+    // an early resignation pays for playing alone
+    assert.equal(await paid(1, seats, { how: "resigned" }), B.played);
+    assert.equal(await paid(2, { A: [a.id], B: [a.id] }, {}), 0);
+    assert.equal(await paid(3, seats, { result: undefined }), 0);
+    // against the computer, by its level
+    assert.equal(
+      await paid(4, { A: [a.id], B: [null] }, { vsBot: "pro" }),
+      B.played + B.win.pro,
+    );
+    // the side that resigned earns nothing (the fake's B is what A's facts say, lost)
+    assert.equal(
+      await paid(5, seats, { resigned: true, how: "resigned" }, b),
+      0,
+    );
+  },
+  checking,
+);
+
+both(
+  "a mode's chips are read by who has the mode",
+  async (s) => {
+    const { a } = await two(s);
+    const get = async (query, cookie = a.cookie) => {
+      const r = await s.call("GET", "/account/chips", { cookie, query });
+      return [r.status, r.json.error ?? r.json.variant ?? null];
+    };
+    assert.deepEqual(await get("variant=baseball"), [200, "baseball"]);
+    assert.deepEqual(await get("variant=speed"), [403, "variant"]);
+    assert.deepEqual(await get("variant=any"), [400, "bad-variant"]);
+    const c = await s.signIn("c@example.com");
+    assert.deepEqual(await get("variant=baseball", c.cookie), [403, "variant"]);
+  },
+  checking,
 );
 
 both("a match left behind leaves the list", async (s) => {

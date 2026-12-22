@@ -1921,6 +1921,8 @@ export function createSocial({
         pitch: r.pitch ?? null,
         side: r.side ?? null,
         won: r.over && r.winner ? r.winner === r.side : null,
+        chips: r.paid ?? null,
+        facts: r.facts ?? null,
         seats: {
           A: (Array.isArray(r.seats?.A) ? r.seats.A : []).map(seatOut),
           B: (Array.isArray(r.seats?.B) ? r.seats.B : []).map(seatOut),

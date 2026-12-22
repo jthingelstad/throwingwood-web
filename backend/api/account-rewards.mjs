@@ -1,4 +1,6 @@
 import { ApiError } from "./checks.mjs";
+import { createModeChips } from "./mode-chips.mjs";
+import { variantAsked } from "./social.mjs";
 
 // Authentication and account transactions stay with createAccounts.
 export function rewardRoutes({
@@ -9,12 +11,15 @@ export function rewardRoutes({
   takeUse,
   failed,
   store,
+  now,
   within,
   limits,
   hash,
   isBetaBuild,
   json,
 }) {
+  const modeChips = createModeChips({ store, now });
+
   // ---------- badges (badges.mjs, API.md "Badges") ----------
 
   const badgesOn = () => {
@@ -31,7 +36,11 @@ export function rewardRoutes({
   // newest payments. Badge levels reached and not yet paid are paid first.
   async function chipsRoute(req) {
     badgesOn();
-    const { id } = await signedIn(req);
+    const { id, acct } = await signedIn(req);
+    // a game mode's day and run of wins, beside the same balance (API.md "Modes")
+    const variant = variantAsked(req);
+    if (variant && !acct.modes?.includes(variant))
+      throw new ApiError("variant", "Your account does not have that mode.");
     try {
       await badges.chips.payBadges(id);
     } catch (error) {
@@ -40,6 +49,7 @@ export function rewardRoutes({
     // the gifts due, and the ones not yet seen (API.md "Gifts"): a client that reads
     // its chips needs no other call to show them
     await badges.gifts.pay(id);
+    if (variant) return json(200, await modeChips.mine(id, variant));
     const mine = await badges.chips.mine(id);
     return json(200, { ...mine, news: await newsOf(id) });
   }

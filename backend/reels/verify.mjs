@@ -64,8 +64,14 @@ export async function verifyMatch({
   const own = played
     ? carriedLookup({ carried, engine, sources })(played)
     : null;
-  if (!own || majorMinor(own.engine) !== played || !engines.includes(played))
+  const variant = variantOf(r);
+  if (
+    !own ||
+    majorMinor(own.engine) !== played ||
+    (!variant && !engines.includes(played))
+  )
     return no("engine", "engine");
+  if (variant) return verifyMode(r, own, variant);
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
@@ -140,6 +146,58 @@ export async function verifyMatch({
     return { ok: true, engine: e.version ?? null };
   } catch {
     // anything the engine refuses outright (an assert)
+    return no("does-not-replay", "engine-error");
+  } finally {
+    try {
+      e?.lua.global.close();
+    } catch {
+      // closed already
+    }
+  }
+}
+
+// The game mode a replay's options name ({ id, rev }), or null for Kubb's.
+function variantOf(r) {
+  try {
+    const o = r.setup ?? JSON.parse(r.start)?.opts;
+    if (!o?.variant) return null;
+    const last = JSON.parse(r.snap);
+    return { id: o.variant, rev: last?.opts?.variantRev ?? null };
+  } catch {
+    return null;
+  }
+}
+
+// A game mode's match (backend/api/API.md "Modes"), held to all of the above by the
+// engine's own modeFacts, which gives each side's seat facts too:
+//   { ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }
+// The modes' engine is in no list of Kubb's (`engines`). A mode, or a revision of it, that
+// the engine carried does not play is "engine": no verdict on the match.
+async function verifyMode(r, own, { id, rev }) {
+  let e = null;
+  try {
+    e = await Engine.create({ sources: own.sources });
+    const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
+    if (!plays.some((m) => m.id === id && m.rev === rev))
+      return no("engine", "engine");
+    const out = e.call("modeFacts", {
+      ...(typeof r.start === "string"
+        ? { start: r.start }
+        : { setup: r.setup }),
+      h0: r.h0 ?? undefined,
+      log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined })),
+      snap: r.snap,
+      players: r.players ?? undefined,
+      verify: true,
+    });
+    if (out?.ok !== true) return no("does-not-replay", out?.step ?? "load");
+    const engine = e.version ?? own.engine;
+    return {
+      ok: true,
+      engine,
+      mode: { variant: out.variant, engine, rev: out.rev, seats: out.seats },
+    };
+  } catch {
     return no("does-not-replay", "engine-error");
   } finally {
     try {

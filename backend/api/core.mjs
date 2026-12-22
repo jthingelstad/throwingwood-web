@@ -137,9 +137,10 @@ export const VERIFY_TRIES = 10;
 
 // A line of a pitch's list of games as the replay answer gives it: the winner and the
 // turn only once that game's result is verified (API.md "Verified results").
-// A game mode's is as its match ended: nothing is shown of it but to its own client.
+// A game mode's is as its match ended until a check refuses it: nothing is shown of it but
+// to its own client, and its check may be waiting for the reel function to have its engine.
 export const gameAnswer = ({ checked, ...line }) =>
-  checked === true || line.variant
+  checked === true || (line.variant && checked !== false)
     ? line
     : { ...line, winner: null, turn: null };
 
@@ -540,8 +541,6 @@ export function createApi({
     // not whole yet (its other half's push asks again), or a later pitch's match
     if (!item || item.made !== made) return say("not-whole");
     if (item.sealed) return say("sealed");
-    // a game mode's match is not checked on Kubb's engines, nor paid (API.md "Modes")
-    if (item.variant) return say("variant");
     let ok = null;
     let out = null;
     if (item.checked && item.checked.v === item.v)
@@ -553,12 +552,13 @@ export function createApi({
       engine = null;
     }
     if (ok === null) {
-      if (!engine || !reelEngines.includes(engine))
+      // (a game mode's plays on the modes' engine, which only the reel function knows)
+      if (!item.variant && (!engine || !reelEngines.includes(engine)))
         out = { ok: false, why: "engine", step: "engine" };
       else {
         try {
           out = await verifyMatch(item.data, {
-            facts: badger?.factsFor?.(item),
+            facts: item.variant ? null : badger?.factsFor?.(item),
           });
         } catch (error) {
           // the reel function's two places taken: asked again
@@ -574,6 +574,20 @@ export function createApi({
           return say("busy", { tries, engine });
         }
       }
+      // a game mode's match (API.md "Modes"): its seats' facts and chips before the
+      // verdict is kept, each written once. One the function has no rules for (its
+      // revision is gone, or not here yet) gets no verdict, so it can be asked again
+      if (item.variant) {
+        if (out?.why === "engine" || !watcher) return say("engine", { engine });
+        // the mode it plays as is the one its pitch keeps it as
+        if (out?.ok === true && out.mode?.variant !== item.variant)
+          out = { ok: false, why: "does-not-replay", step: "variant" };
+        await watcher.modeChecked(
+          code,
+          item,
+          out?.ok === true ? out.mode : null,
+        );
+      }
       ok = out?.ok === true;
     }
     const listed = await store.putChecked(code, { made, n, v: item.v, ok });
@@ -582,7 +596,7 @@ export function createApi({
     // a verified match's badges (API.md "Badges"): the reel function busy or failing throws,
     // and Lambda asks again; the verdict is kept by then, so it is not checked twice,
     // and the seats' facts are kept once
-    if (ok && badger) {
+    if (ok && badger && !item.variant) {
       const kept = await badger.matchKept({
         code,
         item,
@@ -591,7 +605,8 @@ export function createApi({
       log({ event: "badges", kind: "pitch", badges: kept });
     }
     // who won, on the players' rows in their games log (API.md "Your games")
-    if (ok && watcher?.verified) await watcher.verified({ code, item });
+    if (ok && !item.variant && watcher?.verified)
+      await watcher.verified({ code, item });
     return say(out ? (ok ? "ok" : (out?.why ?? "does-not-replay")) : "had", {
       ...(out && !ok && out.step ? { step: out.step } : {}),
       engine,

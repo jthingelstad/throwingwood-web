@@ -399,6 +399,9 @@ step }`. It reads and writes nothing.
   version they read (`checked.v` equal to the item's `v`): the pitch pages
   (`backend/pages/pitch.mjs` `verified`), the expired `result` and the `games` lines.
 - A match kept before 2026-12-08 has no verdict and shows no winner.
+- A game mode's match goes the same way with differences of its own ("Modes", "Chips and
+  facts"): an engine the reel function does not carry is no verdict, and its players see
+  the result before one.
 
 It proves what the engine's own docs say a server can prove (the engine's
 `docs/SESSION.md`): not that a person made the throws. The check takes a few seconds of
@@ -1209,8 +1212,8 @@ seat up from any device, and puts `variant` in the `body` of every push of that 
 **Its matches.** A mode's pushes say `variant`, and its matches are kept apart from Kubb's:
 the replay and the result as any other's, for a year (an unfinished one's state 30 days),
 and a row for each player's account. They are on no `account/games` page, game log, list of
-friends or regulars, have no tag, no claim and no product line, and earn no badge or chip:
-nothing here asks the reel function about one. The pitch counts its own games and takes the
+friends or regulars, have no tag, no claim and no product line, and count toward no badge.
+Their chips are their mode's own ("Chips and facts" below). The pitch counts its own games and takes the
 time of the last, so it does not fade while it is played. Emotes sent on it count as on any
 pitch. A mode's match sent to `game` is kept as a recording that earns nothing, and one sent
 to `share` is refused `why: "engine"`.
@@ -1233,6 +1236,7 @@ when they started, newest first, 20 a page:
       "won": null,
       "how": null,
       "actions": 41,
+      "chips": null,
       "pitch": {
         "tag": "#K7QM3RXT",
         "name": null,
@@ -1259,8 +1263,8 @@ when they started, newest first, 20 a page:
 `over` false is a match still being played: `at` is its last throw, `turn` the side to throw
 act next as its last snapshot says (PROTOCOL.md section 4e "Your turn"; null when it is
 nobody's in particular). Over, `won` and
-`how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it: it
-is not played again to check. `game` is the one of the mode's games it was, from its options,
+`how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it, and
+`chips` what it paid this account: null until it has been checked, 0 for nothing. `game` is the one of the mode's games it was, from its options,
 null for the first. A match that ended with no result (its pitch went on to another, or
 nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A pitch with
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
@@ -1268,6 +1272,33 @@ played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay,
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
 with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) shows a mode's pitch as a code
 nobody has used. The export lists them as `modeGames`, absent when there are none.
+
+**Chips and facts.** A whole match of a mode is verified as Kubb's is ("Verified results"),
+played again by the reel function on the modes' engine (`vendor/engine-modes`, packaged
+beside the others and in no list of Kubb's engines, `REEL_ENGINES` among them) with the
+engine's `modeFacts`. It answers `{ ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }`,
+each side's seat as the mode's own rules say it. Then, once and in one write per account, the
+match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` that gave them,
+and what it `paid`. The facts are kept so that a mode's badges can be counted later; none
+are counted or shown now. A match that does not play again the same gets `checked: false`,
+pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
+cannot play (it has no such engine, or not that revision of the mode) gets no verdict, and a
+push sent again asks again; until a verdict its result is shown as its players' devices
+ended it.
+
+Each mode pays by its own entry in `backend/api/mode-chips.json`: `played`, `win` by opponent
+(from the facts' `vsBot`, a person without it), the run of wins, and `perDay`, how many of
+its games pay in the player's day, or null for no limit. The arithmetic is Kubb's
+("Chips"), without its baseline kubbs and beta bonus. A side that resigned
+earns nothing; a win by a resignation in fewer than `resign.minActions` actions pays
+`played` alone; an account in seats on both sides is paid nothing. The day's count and the
+run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another's day, nor
+Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and its
+`today`, `streak` and `recent` stay Kubb's alone.
+
+`GET account/chips?variant=<id>` (`403 variant` for an account without the mode) is
+`{ variant, balance, today: { paid, of, until }, streak, zone }`: that mode's day, `of` null
+for no limit. What each match paid is on its line in `account/games?variant=<id>`.
 
 **Your turn.** When a mode's match waits on a player who has been off the pitch for a
 minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
@@ -2399,7 +2430,8 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
-| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                                                                 |
+| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                 |
+| `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |

@@ -1,0 +1,125 @@
+// Chips for the game modes (API.md "Modes", "Chips"): each mode pays by its own entry in
+// mode-chips.json, into the account's one balance. Nothing here knows a mode's rules: the
+// seat's facts are the mode's own, from the engine (its docs/MODES.md, `facts`).
+//
+//   acct#<id>  mode-chips#<variant>   { streak, n, ends, rev }   the mode's own day and run
+//                 of wins. Kubb's are on the `chips` row, whose balance alone is shared.
+//
+// The match's row (mode-games.mjs) keeps what it paid, in the same write as the balance,
+// so a match is paid once and `account/chips`, which the apps read, never names one.
+import {
+  DEFAULT_ZONE,
+  chipsWrite,
+  matchChips,
+  nextMidnight,
+} from "./chips.mjs";
+import { closed, openGate } from "./social-writes.mjs";
+import RULES from "./mode-chips.json" with { type: "json" };
+
+export const MODE_CHIPS = RULES;
+const LEVELS = ["beginner", "club", "pro"];
+const dayKey = (variant) => `mode-chips#${variant}`;
+
+// A seat's facts as matchChips reads them, or null for a seat nothing is paid for: no win
+// or loss (a race nobody won). `actions`: how long the match's log is.
+export function payRecord(facts, actions, rules) {
+  if (facts?.result !== "won" && facts?.result !== "lost") return null;
+  const won = facts.result === "won";
+  return {
+    result: facts.result,
+    opponent: LEVELS.includes(facts.vsBot)
+      ? facts.vsBot
+      : facts.vsBot
+        ? "beginner"
+        : "person",
+    resigned: facts.resigned === true,
+    earlyResign:
+      won && facts.how === "resigned" && actions < rules.resign.minActions,
+  };
+}
+
+export function createModeChips({ store, now = Date.now, rules = RULES }) {
+  const day = (row, at) =>
+    Number.isFinite(row?.ends) && at < row.ends
+      ? { n: row.n ?? 0, ends: row.ends }
+      : { n: 0, ends: null };
+  const paysMore = (variant, n) => n < (rules[variant].perDay ?? Infinity);
+
+  // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
+  // in one write. `row` is the match's on the account, finished and not yet checked.
+  // Whether this call wrote it.
+  async function pay(id, row, { facts, rev, engine, pays = true }) {
+    const pk = `acct#${id}`;
+    const own = Object.hasOwn(rules, row.variant) ? rules[row.variant] : null;
+    const rec = pays && own ? payRecord(facts, row.actions ?? 0, own) : null;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const kept = { checked: true, facts, rev, engine };
+      const ops = [openGate(id)];
+      if (rec) {
+        const [had, mode] = await Promise.all([
+          store.get(pk, "chips"),
+          store.get(pk, dayKey(row.variant)),
+        ]);
+        const at = now();
+        const today = day(mode, at);
+        const got = matchChips(rec, mode?.streak ?? 0, own);
+        const paid = paysMore(row.variant, today.n) ? got.amount : 0;
+        ops.push({
+          put: {
+            pk,
+            sk: dayKey(row.variant),
+            streak: got.streak,
+            n: today.n + (paid ? 1 : 0),
+            ends: today.ends ?? nextMidnight(at, had?.tz ?? DEFAULT_ZONE),
+            rev: (mode?.rev ?? 0) + 1,
+          },
+          ...(mode ? { equals: { rev: mode.rev } } : { absent: true }),
+        });
+        if (paid) {
+          const next = had ?? { balance: 0, streak: 0, n: 0, badges: [] };
+          ops.push(
+            chipsWrite(id, had, {
+              ...next,
+              balance: (next.balance ?? 0) + paid,
+            }),
+          );
+        }
+        Object.assign(kept, { paid, ...(paid ? { parts: got.parts } : {}) });
+      } else kept.paid = 0;
+      ops.push({
+        pk,
+        sk: row.sk,
+        set: kept,
+        equals: { over: true },
+        missing: ["checked"],
+      });
+      if (await store.atomic(ops)) return true;
+      const seen = await store.get(pk, row.sk);
+      if (!seen || seen.checked !== undefined || (await closed(store, id)))
+        return false;
+    }
+    throw new Error("chips changed during a mode match's payment");
+  }
+
+  // GET account/chips?variant=<id>: the one balance, and that mode's own day and run
+  async function mine(id, variant) {
+    const [had, mode] = await Promise.all([
+      store.get(`acct#${id}`, "chips"),
+      store.get(`acct#${id}`, dayKey(variant)),
+    ]);
+    const today = day(mode, now());
+    return {
+      variant,
+      balance: had?.balance ?? 0,
+      today: {
+        paid: today.n,
+        of: rules[variant]?.perDay ?? null,
+        until: today.ends,
+      },
+      streak: mode?.streak ?? 0,
+      zone: had?.tz ?? DEFAULT_ZONE,
+    };
+  }
+
+  return { pay, mine };
+}

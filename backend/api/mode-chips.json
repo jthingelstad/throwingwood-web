@@ -1,0 +1,24 @@
+{
+  "about": "What a finished game of each game mode pays (API.md \"Modes\", \"Chips\"). One entry a mode, in chips.json's own shape: `perDay` is how many of its games pay in the player's day, null for no limit, and no mode uses another's. The numbers are the starting ones for the preview (Jamie, 2026-12-21): Power as Kubb, Baseball double, Speed a quarter in whole chips. `resign.minActions`: a win by the other side resigning in fewer actions than this pays `played` alone, as Kubb's before its fourth turn.",
+  "baseball": {
+    "perDay": 2,
+    "played": 20,
+    "win": { "beginner": 10, "club": 20, "pro": 40, "person": 40 },
+    "streak": { "step": 10, "cap": 50, "capAtWin": true },
+    "resign": { "minActions": 18 }
+  },
+  "power": {
+    "perDay": 5,
+    "played": 10,
+    "win": { "beginner": 5, "club": 10, "pro": 20, "person": 20 },
+    "streak": { "step": 5, "cap": 25, "capAtWin": true },
+    "resign": { "minActions": 18 }
+  },
+  "speed": {
+    "perDay": 20,
+    "played": 3,
+    "win": { "beginner": 1, "club": 3, "pro": 5, "person": 5 },
+    "streak": { "step": 1, "cap": 6, "capAtWin": true },
+    "resign": { "minActions": 6 }
+  }
+}
