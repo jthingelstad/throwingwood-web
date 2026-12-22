@@ -123,7 +123,7 @@
       "id": "onYourMarks",
       "group": "kingrace",
       "name": "On your marks",
-      "words": "Finish a race.",
+      "words": "Play a race to its end.",
       "levels": { "beginner": 1, "club": 20, "pro": 100 },
       "count": {
         "how": "games",
