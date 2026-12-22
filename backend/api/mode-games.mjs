@@ -28,6 +28,8 @@ import { createModeChips } from "./mode-chips.mjs";
 import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
 
+// The `how` of a pitch's race that its check found too close to call (API.md "Modes")
+const TOO_CLOSE = "too-close";
 export const modeGamesOf = (variant) => `mode-game#${variant}#`;
 const rowKey = ({ variant, started, pitch, made, n }) =>
   `${modeGamesOf(variant)}${pad(started, 13)}#${pitch}#${pad(made, 13)}#${pad(n, 4)}`;
@@ -312,8 +314,13 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
         .map(([, seat]) => seat);
       if (played?.old) await store.edit(row.pk, sk, ...settledOld);
       else if (played) {
+        const facts = played.seats[row.side] ?? {};
         await chips.pay(id, row, {
-          facts: withRival(played.seats[row.side] ?? {}, others),
+          facts: withRival(facts, others),
+          // the check says nobody won it, whatever its last snapshot had
+          ...(facts.how === TOO_CLOSE
+            ? { more: { winner: null, how: TOO_CLOSE } }
+            : {}),
           left: others.length > 0 && others.every((s) => s?.resigned === true),
           rev: played.rev,
           engine: played.engine,

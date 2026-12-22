@@ -720,6 +720,53 @@ both(
 );
 
 both(
+  "a race its check says nobody won says so for both, and pays both for playing",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s, "speed");
+    const S = MODE_CHIPS.speed;
+    const race = async (n) => {
+      const m = match(s, code, seats, {
+        n,
+        variant: "speed",
+        meta: { ...META, setup: { ...META.setup, variant: "speed" } },
+      });
+      await m.start();
+      await m.act(1, { ...OVER, how: "king" });
+      await m.keep();
+      const line = async (who) => {
+        const { won, how, checked, chips } = (await games(who)).find(
+          (g) => g.n === n,
+        );
+        return [won, how, checked, chips];
+      };
+      return { line };
+    };
+    reel.facts = {
+      result: "tied",
+      how: "too-close",
+      won: false,
+      ownClock: true,
+    };
+    reel.other = { result: "tied" };
+    const { line } = await race(1);
+    // until the check, as its players' devices ended it
+    assert.deepEqual(await line(a), [true, "king", null, null]);
+    assert.deepEqual(await line(b), [false, "king", null, null]);
+    assert.deepEqual(await s.verify(), ["ok"]);
+    for (const who of [a, b])
+      assert.deepEqual(await line(who), [null, "too-close", true, S.played]);
+    // a race somebody won keeps its winner
+    reel.facts = { result: "won", how: "king" };
+    reel.other = null;
+    const next = await race(2);
+    assert.deepEqual(await s.verify(), ["ok"]);
+    assert.deepEqual((await next.line(a)).slice(0, 3), [true, "king", true]);
+    assert.deepEqual((await next.line(b)).slice(0, 3), [false, "king", true]);
+  },
+  checking,
+);
+
+both(
   "a mode's chips are read by who has the mode",
   async (s) => {
     const { a } = await two(s);
