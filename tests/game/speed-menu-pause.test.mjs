@@ -31,7 +31,7 @@ after(async () => {
 });
 
 let who = 0;
-async function racing(width, height, game = "kingrace") {
+async function racing(width, height, game = "kingrace", first = false) {
   const ctx = await site.browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -55,8 +55,9 @@ async function racing(width, height, game = "kingrace") {
     data: { name: "Ada Birch", king: "snow", city: null },
   });
   await page.goto(
-    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=${game}&play=1&nohowto=1&social=accounts`,
+    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=${game}&play=1${first ? "" : "&nohowto=1"}&social=accounts`,
   );
+  if (first) return { ctx, page };
   // past GO, this lane aiming
   await page.waitForFunction(
     () => {
@@ -178,6 +179,25 @@ for (const game of ["kingrace", "many"])
     assert.ok(back.now - rules.now < 1000, `on from ${rules.now}: ${back.now}`);
     for (const L of Object.keys(back.thrown))
       assert.ok(back.thrown[L] - rules.thrown[L] <= 1, `no burst from ${L}`);
+    await ctx.close();
+  });
+
+// a player's first time ever: the lesson opens by itself, over a race that has begun
+for (const game of ["kingrace", "many"])
+  browserTest(`the first How to throw holds the race (${game})`, async () => {
+    const { ctx, page } = await racing(390, 844, game, true);
+    await page.locator("[data-test=howto]").waitFor({ timeout: 60000 });
+    await frames(page);
+    const held = await state(page);
+    await page.waitForTimeout(6000);
+    assert.deepEqual(await state(page), held, "nothing moved under the lesson");
+    await page.locator("[data-test=howto-close]").tap();
+    await page.waitForFunction(
+      (t) => window.__kubb.game.raceNow() > t,
+      held.now,
+    );
+    const back = await state(page);
+    assert.ok(back.now - held.now < 1000, `on from ${held.now}: ${back.now}`);
     await ctx.close();
   });
 
