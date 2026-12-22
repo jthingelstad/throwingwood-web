@@ -357,11 +357,12 @@ export class LanePitch extends Pitch {
     if (!log || log.acts.length !== room.at.seq) return this.waitForLog(m);
     this.cancelRebuildWait();
     this.queue.length = 0;
-    // the pitch's, then ours it has not answered yet
+    // the pitch's, then ours it does not have yet (one whose answer was lost is in both)
+    const had = new Set(log.acts.map((x) => x.id));
     const acts = placed([
       ...log.acts,
       ...room.pending
-        .filter((p) => p.lane && p.n === m.n)
+        .filter((p) => p.lane && p.n === m.n && !had.has(p.id))
         .map((p) => ({ a: p.msg.a, m: room.you })),
     ]);
     const token = { m, held: [] };

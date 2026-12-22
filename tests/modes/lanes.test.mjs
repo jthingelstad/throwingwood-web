@@ -419,6 +419,28 @@ test("lanes: the whole pitch asked for mid-race undoes nothing here", async () =
   assert.deepEqual(a.p.lanes.here, { A: 1, B: 3 });
 });
 
+test("lanes: a throw whose answer was lost is counted once when the race is made again", async () => {
+  const { pitch, a, b } = await two();
+  a.throw();
+  a.up();
+  a.line.in.length = 0; // its answer lost
+  a.room.resync();
+  a.up();
+  a.down(); // the pitch's log has it, and it is still unanswered here
+  assert.equal(a.room.pending.length, 1);
+  a.p.remakeLanes("test");
+  assert.deepEqual(a.p.lanes.here, { A: 1, B: 0 });
+  assert.equal(noted(a, "skipped"), 0);
+  a.throw();
+  settle(a, b);
+  assert.deepEqual(
+    pitch.acts.map((x) => x.k),
+    [1, 2],
+  );
+  assert.deepEqual(refused(a), []);
+  assert.equal(a.hash(), b.hash());
+});
+
 test("lanes: a page that comes in part way makes the race from the log", async () => {
   const { pitch, a, b } = await two();
   for (let i = 0; i < 3; i++) (a.throw(), b.throw());
