@@ -799,8 +799,10 @@
   color: var(--sp-behind);
 }
 .many-press-next {
-  font-size: 11px;
-  -webkit-text-stroke-width: 4px;
+  /* read at a glance on a phone: the stroke kept thin enough that the counters stay open */
+  font-size: 15px;
+  -webkit-text-stroke-width: 3px;
+  white-space: nowrap;
 }
 /* the rivals and the hit line */
 .many-side {
