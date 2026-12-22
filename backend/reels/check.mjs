@@ -26,7 +26,8 @@
 //             the one the engine makes again from the snapshot before it (checkCpu), each
 //             of the person's throws one the dial could make (checkThrows), the match over
 //             at its last action with the winner and the number of throws the device
-//             claims
+//             claims; not won by the computer's giving up, nor ended by a turn limit
+//             among the start's options: neither happens in a match a person plays
 //   size      the finished document keeps its log (the engine drops it past its budget,
 //             and such a match has no replay), and the document and replay fit the room's
 //             limits: otherwise "too-long"
@@ -42,6 +43,7 @@ import { replayOf, useRoomEngine } from "../../src/net/lobby.js";
 import { asciiJson } from "../api/checks.mjs";
 import { majorMinor } from "./tag.mjs";
 import { carriedLookup } from "./carried.mjs";
+import { endedAtLimit } from "./verify.mjs";
 import { typedShown } from "../typed-shown.mjs";
 
 // What a shared match may keep, as the old rooms server held it (the api keeps the
@@ -171,6 +173,11 @@ export async function checkShare({
     const winner = e.need()?.winner?.winner ?? null;
     if (winner !== g.end.winner || info.thrown !== g.end.throws)
       return no("does-not-replay", "end");
+    // only a person gives a match up: side B is the computer's (sidesOf)
+    const end = e.snapshot();
+    if (endedAtLimit(end)) return no("does-not-replay", "options");
+    if (winner === "A" && JSON.parse(end).save?.game?.how === "resigned")
+      return no("does-not-replay", "resigned");
     const { document } = e.call("replayDocument");
     const after = sidesOf(document?.match?.setup, e, vouchedNames);
     if (after === "name") return no("name", "name");

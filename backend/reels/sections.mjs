@@ -20,7 +20,13 @@ import { useRoomEngine } from "../../src/net/lobby.js";
 import { matchInfo } from "../api/push.mjs";
 import { carriedLookup } from "./carried.mjs";
 import { majorMinor } from "./tag.mjs";
-import { closedOnTime, homeProblem, revStep } from "./verify.mjs";
+import {
+  closedOnTime,
+  endedAtLimit,
+  hasTurnLimit,
+  homeProblem,
+  revStep,
+} from "./verify.mjs";
 
 const no = (why, step) => ({ ok: false, why, step });
 
@@ -57,7 +63,7 @@ export async function checkSection({ section: s, carried, engines = [] }) {
     useRoomEngine(e);
     if (s.variant) {
       const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
-      const missing = revStep(plays, s.variant.id, s.variant.rev);
+      const missing = revStep(plays, s.variant.id, s.variant.rev, s.variant);
       if (missing) return no("engine", missing);
     }
     const first = typeof s.from !== "string";
@@ -91,6 +97,7 @@ function startStep(e, { head, variant }) {
     setup = JSON.parse(head.start)?.opts ?? null;
   }
   if (!setup || typeof setup !== "object") return "start";
+  if (variant && hasTurnLimit(setup)) return "options";
   if (variant) return null;
   const said = matchInfo(head);
   const plays = matchInfo({ setup, cpu: setup.cpu ?? null });
@@ -118,6 +125,7 @@ function playSection(e, s, first) {
       names: "check",
       checkCpu: true,
       checkThrows: true,
+      ...(s.home && s.variant ? { oneDevice: true } : {}),
       ...(last && s.last.snap ? { snap: s.last.snap } : {}),
       ...(last && s.last.players ? { players: s.last.players } : {}),
     });
@@ -174,6 +182,8 @@ function playSection(e, s, first) {
       : { step: "position" };
   if (s.last.snap !== undefined && whole(e, s.last.snap) !== mine)
     return { step: "snap" };
+  // (a Kubb match from one device says nobody won one its limit ended: chips.mjs)
+  if (!s.home && endedAtLimit(mine)) return { step: "options" };
   // the whole game's facts, from its last position alone: the score sheet is in it
   if (s.variant) {
     const out = e.call("modeFacts", { start: mine, log: [] });

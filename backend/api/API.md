@@ -1354,10 +1354,17 @@ pays nothing, and its winner is no longer said in `replay`'s `games`. One the re
 cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and is
 asked for again ("Asked again" below). One played under an earlier `rev` than the engine's can never be
 checked: its line says `old: true` with `checked` null and `chips` 0, it keeps the result its
-players' devices gave, and it is not asked about again (a match from Home the same). No verdict
+players' devices gave, and it is not asked about again (a match from Home the same). A game that
+counts its own rules (the engine's `modes`: `games[].rules`, kept in the match's
+`variantOptions.rules`) is held the same way: a lower number is old, a higher one asks again.
+A mode's match with a turn limit (`maxTurns`) is refused (`step: "options"`). No verdict
 either on a race whose times the engine has not held to the pitch
 server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
-`stamped`): it is asked for again. Until a verdict its result is shown as its players' devices
+`stamped`): it is asked for again. A King Race where a throw's message came more than 2 s
+after the throw, and none more than 20 s, stands when the same racer wins with each finish moved
+back by what its last throw was late: the late racer's seat alone then carries `ownClock: true`
+("Games from Home"). When the late throw decided it, or it came later than that, the match is
+refused (`step: "stamps"`). Until a verdict its result is shown as its players' devices
 ended it.
 
 **Asked again.** A finished match with no verdict is asked for again when its account next reads
@@ -1421,7 +1428,7 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
   races on a pitch count in. Its times have only the device's own clock behind them, where a
   pitch's are held to the server's stamps, so each seat's kept `facts` carry `ownClock: true`:
   a time from such a race never counts for a record, a best-time badge or anything another
-  player sees. A pitch's race has no `ownClock`.
+  player sees. On a pitch only a racer whose throws came late has it (below).
 
 Nothing of Kubb's is written for one: no badges, tag, log row, friend or `product` line.
 

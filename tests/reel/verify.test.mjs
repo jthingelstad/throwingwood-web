@@ -9,6 +9,7 @@ import { Engine } from "../../src/engine/index.js";
 import { useRoomEngine } from "../../src/net/lobby.js";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
+import { checkSection } from "../../backend/reels/sections.mjs";
 import { verifyMatch } from "../../backend/reels/verify.mjs";
 import { verifyHandler } from "../../backend/reels/handler.mjs";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
@@ -60,6 +61,55 @@ test("a replay from its first snapshot plays again too", async () => {
     why: "does-not-replay",
     step: "computer-side",
   });
+});
+
+test("a match its turn limit ended has no winner", async () => {
+  // two people, neither of whom throws well enough to win in five turns
+  const limited = async (maxTurns) => {
+    const e = await Engine.create({ sources });
+    useRoomEngine(e);
+    const team = (name) => ({ name, players: [{ name }] });
+    e.call("new", {
+      mode: "match",
+      seed: 7,
+      first: "A",
+      maxTurns,
+      teams: { A: team("Brave Birch"), B: team("Calm Cedar") },
+    });
+    const setup = JSON.parse(e.snapshot()).opts;
+    const h0 = e.call("hash").hash;
+    const log = [];
+    // back to 100 degrees in half a second, then through to 90
+    for (let i = 1; e.need().kind !== "over" && log.length < 60; i++) {
+      const arm = i <= 30 ? (-100 * i) / 30 : -100 + 19 * (i - 30);
+      const { action } = e.frame({ dt: 1 / 60, ...(i > 40 ? {} : { arm }) });
+      if (action) log.push({ a: action, h: e.call("hash").hash });
+      if (action || i > 110) i = 0;
+      if (log.length === 13 && maxTurns > 5) {
+        const a = { type: "resign", side: "B" };
+        e.call("apply", a);
+        log.push({ a, h: e.call("hash").hash });
+      }
+    }
+    const snap = e.snapshot();
+    e.lua.global.close();
+    assert.equal(JSON.parse(snap).save.game.how, "resigned");
+    return { engine: ENGINE, setup, h0, log, snap };
+  };
+  const at = await limited(2);
+  assert.equal((await verify(at)).step, "options");
+  // and the same of a section that ends it
+  const lastOf = async ({ snap, log, ...head }) =>
+    checkSection({
+      section: { engine: ENGINE, home: false, head, last: { snap }, log },
+      carried: () => ({ engine: ENGINE, sources }),
+      engines: [MINOR],
+    });
+  assert.equal((await lastOf(at)).step, "options");
+  // the option alone, and a person giving up before it: an ordinary match
+  const early = await limited(40);
+  for (const out of [await verify(early), await lastOf(early)])
+    assert.equal(out.ok, true, out.step);
 });
 
 test("a forged result, throw, or cut log does not replay", async () => {

@@ -1,6 +1,7 @@
 // A game mode's finished match played again on the modes' engine for its seats' facts
 // (backend/reels/verify.mjs, backend/api/API.md "Modes"), and Kubb's checks untouched by it.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import { Engine } from "../../src/engine/index.js";
 import { useRoomEngine } from "../../src/net/lobby.js";
@@ -12,6 +13,7 @@ import {
 import { devCarried } from "../../tools/reels-dev.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
 import {
+  lateSeats,
   revStep,
   stampsHeld,
   verifyMatch,
@@ -393,7 +395,8 @@ async function raced({ level, seed, think }) {
   return { e: { version: e.version }, start, h0, log, race };
 }
 // The same race as the pitch keeps it: every action at its time on the server's clock.
-async function onPitch({ e, start, h0 }, log) {
+// `late(a, i)`: ms more its message took, or null for one that came with no time.
+async function onPitch({ e, start, h0 }, log, late = () => 0) {
   const x = await Engine.create({ sources: bundleLua(own.dir) });
   useRoomEngine(x);
   const setup = JSON.parse(start).opts;
@@ -401,10 +404,11 @@ async function onPitch({ e, start, h0 }, log) {
   const { countdown } = x.need().variant;
   const started = 1_797_900_000_000;
   let ts = 0;
-  const kept = log.map(({ a }) => {
+  const kept = log.map(({ a }, i) => {
     assert.notEqual(x.call("apply", a).ok, false);
-    ts = Math.max(ts, started + countdown + a.t + 40);
-    return { a, h: x.call("hash").hash, ts };
+    const more = late(a, i);
+    ts = Math.max(ts, started + countdown + a.t + 40 + (more ?? 0));
+    return { a, h: x.call("hash").hash, ...(more === null ? {} : { ts }) };
   });
   const snap = x.snapshot();
   x.lua.global.close();
@@ -465,6 +469,92 @@ test("a race is closed only once every computer lane is done", async () => {
   assert.equal((await onPitch(r, [...others, close])).step, "close");
   const none = [...throws.filter((x) => !bots(x)), close];
   assert.equal((await home(e, start, none)).step, "close");
+});
+
+test("a race whose throws came late stands while they decided nothing", async () => {
+  const r = await raced({ level: "beginner", seed: 7, think: 300 });
+  const { log, race } = r;
+  const mine = log.filter((x) => x.a.type === "throw" && !bots(x));
+  const [first, last] = [mine[1].a, mine.at(-1).a];
+  const by = (a, ms) => onPitch(r, log, (x) => (x === a ? ms : 0));
+  assert.equal(race.winner, "A");
+  for (const ms of [2500, 6000]) {
+    const out = await by(first, ms);
+    assert.equal(out.ok, true, `${ms}: ${out.step}`);
+    const { A, B } = out.mode.seats;
+    assert.deepEqual([A.result, B.result], ["won", "lost"]);
+    // the late racer's times are their own device's word, and nobody else's are
+    assert.deepEqual([A.ownClock, B.ownClock], [true, undefined]);
+  }
+  const prompt = await by(first, 1000);
+  assert.equal(prompt.mode.seats.A.ownClock, undefined);
+  const step = async (out) => [(await out).why, (await out).step];
+  // the winning throw itself, or one later than any slow line
+  assert.deepEqual(await step(by(last, 8000)), ["does-not-replay", "stamps"]);
+  assert.deepEqual(await step(by(first, 25_000)), [
+    "does-not-replay",
+    "stamps",
+  ]);
+  // one with no time: no verdict
+  assert.deepEqual(await step(by(first, null)), ["engine", "stamps"]);
+});
+
+test("a late throw stands only in a game a finish wins", () => {
+  const log = [{ a: {}, ts: 9000 }];
+  const out = {
+    game: "kingrace",
+    sameWinner: true,
+    late: { A: { most: 3000, over: 1 }, B: { most: 90, over: 0 } },
+  };
+  assert.deepEqual(lateSeats(log, 1000, out), ["A"]);
+  assert.equal(lateSeats(log, 1000, { ...out, game: "many" }), "stamps");
+  assert.equal(lateSeats(log, 1000, { ...out, sameWinner: false }), "stamps");
+  assert.equal(lateSeats(log, null, out), null);
+  assert.equal(lateSeats(log, 1000, { ...out, late: undefined }), null);
+});
+
+test("a mode's match with a turn limit is not taken", async () => {
+  for (const variant of ["baseball", "power"]) {
+    const { r } = await played(variant);
+    const limited = { ...r, setup: { ...r.setup, maxTurns: 40 } };
+    assert.equal((await verify(limited)).step, "options");
+    const start = JSON.stringify({ opts: { ...r.setup, maxTurns: 40 } });
+    const replay = JSON.stringify({ engine: r.engine, start, log: r.log });
+    const out = await verifyMatch({ replay, home: true, carried, engines });
+    assert.equal(out.step, "options");
+  }
+});
+
+test("a match from one device is checked as one that device played", async () => {
+  const { e, start, log } = await raced({ level: "pro", seed: 9, think: 300 });
+  // an engine whose `door` refuses a log it is not told that of
+  const told = (file, door) => (mm) => {
+    const { engine, sources } = carried(mm);
+    const name = Object.keys(sources).find((k) => k.includes(file));
+    const text = sources[name];
+    assert.ok(text.includes(door));
+    const asks = `${door}\n\tassert(d.oneDevice == true or #d.log == 0)`;
+    return {
+      engine,
+      sources: { ...sources, [name]: text.replace(door, asks) },
+    };
+  };
+  const replay = JSON.stringify({ engine: e.version, start, log });
+  const out = await verifyMatch({
+    replay,
+    home: true,
+    carried: told("session/badgefacts", "function badgefacts.ofMode(d)"),
+    engines,
+  });
+  assert.equal(out.ok, true, out.step);
+  const positions = await positionsOf(start, log);
+  const [section] = sectionsOf({ replay, positions, home: true, most: 3 });
+  const first = await checkSection({
+    section: copy(section),
+    carried: told("session/replay", "function replay.new(d, forwardOnly)"),
+    engines,
+  });
+  assert.equal(first.ok, true, first.step);
 });
 
 test("a race from Home is held to the seats it was played with", async () => {
@@ -587,4 +677,48 @@ test("a revision played before the rules changed is old; one not here yet is not
   assert.equal(step("power", 1), "engine");
   for (const rev of [null, undefined, 0, -1, 1.5, "1"])
     assert.equal(step("baseball", rev), "engine");
+});
+
+test("a game with rules of its own is held to their number", () => {
+  const games = [{ id: "kingrace" }, { id: "many", rules: 3 }];
+  const modes = [
+    { id: "power", rev: 1 },
+    { id: "speed", rev: 1, games },
+  ];
+  const step = (game, rules) => revStep(modes, "speed", 1, { game, rules });
+  assert.equal(step("many", 3), null);
+  // the first rules wrote no number
+  assert.deepEqual([step("many", 2), step("many")], ["old", "old"]);
+  assert.deepEqual([step("many", 4), step("many", "3")], ["engine", "engine"]);
+  assert.equal(step("kingrace"), null);
+  assert.equal(step("relay"), "engine");
+  assert.equal(step(undefined), null);
+  assert.equal(revStep(modes, "power", 1, { game: undefined }), null);
+});
+
+test("a game made under other rules is old, or waits for the engine that has them", async () => {
+  const kept = JSON.parse(
+    fs.readFileSync("tests/fixtures/speed-4.0.8.json", "utf8"),
+  ).many;
+  const check = async (start) => {
+    const { log } = kept;
+    const replay = JSON.stringify({ engine: "4.0.8", start, log });
+    const whole = await verifyMatch({ replay, home: true, carried, engines });
+    const x = JSON.parse(start);
+    const list = sectionsOf({
+      replay,
+      positions: [[3, "{}"]],
+      home: true,
+    });
+    for (const section of list ?? [])
+      assert.equal(
+        (await checkSection({ section, carried, engines })).step,
+        whole.step,
+      );
+    return [whole.why, whole.step, x.opts.variantOptions.rules];
+  };
+  assert.deepEqual(await check(kept.start), ["engine", "old", undefined]);
+  const next = JSON.parse(kept.start);
+  next.opts.variantOptions.rules = 99;
+  assert.deepEqual(await check(JSON.stringify(next)), ["engine", "engine", 99]);
 });
