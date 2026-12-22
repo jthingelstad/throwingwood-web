@@ -255,3 +255,23 @@ test("ink stays inside the loaded profile and leaves a 6 mm gap visible", () => 
     assert.equal(alpha(5), 255);
   }
 });
+
+test("a baton of twice the length goes twice as far each way, no thicker, its ends the same", () => {
+  const p = { kind: "baton", x: 1, y: 2, z: 0.5, qw: 1, qx: 0, qy: 0, qz: 0 };
+  assert.deepEqual(solid(p).h, [0.022, 0.022, 0.15]);
+  assert.deepEqual(solid({ ...p, long: 2 }).h, [0.022, 0.022, 0.3]);
+  // the engine's mesh: a bevel of 5 mm at each end
+  const outline = [
+    [0.02, 0, 0.15],
+    [0.022, 0, 0.145],
+    [0.022, 0, -0.145],
+    [0.02, 0, -0.15],
+  ];
+  const mesh = { r: 0.022, length: 0.3, outline };
+  const zs = (it) =>
+    [...solid(it, null, 1, mesh).outline]
+      .filter((_, i) => i % 3 === 2)
+      .map((z) => Math.round((z - p.z) * 1000));
+  assert.deepEqual(zs(p), [150, 145, -145, -150]);
+  assert.deepEqual(zs({ ...p, long: 2 }), [300, 295, -295, -300]);
+});
