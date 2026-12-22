@@ -1,6 +1,7 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
 import { h } from "../../ui/dom.js";
+import { endCard } from "../end-card.js";
 import { laneName } from "./race.js";
 import { keyNamed } from "../../game/inputs.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
@@ -59,6 +60,19 @@ function headline(need, view, side, nameOf) {
   }
   return { won, title, why: null };
 }
+
+// A way on from either game's end card, in the race's own look: Rematch, the rest as links.
+export const endWay = (id, words, onclick, attrs) =>
+  h(
+    id === "again" ? "button.sp-rematch" : "button.sp-home",
+    {
+      type: "button",
+      ...attrs,
+      ...(id === "again" ? { "data-test": "speed-rematch" } : {}),
+      onclick,
+    },
+    id === "again" ? WORDS.rematch : words,
+  );
 
 export function end(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
@@ -151,13 +165,11 @@ export function end(ctx) {
         ),
       );
 
-      const again = ctx.actions?.again;
-      const home = ctx.actions?.home;
-      const games = ctx.actions?.games;
-      const elsewhere = ctx.actions?.other?.();
-      root.replaceChildren(
-        h(
-          `div.sp-end-in${head.won ? ".sp-won" : ""}`,
+      const card = endCard(
+        ctx,
+        `div.sp-end-in${head.won ? ".sp-won" : ""}`,
+        { title: head.title, way: endWay },
+        ({ again, other: elsewhere, home, games }) => [
           h("h2.sp-word.sp-end-title", head.title),
           head.why ? h("p.sp-end-why.sp-word", head.why) : null,
           h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big),
@@ -177,53 +189,11 @@ export function end(ctx) {
           ),
           h("div.sp-splits-wrap", table),
           ctx.actions?.paid?.() ?? null,
-          h(
-            "div.sp-end-go",
-            again
-              ? h(
-                  "button.sp-rematch",
-                  {
-                    type: "button",
-                    "data-test": "speed-rematch",
-                    onclick: () => again(),
-                  },
-                  WORDS.rematch,
-                )
-              : null,
-            elsewhere
-              ? h(
-                  "button.sp-home",
-                  {
-                    type: "button",
-                    "data-test": "end-other",
-                    onclick: () => elsewhere(),
-                  },
-                  "Play something else",
-                )
-              : null,
-            home
-              ? h(
-                  "button.sp-home",
-                  { type: "button", onclick: () => home() },
-                  WORDS.home,
-                )
-              : null,
-            // the list of games, as on the other modes' end cards
-            games
-              ? h(
-                  "button.sp-home",
-                  {
-                    type: "button",
-                    "data-test": "end-games",
-                    onclick: () => games(),
-                  },
-                  WORDS.games,
-                )
-              : null,
-          ),
-        ),
+          h("div.sp-end-go", again, elsewhere, home, games),
+        ],
       );
-      root.querySelector(".sp-rematch")?.focus({ preventScroll: true });
+      root.replaceChildren(card.el);
+      card.focus();
     },
     destroy() {
       root.remove();

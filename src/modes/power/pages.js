@@ -1,6 +1,7 @@
 // The two pages of the mode: the end (who won, what each side earned and spent, the move
 // that did the most) and the one screen of rules. Each fills its slot (docs/MODES.md).
 import { button, clear, h } from "../../ui/dom.js";
+import { endCard } from "../end-card.js";
 import { TEAM } from "../../render/palette.js";
 import { byPrice, doesOf, EARNS, iconOf, NAMES } from "./moves.js";
 
@@ -60,55 +61,43 @@ export function end(ctx) {
             : `${nameOf(won)} wins`;
       const order = me === "B" ? ["B", "A"] : ["A", "B"];
       const most = T?.A && T?.B ? Math.max(1, T.A.earned, T.B.earned) : 0;
-      const { again, home, games } = ctx.actions ?? {};
-      const other = ctx.actions?.other?.();
-      const page = h(
+      const card = endCard(
+        ctx,
         "div.pw-page.pw-end",
-        { role: "dialog", "aria-label": title, "data-test": "power-end" },
-        h("h1", title),
-        ended ? h("p", ended) : null,
-        most
-          ? h(
-              "div.pw-vs",
-              order.map((s) => sideLine(nameOf(s), s, T[s], most)),
-            )
-          : null,
-        words
-          ? h(
-              "div.pw-best",
-              icon("i", best.move),
-              h(
-                "div",
+        { title, test: "power-end" },
+        ({ again, other, home, games }) => [
+          h("h1", title),
+          ended ? h("p", ended) : null,
+          most
+            ? h(
+                "div.pw-vs",
+                order.map((s) => sideLine(nameOf(s), s, T[s], most)),
+              )
+            : null,
+          words
+            ? h(
+                "div.pw-best",
+                icon("i", best.move),
                 h(
-                  "b",
-                  view.moves?.find((m) => m.id === best.move)?.name ??
-                    best.move,
+                  "div",
+                  h(
+                    "b",
+                    view.moves?.find((m) => m.id === best.move)?.name ??
+                      best.move,
+                  ),
+                  h("span", words),
                 ),
-                h("span", words),
-              ),
-            )
-          : null,
-        ctx.actions?.paid?.() ?? null,
-        other
-          ? button("Play something else", other, "quiet", {
-              "data-test": "end-other",
-            })
-          : null,
-        h(
-          "footer",
-          home
-            ? button("Home", home, "quiet", { "data-test": "end-home" })
+              )
             : null,
-          games
-            ? button("Games", games, "", { "data-test": "end-games" })
-            : null,
-          again
-            ? button("Play again", again, "go", { "data-test": "end-again" })
-            : null,
-        ),
+          ctx.actions?.paid?.() ?? null,
+          other,
+          h("footer", home, games, again),
+        ],
       );
-      clear(ctx.root).append(h("div.pw-sheet", page));
-      page.querySelector("footer .go")?.focus({ preventScroll: true });
+      clear(ctx.root).append(
+        h("div.pw-sheet", { "data-scroll": true }, card.el),
+      );
+      card.focus();
     },
   };
 }
@@ -161,7 +150,7 @@ export function how(ctx) {
     ),
     h("footer", button("Got it", ctx.close, "go", { "data-test": "how-go" })),
   );
-  clear(ctx.root).append(h("div.pw-sheet", page));
+  clear(ctx.root).append(h("div.pw-sheet", { "data-scroll": true }, page));
   page.querySelector("footer .go")?.focus({ preventScroll: true });
   return {};
 }

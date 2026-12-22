@@ -3,6 +3,7 @@ import { stepTarget } from "./target-step.js";
 import {
   focusLayer,
   goBack,
+  isModeCard,
   navigate,
   takeFocus,
   typing,
@@ -79,7 +80,9 @@ export function gameInput(ui) {
       backFromCheck();
       return true;
     }
-    if (layer && !layer.matches(".panel")) return goBack(layer, ui);
+    // (over a mode's card, what is under it: the mode's own back, else MENU)
+    if (layer && !layer.matches(".panel") && !isModeCard(layer))
+      return goBack(layer, ui);
     if (game?.hud.tray?.open) return false;
     if (game?.modeHost?.back()) return true;
     if (game?.timedSwing) game.cancelSwipe();
@@ -253,7 +256,11 @@ export function gameInput(ui) {
       return;
     }
     if (action === "menu") {
-      if (layer && !layer.matches(".end-scrim,.panel,.replay-bar"))
+      if (
+        layer &&
+        !layer.matches(".end-scrim,.panel,.replay-bar") &&
+        !isModeCard(layer)
+      )
         layer
           .querySelector("[data-test=lobby-menu], [data-test=home-settings]")
           ?.click();
