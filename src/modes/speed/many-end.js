@@ -2,25 +2,27 @@
 // in, where you finished, and every lane in the order the engine put them, with its cracks,
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
 import { h } from "../../ui/dom.js";
-import { WORDS } from "./words.js";
+import { WORDS, clock } from "./words.js";
 import { manyName, ordinal } from "./many-hud.js";
 
-// The lanes in finishing order: the engine's `order` where it gives one, else the winner,
-// then those still in, then the rest.
+// The lanes in finishing order: the engine's `order` where it gives one, else by each
+// lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
+// together), else the winner, then those still in, then the latest out.
 export function finishOrder(view) {
   if (Array.isArray(view?.order) && view.order.length) return view.order;
   const lanes = Object.keys(view?.lanes ?? {});
   const rank = (L) => {
     const l = view.lanes[L];
     if (view.winner === L) return Infinity;
-    return l.out ? 0 : 1e12 - (l.cracks ?? 0);
+    if (l.place != null) return 1e13 - l.place;
+    return l.out ? (l.outAt ?? 0) : 1e12 - (l.cracks ?? 0);
   };
   return lanes.sort((a, b) => rank(b) - rank(a));
 }
 
 export function manyHead(view, side, nameOf) {
   const order = finishOrder(view);
-  const place = order.indexOf(side) + 1;
+  const place = view.lanes?.[side]?.place ?? order.indexOf(side) + 1;
   const n = order.length;
   if (view.winner === side || place === 1)
     return { won: true, title: "You win", why: "The last one in" };
@@ -57,6 +59,7 @@ export function manyEnd(ctx) {
             h("th", { scope: "col" }, "Cracks"),
             h("th", { scope: "col" }, "Sent"),
             h("th", { scope: "col" }, "Put out"),
+            h("th", { scope: "col" }, "Out at"),
           ),
         ),
         h(
@@ -65,11 +68,12 @@ export function manyEnd(ctx) {
             const l = view.lanes[L] ?? {};
             return h(
               `tr${L === side ? ".sp-me" : ""}`,
-              h("td", String(i + 1)),
+              h("td", String(l.place ?? i + 1)),
               h("th", { scope: "row" }, nameOf(L)),
               h("td", `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),
               h("td", String(l.ko ?? 0)),
+              h("td", l.outAt != null ? clock(l.outAt) : ""),
             );
           }),
         ),

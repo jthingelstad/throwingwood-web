@@ -36,8 +36,10 @@ export function manyName(ctx, view, L, side) {
 export const downNow = (lane) =>
   Math.max(0, Math.min(5, 5 - (lane?.left ?? 5)));
 
-// The place a lane that went out now finishes: after every lane still in.
-export const placeOut = (view) => stillIn(view) + 1;
+// The place of a lane that is out: the engine's (4.0.8 `place`), else after every lane
+// still in.
+export const placeOut = (view, L = view?.lane) =>
+  view?.lanes?.[L]?.place ?? stillIn(view) + 1;
 
 // The lanes in the view's order, yours first.
 export function lanesOf(view) {
