@@ -8,8 +8,8 @@ import {
   mayBeTooClose,
   tooCloseHead,
   watchVerdict,
+  whenItStands,
 } from "../../src/modes/speed/verdict.js";
-import { bestOf, dropBest, keepBest } from "../../src/modes/speed/words.js";
 import { paidLine } from "../../src/modes/paid.js";
 import { fakeDom } from "../ui/fake-dom.mjs";
 
@@ -83,19 +83,41 @@ test("its words: nobody wins, who is paid, and a place already final", () => {
   assert.ok(!tooCloseHead(eight, paid, "C").why.includes("You came"));
 });
 
-test("no time from it is a best: the one before it is back", () => {
-  const kept = new Map();
-  globalThis.localStorage = {
-    getItem: (k) => kept.get(k) ?? null,
-    setItem: (k, v) => kept.set(k, v),
-    removeItem: (k) => kept.delete(k),
+test("a time is a best once its race is known to stand, and never one too close", async () => {
+  const kept = async (view, paid) => {
+    let n = 0;
+    whenItStands(view, paid, () => n++);
+    const atOnce = n;
+    await new Promise((r) => setTimeout(r, 5));
+    return [atOnce, n, paid?.stay ?? false];
   };
-  dropBest("kingrace", keepBest("kingrace", 31000));
-  assert.equal(bestOf("kingrace"), null);
-  keepBest("kingrace", 32000);
-  dropBest("kingrace", keepBest("kingrace", 31000));
-  assert.equal(bestOf("kingrace"), 32000);
-  delete globalThis.localStorage;
+  const cpu = race({ time: 31000 }, { time: 31400, cpu: true });
+  assert.deepEqual(await kept(cpu, null), [1, 1, false]);
+  assert.deepEqual(await kept(both, rowOf({ how: "king" })), [0, 1, true]);
+  assert.deepEqual(await kept(both, rowOf({ how: TOO_CLOSE })), [0, 0, true]);
+  assert.deepEqual(await kept(both, rowOf(null)), [0, 0, true]);
+  // somebody only watching has no row, and it is not their time
+  assert.deepEqual(await kept(both, null), [0, 0, false]);
+});
+
+test("the row is asked for after the card has gone, where the card said so", async () => {
+  fakeDom();
+  for (const stay of [true, false]) {
+    let asked = 0;
+    const el = paidLine(
+      {
+        modeGames: async () => {
+          asked++;
+          return [{ n: 2, pitch: { code: "k7m2qx4p" }, chips: 5 }];
+        },
+      },
+      { variant: "speed", code: "k7m2qx4p", n: 2 },
+      { pause: () => new Promise((r) => setTimeout(r, 1)) },
+    );
+    el.stay = stay; // never on the page here
+    assert.equal((await el.row)?.chips ?? null, stay ? 5 : null);
+    assert.equal(asked > 0, stay);
+  }
 });
 
 test("the line of what a game paid hands on the game's row", async () => {

@@ -134,11 +134,13 @@ function coinOf({ id, level }) {
 
 // The line of a pitch's game, hidden until the game is known to have paid (or that the
 // rules changed under it). Its `row` is a promise of the api's row, or null when none came: a
-// mode's end card may have more to learn from it.
+// mode's end card may have more to learn from it, and sets `stay` to have it asked for on this
+// page after the card has gone (a rematch).
 export function paidLine(api, game, opts = {}) {
   const line = parts(true);
   const live = () => line.el.isConnected;
-  const row = paidFor(api, game, { live, ...opts });
+  const asking = () => live() || line.el.stay === true;
+  const row = paidFor(api, game, { live: asking, ...opts });
   line.el.row = row;
   row.then((mine) => {
     if (!live() || !mine) return;
