@@ -1235,6 +1235,15 @@ so a change reaches a pitch with the next token. No call of the api sets it: the
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
 
+**A mode taken away.** A match that began before may finish, and is kept, checked, paid and
+counted as any other. The flag's row keeps the time (`ended`) until the mode is given again,
+and the `account` answer lists such modes as `modesEnded` (absent for none, `turnNotices` with
+it): for a page to let its player back into a running match, never to offer the mode. The card's
+`m` leaves them out: the pitch knows by its own seats who is in the match. A match from Home is
+taken when it began before that time, for 30 days after it; "Your turn" goes on for a match that
+began before; and `account/chips` asks again for those modes' checks too. Everything else
+answers as for an account that never had the mode.
+
 **Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch: a lasting one,
 Invite only (`mode` absent or `invite`, else `400 bad-mode`; `quick` is `400
 bad-variant`), with a `name` and `pin` as any other. `scene` is one of the mode's own, or left
@@ -1426,7 +1435,7 @@ once for that turn: "It’s your turn on Driftwood Cove. Tap to play." It goes t
 **browsers alone** (`account/device` rows of platform `web`), never to an app, which cannot
 open a mode's pitch; the push service keeps it a day (`turnTtl`) for a browser that is off. Its
 payload is Watch a pitch's, `{ title, body, pitch }`, so a tap opens the pitch. Nothing goes to an
-account without the mode, or when anybody has played since the push was made (`head`, the last action it knew of). `PUT account/turn-notices`
+account without the mode (unless the match began before it was taken away), or when anybody has played since the push was made (`head`, the last action it knew of). `PUT account/turn-notices`
 `{ on: false }` turns them off for the account (its `turn-notices` row; every device),
 `{ on: true }` on again; `turnNotices` in the `account` answer, beside `modes` and absent
 without it, says which. They are on until turned off, and a browser gets them once it has
@@ -2615,7 +2624,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `match#<code>#<made>#<n>`, `match#device#<id>`         | `{ rec, at, t }`: a kept match's seat record, `t` when the match ended (since 2026-12-10) (the engine's `badges.facts`, the member id taken out) ("Badges")                                                                                                             |
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
-| `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
+| `acct#<id>`           | `modes`                                                | `{ modes, ended?, at }`: the game modes the account may play, and when each it had was taken away ("Modes")                                                                                                                                                             |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |
