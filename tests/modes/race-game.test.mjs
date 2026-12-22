@@ -172,3 +172,23 @@ test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has
   tick();
   assert.deepEqual(calls, ["advance", "finish", "advance"]);
 });
+
+test("a re-fit while a throw waits to be computed keeps no frame without a camera to draw", () => {
+  const g = Object.create(Game.prototype);
+  g.mode = "match";
+  g.out = null;
+  g.stage = { clear() {} };
+  let shown = { pending: true, items: [] }; // (a sliced throw, a rebuild in slices)
+  g.engine = {
+    view: () => ({ aim: null, camera: null }),
+    recording: () => null,
+    showAt: () => shown,
+  };
+  g.play = { pending: true, t: 0, bursts: [] };
+  g.refetch();
+  assert.equal(g.play.last, null, "nothing to draw yet: the pitch as it stood");
+  // a frame with its camera is kept as before
+  shown = { items: [], camera: { fx: 0, fy: 0, k: 1 } };
+  g.refetch();
+  assert.equal(g.play.last, shown);
+});
