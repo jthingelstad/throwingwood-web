@@ -45,6 +45,10 @@
   top: calc(6px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
+  /* as wide as its lanes, not the half of the screen left of the middle allows (the
+     names' column was squeezed and spilled past the plate's edge) */
+  width: max-content;
+  max-width: calc(100vw - 12px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,6 +90,15 @@
   align-items: center;
   gap: 3px 7px;
   margin-top: 2px;
+  /* the hall's timing board brought forward: its slate and its foot in your lane's
+     colour (speedway.js PAINT.board), so the board behind never shows through */
+  padding: 5px 9px 6px;
+  background: #232a35;
+  border-bottom: 3px solid var(--sp-me);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
+  /* nudged left of the minimap where it must be (hud.js clearOfMap) */
+  transform: translateX(var(--sp-shift, 0px));
 }
 .sp-lane {
   display: contents;
@@ -624,8 +637,15 @@
     left: 0;
     right: 0;
     transform: none;
+    width: auto;
+    max-width: none;
     display: grid;
-    grid-template-columns: 1fr 60px 1fr;
+    /* MENU measured (hud.js aroundMenu): the clock ends before it, the lanes start
+       after it, wherever a notch's inset has put it */
+    grid-template-columns:
+      calc(var(--sp-menu-l, calc(50% - 30px)) - 8px)
+      var(--sp-menu-w, 60px)
+      1fr;
     grid-template-rows: auto auto;
     column-gap: 8px;
     align-items: center;

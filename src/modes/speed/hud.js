@@ -122,6 +122,45 @@ export function makeHud(ctx, race) {
     if (document.hidden && ctx.pause?.()) showPaused(true);
   };
   document.addEventListener("visibilitychange", onVisible);
+  // where MENU stands across this layer, for the row held sideways (style.css): it
+  // moves with a notch's inset, which the strip's own grid does not know
+  const aroundMenu = () => {
+    const m = document.querySelector(".menu-btn");
+    if (!m || !root.isConnected) return;
+    const r = m.getBoundingClientRect();
+    const R = root.getBoundingClientRect();
+    if (!r.width) return;
+    root.style.setProperty("--sp-menu-l", `${Math.round(r.left - R.left)}px`);
+    root.style.setProperty("--sp-menu-w", `${Math.round(r.width)}px`);
+  };
+  addEventListener("resize", aroundMenu);
+  // upright, the strip stands centred under the clock, nudged left only as far as it
+  // must to keep clear of the minimap at the top right
+  let shift = 0;
+  const clearOfMap = () => {
+    const sideways = matchMedia(
+      "(max-height: 500px) and (orientation: landscape)",
+    ).matches;
+    const m = ctx.minimap?.();
+    const b = lanes.getBoundingClientRect();
+    const R = root.getBoundingClientRect();
+    let want = 0;
+    if (
+      !sideways &&
+      m &&
+      m.y < b.bottom - R.top &&
+      m.y + m.height > b.top - R.top
+    ) {
+      const left = b.left - R.left - shift;
+      const right = b.right - R.left - shift;
+      const room = m.x - 8;
+      if (right > room) want = -Math.min(right - room, Math.max(0, left - 6));
+    }
+    if (want === shift) return;
+    shift = want;
+    lanes.style.setProperty("--sp-shift", `${Math.round(shift)}px`);
+  };
+  addEventListener("resize", clearOfMap);
   root.append(top, lights, paused);
   ctx.root.append(root);
 
@@ -197,6 +236,8 @@ export function makeHud(ctx, race) {
     root.dataset.phase = view.phase;
     // the race's words for a screen reader: the clock is too fast to read out
     root.setAttribute("aria-label", `Speed Kubb, ${WORDS.game}`);
+    aroundMenu();
+    clearOfMap();
     if (!raf) frame();
   }
 
@@ -205,6 +246,8 @@ export function makeHud(ctx, race) {
     tick,
     destroy() {
       document.removeEventListener("visibilitychange", onVisible);
+      removeEventListener("resize", aroundMenu);
+      removeEventListener("resize", clearOfMap);
       cancelAnimationFrame(raf);
       root.remove();
     },
