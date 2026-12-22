@@ -15,7 +15,7 @@ import RULES from "../../src/badges/mode-badges.json" with { type: "json" };
 import { MODES } from "../pitch-server/variants.mjs";
 import { checkedOnly } from "./badges.mjs";
 import { DEFAULT_ZONE, zoneOf } from "./chips.mjs";
-import { openGate } from "./social-writes.mjs";
+import { closed, openGate } from "./social-writes.mjs";
 
 export const MODE_BADGES = RULES;
 // The badges players have. The rest wait in the list: never counted for an account and
@@ -191,8 +191,21 @@ export function createModeBadges({
   // The account's badges counted again and kept. `game`, the row key of a game just
   // checked: answers the levels that game brought, [{ id, level }]. `write: false`
   // answers what would change and writes nothing; `facts`, by row key, are then counted
-  // in place of the kept ones (tools/mode-badges-backfill.mjs).
-  async function settle(id, { game = null, write = true, facts = {} } = {}) {
+  // in place of the kept ones (tools/mode-badges-backfill.mjs). Another count at the same
+  // moment may have read fewer games and written first: then it is all read and counted
+  // again.
+  async function settle(id, options = {}) {
+    const changes = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const out = await countOnce(id, options);
+      changes.push(...out.changes);
+      if (!out.lost || (await closed(store, id)))
+        return { brought: out.brought, changes };
+    }
+    throw new Error("mode badges changed while they were counted");
+  }
+
+  async function countOnce(id, { game = null, write = true, facts = {} } = {}) {
     const pk = `acct#${id}`;
     const [modeRows, kubbRows, had, chips] = await Promise.all([
       store.query(pk, "mode-game#"),
@@ -205,8 +218,13 @@ export function createModeBadges({
       kubbRows,
     );
     const counts = countModeBadges(games, { zone: chips?.tz, rules });
+    // a match whose own news is out: it says no more
+    const settled = new Set(
+      modeRows.filter((r) => r.badges !== undefined).map((r) => r.sk),
+    );
     const brought = [];
     const changes = [];
+    let lost = false;
     for (const { id: badge } of rules.badges) {
       const got = counts[badge];
       const row = had.find((r) => r.id === badge) ?? null;
@@ -216,12 +234,21 @@ export function createModeBadges({
       // The highest level reached at this game's place in the history, however many games
       // were checked before this count. One kept already is this game's only when it came
       // with it: the badges may have been counted since its check, and a game checked late
-      // takes nothing from the one that was told of the level first.
+      // takes nothing from the one that was told of the level first. A level new with this
+      // count whose place is a game that has had its say is told on this one (`told`, so a
+      // count made again says it again).
+      const news = {};
+      if (game)
+        for (const l of LEVELS.slice(before, got.rank))
+          if (got.by[l] !== game && settled.has(got.by[l])) news[l] = game;
+      const told = { ...row?.told, ...news };
       const its = LEVELS.findLast(
         (l, i) =>
           game &&
-          got.by[l] === game &&
-          (i >= before || row.earned[l] === got.earned[l]),
+          (told[l]
+            ? told[l] === game
+            : got.by[l] === game &&
+              (i >= before || row.earned[l] === got.earned[l])),
       );
       if (its) brought.push({ id: badge, level: its });
       if (row ? row.count === got.count && before === rank : !got.count)
@@ -242,6 +269,7 @@ export function createModeBadges({
             count: got.count,
             ...(level ? { level } : {}),
             earned: { ...got.earned, ...row?.earned },
+            ...(Object.keys(told).length ? { told } : {}),
             changed: now(),
             rev: (row?.rev ?? 0) + 1,
           },
@@ -249,9 +277,12 @@ export function createModeBadges({
         },
       ]);
       // counted elsewhere at the same time, or the account is closing
-      if (!kept) changes.pop();
+      if (!kept) {
+        changes.pop();
+        lost = true;
+      }
     }
-    return { brought, changes };
+    return { brought, changes, lost };
   }
 
   // GET account/badges?variant=: the list for an account's modes with its own counts.
