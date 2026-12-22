@@ -156,9 +156,7 @@ browserTest(
   },
 );
 
-// Power Kubb's meter button has no colour of its own yet: "power" joins them with it.
-const BLUE_FREE = MODES.filter((m) => m !== "power");
-for (const mode of BLUE_FREE)
+for (const mode of MODES)
   browserTest(
     `no button in ${mode} is left to the browser's blue`,
     async (t) => {

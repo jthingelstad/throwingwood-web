@@ -45,6 +45,7 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   text-align: left;
+  color: #16130f; /* Safari on a phone paints a button's words blue without one */
 }
 .pw-dock:focus-visible,
 .pw-row:focus-visible,
@@ -522,6 +523,7 @@
   background: #fbf6ea;
   font: 900 20px/1 var(--display, "Londrina Solid", sans-serif);
   text-transform: uppercase;
+  color: #16130f;
   cursor: pointer;
 }
 .pw.wide .pw-dock {
