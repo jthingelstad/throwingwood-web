@@ -229,6 +229,7 @@
     {
       "id": "allRounder",
       "group": "across",
+      "live": true,
       "name": "All-rounder",
       "words": "Finish a game in different modes.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
@@ -244,6 +245,7 @@
     {
       "id": "grandSlam",
       "group": "across",
+      "live": true,
       "name": "Grand slam",
       "words": "Win a game in different modes.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
@@ -252,6 +254,7 @@
     {
       "id": "gameNight",
       "group": "across",
+      "live": true,
       "name": "Game night",
       "words": "Play different modes in one day.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
@@ -264,6 +267,7 @@
     {
       "id": "bestOfFriends",
       "group": "across",
+      "live": true,
       "name": "Best of friends",
       "words": "Play one person in different modes.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },
@@ -276,6 +280,7 @@
     {
       "id": "giantKiller",
       "group": "across",
+      "live": true,
       "name": "Giant killer",
       "words": "Beat the Pro bot in different modes.",
       "levels": { "beginner": 2, "club": 3, "pro": 4 },

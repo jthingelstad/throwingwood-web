@@ -60,7 +60,7 @@ test("the badges players have so far, and no level pays chips", () => {
   const live = liveBadges(MODE_BADGES);
   assert.deepEqual(
     live.groups.map((g) => g.id),
-    ["baseball", "power", "kingrace"],
+    ["baseball", "power", "kingrace", "across"],
   );
   // (a race's rival is seldom timed, so Photo finish waits for another rule)
   assert.deepEqual(
@@ -279,7 +279,7 @@ both(
     assert.equal(status, 200);
     assert.deepEqual(
       json.groups.map((g) => g.id),
-      ["power"],
+      ["power", "across"],
     );
     const got = only(json, "powerWon");
     assert.deepEqual(
@@ -339,6 +339,64 @@ both(
     // and a later game does not bring what was there before it
     const later = await played(s, { A: [id], facts: { A: won } });
     assert.deepEqual((await badges.settle(id, { game: later })).brought, []);
+  },
+);
+
+both(
+  "an account with one mode has its group and the one across them, and no other is named",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+    await played(s, { variant: "baseball", A: [a.id], facts: { A: won } });
+    const { json, body } = await mine(s, a);
+    assert.deepEqual(
+      json.groups.map((g) => g.id),
+      ["baseball", "across"],
+    );
+    assert.deepEqual(
+      [...new Set(json.badges.map((b) => b.group))],
+      ["baseball", "across"],
+    );
+    assert.equal(only(json, "allRounder").levels.pro, 4);
+    const others = MODE_BADGES.groups.filter(
+      (g) => !["baseball", "across"].includes(g.id),
+    );
+    const names = [
+      ...others.flatMap((g) => [g.id, g.name, g.variant]),
+      ...MODE_BADGES.badges
+        .filter((b) => others.some((g) => g.id === b.group))
+        .map((b) => b.id),
+      "speed",
+      "race",
+    ];
+    const exported = await s.call("GET", "/account/export", {
+      cookie: a.cookie,
+    });
+    for (const text of [body, JSON.stringify(exported.json.modeBadges)])
+      for (const name of names)
+        assert.ok(!text.toLowerCase().includes(name.toLowerCase()), name);
+  },
+);
+
+both(
+  "a mode taken away and given back has its badges as they were",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    const flags = (fn, modes) => fn(s.store, a.id, modes, { now: s.now });
+    await flags(grantModes, ["baseball", "power"]);
+    await played(s, { A: [a.id], facts: { A: won } });
+    const before = only((await mine(s, a)).json, "powerWon");
+    assert.equal(before.count, 1);
+    await flags(revokeModes, ["power"]);
+    s.advance(HOUR);
+    const { json } = await mine(s, a);
+    assert.deepEqual(
+      json.groups.map((g) => g.id),
+      ["baseball", "across"],
+    );
+    assert.equal(only(json, "powerWon"), undefined);
+    await flags(grantModes, ["power"]);
+    assert.deepEqual(only((await mine(s, a)).json, "powerWon"), before);
   },
 );
 
