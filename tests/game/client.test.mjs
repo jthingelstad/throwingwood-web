@@ -2473,7 +2473,9 @@ browserTest("at the hand-off the keyboard is on the meter", async () => {
 browserTest(
   "a watcher with a backlog catches up; a player is never hurried",
   async () => {
-    // watching the computer has no side: a scripted backlog stands in for the pitch's
+    // watching the computer has no side: a scripted backlog stands in for the pitch's. As
+    // there, it comes while a throw plays and is played before the next one is made: the
+    // computer throws nothing while others' actions wait (Game.behind)
     const watch = await open(env, "/p/abcdefgh?watch=1", "desktop", {
       prefs: { throwsMade: 5, howtoSeen: true },
     });
@@ -2481,18 +2483,24 @@ browserTest(
       const next = (backlog) =>
         watch.evaluate(async (backlog) => {
           const g = window.__kubb.game;
-          g.backlogOf = () => backlog;
           const start = g.startPlayback.bind(g);
-          return new Promise((done) => {
+          return new Promise((done, fail) => {
+            const late = setTimeout(
+              () => fail(new Error("no throw in 30 s")),
+              30000,
+            );
             g.startPlayback = (rec, local, out) => {
+              clearTimeout(late);
               g.startPlayback = start;
+              g.backlogOf = () => backlog;
               const r = start(rec, local, out);
               // (a throw still being computed in slices, engine 1.7.0, is skipped once
               // its recording comes: skipWanted until then)
               requestAnimationFrame(() =>
-                requestAnimationFrame(() =>
-                  done(!!(g.play?.skipped || g.play?.skipWanted)),
-                ),
+                requestAnimationFrame(() => {
+                  g.backlogOf = null;
+                  done(!!(g.play?.skipped || g.play?.skipWanted));
+                }),
               );
               return r;
             };
@@ -2513,7 +2521,18 @@ browserTest(
       await page.click("[data-test=start]");
       await waitPhase(page, "aim", 10000);
       await page.evaluate(() => {
-        window.__kubb.game.backlogOf = () => 5;
+        const g = window.__kubb.game;
+        const start = g.startPlayback.bind(g);
+        let starting = false;
+        g.backlogOf = () => (starting || g.phase === "play" ? 5 : 0);
+        g.startPlayback = (...a) => {
+          starting = true;
+          try {
+            return start(...a);
+          } finally {
+            starting = false;
+          }
+        };
       });
       for (let i = 0; i < 2; i++) {
         await waitPhase(page, "aim", 10000);
