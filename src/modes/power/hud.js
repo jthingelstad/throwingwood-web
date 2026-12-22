@@ -8,6 +8,7 @@
 // baton that paid it into its tube. Nothing here waits: every flight is a picture over a
 // state the engine already has, so the next throw may start at any time.
 import { h } from "../../ui/dom.js";
+import { focusLayer, typing } from "../../ui/game-focus.js";
 import { keyIs, keysFor } from "../../game/inputs.js";
 import { world } from "./fx.js";
 import { TEAM } from "../../render/palette.js";
@@ -460,10 +461,10 @@ function makePanel({ ctx, fx, me, taught }) {
     if (!view || over || me == null || e.metaKey || e.ctrlKey || e.altKey)
       return;
     if (root.parentNode?.querySelector(".mode-how > *")) return;
-    if (
-      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) ||
-      e.target?.isContentEditable
-    )
+    // a menu, a sheet or a text field on top has the keyboard to itself
+    const ui = root.closest("#ui");
+    if (ui && focusLayer(ui) !== ui) return;
+    if (e.target?.isContentEditable || (e.target?.matches && typing(e.target)))
       return;
     let took = true;
     const n = keysFor("pickMove").indexOf(e.code);
