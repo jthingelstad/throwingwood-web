@@ -54,13 +54,14 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
   // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
   // in one write. `row` is the match's on the account, finished and not yet checked.
   // Whether this call wrote it.
-  async function pay(id, row, { facts, rev, engine, pays = true, left }) {
+  // `more`: other fields the row takes with the verdict.
+  async function pay(id, row, { facts, rev, engine, pays = true, left, more }) {
     const pk = `acct#${id}`;
     const own = Object.hasOwn(rules, row.variant) ? rules[row.variant] : null;
     const rec =
       pays && own ? payRecord(facts, row.actions ?? 0, own, left) : null;
     for (let attempt = 0; attempt < 6; attempt++) {
-      const kept = { checked: true, facts, rev, engine };
+      const kept = { ...more, checked: true, facts, rev, engine };
       const ops = [openGate(id)];
       if (rec) {
         const [had, mode] = await Promise.all([

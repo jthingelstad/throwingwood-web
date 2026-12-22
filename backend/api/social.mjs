@@ -2231,7 +2231,7 @@ export function createSocial({
         const other = row.seats?.[row.side === "A" ? "B" : "A"] ?? [];
         return {
           ...line,
-          pitch: await placeOf(row.pitch),
+          pitch: row.pitch ? await placeOf(row.pitch) : null,
           with: await Promise.all(own.filter((s) => s?.acct !== id).map(show)),
           vs: await Promise.all(other.map(show)),
         };

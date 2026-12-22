@@ -103,6 +103,7 @@ export async function verifyHandler(
     replay: event.verify,
     facts: event.facts,
     started: event.started,
+    home: event.home === true,
     carried,
     sources,
     engine,

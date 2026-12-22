@@ -107,6 +107,7 @@ import {
 import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
 import { createWatch, variantAsked, variantShown } from "./social.mjs";
 import { CheckUnavailable, createBadges, deviceMatchKey } from "./badges.mjs";
+import { createModeGames, homeStart } from "./mode-games.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
@@ -217,6 +218,10 @@ export function createApi({
   // nothing is sent, a `keep` counts nothing
   const watcher = watch
     ? createWatch({ now, log, did, pitches: store, ...watch })
+    : null;
+  // a game mode's matches from Home, kept on their player's account
+  const modeGames = account
+    ? createModeGames({ store: accounts.store, tags: account.tags, now })
     : null;
   const receivePush = createPushReceiver({
     store,
@@ -337,6 +342,7 @@ export function createApi({
 
   async function game(req, msg) {
     const g = checkGame(msg, req.body.length, limits);
+    if (startsMode(g.start)) return modeGame(req, msg, g);
     // A guest transfer may cross a sign-out or a change of cookie in another tab.
     // Resolve the session once. The supplied id only narrows who may keep the game.
     const transfer = msg.forAccount !== undefined;
@@ -365,8 +371,7 @@ export function createApi({
     let tag = null;
     let logged = null;
     let reward = null;
-    // (a game mode's earns nothing here: it is played on a pitch, API.md "Modes")
-    if (badger && account && !startsMode(g.start)) {
+    if (badger && account) {
       try {
         const acct = owner ?? (await account.sessionAccount(req));
         if (acct) {
@@ -434,6 +439,138 @@ export function createApi({
       ...(tag ? { tag } : {}),
       ...(reward ? { reward } : {}),
     });
+  }
+
+  // ---------- a game mode's match from Home (API.md "Modes", "Games from Home") ----------
+
+  // One against the computer, played on one device by an account that has the mode: its
+  // recording and its row on the account are kept, and the push function plays it again
+  // and pays it. Sent again it is the same match (its engine, start and actions), and one
+  // still waiting for its check is asked for again. Nothing of Kubb's is written.
+  async function modeGame(req, msg, g) {
+    const acct = (await account?.sessionAccount(req)) ?? null;
+    if (msg.forAccount !== undefined && (!acct || acct !== msg.forAccount))
+      throw new ApiError("account-changed", "The signed-in player changed.");
+    const from = homeStart(g.start);
+    const has = acct ? await account.modesOf(acct) : [];
+    if (!has.includes(from?.variant ?? JSON.parse(g.start)?.opts?.variant))
+      throw new ApiError(
+        "variant",
+        "Your account cannot play this game mode yet.",
+      );
+    if (!from || g.mode !== "solo")
+      throw new ApiError(
+        "bad-message",
+        "A game mode's match sent here is one person against the computer.",
+      );
+    if (!recordGame || !startDeviceCheck)
+      throw new ApiError("unavailable", "Matches are not kept here.");
+    const id = deviceMatchKey(g).slice("match#device#".length);
+    const t = now();
+    const say = (kept) =>
+      log({ event: "mode-game", variant: from.variant, kept });
+    let row = await modeGames.home(acct, from, id);
+    if (!row) {
+      const text = asciiJson(g);
+      await withinDay("game", text.length, t);
+      let record;
+      try {
+        record = await recordGame({ t, game: text });
+        await modeGames.homeKept(acct, from, id, {
+          at: t,
+          record,
+          final: g.final,
+          actions: g.actions.length,
+        });
+      } catch (error) {
+        failed("mode game", error);
+        throw new ApiError("failed", "The match could not be kept.");
+      }
+      row = await modeGames.home(acct, from, id);
+      // sent twice at once, or the account is being deleted: no row names this recording
+      if (row?.record !== record && eraseGames)
+        await eraseGames([record]).catch((error) =>
+          failed("mode game recording", error),
+        );
+      say("kept");
+    } else say("had");
+    if (row && row.checked === undefined)
+      try {
+        await startDeviceCheck({
+          acct,
+          record: row.record,
+          variant: from.variant,
+          t: row.at,
+          tries: 1,
+        });
+      } catch (error) {
+        // the row is kept: the match sent again asks again
+        failed("mode check ask", error);
+        throw new ApiError("unavailable", "The match could not be checked.");
+      }
+    return json(200, { ok: true, id });
+  }
+
+  // The push function's job for one: { acct, record, variant, t, tries }. Played again
+  // with every check a pitch's match has but the server's own record of it, then paid by
+  // its mode's rules (mode-chips.mjs). An engine or a revision that is not here gives no
+  // verdict, and the match sent again asks again.
+  async function modeHomeCheck(job) {
+    const t0 = now();
+    const tries = Number.isSafeInteger(job.tries) ? job.tries : 1;
+    let g = null;
+    const say = (check, fields = {}) => {
+      log({
+        event: "mode-check",
+        ...(Number.isFinite(job.t) ? { ageMs: Math.max(0, t0 - job.t) } : {}),
+        check,
+        ...fields,
+        variant: job.variant,
+        engine: engineOf(g?.engine),
+        actions: Array.isArray(g?.actions) ? g.actions.length : null,
+        tries,
+        ms: Math.max(0, now() - t0),
+      });
+      return { deviceCheck: check };
+    };
+    if (!verifyMatch || !watcher || !readGame) return say("unavailable");
+    try {
+      g = JSON.parse((await readGame(job.record)) ?? "null")?.game ?? null;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+    const from = homeStart(g?.start);
+    if (!from) return say("no-record");
+    let out;
+    try {
+      out = await verifyMatch(
+        asciiJson({
+          engine: g.engine,
+          start: g.start,
+          log: g.actions.map((a, i) => ({ a, h: g.hashes?.[i] })),
+        }),
+        { home: true },
+      );
+    } catch (error) {
+      if (!(error instanceof ShareBusy)) throw error;
+      if (!startDeviceCheck || tries >= VERIFY_TRIES) return say("gave-up");
+      await startDeviceCheck({ ...job, tries: tries + 1 });
+      return say("busy");
+    }
+    // (`shape`: a check function from before matches from Home)
+    if (out?.why === "engine" || out?.step === "shape")
+      return say("engine", { step: out.step });
+    const id = deviceMatchKey(g).slice("match#device#".length);
+    const gave = await watcher.modeHomeChecked(
+      job.acct,
+      from,
+      id,
+      out?.ok === true ? out.mode : null,
+    );
+    if (!gave) return say("had");
+    return out?.ok === true
+      ? say("ok")
+      : say("refused", { step: out?.step ?? null });
   }
 
   // ---------- kept replays ----------
@@ -638,6 +775,7 @@ export function createApi({
   // all, then given up with the pay as it was: only a refusal takes pay back. Anything
   // else throws, and Lambda tries the invocation twice more.
   async function deviceCheck(job) {
+    if (typeof job?.variant === "string") return modeHomeCheck(job);
     const tries = Number.isSafeInteger(job?.tries) ? job.tries : 1;
     const record =
       typeof job?.record === "string" && job.record.startsWith("games/browser/")

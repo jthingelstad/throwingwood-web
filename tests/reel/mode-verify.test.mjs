@@ -125,3 +125,118 @@ test("every mode has its own chip rules", () => {
       assert.ok(whole(x), JSON.stringify(own));
   }
 });
+
+// A match from Home: its start and its actions alone. The person's throws are made on the
+// throwing hand, as a page makes them (a throw has to carry its swing).
+async function fromHome(variant, upTo) {
+  const e = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(e);
+  const team = (name, level) => ({ name, players: [{ name, level }] });
+  e.call("new", {
+    mode: "match",
+    cpu: "B",
+    computer: "beginner",
+    variant,
+    seed: 7,
+    first: "B",
+    teams: { A: team("Brave Birch"), B: team("Beginner Bot", "beginner") },
+  });
+  const start = e.snapshot();
+  const log = [];
+  const apply = (a) => {
+    e.call("apply", a);
+    log.push({ a });
+  };
+  let i = 0;
+  for (let f = 0; f < 60_000 && !upTo(e, log); f++) {
+    const need = e.need();
+    const mine = need.side === "A" && !need.cpu;
+    if (mine && need.kind === "variant") {
+      // Baseball: the person won the throw to go, and has the computer up first
+      apply({ type: "variant", act: "choose", bat: "last" });
+      continue;
+    }
+    i = mine ? (i + 1) % 110 : 0;
+    // back over half a second, then through
+    const arm =
+      i === 0 || i > 40 ? null : i <= 30 ? -4 * i : -120 + 21 * (i - 30);
+    const { action } = e.frame({
+      dt: 1 / 60,
+      ...(arm === null ? {} : { arm }),
+    });
+    if (action) {
+      log.push({ a: action });
+      i = 0;
+    }
+  }
+  const resign = () => {
+    e.call("finish");
+    apply({ type: "resign" });
+  };
+  return { e, start, log, resign };
+}
+// the computer's throws so far
+const threw = (log) => log.filter((x) => x.a.scripted === true).length;
+const home = (e, start, log) =>
+  verifyMatch({
+    replay: JSON.stringify({ engine: e.version, start, log }),
+    home: true,
+    carried,
+    engines,
+  });
+
+test("a match from Home is checked from its start and actions", async () => {
+  for (const variant of ["baseball", "power"]) {
+    // to the person's first turn after one of the computer's, which they give up on
+    const { e, start, log, resign } = await fromHome(
+      variant,
+      (x, l) => threw(l) > 0 && x.need().side === "A" && !x.need().cpu,
+    );
+    const open = await home(e, start, log);
+    assert.equal(open.ok, false, "a match that is not over");
+    assert.equal(open.why, "does-not-replay");
+    resign();
+    const out = await home(e, start, log);
+    assert.equal(out.ok, true, `${variant} ${out.step}`);
+    assert.equal(out.mode.variant, variant);
+    assert.deepEqual(
+      [out.mode.seats.A.result, out.mode.seats.A.resigned],
+      ["lost", true],
+    );
+    assert.equal(out.mode.seats.A.vsBot, "beginner");
+    // a computer's throw that is not the one it makes
+    const forged = copy(log);
+    const i = forged.findIndex((x) => x.a.scripted === true);
+    forged[i].a.launch.speed *= 0.9;
+    assert.equal((await home(e, start, forged)).ok, false);
+    e.lua.global.close();
+  }
+});
+
+test("the computer never gives up a match from Home", async () => {
+  const { e, start, log, resign } = await fromHome(
+    "baseball",
+    (x, l) => threw(l) === 2,
+  );
+  assert.deepEqual([e.need().side, e.need().cpu], ["B", true]);
+  resign();
+  assert.equal(snapFacts(e.snapshot()).winner, "A");
+  const out = await home(e, start, log);
+  assert.deepEqual([out.ok, out.step], [false, "computer"]);
+  // nor with its side named, as a page names the side that resigns
+  const named = log.slice(0, -1).concat({ a: { type: "resign", side: "B" } });
+  assert.equal((await home(e, start, named)).step, "computer");
+  e.lua.global.close();
+});
+
+test("only a mode's match is checked as one from Home", async () => {
+  const { r } = await played("baseball");
+  const start = JSON.stringify({ opts: { ...r.setup, variant: undefined } });
+  const out = await verifyMatch({
+    replay: JSON.stringify({ engine: r.engine, start, log: r.log }),
+    home: true,
+    carried,
+    engines,
+  });
+  assert.equal(out.ok, false);
+});

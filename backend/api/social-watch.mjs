@@ -320,5 +320,6 @@ export function createWatch({
     modeStarted: modeGames.started,
     modeFinished: modeGames.finished,
     modeChecked: modeGames.checked,
+    modeHomeChecked: modeGames.homeChecked,
   };
 }
