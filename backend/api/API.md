@@ -734,7 +734,9 @@ a URL or save it on the device. Creation shares the network verification limit.
 days), an opaque random token of 32 bytes beside the account's id; the table keeps only
 the token's hash. A session lasts 14 days from its last use (written at most once an
 hour) and never more than 90 days from its making. A call that needs one and has none
-(or one that ended, or is not ours) is `401 signed-out`, and clears the cookie. The hourly
+(or one that ended, or is not ours) is `401 signed-out`, and clears the cookie the call
+carried; a call that carried none is told nothing about cookies, since its answer may come
+after a sign-in made meanwhile. The hourly
 write is conditional on the session's row still being there, so a session that a sign-out
 removed while a request was reading it stays signed out. Through
 the function URL the cookie comes in the event's `cookies` and goes out in the answer's
