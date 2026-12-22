@@ -280,6 +280,9 @@ export class PitchClient {
     // emotes (3.0, PROTOCOL.md section 5 "emote"): () => whether this page shows them;
     // at revision 3 a join then says `emotes: 1`, and a watcher's carries its card too
     emotes = null,
+    // this player's actions not answered yet, kept on the device (src/net/unsent.js), or
+    // null: in memory only
+    unsent = null,
   }) {
     if (!PITCH_CODE.test(pitch ?? ""))
       throw new PitchError("bad-pitch", "That is not a pitch code.");
@@ -323,6 +326,10 @@ export class PitchClient {
     this.match = null; // the head as last heard: { n, seq, h, over, h0?, meta?, at? }
     this.at = { n: null, seq: 0 }; // the last action this client holds that the server has
     this.pending = []; // our own actions not answered yet, in order
+    this.unsent = unsent;
+    // what a page before this one left unanswered in the running match, for the game to
+    // play again and commit (takeUnsent): { n, list: [{ seq, a, h }] }
+    this.left = null;
     this.writes = new Map(); // id -> { resolve, reject, timer } for set and start
     this.listeners = new Map();
     this.ws = null;
@@ -694,6 +701,8 @@ export class PitchClient {
         };
         this.at = { n: m.n, seq: 0 };
         this.pending = [];
+        this.left = null;
+        this.keepUnsent();
         this.newLog(m.n, m.snap, m.h, m.meta, m.ts, m.m);
         this.emit("start", {
           doc: this.doc,
@@ -773,9 +782,66 @@ export class PitchClient {
     // what was not answered before the drop goes again, in order and a window at a
     // time (flushActs): an action the pitch already holds is answered `ok` with `dup`
     for (const p of this.pending) p.sent = false;
+    if (first) this.takeUnsent(m.match);
     this.whole(m);
+    this.keepUnsent();
     if (first) this.readyResolve(this);
     this.flushActs();
+  }
+
+  // ---------- actions kept on the device (src/net/unsent.js) ----------
+
+  // The device's copy of what is not answered. The snapshot is left out (large, and made
+  // again); what is for a whole race is made again too.
+  keepUnsent() {
+    if (!this.unsent) return;
+    const list = this.pending
+      .filter((p) => !p.whole)
+      .map(({ id, seq, lane, k, msg }) => ({
+        id,
+        ...(lane ? { lane, k } : { seq, h: msg.h }),
+        a: msg.a,
+      }));
+    // what the page before this one left stays until the game has looked at it
+    if (!list.length && this.left) return;
+    this.unsent.put(this.you, this.pending[0]?.n ?? null, list);
+  }
+
+  // The first join of this page: what the page before it left unanswered, where the match
+  // `mt` stands exactly as it did then: the same one, not over, with nothing taken since
+  // (in a race's lanes, nothing in that lane). Anything else is dropped: the pitch has it,
+  // or the match has gone on. A lane's go as they are, under their own ids; the others are
+  // the game's to play again first (`left`, Pitch.takeLeft).
+  takeUnsent(mt) {
+    const v = this.unsent?.read();
+    this.unsent?.prune();
+    if (!v || !mt || mt.over || v.n !== mt.n || v.member !== this.you) return;
+    const next = {};
+    const list = [];
+    let { seq } = mt;
+    for (const x of v.list) {
+      if (!x?.a || typeof x.id !== "string") return;
+      if (x.lane && mt.lanes) {
+        const k = (next[x.lane] ??= mt.k?.[x.lane] ?? 0) + 1;
+        if (x.k !== k) continue;
+        next[x.lane] = k;
+        const { id, lane, a } = x;
+        const msg = { t: "act", id, n: mt.n, lane, k, a, c: "web" };
+        this.pending.push({ id, n: mt.n, lane, k, msg, sent: false });
+      } else if (!x.lane && !mt.lanes) {
+        if (x.seq !== seq + 1) return;
+        seq = x.seq;
+        list.push({ seq, a: x.a, h: x.h });
+      }
+    }
+    if (list.length) this.left = { n: mt.n, list };
+  }
+
+  /** What the page before this one left for match `n`, once. */
+  leftFor(n) {
+    const { left } = this;
+    this.left = null;
+    return left?.n === n ? left.list : [];
   }
 
   // A house copy that would make this player wait (PROTOCOL.md 4b "Nobody waits"):
@@ -969,6 +1035,7 @@ export class PitchClient {
     const i = this.pending.findIndex((p) => p.n === n && p.seq <= seq);
     if (i < 0) return false;
     const [p] = this.pending.splice(i);
+    this.keepUnsent();
     this.emit("refused", {
       id: p.id,
       n: p.n,
@@ -1057,6 +1124,7 @@ export class PitchClient {
     const i = this.pending.findIndex((p) => p.id === id);
     if (i < 0) return false;
     const [p] = this.pending.splice(i, 1);
+    this.keepUnsent();
     if (!p.lane) this.flushActs();
     this.logAct({
       id,
@@ -1155,6 +1223,7 @@ export class PitchClient {
     // this one and every later one of ours: each follows the refused one (in a race's
     // lanes each is judged alone, until the race is over)
     this.pending.splice(i, p.lane && m.why !== "over" ? 1 : Infinity);
+    this.keepUnsent();
     this.flushActs();
     this.emit("refused", {
       id: m.id,
@@ -1195,6 +1264,7 @@ export class PitchClient {
     const id = this.nextId("a");
     const msg = { t: "act", id, n, lane, k, a, c };
     this.pending.push({ id, n, lane, k, msg, sent: false });
+    this.keepUnsent();
     this.flushActs();
     return id;
   }
@@ -1431,6 +1501,7 @@ export class PitchClient {
     const msg = { t: "act", id, n, seq, a, h, snap, c };
     if (over) msg.over = true;
     this.pending.push({ id, n, seq, msg, sent: false });
+    this.keepUnsent();
     this.flushActs();
     return id;
   }
