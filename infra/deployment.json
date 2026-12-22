@@ -41,7 +41,7 @@
   "reels": {
     "functionArn": "arn:aws:lambda:us-east-1:999153317627:function:kubb-xyz-site-reels",
     "engines": "3.3,3.2",
-    "codeKey": "reels/014b5ec5dc1d9e5348c6e0c32039bc03ab701eec322523a44865afef7aee37e5.zip"
+    "codeKey": "reels/4aeba255942574d9368f8903da0c7dbb82434ba5681e1c9e33ae82a00cb24ee6.zip"
   },
   "pitches": {
     "functionName": "throwing-wood-api",
