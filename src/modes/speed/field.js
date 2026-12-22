@@ -183,41 +183,101 @@ export function makeField(race, { reduced = false } = {}) {
       }
     },
 
-    // Over the pieces: the sender's number on a small plate above each.
+    // Over the pieces: the sender's number on a small plate above each, clear of the kubbs
+    // and of each other (sent kubbs land close together): one with no room over its own kubb
+    // goes higher, on a stem down to it.
     tags(ctx, cam, kx, items) {
+      const kubbs = [];
       for (const it of items ?? []) {
-        if (!it.sent) continue;
-        const p = project(cam, it.x, it.y, (it.z ?? 0.075) + 0.13);
-        if (!p) continue;
-        const s = cam.f / p[2];
-        const size = Math.max(12 / kx, Math.min(22 / kx, 0.12 * s));
+        if (it.kind !== "kubb" || it.toppled) continue;
+        const top = project(cam, it.x, it.y, (it.z ?? 0.075) + 0.08);
+        const foot = project(cam, it.x, it.y, (it.z ?? 0.075) - 0.075);
+        if (!top || !foot) continue;
+        const s = cam.f / top[2];
+        kubbs.push({ it, x: top[0], y: top[1], foot: foot[1], s });
+      }
+      const tags = [];
+      for (const k of kubbs) {
+        const { sent } = k.it;
+        if (!sent) continue;
+        const size = Math.max(12 / kx, Math.min(22 / kx, 0.12 * k.s));
         ctx.font = `900 ${size}px "Londrina Solid", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
         const w = Math.max(
           size * 1.15,
-          ctx.measureText(it.sent.tag).width + 6 / kx,
+          ctx.measureText(sent.tag).width + 6 / kx,
         );
-        const h = size * 1.12;
-        const y = p[1] - h / 2;
+        tags.push({ ...k, sent, size, w: w + 4 / kx, h: size * 1.12 + 4 / kx });
+      }
+      const bodies = kubbs.map((k) => ({
+        it: k.it,
+        x0: k.x - 0.035 * k.s,
+        x1: k.x + 0.035 * k.s,
+        y0: k.y,
+        y1: k.foot,
+      }));
+      const laid = layTags(tags, bodies, 2 / kx);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      for (const t of laid) {
+        if (t.top - t.y < 6 / kx + t.h / 2) continue;
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.top);
+        ctx.lineTo(t.x, t.y);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 4 / kx;
+        ctx.stroke();
+        ctx.strokeStyle = t.sent.colour;
+        ctx.lineWidth = 2 / kx;
+        ctx.stroke();
+      }
+      for (const { x, y, w, h, size, sent } of laid) {
+        const b = 2 / kx;
+        ctx.font = `900 ${size}px "Londrina Solid", sans-serif`;
         ctx.fillStyle = INK;
-        ctx.fillRect(
-          p[0] - w / 2 - 2 / kx,
-          y - h / 2 - 2 / kx,
-          w + 4 / kx,
-          h + 4 / kx,
-        );
-        ctx.fillStyle = it.sent.colour;
-        ctx.fillRect(p[0] - w / 2, y - h / 2, w, h);
+        ctx.fillRect(x - w / 2, y - h / 2, w, h);
+        ctx.fillStyle = sent.colour;
+        ctx.fillRect(x - w / 2 + b, y - h / 2 + b, w - 2 * b, h - 2 * b);
         ctx.strokeStyle = INK;
         ctx.lineWidth = 3 / kx;
-        ctx.lineJoin = "round";
-        ctx.strokeText(it.sent.tag, p[0], y + size * 0.04);
+        ctx.strokeText(sent.tag, x, y + size * 0.04);
         ctx.fillStyle = "#fff";
-        ctx.fillText(it.sent.tag, p[0], y + size * 0.04);
+        ctx.fillText(sent.tag, x, y + size * 0.04);
       }
     },
   };
+}
+
+// Where each number goes: { x, y } its middle, over its kubb (x, y the kubb's top), moved up
+// past any standing kubb (`bodies`) and any number already laid. The farthest first: it is
+// highest on the screen, so the nearer ones go over it. Screen units, `gap` between two.
+export function layTags(tags, bodies, gap) {
+  const laid = [];
+  const order = [...tags].sort(
+    (a, b) => b.it.y - a.it.y || (a.it.id < b.it.id ? -1 : 1),
+  );
+  for (const t of order) {
+    const boxes = [
+      ...bodies.filter((b) => b.it !== t.it),
+      ...laid.map((l) => ({
+        x0: l.x - l.w / 2,
+        x1: l.x + l.w / 2,
+        y0: l.y - l.h / 2,
+        y1: l.y + l.h / 2,
+      })),
+    ].filter((b) => b.x0 < t.x + t.w / 2 + gap && b.x1 > t.x - t.w / 2 - gap);
+    let bottom = t.y - gap;
+    for (let again = true; again;) {
+      again = false;
+      for (const b of boxes)
+        if (b.y0 < bottom + gap && b.y1 > bottom - t.h - gap) {
+          bottom = b.y0 - gap - 1e-6;
+          again = true;
+        }
+    }
+    laid.push({ ...t, top: t.y, y: bottom - t.h / 2 });
+  }
+  return laid;
 }
 
 // The cracks across the field, one for each taken (m, the lane's frame).
