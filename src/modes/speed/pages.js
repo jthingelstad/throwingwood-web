@@ -1,6 +1,7 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
 import { h } from "../../ui/dom.js";
+import { laneName } from "./race.js";
 import { keyNamed } from "../../game/inputs.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
@@ -68,7 +69,7 @@ export function end(ctx) {
       shown = view;
       const other = otherOf(side);
       const nameOf = (X) =>
-        X === side ? "You" : (ctx.side(X)?.name ?? "Them");
+        X === side ? "You" : laneName(ctx, view?.lanes?.[X], X, "Them");
       const me = view?.lanes?.[side] ?? {};
       const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf);

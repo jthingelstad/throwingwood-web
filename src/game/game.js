@@ -898,6 +898,8 @@ export class Game {
   applyRemote(action, trust = null, then = null) {
     if (action instanceof Queued)
       return this.applyRemote(action.a, action.trust, then);
+    if (this.racing && !this.engine.job && this.phase !== "lift")
+      return this.raceRemote(action, trust);
     if (
       this.phase === "play" ||
       this.phase === "lift" ||
@@ -2238,7 +2240,7 @@ export class Game {
 
   // Every player throws at once in a lane of their own, against the race's clock: ms
   // since GO, negative in the countdown. A shared pitch gives the clock from the
-  // server's stamps (raceClock); against the computer it runs from when this page
+  // server's stamps (raceSince); against the computer it runs from when this page
   // started the race, or from where this lane had got to in a race resumed.
   get racing() {
     return this.mode === "match" && this.modeHost?.pace === "race";
@@ -2249,14 +2251,17 @@ export class Game {
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
     const mine = v?.lanes?.[v?.lane];
+    this.raceCountdown = v?.countdown ?? 3000;
     this.raceGo = resumed
       ? performance.now() - Math.max(0, mine?.clock ?? 0)
       : performance.now() + (v?.countdown ?? 3000);
   }
 
   raceNow() {
-    const shared = this.raceClock?.();
-    if (shared != null && Number.isFinite(shared)) return Math.floor(shared);
+    // a shared pitch: ms since its start on the server's clock, less the count to GO
+    const since = this.raceSince?.();
+    if (since != null && Number.isFinite(since))
+      return Math.floor(since - (this.raceCountdown ?? 3000));
     return this.raceGo == null
       ? null
       : Math.floor(performance.now() - this.raceGo);
@@ -2273,6 +2278,41 @@ export class Game {
     if (acts.length || this.raceMoved(out.need)) this.raceSeen();
   }
 
+  // Another lane's action, or the host's: taken whole, never played back here (this
+  // screen shows this lane's throws), and the aim in hand left as it is.
+  raceRemote(action, trust) {
+    const r =
+      trust && this.engine.has?.("applyFrom")
+        ? this.engine.applyFrom({
+            a: action,
+            from: trust.from,
+            ctx: trust.ctx,
+            check: true,
+          })
+        : this.engine.apply(action);
+    if (r && r.ok === false) return r;
+    this.track(action);
+    this.raceSeen();
+    return r;
+  }
+
+  // This device's own race action the pitch refused for its seq, applied again
+  // unchanged after the other lanes' (lanes commute) and committed anew. { ok, why? }.
+  reapplyRace(action) {
+    if (!this.racing || this.engine.job) return { ok: false, why: "busy" };
+    const r = this.engine.apply(action);
+    if (r && r.ok === false) return r;
+    this.emit(action);
+    // the throw whose flight the adopt cut short, flown again from its release
+    if (r?.recording) {
+      this.raceLanes = this.engine.view().lanes ?? null;
+      this.startPlayback(r.recording, true, r);
+      return r;
+    }
+    this.raceSeen();
+    return r;
+  }
+
   // Whether the race went on to its next part with no action (the count, GO, the limit).
   raceMoved(need) {
     const a = need?.variant;
@@ -2287,7 +2327,8 @@ export class Game {
     this.raceLanes = view.lanes ?? null;
     const n = view.need;
     if (
-      this.phase === "play" ||
+      // (a playback this lane's: "play" with none is a race that moved on under it)
+      (this.phase === "play" && this.play) ||
       (this.phase === "aim" && n.kind === this.need?.kind)
     ) {
       if (this.phase === "aim") this.need = n;
