@@ -255,9 +255,18 @@ function golden.matches()
 			start = START, maxTurns = 10, stacking = true, raising = "hand" },
 		near = { 0.35, 0.75, 1.25, 1.9, 2.0 }, wantHandStack = true,
 	}
+	-- Since 3.3.3, a person who throws at the baseline kubb they are offered (throw.tune.endFirst):
+	-- an end one first, then across. In every other match the person here aims at the kubb nearest
+	-- them, as the offer did before: the target is the person's, and the corpus keeps its people.
+	out[n + 3] = {
+		name = "m" .. (n + 3) .. "-grass-off-A-end-first",
+		opts = { mode = "match", cpu = "B", seed = 2011, surface = "grass", wind = "off", first = "A",
+			start = START, maxTurns = 6 },
+		person = true, endFirst = true,
+	}
 	-- in order, without the retired numbers' holes
 	local list = {}
-	for i = 1, n + 2 do if out[i] then list[#list + 1] = out[i] end end
+	for i = 1, n + 3 do if out[i] then list[#list + 1] = out[i] end end
 	return list
 end
 
@@ -553,10 +562,15 @@ function golden.play(match, dt)
 		return d
 	end
 	local unhook = checking(match.name)
+	-- (3.3.3) which baseline kubb the person throws at; an engine before it reads nothing here
+	local aim = tw.web.throw.tune
+	local endFirst = aim.endFirst
+	aim.endFirst = match.endFirst or false
 	local play = golden.playMatch
 	if match.checked then play = playChecked elseif match.blind then play = playBlind end
 	local ok, res = pcall(play, match, dt, seen)
 	unhook()
+	aim.endFirst = endFirst
 	tw.cpu.decide = decide
 	if not ok then error(res, 0) end
 	if match.wantPlay and not seen[match.wantPlay] then
@@ -613,6 +627,9 @@ function golden.playMatch(match, dt, seen)
 			local a = dialThrow(match, need, 0)
 			if not a then error(match.name .. ": the person's swing did not throw") end
 			typ = a.type
+			if match.endFirst and a.how == "baton" and math.abs(a.target.y - 8) < 0.01 then
+				if math.abs(a.target.x) > 1.9 then match.fromEnd = true elseif match.fromEnd then match.across = true end
+			end
 		elseif match.person and need.kind == "raise" and not need.cpu then
 			typ = "raise"
 			local ok = false
@@ -659,6 +676,7 @@ function golden.playMatch(match, dt, seen)
 	if match.anyOrder and not match.anyRaised then error(match.name .. ": no kubb raised out of order") end
 	if match.cpuPlay and not match.cpuPlays then error(match.name .. ": cpuPlay played nothing") end
 	if match.resign and not match.resign.done then error(match.name .. ": no resignation") end
+	if match.endFirst and not (match.fromEnd and match.across) then error(match.name .. ": the baseline was not taken from one end") end
 	if match.opts and match.opts.stacking and stacksIn() == 0 then error(match.name .. ": no kubbs stacked") end
 	if match.wantHandStack and not match.handStack then error(match.name .. ": no stack from a raise by hand") end
 	return res

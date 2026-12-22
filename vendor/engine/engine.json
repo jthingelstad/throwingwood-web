@@ -1,6 +1,6 @@
 {
   "name": "kubb-engine",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "extractedFrom": {
     "repository": "jthingelstad/throwingwood-playdate",
     "path": "source/core",
@@ -100,12 +100,12 @@
     "session/record.lua": "550a23b2727d771704fc8aa48dfd57050f843992d3fc3aee6a271975c37db7f6",
     "session/recording.lua": "36e2c29d0e1ee5191bbdd2d997c577a68c14f823f4a7e1328652fbda05dafc10",
     "session/replay.lua": "351d4ef61ddaa4c59840268b35c001abf6c918e6cff27b476a7e253150444a96",
-    "session/session.lua": "89ecfdc416334279d1dd31783fe75901453a53df564eff38339cd296c4127c5c",
+    "session/session.lua": "f903e7dd57d492177125a0365449358594ca827a080b3910365297dea41f40ba",
     "session/sha256.lua": "ae2c23ba7dd0897b138799f9c81a2798a94487723ec71be7c0c79e751568c2cf",
     "session/shape.lua": "efeb1e1a1b1f09d22008db300c70534b05a92c9a66ba0335fd11e040017760cc",
     "session/slice.lua": "0ae934a4b1ed47084522e1eec9d83434f2283cb9947993ac92199bc28d2e3f8f",
     "session/snapshottransfer.lua": "bb08d79b3854b799a460d9a6af427f5489cb98078d3ffa2ac50b36f753a493f4",
-    "session/throw.lua": "de40d417a8ba4b9f66aac8decf06cd49dac9fe41a5a767c0e8e844a955fa4f73",
+    "session/throw.lua": "27e78b9e9555140d3eb97d8b502b0c390b87166108adb5191735977bfb76a8b8",
     "session/togo.lua": "69d6bead2a16d95d4775871a0edc0b8cdb3a61a3934029a0028e82d9cf83a02e",
     "session/touch.lua": "fde1fe4151ffcb1efba7d5dc8fdab8f7fbc8dee93cb2f66d705cd59141f26c1e",
     "session/trust.lua": "688e0862651cf9b91a7b3b05bfbf6bf8aff8fac00cb39bb41d734033c0b07b84",
@@ -116,10 +116,10 @@
     "tune/fieldaim.lua": "54c6279454367bc1971eb8f59579bdedbaf4c7c0d6e32d2a99002e14336679ba",
     "tune/pointer.lua": "d67f0524eb31724dc650bfd054df100b065f34e27a5a597162835dfd0abec59f",
     "tune/touch.lua": "b65afc3990efae9bfec373f572bd7b3c843bce394ab7905c8d49e66f964dc3ed",
-    "version.lua": "d9855b389efcf77ce6eeebfa5c198ee1ea269b891d3870b5a861bece54f85ddb"
+    "version.lua": "14612d9a0a11ef8e9d7d25135f6a9b27c77c2a06877072b1d424d8e7d253e5db"
   },
   "bundle": {
-    "sha256": "5b47c63ada3e7db40ca1d589b255144b58d84f55b1572e1fbd65fb6d285d8eab"
+    "sha256": "63c2abba306dd04a40397d7b45fe5ce3e2b38920b1fed5462d813cd783433007"
   },
   "calls": [
     {

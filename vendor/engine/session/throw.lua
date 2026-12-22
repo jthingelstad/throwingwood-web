@@ -86,6 +86,11 @@ throw.tune = {
 	-- from the stance to a field kubb, and the kubbs thrown in land to one side of it.
 	kingAware = true,     -- false: the aim offered as before (a measuring switch)
 	kingMargin = 0.05,    -- m past the king's half width and a baton's half length: its reach (throw.kingReach)
+	-- The baseline kubbs from one end (docs/SESSION.md "The baseline from one end"): the kubb
+	-- offered a person in a match is an end one first, then the next across.
+	endFirst = true,      -- false: the nearest to the thrower, the middle one (a measuring switch)
+	besideMax = 0.5,      -- m across: a circle moved by hand this near a standing kubb is on it (the
+	                      -- baseline's kubbs stand 1 m apart), so it stays when another one fell
 	inkastSpread = 0.25,  -- m: how far across the circle a person's kubb thrown in at the middle of the
 	                      -- power band comes to rest, at the 90th percentile (tools/kingtrap.lua, 1.12.0's
 	                      -- centre-line circle, 671 kubbs: median 0.13, 90th 0.27, 95th 0.35)
@@ -798,12 +803,50 @@ local function settleMarker(s, snap)
 	s.planDirty = true
 end
 
-local function retarget(s, keep)
+-- The baseline kubb offered a person (docs/SESSION.md "The baseline from one end"), or nil
+-- when this throw has no order (s.lineOrder, from Session:advance) or is not at the
+-- baseline's kubbs. from: where the circle was, across, or nil to start at an end. After a
+-- kubb fell: going the order's way from there, the next standing one; past the last, the
+-- nearest back. When none fell, the one the circle was nearest across.
+local function lineTarget(s, from)
+	local dir, tg = s.lineOrder.dir, s.targets
+	if from and not s.lineOrder.fell then
+		local near = tg[1]
+		for i = 2, #tg do if abs(tg[i].x - from) < abs(near.x - from) then near = tg[i] end end
+		return near
+	end
+	local ahead, back = nil, nil
+	for i = 1, #tg do
+		local d = tg[i].x * dir
+		if from and d <= from * dir then
+			if not back or d > back.x * dir then back = tg[i] end
+		elseif not ahead or d < ahead.x * dir then
+			ahead = tg[i]
+		end
+	end
+	return ahead or back
+end
+
+local function atLine(s)
+	if not (s.lineOrder and throw.tune.endFirst) or s.projectile == "kubb" or #s.targets == 0 then return false end
+	for i = 1, #s.targets do if kindOf(s.targets[i]) ~= "base" then return false end end
+	return true
+end
+
+-- follows: the last throw was this side's baton too (keep asks more: not the first of a turn's
+-- count, which a mode may start again within a turn)
+local function retarget(s, keep, follows)
+	-- a person's baton at the baseline's kubbs: the first of the turn starts at an end,
+	-- wherever the circle was; a later one carries on from there
+	local line = atLine(s)
+	if line then keep = follows and not s.lineOrder.first end
 	if keep and s.markerSet then
 		local sn, r = s.snaps, throw.tune.keepNear
+		-- a kubb of the line fell: a circle moved by hand stays only when it is on another
+		local across = line and s.lineOrder.fell and throw.tune.besideMax or r
 		for i = 1, #sn do
 			local dx, dy = sn[i].x - s.markerX, sn[i].y - s.markerY
-			if dx * dx + dy * dy <= r * r then
+			if dx * dx + dy * dy <= r * r and abs(dx) <= across then
 				settleMarker(s, false)
 				return
 			end
@@ -819,6 +862,12 @@ local function retarget(s, keep)
 				return
 			end
 		end
+	end
+	if line then
+		local it = lineTarget(s, keep and s.markerX or nil)
+		s.markerX, s.markerY, s.markerOnId, s.markerKind = it.x, it.y, it.id, "base"
+		s.planDirty = true
+		return
 	end
 	-- the nearest target; for a guarded throw (the king out of the line) the nearest whose
 	-- line can keep the king out of it, and the nearest of all only when none can
@@ -1018,8 +1067,8 @@ function throw.prepare(s, setup)
 	if s.stanceSide ~= setup.side then clearLast(s) end
 	-- Stay put (Jamie, 2026-11-14): a team's batons after its first of a
 	-- turn keep the stance walked to, held to where this one may stand.
-	local keep = setup.projectile == "baton" and (setup.n or 1) > 1
-		and s.stanceSide == setup.side and s.stanceKind == "baton"
+	local follows = setup.projectile == "baton" and s.stanceSide == setup.side and s.stanceKind == "baton"
+	local keep = follows and (setup.n or 1) > 1
 	local t = throw.tune
 	if keep and s.stanceSet then
 		s.playerX = max(-t.halfWidth, min(t.halfWidth, s.playerX))
@@ -1050,7 +1099,7 @@ function throw.prepare(s, setup)
 	else
 		s.drill = false
 		s.keptSpin = nil
-		retarget(s, keep)
+		retarget(s, keep, follows)
 	end
 	s.thisDrill = false
 	s.mode = "aim"

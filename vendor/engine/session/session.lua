@@ -14,6 +14,7 @@
 --   the wind of a turn     mix(seed, 2, turn)
 --   the gust of a throw    mix(seed, 3, throws)
 --   the computer's baton to go  mix(seed, 5, 2 * round + (side B: 1, A: 0))  (1.4.0)
+--   the end a turn's baseline kubbs start from  mix(seed, 22, turn)  (3.3.3)
 -- so a session restored from a snapshot draws exactly what the original
 -- would have. (The Playdate keeps one rng per purpose running instead; the
 -- draws are the same kind, not the same numbers.)
@@ -676,6 +677,27 @@ local function settleBegin(s)
 	return false
 end
 
+-- (3.3.3; docs/SESSION.md "The baseline from one end") How a person's baton at the baseline's
+-- kubbs is offered its target: { dir, first, fell }. dir: the way across this turn, 1 left to
+-- right as the thrower sees it, -1 right to left, one flip a turn from the match's seed. first:
+-- no baton of this turn was thrown at the baseline yet. fell: the last one took a kubb.
+-- Worked out from the seed and the score sheet, so every client and a restore hold the same,
+-- and nothing of it is in the snapshot: only the target of a throw made is.
+local function lineOrder(s, setup)
+	if setup.projectile ~= "baton" or setup.kingShot then return nil end
+	local turn = s.m.game.turn
+	local t = s.m.game.sheet.turns[turn]
+	local last = t and t.batons[#t.batons]
+	local token = last and last.token or nil
+	return {
+		dir = rngFor(s, 22, turn):next() < 0.5 and 1 or -1,
+		-- while a field kubb stood the baton was not for the baseline, so the baton that took
+		-- the last of them (an F on the sheet) is the last before the baseline's first
+		first = token == nil or token:find("F", 1, true) ~= nil,
+		fell = token ~= nil and token:find("B", 1, true) ~= nil,
+	}
+end
+
 -- scenes/match.lua nextThrow: the defender settles by hand, or the next
 -- throw is set up (its wind, rail and cards), or the match is over.
 function Session:advance()
@@ -724,6 +746,7 @@ function Session:advance()
 	ts.throwLevel = setup.thrower and setup.thrower.throw or nil
 	-- a person's throw: the aim offered keeps the king out of the line (throw.autoStance)
 	ts.kingGuard = (not cpuThrow(self, setup)) or nil
+	ts.lineOrder = ts.kingGuard and lineOrder(self, setup) or nil
 	throw.prepare(ts, setup)
 	self.frameSide = setup.side -- the frame ts is in now (session/wide)
 	ts.level = setup.thrower and setup.thrower.level or nil
