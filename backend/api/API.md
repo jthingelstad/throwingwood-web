@@ -1451,6 +1451,9 @@ true` is the fewest of something (`unit`, its word for one and for many): its le
   give counts nothing. A count is worked out from all of them each time, never added to, so a
   game counts once however often it is sent and a check that runs twice changes nothing. A
   level is never taken away. "One day" is the player's own (the `chips` row's `tz`).
+- **Whose.** An account sees the groups of the modes it has now, and `across` with any one of
+  them; nothing names a mode it does not have, though `across` counts up to four. A mode
+  taken away keeps its rows, counts and dates, so its badges are as they were if it comes back.
 - **Live or waiting.** Only a badge marked `live` in the list is counted, told or exported; a
   group with none is not named. A badge goes live there, by data alone, once it can really be
   earned, and the games already kept count for it from the first count after that.
