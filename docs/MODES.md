@@ -127,6 +127,8 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   waiting or end it (`watchLong`): it is a win, exactly as if the other had resigned. The
   pitch says when (`match.claim`, PROTOCOL.md section 4e). Not offered yet while the other
   owes a throw to go or a kubb to raise: there the engine holds a resignation for later.
+- **A mode taken away.** An account that loses the mode may still finish a match it is in:
+  the pitch lets it into that match alone (server 61), and starts no other with it.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
   go where the mode opens with one.
 - **The end** is the module's `end`, whose `actions.again` starts the next game on the same

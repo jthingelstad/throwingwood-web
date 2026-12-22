@@ -2588,6 +2588,8 @@ const VARIANT_WHY = Object.freeze({
   account:
     "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.",
   other: "This pitch plays another game mode.",
+  start:
+    "A player here no longer has this game mode, so another game cannot start.",
 });
 
 // Who may join a mode's pitch, to play or to watch. A join that names no mode comes from
@@ -2607,7 +2609,11 @@ function checkVariant(st, msg, rev, now) {
   let why = null;
   if (msg.variant !== variant) why = "other";
   else if (!r.card) why = r.why;
-  else if (!r.card.m?.includes(variant)) why = "account";
+  else if (!r.card.m?.includes(variant)) {
+    // an account that had the mode when its match began may finish that match (server 61)
+    const mine = msg.role !== "observer" && seatHeldBy(st, r.card.acct);
+    if (!mine) why = "account";
+  }
   if (why)
     throw new PitchError("variant", VARIANT_WHY[why] ?? VARIANT_WHY.card, {
       why,
@@ -3058,14 +3064,25 @@ function optionsUnknown(st, who, doc) {
 
 // The people `doc`'s match header names who are not connected (a computer's seat has no
 // member, and is never away).
-function awayFrom(st, doc) {
-  const players = doc?.match?.players;
-  return SIDES.flatMap((side) =>
-    Array.isArray(players?.[side]) ? players[side] : [],
-  )
+const awayFrom = (st, doc) =>
+  peopleOf(doc).filter((id) => !st.members.get(id)?.conn);
+
+const peopleOf = (doc) =>
+  SIDES.flatMap((side) => {
+    const list = doc?.match?.players?.[side];
+    return Array.isArray(list) ? list : [];
+  })
     .filter((p) => typeof p?.id === "string" && p.cpu !== true)
-    .map((p) => p.id)
-    .filter((id) => !st.members.get(id)?.conn);
+    .map((p) => p.id);
+
+// Those of them whose card has not this pitch's mode (none on a pitch of Kubb).
+function withoutMode(st, doc) {
+  const variant = variantOf(st);
+  if (!variant) return [];
+  return peopleOf(doc).filter((id) => {
+    const card = st.members.get(id)?.card;
+    return card && !card.m?.includes(variant);
+  });
 }
 
 function onStart(cx, conn, who, msg) {
@@ -3122,6 +3139,14 @@ function onStart(cx, conn, who, msg) {
       "A race starts once everyone in it is connected.",
       { away: awayFrom(st, msg.doc) },
     );
+  // nor with a player here to finish a match of a mode their account has no more
+  const without = withoutMode(st, msg.doc);
+  if (without.length)
+    throw new PitchError("variant", VARIANT_WHY.start, {
+      why: "account",
+      variant: variantOf(st),
+      without,
+    });
   // Refused as the message rate is (PROTOCOL.md section 9): the web takes it as a
   // start that did not land and stays in the lobby; the iPhone app says "The pitch did
   // not take that. Try again."
