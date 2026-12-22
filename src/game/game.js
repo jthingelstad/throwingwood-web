@@ -1587,6 +1587,9 @@ export class Game {
     }
     // a game mode's own question (src/game/mode-host.js asks it): no aim meanwhile
     if (n.kind === "variant") this.phase = "wait";
+    // a race this lane is done in (resigned or out while it aimed): no aim left to run, so
+    // the frames are the race's (raceTick), and its rush behind the end card can go
+    if (n.kind === "wait" && this.phase === "aim") this.phase = "wait";
     if (n.kind === "punish") {
       this.phase = "punish";
       this.punishAt = { ...n.cursor };
