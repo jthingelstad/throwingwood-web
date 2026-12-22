@@ -171,6 +171,12 @@ export const LIMITS = Object.freeze({
   membersPerPlace: 8,
   seatsMax: 12, // the most seats an open game may say it has
   hostGraceMs: 15_000, // how long the host may be away before the host passes on
+  // A connection whose join said how often it sends a `ping` (`pings`, in seconds between
+  // these two; PROTOCOL.md section 4 "Gone quiet") is closed once nothing has come from it
+  // for twice that and quietMs more, while another member is connected: 45 s at 20.
+  pingsMin: 10,
+  pingsMax: 60,
+  quietMs: 5000,
   listRefreshMs: 5 * 60 * 1000, // an open game's listing is pushed again this often
   // A pitch that lasts (PROTOCOL.md section 4a; the owner, 2026-12-08: "30 days, 1 hour,
   // 10 minutes"): a group's link is played over days and weeks, so a pitch nobody is on
@@ -373,6 +379,7 @@ function blank(code, now, opts) {
     // (freshGapMs); null while a player is on, or for a pitch never played
     playerGone: null,
     matchLeft: null,
+    quietAt: null, // when the connections are next looked at for one gone quiet
     members: new Map(), // id -> { joined, since, role, me, conn }
     conns: new Map(), // conn -> { member, msg, cast, msgWarned, castWarned }
     doc: { v: 0, by: null, sid: null, value: null },
@@ -450,6 +457,8 @@ function connState(st, conn, now) {
       member: null,
       rev: REVISION, // the revision its join spoke (CARD_REVISION: it is sent cards)
       emotes: false, // its revision 3 join said `emotes: 1`: it is sent emote frames
+      pings: null, // the seconds between its pings, as it said; null: it never did
+      heard: now, // when anything last came from it
       msg: bucket(L.msgBurst, now),
       cast: bucket(L.castBurst, now),
       resync: bucket(L.resyncBurst, now),
@@ -545,7 +554,12 @@ export function step(st, event) {
   else if (event.type === "record") onRecord(cx, event.record);
   else if (event.type === "release") onRelease(cx, event);
   else if (event.type === "tick") {
-    // nothing but what settle does
+    // the pings the runtime answered while the pitch slept, as { conn: ms }
+    for (const [conn, at] of Object.entries(event.heard ?? {})) {
+      const c = st.conns.get(conn);
+      if (c && at > c.heard) c.heard = at;
+    }
+    closeQuiet(cx);
   } else throw new TypeError(`unknown event ${event.type}`);
   settle(cx);
   return { state: st, effects: finish(cx) };
@@ -555,6 +569,7 @@ function onFrame(cx, conn, text) {
   const { st, now } = cx;
   const L = st.opts.limits;
   const c = connState(st, conn, now);
+  c.heard = now;
   if (!take(c.msg, L.msgRate, L.msgBurst, now)) {
     if (!c.msgWarned) {
       c.msgWarned = true;
@@ -598,7 +613,14 @@ const err = (code, message, extra = {}) => ({
 });
 
 function dispatch(cx, conn, c, msg, bytes) {
-  if (msg.t === "ping") return send(cx, conn, { t: "pong", ts: cx.now });
+  if (msg.t === "ping") {
+    // how often its pings come from now on (a page put in the background, and back)
+    if (c.member && c.pings !== null && msg.every !== undefined) {
+      c.pings = pingsOf(cx.st, msg.every) ?? c.pings;
+      attach(cx, conn, c, cx.st.members.get(c.member)?.role);
+    }
+    return send(cx, conn, { t: "pong", ts: cx.now });
+  }
   if (msg.t === "join") return onJoin(cx, conn, c, msg);
   const m = c.member ? cx.st.members.get(c.member) : null;
   if (!m || m.conn !== conn)
@@ -1859,6 +1881,7 @@ function onJoin(cx, conn, c, msg) {
   // Emotes (3.0, PROTOCOL.md section 5 "emote"): only a connection whose revision 3 join
   // said `emotes: 1` is sent emote frames. Every join sets it again.
   c.emotes = rev >= CARD_REVISION && msg.emotes === 1;
+  c.pings = pingsOf(st, msg.pings);
   let opened = false;
   if (st.fresh) {
     st.fresh = false;
@@ -1873,14 +1896,7 @@ function onJoin(cx, conn, c, msg) {
   noteWatchers(cx);
   cx.dirty.pitch = true;
 
-  cx.out.push({
-    kind: "attach",
-    conn,
-    member: id,
-    role,
-    rev,
-    ...(c.emotes ? { emotes: true } : {}),
-  });
+  attach(cx, conn, c, role);
   // A pitch just made says so, with the name of the player who made it (the host),
   // so its link's preview is that pitch's from the first moment ("CHEERFUL CEDAR IS
   // WAITING FOR PLAYERS"; backend/pages). The name is the checked one (checkedMe):
@@ -2405,6 +2421,62 @@ function onLeave(cx, conn, c, who) {
     ...stamp(cx),
   });
   send(cx, conn, { t: "bye", ts: cx.now });
+}
+
+// What the object keeps with a joined member's socket, for `rebuildPitch`'s `conns`.
+function attach(cx, conn, c, role) {
+  cx.out.push({
+    kind: "attach",
+    conn,
+    member: c.member,
+    role,
+    rev: c.rev,
+    ...(c.emotes ? { emotes: true } : {}),
+    ...(c.pings !== null ? { pings: c.pings } : {}),
+  });
+}
+
+// ---------- gone quiet (server 59, PROTOCOL.md section 4 "Gone quiet") ----------
+
+const pingsOf = (st, v) =>
+  Number.isInteger(v) &&
+  v >= st.opts.limits.pingsMin &&
+  v <= st.opts.limits.pingsMax
+    ? v
+    : null;
+const quietFrom = (st, c) =>
+  c.heard + 2 * c.pings * 1000 + st.opts.limits.quietMs;
+
+// The joined connections that said how often they ping, while there is another member to
+// tell; none otherwise.
+function pinging(st) {
+  if (joinedConns(st).length < 2) return [];
+  return [...st.conns].filter(([, c]) => c.member && c.pings !== null);
+}
+
+// Each that has been silent too long is closed and its member away, as when a socket
+// closes by itself: the seat is kept, and a client that was only asleep joins again.
+function closeQuiet(cx) {
+  const { st, now } = cx;
+  for (const [conn, c] of pinging(st)) {
+    if (now < quietFrom(st, c)) continue;
+    onClose(cx, conn);
+    cx.out.push({ kind: "attach", conn, member: null, role: null });
+    cx.out.push({ kind: "close", conn, code: 4004, reason: "quiet" });
+    cx.notes.push({ what: "quiet", conn });
+  }
+}
+
+// When to look next: once somebody may have gone quiet as far as is known now. It stays
+// put until then, so a frame moves no alarm; only a connection held to a shorter time
+// brings it forward.
+function quietDue(st, now) {
+  const from = pinging(st).map(([, c]) => quietFrom(st, c));
+  if (!from.length) return (st.quietAt = null);
+  const at = Math.max(Math.min(...from), now + 1000);
+  if (st.quietAt === null || st.quietAt <= now || at < st.quietAt)
+    st.quietAt = at;
+  return st.quietAt;
 }
 
 function onClose(cx, conn) {
@@ -4228,6 +4300,8 @@ function nextAlarm(st, now) {
   if (turn !== null) due.push(Math.max(turn, now + 1));
   if (st.tally.at !== null)
     due.push(Math.max(st.tally.at + L.tallyMs, now + 1));
+  const quiet = quietDue(st, now);
+  if (quiet !== null) due.push(quiet);
   return due.length ? Math.min(...due) : null;
 }
 
@@ -4307,6 +4381,7 @@ const pitchRecord = (st) => ({
   hostHome: st.hostHome,
   playerGone: st.playerGone,
   matchLeft: st.matchLeft,
+  quietAt: st.quietAt,
   open: st.open,
   listing: st.listing,
   alarmAt: st.alarmAt,
@@ -4504,6 +4579,8 @@ export function rebuildPitch({
       c.rev = Math.min(k.rev, CARD_REVISION);
     // a connection whose join said `emotes: 1` (its attachment), revision 3 only
     c.emotes = k.emotes === true && c.rev >= CARD_REVISION;
+    c.pings = pingsOf(st, k.pings);
+    if (Number.isFinite(k.heard)) c.heard = Math.min(k.heard, now);
   }
   if (!stored?.pitch) return { state: st, effects: [] };
 
@@ -4517,6 +4594,7 @@ export function rebuildPitch({
     hostHome: typeof P.hostHome === "string" ? P.hostHome : null,
     playerGone: Number.isFinite(P.playerGone) ? P.playerGone : null,
     matchLeft: Number.isFinite(P.matchLeft) ? P.matchLeft : null,
+    quietAt: Number.isFinite(P.quietAt) ? P.quietAt : null,
     open: P.open,
     listing: P.listing ?? { entry: null, at: null },
     // undefined (unknown) differs from any deadline, so finish() always sets it

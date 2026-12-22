@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.62",
+    "date": "2026-12-22",
+    "engine": "3.3.3",
+    "notes": [
+      "When somebody on a pitch loses their connection, everyone else sees that they are away within a minute, where it could take many. Their seat is kept."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.61",
     "date": "2026-12-22",
     "engine": "3.3.3",

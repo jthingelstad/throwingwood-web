@@ -67,6 +67,11 @@ export const pitchTune = {
   logRetryMs: 5000, // a full resync whose log the pitch could not send: asked again
 };
 
+// A page in the background, whose timers a browser slows to one a minute after five: from
+// here on it pings this often, and tells the pitch (PROTOCOL.md section 4 "Gone quiet").
+// The web's alone, so not in the numbers the other clients keep to (tools/contract.mjs).
+const hiddenTune = { hiddenPingMs: 60000, hiddenAfterMs: 240000 };
+
 // The frames that move `s` on by one (PROTOCOL.md section 2).
 const STAMPED = new Set([
   "member",
@@ -312,7 +317,7 @@ export class PitchClient {
     // this client does not hold it whole.
     this.log = null;
     this.logPages = null; // pages of a log on their way
-    this.tune = { ...pitchTune, ...tune };
+    this.tune = { ...pitchTune, ...hiddenTune, ...tune };
     this.me = { ...me };
     this.status = "connecting"; // connecting | open | reconnecting | closed | replaced
     this.you = member;
@@ -346,7 +351,10 @@ export class PitchClient {
     this.retryTimer = null;
     this.pingTimer = null;
     this.lastHeard = 0;
-    this.pingAt = 0;
+    this.pingAt = 0; // the ping not answered yet, and the last one sent
+    this.pinged = 0;
+    this.pingEvery = this.tune.pingMs; // what the pitch was told (`pings`)
+    this.hiddenAt = globalThis.document?.hidden ? now() : null;
     this.seq = 0; // ids for writes
     this.ready = new Promise((resolve, reject) => {
       this.readyResolve = resolve;
@@ -357,7 +365,8 @@ export class PitchClient {
       if (this.status === "reconnecting") this.retryNow();
     };
     this.onVisible = () => {
-      if (globalThis.document?.hidden) return;
+      this.hiddenAt = globalThis.document?.hidden ? this.now() : null;
+      if (this.hiddenAt !== null) return;
       if (this.status === "reconnecting") this.retryNow();
       else if (this.status === "open") this.ping(true);
     };
@@ -478,6 +487,8 @@ export class PitchClient {
     if (this.rev >= REVISION_CARDS) m.moves = 1;
     if (this.variant) m.variant = this.variant;
     if (this.variant && this.knowsLanes) m.lanes = 1;
+    // a ping this often, whatever is heard (section 4 "Gone quiet")
+    m.pings = Math.round(this.pingEvery / 1000);
     if (this.key) m.key = this.key;
     // the PIN this player typed (PROTOCOL.md 4c): carried on every join until joined
     if (this.rev >= REVISION_CARDS && this.pin) m.pin = this.pin;
@@ -529,7 +540,8 @@ export class PitchClient {
     this.dial();
   }
 
-  // The keep-alive: the literal "ping", answered "pong" without waking the pitch. Silence
+  // The keep-alive: the literal "ping", answered "pong" without waking the pitch, on time
+  // whatever comes in (the pitch closes a connection it has not heard from). Silence
   // past pongMs after one means a dead socket (a phone that slept, a network that
   // changed): it is closed and dialled again.
   ping(now = false) {
@@ -544,8 +556,25 @@ export class PitchClient {
       return;
     }
     if (this.pingAt) return;
-    if (now || t - this.lastHeard >= this.tune.pingMs) {
-      if (this.sendRaw("ping")) this.pingAt = t;
+    const long =
+      this.hiddenAt !== null && t - this.hiddenAt >= this.tune.hiddenAfterMs;
+    const every = long ? this.tune.hiddenPingMs : this.tune.pingMs;
+    if (this.joined && every !== this.pingEvery) {
+      // told first, so no slower ping is taken for silence; and the literal one with it,
+      // the only one the pitch still knows of once it has slept
+      if (
+        this.sendRaw({ t: "ping", every: Math.round(every / 1000) }) &&
+        this.sendRaw("ping")
+      ) {
+        this.pingEvery = every;
+        this.pingAt = this.pinged = t;
+      }
+      return;
+    }
+    // on time whatever is heard: the pitch counts on it (a little early, as the timer
+    // looks twice in each)
+    if (now || t - this.pinged >= this.tune.pingMs * 0.9) {
+      if (this.sendRaw("ping")) this.pingAt = this.pinged = t;
     }
   }
 

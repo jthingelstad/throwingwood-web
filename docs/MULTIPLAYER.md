@@ -671,8 +671,11 @@ did is lost or doubled:
   (so a deploy that drops every socket at once does not bring them all back in the same
   instant), then 1 s, doubling to 10 s, each with a quarter of jitter either way. The
   page coming back online or becoming visible tries at once.
-- **Dead sockets**: after 20 s with nothing heard the client sends the literal `ping`;
-  no answer in 10 s and it connects again. A lobby write with no answer in 10 s is
+- **Dead sockets**: every 20 s, whatever it hears, the client sends the literal `ping`;
+  no answer in 10 s and it connects again. The join promises that (`pings: 20`), so the
+  pitch takes a member it has not heard from in 45 s for away (server 59, PROTOCOL.md
+  section 4 "Gone quiet"). A page four minutes in the background says it pings once a
+  minute from then on, as a browser slows its timers. A lobby write with no answer in 10 s is
   `uncertain` and it connects again to find out.
 - **Resume**: the join carries `n` and `seq`, the last action this browser holds (its own
   that are still in flight not counted). The server answers `joined` with the whole
@@ -1228,7 +1231,8 @@ keep these the same, or the two disagree on screen:
   a pitch plays the newest every player and the host carry. So an app that takes a new
   minor keeps the one before live too, until `onlinePlay` moves past it.
 - Reconnects: first try at a random wait under 300 ms, then 1 s doubling to 10 s with a
-  quarter of jitter; `ping` after 20 s idle, 10 s to answer.
+  quarter of jitter; `ping` after 20 s idle, 10 s to answer. (The web pings every 20 s
+  whatever it hears and says so in its join, `pings: 20`: only a client that does may.)
 - Aim: 15 samples a second at most, sent when changed, the release's frame with `all`;
   the watcher's offset (smallest `arrival - ts` over 40), 100 ms behind, the straight
   lines and the arm's short way, never across `seq` or a sender, a throw held at most

@@ -877,3 +877,42 @@ test("pitch client: USE HERE on another device stops this one, which stays signe
   await assert.rejects(again.ready, (err) => err.code === "elsewhere");
   closeAll();
 });
+
+test("pitch client: it pings on time whatever it hears, and says when it will be slower", () => {
+  let t = 0;
+  const sent = [];
+  class Quiet {
+    readyState = 1;
+    send(x) {
+      sent.push(x);
+    }
+    close() {}
+  }
+  const c = join(makePitchCode(), "hanna", {
+    WebSocket: Quiet,
+    now: () => t,
+    tune: {},
+  });
+  c.ws.onopen();
+  assert.equal(JSON.parse(sent.shift()).pings, 20);
+  c.joined = true;
+  c.status = "open";
+  // a look every 10 s, with something heard before each
+  const looks = (n) => {
+    for (let i = 0; i < n; i++) {
+      t += 10_000;
+      c.ws.onmessage({ data: "pong" });
+      c.ping();
+    }
+    return sent.splice(0);
+  };
+  assert.deepEqual(looks(6), ["ping", "ping", "ping"]);
+  c.hiddenAt = t;
+  assert.ok(looks(23).every((x) => x === "ping"));
+  assert.deepEqual(looks(1), ['{"t":"ping","every":60}', "ping"]);
+  c.hiddenAt = null;
+  c.pingAt = 0;
+  c.ping(true);
+  assert.deepEqual(sent.splice(0), ['{"t":"ping","every":20}', "ping"]);
+  closeAll();
+});
