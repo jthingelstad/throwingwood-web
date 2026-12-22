@@ -1,0 +1,161 @@
+// Speed Kubb's second game on the page (src/modes/speed/many-hud.js, many-end.js) and its
+// start at Home (src/modes/solo.js): what the HUD reads from the engine's view, and the
+// choice of games with the name the engine gives. The rules are the engine's.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  downNow,
+  lastHit,
+  lanesOf,
+  manyLaneWords,
+  nextLanding,
+  ordinal,
+  placeOut,
+  pressureWords,
+  stillIn,
+} from "../../src/modes/speed/many-hud.js";
+import { finishOrder, manyHead } from "../../src/modes/speed/many-end.js";
+import { gamesOf, manyPlayers, soloMatch } from "../../src/modes/solo.js";
+
+const view = {
+  lane: "C",
+  many: {
+    name: "Game Two",
+    pressure: 2,
+    pressureNext: 150000,
+    cracksOut: 3,
+    attacks: [
+      { from: "A", to: "C", n: 2, at: 1000 },
+      { from: "C", to: "B", n: 1, at: 2000 },
+      { from: "B", to: "C", n: 3, at: 5200 },
+      { from: "C", to: "A", n: 2, at: 5600 },
+      { from: "A", to: "C", n: 1, at: 6100 },
+    ],
+  },
+  lanes: {
+    A: { left: 2, cracks: 1, incoming: 0 },
+    B: { left: 5, cracks: 3, out: "cracked" },
+    C: { left: 4, cracks: 2, incoming: 4, splits: [1, 2, 3, 4, 5, 6, 7] },
+  },
+};
+
+test("your lane first, then the rest in their order", () => {
+  assert.deepEqual(lanesOf(view), ["C", "A", "B"]);
+  assert.equal(stillIn(view), 2);
+  assert.equal(placeOut(view), 3);
+});
+
+test("the kubbs down are the pitch's own, not the splits run on across clears", () => {
+  assert.equal(downNow(view.lanes.C), 1);
+  assert.equal(downNow(view.lanes.A), 3);
+  assert.equal(downNow({}), 0);
+});
+
+test("what lands on you next, and who you hit last", () => {
+  assert.deepEqual(nextLanding(view, "C", 5000), { n: 3, at: 5200, from: "B" });
+  assert.deepEqual(nextLanding(view, "C", 5300), { n: 1, at: 6100, from: "A" });
+  assert.equal(nextLanding(view, "C", 7000), null);
+  assert.equal(lastHit(view, "C").to, "A");
+  assert.equal(lastHit(view, "B").to, "C");
+  assert.equal(lastHit(view, "Z"), null);
+});
+
+test("the pressure, and when it next rises", () => {
+  assert.deepEqual(pressureWords(view.many, 120500), {
+    now: "x2",
+    next: "x3 in 30 s",
+  });
+  assert.deepEqual(
+    pressureWords({ ...view.many, pressureNext: null }, 120500).next,
+    "",
+  );
+  assert.deepEqual(pressureWords(null, 0), { now: "", next: "" });
+});
+
+test("a lane in words for a screen reader", () => {
+  assert.equal(
+    manyLaneWords("You", view.lanes.C),
+    "You: 1 of 5 kubbs down, 2 of 3 cracks, 4 coming",
+  );
+  assert.equal(manyLaneWords("Club Bot", view.lanes.B), "Club Bot: out");
+});
+
+test("the end: the last one in wins, and your place", () => {
+  const over = {
+    ...view,
+    winner: "A",
+    order: ["A", "C", "B"],
+  };
+  const nameOf = (X) => (X === "C" ? "You" : `Bot ${X}`);
+  assert.deepEqual(manyHead(over, "C", nameOf), {
+    won: false,
+    title: "Bot A wins",
+    why: "You came 2nd of 3",
+  });
+  assert.equal(manyHead(over, "A", nameOf).title, "You win");
+  // with no order from the engine: the winner, then who is in, then who is out
+  assert.deepEqual(finishOrder({ ...view, winner: "A" }), ["A", "C", "B"]);
+  assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal), [
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "11th",
+    "12th",
+    "13th",
+    "21st",
+    "22nd",
+  ]);
+});
+
+const engine = (games, bots = 6) => ({
+  call(name, a) {
+    if (name === "modes")
+      return { modes: [{ id: "speed", rev: 1, games }, { id: "power" }] };
+    if (name === "names.botName") {
+      if (a.n > bots) throw new Error("names.botName: n");
+      return { name: a.n === 1 ? "Club Bot" : `Club Bot ${a.n}` };
+    }
+    return null;
+  },
+});
+
+test("a mode's games at Home, named by the engine, King Race first", () => {
+  const two = [
+    { id: "kingrace", name: "King Race" },
+    { id: "many", name: "Game Two" },
+  ];
+  const mod = { id: "speed", games: ["kingrace", "many"] };
+  assert.deepEqual(gamesOf(engine(two), mod), two);
+  // one game, or none named: no choice
+  assert.deepEqual(gamesOf(engine(two), { id: "speed" }), []);
+  assert.deepEqual(gamesOf(engine(two.slice(0, 1)), mod), []);
+});
+
+test("the second game's lanes: you, then seven computers at the level picked", () => {
+  const p = manyPlayers(engine([]), { name: "Ada Birch", level: "club" });
+  assert.equal(p.length, 8);
+  assert.deepEqual(p[0], { name: "Ada Birch" });
+  assert.deepEqual(p[1], { name: "Club Bot", level: "club", cpu: true });
+  assert.equal(p[6].name, "Club Bot 6");
+  // past the engine's numbers
+  assert.equal(p[7].name, "Club Bot 7");
+  assert.ok(p.slice(1).every((x) => x.cpu && x.level === "club"));
+
+  const o = soloMatch({
+    mod: { id: "speed" },
+    name: "Ada Birch",
+    level: "club",
+    variantOptions: { game: "many", players: p },
+  });
+  assert.equal(o.game, "many");
+  assert.equal(o.variantOptions.players.length, 8);
+  // King Race's start is as it was
+  const k = soloMatch({
+    mod: { id: "speed" },
+    name: "Ada Birch",
+    level: "club",
+  });
+  assert.equal("game" in k, false);
+  assert.equal("variantOptions" in k, false);
+});

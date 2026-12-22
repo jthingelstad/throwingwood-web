@@ -163,7 +163,7 @@ for (const mode of MODES)
       const { ctx, page } = await player("Cy Elm", `cy-${mode}@example.test`);
       t.after(() => ctx.close());
       await page.goto(
-        `${site.base}/p/k7m2qx4p?solo=1&variant=${mode}&play=1&${q()}`,
+        `${site.base}/p/k7m2qx4p?solo=1&variant=${mode}&game=kingrace&play=1&${q()}`,
       );
       await page.waitForFunction(
         () =>

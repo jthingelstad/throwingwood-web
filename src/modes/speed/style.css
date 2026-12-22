@@ -749,3 +749,295 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ---------- the second game (many-hud.js): a block at the top left, clear of MENU and the
+   minimap's column (--many-right): the clock and the pressure, your plate, the moment, who you
+   hit, then the other seven a line each, all above the far line, never over the throw. */
+.many-top {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  left: max(var(--many-left, 8px), env(safe-area-inset-left, 0px));
+  right: var(--many-right, 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  pointer-events: none;
+}
+.many-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.many .sp-time {
+  font-size: 40px;
+  line-height: 1;
+}
+.many-press-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+  gap: 1px;
+}
+.many-press {
+  font-size: 24px;
+  -webkit-text-stroke-width: 6px;
+}
+.many-press[data-level="2"] {
+  color: var(--sp-me);
+}
+.many-press[data-level="3"],
+.many-press[data-level="4"] {
+  color: var(--sp-behind);
+}
+.many-press-next {
+  font-size: 12px;
+  -webkit-text-stroke-width: 4px;
+}
+/* yours: the plate, King Race's strip (a slate plate, your colour under it) */
+.many-plate {
+  padding: 4px 9px 5px;
+  background: #232a35;
+  border-bottom: 3px solid var(--sp-me);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.many-plate {
+  --c: var(--sp-me);
+}
+.many-o {
+  --c: var(--sp-them);
+}
+.many-plate[data-out="1"] {
+  opacity: 0.6;
+}
+.many-mine-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.many-you {
+  font-size: 16px;
+  -webkit-text-stroke-width: 5px;
+}
+.many-mine-pips {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.many-mine-cracks,
+.many-o-cracks {
+  display: flex;
+  gap: 3px;
+}
+.many-crack {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--sp-paper);
+  box-sizing: border-box;
+}
+.many-crack.on {
+  background: var(--sp-behind);
+  border-color: var(--sp-behind);
+}
+.many-o-cracks .many-crack {
+  width: 8px;
+  height: 8px;
+  border-width: 1.5px;
+}
+.many-coming {
+  font-size: 14px;
+  -webkit-text-stroke-width: 4px;
+}
+.many-coming[data-soon="0"] {
+  color: var(--sp-me);
+}
+.many-coming[data-soon="1"] {
+  color: var(--sp-behind);
+}
+.many-aim {
+  font-size: 13px;
+  -webkit-text-stroke-width: 4px;
+}
+/* the hit sent and the hit taken: a word under the plate for a moment */
+.many-flash {
+  position: relative;
+  height: 0;
+  align-self: stretch;
+}
+.many-moment {
+  position: absolute;
+  left: 2px;
+  top: -2px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 20px;
+  -webkit-text-stroke-width: 6px;
+  animation: many-moment 1.8s ease-out forwards;
+}
+.many-moment + .many-moment {
+  top: 20px;
+}
+.many-sent {
+  color: var(--sp-ahead);
+}
+.many-taken,
+.many-cracked {
+  color: var(--sp-behind);
+}
+.many-clear {
+  color: var(--sp-me);
+}
+.many-ko {
+  color: var(--sp-paper);
+}
+@keyframes many-moment {
+  0% {
+    opacity: 0;
+    transform: translateX(-6px) scale(1.15);
+  }
+  10% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .many-moment {
+    animation: many-still 1.8s step-end forwards;
+  }
+  @keyframes many-still {
+    to {
+      opacity: 0;
+    }
+  }
+}
+/* (a moment showing: who you hit and the others step aside for it) */
+.many-flash:not(:empty) ~ .many-aim,
+.many-flash:has(.many-moment + .many-moment) ~ .many-others {
+  visibility: hidden;
+}
+/* the other seven: two columns of a line each, small, on a dim plate */
+.many-others {
+  margin: 0;
+  padding: 3px 6px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, auto auto auto);
+  gap: 1px 5px;
+  align-items: center;
+  background: rgba(35, 42, 53, 0.78);
+  border-radius: 4px;
+  font-family: var(--display, "Londrina Solid", sans-serif);
+  line-height: 1.2;
+}
+.many-o {
+  display: contents;
+}
+.many-o-name {
+  font-size: 12px;
+  color: var(--sp-paper);
+  max-width: 6.6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.many-o-pips {
+  display: none;
+}
+.many-o-inc {
+  font-size: 12px;
+  color: var(--sp-behind);
+  min-width: 2.2ch;
+}
+.many-o[data-out="1"] > * {
+  opacity: 0.45;
+}
+.many-o[data-out="1"] .many-o-inc {
+  color: var(--sp-paper);
+}
+.many-o[data-hit="1"] .many-o-name {
+  color: var(--sp-ahead);
+}
+.many[data-phase="over"] .many-top {
+  visibility: hidden;
+}
+/* wide: the others one column, with their kubbs */
+@media (min-width: 900px) and (min-height: 560px) {
+  .many .sp-time {
+    font-size: 56px;
+  }
+  .many-top {
+    top: 12px;
+    gap: 5px;
+  }
+  .many-you {
+    font-size: 20px;
+  }
+  .many-coming {
+    font-size: 17px;
+  }
+  .many-aim {
+    font-size: 15px;
+  }
+  .many-others {
+    grid-template-columns: auto auto auto auto;
+    gap: 3px 8px;
+    padding: 6px 9px;
+  }
+  .many-o-name {
+    font-size: 15px;
+    max-width: 9em;
+  }
+  .many-o-inc {
+    font-size: 15px;
+  }
+  .many-o-pips {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+  }
+  .many-o-pips .sp-pip {
+    width: 7px;
+    height: 13px;
+  }
+  .many-moment + .many-moment {
+    top: 26px;
+  }
+  .many-moment {
+    font-size: 26px;
+  }
+}
+/* sideways on a phone: the clock and your plate in a row, the others under them */
+@media (max-height: 500px) and (orientation: landscape) {
+  .many-head {
+    flex-direction: row;
+  }
+  .many .sp-time {
+    font-size: 30px;
+  }
+  .many-press {
+    font-size: 18px;
+  }
+  .many-others {
+    grid-template-columns: repeat(2, auto auto auto);
+  }
+}
+/* the second game's end table: whole names */
+.many-table th[scope="row"] {
+  max-width: none;
+  white-space: nowrap;
+  overflow: visible;
+}

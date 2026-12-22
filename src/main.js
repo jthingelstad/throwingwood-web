@@ -1601,6 +1601,8 @@ async function boot() {
         throwEntry: throwEntry(game.throwLevel, takesThrow()),
       }),
       resume: params.get("resume") === "1",
+      // a mode with more than one game: the one the link names, else a card asks
+      pick: params.get("game"),
       // a finished game goes to the account that has the mode (src/net/solo-recording.js)
       send: ({ id, release }) =>
         apiUrl() && profileSignedIn() && profileModes()?.includes(mod.id)

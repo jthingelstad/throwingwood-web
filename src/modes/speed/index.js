@@ -6,6 +6,8 @@
 import art from "./art.svg";
 import css from "./style.css";
 import { makeHud } from "./hud.js";
+import { makeManyHud } from "./many-hud.js";
+import { manyEnd } from "./many-end.js";
 import { makeMoments } from "./moments.js";
 import { end, how } from "./pages.js";
 import { Race } from "./race.js";
@@ -28,11 +30,15 @@ export function place({ reduced = false } = {}) {
 export function hud(ctx) {
   const r = raceNow();
   r.source = ctx.clock ?? null;
-  const part = makeHud(ctx, r);
+  // King Race's HUD, or the second game's: the first view says which (its `many`)
+  let part = null;
   return {
-    update: part.update,
+    update(view) {
+      part ??= view?.many ? makeManyHud(ctx, r) : makeHud(ctx, r);
+      part.update(view);
+    },
     destroy() {
-      part.destroy();
+      part?.destroy();
       if (race === r) race = null;
     },
   };
@@ -44,6 +50,13 @@ export const moments = (ctx) => makeMoments(ctx, raceNow());
 export function brief(view) {
   const me = view?.lanes?.[view?.lane ?? "A"];
   if (!me) return "";
+  // the second game: cracks, and how many are in
+  if (view.many) {
+    const all = Object.values(view.lanes);
+    const inn = all.filter((l) => !l.out).length;
+    if (me.out) return `Out, ${inn} of ${all.length} in`;
+    return `${me.cracks ?? 0} of ${view.many.cracksOut ?? 3} cracks, ${inn} of ${all.length} in`;
+  }
   if (me.time != null) return `King down in ${finish(me.time)}`;
   if (me.out) return "Out";
   const kubbs = kubbsOf(view);
@@ -69,7 +82,21 @@ export default {
   scenes: { speedway: place },
   hud,
   moments,
-  end,
+  end: (ctx) => {
+    // King Race's end page, or the second game's
+    let part = null;
+    return {
+      show(need, view) {
+        part ??= view?.many ? manyEnd(ctx) : end(ctx);
+        part.show(need, view);
+      },
+      destroy() {
+        part?.destroy();
+      },
+    };
+  },
   how,
+  // the games a Home start offers, King Race first (solo.js); their names are the engine's
+  games: ["kingrace", "many"],
   fixtures: () => import("./fixtures.js"),
 };
