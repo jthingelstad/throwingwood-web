@@ -5,11 +5,13 @@ import { endCard } from "../end-card.js";
 import { laneName } from "./race.js";
 import { endShade } from "./end-shade.js";
 import { keyNamed } from "../../game/inputs.js";
+import { VERDICT, tooCloseHead, watchVerdict } from "./verdict.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
   WORDS,
   bestOf,
   clock,
+  dropBest,
   finish,
   finishes,
   keepBest,
@@ -75,11 +77,41 @@ export const endWay = (id, words, onclick, attrs) =>
     id === "again" ? WORDS.rematch : words,
   );
 
+// The top of either game's end card: who won, and how. It can change once shown
+// (verdict.js), and is read out when it does.
+export function endHead() {
+  const title = h("h2.sp-word.sp-end-title");
+  const why = h("p.sp-end-why.sp-word");
+  const el = h("div.sp-end-head", { role: "status" }, title, why);
+  const put = (card, { won, title: words, why: more }) => {
+    title.textContent = words;
+    why.textContent = more ?? "";
+    why.hidden = !more;
+    card.classList.toggle("sp-won", !!won);
+    card.setAttribute("aria-label", words);
+  };
+  return {
+    el,
+    say(card, state, head, close) {
+      el.dataset.state = state;
+      put(
+        card,
+        state === "held"
+          ? { title: VERDICT.held, why: VERDICT.heldWhy }
+          : state === "close"
+            ? close()
+            : head,
+      );
+    },
+  };
+}
+
 export function end(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   const unshade = endShade(root);
   ctx.root.append(root);
   let shown = null;
+  let unwatch = null;
   return {
     show(need, view) {
       const side = view?.lane ?? ctx.mySide() ?? "A";
@@ -92,7 +124,6 @@ export function end(ctx) {
       const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf);
       const before = keepBest(view?.game, me.time);
-      const best = bestOf(view?.game);
       const isBest = me.time != null && (before == null || me.time < before);
 
       // the big number: your time; lost, the winner's, and how far you got under it
@@ -174,37 +205,53 @@ export function end(ctx) {
         ),
       );
 
-      const card = endCard(
-        ctx,
-        `div.sp-end-in${head.won ? ".sp-won" : ""}`,
-        { title: head.title, way: endWay },
-        ({ again, other: elsewhere, home, games }) => [
-          h("h2.sp-word.sp-end-title", head.title),
-          head.why ? h("p.sp-end-why.sp-word", head.why) : null,
-          h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big),
-          under ? h("p.sp-end-under", under) : null,
-          h(
-            "p.sp-end-best",
-            isBest
-              ? h(
+      // your best, once the race is known to stand: one too close to call is no best
+      const bestLine = h("p.sp-end-best");
+      const sayBest = (isBest, best) =>
+        bestLine.replaceChildren(
+          ...(isBest
+            ? [
+                h(
                   "b.sp-new",
                   before == null
                     ? "Your first King Race time"
                     : `New best, ${finish(before - me.time)} faster`,
-                )
-              : best != null
-                ? `Your best ${finish(best)}`
-                : null,
-          ),
+                ),
+              ]
+            : best != null
+              ? [`Your best ${finish(best)}`]
+              : []),
+        );
+      const top = endHead();
+      const paid = ctx.actions?.paid?.() || null;
+      const card = endCard(
+        ctx,
+        "div.sp-end-in",
+        { title: head.title, way: endWay },
+        ({ again, other: elsewhere, home, games }) => [
+          top.el,
+          h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big),
+          under ? h("p.sp-end-under", under) : null,
+          bestLine,
           h("div.sp-splits-wrap", table),
-          ctx.actions?.paid?.() ?? null,
+          paid,
           h("div.sp-end-go", again, elsewhere, home, games),
         ],
       );
+      unwatch?.();
+      unwatch = watchVerdict(view, paid, (state, row) => {
+        top.say(card.el, state, head, () => tooCloseHead(view, row, side));
+        if (state === "stands") sayBest(isBest, bestOf(view?.game));
+        else if (state === "close") {
+          if (isBest) dropBest(view?.game, before);
+          sayBest(false, before);
+        }
+      });
       root.replaceChildren(card.el);
       card.focus();
     },
     destroy() {
+      unwatch?.();
       unshade();
       root.remove();
     },
