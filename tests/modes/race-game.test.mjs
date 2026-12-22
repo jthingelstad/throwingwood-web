@@ -58,3 +58,79 @@ test("an action another lane made while you aim is sent once, menu open or not",
   g.aimFrame(1 / 60, 0);
   assert.deepEqual(g.sent, [mark]);
 });
+
+test("each action a frame makes is sent with its own hash; a sliced throw's once it is in", () => {
+  const mark = { type: "variant", act: "mark", lane: "B", t: 800 };
+  const cpu = { type: "variant", act: "throw", lane: "B", t: 850 };
+  const own = { type: "variant", act: "throw", lane: "A", t: 900 };
+  const g = racing([{ actions: [mark, cpu], hashes: ["h1", "h2"], need }]);
+  g.emit = (a, h) => g.sent.push([a.act, a.lane, h]);
+  g.aimFrame(1 / 60, 0);
+  assert.deepEqual(g.sent, [
+    ["mark", "B", "h1"],
+    ["throw", "B", "h2"],
+  ]);
+  // a release sliced: nothing goes until its job completes, then the frame's actions in
+  // order, the throw's (false in the frame) with the completion's hash
+  g.sent.length = 0;
+  g.startPlayback = () => {};
+  g.onRelease = null;
+  g.engine.frame = () => ({
+    event: "release",
+    inFlight: true,
+    actions: [mark, own],
+    hashes: ["h3", false],
+    need,
+  });
+  g.aimFrame(1 / 60, 0);
+  assert.deepEqual(g.sent, []);
+  g.play = null;
+  g.raceSeen = () => {};
+  g.raceLanded({ hash: "h4" });
+  assert.deepEqual(g.sent, [
+    ["mark", "B", "h3"],
+    ["throw", "A", "h4"],
+  ]);
+  g.raceLanded({ hash: "h5" });
+  assert.equal(g.sent.length, 2, "sent once");
+});
+
+test("the computer waits through this lane's swing and flight, and goes in as it lands", () => {
+  const told = [];
+  const g = racing([]);
+  Object.assign(g, {
+    seat: { sides: ["A"], cpu: true },
+    raceHeld: false,
+    timedSwing: null,
+  });
+  g.engine.setControl = (c) => told.push(c.cpu);
+  const step = (phase, swing = false, local = false) => {
+    g.phase = phase;
+    g.timedSwing = swing ? {} : null;
+    g.play = phase === "play" ? { local } : null;
+    g.raceHoldTick();
+  };
+  step("aim", true);
+  assert.deepEqual(told, [false], "held from the pull");
+  step("play", false, true);
+  step("play", false, true);
+  assert.deepEqual(told, [false], "and through the flight");
+  // landed, and a swing begun at once: the computer still gets the next frames
+  step("aim", true);
+  assert.deepEqual(told, [false, true]);
+  step("aim", true);
+  step("aim", true);
+  assert.deepEqual(
+    told,
+    [false, true, false],
+    "then held again for the new swing",
+  );
+  // a sliced throw in flight: the hold stands until it completes
+  g.engine.job = {};
+  step("aim");
+  step("wait");
+  assert.equal(told.length, 3);
+  g.engine.job = null;
+  step("wait");
+  assert.deepEqual(told, [false, true, false, true]);
+});

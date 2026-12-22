@@ -583,6 +583,8 @@ export class Game {
     // MENU's Raising row is shown for a match that raises by hand (src/ui/menu.js)
     this.matchRaising = opts?.raising === "auto" ? "auto" : "hand";
     this.raceHeld = false; // a new match holds nothing of the last one's swing
+    this.raceLandedFor = 0;
+    this.raceSlicedActs = null; // (a sliced throw's job went with the session)
     this.raceAfter = 0;
     this.engine.newMatch(opts);
     this.engine.setControl(this.seatControl());
@@ -1184,6 +1186,8 @@ export class Game {
   adopt(snapshotText, trail = null) {
     this.engine.restoreChecked(snapshotText);
     this.raceHeld = false; // the aim the adopt opens is a fresh one
+    this.raceLandedFor = 0;
+    this.raceSlicedActs = null; // (a sliced throw's job went with the session)
     this.raceAfter = 0;
     this.mode = "match";
     this.nbSeed = null;
@@ -1218,13 +1222,15 @@ export class Game {
     this.enter(this.engine.view());
   }
 
-  emit(action) {
+  // `own`: the hash the engine gave just after this action (a race's frame makes several
+  // at once, engine 4.0.6), else the engine's as it stands
+  emit(action, own = null) {
     if (!action) return;
-    const snap = this.track(action);
+    const snap = this.track(action, own);
     if (!this.onAction) return;
     const hash =
       this.mode === "match"
-        ? (this.trail?.hashes?.at(-1) ?? this.engine.hash().hash)
+        ? (own ?? this.trail?.hashes?.at(-1) ?? this.engine.hash().hash)
         : null;
     this.onAction(action, snap, hash);
   }
@@ -1243,8 +1249,8 @@ export class Game {
   }
 
   // An action applied to the engine (here or elsewhere). Returns a match's
-  // snapshot after it.
-  track(action) {
+  // snapshot after it. `own`: the hash just after it, when the engine gave one (emit).
+  track(action, own = null) {
     // a breadcrumb for an error report: the action's type only (src/net/crumbs.js)
     crumb("play", action?.type);
     const t = this.trail;
@@ -1255,7 +1261,7 @@ export class Game {
     }
     const { snap, hash } = this.engine.snapshotWithHash();
     t.actions.push(action);
-    t.hashes.push(hash);
+    t.hashes.push(own ?? hash);
     t.before = t.now;
     t.now = snap;
     this.onTracked?.();
@@ -1757,8 +1763,22 @@ export class Game {
     }
     if (fed && out.actions) {
       // a race: every action this frame made, applied already (the computer's lanes,
-      // this lane's throw), sent in order; its throw plays as any release does
-      for (const a of out.actions) this.emit(a);
+      // this lane's throw), sent in order, each with the hash just after it; its throw
+      // plays as any release does
+      if (out.event === "release" && out.inFlight) {
+        // a sliced throw (releaseSliced): computed a slice a frame while its flight
+        // waits, and the frame's actions sent once it is in (raceLanded), the throw's
+        // with the hash its completion gives
+        if (may && this.nudgeEnd) this.nudgeThrown();
+        if (may) this.onRelease?.(pre);
+        this.raceSlicedActs = {
+          actions: out.actions,
+          hashes: out.hashes ?? [],
+        };
+        this.startPlayback(null, may, out);
+        return;
+      }
+      out.actions.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
       if (out.event === "release" && out.recording) {
         if (may && this.nudgeEnd) this.nudgeThrown();
         if (may) this.onRelease?.(pre);
@@ -1836,9 +1856,29 @@ export class Game {
   // batons are never sliced: each is one baton at the king, cheap whole, and a blind one
   // is sealed at its release (sealHeld).
   releaseSliced() {
-    // (a race's throw is whole at its release: its action goes with the others the frame made)
-    if (!this.sliceable() || this.racing) return null;
+    if (!this.sliceable()) return null;
+    if (this.racing) return (full) => this.raceLanded(full);
     return (full) => this.releaseLanded(full);
+  }
+
+  // A race's sliced throw complete (engine 4.0.6): its recording to the flight waiting
+  // for it, then the actions of the frame that released it, in order, each with its own
+  // hash; the throw's (false in that frame) is the one its completion gives.
+  raceLanded(full) {
+    const p = this.play?.pending ? this.play : null;
+    if (p && full?.recording) this.fillPlayback(full.recording);
+    const held = this.raceSlicedActs;
+    this.raceSlicedActs = null;
+    if (!held) return;
+    held.actions.forEach((a, i) =>
+      this.emit(
+        a,
+        held.hashes[i] === false
+          ? (full?.hash ?? null)
+          : held.hashes[i] || null,
+      ),
+    );
+    this.raceSeen();
   }
 
   // A sliced release complete: `full` is the release's own answer (its recording, need,
@@ -2279,24 +2319,33 @@ export class Game {
     if (now == null || this.need?.kind === "over") return;
     const out = this.engine.frame({ dt, at: this.stamp(), now });
     const acts = out.actions ?? [];
-    for (const a of acts) this.emit(a);
+    acts.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
     if (acts.length || this.raceMoved(out.need)) this.raceSeen();
   }
 
-  // The computer waits while this lane swings: a computer's throw is worked out whole
-  // (40 to 100 ms here, several times that on a phone), and a frame that long in a
-  // swing judged on its timing is felt. Its throw keeps the time it was due (the
-  // action carries it), so the race comes out the same; it goes in the frame after the
-  // release, in this lane's own flight. Held from the pull, through the release's own
-  // frame (the tap is turned into the throw on the next aim frame), and let go once the
-  // flight plays or a swing let down has left the aim for a few frames.
+  // The computer waits while this lane swings and while its throw flies: a computer's
+  // throw is worked out whole (40 to 100 ms here, several times that on a phone), and a
+  // frame that long is felt in a swing judged on its timing and seen as a baton frozen
+  // in the air. Its throw keeps the time it was due (the action carries it), so the race
+  // comes out the same; it goes in once this lane's flight has landed, while the verdict
+  // stands still. Held from the pull, through the release's own frame (the tap is turned
+  // into the throw on the next aim frame) and the flight, and let go once that has landed
+  // or a swing let down has left the aim for a few frames. The frames just after a flight
+  // lands are the computer's whatever comes next, so a swing begun at once never keeps it
+  // waiting for the whole race.
   raceHoldTick() {
-    const swing = this.phase === "aim" && !!this.timedSwing;
+    const flight = this.phase === "play" && !!this.play?.local;
+    if (flight) this.raceLandedFor = 2;
+    else if (this.raceLandedFor > 0) this.raceLandedFor--;
+    const swing = flight || (this.phase === "aim" && !!this.timedSwing);
     if (swing) this.raceAfter = 3;
     else if (this.phase === "aim" && this.raceAfter > 0) this.raceAfter--;
     else this.raceAfter = 0;
-    const on = swing || this.raceAfter > 0;
-    if (on === !!this.raceHeld || !this.seat) return;
+    const on =
+      flight || (!(this.raceLandedFor > 0) && (swing || this.raceAfter > 0));
+    // (a sliced throw in flight keeps it held: telling the engine would finish the throw
+    // whole in this frame, the stall the slicing is for)
+    if (on === !!this.raceHeld || !this.seat || this.engine.job) return;
     this.raceHeld = on;
     this.engine.setControl(this.seatControl());
   }
