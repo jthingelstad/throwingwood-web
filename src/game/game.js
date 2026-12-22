@@ -1716,7 +1716,12 @@ export class Game {
     if (this.phase !== "play") this.stage.tick(dt);
     // a race runs on while this device does not aim: the computer's lanes, the marks
     if (this.racing) this.raceHoldTick();
-    if (this.racing && this.phase !== "aim" && !this.engine.job)
+    if (
+      this.racing &&
+      this.phase !== "aim" &&
+      !this.engine.job &&
+      this.racePausedAt == null
+    )
       this.raceTick(dt);
     // (while a job not shown here is in flight, a pitch's rebuild, the aim would need
     // the match whole: the pitch stands still until it completes)
@@ -1749,7 +1754,11 @@ export class Game {
     }
     // the pause holds the engine still: a zero dt would not (the session
     // reads it as a sixtieth), so the aim as it stands is drawn again
-    const paused = this.zenPause > 0 || this.frozen || !!this.modeHost?.holding;
+    const paused =
+      this.zenPause > 0 ||
+      this.frozen ||
+      !!this.modeHost?.holding ||
+      this.racePausedAt != null;
     if (this.modal || !may || paused) this.cancelSwipe();
     if (!this.modal && may && !paused) {
       if (this.touchSamples.length) input.touch = this.touchSamples.splice(0);
@@ -2312,6 +2321,7 @@ export class Game {
 
   raceStart(resumed = false) {
     this.raceGo = null;
+    this.racePausedAt = null;
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
     const mine = v?.lanes?.[v?.lane];
@@ -2326,9 +2336,30 @@ export class Game {
     const since = this.raceSince?.();
     if (since != null && Number.isFinite(since))
       return Math.floor(since - (this.raceCountdown ?? 3000));
-    return this.raceGo == null
-      ? null
-      : Math.floor(performance.now() - this.raceGo);
+    if (this.raceGo == null) return null;
+    return Math.floor((this.racePausedAt ?? performance.now()) - this.raceGo);
+  }
+
+  // A race against the computer held while the page is away (a call, another app): its
+  // clock stops, the computer waits, and a swing under way is let go. Its times are only
+  // this device's own (a shared pitch's clock is the server's, and it never pauses).
+  // Whether it paused.
+  racePause() {
+    if (this.racePausedAt != null) return true;
+    const since = this.raceSince?.();
+    if (!this.racing || this.raceGo == null || since != null) return false;
+    if (this.need?.kind === "over") return false;
+    this.racePausedAt = performance.now();
+    this.timedSwing = null;
+    this.cancelSwipe?.();
+    return true;
+  }
+
+  // The race paused goes on from the time it stood at.
+  raceResume() {
+    if (this.racePausedAt == null) return;
+    this.raceGo += performance.now() - this.racePausedAt;
+    this.racePausedAt = null;
   }
 
   // A frame of the race while this device does not aim (its own throw playing, its lane
@@ -4615,7 +4646,7 @@ export class Game {
   throwButton(t, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
-    if (this.out?.aim?.watching) return false;
+    if (this.out?.aim?.watching || this.racePausedAt != null) return false;
     const stroke = this.timedSwing;
     if (stroke) {
       // Only the two taps judged against the picture are corrected.
