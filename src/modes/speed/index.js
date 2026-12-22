@@ -63,6 +63,7 @@ export default {
   match: { scene: "speedway" },
   css,
   strip: false,
+  turns: false, // a race: it is nobody's turn
   // a race: nothing stands between one baton and the next (game.js, when it has the seam)
   pace: "race",
   scenes: { speedway: place },

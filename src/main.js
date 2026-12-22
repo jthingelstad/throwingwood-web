@@ -781,8 +781,10 @@ async function bootHome() {
         const mode = modes.find((m) => m.id === pickedMode());
         if (!mode?.id) return null;
         // the newest, waited for a moment: else what the page already has
+        let page = null;
+        const asked = askOnline(mode.id);
         await Promise.race([
-          askOnline(mode.id),
+          asked,
           new Promise((done) => setTimeout(done, 2500)),
         ]);
         const push = webPush({ base: apiUrl() });
@@ -809,18 +811,25 @@ async function bootHome() {
                 state: got?.state ?? props.notices.state,
                 failed: !got,
               };
-              page.update({ ...props });
+              page?.update({ ...props });
             },
           },
         };
         // allowed here before: this browser may have been taken off the account since
         if (props.notices.state === "on") push.enable();
-        const page = element(GamesScreen, props);
-        host.append(page.el);
+        page = element(GamesScreen, props);
+        const { el } = page;
+        host.append(el);
+        // an answer later than that comes into the open page
+        asked.then(() => {
+          props.games = gamesOf(mode.id);
+          page?.update({ ...props });
+        });
         return {
           close: () => {
             page.unmount();
-            page.el.remove();
+            page = null;
+            el.remove();
           },
         };
       },
