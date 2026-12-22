@@ -1,0 +1,82 @@
+// King Race's end page on narrow phones: Rematch and Home stay on the screen, and the
+// splits fit beside the names (the end page from the development page's "I win" view).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { chromium } from "playwright";
+import { serve } from "./browser.mjs";
+
+let available = true;
+try {
+  available = fs.existsSync(chromium.executablePath());
+} catch {
+  available = false;
+}
+if (!available)
+  console.log(
+    "# tests/game/speed-end-narrow.test.mjs SKIPPED: no Playwright Chromium (npx playwright install chromium)",
+  );
+
+let env;
+before(async () => {
+  if (available) env = await serve({ build: true });
+});
+after(async () => {
+  if (env) await env.close();
+});
+
+for (const [w, h] of [
+  [280, 653],
+  [320, 568],
+  [375, 667],
+  [568, 320], // (on its side: the splits beside the time)
+])
+  test(
+    `the end page fits a ${w}×${h} phone`,
+    { skip: !available, timeout: 120000 },
+    async () => {
+      const ctx = await env.browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.goto(`${env.base}/modes-dev/?mode=speed&step=9`);
+      await page.waitForSelector(".sp-end-go button", { timeout: 60000 });
+      await page.waitForTimeout(800); // (the page's way in)
+      const got = await page.evaluate(() => {
+        const box = (el) => el.getBoundingClientRect();
+        const wrap = document.querySelector(".sp-splits-wrap");
+        return {
+          W: innerWidth,
+          buttons: [...document.querySelectorAll(".sp-end-go button")].map(
+            (b) => [box(b).left, box(b).right],
+          ),
+          table: box(document.querySelector(".sp-splits")).width,
+          wrap: wrap.clientWidth,
+          cells: [...document.querySelectorAll(".sp-splits tr")]
+            .map((r) =>
+              [...r.children]
+                .map(
+                  (c) =>
+                    `${c.textContent}:${Math.round(c.getBoundingClientRect().width)}`,
+                )
+                .join(" "),
+            )
+            .join(" | "),
+        };
+      });
+      assert.ok(got.buttons.length >= 2, "Rematch and Home");
+      for (const [l, r] of got.buttons)
+        assert.ok(l >= 0 && r <= got.W, `a button off the screen: ${l}..${r}`);
+      assert.ok(
+        got.table <= got.wrap + 1,
+        `splits ${got.table} px in ${got.wrap}: ${got.cells}`,
+      );
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );

@@ -362,7 +362,8 @@
   pointer-events: auto;
   width: 100%;
   max-width: 560px;
-  padding: 72px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: 72px clamp(8px, 4vw, 16px)
+    calc(18px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -415,12 +416,13 @@
 .sp-splits {
   margin: 2px auto 6px;
   border-collapse: collapse;
-  font-size: 13.5px;
+  /* eight columns: a phone under 400 px wide takes them smaller (10 px at 290) */
+  font-size: clamp(10px, 3.4vw, 13.5px);
   font-variant-numeric: tabular-nums;
 }
 .sp-splits th,
 .sp-splits td {
-  padding: 4px 4px;
+  padding: 4px clamp(2px, 1vw, 4px);
   text-align: right;
   font-weight: 500;
 }
@@ -430,10 +432,17 @@
 .sp-splits tbody th {
   text-align: left;
   font-weight: 700;
-  max-width: 5.5em;
+  max-width: clamp(3.5em, 15vw, 5.5em);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+@media (max-width: 300px) {
+  /* (a folded phone's cover screen) */
+  .sp-splits th,
+  .sp-splits td {
+    padding: 4px 2px;
+  }
 }
 .sp-splits tbody tr + tr {
   border-top: 1px solid rgba(251, 246, 234, 0.25);
@@ -469,15 +478,17 @@
 }
 .sp-end-go {
   display: flex;
+  flex-wrap: wrap; /* (Home under Rematch rather than off the screen) */
+  justify-content: center;
   align-items: center;
-  gap: 18px;
+  gap: 4px clamp(8px, 4vw, 18px);
   margin-top: 4px;
 }
 .sp-rematch {
   appearance: none;
-  min-width: 220px;
+  min-width: min(220px, 58vw);
   height: 60px;
-  padding: 0 28px;
+  padding: 0 clamp(16px, 6vw, 28px);
   border: 4px solid var(--sp-ink);
   border-radius: 30px;
   background: var(--sp-me);
@@ -635,7 +646,8 @@
     max-width: none;
     padding: 28px 16px calc(10px + env(safe-area-inset-bottom, 0px));
     display: grid;
-    grid-template-columns: auto auto;
+    /* (the splits' column shrinks to the screen, and scrolls before it runs off it) */
+    grid-template-columns: auto minmax(0, auto);
     column-gap: 28px;
     row-gap: 2px;
     justify-content: center;
@@ -651,6 +663,9 @@
   }
   .sp-splits-wrap {
     grid-row: 1/4;
+  }
+  .sp-splits {
+    font-size: clamp(10px, 2vw, 13.5px);
   }
   .sp-end-go {
     grid-row: 4/6;
