@@ -74,8 +74,8 @@ const shown = (test) => {
   return !!el && !el.hidden;
 };
 
-// One match against the computer on a new pitch, signed in as `local`: the computer
-// (A, played in this, the host's, browser) gives up and B, this player, wins. `reload`:
+// One match against a friend on a new pitch, signed in as `local`: the friend (A, a guest
+// in a browser of their own) gives up and B, this player and the host, wins. `reload`:
 // the page is loaded again part way through (a phone's tab put back), and the end card
 // still shows both rows.
 async function playToEnd(local, { reload = false } = {}) {
@@ -100,23 +100,30 @@ async function playToEnd(local, { reload = false } = {}) {
   await page.waitForSelector("[data-test=lobby]");
   await waitFor(page, () => window.__kubb.pitch?.state().status === "open");
   await sit(page, "B");
-  await waitFor(page, () =>
-    document
-      .querySelector("[data-test=lobby-hint]")
-      ?.textContent.startsWith("Them: "),
+  const friendCtx = await env.browser.newContext(VIEWPORTS.desktop);
+  await played(friendCtx);
+  const friend = await friendCtx.newPage();
+  await friend.goto(url);
+  await friend.waitForSelector("body[data-ready='1']", { timeout: 30000 });
+  await friend.waitForSelector("[data-test=lobby]");
+  await waitFor(friend, () => window.__kubb.pitch?.state().status === "open");
+  await sit(friend, "A");
+  await waitFor(
+    page,
+    () => window.__kubb.pitch.room?.doc?.teams?.A?.length === 1,
   );
   await page.click("[data-test=lobby-start]");
   await waitFor(page, () => window.__kubb.pitch.state().mode === "match");
-  await waitFor(page, () => window.__kubb.game.need?.cpu === true);
+  await waitFor(friend, () => window.__kubb.game.mayAct());
   if (reload) {
     await page.goto(url);
     await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });
     await waitFor(page, () => window.__kubb.pitch?.state().mode === "match");
-    await waitFor(page, () => window.__kubb.game.need?.cpu === true);
+    await waitFor(page, () => window.__kubb.game.need?.kind === "throw");
   }
-  await page.evaluate(() => window.__kubb.game.resign("A"));
+  await friend.evaluate(() => window.__kubb.game.resign("A"));
   await waitFor(page, () => !!document.querySelector("[data-test=winner]"));
-  return { ctx, page };
+  return { ctx, friendCtx, page };
 }
 
 // The chips row and the badge row on the end card, and the chips the api paid
@@ -143,11 +150,12 @@ browserTest(
   "signed in on a pitch: the end card shows the chips the match paid and the badges it earned",
   { timeout: 180000 },
   async () => {
-    const { ctx, page } = await playToEnd("local-pitch-end");
+    const { ctx, friendCtx, page } = await playToEnd("local-pitch-end");
     try {
       await endRows(page);
       assert.deepEqual(page.errors, []);
     } finally {
+      await friendCtx.close();
       await ctx.close();
     }
   },
@@ -157,13 +165,14 @@ browserTest(
   "a page loaded again part way through: both rows still show",
   { timeout: 180000 },
   async () => {
-    const { ctx, page } = await playToEnd("local-pitch-reload", {
+    const { ctx, friendCtx, page } = await playToEnd("local-pitch-reload", {
       reload: true,
     });
     try {
       await endRows(page);
       assert.deepEqual(page.errors, []);
     } finally {
+      await friendCtx.close();
       await ctx.close();
     }
   },
