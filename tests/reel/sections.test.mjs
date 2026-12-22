@@ -11,7 +11,6 @@ import { devCarried, devReelEngines } from "../../tools/reels-dev.mjs";
 import { modesEngine } from "../../tools/lua-bundle.mjs";
 import {
   chooseCuts,
-  COMEBACK,
   joinSections,
   positionsOf,
   sectionsOf,
@@ -129,13 +128,32 @@ test("a match from Home in sections gives the badges job's facts, its positions 
   });
 });
 
-test("COMEBACK is every carried engine's own number", () => {
-  for (const mm of [...engines, modesEngine().mm]) {
-    const [, n] = /badgefacts\.BEHIND = (\d+)/.exec(
-      JSON.stringify(carried(mm).sources),
+test("a comeback is what the engine that played the match says it is", async () => {
+  const facts = {
+    seats: [
+      { side: "A", result: "won", behind: 0, tightDrills: 0 },
+      { side: "B", result: "lost", behind: 0, tightDrills: 0 },
+    ],
+  };
+  const joined = (behind, comebackFrom) =>
+    joinSections(
+      [{}, { facts }].map((x) => ({
+        ok: true,
+        engine: "3.3.2",
+        watched: { behind: { A: behind, B: 5 }, comebackFrom, tight: [] },
+        ...x,
+      })),
+    ).facts.seats.map((s) => [s.behind, s.comeback]);
+  assert.deepEqual(joined(3, 3), [
+    [3, true],
+    [5, false],
+  ]);
+  assert.equal(joined(3, 4)[0][1], false);
+  // each carried engine gives its number
+  for (const mm of [...engines, modesEngine().mm])
+    await withEngine({ engine: `${mm}.0` }, (e) =>
+      assert.equal(e.lua.global.get("tw").web.badgefacts.BEHIND, 3),
     );
-    assert.equal(Number(n), COMEBACK, mm);
-  }
 });
 
 // ---------- changed positions ----------

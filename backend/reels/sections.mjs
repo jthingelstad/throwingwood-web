@@ -208,9 +208,13 @@ const whole = (e, text) =>
 // A Kubb match's facts that its last position does not hold: how far behind each side fell
 // (`behind`) and the tight drills of each turn (`tightDrills`). The engine reads both off one
 // position when it is asked for the facts of the match resigned there, which plays nothing.
+// How far behind makes a win a comeback is its own number too, read from the engine that
+// played the match.
 function watcher(e, facts) {
   const behind = {};
   const turns = new Map();
+  const comebackFrom = e.lua.global.get("tw").web.badgefacts.BEHIND;
+  if (!Number.isInteger(comebackFrom)) throw new Error("no BEHIND");
   return {
     look(snap) {
       const out = e.call("badges.facts", {
@@ -228,6 +232,6 @@ function watcher(e, facts) {
       if (tight.some(Boolean) && !turns.has(out.match.turns))
         turns.set(out.match.turns, tight);
     },
-    out: () => ({ behind, tight: [...turns] }),
+    out: () => ({ behind, comebackFrom, tight: [...turns] }),
   };
 }
