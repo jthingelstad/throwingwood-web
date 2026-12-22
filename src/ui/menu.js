@@ -107,6 +107,8 @@ export class Menu {
       const inMatch = game.mode === "match" && n && n.kind !== "over";
       const plays = game.localSide != null || !!game.seat?.sides?.length;
       const canResign = inMatch && game.localSide !== null && this.hooks.resign;
+      // (resignNext: said while others' actions wait here, sent after them)
+      const resigning = !!(n?.resignPending || game.resignNext);
       // the release label, "0.2.0 (0.8.1)"
       const r = this.hooks.release;
       const release = typeof r === "string" ? { text: r } : r?.text ? r : null;
@@ -222,10 +224,10 @@ export class Menu {
           "div.card-foot",
           canResign
             ? button(
-                n.resignPending ? "RESIGNING..." : "RESIGN",
+                resigning ? "RESIGNING..." : "RESIGN",
                 act(this.hooks.resign),
                 "quiet",
-                { disabled: !!n.resignPending, "data-test": "menu-resign" },
+                { disabled: resigning, "data-test": "menu-resign" },
               )
             : h("span"),
           button("HOME", home, "quiet", { "data-test": "menu-home" }),

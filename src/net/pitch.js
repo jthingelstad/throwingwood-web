@@ -217,6 +217,9 @@ export class Pitch {
     // a head offered by the pitch, waiting for the match's log to make it again
     // (rebuildMatch): { m, tries, timer }
     this.rebuildWait = null;
+    // an action of ours was refused: this page stands on a state the pitch does not
+    // have, until the whole match is taken again (onState)
+    this.refusedWait = false;
     // a rebuild computed in slices, until it completes (rebuildMatch; engine 1.7.0)
     this.rebuilding = null;
     this.control = null;
@@ -1518,6 +1521,7 @@ export class Pitch {
   // the api; null when this browser has not seen every action.
   newLog(n, h0, meta) {
     if (this.result?.n !== n) this.result = null;
+    this.refusedWait = false;
     this.forgetRace();
     // Take the signed-in baseline before verification can count this game.
     this.badgeStart =
@@ -1535,6 +1539,7 @@ export class Pitch {
     this.actAt = Date.now();
     this.h0 = h0;
     this.meta = meta;
+    if (this.game) this.game.resignNext = null;
     this.head = { seq: 0, h: h0 };
     this.overSnap = null;
     this.local = { n, seq: 0 };
@@ -1589,6 +1594,7 @@ export class Pitch {
         !this.observe &&
         !this.outOfStep &&
         !this.rebuildWait &&
+        !this.refusedWait &&
         // a race names the lane it asks of: only ever this member's own
         (need?.lane
           ? !!need.local && !need.cpu
@@ -1636,7 +1642,7 @@ export class Pitch {
     if (
       this.game.racing &&
       this.mode === "match" &&
-      this.rebuildWait &&
+      (this.rebuildWait || this.refusedWait) &&
       !this.refused &&
       !this.observe &&
       !this.outOfStep
@@ -1657,6 +1663,17 @@ export class Pitch {
       snap == null
     )
       return;
+    // after a refused one (a throw being worked out as it came): on the same state the
+    // pitch does not have, so never sent either
+    if (this.refusedWait) return this.note("unsent", action?.type);
+    // made on a state others have gone on from (their actions still wait here): never
+    // sent, as the pitch would take it for the one after them. The pitch's state again,
+    // as for one it refused.
+    if (this.queue.length && !this.game.racing) {
+      this.note("behind", action?.type, this.queue.length);
+      this.onRefused({ seq: this.local.seq, why: "behind" });
+      return;
+    }
     const engine = this.game.engine;
     const limit = this.room.limits?.snapBytes ?? SNAPSHOT_BYTES;
     const wireSnap =
@@ -1693,9 +1710,11 @@ export class Pitch {
 
   // Someone else committed this seq first: their action is on its way, or already here;
   // the whole pitch is asked for and its snapshot taken (onState).
-  onRefused({ seq, why }) {
+  onRefused({ n, seq, why }) {
     this.note("refused", seq, why);
     this.queue.length = 0;
+    if (this.mode === "match" && (n ?? this.local.n) === this.local.n)
+      this.refusedWait = true;
     // our baton to go lost the race for its seq to the other side's: it is thrown
     // again here once the pitch's state is in (retryTogo), not lost
     const t = this.togoSent;
@@ -1806,8 +1825,11 @@ export class Pitch {
         const own = this.ownAhead(match);
         const behind = this.local.seq !== match.seq + own.length;
         let differs = false;
+        const redo = this.refusedWait;
+        this.refusedWait = false;
         try {
-          differs = this.game.engine.hash().hash !== (own.at(-1)?.h ?? match.h);
+          differs =
+            redo || this.game.engine.hash().hash !== (own.at(-1)?.h ?? match.h);
         } catch {
           differs = true;
         }
@@ -2021,6 +2043,8 @@ export class Pitch {
       if (r?.inFlight) return;
       if (!this.applied(e, trusted, r)) return;
     }
+    // (a resignation made while they waited)
+    if (!this.queue.length) game.caughtUp?.();
   }
 
   // An incoming action's answer `r` from the Game (applyRemote): refused, out of step;
