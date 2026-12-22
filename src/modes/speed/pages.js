@@ -246,12 +246,12 @@ export function manyRules(view) {
   const max = view?.many?.fieldMax ?? 5;
   const out = view?.many?.cracksOut ?? 3;
   return [
-    `${n} players, each on a pitch of their own, all at once. The last one in wins.`,
-    "Every kubb you knock down flies to a rival, or stops one on its way to you.",
-    "Kubbs sent to you stand in your field in their sender's color and number. Knock those down first, then your five, then the king.",
+    `${n} players, each on their own pitch, all at once. The last one in wins.`,
+    "A kubb you knock down flies to a rival, or stops one coming at you.",
+    "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.",
     `Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
-    "Clear your pitch, king and all, to mend a crack and send more.",
-    "Topple the king too early and you are out. The longer it goes, the more each kubb sends.",
+    "Clear it all, king too, to mend a crack and send more.",
+    "King down early and you are out. Later on, each kubb sends more.",
   ];
 }
 
