@@ -264,6 +264,10 @@ export function solid(item, cam, k = 1, profile) {
     hx = hy = profile.r ?? profile.w / 2;
     hz = (profile.h ?? profile.length) / 2;
   }
+  // a baton `long` times its length (a game mode's, engine 4.0.2): its ends go out, as
+  // they are, and it is no thicker
+  const longer = item.long > 0 ? hz * (item.long - 1) : 0;
+  hz += longer;
   if (!profile && item.kind === "stake" && cam) {
     // never thinner than stakeMinPx screen px at its distance (k: screen px per frame px)
     const d = depthOf(cam, item.x, item.y, item.z);
@@ -293,7 +297,8 @@ export function solid(item, cam, k = 1, profile) {
   let outline;
   if (profile) {
     outline = new Float64Array(3 * profile.outline.length);
-    for (const [i, [x, y, z]] of profile.outline.entries()) {
+    for (const [i, [x, y, z0]] of profile.outline.entries()) {
+      const z = z0 + Math.sign(z0) * longer;
       outline[3 * i] = item.x + x * ax[0] + y * ay[0] + z * az[0];
       outline[3 * i + 1] = item.y + x * ax[1] + y * ay[1] + z * az[1];
       outline[3 * i + 2] = item.z + x * ax[2] + y * ay[2] + z * az[2];
