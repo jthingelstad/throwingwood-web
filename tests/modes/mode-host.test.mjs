@@ -2,7 +2,11 @@
 // mode is named here.
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { ModeHost } from "../../src/game/mode-host.js";
+import {
+  MOMENT_MAX_MS,
+  ModeHost,
+  sceneMaker,
+} from "../../src/game/mode-host.js";
 import { hasMode, loadMode, modeIds, modesFor } from "../../src/modes/index.js";
 
 // Just enough of a page for the host's own elements.
@@ -203,13 +207,100 @@ test("a pick answers the next tap that finds something, or null when it is given
   assert.equal(await never, null);
 });
 
-test("the place is the mode's while it is open, and the page is as it was after", () => {
+test("a moment a person is reading holds past the limit, and the limit runs again after", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const turn = async () => {
+    for (let i = 0; i < 12; i++) await Promise.resolve();
+  };
+  const game = fakeGame();
+  let let_go;
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      moments: (ctx) => ({
+        play: () => {
+          let_go = ctx.hold();
+          return new Promise(() => {});
+        },
+      }),
+    },
+    { root: new El("div") },
+  );
+  game.need = { kind: "throw", variant: { events: [{}] } };
+  host.enter(game.need);
+  await turn();
+  t.mock.timers.tick(MOMENT_MAX_MS * 5);
+  await turn();
+  assert.equal(host.holding, true);
+  let_go();
+  let_go(); // twice is once
+  t.mock.timers.tick(MOMENT_MAX_MS - 1);
+  await turn();
+  assert.equal(host.holding, true);
+  t.mock.timers.tick(1);
+  await turn();
+  assert.equal(host.holding, false);
+});
+
+test("the whole pitch while a move is aimed, and this device's own view after", () => {
+  const game = fakeGame({
+    pitchView: null,
+    setPitchView(on) {
+      this.pitchView = !!on;
+    },
+  });
+  let ctx;
+  const hud = (c) => ((ctx = c), {});
+  const host = new ModeHost(game, { id: "x", hud }, { root: new El("div") });
+  ctx.whole(true);
+  ctx.whole(true);
+  assert.equal(game.pitchView, true);
+  ctx.whole(false);
+  assert.equal(game.pitchView, null);
+  ctx.whole(true);
+  host.enter({ kind: "throw", variant: { events: [] } });
+  assert.equal(game.pitchView, null, "the next view puts it back");
+  ctx.whole(true);
+  host.destroy();
+  assert.equal(game.pitchView, null, "so does the mode going");
+});
+
+test("Escape is the mode's while it has something to close, then the menu's", async () => {
+  const game = fakeGame();
+  let open = true;
+  const hud = () => ({ back: () => open && !(open = false) });
+  const how = () => ({});
+  const root = new El("div");
+  const host = new ModeHost(game, { id: "x", hud, how }, { root });
+  host.showHow();
+  const pick = host.pick("point");
+  assert.equal(host.back(), true);
+  assert.equal(game.modal, 0, "the rules first");
+  assert.equal(host.back(), true);
+  assert.equal(await pick, null);
+  assert.equal(host.back(), true);
+  assert.equal(open, false);
+  assert.equal(host.back(), false);
+});
+
+test("the scene a match names when the mode has it, else the mode's first", () => {
+  const one = () => "one";
+  const two = () => "two";
+  const mod = { scenes: { one, two } };
+  assert.equal(sceneMaker(mod, "two"), two);
+  assert.equal(sceneMaker(mod, "day"), one);
+  assert.equal(sceneMaker(mod), one);
+  assert.equal(sceneMaker(null), null);
+});
+
+test("the scene is the mode's while it is open, and the page is as it was after", () => {
   const root = new El("div");
   const game = fakeGame();
   const look = { id: "somewhere" };
   const host = new ModeHost(
     game,
-    { id: "x", strip: false, css: ".a{}", place: () => look },
+    { id: "x", strip: false, css: ".a{}", scenes: { here: () => look } },
     { root },
   );
   assert.equal(root.dataset.variant, "x");
@@ -234,7 +325,9 @@ test("each mode's module keeps to the seam", async () => {
     const mod = await loadMode(id);
     assert.equal(mod.id, id);
     assert.ok(mod.name);
-    for (const part of ["place", "hud", "moments", "end", "how", "fixtures"])
+    for (const make of Object.values(mod.scenes ?? {}))
+      assert.equal(typeof make, "function");
+    for (const part of ["hud", "moments", "end", "how", "fixtures"])
       assert.ok(["undefined", "function"].includes(typeof mod[part]), part);
     const { default: fixtures } = await mod.fixtures();
     for (const s of fixtures.steps) assert.equal(s.view.id, id, s.label);

@@ -137,6 +137,7 @@ import { openBadgesTab } from "./ui/look/badges.jsx";
 import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
+import { sceneMaker } from "./game/mode-host.js";
 import { mount } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
 import { openDoor } from "./modes/door.js";
@@ -873,7 +874,7 @@ async function bootHome() {
   // behind PLAY: the picked mode's place, or the Park
   function showPlace() {
     const mod = modes.find((m) => m.id === pickedMode())?.mod;
-    parkView?.look(mod?.place?.({ reduced: true }) ?? null);
+    parkView?.look(sceneMaker(mod)?.({ reduced: true }) ?? null);
   }
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {

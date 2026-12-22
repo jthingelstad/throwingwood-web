@@ -52,8 +52,8 @@ export function flagFor(result) {
 // The throw to go's verdict (engine 1.4.0, recording.result `togo`): who goes first,
 // or throw again, as the flag; how near each baton came to the king as the line under
 // it. A baton that knocks the king down loses the throw to go (the engine's core/togo).
-// `teams` is the need's { A, B } names.
-export function togoWords(r, teams = {}) {
+// `teams` is the need's { A, B } names; `won` a game mode's own words for the winner.
+export function togoWords(r, teams = {}, won = (name) => `${name} goes first`) {
   const name = (s) => teams?.[s] || `Team ${s}`;
   let flag;
   if (r.how === "again")
@@ -63,7 +63,7 @@ export function togoWords(r, teams = {}) {
         : r.why === "both king"
           ? "BOTH HIT THE KING: THROW AGAIN"
           : "THROW AGAIN";
-  else flag = `${name(r.first).toUpperCase()} GOES FIRST`;
+  else flag = won(name(r.first)).toUpperCase();
   const one = (s) => {
     const x = r[s] || {};
     if (x.toppled) return `${name(s)} hit the king`;

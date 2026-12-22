@@ -65,7 +65,7 @@ export default {
   strip: false,
   // a race: nothing stands between one baton and the next (game.js, when it has the seam)
   pace: "race",
-  place,
+  scenes: { speedway: place },
   hud,
   moments,
   end,

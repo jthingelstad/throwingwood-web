@@ -81,6 +81,7 @@ export function gameInput(ui) {
     }
     if (layer && !layer.matches(".panel")) return goBack(layer, ui);
     if (game?.hud.tray?.open) return false;
+    if (game?.modeHost?.back()) return true;
     if (game?.timedSwing) game.cancelSwipe();
     else ui.querySelector(".menu-btn")?.click();
     return true;

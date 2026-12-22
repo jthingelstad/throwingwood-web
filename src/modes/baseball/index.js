@@ -30,7 +30,12 @@ export default {
   css,
   strip: false,
   scenes: { ballpark },
-  place: ballpark,
+  // the lag: its winner chooses, so nobody "goes first" by it
+  togo: {
+    line: "One baton each. Closest to the king bats first or last, their choice.",
+    again: "Throw again. Closest to the king bats first or last, their choice.",
+    won: (name) => `${name} wins the lag`,
+  },
   hud: (ctx) => hud(ctx, park),
   moments: (ctx) => moments(ctx, park),
   end,
