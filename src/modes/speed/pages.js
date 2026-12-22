@@ -3,6 +3,7 @@
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
 import { laneName } from "./race.js";
+import { endShade } from "./end-shade.js";
 import { keyNamed } from "../../game/inputs.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import {
@@ -76,6 +77,7 @@ export const endWay = (id, words, onclick, attrs) =>
 
 export function end(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
+  const unshade = endShade(root);
   ctx.root.append(root);
   let shown = null;
   return {
@@ -196,6 +198,7 @@ export function end(ctx) {
       card.focus();
     },
     destroy() {
+      unshade();
       root.remove();
     },
   };
