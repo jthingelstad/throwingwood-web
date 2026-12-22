@@ -73,7 +73,7 @@ its model says something changed; `mountScreen` mounts a tab in the host.
 - **Locker** (`src/ui/look/locker.jsx`, over `lockerModel` in `src/ui/emotes.js`): the
   chips card (the balance and today's chip games), the day's chips (`chipsSection`),
   Your emotes (every one owned, the favorites starred: a tap stars or unstars, eight at
-  most, the last one stays), New in the shop (three) and Most used; SHOP (one button)
+  most, the last one stays), New in the shop (the three newest not owned) and Most used; SHOP (one button)
   opens the whole shop in the tab, its back button returns. The shop
   (`src/ui/look/shop.jsx`) is a grid of tiles by tier, the emote large over
   its price (no name: the card names it); a tap on one (there or in New in the shop) opens its centered card
