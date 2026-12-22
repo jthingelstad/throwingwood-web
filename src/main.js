@@ -1421,6 +1421,9 @@ async function boot() {
   });
   const engine = await makeEngine();
   await switched;
+  // again: switches that answered late, while the engine loaded, may have turned
+  // accounts on since (asked once a page)
+  loadProfileOnce();
   // PLAY starts its match at once (?play=1, startSolo), under the name of whoever is
   // signed in: their answer too has a moment, or the match has the device's name
   if (params.get("solo") === "1" && params.get("play") === "1")
