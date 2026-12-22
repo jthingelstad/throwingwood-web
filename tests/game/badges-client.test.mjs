@@ -436,8 +436,34 @@ browserTest(
       "[data-test=home-account-card], [data-test=home-make-card]",
     );
     await page.waitForSelector("[data-test=you-badges] .lk-coin");
+    // round is round on a small phone too: the bar's king, your face, the coins
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 320, height: 568 });
+    const round = (sel) =>
+      page
+        .locator(sel)
+        .evaluateAll((els) =>
+          els
+            .filter((e) => e.offsetWidth > 0)
+            .map((e) => e.offsetWidth - e.offsetHeight),
+        );
+    for (const sel of [".lk-tab-king", ".lk-you-face img", ".lk-coin img"]) {
+      const off = await round(sel);
+      assert.ok(off.length > 0, sel);
+      assert.ok(
+        off.every((d) => Math.abs(d) <= 1),
+        `${sel}: ${off}`,
+      );
+    }
     await page.click("[data-test=you-badges]");
     await page.waitForSelector("[data-test=badges-sheet]");
+    const coins = await round("[data-test=badges-sheet] .lk-coin img");
+    assert.ok(coins.length > 0);
+    assert.ok(
+      coins.every((d) => Math.abs(d) <= 1),
+      `the grid's coins: ${coins}`,
+    );
+    if (size) await page.setViewportSize(size);
     assert.equal(
       await page.evaluate(() => location.hash),
       "#badges",

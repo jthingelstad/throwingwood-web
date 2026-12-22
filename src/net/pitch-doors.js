@@ -9,6 +9,7 @@ import { findingApi, houseNames } from "./finding.js";
 import { apiCall } from "./api.js";
 import { listQuery, readList } from "./pitch-list.js";
 import { goneCard } from "../ui/gone-pitch.js";
+import { backyardLine } from "../ui/pick-pitch.js";
 import { lobbyOf, optionsOf, isSeat } from "./lobby.js";
 import { LOBBY_TEXT } from "../ui/lobby.js";
 import { welcomeCard } from "../ui/welcome.js";
@@ -359,10 +360,7 @@ export class PitchDoors {
       backyard: {
         href: "/p/?solo=1&play=1",
         scene: solo?.scene ?? "day",
-        line: [
-          sceneName(sceneId(solo?.scene ?? "day")),
-          solo?.computer ? `you vs ${botName(solo.computer)}` : "you vs a bot",
-        ].join(" · "),
+        line: backyardLine(solo, (id) => sceneName(sceneId(id))),
       },
       onBack: () => this.home(),
       onPick: () => this.home(),
