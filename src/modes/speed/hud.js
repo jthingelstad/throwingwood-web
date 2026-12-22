@@ -17,6 +17,21 @@ const html = (tag, cls, inner) => {
   return el;
 };
 
+// A lane in words: "You: 3 of 5 kubbs down, 7 batons", then the king's state.
+export function laneWords(label, lane) {
+  const n = Math.min(5, progressOf(lane));
+  const b = lane?.batons ?? 0;
+  const king =
+    lane?.time != null
+      ? ", king down"
+      : lane?.out
+        ? ", out"
+        : lane?.kingOpen
+          ? ", king open"
+          : "";
+  return `${label}: ${n} of 5 kubbs down, ${b} baton${b === 1 ? "" : "s"}${king}`;
+}
+
 function laneRow(who) {
   const pips = [];
   const row = h(`div.sp-lane.sp-${who}`, { "data-test": `speed-lane-${who}` });
@@ -32,7 +47,12 @@ function laneRow(who) {
   const batons = h("span.sp-batons.sp-word");
   const count = h("span");
   batons.append(html("i", "sp-b", batonGlyph()), count);
-  row.append(name, track, batons);
+  // what the marks say, in words, for a screen reader; the marks are hidden from it
+  const said = h("span.sp-sr");
+  name.setAttribute("aria-hidden", "true");
+  track.setAttribute("aria-hidden", "true");
+  batons.setAttribute("aria-hidden", "true");
+  row.append(said, name, track, batons);
   let shown = -1;
   return {
     row,
@@ -49,6 +69,7 @@ function laneRow(who) {
         king.classList.add("pop");
       shown = lane?.time != null ? 6 : n;
       count.textContent = String(lane?.batons ?? 0);
+      said.textContent = laneWords(label, lane);
       row.classList.toggle("out", !!lane?.out);
     },
   };
