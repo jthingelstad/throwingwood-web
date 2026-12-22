@@ -18,7 +18,7 @@
 //       ISC licence; the X and the chevron drawn as 3 px ink strokes)
 //   <PitchArt h={36}/>   the Pitches tab's art: a small pitch, as the minimap draws one
 import { keyNamed } from "../../game/inputs.js";
-import { useLayoutEffect } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 export const PARTS_TEXT = {
   close: "Close",
@@ -124,6 +124,19 @@ export function Card({
     return () =>
       globalThis.document?.removeEventListener?.("keydown", key, true);
   }, [onClose]);
+  // closed, the keyboard is back on what opened it (src/ui/game-focus.js brings it in),
+  // unless something else has it by then
+  const card = useRef(null);
+  useLayoutEffect(() => {
+    const doc = globalThis.document;
+    const opener = doc?.activeElement;
+    return () => {
+      const at = doc?.activeElement;
+      if (at && at !== doc.body && !card.current?.contains?.(at)) return;
+      if (opener?.isConnected && opener !== doc.body)
+        opener.focus?.({ preventScroll: true });
+    };
+  }, []);
   return (
     <div
       class="lk-scrim"
@@ -133,6 +146,7 @@ export function Card({
       }}
     >
       <div
+        ref={card}
         class="lk-card"
         role="dialog"
         aria-modal="true"

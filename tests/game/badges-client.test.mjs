@@ -498,6 +498,20 @@ browserTest(
     assert.match(levels[2], /^Pro.*25 of \d+$/);
     await page.click("[data-test=badge-card-close]");
     assert.equal(await page.locator("[data-test=badge-card]").count(), 0);
+    // with the keyboard: into the badge, and Escape back on the same badge
+    await streak.locator("button").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.activeElement?.dataset.test === "badge-card-close",
+    );
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-test=badge-card]", { state: "detached" });
+    assert.equal(
+      await page.evaluate(
+        () => document.activeElement?.closest("[data-badge]")?.dataset.badge,
+      ),
+      "winStreak",
+    );
     // the browser's back: You again, then PLAY, still in the game
     await page.goBack();
     await page.waitForSelector("[data-test=profile-page]");
