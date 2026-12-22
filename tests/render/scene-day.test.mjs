@@ -320,6 +320,11 @@ test("a scene's type is 7:1 or better on its paper and on its accent plates", as
     assert.ok(contrast(c["--muted"], c["--paper"]) >= 7, "muted on paper");
     assert.ok(contrast(c["--on-accent"], c["--accent"]) >= 7, "on the accent");
     assert.ok(contrast(skin.ui.ink, skin.ui.paper) >= 7, "canvas type");
+    // the end card's badges (field) and its chips and sign-in strips (wood)
+    for (const ground of ["--field", "--wood"]) {
+      assert.ok(contrast(c["--ink"], c[ground]) >= 7, `ink on ${ground}`);
+      assert.ok(contrast(c["--muted"], c[ground]) >= 7, `muted on ${ground}`);
+    }
   }
 });
 

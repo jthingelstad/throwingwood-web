@@ -347,7 +347,7 @@
   padding: 8px 14px 8px 10px;
   border: 3px solid var(--ink);
   border-radius: 10px;
-  background: #ecd09a;
+  background: var(--wood);
 }
 .end-chips[hidden] {
   display: none;
@@ -394,7 +394,7 @@
   padding: 10px 14px;
   border: 3px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--field);
 }
 .end-badges-head {
   display: flex;
@@ -446,7 +446,7 @@
 /* a guest: one wood strip in place of the badges */
 .end-badges.end-guest {
   align-items: flex-start;
-  background: #ecd09a;
+  background: var(--wood);
 }
 .end-guest-text {
   font-weight: 700;
