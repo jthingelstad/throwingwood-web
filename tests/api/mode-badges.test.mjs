@@ -56,13 +56,13 @@ test("the list is whole: groups, words, levels that go one way, ids of its own",
   }
 });
 
-test("players have Power Kubb's badges first, and no level pays chips", () => {
+test("players have Power Kubb's badges and the second race's, and no level pays chips", () => {
   const live = liveBadges(MODE_BADGES);
   assert.deepEqual(
     live.groups.map((g) => g.id),
-    ["power"],
+    ["power", "many"],
   );
-  assert.equal(live.badges.length, 6);
+  assert.equal(live.badges.length, 10);
   assert.equal(MODE_BADGES.pays, false);
 });
 

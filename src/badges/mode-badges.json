@@ -180,6 +180,7 @@
     {
       "id": "lastOneIn",
       "group": "many",
+      "live": true,
       "name": "Last one in",
       "words": "Win a game.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
@@ -188,6 +189,7 @@
     {
       "id": "knockout",
       "group": "many",
+      "live": true,
       "name": "Knockout",
       "words": "Put rivals out with the kubbs you send.",
       "levels": { "beginner": 1, "club": 15, "pro": 75 },
@@ -196,6 +198,7 @@
     {
       "id": "notACrack",
       "group": "many",
+      "live": true,
       "name": "Not a crack",
       "words": "Win without a single crack.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
@@ -207,6 +210,7 @@
     {
       "id": "twoAtOnce",
       "group": "many",
+      "live": true,
       "name": "Two at once",
       "words": "Knock down two kubbs or more with one baton.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
