@@ -1778,6 +1778,14 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   filter: grayscale(1);
   opacity: 0.35;
 }
+/* the game modes' badges, a grid a mode under Kubb's */
+.lk-badge-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
+}
 .lk-wide .lk-next {
   max-width: 420px;
 }

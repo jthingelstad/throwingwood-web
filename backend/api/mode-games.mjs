@@ -15,10 +15,14 @@
 // Every write is whole on its key, so a push sent again changes nothing. Once the match has
 // been played again on its engine (core.mjs verify), the row takes each seat's `facts`, as
 // the mode's rules give them, with the `rev` and `engine` that did, and what it `paid`
-// (mode-chips.mjs); `checked` is false for one that did not play again the same.
+// (mode-chips.mjs); `checked` is false for one that did not play again the same. Then the
+// account's mode badges are counted again (mode-badges.mjs) and the row takes the ones this
+// match brought, `badges`.
 import { ApiError, isObject } from "./checks.mjs";
+import { errorLine } from "../log.mjs";
 import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.mjs";
+import { createModeBadges, gameOfRow } from "./mode-badges.mjs";
 import { createModeChips } from "./mode-chips.mjs";
 import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
@@ -141,8 +145,38 @@ const settledOld = [
   { equals: { over: true }, missing: ["checked"] },
 ];
 
-export function createModeGames({ store, tags, now }) {
+// A race's facts with the winner's lead over the next to finish (`margin`, ms), which each
+// lane's own facts do not say. None for a race on one device: its times are the device's.
+export function withMargin(facts, others) {
+  if (facts.result !== "won" || facts.ownClock || !Number.isFinite(facts.time))
+    return facts;
+  const next = Math.min(
+    ...others.map((s) => s?.time).filter((t) => Number.isFinite(t)),
+  );
+  return Number.isFinite(next) && next >= facts.time
+    ? { ...facts, margin: next - facts.time }
+    : facts;
+}
+
+export function createModeGames({ store, tags, now, log = () => {} }) {
   const chips = createModeChips({ store, now });
+  const badges = createModeBadges({ store, now });
+
+  // The badges a match just checked brought, on its row. A failure keeps nobody's pay
+  // waiting: the badges are counted again with the next match, or when they are read.
+  async function countBadges(id, sk) {
+    try {
+      const { brought } = await badges.settle(id, { game: sk });
+      await store.edit(
+        `acct#${id}`,
+        sk,
+        { set: { badges: brought } },
+        { equals: { checked: true }, missing: ["badges"] },
+      );
+    } catch (error) {
+      log(errorLine("mode badges", error));
+    }
+  }
 
   // A row written where there is none, or, for the match's end, over an unfinished one
   // alone: what the check adds is never written over.
@@ -257,15 +291,16 @@ export function createModeGames({ store, tags, now }) {
         .filter(([side]) => side !== row.side)
         .map(([, seat]) => seat);
       if (played?.old) await store.edit(row.pk, sk, ...settledOld);
-      else if (played)
+      else if (played) {
         await chips.pay(id, row, {
-          facts: played.seats[row.side] ?? {},
+          facts: withMargin(played.seats[row.side] ?? {}, others),
           left: others.length > 0 && others.every((s) => s?.resigned === true),
           rev: played.rev,
           engine: played.engine,
           pays: !on.includes("A") || !on.includes("B"),
         });
-      else
+        await countBadges(id, sk);
+      } else
         await store.edit(
           row.pk,
           sk,
@@ -346,13 +381,15 @@ export function createModeGames({ store, tags, now }) {
         : facts.result === "lost"
           ? otherOf(row.side)
           : null;
-    return chips.pay(acct, row, {
+    const gave = await chips.pay(acct, row, {
       facts,
       rev: played.rev,
       engine: played.engine,
       more: { winner, how: facts.how ?? null },
       once: key,
     });
+    if (gave) await countBadges(acct, row.sk);
+    return gave;
   }
 
   return { started, finished, checked, home, homeKept, homeChecked };
@@ -388,6 +425,9 @@ export function modeGameLine(row, state, now, waitMs) {
     actions,
     // what it paid this account, null until it has been checked
     chips: row.paid ?? null,
+    // the badge levels it brought, null until they have been counted
+    badges:
+      row.badges ?? (row.checked !== undefined && !gameOfRow(row) ? [] : null),
     // (no verdict on one whose rules have changed since: it says `old`)
     checked: row.old ? null : (row.checked ?? null),
     ...(row.old ? { old: true } : {}),

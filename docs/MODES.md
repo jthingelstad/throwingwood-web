@@ -92,7 +92,7 @@ with `&resume=1` (Games). It is kept as "Games" below says.
 A finished one is sent for the signed-in account by Kubb's own path
 (`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
 load; signed out, nothing is sent), and `actions.paid()` is the end screen's line of where
-that stands and what it paid. A race's is not sent yet. No badges and no share. MENU has How it plays in place of the score sheet, and no
+that stands and what it paid. A race's is not sent yet. No share. MENU has How it plays in place of the score sheet, and no
 Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
 
@@ -124,7 +124,7 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   because another lane's came first.
 
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
-happens: no counts, badges, chips, replays, following or open list.
+happens: none of its counts, badges, replays, following or open list (a mode's chips and badges are its own).
 
 ## Home
 
@@ -167,23 +167,23 @@ games that wait for this player. Under the list, "your turn" notices are turned 
 
 ## What a part is given (`ctx`)
 
-| Call                            | What it does                                                                                                                                                                                                                                                                                                                     |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `root`                          | the part's own element, over the whole screen. Taps go through it: a control sets `pointer-events: auto`                                                                                                                                                                                                                         |
-| `view()`, `need()`              | the engine's words now                                                                                                                                                                                                                                                                                                           |
-| `mayAct()`                      | whether this device acts now (false during a moment)                                                                                                                                                                                                                                                                             |
-| `mySide()`                      | `"A"`, `"B"`, or null while watching                                                                                                                                                                                                                                                                                             |
-| `side(X)`                       | a side's `{ name, face }`, as Kubb's score plate has them                                                                                                                                                                                                                                                                        |
-| `act({ act, ... })`             | sends the mode's own action, logged, hashed and shared like a throw: `{ ok, why? }`                                                                                                                                                                                                                                              |
-| `pick("kubb")`, `pick("point")` | the next tap on the pitch, for a move that is aimed: a promise of `{ kubb }`, `{ x, y }` or null                                                                                                                                                                                                                                 |
-| `cancelPick()`                  | gives a pick up; so do Escape and the next view                                                                                                                                                                                                                                                                                  |
-| `whole(on)`                     | shows the whole pitch, on a phone too, while a move is aimed; the next view puts it back                                                                                                                                                                                                                                         |
-| `hold()`                        | in `moments`: the game waits on this moment past the 8 seconds, until the function it answers is called                                                                                                                                                                                                                          |
-| `screenOf({ x, y })`            | a ground point's place on the screen, CSS px, or null                                                                                                                                                                                                                                                                            |
-| `items()`                       | the pieces as drawn                                                                                                                                                                                                                                                                                                              |
-| `openHow()`                     | shows the rules                                                                                                                                                                                                                                                                                                                  |
-| `sound`, `reduced()`            | the page's sound (or null), and whether motion is to be reduced                                                                                                                                                                                                                                                                  |
-| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent, and `other()`, which answers a function for "Play something else" or null, asked when the end shows; and `paid()`, which answers the line of what the game paid (an element that shows itself once the api knows, src/modes/paid.js) or null |
+| Call                            | What it does                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `root`                          | the part's own element, over the whole screen. Taps go through it: a control sets `pointer-events: auto`                                                                                                                                                                                                                                                         |
+| `view()`, `need()`              | the engine's words now                                                                                                                                                                                                                                                                                                                                           |
+| `mayAct()`                      | whether this device acts now (false during a moment)                                                                                                                                                                                                                                                                                                             |
+| `mySide()`                      | `"A"`, `"B"`, or null while watching                                                                                                                                                                                                                                                                                                                             |
+| `side(X)`                       | a side's `{ name, face }`, as Kubb's score plate has them                                                                                                                                                                                                                                                                                                        |
+| `act({ act, ... })`             | sends the mode's own action, logged, hashed and shared like a throw: `{ ok, why? }`                                                                                                                                                                                                                                                                              |
+| `pick("kubb")`, `pick("point")` | the next tap on the pitch, for a move that is aimed: a promise of `{ kubb }`, `{ x, y }` or null                                                                                                                                                                                                                                                                 |
+| `cancelPick()`                  | gives a pick up; so do Escape and the next view                                                                                                                                                                                                                                                                                                                  |
+| `whole(on)`                     | shows the whole pitch, on a phone too, while a move is aimed; the next view puts it back                                                                                                                                                                                                                                                                         |
+| `hold()`                        | in `moments`: the game waits on this moment past the 8 seconds, until the function it answers is called                                                                                                                                                                                                                                                          |
+| `screenOf({ x, y })`            | a ground point's place on the screen, CSS px, or null                                                                                                                                                                                                                                                                                                            |
+| `items()`                       | the pieces as drawn                                                                                                                                                                                                                                                                                                                                              |
+| `openHow()`                     | shows the rules                                                                                                                                                                                                                                                                                                                                                  |
+| `sound`, `reduced()`            | the page's sound (or null), and whether motion is to be reduced                                                                                                                                                                                                                                                                                                  |
+| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent, and `other()`, which answers a function for "Play something else" or null, asked when the end shows; and `paid()`, which answers the line of what the game paid and the badge levels it brought (an element that shows itself once the api knows, src/modes/paid.js) or null |
 
 Points are in the frame the view is in, the thrower's, as everywhere on this page. A part
 keeps to `ctx` and never reaches for the Game. The host is `src/game/mode-host.js`; the
@@ -197,6 +197,23 @@ in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb th
 menu and the end card. Only an account with modes is offered it. The host's page makes the
 new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. A player
 whose account lacks the mode stays, and reads that the others went; the mode is not named.
+
+## Badges
+
+The modes' badges are a list of their own (backend/api/API.md "Mode badges"), which only the
+api tells and only to an account that has a mode. `src/badges/mode-badges.json` is all of
+it: names, words, what is counted and every level, each a first guess. A count names facts of the
+engine's (its docs/MODES.md, `facts`), so a new badge is usually an entry there and its
+coin. `new: true` marks one still waiting for the owner's yes.
+
+- **The Badges tab** has a grid a mode and one across them under Kubb's, for who has the
+  mode (`setModes`, src/ui/look/badges.jsx). Kubb's count, Next card and grid stay its own.
+- **The end screen** shows the levels a game brought in `actions.paid()`'s element, under
+  its chips, so a mode's own screen does nothing for it (src/modes/paid.js).
+- **The coins** are drawn like Kubb's (`npm run art:modes`, tools/render-mode-art.mjs), each in
+  its mode's place with the mode's band inside the level's ring; what is on each is
+  `tools/art/mode-art.json`. `npm run art:modes -- --sheet <folder>` makes contact sheets, one
+  of all and one a group. `check` holds public/art/modes/ to a fresh drawing.
 
 ## The development page
 

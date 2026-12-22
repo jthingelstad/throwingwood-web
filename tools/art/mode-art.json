@@ -1,0 +1,793 @@
+{
+  "about": "What tools/render-mode-art.mjs draws (npm run art:modes): a coin for every badge of src/badges/mode-badges.json. A shot is art.json's (pieces posed on the ground and a camera), drawn in its group's own scene by the mode's own code (src/modes/<id>/), one shot for all three levels or one a level; `fx` is one of the Forge's moments. The outer ring says the level, as Kubb's coins' does; the rim inside it says the mode: stitches, rivets, a chequered band, eight lanes, or the four modes' colours. `across` is drawn in all four places at once, a quarter each. `shifts` moves a group's pieces and camera together, onto ground that is its own: the hall's floor.",
+  "rings": {
+    "beginner": {
+      "tone": "#ecd09a",
+      "ink": "#16130f",
+      "width": 0.2,
+      "edge": 0.035
+    },
+    "club": {
+      "tone": "#f2b705",
+      "ink": "#16130f",
+      "width": 0.2,
+      "edge": 0.035
+    },
+    "pro": { "tone": "#16130f", "ink": "#16130f", "width": 0.2, "edge": 0.035 }
+  },
+  "rims": {
+    "baseball": { "kind": "stitches", "paint": ["#fbf6ea", "#d5342b"] },
+    "power": { "kind": "rivets", "paint": ["#3a333d", "#ff7a1a"] },
+    "kingrace": { "kind": "chequers", "paint": ["#fbf6ea", "#16130f"] },
+    "many": {
+      "kind": "lanes",
+      "paint": [
+        "#ffd23f",
+        "#3b82f6",
+        "#f25c54",
+        "#2bb673",
+        "#b07cf0",
+        "#ff8a1f",
+        "#7fd0ee",
+        "#f58ac0"
+      ]
+    },
+    "across": {
+      "kind": "quarters",
+      "paint": ["#4f9b3a", "#d5342b", "#ff7a1a", "#3b82f6"]
+    }
+  },
+  "badges": {
+    "baseballPlayed": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": 0, "y": 8, "yaw": 10 },
+          {
+            "kind": "baton",
+            "x": -0.12,
+            "y": 7.72,
+            "yaw": 0,
+            "tilt": 62,
+            "dir": 20,
+            "lift": 0.2
+          }
+        ],
+        "camera": {
+          "azimuth": 250,
+          "elevation": 24,
+          "distance": 2.2,
+          "fill": 0.62
+        }
+      }
+    },
+    "baseballWon": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4, "yaw": 25 },
+          { "kind": "baton", "x": -0.17, "y": 3.95, "tilt": 90, "dir": 60 },
+          { "kind": "baton", "x": 0.17, "y": 3.95, "tilt": 90, "dir": 120 }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 20,
+          "distance": 2.2,
+          "fill": 0.64
+        }
+      }
+    },
+    "bigInning": {
+      "shot": {
+        "pieces": [
+          {
+            "kind": "kubb",
+            "x": -0.24,
+            "y": 4,
+            "yaw": 0,
+            "tilt": 20,
+            "dir": 95
+          },
+          {
+            "kind": "kubb",
+            "x": -0.12,
+            "y": 4.04,
+            "yaw": 6,
+            "tilt": 34,
+            "dir": 89
+          },
+          {
+            "kind": "kubb",
+            "x": 0.0,
+            "y": 4,
+            "yaw": 12,
+            "tilt": 48,
+            "dir": 83
+          },
+          {
+            "kind": "kubb",
+            "x": 0.12,
+            "y": 4.04,
+            "yaw": 18,
+            "tilt": 62,
+            "dir": 77
+          },
+          {
+            "kind": "kubb",
+            "x": 0.24,
+            "y": 4,
+            "yaw": 24,
+            "tilt": 76,
+            "dir": 71
+          }
+        ],
+        "camera": {
+          "azimuth": 258,
+          "elevation": 26,
+          "distance": 2.6,
+          "fill": 0.78
+        }
+      }
+    },
+    "walkOff": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 8, "yaw": 20, "tilt": 38, "dir": 92 },
+          {
+            "kind": "baton",
+            "x": -0.02,
+            "y": 7.84,
+            "tilt": 70,
+            "dir": 0,
+            "lift": 0.14
+          }
+        ],
+        "camera": {
+          "azimuth": 238,
+          "elevation": 20,
+          "distance": 2.4,
+          "fill": 0.66
+        }
+      }
+    },
+    "shutout": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": 0.0, "y": 4.34, "yaw": 0 },
+          { "kind": "kubb", "x": 0.17, "y": 4.24, "yaw": 45 },
+          { "kind": "kubb", "x": 0.24, "y": 4.0, "yaw": 90 },
+          { "kind": "kubb", "x": 0.17, "y": 3.76, "yaw": 135 },
+          { "kind": "kubb", "x": 0.0, "y": 3.66, "yaw": 180 },
+          { "kind": "kubb", "x": -0.17, "y": 3.76, "yaw": 225 },
+          { "kind": "kubb", "x": -0.24, "y": 4.0, "yaw": 270 },
+          { "kind": "kubb", "x": -0.17, "y": 4.24, "yaw": 315 }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 48,
+          "distance": 2.8,
+          "fill": 0.78
+        }
+      }
+    },
+    "rally": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4.12, "yaw": 25 },
+          { "kind": "kubb", "x": -0.22, "y": 3.8, "tilt": 90, "dir": 100 },
+          { "kind": "kubb", "x": 0, "y": 3.8, "tilt": 90, "dir": 90 },
+          { "kind": "kubb", "x": 0.22, "y": 3.8, "tilt": 90, "dir": 80 }
+        ],
+        "camera": {
+          "azimuth": 258,
+          "elevation": 26,
+          "distance": 2.6,
+          "fill": 0.66
+        }
+      }
+    },
+    "powerPlayed": {
+      "shot": {
+        "pieces": [
+          {
+            "kind": "kubb",
+            "x": -0.085,
+            "y": 4,
+            "yaw": 15,
+            "tilt": 14,
+            "dir": 0,
+            "team": "A"
+          },
+          {
+            "kind": "kubb",
+            "x": 0.085,
+            "y": 4,
+            "yaw": -15,
+            "tilt": 14,
+            "dir": 180,
+            "team": "B"
+          }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 14,
+          "distance": 2,
+          "fill": 0.56
+        }
+      }
+    },
+    "powerWon": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4, "yaw": 25 },
+          { "kind": "baton", "x": -0.17, "y": 3.95, "tilt": 90, "dir": 60 },
+          { "kind": "baton", "x": 0.17, "y": 3.95, "tilt": 90, "dir": 120 }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 20,
+          "distance": 2.2,
+          "fill": 0.64
+        }
+      }
+    },
+    "fullArsenal": {
+      "beginner": {
+        "pieces": [
+          {
+            "kind": "baton",
+            "x": -0.15,
+            "y": 4.0,
+            "tilt": 62.0,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.0,
+            "y": 4.01,
+            "tilt": 0.0,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.15,
+            "y": 4.02,
+            "tilt": 62.0,
+            "dir": 0,
+            "lift": 0.02
+          }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 14,
+          "distance": 2.4,
+          "fill": 0.7
+        }
+      },
+      "club": {
+        "pieces": [
+          {
+            "kind": "baton",
+            "x": -0.15,
+            "y": 4.0,
+            "tilt": 62.0,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": -0.103,
+            "y": 4.01,
+            "tilt": 37.2,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": -0.037,
+            "y": 4.02,
+            "tilt": 12.4,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.037,
+            "y": 4.03,
+            "tilt": 12.4,
+            "dir": 0,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.103,
+            "y": 4.04,
+            "tilt": 37.2,
+            "dir": 0,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.15,
+            "y": 4.05,
+            "tilt": 62.0,
+            "dir": 0,
+            "lift": 0.02
+          }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 14,
+          "distance": 2.4,
+          "fill": 0.7
+        }
+      },
+      "pro": {
+        "pieces": [
+          {
+            "kind": "baton",
+            "x": -0.15,
+            "y": 4.0,
+            "tilt": 62.0,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": -0.119,
+            "y": 4.01,
+            "tilt": 44.3,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": -0.076,
+            "y": 4.02,
+            "tilt": 26.6,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": -0.026,
+            "y": 4.03,
+            "tilt": 8.9,
+            "dir": 180,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.026,
+            "y": 4.04,
+            "tilt": 8.9,
+            "dir": 0,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.076,
+            "y": 4.05,
+            "tilt": 26.6,
+            "dir": 0,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.119,
+            "y": 4.06,
+            "tilt": 44.3,
+            "dir": 0,
+            "lift": 0.02
+          },
+          {
+            "kind": "baton",
+            "x": 0.15,
+            "y": 4.07,
+            "tilt": 62.0,
+            "dir": 0,
+            "lift": 0.02
+          }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 14,
+          "distance": 2.4,
+          "fill": 0.7
+        }
+      }
+    },
+    "boom": {
+      "shot": {
+        "pieces": [
+          {
+            "kind": "kubb",
+            "x": -0.27,
+            "y": 4.0,
+            "yaw": 10,
+            "tilt": 50,
+            "dir": 170,
+            "lift": 0.2,
+            "team": "B"
+          },
+          {
+            "kind": "kubb",
+            "x": 0.27,
+            "y": 4.0,
+            "yaw": -15,
+            "tilt": 55,
+            "dir": 10,
+            "lift": 0.2,
+            "team": "B"
+          },
+          {
+            "kind": "kubb",
+            "x": 0,
+            "y": 4.0,
+            "yaw": 30,
+            "tilt": 25,
+            "dir": 60,
+            "lift": 0.42,
+            "team": "B"
+          }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 18,
+          "distance": 2.4,
+          "fill": 0.68
+        }
+      },
+      "fx": { "kind": "blast", "x": 0, "y": 3.98, "r": 0.17, "age": 0.2 }
+    },
+    "notToday": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": 0, "y": 4, "yaw": 14, "team": "A" },
+          {
+            "kind": "baton",
+            "x": -0.2,
+            "y": 3.72,
+            "tilt": 48,
+            "dir": 190,
+            "lift": 0.24
+          }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 18,
+          "distance": 2.2,
+          "fill": 0.62
+        }
+      },
+      "fx": { "kind": "shield", "kubb": "kubb1", "x": 0, "y": 4 }
+    },
+    "bareHands": {
+      "shot": {
+        "pieces": [{ "kind": "baton", "x": 0, "y": 4 }],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 16,
+          "distance": 2,
+          "fill": 0.6
+        }
+      }
+    },
+    "onYourMarks": {
+      "shot": {
+        "pieces": [
+          { "kind": "baton", "x": 0, "y": 3.6, "tilt": 90, "dir": 0 },
+          { "kind": "kubb", "x": -0.15, "y": 4.05 },
+          { "kind": "kubb", "x": 0, "y": 4.05 },
+          { "kind": "kubb", "x": 0.15, "y": 4.05 }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 30,
+          "distance": 2.6,
+          "fill": 0.68
+        }
+      }
+    },
+    "firstToTheKing": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4, "yaw": 20, "tilt": 38, "dir": 92 },
+          {
+            "kind": "baton",
+            "x": -0.02,
+            "y": 3.84,
+            "tilt": 70,
+            "dir": 0,
+            "lift": 0.14
+          }
+        ],
+        "camera": {
+          "azimuth": 238,
+          "elevation": 20,
+          "distance": 2.4,
+          "fill": 0.66
+        }
+      }
+    },
+    "nothingWasted": {
+      "shot": {
+        "pieces": [
+          { "kind": "baton", "x": 0, "y": 3.93, "tilt": 90, "dir": 0 },
+          { "kind": "baton", "x": 0, "y": 3.99, "tilt": 90, "dir": 0 },
+          {
+            "kind": "baton",
+            "x": 0,
+            "y": 3.96,
+            "tilt": 90,
+            "dir": 0,
+            "lift": 0.044
+          }
+        ],
+        "camera": {
+          "azimuth": 238,
+          "elevation": 24,
+          "distance": 2,
+          "fill": 0.6
+        }
+      }
+    },
+    "photoFinish": {
+      "shot": {
+        "pieces": [
+          {
+            "kind": "king",
+            "x": -0.14,
+            "y": 4,
+            "yaw": 20,
+            "tilt": 30,
+            "dir": 92
+          },
+          {
+            "kind": "king",
+            "x": 0.14,
+            "y": 4,
+            "yaw": 20,
+            "tilt": 22,
+            "dir": 92
+          }
+        ],
+        "camera": {
+          "azimuth": 245,
+          "elevation": 18,
+          "distance": 2.4,
+          "fill": 0.64
+        }
+      }
+    },
+    "beatTheProBot": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4, "tilt": 90, "dir": 100 },
+          { "kind": "baton", "x": -0.08, "y": 3.82, "tilt": 90, "dir": 20 }
+        ],
+        "camera": {
+          "azimuth": 250,
+          "elevation": 34,
+          "distance": 2.4,
+          "fill": 0.66
+        }
+      }
+    },
+    "lastOneIn": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": 0, "y": 4, "yaw": 20 },
+          {
+            "kind": "kubb",
+            "x": 0.325,
+            "y": 4.089,
+            "yaw": 0,
+            "tilt": 90,
+            "dir": 17
+          },
+          {
+            "kind": "kubb",
+            "x": 0.124,
+            "y": 4.279,
+            "yaw": 30,
+            "tilt": 90,
+            "dir": 69
+          },
+          {
+            "kind": "kubb",
+            "x": -0.17,
+            "y": 4.26,
+            "yaw": 60,
+            "tilt": 90,
+            "dir": 120
+          },
+          {
+            "kind": "kubb",
+            "x": -0.336,
+            "y": 4.044,
+            "yaw": 90,
+            "tilt": 90,
+            "dir": 171
+          },
+          {
+            "kind": "kubb",
+            "x": -0.249,
+            "y": 3.796,
+            "yaw": 120,
+            "tilt": 90,
+            "dir": 223
+          },
+          {
+            "kind": "kubb",
+            "x": 0.026,
+            "y": 3.701,
+            "yaw": 150,
+            "tilt": 90,
+            "dir": 274
+          },
+          {
+            "kind": "kubb",
+            "x": 0.281,
+            "y": 3.831,
+            "yaw": 180,
+            "tilt": 90,
+            "dir": 326
+          }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 38,
+          "distance": 2.8,
+          "fill": 0.8
+        }
+      }
+    },
+    "knockout": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": -0.1, "y": 4, "yaw": 10 },
+          {
+            "kind": "kubb",
+            "x": 0.08,
+            "y": 4,
+            "yaw": 0,
+            "tilt": 52,
+            "dir": 0,
+            "lift": 0.05
+          }
+        ],
+        "camera": {
+          "azimuth": 266,
+          "elevation": 16,
+          "distance": 2,
+          "fill": 0.56
+        }
+      }
+    },
+    "notACrack": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": -0.16, "y": 4 },
+          { "kind": "kubb", "x": -0.08, "y": 4 },
+          { "kind": "kubb", "x": 0.0, "y": 4 },
+          { "kind": "kubb", "x": 0.08, "y": 4 },
+          { "kind": "kubb", "x": 0.16, "y": 4 }
+        ],
+        "camera": {
+          "azimuth": 245,
+          "elevation": 26,
+          "distance": 2.2,
+          "fill": 0.74
+        }
+      }
+    },
+    "twoAtOnce": {
+      "shot": {
+        "pieces": [
+          {
+            "kind": "kubb",
+            "x": -0.1,
+            "y": 4.04,
+            "yaw": 8,
+            "tilt": 36,
+            "dir": 150
+          },
+          {
+            "kind": "kubb",
+            "x": 0.1,
+            "y": 4.04,
+            "yaw": -8,
+            "tilt": 36,
+            "dir": 30
+          },
+          {
+            "kind": "baton",
+            "x": 0,
+            "y": 3.9,
+            "tilt": 80,
+            "dir": 0,
+            "lift": 0.06
+          }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 30,
+          "distance": 2.2,
+          "fill": 0.62
+        }
+      }
+    },
+    "allRounder": {
+      "shot": {
+        "pieces": [{ "kind": "king", "x": 0, "y": 4, "yaw": 25 }],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 20,
+          "distance": 2.2,
+          "fill": 0.62
+        }
+      }
+    },
+    "grandSlam": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4, "yaw": 25 },
+          { "kind": "baton", "x": -0.17, "y": 3.95, "tilt": 90, "dir": 60 },
+          { "kind": "baton", "x": 0.17, "y": 3.95, "tilt": 90, "dir": 120 }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 20,
+          "distance": 2.2,
+          "fill": 0.66
+        }
+      }
+    },
+    "gameNight": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": -0.17, "y": 4.17, "yaw": 0 },
+          { "kind": "kubb", "x": 0.17, "y": 4.17, "yaw": 0 },
+          { "kind": "kubb", "x": -0.17, "y": 3.83, "yaw": 0 },
+          { "kind": "kubb", "x": 0.17, "y": 3.83, "yaw": 0 }
+        ],
+        "camera": {
+          "azimuth": 270,
+          "elevation": 34,
+          "distance": 2.4,
+          "fill": 0.6
+        }
+      }
+    },
+    "bestOfFriends": {
+      "shot": {
+        "pieces": [
+          { "kind": "kubb", "x": -0.075, "y": 4, "yaw": 0, "team": "A" },
+          { "kind": "kubb", "x": 0.075, "y": 4, "yaw": 0, "team": "B" }
+        ],
+        "camera": {
+          "azimuth": 262,
+          "elevation": 20,
+          "distance": 2,
+          "fill": 0.58
+        }
+      }
+    },
+    "giantKiller": {
+      "shot": {
+        "pieces": [
+          { "kind": "king", "x": 0, "y": 4.1, "tilt": 90, "dir": 100 },
+          { "kind": "kubb", "x": 0, "y": 3.78, "yaw": 15 }
+        ],
+        "camera": {
+          "azimuth": 255,
+          "elevation": 28,
+          "distance": 2.4,
+          "fill": 0.66
+        }
+      }
+    }
+  },
+  "shifts": { "kingrace": [3.1, 0] }
+}

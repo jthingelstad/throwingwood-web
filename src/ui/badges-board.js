@@ -43,6 +43,9 @@ export const BADGE_TEXT = {
   toNext: (n, at, level) => `${n} of ${at} to ${LEVEL_NAMES[level]}`,
   more: (n, level) => `${n} more to ${LEVEL_NAMES[level]}`,
   allThree: "All three levels",
+  best: (n) => `Best ${n}`,
+  orFewer: (at, level) => `${at} or fewer to ${LEVEL_NAMES[level]}`,
+  fewer: (at, [, many]) => `${at} ${many} or fewer`,
   gotIt: "Got it",
   none: "No badges yet. Win a game to earn your first one.",
   noneTheirs: "No badges yet. Every game counts toward one.",
@@ -95,6 +98,24 @@ export function reachedOn(seconds) {
   const d = new Date(seconds > 1e11 ? seconds : seconds * 1000);
   return `${T.reached} ${d.getDate()} ${d.toLocaleString("en-GB", { month: "short" })}`;
 }
+
+// The game modes' badges (backend/api/API.md "Mode badges"), by group, as the board's
+// badges: [{ id, name, badges }]. Their list and counts are one answer, the api's alone.
+export const modeBadgeGroups = (answer) =>
+  (answer?.groups ?? [])
+    .map(({ id, name }) => ({
+      id,
+      name,
+      badges: answer.badges
+        .filter((b) => b.group === id)
+        .map((b) => ({
+          ...b,
+          steps: LEVELS,
+          count: b.best ? b.count : (b.count ?? 0),
+          level: LEVELS.indexOf(b.level) + 1,
+        })),
+    }))
+    .filter((g) => g.badges.length);
 
 export function badgesModel(list, mine) {
   const defs = Array.isArray(list?.badges) ? list.badges : [];
@@ -154,6 +175,7 @@ export function progress(b) {
     return { pct: 100, toNext: null, more: null, next: null };
   const next = steps[b.level];
   const at = b.levels?.[next];
+  if (b.best) return progressDown(b, next, at);
   if (steps.length === 1) return { pct: 0, toNext: null, more: null, next };
   const from = b.level === 0 ? 0 : (b.levels?.[steps[b.level - 1]] ?? 0);
   if (!Number.isFinite(at)) return { pct: 0, toNext: null, more: null, next };
@@ -167,6 +189,23 @@ export function progress(b) {
     next,
     toNext: T.toNext(b.count, at, next),
     more: T.more(Math.max(0, at - b.count), next),
+  };
+}
+
+// A badge for the fewest of something: its levels go down, and its count is the best yet,
+// null for none.
+function progressDown(b, next, at) {
+  const from = b.level === 0 ? null : b.levels[b.steps[b.level - 1]];
+  const pct =
+    b.count === null || from === null
+      ? 0
+      : Math.round((100 * (from - b.count)) / Math.max(1, from - at));
+  const way = T.orFewer(at, next);
+  return {
+    pct: Math.max(0, Math.min(100, pct)),
+    next,
+    toNext: b.count === null ? way : `${T.best(b.count)} · ${way}`,
+    more: null,
   };
 }
 
@@ -299,8 +338,9 @@ function detail(b, theirs = false) {
         const got = b.level > i;
         const at = b.levels?.[name];
         const from = i === 0 ? 0 : (b.levels?.[b.steps[i - 1]] ?? 0);
-        const way =
-          !theirs && !one && Number.isFinite(at)
+        const way = b.best
+          ? T.fewer(at, b.unit)
+          : !theirs && !one && Number.isFinite(at)
             ? `${Math.max(from, Math.min(b.count, at))} of ${at}`
             : T.notYet;
         return h(

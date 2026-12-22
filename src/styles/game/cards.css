@@ -373,6 +373,20 @@
   font-size: 15px;
   color: var(--muted);
 }
+/* a game mode's end screen: what it paid, and the badge levels it brought */
+.mode-paid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.mode-paid[hidden],
+.mode-paid [hidden] {
+  display: none;
+}
+.mode-paid .end-badges-head {
+  margin: 0;
+}
 .end-badges {
   display: flex;
   flex-direction: column;

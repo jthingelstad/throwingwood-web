@@ -530,6 +530,76 @@ test("Badges: the count, Next up, every badge had first; a tap opens its card", 
   host.remove();
 });
 
+test("Badges: the modes' come in under Kubb's, for who has them", async () => {
+  const host = h("div");
+  document.body.append(host);
+  const tab = openBadgesTab(host, { list, mine: MINE });
+  const kubbs = () =>
+    ["badges-summary", "badges-next", "badges-list"].map(
+      (t) => byTest(host, t).textContent,
+    );
+  const kubb = kubbs();
+  assert.equal(allByTest(host, "badges-group").length, 0);
+  const levels = { beginner: 1, club: 10, pro: 40 };
+  const one = (id, group, more) => ({
+    id,
+    group,
+    name: id,
+    words: "Do it.",
+    levels,
+    icon: `/art/modes/${id}-{level}-{size}.png`,
+    count: null,
+    level: null,
+    earned: {},
+    ...more,
+  });
+  const fewest = {
+    best: true,
+    unit: ["baton", "batons"],
+    levels: { beginner: 20, club: 14, pro: 9 },
+  };
+  tab.setModes({
+    groups: [
+      { id: "power", name: "Power Kubb", variant: "power" },
+      { id: "race", name: "King Race", variant: "speed", game: "kingrace" },
+      { id: "none", name: "Nothing in it" },
+    ],
+    badges: [
+      one("boom", "power", { count: 3, level: "beginner" }),
+      one("winner1", "power"),
+      one("wasted", "race", { ...fewest, count: 17, level: "beginner" }),
+      one("wasted2", "race", fewest),
+    ],
+  });
+  await settle();
+  const groups = allByTest(host, "badges-group");
+  assert.deepEqual(
+    groups.map((g) => g.dataset.group),
+    ["power", "race"],
+  );
+  assert.match(groups[0].textContent, /^Power Kubb1 of 2/);
+  const line = (id) =>
+    allByTest(host, "badges-item").find((i) => i.dataset.badge === id)
+      .textContent;
+  assert.match(line("boom"), /Beginner · 3 of 10$/);
+  assert.match(line("winner1"), /Not yet$/);
+  assert.match(line("wasted"), /Beginner · Best 17$/);
+  assert.match(line("wasted2"), /Not yet$/);
+  // Kubb's count, Next card and grid are what they were
+  assert.deepEqual(kubbs(), kubb);
+  const wasted = allByTest(host, "badges-item").find(
+    (i) => i.dataset.badge === "wasted",
+  );
+  wasted.querySelector("button").dispatch("click");
+  await settle();
+  assert.match(
+    byTest(host, "badge-card").textContent,
+    /Club14 batons or fewer/,
+  );
+  tab.close();
+  host.remove();
+});
+
 test("a screen takes the overlays it opened with it, never one from before", () => {
   const ui = h("div");
   document.body.append(ui);

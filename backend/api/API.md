@@ -1240,6 +1240,7 @@ when they started, newest first, 20 a page:
       "how": null,
       "actions": 41,
       "chips": null,
+      "badges": null,
       "checked": null,
       "id": null,
       "pitch": {
@@ -1269,7 +1270,8 @@ when they started, newest first, 20 a page:
 act next as its last snapshot says (PROTOCOL.md section 4e "Your turn"; null when it is
 nobody's in particular). Over, `won` and
 `how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it, and
-`chips` what it paid this account: null until it has been checked, 0 for nothing. `checked` is
+`chips` what it paid this account: null until it has been checked, 0 for nothing. `badges` the
+mode badge levels it brought (`[{ id, level }]`), null until they have been counted, a moment after its chips. `checked` is
 null until then, true when it played again the same and false when it did not. `id` is a match
 from Home's ("Games from Home"), null for a pitch's. `game` is the one of the mode's games it was, from its options,
 null for the first. A match that ended with no result (its pitch went on to another, or
@@ -1286,8 +1288,8 @@ beside the others and in no list of Kubb's engines, `REEL_ENGINES` among them) w
 engine's `modeFacts`. It answers `{ ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }`,
 each side's seat as the mode's own rules say it. Then, once and in one write per account, the
 match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` that gave them,
-and what it `paid`. The facts are kept so that a mode's badges can be counted later; none
-are counted or shown now. A match that does not play again the same gets `checked: false`,
+and what it `paid`. A race's winner takes one more fact, `margin`: the lead in ms over the next to
+finish, by the pitch's times. Then the account's mode badges are counted ("Mode badges" below). A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
 cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and a
 push sent again asks again. One played under an earlier `rev` than the engine's can never be
@@ -1376,6 +1378,34 @@ A Kubb pitch is answered the same whatever `variant` says. The account's own row
 `mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
 profiles and cards, which count those, cannot meet a mode's pitch. The export lists the
 ones it made as `modePlaces`, absent when there are none.
+
+**Mode badges.** The modes' badges are a list of their own, apart from Kubb's: never in
+`/badges.json` or an engine's list, on a card or another player's page, or in
+`account/badges`' own answer, and they pay no chips and count for nothing of Kubb's (the
+king's band, levels, ranks, streaks, seasons). The list, its words, what each badge counts
+and every level are `src/badges/mode-badges.json`; the counting is `backend/api/mode-badges.mjs`.
+
+- **`GET account/badges?variant=any`** (or one mode's id): `200 { "groups": [{ id, name,
+variant?, game? }], "badges": [{ id, group, name, words, levels, icon, count, level, earned,
+best?, unit? }], "levels" }`: the groups of the modes the account has, and `across`, which
+  every one of them gets. `icon` is a path with `{level}` and `{size}` (64, 128, 256, 512) to
+  fill in, `count` null for one not begun, `earned` when each level came (seconds). `best:
+true` is the fewest of something (`unit`, its word for one and for many): its levels go
+  down. `403 variant` for an account without the mode; without `variant` the call answers as it always has.
+- **Counted** from the `facts` on the account's `mode-game#` rows: never one refused, settled
+  as `old`, won by nobody, played against itself, or sent by a second account (it has no
+  facts). The badges across the modes also read Kubb's checked matches (`match#`), Kubb
+  being one mode of the four, and Speed's games together another. A fact an engine does not
+  give counts nothing. A count is worked out from all of them each time, never added to, so a
+  game counts once however often it is sent and a check that runs twice changes nothing. A
+  level is never taken away. "One day" is the player's own (the `chips` row's `tz`).
+- **When:** after a game's check, whose row takes the levels it brought (`badges`), and when
+  the list is read, which is when a match of Kubb's counts. Badges that cannot be
+  counted never hold up the check or its chips (an `error` line `mode badges`).
+- **Games from before the badges** have kept their facts since December 21, 2026:
+  `node tools/mode-badges-backfill.mjs` says what it would change, and `--write` does it. It
+  is safe to run again.
+- `account/export` carries them as `modeBadges`, absent when there are none.
 
 ## Badges
 
@@ -2493,9 +2523,10 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
-| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                 |
+| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                                        |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
+| `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                               |
 | `first#game#<id>`     | `paid`                                                 | `{ at }`: the recording of a game mode's match from Home that has been paid for; it names no account                                                                                                                                                                    |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |

@@ -307,7 +307,7 @@ export function createWatch({
   const countEmotes = (push) => emotes.count(push);
 
   // a game mode's matches, on their players' accounts (API.md "Modes")
-  const modeGames = createModeGames({ store, tags, now });
+  const modeGames = createModeGames({ store, tags, now, log });
 
   return {
     lobby,

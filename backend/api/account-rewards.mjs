@@ -1,4 +1,5 @@
 import { ApiError } from "./checks.mjs";
+import { createModeBadges } from "./mode-badges.mjs";
 import { createModeChips } from "./mode-chips.mjs";
 import { variantAsked } from "./social.mjs";
 
@@ -19,6 +20,7 @@ export function rewardRoutes({
   json,
 }) {
   const modeChips = createModeChips({ store, now });
+  const modeBadges = createModeBadges({ store, now });
 
   // ---------- badges (badges.mjs, API.md "Badges") ----------
 
@@ -28,8 +30,23 @@ export function rewardRoutes({
 
   async function badgesRoute(req) {
     badgesOn();
-    const { id } = await signedIn(req);
-    return json(200, await badges.mine(id));
+    const { id, acct } = await signedIn(req);
+    // the game modes' badges are a list of their own, for who has one (API.md "Mode
+    // badges"); a client that names no mode never learns of it
+    const variant = variantAsked(req, { any: true });
+    if (!variant) return json(200, await badges.mine(id));
+    const modes = acct.modes ?? [];
+    const asked = variant === "any" ? modes : modes.filter((m) => m === variant);
+    if (!asked.length)
+      throw new ApiError("variant", "Your account does not have that mode.");
+    // the matches of Kubb since, and any a check could not count; answered whatever
+    // happens to that
+    try {
+      await modeBadges.settle(id);
+    } catch (error) {
+      failed("mode badges", error);
+    }
+    return json(200, await modeBadges.mine(id, asked));
   }
 
   // GET account/chips (API.md "Chips"): the balance, today's matches paid and the
@@ -142,6 +159,7 @@ export function rewardRoutes({
   }
 
   return {
+    modeBadges,
     badgesRoute,
     chipsRoute,
     matchPaymentRoute,
