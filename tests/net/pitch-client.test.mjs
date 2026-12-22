@@ -916,3 +916,34 @@ test("pitch client: it pings on time whatever it hears, and says when it will be
   assert.deepEqual(sent.splice(0), ['{"t":"ping","every":20}', "ping"]);
   closeAll();
 });
+
+test("pitch client: the server's clock holds when the device's own is set, and after a sleep", () => {
+  let mono = 1000;
+  const c = join(makePitchCode(), "hanna", {
+    WebSocket: class {
+      readyState = 1;
+      send() {}
+      close() {}
+    },
+    mono: () => mono,
+  });
+  const stamp = (ts) => c.ws.onmessage({ data: `{"t":"pong","ts":${ts}}` });
+  const had = Date.now;
+  try {
+    stamp(500_000);
+    mono += 2000;
+    assert.equal(c.serverNow(), 502_000);
+    for (const set of [-3_600_000, 3_600_000]) {
+      Date.now = () => had() + set;
+      assert.equal(c.serverNow(), 502_000);
+      stamp(501_950); // 50 ms on its way
+      assert.equal(c.serverNow(), 502_000);
+    }
+    // asleep for a minute, this clock with it
+    stamp(562_000);
+    assert.equal(c.serverNow(), 562_000);
+  } finally {
+    Date.now = had;
+    closeAll();
+  }
+});

@@ -266,6 +266,8 @@ export class PitchClient {
     WebSocket = globalThis.WebSocket,
     tune = {},
     now = () => Date.now(),
+    // ms on a clock that is never set, for the server's (serverNow)
+    mono = () => performance.now(),
     // who this browser is on this pitch (pitchIdentity), or a key given with `member`
     identity = null,
     key = null,
@@ -295,7 +297,7 @@ export class PitchClient {
       member = identity.member;
       key = identity.key;
     }
-    Object.assign(this, { url, pitch, member, role, WebSocket, now });
+    Object.assign(this, { url, pitch, member, role, WebSocket, now, mono });
     this.identity = identity;
     this.key = key;
     this.rev = rev === REVISION_CARDS ? REVISION_CARDS : REVISION;
@@ -368,7 +370,11 @@ export class PitchClient {
       this.hiddenAt = globalThis.document?.hidden ? this.now() : null;
       if (this.hiddenAt !== null) return;
       if (this.status === "reconnecting") this.retryNow();
-      else if (this.status === "open") this.ping(true);
+      else if (this.status === "open") {
+        this.ping(true);
+        // its answer has the server's clock, which this one may have stood still for
+        this.sendRaw({ t: "ping" });
+      }
     };
   }
 
@@ -441,9 +447,12 @@ export class PitchClient {
         return;
       }
       if (m && typeof m === "object") {
-        // the server's clock, from its stamps: no stamp is later than its arrival there
+        // the server's clock, from its stamps, against one here that only runs on: no
+        // stamp is later than its arrival, so the largest gap is the nearest. The
+        // device's own clock may be set at any time, by the network or by hand. One that
+        // stood while the device slept makes the next gap larger, which is then the one.
         if (Number.isFinite(m.ts))
-          this.skew = Math.max(this.skew ?? -Infinity, m.ts - Date.now());
+          this.skew = Math.max(this.skew ?? -Infinity, m.ts - this.mono());
         this.frame(m);
       }
     };
@@ -757,7 +766,7 @@ export class PitchClient {
   // state already) or a jump (then the whole pitch is asked for).
   // The server's clock now (ms), as its stamps tell it (a race's GO, docs/MODES.md).
   serverNow() {
-    return Date.now() + (Number.isFinite(this.skew) ? this.skew : 0);
+    return Number.isFinite(this.skew) ? this.mono() + this.skew : Date.now();
   }
 
   // When the running match started on the server's clock, or null.
