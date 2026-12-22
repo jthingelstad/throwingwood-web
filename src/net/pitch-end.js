@@ -187,7 +187,12 @@ export class PitchEnd {
       lead: arrived && data ? "replay" : "again",
       again: player ? { run: () => this.rematch(true) } : null,
       extra: player
-        ? [["LOBBY", () => this.rematch(false), "winner-lobby"]]
+        ? [
+            ["LOBBY", () => this.rematch(false), "winner-lobby"],
+            ...(this.playOther()
+              ? [["SOMETHING ELSE", this.playOther(), "winner-other"]]
+              : []),
+          ]
         : [],
       home: this.home,
       note: player ? null : "The players start the next game.",

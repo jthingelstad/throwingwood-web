@@ -184,6 +184,7 @@ export function goBack(layer, ui) {
         ".end-home",
         "[data-test=settings-back]",
         "[data-test=locker-back]",
+        "[data-test=other-back]",
         "[data-test=lobby-home]",
         "[data-test=make-pitch-cancel]",
         "[data-test=replay-close]",

@@ -772,6 +772,15 @@ function MenuCard({ v, act }) {
           }
         />
       ) : null}
+      {v.otherOn ? (
+        <MenuRow
+          title={L.other}
+          line={L.otherLine}
+          go={L.otherGo}
+          onClick={act.other}
+          test="lobby-other"
+        />
+      ) : null}
       {v.cardOn ? (
         <MenuRow
           title={L.card}

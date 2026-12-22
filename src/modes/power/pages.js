@@ -61,6 +61,7 @@ export function end(ctx) {
       const order = me === "B" ? ["B", "A"] : ["A", "B"];
       const most = T?.A && T?.B ? Math.max(1, T.A.earned, T.B.earned) : 0;
       const { again, home, games } = ctx.actions ?? {};
+      const other = ctx.actions?.other?.();
       const page = h(
         "div.pw-page.pw-end",
         { role: "dialog", "aria-label": title, "data-test": "power-end" },
@@ -86,6 +87,11 @@ export function end(ctx) {
                 h("span", words),
               ),
             )
+          : null,
+        other
+          ? button("Play something else", other, "quiet", {
+              "data-test": "end-other",
+            })
           : null,
         h(
           "footer",

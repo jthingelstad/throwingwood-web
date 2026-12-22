@@ -9,11 +9,19 @@ import { PitchClient } from "../../src/net/pitch-client.js";
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };
   assert.equal(
-    pitchHref("k7m2qx4p", "two", here),
+    pitchHref("k7m2qx4p", "two", { here, moved: true }),
     "/p/k7m2qx4p?variant=two&nohowto=1",
   );
-  assert.equal(pitchHref("k7m2qx4p", null, here), "/p/k7m2qx4p?nohowto=1");
-  assert.equal(pitchHref("k7m2qx4p", null, { search: "" }), "/p/k7m2qx4p");
+  assert.equal(pitchHref("k7m2qx4p", null, { here }), "/p/k7m2qx4p?nohowto=1");
+  assert.equal(
+    pitchHref("k7m2qx4p", null, { here: { search: "" } }),
+    "/p/k7m2qx4p",
+  );
+  // everyone moved to a Kubb pitch: it is made already
+  assert.equal(
+    pitchHref("k7m2qx4p", null, { here: { search: "" }, moved: true }),
+    "/p/k7m2qx4p?moved=1",
+  );
 });
 
 const doc = (A, B, more) => ({ variant: "one", teams: { A, B }, ...more });

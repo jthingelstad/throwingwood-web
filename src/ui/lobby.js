@@ -195,6 +195,10 @@ export class Lobby {
           this.sheet(s);
         }
       },
+      other: () => {
+        close();
+        hk.other?.()?.();
+      },
       start: () => hk.start?.(),
       ready: (on) => hk.ready?.(on),
       newName: () => this.shuffle(),
@@ -524,6 +528,7 @@ export class Lobby {
     this.base = {
       you: st.you,
       isHost,
+      otherOn: open && !!this.hooks.other?.(),
       open,
       mySide,
       status: st.status,

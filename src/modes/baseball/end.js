@@ -37,6 +37,7 @@ export function end(ctx) {
       const name = (X) => ctx.side(X).name;
       const said = finish(need, view, name, ctx.mySide());
       const { again, home, games } = ctx.actions ?? {};
+      const other = ctx.actions?.other?.();
       const page = h(
         "div.bb-page",
         { role: "dialog", "aria-label": said.title, "data-test": "final" },
@@ -53,6 +54,11 @@ export function end(ctx) {
             "p.bb-key",
             "A preview mode earns no chips or badges and stays out of your Kubb stats.",
           ),
+          other
+            ? button("Play something else", other, "quiet", {
+                "data-test": "end-other",
+              })
+            : null,
         ),
         h(
           "footer",

@@ -19,6 +19,7 @@ export const LOBBY_WORDS = {
   you: (name) => `${name} (you)`,
   share: "SHARE THE LINK",
   start: "START THE GAME",
+  other: "PLAY SOMETHING ELSE",
   games: "GAMES",
   home: "HOME",
   reconnecting: "Connecting again…",
@@ -26,9 +27,10 @@ export const LOBBY_WORDS = {
 const T = LOBBY_WORDS;
 
 export class ModeLobby {
-  // hooks: { share(), start(), games(), home() }
+  // hooks: { share(), start(), other() -> function or null, games(), home() }
   constructor(cards, mod, hooks) {
     this.cards = cards;
+    this.hooks = hooks;
     this.closeFn = null;
     this.noteText = "";
     this.title = h("h2.display");
@@ -47,6 +49,10 @@ export class ModeLobby {
       "data-test": "mode-start",
       hidden: true,
     });
+    this.otherBtn = button(T.other, () => hooks.other?.()?.(), "quiet", {
+      "data-test": "mode-other-open",
+      hidden: true,
+    });
     this.el = h(
       "div.card.notice-card.mode-lobby",
       { "data-test": "mode-lobby" },
@@ -60,6 +66,7 @@ export class ModeLobby {
         this.shareBtn,
         this.startBtn,
         button(T.games, hooks.games),
+        this.otherBtn,
         button(T.home, hooks.home, "quiet"),
       ),
     );
@@ -105,6 +112,7 @@ export class ModeLobby {
     this.line.textContent = status === "reconnecting" ? T.reconnecting : say[1];
     this.shareBtn.hidden = full || !mine;
     this.startBtn.hidden = !(full && stuck && host === you);
+    this.otherBtn.hidden = full || !this.hooks.other?.();
     clear(this.places);
     for (const id of ids)
       this.places.append(
