@@ -13,10 +13,6 @@ const no = (why, step) => ({ ok: false, why, step });
 // (backend/api/sections.mjs AT_ONCE), so a dear one holds up less.
 export const MAX_SECTIONS = 32;
 
-// How many baseline kubbs behind a winner has to have been for a comeback: the engine's own
-// number (session/badgefacts.lua BEHIND), which tests/reel/sections.test.mjs holds this to.
-export const COMEBACK = 3;
-
 // The game's positions as they came ([[i, snapshot], ...], `i` the actions before it), or
 // null when they are not positions of this log: whole numbers inside it, each after the last.
 export function positionsOf(list, actions) {
@@ -152,6 +148,8 @@ export function joinSections(outs) {
   if (outs.some((o) => o.engine !== engine)) return no("engine", "engine");
   if (mode) return { ok: true, engine, mode };
   if (!facts) return { ok: true, engine };
+  // what the engine said of every position, over the whole game: the furthest behind, and
+  // each turn's tight drills once. The facts, and what is a comeback, are the engine's
   const behind = {};
   const turns = new Map();
   for (const { watched } of outs) {
@@ -167,7 +165,7 @@ export function joinSections(outs) {
     return {
       ...seat,
       behind: far,
-      comeback: seat.result === "won" && far >= COMEBACK,
+      comeback: seat.result === "won" && far >= outs[0].watched.comebackFrom,
       tightDrills: tight,
     };
   });
