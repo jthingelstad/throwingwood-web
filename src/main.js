@@ -366,6 +366,9 @@ const modeGamesUrl = () =>
 // modes' engine, which no Kubb page ever loads or names.
 const variant = pitchCode() && !watching ? params.get("variant") : null;
 const modeMinor = majorMinor(config.modeEngine?.version);
+// The modes an account is offered here: its own, of those this build plays.
+const modesHere = (account) =>
+  modesFor(account).filter((id) => config.modeEngine?.modes?.includes(id));
 const engines = makeRegistry({
   engines: variant
     ? modeMinor
@@ -970,7 +973,7 @@ async function bootHome() {
   }
   async function loadModes() {
     const whose = account?.id ?? null;
-    const ids = modesFor(account);
+    const ids = modesHere(account);
     const key = `${whose}:${ids.join()}`;
     if (key === modesKey) return;
     modesKey = key;
@@ -1294,12 +1297,7 @@ async function openMode(code) {
 // game modes: the ones this build plays, and Kubb. Following a host to another pitch is
 // any page's.
 const others = {
-  ids: () =>
-    apiUrl()
-      ? modesFor({ modes: profileModes() }).filter((id) =>
-          config.modeEngine?.modes?.includes(id),
-        )
-      : [],
+  ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
   on: () => others.ids().length > 0,
   go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
   async open(pitch) {

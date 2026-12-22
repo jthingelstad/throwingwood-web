@@ -12,6 +12,10 @@ A mode is in preview: it shows only to an account whose `modes` lists it (`modes
 code is a file of its own fetched when it is opened (`loadMode`), and everybody else's game
 is unchanged.
 
+A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.js`): the
+deploy build leaves it out of the page's list even when the vendored engine plays it, and a
+link to it says it is not on the site yet. Local builds open it.
+
 ## The module
 
 `src/modes/<id>/index.js` has one default export. All but `id` and `name` are optional.

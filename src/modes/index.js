@@ -9,6 +9,12 @@ const MODES = {
   speed: () => import("./speed/index.js"),
 };
 
+// Modes this page carries that the site does not open yet, whatever its engine plays: the
+// deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so
+// nobody is offered one and a link to one says it is not on the site yet. A local build
+// opens them. Opening a mode is taking its id out of here.
+export const NOT_OPEN = ["speed"];
+
 const loaded = new Map();
 
 // Whether this page carries mode `id`.
