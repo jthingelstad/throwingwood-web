@@ -118,7 +118,7 @@ test("the end: the last one in wins, and your place", () => {
   ]);
 });
 
-const engine = (games, bots = 6) => ({
+const engine = (games, bots = 7) => ({
   call(name, a) {
     if (name === "modes")
       return { modes: [{ id: "speed", rev: 1, games }, { id: "power" }] };
@@ -148,8 +148,9 @@ test("the second game's lanes: you, then seven computers at the level picked", (
   assert.deepEqual(p[0], { name: "Ada Birch" });
   assert.deepEqual(p[1], { name: "Club Bot", level: "club", cpu: true });
   assert.equal(p[6].name, "Club Bot 6");
-  // past the engine's numbers
+  // the engine's seventh name (4.0.8): no name of the page's own
   assert.equal(p[7].name, "Club Bot 7");
+  assert.throws(() => manyPlayers(engine([], 6), { name: "A", level: "club" }));
   assert.ok(p.slice(1).every((x) => x.cpu && x.level === "club"));
 
   const o = soloMatch({

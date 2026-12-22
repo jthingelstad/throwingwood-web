@@ -124,20 +124,13 @@ export function gamesOf(engine, mod) {
 export const MANY_LANES = 8;
 export function manyPlayers(engine, { name, level }) {
   const out = [{ name }];
-  for (let n = 1; n < MANY_LANES; n++) {
-    let bot = null;
-    try {
-      bot = engine.call("names.botName", { level, n })?.name;
-    } catch {
-      // (past the engine's numbers)
-    }
-    // (past the engine's numbers, the first's name numbered on: "Beginner Bot 7")
+  // the engine's names only (to seven a level, engine 4.0.8): the check refuses any other
+  for (let n = 1; n < MANY_LANES; n++)
     out.push({
-      name: bot ?? `${out[1]?.name ?? "Bot"} ${n}`,
+      name: engine.call("names.botName", { level, n }).name,
       level,
       cpu: true,
     });
-  }
   return out;
 }
 
