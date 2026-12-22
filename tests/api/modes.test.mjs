@@ -1032,10 +1032,6 @@ both(
     await refused(a, homeGame({ cpu: undefined }), 400, "bad-message");
     await refused(a, homeGame({ cpu: ["A", "B"] }), 400, "bad-message");
     await refused(a, { ...homeGame(), mode: "watch" }, 400, "bad-message");
-    // a race's times are its device's own: not taken yet
-    const race = homeGame({ variant: "speed" });
-    race.start = JSON.stringify({ ...JSON.parse(race.start), race: {} });
-    await refused(a, race, 400, "bad-message");
     assert.equal(s.records.size, 0);
     const had = (await chipsOf(s, a)).balance;
 
@@ -1060,6 +1056,58 @@ both(
     assert.deepEqual(await s.checkDevices(), ["ok"]);
     const two = (await listHome(s, a)).find((x) => x.checked);
     assert.deepEqual([two.won, two.how], [false, "king"]);
+  },
+  () => checking(),
+);
+
+both(
+  "races from Home and from a pitch are paid out of one day",
+  async (s) => {
+    const { a, code, seats } = await two(s);
+    await grantModes(s.store, a.id, ["speed"], { now: s.now });
+    const race = (seed) => {
+      const g = homeGame({
+        seed,
+        variant: "speed",
+        game: "kingrace",
+        over: null,
+      });
+      g.start = JSON.stringify({ ...JSON.parse(g.start), race: {} });
+      return g;
+    };
+    reel.facts = {
+      result: "won",
+      how: "king",
+      resigned: false,
+      ownClock: true,
+    };
+    const of = MODE_CHIPS.speed.perDay;
+    for (let i = 0; i < of - 1; i++) await sendHome(s, a, race(i + 1));
+    assert.deepEqual(new Set(await s.checkDevices()), new Set(["ok"]));
+    const day = async () => (await chipsOf(s, a, "variant=speed")).today;
+    assert.equal((await day()).paid, of - 1);
+    // the last of the day on a pitch, and the next from Home is not paid
+    const { ownClock, ...onPitch } = reel.facts;
+    reel.facts = onPitch;
+    const meta = { ...META, setup: { ...META.setup, variant: "speed" } };
+    const m = match(s, code, seats, { variant: "speed", meta });
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    assert.deepEqual(await s.verify(), ["ok"]);
+    assert.equal((await day()).paid, of);
+    reel.facts = { ...onPitch, ownClock };
+    const last = await sendHome(s, a, race(of + 1));
+    assert.deepEqual(await s.checkDevices(), ["ok"]);
+    const games = await listHome(s, a, "speed");
+    const row = games.find((x) => x.id === last.json.id);
+    assert.deepEqual([row.checked, row.chips, row.game], [true, 0, "kingrace"]);
+    // whose clock a time came from is kept with it
+    const rows = (await s.store.query(`acct#${a.id}`)).filter((r) =>
+      r.sk.startsWith("mode-game#speed#"),
+    );
+    for (const r of rows)
+      assert.equal(r.facts.ownClock, r.home ? true : undefined);
   },
   () => checking(),
 );

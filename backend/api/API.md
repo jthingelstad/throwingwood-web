@@ -1317,7 +1317,7 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
 
 - **Refused for good:** `403 variant` signed out or for an account without the mode,
   `409 account-changed`, `400 bad-message` for anything but one side of people against one the
-  computer plays (and for a race, whose times are its device's own), and `400 too-big`.
+  computer plays, and `400 too-big`.
   `429 too-many`, `500 failed` and `503 unavailable` may be sent again.
 - **Once.** `id` is the match's own, from its engine, start and actions, so the same match sent
   again, with or without `final`, answers the same `id` and is not kept or paid again. While
@@ -1329,9 +1329,14 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
 - **The check.** The push function's `deviceCheck` job plays it again from its start and its
   actions alone (`{ verify, home: true }` to the reel function): the names, every throw the
   computer made and the bounds of every throw a person made are held, a match that is not over
-  is refused, and so is one in which the computer resigned, which it never does. Then it is paid as a pitch's match is,
+  is refused, and only a person may resign. Then it is paid as a pitch's match is,
   by the mode's own entry and day. Refused, it is `checked: false`, pays nothing and has no
   winner. Its `final` is never paid from.
+- **A race** is checked and paid the same way, by its mode's own entry and the one day its
+  races on a pitch count in. Its times have only the device's own clock behind them, where a
+  pitch's are held to the server's stamps, so each seat's kept `facts` carry `ownClock: true`:
+  a time from such a race never counts for a record, a best-time badge or anything another
+  player sees. A pitch's race has no `ownClock`.
 
 Nothing of Kubb's is written for one: no badges, tag, log row, friend or `product` line.
 

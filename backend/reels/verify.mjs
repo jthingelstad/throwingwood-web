@@ -194,7 +194,8 @@ const botPlays = (seats, side) =>
 // `home`: a match against the computer kept by the device it was played on
 // (backend/api/API.md "Modes", "Games from Home"). Its last snapshot is not asked for: the
 // result is what the engine makes of the start and the actions, held to the same rules. A
-// race from one device has no stamps but the device's own, so it gets no verdict.
+// race's times have only the device's own clock behind them, and its facts say so
+// (`ownClock`): it is paid, and its times count for nothing anybody else sees.
 async function verifyMode(r, own, { id, rev }, { started, home }) {
   let e = null;
   try {
@@ -216,7 +217,10 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
     if (home) {
       if (e.call("checkStart", { start: r.start })?.ok !== true)
         return no("does-not-replay", "start");
-      if (JSON.parse(r.start).race) return no("engine", "stamps");
+      const race = Boolean(JSON.parse(r.start).race);
+      // the device plays every lane, so none is ever waited for and no race is closed
+      if (race && r.log.some((x) => x?.a?.act === "close"))
+        return no("does-not-replay", "close");
       const out = e.call("modeFacts", {
         start: r.start,
         log,
@@ -225,10 +229,11 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
         checkThrows: true,
       });
       if (out?.ok !== true) return no("does-not-replay", "home");
-      // the engine takes a resignation for either side, and the computer never makes one
+      // who may resign: a person
       const seats = Object.entries(out.seats);
       if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
         return no("does-not-replay", "computer");
+      if (race) for (const [, seat] of seats) seat.ownClock = true;
       return facts(out);
     }
     const out = e.call("modeFacts", {
