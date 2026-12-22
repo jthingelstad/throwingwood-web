@@ -24,6 +24,8 @@
 --   checkThrows = true  each person's throw is held to what the dial could give
 --                       (session/check); one that is not marks `outOfBounds`, with
 --                       `outOfBoundsAt` and `outOfBoundsWhy`
+--   oneDevice = true    (4.0.14) one device played every seat and kept the log, so a race's
+--                       throws are held to what that device knew (docs/notes/races.md)
 --   document = true     build the pitch document as it goes (r:document; or { ids, host });
 --                       also keeps the hash after each action (r.hashes)
 --   names = "check"     refuse a replay whose names session/namecheck does not allow
@@ -99,6 +101,7 @@ function replay.new(d, forwardOnly)
 	r.forwardOnly = forwardOnly == true
 	r.marks = {}
 	r.checkCpu, r.checkThrows = d.checkCpu == true, d.checkThrows == true
+	r.oneDevice = d.oneDevice == true
 	r.keepDoc = d.document == true or type(d.document) == "table"
 	r.forged, r.outOfBounds = false, false
 	r.cpuChecked, r.throwsChecked = 0, 0
@@ -164,7 +167,7 @@ function Replay:checkAction(a, at)
 	-- (4.0.3) a race checks its own lanes' actions (docs/notes/races.md)
 	if s.raceCheck then
 		if not (self.checkCpu or self.checkThrows) then return end
-		local r = s:raceCheck(a, true) -- (4.0.8) the end's check
+		local r = s:raceCheck(a, true, self.oneDevice) -- (4.0.8) the end's check
 		if r.computer then self.cpuChecked = self.cpuChecked + 1 else self.throwsChecked = self.throwsChecked + 1 end
 		if not r.ok and r.computer and self.checkCpu and not self.forged then
 			self.forged, self.forgedAt, self.forgedWhy = true, at, r.why

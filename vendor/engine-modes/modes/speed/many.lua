@@ -62,6 +62,10 @@ local RULES = {
 	-- whose sender's throw is earlier in the log (a news line slower than this is too slow to
 	-- play on; the late limit for a throw's stamp is the same 20 s)
 	lag = 20000,
+	-- (4.0.14) and where one device played every lane, how far its log may be out of the order
+	-- of the throws' times: a frame plays a stalled page's throws in order, and a computer's
+	-- waits at most race.AHEAD.hold for its world
+	settle = 5000,
 	TARGET_PURPOSE = 9,    -- mix(seed, 9, lane * 4096 + batons): the rival drawn
 	SPOT_PURPOSE = 10,     -- mix(seed, 10, lane * 4096 + the kubb's number): where it lands
 }
@@ -178,15 +182,15 @@ function MANY.recProblem(rs, L, rec, isLane)
 	return nil
 end
 
--- The race fields of lane L's throw a (a.t set): the rival and the kubbs it has seen land.
-function MANY.stamp(r, L, a)
+-- The rival the seed gives lane L's next throw, among the lanes in. `also`: a lane counted as
+-- in though it is out (checkProblem). nil when no rival is in.
+local function rivalOf(r, L, also)
 	local rs = r.race
 	local rec = rs.rec[L]
-	a.got = max(rec.got, dueTo(r, L, a.t))
 	local rng = autothrow.rng(tw.web.session.mix(r.seed, RULES.TARGET_PURPOSE, indexOf(r, L) * 4096 + rec.batons))
 	local live, people = {}, {}
 	for _, K in ipairs(rs.lanes) do
-		if K ~= L and not isDone(rs.rec[K]) then
+		if K ~= L and (K == also or not isDone(rs.rec[K])) then
 			live[#live + 1] = K
 			if not r:laneCpu(K) then people[#people + 1] = K end
 		end
@@ -194,7 +198,13 @@ function MANY.stamp(r, L, a)
 	local u, v = rng.next(), rng.next()
 	local from = live
 	if not r:laneCpu(L) and #people > 0 and u < RULES.preferPeople then from = people end
-	a.to = #from > 0 and from[floor(v * #from) + 1] or nil
+	return #from > 0 and from[floor(v * #from) + 1] or nil
+end
+
+-- The race fields of lane L's throw a (a.t set): the rival and the kubbs it has seen land.
+function MANY.stamp(r, L, a)
+	a.got = max(r.race.rec[L].got, dueTo(r, L, a.t))
+	a.to = rivalOf(r, L)
 end
 
 function MANY.actProblem(r, L, a)
@@ -480,12 +490,32 @@ end
 -- honest `got` always passes, in the log's order; an invented one does not.
 -- (4.0.8) At the end (`ending`: a replay, never a live peer) it is also no less than every
 -- kubb due RULES.lag before the throw: a sender who claims not to have heard of them.
-function MANY.checkProblem(r, L, a, ending)
+-- (4.0.14) `oneDevice`: one device played every lane, so nothing was news to it. Then:
+--   - the throws are in the order of their times, to RULES.settle;
+--   - a person's `got` counts every kubb due RULES.settle before the throw;
+--   - a computer's rival is the one the seed gives. A person's throw is in the log from its
+--     release, and the race has it only when its world is worked out: a computer that threw
+--     meanwhile still saw that person in, so a person just out may be counted as in.
+function MANY.checkProblem(r, L, a, ending, oneDevice)
 	local got = int(a.got)
 	if got and got > dueTo(r, L, a.t) then return "got: more kubbs than were sent to the lane" end
 	local t = int(a.t)
-	if ending and got and t and got < dueTo(r, L, t - RULES.lag) then
-		return "got: kubbs due " .. (RULES.lag // 1000) .. " s before the throw not counted"
+	if not (ending and got and t) then return nil end
+	local lag = oneDevice and not r:laneCpu(L) and RULES.settle or RULES.lag
+	if got < dueTo(r, L, t - lag) then
+		return "got: kubbs due " .. (lag // 1000) .. " s before the throw not counted"
+	end
+	if not oneDevice then return nil end
+	local rs = r.race
+	for _, K in ipairs(rs.lanes) do
+		-- (a lane that only marked the limit, or left, is as far as its last throw's result)
+		if min(rs.rec[K].clock, rs.rec[K].known) > t + RULES.settle then return "t: long before what the log has already" end
+	end
+	if r:laneCpu(L) and a.to ~= rivalOf(r, L) then
+		for _, K in ipairs(rs.lanes) do
+			if not r:laneCpu(K) and rs.rec[K].out and a.to == rivalOf(r, L, K) then return nil end
+		end
+		return "to: not the rival the seed gives"
 	end
 	return nil
 end
