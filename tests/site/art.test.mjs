@@ -5,7 +5,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { createCanvas } from "@napi-rs/canvas";
 import {
   ART_DIR,
   DATA,
@@ -15,6 +17,13 @@ import {
 } from "../../tools/render-art.mjs";
 import { servedList, stepsOf } from "../../src/badges/served.js";
 import { badgesOver } from "../../tools/badges-list.mjs";
+import {
+  PICTURE,
+  pictureOf,
+  readPictures,
+  strayPictures,
+} from "../../tools/art-pictures.mjs";
+import { drawModePicture, modePictures } from "../../tools/render-mode-art.mjs";
 import MODE_BADGES from "../../src/badges/mode-badges.json" with { type: "json" };
 
 const manifest = JSON.parse(
@@ -141,4 +150,51 @@ test("every level of every mode badge has its coin", () => {
         S,
         S,
       ]);
+});
+
+test("a picture made for a badge takes the drawn one's place, under the same ring", async (t) => {
+  const E = await openEngine();
+  const levels = Object.fromEntries([
+    ...servedList(E.badges, badgesOver()).badges.map((b) => [b.id, stepsOf(b)]),
+    ...MODE_BADGES.badges.map((b) => [b.id, Object.keys(b.levels)]),
+  ]);
+  assert.deepEqual(
+    strayPictures([...(await readPictures()).keys()], levels),
+    [],
+    "tools/art/pictures/ names a badge or a level there is not",
+  );
+  assert.deepEqual(
+    strayPictures(["double", "double-pro", "double-one", "trebel"], levels),
+    ["double-one", "trebel"],
+  );
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tw-pictures-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const make = (name, color, px = PICTURE.px) => {
+    const cv = createCanvas(px, px);
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, px, px);
+    fs.writeFileSync(path.join(dir, name), cv.toBuffer("image/png"));
+  };
+  make("boom.png", "#0000ff");
+  make("boom-pro.png", "#00ff00");
+  const made = await readPictures(dir);
+  assert.equal(pictureOf(made, "double", "pro"), null);
+  const pixels = async (level) => {
+    const pic = modePictures(undefined, undefined, made).find(
+      (p) => p.id === `boom-${level}`,
+    );
+    const ctx = createCanvas(128, 128).getContext("2d");
+    await drawModePicture(ctx, 128, pic, E, new Map());
+    const at = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 4);
+    return { middle: at(64, 64), corner: at(1, 1), ring: at(64, 4) };
+  };
+  const [club, pro] = [await pixels("club"), await pixels("pro")];
+  assert.deepEqual([club.middle, club.corner[3]], [[0, 0, 255, 255], 0]);
+  assert.deepEqual(pro.middle, [0, 255, 0, 255]);
+  assert.notDeepEqual(club.ring, pro.ring);
+
+  make("boom.png", "#0000ff", 512);
+  await assert.rejects(readPictures(dir), /512 x 512 px, not 1024 x 1024/);
 });

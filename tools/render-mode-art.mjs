@@ -20,6 +20,7 @@ import { PowerFx } from "../src/modes/power/fx.js";
 import { makeSpeedway } from "../src/modes/speed/speedway.js";
 import { Stage } from "../src/render/scenes.js";
 import { setSpriteMaker } from "../src/render/glow.js";
+import { pictureOf, readPictures } from "./art-pictures.mjs";
 import {
   ART_DIR,
   SIZES,
@@ -70,6 +71,7 @@ const fxOf = (spec) => {
 export function modePictures(
   data = read("tools/art/mode-art.json"),
   list = read("src/badges/mode-badges.json"),
+  made = new Map(),
 ) {
   const have = Object.keys(data.badges).sort().join();
   if (
@@ -92,6 +94,7 @@ export function modePictures(
         level,
         shot: spec[level] ?? spec.shot,
         fx: spec.fx ?? null,
+        picture: pictureOf(made, b.id, level),
         shifts: data.shifts,
         ring: data.rings[level],
         rim: data.rims[b.group],
@@ -187,7 +190,8 @@ export async function drawModePicture(ctx, S, pic, E, cache) {
       new Map([[key, stage]]),
     );
   };
-  if (pic.group !== "across") await draw(pic.group);
+  if (pic.picture) await drawPicture(ctx, S, pic, E, cache, new Map());
+  else if (pic.group !== "across") await draw(pic.group);
   else
     for (const [i, place] of QUARTERS.entries()) {
       const a = -Math.PI + (i * TAU) / 4;
@@ -216,6 +220,9 @@ async function hashOf(pic, E, cache) {
   return sha256(rec.log.join("\n"));
 }
 
+const allPictures = async () =>
+  modePictures(undefined, undefined, await readPictures());
+
 export const modeFile = (pic, size) => `${pic.id}-${size}.png`;
 
 export async function renderModes() {
@@ -225,7 +232,7 @@ export async function renderModes() {
   const manifest = { engine: E.version, sizes: SIZES, badges: [] };
   fs.rmSync(MODE_ART_DIR, { recursive: true, force: true });
   fs.mkdirSync(MODE_ART_DIR, { recursive: true });
-  for (const pic of modePictures()) {
+  for (const pic of await allPictures()) {
     const files = {};
     for (const S of SIZES) {
       const cv = createCanvas(S, S);
@@ -256,7 +263,7 @@ export async function checkModeArt() {
   const problems = [];
   const left = new Map(manifest.badges.map((b) => [b.id, b]));
   const files = new Set(["manifest.json"]);
-  for (const pic of modePictures()) {
+  for (const pic of await allPictures()) {
     const had = left.get(pic.id);
     left.delete(pic.id);
     if (!had) {
@@ -309,7 +316,7 @@ export async function sheet(file, groups, { title, note }) {
   const E = await openEngine();
   const cache = new Map();
   sprites();
-  const pics = new Map(modePictures().map((p) => [p.id, p]));
+  const pics = new Map((await allPictures()).map((p) => [p.id, p]));
   const S = 150,
     gap = 16,
     pad = 48,
