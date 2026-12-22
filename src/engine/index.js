@@ -399,6 +399,8 @@ export class Engine {
     const a = {};
     if (opts.at) a.at = opts.at;
     if (opts.recordings) a.recordings = true;
+    // a race's computers played to `now`, ms since GO (engine 4.0.8, computersOnly)
+    if (Number.isFinite(opts.now)) a.now = opts.now;
     return this.sliced("cpuPlay", a, done);
   }
   showAt(t) {
