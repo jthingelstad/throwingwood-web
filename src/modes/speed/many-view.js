@@ -75,12 +75,89 @@ export const waitingFrom = (lane) =>
     Array.from({ length: w.n }, () => w.from),
   );
 
-// Whether what lands with a lane's next baton is more than its field has room for (`t`, ms
-// since GO: nobody is cracked before the grace is over).
-export function crackComing(view, lane, t = Infinity) {
-  if (!isIn(lane) || t < (view.many?.graceUntil ?? 0)) return false;
+// The kubbs sent to a lane at `t` (ms since GO): { due, air }. Those due land after its next
+// baton, and a hit of its own blocks them; those still in the air it can do nothing about.
+export function sentTo(lane, t = Infinity) {
+  let due = 0;
+  let air = 0;
+  if (isIn(lane))
+    for (const w of lane.waiting ?? [])
+      if (w.at > t) air += w.n;
+      else due += w.n;
+  return { due, air };
+}
+
+// What a lane's next baton brings if it blocks none of them: { lands, crack, wait, air }.
+// `lands` stand in the field, `crack`: one more than it holds, `wait` are due and land with a
+// later baton. (Nobody is cracked before the grace is over: a full field takes no more.)
+export function nextBaton(view, lane, t = Infinity) {
+  const { due, air } = sentTo(lane, t);
+  const n = Math.min(due, view.many?.landMax ?? 2);
   const f = fieldOf(view, lane);
-  return f.n + Math.min(lane.incoming ?? 0, view.many?.landMax ?? 2) > f.max;
+  const room = Math.max(0, f.max - f.n);
+  const crack = n > room && t >= (view.many?.graceUntil ?? 0);
+  return { lands: crack ? n : Math.min(n, room), crack, wait: due - n, air };
+}
+
+// Whether what lands with a lane's next baton is more than its field has room for.
+export const crackComing = (view, lane, t = Infinity) =>
+  nextBaton(view, lane, t).crack;
+
+// Your next baton in words, beside your field: the line, and a small one for the rest of
+// what was sent. "" for the line: nothing is on its way.
+export function comingWords(view, lane, t = Infinity) {
+  const { lands, crack, wait, air } = nextBaton(view, lane, t);
+  const more = [
+    ...(wait ? [`${wait} wait`] : []),
+    ...(air ? [`${air} in air`] : []),
+  ].join(", ");
+  if (crack) return { line: "Next throw: crack", more };
+  if (lands)
+    return { line: `Next throw: ${lands} land${lands > 1 ? "" : "s"}`, more };
+  return { line: air ? `${air} in the air` : "", more: "" };
+}
+
+// What became of the kubbs sent to lane `me` with the baton it threw between two views, or
+// null: `blocked` by what it knocked down, then in the order they came down `stood` (the
+// lanes that sent those that stood before a crack), `cracked` (how many cracks) and `by` (who
+// sent the kubb that did it). `kept`: the field's kubbs the baton left standing. Read from
+// the two views, since the engine's events are the last action's alone.
+export function landing(was, view, me = view?.lane ?? "A") {
+  const a = was?.lanes?.[me];
+  const b = view?.lanes?.[me];
+  if (!was?.many || !view?.many || !a || !b) return null;
+  if (b.batons !== a.batons + 1 || b.out === "early") return null;
+  const { max } = fieldOf(view, b);
+  const cleared = (b.clears ?? 0) > (a.clears ?? 0);
+  const hit = new Set(b.last?.field ?? []);
+  const kept = cleared ? [] : (a.field ?? []).filter((k) => !hit.has(k.id));
+  const from = Math.max(0, (a.cracks ?? 0) - (cleared ? 1 : 0));
+  const cracked = Math.max(0, (b.cracks ?? 0) - from);
+  const now = b.field?.length ?? 0;
+  // (the last crack of all sweeps nothing: the field stands as it was)
+  const swept = b.out ? cracked - 1 : cracked;
+  const landed = swept * max + cracked + now - kept.length;
+  // everything sent to it, in the order it comes: what was taken before, and now
+  const list = (view.many.attacks ?? [])
+    .filter((x) => x.to === me)
+    .flatMap((x) => Array.from({ length: x.n }, () => x.from));
+  const before = (was.many.attacks ?? [])
+    .filter((x) => x.to === me)
+    .reduce((n, x) => n + x.n, 0);
+  const first = before - (a.incoming ?? 0);
+  const took = b.out ? null : list.length - (b.incoming ?? 0) - first;
+  const downed = cleared || (b.last?.took ?? 0) > 0;
+  const blocked = took != null && downed ? Math.max(0, took - landed) : 0;
+  const own = list.slice(first + blocked);
+  const room = max - kept.length;
+  return {
+    blocked,
+    landed,
+    cracked,
+    kept,
+    stood: own.slice(0, cracked ? room : landed),
+    by: cracked ? (b.by ?? own[room] ?? null) : null,
+  };
 }
 
 // A lane's place now, 1 the best; lanes level share it (the engine's, in or out).
@@ -142,17 +219,6 @@ export function besides(view, me = view?.lane ?? "A", was = []) {
   return pair.map((L, i) => L ?? was[i] ?? null);
 }
 
-// The next of the kubbs flying at lane L: { n, at, from } of the soonest attack still in the
-// air, or null. `now` is the race clock.
-export function nextLanding(view, L, now) {
-  let best = null;
-  for (const a of view?.many?.attacks ?? []) {
-    if (a.to !== L || a.at <= now) continue;
-    if (!best || a.at < best.at) best = { n: a.n, at: a.at, from: a.from };
-  }
-  return best;
-}
-
 // The last lane your kubbs went to, or null.
 export function lastHit(view, L) {
   const list = (view?.many?.attacks ?? []).filter((a) => a.from === L);
@@ -179,16 +245,21 @@ export function lastFrom(view, L) {
 export const multiWord = (n) =>
   n === 2 ? "Double!" : n === 3 ? "Triple!" : `${n} with one baton!`;
 
+const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const FIELD_FIRST = "Field kubbs first";
 
 // What happened between two views, as short callouts: [{ text, kind, rank }], what matters
-// most first. rank 3: yours to know at once; 2: worth a line; 1: only when nothing else is.
+// most first. rank 3 and up: yours to know at once; 2: worth a line; 1: only when nothing else is.
 export function callouts(was, view, me = view?.lane ?? "A") {
   if (!was?.many || !view?.many) return [];
   const out = [];
   const add = (rank, kind, text) => out.push({ rank, kind, text });
   const who = (L) => shortName(view.lanes[L], L);
   const of = view.many.cracksOut ?? 3;
+  const land = landing(was, view, me);
+  const last = view.lanes[me]?.last;
+  const took = last?.took ?? 0;
+  const multi = took >= 2 && last.t !== was.lanes?.[me]?.last?.t;
   for (const L of lanesIn(view)) {
     const a = was.lanes?.[L] ?? {};
     const b = view.lanes[L];
@@ -196,18 +267,32 @@ export function callouts(was, view, me = view?.lane ?? "A") {
     const by = cracked || (b.out && !a.out) ? lastFrom(view, L) : null;
     if (L === me) {
       if (b.out && !a.out) continue; // (the end says it)
-      if (cracked)
+      // one line for all your baton did, in the order it happened: a clear, or how many it
+      // took; what that blocked; then a crack, and why
+      const clear = (b.clears ?? 0) > (a.clears ?? 0);
+      const did = [
+        ...(clear ? ["Cleared"] : []),
+        ...(clear && a.cracks > b.cracks ? ["crack healed"] : []),
+        ...(multi && !clear && !cracked ? [multiWord(took)] : []),
+        ...(land?.blocked ? [`blocked ${land.blocked}`] : []),
+      ];
+      if (cracked || land?.cracked)
+        out.push({
+          rank: 4,
+          kind: "bad",
+          text: `${did.length ? `${upper(did.join(", "))}, then cracked` : "Field full: cracked"} · ${of - b.cracks} left`,
+          // (told as the field is seen to crack: race.js CRACK_SHOW)
+          crack: true,
+        });
+      else if (land?.blocked)
         add(
-          3,
-          "bad",
-          `${by ? `${who(by)} cracked you` : "Cracked"} · ${of - b.cracks} left`,
+          3.5,
+          clear ? "clear" : "block",
+          multi && !clear
+            ? `${did[0]} Blocked ${land.blocked}`
+            : `${upper(did.join(", "))}!`,
         );
-      else if ((b.clears ?? 0) > (a.clears ?? 0))
-        add(
-          3,
-          "clear",
-          a.cracks > b.cracks ? "Cleared · a crack healed" : "Cleared",
-        );
+      else if (clear) add(3, "clear", upper(did.join(", ")));
       // a base kubb struck with the field still up was stood up again: say why
       if (b.last?.early?.length && b.last.t !== a.last?.t)
         add(2, "bad", FIELD_FIRST);
@@ -222,10 +307,10 @@ export function callouts(was, view, me = view?.lane ?? "A") {
   }
   // one baton that took two or more of yours, unless what it did to a rival or your pitch is
   // the news (one line a baton, the weightier)
-  const last = view.lanes[me]?.last;
-  const took = last?.took ?? 0;
-  const multi = took >= 2 && last.t !== was.lanes?.[me]?.last?.t;
-  if (multi && !out.some((c) => c.rank === 3 || c.kind === "good")) {
+  if (land?.blocked) {
+    const i = out.findIndex((c) => c.text === FIELD_FIRST);
+    if (i >= 0) out.splice(i, 1);
+  } else if (multi && !out.some((c) => c.rank >= 3 || c.kind === "good")) {
     const i = out.findIndex((c) => c.text === FIELD_FIRST);
     if (i >= 0) out.splice(i, 1);
     add(2.5, "multi", multiWord(took));
@@ -250,17 +335,29 @@ export function callouts(was, view, me = view?.lane ?? "A") {
   return out.sort((a, b) => b.rank - a.rank);
 }
 
-// The callouts one at a time: each stays `hold` ms at least, the next by rank. What is not
-// worth the wait is dropped: a line about two throws ago says nothing.
+// The callouts one at a time: each stays `hold` ms at least, the next by rank; one of yours to
+// know at once (rank 3) waits only `cut` for a lesser one. What is not worth the wait is
+// dropped: a line about two throws ago says nothing. `after`: ms until it may show.
 export class Callouts {
-  constructor({ hold = 1300, stay = 2600, stale = 2500, most = 3 } = {}) {
-    Object.assign(this, { hold, stay, stale, most });
+  constructor(opts = {}) {
+    Object.assign(
+      this,
+      {
+        hold: 1300,
+        stay: 2600,
+        cut: 400,
+        stale: 2500,
+        staleMine: 4000,
+        most: 3,
+      },
+      opts,
+    );
     this.queue = [];
     this.now = null;
   }
 
   push(list, t) {
-    for (const c of list) this.queue.push({ ...c, t });
+    for (const c of list) this.queue.push({ ...c, t: t + (c.after ?? 0) });
     this.queue.sort((a, b) => b.rank - a.rank || a.t - b.t);
     this.queue.length = Math.min(this.queue.length, this.most);
   }
@@ -269,10 +366,17 @@ export class Callouts {
   at(t) {
     const cur = this.now;
     const age = cur ? t - cur.shown : Infinity;
-    this.queue = this.queue.filter((c) => t - c.t <= this.stale);
-    if (age >= this.hold && this.queue.length)
-      this.now = { ...this.queue.shift(), shown: t };
-    else if (age >= this.stay) this.now = null;
+    this.queue = this.queue.filter(
+      (c) => t - c.t <= (c.rank >= 3 ? this.staleMine : this.stale),
+    );
+    const i = this.queue.findIndex((c) => c.t <= t);
+    const next = this.queue[i];
+    const wait =
+      next?.rank >= 3 && next.rank > (cur?.rank ?? 0) ? this.cut : this.hold;
+    if (next && age >= wait) {
+      this.queue.splice(i, 1);
+      this.now = { ...next, shown: t };
+    } else if (age >= this.stay) this.now = null;
     return this.now;
   }
 }

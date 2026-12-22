@@ -293,6 +293,26 @@ export default {
       ),
     },
     {
+      // more due than one baton lands, and more still in the air
+      label: "Second game: a race of kubbs",
+      view: eight(
+        124000,
+        {
+          left: 2,
+          place: 3,
+          field: sent("H", "C"),
+          waiting: [
+            { from: "E", n: 6, at: 122000 },
+            { from: "H", n: 6, at: 9e9 },
+          ],
+          incoming: 12,
+          inFlight: 6,
+        },
+        theirs,
+        {},
+      ),
+    },
+    {
       label: "Second game: cracked, one left",
       view: eight(96000, { left: 3, place: 7, cracks: 2 }, theirs, {
         events: [{ kind: "crack", lane: "A", by: "H", at: 96000, cracks: 2 }],

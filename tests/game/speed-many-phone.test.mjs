@@ -133,8 +133,16 @@ for (const [w, h, large] of [
       const { ctx, page, errors } = await open(w, h, { large });
       const full = viewOf("full, a crack coming");
       const cracked = viewOf("cracked, one left");
+      // (the page's own clock runs: due long since, and never down)
+      full.lanes.A.waiting[0].at = -1;
+      const most = structuredClone(full);
+      most.lanes.A.waiting = [
+        { from: "H", n: 17, at: -1 },
+        { from: "E", n: 12, at: 9e9 },
+      ];
       for (const [views, coming, warn] of [
-        [[full], "Crack next", ""],
+        [[full], "Next throw: crack", ""],
+        [[most], "Next throw: crack15 wait, 12 in air", ""],
         [[full, cracked], "0 of 5", "One crack left"],
       ]) {
         const got = await page.evaluate(measure, { views });
