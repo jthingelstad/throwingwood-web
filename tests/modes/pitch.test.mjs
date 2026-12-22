@@ -163,3 +163,43 @@ test("the same rules out of step is Kubb's card, not the mode's", () => {
   const { p: none } = changedPitch({ host: true, was: null });
   assert.equal(none.changedRules(), false);
 });
+
+test("a race begins once both racers are here; a mode that takes turns does not wait", async () => {
+  const began = [];
+  const make = (pace) => {
+    const p = Object.create(ModePitch.prototype);
+    const room = {
+      you: "ann",
+      status: "open",
+      doc: doc(["ann"], ["bo"]),
+      members: [
+        { id: "ann", connected: true },
+        { id: "bo", connected: false },
+      ],
+      isHost: () => true,
+    };
+    const lobby = { title: {}, line: {}, startBtn: {}, shareBtn: {} };
+    Object.assign(p, {
+      mod: { id: "one", pace },
+      variant: "one",
+      ready: true,
+      mode: "lobby",
+      room,
+      lobby,
+      nameOf: () => "Bo Ash",
+      start: async () => began.push(pace ?? "turns"),
+    });
+    return p;
+  };
+  const race = make("race");
+  await race.fill();
+  race.showMissing();
+  assert.deepEqual(began, []);
+  assert.equal(race.lobby.title.textContent, "Waiting for Bo Ash");
+  assert.equal(race.lobby.shareBtn.hidden, false);
+  race.room.members[1].connected = true;
+  await race.fill();
+  assert.deepEqual(began, ["race"]);
+  await make().fill();
+  assert.deepEqual(began, ["race", "turns"]);
+});

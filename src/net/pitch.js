@@ -1468,10 +1468,17 @@ export class Pitch {
     this.newLog(n, hash, meta);
     const lanes = this.lanesFor();
     let r = null;
+    let why = null;
     try {
       r = await room.start({ doc: header, n, h: hash, snap, meta, lanes });
     } catch (err) {
-      this.note("start", err.code);
+      why = err.code;
+      this.note("start", why);
+    }
+    // a race whose racer had just gone (PROTOCOL.md section 4e): it waits in the lobby
+    if (!r && why === "away") {
+      if (this.mode === "match" && this.local.n === n) this.toLobby();
+      return;
     }
     if (!r) {
       // someone wrote first (a member joined or changed side): from the top on the

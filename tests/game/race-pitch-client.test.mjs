@@ -281,3 +281,47 @@ browserTest(
     assert.deepEqual(b.errors, []);
   },
 );
+
+browserTest(
+  "a race waits for a racer who has gone, says who, and starts when they are back",
+  async (t) => {
+    const a = await racer("Eve Oak", "eve@example.test");
+    const b = await racer("Flo Yew", "flo@example.test");
+    t.after(() => a.ctx.close());
+    t.after(() => b.ctx.close());
+    const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
+    await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
+    const code = await (
+      await a.page.waitForFunction(
+        () =>
+          window.__kubb?.pitch?.room?.doc?.teams?.A?.length &&
+          window.__kubb.pitch.record?.code,
+        null,
+        { timeout: 30000 },
+      )
+    ).jsonValue();
+    const link = site.base + `/p/${code}?variant=speed&${q}`;
+    await a.page.goto("about:blank"); // off to send the link
+    // the host's place has passed on by the time the friend comes
+    const pitch = local.pitch(code);
+    pitch.hostAway -= 60_000;
+    await b.page.goto(link);
+    await b.page.waitForFunction(
+      () =>
+        document.querySelector("[data-test=mode-lobby] h2")?.textContent ===
+        "Waiting for Eve Oak",
+      null,
+      { timeout: 30000 },
+    );
+    await b.page.waitForTimeout(1000);
+    assert.equal(local.pitch(code).match, null, "nothing has started");
+    await a.page.goto(link);
+    for (const { page } of [a, b])
+      await page.waitForFunction(
+        () => window.__kubb?.game?.need?.variant?.lane,
+        null,
+        { timeout: 30000 },
+      );
+    assert.deepEqual(b.errors, []);
+  },
+);
