@@ -56,6 +56,22 @@ test("the list is whole: groups, words, levels that go one way, ids of its own",
   }
 });
 
+test("a badge not marked live is left out, and so is a group with none", () => {
+  const waiting = (b) => b.group === "many" || b.id === "photoFinish";
+  const live = liveBadges({
+    ...MODE_BADGES,
+    badges: MODE_BADGES.badges.map((b) =>
+      waiting(b) ? { ...b, live: undefined } : b,
+    ),
+  });
+  assert.equal(live.badges.length, 21);
+  assert.ok(!live.badges.some(waiting));
+  assert.deepEqual(
+    live.groups.map((g) => g.id),
+    MODE_BADGES.groups.map((g) => g.id).filter((id) => id !== "many"),
+  );
+});
+
 test("players have all 26 badges, and no level pays chips", () => {
   assert.equal(MODE_BADGES.badges.length, 26);
   assert.deepEqual(liveBadges(MODE_BADGES), MODE_BADGES);

@@ -3,7 +3,7 @@
 // account that has a mode again from what is there. Two things, for each account:
 //
 //   1. a race won on a pitch against another player takes its `rivalDown`, from the other
-//      players' own kept times (a check since then writes it itself)
+//      players' own kept facts (a check since then writes it itself)
 //   2. its mode badges are counted and kept, as after any checked game
 //
 // Only the badges marked `live` in src/badges/mode-badges.json are looked at. (Opening the
