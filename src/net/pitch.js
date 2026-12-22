@@ -126,6 +126,10 @@ import {
   NO_PLAYERS,
 } from "./pitch-lines.js";
 
+// PLAY AGAIN with a player gone (startAgain)
+const AGAIN_WAITS = (name) =>
+  `Waiting for ${name}. The next match starts when they are back.`;
+
 import {
   versionNotice,
   typedFromPlayers,
@@ -1527,15 +1531,52 @@ export class Pitch {
   // The host, between matches: PLAY AGAIN asked (the document's `again`) is answered
   // with START, once a match number, so a start the engine refuses (a player on another
   // version) is said once and left to the host's START.
+  // It waits for a player who has gone: everybody's lobby says who for, and it starts by
+  // itself once they are back. The host may press START sooner, or change the teams, which
+  // leaves the next match to START too.
   startAgain() {
     const r = this.room;
-    if (!r?.isHost() || this.mode !== "lobby" || r.status !== "open") return;
-    if (this.starting || !r.doc?.again) return;
-    const l = lobbyOf(r.doc);
-    if (!l.again || this.againFor === l.n) return;
+    if (this.mode !== "lobby" || r?.status !== "open" || this.starting) return;
+    const l = r.doc?.again ? lobbyOf(r.doc) : null;
+    const asked = !!l?.again && this.againFor !== l.n;
+    const gone = asked ? this.seatsAway() : [];
+    this.sayWaiting(gone.length ? AGAIN_WAITS(this.nameOf(gone[0])) : "");
+    if (!asked || !r.isHost()) return;
+    const teams = JSON.stringify(l.teams);
+    if (gone.length) {
+      if (this.againWait?.n !== l.n) this.againWait = { n: l.n, teams };
+      return;
+    }
+    const wait = this.againWait;
+    this.againWait = null;
+    if (wait?.n === l.n && wait.teams !== teams) {
+      this.againFor = l.n;
+      return;
+    }
     this.againFor = l.n;
     this.note("again", l.n);
     this.start();
+  }
+
+  // The people with a place on a team who are not connected, by id (a computer's seat is
+  // never away).
+  seatsAway() {
+    const { teams } = lobbyOf(this.room?.doc);
+    const here = new Set(
+      (this.room?.members ?? []).filter((m) => m.connected).map((m) => m.id),
+    );
+    return [...teams.A, ...teams.B].filter(
+      (id) => !id.startsWith("cpu:") && !here.has(id),
+    );
+  }
+
+  // The lobby's line while PLAY AGAIN waits, and off again; another line is left alone.
+  sayWaiting(text) {
+    const was = this.waitingSaid ?? "";
+    if (text === was) return;
+    this.waitingSaid = text;
+    // (a watcher's card does not say what it shows)
+    if (text || (this.lobby.noteText ?? was) === was) this.lobby.say(text);
   }
 
   // The signed-in player's badges before match n, asked before verification can count

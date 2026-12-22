@@ -332,12 +332,7 @@ export class ModePitch extends LanePitch {
   // takes turns starts without the other player, whose turn waits for them. The racers
   // with a place who are not here, by id.
   missing() {
-    if (this.mod.pace !== "race") return [];
-    const { teams } = lobbyOf(this.room?.doc);
-    const here = new Set(
-      (this.room?.members ?? []).filter((m) => m.connected).map((m) => m.id),
-    );
-    return [...teams.A, ...teams.B].filter((id) => !here.has(id));
+    return this.mod.pace === "race" ? this.seatsAway() : [];
   }
 
   // The lobby says who the race waits for, with the link to send them again.
