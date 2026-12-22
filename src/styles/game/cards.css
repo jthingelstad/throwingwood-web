@@ -307,6 +307,12 @@
   flex: none;
   display: flex;
 }
+/* four faces and more leave the sentence no room beside them: it goes under */
+.end-line:has(.end-person:nth-child(4)) {
+  flex-direction: column;
+  gap: 4px;
+  text-align: center;
+}
 .end-faces > * + * {
   margin-left: -12px;
 }

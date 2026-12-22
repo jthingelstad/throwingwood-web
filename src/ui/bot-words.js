@@ -111,7 +111,9 @@ export const saysBot = (name) =>
 // the words a page shows; the match, its save, replay and score sheet keep the engine's.
 // From the start the trail keeps (the saved seats): { "Team A": "...", ... } for each
 // side with no name of its own (none, or the engine's "Team A") and more than one
-// player, else null.
+// player, else null. Four or more keep the engine's name: six joined filled a phone's end
+// card and the line over the pitch.
+const JOINED_MAX = 3;
 export function sideNamesOf(start) {
   let s = start;
   if (typeof s === "string")
@@ -132,7 +134,10 @@ export function sideNamesOf(start) {
     if (own || names.length < 2) continue;
     if (!names.every((n) => typeof n === "string" && n)) continue;
     out ??= {};
-    out[`Team ${side}`] = `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`;
+    out[`Team ${side}`] =
+      names.length > JOINED_MAX
+        ? `Team ${side}`
+        : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`;
   }
   return out;
 }

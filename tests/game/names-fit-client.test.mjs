@@ -155,3 +155,79 @@ browserTest(
     }
   },
 );
+
+// The score strip on the smallest phones, upright and on its side: neither side's kubbs
+// lie over the other's, the turn stands on one line beside any name (a long one is cut),
+// and six winners' faces leave the end card's sentence its width (QA 2026-12-21).
+for (const [width, height] of [
+  [568, 320],
+  [320, 568],
+])
+  browserTest(
+    `at ${width} by ${height} both sides' kubbs, the turn and six winners fit`,
+    async () => {
+      const page = await open(
+        env,
+        "/p/abcdefgh?solo=1&play=1&nohowto=1",
+        "portrait",
+        { context: { viewport: { width, height } }, routes: SOCIAL_OFF },
+      );
+      try {
+        await page.waitForFunction(
+          () =>
+            window.__kubb?.game?.mode === "match" &&
+            document.querySelector("[data-test=strip-them] .pip"),
+        );
+        const m = await page.evaluate(async () => {
+          await document.fonts.ready;
+          const box = (sel, all = document.querySelectorAll(sel)) => {
+            const rs = [...all].map((e) => e.getBoundingClientRect());
+            return {
+              left: Math.min(...rs.map((r) => r.left)),
+              right: Math.max(...rs.map((r) => r.right)),
+            };
+          };
+          const name = document.querySelector(".rail-name-text");
+          const what = document.querySelector("[data-test=rail-what]");
+          const lines = {};
+          for (const n of ["Early Elm", "Ada, Beginner Bot & Beginner Bot 2"]) {
+            name.textContent = n;
+            what.textContent = "Turn 1 · baton 1 of 2";
+            const line = parseFloat(getComputedStyle(what).lineHeight);
+            lines[n] = what.getBoundingClientRect().height / line;
+          }
+          // the end card's line with six faces, in the card's own styles
+          const line = (n) => {
+            const card = document.createElement("div");
+            card.className = "card winner end-card";
+            card.innerHTML = `<div class="end-line"><span class="end-faces">${'<span class="end-person"><i class="face"></i></span>'.repeat(n)}</span><p class="end-how">Team B toppled the king on turn 8. You had 7 kubbs left.</p></div>`;
+            document.getElementById("ui").append(card);
+            const r = (s) => card.querySelector(s).getBoundingClientRect();
+            const out = {
+              under: r(".end-how").top >= r(".end-faces").bottom,
+              how: r(".end-how").width,
+              card: card.getBoundingClientRect().width,
+            };
+            card.remove();
+            return out;
+          };
+          return {
+            us: box("[data-test=strip-us] .pip"),
+            them: box("[data-test=strip-them] .pip"),
+            lines,
+            six: line(6),
+            one: line(1),
+          };
+        });
+        assert.ok(m.us.right < m.them.left, JSON.stringify(m));
+        for (const [n, l] of Object.entries(m.lines))
+          assert.ok(l < 1.5, `${n}: ${l} lines`);
+        assert.ok(m.six.under, JSON.stringify(m.six));
+        assert.ok(m.six.how > m.six.card / 2, JSON.stringify(m.six));
+        assert.ok(!m.one.under, JSON.stringify(m.one));
+        assert.deepEqual(page.errors, []);
+      } finally {
+        await page.context().close();
+      }
+    },
+  );

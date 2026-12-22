@@ -192,6 +192,16 @@ test("a Backyard side of several shows its players' names joined; the match keep
     "Team A": "Marta & Club Bot",
     "Team B": "Pro Bot, Pro Bot 2 & Club Bot",
   });
+  // four or more are too many to say: the side keeps the engine's name
+  const six = Array.from({ length: 6 }, (_, i) => ({
+    name: `Club Bot ${i + 1}`,
+  }));
+  assert.deepEqual(
+    sideNamesOf({
+      opts: { teams: { A: { players: six }, B: { players: six } } },
+    }),
+    { "Team A": "Team A", "Team B": "Team B" },
+  );
   // 1 v 1, a named side, a side of one: as the engine names them
   assert.equal(
     sideNamesOf({

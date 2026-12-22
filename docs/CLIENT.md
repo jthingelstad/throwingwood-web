@@ -168,7 +168,8 @@ engine calls it "Team A" (a team name must be a generated one, and a kept match 
 again on RESUME); the page shows its players joined instead, "Marta & Club Bot",
 "Marta, Pro Bot & Club Bot" (`sideNamesOf` in `src/ui/bot-words.js`, read from the
 match's start): the header, the map's summary and the winner card ("Marta & Club Bot
-win"). The match, its save and its score sheet keep the engine's name. The lineup is kept with the solo options (prefs
+win"). A side of four or more stays "Team A" there too: six names filled the card. The
+match, its save and its score sheet keep the engine's name. The lineup is kept with the solo options (prefs
 `solo`: `computer`, `bots: { A, B }`). The screen counts as `/home`. The reading pages stay on throwingwood.com.
 
 A failure to start shows a plain error card with RELOAD and HOME. HOME, on every card, is

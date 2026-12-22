@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.53",
+    "date": "2026-12-22",
+    "engine": "3.3.2",
+    "notes": [
+      "On a small phone held sideways both sides' kubbs show in full, and the turn stays on one line. A match of big teams ends on a card that fits."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.52",
     "date": "2026-12-22",
     "engine": "3.3.2",
