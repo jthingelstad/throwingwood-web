@@ -725,7 +725,7 @@ off; its next join is refused.
 - **Two may act at once.** In a race both players commit as they throw, so an `act` whose
   `seq` was just taken is refused `seq` as anywhere, several a minute, and is sent again
   unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
-  (section 9) and is not logged.
+  (section 9) and is not logged. A race of lanes (server 54, section 5b) has none of this.
 - **Emotes are Kubb's**, sent, kept and counted the same.
 - **Your turn** (server 52). The pitch reads whose turn it is from the snapshot a `start` or
   an `act` carries, so no client says it, by the engine's rule (its docs/MODES.md, "Whose
@@ -778,6 +778,8 @@ off; its next join is refused.
   "emote"); only then is the connection sent `emote` frames. Every join sets it again.
 - `moves`: revision 3, exactly `1` when this client can follow the others to another pitch
   (server 53, section 5 "move"); only then is it sent `move` frames. Every join sets it again.
+- `lanes`: revision 3, exactly `1` when this client knows a race of lanes (server 54,
+  section 5b). Read on a mode's pitch only. Every join sets it again.
 - `key`: the key the pitch gave this member on its first join (section 3a). Left out on
   that first join; a member is joined only with it.
 - `c`: server 39, the app this member plays from, a client tag as an action's (`web`,
@@ -1342,6 +1344,137 @@ gets on it by this frame alone; make it without a PIN, or the others are asked f
 makes a new member, last in line). Answered `bye`; the others get `left`. Close the
 socket after it. Closing without `leave` keeps the member, marked away.
 
+## 5b. A race of lanes (server 54)
+
+In a race everyone acts at once, each in a lane of their own, and what one lane does never
+waits on another's. Under section 5's rule a throw is refused whenever someone else's
+reached the pitch first. In a race of lanes it never is: **the pitch gives a lane's action
+its place, `seq`, when it arrives, and checks only that lane's own count.** The sender
+learns the `seq` from the `ok`.
+
+On a mode's pitch only (section 4e), and only when the `start` asks for it. The pitch does
+not ask which mode or game it is. On a Kubb pitch every field below is one nobody reads,
+and `end` is an unknown message.
+
+### Turning it on
+
+1. A page says `lanes: 1` in its `join`. The answer's `limits` then has `lanes`, the most
+   lanes a race may have (16). No `limits.lanes`: this pitch does not know the rule.
+2. The host's `start` adds `lanes`: each lane's name (1 to 8 letters and digits) and the
+   member whose it is, or `null` for a computer's.
+   ```json
+   { "t": "start", "n": 3, "lanes": { "A": "<member id>", "B": null } }
+   ```
+   (with the rest of a `start` as in section 5). A malformed `lanes` is `error bad-message`.
+3. The pitch uses it when every member connected, watchers included, and every person seated in the
+   match said `lanes: 1`. Then the `ok`, the relayed `start` and the `match` of every later
+   `joined` and `state` carry `lanes`.
+   **No `lanes` in the `ok`: the race is played by section 5's rule.** So the host waits for
+   the `ok` before its first action; the countdown is longer than that.
+4. Until the race has ended, a join without `lanes: 1` is refused `update`, with `why: "lanes"` and a
+   `message` to show: that page must be reloaded.
+
+### act: a lane's action
+
+```json
+{
+  "t": "act",
+  "id": "<unique>",
+  "n": 3,
+  "lane": "A",
+  "k": 4,
+  "a": {},
+  "c": "web"
+}
+```
+
+- `lane`, `k`: the lane and its action's number, from 1, one more than the lane's last. A
+  resignation is its lane's action too (`a.side` is the lane).
+- No `seq`, `h`, `snap` or `over`; they are not read. Send at once; a few may be on their
+  way together, in order of `k`.
+
+Answered:
+
+- `ok` with `re: "act"`, `id`, `n`, `seq`, `lane`, `k`, `s`, `ts`. An `id` already stored
+  is answered with its place and `dup: true`, as in section 5.
+- The others get `act` with `m, s, ts, id, n, seq, lane, k, a`, and no `h`.
+- `refused` with `id, n, lane, k, why, head`. `head` is `{ n, seq, h, over, k }`, where `k`
+  is each lane's count, `{ "A": 3, "B": 5 }`. `why`, in this order:
+
+| `why`      | What it means                                                            | What to do                                           |
+| ---------- | ------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `no-match` | no match started                                                         | `resync`                                             |
+| `match`    | `n` is not the current match                                             | `resync`                                             |
+| `over`     | the race has ended                                                       | drop it                                              |
+| `seq`      | this match is not a race of lanes                                        | `resync`, and play by section 5                      |
+| `sender`   | the lane is another member's, or a computer's and the sender is not host | drop it                                              |
+| `lane`     | `k` is not the lane's next                                               | a computer's lane: drop it. Your own: see "A resend" |
+| `full`     | the match has 3000 actions, or the race's budget is spent (section 9)    | send again in a second, the same `id` and `k`        |
+
+A person's lane is theirs alone: the host never acts in it, away or not. A computer's is
+the host's of the moment. That is the engine's own rule for a race.
+
+### The end
+
+- **The host's close** (any action that is no lane's) is an `act` exactly as in section 5:
+  `seq` the head's plus one, `h`, `snap`, and `over: true`, which it must have. If a lane's
+  action came first it is refused `seq`: take what came, and send it again if it is still
+  due. Nothing may follow it, so the pitch takes no lane's action after it.
+- **`end`**, when every lane is done and no close is needed. Any racer whose page holds
+  every action up to `seq` and sees the race over sends it:
+  ```json
+  {
+    "t": "end",
+    "id": "<unique>",
+    "n": 3,
+    "seq": 24,
+    "h": "<hash>",
+    "snap": "<snapshot>"
+  }
+  ```
+  `ok` with `re: "end"`, `id`, `n`, `seq`, `s`, `ts`. The others get
+  `{ "t": "end", "m", "n", "seq", "h", "s", "ts" }` and compare `h` with their own.
+  - A second racer's `end` with the same `seq` and `h` is answered `ok` with `dup: true`.
+    With another `h` it is refused `over`: that page made a different race, so `resync`.
+  - `refused` with `re: "end"`: `seq` when it is not the last action there is (take what came;
+    send again if the race is still over), else `no-match`, `match`, `over` or `sender`.
+
+### What a page holds
+
+- **Its own lane** is never taken back: apply your action at once, and the others' as they come.
+  Lanes commute, so every order gives the same race.
+- **Its own actions' places.** An action of yours has no `seq` until its `ok`, while others'
+  may come with later ones. Keep the last `seq` below which you hold every action, and
+  resume from that. An `s` that jumps is still a lost frame: `resync`.
+- **An action your engine will not take**: skip it, note it in the page's log and play on. Every page skips
+  the same ones. Do not `resync` for it: the pitch would send it again.
+- **A resend** after a dropped connection: join with `n` and `seq` as in section 7. What
+  you missed comes with the `id`, `lane` and `k` of each, your own included. Skip by `id` what
+  you hold. Send your
+  unanswered ones again, the same `id` and `k`, in order of `k`. If your own lane's is
+  refused `lane`, `resync` once: the log says what the pitch has of it.
+
+### joined, state and the log
+
+- `match` has `lanes` and `k` beside `seq`. `h` and `snap` are `null` from the first lane's action
+  until the race ends: the pitch put the actions in order and has no engine to make a
+  snapshot of it. So a page given the whole match (`full: true`) always makes it again from the log.
+- The log's `start` has `lanes`. Its `acts` have `lane` and `k`, and no `h` but the last, once
+  the race has ended.
+
+### What the api gets
+
+No push for a lane's action. At the end, one `act` push for the last action (its `h`, `over: true` and the
+final `snap`) and the `keep`, whose log has no `h` but the last. A race that does not finish
+leaves the api its `start` alone.
+
+### Left for later
+
+- **A lane's own hash**, sent with its action, from the engine. It would hold in any
+  order and catch a page gone wrong at once; today that shows at the end.
+- **Making one's own lane first** when a page is given the whole race, so a player who
+  reloads can throw before the other lanes are made.
+
 ## 6. Pitch to client
 
 | `t`       | To                                          | Fields                                                                                                |
@@ -1354,6 +1487,7 @@ socket after it. Closing without `leave` keeps the member, marked away.
 | `doc`     | everyone but the writer                     | `v, by, doc, s, ts`                                                                                   |
 | `start`   | everyone but the host                       | `m, v, by, doc, n, h, snap, meta, s, ts`                                                              |
 | `act`     | everyone but the actor                      | `m, s, ts, id, n, seq, a, h, over?`                                                                   |
+| `end`     | everyone but the sender                     | `m, n, seq, h, s, ts` (a race of lanes: section 5b)                                                   |
 | `cast`    | other players; observers thinned            | `m, s, ts, d`                                                                                         |
 | `ok`      | the writer                                  | `re: "set"`: `id, v, s, ts`. `re: "start"`: `id, v, n, s, ts`. `re: "act"`: `id, n, seq, s, ts, dup?` |
 | `no`      | the writer                                  | `re, id, v, by, sid, doc`: the current document                                                       |
@@ -1614,6 +1748,7 @@ one per 100 ms, gave 7.5 Hz from 15 Hz input.) `all: true` passes regardless.
 | resume by actions                        | 64 behind at most                                                                                         |
 | actions a match                          | 3000                                                                                                      |
 | actions a pitch                          | 120 a minute, a burst of 240 (option)                                                                     |
+| lanes' actions a pitch (server 54)       | 360 a minute, a burst of 480, apart from the 120 above (section 5b)                                       |
 | matches a pitch                          | 30 an hour, a burst of 10 (option)                                                                        |
 | `record` asks a pitch                    | 30 an hour, a burst of 5 (server 32, section 5)                                                           |
 | pushes a pitch makes                     | 10 000 `start` and `act` pushes and 256 MiB of them a day (a match's end always goes; "Pushes")           |
@@ -1735,9 +1870,9 @@ is `[id, key]` of members who left or gave up their place.
 | `pitch`     | `{ code, made, s, host, hostAway, hostHome, playerGone, matchLeft, open, listing, alarmAt, touched, budget, kicked, retired, kickedPlaces, record, recordAt }`                            | every change                                         |
 | `doc`       | `{ v, by, sid, text }` (`text`: the document as JSON)                                                                                                                                     | each lobby write, and the pitch's own (section 4a)   |
 | `members`   | `[{ id, joined, since, role, me, on, key, addr?, card? }]` (`on`: connected; `key`: the member's key; `addr`: its place's name; `card`: `{ acct, name, king, country, exp }`, section 3b) | member changes                                       |
-| `match`     | `{ n, meta, h0, at, snap0, hosts, accounts? }` (`snap0`: the first snapshot; `accounts`: the seats' accounts, section 3b)                                                                 | each start, and a host change during the match       |
+| `match`     | `{ n, meta, h0, at, snap0, hosts, accounts? }` (`snap0`: the first snapshot; `accounts`: the seats' accounts, section 3b; `lanes?`: a race of lanes, section 5b)                          | each start, and a host change during the match       |
 | `head`      | `{ n, seq, h, snap, over, turn? }` (`turn`: whose turn a mode's match waits on, `{ side, seq, at, told }`)                                                                                | each start and action                                |
-| `acts`      | a list of `{ n, seq, id, m, a, h, s, ts, over, c? }` to append                                                                                                                            | each action                                          |
+| `acts`      | a list of `{ n, seq, id, m, a, h, s, ts, over, c? }` to append; a lane's has `lane`, `k` and no `h`, and the race's last is written again at `end` (section 5b)                           | each action                                          |
 | `clearActs` | `true`: drop every stored action and kept emote before appending                                                                                                                          | each start                                           |
 | `emotes`    | a list of `{ n, i, s, d, by, seat?, id, acct }` to append (`i`: its place in the match's emotes, section 5 "emote")                                                                       | each emote kept with a match                         |
 | `tally`     | `{ at, last, counts }` or null (`at`: its first count's time, null when empty; `last`: the time in the last `tally:<time>` key)                                                           | each change to the tally                             |

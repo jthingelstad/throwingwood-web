@@ -73,7 +73,13 @@ export class Harness {
           delete this.store.emotes;
         }
         if (e.acts)
-          this.store.acts = [...(this.store.acts ?? []), ...clone(e.acts)];
+          // INSERT OR REPLACE by (n, seq), as the object's table is
+          this.store.acts = [
+            ...(this.store.acts ?? []).filter(
+              (x) => !e.acts.some((y) => y.n === x.n && y.seq === x.seq),
+            ),
+            ...clone(e.acts),
+          ];
         if (e.emotes)
           this.store.emotes = [
             ...(this.store.emotes ?? []).filter(

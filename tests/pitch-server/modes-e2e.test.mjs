@@ -225,6 +225,111 @@ test("a mode's pitch: made, joined, played, left, resumed on another device, fin
   }
 });
 
+// PROTOCOL.md section 5b: no push for a lane's action, and the api has the race all the same
+test("a race of lanes reaches the api when it ends", async () => {
+  const w = await world({ modes: ["speed"] });
+  try {
+    const cookies = [
+      await w.signIn("Brave Birch"),
+      await w.signIn("Calm Cedar"),
+    ];
+    const made = await w.api("pitches", {
+      cookie: cookies[0],
+      body: { scene: "speedway", mode: "invite", variant: "speed" },
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.json));
+    const { code } = made.json.pitch;
+    const page = async (cookie, member) => {
+      const s = w.connect(code);
+      await s.ready;
+      const { card } = (
+        await w.api("account/card-token", { cookie, body: { pitch: code } })
+      ).json;
+      const got = s.next((f) => f.t === "joined" || f.t === "error");
+      s.send({
+        t: "join",
+        member,
+        rev: 3,
+        card,
+        variant: "speed",
+        lanes: 1,
+      });
+      s.joined = await got;
+      assert.equal(s.joined.limits?.lanes, 16, JSON.stringify(s.joined));
+      s.ask = async (f) => {
+        const said = s.next((x) => x.id === f.id && x.t !== "act");
+        s.send(f);
+        const a = await said;
+        assert.equal(a.t, "ok", JSON.stringify(a));
+        return a;
+      };
+      return s;
+    };
+    const one = await page(cookies[0], "first-member-id-a");
+    const two = await page(cookies[1], "second-member-id-b");
+    const players = {
+      A: [{ id: one.joined.you }],
+      B: [{ id: two.joined.you }],
+    };
+    const started = await one.ask({
+      t: "start",
+      id: "start-1",
+      base: two.joined.v,
+      n: 1,
+      doc: {
+        ...two.joined.doc,
+        teams: { A: [one.joined.you], B: [two.joined.you] },
+        started: true,
+        n: 1,
+        match: { n: 1, players },
+      },
+      meta: { ...META, setup: { ...META.setup, variant: "speed" } },
+      h: "h0",
+      snap: JSON.stringify({ race: { phase: "race" } }),
+      lanes: { A: one.joined.you, B: two.joined.you },
+    });
+    assert.ok(started.lanes);
+    const lane = (L, k) => ({
+      t: "act",
+      id: `${L}-${k}`,
+      n: 1,
+      lane: L,
+      k,
+      a: { type: "throw", lane: L },
+    });
+    // both at once
+    const places = await Promise.all([
+      one.ask(lane("A", 1)),
+      two.ask(lane("B", 1)),
+    ]);
+    assert.deepEqual(places.map((f) => f.seq).sort(), [1, 2]);
+    await two.ask({
+      t: "end",
+      id: "end",
+      n: 1,
+      seq: 2,
+      h: "h2",
+      snap: JSON.stringify({
+        race: { phase: "over", winner: "B", how: "king" },
+      }),
+    });
+    let won;
+    for (let i = 0; i < 100 && !won?.over; i++) {
+      await new Promise((r) => setTimeout(r, 10));
+      const { json } = await w.api("account/games?variant=speed", {
+        cookie: cookies[1],
+      });
+      won = json.games[0];
+    }
+    assert.deepEqual(
+      [won.over, won.won, won.how, won.actions],
+      [true, true, "king", 2],
+    );
+  } finally {
+    await w.close();
+  }
+});
+
 test("`modes` flags every account of the stand-in", async () => {
   const w = await world({ modes: ["power"] });
   try {
