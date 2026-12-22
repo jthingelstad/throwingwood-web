@@ -92,7 +92,7 @@ test("the engine's golden corpus, every hash, under this wasmoon", async () => {
     played,
     carried.map(({ version }) => [
       version,
-      version.startsWith("3.2.") ? 1150 : 1233,
+      version.startsWith("3.2.") ? 1150 : 1251,
     ]),
   );
   assert.deepEqual(
