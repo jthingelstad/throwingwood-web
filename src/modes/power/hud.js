@@ -216,6 +216,11 @@ function makePanel({ ctx, fx, me, taught }) {
     t.cost.style.height = `${(100 * m.cost) / cap}%`;
     setNum(mine, have - m.cost);
   }
+  // The names of the moves that just came within reach, away.
+  function unname() {
+    for (const g of el.querySelectorAll(".pw-got")) g.remove();
+    dock.classList.remove("naming");
+  }
   function toggle(open = !trayOpen) {
     if (aiming) return cancelAim();
     if (open === trayOpen || (open && (!view || me == null))) return;
@@ -230,8 +235,7 @@ function makePanel({ ctx, fx, me, taught }) {
     if (view) preview(null);
     if (!open) return;
     tip.classList.remove("on");
-    for (const g of el.querySelectorAll(".pw-got")) g.remove();
-    dock.classList.remove("naming");
+    unname();
     shade = h("div.pw-shade", { onclick: () => toggle(false) });
     tray = h("div.pw-tray", {
       role: "group",
@@ -355,10 +359,19 @@ function makePanel({ ctx, fx, me, taught }) {
       if (!down) return;
       down = false;
       choose(point(e));
+      if (!aiming) swallow();
     });
     el.append(pick);
     dock.classList.add("away");
+    unname();
     place();
+  }
+  // The click that follows the tap which placed a move would land on what was under the
+  // pick: the meter, or THROW.
+  function swallow() {
+    const cover = h("div.pw-pick.pw-over");
+    el.append(cover);
+    setTimeout(() => cover.remove(), 350);
   }
   function choose(at) {
     if (!at || !aiming) return;
@@ -742,7 +755,7 @@ function makePanel({ ctx, fx, me, taught }) {
       now === "tall"
         ? Math.min(270, H * 0.32)
         : now === "low"
-          ? H - 112 - 84
+          ? H - 112 - 84 - (el.classList.contains("panelled") ? 74 : 0)
           : Math.min(330, H - 186 - 130);
     el.style.setProperty("--pw-tube", `${Math.round(Math.max(90, room))}px`);
     for (const t of Object.values(tubes)) t.drawn = false;
@@ -767,8 +780,7 @@ function makePanel({ ctx, fx, me, taught }) {
       dock.classList.toggle("armed", !!id);
       if (id) {
         hush();
-        for (const g of el.querySelectorAll(".pw-got")) g.remove();
-        dock.classList.remove("naming");
+        unname();
       }
       if (id) {
         const m = view.moves.find((k) => k.id === id);
@@ -787,7 +799,7 @@ function makePanel({ ctx, fx, me, taught }) {
     const a = fx.shown?.scene.arc?.[0];
     const p = a && project(a[0], a[1], a[2]);
     // beside the hand, left of the arc, so neither the arc nor the target is covered
-    const foot = layout === "tall" ? 206 : layout === "low" ? 108 : 150;
+    const foot = layout === "tall" ? 206 : layout === "low" ? 164 : 150;
     const x = Math.max(150, Math.min(W - 110, (p?.[0] ?? W / 2) - 64));
     const y = Math.max(120, Math.min(H - foot, (p?.[1] ?? H) - 30));
     const bob = reduced ? 0 : Math.sin(clock() * 2.6) * 3;
@@ -801,6 +813,12 @@ function makePanel({ ctx, fx, me, taught }) {
     over = need?.kind === "over";
     if (first) for (const s of ["A", "B"]) shown[s] = seen[s] = v.power[s];
     if (aiming) endAim();
+    // the raise and punishment panels take the foot of the screen
+    const panel = need?.kind === "raise" || need?.kind === "punish";
+    if (panel !== el.classList.contains("panelled")) {
+      el.classList.toggle("panelled", panel);
+      place();
+    }
     fx.sync(v, need);
     fillTray();
     if (first) {
@@ -850,7 +868,7 @@ function makePanel({ ctx, fx, me, taught }) {
       dock.ready = ready || trayOpen;
       dock.classList.toggle("ready", ready || trayOpen);
     }
-    const up = nextUp(view.moves, there);
+    const up = over ? null : nextUp(view.moves, there);
     if (next.move !== (up?.id ?? null)) {
       next.move = up?.id ?? null;
       next.hidden = !up;
@@ -863,7 +881,8 @@ function makePanel({ ctx, fx, me, taught }) {
     if (dock.label !== label)
       dock.setAttribute("aria-label", (dock.label = label));
     teach(ready);
-    if (tipUntil && clock() > tipUntil) {
+    // a hint is for before the throw: in flight its place is SKIP's
+    if (tipUntil && (clock() > tipUntil || !canBuy)) {
       tip.classList.remove("on");
       tipUntil = 0;
     }

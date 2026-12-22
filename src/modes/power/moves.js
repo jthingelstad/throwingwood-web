@@ -68,7 +68,7 @@ export const MOVES = {
   },
   heal: {
     does: "Stand a fallen kubb back up",
-    aim: "Tap the kubb to stand back up",
+    aim: "Tap where it should stand",
     icon: wrap(
       `<rect x="13" y="6" width="22" height="38" rx="2.5" fill="${WOOD}"/><g transform="rotate(-28 24 25)"><rect x="6" y="19" width="36" height="12" rx="6" fill="${PAPER}"/><path d="M24 21.5v7M20.5 25h7" stroke="#e5482d" stroke-width="3"/></g>`,
     ),
