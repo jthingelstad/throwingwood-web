@@ -203,3 +203,33 @@ test("a race begins once both racers are here; a mode that takes turns does not 
   await make().fill();
   assert.deepEqual(began, ["race", "turns"]);
 });
+
+test("a page left open since the last action asks a day later when it may end the game", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const p = Object.create(ModePitch.prototype);
+  let asked = 0;
+  Object.assign(p, {
+    mod: { id: "one" },
+    mode: "match",
+    local: { n: 1, seq: 4 },
+    room: { claimAt: () => null, resync: () => asked++ },
+    longSide: () => "B",
+  });
+  const DAY = 24 * 3600 * 1000;
+  p.watchLong();
+  t.mock.timers.tick(DAY - 1);
+  // another action: a day from that one
+  p.local.seq = 5;
+  p.watchLong();
+  t.mock.timers.tick(DAY - 1);
+  p.watchLong();
+  assert.equal(asked, 0);
+  t.mock.timers.tick(1);
+  assert.equal(asked, 1);
+  // not while the turn is this player's own
+  p.longSide = () => null;
+  p.local.seq = 6;
+  p.watchLong();
+  t.mock.timers.tick(2 * DAY);
+  assert.equal(asked, 1);
+});

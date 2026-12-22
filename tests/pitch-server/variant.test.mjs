@@ -335,6 +335,94 @@ test("a mode's match waits a week for its people", () => {
 });
 
 const waits = (side) => JSON.stringify({ save: { game: { attacker: side } } });
+const won = (winner, how = "resigned") =>
+  JSON.stringify({ save: { game: { phase: "over", winner, how } } });
+const claim = (seq, extra = {}) =>
+  act(seq, {
+    a: { type: "resign", side: "B" },
+    snap: won("A"),
+    over: true,
+    claim: true,
+    ...extra,
+  });
+
+test("a side that has not thrown for a week: the other ends the match, as its resignation", () => {
+  const h = playing();
+  h.send("a", act(2, { snap: waits("B") }));
+  const since = h.now;
+  h.close("b");
+  h.take("a");
+  const last = (extra) => {
+    h.send("a", claim(3, extra));
+    return h.take("a").at(-1);
+  };
+  h.tick(WEEK - 1000);
+  assert.equal(last().why, "sender"); // too soon
+  // the waiting player's visits move nothing, and only they are told when
+  h.close("a");
+  const j = enter(h, "a", "anna", ANNA);
+  assert.equal(j.match.claim, since + WEEK);
+  const watcher = enter(h, "o", "olga", "OlgaOlgaOlgaOlga", {
+    role: "observer",
+  });
+  assert.equal("claim" in watcher.match, false);
+  h.tick(1000);
+  h.take("a");
+  // that side's resignation, which wins the match, and nothing else
+  for (const no of [
+    { a: { type: "resign", side: "A" } },
+    { a: { type: "throw", side: "B" } },
+    { a: { type: "resign", side: "B", more: 1 } },
+    { snap: won("B") },
+    { snap: won("A", "king") },
+    { snap: waits("B") },
+    { over: undefined },
+  ])
+    assert.equal(last(no).why, "sender", JSON.stringify(no));
+  h.take("o");
+  assert.equal(last().t, "ok");
+  assert.equal(h.state.match.over, true);
+  // everyone, and the kept replay, has it from the one who resigned
+  const told = h.take("o").find((f) => f.t === "act");
+  assert.deepEqual([told.m, told.over], [id("bert"), true]);
+  const keep = h.pushes.find((p) => p.topic === "keep");
+  assert.equal(JSON.stringify(keep.body).includes('"claim"'), false);
+});
+
+test("the week starts again with a throw of the absent side's, and nobody else ends it", () => {
+  const h = playing();
+  h.send("a", act(2, { snap: waits("B") }));
+  h.tick(6 * DAY);
+  h.send("b", act(3, { snap: waits("B") }));
+  h.take("b");
+  const from = h.now;
+  h.send("a", { t: "resync" });
+  assert.equal(
+    h.take("a").findLast((f) => f.t === "state").match.claim,
+    from + WEEK,
+  );
+  h.tick(WEEK);
+  // the absent side itself
+  h.send("b", claim(4));
+  assert.equal(h.take("b").at(-1).why, "sender");
+  h.send("a", claim(4));
+  assert.equal(h.take("a").at(-1).t, "ok");
+});
+
+test("a match that waits on one side is kept a week past the week, for the other to end", () => {
+  const h = playing();
+  h.send("a", act(2, { snap: waits("B") }));
+  h.close("a");
+  h.close("b");
+  h.tick(2 * WEEK - 1);
+  h.wake();
+  assert.equal(h.state.match.over, false);
+  assert.ok(enter(h, "a", "anna", ANNA).match.claim <= h.now);
+  h.close("a");
+  h.tick(2 * WEEK);
+  assert.equal(h.state.match.over, true);
+});
+
 const turns = (h) =>
   h.pushes.filter((p) => p.topic === "turn").map((p) => [p.k, p.body]);
 
