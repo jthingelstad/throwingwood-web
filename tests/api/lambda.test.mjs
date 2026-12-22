@@ -263,11 +263,16 @@ test("device checks: asked of the push function, routed to the api's deviceCheck
   assert.deepEqual(JSON.parse(Buffer.from(sent[0].Payload)), {
     deviceCheck: job,
   });
+  // a pitch's match, asked for again: the same function, another job
+  const match = { pitch: "k7mpq2rstw", made: 1, n: 1 };
+  await checkStarter(on, { site: true, client, key: "verify" })(match);
+  assert.equal(sent[1].FunctionName, "throwing-wood-api");
+  assert.deepEqual(JSON.parse(Buffer.from(sent[1].Payload)), { verify: match });
   await checkStarter(
     { BADGES: "on", AWS_LAMBDA_FUNCTION_NAME: "throwing-wood-api" },
     { push: true, client },
   )(job);
-  assert.equal(sent[1].FunctionName, "throwing-wood-api");
+  assert.equal(sent[2].FunctionName, "throwing-wood-api");
   // badges off, or no function named: no checks (every match played again in the request)
   assert.equal(
     checkStarter({ ...on, BADGES: "off" }, { site: true, client }),

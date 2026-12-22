@@ -6,6 +6,7 @@ import { variantAsked } from "./social.mjs";
 // Authentication and account transactions stay with createAccounts.
 export function rewardRoutes({
   badges,
+  modeChecks = null,
   emotes,
   social,
   signedIn,
@@ -67,6 +68,8 @@ export function rewardRoutes({
     // the gifts due, and the ones not yet seen (API.md "Gifts"): a client that reads
     // its chips needs no other call to show them
     await badges.gifts.pay(id);
+    // its modes' matches still waiting for a check, whose chips are not in yet
+    await modeChecks?.look(id, variant ? [variant] : (acct.modes ?? []));
     if (variant) return json(200, await modeChips.mine(id, variant));
     const mine = await badges.chips.mine(id);
     return json(200, { ...mine, news: await newsOf(id) });
