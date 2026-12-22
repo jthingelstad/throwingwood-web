@@ -81,6 +81,8 @@ function trust.sender(s, a, from, ctx)
 	if type(from) ~= "string" or from == "" then return "no sender" end
 	if type(a) ~= "table" then return "not an action" end
 	if s.kind ~= "match" then return "not a match" end
+	-- (4.0.3) a race answers for its lanes (docs/notes/races.md)
+	if s.raceSender then return s:raceSender(a, from, ctx, hostSet(ctx)) end
 	local t = a.type
 	local hosts = hostSet(ctx)
 	local mine = {}
@@ -158,14 +160,16 @@ function trust.apply(s, a, o)
 		-- the computer's throw from a member who is not the host (the host changed while
 		-- it was on its way): taken when it is exactly the engine's own, which anyone may
 		-- relay
-		local r = a.type == "variant" and check.variant(s, a) or check.throw(s, a)
+		local r = s.raceCheck and s:raceCheck(a) or (a.type == "variant" and check.variant(s, a) or check.throw(s, a))
 		if r.ok then why, checked = nil, true end
 	end
 	if why then return refuse(s, "sender", why) end
 	if o.check and not checked then
 		local t = a.type
 		local r
-		if t == "throw" then
+		if s.raceCheck then
+			r = s:raceCheck(a)
+		elseif t == "throw" then
 			r = check.throw(s, a)
 		elseif t == "variant" then
 			r = check.variant(s, a)
@@ -240,7 +244,7 @@ function trust.rebuild(d)
 			end
 			out.applied = i
 			if e.h ~= nil and out.differsAt == nil and s:hash() ~= e.h then out.differsAt = i - 1 end
-			if s.kind == "match" and s.m.game.turn > trust.MAX_TURNS and i < #d.log then
+			if s.kind == "match" and s.m and s.m.game.turn > trust.MAX_TURNS and i < #d.log then
 				out.refusedAt, out.why = i, "past the longest match a rebuild plays"
 				break
 			end

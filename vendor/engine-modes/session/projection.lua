@@ -158,10 +158,12 @@ local viewOut
 function viewOut(S, J, method, r)
 	if wideCam or not viewSide or not S or not VIEW[method] or type(r) ~= "table" then return r end
 	if method == "showAt" then
-		if wide.T(S.recSide, viewSide) == "B" and r.items then
+		-- (4.0.3) a race's showAt says whose lane it drew: that lane's throw fits the camera
+		local P = (r.lane and S.laneSession and S:laneSession(r.lane)) or S
+		if wide.T(P.recSide, viewSide) == "B" and r.items then
 			r.items = wide.items("B", r.items)
-			if r.provisional then r.camera = flightCam(S, r.t)
-			elseif S.recording then r.camera = recordingCam(S, r.t) end
+			if r.provisional then r.camera = flightCam(P, r.t)
+			elseif P.recording then r.camera = recordingCam(P, r.t) end
 		end
 		r.view = viewSide
 		return r

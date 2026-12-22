@@ -289,12 +289,26 @@ function badgefacts.ofMode(d)
 	r:finish()
 	local refused = played(d, verify, r)
 	if refused then return refused end
-	local g = r.s.m.game
-	local hook = tw.modes.hook(g, "facts")
+	-- (4.0.3) a race (docs/notes/races.md) has no game of its own: its definition and result
+	local s = r.s
+	-- a race's actions carry times only the pitch's stamps can hold to the clock: with verify,
+	-- each entry's `ts` and the start's stamp `started` (stamped: every action had one and passed)
+	local stamped
+	if verify and s.stampsProblem then
+		local why, all, at = s:stampsProblem(d.log, d.started)
+		if why then return { ok = false, step = "stamps", why = why, at = at } end
+		stamped = all or nil
+	end
+	local g = s.m and s.m.game or nil
+	local def = tw.modes.get(s.opts.variant, s.opts.game)
+	local hook = def and def.facts
 	local seats = json.object {}
-	for _, side in ipairs { "A", "B" } do seats[side] = hook and json.object(hook(r.s, side) or {}) or json.object {} end
-	return { ok = true, variant = g.variant.id, game = g.variant.game, rev = g.variant.rev, scene = r.s.opts.scene, winner = g.winner,
-		how = g.how, seats = seats }
+	-- a game's seats are its sides; a race's are all its lanes (it says which)
+	local sides = s.factSides and s:factSides() or { "A", "B" }
+	for _, side in ipairs(sides) do seats[side] = hook and json.object(hook(s, side) or {}) or json.object {} end
+	local res = g or s.race
+	return { ok = true, variant = def.id, game = s.opts.game, rev = s.opts.variantRev, scene = s.opts.scene,
+		winner = res.winner, how = res.how, seats = seats, stamped = stamped }
 end
 
 tw.web.badgefacts = badgefacts

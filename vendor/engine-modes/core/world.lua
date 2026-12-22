@@ -4461,7 +4461,8 @@ end
 --   toppled               ids of kubbs and kings that toppled in this throw
 --   kingToppled           true if a king toppled
 --   outNotToppled         ids of kubbs that ended outside the pitch without toppling
---   bodies[id]            {kind, x, y, z, qw, qx, qy, qz, toppled, touched, out, leftPitch}
+--   bodies[id]            {kind, x, y, z, qw, qx, qy, qz, toppled, touched, out, leftPitch,
+--                         touchT (4.0.3: when it was first struck, nil if never)}
 --   firstContact, firstHit  the projectile's first contact (any) and first body hit
 --   blast, shieldHit        (opts.special) { t, x, y, r } and { t, x, y, z, id }, when they happened
 function world.result(w)
@@ -4481,6 +4482,7 @@ function world.result(w)
 		r.bodies[b.id] = {
 			kind = b.kind, x = b.x, y = b.y, z = b.z, qw = b.qw, qx = b.qx, qy = b.qy, qz = b.qz,
 			toppled = b.toppled, touched = b.touched, out = out, leftPitch = b.leftPitch,
+			touchT = b.touchT,
 		}
 		if world.tune.seatHistory > 0 and b.kind == "kubb" then
 			-- nil means a new placement. A loose or thrown piece has no

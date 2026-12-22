@@ -384,8 +384,8 @@ end
 
 local function matchOptions(o)
 	local out = {}
+	local def
 	if o.variant ~= nil then
-		local def
 		o, def = modeOptions(o)
 		out.variant, out.variantRev, out.game = def.id, def.rev, def.game
 		if def.options then
@@ -483,12 +483,18 @@ local function matchOptions(o)
 				-- a person's throw level (1.3.0): the meter they throw on, easy, standard or
 				-- hard (plan.THROW_LEVELS). Kept only when given and not standard, the
 				-- default, so a match without it has the start a match always had
-				if p.throw ~= nil and p.throw ~= plan.THROW_DEFAULT then
-					if not plan.isThrowLevel(p.throw) then
-						error("newMatch: Team " .. side .. "'s player " .. i .. "'s throw level is easy, standard or hard", 0)
-					end
-					players[#players].throw = p.throw
+				local tl = p.throw
+				if tl ~= nil and not plan.isThrowLevel(tl) then
+					error("newMatch: Team " .. side .. "'s player " .. i .. "'s throw level is easy, standard or hard", 0)
 				end
+				-- (4.0.3) a mode that takes some throw levels only (its definition's
+				-- throwLevels) holds everyone else to its first, whatever they asked for
+				if def and def.throwLevels then
+					local ok = false
+					for _, x in ipairs(def.throwLevels) do if x == (tl or plan.THROW_DEFAULT) then ok = true end end
+					if not ok then tl = def.throwLevels[1] end
+				end
+				if tl ~= nil and tl ~= plan.THROW_DEFAULT then players[#players].throw = tl end
 			end
 			if players[#players].name then taken[players[#players].name] = true end
 		end
@@ -617,6 +623,12 @@ function session.new(o)
 	needTune()
 	o = o or {}
 	if o.mode == "kid" then error("new: Kid mode was removed in 2.1.1", 0) end
+	-- (4.0.3) a mode's game played as a race (docs/notes/races.md) is made by its definition
+	local raceDef = o.mode == "match" and o.variant ~= nil and tw.modes.get(o.variant, o.game) or nil
+	if raceDef and raceDef.race then
+		local r = raceDef.race.new(o)
+		if r then return r end
+	end
 	if o.variant == nil or o.mode ~= "match" then checkScene(o.scene) end
 	local s = setmetatable({}, Session)
 	s.kind = (o.mode == "match") and "match" or "practice"
@@ -2109,6 +2121,13 @@ end
 function session.renameIds(start, renamed)
 	local a, b = session.restore(start), session.restore(renamed)
 	local ids = {}
+	-- (4.0.3) a race's players are in its lanes, each a match of its own
+	if not a.m and a.race and b.race then
+		for _, L in ipairs(a.race.lanes) do
+			for id, to in pairs(session.renameIds(a.lanes[L]:snapshot(), b.lanes[L]:snapshot())) do ids[id] = to end
+		end
+		return ids
+	end
 	for _, side in ipairs { "A", "B" } do
 		local pa, pb = a.m.game.teams[side].players, b.m.game.teams[side].players
 		assert(#pa == #pb, "renameIds: side " .. side .. " has other players")
@@ -2172,6 +2191,16 @@ end
 function session.restore(text, control, opts)
 	needTune()
 	local d = tw.web.snapshotTransfer.read(text)
+	-- (4.0.3) a race (docs/notes/races.md): its definition restores it, each lane as a match
+	if type(d) == "table" and type(d.race) == "table" then
+		local def = tw.modes.get(d.race.id, d.race.game)
+		if not (def and def.race) then error("restore: " .. tw.modes.refusal(d.race.id, d.race.rev), 0) end
+		-- the race's own names (its options) as well as each lane's, which its restore checks
+		if opts and opts.names ~= nil then
+			tw.web.namecheck.strict(opts.names, "restore", function() return tw.web.namecheck.snapshot(d) end)
+		end
+		return def.race.restore(d, control, opts)
+	end
 	local bad = tw.web.shape.snapshot(d, opts and opts.strict == true)
 	if bad then error("restore: " .. bad, 0) end
 	checkScene(d.opts.scene, d.opts.variant)
