@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { modeEngineConfig } from "../../tools/build.mjs";
+import { NOT_OPEN, hasMode } from "../../src/modes/index.js";
 
 const asset = async (file, name) => `/assets/${name}.json`;
 
@@ -30,5 +31,21 @@ test("the page is told which modes the engine plays", async () => {
   });
   await assert.rejects(modeEngineConfig(asset, { env, production: true }));
   assert.equal(await modeEngineConfig(asset, { env: {} }), null);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("a deploy build leaves out the modes that are not open yet; a local one has them", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "modes-"));
+  const file = path.join(dir, "bundle.json");
+  fs.writeFileSync(
+    file,
+    JSON.stringify({ "modes/one/mode": "", "modes/two/mode": "" }),
+  );
+  const opts = { env: {}, vendored: { version: "4.0.9" }, file };
+  const modes = async (more) =>
+    (await modeEngineConfig(asset, { ...opts, ...more })).modes;
+  assert.deepEqual(await modes({ production: true, closed: ["two"] }), ["one"]);
+  assert.deepEqual(await modes({ closed: ["two"] }), ["one", "two"]);
+  for (const id of NOT_OPEN) assert.ok(hasMode(id), `${id} is a mode here`);
   fs.rmSync(dir, { recursive: true });
 });

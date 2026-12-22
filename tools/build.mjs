@@ -42,6 +42,7 @@ import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
 import { bundleFile, carriedEngines, modesEngine } from "./lua-bundle.mjs";
+import { NOT_OPEN } from "../src/modes/index.js";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
 import { NAMES_WORDS_PATH, engineWords, wordsText } from "./names-words.mjs";
@@ -145,7 +146,16 @@ export async function configEngines(carried, asset, live = []) {
 // build/development/sources.json). Never the deploy build.
 const modesIn = (map) =>
   Object.keys(map).flatMap((k) => /^modes\/([^/]+)\/mode$/.exec(k)?.[1] ?? []);
-export async function modeEngineConfig(asset, { production, env, vendored }) {
+export async function modeEngineConfig(
+  asset,
+  {
+    production,
+    env,
+    vendored,
+    closed = NOT_OPEN,
+    file = bundleFile("build", "modes"),
+  },
+) {
   const dev = env.KUBB_MODES_SOURCES;
   if (dev && production)
     throw new Error("KUBB_MODES_SOURCES is for local builds only");
@@ -161,11 +171,13 @@ export async function modeEngineConfig(asset, { production, env, vendored }) {
     };
   }
   if (!vendored) return null;
-  const file = bundleFile("build", "modes");
   return {
     version: vendored.version,
     luaUrl: await asset(file, "lua-sources-modes"),
-    modes: modesIn(JSON.parse(await fs.readFile(file, "utf8"))),
+    // a deploy build opens only the modes that are ready (src/modes/index.js)
+    modes: modesIn(JSON.parse(await fs.readFile(file, "utf8"))).filter(
+      (id) => !(production && closed.includes(id)),
+    ),
   };
 }
 
