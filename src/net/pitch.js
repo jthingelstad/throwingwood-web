@@ -1483,11 +1483,12 @@ export class Pitch {
       said = err.message;
       this.note("start", why);
     }
-    // a race whose racer had just gone, or an option newer than this page (PROTOCOL.md
-    // section 4e): it waits in the lobby, and the second says why
-    if (!r && (why === "away" || why === "options")) {
+    // a race whose racer had just gone, an option newer than this page, or a player whose
+    // account has the mode no more (PROTOCOL.md section 4e): it stays in the lobby, and
+    // the last two say why
+    if (!r && ["away", "options", "variant"].includes(why)) {
       if (this.mode === "match" && this.local.n === n) this.toLobby();
-      if (why === "options") this.lobby.say(said);
+      if (why !== "away") this.lobby.say(said);
       return;
     }
     if (!r) {

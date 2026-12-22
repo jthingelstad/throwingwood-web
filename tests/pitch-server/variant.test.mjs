@@ -335,6 +335,49 @@ test("a mode's match waits a week for its people", () => {
 });
 
 const waits = (side) => JSON.stringify({ save: { game: { attacker: side } } });
+test("an account that has the mode no more finishes the match it is in, and starts no other", () => {
+  const h = playing();
+  const without = (acct, extra) => ({ card: card(h, acct, null), ...extra });
+  const why = (f) => [f.t, f.code, f.why];
+  h.close("b");
+  // to play, on any device, as the member of its seat; not to watch it
+  assert.deepEqual(
+    why(enter(h, "o", "olga", BERT, without(BERT, { role: "observer" }))),
+    ["error", "variant", "account"],
+  );
+  const back = enter(h, "b", "bert-phone", BERT, without(BERT));
+  assert.deepEqual([back.t, back.you], ["joined", id("bert")]);
+  h.send("b", act(2));
+  assert.equal(h.take("b").at(-1).t, "ok");
+  // nobody else without the mode comes in by that match
+  assert.deepEqual(
+    why(enter(h, "c", "cleo", "CleoCleoCleoCleo", without("CleoCleoCleoCleo"))),
+    ["error", "variant", "account"],
+  );
+  h.send("b", act(3, { over: true }));
+  h.take("a");
+  const players = h.state.doc.value.match.players;
+  h.send(
+    "a",
+    start(h.state.doc.v, 2, {
+      doc: { ...h.state.doc.value, n: 2, match: { players } },
+    }),
+  );
+  const no = h.take("a").at(-1);
+  assert.deepEqual(
+    [no.code, no.re, no.why, no.without],
+    ["variant", "start", "account", [id("bert")]],
+  );
+  assert.equal(h.state.match.n, 1);
+  // and with the match over it does not come back
+  h.close("b");
+  assert.deepEqual(why(enter(h, "b", "bert-phone", BERT, without(BERT))), [
+    "error",
+    "variant",
+    "account",
+  ]);
+});
+
 const won = (winner, how = "resigned") =>
   JSON.stringify({ save: { game: { phase: "over", winner, how } } });
 const claim = (seq, extra = {}) =>
