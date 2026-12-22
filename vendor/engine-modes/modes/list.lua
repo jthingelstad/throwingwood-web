@@ -4,3 +4,4 @@
 import "core/modes"
 import "modes/baseball/mode"
 import "modes/power/mode"
+import "modes/speed/mode"

@@ -276,7 +276,8 @@ function M.showAt(a)
 		-- rebuild's): nothing to draw yet
 		return { pending = true, provisional = true, held = true, done = false, t = 0, computed = 0 }
 	end
-	return s:showAt(a and a.t or 0) or json.object()
+	-- (4.0.3) a race draws any lane's last throw: `lane` (absent: the client's own)
+	return s:showAt(a and a.t or 0, a and a.lane) or json.object()
 end
 function M.setTarget(a) return need():setTarget(a.x, a.y, a.snap) end
 function M.nudgeTarget(a) return need():nudgeTarget(a.dx, a.dy) end
@@ -451,7 +452,12 @@ end
 -- snapshot? { ok, why }. renameStart { start, names = { A = "<name>" }, log? }: { start, ids,
 -- log? }: the renamed start, the players' ids old to new, and the log with its thrower
 -- actions' ids mapped (session.renameLog), so the renamed match replays to its end.
-function M.checkThrow(a) return check.throw(need(), a) end
+function M.checkThrow(a)
+	local s = need()
+	-- (4.0.3) a race checks a throw in the lane it names
+	if s.checkThrow then return s:checkThrow(a) end
+	return check.throw(s, a)
+end
 -- cpuPlay { at?, recordings? } (1.4.0, docs/SESSION.md "The computer's turn, fast"): every
 -- computer throw until a person is needed, no frames: { steps, need, view }
 function M.cpuPlay(a)

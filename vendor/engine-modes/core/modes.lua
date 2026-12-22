@@ -22,7 +22,10 @@
 --   scenes    the mode's own scenes, the first the default: entries of core/scenes's shape
 --             (`surface` and `set` default to the first of each). A scene belongs to one
 --             mode: no other mode, and not Kubb, plays in it. None: Kubb's default ground
---   play      "turns" (the default) or "race": everyone at once
+--   play      "turns" (the default) or "race": everyone at once, a lane each, made by the
+--             definition's race = { new(o), restore(d, control, opts) } (docs/notes/races.md)
+--   throwLevels  the throw levels a person may throw on, the first the one anyone else is held
+--             to (absent: all)
 --   games     a mode of several games: a list, the first the default, each { id, name } and any
 --             of the fields and hooks below, used in place of the mode's. A match names one in
 --             the option `game`, kept in the snapshot and in g.variant.game

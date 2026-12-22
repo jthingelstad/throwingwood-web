@@ -54,11 +54,20 @@ local function hostOnly(ctx)
 	return truthy(h) and { h } or {}
 end
 
+-- (4.0.3) The side that owns a need: a race's need names its lane, whose player owns it;
+-- its `side` is the lane's own inner side (always A), for the physics and the projection.
+local function ownerSide(need)
+	local lane = get(need, "lane")
+	if truthy(lane) then return lane end
+	return get(need, "side")
+end
+
 -- The members who may act for `need` now (a list; empty for nobody).
 function seats.actorsFor(need, ctx)
 	if not truthy(need) or same(get(need, "kind"), "over") or truthy(get(need, "practice")) then return {} end
 	local side, kind = get(need, "side"), get(need, "kind")
 	if same(kind, "throw") then
+		side = ownerSide(need)
 		if truthy(get(need, "cpu")) or same(side, get(ctx, "cpu")) then return hostOnly(ctx) end
 		local owner = get(get(get(need, "setup"), "thrower"), "key")
 		if isConnected(ctx, owner) then return { owner } end
@@ -124,7 +133,7 @@ end
 -- The member shown as the one acting (the first who may), or "cpu", or nil.
 function seats.shownActor(need, ctx)
 	if not truthy(need) then return nil end
-	if same(get(need, "kind"), "throw") and (truthy(get(need, "cpu")) or same(get(need, "side"), get(ctx, "cpu"))) then
+	if same(get(need, "kind"), "throw") and (truthy(get(need, "cpu")) or same(ownerSide(need), get(ctx, "cpu"))) then
 		return "cpu"
 	end
 	local first = seats.actorsFor(need, ctx)[1]
