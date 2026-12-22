@@ -2,13 +2,19 @@
 // box score alone, opened between halves.
 import { button, clear, h } from "../../ui/dom.js";
 import { BOX_KEY, boxTable, lineTable } from "./score.js";
-import { finish, status } from "./words.js";
+import { finish, inningsOf, status } from "./words.js";
 
 const scores = (ctx, view) => [
   h("div.bb-board", lineTable(view, ctx.side)),
   h("div.bb-boxed", boxTable(view, ctx.side)),
   h("p.bb-key", BOX_KEY),
 ];
+
+// How many innings it was, when that is not the six of an ordinary game.
+const eyebrow = (view) =>
+  inningsOf(view) === 6
+    ? "Final · Baseball Kubb"
+    : `Final · Baseball Kubb · ${inningsOf(view)} innings`;
 
 export function boxCard(ctx, view, close) {
   return h(
@@ -43,7 +49,7 @@ export function end(ctx) {
         { role: "dialog", "aria-label": said.title, "data-test": "final" },
         h(
           "header",
-          h("p.bb-eyebrow", "Final · Baseball Kubb"),
+          h("p.bb-eyebrow", eyebrow(view)),
           h("h1", said.title),
           h("p", said.line),
         ),

@@ -7,6 +7,8 @@ import path from "node:path";
 import { modeEngineConfig } from "../../tools/build.mjs";
 import { NOT_OPEN, hasMode } from "../../src/modes/index.js";
 
+// (an engine asked for its options, in place of a real one)
+const options = async () => ({});
 const asset = async (file, name) => `/assets/${name}.json`;
 
 test("the page is told which modes the engine plays", async () => {
@@ -24,11 +26,17 @@ test("the page is told which modes the engine plays", async () => {
     }),
   );
   const env = { KUBB_MODES_SOURCES: file };
-  assert.deepEqual(await modeEngineConfig(asset, { env }), {
+  assert.deepEqual(await modeEngineConfig(asset, { env, options }), {
     version: "4.0.9",
     luaUrl: "/assets/lua-sources-modes.json",
     modes: ["one", "two"],
   });
+  const some = async () => ({ two: [{ id: "x" }], three: [{ id: "y" }] });
+  assert.deepEqual(
+    (await modeEngineConfig(asset, { env, options: some })).options,
+    { two: [{ id: "x" }] },
+    "what a player picks, of the modes it plays",
+  );
   await assert.rejects(modeEngineConfig(asset, { env, production: true }));
   assert.equal(await modeEngineConfig(asset, { env: {} }), null);
   fs.rmSync(dir, { recursive: true });
@@ -41,7 +49,7 @@ test("a deploy build leaves out the modes that are not open yet; a local one has
     file,
     JSON.stringify({ "modes/one/mode": "", "modes/two/mode": "" }),
   );
-  const opts = { env: {}, vendored: { version: "4.0.9" }, file };
+  const opts = { env: {}, options, vendored: { version: "4.0.9" }, file };
   const modes = async (more) =>
     (await modeEngineConfig(asset, { ...opts, ...more })).modes;
   assert.deepEqual(await modes({ production: true, closed: ["two"] }), ["one"]);

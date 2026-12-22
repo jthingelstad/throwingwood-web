@@ -1439,3 +1439,41 @@ both(
   },
   checking,
 );
+
+both(
+  "a match says what was picked of its mode's options, and no more of them",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const lines = async (seed, variantOptions) => {
+      const g = homeGame({ seed, over: null, variantOptions });
+      const { id } = (await sendHome(s, a, g)).json;
+      return (await listHome(s, a)).find((x) => x.id === id).options;
+    };
+    assert.deepEqual(await lines(1, { innings: 9 }), { innings: 9 });
+    assert.equal(await lines(2, undefined), undefined);
+    assert.deepEqual(
+      await lines(3, {
+        game: "two",
+        night: true,
+        park: "old",
+        note: "Not A Plain Word",
+        "bad key": 1,
+        half: 1.5,
+        list: [1],
+        deep: { a: 1 },
+      }),
+      { night: true, park: "old" },
+    );
+    // on a pitch, for both players
+    const meta = {
+      ...META,
+      setup: { ...META.setup, variantOptions: { innings: 8 } },
+    };
+    await match(s, code, seats, { meta }).start();
+    for (const who of [a, b])
+      assert.deepEqual((await games(who)).find((g) => g.pitch).options, {
+        innings: 8,
+      });
+  },
+  () => checking(),
+);

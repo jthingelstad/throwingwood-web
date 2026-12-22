@@ -695,7 +695,12 @@ function board(ctx, cam, kx, B, v) {
       for (let i = 0; i < n; i++) {
         const runs = l?.innings?.[i];
         if (runs != null)
-          ctx.fillText(String(runs), x0 + i * cell * 1.13 + cell / 2, cy);
+          ctx.fillText(
+            String(runs),
+            x0 + i * cell * 1.13 + cell / 2,
+            cy,
+            cell * 0.8,
+          );
       }
     }
     ctx.fillStyle = PARK.cap;

@@ -89,8 +89,9 @@ export function how(ctx) {
           "div.bb-body",
           h(
             "ul.bb-rules",
-            RULES(inningsOf(ctx.view?.() ?? null)).map(([pic, title, text]) =>
-              h("li", pic, h("span", h("b", title), h("span", text))),
+            RULES(inningsOf(ctx.view?.() ?? ctx.options)).map(
+              ([pic, title, text]) =>
+                h("li", pic, h("span", h("b", title), h("span", text))),
             ),
           ),
         ),

@@ -36,6 +36,22 @@ const GAME_ID = /^[a-z0-9-]{1,24}$/;
 const gameOf = (meta) =>
   GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup.game : null;
 
+// What was picked of the mode's options (Baseball Kubb's innings), from the match's own:
+// plain values alone, never a list of players. The list shows only what its page's engine
+// offers. { options } for a row, or nothing.
+const OPTION_ID = /^[a-z][A-Za-z0-9]{0,23}$/;
+const plain = (v) =>
+  Number.isSafeInteger(v) ||
+  typeof v === "boolean" ||
+  (typeof v === "string" && GAME_ID.test(v));
+const pickedOf = (meta) => {
+  const vo = meta?.setup?.variantOptions;
+  const own = Object.entries(isObject(vo) ? vo : {})
+    .filter(([k, v]) => k !== "game" && OPTION_ID.test(k) && plain(v))
+    .slice(0, 8);
+  return own.length ? { options: Object.fromEntries(own) } : {};
+};
+
 const SIDES = ["A", "B"];
 const otherOf = (side) => (side === "A" ? "B" : "A");
 
@@ -219,6 +235,7 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
           sk: rowKey(match),
           variant,
           ...(game ? { game } : {}),
+          ...pickedOf(meta),
           pitch,
           made,
           n,
@@ -341,6 +358,7 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
         ...homeKey(acct, from, key),
         variant: from.variant,
         ...(game ? { game } : {}),
+        ...pickedOf({ setup: from.opts }),
         home: key,
         record,
         pitch: null,
@@ -417,6 +435,7 @@ export function modeGameLine(row, state, now, waitMs) {
   return {
     variant: row.variant,
     game: row.game ?? null,
+    ...(row.options ? { options: row.options } : {}),
     n: row.n,
     started: row.started,
     at,

@@ -92,6 +92,9 @@
 .bb-line thead .bb-total.bb-LS {
   width: 8.4%;
 }
+.bb-line.bb-many .bb-name {
+  width: 24%;
+}
 .bb-line tbody .bb-name span {
   display: block;
   overflow: hidden;
@@ -222,6 +225,14 @@
   }
   .bb-line thead th {
     font-size: 13px;
+  }
+  .bb-line.bb-many .bb-name {
+    width: 25%;
+  }
+  /* ten runs in an inning: apart from the ones beside it */
+  .bb-line.bb-many td.bb-ten {
+    font-size: 11px;
+    letter-spacing: -0.3px;
   }
   .bb-line tbody .bb-name span {
     padding-left: 3px;

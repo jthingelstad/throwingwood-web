@@ -142,6 +142,7 @@ import { element } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
 import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
+import { allOptions, withOptions } from "./modes/options.js";
 import { moveEveryone, openOther } from "./modes/other.js";
 import { startModeSolo } from "./modes/solo.js";
 import { sentLine } from "./modes/paid.js";
@@ -153,6 +154,7 @@ import {
   finishedModeGames,
   keptModeGame,
   modeLevel,
+  modeOptions,
   modeOfRecord,
   pickMode,
   pickedMode,
@@ -746,7 +748,12 @@ async function bootHome() {
       showModes();
     },
     onModeLevel: (id, level) => setModeLevel(id, level),
-    onHow: (mode) => openHow(mode.mod, ui),
+    onHow: (mode) =>
+      openHow(
+        mode.mod,
+        ui,
+        allOptions(optionsOfMode(mode.id), modeOptions(mode.id)),
+      ),
     signIn: () => acct?.signIn(),
     // Settings over the tabs (src/ui/look/settings.jsx): the device's settings, and the
     // account's rows while signed in
@@ -951,6 +958,9 @@ async function bootHome() {
     online[id] = got;
     showModes();
   }
+  // what a mode's engine lets a player pick before a game, from the build (the home runs
+  // no modes' engine)
+  const optionsOfMode = (id) => config.modeEngine?.options?.[id] ?? [];
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {
     const at = (t) =>
@@ -966,7 +976,7 @@ async function bootHome() {
         ? `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${id}&play=1&resume=1`)}`
         : null,
       name: `You vs ${botName(g.level)}`,
-      line: g.brief,
+      line: withOptions(g.brief, optionsOfMode(id), g.options),
       when: at(g.at),
     });
     const kept = keptModeGame(id);
@@ -974,6 +984,7 @@ async function bootHome() {
       ...online[id],
       here: finishedModeGames(id).map((g) => g.sent),
       bot: botName,
+      words: (line, picked) => withOptions(line, optionsOfMode(id), picked),
       href: (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`,
     }).map((g) => ({ ...g, when: at(g.at) }));
     return [

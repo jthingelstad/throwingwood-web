@@ -6,13 +6,15 @@
 import { LanePitch } from "./lanes.js";
 import { PitchError, PITCH_CODE } from "../net/pitch-client.js";
 import { findingApi } from "../net/finding.js";
-import { joinTeam, lobbyOf } from "../net/lobby.js";
+import { joinTeam, lobbyOf, setOptions } from "../net/lobby.js";
 import { linkOrigin } from "../site/config.js";
 import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
 import { SOLO_WORDS, revOf } from "./solo.js";
+import { optionsIn, pickedOptions } from "./options.js";
+import { modeOptions, setModeOption } from "./saves.js";
 import { paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
 
@@ -270,8 +272,37 @@ export class ModePitch extends LanePitch {
       share: () => this.share(),
       start: () => this.start(),
       other: () => this.playOther(),
+      options: () => this.options,
+      pick: (option, value) => this.pickOption(option, value),
       games: this.games,
       home: this.home,
+    });
+  }
+
+  // ---------- the mode's options (options.js) ----------
+
+  // The engine's, asked once.
+  get options() {
+    return (this.optionList ??= optionsIn(this.game.engine, this.variant));
+  }
+
+  // The host picks one while they wait. It is remembered for the next game too; the
+  // document has it for this pitch's games, a rematch among them.
+  async pickOption(option, value) {
+    setModeOption(this.variant, option, value);
+    await this.write((d) =>
+      this.room.isHost()
+        ? this.withOptions(d, { ...d.variantOptions, [option]: value })
+        : undefined,
+    );
+    this.renderLobby();
+  }
+
+  // `doc` with `picked` of the options, or undefined when that changes nothing.
+  withOptions(doc, picked) {
+    if (!this.options.length) return undefined;
+    return setOptions(doc, {
+      variantOptions: pickedOptions(this.options, picked),
     });
   }
 
@@ -304,7 +335,11 @@ export class ModePitch extends LanePitch {
       this.filling = true;
       await this.write((d) => {
         const side = d?.variant === this.variant && freeSide(d, this.you);
-        return side ? (joinTeam(d, this.you, side) ?? undefined) : undefined;
+        const next = side ? joinTeam(d, this.you, side) : undefined;
+        // a pitch this account made begins with what it picked last
+        return next && this.record?.mine && !l.n && r.isHost()
+          ? (this.withOptions(next, modeOptions(this.variant)) ?? next)
+          : next;
       });
       this.filling = false;
       return this.renderLobby();

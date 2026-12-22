@@ -31,10 +31,10 @@ const copy = (x) => JSON.parse(JSON.stringify(x));
 
 // A computer match of a mode as the pitch keeps one, which one side gives up after its
 // first throws: a whole nine innings takes a quarter of a minute to play again.
-async function played(variant) {
+async function played(variant, more = {}) {
   const e = await Engine.create({ sources: bundleLua(own.dir) });
   useRoomEngine(e);
-  e.call("new", { mode: "match", cpu: "both", variant, seed: 7 });
+  e.call("new", { mode: "match", cpu: "both", variant, seed: 7, ...more });
   const start = e.snapshot();
   const h0 = e.call("hash").hash;
   const log = [];
@@ -107,6 +107,19 @@ test("a mode's match gives each side's facts, and a forged one none", async () =
   // and Kubb's match does not play on the modes' engine
   const { variant: _, variantRev: __, ...setup } = r.setup;
   assert.equal((await verify({ ...r, setup })).why, "engine");
+});
+
+test("every length of a Baseball game is checked, and only as the length it was", async () => {
+  for (const innings of [6, 7, 8, 9]) {
+    const { r } = await played("baseball", { variantOptions: { innings } });
+    const out = await verify(r);
+    assert.equal(out.ok, true, `${innings}: ${out.step}`);
+    for (const side of ["A", "B"])
+      assert.equal(out.mode.seats[side].length, innings);
+    const other = copy(r);
+    other.setup.variantOptions = { innings: innings === 9 ? 8 : 9 };
+    assert.equal((await verify(other)).ok, false);
+  }
 });
 
 test("the package has the modes' engine, and no list of engines names it", () => {

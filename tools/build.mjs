@@ -41,6 +41,7 @@ import { gamePage, setPreloads, setStylesheets } from "../src/site/layout.mjs";
 import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
+import { Engine } from "../src/engine/index.js";
 import { bundleFile, carriedEngines, modesEngine } from "./lua-bundle.mjs";
 import { NOT_OPEN } from "../src/modes/index.js";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
@@ -140,12 +141,26 @@ export async function configEngines(carried, asset, live = []) {
   return engines;
 }
 
-// The game modes' engine for the page config ({ version, luaUrl, modes }, docs/MODES.md
-// "The engine"; `modes` the ids it plays), or null while none is vendored. A local build may be given an engine under
+// The game modes' engine for the page config ({ version, luaUrl, modes, options }, docs/MODES.md
+// "The engine"; `modes` the ids it plays, `options` what a player picks before a game of
+// those that have any, by id), or null while none is vendored. A local build may be given an engine under
 // development instead: KUBB_MODES_SOURCES, its module map (kubb-engine's
 // build/development/sources.json). Never the deploy build.
 const modesIn = (map) =>
   Object.keys(map).flatMap((k) => /^modes\/([^/]+)\/mode$/.exec(k)?.[1] ?? []);
+// The engine's own words for them, asked as the site is built: the home draws the choice
+// without running the modes' engine.
+async function modeOptions(sources) {
+  const engine = await Engine.create({ sources });
+  try {
+    const list = engine.call("modes", {})?.modes ?? [];
+    return Object.fromEntries(
+      list.filter((m) => m.options?.length).map((m) => [m.id, m.options]),
+    );
+  } finally {
+    engine.lua?.global?.close?.();
+  }
+}
 export async function modeEngineConfig(
   asset,
   {
@@ -154,8 +169,17 @@ export async function modeEngineConfig(
     vendored,
     closed = NOT_OPEN,
     file = bundleFile("build", "modes"),
+    options = modeOptions,
   },
 ) {
+  const told = async (map, modes) => {
+    const all = await options(map);
+    const mine = Object.entries(all).filter(([id]) => modes.includes(id));
+    return {
+      modes,
+      ...(mine.length ? { options: Object.fromEntries(mine) } : {}),
+    };
+  };
   const dev = env.KUBB_MODES_SOURCES;
   if (dev && production)
     throw new Error("KUBB_MODES_SOURCES is for local builds only");
@@ -167,17 +191,19 @@ export async function modeEngineConfig(
     return {
       version,
       luaUrl: await asset(dev, "lua-sources-modes"),
-      modes: modesIn(map),
+      ...(await told(map, modesIn(map))),
     };
   }
   if (!vendored) return null;
+  const map = JSON.parse(await fs.readFile(file, "utf8"));
   return {
     version: vendored.version,
     luaUrl: await asset(file, "lua-sources-modes"),
     // a deploy build opens only the modes that are ready (src/modes/index.js)
-    modes: modesIn(JSON.parse(await fs.readFile(file, "utf8"))).filter(
-      (id) => !(production && closed.includes(id)),
-    ),
+    ...(await told(
+      map,
+      modesIn(map).filter((id) => !(production && closed.includes(id))),
+    )),
   };
 }
 
