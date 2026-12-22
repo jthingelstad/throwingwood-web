@@ -171,3 +171,39 @@ test("your own news cuts a lesser line short, and is not dropped as old", () => 
   c.push([{ rank: 1, text: "old" }], 2300);
   assert.notEqual(c.at(4900)?.text, "old");
 });
+
+test("before the grace is over, a kubb a full field has no room for is not a block", () => {
+  // by the engine's rule (many.lua record): five stand, four are due. One hit blocks one,
+  // two more come: one stands in the gap, the other is gone
+  const kubb = (id) => ({ id, from: "B", x: 0, y: 5, at: 9000 });
+  const view = (batons, field, incoming, last) => ({
+    lane: "A",
+    many: {
+      fieldMax: 5,
+      landMax: 2,
+      pressure: 1,
+      graceUntil: 20000,
+      attacks: [{ from: "B", to: "A", n: 9, at: 15000 }],
+    },
+    lanes: {
+      A: {
+        batons,
+        cracks: 0,
+        clears: 0,
+        field: field.map(kubb),
+        incoming,
+        last,
+      },
+      B: { batons: 0, cracks: 0, clears: 0, field: [], incoming: 0 },
+    },
+    events: [],
+  });
+  const was = view(5, ["a6", "a7", "a8", "a9", "a10"], 4, null);
+  const now = view(6, ["a7", "a8", "a9", "a10", "a6"], 1, {
+    t: 19000,
+    took: 1,
+    field: ["a6"],
+  });
+  const { blocked, landed, cracked } = landing(was, now);
+  assert.deepEqual([blocked, landed, cracked], [1, 1, 0]);
+});
