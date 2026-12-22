@@ -58,9 +58,11 @@ export function manyEnd(ctx) {
       shown = view;
       const early = need?.kind !== "over";
       if (!early && pending) {
+        // after this turn: the match's over is still being entered, and the game sends
+        // the finished race from it (solo.js finish) before the next one may start
         const go = pending;
         pending = null;
-        go();
+        setTimeout(go, 0);
         return;
       }
       const side = view?.lane ?? ctx.mySide() ?? "A";

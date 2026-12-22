@@ -32,7 +32,7 @@ after(async () => {
 });
 
 let who = 0;
-async function racing(width, height) {
+async function racing(width, height, game = "kingrace") {
   const ctx = await site.browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -56,7 +56,7 @@ async function racing(width, height) {
     data: { name: "Ada Birch", king: "snow", city: null },
   });
   await page.goto(
-    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=kingrace&play=1&nohowto=1&social=accounts`,
+    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=${game}&play=1&nohowto=1&social=accounts`,
   );
   // past GO, this lane aiming
   await page.waitForFunction(
@@ -137,6 +137,40 @@ browserTest(
       held.now,
     );
     assert.equal((await state()).paused, false);
+    await ctx.close();
+  },
+);
+
+browserTest(
+  "the second game stands still while the page is away too",
+  async () => {
+    const { ctx, page } = await racing(390, 844, "many");
+    const away = (on) =>
+      page.evaluate((on) => {
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => on,
+        });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }, on);
+    const state = () =>
+      page.evaluate(() => ({
+        many: !!window.__kubb.game.engine.need()?.variant?.many,
+        now: window.__kubb.game.raceNow(),
+        paused: !document.querySelector("[data-test=speed-paused]").hidden,
+      }));
+    await away(true);
+    const held = await state();
+    assert.equal(held.many, true, "the second game");
+    assert.equal(held.paused, true, "Paused shows");
+    await page.waitForTimeout(2000);
+    await away(false);
+    assert.equal((await state()).now, held.now, "the clock stood still");
+    await page.getByRole("button", { name: "Go on" }).tap();
+    await page.waitForFunction(
+      (t) => window.__kubb.game.raceNow() > t + 500,
+      held.now,
+    );
     await ctx.close();
   },
 );

@@ -2387,6 +2387,8 @@ export class Game {
     const since = this.raceSince?.();
     if (!this.racing || this.raceGo == null || since != null) return false;
     if (this.need?.kind === "over") return false;
+    // the person done, the computers running out the rest: nothing to hold for
+    if (this.raceRushing) return false;
     this.racePausedAt = performance.now();
     this.timedSwing = null;
     this.cancelSwipe?.();
