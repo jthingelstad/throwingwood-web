@@ -442,6 +442,12 @@ button.lk-tile {
 .other-scrim {
   z-index: var(--layer-sheet);
 }
+/* what a game paid (src/modes/paid.js): a pale card on any mode's page */
+.mode-layer .end-chips {
+  align-self: center;
+  max-width: 320px;
+  color: var(--ink);
+}
 .mode-others {
   display: grid;
   gap: 8px;

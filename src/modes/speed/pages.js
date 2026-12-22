@@ -168,6 +168,7 @@ export function end(ctx) {
                 : null,
           ),
           h("div.sp-splits-wrap", table),
+          ctx.actions?.paid?.() ?? null,
           h(
             "div.sp-end-go",
             again

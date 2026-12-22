@@ -50,10 +50,7 @@ export function end(ctx) {
         h(
           "div.bb-body",
           scores(ctx, view),
-          h(
-            "p.bb-key",
-            "A preview mode earns no chips or badges and stays out of your Kubb stats.",
-          ),
+          ctx.actions?.paid?.() ?? null,
           other
             ? button("Play something else", other, "quiet", {
                 "data-test": "end-other",

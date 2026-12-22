@@ -88,6 +88,7 @@ export function end(ctx) {
               ),
             )
           : null,
+        ctx.actions?.paid?.() ?? null,
         other
           ? button("Play something else", other, "quiet", {
               "data-test": "end-other",
