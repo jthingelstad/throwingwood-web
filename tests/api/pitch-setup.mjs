@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
+import { memoryRecords } from "../../backend/api/records.mjs";
 import {
   dynamoAccountsStore,
   memoryAccountsStore,
@@ -43,6 +44,8 @@ export function setup({
   const pitches = memoryStore({ now });
   const recorded = new Set(); // the pushes kept in the games bucket
   const jobs = []; // the checks asked for
+  const records = memoryRecords(); // the matches sent from one device
+  const deviceJobs = [];
   const api = createApi({
     recordPush: async ({ key }) => {
       const had = recorded.has(key);
@@ -51,8 +54,15 @@ export function setup({
     },
     store: pitches,
     ...(verifyMatch
-      ? { verifyMatch, startVerify: async (job) => jobs.push(job) }
+      ? {
+          verifyMatch,
+          startVerify: async (job) => jobs.push(job),
+          startDeviceCheck: async (job) => deviceJobs.push(job),
+        }
       : {}),
+    recordGame: records.recordGame,
+    readGame: records.readGame,
+    eraseGames: records.eraseGames,
     reelEngines,
     badges: runBadges ? { store, runBadges } : null,
     origins: [ORIGIN],
@@ -181,5 +191,14 @@ export function setup({
       return out;
     },
     again: (job) => api.verify(job),
+    records: records.kept,
+    deviceJobs,
+    // the same for the matches sent from one device
+    async checkDevices() {
+      const out = [];
+      for (const job of deviceJobs.splice(0))
+        out.push((await api.deviceCheck(job)).deviceCheck);
+      return out;
+    },
   };
 }

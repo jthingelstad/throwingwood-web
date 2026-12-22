@@ -6,6 +6,9 @@
 //   acct#<id>  mode-game#<variant>#<started>#<code>#<made>#<n>
 //                 one match the account has a seat in, from its start; `over` once it is
 //                 whole. By the time it started, so a page is the newest first.
+//   acct#<id>  mode-game#<variant>#<started>#home#<key>
+//                 a match against the computer from one device (`home`: its key), written
+//                 whole once it is over; `record` its recording in the games bucket
 //   acct#<id>  mode-played#<code>   { at }   a pitch it has played on, for
 //                 `account/pitches?variant=<id>`
 //
@@ -13,7 +16,7 @@
 // been played again on its engine (core.mjs verify), the row takes each seat's `facts`, as
 // the mode's rules give them, with the `rev` and `engine` that did, and what it `paid`
 // (mode-chips.mjs); `checked` is false for one that did not play again the same.
-import { isObject } from "./checks.mjs";
+import { ApiError, isObject } from "./checks.mjs";
 import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, pad, seatsOfMatch } from "./game-log.mjs";
 import { createModeChips } from "./mode-chips.mjs";
@@ -28,6 +31,46 @@ const rowKey = ({ variant, started, pitch, made, n }) =>
 const GAME_ID = /^[a-z0-9-]{1,24}$/;
 const gameOf = (meta) =>
   GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup.game : null;
+
+const SIDES = ["A", "B"];
+const otherOf = (side) => (side === "A" ? "B" : "A");
+
+// What the row of a match from Home is read from: its start's own options. The mode, the
+// person's side, and when it started by the device's clock (which orders the list and
+// names the row, so a match sent twice is one). Null for anything but one side of people
+// against one the computer plays, and for a race: its times are the device's own, which
+// no check can prove.
+export function homeStart(start) {
+  let first = null;
+  try {
+    first = JSON.parse(start);
+  } catch {}
+  const opts = first?.opts;
+  if (!isObject(opts) || typeof opts.variant !== "string" || first.race)
+    return null;
+  const cpu = [opts.cpu ?? []].flat();
+  const bots = SIDES.filter((side) => {
+    const players = opts.teams?.[side]?.players;
+    return (
+      cpu.includes(side) ||
+      (Array.isArray(players) &&
+        players.length > 0 &&
+        players.every((p) => p?.cpu === true))
+    );
+  });
+  if (bots.length !== 1) return null;
+  const s = isObject(opts.start) ? opts.start : {};
+  const at =
+    Date.UTC(s.year, (s.month ?? 1) - 1, s.day ?? 1, s.hour ?? 0, s.min ?? 0) -
+    (Number.isFinite(s.utcOffset) ? s.utcOffset : 0) * 60_000;
+  return {
+    variant: opts.variant,
+    opts,
+    bot: bots[0],
+    side: otherOf(bots[0]),
+    started: Number.isSafeInteger(at) && at > 0 ? at : 0,
+  };
+}
 
 export function createModeGames({ store, tags, now }) {
   const chips = createModeChips({ store, now });
@@ -152,7 +195,84 @@ export function createModeGames({ store, tags, now }) {
     }
   }
 
-  return { started, finished, checked };
+  // ---------- a match from Home (API.md "Modes", "Games from Home") ----------
+
+  const homeKey = (acct, { variant, started }, key) => ({
+    pk: `acct#${acct}`,
+    sk: `${modeGamesOf(variant)}${pad(started, 13)}#home#${key}`,
+  });
+
+  // The account's row for it, or null.
+  const home = (acct, from, key) => {
+    const { pk, sk } = homeKey(acct, from, key);
+    return store.get(pk, sk);
+  };
+
+  // Written once, unchecked: a match sent again finds its row. `final` is the device's
+  // own last snapshot, whose winner the row shows until the check says.
+  async function homeKept(acct, from, key, { at, record, final, actions }) {
+    const { winner, how } = snapFacts(final);
+    const seats = seatsOfMatch(
+      { setup: from.opts, cpu: from.bot },
+      { [from.side]: [acct] },
+    );
+    const tag = (await tags.tagFor(playerTarget(acct))) ?? null;
+    const game = gameOf({ setup: from.opts });
+    await store.put(
+      {
+        ...homeKey(acct, from, key),
+        variant: from.variant,
+        ...(game ? { game } : {}),
+        home: key,
+        record,
+        pitch: null,
+        n: null,
+        started: from.started,
+        side: from.side,
+        seats: {
+          [from.side]: seats[from.side]
+            .slice(0, 1)
+            .map((s) => (s.acct ? { ...s, tag } : s)),
+          [from.bot]: seats[from.bot],
+        },
+        over: true,
+        at,
+        winner,
+        how,
+        actions,
+      },
+      { ifAbsent: true, guard: openGate(acct) },
+    );
+  }
+
+  // The match played again: `played` its facts, or null when it did not. Whether this
+  // call gave the verdict (false: it had one, or there is no such row).
+  async function homeChecked(acct, from, key, played) {
+    const row = await home(acct, from, key);
+    if (!row || row.checked !== undefined) return false;
+    if (!played)
+      return store.edit(
+        row.pk,
+        row.sk,
+        { set: { checked: false, paid: 0, winner: null, how: null } },
+        { equals: { over: true }, missing: ["checked"] },
+      );
+    const facts = played.seats[row.side] ?? {};
+    const winner =
+      facts.result === "won"
+        ? row.side
+        : facts.result === "lost"
+          ? otherOf(row.side)
+          : null;
+    return chips.pay(acct, row, {
+      facts,
+      rev: played.rev,
+      engine: played.engine,
+      more: { winner, how: facts.how ?? null },
+    });
+  }
+
+  return { started, finished, checked, home, homeKept, homeChecked };
 }
 
 // One account's match as its Games screen lists it, or null for one that ended with no
@@ -185,5 +305,8 @@ export function modeGameLine(row, state, now, waitMs) {
     actions,
     // what it paid this account, null until it has been checked
     chips: row.paid ?? null,
+    checked: row.checked ?? null,
+    // a match from Home: the id its `game` answer gave
+    id: row.home ?? null,
   };
 }

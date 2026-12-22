@@ -307,7 +307,7 @@ export function lambdaShareChecker({
 }) {
   return async function checkShare(
     g,
-    { vouched = [], facts = null, started = null } = {},
+    { vouched = [], facts = null, started = null, home = false } = {},
   ) {
     const deadline = now() + waitMs;
     const payload = Buffer.from(
@@ -315,6 +315,7 @@ export function lambdaShareChecker({
         [key]: g,
         ...(key === "verify" && facts ? { facts } : {}),
         ...(key === "verify" && started ? { started } : {}),
+        ...(key === "verify" && home ? { home } : {}),
         ...(vouched.length ? { vouched } : {}),
       }),
     );

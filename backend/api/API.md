@@ -215,7 +215,8 @@ and is tried once more on a later load). The iPhone app sends `game` too, for a 
 match against a bot (`BadgeMoment.soloGame`), with no `file`, and so does Android
 (`SoloGame.message`). With a session, the kept
 recording's key goes on the account's `device` log row as `record`, so its score sheet
-can be read back ("A game's score sheet").
+can be read back ("A game's score sheet"). A game mode's match is answered and paid by its own
+rules ("Modes", "Games from Home").
 With badges on ("Badges"), a `game` sent with the session's cookie (the web sends it
 `credentials: "same-origin"` only while its `badges` switch is on) also earns that account
 Throws and Matches; a cookie that is not a session, or a badges job that fails, is logged
@@ -1108,7 +1109,7 @@ account later ticked the box: a subscribe that finds the address there already i
 account's). A Buttondown
 that does not answer is logged; the account is deleted anyway. It also deletes the
 account's one-device recordings from the games bucket: every key a `device`
-log row names as `record` ("Your games"), and nothing else, before any row of the account
+log row or a game mode's match from Home names as `record` ("Your games", "Modes"), and nothing else, before any row of the account
 goes. The bucket is versioned, so each leaves a delete marker and its old version expires
 30 days later (docs/PITCH-SERVER.md, `NoncurrentVersionsExpire`): a recording is gone from use at once and from the bucket within
 30 days. A recording that cannot be deleted stops the deletion there (`500`; the log's
@@ -1215,8 +1216,8 @@ and a row for each player's account. They are on no `account/games` page, game l
 friends or regulars, have no tag, no claim and no product line, and count toward no badge.
 Their chips are their mode's own ("Chips and facts" below). The pitch counts its own games and takes the
 time of the last, so it does not fade while it is played. Emotes sent on it count as on any
-pitch. A mode's match sent to `game` is kept as a recording that earns nothing, and one sent
-to `share` is refused `why: "engine"`.
+pitch. A mode's match played on one device is sent to `game` ("Games from Home" below), and one
+sent to `share` is refused `why: "engine"`.
 
 `GET account/games?variant=<id>` is the account's matches of that mode, on every device, by
 when they started, newest first, 20 a page:
@@ -1237,6 +1238,8 @@ when they started, newest first, 20 a page:
       "how": null,
       "actions": 41,
       "chips": null,
+      "checked": null,
+      "id": null,
       "pitch": {
         "tag": "#K7QM3RXT",
         "name": null,
@@ -1264,7 +1267,9 @@ when they started, newest first, 20 a page:
 act next as its last snapshot says (PROTOCOL.md section 4e "Your turn"; null when it is
 nobody's in particular). Over, `won` and
 `how` are the match's own (`save.game.winner`, `how`), as its players' devices ended it, and
-`chips` what it paid this account: null until it has been checked, 0 for nothing. `game` is the one of the mode's games it was, from its options,
+`chips` what it paid this account: null until it has been checked, 0 for nothing. `checked` is
+null until then, true when it played again the same and false when it did not. `id` is a match
+from Home's ("Games from Home"), null for a pitch's. `game` is the one of the mode's games it was, from its options,
 null for the first. A match that ended with no result (its pitch went on to another, or
 nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A pitch with
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
@@ -1303,6 +1308,32 @@ Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and i
 `GET account/chips?variant=<id>` (`403 variant` for an account without the mode) is
 `{ variant, balance, today: { paid, of, until }, streak, zone }`: that mode's day, `of` null
 for no limit. What each match paid is on its line in `account/games?variant=<id>`.
+
+**Games from Home.** A mode's finished match against the computer on one device goes to `game`
+as Kubb's does, with the session's cookie and `forAccount`: `g.mode` `solo`, `start`,
+`actions`, and `hashes` and `final` when there is room. There is no field for the mode: it and
+its revision are the start's own options (`opts.variant`, `opts.variantRev`). The answer is
+`{ "ok": true, "id": "<32 hex>" }`, with no `tag` and no `reward`.
+
+- **Refused for good:** `403 variant` signed out or for an account without the mode,
+  `409 account-changed`, `400 bad-message` for anything but one side of people against one the
+  computer plays (and for a race, whose times are its device's own), and `400 too-big`.
+  `429 too-many`, `500 failed` and `503 unavailable` may be sent again.
+- **Once.** `id` is the match's own, from its engine, start and actions, so the same match sent
+  again, with or without `final`, answers the same `id` and is not kept or paid again. While
+  it has no verdict, sending it again asks for the check again.
+- **In the list.** Its line in `account/games?variant=<id>` is there at once: the same `id`, `pitch`
+  and `n` null, `over` true, `started` from the start's own date, `at` when it was sent, and the
+  computer in `vs` by its level. `won` and `how` are what `final` said until the check, and the
+  check's after it.
+- **The check.** The push function's `deviceCheck` job plays it again from its start and its
+  actions alone (`{ verify, home: true }` to the reel function): the names, every throw the
+  computer made and the bounds of every throw a person made are held, a match that is not over
+  is refused, and so is one in which the computer resigned, which it never does. Then it is paid as a pitch's match is,
+  by the mode's own entry and day. Refused, it is `checked: false`, pays nothing and has no
+  winner. Its `final` is never paid from.
+
+Nothing of Kubb's is written for one: no badges, tag, log row, friend or `product` line.
 
 **Your turn.** When a mode's match waits on a player who has been off the pitch for a
 minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
@@ -2435,6 +2466,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                 |
+| `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
@@ -2736,6 +2768,8 @@ per request. A panel built on `platform.report` covers the Lambda functions only
 | `product`      | a thing a player did that we count                                      | `action` and that action's few fields: below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `verify`       | a finished match's result checked ("Verified results")                  | `pitch`, `made`, `n`, `verify` (`ok`, `does-not-replay`, `engine`, `had`, `busy`, `sealed`, `not-whole`, `bad-job`, `unavailable`), `step` when refused, `tries` when busy, `engine`, `ms`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `badges`       | an account's badges kept something ("Badges")                           | `badges` (what: `kept`, `none`, `kid`, `engine`, `facts-<why>`, `failed`, `first-won`, `first-closed`, `claimed`, `claim-pending`), `kind` for a match: `pitch`, `device` (played again in the request) or `device-fast` (paid from `final`, with `ms`, the keep's time; `final-<why>` when the reel function could not read it, and the match is then played again: a `device` line follows)                                                                                                                                                                                                                                                                                                                                                           |
+| `mode-game`    | a game mode's match from Home was sent ("Games from Home")              | `variant`, `kept` (`kept`, `had`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `mode-check`   | one was checked                                                         | `variant`, `check` (`ok`, `refused`, `had`, `busy`: asked again, `gave-up`, `engine`: no verdict, `no-record`, `unavailable`), `step`, `engine`, `actions`, `tries`, `ageMs`, `ms`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `device-check` | a device match paid at once was checked ("Paid at once, checked after") | `check` (`ok`, `differs`, `refused`, `kept`, `had`, `busy`: asked again, `gave-up`, `failed`, `bad-job`, `skip`), `why` (the refusal or what could not run: `does-not-replay`, `engine-error`, `engine`, `shape`, `busy`, `no-record`, ...), `reversed` and `amount` (the chips taken back) when it took anything back, `engine`, `actions`, `tries`, `ageMs` since the match was submitted when known, `inline` when it ran in the request, `ms`                                                                                                                                                                                                                                                                                                       |
 | `chips`        | chips moved                                                             | `chips` (`match`, `match-unpaid`, `badges` with `levels`, `emote`, `gift`, `reversed` with `amount`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `name-check`   | a typed name was judged ("Typed names")                                 | `kind` (`player`, `pitch`), `name` (the clean text), `verdict` (`ok`, `refused`, `words`, `error`), `reason` (Haiku's few words, the word the list found, or the error's name). Never who asked                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -2744,7 +2778,7 @@ per request. A panel built on `platform.report` covers the Lambda functions only
 | `warn`         | a read we could do without failed, and the call went on without it      | `warn` (`live`: the pitch server's live list, for `pitches/list`), `status` or `name`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `listening`    | the site api's Web Function started and is taking requests              | none                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
-None of the `badges`, `device-check` or `chips` lines names the account, a pitch or a
+None of the `badges`, `device-check`, `mode-game`, `mode-check` or `chips` lines names the account, a pitch or a
 player. A `device-check` of `refused` or `differs` is a device that sent a match the
 engine does not agree with; `gave-up` is a check that never ran, with the pay standing:
 both are worth a panel.

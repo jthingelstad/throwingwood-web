@@ -42,6 +42,8 @@ export async function verifyMatch({
   replay,
   facts = null,
   started = null,
+  // a game mode's match from one device: its start and actions alone (verifyMode)
+  home = false,
   carried,
   sources,
   engine,
@@ -57,7 +59,7 @@ export async function verifyMatch({
     !r ||
     typeof r !== "object" ||
     !Array.isArray(r.log) ||
-    typeof r.snap !== "string" ||
+    (home ? typeof r.start !== "string" : typeof r.snap !== "string") ||
     (typeof r.start !== "string" && (!r.setup || typeof r.setup !== "object"))
   )
     return no("does-not-replay", "shape");
@@ -65,14 +67,15 @@ export async function verifyMatch({
   const own = played
     ? carriedLookup({ carried, engine, sources })(played)
     : null;
-  const variant = variantOf(r);
+  const variant = variantOf(r, home);
+  if (home && !variant) return no("does-not-replay", "variant");
   if (
     !own ||
     majorMinor(own.engine) !== played ||
     (!variant && !engines.includes(played))
   )
     return no("engine", "engine");
-  if (variant) return verifyMode(r, own, variant, started);
+  if (variant) return verifyMode(r, own, variant, { started, home });
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
@@ -158,10 +161,11 @@ export async function verifyMatch({
 }
 
 // The game mode a replay's options name ({ id, rev }), or null for Kubb's.
-function variantOf(r) {
+function variantOf(r, home) {
   try {
     const o = r.setup ?? JSON.parse(r.start)?.opts;
     if (!o?.variant) return null;
+    if (home) return { id: o.variant, rev: o.variantRev ?? null };
     const last = JSON.parse(r.snap);
     return { id: o.variant, rev: last?.opts?.variantRev ?? null };
   } catch {
@@ -174,6 +178,11 @@ function variantOf(r) {
 export const stampsHeld = (snap, out) =>
   !JSON.parse(snap).race || out.stamped === true;
 
+// Whether the computer plays `side`: every other seat's facts name it as their opponent.
+const botPlays = (seats, side) =>
+  seats.some(([x]) => x !== side) &&
+  seats.every(([x, s]) => x === side || Boolean(s.vsBot));
+
 // A game mode's match (backend/api/API.md "Modes"), held to all of the above by the
 // engine's own modeFacts, which gives each side's seat facts too:
 //   { ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }
@@ -181,23 +190,53 @@ export const stampsHeld = (snap, out) =>
 // the engine carried does not play is "engine": no verdict on the match. Nor on a race the
 // engine has not held to the pitch server's stamps (each action's `ts`, the start's
 // `started`), which the api hands over: it says `stamped` when it has.
-async function verifyMode(r, own, { id, rev }, started) {
+//
+// `home`: a match against the computer kept by the device it was played on
+// (backend/api/API.md "Modes", "Games from Home"). Its last snapshot is not asked for: the
+// result is what the engine makes of the start and the actions, held to the same rules. A
+// race from one device has no stamps but the device's own, so it gets no verdict.
+async function verifyMode(r, own, { id, rev }, { started, home }) {
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
     if (!plays.some((m) => m.id === id && m.rev === rev))
       return no("engine", "engine");
+    const log = r.log.map((x) => ({
+      a: x?.a,
+      h: x?.h ?? undefined,
+      ts: x?.ts ?? undefined,
+    }));
+    const engine = e.version ?? own.engine;
+    const facts = (out) => ({
+      ok: true,
+      engine,
+      mode: { variant: out.variant, engine, rev: out.rev, seats: out.seats },
+    });
+    if (home) {
+      if (e.call("checkStart", { start: r.start })?.ok !== true)
+        return no("does-not-replay", "start");
+      if (JSON.parse(r.start).race) return no("engine", "stamps");
+      const out = e.call("modeFacts", {
+        start: r.start,
+        log,
+        names: "check",
+        checkCpu: true,
+        checkThrows: true,
+      });
+      if (out?.ok !== true) return no("does-not-replay", "home");
+      // the engine takes a resignation for either side, and the computer never makes one
+      const seats = Object.entries(out.seats);
+      if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
+        return no("does-not-replay", "computer");
+      return facts(out);
+    }
     const out = e.call("modeFacts", {
       ...(typeof r.start === "string"
         ? { start: r.start }
         : { setup: r.setup }),
       h0: r.h0 ?? undefined,
-      log: r.log.map((x) => ({
-        a: x?.a,
-        h: x?.h ?? undefined,
-        ts: x?.ts ?? undefined,
-      })),
+      log,
       started: started ?? undefined,
       snap: r.snap,
       players: r.players ?? undefined,
@@ -207,12 +246,7 @@ async function verifyMode(r, own, { id, rev }, started) {
     // a race's actions carry times its players' devices wrote: no verdict until the engine
     // says it held them to the pitch's stamps
     if (!stampsHeld(r.snap, out)) return no("engine", "stamps");
-    const engine = e.version ?? own.engine;
-    return {
-      ok: true,
-      engine,
-      mode: { variant: out.variant, engine, rev: out.rev, seats: out.seats },
-    };
+    return facts(out);
   } catch {
     return no("does-not-replay", "engine-error");
   } finally {

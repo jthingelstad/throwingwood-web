@@ -52,6 +52,7 @@ import {
   TURN_NOTICES_SK,
   modesIndex,
   modesOfRow,
+  readModes,
 } from "./modes-flag.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
@@ -2016,13 +2017,15 @@ export function createAccounts({
   async function finishRemoval(id, acct, sessionKey = null) {
     const eh = hash("email", acct.email);
     const rows = await store.query(`acct#${id}`);
-    // Its one-device recordings first, named by its `device` log rows' `record`
+    // Its one-device recordings first, named by the `record` of its `device` log rows
+    // and of its game modes' matches from Home
     // (API.md "The newsletter, your data, leaving"): before any row goes, so a
     // recording that could not be deleted stops the deletion with every row (and
     // so every recording's key) still there, and the retry (the same session, or
     // the next verified sign-in) asks again. A key already gone deletes as nothing.
     const recordings = rows
-      .filter((row) => row.sk.startsWith("log#") && isRecording(row.record))
+      .filter((row) => /^(log|mode-game)#/.test(row.sk))
+      .filter((row) => isRecording(row.record))
       .map((row) => row.record);
     if (recordings.length && eraseGames) {
       try {
@@ -2260,6 +2263,7 @@ export function createAccounts({
 
   return {
     handle,
+    modesOf: (id) => readModes(store, id),
     sessionAccount,
     sessionCardName,
     tags,

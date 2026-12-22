@@ -467,7 +467,9 @@ const checking = () => {
         ok: true,
         engine: "4.0.1",
         mode: {
-          variant: JSON.parse(data).setup.variant,
+          variant: (
+            JSON.parse(data).setup ?? JSON.parse(JSON.parse(data).start).opts
+          ).variant,
           engine: "4.0.1",
           rev: 1,
           seats: { A: reel.facts, B: lost },
@@ -906,3 +908,158 @@ both("emotes sent in a mode's match count as any do", async (s) => {
   for (const pk of [`acct#${a.id}`, `pitch#${code}`])
     assert.equal((await s.store.get(pk, "emote-use"))["crying-baton"], 2);
 });
+
+// A match from Home as the web sends it (API.md "Modes", "Games from Home").
+const homeGame = ({ seed = 1, variant = "baseball", over, ...more } = {}) => ({
+  mode: "solo",
+  engine: "4.0.2",
+  start: JSON.stringify({
+    opts: {
+      mode: "match",
+      variant,
+      variantRev: 1,
+      seed,
+      cpu: "B",
+      computer: "pro",
+      start: {
+        year: 2026,
+        month: 12,
+        day: 10,
+        hour: 11,
+        min: 30,
+        utcOffset: -360,
+      },
+      teams: {
+        A: { name: "Brave Birch", players: [{ name: "Brave Birch" }] },
+        B: { name: "Pro Bot", players: [{ name: "Pro Bot", level: "pro" }] },
+      },
+      ...more,
+    },
+  }),
+  actions: Array.from({ length: 40 }, (_, i) => ({ type: "throw", i })),
+  ...(over === null ? {} : { final: snap(over ?? OVER) }),
+});
+const sendHome = (s, who, g, extra = {}) =>
+  s.call("POST", "/game", { cookie: who?.cookie, body: { g, ...extra } });
+const listHome = async (s, who, variant = "baseball") =>
+  (
+    await s.call("GET", "/account/games", {
+      cookie: who.cookie,
+      query: `variant=${variant}`,
+    })
+  ).json.games;
+
+both(
+  "a match from Home is kept once, checked and paid",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+    const kubb = async () => [
+      (await s.call("GET", "/account/games", { cookie: a.cookie })).body,
+      (await s.call("GET", "/account/stats", { cookie: a.cookie })).body,
+    ];
+    const before = await kubb();
+    const had = (await chipsOf(s, a)).balance;
+    const earned = async () => (await chipsOf(s, a)).balance - had;
+    const g = homeGame();
+    const sent = await sendHome(s, a, g, { forAccount: a.id });
+    assert.equal(sent.status, 200);
+    assert.match(sent.json.id, /^[0-9a-f]{32}$/);
+    const [row, ...rest] = await listHome(s, a);
+    assert.deepEqual(rest, []);
+    assert.deepEqual(
+      [row.id, row.pitch, row.n, row.over, row.side, row.won, row.how],
+      [sent.json.id, null, null, true, "A", true, "nine"],
+    );
+    assert.equal(row.started, Date.UTC(2026, 11, 10, 17, 30));
+    assert.deepEqual(
+      [row.actions, row.chips, row.checked, row.with],
+      [40, null, null, []],
+    );
+    assert.deepEqual(
+      row.vs.map((x) => x.bot),
+      ["pro"],
+    );
+    // sent again before the check, without its last snapshot: the same row, asked again
+    const again = await sendHome(s, a, homeGame({ over: null }));
+    assert.equal(again.json.id, sent.json.id);
+    assert.equal(s.records.size, 1);
+    assert.equal(s.deviceJobs.length, 2);
+    assert.deepEqual(await s.checkDevices(), ["ok", "had"]);
+    assert.equal(reel.asked[0].home, true);
+    const [done] = await listHome(s, a);
+    assert.equal(done.checked, true);
+    assert.ok(done.chips > 0);
+    assert.equal(await earned(), done.chips);
+    // and after it: nothing is asked and nothing more is paid
+    await sendHome(s, a, g);
+    assert.equal(s.deviceJobs.length, 0);
+    assert.equal(await earned(), done.chips);
+    assert.equal((await listHome(s, a)).length, 1);
+    // nothing of Kubb's moved
+    assert.deepEqual(await kubb(), before);
+    const rows = await s.store.query(`acct#${a.id}`);
+    assert.deepEqual(
+      rows.filter((r) => /^(log|match|with|gtag)#/.test(r.sk)),
+      [],
+    );
+    assert.equal(
+      s.lines.some((l) => l.event === "product" && l.action === "game"),
+      false,
+    );
+    // its recording goes with the account
+    const gone = await s.call("DELETE", "/account", { cookie: a.cookie });
+    assert.equal(gone.status, 204);
+    assert.equal(s.records.size, 0);
+  },
+  () => checking(),
+);
+
+both(
+  "a match from Home that is refused, waits, or is not one",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    await grantModes(s.store, a.id, ["baseball", "speed"], { now: s.now });
+    const refused = async (who, g, status, error, extra) => {
+      const r = await sendHome(s, who, g, extra);
+      assert.deepEqual([r.status, r.json.error], [status, error]);
+    };
+    await refused(null, homeGame(), 403, "variant");
+    await refused(b, homeGame(), 403, "variant");
+    await refused(a, homeGame({ variant: "power" }), 403, "variant");
+    await refused(a, homeGame(), 409, "account-changed", { forAccount: b.id });
+    await refused(a, homeGame({ cpu: undefined }), 400, "bad-message");
+    await refused(a, homeGame({ cpu: ["A", "B"] }), 400, "bad-message");
+    await refused(a, { ...homeGame(), mode: "watch" }, 400, "bad-message");
+    // a race's times are its device's own: not taken yet
+    const race = homeGame({ variant: "speed" });
+    race.start = JSON.stringify({ ...JSON.parse(race.start), race: {} });
+    await refused(a, race, 400, "bad-message");
+    assert.equal(s.records.size, 0);
+    const had = (await chipsOf(s, a)).balance;
+
+    // no engine for it: no verdict, and the match sent again asks again
+    reel.out = { ok: false, why: "engine", step: "engine" };
+    await sendHome(s, a, homeGame());
+    assert.deepEqual(await s.checkDevices(), ["engine"]);
+    assert.equal((await listHome(s, a))[0].checked, null);
+    // played again and not so: refused for good, whatever its last snapshot said
+    reel.out = { ok: false, why: "does-not-replay", step: "home" };
+    await sendHome(s, a, homeGame());
+    assert.deepEqual(await s.checkDevices(), ["refused"]);
+    const [row] = await listHome(s, a);
+    assert.deepEqual([row.checked, row.chips, row.won], [false, 0, null]);
+    reel.out = null;
+    await sendHome(s, a, homeGame());
+    assert.equal(s.deviceJobs.length, 0);
+    assert.equal((await chipsOf(s, a)).balance, had);
+    // the result is the check's, not the snapshot's
+    reel.facts = { ...reel.facts, result: "lost", how: "king" };
+    await sendHome(s, a, homeGame({ seed: 2 }));
+    assert.deepEqual(await s.checkDevices(), ["ok"]);
+    const two = (await listHome(s, a)).find((x) => x.checked);
+    assert.deepEqual([two.won, two.how], [false, "king"]);
+  },
+  () => checking(),
+);

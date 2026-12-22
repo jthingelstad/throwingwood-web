@@ -63,11 +63,12 @@ export function devVerifier({
   log = (...a) => console.log(new Date().toISOString(), ...a),
 } = {}) {
   const carried = devCarried(vendorDir);
-  return async function verify(data, { started = null } = {}) {
+  return async function verify(data, { started = null, home = false } = {}) {
     const t0 = Date.now();
     const out = await verifyMatch({
       replay: data,
       started,
+      home,
       carried,
       engines: devReelEngines(vendorDir),
     });
