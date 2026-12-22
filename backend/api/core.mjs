@@ -689,6 +689,7 @@ export function createApi({
     if (item.sealed) return say("sealed");
     let ok = null;
     let out = null;
+    if (item.checked?.old && item.checked.v === item.v) return say("old");
     if (item.checked && item.checked.v === item.v)
       ok = item.checked.ok === true;
     let engine = null;
@@ -728,6 +729,13 @@ export function createApi({
       if (item.variant) {
         if (out?.why === "engine" && out.step === "old" && watcher) {
           await watcher.modeChecked(code, item, OLD_RULES);
+          await store.putChecked(code, {
+            made,
+            n,
+            v: item.v,
+            ok: false,
+            old: true,
+          });
           return say("old", { engine });
         }
         if (out?.why === "engine" || !watcher) return say("engine", { engine });
