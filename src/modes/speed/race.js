@@ -120,6 +120,13 @@ export class Race {
 
 // An engine item ({ id, kind, team, x, y, z, qw, qx, qy, qz }) as the Speedway draws a
 // neighbour's piece: its centre and its long axis, the body's z turned by its rotation.
+// A lane's name: a person's as the race has it (their card's), a computer's as the page
+// names it (its level, "Pro Bot"), the way Kubb's end screen does.
+export function laneName(ctx, lane, X, fallback) {
+  const page = ctx.side(X)?.name;
+  return (lane?.cpu ? (page ?? lane?.name) : (lane?.name ?? page)) ?? fallback;
+}
+
 export function posed(it) {
   if (it.axis) return it;
   const { qw = 1, qx = 0, qy = 0, qz = 0 } = it;

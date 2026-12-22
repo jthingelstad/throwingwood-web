@@ -9,6 +9,7 @@
 import { h } from "../../ui/dom.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock, progressOf, standing } from "./words.js";
+import { laneName } from "./race.js";
 
 const html = (tag, cls, inner) => {
   const el = h(`${tag}.${cls}`);
@@ -129,7 +130,7 @@ export function makeHud(ctx, race) {
     const theirs = race.theirs;
     me.update(mine, "You");
     // the name the page gives the side (the computer's too), as the end screen has it
-    them.update(theirs, ctx.side(race.other)?.name ?? theirs?.name ?? "Them");
+    them.update(theirs, laneName(ctx, theirs, race.other, "Them"));
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";
     // finished, waiting for the other lane to show it was not sooner: the photo

@@ -404,7 +404,12 @@ export class PitchClient {
       } catch {
         return;
       }
-      if (m && typeof m === "object") this.frame(m);
+      if (m && typeof m === "object") {
+        // the server's clock, from its stamps: no stamp is later than its arrival there
+        if (Number.isFinite(m.ts))
+          this.skew = Math.max(this.skew ?? -Infinity, m.ts - Date.now());
+        this.frame(m);
+      }
     };
     ws.onclose = (e) => {
       if (this.ws !== ws) return;
@@ -686,6 +691,17 @@ export class PitchClient {
 
   // `s` of a stamped frame: true when it is the next, false when it is old (seen in a
   // state already) or a jump (then the whole pitch is asked for).
+  // The server's clock now (ms), as its stamps tell it (a race's GO, docs/MODES.md).
+  serverNow() {
+    return Date.now() + (Number.isFinite(this.skew) ? this.skew : 0);
+  }
+
+  // When the running match started on the server's clock, or null.
+  startedAt() {
+    const at = this.log?.start?.at ?? this.match?.at;
+    return Number.isFinite(at) ? at : null;
+  }
+
   stamp(s) {
     if (!Number.isSafeInteger(s)) return true;
     if (s === this.s + 1) {

@@ -413,6 +413,11 @@ export class Pitch {
 
     game.seat = this.seatFor({ sides: [], cpu: false });
     game.onAction = (a, snap, hash) => this.onAction(a, snap, hash);
+    // a race's clock: ms since the match's start on the server's clock (Game.raceNow)
+    game.raceSince = () => {
+      const at = this.mode === "match" ? this.room?.startedAt?.() : null;
+      return at == null ? null : this.room.serverNow() - at;
+    };
     game.onNeed = (need) => this.onNeed(need);
     game.whoActs = (need) => this.who(need);
     game.remoteFeed = () => this.remoteAim();
@@ -1566,6 +1571,8 @@ export class Pitch {
     return {
       sides: control.sides,
       cpu: control.cpu,
+      // this member, for a race: its lane is the seat whose key this is (docs/MODES.md)
+      me: this.you,
       ...(Array.isArray(control.togo) ? { togo: control.togo } : {}),
       mayAct: (need) =>
         this.mode === "match" &&
@@ -1573,7 +1580,10 @@ export class Pitch {
         !this.observe &&
         !this.outOfStep &&
         !this.rebuildWait &&
-        mayAct(need, this.ctx(), this.you),
+        // a race names the lane it asks of: only ever this member's own
+        (need?.lane
+          ? !!need.local && !need.cpu
+          : mayAct(need, this.ctx(), this.you)),
     };
   }
 
@@ -1642,6 +1652,9 @@ export class Pitch {
     if (over) this.overSnap = snap;
     this.room.act({ n, seq, a: action, h: hash, snap: wireSnap, over });
     this.note("commit", seq);
+    // a race's own actions until the pitch takes them: one refused for its seq is
+    // applied again after the other lane's, unchanged (lanes commute; retryRace)
+    if (this.game.racing) (this.raceSent ??= []).push({ n, seq, a: action });
     // a baton to go is kept until the pitch takes it: both sides release at once, so
     // the other's may take this seq first (onRefused)
     if (action?.type === "togo") this.togoSent = { n, seq, a: action };
@@ -1649,6 +1662,7 @@ export class Pitch {
 
   onOk({ seq, dup }) {
     this.note("ok", seq, dup ? "dup" : "");
+    if (this.raceSent) this.raceSent = this.raceSent.filter((x) => x.seq > seq);
   }
 
   // Someone else committed this seq first: their action is on its way, or already here;
@@ -1661,7 +1675,43 @@ export class Pitch {
     const t = this.togoSent;
     if (t && t.n === this.local.n && seq <= t.seq) this.togoRetry = t;
     this.togoSent = null;
+    // a race's own actions from this seq on wait for the pitch's state (retryRace); one
+    // refused because the race is over is dropped there (the engine refuses it too)
+    const mine = (this.raceSent ?? []).filter(
+      (x) => x.n === this.local.n && x.seq >= seq,
+    );
+    if (mine.length) {
+      const have = new Set((this.raceRetry ?? []).map((x) => x.seq));
+      this.raceRetry = [
+        ...(this.raceRetry ?? []),
+        ...mine.filter((x) => !have.has(x.seq)),
+      ].sort((x, y) => x.seq - y.seq);
+      this.raceSent = this.raceSent.filter((x) => x.seq < seq);
+    }
     this.room.resync();
+  }
+
+  // After the pitch's state is taken: a race's own actions the pitch refused, applied
+  // again in order after what it holds, each committed as the next action.
+  retryRace() {
+    const list = this.raceRetry;
+    if (!list?.length) return;
+    if (this.mode !== "match" || this.outOfStep) {
+      this.raceRetry = null;
+      return;
+    }
+    // a rebuild still being made: once it is in
+    if (this.rebuilding || this.rebuildWait || this.game.engine.job) {
+      clearTimeout(this.raceRetryTimer);
+      this.raceRetryTimer = setTimeout(() => this.retryRace(), 50);
+      return;
+    }
+    this.raceRetry = null;
+    for (const x of list) {
+      if (x.n !== this.local.n) continue;
+      const r = this.game.reapplyRace(x.a);
+      this.note("race again", x.a?.type, r?.ok === false ? r.why : "ok");
+    }
   }
 
   // After the pitch's state is taken: the baton to go the pitch refused, applied again
@@ -1746,6 +1796,7 @@ export class Pitch {
       this.room.resync();
     }
     this.retryTogo();
+    this.retryRace();
     this.onMembers();
   }
 
@@ -1832,8 +1883,12 @@ export class Pitch {
       this.acts?.push({ a: a.a, h: a.h, ts: a.ts });
       this.actAt = Date.now();
       // a throw is drawn after its aim has played out on this screen (src/net/aim.js)
+      // (a race shows no other lane's aim: its throw counts at once)
       const due =
-        now + (a.a?.type === "throw" ? this.aimIn.holdFor(a.ts, now) : 0);
+        now +
+        (a.a?.type === "throw" && !this.game.racing
+          ? this.aimIn.holdFor(a.ts, now)
+          : 0);
       this.queue.push({
         seq: a.seq,
         action: a.a,
@@ -1868,7 +1923,8 @@ export class Pitch {
     if (this.rebuildWait || this.outOfStep || this.rebuilding) return;
     while (
       this.queue.length &&
-      game.phase !== "play" &&
+      // (a race's other lanes go on while this lane's throw plays)
+      (game.phase !== "play" || game.racing) &&
       game.phase !== "lift" &&
       !game.engine.job &&
       // a game mode's moment is playing (src/game/mode-host.js): onReleased drains

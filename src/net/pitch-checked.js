@@ -376,6 +376,9 @@ export class PitchChecked {
     }
     try {
       this.game.adopt(snap);
+      // a race's own refused actions, again at once: before the aim the adopt opened
+      // can throw (src/net/pitch.js retryRace)
+      this.retryRace?.();
       return true;
     } catch (err) {
       if (!(err instanceof NamesRefused)) throw err;

@@ -3,6 +3,7 @@
 // the next, so the next aim opens under the word, never after it.
 import { h } from "../../ui/dom.js";
 import { WORDS, clock } from "./words.js";
+import { laneName } from "./race.js";
 
 export function makeMoments(ctx, race) {
   const root = h("div.sp-calls", { "data-test": "speed-calls" });
@@ -32,10 +33,12 @@ export function makeMoments(ctx, race) {
 
   function play(event) {
     const mine = event.lane === race.side;
-    const who =
-      ctx.side(event.lane)?.name ??
-      race.view?.lanes?.[event.lane]?.name ??
-      "They";
+    const who = laneName(
+      ctx,
+      race.view?.lanes?.[event.lane],
+      event.lane,
+      "They",
+    );
     switch (event.kind) {
       case "open":
         if (mine) {
