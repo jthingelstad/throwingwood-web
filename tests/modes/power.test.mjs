@@ -3,6 +3,7 @@
 // are tested there.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { createCanvas } from "@napi-rs/canvas";
 import {
   byPrice,
@@ -335,3 +336,30 @@ test("the Forge draws every piece and every effect, near and far, from both ends
           assert.equal(px[3], 255, "the floor is drawn");
         }
 });
+
+// The rules open with no game, so their page has its own copy of a few of the engine's
+// numbers and names.
+const NUMBERS = "vendor/engine-modes/modes/power/numbers.lua";
+test(
+  "the rules page says what the engine pays, holds and calls its moves",
+  { skip: fs.existsSync(NUMBERS) ? false : "the engine carried has no power" },
+  () => {
+    const lua = fs.readFileSync(NUMBERS, "utf8");
+    const pay = (k) =>
+      Number(new RegExp(`^\\t${k} = (\\d+)`, "m").exec(lua)[1]);
+    assert.deepEqual(
+      EARNS.map(([, n]) => n),
+      ["baton", "field", "base", "extra", "lost"].map(pay),
+    );
+    const pages = fs.readFileSync("src/modes/power/pages.js", "utf8");
+    assert.ok(pages.includes(`The meter holds ${pay("cap")}.`));
+    const named = [...lua.matchAll(/id = "(\w+)", name = "([^"]+)"/g)].map(
+      ([, id, name]) => `${id}: ${name}`,
+    );
+    assert.equal(named.length, 8);
+    assert.deepEqual(
+      NAMES.map((m) => `${m.id}: ${m.name}`).sort(),
+      named.sort(),
+    );
+  },
+);
