@@ -719,7 +719,7 @@
   top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 150px));
 }
 #ui[data-variant="speed"]:has(.many) .center {
-  top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 164px));
+  top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 200px));
 }
 @media (min-width: 900px) and (min-height: 560px) {
   #ui[data-variant="speed"] .center,
@@ -769,8 +769,7 @@
 
 /* ---------- the second game (many-hud.js): a block at the top, in the free band between the
    minimap and MENU (--many-left, --many-right), kept short so it stands above the far
-   kubbs: your place and the clock, the rivals as tiles, your plate with a rival's small
-   pitch either side, one callout. */
+   kubbs: your place and the clock, the rivals as tiles, your plate, one callout. */
 .many {
   --many-bad: #ff6f61;
   --many-slate: #232a35;
@@ -841,8 +840,8 @@
 }
 .many-press-next {
   /* read at a glance on a phone: the stroke kept thin enough that the counters stay open */
-  font-size: 15px;
-  -webkit-text-stroke-width: 3px;
+  font-size: 17px;
+  -webkit-text-stroke-width: 4px;
   white-space: nowrap;
 }
 /* close to going out: a red plate in the pressure's place */
@@ -953,14 +952,6 @@
   text-overflow: ellipsis;
   animation: many-hit 0.3s ease-out;
 }
-/* your own crack, large for a moment, under the callout that says whose kubb it was */
-.many-crack-word {
-  margin: 0;
-  font-size: 44px;
-  -webkit-text-stroke-width: 8px;
-  color: var(--many-bad);
-  animation: many-hit 0.2s ease-out;
-}
 .many-good {
   color: var(--sp-ahead);
 }
@@ -978,7 +969,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .many-hit,
-  .many-crack-word,
   .many-slot[data-kubb="coming"],
   .many[data-danger="2"] .many-warn,
   .many-t[data-at-me="1"] {
@@ -988,13 +978,7 @@
     background: var(--many-bad);
   }
 }
-/* yours between the two beside you */
-.many-lanes {
-  display: flex;
-  align-items: stretch;
-  gap: 4px;
-  max-width: 100%;
-}
+/* yours */
 .many-plate {
   --c: var(--sp-me);
   padding: 4px 8px;
@@ -1103,73 +1087,103 @@
 .many-coming[data-soon="1"] {
   color: var(--many-bad);
 }
-/* a rival's pitch from above: on a phone held upright only, where the hall shows none */
-.many-mini {
-  display: none;
-}
 .many[data-phase="over"] .many-top {
   visibility: hidden;
 }
-@media (orientation: portrait) {
-  .many-mini {
-    flex: none;
-    width: 40px;
-    display: flex;
-    flex-direction: column;
-    border-radius: 4px;
-    overflow: hidden;
-    background: var(--c);
-    box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
-  }
-  .many-mini-who {
-    color: #fff;
-    font: 900 12px/14px var(--display, "Londrina Solid", sans-serif);
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-shadow:
-      0 0 2px var(--sp-ink),
-      0 1px 1px var(--sp-ink);
-  }
-  .many-mini-map {
-    flex: 1;
+/* a phone held upright: the tiles and the plate take the band's whole width */
+@media (orientation: portrait) and (max-width: 899.98px) {
+  .many-tiles {
     width: 100%;
-    height: 48px;
-    min-height: 0;
+    max-width: 330px;
   }
-  .many-mini[data-out="1"] {
-    filter: grayscale(1);
-    opacity: 0.6;
+  .many-t {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .many-t-tag {
+    font-size: 19px;
+    line-height: 22px;
+  }
+  .many-t .many-crack {
+    width: 7px;
+    height: 7px;
+  }
+  .many-plate {
+    width: 100%;
+    max-width: 330px;
+    padding: 6px 9px;
+    gap: 6px;
+  }
+  .many-mine-row,
+  .many-field-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .many-mine-pips .sp-pip {
+    width: 15px;
+    height: 27px;
+  }
+  .many-mine-pips .sp-king {
+    width: 21px;
+    height: 29px;
+  }
+  .many-mine-cracks {
+    gap: 5px;
+  }
+  .many-mine-cracks .many-crack {
+    width: 17px;
+    height: 17px;
+    border-width: 2.5px;
+  }
+  .many-field {
+    gap: 3px;
+  }
+  .many-slot {
+    width: 23px;
+    height: 25px;
+    border-radius: 3px;
+    font-size: 19px;
+    line-height: 25px;
+  }
+  .many-coming {
+    font-size: 21px;
+    -webkit-text-stroke-width: 5px;
+    white-space: nowrap;
+  }
+  .many-hit {
+    height: 26px;
+    font-size: 24px;
+    line-height: 26px;
   }
 }
-@media (max-width: 359.98px) {
+@media (max-width: 359.98px) and (orientation: portrait) {
   .many-t {
-    width: 29px;
+    width: auto;
   }
   .many-place-n {
     font-size: 38px;
   }
-  .many-mini {
-    width: 32px;
-  }
-  .many-mini-who {
-    font-size: 10px;
-  }
-  .many-plate {
-    padding: 4px 6px;
-  }
-  .many-crack-word {
-    font-size: 36px;
-  }
-  .many-mine-row {
-    gap: 5px;
-  }
-  .many-mine-pips .sp-pip {
-    width: 9px;
-    height: 17px;
-  }
   .many-row {
     gap: 7px;
+  }
+  .many-plate {
+    padding: 5px 7px;
+  }
+  .many-slot {
+    width: 18px;
+    height: 22px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .many-coming {
+    font-size: 17px;
+    -webkit-text-stroke-width: 4px;
+  }
+  .many-hit {
+    height: 22px;
+    font-size: 20px;
+    line-height: 22px;
   }
 }
 @media (min-width: 900px) and (min-height: 560px) {
@@ -1225,17 +1239,15 @@
   .many-place-n {
     font-size: 36px;
   }
-  .many[data-split="1"] :is(.many-tiles, .many-lanes) {
+  .many[data-split="1"] :is(.many-tiles, .many-plate) {
     position: fixed;
     left: max(var(--many-other, 8px), env(safe-area-inset-left, 0px));
   }
   .many[data-split="1"] .many-tiles {
     top: calc(8px + env(safe-area-inset-top, 0px));
   }
-  .many[data-split="1"] .many-lanes {
-    top: calc(47px + env(safe-area-inset-top, 0px));
-  }
   .many[data-split="1"] .many-plate {
+    top: calc(47px + env(safe-area-inset-top, 0px));
     flex-direction: row;
     align-items: center;
     gap: 8px;
@@ -1260,10 +1272,6 @@
   .many .many-hit {
     font-size: 15px;
     -webkit-text-stroke-width: 4px;
-  }
-  /* (it would stand over the meter; the callout says it) */
-  .many-crack-word {
-    display: none;
   }
   /* (no room for the five: the small map beside them has them) */
   .many-mine-pips {

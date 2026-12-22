@@ -144,6 +144,12 @@ test("the callouts: who cracked whom, who is out, what was sent", () => {
   out.lanes.H.by = "A";
   assert.deepEqual(said(calm, out), ["You put Bot 7 out"]);
 
+  // a base kubb struck too early stands again: why, once
+  const early = step("calm");
+  early.lanes.A.last = { t: 30000, down: [], field: [], early: ["b2"] };
+  assert.deepEqual(said(calm, early), ["Field kubbs first"]);
+  assert.deepEqual(said(early, structuredClone(early)), []);
+
   const sent = step("calm");
   sent.many.attacks = [
     { from: "A", to: "C", n: 1, at: 32000 },

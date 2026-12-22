@@ -41,7 +41,7 @@ export function colourOf(view, L, me = view?.lane ?? "A") {
   return RIVALS[Math.max(0, i) % RIVALS.length];
 }
 
-// A rival in a letter or two, for a tile, a kubb or a mini lane: a computer's number ("4" for
+// A rival in a letter or two, for a tile or a kubb: a computer's number ("4" for
 // "Club Bot 4"; the first has none in its name and is 1), a person's initials.
 export function tagOf(lane, L = "") {
   const name = String(lane?.name ?? "").trim();
@@ -202,6 +202,9 @@ export function callouts(was, view, me = view?.lane ?? "A") {
           "clear",
           a.cracks > b.cracks ? "Cleared · a crack healed" : "Cleared",
         );
+      // a base kubb struck with the field still up was stood up again: say why
+      if (b.last?.early?.length && b.last.t !== a.last?.t)
+        add(2, "bad", "Field kubbs first");
     } else if (b.out && !a.out) {
       const mine = b.out === "cracked" && by === me;
       add(
@@ -257,12 +260,16 @@ export class Callouts {
   }
 }
 
-// The pressure in words: "x2", and when it next rises ("x3 in 23 s"), or "".
+// The pressure in words: "x2", and in its last seconds when it next rises ("x3 in 9 s"),
+// else "": a count that runs all the time is only one more number.
+const PRESS_SOON = 10000;
 export function pressureWords(many, now) {
   if (!many) return { now: "", next: "" };
   const p = many.pressure ?? 1;
   const next =
-    many.pressureNext != null && many.pressureNext > now
+    many.pressureNext != null &&
+    many.pressureNext > now &&
+    many.pressureNext - now <= PRESS_SOON
       ? `x${p + 1} in ${Math.ceil((many.pressureNext - now) / 1000)} s`
       : "";
   // ("x": the display face has no multiplication sign)

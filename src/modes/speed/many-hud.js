@@ -3,11 +3,11 @@
 // lane's cracks, incoming and the rest; many-view.js reads it). On a phone, from the top:
 //
 //    1st of 8     0:53.7                             your place, always, then the clock
-//                 x1  x2 in 37 s                     and the pressure
+//                 x1                                 and the pressure ("x2 in 9 s", near it)
 //    [7 ●●○] [4 ●●○] [2 ●○○] ...                     the rivals, most trouble first, by number
-//    [Bot 8] [ You ▮▮▯▯▯ ♛  ●○○ ] [Bot 2]             your plate, a real rival either side
-//            [ 4|6|_|_|_  2 in 1.2 s ]            your field: who sent each kubb, what is
-//                                                 coming next into it, and how full it is
+//    [ ▮▮▯▯▯ ♛    ●○○ ]                              yours: the five and the king, your cracks,
+//    [ 4|6|_|_|_   2 in 1.2 s ]                      your field (who sent each kubb), and what
+//                                                    lands in it next, or how full it is
 //    You cracked Bot 4                               one short callout at a time
 //
 // Nothing here is over the throw. The name of the game is the engine's one field (many.name),
@@ -17,7 +17,6 @@ import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
 import { laneName } from "./race.js";
 import { pausedCard } from "./paused.js";
-import { makeMiniLane } from "./mini-lane.js";
 import {
   Callouts,
   byTrouble,
@@ -35,7 +34,6 @@ import {
   placeNow,
   placeOut,
   pressureWords,
-  shortName,
   tagOf,
   waitingFrom,
 } from "./many-view.js";
@@ -153,10 +151,6 @@ export function makeManyHud(ctx, race) {
   const mineCracks = cracksRow("many-mine-cracks");
   const coming = h("p.many-coming.sp-word", { "data-test": "many-coming" });
   const gauge = fieldRow();
-  const crackWord = h("p.many-crack-word.sp-word", {
-    "data-test": "many-crack-word",
-    hidden: true,
-  });
   const plate = h(
     "div.many-plate",
     { "data-test": "many-mine" },
@@ -164,8 +158,6 @@ export function makeManyHud(ctx, race) {
     h("div.many-mine-row", minePips.el, mineCracks.el),
     h("div.many-field-row", gauge.el, coming),
   );
-  // the two rivals beside you, from above (a phone held upright; the hall has them else)
-  const minis = [makeMiniLane("l"), makeMiniLane("r")];
   // the other seven: a row of small tiles, the one in most trouble first, each its number in
   // its colour and its crack dots. The one you hit last is underlined, one whose kubbs are
   // coming at you flashes, one out is crossed out.
@@ -179,9 +171,8 @@ export function makeManyHud(ctx, race) {
     "div.many-top",
     h("div.many-row", placeBox, head),
     tiles,
-    h("div.many-lanes", minis[0].el, plate, minis[1].el),
+    plate,
     hit,
-    crackWord,
   );
 
   const rows = new Map();
@@ -249,7 +240,6 @@ export function makeManyHud(ctx, race) {
   let lit = -1;
   let goneAt = null;
   let shown = null; // the view the page shows (race.seen)
-  let cracking = 0;
   let was = null; // the view before, for what happened since
   const calls = new Callouts();
   let calling = null;
@@ -285,21 +275,6 @@ export function makeManyHud(ctx, race) {
     tiles.append(...next.map((L) => rowOf(L).li));
   }
 
-  // The rivals beside you on their small pitches.
-  function drawMinis(now) {
-    if (!minis[0].el.offsetParent && !minis[1].el.offsetParent) return;
-    race.beside(now).forEach((L, i) => {
-      if (!L) return;
-      minis[i].draw(race.piecesAt(L, now), {
-        key: race.moving(L, now) ? null : `${L}${race.movedAt(L)}`,
-        colourOf: (p) => {
-          const k = race.view.lanes[L].field?.find((k) => k.id === p.id);
-          return k ? colourOf(race.view, k.from, race.side) : null;
-        },
-      });
-    });
-  }
-
   function frame() {
     raf = requestAnimationFrame(frame);
     tick();
@@ -319,7 +294,6 @@ export function makeManyHud(ctx, race) {
     const now = performance.now();
     call(now);
     sortTiles(now);
-    drawMinis(now);
     const t = race.race();
     const counting = v.phase === "ready" || v.phase === "countdown" || t < 0;
     time.textContent = clock(Math.max(0, t));
@@ -409,21 +383,13 @@ export function makeManyHud(ctx, race) {
     place.textContent = n == null ? "" : ordinal(n);
     placeOf.textContent = `of ${all}`;
     gauge.set(view, mine, me);
-    // a crack of your own: said large, once
+    // a crack of your own: felt too, where the device can (the callout names whose it was)
     if (
       was &&
       (mine?.cracks ?? 0) > (was.lanes?.[me]?.cracks ?? 0) &&
       !mine.out
-    ) {
-      crackWord.textContent = "Cracked";
-      crackWord.hidden = false;
-      crackWord.style.animation = "none";
-      void crackWord.offsetWidth;
-      crackWord.style.animation = "";
-      clearTimeout(cracking);
-      cracking = setTimeout(() => (crackWord.hidden = true), 1100);
+    )
       navigator.vibrate?.([60, 40, 60]);
-    }
     const last = lastHit(view, me);
     for (const L of Object.keys(view.lanes ?? {})) {
       if (L === me) continue;
@@ -434,17 +400,6 @@ export function makeManyHud(ctx, race) {
       r.li.dataset.hit = last?.to === L && isIn(lane) ? "1" : "";
       r.said.textContent = manyLaneWords(nameOf(L), lane, of);
     }
-    race.beside().forEach((L, i) =>
-      minis[i].set(
-        L
-          ? {
-              name: shortName(view.lanes[L], L),
-              colour: colourOf(view, L, me),
-              out: !isIn(view.lanes[L]),
-            }
-          : {},
-      ),
-    );
     if (was !== view) calls.push(callouts(was, view, me), performance.now());
     was = view;
     if (mine?.out && !outAt) outAt = { place: placeOut(view), of: all };
@@ -457,7 +412,6 @@ export function makeManyHud(ctx, race) {
     tick,
     destroy() {
       pause.destroy();
-      clearTimeout(cracking);
       removeEventListener("resize", clear);
       cancelAnimationFrame(raf);
       root.remove();

@@ -142,6 +142,28 @@ export function revOf(engine, id) {
   );
 }
 
+// Whether this engine refuses a kept game for its rules: a mode's one game may change its own
+// (Speed's second, engine 4.0.9) while its `rev`, and its other games, stay as they were.
+// Asked of the engine by its code, never by its words, with nothing set up.
+export function rulesRefused(engine, save) {
+  try {
+    const { start } = save;
+    return engine.call("modeFacts", { start, log: [] })?.code === "rules";
+  } catch (err) {
+    return err?.code === "rules";
+  }
+}
+
+// Which of a mode's games a kept one is (its start's), or null.
+export function gameOfSave(save) {
+  try {
+    const s = JSON.parse(save.start);
+    return (s.opts ?? s).game ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // The options of a new game: the person on side A, the computer on side B.
 export function soloMatch({
   mod,
@@ -256,6 +278,30 @@ export async function startModeSolo({
     );
     if (await own(matchId(game.trail?.start))) keep(true);
   };
+  // A kept game of rules this page does not play: said, then gone. A new one is the same
+  // game of the mode's.
+  const changed = (save, { drop = true } = {}) => {
+    which ??= offered.find((g) => g.id === gameOfSave(save))?.id ?? null;
+    if (drop) dropModeGame(mod.id);
+    release?.();
+    release = null;
+    game.newPractice({});
+    cards.notice({
+      kicker: mod.name,
+      // a mode may say in its own words what changed (docs/MODES.md `changed`)
+      title: mod.changed?.title ?? SOLO_WORDS.changed,
+      text:
+        mod.changed?.text ??
+        SOLO_WORDS.changedText(
+          offered.find((g) => g.id === which)?.name ?? mod.name,
+        ),
+      actions: [
+        [SOLO_WORDS.fresh, fresh, "go"],
+        [SOLO_WORDS.home, home, "quiet"],
+      ],
+      test: "mode-changed",
+    });
+  };
   const goOn = async (save) => {
     cards.close();
     if (!(await own(save.id))) return fresh();
@@ -269,6 +315,7 @@ export async function startModeSolo({
           : offered[0].id;
       keep(true);
     } catch (err) {
+      if (err?.code === "rules") return changed(save);
       console.warn("The kept game could not be resumed:", err);
       dropModeGame(mod.id);
       await fresh();
@@ -331,32 +378,23 @@ export async function startModeSolo({
     finishModeGame(mod.id, save.id);
     return fresh();
   }
-  if ((resume || save.over) && !save.refused) return goOn(save);
+  if (!save.refused && rulesRefused(game.engine, save)) {
+    if (save.over) finishModeGame(mod.id, save.id);
+    return save.over ? fresh() : changed(save);
+  }
+  if (save.refused) return changed(save, { drop: false });
+  if (resume || save.over) return goOn(save);
   // something behind the card: the mode's place, with nothing thrown
   game.newPractice({});
-  cards.notice(
-    save.refused
-      ? {
-          kicker: mod.name,
-          // a mode may say in its own words what changed (docs/MODES.md `changed`)
-          title: mod.changed?.title ?? SOLO_WORDS.changed,
-          text: mod.changed?.text ?? SOLO_WORDS.changedText(mod.name),
-          actions: [
-            [SOLO_WORDS.fresh, fresh, "go"],
-            [SOLO_WORDS.home, home, "quiet"],
-          ],
-          test: "mode-changed",
-        }
-      : {
-          kicker: mod.name,
-          title: SOLO_WORDS.waiting,
-          text: save.brief,
-          actions: [
-            [SOLO_WORDS.resume, () => goOn(save), "go"],
-            [SOLO_WORDS.fresh, fresh],
-            [SOLO_WORDS.home, home, "quiet"],
-          ],
-          test: "mode-resume",
-        },
-  );
+  cards.notice({
+    kicker: mod.name,
+    title: SOLO_WORDS.waiting,
+    text: save.brief,
+    actions: [
+      [SOLO_WORDS.resume, () => goOn(save), "go"],
+      [SOLO_WORDS.fresh, fresh],
+      [SOLO_WORDS.home, home, "quiet"],
+    ],
+    test: "mode-resume",
+  });
 }

@@ -18,6 +18,7 @@ import {
   finishOrder,
   manyHead,
   outHead,
+  outWord,
 } from "../../src/modes/speed/many-end.js";
 import speed from "../../src/modes/speed/index.js";
 import {
@@ -71,12 +72,14 @@ test("what lands on you next, and who you hit last", () => {
 });
 
 test("the pressure, and when it next rises", () => {
-  assert.deepEqual(pressureWords(view.many, 120500), {
+  // (counted only in its last ten seconds)
+  assert.deepEqual(pressureWords(view.many, 120500), { now: "x2", next: "" });
+  assert.deepEqual(pressureWords(view.many, 140500), {
     now: "x2",
-    next: "x3 in 30 s",
+    next: "x3 in 10 s",
   });
   assert.deepEqual(
-    pressureWords({ ...view.many, pressureNext: null }, 120500).next,
+    pressureWords({ ...view.many, pressureNext: null }, 149500).next,
     "",
   );
   assert.deepEqual(pressureWords(null, 0), { now: "", next: "" });
@@ -231,4 +234,11 @@ test("the end as you go out: your place is final", () => {
     title: "You're out",
     why: "You came 6th of 8",
   });
+});
+
+test("the end's table says why a lane went out, when it was not its cracks", () => {
+  assert.equal(outWord({ out: "early", cracks: 0 }), "Early king");
+  assert.equal(outWord({ out: "left", cracks: 1 }), "Left");
+  assert.equal(outWord({ out: "cracked", cracks: 3 }), null);
+  assert.equal(outWord({ cracks: 1 }), null);
 });

@@ -86,6 +86,14 @@ const FLIGHT_DOORS = /^(pitch|room|names|neighbours|record)\./;
 export class EngineError extends Error {}
 // A match from outside refused for its names (the engine's names.check): show "This
 // match has a name the game did not make", never the message's places to a player.
+// What the engine refused with: `code` is its own word for why, where it gives one ("rules":
+// a game of other rules than it plays, engine 4.0.9), to test in place of the sentence.
+const refused = (E, method, out) => {
+  const err = new E(`${method}: ${out.error}`);
+  if (out.code) err.code = out.code;
+  return err;
+};
+
 export class NamesRefused extends EngineError {}
 
 export class Engine {
@@ -198,7 +206,7 @@ export class Engine {
     );
     const out = JSON.parse(text);
     if (out && typeof out === "object" && !Array.isArray(out) && "error" in out)
-      throw new EngineError(`${method}: ${out.error}`);
+      throw refused(EngineError, method, out);
     return out;
   }
 
@@ -288,7 +296,7 @@ export class Engine {
     if (typeof snapshot !== "string")
       throw new EngineError("restore takes the snapshot text");
     const out = JSON.parse(this.callText("restore", snapshot));
-    if (out && "error" in out) throw new EngineError(`restore: ${out.error}`);
+    if (out && "error" in out) throw refused(EngineError, "restore", out);
     return out;
   }
   // A snapshot from outside (a pitch's, a kept match's) through the engine's strict
@@ -313,7 +321,7 @@ export class Engine {
       const E = /names not allowed/.test(out.error)
         ? NamesRefused
         : EngineError;
-      throw new E(`restore: ${out.error}`);
+      throw refused(E, "restore", out);
     }
     return out;
   }
