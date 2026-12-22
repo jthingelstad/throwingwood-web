@@ -20,7 +20,10 @@ export function resultOfKept(item) {
       level: item.level ?? null,
       ...(item.sealed ? { sealed: true } : {}),
       // a game mode's is shown before its check, and not once that refused it
-      checked: item.checked ?? (item.variant ? { v: item.v, ok: true } : null),
+      checked:
+        item.variant && (!item.checked || item.checked.old)
+          ? { v: item.v, ok: true }
+          : (item.checked ?? null),
     });
   } catch {
     return null;

@@ -1184,6 +1184,15 @@ both(
     const settled = (g) => [g.won, g.how, g.chips, g.checked, g.old];
     const [pitch] = await games(a);
     assert.deepEqual(settled(pitch), [true, "nine", 0, null, true]);
+    // the pitch still says how it ended, and a push sent again asks the check nothing
+    const kept = await s.call("GET", "/replay", {
+      query: `pitch=${code}&variant=any`,
+    });
+    assert.equal(kept.json.games[0].winner, "A");
+    const asked = reel.asked.length;
+    const again = await s.again({ pitch: code, made: T0, n: 1 });
+    assert.equal(again.verify, "old");
+    assert.equal(reel.asked.length, asked);
     // one from Home, sent late
     const { id } = (await sendHome(s, a, homeGame())).json;
     assert.deepEqual(await s.checkDevices(), ["old"]);

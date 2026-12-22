@@ -197,14 +197,17 @@ export function memoryStore({ now = Date.now } = {}) {
     // line in the pitch's list of games. "listed" when the line took it, "unlisted" when
     // the list of this `made` has no line for it yet, "gone" when the list is a later
     // pitch's or there is none
-    async putChecked(code, { made, n, v, ok }) {
+    // `old`: the mode's rules changed since (mode-games.mjs OLD_RULES), so the match is
+    // marked and asked about no more, and its line keeps the result it had
+    async putChecked(code, { made, n, v, ok, old = false }) {
       const pk = `pitch#${code}`;
-      const checked = { v, ok };
+      const checked = { v, ok, ...(old ? { old: true } : {}) };
       for (const sk of [gameKey(n), "replay"]) {
         const it = get(pk, sk);
         if (it && it.made === made && it.n === n && it.v === v)
           put(pk, sk, { ...it, checked });
       }
+      if (old) return "listed";
       const games = get(pk, "games");
       if (!games || games.made !== made) return "gone";
       const line = games.list.find((x) => x.n === n && x.v === v);

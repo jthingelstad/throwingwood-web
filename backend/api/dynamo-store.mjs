@@ -551,9 +551,11 @@ export function dynamoStore({ client, table, now = Date.now }) {
     // list of this `made` has no line for it yet (the push that made the match whole
     // writes it just after the game item: try again), "gone" when the list is a later
     // pitch's or there is none.
-    async putChecked(code, { made, n, v, ok }) {
+    // `old`: the mode's rules changed since (mode-games.mjs OLD_RULES), so the match is
+    // marked and asked about no more, and its line keeps the result it had
+    async putChecked(code, { made, n, v, ok, old = false }) {
       const pk = `pitch#${code}`;
-      const checked = { v, ok };
+      const checked = { v, ok, ...(old ? { old: true } : {}) };
       for (const sk of [gameKey(n), "replay"]) {
         try {
           await client.send(
@@ -581,6 +583,7 @@ export function dynamoStore({ client, table, now = Date.now }) {
           if (!lost(error)) throw error;
         }
       }
+      if (old) return "listed";
       for (let tries = 0; tries < 4; tries++) {
         const had = await get(pk, "games");
         if (!had || had.made !== made) return "gone";
