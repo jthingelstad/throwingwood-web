@@ -159,3 +159,19 @@ test("the second game's lanes: you, then seven computers at the level picked", (
   assert.equal("game" in k, false);
   assert.equal("variantOptions" in k, false);
 });
+
+test("the engine's place and when each went out, where it gives them (4.0.8)", () => {
+  const v = {
+    lane: "C",
+    winner: "A",
+    lanes: {
+      A: { place: 1 },
+      B: { out: "cracked", outAt: 90000, place: 2 },
+      C: { out: "cracked", outAt: 60000, place: 3 },
+      D: { out: "cracked", outAt: 60000, place: 3 },
+    },
+  };
+  assert.equal(placeOut(v), 3);
+  assert.deepEqual(finishOrder(v).slice(0, 2), ["A", "B"]);
+  assert.equal(manyHead(v, "C", (X) => X).why, "You came 3rd of 4");
+});
