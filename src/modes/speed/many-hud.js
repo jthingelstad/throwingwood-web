@@ -1,22 +1,44 @@
 // Speed Kubb's second game on the page: up to eight lanes, and the kubbs you knock down land
 // on a rival (the engine's modes/speed/many.lua; its view is `need.variant.many` and each
-// lane's cracks, incoming and the rest). What a player reads at a glance on a phone:
+// lane's cracks, incoming and the rest; many-view.js reads it). On a phone, from the top:
 //
-//          2:07.4         ×2  next ×3 in 0:23        the clock and the pressure
-//    ┌─────────────────────────────────┐
-//    │ You  ▮▮▮▯▯ ♛   ● ● ○            │             your five, your cracks out of three
-//    │ ▼ 3 coming · lands in 1.2 s     │             what is about to land on you, and when
-//    └─────────────────────────────────┘
-//      You hit Club Bot 3 · 6 of 8 in                 who your kubbs went to, who is left
-//    Club Bot 2   ▮▮▯▯▯ ●○○ ▼2                         the other seven, a line each
+//    1st of 8     0:53.7                             your place, always, then the clock
+//                 x1  x2 in 37 s                     and the pressure
+//    [7 ●●○] [4 ●●○] [2 ●○○] ...                     the rivals, most trouble first, by number
+//    [Bot 8] [ You ▮▮▯▯▯ ♛  ●○○ ] [Bot 2]             your plate, a real rival either side
+//            [ 4|6|_|_|_  2 in 1.2 s ]            your field: who sent each kubb, what is
+//                                                 coming next into it, and how full it is
+//    You cracked Bot 4                               one short callout at a time
 //
-// The hit you send and the hit you take play as short words under your plate, never over
-// the throw. The name of the game is the engine's one field (many.name), never written here.
+// Nothing here is over the throw. The name of the game is the engine's one field (many.name),
+// never written here.
 import { h } from "../../ui/dom.js";
 import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
 import { laneName } from "./race.js";
 import { pausedCard } from "./paused.js";
+import { makeMiniLane } from "./mini-lane.js";
+import {
+  Callouts,
+  byTrouble,
+  callouts,
+  colourOf,
+  danger,
+  crackComing,
+  downNow,
+  fieldOf,
+  isIn,
+  lastHit,
+  manyLaneWords,
+  nextLanding,
+  ordinal,
+  placeNow,
+  placeOut,
+  pressureWords,
+  shortName,
+  tagOf,
+  waitingFrom,
+} from "./many-view.js";
 
 const html = (tag, cls, inner) => {
   const el = h(`${tag}.${cls}`);
@@ -30,76 +52,6 @@ export function manyName(ctx, view, L, side) {
   if (L === side) return "You";
   const lane = view?.lanes?.[L];
   return lane?.name ?? laneName(ctx, lane, L, `Lane ${L}`);
-}
-
-// A lane's kubbs down on the pitch it plays now (a clear sets up a fresh one: its splits
-// run on across them, so King Race's progress is not this).
-export const downNow = (lane) =>
-  Math.max(0, Math.min(5, 5 - (lane?.left ?? 5)));
-
-// The place of a lane that is out: the engine's (4.0.8 `place`), else after every lane
-// still in.
-export const placeOut = (view, L = view?.lane) =>
-  view?.lanes?.[L]?.place ?? stillIn(view) + 1;
-
-// The lanes in the view's order, yours first.
-export function lanesOf(view) {
-  const all = Object.keys(view?.lanes ?? {}).sort();
-  const me = view?.lane ?? "A";
-  return [me, ...all.filter((L) => L !== me)];
-}
-
-// How many lanes are still in.
-export const stillIn = (view) =>
-  Object.values(view?.lanes ?? {}).filter((l) => !l.out && l.time == null)
-    .length;
-
-// The next of the kubbs flying at lane L: { n, at } of the soonest attack still in the air,
-// or null. `now` is the race clock.
-export function nextLanding(view, L, now) {
-  let best = null;
-  for (const a of view?.many?.attacks ?? []) {
-    if (a.to !== L || a.at <= now) continue;
-    if (!best || a.at < best.at) best = { n: a.n, at: a.at, from: a.from };
-  }
-  return best;
-}
-
-// The last lane your kubbs went to, or null.
-export function lastHit(view, L) {
-  const list = (view?.many?.attacks ?? []).filter((a) => a.from === L);
-  return list.at(-1) ?? null;
-}
-
-// The pressure in words: "×2", and when it next rises ("next ×3 in 0:23"), or null.
-export function pressureWords(many, now) {
-  if (!many) return { now: "", next: "" };
-  const p = many.pressure ?? 1;
-  const next =
-    many.pressureNext != null && many.pressureNext > now
-      ? `x${p + 1} in ${Math.ceil((many.pressureNext - now) / 1000)} s`
-      : "";
-  // ("x": the display face has no multiplication sign)
-  return { now: `x${p}`, next };
-}
-
-export const ordinal = (n) =>
-  n +
-  (n % 10 === 1 && n % 100 !== 11
-    ? "st"
-    : n % 10 === 2 && n % 100 !== 12
-      ? "nd"
-      : n % 10 === 3 && n % 100 !== 13
-        ? "rd"
-        : "th");
-
-// A lane in words for a screen reader.
-export function manyLaneWords(label, lane, cracksOut = 3) {
-  if (lane?.out) return `${label}: out`;
-  const n = downNow(lane);
-  const c = lane?.cracks ?? 0;
-  const inc = lane?.incoming ?? 0;
-  return `${label}: ${n} of 5 kubbs down, ${c} of ${cracksOut} cracks${inc ? `, ${inc} coming` : ""}`;
 }
 
 function cracksRow(cls) {
@@ -137,15 +89,62 @@ function pipsRow(cls, king = true) {
   };
 }
 
+// Your field, a slot for each kubb it holds: a kubb in it in its sender's colour with the
+// sender's number, one on its way hollow, in the slot it will take.
+function fieldRow() {
+  const el = h("span.many-field", {
+    "aria-hidden": "true",
+    "data-test": "many-field",
+  });
+  const slots = [];
+  let was = "";
+  return {
+    el,
+    set(view, lane, me) {
+      const { max } = fieldOf(view, lane);
+      const kubbs = [
+        ...(lane?.field ?? []).map((k) => ({ from: k.from, in: true })),
+        ...waitingFrom(lane).map((from) => ({ from, in: false })),
+      ].slice(0, max);
+      const key = `${max}|${kubbs.map((k) => k.from + (k.in ? 1 : 0)).join()}`;
+      if (key === was) return;
+      was = key;
+      while (slots.length < max) {
+        slots.push(h("i.many-slot"));
+        el.append(slots.at(-1));
+      }
+      slots.forEach((s, i) => {
+        const k = kubbs[i];
+        s.hidden = i >= max;
+        s.dataset.kubb = k ? (k.in ? "in" : "coming") : "";
+        s.textContent = k ? tagOf(view.lanes[k.from], k.from) : "";
+        s.style.setProperty("--c", k ? colourOf(view, k.from, me) : "");
+      });
+    },
+  };
+}
+
 export function makeManyHud(ctx, race) {
   const root = h("div.sp.many", { "data-test": "many-hud" });
+  // your place: the one thing read first
+  const place = h("b.many-place-n.sp-word");
+  const placeOf = h("span.many-place-of.sp-word");
+  const placeBox = h(
+    "div.many-place",
+    { "data-test": "many-place" },
+    place,
+    placeOf,
+  );
   const time = h("b.sp-time.sp-word", { "data-test": "speed-clock" });
   const press = h("b.many-press.sp-word", { "data-test": "many-pressure" });
   const pressNext = h("span.many-press-next.sp-word");
+  // close to going out: said beside your place, over the pressure's line
+  const warn = h("b.many-warn", { "data-test": "many-warn", role: "status" });
   const head = h(
     "div.many-head",
     time,
     h("span.many-press-box", press, pressNext),
+    warn,
   );
 
   // yours: the plate
@@ -153,28 +152,37 @@ export function makeManyHud(ctx, race) {
   const minePips = pipsRow("many-mine-pips sp-track");
   const mineCracks = cracksRow("many-mine-cracks");
   const coming = h("p.many-coming.sp-word", { "data-test": "many-coming" });
+  const gauge = fieldRow();
+  const crackWord = h("p.many-crack-word.sp-word", {
+    "data-test": "many-crack-word",
+    hidden: true,
+  });
   const plate = h(
     "div.many-plate",
     { "data-test": "many-mine" },
     mineSaid,
-    h(
-      "div.many-mine-row",
-      h("b.many-you.sp-word", { "aria-hidden": "true" }, "You"),
-      minePips.el,
-      mineCracks.el,
-    ),
-    coming,
+    h("div.many-mine-row", minePips.el, mineCracks.el),
+    h("div.many-field-row", gauge.el, coming),
   );
-  // the other seven: a row of small tiles, three crack dots each and no name. The one you
-  // hit last is lit, one whose kubbs are coming at you flashes red, one out goes dark.
+  // the two rivals beside you, from above (a phone held upright; the hall has them else)
+  const minis = [makeMiniLane("l"), makeMiniLane("r")];
+  // the other seven: a row of small tiles, the one in most trouble first, each its number in
+  // its colour and its crack dots. The one you hit last is underlined, one whose kubbs are
+  // coming at you flashes, one out is crossed out.
   const tiles = h("ol.many-tiles", { "data-test": "many-others" });
-  // the hit line: one hit at a time, the only place a rival's name shows
+  // one callout at a time
   const hit = h("p.many-hit.sp-word", {
     "data-test": "many-hit",
     "aria-live": "polite",
   });
-  const side = h("div.many-side", tiles, hit);
-  const top = h("div.many-top", h("div.many-row", head, side), plate);
+  const top = h(
+    "div.many-top",
+    h("div.many-row", placeBox, head),
+    tiles,
+    h("div.many-lanes", minis[0].el, plate, minis[1].el),
+    hit,
+    crackWord,
+  );
 
   const rows = new Map();
   const rowOf = (L) => {
@@ -182,8 +190,10 @@ export function makeManyHud(ctx, race) {
     if (r) return r;
     const said = h("span.sp-sr");
     const cracks = cracksRow("many-t-cracks");
-    const li = h("li.many-t", { "data-lane": L }, said, cracks.el);
-    tiles.append(li);
+    const tag = h("b.many-t-tag", { "aria-hidden": "true" });
+    tag.textContent = tagOf(race.view.lanes[L], L);
+    const li = h("li.many-t", { "data-lane": L }, said, tag, cracks.el);
+    li.style.setProperty("--c", colourOf(race.view, L, race.side));
     r = { li, said, cracks };
     rows.set(L, r);
     return r;
@@ -214,12 +224,20 @@ export function makeManyHud(ctx, race) {
     }
     // MENU inside the band: the wider side of it (a wide screen sets MENU by the minimap,
     // and the room is to its right)
+    let other = null; // the band on MENU's other side, where the tiles go held sideways
     if (menu?.width && menu.left > left && menu.left < right) {
+      other = left;
       if (right - (menu.right + 12) > menu.left - 8 - left)
         left = Math.max(left, menu.right + 12);
       else right = Math.min(right, menu.left - 8);
     }
     root.style.setProperty("--many-left", `${Math.round(left)}px`);
+    root.dataset.split = other != null && left > other ? "1" : "";
+    root.style.setProperty("--many-other", `${Math.round(other ?? left)}px`);
+    root.style.setProperty(
+      "--many-other-w",
+      `${Math.round(other != null && menu ? menu.left - 8 - other : W)}px`,
+    );
     root.style.setProperty(
       "--many-right",
       `${Math.max(8, Math.round(W - right))}px`,
@@ -230,22 +248,56 @@ export function makeManyHud(ctx, race) {
   let raf = 0;
   let lit = -1;
   let goneAt = null;
-  let seen = 0; // events taken, by count of attacks seen
-  let seenCracks = null;
-  let seenClears = null;
-  let seenOut = null;
+  let shown = null; // the view the page shows (race.seen)
+  let cracking = 0;
+  let was = null; // the view before, for what happened since
+  const calls = new Callouts();
+  let calling = null;
+  let order = ""; // the tiles as they stand
+  let orderedAt = -1e9;
   let outAt = null; // { place, of } when your lane went out
 
   const nameOf = (L) => manyName(ctx, race.view, L, race.side);
 
-  // A hit or a moment on the hit line: the newest replaces the one before.
-  function say(text, cls) {
-    hit.className = `many-hit sp-word ${cls}`;
-    hit.textContent = text;
+  // The callout now, if it is another one.
+  function call(now) {
+    const c = calls.at(now);
+    if (c === calling) return;
+    calling = c;
+    hit.className = `many-hit sp-word${c ? ` many-${c.kind}` : ""}`;
+    hit.textContent = c?.text ?? "";
+    if (!c) return;
     // (again from the start when the same words come twice)
     hit.style.animation = "none";
     void hit.offsetWidth;
     hit.style.animation = "";
+  }
+
+  // The tiles in the order of who is in most trouble, a second apart at least: a row that
+  // jumps with every baton reads as nothing.
+  function sortTiles(now) {
+    if (now - orderedAt < 1000) return;
+    const next = byTrouble(race.view, race.side);
+    const key = next.join("");
+    if (key === order) return;
+    order = key;
+    orderedAt = now;
+    tiles.append(...next.map((L) => rowOf(L).li));
+  }
+
+  // The rivals beside you on their small pitches.
+  function drawMinis(now) {
+    if (!minis[0].el.offsetParent && !minis[1].el.offsetParent) return;
+    race.beside(now).forEach((L, i) => {
+      if (!L) return;
+      minis[i].draw(race.piecesAt(L, now), {
+        key: race.moving(L, now) ? null : `${L}${race.movedAt(L)}`,
+        colourOf: (p) => {
+          const k = race.view.lanes[L].field?.find((k) => k.id === p.id);
+          return k ? colourOf(race.view, k.from, race.side) : null;
+        },
+      });
+    });
   }
 
   function frame() {
@@ -255,13 +307,19 @@ export function makeManyHud(ctx, race) {
 
   let cleared = 0;
   function tick() {
-    const v = race.view;
-    if (!v) return;
+    if (!race.view) return;
+    // your own throw's outcome, told once its wood has done it
+    if (race.seen() !== shown) paint();
+    const v = shown;
     // (the minimap's place is known once the game has laid out: look again now and then)
     if (performance.now() - cleared > 1000) {
       cleared = performance.now();
       clear();
     }
+    const now = performance.now();
+    call(now);
+    sortTiles(now);
+    drawMinis(now);
     const t = race.race();
     const counting = v.phase === "ready" || v.phase === "countdown" || t < 0;
     time.textContent = clock(Math.max(0, t));
@@ -282,20 +340,30 @@ export function makeManyHud(ctx, race) {
       if (r.li.dataset.atMe !== on) r.li.dataset.atMe = on;
     }
     const inc = mine?.incoming ?? 0;
-    if (mine?.out)
-      coming.textContent = outAt
-        ? `You're out · ${ordinal(outAt.place)} of ${outAt.of}`
-        : "You're out";
+    const f = fieldOf(v, mine);
+    const crack = crackComing(v, mine, t);
+    let say;
+    if (mine?.out) say = "Out";
     else if (inc > 0) {
-      coming.textContent = next
-        ? `▼ ${inc} coming · lands in ${((next.at - t) / 1000).toFixed(1)} s`
-        : `▼ ${inc} waiting · lands on your next baton`;
-    } else
-      coming.textContent =
-        t < (v.many?.graceUntil ?? 0)
-          ? "Nothing coming · no cracks yet"
-          : "Nothing coming";
-    coming.dataset.soon = next && next.at - t < 1000 ? "1" : inc > 0 ? "0" : "";
+      const when = next ? `${((next.at - t) / 1000).toFixed(1)} s` : "next";
+      say = crack ? `Crack ${when}` : `${inc} ${next ? "in " : ""}${when}`;
+    } else say = f.n >= f.max ? "Full!" : `${f.n} of ${f.max}`;
+    if (coming.textContent !== say) coming.textContent = say;
+    coming.dataset.soon = crack || f.n >= f.max ? "1" : inc > 0 ? "0" : "";
+    plate.dataset.full = crack
+      ? "3"
+      : f.n >= f.max
+        ? "2"
+        : f.n === f.max - 1
+          ? "1"
+          : "";
+    const d = String(danger(v, race.side, t));
+    if (root.dataset.danger !== d) {
+      root.dataset.danger = d;
+      warn.textContent =
+        d === "2" ? "Last crack coming" : d === "1" ? "One crack left" : "";
+      warn.hidden = d === "0";
+    }
     // the lights
     if (counting || (goneAt != null && performance.now() - goneAt < 900)) {
       lights.hidden = false;
@@ -323,6 +391,12 @@ export function makeManyHud(ctx, race) {
 
   function update(view) {
     race.take(view, ctx.mySide() ?? "A", ctx.lanes?.() ?? null);
+    paint();
+    if (!raf) frame();
+  }
+
+  function paint() {
+    const view = (shown = race.seen());
     const me = race.side;
     const mine = view.lanes?.[me];
     const of = view.many?.cracksOut ?? 3;
@@ -330,41 +404,52 @@ export function makeManyHud(ctx, race) {
     mineCracks.set(mine?.cracks ?? 0, of);
     mineSaid.textContent = manyLaneWords("You", mine, of);
     plate.dataset.out = mine?.out ? "1" : "";
+    const all = Object.keys(view.lanes ?? {}).length;
+    const n = placeNow(view, me);
+    place.textContent = n == null ? "" : ordinal(n);
+    placeOf.textContent = `of ${all}`;
+    gauge.set(view, mine, me);
+    // a crack of your own: said large, once
+    if (
+      was &&
+      (mine?.cracks ?? 0) > (was.lanes?.[me]?.cracks ?? 0) &&
+      !mine.out
+    ) {
+      crackWord.textContent = "Cracked";
+      crackWord.hidden = false;
+      crackWord.style.animation = "none";
+      void crackWord.offsetWidth;
+      crackWord.style.animation = "";
+      clearTimeout(cracking);
+      cracking = setTimeout(() => (crackWord.hidden = true), 1100);
+      navigator.vibrate?.([60, 40, 60]);
+    }
     const last = lastHit(view, me);
-    for (const L of lanesOf(view).slice(1)) {
+    for (const L of Object.keys(view.lanes ?? {})) {
+      if (L === me) continue;
       const lane = view.lanes[L];
       const r = rowOf(L);
       r.cracks.set(lane?.cracks ?? 0, of);
-      r.li.dataset.out = lane?.out ? "1" : "";
-      r.li.dataset.hit = last?.to === L && !lane?.out ? "1" : "";
+      r.li.dataset.out = isIn(lane) ? "" : "1";
+      r.li.dataset.hit = last?.to === L && isIn(lane) ? "1" : "";
       r.said.textContent = manyLaneWords(nameOf(L), lane, of);
     }
-    // the moments: each attack once, from you or on you; a clear; a crack; out
-    const attacks = view.many?.attacks ?? [];
-    if (seenCracks != null) {
-      for (const a of attacks.slice(seen)) {
-        if (a.from === me) say(`${a.n} → ${nameOf(a.to)}`, "many-sent");
-        else if (a.to === me) say(`${a.n} ← ${nameOf(a.from)}`, "many-taken");
-      }
-      if ((mine?.clears ?? 0) > seenClears)
-        say("Cleared · a crack healed", "many-clear");
-      if ((mine?.cracks ?? 0) > seenCracks) say("Cracked", "many-cracked");
-      for (const L of lanesOf(view).slice(1))
-        if (view.lanes[L]?.out && !seenOut.has(L))
-          say(`${nameOf(L)} is out`, "many-ko");
-    }
-    if (mine?.out && !outAt)
-      outAt = {
-        place: placeOut(view),
-        of: Object.keys(view.lanes ?? {}).length,
-      };
-    seen = attacks.length;
-    seenCracks = mine?.cracks ?? 0;
-    seenClears = mine?.clears ?? 0;
-    seenOut = new Set(lanesOf(view).filter((L) => view.lanes[L]?.out));
+    race.beside().forEach((L, i) =>
+      minis[i].set(
+        L
+          ? {
+              name: shortName(view.lanes[L], L),
+              colour: colourOf(view, L, me),
+              out: !isIn(view.lanes[L]),
+            }
+          : {},
+      ),
+    );
+    if (was !== view) calls.push(callouts(was, view, me), performance.now());
+    was = view;
+    if (mine?.out && !outAt) outAt = { place: placeOut(view), of: all };
     root.dataset.phase = view.phase;
     root.setAttribute("aria-label", `Speed Kubb, ${view.many?.name ?? ""}`);
-    if (!raf) frame();
   }
 
   return {
@@ -372,6 +457,7 @@ export function makeManyHud(ctx, race) {
     tick,
     destroy() {
       pause.destroy();
+      clearTimeout(cracking);
       removeEventListener("resize", clear);
       cancelAnimationFrame(raf);
       root.remove();

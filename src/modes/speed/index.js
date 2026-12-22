@@ -37,6 +37,8 @@ export function hud(ctx) {
       part ??= view?.many ? makeManyHud(ctx, r) : makeHud(ctx, r);
       part.update(view);
     },
+    // one frame of it now (it runs its own)
+    tick: () => part?.tick?.(),
     destroy() {
       part?.destroy();
       if (race === r) race = null;
@@ -108,7 +110,7 @@ export default {
   // each game in a line, under its name on that card
   gameLines: {
     kingrace: "First to clear five and the king",
-    many: "Last one standing of eight",
+    many: WORDS.manyLine,
   },
   fixtures: () => import("./fixtures.js"),
 };

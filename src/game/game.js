@@ -3949,7 +3949,7 @@ export class Game {
     const mapPaint = this.stage.look?.mapPaint;
     drawMinimap(this.ctx, this.L.minimap, {
       ...(mapPaint ? { mapPaint, terrain: this.shownTerrain() } : {}),
-      items: pieces,
+      items: this.stage.look?.pieces?.(pieces) ?? pieces,
       thrower: aim?.thrower || null,
       aim: aim?.marker ? { x: aim.marker.x, y: aim.marker.y } : null,
       marker: aim?.marker?.shown !== false ? aim?.marker : null,

@@ -75,6 +75,72 @@ const doneB = lane(0, [4100, 9300, 13900, 21000, 27300, 31900], {
   time: 31900,
 });
 
+// The second game's views (its field rules): eight lanes, yours the first. `field` and
+// `waiting` name who sent each kubb.
+const FIELD = [
+  { id: "a6", x: -1.2, y: 6.2 },
+  { id: "a7", x: 0.9, y: 5.4 },
+  { id: "a8", x: 0.1, y: 6.8 },
+  { id: "a9", x: 1.6, y: 6.4 },
+  { id: "a10", x: -0.4, y: 5.1 },
+];
+const sent = (...from) =>
+  from.map((L, i) => ({ ...FIELD[i], from: L, at: 1000 * i }));
+const lane8 = (L, more = {}) => ({
+  left: 5,
+  down: [],
+  field: [],
+  waiting: [],
+  incoming: 0,
+  inFlight: 0,
+  cracks: 0,
+  clears: 0,
+  sent: 0,
+  ko: 0,
+  batons: 9,
+  known: 0,
+  splits: [],
+  place: 4,
+  ...(L === "A"
+    ? {}
+    : {
+        cpu: true,
+        name: `Club Bot${L === "B" ? "" : ` ${"ABCDEFGH".indexOf(L)}`}`,
+      }),
+  ...more,
+});
+const eight = (at, mine, rivals = {}, more = {}) => ({
+  ...base,
+  game: "many",
+  limit: 600000,
+  at,
+  lane: "A",
+  many: {
+    name: "Game Two",
+    pressure: at < 90000 ? 1 : 2,
+    pressureNext: at < 90000 ? 90000 : 150000,
+    graceUntil: 0, // (the development page's clock is its own)
+    cracksOut: 3,
+    fieldMax: 5,
+    landMax: 2,
+    delay: 1500,
+    attacks: [],
+  },
+  lanes: Object.fromEntries(
+    [..."ABCDEFGH"].map((L) => [
+      L,
+      lane8(L, L === "A" ? mine : (rivals[L] ?? {})),
+    ]),
+  ),
+  ...more,
+});
+const theirs = {
+  B: { cracks: 2, place: 7, field: sent("A", "C", "C") },
+  C: { cracks: 1, place: 5, left: 2 },
+  D: { out: "cracked", outAt: 41000, place: 8, cracks: 3 },
+  H: { place: 1, left: 1 },
+};
+
 export default {
   steps: [
     {
@@ -206,6 +272,44 @@ export default {
         },
         events: [{ kind: "finish", lane: "B", t: 31900 }, { kind: "final" }],
       },
+    },
+    {
+      label: "Second game: calm",
+      view: eight(31000, { left: 3, place: 2, field: sent("H") }, theirs),
+    },
+    {
+      label: "Second game: full, a crack coming",
+      view: eight(
+        94000,
+        {
+          left: 3,
+          place: 6,
+          cracks: 1,
+          field: sent("H", "C", "C", "E", "B"),
+          waiting: [{ from: "H", n: 2, at: 92000 }],
+          incoming: 2,
+        },
+        theirs,
+      ),
+    },
+    {
+      label: "Second game: cracked, one left",
+      view: eight(96000, { left: 3, place: 7, cracks: 2 }, theirs, {
+        events: [{ kind: "crack", lane: "A", by: "H", at: 96000, cracks: 2 }],
+      }),
+    },
+    {
+      label: "Second game: the end",
+      need: { kind: "over", winner: "H", how: "last" },
+      view: eight(
+        204000,
+        { out: "cracked", outAt: 98000, place: 7, cracks: 3 },
+        {
+          ...theirs,
+          H: { place: 1, cracks: 1, sent: 41, ko: 3, clears: 2 },
+        },
+        { phase: "over", winner: "H", decided: 204000 },
+      ),
     },
   ],
   act: () => ({ ok: false, why: "a race has no mode actions yet" }),

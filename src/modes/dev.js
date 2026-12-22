@@ -21,8 +21,10 @@ const engine = await Engine.create({
 });
 await document.fonts?.load('900 40px "Londrina Solid"').catch(() => null);
 
-let at = 0;
-let view = fixtures.steps[0].view;
+// (the step asked for from the first view: a mode of two games picks its HUD by it)
+let at =
+  Math.max(0, Number(params.get("step") ?? 1) - 1) % fixtures.steps.length;
+let view = fixtures.steps[at].view;
 let asks = null; // what the step says over the engine's need, until it is answered
 const over = (need) => {
   if (!need) return need;
@@ -110,7 +112,7 @@ ui.append(
     step("rules", () => game.modeHost.showHow()),
   ),
 );
-go(Number(params.get("step") ?? 1) - 1);
+go(at);
 game.start();
 window.__modes = { game, engine, go };
 document.body.dataset.ready = "1";

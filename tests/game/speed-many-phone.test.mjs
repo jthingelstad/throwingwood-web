@@ -1,0 +1,191 @@
+// The second game of Speed Kubb on a phone and wide: its block at the top (your place, the
+// rivals, your field, the callout, a crack) stands clear of MENU, the minimap, the meter and
+// the throw's buttons at its fullest, and How it plays has its own rules. Pitch server and api on
+// this machine; the views laid over the game are the module's fixtures' shape.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { chromium } from "playwright";
+import { serve } from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
+import fixtures from "../../src/modes/speed/fixtures.js";
+
+let available = false;
+try {
+  available = fs.existsSync(chromium.executablePath());
+} catch {
+  available = false;
+}
+if (!available)
+  console.log(
+    "# tests/game/speed-many-phone.test.mjs SKIPPED: no Playwright Chromium (npx playwright install chromium)",
+  );
+const browserTest = available ? test : test.skip;
+
+let local, site;
+before(async () => {
+  if (!available) return;
+  local = await startPitchServer({ modes: ["speed"] });
+  site = await serve({ api: local.httpUrl });
+});
+after(async () => {
+  if (site) await site.close();
+  if (local) await local.close();
+});
+const viewOf = (words) =>
+  fixtures.steps.find((s) => s.label === `Second game: ${words}`).view;
+
+let who = 0;
+async function open(width, height, { large = false, game = "many" } = {}) {
+  const ctx = await site.browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: 2,
+    isMobile: width < 1000,
+    hasTouch: width < 1000,
+  });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  const email = `many-racer${++who}@example.test`;
+  const post = async (path, data) => {
+    const r = await page.request.post(`${site.base}/api/account/${path}`, {
+      data,
+    });
+    assert.ok(r.ok(), `${path} ${r.status()}`);
+  };
+  await post("start", { email, turnstile: "good" });
+  const code = /code: (\d{3} \d{3})/
+    .exec(local.mails.at(-1).text)[1]
+    .replace(" ", "");
+  await post("verify", { email, code });
+  await page.request.put(`${site.base}/api/account/card`, {
+    data: { name: "Ada Birch", king: "snow", city: null },
+  });
+  await page.goto(
+    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=${game}&play=1&nohowto=1&social=accounts`,
+  );
+  if (large)
+    await page.evaluate(
+      () => (document.documentElement.style.fontSize = "200%"),
+    );
+  await page.waitForFunction(
+    () => {
+      const g = window.__kubb?.game;
+      return g?.racing && g.raceNow() > 1300 && g.phase === "aim";
+    },
+    null,
+    { timeout: 60000 },
+  );
+  return { ctx, page, errors };
+}
+
+// The HUD on a view, and where everything is, in one go: the race under it runs on, and its
+// next view is the game's own again.
+const measure = ({ views }) => {
+  const g = window.__kubb.game;
+  const { hud } = g.modeHost.parts;
+  for (const v of views) hud.update(v);
+  const box = (r) =>
+    r?.width ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null;
+  const q = (s) => document.querySelector(s);
+  const el = (s) => box(q(s)?.getBoundingClientRect());
+  const text = (s) => {
+    const r = document.createRange();
+    r.selectNodeContents(q(s));
+    return q(s).hidden ? null : box(r.getBoundingClientRect());
+  };
+  hud.tick();
+  const m = g.L?.minimap;
+  return {
+    parts: {
+      place: el(".many-place"),
+      head: el(".many-head"),
+      tiles: el(".many-tiles"),
+      last: el(".many-t:last-child"),
+      plate: el(".many-plate"),
+      left: el(".many-mini:first-child"),
+      right: el(".many-mini:last-child"),
+      field: text(".many-field-row"),
+      word: text(".many-crack-word"),
+    },
+    others: {
+      MENU: el(".menu-btn"),
+      minimap: m && [m.x, m.y, m.x + m.width, m.y + m.height],
+    },
+    coming: q(".many-coming").textContent,
+    warn: q(".many-warn").textContent,
+    W: innerWidth,
+    H: innerHeight,
+  };
+};
+const over = (a, b) =>
+  a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1;
+
+for (const [w, h, large] of [
+  [320, 568],
+  [375, 667, true],
+  [390, 844],
+  [430, 932],
+  [568, 320],
+  [844, 390],
+  [1280, 800],
+])
+  browserTest(
+    `the top of the second game is clear of the rest at ${w}×${h}${large ? ", large text" : ""}`,
+    async () => {
+      const { ctx, page, errors } = await open(w, h, { large });
+      const full = viewOf("full, a crack coming");
+      const cracked = viewOf("cracked, one left");
+      for (const [views, coming, warn] of [
+        [[full], "Crack next", ""],
+        [[full, cracked], "0 of 5", "One crack left"],
+      ]) {
+        const got = await page.evaluate(measure, { views });
+        assert.equal(got.coming, coming);
+        assert.equal(got.warn, warn);
+        // (a crack more than the view before had is said large)
+        // where there is room beside the meter
+        assert.equal(!!got.parts.word, w !== 568, "Cracked");
+        const { MENU, minimap } = got.others;
+        assert.ok(MENU && minimap, "MENU and the minimap");
+        for (const [name, a] of Object.entries(got.parts)) {
+          if (!a) continue;
+          assert.ok(
+            a[0] >= 0 && a[2] <= got.W && a[1] >= 0 && a[3] < got.H * 0.45,
+            `${name} at ${a} on ${got.W}×${got.H}`,
+          );
+          assert.ok(!over(a, MENU), `${name} ${a} over MENU ${MENU}`);
+          assert.ok(
+            !over(a, minimap),
+            `${name} ${a} over the minimap ${minimap}`,
+          );
+        }
+        const { field, plate, left, right } = got.parts;
+        assert.ok(field[2] <= plate[2], `field ${field} past ${plate}`);
+        assert.equal(!!(left && right), h > w, "the small pitches, upright");
+      }
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );
+
+browserTest("How it plays has the rules of the game being played", async () => {
+  for (const [game, has, not] of [
+    ["many", /Your field holds 5/, /First king down wins/],
+    ["kingrace", /First king down wins/, /Your field holds/],
+  ]) {
+    const { ctx, page } = await open(320, 568, { game });
+    const { name } = await page.evaluate(() => {
+      window.__kubb.game.modeHost.showHow();
+      return { name: window.__kubb.game.need.variant.many?.name };
+    });
+    const card = page.locator("[data-test=speed-how]");
+    const said = await card.innerText();
+    assert.match(said, has);
+    assert.doesNotMatch(said, not);
+    if (name) assert.ok(said.toLowerCase().includes(name.toLowerCase()));
+    await page.getByRole("button", { name: "Got it" }).tap();
+    await card.waitFor({ state: "detached" });
+    await ctx.close();
+  }
+});

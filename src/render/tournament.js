@@ -162,7 +162,16 @@ function posedPiece(ctx, cam, kx, nearest, p, set, wood = TOURNAMENT.wood) {
 // A neighbour's piece, a small flat picture of it: a kubb's wood with its set's head,
 // the king with his crown, a baton (a posed one: posedPiece).
 function piece(ctx, cam, kx, B, nearest, p, set, wood = TOURNAMENT.wood) {
-  if (p.axis) return posedPiece(ctx, cam, kx, nearest, p, set, wood);
+  if (p.axis)
+    return posedPiece(
+      ctx,
+      cam,
+      kx,
+      nearest,
+      p,
+      p.paint ? null : set,
+      p.paint ?? wood,
+    );
   const at = standAt(cam, p.x, p.y, B, nearest, 0.5);
   if (!at) return;
   const s = at.s;
