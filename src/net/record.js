@@ -20,14 +20,20 @@
 // only help are dropped in this order (listed in `g.dropped`): the last snapshot (the
 // badges then wait for the full check), the hashes, the game file,
 // then the first snapshot and the actions (the options, with the seed, stay).
+//
+// Beside it go the match's positions (positions.js, API.md "Checked in sections"), which let
+// the api check it in seconds: as many as fit in GAME_LIMITS.body with the rest, every other
+// one of them, or none. They never push anything else out.
 import { apiCall, asciiJson } from "./api.js";
+import { everyOther, packPositions, positionsOfTrail } from "./positions.js";
 import { CLIENT } from "./sync.js";
 import { readTag } from "./tags.js";
 import { luaFor } from "../site/config.js";
 
 // Kept in step with backend/api/checks.mjs LIMITS (tests/net/record.test.mjs checks).
 export const GAME_LIMITS = Object.freeze({
-  bytes: 256 * 1024,
+  bytes: 256 * 1024, // without the positions
+  body: 296 * 1024, // with them: a whole request's 300 KB, less what goes around the match
   actions: 4000,
 });
 
@@ -91,12 +97,13 @@ export function matchRecord({ game, mode, config = {}, now = Date.now }) {
     file: typeof sheet?.text === "string" ? sheet.text : null,
     name: typeof sheet?.name === "string" ? sheet.name : null,
     final: typeof final === "string" ? final : null,
+    positions: positionsOfTrail(trail),
   });
 }
 
 // The message for the server, cut to fit.
 export function gameMessage(record, { id = 1, limits = GAME_LIMITS } = {}) {
-  const g = structuredClone(record);
+  const { positions, ...g } = structuredClone(record);
   if (Array.isArray(g.actions) && g.actions.length > limits.actions) {
     g.actions = g.actions.slice(0, limits.actions);
     if (g.hashes) g.hashes = g.hashes.slice(0, limits.actions);
@@ -121,6 +128,15 @@ export function gameMessage(record, { id = 1, limits = GAME_LIMITS } = {}) {
     if (size() <= limits.bytes) break;
     drop();
     (g.dropped ??= []).push(name);
+  }
+  // (of a match cut short, or sent without its start, there is nothing to check)
+  const cut = ["late-actions", "history"].some((x) => g.dropped?.includes(x));
+  let list = cut ? [] : (positions ?? []);
+  while (list.length) {
+    g.positions = packPositions(g.start, list);
+    if (size() <= limits.body) break;
+    delete g.positions;
+    list = everyOther(list);
   }
   return msg;
 }

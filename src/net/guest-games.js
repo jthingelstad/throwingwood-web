@@ -105,6 +105,12 @@ export function keepGuestGame(game, now = Date.now(), store = prefs) {
   )
     delete g.message;
   const games = current(now, store);
+  // eight of them share this browser's few megabytes: without the positions, which only
+  // make the api's check quicker (src/net/positions.js)
+  if (g.message?.g?.positions) {
+    const { positions: _, ...rest } = g.message.g;
+    g.message = { ...g.message, g: rest };
+  }
   if (games.some((x) => x.owner && same(x, g))) return;
   store.set(KEY, [g, ...games.filter((x) => !same(x, g))].slice(0, MOST_KEPT));
 }

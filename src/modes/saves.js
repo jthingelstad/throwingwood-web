@@ -4,6 +4,7 @@
 // writes. A finished game goes to the account from its page (solo.js), not from here.
 import { saveOf } from "../game/solo-save.js";
 import { prefs } from "../game/prefs.js";
+import { keepPosition } from "../net/positions.js";
 
 export const FINISHED = 12;
 const openKey = (id) => `mode:${id}:game`;
@@ -28,6 +29,7 @@ export function keepModeGame(
   } = {},
   store = prefs,
 ) {
+  keepPosition(game.trail, game.engine); // for the api's check of it (src/net/positions.js)
   const s = saveOf(game, engine);
   if (!s) return false;
   const save = { ...s, variant: id, rev, brief, level, options, at: now };
