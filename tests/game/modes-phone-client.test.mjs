@@ -177,3 +177,42 @@ for (const mode of BLUE_FREE)
       assert.deepEqual(await blueButtons(page), []);
     },
   );
+
+browserTest(
+  "Kubb's winner card has room for SOMETHING ELSE beside LOBBY",
+  async (t) => {
+    const { ctx, page } = await player("Di Oak", "di@example.test");
+    t.after(() => ctx.close());
+    await page.goto(`${site.base}/p/k7m2qx4p?solo=1&play=1&${q()}`);
+    await page.waitForFunction(() => window.__kubb?.cards, null, {
+      timeout: 30000,
+    });
+    // the card alone, as the pitch asks for it (src/net/pitch-end.js)
+    const over = (replay, lead) =>
+      page.evaluate(
+        ([replay, lead]) => {
+          const none = () => {};
+          window.__kubb.cards.end({
+            need: { kind: "over", winner: { winner: "A" }, teams: {} },
+            me: "A",
+            sides: { A: [], B: [] },
+            share: none,
+            replay: replay ? none : null,
+            lead,
+            again: { run: none },
+            extra: [
+              ["LOBBY", none, "winner-lobby"],
+              ["SOMETHING ELSE", none, "winner-other"],
+            ],
+            home: none,
+          });
+          return [...document.querySelectorAll(".end-pair .btn")]
+            .filter((b) => b.scrollWidth > b.clientWidth)
+            .map((b) => b.innerText);
+        },
+        [replay, lead],
+      );
+    assert.deepEqual(await over(true, "again"), [], "four buttons");
+    assert.deepEqual(await over(true, "replay"), [], "three");
+  },
+);
