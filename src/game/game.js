@@ -184,6 +184,11 @@ import {
 } from "./auto-raise.js";
 import { crumb } from "../net/crumbs.js";
 
+// How long a race's own sliced throw may take to be computed after its release before it
+// is finished whole and sent (Game.tick): its flight hides a hitch better than the release
+// frame, and the pitch stamps a throw against its `t`
+export const RACE_SEND_MS = 250;
+
 // The Kid line to draw from an aim view (engine 0.15's `kidY`), or null. It is on the
 // thrower's side of the middle, within 4 m of their line (`lineY`). Engine 0.15.0's wide
 // view turned `lineY` for Team B but not `kidY`; 0.15.1 turns both, so the far side's
@@ -1691,7 +1696,13 @@ export class Game {
     // a throw in flight (engine 1.7.0's sliced throws): its next slice first, so what is
     // drawn below has the most computed; a hidden tab's quiet step finishes it
     if (this.engine.job) {
-      if (this.quiet) this.engine.finish();
+      // a race's own throw goes out by RACE_SEND_MS after its release, whole if its
+      // slices have not done it: the pitch takes a throw stamped within 2 s of its `t`
+      // (the engine's race.ALLOWANCE), and a slow phone's slices took longer than that
+      const late =
+        this.raceSlicedActs &&
+        performance.now() - this.raceSlicedActs.at > RACE_SEND_MS;
+      if (this.quiet || late) this.engine.finish();
       else this.engine.advance();
     }
     if (!this.quiet) this.resizeIfNeeded();
@@ -1779,6 +1790,7 @@ export class Game {
         if (may && this.nudgeEnd) this.nudgeThrown();
         if (may) this.onRelease?.(pre);
         this.raceSlicedActs = {
+          at: performance.now(),
           actions: out.actions,
           hashes: out.hashes ?? [],
         };
