@@ -542,13 +542,17 @@ whether this page plays the match and the pitch has not refused it.
   (`frame` answers `held`); `Game.sealHeld` seals it with a fresh 16-byte salt from
   `crypto.getRandomValues` (`randomSalt`), sends the `togoCommit` and keeps the reveal
   with the match (`blindKept`, and on the device, before the commitment is sent, in
-  localStorage `kubb.blind.<code>` with the match's number: `Pitch.keepBlind`); once every person's side has committed,
+  localStorage `kubb.blind.<code>` with the match's number and the time, one for each
+  pitch, taken off after 30 days: `Pitch.keepBlind`); once every person's side has committed,
   `Game.blindStep` applies the reveal here and sends it, and a commitment the match lost
   (the pitch took the other side's in its seq first, and the match was made again from
   the log) is applied and sent again. "WAITING FOR <TEAM>" while a side owes its
   baton. Solo keeps the open, single-step form. A page reloaded
   between its commitment and its reveal takes the reveal back (`restoreBlind`) and
-  sends it once the match is made again from the log.
+  sends it once the match is made again from the log. The engine takes a resignation
+  only after the throw to go. When one waits, every baton is committed and one is not
+  shown for 10 seconds, the host's page takes the pitch back to the lobby with LOBBY's
+  own write, the match with no result (`Pitch.watchTogo`): nothing new for any client.
 - **The host's TAKE OFF.** In the lobby, the host's own control on every other member's
   row (`member-kick`), a question first ("Take off this pitch?"), then the pitch's
   `kick`; from the out-of-step card too. The member taken off sees "Taken off this
