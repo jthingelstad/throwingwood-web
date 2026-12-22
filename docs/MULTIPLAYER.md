@@ -535,6 +535,15 @@ whether this page plays the match and the pitch has not refused it.
   words below). WAIT closes it and the line over the pitch keeps saying it; the host's
   card offers TAKE OFF for the member whose action was refused, NEW MATCH (back to the
   lobby) and LEAVE THE PITCH. A new match clears it.
+- **An action made while the line is down** is played here at once and sent when the line is
+  back. It is also kept on the device from its commit until the pitch answers, in
+  localStorage `kubb.unsent.<code>` (`src/net/unsent.js`), so a page closed or loaded again
+  in between does not lose it. The next page takes it only where the match stands as it did:
+  the same match, not over, nobody's action since. It plays it on the match made again from
+  the log, under the checks another member's action has, to the same hash, and commits it
+  (`Pitch.takeLeft`). In a race's lanes it goes as it was, under its own id, where that
+  lane's count is still the one before it. Anything else is dropped. The pitch sees the same
+  `act` as ever.
 - **The blind throw to go.** When the match's engine has `togoBlind`
   (`pitch.features(mm).togoBlind`; every player runs the match's major.minor) and the
   throw to go is on, the host adds `togoBlind: true` to the match's options, so it is in

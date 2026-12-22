@@ -110,6 +110,7 @@ import { AWAY_WORDS } from "./away-words.js";
 
 export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
+import { unsentStore } from "./unsent.js";
 import { PitchEmotes } from "./pitch-emotes.js";
 import { MOVED_WAIT, OTHER_WORDS, movedAgain } from "../modes/other.js";
 import { PitchDoors } from "./pitch-doors.js";
@@ -383,6 +384,7 @@ export class Pitch {
           role: this.observe ? "observer" : "player",
         }),
         role: this.observe ? "observer" : "player",
+        unsent: this.observe ? null : unsentStore(this.code),
         // engine and engines: what this page carries, the newest until it knows the
         // pitch (the engine's docs/ROOM.md "Speaking down"; Pitch.speak)
         // and the person's throw (engine 1.3 on), left out at Standard as the engine
