@@ -56,13 +56,19 @@ test("the list is whole: groups, words, levels that go one way, ids of its own",
   }
 });
 
-test("players have Power Kubb's badges and the second race's, and no level pays chips", () => {
+test("the badges players have so far, and no level pays chips", () => {
   const live = liveBadges(MODE_BADGES);
   assert.deepEqual(
     live.groups.map((g) => g.id),
-    ["power", "many"],
+    ["baseball", "power", "kingrace"],
   );
-  assert.equal(live.badges.length, 10);
+  // (a race's rival is seldom timed, so Photo finish waits for another rule)
+  assert.deepEqual(
+    MODE_BADGES.badges
+      .filter((b) => !b.live && live.groups.some((g) => g.id === b.group))
+      .map((b) => b.id),
+    ["photoFinish"],
+  );
   assert.equal(MODE_BADGES.pays, false);
 });
 
