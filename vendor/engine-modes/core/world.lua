@@ -371,8 +371,33 @@ function world.touch() epoch = epoch + 1 end
 -- ---------------------------------------------------------------------------
 -- Building a world
 
+function world.addFixtures(w, fixtures, side)
+	for _, f in ipairs(fixtures) do
+		local b = world.addBody(w, f.kind, f.id,
+			{ shape = body.BOX, hx = f.hx, hy = f.hy, hz = f.hz, mass = 1, static = true })
+		local x, y = f.x, f.y
+		if side == "B" then x, y = -x, tw.pitch.length - y end
+		body.setPose(b, x, y, f.z, 1, 0, 0, 0)
+		b.fixture = true
+	end
+end
+
+-- opts.special (4.0.2): what is out of the ordinary about one throw, a plain table; nil (and
+-- each field nil) is the ordinary world, bit for bit. World frame of the pitch, as the ground's
+-- fixtures are, whatever opts.side:
+--   law     { g, drag }: this throw's gravity and air in place of the scene's
+--   boxes   { { id, kind, x, y, z, hx, hy, hz }, ... }: more fixtures, as Mars's rocks are
+--   baton   a multiple of the thrown baton's length (and so of its mass); the batons already
+--           lying keep theirs
+--   shield  a kubb's id: nothing moves it this throw, and the thrown piece stops dead the
+--           first time it meets it (result.shieldHit)
+--   blast   { r, push }: when the thrown piece has come to rest (or at the deadline), every
+--           other loose piece whose centre is within r (m) of it is pushed away along the line from the
+--           ground under it, by push (N s) falling evenly to nothing at r (result.blast).
+--           The world then runs on until it is at rest again
 function world.new(opts)
 	opts = opts or {}
+	local special = opts.special
 	local surf = opts.surface or "grass"
 	if type(surf) == "string" then surf = assert(world.surfaces[surf], "unknown surface " .. surf) end
 	-- opts.texture = false: the surface as a flat plane (tests of one piece of
@@ -387,7 +412,8 @@ function world.new(opts)
 	local windX = scene.still and 0 or opts.windX or 0
 	local windY = scene.still and 0 or opts.windY or 0
 	local w = {
-		law = scene.law,
+		law = special and special.law or scene.law,
+		special = special,
 		bodies = {}, n = 0, byId = {},
 		surface = surf,
 		time = 0, steps = 0,
@@ -420,17 +446,14 @@ function world.new(opts)
 	-- Fixtures belong to the pitch.
 	local fixtures = G and G.obstacles
 	if G == nil then fixtures = tw.scenes.groundOf(nil, surf.name).obstacles end
-	if fixtures and opts.fixtures ~= false then
-		for _, f in ipairs(fixtures) do
-			local b = world.addBody(w, f.kind, f.id,
-				{ shape = body.BOX, hx = f.hx, hy = f.hy, hz = f.hz, mass = 1, static = true })
-			local x, y = f.x, f.y
-			if opts.side == "B" then x, y = -x, tw.pitch.length - y end
-			body.setPose(b, x, y, f.z, 1, 0, 0, 0)
-			b.fixture = true
-		end
-	end
+	if fixtures and opts.fixtures ~= false then world.addFixtures(w, fixtures, opts.side) end
+	if special and special.boxes then world.addFixtures(w, special.boxes, opts.side) end
 	for _, p in ipairs(opts.pieces or {}) do world.addPiece(w, p) end
+	local held = special and special.shield and w.byId[special.shield]
+	if held then
+		body.fix(held)
+		w.shield = held
+	end
 	return w
 end
 
@@ -595,7 +618,9 @@ end
 world.seedFrom = seedFrom
 
 function world.launch(w, kind, id, x, y, z, qw, qx, qy, qz, vx, vy, vz, wx, wy, wz)
-	local b = world.addBody(w, kind, id)
+	local long = kind == "baton" and w.special and w.special.baton
+	local b = world.addBody(w, kind, id, long and body.longer(kind, long) or nil)
+	b.long = long or nil   -- for who draws it
 	body.setPose(b, x, y, z, qw, qx, qy, qz)
 	body.setVelocity(b, vx, vy, vz, wx, wy, wz)
 	if not w.groundSeedFixed then w.groundSeed = seedFrom(x, y, vx, vy, vz, wx, wy, wz) end
@@ -3712,6 +3737,12 @@ function DRAG.stageStore(w, t, stamp, bodies, m, nPair, nb, pressure, useGyro)
 			if proj and not w.firstHit and (first == proj or other == proj) then
 				noteContact(w, proj, (first == proj) and other or first, cPx[idx], cPy[idx], cPz[idx])
 			end
+			-- (special.shield) stopped dead at the first touch; it drops from there
+			if w.shield and proj and not w.shieldHit
+				and ((first == proj and other == w.shield) or (first == w.shield and other == proj)) then
+				w.shieldHit = { t = w.time, x = cPx[idx], y = cPy[idx], z = cPz[idx], id = w.shield.id }
+				proj.vx, proj.vy, proj.vz, proj.wx, proj.wy, proj.wz = 0, 0, 0, 0, 0, 0
+			end
 		end
 	end
 
@@ -4358,18 +4389,50 @@ end
 -- extends the outer safety limit. Sleep and all forces are unchanged.
 function world.timeLimit(w)
 	local t = world.tune
+	local limit = t.maxTime
 	if t.gravityClock == 1 and w.law and w.law.g and w.law.g > 0 and w.law.g < t.g then
-		return t.maxTime * sqrt(t.g / w.law.g)
+		limit = t.maxTime * sqrt(t.g / w.law.g)
 	end
-	return t.maxTime
+	-- (special.blast) what it moves gets the time a throw gets
+	if w.blast then limit = limit + w.blast.t end
+	return limit
+end
+
+-- (special.blast) Set it off where the thrown piece lies. A push at the centre, along the
+-- line from the ground under the blast, so a piece beside it goes over away from it and one
+-- on top of it goes up; the solver does everything after. The thrown piece takes no push.
+function world.setOff(w)
+	local s, p = w.special.blast, w.projectile
+	w.blast = { t = w.time, x = p.x, y = p.y, r = s.r }
+	for i = 1, w.n do
+		local b = w.bodies[i]
+		if b ~= p and not b.static then
+			local dx, dy, dz = b.x - p.x, b.y - p.y, b.z
+			local flat = sqrt(dx * dx + dy * dy)
+			if flat < s.r then
+				local d = sqrt(flat * flat + dz * dz)
+				local v = s.push * (1 - flat / s.r) * b.im / max(d, 1e-6)
+				wake(b)
+				b.vx, b.vy, b.vz = b.vx + v * dx, b.vy + v * dy, b.vz + v * dz
+				b.touched = true
+			end
+		end
+	end
 end
 
 -- The same tolerance at a partial-run boundary and at the simulation deadline
 -- accounts for the accumulated rounding of the fixed time step.
 local timeEpsilon = 1e-9
 function world.completion(w)
-	if not hasAwakeBody(w) then return "rest" end
-	if w.time >= world.timeLimit(w) - timeEpsilon then return "deadline" end
+	local ends
+	if not hasAwakeBody(w) then ends = "rest"
+	elseif w.time >= world.timeLimit(w) - timeEpsilon then ends = "deadline" end
+	if ends and w.special and w.special.blast and not w.blast and w.projectile then
+		-- the first time the throw would be over it is not: the blast is still to come
+		world.setOff(w)
+		return world.completion(w)
+	end
+	return ends
 end
 
 -- Existing callers stop at either terminal condition.
@@ -4379,8 +4442,8 @@ end
 
 -- Step until at rest or for at most `seconds` more.
 function world.run(w, seconds)
-	local stop = w.time + (seconds or world.timeLimit(w))
-	while not world.isAtRest(w) and w.time < stop - timeEpsilon do world.step(w) end
+	local stop = seconds and w.time + seconds or w.time + world.timeLimit(w)
+	while not world.isAtRest(w) and (w.time < stop - timeEpsilon or (w.blast and not seconds)) do world.step(w) end
 	return w
 end
 
@@ -4400,6 +4463,7 @@ end
 --   outNotToppled         ids of kubbs that ended outside the pitch without toppling
 --   bodies[id]            {kind, x, y, z, qw, qx, qy, qz, toppled, touched, out, leftPitch}
 --   firstContact, firstHit  the projectile's first contact (any) and first body hit
+--   blast, shieldHit        (opts.special) { t, x, y, r } and { t, x, y, z, id }, when they happened
 function world.result(w)
 	local r = {
 		time = w.time, steps = w.steps, completion = world.completion(w),
@@ -4407,6 +4471,7 @@ function world.result(w)
 		stakesTouched = {},
 		bodies = {},
 		firstContact = w.firstContact, firstHit = w.firstHit,
+		blast = w.blast, shieldHit = w.shieldHit,   -- (opts.special) nil in an ordinary world
 	}
 	for i = 1, w.n do
 		local b = w.bodies[i]

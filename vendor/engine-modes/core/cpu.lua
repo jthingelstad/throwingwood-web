@@ -672,6 +672,73 @@ local function decideBaton(s, t, lname)
 	return { kind = "baton", intent = intent, why = { play = play, facts = facts } }
 end
 
+-- (4.0.0) A throw with something out of the ordinary on the pitch (core/world.new's `special`,
+-- which a game mode puts on the setup; never in Kubb): a baton whose line to its target runs
+-- through one of its boxes goes round, from the nearest clear place along the throwing line,
+-- else at another target of the same kind; and at the levels that notice it a shielded kubb is
+-- left alone while another of its kind stands. When nothing is clear the throw is as decided.
+cpu.tune.round = {
+	clear = 0.2,  -- m: half a baton and a little, beside the box's outer circle
+	step = 0.25,  -- m between the places tried along the line
+	shield = { beginner = 0, club = 1, pro = 1 },
+}
+local function goRound(s, d, t, lname)
+	local sp, rt, it = s.special, cpu.tune.round, d.intent
+	local pos = read.byId(s)
+	local target = pos[it.on]
+	local boxes = {}
+	for _, b in ipairs(sp.boxes or {}) do
+		local x, y = tw.frame.point(s.side, b.x, b.y)
+		boxes[#boxes + 1] = { x = x, y = y, r = math.sqrt(b.hx * b.hx + b.hy * b.hy) + rt.clear }
+	end
+	local function clear(sx, sy, tx, ty)
+		local dx, dy = tx - sx, ty - sy
+		local l2 = dx * dx + dy * dy
+		for _, b in ipairs(boxes) do
+			local u = l2 > 0 and ((b.x - sx) * dx + (b.y - sy) * dy) / l2 or 0
+			if u < 0 then u = 0 elseif u > 1 then u = 1 end
+			local ex, ey = b.x - sx - u * dx, b.y - sy - u * dy
+			if ex * ex + ey * ey < b.r * b.r then return false end
+		end
+		return true
+	end
+	local shy = (rt.shield[lname] or 1) > 0 and sp.shield or nil
+	local st = it.stance
+	if it.on ~= shy and clear(st.x, st.y, it.tx, it.ty) then return end
+	local steps = math.floor(2 * t.halfWidth / rt.step + 0.5)
+	local function from(p, tx, ty, straight)
+		local py = standY(s, p, t)
+		local bx, bd
+		for i = 0, steps do
+			local sx = -t.halfWidth + i * 2 * t.halfWidth / steps
+			local far = math.abs(sx - straight)
+			if (not bd or far < bd - 1e-9) and clear(sx, py, tx, ty)
+				and (p.role == "king" or read.kingMargin(s, sx, py, tx, ty, cpu.tune.king) >= 0) then
+				bx, bd = sx, far
+			end
+		end
+		if not bx then return false end
+		it.on, it.tx, it.ty, it.standY, it.stance = p.id, tx, ty, py, { x = bx, y = py }
+		local dx, dy = tx - bx, ty - py
+		it.arc = plan.arcFor("baton", math.sqrt(dx * dx + dy * dy), s.law)
+		d.why.facts.on, d.why.facts.round = p.id, true
+		return true
+	end
+	if it.on ~= shy and from(target, it.tx, it.ty, st.x) then return end
+	local others = {}
+	for _, id in ipairs(s.targets) do
+		local p = pos[id]
+		if p and p ~= target and p.id ~= shy and p.role == target.role then others[#others + 1] = p end
+	end
+	table.sort(others, function(a, b)
+		if a.y ~= b.y then return a.y < b.y end
+		return a.id < b.id
+	end)
+	for _, p in ipairs(others) do
+		if from(p, p.x, p.y - t.batonShort, p.x) then return end
+	end
+end
+
 -- The decision for match setup s (view frame) at level (a tw.plan level name; default
 -- the thrower's, then autothrow.tune.level). Tosses: the basket (inkast.corner) and the
 -- spot in it (inkast.roll), drilled from the baseline. Batons: the nearest live target,
@@ -685,6 +752,7 @@ function cpu.decide(s, r, level)
 	if st.on ~= 0 and r and r.fork then r = r.fork(st.purpose) end
 	local d
 	if s.kind == "toss" then d = decideToss(s, r, lname, t) else d = decideBaton(s, t, lname) end
+	if s.special and s.kind ~= "toss" then goRound(s, d, t, lname) end
 	cpu.last = d
 	return d
 end

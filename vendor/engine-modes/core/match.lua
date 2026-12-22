@@ -575,7 +575,7 @@ function match.settleStanding(m, s)
 	-- m.ground (1.8.0), when a host sets it: the match's pitch (core/ground), seen from the
 	-- side's frame (never saved: the host makes it again from the match's seed)
 	local w = world.new { surface = s.surface or "grass", pieces = match.worldPieces(s), ground = m.ground, scene = m.scene,
-		side = s.side }
+		side = s.side, special = tw.modes.standing(m) }
 	for _, id in ipairs(wake) do world.wake(w.byId[id]) end
 	-- m.run, when a host sets it, runs the world to rest in its place: the same steps in
 	-- the same order, in slices (session/neighbours, 0.15.1). Never saved (core/save).
@@ -822,7 +822,8 @@ local function clearPutBack(m, s, res, annulled)
 	local pieces = outcome.pieces(g, "A")
 	debris.applyExact(d, pieces, "A")
 	local w = world.new{surface=match.surfaceName(g), ground=m.ground, scene=m.scene,
-		side="A", pieces=match.worldPieces{pieces=pieces, debris=debris.pieces(d, "A")}}
+		side="A", special=tw.modes.standing(m),
+		pieces=match.worldPieces{pieces=pieces, debris=debris.pieces(d, "A")}}
 	local function blocked(b)
 		if annulled then
 			if b.id ~= s.batonId then return false end

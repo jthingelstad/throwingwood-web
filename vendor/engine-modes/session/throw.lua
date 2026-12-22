@@ -996,6 +996,10 @@ function throw.prepare(s, setup)
 	s.lastBlocker = nil
 	if setup.surface then s.surface = setup.surface end
 	s.side = setup.side
+	-- (4.0.2) a game mode may give one throw a gravity of its own, and more
+	-- (core/world.new's `special`); any other throw has the scene's and none
+	s.law = setup.law or tw.scenes.get(s.scene).law
+	s.special = setup.special
 	throw.setPieces(s, setup.pieces, setup.debris)
 	-- A watched raise ends on the same body that is about to enter the next
 	-- throw (1.11.0: plumb on the plane, its centre at its half height).
@@ -1576,7 +1580,7 @@ local function copyCam(c)
 end
 
 local scaledInt, teamOf = recording.scaledInt, recording.teamOf
-local itemOut, stakeItems = recording.itemOut, recording.stakeItems
+local itemOut, bodyOut, stakeItems = recording.itemOut, recording.bodyOut, recording.stakeItems
 throw.teamOf, throw.itemOut, throw.burstsOf = teamOf, itemOut, recording.burstsOf
 
 -- The pitch as it stands, for the renderer (aiming).
@@ -1646,7 +1650,7 @@ function throw.fire(s, L, how, info)
 			stacked = it.stacked }
 	end
 	local w = phys.new { surface = s.surface, pieces = pieces, windX = s.windX, windY = s.windY,
-		ground = s.ground, scene = s.scene, side = s.side }
+		ground = s.ground, scene = s.scene, side = s.side, special = s.special }
 	local b
 	if kubb then
 		if drilling then
@@ -1787,6 +1791,9 @@ function throw.fire(s, L, how, info)
 			distance = distance, landX = ex, landY = ey,
 			restCm = restCm, restText = restText, restX = restX, restY = restY,
 			back = info.back, stop = info.stop, arrival = arrival,
+			-- (4.0.2) a mode's throw (core/world.new's `special`): where and when it went off,
+			-- and the shielded kubb that stopped it
+			blast = res.blast, shieldHit = res.shieldHit,
 		},
 		{ contacts = contacts, batonLanding = batonLanding, impacts = impacts },
 		drilling and { x = s.markerX, y = s.markerY, r = t.markerRadius } or nil)
@@ -1912,10 +1919,10 @@ local function shownAt(L, sl, t, dur)
 	local items = {}
 	for i = 1, w.n do
 		local bd = w.bodies[i]
-		if not bd.static then
+		if not bd.static or bd.held then
 			local x, y, z, qw, qx, qy, qz = playback.poseAt(pb, i, t)
 			local toppled = bd.wasToppled or (bd.toppleT ~= nil and bd.toppleT <= t)
-			items[#items + 1] = itemOut(bd.id, bd.kind, x, y, z, qw, qx, qy, qz, toppled)
+			items[#items + 1] = bodyOut(bd, x, y, z, qw, qx, qy, qz, toppled)
 		end
 	end
 	stakeItems(items)
@@ -2035,7 +2042,7 @@ local function togoBodies(lasts, kingFrom)
 			local w, pb = L.w, L.pb
 			for i = 1, w.n do
 				local bd, r = w.bodies[i], pb.rec[i]
-				local keep = r.start >= 0 and not bd.static
+				local keep = r.start >= 0 and (not bd.static or bd.held)
 				if bd.kind == "king" then keep = S == kingFrom end
 				if keep and bd.kind ~= "baton" and taken[bd.id] then keep = false end
 				if keep then
@@ -2127,7 +2134,7 @@ function throw.togoShowAt(lasts, side, kingFrom, t)
 		local bd = L.w.bodies[e.i]
 		local x, y, z, qw, qx, qy, qz = turned(e.side ~= side, playback.poseAt(L.pb, e.i, t))
 		local toppled = bd.wasToppled or (bd.toppleT ~= nil and bd.toppleT <= t)
-		items[#items + 1] = itemOut(bd.id, bd.kind, x, y, z, qw, qx, qy, qz, toppled)
+		items[#items + 1] = bodyOut(bd, x, y, z, qw, qx, qy, qz, toppled)
 		if bd.kind ~= "baton" then seen[bd.id] = true end
 	end
 	-- the pieces that did not move, from the shown side's own throw (or the other's, turned)
@@ -2135,9 +2142,9 @@ function throw.togoShowAt(lasts, side, kingFrom, t)
 	local turn = own ~= lasts[side]
 	for i = 1, own.w.n do
 		local bd = own.w.bodies[i]
-		if not bd.static and bd.kind ~= "baton" and not seen[bd.id] then
+		if (not bd.static or bd.held) and bd.kind ~= "baton" and not seen[bd.id] then
 			local x, y, z, qw, qx, qy, qz = turned(turn, playback.poseAt(own.pb, i, 0))
-			items[#items + 1] = itemOut(bd.id, bd.kind, x, y, z, qw, qx, qy, qz, bd.wasToppled)
+			items[#items + 1] = bodyOut(bd, x, y, z, qw, qx, qy, qz, bd.wasToppled)
 		end
 	end
 	stakeItems(items)

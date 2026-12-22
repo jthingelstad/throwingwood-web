@@ -3,3 +3,4 @@
 -- Removing a mode is deleting its folder, its tests and its line here.
 import "core/modes"
 import "modes/baseball/mode"
+import "modes/power/mode"
