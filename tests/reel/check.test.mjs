@@ -220,6 +220,40 @@ test("check: a wrong claimed winner or throw count is refused", async () => {
   }
 });
 
+test("check: a match the computer gave up is not shared", async () => {
+  // played to the computer's turn, where the side that throws gives up
+  const e = await Engine.create({ sources });
+  useRoomEngine(e);
+  e.restore(played.start);
+  const log = [];
+  for (const { a } of played.log) {
+    if (e.need().side === "B" && e.need().kind === "throw") break;
+    e.call("apply", a);
+    log.push({ a });
+  }
+  e.call("apply", { type: "resign" });
+  const { winner } = e.need().winner;
+  e.lua.global.close();
+  assert.equal(winner, "A");
+  const throws = log.filter((x) => x.a.type === "throw").length;
+  const gave = [...log, { a: { type: "resign" } }];
+  assert.deepEqual(await check(share({ log: gave, end: { winner, throws } })), {
+    ok: false,
+    why: "does-not-replay",
+    step: "resigned",
+  });
+  // the person giving up is the computer's win, as ever
+  // (on their own turn: before their last throw)
+  const before = log.slice(
+    0,
+    log.findLastIndex((x) => x.a.type === "throw"),
+  );
+  const mine = [...before, { a: { type: "resign", side: "A" } }];
+  const end = { winner: "B", throws: throws - 1 };
+  const lost = await check(share({ log: mine, end }));
+  assert.equal(lost.ok, true, lost.step);
+});
+
 test("check: an action out of turn, or a match not over, does not replay", async () => {
   const log = copy(played.log);
   log.splice(1, 0, { a: { type: "raise" } });

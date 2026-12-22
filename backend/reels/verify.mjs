@@ -27,6 +27,7 @@
 //            action (a long match's wire form is expanded first)
 //   computer the side the replay says the computer played, and its level, the setup's
 //            own (what a link's "against the computer (club)" reads)
+//   options  not ended by a turn limit among its options (endedAtLimit)
 //
 // What it cannot prove is in the engine's docs: that a person made the throws, among
 // others. It logs nothing itself: the caller logs the step and the engine, never a name.
@@ -38,6 +39,34 @@ import { variantOf } from "./cuts.mjs";
 import { majorMinor } from "./tag.mjs";
 
 const no = (why, step) => ({ ok: false, why, step });
+
+// Whether a match's options may end it at a turn (`maxTurns`: past it the side then throwing
+// resigns). A safety net for a match nobody plays, Kubb's alone: no game of a mode has one.
+export const hasTurnLimit = (opts) => opts?.maxTurns != null;
+
+// Whether that limit is what ended the match of a last snapshot: nobody won it, whatever it
+// says. (A match that only carries the option is an ordinary one: some of the tools' do.)
+export function endedAtLimit(snap) {
+  const { opts, save } = JSON.parse(snap) ?? {};
+  const { how, turn } = save?.game ?? {};
+  return hasTurnLimit(opts) && how === "resigned" && turn > opts.maxTurns;
+}
+
+// The options a replay's match is played with: its start's, or its setup.
+function optionsOf(r) {
+  try {
+    return typeof r.start === "string" ? JSON.parse(r.start)?.opts : r.setup;
+  } catch {
+    return null; // checkStart says so
+  }
+}
+
+// The most a throw's message may come after the throw, ms, in a race that is still counted
+// (the engine's own lower bound for what a slow line had heard, races.md `lag`)
+const LATE_MS = 20_000;
+// The games won by the moment of a finish: only of these does the engine's `sameWinner` say
+// that a late throw decided nothing
+const BY_FINISH = new Set(["kingrace"]);
 
 export async function verifyMatch({
   replay,
@@ -70,6 +99,8 @@ export async function verifyMatch({
     : null;
   const variant = variantOf(r, home);
   if (home && !variant) return no("does-not-replay", "variant");
+  if (variant && hasTurnLimit(optionsOf(r)))
+    return no("does-not-replay", "options");
   if (
     !own ||
     majorMinor(own.engine) !== played ||
@@ -97,6 +128,7 @@ export async function verifyMatch({
       if (start?.ok !== true || !setup || typeof setup !== "object")
         return no("does-not-replay", "start");
     }
+    if (endedAtLimit(r.snap)) return no("does-not-replay", "options");
     // the computer as the link reads it (the replay's `cpu` and the level in its
     // `setup`, from the start's meta) is the one the match plays: its setup, or the
     // options of the start it plays from (Codex on web PR #298); what the replay does
@@ -164,17 +196,44 @@ export async function verifyMatch({
 // Why the engine's `modes` do not play revision `rev` of mode `id`, or null when they do:
 // "old", the rules have changed since the match was played and it can never be checked, or
 // "engine", they are not here (a newer revision may be, once the function has its engine).
-export function revStep(modes, id, rev) {
-  const revs = modes.filter((m) => m.id === id).map((m) => m.rev);
-  if (revs.includes(rev)) return null;
-  const known = Number.isSafeInteger(rev) && rev >= 1;
-  return known && revs.some((r) => r > rev) ? "old" : "engine";
+// A game of a mode of several (`game`) may count its rules by a number of its own (`rules`,
+// kept in the match's options; the first wrote none), held the same way.
+export function revStep(modes, id, rev, { game, rules } = {}) {
+  const at = (n) => Number.isSafeInteger(n) && n >= 1;
+  const mine = modes.filter((m) => m.id === id);
+  if (!mine.some((m) => m.rev === rev))
+    return at(rev) && mine.some((m) => m.rev > rev) ? "old" : "engine";
+  const games = mine.find((m) => m.rev === rev).games;
+  if (!games || game === undefined) return null;
+  const now = games.find((g) => g.id === game);
+  if (!now) return "engine";
+  const was = rules ?? 1;
+  if (now.rules === undefined || now.rules === was) return null;
+  return at(was) && was < now.rules ? "old" : "engine";
 }
 
 // Whether what the engine says of a match can be believed as to its times: always for one
 // played in turns, for a race only once it has held them to the stamps.
 export const stampsHeld = (snap, out) =>
   !JSON.parse(snap).race || out.stamped === true;
+
+// The seats of a race whose throws came later after their time than the engine takes as
+// proven, when the race stands all the same: every action has its stamp, none came later
+// than LATE_MS, and the same racer wins with each finish moved back by what its last throw
+// was late. `out`: the engine's facts, with its `late` and `sameWinner`. "stamps" when the
+// race does not stand, null when the engine has not said (no stamp, or an engine that says
+// nothing).
+export function lateSeats(log, started, out) {
+  const stamped =
+    Number.isFinite(started) && log.every((x) => Number.isFinite(x?.ts));
+  if (!stamped || !out.late) return null;
+  const lanes = Object.entries(out.late).filter(([, x]) => x.over > 0);
+  return BY_FINISH.has(out.game) &&
+    out.sameWinner === true &&
+    lanes.every(([, x]) => x.most <= LATE_MS)
+    ? lanes.map(([lane]) => lane)
+    : "stamps";
+}
 
 // A race is closed only once every computer lane is done: each throw of the computer's that
 // was due by the time the race was decided is in the log before the `close`. The engine
@@ -236,13 +295,14 @@ const botPlays = (seats, side) =>
 // (backend/api/API.md "Modes", "Games from Home"). Its last snapshot is not asked for: the
 // result is what the engine makes of the start and the actions, held to the same rules. A
 // race's times have only the device's own clock behind them, and its facts say so
-// (`ownClock`): it is paid, and its times count for nothing anybody else sees.
-async function verifyMode(r, own, { id, rev }, { started, home }) {
+// (`ownClock`): it is paid, and its times count for nothing anybody else sees. So do those
+// of a racer on a pitch whose throws came late (lateSeats), and of nobody else in the race.
+async function verifyMode(r, own, variant, { started, home }) {
   let e = null;
   try {
     e = await Engine.create({ sources: own.sources });
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
-    const missing = revStep(plays, id, rev);
+    const missing = revStep(plays, variant.id, variant.rev, variant);
     if (missing) return no("engine", missing);
     const log = r.log.map((x, i) => ({
       a: x?.a,
@@ -263,6 +323,7 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
       const out = e.call("modeFacts", {
         start: r.start,
         log,
+        oneDevice: true,
         names: "check",
         checkCpu: true,
         checkThrows: true,
@@ -285,11 +346,17 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
       snap: r.snap,
       players: r.players ?? undefined,
       verify: true,
+      lateness: true,
     });
     if (out?.ok !== true) return no("does-not-replay", out?.step ?? "load");
     // a race's actions carry times its players' devices wrote: no verdict until the engine
     // says it held them to the pitch's stamps
-    if (!stampsHeld(r.snap, out)) return no("engine", "stamps");
+    if (!stampsHeld(r.snap, out)) {
+      const late = lateSeats(log, started, out);
+      if (late === "stamps") return no("does-not-replay", "stamps");
+      if (!late) return no("engine", "stamps");
+      for (const lane of late) out.seats[lane].ownClock = true;
+    }
     if (!closedInTime(e, r)) return no("does-not-replay", "close");
     return facts(out);
   } catch {
