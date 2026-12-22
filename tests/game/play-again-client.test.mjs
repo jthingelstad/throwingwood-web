@@ -33,9 +33,9 @@ after(async () => {
   if (rooms) await rooms.close();
 });
 
-async function join(code, name) {
-  const ctx = await env.browser.newContext(VIEWPORTS.desktop);
-  await played(ctx);
+async function join(code, name, back = null) {
+  const ctx = back ?? (await env.browser.newContext(VIEWPORTS.desktop));
+  if (!back) await played(ctx);
   const page = await ctx.newPage();
   page.errors = [];
   page.on("console", (m) => {
@@ -46,8 +46,9 @@ async function join(code, name) {
     `${env.base}/p/${code}?nohowto=1&pitchserver=${encodeURIComponent(rooms.url)}&api=${encodeURIComponent(rooms.apiUrl)}`,
   );
   await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });
-  await page.waitForSelector("[data-test=lobby]");
-  await page.evaluate((n) => window.__kubb.game.setPlayerName(n), name);
+  if (!back) await page.waitForSelector("[data-test=lobby]");
+  if (name)
+    await page.evaluate((n) => window.__kubb.game.setPlayerName(n), name);
   await waitFor(page, () => window.__kubb.pitch?.state().status === "open");
   return page;
 }
@@ -87,7 +88,7 @@ const again = (page) => page.click("[data-test=rematch]");
 async function pair(run) {
   const code = makePitchCode();
   const host = await join(code, "Happy Hazel");
-  const guest = await join(code, "Gentle Ginkgo");
+  let guest = await join(code, "Gentle Ginkgo");
   try {
     await sit(host, "A");
     await sit(guest, "B");
@@ -106,7 +107,7 @@ async function pair(run) {
     );
     for (const p of [host, guest])
       await waitFor(p, () => !!document.querySelector("[data-test=rematch]"));
-    await run(host, guest);
+    guest = (await run(host, guest, code)) ?? guest;
     // what a late answer would undo, it undoes within a moment
     await host.waitForTimeout(1000);
     for (const p of [host, guest])
@@ -147,5 +148,31 @@ browserTest(
       await again(host);
       for (const p of [host, guest]) await waitFor(p, inMatch, 2);
       await guest.evaluate(() => window.__letGo());
+    }),
+);
+
+browserTest(
+  "PLAY AGAIN with the other player gone waits for them, says who, and starts when they are back",
+  () =>
+    pair(async (host, guest, code) => {
+      await guest.close();
+      await waitFor(host, () =>
+        window.__kubb.pitch.room.members.some((m) => !m.connected),
+      );
+      await again(host);
+      await waitFor(host, () =>
+        document
+          .querySelector("[data-test=lobby]")
+          ?.innerText.includes("Waiting for Gentle Ginkgo."),
+      );
+      // the match is not begun without them
+      await host.waitForTimeout(1500);
+      assert.equal(
+        await host.evaluate(() => window.__kubb.pitch.state().mode),
+        "lobby",
+      );
+      const back = await join(code, null, guest.context());
+      for (const p of [host, back]) await waitFor(p, inMatch, 2);
+      return back;
     }),
 );

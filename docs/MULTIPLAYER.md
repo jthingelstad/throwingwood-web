@@ -1046,7 +1046,10 @@ null`), so the teams hold only who is on and the computer seats, and a PLAY AGAI
   is every player's (engine 1.13.1): it writes `backToLobby` with the match's
   winner and `again: true`, and the host's browser, seeing `again` between matches,
   starts the next match with the same teams and options at once (`startAgain`, once a
-  match number). LOBBY, every player's too, goes back to the lobby without starting, to
+  match number). With somebody of the teams not connected it waits (3.2.63): every lobby says
+  "Waiting for Gentle Ginkgo. The next match starts when they are back.", and it starts by
+  itself then. The host may press START sooner; a change of the teams meanwhile leaves the
+  next match to START. An app from before starts at once when it is the host. LOBBY, every player's too, goes back to the lobby without starting, to
   change teams or options. An observer reads that the players can play again. HOME is on
   MENU.
 - **No Games setting** (the canvas's "A pitch over time", Jamie,
