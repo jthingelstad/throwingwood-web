@@ -4,11 +4,15 @@ import assert from "node:assert/strict";
 import {
   FINISHED,
   dropModeGame,
+  finishModeGame,
   finishedModeGames,
   keepModeGame,
   keptModeGame,
   modeLevel,
+  modeOfRecord,
+  sentModeGame,
   setModeLevel,
+  wholeRecord,
 } from "../../src/modes/saves.js";
 
 const memory = () => {
@@ -81,12 +85,19 @@ test("other rules or another engine: the game is there and cannot go on", () => 
   assert.equal(keptModeGame("one", {}, store), null);
 });
 
-test("a finished game leaves the slot for the finished ones, newest first, once", () => {
+test("a finished game leaves the slot for the finished ones once its end is shown", () => {
   const store = memory();
   keepModeGame("one", game(), "4.0", about, store);
+  const playing = keptModeGame("one", {}, store).id;
+  assert.equal(finishModeGame("one", playing, store), false);
   const over = game({ over: true });
   keepModeGame("one", over, "4.0", { ...about, brief: "Won", now: 9 }, store);
-  keepModeGame("one", over, "4.0", { ...about, brief: "Won", now: 9 }, store);
+  // a page closed now finds it again, over
+  assert.equal(keptModeGame("one", {}, store).over, true);
+  assert.equal(finishedModeGames("one", store).length, 0);
+  assert.equal(finishModeGame("one", "another", store), false);
+  assert.ok(finishModeGame("one", playing, store));
+  assert.equal(finishModeGame("one", playing, store), false);
   assert.equal(keptModeGame("one", {}, store), null);
   assert.deepEqual(
     finishedModeGames("one", store).map((g) => [g.brief, g.at]),
@@ -115,4 +126,21 @@ test("the computer's level: the one picked, else the mode's own", () => {
   setModeLevel("one", "pro", store);
   assert.equal(modeLevel(mod, store), "pro");
   assert.equal(modeLevel({ id: "two" }, store), "beginner");
+});
+
+test("a record's mode, whether it is whole, and the id the api gave the game", () => {
+  const start = JSON.stringify({ opts: { variant: "one" } });
+  assert.equal(modeOfRecord({ g: { start } }), "one");
+  assert.equal(modeOfRecord({ g: { start: '{"opts":{}}' } }), null);
+  assert.equal(modeOfRecord({ g: { start: "-" } }), null);
+  assert.ok(wholeRecord({ g: { dropped: ["final", "hashes", "file"] } }));
+  assert.ok(wholeRecord({ g: {} }));
+  assert.equal(wholeRecord({ g: { dropped: ["history"] } }), false);
+  const store = memory();
+  keepModeGame("one", game({ over: true }), "4.0", about, store);
+  const id = keptModeGame("one", {}, store).id;
+  finishModeGame("one", id, store);
+  assert.equal(sentModeGame("one", "another", "aa", store), false);
+  assert.ok(sentModeGame("one", id, "aa", store));
+  assert.equal(finishedModeGames("one", store)[0].sent, "aa");
 });

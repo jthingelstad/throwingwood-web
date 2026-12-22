@@ -1,8 +1,9 @@
 // A game in a mode against the computer (docs/MODES.md "Against the computer"): the mode's
 // own page state in place of Kubb's Backyard (main.js startSolo). It starts at once at the
 // level picked on the home, is kept on this device after every action under the mode's own
-// key (saves.js), and offers a game left unfinished back. Nothing is sent anywhere: no
-// record, no badges, no chips, no share.
+// key (saves.js), and offers a game left unfinished back. A finished one is sent for the
+// signed-in account by Kubb's own path (src/net/solo-recording.js), so it is listed and paid
+// like one on a pitch. No badges and no share.
 import { matchTeams, lineupOf } from "../game/backyard.js";
 import { holdMatch, matchHeld } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
@@ -10,9 +11,11 @@ import { startStamp } from "../game/clock.js";
 import { majorMinor } from "../engine/registry.js";
 import {
   dropModeGame,
+  finishModeGame,
   keepModeGame,
   keptModeGame,
   modeLevel,
+  sentModeGame,
 } from "./saves.js";
 
 export const SOLO_WORDS = {
@@ -59,6 +62,9 @@ export function soloMatch({ mod, name, level, throwEntry = {}, pro, now }) {
 
 //   you()      { name, throwEntry }: the person, as Kubb's match against the computer
 //   resume     the link asked for the game left unfinished (Games)
+//   send({ id, release })   a finished game on its way to the account, once: a promise of
+//              { ok, id, code } (solo-recording.js), or null when it goes nowhere
+//   paid(kept)   the end screen's line of what it paid (paid.js sentLine)
 //   home(), games()   the ways out
 export async function startModeSolo({
   game,
@@ -66,6 +72,8 @@ export async function startModeSolo({
   mod,
   you,
   resume = false,
+  send = () => null,
+  paid = () => null,
   home,
   games,
 }) {
@@ -117,9 +125,41 @@ export async function startModeSolo({
     }
   };
 
-  game.useMode(mod, { actions: { again: fresh, home, games } });
+  // The finished game sent, once: by the end screen's asking for its line or by the need,
+  // whichever is first. Its lock is held until the send is settled, so no other tab sends
+  // it meanwhile (resendPending), and the next game takes a lock of its own.
+  let sent = null; // { id, kept }
+  const finish = () => {
+    const id = matchId(game.trail?.start);
+    if (sent?.id === id) return sent;
+    const held = release;
+    // another tab's game by now: that tab sends it
+    if (!held) return null;
+    release = null;
+    finishModeGame(mod.id, id);
+    // (what a race against the computer pays is not decided: none is sent yet)
+    const kept =
+      mod.pace === "race" ? null : send({ id, release: () => held() });
+    if (!kept) held();
+    kept?.then((r) => sentModeGame(mod.id, id, r?.id));
+    sent = { id, kept };
+    return sent;
+  };
+
+  game.useMode(mod, {
+    actions: {
+      again: fresh,
+      paid: () => {
+        const s = finish();
+        return s?.kept ? paid(s.kept) : null;
+      },
+      home,
+      games,
+    },
+  });
   game.onNeed = (need) => {
     cards.tick(game);
+    if (need.kind === "over") finish();
     // a mode with no end screen of its own yet
     if (need.kind === "over" && !mod.end)
       cards.notice({
@@ -138,7 +178,12 @@ export async function startModeSolo({
   const save = keptModeGame(mod.id, { engine, rev });
   // one being played in another tab is that tab's
   if (!save || (await matchHeld(save.id))) return fresh();
-  if (resume && !save.refused) return goOn(save);
+  // one that ended as its page closed: its end, now
+  if (save.over && save.refused) {
+    finishModeGame(mod.id, save.id);
+    return fresh();
+  }
+  if ((resume || save.over) && !save.refused) return goOn(save);
   // something behind the card: the mode's place, with nothing thrown
   game.newPractice({});
   cards.notice(

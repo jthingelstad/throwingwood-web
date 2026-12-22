@@ -121,3 +121,29 @@ test("a mode's games are read past the first page, and a page that fails leaves 
   assert.deepEqual(await read(pages.slice(0, 1)), [1, 2]);
   await assert.rejects(read([]));
 });
+
+test("a game against the computer is listed once: by this device when it has it", () => {
+  const game = (id, over = {}) => ({
+    id,
+    pitch: null,
+    n: null,
+    over: true,
+    at: 5,
+    won: true,
+    vs: [{ bot: "club" }],
+    ...over,
+  });
+  const rows = onlineRows({
+    games: [game("aa"), game("bb"), game("cc", { won: null, checked: false })],
+    here: ["aa", undefined],
+    bot: (level) => `The ${level} bot`,
+    href: (code) => code,
+  });
+  assert.deepEqual(
+    rows.map((r) => [r.key, r.name, r.line, r.open, r.href]),
+    [
+      ["bb", "You vs The club bot", "You won", false, null],
+      ["cc", "You vs The club bot", "Finished", false, null],
+    ],
+  );
+});

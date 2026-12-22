@@ -139,6 +139,8 @@ export async function sendGame({
   // the tag the api gave the match it kept (`{ ok, tag }`, a signed-in match): for an
   // error report's `gameTag` (src/game/error-game.js)
   onTag,
+  // the id the api gave a game mode's game (its row in `account/games?variant=`)
+  onId,
 }) {
   const answer = await apiCall({
     base: url,
@@ -149,6 +151,7 @@ export async function sendGame({
   });
   onReward?.(answer.reward);
   if (typeof answer?.tag === "string") onTag?.(answer.tag);
+  if (typeof answer?.id === "string") onId?.(answer.id);
   return true;
 }
 
@@ -198,6 +201,7 @@ export function resendGame({
   send = sendGame,
   credentials = "omit",
   onTag = undefined,
+  onId = undefined,
 }) {
   try {
     if (!url || !message) return Promise.resolve(false);
@@ -215,6 +219,7 @@ export function resendGame({
               ? { url, message }
               : { url, message, credentials }),
           ...(onTag ? { onTag } : {}),
+          ...(onId ? { onId } : {}),
         }),
       )
       .then(

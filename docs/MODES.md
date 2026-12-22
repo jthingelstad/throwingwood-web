@@ -87,8 +87,11 @@ one as `build/development/sources.json`); the deploy build refuses it:
 `/p/<code>?solo=1&variant=<id>&play=1` (`src/modes/solo.js`) starts a game at once: you on
 side A, the computer on B at the level picked on the home, with the module's `match` over
 the engine's own options. A game left unfinished is offered first, or gone on with at once
-with `&resume=1` (Games). It is kept as "Games" below says and nothing of it is sent: no
-record, badges, chips or share. MENU has How it plays in place of the score sheet, and no
+with `&resume=1` (Games). It is kept as "Games" below says.
+A finished one is sent for the signed-in account by Kubb's own path
+(`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
+load; signed out, nothing is sent), and `actions.paid()` is the end screen's line of where
+that stands and what it paid. A race's is not sent yet. No badges and no share. MENU has How it plays in place of the score sheet, and no
 Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
 
@@ -149,6 +152,9 @@ In a mode the Pitches tab is Games: the games to go back to, then the finished o
 with the module's `brief`. A game against the computer is kept on the device after every
 action under the mode's own key (`src/modes/saves.js`), apart from Kubb's kept match. It
 goes on only on the engine and the rules (`rev`) it was started with.
+
+A game this device sent is known by the id the api gave it (`sent`), so it is listed once here
+and by the api on every other device.
 
 Games with other people come from the api (`src/modes/online-games.js`), on every device:
 whose turn it is, how it ended, and a pitch nobody has come to yet. The tab counts the
