@@ -500,7 +500,9 @@ whether this page plays the match and the pitch has not refused it.
 - **Every incoming action through `applyFrom`** (`drain`, `Game.applyRemote` with
   `{ from, ctx }`): `from` is the act frame's `m`, `ctx.host` the host as of that frame
   (the socket stamps each act with `this.host` as it reads it, host frames coming in the
-  same order; an act replayed in a resume carries `hosts`, every host of the match),
+  same order; an act replayed in a resume carries `hosts`, every host of the match, and
+  so does one heard within `hostLateMs`, 10 s, of a change of host or of joining: a
+  stand-in's throw made before the host came back may arrive after),
   `check: true`. A throw for the other side, a resignation for a team the sender is not
   on, an action from someone who plays neither side, the computer's throw from anyone
   but a host when it is not the engine's own, and a person's throw or baton to go the

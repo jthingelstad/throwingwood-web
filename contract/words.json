@@ -1509,6 +1509,7 @@
       "actWindow": 1,
       "actBurst": 20,
       "actRate": 15,
+      "hostLateMs": 10000,
       "rateRetryMs": 1000,
       "logRetryMs": 5000
     },
