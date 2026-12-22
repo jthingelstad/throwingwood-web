@@ -1324,7 +1324,10 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
   `429 too-many`, `500 failed` and `503 unavailable` may be sent again.
 - **Once.** `id` is the match's own, from its engine, start and actions, so the same match sent
   again, with or without `final`, answers the same `id` and is not kept or paid again. While
-  it has no verdict, sending it again asks for the check again.
+  it has no verdict, sending it again asks for the check again. A recording is paid for once
+  whoever sends it: the first account whose check comes back is paid, in the write that marks
+  the recording paid (`first#game#<id>`), so a send or a check that failed marks nothing.
+  Another account's row for it is `checked: true` with `chips` 0, and counts for nothing.
 - **In the list.** Its line in `account/games?variant=<id>` is there at once: the same `id`, `pitch`
   and `n` null, `over` true, `started` from the start's own date, `at` when it was sent, and the
   computer in `vs` by its level. `won` and `how` are what `final` said until the check, and the
@@ -2487,6 +2490,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts? }`: a game mode's match the account has a seat in, from its start ("Modes")                                                 |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
+| `first#game#<id>`     | `paid`                                                 | `{ at }`: the recording of a game mode's match from Home that has been paid for; it names no account                                                                                                                                                                    |
 | `modes`               | `acct#<id>`                                            | `{ at }`: a flagged account, for the operator's list ("Modes")                                                                                                                                                                                                          |
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |

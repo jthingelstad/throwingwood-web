@@ -319,6 +319,7 @@ export function createModeGames({ store, tags, now }) {
       rev: played.rev,
       engine: played.engine,
       more: { winner, how: facts.how ?? null },
+      once: key,
     });
   }
 
