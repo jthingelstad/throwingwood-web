@@ -21,7 +21,7 @@
 //   pitch#<code> gtag#<made>#<n>   { tag, at }   a game kept on a pitch (a shared match
 //                            against the bot is a sealed pitch's game 1)
 //   acct#<id>   gtag#<mk>    { tag, at }   a signed-in player's match on one device,
-//                            `mk` the match's own key (badges.mjs deviceMatchKey)
+//                            `mk` the match's own key (badges.mjs deviceId)
 //
 // Both sides are reserved in one transaction. A collision leaves neither
 // behind, and an account deletion fences off later device game assignments.
@@ -76,7 +76,7 @@ export const pitchGameTarget = (code, made, n) => ({
   made,
   n,
 });
-// `mk`: the device match's key without its "match#device#" (badges.mjs deviceMatchKey)
+// `mk`: the device match's key without its "match#device#" (badges.mjs deviceId)
 export const deviceGameTarget = (acct, mk) => ({ kind: "game", acct, mk });
 
 export const TAG_TRIES = 8;

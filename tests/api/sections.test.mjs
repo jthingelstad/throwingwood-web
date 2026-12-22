@@ -348,7 +348,8 @@ test("a mode's match from Home is checked at the positions it came with", async 
   assert.equal(whole, 0);
   // from an older page: none, and the whole check
   answer = null;
-  assert.deepEqual(await send({ actions: [{ type: "throw", i: 99 }] }), ["ok"]);
+  const start = START.replace('"seed":1', '"seed":2');
+  assert.deepEqual(await send({ start }), ["ok"]);
   assert.equal(seen[1].positions, null);
   assert.equal(whole, 1);
 });
