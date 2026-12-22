@@ -12,12 +12,7 @@ import {
 } from "../../tools/lua-bundle.mjs";
 import { devCarried } from "../../tools/reels-dev.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
-import {
-  lateSeats,
-  revStep,
-  stampsHeld,
-  verifyMatch,
-} from "../../backend/reels/verify.mjs";
+import { revStep, verifyMatch } from "../../backend/reels/verify.mjs";
 import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
 import { checkSection } from "../../backend/reels/sections.mjs";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
@@ -83,16 +78,6 @@ test("a mode's match gives each side's facts, and a forged one none", async () =
   }
   // inside what the reel function is given for one check
   assert.ok(ms < 20_000, `${ms} ms`);
-  // a race the engine has not held to the pitch's stamps gets no verdict
-  const race = JSON.stringify({ race: { phase: "over", winner: "A" } });
-  assert.deepEqual(
-    [
-      stampsHeld(race, { ok: true }),
-      stampsHeld(race, { ok: true, stamped: true }),
-      stampsHeld(r.snap, { ok: true }),
-    ],
-    [false, true, true],
-  );
   const forged = copy(r);
   const snap = JSON.parse(r.snap);
   snap.save.game.winner = winner === "A" ? "B" : "A";
@@ -489,8 +474,9 @@ test("a race whose throws came late stands while they decided nothing", async ()
   const prompt = await by(first, 1000);
   assert.equal(prompt.mode.seats.A.ownClock, undefined);
   const step = async (out) => [(await out).why, (await out).step];
-  // the winning throw itself, or one later than any slow line
-  assert.deepEqual(await step(by(last, 8000)), ["does-not-replay", "stamps"]);
+  // against the computer, whose times are the seed's, the winning throw may be late too
+  assert.equal((await by(last, 8000)).mode.seats.A.result, "won");
+  // one later than any slow line
   assert.deepEqual(await step(by(first, 25_000)), [
     "does-not-replay",
     "stamps",
@@ -499,18 +485,60 @@ test("a race whose throws came late stands while they decided nothing", async ()
   assert.deepEqual(await step(by(first, null)), ["engine", "stamps"]);
 });
 
-test("a late throw stands only in a game a finish wins", () => {
-  const log = [{ a: {}, ts: 9000 }];
-  const out = {
-    game: "kingrace",
-    sameWinner: true,
-    late: { A: { most: 3000, over: 1 }, B: { most: 90, over: 0 } },
+test("a race a slow line alone decided has no winner, and pays both", async () => {
+  // one person's race, and the same throws again in a second person's lane, `gap` ms later
+  const { e, start, log } = await raced({
+    level: "beginner",
+    seed: 7,
+    think: 300,
+  });
+  const mine = log.filter((x) => x.a.type === "throw" && !bots(x));
+  const opts = JSON.parse(start).opts;
+  const { cpu: _, computer: __, ...rest } = opts;
+  const team = (name) => ({ name, players: [{ name }] });
+  const race = async (gap, late) => {
+    const x = await Engine.create({ sources: bundleLua(own.dir) });
+    useRoomEngine(x);
+    x.call("new", {
+      mode: "match",
+      ...rest,
+      variantOptions: undefined,
+      teams: { A: team("Brave Birch"), B: team("Calm Cedar") },
+    });
+    const first = x.snapshot();
+    const h0 = x.call("hash").hash;
+    x.lua.global.close();
+    const both = mine
+      .flatMap(({ a }) => [
+        { a: { ...a, lane: "A" } },
+        { a: { ...a, lane: "B", t: a.t + gap } },
+      ])
+      .sort((p, q) => p.a.t + late[p.a.lane] - (q.a.t + late[q.a.lane]));
+    return onPitch({ e, start: first, h0 }, both, (a) => late[a.lane]);
   };
-  assert.deepEqual(lateSeats(log, 1000, out), ["A"]);
-  assert.equal(lateSeats(log, 1000, { ...out, game: "many" }), "stamps");
-  assert.equal(lateSeats(log, 1000, { ...out, sameWinner: false }), "stamps");
-  assert.equal(lateSeats(log, null, out), null);
-  assert.equal(lateSeats(log, 1000, { ...out, late: undefined }), null);
+  const results = (out) => {
+    assert.equal(out.ok, true, out.step);
+    const { A, B } = out.mode.seats;
+    return [A.result, B.result, A.how, A.ownClock, B.ownClock];
+  };
+  // a fifth of a second between them
+  const won = ["won", "lost", "king", undefined, undefined];
+  assert.deepEqual(results(await race(200, { A: 0, B: 0 })), won);
+  assert.deepEqual(results(await race(200, { A: 150, B: 0 })), won);
+  assert.deepEqual(results(await race(200, { A: 0, B: 900 })), won);
+  const close = await race(200, { A: 260, B: 0 });
+  assert.deepEqual(results(close), ["tied", "tied", "too-close", true, true]);
+  for (const side of ["A", "B"]) {
+    const facts = close.mode.seats[side];
+    assert.equal(facts.won, false);
+    const rec = payRecord(facts, 40, MODE_CHIPS.speed);
+    assert.deepEqual([rec.result, rec.earlyResign], ["won", true]);
+  }
+  // a throw over 2 s late that decided nothing, and one that did
+  const ahead = results(await race(5000, { A: 3000, B: 0 }));
+  assert.deepEqual(ahead, ["won", "lost", "king", true, undefined]);
+  const took = results(await race(2000, { A: 3000, B: 0 }));
+  assert.deepEqual(took, ["tied", "tied", "too-close", true, true]);
 });
 
 test("a mode's match with a turn limit is not taken", async () => {
