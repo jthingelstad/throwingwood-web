@@ -4,6 +4,11 @@ A match belongs to the engine it was started on: its `match.engine` major.minor,
 whole life (the engine's `docs/VERSIONING.md`). A new minor can change how a throw goes,
 so a match from an older minor only plays as it was played on that minor's engine.
 
+The game modes (docs/MODES.md) are apart from all of this: they play on an engine of their
+own, 4.0, vendored and pinned by itself (`vendor/engine-modes/`), which only a page opened in
+a mode loads. It is none of the engines below, no Kubb game or pitch is ever played on it,
+and adding, retiring or dropping one of Kubb's engines does not touch it.
+
 ## Engines 3.2 and 3.3 together (since 2026-12-20)
 
 **Every client but the Playdate carries two engines again** (Jamie, 2026-12-20: "we need

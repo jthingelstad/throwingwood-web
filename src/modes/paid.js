@@ -6,16 +6,28 @@
 import { h } from "../ui/dom.js";
 import { CHIP_ART, CHIPS_TEXT } from "../ui/end-chips.jsx";
 
+export const PAID_WORDS = {
+  checking: "Counting your chips…",
+  none: "No chips for this one.",
+  later: "Not counted yet. Any chips it pays go on your account.",
+  unsent: "Not sent yet. It goes by itself the next time you are here online.",
+  refused: "This game could not be counted.",
+};
+
 // s, from the end showing: when to ask
 export const PAID_ASKS = [4, 10, 20, 40, 75, 120];
+// a game this device sent: past a minute the api has given its check up for now
+export const SENT_ASKS = [4, 10, 20, 40, 60];
+// the api's answers that sending again does not change (backend/api/API.md "Modes")
+const FINAL = ["variant", "bad-message", "too-big", "bad-variant"];
 
 const wait = (s) => new Promise((done) => setTimeout(done, s * 1000));
 
-// What game `n` of pitch `code` paid, a number, or null when no answer came while `live()`
-// held. api: src/net/finding.js findingApi.
+// What game `n` of pitch `code` (or the game whose row `is(row)`) paid, a number, or null
+// when no answer came while `live()` held. api: src/net/finding.js findingApi.
 export async function paidFor(
   api,
-  { variant, code, n },
+  { variant, code, n, is = (g) => g.n === n && g.pitch?.code === code },
   { live = () => true, asks = PAID_ASKS, pause = wait } = {},
 ) {
   let at = 0;
@@ -25,30 +37,53 @@ export async function paidFor(
     if (!live()) return null;
     // on the newest page, but for a game begun long ago (the list is by when each began)
     const seek = async (opts) =>
-      (await api.modeGames(variant, opts).catch(() => [])).find(
-        (g) => g.n === n && g.pitch?.code === code,
-      );
+      (await api.modeGames(variant, opts).catch(() => [])).find(is);
     const mine = (await seek({ pages: 1 })) ?? (await seek());
     if (Number.isFinite(mine?.chips)) return mine.chips;
   }
   return null;
 }
 
-// The line, hidden until the game is known to have paid.
+const line = (hidden) =>
+  h("div.end-chips", { "data-test": "end-chips", role: "status", hidden });
+const showPaid = (el, n) => {
+  el.replaceChildren(
+    h("img.end-chip-art", { src: CHIP_ART, alt: "", width: 40, height: 40 }),
+    h("b.end-chips-paid", CHIPS_TEXT.paid(n)),
+  );
+  el.hidden = false;
+};
+
+// The line of a pitch's game, hidden until the game is known to have paid.
 export function paidLine(api, game, opts = {}) {
-  const el = h("div.end-chips", {
-    "data-test": "end-chips",
-    role: "status",
-    hidden: true,
-  });
+  const el = line(true);
   const live = () => el.isConnected;
   paidFor(api, game, { live, ...opts }).then((n) => {
-    if (!(n > 0) || !live()) return;
-    el.append(
-      h("img.end-chip-art", { src: CHIP_ART, alt: "", width: 40, height: 40 }),
-      h("b.end-chips-paid", CHIPS_TEXT.paid(n)),
-    );
-    el.hidden = false;
+    if (n > 0 && live()) showPaid(el, n);
+  });
+  return el;
+}
+
+// The line of a game against the computer, which this device sends itself: it says where
+// that stands. `kept` resolves to { ok, id, code } (src/net/solo-recording.js).
+export function sentLine(api, variant, kept, opts = {}) {
+  const el = line(false);
+  const say = (text) => el.replaceChildren(h("span.end-chips-note", text));
+  const live = () => el.isConnected;
+  say(PAID_WORDS.checking);
+  kept.then(async ({ ok, id, code }) => {
+    if (!ok)
+      return say(FINAL.includes(code) ? PAID_WORDS.refused : PAID_WORDS.unsent);
+    // an api that names no id has nothing to look for
+    const n = id
+      ? await paidFor(
+          api,
+          { variant, is: (g) => g.id === id },
+          { live, asks: SENT_ASKS, ...opts },
+        )
+      : null;
+    if (n > 0) showPaid(el, n);
+    else say(n === 0 ? PAID_WORDS.none : PAID_WORDS.later);
   });
   return el;
 }

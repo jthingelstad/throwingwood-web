@@ -19,26 +19,43 @@ export function finishSolo({
   id,
   record,
   badges,
+  // whether the match goes to the signed-in account: Kubb's does with badges on; a game
+  // mode's does with none (src/modes/solo.js)
+  mine = !!badges,
+  // whether what is left of a long match, cut to fit (record.js gameMessage), is worth
+  // sending
+  usable = () => true,
   profileAsked,
   guest,
   release,
 }) {
-  let owner = badges ? profileId() : null;
-  const uncertain = badges && profileSignedIn() === null;
+  let owner = mine ? profileId() : null;
+  const uncertain = mine && profileSignedIn() === null;
   const before = badges ? momentSelf(badges.api, profileSignedIn()) : null;
   let guestGame = null,
     message = null,
-    receipt = null;
+    receipt = null,
+    apiId = null,
+    code = null; // why the api did not take it
   if (!record) {
     clearSave(id);
     release(id);
-    return { message, recorded: Promise.resolve(null), baseline: null };
+    return {
+      message,
+      recorded: Promise.resolve(null),
+      baseline: null,
+      kept: Promise.resolve({ ok: false, id: null, code: null }),
+    };
   }
   const kept = record({
     forAccount: owner,
     onMessage(msg) {
       // Synchronous: persist before waiting on either read.
       message = msg;
+      if (!usable(msg)) {
+        code = "too-big";
+        return;
+      }
       if (profileSignedIn() !== true) {
         guestGame = guest(msg);
         if (!uncertain) keepGuestGame(guestGame);
@@ -47,6 +64,7 @@ export function finishSolo({
       clearSave(id);
     },
     async send(opts) {
+      if (code) throw Object.assign(new Error("too long to send"), { code });
       if (uncertain) {
         // An interrupted profile read says nothing about the cookie.
         await profileAsked;
@@ -58,17 +76,25 @@ export function finishSolo({
           keepGuestGame(guestGame);
       }
       if (owner || uncertain) await before;
-      return sendGame({
-        ...opts,
-        forAccount: owner ?? undefined,
-        credentials:
-          owner || (uncertain && profileSignedIn() === null)
-            ? "same-origin"
-            : "omit",
-        onReward: (r) => {
-          receipt = r;
-        },
-      });
+      try {
+        return await sendGame({
+          ...opts,
+          forAccount: owner ?? undefined,
+          credentials:
+            owner || (uncertain && profileSignedIn() === null)
+              ? "same-origin"
+              : "omit",
+          onReward: (r) => {
+            receipt = r;
+          },
+          onId: (v) => {
+            apiId = v;
+          },
+        });
+      } catch (err) {
+        code = err?.code ?? null;
+        throw err;
+      }
     },
   }).then((ok) => {
     settlePending(id, ok);
@@ -80,7 +106,13 @@ export function finishSolo({
     if (!self || self.guest) return self;
     return (await kept) ? self : null;
   });
-  return { message, recorded, baseline };
+  // `kept`: whether the api has it for this account, its id there, or why not
+  return {
+    message,
+    recorded,
+    baseline,
+    kept: kept.then((ok) => ({ ok: !!ok, id: apiId, code })),
+  };
 }
 
 // A finished match's record (solo-save.js "pending"): kept, it is dropped; not kept,
@@ -97,14 +129,17 @@ function settlePending(id, ok) {
   }
 }
 
-export async function resendPending(url, owner = null) {
+// onId(id, apiId): the api has pending match `id` as `apiId` (a game mode's)
+export async function resendPending(url, owner = null, { onId } = {}) {
   for (const p of pendingRecords()) {
     if ((p.message?.forAccount ?? null) !== owner) continue;
     if (await matchHeld(p.id)) continue;
     if (owner && profileId() !== owner) return;
     addPending(p.id, p.message); // the try counts before it is made
-    resendGame({ url, message: p.message }).then((ok) =>
-      settlePending(p.id, ok),
-    );
+    resendGame({
+      url,
+      message: p.message,
+      ...(onId ? { onId: (apiId) => onId(p.id, apiId, p.message) } : {}),
+    }).then((ok) => settlePending(p.id, ok));
   }
 }

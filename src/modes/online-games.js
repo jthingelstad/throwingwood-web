@@ -16,10 +16,19 @@ export const ONLINE_WORDS = {
   open: "OPEN",
 };
 const T = ONLINE_WORDS;
+const endLine = (g) => (g.won == null ? T.over : g.won ? T.won : T.lost);
 
 // Rows as the Games screen draws them, newest first: { key, at, open, yours, href, name,
-// line, go }. `href(code)` is a pitch's page. Only a pitch's newest match can be opened.
-export function onlineRows({ games = [], pitches = [], href }) {
+// line, go }. `href(code)` is a pitch's page. Only a pitch's newest match can be opened. A
+// game against the computer is on no pitch; one in `here`, the ids of those this device
+// lists itself, is left to it. `bot(level)` is the computer's name.
+export function onlineRows({
+  games = [],
+  pitches = [],
+  href,
+  here: listed = [],
+  bot = () => T.somebody,
+}) {
   const newest = new Map();
   for (const g of games) {
     const code = g?.pitch?.code;
@@ -40,11 +49,7 @@ export function onlineRows({ games = [], pitches = [], href }) {
         href: here ? href(code) : null,
         name: T.vs(name),
         line: g.over
-          ? g.won == null
-            ? T.over
-            : g.won
-              ? T.won
-              : T.lost
+          ? endLine(g)
           : yours
             ? T.yours
             : g.turn
@@ -53,6 +58,18 @@ export function onlineRows({ games = [], pitches = [], href }) {
         go: yours ? T.play : T.open,
       };
     });
+  for (const g of games)
+    if (g && !g.pitch && g.id && !listed.includes(g.id))
+      rows.push({
+        key: g.id,
+        at: g.at ?? g.started,
+        open: false,
+        yours: false,
+        href: null,
+        name: T.vs(bot(g.vs?.[0]?.bot)),
+        line: endLine(g),
+        go: T.open,
+      });
   for (const p of pitches)
     if (p?.code && p.faded == null && !newest.has(p.code) && !p.games)
       rows.push({

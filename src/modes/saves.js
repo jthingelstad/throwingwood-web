@@ -1,7 +1,7 @@
 // A game mode's games against the computer, on this device (docs/MODES.md "Games"): the
 // one being played, kept after every action under the mode's own key, and the last few
 // finished. Never Kubb's kept match (src/game/solo-save.js), which this neither reads nor
-// writes, and never sent anywhere.
+// writes. A finished game goes to the account from its page (solo.js), not from here.
 import { saveOf } from "../game/solo-save.js";
 import { prefs } from "../game/prefs.js";
 
@@ -10,7 +10,8 @@ const openKey = (id) => `mode:${id}:game`;
 const doneKey = (id) => `mode:${id}:done`;
 
 // Keep the game being played in mode `id`, with its few words (the module's `brief`) and
-// the computer's level. A finished one leaves the slot for the list of finished games.
+// the computer's level. A finished one keeps the slot until its end has been shown
+// (finishModeGame), so a page closed during the last throw still ends and sends it.
 // Another game in the slot is another tab's, begun or gone on with since: it is written
 // over only by a `claim` (this tab begins its game, or goes on with it).
 export function keepModeGame(
@@ -30,17 +31,52 @@ export function keepModeGame(
   if (!s) return false;
   const save = { ...s, variant: id, rev, brief, level, at: now };
   const cur = store.get(openKey(id), null);
-  if (!save.over) {
-    if (!claim && cur?.id && cur.id !== save.id) return false;
-    store.set(openKey(id), save);
-    return true;
+  if (!claim && cur?.id && cur.id !== save.id) {
+    if (save.over) addFinished(id, save, store);
+    return save.over;
   }
-  if (cur?.id === save.id) store.set(openKey(id), null);
-  const done = finishedModeGames(id, store).filter((g) => g.id !== save.id);
+  store.set(openKey(id), save);
+  return true;
+}
+
+// The api has finished game `gameId` as `apiId`: Games lists it once (online-games.js).
+export function sentModeGame(id, gameId, apiId, store = prefs) {
+  const list = finishedModeGames(id, store);
+  const g = list.find((x) => x.id === gameId);
+  if (!g || !apiId) return false;
+  g.sent = apiId;
+  store.set(doneKey(id), list);
+  return true;
+}
+
+// The mode a record on its way to the api was played in (src/net/record.js's message), or
+// null for a match of Kubb.
+export function modeOfRecord(message) {
+  try {
+    return JSON.parse(message.g.start).opts.variant ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Whether a record can still be played again by the api: its start and every action.
+export const wholeRecord = (message) =>
+  !["history", "late-actions"].some((x) => message?.g?.dropped?.includes(x));
+
+function addFinished(id, { id: gameId, at, brief, level }, store) {
+  const done = finishedModeGames(id, store).filter((g) => g.id !== gameId);
   store.set(
     doneKey(id),
-    [{ id: save.id, at: now, brief, level }, ...done].slice(0, FINISHED),
+    [{ id: gameId, at, brief, level }, ...done].slice(0, FINISHED),
   );
+}
+
+// Game `gameId` of mode `id` has ended here: out of the slot, into the finished games.
+export function finishModeGame(id, gameId, store = prefs) {
+  const s = store.get(openKey(id), null);
+  if (!s?.over || s.id !== gameId) return false;
+  store.set(openKey(id), null);
+  addFinished(id, s, store);
   return true;
 }
 

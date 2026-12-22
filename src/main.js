@@ -144,6 +144,7 @@ import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
 import { moveEveryone, openOther } from "./modes/other.js";
 import { startModeSolo } from "./modes/solo.js";
+import { sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
 import { loadOnline, onlineRows } from "./modes/online-games.js";
 import { noticesNow, setNotices } from "./modes/turn-notices.js";
@@ -152,9 +153,12 @@ import {
   finishedModeGames,
   keptModeGame,
   modeLevel,
+  modeOfRecord,
   pickMode,
   pickedMode,
+  sentModeGame,
   setModeLevel,
+  wholeRecord,
 } from "./modes/saves.js";
 import { newsApi, giftsOf } from "./net/news.js";
 import { tabsFor } from "./ui/look/bars.jsx";
@@ -951,6 +955,8 @@ async function bootHome() {
     const kept = keptModeGame(id);
     const others = onlineRows({
       ...online[id],
+      here: finishedModeGames(id).map((g) => g.sent),
+      bot: botName,
       href: (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`,
     }).map((g) => ({ ...g, when: at(g.at) }));
     return [
@@ -1360,7 +1366,12 @@ let gamesAgain = () => {};
 // guest-games.js): each time the page learns someone is signed in.
 onSignedIn((account) => {
   if (!socialOn("accounts") || !apiUrl()) return;
-  if (account.id) resendPending(apiUrl(), account.id);
+  if (account.id)
+    resendPending(apiUrl(), account.id, {
+      // a game mode's: Games lists it once
+      onId: (id, apiId, message) =>
+        sentModeGame(modeOfRecord(message), id, apiId),
+    });
   sendGuestGames({
     forAccount: account.id,
     url: apiUrl(),
@@ -1567,6 +1578,28 @@ async function boot() {
         throwEntry: throwEntry(game.throwLevel, takesThrow()),
       }),
       resume: params.get("resume") === "1",
+      // a finished game goes to the account that has the mode (src/net/solo-recording.js)
+      send: ({ id, release }) =>
+        apiUrl() && profileSignedIn() && profileModes()?.includes(mod.id)
+          ? finishSolo({
+              id,
+              record: (opts) =>
+                record({
+                  config: {
+                    ...config,
+                    engines: { [modeMinor]: config.modeEngine },
+                  },
+                  ...opts,
+                }),
+              badges: null,
+              mine: true,
+              usable: wholeRecord,
+              profileAsked,
+              guest: () => null,
+              release,
+            }).kept
+          : null,
+      paid: (kept) => sentLine(findingApi({ base: apiUrl() }), mod.id, kept),
       home,
       games: () => goTo(modeGamesUrl()),
     });

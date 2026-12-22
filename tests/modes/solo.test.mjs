@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Game } from "../../src/game/game.js";
-import { revOf, soloMatch } from "../../src/modes/solo.js";
+import { revOf, soloMatch, startModeSolo } from "../../src/modes/solo.js";
 
 test("a new game: the person on A, the computer on B at the level picked, the mode's own options", () => {
   const o = soloMatch({
@@ -81,4 +81,57 @@ test("a mode's action the computer takes before its throw is logged like any oth
   const g = playing({ kind: "throw", cpu: true, local: true }, chose);
   g.aimFrame(1 / 60, 0);
   assert.deepEqual(g.did, ["choose", "view"]);
+});
+
+// startModeSolo with a stand-in Game that starts at once and is over when told to be
+async function soloGame({ send }) {
+  const start = JSON.stringify({
+    opts: {
+      seed: Math.random(),
+      start: { year: 2026, month: 12, day: 21, hour: 9, min: 5 },
+    },
+  });
+  const at = { actions: null };
+  const game = {
+    engine: {
+      version: "4.0.9",
+      call: () => ({ modes: [{ id: "one", rev: 1 }] }),
+      need: () => ({ kind: "throw" }),
+    },
+    newMatch() {
+      this.trail = { kind: "match", start, actions: [], hashes: [] };
+    },
+    useMode: (mod, { actions }) => (at.actions = actions),
+  };
+  await startModeSolo({
+    game,
+    cards: { close() {}, tick() {}, notice() {} },
+    mod: { id: "one", name: "One", end: () => ({}) },
+    you: () => ({ name: "Mighty Maple" }),
+    send,
+    paid: (kept) => ({ kept }),
+    home() {},
+    games() {},
+  });
+  return { game, at };
+}
+
+test("a finished game is sent once, whoever asks first, and its line follows it", async () => {
+  const sent = [];
+  const kept = Promise.resolve(true);
+  const { game, at } = await soloGame({
+    send: (o) => (sent.push(o.id), kept),
+  });
+  assert.deepEqual(sent, []);
+  const line = at.actions.paid();
+  game.onNeed({ kind: "over" });
+  assert.equal(at.actions.paid().kept, kept);
+  assert.equal(line.kept, kept);
+  assert.equal(sent.length, 1);
+});
+
+test("signed out, a finished game goes nowhere and the end screen has no line", async () => {
+  const { game, at } = await soloGame({ send: () => null });
+  game.onNeed({ kind: "over" });
+  assert.equal(at.actions.paid(), null);
 });
