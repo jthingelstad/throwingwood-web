@@ -528,8 +528,11 @@ both(
       [row.checked, row.facts, row.rev, row.engine, row.paid],
       [true, reel.facts, 1, "4.0.1", won],
     );
-    // no badge of Baseball's is live, so it brings none (src/badges/mode-badges.json)
-    assert.deepEqual((await games(a))[0].badges, []);
+    // the badges it brought are on its line
+    assert.deepEqual(
+      (await games(a))[0].badges.map((b) => b.id),
+      ["baseballPlayed", "baseballWon"],
+    );
     // the pushes again, and the check: the row stays, and nothing is paid twice
     await m.start();
     await m.act(1, OVER);

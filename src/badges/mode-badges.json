@@ -17,6 +17,7 @@
     {
       "id": "baseballPlayed",
       "group": "baseball",
+      "live": true,
       "name": "Play ball",
       "words": "Play a game to its end.",
       "levels": { "beginner": 1, "club": 10, "pro": 50 },
@@ -25,6 +26,7 @@
     {
       "id": "baseballWon",
       "group": "baseball",
+      "live": true,
       "name": "Ball game",
       "words": "Win a game.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
@@ -33,6 +35,7 @@
     {
       "id": "bigInning",
       "group": "baseball",
+      "live": true,
       "name": "Big inning",
       "words": "Score five runs or more in one inning.",
       "levels": { "beginner": 1, "club": 10, "pro": 40 },
@@ -41,6 +44,7 @@
     {
       "id": "walkOff",
       "group": "baseball",
+      "live": true,
       "name": "Walk-off",
       "words": "Win in the bottom of the last inning, on the last throw.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
@@ -49,6 +53,7 @@
     {
       "id": "shutout",
       "group": "baseball",
+      "live": true,
       "name": "Shutout",
       "words": "Win without giving up a run.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
@@ -57,6 +62,7 @@
     {
       "id": "rally",
       "group": "baseball",
+      "live": true,
       "name": "Rally",
       "words": "Win after trailing by three runs.",
       "levels": { "beginner": 1, "club": 5, "pro": 20 },
@@ -129,6 +135,7 @@
     {
       "id": "onYourMarks",
       "group": "kingrace",
+      "live": true,
       "name": "On your marks",
       "words": "Play a race to its end.",
       "levels": { "beginner": 1, "club": 20, "pro": 100 },
@@ -140,6 +147,7 @@
     {
       "id": "firstToTheKing",
       "group": "kingrace",
+      "live": true,
       "name": "First to the king",
       "words": "Win a race.",
       "levels": { "beginner": 1, "club": 15, "pro": 75 },
@@ -148,6 +156,7 @@
     {
       "id": "nothingWasted",
       "group": "kingrace",
+      "live": true,
       "name": "Nothing wasted",
       "words": "Knock down all five kubbs and the king in few batons.",
       "levels": { "beginner": 20, "club": 14, "pro": 9 },
@@ -172,6 +181,7 @@
     {
       "id": "beatTheProBot",
       "group": "kingrace",
+      "live": true,
       "name": "Beat the Pro bot",
       "words": "Win a race against the Pro bot.",
       "levels": { "beginner": 1, "club": 5, "pro": 25 },
