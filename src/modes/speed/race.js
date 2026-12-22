@@ -4,10 +4,15 @@
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import { otherOf } from "./words.js";
 import { pieceKeys } from "../../render/piece-keys.js";
-import { besides, isIn } from "./many-view.js";
+import { besides, isIn, landing } from "./many-view.js";
 
 // How long a rival who went out stays on the pitch beside yours, ms: long enough to see it.
 const OUT_STAYS = 3000;
+
+// The second game's crack on your own pitch as it is seen, ms from the baton's result: the
+// kubbs land, at `cracks` the field cracks over full, at `swept` they are gone. Only a
+// picture over the pitch: the next aim is open under it.
+export const CRACK_SHOW = { cracks: 450, swept: 850 };
 
 export class Race {
   constructor() {
@@ -22,6 +27,8 @@ export class Race {
     this.pair = []; // the second game's rivals beside yours, [left, right] (beside)
     this.pairOut = null; // when one of them went out
     this.told = null; // the view the page tells (seen)
+    this.landed = null; // where your last kubbs landed: { batons, kubbs } (the engine's event)
+    this.crack = null; // your field cracking (cracking)
   }
 
   // view: the engine's need().variant. side: this device's lane when the view does not
@@ -32,6 +39,14 @@ export class Race {
     this.view = view;
     this.side = view?.lane || side || "A";
     const now = performance.now();
+    const land = view?.many
+      ? view.events?.find((e) => e.kind === "land" && e.lane === this.side)
+      : null;
+    if (land)
+      this.landed = {
+        batons: view.lanes[this.side].batons,
+        kubbs: land.kubbs ?? [],
+      };
     for (const X of Object.keys(view?.lanes ?? {})) {
       // (the game's lanes are { X: { items } }, Race:view's)
       const got = items?.[X]?.items ?? view.lanes[X].items;
@@ -77,7 +92,48 @@ export class Race {
       mine.known > this.race()
     )
       return this.told;
+    if (v !== this.told) this.seeCrack(this.told, v);
     return (this.told = v);
+  }
+
+  // Your baton is told, and what landed after it cracked your field: the field as it was over
+  // full, to be seen for a moment.
+  seeCrack(was, v) {
+    const { batons, out } = v?.lanes?.[this.side] ?? {};
+    if (!v?.many || !was || was.lanes?.[this.side]?.batons === batons) return;
+    const l = landing(was, v, this.side);
+    this.crack = null;
+    if (!l?.cracked || out) return;
+    const spots = this.landed?.batons === batons ? this.landed.kubbs : [];
+    this.crack = {
+      at: performance.now(),
+      batons,
+      cracks: was.lanes[this.side].cracks ?? 0,
+      field: [
+        ...l.kept.map((k) => ({ ...k, new: false })),
+        ...l.stood.map((from, i) => ({ ...spots[i], from, new: true })),
+      ],
+    };
+  }
+
+  // Your field cracking now: { field, cracks, age, stage }, or null. `field`: the kubbs in it
+  // ({ from, id, x, y, new }), `cracks` you had before; stage 0: they land, 1: it cracks.
+  // Over with your next baton.
+  cracking(now = performance.now()) {
+    const c = this.crack;
+    if (!c) return null;
+    const age = now - c.at;
+    if (age >= CRACK_SHOW.swept || this.mine?.batons !== c.batons)
+      return (this.crack = null);
+    return { ...c, age, stage: age < CRACK_SHOW.cracks ? 0 : 1 };
+  }
+
+  // The time what lands next on your pitch is judged at, ms since GO: now, or while your baton
+  // is in the air its release (a kubb due since then lands after the next one).
+  dueAt() {
+    const t = this.race();
+    const thrown = this.told !== this.view ? this.mine?.last?.t : null;
+    return thrown == null ? t : Math.min(t, thrown);
   }
 
   // The second game: the lanes of the two rivals beside yours, [left, right] (many-view.js
