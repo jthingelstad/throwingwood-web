@@ -209,7 +209,13 @@ export function makeManyHud(ctx, race) {
       if (m.x + m.width / 2 < W / 2) left = Math.max(left, m.x + m.width + 12);
       else right = Math.min(right, m.x - 8);
     }
-    if (menu?.width && menu.left > left) right = Math.min(right, menu.left - 8);
+    // MENU inside the band: the wider side of it (a wide screen sets MENU by the minimap,
+    // and the room is to its right)
+    if (menu?.width && menu.left > left && menu.left < right) {
+      if (right - (menu.right + 12) > menu.left - 8 - left)
+        left = Math.max(left, menu.right + 12);
+      else right = Math.min(right, menu.left - 8);
+    }
     root.style.setProperty("--many-left", `${Math.round(left)}px`);
     root.style.setProperty(
       "--many-right",
