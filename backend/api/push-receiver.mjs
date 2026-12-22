@@ -324,16 +324,15 @@ export function createPushReceiver({
   // a push sent again too, so an ask that failed is made again; an ask that fails fails
   // the push, and the pitch sends it again.
   //
-  // A game mode's match (API.md "Modes") goes on its players' lists instead, the same
-  // way: nothing of Kubb's (counts, logs, badges, chips, the check on Kubb's engines)
-  // is asked for it.
+  // A game mode's match (API.md "Modes") goes on its players' lists first, whatever its
+  // check says; nothing of Kubb's (counts, logs, badges, chips) is asked for it.
   async function askVerify(p) {
     if (!startVerify && !p.body.variant) return;
     const item = await store.getGame(p.pitch, p.body.n);
     if (!item || item.made !== p.made || item.sealed) return;
     if (p.body.variant || item.variant) {
-      if (item.variant && watch) await watch.modeFinished(p.pitch, item);
-      return;
+      if (!item.variant || !watch) return;
+      await watch.modeFinished(p.pitch, item);
     }
     if (!startVerify) return;
     if (item.checked && item.checked.v === item.v) return;

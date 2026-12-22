@@ -19,7 +19,8 @@ export function resultOfKept(item) {
       cpu: item.cpu ?? null,
       level: item.level ?? null,
       ...(item.sealed ? { sealed: true } : {}),
-      checked: item.variant ? { v: item.v, ok: true } : (item.checked ?? null),
+      // a game mode's is shown before its check, and not once that refused it
+      checked: item.checked ?? (item.variant ? { v: item.v, ok: true } : null),
     });
   } catch {
     return null;

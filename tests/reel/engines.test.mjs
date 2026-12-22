@@ -16,7 +16,7 @@ import { memoryStore } from "../../backend/api/memory-store.mjs";
 import { carriedLookup } from "../../backend/reels/carried.mjs";
 import { checkShare } from "../../backend/reels/check.mjs";
 import { packageEngines } from "../../backend/reels/handler.mjs";
-import { bundleLua, carriedEngines } from "../../tools/lua-bundle.mjs";
+import { bundleLua, packagedEngines } from "../../tools/lua-bundle.mjs";
 import {
   bundleReels,
   engineEntries,
@@ -49,7 +49,8 @@ test("the package carries one bundle per engine, newest first, the same bytes ev
   assert.equal(reelEngines(), "3.3,3.2");
   assert.deepEqual(
     engineEntries().map((e) => e.name),
-    carriedEngines().map((e) => `engines/${e.mm}.json`),
+    // and the game modes' (docs/MODES.md), which is in no list of Kubb's
+    packagedEngines().map((e) => `engines/${e.mm}.json`),
   );
 
   const two = engineEntries(vendorDir);

@@ -55,6 +55,15 @@ export function modesEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
+// What the reel function has to play a match again: the carried engines and the modes'.
+export function packagedEngines(vendorDir) {
+  const list = carriedEngines(vendorDir);
+  const modes = modesEngine(vendorDir);
+  return modes && !list.some((e) => e.mm === modes.mm)
+    ? [...list, modes]
+    : list;
+}
+
 // "0.10" after "0.9": major.minor strings compared as numbers.
 export function compareMinor(a, b) {
   const [am, an] = a.split(".").map(Number);

@@ -17,7 +17,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleLua, carriedEngines } from "./lua-bundle.mjs";
+import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
 export const REELS_ENTRY = "backend/reels/handler.mjs";
@@ -35,7 +35,7 @@ export const reelEngines = (vendorDir) =>
 // The package's engines: engines/<mm>.json per carried engine, { engine, sources }.
 // The same bytes for the same vendored engines (bundleLua sorts its keys).
 export function engineEntries(vendorDir) {
-  return carriedEngines(vendorDir).map(({ mm, version, dir }) => ({
+  return packagedEngines(vendorDir).map(({ mm, version, dir }) => ({
     name: `engines/${mm}.json`,
     data: Buffer.from(
       JSON.stringify({ engine: version, sources: bundleLua(dir) }),

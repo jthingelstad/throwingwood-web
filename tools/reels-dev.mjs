@@ -11,7 +11,7 @@ import { checkShare } from "../backend/reels/check.mjs";
 import { verifyMatch } from "../backend/reels/verify.mjs";
 import { runBadges } from "../backend/reels/badges.mjs";
 import { sheetOf } from "../backend/reels/sheet.mjs";
-import { bundleLua, carriedEngines } from "./lua-bundle.mjs";
+import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
 
 // The engines this checkout carries, newest first: REEL_ENGINES as tools/infra.mjs sets it.
 export const devReelEngines = (vendorDir) =>
@@ -20,7 +20,7 @@ export const devReelEngines = (vendorDir) =>
 // The checkout's engines as the package carries them: mm -> { engine, sources }, each
 // bundle read the first time a match of it comes.
 export function devCarried(vendorDir) {
-  const byMinor = new Map(carriedEngines(vendorDir).map((e) => [e.mm, e]));
+  const byMinor = new Map(packagedEngines(vendorDir).map((e) => [e.mm, e]));
   const read = new Map();
   return (mm) => {
     const e = byMinor.get(mm);

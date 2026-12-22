@@ -9,11 +9,15 @@
 //   acct#<id>  mode-played#<code>   { at }   a pitch it has played on, for
 //                 `account/pitches?variant=<id>`
 //
-// Every write is whole on its key, so a push sent again changes nothing.
+// Every write is whole on its key, so a push sent again changes nothing. Once the match has
+// been played again on its engine (core.mjs verify), the row takes each seat's `facts`, as
+// the mode's rules give them, with the `rev` and `engine` that did, and what it `paid`
+// (mode-chips.mjs); `checked` is false for one that did not play again the same.
 import { isObject } from "./checks.mjs";
 import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, pad, seatsOfMatch } from "./game-log.mjs";
-import { countGame, openGate, receipt } from "./social-writes.mjs";
+import { createModeChips } from "./mode-chips.mjs";
+import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
 
 export const modeGamesOf = (variant) => `mode-game#${variant}#`;
@@ -25,8 +29,23 @@ const GAME_ID = /^[a-z0-9-]{1,24}$/;
 const gameOf = (meta) =>
   GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup.game : null;
 
-export function createModeGames({ store, tags }) {
-  async function write(match, meta, accounts, more, ifAbsent) {
+export function createModeGames({ store, tags, now }) {
+  const chips = createModeChips({ store, now });
+
+  // A row written where there is none, or, for the match's end, over an unfinished one
+  // alone: what the check adds is never written over.
+  async function writeRow(row, guard) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const had = await store.get(row.pk, row.sk);
+      if (had && (had.over || !row.over)) return;
+      const when = had ? { equals: { over: false } } : { absent: true };
+      if (await store.atomic([guard, { put: row, ...when }])) return;
+      if (await closed(store, row.pk.slice("acct#".length))) return;
+    }
+    throw new Error("a mode match's row changed as it was written");
+  }
+
+  async function write(match, meta, accounts, more) {
     const seats = seatsOfMatch(meta, accounts);
     const kept = { A: [], B: [] };
     const sideOf = new Map();
@@ -45,7 +64,7 @@ export function createModeGames({ store, tags }) {
     for (const [id, side] of sideOf) {
       const guard = openGate(id);
       const pk = `acct#${id}`;
-      await store.put(
+      await writeRow(
         {
           pk,
           sk: rowKey(match),
@@ -59,7 +78,7 @@ export function createModeGames({ store, tags }) {
           seats: kept,
           ...more,
         },
-        { ifAbsent, guard },
+        guard,
       );
       await store.put(
         { pk, sk: `mode-played#${pitch}`, at: started },
@@ -71,7 +90,7 @@ export function createModeGames({ store, tags }) {
   // A mode's match started (its `start` push). One that comes after the match's end
   // leaves the finished row.
   const started = ({ meta, accounts, ...match }) =>
-    write(match, meta, accounts, { over: false }, true);
+    write(match, meta, accounts, { over: false });
 
   // A mode's match whole: its kept replay and its last snapshot are both in (`item`,
   // dynamo-store.mjs getGame). The pitch's own count and time go on (its time is what
@@ -95,11 +114,41 @@ export function createModeGames({ store, tags }) {
         how,
         actions: Array.isArray(replay?.log) ? replay.log.length : 0,
       },
-      false,
     );
   }
 
-  return { started, finished };
+  // The match played again (backend/reels/verify.mjs): `played` its facts, each side's
+  // seat, or null when it did not come out the same. An account with a seat on both
+  // sides played itself, and is paid nothing.
+  async function checked(pitch, item, played) {
+    const { variant, made, n, v: at } = item;
+    const sk = rowKey({ variant, pitch, made, n, started: item.started ?? at });
+    const sides = new Map();
+    for (const side of ["A", "B"])
+      for (const id of item.accounts?.[side] ?? [])
+        if (ACCT.test(id ?? ""))
+          sides.set(id, [...(sides.get(id) ?? []), side]);
+    for (const [id, on] of sides) {
+      const row = await store.get(`acct#${id}`, sk);
+      if (!row?.over || row.checked !== undefined) continue;
+      if (played)
+        await chips.pay(id, row, {
+          facts: played.seats[row.side] ?? {},
+          rev: played.rev,
+          engine: played.engine,
+          pays: !on.includes("A") || !on.includes("B"),
+        });
+      else
+        await store.edit(
+          row.pk,
+          sk,
+          { set: { checked: false, paid: 0 } },
+          { equals: { over: true }, missing: ["checked"] },
+        );
+    }
+  }
+
+  return { started, finished, checked };
 }
 
 // One account's match as its Games screen lists it, or null for one that ended with no
@@ -130,5 +179,7 @@ export function modeGameLine(row, state, now, waitMs) {
     won: over && winner ? winner === row.side : null,
     how,
     actions,
+    // what it paid this account, null until it has been checked
+    chips: row.paid ?? null,
   };
 }

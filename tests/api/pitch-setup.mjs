@@ -25,6 +25,11 @@ export function setup({
   typedNames = null,
   // each platform's push sender ({ ios, android, web }), or none
   senders = {},
+  // the reel function's check of a kept match (api.verify is run by `s.verify`), or null
+  verifyMatch = null,
+  reelEngines = [],
+  // badges' jobs, or null: badges and chips are not open
+  runBadges = null,
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -37,6 +42,7 @@ export function setup({
       : memoryAccountsStore({ now });
   const pitches = memoryStore({ now });
   const recorded = new Set(); // the pushes kept in the games bucket
+  const jobs = []; // the checks asked for
   const api = createApi({
     recordPush: async ({ key }) => {
       const had = recorded.has(key);
@@ -44,6 +50,11 @@ export function setup({
       return had ? "had" : "kept";
     },
     store: pitches,
+    ...(verifyMatch
+      ? { verifyMatch, startVerify: async (job) => jobs.push(job) }
+      : {}),
+    reelEngines,
+    badges: runBadges ? { store, runBadges } : null,
     origins: [ORIGIN],
     now,
     secret: async () => SECRET,
@@ -162,5 +173,13 @@ export function setup({
     lines,
     advance: (ms) => (t += ms),
     now,
+    // the checks asked for so far, each once: their verdicts
+    async verify() {
+      const out = [];
+      for (const job of jobs.splice(0))
+        out.push((await api.verify(job)).verify);
+      return out;
+    },
+    again: (job) => api.verify(job),
   };
 }
