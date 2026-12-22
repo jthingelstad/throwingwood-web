@@ -2291,11 +2291,11 @@ The words (`pushText` in `social.mjs`), the pitch's name from its place ("a pitc
 follow" without one), its level the last match's bot played (Beginner, Club or Pro; left
 out when none did):
 
-| When                             | Text                                                                     |
-| -------------------------------- | ------------------------------------------------------------------------ |
-| `who`, one player on             | `Epic Hickory is on Driftwood Cove (Club). Tap to join.`                 |
-| `who`, more on                   | `Epic Hickory came to Driftwood Cove (Club), 3 players on. Tap to join.` |
-| no `who` (an older pitch server) | `2 players on Driftwood Cove (Club). Tap to join.`                       |
+| When                             | Text                                                                   |
+| -------------------------------- | ---------------------------------------------------------------------- |
+| `who`, one player on             | `Calm Cedar is on Driftwood Cove (Club). Tap to join.`                 |
+| `who`, more on                   | `Calm Cedar came to Driftwood Cove (Club), 3 players on. Tap to join.` |
+| no `who` (an older pitch server) | `2 players on Driftwood Cove (Club). Tap to join.`                     |
 
 Each platform's push carries the text and the pitch's code, for the device to open the
 pitch (`/p/<code>` on the web):

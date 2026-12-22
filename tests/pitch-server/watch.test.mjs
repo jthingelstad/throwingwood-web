@@ -142,9 +142,9 @@ test("on, with cards: the lobby names the signed-in players on, each once, never
 
 test("on: the lobby effect names who came, by the name the lobby shows (server 41)", () => {
   const h = on();
-  h.join("a", "anna", { me: { name: "Epic Hickory" } });
+  h.join("a", "anna", { me: { name: "Calm Cedar" } });
   assert.deepEqual(h.lobbies, [
-    { kind: "lobby", people: 1, accounts: [], who: "Epic Hickory" },
+    { kind: "lobby", people: 1, accounts: [], who: "Calm Cedar" },
   ]);
   // a name the game never makes is not passed on: the push says how many are on
   h.join("b", "bert", { me: { name: "<b>someone</b>" } });

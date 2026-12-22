@@ -245,7 +245,7 @@ test("the sender: off without the key pair; sent, gone and refused", async () =>
   const msg = {
     token: endpoint,
     keys: b.keys,
-    text: "Epic Hickory is on X. Tap to join.",
+    text: "Calm Cedar is on X. Tap to join.",
     title: "Kubb: Throwing Wood",
     pitch: "k7mpq2rstw",
   };
@@ -260,7 +260,7 @@ test("the sender: off without the key pair; sent, gone and refused", async () =>
   assert.match(init.headers.authorization, /^vapid t=/);
   assert.deepEqual(JSON.parse(b.open(init.body)), {
     title: "Kubb: Throwing Wood",
-    body: "Epic Hickory is on X. Tap to join.",
+    body: "Calm Cedar is on X. Tap to join.",
     pitch: "k7mpq2rstw",
   });
   answer = 410;
