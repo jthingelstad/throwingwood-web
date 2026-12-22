@@ -1,4 +1,5 @@
 // A mode's games with other people in its Games (src/modes/online-games.js).
+import { findingApi } from "../../src/net/finding.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -92,4 +93,31 @@ test("the matches are what counts: pitches may fail, matches may not", async () 
     await loadOnline({ modeGames: no, modePitches: async () => [] }, "one"),
     null,
   );
+});
+
+test("a mode's games are read past the first page, and a page that fails leaves what came", async () => {
+  const asked = [];
+  const answers = (pages) => async (url) => {
+    const at = new URL(url, "http://127.0.0.1").searchParams;
+    asked.push([at.get("variant"), at.get("cursor")]);
+    const r = pages[asked.length - 1];
+    return new Response(JSON.stringify(r ?? {}), { status: r ? 200 : 503 });
+  };
+  const read = async (pages, opts) => {
+    asked.length = 0;
+    const fetch = answers(pages);
+    return findingApi({ base: "/api", fetch }).modeGames("one", opts);
+  };
+  const pages = [
+    { games: [1, 2], next: "c1" },
+    { games: [3], next: null },
+  ];
+  assert.deepEqual(await read(pages), [1, 2, 3]);
+  assert.deepEqual(asked, [
+    ["one", null],
+    ["one", "c1"],
+  ]);
+  assert.deepEqual(await read(pages, { pages: 1 }), [1, 2]);
+  assert.deepEqual(await read(pages.slice(0, 1)), [1, 2]);
+  await assert.rejects(read([]));
 });

@@ -429,9 +429,27 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
         ? r.pitches.filter((p) => CODE.test(p?.code ?? ""))
         : [];
     },
-    async modeGames(variant) {
-      const r = await call("account/games", { query: { variant } });
-      return Array.isArray(r.games) ? r.games : [];
+    // The newest first, `pages` of them at most (20 games each): a game that waits for
+    // this player may have begun long before the last ones. A later page that fails
+    // leaves the list at what came.
+    async modeGames(variant, { pages = 5 } = {}) {
+      const games = [];
+      let cursor;
+      for (let i = 0; i < pages; i++) {
+        let r;
+        try {
+          r = await call("account/games", {
+            query: cursor ? { variant, cursor } : { variant },
+          });
+        } catch (err) {
+          if (!i) throw err;
+          break;
+        }
+        if (Array.isArray(r.games)) games.push(...r.games);
+        if (!r.next || r.next === cursor) break;
+        cursor = r.next;
+      }
+      return games;
     },
     // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
     // as its owner reads it
