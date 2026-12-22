@@ -1755,7 +1755,7 @@ export class Game {
       );
       fed = true;
     }
-    if (out.actions) {
+    if (fed && out.actions) {
       // a race: every action this frame made, applied already (the computer's lanes,
       // this lane's throw), sent in order; its throw plays as any release does
       for (const a of out.actions) this.emit(a);
@@ -2338,6 +2338,9 @@ export class Game {
     // waits for its result as after any throw
     this.play = null;
     this.enter(this.engine.view());
+    // with no throw of this lane's to aim it waits, never a playback with nothing
+    // playing (which would hold off the seat's refresh, src/net/pitch.js refreshSeat)
+    if (this.phase === "play") this.phase = "wait";
     this.raceLanes = this.engine.view().lanes ?? null;
     return r;
   }

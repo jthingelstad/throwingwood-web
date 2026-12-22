@@ -1515,6 +1515,7 @@ export class Pitch {
   // the api; null when this browser has not seen every action.
   newLog(n, h0, meta) {
     if (this.result?.n !== n) this.result = null;
+    this.forgetRace();
     // Take the signed-in baseline before verification can count this game.
     this.badgeStart =
       this.badges &&
@@ -1691,6 +1692,15 @@ export class Pitch {
     this.room.resync();
   }
 
+  // A race's own actions kept for a refusal, and their retry: gone with the match they
+  // were for (a new match, an out of step one, this page leaving the pitch).
+  forgetRace() {
+    clearTimeout(this.raceRetryTimer);
+    this.raceRetryTimer = null;
+    this.raceSent = null;
+    this.raceRetry = null;
+  }
+
   // After the pitch's state is taken: a race's own actions the pitch refused, applied
   // again in order after what it holds, each committed as the next action.
   retryRace(soon = false) {
@@ -1717,6 +1727,15 @@ export class Pitch {
       return;
     }
     this.raceRetry = null;
+    // the seat the refusal took (controlHere is empty while refused or rebuilding) is
+    // this member's again before its actions go in: refreshSeat waits out a playback,
+    // and the throw the pitch refused may have been in flight here
+    const c = this.controlHere();
+    if (!sameControl(c, this.control)) {
+      this.control = c;
+      this.game.seat = this.seatFor(c);
+      this.game.engine.setControl(this.game.seatControl());
+    }
     for (const x of list) {
       if (x.n !== this.local.n) continue;
       const r = this.game.reapplyRace(x.a);

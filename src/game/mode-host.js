@@ -99,7 +99,8 @@ export class ModeHost {
       screenOf: (pt) => game.screenOf(pt),
       items: () => game.items,
       // a race (pace "race"): its clock, ms since GO, and the other lanes' pieces
-      clock: () => game.raceNow?.() ?? null,
+      // a race's clock, ms since GO; null for any other mode
+      clock: () => (game.racing ? game.raceNow() : null),
       lanes: () => game.raceLanes ?? null,
       sound: game.sound,
       reduced: () => !!game.reducedMotion?.matches,

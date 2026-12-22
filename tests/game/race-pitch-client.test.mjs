@@ -1,0 +1,213 @@
+// A King Race between two people on one link, in two real browsers, against the pitch
+// server and api run on this machine (tools/pitch-dev.mjs, every account flagged for
+// Speed Kubb). Both throw in the same tick: each holds back what the pitch relays until
+// its own throw is sent, so both send the race's next action under the same number. The
+// pitch takes one and refuses the other; the refused throw goes in again after the one
+// taken (src/net/pitch.js retryRace), and both browsers go on to the same race.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { chromium } from "playwright";
+import { serve, VIEWPORTS, signedOutAsk } from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
+
+let available = false;
+try {
+  available = fs.existsSync(chromium.executablePath());
+} catch {
+  available = false;
+}
+if (!available)
+  console.log(
+    "# tests/game/race-pitch-client.test.mjs SKIPPED: no Playwright Chromium (npx playwright install chromium)",
+  );
+const browserTest = available ? test : test.skip;
+
+let local, site;
+before(async () => {
+  if (!available) return;
+  local = await startPitchServer({ modes: ["speed"] });
+  site = await serve({ api: local.httpUrl });
+});
+after(async () => {
+  if (site) await site.close();
+  if (local) await local.close();
+});
+
+async function racer(name, email) {
+  const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
+  await ctx.route("http://127.0.0.1:8797/open", (route) =>
+    route.continue({ url: local.httpUrl + "/open" }),
+  );
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !signedOutAsk(m))
+      errors.push(m.location().url + " " + m.text());
+  });
+  const post = async (path, data) => {
+    const r = await page.request.post(site.base + "/api/account/" + path, {
+      data,
+    });
+    assert.ok(r.ok(), path + " " + r.status());
+    return r.status() === 204 ? null : r.json();
+  };
+  await post("start", { email, turnstile: "good" });
+  const code = /code: (\d{3} \d{3})/
+    .exec(local.mails.at(-1).text)[1]
+    .replace(" ", "");
+  await post("verify", { email, code });
+  const card = await page.request.put(site.base + "/api/account/card", {
+    data: { name, king: "snow", city: null },
+  });
+  assert.ok(card.ok());
+  return { ctx, page, errors };
+}
+
+// The race as this browser has it: its lane, both lanes' batons, the hash, the phase.
+const race = (page) =>
+  page.evaluate(() => {
+    const g = window.__kubb.game;
+    const n = g.engine.need();
+    const v = n.variant ?? {};
+    return {
+      lane: v.lane ?? null,
+      phase: v.phase ?? null,
+      batons: Object.fromEntries(
+        Object.entries(v.lanes ?? {}).map(([L, l]) => [L, l.batons]),
+      ),
+      hash: g.engine.hash().hash,
+      gamePhase: g.phase,
+      outOfStep: !!window.__kubb.pitch.outOfStep,
+      log: window.__kubb.pitch.log.map((x) => x[1]),
+    };
+  });
+
+// Hold back (true) or hand on (false) what the pitch relays to this browser.
+const hold = (page, on) =>
+  page.evaluate((on) => {
+    const p = window.__kubb.pitch;
+    if (on) {
+      p.heldActs = [];
+      p.onActs = (acts) => p.heldActs.push(...acts);
+    } else {
+      delete p.onActs; // the class's own again
+      const held = p.heldActs;
+      p.heldActs = null;
+      if (held?.length) p.onActs(held);
+    }
+  }, on);
+
+// One timed throw, once this lane may aim: the power tap and the release in their
+// windows' middles, as a person's taps. Resolves once the throw has been sent.
+const throwOnce = (page, label = "") =>
+  page.evaluate(async (label) => {
+    const g = window.__kubb.game;
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    const until = async (t) => {
+      while (performance.now() / 1000 < t - 0.004) await frame();
+    };
+    const end = performance.now() + 20000;
+    while (performance.now() < end) {
+      await frame();
+      const v = g.need?.variant;
+      const me = v?.lanes?.[v?.lane];
+      const now = g.raceNow?.();
+      const p = g.out?.aim?.plan;
+      if (
+        !(g.phase === "aim" && g.mayAct() && !g.timedSwing && me && p) ||
+        !(now >= 0 && now >= me.known)
+      )
+        continue;
+      if (!g.throwButton(performance.now() / 1000)) continue;
+      const s = g.timedSwing;
+      if (!s) continue;
+      const at = s.t0 + (p.powerLo + p.powerHi) / 2 / s.descent;
+      await until(at);
+      if (g.timedSwing !== s) continue;
+      g.timedSwing = null;
+      g.timedPowerTap(s, at);
+      if (g.timedSwing !== s) continue;
+      const rel = s.swingAt + (p.release + s.back) / s.sweep;
+      await until(rel);
+      if (g.timedSwing !== s) continue;
+      g.timedSwing = null;
+      g.timedTap(s, rel);
+      for (let i = 0; i < 30 && g.phase === "aim"; i++) await frame();
+      return;
+    }
+    const v = g.need?.variant;
+    throw new Error(
+      label +
+        " no throw in 20 s: " +
+        JSON.stringify({
+          phase: g.phase,
+          may: g.mayAct(),
+          need: g.need?.kind,
+          lane: v?.lane,
+          vphase: v?.phase,
+          now: g.raceNow?.(),
+          known: v?.lanes?.[v?.lane]?.known,
+          plan: !!g.out?.aim?.plan,
+          swing: !!g.timedSwing,
+          modal: g.modal,
+        }),
+    );
+  }, label);
+
+browserTest(
+  "two racers throw in the same tick: one throw is refused, goes in again, and both see the same race",
+  async (t) => {
+    const a = await racer("Ada Birch", "ada@example.test");
+    const b = await racer("Bo Ash", "bo@example.test");
+    t.after(() => a.ctx.close());
+    t.after(() => b.ctx.close());
+
+    const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
+    await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
+    // the pitch the api made (the address holds a code of its own until then)
+    const code = await (
+      await a.page.waitForFunction(
+        () => window.__kubb?.pitch?.record?.code,
+        null,
+        {
+          timeout: 30000,
+        },
+      )
+    ).jsonValue();
+    await b.page.goto(site.base + `/p/${code}?variant=speed&${q}`);
+    for (const { page } of [a, b])
+      await page.waitForFunction(
+        () => window.__kubb?.game?.need?.variant?.lane,
+        null,
+        { timeout: 30000 },
+      );
+
+    // both hold what comes in, and both throw: the same next number on both
+    await Promise.all([hold(a.page, true), hold(b.page, true)]);
+    await Promise.all([throwOnce(a.page, "a1"), throwOnce(b.page, "b1")]);
+    await Promise.all([hold(a.page, false), hold(b.page, false)]);
+
+    // the pitch took one and refused the other, which went in again after it
+    await a.page.waitForTimeout(3000);
+    const [ra, rb] = [await race(a.page), await race(b.page)];
+    const refused = [ra, rb].filter((r) => r.log.includes("refused"));
+    assert.equal(refused.length, 1, "one of the two throws was refused");
+    assert.ok(refused[0].log.includes("race again"), "and thrown again");
+    for (const r of [ra, rb]) {
+      assert.equal(r.outOfStep, false);
+      assert.deepEqual(r.batons, { A: 1, B: 1 });
+    }
+    assert.equal(ra.hash, rb.hash, "the same race on both");
+
+    // and the race goes on: a throw more each, in step
+    await Promise.all([throwOnce(a.page, "a2"), throwOnce(b.page, "b2")]);
+    await a.page.waitForTimeout(3000);
+    const [ea, eb] = [await race(a.page), await race(b.page)];
+    for (const r of [ea, eb]) assert.deepEqual(r.batons, { A: 2, B: 2 });
+    assert.equal(ea.hash, eb.hash);
+    assert.deepEqual(a.errors, []);
+    assert.deepEqual(b.errors, []);
+  },
+);
