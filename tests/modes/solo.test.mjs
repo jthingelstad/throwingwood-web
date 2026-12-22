@@ -147,3 +147,58 @@ test("a race against the computer is sent like any other game", async () => {
   assert.equal(sent.length, 1);
   assert.equal(at.actions.paid().kept, kept, "and its end screen has the line");
 });
+
+test("a game kept under older rules is refused in the mode's own words", async () => {
+  const kept = new Map();
+  const was = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => kept.get(k) ?? null,
+    setItem: (k, v) => kept.set(k, String(v)),
+    removeItem: (k) => kept.delete(k),
+  };
+  try {
+    kept.set(
+      "kubb:mode:one:game",
+      JSON.stringify({
+        id: "m1",
+        variant: "one",
+        engine: "4.0",
+        rev: 1,
+        start: "{}",
+        snap: "{}",
+        actions: ["a"],
+        hashes: ["h"],
+        brief: "Top of the 4th, 3 to 3",
+      }),
+    );
+    const said = [];
+    const game = {
+      engine: {
+        version: "4.0.9",
+        call: () => ({ modes: [{ id: "one", rev: 2 }] }),
+        need: () => ({ kind: "throw" }),
+      },
+      newPractice() {},
+      useMode() {},
+    };
+    const mod = {
+      id: "one",
+      name: "One",
+      changed: { title: "New rules, new game", text: "Six innings now." },
+    };
+    await startModeSolo({
+      game,
+      cards: { close() {}, tick() {}, notice: (n) => said.push(n) },
+      mod,
+      you: () => ({ name: "Mighty Maple" }),
+      home() {},
+      games() {},
+    });
+    assert.equal(said.length, 1);
+    assert.equal(said[0].test, "mode-changed");
+    assert.equal(said[0].title, "New rules, new game");
+    assert.equal(said[0].text, "Six innings now.");
+  } finally {
+    globalThis.localStorage = was;
+  }
+});

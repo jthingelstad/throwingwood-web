@@ -30,6 +30,17 @@ export function batting(view) {
   return view.half === "bottom" ? homeOf(view) : view.away;
 }
 
+// How many innings the game has: the engine's word, six since Andy Terveer's rules.
+export const inningsOf = (view) =>
+  view?.innings ??
+  (Math.max(
+    view?.line?.A?.innings?.length ?? 0,
+    view?.line?.B?.innings?.length ?? 0,
+  ) ||
+    6);
+// The last inning has rules of its own: no limit on batons, and home's walk-off.
+export const lastInning = (view) => (view?.inning ?? 0) >= inningsOf(view);
+
 export const halfName = (view) =>
   `${view.half === "bottom" ? "Bottom" : "Top"} ${ordinal(view.inning)}`;
 
@@ -73,8 +84,16 @@ export function status(view, need, name) {
 const WHY = {
   king: "Missed the king",
   illegal: "Not a legal throw",
-  early: "The king fell too soon. It all stands again",
   base: "Clear the field kubbs first. The base stands again",
+};
+
+// Why a base that fell is stood up again, and no run scores: "order", the field kubbs
+// are down but the baton struck the base before the last of them.
+const RETURNED = {
+  order: {
+    word: "No run",
+    sub: "The baton hit the base before the last field kubb. It stands again",
+  },
 };
 
 // One event of a throw as { word, sub, tone, ms, cheer? }, or null for one that is not
@@ -101,10 +120,20 @@ export function flash(event, view, name) {
     case "king":
       return {
         word: "King!",
-        sub: "+1 run · +1 king",
+        sub: event.rebound
+          ? "On the rebound · +1 run · +1 king"
+          : "+1 run · +1 king",
         tone: "good",
-        ms: 1700,
+        ms: event.rebound ? 2000 : 1700,
         cheer: true,
+      };
+    // the king down before its time: the run and the king go to the other side
+    case "early":
+      return {
+        word: "Early king",
+        sub: `${name(event.to ?? other(event.side))} gets a run and a king`,
+        tone: "bad",
+        ms: 2400,
       };
     case "strike":
       return {
@@ -120,19 +149,21 @@ export function flash(event, view, name) {
         // a reason takes longer to read
         ms: WHY[event.why] ? 1900 : 1100,
       };
-    case "returned":
-      // with a strike, the strike says it
-      if (has("strike")) return null;
+    case "returned": {
+      const why = RETURNED[event.why];
+      // with a strike, the strike says it, unless this one has its own reason
+      if (!why && has("strike")) return null;
       return {
-        word: "Too soon",
-        sub: "Clear the field kubbs first. The base stands again",
+        word: why?.word ?? "Too soon",
+        sub: why?.sub ?? "Clear the field kubbs first. The base stands again",
         tone: "note",
-        ms: 1900,
+        ms: why ? 2400 : 1900,
       };
+    }
     case "refill":
       return {
         word: "Six more",
-        sub: "The ninth never runs dry",
+        sub: "The last inning never runs dry",
         tone: "note",
         ms: 1300,
       };
@@ -140,7 +171,7 @@ export function flash(event, view, name) {
       return event.why === "walkoff"
         ? {
             word: "Walk-off!",
-            sub: `${name(event.side)} wins it in the ninth`,
+            sub: `${name(event.side)} wins it in the last inning`,
             tone: "good",
             ms: 2200,
             cheer: true,
@@ -197,6 +228,8 @@ export function halfCard(event, view, need, name) {
   const events = view.events ?? [];
   if (events.some((e) => e.kind === "final")) return null;
   const tied = events.some((e) => e.kind === "throwoff");
+  const n = inningsOf(view);
+  const early = events.find((e) => e.kind === "early");
   const joined = events.find((e) => e.kind === "joined")?.kubbs?.length ?? 0;
   const bottom = event.side !== view.away;
   // the half just played: the bottom of an inning is over when the next one's top is on
@@ -214,14 +247,22 @@ export function halfCard(event, view, need, name) {
         : `No runs for ${who} this half.`,
     },
   ];
+  if (early) {
+    const to = early.to ?? other(early.side);
+    rows.push({
+      mark: "K",
+      tone: "run",
+      text: `The king fell before its time: ${name(to)} gets a run and a king, and the pitch stands again.`,
+    });
+  }
   if (tied) {
     rows.push({
       mark: "1",
       tone: "next",
-      text: `One baton each at the other baseline, ${name(view.away)} first. A hit beats a miss.`,
+      text: `Runs and kings are level. One baton each at the other baseline, ${name(view.away)} first. A hit beats a miss.`,
     });
     return {
-      eyebrow: "Tied after nine",
+      eyebrow: `Tied after ${count(n)}`,
       title: "Throw-off",
       rows,
       go: "Throw-off",
@@ -247,31 +288,34 @@ export function halfCard(event, view, need, name) {
   if (
     view.unlimited &&
     !bottom === (view.half === "bottom") &&
-    view.inning === 9
+    view.inning === n
   )
     rows.push({
-      mark: "9",
+      mark: String(n),
       tone: "note",
       text:
         view.half === "top"
-          ? "The ninth never runs dry: batons keep coming until three strikes."
+          ? "The last inning never runs dry: batons keep coming until three strikes."
           : needs(view, name),
     });
   return {
-    eyebrow: {
-      strikes: "Three strikes",
-      batons: "Six batons thrown",
-      king: "The king fell too soon",
-    }[event.why],
+    eyebrow: early
+      ? "Early king"
+      : {
+          strikes: "Three strikes",
+          batons: "Six batons thrown",
+          king: "The king fell too soon",
+          early: "Early king",
+        }[event.why],
     title: `${bottom ? "End" : "Middle"} of the ${ordinal(inning)}`,
     rows,
     go: `${view.half === "bottom" ? "Bottom" : "Top"} of the ${ordinal(view.inning)}`,
     // a half with nothing to read is over sooner
-    long: event.runs > 0 || joined > 0 || view.inning === 9,
+    long: event.runs > 0 || joined > 0 || !!early || view.inning === n,
   };
 }
 
-// What home needs in the bottom of the ninth.
+// What home needs in the bottom of the last inning.
 function needs(view, name) {
   const h = homeOf(view);
   const behind = (view.line?.[view.away]?.R ?? 0) - (view.line?.[h]?.R ?? 0);
@@ -292,6 +336,7 @@ export function finish(need, view, name, me = null) {
   const lost = other(won);
   const how = view.how ?? final?.how ?? null;
   const [r, l] = [view.line?.[won]?.R ?? 0, view.line?.[lost]?.R ?? 0];
+  const n = inningsOf(view);
   const who = won === me ? "You win" : `${name(won)} wins`;
   if (how === "resigned")
     return {
@@ -303,17 +348,30 @@ export function finish(need, view, name, me = null) {
     return {
       won,
       title: `${who} the throw-off`,
-      line: `Tied ${r} to ${l} after nine. Settled in round ${view.throwoff?.round ?? 1}.`,
+      line: `Tied ${r} to ${l} after ${count(n)}, and level on kings. Settled in round ${view.throwoff?.round ?? 1}.`,
     };
+  // tied on runs: the most kings wins
+  if (how === "kings") {
+    const [k, j] = [view.line?.[won]?.K ?? 0, view.line?.[lost]?.K ?? 0];
+    return {
+      won,
+      title: `${who} on kings`,
+      line: `Tied ${r} to ${l} after ${count(n)}. ${cap(many(k, "king"))} to ${count(j)} settles it.`,
+    };
+  }
   const title = `${who} ${r} to ${l}`;
   if (how === "walkoff")
-    return { won, title, line: "A walk-off in the bottom of the ninth." };
-  const skipped = view.line?.[homeOf(view)]?.innings?.[8] == null;
+    return {
+      won,
+      title,
+      line: `A walk-off in the bottom of the ${ordinal(n)}.`,
+    };
+  const skipped = view.line?.[homeOf(view)]?.innings?.[n - 1] == null;
   return {
     won,
     title,
     line: skipped
-      ? "Home led after the top of the ninth, so the bottom was not needed."
-      : "Nine full innings.",
+      ? `Home led after the top of the ${ordinal(n)}, so the bottom was not needed.`
+      : `${cap(count(n))} full innings.`,
   };
 }

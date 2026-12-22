@@ -37,6 +37,7 @@ import {
 } from "../../render/scenery.js";
 import { DAYLIGHT } from "../../render/world.js";
 import { INK, PARK, PAPER } from "./paint.js";
+import { inningsOf } from "./words.js";
 
 export const tune = {
   plateY: -2.7, // home plate; the foul lines run from it at 45 degrees
@@ -670,7 +671,9 @@ function board(ctx, cam, kx, B, v) {
     INK,
     w,
   );
-  const cell = W * 0.066,
+  // the game's innings, spread across the board's width
+  const n = inningsOf(v ?? {}),
+    cell = (W * 0.594) / n,
     x0 = x - W * 0.45,
     tall = H * 0.32;
   const away = v?.away === "B" ? "B" : "A";
@@ -682,17 +685,17 @@ function board(ctx, cam, kx, B, v) {
     const cy = top + H * (0.29 + r * 0.42);
     ctx.fillStyle = "#0f2412";
     ctx.beginPath();
-    for (let i = 0; i < 9; i++)
+    for (let i = 0; i < n; i++)
       ctx.rect(x0 + i * cell * 1.13, cy - tall / 2, cell, tall);
     ctx.rect(x + W * 0.25, cy - tall / 2, W * 0.2, tall);
     ctx.fill();
     ctx.fillStyle = PAPER;
     if (tall * kx > 9) {
       ctx.font = `900 ${tall * 0.9}px ${FONT.display}`;
-      for (let i = 0; i < 9; i++) {
-        const n = l?.innings?.[i];
-        if (n != null)
-          ctx.fillText(String(n), x0 + i * cell * 1.13 + cell / 2, cy);
+      for (let i = 0; i < n; i++) {
+        const runs = l?.innings?.[i];
+        if (runs != null)
+          ctx.fillText(String(runs), x0 + i * cell * 1.13 + cell / 2, cy);
       }
     }
     ctx.fillStyle = PARK.cap;

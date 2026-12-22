@@ -2,27 +2,45 @@
 // first, a column an inning, then R (runs), K (kings) and LS (field kubbs left standing).
 import { h } from "../../ui/dom.js";
 import { faceImg } from "../../ui/art.js";
-import { batting, homeOf } from "./words.js";
+import { batting, homeOf, inningsOf } from "./words.js";
 
-export const INNINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+// The game's innings, numbered: 1 to 6 under Andy Terveer's rules.
+export const innings = (view) =>
+  Array.from({ length: inningsOf(view) }, (_, i) => i + 1);
+
+// The side that won on kings, tied on runs: its K is what decided the game.
+export const onKings = (view) =>
+  view.how === "kings"
+    ? ((view.events ?? []).find((e) => e.kind === "final")?.winner ??
+      ((view.line?.A?.K ?? 0) > (view.line?.B?.K ?? 0) ? "A" : "B"))
+    : null;
 
 // A side's row: what each inning's cell shows, and which one is being played.
 export function cells(view, side) {
   const line = view.line?.[side] ?? {};
   // nobody bats before the lag's winner has chosen
+  const all = innings(view);
   if (view.phase === "lag" || view.phase === "choose")
-    return INNINGS.map(() => ({ text: "", now: false }));
+    return all.map(() => ({ text: "", now: false }));
   const live = view.phase === "play" && batting(view) === side;
-  return INNINGS.map((n, i) => {
-    const runs = line.innings?.[i];
+  const last = all.length;
+  // An early king in the top gives home its run before home bats: the engine keeps it out
+  // of the line until the bottom begins, but the run is home's from now, so its cell shows it.
+  const given =
+    view.half === "top" &&
+    view.events?.some((e) => e.kind === "early" && e.to === side)
+      ? view.inning
+      : null;
+  return all.map((n, i) => {
+    const runs = line.innings?.[i] ?? (n === given ? 1 : null);
     const now = live && n === view.inning;
-    // home's ninth, not needed
+    // home's last inning, not needed
     const skipped =
       view.phase === "over" &&
-      n === 9 &&
+      n === last &&
       runs == null &&
       side === homeOf(view) &&
-      view.inning === 9 &&
+      view.inning === last &&
       view.how !== "resigned";
     return { text: runs ?? (now ? 0 : skipped ? "X" : ""), now };
   });
@@ -36,6 +54,7 @@ const TOTALS = [
 
 export function lineTable(view, side) {
   const rows = [view.away, homeOf(view)];
+  const decided = onKings(view);
   return h(
     "table.bb-line",
     { "aria-label": "Line score" },
@@ -44,7 +63,7 @@ export function lineTable(view, side) {
       h(
         "tr",
         h("th.bb-name", { scope: "col" }, h("span.bb-vh", "Player")),
-        INNINGS.map((n) => h("th", { scope: "col" }, n)),
+        innings(view).map((n) => h("th", { scope: "col" }, n)),
         TOTALS.map(([k, text, title]) =>
           h("th.bb-total", { scope: "col", title, class: `bb-${k}` }, text),
         ),
@@ -65,7 +84,14 @@ export function lineTable(view, side) {
             h("td", { class: c.now ? "bb-now" : "" }, c.text),
           ),
           TOTALS.map(([k]) =>
-            h("td.bb-total", { class: `bb-${k}` }, view.line?.[X]?.[k] ?? 0),
+            h(
+              "td.bb-total",
+              {
+                class: `bb-${k}${k === "K" && decided === X ? " bb-decides" : ""}`,
+                title: k === "K" && decided === X ? "Won on kings" : null,
+              },
+              view.line?.[X]?.[k] ?? 0,
+            ),
           ),
         ),
       ),
@@ -83,6 +109,7 @@ const BOX = [
 ];
 
 export function boxTable(view, side) {
+  const decided = onKings(view);
   return h(
     "table.bb-box",
     { "aria-label": "Box score" },
@@ -110,7 +137,14 @@ export function boxTable(view, side) {
             ),
           ),
           BOX.map(([k]) =>
-            h("td", { class: `bb-${k}` }, view.box?.[X]?.[k] ?? 0),
+            h(
+              "td",
+              {
+                class: `bb-${k}${k === "kings" && decided === X ? " bb-decides" : ""}`,
+                title: k === "kings" && decided === X ? "Won on kings" : null,
+              },
+              view.box?.[X]?.[k] ?? 0,
+            ),
           ),
         );
       }),

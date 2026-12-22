@@ -112,6 +112,12 @@
 .bb-line .bb-R {
   color: var(--marigold);
 }
+/* the kings that settled a game tied on runs */
+.bb-line td.bb-decides {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 2px var(--marigold);
+  color: var(--marigold);
+}
 .bb-bump {
   animation: bb-bump 500ms ease-out;
 }
@@ -634,6 +640,11 @@
 .bb-box td.bb-runs {
   font-weight: 700;
 }
+.bb-box td.bb-decides {
+  font-weight: 700;
+  text-decoration: underline 3px var(--marigold);
+  text-underline-offset: 4px;
+}
 .bb-who {
   display: flex;
   align-items: center;
@@ -685,6 +696,19 @@
   font-size: 22px;
   line-height: 1.05;
 }
+/* seven rules on one phone screen */
+@media (max-width: 600px) {
+  .bb-rules {
+    gap: 7px;
+  }
+  .bb-rules li > span:last-child {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .bb-rules b {
+    font-size: 20px;
+  }
+}
 .bb-pic {
   display: grid;
   flex: none;
@@ -694,16 +718,17 @@
 .bb-pic svg {
   width: 72px;
 }
-.bb-nine {
-  grid-template-columns: repeat(9, 1fr);
+.bb-innings {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 2px;
 }
-.bb-nine i {
+.bb-innings i {
   width: 100%;
   height: 16px;
   background: #16130f;
 }
-.bb-nine i:last-child {
+.bb-innings i:last-child {
   box-sizing: border-box;
   border: 2px solid #16130f;
   background: var(--marigold);
@@ -714,7 +739,7 @@
 .bb-six .bb-lights i {
   border-color: #16130f;
 }
-.bb-ninth {
+.bb-last {
   font-family: var(--display);
   font-weight: 900;
   font-size: 34px;
