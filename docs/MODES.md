@@ -122,6 +122,11 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   week, and an account takes its seat up again from any device.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
   go where the mode opens with one.
+- **A card over the pitch** (a question, the end, a pause, the rules) is an element with
+  `role="dialog"` and a name. That is what the keyboard and a controller work while it
+  shows (`src/ui/game-focus.js`); Escape stays the mode's `back`, then MENU's. A part of it
+  that scrolls says `data-scroll`. The end's frame is `src/modes/end-card.js` for every
+  mode: the dialog, the ways on and the focus; a mode gives its look and what stands in it.
 - **The end** is the module's `end`, whose `actions.again` starts the next game on the same
   pitch; a module with none gets a plain card.
 - **A race** (`pace: "race"`) is played in its lanes' own order where the pitch and every

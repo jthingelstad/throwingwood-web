@@ -2,7 +2,9 @@
 // dialog that opened it (a lobby seat, for instance). Never tab through it.
 import { keysFor } from "../game/inputs.js";
 const layers =
-  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .mode-layer-page";
+  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .lk-modes-all, .mode-layer-page";
+// a game mode's own card over the pitch: a question, the end, its rules
+const modeCards = ".mode-layer:not(.mode-layer-page) [role=dialog]";
 const controls =
   "button, a[href], input, textarea, select, [role=button], [role=slider], [tabindex]";
 const tabs = ".lk-tab, .lk-wtab";
@@ -17,12 +19,16 @@ const enabled = (el) =>
 export const typing = (el) =>
   el.matches("input,textarea,select,[contenteditable=true]");
 
+const last = (els) => [...els].reverse().find(shown);
+export const isModeCard = (el) => !!el?.matches(modeCards);
+
 export function focusLayer(ui, game) {
   const intro = document.querySelector("dialog.opening[open]");
   if (intro) return intro;
-  const sheets = ui.querySelectorAll(layers);
-  for (let i = sheets.length - 1; i >= 0; i--)
-    if (shown(sheets[i])) return sheets[i];
+  // (the page's own sheets stand over a mode's cards, wherever they are in the page)
+  const top =
+    last(ui.querySelectorAll(layers)) ?? last(ui.querySelectorAll(modeCards));
+  if (top) return top;
   if (!game) return ui;
   // The replay bar lives after the card layer in the DOM. Its winner
   // card and any open sheet still take precedence.
@@ -161,7 +167,9 @@ export function navigate(layer, action) {
   else if (next) focus(next);
   else if (action === "down" || action === "up") {
     const scroller =
-      layer.querySelector(".lk-page-main,.lk-card,.card") ?? layer;
+      layer.querySelector(".lk-page-main,.lk-card,.card,[data-scroll]") ??
+      layer.closest("[data-scroll]") ??
+      layer;
     scroller.scrollBy({ top: action === "down" ? 100 : -100 });
   }
 }
@@ -185,6 +193,7 @@ export function goBack(layer, ui) {
         "[data-test=settings-back]",
         "[data-test=locker-back]",
         "[data-test=other-back]",
+        "[data-test=modes-close]",
         "[data-test=lobby-home]",
         "[data-test=make-pitch-cancel]",
         "[data-test=replay-close]",

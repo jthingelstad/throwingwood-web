@@ -1,6 +1,7 @@
 // The final: who won and how, the line score, the box score and what to do next. And the
 // box score alone, opened between halves.
 import { button, clear, h } from "../../ui/dom.js";
+import { endCard } from "../end-card.js";
 import { BOX_KEY, boxTable, lineTable } from "./score.js";
 import { finish, inningsOf, status } from "./words.js";
 
@@ -31,7 +32,7 @@ export function boxCard(ctx, view, close) {
           status(view, null, (X) => ctx.side(X).name),
         ),
       ),
-      h("div.bb-body", scores(ctx, view)),
+      h("div.bb-body", { "data-scroll": true }, scores(ctx, view)),
       h("footer", button("Back to the game", close, "go")),
     ),
   );
@@ -42,42 +43,29 @@ export function end(ctx) {
     show(need, view) {
       const name = (X) => ctx.side(X).name;
       const said = finish(need, view, name, ctx.mySide());
-      const { again, home, games } = ctx.actions ?? {};
-      const other = ctx.actions?.other?.();
-      const page = h(
+      const card = endCard(
+        ctx,
         "div.bb-page",
-        { role: "dialog", "aria-label": said.title, "data-test": "final" },
-        h(
-          "header",
-          h("p.bb-eyebrow", eyebrow(view)),
-          h("h1", said.title),
-          h("p", said.line),
-        ),
-        h(
-          "div.bb-body",
-          scores(ctx, view),
-          ctx.actions?.paid?.() ?? null,
-          other
-            ? button("Play something else", other, "quiet", {
-                "data-test": "end-other",
-              })
-            : null,
-        ),
-        h(
-          "footer",
-          home
-            ? button("Home", home, "quiet", { "data-test": "end-home" })
-            : null,
-          games
-            ? button("Games", games, "", { "data-test": "end-games" })
-            : null,
-          again
-            ? button("Play again", again, "go", { "data-test": "end-again" })
-            : null,
-        ),
+        { title: said.title, test: "final" },
+        ({ again, other, home, games }) => [
+          h(
+            "header",
+            h("p.bb-eyebrow", eyebrow(view)),
+            h("h1", said.title),
+            h("p", said.line),
+          ),
+          h(
+            "div.bb-body",
+            { "data-scroll": true },
+            scores(ctx, view),
+            ctx.actions?.paid?.() ?? null,
+            other,
+          ),
+          h("footer", home, games, again),
+        ],
       );
-      clear(ctx.root).append(h("div.bb-sheet", page));
-      page.querySelector("footer .go")?.focus({ preventScroll: true });
+      clear(ctx.root).append(h("div.bb-sheet", card.el));
+      card.focus();
     },
   };
 }

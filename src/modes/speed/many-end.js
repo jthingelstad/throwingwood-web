@@ -2,6 +2,8 @@
 // in, where you finished, and every lane in the order the engine put them, with its cracks,
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
 import { h } from "../../ui/dom.js";
+import { endCard } from "../end-card.js";
+import { endWay } from "./pages.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
 import { ordinal, placeOut } from "./many-view.js";
@@ -120,56 +122,26 @@ export function manyEnd(ctx) {
         for (const b of root.querySelectorAll(".sp-end-go button"))
           b.disabled = true;
       };
-      const again = ctx.actions?.again;
-      const home = ctx.actions?.home;
-      const games = ctx.actions?.games;
-      root.replaceChildren(
-        h(
-          `div.sp-end-in${head.won ? ".sp-won" : ""}`,
+      const card = endCard(
+        ctx,
+        `div.sp-end-in${head.won ? ".sp-won" : ""}`,
+        {
+          title: head.title,
+          way: endWay,
+          take: (fn) => (early ? wait(fn) : fn()),
+        },
+        ({ again, other, home, games }) => [
           h("h2.sp-word.sp-end-title", head.title),
           head.why ? h("p.sp-end-why.sp-word", head.why) : null,
           h("div.sp-splits-wrap", table),
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
             : (ctx.actions?.paid?.() ?? null),
-          h(
-            "div.sp-end-go",
-            again
-              ? h(
-                  "button.sp-rematch",
-                  {
-                    type: "button",
-                    "data-test": "speed-rematch",
-                    onclick: () => (early ? wait(again) : again()),
-                  },
-                  WORDS.rematch,
-                )
-              : null,
-            home
-              ? h(
-                  "button.sp-home",
-                  {
-                    type: "button",
-                    onclick: () => (early ? wait(home) : home()),
-                  },
-                  WORDS.home,
-                )
-              : null,
-            games
-              ? h(
-                  "button.sp-home",
-                  {
-                    type: "button",
-                    "data-test": "end-games",
-                    onclick: () => (early ? wait(games) : games()),
-                  },
-                  WORDS.games,
-                )
-              : null,
-          ),
-        ),
+          h("div.sp-end-go", again, other, home, games),
+        ],
       );
-      root.querySelector(".sp-rematch")?.focus({ preventScroll: true });
+      root.replaceChildren(card.el);
+      card.focus();
     },
     destroy() {
       root.remove();
