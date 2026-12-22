@@ -315,6 +315,10 @@ export class PitchClient {
     this.joined = false; // this connection has had its `joined`
     this.ever = false; // any connection has
     this.waitState = false; // a resync on its way: stamped frames wait for it
+    // the whole pitch was asked for and has not come: a connection lost before it does
+    // joins again for all of it, never for what came after the last action (this side
+    // may stand on one of its own that the pitch refused)
+    this.stateOwed = false;
     this.attempt = 0;
     this.retryTimer = null;
     this.pingTimer = null;
@@ -454,7 +458,7 @@ export class PitchClient {
     // the PIN this player typed (PROTOCOL.md 4c): carried on every join until joined
     if (this.rev >= REVISION_CARDS && this.pin) m.pin = this.pin;
     if (this.ever) m.v = this.v;
-    if (this.at.n != null) {
+    if (this.at.n != null && !this.stateOwed) {
       m.n = this.at.n;
       m.seq = this.at.seq;
     }
@@ -853,6 +857,7 @@ export class PitchClient {
       if (this.log?.n === mt.n && Array.isArray(mt.hosts))
         this.log.start.hosts = [...mt.hosts];
     } else if (mt) {
+      this.stateOwed = false;
       this.match = {
         n: mt.n,
         seq: mt.seq,
@@ -884,6 +889,7 @@ export class PitchClient {
         snap: mt.snap,
       };
     } else {
+      this.stateOwed = false;
       this.match = null;
       this.at = { n: null, seq: 0 };
       this.pending = [];
@@ -892,7 +898,11 @@ export class PitchClient {
     this.emit("members", { members: this.members, host: this.host });
     this.emit("state", { doc: this.doc, v: this.v, match });
     // a resume's actions (others' only) come after it, as live ones do
-    if (resumed.length) this.emit("acts", resumed);
+    // (none on top of an own action the pitch gave the place of to another's)
+    if (resumed.length && !(this.overtaken(resumed) && this.stateOwed))
+      this.emit("acts", resumed);
+    // (asked for between the join and its answer)
+    if (this.stateOwed) this.resync();
   }
 
   remoteActs(frames) {
@@ -911,7 +921,27 @@ export class PitchClient {
       this.logAct(a);
       acts.push(a);
     }
-    if (acts.length) this.emit("acts", acts);
+    if (!acts.length || (this.overtaken(acts) && this.stateOwed)) return;
+    this.emit("acts", acts);
+  }
+
+  // Others' actions `acts` hold the place of one of ours not answered yet: the pitch
+  // refuses ours, whether its answer has come or is still on its way (or ours was never
+  // sent, made while the line was down and played for us meanwhile). Told now, as the
+  // refusal is (`seq`): what follows does not go on from ours. Returns whether so.
+  overtaken(acts) {
+    const { n, seq } = acts.at(-1);
+    const i = this.pending.findIndex((p) => p.n === n && p.seq <= seq);
+    if (i < 0) return false;
+    const [p] = this.pending.splice(i);
+    this.emit("refused", {
+      id: p.id,
+      n: p.n,
+      seq: p.seq,
+      why: "seq",
+      head: null,
+    });
+    return true;
   }
 
   // ---------- the log (revision 2) ----------
@@ -1150,7 +1180,11 @@ export class PitchClient {
       clearTimeout(w.timer);
       w.reject(new PitchError(m.code, m.message || "Refused."));
     }
-    if (m.code === "rate" && m.re == null && this.pending.length)
+    if (
+      m.code === "rate" &&
+      m.re == null &&
+      (this.pending.length || this.stateOwed)
+    )
       this.rateLimited();
     this.emit("error", { code: m.code, message: m.message, re: m.re });
   }
@@ -1296,13 +1330,18 @@ export class PitchClient {
   }
 
   // The server dropped messages for their rate: which is not said, so every action out
-  // unanswered goes again a little later (one the pitch holds is answered dup).
+  // unanswered goes again a little later (one the pitch holds is answered dup), and so
+  // does a request for the whole pitch.
   rateLimited() {
     if (this.rateTimer) return;
     this.rateTimer = setTimeout(() => {
       this.rateTimer = null;
       for (const p of this.pending) p.sent = false;
       this.flushActs();
+      if (this.stateOwed) {
+        this.waitState = false;
+        this.resync();
+      }
     }, this.tune.rateRetryMs);
   }
 
@@ -1371,6 +1410,7 @@ export class PitchClient {
 
   /** The whole pitch again (a hash that disagrees, a refusal, a jump in `s`). */
   resync() {
+    this.stateOwed = true;
     if (this.waitState) return;
     if (this.send({ t: "resync" })) this.waitState = true;
   }
