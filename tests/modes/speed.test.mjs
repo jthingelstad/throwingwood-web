@@ -4,6 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   clock,
+  finish,
+  finishes,
   keepBest,
   progressOf,
   standing,
@@ -15,6 +17,16 @@ test("a race time reads like a stopwatch, tenths cut", () => {
   assert.equal(clock(67900), "1:07.9");
   assert.equal(clock(300000, { tenths: false }), "5:00");
   assert.equal(clock(null), "–");
+});
+
+test("a finished time reads in hundredths, cut; two that read the same, in thousandths", () => {
+  assert.equal(finish(21608), "21.60");
+  assert.equal(finish(21599), "21.59");
+  assert.equal(finish(67905), "1:07.90");
+  assert.deepEqual(finishes(21608, 21631), ["21.60", "21.63"]);
+  // the same in hundredths: both in thousandths, each its own
+  assert.deepEqual(finishes(21608, 21604), ["21.608", "21.604"]);
+  assert.deepEqual(finishes(21608, null), ["21.60", "–"]);
 });
 
 test("progress counts the five, then the king", () => {
