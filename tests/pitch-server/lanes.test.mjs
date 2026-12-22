@@ -138,6 +138,32 @@ test("two throws at once are both taken, each where it arrived", () => {
   assert.deepEqual([h.state.match.h, h.state.match.snap], [null, null]);
 });
 
+test("a race starts once everyone in it is connected", () => {
+  const h = pitch();
+  enter(h, "anna");
+  enter(h, "bert");
+  h.close("bert");
+  const match = header(["anna"], ["bert"]);
+  const doc = { ...h.state.doc.value, started: true, n: 1, match };
+  const go = () => start(h.state.doc.v, 1, { doc, lanes: LANES });
+  const no = answer(h, "anna", go());
+  assert.deepEqual([no.t, no.code, no.re], ["error", "away", "start"]);
+  assert.deepEqual(no.away, [id("bert")]);
+  assert.equal(h.state.match, null);
+  assert.equal(h.state.doc.value.started ?? false, false);
+  // back: the same start is taken
+  enter(h, "bert");
+  assert.equal(answer(h, "anna", go()).re, "start");
+  assert.equal(h.state.match.n, 1);
+  // a computer in the other lane is never away
+  const c = pitch();
+  enter(c, "anna");
+  const bot = {
+    players: { A: [{ id: id("anna") }], B: [{ id: "cpu:1", cpu: true }] },
+  };
+  assert.equal(begin(c, "anna", { A: id("anna"), B: null }, bot).t, "ok");
+});
+
 test("a lane's own order is held, and its action sent again is the same one", () => {
   const h = race();
   h.send("anna", lane("A", 1));
@@ -277,11 +303,6 @@ test("one page that does not know the rule, and the race is played by the old on
   old((h) => {
     enter(h, "bert");
     enter(h, "olga", { role: "observer", lanes: undefined });
-  });
-  // someone in it whose page was an older one, away as it starts
-  old((h) => {
-    enter(h, "bert", { lanes: undefined });
-    h.close("bert");
   });
 });
 

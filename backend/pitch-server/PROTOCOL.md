@@ -685,7 +685,8 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
 
 The api's record of a pitch may say `variant`, the mode it plays (`baseball`, `power`, `speed`;
 backend/api/API.md "Modes"). Kubb's pitches have no such key and nothing here touches them.
-The pitch never asks which mode it is: every one is held to the same rules.
+The pitch never asks which mode it is: every one is held to the same rules, but for a race's
+start (`race` in `variants.mjs`).
 
 - **Who may join, to play or to watch.** A join must be revision 3, name the mode
   (`variant: "<id>"`) and carry a card whose `m` has it (section 3b).
@@ -726,6 +727,11 @@ off; its next join is refused.
   `seq` was just taken is refused `seq` as anywhere, several a minute, and is sent again
   unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
   (section 9) and is not logged. A race of lanes (server 54, section 5b) has none of this.
+- **A race starts with everyone in it here** (server 58). All of its players play at once, so
+  a `start` of a race (Speed Kubb) whose match header names a person who is not connected is
+  answered `error away` (`re: "start"`, its `id`) and starts nothing. A client waits in the
+  lobby, says who for, and starts when they are back; one from before takes it as a start that
+  did not land. A mode that takes turns starts without the other player, whose turn waits.
 - **Emotes are Kubb's**, sent, kept and counted the same.
 - **Your turn** (server 52). The pitch reads whose turn it is from the snapshot a `start` or
   an `act` carries, so no client says it, by the engine's rule (its docs/MODES.md, "Whose
@@ -1556,6 +1562,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 | `not-owned`      | an `emote` the card's `e` does not own, not one of the free eight (section 5 "emote")                                                                                                                      |
 | `house`          | a `set` or `start` on a house pitch whose document changes its level or makes it invite only, or any `kick` or `move` there (section 4b); only while `HOUSE_PITCHES` is on                                 |
 | `elsewhere`      | the account is in use on another device (server 42, section 5 "release"): a player is then closed (4003), and a player's join with a card from before the move is refused                                  |
+| `away`           | a race's `start` while someone in it is not connected (section 4e), with `away`, their member ids                                                                                                          |
 | `variant`        | a join that names a mode, at a mode's pitch it may not join, with `why` and `variant` (section 4e)                                                                                                         |
 
 ## 6a. Names

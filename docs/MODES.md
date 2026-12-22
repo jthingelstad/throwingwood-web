@@ -127,6 +127,9 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   says that the game is not on the site yet, and nothing is played or written.
 - **Sides.** One a side, and only the mode's options to set ("Options"). Whoever comes takes the free side, and the
   host's page starts the game when both are taken. Anybody after them watches.
+  A race (`pace: "race"`) also waits until both are connected: the card says who it waits
+  for, and it starts by itself when they are back. The pitch server refuses one started
+  sooner (`away`).
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
   week, and an account takes its seat up again from any device.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
