@@ -253,6 +253,23 @@ test("a race of five minutes is inside every budget, refusals and all", () => {
   assert.equal(h.pushes.filter((p) => p.topic === "act").length, 301);
 });
 
+test("a mode that takes turns starts without the other player", () => {
+  const h = pitch();
+  enter(h, "a", "anna", ANNA);
+  enter(h, "b", "bert", BERT);
+  h.close("b");
+  const doc = {
+    ...h.state.doc.value,
+    started: true,
+    n: 1,
+    match: {
+      players: { A: [{ id: id("anna") }], B: [{ id: id("bert") }] },
+    },
+  };
+  h.send("a", start(h.state.doc.v, 1, { doc }));
+  assert.equal(h.take("a").find((f) => f.t === "ok")?.re, "start");
+});
+
 test("a mode's match waits a week for its people", () => {
   const h = playing();
   h.close("a");

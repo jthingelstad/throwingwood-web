@@ -31,6 +31,7 @@ import {
   VARIANT_ID,
   isModeGame,
   isModeScene,
+  isRace,
   modeScene,
   snapFacts,
 } from "./variants.mjs";
@@ -2927,6 +2928,18 @@ function onSet(cx, conn, c, who, msg) {
 
 // ---------- matches ----------
 
+// The people `doc`'s match header names who are not connected (a computer's seat has no
+// member, and is never away).
+function awayFrom(st, doc) {
+  const players = doc?.match?.players;
+  return SIDES.flatMap((side) =>
+    Array.isArray(players?.[side]) ? players[side] : [],
+  )
+    .filter((p) => typeof p?.id === "string" && p.cpu !== true)
+    .map((p) => p.id)
+    .filter((id) => !st.members.get(id)?.conn);
+}
+
 function onStart(cx, conn, who, msg) {
   const { st, now } = cx;
   const L = st.opts.limits;
@@ -2957,6 +2970,14 @@ function onStart(cx, conn, who, msg) {
     );
   const asked = readLanes(st, msg.lanes, L);
   if (msg.base !== st.doc.v) return refuseWrite(cx, conn, msg);
+  // a race starts only with everyone in it here (section 4e). An older page takes this as
+  // a start that did not land, and stays in the lobby with its START
+  if (isRace(variantOf(st)) && awayFrom(st, msg.doc).length)
+    throw new PitchError(
+      "away",
+      "A race starts once everyone in it is connected.",
+      { away: awayFrom(st, msg.doc) },
+    );
   // Refused as the message rate is (PROTOCOL.md section 9): the web takes it as a
   // start that did not land and stays in the lobby; the iPhone app says "The pitch did
   // not take that. Try again."

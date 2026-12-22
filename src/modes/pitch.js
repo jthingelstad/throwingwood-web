@@ -41,6 +41,9 @@ export const PITCH_WORDS = {
   changedGuest: (mode, host) =>
     `${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
+  // a race with a racer who has gone: it starts once both are here
+  waitFor: (name) => `Waiting for ${name}`,
+  waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
 };
@@ -320,7 +323,34 @@ export class ModePitch extends LanePitch {
 
   renderLobby() {
     super.renderLobby();
+    this.showMissing();
     this.fill();
+  }
+
+  // A race is run by everyone in it at once, so it starts only with every racer connected
+  // (the pitch server holds a start to the same: PROTOCOL.md section 4e). A mode that
+  // takes turns starts without the other player, whose turn waits for them. The racers
+  // with a place who are not here, by id.
+  missing() {
+    if (this.mod.pace !== "race") return [];
+    const { teams } = lobbyOf(this.room?.doc);
+    const here = new Set(
+      (this.room?.members ?? []).filter((m) => m.connected).map((m) => m.id),
+    );
+    return [...teams.A, ...teams.B].filter((id) => !here.has(id));
+  }
+
+  // The lobby says who the race waits for, with the link to send them again.
+  showMissing() {
+    const { lobby, room } = this;
+    if (this.mode !== "lobby" || room?.status !== "open") return;
+    const { teams } = lobbyOf(room.doc);
+    const id = this.missing().find((x) => x !== this.you);
+    if (!id || !teams.A.length || !teams.B.length) return;
+    lobby.title.textContent = T.waitFor(this.nameOf(id));
+    lobby.line.textContent = T.waitForLine;
+    lobby.startBtn.hidden = true;
+    lobby.shareBtn.hidden = ![...teams.A, ...teams.B].includes(this.you);
   }
 
   // Whoever comes takes the free side, and the host's page begins the game once both are
@@ -345,10 +375,16 @@ export class ModePitch extends LanePitch {
       return this.renderLobby();
     }
     if (!r.isHost() || !l.teams.A.length || !l.teams.B.length) return;
+    if (this.missing().length) return;
     if (this.begunFor === l.n) return;
     this.begunFor = l.n;
     await this.start();
     if (this.mode !== "lobby") return;
+    // a racer went as it started: it begins by itself once they are back
+    if (this.missing().length) {
+      this.begunFor = null;
+      return;
+    }
     this.lobby.startBtn.hidden = false;
   }
 

@@ -8,12 +8,13 @@
 
 // Each mode's own scenes, the first its default (a scene belongs to one mode ever, and
 // Kubb's list is the api's `scenes`), and its games where it has several, the first the
-// one played when none is named. The engine's definitions are the source; these ids
+// one played when none is named. `race`: everyone in it throws at once, so a match starts
+// only with all of them connected (PROTOCOL.md section 4e). The engine's definitions are the source; these ids
 // follow them.
 export const MODES = Object.freeze({
   baseball: { scenes: ["ballpark"] },
   power: { scenes: ["forge"] },
-  speed: { scenes: ["speedway"], games: ["kingrace"] },
+  speed: { scenes: ["speedway"], games: ["kingrace"], race: true },
 });
 
 export const VARIANTS = Object.freeze(Object.keys(MODES));
@@ -32,6 +33,10 @@ export const modeScene = (variant, scene = null) =>
     : scenesOf(variant).includes(scene)
       ? scene
       : null;
+
+// Whether a mode's matches are races, all of whose players play at once.
+export const isRace = (variant) =>
+  Object.hasOwn(MODES, variant ?? "") && MODES[variant].race === true;
 
 // Whether a mode has a game of this id.
 export const isModeGame = (variant, game) =>
