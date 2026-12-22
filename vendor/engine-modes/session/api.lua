@@ -137,6 +137,8 @@ function M.advance(a)
 	if not j then return { idle = true } end
 	local ok, err = pcall(slice.resume, j.job, budgetArg(a or {}))
 	if not ok then J = nil; error(err, 0) end
+	-- (4.0.12) a race: the computer's coming throws go on behind this client's own
+	if S and S.slicing and S.workAhead then S:workAhead(a, true) end
 	if not j.job.done then return { inFlight = true, flight = flightOf(j) } end
 	return wideOut(j.method, settle(j))
 end

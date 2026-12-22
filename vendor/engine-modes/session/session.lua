@@ -1571,6 +1571,51 @@ function session.restorePractice(text)
 	return s
 end
 
+-- The launch a throw action carries, as the world takes it.
+local function launchOf(a, cpuSide)
+	local l = a.launch
+	return {
+		speed = F(l.speed), loft = F(l.loft), swivel = F(l.swivel), tilt = F(l.tilt or 0), tumble = F(l.tumble or 0),
+		legal = l.legal ~= false, tip = F(l.tip),
+		noseDown = F(l.noseDown), rollLand = F(l.rollLand), spin = F(l.spin), wobble = F(l.wobble),
+		scatter = cpuSide and (F(l.scatter) or 1) or 0,
+	}
+end
+
+-- ---------- a throw worked out ahead (4.0.12; docs/SESSION.md "Throws worked out ahead") ----------
+-- What the world of throw action `a` is made of, as text: two actions of one text throw alike.
+local function worldKey(a)
+	local st, tg = a.stance or {}, a.target or {}
+	local out = { a.how, F(st.x) or false, F(st.y) or false, F(tg.x) or false, F(tg.y) or false }
+	local L = launchOf(a, true)
+	for _, k in ipairs { "speed", "loft", "swivel", "tilt", "tumble", "tip", "noseDown", "rollLand", "spin", "wobble", "scatter" } do
+		out[#out + 1] = L[k] or false
+	end
+	return json.encode(out)
+end
+
+-- Begin the world of throw `a`, the next one, without making it: a job for slice.resume, a
+-- slice at a time. Nothing a view, a need, a snapshot or a hash reads changes. applyThrow takes
+-- the world as far as it got if the throw made is this one, and runs the rest; any other
+-- throw, or a match changed since, leaves it unused.
+function Session:throwAhead(a)
+	assert(self.kind == "match" and self.phase == "throw" and I(a.seq) == self.throws, "ahead: not the next throw")
+	local st, tg = a.stance or {}, a.target or {}
+	local out = throw.ahead(self.ts, launchOf(a, cpuThrow(self, self.setup)), a.how,
+		{ x = F(st.x), y = F(st.y), tx = F(tg.x), ty = F(tg.y) })
+	local slice = tw.web.slice
+	local A = { out = out, seq = self.throws, setup = self.setup, items = self.ts.items, a = a, key = worldKey(a),
+		impacts = throw.impacts, job = slice.new("ahead", function() slice.rest(out.pb) end) }
+	self.ahead = A
+	return A
+end
+
+-- Is A (throwAhead's) the world of throw `a`, made now?
+function Session:aheadIs(A, a)
+	return self.kind == "match" and A.seq == self.throws and A.setup == self.setup and A.items == self.ts.items
+		and A.impacts == throw.impacts and (A.a == a or A.key == worldKey(a))
+end
+
 -- Run a throw action: the same path for the actor and for every other
 -- browser (docs/SESSION.md "Determinism"). Returns the recording.
 function Session:applyThrow(a)
@@ -1591,13 +1636,11 @@ function Session:applyThrow(a)
 	ts.playerX, ts.playerY, ts.stanceSet = F(st.x), F(st.y), st.set and true or false
 	ts.markerX, ts.markerY, ts.markerSet, ts.markerOnId = F(tg.x), F(tg.y), tg.set and true or false, tg.on
 	local cpuSide = self.kind == "match" and cpuThrow(self, self.setup)
-	local l = a.launch
-	local L = {
-		speed = F(l.speed), loft = F(l.loft), swivel = F(l.swivel), tilt = F(l.tilt or 0), tumble = F(l.tumble or 0),
-		legal = l.legal ~= false, tip = F(l.tip),
-		noseDown = F(l.noseDown), rollLand = F(l.rollLand), spin = F(l.spin), wobble = F(l.wobble),
-		scatter = cpuSide and (F(l.scatter) or 1) or 0,
-	}
+	local L = launchOf(a, cpuSide)
+	-- (4.0.12) worked out before it was made (Session:throwAhead): the same world, perhaps run
+	local ahead = self.ahead
+	self.ahead = nil
+	if ahead and not self:aheadIs(ahead, a) then ahead = nil end
 	local how = a.how
 	local verdicts = nil
 	if a.verdicts then
@@ -1613,7 +1656,8 @@ function Session:applyThrow(a)
 	self.lastCpu = cpuSide and { setup = self.setup, throws = self.throws, side = self.setup.side } or nil
 	ts.watching, ts.cpuTarget = cpuSide, cpuSide
 	ts.camMix = 0
-	local rec = throw.fire(ts, L, how, { scripted = ts.scripted, verdicts = verdicts, back = back, stop = stop })
+	local rec = throw.fire(ts, L, how, { scripted = ts.scripted, verdicts = verdicts, back = back, stop = stop,
+		ahead = ahead and ahead.out })
 	ts.lastBack, ts.lastStop = back, stop
 	ts.verdicts = rec.result.verdicts
 	ts.showVerdicts = (not ts.scripted) and verdicts ~= nil
