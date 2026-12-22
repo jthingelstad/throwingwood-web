@@ -240,3 +240,65 @@ test("only a mode's match is checked as one from Home", async () => {
   });
   assert.equal(out.ok, false);
 });
+
+// A race from Home: the person's lane on the throwing hand, the computer's by itself.
+async function raceFromHome() {
+  const e = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(e);
+  const team = (name, level) => ({ name, players: [{ name, level }] });
+  e.call("new", {
+    mode: "match",
+    variant: "speed",
+    game: "kingrace",
+    cpu: "B",
+    computer: "pro",
+    seed: 9,
+    first: "A",
+    teams: { A: team("Brave Birch"), B: team("Pro Bot", "pro") },
+  });
+  const start = e.snapshot();
+  const log = [];
+  let i = 0;
+  for (let f = 0; f < 60 * 200 && e.need().kind !== "over"; f++) {
+    const now = Math.floor((f * 1000) / 60) - 3000;
+    i = now > 0 && e.need().kind === "throw" ? (i + 1) % 110 : 0;
+    const arm =
+      i === 0 || i > 40 ? null : i <= 30 ? -4 * i : -120 + 21 * (i - 30);
+    const out = e.call("frame", {
+      dt: 1 / 60,
+      now,
+      ...(arm === null ? {} : { arm }),
+    });
+    for (const a of out.actions ?? []) {
+      log.push({ a });
+      if (a.lane === "A") i = 0;
+    }
+  }
+  return { e, start, log };
+}
+
+test("a race from Home is checked, and says its times are its own", async () => {
+  const { e, start, log } = await raceFromHome();
+  assert.equal(e.need().kind, "over");
+  const out = await home(e, start, log);
+  assert.equal(out.ok, true, out.step);
+  const { A, B } = out.mode.seats;
+  assert.deepEqual([A.ownClock, B.ownClock], [true, true]);
+  assert.equal(A.vsBot, "pro");
+  assert.equal(A.result === "won", B.result === "lost");
+  // the computer's part is all there, and as it plays it
+  const at = log.findIndex((x) => x.a.lane === "B" && x.a.launch);
+  const late = copy(log);
+  late[at].a.t += 50;
+  const without = log.filter((x) => x.a.lane !== "B");
+  const close = { a: { type: "variant", act: "close", t: 600_000 } };
+  for (const [name, forged] of Object.entries({
+    late,
+    without,
+    closed: [...without, close],
+    short: log.slice(0, -1),
+  }))
+    assert.equal((await home(e, start, forged)).ok, false, name);
+  assert.equal((await home(e, start, [...without, close])).step, "close");
+  e.lua.global.close();
+});

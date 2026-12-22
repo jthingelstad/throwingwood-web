@@ -38,16 +38,13 @@ const otherOf = (side) => (side === "A" ? "B" : "A");
 // What the row of a match from Home is read from: its start's own options. The mode, the
 // person's side, and when it started by the device's clock (which orders the list and
 // names the row, so a match sent twice is one). Null for anything but one side of people
-// against one the computer plays, and for a race: its times are the device's own, which
-// no check can prove.
+// against one the computer plays.
 export function homeStart(start) {
-  let first = null;
+  let opts = null;
   try {
-    first = JSON.parse(start);
+    opts = JSON.parse(start)?.opts;
   } catch {}
-  const opts = first?.opts;
-  if (!isObject(opts) || typeof opts.variant !== "string" || first.race)
-    return null;
+  if (!isObject(opts) || typeof opts.variant !== "string") return null;
   const cpu = [opts.cpu ?? []].flat();
   const bots = SIDES.filter((side) => {
     const players = opts.teams?.[side]?.players;
