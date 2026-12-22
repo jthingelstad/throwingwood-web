@@ -9,7 +9,7 @@ import { watchedOf } from "./push.mjs";
 import { ACCT, logGame, logKey, pad, pitchSource } from "./game-log.mjs";
 import { countGame, openGate, receipt, closed } from "./social-writes.mjs";
 import { createEmotes } from "./emotes.mjs";
-import { createModeGames } from "./mode-games.mjs";
+import { createModeGames, modeGamesOf } from "./mode-games.mjs";
 import {
   PUSH_TITLE,
   SOCIAL_LIMITS,
@@ -22,7 +22,7 @@ import {
   turnText,
   winnerOf,
 } from "./social.mjs";
-import { TURN_NOTICES_SK, readModes } from "./modes-flag.mjs";
+import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.mjs";
 
 export function createWatch({
   store,
@@ -154,8 +154,13 @@ export function createWatch({
     if (state?.n === n && state.seq > head) return out;
     const place = await store.get(`pitch#${pitch}`, "place");
     const text = turnText(shownPitchName(place?.name) ?? place?.tag ?? null);
+    // when the match began, by the account's own row of it (mode-games.mjs)
+    const began = async (id) =>
+      (await store.query(`acct#${id}`, modeGamesOf(variant))).find(
+        (r) => r.pitch === pitch && r.made === made && r.n === n,
+      )?.started;
     for (const id of accounts) {
-      if (!(await readModes(store, id)).includes(variant)) continue;
+      if (!(await mayFinish(store, id, variant, () => began(id)))) continue;
       if ((await store.get(`acct#${id}`, TURN_NOTICES_SK))?.off) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
         (r) => r.sk.startsWith("device#") && r.platform === "web",

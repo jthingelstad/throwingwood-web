@@ -437,9 +437,29 @@ both(
     assert.deepEqual(await told({ seq: 5 }), ["web"]);
     const c = await s.signIn("c@example.com");
     assert.equal((await put(c, { on: false })).status, 404);
-    // an account whose mode was taken away hears nothing
+    // an account whose mode was taken away hears of a match that began before, and no other
+    s.advance(MINUTE);
     await revokeModes(s.store, b.id, null, { now: s.now });
-    assert.deepEqual(await told({ seq: 6 }), []);
+    assert.deepEqual(await told({ seq: 6 }), ["web"]);
+    // however many the account began after it
+    const [row] = await s.store.query(`acct#${b.id}`, "mode-game#");
+    for (let i = 1; i <= 120; i++)
+      await s.store.put({
+        ...row,
+        sk: `mode-game#baseball#${row.started + i}#home#${i}`,
+        pitch: null,
+      });
+    assert.deepEqual(await told({ seq: 6, head: 7 }), []);
+    assert.deepEqual(await told({ seq: 9 }), ["web"]);
+    assert.equal((await put(b, { on: false })).status, 200);
+    assert.deepEqual(await told({ seq: 7 }), []);
+    assert.equal((await put(b, { on: true })).status, 200);
+    assert.deepEqual(await told({ seq: 7 }), ["web"]);
+    const flag = await s.store.get(`acct#${b.id}`, "modes");
+    await s.store.put({ ...flag, ended: { baseball: 1 } });
+    assert.deepEqual(await told({ seq: 8 }), []);
+    await s.store.put({ ...flag, ended: undefined });
+    assert.deepEqual(await told({ seq: 8 }), []);
     // a turn is a mode's push, and says itself whole
     for (const bad of [
       { variant: undefined },
@@ -1185,6 +1205,54 @@ both(
     await sendHome(s, b, homeGame({ seed: 2 }));
     await s.checkDevices();
     assert.deepEqual([await paid(b), await wins(b)], [1, 1]);
+  },
+  () => checking(),
+);
+
+both(
+  "a game from Home that began before its mode was taken away is kept, paid and counted",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    const DAY = 24 * 60 * MINUTE;
+    const began = Date.UTC(2026, 11, 10, 17, 30);
+    const taken = (at) =>
+      revokeModes(s.store, a.id, ["baseball"], { now: () => at });
+    const sent = async (seed) => {
+      const r = await sendHome(s, a, homeGame({ seed }));
+      return r.status === 200 ? "kept" : r.json.error;
+    };
+    // never had it
+    assert.equal(await sent(1), "variant");
+    await grantModes(s.store, a.id, ["baseball", "power"], { now: s.now });
+    await taken(began);
+    // began as it was taken away, or after
+    assert.equal(await sent(1), "variant");
+    await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+    await taken(began + MINUTE);
+    s.advance(began + 5 * MINUTE - s.now());
+    assert.equal(await sent(1), "kept");
+    await s.checkDevices();
+    const [row] = await s.store.query(`acct#${a.id}`, "mode-game#");
+    assert.deepEqual([row.checked, row.paid > 0], [true, true]);
+    assert.ok((await s.store.query(`acct#${a.id}`, "mode-badge#")).length > 0);
+    // a mode it had not lost is no way in for another
+    const other = await sendHome(s, a, homeGame({ variant: "speed" }));
+    assert.equal(other.json.error, "variant");
+    // one waiting for its check is asked for again when the chips are read
+    assert.equal(await sent(2), "kept");
+    s.deviceJobs.length = 0;
+    s.advance(60 * MINUTE);
+    await s.call("GET", "/account/chips", { cookie: a.cookie });
+    assert.equal(s.deviceJobs.length, 1);
+    // for 30 days
+    s.advance(began + MINUTE + 30 * DAY - 1 - s.now());
+    a.cookie = (await s.signIn("a@example.com")).cookie;
+    assert.equal(await sent(3), "kept");
+    s.advance(1);
+    assert.equal(await sent(4), "variant");
+    // and no new pitch of it is made
+    const made = await s.make(a.cookie, { variant: "baseball" });
+    assert.equal(made.json.error, "variant");
   },
   () => checking(),
 );

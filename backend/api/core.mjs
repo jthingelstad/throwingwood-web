@@ -469,7 +469,8 @@ export function createApi({
 
   // ---------- a game mode's match from Home (API.md "Modes", "Games from Home") ----------
 
-  // One against the computer, played on one device by an account that has the mode: its
+  // One against the computer, played on one device by an account that has the mode, or had
+  // it when the match began: its
   // recording and its row on the account are kept, and the push function plays it again
   // and pays it. Sent again it is the same match (game-id.mjs), and one
   // still waiting for its check is asked for again (mode-checks.mjs). Nothing of Kubb's
@@ -479,8 +480,17 @@ export function createApi({
     if (msg.forAccount !== undefined && (!acct || acct !== msg.forAccount))
       throw new ApiError("account-changed", "The signed-in player changed.");
     const from = homeStart(g.start);
-    const has = acct ? await account.modesOf(acct) : [];
-    if (!has.includes(from?.variant ?? JSON.parse(g.start)?.opts?.variant))
+    // (one that began before the mode was taken away is still taken)
+    if (
+      !acct ||
+      !(await account.mayKeepHome(
+        acct,
+        from ?? {
+          variant: JSON.parse(g.start)?.opts?.variant,
+          started: 0,
+        },
+      ))
+    )
       throw new ApiError(
         "variant",
         "Your account cannot play this game mode yet.",
