@@ -236,7 +236,7 @@ browserTest(
 );
 
 browserTest(
-  "in a race of lanes both throws of the same tick are taken, and one made while cut off goes in later",
+  "in a race of lanes both throws of the same tick are taken, and one made while cut off goes in later, after a reload too",
   async (t) => {
     const a = await racer("Cy Elm", "cy@example.test");
     const b = await racer("Di Fir", "di@example.test");
@@ -277,6 +277,22 @@ browserTest(
     });
     await a.page.waitForTimeout(2000);
     await both({ A: 2, B: 2 });
+
+    // B's line goes, B throws, and the page is loaded again
+    await b.page.evaluate(() => {
+      const { room } = window.__kubb.pitch;
+      room.dial = () => {};
+      room.ws.close();
+    });
+    await throwOnce(b.page, "b3");
+    await b.page.reload();
+    await b.page.waitForFunction(
+      () => window.__kubb?.game?.need?.variant?.lanes?.B?.batons === 3,
+      null,
+      { timeout: 30000 },
+    );
+    await a.page.waitForTimeout(1500);
+    await both({ A: 2, B: 3 });
     assert.deepEqual(a.errors, []);
     assert.deepEqual(b.errors, []);
   },

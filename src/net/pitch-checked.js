@@ -206,7 +206,51 @@ export class PitchChecked {
       this.overSnap = r.over ? r.snap : null;
       if (!this.adoptSnap(r.snap, m.n)) return;
     }
+    if (good) this.takeLeft(m.n);
     if (good) this.drain();
+  }
+
+  // What this player did here that the page before this one could not give the pitch (its
+  // line was down, and it was closed): played again on the match as it stands, under the
+  // checks another member's action has, and committed. Only while the game comes out as it
+  // did then, to the hash; from the first that does not, nothing.
+  takeLeft(n) {
+    const list = this.room?.leftFor?.(n) ?? [];
+    // (somebody's action is already on its way here: the match has gone on)
+    if (!list.length || this.room.match?.seq !== this.local.seq) return;
+    const { engine } = this.game;
+    let snap = engine.snapshot();
+    let took = 0;
+    for (const x of list) {
+      if (x.seq !== this.local.seq + 1 || !this.mayTake()) break;
+      let r = null;
+      try {
+        r = engine.applyFrom({
+          a: x.a,
+          from: this.room.you,
+          ctx: { host: this.room.host, players: this.match?.players ?? [] },
+        });
+      } catch (err) {
+        r = { ok: false, why: String(err?.message || err) };
+      }
+      const h = r?.ok === false ? null : engine.hash().hash;
+      if (h !== x.h) {
+        this.note("left", x.seq, r?.why ?? "differs");
+        break;
+      }
+      snap = engine.snapshot();
+      this.onAction(x.a, snap, h);
+      took++;
+    }
+    this.room.keepUnsent();
+    this.note("left", took, list.length);
+    this.adoptSnap(snap, n);
+  }
+
+  mayTake() {
+    return (
+      this.mode === "match" && !this.refused && !this.observe && !this.outOfStep
+    );
   }
 
   // The head's log is on its way (or the pitch could not send it now): nothing is
