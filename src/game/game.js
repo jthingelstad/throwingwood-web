@@ -188,8 +188,9 @@ import { crumb } from "../net/crumbs.js";
 // is finished whole and sent (Game.tick): its flight hides a hitch better than the release
 // frame, and the pitch stamps a throw against its `t`
 export const RACE_SEND_MS = 250;
-// ms of a race run on each frame once its player is done (raceRush)
-export const RACE_RUSH_MS = 1000;
+// ms of a race run on each frame once its player is done (raceRush): the engine's own
+// slices (docs/CLIENTS.md "4.0.8"), a few computer throws a frame behind the end card
+export const RACE_RUSH_MS = 5000;
 
 // The Kid line to draw from an aim view (engine 0.15's `kidY`), or null. It is on the
 // thrower's side of the middle, within 4 m of their line (`lineY`). Engine 0.15.0's wide
@@ -2369,8 +2370,10 @@ export class Game {
   // Whether it paused.
   // A race against the computer whose player is done (out, the end shown at once): the
   // computers' lanes run on to the end faster than the clock, RACE_RUSH_MS more of the
-  // race each frame, each throw due the same as in real time, so the match comes out the
-  // same. A shared pitch's race keeps its clock (false).
+  // race each frame, through the engine's cpuPlay once it says only computers are racing
+  // (`computersOnly`, engine 4.0.8): each throw is the one it would have been live, in the
+  // same order, so the match comes out the same. A shared pitch's race keeps its clock
+  // (false).
   raceRush() {
     if (this.raceSince?.() != null || !this.racing || this.raceGo == null)
       return false;
@@ -2400,14 +2403,22 @@ export class Game {
   // A frame of the race while this device does not aim (its own throw playing, its lane
   // done, the photo): the computer's lanes throw, a mark or the close goes when due.
   raceTick(dt) {
-    if (this.raceRushing && this.need?.kind !== "over")
-      this.raceGo -= RACE_RUSH_MS;
+    const rush = this.raceRushing && this.need?.kind !== "over";
+    if (rush) this.raceGo -= RACE_RUSH_MS;
     const now = this.raceNow();
     if (now == null || this.need?.kind === "over") return;
-    const out = this.engine.frame({ dt, at: this.stamp(), now });
+    const out = this.engine.frame({ dt: rush ? 0 : dt, at: this.stamp(), now });
     const acts = out.actions ?? [];
     acts.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
-    if (acts.length || this.raceMoved(out.need)) this.raceSeen();
+    let moved = acts.length > 0;
+    if (rush && out.need?.variant?.computersOnly === true) {
+      const r = this.engine.cpuPlay({ now, at: this.stamp() });
+      for (const st of r?.steps ?? []) this.emit(st.a, st.h || null);
+      moved ||= (r?.steps?.length ?? 0) > 0;
+    }
+    if (moved || this.raceMoved(out.need)) this.raceSeen();
+    // the rush ends with the race: the clock stands where it closed
+    if (rush && this.engine.need()?.kind === "over") this.raceRushing = false;
   }
 
   // The computer waits while this lane swings and while its throw flies: a computer's
