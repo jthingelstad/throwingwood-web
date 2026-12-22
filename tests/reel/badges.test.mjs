@@ -10,6 +10,8 @@ import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { runBadges } from "../../backend/reels/badges.mjs";
 import { badgesHandler } from "../../backend/reels/handler.mjs";
 import { hasBadges } from "../../backend/reels/tag.mjs";
+import { whoResigned } from "../../backend/api/chips.mjs";
+import { winnerOf } from "../../backend/api/social.mjs";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 import { Engine } from "../../src/engine/index.js";
 import { useRoomEngine } from "../../src/net/lobby.js";
@@ -222,4 +224,45 @@ test("the reel function's badges event answers and logs no name", async () => {
   const line = JSON.parse(logs.find((l) => l.includes('"badges"')));
   assert.equal(line.kind, "count");
   assert.equal(line.badges, "ok");
+});
+
+test("who may resign: a side with nobody on it leaves nobody the winner", async () => {
+  const bot = { name: "Pro Bot", level: "pro", cpu: true };
+  for (const [name, players, won] of [
+    ["Pro Bot", [bot], null],
+    // a person on the side may resign for it
+    ["Oak Owls", [bot, { name: "Calm Cedar" }], "won"],
+  ]) {
+    const e = await Engine.create({ sources });
+    useRoomEngine(e);
+    e.call("new", {
+      mode: "match",
+      seed: 7,
+      first: "B",
+      teams: {
+        A: { name: "Brave Birch", players: [{ name: "Brave Birch" }] },
+        B: { name, players },
+      },
+    });
+    const start = e.snapshot();
+    const action = { type: "resign", side: "B" };
+    e.call("apply", action);
+    const snap = e.snapshot();
+    e.lua.global.close();
+    const out = await run({
+      facts: {
+        game: { engine: ENGINE, start, actions: [action] },
+        date: "2026-12-21",
+        where: "device",
+      },
+    });
+    assert.equal(out.ok, true, out.why);
+    assert.equal(out.match.how, "resigned");
+    const person = out.seats.find((s) => s.side === "A");
+    assert.equal(person.result, "won");
+    assert.equal(whoResigned(out.match, person).result, won, name);
+    // and the pitch's games log reads the same from the kept replay
+    const data = JSON.stringify({ setup: JSON.parse(start).opts, snap });
+    assert.equal(winnerOf({ n: 1, v: 1, data }), won && "A", name);
+  }
 });

@@ -45,7 +45,7 @@ import {
   tagOf,
 } from "./tags.mjs";
 import { resultOfKept } from "./kept.mjs";
-import { modeGameLine, modeGamesOf } from "./mode-games.mjs";
+import { modeGameLine, modeGamesOf, nobodyWon } from "./mode-games.mjs";
 import { pushEndpoint, subscriptionKeys } from "./webpush.mjs";
 import { gameLine } from "./push.mjs";
 import {
@@ -286,9 +286,10 @@ export async function syncIndex(store, code, row, tag = null) {
   );
 }
 
-// The winner of a kept pitch game from its final snapshot, or null.
+// The winner of a kept pitch game from its final snapshot, or null (one nobody won too).
 export function winnerOf(item) {
   try {
+    if (nobodyWon(item.data)) return null;
     return gameLine({ n: item.n, v: item.v, snap: JSON.parse(item.data).snap })
       .winner;
   } catch {

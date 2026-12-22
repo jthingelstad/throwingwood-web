@@ -46,7 +46,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { ApiError, PITCH_CODE, isObject } from "./checks.mjs";
 import { gameLine } from "./push.mjs";
 import { hasBadges, majorMinor } from "../reels/tag.mjs";
-import { createChips, chipsFields } from "./chips.mjs";
+import { createChips, chipsFields, whoResigned } from "./chips.mjs";
 import { createGifts } from "./gifts.mjs";
 import OVER from "../../src/badges/badges-over.json" with { type: "json" };
 import { CHANNELS, levelAt, stepsOf } from "../../src/badges/served.js";
@@ -199,6 +199,9 @@ function seasonAdd(rec) {
   };
 }
 
+const inSeason = (rec) =>
+  typeof rec?.season === "string" && rec.counts !== false;
+
 const negated = (add) =>
   Object.fromEntries(Object.entries(add).map(([k, v]) => [k, -v]));
 
@@ -216,9 +219,14 @@ export const samePay = (a, b) =>
   PAY_FIELDS.every((f) => (a?.[f] ?? null) === (b?.[f] ?? null));
 
 // The match rows badges are counted from: a device match paid before its check
-// (`unchecked`, API.md "Paid at once, checked after") counts once it is checked.
+// (`unchecked`, API.md "Paid at once, checked after") counts once it is checked, and one
+// nobody won (chips.mjs whoResigned) never does.
 export const checkedOnly = (rows) =>
-  rows.filter((r) => !(r.unchecked === true && r.sk?.startsWith("match#")));
+  rows.filter(
+    (r) =>
+      !r.sk?.startsWith("match#") ||
+      (r.unchecked !== true && r.rec?.counts !== false),
+  );
 
 // A facts job that could not run, as against one the engine refused: the reel function's
 // own error, an engine it does not carry, a job it could not read. A device match's check
@@ -575,7 +583,7 @@ export function createBadges({
         },
         absent: true,
       },
-      ...(typeof rec.season === "string"
+      ...(inSeason(rec)
         ? [
             {
               pk,
@@ -655,7 +663,10 @@ export function createBadges({
       if (!isObject(seat) || seat.bot === true || seat.kid === true) continue;
       // who it played and the baseline kubbs left standing (API.md "Chips"), kept with
       // the record and with a guest's seat waiting for a claim
-      const rec = { ...seat, ...chipsFields(out.match, seat) };
+      const rec = whoResigned(out.match, {
+        ...seat,
+        ...chipsFields(out.match, seat),
+      });
       const i = rec.seat - 1;
       const id = seated[rec.side]?.[i] ?? null;
       // played from a TestFlight build, as the seat's card said at the start (pitch
@@ -771,11 +782,11 @@ export function createBadges({
       (s) => isObject(s) && s.bot !== true && s.kid !== true,
     );
     if (!seat) return null;
-    return {
+    return whoResigned(out.match, {
       ...seat,
       ...chipsFields(out.match, seat),
       ...(beta === true ? { beta: true } : {}),
-    };
+    });
   }
 
   // `beta`: the match came from a TestFlight build (API.md "Chips", the beta bonus)
@@ -846,7 +857,7 @@ export function createBadges({
     // the row and its pay, and the season's counts it added
     const takeBack = () =>
       chips.reverse(acct, sk, (row) =>
-        typeof row.rec?.season === "string"
+        inSeason(row.rec)
           ? [
               {
                 pk,
