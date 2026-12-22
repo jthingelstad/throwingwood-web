@@ -987,10 +987,11 @@ function Race:frame(inp)
 		out.actions[#out.actions + 1] = a
 		out.hashes[#out.hashes + 1] = self:hash()
 	end
-	-- the computer's actions due by now, in order: `most` of them, or (nil) every one
-	local function computers(most)
+	-- the computer's actions due by now, in order: `most` of them, or (nil) every one, and no
+	-- more than 16 unless `all` (4.0.14: a page back from a long pause, before this lane's own)
+	local function computers(most, all)
 		if not (now and self.control.cpu) then return end
-		for i = 1, 16 do
+		for i = 1, all and math.huge or 16 do
 			local K, a = self:_cpuDue(now)
 			if not K then break end
 			if most and now - a.t < race.AHEAD.hold
@@ -1003,12 +1004,14 @@ function Race:frame(inp)
 	local L = self.mine
 	computers(inp.slice and 1 or nil)
 	if L and now and self:markDue(L, now) then
-		if inp.slice then computers() end
+		computers(nil, true)
 		local m = self:markDue(L, now)
 		if m then sent(m) end
 	end
 	if L and now and now >= 0 and now <= self.race.limit then
 		local rec = self.race.rec[L]
+		-- unsliced, a throw is worked out in the frame of its release: what was due goes first
+		if not inp.slice and not self.slicing and now >= rec.known then computers(nil, true) end
 		if not self.slicing and self.race.phase ~= "over" and not self.race.closed and not done(rec)
 			and now >= rec.known and self.lanes[L].phase == "throw" then
 			local before = self:_beforeThrow(L)
@@ -1020,7 +1023,7 @@ function Race:frame(inp)
 				local a = o.action
 				if o.later then
 					-- the computer's that were due go first, as they do unsliced
-					computers()
+					computers(nil, true)
 					-- one of them ended the race: this throw was never made
 					if self.race.phase == "over" then a, out.event, out.later = nil, nil, nil end
 				end
@@ -1248,12 +1251,13 @@ end
 -- The live check: a computer lane's action must be exactly its own.
 -- `ending`: the check at the end (a replay), which may hold an action to more than a live
 -- peer can (4.0.8: Kubb 99's lower bound on `got`).
-function Race:raceCheck(a, ending)
+-- (4.0.14) `oneDevice`: with `ending`, the log is of a race one device played every lane of.
+function Race:raceCheck(a, ending, oneDevice)
 	if type(a) ~= "table" then return { ok = false, why = "not an action" } end
 	local L = a.lane
 	-- (4.0.8) a game's own check of what a throw says it knew (modes/speed/many.lua: `got`)
 	if L and self.lanes[L] and a.type == "throw" and self.game.checkProblem and not self:_laneProblem(a) then
-		local why = self.game.checkProblem(self, L, a, ending == true)
+		local why = self.game.checkProblem(self, L, a, ending == true, oneDevice == true)
 		if why then return { ok = false, computer = self:laneCpu(L) or nil, why = why } end
 	end
 	if L and self.lanes[L] and self:laneCpu(L) and (a.type == "throw" or a.act == "mark") then

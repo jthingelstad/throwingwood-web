@@ -101,6 +101,7 @@ local function again(d, verify)
 	end
 	local ok, r = pcall(replay.new, { setup = d.setup, start = d.start, h0 = d.h0, log = d.log, engine = d.engine,
 		names = verify and "check" or d.names, checkCpu = verify or d.checkCpu, checkThrows = verify or d.checkThrows,
+		oneDevice = d.oneDevice,
 		players = verify and d.players or nil, snap = verify and d.snap or nil }, true)
 	if not ok then return nil, { ok = false, why = tostring(r), code = tw.modes.codeOf(r) } end
 	return r
