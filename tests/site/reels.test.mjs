@@ -3,6 +3,7 @@
 // sheets), so the templates give it no layer, no bucket and no table, and its package
 // carries the engines and wasmoon alone.
 import assert from "node:assert/strict";
+import { AT_ONCE } from "../../backend/api/sections.mjs";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { bundleReels } from "../../tools/reels-bundle.mjs";
@@ -18,7 +19,7 @@ test("engines", () => {
   assert.deepEqual(parseEngines(undefined), []);
 });
 
-test("the reel function: arm64 Node 24, 3008 MB, 5 minutes, two at a time, nothing that renders", async () => {
+test("the reel function: arm64 Node 24, 3008 MB, 5 minutes, two games' sections and more at a time, nothing that renders", async () => {
   const t = await json("infra/site.json");
   const R = t.Resources;
   const fn = R.ReelsFunction.Properties;
@@ -26,7 +27,9 @@ test("the reel function: arm64 Node 24, 3008 MB, 5 minutes, two at a time, nothi
   assert.deepEqual(fn.Architectures, ["arm64"]);
   assert.equal(fn.MemorySize, 3008);
   assert.equal(fn.Timeout, 300);
-  assert.equal(fn.ReservedConcurrentExecutions, 2);
+  // two long games' sections at once, and the other checks beside them
+  assert.equal(fn.ReservedConcurrentExecutions, 40);
+  assert.ok(fn.ReservedConcurrentExecutions >= 2 * AT_ONCE + 2);
   assert.equal(fn.Layers, undefined);
   assert.deepEqual(Object.keys(fn.Environment.Variables), ["REEL_ENGINES"]);
   assert.equal(R.ReelsLogs.Properties.RetentionInDays, 30);

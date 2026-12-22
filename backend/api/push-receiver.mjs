@@ -203,6 +203,7 @@ export function createPushReceiver({
       if (p.topic === "start" && recorded === "kept" && !p.body.variant)
         did("match-start", startFacts(p.body.meta, p.body.n, p.body));
       await foldState(p);
+      if (p.topic === "act") await keepPosition(p);
       if (p.topic === "start" && p.body.variant && watch)
         await watch.modeStarted({
           variant: p.body.variant,
@@ -317,6 +318,25 @@ export function createPushReceiver({
       ok: true,
       ...(recorded === "had" ? { duplicate: true } : {}),
     };
+  }
+
+  // Every few actions' snapshot, kept for the match's check in sections (API.md "Checked
+  // in sections"). One that cannot be written costs the check some time and nothing else,
+  // so it never fails the push.
+  async function keepPosition(p) {
+    const { n, seq, over, snap, variant } = p.body;
+    if (!startVerify || over === true || seq % limits.positionEvery) return;
+    try {
+      await store.putPosition(p.pitch, {
+        made: p.made,
+        n,
+        seq,
+        snap,
+        exp: expiry(variant ? limits.modeTtl : limits.pitchTtl),
+      });
+    } catch (error) {
+      log(errorLine("position", error));
+    }
   }
 
   // A match's end (either half of its replay): once the match is whole and its result

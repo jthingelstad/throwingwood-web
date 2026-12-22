@@ -158,6 +158,8 @@ function setup({
   // a device match paid at once, checked after (API.md "Badges"): the recordings kept in
   // memory and the push function's checks queued in `checks`; "down" fails every ask
   checks = false,
+  // that check in sections (backend/api/sections.mjs), or null: whole alone
+  checkSections = null,
 } = {}) {
   let t = T0;
   const now = () => t;
@@ -202,6 +204,7 @@ function setup({
           }
         : { ok: true },
     reelEngines: ["2.1", "1.13"],
+    checkSections,
     ...(checkShare ? { checkShare } : {}),
     accounts: {
       store,
@@ -1511,6 +1514,43 @@ test("when verification returns facts there is no second facts job", async () =>
 // refused one gives its row and its pay back; a check that cannot run is asked again and
 // never takes anything back.
 for (const kind of ["memory", "dynamo"]) {
+  test(`${kind}: a device match that came with its positions is checked in sections`, async () => {
+    const asked = [];
+    let joined = null;
+    const { s, a, send } = await fastSetup({
+      checkSections: async (g) => (asked.push(g), joined),
+    });
+    const { packPositions } = await import("../../src/net/positions.js");
+    const actions = [{ type: "throw" }, { type: "raise" }, { type: "throw" }];
+    const list = [[2, "{after two}"]];
+    await send({
+      actions,
+      hashes: null,
+      positions: packPositions("{}", list),
+    });
+    // the sections' facts are the badges job's own
+    const facts = await s.engine.runBadges({
+      facts: {
+        game: { engine: "2.1.0", start: "{}", actions, hashes: null },
+        date: "2026-12-10",
+        where: "device",
+      },
+    });
+    const { engine, ...rest } = facts;
+    joined = { ok: true, engine, facts: rest };
+    const before = s.engine.jobs.filter((j) => j.facts).length;
+    assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+      deviceCheck: "ok",
+    });
+    assert.equal(s.engine.jobs.filter((j) => j.facts).length, before);
+    assert.deepEqual(asked[0].positions, list);
+    assert.equal(asked[0].home, true);
+    assert.equal(asked[0].facts.where, "device");
+    assert.equal(asked[0].replay.log.length, 3);
+    const [row] = await rows(s.store, a.id, "match#device#");
+    assert.equal(row.unchecked, undefined);
+  });
+
   const fastSetup = async (opts = {}) => {
     const s = setup({ kind, checks: true, ...opts });
     s.advance(CHIPS_FROM);

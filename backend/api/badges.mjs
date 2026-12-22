@@ -48,6 +48,7 @@ import { gameLine } from "./push.mjs";
 import { hasBadges, majorMinor } from "../reels/tag.mjs";
 import { createChips, chipsFields, whoResigned } from "./chips.mjs";
 import { createGifts } from "./gifts.mjs";
+import { homeLog, homePositions } from "./sections.mjs";
 import OVER from "../../src/badges/badges-over.json" with { type: "json" };
 import { CHANNELS, levelAt, stepsOf } from "../../src/badges/served.js";
 
@@ -257,6 +258,8 @@ export function createBadges({
   store,
   pitches,
   runBadges,
+  // a match's check in sections (sections.mjs), or null: the whole check alone
+  checkSections = null,
   limits = BADGE_LIMITS,
   now = Date.now,
   log = () => {},
@@ -284,8 +287,9 @@ export function createBadges({
 
   // The engine's answer to a badges job, or a throw: busy (a ShareBusy), or an answer
   // that is not one (the engine refused a count: nothing to keep).
-  async function ask(job) {
-    const out = await runBadges(job);
+  // `spentMs`: what the caller has waited already, out of the time there is.
+  async function ask(job, { spentMs = 0 } = {}) {
+    const out = await runBadges(job, { spentMs });
     if (!isObject(out)) throw new Error("the badges job gave no answer");
     return out;
   }
@@ -848,9 +852,21 @@ export function createBadges({
     const skip = deviceSkip(acct, g);
     if (skip) return { check: "skip", why: skip };
     const sk = deviceMatchKey(g);
-    const out = await ask({
-      facts: { game: playedAgain(g), date: dayOf(t), where: "device" },
+    const at = { date: dayOf(t), where: "device" };
+    const began = now();
+    // in sections when the match came with its positions, else played again whole
+    const joined = await checkSections?.({
+      replay: { engine: g.engine, start: g.start, log: homeLog(g) },
+      positions: homePositions(g),
+      facts: at,
+      home: true,
     });
+    const out = joined
+      ? { ...joined.facts, engine: joined.engine }
+      : await ask(
+          { facts: { game: playedAgain(g), ...at } },
+          { spentMs: now() - began },
+        );
     if (out.ok !== true && COULD_NOT_RUN.has(out.why))
       throw new CheckUnavailable(out.why);
     const pk = `acct#${acct}`;

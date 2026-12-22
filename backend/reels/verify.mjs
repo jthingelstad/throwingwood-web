@@ -34,6 +34,7 @@ import { Engine } from "../../src/engine/index.js";
 import { useRoomEngine } from "../../src/net/lobby.js";
 import { matchInfo } from "../api/push.mjs";
 import { carriedLookup } from "./carried.mjs";
+import { variantOf } from "./cuts.mjs";
 import { majorMinor } from "./tag.mjs";
 
 const no = (why, step) => ({ ok: false, why, step });
@@ -160,19 +161,6 @@ export async function verifyMatch({
   }
 }
 
-// The game mode a replay's options name ({ id, rev }), or null for Kubb's.
-function variantOf(r, home) {
-  try {
-    const o = r.setup ?? JSON.parse(r.start)?.opts;
-    if (!o?.variant) return null;
-    if (home) return { id: o.variant, rev: o.variantRev ?? null };
-    const last = JSON.parse(r.snap);
-    return { id: o.variant, rev: last?.opts?.variantRev ?? null };
-  } catch {
-    return null;
-  }
-}
-
 // Why the engine's `modes` do not play revision `rev` of mode `id`, or null when they do:
 // "old", the rules have changed since the match was played and it can never be checked, or
 // "engine", they are not here (a newer revision may be, once the function has its engine).
@@ -198,11 +186,30 @@ function closedInTime(e, r) {
   if (typeof r.start === "string") e.restore(r.start);
   else e.call("new", { mode: "match", ...r.setup });
   for (const x of r.log.slice(0, at)) e.call("apply", x.a);
+  return closedOnTime(e);
+}
+
+// The same, asked of the race an engine holds just before its `close`.
+export function closedOnTime(e) {
   const { decided } = JSON.parse(e.snapshot()).race ?? {};
   if (!Number.isFinite(decided)) return false;
   e.call("setControl", { cpu: true });
   const { steps } = e.call("cpuPlay", { now: decided });
   return !steps.some((x) => x.a.type === "throw");
+}
+
+// Why a match from Home that played again has no verdict or is refused for its seats
+// ({ why, step }), or null: only a person resigns, and of more than two seats the engine
+// has to say which the computer played.
+export function homeProblem(facts) {
+  const seats = Object.entries(facts);
+  // of more than two seats the computers' have met the computer too: no verdict until
+  // the engine says which it played
+  if (seats.length > 2 && !saysCpu(seats))
+    return { why: "engine", step: "seats" };
+  if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
+    return { why: "does-not-replay", step: "computer" };
+  return null;
 }
 
 // Whether the engine says which seats the computer played (`cpu` in their facts).
@@ -261,16 +268,11 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
         checkThrows: true,
       });
       if (out?.ok !== true) return no("does-not-replay", "home");
-      // check who may resign
-      const seats = Object.entries(out.seats);
-      // of more than two seats the computers' have met the computer too: no verdict until
-      // the engine says which it played
-      if (seats.length > 2 && !saysCpu(seats)) return no("engine", "seats");
-      if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
-        return no("does-not-replay", "computer");
+      const problem = homeProblem(out.seats);
+      if (problem) return no(problem.why, problem.step);
       if (!closedInTime(e, r)) return no("does-not-replay", "close");
       if (JSON.parse(r.start).race)
-        for (const [, seat] of seats) seat.ownClock = true;
+        for (const seat of Object.values(out.seats)) seat.ownClock = true;
       return facts(out);
     }
     const out = e.call("modeFacts", {

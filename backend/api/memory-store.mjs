@@ -3,7 +3,7 @@
 // `items` is the table, keyed "<pk>|<sk>", values as DynamoDB would hold them (snapshots
 // and replays as text rather than gzipped).
 
-import { gameKey, gameLine, halfKey, withSnap } from "./push.mjs";
+import { gameKey, gameLine, halfKey, positionKey, withSnap } from "./push.mjs";
 
 function replayOf(r) {
   if (!r || !r.v || !r.s || !r.z) return null;
@@ -125,6 +125,15 @@ export function memoryStore({ now = Date.now } = {}) {
       put(`pitch#${code}`, "state", state);
       writes.state++;
       return true;
+    },
+    async putPosition(code, { made, n, seq, snap, exp }) {
+      put(`pitch#${code}`, positionKey({ made, n, seq }), { snap, exp });
+    },
+    async getPositions(code, { made, n, seqs }) {
+      return seqs.flatMap((seq) => {
+        const x = get(`pitch#${code}`, positionKey({ made, n, seq }));
+        return x ? [[seq, x.snap]] : [];
+      });
     },
     async putFinal(code, { made, n, snap, exp }) {
       return half(code, { made, n }, { s: snap, exp }, (had) => !had.s);

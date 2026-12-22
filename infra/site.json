@@ -1181,7 +1181,7 @@
         },
         "MemorySize": 3008,
         "Timeout": 300,
-        "ReservedConcurrentExecutions": 2,
+        "ReservedConcurrentExecutions": 40,
         "Role": { "Fn::GetAtt": ["ReelsRole", "Arn"] },
         "LoggingConfig": {
           "LogGroup": { "Ref": "ReelsLogs" },
