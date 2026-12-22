@@ -6,6 +6,7 @@ import { endCard } from "../end-card.js";
 import { endWay } from "./pages.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
+import { endShade } from "./end-shade.js";
 import { ordinal, placeOut } from "./many-view.js";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
@@ -61,6 +62,7 @@ export const outWord = (lane) =>
 
 export function manyEnd(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
+  const unshade = endShade(root);
   ctx.root.append(root);
   let shown = null;
   // a way out asked for while the rest of the race runs on (the end shown early): taken
@@ -144,6 +146,7 @@ export function manyEnd(ctx) {
       card.focus();
     },
     destroy() {
+      unshade();
       root.remove();
     },
   };
