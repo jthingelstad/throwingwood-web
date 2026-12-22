@@ -2364,10 +2364,6 @@ export class Game {
     return Math.floor((this.racePausedAt ?? performance.now()) - this.raceGo);
   }
 
-  // A race against the computer held while the page is away (a call, another app): its
-  // clock stops, the computer waits, and a swing under way is let go. Its times are only
-  // this device's own (a shared pitch's clock is the server's, and it never pauses).
-  // Whether it paused.
   // A race against the computer whose player is done (out, the end shown at once): the
   // computers' lanes run on to the end faster than the clock, RACE_RUSH_MS more of the
   // race each frame, through the engine's cpuPlay once it says only computers are racing
@@ -2382,6 +2378,10 @@ export class Game {
     return true;
   }
 
+  // A race against the computer held while the page is away (a call, another app): its
+  // clock stops, the computer waits, and a swing under way is let go. Its times are only
+  // this device's own (a shared pitch's clock is the server's, and it never pauses).
+  // Whether it paused.
   racePause() {
     if (this.racePausedAt != null) return true;
     const since = this.raceSince?.();
