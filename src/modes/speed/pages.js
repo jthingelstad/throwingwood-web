@@ -8,6 +8,8 @@ import {
   WORDS,
   bestOf,
   clock,
+  finish,
+  finishes,
   keepBest,
   otherOf,
   kubbsOf,
@@ -85,14 +87,16 @@ export function end(ctx) {
         n >= kubbs
           ? "Your king was open"
           : `You had ${n} of ${kubbs} kubbs down`;
-      let big = clock(me.time);
+      // finished times in hundredths; thousandths where yours and theirs read the same
+      const [mine, theirs] = finishes(me.time, them.time);
+      let big = mine;
       let under = null;
       if (me.time == null && me.out) big = "Out";
       else if (me.time == null && how === "time") {
         // the headline says most kubbs down won; the splits say how many
         big = clock(view?.limit ?? 300000, { tenths: false });
       } else if (me.time == null) {
-        big = clock(them.time);
+        big = theirs;
         under = `${nameOf(other)}'s time. ${got}.`;
       }
 
@@ -104,7 +108,7 @@ export function end(ctx) {
         const t = at(lane, i);
         const o = at(mine ? them : me, i);
         const faster = t != null && (o == null || t < o);
-        return h(`td${faster ? ".sp-fast" : ""}`, t != null ? clock(t) : "–");
+        return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, o)[0]);
       };
       const table = h(
         "table.sp-splits",
@@ -164,10 +168,10 @@ export function end(ctx) {
                   "b.sp-new",
                   before == null
                     ? "Your first King Race time"
-                    : `New best, ${clock(before - me.time)} faster`,
+                    : `New best, ${finish(before - me.time)} faster`,
                 )
               : best != null
-                ? `Your best ${clock(best)}`
+                ? `Your best ${finish(best)}`
                 : null,
           ),
           h("div.sp-splits-wrap", table),

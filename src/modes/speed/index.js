@@ -10,7 +10,7 @@ import { makeMoments } from "./moments.js";
 import { end, how } from "./pages.js";
 import { Race } from "./race.js";
 import { makeSpeedway } from "./speedway.js";
-import { WORDS, clock, kubbsOf, progressOf } from "./words.js";
+import { WORDS, finish, kubbsOf, progressOf } from "./words.js";
 
 export const id = "speed";
 export const name = WORDS.name;
@@ -44,7 +44,7 @@ export const moments = (ctx) => makeMoments(ctx, raceNow());
 export function brief(view) {
   const me = view?.lanes?.[view?.lane ?? "A"];
   if (!me) return "";
-  if (me.time != null) return `King down in ${clock(me.time)}`;
+  if (me.time != null) return `King down in ${finish(me.time)}`;
   if (me.out) return "Out";
   const kubbs = kubbsOf(view);
   return `${Math.min(kubbs, progressOf(me, kubbs))} of ${kubbs} down`;

@@ -2,7 +2,7 @@
 // holds the game (each answers at once): in a race nothing stands between one baton and
 // the next, so the next aim opens under the word, never after it.
 import { h } from "../../ui/dom.js";
-import { WORDS, clock } from "./words.js";
+import { WORDS, finish } from "./words.js";
 import { laneName } from "./race.js";
 
 export function makeMoments(ctx, race) {
@@ -49,9 +49,9 @@ export function makeMoments(ctx, race) {
         break;
       case "finish":
         if (mine)
-          call([WORDS.finish, clock(event.t)], { kind: "finish", ms: 1600 });
+          call([WORDS.finish, finish(event.t)], { kind: "finish", ms: 1600 });
         else
-          call(`${who} ${clock(event.t)}`, {
+          call(`${who} ${finish(event.t)}`, {
             big: false,
             kind: "them",
             ms: 1800,

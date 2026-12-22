@@ -2,17 +2,41 @@
 // and the best time this browser has seen. The race itself is the engine's
 // (modes/speed/); nothing here decides it.
 
-// A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Tenths, cut, never rounded
-// up (a clock that shows 42.3 has not reached 42.4).
-export function clock(ms, { tenths = true } = {}) {
+// A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Cut, never rounded up (a
+// clock that shows 42.3 has not reached 42.4). `digits` after the point: 1 for the
+// running clock, 2 for a finished time (FINISH), 3 to part two that read the same.
+export function clock(ms, { tenths = true, digits = tenths ? 1 : 0 } = {}) {
   if (ms == null || !Number.isFinite(ms)) return "–";
   const neg = ms < 0;
-  const t = Math.floor(Math.abs(ms) / 100);
-  const m = Math.floor(t / 600);
-  const s = Math.floor(t / 10) % 60;
-  const d = t % 10;
+  const whole = Math.floor(Math.abs(ms));
+  const s0 = Math.floor(whole / 1000);
+  const m = Math.floor(s0 / 60);
+  const s = s0 % 60;
+  const frac = String(whole % 1000)
+    .padStart(3, "0")
+    .slice(0, digits);
   const sec = m ? String(s).padStart(2, "0") : String(s);
-  return `${neg ? "-" : ""}${m ? `${m}:` : ""}${sec}${tenths ? `.${d}` : ""}`;
+  return `${neg ? "-" : ""}${m ? `${m}:` : ""}${sec}${digits ? `.${frac}` : ""}`;
+}
+
+// A finished time's digits: hundredths (decided 2026-12-21).
+export const FINISH = 2;
+
+// A finished time, ms: 21.60.
+export const finish = (ms) => clock(ms, { digits: FINISH });
+
+// Two finished times written side by side: hundredths, or thousandths for both when
+// they would read the same in hundredths. Only the shown numbers; the engine's own
+// times decide who won.
+export function finishes(a, b) {
+  const same =
+    a != null &&
+    b != null &&
+    Number.isFinite(a) &&
+    Number.isFinite(b) &&
+    finish(a) === finish(b);
+  const digits = same ? FINISH + 1 : FINISH;
+  return [clock(a, { digits }), clock(b, { digits })];
 }
 
 // A gap, ms, as a short number: 1.4, 12.0.
