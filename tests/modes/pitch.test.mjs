@@ -143,7 +143,12 @@ test("a game the mode's new rules cannot play: the host starts a new one here, t
   assert.deepEqual(host.said.slice(1), ["closed", "rematch"]);
 
   const guest = changedPitch({ host: false });
+  // the link was still on the screen: it goes, as when a game begins
+  let shut = 0;
+  guest.p.shareSheet = { close: () => shut++ };
   guest.p.showOutOfStep();
+  assert.equal(shut, 1);
+  assert.equal(guest.p.shareSheet, null);
   const [g] = guest.said;
   assert.match(g.text, /Ada Birch can start a new one here/);
   assert.deepEqual(

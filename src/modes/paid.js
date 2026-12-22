@@ -12,7 +12,12 @@ export const PAID_WORDS = {
   later: "Not counted yet. Any chips it pays go on your account.",
   unsent: "Not sent yet. It goes by itself the next time you are here online.",
   refused: "This game could not be counted.",
+  // a game the mode's rules changed under: the api settles it with `old: true`, no chips
+  old: "The rules changed after this game began, so it pays no chips.",
 };
+
+// paidFor's answer for such a game (its row says `old: true`)
+export const OLD = "old";
 
 // s, from the end showing: when to ask
 export const PAID_ASKS = [4, 10, 20, 40, 75, 120];
@@ -23,8 +28,9 @@ const FINAL = ["variant", "bad-message", "too-big", "bad-variant"];
 
 const wait = (s) => new Promise((done) => setTimeout(done, s * 1000));
 
-// What game `n` of pitch `code` (or the game whose row `is(row)`) paid, a number, or null
-// when no answer came while `live()` held. api: src/net/finding.js findingApi.
+// What game `n` of pitch `code` (or the game whose row `is(row)`) paid, a number, OLD for
+// a game begun under rules the mode has changed since, or null when no answer came while
+// `live()` held. api: src/net/finding.js findingApi.
 export async function paidFor(
   api,
   { variant, code, n, is = (g) => g.n === n && g.pitch?.code === code },
@@ -39,6 +45,7 @@ export async function paidFor(
     const seek = async (opts) =>
       (await api.modeGames(variant, opts).catch(() => [])).find(is);
     const mine = (await seek({ pages: 1 })) ?? (await seek());
+    if (mine?.old === true) return OLD;
     if (Number.isFinite(mine?.chips)) return mine.chips;
   }
   return null;
@@ -46,6 +53,10 @@ export async function paidFor(
 
 const line = (hidden) =>
   h("div.end-chips", { "data-test": "end-chips", role: "status", hidden });
+const sayOld = (el) => {
+  el.replaceChildren(h("span.end-chips-note", PAID_WORDS.old));
+  el.hidden = false;
+};
 const showPaid = (el, n) => {
   el.replaceChildren(
     h("img.end-chip-art", { src: CHIP_ART, alt: "", width: 40, height: 40 }),
@@ -54,12 +65,15 @@ const showPaid = (el, n) => {
   el.hidden = false;
 };
 
-// The line of a pitch's game, hidden until the game is known to have paid.
+// The line of a pitch's game, hidden until the game is known to have paid (or that the
+// rules changed under it).
 export function paidLine(api, game, opts = {}) {
   const el = line(true);
   const live = () => el.isConnected;
   paidFor(api, game, { live, ...opts }).then((n) => {
-    if (n > 0 && live()) showPaid(el, n);
+    if (!live()) return;
+    if (n === OLD) sayOld(el);
+    else if (n > 0) showPaid(el, n);
   });
   return el;
 }
@@ -82,7 +96,8 @@ export function sentLine(api, variant, kept, opts = {}) {
           { live, asks: SENT_ASKS, ...opts },
         )
       : null;
-    if (n > 0) showPaid(el, n);
+    if (n === OLD) sayOld(el);
+    else if (n > 0) showPaid(el, n);
     else say(n === 0 ? PAID_WORDS.none : PAID_WORDS.later);
   });
   return el;
