@@ -16,6 +16,7 @@ import { h } from "../../ui/dom.js";
 import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
 import { laneName } from "./race.js";
+import { countdown } from "./countdown.js";
 import { pausedCard } from "./paused.js";
 import {
   Callouts,
@@ -32,7 +33,6 @@ import {
   nextLanding,
   ordinal,
   placeNow,
-  placeOut,
   pressureWords,
   tagOf,
   waitingFrom,
@@ -191,11 +191,9 @@ export function makeManyHud(ctx, race) {
   };
 
   // the count to GO, as King Race has it
-  const lights = h("div.sp-lights", { hidden: true });
-  const go = h("b.sp-go.sp-word");
-  lights.append(go);
+  const lights = countdown(ctx);
 
-  root.append(top, lights);
+  root.append(top, lights.el);
   // held while the page is away, as King Race is (paused.js)
   const pause = pausedCard(ctx, root);
   ctx.root.append(root);
@@ -237,15 +235,12 @@ export function makeManyHud(ctx, race) {
   addEventListener("resize", clear);
 
   let raf = 0;
-  let lit = -1;
-  let goneAt = null;
   let shown = null; // the view the page shows (race.seen)
   let was = null; // the view before, for what happened since
   const calls = new Callouts();
   let calling = null;
   let order = ""; // the tiles as they stand
   let orderedAt = -1e9;
-  let outAt = null; // { place, of } when your lane went out
 
   const nameOf = (L) => manyName(ctx, race.view, L, race.side);
 
@@ -295,7 +290,6 @@ export function makeManyHud(ctx, race) {
     call(now);
     sortTiles(now);
     const t = race.race();
-    const counting = v.phase === "ready" || v.phase === "countdown" || t < 0;
     time.textContent = clock(Math.max(0, t));
     const pw = pressureWords(v.many, t);
     press.textContent = pw.now;
@@ -338,29 +332,7 @@ export function makeManyHud(ctx, race) {
         d === "2" ? "Last crack coming" : d === "1" ? "One crack left" : "";
       warn.hidden = d === "0";
     }
-    // the lights
-    if (counting || (goneAt != null && performance.now() - goneAt < 900)) {
-      lights.hidden = false;
-      const C = v.countdown ?? 3000;
-      const n =
-        v.phase === "ready"
-          ? 0
-          : t >= 0
-            ? 4
-            : Math.min(3, Math.max(1, Math.floor(((t + C) / C) * 3) + 1));
-      if (n !== lit) {
-        lit = n;
-        go.textContent =
-          n === 4 ? WORDS.go : n === 0 ? WORDS.ready : String(4 - n);
-        go.className = `sp-go sp-word${n === 4 ? " sp-hot" : n > 0 ? " sp-num" : ""}`;
-        if (n === 4) {
-          goneAt ??= performance.now();
-          ctx.sound?.chord?.();
-        } else if (n > 0) ctx.sound?.zap?.(0.5);
-      }
-    } else lights.hidden = true;
-    if (counting) goneAt = null;
-    else goneAt ??= performance.now() - 900;
+    lights.tick(v, t);
   }
 
   function update(view) {
@@ -402,7 +374,6 @@ export function makeManyHud(ctx, race) {
     }
     if (was !== view) calls.push(callouts(was, view, me), performance.now());
     was = view;
-    if (mine?.out && !outAt) outAt = { place: placeOut(view), of: all };
     root.dataset.phase = view.phase;
     root.setAttribute("aria-label", `Speed Kubb, ${view.many?.name ?? ""}`);
   }

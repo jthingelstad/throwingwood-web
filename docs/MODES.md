@@ -20,27 +20,29 @@ link to it says it is not on the site yet. Local builds open it.
 
 `src/modes/<id>/index.js` has one default export. All but `id` and `name` are optional.
 
-| Field        | What it is                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`, `name` | the `variant` value, and the name players see                                                                                         |
-| `art`        | the picture on the home screen: the address of a transparent `.svg`, `.png` or `.webp` (`import art from "./art.svg"`)                |
-| `line`       | the few words under the name on the home screen                                                                                       |
-| `about`      | one sentence for the picker of all modes                                                                                              |
-| `home`       | the home screen's card and what is behind it: `{ scenery, place, line, go, hello, level, levels }`, below                             |
-| `brief`      | `brief(view, need)`: a game in a few words for the list of games ("Bottom of the 4th, 3 to 3")                                        |
-| `match`      | newMatch options the mode sets on every new game (`{ raising: "auto" }`)                                                              |
-| `css`        | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                                   |
-| `togo`       | `{ line, again, won(name) }`: the words of the throw to go, where winning it is not going first                                       |
-| `changed`    | `{ title, text }`: what a kept game hears when the mode's rules (`rev`), or its own game's (the engine's code `rules`), moved on      |
-| `strip`      | `false` hides Kubb's score plate, for a mode with a score of its own                                                                  |
-| `turns`      | `false` hides the words that say whose turn it is, for a race                                                                         |
-| `scenes`     | the mode's scenes by id, the first the default (`{ ballpark }`): each `({ reduced })` gives a look, a scene's object (docs/SCENES.md) |
-| `hud`        | `hud(ctx)` gives `{ update(view, need), destroy? }`: the parts always on screen                                                       |
-| `moments`    | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                  |
-| `end`        | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen                                                                     |
-| `how`        | `how(ctx)` gives `{ destroy? }`: the rules, one screen. `ctx.close()` puts it away                                                    |
-| `pace`       | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.js `racePace`)          |
-| `fixtures`   | `() => import("./fixtures.js")`, for the development page                                                                             |
+| Field         | What it is                                                                                                                            |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `name`  | the `variant` value, and the name players see                                                                                         |
+| `art`         | the picture on the home screen: the address of a transparent `.svg`, `.png` or `.webp` (`import art from "./art.svg"`)                |
+| `line`        | the few words under the name on the home screen                                                                                       |
+| `about`       | one sentence for the picker of all modes                                                                                              |
+| `home`        | the home screen's card and what is behind it: `{ scenery, place, line, go, hello, level, levels }`, below                             |
+| `brief`       | `brief(view, need)`: a game in a few words for the list of games ("Bottom of the 4th, 3 to 3")                                        |
+| `rivals`      | `rivals(view)`: how many computers a game at Home is against, where it is not one (Games: "You vs 7 Beginner Bots")                   |
+| `gameOptions` | `gameOptions(game, { engine, name, level })`: what a game of the mode's other than its first is set up with (its players)             |
+| `match`       | newMatch options the mode sets on every new game (`{ raising: "auto" }`)                                                              |
+| `css`         | the mode's stylesheet as text (`import css from "./style.css"`), in the page while the mode is open                                   |
+| `togo`        | `{ line, again, won(name) }`: the words of the throw to go, where winning it is not going first                                       |
+| `changed`     | `{ title, text }`: what a kept game hears when the mode's rules (`rev`), or its own game's (the engine's code `rules`), moved on      |
+| `strip`       | `false` hides Kubb's score plate, for a mode with a score of its own                                                                  |
+| `turns`       | `false` hides the words that say whose turn it is, for a race                                                                         |
+| `scenes`      | the mode's scenes by id, the first the default (`{ ballpark }`): each `({ reduced })` gives a look, a scene's object (docs/SCENES.md) |
+| `hud`         | `hud(ctx)` gives `{ update(view, need), destroy? }`: the parts always on screen                                                       |
+| `moments`     | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                  |
+| `end`         | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen                                                                     |
+| `how`         | `how(ctx)` gives `{ destroy? }`: the rules, one screen. `ctx.close()` puts it away                                                    |
+| `pace`        | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.js `racePace`)          |
+| `fixtures`    | `() => import("./fixtures.js")`, for the development page                                                                             |
 
 `view` is the engine's `need().variant`; `need` the whole need.
 

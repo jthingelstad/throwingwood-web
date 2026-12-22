@@ -349,17 +349,6 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .sp-gap,
-  .sp-big,
-  .sp-small,
-  .sp-pip.pop,
-  .sp-go.sp-hot,
-  .sp-go.sp-num,
-  .sp-king.open .cr {
-    animation: none;
-  }
-}
 
 /* the end: your time first, the splits, REMATCH under the thumb */
 .sp-end {
@@ -632,7 +621,9 @@
     right: 0;
     transform: none;
     display: grid;
-    grid-template-columns: 1fr 60px 1fr;
+    grid-template-columns:
+      calc(var(--sp-menu-l, calc(50% - 30px)) - 8px)
+      var(--sp-menu-w, 60px) minmax(0, 1fr);
     grid-template-rows: auto auto;
     column-gap: 8px;
     align-items: center;
@@ -979,17 +970,6 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .many .many-hit,
-  .many-slot[data-kubb="coming"],
-  .many[data-danger="2"] .many-warn,
-  .many-t[data-at-me="1"] {
-    animation: none;
-  }
-  .many-t[data-at-me="1"] {
-    background: var(--many-bad);
-  }
-}
 /* yours */
 .many-plate {
   --c: var(--sp-me);
@@ -1308,4 +1288,26 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--sp-paper);
+}
+
+/* reduced motion, for the whole file: last, so nothing above has the final word */
+@media (prefers-reduced-motion: reduce) {
+  .sp-gap,
+  .sp-big,
+  .sp-small,
+  .sp-pip.pop,
+  .sp-go.sp-hot,
+  .sp-go.sp-num,
+  .sp-king.open .cr {
+    animation: none;
+  }
+  .many .many-hit,
+  .many-slot[data-kubb="coming"],
+  .many[data-danger="2"] .many-warn,
+  .many-t[data-at-me="1"] {
+    animation: none;
+  }
+  .many-t[data-at-me="1"] {
+    background: var(--many-bad);
+  }
 }

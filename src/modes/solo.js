@@ -167,21 +167,6 @@ export function gamesOf(engine, mod) {
   return out.length > 1 ? out : [];
 }
 
-// The second game's lanes: you, then seven computers at the level picked (Speed's lanes,
-// modes/speed/mode.lua options). Their names are the engine's bot names, numbered.
-export const MANY_LANES = 8;
-export function manyPlayers(engine, { name, level }) {
-  const out = [{ name }];
-  // the engine's names only (to seven a level, engine 4.0.8): the check refuses any other
-  for (let n = 1; n < MANY_LANES; n++)
-    out.push({
-      name: engine.call("names.botName", { level, n }).name,
-      level,
-      cpu: true,
-    });
-  return out;
-}
-
 // The revision of mode `id`'s rules on this engine, or null when it has no such mode.
 export function revOf(engine, id) {
   const list = engine.call("modes", {})?.modes;
@@ -284,6 +269,7 @@ export async function startModeSolo({
       rev,
       level,
       brief: mod.brief?.(need.variant, need) ?? null,
+      rivals: mod.rivals?.(need.variant) ?? null,
       options: picked,
       claim,
     });
@@ -334,7 +320,10 @@ export async function startModeSolo({
       ? null
       : pickedOptions(options, picked ?? modeOptions(mod.id));
     const variantOptions = second
-      ? { game: which, players: manyPlayers(game.engine, { name, level }) }
+      ? {
+          game: which,
+          ...mod.gameOptions?.(which, { engine: game.engine, name, level }),
+        }
       : picked;
     game.newMatch(
       soloMatch({
@@ -381,9 +370,8 @@ export async function startModeSolo({
       game.resumeMatch(save);
       // a rematch plays the game resumed
       if (offered.length)
-        which ??= game.engine.need()?.variant?.many
-          ? offered.find((g) => g.id !== offered[0].id)?.id
-          : offered[0].id;
+        which ??=
+          offered.find((g) => g.id === gameOfSave(save))?.id ?? offered[0].id;
       keep(true);
     } catch (err) {
       picked = null;

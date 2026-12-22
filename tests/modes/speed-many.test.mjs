@@ -20,13 +20,9 @@ import {
   outHead,
   outWord,
 } from "../../src/modes/speed/many-end.js";
+import { manyPlayers } from "../../src/modes/speed/many-players.js";
 import speed from "../../src/modes/speed/index.js";
-import {
-  gameLevelKey,
-  gamesOf,
-  manyPlayers,
-  soloMatch,
-} from "../../src/modes/solo.js";
+import { gameLevelKey, gamesOf, soloMatch } from "../../src/modes/solo.js";
 
 const view = {
   lane: "C",

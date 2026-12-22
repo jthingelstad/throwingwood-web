@@ -174,3 +174,84 @@ browserTest(
     await ctx.close();
   },
 );
+
+for (const [w, h] of [
+  [568, 320],
+  [640, 400],
+  [844, 390],
+])
+  browserTest(
+    `held sideways at ${w}×${h}, the clock and the names are clear of MENU`,
+    async () => {
+      const { ctx, page } = await racing(w, h);
+      const { menu, parts, W } = await page.evaluate(() => {
+        const box = (el) => {
+          const r = el.getBoundingClientRect();
+          return [r.left, r.top, r.right, r.bottom].map(Math.round);
+        };
+        return {
+          W: innerWidth,
+          menu: box(document.querySelector(".menu-btn")),
+          parts: [...document.querySelectorAll(".sp-time, .sp-who, .sp-track")]
+            .filter((el) => el.getClientRects().length)
+            .map(box),
+        };
+      });
+      assert.ok(parts.length >= 5, `${parts.length} parts`);
+      for (const a of parts) {
+        assert.ok(
+          a[0] >= menu[2] - 1 ||
+            a[2] <= menu[0] + 1 ||
+            a[1] >= menu[3] ||
+            a[3] <= menu[1],
+          `${a} over MENU ${menu}`,
+        );
+        assert.ok(a[0] >= 0 && a[2] <= W, `${a} on the screen`);
+      }
+      await ctx.close();
+    },
+  );
+
+browserTest(
+  "the second game: nothing coming pulses with reduced motion, Games says how many it is against, and it goes on as itself",
+  async () => {
+    const { ctx, page } = await racing(390, 844, "many");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const moving = await page.evaluate(() => {
+      const slot = document.createElement("i");
+      slot.className = "many-slot";
+      slot.dataset.kubb = "coming";
+      document.querySelector(".many").append(slot);
+      const name = getComputedStyle(slot).animationName;
+      slot.remove();
+      return name;
+    });
+    assert.equal(moving, "none");
+    await page.waitForFunction(() => localStorage["kubb:mode:speed:game"]);
+    await page.goto(`${site.base}/play/?social=accounts`);
+    await page.evaluate(() => localStorage.setItem("kubb:mode", '"speed"'));
+    await page.reload();
+    await page.locator("[data-tab=games]").click({ timeout: 60000 });
+    const row = page.locator("[data-test=mode-game]").first();
+    assert.equal(
+      await row.locator("b").textContent(),
+      "You vs 7 Beginner Bots",
+    );
+    await row.click();
+    await page.waitForFunction(
+      () => window.__kubb?.game?.racing && window.__kubb.game.need.variant.many,
+      null,
+      { timeout: 60000 },
+    );
+    // and its rematch is the same game
+    await page.evaluate(() => window.__kubb.game.modeHost.actions.again());
+    await page.waitForFunction(
+      () =>
+        window.__kubb.game.trail.actions.length === 0 &&
+        window.__kubb.game.need.variant?.many,
+      null,
+      { timeout: 20000 },
+    );
+    await ctx.close();
+  },
+);

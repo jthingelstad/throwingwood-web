@@ -10,6 +10,7 @@ import { h } from "../../ui/dom.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock, progressOf, standing } from "./words.js";
 import { laneName } from "./race.js";
+import { countdown } from "./countdown.js";
 import { pausedCard } from "./paused.js";
 
 const html = (tag, cls, inner) => {
@@ -84,23 +85,24 @@ export function makeHud(ctx, race) {
   const them = laneRow("them");
   const lanes = h("div.sp-lanes", me.row, them.row);
   const top = h("div.sp-top", time, gap, lanes);
-  // the count to GO: the hall's lights on the far wall count it too (speedway.js)
-  const lights = h("div.sp-lights", {
-    "data-test": "speed-lights",
-    hidden: true,
-  });
-  const go = h("b.sp-go.sp-word");
-  lights.append(go);
-  root.append(top, lights);
+  const lights = countdown(ctx);
+  root.append(top, lights.el);
   // a race against the computer held while the page was away (paused.js)
   const pause = pausedCard(ctx, root);
   ctx.root.append(root);
 
+  // Held sideways the clock and the lanes stand either side of MENU, wherever the page has
+  // put it (style.css)
+  const aroundMenu = () => {
+    const menu = document.querySelector(".menu-btn")?.getBoundingClientRect();
+    if (!menu?.width) return;
+    const { left } = root.getBoundingClientRect();
+    root.style.setProperty("--sp-menu-l", `${Math.round(menu.left - left)}px`);
+    root.style.setProperty("--sp-menu-w", `${Math.round(menu.width)}px`);
+  };
+  addEventListener("resize", aroundMenu);
+
   let raf = 0;
-  let lit = -1;
-  let goneAt = null;
-  let counted = false; // saw the count: GO shows; joined partway, it does not
-  const reduced = () => ctx.reduced?.();
 
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -112,40 +114,9 @@ export function makeHud(ctx, race) {
     const v = race.view;
     if (!v) return;
     const t = race.now();
-    const counting = v.phase === "ready" || v.phase === "countdown" || t < 0;
     time.textContent = clock(Math.max(0, t));
     time.classList.toggle("sp-stopped", race.mine?.time != null);
-    if (counting) {
-      counted = true; // a rematch's count starts the window afresh
-      if (t < 0) goneAt = null;
-    } else if (goneAt == null && v.phase !== "ready")
-      goneAt = performance.now() - (counted ? 0 : 900);
-    // the lights: three come on a second apart, then all go green at GO
-    if (counting || (goneAt != null && performance.now() - goneAt < 900)) {
-      lights.hidden = false;
-      const C = v.countdown ?? 3000;
-      // 3, 2, 1 a second apart (of the countdown's length), then GO
-      const n =
-        v.phase === "ready"
-          ? 0
-          : t >= 0
-            ? 4
-            : Math.min(3, Math.max(1, Math.floor(((t + C) / C) * 3) + 1));
-      if (n !== lit) {
-        lit = n;
-        go.textContent =
-          n === 4 ? WORDS.go : n === 0 ? WORDS.ready : String(4 - n);
-        go.className = `sp-go sp-word${n === 4 ? " sp-hot" : n > 0 ? " sp-num" : ""}`;
-        if (n === 4) {
-          goneAt ??= performance.now();
-          ctx.sound?.chord?.();
-          navigator.vibrate?.(40);
-        } else if (n > 0) ctx.sound?.zap?.(0.5);
-      }
-      lights.classList.toggle("sp-calm", !!reduced());
-    } else {
-      lights.hidden = true;
-    }
+    lights.tick(v, t);
   }
 
   function update(view) {
@@ -168,6 +139,7 @@ export function makeHud(ctx, race) {
     root.dataset.phase = view.phase;
     // the race's words for a screen reader: the clock is too fast to read out
     root.setAttribute("aria-label", `Speed Kubb, ${WORDS.game}`);
+    aroundMenu();
     if (!raf) frame();
   }
 
@@ -176,6 +148,7 @@ export function makeHud(ctx, race) {
     tick,
     destroy() {
       pause.destroy();
+      removeEventListener("resize", aroundMenu);
       cancelAnimationFrame(raf);
       root.remove();
     },

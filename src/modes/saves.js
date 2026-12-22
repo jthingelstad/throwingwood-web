@@ -11,7 +11,7 @@ const openKey = (id) => `mode:${id}:game`;
 const doneKey = (id) => `mode:${id}:done`;
 
 // Keep the game being played in mode `id`, with its few words (the module's `brief`), the
-// computer's level and the options picked for it (options.js). A finished one keeps the slot until its end has been shown
+// computer's level, how many computers (the module's `rivals`, where it is not one) and the options picked for it (options.js). A finished one keeps the slot until its end has been shown
 // (finishModeGame), so a page closed during the last throw still ends and sends it.
 // Another game in the slot is another tab's, begun or gone on with since: it is written
 // over only by a `claim` (this tab begins its game, or goes on with it).
@@ -22,6 +22,7 @@ export function keepModeGame(
   {
     rev = null,
     brief = null,
+    rivals = null,
     level = null,
     options = null,
     claim = false,
@@ -32,7 +33,16 @@ export function keepModeGame(
   keepPosition(game.trail, game.engine); // for the api's check of it (src/net/positions.js)
   const s = saveOf(game, engine);
   if (!s) return false;
-  const save = { ...s, variant: id, rev, brief, level, options, at: now };
+  const save = {
+    ...s,
+    variant: id,
+    rev,
+    brief,
+    rivals,
+    level,
+    options,
+    at: now,
+  };
   const cur = store.get(openKey(id), null);
   if (!claim && cur?.id && cur.id !== save.id) {
     if (save.over) addFinished(id, save, store);
@@ -66,11 +76,18 @@ export function modeOfRecord(message) {
 export const wholeRecord = (message) =>
   !["history", "late-actions"].some((x) => message?.g?.dropped?.includes(x));
 
-function addFinished(id, { id: gameId, at, brief, level, options }, store) {
+function addFinished(
+  id,
+  { id: gameId, at, brief, rivals, level, options },
+  store,
+) {
   const done = finishedModeGames(id, store).filter((g) => g.id !== gameId);
   store.set(
     doneKey(id),
-    [{ id: gameId, at, brief, level, options }, ...done].slice(0, FINISHED),
+    [{ id: gameId, at, brief, rivals, level, options }, ...done].slice(
+      0,
+      FINISHED,
+    ),
   );
 }
 
