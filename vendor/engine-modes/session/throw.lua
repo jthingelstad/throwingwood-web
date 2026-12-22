@@ -1665,19 +1665,11 @@ function throw.itemsOf(pieces, debris, surface, G, side)
 	return throw.items { items = itemsFrom(pieces, debris, surface, throw.onPitchOf(G)) }
 end
 
--- Fire launch L (how: "baton", "drill" or "lob") from where the player
--- stands, run the world to rest and return the recording (scenes/throw.lua
--- fire, then flightUpdate's playback run to the end and landed). s.last
--- keeps what the playback camera needs.
-function throw.fire(s, L, how, info)
-	info = info or {}
-	local t = throw.tune
-	local wt = wtune().throw
-	local aimCamNow
-	-- the follow camera starts from the aim camera as it is in first person
-	s.camMix, s.planHeld, s.shF = 0, false, nil
-	aimCamera(s)
-	aimCamNow = copyCam(s.aimCam)
+-- The world launch L sets going from s, not yet run: its pieces, its baton (or kubb), what
+-- listens to it and its playback. For a match's throw (s.projectileId) s is only read, but for
+-- thisDrill.
+local function setOut(s, L, how)
+	local t, wt = throw.tune, wtune().throw
 	local fl = flight.new(s.law)
 	local kubb = how ~= "baton"
 	local drilling = how == "drill"
@@ -1783,6 +1775,35 @@ function throw.fire(s, L, how, info)
 		end
 	end
 	local pb = playback.new(w, wt.frameDt)
+	return { pb = pb, w = w, fl = fl, b = b, id = id, kubb = kubb, drilling = drilling, tumble = tumble, tilt = tilt,
+		contacts = contacts, impacts = impacts, seen = function() return batonLanding, arrival end }
+end
+
+-- (4.0.12) A match's throw worked out before it is made (docs/SESSION.md "Throws worked out
+-- ahead"): the world of launch L from where the player will stand, for slice.rest to run and
+-- throw.fire to take as info.ahead. Nothing of s changes. stand = { x, y, tx, ty }.
+function throw.ahead(s, L, how, stand)
+	assert(s.projectileId, "ahead: a match's throw only")
+	return setOut(setmetatable({ playerX = stand.x, playerY = stand.y, markerX = stand.tx, markerY = stand.ty },
+		{ __index = s }), L, how)
+end
+
+-- Fire launch L (how: "baton", "drill" or "lob") from where the player
+-- stands, run the world to rest and return the recording (scenes/throw.lua
+-- fire, then flightUpdate's playback run to the end and landed). s.last
+-- keeps what the playback camera needs.
+function throw.fire(s, L, how, info)
+	info = info or {}
+	local t = throw.tune
+	local aimCamNow
+	-- the follow camera starts from the aim camera as it is in first person
+	s.camMix, s.planHeld, s.shF = 0, false, nil
+	aimCamera(s)
+	aimCamNow = copyCam(s.aimCam)
+	local A = info.ahead or setOut(s, L, how)
+	local pb, w, fl, b, kubb, drilling = A.pb, A.w, A.fl, A.b, A.kubb, A.drilling
+	local tumble, tilt, contacts, impacts = A.tumble, A.tilt, A.contacts, A.impacts
+	s.thisDrill = drilling
 	-- (1.7.0) in a sliced job (session/slice, docs/SESSION.md "Sliced throws") the world goes
 	-- to rest a slice at a time, and showAt plays what is computed so far (s.flight); the
 	-- same steps in the same order either way, so nothing below can tell the difference
@@ -1794,6 +1815,7 @@ function throw.fire(s, L, how, info)
 	s.flight = nil
 	w.onContact = nil
 	w.onGround = nil
+	local batonLanding, arrival = A.seen()
 	if impacts then
 		for _, e in ipairs(impacts) do
 			e.strength = min(1, e.impulse / 2)

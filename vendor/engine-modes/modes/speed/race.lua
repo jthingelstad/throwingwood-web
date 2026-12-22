@@ -397,6 +397,8 @@ end
 -- The client's clock: ms since GO (negative in the countdown). Never in the snapshot.
 function Race:setClock(now)
 	self.clock = type(now) == "number" and floor(now) or nil
+	local host = tw.web.slice.hostClock()
+	self._clockAt = host and host() or nil -- (workAhead reads how long ago)
 	return self.clock
 end
 
@@ -622,6 +624,13 @@ function Race:_throw(L, a)
 	return { ok = true, recording = r.recording, events = ev }
 end
 
+-- Lane L is about to change: what is kept of a computer's lane (its next action, its text in the
+-- snapshot) is made again.
+function Race:_touched(L)
+	if self._cpu then self._cpu[L] = nil end
+	if self._text then self._text[L] = nil end
+end
+
 -- Every pending cross event for lane L at or before t, in order.
 function Race:_deliver(L, t)
 	local rs = self.race
@@ -637,7 +646,7 @@ function Race:_deliver(L, t)
 	for _, e in ipairs(due) do self.game.deliver(self, self.lanes[L], e) end
 	-- the event changed the lane's match: its throw is set up again from the state alone (as
 	-- a restore does), never from the aim the lane's session happens to hold
-	self._cpu = nil
+	self:_touched(L)
 	self.lanes[L] = session.restore(self.lanes[L]:snapshot(), nil, nil)
 	self.lanes[L]:setControl({ sides = L == self.mine and { "A" } or {}, cpu = self.control.cpu and self:laneCpu(L) })
 	if L == self.mine then self.ts = self.lanes[L].ts end
@@ -647,7 +656,7 @@ end
 -- client's control as the old one was, and still showing the throw the old one just made
 -- (its playback and recording are a client's, never saved).
 function Race:_setLane(L, s)
-	self._cpu = nil
+	self:_touched(L)
 	local old = self.lanes[L]
 	if old and old ~= s then
 		s.ts.last = old.ts.last
@@ -671,7 +680,7 @@ function Race:_rebuildAll()
 	end)
 	rs.hist.acts = {}
 	rs.pending = {}
-	self._cpu = nil
+	self._cpu, self._text = nil, nil
 	for _, L in ipairs(rs.lanes) do
 		self.lanes[L] = session.restore(json.encode(rs.hist.base[L]), nil, nil)
 		rs.rec[L] = newRec(self.game)
@@ -689,6 +698,7 @@ end
 function Race:_laneAct(a, replaying)
 	local L, t = a.lane, int(a.t)
 	local rs = self.race
+	self:_touched(L)
 	if rs.pending then self:_deliver(L, t) end
 	local res
 	if a.type == "throw" then
@@ -774,6 +784,15 @@ end
 -- result known, then its time to aim and swing, drawn from the seed), or a mark at the
 -- decided time when its next throw comes after it. nil when the lane is done.
 function Race:cpuNext(L)
+	local a = self:_cpuKept(L)
+	a = a and copy(a)
+	-- (4.0.8) the race fields a throw carries, from what this client knows now
+	if a and a.type == "throw" and self.game.stamp then self.game.stamp(self, L, a) end
+	return a
+end
+
+-- The same without the race's fields: the kept table itself, only read.
+function Race:_cpuKept(L)
 	self._cpu = self._cpu or {}
 	local c = self._cpu[L]
 	local rec0 = self.race.rec[L]
@@ -785,9 +804,6 @@ function Race:cpuNext(L)
 		a = self:_cpuNext(L)
 		self._cpu[L] = { batons = rec0.batons, clock = rec0.clock, decided = rs.decided, phase = rs.phase, a = a }
 	end
-	a = a and copy(a)
-	-- (4.0.8) the race fields a throw carries, from what this client knows now
-	if a and a.type == "throw" and self.game.stamp then self.game.stamp(self, L, a) end
 	return a
 end
 
@@ -863,6 +879,90 @@ end
 
 -- ---------- frames ----------
 
+-- (4.0.12) The computer's throws in slices (docs/SESSION.md "Throws worked out ahead"). A
+-- computer's next throw is fixed by the seed and its lane as soon as its last is recorded, seconds
+-- before it is due, so its world is run then, a slice a frame, and the frame it is due only
+-- records it. A client that slices its own throw (`frame { slice }`) gets this for the computer's.
+race.AHEAD = {
+	budgetMs = 4,    -- ms a frame when the client's `slice` names none
+	most = 10,       -- the most of those a frame when throws are due before they would be done
+	late = 16,       -- the same once one is past its time
+	hold = 1000,     -- ms past its time a throw may wait for its world, then it is run to the end
+	share = 0.25,    -- of the time between frames, at least, while there is work
+	guess = 40,      -- ms a throw's world takes, until some have been timed
+	margin = 1.5,    -- of what they have taken on average
+}
+
+-- The computer's lane due first by `now`, and its action (not to be changed).
+function Race:_cpuDue(now)
+	local best, lane
+	for _, L in ipairs(self.race.lanes) do
+		if self:laneCpu(L) then
+			local a = self:_cpuKept(L)
+			if a and a.t <= now and (not best or a.t < best.t) then best, lane = a, L end
+		end
+	end
+	return lane, best
+end
+
+-- Is lane L's throw `a` worked out?
+function Race:_aheadDone(L, a)
+	local s = self.lanes[L]
+	local A = s.ahead
+	return A ~= nil and A.job.done and s:aheadIs(A, a)
+end
+
+-- Work on the computer's coming throws, the first due first, within b (a `slice`: { budgetMs } |
+-- { steps }). behind: this client's own throw is in flight and has had its slice, so only what the
+-- computer's throws need to be done by their time is spent. spent: ms this frame has gone on
+-- recording one already (a client draws and saves what changed after it), so only what is needed too.
+function Race:workAhead(b, behind, spent)
+	if not (self.clock and self.control.cpu) or self.race.phase == "over" then return end
+	local T, slice = race.AHEAD, tw.web.slice
+	local list = {}
+	for _, L in ipairs(self.race.lanes) do
+		if self:laneCpu(L) then
+			local a = self:_cpuKept(L)
+			if a and a.type == "throw" and not self:_aheadDone(L, a) then list[#list + 1] = { L = L, a = a } end
+		end
+	end
+	local host = slice.hostClock()
+	local at = host and host()
+	-- the time from one call to the next, for how much of the work each must do
+	local gap = at and self._aheadAt and min(250, max(0, at - self._aheadAt)) or 16
+	self._aheadAt = at
+	if #list == 0 then return end
+	table.sort(list, function(x, y) if x.a.t ~= y.a.t then return x.a.t < y.a.t end return x.L < y.L end)
+	b = type(b) == "table" and b or {}
+	local steps = type(b.steps) == "number" and b.steps or (not host and slice.tune.steps) or nil
+	local budget
+	if not steps then
+		local base = type(b.budgetMs) == "number" and b.budgetMs or T.budgetMs
+		local cost = (self._aheadCost or T.guess) * T.margin
+		local now = self.clock + (self._clockAt and at - self._clockAt or 0)
+		local sum, need = 0, 0
+		for _, x in ipairs(list) do
+			local A = self.lanes[x.L].ahead
+			sum = sum + max(cost / 4, cost - (A and A.job.totalMs or 0))
+			need = max(need, sum * gap / max(gap, x.a.t - now))
+		end
+		-- a quarter of a slow device's longer frame too, so that it is seldom behind
+		budget = min(base * (list[1].a.t <= now and T.late or T.most), (behind or spent) and need or max(base, gap * T.share, need)) - (spent or 0)
+	end
+	for _, x in ipairs(list) do
+		if steps and steps <= 0 or budget and budget <= 0 then return end
+		local s = self.lanes[x.L]
+		local A = s.ahead
+		if not A or not s:aheadIs(A, x.a) then A = s:throwAhead(x.a) end
+		local before = A.job.steps
+		slice.resume(A.job, steps and { steps = steps } or { budgetMs = budget })
+		if steps then steps = steps - (A.job.steps - before) else budget = budget - (host() - at); at = host() end
+		if A.job.done and host then
+			self._aheadCost = self._aheadCost and self._aheadCost * 0.8 + A.job.totalMs * 0.2 or A.job.totalMs
+		end
+	end
+end
+
 -- One frame. inp = the lane session's frame input and `now` (ms since GO). The person's
 -- lane aims and throws (its release once its last result is known, after GO), the
 -- computer's lanes throw when they are ready (the host), and marks and the close go when
@@ -871,32 +971,39 @@ end
 -- (4.0.6) `hashes[i]` is the race's hash just after actions[i] (the api's `hash` then), so
 -- each action carries its own when a frame makes several; false for a sliced throw, whose
 -- hash is the `later` result's `hash`.
+-- (4.0.12) With `slice` the computer's throws are worked out ahead (workAhead), a frame records at
+-- most one of them, and one whose world is not done waits: neither longer than race.AHEAD.hold. They go in
+-- their own order whatever the slices, and before this lane's throw, a mark or the close.
 function Race:frame(inp)
 	inp = inp or {}
 	if inp.now ~= nil then self:setClock(inp.now) end
 	local now = self.clock
 	local out = { actions = {}, hashes = {} }
+	local host = tw.web.slice.hostClock()
+	local began = host and host()
 	local function sent(a)
 		local r = self:apply(a)
 		assert(r.ok, "frame: the race refused its own action: " .. tostring(r.why))
 		out.actions[#out.actions + 1] = a
 		out.hashes[#out.hashes + 1] = self:hash()
 	end
-	if now and self.control.cpu then
-		for _ = 1, 16 do
-			local best
-			for _, L in ipairs(self.race.lanes) do
-				if self:laneCpu(L) then
-					local a = self:cpuNext(L)
-					if a and a.t <= now and (not best or a.t < best.t) then best = a end
-				end
+	-- the computer's actions due by now, in order: `most` of them, or (nil) every one
+	local function computers(most)
+		if not (now and self.control.cpu) then return end
+		for i = 1, 16 do
+			local K, a = self:_cpuDue(now)
+			if not K then break end
+			if most and now - a.t < race.AHEAD.hold
+				and (i > most or (a.type == "throw" and not self:_aheadDone(K, a))) then
+				break
 			end
-			if not best then break end
-			sent(best)
+			sent(self:cpuNext(K))
 		end
 	end
 	local L = self.mine
-	if L and now then
+	computers(inp.slice and 1 or nil)
+	if L and now and self:markDue(L, now) then
+		if inp.slice then computers() end
 		local m = self:markDue(L, now)
 		if m then sent(m) end
 	end
@@ -911,50 +1018,62 @@ function Race:frame(inp)
 			for k, v in pairs(o) do if k ~= "action" and k ~= "need" then out[k] = v end end
 			if o.action then
 				local a = o.action
-				a.lane, a.t = L, max(floor(now), rec.clock, rec.known)
-				if self.race.pending then
-					-- a cross game: the throw goes through apply so its events are delivered first
-					error("frame: a game with cross events throws through apply")
-				end
-				if self.game.stamp then self.game.stamp(self, L, a) end
-				local function finish()
-					local ev = self:_record(L, a.t, before)
-					if self.game.record then
-						for _, e in ipairs(self.game.record(self, L, a.t, before, a)) do ev[#ev + 1] = e end
-					end
-					if self:_decide() then ev[#ev + 1] = { kind = "final", winner = self.race.winner } end
-					self.events = ev
-				end
 				if o.later then
-					-- a sliced throw: the lane runs it in `later`, and the race records it then
-					local later = o.later
-					self.slicing = true
-					out.later = function()
-						local r = later()
-						self.slicing = nil
-						finish()
-						r.need = self:need()
-						r.over = self.race.phase == "over"
-						r.events = self.events
-						r.hash = self:hash()
-						return r
-					end
-				else
-					finish()
+					-- the computer's that were due go first, as they do unsliced
+					computers()
+					-- one of them ended the race: this throw was never made
+					if self.race.phase == "over" then a, out.event, out.later = nil, nil, nil end
 				end
-				out.actions[#out.actions + 1] = a
-				-- (`x and false or y` is always y in Lua: an explicit branch)
-				local h = false
-				if not o.later then h = self:hash() end
-				out.hashes[#out.hashes + 1] = h
+				if a then
+					a.lane, a.t = L, max(floor(now), rec.clock, rec.known)
+					if self.race.pending then
+						-- a cross game: the throw goes through apply so its events are delivered first
+						error("frame: a game with cross events throws through apply")
+					end
+					if self.game.stamp then self.game.stamp(self, L, a) end
+					local function finish()
+						local ev = self:_record(L, a.t, before)
+						if self.game.record then
+							for _, e in ipairs(self.game.record(self, L, a.t, before, a)) do ev[#ev + 1] = e end
+						end
+						if self:_decide() then ev[#ev + 1] = { kind = "final", winner = self.race.winner } end
+						self.events = ev
+					end
+					if o.later then
+						-- a sliced throw: the lane runs it in `later`, and the race records it then
+						local later = o.later
+						self.slicing = true
+						out.later = function()
+							local r = later()
+							self.slicing = nil
+							finish()
+							r.need = self:need()
+							r.over = self.race.phase == "over"
+							r.events = self.events
+							r.hash = self:hash()
+							return r
+						end
+					else
+						finish()
+					end
+					out.actions[#out.actions + 1] = a
+					-- (`x and false or y` is always y in Lua: an explicit branch)
+					local h = false
+					if not o.later then h = self:hash() end
+					out.hashes[#out.hashes + 1] = h
+				end
 			end
 		end
 	end
 	-- (4.0.6) never while a sliced throw is in flight: the close comes on a later frame, after
 	-- the throw is recorded and its hash taken, so each hash is the race a peer will reach
-	if now and self.control.cpu and not self.slicing then
+	if now and self.control.cpu and not self.slicing and not (inp.slice and self:_cpuDue(now)) then
 		local c = self:closeDue(now)
 		if c then sent(c) end
+	end
+	-- this lane's own throw has the frame it is released in to itself
+	if inp.slice and not out.later then
+		self:workAhead(inp.slice, false, #out.actions > 0 and host and host() - began or nil)
 	end
 	out.over = self.race.phase == "over"
 	out.need = self:need()
@@ -1071,7 +1190,27 @@ function Race:snapshotTable()
 		throws = self:totalThrows(), race = self.race, lanes = lanes }
 end
 
-function Race:snapshot() return json.encode(self:snapshotTable()) end
+-- (4.0.12) A computer's lane changes only by its own action, so its text is kept between them: a
+-- hash after one lane's throw writes that lane, not all eight.
+function Race:snapshot()
+	local lanes = {}
+	self._text = self._text or {}
+	for _, L in ipairs(self.race.lanes) do
+		local s = self.lanes[L]
+		if self:laneCpu(L) then
+			local k = self._text[L]
+			if not k or k.s ~= s then
+				k = { s = s, text = json.raw(json.encode(s:snapshotTable())) }
+				self._text[L] = k
+			end
+			lanes[L] = k.text
+		else
+			lanes[L] = s:snapshotTable()
+		end
+	end
+	return json.encode { v = session.snapshotVersion, engine = session.engineTag, opts = self.opts,
+		throws = self:totalThrows(), race = self.race, lanes = lanes }
+end
 function Race:hash() return session.fnv(self:snapshot()) end
 
 -- ---------- trust (session/trust) ----------

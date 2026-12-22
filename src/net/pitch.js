@@ -1798,7 +1798,7 @@ export class Pitch {
     if (!sameControl(c, this.control)) {
       this.control = c;
       this.game.seat = this.seatFor(c);
-      this.game.engine.setControl(this.game.seatControl());
+      this.game.engine.setControl(this.game.seat);
     }
     for (const x of list) {
       if (x.n !== this.local.n) continue;

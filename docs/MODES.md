@@ -96,6 +96,11 @@ that stands and what it paid. A race's is not sent yet. No share. MENU has How i
 Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
 
+In a race against the computer the computers' throws are worked out a slice a frame, ahead
+of their time (engine 4.0.12): every `frame` of a race passes a slice (`Game.raceTick`,
+`aimFrame`), and the computer is never held back for a swing. The rest of the race after its
+player is out runs in slices too (`Game.raceRushOn`).
+
 The engine's computer may act in a mode before it throws, or answer the mode's question:
 an action with no throw, which the Game logs and shows like any other (`variantCpuTick`,
 `aimFrame`).

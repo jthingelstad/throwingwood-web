@@ -122,44 +122,70 @@ test("in a race of lanes a sliced throw is sent at its release, and only kept on
   assert.deepEqual([out.length, g.sent.length], [1, 0], "sent once");
 });
 
-test("the computer waits through this lane's swing and flight, and goes in as it lands", () => {
-  const told = [];
+test("a race's frames are given a slice while its own flight plays; a hidden tab's are whole", () => {
+  const cpu = { type: "throw", lane: "B", t: 850 };
   const g = racing([]);
-  Object.assign(g, {
-    seat: { sides: ["A"], cpu: true },
-    raceHeld: false,
-    timedSwing: null,
-  });
-  g.engine.setControl = (c) => told.push(c.cpu);
-  const step = (phase, swing = false, local = false) => {
-    g.phase = phase;
-    g.timedSwing = swing ? {} : null;
-    g.play = phase === "play" ? { local } : null;
-    g.raceHoldTick();
+  const dones = [];
+  g.engine.frame = (input, done) => {
+    dones.push([input.now != null, typeof done]);
+    return { actions: [cpu], hashes: ["h1"], need };
   };
-  step("aim", true);
-  assert.deepEqual(told, [false], "held from the pull");
-  step("play", false, true);
-  step("play", false, true);
-  assert.deepEqual(told, [false], "and through the flight");
-  // landed, and a swing begun at once: the computer still gets the next frames
-  step("aim", true);
-  assert.deepEqual(told, [false, true]);
-  step("aim", true);
-  step("aim", true);
-  assert.deepEqual(
-    told,
-    [false, true, false],
-    "then held again for the new swing",
-  );
-  // a sliced throw in flight: the hold stands until it completes
-  g.engine.job = {};
-  step("aim");
-  step("wait");
-  assert.equal(told.length, 3);
-  g.engine.job = null;
-  step("wait");
-  assert.deepEqual(told, [false, true, false, true]);
+  g.emit = (a, h) => g.sent.push([a.lane, h]);
+  g.phase = "play";
+  g.play = { local: true };
+  g.raceTick(1 / 60);
+  g.quiet = true;
+  g.raceTick(1 / 60);
+  assert.deepEqual(dones, [
+    [true, "function"],
+    [true, "object"],
+  ]);
+  assert.deepEqual(g.sent, [
+    ["B", "h1"],
+    ["B", "h1"],
+  ]);
+});
+
+test("the rush plays the computers on in slices, each action sent once with its hash", () => {
+  const over = { kind: "over", variant: {} };
+  const g = racing([]);
+  let alone = false;
+  const asked = [];
+  g.emit = (a, h) => g.sent.push([a.t, h]);
+  g.phase = "wait";
+  g.need = { ...need, kind: "wait" };
+  g.raceSeen = () => {};
+  g.raceRushing = true;
+  g.raceGo = performance.now() - 20000;
+  g.engine.need = () => ({ variant: { computersOnly: alone } });
+  g.engine.frame = () => ({ actions: [], hashes: [], need: g.need });
+  let done = null;
+  g.engine.cpuPlay = (o, then) => {
+    asked.push(o.now);
+    done = then;
+    return { inFlight: true };
+  };
+  g.raceTick(1 / 60);
+  assert.equal(asked.length, 0, "a person is still racing");
+  alone = true;
+  g.phase = "play";
+  g.raceTick(1 / 60);
+  assert.equal(asked.length, 0, "this lane's last throw still plays");
+  g.phase = "wait";
+  g.raceTick(1 / 60);
+  assert.ok(asked[0] >= 20999 && asked[0] < 22000, `run on 1 s: ${asked[0]}`);
+  assert.equal(g.raceRushJob, true);
+  assert.deepEqual(g.sent, []);
+  done({ steps: [{ a: { t: 1 }, h: "h1" }], need: g.need });
+  assert.deepEqual([g.raceRushJob, g.raceRushing], [false, true]);
+  g.raceTick(1 / 60);
+  assert.ok(asked[1] >= asked[0] + 1000, "and on from there");
+  done({ steps: [{ a: { t: 2 }, h: "h2" }], need: over });
+  assert.equal(g.raceRushing, false, "over: the clock stands");
+  assert.deepEqual(g.sent, [
+    [1, "h1"],
+    [2, "h2"],
+  ]);
 });
 
 test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has passed", async () => {
@@ -169,6 +195,7 @@ test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has
   g.need = {};
   g.quiet = false;
   g.frozen = true;
+  g.raceSince = () => 5000; // a shared pitch
   g.engine = {
     job: {},
     advance: () => calls.push("advance"),
@@ -194,10 +221,61 @@ test("a race's own sliced throw is finished whole and sent once RACE_SEND_MS has
   g.raceSlicedActs.at = performance.now() - RACE_SEND_MS - 1;
   tick();
   assert.deepEqual(calls, ["advance", "finish"]);
+  // at Home no pitch waits for it: its slices go on
+  g.raceSince = () => null;
+  tick();
+  assert.deepEqual(calls, ["advance", "finish", "advance"]);
   // a job that is not a race's own throw (a rebuild's, Kubb's) keeps its slices
   g.raceSlicedActs = null;
   tick();
-  assert.deepEqual(calls, ["advance", "finish", "advance"]);
+  assert.deepEqual(calls, ["advance", "finish", "advance", "advance"]);
+});
+
+test("a race's own job has half the frame, and its last frame does nothing else", async () => {
+  const { RACE_JOB_MS } = await import("../../src/game/game.js");
+  const g = racing([]);
+  const calls = [];
+  Object.assign(g, {
+    phase: "wait",
+    frozen: false,
+    timeScale: 1,
+    raceSince: () => null,
+    resizeIfNeeded() {},
+    sceneryTick() {},
+    stage: { tick() {} },
+    raceTick: () => calls.push("race"),
+    drawStill() {
+      throw new Error("stop"); // what tick does after the race is beside the point
+    },
+  });
+  const tick = (dt) => assert.throws(() => g.tick(dt, 0), /stop/);
+  g.engine.job = {};
+  g.engine.advance = (ms) => calls.push(ms);
+  g.raceSlicedActs = { at: 0, actions: [], hashes: [] };
+  tick(0.016);
+  tick(1);
+  assert.deepEqual(calls, [8, RACE_JOB_MS]);
+  // the rush, behind the end card, has twice that
+  g.raceSlicedActs = null;
+  g.raceRushJob = true;
+  tick(0.016);
+  assert.equal(calls.pop(), 16);
+  g.raceRushJob = false;
+  g.raceSlicedActs = { at: 0, actions: [], hashes: [] };
+  // its last slice: the computers' actions wait for the next frame
+  g.engine.advance = () => {
+    calls.push("done");
+    g.engine.job = null;
+    g.raceSlicedActs = null;
+  };
+  tick(0.016);
+  tick(0.016);
+  assert.deepEqual(calls.slice(2), ["done", "race"]);
+  // a job that is not the race's (a rebuild's) keeps the engine's slice
+  g.engine.job = {};
+  g.engine.advance = (ms) => calls.push(ms);
+  tick(0.016);
+  assert.equal(calls.at(-1), undefined);
 });
 
 test("a re-fit while a throw waits to be computed keeps no frame without a camera to draw", () => {

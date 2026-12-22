@@ -185,12 +185,17 @@ import {
 import { crumb } from "../net/crumbs.js";
 
 // How long a race's own sliced throw may take to be computed after its release before it
-// is finished whole and sent (Game.tick): its flight hides a hitch better than the release
-// frame, and the pitch stamps a throw against its `t`
+// is finished whole and sent (Game.tick), on a shared pitch that has not had it yet: the
+// pitch stamps a throw against its `t`. At Home nobody waits for it, and it never is.
 export const RACE_SEND_MS = 250;
-// ms of a race run on each frame once its player is done (raceRush): the engine's own
-// slices (docs/CLIENTS.md "4.0.8"), a few computer throws a frame behind the end card
-export const RACE_RUSH_MS = 5000;
+// ms of a race run on at a time once its player is done (raceRush), worked out in slices
+// behind the end card: a throw or two, recorded together in the frame that ends them
+export const RACE_RUSH_MS = 1000;
+// What a race gives its thrower's throw each frame: half the frame, at most this many ms.
+// The engine's usual slice (4 ms) is a quarter of a 60 Hz frame; on a slow phone's long
+// frames it would leave a flight waiting for its throw. The rush has twice as much: only a
+// still pitch and the end card are on the screen.
+export const RACE_JOB_MS = 25;
 
 // The Kid line to draw from an aim view (engine 0.15's `kidY`), or null. It is on the
 // thrower's side of the middle, within 4 m of their line (`lineY`). Engine 0.15.0's wide
@@ -591,12 +596,10 @@ export class Game {
     this.forgetBlind();
     // MENU's Raising row is shown for a match that raises by hand (src/ui/menu.js)
     this.matchRaising = opts?.raising === "auto" ? "auto" : "hand";
-    this.raceHeld = false; // a new match holds nothing of the last one's swing
-    this.raceLandedFor = 0;
     this.raceSlicedActs = null; // (a sliced throw's job went with the session)
-    this.raceAfter = 0;
+    this.raceRushJob = false;
     this.engine.newMatch(opts);
-    this.engine.setControl(this.seatControl());
+    this.engine.setControl(this.seat);
     this.raceStart();
     this.applySideView();
     this.startTrail();
@@ -654,7 +657,7 @@ export class Game {
 
   setSeat(seat) {
     this.seat = seat;
-    if (this.mode === "match") this.engine.setControl(this.seatControl());
+    if (this.mode === "match") this.engine.setControl(this.seat);
     this.enter(this.engine.view());
   }
 
@@ -1203,10 +1206,8 @@ export class Game {
     if (this.racing && this.engine.job && this.raceSlicedActs)
       this.engine.finish();
     this.engine.restoreChecked(snapshotText);
-    this.raceHeld = false; // the aim the adopt opens is a fresh one
-    this.raceLandedFor = 0;
     this.raceSlicedActs = null; // (a sliced throw's job went with the session)
-    this.raceAfter = 0;
+    this.raceRushJob = false;
     this.mode = "match";
     this.nbSeed = null;
     try {
@@ -1218,7 +1219,7 @@ export class Game {
     } catch {
       // the snapshot was checked by the engine; a raising it does not say is by hand
     }
-    this.engine.setControl(this.seatControl());
+    this.engine.setControl(this.seat);
     this.applySideView();
     if (trail) {
       if (
@@ -1712,16 +1713,24 @@ export class Game {
     }
     // a throw in flight (engine 1.7.0's sliced throws): its next slice first, so what is
     // drawn below has the most computed; a hidden tab's quiet step finishes it
+    const raceJob =
+      this.engine.job && (this.raceSlicedActs || this.raceRushJob);
     if (this.engine.job) {
       // a race's own throw goes out by RACE_SEND_MS after its release, whole if its
       // slices have not done it: the pitch takes a throw stamped within 2 s of its `t`
       // (the engine's race.ALLOWANCE), and a slow phone's slices took longer than that
-      // (one sent at its release, sendRace, has all the time it needs)
+      // (one sent at its release, sendRace, has all the time it needs, and so has one
+      // thrown at Home, where no pitch waits for it)
       const late =
         this.raceSlicedActs &&
         !this.raceSlicedActs.sent &&
+        this.raceSince?.() != null &&
         performance.now() - this.raceSlicedActs.at > RACE_SEND_MS;
       if (this.quiet || late) this.engine.finish();
+      else if (raceJob)
+        this.engine.advance(
+          Math.min(RACE_JOB_MS, dt * 500) * (this.raceRushJob ? 2 : 1),
+        );
       else this.engine.advance();
     }
     if (!this.quiet) this.resizeIfNeeded();
@@ -1733,12 +1742,13 @@ export class Game {
     }
     dt = this.frozen ? 0 : dt * this.timeScale;
     if (this.phase !== "play") this.stage.tick(dt);
-    // a race runs on while this device does not aim: the computer's lanes, the marks
-    if (this.racing) this.raceHoldTick();
+    // a race runs on while this device does not aim: the computer's lanes, the marks (not
+    // in a frame that had a job of its own: a throw's end is enough for one)
     if (
       this.racing &&
       this.phase !== "aim" &&
       !this.engine.job &&
+      !raceJob &&
       this.racePausedAt == null
     )
       this.raceTick(dt);
@@ -2346,6 +2356,7 @@ export class Game {
     this.raceGo = null;
     this.racePausedAt = null;
     this.raceRushing = false;
+    this.raceRushJob = false;
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
     const mine = v?.lanes?.[v?.lane];
@@ -2366,7 +2377,7 @@ export class Game {
 
   // A race against the computer whose player is done (out, the end shown at once): the
   // computers' lanes run on to the end faster than the clock, RACE_RUSH_MS more of the
-  // race each frame, through the engine's cpuPlay once it says only computers are racing
+  // race at a time, through the engine's cpuPlay once it says only computers are racing
   // (`computersOnly`, engine 4.0.8): each throw is the one it would have been live, in the
   // same order, so the match comes out the same. A shared pitch's race keeps its clock
   // (false).
@@ -2403,58 +2414,45 @@ export class Game {
   }
 
   // A frame of the race while this device does not aim (its own throw playing, its lane
-  // done, the photo): the computer's lanes throw, a mark or the close goes when due.
+  // done, the photo): the computer's lanes throw, a mark or the close goes when due. Every
+  // frame of a race is given a slice (engine 4.0.12): the computers' throws are worked out
+  // ahead of their time, a little a frame, so none stops the picture, a swing or a flight.
   raceTick(dt) {
-    const rush = this.raceRushing && this.need?.kind !== "over";
-    if (rush) this.raceGo -= RACE_RUSH_MS;
+    if (this.need?.kind === "over") return;
+    if (this.raceRushing && this.raceRushOn()) return;
     const now = this.raceNow();
-    if (now == null || this.need?.kind === "over") return;
-    const out = this.engine.frame({ dt: rush ? 0 : dt, at: this.stamp(), now });
+    if (now == null) return;
+    const out = this.engine.frame(
+      { dt, at: this.stamp(), now },
+      this.sliceable() ? () => {} : null,
+    );
     const acts = out.actions ?? [];
     acts.forEach((a, i) => this.emit(a, out.hashes?.[i] || null));
-    let moved = acts.length > 0;
-    if (rush && out.need?.variant?.computersOnly === true) {
-      const r = this.engine.cpuPlay({ now, at: this.stamp() });
-      for (const st of r?.steps ?? []) this.emit(st.a, st.h || null);
-      moved ||= (r?.steps?.length ?? 0) > 0;
-    }
-    if (moved || this.raceMoved(out.need)) this.raceSeen();
-    // the rush ends with the race: the clock stands where it closed
-    if (rush && this.engine.need()?.kind === "over") this.raceRushing = false;
+    if (acts.length || this.raceMoved(out.need)) this.raceSeen();
   }
 
-  // The computer waits while this lane swings and while its throw flies: a computer's
-  // throw is worked out whole (40 to 100 ms here, several times that on a phone), and a
-  // frame that long is felt in a swing judged on its timing and seen as a baton frozen
-  // in the air. Its throw keeps the time it was due (the action carries it), so the race
-  // comes out the same; it goes in once this lane's flight has landed, while the verdict
-  // stands still. Held from the pull, through the release's own frame (the tap is turned
-  // into the throw on the next aim frame) and the flight, and let go once that has landed
-  // or a swing let down has left the aim for a few frames. The frames just after a flight
-  // lands are the computer's whatever comes next, so a swing begun at once never keeps it
-  // waiting for the whole race.
-  raceHoldTick() {
-    const flight = this.phase === "play" && !!this.play?.local;
-    if (flight) this.raceLandedFor = 2;
-    else if (this.raceLandedFor > 0) this.raceLandedFor--;
-    const swing = flight || (this.phase === "aim" && !!this.timedSwing);
-    if (swing) this.raceAfter = 3;
-    else if (this.phase === "aim" && this.raceAfter > 0) this.raceAfter--;
-    else this.raceAfter = 0;
-    const on =
-      flight || (!(this.raceLandedFor > 0) && (swing || this.raceAfter > 0));
-    // (a sliced throw in flight keeps it held: telling the engine would finish the throw
-    // whole in this frame, the stall the slicing is for)
-    if (on === !!this.raceHeld || !this.seat || this.engine.job) return;
-    this.raceHeld = on;
-    this.engine.setControl(this.seatControl());
-  }
-
-  // The seat as the engine is told it: the computer held while this lane swings.
-  seatControl() {
-    return this.raceHeld && this.seat
-      ? { ...this.seat, cpu: false }
-      : this.seat;
+  // The rush's next stretch of the race, in slices of the frames to come (tick; whole in a
+  // hidden tab). False, and nothing done, while a person is still racing or this
+  // lane's last throw still plays.
+  raceRushOn() {
+    if (this.phase === "play") return false;
+    if (this.engine.need()?.variant?.computersOnly !== true) return false;
+    this.raceGo -= RACE_RUSH_MS;
+    const done = (r) => {
+      this.raceRushJob = false;
+      const steps = r?.steps ?? [];
+      for (const st of steps) this.emit(st.a, st.h || null);
+      if (steps.length) this.raceSeen();
+      // the rush ends with the race: the clock stands where it closed
+      if (r?.need?.kind === "over") this.raceRushing = false;
+    };
+    const r = this.engine.cpuPlay(
+      { now: this.raceNow(), at: this.stamp() },
+      this.sliceable() ? done : null,
+    );
+    if (r?.inFlight && !r.flight?.done) this.raceRushJob = true;
+    else done(r);
+    return true;
   }
 
   // Another lane's action, or the host's: taken whole, never played back here (this
