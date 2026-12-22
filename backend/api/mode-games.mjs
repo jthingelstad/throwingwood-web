@@ -131,9 +131,13 @@ export function createModeGames({ store, tags, now }) {
     for (const [id, on] of sides) {
       const row = await store.get(`acct#${id}`, sk);
       if (!row?.over || row.checked !== undefined) continue;
+      const others = Object.entries(played?.seats ?? {})
+        .filter(([side]) => side !== row.side)
+        .map(([, seat]) => seat);
       if (played)
         await chips.pay(id, row, {
           facts: played.seats[row.side] ?? {},
+          left: others.length > 0 && others.every((s) => s?.resigned === true),
           rev: played.rev,
           engine: played.engine,
           pays: !on.includes("A") || !on.includes("B"),

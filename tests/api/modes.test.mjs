@@ -462,7 +462,7 @@ const checking = () => {
     verifyMatch: async (data, options) => {
       reel.asked.push(options);
       if (reel.out) return reel.out;
-      const lost = { ...reel.facts, result: "lost", runs: 2 };
+      const lost = { ...reel.facts, result: "lost", runs: 2, ...reel.other };
       return {
         ok: true,
         engine: "4.0.1",
@@ -660,6 +660,10 @@ both(
     };
     // an early resignation pays for playing alone
     assert.equal(await paid(1, seats, { how: "resigned" }), B.played);
+    // a race's `how` never says so: the seat of the one who left does
+    reel.other = { resigned: true };
+    assert.equal(await paid(7, seats, { how: "last" }), B.played);
+    reel.other = null;
     assert.equal(await paid(2, { A: [a.id], B: [a.id] }, {}), 0);
     assert.equal(await paid(3, seats, { result: undefined }), 0);
     const { streak } = await chipsOf(s, a, "variant=baseball");

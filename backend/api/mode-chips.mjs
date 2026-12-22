@@ -21,8 +21,9 @@ const LEVELS = ["beginner", "club", "pro"];
 const dayKey = (variant) => `mode-chips#${variant}`;
 
 // A seat's facts as matchChips reads them, or null for a seat nothing is paid for: no win
-// or loss, nor a tie. `actions`: how long the match's log is.
-export function payRecord(facts, actions, rules) {
+// or loss, nor a tie. `actions`: how long the match's log is. `left`: everyone else
+// resigned. A race says so on their seats alone: its `how` is how it was decided.
+export function payRecord(facts, actions, rules, left = false) {
   // nobody lost a dead heat: it pays for playing, and the run of wins stays as it is
   if (facts?.result === "tied")
     return { result: "won", opponent: "person", earlyResign: true };
@@ -37,7 +38,9 @@ export function payRecord(facts, actions, rules) {
         : "person",
     resigned: facts.resigned === true,
     earlyResign:
-      won && facts.how === "resigned" && actions < rules.resign.minActions,
+      won &&
+      (left || facts.how === "resigned") &&
+      actions < rules.resign.minActions,
   };
 }
 
@@ -51,10 +54,11 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
   // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
   // in one write. `row` is the match's on the account, finished and not yet checked.
   // Whether this call wrote it.
-  async function pay(id, row, { facts, rev, engine, pays = true }) {
+  async function pay(id, row, { facts, rev, engine, pays = true, left }) {
     const pk = `acct#${id}`;
     const own = Object.hasOwn(rules, row.variant) ? rules[row.variant] : null;
-    const rec = pays && own ? payRecord(facts, row.actions ?? 0, own) : null;
+    const rec =
+      pays && own ? payRecord(facts, row.actions ?? 0, own, left) : null;
     for (let attempt = 0; attempt < 6; attempt++) {
       const kept = { checked: true, facts, rev, engine };
       const ops = [openGate(id)];

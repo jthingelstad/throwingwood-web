@@ -1293,7 +1293,8 @@ Each mode pays by its own entry in `backend/api/mode-chips.json`: `played`, `win
 its games pay in the player's day, or null for no limit. The arithmetic is Kubb's
 ("Chips"), without its baseline kubbs and beta bonus. A tie (`result` "tied", a dead heat) pays `played` and
 leaves the run as it was. A side that resigned
-earns nothing; a win by a resignation in fewer than `resign.minActions` actions pays
+earns nothing; a win by a resignation (the facts' `how` is "resigned", or every other seat's
+`resigned` is true, as in a race) in fewer than `resign.minActions` actions pays
 `played` alone; an account in seats on both sides is paid nothing. The day's count and the
 run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another's day, nor
 Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and its
