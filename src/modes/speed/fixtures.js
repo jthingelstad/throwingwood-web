@@ -192,6 +192,21 @@ export default {
         events: [{ kind: "final" }],
       },
     },
+    {
+      // the longest name a player may type (24 letters), on a small phone's end page
+      label: "They win, a long name",
+      need: { kind: "over", winner: "B", how: "king" },
+      view: {
+        ...base,
+        phase: "over",
+        at: 31900,
+        lanes: {
+          A: { ...lateB, name: undefined, batons: 24 },
+          B: { ...doneB, name: "Bartholomew Ravenscrofts" },
+        },
+        events: [{ kind: "finish", lane: "B", t: 31900 }, { kind: "final" }],
+      },
+    },
   ],
   act: () => ({ ok: false, why: "a race has no mode actions yet" }),
 };

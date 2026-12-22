@@ -80,3 +80,40 @@ for (const [w, h] of [
       await ctx.close();
     },
   );
+
+// "<the longest name a player may type> wins" (the development page's last step)
+for (const w of [280, 320])
+  test(
+    `a 24-letter winner's name stays on a ${w} px phone`,
+    { skip: !available, timeout: 120000 },
+    async () => {
+      const ctx = await env.browser.newContext({
+        viewport: { width: w, height: 640 },
+        deviceScaleFactor: 2,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await ctx.newPage();
+      await page.goto(`${env.base}/modes-dev/?mode=speed&step=13`);
+      await page.waitForSelector(".sp-end-title", { timeout: 60000 });
+      await page.waitForTimeout(800);
+      const got = await page.evaluate(() => {
+        const el = document.querySelector(".sp-end-title");
+        const rg = document.createRange();
+        rg.selectNodeContents(el);
+        const r = rg.getBoundingClientRect();
+        return {
+          text: el.textContent,
+          left: r.left,
+          right: r.right,
+          W: innerWidth,
+        };
+      });
+      assert.match(got.text, /Bartholomew Ravenscrofts wins/);
+      assert.ok(
+        got.left >= 0 && got.right <= got.W,
+        `${got.text}: ${Math.round(got.left)}..${Math.round(got.right)} on ${got.W}`,
+      );
+      await ctx.close();
+    },
+  );

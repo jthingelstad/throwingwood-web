@@ -377,8 +377,13 @@
   animation: sp-in 0.25s ease-out;
 }
 .sp-end-title {
-  font-size: 46px;
+  font-size: clamp(34px, 12vw, 46px);
   -webkit-text-stroke-width: 8px;
+  /* "<a 24-letter name> wins" takes two lines on a phone, never the screen's edges */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  max-width: 100%;
 }
 .sp-won .sp-end-title {
   color: var(--sp-me);
