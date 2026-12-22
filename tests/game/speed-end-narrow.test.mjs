@@ -117,3 +117,31 @@ for (const w of [280, 320])
       await ctx.close();
     },
   );
+
+// How it plays on a phone held sideways (874×338, an iPhone 18 Pro's Safari): taller than
+// the screen, it scrolls, and Got it can be reached and closes it
+test(
+  "How it plays closes on a phone held sideways",
+  { skip: !available, timeout: 120000 },
+  async () => {
+    const ctx = await env.browser.newContext({
+      viewport: { width: 874, height: 338 },
+      deviceScaleFactor: 3,
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${env.base}/modes-dev/?mode=speed&step=3`);
+    await page.getByRole("button", { name: "rules" }).click({ timeout: 60000 });
+    const card = page.locator(".sp-how");
+    await card.waitFor();
+    // the card's top, its heading, is on the screen, not cut off above it
+    const top = await page.evaluate(
+      () => document.querySelector(".sp-how h2").getBoundingClientRect().top,
+    );
+    assert.ok(top >= 0, `the heading starts at ${Math.round(top)}`);
+    await page.getByRole("button", { name: "Got it" }).tap({ timeout: 5000 });
+    await card.waitFor({ state: "detached", timeout: 5000 });
+    await ctx.close();
+  },
+);
