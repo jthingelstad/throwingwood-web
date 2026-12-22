@@ -40,6 +40,7 @@
   border-radius: 10px;
   background: var(--paper);
   box-shadow: 3px 3px 0 var(--ink);
+  container-type: inline-size;
 }
 .strip-face {
   flex: none;
@@ -125,6 +126,27 @@
 }
 .strip-vs[hidden] {
   display: none;
+}
+/* a strip too narrow for both sides' five pips, or the other side's lay over yours:
+   320 px upright takes thinner pips, 568 by 320 smaller faces too and no "vs" (the
+   queries are of the strip inside its padding and line) */
+@container (max-width: 240px) {
+  .strip-pips {
+    gap: 2px;
+  }
+  .strip-pips .pip {
+    width: 7px;
+  }
+}
+@container (max-width: 200px) {
+  .strip-face {
+    width: 28px;
+    height: 28px;
+    border-width: 2px;
+  }
+  .strip-vs {
+    display: none;
+  }
 }
 /* the counts as numbers, for a screen reader (the pips are the picture) */
 .rail-score {
@@ -213,6 +235,13 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* a name with no room is cut before the turn and baton wrap, down to about 72 px of it:
+   "TURN 1 · BATON 1 OF 2" stood three lines high after three players' names. Measured
+   from the rail: the pill is only as wide as its words */
+.rail-name:not([hidden]) + .rail-what {
+  flex: none;
+  max-width: calc(var(--rail-w, 320px) - 100px);
 }
 .rail-name:not([hidden]) + .rail-what:not([hidden])::before {
   content: "· ";
