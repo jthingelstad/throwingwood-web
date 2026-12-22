@@ -475,6 +475,29 @@
   letter-spacing: 0.05em;
   text-align: center;
 }
+/* a wide screen: beside the header, short of the rail, so it covers neither MENU nor
+   whose throw it is; under the watch view's button where that has the corner */
+@media not all and (max-aspect-ratio: 20/21) {
+  .net {
+    top: calc(var(--safe-top) + 12px);
+    left: calc(var(--head-x, 12px) + var(--rail-w, 372px) + 12px);
+    right: calc(var(--safe-right) + 12px + var(--look-r));
+    width: fit-content;
+    max-width: none;
+    margin: 0 auto;
+    transform: none;
+  }
+  #ui:has(> .tray:not([hidden])) > .net {
+    top: calc(var(--safe-top) + 66px);
+  }
+}
+/* a phone on its side: the steps are left out and the bar starts lower, so the rail's
+   top is free too */
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .net {
+    right: calc(var(--safe-right) + 12px);
+  }
+}
 .net.warn {
   background: #e2483d;
   color: var(--paper);

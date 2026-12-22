@@ -35,6 +35,20 @@
   .net {
     top: calc(var(--below-rail) + 30px);
   }
+  /* while the throw's steps show: between them and the minimap */
+  #ui:has(> .look-steps:not([hidden])) > .net {
+    left: calc(var(--safe-left) + 112px);
+    right: calc(var(--safe-right) + 94px);
+    width: fit-content;
+    max-width: none;
+    margin: 0 auto;
+    padding: 3px 6px;
+    transform: none;
+  }
+  /* a watcher's line (somebody away, the match under way) under the view's button */
+  #ui:has(> .tray:not([hidden])) > .net {
+    top: calc(var(--below-rail) + 66px);
+  }
   .emote-bar {
     top: calc(var(--below-rail) + 42px);
   }
