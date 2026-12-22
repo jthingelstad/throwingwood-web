@@ -90,3 +90,16 @@ test("what you press keeps its outline", () => {
     ),
   );
 });
+
+test("the end card's strips take the scene's own grounds, as their type does", () => {
+  for (const [sel, ground] of [
+    [".end-chips", "--wood"],
+    [".end-badges", "--field"],
+    [".end-badges.end-guest", "--wood"],
+  ]) {
+    const grounds = rules(sel).flatMap((body) =>
+      [...body.matchAll(/background:\s*([^;]+);/g)].map((m) => m[1]),
+    );
+    assert.deepEqual(grounds, [`var(${ground})`], sel);
+  }
+});

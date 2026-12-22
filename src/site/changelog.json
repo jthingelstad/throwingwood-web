@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.56",
+    "date": "2026-12-22",
+    "engine": "3.3.3",
+    "notes": [
+      "At night and in Techno, the badges a match earned can be read on the end card. Their names were pale on white."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.55",
     "date": "2026-12-22",
     "engine": "3.3.3",
