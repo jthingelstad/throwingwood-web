@@ -2956,10 +2956,12 @@ export class Game {
   // Whether a resignation against the computer is still to take, with something between
   // it and the side's turn the person would otherwise watch or make: a throw playing, a
   // raise watched, the computer to throw, or this side's own raise or punishment kubb.
-  // Never on a pitch (`fastCpu` is solo's), at the throw to go (only a person throws
-  // their own baton; once it is out the match ends the same way) or on an engine
-  // without `cpuPlay` (before 1.4).
+  // Never in a replay (`driver`), whose own actions finish the match and whose engine
+  // takes no others; never on a pitch (`fastCpu` is solo's), at the throw to go (only a
+  // person throws their own baton; once it is out the match ends the same way) or on an
+  // engine without `cpuPlay` (before 1.4).
   resignationWaits(n = this.need) {
+    if (this.driver) return false;
     if (!this.fastCpu || this.mode !== "match" || !cpuPlays(this.engine))
       return false;
     if (!n?.resignPending || n.kind === "over" || n.kind === "togo")
