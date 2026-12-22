@@ -1,6 +1,13 @@
 [
   {
     "part": "web",
+    "version": "3.2.45",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": ["On a slow connection a first match starts sooner."]
+  },
+  {
+    "part": "web",
     "version": "3.2.44",
     "date": "2026-12-21",
     "engine": "3.3.2",

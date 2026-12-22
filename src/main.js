@@ -209,9 +209,12 @@ if (config.mode === "home") {
 }
 // What a match needs of the emotes, fetched now with the opening's progress line, the
 // rest on Wi-Fi behind (src/net/preload.js). Never in the embed, which keeps nothing.
+// The pictures wait until the engine is down (engineTried, below).
+let engineTried = () => {};
 if (config.mode !== "embed" && config.mode !== "steam")
   preloadGame({
     catalog: emoteCatalog(),
+    first: new Promise((done) => (engineTried = done)),
     sound: !prefs.get("muted", false),
   }).catch(() => {});
 // On play.throwingwood.com, the first time: the settings this browser kept on
@@ -398,6 +401,9 @@ engines.onLoad((engine, mm) => {
   // it takes recolours the renderer; anything else keeps the build's colours
   takeServedLook({ engine });
 });
+// every page here plays or names with the newest, so it loads now, before the emotes' art
+if (config.mode !== "embed" && config.mode !== "steam")
+  engines.loadEngine(engines.newest).then(engineTried, engineTried);
 
 // The Tournament's live neighbours (src/game/neighbours.js): their worker, and the
 // bundle it loads, the newest engine's, as the page's own engine does.
