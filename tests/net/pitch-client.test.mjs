@@ -419,6 +419,88 @@ test("pitch client: two players acting at once: one is refused and asks for the 
   closeAll();
 });
 
+test("pitch client: an action made while away, whose place another took: refused before what follows it", async () => {
+  const code = makePitchCode();
+  const a = join(code, "hanna");
+  await a.ready;
+  const f = flakyWs();
+  const b = join(code, "gus", { WebSocket: f.WebSocket });
+  await b.ready;
+  await a.start({
+    doc: { started: true },
+    n: 1,
+    h: "h0",
+    snap: "s0",
+    meta: {},
+  });
+  await until(() => b.match?.n === 1);
+  f.ctl.down = true;
+  b.ws.close();
+  await until(() => b.status === "reconnecting", 2000, "reconnecting");
+  // gus throws with no line; hanna's page has thrown for gus and gone on
+  b.act(act(1, { a: { type: "throw", by: "b" } }));
+  for (let s = 1; s <= 3; s++) a.act(act(s));
+  await until(() => a.pending.length === 0);
+  const told = [];
+  b.on("refused", (e) => {
+    told.push(`refused ${e.seq}`);
+    b.resync();
+  });
+  b.on("acts", (acts) => told.push(`acts ${acts.map((x) => x.seq)}`));
+  b.on("state", (e) => told.push(e.match.full ? "whole" : "resume"));
+  f.ctl.down = false;
+  await until(() => told.includes("whole"), 3000, "the whole match");
+  assert.deepEqual(told, ["resume", "refused 1", "whole"]);
+  assert.equal(b.pending.length, 0);
+  // live again
+  a.act(act(4));
+  await until(() => told.includes("acts 4"), 2000, "the next one");
+  closeAll();
+});
+
+test("pitch client: refused, then cut off before the pitch's state comes: joins again for all of it", async () => {
+  const code = makePitchCode();
+  const a = join(code, "hanna");
+  await a.ready;
+  const f = flakyWs();
+  const b = join(code, "gus", { WebSocket: f.WebSocket });
+  await b.ready;
+  await a.start({
+    doc: { started: true },
+    n: 1,
+    h: "h0",
+    snap: "s0",
+    meta: {},
+  });
+  await until(() => b.match?.n === 1);
+  const states = [];
+  b.on("state", (e) => states.push(e));
+  let refused = 0;
+  b.on("refused", () => {
+    refused++;
+    b.resync();
+    // the line drops with the state still on its way
+    b.ws.close();
+  });
+  // both act at once: gus's comes second, and stands in gus's game
+  a.act(act(1, { a: { type: "throw", by: "a" } }));
+  b.act(act(1, { a: { type: "throw", by: "b" } }));
+  await until(() => refused === 1, 2000, "the refusal");
+  await until(() => states.length >= 1, 3000, "back");
+  assert.equal(states[0].match.full, true, "not a resume from the refused one");
+  assert.equal(states[0].match.snap, "snap-1");
+  // asked for once: the next drop resumes as ever
+  b.ws.close();
+  await until(() => states.length >= 2, 3000, "back again");
+  assert.equal(states[1].match.full, false);
+  // asked for with no connection to ask on: kept for the next one
+  b.ws.close();
+  b.resync();
+  await until(() => states.length >= 3, 3000, "and again");
+  assert.equal(states[2].match.full, true);
+  closeAll();
+});
+
 test("pitch client: a jump in the pitch's sequence asks for the whole pitch", async () => {
   const code = makePitchCode();
   const a = join(code, "hanna");

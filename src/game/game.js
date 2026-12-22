@@ -476,6 +476,7 @@ export class Game {
     this.liftSkip = false;
     // () => number: actions a shared pitch holds behind a watched raise (src/net/pitch.js)
     this.backlog = null;
+    this.resignNext = null; // the side that resigned while others' actions waited here
     this.punishAt = null;
     this.quiet = false; // stepping without drawing
     this.loop = new GameLoop(this, tune);
@@ -1488,8 +1489,17 @@ export class Game {
   mayAct(need = this.need) {
     if (!need) return false;
     if (this.mode === "practice") return true;
+    if (this.behind()) return false;
     if (this.seat.mayAct) return !!this.seat.mayAct(need);
     return !!need.local && !need.cpu;
+  }
+
+  // On a shared pitch, with actions others made still to be played here (a player who
+  // came back, a throw being watched): nothing is taken on this older state, since it
+  // would be sent as the action after them and put the match out of step. A race's
+  // lanes do not wait for each other.
+  behind() {
+    return !this.racing && (this.backlogOf?.() ?? 0) > 0;
   }
 
   // ---------- states ----------
@@ -1754,11 +1764,13 @@ export class Game {
     }
     // the pause holds the engine still: a zero dt would not (the session
     // reads it as a sixtieth), so the aim as it stands is drawn again
+    // (nor does the computer throw here while others' actions wait)
     const paused =
       this.zenPause > 0 ||
       this.frozen ||
       !!this.modeHost?.holding ||
-      this.racePausedAt != null;
+      this.racePausedAt != null ||
+      (!!this.need?.cpu && !!this.seat?.cpu && this.behind());
     if (this.modal || !may || paused) this.cancelSwipe();
     if (!this.modal && may && !paused) {
       if (this.touchSamples.length) input.touch = this.touchSamples.splice(0);
@@ -2909,6 +2921,11 @@ export class Game {
       this.engine.whenIdle(() => this.resign(side));
       return { ok: true, waiting: true };
     }
+    // others' actions still to be played here: after them (caughtUp)
+    if (this.behind()) {
+      this.resignNext = side;
+      return { ok: true, waiting: true };
+    }
     const at = this.stamp();
     const action = at ? { type: "resign", side, at } : { type: "resign", side };
     const r = this.engine.apply(action);
@@ -2920,6 +2937,16 @@ export class Game {
     }
     if (this.phase !== "play") this.enter(this.engine.view());
     return r;
+  }
+
+  // The pitch has nothing more waiting here: a resignation made meanwhile goes in, unless
+  // the match ended first. (A throw still being computed asks again once it is in.)
+  caughtUp() {
+    const side = this.resignNext;
+    if (!side || this.behind() || this.engine.job) return;
+    this.resignNext = null;
+    if (this.mode === "match" && this.engine.need()?.kind !== "over")
+      this.resign(side);
   }
 
   // Whether a resignation against the computer is still to take, with something between
