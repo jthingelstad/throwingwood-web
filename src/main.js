@@ -310,22 +310,26 @@ const loading =
 
 function fail(err) {
   console.error(err);
+  const begun = document.body.dataset.ready === "1";
   loading.remove();
   const box = h(
     "div.card.error",
     { role: "alert", "data-test": "error" },
-    h("h2.display", "The pitch did not load"),
+    h("h2.display", begun ? "The game stopped" : "The pitch did not load"),
     h(
       "p",
-      "Something went wrong starting the game in this browser. Reload the page to try again.",
+      begun
+        ? "Something went wrong in this browser. Reload the page to go on."
+        : "Something went wrong starting the game in this browser. Reload the page to try again.",
     ),
     h("p.detail", String(err && err.message ? err.message : err)),
     h(
       "div.row",
       button("RELOAD", reload, "go"),
-      button("TRY AGAIN", reload, "quiet", {
-        "data-test": "offline-retry",
-      }),
+      // (nowhere else to go from the home itself)
+      config.mode === "home"
+        ? null
+        : button("HOME", home, "quiet", { "data-test": "error-home" }),
     ),
   );
   ui.append(h("div.scrim", box));
@@ -940,6 +944,7 @@ async function bootHome() {
   // then nothing here is loaded or shown.
   let modes = [];
   let modesKey = null; // whose they are
+  let modesTries = 0; // asked again after a failure, this many times
   // the games with other people the api last listed, by mode, and asking again
   let online = {};
   async function askOnline(id) {
@@ -997,6 +1002,8 @@ async function bootHome() {
         : 0,
     });
   }
+  const modesRetryMs = [2000, 8000, 30000];
+  addEventListener("online", () => loadModes());
   async function loadModes() {
     const whose = account?.id ?? null;
     const ids = modesHere(account);
@@ -1013,6 +1020,14 @@ async function bootHome() {
       ),
     );
     if (key !== modesKey) return;
+    // one whose code could not be fetched is asked for again: soon, then less soon, and
+    // when the network is back
+    if (mods.every(Boolean)) modesTries = 0;
+    else {
+      modesKey = null;
+      if (modesTries < modesRetryMs.length)
+        setTimeout(loadModes, modesRetryMs[modesTries++]);
+    }
     const had = modes.length;
     modes = mods.some(Boolean)
       ? [
