@@ -1569,8 +1569,13 @@ export class Pitch {
   }
 
   seatFor(control) {
+    // a race's lanes are its racers': a member with none (a watcher who became host)
+    // throws for no lane, and still runs the computer's lanes as host (Race:setControl
+    // would give it the first person's lane its sides name)
+    const racer =
+      !this.game?.racing || playingSide(this.ctx(), this.you) != null;
     return {
-      sides: control.sides,
+      sides: racer ? control.sides : [],
       cpu: control.cpu,
       // this member, for a race: its lane is the seat whose key this is (docs/MODES.md)
       me: this.you,
