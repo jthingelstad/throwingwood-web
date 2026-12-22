@@ -119,5 +119,7 @@ export const WORDS = {
   earlyThem: (who) => `${who} toppled the king early`,
   time: "Time",
   rematch: "Rematch",
+  paused: "Paused",
+  goOn: "Go on",
   home: "Home",
 };
