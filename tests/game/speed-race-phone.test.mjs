@@ -56,7 +56,7 @@ async function racing(width, height) {
     data: { name: "Ada Birch", king: "snow", city: null },
   });
   await page.goto(
-    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&play=1&nohowto=1&social=accounts`,
+    `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=speed&game=kingrace&play=1&nohowto=1&social=accounts`,
   );
   // past GO, this lane aiming
   await page.waitForFunction(

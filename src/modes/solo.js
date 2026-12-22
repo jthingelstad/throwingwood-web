@@ -30,7 +30,45 @@ export const SOLO_WORDS = {
   games: "GAMES",
   home: "HOME",
   over: "Game over",
+  pick: "Pick a game",
 };
+
+// The games a mode's Home start offers (the mode's `games`, its first the one it had
+// alone), each with the name the engine gives it: [{ id, name }]. One or none: [].
+export function gamesOf(engine, mod) {
+  const ids = Array.isArray(mod?.games) ? mod.games : [];
+  if (ids.length < 2) return [];
+  const list = engine.call("modes", {})?.modes;
+  const def = (Array.isArray(list) ? list : []).find((m) => m.id === mod.id);
+  const named = new Map((def?.games ?? []).map((g) => [g.id, g.name]));
+  const out = ids
+    .filter((id) => named.has(id))
+    .map((id) => ({ id, name: named.get(id) }));
+  // (an engine with one of them only: nothing to choose)
+  return out.length > 1 ? out : [];
+}
+
+// The second game's lanes: you, then seven computers at the level picked (Speed's lanes,
+// modes/speed/mode.lua options). Their names are the engine's bot names, numbered.
+export const MANY_LANES = 8;
+export function manyPlayers(engine, { name, level }) {
+  const out = [{ name }];
+  for (let n = 1; n < MANY_LANES; n++) {
+    let bot = null;
+    try {
+      bot = engine.call("names.botName", { level, n })?.name;
+    } catch {
+      // (past the engine's numbers)
+    }
+    // (past the engine's numbers, the first's name numbered on: "Beginner Bot 7")
+    out.push({
+      name: bot ?? `${out[1]?.name ?? "Bot"} ${n}`,
+      level,
+      cpu: true,
+    });
+  }
+  return out;
+}
 
 // The revision of mode `id`'s rules on this engine, or null when it has no such mode.
 export function revOf(engine, id) {
@@ -41,7 +79,15 @@ export function revOf(engine, id) {
 }
 
 // The options of a new game: the person on side A, the computer on side B.
-export function soloMatch({ mod, name, level, throwEntry = {}, pro, now }) {
+export function soloMatch({
+  mod,
+  name,
+  level,
+  throwEntry = {},
+  pro,
+  now,
+  variantOptions = null,
+}) {
   const side = matchTeams(lineupOf({ computer: level }), {
     name,
     level: pro,
@@ -51,6 +97,9 @@ export function soloMatch({ mod, name, level, throwEntry = {}, pro, now }) {
     // a mode's own say in the match's settings (its raising, its options)
     ...(mod.match ?? {}),
     variant: mod.id,
+    // a game other than the mode's first (Speed's second: its lanes)
+    // (the engine takes the game at the top, beside the variant: session.lua new)
+    ...(variantOptions ? { game: variantOptions.game, variantOptions } : {}),
     seed: Math.floor(Math.random() * 2 ** 31),
     teams: side.teams,
     ...(side.cpu ? { cpu: side.cpu } : {}),
@@ -72,6 +121,7 @@ export async function startModeSolo({
   mod,
   you,
   resume = false,
+  pick: named = null,
   send = () => null,
   paid = () => null,
   home,
@@ -104,11 +154,45 @@ export async function startModeSolo({
     return !!release;
   };
 
+  // a mode with more than one game: picked on a card, then the same again on a rematch
+  const offered = gamesOf(game.engine, mod);
+  let which = offered.some((g) => g.id === named) ? named : null;
+  const pick = () =>
+    new Promise((resolve) => {
+      game.newPractice({});
+      cards.notice({
+        kicker: mod.name,
+        title: SOLO_WORDS.pick,
+        actions: [
+          ...offered.map((g, i) => [
+            g.name,
+            () => resolve(g.id),
+            i === 0 ? "go" : "",
+          ]),
+          [SOLO_WORDS.home, home, "quiet"],
+        ],
+        test: "mode-pick",
+      });
+    });
   const fresh = async () => {
+    if (offered.length && !which) which = await pick();
     cards.close();
     level = modeLevel(mod);
     const { name, throwEntry } = you();
-    game.newMatch(soloMatch({ mod, name, level, throwEntry, pro: game.level }));
+    const variantOptions =
+      which && which !== offered[0]?.id
+        ? { game: which, players: manyPlayers(game.engine, { name, level }) }
+        : null;
+    game.newMatch(
+      soloMatch({
+        mod,
+        name,
+        level,
+        throwEntry,
+        pro: game.level,
+        variantOptions,
+      }),
+    );
     if (await own(matchId(game.trail?.start))) keep(true);
   };
   const goOn = async (save) => {
@@ -117,6 +201,11 @@ export async function startModeSolo({
     try {
       level = save.level ?? level;
       game.resumeMatch(save);
+      // a rematch plays the game resumed
+      if (offered.length)
+        which ??= game.engine.need()?.variant?.many
+          ? offered.find((g) => g.id !== offered[0].id)?.id
+          : offered[0].id;
       keep(true);
     } catch (err) {
       console.warn("The kept game could not be resumed:", err);
