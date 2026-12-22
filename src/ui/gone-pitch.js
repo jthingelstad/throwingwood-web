@@ -13,6 +13,7 @@
 //     openAgain  the maker's: resolves once opened (null: not the maker)
 //   -> { el, setRows(rows) }
 import { h, button, clear } from "./dom.js";
+import { scenePicture } from "./scene-picture.js";
 import { rowTitle, rowLine, rowAction, PICK_WORDS } from "../net/pitch-list.js";
 
 export const GONE_TEXT = {
@@ -43,7 +44,7 @@ export function goneCard({
 }) {
   const list = h("ul.pick-list.gone-list", { "data-test": "gone-list" });
   const status = h("p.gone-status", { role: "status" });
-  const pic = (id) => h("span.pick-pic", { "data-scene": id ?? "day" });
+  const pic = (id) => scenePicture(id ?? "day", { cls: "pick-pic" });
   const row = (r) => {
     const t = rowTitle(r, house);
     const act = rowAction(r);

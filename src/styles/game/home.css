@@ -1278,6 +1278,8 @@ button.games-pitch {
   flex: none;
   width: 52px;
   height: 52px;
+}
+.badge-change .badge-icon {
   margin-left: -6px;
 }
 .badge-change.badge-club {

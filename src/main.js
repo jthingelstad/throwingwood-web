@@ -1215,9 +1215,7 @@ async function bootHome() {
     backyard: {
       href: `/p/?solo=1&play=1${carry ? `&${carry}` : ""}`,
       scene: solo?.scene ?? "day",
-      line: solo?.computer
-        ? `you vs ${botName(solo.computer)}`
-        : "you vs a bot",
+      line: backyard().line,
     },
   });
   const showGames = () => {

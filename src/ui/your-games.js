@@ -32,6 +32,7 @@
 //   -> { show(), draw() }
 import { h, button, clear } from "./dom.js";
 import { faceImg } from "./art.js";
+import { scenePicture } from "./scene-picture.js";
 import { tagCode, tagLink } from "../net/tags.js";
 import { linkOrigin } from "../site/config.js";
 
@@ -184,10 +185,8 @@ export function resultWords(game, mySide) {
 }
 
 const pic = (scene, faded = false) =>
-  h("span.pick-pic.games-pic", {
-    "data-scene": scene || "day",
-    class: faded ? "games-faded" : null,
-    "aria-hidden": "true",
+  scenePicture(scene || "day", {
+    cls: `pick-pic games-pic${faded ? " games-faded" : ""}`,
   });
 
 export function mountYourGames(
@@ -201,7 +200,7 @@ export function mountYourGames(
     onSignIn = () => {},
     openPitch = () => {},
     sceneName = (id) => id,
-    backyard = { href: "/p/?solo=1&play=1", line: "you vs a bot" },
+    backyard = { href: "/p/?solo=1&play=1", line: "" },
     now = () => Date.now(),
   } = {},
 ) {
@@ -225,12 +224,7 @@ export function mountYourGames(
         h(
           "span.pick-row-text",
           h("b.pick-row-name", T.backyard),
-          h(
-            "span.pick-row-line",
-            [sceneName(backyard.scene ?? "day"), backyard.line]
-              .filter(Boolean)
-              .join(" · "),
-          ),
+          h("span.pick-row-line", backyard.line),
         ),
       ),
       h(

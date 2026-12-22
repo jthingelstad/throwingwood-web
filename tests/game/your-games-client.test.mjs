@@ -282,6 +282,16 @@ browserTest(
       await empty.textContent(".games-empty"),
       /Games you play or watch show here/,
     );
+    // the Backyard as Home and Pitches say it, with its scene's picture
+    assert.equal(
+      await empty.textContent("[data-test=games-backyard] .pick-row-line"),
+      await empty.textContent("[data-backyard-line]"),
+    );
+    assert.ok(
+      await empty.waitForSelector(
+        "[data-test=games-backyard] .scene-pic[data-drawn] img",
+      ),
+    );
     await empty.context().close();
   },
 );
