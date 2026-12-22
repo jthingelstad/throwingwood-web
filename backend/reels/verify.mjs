@@ -173,6 +173,16 @@ function variantOf(r, home) {
   }
 }
 
+// Why the engine's `modes` do not play revision `rev` of mode `id`, or null when they do:
+// "old", the rules have changed since the match was played and it can never be checked, or
+// "engine", they are not here (a newer revision may be, once the function has its engine).
+export function revStep(modes, id, rev) {
+  const revs = modes.filter((m) => m.id === id).map((m) => m.rev);
+  if (revs.includes(rev)) return null;
+  const known = Number.isSafeInteger(rev) && rev >= 1;
+  return known && revs.some((r) => r > rev) ? "old" : "engine";
+}
+
 // Whether what the engine says of a match can be believed as to its times: always for one
 // played in turns, for a race only once it has held them to the stamps.
 export const stampsHeld = (snap, out) =>
@@ -204,7 +214,8 @@ const botPlays = (seats, side) =>
 // engine's own modeFacts, which gives each side's seat facts too:
 //   { ok: true, engine, mode: { variant, engine, rev, seats: { A, B } } }
 // The modes' engine is in no list of Kubb's (`engines`). A mode, or a revision of it, that
-// the engine carried does not play is "engine": no verdict on the match. Nor on a race the
+// the engine carried does not play is "engine": no verdict on the match (`step: "old"` when
+// its rules have changed since, so there never will be one). Nor on a race the
 // engine has not held to the pitch server's stamps (each action's `ts`, the start's
 // `started`), which the api hands over: it says `stamped` when it has.
 //
@@ -218,8 +229,8 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
   try {
     e = await Engine.create({ sources: own.sources });
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
-    if (!plays.some((m) => m.id === id && m.rev === rev))
-      return no("engine", "engine");
+    const missing = revStep(plays, id, rev);
+    if (missing) return no("engine", missing);
     const log = r.log.map((x, i) => ({
       a: x?.a,
       // from Home only the end has to be the device's own: actions made in one frame (a
