@@ -475,12 +475,62 @@ test("a race from Home is held to the seats it was played with", async () => {
     }
     assert.equal(e.need().kind, "over", name);
     const from = homeStart(start);
-    assert.deepEqual([from.side, from.bot], ["A", "B"], name);
     const out = await home(e, start, log);
+    if (players.length > 2) {
+      // two people among the lanes; and an engine before 4.0.8 does not say which are the
+      // computer's: no verdict
+      assert.equal(from, null, name);
+      if (out.ok)
+        assert.deepEqual(
+          Object.values(out.mode.seats).map((x) => x.cpu === true),
+          players.map((p) => p.cpu === true),
+          name,
+        );
+      else assert.deepEqual([out.why, out.step], ["engine", "seats"], name);
+      e.lua.global.close();
+      continue;
+    }
+    assert.deepEqual([from.side, from.bot], ["A", "B"], name);
     assert.equal(out.ok, true, `${name}: ${out.step}`);
     assert.equal(homeSeats(from, out.mode.seats), held, name);
     e.lua.global.close();
   }
+});
+
+test("a race of many lanes is one person's among the computer's", () => {
+  const person = { name: "Brave Birch" };
+  const bot = (level) => ({ name: "A Bot", level, cpu: true });
+  const from = (players) =>
+    homeStart(
+      JSON.stringify({
+        // (the two sides say another thing: the lanes are the seats)
+        opts: { variant: "speed", cpu: "B", variantOptions: { players } },
+      }),
+    );
+  const seat = { result: "won", vsBot: "pro" };
+  const lane = { result: "lost", vsBot: "pro", cpu: true };
+  const one = from([person, bot("pro"), bot("club"), bot("odd")]);
+  assert.deepEqual(
+    [one.side, one.bot, one.bots],
+    ["A", "B", { B: "pro", C: "club", D: "club" }],
+  );
+  const seats = { A: seat, B: lane, C: lane, D: lane };
+  assert.equal(homeSeats(one, seats), true);
+  for (const [name, x] of Object.entries({
+    "a lane fewer": { A: seat, B: lane, C: lane },
+    "a lane more": { ...seats, E: lane },
+    "another person": { ...seats, C: seat },
+    "the computer's own": { ...seats, A: lane },
+    "nobody met": { ...seats, A: { result: "won" } },
+    "no seats": null,
+  }))
+    assert.equal(homeSeats(one, x), false, name);
+  const third = from([bot("pro"), bot("pro"), person]);
+  assert.deepEqual([third.side, third.bot], ["C", "A"]);
+  assert.equal(homeSeats(third, { A: lane, B: lane, C: seat }), true);
+  assert.equal(from([person, person, bot("pro")]), null);
+  assert.equal(from([bot("pro"), bot("pro"), bot("pro")]), null);
+  assert.equal(from([person, ...Array(20).fill(bot("pro"))]), null);
 });
 
 test("a revision played before the rules changed is old; one not here yet is not", () => {
