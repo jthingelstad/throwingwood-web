@@ -178,6 +178,23 @@ function variantOf(r, home) {
 export const stampsHeld = (snap, out) =>
   !JSON.parse(snap).race || out.stamped === true;
 
+// A race is closed only once every computer lane is done: each throw of the computer's that
+// was due by the time the race was decided is in the log before the `close`. The engine
+// plays the race up to it and says what it would still throw by then; a throw due later,
+// or a lane's `mark` alone, is not waited for.
+function closedInTime(e, r) {
+  const at = r.log.findIndex((x) => x?.a?.act === "close");
+  if (at < 0) return true;
+  if (typeof r.start === "string") e.restore(r.start);
+  else e.call("new", { mode: "match", ...r.setup });
+  for (const x of r.log.slice(0, at)) e.call("apply", x.a);
+  const { decided } = JSON.parse(e.snapshot()).race ?? {};
+  if (!Number.isFinite(decided)) return false;
+  e.call("setControl", { cpu: true });
+  const { steps } = e.call("cpuPlay", { now: decided });
+  return !steps.some((x) => x.a.type === "throw");
+}
+
 // Whether the computer plays `side`: every other seat's facts name it as their opponent.
 const botPlays = (seats, side) =>
   seats.some(([x]) => x !== side) &&
@@ -203,9 +220,11 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];
     if (!plays.some((m) => m.id === id && m.rev === rev))
       return no("engine", "engine");
-    const log = r.log.map((x) => ({
+    const log = r.log.map((x, i) => ({
       a: x?.a,
-      h: x?.h ?? undefined,
+      // from Home only the end has to be the device's own: actions made in one frame (a
+      // page that was stalled) may all carry the last one's hash
+      h: home && i < r.log.length - 1 ? undefined : (x?.h ?? undefined),
       ts: x?.ts ?? undefined,
     }));
     const engine = e.version ?? own.engine;
@@ -217,10 +236,6 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
     if (home) {
       if (e.call("checkStart", { start: r.start })?.ok !== true)
         return no("does-not-replay", "start");
-      const race = Boolean(JSON.parse(r.start).race);
-      // the device plays every lane, so none is ever waited for and no race is closed
-      if (race && r.log.some((x) => x?.a?.act === "close"))
-        return no("does-not-replay", "close");
       const out = e.call("modeFacts", {
         start: r.start,
         log,
@@ -229,11 +244,13 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
         checkThrows: true,
       });
       if (out?.ok !== true) return no("does-not-replay", "home");
-      // who may resign: a person
+      // check who may resign
       const seats = Object.entries(out.seats);
       if (seats.some(([side, s]) => s.resigned && botPlays(seats, side)))
         return no("does-not-replay", "computer");
-      if (race) for (const [, seat] of seats) seat.ownClock = true;
+      if (!closedInTime(e, r)) return no("does-not-replay", "close");
+      if (JSON.parse(r.start).race)
+        for (const [, seat] of seats) seat.ownClock = true;
       return facts(out);
     }
     const out = e.call("modeFacts", {
@@ -251,6 +268,7 @@ async function verifyMode(r, own, { id, rev }, { started, home }) {
     // a race's actions carry times its players' devices wrote: no verdict until the engine
     // says it held them to the pitch's stamps
     if (!stampsHeld(r.snap, out)) return no("engine", "stamps");
+    if (!closedInTime(e, r)) return no("does-not-replay", "close");
     return facts(out);
   } catch {
     return no("does-not-replay", "engine-error");
