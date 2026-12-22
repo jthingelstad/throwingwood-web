@@ -118,6 +118,15 @@ test("a race's badges: the fewest batons, and a finish against a person", () => 
   );
 });
 
+test("a race lost was still raced; one given up was not", () => {
+  const lost = { result: "lost", finished: false };
+  const n = counts([
+    game("speed", lost),
+    game("speed", { ...lost, resigned: true }),
+  ]);
+  assert.deepEqual([n.onYourMarks, n.firstToTheKing], [1, 0]);
+});
+
 test("a race's margin is the winner's, over the next to finish", () => {
   const won = { result: "won", time: 60_000 };
   assert.equal(withMargin(won, [{ time: 60_400 }, {}]).margin, 400);
