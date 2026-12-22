@@ -282,6 +282,7 @@ export class PitchDoors {
   // This page is off the pitch for good; false when it already was.
   shut() {
     clearTimeout(this.stuckTimer);
+    clearTimeout(this.togoTimer);
     clearInterval(this.timer);
     this.forgetRace?.();
     clearInterval(this.aimTimer);

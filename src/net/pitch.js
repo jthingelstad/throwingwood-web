@@ -1737,6 +1737,7 @@ export class Pitch {
   onOk({ seq, dup }) {
     this.note("ok", seq, dup ? "dup" : "");
     if (this.raceSent) this.raceSent = this.raceSent.filter((x) => x.seq > seq);
+    this.watchTogo(); // a resignation made here counts once the pitch has it
   }
 
   // Someone else committed this seq first: their action is on its way, or already here;
@@ -2427,6 +2428,7 @@ export class Pitch {
   onMembers() {
     // someone whose turn it is has gone, or come back (awayLine)
     this.renderNet();
+    this.watchTogo();
     if (this.room.host !== this.openHost) {
       this.openHost = this.room.host;
       this.openKey = null;
