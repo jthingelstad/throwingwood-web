@@ -145,3 +145,47 @@ test(
     await ctx.close();
   },
 );
+
+// GAMES on the end card, where the other modes' end cards have it, beside Home
+test(
+  "the end card has GAMES beside Home",
+  { skip: !available, timeout: 120000 },
+  async () => {
+    const ctx = await env.browser.newContext({
+      viewport: { width: 375, height: 667 },
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${env.base}/modes-dev/?mode=speed&step=9`);
+    const games = page.locator("[data-test=end-games]");
+    await games.waitFor({ timeout: 60000 });
+    assert.equal((await games.innerText()).trim(), "Games");
+    const order = await page.$$eval(".sp-end-go button", (bs) =>
+      bs.map((b) => b.innerText.trim()),
+    );
+    assert.equal(
+      order.indexOf("Games"),
+      order.indexOf("Home") + 1,
+      order.join(", "),
+    );
+    await ctx.close();
+  },
+);
+
+// A screen reader hears each lane in words, not only the clock
+test(
+  "a screen reader hears each lane: whose, kubbs down, batons",
+  { skip: !available, timeout: 120000 },
+  async () => {
+    const ctx = await env.browser.newContext({
+      viewport: { width: 375, height: 667 },
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${env.base}/modes-dev/?mode=speed&step=5`);
+    await page.waitForSelector("[data-test=speed-lane-me]", { timeout: 60000 });
+    const said = await page.locator("[data-test=speed-hud]").ariaSnapshot();
+    assert.match(said, /You: \d of 5 kubbs down, \d+ batons?/, said);
+    assert.match(said, /: \d of 5 kubbs down, \d+ batons?/g);
+    assert.equal((said.match(/of 5 kubbs down/g) ?? []).length, 2, said);
+    await ctx.close();
+  },
+);

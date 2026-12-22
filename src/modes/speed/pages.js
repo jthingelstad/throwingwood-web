@@ -153,6 +153,7 @@ export function end(ctx) {
 
       const again = ctx.actions?.again;
       const home = ctx.actions?.home;
+      const games = ctx.actions?.games;
       const elsewhere = ctx.actions?.other?.();
       root.replaceChildren(
         h(
@@ -205,6 +206,18 @@ export function end(ctx) {
                   "button.sp-home",
                   { type: "button", onclick: () => home() },
                   WORDS.home,
+                )
+              : null,
+            // the list of games, as on the other modes' end cards
+            games
+              ? h(
+                  "button.sp-home",
+                  {
+                    type: "button",
+                    "data-test": "end-games",
+                    onclick: () => games(),
+                  },
+                  WORDS.games,
                 )
               : null,
           ),

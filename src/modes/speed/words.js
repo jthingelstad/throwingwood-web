@@ -122,4 +122,5 @@ export const WORDS = {
   paused: "Paused",
   goOn: "Go on",
   home: "Home",
+  games: "Games",
 };
