@@ -43,6 +43,17 @@ jobs:
       # The emotes' animations and sounds are not in git (docs/EMOTES.md): fetched from
       # the live site by content hash, as a checkout does for local play. A setup read
       # of public files; no test talks to the cloud.
+      # Kept in the Actions cache by catalog and sound index, so a run fetches only what
+      # a new catalog adds: without it every shard of every run pulled all 130 MB from
+      # throwingwood.com, about 50 GB on 2026-12-21. `pull` checks each file's hash
+      # against the catalog, so a stale or partial cache is refetched, never trusted.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            public/art/emotes/animations
+            public/art/emotes/sounds
+          key: emote-art-${{ hashFiles('public/art/emotes/catalog.json', 'public/art/emotes/sound-index.json') }}
+          restore-keys: emote-art-
       - run: node tools/emotes.mjs pull
       # One file at a time: a file's pages compute their throws in the browser, and two
       # files side by side on the runner's four cores made the computer's turn, a
