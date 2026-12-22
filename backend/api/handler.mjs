@@ -61,6 +61,7 @@ import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { S3Client } from "@aws-sdk/client-s3";
 import { LIMITS, capsFromEnv, parseOrigins } from "./checks.mjs";
 import { ShareBusy, createApi } from "./core.mjs";
+import { createSectionCheck } from "./sections.mjs";
 import { dynamoStore } from "./dynamo-store.mjs";
 import { dynamoAccountsStore } from "./accounts-store.mjs";
 import {
@@ -309,10 +310,17 @@ export function lambdaShareChecker({
 }) {
   return async function checkShare(
     g,
-    { vouched = [], facts = null, started = null, home = false } = {},
+    {
+      vouched = [],
+      facts = null,
+      started = null,
+      home = false,
+      spentMs = 0,
+    } = {},
   ) {
     const start = now();
-    const deadline = start + waitMs;
+    // (less what the caller has waited already: its own time runs out too)
+    const deadline = start + waitMs - spentMs;
     const queueEnds = start + Math.min(queueMs, waitMs);
     const payload = Buffer.from(
       JSON.stringify({
@@ -350,6 +358,45 @@ export function lambdaShareChecker({
         await sleep(retryMs);
       } finally {
         clearTimeout(timer);
+      }
+    }
+  };
+}
+
+// Asks the reel function to check one section of a game (sections.mjs), waited for. A
+// throttled one is asked again every `retryMs` for `queueMs`, then it is a ShareBusy: the
+// whole check, which waits its turn, is made instead.
+export function lambdaSectionAsker({
+  client,
+  functionName,
+  queueMs = 4000,
+  retryMs = 250,
+  now = Date.now,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
+}) {
+  return async function askSection(section, { signal } = {}) {
+    const queueEnds = now() + queueMs;
+    const payload = Buffer.from(JSON.stringify({ section }));
+    for (;;) {
+      signal?.throwIfAborted();
+      try {
+        const out = await client.send(
+          new InvokeCommand({
+            FunctionName: functionName,
+            InvocationType: "RequestResponse",
+            Payload: payload,
+          }),
+          { abortSignal: signal },
+        );
+        if (out.FunctionError || out.StatusCode !== 200)
+          throw new Error(
+            `section answered ${out.FunctionError ?? out.StatusCode}`,
+          );
+        return JSON.parse(Buffer.from(out.Payload).toString());
+      } catch (error) {
+        if (error?.name !== "TooManyRequestsException") throw error;
+        if (now() + retryMs >= queueEnds) throw new ShareBusy("throttled");
+        await sleep(retryMs);
       }
     }
   };
@@ -535,6 +582,16 @@ export function apiFromEnv(env = process.env) {
           key: "verify",
           waitMs: LIMITS.verifyWaitMs,
           queueMs: LIMITS.verifyQueueMs,
+        })
+      : null,
+    // the same checks in sections, side by side, when a match has its positions
+    checkSections: verifies
+      ? createSectionCheck({
+          ask: lambdaSectionAsker({
+            client: new LambdaClient({ maxAttempts: 1 }),
+            functionName: env.REELS_FUNCTION,
+          }),
+          log: logLine,
         })
       : null,
     reelEngines,

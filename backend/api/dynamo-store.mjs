@@ -35,6 +35,11 @@
 //                         its line in `games`): a game mode's match (API.md "Modes"),
 //                         with `at` (state) when it was last played and `started` (the
 //                         kept ones). Absent for Kubb.
+//   pitch#<code>  pos#<made>#<n>#<seq>  { z, exp }
+//                         a match's snapshot after its action `seq`, gzipped, every few
+//                         actions while it is played: what its check is cut into sections
+//                         at (API.md "Checked in sections"). Two days for Kubb, 30 for a
+//                         game mode's; never served.
 //   pitch#<code>  games   { made, list, c, exp }
 //                         the pitch's finished matches, one line each (push.mjs
 //                         gameLine: n, v, winner, turn, names, and `checked` once its
@@ -69,7 +74,7 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { retryConflicts } from "./conflict-retry.mjs";
-import { gameKey, gameLine, halfKey, withSnap } from "./push.mjs";
+import { gameKey, gameLine, halfKey, positionKey, withSnap } from "./push.mjs";
 
 const lost = (error) => error?.name === "ConditionalCheckFailedException";
 const refused = (error) =>
@@ -457,6 +462,27 @@ export function dynamoStore({ client, table, now = Date.now }) {
         if (lost(error)) return false;
         throw error;
       }
+    },
+
+    // a match's snapshot after action `seq`, for its check in sections
+    putPosition: (code, { made, n, seq, snap, exp }) =>
+      client.send(
+        new PutCommand({
+          TableName: table,
+          Item: {
+            pk: `pitch#${code}`,
+            sk: positionKey({ made, n, seq }),
+            z: zip(snap),
+            exp,
+          },
+        }),
+      ),
+    // the ones there are of `seqs`, as [[seq, snapshot], ...] in their order
+    async getPositions(code, { made, n, seqs }) {
+      const items = await Promise.all(
+        seqs.map((seq) => get(`pitch#${code}`, positionKey({ made, n, seq }))),
+      );
+      return items.flatMap((x, i) => (x?.z ? [[seqs[i], unzip(x.z)]] : []));
     },
 
     putFinal: (code, { made, n, snap, exp }) =>

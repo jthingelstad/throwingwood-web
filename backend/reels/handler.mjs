@@ -5,8 +5,9 @@
 // { verify: <its kept replay with its final snapshot, JSON text> } (backend/api/API.md
 // "Verified results"); one badges job, { badges: job } (API.md "Badges": a match's
 // facts, or players' badges counted); or one game's score sheet, { sheet: <kept replay
-// or one-device recording> } (API.md "A game's score sheet"). The work is check.mjs,
-// verify.mjs, badges.mjs and sheet.mjs; this file is the adapters and the package's own
+// or one-device recording> } (API.md "A game's score sheet"); or one section of a
+// finished game, { section } (API.md "Checked in sections"). The work is check.mjs,
+// verify.mjs, badges.mjs, sheet.mjs and sections.mjs; this file is the adapters and the package's own
 // engines. It reads and writes nothing: it answers. Anything else is refused.
 //
 //   REEL_ENGINES  the engine major.minors this function carries ("0.7", "0.8,0.7")
@@ -24,6 +25,7 @@ import { checkShare } from "./check.mjs";
 import { verifyMatch } from "./verify.mjs";
 import { runBadges } from "./badges.mjs";
 import { sheetOf } from "./sheet.mjs";
+import { checkSection } from "./sections.mjs";
 import { majorMinor, parseEngines } from "./tag.mjs";
 
 const here = (name) => fileURLToPath(new URL(`./${name}`, import.meta.url));
@@ -188,6 +190,25 @@ export async function sheetHandler(
   return out;
 }
 
+// One section of a finished game, answered to the api function that waits for them all
+// (API.md "Checked in sections"). Logged: the step that failed, the engine and the size,
+// never a name.
+export async function sectionHandler(event, { carried, engines }) {
+  const t0 = Date.now();
+  const s = event.section;
+  const out = await checkSection({ section: s, carried, engines });
+  logLine({
+    event: "section",
+    section: out.ok ? "ok" : out.why,
+    step: out.ok ? null : out.step,
+    engine: out.engine ?? null,
+    played: typeof s?.engine === "string" ? s.engine.slice(0, 64) : null,
+    actions: Array.isArray(s?.log) ? s.log.length : null,
+    ms: Date.now() - t0,
+  });
+  return out;
+}
+
 // Each job reads the package's engines the first time one comes.
 let carried = null;
 const JOBS = [
@@ -195,6 +216,7 @@ const JOBS = [
   ["sheet", sheetHandler],
   ["verify", verifyHandler],
   ["check", checkHandler],
+  ["section", sectionHandler],
 ];
 export async function handler(event) {
   const job =

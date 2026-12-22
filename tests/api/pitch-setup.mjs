@@ -28,6 +28,8 @@ export function setup({
   senders = {},
   // the reel function's check of a kept match (api.verify is run by `s.verify`), or null
   verifyMatch = null,
+  // the same in sections (backend/api/sections.mjs), or null: whole alone
+  checkSections = null,
   reelEngines = [],
   // badges' jobs, or null: badges and chips are not open
   runBadges = null,
@@ -60,6 +62,7 @@ export function setup({
           startDeviceCheck: async (job) => deviceJobs.push(job),
         }
       : {}),
+    checkSections,
     recordGame: records.recordGame,
     readGame: records.readGame,
     eraseGames: records.eraseGames,

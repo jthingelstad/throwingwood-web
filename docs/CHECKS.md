@@ -16,6 +16,7 @@ stay, under the old names, because a live resource is never renamed (AGENTS.md "
 | `{ verify: <kept replay> }`   | a finished pitch match played again to its final snapshot: who won, for the link's preview     | `backend/api/API.md` "Verified results"      |
 | `{ badges: job }`             | a match's facts, or players' badges counted, on the engine                                     | `backend/api/API.md` "Badges"                |
 | `{ sheet: <replay or file> }` | one game's score sheet                                                                         | `backend/api/API.md` "A game's score sheet"  |
+| `{ section }`                 | one section of a finished game, played from a position to exactly the next                     | `backend/api/API.md` "Checked in sections"   |
 
 It reads and writes nothing: it answers. Its role may only write its own logs. Anything
 else sent to it is refused ("not a job this function does").
@@ -97,8 +98,9 @@ passes), or anything about the computer's moves other than its throws. A match t
 passes went through this engine's physics, with the computer's own play, and every throw
 one a person could make. That is the bar.
 
-**Busy.** The function's reserved concurrency is 2. A synchronous invoke is not queued:
-while two jobs run, the api tries again every 2 s until its 20 s are up, then answers
+**Busy.** The function's reserved concurrency is 40 (`infra/site.json`): the 16 sections at
+once of two finished games, and the other checks beside them. It was 2 until a game was
+checked in sections. A synchronous invoke is not queued: while all are taken, the api tries again every 2 s until its 20 s are up, then answers
 `busy`, and the match stays on the device to share again.
 
 ### The share card
@@ -208,5 +210,5 @@ and `throwing-wood-api` shows the same `REEL_ENGINES` on both.
 ## Logs
 
 One JSON line per job through `logLine` (`backend/log.mjs`), in `/aws/lambda/kubb-xyz-site-reels`:
-`check`, `verify`, `badges` and `sheet`, each with its outcome, the step that failed and
+`check`, `verify`, `badges`, `sheet` and `section`, each with its outcome, the step that failed and
 the engine, never a name. The render's `reel` lines went with the reels (API.md "Logs").

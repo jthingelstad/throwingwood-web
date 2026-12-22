@@ -16,6 +16,8 @@ import {
   stampsHeld,
   verifyMatch,
 } from "../../backend/reels/verify.mjs";
+import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
+import { checkSection } from "../../backend/reels/sections.mjs";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.mjs";
 import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
 import { homeSeats, homeStart } from "../../backend/api/mode-games.mjs";
@@ -182,13 +184,39 @@ async function fromHome(variant, upTo) {
 }
 // the computer's throws so far
 const threw = (log) => log.filter((x) => x.a.scripted === true).length;
-const home = (e, start, log) =>
-  verifyMatch({
-    replay: JSON.stringify({ engine: e.version, start, log }),
-    home: true,
-    carried,
-    engines,
-  });
+// (checked whole, and again in sections with the positions its sender would have had: the
+// same answer, and never a yes to what the whole check refuses)
+const home = async (e, start, log) => {
+  const replay = JSON.stringify({ engine: e.version, start, log });
+  const out = await verifyMatch({ replay, home: true, carried, engines });
+  const positions = await positionsOf(start, log);
+  const list = sectionsOf({ replay, positions, home: true, most: 4 });
+  if (!list) return out;
+  const outs = [];
+  for (const section of list)
+    outs.push(await checkSection({ section: copy(section), carried, engines }));
+  const joined = joinSections(outs);
+  if (out.ok) assert.deepEqual(copy(joined), copy(out));
+  else
+    assert.equal(joined.ok, false, `sections took what fails at ${out.step}`);
+  return out;
+};
+async function positionsOf(start, log) {
+  const x = await Engine.create({ sources: bundleLua(own.dir) });
+  useRoomEngine(x);
+  const list = [];
+  try {
+    x.restore(start);
+    for (const [i, { a }] of log.slice(0, -1).entries()) {
+      x.call("apply", a);
+      list.push([i + 1, x.snapshot()]);
+    }
+  } catch {
+    // the engine takes no more of it
+  }
+  x.lua.global.close();
+  return list;
+}
 
 test("a match from Home is checked from its start and actions", async () => {
   for (const variant of ["baseball", "power"]) {

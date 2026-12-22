@@ -69,6 +69,10 @@ export const LIMITS = Object.freeze({
   pushesPerDay: 100_000,
   pushBytesPerDay: 2 * 1024 * 1024 * 1024,
   pushFinalReserve: 0.25,
+  // a pitch's match keeps every so many actions' snapshot, for its check in sections
+  // (API.md "Checked in sections"), and that many of them are read back at most
+  positionEvery: 4,
+  positionsMax: 96,
   shareWaitMs: 20_000, // how long the function waits for the reel function's check
   // how long the push function waits for the reel function's check of a finished match's
   // result (API.md "Verified results"); the function runs 300 s at most. A long game of a
@@ -382,8 +386,13 @@ export function errorFingerprint(e) {
 }
 
 // A recorded one-device match: { g: { mode, start, actions, hashes?, file?, final?, client?, engine?, ... } }.
+// `positions` (API.md "Checked in sections") are over and above gameBytes, within a whole
+// body; what they hold is the check's to judge, and a match is taken whatever they are.
 export function checkGame(msg, bytes, limits = LIMITS) {
-  if (bytes > limits.gameBytes)
+  const extra = Array.isArray(msg?.g?.positions)
+    ? `,"positions":${asciiJson(msg.g.positions)}`.length
+    : 0;
+  if (bytes - extra > limits.gameBytes)
     fail(
       "too-big",
       `A recorded match is limited to ${limits.gameBytes} bytes.`,

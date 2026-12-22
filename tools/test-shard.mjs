@@ -3,6 +3,8 @@
 const seconds = {
   "tests/reel/check.test.mjs": 89,
   "tests/reel/verify.test.mjs": 67,
+  "tests/reel/sections.test.mjs": 45,
+  "tests/reel/mode-verify.test.mjs": 45,
   "tests/reel/scene.test.mjs": 66,
   "tests/net/share-client.test.mjs": 54,
   "tests/engine/king-line.test.mjs": 52,

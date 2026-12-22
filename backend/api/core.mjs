@@ -65,6 +65,8 @@
 //   accounts (null: closed)   createAccounts's options (accounts.mjs: its store, mail,
 //                           Turnstile, newsletter and city search); the account routes
 //                           answer 503 accounts-off without them (API.md "Accounts")
+//   checkSections(game) -> the same answer, or null   the match checked in sections side by
+//                       side (sections.mjs, API.md "Checked in sections"); null: whole
 //   badges (null: off)   { store (the accounts table), runBadges(job) } (badges.mjs, API.md
 //                           "Badges"): a verified pitch match's signed-in seats keep their
 //                           facts and badges, and so does a signed-in player's `game`;
@@ -115,6 +117,7 @@ import {
 } from "./mode-games.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
+import { homeLog, homePositions } from "./sections.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
 import { errorLine, logLine } from "../log.mjs";
 import { majorMinor } from "../reels/tag.mjs";
@@ -162,6 +165,7 @@ export function createApi({
   startVerify = null,
   startDeviceCheck = null,
   verifyMatch = null,
+  checkSections = null,
   readGame = null,
   eraseGames = null,
   renderSheet = null,
@@ -200,6 +204,7 @@ export function createApi({
         store: badges.store,
         pitches: store,
         runBadges: badges.runBadges,
+        checkSections,
         now,
         log,
         ...(badges.gifts ? { gifts: badges.gifts } : {}),
@@ -547,15 +552,18 @@ export function createApi({
     const from = homeStart(g?.start);
     if (!from) return say("no-record");
     let out;
+    const played = asciiJson({
+      engine: g.engine,
+      start: g.start,
+      log: homeLog(g),
+    });
     try {
-      out = await verifyMatch(
-        asciiJson({
-          engine: g.engine,
-          start: g.start,
-          log: g.actions.map((a, i) => ({ a, h: g.hashes?.[i] })),
-        }),
-        { home: true },
-      );
+      out =
+        (await checkSections?.({
+          replay: played,
+          positions: homePositions(g),
+          home: true,
+        })) ?? (await verifyMatch(played, { home: true, spentMs: now() - t0 }));
     } catch (error) {
       if (!(error instanceof ShareBusy)) throw error;
       if (!startDeviceCheck || tries >= VERIFY_TRIES) return say("gave-up");
@@ -703,9 +711,18 @@ export function createApi({
       if (!item.variant && (!engine || !reelEngines.includes(engine)))
         out = { ok: false, why: "engine", step: "engine" };
       else {
+        const facts = item.variant ? null : (badger?.factsFor?.(item) ?? null);
         try {
-          out = await verifyMatch(item.data, {
-            facts: item.variant ? null : badger?.factsFor?.(item),
+          out = checkSections
+            ? await checkSections({
+                replay: item.data,
+                positions: await pitchPositions(code, item),
+                facts,
+              })
+            : null;
+          out ??= await verifyMatch(item.data, {
+            spentMs: now() - t0,
+            facts,
             // the start's stamp, the pitch server's own (the replay's text is a device's)
             ...(item.variant ? { started: item.started ?? null } : {}),
           });
@@ -771,6 +788,27 @@ export function createApi({
       ...(out && !ok && out.step ? { step: out.step } : {}),
       engine,
     });
+  }
+
+  // The positions kept while a pitch's match was played (push-receiver.mjs): of a long one
+  // every eighth action's, or every sixteenth's, so as not to read more than there is use
+  // for. None when they cannot be read: the whole check needs none.
+  async function pitchPositions(code, item) {
+    try {
+      const actions = JSON.parse(item.data).log.length;
+      let every = limits.positionEvery;
+      while (actions / every > limits.positionsMax) every *= 2;
+      const seqs = [];
+      for (let seq = every; seq < actions; seq += every) seqs.push(seq);
+      return await store.getPositions(code, {
+        made: item.made,
+        n: item.n,
+        seqs,
+      });
+    } catch (error) {
+      failed("positions", error);
+      return null;
+    }
   }
 
   // ---------- a device match paid at once, checked after (API.md "Badges") ----------

@@ -528,6 +528,11 @@ export function gameLine({ n, v, snap, variant = null }) {
 export const halfKey = ({ made, n }) =>
   `half#${String(made).padStart(13, "0")}#${String(n).padStart(4, "0")}`;
 
+// The table key of a match's snapshot after its action `seq` (API.md "Checked in
+// sections"): pos#<made, 13 digits>#<n, 4 digits>#<seq, 6 digits>.
+export const positionKey = ({ made, n, seq }) =>
+  `pos#${String(made).padStart(13, "0")}#${String(n).padStart(4, "0")}#${String(seq).padStart(6, "0")}`;
+
 // The S3 key a recorded push is kept under, so a retried push lands on the same object:
 //   games/pitch/<code>/<made, 13 digits>/<n, 4 digits>-<seq, 6 digits>.json.gz
 // (a start is seq 0). "pitch" cannot be a pitch code (codes are 8 to 24 characters).
