@@ -14,6 +14,8 @@
 //   land        { x, y }: where the last throw landed, or null
 //   surface     the engine's surface id
 //   mapPaint, terrain   optional scene paint and fixed pitch in this view frame
+//   marks       optional (ctx, g, items): what a scene's look adds under the pieces
+//               (`mapMarks`: a game mode's boulder and shield), g from minimapGeometry
 import { UI, TEAM, AIM, HUD, FONT, groundOf } from "./palette.js";
 
 // The plaque is a plate like the tray's (the 1.0 design, "Minimap"): a 3 px
@@ -171,6 +173,12 @@ export function drawMinimap(ctx, rect, st) {
     ctx.arc(mx, my, Math.max(3, st.marker.r * s), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+  }
+
+  if (st.marks) {
+    ctx.save();
+    st.marks(ctx, g, st.items || []);
+    ctx.restore();
   }
 
   // the pieces: standing solid (the king bigger, a team's kubbs in its

@@ -142,8 +142,8 @@ export const multiWord = (n) => (n < 2 ? "" : (MULTI[n] ?? `${n} DOWN`));
 export const byPrice = (moves = []) =>
   [...moves].sort((a, b) => a.cost - b.cost);
 
-// The rules page with no game under it: the moves' names in the order of their prices, and
-// no price, since only a view knows those.
+// The rules page with no game under it: the moves' names, and no price or order of price,
+// since only a view knows those (tests/modes/power.test.mjs holds the names to the engine).
 export const NAMES = [
   ["lowg", "Low G's"],
   ["giant", "Giant Baton"],

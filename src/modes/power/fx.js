@@ -15,6 +15,7 @@ import { INK, PAPER } from "../../render/palette.js";
 const FIRE = ["#fbf6ea", "#ffd23f", "#ff8a1f", "#e5482d"];
 const SMOKE = "#d9d3c7";
 const SHIELD = "#7fd0ee";
+const ROCK = "#b98a68"; // the boulder on the small map
 const GOLD = "#f2b705";
 const TAU = Math.PI * 2;
 
@@ -79,6 +80,16 @@ const axis = (q) => {
 // are in: "B" is Team B's end; "A", "world" and none are the match's.
 export const world = (p, frame) =>
   frame === "B" && Number.isFinite(p.x) ? { ...p, x: -p.x, y: 8 - p.y } : p;
+
+// A shield's outline round (x, y), w and h from its middle to its edges.
+function shieldPath(ctx, x, y, w, h) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - h);
+  ctx.lineTo(x + w, y - h * 0.72);
+  ctx.quadraticCurveTo(x + w, y + h * 0.55, x, y + h);
+  ctx.quadraticCurveTo(x - w, y + h * 0.55, x - w, y - h * 0.72);
+  ctx.closePath();
+}
 
 export class PowerFx {
   constructor({
@@ -420,6 +431,46 @@ export class PowerFx {
     ctx.restore();
   }
 
+  // ---------- the small map ----------
+  // The boulder where it stands (an outline until it does), and a shield behind the kubb
+  // it is on, until it is used. The map is drawn after the pitch and from the same end.
+  drawMarks(ctx, g, items = []) {
+    const at = (p) => [g.x + (p.x + 2.5) * g.s, g.y + (8 - p.y) * g.s];
+    ctx.lineJoin = "round";
+    if (this.rock) {
+      const [x, y] = at(this.turn(this.rock.e));
+      const a = Math.max(3.5, this.rockSize().half * g.s);
+      ctx.beginPath();
+      ctx.moveTo(x - a, y + a);
+      ctx.lineTo(x - a, y - a * 0.4);
+      ctx.lineTo(x - a * 0.3, y - a);
+      ctx.lineTo(x + a, y - a * 0.6);
+      ctx.lineTo(x + a, y + a);
+      ctx.closePath();
+      if (this.rock.up) {
+        ctx.fillStyle = ROCK;
+        ctx.fill();
+      } else ctx.setLineDash([2, 1.5]);
+      ctx.strokeStyle = this.rock.up ? INK : PAPER;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    for (const e of this.effects) {
+      if (e.move !== "shield") continue;
+      const it = this.place(e, { items });
+      if (!it) continue;
+      const [x, y] = at(it);
+      const r = Math.max(6.5, g.s * 0.42);
+      shieldPath(ctx, x, y, r * 0.9, r);
+      ctx.fillStyle = SHIELD;
+      ctx.fill();
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+  }
+
   // Low gravity: grit lifts off the floor.
   drawMotes(ctx, cam, kx, now) {
     ctx.fillStyle = PAPER;
@@ -453,24 +504,7 @@ export class PowerFx {
     const s = cam.f / p[2],
       w = Math.max(0.15 * s, 7 / kx),
       h = Math.max(0.2 * s, 9 / kx);
-    const path = (g) => {
-      ctx.beginPath();
-      ctx.moveTo(p[0], p[1] - h * g);
-      ctx.lineTo(p[0] + w * g, p[1] - h * 0.72 * g);
-      ctx.quadraticCurveTo(
-        p[0] + w * g,
-        p[1] + h * 0.55 * g,
-        p[0],
-        p[1] + h * g,
-      );
-      ctx.quadraticCurveTo(
-        p[0] - w * g,
-        p[1] + h * 0.55 * g,
-        p[0] - w * g,
-        p[1] - h * 0.72 * g,
-      );
-      ctx.closePath();
-    };
+    const path = (g) => shieldPath(ctx, p[0], p[1], w * g, h * g);
     path(1);
     ctx.fillStyle = "rgba(127, 208, 238, 0.42)";
     ctx.fill();

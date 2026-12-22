@@ -117,7 +117,8 @@ pitch's replay and embed play its match's views, which carry it. A pitch's share
   Hooks, each `(ctx, cam, kx, B, ...)`, in drawing order: `sky`, `rough` (with a
   clearing), `beyond` (ground past the rough: the sea), `lightGround`, `lines`,
   `scenery` (what stands round the pitch, before every mark and piece), `beforePieces`,
-  `baton`, `afterPieces`. Data besides: `reflect` (a glossy floor's reflections, from the
+  `baton`, `afterPieces`. `mapMarks(ctx, g, items)` adds a mode's own marks to the small
+  map, under its pieces; Kubb's scenes have none. Data besides: `reflect` (a glossy floor's reflections, from the
   ground's paint), `cone` (the Kid line's cones), `spinOpaque` (Black & White: a spinning
   piece's own pose is never faded). A hook left out is the day's.
 - **The skin tokens** (`skin`): the colours of everything drawn over the pitch, for

@@ -660,5 +660,6 @@ export function makeForge({ reduced = false, fx = null } = {}) {
     beforePieces: (ctx, cam, kx, shown, projs, set, scene) =>
       fx?.drawUnder(ctx, cam, kx, scene),
     afterPieces: (ctx, cam, kx, B, scene) => fx?.draw(ctx, cam, kx, B, scene),
+    mapMarks: (ctx, g, items) => fx?.drawMarks(ctx, g, items),
   };
 }

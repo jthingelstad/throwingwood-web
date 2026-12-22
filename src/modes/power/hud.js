@@ -8,7 +8,7 @@
 // baton that paid it into its tube. Nothing here waits: every flight is a picture over a
 // state the engine already has, so the next throw may start at any time.
 import { h } from "../../ui/dom.js";
-import { keyIs } from "../../game/inputs.js";
+import { keyIs, keysFor } from "../../game/inputs.js";
 import { world } from "./fx.js";
 import { TEAM } from "../../render/palette.js";
 import {
@@ -32,6 +32,7 @@ export const tune = {
   ease: 13, // a tube's catch-up rate, 1/s
   got: 1.7, // s a move newly within reach is named
   call: 2100, // ms the other player's purchase shows
+  look: 1700, // ms the whole pitch stays up to show where a move went
   pick: 46, // px: how near a tap must come to a kubb
   size: { 10: 25, 20: 32, 50: 46 }, // px, an amount's type
 };
@@ -157,12 +158,13 @@ function makePanel({ ctx, fx, me, taught }) {
   next.className = "pw-next pw-disc";
   next.hidden = true;
   tubes[other(mine)].el.append(next);
-  const spendWord = h("span.pw-spend", "Spend");
+  const spendWord = h("span", "Spend");
+  const spend = h("span.pw-spend", h("kbd.pw-key", "P"), spendWord);
   const dock = h(
     "button.pw-dock",
     { type: "button", onclick: () => toggle(), "data-test": "power-meter" },
     h("div.pw-tubes", tubes[mine].el, tubes[other(mine)].el),
-    spendWord,
+    spend,
   );
   const tip = h("div.pw-tip", { role: "status" });
   const armedEl = h("div.pw-armed", {
@@ -247,8 +249,10 @@ function makePanel({ ctx, fx, me, taught }) {
     fillTray();
     place();
   }
-  let previewed = null;
+  let previewed = null,
+    picked = null; // the move a number named: the same number again buys it
   function fillTray() {
+    picked = null;
     if (!tray) return;
     const have = view.power[mine],
       can = canBuy;
@@ -276,8 +280,12 @@ function makePanel({ ctx, fx, me, taught }) {
             onpointerleave: () => hold(false),
             onpointercancel: () => hold(false),
             onfocus: () => hold(true),
-            onblur: () => hold(false),
+            onblur: () => {
+              hold(false);
+              if (picked === m.id) picked = null;
+            },
           },
+          h("kbd.pw-key", keysFor("pickMove")[i] ? String(i + 1) : ""),
           Object.assign(svg("span", iconOf(m.id)), { className: "pw-icon" }),
           h("span", h("b", m.name), h("small", doesOf(m))),
           h(
@@ -295,6 +303,8 @@ function makePanel({ ctx, fx, me, taught }) {
   function buy(m, at = null) {
     if (!m?.ok || !canBuy) return;
     if (m.aim && !at) return startAim(m);
+    const placed = !!aiming;
+    endLook();
     const res = ctx.act({ act: "buy", move: m.id, ...at });
     if (res?.ok === false) {
       // aimed at the wrong spot: say why and leave the aim up for another
@@ -304,6 +314,24 @@ function makePanel({ ctx, fx, me, taught }) {
     }
     if (aiming) endAim();
     toggle(false);
+    if (placed) look();
+  }
+  // A placed move is seen where it went: the whole pitch stays up a moment longer, or
+  // until the player does anything, so the next throw never waits for it.
+  let looking = 0;
+  function look() {
+    ctx.whole?.(true);
+    looking = setTimeout(endLook, tune.look);
+    for (const k of ["pointerdown", "keydown", "wheel"])
+      window.addEventListener(k, endLook, true);
+  }
+  function endLook() {
+    if (!looking) return;
+    clearTimeout(looking);
+    looking = 0;
+    for (const k of ["pointerdown", "keydown", "wheel"])
+      window.removeEventListener(k, endLook, true);
+    if (!aiming) ctx.whole?.(false);
   }
 
   // ---------- aiming a move on the pitch ----------
@@ -365,6 +393,8 @@ function makePanel({ ctx, fx, me, taught }) {
     dock.classList.add("away");
     unname();
     place();
+    // from the keyboard there is a pick to move from the start
+    if (document.documentElement.dataset.input === "keys") nudge(null);
   }
   // The click that follows the tap which placed a move would land on what was under the
   // pick: the meter, or THROW.
@@ -422,15 +452,28 @@ function makePanel({ ctx, fx, me, taught }) {
   }
 
   // ---------- keys ----------
-  // Escape closes; while aiming the arrows move the pick and Enter takes it; in the tray
-  // the arrows go from move to move. Taken before the game sees them.
+  // INPUTS.md "Power Kubb's keys". P opens and closes the tray; a number shows its move and,
+  // pressed again, buys it, as Enter does; while aiming the arrows move the pick and Enter
+  // takes it; Escape closes. No one press spends power, a held key's repeats least of all.
+  // Taken before the game sees them.
   function onKey(e) {
     if (!view || over || me == null || e.metaKey || e.ctrlKey || e.altKey)
       return;
     if (root.parentNode?.querySelector(".mode-how > *")) return;
-    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
+    if (
+      /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) ||
+      e.target?.isContentEditable
+    )
+      return;
     let took = true;
-    if (aiming) {
+    const n = keysFor("pickMove").indexOf(e.code);
+    if (e.repeat && (aiming || trayOpen) && keyIs("select", e)) {
+      // (still held from the press that opened, picked or bought)
+    } else if (canBuy && keyIs("moves", e)) {
+      if (!e.repeat) toggle();
+    } else if (canBuy && !aiming && n >= 0) {
+      if (!e.repeat) number(n);
+    } else if (aiming) {
       const way = ["up", "down", "left", "right"].find((w) => keyIs(w, e));
       if (keyIs("back", e)) back();
       else if (way) nudge(way);
@@ -456,6 +499,16 @@ function makePanel({ ctx, fx, me, taught }) {
     e.preventDefault();
     e.stopPropagation();
   }
+  function number(n) {
+    const m = trayOrder(view.moves)[n];
+    if (!m) return;
+    if (trayOpen && picked === m.id) return buy(m);
+    toggle(true);
+    const row = tray?.querySelector(`[data-test="power-${m.id}"]`);
+    row?.focus(); // one that cannot be bought takes no focus, and says why
+    row?.scrollIntoView?.({ block: "nearest" });
+    picked = m.ok ? m.id : null;
+  }
   function nudge(way) {
     const T = fx.targets;
     if (!T) return;
@@ -464,6 +517,7 @@ function makePanel({ ctx, fx, me, taught }) {
     if (T.list) {
       const n = T.list.length;
       const i = T.list.indexOf(T.at);
+      if (!way) return void (T.at = T.list[0]);
       T.at =
         T.list[
           (i + (dx + dy > 0 ? 1 : -1) + n + (i < 0 && dx + dy < 0 ? 1 : 0)) % n
@@ -564,10 +618,11 @@ function makePanel({ ctx, fx, me, taught }) {
     const m = view.moves.find((k) => k.id === e.move);
     fx.roar(e.side, e.cost / 200);
     if (e.move === "bandit") steal(e.side);
-    // your own move shows on the baton or on the pitch; one that does neither is said
+    // your own move is said too, but for one that shows on the baton
     const own = e.side === me;
     if (own) unname();
-    if (own && !["bonus", "bandit", "heal", "boulder"].includes(e.move)) return;
+    // (what `armed` shows is on the baton already)
+    if (own && view.armed === e.move) return;
     call?.remove();
     call = h(
       "div.pw-call",
@@ -769,6 +824,11 @@ function makePanel({ ctx, fx, me, taught }) {
         tray.style.top = `${Math.max(12, Math.min(r.y, H - tray.offsetHeight - 12))}px`;
       } else
         tray.style.bottom = `${now === "low" ? 10 : Math.max(10, H - r.y - r.h + 4)}px`;
+      // more moves than fit scroll
+      const foot = now === "wide" ? 12 : parseFloat(tray.style.bottom);
+      const most = H - foot - (now === "tall" ? 78 : 10);
+      tray.classList.toggle("long", tray.scrollHeight > most);
+      tray.style.maxHeight = `${most}px`;
     }
     if (pick)
       pick.ask.style.top =
@@ -920,6 +980,7 @@ function makePanel({ ctx, fx, me, taught }) {
       cancelAnimationFrame(raf);
       sized.disconnect();
       window.removeEventListener("keydown", onKey, true);
+      endLook();
       if (aiming) endAim();
       el.remove();
     },

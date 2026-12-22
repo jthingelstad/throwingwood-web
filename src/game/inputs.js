@@ -68,6 +68,22 @@ export const keyRows = [
   ["cameraIn", ["Equal", "NumpadAdd"], ["web"]],
   ["cameraOut", ["Minus", "NumpadSubtract"], ["web"]],
   ["cameraReset", ["Digit0", "Numpad0", "Home"], ["web"]],
+  // Power Kubb's moves (src/modes/power/hud.js), on your own turn between throws
+  ["moves", ["KeyP"], ["web"]],
+  [
+    "pickMove", // the nth in the tray's order
+    [
+      "Digit1",
+      "Digit2",
+      "Digit3",
+      "Digit4",
+      "Digit5",
+      "Digit6",
+      "Digit7",
+      "Digit8",
+    ],
+    ["web"],
+  ],
 ];
 
 const keyMap = new Map(keyRows.map(([action, keys]) => [action, keys]));

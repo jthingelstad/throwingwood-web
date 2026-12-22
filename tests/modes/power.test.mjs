@@ -24,6 +24,11 @@ import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
 import { PowerFx, world } from "../../src/modes/power/fx.js";
 import { makeForge, sideAt } from "../../src/modes/power/forge.js";
 import { SCENES, Stage } from "../../src/render/scenes.js";
+import {
+  drawMinimap,
+  minimapGeometry,
+  toMap,
+} from "../../src/render/minimap.js";
 
 test("every move has a picture and a few words, and the engine's come first", () => {
   for (const m of MOVES) {
@@ -352,14 +357,71 @@ test(
       ["baton", "field", "base", "extra", "lost"].map(pay),
     );
     const pages = fs.readFileSync("src/modes/power/pages.js", "utf8");
-    assert.ok(pages.includes(`The meter holds ${pay("cap")}.`));
+    assert.ok(pages.includes(`?.cap ?? ${pay("cap")}}`));
     const named = [...lua.matchAll(/id = "(\w+)", name = "([^"]+)"/g)].map(
       ([, id, name]) => `${id}: ${name}`,
     );
-    assert.equal(named.length, 8);
+    assert.ok(named.length > 0);
     assert.deepEqual(
       NAMES.map((m) => `${m.id}: ${m.name}`).sort(),
       named.sort(),
     );
   },
 );
+
+test("the small map marks a boulder and a shield from either end, and no other scene marks it", () => {
+  const rect = { x: 0, y: 0, width: 150, height: 250 };
+  const g = minimapGeometry(rect, false);
+  const kubb = { id: "a1", kind: "kubb", team: "A" };
+  const view = {
+    frame: "A",
+    boulder: { r: 0.354, hx: 0.25, hy: 0.25, hz: 0.22 },
+    effects: [
+      { id: 1, move: "shield", side: "A", kubb: "a1", starts: 2, ends: 2 },
+      { id: 2, move: "boulder", side: "A", x: 1, y: 2, starts: 2, ends: 2 },
+    ],
+  };
+  const map = (pitchFrame, fx) => {
+    const ctx = createCanvas(150, 250).getContext("2d");
+    // the map's pieces come turned to the end the pitch is shown from
+    const items = [
+      pitchFrame === "B" ? { ...kubb, x: 2, y: 8 } : { ...kubb, x: -2, y: 0 },
+    ];
+    if (fx) fx.shown = { scene: { pitchFrame } };
+    drawMinimap(ctx, rect, {
+      items,
+      surface: "grass",
+      ...(fx && { marks: makeForge({ fx }).mapMarks }),
+    });
+    return (x, y, dx = 0) => {
+      const [px, py] = toMap(g, x, y);
+      const d = ctx.getImageData(Math.round(px + dx), Math.round(py), 1, 1);
+      return [...d.data].join();
+    };
+  };
+  const fx = new PowerFx({ reduced: true });
+  fx.sync(view, { turn: 2 });
+  for (const [frame, rock, held] of [
+    ["A", [1, 2], [-2, 0.15]],
+    ["B", [-1, 6], [2, 7.85]],
+  ]) {
+    const plain = map(frame),
+      marked = map(frame, fx);
+    assert.notEqual(marked(...rock), plain(...rock), `${frame}: the boulder`);
+    assert.equal(marked(-rock[0], rock[1]), plain(-rock[0], rock[1]));
+    // round the kubb's own dot
+    assert.notEqual(
+      marked(...held, 6),
+      plain(...held, 6),
+      `${frame}: the shield`,
+    );
+  }
+  // used, it goes
+  fx.sync({ ...view, effects: [] }, { turn: 3 });
+  assert.equal(map("A", fx)(-2, 0.15, 6), map("A")(-2, 0.15, 6));
+  for (const make of Object.values(SCENES))
+    assert.equal(
+      typeof make === "function" ? make({})?.mapMarks : make?.mapMarks,
+      undefined,
+    );
+});

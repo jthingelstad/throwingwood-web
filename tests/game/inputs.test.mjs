@@ -229,6 +229,9 @@ const WEB_KEYS = {
     ...["Equal", "NumpadAdd", "Minus", "NumpadSubtract"], // + and -
     ...["Digit0", "Numpad0", "Home"], // 0 or Home
   ],
+  // "Power Kubb's keys"
+  moves: ["KeyP"],
+  pickMove: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `Digit${n}`), // 1 to 8
 };
 const NOT_ONLY_WEB = new Set(["submit"]);
 // INPUTS.md's actions as keyRows splits them (one row a direction).
