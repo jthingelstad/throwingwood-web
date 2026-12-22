@@ -146,6 +146,7 @@ export function end(ctx) {
 
       const again = ctx.actions?.again;
       const home = ctx.actions?.home;
+      const elsewhere = ctx.actions?.other?.();
       root.replaceChildren(
         h(
           `div.sp-end-in${head.won ? ".sp-won" : ""}`,
@@ -178,6 +179,17 @@ export function end(ctx) {
                     onclick: () => again(),
                   },
                   WORDS.rematch,
+                )
+              : null,
+            elsewhere
+              ? h(
+                  "button.sp-home",
+                  {
+                    type: "button",
+                    "data-test": "end-other",
+                    onclick: () => elsewhere(),
+                  },
+                  "Play something else",
                 )
               : null,
             home

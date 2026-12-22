@@ -111,6 +111,7 @@ import { AWAY_WORDS } from "./away-words.js";
 export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
 import { PitchEmotes } from "./pitch-emotes.js";
+import { OTHER_WORDS } from "../modes/other.js";
 import { PitchDoors } from "./pitch-doors.js";
 import { PitchMaking } from "./pitch-making.js";
 import { PitchChecked } from "./pitch-checked.js";
@@ -437,6 +438,7 @@ export class Pitch {
     room.on("refused", (e) => this.onRefused(e));
     room.on("cast", (e) => this.onCast(e));
     room.on("emote", (e) => this.onEmote(e));
+    room.on("move", (e) => this.onMove(e));
     room.on("error", (e) => {
       this.note("pitch", e.code);
       // an emote refused (PROTOCOL.md section 5 "emote"): nothing said; one the card
@@ -503,6 +505,45 @@ export class Pitch {
   }
   matchSetup() {}
 
+  // PLAY SOMETHING ELSE: the host's, on a page whose account has game modes
+  // (`env.others`, src/main.js), between matches; null when there is nothing to offer.
+  playOther() {
+    const { others, room } = this;
+    if (!others?.on() || this.observe || !room?.isHost() || room.doc?.house)
+      return null;
+    return () => others.open(this);
+  }
+  // A Kubb pitch the host of another one just made for everybody there (`?moved=1`): made
+  // already, whoever comes first, so its record says what it is and nobody is asked.
+  async movedHere() {
+    const { finding } = this;
+    if (!finding || new URLSearchParams(location.search).get("moved") !== "1")
+      return;
+    const rec = await finding.pitchRecord(this.code).catch(() => null);
+    if (rec?.scene && rec.faded == null)
+      this.madeWith = {
+        scene: rec.scene,
+        open: rec.mode !== "invite",
+        name: rec.name ?? null,
+        tag: rec.tag ?? null,
+      };
+  }
+  // The host took everyone to another pitch; or everyone but this player, whose account
+  // cannot play it: that is said, and no more.
+  onMove({ to, variant }) {
+    if (to) return this.others?.go(to, variant, { moved: true });
+    this.lobby?.say?.(OTHER_WORDS.left);
+    if (this.mode === "match")
+      this.cards.notice({
+        title: OTHER_WORDS.left,
+        actions: [
+          ...(this.observe ? [] : [["LOBBY", () => this.rematch(false), "go"]]),
+          ["HOME", this.home],
+        ],
+        test: "others-left",
+      });
+  }
+
   // The card between matches: the lobby, or an observer's.
   makeLobby(name) {
     const { game, cards } = this;
@@ -552,6 +593,8 @@ export class Pitch {
             kick: (id) => this.askKick(id),
             share: () => this.share(),
             replay: () => this.lastReplay && this.watch(this.lastReplay),
+            // the host's PLAY SOMETHING ELSE in the lobby's menu, or null
+            other: () => this.playOther(),
             home: this.home,
           },
           // signed in with a profile, its name, with no picker (Jamie, 2026-12-10)
@@ -577,6 +620,8 @@ export class Pitch {
       );
       if (this.observe && players.length === 0) return this.nothingToWatch();
     }
+    if (room.v === 0 && !this.madeWith) await this.movedHere();
+    if (this.mode === "gone") return;
     this.ready = true;
     // a pitch this page made through the api (makeRecord) is new here whatever the
     // pitch server wrote into its lobby first

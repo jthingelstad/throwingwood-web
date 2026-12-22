@@ -142,6 +142,7 @@ import { element } from "./ui/preact/bridge.js";
 import { loadMode, modesFor } from "./modes/index.js";
 import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
+import { moveEveryone, openOther } from "./modes/other.js";
 import { startModeSolo } from "./modes/solo.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
 import { loadOnline, onlineRows } from "./modes/online-games.js";
@@ -1289,6 +1290,38 @@ async function openMode(code) {
   }
 }
 
+// "Play something else" on a pitch (src/modes/other.js), offered to an account that has
+// game modes: the ones this build plays, and Kubb. Following a host to another pitch is
+// any page's.
+const others = {
+  ids: () =>
+    apiUrl()
+      ? modesFor({ modes: profileModes() }).filter((id) =>
+          config.modeEngine?.modes?.includes(id),
+        )
+      : [],
+  on: () => others.ids().length > 0,
+  go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
+  async open(pitch) {
+    const here = pitch.variant ?? null;
+    const mods = await Promise.all(
+      others
+        .ids()
+        .filter((id) => id !== here)
+        .map((id) => loadMode(id).catch(() => null)),
+    );
+    openOther(ui, [...(here ? [KUBB_MODE] : []), ...mods.filter(Boolean)], {
+      move: (id) =>
+        moveEveryone({
+          room: pitch.room,
+          api: findingApi({ base: apiUrl() }),
+          variant: id === KUBB_MODE.id ? null : id,
+        }),
+      href: (code, id) => pitchHref(code, id, { moved: true }),
+    });
+  },
+};
+
 // A game mode's page opens only for an account that has the mode: its module, once it may
 // (src/modes/door.js). Until then the card says why not, over the bare pitch.
 async function modeDoor(cards) {
@@ -1571,6 +1604,7 @@ async function boot() {
       ui,
       code,
       home,
+      others,
       pitchUrl: pitchUrl(),
       apiUrl: apiUrl(),
       // 2.1, finding a game (docs/MULTIPLAYER.md "Finding a game"): revision 3, cards,

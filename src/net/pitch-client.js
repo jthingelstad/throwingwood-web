@@ -442,6 +442,8 @@ export class PitchClient {
       if (typeof token === "string" && token) m.card = token;
     }
     if (emotes) m.emotes = 1;
+    // it can follow the others to another pitch (PROTOCOL.md section 5 "move")
+    if (this.rev >= REVISION_CARDS) m.moves = 1;
     if (this.variant) m.variant = this.variant;
     if (this.key) m.key = this.key;
     // the PIN this player typed (PROTOCOL.md 4c): carried on every join until joined
@@ -591,6 +593,15 @@ export class PitchClient {
         if (!this.joined || typeof m.id !== "string" || typeof m.m !== "string")
           return;
         return this.emit("emote", { from: m.m, id: m.id });
+      // the host took everyone to another pitch, or everyone but this one (`to` null)
+      case "move":
+        if (!this.joined || (m.to !== null && !PITCH_CODE.test(m.to ?? "")))
+          return;
+        return this.emit("move", {
+          from: m.m,
+          to: m.to,
+          variant: typeof m.variant === "string" ? m.variant : null,
+        });
       // the pitch's PIN set or cleared (PROTOCOL.md 4c): unstamped
       // (every one is passed on, with who set it: a new PIN in place of an old one says
       // true again)
@@ -970,6 +981,7 @@ export class PitchClient {
   }
 
   onOk(m) {
+    if (m.re === "move") return this.moved(m.id, null);
     if (m.re === "act") {
       if (!m.dup) this.stampOwn(m.s);
       const mine = this.ack(m.id, m.n, m.seq);
@@ -1037,6 +1049,8 @@ export class PitchClient {
   }
 
   onError(m) {
+    if (m.re === "move" && this.moved(m.id, new PitchError(m.code, m.message)))
+      return;
     if (m.code === "replaced") return this.replaced(m.why === "kicked");
     // another device of the account became the one in use (server 42, PROTOCOL.md
     // section 5 "release"): a joined player stops here for good, as a replaced one
@@ -1299,6 +1313,30 @@ export class PitchClient {
     if (this.rev < REVISION_CARDS || !this.emotesOn()) return false;
     if (typeof id !== "string" || !id) return false;
     return this.send({ t: "emote", id });
+  }
+
+  /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb). It
+   * resolves once the pitch has told them, and rejects with a PitchError. */
+  move(to, variant = null) {
+    return new Promise((resolve, reject) => {
+      const id = randomString(12, ID_ALPHABET);
+      const timer = setTimeout(
+        () => this.moved(id, new PitchError("timeout", "No answer.")),
+        pitchTune.answerMs,
+      );
+      this.moving = { id, resolve, reject, timer };
+      if (!this.send({ t: "move", id, to, variant }))
+        this.moved(id, new PitchError("closed", "Not on the pitch."));
+    });
+  }
+  moved(id, err) {
+    const m = this.moving;
+    if (!m || m.id !== id) return false;
+    this.moving = null;
+    clearTimeout(m.timer);
+    if (err) m.reject(err);
+    else m.resolve();
+    return true;
   }
 
   /** Aim to the other players; `all` reaches observers unthinned. A player only: the

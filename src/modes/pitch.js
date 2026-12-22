@@ -36,9 +36,16 @@ export const PITCH_WORDS = {
 const T = PITCH_WORDS;
 
 // Where a code opens: in its mode, or as Kubb's.
-export function pitchHref(code, variant, here = globalThis.location) {
+// `moved`: by "Play something else", whose Kubb pitch asks nothing (Pitch.movedHere).
+export function pitchHref(
+  code,
+  variant,
+  { moved = false, here = globalThis.location } = {},
+) {
   const q = new URLSearchParams(here?.search ?? "");
-  for (const k of ["make", "open", "solo", "resume", "play"]) q.delete(k);
+  for (const k of ["make", "open", "solo", "resume", "play", "moved"])
+    q.delete(k);
+  if (moved && !variant) q.set("moved", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   const s = q.toString();
@@ -70,6 +77,8 @@ export class ModePitch extends Pitch {
     this.game.useMode(env.mod, {
       actions: {
         ...(this.observe ? {} : { again: () => this.rematch(true) }),
+        // asked when the end shows: a function for the host, else null
+        other: () => this.playOther(),
         home: this.home,
         games: this.games,
       },
@@ -231,6 +240,7 @@ export class ModePitch extends Pitch {
     return new ModeLobby(this.cards, this.mod, {
       share: () => this.share(),
       start: () => this.start(),
+      other: () => this.playOther(),
       games: this.games,
       home: this.home,
     });

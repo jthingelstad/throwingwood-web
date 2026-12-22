@@ -148,28 +148,36 @@ games that wait for this player. Under the list, "your turn" notices are turned 
 
 ## What a part is given (`ctx`)
 
-| Call                            | What it does                                                                                             |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `root`                          | the part's own element, over the whole screen. Taps go through it: a control sets `pointer-events: auto` |
-| `view()`, `need()`              | the engine's words now                                                                                   |
-| `mayAct()`                      | whether this device acts now (false during a moment)                                                     |
-| `mySide()`                      | `"A"`, `"B"`, or null while watching                                                                     |
-| `side(X)`                       | a side's `{ name, face }`, as Kubb's score plate has them                                                |
-| `act({ act, ... })`             | sends the mode's own action, logged, hashed and shared like a throw: `{ ok, why? }`                      |
-| `pick("kubb")`, `pick("point")` | the next tap on the pitch, for a move that is aimed: a promise of `{ kubb }`, `{ x, y }` or null         |
-| `cancelPick()`                  | gives a pick up; so do Escape and the next view                                                          |
-| `whole(on)`                     | shows the whole pitch, on a phone too, while a move is aimed; the next view puts it back                 |
-| `hold()`                        | in `moments`: the game waits on this moment past the 8 seconds, until the function it answers is called  |
-| `screenOf({ x, y })`            | a ground point's place on the screen, CSS px, or null                                                    |
-| `items()`                       | the pieces as drawn                                                                                      |
-| `openHow()`                     | shows the rules                                                                                          |
-| `sound`, `reduced()`            | the page's sound (or null), and whether motion is to be reduced                                          |
-| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent                       |
+| Call                            | What it does                                                                                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `root`                          | the part's own element, over the whole screen. Taps go through it: a control sets `pointer-events: auto`                                                                                |
+| `view()`, `need()`              | the engine's words now                                                                                                                                                                  |
+| `mayAct()`                      | whether this device acts now (false during a moment)                                                                                                                                    |
+| `mySide()`                      | `"A"`, `"B"`, or null while watching                                                                                                                                                    |
+| `side(X)`                       | a side's `{ name, face }`, as Kubb's score plate has them                                                                                                                               |
+| `act({ act, ... })`             | sends the mode's own action, logged, hashed and shared like a throw: `{ ok, why? }`                                                                                                     |
+| `pick("kubb")`, `pick("point")` | the next tap on the pitch, for a move that is aimed: a promise of `{ kubb }`, `{ x, y }` or null                                                                                        |
+| `cancelPick()`                  | gives a pick up; so do Escape and the next view                                                                                                                                         |
+| `whole(on)`                     | shows the whole pitch, on a phone too, while a move is aimed; the next view puts it back                                                                                                |
+| `hold()`                        | in `moments`: the game waits on this moment past the 8 seconds, until the function it answers is called                                                                                 |
+| `screenOf({ x, y })`            | a ground point's place on the screen, CSS px, or null                                                                                                                                   |
+| `items()`                       | the pieces as drawn                                                                                                                                                                     |
+| `openHow()`                     | shows the rules                                                                                                                                                                         |
+| `sound`, `reduced()`            | the page's sound (or null), and whether motion is to be reduced                                                                                                                         |
+| `actions`                       | what the end screen may offer: `again`, `home`, `games`, each a function or absent, and `other()`, which answers a function for "Play something else" or null, asked when the end shows |
 
 Points are in the frame the view is in, the thrower's, as everywhere on this page. A part
 keeps to `ctx` and never reaches for the Game. The host is `src/game/mode-host.js`; the
 Game's side is `useMode(module, { actions })` and `actVariant(action)`. A need of kind
 `variant` is a mode's own question: the aim is put away until the mode's action answers it.
+
+## Play something else
+
+The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
+in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb the lobby's
+menu and the end card. Only an account with modes is offered it. The host's page makes the
+new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. A player
+whose account lacks the mode stays, and reads that the others went; the mode is not named.
 
 ## The development page
 

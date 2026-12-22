@@ -1,0 +1,69 @@
+// "Play something else" (src/modes/other.js) and the pitch's `move` frame (PROTOCOL.md
+// section 5): the client's half, on a socket of the test's own.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { moveEveryone } from "../../src/modes/other.js";
+import { PitchClient } from "../../src/net/pitch-client.js";
+
+const api = (code, asked = []) => ({
+  asked,
+  makePitch: async (body) => (asked.push(body), code && { code }),
+});
+
+test("the new pitch is made first, in the mode, then everyone is told", async () => {
+  const told = [];
+  const room = { move: async (...a) => told.push(a) };
+  const a = api("k7m2qx4p");
+  assert.equal(
+    await moveEveryone({ room, api: a, variant: "two" }),
+    "k7m2qx4p",
+  );
+  await moveEveryone({ room, api: a, variant: null });
+  assert.deepEqual(a.asked, [
+    { mode: "invite", variant: "two" },
+    { mode: "invite", scene: "day" },
+  ]);
+  assert.deepEqual(told, [
+    ["k7m2qx4p", "two"],
+    ["k7m2qx4p", null],
+  ]);
+  await assert.rejects(moveEveryone({ room, api: api(null), variant: "two" }));
+  assert.equal(told.length, 2, "nobody is moved to a pitch that was not made");
+});
+
+// A client that is on a pitch, as far as `move` can tell.
+function joined() {
+  const sent = [];
+  const c = Object.create(PitchClient.prototype);
+  Object.assign(c, { joined: true, sent, heard: [] });
+  c.send = (m) => (sent.push(m), true);
+  c.emit = (name, e) => c.heard.push([name, e]);
+  return c;
+}
+
+test("a move is answered once, by its own id", async () => {
+  const c = joined();
+  const went = c.move("k7m2qx4p", "two");
+  const { id, ...rest } = c.sent[0];
+  assert.deepEqual(rest, { t: "move", to: "k7m2qx4p", variant: "two" });
+  assert.equal(c.moved("another", null), false);
+  c.onOk({ t: "ok", re: "move", id, moved: 1, stayed: 0 });
+  await went;
+  const refused = c.move("k7m2qx4p");
+  c.onError({ re: "move", id: c.sent[1].id, code: "playing", message: "" });
+  await assert.rejects(refused, { code: "playing" });
+  c.send = () => false;
+  await assert.rejects(c.move("k7m2qx4p"), { code: "closed" });
+});
+
+test("a move heard: where to, or that the others went", () => {
+  const c = joined();
+  c.frame({ t: "move", m: "host", to: "k7m2qx4p", variant: "two" });
+  c.frame({ t: "move", m: "host", to: null });
+  c.frame({ t: "move", m: "host", to: "../elsewhere", variant: "two" });
+  c.frame({ t: "move", m: "host" });
+  assert.deepEqual(c.heard, [
+    ["move", { from: "host", to: "k7m2qx4p", variant: "two" }],
+    ["move", { from: "host", to: null, variant: null }],
+  ]);
+});
