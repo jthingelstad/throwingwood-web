@@ -315,3 +315,42 @@ browserTest(
     }
   },
 );
+
+// The replay of a resigned match makes the resignation's own actions from the trail.
+// Before web 3.2.47 the wait above ended it a second time there, on an engine that only
+// replays: "The pitch did not load ... a replay is read only" (QA 2026-12-21).
+browserTest(
+  "the replay of a resigned match plays to its end card",
+  async () => {
+    const page = await open(env, "/p/abcdefgh?solo=1&nohowto=1");
+    try {
+      await toComputersTurn(page);
+      await page.evaluate(() => window.__kubb.game.resign("A"));
+      await overSoon(page);
+      await page.click("[data-test=watch-replay]");
+      await page.waitForSelector("[data-test=replay-play]");
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        window.__endedInReplay = 0;
+        const end = g.endResignation.bind(g);
+        g.endResignation = () => {
+          window.__endedInReplay++;
+          end();
+        };
+      });
+      await page.getByRole("button", { name: "4x", exact: true }).click();
+      const end = page.locator("[data-test=winner-home]");
+      for (let i = 0; i < 60 && !(await end.isVisible()); i++) {
+        await page
+          .click("[data-test=replay-next]", { timeout: 300 })
+          .catch(() => {});
+        await page.waitForTimeout(100);
+      }
+      await end.waitFor({ timeout: 15000 });
+      assert.equal(await page.evaluate(() => window.__endedInReplay), 0);
+      assert.deepEqual(pageErrors(page), []);
+    } finally {
+      await page.context().close();
+    }
+  },
+);
