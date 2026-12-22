@@ -33,6 +33,10 @@ export function makeMoments(ctx, race) {
 
   function play(event) {
     const mine = event.lane === race.side;
+    // the second game says its rivals' doings on its hit line (many-hud.js), and a king
+    // there is a clear, not a finish: only your own early king is said over the pitch
+    if (race.view?.many && !(mine && event.kind === "earlyKing"))
+      return undefined;
     const who = laneName(
       ctx,
       race.view?.lanes?.[event.lane],

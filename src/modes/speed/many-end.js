@@ -3,7 +3,7 @@
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
 import { h } from "../../ui/dom.js";
 import { WORDS, clock } from "./words.js";
-import { manyName, ordinal } from "./many-hud.js";
+import { manyName, ordinal, placeOut } from "./many-hud.js";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
@@ -34,17 +34,38 @@ export function manyHead(view, side, nameOf) {
   };
 }
 
+// The head of the end shown as you go out, before the race is over: your place is final.
+export function outHead(view, side) {
+  const n = Object.keys(view?.lanes ?? {}).length;
+  const place = view?.lanes?.[side]?.place ?? placeOut(view, side);
+  return {
+    won: false,
+    title: "You're out",
+    why: `You came ${ordinal(place)} of ${n}`,
+  };
+}
+
 export function manyEnd(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   ctx.root.append(root);
   let shown = null;
+  // a way out asked for while the rest of the race runs on (the end shown early): taken
+  // once the race is over, so the finished game is sent before the next begins
+  let pending = null;
   return {
     show(need, view) {
       if (shown === view) return;
       shown = view;
+      const early = need?.kind !== "over";
+      if (!early && pending) {
+        const go = pending;
+        pending = null;
+        go();
+        return;
+      }
       const side = view?.lane ?? ctx.mySide() ?? "A";
       const nameOf = (X) => manyName(ctx, view, X, side);
-      const head = manyHead(view, side, nameOf);
+      const head = early ? outHead(view, side) : manyHead(view, side, nameOf);
       const order = finishOrder(view);
       const of = view?.many?.cracksOut ?? 3;
       const table = h(
@@ -68,7 +89,10 @@ export function manyEnd(ctx) {
             const l = view.lanes[L] ?? {};
             return h(
               `tr${L === side ? ".sp-me" : ""}`,
-              h("td", String(l.place ?? i + 1)),
+              h(
+                "td",
+                l.place != null ? String(l.place) : early ? "" : String(i + 1),
+              ),
               h("th", { scope: "row" }, nameOf(L)),
               h("td", `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),
@@ -78,6 +102,13 @@ export function manyEnd(ctx) {
           }),
         ),
       );
+      const wait = (fn) => {
+        pending = fn;
+        const say = root.querySelector(".many-finishing");
+        if (say) say.textContent = WORDS.finishingGo;
+        for (const b of root.querySelectorAll(".sp-end-go button"))
+          b.disabled = true;
+      };
       const again = ctx.actions?.again;
       const home = ctx.actions?.home;
       const games = ctx.actions?.games;
@@ -87,7 +118,9 @@ export function manyEnd(ctx) {
           h("h2.sp-word.sp-end-title", head.title),
           head.why ? h("p.sp-end-why.sp-word", head.why) : null,
           h("div.sp-splits-wrap", table),
-          ctx.actions?.paid?.() ?? null,
+          early
+            ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
+            : (ctx.actions?.paid?.() ?? null),
           h(
             "div.sp-end-go",
             again
@@ -96,7 +129,7 @@ export function manyEnd(ctx) {
                   {
                     type: "button",
                     "data-test": "speed-rematch",
-                    onclick: () => again(),
+                    onclick: () => (early ? wait(again) : again()),
                   },
                   WORDS.rematch,
                 )
@@ -104,7 +137,10 @@ export function manyEnd(ctx) {
             home
               ? h(
                   "button.sp-home",
-                  { type: "button", onclick: () => home() },
+                  {
+                    type: "button",
+                    onclick: () => (early ? wait(home) : home()),
+                  },
                   WORDS.home,
                 )
               : null,
@@ -114,7 +150,7 @@ export function manyEnd(ctx) {
                   {
                     type: "button",
                     "data-test": "end-games",
-                    onclick: () => games(),
+                    onclick: () => (early ? wait(games) : games()),
                   },
                   WORDS.games,
                 )

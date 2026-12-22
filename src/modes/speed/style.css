@@ -750,9 +750,10 @@
   white-space: nowrap;
 }
 
-/* ---------- the second game (many-hud.js): a block at the top left, clear of MENU and the
-   minimap's column (--many-right): the clock and the pressure, your plate, the moment, who you
-   hit, then the other seven a line each, all above the far line, never over the throw. */
+/* ---------- the second game (many-hud.js): a block at the top, in the free band between the
+   minimap and MENU (--many-left, --many-right), kept short so it stands above the far
+   kubbs and the hall's board: the clock and the pressure, the seven rivals as tiles with the
+   hit line under them, then your plate. */
 .many-top {
   position: absolute;
   top: calc(6px + env(safe-area-inset-top, 0px));
@@ -761,28 +762,34 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 3px;
+  gap: 4px;
   pointer-events: none;
 }
-.many-head {
+.many-row {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 100%;
 }
-.many .sp-time {
-  font-size: 40px;
-  line-height: 1;
-}
-.many-press-box {
+.many-head {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   line-height: 1;
-  gap: 1px;
+}
+.many .sp-time {
+  font-size: 34px;
+  line-height: 1;
+}
+.many-press-box {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1;
 }
 .many-press {
-  font-size: 24px;
-  -webkit-text-stroke-width: 6px;
+  font-size: 18px;
+  -webkit-text-stroke-width: 5px;
 }
 .many-press[data-level="2"] {
   color: var(--sp-me);
@@ -792,98 +799,75 @@
   color: var(--sp-behind);
 }
 .many-press-next {
-  font-size: 12px;
+  font-size: 11px;
   -webkit-text-stroke-width: 4px;
 }
-/* yours: the plate, King Race's strip (a slate plate, your colour under it) */
-.many-plate {
-  padding: 4px 9px 5px;
-  background: #232a35;
-  border-bottom: 3px solid var(--sp-me);
-  border-radius: 4px;
-  box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
+/* the rivals and the hit line */
+.many-side {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 2px;
 }
-.many-plate {
-  --c: var(--sp-me);
+.many-tiles {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.many-o {
+.many-t {
   --c: var(--sp-them);
-}
-.many-plate[data-out="1"] {
-  opacity: 0.6;
-}
-.many-mine-row {
   display: flex;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
+  width: 24px;
+  height: 18px;
+  border-radius: 3px;
+  background: #232a35;
+  box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
+  border-bottom: 2px solid transparent;
 }
-.many-you {
-  font-size: 16px;
-  -webkit-text-stroke-width: 5px;
-}
-.many-mine-pips {
+.many-t .many-t-cracks {
   display: flex;
-  align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
 }
-.many-mine-cracks,
-.many-o-cracks {
-  display: flex;
-  gap: 3px;
+.many-t .many-crack {
+  width: 5px;
+  height: 5px;
+  border-width: 1.2px;
 }
-.many-crack {
-  display: block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid var(--sp-paper);
-  box-sizing: border-box;
+.many-t[data-hit="1"] {
+  background: #3b4a3a;
+  border-bottom-color: var(--sp-ahead);
 }
-.many-crack.on {
-  background: var(--sp-behind);
-  border-color: var(--sp-behind);
+.many-t[data-at-me="1"] {
+  animation: many-at-me 0.5s ease-in-out infinite alternate;
 }
-.many-o-cracks .many-crack {
-  width: 8px;
-  height: 8px;
-  border-width: 1.5px;
+@keyframes many-at-me {
+  to {
+    background: var(--sp-behind);
+  }
 }
-.many-coming {
+.many-t[data-out="1"] {
+  background: rgba(35, 42, 53, 0.35);
+  box-shadow: none;
+}
+.many-t[data-out="1"] .many-t-cracks {
+  opacity: 0.35;
+}
+.many-hit {
+  margin: 0;
+  min-height: 15px;
+  max-width: 100%;
   font-size: 14px;
   -webkit-text-stroke-width: 4px;
-}
-.many-coming[data-soon="0"] {
-  color: var(--sp-me);
-}
-.many-coming[data-soon="1"] {
-  color: var(--sp-behind);
-}
-.many-aim {
-  font-size: 13px;
-  -webkit-text-stroke-width: 4px;
-}
-/* the hit sent and the hit taken: a word under the plate for a moment */
-.many-flash {
-  position: relative;
-  height: 0;
-  align-self: stretch;
-}
-.many-moment {
-  position: absolute;
-  left: 2px;
-  top: -2px;
-  margin: 0;
   white-space: nowrap;
-  font-size: 20px;
-  -webkit-text-stroke-width: 6px;
-  animation: many-moment 1.8s ease-out forwards;
-}
-.many-moment + .many-moment {
-  top: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: many-hit 0.4s ease-out;
 }
 .many-sent {
   color: var(--sp-ahead);
@@ -895,144 +879,129 @@
 .many-clear {
   color: var(--sp-me);
 }
-.many-ko {
-  color: var(--sp-paper);
-}
-@keyframes many-moment {
-  0% {
-    opacity: 0;
-    transform: translateX(-6px) scale(1.15);
-  }
-  10% {
-    opacity: 1;
-    transform: none;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
+@keyframes many-hit {
+  from {
+    transform: translateX(-6px);
     opacity: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .many-moment {
-    animation: many-still 1.8s step-end forwards;
+  .many-hit,
+  .many-t[data-at-me="1"] {
+    animation: none;
   }
-  @keyframes many-still {
-    to {
-      opacity: 0;
-    }
+  .many-t[data-at-me="1"] {
+    background: var(--sp-behind);
   }
 }
-/* (a moment showing: who you hit and the others step aside for it) */
-.many-flash:not(:empty) ~ .many-aim,
-.many-flash:has(.many-moment + .many-moment) ~ .many-others {
-  visibility: hidden;
-}
-/* the other seven: two columns of a line each, small, on a dim plate */
-.many-others {
-  margin: 0;
-  padding: 3px 6px;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(2, auto auto auto);
-  gap: 1px 5px;
-  align-items: center;
-  background: rgba(35, 42, 53, 0.78);
+/* yours: the plate, King Race's strip (a slate plate, your colour under it) */
+.many-plate {
+  --c: var(--sp-me);
+  padding: 3px 8px 4px;
+  background: #232a35;
+  border-bottom: 3px solid var(--sp-me);
   border-radius: 4px;
-  font-family: var(--display, "Londrina Solid", sans-serif);
-  line-height: 1.2;
+  box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
 }
-.many-o {
-  display: contents;
+.many-plate[data-out="1"] {
+  opacity: 0.6;
 }
-.many-o-name {
-  font-size: 12px;
-  color: var(--sp-paper);
-  max-width: 6.6em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.many-mine-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
-.many-o-pips {
-  display: none;
+.many-you {
+  font-size: 15px;
+  -webkit-text-stroke-width: 5px;
 }
-.many-o-inc {
-  font-size: 12px;
+.many-mine-pips {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+.many-mine-pips .sp-pip {
+  width: 11px;
+  height: 20px;
+}
+.many-mine-pips .sp-king {
+  width: 16px;
+  height: 22px;
+}
+.many-mine-cracks {
+  display: flex;
+  gap: 3px;
+}
+.many-crack {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--sp-paper);
+  box-sizing: border-box;
+}
+.many-crack.on {
+  background: var(--sp-behind);
+  border-color: var(--sp-behind);
+}
+.many-coming {
+  margin: 0;
+  font-size: 13px;
+  -webkit-text-stroke-width: 4px;
+}
+.many-coming[data-soon="0"] {
+  color: var(--sp-me);
+}
+.many-coming[data-soon="1"] {
   color: var(--sp-behind);
-  min-width: 2.2ch;
-}
-.many-o[data-out="1"] > * {
-  opacity: 0.45;
-}
-.many-o[data-out="1"] .many-o-inc {
-  color: var(--sp-paper);
-}
-.many-o[data-hit="1"] .many-o-name {
-  color: var(--sp-ahead);
 }
 .many[data-phase="over"] .many-top {
   visibility: hidden;
 }
-/* wide: the others one column, with their kubbs */
 @media (min-width: 900px) and (min-height: 560px) {
   .many .sp-time {
-    font-size: 56px;
+    font-size: 48px;
   }
   .many-top {
     top: 12px;
-    gap: 5px;
-  }
-  .many-you {
-    font-size: 20px;
-  }
-  .many-coming {
-    font-size: 17px;
-  }
-  .many-aim {
-    font-size: 15px;
-  }
-  .many-others {
-    grid-template-columns: auto auto auto auto;
-    gap: 3px 8px;
-    padding: 6px 9px;
-  }
-  .many-o-name {
-    font-size: 15px;
-    max-width: 9em;
-  }
-  .many-o-inc {
-    font-size: 15px;
-  }
-  .many-o-pips {
-    display: flex;
-    gap: 2px;
-    align-items: flex-end;
-  }
-  .many-o-pips .sp-pip {
-    width: 7px;
-    height: 13px;
-  }
-  .many-moment + .many-moment {
-    top: 26px;
-  }
-  .many-moment {
-    font-size: 26px;
-  }
-}
-/* sideways on a phone: the clock and your plate in a row, the others under them */
-@media (max-height: 500px) and (orientation: landscape) {
-  .many-head {
-    flex-direction: row;
-  }
-  .many .sp-time {
-    font-size: 30px;
+    gap: 6px;
   }
   .many-press {
+    font-size: 22px;
+  }
+  .many-t {
+    width: 32px;
+    height: 24px;
+  }
+  .many-t .many-crack {
+    width: 7px;
+    height: 7px;
+  }
+  .many-hit {
     font-size: 18px;
   }
-  .many-others {
-    grid-template-columns: repeat(2, auto auto auto);
+  .many-you {
+    font-size: 19px;
+  }
+  .many-mine-pips .sp-pip {
+    width: 13px;
+    height: 24px;
+  }
+  .many-coming {
+    font-size: 16px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .many .sp-time {
+    font-size: 28px;
+  }
+  .many-top {
+    flex-direction: row;
+    gap: 10px;
   }
 }
 /* the second game's end table: whole names */
@@ -1040,4 +1009,10 @@
   max-width: none;
   white-space: nowrap;
   overflow: visible;
+}
+.many-finishing {
+  margin: 2px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sp-paper);
 }

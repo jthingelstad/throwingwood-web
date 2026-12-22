@@ -9,6 +9,7 @@ import { holdMatch, matchHeld } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
 import { startStamp } from "../game/clock.js";
 import { majorMinor } from "../engine/registry.js";
+import { h, button } from "../ui/dom.js";
 import {
   dropModeGame,
   finishModeGame,
@@ -16,6 +17,7 @@ import {
   keptModeGame,
   modeLevel,
   sentModeGame,
+  setModeLevel,
 } from "./saves.js";
 
 export const SOLO_WORDS = {
@@ -31,7 +33,76 @@ export const SOLO_WORDS = {
   home: "HOME",
   over: "Game over",
   pick: "Pick a game",
+  levels: [
+    ["beginner", "Beginner"],
+    ["club", "Club"],
+    ["pro", "Pro"],
+  ],
+  against: "Computers",
 };
+
+// The computer level of a mode's game: the mode's own for its first game (the home's
+// choice), each other game's kept apart (a level picked for one is not the other's).
+export const gameLevelKey = (mod, gameId, first) =>
+  gameId && gameId !== first ? `${mod.id}.${gameId}` : mod.id;
+
+// The card that asks which game: each with its line (the mode's `gameLines`), the first
+// the default, a level choice on every other game (its computers' level), over a backdrop
+// of its own. choose(id) is called once; home() leaves.
+export function gamesCard(mod, offered, { choose, home, store }) {
+  const first = offered[0]?.id;
+  const lines = mod.gameLines ?? {};
+  const rows = offered.map((g, i) => {
+    const key = gameLevelKey(mod, g.id, first);
+    let levelRow = null;
+    if (g.id !== first) {
+      const now = modeLevel({ id: key, home: mod.home }, store);
+      const chips = SOLO_WORDS.levels.map(([id, word]) =>
+        h(
+          "button.games-level",
+          {
+            type: "button",
+            "aria-pressed": String(id === now),
+            "data-level": id,
+            onclick: (e) => {
+              setModeLevel(key, id, store);
+              for (const b of e.currentTarget.parentNode.children)
+                b.setAttribute("aria-pressed", String(b === e.currentTarget));
+            },
+          },
+          word,
+        ),
+      );
+      levelRow = h(
+        "div.games-levels",
+        { role: "group", "aria-label": SOLO_WORDS.against },
+        h("span.games-against", SOLO_WORDS.against),
+        ...chips,
+      );
+    }
+    return h(
+      "div.games-row",
+      { "data-game": g.id },
+      button(g.name, () => choose(g.id), i === 0 ? "go" : "", {
+        "data-test": `game-${g.id}`,
+        ...(i === 0 ? { "data-default": true } : {}),
+      }),
+      lines[g.id] ? h("p.games-line", lines[g.id]) : null,
+      levelRow,
+    );
+  });
+  return h(
+    "div.card.games-card",
+    { "data-test": "mode-pick", role: "dialog", "aria-label": SOLO_WORDS.pick },
+    h("p.kicker", mod.name),
+    h("h2.display", SOLO_WORDS.pick),
+    ...rows,
+    h(
+      "div.games-foot",
+      button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
+    ),
+  );
+}
 
 // The games a mode's Home start offers (the mode's `games`, its first the one it had
 // alone), each with the name the engine gives it: [{ id, name }]. One or none: [].
@@ -159,25 +230,22 @@ export async function startModeSolo({
   let which = offered.some((g) => g.id === named) ? named : null;
   const pick = () =>
     new Promise((resolve) => {
-      game.newPractice({});
-      cards.notice({
-        kicker: mod.name,
-        title: SOLO_WORDS.pick,
-        actions: [
-          ...offered.map((g, i) => [
-            g.name,
-            () => resolve(g.id),
-            i === 0 ? "go" : "",
-          ]),
-          [SOLO_WORDS.home, home, "quiet"],
-        ],
-        test: "mode-pick",
-      });
+      const close = cards.show(
+        gamesCard(mod, offered, {
+          choose: (id) => (close(), resolve(id)),
+          home,
+        }),
+        null,
+        { scrim: "games-scrim" },
+      );
     });
   const fresh = async () => {
     if (offered.length && !which) which = await pick();
     cards.close();
-    level = modeLevel(mod);
+    level = modeLevel({
+      id: gameLevelKey(mod, which, offered[0]?.id),
+      home: mod.home,
+    });
     const { name, throwEntry } = you();
     const variantOptions =
       which && which !== offered[0]?.id

@@ -120,6 +120,9 @@ export const WORDS = {
   time: "Time",
   rematch: "Rematch",
   paused: "Paused",
+  // the second game's end shown as you go out: the others run on to the end behind it
+  finishing: "The others finish the race.",
+  finishingGo: "Finishing the race…",
   goOn: "Go on",
   home: "Home",
   games: "Games",
