@@ -69,6 +69,16 @@ export function homeStart(start) {
   };
 }
 
+// Whether the match that was played had those same two sides: the person against the
+// computer, by the check's facts (`vsBot`, on each seat that met the computer). A mode may
+// seat its players from other options than those `homeStart` reads.
+export function homeSeats({ side, bot }, seats) {
+  const met = (x) => typeof seats?.[x]?.vsBot === "string";
+  return (
+    isObject(seats) && Object.keys(seats).length === 2 && met(side) && !met(bot)
+  );
+}
+
 export function createModeGames({ store, tags, now }) {
   const chips = createModeChips({ store, now });
 

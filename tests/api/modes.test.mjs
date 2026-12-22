@@ -225,7 +225,7 @@ const META = {
     variant: "baseball",
     teams: {
       A: { players: [{ name: "Brave Birch" }] },
-      B: { players: [{ name: "Epic Hickory" }] },
+      B: { players: [{ name: "Calm Cedar" }] },
     },
   },
 };
@@ -462,6 +462,8 @@ const checking = () => {
     verifyMatch: async (data, options) => {
       reel.asked.push(options);
       if (reel.out) return reel.out;
+      // from Home, the person (A) met the computer
+      const met = options?.home ? { vsBot: "pro" } : {};
       const lost = { ...reel.facts, result: "lost", runs: 2, ...reel.other };
       return {
         ok: true,
@@ -472,7 +474,7 @@ const checking = () => {
           ).variant,
           engine: "4.0.1",
           rev: 1,
-          seats: { A: reel.facts, B: lost },
+          seats: reel.seats ?? { A: { ...reel.facts, ...met }, B: lost },
         },
       };
     },
@@ -1049,6 +1051,24 @@ both(
     reel.out = null;
     await sendHome(s, a, homeGame());
     assert.equal(s.deviceJobs.length, 0);
+    assert.equal((await chipsOf(s, a)).balance, had);
+    // the seats that were played are not the start's: two people, the computer on the
+    // account's side, on both, or a third
+    const met = { result: "won", how: "nine", vsBot: "pro" };
+    const person = { result: "won", how: "nine" };
+    for (const [seed, seats] of [
+      { A: person, B: person },
+      { A: person, B: met },
+      { A: met, B: met },
+      { A: met, B: person, C: person },
+    ].entries()) {
+      reel.seats = seats;
+      const sent = await sendHome(s, a, homeGame({ seed: 10 + seed }));
+      assert.deepEqual(await s.checkDevices(), ["refused"]);
+      const kept = (await listHome(s, a)).find((x) => x.id === sent.json.id);
+      assert.deepEqual([kept.checked, kept.chips, kept.won], [false, 0, null]);
+    }
+    reel.seats = null;
     assert.equal((await chipsOf(s, a)).balance, had);
     // the result is the check's, not the snapshot's
     reel.facts = { ...reel.facts, result: "lost", how: "king" };

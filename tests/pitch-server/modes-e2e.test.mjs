@@ -14,7 +14,7 @@ const META = {
     variant: "baseball",
     teams: {
       A: { players: [{ name: "Brave Birch" }] },
-      B: { players: [{ name: "Epic Hickory" }] },
+      B: { players: [{ name: "Calm Cedar" }] },
     },
   },
 };
@@ -104,7 +104,7 @@ test("a mode's pitch: made, joined, played, left, resumed on another device, fin
   try {
     const [a, b, c] = [
       await w.signIn("Brave Birch"),
-      await w.signIn("Epic Hickory"),
+      await w.signIn("Calm Cedar"),
       await w.signIn("Acorn Queen"),
     ];
     const store = w.server.api.accountStore;
