@@ -177,6 +177,14 @@ function outcome.baton(res, pieces, side, illegal)
 		if p and p.role == "field" and p.half == side then o.ownHalfHit[#o.ownHalfHit + 1] = id end
 	end
 	table.sort(o.ownHalfHit)
+	-- (4.0.7) when each piece was first struck, by anything (touchT) and by the baton itself
+	-- (batonT), in seconds from the release: for a rule that asks what came first
+	o.touchT, o.batonT = {}, {}
+	for id, b in pairs(res.bodies or {}) do
+		if b.kind == "kubb" or b.kind == "king" then
+			o.touchT[id], o.batonT[id] = b.touchT, b.batonT
+		end
+	end
 	return o
 end
 

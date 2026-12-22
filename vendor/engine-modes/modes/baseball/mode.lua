@@ -7,16 +7,17 @@ import "modes/baseball/rules"
 local baseball, debris = tw.baseball, tw.debris
 local other = tw.pitch.other
 
-local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 1, seats = 1,
+local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 2, seats = 1,
 	batons = 6, togo = true, Game = baseball.Game,
 	scenes = { { id = "ballpark", name = "Ballpark", surfaces = { "grass" }, sets = { "classic" } } } }
 
 -- Every fixed string the mode writes into a saved game: its state's values, then its rulings.
 def.words = {}
 for w in ([[baseball choose play throwoff over top bottom hit miss
-	run strike king half joined final field returned refill illegal early base
-	strikes batons walkoff nine resigned]]):gmatch("%S+") do def.words[w] = true end
-for _, w in ipairs { "1 run", "king: 1 run", "king down early: put back", "throw-off: hit", "throw-off: miss" } do
+	run strike king half joined final field returned refill illegal early base order
+	strikes batons walkoff innings kings resigned]]):gmatch("%S+") do def.words[w] = true end
+for _, w in ipairs { "1 run", "king: 1 run", "king on the rebound: 1 run", "king down early: a run and a king to the other side",
+	"throw-off: hit", "throw-off: miss" } do
 	def.words[w] = true
 end
 for n = 2, 10 do def.words[n .. " runs"] = true end
@@ -30,9 +31,26 @@ end
 
 -- ---------- the computer's choice ----------
 
--- The last bat: it knows what it needs in the ninth, and has the last reply in a throw-off.
+-- The last bat: it knows what it needs in the last inning, and has the last reply in a throw-off.
 function def.cpu(s)
 	if s.m.game.variant.phase == "choose" then return { act = "choose", bat = "last" } end
+end
+
+-- An early king costs a run and a king and the half, so the computer may keep its lines further
+-- from the king than in Kubb (core/cpu's field.king, at every level): the reach across that
+-- counts a king as in the way is baseball.tune.kingFear times Kubb's. Switched off (1) for now.
+local fear, fearOf
+function def.setup(_, setup)
+	if setup.kind ~= "baton" or setup.kingShot then return end
+	local k = baseball.tune.kingFear
+	if k == 1 then return end
+	local kt = tw.cpu.tune.king
+	if fearOf ~= k then
+		fear, fearOf = {}, k
+		for key, x in pairs(kt) do fear[key] = x end
+		for _, key in ipairs { "shortFar", "shortNear", "past", "tail" } do fear[key] = kt[key] * k end
+	end
+	setup.kingTune = fear
 end
 
 function def.act(s, a)
@@ -45,7 +63,7 @@ end
 
 -- The baton's line and its codes, from what it caused, in place of core/match's.
 local STRUCK = { miss = { "missed", "miss" }, king = { "missed the king", "kingMiss" },
-	illegal = { "helicopter: illegal", "helicopter" }, early = { "king down early: put back", "kingEarly" } }
+	illegal = { "helicopter: illegal", "helicopter" } }
 local function ruling(m)
 	local texts, codes = {}, {}
 	local function say(text, code, n)
@@ -55,7 +73,9 @@ local function ruling(m)
 		if e.kind == "field" then
 			say((e.count == 1 and "field kubb" or e.count .. " field kubbs") .. " down", "field", e.count)
 		elseif e.kind == "run" then say(e.count == 1 and "1 run" or e.count .. " runs", "run", e.count)
-		elseif e.kind == "king" then say("king: 1 run", "king", 1)
+		elseif e.kind == "king" then
+			if e.rebound then say("king on the rebound: 1 run", "kingRebound", 1) else say("king: 1 run", "king", 1) end
+		elseif e.kind == "early" then say("king down early: a run and a king to the other side", "kingEarly", 1)
 		elseif e.kind == "returned" then say("base kubb early: raised", "baseEarly")
 		elseif e.kind == "strike" then
 			local w = STRUCK[e.why]
@@ -67,15 +87,16 @@ local function ruling(m)
 	m.ruling = { parts = codes, winner = m.game.winner }
 end
 
--- The rules set the pitch up again in the middle of a turn after a king, and hand the six
--- batons back in the ninth. The wood lying about (core/debris) follows: all of it is picked
--- up after a king, the batons alone at a refill (the kubbs lie where they fell).
+-- The rules set the pitch up again in the middle of a turn after a king (or at the end of a
+-- half, after an early king), and hand the six batons back in the last inning. The wood
+-- lying about (core/debris) follows: all of it is picked up after a king, the batons alone at
+-- a refill (the kubbs lie where they fell).
 function def.resolved(m, _, _, setup)
 	if setup.kind ~= "baton" then return end
 	ruling(m)
 	local king, refill = false, false
 	for _, e in ipairs(m.game.variant.events) do
-		if e.kind == "king" then king = true elseif e.kind == "refill" then refill = true end
+		if e.kind == "king" or e.kind == "early" then king = true elseif e.kind == "refill" then refill = true end
 	end
 	if king then
 		debris.clear(m.debris)
@@ -104,6 +125,7 @@ function baseball.view(g, null)
 	local v = g.variant
 	local home = other(v.away)
 	local out = { phase = v.phase, away = v.away, chooser = v.wait, inning = v.inning, half = v.half,
+		innings = baseball.INNINGS, last = g:last(),
 		strikes = v.strikes, batonsLeft = v.phase == "over" and 0 or g.batonsLeft, unlimited = g:unlimited(),
 		line = {}, box = {}, how = g.how, events = copy(v.events) }
 	local batting = v.half == "top" and v.away or home
@@ -112,6 +134,7 @@ function baseball.view(g, null)
 		local innings = copy(v.innings[side])
 		-- the half being played shows its runs so far
 		if open and side == batting and #innings < v.inning then innings[v.inning] = v.halfRuns end
+		-- (a run an early king gave home in the top is in the bottom's cell once it starts)
 		for i = #innings + 1, baseball.INNINGS do innings[i] = null end
 		local b = v.box[side]
 		out.line[side] = { innings = innings, R = b.runs, K = b.kings, LS = b.left }
@@ -130,7 +153,9 @@ function def.view(s)
 	return out
 end
 
-local HOWTEXT = { nine = "after nine innings", walkoff = "a walk-off", throwoff = "the throw-off", resigned = "resigned" }
+local NUMBER = { "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve" }
+local function inningsWord() return NUMBER[baseball.INNINGS] or tostring(baseball.INNINGS) end
+local HOWTEXT = { walkoff = "a walk-off", kings = "more kings", throwoff = "the throw-off", resigned = "resigned" }
 
 function def.over(s)
 	local g = s.m.game
@@ -144,15 +169,19 @@ function def.over(s)
 	local lines = {}
 	if g.how == "throwoff" then
 		title = name(won) .. " wins the throw-off"
-		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. " after nine; round " .. v.throwoff.round
-	elseif g.how == "walkoff" then lines[1] = "A walk-off in the ninth"
+		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. ", kings level, after " .. inningsWord()
+			.. " innings; round " .. v.throwoff.round
+	elseif g.how == "kings" then
+		title = name(won) .. " wins on kings, " .. W.kings .. " to " .. L.kings
+		lines[1] = "Tied " .. W.runs .. " to " .. L.runs .. " after " .. inningsWord() .. " innings"
+	elseif g.how == "walkoff" then lines[1] = "A walk-off in the last inning"
 	elseif g.how == "resigned" then lines[1] = name(lost) .. " resigned" end
 	for _, side in ipairs { v.away, other(v.away) } do
 		local b = v.box[side]
 		lines[#lines + 1] = name(side) .. ": " .. b.runs .. (b.runs == 1 and " run, " or " runs, ")
 			.. b.kings .. (b.kings == 1 and " king" or " kings")
 	end
-	return { winner = won, how = HOWTEXT[g.how], title = title, lines = lines }
+	return { winner = won, how = HOWTEXT[g.how] or ("after " .. inningsWord() .. " innings"), title = title, lines = lines }
 end
 
 -- ---------- what a finished game says of a seat ----------
@@ -172,6 +201,7 @@ function def.facts(s, sd)
 		against = v.box[opp].runs, walkoff = g.how == "walkoff" and g.winner == sd,
 		throwoff = v.throwoff ~= nil, throwoffRounds = v.throwoff and v.throwoff.round or 0,
 		shutout = g.how ~= "resigned" and g.winner == sd and v.box[opp].runs == 0,
+		onKings = g.how == "kings" and g.winner == sd, earlyKings = b.early,
 		biggestInning = 0, scoreless = 0, behind = 0, field = 0, base = 0, mostField = 0, mostBase = 0 }
 	if not tw.match.hasPerson(s.m, opp) then
 		out.vsBot = tw.match.strongestLevel(s.m, opp) or (s.opts and s.opts.computer) or tw.autothrow.tune.level
@@ -209,7 +239,7 @@ end
 -- ---------- a restored game ----------
 
 local PHASES = { choose = true, play = true, throwoff = true, over = true }
-local HOW = { nine = true, walkoff = true, throwoff = true, resigned = true }
+local HOW = { innings = true, kings = true, walkoff = true, throwoff = true, resigned = true }
 
 local function int(n, lo, hi)
 	return type(n) == "number" and math.tointeger(n) ~= nil and n >= lo and n <= hi
@@ -235,6 +265,7 @@ function def.shape(g)
 		return "the strikes are out of range"
 	end
 	if not int(v.halfRuns, 0, 1e6) or not int(v.halfBatons, 0, 1e6) then return "the half's counts are out of range" end
+	if v.given ~= nil then return "a run given and not yet in a cell" end
 	if type(v.events) ~= "table" or type(v.innings) ~= "table" or type(v.box) ~= "table" then return "no score" end
 	for _, sd in ipairs { "A", "B" } do
 		local line, b = v.innings[sd], v.box[sd]
@@ -244,7 +275,7 @@ function def.shape(g)
 			if not int(n, 0, 1e6) then return "an inning's runs are out of range" end
 			sum = sum + n
 		end
-		for _, key in ipairs { "batons", "hits", "runs", "kings", "strikeouts", "left" } do
+		for _, key in ipairs { "batons", "hits", "runs", "kings", "strikeouts", "left", "early" } do
 			if not int(b[key], 0, 1e6) then return "side " .. sd .. "'s " .. key .. " are out of range" end
 		end
 		local batting = (v.half == "top") == (sd == v.away)

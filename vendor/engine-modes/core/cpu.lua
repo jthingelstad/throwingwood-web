@@ -630,7 +630,9 @@ local function decideBaton(s, t, lname)
 	-- with kingBy when it is not safe: "king", or "own" (a kubb of the thrower's own half)
 	local kclear, kby, kwide
 	if not king and (target.role == "field" or target.role == "base") then
-		local kt = cpu.tune.king
+		-- (4.0.7) a game mode that punishes an early king harder widens the margins (setup's
+		-- kingTune, a table shaped as cpu.tune.king); Kubb's setup has none
+		local kt = s.kingTune or cpu.tune.king
 		local who
 		kclear, who = read.kingMargin(s, st.x, st.y, tx, ty, kt)
 		if kclear < 0 then kby = (who.role == "king") and "king" or "own" end
@@ -713,7 +715,7 @@ local function goRound(s, d, t, lname)
 			local sx = -t.halfWidth + i * 2 * t.halfWidth / steps
 			local far = math.abs(sx - straight)
 			if (not bd or far < bd - 1e-9) and clear(sx, py, tx, ty)
-				and (p.role == "king" or read.kingMargin(s, sx, py, tx, ty, cpu.tune.king) >= 0) then
+				and (p.role == "king" or read.kingMargin(s, sx, py, tx, ty, s.kingTune or cpu.tune.king) >= 0) then
 				bx, bd = sx, far
 			end
 		end

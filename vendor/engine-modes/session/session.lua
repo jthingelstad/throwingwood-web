@@ -1806,7 +1806,24 @@ end
 
 -- Someone else's aim (their aimState): the circle, stance, plan, dial and
 -- plan-view mix follow it.
+-- (4.0.7) An aim this engine could not draw is ignored and nothing changes: x and y finite numbers, and every
+-- other number finite when given. Before, an aim without x left this session's stance unset
+-- and every later frame and view failed until a whole aim came.
+local AIM_NUMBERS = { "tx", "ty", "release", "tilt", "spin", "mix", "arm", "back", "seq" }
+local function finite(v) return type(v) == "number" and v == v and v > -1e6 and v < 1e6 end
+local function aimDrawable(a)
+	if type(a) ~= "table" or not finite(a.x) or not finite(a.y) then return false end
+	for _, k in ipairs(AIM_NUMBERS) do
+		if a[k] ~= nil and not finite(a[k]) then return false end
+	end
+	if a.phase ~= nil and type(a.phase) ~= "string" then return false end
+	if a.on ~= nil and type(a.on) ~= "string" then return false end
+	return true
+end
+Session.aimDrawable = aimDrawable
+
 function Session:showAim(a)
+	if not aimDrawable(a) then return nil end
 	if self.phase ~= "throw" or (a.seq ~= nil and I(a.seq) ~= self.throws) then return nil end
 	local ts = self.ts
 	ts.playerX, ts.playerY, ts.stanceSet = F(a.x), F(a.y), a.stanceSet and true or false
@@ -1832,6 +1849,16 @@ function Session:checkPunish(x, y, fs)
 	return { ok = ok and true or false, why = why, label = whyLabel(why) }
 end
 
+-- (4.0.7) A throw's `how` is one its throw takes (throw.fire's kinds): "baton" for a baton,
+-- "lob" or "drill" for a kubb. Anything else used to fly as a kubb, whatever was set up.
+function Session:howProblem(a)
+	local want = self.ts and self.ts.projectile
+	local how = a.how
+	if want == "baton" and how ~= "baton" then return "how is not this throw's: a baton" end
+	if want == "kubb" and how ~= "lob" and how ~= "drill" then return "how is not this throw's: a kubb" end
+	return nil
+end
+
 -- apply(action): any action, from this browser or another. Returns
 -- { ok, recording?, need, error? }.
 function Session:apply(a)
@@ -1839,7 +1866,7 @@ function Session:apply(a)
 	local t = a.type
 	if t == "throw" then
 		-- (1.4.2) a throw whose numbers no throw can have is refused, the session as it was
-		local problem = throwProblem(a)
+		local problem = throwProblem(a) or self:howProblem(a)
 		if problem then return { ok = false, why = problem, need = self:need() } end
 		local rec = self:applyThrow(a)
 		return { ok = true, recording = rec, need = self:need() }
