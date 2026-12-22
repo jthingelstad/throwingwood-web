@@ -84,7 +84,7 @@ test("a mode's action the computer takes before its throw is logged like any oth
 });
 
 // startModeSolo with a stand-in Game that starts at once and is over when told to be
-async function soloGame({ send }) {
+async function soloGame({ send, mod = {} }) {
   const start = JSON.stringify({
     opts: {
       seed: Math.random(),
@@ -106,7 +106,7 @@ async function soloGame({ send }) {
   await startModeSolo({
     game,
     cards: { close() {}, tick() {}, notice() {} },
-    mod: { id: "one", name: "One", end: () => ({}) },
+    mod: { id: "one", name: "One", end: () => ({}), ...mod },
     you: () => ({ name: "Mighty Maple" }),
     send,
     paid: (kept) => ({ kept }),
@@ -134,4 +134,16 @@ test("signed out, a finished game goes nowhere and the end screen has no line", 
   const { game, at } = await soloGame({ send: () => null });
   game.onNeed({ kind: "over" });
   assert.equal(at.actions.paid(), null);
+});
+
+test("a race against the computer is sent like any other game", async () => {
+  const sent = [];
+  const kept = Promise.resolve({ ok: true, id: "g1" });
+  const { game, at } = await soloGame({
+    send: (o) => (sent.push(o.id), kept),
+    mod: { pace: "race" },
+  });
+  game.onNeed({ kind: "over" });
+  assert.equal(sent.length, 1);
+  assert.equal(at.actions.paid().kept, kept, "and its end screen has the line");
 });
