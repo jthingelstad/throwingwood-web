@@ -413,7 +413,13 @@ export async function startPitchServer({
         clearTimeout(p.timer);
         if (p.sockets.size === 0) live.delete(p.code);
       },
-      alarm: (e) => setPitchAlarm(p, e.at, () => event(p, { type: "tick" })),
+      alarm: (e) =>
+        setPitchAlarm(p, e.at, () => {
+          const heard = {};
+          for (const [conn, ws] of p.sockets)
+            if (ws.pinged) heard[conn] = ws.pinged;
+          event(p, { type: "tick", heard });
+        }),
       push: (e) => deliver(p, e),
       lobby: (e) =>
         deliver(p, {
@@ -580,6 +586,7 @@ export async function startPitchServer({
         const text = isBinary ? null : data.toString("utf8");
         if (text === "ping") {
           ws.send("pong");
+          ws.pinged = Date.now();
           return;
         }
         if (live.get(code) !== p) return;

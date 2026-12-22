@@ -349,6 +349,17 @@ listing; the clients' own rules give it the computer and absent players' turns.
 
 - When the host's connection goes, the host is kept for `hostGraceMs` (15 s). If it is
   back by then, nothing changes.
+- **Gone quiet** (server 60). A phone that loses its signal closes nothing, so its member
+  looks connected for minutes. A connection whose join said `pings` is closed (code 4004,
+  `quiet`) once nothing has come from it for twice that and 5 s, 45 s at 20, while another
+  member is connected. It is then as any closed socket: the member is away, its seat and its
+  place kept, the host's grace begins, and a client that only slept joins again. A page in
+  the background, whose timers run once a minute, says so with
+  `{ "t": "ping", "every": 60 }`, and `"every": 20` when it is back; that is answered like
+  any JSON `ping`. Send the literal `ping` with it: the pitch goes by the runtime's own
+  record of those once it has slept. A client that pings only when it hears nothing must not send `pings`: the
+  iPhone, iPad, Mac and Apple TV app does that (20 s after the last frame), and the Android
+  and Steam app sends WebSocket ping frames, which the pitch does not see.
 - After that, the host passes to the earliest-joined connected player, and everyone
   gets `host`. With no player connected it waits, and passes to the next player who
   connects.
@@ -791,6 +802,9 @@ off; its next join is refused.
   (server 53, section 5 "move"); only then is it sent `move` frames. Every join sets it again.
 - `lanes`: revision 3, exactly `1` when this client knows a race of lanes (server 54,
   section 5b). Read on a mode's pitch only. Every join sets it again.
+- `pings`: server 60, the most seconds between this client's literal `ping`s, 10 to 60, sent
+  on time whatever it hears (section 4 "Gone quiet"). Every join sets it again. Left out, a
+  silent connection is never closed: the released apps say nothing here.
 - `key`: the key the pitch gave this member on its first join (section 3a). Left out on
   that first join; a member is joined only with it.
 - `c`: server 39, the app this member plays from, a client tag as an action's (`web`,
@@ -1777,6 +1791,7 @@ one per 100 ms, gave 7.5 Hz from 15 Hz input.) `all: true` passes regardless.
 | from one address                         | 120 new connections and 30 new pitches a minute (a pitch with no player connected counts as new)          |
 | open listing seats                       | 1 to 12                                                                                                   |
 | host grace                               | 15 s                                                                                                      |
+| a connection that says `pings`           | closed after twice that and 5 s with nothing from it, while another member is connected (section 4)       |
 | open listing refresh                     | every 5 minutes while listed                                                                              |
 | a pitch nobody is on                     | wiped 30 days after its last change (section 4a); a house pitch never (section 4b)                        |
 | a Quick Pitch nobody is on               | wiped 24 hours after its last change (`quickIdleMs`, section 4d)                                          |
@@ -1816,7 +1831,8 @@ per-pitch budgets are kept in the `pitch` record, so a wake does not refill them
   build the pitch from storage (in the constructor, inside `blockConcurrencyWhile`).
   `stored` is the records below as persisted (`pitch`, `doc`, `members`, `match`,
   `head`, `acts`, `outbox`, `tally`, `emotes`; all absent for a new code); `conns` is
-  `ctx.getWebSockets()` as `{ conn, member, role, rev, emotes }` from each socket's attachment
+  `ctx.getWebSockets()` as `{ conn, member, role, rev, emotes, pings, heard }` from each socket's attachment
+  (`heard`: `getWebSocketAutoResponseTimestamp`, or when it was accepted)
   (a member's socket whose `rev` is not 2 is told `update` and closed, section 3a);
   `alarm` is `await ctx.storage.getAlarm()` (null for none). The saved `alarmAt` can be
   ahead of the real alarm when the object died between a persist and its alarm effect,
@@ -1856,19 +1872,19 @@ the one executor: `effectRunner(ports)` takes a function for every kind in
 `EFFECT_KINDS` (the table below) and refuses a set that misses one, and the Durable
 Object, `tools/pitch-dev.mjs` and the tests' harness each run their effects through it.
 
-| `kind`        | Fields                                                                    | The object does                                                                                                                                 |
-| ------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `send`        | `to: [conn], frame`                                                       | `JSON.stringify(frame)` once, send it to each socket (ignore one that is gone)                                                                  |
-| `close`       | `conn, code, reason`                                                      | close that socket                                                                                                                               |
-| `attach`      | `conn, member, role, rev?, emotes?`                                       | `serializeAttachment` of the five (`member: null` after a leave; `rev`, 2 or 3, and `emotes: true` after a join; all back in `conns` on waking) |
-| `persist`     | any of `pitch, doc, members, match, head, acts, clearActs, outbox, unbox` | one transaction (below); also `emotes` and `tally` (server 36)                                                                                  |
-| `push`        | `k, made, topic, body`                                                    | send to the AWS function, signed (topics below); retry, never block the pitch                                                                   |
-| `listing`     | `pitch, entry \| null`                                                    | tell the `LobbyDO`: list `entry`, or take the pitch off                                                                                         |
-| `lobby`       | `people, accounts?, who?`                                                 | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on          |
-| `alarm`       | `at \| null`                                                              | `setAlarm(at)`, or `deleteAlarm()`                                                                                                              |
-| `read-record` | none                                                                      | a player asked for the pitch's record (a `record` frame): read it from the api now                                                              |
-| `wipe`        | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                           |
-| `note`        | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                          |
+| `kind`        | Fields                                                                    | The object does                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `send`        | `to: [conn], frame`                                                       | `JSON.stringify(frame)` once, send it to each socket (ignore one that is gone)                                                                 |
+| `close`       | `conn, code, reason`                                                      | close that socket                                                                                                                              |
+| `attach`      | `conn, member, role, rev?, emotes?, pings?`                               | `serializeAttachment` of the six (`member: null` after a leave; `rev`, 2 or 3, and `emotes: true` after a join; all back in `conns` on waking) |
+| `persist`     | any of `pitch, doc, members, match, head, acts, clearActs, outbox, unbox` | one transaction (below); also `emotes` and `tally` (server 36)                                                                                 |
+| `push`        | `k, made, topic, body`                                                    | send to the AWS function, signed (topics below); retry, never block the pitch                                                                  |
+| `listing`     | `pitch, entry \| null`                                                    | tell the `LobbyDO`: list `entry`, or take the pitch off                                                                                        |
+| `lobby`       | `people, accounts?, who?`                                                 | a player came to the lobby: a signed `lobby` push to the api, at most one a `WATCH_GAP_MS` ("Watch a pitch"); only with `watchPush` on         |
+| `alarm`       | `at \| null`                                                              | `setAlarm(at)`, or `deleteAlarm()`                                                                                                             |
+| `read-record` | none                                                                      | a player asked for the pitch's record (a `record` frame): read it from the api now                                                             |
+| `wipe`        | none                                                                      | `deleteAll()`: the pitch is new again                                                                                                          |
+| `note`        | `what`, and fields                                                        | log it (`keep-too-long`, `outbox-full`, `abandoned`, `own-away`); nothing else changes                                                         |
 
 With `commitOrder: "relay-first"` (the default) the `persist` comes after the frames;
 with `write-first` before them. `push`, `listing`, `lobby` and `alarm` always come last.

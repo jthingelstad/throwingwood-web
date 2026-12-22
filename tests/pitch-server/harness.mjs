@@ -62,6 +62,7 @@ export class Harness {
             role: e.role,
             ...(e.rev ? { rev: e.rev } : {}),
             ...(e.emotes ? { emotes: true } : {}),
+            ...(e.pings ? { pings: e.pings } : {}),
           });
         else this.attached.delete(e.conn);
       },
@@ -192,9 +193,18 @@ export class Harness {
     return r.effects;
   }
 
+  // The literal `ping`: answered by the runtime, the pitch none the wiser until a tick.
+  ping(conn) {
+    (this.pinged ??= {})[conn] = this.now;
+  }
+
   tick(dt = 0) {
     this.now += dt;
-    const r = step(this.state, { type: "tick", now: this.now });
+    const r = step(this.state, {
+      type: "tick",
+      now: this.now,
+      ...(this.pinged ? { heard: { ...this.pinged } } : {}),
+    });
     this.apply(r.effects);
     return r.effects;
   }
@@ -209,6 +219,7 @@ export class Harness {
         conn,
         ...(this.attached.get(conn) ?? { member: null, role: null }),
         ...(this.places.has(conn) ? { addr: this.places.get(conn) } : {}),
+        ...(this.pinged?.[conn] ? { heard: this.pinged[conn] } : {}),
       }));
     const r = rebuildPitch({
       code: this.code,
