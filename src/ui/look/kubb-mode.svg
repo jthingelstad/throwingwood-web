@@ -1,1 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180"><ellipse cx="120" cy="150" rx="104" ry="14" fill="#fbf6ea" fill-opacity=".35" stroke="#16130f" stroke-opacity=".5" stroke-width="2"/><g stroke="#16130f" stroke-width="3" stroke-linejoin="round" stroke-opacity=".85"><rect x="46" y="92" width="30" height="56" rx="2" fill="#ecd09a" fill-opacity=".55"/><rect x="164" y="92" width="30" height="56" rx="2" fill="#ecd09a" fill-opacity=".55"/><path d="M98 148V46H142V148Z" fill="#fbf6ea" fill-opacity=".6"/><path d="M98 46V20L109 32L120 12L131 32L142 20V46Z" fill="#f2b705" fill-opacity=".7"/><path d="M120 70L130 84L120 98L110 84Z" fill="#16130f" fill-opacity=".7"/><rect x="40" y="140" width="160" height="14" rx="7" transform="rotate(-12 120 147)" fill="#fbf6ea" fill-opacity=".7"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 225" stroke-linejoin="round" stroke-linecap="round" stroke="#21190f" stroke-width="5">
+<g transform="translate(106 32) rotate(-10) scale(1.02)">
+<path fill="#ca8846" d="M1 1L17 -7L35 7L48 -8L61 6L81 -3L80 157L64 171L0 167Z"/>
+<path fill="#ffd692" d="M0 2L16 18L32 -1L48 18L65 3L64 171L0 167Z"/>
+<path fill="#21190f" stroke-width="0" d="M0 34L64 38L81 28V41L64 51L0 46Z"/>
+<path fill="#ca8846" stroke-width="0" d="M19 94 Q10 131 18 149 L18 115Z M53 106 Q58 126 52 144Z"/>
+<path fill="#21190f" stroke-width="0" d="M31 128L40 139L31 152L23 140Z"/>
+<path fill="#fff6de" stroke-width="3.6" d="M7 68L29 69Q29 85 18 84Q7 83 7 68ZM36 69L56 70Q55 86 45 85Q35 84 36 69Z"/>
+<ellipse cx="13" cy="74" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<ellipse cx="41" cy="75" rx="5" ry="5" fill="#21190f" stroke-width="0"/>
+<path fill="none" d="M7 58 Q9 53 23 56 M38 55Q45 52 54 56 M22 103L44 102"/>
+</g>
+<g transform="translate(37 106) rotate(-11) scale(0.71)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<ellipse cx="16" cy="41" rx="13" ry="15" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="45" cy="41" rx="13" ry="15" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="16" cy="42" rx="6" ry="6" fill="#21190f" stroke-width="0"/>
+<ellipse cx="45" cy="42" rx="6" ry="6" fill="#21190f" stroke-width="0"/>
+<path fill="none" stroke-width="4.5" d="M7 20Q16 9 25 19 M36 20Q46 8 54 20M25 72L36 73"/>
+</g>
+<g transform="translate(212 74) rotate(9) scale(0.84)">
+<path fill="#ca8846" d="M0 0L23 -12L89 -8L88 124L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L68 6L67 139L0 134Z"/>
+<path fill="#ffd692" d="M0 0L23 -12L89 -8L68 6Z"/>
+<path fill="#ca8846" stroke-width="0" d="M17 -2Q34 -11 60 -6Q36 -6 32 -2Q60 1 73 -6Q66 3 24 0Z"/>
+<path fill="#ca8846" stroke-width="0" d="M16 83Q9 111 16 125ZM53 112Q51 95 58 76Z"/>
+<ellipse cx="17" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="44" cy="41" rx="11" ry="14" fill="#fff6de" stroke-width="4"/>
+<ellipse cx="14" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<ellipse cx="40" cy="42" rx="4" ry="4" fill="#21190f" stroke-width="0"/>
+<path fill="none" d="M8 20L21 16M42 16L53 22"/>
+<ellipse cx="30" cy="73" rx="8" ry="11" fill="#21190f" stroke-width="0"/>
+</g>
+<g transform="translate(92 169) rotate(6) scale(1.17)">
+<path fill="#ffd692" d="M0 0L99 1Q114 15 99 30L0 30Z"/>
+<ellipse cx="0" cy="15" rx="13" ry="15" fill="#ca8846" stroke-width="4.4"/>
+<path fill="#ca8846" stroke-width="0" d="M20 20L81 16L64 20Z"/>
+</g>
+<g transform="translate(71 45) rotate(0) scale(1.06)">
+<path fill="#ffbf12" stroke-width="3" d="M0 -21 Q2 -3 17 0 Q3 3 0 21 Q-3 2 -17 0 Q-3 -2 0 -21Z"/>
+</g>
+<g transform="translate(247 31) rotate(0) scale(0.7)">
+<path fill="#ffbf12" stroke-width="3" d="M0 -21 Q2 -3 17 0 Q3 3 0 21 Q-3 2 -17 0 Q-3 -2 0 -21Z"/>
+</g>
+<path fill="#76ad36" stroke-width="4" d="M25 197L9 172Q24 175 30 187L31 169L45 199ZM250 206L263 175L265 191L286 177L273 204Z"/>
+
+</svg>
