@@ -257,7 +257,7 @@ export function how(ctx) {
   };
   addEventListener("keydown", key);
   ctx.root.append(root);
-  close.focus();
+  close.focus({ preventScroll: true }); // (the card opens at its top, held sideways too)
   return {
     destroy() {
       removeEventListener("keydown", key);
