@@ -88,7 +88,7 @@ test("what the card shows: chips, an emote, several, and the go button", () => {
   assert.equal(emote.chips, false);
   // an emote this page's catalog does not know shows as the gift's words alone
   assert.equal(
-    giftView([{ ...EMOTE, chips: 50, emote: "nope" }], CAT).kind,
+    giftView([{ ...EMOTE, chips: 50, emote: "no-such-emote" }], CAT).kind,
     "chips",
   );
   assert.equal(giftView([EMOTE], null).kind, "chips");
