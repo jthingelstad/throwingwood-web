@@ -6,6 +6,7 @@ export const tune = {
   tickMs: 200, // the controller's clock: drain, seats, the open listing
   aimMs: 1000 / aimTune.hz, // the aim's clock while it is this browser's throw
   emoteCardGapMs: 10000, // a refused emote asks for a new card at most this often
+  togoStuckMs: 10000, // a resigned throw to go never shown: back to the lobby after this
   stuckMs: 8000, // still not connected after this: say so
   watchNoteMs: 7000,
   logWaitMs: 5000, // a head waiting for its log (rebuildMatch): asked again after this

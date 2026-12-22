@@ -3,6 +3,7 @@
 // throw to go kept across a reload, a kick, and adopting a match or a snapshot. Methods of
 // Pitch (src/net/pitch.js mixes them in), so `this` is the pitch.
 import { outOfStepCard, kickCard } from "../ui/out-of-step.js";
+import { backToLobby } from "./lobby.js";
 import { senderMay } from "./seats.js";
 import { h } from "../ui/dom.js";
 import { NAMES_REPLAY } from "../replay/player.js";
@@ -10,6 +11,49 @@ import { NamesRefused } from "../engine/index.js";
 import { tune } from "./pitch-tune.js";
 import { typedFromPlayers } from "./pitch-rules.js";
 import { NO_CONTROL, NO_PLAYERS } from "./pitch-lines.js";
+
+const BLIND_KEY = "kubb.blind.";
+// a pitch nobody is on is wiped after 30 days, its match long over
+const BLIND_DAYS = 30;
+const BLIND_MAX = 40;
+
+// The sealed batons of pitches long gone, and the oldest past BLIND_MAX, taken off this
+// device; `keep` never. One kept before they had a time counts as the oldest.
+export function pruneBlind(storage, keep, now = Date.now()) {
+  const all = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key?.startsWith(BLIND_KEY) || key === keep) continue;
+    let at = 0;
+    try {
+      at = JSON.parse(storage.getItem(key))?.at ?? 0;
+    } catch {
+      at = -1; // unreadable: of no use
+    }
+    all.push({ key, at });
+  }
+  all.sort((a, b) => b.at - a.at);
+  all.forEach(({ key, at }, i) => {
+    const old = at !== 0 && now - at > BLIND_DAYS * 24 * 3600 * 1000;
+    if (old || i >= BLIND_MAX - 1) storage.removeItem(key);
+  });
+}
+
+const TOGO_STUCK =
+  "The throw for first could not be finished, so that game has no result.";
+
+// Whether `need` is a blind throw to go with a resignation waiting, every side's baton
+// committed, and one still not shown.
+export function resignedStuck(need) {
+  if (need?.kind !== "togo" || !need.blind || !need.resignPending) return false;
+  const { committed = {} } = need.blind;
+  const thrown = need.thrown ?? {};
+  const sides = ["A", "B"].filter((s) => !need.throwers?.[s]?.cpu);
+  return (
+    sides.every((s) => thrown[s] || committed[s]) &&
+    sides.some((s) => !thrown[s])
+  );
+}
 
 export class PitchChecked {
   // ---------- engine 1.5.0: checked move by move ----------
@@ -265,24 +309,20 @@ export class PitchChecked {
   // A blind throw to go's sealed batons (Game.blindKept), kept on this device with the
   // match's number, before the commitment is sent: a page reloaded between its
   // commitment and its reveal reveals once it is back (restoreBlind), or the round
-  // would wait for good (the engine takes no second commitment for a side). Only this
-  // pitch's newest match is kept, in localStorage (beside the member's key, never in
-  // its `kubb.pitch.` slots, which the socket prunes).
+  // would wait for good (the engine takes no second commitment for a side). Each pitch's
+  // newest match is kept, so a player in several matches at once can finish each one's
+  // throw to go (a mode's match may wait days for the other side), in localStorage
+  // (beside the member's key, never in its `kubb.pitch.` slots, which the socket prunes).
   blindKey() {
-    return `kubb.blind.${this.code}`;
+    return BLIND_KEY + this.code;
   }
 
   keepBlind(kept) {
     try {
-      // one pitch's at a time: a reveal is only of use in the round it was sealed in
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k?.startsWith("kubb.blind.") && k !== this.blindKey())
-          localStorage.removeItem(k);
-      }
+      pruneBlind(localStorage, this.blindKey());
       localStorage.setItem(
         this.blindKey(),
-        JSON.stringify({ n: this.local.n, kept: [...kept] }),
+        JSON.stringify({ n: this.local.n, kept: [...kept], at: Date.now() }),
       );
     } catch {
       // no storage: the reveal lives as long as the page
@@ -304,6 +344,36 @@ export class PitchChecked {
       } catch {
         // nothing kept
       }
+  }
+
+  // A resignation waits for the throw to go (the engine takes it once somebody is on
+  // turn). Where every baton is committed and one is never revealed, that never comes:
+  // whoever holds it has gone, or lost what this device keeps above. A few seconds on, the
+  // host's page takes the pitch back to the lobby, the match with no result, by the write
+  // LOBBY makes, which every client follows. Looked at on each need and change of members.
+  watchTogo() {
+    clearTimeout(this.togoTimer);
+    this.togoTimer = null;
+    if (!this.togoStuck()) return;
+    const { n } = this.local;
+    this.togoTimer = setTimeout(() => {
+      this.togoTimer = null;
+      if (this.local.n === n && this.togoStuck()) this.endTogo();
+    }, tune.togoStuckMs);
+  }
+
+  togoStuck() {
+    const r = this.room;
+    if (this.mode !== "match" || this.observe || this.outOfStep) return false;
+    if (!r?.isHost() || r.status !== "open" || r.pending?.length) return false;
+    return resignedStuck(this.game?.need);
+  }
+
+  async endTogo() {
+    const { n } = this.local;
+    this.note("togo-stuck", n);
+    await this.write((d) => backToLobby(d, n));
+    if (this.mode === "lobby") this.lobby.say(TOGO_STUCK);
   }
 
   // The host's TAKE OFF (the lobby's member row): asked first, then the pitch's `kick`.

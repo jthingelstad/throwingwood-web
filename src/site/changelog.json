@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "3.2.63",
+    "date": "2026-12-22",
+    "engine": "3.3.4",
+    "notes": [
+      "If you play on more than one pitch, your throw for first is kept on each of them when you load the page again.",
+      "If somebody resigns and a throw for first cannot be finished, the pitch goes back to the lobby after a few seconds instead of waiting for good."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.62",
     "date": "2026-12-22",
     "engine": "3.3.4",

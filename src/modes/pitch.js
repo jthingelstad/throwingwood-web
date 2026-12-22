@@ -376,7 +376,10 @@ export class ModePitch extends LanePitch {
     }
     if (!r.isHost() || !l.teams.A.length || !l.teams.B.length) return;
     if (this.missing().length) return;
-    if (this.begunFor === l.n) return;
+    if (this.begunFor === l.n) {
+      this.lobby.startBtn.hidden = false;
+      return;
+    }
     this.begunFor = l.n;
     await this.start();
     if (this.mode !== "lobby") return;
@@ -490,9 +493,16 @@ export class ModePitch extends LanePitch {
     this.closeOutOfStep = close;
   }
 
+  // Somebody resigned: the next game is theirs to start, never begun by itself.
+  endTogo() {
+    this.begunFor = this.local.n;
+    return super.endTogo();
+  }
+
   onNeed(need) {
     setTimeout(() => this.drain(), 0);
     this.renderNet();
+    this.watchTogo();
     if (this.mode !== "match") return;
     // the friend came while the link was still on the screen: the game has begun
     this.shareSheet?.close();

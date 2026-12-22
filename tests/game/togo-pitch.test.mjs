@@ -543,5 +543,51 @@ browserTest(
   },
 );
 
+browserTest(
+  "a resignation ends a match whose committed baton is never shown",
+  async () => {
+    const code = makePitchCode();
+    const host = await join(code, "Happy Hazel");
+    const guest = await join(code, "Gentle Ginkgo", "portrait");
+    try {
+      await sit(host, "A");
+      await sit(guest, "B");
+      await waitFor(host, () =>
+        /throw for first/.test(
+          document.querySelector("[data-test=lobby-game-line]")?.textContent ||
+            "",
+        ),
+      );
+      await host.click("[data-test=lobby-start]");
+      await waitFor(guest, () => window.__kubb.pitch.state().mode === "match");
+      await inStep([host, guest]);
+      await myTogo(guest);
+      await throwOnce(guest);
+      await waitFor(host, () => window.__kubb.pitch.state().docSeq >= 1);
+      // the guest's device keeps nothing (its storage cleared), and the page is gone
+      await guest.context().close();
+      await myTogo(host);
+      await throwOnce(host);
+      await waitFor(host, () => window.__kubb.pitch.state().docSeq >= 2);
+      await host.evaluate(() => window.__kubb.game.resign("A"));
+      await waitFor(host, () => window.__kubb.game.need?.resignPending === "A");
+      await waitFor(
+        host,
+        () => window.__kubb.pitch.state().mode === "lobby",
+        null,
+        20000,
+      );
+      assert.equal(rooms.pitch(code).doc.value.started, false);
+      assert.deepEqual(host.errors, []);
+    } finally {
+      await host.context().close();
+      await guest
+        .context()
+        .close()
+        .catch(() => {});
+    }
+  },
+);
+
 // The lobby's Throw to go row in a Kid match, a pitch's on 1.13, went with web 3.2.0 (3.2
 // alone, docs/ENGINES.md); tests/ui/togo-row.test.mjs holds the row to the engine.

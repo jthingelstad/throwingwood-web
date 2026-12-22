@@ -74,6 +74,7 @@ export class PitchEnd {
   onNeed(need) {
     setTimeout(() => this.drain(), 0);
     this.renderNet();
+    this.watchTogo();
     if (this.mode !== "match" || need.kind !== "over") return;
     // (the last action may be ours and on its way: the card does not wait for it, as
     // play never waits for `ok`; a refusal brings the pitch's own end back)
