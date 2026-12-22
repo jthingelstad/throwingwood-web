@@ -67,6 +67,9 @@ export function modeBeside(modes, id, by) {
 
 // How far a finger goes sideways before it is a swipe, px.
 const SWIPE = 40;
+// and how far before the page may no longer take it for a scroll, px: Safari otherwise ends
+// a swipe that slants a little (a pointercancel), and nothing moves.
+const SIDEWAYS = 4;
 
 function Arrow({ dir }) {
   const d = dir < 0 ? "M22 8 8 36l14 28" : "M10 8l14 28-14 28";
@@ -112,6 +115,13 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
         step(dx < 0 ? 1 : -1);
       }}
       onPointerCancel={() => (press.current = null)}
+      onTouchMove={(e) => {
+        const p = press.current;
+        const t = e.touches[0];
+        if (!p || !t || e.touches.length > 1 || !e.cancelable) return;
+        const dx = Math.abs(t.clientX - p.x);
+        if (dx > SIDEWAYS && dx > Math.abs(t.clientY - p.y)) e.preventDefault();
+      }}
     >
       <button
         type="button"

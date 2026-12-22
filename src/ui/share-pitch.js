@@ -140,7 +140,7 @@ export function openSharePitch(
   async function send() {
     try {
       if (navigator.share) {
-        await navigator.share({ text: T.message(name), url: url() });
+        await navigator.share({ text, url: url() });
         close();
         return;
       }
