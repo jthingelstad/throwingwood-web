@@ -1258,7 +1258,7 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
 - **Your name, signed in** (Jamie, 2026-12-10: the name picker "is only for
   anonymous players that do not have an account"). `src/game/profile.js` holds the
   signed-in player's profile name (the card's, typed or made): asked of the api once a
-  page while accounts are on (`loadProfile`, never waited on by a match; on `/settings/`
+  page while accounts are on (`loadProfile`; PLAY waits 1.5 s at most for it, so its match has the profile's name; on `/settings/`
   waited for at most 1.5 s so the page does not turn), and told again by the Account rows
   on every change (`accountSection`'s `onAccount`: signing in or out, a saved profile, a
   deleted account). With a profile, every place this page shows your own name shows the

@@ -1272,8 +1272,8 @@ async function bootHome() {
 }
 
 // The signed-in player's profile name (src/game/profile.js), asked of the api once a
-// page, while accounts are on; never waited on by a match. Signed out, no profile or no
-// answer: the guest's view.
+// page, while accounts are on; a match waits a moment for it at most (boot). Signed
+// out, no profile or no answer: the guest's view.
 let profileAsked = Promise.resolve(null);
 let profileAsking = false;
 function loadProfileOnce() {
@@ -1413,12 +1413,21 @@ async function boot() {
   const cards = new Cards(ui);
   // a game mode's page: the door first (src/modes/door.js), then its engine
   const mod = variant ? await modeDoor(cards) : null;
+  // the social switches (src/net/social.js), which have almost always answered by the
+  // time the engine is in: waited for a moment at most, then read as the device last
+  // saw them. Then who is signed in (src/game/profile.js), in the background.
+  const switched = switches().then(() => {
+    loadProfileOnce();
+  });
   const engine = await makeEngine();
-  // the social switches (src/net/social.js), which have almost always answered by now:
-  // waited for a moment at most, then read as the device last saw them
-  await switches();
-  // who is signed in (src/game/profile.js), in the background
-  loadProfileOnce();
+  await switched;
+  // PLAY starts its match at once (?play=1, startSolo), under the name of whoever is
+  // signed in: their answer too has a moment, or the match has the device's name
+  if (params.get("solo") === "1" && params.get("play") === "1")
+    await Promise.race([
+      profileAsked,
+      new Promise((done) => setTimeout(done, switchWaitMs)),
+    ]);
   const sound = new Sound(config.sounds || "/sounds/");
   const game = new Game({
     engine,

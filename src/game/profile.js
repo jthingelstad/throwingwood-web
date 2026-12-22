@@ -3,7 +3,7 @@
 // any of that stuff. That's only for anonymous players that do not have an account.").
 //
 // While accounts are on, the page asks the api once who is signed in (loadProfile,
-// never waited on by a match), and the Settings card's account rows tell it again when
+// a match waits a moment for it at most), and the Settings card's account rows tell it again when
 // they sign in, sign out or save a profile (setProfile). Signed in with a profile, the
 // player's name in this page is the profile's (typed or made): Settings becomes a section
 // of the profile, and the solo card, the lobby and the welcome card show that name with
