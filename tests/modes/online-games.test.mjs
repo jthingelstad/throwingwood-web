@@ -147,3 +147,17 @@ test("a game against the computer is listed once: by this device when it has it"
     ],
   );
 });
+
+test("a game the mode's rules changed under says so, and that it paid nothing", () => {
+  const rows = onlineRows({
+    href,
+    games: [
+      game("aaaa2222", 1, { over: true, won: true, old: true, chips: 0 }),
+      game("bbbb2222", 2, { over: true, won: true, chips: 0 }),
+    ],
+  });
+  assert.deepEqual(
+    rows.map((r) => r.line),
+    [ONLINE_WORDS.won, "You won · Old rules, no chips"],
+  );
+});

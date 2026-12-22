@@ -1,7 +1,14 @@
 // What a mode's end screen says a game paid (src/modes/paid.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { PAID_ASKS, paidFor } from "../../src/modes/paid.js";
+import {
+  OLD,
+  PAID_ASKS,
+  PAID_WORDS,
+  paidFor,
+  sentLine,
+} from "../../src/modes/paid.js";
+import { fakeDom } from "../ui/fake-dom.mjs";
 
 const game = { variant: "two", code: "k7m2qx4p", n: 2 };
 const row = (chips, over = {}) => ({
@@ -50,4 +57,40 @@ test("nothing more is asked once the end screen has gone", async () => {
     null,
   );
   assert.equal(a.asked.length, 1);
+});
+
+test("a game the rules changed under is an answer of its own, before its chips", async () => {
+  assert.equal(
+    await paidFor(api([row(0, { old: true, checked: null })]), game, { pause }),
+    OLD,
+  );
+  // without `old`, nought is nought
+  assert.equal(await paidFor(api([row(0)]), game, { pause }), 0);
+});
+
+// sentLine's words, drawn in the small stand-in DOM (tests/ui/fake-dom.mjs)
+async function sentSays(rows) {
+  fakeDom();
+  const el = sentLine(
+    api(rows),
+    "two",
+    Promise.resolve({ ok: true, id: "g1" }),
+    { pause },
+  );
+  el.isConnected = true; // on the end screen
+  for (let i = 0; i < 20 && el.textContent === PAID_WORDS.checking; i++)
+    await new Promise((r) => setTimeout(r, 0));
+  return el.textContent;
+}
+
+test("the end screen says the rules changed, or that nothing was paid", async () => {
+  const old = await sentSays([{ id: "g1", chips: 0, old: true }]);
+  assert.equal(
+    old,
+    "The rules changed after this game began, so it pays no chips.",
+  );
+  assert.equal(
+    await sentSays([{ id: "g1", chips: 0 }]),
+    "No chips for this one.",
+  );
 });

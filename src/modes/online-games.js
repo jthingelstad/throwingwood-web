@@ -14,9 +14,14 @@ export const ONLINE_WORDS = {
   waitingLine: "Send the link again, or play when they come.",
   play: "PLAY",
   open: "OPEN",
+  // a finished game the mode's rules changed under (the api's `old: true`): no chips
+  old: (line) => `${line} · Old rules, no chips`,
 };
 const T = ONLINE_WORDS;
-const endLine = (g) => (g.won == null ? T.over : g.won ? T.won : T.lost);
+const endLine = (g) => {
+  const line = g.won == null ? T.over : g.won ? T.won : T.lost;
+  return g.old === true ? T.old(line) : line;
+};
 
 // Rows as the Games screen draws them, newest first: { key, at, open, yours, href, name,
 // line, go }. `href(code)` is a pitch's page. Only a pitch's newest match can be opened. A

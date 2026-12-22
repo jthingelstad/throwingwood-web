@@ -380,6 +380,9 @@ export class ModePitch extends Pitch {
     const host = !!r?.isHost();
     this.outOfStepHost = host;
     this.closeOutOfStep?.();
+    // the link was on the screen: this game is not one to send (as when a game begins)
+    this.shareSheet?.close();
+    this.shareSheet = null;
     const mine = () => {
       this.shut();
       const q = new URLSearchParams(location.search);
