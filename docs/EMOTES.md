@@ -119,7 +119,8 @@ preload (`src/net/preload.js`) at start:
   `kubb:preload` event (the latest on `window.__kubbPreload`); the opening
   (`public/js/opening.js`) draws it as a thin line under its words and holds its last
   frame until the set is in, at most 6 seconds more. A tap skips; every failure counts as
-  done, so a device offline starts all the same. The favorites follow when the account's
+  done, so a device offline starts all the same. The pictures wait for the engine's files
+  (`first`), so on a slow line a first match does not share it with them. The favorites follow when the account's
   answer comes (`prefetchQuick`).
 - **The Wi-Fi fill**: then every other animation (and sound), one at a time, only on
   Wi-Fi or a cable as the browser says, never with Save-Data, and where the browser does
