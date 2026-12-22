@@ -863,7 +863,11 @@ export class Game {
       });
       // a new box: a held end camera is fitted to it afresh (held-end.js)
       p.heldEnd = null;
-      p.last = this.shownAt(p);
+      // only a frame that can be drawn: a playback still waiting for its throw (a sliced
+      // race throw, a pitch's rebuild in slices) is answered with no camera, and kept it
+      // would be drawn while it waits (playFrame), which throws
+      const s = this.shownAt(p);
+      p.last = s?.camera && !s.pending ? s : null;
       this.stage.clear();
     } else {
       this.adoptView(v);
@@ -2533,7 +2537,7 @@ export class Game {
       // (the wait is counted apart from the playback's time, which stands still in it)
       if (waitWatch) p.watchWaited = (p.watchWaited ?? 0) + dt;
       if (s.pending || waitWatch) {
-        if (p.last && !this.quiet) this.drawPlay(p.last, now);
+        if (p.last?.camera && !this.quiet) this.drawPlay(p.last, now);
         else if (!this.quiet) this.drawStill();
         return;
       }
@@ -2613,7 +2617,7 @@ export class Game {
         return this.endPlayback();
     }
     const s = p.last;
-    if (s && !this.quiet) this.drawPlay(s, now);
+    if (s?.camera && !this.quiet) this.drawPlay(s, now);
   }
 
   endPlayback() {
