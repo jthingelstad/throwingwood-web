@@ -112,6 +112,7 @@ local KR_RACE = {
 		return race.new(KR, o)
 	end,
 	restore = function(d, control, opts) return race.restore(KR, d, control, opts) end,
+	rename = function(o, names) return race.renameOptions(o, names) end,
 }
 
 -- ---------- the definition ----------

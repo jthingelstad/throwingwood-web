@@ -2090,6 +2090,11 @@ function session.renameStart(start, names)
 	assert(ok, "renameStart: " .. tostring(why))
 	assert(type(names) == "table", "renameStart: { A = \"<name>\" }")
 	local o = session.setupOf(start)
+	-- (4.0.4) a race that seats its players itself renames them itself (its `race.rename`):
+	-- names are then by lane, { C = "<name>" }
+	local def = o.variant ~= nil and tw.modes.get(o.variant, o.game) or nil
+	local renamed = def and def.race and def.race.rename and def.race.rename(o, names)
+	if renamed then return session.newFromSetup(renamed):snapshot() end
 	for _, side in ipairs { "A", "B" } do
 		local n = names[side]
 		if n ~= nil then
