@@ -115,6 +115,7 @@ import {
   homeSeats,
   homeStart,
 } from "./mode-games.mjs";
+import { createModeChecks } from "./mode-checks.mjs";
 import { gameIds } from "./game-id.mjs";
 import { matchInfo } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
@@ -211,6 +212,16 @@ export function createApi({
         ...(badges.gifts ? { gifts: badges.gifts } : {}),
       })
     : null;
+  // who asks for a game mode's matches to be checked (mode-checks.mjs)
+  const modeChecks = accounts
+    ? createModeChecks({
+        store: accounts.store,
+        now,
+        startDeviceCheck,
+        startVerify,
+        failed,
+      })
+    : null;
   // accounts: createAccounts's options (accounts.mjs) less the log, or null: closed
   const account = accounts
     ? createAccounts({
@@ -219,6 +230,7 @@ export function createApi({
         did,
         pitches: store,
         badges: badger,
+        modeChecks,
         sheets: { readGame, renderSheet, engines: reelEngines },
         eraseGames,
         ...accounts,
@@ -460,7 +472,8 @@ export function createApi({
   // One against the computer, played on one device by an account that has the mode: its
   // recording and its row on the account are kept, and the push function plays it again
   // and pays it. Sent again it is the same match (game-id.mjs), and one
-  // still waiting for its check is asked for again. Nothing of Kubb's is written.
+  // still waiting for its check is asked for again (mode-checks.mjs). Nothing of Kubb's
+  // is written.
   async function modeGame(req, msg, g) {
     const acct = (await account?.sessionAccount(req)) ?? null;
     if (msg.forAccount !== undefined && (!acct || acct !== msg.forAccount))
@@ -507,15 +520,9 @@ export function createApi({
         );
       say("kept");
     } else say("had");
-    if (row && row.checked === undefined)
+    if (row)
       try {
-        await startDeviceCheck({
-          acct,
-          record: row.record,
-          variant: from.variant,
-          t: row.at,
-          tries: 1,
-        });
+        await modeChecks.ask(acct, row);
       } catch (error) {
         // the row is kept: the match sent again asks again
         failed("mode check ask", error);
@@ -527,7 +534,7 @@ export function createApi({
   // The push function's job for one: { acct, record, variant, t, tries }. Played again
   // with every check a pitch's match has but the server's own record of it, then paid by
   // its mode's rules (mode-chips.mjs). An engine or a revision that is not here gives no
-  // verdict, and the match sent again asks again.
+  // verdict, and it is asked for again later (mode-checks.mjs).
   async function modeHomeCheck(job) {
     const t0 = now();
     const tries = Number.isSafeInteger(job.tries) ? job.tries : 1;

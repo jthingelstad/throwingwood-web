@@ -15,7 +15,8 @@
 // Every write is whole on its key, so a push sent again changes nothing. Once the match has
 // been played again on its engine (core.mjs verify), the row takes each seat's `facts`, as
 // the mode's rules give them, with the `rev` and `engine` that did, and what it `paid`
-// (mode-chips.mjs); `checked` is false for one that did not play again the same. Then the
+// (mode-chips.mjs); `asked` and `asks` say when its check was last asked for
+// (mode-checks.mjs); `checked` is false for one that did not play again the same. Then the
 // account's mode badges are counted again (mode-badges.mjs) and the row takes the ones this
 // match brought, `badges`.
 import { ApiError, isObject } from "./checks.mjs";

@@ -1342,14 +1342,21 @@ match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` th
 and what it `paid`. A racer who won by the king takes one more fact, `rivalDown`: how many kubbs the
 nearest rival still racing had down. Then the account's mode badges are counted ("Mode badges" below). A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
-cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and a
-push sent again asks again. One played under an earlier `rev` than the engine's can never be
+cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and is
+asked for again ("Asked again" below). One played under an earlier `rev` than the engine's can never be
 checked: its line says `old: true` with `checked` null and `chips` 0, it keeps the result its
 players' devices gave, and it is not asked about again (a match from Home the same). No verdict
 either on a race whose times the engine has not held to the pitch
 server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
-`stamped`): a push sent again asks again. Until a verdict its result is shown as its players' devices
+`stamped`): it is asked for again. Until a verdict its result is shown as its players' devices
 ended it.
+
+**Asked again.** A finished match with no verdict is asked for again when its account next reads
+`account/games?variant=<id>` (the matches on that page) or `account/chips` (the newest 20 of each
+mode it has, or of the `variant` asked for), a match from Home and a pitch's alike. The first time is ten minutes after it
+ended, then an hour after that ask, two, four and so on to once a day; at most five in
+one read and 20 an hour for an account. The row keeps `asked` and `asks`. The answer does not wait
+for the verdict: it is on the row the next time.
 
 Each mode pays by its own entry in `backend/api/mode-chips.json`: `played`, `win` by opponent
 (from the facts' `vsBot`, a person without it), the run of wins, and `perDay`, how many of
@@ -1380,7 +1387,8 @@ its revision are the start's own options (`opts.variant`, `opts.variantRev`). Th
 - **Once.** `id` is the match's own, from what was played ("Badges", "A device match"), so the
   same match sent again, with or without `final`, answers the same `id` and is not kept or paid
   again (one kept before 2026-12-23 answers the id it had). While
-  it has no verdict, sending it again asks for the check again. A game is paid for once
+  it has no verdict, sending it again asks for the check again, ten minutes or more after the
+  last ask ("Asked again"); a send whose ask failed (`503`) may be sent again at once. A game is paid for once
   whoever sends it: the first account whose check comes back is paid, in the write that marks
   the recording paid (`first#game#<id>`), so a send or a check that failed marks nothing.
   Another row for it, on any account, is `checked: true` with `chips` 0, and counts for nothing.
@@ -2607,7 +2615,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `modes`                                                | `{ modes, at }`: the game modes the account may play ("Modes")                                                                                                                                                                                                          |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
-| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                                        |
+| `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
 | `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                               |

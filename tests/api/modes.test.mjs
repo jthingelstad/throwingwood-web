@@ -1,6 +1,8 @@
 // Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by a flagged
 // account, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
+import { createModeChecks, waitAfter } from "../../backend/api/mode-checks.mjs";
+import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
 import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -13,6 +15,7 @@ import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 
+const MINUTE = 60_000;
 const both = (name, fn, options = () => ({})) => {
   for (const kind of ["memory", "dynamo"])
     test(`${kind}: ${name}`, () => fn(setup({ kind, ...options() })));
@@ -1029,6 +1032,7 @@ both(
       ["pro"],
     );
     // sent again before the check, without its last snapshot: the same row, asked again
+    s.advance(10 * MINUTE);
     const again = await sendHome(s, a, homeGame({ over: null }));
     assert.equal(again.json.id, sent.json.id);
     assert.equal(s.records.size, 1);
@@ -1090,6 +1094,7 @@ both(
     assert.ok(!(await s.store.get(`first#game#${id}`, "paid")));
     reel.out = null;
     // sent again it is paid, once
+    s.advance(10 * MINUTE);
     await sendHome(s, a, g);
     assert.deepEqual(await s.checkDevices(), ["ok"]);
     const [paid] = await listHome(s, a);
@@ -1223,6 +1228,130 @@ both(
   () => checking(),
 );
 
+// A mode's matches, each asked about a while after the last time.
+both(
+  "a finished match with no verdict is asked for again when its account reads",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    reel.out = { ok: false, why: "engine", step: "engine" };
+    await sendHome(s, a, homeGame());
+    assert.deepEqual(await s.verify(), ["engine"]);
+    assert.deepEqual(await s.checkDevices(), ["engine"]);
+    const asked = async () => [await s.verify(), await s.checkDevices()];
+    const none = [[], []];
+    // not at once
+    await games(a);
+    await chipsOf(s, a, "variant=baseball");
+    assert.deepEqual(await asked(), none);
+    // a while later: once, by whichever read comes first, then further and further apart
+    for (const wait of [10, 60, 120]) {
+      s.advance(wait * MINUTE);
+      await chipsOf(s, a, wait === 60 ? "" : "variant=baseball");
+      assert.deepEqual(await asked(), [["engine"], ["engine"]], `${wait}`);
+      await games(a);
+      s.advance(9 * MINUTE);
+      await games(a);
+      assert.deepEqual(await asked(), none);
+    }
+    // the check can play it again: both are paid, once, and asked for no more
+    reel.out = null;
+    s.advance(24 * 60 * MINUTE);
+    assert.ok((await games(a)).every((g) => g.chips === null));
+    assert.deepEqual(await asked(), [["ok"], ["ok"]]);
+    assert.ok((await games(a)).every((g) => g.chips > 0));
+    s.advance(24 * 60 * MINUTE);
+    await games(a);
+    await games(b);
+    assert.deepEqual(await asked(), none);
+  },
+  () => checking(),
+);
+
+both(
+  "one game sent many times is checked once until it is due again",
+  async (s) => {
+    const a = await s.signIn("a@example.com");
+    await grantModes(s.store, a.id, ["baseball"], { now: s.now });
+    const g = homeGame();
+    await Promise.all(Array.from({ length: 20 }, () => sendHome(s, a, g)));
+    for (let i = 0; i < 20; i++)
+      assert.equal((await sendHome(s, a, g)).status, 200);
+    assert.equal(s.deviceJobs.length, 1);
+    s.advance(10 * MINUTE);
+    for (let i = 0; i < 5; i++) await sendHome(s, a, g);
+    assert.equal(s.deviceJobs.length, 2);
+  },
+  () => checking(),
+);
+
+test("an ask is claimed, waits longer each time, and has a limit an hour", async () => {
+  let t = T0;
+  const now = () => t;
+  const store = memoryAccountsStore({ now });
+  const jobs = [];
+  let fails = false;
+  const checks = createModeChecks({
+    store,
+    now,
+    startDeviceCheck: async (job) => {
+      if (fails) throw new Error("no function");
+      jobs.push(job);
+    },
+  });
+  const row = (n, more = {}) => ({
+    pk: "acct#x",
+    sk: `mode-game#power#${n}`,
+    variant: "power",
+    home: `h${n}`,
+    record: `r${n}`,
+    over: true,
+    at: T0,
+    ...more,
+  });
+  const read = (n) => store.get("acct#x", row(n).sk);
+  assert.deepEqual(
+    [1, 2, 3, 4, 7, 30].map((n) => waitAfter(n) / MINUTE),
+    [10, 60, 120, 240, 1440, 1440],
+  );
+  // an ask that failed leaves the row free at once
+  await store.put(row(1));
+  fails = true;
+  await assert.rejects(checks.ask("x", await read(1)), /no function/);
+  fails = false;
+  assert.equal(await checks.ask("x", await read(1)), true);
+  // a row as it was before that ask: the claim is gone
+  assert.equal(await checks.ask("x", row(1)), false);
+  assert.deepEqual(
+    jobs.map((j) => [j.acct, j.record, j.variant, j.tries]),
+    [["x", "r1", "power", 1]],
+  );
+  // a pitch's, with nobody to check one here, and one that is settled or not over
+  for (const more of [{ home: null }, { checked: false }, { over: false }])
+    assert.equal(await checks.ask("x", row(1, more)), false);
+  // five a read, twenty an hour
+  t += 60 * MINUTE;
+  jobs.length = 0;
+  const rows = Array.from({ length: 30 }, (_, i) => row(100 + i));
+  for (const r of rows) await store.put(r);
+  const all = () => store.query("acct#x", "mode-game#power#1");
+  for (const total of [5, 10, 15, 20, 20]) {
+    await checks.again(
+      "x",
+      (await all()).filter((r) => r.sk.length > 18),
+    );
+    assert.equal(jobs.length, total);
+  }
+  // a read never fails for them
+  t += 60 * MINUTE;
+  fails = true;
+  await checks.look("x", ["power"]);
+  assert.equal(jobs.length, 20);
+});
+
 both(
   "a match from Home that is refused, waits, or is not one",
   async (s) => {
@@ -1250,11 +1379,13 @@ both(
     assert.equal((await listHome(s, a))[0].checked, null);
     // played again and not so: refused for good, whatever its last snapshot said
     reel.out = { ok: false, why: "does-not-replay", step: "home" };
+    s.advance(10 * MINUTE);
     await sendHome(s, a, homeGame());
     assert.deepEqual(await s.checkDevices(), ["refused"]);
     const [row] = await listHome(s, a);
     assert.deepEqual([row.checked, row.chips, row.won], [false, 0, null]);
     reel.out = null;
+    s.advance(10 * MINUTE);
     await sendHome(s, a, homeGame());
     assert.equal(s.deviceJobs.length, 0);
     assert.equal((await chipsOf(s, a)).balance, had);
