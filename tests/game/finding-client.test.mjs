@@ -1809,6 +1809,17 @@ browserTest(
           timeout: 15000,
         });
         assert.equal(await linkPage.$("[data-test=gone-list]"), null);
+        // closed for good, it lists the Backyard and others, each with its picture
+        await linkPage.evaluate(() => window.__kubb.pitch.showGone("closed"));
+        await linkPage.waitForSelector(
+          "[data-test=gone-backyard] .scene-pic[data-drawn] img",
+        );
+        assert.equal(
+          await linkPage.textContent(
+            "[data-test=gone-backyard] .pick-row-line",
+          ),
+          "Park · you vs Beginner Bot",
+        );
       } finally {
         await linkPage.close();
       }

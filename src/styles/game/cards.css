@@ -1111,6 +1111,9 @@
   justify-content: space-between;
   gap: 8px;
 }
+.raise-heading .btn {
+  flex: none;
+}
 .raise-heading .btn[aria-pressed="true"] {
   background: var(--ink);
   color: var(--paper);

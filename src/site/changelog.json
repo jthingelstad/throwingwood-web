@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "3.2.41",
+    "date": "2026-12-21",
+    "engine": "3.3.2",
+    "notes": [
+      "Your games shows the Backyard with its picture and the same line as Home, and a pitch that is gone lists others with their pictures.",
+      "Badges are round everywhere, and so are your king and the PLAY button on small phones."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.40",
     "date": "2026-12-21",
     "engine": "3.3.2",
