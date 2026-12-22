@@ -583,7 +583,10 @@ local function checkSnapshot(rep, d, from)
 			local nextCpu = computersOf(list(nextLane.opts)).A
 			if nextCpu.whole or nextCpu.seats[1] then
 				judged = json.decode(json.encode(lane))
-				judged.opts.cpu = computersOf(lane.opts).A.whole and { "A", "B" } or { "B" }
+				-- a lane with no options is no snapshot of a lane: checkSnapshot refuses it in words
+				if type(judged) == "table" and type(judged.opts) == "table" then
+					judged.opts.cpu = computersOf(lane.opts).A.whole and { "A", "B" } or { "B" }
+				end
 				-- the sheet's mode follows who the computer plays: the copy's from the copy, the
 				-- lane's own held here to the lane's own options
 				local lo = list(lane.opts)
@@ -593,7 +596,7 @@ local function checkSnapshot(rep, d, from)
 				if list(lane.save).mode ~= want then
 					mismatch(rep, where .. "save.mode", where .. "opts.mode", list(lane.save).mode, want)
 				end
-				if judged.opts.mode == nil and type(judged.save) == "table" then
+				if type(judged.opts) == "table" and judged.opts.mode == nil and type(judged.save) == "table" then
 					judged.save.mode = session.modeOf(judged.opts)
 				end
 			end
