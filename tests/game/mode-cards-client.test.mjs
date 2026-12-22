@@ -134,11 +134,9 @@ browserTest("a controller answers Baseball's lag", async () => {
   ]);
   // MENU is still Escape's, and stands over the card
   await page.keyboard.press("Escape");
-  await page.waitForSelector(".menu-scrim");
-  assert.ok(
-    await page.evaluate(() =>
-      document.querySelector(".menu-scrim").contains(document.activeElement),
-    ),
+  // (it takes the focus a moment after it shows)
+  await page.waitForFunction(() =>
+    document.querySelector(".menu-scrim")?.contains(document.activeElement),
   );
   assert.deepEqual(errors, []);
   await ctx.close();
