@@ -340,6 +340,8 @@ export function createAccounts({
   release = null,
   pitches = null,
   badges = null,
+  // asks again for the game modes' matches that wait for a check (mode-checks.mjs), or null
+  modeChecks = null,
   // typed names (typed-names.mjs): { judge, on }, or null: only made names
   typedNames = null,
   // a game's score sheet (sheets.mjs): { readGame, renderSheet, engines }; without
@@ -982,6 +984,7 @@ export function createAccounts({
       tags,
       failed,
       nameOf,
+      modeChecks,
       changesPerHour: limits.changesPerAccountHour,
     },
   });
@@ -2154,6 +2157,7 @@ export function createAccounts({
     favRoute,
     claimRoute,
   } = rewardRoutes({
+    modeChecks,
     badges,
     emotes,
     social,

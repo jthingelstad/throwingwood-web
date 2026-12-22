@@ -483,7 +483,10 @@ export function makeHandler(api, log = logLine) {
 // Who checks a device match paid at once (API.md "Badges", "Paid at once, checked
 // after"): the push function, asked by the site functions (CHECK_FUNCTION) and by itself
 // while the reel function is busy; null where neither is configured.
-export function checkStarter(env, { push, site, client } = {}) {
+export function checkStarter(
+  env,
+  { push, site, client, key = "deviceCheck" } = {},
+) {
   const functionName =
     site && env.CHECK_FUNCTION
       ? env.CHECK_FUNCTION
@@ -494,7 +497,7 @@ export function checkStarter(env, { push, site, client } = {}) {
   return lambdaVerifyStarter({
     client: client ?? new LambdaClient({ maxAttempts: 2 }),
     functionName,
-    key: "deviceCheck",
+    key,
   });
 }
 
@@ -572,7 +575,10 @@ export function apiFromEnv(env = process.env) {
           client: new LambdaClient({ maxAttempts: 2 }),
           functionName: env.AWS_LAMBDA_FUNCTION_NAME,
         })
-      : null,
+      : // the site functions ask it again for a game mode's (mode-checks.mjs)
+        site && env.CHECK_FUNCTION
+        ? checkStarter(env, { site, key: "verify" })
+        : null,
     // a device match paid at once is checked by the push function (API.md "Badges")
     startDeviceCheck: checkStarter(env, { push, site }),
     verifyMatch: verifies

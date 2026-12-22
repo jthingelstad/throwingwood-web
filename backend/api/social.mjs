@@ -2221,6 +2221,7 @@ export function createSocial({
       limit: limits.gamesPage + 1,
     });
     const list = rows.slice(0, limits.gamesPage);
+    await kit.modeChecks?.again(id, list);
     const show = seatShower();
     const placeOf = placeShower();
     const games = await Promise.all(
