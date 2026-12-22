@@ -12,7 +12,8 @@
 //   const row = new WatchersRow({ open(id) })
 //   row.el                  the row, appended to the game's layer
 //   row.set(list, shown)    list: [{ id, name, face, you }]; shown: may it show now;
-//                           placed under the header as it is drawn now
+//                           placed under the header, and what stands under it, as they
+//                           are drawn now
 import { h } from "./dom.js";
 import { faceImg } from "./art.js";
 import { LOBBY_TEXT as L } from "./lobby-words.js";
@@ -23,11 +24,14 @@ export const WATCHERS_TEXT = {
   more: (n) => `${n} more watching`,
 };
 
+const GAP = 8; // px between the row and what stands over it
+
 export class WatchersRow {
   constructor({ open, max = 4 }) {
     this.open = open;
     this.max = max;
     this.key = null;
+    this.stepsRoom = 0; // px the throw's steps take under the header (place)
     this.faces = h("div.watchers-faces");
     this.el = h(
       "div.watchers-row",
@@ -89,8 +93,10 @@ export class WatchersRow {
   }
 
   // Under the header, at its left, a little below its lowest part (its pills wrap to a
-  // second row for a watcher, and a phone held upright has its own). With no header
-  // drawn, where the stylesheet puts it.
+  // second row for a watcher, and a phone held upright has its own), and under whatever
+  // else stands there on a narrow screen: the throw's steps, the watch view's button,
+  // the advantage line, the pitch's line. With no header drawn, where the stylesheet
+  // puts it.
   place() {
     const root = this.el.parentNode;
     const rail = root?.querySelector?.(".hud-rail");
@@ -101,8 +107,27 @@ export class WatchersRow {
       this.el.style.top = "";
       return;
     }
+    const me = this.el.getBoundingClientRect();
+    const beside = (b) => b.left < r.left + me.width && b.right > r.left;
+    let top = r.bottom + GAP;
+    // the steps' room is kept while they hide (a throw in flight): the faces stand still
+    const steps = root
+      .querySelector(":scope > .look-steps")
+      ?.getBoundingClientRect();
+    if (steps?.height)
+      this.stepsRoom = beside(steps) ? steps.bottom - r.bottom : 0;
+    if (!root.querySelector(":scope > .tray:not([hidden])"))
+      top += this.stepsRoom;
+    const others = [
+      ...root.querySelectorAll(":scope > :is(.tray, .adv, .net):not([hidden])"),
+    ]
+      .map((e) => e.getBoundingClientRect())
+      .filter((b) => b.height && beside(b))
+      .sort((x, y) => x.top - y.top);
+    for (const b of others)
+      if (b.top < top + me.height && b.bottom > top) top = b.bottom + GAP;
     this.el.style.left = `${Math.round(r.left - u.left)}px`;
-    this.el.style.top = `${Math.round(r.bottom - u.top + 8)}px`;
+    this.el.style.top = `${Math.round(top - u.top)}px`;
   }
 
   destroy() {
