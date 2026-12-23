@@ -20,7 +20,9 @@ before(async () => {
 after(() => site?.close());
 
 const CLOSE = { won: null, how: "too-close", chips: 5 };
-const KING = { won: true, how: "king", chips: 20 };
+// (the race's row has this racer's own finish: the best is kept only from that run)
+const WIN = fixtures.steps.find((s) => s.label === "I win").view.lanes.A;
+const KING = { won: true, how: "king", chips: 20, time: WIN.time };
 
 for (const [label, row, won, held, then] of [
   ["I win", CLOSE, false, "Checking the finish", "Too close to call"],
