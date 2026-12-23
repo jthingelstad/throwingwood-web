@@ -523,6 +523,30 @@ function waitsForOther(look, p, players) {
 async function settle(world, g, spec, players, { say, bad }) {
   const [a, b] = players;
   if (b) {
+    // a page back from being offline hears of the end the pitch has: what each shows then
+    for (let i = 0; i < 20; i++) {
+      for (const p of players) {
+        const now = await p.page.evaluate(LOOK).catch(() => null);
+        if (now?.over) p.last = now;
+      }
+      if (a.last.hash === b.last.hash && a.last.winner === b.last.winner) break;
+      await wait(500);
+    }
+    // and the end on the screen is that one
+    if (g.race)
+      for (const p of players) {
+        const says = await p.page
+          .evaluate(
+            () => document.querySelector("[data-test=speed-end]")?.innerText,
+          )
+          .catch(() => null);
+        const mine = p.last.winner === p.last.pitch?.side;
+        if (says && /you win/i.test(says) !== mine)
+          bad(
+            "end-card",
+            `${p.who} won ${mine}, its end says ${says.slice(0, 80)}`,
+          );
+      }
     if (a.last.winner !== b.last.winner || a.last.how !== b.last.how)
       bad(
         "two-results",

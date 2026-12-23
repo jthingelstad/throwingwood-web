@@ -121,15 +121,15 @@ const needsOld = (
 const old = needsOld ? arg("old", null) : null;
 if (needsOld && !old) throw new Error("--old=<commit> names the older build");
 let world = await startWorld({ build: !arg("no-build"), old });
-// The local api lets one address sign in only so many times, so new servers now and then
+// The local api lets one address sign in 20 times an hour, so new servers before that
 // (every game's players are new anyway). One lane only: two share the world.
-const FRESH = 12;
+const SIGN_INS = 20;
 let played = 0;
 let broke = 0;
 const worker = async () => {
   for (const spec of specs) {
     if (Date.now() > until) return;
-    if (lanes === 1 && played && played % FRESH === 0) {
+    if (lanes === 1 && world.people() + (spec.shared ? 2 : 1) > SIGN_INS) {
       await world.close();
       world = await startWorld({ build: false, old });
     }
