@@ -1,5 +1,6 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
+import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
 import { laneName } from "./race.js";
@@ -41,13 +42,17 @@ function headline(need, view, side, nameOf) {
   const other = otherOf(side);
   const them = nameOf(other);
   const outOf = (X) => view?.lanes?.[X]?.out ?? null;
-  const title = won ? "You win" : winner == null ? WORDS.dead : `${them} wins`;
+  const title = won
+    ? phrase("You win")
+    : winner == null
+      ? WORDS.dead
+      : sentence`${them} wins`;
   if (how === "dead heat") return { won, title, why: WORDS.deadWhy };
   if (how === "time")
     return {
       won,
       title,
-      why: `Most kubbs down at ${clock(view?.limit ?? 300000, { tenths: false })}`,
+      why: sentence`Most kubbs down at ${clock(view?.limit ?? 300000, { tenths: false })}`,
     };
   if (how === "last" || how === "out" || how === "early") {
     const mine = outOf(side);
@@ -55,15 +60,15 @@ function headline(need, view, side, nameOf) {
       return {
         won,
         title: WORDS.early,
-        why: `The king fell before your ${kubbsOf(view)} kubbs`,
+        why: sentence`The king fell before your ${kubbsOf(view)} kubbs`,
       };
     const theirs = outOf(other);
     if (won && (theirs === "early" || how === "early"))
-      return { won, title, why: `${them} toppled the king early` };
+      return { won, title, why: sentence`${them} toppled the king early` };
     if (won && theirs === "left")
-      return { won, title, why: `${them} left the race` };
+      return { won, title, why: sentence`${them} left the race` };
     if (!won && mine === "left")
-      return { won, title, why: "You left the race" };
+      return { won, title, why: phrase("You left the race") };
   }
   return { won, title, why: null };
 }
@@ -124,7 +129,9 @@ export function end(ctx) {
       shown = view;
       const other = otherOf(side);
       const nameOf = (X) =>
-        X === side ? "You" : laneName(ctx, view?.lanes?.[X], X, "Them");
+        X === side
+          ? phrase("You")
+          : laneName(ctx, view?.lanes?.[X], X, phrase("Them"));
       const me = view?.lanes?.[side] ?? {};
       const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf);
@@ -135,19 +142,19 @@ export function end(ctx) {
       const n = progressOf(me, kubbs);
       const got =
         n >= kubbs
-          ? "Your king was open"
-          : `You had ${n} of ${kubbs} kubbs down`;
+          ? phrase("Your king was open")
+          : sentence`You had ${n} of ${kubbs} kubbs down`;
       // finished times in hundredths; thousandths where yours and theirs read the same
       const [mine, theirs] = finishes(me.time, them.time);
       let big = mine;
       let under = null;
-      if (me.time == null && me.out) big = "Out";
+      if (me.time == null && me.out) big = phrase("Out");
       else if (me.time == null && how === "time") {
         // the headline says most kubbs down won; the splits say how many
         big = clock(view?.limit ?? 300000, { tenths: false });
       } else if (me.time == null) {
         big = theirs;
-        under = `${nameOf(other)}'s time. ${got}.`;
+        under = sentence`${nameOf(other)}'s time. ${got}.`;
       }
 
       // the splits: each kubb's time, and the king's, the faster of the two marked
@@ -166,20 +173,21 @@ export function end(ctx) {
           "thead",
           h(
             "tr",
-            h("th", { scope: "col" }, h("span.visually-hidden", "Who")),
+            h("th", { scope: "col" }, h("span.visually-hidden", phrase("Who"))),
             cols.map((i) =>
               h(
                 "th",
                 {
                   scope: "col",
-                  "aria-label": i < 5 ? `Kubb ${i + 1}` : "King",
+                  "aria-label":
+                    i < 5 ? sentence`Kubb ${i + 1}` : phrase("King"),
                 },
                 i < 5 ? glyph(kubbGlyph()) : glyph(kingGlyph(), ".sp-k"),
               ),
             ),
             h(
               "th",
-              { scope: "col", "aria-label": "Batons" },
+              { scope: "col", "aria-label": phrase("Batons") },
               glyph(batonGlyph(), ".sp-bt"),
             ),
           ),
@@ -188,7 +196,7 @@ export function end(ctx) {
           "tbody",
           h(
             "tr.sp-me",
-            h("th", { scope: "row" }, "You"),
+            h("th", { scope: "row" }, phrase("You")),
             cols.map((i) => cell(me, i, true)),
             h("td", String(me.batons ?? 0)),
           ),
@@ -212,7 +220,8 @@ export function end(ctx) {
       const bestLine = h("p.sp-end-best");
       const sayBest = () => {
         const best = bestOf(view?.game);
-        bestLine.textContent = best != null ? `Your best ${finish(best)}` : "";
+        bestLine.textContent =
+          best != null ? sentence`Your best ${finish(best)}` : "";
       };
       const keep = () => {
         const before = keepBest(view?.game, me.time);
@@ -222,8 +231,8 @@ export function end(ctx) {
           h(
             "b.sp-new",
             before == null
-              ? "Your first King Race time"
-              : `New best, ${finish(before - me.time)} faster`,
+              ? phrase("Your first King Race time")
+              : sentence`New best, ${finish(before - me.time)} faster`,
           ),
         );
       };
@@ -264,11 +273,15 @@ export function end(ctx) {
 
 // King Race's rules, one line each.
 export const kingRules = () => [
-  "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
-  "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",
-  "Then the king. First king down wins.",
-  "Topple the king before your five are down and you are out.",
-  "After five minutes, the most kubbs down wins.",
+  phrase(
+    "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.",
+  ),
+  phrase(
+    "At GO, knock down your five baseline kubbs. Every throw is from your baseline.",
+  ),
+  phrase("Then the king. First king down wins."),
+  phrase("Topple the king before your five are down and you are out."),
+  phrase("After five minutes, the most kubbs down wins."),
 ];
 
 // The second game's, its numbers the view's (`many`) where there is one.
@@ -277,12 +290,16 @@ export function manyRules(view) {
   const max = view?.many?.fieldMax ?? 5;
   const out = view?.many?.cracksOut ?? 3;
   return [
-    `${n} players, each on their own pitch, all at once. The last one in wins.`,
-    "A kubb you knock down flies to a rival, or stops one coming at you.",
-    "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.",
-    `Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
-    "Clear it all, king too, to mend a crack and send more.",
-    "King down early and you are out. Later on, each kubb sends more.",
+    sentence`${n} players, each on their own pitch, all at once. The last one in wins.`,
+    phrase(
+      "A kubb you knock down flies to a rival, or stops one coming at you.",
+    ),
+    phrase(
+      "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.",
+    ),
+    sentence`Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
+    phrase("Clear it all, king too, to mend a crack and send more."),
+    phrase("King down early and you are out. Later on, each kubb sends more."),
   ];
 }
 
@@ -293,7 +310,7 @@ export function how(ctx) {
   const close = h(
     "button.sp-rematch",
     { type: "button", onclick: () => ctx.close() },
-    "Got it",
+    phrase("Got it"),
   );
   const view = ctx.view?.() ?? null;
   const rules = (list) =>

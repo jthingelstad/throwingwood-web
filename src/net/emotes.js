@@ -25,6 +25,7 @@
 //   placeOf(by, near)          "near", "far" or "crowd" for a sender's side
 //   replayEmoteDelayMs(d, x)   an emote's wait in a replay at speed x
 //   topUsed(list, cat)         Most used: at most three { emote, count }
+import { phrase } from "../game/translate.js";
 import { apiCall, ApiError } from "./api.js";
 import { reads } from "./read-cache.js";
 import { socialOn } from "./social.js";
@@ -232,7 +233,7 @@ export function readCatalog(json, url = EMOTES_URL) {
       name:
         typeof json.button?.accessibleName === "string"
           ? json.button.accessibleName
-          : "Emotes",
+          : phrase("Emotes"),
       width: (Number(json.button?.width) || 120) / (json.button?.scale || 3),
       height: (Number(json.button?.height) || 108) / (json.button?.scale || 3),
     },

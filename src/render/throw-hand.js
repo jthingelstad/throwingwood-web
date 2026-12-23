@@ -3,6 +3,7 @@
 // holding the baton (or the kubb) hangs from a shoulder nobody sees, swings back to the
 // white stripes and forward to the gold. The marks stand at the tip, so the hand never
 // covers them, and a thin line from the tip says exactly where it is.
+import { phrase } from "../game/translate.js";
 import { FONT, WOOD } from "./palette.js";
 import { hudTune } from "./throw-hud.js";
 
@@ -226,13 +227,13 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
     !(st.layer && b.k < 0.95)
   )
     name(
-      st.words?.("power") ?? "POWER",
+      st.words?.("power") ?? phrase("POWER"),
       -(st.powerLo + st.powerHi) / 2 - 27,
       next === "power",
     );
   if (!flown && st.releaseLo != null && !(st.layer && b.k < 0.95))
     name(
-      st.words?.("release") ?? "RELEASE",
+      st.words?.("release") ?? phrase("RELEASE"),
       (st.releaseLo + st.releaseHi) / 2 + (st.layer ? 35 : 24),
       next === "release",
     );
@@ -250,23 +251,27 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
 
 // What a let-down swing was, and what to do about it; the timing of a throw made.
 export function handWords(st) {
-  if (st.miss === "power") return ["NO POWER TAP", "TAP AT THE WHITE"];
-  if (st.miss === "release") return ["NO RELEASE TAP", "TAP AT THE GOLD"];
-  if (st.miss === "soon") return ["TAPPED TOO SOON", "WAIT FOR THE GOLD"];
-  if (st.miss === "start") return ["TAPPED TOO SOON", "WAIT FOR THE WHITE"];
+  if (st.miss === "power")
+    return [phrase("NO POWER TAP"), phrase("TAP AT THE WHITE")];
+  if (st.miss === "release")
+    return [phrase("NO RELEASE TAP"), phrase("TAP AT THE GOLD")];
+  if (st.miss === "soon")
+    return [phrase("TAPPED TOO SOON"), phrase("WAIT FOR THE GOLD")];
+  if (st.miss === "start")
+    return [phrase("TAPPED TOO SOON"), phrase("WAIT FOR THE WHITE")];
   if (st.thrown == null || st.releaseLo == null) return null;
   const power =
     st.powerLo == null || inBand(st.back, st.powerLo, st.powerHi)
       ? null
       : st.back < st.powerLo
-        ? "POWER TOO SOON: SHORT"
-        : "POWER TOO LATE: LONG";
+        ? phrase("POWER TOO SOON: SHORT")
+        : phrase("POWER TOO LATE: LONG");
   const release = inBand(st.arm, st.releaseLo, st.releaseHi)
     ? null
     : st.arm < st.releaseLo
-      ? "RELEASE TOO SOON: RIGHT"
-      : "RELEASE TOO LATE: LEFT";
-  if (!power && !release) return ["GOOD THROW"];
+      ? phrase("RELEASE TOO SOON: RIGHT")
+      : phrase("RELEASE TOO LATE: LEFT");
+  if (!power && !release) return [phrase("GOOD THROW")];
   return power && release ? [power, release] : [power ?? release];
 }
 

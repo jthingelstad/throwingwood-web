@@ -1,3 +1,4 @@
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { localize } from "../game/messages.js";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
 // (src/net/pitch.js) with a mode's own way of being made, joined, filled and ended. The
@@ -19,7 +20,7 @@ import { modeOptions, setModeOption } from "./saves.js";
 import { paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
 
-export const PITCH_WORDS = {
+export const PITCH_WORDS = wordTable({
   making: "Making a place to play…",
   notMade: "That did not work",
   notMadeText: "The game could not be made. Try again in a moment.",
@@ -37,25 +38,26 @@ export const PITCH_WORDS = {
     return localize("sharePitch.modeTitle");
   },
   shareText: (name) => localize("sharePitch.modeMessage", { name }),
-  away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
+  away: (name) =>
+    sentence`${name} is away. It is their turn: it keeps for a week.`,
   // a week without a throw from the one the game waits for
-  longTitle: (name) => `${name} has not thrown for a week`,
+  longTitle: (name) => sentence`${name} has not thrown for a week`,
   longText: (name) =>
-    `You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
-  longLine: (name) => `${name} has not thrown for a week.`,
+    sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
+  longLine: (name) => sentence`${name} has not thrown for a week.`,
   end: "END THE GAME",
   // a game begun under rules the mode has changed since (its `rev`)
   changedHost: (mode) =>
-    `${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
+    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
   changedGuest: (mode, host) =>
-    `${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
+    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
   // a race with a racer who has gone: it starts once both are here
-  waitFor: (name) => `Waiting for ${name}`,
+  waitFor: (name) => sentence`Waiting for ${name}`,
   waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
-};
+});
 const T = PITCH_WORDS;
 const DAY = 24 * 3600 * 1000;
 
@@ -273,7 +275,8 @@ export class ModePitch extends LanePitch {
     this.room.on("end", (e) => this.onEnd(e));
     clearTimeout(this.stuckTimer);
     this.closePinGate();
-    if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");
+    if (this.lobby.noteText?.startsWith(phrase("Still trying")))
+      this.lobby.say("");
     this.ready = true;
     this.renderLobby();
   }

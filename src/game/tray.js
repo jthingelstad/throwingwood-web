@@ -20,6 +20,7 @@
 //
 // The pure part (the plates' words and pictures) is exported for tests; Tray
 // is the DOM, the keys and the pointer.
+import { phrase, sentence } from "./translate.js";
 import { keyIs } from "./inputs.js";
 import { h } from "../ui/dom.js";
 import {
@@ -74,7 +75,10 @@ export function plateWords(key, aim = {}) {
     };
   }
   const t = aim.thrower || { x: 0, y: aim.lineY ?? 0 };
-  return { head: "STAND", label: `Stand, ${standValueText(t, aim)}` };
+  return {
+    head: phrase("STAND"),
+    label: sentence`Stand, ${standValueText(t, aim)}`,
+  };
 }
 
 // A plate's picture (70 by 32, SVG), the game's own way of showing each
@@ -141,7 +145,7 @@ export class Tray {
       {
         "data-test": "plans",
         role: "group",
-        "aria-label": "Throw set-up",
+        "aria-label": phrase("Throw set-up"),
       },
       ...PLATES.map((k) => this.plates[k].el),
     );

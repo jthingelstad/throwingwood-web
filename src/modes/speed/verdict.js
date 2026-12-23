@@ -3,20 +3,21 @@
 // names one, and only the game's row says otherwise (backend/api/API.md "Modes": `won: null`,
 // `how: "too-close"`). So where it could be, the end card holds its headline until the row
 // comes, and whatever it says changes if the row says so.
+import { sentence, wordTable } from "../../game/translate.js";
 import { ordinal } from "./many-view.js";
 
 export const TOO_CLOSE = "too-close";
 // s: the headline is held this long at most (the row comes after 4 to 20 s: ../paid.js)
 export const HOLD = 22;
 
-export const VERDICT = {
+export const VERDICT = wordTable({
   held: "Checking the finish",
   heldWhy: "It was close.",
   close: "Too close to call",
   why: "Closer than the connection can tell apart, so nobody wins.",
-  paid: { 2: "You are both paid for playing." },
+  paid: wordTable({ 2: "You are both paid for playing." }),
   paidAll: "Everyone is paid for playing.",
-};
+});
 
 // Whether a race was between people: only one of those is ever found too close.
 export const amongPeople = (view) =>
@@ -43,7 +44,7 @@ export function tooCloseHead(view, row, side) {
     title: VERDICT.close,
     why: [
       VERDICT.why,
-      ...(place > 2 ? [`You came ${ordinal(place)} of ${n}.`] : []),
+      ...(place > 2 ? [sentence`You came ${ordinal(place)} of ${n}.`] : []),
       ...(row?.chips > 0 ? [VERDICT.paid[n] ?? VERDICT.paidAll] : []),
     ].join(" "),
   };

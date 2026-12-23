@@ -12,6 +12,7 @@
 // the player cards (pitch-cards.js), the lobby (pitch-lobby.js), a match checked move by
 // move (pitch-checked.js), its end and replay (pitch-end.js) and emotes
 // (pitch-emotes.js); what several of them use is in pitch-lines.js.
+import { phrase, sentence } from "../game/translate.js";
 import { bot, saysBot } from "../ui/bot-words.js";
 import { startStamp } from "../game/clock.js";
 import {
@@ -128,7 +129,7 @@ import {
 
 // PLAY AGAIN with a player gone (startAgain)
 const AGAIN_WAITS = (name) =>
-  `Waiting for ${name}. The next match starts when they are back.`;
+  sentence`Waiting for ${name}. The next match starts when they are back.`;
 
 import {
   versionNotice,
@@ -280,9 +281,9 @@ export class Pitch {
     // so resolve a configured replay service before creating a socket.
     if (this.apiUrl) {
       const close = cards.notice({
-        kicker: `PITCH ${this.code}`,
-        title: "Opening pitch…",
-        actions: [["HOME", this.home]],
+        kicker: sentence`PITCH ${this.code}`,
+        title: phrase("Opening pitch…"),
+        actions: [[phrase("HOME"), this.home]],
         test: "pitch-lookup",
       });
       try {
@@ -305,14 +306,14 @@ export class Pitch {
     }
     if (!this.pitchUrl) {
       cards.notice({
-        kicker: `PITCH ${this.code}`,
-        title: "No pitches here",
+        kicker: sentence`PITCH ${this.code}`,
+        title: phrase("No pitches here"),
         text: bot(
           "This copy of the game has no pitch server, so friends cannot join this pitch. You can still play the computer.",
         ),
         actions: [
           [bot("PLAY THE COMPUTER"), () => this.solo(), "go"],
-          ["HOME", this.home],
+          [phrase("HOME"), this.home],
         ],
         test: "no-rooms",
       });
@@ -496,7 +497,7 @@ export class Pitch {
     );
     this.stuckTimer = setTimeout(() => {
       if (room.status === "connecting")
-        this.lobby.say("Still trying to reach the pitch...");
+        this.lobby.say(phrase("Still trying to reach the pitch..."));
     }, tune.stuckMs);
     this.timer = setInterval(() => this.tick(), tune.tickMs);
     this.aimTimer = setInterval(() => this.castAim(), tune.aimMs);
@@ -557,7 +558,7 @@ export class Pitch {
     this.room?.leave();
     this.cards.notice({
       title: OTHER_WORDS.waiting,
-      actions: [["HOME", this.home]],
+      actions: [[phrase("HOME"), this.home]],
       test: "others-coming",
     });
     setTimeout(() => location.replace(next), MOVED_WAIT.ms);
@@ -573,8 +574,10 @@ export class Pitch {
       this.cards.notice({
         title: OTHER_WORDS.left,
         actions: [
-          ...(this.observe ? [] : [["LOBBY", () => this.rematch(false), "go"]]),
-          ["HOME", this.home],
+          ...(this.observe
+            ? []
+            : [[phrase("LOBBY"), () => this.rematch(false), "go"]]),
+          [phrase("HOME"), this.home],
         ],
         test: "others-left",
       });
@@ -642,7 +645,8 @@ export class Pitch {
     clearTimeout(this.stuckTimer);
     this.closePinGate();
     const room = this.room;
-    if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");
+    if (this.lobby.noteText?.startsWith(phrase("Still trying")))
+      this.lobby.say("");
     // An empty live pitch may still have a kept replay from an earlier game.
     if (room.v === 0 && !room.match) {
       // a finished pitch left empty for 30 days is wiped while the api keeps its
@@ -942,7 +946,7 @@ export class Pitch {
       return;
     const full = lobbyOf(this.room.doc).teams[side]?.length >= 6;
     const r = await this.write((d) => joinTeam(d, id, side));
-    if (!r && full) this.lobby.say(`Team ${side} is full.`);
+    if (!r && full) this.lobby.say(sentence`Team ${side} is full.`);
     this.renderLobby();
     if (r) this.lobby.announce(SEAT_SAYS.across(this.lobbyNameOf(id), side));
   }
@@ -960,7 +964,7 @@ export class Pitch {
     this.lastReplay = r;
     this.lobby?.setReplay(!!r);
     // past the replay window: the last match's result and the sentence instead
-    this.lobby?.setLast?.(!r && a?.expired ? EXPIRED_LAST : null);
+    this.lobby?.setLast?.(!r && a?.expired ? phrase(EXPIRED_LAST) : null);
 
     // the pitch's games, each with its own replay (src/replay/games.js)
     this.pitchGames = a ? gameLines(a, this.game.names) : this.pitchGames;
@@ -1021,14 +1025,16 @@ export class Pitch {
     // past its 28 days (src/replay/window.js): how it ended, and the sentence
     const gone = a?.expired === true && a.n === n;
     const close = this.cards.notice({
-      kicker: `PITCH ${this.code}`,
+      kicker: sentence`PITCH ${this.code}`,
       title: gone
-        ? `Game ${n}: ${expiredTitle(a.result)}`
-        : `No replay of game ${n}`,
-      text: gone ? EXPIRED_REPLAY : "This pitch keeps no replay of that game.",
+        ? sentence`Game ${n}: ${expiredTitle(a.result)}`
+        : sentence`No replay of game ${n}`,
+      text: gone
+        ? phrase(EXPIRED_REPLAY)
+        : phrase("This pitch keeps no replay of that game."),
       actions: [
         [
-          "OK",
+          phrase("OK"),
           () => {
             close();
             if (this.matchOver()) {
@@ -1073,12 +1079,14 @@ export class Pitch {
     this.room.leave();
     this.lobby?.hide();
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
-      title: "No game here",
-      text: "Nobody is playing on this pitch. Open games are listed on the home page.",
+      kicker: sentence`PITCH ${this.code}`,
+      title: phrase("No game here"),
+      text: phrase(
+        "Nobody is playing on this pitch. Open games are listed on the home page.",
+      ),
       actions: [
-        ["JOIN THIS PITCH", () => this.joinPitch(), "go"],
-        ["HOME", this.home],
+        [phrase("JOIN THIS PITCH"), () => this.joinPitch(), "go"],
+        [phrase("HOME"), this.home],
       ],
       test: "no-game",
     });
@@ -1253,7 +1261,9 @@ export class Pitch {
     const lines = [];
     if (missing.includes(r.you))
       lines.push(
-        "This pitch needs the newest version of the game. Reload the page to update.",
+        phrase(
+          "This pitch needs the newest version of the game. Reload the page to update.",
+        ),
       );
     const older = [];
     const newer = [];
@@ -1275,7 +1285,7 @@ export class Pitch {
       );
     if (newer.length && !missing.includes(r.you))
       lines.push(
-        `${who(newer)} ${has(newer)} a newer version of the game than this page. Reload the page to update, or ${who(newer)} can watch.`,
+        sentence`${who(newer)} ${has(newer)} a newer version of the game than this page. Reload the page to update, or ${who(newer)} can watch.`,
       );
     return lines.join(" ") || null;
   }
@@ -1286,13 +1296,13 @@ export class Pitch {
     const v = versionNotice(p.engine, p.match, p.why);
     this.note("engine", p.why, p.match ?? null);
     const close = this.cards.notice({
-      kicker: `PITCH ${this.code}`,
+      kicker: sentence`PITCH ${this.code}`,
       title: v.title,
       text: v.text,
       actions: [
-        ...(v.reload ? [["RELOAD", reload, "go"]] : []),
+        ...(v.reload ? [[phrase("RELOAD"), reload, "go"]] : []),
         [
-          "WATCH",
+          phrase("WATCH"),
           () => {
             close();
             after?.();
@@ -1329,7 +1339,7 @@ export class Pitch {
     // match's engine, from every member on the pitch
     let lu = this.checkedLineup(lineup(doc, room.members, e.engine));
     if (!lu) {
-      this.lobby.say("Nobody is on a team yet.");
+      this.lobby.say(phrase("Nobody is on a team yet."));
       return;
     }
     if (!e.engine) {
@@ -1351,7 +1361,9 @@ export class Pitch {
     }
     if (!engine) {
       this.lobby.say(
-        "This match's version of Throwing Wood did not load. Reload the page to try again.",
+        phrase(
+          "This match's version of Throwing Wood did not load. Reload the page to try again.",
+        ),
       );
       return;
     }
@@ -1444,7 +1456,7 @@ export class Pitch {
     if (!full) {
       this.mode = "lobby";
       this.toLobby();
-      this.lobby.say("The match could not start. Try again.");
+      this.lobby.say(phrase("The match could not start. Try again."));
       return;
     }
     const fm = full.match;
@@ -1867,7 +1879,11 @@ export class Pitch {
     for (const x of list) {
       if (x.n !== this.local.n) continue;
       const r = this.game.reapplyRace(x.a);
-      this.note("race again", x.a?.type, r?.ok === false ? r.why : "ok");
+      this.note(
+        phrase("race again"),
+        x.a?.type,
+        r?.ok === false ? r.why : "ok",
+      );
     }
   }
 
@@ -2391,12 +2407,15 @@ export class Pitch {
     // owing theirs (Game.drawStill says the same while it waits)
     if (need.kind === "togo") {
       if (need.side && this.game.mayAct(need))
-        return { text: "YOUR THROW TO GO", mine: true };
+        return { text: phrase("YOUR THROW TO GO"), mine: true };
       const owe = (need.owe || []).map((s) =>
-        (need.teams?.[s] || `Team ${s}`).toUpperCase(),
+        (need.teams?.[s] || sentence`Team ${s}`).toUpperCase(),
       );
       return owe.length
-        ? { text: `WAITING FOR ${owe.join(" AND ")}`, mine: false }
+        ? {
+            text: sentence`WAITING FOR ${owe.join(phrase(" AND "))}`,
+            mine: false,
+          }
         : null;
     }
     const ctx = this.ctx();
@@ -2411,8 +2430,8 @@ export class Pitch {
         // "CLUB BOT THROWS": a name that says Bot carries no mark (engine 3.0.3)
         return {
           text: (saysBot(who)
-            ? `${who} THROWS`
-            : `${who} THROWS · ${bot("COMPUTER")} · ${LEVEL_WORD[th.level] ?? th.level ?? ""}`
+            ? sentence`${who} THROWS`
+            : sentence`${who} THROWS · ${bot("COMPUTER")} · ${LEVEL_WORD[th.level] ?? th.level ?? ""}`
           ).toUpperCase(),
           mine: false,
           cpu: true,
@@ -2428,19 +2447,23 @@ export class Pitch {
         return {
           text:
             owner && owner !== this.you
-              ? `YOUR THROW FOR ${up(this.nameOf(owner))}`
-              : "YOUR THROW",
+              ? sentence`YOUR THROW FOR ${up(this.nameOf(owner))}`
+              : phrase("YOUR THROW"),
           mine,
         };
-      return { text: `${up(this.nameOf(actor))} THROWS`, mine };
+      return { text: sentence`${up(this.nameOf(actor))} THROWS`, mine };
     }
     const team = up(
-      need.team || need.teams?.[need.side] || `TEAM ${need.side}`,
+      need.team || need.teams?.[need.side] || sentence`TEAM ${need.side}`,
     );
-    const verb = need.kind === "raise" ? "RAISES" : "PLACES A KUBB";
+    const verb =
+      need.kind === "raise" ? phrase("RAISES") : phrase("PLACES A KUBB");
     if (mine)
       return {
-        text: need.kind === "raise" ? "YOUR RAISE" : "PLACE YOUR KUBB",
+        text:
+          need.kind === "raise"
+            ? phrase("YOUR RAISE")
+            : phrase("PLACE YOUR KUBB"),
         mine,
       };
     const many = ctx.players[need.side]?.length > 1;
@@ -2505,15 +2528,15 @@ export class Pitch {
     this.hostCard = this.local.n;
     this.note("host-refused", this.local.n);
     const close = this.cards.notice({
-      kicker: `PITCH ${this.code}`,
-      title: "You are the host now",
+      kicker: sentence`PITCH ${this.code}`,
+      title: phrase("You are the host now"),
       text: bot(
         "This browser cannot play this match's version of Throwing Wood, so the computer cannot take its turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.",
       ),
       actions: [
-        ["LEAVE THE PITCH", this.home, "go"],
-        ["RELOAD", reload],
-        ["WATCH", () => close()],
+        [phrase("LEAVE THE PITCH"), this.home, "go"],
+        [phrase("RELOAD"), reload],
+        [phrase("WATCH"), () => close()],
       ],
       test: "host-refused",
     });
@@ -2595,7 +2618,7 @@ export class Pitch {
   // section 5 "me"). Free again on the end card and in the lobby.
   throwLock() {
     if (this.mode !== "match" || this.game?.need?.kind === "over") return null;
-    return this.sideHere() ? THROW_LOCKED : null;
+    return this.sideHere() ? phrase(THROW_LOCKED) : null;
   }
 
   // The side this browser plays in the match: none for an observer or a refused engine.
@@ -2674,7 +2697,7 @@ export class Pitch {
     if (this.mode === "match") {
       if (this.outOfStep) text = OUT_OF_STEP_WORDS.line;
       else if (s === "reconnecting" || s === "connecting")
-        text = "RECONNECTING";
+        text = phrase("RECONNECTING");
       else if ((text = this.awayLine())) {
         // someone whose turn it is is away (awayLine)
       } else if (
@@ -2684,13 +2707,15 @@ export class Pitch {
         this.game.need?.kind !== "over"
       )
         text = this.observe
-          ? "YOU ARE WATCHING THIS MATCH."
-          : "THE MATCH IS UNDER WAY: YOU ARE WATCHING. PICK A SIDE FOR THE NEXT ONE.";
+          ? phrase("YOU ARE WATCHING THIS MATCH.")
+          : phrase(
+              "THE MATCH IS UNDER WAY: YOU ARE WATCHING. PICK A SIDE FOR THE NEXT ONE.",
+            );
     }
     if (this.net.textContent !== text) {
       this.net.textContent = text;
       this.net.hidden = !text;
-      this.net.classList.toggle("warn", text === "RECONNECTING");
+      this.net.classList.toggle("warn", text === phrase("RECONNECTING"));
     }
   }
 

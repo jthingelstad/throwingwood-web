@@ -23,6 +23,7 @@
 // sends it twice from here: it is tried when the match ends and once more on a later
 // load (`tries` is counted before each send, so a send cut off by leaving the page
 // counts), then dropped with a warning.
+import { sentence, wordTable } from "./translate.js";
 import { bot } from "../ui/bot-words.js";
 import { prefs } from "./prefs.js";
 import { compareMinor, majorMinor } from "../engine/registry.js";
@@ -173,35 +174,35 @@ export function dropPending(id, store = prefs) {
 }
 
 // The resume card's words (cards.js resume).
-export const RESUME_WORDS = {
+export const RESUME_WORDS = wordTable({
   get kicker() {
     return bot("PLAY THE COMPUTER");
   },
   title: "Your match is waiting",
   text: (s, sceneName) => {
-    const where = [sceneName, s.turn ? `turn ${s.turn}` : null]
+    const where = [sceneName, s.turn ? sentence`turn ${s.turn}` : null]
       .filter(Boolean)
       .join(", ");
-    return `${bot("A match against the computer is kept on this device")}${where ? ` (${where})` : ""}. Carry on where you left off, or start a new one.`;
+    return sentence`${bot("A match against the computer is kept on this device")}${where ? ` (${where})` : ""}. Carry on where you left off, or start a new one.`;
   },
   resume: "RESUME",
   fresh: "NEW MATCH",
-};
+});
 
 // A kept match made on an older engine than the page carries (keptSave's `old`), told
 // once on the way to the normal start: the old replay's sentence (OLD_REPLAY in
 // src/replay/player.js), said of a match to continue.
-export const OLD_SAVE_WORDS = {
+export const OLD_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Cannot continue this match",
   text: "This match was made on an older version of the game and can no longer be continued.",
   ok: "OK",
-};
+});
 
 // A match in another tab, told once when it finds the slot taken by a newer one.
-export const YIELD_WORDS = {
+export const YIELD_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Kept in another tab",
   text: "A newer match against the computer, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.",
   back: "BACK TO THE MATCH",
-};
+});

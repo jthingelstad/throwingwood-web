@@ -125,9 +125,10 @@ after(async () => {
 // matches network schemes only, so about:blank is refused, and Chrome keeps a
 // public origin from framing loopback) with the embed's snippet in it, below a
 // spacer when `below`, so the frame starts out of view.
-async function host(code, { below = false, hash = "" } = {}) {
+async function host(code, { below = false, hash = "", locale = "en-US" } = {}) {
   const ctx = await env.browser.newContext({
     viewport: { width: 1000, height: 700 },
+    locale,
   });
   const page = await ctx.newPage();
   page.errors = [];
@@ -314,3 +315,25 @@ browserTest("only /e/ may be framed", async () => {
     /frame-ancestors 'none'$/,
   );
 });
+
+browserTest(
+  "an embedded game uses the browser language in isolation",
+  async (t) => {
+    const { frame, ctx } = await host(CODES.none, { locale: "de-AT" });
+    t.after(() => ctx.close());
+    assert.equal(await frame.getAttribute("html", "lang"), "de");
+    assert.equal(
+      await frame.textContent("[data-test=embed-card] h2"),
+      "Kein Spiel hier",
+    );
+    const accounts = await frame.evaluate(
+      () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((entry) =>
+            new URL(entry.name).pathname.startsWith("/api/account"),
+          ).length,
+    );
+    assert.equal(accounts, 0);
+  },
+);

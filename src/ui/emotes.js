@@ -19,6 +19,13 @@
 //                                               and buying (src/ui/look/locker.jsx)
 //   emotePreview({ catalog, sounds })           one emote played in the Shop's card
 //   mostUsedSection(list, { title, test })      Most used, or null when there is none
+import {
+  localeFor,
+  phrase,
+  sentence,
+  wordRows,
+  wordTable,
+} from "../game/translate.js";
 import { keyNamed, keysFor } from "../game/inputs.js";
 import { h } from "./dom.js";
 import { ACTIVE_TEXT } from "./active-words.js";
@@ -34,7 +41,7 @@ import {
   topUsed,
 } from "../net/emotes.js";
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export const CHIP_ICON = "/art/emotes/chips/inline.png";
 export const CHIP_COUNTER = "/art/emotes/chips/counter.png";
@@ -42,20 +49,20 @@ export const CHIP_COUNTER = "/art/emotes/chips/counter.png";
 // neither it nor the crowd's
 export const LIST_SHELL = "/art/emotes/bubbles/bubble-collection.png";
 
-export const EMOTES_TEXT = {
+export const EMOTES_TEXT = wordTable({
   button: "Emotes",
   title: "Emotes",
   shopKicker: "EMOTES",
   shopRow: "Emotes",
-  shopRowLine: (owned, all) => `${owned} of ${all} yours`,
-  balance: (n) => `${count(n)} ${n === 1 ? "chip" : "chips"}`,
+  shopRowLine: (owned, all) => sentence`${owned} of ${all} yours`,
+  balance: (n) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
   price: (n) => count(n),
-  tabs: [
+  tabs: wordRows([
     ["collection", "Collection"],
     ["market", "Shop"],
-  ],
+  ]),
   favorites: "Favorites",
-  favCount: (n) => `${n} of 8`,
+  favCount: (n) => sentence`${n} of 8`,
   favHelp: "You send these in a match. Tap one to take it off.",
   more: "More of yours",
   moreHelp: "Tap one to make it a favorite.",
@@ -66,24 +73,29 @@ export const EMOTES_TEXT = {
   owned: "Owned",
   got: "Yours!",
   fresh: "NEW",
-  short: (n) => `Need ${count(n)} more`,
+  short: (n) => sentence`Need ${count(n)} more`,
   replay: "Replay",
-  card: (name, n) => `${name}, ${count(n)} chips`,
+  card: (name, n) => sentence`${name}, ${count(n)} chips`,
   allBought: "You have every emote. Nice!",
   noChips: "Need more chips",
   shopShut: "Shop closed",
   failed: "That did not work. Try again.",
   loading: "Loading...",
-  tiers: { beginner: "Beginner", club: "Club", pro: "Pro", flags: "Flags" },
+  tiers: wordTable({
+    beginner: "Beginner",
+    club: "Club",
+    pro: "Pro",
+    flags: "Flags",
+  }),
   mostUsed: "Most used",
   mostUsedHere: "Most used here",
-  times: (n) => (n === 1 ? "1 time" : `${count(n)} times`),
+  times: (n) => (n === 1 ? phrase("1 time") : sentence`${count(n)} times`),
   crowd: "CROWD",
   // the picker's pages (web 3.2.x): the favorites, then every other emote owned
   pagePrevious: "Previous emotes",
   pageNext: "More emotes",
-  page: (i, n) => `Page ${i} of ${n}`,
-};
+  page: (i, n) => sentence`Page ${i} of ${n}`,
+});
 const T = EMOTES_TEXT;
 
 export const reduced = () =>
@@ -271,8 +283,8 @@ export class EmoteBar {
         "button.emote-tile",
         {
           type: "button",
-          "aria-label": e.name,
-          title: e.name,
+          "aria-label": phrase(e.name),
+          title: phrase(e.name),
           "data-emote": id,
           onclick: pick(id),
         },
@@ -595,7 +607,7 @@ export class EmotePlaces {
       cat.shells[place] ??
       "";
     p.box.dataset.emote = id;
-    p.box.setAttribute("aria-label", e.name);
+    p.box.setAttribute("aria-label", phrase(e.name));
     // a watcher's slides in from its side of the screen, its bubble's tail to that
     // edge (game.css `.emote-place[data-place="crowd"]`): never where a player's plays
     if (place === "crowd") {
@@ -1018,7 +1030,7 @@ export function mostUsedSection(
           "li.emote-used-item",
           { "data-emote": emote.id },
           h("span.emote-card-art", emoteArt(emote, cat)),
-          h("span.emote-name", emote.name),
+          h("span.emote-name", phrase(emote.name)),
           h("span.emote-times", T.times(n)),
         ),
       ),

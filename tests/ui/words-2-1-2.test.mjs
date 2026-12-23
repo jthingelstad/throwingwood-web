@@ -104,8 +104,8 @@ test("the rest of the Words board: SIT OUT, REPLAY, PLAY AGAIN, STOP THE BOTS, J
   assert.ok(!lobby.includes('"WATCH THE LAST MATCH"'));
   assert.ok(!src("ui/watching.js").includes('"WATCH THE LAST MATCH"'));
   const cards = src("ui/cards.js");
-  assert.ok(cards.includes('again = "PLAY AGAIN"'));
-  assert.ok(cards.includes('replayLabel = "REPLAY"'));
+  assert.ok(cards.includes('again = phrase("PLAY AGAIN")'));
+  assert.ok(cards.includes('replayLabel = phrase("REPLAY")'));
   assert.ok(cards.includes('"STOP THE BOTS"'));
   assert.equal(FIND_WORDS.joinTitle, "Join a pitch");
   assert.equal(FIND_WORDS.watchTitle, "Watch a pitch");

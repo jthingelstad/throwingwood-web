@@ -12,6 +12,7 @@
 //
 // Nothing here is over the throw. The name of the game is the engine's one field (many.name),
 // never written here.
+import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock } from "./words.js";
@@ -55,10 +56,10 @@ const AFTER_GO = 1200; // ms: GO is away from the screen
 // A lane by the one name it has all over the game: "Bot 4", as its tile's number and the
 // callouts say it; a person's own.
 export function manyName(ctx, view, L, side) {
-  if (L === side) return "You";
+  if (L === side) return phrase("You");
   const lane = view?.lanes?.[L];
   if (lane?.cpu) return shortName(lane, L);
-  return lane?.name ?? laneName(ctx, lane, L, `Lane ${L}`);
+  return lane?.name ?? laneName(ctx, lane, L, sentence`Lane ${L}`);
 }
 
 function cracksRow(cls) {
@@ -349,12 +350,13 @@ export function makeManyHud(ctx, race) {
     const { crack, lands } = nextBaton(v, mine, due);
     const words = comingWords(v, mine, due);
     const line = mine?.out
-      ? "Out"
+      ? phrase("Out")
       : over
         ? over.stage
-          ? "Cracked!"
-          : "Too full!"
-        : words.line || (f.n >= f.max ? "Full!" : `${f.n} of ${f.max}`);
+          ? phrase("Cracked!")
+          : phrase("Too full!")
+        : words.line ||
+          (f.n >= f.max ? phrase("Full!") : sentence`${f.n} of ${f.max}`);
     const more = over || mine?.out ? "" : words.more;
     if (comingLine.textContent !== line) {
       // (a phone held sideways has room for "Next" alone: style.css)
@@ -383,7 +385,11 @@ export function makeManyHud(ctx, race) {
     if (root.dataset.danger !== d) {
       root.dataset.danger = d;
       warn.textContent =
-        d === "2" ? "Last crack coming" : d === "1" ? "One crack left" : "";
+        d === "2"
+          ? phrase("Last crack coming")
+          : d === "1"
+            ? phrase("One crack left")
+            : "";
       warn.hidden = d === "0";
     }
     lights.tick(v, t);
@@ -419,12 +425,12 @@ export function makeManyHud(ctx, race) {
     const mine = view.lanes?.[me];
     const of = view.many?.cracksOut ?? 3;
     minePips.set(mine);
-    mineSaid.textContent = manyLaneWords("You", mine, of);
+    mineSaid.textContent = manyLaneWords(phrase("You"), mine, of);
     plate.dataset.out = mine?.out ? "1" : "";
     const all = Object.keys(view.lanes ?? {}).length;
     const n = placeNow(view, me);
     place.textContent = n == null ? "" : ordinal(n);
-    placeOf.textContent = `of ${all}`;
+    placeOf.textContent = sentence`of ${all}`;
     // a crack of your own: felt too, where the device can (the callout names whose it was)
     if (
       was &&
@@ -451,7 +457,10 @@ export function makeManyHud(ctx, race) {
       );
     was = view;
     root.dataset.phase = view.phase;
-    root.setAttribute("aria-label", `Speed Kubb, ${view.many?.name ?? ""}`);
+    root.setAttribute(
+      "aria-label",
+      sentence`Speed Kubb, ${view.many?.name ?? ""}`,
+    );
   }
 
   return {

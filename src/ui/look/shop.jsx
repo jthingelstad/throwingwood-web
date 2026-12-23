@@ -17,6 +17,7 @@
 // page, web 3.1.26), the emote pops and the foot says
 // Yours!, and after a beat onBought(id) closes the card, the Locker flying the emote
 // home (locker.jsx). Under Reduce Motion nothing moves; the card still closes.
+import { phrase } from "../../game/translate.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { CHIP_ICON, EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
 import { BigButton, Card, RoundButton } from "./parts.jsx";
@@ -66,7 +67,7 @@ export function ShopTile({ e, model, onOpen }) {
     <button
       type="button"
       class="lk-shop-tile"
-      aria-label={T.card(e.name, price)}
+      aria-label={T.card(phrase(e.name), price)}
       aria-haspopup="dialog"
       data-emote={e.id}
       data-tier={e.flag ? "flags" : e.tier}
@@ -229,11 +230,11 @@ export function EmoteCard({
       }, BOUGHT_MS);
   }
   return (
-    <Card label={e.name} onClose={onClose} test="emote-buy">
+    <Card label={phrase(e.name)} onClose={onClose} test="emote-buy">
       <Stage e={e} cat={model.cat} preview={preview} again={again} got={got} />
       <div class="lk-shop-card-head">
         <h2 class="lk-card-title" data-test="emote-buy-title">
-          {e.name}
+          {phrase(e.name)}
         </h2>
         <RoundButton
           label={T.replay}

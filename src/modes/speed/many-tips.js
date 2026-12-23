@@ -1,5 +1,6 @@
 // Kubb 99 taught as it is played: a few words the first time each thing matters, once each
 // on this browser (many-hud.js shows them where the callouts stand, clear of the aim).
+import { phrase, sentence } from "../../game/translate.js";
 import { prefs } from "../../game/prefs.js";
 import { crackComing, fieldOf, isIn, lastHit } from "./many-view.js";
 
@@ -13,19 +14,23 @@ export const TIPS = [
       fieldOf(v, v.lanes[me]).n >= fieldOf(v, v.lanes[me]).max - 1 ||
       crackComing(v, v.lanes[me], due),
     words: (v) =>
-      `One kubb too many cracks your pitch. ${v.many?.cracksOut ?? 3} cracks and you are out.`,
+      sentence`One kubb too many cracks your pitch. ${v.many?.cracksOut ?? 3} cracks and you are out.`,
   },
   {
     id: "coming",
     when: (v, me) => (v.lanes[me].incoming ?? 0) > 0,
-    words: () => "Kubbs are coming to you. They land as you throw.",
+    words: () => phrase("Kubbs are coming to you. They land as you throw."),
   },
   {
     id: "send",
     when: (v, me) => !!lastHit(v, me),
-    words: () => "Each kubb you knock down goes to a rival.",
+    words: () => phrase("Each kubb you knock down goes to a rival."),
   },
-  { id: "aim", when: () => true, words: () => "Last one standing wins." },
+  {
+    id: "aim",
+    when: () => true,
+    words: () => phrase("Last one standing wins."),
+  },
 ];
 
 const KEY = "tips:many";

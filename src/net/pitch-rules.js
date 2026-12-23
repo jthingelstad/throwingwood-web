@@ -1,3 +1,4 @@
+import { phrase, wordTable } from "../game/translate.js";
 import { UPDATE_WORDS } from "./update-words.js";
 
 // Which of two engine versions ("0.3") is newer: > 0 when a is.
@@ -21,25 +22,31 @@ export function compareVersions(a, b) {
 export function versionNotice(mine, theirs, why = null) {
   if (why === "load")
     return {
-      title: "Could not load the match",
-      text: "This match did not load in this browser. Reload to try again.",
+      title: phrase("Could not load the match"),
+      text: phrase(
+        "This match did not load in this browser. Reload to try again.",
+      ),
       reload: true,
     };
   if (!mine)
     return {
-      title: "Reload to play",
-      text: "This pitch needs the newest version of the game. Reload the page to update.",
+      title: phrase("Reload to play"),
+      text: phrase(
+        "This pitch needs the newest version of the game. Reload the page to update.",
+      ),
       reload: true,
     };
   const newer = theirs != null && compareVersions(theirs, mine) > 0;
   return newer
     ? {
-        title: "A newer version",
-        text: "This pitch is playing on a newer version of the game. Reload the page to update.",
+        title: phrase("A newer version"),
+        text: phrase(
+          "This pitch is playing on a newer version of the game. Reload the page to update.",
+        ),
         reload: true,
       }
     : {
-        title: "An older version",
+        title: phrase("An older version"),
         text: UPDATE_WORDS.olderMatch,
         reload: false,
       };
@@ -62,10 +69,10 @@ export function typedFromPlayers(report, players) {
 export const START_PITCH = "/p/?make=1";
 
 // The faded pitch's card (3.0; PROTOCOL.md 4d: "This pitch has faded.")
-export const FADED_WORDS = {
+export const FADED_WORDS = wordTable({
   title: "This pitch has faded.",
   text: "No games here for 90 days. Its games are kept, but no new game starts here. Start a pitch of your own.",
-};
+});
 
 // POST pitches' body (API.md "The pitch record"): a Quick Pitch is its name and scene
 // alone; a lasting one its mode, a point only when nearby, a PIN only when given

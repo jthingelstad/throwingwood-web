@@ -1,5 +1,6 @@
 // The line score and the box score, as elements. Both are real tables: a row a side, away
 // first, a column an inning, then R (runs), K (kings) and LS (field kubbs left standing).
+import { phrase, sentence, wordRows } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { faceImg } from "../../ui/art.js";
 import { batting, homeOf, inningsOf } from "./words.js";
@@ -39,11 +40,14 @@ export function cells(view, side) {
   });
 }
 
-const TOTALS = [
-  ["R", "R", "Runs"],
-  ["K", "K", "Kings"],
-  ["LS", "LS", "Left standing"],
-];
+const TOTALS = wordRows(
+  [
+    ["R", "R", "Runs"],
+    ["K", "K", "Kings"],
+    ["LS", "LS", "Left standing"],
+  ],
+  [2],
+);
 
 export function lineTable(view, side) {
   const rows = [view.away, homeOf(view)];
@@ -51,12 +55,12 @@ export function lineTable(view, side) {
   return h(
     // more columns, less room for the names (style.css)
     `table.bb-line${inningsOf(view) > 7 ? ".bb-many" : ""}`,
-    { "aria-label": "Line score" },
+    { "aria-label": phrase("Line score") },
     h(
       "thead",
       h(
         "tr",
-        h("th.bb-name", { scope: "col" }, h("span.bb-vh", "Player")),
+        h("th.bb-name", { scope: "col" }, h("span.bb-vh", phrase("Player"))),
         innings(view).map((n) => h("th", { scope: "col" }, n)),
         TOTALS.map(([k, text, title]) =>
           h("th.bb-total", { scope: "col", title, class: `bb-${k}` }, text),
@@ -88,7 +92,8 @@ export function lineTable(view, side) {
               "td.bb-total",
               {
                 class: `bb-${k}${k === "K" && decided === X ? " bb-decides" : ""}`,
-                title: k === "K" && decided === X ? "Won on kings" : null,
+                title:
+                  k === "K" && decided === X ? phrase("Won on kings") : null,
               },
               view.line?.[X]?.[k] ?? 0,
             ),
@@ -99,25 +104,28 @@ export function lineTable(view, side) {
   );
 }
 
-const BOX = [
-  ["batons", "B"],
-  ["hits", "H"],
-  ["runs", "R"],
-  ["kings", "K"],
-  ["strikeouts", "SO"],
-  ["left", "LS"],
-];
+const BOX = wordRows(
+  [
+    ["batons", "B"],
+    ["hits", "H"],
+    ["runs", "R"],
+    ["kings", "K"],
+    ["strikeouts", "SO"],
+    ["left", "LS"],
+  ],
+  [2],
+);
 
 export function boxTable(view, side) {
   const decided = onKings(view);
   return h(
     "table.bb-box",
-    { "aria-label": "Box score" },
+    { "aria-label": phrase("Box score") },
     h(
       "thead",
       h(
         "tr",
-        h("th.bb-name", { scope: "col" }, "Player"),
+        h("th.bb-name", { scope: "col" }, phrase("Player")),
         BOX.map(([, k]) => h("th", { scope: "col" }, k)),
       ),
     ),
@@ -141,7 +149,10 @@ export function boxTable(view, side) {
               "td",
               {
                 class: `bb-${k}${k === "kings" && decided === X ? " bb-decides" : ""}`,
-                title: k === "kings" && decided === X ? "Won on kings" : null,
+                title:
+                  k === "kings" && decided === X
+                    ? phrase("Won on kings")
+                    : null,
               },
               view.box?.[X]?.[k] ?? 0,
             ),
@@ -161,6 +172,6 @@ export const lights = (n, on, kind) =>
     `span.bb-lights.bb-${kind}s`,
     { "aria-hidden": "true" },
     Array.from({ length: n }, (_, i) =>
-      h("i", { class: i < on ? `on ${kind}` : "" }),
+      h("i", { class: i < on ? sentence`on ${kind}` : "" }),
     ),
   );

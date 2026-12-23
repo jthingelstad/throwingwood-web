@@ -25,6 +25,7 @@
 // Each rejects an ApiError (src/net/api.js) whose code is the api's: bad-email,
 // turnstile, slow-down, expired, bad-code, signed-out, bad-name, bad-king, bad-city,
 // accounts-off, or the network's own (timeout, closed, unavailable).
+import { phrase, wordTable } from "../game/translate.js";
 import { apiCall, ApiError } from "./api.js";
 import { webPush } from "./web-push.js";
 import { counter } from "./counts.js";
@@ -53,7 +54,7 @@ export const cleanCode = (text) => String(text ?? "").replace(/[\s-]/g, "");
 export const validCode = (text) => /^\d{6}$/.test(cleanCode(text));
 
 // The api's error codes, in the game's words (docs/SYSTEM.md "Words", Accounts).
-export const ACCOUNT_WORDS = {
+export const ACCOUNT_WORDS = wordTable({
   "bad-email": "That does not look like an email address.",
   turnstile: "The check did not go through. Try again.",
   "slow-down": "Too many tries. Wait a few minutes and try again.",
@@ -65,10 +66,10 @@ export const ACCOUNT_WORDS = {
   "bad-king": "Pick one of the kings.",
   "bad-city": "Pick a city from the list.",
   "accounts-off": "Accounts are not open yet.",
-};
+});
 export const accountWords = (err) =>
   ACCOUNT_WORDS[err?.code] ??
-  "Could not reach the server. Check the connection and try again.";
+  phrase("Could not reach the server. Check the connection and try again.");
 
 export function accountApi({ base, fetch = globalThis.fetch }) {
   const call = (call, opts = {}) =>

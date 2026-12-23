@@ -435,8 +435,18 @@ browserTest(
     assert.equal(await row.count(), 0);
     await page.click("[data-test=home-settings]");
     await row.waitFor();
+    const title = page.locator(
+      "[data-test=settings-over] .lk-page-head .lk-pop",
+    );
     assert.match(await row.textContent(), /SpracheAutomatisch/);
+    assert.equal(await title.textContent(), "Einstellungen");
     await pick("sv");
+    assert.equal(await title.textContent(), "Inställningar");
+    assert.equal(await page.getAttribute("html", "lang"), "sv");
+    assert.equal(
+      await page.getAttribute("[data-test=home-settings]", "aria-label"),
+      "Inställningar",
+    );
     assert.match(await row.textContent(), /SpråkSvenska/);
     assert.equal(
       await page.evaluate(() => localStorage.getItem("kubb:language")),
@@ -507,6 +517,24 @@ browserTest(
           (b) => b.scrollWidth <= b.clientWidth,
         ),
       ),
+    );
+    assert.equal(
+      await page.textContent("[data-test=settings-title]"),
+      "Inställningar",
+    );
+    await bar.locator('[data-value="de"]').click();
+    assert.equal(
+      await page.textContent("[data-test=settings-title]"),
+      "Einstellungen",
+    );
+    assert.equal(
+      await page.getAttribute("[data-test=settings]", "aria-label"),
+      "Einstellungen",
+    );
+    assert.equal(await page.getAttribute("html", "lang"), "de");
+    assert.equal(
+      await bar.locator('[aria-checked="true"]').textContent(),
+      "Deutsch",
     );
     assert.deepEqual(errors, []);
   },

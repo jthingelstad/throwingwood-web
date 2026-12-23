@@ -9,23 +9,24 @@
 //
 // While accounts are off (socialOn("accounts"), src/net/social.js) the page says only
 // that signing in is not open, and asks the api nothing.
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button } from "./dom.js";
 import { accountWords, linkToken } from "../net/account.js";
 import { openCardEditor } from "./account.js";
 import { offerPlayer } from "./new-player.jsx";
 
-export const SIGNIN_TEXT = {
+export const SIGNIN_TEXT = wordTable({
   title: "Sign in",
   off: "Signing in is not open yet.",
   noLink:
     "This link is not complete. Open the newest sign-in mail again, or sign in from Settings.",
   checking: "Checking the link...",
-  ask: (email) => `Sign in as ${email}?`,
+  ask: (email) => sentence`Sign in as ${email}?`,
   signIn: "SIGN IN",
   notNow: "NOT NOW",
   home: "HOME",
   done: "You are signed in.",
-};
+});
 const T = SIGNIN_TEXT;
 
 // engine(): loads the engine (the card editor's names and kings), only when needed.
@@ -108,7 +109,7 @@ export async function bootSignIn(
     if (busy) return;
     busy = true;
     go.disabled = true;
-    said.textContent = "Signing in...";
+    said.textContent = phrase("Signing in...");
     let account;
     try {
       ({ account } = await api.verify({ token }));

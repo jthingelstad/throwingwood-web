@@ -1,9 +1,10 @@
 // Whether this page may open a game mode (docs/MODES.md "Who may open one"). A mode's
 // address names it (`?variant=<id>`), and only an account whose `modes` has it goes in.
 // Everybody else gets a card that says so plainly; nothing of the mode is loaded for them.
+import { wordTable } from "../game/translate.js";
 import { hasMode, loadMode, modesFor } from "./index.js";
 
-export const DOOR_WORDS = {
+export const DOOR_WORDS = wordTable({
   kicker: "THROWING WOOD",
   title: "This one is not open yet",
   closed:
@@ -15,7 +16,7 @@ export const DOOR_WORDS = {
   signIn: "SIGN IN",
   again: "TRY AGAIN",
   home: "HOME",
-};
+});
 
 // "open", or why not: "closed" (not this account's, or no such mode), "signed-out",
 // "away" (the api did not answer), or "soon" (this build's engine does not play it yet).

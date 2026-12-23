@@ -1,14 +1,15 @@
 // The end card's frame, the same for every mode (docs/MODES.md "The end"): the dialog and
 // its name, the ways on from a finished game, and where the focus goes. A mode gives its
 // own look and what stands in it.
+import { wordTable } from "../game/translate.js";
 import { button, h } from "../ui/dom.js";
 
-const WORDS = {
+const WORDS = wordTable({
   again: "Play again",
   other: "Play something else",
   home: "Home",
   games: "Games",
-};
+});
 const KINDS = { again: "go", other: "quiet", home: "quiet", games: "" };
 
 const plain = (id, words, onclick, attrs) =>

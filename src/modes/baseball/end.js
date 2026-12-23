@@ -1,5 +1,6 @@
 // The final: who won and how, the line score, the box score and what to do next. And the
 // box score alone, opened between halves.
+import { phrase, sentence } from "../../game/translate.js";
 import { button, clear, h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
 import { BOX_KEY, boxTable, lineTable } from "./score.js";
@@ -8,32 +9,36 @@ import { finish, inningsOf, status } from "./words.js";
 const scores = (ctx, view) => [
   h("div.bb-board", lineTable(view, ctx.side)),
   h("div.bb-boxed", boxTable(view, ctx.side)),
-  h("p.bb-key", BOX_KEY),
+  h("p.bb-key", phrase(BOX_KEY)),
 ];
 
 // How many innings it was, when that is not the six of an ordinary game.
 const eyebrow = (view) =>
   inningsOf(view) === 6
-    ? "Final · Baseball Kubb"
-    : `Final · Baseball Kubb · ${inningsOf(view)} innings`;
+    ? phrase("Final · Baseball Kubb")
+    : sentence`Final · Baseball Kubb · ${inningsOf(view)} innings`;
 
 export function boxCard(ctx, view, close) {
   return h(
     "div.bb-sheet",
-    { role: "dialog", "aria-label": "Box score", "data-test": "box-score" },
+    {
+      role: "dialog",
+      "aria-label": phrase("Box score"),
+      "data-test": "box-score",
+    },
     h(
       "div.bb-page",
       h(
         "header",
         h("p.bb-eyebrow", "Baseball Kubb"),
-        h("h2", "Box score"),
+        h("h2", phrase("Box score")),
         h(
           "p",
           status(view, null, (X) => ctx.side(X).name),
         ),
       ),
       h("div.bb-body", { "data-scroll": true }, scores(ctx, view)),
-      h("footer", button("Back to the game", close, "go")),
+      h("footer", button(phrase("Back to the game"), close, "go")),
     ),
   );
 }

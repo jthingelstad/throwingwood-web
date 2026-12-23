@@ -14,14 +14,15 @@
 //   row.set(list, shown)    list: [{ id, name, face, you }]; shown: may it show now;
 //                           placed under the header, and what stands under it, as they
 //                           are drawn now
+import { sentence } from "../game/translate.js";
 import { h } from "./dom.js";
 import { faceImg } from "./art.js";
 import { LOBBY_TEXT as L } from "./lobby-words.js";
 
 export const WATCHERS_TEXT = {
   label: L.watching,
-  one: (name) => `${name}, watching`,
-  more: (n) => `${n} more watching`,
+  one: (name) => sentence`${name}, watching`,
+  more: (n) => sentence`${n} more watching`,
 };
 
 const GAP = 8; // px between the row and what stands over it

@@ -37,6 +37,7 @@
 // Solo is only this: the local seat owns team A and runs the computer, B.
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
+import { phrase, sentence } from "./translate.js";
 import { atMark, handCue, correction, handLine, say } from "./hand.js";
 import { kingMoment } from "./king-moment.js";
 import { keyIs, keysFor } from "./inputs.js";
@@ -315,9 +316,11 @@ export function randomSalt() {
 }
 
 function togoWaiting(n) {
-  const owe = (n.owe || []).map((s) => n.teams?.[s] || `Team ${s}`);
+  const owe = (n.owe || []).map((s) => n.teams?.[s] || sentence`Team ${s}`);
   return {
-    text: owe.length ? `WAITING FOR ${owe.join(" AND ").toUpperCase()}` : "",
+    text: owe.length
+      ? sentence`WAITING FOR ${owe.join(phrase(" AND ")).toUpperCase()}`
+      : "",
     mine: false,
   };
 }
@@ -1602,7 +1605,7 @@ export class Game {
     // the raise screen labels the canvas with its ends (describeRaise)
     if (n.kind !== "raise" && this.canvas?.dataset.raiseLabel) {
       delete this.canvas.dataset.raiseLabel;
-      this.canvas.setAttribute("aria-label", "The pitch");
+      this.canvas.setAttribute("aria-label", phrase("The pitch"));
     }
     // a game mode's own question (src/game/mode-host.js asks it): no aim meanwhile
     if (n.kind === "variant") this.phase = "wait";
@@ -2153,7 +2156,7 @@ export class Game {
   // match's "Computer" side is its level's bot too, as the end card names it (web 3.2.4;
   // Jamie, 2026-12-17: "show the bot's name and face in the web's solo replay").
   sideLook(X) {
-    const team = this.need?.teams?.[X] ?? `Team ${X}`;
+    const team = this.need?.teams?.[X] ?? sentence`Team ${X}`;
     const mine = this.mySide();
     const many = this.sideNames()?.[team];
     // a bot's side by the match's lineup (end-sides.js soloSides), never by this
@@ -2173,8 +2176,8 @@ export class Game {
     const name = many
       ? mine
         ? X === mine
-          ? "Us"
-          : "Them"
+          ? phrase("Us")
+          : phrase("Them")
         : many
       : cpu
         ? bot.name || botName(bot.bot ?? "club")
@@ -3437,7 +3440,7 @@ export class Game {
       last?.words && now - last.at < 3000
         ? last.words
         : this.nudge.throws < 3
-          ? "THROW"
+          ? phrase("THROW")
           : null;
     // the throw tray or the rail says the words (hud.js hintFor): the distance alone
     const look = !this.wide && (this.L.bar || this.L.rail);
@@ -3538,8 +3541,11 @@ export class Game {
     }
     if (last?.words && performance.now() - last.at < 3000)
       st.prompt = last.words;
-    else if (st.prompt === "PULL DOWN ↓" || st.prompt === "WIND BACK")
-      st.prompt = "THROW";
+    else if (
+      st.prompt === phrase("PULL DOWN ↓") ||
+      st.prompt === phrase("WIND BACK")
+    )
+      st.prompt = phrase("THROW");
   }
 
   // ---------- the nudge (src/game/nudge.js) ----------
@@ -4067,6 +4073,7 @@ export class Game {
     } else if (!wide) {
       this.drawMap(aim, this.viewData?.minimap?.pieces || this.items);
       const st = { ...dial, grabbed: false };
+      if (st.prompt) st.prompt = phrase(st.prompt);
       // the bands of this player's throw now, for HOW TO THROW's picture (src/ui/howto.js)
       if (!watching && dial?.powerLo != null && dial?.releaseLo != null)
         this.throwBands = {
@@ -4088,7 +4095,7 @@ export class Game {
         );
       }
       const nudge = this.hand4 ? null : this.nudgeFor(dt, st, may && !watching);
-      if (watching && !st.prompt) st.prompt = "WATCH";
+      if (watching && !st.prompt) st.prompt = phrase("WATCH");
       if (watching) {
         // a turn this player watches (the computer's, or someone else's on
         // a shared pitch): the meter faded, its WATCH on the thrower's team
@@ -4096,7 +4103,7 @@ export class Game {
         // colour and the faded meter")
         const team = TEAM[this.need?.side];
         st.faded = true;
-        if (team && st.prompt === "WATCH") {
+        if (team && st.prompt === phrase("WATCH")) {
           st.promptFill = team.fill;
           st.promptInk = team.text;
         }
@@ -4473,10 +4480,14 @@ export class Game {
       const q = pts[i];
       const other = pts[1 - i];
       const where =
-        q && other ? (q.lx < other.lx ? " on the left" : " on the right") : "";
+        q && other
+          ? q.lx < other.lx
+            ? phrase(" on the left")
+            : phrase(" on the right")
+          : "";
       return `end ${i + 1}${where}${e.ok === false ? ` (${(e.why || "blocked").toLowerCase()})` : ""}`;
     });
-    const label = `The pitch. A kubb lying, to be stood up: ${parts.join(", ")}. Tap the kubb nearer the end to stand it on, or use the END buttons.`;
+    const label = sentence`The pitch. A kubb lying, to be stood up: ${parts.join(", ")}. Tap the kubb nearer the end to stand it on, or use the END buttons.`;
     if (this.canvas.getAttribute("aria-label") !== label) {
       this.canvas.setAttribute("aria-label", label);
       this.canvas.dataset.raiseLabel = "1";

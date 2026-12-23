@@ -10,6 +10,7 @@
 //
 // The far baseline is at the top when the picture stands upright (a narrow card), or
 // at the right when it lies (a wide one): whichever shows the pitch bigger.
+import { phrase } from "../game/translate.js";
 import { h, button } from "./dom.js";
 import {
   PAINT_LIMITS,
@@ -65,22 +66,26 @@ export class PaintPad {
     this.live = null;
     this.canvas = h("canvas.report-paint-canvas", {
       role: "img",
-      "aria-label":
+      "aria-label": phrase(
         "The pitch from above, as it stood. Paint on it with a finger or the mouse.",
+      ),
       "data-test": "report-paint",
     });
-    this.undoBtn = button("UNDO", () => this.undo(), "small", {
+    this.undoBtn = button(phrase("UNDO"), () => this.undo(), "small", {
       "data-test": "report-paint-undo",
       disabled: true,
     });
-    this.clearBtn = button("CLEAR", () => this.clear(), "small", {
+    this.clearBtn = button(phrase("CLEAR"), () => this.clear(), "small", {
       "data-test": "report-paint-clear",
       disabled: true,
     });
     this.full = h("p.report-paint-full", { hidden: true, role: "status" });
     this.el = h(
       "div.report-paint",
-      h("p.report-hint", "If it helps, paint where it happened on the pitch."),
+      h(
+        "p.report-hint",
+        phrase("If it helps, paint where it happened on the pitch."),
+      ),
       h("div.report-paint-frame", this.canvas),
       h("div.report-paint-tools", this.undoBtn, this.clearBtn, this.full),
     );
@@ -192,7 +197,9 @@ export class PaintPad {
 
   say() {
     this.full.hidden = false;
-    this.full.textContent = "That is as much paint as one report can carry.";
+    this.full.textContent = phrase(
+      "That is as much paint as one report can carry.",
+    );
   }
 
   changed() {
@@ -291,8 +298,9 @@ export class PaintPad {
       ctx.restore();
     };
     const gapOut = 12 / f.scale;
-    if (this.bounds.y0 < -gapOut) label("YOUR BASELINE", [0, -gapOut]);
-    if (this.bounds.y1 > 8 + gapOut) label("FAR BASELINE", [0, 8 + gapOut]);
+    if (this.bounds.y0 < -gapOut) label(phrase("YOUR BASELINE"), [0, -gapOut]);
+    if (this.bounds.y1 > 8 + gapOut)
+      label(phrase("FAR BASELINE"), [0, 8 + gapOut]);
     // the pieces: standing solid with an ink ring, lying pale with a thin line
     for (const p of this.pieces) {
       if (p.kind === "stake") continue;

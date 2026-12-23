@@ -9,6 +9,7 @@
 // not drawn: its rows stay as they were, under the grid). A match's own options are
 // not here: they are set on the solo card or in the lobby; Raising is the part-way
 // choice the raise panel also offers (REST OF GAME, BY HAND).
+import { phrase, wordRows, wordTable } from "../game/translate.js";
 import { say } from "../game/hand.js";
 import { keyNamed } from "../game/inputs.js";
 import { prefs } from "../game/prefs.js";
@@ -20,14 +21,14 @@ import { optionRows } from "../net/lobby.js";
 import { openScenePicker, scenePlate, SCENE_TEXT } from "./scene-tiles.js";
 
 // watching the computer (src/main.js watchView)
-const VIEWS = [
+const VIEWS = wordRows([
   ["wide", "Wide"],
   ["thrower", "Thrower's"],
-];
-const RAISING = [
+]);
+const RAISING = wordRows([
   ["hand", "By hand"],
   ["auto", "Automatic"],
-];
+]);
 
 // The device rows' view of a Game and its Sound: read as each row is drawn, so the
 // Settings card, drawn again after a pick, shows the values as they now are.
@@ -66,12 +67,12 @@ function gameDevice(game, sound) {
   };
 }
 
-export const RESIGN_ASK = {
+export const RESIGN_ASK = wordTable({
   title: "Resign this game?",
   words: "This cannot be undone.",
   no: "KEEP PLAYING",
   yes: "RESIGN",
-};
+});
 
 export class Menu {
   // hooks: { game, sound, howto, home, resign?, scene?, sheet?, rules?, report?, view?, release?: { text, detail }, mode }
@@ -83,7 +84,7 @@ export class Menu {
       "button.btn.small.menu-btn",
       {
         type: "button",
-        "aria-label": "Menu",
+        "aria-label": phrase("Menu"),
         "aria-expanded": "false",
         "data-test": "menu",
         onclick: () => (this.el ? this.close() : this.open()),
@@ -102,7 +103,7 @@ export class Menu {
     const body = h("div.card.menu", {
       "data-test": "menu-card",
       role: "dialog",
-      "aria-label": "Menu",
+      "aria-label": phrase("Menu"),
     });
     const scrim = h("div.scrim.menu-scrim", body);
     scrim.addEventListener("pointerdown", (e) => {
@@ -135,25 +136,25 @@ export class Menu {
         (game.matchRaising === "hand" || game.autoRaise?.seen);
       const grid = [
         // the MMenu board's rows: one or two plain words each
-        button("Settings", () => this.openSettings(), "menu-row", {
+        button(phrase("Settings"), () => this.openSettings(), "menu-row", {
           "data-test": "menu-settings",
         }),
         this.hooks.sheet && game.mode === "match"
-          ? button("Score sheet", act(this.hooks.sheet), "menu-row", {
+          ? button(phrase("Score sheet"), act(this.hooks.sheet), "menu-row", {
               "data-test": "menu-sheet",
             })
           : null,
-        button("How to throw", act(howto), "menu-row", {
+        button(phrase("How to throw"), act(howto), "menu-row", {
           "data-test": "menu-howto",
         }),
         // a game mode's own rules (docs/MODES.md)
         this.hooks.rules
-          ? button("How it plays", act(this.hooks.rules), "menu-row", {
+          ? button(phrase("How it plays"), act(this.hooks.rules), "menu-row", {
               "data-test": "menu-rules",
             })
           : null,
         this.hooks.report
-          ? button("Feedback", act(this.hooks.report), "menu-row", {
+          ? button(phrase("Feedback"), act(this.hooks.report), "menu-row", {
               "data-test": "report",
             })
           : null,
@@ -166,10 +167,15 @@ export class Menu {
           control,
         );
       // DOM append writes a null as the text "null": leave the absent rows out
-      const back = button("BACK TO THE PITCH", () => this.close(), "go wide", {
-        "data-default": true,
-        "data-test": "menu-back",
-      });
+      const back = button(
+        phrase("BACK TO THE PITCH"),
+        () => this.close(),
+        "go wide",
+        {
+          "data-default": true,
+          "data-test": "menu-back",
+        },
+      );
       // In play the two sticks and the D-pad are busy. The menu also
       // reaches the pitch buttons that otherwise need a pointer.
       if (document.documentElement?.dataset?.input) {
@@ -189,13 +195,13 @@ export class Menu {
         }
       }
       const rows = [
-        h("h2.display", "Menu"),
+        h("h2.display", phrase("Menu")),
         back,
         h("div.menu-grid", grid),
         raising
           ? row(
               "menu-raising",
-              "Raising",
+              phrase("Raising"),
               seg(
                 RAISING,
                 game.autoRaise?.game ? "auto" : "hand",
@@ -204,14 +210,14 @@ export class Menu {
                   render();
                 },
                 "raising",
-                "Raising",
+                phrase("Raising"),
               ),
             )
           : null,
         this.hooks.view
           ? row(
               "menu-view",
-              "View",
+              phrase("View"),
               seg(
                 VIEWS,
                 this.hooks.view.get(),
@@ -220,7 +226,7 @@ export class Menu {
                   render();
                 },
                 "view",
-                "View",
+                phrase("View"),
               ),
             )
           : null,
@@ -234,13 +240,13 @@ export class Menu {
           "div.card-foot",
           canResign
             ? button(
-                resigning ? "RESIGNING..." : "RESIGN",
+                resigning ? phrase("RESIGNING...") : phrase("RESIGN"),
                 () => this.askResign(),
                 "quiet",
                 { disabled: resigning, "data-test": "menu-resign" },
               )
             : h("span"),
-          button("HOME", home, "quiet", { "data-test": "menu-home" }),
+          button(phrase("HOME"), home, "quiet", { "data-test": "menu-home" }),
         ),
         release
           ? h(
@@ -276,7 +282,10 @@ export class Menu {
   askResign(on = true) {
     if (!this.el) return;
     this.asking = on;
-    this.body.setAttribute("aria-label", on ? RESIGN_ASK.title : "Menu");
+    this.body.setAttribute(
+      "aria-label",
+      on ? RESIGN_ASK.title : phrase("Menu"),
+    );
     this.render();
     this.body
       .querySelector(on ? "[data-default]" : "[data-test=menu-resign]")

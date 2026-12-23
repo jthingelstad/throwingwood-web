@@ -1,5 +1,6 @@
 // One owner and one acknowledgement for each solo recording. Nothing here
 // touches the board, a rematch, or a card that has since closed.
+import { sentence } from "../game/translate.js";
 import {
   addPending,
   bindPending,
@@ -123,7 +124,7 @@ function settlePending(id, ok) {
   const p = pendingRecords().find((r) => r.id === id);
   if (p && p.tries >= RECORD_TRIES) {
     console.warn(
-      `This match could not be recorded (${p.tries} tries); it is not kept to try again.`,
+      sentence`This match could not be recorded (${p.tries} tries); it is not kept to try again.`,
     );
     dropPending(id);
   }

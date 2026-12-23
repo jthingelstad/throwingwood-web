@@ -8,6 +8,7 @@
 // chips. The burst sits up and to the left of the hit with its long spike's
 // tip on it. opts.size is the star's width in px (default 150). Returns
 // false once the burst is over. The king's flash inverts the whole canvas.
+import { wordTable } from "../game/translate.js";
 import { BURST, FONT } from "./palette.js";
 
 export const tune = {
@@ -21,9 +22,9 @@ export const tune = {
 };
 
 export const BURSTS = {
-  clean: { words: ["TOK!"] },
-  double: { words: ["KLAK", "KLAK!"] },
-  king: { words: ["KING!"], crown: true },
+  clean: { words: wordTable(["TOK!"]) },
+  double: { words: wordTable(["KLAK", "KLAK!"]) },
+  king: { words: wordTable(["KING!"]), crown: true },
 };
 
 export function burstLength(kind) {

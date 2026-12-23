@@ -13,6 +13,7 @@
 //   faceImg(who, cssPx)             the picture beside a name where a player acts: a
 //                                   card's avatar, a bot's, or the grey guest mark
 //   faceAttrs(who, cssPx)           the same picture as attributes, for a component
+import { phrase } from "../game/translate.js";
 import { h } from "./dom.js";
 import LIST from "./art-list.json" with { type: "json" };
 
@@ -150,9 +151,9 @@ const PIECES = { king: "king", kubb: "kubb", baton: "baton" };
 export function avatarName(king, sceneNames = []) {
   if (!AVATARS.has(king) && !SCENES.has(king)) return null;
   const a = AVATARS.get(avatarId(king));
-  const scene = new Map(sceneNames).get(a.scene) ?? a.scene;
+  const scene = phrase(new Map(sceneNames).get(a.scene) ?? a.scene);
   const team = a.team ? ` ${a.team}` : "";
-  return `${scene} ${PIECES[a.piece] ?? a.piece}${team}`;
+  return `${scene} ${phrase(PIECES[a.piece] ?? a.piece)}${team}`;
 }
 
 // What the profile's picker offers: [value, name] pairs, the value what the card keeps.

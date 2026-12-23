@@ -12,6 +12,7 @@
 //
 // The match is read from the Game when the share is made: its trail (the first snapshot
 // and every action) and its `over` need. Like the link card, the share card is modal.
+import { phrase } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { openShareCard } from "./cards.js";
@@ -207,13 +208,13 @@ export class Share {
     const actions = [];
     if (v.retry)
       actions.push(
-        button("TRY AGAIN", () => this.send(), "go", {
+        button(phrase("TRY AGAIN"), () => this.send(), "go", {
           "data-default": true,
           "data-test": "share-retry",
         }),
       );
     actions.push(
-      button("BACK", () => this.close(), actions.length ? "" : "go", {
+      button(phrase("BACK"), () => this.close(), actions.length ? "" : "go", {
         "data-default": !actions.length,
         "data-test": "share-back",
       }),

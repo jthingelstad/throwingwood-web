@@ -7,6 +7,7 @@
 // who played and how long, REPLAY (its replay, where its own SHARE, score sheet and
 // embed are) and SHARE (its own link: /t/<TAG> when the game has a tag, 3.0, else
 // /p/<code>#<n>). Each game's tag shows small under its words, with COPY.
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { evenings, eveningTitle, streaks } from "../replay/games.js";
@@ -18,30 +19,36 @@ import { linkOrigin } from "../site/config.js";
 // Availability belongs to the pitch. A replay can outlive it.
 export function availability(record) {
   if (!record || record.faded != null) return null;
-  if (record.quick) return "today only";
+  if (record.quick) return phrase("today only");
   return Number.isFinite(record.fadesAt)
     ? GAMES_WORDS.until(record.fadesAt)
     : null;
 }
 
-export const GAMES_WORDS = {
+export const GAMES_WORDS = wordTable({
   open: "THIS PITCH'S GAMES",
-  title: (name) => (name ? `${name}'s games` : "This pitch's games"),
+  title: (name) =>
+    name ? sentence`${name}'s games` : phrase("This pitch's games"),
   done: "DONE",
   replay: "REPLAY",
   share: "SHARE",
-  won: (line) => (line.winner ? `Team ${line.winner} won` : "Over"),
+  won: (line) =>
+    line.winner ? sentence`Team ${line.winner} won` : phrase("Over"),
   who: (line) =>
     [
       // a side the game played is its bot, not "Computer" (src/ui/bot-words.js)
-      `${shownSide(line.names.A, null)} v ${shownSide(line.names.B, null)}`,
-      line.turn ? (line.turn === 1 ? "1 turn" : `${line.turn} turns`) : null,
+      sentence`${shownSide(line.names.A, null)} v ${shownSide(line.names.B, null)}`,
+      line.turn
+        ? line.turn === 1
+          ? phrase("1 turn")
+          : sentence`${line.turn} turns`
+        : null,
     ]
       .filter(Boolean)
       .join(" · "),
   until: (t) =>
-    `open until ${new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`,
-};
+    sentence`open until ${new Date(t).toLocaleDateString(localeFor("en-GB"), { day: "numeric", month: "short" })}`,
+});
 
 export class GamesList {
   // link(n): game n's address; watch(n): play game n's replay; root(): where the sheet
@@ -176,7 +183,7 @@ export class GamesList {
                       ? h(
                           "span.tag.pitch-streak",
                           { "data-test": "pitch-streak" },
-                          `STREAK ${marks.get(line.n)}`,
+                          sentence`STREAK ${marks.get(line.n)}`,
                         )
                       : null,
                   ),
@@ -219,7 +226,10 @@ export class GamesList {
     const url = this.linkFor(n);
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Kubb: Throwing Wood, game ${n}`, url });
+        await navigator.share({
+          title: sentence`Kubb: Throwing Wood, game ${n}`,
+          url,
+        });
         return;
       }
     } catch (err) {
@@ -227,7 +237,7 @@ export class GamesList {
     }
     try {
       await navigator.clipboard.writeText(url);
-      this.status.textContent = `Copied the link to game ${n}.`;
+      this.status.textContent = sentence`Copied the link to game ${n}.`;
     } catch {
       this.status.textContent = url;
     }

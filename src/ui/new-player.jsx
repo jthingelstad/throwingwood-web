@@ -1,5 +1,6 @@
 // Both the code sheet and /signin/ arrive here only after email verification.
 // Keep the one-use proof in this view alone. Back always requires a fresh mail.
+import { phrase } from "../game/translate.js";
 import { useState } from "preact/hooks";
 import { accountWords } from "../net/account.js";
 import { element } from "./preact/bridge.js";
@@ -22,10 +23,12 @@ function NewPlayer({ api, email, proof, onBack, onSignedIn }) {
 
   return (
     <div data-test="new-player">
-      <h2 class="display">Create a player?</h2>
-      <p style={{ overflowWrap: "anywhere" }}>No player uses {email}.</p>
+      <h2 class="display">{phrase("Create a player?")}</h2>
+      <p style={{ overflowWrap: "anywhere" }}>
+        {phrase("No player uses")} {email}.
+      </p>
       <p class="you-muted">
-        Already play? Go back and try the email you used before.
+        {phrase("Already play? Go back and try the email you used before.")}
       </p>
       <p class="account-status" role="status">
         {error ? accountWords(error) : ""}
@@ -39,7 +42,7 @@ function NewPlayer({ api, email, proof, onBack, onSignedIn }) {
           disabled={busy}
           onClick={onBack}
         >
-          BACK
+          {phrase("BACK")}
         </button>
         <button
           type="button"
@@ -48,7 +51,7 @@ function NewPlayer({ api, email, proof, onBack, onSignedIn }) {
           disabled={busy || error?.code === "expired"}
           onClick={create}
         >
-          CREATE PLAYER
+          {phrase("CREATE PLAYER")}
         </button>
       </div>
     </div>

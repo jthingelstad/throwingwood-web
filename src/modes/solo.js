@@ -4,6 +4,7 @@
 // key (saves.js), and offers a game left unfinished back. A finished one is sent for the
 // signed-in account by Kubb's own path (src/net/solo-recording.js), so it is listed and paid
 // like one on a pitch. No badges and no share.
+import { sentence, wordRows, wordTable } from "../game/translate.js";
 import { matchTeams, lineupOf } from "../game/backyard.js";
 import { holdMatch, matchHeld } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
@@ -28,14 +29,14 @@ import {
   withOptions,
 } from "./options.js";
 
-export const SOLO_WORDS = {
+export const SOLO_WORDS = wordTable({
   waiting: "Your game is waiting",
   resume: "RESUME",
   fresh: "NEW GAME",
   changed: "This game cannot go on",
   // the rules move while a mode is tried out (its `rev`), or the engine did
   changedText: (name) =>
-    `${name} has changed since you started it. Start a new one to play by the rules as they are now.`,
+    sentence`${name} has changed since you started it. Start a new one to play by the rules as they are now.`,
   // the kept game's record on this device is damaged
   unread: "This game cannot go on",
   unreadText:
@@ -53,13 +54,13 @@ export const SOLO_WORDS = {
   setup: "Set up your game",
   start: "PLAY",
   back: "BACK",
-  levels: [
+  levels: wordRows([
     ["beginner", "Beginner"],
     ["club", "Club"],
     ["pro", "Pro"],
-  ],
-  against: (game) => `${game}: how well the computer plays`,
-};
+  ]),
+  against: (game) => sentence`${game}: how well the computer plays`,
+});
 
 // The computer level of a mode's game: the mode's own for its first game (the home's
 // choice), each other game's kept apart (a level picked for one is not the other's).

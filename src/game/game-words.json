@@ -1,0 +1,406 @@
+{
+  " resigned": {
+    "de": " hat aufgegeben",
+    "sv": " gav upp"
+  },
+  ", drive": {
+    "de": ", flacher Wurf",
+    "sv": ", lågt kast"
+  },
+  "1 chip game today": {
+    "sv": "1 spel med marker i dag",
+    "de": "Heute 1 Spiel mit Chips"
+  },
+  "AWAY": {
+    "de": "ENTFERNT",
+    "sv": "BORT"
+  },
+  "CRANK DOWN": {
+    "sv": "VEVA NER",
+    "de": "NACH UNTEN KURBELN"
+  },
+  "Checking...": {
+    "de": "Wird geprüft...",
+    "sv": "Kontrollerar..."
+  },
+  "DELETE": {
+    "de": "LÖSCHEN",
+    "sv": "TA BORT"
+  },
+  "EASE OFF": {
+    "sv": "LÄTTA PÅ TRYCKET",
+    "de": "NACHLASSEN"
+  },
+  "FLICK!": {
+    "sv": "SNÄRTA!",
+    "de": "SCHNIPPEN!"
+  },
+  "Filters": {
+    "de": "Filter",
+    "sv": "Filter"
+  },
+  "Install": {
+    "de": "Installieren",
+    "sv": "Installera"
+  },
+  "KUBB": {
+    "sv": "KUBB",
+    "de": "KUBB"
+  },
+  "Loading...": {
+    "de": "Lädt...",
+    "sv": "Laddar..."
+  },
+  "More filters": {
+    "de": "Weitere Filter",
+    "sv": "Fler filter"
+  },
+  "RESIGNING...": {
+    "de": "AUFGABE...",
+    "sv": "GER UPP..."
+  },
+  "Refused.": {
+    "de": "Abgelehnt.",
+    "sv": "Nekad."
+  },
+  "Saving...": {
+    "de": "Wird gespeichert...",
+    "sv": "Sparar..."
+  },
+  "Sending...": {
+    "de": "Wird gesendet...",
+    "sv": "Skickar..."
+  },
+  "To install the game, tap Share, then Add to Home Screen.": {
+    "de": "Tippe zum Installieren auf Teilen und dann auf Zum Home-Bildschirm.",
+    "sv": "Installera spelet genom att trycka på Dela och sedan Lägg till på hemskärmen."
+  },
+  "action.OPEN": {
+    "de": "ÖFFNEN",
+    "sv": "ÖPPNA"
+  },
+  "action.Open": {
+    "de": "Öffnen",
+    "sv": "Öppna"
+  },
+  "are": {
+    "sv": "är",
+    "de": "sind"
+  },
+  "away": {
+    "de": "abwesend",
+    "sv": "borta"
+  },
+  "baseball.Away": {
+    "de": "Gast",
+    "sv": "Borta"
+  },
+  "baseball.Home": {
+    "de": "Heim",
+    "sv": "Hemma"
+  },
+  "baton": {
+    "de": "Wurfholz",
+    "sv": "kastpinne"
+  },
+  "batons": {
+    "de": "Wurfhölzer",
+    "sv": "kastpinnar"
+  },
+  "bot": {
+    "de": "Bot",
+    "sv": "bot"
+  },
+  "carousel": {
+    "sv": "karusell",
+    "de": "Karussell"
+  },
+  "casual": {
+    "de": "locker",
+    "sv": "avslappnad"
+  },
+  "chip": {
+    "de": "Chip",
+    "sv": "mark"
+  },
+  "chips": {
+    "de": "Chips",
+    "sv": "marker"
+  },
+  "comeback": {
+    "de": "Aufholjagd",
+    "sv": "vändning"
+  },
+  "comebacks": {
+    "de": "Aufholjagden",
+    "sv": "vändningar"
+  },
+  "computer": {
+    "de": "Computer",
+    "sv": "dator"
+  },
+  "double": {
+    "de": "Doppeltreffer",
+    "sv": "dubbel"
+  },
+  "doubles": {
+    "de": "Doppeltreffer",
+    "sv": "dubblar"
+  },
+  "drill": {
+    "de": "Gruppe",
+    "sv": "grupp"
+  },
+  "drills": {
+    "de": "Gruppen",
+    "sv": "grupper"
+  },
+  "earned.Got it": {
+    "sv": "Erhållet",
+    "de": "Erhalten"
+  },
+  "eight": {
+    "de": "acht",
+    "sv": "åtta"
+  },
+  "eleven": {
+    "de": "elf",
+    "sv": "elva"
+  },
+  "fair": {
+    "de": "fair",
+    "sv": "rättvis"
+  },
+  "five": {
+    "de": "fünf",
+    "sv": "fem"
+  },
+  "four": {
+    "de": "vier",
+    "sv": "fyra"
+  },
+  "games": {
+    "de": "Spiele",
+    "sv": "spel"
+  },
+  "guest": {
+    "de": "Gast",
+    "sv": "gäst"
+  },
+  "host": {
+    "de": "Gastgeber",
+    "sv": "värd"
+  },
+  "is": {
+    "sv": "är",
+    "de": "ist"
+  },
+  "kings": {
+    "de": "Könige",
+    "sv": "kungar"
+  },
+  "kubb": {
+    "de": "Kubb",
+    "sv": "kubb"
+  },
+  "last": {
+    "de": "zuletzt",
+    "sv": "sist"
+  },
+  "level": {
+    "de": "Stufe",
+    "sv": "nivå"
+  },
+  "levels": {
+    "de": "Stufen",
+    "sv": "nivåer"
+  },
+  "magical": {
+    "de": "magisch",
+    "sv": "magisk"
+  },
+  "match": {
+    "de": "Spiel",
+    "sv": "match"
+  },
+  "matches": {
+    "de": "Spiele",
+    "sv": "matcher"
+  },
+  "metre": {
+    "de": "Meter",
+    "sv": "meter"
+  },
+  "metres": {
+    "de": "Meter",
+    "sv": "meter"
+  },
+  "night": {
+    "de": "Abend",
+    "sv": "kväll"
+  },
+  "nights": {
+    "de": "Abende",
+    "sv": "kvällar"
+  },
+  "nine": {
+    "de": "neun",
+    "sv": "nio"
+  },
+  "no": {
+    "de": "keine",
+    "sv": "inga"
+  },
+  "one": {
+    "de": "ein",
+    "sv": "en"
+  },
+  "owner": {
+    "de": "Besitzer",
+    "sv": "ägare"
+  },
+  "pitches": {
+    "de": "Spielfelder",
+    "sv": "planer"
+  },
+  "player": {
+    "de": "Spieler",
+    "sv": "spelare"
+  },
+  "raise auto": {
+    "de": "automatisch aufstellen",
+    "sv": "res automatiskt"
+  },
+  "run": {
+    "de": "Run",
+    "sv": "poäng"
+  },
+  "runs": {
+    "de": "Runs",
+    "sv": "poäng"
+  },
+  "scene": {
+    "de": "Szene",
+    "sv": "scen"
+  },
+  "scenes": {
+    "de": "Szenen",
+    "sv": "scener"
+  },
+  "season": {
+    "de": "Saison",
+    "sv": "säsong"
+  },
+  "seasons": {
+    "de": "Saisons",
+    "sv": "säsonger"
+  },
+  "seven": {
+    "de": "sieben",
+    "sv": "sju"
+  },
+  "six": {
+    "de": "sechs",
+    "sv": "sex"
+  },
+  "soft": {
+    "de": "weich",
+    "sv": "mjukt"
+  },
+  "somebody": {
+    "de": "jemand",
+    "sv": "någon"
+  },
+  "surface": {
+    "de": "Untergrund",
+    "sv": "underlag"
+  },
+  "surfaces": {
+    "de": "Untergründe",
+    "sv": "underlag"
+  },
+  "target.ON": {
+    "de": "PASST",
+    "sv": "RÄTT"
+  },
+  "ten": {
+    "de": "zehn",
+    "sv": "tio"
+  },
+  "three": {
+    "de": "drei",
+    "sv": "tre"
+  },
+  "today": {
+    "de": "heute",
+    "sv": "i dag"
+  },
+  "triple": {
+    "de": "Dreifachtreffer",
+    "sv": "trippel"
+  },
+  "triples": {
+    "de": "Dreifachtreffer",
+    "sv": "tripplar"
+  },
+  "turn": {
+    "de": "Zug",
+    "sv": "tur"
+  },
+  "turns": {
+    "de": "Züge",
+    "sv": "turer"
+  },
+  "twelve": {
+    "de": "zwölf",
+    "sv": "tolv"
+  },
+  "two": {
+    "de": "zwei",
+    "sv": "två"
+  },
+  "vs": {
+    "de": "gegen",
+    "sv": "mot"
+  },
+  "wild": {
+    "de": "wild",
+    "sv": "vild"
+  },
+  "win": {
+    "de": "Sieg",
+    "sv": "vinst"
+  },
+  "wins": {
+    "de": "Siege",
+    "sv": "vinster"
+  },
+  "won": {
+    "de": "Siege",
+    "sv": "vunna"
+  },
+  "yesterday": {
+    "de": "gestern",
+    "sv": "i går"
+  },
+  "you. hit the king too soon": {
+    "sv": " träffade kungen för tidigt",
+    "de": " hast den König zu früh getroffen"
+  },
+  "you. resigned": {
+    "sv": " gav upp",
+    "de": " hast aufgegeben"
+  },
+  "you. toppled the king": {
+    "sv": " fällde kungen",
+    "de": " hast den König umgeworfen"
+  },
+  "you. toppled the king with a kubb": {
+    "sv": " fällde kungen med en kubb",
+    "de": " hast den König mit einem Kubb umgeworfen"
+  },
+  "zero": {
+    "de": "null",
+    "sv": "noll"
+  }
+}

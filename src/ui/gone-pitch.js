@@ -12,23 +12,24 @@
 //     backyard   { href, line, scene }
 //     openAgain  the maker's: resolves once opened (null: not the maker)
 //   -> { el, setRows(rows) }
+import { wordTable } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { scenePicture } from "./scene-picture.js";
 import { rowTitle, rowLine, rowAction, PICK_WORDS } from "../net/pitch-list.js";
 
-export const GONE_TEXT = {
+export const GONE_TEXT = wordTable({
   back: "BACK",
   title: "This pitch is gone.",
-  why: {
+  why: wordTable({
     closed: "Nobody played on it for 30 days, so its stakes came up.",
     faded: "No games here for 90 days, so its stakes came up.",
     quick: "A Quick Pitch lasts a day, so its stakes came up.",
-  },
+  }),
   more: "Here are pitches with a game on.",
   pick: "PICK A PITCH",
   openAgain: "OPEN AGAIN",
   failed: "It did not open. Try again in a moment.",
-};
+});
 const T = GONE_TEXT;
 
 export function goneCard({

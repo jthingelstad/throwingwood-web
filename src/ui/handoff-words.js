@@ -7,9 +7,10 @@
 // what the thrower faces, from the engine's own state (the session's need), in
 // plain words: the counts as words up to ten. The design left the line to the
 // engine session, which decided it (2026-11-22).
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { bot, saysBot } from "./bot-words.js";
 
-const COUNT = [
+const COUNT = wordTable([
   "no",
   "one",
   "two",
@@ -21,7 +22,7 @@ const COUNT = [
   "eight",
   "nine",
   "ten",
-];
+]);
 
 // A count in words up to ten, digits past it.
 export function countWord(n) {
@@ -29,36 +30,40 @@ export function countWord(n) {
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const many = (n, one, more) => `${countWord(n)} ${n === 1 ? one : more}`;
+const many = (n, one, more) =>
+  `${countWord(n)} ${phrase(n === 1 ? one : more)}`;
 
 // Every line the card says, in one table: each state's words.
-export const HANDOFF_LINES = {
+export const HANDOFF_LINES = wordTable({
   // a turn of batons: how many, then what stands in the way
   batons: (n) => `${cap(many(n, "baton", "batons"))}.`,
-  field: (n) => `${cap(many(n, "field kubb", "field kubbs"))} to clear first.`,
+  field: (n) =>
+    sentence`${cap(many(n, "field kubb", "field kubbs"))} to clear first.`,
   base: "Aim for the base kubbs.",
   king: "Go for the king.",
   // an inkast: the kubbs to throw into the other half
-  inkast: (n) => `Throw ${many(n, "kubb", "kubbs")} into the other half.`,
+  inkast: (n) =>
+    sentence`Throw ${many(n, "kubb", "kubbs")} into the other half.`,
   // raising by hand
   raise: "Stand your kubbs up.",
   // not in the design's list: placing punishment kubbs (the settle card when
   // there is nothing to raise), in the same plain words
-  punish: (n) => `Place ${many(n, "punishment kubb", "punishment kubbs")}.`,
+  punish: (n) =>
+    sentence`Place ${many(n, "punishment kubb", "punishment kubbs")}.`,
   // not in the design's list: the throw to go (engine 1.4), one baton at the king
   togo: "Throw to go. Closest to the king goes first.",
   togoAgain: "Throw again. Closest to the king goes first.",
-};
+});
 
 // A Kid match (engine 0.15, its docs/notes/kid-mode.md): the card's kicker over the
 // title, from the need's `kid`. Every kubb and every baton at a kubb is thrown from
 // the Kid line, which the pitch marks with a cone at each end; the king shot is from
 // the baseline. Nothing here speaks of a punishment or a loss: a Kid match has none.
-export const KID_LINES = {
+export const KID_LINES = wordTable({
   cones: "Kid match · throw from the cones",
   king: "Kid match · the king from your line",
   plain: "Kid match",
-};
+});
 
 // The kicker for a need, or null in a match that is not a Kid match.
 export function handoffKid(need) {
@@ -111,19 +116,24 @@ export function handoffLine(need, settle = null) {
 
 // The card's title: "Your turn" for this browser's own turn, else the name's.
 export function handoffTitle(name, mine) {
-  if (mine) return "Your turn";
+  if (mine) return phrase("Your turn");
   const n = String(name || "").trim() || "Their";
-  if (n === "Their") return "Their turn";
-  return `${n}${/s$/i.test(n) ? "’" : "’s"} turn`;
+  if (n === "Their") return phrase("Their turn");
+  return sentence`${n}${/s$/i.test(n) ? "’" : "’s"} turn`;
 }
 
 // A turn that opens with a computer player (engine 0.17, the hand-off card's
 // `throwerCpu`, `throwerLevel`): "Bold Birch throws first · computer · Pro", or null.
-const LEVEL = { kid: "Kid", beginner: "Beginner", club: "Club", pro: "Pro" };
+const LEVEL = wordTable({
+  kid: "Kid",
+  beginner: "Beginner",
+  club: "Club",
+  pro: "Pro",
+});
 export function handoffCpu(card) {
   if (!card?.throwerCpu || !card.thrower) return null;
   // "Club Bot throws first": the name says it (engine 3.0.3)
-  if (saysBot(card.thrower)) return `${card.thrower} throws first`;
+  if (saysBot(card.thrower)) return sentence`${card.thrower} throws first`;
   const level = LEVEL[card.throwerLevel] ?? card.throwerLevel;
-  return `${card.thrower} throws first · ${bot("computer")}${level ? ` · ${level}` : ""}`;
+  return sentence`${card.thrower} throws first · ${bot("computer")}${level ? ` · ${level}` : ""}`;
 }

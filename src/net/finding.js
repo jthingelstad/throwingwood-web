@@ -17,17 +17,20 @@
 // The words a person reads are FIND_WORDS, in one place (docs/SYSTEM.md "Words").
 // "Bot" is the word in these new pieces (Jamie, 2026-12-08: "'bot' is a better name than
 // 'computer'"); the rest of the game says "computer" until the rename lands everywhere.
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { apiCall, ApiError } from "./api.js";
 import { readTag, tagApi } from "./tags.js";
 import { reads } from "./read-cache.js";
 
 export const HOUSE_LEVELS = Object.freeze(["beginner", "club", "pro"]);
-export const LEVEL_WORD = Object.freeze({
-  beginner: "Beginner",
-  club: "Club",
-  pro: "Pro",
-  mixed: "Mixed",
-});
+export const LEVEL_WORD = Object.freeze(
+  wordTable({
+    beginner: "Beginner",
+    club: "Club",
+    pro: "Pro",
+    mixed: "Mixed",
+  }),
+);
 // The same pattern as the pitch server's and src/net/pitch-client.js PITCH_CODE.
 const CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
 // A scene's id as the engine's catalogue has them ("day", "tournament")
@@ -53,13 +56,17 @@ export function dayWords(at, now = Date.now()) {
     return t.getTime();
   };
   const days = Math.round((day(now) - day(at)) / 86400000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (days <= 0) return phrase("today");
+  if (days === 1) return phrase("yesterday");
+  if (days < 7)
+    return d.toLocaleDateString(localeFor("en-US"), { weekday: "long" });
+  return d.toLocaleDateString(localeFor("en-GB"), {
+    day: "numeric",
+    month: "short",
+  });
 }
 
-export const FIND_WORDS = {
+export const FIND_WORDS = wordTable({
   playingNow: "Playing now",
   houseTitle: "House pitches",
   houseLead:
@@ -67,16 +74,24 @@ export const FIND_WORDS = {
   houseLine: (name, level) =>
     name ? `${name} · ${LEVEL_WORD[level]}` : LEVEL_WORD[level],
   onNow: (n) =>
-    n === 0 ? "Nobody on now" : n === 1 ? "1 on now" : `${n} on now`,
+    n === 0
+      ? phrase("Nobody on now")
+      : n === 1
+        ? phrase("1 on now")
+        : sentence`${n} on now`,
   joinTitle: "Join a pitch",
   joinNone: "No open games want players right now.",
   watchTitle: "Watch a pitch",
   watchNone: "No open games are under way right now.",
-  seatsFree: (n) => (n === 1 ? "1 seat free" : `${n} seats free`),
-  bots: (level) => (level ? `${LEVEL_WORD[level] ?? level} bots` : "No bots"),
-  score: (s) => (s ? `${s.A} to ${s.B}` : "Score not shown"),
-  players: (n) => (n === 1 ? "1 player" : `${n} players`),
-  open: "Open",
+  seatsFree: (n) =>
+    n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
+  bots: (level) =>
+    level ? sentence`${LEVEL_WORD[level] ?? level} bots` : phrase("No bots"),
+  score: (s) => (s ? sentence`${s.A} to ${s.B}` : phrase("Score not shown")),
+  players: (n) => (n === 1 ? phrase("1 player") : sentence`${n} players`),
+  get open() {
+    return phrase("Open", "action");
+  },
   join: "Join",
   watch: "Watch",
   // the States board's lines (the same on the web and iPhone)
@@ -84,8 +99,8 @@ export const FIND_WORDS = {
   offlineNow: "You're offline. Practice and bots still work.",
   staleSince: (at) =>
     at instanceof Date
-      ? `Couldn't load pitches. This list is from ${at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`
-      : "Couldn't load pitches.",
+      ? sentence`Couldn't load pitches. This list is from ${at.toLocaleTimeString(localeFor([]), { hour: "numeric", minute: "2-digit" })}.`
+      : phrase("Couldn't load pitches."),
   tryAgain: "TRY AGAIN",
   nobodyOn:
     "Nobody is on a pitch right now. The house pitches always have bots.",
@@ -104,8 +119,10 @@ export const FIND_WORDS = {
   nearLine: (p) =>
     [
       typeof p.km === "number" ? `${Math.max(1, Math.round(p.km))} km` : null,
-      p.regulars === 1 ? "1 regular" : `${p.regulars ?? 0} regulars`,
-      p.games === 1 ? "1 game" : `${p.games ?? 0} games`,
+      p.regulars === 1
+        ? phrase("1 regular")
+        : sentence`${p.regulars ?? 0} regulars`,
+      p.games === 1 ? phrase("1 game") : sentence`${p.games ?? 0} games`,
     ]
       .filter(Boolean)
       .join(" · "),
@@ -118,8 +135,12 @@ export const FIND_WORDS = {
   yourMade: "YOURS",
   yourLine: (p) =>
     [
-      p.last ? `Last game ${dayWords(p.last)}` : "No games yet",
-      p.plays === 1 ? "you played 1" : p.plays ? `you played ${p.plays}` : null,
+      p.last ? sentence`Last game ${dayWords(p.last)}` : phrase("No games yet"),
+      p.plays === 1
+        ? phrase("you played 1")
+        : p.plays
+          ? sentence`you played ${p.plays}`
+          : null,
     ]
       .filter(Boolean)
       .join(" · "),
@@ -143,7 +164,7 @@ export const FIND_WORDS = {
   placeKept:
     "Its spot is kept to about 1 km. Others see only how far away it is.",
   placeOrTown: "Or pick a town",
-  placeWords: {
+  placeWords: wordTable({
     "not-maker": "Only the player who made this pitch can set its place.",
     "bad-name": "That name cannot be used. Shuffle for another.",
     "bad-point": "Set where it is: use your location or pick a town.",
@@ -154,7 +175,7 @@ export const FIND_WORDS = {
     "bad-town": "Pick a town from the list.",
     "signed-out": "Sign in to set this pitch's place.",
     "slow-down": "Too many changes. Wait a few minutes and try again.",
-  },
+  }),
   // Who can find it (2.1.2): one choice in place of Who can join and Listed
   visTitle: "Who can find it",
   visInvite: "Invite only",
@@ -162,19 +183,19 @@ export const FIND_WORDS = {
   visNearby: "Open, nearby",
   visSignIn: "Sign in to put this pitch in Pitches near me.",
   visFailed: "Couldn't make the pitch. Try again.",
-  visNote: {
+  visNote: wordTable({
     invite: "Only people with the link can join.",
     open: "On Playing now: anyone can join.",
     nearby:
       "On Playing now, and in Pitches near me for players nearby: anyone can join.",
-  },
+  }),
   watchPitch: "FOLLOW",
   watchingPitch: "FOLLOWING",
   unfollowPitch: "Following. Press to unfollow",
   followSignedOut: "Sign in to follow this pitch.",
   watchPitchNote:
     "Pitches you play on are followed for you, so you can find them again. Tap FOLLOWING to unfollow.",
-};
+});
 
 const whole = (n, max = 1e6) =>
   Number.isInteger(n) && n >= 0 && n <= max ? n : null;
