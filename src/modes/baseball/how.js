@@ -106,12 +106,7 @@ export function how(ctx) {
         ),
         h(
           "footer",
-          h(
-            "p.bb-key",
-            phrase(
-              "Baseball Kubb was created by Andy Terveer. A preview on the web: its rules may change while we try it.",
-            ),
-          ),
+          h("p.bb-key", phrase("Baseball Kubb was created by Andy Terveer.")),
           go,
         ),
       ),

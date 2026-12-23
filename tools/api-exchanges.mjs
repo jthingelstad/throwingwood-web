@@ -625,11 +625,12 @@ async function story(w) {
   // ---------- Anna signs in on the website, by link ----------
   await ex(
     "account-start",
-    "The website asks for a sign-in mail (its bot check passed).",
+    "The website asks for a sign-in mail (its bot check passed), in the language of its screen.",
     POST("/account/start", {
       email: "anna@example.test",
       turnstile: "good",
       newsletter: false,
+      language: "sv",
     }),
     202,
   );
@@ -1422,6 +1423,24 @@ async function story(w) {
     POST(
       "/report",
       { r: { kind: "feedback", mode: "solo", text: "More scenes, please." } },
+      { origin: false },
+    ),
+    200,
+  );
+  await ex(
+    "report-feedback-mode",
+    "Feedback from a game mode's match: the mode, and which of its games.",
+    POST(
+      "/report",
+      {
+        r: {
+          kind: "feedback",
+          mode: "solo",
+          variant: "speed",
+          game: "kingrace",
+          text: "One more race, please.",
+        },
+      },
       { origin: false },
     ),
     200,

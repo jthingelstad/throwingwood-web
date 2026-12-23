@@ -1,7 +1,7 @@
 // What more than one of the pitch's parts uses: the teams of a match ("A, B  v  C"), a
 // list of names, a pitch error in plain words, whether pitch names are on, and the
 // options a background practice can show, and the seat of one who may not play.
-import { phrase, sentence } from "../game/translate.js";
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { bot } from "../ui/bot-words.js";
 import { socialOn } from "./social.js";
 import { sceneId } from "../render/scenes.js";
@@ -25,6 +25,17 @@ export function namesLine(names) {
   if (names.length < 2) return names[0] ?? "";
   return sentence`${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 }
+
+// The pitch server's English for a start or a join it refuses (PROTOCOL.md section 4e), in
+// this page's language, by the refusal's code. A code this page has no words for keeps the
+// server's.
+const START_REFUSED = wordTable({
+  options:
+    "Reload to get the newest version, then start: this game has an option yours does not know.",
+  variant:
+    "A player here no longer has this game mode, so another game cannot start.",
+});
+export const startRefused = (err) => START_REFUSED[err?.code] ?? err?.message;
 
 export function plainError(err) {
   const c = err?.code;

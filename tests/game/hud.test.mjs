@@ -248,3 +248,36 @@ test("where a throw came to rest keeps each number with its unit", () => {
   assert.equal(restWords("Team 2 Maple"), "Team 2 Maple");
   assert.equal(restWords(null), "");
 });
+
+test("the throw's stand-in says the throw there is: the hand in 4.x, the ring before", () => {
+  const L = { dial: {}, meter: 1 };
+  const said = (st) => {
+    let label = null;
+    const el = (keep) => ({
+      setAttribute: (_, v) => keep && (label = v),
+    });
+    Hud.prototype.proxies.call(
+      {
+        show() {},
+        actions: {},
+        promptProxy: el(false),
+        meterProxy: el(true),
+        mapProxy: el(false),
+        cache: {
+          // its place is as it was
+          get: (k) =>
+            k === "proxyPlace"
+              ? `${L.W}x${L.H}:${L.meter}:${L.meterSide}:${L.dial.x}:${L.dial.y}:undefined:undefined`
+              : undefined,
+          set() {},
+        },
+      },
+      { layout: L, meter: {}, ...st },
+    );
+    return label;
+  };
+  assert.match(said({ hand4: true }), /POWER at the white stripes.*RELEASE/);
+  assert.doesNotMatch(said({ hand4: true }), /ring/);
+  assert.match(said({ hand4: false }), /the ring drops/);
+  assert.match(said({ hand4: true, watching: true }), /watching only/);
+});

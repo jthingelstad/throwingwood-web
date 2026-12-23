@@ -125,6 +125,7 @@ import {
   previewOptions,
   NO_CONTROL,
   NO_PLAYERS,
+  startRefused,
 } from "./pitch-lines.js";
 
 // PLAY AGAIN with a player gone (startAgain)
@@ -1504,7 +1505,7 @@ export class Pitch {
       r = await room.start({ doc: header, n, h: hash, snap, meta, lanes });
     } catch (err) {
       why = err.code;
-      said = err.message;
+      said = startRefused(err);
       this.note("start", why);
     }
     // a race whose racer had just gone, an option newer than this page, or a player whose

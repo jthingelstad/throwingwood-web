@@ -14,12 +14,14 @@ export function privateLanguages(row) {
   };
 }
 
-export async function noticeLanguage(store, id) {
+// `hint`: the language of the page or app that asked for a sign-in mail, for an address
+// whose player has none kept here. One this service does not write in is English.
+export async function noticeLanguage(store, id, hint = null) {
   if (!id) return "en";
   const { language, deviceLanguage } = privateLanguages(
     await store.get(`acct#${id}`, "language"),
   );
-  return language ?? deviceLanguage ?? "en";
+  return language ?? deviceLanguage ?? (supported(hint) ? hint : "en");
 }
 
 // Patch only the fields the caller supplied. An Automatic device may report

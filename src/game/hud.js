@@ -837,9 +837,13 @@ export class Hud {
         : "",
       meter: st.watching
         ? phrase("Throw meter, shown for watching only.")
-        : phrase(
-            "Throw meter. Press THROW and the ring drops. Press again in the stripes for power, then on the solid mark to release.",
-          ),
+        : st.hand4
+          ? phrase(
+              "Throwing hand. Press THROW to start the backswing. Press POWER at the white stripes, then RELEASE at gold.",
+            )
+          : phrase(
+              "Throw meter. Press THROW and the ring drops. Press again in the stripes for power, then on the solid mark to release.",
+            ),
       map: mapSummary(
         { ...st, sides: this.actions.sideNames?.() ?? null },
         m.distance ? spokenMetres(m.distance) : null,

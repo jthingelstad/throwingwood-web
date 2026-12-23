@@ -181,7 +181,7 @@
     {
       "id": "account-start",
       "route": "POST /account/start",
-      "about": "The website asks for a sign-in mail (its bot check passed).",
+      "about": "The website asks for a sign-in mail (its bot check passed), in the language of its screen.",
       "request": {
         "method": "POST",
         "path": "/api/account/start",
@@ -192,7 +192,8 @@
         "body": {
           "email": "anna@example.test",
           "turnstile": "good",
-          "newsletter": false
+          "newsletter": false,
+          "language": "sv"
         }
       },
       "response": {
@@ -3254,6 +3255,34 @@
             "kind": "feedback",
             "mode": "solo",
             "text": "More scenes, please."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "report-feedback-mode",
+      "route": "POST /report",
+      "about": "Feedback from a game mode's match: the mode, and which of its games.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "feedback",
+            "mode": "solo",
+            "variant": "speed",
+            "game": "kingrace",
+            "text": "One more race, please."
           }
         }
       },

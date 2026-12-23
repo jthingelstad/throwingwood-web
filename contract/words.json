@@ -1718,6 +1718,11 @@
       "de": "Ein Spieler muss Throwing Wood aktualisieren, bevor es losgehen kann.",
       "es": "Alguien en este campo debe actualizar Throwing Wood para que pueda empezar la partida."
     },
+    "A player here no longer has this game mode, so another game cannot start.": {
+      "sv": "En spelare här har inte längre det här spelläget, så det går inte att starta ett nytt spel.",
+      "de": "Jemand hier hat diesen Spielmodus nicht mehr. Deshalb kann kein neues Spiel starten.",
+      "es": "Alguien en este campo ya no tiene este modo de juego, así que no se puede iniciar otra partida."
+    },
     "A pleading baton clasps its hands, leans in and squeezes out one enormous tear.": {
       "sv": "En vädjande pinne knäpper händerna, lutar sig fram och pressar fram en jättetår.",
       "de": "Ein flehendes Wurfholz faltet die Hände, beugt sich vor und drückt eine Riesenträne heraus.",
@@ -2278,10 +2283,10 @@
       "de": "Baseball Kubb dauert jetzt mindestens sechs Innings. Ein zu früh gefällter König gibt dem Gegner einen Run. Dein Spiel hat nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
       "es": "Ahora Baseball Kubb se juega a seis entradas o más, y derribar al rey antes de tiempo le da una carrera al rival. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra."
     },
-    "Baseball Kubb was created by Andy Terveer. A preview on the web: its rules may change while we try it.": {
-      "sv": "Andy Terveer skapade Baseball Kubb. I webbversionen testar vi reglerna och kan komma att ändra dem.",
-      "de": "Andy Terveer hat Baseball Kubb erfunden. In der Webvorschau testen wir die Regeln und können sie noch ändern.",
-      "es": "Andy Terveer creó Baseball Kubb. Esta versión web es preliminar y las reglas pueden cambiar mientras la probamos."
+    "Baseball Kubb was created by Andy Terveer.": {
+      "sv": "Andy Terveer skapade Baseball Kubb.",
+      "de": "Andy Terveer hat Baseball Kubb erfunden.",
+      "es": "Andy Terveer creó Baseball Kubb."
     },
     "Bases Loaded": {
       "sv": "Alla baser fyllda",
@@ -6708,6 +6713,11 @@
       "de": "Loslassen",
       "es": "Soltar"
     },
+    "Reload to get the newest version, then start: this game has an option yours does not know.": {
+      "sv": "Ladda om för att få den senaste versionen och starta sedan. Spelet har ett alternativ som din version inte känner till.",
+      "de": "Lade neu, um die neueste Version zu erhalten, und starte dann. Dieses Spiel hat eine Option, die deine Version nicht kennt.",
+      "es": "Recarga para obtener la última versión y luego inicia la partida. Tiene una opción que tu versión no reconoce."
+    },
     "Reload to play": {
       "sv": "Ladda om för att spela",
       "de": "Zum Spielen neu laden",
@@ -8813,6 +8823,11 @@
       "de": "Dieses Spielfeld braucht die neueste Spielversion. Lade die Seite zum Aktualisieren neu.",
       "es": "Este campo requiere la última versión del juego. Recarga la página para actualizarlo."
     },
+    "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.": {
+      "sv": "Planen använder ett spelläge som ditt konto inte har än. Spela Kubb med alla på play.throwingwood.com.",
+      "de": "Dieses Spielfeld nutzt einen Spielmodus, den dein Konto noch nicht hat. Spiele Kubb mit allen auf play.throwingwood.com.",
+      "es": "Este campo usa un modo de juego que tu cuenta aún no tiene. Juega Kubb con todos en play.throwingwood.com."
+    },
     "This pitch plays on a newer Throwing Wood. Reload to get it, then join again.": {
       "sv": "Planen använder en nyare version av Throwing Wood. Ladda om och gå sedan med igen.",
       "de": "Dieses Spielfeld verwendet eine neuere Version von Throwing Wood. Lade die Seite neu und tritt erneut bei.",
@@ -9002,6 +9017,11 @@
       "sv": "Throwing Wood-spelare",
       "de": "Throwing Wood-Spieler",
       "es": "Jugador de Throwing Wood"
+    },
+    "Throwing hand. Press THROW to start the backswing. Press POWER at the white stripes, then RELEASE at gold.": {
+      "sv": "Kasthand. Tryck på KASTA för att börja baksvingen. Tryck på KRAFT vid de vita strecken och sedan på SLÄPP vid guld.",
+      "de": "Wurfhand. Drücke WERFEN, um auszuholen. Drücke KRAFT bei den weißen Streifen und dann LOSLASSEN bei Gold.",
+      "es": "Mano de lanzamiento. Pulsa LANZAR para llevar el brazo hacia atrás. Pulsa POTENCIA en las franjas blancas y luego SOLTAR en la franja dorada."
     },
     "Throws": {
       "sv": "Kast",

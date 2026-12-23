@@ -19,6 +19,7 @@
 // name instead (src/ui/typed-name.js); the api judges it before it is kept, and nothing
 // else typed here reaches another player.
 import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
+import { language } from "../game/language.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { offerPlayer } from "./new-player.jsx";
@@ -314,6 +315,7 @@ export function openSignIn(
           email: address,
           turnstile: token,
           newsletter: news.input.checked,
+          language: language.code,
         });
         if (!body.isConnected) return;
         unmountApple?.();

@@ -65,9 +65,13 @@ export function describeReport(obj, file = "") {
   const client =
     typeof r.client === "string" ? ` [${printable(r.client)}]` : "";
   const kind = reportKind(r);
+  // a game mode's match: the mode, and which of its games
+  const modeGame = r.variant
+    ? ` ${[r.variant, r.game].filter(Boolean).join("/")}`
+    : "";
   lines.push(
     printable(
-      `${when(obj.t)}  ${kind}  ${r.mode ?? "?"}${client}${where}  ${file}`,
+      `${when(obj.t)}  ${kind}  ${r.mode ?? "?"}${modeGame}${client}${where}  ${file}`,
     ),
   );
   lines.push(UNTRUSTED);
@@ -324,9 +328,13 @@ async function replay(file, only) {
   const obj = await readReport(file);
   console.log(describeReport(obj, file).join("\n"));
   const r = obj.report ?? {};
-  const { engine } = await engineForMatch(checkoutEngines(), r.engine, {
-    only,
-  });
+  const { engine } = await engineForMatch(
+    checkoutEngines({ modes: true }),
+    r.engine,
+    {
+      only,
+    },
+  );
   console.log(`\nReplaying through kubb-engine ${engine.version}.`);
   if (typeof r.engine === "string" && r.engine !== engine.version)
     console.log(

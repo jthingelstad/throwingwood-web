@@ -1094,7 +1094,11 @@ export function createAccounts({
     // Use the same two reads for an unknown address. The response never
     // indicates membership, the preference, or which language was sent.
     const owner = await store.get("email#" + eh, "acct");
-    const language = await noticeLanguage(store, owner?.id ?? "-");
+    const language = await noticeLanguage(
+      store,
+      owner?.id ?? "-",
+      msg.language,
+    );
     const mail = signinMail({
       language,
       link: `${signinOrigin}/signin/#t=${token}`,
