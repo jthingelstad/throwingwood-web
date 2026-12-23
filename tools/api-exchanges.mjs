@@ -2216,6 +2216,49 @@ async function story(w) {
     PUT("/account/turn-notices", { on: false }, { cookie: annaCookie }),
     200,
   );
+  for (const [id, note, body, status] of [
+    [
+      "set",
+      "Anna chooses Swedish on a German device.",
+      { language: "sv", deviceLanguage: "de" },
+      200,
+    ],
+    [
+      "device",
+      "An English device reports its language without changing Swedish.",
+      { deviceLanguage: "en" },
+      200,
+    ],
+    [
+      "automatic",
+      "Anna returns to the language of each device.",
+      { language: null, deviceLanguage: "de" },
+      200,
+    ],
+    [
+      "unsupported",
+      "Refused: language choices are base codes.",
+      { language: "de-AT" },
+      400,
+    ],
+    [
+      "changed",
+      "Refused: this tab belongs to a different player.",
+      { account: brunoId, language: "en" },
+      409,
+    ],
+  ]) {
+    await ex(
+      "account-language-" + id,
+      note,
+      PUT(
+        "/account/language",
+        { account: annaId, ...body },
+        { cookie: annaCookie },
+      ),
+      status,
+    );
+  }
   await ex(
     "account-delete",
     "Anna deletes her account: the cookie cleared.",

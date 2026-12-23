@@ -1,5 +1,6 @@
 // A recovery code can only add its address to the original player's account.
 // It is never a login code, and it has no link that opens on another device.
+import { noticeLanguage } from "./account-language.mjs";
 import { ApiError } from "./checks.mjs";
 import { isRelay } from "./apple-lifecycle.mjs";
 
@@ -55,14 +56,25 @@ export function accountRecovery({
       !(await store.atomic([...proofChecks(proof, "recovery"), { put: item }]))
     )
       throw conflict();
-    const text =
-      "Your Throwing Wood recovery code is " +
-      code +
-      ". Use it only in Settings on the device where you requested it. Never share it. If you did not request this, ignore this message.";
+    const language = await noticeLanguage(store, id);
+    const [subject, text] = {
+      en: [
+        "Your Throwing Wood recovery code",
+        `Your Throwing Wood recovery code is ${code}. Use it only in Settings on the device where you requested it. Never share it. If you did not request this, ignore this message.`,
+      ],
+      sv: [
+        "Din återställningskod för Throwing Wood",
+        `Din återställningskod för Throwing Wood är ${code}. Använd den bara i Inställningar på den enhet där du begärde den. Dela aldrig koden med någon. Om du inte har begärt koden kan du bortse från meddelandet.`,
+      ],
+      de: [
+        "Dein Wiederherstellungscode für Throwing Wood",
+        `Dein Wiederherstellungscode für Throwing Wood ist ${code}. Gib ihn nur in den Einstellungen des Geräts ein, auf dem du ihn angefordert hast. Teile ihn mit niemandem. Wenn du den Code nicht angefordert hast, ignoriere diese Nachricht.`,
+      ],
+    }[language];
     try {
       await sendMail({
         to: email,
-        subject: "Your Throwing Wood recovery code",
+        subject,
         text,
         html: "<p>" + text + "</p>",
       });

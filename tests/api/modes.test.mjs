@@ -434,7 +434,16 @@ both(
     assert.deepEqual([off.status, off.json.account.turnNotices], [200, false]);
     assert.deepEqual(await told({ seq: 5 }), []);
     assert.equal((await put(b, { on: true })).json.account.turnNotices, true);
+    const selected = await s.call("PUT", "/account/language", {
+      cookie: b.cookie,
+      body: { account: b.id, language: "sv", deviceLanguage: "de" },
+    });
+    assert.equal(selected.status, 200);
     assert.deepEqual(await told({ seq: 5 }), ["web"]);
+    assert.match(
+      heard.sent[0].text,
+      /^Det är din tur på .+\. Tryck för att spela\.$/,
+    );
     const c = await s.signIn("c@example.com");
     assert.equal((await put(c, { on: false })).status, 404);
     // an account whose mode was taken away hears of a match that began before, and no other
