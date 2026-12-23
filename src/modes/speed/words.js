@@ -5,7 +5,7 @@
 // A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Cut, never rounded up (a
 // clock that shows 42.3 has not reached 42.4). `digits` after the point: 1 for the
 // running clock, 2 for a finished time (FINISH), 3 to part two that read the same.
-import { decimal, sentence, wordTable } from "../../game/translate.js";
+import { decimal, phrase, sentence, wordTable } from "../../game/translate.js";
 export function clock(ms, { tenths = true, digits = tenths ? 1 : 0 } = {}) {
   if (ms == null || !Number.isFinite(ms)) return "–";
   const neg = ms < 0;
@@ -60,7 +60,7 @@ export function standing(me, them) {
   const b = progressOf(them);
   if (a !== b) {
     const n = Math.abs(a - b);
-    const what = n === 1 ? "1 kubb" : sentence`${n} kubbs`;
+    const what = n === 1 ? phrase("1 kubb") : sentence`${n} kubbs`;
     return a > b
       ? { lead: 1, kubbs: n, words: sentence`${what} ahead` }
       : { lead: -1, kubbs: n, words: sentence`${what} behind` };
@@ -70,7 +70,8 @@ export function standing(me, them) {
     i >= 0 && me.splits?.[i] != null && them.splits?.[i] != null
       ? me.splits[i] - them.splits[i]
       : 0;
-  if (Math.abs(ms) < 100) return { lead: 0, ms: 0, words: "level" };
+  if (Math.abs(ms) < 100)
+    return { lead: 0, ms: 0, words: phrase("level", "race") };
   return ms < 0
     ? { lead: 1, ms: -ms, words: sentence`${gapOf(ms)} s ahead` }
     : { lead: -1, ms, words: sentence`${gapOf(ms)} s behind` };
