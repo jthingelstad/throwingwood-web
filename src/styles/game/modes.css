@@ -618,12 +618,19 @@ button.lk-tile {
 .scrim.mode-games-scrim {
   z-index: var(--layer-page);
   background:
-    radial-gradient(
-      120% 70% at 50% 0%,
-      rgb(251 246 234 / 0.14),
-      transparent 60%
-    ),
-    var(--grass-deep, #2f5a2a);
+    linear-gradient(rgb(33 27 27 / 0.38), rgb(33 27 27 / 0.38)),
+    var(--scenery, none) top / cover no-repeat,
+    var(--base, var(--grass-deep, #2f5a2a));
+}
+@media (orientation: portrait) {
+  /* (as the home has it: the picture's foot fades into its colour) */
+  .scrim.mode-games-scrim {
+    background:
+      linear-gradient(rgb(33 27 27 / 0.38), rgb(33 27 27 / 0.38)),
+      linear-gradient(transparent 59%, var(--base, transparent) 69%),
+      var(--scenery, none) top / auto 69% no-repeat,
+      var(--base, var(--grass-deep, #2f5a2a));
+  }
 }
 .mode-games-card {
   display: flex;
@@ -646,9 +653,10 @@ button.lk-tile {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 2px solid rgb(22 19 15 / 0.12);
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid rgb(22 19 15 / 0.2);
+  border-radius: 12px;
 }
 .mode-games-row > .btn {
   width: 100%;
@@ -664,11 +672,6 @@ button.lk-tile {
   align-items: center;
   gap: 6px;
   margin-top: 2px;
-}
-.mode-games-against {
-  font-size: 13px;
-  font-weight: 600;
-  margin-right: 2px;
 }
 .mode-games-level {
   min-height: 34px;
@@ -693,4 +696,11 @@ button.lk-tile {
 .mode-games-foot {
   display: flex;
   justify-content: flex-end;
+}
+
+/* the mode's card has a round of its own place, not the bot on Kubb's lawn */
+.lk-mode-place {
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  object-fit: cover;
 }

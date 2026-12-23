@@ -4,7 +4,7 @@
 import { button, clear, h } from "../../ui/dom.js";
 import { bump } from "../../ui/motion.js";
 import { lineTable, lights } from "./score.js";
-import { batting, homeOf, inningsOf, status } from "./words.js";
+import { batting, homeOf, inningsOf, lagSays, status } from "./words.js";
 import { flashEl } from "./moments.js";
 
 export function hud(ctx, park) {
@@ -114,12 +114,12 @@ export function hud(ctx, park) {
         opening?.remove();
         opening = flashEl(ctx, {
           word: "Play ball!",
-          sub: `${name(view.away)} bats first`,
+          sub: lagSays(was.chooser, view, name),
           tone: "good",
-          ms: 1500,
+          ms: 2600,
         });
         ctx.root.append(opening);
-        setTimeout(() => opening?.remove(), 1500);
+        setTimeout(() => opening?.remove(), 2600);
       }
     }
     was = view;
