@@ -2464,7 +2464,7 @@
     "de": "Tritt zum Start einem Team bei. Ein Bot übernimmt eine leere Seite."
   },
   "Join with a code": {
-    "sv": "Gå med med kod",
+    "sv": "Anslut med kod",
     "de": "Mit Code beitreten"
   },
   "Joined again before the answer.": {
@@ -6260,8 +6260,8 @@
     "de": "Erneut werfen. Wer dem König am nächsten kommt, beginnt."
   },
   "Throw at the King alone": {
-    "sv": "Kasta bara på kungen",
-    "de": "Nur auf den König werfen"
+    "sv": "Kasta själv mot kungen",
+    "de": "Allein auf den König werfen"
   },
   "Throw for first": {
     "sv": "Öppningskast",
@@ -6400,7 +6400,7 @@
     "de": "Zu früh"
   },
   "Too soon, and the other side gets the run and the king. The pitch stands again and your half is over.": {
-    "sv": "För tidigt får motståndarna poängen och kungen. Planen ställs upp igen och din halvlek är slut.",
+    "sv": "Faller kungen för tidigt får motståndarna poängen och kungen. Planen ställs upp igen och din halvlek är slut.",
     "de": "Fällt er zu früh, bekommt die Gegenseite den Run und den König. Das Feld wird neu aufgestellt und deine Hälfte endet."
   },
   "Top": {
