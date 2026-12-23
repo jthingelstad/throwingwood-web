@@ -8,6 +8,7 @@ import {
   assertLocal,
   played,
   serve,
+  sit,
   VIEWPORTS,
 } from "../tests/game/browser.mjs";
 
@@ -42,6 +43,37 @@ function readState() {
   const active = s.mode === "match";
   const n = active ? g.need : null;
   const v = n?.variant;
+  const race = !!v?.lanes;
+  const phase = !active
+    ? null
+    : n?.kind === "over"
+      ? "over"
+      : n?.kind === "togo"
+        ? "lag"
+        : (v?.phase ?? "play");
+  const raceTurn =
+    !race ||
+    (g.raceNow() >= Math.max(0, v.lanes[v.lane]?.known ?? 0) &&
+      phase === "race");
+  const waiting =
+    !active ||
+    g.phase === "play" ||
+    s.pending ||
+    s.queued ||
+    p.room.pending?.length ||
+    s.rebuildWait ||
+    g.engine.job;
+  const variant = p.variant ?? "kubb";
+  // The ordinary Kubb lobby starts at the host's tap after both players sit.
+  if (
+    variant === "kubb" &&
+    s.mode === "lobby" &&
+    !p.room.doc?.n &&
+    p.room.isHost() &&
+    !p.starting &&
+    ["A", "B"].every((k) => p.room.doc?.teams?.[k]?.length === 1)
+  )
+    document.querySelector("[data-test=lobby-start]")?.click();
   const button = { variant: "bat-first", raise: "raise-auto", punish: "place" }[
     n?.kind
   ];
@@ -56,6 +88,7 @@ function readState() {
       g.out?.dial?.timing;
   return {
     mode: s.mode,
+    variant,
     observe: s.observe,
     language: document.documentElement.lang,
     engine: s.engine,
@@ -63,46 +96,73 @@ function readState() {
     seq: s.local.seq,
     // The peer's sequence can advance before a queued throw's animation and
     // mode view finish catching up. Never pair that sequence with the old hash.
-    hash:
-      active && v && g.phase !== "play" && !s.pending && !s.queued
-        ? s.hash
-        : null,
-    phase: v?.phase ?? null,
+    hash: waiting ? null : s.hash,
+    phase,
     kind: n?.kind ?? null,
     mayAct: !!(
       s.status === "open" &&
       !s.observe &&
       s.mayAct &&
       ready &&
-      !s.pending &&
-      !s.queued &&
+      raceTurn &&
+      !waiting &&
       !g.modeHost?.holding &&
       !g.engine.job
     ),
     side: active ? s.playing : s.side,
-    turn: n?.side ?? null,
-    inning: v?.inning ?? null,
-    innings: v?.innings ?? p.room.doc.variantOptions?.innings ?? 6,
-    half: v?.half ?? null,
-    runsA: v?.line.A.R ?? null,
-    runsB: v?.line.B.R ?? null,
+    turn: race ? (v.lane ?? null) : (n?.side ?? null),
+    ...(race
+      ? {
+          lanes: Object.fromEntries(
+            Object.entries(v.lanes).map(([id, { left, batons }]) => [
+              id,
+              { left, batons },
+            ]),
+          ),
+        }
+      : {}),
+    ...(variant === "power"
+      ? {
+          moves:
+            s.mayAct && !waiting && n?.kind === "throw"
+              ? (v?.moves ?? []).filter((m) => m.ok).map((m) => m.id)
+              : [],
+          power: v?.power ?? null,
+        }
+      : {}),
+    ...(variant === "baseball"
+      ? {
+          inning: v?.inning ?? null,
+          innings: v?.innings ?? p.room.doc.variantOptions?.innings ?? 6,
+          half: v?.half ?? null,
+          runsA: v?.line.A.R ?? null,
+          runsB: v?.line.B.R ?? null,
+        }
+      : {}),
     winner: n?.winner?.winner ?? null,
   };
 }
 
-function stroke(miss) {
+async function stroke({ miss, short }) {
   const g = window.__kubb.game;
   const t = g.out.dial.timing;
   const at = performance.now() / 1000;
-  const power = at + t.back / t.descent;
+  const back = short ? 31 : t.back;
+  const power = at + back / t.descent;
   // The release must still cross the bottom of the arc to count as a throw.
   const stop = miss ? Math.max(2, t.stop - 0.2 * t.sweep) : t.stop;
-  const release = power + (t.back + stop) / t.sweep;
-  if (
-    ![at, power, release].every((time) => g.throwButton(time, 0)) ||
-    !g.pendingHand
-  )
-    throw new Error("Hand did not release");
+  const release = power + (back + stop) / t.sweep;
+  for (const time of [at, power, release]) {
+    // A race must pay for the whole swing on the server's clock.
+    if (g.racing && time !== at)
+      await new Promise((done) =>
+        setTimeout(done, Math.max(0, time * 1000 - performance.now())),
+      );
+    // A simultaneous finish can close the race before this swing releases.
+    if (g.racing && g.need?.kind === "over") return { ended: true };
+    if (!g.throwButton(time, 0)) throw new Error("Button unavailable");
+  }
+  if (!g.pendingHand) throw new Error("Hand did not release");
 }
 
 // A browser context per seat, including an observer. A reconnect reloads the same
@@ -123,7 +183,8 @@ export function baseballPeer(sharedSite) {
       () => window.__kubb?.pitch?.room?.status === "open",
     );
     await page.evaluate(() => {
-      window.__kubb.game.timeScale = 6;
+      if (window.__kubb.pitch.variant !== "speed")
+        window.__kubb.game.timeScale = 6;
     });
   }
   async function open({
@@ -134,6 +195,8 @@ export function baseballPeer(sharedSite) {
     innings = 9,
     cookie,
     locale = "en",
+    variant = "baseball",
+    game,
     bare = false,
   }) {
     const u = loopback(apiUrl, "http:");
@@ -141,9 +204,14 @@ export function baseballPeer(sharedSite) {
     if (u.pathname !== "/api" || u.host !== ws.host || ws.pathname !== "/")
       throw new Error("Expected the same local stand-in for API and pitch");
     const host = op === "host";
+    if (
+      !["kubb", "baseball", "speed", "power"].includes(variant) ||
+      (variant === "speed" && game && game !== "kingrace")
+    )
+      throw new Error("Unexpected shared mode");
     if (!host && !PITCH_CODE.test(code))
       throw new Error("Expected a pitch code");
-    if (![6, 7, 8, 9].includes(innings))
+    if (variant === "baseball" && ![6, 7, 8, 9].includes(innings))
       throw new Error("Expected 6–9 innings");
     if (!["sv", "de", "en"].includes(locale))
       throw new Error("Unexpected locale");
@@ -184,7 +252,7 @@ export function baseballPeer(sharedSite) {
     });
     const url = new URL(host ? "/p/" : "/p/" + code, site.base);
     url.search = new URLSearchParams({
-      variant: "baseball",
+      ...(variant === "kubb" ? {} : { variant }),
       social: "accounts",
       nohowto: "1",
       pitchserver: pitchUrl,
@@ -193,8 +261,15 @@ export function baseballPeer(sharedSite) {
     else if (bare) url.searchParams.delete("variant");
     if (op === "watch") url.searchParams.set("observe", "1");
     await page.goto(url.href);
+    if (host && variant === "kubb")
+      await page.click("[data-test=make-pitch-go]");
     await ready();
-    if (host) {
+    if (variant === "kubb" && op !== "watch") {
+      const seat = host ? "A" : "B";
+      const s = await page.evaluate(readState);
+      if (s.mode === "lobby" && s.side !== seat) await sit(page, seat);
+    }
+    if (host && variant === "baseball") {
       await page.click(`[data-test=mode-options] [data-value='${innings}']`);
       await page.waitForFunction(
         // A six-inning game omits the default, as a saved six-inning game does.
@@ -228,13 +303,30 @@ export function baseballPeer(sharedSite) {
     const s = await page.evaluate(readState);
     if (op === "state") return s;
     if (!s.side || s.mode !== "match") throw new Error("No player seat");
-    if (op === "rematch") return page.click("[data-test=end-again]");
+    if (op === "rematch") {
+      const again =
+        s.variant === "speed"
+          ? "speed-rematch"
+          : s.variant === "kubb"
+            ? "rematch"
+            : "end-again";
+      return page.click(`[data-test=${again}]`);
+    }
+    if (op === "ready" && s.variant === "speed") return;
     if (op === "resign") {
       for (const part of ["menu", "menu-resign", "resign-yes"])
         await page.click(`[data-test=${part}]`);
       return;
     }
     if (!s.mayAct) throw new Error("Not ready to act");
+    if (
+      op === "buy" &&
+      request.move === "bonus" &&
+      s.moves?.includes(request.move)
+    ) {
+      await page.click("[data-test=power-meter]");
+      return page.click("[data-test=power-bonus]");
+    }
     if (op === "raise" && s.kind === "raise")
       return page.click("[data-test=raise-auto]");
     if (op === "punish" && s.kind === "punish")
@@ -242,7 +334,10 @@ export function baseballPeer(sharedSite) {
     if (op === "choose" && s.kind === "variant")
       return page.click("[data-test=bat-first]");
     if (op === "throw" && ["throw", "togo"].includes(s.kind))
-      return page.evaluate(stroke, request.miss === true);
+      return page.evaluate(stroke, {
+        miss: request.miss === true,
+        short: request.short === true,
+      });
     throw new Error("Unexpected action");
   }
   return { command, close };

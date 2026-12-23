@@ -157,7 +157,7 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
 happens: none of its counts, badges, replays, following or open list (a mode's chips and badges are its own).
 
-### Local Baseball participant
+### Local browser participant
 
 The staged browser test in [ENGINES.md](ENGINES.md#play-the-40-client-locally)
 can also play a seat in a local coordinator's match with other clients.
@@ -166,6 +166,12 @@ It serves a staged build and polls that URL for a JSON command, retrying on 204.
 `tools/pitch-dev.mjs` with `stage4: true`, `modes: ["baseball"]` and
 `verifier: true`. A test account's `tw_session` cookie stays on this machine.
 
+- Supply `variant` as `kubb`, `baseball` (default), `power` or `speed`. Give
+  the stand-in the modes being exercised. Speed uses King Race with the
+  normal countdown and a real clock. Kubb starts when the host polls the
+  lobby once both players have seats. Power can buy an available bonus
+  baton with `op: "buy", move: "bonus"`. Run `node --test tests/game/shared-modes-client.test.mjs`
+  to exercise all three locally.
 - `op` is `host`, `join` or `watch`. Supply `apiUrl`, `pitchUrl`, `cookie` and
   `locale` (`en`, `sv`, `de`). The host selects `innings` then returns `code`.
   The others use that code. A watch link with `bare: true` exercises mode discovery.
