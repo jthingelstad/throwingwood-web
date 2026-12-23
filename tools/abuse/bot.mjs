@@ -35,6 +35,8 @@ export const LOOK = () => {
     mode: g.mode,
     kind: need?.kind ?? null,
     drill: !!need?.drill,
+    // a raise with no end to pick (the known fault 1)
+    noEnd: need?.kind === "raise" && need.choices?.length === 0,
     side: need?.side ?? null,
     may: g.mayAct(),
     holding: !!g.modeHost?.holding,
@@ -48,6 +50,8 @@ export const LOOK = () => {
     title: need?.title ?? null,
     acts: done,
     start: g.trail?.start ? g.trail.start.length : 0,
+    // which game this is: the seed its start names
+    game: /"seed":(\d+)/.exec(g.trail?.start ?? "")?.[1] ?? null,
     hash: job || g.mode !== "match" ? null : g.engine.hash().hash,
     racing: !!g.racing,
     raceNow: g.racing ? g.raceNow() : null,
@@ -87,6 +91,11 @@ export const LOOK = () => {
           code: pitch.code,
           you: pitch.you,
           host: pitch.room?.host,
+          // the side this page plays: whoever arrives first has A
+          side:
+            Object.entries(pitch.room?.doc?.teams ?? {}).find(([, t]) =>
+              t?.includes(pitch.you),
+            )?.[0] ?? null,
           n: pitch.local?.n,
           seq: pitch.local?.seq,
           docSeq: pitch.room?.match?.seq ?? null,
@@ -184,6 +193,8 @@ export async function act(p, look, r, { skill = 5, buy = true } = {}) {
     return t;
   };
   if (look.boot) return null;
+  // with the other tab still open, the first one's question waits
+  if (p.second && look.notice?.test === "join-replaced") return null;
   const pressed = await answer(page, look.notice);
   if (pressed) return pressed;
   if (has("resume-go")) return tap("resume-go");
@@ -221,7 +232,9 @@ export async function act(p, look, r, { skill = 5, buy = true } = {}) {
 // A notice a player answers to go on with the game they were in: its button, by its words.
 const ANSWERS = {
   "mode-resume": "RESUME",
+  "mode-changed": "NEW GAME",
   "join-elsewhere": "USE HERE",
+  "join-replaced": "USE IT HERE",
 };
 async function answer(page, notice) {
   const word = notice && ANSWERS[notice.test];

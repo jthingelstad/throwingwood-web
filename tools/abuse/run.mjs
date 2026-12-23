@@ -50,7 +50,16 @@ function specOf(seed, { game, shared, kinds, most }) {
         after: r.int(0, 2500),
       });
   }
-  return { seed, game, shared, trouble, speed };
+  // how well they throw: mostly well, or a whole game takes ten minutes; in Baseball less
+  // well, since the last inning has no end while the batter goes on hitting
+  return {
+    seed,
+    game,
+    shared,
+    trouble,
+    speed,
+    skill: (game === "baseball" ? 3 : 1) + r() * 1.5,
+  };
 }
 
 const SOLO_ONLY = new Set([]);
@@ -61,7 +70,26 @@ const wheres = list(arg("where"), ["solo", "pitch"]);
 const kinds = arg("trouble") ? list(arg("trouble"), all) : [];
 const most = Number(arg("most", kinds.length > 1 ? 3 : 1));
 
+// games played before, again: a games.jsonl, or one spec to a line; each game once
+const again = arg("from")
+  ? [
+      ...new Map(
+        fs
+          .readFileSync(arg("from"), "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map((l) => JSON.parse(l))
+          .map((x) => x.spec ?? x)
+          .map((x) => [
+            JSON.stringify([x.game, x.shared, x.seed, x.trouble]),
+            x,
+          ]),
+      ).values(),
+    ]
+  : null;
+
 const specs = (function* () {
+  if (again) return yield* again;
   for (let i = 0; i < count; i++)
     for (const game of games)
       for (const where of wheres) {
@@ -77,17 +105,24 @@ const specs = (function* () {
 
 fs.mkdirSync(OUT, { recursive: true });
 const book = `${OUT}/games.jsonl`;
-const old = kinds.some((k) => k === "old" || k === "upgrade")
-  ? arg("old", null)
-  : null;
-if (kinds.some((k) => k === "old" || k === "upgrade") && !old)
-  throw new Error("--old=<commit> names the older build");
-const world = await startWorld({ build: !arg("no-build"), old });
+const needsOld = (
+  again?.flatMap((x) => x.trouble.map((t) => t.kind)) ?? kinds
+).some((k) => k === "old" || k === "upgrade");
+const old = needsOld ? arg("old", null) : null;
+if (needsOld && !old) throw new Error("--old=<commit> names the older build");
+let world = await startWorld({ build: !arg("no-build"), old });
+// The local api lets one address sign in only so many times, so new servers now and then
+// (every game's players are new anyway). One lane only: two share the world.
+const FRESH = 12;
 let played = 0;
 let broke = 0;
 const worker = async () => {
   for (const spec of specs) {
     if (Date.now() > until) return;
+    if (lanes === 1 && played && played % FRESH === 0) {
+      await world.close();
+      world = await startWorld({ build: false, old });
+    }
     const t = spec.trouble
       .map((x) => `${x.who}:${x.kind}${x.at ? `@${x.at}` : ""}`)
       .join(" ");
@@ -95,11 +130,19 @@ const worker = async () => {
       out: OUT,
       onLog: arg("watch") ? (l) => console.log(l) : null,
     });
+    if (res.problems.some((x) => /sign-in: 429/.test(x.text)))
+      throw new Error(
+        `${spec.game} seed ${spec.seed}: the api takes no more sign-ins`,
+      );
+    if (!world.site.browser.isConnected())
+      throw new Error(
+        `stopped at ${spec.game} seed ${spec.seed}: the browser is gone`,
+      );
     played++;
     if (!res.ok) broke++;
     fs.appendFileSync(book, JSON.stringify({ at: Date.now(), ...res }) + "\n");
     console.log(
-      `${res.ok ? "ok  " : "FAIL"} ${spec.game} ${spec.shared ? "pitch" : "solo"} seed ${spec.seed} [${t}] ${res.actions} actions ${(res.ms / 1000).toFixed(0)} s ${res.ended} ${res.problems.map((x) => `\n       ${x.kind}: ${x.text.slice(0, 260)}`).join("")}`,
+      `${res.ok ? "ok  " : "FAIL"}${res.known ? ` (${res.known})` : ""} ${spec.game} ${spec.shared ? "pitch" : "solo"} seed ${spec.seed} [${t}] ${res.actions} actions ${(res.ms / 1000).toFixed(0)} s ${res.ended} ${res.problems.map((x) => `\n       ${x.kind}: ${x.text.slice(0, 260)}`).join("")}`,
     );
   }
 };

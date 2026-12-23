@@ -4,6 +4,7 @@
 // and made to say things twice. Nothing here reaches past 127.0.0.1.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocket, WebSocketServer } from "ws";
@@ -188,6 +189,32 @@ async function startWire(target) {
   return wire;
 }
 
+// One address that serves the older build until renew(), then the newer; the api is the
+// newer's all along.
+async function startFront(site, oldSite) {
+  let from = oldSite.base;
+  const server = http.createServer((req, res) => {
+    const to = new URL(req.url, req.url.startsWith("/api") ? site.base : from);
+    const headers = { ...req.headers, host: to.host };
+    if (headers.origin) headers.origin = to.origin;
+    const up = http.request(to, { method: req.method, headers }, (r) => {
+      res.writeHead(r.statusCode, r.headers);
+      r.pipe(res);
+    });
+    up.on("error", () => res.destroy());
+    req.pipe(up);
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return {
+    base: `http://127.0.0.1:${server.address().port}`,
+    renew: () => (from = site.base),
+    close: () => {
+      server.closeAllConnections();
+      return new Promise((r) => server.close(r));
+    },
+  };
+}
+
 // A signed-in player in a browser of their own. `modes`: the modes their account has.
 // `old`: on the older build. `seed`: what Math.random gives their pages.
 async function makePlayer(
@@ -195,13 +222,19 @@ async function makePlayer(
   name,
   { modes = MODE_IDS, old = false, view = "portrait", seed = n } = {},
 ) {
-  const base = old ? oldSite.base : site.base;
+  // the older build and the newer one at the one address, so what the page keeps on the
+  // device is there after it is brought up to date
+  const front = old ? await startFront(site, oldSite) : null;
+  const base = front?.base ?? site.base;
   const wire = await startWire(local.url);
-  const ctx = await site.browser.newContext({ ...VIEWPORTS[view] });
+  const ctx = await site.browser.newContext({
+    ...VIEWPORTS[view],
+    ...(old ? { serviceWorkers: "block" } : {}),
+  });
   await ctx.addInitScript((seed) => {
     // the page's own luck, from the seed; another each time a page loads
-    const k = Number(sessionStorage.getItem("abuse:loads") ?? 0) + 1;
-    sessionStorage.setItem("abuse:loads", String(k));
+    const k = Number(localStorage.getItem("abuse:loads") ?? 0) + 1;
+    localStorage.setItem("abuse:loads", String(k));
     let s = (seed * 7919 + k * 104729) >>> 0;
     Math.random = () => {
       s = (s + 0x6d2b79f5) >>> 0;
@@ -243,6 +276,11 @@ async function makePlayer(
     page.on("dialog", (d) => d.accept().catch(() => {}));
     return page;
   };
+  // from the next load on, the build of now
+  p.renew = () => {
+    p.old = false;
+    front?.renew();
+  };
   p.open = async () => (p.page = p.watch(await ctx.newPage()));
   p.go = (to) => p.page.goto(base + to, { waitUntil: "commit" });
   p.api = async (call, { method = "get", data } = {}) => {
@@ -259,6 +297,7 @@ async function makePlayer(
   p.close = async () => {
     await ctx.close();
     await wire.close();
+    await front?.close();
   };
   // signed in as a person is: the mailed code, then a card
   const email = `abuse-${n}@example.test`;
