@@ -3,7 +3,11 @@
 // ARC plate at the left edge).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drawThrowHud, drawThrowGhost } from "../../src/render/throw-hud.js";
+import {
+  drawThrowHud,
+  drawThrowGhost,
+  hudTune,
+} from "../../src/render/throw-hud.js";
 import { linearGeometry } from "../../src/render/linear.js";
 
 // a canvas that only records where its words go: each character 8 px wide
@@ -126,4 +130,25 @@ test("the ghost without its finger draws the display alone", () => {
   })();
   assert.equal(arcs(false), hud, "the display's own knob only");
   assert.equal(arcs(true), hud + 2, "the fingertip and its tap's ring");
+});
+
+// A scene of light colours asks for a dark edge under every mark (its look's
+// `throwEdge`, the Speedway's); any other scene has the display as it was.
+test("with an edge every mark lies on a dark one; without, nothing of it is drawn", () => {
+  const paints = (edge) => {
+    const ctx = fakeCtx();
+    const colors = [];
+    ctx.stroke = () => colors.push(ctx.strokeStyle);
+    ctx.fill = () => colors.push(ctx.fillStyle);
+    drawThrowHud(ctx, g, st, { width: W, ...(edge ? { edge } : {}) });
+    return colors;
+  };
+  assert.ok(!paints(false).includes(hudTune.edgeColor));
+  const edged = paints(true);
+  // the rail, home's tick, the stripes' plate and two ends, the release mark, the knob
+  assert.equal(edged.filter((c) => c === hudTune.edgeColor).length, 7);
+  assert.deepEqual(
+    edged.filter((c) => c !== hudTune.edgeColor),
+    paints(false),
+  );
 });

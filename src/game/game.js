@@ -3275,6 +3275,7 @@ export class Game {
         mono,
         width: this.W,
         keepOff: this.L?.tray ?? null,
+        edge: !!this.stage.look?.throwEdge,
       },
     );
   }
@@ -3435,6 +3436,7 @@ export class Game {
       mono,
       width: this.W,
       finger: !button,
+      edge: !!this.stage.look?.throwEdge,
     });
     this.nudgeShown = {
       ghost: true,
