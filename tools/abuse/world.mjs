@@ -121,7 +121,7 @@ export async function startWorld({ build = true, old = null, log } = {}) {
 // One player's way to the pitch server. Frames keep their order whatever is done to them.
 //   cut(true)      every socket dropped, and new ones refused
 //   delay          () -> ms a frame waits
-//   twice          (dir, frame) -> whether this frame is said twice
+//   twice          { up, down }: (frame) -> whether a frame that way is said twice
 async function startWire(target) {
   const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   await new Promise((r) => wss.once("listening", r));
@@ -129,7 +129,7 @@ async function startWire(target) {
     url: `ws://127.0.0.1:${wss.address().port}`,
     down: false,
     delay: () => 0,
-    twice: () => false,
+    twice: { up: () => false, down: () => false },
     pairs: new Set(),
     frames: 0,
     doubled: 0,
@@ -169,7 +169,7 @@ async function startWire(target) {
         wire.frames++;
         due = Math.max(due, Date.now() + wire.delay(dir));
         const at = due;
-        const again = !binary && wire.twice(dir, text);
+        const again = !binary && wire.twice[dir](text);
         last = last.then(async () => {
           if (dir === "up") await opened;
           const wait = at - Date.now();

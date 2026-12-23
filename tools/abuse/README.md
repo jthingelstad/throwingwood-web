@@ -15,7 +15,8 @@ node --import ./tools/jsx-register.mjs tools/abuse/run.mjs --game=kubb --where=s
 - `--no-build` reuses `dist/` once it has been built. `--old=<commit>` is the older client.
 
 Each game leaves a line in `<out>/games.jsonl`. A failed one has its log, actions, account rows,
-server lines and a screenshot in `<out>/<game>-<where>-<seed>/`. The same command and seed
+server lines and a screenshot in `<out>/<game>-<where>-<seed>-<id>/`, the id from its
+trouble. The same command and seed
 start the same game with the same trouble; the page's own timing still varies, so replay the
 saved actions in the engine to settle a game bug.
 
