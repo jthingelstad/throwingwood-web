@@ -35,6 +35,14 @@ test("only a race of two people or more, every one of them done, could be too cl
     mayBeTooClose(race({ time: 31000 }, { time: 31400, cpu: true })),
     false,
   );
+  // the time up counts the kubbs down of those still in; both out, the last to go wins
+  const ended = (how, A, B) => mayBeTooClose({ ...race(A, B), how });
+  const early = { out: "early" };
+  assert.equal(ended("time", {}, {}), true);
+  assert.equal(ended("time", {}, early), false);
+  assert.equal(ended("time", {}, { cpu: true }), false);
+  assert.equal(ended("out", early, early), true);
+  assert.equal(ended("last", {}, early), false);
   const out = { out: "cracked" };
   assert.equal(mayBeTooClose(many(out, out, { ...out, cpu: true })), true);
   assert.equal(mayBeTooClose(many(out, out, {})), false);
