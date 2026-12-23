@@ -119,7 +119,7 @@ export const WORDS = {
   early: "Early king",
   earlyThem: (who) => `${who} toppled the king early`,
   time: "Time",
-  rematch: "Rematch",
+  rematch: "PLAY AGAIN",
   paused: "Paused",
   // the second game's end shown as you go out: the others run on to the end behind it
   finishing: "The others finish the race.",

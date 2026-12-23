@@ -37,6 +37,7 @@ import {
   pressureWords,
   tagOf,
   waitingFrom,
+  shortName,
 } from "./many-view.js";
 
 const html = (tag, cls, inner) => {
@@ -47,9 +48,14 @@ const html = (tag, cls, inner) => {
 
 // A lane's name: "You", else the race's (a computer's is its bot name, "Club Bot 3", where
 // the page's own names for a side stop at B), else the page's.
+const RAIL = 280; // the throw's rail on a wide screen (src/game/layout.js railW)
+
+// A lane by the one name it has all over the game: "Bot 4", as its tile's number and the
+// callouts say it; a person's own.
 export function manyName(ctx, view, L, side) {
   if (L === side) return "You";
   const lane = view?.lanes?.[L];
+  if (lane?.cpu) return shortName(lane, L);
   return lane?.name ?? laneName(ctx, lane, L, `Lane ${L}`);
 }
 
@@ -235,6 +241,10 @@ export function makeManyHud(ctx, race) {
       else right = Math.min(right, menu.left - 8);
     }
     root.style.setProperty("--many-left", `${Math.round(left)}px`);
+    // the middle of the pitch on a wide screen: what the throw's rail leaves (the minimap is
+    // at the other edge)
+    const rail = m && m.x + m.width / 2 > W / 2 ? -RAIL : RAIL;
+    root.style.setProperty("--many-mid", `${Math.round((W - rail) / 2)}px`);
     root.dataset.split = other != null && left > other ? "1" : "";
     root.style.setProperty("--many-other", `${Math.round(other ?? left)}px`);
     root.style.setProperty(

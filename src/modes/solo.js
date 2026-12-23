@@ -58,7 +58,7 @@ export const SOLO_WORDS = {
     ["club", "Club"],
     ["pro", "Pro"],
   ],
-  against: "Computers",
+  against: (game) => `${game}: how well the computer plays`,
 };
 
 // The computer level of a mode's game: the mode's own for its first game (the home's
@@ -67,39 +67,35 @@ export const gameLevelKey = (mod, gameId, first) =>
   gameId && gameId !== first ? `${mod.id}.${gameId}` : mod.id;
 
 // The card that asks which game: each with its line (the mode's `gameLines`), the first
-// the default, a level choice on every other game (its computers' level), over a backdrop
-// of its own. choose(id) is called once; home() leaves.
+// the default, in a box of its own with the level of the computers in it (the first game's is
+// the home's own choice). choose(id) is called once; home() leaves.
 export function gamesCard(mod, offered, { choose, home, store }) {
   const first = offered[0]?.id;
   const lines = mod.gameLines ?? {};
   const rows = offered.map((g, i) => {
     const key = gameLevelKey(mod, g.id, first);
-    let levelRow = null;
-    if (g.id !== first) {
-      const now = modeLevel({ id: key, home: mod.home }, store);
-      const chips = SOLO_WORDS.levels.map(([id, word]) =>
-        h(
-          "button.mode-games-level",
-          {
-            type: "button",
-            "aria-pressed": String(id === now),
-            "data-level": id,
-            onclick: (e) => {
-              setModeLevel(key, id, store);
-              for (const b of e.currentTarget.parentNode.children)
-                b.setAttribute("aria-pressed", String(b === e.currentTarget));
-            },
+    const now = modeLevel({ id: key, home: mod.home }, store);
+    const chips = SOLO_WORDS.levels.map(([id, word]) =>
+      h(
+        "button.mode-games-level",
+        {
+          type: "button",
+          "aria-pressed": String(id === now),
+          "data-level": id,
+          onclick: () => {
+            setModeLevel(key, id, store);
+            for (const b of chips)
+              b.setAttribute("aria-pressed", String(b.dataset.level === id));
           },
-          word,
-        ),
-      );
-      levelRow = h(
-        "div.mode-games-levels",
-        { role: "group", "aria-label": SOLO_WORDS.against },
-        h("span.mode-games-against", SOLO_WORDS.against),
-        ...chips,
-      );
-    }
+        },
+        word,
+      ),
+    );
+    const levelRow = h(
+      "div.mode-games-levels",
+      { role: "group", "aria-label": SOLO_WORDS.against(g.name) },
+      ...chips,
+    );
     return h(
       "div.mode-games-row",
       { "data-game": g.id },
@@ -117,6 +113,15 @@ export function gamesCard(mod, offered, { choose, home, store }) {
     rows,
     foot: button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
   });
+}
+
+// A card before a game stands over the mode's own picture, the home's (its `home.scenery`).
+function overScenery(mod, card) {
+  const at = mod.home?.scenery;
+  const scrim = card.parentNode;
+  if (!at || !scrim) return;
+  scrim.style.setProperty("--scenery", `url("${at.src}")`);
+  scrim.style.setProperty("--base", at.base);
 }
 
 // A card before a game, in the mode's name: what there is to pick, and the way out.
@@ -295,22 +300,19 @@ export async function startModeSolo({
   let which = offered.some((g) => g.id === named) ? named : null;
   const pick = () =>
     new Promise((resolve) => {
-      const close = cards.show(
-        gamesCard(mod, offered, {
-          choose: (id) => (close(), resolve(id)),
-          home,
-        }),
-        null,
-        { scrim: "mode-games-scrim" },
-      );
+      const card = gamesCard(mod, offered, {
+        choose: (id) => (close(), resolve(id)),
+        home,
+      });
+      const close = cards.show(card, null, { scrim: "mode-games-scrim" });
+      overScenery(mod, card);
     });
   const setUp = () =>
     new Promise((resolve) => {
-      const close = cards.show(
-        setupCard(mod, options, { start: () => (close(), resolve()), home }),
-        null,
-        { scrim: "mode-games-scrim" },
-      );
+      const start = () => (close(), resolve());
+      const card = setupCard(mod, options, { start, home });
+      const close = cards.show(card, null, { scrim: "mode-games-scrim" });
+      overScenery(mod, card);
     });
   const fresh = async () => {
     if (offered.length && !which) which = await pick();

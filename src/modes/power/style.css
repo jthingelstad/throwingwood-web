@@ -337,7 +337,7 @@
   margin: 0;
   border: 0;
   border-radius: 27px;
-  background: rgba(22, 19, 15, 0.66);
+  background: rgb(58 40 50 / 0.96);
   color: #fbf6ea;
   text-align: left;
   cursor: pointer;
@@ -373,7 +373,8 @@
   font-size: 23px;
 }
 .pw-row[disabled] {
-  background: none;
+  /* (the aim's dots run under the list: every row has its ground) */
+  background: rgb(24 20 22 / 0.94);
   cursor: default;
   min-height: 44px;
 }
@@ -559,10 +560,6 @@
 .pw.low .pw-tray {
   grid-template-columns: 1fr 1fr;
   width: min(600px, calc(100% - 120px));
-}
-/* here the tray reaches over the game's own buttons: every row needs its ground */
-.pw.low .pw-row[disabled] {
-  background: rgb(24 20 22 / 0.94);
 }
 .pw.low .pw-call {
   top: 30%;

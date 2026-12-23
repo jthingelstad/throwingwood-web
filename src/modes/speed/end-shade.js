@@ -1,7 +1,7 @@
 // The shade behind a race's end card. The card fades out at its top over the pitch. One
-// that nearly fills the screen (a phone, once the chips and badges are in) would fade
-// just short of the top and leave a bright strip of the hall there: it has the shade over
-// the whole screen instead (style.css `.sp-full`). One taller than the screen scrolls, and
+// as wide as the screen (a phone), or that nearly fills it, would leave the hall's white wall
+// as a bright band across the top: it has the shade over the whole screen instead (style.css
+// `.sp-full`). One taller than the screen scrolls, and
 // opens on its buttons.
 export const NEAR_TOP = 120; // px of the pitch left over the card, below which it is full
 
@@ -10,7 +10,8 @@ export function endShade(root) {
     const card = root.firstElementChild;
     if (!card) return;
     const room = root.clientHeight - card.offsetHeight;
-    root.classList.toggle("sp-full", room < NEAR_TOP);
+    const across = card.offsetWidth >= root.clientWidth;
+    root.classList.toggle("sp-full", across || room < NEAR_TOP);
     if (room < 0) root.scrollTop = root.scrollHeight;
   };
   // the card is drawn anew by each show(), and grows as what the game paid comes in
