@@ -88,8 +88,9 @@ function press(engine, id, pressesMs, lagMs = 0) {
   return { ...input, event, action, down: recording.result.down };
 }
 
-export async function baseballHand() {
-  const sources = bundleLua(modesEngine().dir);
+export async function baseballHand({
+  sources = bundleLua(modesEngine().dir),
+} = {}) {
   const engine = await Engine.create({ sources });
   const resumed = await Engine.create({ sources });
   try {
