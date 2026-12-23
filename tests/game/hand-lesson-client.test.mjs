@@ -83,6 +83,10 @@ browserTest(
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(site.base + solo);
     await waitStage(page, "guided");
+    assert.equal(
+      await page.evaluate(() => window.__kubb.game.out.dial.timing.stop),
+      40,
+    );
     const hint = page.locator(button);
     await hint.waitFor();
     const rect = await hint.boundingBox();
@@ -117,9 +121,10 @@ browserTest(
         g.items[0].toppled,
         g.timedSwing,
         g.activeThrowLevel,
+        g.out.dial.timing.stop,
       ];
     });
-    assert.deepEqual(shot, [1, 4.25, false, null, "easy"]);
+    assert.deepEqual(shot, [1, 4.25, false, null, "easy", 40]);
     await hint.tap();
     const live = await page.evaluate(() => {
       const g = window.__kubb.game;

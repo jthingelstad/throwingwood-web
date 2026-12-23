@@ -144,7 +144,8 @@ async function fromHome(variant, upTo) {
     cpu: "B",
     computer: "beginner",
     variant,
-    seed: 7,
+    // Leave a turn for the person to resign after the computer buys a move.
+    seed: variant === "power" ? 1 : 7,
     first: "B",
     teams: { A: team("Brave Birch"), B: team("Beginner Bot", "beginner") },
   });
@@ -157,6 +158,7 @@ async function fromHome(variant, upTo) {
   let i = 0;
   for (let f = 0; f < 60_000 && !upTo(e, log); f++) {
     const need = e.need();
+    assert.notEqual(need.kind, "over", "game ended before the requested turn");
     const mine = need.side === "A" && !need.cpu;
     if (mine && need.kind === "variant") {
       // Baseball: the person won the throw to go, and has the computer up first
@@ -169,6 +171,7 @@ async function fromHome(variant, upTo) {
       i === 0 || i > 40 ? null : i <= 30 ? -4 * i : -120 + 21 * (i - 30);
     const { action } = e.frame({
       dt: 1 / 60,
+      speed: mine ? 1 : 8,
       ...(arm === null ? {} : { arm }),
     });
     if (action) {
@@ -747,6 +750,9 @@ test("a game made under other rules is old, or waits for the engine that has the
   };
   assert.deepEqual(await check(kept.start), ["engine", "old", undefined]);
   const next = JSON.parse(kept.start);
+  // Test a future game within the current Speed revision. The old revision
+  // itself is refused before the checker reaches the game's own rules.
+  next.opts.variantRev = 2;
   next.opts.variantOptions.rules = 99;
   assert.deepEqual(await check(JSON.stringify(next)), ["engine", "engine", 99]);
 });

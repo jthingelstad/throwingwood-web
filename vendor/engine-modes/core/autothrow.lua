@@ -24,12 +24,20 @@ import "core/flight"
 import "core/swing"
 import "core/throwplan"
 import "core/world"
+import "core/hand"
 
 local flight, swing, plan, world = tw.flight, tw.swing, tw.plan, tw.world
 
 local autothrow = {}
 
 autothrow.tune = {
+	-- Gym override. A mode can opt in separately, leaving Kubb on its existing hand.
+	pressHand = 0,
+	presses = { -- independent standard deviations in milliseconds
+		beginner = { power = 100, release = 90, meter = "easy" },
+		club = { power = 50, release = 32, meter = "standard" },
+		pro = { power = 24, release = 17, meter = "hard" },
+	},
 	sharedHand = 0, -- all computer throws use the Standard meter and full timed stroke
 	level = "club",          -- the throw level it solves at (tw.plan.levels) when none is given
 	-- the swing's mistakes times this at each level (autothrow.cpuLevel); pro is
@@ -360,9 +368,9 @@ end
 -- Choose still owns target, stance and ARC. Give the computer the same
 -- equipment and meter as a person. A level describes its mistakes only.
 -- The opening toss and a turn must go through the same two calls.
-function autothrow.solve(q)
+function autothrow.solve(q, meter)
 	local timed = autothrow.tune.sharedHand == 1
-	if timed then q.meter = plan.meter("standard") end
+	if timed then q.meter = plan.meter(meter or "standard") end
 	local sol = plan.solve(q, {})
 	if q.projectile == "kubb" and not q.landing and autothrow.tune.aimLanding == 1 then
 		-- (3.3.0) the computer picks where its kubb rests, then aims where it lands, as a
@@ -401,17 +409,72 @@ local function timedMistakes(sol, sw, level, r)
 	timedTaps(sw, back, stop, true)
 end
 
+local function legalTilt(tilt)
+	local step = plan.tune.tiltTickDeg
+	return plan.clampTilt(math.floor((tilt or 0) / step + 0.5) * step)
+end
+
 function autothrow.release(q, sol, sw, opts)
 	if autothrow.tune.sharedHand ~= 1 then return plan.launch(sol, sw, opts, {}) end
 	if opts.nerves then timedMistakes(sol, sw, opts.level or q.level, opts.nerves) end
-	local tilt = 0
-	if sol.projectile == "baton" then
-		local step = plan.tune.tiltTickDeg
-		tilt = plan.clampTilt(math.floor((opts.handTilt or opts.tilt or 0) / step + 0.5) * step)
-	end
+	local tilt = sol.projectile == "baton" and legalTilt(opts.handTilt or opts.tilt) or 0
 	-- The final taps, tilt and spin are the actual inputs shown to the
 	-- player. No level, scatter, or other hidden release parameter follows.
 	return plan.timedLaunch(sol, sw, tilt, opts.spin, opts.setup)
+end
+
+-- Sample errors in time, before the hand judges either mark. A reset keeps
+-- the aim and costs the elapsed time plus the same half second as on the web.
+-- Only the measured stroke goes into an action. The clock stays local.
+local function press(sol, meter, profile, stream, scale)
+	local s = { sol = sol, throwLevel = meter, swing = swing.new() }
+	local t = tw.hand.timing(s)
+	local clock = { meter = meter, seconds = 0, attempts = {}, descent = t.descent, sweep = t.sweep }
+	for _ = 1, 256 do
+		local power = math.max(0, t.back / t.descent + stream.normal(profile.power) * scale / 1000)
+		local back = power * t.descent
+		local forward = math.max(0, (back + t.stop) / t.sweep + stream.normal(profile.release) * scale / 1000)
+		local stop = forward * t.sweep - back
+		local samples = tw.hand.handSamples(s, { back = back, stop = stop })
+		local ok = samples and tw.hand.frame(s, samples) == "release"
+		if back < swing.tune.startBackDeg or back >= plan.tune.timedBackMaxDeg then
+			power, forward = math.min(power, plan.tune.timedBackMaxDeg / t.descent), 0
+		else
+			forward = math.min(forward, (back + swing.tune.skyDeg) / t.sweep)
+		end
+		local at = clock.seconds
+		clock.seconds = at + power + forward
+		clock.attempts[#clock.attempts + 1] = { at = at, power = power, finish = clock.seconds,
+			back = back, stop = stop }
+		if ok then return s.swing.result, clock end
+		clock.seconds = clock.seconds + 0.5
+	end
+	error("computer hand cannot reach its marks")
+end
+
+function autothrow.presses(s)
+	return autothrow.tune.sharedHand == 1 and (s.pressHand or autothrow.tune.pressHand == 1)
+end
+
+-- Both an opening and a turn. The timing stream is independent of Choose
+-- and TILT. Retain the old stream positions for tilt and subsequent choices
+-- when the Gym reuses a stream. No old swing or release error is applied.
+function autothrow.pressed(s, q, r, lname, scale)
+	local profile = autothrow.tune.presses[lname] or autothrow.tune.presses.club
+	local meter = s.pressHand == "standard" and "standard" or profile.meter
+	local sol = autothrow.solve(q, meter)
+	local sw, clock = press(sol, meter, profile, r.fork(231223), scale)
+	for _ = 1, 9 do r.next() end -- two normals, two flick and three shake draws
+	local pull = r.next() < 0.5 and -1 or 1
+	local tilt = 0
+	if q.projectile == "baton" and autothrow.tune.tiltApart == 1 then
+		tilt = legalTilt(autothrow.handTilt(r, lname, pull))
+		if scale <= 0 then tilt = 0 end
+	end
+	if scale > 0 then
+		for _ = 1, q.projectile == "baton" and 6 or 4 do r.next() end -- legacy nerves
+	end
+	return sol, sw, plan.timedLaunch(sol, sw, tilt, q.spin, s), clock
 end
 
 -- A throw for match setup `s` (view frame): Choose (cpu.decide: the target, the spot,
@@ -446,32 +509,37 @@ function autothrow.choose(s, r, scale, level)
 	-- since its arc goes by the distance from there)
 	local st = it.stance or plan.stance(tx, ty, s.lineY, it.standY, t.halfWidth, {})
 	q.px, q.py, q.tx, q.ty, q.release = st.x, st.y, tx, ty, it.arc
-	local sol = autothrow.solve(q)
-	if q.projectile == "kubb" then
-		-- the inkast's hand by level (tune.inkast), not the level's swingScale
-		local ik = t.inkast[lname]
-		if ik then scale = scale0 * ik.hand else scale = scale * t.drillScale end
+	local sol, sw, L, clock
+	if autothrow.presses(s) then
+		sol, sw, L, clock = autothrow.pressed(s, q, r, lname, scale0)
+	else
+		sol = autothrow.solve(q)
+		if q.projectile == "kubb" then
+			-- the inkast's hand by level (tune.inkast), not the level's swingScale
+			local ik = t.inkast[lname]
+			if ik then scale = scale0 * ik.hand else scale = scale * t.drillScale end
+		end
+		-- the king shot: the level's mistakes and nerves times kingScale
+		local launchLevel = nil
+		local ks = (q.projectile == "baton" and it.on == "king") and ((apart and apart.kingScale or t.kingScale)[lname] or 1) or 1
+		if ks ~= 1 then
+			scale = scale * ks
+			launchLevel = kingLevel(q.level, ks)
+		end
+		sw = autothrow.swing(sol, r, scale, {})
+		-- the tilt apart from the shake (a baton; none on the clean throw), drawn before the nerves
+		local handTilt = nil
+		if apart and q.projectile == "baton" then
+			handTilt = autothrow.handTilt(r, lname, sw.pull)
+			if scale <= 0 then handTilt = 0 end
+		end
+		-- the nerves are the player's (tw.plan.launch), drawn from this stream;
+		-- scale 0 is the clean throw, no nerves either
+		L = autothrow.release(q, sol, sw, { projectile = q.projectile, tilt = 0, spin = q.spin, level = launchLevel,
+			nerves = scale > 0 and r or nil, handTilt = handTilt, setup = s })
 	end
-	-- the king shot: the level's mistakes and nerves times kingScale
-	local launchLevel = nil
-	local ks = (q.projectile == "baton" and it.on == "king") and ((apart and apart.kingScale or t.kingScale)[lname] or 1) or 1
-	if ks ~= 1 then
-		scale = scale * ks
-		launchLevel = kingLevel(q.level, ks)
-	end
-	local sw = autothrow.swing(sol, r, scale, {})
-	-- the tilt apart from the shake (a baton; none on the clean throw), drawn before the nerves
-	local handTilt = nil
-	if apart and q.projectile == "baton" then
-		handTilt = autothrow.handTilt(r, lname, sw.pull)
-		if scale <= 0 then handTilt = 0 end
-	end
-	-- the nerves are the player's (tw.plan.launch), drawn from this stream;
-	-- scale 0 is the clean throw, no nerves either
-	local L = autothrow.release(q, sol, sw, { projectile = q.projectile, tilt = 0, spin = q.spin, level = launchLevel,
-		nerves = scale > 0 and r or nil, handTilt = handTilt, setup = s })
 	local a = { x = st.x, y = st.y, swivel = L.swivel, loftDeg = L.loft, speed = L.speed,
-		tumbleRate = L.tumble, tilt = L.tilt, legal = L.legal, plan = sol, swing = sw, launch = L, on = it.on,
+		tumbleRate = L.tumble, tilt = L.tilt, legal = L.legal, plan = sol, swing = sw, launch = L, clock = clock, on = it.on,
 		tip = L.tip }
 	if q.projectile == "kubb" then
 		a.drill = { markerX = tx, markerY = ty - s.lineY, noseDown = L.noseDown, rollLand = L.rollLand,

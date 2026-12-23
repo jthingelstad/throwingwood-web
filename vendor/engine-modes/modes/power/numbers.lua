@@ -6,7 +6,7 @@ import "core/tw"
 
 tw.power = tw.power or {}
 
-tw.power.rev = 1
+tw.power.rev = 2
 
 -- What a side is paid, and for what. `start` is what both sides begin with, `cap` the most
 -- a side may hold (what is over it is lost).

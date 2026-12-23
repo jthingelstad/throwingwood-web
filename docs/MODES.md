@@ -315,9 +315,18 @@ Standard. The 3.x client and its earlier trial are independent.
 
 A player's first new solo game or newly created pitch begins with a skippable
 field throw, before the session starts. The hand waits at both centers for
-confirmation, then the same shot runs continuously. Joining a pitch, observing
+confirmation, then the same shot runs continuously. Both shots start at
+4.25 m with ARC 40°. Joining a pitch, observing
 and resuming a game bypass the guide. How to throw opens
 `/practice/?variant=<id>` through the same account check. After the guide
 this is normal 4.x practice starting at the outside baseline. There is no
 control selector. The 4.x labels, prompts and corrections live in
 `src/game/hand.js` and the generated words contract.
+
+On engine 4.0.18 the computer also uses the three presses. In Baseball and
+Power, Beginner throws on Easy, Club on Standard and Pro on Hard. The races
+use Standard at every skill and count the actual swing and reset time.
+The engine measures and replays the computer's stroke. The page supplies
+no extra error or delay. The revisions are Baseball 3, Power 2 and Speed 2
+(King Race 2 and Kubb 99 2.3). A game saved under an earlier revision
+offers a new game of the same kind.

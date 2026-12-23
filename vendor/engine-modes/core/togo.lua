@@ -119,21 +119,26 @@ function togo.cpuThrow(s, r, level, scale)
 	local lname = level or (s.thrower and s.thrower.level) or at.tune.level
 	if not plan.levels[lname] then lname = at.tune.level end
 	local handScale, lv, apart = at.batonHand(lname)
-	scale = (scale or 1) * handScale
 	local tx, ty = togo.target(lname)
 	local q = { level = lv, surface = s.surface, law = s.law, projectile = "baton", aimZ = 0,
 		px = 0, py = s.lineY or 0, tx = tx, ty = ty, release = togo.arc() }
-	local sol = at.solve(q)
-	local sw = at.swing(sol, r, scale, {})
-	local handTilt = nil
-	if apart then
-		handTilt = at.handTilt(r, lname, sw.pull)
-		if scale <= 0 then handTilt = 0 end
+	local sol, sw, L, clock
+	if at.presses(s) then
+		sol, sw, L, clock = at.pressed(s, q, r, lname, scale or 1)
+	else
+		scale = (scale or 1) * handScale
+		sol = at.solve(q)
+		sw = at.swing(sol, r, scale, {})
+		local handTilt = nil
+		if apart then
+			handTilt = at.handTilt(r, lname, sw.pull)
+			if scale <= 0 then handTilt = 0 end
+		end
+		L = at.release(q, sol, sw, { projectile = "baton", tilt = 0, nerves = scale > 0 and r or nil,
+			handTilt = handTilt })
 	end
-	local L = at.release(q, sol, sw, { projectile = "baton", tilt = 0, nerves = scale > 0 and r or nil,
-		handTilt = handTilt })
 	return { x = q.px, y = q.py, swivel = L.swivel, loftDeg = L.loft, speed = L.speed, tumbleRate = L.tumble,
-		tilt = L.tilt, legal = L.legal, plan = sol, swing = sw, launch = L, on = nil, tx = tx, ty = ty, tip = L.tip }
+		tilt = L.tilt, legal = L.legal, plan = sol, swing = sw, launch = L, clock = clock, on = nil, tx = tx, ty = ty, tip = L.tip }
 end
 
 -- The words for a verdict (the game file's [Engine:first], the session's text): e as

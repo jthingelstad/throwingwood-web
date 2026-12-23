@@ -27,6 +27,8 @@
 --   play      "turns" (the default) or "race": everyone at once, a lane each, made by the
 --             definition's race = { new(o), restore(d, control, opts), rename?(o, names) }
 --             (docs/notes/races.md; rename: a race that seats its players itself, by lane)
+--   pressHand   computer uses the three-press hand by skill ("level") or at one
+--             common speed ("standard"). Absent keeps the original computer.
 --   throwLevels  the throw levels a person may throw on, the first the one anyone else is held
 --             to (absent: all)
 --   games     a mode of several games: a list, the first the default, each { id, name } and any

@@ -513,6 +513,7 @@ function match.setup(m)
 		s.label = fmt("%s  %s %d of %d", match.teamName(side, g), n.kingShot and "king shot, baton" or "baton", n.n, n.of)
 	end
 	s.thrower = match.thrower(m)
+	s.pressHand = tw.modes.hook(g, "pressHand")
 	-- what the engine raised and placed before this throw (match.settle; 0.16.0)
 	s.settled = m.settled
 	m.setup = s
@@ -1068,6 +1069,7 @@ function match.togoSetup(m, side)
 		n = 1, of = 1, batonId = "togo" .. side, togo = true, markerNear = 2 }
 	s.label = fmt("%s  throw to go", match.teamName(side, g))
 	s.thrower = match.togoThrower(m, side)
+	s.pressHand = tw.modes.hook(g, "pressHand")
 	return s
 end
 
