@@ -1,6 +1,7 @@
 // One participant in the shared-pitch development run. Only a local coordinator,
 // the local stand-in and a staged build served here. The cookie is the stand-in's.
 // TW_SHARED_URL=http://127.0.0.1:<port>/web node tools/baseball-peer.mjs
+import fs from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { PITCH_CODE } from "../src/net/pitch-client.js";
@@ -85,7 +86,7 @@ function readState() {
       !g.modal &&
       !g.timedSwing &&
       !g.pendingHand &&
-      g.out?.dial?.timing;
+      (g.hand4 ? g.out?.dial?.timing : g.out?.aim?.plan);
   return {
     mode: s.mode,
     variant,
@@ -148,6 +149,22 @@ function readState() {
 
 async function stroke({ miss, short }) {
   const g = window.__kubb.game;
+  if (!g.hand4) {
+    const plan = g.out.aim.plan;
+    const start = performance.now() / 1000;
+    if (!g.throwButton(start, 0)) throw Error("Legacy throw unavailable");
+    const swing = g.timedSwing;
+    const back = (plan.powerLo + plan.powerHi) / 2;
+    const power = swing.t0 + back / swing.descent;
+    if (!g.throwButton(power, 0) || g.timedSwing !== swing)
+      throw Error("Legacy power unavailable");
+    const stop = miss
+      ? Math.max(2, plan.release - 0.2 * swing.sweep)
+      : plan.release;
+    if (!g.throwButton(swing.swingAt + (swing.back + stop) / swing.sweep, 0))
+      throw Error("Legacy release unavailable");
+    return;
+  }
   const t = g.out.dial.timing;
   const at = performance.now() / 1000;
   const back = short ? 31 : t.back;
@@ -171,7 +188,12 @@ async function stroke({ miss, short }) {
 // A browser context per seat, including an observer. A reconnect reloads the same
 // pitch in that tab, retaining the issued member/key and any blind commitment.
 export function baseballPeer(sharedSite) {
-  let site, api, ctx, page, fault;
+  let site,
+    api,
+    ctx,
+    page,
+    fault,
+    selected = null;
   async function leave() {
     await ctx?.close();
     ctx = page = fault = null;
@@ -201,11 +223,17 @@ export function baseballPeer(sharedSite) {
     variant = "baseball",
     game,
     bare = false,
+    legacy = null,
   }) {
     const u = loopback(apiUrl, "http:");
     const ws = loopback(pitchUrl, "ws:");
     if (u.pathname !== "/api" || u.host !== ws.host || ws.pathname !== "/")
       throw new Error("Expected the same local stand-in for API and pitch");
+    if (
+      legacy !== null &&
+      (variant !== "kubb" || !["3.2", "3.3"].includes(legacy))
+    )
+      throw Error("Expected an older Kubb engine");
     const host = op === "host";
     if (
       !["kubb", "baseball", "speed", "power"].includes(variant) ||
@@ -221,12 +249,21 @@ export function baseballPeer(sharedSite) {
     const match = /^tw_session=([^;\s]+)$/.exec(cookie);
     if (!match) throw new Error("Expected a local session cookie");
     await leave();
-    if (api !== u.origin && site && site !== sharedSite) await close();
+    if (legacy && sharedSite)
+      throw Error("Expected a private legacy test build");
+    if (
+      (api !== u.origin || selected !== legacy) &&
+      site &&
+      site !== sharedSite
+    )
+      await close();
+    const first = !site;
+    selected = legacy;
     api = u.origin;
     site ??=
       sharedSite ??
       (await serve({
-        stage4: true,
+        stage4: !legacy,
         togo: true,
         api,
         args: [
@@ -235,6 +272,28 @@ export function baseballPeer(sharedSite) {
         ],
       }));
     assertLocal(site.base, "site");
+    // Restrict this test's private build to one legacy engine before a
+    // page is loaded. Neither the tagged bundle nor dist/ changes.
+    if (first && legacy) {
+      if (!site.root.startsWith("build/test-dist-"))
+        throw Error("Expected a private test build");
+      const path = site.root + "/pitch/index.html";
+      const html = await fs.readFile(path, "utf8");
+      const block =
+        /(<script type="application\/json" id="kubb-config">)([^<]*)/;
+      if (!block.test(html)) throw Error("Missing test pitch configuration");
+      await fs.writeFile(
+        path,
+        html.replace(block, (_, start, source) => {
+          const cfg = JSON.parse(source);
+          const own = cfg.engines[legacy];
+          cfg.engines = { [legacy]: own };
+          cfg.engine = own.version;
+          cfg.luaUrl = own.luaUrl;
+          return start + JSON.stringify(cfg).replace(/</g, "\\u003c");
+        }),
+      );
+    }
     ctx = await site.browser.newContext({
       ...VIEWPORTS.laptop,
       locale,

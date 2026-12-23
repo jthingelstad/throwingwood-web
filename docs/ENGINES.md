@@ -11,6 +11,12 @@ and adding, retiring or dropping one of Kubb's engines does not touch it.
 
 ## Play the 4.0 client locally
 
+The shared pitch tests also connect a 4.1 player to a browser advertising only
+3.3 or 3.2. `tools/baseball-peer.mjs` accepts `legacy` only for Kubb on a private
+loopback build. It selects one tagged engine in the temporary pitch page and uses
+that engine's timed throw. This tests engine negotiation and reconnects with
+today's browser code. It does not simulate an old installed application.
+
 Use the pinned 4.1.0 engine in a development build.
 
     KUBB_STAGE_4=true KUBB_NODE_PITCH=1 KUBB_DEV_MODES=baseball npm run dev
