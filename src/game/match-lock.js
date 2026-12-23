@@ -31,3 +31,28 @@ export async function matchHeld(id, locks = globalThis.navigator?.locks) {
     return false;
   }
 }
+
+// Different games use different locks, but share one save slot per mode.
+// Take the slot as well, and recheck what the player was offered after an
+// async setup, resume dialog or network lookup. A later visit to the same
+// match might have advanced it and closed by now.
+export async function takeSlot(
+  name,
+  offered,
+  read,
+  locks = globalThis.navigator?.locks,
+) {
+  const release = await holdMatch("slot:" + name, locks);
+  if (!release) return null;
+  const current = read();
+  if (
+    current?.id !== offered?.id ||
+    current?.snap !== offered?.snap ||
+    current?.actions?.length !== offered?.actions?.length ||
+    current?.hashes?.at(-1) !== offered?.hashes?.at(-1)
+  ) {
+    release();
+    return null;
+  }
+  return release;
+}

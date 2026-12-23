@@ -151,7 +151,31 @@ export class LanePitch extends Pitch {
   // The race is over here with every action in, and nobody closed it: its end, once a head.
   endLanes() {
     const { lanes: L, room: r, game } = this;
-    if (!L || L.closed || game.need?.kind !== "over") return;
+    if (!L) return;
+    // The server's final hash may arrive before the last throw has
+    // drained. Compare once the engine and the local log have caught up.
+    if (L.finish != null) {
+      if (
+        this.mode !== "match" ||
+        this.refused ||
+        this.outOfStep ||
+        this.rebuilding ||
+        this.rebuildWait ||
+        this.queue.length ||
+        r.pending.length ||
+        game.engine.job
+      )
+        return;
+      const h = L.finish;
+      L.finish = null;
+      L.ended = true;
+      if (game.engine.hash().hash !== h) {
+        this.note("end differs");
+        this.remakeLanes("end");
+      }
+      return;
+    }
+    if (L.closed || game.need?.kind !== "over") return;
     if (r.match?.over || r.status !== "open" || r.stateOwed) return;
     if (!this.mayLane() || game.need.variant?.lane == null) return;
     if (r.pending.length || this.queue.length || L.endAt === r.at.seq) return;
@@ -205,11 +229,9 @@ export class LanePitch extends Pitch {
     const L = this.lanes;
     if (!L || n !== this.local.n || this.mode !== "match") return;
     this.laneLog();
-    if (h == null || L.ended || this.rebuilding || this.queue.length) return;
-    L.ended = true;
-    if (this.game.engine.hash().hash === h) return;
-    this.note("end differs");
-    this.remakeLanes("end");
+    if (h == null || L.ended) return;
+    L.finish = h;
+    this.endLanes();
   }
 
   onState(e) {
@@ -224,6 +246,8 @@ export class LanePitch extends Pitch {
     if (!same) return super.onState(e);
     // nothing here is undone: what this page lacks comes as `acts`, or with the log (onLog)
     this.note("state", match.seq, match.full ? "full" : "");
+    if (match.over && match.h != null && !this.lanes.ended)
+      this.lanes.finish = match.h;
     this.laneLog();
     this.onMembers();
   }
@@ -268,7 +292,7 @@ export class LanePitch extends Pitch {
     if (this.rebuilding) return this.rebuildDropped();
     if (this.rebuildWait) return;
     const mine = acts.filter((a) => a.n === this.local.n);
-    if (!mine.length) return;
+    if (!mine.length) return this.endLanes();
     this.actAt = Date.now();
     // closed here before these were in: the pitch does not take that close (Pitch client
     // dropWhole), and the race is made again without it

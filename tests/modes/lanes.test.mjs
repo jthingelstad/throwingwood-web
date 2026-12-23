@@ -621,3 +621,34 @@ test("lanes: an action's place in its lane, and one that went over the wire", ()
   assert.equal(sameAction({ t: 1 }, { t: 2 }), false);
   assert.equal(sameAction({ t: 1 }, { t: 1, u: 1 }), false);
 });
+
+test("a final hash that arrives before the last lane or bot frame is reconciled once", () => {
+  const p = Object.create(ModePitch.prototype);
+  const remade = [];
+  const engine = { job: true, hash: () => ({ hash: "local" }) };
+  Object.assign(p, {
+    mode: "match",
+    local: { n: 2 },
+    lanes: {},
+    room: {
+      at: { seq: 8 },
+      match: { n: 2, h: "settled", over: true },
+      pending: [],
+    },
+    queue: [{}],
+    game: { engine, need: { kind: "over" } },
+    note() {},
+    remakeLanes: (why) => remade.push(why),
+  });
+  p.onEnd({ n: 1, h: "previous" });
+  assert.equal(p.lanes.finish, undefined);
+  p.onEnd({ n: 2, h: "settled" });
+  assert.equal(p.lanes.finish, "settled");
+  p.queue = [];
+  p.endLanes();
+  assert.deepEqual(remade, []);
+  engine.job = false;
+  p.endLanes();
+  p.onEnd({ n: 2, h: "settled" });
+  assert.deepEqual(remade, ["end"]);
+});

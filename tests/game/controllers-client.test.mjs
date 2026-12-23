@@ -306,3 +306,53 @@ test("local pitch: visit a seat, add a bot and start play without a pointer", as
   await waitPhase(page, "aim", 10000);
   assert.deepEqual(page.errors, []);
 });
+
+test("4.1 controller, keyboard and mouse complete one guided hand without duplicate throws", async (t) => {
+  const candidate = await serve({ stage4: true });
+  t.after(() => candidate.close());
+  // open() waits for a ready match. The guide precedes that signal.
+  const ctx = await candidate.browser.newContext({
+    viewport: { width: 1160, height: 740 },
+  });
+  await ctx.addInitScript(fakeController);
+  await ctx.addInitScript(() => {
+    localStorage.setItem("kubb:controllerLag", "0");
+    localStorage.setItem("kubb:muted", "true");
+  });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on("pageerror", (err) => errors.push(err.message));
+  for (const [url, handler] of Object.entries(SOCIAL_OFF))
+    await p.route(url, handler);
+  await p.goto(candidate.base + "/practice/");
+  p.setDefaultTimeout(10000);
+  await p.waitForFunction(
+    () =>
+      window.__kubb?.game?.lesson === "guided" &&
+      window.__kubb.game.phase === "aim",
+  );
+  await press(p, 7);
+  const cue = (word) =>
+    p.waitForFunction(
+      (text) =>
+        document.querySelector("[data-test=hand-cue]")?.textContent === text,
+      word,
+    );
+  await cue("Press POWER to start the forward swing.");
+  await p.keyboard.press("Space");
+  await cue("Press RELEASE to let go.");
+  await p.mouse.click(580, 370);
+  await p.waitForFunction(
+    () => window.__kubb.game.play?.rec?.result?.down === 1,
+  );
+  await p.waitForFunction(
+    () =>
+      window.__kubb.game.lesson === "field" &&
+      window.__kubb.game.phase === "aim",
+  );
+  assert.equal(
+    await p.evaluate(() => window.__kubb.game.engine.version),
+    "4.1.0",
+  );
+  assert.deepEqual(errors, []);
+});

@@ -2444,11 +2444,14 @@ export class Game {
     this.raceRushJob = false;
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
-    const mine = v?.lanes?.[v?.lane];
     this.raceCountdown = v?.countdown ?? 3000;
-    this.raceGo = resumed
-      ? performance.now() - Math.max(0, mine?.clock ?? 0)
-      : performance.now() + (v?.countdown ?? 3000);
+    // A bot can have committed a later throw while the player aimed.
+    // Never resume a local race before the latest recorded action. A
+    // shared pitch continues to use its own server clock in raceNow.
+    const last = resumed
+      ? Math.max(-1, ...Object.values(v?.lanes ?? {}).map((l) => l.clock ?? -1))
+      : -1;
+    this.raceGo = performance.now() - (last >= 0 ? last : -this.raceCountdown);
   }
 
   raceNow() {

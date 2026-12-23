@@ -1,4 +1,8 @@
 {
+  "race.Left": {
+    "de": "Verlassen",
+    "sv": "Lämnade"
+  },
   " resigned": {
     "de": " hat aufgegeben",
     "sv": " gav upp"

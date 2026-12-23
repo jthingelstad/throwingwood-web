@@ -233,3 +233,15 @@ test("a page left open since the last action asks a day later when it may end th
   t.mock.timers.tick(2 * DAY);
   assert.equal(asked, 1);
 });
+
+test("an old race in a current mode reports a rules change after reconnect", () => {
+  const { p } = changedPitch({ was: 2, now: 2 });
+  p.meta.setup.game = "many";
+  p.meta.setup.variantOptions = { rules: 2 };
+  p.game.engine.call = () => ({
+    modes: [{ id: "one", rev: 2, games: [{ id: "many", rules: 3 }] }],
+  });
+  assert.equal(p.changedRules(), true);
+  p.meta.setup.variantOptions.rules = 3;
+  assert.equal(p.changedRules(), false);
+});
