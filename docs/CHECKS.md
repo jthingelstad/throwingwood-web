@@ -196,12 +196,11 @@ checked only by an engine that has its mode at its revision), after the pull req
 vendors it has merged:
 
 1. On a clean, current `main`: `npm ci`, then
-   `AWS_PROFILE=cloud-engineer npm run infra:plan -- site`: **Modify** `ReelsFunction` (the
-   code key alone). When the pitch pages code changed too, `PagesRevision` (replaced) and
-   `PagesEndpoint`, and with them `PagesAccess`, `Distribution` and the DNS records, which
-   only refer to those: they are listed and not changed while `infra/site.json` is as last
-   applied. A role, anything added or another replacement is a stop.
-2. `AWS_PROFILE=cloud-engineer npm run infra:apply -- site`
+   `AWS_PROFILE=cloud-engineer npm run infra:plan -- site --replay-only`.
+   Expect **Modify** `ReelsFunction` (the code key alone). This keeps the live
+   template and every other parameter, including the pitch pages package.
+   Both plan and apply refuse a different engine list or any other change.
+2. `AWS_PROFILE=cloud-engineer npm run infra:apply -- site --replay-only`
 3. Commit the rewritten `infra/deployment.json` in a pull request.
 
 The modes' engine is in no `REEL_ENGINES`, so the pitches stack is not applied for it. A

@@ -71,16 +71,20 @@ import fs from "node:fs/promises";
 import { bundleApi, bundleWebApi } from "./api-bundle.mjs";
 import { bundlePages } from "./pages-bundle.mjs";
 import { bundleReels, reelEngines as reelEnginesOf } from "./reels-bundle.mjs";
+import { replayUpdate, replayCodeOnly } from "./replay-update.mjs";
 import { syncSiteTemplate } from "./site-template.mjs";
 
 const [mode, ...named] = process.argv.slice(2);
+const replayOnly =
+  named.length === 2 && named[0] === "site" && named[1] === "--replay-only";
+if (replayOnly) named.pop();
 const STACKS = ["pitches", "site", "delivery"];
 if (
   !["plan", "apply"].includes(mode) ||
   named.some((name) => !STACKS.includes(name))
 )
   throw new Error(
-    "Usage: node tools/infra.mjs plan|apply [pitches] [site] [delivery]",
+    "Usage: node tools/infra.mjs plan|apply [pitches] [site] [delivery] or plan|apply site --replay-only",
   );
 const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
 // checked before anything is asked of AWS, so a plan refuses a bad value too
@@ -101,7 +105,7 @@ const tagsFor = (file) =>
     ...(config.stackTagOverrides?.[file] || {}),
   }).map(([Key, Value]) => ({ Key, Value }));
 
-if (await syncSiteTemplate())
+if (!replayOnly && (await syncSiteTemplate()))
   console.log(
     "Wrote the viewer request function and the CSP into infra/site.json",
   );
@@ -139,6 +143,9 @@ function turnstileMode(deployment) {
 
 async function converge(name, file, parameters = {}, capabilities = []) {
   const existing = await stack(name);
+  const scoped = replayOnly
+    ? replayUpdate(existing, parameters.ReelsCodeKey, parameters.ReelEngines)
+    : null;
   const type = existing ? "UPDATE" : "CREATE";
   // Sent minified: CloudFormation takes at most 51,200 bytes inline, and the
   // site template's indentation alone pushes it past that.
@@ -160,20 +167,22 @@ async function converge(name, file, parameters = {}, capabilities = []) {
       StackName: name,
       ChangeSetName,
       ChangeSetType: type,
-      TemplateBody,
-      // a value of KEEP keeps the stack's own (UsePreviousValue), where it has one
-      Parameters: Object.entries(parameters).flatMap(
-        ([ParameterKey, ParameterValue]) =>
-          ParameterValue !== KEEP
-            ? [{ ParameterKey, ParameterValue }]
-            : (existing?.Parameters ?? []).some(
-                  (p) => p.ParameterKey === ParameterKey,
-                )
-              ? [{ ParameterKey, UsePreviousValue: true }]
-              : [],
-      ),
+      ...(scoped ?? {
+        TemplateBody,
+        // a value of KEEP keeps the stack's own (UsePreviousValue), where it has one
+        Parameters: Object.entries(parameters).flatMap(
+          ([ParameterKey, ParameterValue]) =>
+            ParameterValue !== KEEP
+              ? [{ ParameterKey, ParameterValue }]
+              : (existing?.Parameters ?? []).some(
+                    (p) => p.ParameterKey === ParameterKey,
+                  )
+                ? [{ ParameterKey, UsePreviousValue: true }]
+                : [],
+        ),
+        Tags: tagsFor(file),
+      }),
       Capabilities: capabilities,
-      Tags: tagsFor(file),
     }),
   );
   try {
@@ -200,18 +209,21 @@ async function converge(name, file, parameters = {}, capabilities = []) {
       cause: error,
     });
   }
-  const { Changes } = await cfn.send(
+  const changeSet = await cfn.send(
     new DescribeChangeSetCommand({ StackName: name, ChangeSetName }),
   );
   console.log(`${name} (${type}):`);
-  for (const c of Changes)
+  for (const c of changeSet.Changes)
     console.log(
       `  ${c.ResourceChange.Action} ${c.ResourceChange.LogicalResourceId} ${c.ResourceChange.ResourceType}${c.ResourceChange.Replacement === "True" ? " (REPLACEMENT)" : ""}`,
     );
-  if (mode === "plan") {
+  const refused = replayOnly && !replayCodeOnly(changeSet);
+  if (mode === "plan" || refused) {
     await cfn.send(
       new DeleteChangeSetCommand({ StackName: name, ChangeSetName }),
     );
+    if (refused)
+      throw new Error("Refusing changes beyond the replay checker code");
     return existing;
   }
   await cfn.send(
@@ -376,7 +388,7 @@ if (selected.includes("site")) {
   // The pages function reads the pitches table, and the reel function comes with it:
   // none until it is there.
   const table = cutover ? pitches.tableName || "" : "";
-  if (table && site.CodeBucket) {
+  if (!replayOnly && table && site.CodeBucket) {
     const bundle = await bundlePages();
     pagesKey = bundle.key;
     console.log(`Pages bundle ${bundle.key} (${bundle.zip.length} bytes)`);
@@ -498,7 +510,11 @@ if (mode === "apply") {
   };
   await fs.writeFile(
     "infra/deployment.json",
-    JSON.stringify(next, null, 2) + "\n",
+    JSON.stringify(
+      replayOnly ? { ...config, reels: next.reels } : next,
+      null,
+      2,
+    ) + "\n",
   );
   console.log("Wrote infra/deployment.json");
   if (delivery.DeploymentRoleArn)
