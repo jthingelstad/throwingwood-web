@@ -168,21 +168,24 @@ export function accountRecovery({
         throw conflict();
       await lifecycle.revoke(id, identity);
       removals.push(...lifecycle.retire(id, identity));
-      if (isRelay(mail?.email))
-        removals.push({
-          put: {
-            pk: "email#" + hash("email", mail.email),
-            sk: "forwarding",
-            disabled: true,
-          },
-        });
+      removals.push(...(await lifecycle.pause(mail?.email)));
     }
     if (!(await store.atomic([...proofChecks(proof, action), ...removals])))
       throw conflict();
   }
 
+  // Whoever can link or use Apple can disconnect it, whichever stage of the
+  // rollout is open. The proof of an independent email is checked all the same.
+  const canDisconnect = (method) =>
+    method === "apple" &&
+    (flags.appleLink === true || flags.appleSignIn === true);
+
   return async function handle(req, path, msg) {
-    if (flags.accountRecovery !== true) throw unavailable();
+    if (
+      flags.accountRecovery !== true &&
+      !(path.startsWith("/account/disconnect") && canDisconnect(msg.method))
+    )
+      throw unavailable();
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
     if (path === "/account/disconnect/check") {
       try {

@@ -27,16 +27,49 @@ export function appleLifecycle({
   });
   const digest = (subject) =>
     hash("apple", JSON.stringify([APPLE_ISSUER, subject]));
-  async function held(email) {
-    if (!isRelay(email)) return false;
-    return (
-      (await store.get(relayKey(email).pk, "forwarding"))?.disabled === true
-    );
+  // A hold is ours (`by: "disconnect"`: we revoked the consent the relay came with) or
+  // Apple's (no `by`: the player turned forwarding off there). An Apple identity token
+  // says whose the relay is, never whether it forwards, so a fresh authorization
+  // undoes only ours. Apple's stays until its email-enabled notice.
+  const OURS = "disconnect";
+  async function hold(email) {
+    if (!isRelay(email)) return null;
+    const row = await store.get(relayKey(email).pk, "forwarding");
+    return row?.disabled === true ? row : null;
+  }
+  const held = async (email) => !!(await hold(email));
+  // whether a new Apple authorization would leave this relay without mail
+  async function heldByApple(email) {
+    const row = await hold(email);
+    return !!row && row.by !== OURS;
+  }
+  // Never takes over a hold already there: ours would let a later link lift Apple's.
+  async function pause(email) {
+    if (!isRelay(email)) return [];
+    const row = await store.get(relayKey(email).pk, "forwarding");
+    if (row?.disabled) return [];
+    return [
+      {
+        put: { ...relayKey(email), disabled: true, by: OURS },
+        ...(row ? { equals: { disabled: false } } : { absent: true }),
+      },
+    ];
+  }
+  async function resume(email) {
+    if ((await hold(email))?.by !== OURS) return [];
+    return [
+      {
+        ...relayKey(email),
+        equals: { disabled: true, by: OURS },
+        remove: true,
+      },
+    ];
   }
 
   // The notification barrier also covers an authorization that was awaiting
-  // the player's confirmation before a consent change or disconnect.
-  function grant(id, { identity, credential, issuedAt }) {
+  // the player's confirmation before a consent change or disconnect. The same
+  // barrier keeps an authorization older than a disconnect from lifting its hold.
+  async function grant(id, { identity, credential, issuedAt, email }) {
     if (!credential) return [];
     if (!Number.isSafeInteger(issuedAt)) throw expired();
     return [
@@ -48,6 +81,7 @@ export function appleLifecycle({
         set: { owner: id, authorized: issuedAt },
       },
       { put: { ...tokenKey(id), identity, credential } },
+      ...(await resume(email)),
     ];
   }
 
@@ -173,5 +207,5 @@ export function appleLifecycle({
     }
     throw unavailable();
   }
-  return { grant, revoke, retire, notify, held };
+  return { grant, revoke, retire, notify, held, heldByApple, pause };
 }

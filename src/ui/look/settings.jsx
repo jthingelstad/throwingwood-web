@@ -21,7 +21,7 @@ import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 //   -> { el, close(why) }
 import { useEffect, useState } from "preact/hooks";
 import { Recovery } from "./recovery.jsx";
-import { socialOn } from "../../net/social.js";
+import { canDisconnect, socialOn } from "../../net/social.js";
 import { faceImg } from "../art.js";
 import { onProfile } from "../../game/profile.js";
 import { THROWS, THROW_NOTE } from "../../game/throw-level.js";
@@ -165,7 +165,10 @@ export function Settings({ dev, model, release, onBack }) {
   };
   const choose = (p) => () => setPick(p);
   const a = model?.account ?? null;
-  const recovery = socialOn("accountRecovery") || socialOn("appleLink");
+  const recovery =
+    socialOn("accountRecovery") ||
+    socialOn("appleLink") ||
+    (a?.linked ?? []).some(canDisconnect);
   const methods = [
     (!a?.emailDisabled || a.recoveryEmail) && T.email,
     a?.linked?.includes("apple") && !a.appleInactive && T.apple,
