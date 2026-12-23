@@ -192,6 +192,7 @@ browserTest(
     });
     await page.click(".menu-btn");
     await page.click("[data-test=menu-resign]");
+    await page.click("[data-test=resign-yes]");
     const card = page.locator("[data-test=speed-end]");
     await card.locator("h2", { hasText: "You're out" }).waitFor();
     // asked for at once: it waits for the finished race to be sent, then goes

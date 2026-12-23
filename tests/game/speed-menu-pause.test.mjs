@@ -182,6 +182,25 @@ for (const game of ["kingrace", "many"])
     await ctx.close();
   });
 
+// RESIGN asks first, in the menu's place: the race stands still under the question too, and
+// goes on from there with KEEP PLAYING
+browserTest("the question before RESIGN holds the race", async () => {
+  const { ctx, page } = await racing(390, 844);
+  await page.locator(".menu-btn").tap();
+  await page.locator("[data-test=menu-resign]").waitFor();
+  await frames(page);
+  const held = await state(page);
+  await page.locator("[data-test=menu-resign]").tap();
+  await page.getByText("Resign this game?").waitFor();
+  await page.waitForTimeout(2500);
+  assert.deepEqual(await state(page), held, "nothing moved under the question");
+  await page.locator("[data-test=resign-no]").tap();
+  await page.waitForFunction((t) => window.__kubb.game.raceNow() > t, held.now);
+  const back = await state(page);
+  assert.ok(back.now - held.now < 1000, `on from ${held.now}: ${back.now}`);
+  await ctx.close();
+});
+
 // a player's first time ever: the lesson opens by itself, over a race that has begun
 for (const game of ["kingrace", "many"])
   browserTest(`the first How to throw holds the race (${game})`, async () => {
