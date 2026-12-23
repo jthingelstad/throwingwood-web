@@ -1,4 +1,4 @@
-import { sentence, wordTable } from "../game/translate.js";
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { localize } from "../game/messages.js";
 // A mode's pitch between games (docs/MODES.md "With a friend"): one card with who is on it
 // and the link to send. One a side, so there is no team to pick and no START: the first two
@@ -67,7 +67,8 @@ export class ModeLobby {
     this.el = h(
       "div.card.notice-card.mode-lobby",
       { "data-test": "mode-lobby" },
-      h("p.kicker", mod.name),
+      h("p.kicker", mod.name, mod.beta ? " · " + phrase("Beta") : ""),
+      mod.beta ? h("p", phrase("Moves and balance may change.")) : null,
       this.title,
       this.line,
       this.places,

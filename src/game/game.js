@@ -147,6 +147,7 @@ import {
   valueAt,
 } from "./plan-sliders.js";
 import { standSpan, groundAt } from "./stand-pad.js";
+import { learning } from "./hand-learning.js";
 import { prefs } from "./prefs.js";
 import { loadTargets, nearerTaps, widerBands } from "./hand-targets.js";
 import { drawThrowHand, handBox, handTune } from "../render/throw-hand.js";
@@ -1461,6 +1462,8 @@ export class Game {
     const t = saveThrow(prefs, v, this.hand4);
     if (t === this.throwLevel) return t;
     this.throwLevel = t;
+    if (this.hand4 && this.engine?.version?.startsWith("4.1."))
+      learning.levelChanged();
     for (const f of this.throwWatch) f(t);
     this.practiceThrowLevel();
     return t;
@@ -1646,6 +1649,7 @@ export class Game {
       if (this.mode === "match" && !this.mayAct()) this.phase = "wait";
     } else if (n.kind === "over") {
       this.phase = "over";
+      learning.finished(this);
     }
     this.cards?.tick?.(this);
     this.showCard();
@@ -2314,11 +2318,15 @@ export class Game {
   startPlayback(rec, local, out = null) {
     this.liftState = null;
     const pending = !rec;
+    const ordinal =
+      local && out?.action ? learning.released(this, out.action) : null;
+    if (!pending) learning.landed(ordinal, rec.result);
     rec ??= { timeline: {}, duration: Infinity };
     const tl = rec.timeline || {};
     const pid = rec.projectile && rec.projectile.id;
     this.play = {
       rec,
+      ordinal,
       pending,
       local,
       // the computer's throw (solo: played at the speed button's pace)
@@ -2355,6 +2363,7 @@ export class Game {
     const tl = rec.timeline || {};
     const pid = rec.projectile && rec.projectile.id;
     p.rec = rec;
+    learning.landed(p.ordinal, rec.result);
     p.pending = false;
     p.knocks = cuesOf(tl, pid, this.viewData?.scene);
     p.ki = 0;
@@ -3529,6 +3538,7 @@ export class Game {
     if (stroke) {
       if (timedLate(stroke, now - (stroke.lag ?? 0))) {
         if (this.lesson) this.fumbles++;
+        else learning.letDown(this);
         this.timedLast = {
           words: timedWords({ why: timedLateWhy(stroke) }),
           letDown: true,
@@ -5088,6 +5098,7 @@ export class Game {
     const r = powerTap(stroke, t, this.out?.dial);
     if (r.why) {
       if (this.lesson) this.fumbles++;
+      else learning.letDown(this);
       this.timedLast = {
         words: timedWords(r),
         letDown: true,
@@ -5119,6 +5130,7 @@ export class Game {
     };
     if (r.why) {
       if (this.lesson) this.fumbles++;
+      else learning.letDown(this);
       return;
     }
     if (this.hand4) {

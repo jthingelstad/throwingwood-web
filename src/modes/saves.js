@@ -20,6 +20,7 @@ export function keepModeGame(
   game,
   engine,
   {
+    owner = undefined,
     rev = null,
     brief = null,
     rivals = null,
@@ -36,6 +37,7 @@ export function keepModeGame(
   const save = {
     ...s,
     variant: id,
+    ...(owner === undefined ? {} : { owner }),
     rev,
     brief,
     rivals,

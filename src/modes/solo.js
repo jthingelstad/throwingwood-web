@@ -4,7 +4,7 @@
 // key (saves.js), and offers a game left unfinished back. A finished one is sent for the
 // signed-in account by Kubb's own path (src/net/solo-recording.js), so it is listed and paid
 // like one on a pitch. No badges and no share.
-import { sentence, wordRows, wordTable } from "../game/translate.js";
+import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
 import { matchTeams, lineupOf } from "../game/backyard.js";
 import { holdMatch, matchHeld } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
@@ -130,7 +130,7 @@ const beforeCard = (mod, { title, test, rows, foot }) =>
   h(
     "div.card.mode-games-card",
     { "data-test": test, role: "dialog", "aria-label": title },
-    h("p.kicker", mod.name),
+    h("p.kicker", mod.name, mod.beta ? " · " + phrase("Beta") : ""),
     h("h2.display", title),
     ...rows,
     h("div.mode-games-foot", foot),
@@ -157,6 +157,9 @@ export function setupCard(mod, options, { start, home, store }) {
     title: SOLO_WORDS.setup,
     test: "mode-setup",
     rows: [
+      mod.beta
+        ? h("p.mode-games-line", phrase("Moves and balance may change."))
+        : null,
       rows,
       button(mod.home?.go ?? SOLO_WORDS.start, start, "go big", {
         "data-test": "setup-go",
@@ -257,6 +260,8 @@ export async function startModeSolo({
   mod,
   you,
   resume = false,
+  allowNew = () => true,
+  account = () => undefined,
   engines = null,
   pick: named = null,
   send = () => null,
@@ -269,6 +274,7 @@ export async function startModeSolo({
   const rev = revOf(game.engine, mod.id);
   if (rev == null) throw new Error(`engine ${engine} has no mode ${mod.id}`);
   let level = modeLevel(mod);
+  let ownerId; // null for an offline or guest start, undefined for older games
   let release = null; // the lock on the game this tab plays (match-lock.js)
   // the mode's options, and what this page's games play with: what was picked on the card
   // before the first of them, or the resumed game's. A rematch keeps it.
@@ -283,6 +289,7 @@ export async function startModeSolo({
     if (!release) return;
     const need = game.engine.need();
     keepModeGame(mod.id, game, majorMinor(game.engine.version), {
+      owner: ownerId,
       rev: game.engine === newest ? rev : revOf(game.engine, mod.id),
       level,
       brief: mod.brief?.(need.variant, need) ?? null,
@@ -321,10 +328,17 @@ export async function startModeSolo({
     if (game.engine !== newest) game.useEngine(newest);
     if (offered.length && !which) which = await pick();
     const second = which && which !== offered[0]?.id;
-    if (options.length && !second && !picked) {
+    if ((options.length || mod.beta) && !second && !picked) {
       cards.close();
       await setUp();
     }
+    if (!(await allowNew()))
+      return cards.notice({
+        kicker: mod.name,
+        title: phrase("This mode is currently unavailable."),
+        actions: [[SOLO_WORDS.home, home, "go"]],
+        test: "mode-disabled",
+      });
     cards.close();
     level = modeLevel({
       id: gameLevelKey(mod, which, offered[0]?.id),
@@ -340,6 +354,7 @@ export async function startModeSolo({
           ...mod.gameOptions?.(which, { engine: game.engine, name, level }),
         }
       : picked;
+    ownerId = account();
     game.newMatch(
       soloMatch({
         mod,
@@ -406,6 +421,7 @@ export async function startModeSolo({
     cards.close();
     if (!(await own(save.id))) return elsewhere();
     try {
+      ownerId = save.owner;
       level = save.level ?? level;
       picked = save.options ?? {};
       if (owner !== game.engine) game.useEngine(owner);
@@ -439,7 +455,10 @@ export async function startModeSolo({
     if (!held) return null;
     release = null;
     finishModeGame(mod.id, id);
-    const kept = send({ id, release: () => held() });
+    const kept =
+      ownerId === undefined || (ownerId && account() === ownerId)
+        ? send({ id, release: () => held() })
+        : null;
     if (!kept) held();
     kept?.then((r) => sentModeGame(mod.id, id, r?.id));
     sent = { id, kept };

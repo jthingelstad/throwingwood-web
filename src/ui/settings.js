@@ -1,3 +1,4 @@
+import { learning } from "../game/hand-learning.js";
 import { phrase, wordRows, wordTable } from "../game/translate.js";
 import { language, LANGUAGES } from "../game/language.js";
 import { localize } from "../game/messages.js";
@@ -302,7 +303,9 @@ export function prefsDevice(store = prefs, names, hand4 = false) {
     },
     throwLevel: hand4 ? loadHand(store) : loadThrow(store),
     setThrowLevel(v) {
+      const previous = this.throwLevel;
       this.throwLevel = saveThrow(store, v, hand4);
+      if (hand4 && this.throwLevel !== previous) learning.levelChanged();
     },
     muted: !!store.get("muted", false),
     setMuted(on) {

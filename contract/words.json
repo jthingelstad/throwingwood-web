@@ -9799,6 +9799,16 @@
       "/settings"
     ],
     "actions": [
+      "hand_started",
+      "hand_lesson_done",
+      "hand_lesson_skip",
+      "hand_hit_1",
+      "hand_hit_3",
+      "hand_hit_6",
+      "hand_hit_12",
+      "hand_let_down",
+      "hand_level_changed",
+      "hand_game_finished",
       "match_started_solo",
       "match_started_online",
       "match_started_kid",

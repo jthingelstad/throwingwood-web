@@ -145,7 +145,8 @@ import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
 import { element } from "./ui/preact/bridge.js";
-import { loadMode, modesFor } from "./modes/index.js";
+import { loadMode } from "./modes/index.js";
+import { availability } from "./modes/availability.js";
 import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
 import { allOptions, withOptions } from "./modes/options.js";
@@ -180,6 +181,7 @@ import {
   playedName,
   profileKing,
   profileModes,
+  profileEnded,
   profileName,
   profileSignedIn,
   onSignedIn,
@@ -414,9 +416,11 @@ const modeEngines = {
     ? { [previewMinor]: { ...config.modePreview, live: true } }
     : {}),
 };
-// The modes an account is offered here: its own, of those this build plays.
+const access = availability({ stage4: config.stage4, base: apiUrl });
 const modesHere = (account) =>
-  modesFor(account).filter((id) => config.modeEngine?.modes?.includes(id));
+  access
+    .visible(account)
+    .filter((id) => config.modeEngine?.modes?.includes(id));
 const engines = makeRegistry({
   engines: variant ? modeEngines : config.engines,
   newest: variant ? modeMinor : config.engine,
@@ -990,8 +994,7 @@ async function bootHome() {
       },
     },
   });
-  // The game modes the account may play (docs/MODES.md): none for nearly everybody, and
-  // then nothing here is loaded or shown.
+  // Visiting a pitch by invitation is independent of the first-game Home menu.
   let modes = [];
   let modesKey = null; // whose they are
   let modesTries = 0; // asked again after a failure, this many times
@@ -1058,9 +1061,25 @@ async function bootHome() {
   }
   const modesRetryMs = [2000, 8000, 30000];
   addEventListener("online", () => loadModes());
+  if (config.stage4) addEventListener("offline", () => loadModes());
+  let checkingHistory = null;
   async function loadModes() {
+    await access.refresh();
     const whose = account?.id ?? null;
-    const ids = modesHere(account);
+    if (!access.returning() && whose && apiUrl() && checkingHistory !== whose) {
+      checkingHistory = whose;
+      accountApi({ base: apiUrl() })
+        .games()
+        .then(({ games }) => {
+          if (account?.id !== whose || !games?.length) return;
+          prefs.set("playedMatch", true);
+          loadModes();
+        })
+        .catch(() => {
+          if (checkingHistory === whose) checkingHistory = null;
+        });
+    }
+    const ids = access.returning() ? modesHere(account) : [];
     const key = `${whose}:${ids.join()}`;
     if (key === modesKey) return;
     modesKey = key;
@@ -1086,20 +1105,24 @@ async function bootHome() {
     modes = mods.some(Boolean)
       ? [
           KUBB_MODE,
-          ...mods.filter(Boolean).map((mod) => ({
-            id: mod.id,
-            name: mod.name,
-            get line() {
-              return mod.line;
-            },
-            get about() {
-              return mod.about;
-            },
-            art: mod.art,
-            home: mod.home,
-            how: !!mod.how,
-            mod,
-          })),
+          ...mods
+            .filter(Boolean)
+            .map(access.present)
+            .map((mod) => ({
+              beta: mod.beta,
+              id: mod.id,
+              name: mod.name,
+              get line() {
+                return mod.line;
+              },
+              get about() {
+                return mod.about;
+              },
+              art: mod.art,
+              home: mod.home,
+              how: !!mod.how,
+              mod,
+            })),
         ]
       : [];
     if (!modes.length && !had) return;
@@ -1228,6 +1251,7 @@ async function bootHome() {
   // Yours, Following and Played on ask to sign in
   socialReady().then(() => {
     accountsOn = socialOn("accounts") && !!apiUrl();
+    if (config.stage4) loadModes();
     if (!accountsOn) {
       pick?.setSignedIn(false);
       knowAccount();
@@ -1432,12 +1456,24 @@ const others = {
   },
 };
 
-// A game mode's page opens only for an account that has the mode: its module, once it may
-// (src/modes/door.js). Until then the card says why not, over the bare pitch.
+// Shared pitches require an account. A public solo game also works offline.
+// Keep a saved game resumable even when new starts have been turned off.
 async function modeDoor(cards) {
   await switches();
-  await loadProfileOnce();
+  await Promise.all([loadProfileOnce(), access.refresh()]);
+  const solo = params.get("solo") === "1" || lessonPage;
   const door = {
+    offline: () =>
+      config.stage4 &&
+      solo &&
+      (access.visible(null).includes(variant) || !!keptModeGame(variant)),
+    returning: () =>
+      config.stage4 &&
+      !solo &&
+      profileEnded().includes(variant) &&
+      params.get("make") !== "1",
+    disabled: () => config.stage4 && access.disabled(variant),
+    publicMode: () => config.stage4 && access.visible(null).includes(variant),
     account: () => ({ modes: profileModes() }),
     signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
     engine: !!config.modeEngine?.modes?.includes(variant),
@@ -1463,7 +1499,7 @@ async function modeDoor(cards) {
   loading.hidden = true;
   const mod = await openDoor(variant, door);
   loading.hidden = false;
-  return mod;
+  return access.present(mod);
 }
 
 // Your games shown again (bootHome sets it; elsewhere nothing to show)
@@ -1738,11 +1774,20 @@ async function boot() {
         throwEntry: throwEntry(game.throwLevel, takesThrow()),
       }),
       resume: params.get("resume") === "1",
+      account: config.stage4 ? profileId : undefined,
+      allowNew: async () => {
+        if (!config.stage4) return true;
+        await access.refresh();
+        return access.visible({ modes: profileModes() }).includes(mod.id);
+      },
       // a mode with more than one game: the one the link names, else a card asks
       pick: params.get("game"),
       // a finished game goes to the account that has the mode (src/net/solo-recording.js)
       send: ({ id, release }) =>
-        apiUrl() && profileSignedIn() && profileModes()?.includes(mod.id)
+        apiUrl() &&
+        profileSignedIn() &&
+        (profileModes()?.includes(mod.id) ||
+          (config.stage4 && profileEnded().includes(mod.id)))
           ? finishSolo({
               id,
               record: (opts) =>

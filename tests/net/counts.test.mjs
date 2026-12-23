@@ -67,7 +67,8 @@ test("only the lists' names are counted; anything else is dropped", () => {
 
 test("the names are short, lower case and fixed, as the apps' are", () => {
   for (const s of SCREENS) assert.match(s, /^\/[a-z/]+$/, s);
-  for (const a of ACTIONS) assert.match(a, /^[a-z_]+$/, a);
+  for (const a of ACTIONS)
+    assert.match(a, /^(?:[a-z_]+|hand_hit_(?:1|3|6|12))$/, a);
   assert.equal(new Set(ACTIONS).size, ACTIONS.length);
   assert.equal(sceneAction("mars"), "scene_mars");
   assert.equal(sceneAction("Mars"), null);
