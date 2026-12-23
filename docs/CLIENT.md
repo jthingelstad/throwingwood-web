@@ -1617,7 +1617,10 @@ works without one.
   to copy a usable sign-in address or verify one independent recovery address.
   Manage Apple or Manage Steam checks fresh proof of a remaining method before
   offering Disconnect. The player confirms on a second screen showing their
-  name and tag. The API checks the proof again. By default the list is read-only.
+  name and tag. The API checks the proof again. With only `appleLink` or `appleSignIn`
+  on, a player who has Apple linked still gets Manage Apple (`canDisconnect` in
+  `src/net/social.js`), also in a browser with `appleWeb` off. By default the list is
+  read-only.
 - **Create a player?** The web checks for an existing player first. After
   verification by code or mail link, an unknown address opens the same choice
   on both screens (`src/ui/new-player.jsx`). BACK returns to email entry or

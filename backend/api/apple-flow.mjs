@@ -24,7 +24,6 @@ export function appleFlow({
   hash,
   sessionOf,
   linkProof,
-  emailOf,
   json,
 }) {
   const secret = () => random(32).toString("base64url");
@@ -126,7 +125,7 @@ export function appleFlow({
       const canCreate =
         !proof &&
         flags.appleCreate === true &&
-        !!emailOf(verified.verifiedEmail);
+        (await apple.canCreate(verified));
       const sealed = await service.seal(verified, "apple-choice");
       if (
         flow.exp <= seconds() ||

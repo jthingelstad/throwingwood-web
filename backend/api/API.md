@@ -995,6 +995,7 @@ Apple JS popup with the exact HTTPS return URL on the play host at
    challenge. Only an explicitly chosen `account/apple/create` with
    `{ state, verifier }` can create the account. This requires an Apple-verified
    email and the creation switch. A claimed address requires email proof.
+   `canCreate` is also false for a relay whose forwarding Apple says is off.
    The answer includes the session and `{ account, made: true }`.
 4. A link gets `{ confirm: true, account }`. Confirm the player before calling
    `account/apple/link` with `{ state, verifier, account }`. Success is
@@ -1021,7 +1022,31 @@ Renewing consent for the same subject can reopen that sign-in. Permanent
 Apple deletion removes the link and retires its relay. The Throwing Wood
 player and independent ways back in survive both events.
 
+**A relay's hold** (`email#<digest>/forwarding`, `disabled: true`) stops sign-in
+mail to it. `account/start` still answers 202. There are two kinds:
+
+- **Ours**, `by: "disconnect"`. Disconnecting Apple revokes the consent that the
+  relay came with. The next verified Apple authorization of that relay (a link,
+  a sign-in or a creation) removes this hold in its own transaction. It must be
+  newer than the disconnect. The hold survives deleting the account, so a player
+  who disconnected, deleted and came back can create a new one.
+- **Apple's**, with no `by`, from `email-disabled` or a deleted Apple Account.
+  Only Apple's `email-enabled` lifts it. An
+  [identity token](https://developer.apple.com/documentation/signinwithapple/authenticating-users-with-sign-in-with-apple)
+  says whose address it is (`email`, `email_verified`, `is_private_email`) and has
+  no claim about forwarding. A valid one is therefore no evidence that mail gets
+  through, and lifting the hold on it would override the player's choice at Apple.
+  A disconnect leaves an Apple hold as it is, and an `email-disabled` that comes
+  after a disconnect makes the hold Apple's.
+
 ### Recovery and disconnect
+
+Disconnecting Apple is open whenever `appleLink`, `appleSignIn` or
+`accountRecovery` is on, so no stage of the rollout leaves a player linked with no
+way out. It never depends on `appleWeb`. Disconnecting Steam and the recovery
+address need `accountRecovery`. The proof below is the same at every stage. A
+player whose only address is a relay needs a recovery address first
+(`independent-email`), so open `appleCreate` only together with `accountRecovery`.
 
 With `accountRecovery` enabled, POST `{ account, email }` to
 `account/recovery/start` after fresh email or linked Apple proof. A separate
@@ -1183,23 +1208,29 @@ In the accounts table, like the day's caps (`limit#<what>#<hash>`, a counter an 
 a day, gone a little after its window). A limit reached is `429 slow-down`. A counter
 that cannot be written lets the request in.
 
-| Limit (`ACCOUNT_LIMITS`)                                   | Value        |
-| ---------------------------------------------------------- | ------------ |
-| sign-in mails to one address                               | 5 an hour    |
-| sign-in mails asked for from one network                   | 20 an hour   |
-| sign-in mails, every address together                      | 2000 a day   |
-| links and codes tried from one network (`link`, `verify`)  | 60 an hour   |
-| city searches from one network                             | 120 an hour  |
-| card and newsletter changes to one account                 | 60 an hour   |
-| typed names new to one account's card ("Typed names")      | 5 a day      |
-| typed names one account has Claude Haiku judge             | 20 a day     |
-| card tokens made for one account                           | 120 an hour  |
-| TV codes asked for from one network (`account/tv`)         | 10 an hour   |
-| TV codes one account confirms or tries                     | 10 an hour   |
-| TV polls from one network                                  | 1500 an hour |
-| score sheets one account asks for (`account/sheet`)        | 120 an hour  |
-| gift news one account reads or marks seen (`account/news`) | 120 an hour  |
-| wrong codes a login takes                                  | 5            |
+| Limit (`ACCOUNT_LIMITS`)                                                                             | Value        |
+| ---------------------------------------------------------------------------------------------------- | ------------ |
+| sign-in mails to one address                                                                         | 5 an hour    |
+| sign-in mails asked for from one network                                                             | 20 an hour   |
+| sign-in mails, every address together                                                                | 2000 a day   |
+| links and codes tried from one network (`link`, `verify`, and Apple's `verify`, `create` and `link`) | 60 an hour   |
+| Apple challenges asked for from one network                                                          | 600 an hour  |
+| Apple challenges cancelled from one network                                                          | 600 an hour  |
+| city searches from one network                                                                       | 120 an hour  |
+| card and newsletter changes to one account                                                           | 60 an hour   |
+| typed names new to one account's card ("Typed names")                                                | 5 a day      |
+| typed names one account has Claude Haiku judge                                                       | 20 a day     |
+| card tokens made for one account                                                                     | 120 an hour  |
+| TV codes asked for from one network (`account/tv`)                                                   | 10 an hour   |
+| TV codes one account confirms or tries                                                               | 10 an hour   |
+| TV polls from one network                                                                            | 1500 an hour |
+| score sheets one account asks for (`account/sheet`)                                                  | 120 an hour  |
+| gift news one account reads or marks seen (`account/news`)                                           | 120 an hour  |
+| wrong codes a login takes                                                                            | 5            |
+
+The apps ask for an Apple challenge whenever the sign-in card opens, so a challenge and
+its cancel have limits of their own: one venue's network cannot use up the tries that
+email codes need by opening the card.
 
 A network is the device's IPv4 address's /24 or IPv6 address's /64, kept only as a hash.
 The device's address is CloudFront's `CloudFront-Viewer-Address` when the origin request
