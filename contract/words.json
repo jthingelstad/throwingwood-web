@@ -8335,8 +8335,8 @@
       "de": "Heute noch {0} Spiele mit Chips"
     },
     "{0} {1} off for this game: not every player has the newest Throwing Wood.": {
-      "sv": "{0} {1} avstängt i det här spelet. Alla har inte senaste versionen av Throwing Wood.",
-      "de": "{0} {1} ist in diesem Spiel aus. Nicht alle haben die neueste Version von Throwing Wood."
+      "sv": "{0} {1} inte med i det här spelet. Alla har inte senaste versionen av Throwing Wood.",
+      "de": "{0} {1} in diesem Spiel deaktiviert. Nicht alle haben die neueste Version von Throwing Wood."
     },
     "· CONNECTING": {
       "sv": "· ANSLUTER",
