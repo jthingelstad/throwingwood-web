@@ -1,0 +1,711 @@
+{
+  "schema": 1,
+  "engine": "4.0.18",
+  "practice": {
+    "mode": "practice",
+    "throw": "easy",
+    "scene": "day",
+    "lesson": "field",
+    "seed": 7
+  },
+  "reset": {
+    "x": 1,
+    "y": 4.25,
+    "toppled": false
+  },
+  "strokes": [
+    {
+      "id": "guided",
+      "level": "easy",
+      "guided": true,
+      "deadDeg": 30,
+      "timing": {
+        "back": 104.02593552449795,
+        "descent": 54,
+        "powerHi": 111.02593552449795,
+        "powerLo": 97.02593552449795,
+        "releaseHi": 54,
+        "releaseLo": 26,
+        "stop": 40,
+        "sweep": 240
+      },
+      "pressesMs": [
+        1000,
+        3500,
+        4700
+      ],
+      "lagMs": 0,
+      "cues": [
+        "timedHand.set",
+        "timedHand.letGo"
+      ],
+      "hand": {
+        "back": 104.02593552449795,
+        "stop": 40
+      },
+      "event": "release",
+      "action": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "input": "touch",
+        "launch": {
+          "legal": true,
+          "loft": 15.333333333333334,
+          "speed": 7.479797360957964,
+          "swivel": 0,
+          "tilt": 0,
+          "tip": 0.6981317007977318,
+          "tumble": 6.951104841013533
+        },
+        "plan": {
+          "release": 40,
+          "tilt": 0
+        },
+        "scripted": false,
+        "seq": 0,
+        "stance": {
+          "set": false,
+          "x": 1,
+          "y": 0
+        },
+        "swing": {
+          "back": 104.0263671875,
+          "cant": 0,
+          "stop": 40
+        },
+        "target": {
+          "on": "b4",
+          "set": false,
+          "x": 1,
+          "y": 4.25
+        },
+        "type": "throw",
+        "verdicts": {
+          "powerV": 0,
+          "releaseV": 0,
+          "sideV": 0,
+          "steady": true
+        }
+      },
+      "down": 1
+    },
+    {
+      "id": "early",
+      "level": "easy",
+      "guided": false,
+      "deadDeg": 30,
+      "timing": {
+        "back": 104.02593552449795,
+        "descent": 54,
+        "powerHi": 111.02593552449795,
+        "powerLo": 97.02593552449795,
+        "releaseHi": 54,
+        "releaseLo": 26,
+        "stop": 40,
+        "sweep": 240
+      },
+      "pressesMs": [
+        9000,
+        10948,
+        11028
+      ],
+      "lagMs": 24,
+      "cues": [
+        "timedHand.white",
+        "timedHand.gold",
+        "timedHand.soon"
+      ],
+      "hand": null,
+      "event": "letdown",
+      "action": null,
+      "rearmMs": 500
+    },
+    {
+      "id": "repeat",
+      "level": "easy",
+      "guided": false,
+      "deadDeg": 30,
+      "timing": {
+        "back": 104.02593552449795,
+        "descent": 54,
+        "powerHi": 111.02593552449795,
+        "powerLo": 97.02593552449795,
+        "releaseHi": 54,
+        "releaseLo": 26,
+        "stop": 40,
+        "sweep": 240
+      },
+      "pressesMs": [
+        12000,
+        13948,
+        14548
+      ],
+      "lagMs": 24,
+      "cues": [
+        "timedHand.white",
+        "timedHand.gold"
+      ],
+      "hand": {
+        "back": 103.89600000000007,
+        "stop": 40.10399999999984
+      },
+      "event": "release",
+      "action": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "input": "touch",
+        "launch": {
+          "legal": true,
+          "loft": 15.333333333333334,
+          "speed": 7.47875936473012,
+          "swivel": -0.00006104513162451395,
+          "tilt": 0,
+          "tip": 0.6981317007977318,
+          "tumble": 6.949951511871484
+        },
+        "plan": {
+          "release": 40,
+          "tilt": 0
+        },
+        "scripted": false,
+        "seq": 0,
+        "stance": {
+          "set": false,
+          "x": 1,
+          "y": 0
+        },
+        "swing": {
+          "back": 103.92578125,
+          "cant": 0,
+          "stop": 40.099609375
+        },
+        "target": {
+          "on": "b4",
+          "set": false,
+          "x": 1,
+          "y": 4.25
+        },
+        "type": "throw",
+        "verdicts": {
+          "powerV": 0,
+          "releaseV": 0,
+          "sideV": 0,
+          "steady": true
+        }
+      },
+      "down": 1
+    },
+    {
+      "id": "opening",
+      "level": "easy",
+      "guided": false,
+      "deadDeg": 30,
+      "timing": {
+        "back": 80.13271968412279,
+        "descent": 54,
+        "powerHi": 87.13271968412279,
+        "powerLo": 73.13271968412279,
+        "releaseHi": 76.25,
+        "releaseLo": 43.75,
+        "stop": 60,
+        "sweep": 240
+      },
+      "pressesMs": [
+        20000,
+        21505,
+        22089
+      ],
+      "lagMs": 20,
+      "cues": [
+        "timedHand.white",
+        "timedHand.gold"
+      ],
+      "hand": {
+        "back": 80.18999999999997,
+        "stop": 59.96999999999994
+      },
+      "event": "release",
+      "action": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "input": "touch",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 5.018909528242273,
+          "swivel": 0.00002507707258729825,
+          "tilt": 0,
+          "tip": 1.0471975511965976,
+          "tumble": 0.9227901727972938
+        },
+        "plan": {
+          "release": 60,
+          "tilt": 0
+        },
+        "round": 1,
+        "scripted": false,
+        "side": "A",
+        "stance": {
+          "set": false,
+          "x": 0,
+          "y": 0
+        },
+        "swing": {
+          "back": 80.185546875,
+          "cant": 0,
+          "stop": 59.9697265625
+        },
+        "target": {
+          "set": true,
+          "x": 0,
+          "y": 2.6
+        },
+        "type": "togo",
+        "verdicts": {
+          "powerV": 0,
+          "releaseV": 0,
+          "sideV": 0,
+          "steady": true
+        }
+      }
+    }
+  ],
+  "setup": {
+    "mode": "match",
+    "variant": "baseball",
+    "seed": 7,
+    "first": "B",
+    "cpu": "B",
+    "computer": "beginner",
+    "start": {
+      "year": 2026,
+      "month": 12,
+      "day": 23,
+      "hour": 8,
+      "min": 0
+    },
+    "teams": {
+      "A": {
+        "name": "Brave Birch",
+        "players": [
+          {
+            "name": "Brave Birch",
+            "throw": "easy"
+          }
+        ]
+      },
+      "B": {
+        "name": "Beginner Bot",
+        "players": [
+          {
+            "name": "Beginner Bot",
+            "level": "beginner"
+          }
+        ]
+      }
+    }
+  },
+  "start": "{\"engine\":{\"match\":\"4.0\",\"name\":\"kubb-engine\"},\"mem\":{\"drill\":false,\"markerOnId\":\"b3\",\"markerSet\":false,\"markerX\":0.0,\"markerY\":8.0,\"playerX\":0.0,\"playerY\":0.0,\"stanceSet\":false},\"opts\":{\"computer\":\"beginner\",\"cpu\":[\"B\"],\"first\":\"B\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"scene\":\"ballpark\",\"seed\":7,\"set\":\"classic\",\"start\":{\"day\":23,\"hour\":8,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Brave Birch\",\"players\":[{\"name\":\"Brave Birch\",\"throw\":\"easy\"}]},\"B\":{\"name\":\"Beginner Bot\",\"players\":[{\"level\":\"beginner\",\"name\":\"Beginner Bot\"}]}},\"togo\":true,\"variant\":\"baseball\",\"variantRev\":3,\"wind\":\"off\"},\"save\":{\"currentIndex\":1,\"debris\":{\"exact\":[],\"list\":[]},\"game\":{\"attacker\":\"B\",\"batonIndex\":0,\"batonsLeft\":6,\"batonsTotal\":6,\"defender\":\"A\",\"first\":\"B\",\"firstQueue\":[],\"firstThrows\":0,\"hand\":{\"A\":[],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"six\",\"phase\":\"batons\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Brave Birch\",\"players\":[{\"id\":\"brave_birch\",\"name\":\"Brave Birch\"}]},\"B\":{\"name\":\"Beginner Bot\",\"players\":[{\"id\":\"beginner_bot\",\"name\":\"Beginner Bot\"}]}},\"tossSeq\":0,\"turn\":1,\"variant\":{\"away\":\"B\",\"box\":{\"A\":{\"batons\":0,\"early\":0,\"hits\":0,\"kings\":0,\"left\":0,\"runs\":0,\"strikeouts\":0},\"B\":{\"batons\":0,\"early\":0,\"hits\":0,\"kings\":0,\"left\":0,\"runs\":0,\"strikeouts\":0}},\"events\":[],\"half\":\"top\",\"halfBatons\":0,\"halfRuns\":0,\"id\":\"baseball\",\"inning\":1,\"innings\":{\"A\":[],\"B\":[]},\"phase\":\"play\",\"rev\":3,\"strikes\":0}},\"lineup\":{\"A\":[{\"id\":\"brave_birch\",\"throw\":\"easy\"}],\"B\":[{\"id\":\"beginner_bot\",\"level\":\"beginner\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"brave_birch\"],\"start\":1},\"B\":{\"ids\":[\"beginner_bot\"],\"start\":1}},\"start\":{\"day\":23,\"hour\":8,\"min\":0,\"month\":12,\"year\":2026},\"tossed\":0,\"turn\":1,\"v\":2},\"throws\":0,\"togo\":{\"round\":1},\"v\":1}",
+  "h0": "2db0c610",
+  "log": [
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "input": "touch",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 5.018909528242273,
+          "swivel": 0.00002507707258729825,
+          "tilt": 0,
+          "tip": 1.0471975511965976,
+          "tumble": 0.9227901727972938
+        },
+        "plan": {
+          "release": 60,
+          "tilt": 0
+        },
+        "round": 1,
+        "scripted": false,
+        "side": "A",
+        "stance": {
+          "set": false,
+          "x": 0,
+          "y": 0
+        },
+        "swing": {
+          "back": 80.185546875,
+          "cant": 0,
+          "stop": 59.9697265625
+        },
+        "target": {
+          "set": true,
+          "x": 0,
+          "y": 2.6
+        },
+        "type": "togo",
+        "verdicts": {
+          "powerV": 0,
+          "releaseV": 0,
+          "sideV": 0,
+          "steady": true
+        }
+      },
+      "h": "975eb934"
+    },
+    {
+      "a": {
+        "type": "variant",
+        "act": "choose",
+        "bat": "last"
+      },
+      "h": "11367f31"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 10.025702436312088,
+          "swivel": 0.0007152053978013521,
+          "tilt": 9,
+          "tip": 1.0471975511965976,
+          "tumble": 7.697274861703815
+        },
+        "scripted": true,
+        "seq": 0,
+        "stance": {
+          "set": false,
+          "x": 2,
+          "y": 0
+        },
+        "swing": {
+          "back": 126.64453125,
+          "stop": 59.1826171875
+        },
+        "target": {
+          "on": "a1",
+          "set": false,
+          "x": 2,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "eb327eed"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 9.758536369021884,
+          "swivel": 0.0006921342559367922,
+          "tilt": 13,
+          "tip": 1.0471975511965976,
+          "tumble": 7.40042367582581
+        },
+        "scripted": true,
+        "seq": 1,
+        "stance": {
+          "set": false,
+          "x": 1,
+          "y": 0
+        },
+        "swing": {
+          "back": 124.11328125,
+          "stop": 59.208984375
+        },
+        "target": {
+          "on": "a2",
+          "set": false,
+          "x": 1,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "f75ec8f5"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22.014057559625435,
+          "speed": 10.09620000160245,
+          "swivel": 0.04180480492881657,
+          "tilt": -2,
+          "tip": 1.0479336032973756,
+          "tumble": 7.76734713783739
+        },
+        "scripted": true,
+        "seq": 2,
+        "stance": {
+          "set": false,
+          "x": -0.2999999999999998,
+          "y": 0
+        },
+        "swing": {
+          "back": 129.6416015625,
+          "stop": 55.111328125
+        },
+        "target": {
+          "on": "a3",
+          "set": false,
+          "x": 0,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "a71439b4"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 10.051518632788163,
+          "swivel": 0.052111601994361434,
+          "tilt": 1,
+          "tip": 1.0471975511965976,
+          "tumble": 7.72595952445501
+        },
+        "scripted": true,
+        "seq": 3,
+        "stance": {
+          "set": false,
+          "x": -1,
+          "y": 0
+        },
+        "swing": {
+          "back": 126.888671875,
+          "stop": 44.0595703125
+        },
+        "target": {
+          "on": "a4",
+          "set": false,
+          "x": -1,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "2afc0b6f"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 10.219197694143798,
+          "swivel": 0.002128526458689567,
+          "tilt": -10,
+          "tip": 1.0471975511965976,
+          "tumble": 7.912269592627937
+        },
+        "scripted": true,
+        "seq": 4,
+        "stance": {
+          "set": false,
+          "x": -1,
+          "y": 0
+        },
+        "swing": {
+          "back": 132.072265625,
+          "stop": 57.5673828125
+        },
+        "target": {
+          "on": "a4",
+          "set": false,
+          "x": -1,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "b0afdd8a"
+    },
+    {
+      "a": {
+        "at": {
+          "day": 23,
+          "hour": 8,
+          "min": 0,
+          "month": 12,
+          "year": 2026
+        },
+        "how": "baton",
+        "launch": {
+          "legal": true,
+          "loft": 22,
+          "speed": 10.086708080509602,
+          "swivel": -0.002651472340952921,
+          "tilt": -8,
+          "tip": 1.0471975511965976,
+          "tumble": 7.765058910812164
+        },
+        "scripted": true,
+        "seq": 5,
+        "stance": {
+          "set": false,
+          "x": -2,
+          "y": 0
+        },
+        "swing": {
+          "back": 128.939453125,
+          "stop": 63.0302734375
+        },
+        "target": {
+          "on": "a5",
+          "set": false,
+          "x": -2,
+          "y": 8
+        },
+        "type": "throw"
+      },
+      "h": "09ba42ec"
+    },
+    {
+      "a": {
+        "type": "resign"
+      },
+      "h": "c12a1102"
+    }
+  ],
+  "save": {
+    "after": 3,
+    "bytes": 5854,
+    "hash": "eb327eed",
+    "snap": "{\"engine\":{\"match\":\"4.0\",\"name\":\"kubb-engine\"},\"finish\":{\"day\":23,\"hour\":8,\"min\":0,\"month\":12,\"year\":2026},\"lastThrower\":\"beginner_bot\",\"mem\":{\"drill\":false,\"lastBack\":126.64453125,\"lastStop\":59.1826171875,\"markerOnId\":\"a1\",\"markerSet\":false,\"markerX\":2.0,\"markerY\":8.0,\"playerX\":2.0,\"playerY\":0.0,\"stanceKind\":\"baton\",\"stanceSet\":false,\"stanceSide\":\"B\"},\"opts\":{\"computer\":\"beginner\",\"cpu\":[\"B\"],\"first\":\"B\",\"opening\":\"2-4-6\",\"raising\":\"hand\",\"scene\":\"ballpark\",\"seed\":7,\"set\":\"classic\",\"start\":{\"day\":23,\"hour\":8,\"min\":0,\"month\":12,\"year\":2026},\"surface\":\"grass\",\"teams\":{\"A\":{\"name\":\"Brave Birch\",\"players\":[{\"name\":\"Brave Birch\",\"throw\":\"easy\"}]},\"B\":{\"name\":\"Beginner Bot\",\"players\":[{\"level\":\"beginner\",\"name\":\"Beginner Bot\"}]}},\"togo\":true,\"variant\":\"baseball\",\"variantRev\":3,\"wind\":\"off\"},\"save\":{\"currentIndex\":1,\"debris\":{\"exact\":{\"a2\":{\"ex\":-1,\"ey\":0,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":-1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":0,\"z\":0.075},\"a3\":{\"ex\":0,\"ey\":0,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":-0.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":0,\"z\":0.075},\"a4\":{\"ex\":1,\"ey\":0,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":1.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":0,\"z\":0.075},\"a5\":{\"ex\":2,\"ey\":0,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":2.0,\"y\":0.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":0,\"z\":0.075},\"b1\":{\"ex\":-2,\"ey\":8,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":-2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-2,\"y\":8,\"z\":0.075},\"b2\":{\"ex\":-1,\"ey\":8,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":-1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":-1,\"y\":8,\"z\":0.075},\"b3\":{\"ex\":0,\"ey\":8,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":-0.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":0,\"y\":8,\"z\":0.075},\"b4\":{\"ex\":1,\"ey\":8,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":1.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":1,\"y\":8,\"z\":0.075},\"b5\":{\"ex\":2,\"ey\":8,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"seatAnchor\":{\"x\":2.0,\"y\":8.0,\"z\":0.0},\"standing\":true,\"x\":2,\"y\":8,\"z\":0.075},\"king\":{\"ex\":0,\"ey\":4,\"qw\":-1.0,\"qx\":-0.0,\"qy\":0.0,\"qz\":6.123233995736766e-17,\"standing\":true,\"x\":0,\"y\":4,\"z\":0.15}},\"kind\":\"baton\",\"list\":[{\"id\":\"a1\",\"kind\":\"kubb\",\"qw\":-0.7034214648472155,\"qx\":-0.7034167049618165,\"qy\":-0.07212741761461701,\"qz\":-0.07211669433012888,\"x\":-1.976348750376908,\"y\":-0.7435541605580624,\"z\":0.034998322062095924},{\"id\":\"baton1\",\"kind\":\"baton\",\"qw\":0.18169060467794776,\"qx\":0.17966237719137065,\"qy\":0.6838980511109914,\"qz\":-0.6833691609081397,\"x\":-2.0163186371305386,\"y\":0.17648450833213936,\"z\":0.021998335130281356}],\"turn\":1},\"game\":{\"attacker\":\"B\",\"batonIndex\":1,\"batonsLeft\":5,\"batonsTotal\":6,\"defender\":\"A\",\"first\":\"B\",\"firstBy\":\"throw to go: Team A 0.93 m, Team B 1.33 m\",\"firstQueue\":[],\"firstThrows\":0,\"hand\":{\"A\":[\"a1\"],\"B\":[]},\"ids\":[\"a1\",\"a2\",\"a3\",\"a4\",\"a5\",\"b1\",\"b2\",\"b3\",\"b4\",\"b5\"],\"king\":{\"id\":\"king\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":4}},\"kubbs\":{\"a1\":{\"established\":false,\"half\":\"A\",\"id\":\"a1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":0},\"thrown\":0,\"where\":\"hand\"},\"a2\":{\"established\":false,\"half\":\"A\",\"id\":\"a2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a3\":{\"established\":false,\"half\":\"A\",\"id\":\"a3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a4\":{\"established\":false,\"half\":\"A\",\"id\":\"a4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"a5\":{\"established\":false,\"half\":\"A\",\"id\":\"a5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":0},\"thrown\":0,\"where\":\"pitch\"},\"b1\":{\"established\":false,\"half\":\"B\",\"id\":\"b1\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b2\":{\"established\":false,\"half\":\"B\",\"id\":\"b2\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":-1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b3\":{\"established\":false,\"half\":\"B\",\"id\":\"b3\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":0,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b4\":{\"established\":false,\"half\":\"B\",\"id\":\"b4\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":1,\"y\":8},\"thrown\":0,\"where\":\"pitch\"},\"b5\":{\"established\":false,\"half\":\"B\",\"id\":\"b5\",\"kind\":\"base\",\"pose\":{\"angle\":0,\"standing\":true,\"x\":2,\"y\":8},\"thrown\":0,\"where\":\"pitch\"}},\"opening\":\"six\",\"phase\":\"batons\",\"punishQueue\":[],\"raisePolicy\":\"apart\",\"rethrowQueue\":[],\"roundThrows\":0,\"sheet\":{\"turns\":[{\"batons\":[{\"at\":[{\"x\":-2,\"y\":0}],\"player\":\"beginner_bot\",\"token\":\"B\"}],\"inkast\":[],\"inkastOrder\":[],\"n\":1,\"notes\":[],\"side\":\"B\"}]},\"surface\":\"Grass\",\"teams\":{\"A\":{\"name\":\"Brave Birch\",\"players\":[{\"id\":\"brave_birch\",\"name\":\"Brave Birch\"}]},\"B\":{\"name\":\"Beginner Bot\",\"players\":[{\"id\":\"beginner_bot\",\"name\":\"Beginner Bot\"}]}},\"tossSeq\":0,\"turn\":1,\"variant\":{\"away\":\"B\",\"box\":{\"A\":{\"batons\":0,\"early\":0,\"hits\":0,\"kings\":0,\"left\":0,\"runs\":0,\"strikeouts\":0},\"B\":{\"batons\":1,\"early\":0,\"hits\":1,\"kings\":0,\"left\":0,\"runs\":1,\"strikeouts\":0}},\"events\":[{\"count\":1,\"kind\":\"run\",\"kubbs\":[\"a1\"],\"side\":\"B\"}],\"half\":\"top\",\"halfBatons\":1,\"halfRuns\":1,\"id\":\"baseball\",\"inning\":1,\"innings\":{\"A\":[],\"B\":[]},\"phase\":\"play\",\"rev\":3,\"strikes\":0}},\"lineup\":{\"A\":[{\"id\":\"brave_birch\",\"throw\":\"easy\"}],\"B\":[{\"id\":\"beginner_bot\",\"level\":\"beginner\"}]},\"mode\":\"Vs Computer\",\"opts\":[],\"order\":{\"A\":{\"ids\":[\"brave_birch\"],\"start\":1},\"B\":{\"ids\":[\"beginner_bot\"],\"start\":1},\"batons\":6,\"deal\":[\"beginner_bot\",\"beginner_bot\",\"beginner_bot\",\"beginner_bot\",\"beginner_bot\",\"beginner_bot\"],\"inkaster\":\"beginner_bot\",\"side\":\"B\",\"turn\":1},\"start\":{\"day\":23,\"hour\":8,\"min\":0,\"month\":12,\"year\":2026},\"text\":\"1 run\",\"tossed\":0,\"turn\":1,\"v\":2},\"side\":\"B\",\"throws\":1,\"v\":1}"
+  },
+  "facts": {
+    "how": "resigned",
+    "ok": true,
+    "rev": 3,
+    "scene": "ballpark",
+    "seats": {
+      "A": {
+        "against": 5,
+        "away": false,
+        "base": 0,
+        "batons": 0,
+        "behind": 5,
+        "biggestInning": 0,
+        "earlyKings": 0,
+        "field": 0,
+        "hits": 0,
+        "how": "resigned",
+        "innings": 1,
+        "kings": 0,
+        "left": 0,
+        "length": 6,
+        "mostBase": 0,
+        "mostField": 0,
+        "onKings": false,
+        "resigned": true,
+        "result": "lost",
+        "runs": 0,
+        "scoreless": 1,
+        "shutout": false,
+        "side": "A",
+        "strikeouts": 0,
+        "throwoff": false,
+        "throwoffRounds": 0,
+        "vsBot": "beginner",
+        "walkoff": false
+      },
+      "B": {
+        "against": 0,
+        "away": true,
+        "base": 5,
+        "batons": 6,
+        "behind": 0,
+        "biggestInning": 5,
+        "earlyKings": 0,
+        "field": 0,
+        "hits": 5,
+        "how": "resigned",
+        "innings": 1,
+        "kings": 0,
+        "left": 0,
+        "length": 6,
+        "mostBase": 1,
+        "mostField": 0,
+        "onKings": false,
+        "resigned": false,
+        "result": "won",
+        "runs": 5,
+        "scoreless": 0,
+        "shutout": false,
+        "side": "B",
+        "strikeouts": 0,
+        "throwoff": false,
+        "throwoffRounds": 0,
+        "walkoff": false
+      }
+    },
+    "variant": "baseball",
+    "winner": "B"
+  }
+}
