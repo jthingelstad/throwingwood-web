@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.68",
+    "date": "2026-12-22",
+    "engine": "3.3.4",
+    "notes": [
+      "In the Snow and Minnesota scenes the throwing control now has a dark edge, so its line and marks are easy to see on the snow."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.67",
     "date": "2026-12-22",
     "engine": "3.3.4",

@@ -8,6 +8,7 @@ import {
   drawThrowGhost,
   hudTune,
 } from "../../src/render/throw-hud.js";
+import { sceneOf, SCENE_NAMES } from "../../src/render/scenes.js";
 import { linearGeometry } from "../../src/render/linear.js";
 
 // a canvas that only records where its words go: each character 8 px wide
@@ -133,7 +134,7 @@ test("the ghost without its finger draws the display alone", () => {
 });
 
 // A scene of light colours asks for a dark edge under every mark (its look's
-// `throwEdge`, the Speedway's); any other scene has the display as it was.
+// `throwEdge`: Snow, Minnesota, the Speedway); any other scene has the display as it was.
 test("with an edge every mark lies on a dark one; without, nothing of it is drawn", () => {
   const paints = (edge) => {
     const ctx = fakeCtx();
@@ -151,4 +152,12 @@ test("with an edge every mark lies on a dark one; without, nothing of it is draw
     edged.filter((c) => c !== hudTune.edgeColor),
     paints(false),
   );
+});
+
+test("of the kubb scenes only the two on snow ask for the edge", () => {
+  const ids = [...Object.keys(SCENE_NAMES), "court", "mars", "snow"];
+  assert.deepEqual(ids.filter((id) => sceneOf(id).throwEdge).sort(), [
+    "minnesota",
+    "snow",
+  ]);
 });
