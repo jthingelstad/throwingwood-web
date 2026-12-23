@@ -30,6 +30,8 @@ import { LOBBY_TEXT, SIDE_WORD } from "../../src/ui/lobby-words.js";
 import { howWords } from "../../src/modes/power/pages.js";
 import { seatLabel } from "../../src/ui/bot-words.js";
 import { endSentence, resultWords } from "../../src/ui/end-card.js";
+import { MOMENT_TEXT } from "../../src/ui/badge-moment.js";
+import { chipsPartsLine } from "../../src/ui/chips.js";
 import { ordinal } from "../../src/modes/baseball/words.js";
 
 test("live labels distinguish actions, field states, Baseball, and the target", () => {
@@ -126,6 +128,21 @@ test("only UI labels change. Names and engine seats stay literal", () => {
 // A changed template remains valid English, so ordinary browser tests cannot
 // catch a translation silently falling back after a copy edit. Compare the
 // source segments (including nested expressions) with both catalogs.
+test("Spanish distinguishes inning and badge numbers, throws and chip rewards", (t) => {
+  language.deviceChanged(["es-MX"]);
+  t.after(() => language.deviceChanged(["en"]));
+  assert.equal(flagWords("1 DOWN"), "1 DERRIBADO");
+  assert.equal(flagWords("2 DOWN"), "2 DERRIBADOS");
+  assert.equal(spokenMetres("2.4 M"), "2,4 metros");
+  assert.equal(ordinal(11), "11.ª");
+  assert.equal(MOMENT_TEXT.nth(20, "doble"), "Tu doble n.º 20.");
+  assert.equal(MOMENT_TEXT.nth(5, "victoria"), "Tu victoria n.º 5.");
+  assert.equal(
+    chipsPartsLine({ played: 10, won: 7 }),
+    "10 por jugar + 7 por ganar",
+  );
+});
+
 test("each tagged game sentence has Swedish, German and Spanish with valid substitutions", () => {
   const used = new Set();
   const visit = (node) => {

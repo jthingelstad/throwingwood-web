@@ -146,7 +146,7 @@ function privacy({ tinylytics, config = {}, social = SOCIAL }) {
   ${
     config.stage4
       ? `<p>As a guest, your language choice stays on this device. When you choose a language while signed in, the game saves it with your account. Choosing Automatic clears that choice so each device can use its own language.</p>
-  <p>Your account also keeps the last language a device reported for the game. The device sends just one code for English, Swedish or German. Sign-in${social.accountRecovery ? " and recovery" : ""} emails and pitch notifications use your choice first, then that device language, then English. Both language settings are private. Other players can’t see them. DOWNLOAD MY DATA includes them and DELETE ACCOUNT removes them.</p>`
+  <p>Your account also keeps the last language a device reported for the game. The device sends just one code for English, Swedish, German or Spanish. Sign-in${social.accountRecovery ? " and recovery" : ""} emails and pitch notifications use your choice first, then that device language, then English. Both language settings are private. Other players can’t see them. DOWNLOAD MY DATA includes them and DELETE ACCOUNT removes them.</p>`
       : ""
   }
   <p>An account has a profile: a name you pick from the game’s words or type yourself, one of the nine kings and, if you like, a city you pick from a search. The city is kept only to about 10 km. The words you type to find it go to Open-Meteo, which answers with places; nothing else about you goes with them.</p>
@@ -247,7 +247,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <p>For a slower swing, choose Easy under Throw in Settings before you play.</p>
   <p><a href="${esc(config.gameBase || "")}/practice/?lesson=hand">Try the guided throw</a>. The first swing waits for you at each mark. You can repeat it from MENU under HOW TO THROW.</p>
   <h3>How do I change the language?</h3>
-  <p>Open Settings, then Language. Pick English, Svenska or Deutsch. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
+  <p>Open Settings, then Language. Pick English, Svenska, Deutsch or Español. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
   <p>Signed in, your choice follows you to other devices. Automatic lets each device choose separately. Sign-in emails and pitch notifications use your choice, then the last device language sent to the game, then English. Signing out brings back your guest setting on this device.</p>`
       : ""
   }
