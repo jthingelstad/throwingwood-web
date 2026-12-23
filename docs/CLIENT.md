@@ -945,7 +945,8 @@ there, a throw plays through the camera).
 `?throw=hand` draws the throw as a hand holding the baton or the kubb on this device
 (the `throwShow` pref, `src/render/throw-hand.js`), a trial of 2026-12-22; `?throw=bar`
 goes back to the bar. Only the drawing differs: the bands, the speeds and the taps are the
-bar's, and a let-down swing stays where it was missed and says which tap it was.
+bar's, a let-down swing stays where it was missed and says which tap it was, and the three
+steps (THROW, POWER, RELEASE) are left out.
 
 ## The wide view
 
