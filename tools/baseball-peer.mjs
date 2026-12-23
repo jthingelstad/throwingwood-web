@@ -329,7 +329,8 @@ export function baseballPeer(sharedSite) {
     if (variant === "kubb" && op !== "watch") {
       const seat = host ? "A" : "B";
       const s = await page.evaluate(readState);
-      if (s.mode === "lobby" && s.side !== seat) await sit(page, seat);
+      if (s.mode === "lobby" && s.side !== seat)
+        await sit(page, seat, { autoStart: !host });
     }
     if (host && variant === "baseball") {
       await page.click(`[data-test=mode-options] [data-value='${innings}']`);
