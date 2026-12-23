@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { pieceKeys } from "../../src/render/piece-keys.js";
 import { Stage } from "../../src/render/scenes.js";
 import { tune } from "../../src/render/world.js";
-import { Race } from "../../src/modes/speed/race.js";
+import { Rivals } from "../../src/modes/speed/rivals.js";
 
 // a turn of `deg` about x as a quaternion
 const turn = (deg) => {
@@ -85,11 +85,12 @@ test("a baton turning faster than the frames show is still blurred, alone", () =
 });
 
 test("the Speedway eases each baton from its own place, not another's", () => {
-  const race = new Race();
+  const rivals = new Rivals();
   const at = 1000;
-  race.settle("B", [lying], at);
-  race.settle("B", [lying, { ...lying, y: 7.2, z: 0.02 }], at, 0.35);
-  const mid = race.piecesAt("B", at + 100);
+  rivals.take("B", {}, [lying], 0, at);
+  rivals.at("B", 0, at);
+  rivals.take("B", {}, [lying, { ...lying, y: 7.2, z: 0.02 }], 0, at);
+  const mid = rivals.at("B", 0, at + 100);
   assert.equal(mid[0].y, 7.85, "the old baton stays put");
   assert.equal(
     mid[1].y,

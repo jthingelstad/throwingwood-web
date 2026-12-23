@@ -22,7 +22,7 @@ import { DAYLIGHT, DAY_PAINT } from "../../render/world.js";
 import { INK, setOf } from "../../render/palette.js";
 import { clock } from "./words.js";
 import { colourOf, isIn, shortName } from "./many-view.js";
-import { makeField } from "./field.js";
+import { makeField, woodOf } from "./field.js";
 
 export const PAINT = {
   ground: {
@@ -65,61 +65,15 @@ export const tune = {
     lights: 0.5,
     housing: 0.3,
   },
-  fall: 0.35, // s a kubb takes to fall on a neighbour's pitch
-  kubb: { len: 0.15, wide: 0.07 }, // tournament.js SIZES, as drawNeighbours draws them
-  king: { len: 0.3, wide: 0.09 },
 };
 
 // The lanes in the hall, by where they stand: 0 is yours, 1 is the one to your right,
 // -1 to your left. A race of two uses 0 and 1; the rest stand empty.
 export const LANES = [-2, -1, 0, 1, 2];
 
-const SLOTS = [-2, -1, 0, 1, 2];
-
 // A lane's colour: yours, theirs, then the rest.
 const laneColour = (n) =>
-  PAINT.lanes[n === 0 ? 0 : n === 1 ? 1 : n === -1 ? 2 : n === 2 ? 3 : 4]; // the five baseline kubbs, x on the far baseline
-
-// A neighbouring lane's pieces as they stand now: its kubbs on the far baseline, its
-// king in the middle, each falling (posed, falling away from the thrower) from when the
-// race says it went down.
-function lanePieces(race, X, now) {
-  const lane = race?.view?.lanes?.[X];
-  const pieces = [];
-  const ids = lane?.down ?? [];
-  const n = Math.max(ids.length, 5 - (lane?.left ?? 5));
-  const posed = (kind, x, y, at) => {
-    const S = tune[kind];
-    const k =
-      at == null ? 0 : Math.min(1, Math.max(0, (now - at) / 1000 / tune.fall));
-    const th = (Math.PI / 2) * k * k; // falls faster as it goes
-    const s = Math.sin(th);
-    const c = Math.cos(th);
-    return {
-      kind,
-      x,
-      y: y + (S.len / 2) * s,
-      z: (S.len / 2) * c + (S.wide / 2) * s,
-      axis: [0, s, c],
-      team: "B",
-    };
-  };
-  // which slot a kubb stood in is the engine's; the page only knows how many are down,
-  // so they fall from the middle out, where the eye looks first
-  const order = [2, 1, 3, 0, 4];
-  for (let i = 0; i < 5; i++) {
-    const slot = order.indexOf(i);
-    const id = slot < n ? ids[slot] : null;
-    const at = slot < n ? (id != null ? race.fellAt(X, id) : -1e9) : null;
-    pieces.push(posed("kubb", SLOTS[i], 8, at));
-  }
-  const kingAt =
-    lane?.time != null || lane?.out
-      ? (race.fellAt(X, "king") ?? markKing(race, X, now))
-      : null;
-  pieces.push(posed("king", 0, 4, kingAt));
-  return pieces;
-}
+  PAINT.lanes[n === 0 ? 0 : n === 1 ? 1 : n === -1 ? 2 : n === 2 ? 3 : 4];
 
 // The second game: the rival on the pitch beside yours, its lane's letter (n: -1 to your
 // left, 1 to your right), or null: nobody's pitch, or another game.
@@ -134,27 +88,21 @@ function pitchColour(race, n) {
   return L ? colourOf(race.view, L, race.side) : laneColour(n);
 }
 
-// The last batons a rival's pitch keeps on the screen: a lane throws without end, and every
-// one it threw still lies there.
-const BATONS = 4;
-function lastBatons(pieces) {
-  let extra = 0;
-  for (const q of pieces) if (q.kind === "baton") extra++;
-  extra -= BATONS;
-  return pieces.filter(
-    (q) => q.kind !== "stake" && !(q.kind === "baton" && extra-- > 0),
-  );
-}
-
-function markKing(race, X, now) {
-  race.fell.set(`${X}:king`, now);
-  return now;
-}
-
+// A pitch set out: the pieces of one nobody plays on, or whose race gave none.
 const STILL = [
-  ...SLOTS.map((x) => ({ kind: "kubb", x, y: 8, team: "B" })),
-  { kind: "king", x: 0, y: 4 },
+  ...[-2, -1, 0, 1, 2].flatMap((x, i) => [
+    { id: `b${i + 1}`, kind: "kubb", team: "B", x, y: 8, z: 0.075 },
+    { id: `a${i + 1}`, kind: "kubb", team: "A", x, y: 0, z: 0.075 },
+  ]),
+  { id: "king", kind: "king", x: 0, y: 4, z: 0.15 },
 ];
+// the same from the far end: the other side's five are the near ones
+const STILL_FAR = STILL.map((q) =>
+  q.team ? { ...q, team: q.team === "A" ? "B" : "A" } : q,
+);
+const STAKES = [0, 4, 8].flatMap((y) =>
+  [-2.5, 2.5].map((x) => ({ id: `s${x}${y}`, kind: "stake", x, y, z: 0.075 })),
+);
 
 // A lane's ground: turf, its lines, and its colour across the near end.
 function laneGround(colour) {
@@ -406,19 +354,14 @@ function drawCeiling(ctx, cam, kx, B) {
 
 // race: this match's Race (race.js), or null for a still picture.
 export function makeSpeedway({ reduced = false, race = null } = {}) {
-  const set = setOf("usa");
   const field = race ? makeField(race, { reduced }) : null;
   // a rival's sent kubbs in their senders' colours, as yours are
-  const sentPaint = (L, pieces) => {
-    const from = new Map(
-      (race.view.lanes[L].field ?? []).map((k) => [k.id, k.from]),
-    );
-    return pieces.map((q) =>
-      q.kind === "kubb" && from.has(q.id)
-        ? { ...q, paint: colourOf(race.view, from.get(q.id), race.side) }
+  const sentPaint = (pieces) =>
+    pieces.map((q) =>
+      q.owner
+        ? { ...q, wood: woodOf(colourOf(race.view, q.owner, race.side)) }
         : q,
     );
-  };
   return {
     id: "speedway",
     skin: null,
@@ -433,46 +376,39 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
       drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B"),
     scenery: (ctx, cam, kx, B, G, scene) => {
       const turned = scene?.pitchFrame === "B";
-      const now = performance.now();
+      const set = setOf(scene?.set || "usa");
+      const still = turned ? STILL_FAR : STILL;
       const pitches = [];
+      const many = !!race?.view?.many;
       for (const n of LANES) {
         if (n === 0) continue;
-        const many = !!race?.view?.many;
         // the second game's two rivals beside yours; King Race's one, to your right
         const L = many
           ? rivalAt(race, n)
           : n === 1 && race?.view
             ? race.other
             : null;
-        const got = L ? race.piecesAt(L, now) : null;
-        // the other lane's real pieces where the game hands them over, else drawn
-        // from how many are down
+        const beside = Math.abs(n) === 1;
+        // (a pitch nobody plays on has none in the second game)
         let pieces = L
-          ? got
-            ? many
-              ? sentPaint(L, lastBatons(got))
-              : got.filter((q) => q.kind !== "stake")
-            : lanePieces(race, L, now)
+          ? sentPaint(race.piecesAt(L) ?? still)
           : many
-            ? [] // (a pitch nobody plays on)
-            : STILL;
-        let x = n * tune.spacing;
-        let y = 0;
-        if (turned) {
-          x = -x;
-          pieces = pieces.map((q) => ({
-            ...q,
-            x: -q.x,
-            y: 8 - q.y,
-            ...(q.axis ? { axis: [-q.axis[0], -q.axis[1], q.axis[2]] } : {}),
-          }));
-        }
+            ? []
+            : still;
+        if (beside)
+          pieces = pieces.filter((q) => q.kind !== "stake").concat(STAKES);
         pitches.push({
           id: n,
-          x: x,
-          y,
+          x: (turned ? -n : n) * tune.spacing,
+          y: 0,
           pieces,
           colour: pitchColour(race, n),
+          // the pitches beside yours stand close: their pieces are as solid as your own
+          solid: beside && {
+            set,
+            paint: DAY_PAINT,
+            lt: DAYLIGHT,
+          },
         });
       }
       // each lane in its colour: drawNeighbours draws them farthest first

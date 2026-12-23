@@ -1539,7 +1539,7 @@ export class Game {
     this.need = view.need;
     this.items = view.items || [];
     // a race's other lanes, their pieces as they stand (Race:view)
-    this.raceLanes = view.lanes ?? null;
+    this.seeLanes(view);
     this.out = {
       aim: view.aim,
       camera: view.camera,
@@ -2524,7 +2524,7 @@ export class Game {
     // with no throw of this lane's to aim it waits, never a playback with nothing
     // playing (which would hold off the seat's refresh, src/net/pitch.js refreshSeat)
     if (this.phase === "play") this.phase = "wait";
-    this.raceLanes = this.engine.view().lanes ?? null;
+    this.seeLanes(this.engine.view());
     return r;
   }
 
@@ -2535,11 +2535,18 @@ export class Game {
     return !!a && (a.phase !== b?.phase || need.kind !== this.need?.kind);
   }
 
+  // The other lanes' pieces, and the frame the engine gave them in: this side's own once it
+  // looks on (applySideView), the thrower's until then.
+  seeLanes(view) {
+    this.raceLanes = view.lanes ?? null;
+    this.raceFrame = view.view === "B" ? "B" : "A";
+  }
+
   // The race moved on (another lane threw, the race was decided): its view to the mode
   // and the other lanes' pieces, without touching the aim in hand or the throw playing.
   raceSeen() {
     const view = this.engine.view();
-    this.raceLanes = view.lanes ?? null;
+    this.seeLanes(view);
     const n = view.need;
     if (
       // (a playback this lane's: "play" with none is a race that moved on under it)
