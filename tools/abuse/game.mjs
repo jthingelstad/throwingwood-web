@@ -1,5 +1,6 @@
 // One game from its first card to its end, with trouble on the way (tools/abuse/README.md),
 // and what has to be true once it is over. Everything it chooses comes from `seed`.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { rng } from "./world.mjs";
@@ -115,13 +116,13 @@ export const WHOLE = {
   // sent twice on their way up, as a client that never heard the answer sends again
   async double(p, r) {
     const luck = r.fork(2);
-    p.wire.twice = (dir, text) =>
-      dir === "up" && /"t":"(act|set|start|end)"/.test(text) && luck() < 0.4;
+    p.wire.twice.up = (text) =>
+      /"t":"(act|set|start|end)"/.test(text) && luck() < 0.4;
   },
   async doubleDown(p, r) {
     const luck = r.fork(3);
-    p.wire.twice = (dir, text) =>
-      dir === "down" && /"t":"(act|ok|doc|start)"/.test(text) && luck() < 0.3;
+    p.wire.twice.down = (text) =>
+      /"t":"(act|ok|doc|start)"/.test(text) && luck() < 0.3;
   },
   // the build of before today, for good
   async old() {},
@@ -218,7 +219,7 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
   if (problems.length && out) {
     const dir = path.join(
       out,
-      `${spec.game}-${spec.shared ? "pitch" : "solo"}-${spec.seed}`,
+      `${spec.game}-${spec.shared ? "pitch" : "solo"}-${spec.seed}-${specId(spec)}`,
     );
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "log.txt"), lines.join("\n") + "\n");
@@ -262,6 +263,16 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
   }
   for (const p of players) await p.close().catch(() => {});
   return result;
+}
+
+// A short name for how a game is played apart from its seed: one seed is played with
+// different trouble, and each has a folder of its own.
+function specId({ trouble, speed, skill }) {
+  const how = trouble.map(({ who, kind, at, after }) => [who, kind, at, after]);
+  return createHash("sha256")
+    .update(JSON.stringify([how, speed, skill]))
+    .digest("hex")
+    .slice(0, 6);
 }
 
 // What needs no look: a name for it, so it can be told from a fault. A fault written up and
@@ -532,16 +543,25 @@ async function settle(world, g, spec, players, { say, bad }) {
       if (a.last.hash === b.last.hash && a.last.winner === b.last.winner) break;
       await wait(500);
     }
-    // and the end on the screen is that one
+    // and the end on the screen is that one, once a close race has its verdict
     if (g.race)
       for (const p of players) {
-        const says = await p.page
-          .evaluate(
-            () => document.querySelector("[data-test=speed-end]")?.innerText,
-          )
-          .catch(() => null);
+        const card = () =>
+          p.page
+            .evaluate(
+              () => document.querySelector("[data-test=speed-end]")?.innerText,
+            )
+            .catch(() => null);
+        let says = await card();
+        for (let i = 0; i < 50 && /checking the finish/i.test(says); i++) {
+          await wait(500);
+          says = await card();
+        }
         const mine = p.last.winner === p.last.pitch?.side;
-        if (says && /you win/i.test(says) !== mine)
+        const told = /too close to call/i.test(says)
+          ? mine
+          : /you win/i.test(says);
+        if (says && told !== mine)
           bad(
             "end-card",
             `${p.who} won ${mine}, its end says ${says.slice(0, 80)}`,
