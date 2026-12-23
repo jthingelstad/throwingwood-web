@@ -1,0 +1,67 @@
+// Kubb 99 taught as it is played: a few words the first time each thing matters, once each
+// on this browser (many-hud.js shows them where the callouts stand, clear of the aim).
+import { prefs } from "../../game/prefs.js";
+import { crackComing, fieldOf, isIn, lastHit } from "./many-view.js";
+
+// what matters most first
+export const TIPS = [
+  {
+    // what a crack is: before the first one, while there is a throw to stop it with
+    id: "crack",
+    when: (v, me, due) =>
+      (v.lanes[me].cracks ?? 0) > 0 ||
+      fieldOf(v, v.lanes[me]).n >= fieldOf(v, v.lanes[me]).max - 1 ||
+      crackComing(v, v.lanes[me], due),
+    words: (v) =>
+      `One kubb too many cracks your pitch. ${v.many?.cracksOut ?? 3} cracks and you are out.`,
+  },
+  {
+    id: "coming",
+    when: (v, me) => (v.lanes[me].incoming ?? 0) > 0,
+    words: () => "Kubbs are coming to you. They land as you throw.",
+  },
+  {
+    id: "send",
+    when: (v, me) => !!lastHit(v, me),
+    words: () => "Each kubb you knock down goes to a rival.",
+  },
+  { id: "aim", when: () => true, words: () => "Last one standing wins." },
+];
+
+const KEY = "tips:many";
+// How long one is up, ms, and how long it has to have been up to count as read.
+export const TIP_MS = 5000;
+const READ_MS = 2000;
+
+// The tips of one game: at(view, me, due, now, free) is the words to show now, or "".
+// `free`: nothing else stands there, and the race runs; a tip's time runs only then.
+export function makeTips(store = prefs) {
+  const kept = store.get(KEY, []);
+  const seen = new Set(Array.isArray(kept) ? kept : []);
+  let tip = null;
+  let up = 0;
+  let last = null;
+  return {
+    at(view, me, due, now, free) {
+      const dt = last == null ? 0 : Math.min(100, now - last);
+      last = now;
+      if (!view?.many || !me || !isIn(view.lanes?.[me])) return "";
+      if (!free) return "";
+      up += dt;
+      if (tip && up >= READ_MS && !seen.has(tip.id)) {
+        seen.add(tip.id);
+        store.set(KEY, [...seen]);
+      }
+      if (tip && up >= TIP_MS) tip = null;
+      // one that matters more takes the place of one that has been read
+      if (!tip || seen.has(tip.id)) {
+        const next = TIPS.find((t) => !seen.has(t.id) && t.when(view, me, due));
+        if (next && next !== tip) {
+          tip = next;
+          up = 0;
+        }
+      }
+      return tip ? tip.words(view) : "";
+    },
+  };
+}
