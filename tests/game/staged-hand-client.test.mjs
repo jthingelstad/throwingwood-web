@@ -721,6 +721,11 @@ browserTest(
     await p.goto(site.base + baseball);
     await p.click("[data-test=setup-go]");
     await aiming(p);
+    // The first aim is visible before the browser grants the match lock.
+    // Wait for that first save before testing its owner and resuming it.
+    await p.waitForFunction(
+      () => !!localStorage.getItem("kubb:mode:baseball:game"),
+    );
     const kept = () =>
       p.evaluate(() =>
         JSON.parse(localStorage.getItem("kubb:mode:baseball:game")),
