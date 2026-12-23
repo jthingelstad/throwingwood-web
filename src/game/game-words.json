@@ -15,6 +15,14 @@
     "sv": "1 spel med marker i dag",
     "de": "Heute 1 Spiel mit Chips"
   },
+  "1 kubb": {
+    "sv": "1 kubb",
+    "de": "1 Kubb"
+  },
+  "A match of Kubb: Throwing Wood": {
+    "sv": "En match i Kubb: Throwing Wood",
+    "de": "Eine Partie Kubb: Throwing Wood"
+  },
   "AWAY": {
     "de": "ENTFERNT",
     "sv": "BORT"
@@ -310,6 +318,10 @@
   "player": {
     "de": "Spieler",
     "sv": "spelare"
+  },
+  "race.level": {
+    "sv": "lika",
+    "de": "gleichauf"
   },
   "raise auto": {
     "de": "automatisch aufstellen",

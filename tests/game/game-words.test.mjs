@@ -10,7 +10,8 @@ import { metresWords } from "../../src/game/game.js";
 import { standText } from "../../src/game/stand-pad.js";
 import { sideLabel, sideValueText } from "../../src/game/plan-sliders.js";
 import { togoWords } from "../../src/game/rulings.js";
-import { clock, gapOf } from "../../src/modes/speed/words.js";
+import { embedSnippet } from "../../src/ui/embed.js";
+import { clock, gapOf, standing } from "../../src/modes/speed/words.js";
 import {
   flagWords,
   restWords,
@@ -178,6 +179,19 @@ test("decimal values keep engine precision and player names while using local pu
     assert.match(standText({ x: 1.2, y: 0.5 }, {}), /^1,2 M .*0,5 M/);
     assert.equal(togoWords(lag, names).rest, "Ace 1.0 1,20 m · Play 2,43 m");
     assert.equal(gapOf(1200), "1,2");
+    assert.equal(
+      standing({ left: 4 }, { left: 4 }).words,
+      lang === "sv" ? "lika" : "gleichauf",
+    );
+    assert.equal(
+      standing({ left: 3 }, { left: 4 }).words,
+      lang === "sv" ? "1 kubb före" : "1 Kubb vorn",
+    );
+    const snippet = embedSnippet("abc", 2);
+    assert.match(snippet, /\/e\/abc#2"/);
+    assert.ok(
+      snippet.includes(lang === "sv" ? "En match i Kubb" : "Eine Partie Kubb"),
+    );
     assert.equal(clock(61200, { digits: 3 }), "1:01,200");
     assert.equal(
       sideLabel({ spin: -1.2 }, true),
