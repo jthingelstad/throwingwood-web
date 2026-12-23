@@ -9,7 +9,7 @@
 // until the address looks right,
 // a first sign-in makes the player card (a name, one of the 28 avatars, a city from the
 // search) on Your profile, a page of its own over the list, and SIGN OUT, DELETE
-// ACCOUNT and the /signin/ link page do what they say. Settings is this device's alone.
+// ACCOUNT and the /signin/ link page do what they say.
 // Skipped with a notice when Playwright's Chromium is not installed.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -94,6 +94,17 @@ function fakeApi() {
         return signedIn
           ? send(200, { account: state.account })
           : send(401, { error: "signed-out" });
+      case "PUT /api/account/language":
+        if (!signedIn) return send(401, { error: "signed-out" });
+        if (body.account !== state.account.id)
+          return send(409, { error: "account-changed" });
+        assert.equal(
+          body.language,
+          undefined,
+          "a session reports only its device language",
+        );
+        state.account.deviceLanguage = body.deviceLanguage;
+        return send(200, { account: state.account });
       case "PUT /api/account/card":
         if (!signedIn) return send(401, { error: "signed-out" });
         // the api's typed-name refusal (API.md "Typed names"), for one name
