@@ -19,6 +19,7 @@
     "GET /account/sheet",
     "GET /account/watch",
     "GET /health",
+    "GET /modes",
     "GET /pitch/{code}",
     "GET /pitch/{code}/place",
     "GET /pitch/{code}/players",
@@ -75,6 +76,30 @@
     "PUT /pitch/{code}/scene"
   ],
   "exchanges": [
+    {
+      "id": "modes",
+      "route": "GET /modes",
+      "about": "Public availability for guests, without private account flags.",
+      "request": {
+        "method": "GET",
+        "path": "/api/modes",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "engine": "4.1",
+          "public": [],
+          "disabled": [],
+          "beta": [
+            "power"
+          ]
+        }
+      }
+    },
     {
       "id": "health",
       "route": "GET /health",

@@ -21,6 +21,7 @@ export const CARD_KEY = "test-card-key-not-a-secret";
 
 export function setup({
   kind = "memory",
+  policy,
   socialLimits = SOCIAL_LIMITS,
   // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
   typedNames = null,
@@ -49,6 +50,7 @@ export function setup({
   const records = memoryRecords(); // the matches sent from one device
   const deviceJobs = [];
   const api = createApi({
+    policy,
     recordPush: async ({ key }) => {
       const had = recorded.has(key);
       recorded.add(key);
@@ -95,12 +97,16 @@ export function setup({
     },
   });
   let ip = 0;
-  async function call(method, path, { body, cookie, from, query = "" } = {}) {
+  async function call(
+    method,
+    path,
+    { body, cookie, from, query = "", headers } = {},
+  ) {
     const res = await api.handle({
       method,
       path: `/api${path}`,
       query: new URLSearchParams(query),
-      headers: { origin: ORIGIN, ...(cookie ? { cookie } : {}) },
+      headers: { origin: ORIGIN, ...headers, ...(cookie ? { cookie } : {}) },
       body:
         body === undefined
           ? Buffer.alloc(0)

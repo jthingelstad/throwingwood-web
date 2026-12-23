@@ -598,6 +598,12 @@ async function story(w) {
 
   // ---------- before anyone signs in ----------
   await ex(
+    "modes",
+    "Public availability for guests, without private account flags.",
+    GET("/modes"),
+    200,
+  );
+  await ex(
     "health",
     "The api answers, with the build it runs.",
     GET("/health"),

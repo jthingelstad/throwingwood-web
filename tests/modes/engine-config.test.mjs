@@ -4,7 +4,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { modeEngineConfig, stagingEngines } from "../../tools/build.mjs";
+import { reelEngines } from "../../tools/reels-bundle.mjs";
+import {
+  modeEngineConfig,
+  stagingEngines,
+  releaseEngines,
+} from "../../tools/build.mjs";
 import { NOT_OPEN, hasMode } from "../../src/modes/index.js";
 
 // (an engine asked for its options, in place of a real one)
@@ -71,5 +76,23 @@ test("only an explicit local build can select the tagged 4.1 client", () => {
   assert.throws(
     () => minors({ ...stage, env: { KUBB_MODES_SOURCES: "other" } }),
     /not both/,
+  );
+});
+
+test("a production 4.x client follows checker promotion and keeps the overlap", () => {
+  assert.equal(releaseEngines("3.3.0", reelEngines()), null);
+  assert.throws(
+    () => releaseEngines("4.0.0", reelEngines()),
+    /requires the checker/,
+  );
+  assert.throws(
+    () => releaseEngines("4.0.0", "4.1,3.3"),
+    /requires the checker/,
+  );
+  const checked = reelEngines(undefined, { stage4: true });
+  assert.equal(checked, "4.1,3.3,3.2");
+  assert.deepEqual(
+    releaseEngines("4.0.0", checked),
+    stagingEngines({ stage4: true }),
   );
 });

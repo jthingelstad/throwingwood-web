@@ -26,6 +26,7 @@ import {
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.mjs";
 
 export function createWatch({
+  policy,
   store,
   pitches = null,
   fcm = null, // fcmSender (fcm.mjs), or null: no Android pushes go
@@ -147,11 +148,11 @@ export function createWatch({
 
   // A game mode's match waits on a player who is away (the pitch server's `turn` push,
   // API.md "Your turn"): each account of that side is told once for that turn, in its
-  // browsers alone (the apps cannot open a mode's pitch), unless it turned that off or
+  // browsers and apps able to open a mode pitch, unless it turned that off or
   // the match has gone on meanwhile. Answers what it did, for the push log.
   async function turn({ pitch, made, n, seq, head, accounts, variant }) {
     const out = { pushed: 0, devices: 0, gone: 0, web: 0 };
-    if (!web || !accounts.length) return out;
+    if ((!web && !fcm && !apns) || !accounts.length) return out;
     // the match as its pushes tell it, which may be behind this one; an action past the
     // last this one knew of means somebody has played since
     const state = (await pitches?.getState(pitch)) ?? null;
@@ -165,10 +166,14 @@ export function createWatch({
         (r) => r.pitch === pitch && r.made === made && r.n === n,
       )?.started;
     for (const id of accounts) {
-      if (!(await mayFinish(store, id, variant, () => began(id)))) continue;
+      if (!(await mayFinish(store, id, variant, () => began(id), policy)))
+        continue;
       if ((await store.get(`acct#${id}`, TURN_NOTICES_SK))?.off) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
-        (r) => r.sk.startsWith("device#") && r.platform === "web",
+        (r) =>
+          r.sk.startsWith("device#") &&
+          (r.platform === "web" || r.modeTurns === true) &&
+          SENDERS[r.platform]?.[1],
       );
       if (!devices.length) continue;
       const text = turnText(name, await noticeLanguage(store, id));
@@ -180,6 +185,9 @@ export function createWatch({
       if (!(await store.put(once, { ifAbsent: true, guard: openGate(id) })))
         continue;
       out.pushed++;
+      // Leave the shape of a browser-only result unchanged.
+      for (const d of devices)
+        out[d.platform === "ios" ? "apple" : d.platform] ??= 0;
       await send(
         devices,
         { title: PUSH_TITLE, text, pitch, ttl: limits.turnTtl },

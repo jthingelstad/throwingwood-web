@@ -340,3 +340,27 @@ test("`modes` flags every account of the stand-in", async () => {
     await w.close();
   }
 });
+
+test("loopback guest policy stays separate from private access", async () => {
+  const w = await world({
+    modes: ["power"],
+    publicModes: ["baseball", "speed"],
+    disabledModes: ["speed"],
+  });
+  try {
+    const response = await w.api("modes");
+    assert.deepEqual(response.json, {
+      engine: "4.1",
+      public: ["baseball"],
+      disabled: ["speed"],
+      beta: ["power"],
+    });
+    const cookie = await w.signIn("Brave Birch");
+    const res = await fetch(`${w.server.apiUrl}/account`, {
+      headers: { cookie, "x-throwing-wood-modes": "4.1" },
+    });
+    assert.deepEqual((await res.json()).account.modes, ["baseball", "power"]);
+  } finally {
+    await w.close();
+  }
+});

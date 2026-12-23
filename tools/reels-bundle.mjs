@@ -17,7 +17,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
+import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
 export const REELS_ENTRY = "backend/reels/handler.mjs";
@@ -27,8 +27,8 @@ const read = (p) => fs.readFileSync(path.join(root, p));
 
 // REEL_ENGINES for the package bundleReels makes: the carried major.minors, newest
 // first, "0.7" or "0.8,0.7" (tools/infra.mjs passes it to both stacks).
-export const reelEngines = (vendorDir) =>
-  carriedEngines(vendorDir)
+export const reelEngines = (vendorDir, { stage4 = false } = {}) =>
+  clientEngines(vendorDir, { stage4 })
     .map((e) => e.mm)
     .join(",");
 

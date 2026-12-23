@@ -34,6 +34,21 @@ const endedOf = (row) =>
         !modesOfRow(row)?.includes(v),
     ),
   );
+// A view for one request only. Never copy public access to the account or
+// its index. A pause cannot extend a private grant that already expired.
+export function effectiveModes(row, policy) {
+  if (!policy) return row;
+  const allowed = new Set([...(modesOfRow(row) ?? []), ...policy.listed]);
+  const ended = endedOf(row);
+  for (const id of allowed) {
+    if (policy.disabled[id]) {
+      ended[id] = policy.disabled[id];
+      allowed.delete(id);
+    } else delete ended[id];
+  }
+  return { modes: [...allowed], ended };
+}
+
 // those modes, or null
 export const modesEnded = (row) => variantsOf(Object.keys(endedOf(row)));
 
@@ -43,15 +58,15 @@ export const ENDED_TAKES_MS = 30 * 24 * 3600 * 1000;
 
 // Whether an account may play, or finish, a match of `variant`: it has the mode, or had it
 // when the match began (`began()`, asked only then).
-export async function mayFinish(store, id, variant, began) {
-  const row = await store.get(`acct#${id}`, MODES_SK);
+export async function mayFinish(store, id, variant, began, policy) {
+  const row = effectiveModes(await store.get(`acct#${id}`, MODES_SK), policy);
   if (modesOfRow(row)?.includes(variant)) return true;
   const at = endedOf(row)[variant];
   return at !== undefined && (await began()) < at;
 }
 // The same for a match from Home, which is sent whole when it is over.
-export async function mayKeepHome(store, id, variant, started, now) {
-  const row = await store.get(`acct#${id}`, MODES_SK);
+export async function mayKeepHome(store, id, variant, started, now, policy) {
+  const row = effectiveModes(await store.get(`acct#${id}`, MODES_SK), policy);
   if (modesOfRow(row)?.includes(variant)) return true;
   const at = endedOf(row)[variant];
   return started > 0 && started < at && now < at + ENDED_TAKES_MS;

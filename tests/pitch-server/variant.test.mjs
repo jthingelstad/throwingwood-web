@@ -744,3 +744,18 @@ test("emotes go round a mode's pitch and are kept with its match as Kubb's are",
     ["baseball", [["crying-baton", "A", ANNA]]],
   );
 });
+
+test("a pause refuses a new start even with previously signed cards", () => {
+  const h = pitch({ disabledModes: ["baseball"] });
+  enter(h, "a", "anna", ANNA);
+  enter(h, "b", "bert", BERT);
+  const doc = {
+    ...h.state.doc.value,
+    started: true,
+    n: 1,
+    match: { players: { A: [{ id: id("anna") }], B: [{ id: id("bert") }] } },
+  };
+  h.send("a", start(h.state.doc.v, 1, { doc }));
+  assert.equal(h.take("a").find((f) => f.t === "error")?.code, "variant");
+  assert.equal(h.state.match, null);
+});

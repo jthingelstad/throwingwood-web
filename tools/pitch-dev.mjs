@@ -99,6 +99,7 @@ async function localJudge(kind, list, suggest) {
 import { memoryStore } from "../backend/api/memory-store.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
+import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
 import { MODES_SK } from "../backend/api/modes-flag.mjs";
 import { giftsProblems } from "../backend/api/gifts.mjs";
 import { fakePlaces } from "../backend/api/accounts-services.mjs";
@@ -156,6 +157,12 @@ export async function startPitchServer({
   gifts = null,
   // game modes every account here plays: a list, by default KUBB_DEV_MODES's
   modes = (process.env.KUBB_DEV_MODES ?? "").split(",").filter(Boolean),
+  publicModes = (process.env.KUBB_DEV_PUBLIC_MODES ?? "")
+    .split(",")
+    .filter(Boolean),
+  disabledModes = (process.env.KUBB_DEV_DISABLED_MODES ?? "")
+    .split(",")
+    .filter(Boolean),
   signinOrigin = null,
   // the Worker's switches for the 2.1 parts (PROTOCOL.md 4b and section 5 "open"):
   // { HOUSE_PITCHES: "on", PLAYING_NOW: "on", HOUSE_COPIES, HOUSE_CODES_LOCAL }
@@ -305,7 +312,12 @@ export async function startPitchServer({
         });
       }
     : null;
+  const policy = modePolicy({
+    publicModes,
+    disabled: Object.fromEntries(disabledModes.map((id) => [id, Date.now()])),
+  });
   const api = createApi({
+    policy,
     accounts: accountOptions,
     badges: badgeOptions,
     watch: accounts
@@ -375,6 +387,7 @@ export async function startPitchServer({
         now: Date.now(),
         options: {
           cardKey: LOCAL_CARD_KEY,
+          disabledModes: policy.client.disabled,
           house: houseLevel(env, code),
           houseNext: houseNext(env, code),
           playingNow: playingNowOn(env),
