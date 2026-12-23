@@ -8,9 +8,9 @@ which mode is playing: shared code asks the module.
 In code, on the wire and in storage a mode's key is `variant`; Kubb is its absence. Players
 see the word "mode".
 
-A mode is in preview: it shows only to an account whose `modes` lists it (`modesFor`), its
-code is a file of its own fetched when it is opened (`loadMode`), and everybody else's game
-is unchanged.
+The 3.x preview is for accounts whose `modes` lists the game. On the 4.0 client
+a mode can also be public. A module's `betaOnRelease` keeps its Beta label visible
+on the picker, Home card and setup, even before a network answer.
 
 A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.js`): the
 deploy build leaves it out of the page's list even when the vendored engine plays it, and a
@@ -62,9 +62,17 @@ module's `hud.back()`, which answers true when it closed something. Else it is M
 
 ## Who may open one
 
-A mode's address names it: `/p/<code>?variant=<id>`. The page asks who is signed in first
-(`src/modes/door.js`). An account whose `modes` has it goes in; anybody else reads one
-plain card that names no mode, and neither the mode's code nor its engine is loaded.
+A mode's address names it with `/p/<code>?variant=<id>`. Shared pitches require
+a signed account card. An invitation can open immediately, independent of the
+first-game Home menu. The service decides who may join or return to an existing
+game. Joining, watching and resuming bypass the hand lesson.
+
+For solo games the 4.0 client checks `GET /api/modes`. Only a validated public
+policy is cached on this device. The device never adds private account grants
+to that cache. A guest can start a public game offline after installing the
+game's assets. Home refreshes availability on reconnect. A disabled mode
+with a local game offers Resume only. Starting again checks access at setup
+and on rematch.
 
 ## The engine
 
@@ -99,9 +107,16 @@ with `&resume=1` (Games). It is kept as "Games" below says.
 A finished one is sent for the signed-in account by Kubb's own path
 (`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
 load; signed out, nothing is sent), and `actions.paid()` is the end screen's line of where
-that stands and what it paid. A race's is not sent yet. No share. MENU has How it plays in place of the score sheet, and no
+that stands and what it paid. No share. MENU has How it plays in place of the score sheet, and no
 Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
+
+A Web Lock protects the active save slot as well as the match itself.
+After a dialog or async lookup the page checks that the exact save offered
+is still current. A guest start stays local even if resumed after sign-in.
+A race's final snapshot stays on its browser history entry so a reload
+can show the standings again without recording another result. A fresh
+game clears the snapshot.
 
 In a race against the computer the computers' throws are worked out a slice a frame, ahead
 of their time (engine 4.0.12): every `frame` of a race passes a slice (`Game.raceTick`,
@@ -185,7 +200,11 @@ It serves a staged build and polls that URL for a JSON command, retrying on 204.
 
 ## Home
 
-For an account that has modes, and nobody else, the home screen shows the picked mode's
+The 4.0 client shows Kubb alone until the first finish. Earlier play on
+this device or completed account games also qualify. A saved game stays
+reachable when its mode is turned off for new starts.
+
+When other modes are available, the home screen shows the picked mode's
 picture (`art`, transparent, about 5:4) floating in the open middle where the speech bubble
 is for everyone else, with its `name` and `line` under it and an arrow either side. The
 arrows, a swipe and the arrow keys change the mode; a tap on the picture opens every mode.

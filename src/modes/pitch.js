@@ -14,7 +14,7 @@ import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { playingSide, shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
-import { SOLO_WORDS, revOf } from "./solo.js";
+import { SOLO_WORDS, rulesRefused, revOf } from "./solo.js";
 import { optionsIn, pickedOptions } from "./options.js";
 import { modeOptions, setModeOption } from "./saves.js";
 import { paidLine } from "./paid.js";
@@ -536,9 +536,20 @@ export class ModePitch extends LanePitch {
   // which everybody here plays (NEW GAME is Kubb's NEW MATCH), and the other player waits
   // for that or makes a pitch of their own. Any other out of step is Kubb's card.
   changedRules() {
-    const was = (this.meta ?? this.room?.log?.start?.meta)?.setup?.variantRev;
+    const start =
+      this.room?.log?.n === this.local?.n ? this.room?.log?.start : null;
+    const setup = (this.meta ?? start?.meta)?.setup;
+    const was = setup?.variantRev;
     const now = revOf(this.game.engine, this.variant);
-    return was != null && now != null && was !== now;
+    if (was != null && now != null && was !== now) return true;
+    if (start?.snap && rulesRefused(this.game.engine, { start: start.snap }))
+      return true;
+    const rules = setup?.variantOptions?.rules;
+    if (rules == null) return false;
+    const list = this.game.engine.call("modes", {})?.modes ?? [];
+    const def = list.find((m) => m.id === this.variant);
+    const game = def?.games?.find((g) => g.id === setup.game);
+    return !!game && game.rules !== rules;
   }
 
   renderNet() {

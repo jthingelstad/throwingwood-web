@@ -4,7 +4,7 @@
 // `how: "too-close"`). So where it could be, the end card holds its headline until the row
 // comes, and whatever it says changes if the row says so.
 import { sentence, wordTable } from "../../game/translate.js";
-import { ordinal } from "./many-view.js";
+import { finishPlace } from "./many-view.js";
 
 export const TOO_CLOSE = "too-close";
 // s: the headline is held this long at most (the row comes after 4 to 20 s: ../paid.js)
@@ -44,7 +44,7 @@ export function tooCloseHead(view, row, side) {
     title: VERDICT.close,
     why: [
       VERDICT.why,
-      ...(place > 2 ? [sentence`You came ${ordinal(place)} of ${n}.`] : []),
+      ...(place > 2 ? [sentence`You came ${finishPlace(place)} of ${n}.`] : []),
       ...(row?.chips > 0 ? [VERDICT.paid[n] ?? VERDICT.paidAll] : []),
     ].join(" "),
   };

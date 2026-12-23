@@ -9,13 +9,17 @@ import { tooCloseHead, watchVerdict } from "./verdict.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
 import { endShade } from "./end-shade.js";
-import { ordinal, placeOut } from "./many-view.js";
+import { finishPlace, placeOut } from "./many-view.js";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
 // together), else the winner, then those still in, then the latest out.
 export function finishOrder(view) {
-  if (Array.isArray(view?.order) && view.order.length) return view.order;
+  if (Array.isArray(view?.order) && view.order.length) {
+    const all = Object.keys(view?.lanes ?? {});
+    const ordered = [...new Set(view.order.filter((id) => all.includes(id)))];
+    if (ordered.length === all.length) return ordered;
+  }
   const lanes = Object.keys(view?.lanes ?? {});
   const rank = (L) => {
     const l = view.lanes[L];
@@ -41,13 +45,13 @@ export function manyHead(view, side, nameOf) {
     return {
       won: false,
       title: WORDS.dead,
-      why: sentence`You came ${ordinal(place)} of ${n}`,
+      why: sentence`You came ${finishPlace(place)} of ${n}`,
     };
   const won = view.winner;
   return {
     won: false,
     title: sentence`${nameOf(won)} wins`,
-    why: place > 0 ? sentence`You came ${ordinal(place)} of ${n}` : "",
+    why: place > 0 ? sentence`You came ${finishPlace(place)} of ${n}` : "",
   };
 }
 
@@ -58,7 +62,7 @@ export function outHead(view, side) {
   return {
     won: false,
     title: phrase("You're out"),
-    why: sentence`You came ${ordinal(place)} of ${n}`,
+    why: sentence`You came ${finishPlace(place)} of ${n}`,
   };
 }
 
@@ -67,7 +71,7 @@ export const outWord = (lane) =>
   lane?.out === "early"
     ? phrase("Early king")
     : lane?.out === "left"
-      ? phrase("Left")
+      ? phrase("Left", "race")
       : null;
 
 export function manyEnd(ctx) {
@@ -106,6 +110,13 @@ export function manyEnd(ctx) {
       const table = h(
         "table.sp-splits.many-table",
         { "data-test": "many-places" },
+        early
+          ? null
+          : h(
+              "caption",
+              { "data-test": "many-final" },
+              phrase("Final standings"),
+            ),
         h(
           "thead",
           h(

@@ -22,6 +22,7 @@ const forge = ({ reduced = false } = {}) => {
 export default wordTable(
   {
     id: "power",
+    betaOnRelease: true,
     name: "Power Kubb",
     line: "Earn power, spend it",
     about:

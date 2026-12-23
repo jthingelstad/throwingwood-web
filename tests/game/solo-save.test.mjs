@@ -210,3 +210,18 @@ test("the resume card's words", () => {
     "A match against the computer is kept on this device (Park, turn 4). Carry on where you left off, or start a new one.",
   );
 });
+
+test("the same match cannot be reclaimed through an earlier resume dialog after it advances", async () => {
+  const { takeSlot } = await import("../../src/game/match-lock.js");
+  const offered = { id: "same", snap: "start", actions: [], hashes: [] };
+  const moved = {
+    ...offered,
+    snap: "finished",
+    actions: [{}],
+    hashes: ["last"],
+  };
+  assert.equal(await takeSlot("kubb", offered, () => moved, null), null);
+  const release = await takeSlot("kubb", offered, () => offered, null);
+  assert.equal(typeof release, "function");
+  release();
+});

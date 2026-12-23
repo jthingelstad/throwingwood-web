@@ -66,7 +66,10 @@ export function availability({
     if (!stage4) return mod;
     // Preserve the module's live translated getters.
     return Object.create(mod, {
-      beta: { value: latest?.beta?.includes(mod.id) ?? mod.id === "power" },
+      beta: {
+        value:
+          mod.betaOnRelease === true || latest?.beta?.includes(mod.id) === true,
+      },
     });
   };
   return { refresh, visible, returning, disabled, present };

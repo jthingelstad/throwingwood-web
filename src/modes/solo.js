@@ -6,7 +6,7 @@
 // like one on a pitch. No badges and no share.
 import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
 import { matchTeams, lineupOf } from "../game/backyard.js";
-import { holdMatch, matchHeld } from "../game/match-lock.js";
+import { holdMatch, matchHeld, takeSlot } from "../game/match-lock.js";
 import { matchId } from "../game/solo-save.js";
 import { startStamp } from "../game/clock.js";
 import { majorMinor } from "../engine/registry.js";
@@ -18,6 +18,8 @@ import {
   keptModeGame,
   modeLevel,
   modeOptions,
+  raceResult,
+  showRaceResult,
   sentModeGame,
   setModeLevel,
   setModeOption,
@@ -274,6 +276,21 @@ export async function startModeSolo({
   const rev = revOf(game.engine, mod.id);
   if (rev == null) throw new Error(`engine ${engine} has no mode ${mod.id}`);
   let level = modeLevel(mod);
+  let releaseSlot = null;
+  let offeredSave = null;
+  const unlock = () => {
+    releaseSlot?.();
+    releaseSlot = null;
+  };
+  const reserve = async (expected) => {
+    if (releaseSlot) return true;
+    const granted = await takeSlot(mod.id, expected, () =>
+      keptModeGame(mod.id),
+    );
+    if (!granted) return false;
+    releaseSlot = granted;
+    return true;
+  };
   let ownerId; // null for an offline or guest start, undefined for older games
   let release = null; // the lock on the game this tab plays (match-lock.js)
   // the mode's options, and what this page's games play with: what was picked on the card
@@ -339,6 +356,8 @@ export async function startModeSolo({
         actions: [[SOLO_WORDS.home, home, "go"]],
         test: "mode-disabled",
       });
+    if (!(await reserve(offeredSave))) return elsewhere();
+    offeredSave = null;
     cards.close();
     level = modeLevel({
       id: gameLevelKey(mod, which, offered[0]?.id),
@@ -354,6 +373,7 @@ export async function startModeSolo({
           ...mod.gameOptions?.(which, { engine: game.engine, name, level }),
         }
       : picked;
+    if (raceResult(mod.id)) showRaceResult(null);
     ownerId = account();
     game.newMatch(
       soloMatch({
@@ -365,13 +385,23 @@ export async function startModeSolo({
         variantOptions,
       }),
     );
-    if (await own(matchId(game.trail?.start))) keep(true);
+    const id = matchId(game.trail?.start);
+    if (!id) return unlock();
+    if (await own(id)) keep(true);
+    else {
+      unlock();
+      elsewhere();
+    }
   };
   // A kept game that cannot go on (rules this page does not play, or a record it cannot
   // read): said, then gone. A new one is the same game of the mode's.
   const refuse = (save, { title, text, test, drop = true }) => {
     which ??= offered.find((g) => g.id === gameOfSave(save))?.id ?? null;
-    if (drop) dropModeGame(mod.id);
+    if (drop) {
+      if (keptModeGame(mod.id)?.id === save.id) dropModeGame(mod.id);
+      offeredSave = null;
+    }
+    unlock();
     release?.();
     release = null;
     game.newPractice({});
@@ -402,16 +432,15 @@ export async function startModeSolo({
     });
   };
   // One being played in another tab is that tab's: it goes on there, or here once that
-  // tab lets it go. A new game only when asked for, since the mode keeps one.
+  // tab lets it go. A stale page can never replace the current game.
   const elsewhere = () => {
     game.newPractice({});
     cards.notice({
       kicker: mod.name,
       title: SOLO_WORDS.elsewhere,
-      text: SOLO_WORDS.elsewhereText,
+      text: phrase("Resume the newer game to keep playing."),
       actions: [
         [SOLO_WORDS.retry, () => (cards.close(), open()), "go"],
-        [SOLO_WORDS.fresh, fresh],
         [SOLO_WORDS.home, home, "quiet"],
       ],
       test: "mode-elsewhere",
@@ -419,7 +448,12 @@ export async function startModeSolo({
   };
   const goOn = async (save, owner) => {
     cards.close();
-    if (!(await own(save.id))) return elsewhere();
+    if (!(await reserve(save))) return elsewhere();
+    if (!(await own(save.id))) {
+      unlock();
+      return elsewhere();
+    }
+    offeredSave = null;
     try {
       ownerId = save.owner;
       level = save.level ?? level;
@@ -454,7 +488,16 @@ export async function startModeSolo({
     // another tab's game by now: that tab sends it
     if (!held) return null;
     release = null;
+    if (game.racing && game.trail?.now)
+      showRaceResult({
+        variant: mod.id,
+        engine: majorMinor(game.engine.version),
+        snap: game.trail.now,
+        which,
+        options: picked,
+      });
     finishModeGame(mod.id, id);
+    unlock();
     const kept =
       ownerId === undefined || (ownerId && account() === ownerId)
         ? send({ id, release: () => held() })
@@ -497,9 +540,26 @@ export async function startModeSolo({
   // the game kept, if there is one and it can go on, else a new one
   async function open() {
     const save = keptModeGame(mod.id);
-    if (!save) return fresh();
-    // (one that is over is on its way to the account from that tab: nothing to go on with)
-    if (await matchHeld(save.id)) return save.over ? fresh() : elsewhere();
+    offeredSave = save;
+    if (!save) {
+      const result = raceResult(mod.id);
+      if (result?.engine === engine) {
+        try {
+          which = result.which;
+          picked = result.options;
+          // The result has already entered history and been submitted.
+          // No match lock or trail from that attempt may be claimed.
+          game.adopt(result.snap);
+          if (game.need?.kind === "over") return;
+        } catch {
+          // An incompatible snapshot is never offered as a playable save.
+        }
+        showRaceResult(null);
+      }
+      return fresh();
+    }
+    // A game being finished in a different tab must settle there first.
+    if (await matchHeld(save.id)) return elsewhere();
     // Decide compatibility on the save's own engine. A staged page can
     // reopen a preview game, but a fresh game always uses the new default.
     const owner =
@@ -513,10 +573,14 @@ export async function startModeSolo({
     // one that ended as its page closed: its end, now
     if (save.over && refused) {
       finishModeGame(mod.id, save.id);
+      offeredSave = null;
       return fresh();
     }
     if (!refused && rulesRefused(owner, save)) {
-      if (save.over) finishModeGame(mod.id, save.id);
+      if (save.over) {
+        finishModeGame(mod.id, save.id);
+        offeredSave = null;
+      }
       return save.over ? fresh() : changed(save);
     }
     if (refused) return changed(save, { drop: false });

@@ -382,7 +382,9 @@ export class PitchChecked {
       saved = null;
     }
     if (saved?.n === n && Array.isArray(saved.kept))
-      this.game.blindKept = new Map(saved.kept);
+      this.game.blindKept = new Map(
+        saved.kept.filter((row) => Array.isArray(row) && row.length === 2),
+      );
     else
       try {
         localStorage.removeItem(this.blindKey());
@@ -396,7 +398,75 @@ export class PitchChecked {
   // whoever holds it has gone, or lost what this device keeps above. A few seconds on, the
   // host's page takes the pitch back to the lobby, the match with no result, by the write
   // LOBBY makes, which every client follows. Looked at on each need and change of members.
+  // A committed baton cannot be thrown again. When the local seal has
+  // gone, give its owner the existing resignation path. No other player
+  // resigns, and a valid return still reveals through Game.blindStep.
+  missingSeal() {
+    const g = this.game;
+    const side = g?.localSide;
+    const need = g?.need;
+    if (
+      !g?.engine?.version?.startsWith("4.1.") ||
+      this.mode !== "match" ||
+      this.observe ||
+      this.refused ||
+      this.outOfStep ||
+      g.driver ||
+      !side ||
+      this.room?.status !== "open" ||
+      this.room.pending?.length ||
+      this.queue?.length
+    )
+      return null;
+    if (
+      need?.kind !== "togo" ||
+      need.resignPending ||
+      need.thrown?.[side] ||
+      !need.blind?.committed?.[side] ||
+      need.throwers?.[side]?.cpu
+    )
+      return null;
+    if (!resignedStuck({ ...need, resignPending: side })) return null;
+    const kept = g.blindKept?.get(`${need.round}:${side}`);
+    if (kept?.reveal?.type === "togoReveal" && kept.reveal.side === side)
+      return null;
+    return side;
+  }
+
   watchTogo() {
+    const side = this.missingSeal();
+    if (!side && this.lostSeal) {
+      this.lostSeal.close?.();
+      this.lostSeal = null;
+    }
+    if (side && !this.lostSeal) {
+      const n = this.local.n;
+      const round = this.game.need.round;
+      const recover = () => {
+        if (
+          this.local.n !== n ||
+          this.game.need?.round !== round ||
+          this.missingSeal() !== side
+        )
+          return;
+        this.lostSeal?.close?.();
+        this.lostSeal = null;
+        this.game.resign(side);
+      };
+      this.lostSeal = {
+        close: this.cards.notice({
+          title: phrase("Opening throw lost"),
+          text: phrase(
+            "Return to the lobby and start a new game. This game won’t count.",
+          ),
+          actions: [
+            [phrase("Back to lobby"), recover, "go"],
+            [phrase("HOME"), this.home, "quiet"],
+          ],
+          test: "opening-lost",
+        }),
+      };
+    }
     clearTimeout(this.togoTimer);
     this.togoTimer = null;
     if (!this.togoStuck()) return;

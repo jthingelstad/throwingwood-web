@@ -264,20 +264,24 @@ export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
         <div class="lk-backyard-words">
           <h2>{home.place ?? mode.name}</h2>
           <p data-test="mode-card-line">
-            {MODES_TEXT.versus(home.line, botName(level))}
+            {mode.resumeOnly
+              ? phrase("Your game is waiting")
+              : MODES_TEXT.versus(home.line, botName(level))}
           </p>
         </div>
-        <button
-          type="button"
-          class="lk-change"
-          data-test="mode-level"
-          onClick={onLevel}
-        >
-          {change}
-        </button>
+        {!mode.resumeOnly ? (
+          <button
+            type="button"
+            class="lk-change"
+            data-test="mode-level"
+            onClick={onLevel}
+          >
+            {change}
+          </button>
+        ) : null}
       </div>
       <a class="lk-big lk-big-go lk-big-xl" href={href} data-test="mode-play">
-        {home.go ?? MODES_TEXT.play}
+        {mode.resumeOnly ? MODES_TEXT.resume : (home.go ?? MODES_TEXT.play)}
       </a>
     </section>
   );

@@ -5,7 +5,12 @@
 
 // The rivals' colours, in lane order (yours is gold, PAINT.lanes[0]). None is the turf's green
 // or the red of a crack, and none is ever the only sign: each goes with the rival's number.
-import { phrase, placeNumber, sentence } from "../../game/translate.js";
+import {
+  localeFor,
+  phrase,
+  placeNumber,
+  sentence,
+} from "../../game/translate.js";
 export const RIVALS = [
   "#3b82f6",
   "#f08a24",
@@ -414,6 +419,10 @@ export function pressureWords(many, now) {
   // ("x": the display face has no multiplication sign)
   return { now: `x${p}`, next };
 }
+
+// German uses a cardinal after Platz, an ordinal on the live board.
+export const finishPlace = (n) =>
+  localeFor("en") === "de" ? String(n) : ordinal(n);
 
 export const ordinal = (n) =>
   placeNumber(

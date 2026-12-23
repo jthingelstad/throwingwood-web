@@ -1,0 +1,129 @@
+// Real paired tabs and an eight-lane Kubb 99 game on the candidate build.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+import { serve, played, VIEWPORTS } from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
+const available = existsSync(chromium.executablePath());
+const browserTest = available ? test : test.skip;
+let local, site;
+before(async () => {
+  if (!available) return;
+  local = await startPitchServer({
+    stage4: true,
+    publicModes: ["baseball", "power", "speed"],
+  });
+  site = await serve({ stage4: true, api: local.httpUrl, togo: true });
+});
+after(async () => {
+  await site?.close();
+  await local?.close();
+});
+async function player(t, options = VIEWPORTS.phone) {
+  const ctx = await site.browser.newContext(options);
+  t.after(() => ctx.close());
+  await played(ctx);
+  const errors = [];
+  ctx.on("weberror", (e) => {
+    if (e.page()?.url().startsWith(site.base)) errors.push(e.error().message);
+  });
+  t.after(() => assert.deepEqual(errors, []));
+  return ctx.newPage();
+}
+const link = (query) =>
+  site.base + "/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1&social=accounts" + query;
+const saved = (p, key) =>
+  p.evaluate((key) => JSON.parse(localStorage.getItem("kubb:" + key)), key);
+browserTest(
+  "a second 4.1 Backyard tab cannot replace a game held by the first",
+  async (t) => {
+    const p = await player(t);
+    const q = await p.context().newPage();
+    await p.goto(link(""));
+    await p.waitForFunction(() => !!localStorage.getItem("kubb:soloMatch"));
+    const before = await saved(p, "soloMatch");
+    await q.goto(link(""));
+    await q.waitForSelector("[data-test=solo-elsewhere]");
+    assert.deepEqual(await saved(q, "soloMatch"), before);
+    await p.close();
+    await q.locator("[data-test=solo-elsewhere] button").first().click();
+    await q.click("[data-test=resume-go]");
+    await q.waitForFunction(() => window.__kubb?.game.mode === "match");
+    assert.equal((await saved(q, "soloMatch")).id, before.id);
+  },
+);
+
+browserTest(
+  "a setup left open across another tab's start never overwrites its save",
+  async (t) => {
+    const p = await player(t);
+    const q = await p.context().newPage();
+    for (const tab of [p, q]) {
+      await tab.goto(link("&variant=baseball"));
+      await tab.waitForSelector("[data-test=setup-go]");
+    }
+    await p.click("[data-test=setup-go]");
+    await p.waitForFunction(
+      () => !!localStorage.getItem("kubb:mode:baseball:game"),
+    );
+    const before = await saved(p, "mode:baseball:game");
+    await p.close();
+    await q.click("[data-test=setup-go]");
+    await q.waitForSelector("[data-test=mode-elsewhere]");
+    assert.deepEqual(await saved(q, "mode:baseball:game"), before);
+    await q.locator("[data-test=mode-elsewhere] button").first().click();
+    await q.locator("[data-test=mode-resume] button").first().click();
+    await q.waitForFunction(() => window.__kubb?.game.mode === "match");
+    assert.equal((await saved(q, "mode:baseball:game")).id, before.id);
+  },
+);
+
+browserTest(
+  "Kubb 99 runs its seven bots to final standings after elimination and shows the same result on reload",
+  async (t) => {
+    const p = await player(t, {
+      viewport: { width: 320, height: 568 },
+      locale: "de-DE",
+      reducedMotion: "reduce",
+    });
+    await p.goto(link("&variant=speed&game=many"));
+    await p.waitForFunction(
+      () => window.__kubb?.game.racing && window.__kubb.game.raceNow() > 200,
+    );
+    await p.evaluate(() => window.__kubb.game.resign("A"));
+    const table = p.locator("[data-test=many-places]");
+    await table.waitFor();
+    const standings = async () => {
+      await p.waitForSelector("[data-test=many-final]", { timeout: 90000 });
+      const rows = await table.locator("tbody tr").allTextContents();
+      assert.equal(rows.length, 8);
+      const { kind, first, leader } = await p.evaluate(() => {
+        const n = window.__kubb.game.need;
+        return {
+          kind: n.kind,
+          first: n.variant.order?.[0],
+          leader: n.variant.winner,
+        };
+      });
+      assert.equal(kind, "over");
+      assert.equal(leader, first);
+      return rows;
+    };
+    const final = await standings();
+    assert.match(await p.locator(".sp-end-why").innerText(), /Platz 8 von 8/);
+    assert.match(final.at(-1), /Verlassen/);
+    const rect = await p.locator(".sp-end-go .sp-rematch").boundingBox();
+    assert.ok(rect?.y >= 0 && rect.y + rect.height <= 568);
+    const done = await saved(p, "mode:speed:done");
+    assert.equal(done.length, 1);
+    assert.equal(await saved(p, "mode:speed:game"), null);
+    await p.reload();
+    assert.deepEqual(await standings(), final);
+    assert.deepEqual(await saved(p, "mode:speed:done"), done);
+    assert.equal(await saved(p, "mode:speed:game"), null);
+    await p.click(".sp-end-go .sp-rematch");
+    await p.waitForFunction(() => window.__kubb.game.need.kind !== "over");
+    assert.equal(await p.evaluate(() => history.state?.raceResult), null);
+  },
+);

@@ -21,11 +21,14 @@ export function sceneMaker(mod, id = null) {
   );
 }
 
-// Who won and how, as one word to compare.
+// A revised race can have the same winner but different times, splits
+// or standings. In that case the original card and its pending best are stale.
 const resultOf = (need) =>
   JSON.stringify([
     need?.winner?.winner ?? need?.winner ?? null,
     need?.winner?.how ?? need?.how ?? null,
+    need?.variant?.order,
+    need?.variant?.lanes,
   ]);
 
 export class ModeHost {

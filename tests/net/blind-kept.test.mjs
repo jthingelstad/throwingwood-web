@@ -165,3 +165,37 @@ test("the host's page ends a resigned match whose throw to go cannot be", async 
   assert.equal(mode.did[0].started, false);
   assert.equal(mode.p.begunFor, 3);
 });
+
+test("only the owner of a lost committed seal gets the 4.1 no-result option", () => {
+  const { p } = stuckPage(Pitch);
+  const n = togo({ resignPending: null });
+  p.game = {
+    need: n,
+    engine: { version: "4.1.0" },
+    localSide: "A",
+    blindKept: new Map(),
+  };
+  const actions = [];
+  p.cards = {
+    notice: (card) => {
+      actions.push(card);
+      return () => {};
+    },
+  };
+  p.watchTogo();
+  p.watchTogo();
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].test, "opening-lost");
+  p.observe = true;
+  assert.equal(p.missingSeal(), null);
+  p.observe = false;
+  p.game.blindKept.set("1:A", { reveal: { type: "togoReveal", side: "A" } });
+  assert.equal(p.missingSeal(), null);
+  p.game.blindKept.clear();
+  n.thrown.A = true;
+  assert.equal(p.missingSeal(), null);
+  actions[0].actions[0][1](); // no resignation on a stale card
+  n.thrown.A = false;
+  p.game.engine.version = "3.3.4";
+  assert.equal(p.missingSeal(), null);
+});

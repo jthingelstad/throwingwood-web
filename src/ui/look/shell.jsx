@@ -250,11 +250,15 @@ export function PlayScreen({
             mode={now}
             level={modeLevel}
             botArt={BOT_ART}
-            href={pitchHref(`solo=1&variant=${now.id}&play=1`)}
+            href={pitchHref(
+              `solo=1&variant=${now.id}&play=1${now.resumeOnly ? "&resume=1" : ""}`,
+            )}
             change={PLAY_TEXT.change}
             onLevel={onModeLevel}
           />
-          <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+          {!now.resumeOnly ? (
+            <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+          ) : null}
         </div>
       ) : null}
       <div class="lk-play-main" hidden={!!now}>

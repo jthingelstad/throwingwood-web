@@ -98,7 +98,7 @@ import {
   YIELD_WORDS,
   OLD_SAVE_WORDS,
 } from "./game/solo-save.js";
-import { holdMatch, matchHeld } from "./game/match-lock.js";
+import { holdMatch, matchHeld, takeSlot } from "./game/match-lock.js";
 import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
 import { resendGame } from "./net/record.js";
 import { finishSolo, resendPending } from "./net/solo-recording.js";
@@ -162,6 +162,7 @@ import { webPush } from "./net/web-push.js";
 import {
   finishedModeGames,
   keptModeGame,
+  raceResult,
   modeLevel,
   modeOptions,
   modeOfRecord,
@@ -1079,8 +1080,16 @@ async function bootHome() {
           if (checkingHistory === whose) checkingHistory = null;
         });
     }
-    const ids = access.returning() ? modesHere(account) : [];
-    const key = `${whose}:${ids.join()}`;
+    const active = access.returning() ? modesHere(account) : [];
+    // A rollout can stop new games without stranding a game in progress.
+    // Its card only opens the saved game; it cannot create a new pitch.
+    const resumeOnly = config.stage4
+      ? (config.modeEngine?.modes ?? []).filter(
+          (id) => !active.includes(id) && !!keptModeGame(id),
+        )
+      : [];
+    const ids = [...active, ...resumeOnly];
+    const key = `${whose}:${active.join()}:${resumeOnly.join()}`;
     if (key === modesKey) return;
     modesKey = key;
     online = {};
@@ -1110,6 +1119,7 @@ async function bootHome() {
             .map(access.present)
             .map((mod) => ({
               beta: mod.beta,
+              resumeOnly: resumeOnly.includes(mod.id),
               id: mod.id,
               name: mod.name,
               get line() {
@@ -1466,7 +1476,9 @@ async function modeDoor(cards) {
     offline: () =>
       config.stage4 &&
       solo &&
-      (access.visible(null).includes(variant) || !!keptModeGame(variant)),
+      (access.visible(null).includes(variant) ||
+        !!keptModeGame(variant) ||
+        !!raceResult(variant)),
     returning: () =>
       config.stage4 &&
       !solo &&
@@ -1750,7 +1762,9 @@ async function boot() {
     game.hand4 &&
     newGame &&
     mode === "solo" &&
-    (mod ? keptModeGame(mod.id) : prefs.get(SAVE_KEY, null));
+    (mod
+      ? (keptModeGame(mod.id) ?? raceResult(mod.id))
+      : prefs.get(SAVE_KEY, null));
   if (
     game.hand4 &&
     !params.has("nohowto") &&
@@ -2101,7 +2115,26 @@ function startSolo(
       game,
       takesThrow: takesThrow(),
     });
+  let releaseSlot;
+  const occupied = () => {
+    releaseSlot?.();
+    releaseSlot = null;
+    cards.notice({
+      title: phrase("A newer game was saved in another tab."),
+      text: phrase("Resume the newer game to keep playing."),
+      actions: [
+        [phrase("TRY AGAIN"), reload, "go"],
+        [phrase("HOME"), home, "quiet"],
+      ],
+      test: "solo-elsewhere",
+    });
+  };
   const play = async (o) => {
+    if (config.stage4) {
+      if (releaseSlot) return;
+      releaseSlot = await takeSlot("kubb", null, () => prefs.get(SAVE_KEY));
+      if (!releaseSlot) return occupied();
+    }
     share?.destroy();
     share = null;
     // a new match plays on the newest engine, after a kept one on an older (resume)
@@ -2140,7 +2173,8 @@ function startSolo(
       start: startStamp(now),
     });
     countStart(o);
-    if (await own(playingId())) keep(true);
+    if (await own(playingId())) keep(!config.stage4);
+    else if (config.stage4) occupied();
   };
   game.onNeed = (need) => {
     cards.tick(game);
@@ -2148,6 +2182,8 @@ function startSolo(
       // sent once (the trail is marked), kept apart until the api has kept it; the
       // finished match leaves the slot, if it is still its own (solo-save.js)
       const id = playingId();
+      releaseSlot?.();
+      releaseSlot = null;
       // the winner card of a match this device played, once a match
       if (finished !== id) {
         finished = id;
@@ -2410,12 +2446,16 @@ function startSolo(
     options();
   };
   const resume = async (offered) => {
-    if (!(await own(offered.id))) return begin();
+    if (config.stage4) {
+      releaseSlot = await takeSlot("kubb", offered, () => prefs.get(SAVE_KEY));
+      if (!releaseSlot) return occupied();
+    }
+    if (!(await own(offered.id))) return config.stage4 ? occupied() : begin();
     // The card may have stayed open while another tab played and closed.
     const save = readSave(engines.carried());
     if (save?.id !== offered.id) {
       letGo(offered.id);
-      return begin();
+      return config.stage4 ? occupied() : begin();
     }
     try {
       // a match kept on an older engine the page carries goes on on that engine
@@ -2430,6 +2470,8 @@ function startSolo(
     } catch (err) {
       console.warn("The kept match could not be resumed:", err);
       letGo(save.id);
+      releaseSlot?.();
+      releaseSlot = null;
       clearSave(save.id);
       begin();
     }
@@ -2469,7 +2511,7 @@ function startSolo(
   }
   if (!save) return begin();
   matchHeld(save.id).then(async (held) => {
-    if (held) return begin();
+    if (held) return config.stage4 ? occupied() : begin();
     // a Kid match KID MODE kept before Kid was taken out (src/game/kid-mode.js): let go
     // without a word, never offered, never recorded
     if (kidStart(save.start)) {
@@ -2487,10 +2529,15 @@ function startSolo(
       home,
       resume: () => resume(save),
       fresh: async () => {
+        const drop = config.stage4
+          ? await takeSlot("kubb", save, () => prefs.get(SAVE_KEY))
+          : null;
+        if (config.stage4 && !drop) return occupied();
         if (await own(save.id)) {
           clearSave(save.id);
           letGo(save.id);
         }
+        drop?.();
         begin();
       },
     });

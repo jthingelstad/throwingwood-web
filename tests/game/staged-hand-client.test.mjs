@@ -536,6 +536,7 @@ browserTest(
     assert.equal((await host("state")).innings, 6);
     await host("close");
     const { code, invite } = await host("host", { innings: 9 });
+    const hostPage = site.browser.contexts().at(-1).pages()[0];
     assert.equal(invite, "/p/" + code + "?variant=baseball");
     await guest("join", { code });
     // The mode hint can go missing from a copied link. A watcher must still enter
@@ -640,6 +641,24 @@ browserTest(
     await guest("rematch");
     const next = await lag(2);
     assert.equal(next[0].seq, 0);
+    // Losing a committed throw must not fabricate a second throw or
+    // reveal. The room follows the existing no-result resignation path.
+    await host("reconnect");
+    await lag(2);
+    await host("throw");
+    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
+    await hostPage.evaluate(
+      (code) => localStorage.removeItem("kubb.blind." + code),
+      code,
+    );
+    await host("reconnect");
+    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
+    await guest("throw");
+    await hostPage.locator("[data-test=opening-lost] button").first().click();
+    await hostPage.waitForSelector("[data-test=mode-lobby]", {
+      timeout: 25000,
+    });
+    assert.equal((await host("state")).mode, "lobby");
   },
 );
 
@@ -709,10 +728,16 @@ browserTest(
     await p.goto(home);
     await p.waitForSelector("[data-test=modes-next]");
     await p.click("[data-test=mode-now]");
-    assert.equal(
-      await p.locator("[data-test=modes-all] [data-mode=baseball]").count(),
-      0,
+    await p.click("[data-test=modes-all] [data-mode=baseball]");
+    assert.match(
+      await p.locator("[data-test=mode-play]").getAttribute("href"),
+      /resume=1/,
     );
+    assert.equal(await p.locator("[data-test=mode-friend]").count(), 0);
+    assert.equal(await p.locator("[data-test=mode-level]").count(), 0);
+    await p.click("[data-test=mode-play]");
+    await aiming(p);
+    assert.equal((await kept()).id, before.id);
   },
 );
 

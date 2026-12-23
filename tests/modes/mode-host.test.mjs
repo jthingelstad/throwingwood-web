@@ -367,3 +367,29 @@ test("each mode's module keeps to the seam", async () => {
     for (const s of fixtures.steps) assert.equal(s.view.id, id, s.label);
   }
 });
+
+test("a corrected lane time refreshes a race result even when its winner stays the same", async () => {
+  const log = [];
+  const game = fakeGame();
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      end: () => ({
+        show: (need) => log.push(need.variant.lanes.A.time),
+        destroy: ({ replaced }) => log.push(replaced),
+      }),
+    },
+    { root: new El("div") },
+  );
+  for (const time of [11000, 11000, 11002]) {
+    take(game, host, {
+      kind: "over",
+      winner: "A",
+      how: "king",
+      variant: { events: [], lanes: { A: { time }, B: { time: 12000 } } },
+    });
+    await settle();
+  }
+  assert.deepEqual(log, [11000, true, 11002]);
+});
