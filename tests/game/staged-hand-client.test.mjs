@@ -8,7 +8,7 @@ import { message } from "../../src/game/messages.js";
 import { saveOf } from "../../src/game/solo-save.js";
 import { handBox } from "../../src/render/throw-hand.js";
 import { makePitchCode } from "../../src/net/pitch-client.js";
-import { serve, VIEWPORTS, joinPitch, played, sit } from "./browser.mjs";
+import { serve, VIEWPORTS, played, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -18,13 +18,15 @@ if (!available)
   );
 const browserTest = available ? test : test.skip;
 
-let local, site;
+let local, site, old;
 before(async () => {
   if (!available) return;
   local = await startPitchServer({ stage4: true, modes: ["baseball"] });
   site = await serve({ stage4: true, api: local.httpUrl, togo: true });
+  old = await serve({ api: local.httpUrl });
 });
 after(async () => {
+  if (old) await old.close();
   if (site) await site.close();
   if (local) await local.close();
 });
@@ -35,8 +37,8 @@ const sample = JSON.parse(
   fs.readFileSync("tests/fixtures/baseball-hand.json", "utf8"),
 );
 
-async function player(t, options) {
-  const ctx = await site.browser.newContext(options);
+async function player(t, options, build = site) {
+  const ctx = await build.browser.newContext(options);
   t.after(() => ctx.close());
   const page = await ctx.newPage();
   const errors = [];
@@ -326,22 +328,82 @@ browserTest(
   },
 );
 
+async function seated(t, hostBuild, guestBuild) {
+  const code = makePitchCode();
+  async function join(build, options) {
+    const p = await player(t, options, build);
+    await played(p.context());
+    await p.addInitScript(() => {
+      localStorage.setItem("kubb:throw", JSON.stringify("hard"));
+      localStorage.setItem("kubb:throw4", JSON.stringify("easy"));
+    });
+    await p.goto(
+      build.base +
+        "/p/" +
+        code +
+        "?nohowto=1&pitchserver=" +
+        encodeURIComponent(local.url),
+    );
+    await p.waitForFunction(
+      () => window.__kubb?.pitch?.room?.status === "open",
+    );
+    return p;
+  }
+  const host = await join(hostBuild, VIEWPORTS.desktop);
+  const guest = await join(guestBuild, VIEWPORTS.portrait);
+  await sit(host, "A");
+  await sit(guest, "B");
+  await host.waitForFunction(
+    () => window.__kubb.pitch.room.doc.teams.B.length === 1,
+  );
+  return { host, guest, code };
+}
+
+async function checkThrows(page, expected) {
+  await page.waitForFunction(
+    () =>
+      window.__kubb?.game.mode === "match" && !window.__kubb.game.engine.job,
+  );
+  const result = await page.evaluate(() => {
+    const { game: g, pitch: p } = window.__kubb;
+    const lineup = JSON.parse(g.engine.snapshot()).save.lineup;
+    return {
+      level: g.throwLevel,
+      presence: p.room.me.throw,
+      lobby: p.lobby.throwV,
+      lineup: [lineup.A[0].throw, lineup.B[0].throw],
+      prefs: ["throw", "throw4"].map((k) =>
+        JSON.parse(localStorage.getItem("kubb:" + k)),
+      ),
+    };
+  });
+  assert.deepEqual(result, {
+    level: expected,
+    presence: expected,
+    lobby: expected,
+    lineup: [expected, expected],
+    prefs: ["hard", "easy"],
+  });
+}
+
+for (const role of ["host", "guest"])
+  browserTest(
+    `a staged ${role} announces the older throw level before the first mixed lineup`,
+    async (t) => {
+      const { host, guest } = await seated(
+        t,
+        role === "host" ? site : old,
+        role === "host" ? old : site,
+      );
+      await host.click("[data-test=lobby-start]");
+      for (const p of [host, guest]) await checkThrows(p, "hard");
+    },
+  );
+
 browserTest(
   "a 3.3 observer gets the update notice while 4.1 players keep throwing",
   async (t) => {
-    const old = await serve({ api: local.httpUrl });
-    t.after(() => old.close());
-    const code = makePitchCode();
-    const host = await joinPitch(site, local, code);
-    const guest = await joinPitch(site, local, code, "portrait");
-    t.after(() =>
-      Promise.all([host.context().close(), guest.context().close()]),
-    );
-    await sit(host, "A");
-    await sit(guest, "B");
-    await host.waitForFunction(
-      () => window.__kubb.pitch.room.doc.teams.B.length === 1,
-    );
+    const { host, guest, code } = await seated(t, site, site);
     const ctx = await old.browser.newContext({
       ...VIEWPORTS.desktop,
       locale: "de-DE",
@@ -373,6 +435,7 @@ browserTest(
       await notice.getByRole("button", { name: "ZUSCHAUEN" }).count(),
       0,
     );
+    for (const p of [host, guest]) await checkThrows(p, "easy");
     await aiming(host);
     await stroke(host, "opening");
     for (const p of [host, guest, watcher])
@@ -401,6 +464,6 @@ browserTest(
       [true, null, 0, false, 0],
     );
     assert.ok(await notice.isVisible());
-    assert.deepEqual([...errors, ...host.errors, ...guest.errors], []);
+    assert.deepEqual(errors, []);
   },
 );

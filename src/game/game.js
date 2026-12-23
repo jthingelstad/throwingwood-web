@@ -685,6 +685,7 @@ export class Game {
   // carries, docs/ENGINES.md), or back from it. The engine left keeps its session;
   // the one taken is told the wide box afresh.
   useEngine(engine) {
+    this.useThrowEngine(engine?.version);
     if (!engine || engine === this.engine) return;
     // a throw in flight on the engine left is completed there first
     this.finishJob();
@@ -697,21 +698,6 @@ export class Game {
       this.engineWide = false;
     }
     this.cancelSwipe();
-    // A staged client can resume a 3.x match or join a 3.x pitch. Select
-    // the input path with the match, including when returning from replay.
-    if (typeof engine?.version === "string") {
-      const hand4 = engine.version.startsWith("4.");
-      if (this.hand4 !== hand4) {
-        this.hand4 = hand4;
-        this.throwHand = hand4 || prefs.get("throwShow", null) === "hand";
-        this.throwLevel = this.standardOnly
-          ? THROW_DEFAULT
-          : hand4
-            ? loadHand(prefs)
-            : loadThrow(prefs);
-        this.timedLast = this.comparison = null;
-      }
-    }
     this.engine = engine;
     engine?.setImpacts?.(true);
     this.wide = null;
@@ -1446,6 +1432,27 @@ export class Game {
       return this.throwLevel;
     // An omitted throw on a player means Standard, even on an Easy device.
     return player.throw ?? THROW_DEFAULT;
+  }
+
+  // Match the controls and preference to the negotiated engine before the
+  // lobby commits its lineup. A switch reads the other preference without
+  // saving over either choice or resetting a practice session in progress.
+  useThrowEngine(version) {
+    if (typeof version !== "string") return;
+    const hand4 = version.startsWith("4.");
+    if (this.hand4 === hand4) return;
+    this.hand4 = hand4;
+    this.throwHand = hand4 || prefs.get("throwShow", null) === "hand";
+    this.timedLast = this.comparison = null;
+    const t = this.standardOnly
+      ? THROW_DEFAULT
+      : hand4
+        ? loadHand(prefs)
+        : loadThrow(prefs);
+    if (t !== this.throwLevel) {
+      this.throwLevel = t;
+      for (const f of this.throwWatch) f(t);
+    }
   }
 
   setThrowLevel(v) {

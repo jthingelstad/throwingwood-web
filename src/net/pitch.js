@@ -1169,6 +1169,9 @@ export class Pitch {
     const r = this.room;
     if (!this.lobby || this.mode !== "lobby" || r.status !== "open") return;
     const e = this.roomEngine();
+    // Announce the level before the engine. That way another host can use
+    // this player's own level as soon as it sees the new announcement.
+    this.game.useThrowEngine?.(e.speak);
     this.speak(e.speak);
     this.sayName();
     this.prefetch(e.engine);
@@ -1340,7 +1343,13 @@ export class Pitch {
     const e = this.roomEngine();
     // the seats with no kept name are named by the lineup (engine 3.0.3), on the
     // match's engine, from every member on the pitch
-    let lu = this.checkedLineup(lineup(doc, room.members, e.engine));
+    this.game.useThrowEngine?.(e.speak);
+    // setMe has already updated our presence. Its broadcast can still be
+    // in flight when the host presses START or requests a rematch.
+    const players = room.members.map((m) =>
+      m.id === room.you ? { ...m, me: { ...m.me, throw: room.me?.throw } } : m,
+    );
+    let lu = this.checkedLineup(lineup(doc, players, e.engine));
     if (!lu) {
       this.lobby.say(phrase("Nobody is on a team yet."));
       return;
