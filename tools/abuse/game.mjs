@@ -203,10 +203,7 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
       bad("server-error", JSON.stringify(l.text).slice(0, 600));
   }
   const ms = Date.now() - t0;
-  const known =
-    players
-      .map((p) => knownFault(p, problems, world.lines.slice(from)))
-      .find(Boolean) ?? null;
+  const known = knownFault(problems);
   const result = {
     spec,
     ok: problems.length === 0,
@@ -267,25 +264,12 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
   return result;
 }
 
-// A fault already written up (the review's numbers), so a run can go on past it.
-function knownFault(p, problems, lines) {
+// What needs no look: a name for it, so it can be told from a fault. A fault written up and
+// not fixed yet can be named here too.
+function knownFault(problems) {
   const said = (re) => problems.some((x) => re.test(`${x.kind}: ${x.text}`));
-  // a kubb asked to be raised that has no end in bounds
-  if (
-    (p.last?.kind === "raise" && p.last?.noEnd) ||
-    said(/cannot be raised in bounds/)
-  )
-    return "known 1";
-  // a throw of a race that came over two seconds late: nobody's result stands
-  if (
-    said(/^check: .*checked false/) &&
-    lines.some((l) => l.event === "verify" && l.step === "stamps")
-  )
-    return "results 5";
   // two builds that say they cannot play together, before a game starts: as it should be
   if (said(/another version of/)) return "told to update";
-  // a second tab's new game put in the place of the first one's
-  if (said(/^game-gone/)) return "client 4";
   return null;
 }
 
