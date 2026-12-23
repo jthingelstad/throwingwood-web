@@ -77,8 +77,8 @@ export default {
   home: {
     scenery: { src: scenery, base: "#f1c785" },
     place: "Speedway",
-    line: "King Race",
-    go: "RACE",
+    // (PLAY asks which)
+    line: "King Race or Kubb 99",
   },
   brief,
   // the second game has a hall of computers, not one
