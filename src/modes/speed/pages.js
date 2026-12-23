@@ -116,6 +116,7 @@ export function end(ctx) {
   ctx.root.append(root);
   let shown = null;
   let unwatch = null;
+  let unkeep = null;
   return {
     show(need, view) {
       const side = view?.lane ?? ctx.mySide() ?? "A";
@@ -243,7 +244,7 @@ export function end(ctx) {
         ],
       );
       sayBest();
-      whenItStands(view, paid, keep);
+      unkeep = whenItStands(view, paid, { won: head.won, time: me.time }, keep);
       unwatch?.();
       unwatch = watchVerdict(view, paid, (state, row) => {
         top.say(card.el, state, head, () => tooCloseHead(view, row, side));
@@ -251,8 +252,10 @@ export function end(ctx) {
       root.replaceChildren(card.el);
       card.focus();
     },
-    destroy() {
+    // (gone for a rematch, the time is still kept once the race's row has it)
+    destroy({ replaced = false } = {}) {
       unwatch?.();
+      if (replaced) unkeep?.();
       unshade();
       root.remove();
     },

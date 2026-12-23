@@ -50,15 +50,26 @@ export function tooCloseHead(view, row, side) {
 }
 
 // Your time as this browser's best, once the race is known to stand: `keep()` at once for a
-// race against the computer; between people when its row says somebody won, and it is asked
-// for after the card has gone. No row, or one too close to call: not kept.
-export function whenItStands(view, paid, keep) {
-  if (!amongPeople(view)) return keep();
-  if (!paid?.row) return; // (somebody only watching: not their time)
+// race against the computer; between people when its row has this very run (`mine`: whether
+// you won and your finish, as the card says them), and it is asked for after the card has
+// gone. No row, one too close to call, or one of another run: not kept. Returns what stops
+// the waiting, for a card whose run is not the match's after all.
+export function whenItStands(view, paid, mine, keep) {
+  if (!amongPeople(view)) {
+    keep();
+    return () => {};
+  }
+  if (!paid?.row) return () => {}; // (somebody only watching: not their time)
+  let stopped = false;
   paid.stay = true;
   paid.row.then((row) => {
-    if (row && row.how !== TOO_CLOSE) keep();
+    if (stopped || !row || row.how === TOO_CLOSE) return;
+    if ((row.won === true) === mine.won && row.time === mine.time) keep();
   });
+  return () => {
+    stopped = true;
+    paid.stay = false;
+  };
 }
 
 // The end card's state as it is known: say("held") now where it could be too close, then

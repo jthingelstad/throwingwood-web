@@ -1614,6 +1614,7 @@ both(
       how: "king",
       resigned: false,
       ownClock: true,
+      time: 31240,
     };
     const of = MODE_CHIPS.speed.perDay;
     for (let i = 0; i < of - 1; i++) await sendHome(s, a, race(i + 1));
@@ -1636,6 +1637,7 @@ both(
     const games = await listHome(s, a, "speed");
     const row = games.find((x) => x.id === last.json.id);
     assert.deepEqual([row.checked, row.chips, row.game], [true, 0, "kingrace"]);
+    assert.equal(row.time, 31240);
     // whose clock a time came from is kept with it
     const rows = (await s.store.query(`acct#${a.id}`)).filter((r) =>
       r.sk.startsWith("mode-game#speed#"),

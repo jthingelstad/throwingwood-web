@@ -105,8 +105,8 @@ export default {
         part ??= view?.many ? manyEnd(ctx) : end(ctx);
         part.show(need, view);
       },
-      destroy() {
-        part?.destroy();
+      destroy(why) {
+        part?.destroy(why);
       },
     };
   },
