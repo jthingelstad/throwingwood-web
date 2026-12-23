@@ -17,7 +17,7 @@ import {
   groundOf,
   setOf as daySetOf,
 } from "./palette.js";
-import { DAYLIGHT } from "./world.js";
+import { DAYLIGHT, drawPieces } from "./world.js";
 import {
   farToNear,
   groundLines,
@@ -239,7 +239,9 @@ function mownPitch(ctx, cam, kx, B, p, turned) {
 // Every neighbouring pitch: its ground (a Tournament's mown pitch, or `style.ground`:
 // the Court's mat and boards), its stakes and its pieces, the farthest first. pitches:
 // NEIGHBOURS' shape. style: { ground(ctx, cam, kx, B, p, turned), wood, reach } (reach:
-// m past either baseline the pitch's ground runs, for leaving it out).
+// m past either baseline the pitch's ground runs, for leaving it out). A pitch with
+// `solid` ({ set, paint, lt }) has its pieces, engine items from its near
+// baseline's middle, drawn as the player's own are (world.js drawPieces): for one close by.
 export function drawNeighbours(
   ctx,
   cam,
@@ -271,6 +273,12 @@ export function drawNeighbours(
     )
       continue;
     drawGround(ctx, cam, kx, B, p, turned);
+    if (p.solid) {
+      const at = (q) => ({ ...q, x: p.x + q.x, y: p.y + q.y });
+      drawPieces(ctx, cam, kx, B, p.pieces.map(at), p.solid);
+      style?.after?.(ctx, cam, kx, B, p, turned);
+      continue;
+    }
     const things = [
       ...p.pieces.map((q) => ({
         ...q,

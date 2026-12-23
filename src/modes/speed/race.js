@@ -3,8 +3,8 @@
 // here: ms since GO, from the game's race clock where it has one (ctx.clock, the start's
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import { otherOf } from "./words.js";
-import { pieceKeys } from "../../render/piece-keys.js";
 import { besides, isIn, landing } from "./many-view.js";
+import { Rivals } from "./rivals.js";
 
 // How long a rival who went out stays on the pitch beside yours, ms: long enough to see it.
 const OUT_STAYS = 3000;
@@ -21,9 +21,7 @@ export class Race {
     this.source = null; // () => ms since GO, or null
     this.at = null; // the view's clock when it was taken, and when
     this.takenAt = 0;
-    this.fell = new Map(); // lane:id -> when (performance.now()) it fell on the page
-    this.listeners = new Set();
-    this.pieces = new Map(); // lane -> { from, to, at, ease } (settle)
+    this.rivals = new Rivals(); // the other lanes' pieces (piecesAt)
     this.pair = []; // the second game's rivals beside yours, [left, right] (beside)
     this.pairOut = null; // when one of them went out
     this.told = null; // the view the page tells (seen)
@@ -33,8 +31,9 @@ export class Race {
 
   // view: the engine's need().variant. side: this device's lane when the view does not
   // say (the engine's `lane`). items: the other lanes' pieces as they stand, by lane, where
-  // the game hands them over (the race's view().lanes[K].items), else the view's own.
-  take(view, side, items = null) {
+  // the game hands them over (the race's view().lanes[K].items), else the view's own; frame:
+  // the one they are in.
+  take(view, side, items = null, frame = "A") {
     const before = this.view;
     this.view = view;
     this.side = view?.lane || side || "A";
@@ -47,30 +46,33 @@ export class Race {
         batons: view.lanes[this.side].batons,
         kubbs: land.kubbs ?? [],
       };
-    for (const X of Object.keys(view?.lanes ?? {})) {
-      // (the game's lanes are { X: { items } }, Race:view's)
-      const got = items?.[X]?.items ?? view.lanes[X].items;
-      if (got) this.settle(X, got, now);
-    }
     if (view?.at != null && view.at !== before?.at) {
       this.at = view.at;
       this.takenAt = performance.now();
     }
-    // kubbs newly down on either lane fall from now (the Speedway's pitches)
+    const clock = this.clock();
     for (const X of Object.keys(view?.lanes ?? {})) {
-      for (const id of view.lanes[X].down ?? []) {
-        const k = `${X}:${id}`;
-        if (!this.fell.has(k)) this.fell.set(k, before ? now : -1e9);
-      }
+      if (X === this.side) continue;
+      // (the game's lanes are { X: { items } }, Race:view's)
+      const got = items?.[X]?.items ?? view.lanes[X].items;
+      if (got) this.rivals.take(X, view.lanes[X], got, clock, now, frame);
     }
-    for (const fn of this.listeners) fn(view);
   }
 
   get mine() {
     return this.view?.lanes?.[this.side] ?? null;
   }
+  // King Race's other lane, as it is seen: its baton in the air has changed nothing yet.
   get theirs() {
-    return this.view?.lanes?.[otherOf(this.side)] ?? null;
+    const lane = this.view?.lanes?.[this.other] ?? null;
+    if (!lane || this.view.many || this.view.phase === "over") return lane;
+    return this.rivals.told(this.other, this.clock()) ?? lane;
+  }
+  // ms until what lane X's baton in the air does may be told.
+  unseen(X) {
+    return this.view?.phase === "over"
+      ? 0
+      : this.rivals.unseen(X, this.clock());
   }
   get other() {
     return otherOf(this.side);
@@ -152,15 +154,6 @@ export class Race {
     return this.pair;
   }
 
-  // When a lane's pieces last changed, and whether they still move.
-  movedAt(X) {
-    return this.pieces.get(X)?.at ?? 0;
-  }
-  moving(X, now = performance.now()) {
-    const p = this.pieces.get(X);
-    return !!p && now - p.at < p.ease * 1000 + 50;
-  }
-
   // Whether the race's clock runs: counting down, racing, or waiting on the photo.
   running() {
     const p = this.view?.phase;
@@ -187,71 +180,22 @@ export class Race {
     return this.at + (performance.now() - this.takenAt);
   }
 
-  // A lane's pieces as they stand, new: each moves from where it was drawn to there over
-  // `ease` s, so a throw that arrives late still plays as a fall, never a jump.
-  settle(X, items, now, ease = 0.35) {
-    const was = this.pieces.get(X);
-    const from = was ? this.piecesAt(X, now) : null;
-    this.pieces.set(X, { from, to: items, at: now, ease: was ? ease : 0 });
+  // ms since GO on the game's own clock, which runs on when the race is decided: a baton
+  // still in the air then lands.
+  clock() {
+    const t = this.source?.();
+    return t != null && Number.isFinite(t) ? t : this.race();
   }
 
-  // A lane's pieces at `now` (performance.now()): { id, kind, team, x, y, z, axis }, or
-  // null when the game gave none (the Speedway then draws from the counts).
+  // A rival's pieces now (rivals.js at), or null when the game gave none.
   piecesAt(X, now = performance.now()) {
-    const p = this.pieces.get(X);
-    if (!p) return null;
-    const k = p.ease > 0 ? Math.min(1, (now - p.at) / 1000 / p.ease) : 1;
-    const e = k * k * (3 - 2 * k);
-    // (a lane keeps every baton thrown under one id: pieceKeys tells them apart)
-    const was = p.from ?? [];
-    const before = new Map(pieceKeys(was).map((k, i) => [k, was[i]]));
-    const keys = pieceKeys(p.to);
-    return p.to.map((it, i) => {
-      const to = posed(it);
-      const a = before.get(keys[i]);
-      if (!a || e >= 1) return to;
-      const mix = (u, v) => u + (v - u) * e;
-      const ax = a.axis.map((v, i) => mix(v, to.axis[i]));
-      const n = Math.hypot(...ax) || 1;
-      return {
-        ...to,
-        x: mix(a.x, to.x),
-        y: mix(a.y, to.y),
-        z: mix(a.z, to.z),
-        axis: ax.map((v) => v / n),
-      };
-    });
-  }
-
-  // When (performance.now()) a lane's piece fell on the page, or null while it stands.
-  fellAt(lane, id) {
-    return this.fell.get(`${lane}:${id}`) ?? null;
+    return this.rivals.at(X, this.clock(), now);
   }
 }
 
-// An engine item ({ id, kind, team, x, y, z, qw, qx, qy, qz }) as the Speedway draws a
-// neighbour's piece: its centre and its long axis, the body's z turned by its rotation.
 // A lane's name: a person's as the race has it (their card's), a computer's as the page
 // names it (its level, "Pro Bot"), the way Kubb's end screen does.
 export function laneName(ctx, lane, X, fallback) {
   const page = ctx.side(X)?.name;
   return (lane?.cpu ? (page ?? lane?.name) : (lane?.name ?? page)) ?? fallback;
-}
-
-export function posed(it) {
-  if (it.axis) return it;
-  const { qw = 1, qx = 0, qy = 0, qz = 0 } = it;
-  return {
-    id: it.id,
-    kind: it.kind,
-    team: it.team,
-    x: it.x,
-    y: it.y,
-    z: it.z ?? 0,
-    axis: [
-      2 * (qx * qz + qw * qy),
-      2 * (qy * qz - qw * qx),
-      1 - 2 * (qx * qx + qy * qy),
-    ],
-  };
 }

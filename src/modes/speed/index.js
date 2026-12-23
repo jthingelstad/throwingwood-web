@@ -26,12 +26,14 @@ const raceNow = () => (race ??= new Race());
 
 export function place({ reduced = false } = {}) {
   race = new Race();
+  race.rivals.reduced = reduced;
   return makeSpeedway({ reduced, race });
 }
 
 export function hud(ctx) {
   const r = raceNow();
   r.source = ctx.clock ?? null;
+  r.rivals.ask = ctx.laneAt ?? null;
   // King Race's HUD, or the second game's: the first view says which (its `many`)
   let part = null;
   return {

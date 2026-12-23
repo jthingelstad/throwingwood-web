@@ -411,8 +411,9 @@ export class Engine {
     if (Number.isFinite(opts.now)) a.now = opts.now;
     return this.sliced("cpuPlay", a, done);
   }
-  showAt(t) {
-    return this.call("showAt", { t });
+  // The last throw at shown time t, s. lane: a race's, any lane's own (engine 4.0.3).
+  showAt(t, lane) {
+    return this.call("showAt", lane ? { t, lane } : { t });
   }
 
   // ---- a replay (session/replay.lua) ----

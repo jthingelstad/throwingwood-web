@@ -403,7 +403,12 @@ export function makeManyHud(ctx, race) {
   }
 
   function update(view) {
-    race.take(view, ctx.mySide() ?? "A", ctx.lanes?.() ?? null);
+    race.take(
+      view,
+      ctx.mySide() ?? "A",
+      ctx.lanes?.() ?? null,
+      ctx.lanesFrame?.(),
+    );
     paint();
     if (!raf) frame();
   }
