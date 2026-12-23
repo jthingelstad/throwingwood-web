@@ -21,6 +21,13 @@ export function sceneMaker(mod, id = null) {
   );
 }
 
+// Who won and how, as one word to compare.
+const resultOf = (need) =>
+  JSON.stringify([
+    need?.winner?.winner ?? need?.winner ?? null,
+    need?.winner?.how ?? need?.how ?? null,
+  ]);
+
 export class ModeHost {
   // game: the Game. mod: the module. root: the page's #ui. actions: what the shell offers
   // at the end ({ again, home, games }, each a function or absent).
@@ -183,9 +190,14 @@ export class ModeHost {
     const done = need.kind === "over" || this.doneEarly(view);
     // a match that is not over after all (a new game on the same page)
     if (!done && this.ended) this.dropEnd();
+    // over another way than the end shown says (a shared race made again from the pitch's
+    // log): that end goes, and the right one shows
+    if (need.kind === "over" && this.ended && !this.endEarly)
+      if (this.endOf !== resultOf(need)) this.dropEnd();
     // the end shown early, and now the match is over: the end again, with what that adds
     if (need.kind === "over" && this.endEarly) {
       this.endEarly = false;
+      this.endOf = resultOf(need);
       this.parts.end?.show?.(need, view);
     }
     this.playing = this.play(events, view)
@@ -328,6 +340,7 @@ export class ModeHost {
     if (this.ended) return;
     this.ended = true;
     this.endEarly = early;
+    this.endOf = resultOf(this.game.need);
     // a race held while the page was away, and ended by the throw then in the air
     this.game.raceResume?.();
     // the rest of the match runs out behind the end, fast (Game.raceRush)
@@ -339,6 +352,7 @@ export class ModeHost {
   dropEnd() {
     this.ended = false;
     this.endEarly = false;
+    this.endOf = null;
     this.parts.end?.destroy?.();
     this.parts.end = null;
     this.slots.end.replaceChildren();
