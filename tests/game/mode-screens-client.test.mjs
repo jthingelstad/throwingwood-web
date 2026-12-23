@@ -146,6 +146,32 @@ browserTest(
 );
 
 browserTest(
+  "Kubb 99 on a wide screen: a throw's result stands under the block and its callout",
+  { timeout: 120000 },
+  async () => {
+    const { ctx, page } = await player(1440, 900);
+    await open(page, "variant=speed&game=many");
+    await page.waitForSelector(".many-plate", { timeout: 60000 });
+    for (const [w, h] of [
+      [1600, 1000],
+      [1440, 900],
+      [1280, 800],
+      [1120, 745],
+      [1024, 700],
+    ]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForTimeout(400);
+      const hit = await box(page, "[data-test=many-hit]");
+      const verdict = await page.evaluate(
+        () => document.querySelector(".center").getBoundingClientRect().top,
+      );
+      assert.ok(verdict >= hit.b, `${w}x${h}: ${verdict}, under ${hit.b}`);
+    }
+    await ctx.close();
+  },
+);
+
+browserTest(
   "a race's end on a phone: the shade over the whole screen, the table's names and batons on it",
   { timeout: 120000 },
   async () => {
