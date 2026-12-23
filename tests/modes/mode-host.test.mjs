@@ -165,6 +165,37 @@ test("the end comes after the last moment, once, and goes with a new game", asyn
   assert.deepEqual(log, ["moment", "end", "gone"]);
 });
 
+test("a match over another way than its end shows has the right end: once each", async () => {
+  const log = [];
+  const game = fakeGame();
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      end: () => ({
+        show: (need) => log.push(need.winner.winner),
+        destroy: () => log.push("gone"),
+      }),
+    },
+    { root: new El("div") },
+  );
+  const over = (winner, how = "king") => ({
+    kind: "over",
+    winner: { winner, how },
+    variant: { events: [] },
+  });
+  take(game, host, over("A"));
+  await settle();
+  take(game, host, over("A"));
+  await settle();
+  assert.deepEqual(log, ["A"]);
+  take(game, host, over("B"));
+  await settle();
+  take(game, host, over("B"));
+  await settle();
+  assert.deepEqual(log, ["A", "gone", "B"]);
+});
+
 test("a part that throws does not stop the game", async () => {
   const errors = [];
   const game = fakeGame({ onError: (e) => errors.push(e.message) });
