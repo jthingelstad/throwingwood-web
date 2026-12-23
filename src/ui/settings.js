@@ -16,6 +16,7 @@ import {
   THROWS,
   THROW_NOTE,
   loadThrow,
+  loadHand,
   saveThrow,
 } from "../game/throw-level.js";
 import { prefs } from "../game/prefs.js";
@@ -283,7 +284,7 @@ export function deviceRows(
 // The same settings with no game around them: read from and written to the prefs
 // the game reads when it starts (src/game/game.js, src/game/sound.js). names: the
 // engine's door (src/game/names.js).
-export function prefsDevice(store = prefs, names) {
+export function prefsDevice(store = prefs, names, hand4 = false) {
   return {
     names,
     name: loadName(store, names),
@@ -299,9 +300,9 @@ export function prefsDevice(store = prefs, names) {
       this.meterSide = v === "left" ? "left" : "right";
       store.set("meterSide", this.meterSide);
     },
-    throwLevel: loadThrow(store),
+    throwLevel: hand4 ? loadHand(store) : loadThrow(store),
     setThrowLevel(v) {
-      this.throwLevel = saveThrow(store, v);
+      this.throwLevel = saveThrow(store, v, hand4);
     },
     muted: !!store.get("muted", false),
     setMuted(on) {
@@ -321,8 +322,11 @@ export function prefsDevice(store = prefs, names) {
 
 // /settings/: the device's settings as a card of their own, reached from the gear on
 // the web game's page, with DONE back to it. The engine is loaded for the names only.
-export function openSettingsPage(root, { home, names, release = null }) {
-  const dev = prefsDevice(prefs, names);
+export function openSettingsPage(
+  root,
+  { home, names, release = null, hand4 = false },
+) {
+  const dev = prefsDevice(prefs, names, hand4);
   // the card is the page: its title is the page's one h1
   const body = settingsCard(dev, {
     done: home,
@@ -343,9 +347,9 @@ export function openSettingsPage(root, { home, names, release = null }) {
 // The /settings/ page (openSettingsPage) stays for links from elsewhere.
 export function openSettingsOver(
   root,
-  { names, release = null, onClose = null },
+  { names, release = null, onClose = null, hand4 = false },
 ) {
-  const dev = prefsDevice(prefs, names);
+  const dev = prefsDevice(prefs, names, hand4);
   let sheet = null;
   const card = settingsCard(dev, {
     done: () => sheet?.close(),
@@ -359,7 +363,7 @@ export function openSettingsOver(
     kicker: SETTINGS_TEXT.title,
     close: [SETTINGS_TEXT.back, "settings-back"],
     test: "settings-over",
-    page: () => openSettingsOver(root, { names, release, onClose }),
+    page: () => openSettingsOver(root, { names, release, onClose, hand4 }),
     body: [card.el],
     onClose: (why) => {
       card.destroy?.();

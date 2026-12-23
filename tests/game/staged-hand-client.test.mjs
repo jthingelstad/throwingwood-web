@@ -1,0 +1,406 @@
+// The 4.0 client opt-in, a real local account and all of the engines carried
+// by one page. No network calls to the live site or the live pitch server.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { chromium } from "playwright";
+import { message } from "../../src/game/messages.js";
+import { saveOf } from "../../src/game/solo-save.js";
+import { handBox } from "../../src/render/throw-hand.js";
+import { makePitchCode } from "../../src/net/pitch-client.js";
+import { serve, VIEWPORTS, joinPitch, played, sit } from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
+
+const available = fs.existsSync(chromium.executablePath());
+if (!available)
+  console.log(
+    "# tests/game/staged-hand-client.test.mjs SKIPPED: no Playwright Chromium",
+  );
+const browserTest = available ? test : test.skip;
+
+let local, site;
+before(async () => {
+  if (!available) return;
+  local = await startPitchServer({ stage4: true, modes: ["baseball"] });
+  site = await serve({ stage4: true, api: local.httpUrl, togo: true });
+});
+after(async () => {
+  if (site) await site.close();
+  if (local) await local.close();
+});
+
+const kubb = "/p/k7m2qx4pz9ab?solo=1&play=1&social=accounts";
+const baseball = kubb + "&variant=baseball";
+const sample = JSON.parse(
+  fs.readFileSync("tests/fixtures/baseball-hand.json", "utf8"),
+);
+
+async function player(t, options) {
+  const ctx = await site.browser.newContext(options);
+  t.after(() => ctx.close());
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  t.after(() => assert.deepEqual(errors, []));
+  return page;
+}
+
+async function signIn(page, name) {
+  const send = async (method, path, data) => {
+    const r = await page.request[method](site.base + "/api/account/" + path, {
+      data,
+    });
+    assert.ok(r.ok(), path + " " + r.status());
+  };
+  const email = name + "@example.test";
+  await send("post", "start", { email, turnstile: "good" });
+  const code = /code: (\d{3} \d{3})/
+    .exec(local.mails.at(-1).text)[1]
+    .replace(" ", "");
+  await send("post", "verify", { email, code });
+  await send("put", "card", { name, king: "snow", city: null });
+}
+
+const aiming = (page) =>
+  page.waitForFunction(() => {
+    const g = window.__kubb?.game;
+    return (
+      g?.mode === "match" &&
+      g.phase === "aim" &&
+      g.mayAct() &&
+      !g.modal &&
+      !g.modeHost?.holding &&
+      g.out?.dial?.timing
+    );
+  });
+const stage = (page, lesson) =>
+  page.waitForFunction((lesson) => {
+    const g = window.__kubb?.game;
+    return (
+      g?.mode === "practice" &&
+      g.phase === "aim" &&
+      (g.lesson ?? null) === lesson
+    );
+  }, lesson);
+const stroke = async (page, id) => {
+  const sampleStroke = sample.strokes.find((s) => s.id === id);
+  const result = await page.evaluate(({ pressesMs, lagMs }) => {
+    const g = window.__kubb.game;
+    return pressesMs.map((ms) => g.throwButton(ms / 1000, lagMs / 1000));
+  }, sampleStroke);
+  assert.deepEqual(result, [true, true, true]);
+};
+async function resume(page, url, version, hashes) {
+  await page.goto(site.base + url + "&resume=1");
+  if (url === kubb) await page.click("[data-test=resume-go]");
+  await page.waitForFunction(() => window.__kubb?.game.trail?.kind === "match");
+  const result = await page.evaluate((n) => {
+    const g = window.__kubb.game;
+    return [
+      g.engine.version,
+      !!g.hand4,
+      g.lesson ?? null,
+      g.trail.hashes.slice(0, n),
+    ];
+  }, hashes.length);
+  assert.deepEqual(result, [version, version.startsWith("4."), null, hashes]);
+}
+
+browserTest(
+  "a 320px German lesson leaves the field kubb and both buttons clear, then Baseball plays, saves and resumes a real bot reply",
+  async (t) => {
+    const page = await player(t, {
+      ...VIEWPORTS.portrait,
+      viewport: { width: 320, height: 568 },
+      locale: "de-DE",
+    });
+    await signIn(page, "Snow");
+    await page.goto(site.base + baseball);
+    await stage(page, "guided");
+    const hint = page.locator("[data-test=look-hint]");
+    const skip = page.locator("[data-test=hand-skip]");
+    const cue = (key) =>
+      page.waitForFunction(
+        (text) =>
+          document.querySelector("[data-test=hand-cue]")?.textContent === text,
+        message("timedHand." + key, {}, "de"),
+      );
+    await cue("ready");
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const { game: g, engines, config } = window.__kubb;
+        return [
+          g.engine.version,
+          engines.live(),
+          config.modePreview.version,
+          config.engines["4.1"].luaUrl === config.modeEngine.luaUrl,
+        ];
+      }),
+      ["4.1.0", ["4.1", "4.0"], "4.0.18", true],
+    );
+    const button = await hint.boundingBox(),
+      next = await skip.boundingBox();
+    assert.ok(next.x + next.width + 8 <= button.x && next.height >= 44);
+    assert.equal(await hint.textContent(), "WERFEN");
+    await hint.tap();
+    await cue("set");
+    const { layout, marker } = await page.evaluate(() => {
+      const g = window.__kubb.game;
+      return { layout: g.L, marker: g.out.aim.marker };
+    });
+    assert.equal(marker.y, 4.25);
+    const box = handBox(layout, true);
+    assert.ok(box.y + box.reach < 338, "above the standing field kubb");
+    assert.deepEqual(await hint.boundingBox(), button);
+    await hint.tap();
+    await cue("letGo");
+    await hint.tap();
+    await page.waitForFunction(
+      () => window.__kubb.game.play?.rec?.result?.down === 1,
+    );
+    await stage(page, "field");
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        const { x, y } = g.out.aim.marker;
+        return { x, y, toppled: g.items[0].toppled };
+      }),
+      sample.reset,
+    );
+    await stroke(page, "repeat");
+    // Seed the match as in the reference, so the player wins the choice.
+    const go = page.locator("[data-test=setup-go]");
+    await go.waitFor();
+    await page.evaluate(() => {
+      window.realRandom = Math.random;
+      Math.random = () => 7 / 2 ** 31;
+    });
+    await go.click();
+    await aiming(page);
+    await page.evaluate(() => {
+      Math.random = window.realRandom;
+    });
+    await stroke(page, "opening");
+    await page.click("[data-test=bat-last]");
+    await page.waitForFunction(() =>
+      window.__kubb.game.trail.actions.some(
+        (a) => a.type === "throw" && a.scripted && a.swing,
+      ),
+    );
+    const save = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("kubb:mode:baseball:game")),
+    );
+    assert.equal(save.engine, "4.1");
+    assert.deepEqual(
+      save.actions.slice(0, 3).map((a) => a.type),
+      ["togo", "variant", "throw"],
+    );
+    assert.ok(
+      save.actions[0].swing &&
+        save.actions[2].scripted &&
+        save.actions[2].swing,
+    );
+    await resume(page, baseball, "4.1.0", save.hashes);
+  },
+);
+
+browserTest(
+  "a guest learns once in Practice, reopens the lesson, and starts Kubb with the same hand",
+  async (t) => {
+    const page = await player(t, { ...VIEWPORTS.desktop, locale: "sv-SE" });
+    await page.goto(site.base + "/practice/");
+    await stage(page, "guided");
+    await page.click("[data-test=hand-skip]");
+    await stage(page, null);
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const { game: g, engines } = window.__kubb;
+        return [
+          g.engine.version,
+          engines.live(),
+          g.out.aim.marker.y,
+          g.activeThrowLevel,
+        ];
+      }),
+      ["4.1.0", ["4.1", "3.3", "3.2"], 8, "easy"],
+    );
+    await page.reload();
+    await stage(page, null);
+    await page.goto(site.base + "/practice/?lesson=hand");
+    await stage(page, "guided");
+    await page.click("[data-test=hand-skip]");
+    await stage(page, null);
+    await page.goto(site.base + kubb);
+    await aiming(page);
+    assert.equal(
+      await page.locator("[data-test=look-hint]").textContent(),
+      "KASTA",
+    );
+    await stroke(page, "opening");
+    await page.waitForFunction(() =>
+      JSON.parse(localStorage.getItem("kubb:soloMatch"))?.actions.some(
+        (a) => a.type === "togo" && a.swing,
+      ),
+    );
+    const save = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem("kubb:soloMatch")),
+    );
+    assert.equal(save.engine, "4.1");
+    await resume(page, kubb, "4.1.0", save.hashes);
+  },
+);
+
+browserTest(
+  "a 4.0 preview save stays on its own engine when the staged page resumes it",
+  async (t) => {
+    const page = await player(t, VIEWPORTS.desktop);
+    await signIn(page, "Birch");
+    const log = sample.log.slice(0, sample.save.after);
+    const save = saveOf(
+      {
+        mode: "match",
+        trail: {
+          kind: "match",
+          start: sample.start,
+          actions: log.map((v) => v.a),
+          hashes: log.map((v) => v.h),
+          now: sample.save.snap,
+        },
+      },
+      "4.0",
+    );
+    await page.goto(site.base + "/practice/?nohowto=1");
+    await stage(page, null);
+    await page.evaluate(
+      (s) => localStorage.setItem("kubb:mode:baseball:game", JSON.stringify(s)),
+      {
+        ...save,
+        rev: JSON.parse(sample.start).opts.variantRev,
+        variant: "baseball",
+        level: "beginner",
+      },
+    );
+    await resume(page, baseball, "4.0.18", save.hashes);
+  },
+);
+
+browserTest(
+  "a Kubb save from 3.3 resumes on 3.3 without offering the hand lesson or modifying either throw preference",
+  async (t) => {
+    const page = await player(t, VIEWPORTS.desktop);
+    await page.goto(site.base + "/practice/?nohowto=1");
+    await stage(page, null);
+    const { version, start } = await page.evaluate(
+      async (setup) => {
+        const old = await window.__kubb.engines.loadEngine("3.3");
+        old.newMatch(setup);
+        return { version: old.version, start: old.snapshot() };
+      },
+      { seed: 7, first: "A", cpu: "B", start: sample.setup.start },
+    );
+    const save = saveOf(
+      {
+        mode: "match",
+        trail: { kind: "match", start, actions: [], hashes: [], now: start },
+      },
+      "3.3",
+    );
+    await page.evaluate((s) => {
+      localStorage.setItem("kubb:throw", JSON.stringify("hard"));
+      localStorage.setItem("kubb:throw4", JSON.stringify("easy"));
+      localStorage.setItem("kubb:soloMatch", JSON.stringify(s));
+    }, save);
+    await resume(page, kubb, version, []);
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        return [
+          g.throwLevel,
+          g.throwHand,
+          localStorage.getItem("kubb:handTaught"),
+          JSON.parse(localStorage.getItem("kubb:throw4")),
+        ];
+      }),
+      ["hard", false, null, "easy"],
+    );
+  },
+);
+
+browserTest(
+  "a 3.3 observer gets the update notice while 4.1 players keep throwing",
+  async (t) => {
+    const old = await serve({ api: local.httpUrl });
+    t.after(() => old.close());
+    const code = makePitchCode();
+    const host = await joinPitch(site, local, code);
+    const guest = await joinPitch(site, local, code, "portrait");
+    t.after(() =>
+      Promise.all([host.context().close(), guest.context().close()]),
+    );
+    await sit(host, "A");
+    await sit(guest, "B");
+    await host.waitForFunction(
+      () => window.__kubb.pitch.room.doc.teams.B.length === 1,
+    );
+    const ctx = await old.browser.newContext({
+      ...VIEWPORTS.desktop,
+      locale: "de-DE",
+    });
+    await played(ctx);
+    const watcher = await ctx.newPage();
+    const errors = [];
+    watcher.on("pageerror", (e) => errors.push(e.message));
+    await watcher.goto(
+      old.base +
+        "/p/" +
+        code +
+        "?observe=1&nohowto=1&pitchserver=" +
+        encodeURIComponent(local.url),
+    );
+    await watcher.waitForFunction(
+      () => window.__kubb?.pitch?.room?.status === "open",
+    );
+    await host.click("[data-test=lobby-start]");
+    const notice = watcher.locator("[data-test=engine-differs]");
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /neuere Version/);
+    assert.equal(await notice.locator("button").count(), 2);
+    assert.equal(
+      await notice.getByRole("button", { name: "NEU LADEN" }).count(),
+      1,
+    );
+    assert.equal(
+      await notice.getByRole("button", { name: "ZUSCHAUEN" }).count(),
+      0,
+    );
+    await aiming(host);
+    await stroke(host, "opening");
+    for (const p of [host, guest, watcher])
+      await p.waitForFunction(() => window.__kubb.pitch.state().docSeq === 1);
+    await watcher.evaluate(() => window.__kubb.pitch.room.resync());
+    await guest.reload();
+    await guest.waitForFunction(
+      () => window.__kubb?.pitch?.state().local.seq === 1,
+    );
+    const hashes = await Promise.all(
+      [host, guest].map((p) =>
+        p.evaluate(() => {
+          const s = window.__kubb.pitch.state();
+          return [s.engine, s.hash, s.docHash];
+        }),
+      ),
+    );
+    assert.deepEqual(hashes[0], hashes[1]);
+    assert.equal(hashes[0][0], "4.1.0");
+    assert.ok(hashes[0][1] && hashes[0][1] === hashes[0][2]);
+    assert.deepEqual(
+      await watcher.evaluate(() => {
+        const s = window.__kubb.pitch.state();
+        return [s.observe, s.hash, s.queued, s.mayAct, s.local.seq];
+      }),
+      [true, null, 0, false, 0],
+    );
+    assert.ok(await notice.isVisible());
+    assert.deepEqual([...errors, ...host.errors, ...guest.errors], []);
+  },
+);

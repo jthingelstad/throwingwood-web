@@ -11,6 +11,7 @@ import { bundleLua } from "../../tools/lua-bundle.mjs";
 import { playSolo, soloSetup } from "../../tools/solo-match.mjs";
 import { checkSection } from "../../backend/reels/sections.mjs";
 import { verifyMatch } from "../../backend/reels/verify.mjs";
+import { devCarried, devVerifier } from "../../tools/reels-dev.mjs";
 import { verifyHandler } from "../../backend/reels/handler.mjs";
 import engineInfo from "../../vendor/engine.json" with { type: "json" };
 
@@ -206,4 +207,41 @@ test("verification can return the same seat facts in one pass", async () => {
     facts,
   });
   assert.equal(bad.ok, false);
+});
+
+test("a 4.1 Kubb hand throw replays only when the local client also opts in", async () => {
+  const { engine, sources } = devCarried()("4.1");
+  const e = await Engine.create({ sources });
+  try {
+    useRoomEngine(e);
+    const team = (name) => ({ name, players: [{ name, throw: "easy" }] });
+    e.newMatch({
+      seed: 7,
+      first: "A",
+      teams: { A: team("Brave Birch"), B: team("Calm Cedar") },
+    });
+    const { snap: start, hash: h0 } = e.snapshotWithHash();
+    const { back, stop } = e.view().dial.timing;
+    const { action } = e.frame({ dt: 1 / 60, hand: { back, stop } });
+    assert.ok(action.swing && !action.scripted);
+    e.call("finish");
+    const log = [{ a: action, h: e.hash().hash }];
+    const resign = { type: "resign", side: "A" };
+    e.call("apply", resign);
+    log.push({ a: resign, h: e.hash().hash });
+    const replay = JSON.stringify({
+      engine,
+      start,
+      h0,
+      log,
+      snap: e.snapshot(),
+    });
+    const logNothing = () => {};
+    const live = await devVerifier({ log: logNothing })(replay);
+    assert.deepEqual(live, { ok: false, why: "engine", step: "engine" });
+    const staged = await devVerifier({ stage4: true, log: logNothing })(replay);
+    assert.equal(staged.ok, true, staged.step);
+  } finally {
+    e.lua.global.close();
+  }
 });

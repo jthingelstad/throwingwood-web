@@ -3,11 +3,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { carriedEngines } from "../../tools/lua-bundle.mjs";
+import { clientEngines } from "../../tools/lua-bundle.mjs";
 import { dealShard } from "./golden-play.mjs";
 
 test("the shards of each carried engine's corpus are every match, once", () => {
-  for (const { dir, version } of carriedEngines()) {
+  for (const { dir, version } of clientEngines(undefined, { stage4: true })) {
     const lengths = JSON.parse(
       fs.readFileSync(path.join(dir, "golden/hashes.json")),
     ).matches.map((m) => m.actions.length);

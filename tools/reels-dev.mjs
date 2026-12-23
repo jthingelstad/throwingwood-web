@@ -11,11 +11,11 @@ import { checkShare } from "../backend/reels/check.mjs";
 import { verifyMatch } from "../backend/reels/verify.mjs";
 import { runBadges } from "../backend/reels/badges.mjs";
 import { sheetOf } from "../backend/reels/sheet.mjs";
-import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
+import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
 
 // The engines this checkout carries, newest first: REEL_ENGINES as tools/infra.mjs sets it.
-export const devReelEngines = (vendorDir) =>
-  carriedEngines(vendorDir).map((e) => e.mm);
+export const devReelEngines = (vendorDir, { stage4 = false } = {}) =>
+  clientEngines(vendorDir, { stage4 }).map((e) => e.mm);
 
 // The checkout's engines as the package carries them: mm -> { engine, sources }, each
 // bundle read the first time a match of it comes.
@@ -36,6 +36,7 @@ export function devCarried(vendorDir) {
 export function devShareChecker({
   waitMs = LIMITS.shareWaitMs,
   vendorDir,
+  stage4 = false,
   log = (...a) => console.log(new Date().toISOString(), ...a),
 } = {}) {
   const carried = devCarried(vendorDir);
@@ -47,7 +48,7 @@ export function devShareChecker({
       g,
       vouched,
       carried,
-      engines: devReelEngines(vendorDir),
+      engines: devReelEngines(vendorDir, { stage4 }),
     });
     const ms = Date.now() - t0;
     log("share check", out.ok ? "ok" : `${out.why} (${out.step})`, `${ms} ms`);
@@ -60,6 +61,7 @@ export function devShareChecker({
 // while it plays, as the share check does).
 export function devVerifier({
   vendorDir,
+  stage4 = false,
   log = (...a) => console.log(new Date().toISOString(), ...a),
 } = {}) {
   const carried = devCarried(vendorDir);
@@ -70,7 +72,7 @@ export function devVerifier({
       started,
       home,
       carried,
-      engines: devReelEngines(vendorDir),
+      engines: devReelEngines(vendorDir, { stage4 }),
     });
     log(
       "verify",
@@ -85,6 +87,7 @@ export function devVerifier({
 // engines: what the api's runBadges waits for (backend/api/handler.mjs badgesFromEnv).
 export function devBadgesRunner({
   vendorDir,
+  stage4 = false,
   log = (...a) => console.log(new Date().toISOString(), ...a),
 } = {}) {
   const carried = devCarried(vendorDir);
@@ -93,7 +96,7 @@ export function devBadgesRunner({
     const out = await runBadges({
       job,
       carried,
-      engines: devReelEngines(vendorDir),
+      engines: devReelEngines(vendorDir, { stage4 }),
     });
     log("badges", out.ok ? "ok" : out.why, `${Date.now() - t0} ms`);
     return out;
@@ -104,6 +107,7 @@ export function devBadgesRunner({
 // score sheet"), in this process, on this checkout's engines.
 export function devSheetRenderer({
   vendorDir,
+  stage4 = false,
   log = (...a) => console.log(new Date().toISOString(), ...a),
 } = {}) {
   const carried = devCarried(vendorDir);
@@ -112,7 +116,7 @@ export function devSheetRenderer({
     const out = await sheetOf({
       sheet: input,
       carried,
-      engines: devReelEngines(vendorDir),
+      engines: devReelEngines(vendorDir, { stage4 }),
     });
     log("sheet", out.ok ? "ok" : out.why, `${Date.now() - t0} ms`);
     return out;

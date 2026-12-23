@@ -21,6 +21,9 @@ import {
   carriedEngines,
   engineVersion,
   modesEngine,
+  clientEngines,
+  stagedEngine,
+  packagedEngines,
 } from "../../tools/lua-bundle.mjs";
 import { makeEngineRepo, makeVendorRoot } from "./engine-fixture.mjs";
 
@@ -268,4 +271,43 @@ test("an engine's modes/ is taken deep: list.lua and a folder a mode", (t) => {
     "modes/one/mode",
     "version",
   ]);
+});
+
+test("--staged keeps a newer engine beside the default and preview, never replacing either", (t) => {
+  const root = fresh(t);
+  const { vendor, staged } = vendorPaths(root);
+  const pin = (tag, options) => sync({ root, repo: repo.dir, tag, ...options });
+  pin("v0.7.4");
+  pin("v0.8.0", { modes: true });
+  assert.equal(stagedEngine(vendor), null);
+  assert.throws(
+    () => clientEngines(vendor, { stage4: true }),
+    /no staged engine/,
+  );
+  assert.throws(() => pin("v0.9.0", { staged: true, modes: true }), /not both/);
+  assert.throws(() => pin("v0.8.0", { staged: true }), /newer minor/);
+  pin("v0.9.0", { staged: true });
+  assert.throws(() => pin("v0.9.0", { keep: true }), /newer minor/);
+  assert.throws(() => pin("v0.9.0", { modes: true }), /newer minor/);
+  assert.equal(readPin(root).staged.tag, "v0.9.0");
+  assert.equal(stagedEngine(vendor).version, "0.9.0");
+  assert.deepEqual(
+    clientEngines(vendor).map((e) => e.mm),
+    ["0.7"],
+  );
+  assert.deepEqual(
+    clientEngines(vendor, { stage4: true }).map((e) => e.mm),
+    ["0.9", "0.7"],
+  );
+  assert.deepEqual(
+    packagedEngines(vendor).map((e) => e.mm),
+    ["0.7", "0.8", "0.9"],
+  );
+  fs.appendFileSync(path.join(staged, "version.lua"), "-- edited");
+  assert.match(
+    check({ root }).problems.join(),
+    /engine-staged\/version\.lua was edited/,
+  );
+  pin();
+  assert.deepEqual(check({ root }).problems, []);
 });

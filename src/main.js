@@ -90,6 +90,7 @@ import {
   saveOf,
   keepSave,
   keptSave,
+  SAVE_KEY,
   readSave,
   clearSave,
   matchId,
@@ -263,7 +264,7 @@ const observing = params.get("observe") === "1";
 }
 // The throw drawn as a hand (render/throw-hand.js), a trial: ?throw=hand turns it on for
 // this device, ?throw=bar goes back to the bar.
-if (!params.has("variant")) {
+if (!params.has("variant") && !config.stage4) {
   const asked = params.get("throw");
   if (asked === "hand") prefs.set("throwShow", "hand");
   else if (asked === "bar") prefs.set("throwShow", null);
@@ -395,21 +396,27 @@ const modeGamesUrl = () =>
 
 // Every engine the site carries, each made the first time it is asked for
 // (docs/ENGINES.md). The page plays on the newest.
-// A page opened in a game mode (`?variant=<id>`, docs/MODES.md) plays wholly on the
-// modes' engine, which no Kubb page ever loads or names.
-const lessonPage = config.mode === "practice" && !!params.get("variant");
+// The preview has its own engine. On a staged build the same 4.1 bundle
+// serves Kubb and modes, while the old preview remains separate from Kubb.
+const lessonPage =
+  config.mode === "practice" &&
+  (!!params.get("variant") ||
+    (config.stage4 && params.get("lesson") === "hand"));
 const variant =
   (pitchCode() || lessonPage) && !watching ? params.get("variant") : null;
 const modeMinor = majorMinor(config.modeEngine?.version);
+const previewMinor = config.stage4 && majorMinor(config.modePreview?.version);
+const modeEngines = {
+  ...(modeMinor ? { [modeMinor]: config.modeEngine } : {}),
+  ...(previewMinor
+    ? { [previewMinor]: { ...config.modePreview, live: true } }
+    : {}),
+};
 // The modes an account is offered here: its own, of those this build plays.
 const modesHere = (account) =>
   modesFor(account).filter((id) => config.modeEngine?.modes?.includes(id));
 const engines = makeRegistry({
-  engines: variant
-    ? modeMinor
-      ? { [modeMinor]: config.modeEngine }
-      : {}
-    : config.engines,
+  engines: variant ? modeEngines : config.engines,
   newest: variant ? modeMinor : config.engine,
   create: ({ luaUrl }) =>
     Engine.create({
@@ -539,6 +546,7 @@ async function bootSettings() {
   ]);
   loading.remove();
   openSettingsPage(ui, {
+    hand4: config.stage4,
     home,
     names,
     release: config.release,
@@ -755,7 +763,7 @@ async function bootHome() {
     const eng = await engineReady;
     const names = eng ? namesOf(eng) : null;
     return accountRows(eng, names, (a) => acct?.set(a))(
-      prefsDevice(prefs, names),
+      prefsDevice(prefs, names, config.stage4),
     );
   };
   const shell = mountShell(ui, {
@@ -789,7 +797,7 @@ async function bootHome() {
         .then(([eng, model]) => {
           if (closed) return;
           page = openSettingsTab(host, {
-            dev: prefsDevice(prefs, eng ? namesOf(eng) : null),
+            dev: prefsDevice(prefs, eng ? namesOf(eng) : null, config.stage4),
             model,
             release: config.release?.text
               ? { text: config.release.text }
@@ -1528,7 +1536,7 @@ async function boot() {
     ]);
   const sound = new Sound(config.sounds || "/sounds/");
   const game = new Game({
-    hand4: !!opened,
+    hand4: !!opened || !!config.stage4,
     standardOnly: mod?.pace === "race",
     engine,
     canvas,
@@ -1542,7 +1550,7 @@ async function boot() {
   guardLeave(() => inPlay(game));
   attachInput(game);
   const howto = (onDone) => {
-    if (!opened) return showHowto(ui, game, onDone);
+    if (!game.hand4) return showHowto(ui, game, onDone);
     if (lessonPage) reload();
     else window.open(lessonHref(variant), "_blank", "noopener");
     onDone?.();
@@ -1621,12 +1629,11 @@ async function boot() {
     release: !config.release?.text
       ? null
       : {
-          text: opened
-            ? releaseText({
-                ...config.release,
-                engine: config.modeEngine?.version,
-              })
-            : config.release.text,
+          get text() {
+            return opened || config.stage4
+              ? releaseText({ ...config.release, engine: game.engine.version })
+              : config.release.text;
+          },
         },
   });
 
@@ -1694,10 +1701,20 @@ async function boot() {
     !observing &&
     !params.has("resume") &&
     (mode === "solo" || (mode === "pitch" && params.get("make") === "1"));
+  // A plain Backyard link may offer a kept game without a resume query.
+  // Never delay its recovery, a live join or a spectator behind a lesson.
+  const kept =
+    game.hand4 &&
+    newGame &&
+    mode === "solo" &&
+    (mod ? keptModeGame(mod.id) : prefs.get(SAVE_KEY, null));
   if (
-    opened &&
+    game.hand4 &&
     !params.has("nohowto") &&
-    (lessonPage || (newGame && !prefs.get("handTaught", false)))
+    (lessonPage ||
+      ((newGame || mode === "practice") &&
+        !kept &&
+        !prefs.get("handTaught", false)))
   ) {
     await teachHand(game, ui);
   }
@@ -1706,6 +1723,7 @@ async function boot() {
   } else if (mod && mode === "solo") {
     await startModeSolo({
       game,
+      engines,
       cards,
       mod,
       you: () => ({
@@ -1724,7 +1742,7 @@ async function boot() {
                 record({
                   config: {
                     ...config,
-                    engines: { [modeMinor]: config.modeEngine },
+                    engines: modeEngines,
                   },
                   ...opts,
                 }),
@@ -1813,7 +1831,7 @@ async function boot() {
   // shared pitch mid-match must not put the guide over its turn
   const welcomed = mode === "pitch" && firstVisit(prefs);
   if (
-    !opened &&
+    !game.hand4 &&
     shouldShowHowto() &&
     firstVisit(prefs) &&
     !params.has("nohowto") &&

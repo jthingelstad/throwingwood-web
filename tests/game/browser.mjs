@@ -90,6 +90,7 @@ export async function assertLocalBuild(root) {
 // the ones that keep a page behind the others drawing frames).
 export async function serve({
   build = true,
+  stage4 = false,
   page = null,
   args = [],
   togo = false,
@@ -97,9 +98,9 @@ export async function serve({
 } = {}) {
   let root = "dist";
   if (build) {
-    root = `build/test-dist-${process.pid}`;
+    root = `build/test-dist-${process.pid}${stage4 ? "-4" : ""}`;
     await withLock("build/dist.lock", async () => {
-      await buildSite({ quiet: true });
+      await buildSite({ quiet: true, stage4 });
       await fs.rm(root, { recursive: true, force: true });
       await fs.cp("dist", root, { recursive: true });
     });

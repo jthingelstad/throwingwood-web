@@ -1517,6 +1517,14 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   }
 }
 
+@media (orientation: portrait) and (max-width: 359px) {
+  /* Leave a gap beside THROW, including the German Überspringen. */
+  .hand-lesson button {
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+}
+
 /* Practice's row is in the swing coach's space on short phones. */
 .look-swing .hand-tray {
   visibility: hidden;

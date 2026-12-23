@@ -1292,10 +1292,9 @@ export class Pitch {
     return lines.join(" ") || null;
   }
 
-  // The card for an engine that is not the pitch's (mayPlay's refusal). The pitch can
-  // still be watched: WATCH closes it.
+  // A refused version can only be watched if its snapshot was readable.
   showVersion(p, after = null) {
-    const v = versionNotice(p.engine, p.match, p.why);
+    const v = versionNotice(p.engine, p.match, p.why, !p.unreadable);
     this.note("engine", p.why, p.match ?? null);
     const close = this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
@@ -1303,14 +1302,16 @@ export class Pitch {
       text: v.text,
       actions: [
         ...(v.reload ? [[phrase("RELOAD"), reload, "go"]] : []),
-        [
-          phrase("WATCH"),
-          () => {
-            close();
-            after?.();
-          },
-          v.reload ? "" : "go",
-        ],
+        p.unreadable
+          ? [phrase("HOME"), this.home, v.reload ? "" : "go"]
+          : [
+              phrase("WATCH"),
+              () => {
+                close();
+                after?.();
+              },
+              v.reload ? "" : "go",
+            ],
       ],
       test: "engine-differs",
     });
@@ -1917,6 +1918,10 @@ export class Pitch {
       this.renderLobby();
       return;
     }
+    // A reconnect can send the full head again. No session was adopted
+    // for this match, so there is nothing here to compare to its hash.
+    if (this.refused?.unreadable && this.local.n === match.n)
+      return this.onMembers();
     if (match.full) {
       const m = { ...doc.match, ...match, hash: match.h, snap: match.snap };
       if (this.mode === "match" && this.local.n === match.n) {
@@ -2032,6 +2037,9 @@ export class Pitch {
   // Actions others committed, in order. Each must be the next after this browser's;
   // a gap (something missed) asks for the whole pitch.
   onActs(acts) {
+    // Never feed another engine's actions to the practice session behind
+    // an update notice. A different match or the lobby clears the refusal.
+    if (this.refused?.unreadable) return;
     if (this.mode === "replay" || this.engineWait) {
       this.stale = true;
       return;
@@ -2248,6 +2256,12 @@ export class Pitch {
       try {
         this.game.adopt(m.snap); // the strict door: a refusal is not drawn either
       } catch (err) {
+        this.refused = { ...this.refused, unreadable: true };
+        // Practice behind the lobby has its own always-local turn. Put it
+        // away until the next lobby or a match this client can load.
+        this.game.releaseAll();
+        this.game.phase = "idle";
+        this.game.need = null;
         this.note("adopt-refused", mm, String(err?.message || err));
       }
       this.note("start", m.n, m.seq);
@@ -2741,7 +2755,10 @@ export class Pitch {
       docSeq: this.room?.match?.seq ?? null,
       docHash: this.room?.match?.h ?? null,
       // (not while a job is in flight: asking would finish it)
-      hash: g.mode === "match" && !g.engine.job ? g.engine.hash().hash : null,
+      hash:
+        !this.refused?.unreadable && g.mode === "match" && !g.engine.job
+          ? g.engine.hash().hash
+          : null,
       phase: g.phase,
       side: sideOf(this.room?.doc, this.you),
       open: lobbyOf(this.room?.doc).open,

@@ -27,6 +27,7 @@ export const SMOKE = [
   "tests/game/controllers-client.test.mjs",
   "tests/game/browser-smoke.test.mjs",
   "tests/game/share-client.test.mjs",
+  "tests/game/staged-hand-client.test.mjs",
   "tests/game/offline-client.test.mjs",
 ];
 // and the lobby's tests from this file (--test-name-pattern=^the lobby:)

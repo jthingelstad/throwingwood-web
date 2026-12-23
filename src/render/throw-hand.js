@@ -33,7 +33,7 @@ const RAD = Math.PI / 180;
 // Where the swing stands on a screen laid out by layout.js (L). Upright: the middle of the
 // pitch, over the controls. Wide: beside the pitch, over the THROW button in the rail at the
 // meter's edge, a little wider than the rail where the grass has the room.
-export function handBox(L) {
+export function handBox(L, lesson = false) {
   const t = handTune;
   const reach = t.tip + t.gap + t.band;
   const s = L.safe;
@@ -46,6 +46,12 @@ export function handBox(L) {
     return { x, y: floor - r, k, reach: r };
   }
   const p = L.pitch;
+  // A short upright lesson aims at a much nearer kubb than the baseline.
+  // Keep the whole stroke between its cue and its target, even at full reach.
+  if (lesson && L.H <= 680 && L.H > L.W) {
+    const r = 0.13 * L.H;
+    return { x: (p.x0 + p.x1) / 2, y: 0.45 * L.H, k: r / reach, reach: r };
+  }
   const floor = Math.min(p.y1, L.tray?.y ?? p.y1) - 8;
   const room = Math.max(120, floor - Math.max(s.top, floor * t.top));
   const k = Math.min(1.25, ((p.x1 - p.x0) / 2 - 8) / reach, room / (2 * reach));
