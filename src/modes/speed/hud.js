@@ -139,8 +139,13 @@ export function makeHud(ctx, race) {
   function paint(view) {
     const mine = race.mine;
     const theirs = (told = race.theirs);
-    me.update(mine, phrase("You"));
-    // the name the page gives the side (the computer's too), as the end screen has it
+    // A spectator watches the first lane without owning it.
+    me.update(
+      mine,
+      ctx.mySide() === race.side
+        ? phrase("You")
+        : laneName(ctx, mine, race.side, sentence`Lane ${race.side}`),
+    );
     them.update(theirs, laneName(ctx, theirs, race.other, phrase("Them")));
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";

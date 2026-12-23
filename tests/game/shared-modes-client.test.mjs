@@ -96,10 +96,60 @@ async function player(
   return {
     ...opened,
     send: (op, args) => peer.command({ op, ...args }),
-    ...(favorite
-      ? { favorite, page: site.browser.contexts().at(-1).pages()[0] }
-      : {}),
+    ...(legacy
+      ? {}
+      : { favorite, page: site.browser.contexts().at(-1).pages()[0] }),
   };
+}
+
+async function checkRaceView(page) {
+  const view = page.locator("[data-test=view]");
+  await view.waitFor();
+  // A personal best from the watcher's own races stays off this result.
+  await page.evaluate(() =>
+    localStorage.setItem("tw.speed.best.kingrace", "33700"),
+  );
+  assert.deepEqual(await page.locator(".sp-who").allTextContents(), [
+    "Maple",
+    "Aspen",
+  ]);
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [1024, 700],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    // The rail height follows a ResizeObserver.
+    const covered = await page.evaluate(async () => {
+      await new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      );
+      const hits = [];
+      for (const control of document.querySelectorAll(
+        ".view-tray, .menu-btn",
+      )) {
+        const a = control.getBoundingClientRect();
+        for (const part of document.querySelectorAll(
+          ".sp-time, .sp-who, .sp-track, .sp-batons",
+        )) {
+          const b = part.getBoundingClientRect();
+          if (
+            a.left < b.right &&
+            a.right > b.left &&
+            a.top < b.bottom &&
+            a.bottom > b.top
+          )
+            hits.push(control.className + " over " + part.className);
+        }
+      }
+      return hits;
+    });
+    assert.deepEqual(covered, [], `${width}×${height}: ${covered}`);
+  }
+  await view.click();
+  assert.equal(await view.textContent(), "WIDE VIEW");
+  await view.click();
 }
 
 for (const variant of ["kubb", "power", "speed"])
@@ -145,6 +195,17 @@ for (const variant of ["kubb", "power", "speed"])
         const views = await status(
           (v) => v.every((s) => s.kind === "over") || v.some((s) => s.mayAct),
         );
+        if (race && i === 0) {
+          await checkRaceView(observer.page);
+          assert.deepEqual(
+            await host.page.locator(".sp-who").allTextContents(),
+            ["You", "Aspen"],
+          );
+          assert.deepEqual(
+            await guest.page.locator(".sp-who").allTextContents(),
+            ["You", "Maple"],
+          );
+        }
         const actor = views.findIndex((s) => s.mayAct);
         if (actor < 0) break;
         const v = views[actor],
@@ -166,17 +227,28 @@ for (const variant of ["kubb", "power", "speed"])
       const [ended] = await status((v) => v.every((s) => s.kind === "over"));
       assert.ok(shots > 0);
       if (variant === "power") assert.ok(bought);
-      if (race)
+      if (race) {
         assert.ok(
           ["A", "B"].includes(ended.winner),
           "race winner in peer state",
         );
-      if (race)
         assert.ok(
           [ended.lanes.A, ended.lanes.B].some(
             (l) => l.left === 0 && l.batons >= 6,
           ),
         );
+        const who = ended.winner === "A" ? "Maple" : "Aspen";
+        const card = observer.page.locator(".sp-end");
+        assert.equal(
+          await card.locator(".sp-end-title").textContent(),
+          who + " wins",
+        );
+        assert.deepEqual(
+          (await card.locator("tbody th").allTextContents()).sort(),
+          ["Aspen", "Maple"],
+        );
+        assert.doesNotMatch(await card.innerText(), /\bYour?\b/);
+      }
       // The last action can reach the third browser before the server
       // has queued the finished replay for its local verifier.
       let kept;
@@ -335,6 +407,15 @@ test(
       );
       await peers[active.findIndex((x) => x.mayAct)].send("resign");
       const end = await state((all) => all.every((x) => x.kind === "over"));
+      if (current === "speed") {
+        const result = watch.page.locator(".sp-end");
+        await result.locator(".sp-end-title").waitFor();
+        assert.doesNotMatch(await result.innerText(), /\bYour?\b/);
+        assert.match(
+          await result.locator(".sp-end-why").innerText(),
+          /^(Larch|Grove) left the race$/,
+        );
+      }
       if (next === "speed") {
         // Force the watcher to arrive first. The server refuses it until
         // a player joins. Hold the two navigations until the retry card.

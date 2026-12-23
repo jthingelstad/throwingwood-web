@@ -35,18 +35,19 @@ const glyph = (svg, cls = "") => {
 // to the king), "last" (the other lane went out: an early king, or left), "out" (every
 // lane went out), "time" (most kubbs down at the limit), "dead heat". A lane's `out` says
 // why it went out: "early" or "left".
-function headline(need, view, side, nameOf) {
+function headline(need, view, side, nameOf, player) {
   const winner = need?.over?.winner ?? need?.winner ?? null;
   const how = need?.over?.how ?? need?.how ?? null;
   const won = winner != null && winner === side;
   const other = otherOf(side);
   const them = nameOf(other);
   const outOf = (X) => view?.lanes?.[X]?.out ?? null;
-  const title = won
-    ? phrase("You win")
-    : winner == null
+  const title =
+    winner == null
       ? WORDS.dead
-      : sentence`${them} wins`;
+      : winner === player
+        ? phrase("You win")
+        : sentence`${nameOf(winner)} wins`;
   if (how === "dead heat") return { won, title, why: WORDS.deadWhy };
   if (how === "time")
     return {
@@ -56,7 +57,7 @@ function headline(need, view, side, nameOf) {
     };
   if (how === "last" || how === "out" || how === "early") {
     const mine = outOf(side);
-    if (!won && (mine === "early" || how === "early"))
+    if (player && !won && (mine === "early" || how === "early"))
       return {
         won,
         title: WORDS.early,
@@ -67,7 +68,7 @@ function headline(need, view, side, nameOf) {
       return { won, title, why: sentence`${them} toppled the king early` };
     if (won && theirs === "left")
       return { won, title, why: sentence`${them} left the race` };
-    if (!won && mine === "left")
+    if (player && !won && mine === "left")
       return { won, title, why: phrase("You left the race") };
   }
   return { won, title, why: null };
@@ -124,17 +125,21 @@ export function end(ctx) {
   let unkeep = null;
   return {
     show(need, view) {
-      const side = view?.lane ?? ctx.mySide() ?? "A";
+      // A watcher sees the winner's splits and time first. The race's
+      // camera lane does not make the watcher a player.
+      const player = ctx.mySide();
+      const side =
+        player ?? need?.over?.winner ?? need?.winner ?? view?.lane ?? "A";
       if (shown === view) return;
       shown = view;
       const other = otherOf(side);
       const nameOf = (X) =>
-        X === side
+        X === player
           ? phrase("You")
-          : laneName(ctx, view?.lanes?.[X], X, phrase("Them"));
+          : laneName(ctx, view?.lanes?.[X], X, sentence`Lane ${X}`);
       const me = view?.lanes?.[side] ?? {};
       const them = view?.lanes?.[other] ?? {};
-      const head = headline(need, view, side, nameOf);
+      const head = headline(need, view, side, nameOf, player);
 
       // the big number: your time; lost, the winner's, and how far you got under it
       const how = need?.over?.how ?? need?.how ?? null;
@@ -154,7 +159,7 @@ export function end(ctx) {
         big = clock(view?.limit ?? 300000, { tenths: false });
       } else if (me.time == null) {
         big = theirs;
-        under = sentence`${nameOf(other)}'s time. ${got}.`;
+        if (player) under = sentence`${nameOf(other)}'s time. ${got}.`;
       }
 
       // the splits: each kubb's time, and the king's, the faster of the two marked
@@ -166,6 +171,17 @@ export function end(ctx) {
         const o = at(mine ? them : me, i);
         const faster = t != null && (o == null || t < o);
         return h(`td${faster ? ".sp-fast" : ""}`, finishes(t, o)[0]);
+      };
+      // Both names can be long when watching. Let each wrap by word.
+      const nameCell = (X) => {
+        const name = nameOf(X);
+        const words =
+          X === player
+            ? name
+            : name
+                .split(/\s+/)
+                .flatMap((w, i) => [i ? " " : "", h("span.sp-name-word", w)]);
+        return h("th", { scope: "row" }, words);
       };
       const table = h(
         "table.sp-splits",
@@ -196,20 +212,13 @@ export function end(ctx) {
           "tbody",
           h(
             "tr.sp-me",
-            h("th", { scope: "row" }, phrase("You")),
+            nameCell(side),
             cols.map((i) => cell(me, i, true)),
             h("td", String(me.batons ?? 0)),
           ),
           h(
             "tr",
-            // (a word a line where the name has no room on one)
-            h(
-              "th",
-              { scope: "row" },
-              nameOf(other)
-                .split(/\s+/)
-                .flatMap((w, i) => [i ? " " : "", h("span.sp-name-word", w)]),
-            ),
+            nameCell(other),
             cols.map((i) => cell(them, i, false)),
             h("td", String(them.batons ?? 0)),
           ),
@@ -252,8 +261,15 @@ export function end(ctx) {
           h("div.sp-end-go", again, elsewhere, home, games),
         ],
       );
-      sayBest();
-      unkeep = whenItStands(view, paid, { won: head.won, time: me.time }, keep);
+      if (player) {
+        sayBest();
+        unkeep = whenItStands(
+          view,
+          paid,
+          { won: head.won, time: me.time },
+          keep,
+        );
+      }
       unwatch?.();
       unwatch = watchVerdict(view, paid, (state, row) => {
         top.say(card.el, state, head, () => tooCloseHead(view, row, side));
