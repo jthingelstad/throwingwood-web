@@ -2,9 +2,12 @@
 // of a mode's pitch (src/net/pitch-client.js; PROTOCOL.md section 4e).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import "../net/room-engine.mjs";
 import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.js";
 import { PitchClient } from "../../src/net/pitch-client.js";
+import { startRefused } from "../../src/net/pitch-lines.js";
+import { language } from "../../src/game/language.js";
 
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };
@@ -253,4 +256,32 @@ test("an old race in a current mode reports a rules change after reconnect", () 
   assert.equal(p.changedRules(), true);
   p.meta.setup.variantOptions.rules = 3;
   assert.equal(p.changedRules(), false);
+});
+
+test("the pitch server's refusals are said in the player's language", () => {
+  const server = { code: "variant", message: "The server's English." };
+  const said = [];
+  const p = Object.create(ModePitch.prototype);
+  p.stop = (card) => said.push(card.text);
+  const seen = {};
+  try {
+    for (const code of ["en", "sv", "de", "es"]) {
+      language.deviceChanged([code]);
+      said.length = 0;
+      p.joinFailed({ ...server, why: "account", variant: "one" });
+      seen[code] = [
+        said[0],
+        startRefused(server),
+        startRefused({ ...server, code: "options" }),
+      ];
+      // a refusal this page has no words for keeps the server's
+      assert.equal(startRefused({ ...server, code: "new" }), server.message);
+    }
+  } finally {
+    language.deviceChanged(["en"]);
+  }
+  // in English, the server's own words
+  const core = readFileSync("backend/pitch-server/core.mjs", "utf8");
+  for (const text of seen.en) assert.ok(core.includes(`"${text}"`), text);
+  assert.equal(new Set(Object.values(seen).flat()).size, 12);
 });

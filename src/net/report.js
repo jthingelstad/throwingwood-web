@@ -30,11 +30,15 @@
 // "member1", "member2", ... everywhere, snapshots included): names are only what the
 // match options and snapshots already carry.
 //
+// A game mode's match (docs/MODES.md) also names the mode, `variant`, and which of its
+// games, `game`, where it has several; both absent for Kubb.
+//
 // The whole message is held to LIMITS.reportBytes as ASCII JSON. When it would not fit,
 // the parts that only help are dropped in this order (and listed in `r.dropped`): the
 // match's start and actions (or practice's ops), the pieces (not when painted), the
-// snapshot after. The typed answers, the paint, the snapshot before and the last action
-// are never cut.
+// snapshot after, and in a game mode's match last the snapshot before (a late race of eight
+// lanes is too big alone). The typed answers, the paint, the last action and Kubb's
+// snapshot before are never cut.
 import { apiCall, asciiJson } from "./api.js";
 import { CLIENT } from "./sync.js";
 import { luaFor } from "../site/config.js";
@@ -167,6 +171,10 @@ export function captureReport({
       options = null;
     }
     r.options = options;
+    if (options?.variant) {
+      r.variant = options.variant;
+      if (options.game) r.game = options.game;
+    }
     // snapshots are opaque text: they go as strings, never parsed and written back
     r.snapshots = {
       start: trail.start,
@@ -275,7 +283,11 @@ export function reportMessage(
     ],
     ["pieces", () => (r.pieces = null)],
     ["after", () => r.snapshots && (r.snapshots.now = null)],
-  ].filter(([name]) => !(painted && name === "pieces"));
+    ["before", () => r.snapshots && (r.snapshots.before = null)],
+  ].filter(
+    ([name]) =>
+      !(painted && name === "pieces") && (r.variant || name !== "before"),
+  );
   for (const [name, drop] of drops) {
     if (size() <= limits.bytes) break;
     drop();

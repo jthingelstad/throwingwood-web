@@ -9,7 +9,7 @@
 // picked from a search (Jamie, 2026-12-08). Nothing on the card is typed.
 //
 //   const acc = accountApi({ base: config.apiUrl })
-//   await acc.start({ email, turnstile, newsletter })   { sent: true }
+//   await acc.start({ email, turnstile, newsletter, language? })   { sent: true }
 //   await acc.link(token)                  { email }      (404 expired)
 //   await acc.verify({ token }) | verify({ email, code })  { account }
 //   await acc.me()                         account, or null when signed out
@@ -110,13 +110,15 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
     disconnect(account, method) {
       return call("account/disconnect", { body: { account, method } });
     },
-    start({ email, turnstile, newsletter }) {
+    start({ email, turnstile, newsletter, language }) {
       return call("account/start", {
         body: {
           email: String(email ?? "").trim(),
           turnstile,
           newsletter: newsletter === true,
           intent: "existing",
+          // the mail's language, for an address the api has none for (API.md "Language")
+          ...(language ? { language } : {}),
         },
       });
     },

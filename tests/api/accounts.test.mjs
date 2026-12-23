@@ -636,6 +636,43 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: a sign-in mail to an unknown address is in the asking screen's language`, async () => {
+    const s = setup({ kind });
+    const lang = () => /<html lang="(..)"/.exec(s.mails.at(-1).html)[1];
+    for (const [language, sent] of [
+      ["sv", "sv"],
+      ["de", "de"],
+      ["es", "es"],
+      ["en", "en"],
+      [undefined, "en"], // a client from before
+      ["fr", "en"],
+      ["sv-SE", "en"],
+      [7, "en"],
+      [["sv"], "en"],
+    ]) {
+      s.tick?.(3600_000);
+      const res = await s.start({
+        email: `new-${s.mails.length}@example.test`,
+        language,
+      });
+      assert.deepEqual([res.status, res.json], [202, { sent: true }]);
+      assert.equal(lang(), sent, String(language));
+    }
+    // it is not kept, and what the player chose or their device last said comes first
+    const { res, cookie } = await s.signIn(EMAIL, {});
+    const { id: account } = res.json.account;
+    assert.equal(res.json.account.deviceLanguage, undefined);
+    await s.start({ language: "es" });
+    assert.equal(lang(), "es");
+    assert.equal(await s.store.get(`acct#${account}`, "language"), null);
+    await s.call("PUT", "/account/language", {
+      cookie,
+      body: { account, deviceLanguage: "de" },
+    });
+    await s.start({ language: "es" });
+    assert.equal(lang(), "de");
+  });
+
   test(`${kind}: Spanish sign-in and recovery use the choice and then the device hint`, async () => {
     const s = setup({ kind, identityFlags: { accountRecovery: true } });
     const { res, cookie } = await s.signIn();

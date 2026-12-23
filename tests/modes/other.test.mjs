@@ -2,7 +2,13 @@
 // section 5): the client's half, on a socket of the test's own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOVED_WAIT, movedAgain, moveEveryone } from "../../src/modes/other.js";
+import {
+  MOVED_WAIT,
+  movedAgain,
+  moveEveryone,
+  openOther,
+} from "../../src/modes/other.js";
+import { fakeDom } from "../ui/fake-dom.mjs";
 import { PitchClient } from "../../src/net/pitch-client.js";
 
 const api = (code, asked = []) => ({
@@ -78,4 +84,21 @@ test("a watcher moved to an empty pitch tries again, a set number of times", () 
   assert.equal(n, MOVED_WAIT.tries - 1);
   assert.equal(movedAgain("https://x.test/p/k7m2qx4p?observe=1"), null);
   assert.equal(movedAgain("https://x.test/p/k7m2qx4p?moved=x"), null);
+});
+
+test("the card marks a mode in Beta, and no other", async () => {
+  const { body: root } = fakeDom();
+  openOther(
+    root,
+    [
+      { id: null, name: "Kubb", line: "The game" },
+      { id: "two", name: "Two Kubb", line: "Earn it", beta: true },
+      { id: "one", name: "One Kubb", beta: false },
+    ],
+    { move: async () => "", href: () => "" },
+  );
+  const named = (id) => root.querySelector(`[data-test=other-${id}]`);
+  assert.match(named("two").textContent, /^Two Kubb · Beta/);
+  assert.equal(named("one").textContent, "One Kubb");
+  assert.equal(named("kubb").textContent, "KubbThe game");
 });

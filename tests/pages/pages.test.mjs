@@ -14,6 +14,7 @@ import {
   embedState,
   finalLine,
   injectPreview,
+  MODE_NAMES,
   pitchState,
   previewOf,
   SCENE_WORDS,
@@ -26,9 +27,15 @@ import {
 import { gzipSync } from "node:zlib";
 import { renderer } from "../../backend/pages/render.mjs";
 import { createPages, siteBase } from "../../backend/pages/server.mjs";
+import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.mjs";
+import { registerJsx } from "../../tools/jsx.mjs";
 import * as site from "../../src/site/site.mjs";
 import { gamePage } from "../../src/site/layout.mjs";
 import { pitchCardImage } from "../../src/site/art.mjs";
+
+// The modes' modules carry pictures, styles and .jsx parts: read once the hook is in.
+registerJsx();
+const { loadMode, modeIds } = await import("../../src/modes/index.js");
 
 const fixture = (name) => fs.readFile(`tests/fixtures/${name}`, "utf8");
 // The snapshot fixtures were captured with the sides named North and South, typed
@@ -829,18 +836,13 @@ test("a pitch with a name of its own (3.0) is that name while it waits; a spun o
   assert.equal(pitchState(readTag).pitch, TAGGED);
 });
 
-// A game mode's pitch (backend/api/API.md "Modes"): its link previews as a code nobody
-// has used, whatever is kept for it.
-test("a game mode's pitch previews as one nobody has used", async () => {
-  const variant = "baseball";
-  const kept = {
-    v: M,
-    made: M,
-    n: 1,
-    s: gzipSync(r.snap),
-    hash: "h",
-    exp: 2e9,
-  };
+// A game mode's pitch (backend/api/API.md "Modes"): its link names the mode and who made
+// it, and shows nothing of its match.
+test("a game mode's pitch previews by its mode, never its match", async () => {
+  const code = "abcd2345";
+  const read = async (items) =>
+    pitchState(await readPitch(async (_, sk) => items[sk] ?? null, code));
+  const open = { made: M, host: "Brave Birch", exp: 2e9 };
   const state = {
     rev: 1,
     made: M,
@@ -849,22 +851,66 @@ test("a game mode's pitch previews as one nobody has used", async () => {
     z: gzipSync(inPlay),
     exp: 2e9,
   };
-  const none = pitchState(await readPitch(async () => null, "abcd2345"));
+  const names = Object.fromEntries(
+    await Promise.all(
+      modeIds().map(async (id) => [
+        id,
+        (await loadMode(id)).name +
+          (MODE_POLICY.client.beta.includes(id) ? " (Beta)" : ""),
+      ]),
+    ),
+  );
+  assert.deepEqual(MODE_NAMES, names);
+  for (const [variant, name] of Object.entries(names)) {
+    const made = await read({ open: { ...open, variant }, place: { variant } });
+    assert.deepEqual(previewOf(made), {
+      title: `${name} · Kubb: Throwing Wood`,
+      description: "Brave Birch invites you to play.",
+    });
+    assert.equal(cardOf(made), null, "the site's own image");
+  }
+  const variant = "power";
+  // any one record says it; a match begun, playing or over, is never read out
   for (const items of [
-    { state: { ...state, variant } },
-    { state: { ...state, over: true, variant }, replay: { ...kept, variant } },
-    { replay: { ...kept, variant } },
-    { open: { made: M, host: "Brave Birch", exp: 2e9, variant } },
-    { place: { name: "Brave Birch", tag: "#K7QM3RXT", scene: null, variant } },
-  ])
+    { place: { name: "Birch Field", variant } },
+    { open, state: { ...state, variant } },
+    { open, state: { ...state, over: true, variant } },
+    { replay: { v: M, made: M, n: 1, s: gzipSync(r.snap), exp: 2e9, variant } },
+    { open: { ...open, host: "x".repeat(60), variant } },
+  ]) {
+    const s = await read(items);
+    assert.deepEqual(previewOf(s), {
+      title: "Power Kubb (Beta) · Kubb: Throwing Wood",
+      description: "Open the link to play with a friend.",
+    });
     assert.deepEqual(
-      previewOf(
-        pitchState(
-          await readPitch(async (_, sk) => items[sk] ?? null, "abcd2345"),
-        ),
-      ),
-      previewOf(none),
+      [s.teams, s.turn, s.pieces, s.host],
+      [undefined, undefined, undefined, null],
     );
+    assert.equal(embedState(s, code).state, "none");
+  }
+  // pulled up, or a mode this package does not know: a code nobody has used
+  for (const items of [
+    { open: { ...open, variant }, place: { variant, faded: M } },
+    { open: { ...open, variant: "cricket" } },
+  ])
+    assert.equal((await read(items)).state, "none");
+  // the page: its words change, its image and address stay the site's, and no app banner
+  const base = `<html><head><title>x</title>
+<meta name="viewport" content="x">
+<meta name="description" content="x">
+<meta property="og:title" content="x">
+<meta property="og:description" content="x">
+<meta property="og:image" content="site.png">
+<meta property="og:image:alt" content="site">
+<meta name="twitter:image" content="site.png">
+</head><body></body></html>`;
+  const s = await read({ open: { ...open, variant } });
+  const html = injectPreview(base, { code, s, path: `/p/${code}` });
+  assert.match(html, /og:title" content="Power Kubb \(Beta\) · /);
+  assert.match(html, /og:description" content="Brave Birch invites you/);
+  assert.equal(html.match(/site\.png/g).length, 2);
+  assert.doesNotMatch(html, /undefined|og:url|apple-itunes-app/);
 });
 
 test("readPitch: a match in play costs one read; a finished one reads its open record and replay together", async () => {

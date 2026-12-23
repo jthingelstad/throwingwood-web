@@ -113,6 +113,10 @@ const unverified = (shown) => ({
 // are null (pieces empty) and the link says only that the match is over. A forged
 // final snapshot never shows a winner.
 //
+//   { state: "mode", v, variant, host }   a game mode's pitch: the mode, and its maker's
+//     name until its first match; nothing of a match, whose pieces and rules are not
+//     Kubb's. Its image is the site's own
+//
 //   { state: "waiting", v, host, pitch?, scene? }   a pitch made and not played since
 //     (its `open` record, which the pitch server pushes when the pitch is made:
 //     PROTOCOL.md "Pushes"); host its maker's name, or null when that is not a generated
@@ -135,8 +139,10 @@ export function pitchState({
   kept = null,
   open = null,
   place = null,
+  variant = null,
   now = null,
 } = {}) {
+  if (variant) return modeState({ variant, state, open });
   const watchable = (own) => own && (now === null || replayOpen(kept?.v, now));
   // a pitch made after its last match (or with none): waiting, and who made it
   const waiting =
@@ -173,6 +179,18 @@ export function pitchState({
       computer: computerOf(kept),
     });
   return { state: "none" };
+}
+
+function modeState({ variant, state, open }) {
+  if (!Object.hasOwn(MODE_NAMES, variant)) return { state: "none" };
+  const fresh =
+    finite(open?.made) && !(finite(state?.made) && state.made >= open.made);
+  return {
+    state: "mode",
+    v: fresh ? open.made : (state?.made ?? 0),
+    variant,
+    host: fresh && hostShown(open.host) ? open.host : null,
+  };
 }
 
 // A pitch made (its `open` record: { made, host }) and not yet played since: { state:
@@ -235,6 +253,14 @@ export const SCENE_WORDS = {
   court: "Court",
   mars: "Mars",
   snow: "Snow",
+};
+
+// The game modes by their ids (src/modes/, backend/pitch-server/variants.mjs), and the
+// ones in Beta (mode-policy.mjs), as a link's preview names them; tests/pages holds both.
+export const MODE_NAMES = {
+  baseball: "Baseball Kubb",
+  power: "Power Kubb (Beta)",
+  speed: "Speed Kubb",
 };
 
 const LEVELS = ["beginner", "club", "pro"];
@@ -333,26 +359,27 @@ export async function readPitch(item, code, { place: placeItem = item } = {}) {
     "exp",
     "variant",
   ]);
-  // a game mode's pitch (backend/api/API.md "Modes") previews as a code nobody has
-  // used: what a link shows is Kubb's
-  const none = { state: null, kept: null, open: null };
-  if (st?.variant) return none;
-  const state = st
-    ? {
-        ...(st.sealed && { sealed: true }),
-        v: st.rev,
-        made: st.made,
-        n: st.n,
-        seq: st.seq,
-        over: st.over === true,
-        snap: unzip(st.z),
-        hash: st.hash ?? null,
-        names: st.names ?? null,
-        cpu: st.cpu ?? null,
-        level: st.level ?? null,
-      }
-    : null;
-  if (state && pitchState({ state }).state === "playing") return { state };
+  // a game mode's pitch (backend/api/API.md "Modes") says its mode and who made it, and
+  // nothing of its match: no snapshot of one is read here
+  const state = st?.variant
+    ? { made: st.made }
+    : st
+      ? {
+          ...(st.sealed && { sealed: true }),
+          v: st.rev,
+          made: st.made,
+          n: st.n,
+          seq: st.seq,
+          over: st.over === true,
+          snap: unzip(st.z),
+          hash: st.hash ?? null,
+          names: st.names ?? null,
+          cpu: st.cpu ?? null,
+          level: st.level ?? null,
+        }
+      : null;
+  if (state && !st.variant && pitchState({ state }).state === "playing")
+    return { state };
   // No match in play: the pitch's `open` record (who made it) may be newer than what
   // is retained. A finished match's state and replay live a year, so a code idle-wiped
   // 30 days after its last match and used again would keep showing the old final
@@ -381,8 +408,13 @@ export async function readPitch(item, code, { place: placeItem = item } = {}) {
     // the pitch's record (3.0): its name and tag, unless its stakes are pulled up
     placeItem(pk, "place", ["name", "faded", "tag", "scene", "variant"]),
   ]);
-  if (op?.variant || kp?.variant || pl?.variant) return none;
   const open = op ? { made: op.made, host: op.host ?? null } : null;
+  const variant =
+    pl?.variant ?? st?.variant ?? op?.variant ?? kp?.variant ?? null;
+  if (variant)
+    return Number.isSafeInteger(pl?.faded)
+      ? { state: null, kept: null, open: null }
+      : { variant, state, kept: null, open };
   const place = pl
     ? {
         name: pl.name ?? null,
@@ -532,6 +564,13 @@ const turns = (n) => `${n} ${n === 1 ? "turn" : "turns"}`;
 // keeps the site's own.
 export function previewOf(s) {
   if (!s || s.state === "none") return null;
+  if (s.state === "mode")
+    return {
+      title: `${MODE_NAMES[s.variant]} · ${SITE_NAME}`,
+      description: s.host
+        ? `${s.host} invites you to play.`
+        : "Open the link to play with a friend.",
+    };
   // a pitch with a name of its own (3.0) is that name, and says who sent it and its
   // scene (the 3.0 polish's Join board, "What the friend gets": "Kelp Cove", "Sam
   // invites you · Beach"); never its PIN or its code
@@ -613,7 +652,7 @@ function againstComputer(s) {
 // The image's inputs (src/site/art.mjs pitchCardImage) for a state.
 export function cardOf(s) {
   const p = previewOf(s);
-  if (!p) return null;
+  if (!p || s.state === "mode") return null;
   return {
     teams: p.teams,
     host: p.host ?? null,
@@ -643,7 +682,8 @@ export const jsonBlock = (value) => JSON.stringify(value).replace(/</g, LT);
 export function embedState(s, code) {
   return {
     code,
-    state: s?.state ?? "none",
+    // a game mode's pitch has nothing to embed
+    state: s?.state === "mode" ? "none" : (s?.state ?? "none"),
     teams: s?.teams ?? null,
     turn: s?.turn ?? null,
     final: finalLine(s),
@@ -694,19 +734,31 @@ export function injectPreview(html, { code, s, path, embed = false }) {
     set("name", "description", p.description);
     set("property", "og:title", p.title);
     set("property", "og:description", p.description);
-    set("property", "og:image", image);
-    set("property", "og:image:alt", p.alt);
-    set("name", "twitter:image", image);
-    out = out.replace(
-      /<meta property="og:image" /,
-      (tag) =>
-        `<meta property="og:url" content="${PLAY_ORIGIN}${path}">\n${tag}`,
-    );
+    // a game mode's keeps the site's own image, already there
+    if (s.state !== "mode") {
+      set("property", "og:image", image);
+      set("property", "og:image:alt", p.alt);
+      set("name", "twitter:image", image);
+    }
+    // nor an address: `path` leaves out the mode its link names
+    if (s.state !== "mode")
+      out = out.replace(
+        /<meta property="og:image" /,
+        (tag) =>
+          `<meta property="og:url" content="${PLAY_ORIGIN}${path}">\n${tag}`,
+      );
   }
   // A pitch that is there (made, in play or over) offers the app; a code with nothing
   // on it is a solo match or a host's new pitch, and the embed is in another site's
-  // frame, where Safari shows no banner anyway.
-  if (!embed && CODE.test(code) && s && s.state !== "none")
+  // frame, where Safari shows no banner anyway. Nor a game mode's: the banner's link
+  // names no mode, and the apps people have play none.
+  if (
+    !embed &&
+    CODE.test(code) &&
+    s &&
+    s.state !== "none" &&
+    s.state !== "mode"
+  )
     out = out.replace(
       /<meta name="viewport" [^>]*>/,
       (tag) => `${tag}\n${appBannerTag(code)}`,

@@ -55,7 +55,8 @@ whole contract: nothing here needs the retired `docs/ROOMS.md`.
 `"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`), `happened` and `should`
 (throw: text, 1000 characters each, at least one not blank) or `text` (feedback: 2000
 characters after trimming), optional `pitch` (a code), `client`, `engine`, optional `paint`, and the game
-as it stood. At most 64 KB.
+as it stood. At most 64 KB. A game mode's match adds `variant`, the mode, and `game`, which
+of its games where it has several ("Modes"); both are kept as sent, and absent for Kubb.
 
 `paint` (either kind, optional) is where the player painted on a picture of the pitch, in
 the same frame and units as the report's `pieces`, which with a `paint` are the pieces
@@ -678,26 +679,26 @@ pitches stack with the table is applied. The web shows nothing about accounts un
 `/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.js`). The Apple
 apps call none of them before 2.1.
 
-| Call                   | Method | Body or query                               | Answer                                                            |
-| ---------------------- | ------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| `account/start`        | POST   | `{ email, turnstile, newsletter, intent? }` | `202 { sent: true }`                                              |
-| `account/link`         | GET    | `?t=<token>`                                | `200 { email }`                                                   |
-| `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`    | `200 { account, made }` and the cookie                            |
-| `account/create`       | POST   | `{ email, proof }`                          | `200 { account, made: true }` and the cookie                      |
-| `account`              | GET    |                                             | `200 { account, here }`                                           |
-| `account/card`         | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
-| `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
-| `account/use-here`     | POST   | (no body)                                   | `200 { here: true }`                                              |
-| `account/language`     | PUT    | `{ account, language?, deviceLanguage? }`   | `200 { account }`                                                 |
-| `account/newsletter`   | PUT    | `{ on }`                                    | `200 { account }`                                                 |
-| `account/turn-notices` | PUT    | `{ on }`                                    | `200 { account }`; `404` without a mode ("Your turn")             |
-| `account/signout`      | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
-| `account/tv`           | POST   | (no body)                                   | `201 { code, poll, expires, every }`                              |
-| `account/tv/confirm`   | POST   | `{ code }`                                  | `200 { confirmed: true }`                                         |
-| `account/tv/poll`      | POST   | `{ code, poll }`                            | `200 { waiting: true }` or `200 { account, made }` and the cookie |
-| `account/export`       | GET    |                                             | `200`, everything kept, as JSON                                   |
-| `account`              | DELETE |                                             | `204`, the cookie cleared                                         |
-| `places`               | GET    | `?q=<text>`                                 | `200 { places: [city] }`                                          |
+| Call                   | Method | Body or query                                          | Answer                                                            |
+| ---------------------- | ------ | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `account/start`        | POST   | `{ email, turnstile, newsletter, intent?, language? }` | `202 { sent: true }`                                              |
+| `account/link`         | GET    | `?t=<token>`                                           | `200 { email }`                                                   |
+| `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`               | `200 { account, made }` and the cookie                            |
+| `account/create`       | POST   | `{ email, proof }`                                     | `200 { account, made: true }` and the cookie                      |
+| `account`              | GET    |                                                        | `200 { account, here }`                                           |
+| `account/card`         | PUT    | `{ name, king, city }`                                 | `200 { account }`                                                 |
+| `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`                     | `200 { card, expires }`                                           |
+| `account/use-here`     | POST   | (no body)                                              | `200 { here: true }`                                              |
+| `account/language`     | PUT    | `{ account, language?, deviceLanguage? }`              | `200 { account }`                                                 |
+| `account/newsletter`   | PUT    | `{ on }`                                               | `200 { account }`                                                 |
+| `account/turn-notices` | PUT    | `{ on }`                                               | `200 { account }`; `404` without a mode ("Your turn")             |
+| `account/signout`      | POST   | `{ everywhere? }` (or no body)                         | `204`, the cookie cleared                                         |
+| `account/tv`           | POST   | (no body)                                              | `201 { code, poll, expires, every }`                              |
+| `account/tv/confirm`   | POST   | `{ code }`                                             | `200 { confirmed: true }`                                         |
+| `account/tv/poll`      | POST   | `{ code, poll }`                                       | `200 { waiting: true }` or `200 { account, made }` and the cookie |
+| `account/export`       | GET    |                                                        | `200`, everything kept, as JSON                                   |
+| `account`              | DELETE |                                                        | `204`, the cookie cleared                                         |
+| `places`               | GET    | `?q=<text>`                                            | `200 { places: [city] }`                                          |
 
 The calls for places, near me and Watch a pitch are below ("Pitch places", "Pitches near
 me", "Watch a pitch"); they are closed the same way.
@@ -731,7 +732,9 @@ codes and malformed changes with `400 bad-message`.
   concurrent requests. A failed device update must never block play.
 - Outbound sign-in and recovery mail, pitch arrivals and turn notifications
   use the recipient's explicit language, then the last reported device language,
-  then English. This hint never sets another device's interface. The response
+  then English. A sign-in request may carry `language`, the language its screen is in:
+  the mail to an address with neither kept is written in it. It is not kept, and one that
+  is no supported code is ignored, never refused. The device language never sets another device's interface. The response
   to a sign-in request reveals neither the account nor the chosen language.
 
 These fields stay off public cards, pitch traffic and game records. Deleting
@@ -1385,8 +1388,8 @@ nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A 
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
-with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) shows a mode's pitch as a code
-nobody has used. The export lists them as `modeGames`, absent when there are none.
+with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) names a mode's pitch by its mode
+("Power Kubb (Beta)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
 
 **Chips and facts.** A whole match of a mode is verified as Kubb's is ("Verified results"),
 played again by the reel function on the modes' engine (`vendor/engine-modes`, packaged

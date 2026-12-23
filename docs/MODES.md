@@ -107,8 +107,8 @@ with `&resume=1` (Games). It is kept as "Games" below says.
 A finished one is sent for the signed-in account by Kubb's own path
 (`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
 load; signed out, nothing is sent), and `actions.paid()` is the end screen's line of where
-that stands and what it paid. No share. MENU has How it plays in place of the score sheet, and no
-Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
+that stands and what it paid. No share. MENU has How it plays in place of the score sheet, and
+Feedback, whose report names the mode (`variant`, `game`: `src/net/report.js`). Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
 
 A Web Lock protects the active save slot as well as the match itself.

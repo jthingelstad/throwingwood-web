@@ -28,6 +28,9 @@ export const PITCH_WORDS = wordTable({
   gone: "There is no game here",
   goneText: "This link has no game behind it, or its game has faded.",
   closed: "This one is not open yet",
+  // the account has not the mode (the pitch server's refusal, PROTOCOL.md section 4e)
+  closedText:
+    "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.",
   noCard: "We could not see who you are",
   noCardText: "Check your connection, then try again.",
   again: "TRY AGAIN",
@@ -255,7 +258,7 @@ export class ModePitch extends LanePitch {
       const card = err.why !== "account";
       return this.stop({
         title: card ? T.noCard : T.closed,
-        text: card ? T.noCardText : err.message,
+        text: card ? T.noCardText : T.closedText,
         again: card,
         test: "mode-refused",
       });

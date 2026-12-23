@@ -2,7 +2,7 @@
 // everyone on the pitch goes to a new pitch in it. A pitch keeps its mode for life, so the
 // host's page makes the new one, tells the pitch (backend/pitch-server/PROTOCOL.md section
 // 5 "move"), and goes there too. Only a page whose account has game modes is given this.
-import { wordTable } from "../game/translate.js";
+import { phrase, wordTable } from "../game/translate.js";
 import { h, button } from "../ui/dom.js";
 import { goTo } from "../game/leave-guard.js";
 import { PITCH_CODE } from "../net/pitch-client.js";
@@ -48,7 +48,7 @@ export async function moveEveryone({ room, api, variant, scene = "day" }) {
   return to;
 }
 
-// The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art }], this pitch's
+// The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art, beta }], this pitch's
 // own left out. hooks: { move(id) -> Promise<code>, href(code, id) }.
 export function openOther(root, games, { move, href }) {
   const note = h("p.lobby-note", { role: "status", hidden: true });
@@ -82,7 +82,11 @@ export function openOther(root, games, { move, href }) {
             onclick: () => go(g.id),
           },
           g.art ? h("img", { src: g.art, alt: "" }) : null,
-          h("span", h("b", g.name), g.line ? h("span", g.line) : null),
+          h(
+            "span",
+            h("b", g.name, g.beta ? " · " + phrase("Beta") : ""),
+            g.line ? h("span", g.line) : null,
+          ),
         ),
       ),
     ),

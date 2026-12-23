@@ -1454,7 +1454,8 @@ const others = {
         .filter((id) => id !== here)
         .map((id) => loadMode(id).catch(() => null)),
     );
-    openOther(ui, [...(here ? [KUBB_MODE] : []), ...mods.filter(Boolean)], {
+    const games = mods.filter(Boolean).map(access.present);
+    openOther(ui, [...(here ? [KUBB_MODE] : []), ...games], {
       move: (id) =>
         moveEveryone({
           room: pitch.room,
@@ -1633,17 +1634,16 @@ async function boot() {
     }),
   );
   // Feedback goes to the api: none in this build, no SEND FEEDBACK.
-  const report =
-    apiUrl() && !mod
-      ? () =>
-          openReport(ui, {
-            game,
-            mode,
-            config,
-            pitch,
-            url: apiUrl(),
-          })
-      : null;
+  const report = apiUrl()
+    ? () =>
+        openReport(ui, {
+          game,
+          mode,
+          config,
+          pitch,
+          url: apiUrl(),
+        })
+    : null;
   // a shared pitch's finished match is read from its own engine (docs/ENGINES.md)
   const sheet = () =>
     pitch?.openSheet ? pitch.openSheet() : openSheet(ui, { game });

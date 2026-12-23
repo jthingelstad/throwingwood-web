@@ -11,16 +11,20 @@
 //   await engineForMatch(engines, "0.7", { only: "0.8" })   that one, whatever the match
 import { Engine } from "../src/engine/index.js";
 import { makeRegistry, majorMinor } from "../src/engine/registry.js";
-import { bundleLua, carriedEngines } from "./lua-bundle.mjs";
+import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
 
+// `modes`: also the engines the game modes play on (4.x), which the lists above leave out.
 export function checkoutEngines({
   vendorDir,
+  modes = false,
   create = ({ dir }) => Engine.create({ sources: bundleLua(dir) }),
 } = {}) {
   const carried = carriedEngines(vendorDir);
   return makeRegistry({
     engines: Object.fromEntries(
-      carried.map(({ mm, version, dir }) => [mm, { version, dir }]),
+      (modes ? packagedEngines(vendorDir) : carried).map(
+        ({ mm, version, dir }) => [mm, { version, dir }],
+      ),
     ),
     newest: carried[0].version,
     create,
