@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { rng } from "./world.mjs";
+
 import { act, LOOK, PACE } from "./bot.mjs";
 
 export const GAMES = {
@@ -86,6 +87,9 @@ export const TROUBLE = {
         if (!(await p.page.locator("[data-test=menu-card]").count()))
           await p.page.click("[data-test=menu]", { timeout: 1500 });
         await p.page.click("[data-test=menu-resign]", { timeout: 1500 });
+        // it asks first; the older build does not
+        const yes = p.page.locator("[data-test=resign-yes]");
+        if (await yes.count()) await yes.click({ timeout: 1500 });
         p.resigned = true;
         return;
       } catch (e) {
@@ -531,6 +535,13 @@ function waitsForOther(look, p, players) {
 
 // ---------- after it ----------
 
+const PAYS = JSON.parse(
+  fs.readFileSync(
+    new URL("../../backend/api/mode-chips.json", import.meta.url),
+    "utf8",
+  ),
+);
+
 async function settle(world, g, spec, players, { say, bad }) {
   const [a, b] = players;
   if (b) {
@@ -543,30 +554,6 @@ async function settle(world, g, spec, players, { say, bad }) {
       if (a.last.hash === b.last.hash && a.last.winner === b.last.winner) break;
       await wait(500);
     }
-    // and the end on the screen is that one, once a close race has its verdict
-    if (g.race)
-      for (const p of players) {
-        const card = () =>
-          p.page
-            .evaluate(
-              () => document.querySelector("[data-test=speed-end]")?.innerText,
-            )
-            .catch(() => null);
-        let says = await card();
-        for (let i = 0; i < 50 && /checking the finish/i.test(says); i++) {
-          await wait(500);
-          says = await card();
-        }
-        const mine = p.last.winner === p.last.pitch?.side;
-        const told = /too close to call/i.test(says)
-          ? mine
-          : /you win/i.test(says);
-        if (says && told !== mine)
-          bad(
-            "end-card",
-            `${p.who} won ${mine}, its end says ${says.slice(0, 80)}`,
-          );
-      }
     if (a.last.winner !== b.last.winner || a.last.how !== b.last.how)
       bad(
         "two-results",
@@ -576,6 +563,48 @@ async function settle(world, g, spec, players, { say, bad }) {
       bad("two-boards", `A ${a.last.hash}, B ${b.last.hash}`);
   }
   for (const p of players) await account(world, g, spec, p, { say, bad });
+  // a game that anybody resigned counts for nobody toward the badges for finishing games in
+  // different modes
+  if (players.some((p) => p.facts?.resigned === true))
+    for (const p of players)
+      for (const { id, count } of p.badges ?? [])
+        if (["gameNight", "bestOfFriends"].includes(id) && count > 0)
+          bad(
+            "badges",
+            `${p.who} has ${id} ${count} from a game that was resigned`,
+          );
+}
+
+// A race between people that the line alone decided: the engine still names a winner, and the
+// account says nobody won (backend/api/API.md "A race too close to call").
+const TOO_CLOSE = "too-close";
+
+// The end card of a race against the account's row, the last word on it. The card asks for the
+// row now and then, so it has a while to come round.
+async function endCard(p, row, bad) {
+  const want = row.how === TOO_CLOSE ? "close" : row.won ? "won" : "not won";
+  let says = null;
+  for (let i = 0; i < 90; i++) {
+    says = await p.page
+      .evaluate(
+        () => document.querySelector("[data-test=speed-end]")?.innerText,
+      )
+      .catch(() => null);
+    if (!says) return;
+    const told = /checking the finish/i.test(says)
+      ? "waiting"
+      : /too close to call/i.test(says)
+        ? "close"
+        : /you win/i.test(says)
+          ? "won"
+          : "not won";
+    if (told === want) return;
+    await wait(500);
+  }
+  bad(
+    "end-card",
+    `${p.who}: the account says ${want}, the end says ${says.replace(/\s+/g, " ").slice(0, 80)}`,
+  );
 }
 
 // the page says how in words or a code by the mode; the account in a code. Both know a
@@ -677,22 +706,38 @@ async function account(world, g, spec, p, { say, bad }) {
         "check",
         `${p.who}'s game: checked ${row.checked}, chips ${row.chips}`,
       );
-    if (row.checked && row.won !== won)
+    // what the check found, on the account's own row of this game
+    const facts =
+      rows.find(
+        (x) => x.sk.startsWith("mode-game#") && x.started === row.started,
+      )?.facts ?? {};
+    const close = row.how === TOO_CLOSE;
+    if (begun === 1) p.facts = facts;
+    if (close && !(g.race && spec.shared && row.won === null))
+      bad("result", `${p.who}: too close to call, and won ${row.won}`);
+    if (close && row.chips !== PAYS[v].played)
+      bad("chips", `${p.who} was paid ${row.chips} for a race nobody won`);
+    if (row.checked && !close && row.won !== won)
       bad("result", `${p.who} saw won ${won}, the account says ${row.won}`);
     if (row.checked && howOf(row.how) !== howOf(over.how))
       bad(
         "result",
         `${p.who} saw how ${over.how}, the account says ${row.how}`,
       );
-    if (row.checked && !p.resigned && !(row.chips > 0))
+    // who resigned is what the check says: a game can end another way as RESIGN is tapped
+    if (facts.resigned && !p.resigned)
+      bad("result", `${p.who} never resigned, and the account says so`);
+    if (row.checked && !facts.resigned && !(row.chips > 0))
       bad("unpaid", `${p.who} was paid ${row.chips}`);
-    // (a resignation asked for as the last throw won is a win)
-    if (row.checked && p.resigned && !won && row.chips > 0)
+    if (row.checked && facts.resigned && row.chips > 0)
       bad("paid-resigned", `${p.who} resigned and was paid ${row.chips}`);
+    if (g.race && spec.shared && row.checked && !p.sentLate)
+      await endCard(p, row, bad);
     if (modePay !== lines)
       bad("chips", `${p.who}'s lines say ${lines}, the mode's rows ${modePay}`);
     const one = await p.api("account/badges?variant=any");
     const two = await p.api("account/badges?variant=any");
+    if (begun === 1) p.badges = one.json?.badges;
     const count = (x) =>
       JSON.stringify(
         (x.json?.badges ?? []).map((q) => [q.id, q.count, q.level]),
