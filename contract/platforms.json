@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "134bfc8ccd4621bd14bd477acaf6bebd09c77bb921429b2db84f52370241959d",
+  "words": "59fc10248072665e349093107f79a492a46fb3f51d9c5c72654c7d1b33e95459",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -22,6 +22,7 @@
     "backend/api/API.md": "affed520bd8059bd0c8697bbce22268016685d2d1a40a9472442041d601dab52",
     "backend/pitch-server/PROTOCOL.md": "a91eb817233d3d0e4e8a5b8d9134a65bd8c0dfe9634f270bb3466dabea911b80",
     "contract/api-exchanges.json": "d8077fe75885841b6fabb75a69a8da04fedcdaf6f4a7cf78576294479102f6e4",
+    "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
     "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",
@@ -499,6 +500,109 @@
       ]
     ]
   },
+  "privateModes": [
+    {
+      "account": null,
+      "enabled": []
+    },
+    {
+      "account": {},
+      "enabled": []
+    },
+    {
+      "account": {
+        "modes": "baseball"
+      },
+      "enabled": []
+    },
+    {
+      "account": {
+        "modes": [
+          "unknown",
+          "speed",
+          "baseball",
+          "speed"
+        ]
+      },
+      "enabled": [
+        "baseball",
+        "speed"
+      ]
+    },
+    {
+      "account": {
+        "modes": [
+          "power",
+          "speed",
+          "baseball"
+        ]
+      },
+      "enabled": [
+        "baseball",
+        "power",
+        "speed"
+      ]
+    }
+  ],
+  "messageCases": [
+    {
+      "id": "timedHand.set",
+      "locale": "de-AT",
+      "args": {},
+      "text": "Drücke KRAFT, um nach vorn zu schwingen."
+    },
+    {
+      "id": "timedHand.ready",
+      "locale": "sv-SE",
+      "args": {},
+      "text": "Tryck på KASTA. Följ spetsen."
+    },
+    {
+      "id": "timedHand.release",
+      "locale": "nl-NL",
+      "args": {},
+      "text": "RELEASE"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "en",
+      "args": {
+        "count": 0
+      },
+      "text": "0 runs"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "en",
+      "args": {
+        "count": 1
+      },
+      "text": "1 run"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "de",
+      "args": {
+        "count": 5
+      },
+      "text": "5 Runs"
+    },
+    {
+      "id": "baseball.final",
+      "locale": "sv",
+      "args": {
+        "a": 0,
+        "b": 5
+      },
+      "text": "Slutresultat, 0 mot 5"
+    },
+    {
+      "id": "active.failed",
+      "locale": "de",
+      "args": {},
+      "text": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+    }
+  ],
   "switches": [
     {
       "file": null,

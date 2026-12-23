@@ -30,6 +30,466 @@
     "blocked": "Clipped fallen wood. Step sideways.",
     "race": "Races use Standard timing."
   },
+  "messages": {
+    "timedHand.guided": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Guided throw"
+        },
+        "sv": {
+          "other": "Guidat kast"
+        },
+        "de": {
+          "other": "Geführter Wurf"
+        }
+      }
+    },
+    "timedHand.field": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Field · 4.25 m"
+        },
+        "sv": {
+          "other": "Fält · 4,25 m"
+        },
+        "de": {
+          "other": "Feld · 4,25 m"
+        }
+      }
+    },
+    "timedHand.skip": {
+      "context": "Throw control button and accessible label",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Skip"
+        },
+        "sv": {
+          "other": "Hoppa över"
+        },
+        "de": {
+          "other": "Überspringen"
+        }
+      }
+    },
+    "timedHand.again": {
+      "context": "Throw control button and accessible label",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Guide me"
+        },
+        "sv": {
+          "other": "Visa mig"
+        },
+        "de": {
+          "other": "Anleitung"
+        }
+      }
+    },
+    "timedHand.throw": {
+      "context": "Throw control button and accessible label",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "THROW"
+        },
+        "sv": {
+          "other": "KASTA"
+        },
+        "de": {
+          "other": "WERFEN"
+        }
+      }
+    },
+    "timedHand.power": {
+      "context": "Throw control button and accessible label",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "POWER"
+        },
+        "sv": {
+          "other": "KRAFT"
+        },
+        "de": {
+          "other": "KRAFT"
+        }
+      }
+    },
+    "timedHand.release": {
+      "context": "Throw control button and accessible label",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "RELEASE"
+        },
+        "sv": {
+          "other": "SLÄPP"
+        },
+        "de": {
+          "other": "LOSLASSEN"
+        }
+      }
+    },
+    "timedHand.ready": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Press THROW. Watch the tip."
+        },
+        "sv": {
+          "other": "Tryck på KASTA. Följ spetsen."
+        },
+        "de": {
+          "other": "Drücke WERFEN. Achte auf die Spitze."
+        }
+      }
+    },
+    "timedHand.moving": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "This time the hand keeps moving."
+        },
+        "sv": {
+          "other": "Nu fortsätter handen att röra sig."
+        },
+        "de": {
+          "other": "Diesmal bewegt sich die Hand weiter."
+        }
+      }
+    },
+    "timedHand.aim": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Pick a target, then press THROW."
+        },
+        "sv": {
+          "other": "Välj ett mål och tryck på KASTA."
+        },
+        "de": {
+          "other": "Wähle ein Ziel und drücke WERFEN."
+        }
+      }
+    },
+    "timedHand.white": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Press POWER at the white stripes."
+        },
+        "sv": {
+          "other": "Tryck på KRAFT vid de vita strecken."
+        },
+        "de": {
+          "other": "Drücke KRAFT bei den weißen Streifen."
+        }
+      }
+    },
+    "timedHand.gold": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Press RELEASE at gold."
+        },
+        "sv": {
+          "other": "Tryck på SLÄPP vid guld."
+        },
+        "de": {
+          "other": "Drücke LOSLASSEN bei Gold."
+        }
+      }
+    },
+    "timedHand.waitWhite": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Watch the tip move to white."
+        },
+        "sv": {
+          "other": "Följ spetsen till vitt."
+        },
+        "de": {
+          "other": "Folge der Spitze bis Weiß."
+        }
+      }
+    },
+    "timedHand.waitGold": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Watch the tip move to gold."
+        },
+        "sv": {
+          "other": "Följ spetsen till guld."
+        },
+        "de": {
+          "other": "Folge der Spitze bis Gold."
+        }
+      }
+    },
+    "timedHand.set": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Press POWER to start the forward swing."
+        },
+        "sv": {
+          "other": "Tryck på KRAFT för att svinga framåt."
+        },
+        "de": {
+          "other": "Drücke KRAFT, um nach vorn zu schwingen."
+        }
+      }
+    },
+    "timedHand.letGo": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Press RELEASE to let go."
+        },
+        "sv": {
+          "other": "Tryck på SLÄPP för att släppa."
+        },
+        "de": {
+          "other": "Drücke LOSLASSEN, um loszulassen."
+        }
+      }
+    },
+    "timedHand.start": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Too soon. Wait for white."
+        },
+        "sv": {
+          "other": "För tidigt. Vänta på vitt."
+        },
+        "de": {
+          "other": "Zu früh. Warte auf Weiß."
+        }
+      }
+    },
+    "timedHand.soon": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Too soon. Wait for gold."
+        },
+        "sv": {
+          "other": "För tidigt. Vänta på guld."
+        },
+        "de": {
+          "other": "Zu früh. Warte auf Gold."
+        }
+      }
+    },
+    "timedHand.missedPower": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Missed POWER. Press at white."
+        },
+        "sv": {
+          "other": "Du missade KRAFT. Tryck vid vitt."
+        },
+        "de": {
+          "other": "KRAFT verpasst. Drücke bei Weiß."
+        }
+      }
+    },
+    "timedHand.missedRelease": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Missed RELEASE. Press at gold."
+        },
+        "sv": {
+          "other": "Du missade SLÄPP. Tryck vid guld."
+        },
+        "de": {
+          "other": "LOSLASSEN verpasst. Drücke bei Gold."
+        }
+      }
+    },
+    "timedHand.short": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Short. Press white a little later."
+        },
+        "sv": {
+          "other": "För kort. Tryck lite senare vid vitt."
+        },
+        "de": {
+          "other": "Zu kurz. Drücke bei Weiß etwas später."
+        }
+      }
+    },
+    "timedHand.long": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Long. Press white a little earlier."
+        },
+        "sv": {
+          "other": "För långt. Tryck lite tidigare vid vitt."
+        },
+        "de": {
+          "other": "Zu weit. Drücke bei Weiß etwas früher."
+        }
+      }
+    },
+    "timedHand.right": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Right. Press gold a little later."
+        },
+        "sv": {
+          "other": "För långt åt höger. Tryck lite senare vid guld."
+        },
+        "de": {
+          "other": "Zu weit rechts. Drücke bei Gold etwas später."
+        }
+      }
+    },
+    "timedHand.left": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Left. Press gold a little earlier."
+        },
+        "sv": {
+          "other": "För långt åt vänster. Tryck lite tidigare vid guld."
+        },
+        "de": {
+          "other": "Zu weit links. Drücke bei Gold etwas früher."
+        }
+      }
+    },
+    "timedHand.aimAgain": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Good timing. Check your aim."
+        },
+        "sv": {
+          "other": "Bra tajming. Kontrollera siktet."
+        },
+        "de": {
+          "other": "Gutes Timing. Prüfe dein Ziel."
+        }
+      }
+    },
+    "timedHand.blocked": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Clipped fallen wood. Step sideways."
+        },
+        "sv": {
+          "other": "Du träffade en liggande pjäs. Ta ett steg åt sidan."
+        },
+        "de": {
+          "other": "Gefallenes Holz gestreift. Geh einen Schritt zur Seite."
+        }
+      }
+    },
+    "timedHand.race": {
+      "context": "Throw lesson, visible cue and spoken prompt",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Races use Standard timing."
+        },
+        "sv": {
+          "other": "I lopp gäller standardtempo."
+        },
+        "de": {
+          "other": "Rennen verwenden das Standardtempo."
+        }
+      }
+    },
+    "baseball.runs": {
+      "context": "Baseball Kubb run total on the scorecard",
+      "placeholders": {
+        "count": "integer"
+      },
+      "locales": {
+        "en": {
+          "one": "{count} run",
+          "other": "{count} runs"
+        },
+        "sv": {
+          "one": "{count} poäng",
+          "other": "{count} poäng"
+        },
+        "de": {
+          "one": "{count} Run",
+          "other": "{count} Runs"
+        }
+      }
+    },
+    "baseball.final": {
+      "context": "Final score, side A then side B",
+      "placeholders": {
+        "a": "integer",
+        "b": "integer"
+      },
+      "locales": {
+        "en": {
+          "other": "Final, {a} to {b}"
+        },
+        "sv": {
+          "other": "Slutresultat, {a} mot {b}"
+        },
+        "de": {
+          "other": "Endstand, {a} zu {b}"
+        }
+      }
+    },
+    "active.failed": {
+      "context": "Moving play to this device failed",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "That did not work. Try again in a moment."
+        },
+        "sv": {
+          "other": "Det gick inte. Försök igen om en stund."
+        },
+        "de": {
+          "other": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+        }
+      }
+    }
+  },
   "lobby": {
     "away": "away",
     "back": "Back",

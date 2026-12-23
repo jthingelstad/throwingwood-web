@@ -4,6 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { message, messages } from "../../src/game/messages.js";
+import { handWords } from "../../src/game/hand.js";
 import {
   API_DEVICE_PLATFORMS,
   API_FRONTS,
@@ -47,4 +49,39 @@ test("the contract's numbers are the web's own tunes", () => {
   assert.equal(words.numbers.aim.hz, 15);
   assert.equal(words.numbers.pitch.retryJitter, 0.25);
   assert.equal(words.numbers.emotes.cooldownMs, 2000);
+});
+
+test("localized messages retain their English labels and named values in each form", () => {
+  const partial = handWords({ power: message("timedHand.power", {}, "sv-SE") });
+  assert.equal(partial("power"), "KRAFT");
+  assert.equal(partial("release"), "RELEASE");
+  const words = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  for (const [id, text] of Object.entries(words.timedHand)) {
+    assert.equal(message("timedHand." + id), text);
+  }
+  assert.equal(message("active.failed"), words.active.failed);
+  for (const [id, { locales, placeholders, context }] of Object.entries(
+    messages,
+  )) {
+    assert.ok(context, id);
+    for (const forms of Object.values(locales)) {
+      assert.ok(forms.other, id);
+      for (const text of Object.values(forms)) {
+        assert.deepEqual(
+          Array.from(text.matchAll(/\{(\w+)\}/g), (m) => m[1]).sort(),
+          Object.keys(placeholders).sort(),
+          id,
+        );
+      }
+    }
+  }
+  assert.equal(message("baseball.runs", { count: 1 }), "1 run");
+  assert.equal(message("baseball.runs", { count: 0 }), "0 runs");
+  assert.equal(message("baseball.runs", { count: 3 }, "de-AT"), "3 Runs");
+  assert.equal(
+    message("baseball.final", { a: 3, b: 12 }, "sv-SE"),
+    "Slutresultat, 3 mot 12",
+  );
+  assert.equal(message("timedHand.power", {}, "nl-NL"), "POWER");
+  assert.throws(() => message("baseball.final", { a: 3 }), /integer b/);
 });

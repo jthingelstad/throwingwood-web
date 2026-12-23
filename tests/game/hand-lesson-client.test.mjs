@@ -3,6 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { message } from "../../src/game/messages.js";
 import { serve, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
@@ -305,5 +306,100 @@ browserTest(
       [null, null, 0, "b5"],
     );
     await picture(page, "small-fumble");
+  },
+);
+
+browserTest(
+  "Baseball reference presses enter the real hand on the local pitch",
+  async (t) => {
+    const { ctx, page } = await player("Ash Pine", "ash-pine@example.test");
+    t.after(() => ctx.close());
+    const { strokes, reset } = JSON.parse(
+      fs.readFileSync("tests/fixtures/baseball-hand.json", "utf8"),
+    );
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(site.base + solo);
+    await waitStage(page, "guided");
+    // A translated cue can wrap. Exercise the real HUD dimensions without
+    // switching the rest of the page into an incomplete locale.
+    await page.locator(cue).waitFor();
+    const long = message("timedHand.blocked", {}, "de-DE");
+    assert.ok(
+      await page.locator(cue).evaluate((el, text) => {
+        const before = el.textContent;
+        el.textContent = text;
+        const rect = el.getBoundingClientRect();
+        const fit =
+          el.scrollWidth <= el.clientWidth &&
+          el.scrollHeight <= el.clientHeight &&
+          rect.left >= 0 &&
+          rect.right <= innerWidth &&
+          rect.bottom <= innerHeight;
+        el.textContent = before;
+        return fit;
+      }, long),
+    );
+    for (const stroke of strokes) {
+      if (stroke.id === "early") {
+        await waitStage(page, "field");
+        assert.deepEqual(
+          await page.evaluate(() => {
+            const g = window.__kubb.game;
+            const { x, y } = g.out.aim.marker;
+            return { x, y, toppled: g.items[0].toppled };
+          }),
+          reset,
+        );
+      }
+      if (stroke.id === "opening") {
+        await page.click("[data-test=setup-go]");
+        await page.waitForFunction(() => {
+          const g = window.__kubb.game;
+          return (
+            g.mode === "match" &&
+            g.phase === "aim" &&
+            g.mayAct() &&
+            !g.modal &&
+            !g.modeHost?.holding &&
+            g.out?.dial?.timing
+          );
+        });
+      }
+      const actual = await page.evaluate(({ pressesMs, lagMs }) => {
+        const g = window.__kubb.game;
+        const timing = g.out.dial.timing;
+        const accepted = pressesMs.map((ms) =>
+          g.throwButton(ms / 1000, lagMs / 1000),
+        );
+        return {
+          timing,
+          accepted,
+          hand: g.pendingHand ?? null,
+          letDown: g.timedLast?.letDown,
+        };
+      }, stroke);
+      assert.deepEqual(
+        actual,
+        {
+          timing: stroke.timing,
+          accepted: [true, true, true],
+          hand: stroke.hand,
+          letDown: stroke.event === "letdown",
+        },
+        stroke.id,
+      );
+      if (actual.letDown) {
+        await words(page, "Too soon. Wait for gold.");
+        await page.waitForFunction(() => {
+          const g = window.__kubb.game;
+          return performance.now() - g.timedLast.at >= 500;
+        });
+      }
+    }
+    await page.waitForFunction(() =>
+      window.__kubb.game.trail.actions.some((a) => a.type === "togo"),
+    );
+    assert.deepEqual(errors, []);
   },
 );
