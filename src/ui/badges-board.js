@@ -103,9 +103,10 @@ export function reachedOn(seconds) {
 // badges: [{ id, name, badges }]. Their list and counts are one answer, the api's alone.
 export const modeBadgeGroups = (answer) =>
   (answer?.groups ?? [])
-    .map(({ id, name }) => ({
+    .map(({ id, name, variant = null }) => ({
       id,
       name,
+      variant,
       badges: answer.badges
         .filter((b) => b.group === id)
         .map((b) => ({

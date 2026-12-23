@@ -600,6 +600,57 @@ test("Badges: the modes' come in under Kubb's, for who has them", async () => {
   host.remove();
 });
 
+test("Badges: opened from a mode, that mode's come first and Kubb's under their own name", async () => {
+  const one = (id, group) => ({
+    id,
+    group,
+    name: id,
+    words: "Do it.",
+    levels: { beginner: 1, club: 10, pro: 40 },
+    icon: `/art/modes/${id}-{level}-{size}.png`,
+    count: null,
+    level: null,
+    earned: {},
+  });
+  const modes = {
+    groups: [
+      { id: "power", name: "Power Kubb", variant: "power" },
+      { id: "race", name: "King Race", variant: "speed", game: "kingrace" },
+      { id: "many", name: "Kubb 99", variant: "speed", game: "many" },
+      { id: "across", name: "Across the modes" },
+    ],
+    badges: [
+      one("boom", "power"),
+      one("wasted", "race"),
+      one("last", "many"),
+      one("all", "across"),
+    ],
+  };
+  // each group in the page's order, Kubb's own grid among them
+  const order = (host) =>
+    allByTest(host, "badges-list").map(
+      (l) => l.parentNode?.dataset?.group ?? "kubb",
+    );
+  for (const [first, want] of [
+    ["speed", ["race", "many", "kubb", "power", "across"]],
+    ["power", ["power", "kubb", "race", "many", "across"]],
+    [null, ["kubb", "power", "race", "many", "across"]],
+    // a mode with no badges to show
+    ["baseball", ["kubb", "power", "race", "many", "across"]],
+  ]) {
+    const host = h("div");
+    document.body.append(host);
+    const tab = openBadgesTab(host, { list, mine: MINE, first, modes });
+    await settle();
+    assert.deepEqual(order(host), want, String(first));
+    const own = want[0] !== "kubb";
+    assert.equal(allByTest(host, "badges-kubb").length, own ? 1 : 0);
+    assert.equal(allByTest(host, "badges-summary").length, 1);
+    tab.close();
+    host.remove();
+  }
+});
+
 test("a screen takes the overlays it opened with it, never one from before", () => {
   const ui = h("div");
   document.body.append(ui);

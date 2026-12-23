@@ -1786,6 +1786,17 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding-top: 18px;
   border-top: 2px solid color-mix(in srgb, var(--ink) 20%, transparent);
 }
+/* (a mode's first, when the page is opened from it: Kubb's head has the rule) */
+.lk-badge-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.lk-badge-kubb {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid rgb(22 19 15 / 0.2);
+}
 .lk-wide .lk-next {
   max-width: 420px;
 }
