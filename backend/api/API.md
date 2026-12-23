@@ -1948,7 +1948,8 @@ message, at, seen }], waiting }`, `waiting` the account's own gifts not yet paid
 ### The gift screen
 
 What the web shows (web 3.2.12, `src/ui/look/gift.jsx`, docs/CLIENT.md "Gifts"); the
-apps show the same. Signed in, the home asks `account/news` once as it opens and, when
+apps show the same. Signed in, the home asks `account/news` once as it opens, and again
+when the player comes back to it (at most every five minutes, per account), and, when
 it has gifts, shows one card over the home once nothing else is over it (the opening, a
 sheet), never during a match; a guest never sees it. A paper card (3 px ink line, 8 px
 corners, 5 px ink shadow) over the page dimmed with ink at 45%, a wood band in label
@@ -1957,8 +1958,8 @@ type: "A GIFT FROM THROWING WOOD", or "GIFTS FROM THROWING WOOD" for more than o
 - **One gift of chips:** the chip on a baton disc, the gift's `title`, "+1,000 chips"
   (display type, 48), its `message`, a baton row "YOUR CHIPS" with the `balance`, then
   LATER (quiet) and OPEN THE SHOP (the go button).
-- **One emote** (one the catalog knows): its still in a baton frame, "A new emote", its
-  name with its tier, the `message` (and "+N chips" under the name when chips came with
+- **One emote** (one the catalog knows): the emote in a baton frame, played once with no
+  sound (its still with reduced motion), the gift's `title`, its name with its tier, the `message` (and "+N chips" under the name when chips came with
   it, and the balance), then LATER and SEE IT IN THE LOCKER, which opens the Locker on
   the emote's own card (it plays, marked owned; its close leaves the Locker). It stars
   nothing: every player starts with the free eight as the favorites, the most there can
@@ -1966,6 +1967,10 @@ type: "A GIFT FROM THROWING WOOD", or "GIFTS FROM THROWING WOOD" for more than o
 - **Several:** "While you were away" and a row each (the chip or the emote's still; the
   amount or the emote's name; the title and message, muted), the balance, then LATER and
   OPEN THE SHOP.
+
+A gift with an emote waits for the catalog: until it is in, that gift is not on the card
+and its id is not marked seen (one of an emote the catalog does not know and no chips
+waits too; with chips it is a gift of chips).
 
 Either button, Escape (LATER) or a tap on the dim posts `account/news/seen` with every
 id the card showed, so no device shows them again. Where the Shop is not there, the go

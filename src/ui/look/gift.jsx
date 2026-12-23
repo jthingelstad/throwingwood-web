@@ -6,8 +6,9 @@
 //
 //   chips      the chip on a baton disc, the gift's title, "+1,000 chips", its message,
 //              the balance, LATER and OPEN THE SHOP
-//   an emote   its still in a baton frame, "A new emote", its name and tier, the
-//              message, LATER and SEE IT IN THE LOCKER
+//   an emote   the emote in a baton frame, played once without its sound (its still with
+//              reduced motion), the gift's title ("A new emote" without one), its name
+//              and tier, the message, LATER and SEE IT IN THE LOCKER
 //   several    "While you were away", a row each (art, amount or name, the message),
 //              the balance, LATER and OPEN THE SHOP
 //
@@ -15,7 +16,10 @@
 // (LATER), closes the card; the caller marks every gift shown as seen. Focus moves into
 // the card and goes back where it was afterwards; Tab stays inside it.
 //
-//   giftView(gifts, cat, { shop, locker })  what the card shows (pure)
+//   giftView(gifts, cat, { shop, locker })  what the card shows (pure). A gift whose
+//              emote cannot be shown (no catalog yet, or one that does not know it and no
+//              chips to show in its place) is held back: not on the card, not in `ids`, so
+//              never marked seen before the player saw it. null when none is left
 //   const g = openGiftCard(host, { gifts, balance, cat, shop, locker, onChoose })
 //     gifts      src/net/news.js giftsOf(answer), at least one
 //     balance    the chips after them, or null
@@ -31,8 +35,8 @@
 import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { keyNamed } from "../../game/inputs.js";
 import { render } from "preact";
-import { useLayoutEffect, useRef } from "preact/hooks";
-import { CHIP_COUNTER, EMOTES_TEXT } from "../emotes.js";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
+import { CHIP_COUNTER, EMOTES_TEXT, emotePreview } from "../emotes.js";
 import { chipsWords } from "./bars.jsx";
 
 export const GIFT_TEXT = wordTable({
@@ -62,7 +66,9 @@ const T = GIFT_TEXT;
 // done. (Not ADD TO FAVORITES: every player starts with the free eight as the
 // favorites, the most there can be, so for nearly everyone it starred nothing.)
 export function giftView(gifts, cat, { shop = true, locker = true } = {}) {
-  const items = (gifts ?? []).map((g) => ({
+  const showable = (g) =>
+    !g.emote || cat?.byId?.has(g.emote) || (!!cat && g.chips > 0);
+  const items = (gifts ?? []).filter(showable).map((g) => ({
     id: g.id,
     chips: Number.isSafeInteger(g.chips) && g.chips > 0 ? g.chips : 0,
     emote: (g.emote && cat?.byId?.get(g.emote)) || null,
@@ -95,6 +101,35 @@ function Still({ e, w, h }) {
       decoding="async"
       draggable="false"
     />
+  );
+}
+
+// The one emote, played once as the card opens (src/ui/emotes.js emotePreview, with no
+// sound: nobody asked for one), its still before and after
+function Played({ e }) {
+  const [anim, setAnim] = useState(null);
+  const started = useRef(null);
+  useLayoutEffect(() => {
+    const preview = emotePreview();
+    preview.play(e, (url, go) => {
+      started.current = go ?? null;
+      setAnim(url);
+    });
+    return () => preview.stop();
+  }, [e.id]);
+  return anim ? (
+    <img
+      class="lk-gift-still"
+      data-test="gift-playing"
+      src={anim}
+      alt=""
+      width={246}
+      height={186}
+      draggable="false"
+      onLoad={() => started.current?.()}
+    />
+  ) : (
+    <Still e={e} w={246} h={186} />
   );
 }
 
@@ -162,10 +197,10 @@ function Body({ view, balance }) {
     return (
       <>
         <div class="lk-gift-frame" aria-hidden="true">
-          <Still e={g.emote} w={246} h={186} />
+          <Played e={g.emote} />
         </div>
         <h1 id="gift-title" class="lk-gift-title">
-          {T.newEmote}
+          {g.title || T.newEmote}
         </h1>
         <p class="lk-gift-name">
           <span data-test="gift-emote">{phrase(g.emote.name)}</span>
