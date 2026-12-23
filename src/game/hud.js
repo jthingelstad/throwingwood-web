@@ -4,6 +4,7 @@
 // advantage line's text, and the plan beside the dial (the ARC and TILT
 // sliders, SIDE VIEW and STAND). The game calls update() once a frame; only
 // changed text touches the DOM.
+import { say } from "./hand.js";
 import { avatarId, faceImg } from "../ui/art.js";
 import { bot, botName } from "../ui/bot-words.js";
 import { h, button } from "../ui/dom.js";
@@ -221,6 +222,7 @@ export function hintFor(st, { picker = false } = {}) {
   if (st.watching) return { text: "WATCH", gold: false };
   if (!st.mayAct || !st.aiming) return { text: "", gold: false };
   const step = st.step || "throw";
+  if (st.hand4) return { text: say(step), gold: step === "release" };
   // the last stroke's own word (TOO LATE, TOO EARLY) while it shows
   if (step === "throw" && st.word) return { text: st.word, gold: false };
   const rail = st.aim?.rail || {};
@@ -304,13 +306,19 @@ export class Hud {
     // under it never hears it, so a finger on it never aims). A click with no
     // pointer (a screen reader, a switch) is the same at its own time.
     this.hint.addEventListener("pointerdown", (e) => {
-      if (!this.hintProps.act) return;
+      if (!this.hintProps.act || e.button !== 0 || e.isPrimary === false)
+        return;
       e.preventDefault();
       this.actions.throwPress?.(e.timeStamp / 1000);
     });
     this.hint.addEventListener("click", (e) => {
       if (!this.hintProps.act || e.detail !== 0) return;
       this.actions.throwPress?.(performance.now() / 1000);
+    });
+    this.cue = h("div.hud.hand-cue", {
+      role: "status",
+      "data-test": "hand-cue",
+      hidden: true,
     });
     this.center = h(
       "div.hud.center",
@@ -422,6 +430,7 @@ export class Hud {
     root.append(
       this.steps,
       this.hint,
+      this.cue,
       this.rail,
       this.center,
       this.said,
@@ -491,7 +500,8 @@ export class Hud {
     name.hidden = nameWords === "";
     this.face(nameFace, nameWords ? (st.who?.ownerFace ?? null) : null, 22);
     let line = "";
-    if (st.practice)
+    if (st.lesson) line = say(st.lesson);
+    else if (st.practice)
       line = headerLine({
         kind: aim.drill ? "Kubbs" : "Batons",
         count: railCount(rail.r1),
@@ -593,7 +603,7 @@ export class Hud {
     }
     this.proxies(st);
     this.updateLook(st);
-    const showPlans = !!st.aiming && st.mayAct;
+    const showPlans = !!st.aiming && st.mayAct && !st.handLocked;
     this.show(this.plans, showPlans);
     if (showPlans) {
       const p = aim.plan || {};
@@ -632,7 +642,7 @@ export class Hud {
       this.side.cancel();
       this.stand.cancel();
       this.showCaption(null);
-      this.showCoach(null);
+      this.showCoach(st.handLocked && st.coach?.king ? st.coach : null);
     }
     // the computer's turn (solo): its speed and skip in SKIP's place
     const cpu = !!this.actions.cpuTurn?.();
@@ -727,6 +737,11 @@ export class Hud {
       act,
       press: act && !!st.ghostPress,
     });
+    const cue = act && st.cue;
+    this.cue.hidden = !cue;
+    if (cue) this.text(this.cue, cue);
+    if (st.hand4 && act) this.hint.dataset.hand = step;
+    else if (this.hint.dataset.hand) delete this.hint.dataset.hand;
     const swing = on && !!st.mayAct && step !== "throw";
     if (this.cache.get("lookSwing") !== swing) {
       this.cache.set("lookSwing", swing);

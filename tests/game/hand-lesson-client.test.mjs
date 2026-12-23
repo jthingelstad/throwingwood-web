@@ -1,0 +1,260 @@
+// A private mode and its real session in the local browser.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { chromium } from "playwright";
+import { serve, VIEWPORTS } from "./browser.mjs";
+import { startPitchServer } from "../../tools/pitch-dev.mjs";
+
+let available = false;
+try {
+  available = fs.existsSync(chromium.executablePath());
+} catch {
+  available = false;
+}
+if (!available)
+  console.log(
+    "# tests/game/hand-lesson-client.test.mjs SKIPPED: no Playwright Chromium (npx playwright install chromium)",
+  );
+const browserTest = available ? test : test.skip;
+
+const pictures = process.env.PICTURES;
+const picture = async (page, name) => {
+  if (!pictures) return;
+  fs.mkdirSync(pictures, { recursive: true });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${pictures}/${name}.png` });
+};
+
+let local, site;
+before(async () => {
+  if (!available) return;
+  local = await startPitchServer({ modes: ["baseball", "power", "speed"] });
+  site = await serve({ api: local.httpUrl });
+});
+after(async () => {
+  if (site) await site.close();
+  if (local) await local.close();
+});
+
+async function player(name, email, size = VIEWPORTS.portrait) {
+  const ctx = await site.browser.newContext(size);
+  const page = await ctx.newPage();
+  const send = async (method, path, data) => {
+    const r = await page.request[method](`${site.base}/api/account/${path}`, {
+      data,
+    });
+    assert.ok(r.ok(), `${path} ${r.status()}`);
+  };
+  await send("post", "start", { email, turnstile: "good" });
+  const code = /code: (\d{3} \d{3})/
+    .exec(local.mails.at(-1).text)[1]
+    .replace(" ", "");
+  await send("post", "verify", { email, code });
+  await send("put", "card", { name, king: "snow", city: null });
+  return { ctx, page };
+}
+
+const path = "/practice/?variant=baseball&social=accounts";
+const solo = "/p/k7m2qx4pz9ab?solo=1&play=1&variant=baseball&social=accounts";
+const button = "[data-test=look-hint]";
+const skip = "[data-test=hand-skip]";
+const tray = "[data-test=tray]";
+const cue = "[data-test=hand-cue]";
+const waitStage = (page, stage) =>
+  page.waitForFunction(
+    (stage) =>
+      window.__kubb?.game.lesson === stage &&
+      window.__kubb.game.phase === "aim",
+    stage,
+  );
+const words = (page, text) =>
+  page.waitForFunction(
+    ([id, t]) => document.querySelector(id)?.textContent === t,
+    [cue, text],
+  );
+
+browserTest(
+  "touch: the guide waits for all three presses, then stands up the same field kubb",
+  async (t) => {
+    const { ctx, page } = await player("Mia", "mia@example.test");
+    t.after(() => ctx.close());
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(site.base + solo);
+    await waitStage(page, "guided");
+    const hint = page.locator(button);
+    const rect = await hint.boundingBox();
+    await picture(page, "ready");
+    assert.equal(
+      await page.evaluate(() => window.__kubb.game.meterShown),
+      null,
+    );
+    await hint.tap();
+    await hint.tap();
+    assert.equal(await hint.textContent(), "POWER");
+    await words(page, "Press POWER to start the forward swing.");
+    assert.deepEqual(await hint.boundingBox(), rect);
+    await picture(page, "power");
+    await page.touchscreen.tap(185, 420);
+    await words(page, "Press RELEASE to let go.");
+    assert.deepEqual(await hint.boundingBox(), rect);
+    await picture(page, "gold");
+    await hint.tap();
+    await page.waitForFunction(
+      () => window.__kubb.game.play?.rec?.result?.down === 1,
+    );
+    await page.waitForTimeout(320);
+    await picture(page, "flight");
+    await waitStage(page, "field");
+    await picture(page, "field");
+    const shot = await page.evaluate(() => {
+      const g = window.__kubb.game;
+      return [
+        g.out.aim.marker.x,
+        g.out.aim.marker.y,
+        g.items[0].toppled,
+        g.timedSwing,
+        g.activeThrowLevel,
+      ];
+    });
+    assert.deepEqual(shot, [1, 4.25, false, null, "easy"]);
+    await page.click(skip);
+    await page.waitForSelector("[data-test=mode-setup]");
+    await page.reload();
+    await page.waitForSelector("[data-test=mode-setup]");
+    assert.equal(await page.locator(skip).count(), 0);
+    assert.deepEqual(errors, []);
+  },
+);
+
+browserTest(
+  "keyboard and mouse share the action, lock aim and release an 8 m throw",
+  async (t) => {
+    const { ctx, page } = await player(
+      "Kim",
+      "kim@example.test",
+      VIEWPORTS.desktop,
+    );
+    t.after(() => ctx.close());
+    await page.goto(site.base + path);
+    await page.click(skip);
+    await page.waitForSelector(tray);
+    await page.waitForSelector(button);
+    await picture(page, "base");
+    await page.keyboard.down("Space");
+    await page.keyboard.down("Space");
+    await page.keyboard.up("Space");
+    await page.keyboard.press("r");
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      () => window.__kubb.game.timedSwing?.phase === "descent",
+    );
+    const aimed = await page.evaluate(
+      () => window.__kubb.game.out.aim.marker.on,
+    );
+    assert.equal(aimed, "b5");
+    await page.waitForTimeout(1150);
+    await page.mouse.click(580, 370);
+    await page.waitForFunction(
+      () => window.__kubb.game.timedSwing?.phase === "swing",
+    );
+    await page.waitForTimeout(510);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => window.__kubb.game.phase === "play");
+    await page.waitForFunction(() => window.__kubb.game.phase === "aim");
+    assert.equal(
+      await page.evaluate(
+        () =>
+          window.__kubb.game.trail.ops.filter((x) => x.type === "throw").length,
+      ),
+      1,
+    );
+    await picture(page, "miss");
+    await page.goto(site.base + "/practice/?nohowto=1");
+    await page.waitForSelector(tray);
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        return [g.hand4, g.throwHand, g.throwLevel, g.out.dial.timing ?? null];
+      }),
+      [false, false, "standard", null],
+    );
+  },
+);
+
+browserTest("the lesson uses the same account door as its game", async (t) => {
+  const ctx = await site.browser.newContext(VIEWPORTS.desktop);
+  t.after(() => ctx.close());
+  const page = await ctx.newPage();
+  const fetched = [];
+  page.on("request", (r) => {
+    if (r.url().includes("lua-sources-modes")) fetched.push(r.url());
+  });
+  await page.goto(site.base + path);
+  await page.waitForSelector("[data-test=mode-signed-out]");
+  assert.deepEqual(fetched, []);
+  assert.equal(await page.locator(skip).count(), 0);
+});
+
+for (const [variant, pick, level] of [
+  ["baseball", "", "easy"],
+  ["power", "", "easy"],
+  ["speed", "kingrace", "standard"],
+  ["speed", "many", "standard"],
+]) {
+  browserTest("one timed hand plays " + (pick || variant), async (t) => {
+    const { ctx, page } = await player(
+      "Ada Birch",
+      "ada-" + (pick || variant) + "@example.test",
+    );
+    t.after(() => ctx.close());
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(
+      site.base + solo.replace("baseball", variant) + "&nohowto=1&game=" + pick,
+    );
+    if (variant === "baseball") await page.click("[data-test=setup-go]");
+    await page.waitForFunction(() => {
+      const g = window.__kubb?.game;
+      return (
+        g?.mode === "match" &&
+        g.phase === "aim" &&
+        g.mayAct() &&
+        !g.modal &&
+        !g.modeHost?.holding &&
+        g.out?.dial?.timing &&
+        (!g.racing || g.raceNow() > 0)
+      );
+    });
+    await page.locator(button).waitFor();
+    await page.locator(button).tap();
+    await page.waitForFunction(
+      () => window.__kubb.game.timedSwing?.phase === "descent",
+    );
+    await picture(page, pick || variant);
+    const measured = await page.evaluate(() => {
+      const g = window.__kubb.game;
+      const t = g.out.dial.timing,
+        s = g.timedSwing;
+      const turn = s.t0 + t.back / t.descent;
+      g.throwButton(turn);
+      g.throwButton(turn + (t.back + t.stop) / t.sweep);
+      return [g.hand4, g.activeThrowLevel, t.sweep, !!g.pendingHand];
+    });
+    assert.deepEqual(measured, [
+      true,
+      level,
+      level === "easy" ? 240 : 400,
+      true,
+    ]);
+    await page.waitForFunction(
+      () =>
+        window.__kubb.game.phase === "play" ||
+        window.__kubb.game.trail.actions.some(
+          (a) => a.type === "throw" || a.type === "togo",
+        ),
+    );
+    assert.deepEqual(errors, []);
+  });
+}

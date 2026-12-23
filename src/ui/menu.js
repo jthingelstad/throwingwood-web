@@ -9,6 +9,7 @@
 // not drawn: its rows stay as they were, under the grid). A match's own options are
 // not here: they are set on the solo card or in the lobby; Raising is the part-way
 // choice the raise panel also offers (REST OF GAME, BY HAND).
+import { say } from "../game/hand.js";
 import { keyNamed } from "../game/inputs.js";
 import { prefs } from "../game/prefs.js";
 import { h, button, clear } from "./dom.js";
@@ -51,7 +52,7 @@ function gameDevice(game, sound) {
     setThrowLevel: (v) => game.setThrowLevel(v),
     // why the throw cannot change now (a match on a pitch), or null
     get throwLocked() {
-      return game.throwLocked?.() ?? null;
+      return game.standardOnly ? say("race") : (game.throwLocked?.() ?? null);
     },
     get muted() {
       return sound?.muted;

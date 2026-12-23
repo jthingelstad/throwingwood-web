@@ -788,3 +788,10 @@
     font-size: 13px;
   }
 }
+
+/* Keep the hand's white mark clear of the power bank during the swing. */
+.look-swing .pw-dock,
+.look-swing .pw-tip {
+  visibility: hidden;
+  pointer-events: none;
+}
