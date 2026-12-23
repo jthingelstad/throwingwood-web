@@ -741,6 +741,15 @@
   #ui[data-variant="speed"].center-placed .center {
     top: max(var(--center-t, 0px), 200px);
   }
+  /* (the second game's block and its callout stand in the middle: under them) */
+  #ui[data-variant="speed"]:has(.many) .center {
+    top: max(var(--center-t, 0px), 220px);
+  }
+}
+@media (min-width: 1280px) and (min-height: 780px) {
+  #ui[data-variant="speed"]:has(.many) .center {
+    top: max(var(--center-t, 0px), 284px);
+  }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   #ui[data-variant="speed"] .center,
@@ -1301,7 +1310,7 @@
     transform: translateX(-50%);
   }
 }
-@media (min-width: 1100px) and (min-height: 740px) {
+@media (min-width: 1280px) and (min-height: 780px) {
   .many-place-n {
     font-size: 72px;
   }
