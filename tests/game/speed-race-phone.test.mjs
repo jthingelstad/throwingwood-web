@@ -1,6 +1,5 @@
-// King Race against the computer on a phone: under 400 px wide the throw's step chips
-// give way to the race's strip, and a race held while the page is away (a call, another
-// app) stands still until the player goes on. Pitch server and api on this machine.
+// King Race against the computer on a phone. The hand names each press, and the
+// clock stops while the player is away. Pitch server and api on this machine.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -70,27 +69,48 @@ async function racing(width, height, game = "kingrace") {
   return { ctx, page };
 }
 
-const chipsShown = (page) =>
-  page.evaluate(() => {
-    const el = document.querySelector("[data-test=look-steps]");
-    return !!el && !el.hidden && getComputedStyle(el).display !== "none";
-  });
-
-browserTest(
-  "in a race the step chips give way on a 320 px phone, not at 430",
-  async () => {
-    const small = await racing(320, 568);
-    assert.equal(
-      await chipsShown(small.page),
-      false,
-      "320: no chips in a race",
-    );
-    await small.ctx.close();
-    const wide = await racing(430, 932);
-    assert.equal(await chipsShown(wide.page), true, "430: the chips stay");
-    await wide.ctx.close();
-  },
-);
+for (const [width, height] of [
+  [320, 568],
+  [430, 932],
+])
+  browserTest(
+    `the race hand shows each step in place at ${width} px`,
+    async (t) => {
+      const { ctx, page } = await racing(width, height);
+      t.after(() => ctx.close());
+      const hint = page.locator("[data-test=look-hint][data-hand]");
+      await hint.waitFor();
+      // A tap briefly scales the button. Compare its layout before transforms.
+      const layout = () =>
+        hint.evaluate((el) => [
+          el.offsetLeft,
+          el.offsetTop,
+          el.offsetWidth,
+          el.offsetHeight,
+        ]);
+      const place = await layout();
+      const box = await hint.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width);
+      assert.ok(box.y >= 0 && box.y + box.height <= height);
+      assert.equal(await hint.textContent(), "THROW");
+      await hint.tap();
+      await page.locator("[data-test=look-hint][data-hand=power]").waitFor();
+      assert.equal(await hint.textContent(), "POWER");
+      assert.deepEqual(await layout(), place);
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        const t = g.out.dial.timing;
+        g.throwButton(g.timedSwing.t0 + t.back / t.descent);
+      });
+      await page.locator("[data-test=look-hint][data-hand=release]").waitFor();
+      assert.equal(await hint.textContent(), "RELEASE");
+      assert.deepEqual(await layout(), place);
+      assert.equal(
+        await page.locator("[data-test=look-steps]").isVisible(),
+        false,
+      );
+    },
+  );
 
 browserTest(
   "a race against the computer stands still while the page is away, and goes on when told",

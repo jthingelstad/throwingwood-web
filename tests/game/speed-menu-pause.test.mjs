@@ -201,24 +201,38 @@ browserTest("the question before RESIGN holds the race", async () => {
   await ctx.close();
 });
 
-// a player's first time ever: the lesson opens by itself, over a race that has begun
+// The first hand lesson runs on a practice pitch before the race exists.
 for (const game of ["kingrace", "many"])
-  browserTest(`the first How to throw holds the race (${game})`, async () => {
-    const { ctx, page } = await racing(390, 844, game, true);
-    await page.locator("[data-test=howto]").waitFor({ timeout: 60000 });
-    await frames(page);
-    const held = await state(page);
-    await page.waitForTimeout(6000);
-    assert.deepEqual(await state(page), held, "nothing moved under the lesson");
-    await page.locator("[data-test=howto-close]").tap();
-    await page.waitForFunction(
-      (t) => window.__kubb.game.raceNow() > t,
-      held.now,
-    );
-    const back = await state(page);
-    assert.ok(back.now - held.now < 1000, `on from ${held.now}: ${back.now}`);
-    await ctx.close();
-  });
+  browserTest(
+    `the first hand lesson precedes the race (${game})`,
+    async (t) => {
+      const { ctx, page } = await racing(390, 844, game, true);
+      t.after(() => ctx.close());
+      const skip = page.locator("[data-test=hand-skip]");
+      await skip.waitFor();
+      const before = () =>
+        page.evaluate(() => {
+          const g = window.__kubb.game;
+          return [g.lesson, g.mode, g.raceNow()];
+        });
+      assert.deepEqual(await before(), ["guided", "practice", null]);
+      await page.waitForTimeout(4000); // longer than the countdown
+      assert.deepEqual(await before(), ["guided", "practice", null]);
+      await skip.tap();
+      await page.waitForFunction(() => {
+        const g = window.__kubb.game;
+        return g.racing && g.raceNow() != null;
+      });
+      const ready = await state(page);
+      assert.ok(ready.now < 0, "a fresh countdown after the lesson");
+      assert.ok(Object.values(ready.thrown).every((n) => n === 0));
+      await page.waitForFunction(() => window.__kubb.game.raceNow() > 0);
+      assert.equal(
+        await page.evaluate(() => !!window.__kubb.game.need.variant.many),
+        game === "many",
+      );
+    },
+  );
 
 browserTest(
   "a throw in the air hangs under the menu, then lands once",

@@ -265,16 +265,24 @@ browserTest(
     const { ctx, page } = await player(390, 844);
     await open(page, "variant=baseball");
     await page.locator("[data-test=setup-go]").tap({ timeout: 60000 });
-    // THROW, then the power and the release, until both batons have been measured
-    let words = "";
-    for (let i = 0; i < 80 && !/ m\b/.test(words); i++) {
-      await page.waitForTimeout(500);
-      words = await page.evaluate(() => {
-        const { game } = window.__kubb;
-        if (game.phase === "aim") game.throwButton(performance.now() / 1000);
-        return game.result?.restText ?? "";
-      });
-    }
+    // Use the hand's two marks. Fixed half-second presses can let down
+    // every time without ever sending a baton.
+    await page.locator("[data-test=look-hint][data-hand=throw]").tap();
+    await page.waitForFunction(
+      () => window.__kubb.game.timedSwing?.phase === "descent",
+    );
+    await page.evaluate(() => {
+      const g = window.__kubb.game;
+      const t = g.out.dial.timing;
+      const turn = g.timedSwing.t0 + t.back / t.descent;
+      g.throwButton(turn);
+      g.throwButton(turn + (t.back + t.stop) / t.sweep);
+    });
+    const measured = await page.waitForFunction(() => {
+      const words = window.__kubb.game.result?.restText ?? "";
+      return / m\b/.test(words) && words;
+    });
+    const words = await measured.jsonValue();
     assert.match(words, /Beginner Bot/, words);
     const flash = page.getByText(/won the lag and bats (first|last)/);
     const mine = page.locator("[data-test=bat-last]");
