@@ -3,7 +3,7 @@
 import { ApiError } from "./checks.mjs";
 import { openGate } from "./social-writes.mjs";
 
-const supported = (value) => ["en", "sv", "de"].includes(value);
+const supported = (value) => ["en", "sv", "de", "es"].includes(value);
 
 export function privateLanguages(row) {
   return {

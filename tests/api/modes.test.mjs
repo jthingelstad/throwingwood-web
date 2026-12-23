@@ -2031,6 +2031,11 @@ both(
     await add("ios", ios, true);
     await add("android", android, true);
     await add("ios", "c".repeat(64));
+    const language = await s.call("PUT", "/account/language", {
+      cookie: b.cookie,
+      body: { account: b.id, deviceLanguage: "es" },
+    });
+    assert.equal(language.status, 200);
     const m = match(s, code, seats);
     await m.start();
     await m.act(1);
@@ -2057,6 +2062,11 @@ both(
       return heard.sent.map((d) => d.token).sort();
     };
     assert.deepEqual(await turn(1), [ios, android]);
+    for (const notice of heard.sent)
+      assert.match(
+        notice.text,
+        /^Te toca jugar en .+\. Toca para continuar\.$/,
+      );
     assert.deepEqual(await turn(1), []);
     await add("ios", ios);
     await m.act(2);

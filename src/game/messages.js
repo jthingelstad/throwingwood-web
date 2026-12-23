@@ -34,82 +34,125 @@ export const HAND_EN = {
 };
 
 const hand = {
-  guided: ["Guidat kast", "Geführter Wurf"],
-  field: ["Fält · 4,25 m", "Feld · 4,25 m"],
-  skip: ["Hoppa över", "Überspringen"],
-  again: ["Visa mig", "Anleitung"],
-  throw: ["KASTA", "WERFEN"],
-  power: ["KRAFT", "KRAFT"],
-  release: ["SLÄPP", "LOSLASSEN"],
+  guided: ["Guidat kast", "Geführter Wurf", "Lanzamiento guiado"],
+  field: ["Fält · 4,25 m", "Feld · 4,25 m", "Campo · 4,25 m"],
+  skip: ["Hoppa över", "Überspringen", "Omitir"],
+  again: ["Visa mig", "Anleitung", "Guíame"],
+  throw: ["KASTA", "WERFEN", "LANZAR"],
+  power: ["KRAFT", "KRAFT", "POTENCIA"],
+  release: ["SLÄPP", "LOSLASSEN", "SOLTAR"],
   ready: [
     "Tryck på KASTA. Följ spetsen.",
     "Drücke WERFEN. Achte auf die Spitze.",
+    "Pulsa LANZAR. Fíjate en la punta.",
   ],
   moving: [
     "Nu fortsätter handen att röra sig.",
     "Diesmal bewegt sich die Hand weiter.",
+    "Esta vez la mano no se detiene.",
   ],
   aim: [
     "Välj ett mål och tryck på KASTA.",
     "Wähle ein Ziel und drücke WERFEN.",
+    "Elige un objetivo y pulsa LANZAR.",
   ],
   white: [
     "Tryck på KRAFT vid de vita strecken.",
     "Drücke KRAFT bei den weißen Streifen.",
+    "Pulsa POTENCIA en las franjas blancas.",
   ],
-  gold: ["Tryck på SLÄPP vid guld.", "Drücke LOSLASSEN bei Gold."],
-  waitWhite: ["Följ spetsen till vitt.", "Folge der Spitze bis Weiß."],
-  waitGold: ["Följ spetsen till guld.", "Folge der Spitze bis Gold."],
+  gold: [
+    "Tryck på SLÄPP vid guld.",
+    "Drücke LOSLASSEN bei Gold.",
+    "Pulsa SOLTAR en la franja dorada.",
+  ],
+  waitWhite: [
+    "Följ spetsen till vitt.",
+    "Folge der Spitze bis Weiß.",
+    "Mira cómo la punta se acerca a las franjas blancas.",
+  ],
+  waitGold: [
+    "Följ spetsen till guld.",
+    "Folge der Spitze bis Gold.",
+    "Mira cómo la punta se acerca a la franja dorada.",
+  ],
   set: [
     "Tryck på KRAFT för att svinga framåt.",
     "Drücke KRAFT, um nach vorn zu schwingen.",
+    "Pulsa POTENCIA para iniciar el impulso.",
   ],
   letGo: [
     "Tryck på SLÄPP för att släppa.",
     "Drücke LOSLASSEN, um loszulassen.",
+    "Ahora pulsa SOLTAR.",
   ],
-  start: ["För tidigt. Vänta på vitt.", "Zu früh. Warte auf Weiß."],
-  soon: ["För tidigt. Vänta på guld.", "Zu früh. Warte auf Gold."],
+  start: [
+    "För tidigt. Vänta på vitt.",
+    "Zu früh. Warte auf Weiß.",
+    "Demasiado pronto. Espera a las franjas blancas.",
+  ],
+  soon: [
+    "För tidigt. Vänta på guld.",
+    "Zu früh. Warte auf Gold.",
+    "Demasiado pronto. Espera a la franja dorada.",
+  ],
   missedPower: [
     "Du missade KRAFT. Tryck vid vitt.",
     "KRAFT verpasst. Drücke bei Weiß.",
+    "Se te pasó POTENCIA. Pulsa en las franjas blancas.",
   ],
   missedRelease: [
     "Du missade SLÄPP. Tryck vid guld.",
     "LOSLASSEN verpasst. Drücke bei Gold.",
+    "Se te pasó SOLTAR. Pulsa en la franja dorada.",
   ],
   short: [
     "För kort. Tryck lite senare vid vitt.",
     "Zu kurz. Drücke bei Weiß etwas später.",
+    "Se quedó corto. Pulsa POTENCIA un poco más tarde.",
   ],
   long: [
     "För långt. Tryck lite tidigare vid vitt.",
     "Zu weit. Drücke bei Weiß etwas früher.",
+    "Se pasó. Pulsa POTENCIA un poco antes.",
   ],
   right: [
     "För långt åt höger. Tryck lite senare vid guld.",
     "Zu weit rechts. Drücke bei Gold etwas später.",
+    "Se fue a la derecha. Pulsa SOLTAR un poco más tarde.",
   ],
   left: [
     "För långt åt vänster. Tryck lite tidigare vid guld.",
     "Zu weit links. Drücke bei Gold etwas früher.",
+    "Se fue a la izquierda. Pulsa SOLTAR un poco antes.",
   ],
   aimAgain: [
     "Bra tajming. Kontrollera siktet.",
     "Gutes Timing. Prüfe dein Ziel.",
+    "¡Buen ritmo! Ajusta la puntería.",
   ],
   blocked: [
     "Du träffade en liggande pjäs. Ta ett steg åt sidan.",
     "Gefallenes Holz gestreift. Geh einen Schritt zur Seite.",
+    "Rozaste una pieza caída. Da un paso al lado.",
   ],
-  race: ["I lopp gäller standardtempo.", "Rennen verwenden das Standardtempo."],
+  race: [
+    "I lopp gäller standardtempo.",
+    "Rennen verwenden das Standardtempo.",
+    "Las carreras usan el ritmo estándar.",
+  ],
 };
 
-function label(context, en, sv, de, placeholders = {}) {
+function label(context, en, sv, de, es, placeholders = {}) {
   return {
     context,
     placeholders,
-    locales: { en: { other: en }, sv: { other: sv }, de: { other: de } },
+    locales: {
+      en: { other: en },
+      sv: { other: sv },
+      de: { other: de },
+      es: { other: es },
+    },
   };
 }
 
@@ -119,15 +162,18 @@ export const messages = {
     "Language",
     "Språk",
     "Sprache",
+    "Idioma",
   ),
   "language.automatic": label(
     "Follow preferred device languages",
     "Automatic",
     "Automatiskt",
     "Automatisch",
+    "Automático",
   ),
   "language.en": label(
     "Language name in its own language",
+    "English",
     "English",
     "English",
     "English",
@@ -137,42 +183,56 @@ export const messages = {
     "Svenska",
     "Svenska",
     "Svenska",
+    "Svenska",
   ),
   "language.de": label(
     "Language name in its own language",
     "Deutsch",
     "Deutsch",
     "Deutsch",
+    "Deutsch",
+  ),
+  "language.es": label(
+    "Language name in its own language",
+    "Español",
+    "Español",
+    "Español",
+    "Español",
   ),
   "language.account": label(
     "Language preference for signed-in players",
     "Saved to your account.",
     "Sparas på ditt konto.",
     "Wird in deinem Konto gespeichert.",
+    "Se guardó en tu cuenta.",
   ),
   "language.guest": label(
     "Language preference for guests",
     "Saved on this device.",
     "Sparas på den här enheten.",
     "Wird auf diesem Gerät gespeichert.",
+    "Se guardó en este dispositivo.",
   ),
   "language.failed": label(
     "Language save failed",
     "Couldn’t save the language. Try again.",
     "Det gick inte att spara språket. Försök igen.",
     "Die Sprache konnte nicht gespeichert werden. Versuche es erneut.",
+    "No se pudo guardar el idioma. Inténtalo de nuevo.",
   ),
   "language.saving": label(
     "Language save in progress",
     "Saving…",
     "Sparar…",
     "Wird gespeichert…",
+    "Guardando…",
   ),
   "sharePitch.title": label(
     "Share sheet title with pitch name",
     "Share {name}",
     "Dela {name}",
     "{name} teilen",
+    "Compartir {name}",
     { name: "string" },
   ),
   "sharePitch.titleQuick": label(
@@ -180,12 +240,14 @@ export const messages = {
     "Share this pitch",
     "Dela den här planen",
     "Dieses Spielfeld teilen",
+    "Compartir este campo",
   ),
   "sharePitch.message": label(
     "Invitation sent with a named pitch link",
     "Come throw some wood on {name}.",
     "Kom och spela kubb på {name}.",
     "Spiel mit mir Kubb auf {name}.",
+    "Ven a jugar al kubb conmigo en {name}.",
     { name: "string" },
   ),
   "sharePitch.messageQuick": label(
@@ -193,43 +255,56 @@ export const messages = {
     "Come throw some wood with me.",
     "Kom och spela kubb med mig.",
     "Spiel mit mir Kubb.",
+    "¡Ven a jugar al kubb conmigo!",
   ),
   "sharePitch.invite": label(
     "Lobby invitation button",
     "INVITE BY LINK",
     "BJUD IN VIA LÄNK",
     "PER LINK EINLADEN",
+    "INVITAR POR ENLACE",
   ),
-  "sharePitch.share": label("Share pitch button", "SHARE", "DELA", "TEILEN"),
+  "sharePitch.share": label(
+    "Share pitch button",
+    "SHARE",
+    "DELA",
+    "TEILEN",
+    "COMPARTIR",
+  ),
   "sharePitch.close": label(
     "Close the share sheet",
     "CLOSE",
     "STÄNG",
     "SCHLIESSEN",
+    "CERRAR",
   ),
   "sharePitch.skip": label(
     "Option to include PIN in link",
     "Let the link skip the PIN",
     "Låt länken gå förbi PIN-koden",
     "PIN mit diesem Link überspringen",
+    "Permitir el acceso sin PIN con este enlace",
   ),
   "sharePitch.skipOn": label(
     "PIN included in link",
     "Anyone with this link gets in. Turn it off to make them ask you for the PIN.",
     "Alla med länken kan gå med. Stäng av om de ska behöva be dig om PIN-koden.",
     "Mit diesem Link kann jeder beitreten. Schalte die Option aus, damit man dich nach der PIN fragen muss.",
+    "Cualquiera que tenga el enlace puede entrar. Desactiva esta opción para que te pidan el PIN.",
   ),
   "sharePitch.skipOff": label(
     "PIN omitted by owner",
     "They will need the PIN from you.",
     "De behöver PIN-koden från dig.",
     "Sie brauchen die PIN von dir.",
+    "Tendrán que pedirte el PIN.",
   ),
   "sharePitch.askMaker": label(
     "PIN needed from named pitch owner",
     "They will need the PIN from {name}.",
     "De behöver PIN-koden från {name}.",
     "Sie brauchen die PIN von {name}.",
+    "Tendrán que pedirle el PIN a {name}.",
     { name: "string" },
   ),
   "sharePitch.askOwner": label(
@@ -237,24 +312,28 @@ export const messages = {
     "They will need the PIN from the pitch's owner.",
     "De behöver PIN-koden från planens ägare.",
     "Sie brauchen die PIN vom Besitzer des Spielfelds.",
+    "Tendrán que pedirle el PIN a quien creó el campo.",
   ),
   "sharePitch.copied": label(
     "Link copied to clipboard",
     "Copied. Paste it to a friend.",
     "Kopierat. Klistra in i ett meddelande till en vän.",
     "Kopiert. Füge den Link in eine Nachricht ein.",
+    "Enlace copiado. Pégalo en un mensaje para un amigo.",
   ),
   "sharePitch.modeTitle": label(
     "Title for a mode invitation",
     "Ask a friend to play",
     "Bjud in en vän",
     "Lade jemanden zum Spielen ein",
+    "Invita a un amigo a jugar",
   ),
   "sharePitch.modeMessage": label(
     "Invite someone to a specific game mode",
     "Come play {name} with me.",
     "Kom och spela {name} med mig.",
     "Spiel mit mir {name}.",
+    "¡Juega a {name} conmigo!",
     { name: "string" },
   ),
   "sharePitch.modeShare": label(
@@ -262,6 +341,7 @@ export const messages = {
     "SHARE THE LINK",
     "DELA LÄNKEN",
     "LINK TEILEN",
+    "COMPARTIR ENLACE",
   ),
   ...Object.fromEntries(
     Object.entries(HAND_EN).map(([key, english]) => [
@@ -282,6 +362,7 @@ export const messages = {
       en: { one: "{count} run", other: "{count} runs" },
       sv: { one: "{count} poäng", other: "{count} poäng" },
       de: { one: "{count} Run", other: "{count} Runs" },
+      es: { one: "{count} carrera", other: "{count} carreras" },
     },
   },
   "baseball.final": label(
@@ -289,6 +370,7 @@ export const messages = {
     "Final, {a} to {b}",
     "Slutresultat, {a} mot {b}",
     "Endstand, {a} zu {b}",
+    "Resultado final, {a} a {b}",
     { a: "integer", b: "integer" },
   ),
   "active.failed": label(
@@ -296,6 +378,7 @@ export const messages = {
     ACTIVE_TEXT.failed,
     "Det gick inte. Försök igen om en stund.",
     "Das hat nicht geklappt. Versuche es gleich noch einmal.",
+    "No funcionó. Vuelve a intentarlo en un momento.",
   ),
 };
 

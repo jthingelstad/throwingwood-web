@@ -70,6 +70,10 @@ export function accountRecovery({
         "Dein Wiederherstellungscode für Throwing Wood",
         `Dein Wiederherstellungscode für Throwing Wood ist ${code}. Gib ihn nur in den Einstellungen des Geräts ein, auf dem du ihn angefordert hast. Teile ihn mit niemandem. Wenn du den Code nicht angefordert hast, ignoriere diese Nachricht.`,
       ],
+      es: [
+        "Tu código de recuperación de Throwing Wood",
+        `Tu código de recuperación de Throwing Wood es ${code}. En el dispositivo donde lo solicitaste, ingrésalo solo en Ajustes. No lo compartas con nadie. Si no lo solicitaste, ignora este correo.`,
+      ],
     }[language];
     try {
       await sendMail({

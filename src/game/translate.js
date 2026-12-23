@@ -81,7 +81,11 @@ export const localeFor = (english) =>
 export const decimal = (value) =>
   language.code === "en" ? String(value) : String(value).replace(".", ",");
 
-export function placeNumber(n, english) {
+export function placeNumber(n, english, context) {
+  if (language.code === "es") {
+    if (context === "badge") return String(n);
+    return n + (context === "inning" ? ".ª" : ".º");
+  }
   if (language.code === "de") return n + ".";
   if (language.code === "sv")
     return (

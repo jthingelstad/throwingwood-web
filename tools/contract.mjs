@@ -376,6 +376,9 @@ export function manifest() {
         messageCases: [
           ["timedHand.set", "de-AT", {}],
           ["timedHand.ready", "sv-SE", {}],
+          ["timedHand.release", "es-MX", {}],
+          ["baseball.runs", "es", { count: 1 }],
+          ["baseball.runs", "es-ES", { count: 3 }],
           ["timedHand.release", "nl-NL", {}],
           ["baseball.runs", "en", { count: 0 }],
           ["baseball.runs", "en", { count: 1 }],

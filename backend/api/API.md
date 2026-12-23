@@ -713,7 +713,7 @@ the vendored engine's `core/scenes.lua` by a test). A body is at most 4 KB.
 ### Language
 
 Private account responses and the export can include `language` and
-`deviceLanguage`. Each is a supported base code (`en`, `sv` or `de`). With no
+`deviceLanguage`. Each is a supported base code (`en`, `sv`, `de` or `es`). With no
 `language`, Automatic follows each device's preferred languages in order,
 matching regional tags to supported base codes and falling back to English.
 Use the player's choice only while signed in. Keep guest choices local.

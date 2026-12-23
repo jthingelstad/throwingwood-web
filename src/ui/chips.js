@@ -60,7 +60,7 @@ export function chipsPartsLine(parts) {
   if (!parts || typeof parts !== "object") return "";
   const bits = [];
   if (parts.played) bits.push(sentence`${parts.played} played`);
-  if (parts.won) bits.push(sentence`${parts.won} win`);
+  if (parts.won) bits.push(`${parts.won} ${phrase("win", "chips")}`);
   if (parts.standing) bits.push(sentence`${parts.standing} standing`);
   if (parts.streak) bits.push(sentence`${parts.streak} streak`);
   // a match played on a TestFlight build (backend/api/API.md "Chips")

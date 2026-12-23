@@ -248,7 +248,7 @@ export function baseballPeer(sharedSite) {
       throw new Error("Expected a pitch code");
     if (variant === "baseball" && ![6, 7, 8, 9].includes(innings))
       throw new Error("Expected 6–9 innings");
-    if (!["sv", "de", "en"].includes(locale))
+    if (!["sv", "de", "en", "es"].includes(locale))
       throw new Error("Unexpected locale");
     const match = /^tw_session=([^;\s]+)$/.exec(cookie);
     if (!match) throw new Error("Expected a local session cookie");
