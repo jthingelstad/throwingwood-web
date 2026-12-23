@@ -35,8 +35,8 @@ node --import ./tools/jsx-register.mjs tools/abuse/no-modes.mjs
 ```
 
 Two troubles at one seed differ by which kinds were asked for, so keep the command (or the
-`games.jsonl`) with the seed. The local api limits sign-ins, so a run starts new servers every
-twelve games; with `--at-once=2` it does not, and stops when the limit is reached.
+`games.jsonl`) with the seed. The local api limits sign-ins, so a run starts new servers before
+it is reached; with `--at-once=2` it does not, and stops when the limit is reached.
 
 It does not cover: Safari or a real phone, checking in sections (the servers here check a game
 whole), a rematch on the same pitch, three or more people on a pitch, or a watcher.

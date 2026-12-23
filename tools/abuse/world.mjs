@@ -105,6 +105,8 @@ export async function startWorld({ build = true, old = null, log } = {}) {
     site,
     oldSite,
     lines,
+    // how many have signed in here: the api takes 20 an hour from one address
+    people: () => people,
     async player(name, opts = {}) {
       return makePlayer({ local, site, oldSite, n: ++people }, name, opts);
     },
@@ -313,7 +315,7 @@ async function makePlayer(
     "sign-in",
   );
   const code = /code: (\d{3} \d{3})/
-    .exec(local.mails.at(-1).text)[1]
+    .exec(local.mails.findLast((m) => m.to === email).text)[1]
     .replace(" ", "");
   must(
     await p.api("account/verify", { method: "post", data: { email, code } }),
