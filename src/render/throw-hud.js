@@ -28,6 +28,11 @@ export const hudTune = {
   light: "#ffffff",
   release: "#ffd23f", // the solid mark: the game's go colour, marigold
   text: 19, // px: the prompt's size
+  // `edge`, for a scene of light colours (its look's `throwEdge`): every mark on a dark
+  // one, `edge` px wider on each side, and the see-through ones nearly solid
+  edge: 2.5,
+  edgeColor: "#14202c",
+  edgeAlpha: 0.95,
 };
 
 // g: linearGeometry of the box (with the summon's offset); alpha: the fade.
@@ -41,6 +46,7 @@ export function drawThrowHud(
     width = Infinity,
     keepOff = null,
     railTop = null,
+    edge = false,
   } = {},
 ) {
   const t = hudTune;
@@ -64,9 +70,42 @@ export function drawThrowHud(
   };
   const light = mono ? "#ffffff" : t.light;
   const dark = "#000000";
+  const solid = (a) => (mono ? 1 : edge ? t.edgeAlpha : a);
+  // the dark under a mark: a line of its own width, or a box
+  const under = (width, path) => {
+    if (!edge) return;
+    ctx.globalAlpha = alpha * t.edgeAlpha;
+    ctx.strokeStyle = t.edgeColor;
+    ctx.lineWidth = width + 2 * t.edge;
+    ctx.beginPath();
+    path();
+    ctx.stroke();
+  };
+  const underBox = (w, y1, y2) => {
+    if (!edge) return;
+    ctx.globalAlpha = alpha * t.edgeAlpha;
+    ctx.fillStyle = t.edgeColor;
+    ctx.beginPath();
+    ctx.roundRect(
+      x - w / 2 - t.edge,
+      Math.min(y1, y2) - t.edge,
+      w + 2 * t.edge,
+      Math.abs(y2 - y1) + 2 * t.edge,
+      4,
+    );
+    ctx.fill();
+  };
+  const across = (w, y) => () => {
+    ctx.moveTo(x - w, y);
+    ctx.lineTo(x + w, y);
+  };
   // the rail
+  under(t.rail, () => {
+    ctx.moveTo(x, top);
+    ctx.lineTo(x, bottom);
+  });
   soft(() => {
-    ctx.globalAlpha = alpha * (mono ? 1 : t.railAlpha);
+    ctx.globalAlpha = alpha * solid(t.railAlpha);
     ctx.strokeStyle = light;
     ctx.lineWidth = t.rail;
     ctx.beginPath();
@@ -86,7 +125,8 @@ export function drawThrowHud(
     }
   }
   // home: a short cross tick where the pull starts
-  ctx.globalAlpha = alpha * (mono ? 1 : 0.8);
+  under(2, across(t.band / 2, g.y0));
+  ctx.globalAlpha = alpha * solid(0.8);
   ctx.strokeStyle = light;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -98,8 +138,10 @@ export function drawThrowHud(
     const y1 = armY(g, -st.powerLo);
     const y2 = armY(g, -st.powerHi);
     const reached = (st.back ?? 0) >= st.powerLo;
+    underBox(t.band, y1, y2);
+    for (const y of [y1, y2]) under(2, across(t.knob + t.wing, y));
     soft(() => {
-      ctx.globalAlpha = alpha * (mono ? 1 : reached ? 1 : t.stripeAlpha);
+      ctx.globalAlpha = alpha * (reached ? 1 : solid(t.stripeAlpha));
       ctx.strokeStyle = light;
       ctx.lineWidth = 2;
       const n = Math.max(2, Math.round(Math.abs(y2 - y1) / 5));
@@ -119,6 +161,7 @@ export function drawThrowHud(
   if (st.releaseLo != null && st.releaseHi != null) {
     const y1 = armY(g, st.releaseLo);
     const y2 = armY(g, st.releaseHi);
+    underBox(t.band + 2, y1, y2);
     soft(() => {
       ctx.globalAlpha = alpha;
       ctx.fillStyle = mono ? light : t.release;
@@ -135,10 +178,13 @@ export function drawThrowHud(
   }
   // how far it was pulled, once it swings: a small notch on the rail
   if (st.phase === "swinging" && st.back) {
-    ctx.globalAlpha = alpha * (mono ? 1 : 0.7);
+    const y = armY(g, -st.back);
+    // (in the stripes it has their dark already)
+    if (!(st.back >= st.powerLo && st.back <= st.powerHi))
+      under(2, across(t.band / 2 + 3, y));
+    ctx.globalAlpha = alpha * solid(0.7);
     ctx.strokeStyle = light;
     ctx.lineWidth = 2;
-    const y = armY(g, -st.back);
     ctx.beginPath();
     ctx.moveTo(x - t.band / 2 - 3, y);
     ctx.lineTo(x + t.band / 2 + 3, y);
@@ -149,6 +195,7 @@ export function drawThrowHud(
   // shows through
   const ky = armY(g, st.arm ?? 0);
   const ring = st.phase !== "swinging";
+  under(4, () => ctx.arc(x, ky, t.knob - 2, 0, Math.PI * 2));
   soft(() => {
     ctx.globalAlpha = alpha * (mono ? 1 : 0.95);
     ctx.beginPath();
@@ -231,7 +278,7 @@ export function drawThrowHud(
     rows.forEach((row, i) => {
       const ty = mid + (i - (rows.length - 1) / 2) * lh;
       ctx.strokeStyle = dark;
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = edge ? 5 : 3.5;
       ctx.strokeText(row, tx, ty);
       ctx.fillStyle = light;
       ctx.fillText(row, tx, ty);
@@ -335,7 +382,14 @@ export function drawThrowGhost(
   g,
   st,
   f,
-  { alpha = 1, mono = false, width = Infinity, beside = 0, finger = true } = {},
+  {
+    alpha = 1,
+    mono = false,
+    width = Infinity,
+    beside = 0,
+    finger = true,
+    edge = false,
+  } = {},
 ) {
   const a = alpha * f.alpha;
   if (!(a > 0)) return;
@@ -350,7 +404,7 @@ export function drawThrowGhost(
       prompt: GHOST_WORDS[f.step],
       distance: null,
     },
-    { alpha: a * ghostTune.alpha, mono, width },
+    { alpha: a * ghostTune.alpha, mono, width, edge },
   );
   if (!finger) return;
   // the fingertip follows the ring down to the power tap and stays there: the
