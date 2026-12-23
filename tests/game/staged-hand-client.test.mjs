@@ -753,7 +753,8 @@ browserTest(
       JSON.parse(localStorage.getItem("kubb:mode:power:game")),
     );
     assert.equal(save.owner, null);
-    assert.equal(save.actions[0].type, "togo");
+    assert.equal(save.actions[0].type, "throw");
+    assert.ok(save.actions[0].swing);
     assert.equal(save.engine, "4.1");
     await p.reload();
     await p.waitForSelector("[data-test=mode-resume]");

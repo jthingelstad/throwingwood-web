@@ -53,6 +53,10 @@ For offline and returning guest coverage on loopback, set
 `KUBB_DEV_DISABLED_MODES=power` too. The public endpoint remains independent of
 `KUBB_DEV_MODES`, the private account list. Neither switch runs on the hosted service.
 
+The static check builds the candidate locally against the engines packaged by
+its checker, then validates that site and restores a loopback build. This test
+fixture never changes the recorded deployment or the production CLI gate.
+
 A production build of app 4.x requires the recorded checker list `4.1,3.3,3.2`.
 Follow [Adding an engine](CHECKS.md#engines) with the service changes first.
 Run the site plan and apply with `KUBB_RELEASE_4=true` for the first addition of 4.1.

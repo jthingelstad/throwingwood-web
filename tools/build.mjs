@@ -359,6 +359,8 @@ export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
   stage4 = process.env.KUBB_STAGE_4 === "true",
   quiet = false,
+  // Only check.mjs supplies this fixture. The deploy CLI reads the recorded stack.
+  checkerEngines,
 } = {}) {
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
   const selected = stagingEngines({ production, stage4 });
@@ -366,8 +368,9 @@ export async function buildSite({
     production &&
     releaseEngines(
       pkg.version,
-      JSON.parse(await fs.readFile("infra/deployment.json", "utf8")).reels
-        ?.engines,
+      checkerEngines ??
+        JSON.parse(await fs.readFile("infra/deployment.json", "utf8")).reels
+          ?.engines,
     );
   const carried = release4 || selected;
   stage4 ||= !!release4;
