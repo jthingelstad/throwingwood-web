@@ -30,8 +30,15 @@ export default {
     line: "Kubb with power",
     go: "PLAY",
   },
-  brief: (view) =>
-    view?.power ? `Power ${view.power.A} to ${view.power.B}` : "",
+  // who won, once it is over (the player is A, against the computer); the power left over
+  // says nothing of that
+  brief: (view, need) => {
+    if (need?.kind === "over") {
+      const won = need.winner?.winner ?? need.winner;
+      return won === "A" ? "You won" : won === "B" ? "You lost" : "";
+    }
+    return view?.power ? `Power ${view.power.A} to ${view.power.B}` : "";
+  },
   art,
   css,
   scenes: { forge },

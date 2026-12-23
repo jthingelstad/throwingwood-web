@@ -17,6 +17,7 @@ import {
   flash,
   halfCard,
   inningsOf,
+  lagSays,
   lastInning,
   ordinal,
   status,
@@ -348,4 +349,15 @@ test("a game of nine is said as nine, to its last inning", () => {
   assert.equal(brief(last), "Bottom of the 9th, 19 to 22");
   const over = fixtures.steps.find((s) => s.label === "Nine innings, final");
   assert.equal(finish(over.need, over.view, name).line, "Nine full innings.");
+});
+
+test("the lag, once chosen: who won it and whether they bat first or last", () => {
+  assert.equal(
+    lagSays("B", { away: "A" }, name),
+    "Computer won the lag and bats last",
+  );
+  assert.equal(
+    lagSays("A", { away: "A" }, name),
+    "Mighty Maple won the lag and bats first",
+  );
 });

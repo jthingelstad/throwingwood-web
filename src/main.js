@@ -70,7 +70,7 @@ import {
 } from "./net/lobby.js";
 import { watchFreshness } from "./net/freshness.js";
 import { showUpdate } from "./ui/update.js";
-import { enginesChanged } from "./site/release.js";
+import { enginesChanged, releaseText } from "./site/release.js";
 import { startEmbed, embedCode } from "./embed/embed.js";
 import { gameInHash } from "./replay/games.js";
 import { mountYourGames } from "./ui/your-games.js";
@@ -1558,7 +1558,17 @@ async function boot() {
     // watching: WIDE VIEW or THROWER'S VIEW (startWatch sets it)
     view: null,
     // the release label at the foot of the menu, "0.2.0 (0.8.1)"
-    release: config.release?.text ? { text: config.release.text } : null,
+    // (in a mode's game, with the engine that plays it)
+    release: !config.release?.text
+      ? null
+      : {
+          text: mod
+            ? releaseText({
+                ...config.release,
+                engine: config.modeEngine?.version,
+              })
+            : config.release.text,
+        },
   });
 
   // A new deploy while this tab is open: say so, never reload on our own. On a

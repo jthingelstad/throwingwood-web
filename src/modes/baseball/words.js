@@ -79,6 +79,12 @@ export function status(view, need, name) {
   return `${half} · ${up} at bat`;
 }
 
+// The lag, once its winner has chosen: who won it and what they took.
+export const lagSays = (chooser, view, name) =>
+  chooser
+    ? `${name(chooser)} won the lag and bats ${chooser === view.away ? "first" : "last"}`
+    : `${name(view.away)} bats first`;
+
 // ---------- what just happened, said big ----------
 
 const WHY = {

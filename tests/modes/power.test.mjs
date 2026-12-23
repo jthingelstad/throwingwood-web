@@ -20,6 +20,7 @@ import {
 } from "../../src/modes/power/moves.js";
 import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.js";
 import { bestWords, howWords } from "../../src/modes/power/pages.js";
+import power from "../../src/modes/power/index.js";
 import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
 import { PowerFx, world } from "../../src/modes/power/fx.js";
 import { makeForge, sideAt } from "../../src/modes/power/forge.js";
@@ -424,4 +425,14 @@ test("the small map marks a boulder and a shield from either end, and no other s
       typeof make === "function" ? make({})?.mapMarks : make?.mapMarks,
       undefined,
     );
+});
+
+test("a finished game's line in Games says who won, one under way its power", () => {
+  const view = { power: { A: 600, B: 120 } };
+  assert.equal(power.brief(view, { kind: "throw" }), "Power 600 to 120");
+  assert.equal(
+    power.brief(view, { kind: "over", winner: { winner: "A" } }),
+    "You won",
+  );
+  assert.equal(power.brief(view, { kind: "over", winner: "B" }), "You lost");
 });

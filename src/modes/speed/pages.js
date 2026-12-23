@@ -160,7 +160,14 @@ export function end(ctx) {
           ),
           h(
             "tr",
-            h("th", { scope: "row" }, nameOf(other)),
+            // (a word a line where the name has no room on one)
+            h(
+              "th",
+              { scope: "row" },
+              nameOf(other)
+                .split(/\s+/)
+                .flatMap((w, i) => [i ? " " : "", h("span.sp-name-word", w)]),
+            ),
             cols.map((i) => cell(them, i, false)),
             h("td", String(them.batons ?? 0)),
           ),
