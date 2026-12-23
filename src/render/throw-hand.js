@@ -1,9 +1,9 @@
-// The throw drawn as a hand: a trial, off unless a device asks for it with ?throw=hand (main.js).
+// The hand is the 4.x throw. The older practice trial shares the drawing.
 // The same arm angles as the bar (render/throw-hud.js), drawn as the swing itself: a hand
 // holding the baton (or the kubb) hangs from a shoulder nobody sees, swings back to the
 // white stripes and forward to the gold. The marks stand at the tip, so the hand never
 // covers them, and a thin line from the tip says exactly where it is.
-import { FONT } from "./palette.js";
+import { FONT, WOOD } from "./palette.js";
 import { hudTune } from "./throw-hud.js";
 
 export const handTune = {
@@ -82,6 +82,7 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
   ctx.save();
   ctx.lineJoin = "round";
   const arc = (r, a1, a2, width, color, a) => {
+    if (st.layer && st.thrown != null) return;
     ctx.globalAlpha = a;
     ctx.lineCap = "butt";
     ctx.strokeStyle = color;
@@ -149,8 +150,14 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
   ctx.translate(hx, hy);
   ctx.rotate(-swing * RAD);
   ctx.scale(b.k * 0.96, b.k * 0.96);
-  grip(ctx, { ink, mono, held: flown ? null : st.kubb ? "kubb" : "baton" });
+  const opts = { ink, mono, held: flown ? null : st.kubb ? "kubb" : "baton" };
+  if (st.layer) glassGrip(ctx, st, opts, swing);
+  else grip(ctx, opts);
   ctx.restore();
+  if (st.layer && flown) {
+    ctx.restore();
+    return;
+  }
   // where the tip is, exactly
   if (swinging && !flown) {
     const p = handAt(b, arm, t.tip - 6);
@@ -213,11 +220,19 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
     );
   const next = !swinging || st.miss ? null : forward ? "release" : "power";
   if (!flown && st.powerLo != null && !(next === "release"))
-    name("POWER", -(st.powerLo + st.powerHi) / 2 - 27, next === "power");
+    name(
+      st.words?.("power") ?? "POWER",
+      -(st.powerLo + st.powerHi) / 2 - 27,
+      next === "power",
+    );
   if (!flown && st.releaseLo != null)
-    name("RELEASE", (st.releaseLo + st.releaseHi) / 2 + 24, next === "release");
+    name(
+      st.words?.("release") ?? "RELEASE",
+      (st.releaseLo + st.releaseHi) / 2 + (st.layer ? 35 : 24),
+      next === "release",
+    );
   // what happened, in words, over the swing
-  const said = handWords(st);
+  const said = st.words ? null : handWords(st);
   if (said) {
     const size = Math.max(17, Math.min(25, px(25)));
     // on the side of the shoulder the hand is not
@@ -250,15 +265,88 @@ export function handWords(st) {
   return power && release ? [power, release] : [power ?? release];
 }
 
+// Paint the whole grip before blending it over the pitch. Otherwise each
+// overlapping finger, outline and shadow would make the target more opaque.
+// Only a palm-sized surface is repainted, never a second full-size pitch.
+function glassGrip(ctx, st, opts, angle) {
+  const layer = st.layer;
+  const c = layer.getContext("2d");
+  c.setTransform(3, 0, 0, 3, 120, 240);
+  c.clearRect(-40, -80, 80, 180);
+  const open = Math.min(1, (st.thrown ?? 0) * 9);
+  grip(c, { ...opts, depth: true, angle, open });
+  ctx.globalAlpha *= 0.68;
+  ctx.drawImage(layer, -40, -80, 80, 180);
+}
+
+// Project an inclined cylinder or squared post along the grip. The end
+// tilts toward us through the swing, keeping its far edge at the cursor.
+// Use the same birch highlights, grain and hard shadows as the pitch.
+function heldWood(ctx, kubb, angle, ink) {
+  const tilt = (16 + 8 * Math.cos(angle * RAD)) * RAD;
+  const w = kubb ? 15 : 9;
+  const d = w * Math.sin(tilt);
+  const y = 87 - d;
+  const light = Math.cos((angle - 35) * RAD);
+  const fill = (path, color, edge = 0) => {
+    const p = new Path2D(path);
+    ctx.fillStyle = color;
+    ctx.fill(p);
+    if (edge) {
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = edge;
+      ctx.stroke(p);
+    }
+  };
+  if (kubb) {
+    const x = 7 + 3 * Math.sin(angle * RAD);
+    fill(`M-18 0H18V${y}L${x} 87L-18 ${y}Z`, WOOD.light, 3);
+    fill(`M${x} 0H17V${y}L${x} 86Z`, WOOD.shade);
+    fill(`M-17 ${y}L${-x} ${y - d}L17 ${y}L${x} 86Z`, WOOD.end, 1.5);
+    fill(`M${x - 2} 34h2v${y - 36}h-2Z`, WOOD.bevel);
+  } else {
+    const side = ctx.createLinearGradient(-w, 0, w, 0);
+    side.addColorStop(0, WOOD.shade);
+    side.addColorStop(0.4 - light * 0.24, WOOD.top);
+    side.addColorStop(0.57 - light * 0.23, WOOD.light);
+    side.addColorStop(1, WOOD.endShade);
+    fill(`M-9 0H9V${y}A9 ${d} 0 0 1 -9 ${y}Z`, side, 3);
+    fill("M-5 39Q-2 48 -5 69Q-4 52 -5 39M3 46Q6 62 3 76Q4 65 3 46", WOOD.grain);
+    ctx.beginPath();
+    ctx.ellipse(0, y, 8.6, d, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = WOOD.end;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = ink;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-1, y, 4, d * 0.45, 0, 0, 2 * Math.PI);
+    ctx.strokeStyle = WOOD.ring;
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(70,36,10,.24)";
+  ctx.fillRect(kubb ? -16 : -8, 28, kubb ? 32 : 16, 10);
+}
+
 // The forearm and the fist hanging down, the wrist at 0,0, round a baton or a kubb: the palm
 // behind it, four fingers across it and the thumb over them. Every part is solid, each in a
 // light and a shaded tone as the game's own pieces are. Exported for its picture.
-export function grip(ctx, { ink, mono, held }) {
+export function grip(
+  ctx,
+  { ink, mono, held, depth = false, angle = 0, open = 0 },
+) {
   const t = handTune;
   const tone = (c) => (mono ? "#ffffff" : c);
   const part = (d, color, { width = 3, shade = null, by = null } = {}) => {
     const path = new Path2D(d);
-    ctx.fillStyle = tone(color);
+    if (depth && !mono && (color === t.skin || color === t.sleeve)) {
+      const light = ctx.createLinearGradient(-18, -8, 20, 7);
+      const sleeve = color === t.sleeve;
+      light.addColorStop(0, sleeve ? "#ffdd75" : "#ffdfb8");
+      light.addColorStop(0.48, color);
+      light.addColorStop(1, sleeve ? t.sleeveShade : t.skinShade);
+      ctx.fillStyle = light;
+    } else ctx.fillStyle = tone(color);
     ctx.fill(path);
     if (shade && !mono) {
       ctx.save();
@@ -283,7 +371,8 @@ export function grip(ctx, { ink, mono, held }) {
     },
   );
   // what it holds, against the palm
-  if (held === "kubb") {
+  if (held && depth && !mono) heldWood(ctx, held === "kubb", angle, ink);
+  else if (held === "kubb") {
     part("M-16 0H16V76H-16Z", t.wood, {
       shade: t.woodShade,
       by: "M8 -2H19V78H8Z",
@@ -303,7 +392,11 @@ export function grip(ctx, { ink, mono, held }) {
     [-4.5, -20, 11],
   ]) {
     const a = l - w / 2;
-    const b = r + w;
+    const b = r + w + open * (12 + (27 - y) / 5);
+    ctx.save();
+    ctx.translate(a, y);
+    ctx.rotate(open * (y - 11) * 0.009);
+    ctx.translate(-a, -y);
     const h = 5.6;
     part(
       `M${a + h} ${y - h}H${b - h}A${h} ${h} 0 0 1 ${b - h} ${y + h}H${a + h}A${h} ${h} 0 0 1 ${a + h} ${y - h}Z`,
@@ -314,13 +407,19 @@ export function grip(ctx, { ink, mono, held }) {
         by: `M${a - 2} ${y + 2.6}H${b + 2}V${y + 8}H${a - 2}Z`,
       },
     );
+    ctx.restore();
   }
   // the thumb, from the wrist over the first two fingers
+  ctx.save();
+  ctx.translate(11, -17);
+  ctx.rotate(-open * 1.1);
+  ctx.translate(-11, 17);
   part(
     "M13 -23C20 -17 22 -8 18 -1C15 5 9 9 3 8C-2 7 -2 0 3 -1C7 -2 8 -5 6 -9C5 -14 7 -20 13 -23Z",
     t.skin,
     { width: 2.6, shade: t.skinShade, by: "M22 -20C20 -4 12 2 0 4V14H26V-20Z" },
   );
+  ctx.restore();
   // the sleeve, pushed up the arm, with its cuff
   part("M-18 -56C-20 -78 21 -78 19 -56L17 -36H-16Z", t.sleeve, {
     shade: t.sleeveShade,

@@ -296,3 +296,28 @@ carries; the mode's view is laid over the engine's need, so a mode can be built 
 engine is. `fixtures.js` exports `{ steps: [{ label, view, need? }], act(action, view) }`:
 `need` goes over the engine's (`{ kind: "over", winner }`), and `act` answers an action with
 the next view, or `{ ok: false, why }`.
+
+## The hand in web 4.x
+
+Every mode uses the same three presses. THROW starts the hand, POWER turns
+it at white and RELEASE lets go at gold. The button stays put. Space, Enter
+and the primary pointer all use the same event clock. After THROW the whole
+pitch takes the next two presses. Touch, mouse and keyboard aiming stop until
+release or cancellation. The translucent hand clears during follow-through.
+The engine supplies both rates and the playable windows in `dial.timing`.
+Send one raw `hand` pair to the session, never widen it a second time. Online
+play and replay still carry the measured stroke.
+
+A new player starts on Easy unless the device already has an explicit
+choice. The modes keep that choice separately in `throw4`. A match always
+uses its actual thrower, with Standard for an omitted level. Races retain
+Standard. The 3.x client and its earlier trial are independent.
+
+A player's first new solo game or newly created pitch begins with a skippable
+field throw, before the session starts. The hand waits at both centers for
+confirmation, then the same shot runs continuously. Joining a pitch, observing
+and resuming a game bypass the guide. How to throw opens
+`/practice/?variant=<id>` through the same account check. After the guide
+this is normal 4.x practice starting at the outside baseline. There is no
+control selector. The 4.x labels, prompts and corrections live in
+`src/game/hand.js` and the generated words contract.

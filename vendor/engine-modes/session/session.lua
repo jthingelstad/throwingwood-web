@@ -644,7 +644,7 @@ function session.new(o)
 		s.opts = { surface = surfaceKey(o.surface), level = o.level, set = o.set or "classic",
 			scene = tw.shared.lobby.isScene(o.scene) and o.scene ~= "day" and o.scene or nil, throw = tl }
 		s.ground = newGround(s)
-		s.ts = throw.new { scene = s.opts.scene, surface = s.opts.surface, ground = s:groundOf(), level = o.level, set = s.opts.set, throwLevel = tl }
+		s.ts = throw.new { scene = s.opts.scene, surface = s.opts.surface, ground = s:groundOf(), level = o.level, set = s.opts.set, throwLevel = tl, lesson = o.lesson }
 		-- practice set up under a scene (session.sceneOptions) keeps its surface to the scene's
 		s.sceneRule = o.sceneRule and true or nil
 		s.phase = "throw"

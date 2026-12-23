@@ -98,5 +98,61 @@ function touch.frame(s, samples)
 	return lastEvent
 end
 
+-- The three-press hand. The host clocks and draws the two sweeps, then gives
+-- us their raw angles. Only this adapter knows the timing allowance. The
+-- action and checkThrow still see an ordinary measured timed stroke.
+local function timing(s)
+	local p = s.sol
+	if not (p and p.back and p.release and p.level and p.level.meter) then return end
+	local easy, hard = s.throwLevel == "easy", s.throwLevel == "hard"
+	local width = easy and 2 or (hard and 1 or 1.5)
+	local power = p.level.powerHalf
+	-- Hard used a narrower gold band. Keep the match's own meter for
+	-- validation, but give a Hard hand the Standard reference window.
+	local release = p.level.releaseHalf
+	local ref = release * tw.plan.meters.standard.releaseHalf8 / p.level.meter.releaseHalf8
+	local pg = math.max(1, math.min(width, 7 / power))
+	local rg = math.max(1, math.min(width, 14 / ref))
+	return {
+		descent = easy and 54 or 90, sweep = easy and 240 or 400,
+		back = p.back, stop = p.release,
+		powerLo = math.max(swing.tune.startBackDeg, p.back - power * pg),
+		powerHi = math.min(175, p.back + power * pg),
+		releaseLo = math.max(1, p.release - ref * rg),
+		releaseHi = math.min(swing.tune.skyDeg, p.release + ref * rg),
+	}, pg, rg, ref
+end
+touch.timing = timing
+
+function touch.handSamples(s, hand)
+	if type(hand) ~= "table" then return end
+	local b, r = hand.back, hand.stop
+	-- Check before assistance. A missed press can never be pulled into play.
+	if not (type(b) == "number" and b >= swing.tune.startBackDeg and b < 175
+		and type(r) == "number" and r >= 1 and r <= swing.tune.skyDeg) then return end
+	local t, pg, rg, ref = timing(s)
+	if not t then return end
+	local back = t.back + (b - t.back) / pg
+	local delta = (r - t.stop) / rg
+	-- Match releasePull's two slopes: fractions of a band inside, degrees
+	-- past its edge outside. No second conversion on replay.
+	local inside = math.max(-ref, math.min(ref, delta))
+	local stop = t.stop + (delta - inside) + inside * s.sol.level.releaseHalf / ref
+	local travel = back + math.min(stop, swing.tune.skyDeg - 1 / tune.precision)
+	local speed = 1300
+	local steps = math.max(2, math.ceil(travel / speed * tune.hz))
+	local samples = {
+		{ phase = "down", timed = true, x = 0, y = 0, t = 0 },
+		{ x = 0, y = back / tune.degrees, t = 0.3 },
+		{ x = 0, y = back / tune.degrees, t = 0.4 },
+	}
+	for i = 1, steps do
+		local moved = travel * i / steps
+		samples[#samples + 1] = { phase = i == steps and "up" or nil,
+			x = 0, y = (back - moved) / tune.degrees, t = 0.4 + moved / speed }
+	end
+	return samples
+end
+
 tw.web = tw.web or {}
 tw.web.touch = touch

@@ -37,6 +37,7 @@
 // Solo is only this: the local seat owns team A and runs the computer, B.
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
+import { atMark, handCue, correction, handLine, say } from "./hand.js";
 import { kingMoment } from "./king-moment.js";
 import { keyIs, keysFor } from "./inputs.js";
 import { GameLoop } from "./game-loop.js";
@@ -153,6 +154,7 @@ import { namesOf } from "./names.js";
 import {
   loadThrowLevel,
   loadThrow,
+  loadHand,
   saveThrow,
   THROW_DEFAULT,
 } from "./throw-level.js";
@@ -326,6 +328,8 @@ const WATCH_MODES = ["tv", "near", "side", "target"];
 export class Game {
   constructor({
     engine,
+    hand4 = false,
+    standardOnly = false,
     canvas,
     ui,
     sound = null,
@@ -404,7 +408,13 @@ export class Game {
     this.level = loadThrowLevel(prefs);
     // The device's default for practice and new games. A match keeps its own
     // selection for each player (activeThrowLevel).
-    this.throwLevel = loadThrow(prefs);
+    this.hand4 = hand4;
+    this.standardOnly = standardOnly;
+    this.throwLevel = standardOnly
+      ? THROW_DEFAULT
+      : hand4
+        ? loadHand(prefs)
+        : loadThrow(prefs);
     this.throwWatch = new Set();
     // the computer's turn against the computer (startSolo sets `fastCpu`): watched at
     // 1x, 2x or 4x (`cpuSpeed`, kept on the device), or skipped to the person's next
@@ -456,9 +466,8 @@ export class Game {
       typeof matchMedia === "function" &&
       matchMedia("(pointer: coarse)").matches;
     this.timedHidden = this.coarse;
-    // the throw drawn as a hand (render/throw-hand.js): a trial on a device that asked
-    // for it with ?throw=hand (main.js); the bar otherwise
-    this.throwHand = prefs.get("throwShow", null) === "hand";
+    // 4.x always uses the hand. Only the older client reads the trial switch.
+    this.throwHand = hand4 || prefs.get("throwShow", null) === "hand";
     // its marks' size, in practice only (hand-targets.js)
     this.handTargets = loadTargets(prefs);
     // the throw's nudge (src/game/nudge.js): a ghost throw on the meter for
@@ -1412,6 +1421,7 @@ export class Game {
   // The engine takes its meter bands from the current thrower, including on
   // a throw to go and after resume. Keep the timing on that same choice.
   get activeThrowLevel() {
+    if (this.lesson) return "easy";
     const player = this.need?.setup?.thrower;
     if (this.mode !== "match" || !player || this.need.cpu || player.cpu)
       return this.throwLevel;
@@ -1421,8 +1431,8 @@ export class Game {
 
   setThrowLevel(v) {
     // locked for a match on a pitch (Jamie, 2026-12-19): nothing changes, nothing is kept
-    if (this.throwLocked?.()) return this.throwLevel;
-    const t = saveThrow(prefs, v);
+    if (this.standardOnly || this.throwLocked?.()) return this.throwLevel;
+    const t = saveThrow(prefs, v, this.hand4);
     if (t === this.throwLevel) return t;
     this.throwLevel = t;
     for (const f of this.throwWatch) f(t);
@@ -1435,6 +1445,7 @@ export class Game {
   // Settings), it is set up once that throw has played out (endPlayback's afterPlay),
   // the throw left to finish.
   practiceThrowLevel() {
+    if (this.lesson) return;
     if (this.mode !== "practice") return;
     if (this.phase === "play" && this.play) {
       this.afterPlay = () => this.practiceThrowLevel();
@@ -1745,6 +1756,7 @@ export class Game {
       else this.engine.advance();
     }
     if (!this.quiet) this.resizeIfNeeded();
+    this.updateLesson?.();
     this.sceneryTick(this.frozen ? 0 : dt);
     if (!this.quiet && this.observing) {
       // real time: a paused or sped-up replay's camera moves as the viewer does
@@ -1808,13 +1820,18 @@ export class Game {
     if (this.modal || !may || paused) this.cancelSwipe();
     if (!this.modal && may && !paused) {
       if (this.touchSamples.length) input.touch = this.touchSamples.splice(0);
-      this.applySlide();
-      this.applyStand();
-      input.plan = this.planWanted();
-      const m = this.padAim ?? this.keyAxes("aim");
-      const w = this.padStand ?? this.keyAxes("stand");
-      if (m.dx || m.dy) input.move = m;
-      if (w.dx || w.dy) input.walk = w;
+      if (this.pendingHand) {
+        input.hand = this.pendingHand;
+        this.pendingHand = null;
+      } else if (!this.handLocked()) {
+        this.applySlide();
+        this.applyStand();
+        input.plan = this.planWanted();
+        const m = this.padAim ?? this.keyAxes("aim");
+        const w = this.padStand ?? this.keyAxes("stand");
+        if (m.dx || m.dy) input.move = m;
+        if (w.dx || w.dy) input.walk = w;
+      }
     }
     let out;
     let fed = false; // the engine was fed: a press's end is judged
@@ -1991,7 +2008,14 @@ export class Game {
     }
   }
 
+  handLocked() {
+    return (
+      this.hand4 && (this.lesson || !!this.timedSwing || !!this.pendingHand)
+    );
+  }
+
   standAt(fx, fy, phase) {
+    if (this.handLocked()) return false;
     this.aimInput();
     if (phase === "down") {
       if (this.phase !== "aim" || !this.mayAct() || this.modal) return false;
@@ -2028,6 +2052,7 @@ export class Game {
 
   // STAND's arrow keys: a step along the line (dx) or up and back (dy), m.
   standStep(dx, dy) {
+    if (this.handLocked()) return;
     this.aimInput();
     if (this.phase !== "aim" || !this.mayAct() || this.modal) return;
     this.nudge.input();
@@ -2049,6 +2074,7 @@ export class Game {
   // `fine` a tick (an arrow key on a slider) where the engine has ticks (0.9 on,
   // `aim.controls`); an older engine steps.
   planStep(what, step, fine = false) {
+    if (this.handLocked()) return;
     this.aimInput();
     if (this.phase !== "aim" || !this.mayAct()) return;
     this.nudge.input();
@@ -2200,6 +2226,7 @@ export class Game {
   // latest place once a frame (applySlide), so a fast drag costs one engine
   // call a frame at most. Returns false when the press is not taken.
   planSlide(what, f, phase) {
+    if (this.handLocked()) return false;
     this.aimInput();
     if (phase === "down") {
       if (this.phase !== "aim" || !this.mayAct() || this.modal) return false;
@@ -2674,6 +2701,18 @@ export class Game {
       if (s.done) {
         p.done = true;
         const r = p.rec.result || {};
+        if (this.hand4) {
+          const line = p.local && this.lastLine;
+          this.comparison =
+            line && !r.down && !r.togo
+              ? {
+                  ...line,
+                  contact: p.rec.timeline?.firstContact,
+                  hint: correction(line, r),
+                }
+              : null;
+          this.lastLine = null;
+        }
         // the throw to go's: who goes first, or throw again, and how near each was
         const tg = r.togo
           ? togoWords(
@@ -2749,6 +2788,7 @@ export class Game {
     const after = this.afterPlay;
     this.afterPlay = null;
     if (after && this.phase === "aim") after();
+    else this.lessonDone?.(p?.rec?.result?.down);
   }
 
   // The engine's own raises between the throw just played and the next, as clips, from
@@ -3271,9 +3311,14 @@ export class Game {
     const stroke = this.timedSwing;
     const last = stroke ? null : this.timedLast;
     const since = last ? now - last.at : Infinity;
-    const hand = { ...st, live: !!stroke, kubb: this.handKubb() };
+    const hand = {
+      ...st,
+      words: this.hand4 ? say : null,
+      live: !!stroke,
+      kubb: this.handKubb(),
+    };
     let alpha = 1;
-    if (last?.letDown && since < t.hold) {
+    if (last?.letDown && !this.hand4 && since < t.hold) {
       hand.miss = last.miss;
       hand.arm = last.arm;
       hand.back = last.back;
@@ -3282,14 +3327,21 @@ export class Game {
           ? "swinging"
           : "winding";
       alpha = Math.min(1, (t.hold - since) / 300);
-    } else if (last?.stop != null && since < 2000) {
+    } else if (last?.stop != null && since < (this.hand4 ? 250 : 2000)) {
       hand.thrown = since / 1000;
       hand.arm = last.stop;
       hand.back = last.back;
       Object.assign(hand, last.bands);
-      alpha = Math.min(1, (2000 - since) / 400);
+      alpha = this.hand4
+        ? Math.max(0, 1 - since / 250)
+        : Math.min(1, (2000 - since) / 400);
     } else if (!stroke && this.play) return;
     const active = hand.live || hand.miss || hand.thrown != null;
+    if (this.hand4 && !active) {
+      this.handSize = 0;
+      this.meterShown = null;
+      return;
+    }
     // it grows as the swing starts, at once with reduced motion
     const dt = Math.min(0.1, (now - (this.handAt ?? now)) / 1000);
     this.handAt = now;
@@ -3316,6 +3368,13 @@ export class Game {
       hand: true,
       miss: hand.miss || null,
     };
+    if (this.hand4) {
+      this.gripLayer ??= Object.assign(document.createElement("canvas"), {
+        width: 240,
+        height: 540,
+      });
+      hand.layer = this.gripLayer;
+    }
     drawThrowHand(this.ctx, shown, hand, {
       alpha,
       mono: (this.shownScene ?? this.viewData?.scene) === "bw",
@@ -3324,7 +3383,9 @@ export class Game {
 
   // How many times as wide the hand's marks are: practice's own choice, 1 elsewhere.
   targetSize() {
-    return this.throwHand && this.mode === "practice" ? this.handTargets : 1;
+    return !this.hand4 && this.throwHand && this.mode === "practice"
+      ? this.handTargets
+      : 1;
   }
 
   setHandTargets(size) {
@@ -3433,11 +3494,11 @@ export class Game {
 
   // The throw's display while the timed backswing runs: the descent, then the sweep,
   // drawn from the stroke (the engine hears nothing until the release tap).
-  timedDial(st) {
+  timedDial(st, now = performance.now() / 1000) {
     const stroke = this.timedSwing;
-    const now = performance.now() / 1000;
     if (stroke) {
       if (timedLate(stroke, now - (stroke.lag ?? 0))) {
+        if (this.lesson) this.fumbles++;
         this.timedLast = {
           words: timedWords({ why: timedLateWhy(stroke) }),
           letDown: true,
@@ -3455,7 +3516,9 @@ export class Game {
         // descending, the ring's depth is the backswing so far
         st.back = stroke.phase === "descent" ? -arm : stroke.back;
         st.grabbed = true;
-        st.prompt = timedPrompt(stroke, st);
+        st.prompt = this.hand4
+          ? say(this.throwStep())
+          : timedPrompt(stroke, st);
         this.timedVisible = true;
         this.timedAlpha = 1;
         return;
@@ -3542,7 +3605,7 @@ export class Game {
   nudgeThrown() {
     this.nudgeEnd = false;
     this.nudge.pressEnded(true);
-    prefs.set("throwsMade", this.nudge.throws);
+    if (!this.hand4) prefs.set("throwsMade", this.nudge.throws);
   }
 
   // What the nudge is doing, for tests (window.__kubb.game).
@@ -3963,8 +4026,14 @@ export class Game {
     this.weatherWind = aim.wind
       ? { x: facing * (aim.wind.x ?? 0), y: facing * (aim.wind.y ?? 0) }
       : null;
+    const hideArc =
+      this.hand4 &&
+      may &&
+      !aim.watching &&
+      (this.activeThrowLevel === "hard" ||
+        (this.timedSwing && this.activeThrowLevel !== "easy"));
     const arc =
-      !wide && !this.scenery && Array.isArray(aim.arc)
+      !hideArc && !wide && !this.scenery && Array.isArray(aim.arc)
         ? aim.arc.map((q) => (Array.isArray(q) ? q : [q.x, q.y, q.z]))
         : null;
     this.world(camera, {
@@ -4006,6 +4075,11 @@ export class Game {
           releaseLo: dial.releaseLo,
           releaseHi: dial.releaseHi,
         };
+      if (this.hand4 && !watching) {
+        Object.assign(st, dial?.timing);
+        this.throwBands = dial?.timing;
+        this.drawHandContact(aim);
+      }
       if (!watching && this.targetSize() > 1) {
         Object.assign(st, widerBands(st, this.targetSize()));
         Object.assign(
@@ -4013,7 +4087,7 @@ export class Game {
           widerBands(dial, this.targetSize()),
         );
       }
-      const nudge = this.nudgeFor(dt, st, may && !watching);
+      const nudge = this.hand4 ? null : this.nudgeFor(dt, st, may && !watching);
       if (watching && !st.prompt) st.prompt = "WATCH";
       if (watching) {
         // a turn this player watches (the computer's, or someone else's on
@@ -4030,6 +4104,7 @@ export class Game {
       // the one throw's heads-up display (render/throw-hud.js): this player's
       // own, or the computer's and another player's swing as the engine draws it
       if (!watching) this.drawTimedMeter(st, { ghost: !!nudge });
+      else if (this.hand4) this.meterShown = null;
       else this.drawHudMeter(st, st.faded ? 0.55 : 1);
       if (nudge && !this.throwHand) this.drawGhostOn(nudge, st);
       // the throw's display teaches itself: the coach's chip is only the king in the
@@ -4041,6 +4116,17 @@ export class Game {
       this.result && this.result.age < tune.flagFor ? this.result : null;
     this.hud.update({
       throwHand: this.throwHand,
+      hand4: this.hand4,
+      lesson: this.lesson,
+      handLocked: this.handLocked(),
+      cue:
+        this.hand4 &&
+        !covered &&
+        !aim.kingInLine &&
+        !watching &&
+        (!this.racing || this.timedLast?.letDown)
+          ? say(handCue(this, performance.now() / 1000))
+          : null,
       aim,
       need: this.need,
       aiming: !this.modal && !this.cards?.open,
@@ -4048,7 +4134,7 @@ export class Game {
       practice: this.mode === "practice",
       watching,
       // the meter says WATCH itself (on the thrower's colour): no pill too
-      meterWatch: watching && !wide,
+      meterWatch: watching && !wide && !this.hand4,
       meter: wide ? null : this.meterShown,
       flag: res && res.flag,
       verdicts: res && res.verdicts,
@@ -4158,7 +4244,8 @@ export class Game {
         wind: this.out?.aim?.wind || null,
       });
       // the hidden meter holds the tap's arm, then fades, through the flight too
-      if (s.dial) this.drawTimedMeter({ ...s.dial, prompt: null });
+      if (s.dial && (!this.hand4 || p.local))
+        this.drawTimedMeter({ ...s.dial, prompt: null });
     }
     // the bursts at their anchors, in real time (smaller over the whole pitch)
     const size = wide
@@ -4181,6 +4268,7 @@ export class Game {
     const res = this.result;
     this.hud.update({
       throwHand: this.throwHand,
+      lesson: this.lesson,
       aim: this.out?.aim,
       need: this.need,
       playing: !p.done,
@@ -4439,6 +4527,12 @@ export class Game {
 
   down(e) {
     this.sound?.unlock();
+    if (this.handLocked() && this.phase === "aim") {
+      e.preventDefault();
+      if (this.timedSwing && e.isPrimary !== false && e.button === 0)
+        this.throwButton(e.timeStamp / 1000);
+      return;
+    }
     // the timed release: while the swing sweeps, a press anywhere is the tap (with
     // the timed power, while the ring descends it is the power tap first)
     if (this.timedSwing) {
@@ -4499,13 +4593,15 @@ export class Game {
       // ring, or in the bar's throw zone is the pull, even where the projected stance or
       // target lies underneath it. On a wide canvas a finger takes only the bar's
       // channel; the rest of its body is throw zone (layout.js linearFirst).
-      const onLinear = linear
-        ? linearFirst(this.L, g, x, y, {
-            touch,
-            reach: touch ? linearTune.grabTouch : linearTune.grabMouse,
-          })
-        : null;
-      const onDial = linear ? onLinear === "dial" : hitTest(g, x, y);
+      const onLinear =
+        !this.hand4 && linear
+          ? linearFirst(this.L, g, x, y, {
+              touch,
+              reach: touch ? linearTune.grabTouch : linearTune.grabMouse,
+            })
+          : null;
+      const onDial =
+        !this.hand4 && (linear ? onLinear === "dial" : hitTest(g, x, y));
       // the target's ring (target-ring.js): a press on it is the aim's, whatever the
       // bar's body, its zone or the clock's outer reach would make of it; only the
       // knob and the clock's ring come before it (the owner, 2026-11-27)
@@ -4520,13 +4616,14 @@ export class Game {
         kind = "target";
       else if (this.near(aim.thrower, x, y, touch ? 44 : 26)) kind = "stance";
       else if (
-        (!linear && touch && trackHit(g, x, y)) ||
-        (linear &&
-          inLinearZone(this.L, x, y, {
-            touch,
-            zoneFrom: tune.zoneFrom,
-            narrow: zoneNarrows(this.L, ring, tune.zoneFrom),
-          }))
+        !this.hand4 &&
+        ((!linear && touch && trackHit(g, x, y)) ||
+          (linear &&
+            inLinearZone(this.L, x, y, {
+              touch,
+              zoneFrom: tune.zoneFrom,
+              narrow: zoneNarrows(this.L, ring, tune.zoneFrom),
+            })))
       )
         pull = true;
       else kind = "tap";
@@ -4537,7 +4634,7 @@ export class Game {
       // A press on the controls' own ground (the tray's bar under a tall pitch, the
       // rail beside a wide one) that misses THROW, ARC and TILT/SPIN is no aim: a near
       // miss of THROW never moves the circle (web 3.1.18).
-      if (this.hiddenOn()) {
+      if (this.hand4 || this.hiddenOn()) {
         if (pull) kind = "tap";
         if (kind === "tap" && this.onControlsGround(x, y)) return;
       } else if (pull || (touch && kind === "tap" && y >= this.H * 0.6)) {
@@ -4622,7 +4719,33 @@ export class Game {
     return this.shownAim(this.out?.camera);
   }
 
-  // A ground point's place on the screen (CSS px) under the displayed aim camera.
+  // Compare first contact with the original arc until the shot changes.
+  drawHandContact(aim) {
+    if (!this.comparison) return;
+    if (this.comparison.key !== handLine(aim)?.key) {
+      this.comparison = null;
+      return;
+    }
+    if (this.activeThrowLevel === "hard") return;
+    if (aim.marker.blocker) this.comparison.hint = "blocked";
+    const ctx = this.ctx;
+    // The world already draws the planned arc, including its ground track.
+    const contact = this.screenOf(
+      aim.marker.blocker ?? this.comparison.contact,
+    );
+    if (!contact) return;
+    ctx.save();
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(contact.x, contact.y, 6, 0, 2 * Math.PI);
+    ctx.fillStyle = "#efae28";
+    ctx.fill();
+    ctx.strokeStyle = "#271d15";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // A ground point under the displayed aim camera, in CSS pixels.
   screenOf(pt) {
     const camera = this.aimCameraShown();
     if (!pt || !camera) return null;
@@ -4864,7 +4987,18 @@ export class Game {
     // a let-down's half second: the fumbled swing's next tap starts nothing
     if (!timedRearmed(this.timedLast, performance.now())) return false;
     this.cancelSwipe();
+    const timing = this.out?.dial?.timing;
+    if (this.hand4 && !timing) return false;
     this.timedSwing = beginDescent(t, this.activeThrowLevel);
+    if (this.hand4) {
+      this.timedSwing.descent = timing.descent;
+      this.timedSwing.sweep = timing.sweep;
+      if (this.lesson === "guided") this.timedSwing.guide = timing;
+      this.lastLine = handLine(this.out.aim);
+      this.comparison = null;
+      this.slide = this.standDrag = null;
+      this.hud.tray.setOpen(null);
+    }
     this.timedLast = null;
     this.planOff();
     this.nudge.meterPressed();
@@ -4878,12 +5012,24 @@ export class Game {
   throwButton(t, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
-    if (this.out?.aim?.watching || this.racePausedAt != null) return false;
+    if (
+      this.out?.aim?.watching ||
+      this.racePausedAt != null ||
+      this.pendingHand ||
+      this.frozen ||
+      this.modeHost?.holding
+    )
+      return false;
     const stroke = this.timedSwing;
     if (stroke) {
       // Only the two taps judged against the picture are corrected.
       t -= lag;
       stroke.lag = lag;
+      if (stroke.guide && !atMark(stroke, t)) return true;
+      if (this.hand4 && timedLate(stroke, t)) {
+        this.timedDial({}, t + lag);
+        return true;
+      }
       this.timedSwing = null;
       if (stroke.phase === "descent") this.timedPowerTap(stroke, t);
       else this.timedTap(stroke, t);
@@ -4901,6 +5047,7 @@ export class Game {
   timedPowerTap(stroke, t) {
     const r = powerTap(stroke, t, this.out?.dial);
     if (r.why) {
+      if (this.lesson) this.fumbles++;
       this.timedLast = {
         words: timedWords(r),
         letDown: true,
@@ -4930,7 +5077,16 @@ export class Game {
       bands: this.throwBands ? { ...this.throwBands } : null,
       at: performance.now(),
     };
-    if (r.why) return;
+    if (r.why) {
+      if (this.lesson) this.fumbles++;
+      return;
+    }
+    if (this.hand4) {
+      this.pendingHand = r;
+      this.fumbles = 0;
+      this.nudgeEnd = true;
+      return;
+    }
     const size = this.targetSize();
     const made = size > 1 ? nearerTaps(r, this.out?.dial, size) : r;
     this.touchSamples.push(...timedSamples(made, this.out?.dial));
@@ -4940,6 +5096,7 @@ export class Game {
   // The throw being made here is let go of: a timed swing let go and sweeping, the
   // keys' pull, and a tap's samples not yet fed (the engine hears a cancel).
   cancelSwipe() {
+    this.pendingHand = null;
     this.timedSwing = null;
     if (this.touchSamples.length) this.touchSamples = [{ phase: "cancel" }];
   }
@@ -4952,6 +5109,7 @@ export class Game {
   // screen's width the whole line. With the timed release (src/game/timed.js).
   standWanted() {
     return (
+      !(this.hand4 && this.handLocked()) &&
       this.phase === "aim" &&
       !this.modal &&
       this.mayAct() &&
@@ -5048,6 +5206,11 @@ export class Game {
       return !!this.timedSwing;
     }
     const t1 = e.timeStamp / 1000;
+    if (this.hand4) {
+      const handled = this.throwButton(t1);
+      if (handled) e.preventDefault();
+      return handled;
+    }
     if (this.timedSwing) {
       e.preventDefault();
       const stroke = this.timedSwing;
@@ -5079,6 +5242,7 @@ export class Game {
     // the throw from the keyboard: Space (or Enter) is THROW, then the power tap,
     // then the release tap
     if (keyIs("throw", e) && this.keyThrow(e)) return;
+    if (this.handLocked()) return;
     // a watched raise: a key skips to its end
     if (
       this.phase === "lift" &&

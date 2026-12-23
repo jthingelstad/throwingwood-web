@@ -206,7 +206,7 @@ export function gameInput(ui) {
       game.throwButton(time / 1000, controllerLag() / 1000);
       return;
     }
-    if (game.timedSwing) return;
+    if (game.timedSwing || game.handLocked?.()) return;
     game.aimInput();
     game.nudge.input();
     game.cards?.dropCue();

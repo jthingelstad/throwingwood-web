@@ -145,6 +145,8 @@ import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
 import { allOptions, withOptions } from "./modes/options.js";
 import { moveEveryone, openOther } from "./modes/other.js";
+import { teachHand } from "./game/hand-lesson.jsx";
+import { lessonHref } from "./game/hand.js";
 import { startModeSolo } from "./modes/solo.js";
 import { sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
@@ -258,7 +260,7 @@ const observing = params.get("observe") === "1";
 }
 // The throw drawn as a hand (render/throw-hand.js), a trial: ?throw=hand turns it on for
 // this device, ?throw=bar goes back to the bar.
-{
+if (!params.has("variant")) {
   const asked = params.get("throw");
   if (asked === "hand") prefs.set("throwShow", "hand");
   else if (asked === "bar") prefs.set("throwShow", null);
@@ -385,7 +387,9 @@ const modeGamesUrl = () =>
 // (docs/ENGINES.md). The page plays on the newest.
 // A page opened in a game mode (`?variant=<id>`, docs/MODES.md) plays wholly on the
 // modes' engine, which no Kubb page ever loads or names.
-const variant = pitchCode() && !watching ? params.get("variant") : null;
+const lessonPage = config.mode === "practice" && !!params.get("variant");
+const variant =
+  (pitchCode() || lessonPage) && !watching ? params.get("variant") : null;
 const modeMinor = majorMinor(config.modeEngine?.version);
 // The modes an account is offered here: its own, of those this build plays.
 const modesHere = (account) =>
@@ -415,8 +419,8 @@ engines.onLoad((engine, mm) => {
   // it takes recolours the renderer; anything else keeps the build's colours
   takeServedLook({ engine });
 });
-// every page here plays or names with the newest, so it loads now, before the emotes' art
-if (config.mode !== "embed" && config.mode !== "steam")
+// A mode and its lesson must wait for the account door before fetching Lua.
+if (!variant && config.mode !== "embed" && config.mode !== "steam")
   engines.loadEngine(engines.newest).then(engineTried, engineTried);
 
 // The Tournament's live neighbours (src/game/neighbours.js): their worker, and the
@@ -1481,7 +1485,9 @@ async function boot() {
   if (config.mode === "tv") return bootTvPage();
   const cards = new Cards(ui);
   // a game mode's page: the door first (src/modes/door.js), then its engine
-  const mod = variant ? await modeDoor(cards) : null;
+  const opened = variant ? await modeDoor(cards) : null;
+  const mod = lessonPage ? null : opened;
+  if (opened) engines.loadEngine(engines.newest).then(engineTried, engineTried);
   // the social switches (src/net/social.js), which have almost always answered by the
   // time the engine is in: waited for a moment at most, then read as the device last
   // saw them. Then who is signed in (src/game/profile.js), in the background.
@@ -1502,6 +1508,8 @@ async function boot() {
     ]);
   const sound = new Sound(config.sounds || "/sounds/");
   const game = new Game({
+    hand4: !!opened,
+    standardOnly: mod?.pace === "race",
     engine,
     canvas,
     ui,
@@ -1513,7 +1521,12 @@ async function boot() {
   // closing the tab mid-match asks first (src/game/leave-guard.js)
   guardLeave(() => inPlay(game));
   attachInput(game);
-  const howto = (onDone) => showHowto(ui, game, onDone);
+  const howto = (onDone) => {
+    if (!opened) return showHowto(ui, game, onDone);
+    if (lessonPage) reload();
+    else window.open(lessonHref(variant), "_blank", "noopener");
+    onDone?.();
+  };
   const code = pitchCode();
   const mode =
     config.mode === "practice" || !code
@@ -1569,7 +1582,7 @@ async function boot() {
     },
     // the practice pitch's Scene (the solo card has its own row)
     scene:
-      mode === "practice"
+      mode === "practice" && !lessonPage
         ? (s) => {
             prefs.set("practiceScene", s);
             game.practiceScene(s);
@@ -1588,7 +1601,7 @@ async function boot() {
     release: !config.release?.text
       ? null
       : {
-          text: mod
+          text: opened
             ? releaseText({
                 ...config.release,
                 engine: config.modeEngine?.version,
@@ -1655,8 +1668,21 @@ async function boot() {
         }).start();
   if (testing) window.__kubb.emotes = emotes;
 
+  // Teach once, before setting up a new solo game or making a pitch.
+  // Joining a live pitch and resuming a game must never wait on the guide.
+  const newGame =
+    !observing &&
+    !params.has("resume") &&
+    (mode === "solo" || (mode === "pitch" && params.get("make") === "1"));
+  if (
+    opened &&
+    !params.has("nohowto") &&
+    (lessonPage || (newGame && !prefs.get("handTaught", false)))
+  ) {
+    await teachHand(game, ui);
+  }
   if (mode === "practice") {
-    startPractice(game, cards, asked);
+    startPractice(game, cards, lessonPage ? "day" : asked);
   } else if (mod && mode === "solo") {
     await startModeSolo({
       game,
@@ -1767,6 +1793,7 @@ async function boot() {
   // shared pitch mid-match must not put the guide over its turn
   const welcomed = mode === "pitch" && firstVisit(prefs);
   if (
+    !opened &&
     shouldShowHowto() &&
     firstVisit(prefs) &&
     !params.has("nohowto") &&
@@ -1824,6 +1851,10 @@ function startPractice(game, cards, asked) {
   // are one unit)
   const scene = asked ?? prefs.get("practiceScene", "day");
   game.newPractice(sceneOpt(scene));
+  if (game.hand4) {
+    game.engine.setTarget(2, 8, true);
+    game.enter(game.engine.view());
+  }
   count.screen("/practice");
   count.action("practice_started");
   const sceneCount = sceneAction(currentScene(scene));
@@ -1868,7 +1899,7 @@ function startPractice(game, cards, asked) {
       { "data-test": "reset" },
     ),
   );
-  if (game.throwHand) tray.append(handTrial(game));
+  if (game.throwHand && !game.hand4) tray.append(handTrial(game));
   document.getElementById("ui").append(tray);
   game.setHeader("practice");
   cards.root.dataset.mode = "practice";

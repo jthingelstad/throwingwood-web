@@ -983,7 +983,9 @@ function throw.new(opts)
 		set = opts.set or throw.tune.set,
 		defaultLevel = opts.level,
 		throwLevel = opts.throwLevel, -- the person's throw level (1.3.0): "easy" or "hard", nil standard
-		layout = throw.defaultLayout(),
+		layout = opts.lesson == "field" and {
+			{ id = "b4", kind = "kubb", role = "field", half = "B", x = 1, y = 4.25 },
+		} or throw.defaultLayout(),
 		items = {}, targets = {}, snaps = {},
 		lineY = throw.tune.lineY, forwardY = throw.tune.lineY, advY = nil,
 		projectile = "baton", projectileId = nil,
@@ -1409,6 +1411,14 @@ function throw.aimFrame(s, inp)
 		s.arm, s.pointerDown = arm, arm ~= nil
 		return nil, changed
 	end
+	if inp.hand ~= nil then
+		local samples = tw.web.touch.handSamples(s, inp.hand)
+		if not samples then
+			resetSwing(s)
+			return "letdown", changed, "touch"
+		end
+		return tw.web.touch.frame(s, samples), changed, "touch"
+	end
 	if inp.touch or s.touch then
 		local ev = tw.web.touch.frame(s, inp.touch or {})
 		if sw.phase == "winding" then clearLast(s) end
@@ -1501,6 +1511,7 @@ function throw.dial(s, aiming)
 	elseif aiming and not s.watching then
 		st.phase, st.arm, st.crank, st.back = sw.phase, sw.arm, s.arm or 0, sw.back
 		st.prompt = promptFor(s, sw, sol)
+		st.timing = tw.web.touch.timing(s)
 	elseif aiming then
 		st.phase, st.arm, st.crank, st.back = "idle", 0, 0, 0
 		st.prompt = "WATCH"

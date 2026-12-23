@@ -1442,3 +1442,79 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   background: var(--ink);
   color: var(--paper);
 }
+
+/* The private hand reuses the plate's hit target throughout a swing. */
+.look-hint[data-hand="power"] {
+  background: repeating-linear-gradient(115deg, #fff 0 5px, #e2e0d9 5px 8px);
+}
+.look-hint[data-hand="throw"]::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  width: 8px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  transform: rotate(23deg);
+  background: linear-gradient(#e8a154 48%, var(--ink) 49% 58%, #f6cc91 59%);
+}
+.hand-cue {
+  position: absolute;
+  top: calc(var(--safe-top) + 116px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(78%, 390px);
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 8px 14px;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.hand-lesson[hidden],
+.hand-cue[hidden] {
+  display: none;
+}
+.hand-lesson {
+  position: absolute;
+  top: calc(var(--safe-top) + 85px);
+  left: calc(var(--safe-left) + 12px);
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.hand-lesson button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 22px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+@media (orientation: portrait) {
+  .hand-lesson {
+    top: auto;
+    bottom: calc(var(--safe-bottom) + 16px);
+    flex-direction: column;
+  }
+  .hand-cue {
+    max-width: min(58%, 360px);
+    left: 43%;
+    top: calc(var(--safe-top) + 130px);
+  }
+}
+@media (max-height: 520px) {
+  .hand-cue {
+    top: calc(var(--safe-top) + 82px);
+    font-size: 14px;
+    max-width: 48%;
+  }
+}

@@ -79,14 +79,21 @@ export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
 export const THROW_LOCKED = "Locked until this game ends.";
 const knownThrow = (v) => THROWS.some(([k]) => k === v);
 
+// The provisional modes never change the regular game's default.
+export function loadHand(prefs) {
+  const v = prefs.get("throw4", null);
+  const previous = prefs.get("throw", null);
+  return knownThrow(v) ? v : knownThrow(previous) ? previous : "easy";
+}
+
 export function loadThrow(prefs) {
   const v = prefs.get("throw", null);
   return knownThrow(v) ? v : THROW_DEFAULT;
 }
 
-export function saveThrow(prefs, v) {
+export function saveThrow(prefs, v, hand4 = false) {
   const t = knownThrow(v) ? v : THROW_DEFAULT;
-  prefs.set("throw", t);
+  prefs.set(hand4 ? "throw4" : "throw", t);
   return t;
 }
 

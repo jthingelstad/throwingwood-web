@@ -89,7 +89,7 @@ const descentOf = (stroke) => stroke?.descent ?? descentFor();
 // How far back the descending ring is at time t (degrees), held to maxBack.
 export function descentBack(stroke, t) {
   return Math.min(
-    timedTune.maxBack,
+    stroke.guide?.back ?? timedTune.maxBack,
     descentOf(stroke) * Math.max(0, t - stroke.t0),
   );
 }
@@ -136,14 +136,16 @@ export function startTimed(stroke, t) {
 export function timedArm(stroke, t) {
   if (stroke.phase === "descent") return -descentBack(stroke, t);
   if (stroke.phase !== "swing") return -stroke.back;
-  return -stroke.back + stroke.sweep * Math.max(0, t - stroke.swingAt);
+  const arm = -stroke.back + stroke.sweep * Math.max(0, t - stroke.swingAt);
+  return Math.min(stroke.guide?.stop ?? Infinity, arm);
 }
 
 // Too late: the forward swing past the cap, or the descent at its bottom untapped
 // (the throw is let down; timedLateWhy says which).
 export const timedLate = (stroke, t) =>
-  (stroke.phase === "swing" && timedArm(stroke, t) > timedTune.cap) ||
-  (stroke.phase === "descent" && t - stroke.t0 >= descentTime(stroke));
+  !stroke.guide &&
+  ((stroke.phase === "swing" && timedArm(stroke, t) > timedTune.cap) ||
+    (stroke.phase === "descent" && t - stroke.t0 >= descentTime(stroke)));
 
 export const timedLateWhy = (stroke) =>
   stroke.phase === "descent" ? "deep" : "late";
