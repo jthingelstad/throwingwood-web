@@ -157,6 +157,26 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
 happens: none of its counts, badges, replays, following or open list (a mode's chips and badges are its own).
 
+### Local Baseball participant
+
+The staged browser test in [ENGINES.md](ENGINES.md#play-the-40-client-locally)
+can also play a seat in a local coordinator's match with other clients.
+Run `TW_SHARED_URL=http://127.0.0.1:<port>/web node tools/baseball-peer.mjs`.
+It serves a staged build and polls that URL for a JSON command, retrying on 204. It posts one JSON answer there per command. Use only the stand-in from
+`tools/pitch-dev.mjs` with `stage4: true`, `modes: ["baseball"]` and
+`verifier: true`. A test account's `tw_session` cookie stays on this machine.
+
+- `op` is `host`, `join` or `watch`. Supply `apiUrl`, `pitchUrl`, `cookie` and
+  `locale` (`en`, `sv`, `de`). The host selects `innings` then returns `code`.
+  The others use that code. A watch link with `bare: true` exercises mode discovery.
+- Poll `state` for the local match number, sequence, hash, turn and score.
+  Wait for matching hashes and `mayAct` before requesting `throw`, `choose`
+  (bat first), `raise` (Auto) or `punish` (Place it). A throw uses three timed
+  button presses. Use `miss: true` to release early, including in the final
+  half when batons are unlimited.
+- `reconnect` reloads the same browser tab. A player can `resign` or ask for
+  a `rematch` after the result. `close` leaves the pitch. `stop` exits.
+
 ## Home
 
 For an account that has modes, and nobody else, the home screen shows the picked mode's

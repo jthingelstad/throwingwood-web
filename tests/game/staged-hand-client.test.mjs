@@ -1,5 +1,7 @@
 // The 4.0 client opt-in, a real local account and all of the engines carried
 // by one page. No network calls to the live site or the live pitch server.
+import { setTimeout as delay } from "node:timers/promises";
+import { baseballPeer } from "../../tools/baseball-peer.mjs";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -21,7 +23,11 @@ const browserTest = available ? test : test.skip;
 let local, site, old;
 before(async () => {
   if (!available) return;
-  local = await startPitchServer({ stage4: true, modes: ["baseball"] });
+  local = await startPitchServer({
+    stage4: true,
+    modes: ["baseball"],
+    verifier: true,
+  });
   site = await serve({ stage4: true, api: local.httpUrl, togo: true });
   old = await serve({ api: local.httpUrl });
 });
@@ -465,5 +471,155 @@ browserTest(
     );
     assert.ok(await notice.isVisible());
     assert.deepEqual(errors, []);
+  },
+);
+
+// The same browser participant that can play with the development native builds.
+// Only local API sessions. Each seat, including the observer, has its own context.
+async function participant(t, name, locale) {
+  const signup = await site.browser.newContext();
+  const peer = baseballPeer(site);
+  t.after(peer.close);
+  try {
+    await signIn(await signup.newPage(), name);
+    const { value } = (await signup.cookies()).find(
+      (c) => c.name === "tw_session",
+    );
+    return (op, options) =>
+      peer.command({
+        op,
+        apiUrl: local.apiUrl,
+        pitchUrl: local.url,
+        cookie: "tw_session=" + value,
+        locale,
+        ...options,
+      });
+  } finally {
+    await signup.close();
+  }
+}
+
+browserTest(
+  "Baseball Kubb shares a blind lag, choice, hand, reconnect, result, replay and rematch with a watcher",
+  async (t) => {
+    const host = await participant(t, "Oak", "en");
+    const guest = await participant(t, "Rowan", "sv");
+    const watch = await participant(t, "Willow", "de");
+    await assert.rejects(
+      host("host", { pitchUrl: "ws://example.test:8797" }),
+      /only against servers on this machine/,
+    );
+    await assert.rejects(
+      host("host", { apiUrl: "http://example.test:8797/api" }),
+      /only against servers on this machine/,
+    );
+    await host("host", { innings: 6 });
+    assert.equal((await host("state")).innings, 6);
+    await host("close");
+    const { code, invite } = await host("host", { innings: 9 });
+    assert.equal(invite, "/p/" + code + "?variant=baseball");
+    await guest("join", { code });
+    // The mode hint can go missing from a copied link. A watcher must still enter
+    // this pitch as an observer, never a third player or a Kubb replay.
+    await watch("watch", { code, bare: true });
+    const peers = [host, guest, watch];
+    const synced = async (expected) => {
+      let views;
+      for (let i = 0; i < 200; i++) {
+        views = await Promise.all(peers.map((p) => p("state")));
+        const { hash, seq, n } = views[0];
+        if (
+          hash &&
+          views.every(
+            (v) =>
+              v.hash === hash &&
+              v.seq === seq &&
+              v.n === n &&
+              v.innings === 9 &&
+              v.engine === "4.1.0",
+          ) &&
+          expected(views)
+        ) {
+          const spectator = views[2];
+          assert.ok(spectator.observe && !spectator.side && !spectator.mayAct);
+          return views;
+        }
+        await delay(50);
+      }
+      assert.fail("Peers did not converge: " + JSON.stringify(views));
+    };
+    const lag = (n) =>
+      synced(
+        (v) =>
+          v[0].n === n &&
+          v.every((s) => s.kind === "togo") &&
+          v[0].mayAct &&
+          v[1].mayAct,
+      );
+    const seated = await lag(1);
+    assert.deepEqual(
+      seated.map((s) => s.language),
+      ["en", "sv", "de"],
+    );
+    assert.deepEqual(
+      seated.slice(0, 2).map((s) => s.side),
+      ["A", "B"],
+    );
+    await assert.rejects(watch("throw"), /No player seat/);
+    await host("throw");
+    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
+    // Reload after committing but before the other side throws. The reveal
+    // must survive this reload and must not survive the rematch below.
+    await host("reconnect");
+    await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
+    await guest("throw", { miss: true });
+    const acting = async (kind) => {
+      const v = await synced(
+        (v) => v.every((s) => s.kind === kind) && v.some((s) => s.mayAct),
+      );
+      return peers[v.findIndex((s) => s.mayAct)];
+    };
+    const winnerOfLag = await acting("variant");
+    await winnerOfLag("choose");
+    assert.equal(await acting("throw"), winnerOfLag);
+    await winnerOfLag("throw");
+    await synced((v) => v[0].seq === 6 && v.some((s) => s.mayAct));
+    await guest("reconnect");
+    const batter = await acting("throw");
+    await batter("resign");
+    const ended = await synced((v) => v.every((s) => s.kind === "over"));
+    const winner = batter === host ? "B" : "A";
+    assert.ok(ended.every((s) => s.winner === winner));
+    await local.verified();
+    const kept = await local.api.store.getGame(code, 1);
+    assert.equal(kept.variant, "baseball");
+    assert.equal(kept.checked?.ok, true);
+    const url = local.apiUrl + "/replay?pitch=" + code + "&n=1";
+    const kubb = await (await fetch(url)).json();
+    assert.equal(kubb.replay, null);
+    const { variant, replay } = await (
+      await fetch(url + "&variant=baseball")
+    ).json();
+    assert.equal(variant, "baseball");
+    assert.equal(replay.hash, ended[0].hash);
+    assert.equal(replay.version, "4.1.0");
+    assert.equal(replay.setup.variantOptions.innings, 9);
+    assert.equal(replay.setup.togoBlind, true);
+    assert.deepEqual(
+      replay.log.map((e) => e.a.type),
+      [
+        "togoCommit",
+        "togoCommit",
+        "togoReveal",
+        "togoReveal",
+        "variant",
+        "throw",
+        "resign",
+      ],
+    );
+    assert.ok(replay.log[5].a.swing.back > 0);
+    await guest("rematch");
+    const next = await lag(2);
+    assert.equal(next[0].seq, 0);
   },
 );

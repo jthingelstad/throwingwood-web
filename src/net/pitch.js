@@ -2028,6 +2028,10 @@ export class Pitch {
       this.stale = true;
       return;
     }
+    // A fresh start has no commitments yet. Clear the last match's sealed
+    // batons before newLog sets local.n, or enterMatch sees the same number
+    // and the guest silently plays its previous opening again.
+    this.game.forgetBlind?.();
     this.newLog(n, h, meta, lanes && Object.keys(lanes));
     this.takeFaces(doc.match);
     // READY is for one game: off again as it starts
