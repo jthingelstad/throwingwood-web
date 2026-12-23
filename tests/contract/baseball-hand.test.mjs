@@ -104,19 +104,24 @@ test("the local checker verifies 4.0 and refuses a 4.1 start on 4.0", async () =
   await verifyGame(reference, companion, devCarried());
 });
 
-// Optional local cross-minor proof. Read the release tree once, check its
-// canonical bundle digest before loading Lua, and leave vendor/ untouched.
-const dir = process.env.TW_BASEBALL_41_DIR;
-if (dir)
-  test("the tagged 4.1 engine reproduces Baseball and both minors verify together", async () => {
-    const { text, sha256 } = bundleText(dir);
-    assert.equal(sha256, next.bundleSha256, "expected kubb-engine v4.1.0");
-    const sources = JSON.parse(text);
-    const fresh = await baseballHand({ sources });
-    assert.deepEqual(JSON.parse(JSON.stringify(fresh)), companion);
-    const installed = devCarried();
-    const carried = (mm) =>
-      mm === "4.1" ? { engine: next.engine, sources } : installed(mm);
-    await verifyGame(reference, companion, carried);
-    await verifyGame(companion, reference, carried);
-  });
+// Always check the exact packaged engine. A caller may additionally compare
+// the sibling release tree, but CI and gameplay rely on the pin alone.
+test("the tagged 4.1 package reproduces Baseball and verifies both minors", async () => {
+  const installed = devCarried();
+  const { engine, sources } = installed("4.1");
+  assert.equal(engine, next.engine);
+  assert.equal(
+    createHash("sha256").update(JSON.stringify(sources)).digest("hex"),
+    next.bundleSha256,
+  );
+  const dir = process.env.TW_BASEBALL_41_DIR;
+  if (dir)
+    assert.equal(
+      bundleText(dir).sha256,
+      next.bundleSha256,
+      "expected kubb-engine v4.1.0",
+    );
+  const fresh = await baseballHand({ sources });
+  assert.deepEqual(JSON.parse(JSON.stringify(fresh)), companion);
+  await verifyGame(companion, reference, installed);
+});

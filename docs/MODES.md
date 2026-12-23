@@ -68,7 +68,10 @@ plain card that names no mode, and neither the mode's code nor its engine is loa
 
 ## The engine
 
-A page opened in a mode plays wholly on the modes' engine (4.0), which is its whole engine
+For the local 4.0 client, see [Play the 4.0 client locally](ENGINES.md#play-the-40-client-locally).
+It starts new games on 4.1 and can resume a preview game on 4.0.
+
+In the shipping build, a page opened in a mode plays wholly on the modes' engine (4.0), which is its whole engine
 registry. A Kubb page never loads it, names it or announces it: it is in the page config as
 `modeEngine`, apart from `engines`. It is vendored in `vendor/engine-modes/`, pinned as
 `modes` in `vendor/engine.json`:

@@ -42,7 +42,7 @@ import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
 import { Engine } from "../src/engine/index.js";
-import { bundleFile, carriedEngines, modesEngine } from "./lua-bundle.mjs";
+import { bundleFile, clientEngines, modesEngine } from "./lua-bundle.mjs";
 import { NOT_OPEN } from "../src/modes/index.js";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
@@ -323,10 +323,22 @@ export function staticImports(outputs, entryPoint) {
   return [...found];
 }
 
+// A development build can opt into the next app engine. Neither a query
+// parameter nor the production builder can enable it on the live site.
+export function stagingEngines({ production, stage4, env = process.env }) {
+  if (stage4 && production)
+    throw new Error("KUBB_STAGE_4 is for local builds only");
+  if (stage4 && env.KUBB_MODES_SOURCES)
+    throw new Error("Select the tagged stage or KUBB_MODES_SOURCES, not both");
+  return clientEngines(undefined, { stage4 });
+}
+
 export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
+  stage4 = process.env.KUBB_STAGE_4 === "true",
   quiet = false,
 } = {}) {
+  const carried = stagingEngines({ production, stage4 });
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
 
   // Each carried engine's Lua sources (vendor/engine, vendor/engines/<mm>), one
@@ -334,7 +346,6 @@ export async function buildSite({
   execFileSync(process.execPath, ["tools/lua-bundle.mjs"], {
     stdio: quiet ? "ignore" : "inherit",
   });
-  const carried = carriedEngines();
 
   await fs.rm("dist", { recursive: true, force: true });
   await fs.cp("public", "dist", { recursive: true });
@@ -417,13 +428,25 @@ export async function buildSite({
 
   const commit = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || null;
   const engine = carried[0].version;
-  const engines = await configEngines(carried, hashedAsset, liveEngines());
-  const modeEngine = await modeEngineConfig(hashedAsset, {
+  const newest = carried[0].mm;
+  const live = liveEngines();
+  if (stage4) live.unshift(carried[1].mm); // the shipping default stays available to mixed pitches
+  const engines = await configEngines(carried, hashedAsset, live);
+  const preview = await modeEngineConfig(hashedAsset, {
     production,
     env: process.env,
     vendored: modesEngine(),
   });
-  const newest = carried[0].mm;
+  // The stage uses the same 4.1 bytes for fresh modes, Kubb and Practice.
+  // Keep the 4.0 mode entry available for existing preview games only.
+  const modeEngine = stage4
+    ? await modeEngineConfig(async () => engines[newest].luaUrl, {
+        production,
+        env: process.env,
+        vendored: carried[0],
+        file: bundleFile("build", newest),
+      })
+    : preview;
   const release = releaseOf(pkg.version, commit, carried);
   // /engine/'s pieces in 3D (tools/pieces.mjs, public/js/pieces.js): the newest carried
   // engine's models of each set, a hashed file the page names
@@ -446,8 +469,8 @@ export async function buildSite({
     badgesUrl: assets.badges,
     engine,
     engines,
-    // the game modes' engine, apart from the ones Kubb plays on, or null
     modeEngine,
+    ...(stage4 ? { stage4: true, modePreview: preview } : {}),
     release,
     sounds: "/sounds/",
     // the game's own host where it is live (play.throwingwood.com, the deploy build

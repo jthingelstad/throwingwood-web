@@ -697,6 +697,21 @@ export class Game {
       this.engineWide = false;
     }
     this.cancelSwipe();
+    // A staged client can resume a 3.x match or join a 3.x pitch. Select
+    // the input path with the match, including when returning from replay.
+    if (typeof engine?.version === "string") {
+      const hand4 = engine.version.startsWith("4.");
+      if (this.hand4 !== hand4) {
+        this.hand4 = hand4;
+        this.throwHand = hand4 || prefs.get("throwShow", null) === "hand";
+        this.throwLevel = this.standardOnly
+          ? THROW_DEFAULT
+          : hand4
+            ? loadHand(prefs)
+            : loadThrow(prefs);
+        this.timedLast = this.comparison = null;
+      }
+    }
     this.engine = engine;
     engine?.setImpacts?.(true);
     this.wide = null;
@@ -3359,7 +3374,7 @@ export class Game {
       Math.min(1, (this.handSize ?? 0) + (active ? step : -step)),
     );
     const f = this.handSize * this.handSize * (3 - 2 * this.handSize);
-    const box = handBox(this.L);
+    const box = handBox(this.L, !!this.lesson);
     // smaller about the shoulder's foot, so it rests low, clear of the kubbs
     const k = t.rest + (1 - t.rest) * f;
     const shown = {

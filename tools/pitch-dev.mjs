@@ -139,6 +139,7 @@ export async function startPitchServer({
   origins = DEV_ORIGINS,
   shareChecker = false,
   verifier = false,
+  stage4 = process.env.KUBB_STAGE_4 === "true",
   reelEngines = [],
   sheetRenderer = false,
   accounts = true,
@@ -166,23 +167,26 @@ export async function startPitchServer({
   let checkShare = null;
   if (shareChecker === true) {
     const { devShareChecker, devReelEngines } = await import("./reels-dev.mjs");
-    checkShare = devShareChecker({ log });
+    checkShare = devShareChecker({ log, stage4 });
     // the engines the check plays, as REEL_ENGINES on AWS: without them the api
     // answers every share `unavailable` (QA play-through 2026-12-02, npm run dev)
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof shareChecker === "function") checkShare = shareChecker;
   let verifyMatch = null;
   if (verifier === true) {
     const { devVerifier, devReelEngines } = await import("./reels-dev.mjs");
-    verifyMatch = devVerifier({ log });
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    verifyMatch = devVerifier({ log, stage4 });
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof verifier === "function") verifyMatch = verifier;
   let renderSheet = null;
   if (sheetRenderer === true) {
     const { devSheetRenderer, devReelEngines } =
       await import("./reels-dev.mjs");
-    renderSheet = devSheetRenderer({ log });
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    renderSheet = devSheetRenderer({ log, stage4 });
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof sheetRenderer === "function") renderSheet = sheetRenderer;
   // Lambda's asynchronous invoke: after the push is answered, one at a time, tried
   // twice more when it throws
@@ -276,7 +280,7 @@ export async function startPitchServer({
     const { devBadgesRunner } = await import("./reels-dev.mjs");
     badgeOptions = {
       store: accountStore,
-      runBadges: devBadgesRunner({ log }),
+      runBadges: devBadgesRunner({ log, stage4 }),
       ...(gifts
         ? { gifts: typeof gifts === "function" ? gifts : () => gifts }
         : {}),

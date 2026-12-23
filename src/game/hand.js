@@ -8,7 +8,9 @@ export const say = (key) =>
   Object.hasOwn(HAND_EN, key) ? localize("timedHand." + key) : undefined;
 
 export function lessonHref(id) {
-  return "/practice/?variant=" + encodeURIComponent(id);
+  return id
+    ? "/practice/?variant=" + encodeURIComponent(id)
+    : "/practice/?lesson=hand";
 }
 
 // Preserve the attempted line only as long as it describes this same shot.

@@ -4,10 +4,40 @@ A match belongs to the engine it was started on: its `match.engine` major.minor,
 whole life (the engine's `docs/VERSIONING.md`). A new minor can change how a throw goes,
 so a match from an older minor only plays as it was played on that minor's engine.
 
-The game modes (docs/MODES.md) are apart from all of this: they play on an engine of their
+In the shipping build, game modes (docs/MODES.md) are apart from all of this: they play on an engine of their
 own, 4.0, vendored and pinned by itself (`vendor/engine-modes/`), which only a page opened in
 a mode loads. It is none of the engines below, no Kubb game or pitch is ever played on it,
 and adding, retiring or dropping one of Kubb's engines does not touch it.
+
+## Play the 4.0 client locally
+
+Use the pinned 4.1.0 engine in a development build.
+
+    KUBB_STAGE_4=true KUBB_NODE_PITCH=1 KUBB_DEV_MODES=baseball npm run dev
+
+Open `http://127.0.0.1:4322/` in a test browser profile. The server keeps accounts
+and mail in memory. Use only this local server and a made-up address for the steps below.
+
+- Open `/practice/` or `/p/k7m2qx4pz9ab?solo=1&play=1`. The first throw
+  starts the guide. Follow the tip to white, then gold. Throw again at the
+  same field kubb. Reopen the guide with `/practice/?lesson=hand`.
+- For Baseball, sign in locally from `/?social=accounts` using the code printed
+  by the local server. Open `/p/k7m2qx4pz9ab?solo=1&play=1&variant=baseball&social=accounts`.
+  Start the game. Win the lag and bat last to watch the bot throw. Reload and
+  choose Resume. A saved preview game resumes on 4.0.18.
+- Run `npm run check -- --files tests/game/staged-hand-client.test.mjs` for the
+  local browser check with German and Swedish controls. The replay tests are
+  `tests/contract/baseball-hand.test.mjs` and `tests/reel/verify.test.mjs`.
+
+The build refuses `KUBB_STAGE_4=true` together with production or a custom
+`KUBB_MODES_SOURCES`. Leave it unset to run the shipping registry. The separate
+`staged` pin in `vendor/engine.json` comes from
+`npm run vendor:sync -- --staged --tag v4.1.0 --repo ../kubb-engine`.
+The staged Kubb registry plays 4.1, 3.3 and 3.2. Staged modes use 4.1 and
+carry the 4.0 preview. A game always uses the control of its engine.
+The local checker package contains all four bundles. The production Kubb
+allow-list remains 3.3 and 3.2. Promotion and the site stack update are separate
+release steps.
 
 ## Engines 3.2 and 3.3 together (since 2026-12-20)
 

@@ -19,7 +19,7 @@ export function compareVersions(a, b) {
 // The card for a match this browser may not play (docs/MULTIPLAYER.md "Engines"): `mine`,
 // this browser's newest; `theirs`, the match's engine, null when it names none (an older
 // build). `why` "load": the match's engine is carried but did not load here.
-export function versionNotice(mine, theirs, why = null) {
+export function versionNotice(mine, theirs, why = null, watch = true) {
   if (why === "load")
     return {
       title: phrase("Could not load the match"),
@@ -47,7 +47,7 @@ export function versionNotice(mine, theirs, why = null) {
       }
     : {
         title: phrase("An older version"),
-        text: UPDATE_WORDS.olderMatch,
+        text: UPDATE_WORDS.olderMatchOn("page", watch),
         reload: false,
       };
 }

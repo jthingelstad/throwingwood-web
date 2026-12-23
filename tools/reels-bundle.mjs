@@ -8,7 +8,7 @@
 // The package: backend/reels/handler.mjs bundled by esbuild to one ESM file, index.mjs
 // (the AWS SDK left out: the runtime has it), and beside it package.json (type: module),
 // one Lua bundle per engine the site carries with its version (engines/<major.minor>.json,
-// { engine, sources }: tools/lua-bundle.mjs carriedEngines, newest first;
+// { engine, sources }: tools/lua-bundle.mjs packagedEngines, including preview and stage;
 // docs/ENGINES.md) and wasmoon (its JavaScript and glue.wasm: it finds the wasm beside
 // itself). No fonts, sounds, canvas or ffmpeg: nothing here draws. Named by a hash of its
 // contents like the pages package: reels/<sha256>.zip in the code bucket. tools/infra.mjs
