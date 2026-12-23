@@ -19,8 +19,8 @@ server lines and a screenshot in `<out>/<game>-<where>-<seed>/`. The same comman
 start the same game with the same trouble; the page's own timing still varies, so replay the
 saved actions in the engine to settle a game bug.
 
-`(known ...)` after FAIL is a fault already written up (`knownFault` in `game.mjs`); take a name
-out when its fix is in. `told to update` is two builds that refuse each other, as they should.
+A name after FAIL, such as `(told to update)`, is something already looked at (`knownFault` in
+`game.mjs`): that one is two builds that refuse each other in the lobby, as they should.
 
 To compare two builds, play the same games on each:
 
