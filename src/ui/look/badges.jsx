@@ -11,9 +11,11 @@
 //
 // An account that has a game mode has the modes' badges under Kubb's, a grid a mode and one
 // across them (`setModes`, the api's answer). The title's count and the Next card stay
-// Kubb's: those badges are apart from its own (backend/api/API.md "Mode badges").
+// Kubb's: those badges are apart from its own (backend/api/API.md "Mode badges"). Opened with
+// a mode picked on the home (`first`, its id), that mode's groups come first and Kubb's
+// badges after them under a heading of their own.
 //
-//   openBadgesTab(host, { list, mine, onClose })
+//   openBadgesTab(host, { list, mine, first, onClose })
 //     -> { el, close(why), update(mine), setModes(answer) }
 import { useState } from "preact/hooks";
 import {
@@ -37,6 +39,7 @@ export const BADGES_TAB_TEXT = {
   next: (name, level) => (level ? `Next: ${name} · ${level}` : `Next: ${name}`),
   notYet: BADGE_TEXT.notYet,
   allThree: BADGE_TEXT.allThree,
+  kubb: "Kubb",
   none: BADGE_TEXT.none,
 };
 const T = BADGES_TAB_TEXT;
@@ -139,12 +142,21 @@ function ModeGroup({ group, open }) {
   );
 }
 
-export function Badges({ list, mine, modes = null, start = null }) {
+export function Badges({
+  list,
+  mine,
+  modes = null,
+  start = null,
+  first = null,
+}) {
   const model = badgesModel(list, mine);
   const had = model.badges.filter((b) => b.level > 0).length;
   const next = nextUp(model)[0] ?? null;
   const [open, setOpen] = useState(start);
   const groups = modeBadgeGroups(modes);
+  const picked = first ? groups.filter((g) => g.variant === first) : [];
+  const rest = groups.filter((g) => !picked.includes(g));
+  const count = T.count(had, model.badges.length);
   const shown = open
     ? [model, ...groups].flatMap((g) => g.badges).find((b) => b.id === open)
     : null;
@@ -154,9 +166,12 @@ export function Badges({ list, mine, modes = null, start = null }) {
       test="badges-sheet"
       cls="lk-badges"
       action={
-        <span class="lk-pop lk-badges-count" data-test="badges-summary">
-          {T.count(had, model.badges.length)}
-        </span>
+        // (Kubb's count, so it goes with Kubb's badges)
+        picked.length ? null : (
+          <span class="lk-pop lk-badges-count" data-test="badges-summary">
+            {count}
+          </span>
+        )
       }
       over={
         shown ? (
@@ -170,10 +185,21 @@ export function Badges({ list, mine, modes = null, start = null }) {
         ) : null
       }
     >
+      {picked.map((g) => (
+        <ModeGroup key={g.id} group={g} open={setOpen} />
+      ))}
+      {picked.length ? (
+        <div class="lk-sec-head lk-badge-kubb" data-test="badges-kubb">
+          <h2 class="lk-h2">{T.kubb}</h2>
+          <span class="lk-muted" data-test="badges-summary">
+            {count}
+          </span>
+        </div>
+      ) : null}
       {next ? <NextCard b={next} /> : null}
       {had ? null : <p class="lk-muted">{T.none}</p>}
       <Grid badges={badgesOrder(model)} open={setOpen} />
-      {groups.map((g) => (
+      {rest.map((g) => (
         <ModeGroup key={g.id} group={g} open={setOpen} />
       ))}
     </TabPage>
@@ -182,10 +208,11 @@ export function Badges({ list, mine, modes = null, start = null }) {
 
 export function openBadgesTab(
   host,
-  { list, mine, start = null, onClose = null },
+  { list, mine, start = null, first = null, modes = null, onClose = null },
 ) {
   let closed = false;
-  const props = { list, mine, start, modes: null };
+  if (modes) registerBadgeIcons(modes);
+  const props = { list, mine, start, first, modes };
   const screen = mountScreen(host, <Badges {...props} />);
   const redraw = (more) => {
     if (!closed) screen.render(<Badges {...Object.assign(props, more)} />);

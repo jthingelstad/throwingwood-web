@@ -885,16 +885,34 @@ async function bootHome() {
         const list = badgeList(defs);
         const mine = latest ?? kept;
         if (!mine || !list) return null;
-        const opened = openBadgesTab(host, { list, mine, onClose });
+        // the game modes' badges, for who has a mode: they come in under Kubb's, or, with a
+        // mode picked on the home, its own first. Those are waited for a moment, so the page
+        // does not open on Kubb's and then move
+        const has = modesHere(account);
+        const first = has.includes(pickedMode()) ? pickedMode() : null;
+        const asked = has.length
+          ? findingApi({ base: apiUrl() })
+              .modeBadges()
+              .catch((err) => {
+                console.warn("The modes' badges did not load:", err);
+                return null;
+              })
+          : null;
+        const modes = first
+          ? await Promise.race([
+              asked,
+              new Promise((done) => setTimeout(done, 1500, null)),
+            ])
+          : null;
+        const opened = openBadgesTab(host, {
+          list,
+          mine: latest ?? mine,
+          first,
+          modes,
+          onClose,
+        });
         tab = opened;
-        // the game modes' badges, for who has a mode: they come in under Kubb's
-        if (modesHere(account).length)
-          findingApi({ base: apiUrl() })
-            .modeBadges()
-            .then(opened.setModes)
-            .catch((err) =>
-              console.warn("The modes' badges did not load:", err),
-            );
+        if (!modes) asked?.then((answer) => answer && opened.setModes(answer));
         return opened;
       },
       // shop: open on the whole shop; emote: an emote to open on its card (both from
