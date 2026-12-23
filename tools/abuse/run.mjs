@@ -80,6 +80,16 @@ const again = arg("from")
           .filter(Boolean)
           .map((l) => JSON.parse(l))
           .map((x) => x.spec ?? x)
+          // (without what the first run marked on it: begun, met)
+          .map((x) => ({
+            ...x,
+            trouble: x.trouble.map(({ who, kind, at, after }) => ({
+              who,
+              kind,
+              at,
+              after,
+            })),
+          }))
           .map((x) => [
             JSON.stringify([x.game, x.shared, x.seed, x.trouble]),
             x,
