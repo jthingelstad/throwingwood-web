@@ -105,6 +105,50 @@ test("the next page has what the last could not send, where nobody has acted sin
   back.close();
 });
 
+test("the pitch has the first of three already: the next page has the other two", async () => {
+  const storage = memory();
+  const code = makePitchCode();
+  const a = await page(code, storage);
+  await starts(a);
+  await cut(a);
+  for (const seq of [1, 2, 3]) a.act(act(seq));
+  // the line is back, and the page is gone before it hears that the first was taken
+  a.onOk = () => {};
+  delete a.dial;
+  a.dial();
+  await until(() => server.pitch(code).match.seq === 1);
+  a.close();
+  assert.equal(kept(storage).length, 3);
+  const back = await page(code, storage);
+  assert.deepEqual(
+    back.leftFor(1).map(({ seq, h }) => [seq, h]),
+    [
+      [2, "h2"],
+      [3, "h3"],
+    ],
+  );
+  back.close();
+});
+
+test("where another's action stands in the place of one kept, none after it is taken", async () => {
+  const storage = memory();
+  const code = makePitchCode();
+  const a = await page(code, storage);
+  const b = await page(code, memory(), "bruno");
+  await starts(a);
+  await until(() => b.match?.n === 1);
+  await cut(a);
+  for (const seq of [1, 2, 3]) a.act(act(seq));
+  a.close();
+  b.act(act(1, "theirs"));
+  await until(() => server.pitch(code).match.seq === 1);
+  const back = await page(code, storage);
+  assert.deepEqual(back.leftFor(1), []);
+  assert.deepEqual(kept(storage), []);
+  back.close();
+  b.close();
+});
+
 test("one the match has gone on from is dropped: another's action, the next match", async () => {
   const storage = memory();
   const code = makePitchCode();
