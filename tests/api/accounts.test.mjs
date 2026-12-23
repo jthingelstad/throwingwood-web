@@ -614,11 +614,25 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(clear.status, 200);
     assert.equal(clear.json.account.deviceLanguage, "de");
     assert.equal(clear.json.account.language, undefined);
+    const automatic = await s.call("GET", "/account/export", {
+      cookie: b.cookie,
+    });
+    assert.equal(Object.hasOwn(automatic.json.account, "language"), false);
+    assert.equal(automatic.json.account.deviceLanguage, "de");
+
+    // Delete with both values present, then check the other session as well.
+    const restored = await put({ language: "sv" });
+    assert.equal(restored.json.account.language, "sv");
+    assert.equal(restored.json.account.deviceLanguage, "de");
     assert.equal(
       (await s.call("DELETE", "/account", { cookie: a.cookie })).status,
       204,
     );
     assert.equal(await s.store.get(`acct#${account}`, "language"), null);
+    assert.equal(
+      (await s.call("GET", "/account/export", { cookie: b.cookie })).status,
+      401,
+    );
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {

@@ -17,10 +17,11 @@ import {
   SITE_TITLE,
 } from "./site.mjs";
 import { RULES } from "./pages.mjs";
+import { throwSequence } from "./markdown.mjs";
 
 // gameOrigin: where the game's pages are served (play.throwingwood.com in the deploy
 // build once it is live, else this site).
-export function llmsTxt({ gameOrigin = ORIGIN } = {}) {
+export function llmsTxt({ gameOrigin = ORIGIN, stage4 = false } = {}) {
   const play = gameOrigin === ORIGIN ? `${ORIGIN}/#play` : `${gameOrigin}/`;
   const store = APP_STORE_URL
     ? `free on the [App Store](${APP_STORE_URL})`
@@ -39,7 +40,7 @@ ${
 - [Play in your browser](${play}): a full match against a bot at Beginner, Club or Pro, in nine scenes; a pitch with friends on a link, up to six a side, where a bot can fill an empty side; the practice pitch, where nothing counts; or the computer playing itself.
 - [The practice pitch](${gameOrigin}/practice/): throw batons, no match around it.
 - A pitch is shared by its link, at ${gameOrigin}/p/<code>. Those pages are one group's game and are not indexed.
-- The throw in the browser: tap THROW, tap in the stripes for POWER and tap on the solid mark for RELEASE. On a keyboard press Space for each step.
+- The throw in the browser: tap ${throwSequence(stage4)} On a keyboard press Space for each step.
 
 `
     : ""

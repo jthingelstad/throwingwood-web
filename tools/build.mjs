@@ -592,7 +592,7 @@ export async function buildSite({
   await fs.writeFile(path.join("dist", SECURITY_TXT_PATH), securityTxt(ORIGIN));
   await fs.writeFile(
     "dist/llms.txt",
-    llmsTxt({ gameOrigin: config.gameBase || ORIGIN }),
+    llmsTxt({ gameOrigin: config.gameBase || ORIGIN, stage4 }),
   );
   await fs.writeFile(
     "dist/revision.json",
