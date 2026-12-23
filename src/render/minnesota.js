@@ -425,6 +425,7 @@ export function makeMinnesota({ reduced = false } = {}) {
     },
     paint: PAINTS.snow.paint,
     clearing: null,
+    throwEdge: true, // white marks on snow: each on a dark edge (throw-hud.js)
     cone: MINNESOTA.cone,
     sky: drawSky,
     scenery: (ctx, cam, kx, B, G, scene) =>
