@@ -40,6 +40,9 @@
 }
 
 /* the clock and the two races under it */
+#ui[data-variant="speed"] {
+  --sp-clock-size: clamp(50px, 15vw, 78px);
+}
 .sp-top {
   position: absolute;
   top: calc(6px + env(safe-area-inset-top, 0px));
@@ -51,7 +54,7 @@
   gap: 2px;
 }
 .sp-time {
-  font-size: clamp(50px, 15vw, 78px);
+  font-size: var(--sp-clock-size);
   font-variant-numeric: tabular-nums;
   -webkit-text-stroke-width: 8px;
   min-width: 3.4ch;
@@ -738,6 +741,39 @@
   }
 }
 
+/* King Race has its own header. Leave room under the clock and both lanes
+   for the spectator's view switch and the watching faces. Keep MENU at
+   the edge of a tall screen and beside the minimap on a wide one. */
+@media (max-aspect-ratio: 20/21) {
+  #ui[data-variant="speed"]:has(.sp-top) .hud-rail {
+    justify-content: end;
+    grid-template-rows: minmax(calc(var(--sp-clock-size) + 64px), auto);
+  }
+  #ui[data-variant="speed"]:has(.sp-top) .rail-menu {
+    align-self: start;
+  }
+  #ui[data-variant="speed"]:has(.sp-top):has(> .view-tray:not([hidden]))
+    > .emote-bar {
+    top: calc(var(--below-rail) + 8px);
+    left: auto;
+    right: calc(var(--safe-right) + 12px);
+  }
+}
+@media (min-aspect-ratio: 20/21) and (min-height: 501px) {
+  #ui[data-variant="speed"]:has(.sp-top) .hud-rail {
+    grid-template-columns: 0 auto;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui[data-variant="speed"]:has(.sp-top) > .view-tray {
+    top: calc(var(--safe-top) + 78px);
+  }
+  #ui[data-variant="speed"]:has(.sp-top):has(> .view-tray:not([hidden]))
+    > .net {
+    top: calc(var(--safe-top) + 134px);
+  }
+}
+
 /* the throw's verdict (Kubb's, src/game/hud.js) stands under the race, never on the clock */
 #ui[data-variant="speed"] .center,
 #ui[data-variant="speed"].center-placed .center {
@@ -766,6 +802,12 @@
   #ui[data-variant="speed"].center-placed .center {
     top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 80px));
   }
+}
+
+/* A late call about an open king or the starting lights must clear when
+   a result is already on screen. */
+.mode-layer:has(.sp-end:not(:empty)) :is(.sp-lights, .sp-calls) {
+  visibility: hidden;
 }
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
