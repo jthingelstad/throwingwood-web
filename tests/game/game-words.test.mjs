@@ -126,7 +126,7 @@ test("only UI labels change. Names and engine seats stay literal", () => {
 // A changed template remains valid English, so ordinary browser tests cannot
 // catch a translation silently falling back after a copy edit. Compare the
 // source segments (including nested expressions) with both catalogs.
-test("each tagged game sentence has Swedish and German with valid substitutions", () => {
+test("each tagged game sentence has Swedish, German and Spanish with valid substitutions", () => {
   const used = new Set();
   const visit = (node) => {
     if (!node?.type) return;
@@ -154,7 +154,7 @@ test("each tagged game sentence has Swedish and German with valid substitutions"
   }
   for (const text of used) {
     const words = sentences[text] ?? shared[text];
-    for (const language of ["sv", "de"]) {
+    for (const language of ["sv", "de", "es"]) {
       assert.ok(words?.[language]?.trim(), text);
       for (const slot of words[language].match(/\{\d+\}/g) ?? [])
         assert.ok(text.includes(slot), text + " has no " + slot);
@@ -163,7 +163,7 @@ test("each tagged game sentence has Swedish and German with valid substitutions"
   for (const text of Object.keys(sentences))
     assert.ok(used.has(text), "unused: " + text);
   for (const [key, words] of Object.entries(extra)) {
-    assert.ok(words.de?.trim() && words.sv?.trim(), key);
+    assert.ok(words.de?.trim() && words.sv?.trim() && words.es?.trim(), key);
   }
 });
 

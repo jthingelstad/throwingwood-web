@@ -50,7 +50,9 @@ test("Automatic uses the first supported device language and falls back to Engli
     "sv",
   );
   assert.equal(preferredLanguage(["en-NZ", "sv"]), "en");
-  assert.equal(preferredLanguage(["ar", "es"]), "en");
+  assert.equal(preferredLanguage(["ar", "es-MX", "en"]), "es");
+  assert.equal(preferredLanguage(["es-ES", "sv"]), "es");
+  assert.equal(preferredLanguage(["ar", "fr"]), "en");
   assert.equal(preferredLanguage([]), "en");
 });
 

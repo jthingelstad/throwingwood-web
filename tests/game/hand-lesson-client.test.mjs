@@ -440,6 +440,10 @@ browserTest(
     );
     assert.match(await row.textContent(), /SpracheAutomatisch/);
     assert.equal(await title.textContent(), "Einstellungen");
+    await pick("es");
+    assert.equal(await title.textContent(), "Ajustes");
+    assert.equal(await page.getAttribute("html", "lang"), "es");
+    assert.match(await row.textContent(), /IdiomaEspañol/);
     await pick("sv");
     assert.equal(await title.textContent(), "Inställningar");
     assert.equal(await page.getAttribute("html", "lang"), "sv");

@@ -142,7 +142,7 @@ then language, then English. Cues in the Baseball fixture are message IDs.
 `platforms.json` has rendered `messageCases` including regional lookup and
 English fallback. The `phrases` table adds the shared screen copy from
 `src/game/phrases.json`. Each key is an exact English label, sentence or
-template, including case and spacing. Each value has `sv` and `de` forms.
+template, including case and spacing. Each value has `sv`, `de` and `es` forms.
 Select the translation before inserting values. Substitute numbered arguments
 such as `{0}` once, in the order of the translated template. Treat values as
 literal data. Never look up a player name, a user-created pitch name or an

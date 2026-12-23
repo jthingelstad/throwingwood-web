@@ -62,7 +62,7 @@ export function ordinal(n) {
   const t = n % 100;
   const s =
     t >= 11 && t <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
-  return placeNumber(n, `${n}${s}`);
+  return placeNumber(n, `${n}${s}`, "badge");
 }
 
 // The change a card leads with: the highest level reached, the first of those.

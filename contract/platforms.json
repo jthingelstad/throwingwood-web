@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "612aa67a453231492a5cec8be9121fb0d63c06e14ac64a5c5da33b8437d621a8",
+  "words": "64d625944fd53e846c9dddad3d092ab9bfaaac13841bd9ab9faf7ccaf833dd26",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -19,7 +19,7 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "28514b3c04cdd5d429c903c128049f6dbf015c449a61546c4b0c47e0917a5a65",
+    "backend/api/API.md": "1c67a2367af527fc88f57d06416386dceb21043e50f7f67317c5fd20fa77a3cf",
     "backend/pitch-server/PROTOCOL.md": "8b24e7e860c008670cfb9f07d19bd35d6918ca3cc8b3d7807b7c7c99fc060fe8",
     "contract/api-exchanges.json": "16fc9d7534cd1f62015b44b377da0ce0ccb8a61a474284ba0bfab69d288f60fd",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
@@ -556,6 +556,28 @@
       "locale": "sv-SE",
       "args": {},
       "text": "Tryck på KASTA. Följ spetsen."
+    },
+    {
+      "id": "timedHand.release",
+      "locale": "es-MX",
+      "args": {},
+      "text": "SOLTAR"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "es",
+      "args": {
+        "count": 1
+      },
+      "text": "1 carrera"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "es-ES",
+      "args": {
+        "count": 3
+      },
+      "text": "3 carreras"
     },
     {
       "id": "timedHand.release",

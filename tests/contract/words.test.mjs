@@ -64,6 +64,7 @@ test("localized messages retain their English labels and named values in each fo
     messages,
   )) {
     assert.ok(context, id);
+    assert.ok(locales.es?.other, id);
     for (const forms of Object.values(locales)) {
       assert.ok(forms.other, id);
       for (const text of Object.values(forms)) {
@@ -76,6 +77,9 @@ test("localized messages retain their English labels and named values in each fo
     }
   }
   assert.equal(message("baseball.runs", { count: 1 }), "1 run");
+  assert.equal(message("baseball.runs", { count: 1 }, "es-AR"), "1 carrera");
+  assert.equal(message("baseball.runs", { count: 2 }, "es"), "2 carreras");
+  assert.equal(message("timedHand.power", {}, "es-US"), "POTENCIA");
   assert.equal(message("baseball.runs", { count: 0 }), "0 runs");
   assert.equal(message("baseball.runs", { count: 3 }, "de-AT"), "3 Runs");
   assert.equal(
@@ -92,7 +96,7 @@ test("screen phrases keep every substitution and agree with existing prompts", (
     Array.from(text.matchAll(/\{(\w+)\}/gu), ([_, name]) => name).sort();
   for (const [english, translations] of Object.entries(phrases)) {
     assert.ok(english.trim());
-    for (const lang of ["sv", "de"]) {
+    for (const lang of ["sv", "de", "es"]) {
       const translated = translations[lang];
       assert.ok(translated?.trim(), lang + " " + english);
       assert.deepEqual(
@@ -111,7 +115,7 @@ test("screen phrases keep every substitution and agree with existing prompts", (
   for (const { locales } of Object.values(messages)) {
     const entry = phrases[locales.en.other];
     if (entry)
-      for (const lang of ["sv", "de"])
+      for (const lang of ["sv", "de", "es"])
         assert.equal(entry[lang], locales[lang].other, locales.en.other);
   }
 });
@@ -136,6 +140,8 @@ test("local badge and emote catalogs include translated labels and descriptions"
 
 test("throw feedback distinguishes a good throw from enabling a switch", () => {
   const { phrases } = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  assert.equal(phrases["POWER ON"].es, "POTENCIA CORRECTA");
+  assert.equal(phrases["ARC ON"].es, "ARCO JUSTO");
   for (const [language, verdict] of [
     ["sv", "RÄTT"],
     ["de", "PASST"],

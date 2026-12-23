@@ -216,6 +216,7 @@ const LEVELS = {
   en: { beginner: "Beginner", club: "Club", pro: "Pro" },
   sv: { beginner: "Nybörjare", club: "Klubb", pro: "Proffs" },
   de: { beginner: "Anfänger", club: "Verein", pro: "Profi" },
+  es: { beginner: "Principiante", club: "Club", pro: "Pro" },
 };
 
 // What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
@@ -232,7 +233,9 @@ export function pushText({
   language = "en",
 }) {
   const levels =
-    language === "de" || language === "sv" ? LEVELS[language] : LEVELS.en;
+    typeof language === "string" && Object.hasOwn(LEVELS, language)
+      ? LEVELS[language]
+      : LEVELS.en;
   const lv = Object.hasOwn(levels, level) ? ` (${levels[level]})` : "";
   if (language === "sv") {
     const where = name || "en plan du följer";
@@ -248,6 +251,13 @@ export function pushText({
       return `${who} ist jetzt auf ${where}${lv}. ${count} da. Tippe zum Mitspielen.`;
     return `${who ? who + " ist" : count} auf ${where}${lv}. Tippe zum Mitspielen.`;
   }
+  if (language === "es") {
+    const where = name || "un campo que sigues";
+    const count = people === 1 ? "1 jugador" : `${people} jugadores`;
+    if (who && people > 1)
+      return `${who} llegó a ${where}${lv}. Hay ${count}. Toca para unirte.`;
+    return `${who ? who + " está" : "Hay " + count} en ${where}${lv}. Toca para unirte.`;
+  }
   const where = name ? name : "a pitch you follow";
   const count = `${people} ${people === 1 ? "player" : "players"}`;
   if (who && people > 1)
@@ -262,6 +272,8 @@ export function turnText(name = null, language = "en") {
     return `Det är din tur${name ? ` på ${name}` : ""}. Tryck för att spela.`;
   if (language === "de")
     return `Du bist${name ? ` auf ${name}` : ""} dran. Tippe zum Spielen.`;
+  if (language === "es")
+    return `Te toca jugar${name ? ` en ${name}` : ""}. Toca para continuar.`;
   return `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
 }
 

@@ -31,6 +31,7 @@ export const ordinal = (n) =>
   placeNumber(
     n,
     `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`,
+    "inning",
   );
 
 // The side at bat: away in the top, home in the bottom, and in a throw-off away until it

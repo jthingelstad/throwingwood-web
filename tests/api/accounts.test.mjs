@@ -555,6 +555,7 @@ for (const kind of ["memory", "dynamo"]) {
     for (const change of [
       {},
       { language: "sv-SE" },
+      { deviceLanguage: "es-MX" },
       { language: "fr" },
       { language: 1 },
       { language: "automatic" },
@@ -633,6 +634,53 @@ for (const kind of ["memory", "dynamo"]) {
       (await s.call("GET", "/account/export", { cookie: b.cookie })).status,
       401,
     );
+  });
+
+  test(`${kind}: Spanish sign-in and recovery use the choice and then the device hint`, async () => {
+    const s = setup({ kind, identityFlags: { accountRecovery: true } });
+    const { res, cookie } = await s.signIn();
+    const { id: account } = res.json.account;
+    const set = (language, deviceLanguage) =>
+      s.call("PUT", "/account/language", {
+        cookie,
+        body: { account, language, deviceLanguage },
+      });
+    assert.equal((await set("es", "en")).status, 200);
+    assert.deepEqual((await s.start()).json, { sent: true });
+    const mail = s.mails.at(-1);
+    assert.equal(mail.subject, "Iniciar sesión en Throwing Wood");
+    assert.match(mail.text, /^¡Hej!/);
+    assert.match(mail.text, /una sola vez.+15 minutos/);
+    assert.match(mail.html, /<html lang="es"/);
+    assert.match(mail.html, />Iniciar sesión<\/a>/);
+    const [, first, last] = /código: (\d{3}) (\d{3})/.exec(mail.text);
+    assert.ok(mail.html.includes(`Tu código es ${first} ${last}.`));
+    const verified = await s.call("POST", "/account/verify", {
+      body: { email: EMAIL, code: first + last },
+    });
+    assert.equal(verified.json.account.language, "es");
+    assert.equal(verified.json.account.deviceLanguage, "en");
+
+    const automatic = await set(null, "es");
+    assert.equal(automatic.json.account.language, undefined);
+    const exported = await s.call("GET", "/account/export", { cookie });
+    assert.equal(exported.json.account.deviceLanguage, "es");
+    const recovery = await s.call("POST", "/account/recovery/start", {
+      cookie,
+      body: { account, email: "safety@example.test" },
+    });
+    assert.equal(recovery.status, 202);
+    const codeMail = s.mails.at(-1);
+    assert.equal(
+      codeMail.subject,
+      "Tu código de recuperación de Throwing Wood",
+    );
+    assert.match(
+      codeMail.text,
+      /es \d{6}\..+solo en Ajustes\. No lo compartas/,
+    );
+    assert.ok(codeMail.html.includes(codeMail.text));
+    assert.doesNotMatch(codeMail.text, /https?:/);
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {
