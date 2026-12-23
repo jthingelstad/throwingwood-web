@@ -32,7 +32,8 @@ function loopback(address, protocol) {
 // Runs in the game page. Skip only playback and announcements. Every throw still
 // goes through the hand control, the engine, and the pitch's usual checked log.
 function readState() {
-  const { game: g, pitch: p } = window.__kubb;
+  const { game: g, pitch: p } = window.__kubb ?? {};
+  if (!p?.room || p.room.status !== "open") return null;
   if (g.phase === "play") g.skip();
   if (g.phase === "lift") g.skipLifts();
   document.querySelector("[data-test=half-go]")?.click();
@@ -89,7 +90,10 @@ function readState() {
       (g.hand4 ? g.out?.dial?.timing : g.out?.aim?.plan);
   return {
     mode: s.mode,
+    code: p.code,
     variant,
+    isHost: s.you === s.host,
+    observing: !!s.observe,
     observe: s.observe,
     language: document.documentElement.lang,
     engine: s.engine,
@@ -352,6 +356,61 @@ export function baseballPeer(sharedSite) {
       return { code: p.code, invite: pathname + search };
     });
   }
+  // Every other browser follows the pitch's move announcement. A state
+  // request can land between the two documents, including a watcher
+  // retrying while the first player arrives. Wait for a connected room.
+  async function state() {
+    const until = Date.now() + 15000;
+    while (Date.now() < until) {
+      try {
+        const view = await page.evaluate(readState);
+        if (view) return view;
+      } catch (error) {
+        if (
+          !/Execution context was destroyed|Cannot find context/.test(
+            error.message,
+          )
+        )
+          throw error;
+      }
+      await delay(50);
+    }
+    throw Error("No open pitch after navigation");
+  }
+  async function move(s, variant) {
+    if (!s.isHost || s.observing || (s.mode !== "lobby" && s.kind !== "over"))
+      throw Error("Only the host between games may move");
+    if (
+      !["baseball", "power", "speed", "kubb"].includes(variant) ||
+      variant === s.variant
+    )
+      throw Error("Expected a different shared mode");
+    const kubb = s.variant === "kubb";
+    const lobby = s.mode === "lobby";
+    if (lobby && kubb) await page.click("[data-test=lobby-menu]");
+    const open = lobby
+      ? kubb
+        ? "lobby-other"
+        : "mode-other-open"
+      : kubb
+        ? "winner-other"
+        : "end-other";
+    await page.click(`[data-test=${open}]`);
+    await page.click(`[data-test=other-${variant}]`);
+    await page.waitForFunction(
+      ({ code, variant }) => {
+        const p = window.__kubb?.pitch;
+        return (
+          p?.room?.status === "open" &&
+          p.code !== code &&
+          (p.variant ?? "kubb") === variant
+        );
+      },
+      { code: s.code, variant },
+    );
+    await ready();
+    return { code: (await state()).code };
+  }
   async function command(request) {
     const { op } = request;
     if (op === "stop") return close();
@@ -363,8 +422,9 @@ export function baseballPeer(sharedSite) {
       await page.reload();
       return ready();
     }
-    const s = await page.evaluate(readState);
+    const s = await state();
     if (op === "state") return s;
+    if (op === "move") return move(s, request.variant);
     if (!s.side || s.mode !== "match") throw new Error("No player seat");
     if (op === "rematch") {
       const again =

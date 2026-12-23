@@ -62,7 +62,9 @@ const T = PITCH_WORDS;
 const DAY = 24 * 3600 * 1000;
 
 // Where a code opens: in its mode, or as Kubb's.
-// `moved`: by "Play something else", whose Kubb pitch asks nothing (Pitch.movedHere).
+// A Kubb pitch made by "Play something else" asks nothing (Pitch.movedHere).
+// In every mode a moved watcher can get there before both players. Keep
+// the marker for the bounded no-pitch retry (Pitch.waitForOthers).
 export function pitchHref(
   code,
   variant,
@@ -71,7 +73,7 @@ export function pitchHref(
   const q = new URLSearchParams(here?.search ?? "");
   for (const k of ["make", "open", "solo", "resume", "play", "moved"])
     q.delete(k);
-  if (moved && !variant) q.set("moved", "1");
+  if (moved && (!variant || q.get("observe") === "1")) q.set("moved", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   const s = q.toString();

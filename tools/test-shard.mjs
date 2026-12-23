@@ -29,7 +29,7 @@ const seconds = {
   "tests/game/computer-seats-client.test.mjs": 233,
   "tests/game/multiplayer.test.mjs": 123,
   "tests/game/staged-hand-client.test.mjs": 65,
-  "tests/game/shared-modes-client.test.mjs": 42,
+  "tests/game/shared-modes-client.test.mjs": 65,
   "tests/game/candidate-recovery-client.test.mjs": 25,
   "tests/game/finding-client.test.mjs": 52,
   "tests/game/resign-client.test.mjs": 49,

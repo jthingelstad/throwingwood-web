@@ -19,7 +19,8 @@ before(async () => {
   if (!available) return;
   local = await startPitchServer({
     stage4: true,
-    modes: ["power", "speed"],
+    modes: ["power", "speed", "baseball"],
+    badges: true,
     verifier: true,
   });
   site = await serve({
@@ -34,7 +35,14 @@ after(async () => {
   await local?.close();
 });
 
-async function player(t, variant, op, name, code, legacy = null) {
+async function player(
+  t,
+  variant,
+  op,
+  name,
+  code,
+  { legacy = null, favorite = null } = {},
+) {
   const peer = baseballPeer(legacy ? undefined : site);
   t.after(peer.close);
   const ctx = await site.browser.newContext();
@@ -47,13 +55,29 @@ async function player(t, variant, op, name, code, legacy = null) {
         data,
       });
       assert.ok(r.ok(), path + " " + r.status());
+      return r.json();
     };
     await send("post", "start", { email, turnstile: "good" });
     const pin = /code: (\d{3} \d{3})/
       .exec(local.mails.at(-1).text)[1]
       .replace(" ", "");
     await send("post", "verify", { email, code: pin });
-    await send("put", "card", { name, king: "snow", city: null });
+    const { account } = await send("put", "card", {
+      name,
+      king: "snow",
+      city: null,
+    });
+    // One extra owned on this local test account. The server adds the
+    // free eight and issues the signed card in the usual way.
+    if (favorite) {
+      await local.api.accountStore.put({
+        pk: "acct#" + account.id,
+        sk: "emotes",
+        owned: ["popcorn-kubb"],
+        rev: 3,
+      });
+      await send("put", "emotes/fav", { fav: [favorite] });
+    }
     cookie =
       "tw_session=" +
       (await ctx.cookies()).find((c) => c.name === "tw_session").value;
@@ -69,7 +93,13 @@ async function player(t, variant, op, name, code, legacy = null) {
     apiUrl: local.apiUrl,
     pitchUrl: local.url,
   });
-  return { ...opened, send: (op, args) => peer.command({ op, ...args }) };
+  return {
+    ...opened,
+    send: (op, args) => peer.command({ op, ...args }),
+    ...(favorite
+      ? { favorite, page: site.browser.contexts().at(-1).pages()[0] }
+      : {}),
+  };
 }
 
 for (const variant of ["kubb", "power", "speed"])
@@ -184,7 +214,7 @@ for (const [legacy, version] of [
         "host",
         legacy === "3.2" ? "Willow" : "Oak",
         undefined,
-        legacy,
+        { legacy },
       );
       const guest = await player(
         t,
@@ -223,3 +253,135 @@ for (const [legacy, version] of [
     },
   );
 }
+
+test(
+  "players and a watcher take their owned emotes through Play something else",
+  { skip: !available },
+  async (t) => {
+    const enter = (op, name, favorite, code) =>
+      player(t, "power", op, name, code, { favorite });
+    const host = await enter("host", "Larch", "popcorn-kubb");
+    const guest = await enter("join", "Grove", "crown-tip", host.code);
+    const watch = await enter("watch", "Yew", "pitch-wave", host.code);
+    const peers = [host, guest, watch];
+    const state = async (check) => {
+      let all;
+      for (let i = 0; i < 150; i++) {
+        all = await Promise.all(peers.map((x) => x.send("state")));
+        if (check(all)) return all;
+        await delay(60);
+      }
+      assert.fail("Waiting for peers: " + JSON.stringify(all));
+    };
+    const pick = async ({ page, favorite }) => {
+      await page.waitForFunction(() => {
+        const k = window.__kubb;
+        return (k?.pitch?.emoteMine ?? k?.emotes?.mine)?.fav?.length;
+      });
+      await page.click("[data-test=emote-button]");
+      const ids = (sel) =>
+        page
+          .locator(sel + " .emote-tile")
+          .evaluateAll((x) => x.map((e) => e.dataset.emote));
+      await page.waitForSelector("[data-test=emote-picker]");
+      assert.deepEqual(await ids("[data-test=emote-quick]"), [favorite]);
+      const all = await ids("[data-test=emote-picker]");
+      assert.equal(new Set(all).size, 9);
+      assert.ok(all.includes("popcorn-kubb"));
+      await page.click(
+        '[data-test=emote-quick] [data-emote="' + favorite + '"]',
+      );
+    };
+    const shown = (player, place, id) =>
+      player.page.waitForSelector(
+        "[data-test=emote-" + place + '][data-emote="' + id + '"]',
+        { timeout: 4000 },
+      );
+    let code = host.code;
+    for (const [current, next] of [
+      ["power", "speed"],
+      ["speed", "baseball"],
+      ["baseball", "kubb"],
+    ]) {
+      const views = await state(
+        (all) =>
+          all.every(
+            (x) =>
+              x.mode === "match" && x.code === code && x.variant === current,
+          ) && all.some((x) => x.mayAct),
+      );
+      assert.deepEqual(
+        views.map((x) => x.observing),
+        [false, false, true],
+      );
+      for (const who of peers) {
+        await pick(who);
+        if (who === watch)
+          await Promise.all(
+            [host, guest].map((p) => shown(p, "crowd", who.favorite)),
+          );
+        else await shown(who === host ? guest : host, "far", who.favorite);
+      }
+      if (current === "baseball") {
+        await host.send("throw");
+        await guest.send("throw", { miss: true });
+        const choice = await state((all) =>
+          all.some((x) => x.kind === "variant" && x.mayAct),
+        );
+        await peers[choice.findIndex((x) => x.mayAct)].send("choose");
+      }
+      const active = await state((all) =>
+        all.some((x) => x.kind === "throw" && x.mayAct),
+      );
+      await peers[active.findIndex((x) => x.mayAct)].send("resign");
+      const end = await state((all) => all.every((x) => x.kind === "over"));
+      if (next === "speed") {
+        // Force the watcher to arrive first. The server refuses it until
+        // a player joins. Hold the two navigations until the retry card.
+        const waiting = watch.page.locator("[data-test=others-coming]");
+        for (const { page } of [host, guest])
+          await page.route(
+            "**/p/*",
+            async (route) => {
+              await waiting.waitFor();
+              await route.continue();
+            },
+            { times: 1 },
+          );
+      }
+      const moved = await peers[end.findIndex((x) => x.isHost)].send("move", {
+        variant: next,
+      });
+      assert.notEqual(moved.code, code);
+      code = moved.code;
+    }
+    const lobby = await state((all) =>
+      all.every(
+        (x) => x.mode === "lobby" && x.code === code && x.variant === "kubb",
+      ),
+    );
+    assert.deepEqual(
+      lobby.map((x) => x.observing),
+      [false, false, true],
+    );
+    const last = await peers[lobby.findIndex((x) => x.isHost)].send("move", {
+      variant: "power",
+    });
+    await state((all) =>
+      all.every(
+        (x) =>
+          x.variant === "power" && x.code === last.code && x.mode === "match",
+      ),
+    );
+    // Kubb 99 is solo, including the player's own emote bubble.
+    await host.page.goto(
+      site.base +
+        "/p/k7m2qx4pz9ab?solo=1&variant=speed&game=many&play=1&nohowto=1&social=emotes",
+    );
+    await host.page.waitForFunction(
+      () => window.__kubb?.game?.racing && window.__kubb.game.raceNow() > 250,
+    );
+    await pick(host);
+    await shown(host, "near", host.favorite);
+  },
+);

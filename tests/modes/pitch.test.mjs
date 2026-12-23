@@ -17,6 +17,15 @@ test("a code opens in its own mode, and Kubb's with none", () => {
     pitchHref("k7m2qx4p", null, { here: { search: "" } }),
     "/p/k7m2qx4p",
   );
+  const watcher = { search: "?observe=1&variant=power&moved=2" };
+  assert.equal(
+    pitchHref("k7m2qx4p", "speed", { here: watcher, moved: true }),
+    "/p/k7m2qx4p?observe=1&variant=speed&moved=1",
+  );
+  assert.equal(
+    pitchHref("k7m2qx4p", "speed", { here: watcher }),
+    "/p/k7m2qx4p?observe=1&variant=speed",
+  );
   // everyone moved to a Kubb pitch: it is made already
   assert.equal(
     pitchHref("k7m2qx4p", null, { here: { search: "" }, moved: true }),
