@@ -504,7 +504,7 @@ function PersonCard({ s, v, act }) {
     s.about,
     s.tag,
     s.guest ? L.guest : s.throw ? L.throwLine(s.throw) : null,
-    side ? L.withSide(v.word[side]) : L.watching,
+    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -559,7 +559,7 @@ function YouCard({ s, v, act }) {
   const room = to ? v.counts[to] < TEAM_MAX : false;
   const line = [
     v.guestYou && v.cardsOn ? L.guest : null,
-    side ? L.withSide(v.word[side]) : L.watching,
+    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");

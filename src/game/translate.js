@@ -76,6 +76,11 @@ export const wordRows = (rows, fields = [1]) =>
 export const localeFor = (english) =>
   language.code === "en" ? english : language.code;
 
+// Numeric display fragments only. The game already chose the precision
+// (tenths, hundredths or a photo finish). Preserve every trailing zero.
+export const decimal = (value) =>
+  language.code === "en" ? String(value) : String(value).replace(".", ",");
+
 export function placeNumber(n, english) {
   if (language.code === "de") return n + ".";
   if (language.code === "sv")

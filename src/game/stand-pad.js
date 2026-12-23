@@ -20,7 +20,7 @@
 // The pure part (the map both ways and the words) is exported for tests;
 // StandPad is the DOM and the pointer. The game decides what a drag does
 // (game.js standAt): the engine is called once a frame at most.
-import { phrase, sentence } from "./translate.js";
+import { decimal, phrase, sentence } from "./translate.js";
 import { h } from "../ui/dom.js";
 
 export const tune = {
@@ -67,7 +67,8 @@ export function fractionOf(span, x, y) {
   };
 }
 
-const metres = (d) => `${(Math.round(Math.abs(d) * 10) / 10).toFixed(1)} M`;
+const metres = (d) =>
+  `${decimal((Math.round(Math.abs(d) * 10) / 10).toFixed(1))} M`;
 
 // Where the thrower stands, in words: "MIDDLE, ON THE LINE",
 // "1.2 M LEFT, 0.5 M BACK", "0.8 M RIGHT, 1.5 M UP" (on toward the
@@ -105,7 +106,9 @@ export function standCaption(thrower, aim) {
 
 // For a screen reader.
 export function standValueText(thrower, aim) {
-  return standText(thrower, aim).toLowerCase().replace(" m ", " metres ");
+  return standText(thrower, aim)
+    .toLowerCase()
+    .replace(" m ", ` ${phrase("metres")} `);
 }
 
 // The plate. onStand(fx, fy, phase) with phase "down", "move", "up" or

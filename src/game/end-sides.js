@@ -6,7 +6,7 @@
 //   soloSides(start, { name, face, open })
 //     -> { A: [who], B: [who], names: { A, B }, me: "A" | "B" | null }
 import { sentence } from "./translate.js";
-import { botName, saysBot, sideNamesOf } from "../ui/bot-words.js";
+import { botName, saysBot, seatLabel, sideNamesOf } from "../ui/bot-words.js";
 
 const LEVELS = new Set(["beginner", "club", "pro"]);
 
@@ -24,6 +24,7 @@ export function soloSides(
   const o = s?.opts && typeof s.opts === "object" ? s.opts : (s ?? {});
   const cpu = new Set(Array.isArray(o.cpu) ? o.cpu : []);
   const out = { A: [], B: [], names: {}, me: null };
+  const joined = sideNamesOf(s);
   for (const side of ["A", "B"]) {
     const t = o.teams?.[side] ?? {};
     const ps = Array.isArray(t.players) ? t.players : [];
@@ -35,7 +36,7 @@ export function soloSides(
         saysBot(p?.name);
       if (bot) {
         const level = LEVELS.has(p?.level) ? p.level : "club";
-        const n = saysBot(p?.name) ? p.name : botName(level);
+        const n = saysBot(p?.name) ? seatLabel(p.name) : botName(level);
         out[side].push({
           name: n,
           face: { bot: level },
@@ -52,22 +53,16 @@ export function soloSides(
         });
       }
     }
+    // The engine and the joined names map both use "Team A" and "Team B".
+    // Only the fallback shown to the player is translated.
+    const key = `Team ${side}`;
     out.names[side] =
       t.name === "Computer"
         ? botName(ps[0]?.level)
-        : typeof t.name === "string" && t.name
+        : typeof t.name === "string" && t.name && t.name !== key
           ? t.name
-          : sentence`Team ${side}`;
+          : (joined?.[key] ?? sentence`Team ${side}`);
   }
-  // a Backyard side of several under the engine's default name goes by its players,
-  // "Marta & Club Bot" (sideNamesOf, as the match's header names it)
-  const joined = sideNamesOf(s);
-  for (const side of ["A", "B"])
-    if (
-      out.names[side] === sentence`Team ${side}` &&
-      joined?.[sentence`Team ${side}`]
-    )
-      out.names[side] = joined[sentence`Team ${side}`];
   return out;
 }
 

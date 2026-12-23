@@ -37,7 +37,8 @@
 // Solo is only this: the local seat owns team A and runs the computer, B.
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
-import { phrase, sentence } from "./translate.js";
+import { decimal, phrase, sentence } from "./translate.js";
+import { language } from "./language.js";
 import { atMark, handCue, correction, handLine, say } from "./hand.js";
 import { kingMoment } from "./king-moment.js";
 import { keyIs, keysFor } from "./inputs.js";
@@ -2133,8 +2134,12 @@ export class Game {
   // (the saved seats), kept while the start is the same.
   sideNames() {
     const start = this.trail?.start ?? null;
-    if (this._sides?.start !== start)
-      this._sides = { start, names: start ? sideNamesOf(start) : null };
+    if (this._sides?.start !== start || this._sides.code !== language.code)
+      this._sides = {
+        start,
+        code: language.code,
+        names: start ? sideNamesOf(start) : null,
+      };
     return this._sides.names;
   }
 
@@ -4485,7 +4490,9 @@ export class Game {
             ? phrase(" on the left")
             : phrase(" on the right")
           : "";
-      return `end ${i + 1}${where}${e.ok === false ? ` (${(e.why || "blocked").toLowerCase()})` : ""}`;
+      const blocked =
+        e.ok === false ? ` (${phrase(e.why || "blocked").toLowerCase()})` : "";
+      return sentence`end ${i + 1}${where}${blocked}`;
     });
     const label = sentence`The pitch. A kubb lying, to be stood up: ${parts.join(", ")}. Tap the kubb nearer the end to stand it on, or use the END buttons.`;
     if (this.canvas.getAttribute("aria-label") !== label) {
@@ -5333,7 +5340,9 @@ export const tenthsUnder = 5;
 export function metresWords(d) {
   if (!Number.isFinite(d) || d <= 0) return null;
   const tenth = Math.max(0.1, Math.round(d * 10) / 10);
-  return tenth < tenthsUnder ? `${tenth.toFixed(1)} M` : `${Math.round(d)} M`;
+  return tenth < tenthsUnder
+    ? `${decimal(tenth.toFixed(1))} M`
+    : `${Math.round(d)} M`;
 }
 
 // A key pressed in a text box is the text's, not the camera's.

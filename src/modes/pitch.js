@@ -275,7 +275,7 @@ export class ModePitch extends LanePitch {
     this.room.on("end", (e) => this.onEnd(e));
     clearTimeout(this.stuckTimer);
     this.closePinGate();
-    if (this.lobby.noteText?.startsWith(phrase("Still trying")))
+    if (this.stuckNote && this.lobby.noteText === this.stuckNote)
       this.lobby.say("");
     this.ready = true;
     this.renderLobby();
