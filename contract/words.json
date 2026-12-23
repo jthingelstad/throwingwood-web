@@ -1291,7 +1291,7 @@
     "A Quick Pitch lasts a day, so its stakes came up.": {
       "sv": "En snabbplan varar en dag. Den här har tagits bort.",
       "de": "Ein Schnellspielfeld bleibt einen Tag. Dieses ist abgelaufen.",
-      "es": "Un campo rápido solo dura un día. Ya se retiraron las estacas."
+      "es": "Los campos rápidos duran un día. Este ya caducó."
     },
     "A TIE: THROW AGAIN": {
       "sv": "LIKA. KASTA IGEN",
@@ -2991,7 +2991,7 @@
     "Couldn't pull up stakes. Try again.": {
       "sv": "Kunde inte ta bort planen. Försök igen.",
       "de": "Spielfeld konnte nicht abgebaut werden. Versuche es erneut.",
-      "es": "No se pudieron retirar las estacas. Vuelve a intentarlo."
+      "es": "No se pudo desmontar el campo. Inténtalo de nuevo."
     },
     "Couldn’t continue with Apple. Allow pop-ups and try again, or use email.": {
       "sv": "Kunde inte fortsätta med Apple. Tillåt popupfönster och försök igen eller använd e-post.",
@@ -3421,12 +3421,12 @@
     "Faded": {
       "sv": "Bleknat",
       "de": "Verblasst",
-      "es": "Se desvaneció"
+      "es": "Caducado"
     },
     "Fades in 1 day": {
       "sv": "Bleknar om en dag",
       "de": "Verblasst in einem Tag",
-      "es": "Se desvanece en 1 día"
+      "es": "Caduca en 1 día"
     },
     "Fair. The pitch gives the least help and the least trouble.": {
       "sv": "Rättvist. Planen ger minst hjälp och minst besvär.",
@@ -5196,7 +5196,7 @@
     "No games here for 90 days, so its stakes came up.": {
       "sv": "Inget spel på 90 dagar. Planen har tagits bort.",
       "de": "Seit 90 Tagen kein Spiel. Das Spielfeld wurde abgebaut.",
-      "es": "Se retiraron las estacas tras 90 días sin partidas en este campo."
+      "es": "El campo caducó tras 90 días sin partidas."
     },
     "No games here for 90 days. Its games are kept, but no new game starts here. Start a pitch of your own.": {
       "sv": "Inget spel på 90 dagar. Spelen sparas men inga nya kan startas här. Skapa en egen plan.",
@@ -5406,7 +5406,7 @@
     "Nobody played on it for 30 days, so its stakes came up.": {
       "sv": "Ingen spelade på planen på 30 dagar, så den togs bort.",
       "de": "30 Tage lang hat niemand hier gespielt. Daher wurde das Spielfeld abgebaut.",
-      "es": "Se retiraron las estacas tras 30 días sin jugar en el campo."
+      "es": "El campo caducó tras 30 días sin partidas."
     },
     "Nobody signed in has played here yet.": {
       "sv": "Ingen inloggad spelare har spelat här än.",
@@ -5766,7 +5766,7 @@
     "Only the player who made this pitch can pull up stakes.": {
       "sv": "Bara den som skapat planen kan ta bort den.",
       "de": "Nur der Ersteller kann das Feld abbauen.",
-      "es": "Solo quien creó este campo puede retirar las estacas."
+      "es": "Solo quien creó el campo puede desmontarlo."
     },
     "Only the player who made this pitch can set its place.": {
       "sv": "Bara den som skapat planen kan ange platsen.",
@@ -6061,7 +6061,7 @@
     "PULL UP STAKES": {
       "sv": "TA BORT PLANEN",
       "de": "SPIELFELD ABBAUEN",
-      "es": "RETIRAR LAS ESTACAS"
+      "es": "DESMONTAR EL CAMPO"
     },
     "PULLED LEFT": {
       "sv": "DROG ÅT VÄNSTER",
@@ -10201,7 +10201,7 @@
     "fades tomorrow": {
       "sv": "bleknar i morgon",
       "de": "verblasst morgen",
-      "es": "se desvanece mañana"
+      "es": "caduca mañana"
     },
     "field kubb": {
       "sv": "fältkubb",

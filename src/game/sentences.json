@@ -117,7 +117,7 @@
   "Fades in {0} days": {
     "de": "Verschwindet in {0} Tagen",
     "sv": "Försvinner om {0} dagar",
-    "es": "Se desvanece en {0} días"
+    "es": "Caduca en {0} días"
   },
   "Final · Baseball Kubb · {0} innings": {
     "de": "Endstand · Baseball Kubb · {0} Innings",
@@ -347,7 +347,7 @@
   "Pull up stakes at {0}?": {
     "de": "Spielfeld {0} abbauen?",
     "sv": "Ta bort planen {0}?",
-    "es": "¿Retirar las estacas de {0}?"
+    "es": "¿Desmontar el campo {0}?"
   },
   "Remove {0}?": {
     "de": "{0} entfernen?",
@@ -772,7 +772,7 @@
   "fades in {0} days": {
     "de": "verschwindet in {0} Tagen",
     "sv": "försvinner om {0} dagar",
-    "es": "se desvanece en {0} días"
+    "es": "caduca en {0} días"
   },
   "in {0}": {
     "de": "im {0}",
