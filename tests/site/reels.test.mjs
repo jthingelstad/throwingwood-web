@@ -7,6 +7,7 @@ import { AT_ONCE } from "../../backend/api/sections.mjs";
 import fs from "node:fs/promises";
 import test from "node:test";
 import { bundleReels } from "../../tools/reels-bundle.mjs";
+import { replayUpdate, replayCodeOnly } from "../../tools/replay-update.mjs";
 import { majorMinor, parseEngines } from "../../backend/reels/tag.mjs";
 
 const json = async (file) => JSON.parse(await fs.readFile(file, "utf8"));
@@ -76,4 +77,54 @@ test("the reel package is the same every time, named by its contents, with what 
     assert.ok(text.includes(name), name);
   for (const name of ["fonts/", "sounds/", "@napi-rs/canvas", "ffmpeg"])
     assert.ok(!text.includes(name), name);
+});
+
+test("a modes patch keeps every other site parameter and requires an existing checker", () => {
+  const stack = {
+    Parameters: [
+      { ParameterKey: "PagesCodeKey", ParameterValue: "pages" },
+      { ParameterKey: "ReelsCodeKey", ParameterValue: "before" },
+      { ParameterKey: "ReelEngines", ParameterValue: "3.3,3.2" },
+    ],
+  };
+  assert.deepEqual(replayUpdate(stack, "after", "3.3,3.2"), {
+    UsePreviousTemplate: true,
+    Parameters: [
+      { ParameterKey: "PagesCodeKey", UsePreviousValue: true },
+      { ParameterKey: "ReelsCodeKey", ParameterValue: "after" },
+      { ParameterKey: "ReelEngines", UsePreviousValue: true },
+    ],
+  });
+  assert.throws(() => replayUpdate(undefined, "after", "3.3,3.2"));
+  assert.throws(() => replayUpdate(stack, "after", "3.3"));
+  assert.throws(() => replayUpdate(stack, "", "3.3,3.2"));
+});
+
+test("a replay-only change set only modifies the checker's code", () => {
+  const target = (Name) => ({ Target: { Attribute: "Properties", Name } });
+  const change = {
+    Action: "Modify",
+    LogicalResourceId: "ReelsFunction",
+    ResourceType: "AWS::Lambda::Function",
+    Replacement: "False",
+    Details: [target("Code")],
+  };
+  const Changes = [{ ResourceChange: change }];
+  assert.ok(replayCodeOnly({ Changes }));
+  assert.ok(!replayCodeOnly({ Changes, NextToken: "more" }));
+  assert.ok(!replayCodeOnly({ Changes: [...Changes, ...Changes] }));
+  for (const patch of [
+    { Action: "Add" },
+    { LogicalResourceId: "PagesRevision" },
+    { Replacement: "True" },
+    { Replacement: "Conditional" },
+    { Details: [] },
+    { Details: [target("Code"), target("Role")] },
+  ]) {
+    assert.ok(
+      !replayCodeOnly({
+        Changes: [{ ResourceChange: { ...change, ...patch } }],
+      }),
+    );
+  }
 });
