@@ -102,6 +102,10 @@ export class ModeHost {
       // a race's clock, ms since GO; null for any other mode
       clock: () => (game.racing ? game.raceNow() : null),
       lanes: () => game.raceLanes ?? null,
+      lanesFrame: () => game.raceFrame ?? "A", // the frame those pieces are in
+      // a lane's last throw as it was `t` s after its release: { items, done, view
+      // ("B": the items are in that side's frame), ... }
+      laneAt: (L, t) => game.engine?.showAt(t, L) ?? null,
       // the minimap's box on the screen, CSS px ({ x, y, width, height }), or null
       minimap: () => game.L?.minimap ?? null,
       // a race against the computer held while the page is away, and let go: pause()

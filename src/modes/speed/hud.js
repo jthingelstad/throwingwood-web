@@ -103,6 +103,7 @@ export function makeHud(ctx, race) {
   addEventListener("resize", aroundMenu);
 
   let raf = 0;
+  let told = null; // their lane as it was last told (race.theirs)
 
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -114,6 +115,8 @@ export function makeHud(ctx, race) {
     pause.tick();
     const v = race.view;
     if (!v) return;
+    // their baton has landed: what it did is told now
+    if (race.theirs !== told) paint(v);
     const t = race.now();
     time.textContent = clock(Math.max(0, t));
     time.classList.toggle("sp-stopped", race.mine?.time != null);
@@ -121,9 +124,20 @@ export function makeHud(ctx, race) {
   }
 
   function update(view) {
-    race.take(view, ctx.mySide() ?? "A", ctx.lanes?.() ?? null);
+    race.take(
+      view,
+      ctx.mySide() ?? "A",
+      ctx.lanes?.() ?? null,
+      ctx.lanesFrame?.(),
+    );
+    paint(view);
+    aroundMenu();
+    if (!raf) frame();
+  }
+
+  function paint(view) {
     const mine = race.mine;
-    const theirs = race.theirs;
+    const theirs = (told = race.theirs);
     me.update(mine, "You");
     // the name the page gives the side (the computer's too), as the end screen has it
     them.update(theirs, laneName(ctx, theirs, race.other, "Them"));
@@ -140,8 +154,6 @@ export function makeHud(ctx, race) {
     root.dataset.phase = view.phase;
     // the race's words for a screen reader: the clock is too fast to read out
     root.setAttribute("aria-label", `Speed Kubb, ${WORDS.game}`);
-    aroundMenu();
-    if (!raf) frame();
   }
 
   return {

@@ -33,10 +33,23 @@ export function makeMoments(ctx, race) {
 
   function play(event) {
     const mine = event.lane === race.side;
+    // theirs once their baton has done it on their pitch (longer while the race is held)
+    const wait = mine || race.view?.many ? 0 : race.unseen(event.lane);
+    if (wait > 0) {
+      const t = setTimeout(() => {
+        timers.delete(t);
+        play(event);
+      }, wait);
+      timers.add(t);
+    } else say(event, mine);
+    // never awaited: the race goes on under the word
+    return undefined;
+  }
+
+  function say(event, mine) {
     // the second game says its rivals' doings on its hit line (many-hud.js), and a king
     // there is a clear, not a finish: only your own early king is said over the pitch
-    if (race.view?.many && !(mine && event.kind === "earlyKing"))
-      return undefined;
+    if (race.view?.many && !(mine && event.kind === "earlyKing")) return;
     const who = laneName(
       ctx,
       race.view?.lanes?.[event.lane],
@@ -68,8 +81,6 @@ export function makeMoments(ctx, race) {
       default:
         break;
     }
-    // never awaited: the race goes on under the word
-    return undefined;
   }
 
   return {

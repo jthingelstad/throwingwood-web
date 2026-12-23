@@ -2184,6 +2184,15 @@ export function drawLensWood(ctx, cam, r, items, set, geometry) {
   });
 }
 
+// Pieces of another pitch in the same picture (the Speedway's rivals), drawn as yours are:
+// faces, set, shadows. items: engine items, in the frame `cam` looks at. Their edges are the
+// box's, not the engine's mesh: at that distance the two are the same picture, and the mesh's
+// outlines cost more than all the rest of it.
+export function drawPieces(ctx, cam, k, B, items, { set, paint, lt }) {
+  const solids = items.map((it) => solid(it, cam, k));
+  drawSolids(ctx, cam, k, B, solids, { set, paint, lt });
+}
+
 function drawSolids(
   ctx,
   cam,
