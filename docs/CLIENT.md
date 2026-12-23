@@ -1246,15 +1246,18 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   `deviceRows` in `src/ui/settings.js`, shown by MENU's SETTINGS in every mode and as the
   `/settings/` page, linked as Settings on the web game's page (`prefsDevice` reads and
   writes the same prefs there). One column at every width (the 3.0 polish's
-  Settings and Profile boards). A guest's
-  Settings: "Settings", "Kept on this device. Game options are in each game's lobby.",
-  "Your name for now"
+  Settings and Profile boards). A guest's Settings starts with "Your name for now"
   (the grey guest face, the name and SHUFFLE, which spins a new one from the engine's
   words; "A name we picked for you. Players see it on the pitch."; no word pickers), then
-  "This device" and its rows: Sound, Throw (its label over a full-width bar),
-  Throw side. **Signed in with a profile** it is the same card without the
-  name row (the profile and its Account rows are a page of their own on Pick a pitch). The foot is the version line at the left and DONE, a quiet word, at the
-  right. Game settings (Computer level,
+  "This device" with "Kept on this device. Game options are in each game's lobby.",
+  Sound, Throw (its label over a full-width bar) and Throw side. Language has a separate
+  section. A guest's choice stays on the device. A signed-in player's choice follows
+  their account. Automatic follows the first supported device language and falls back
+  to English. The picker, hand cues, Baseball score and result, and pitch invitations
+  use the shared catalog (`contract/README.md`). Other screens still use English.
+  **Signed in with a profile**, the player sees the same card without the name row.
+  The profile and its Account rows have a page of their own on Pick a pitch. The foot
+  holds the version at the left and DONE at the right. Game settings (Computer level,
   scene, opening, raising, wind, throw to go, and online who can join; a scene brings its
   own surface, kubb set and sounds) live on the match options only: the solo card, the
   practice MENU (scene) and the lobby.
