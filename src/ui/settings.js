@@ -425,11 +425,9 @@ export function languageRow() {
   };
 }
 
-// The Settings card: the device's settings alone (Jamie, 2026-12-11: "your profile and
-// the game settings should be two diff things"; the profile is src/ui/profile-page.js,
-// opened from the face on Pick a pitch). "Settings", "Kept on this device. Game options
-// are in each game's lobby.", for a guest "Your name for now" with SHUFFLE (signed in,
-// the name is the profile's), then "This device" and its rows.
+// Settings and Your profile are separate (Jamie, 2026-12-11). A guest can
+// shuffle a name here. Signed in, the profile supplies the name. Keep the
+// device caption inside its section since Language can follow the account.
 //
 // The foot holds the version line at the left and DONE, a quiet word, at the right.
 // MENU opens it over the match (src/ui/menu.js) and /settings/ shows it alone, from the
@@ -477,7 +475,7 @@ export function settingsCard(
     "aria-label": SETTINGS_TEXT.title,
   });
   // signed in with a profile: the guest's name row goes (the name is the profile's,
-  // changed on Your profile); Settings is the device's settings alone either way
+  // changed on Your profile)
   const signedIn = () => !!dev.profile;
   let shape = null;
   const render = () => {
@@ -497,17 +495,13 @@ export function settingsCard(
         { "data-test": "settings-heading" },
         SETTINGS_TEXT.device,
       ),
+      h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
       ...rows,
       button(CHECK_LABEL, () => showCheck(), "wide", {
         "data-test": "controller-check",
       }),
     );
-    const body = [
-      h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
-      profiled ? null : guestNameRow(dev, render),
-      device,
-      picker,
-    ];
+    const body = [profiled ? null : guestNameRow(dev, render), device, picker];
     el.replaceChildren(
       inPage
         ? ""
