@@ -219,13 +219,18 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
       Math.max(14, px(on ? 25 : 19)),
     );
   const next = !swinging || st.miss ? null : forward ? "release" : "power";
-  if (!flown && st.powerLo != null && !(next === "release"))
+  if (
+    !flown &&
+    st.powerLo != null &&
+    next !== "release" &&
+    !(st.layer && b.k < 0.95)
+  )
     name(
       st.words?.("power") ?? "POWER",
       -(st.powerLo + st.powerHi) / 2 - 27,
       next === "power",
     );
-  if (!flown && st.releaseLo != null)
+  if (!flown && st.releaseLo != null && !(st.layer && b.k < 0.95))
     name(
       st.words?.("release") ?? "RELEASE",
       (st.releaseLo + st.releaseHi) / 2 + (st.layer ? 35 : 24),

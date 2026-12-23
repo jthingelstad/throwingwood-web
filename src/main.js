@@ -1899,7 +1899,8 @@ function startPractice(game, cards, asked) {
       { "data-test": "reset" },
     ),
   );
-  if (game.throwHand && !game.hand4) tray.append(handTrial(game));
+  if (game.hand4) tray.classList.add("hand-tray");
+  else if (game.throwHand) tray.append(handTrial(game));
   document.getElementById("ui").append(tray);
   game.setHeader("practice");
   cards.root.dataset.mode = "practice";
