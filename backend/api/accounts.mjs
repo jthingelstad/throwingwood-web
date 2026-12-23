@@ -104,6 +104,7 @@ export const ACCOUNT_LIMITS = Object.freeze({
   linksPerNetworkHour: 20, // sign-in mails asked for from one network an hour
   mailsPerDay: 2000, // sign-in mails a UTC day, every address together
   verifiesPerNetworkHour: 60, // links and codes tried from one network an hour
+  appleStartsPerNetworkHour: 600, // Apple challenges, and as many cancels, from one network an hour
   placesPerNetworkHour: 120, // city searches from one network an hour
   changesPerAccountHour: 60, // card and newsletter changes to one account an hour
   // a typed name for the card at most this often a day (API.md "Typed names")
@@ -657,7 +658,7 @@ export function createAccounts({
           ...(provider
             ? [
                 ...bindingChecks(id, { ...provider, epoch: binding.epoch }),
-                ...lifecycle.grant(id, provider),
+                ...(await lifecycle.grant(id, provider)),
               ]
             : []),
           { put: { ...row, multi: true, gen: old?.gen ?? 0 } },
@@ -888,7 +889,7 @@ export function createAccounts({
           ? [
               openGate(id),
               ...newBinding(id, provider),
-              ...lifecycle.grant(id, provider),
+              ...(await lifecycle.grant(id, provider)),
             ]
           : []),
         {
@@ -1459,13 +1460,13 @@ export function createAccounts({
     if (
       !(await store.atomic([
         ...proofChecks(proof, action),
-        ...lifecycle.grant(id, provider),
+        ...(await lifecycle.grant(id, provider)),
         ...newBinding(id, provider),
         ...(method === "steam" ? clearReservations(id, provider.identity) : []),
       ])) &&
       !(await store.atomic([
         ...proofChecks(proof, action),
-        ...lifecycle.grant(id, provider),
+        ...(await lifecycle.grant(id, provider)),
         ...bindingChecks(id, provider),
       ]))
     )
@@ -1485,6 +1486,7 @@ export function createAccounts({
     verifiedAt,
     credential,
     issuedAt,
+    verifiedEmail,
   }) {
     if (
       issuer !== "https://appleid.apple.com" ||
@@ -1496,7 +1498,9 @@ export function createAccounts({
     return {
       method: "apple",
       identity: hash("apple", JSON.stringify([issuer, subject])),
-      ...(credential ? { credential, issuedAt } : {}),
+      ...(credential
+        ? { credential, issuedAt, email: emailOf(verifiedEmail) }
+        : {}),
     };
   }
 
@@ -1511,10 +1515,15 @@ export function createAccounts({
         proofAt: verified.verifiedAt,
       });
     },
+    // Asked before Create is offered, and again when it is chosen.
+    async canCreate({ verifiedEmail }) {
+      const email = emailOf(verifiedEmail);
+      return !!email && !(await lifecycle.heldByApple(email));
+    },
     async create(verified) {
       const provider = appleIdentity(verified);
       const email = emailOf(verified.verifiedEmail);
-      if (!email || (await lifecycle.held(email))) requireProof();
+      if (!(await apple.canCreate(verified))) requireProof();
       const id = await makeAccount(email, [], provider);
       if (!id)
         throw new ApiError(
@@ -1562,7 +1571,6 @@ export function createAccounts({
     hash,
     sessionOf,
     linkProof,
-    emailOf,
     json,
   });
 
@@ -2279,8 +2287,19 @@ export function createAccounts({
       return empty(204);
     }
     if (path.startsWith("/account/apple/")) {
-      await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
-      return handleApple(req, path.split("/").at(-1), msg);
+      // The apps ask for a challenge whenever the sign-in card opens. It and
+      // its cancel prove nothing, so neither spends the tries that the email
+      // codes share, and a used-up challenge limit never stops a cancel.
+      const step = path.split("/").at(-1);
+      if (step === "challenge" || step === "cancel")
+        await within(
+          "apple-" + step,
+          netKey(req),
+          limits.appleStartsPerNetworkHour,
+        );
+      else
+        await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
+      return handleApple(req, step, msg);
     }
     switch (path) {
       case "/account/chips/match":

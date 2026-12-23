@@ -957,6 +957,11 @@ browserTest(
       await click("apple-link");
       await page.getByText("Apple linked.").waitFor();
       assert.deepEqual((await call("")).account.linked, ["apple"]);
+      // linking alone is open here, and what it links can be disconnected
+      assert.equal(await count(page, "recovery-add"), 0);
+      await click("manage-apple");
+      await page.waitForSelector("[data-test=recovery-confirm]");
+      await click("recovery-back");
       await page.keyboard.press("Escape");
       await click("account-signout");
       await page.waitForSelector("[data-test=home-signin]");
