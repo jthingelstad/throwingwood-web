@@ -64,3 +64,11 @@ test("4.x refresh, signed-in and offline access stay distinct; a first match unl
   assert.deepEqual(offline.visible(null), ["baseball"]);
   assert.equal(hits, 2);
 });
+test("the release Beta label is present before a network answer, including setup after a reload", () => {
+  const mod = { id: "power", betaOnRelease: true };
+  const make = (stage4) =>
+    availability({ stage4, store: new Map(), base: () => null });
+  assert.equal(make(true).present(mod).beta, true);
+  assert.equal(make(true).present({ id: "baseball" }).beta, false);
+  assert.equal(make(false).present(mod).beta, undefined);
+});
