@@ -34,7 +34,8 @@ const CHIPS = () => ({
   id: "test-chips",
   chips: 1000,
   title: "Merry Christmas",
-  message: "Thank you for playing this year.",
+  message:
+    "Thank you for playing this year. That’s enough for any Club emote in the Shop.",
   ...window_(),
 });
 const EMOTE = "popcorn-kubb";
@@ -104,6 +105,13 @@ async function signIn(page, local, name) {
   assert.equal(c.status(), 200, await c.text());
 }
 
+// a phone on its side shows the whole card, the band with it
+async function fitsOnItsSide(page, card) {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const side = await card.evaluate((el) => [el.scrollHeight, el.clientHeight]);
+  assert.ok(side[0] <= side[1] + 1, JSON.stringify(side));
+}
+
 // waits (at most 10 s) for what this side heard
 async function until(fn, ms = 10000) {
   const end = Date.now() + ms;
@@ -162,6 +170,8 @@ browserTest(
       await page.evaluate(() => document.activeElement?.dataset.test),
       "gift-go",
     );
+    await fitsOnItsSide(page, card);
+    await page.setViewportSize(VIEWPORTS.desktop.viewport);
     await page.keyboard.press("Escape");
     await card.waitFor({ state: "detached" });
     await until(() => page.seen.length > 0);
@@ -188,6 +198,13 @@ browserTest(
   async () => {
     gifts = [EMOTE_GIFT()];
     const page = await newPage(VIEWPORTS.portrait);
+    // the animations are not in git (docs/EMOTES.md): a still stands in for one
+    const still = JSON.parse(
+      fs.readFileSync("public/art/emotes/catalog.json", "utf8"),
+    ).emotes.find((e) => e.id === EMOTE).still;
+    await page.route("**/art/emotes/animations/*.png", (r) =>
+      r.fulfill({ path: `public/art/emotes/${still}` }),
+    );
     await signIn(page, "gift-emote", "Emote Taker");
     await page.goto(HOME());
     await ready(page);
@@ -195,7 +212,9 @@ browserTest(
     await card.waitFor({ timeout: 15000 });
     assert.equal(await card.getAttribute("data-kind"), "emote");
     const words = await card.innerText();
-    assert.match(words, /A new emote/);
+    assert.match(words, /Thank you/);
+    assert.match(words, /Popcorn Kubb/);
+    await page.locator("[data-test=gift-playing]").waitFor();
     assert.match(words, /CLUB/);
     assert.match(words, /A thank-you for testing\./);
     assert.equal(
@@ -205,6 +224,8 @@ browserTest(
     const box = await card.boundingBox();
     assert.ok(box.x >= 0 && box.x + box.width <= 390, JSON.stringify(box));
     assert.ok(box.y >= 0 && box.y + box.height <= 844, JSON.stringify(box));
+    await fitsOnItsSide(page, card);
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.click("[data-test=gift-go]");
     await card.waitFor({ state: "detached" });
     // the Locker, on the gift's own card, marked owned
@@ -219,6 +240,48 @@ browserTest(
     await until(() => page.seen.length > 0);
     assert.deepEqual(page.seen, [["test-emote"]]);
     assert.deepEqual(page.errors, []);
+    await page.context().close();
+  },
+);
+
+browserTest(
+  "a gift that comes while the home stays open shows when the player looks again; an emote gift waits, unseen, for the catalog",
+  async () => {
+    gifts = [];
+    const page = await newPage(VIEWPORTS.portrait);
+    await page.clock.install();
+    await page.route("**/art/emotes/catalog.json", (r) => r.abort());
+    await signIn(page, "gift-later", "Late Taker");
+    const heard = page.waitForResponse((r) =>
+      r.url().endsWith("/api/account/news"),
+    );
+    await page.goto(HOME());
+    await ready(page);
+    await heard;
+    const card = page.locator("[data-test=gift-card]");
+    const back = () =>
+      page.evaluate(() =>
+        document.dispatchEvent(new Event("visibilitychange")),
+      );
+    gifts = [EMOTE_GIFT()];
+    await page.clock.fastForward("06:00");
+    const asked = page.waitForResponse((r) =>
+      r.url().endsWith("/api/account/news"),
+    );
+    await back();
+    await asked;
+    await page.waitForTimeout(700);
+    assert.equal(await card.count(), 0);
+    assert.deepEqual(page.seen, []);
+    // the catalog can be had again (it is asked for at most every 30 s)
+    await page.unroute("**/art/emotes/catalog.json");
+    await page.clock.fastForward("01:00");
+    await back();
+    await card.waitFor({ timeout: 15000 });
+    assert.equal(await card.getAttribute("data-kind"), "emote");
+    await page.click("[data-test=gift-later]");
+    await until(() => page.seen.length > 0);
+    assert.deepEqual(page.seen, [["test-emote"]]);
     await page.context().close();
   },
 );

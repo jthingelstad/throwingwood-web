@@ -1872,8 +1872,8 @@ api and reads both rows.
 ## Gifts
 
 The gift card (backend/api/API.md "Gifts" and "The gift screen"): the home
-(`bootHome` in `src/main.js`) asks `account/news` (`src/net/news.js`) once a load once
-the account is heard, and shows the gifts not yet seen in one card over the home
+(`bootHome` in `src/main.js`) asks `account/news` (`src/net/news.js`) once the account
+is heard and again when the page comes back into view (at most every five minutes), and shows the gifts not yet seen in one card over the home
 (`src/ui/look/gift.jsx`) once the chips call has answered (so the Locker's tab, and the
 go button, are known) and nothing else is over it (`whenQuiet`: the opening, another
 dialog, Your games). One gift of chips, one emote, or several in a list; LATER and the
@@ -1882,7 +1882,8 @@ IT IN THE LOCKER (the Locker on the emote's own card, `openLockerTab`'s `show`, 
 the catalog and the player's emotes are in; its close leaves the Locker, the focus on
 the emote in Your emotes). Either, Escape or a tap on the dim marks every gift shown
 seen. Focus moves to the go button and Tab stays in the card; it goes back where it was.
-`tests/ui/gift.test.mjs` and `tests/game/gifts-client.test.mjs` hold it.
+A gift whose emote cannot be shown yet (no catalog) is left off the card, and unseen,
+until it can. `tests/ui/gift.test.mjs` and `tests/game/gifts-client.test.mjs` hold it.
 
 On a signed-in solo finish the client stores the pending recording with its
 `forAccount` before waiting for the badge baseline. The POST waits for that read
