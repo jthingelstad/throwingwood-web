@@ -133,3 +133,19 @@ test("local badge and emote catalogs include translated labels and descriptions"
     check(motion);
   }
 });
+
+test("throw feedback distinguishes a good throw from enabling a switch", () => {
+  const { phrases } = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  for (const [language, verdict] of [
+    ["sv", "RÄTT"],
+    ["de", "PASST"],
+  ]) {
+    for (const label of ["POWER", "ARC"]) {
+      assert.equal(
+        phrases[label + " ON"][language],
+        phrases[label][language] + " " + verdict,
+      );
+    }
+    assert.notEqual(phrases.ON[language], verdict);
+  }
+});
