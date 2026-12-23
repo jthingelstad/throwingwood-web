@@ -15,13 +15,13 @@ Use the pinned 4.1.0 engine in a development build.
 
     KUBB_STAGE_4=true KUBB_NODE_PITCH=1 KUBB_DEV_MODES=baseball npm run dev
 
-Open `http://127.0.0.1:4322/` in a test browser profile. The server keeps accounts
+Open `http://127.0.0.1:4322/play/` in a test browser profile. The server keeps accounts
 and mail in memory. Use only this local server and a made-up address for the steps below.
 
 - Open `/practice/` or `/p/k7m2qx4pz9ab?solo=1&play=1`. The first throw
   starts the guide. Follow the tip to white, then gold. Throw again at the
   same field kubb. Reopen the guide with `/practice/?lesson=hand`.
-- For Baseball, sign in locally from `/?social=accounts` using the code printed
+- For Baseball, sign in locally from `/play/?social=accounts` using the code printed
   by the local server. Open `/p/k7m2qx4pz9ab?solo=1&play=1&variant=baseball&social=accounts`.
   Start the game. Win the lag and bat last to watch the bot throw. Reload and
   choose Resume. A saved preview game resumes on 4.0.18.
