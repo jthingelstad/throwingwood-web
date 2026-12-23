@@ -1350,7 +1350,9 @@ engine's `modeFacts`. It answers `{ ok: true, engine, mode: { variant, engine, r
 each side's seat as the mode's own rules say it. Then, once and in one write per account, the
 match's row takes `checked: true`, its side's `facts`, the `rev` and `engine` that gave them,
 and what it `paid`. A racer who won by the king takes one more fact, `rivalDown`: how many kubbs the
-nearest rival still racing had down. When the seats say nobody won (`how: "too-close"`), so does each
+nearest rival still racing had down. In a race of two, the row of the racer who stayed says
+`rivalResigned: true` when the other resigned, for the two badges that count finished games across the
+modes ("Game night", "Best of friends"): a resigned game counts for neither. When the seats say nobody won (`how: "too-close"`), so does each
 player's line: `won: null` and that `how`, whatever the last snapshot had. Then the account's mode badges are counted ("Mode badges" below). A match that does not play again the same gets `checked: false`,
 pays nothing, and its winner is no longer said in `replay`'s `games`. One the reel function
 cannot play (it has no such engine, or not that revision of the mode yet) gets no verdict, and is

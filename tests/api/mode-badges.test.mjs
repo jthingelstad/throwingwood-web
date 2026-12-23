@@ -10,7 +10,7 @@ import {
   liveBadges,
   rankAt,
 } from "../../backend/api/mode-badges.mjs";
-import { withRival } from "../../backend/api/mode-games.mjs";
+import { withResigned, withRival } from "../../backend/api/mode-games.mjs";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
 import { servedList } from "../../src/badges/served.js";
@@ -165,6 +165,17 @@ test("a race's winner is told how near the nearest rival still racing was", () =
     { result: "won", runs: 7 },
   ])
     assert.equal(withRival(facts, [{ down: 5 }]), facts);
+});
+
+test("the other racer's resignation is told in a race of two alone", () => {
+  const facts = { result: "won", how: "last", lanes: 2 };
+  const told = (f, others) => withResigned(f, others).rivalResigned;
+  assert.equal(told(facts, [{ resigned: true }]), true);
+  assert.equal(withResigned(facts, [{ resigned: false }]), facts);
+  // a race of more went on without them, and another mode's `how` says it already
+  const more = [{ resigned: true }, { resigned: false }];
+  assert.equal(told({ ...facts, lanes: 3 }, more), undefined);
+  assert.equal(told({ result: "won" }, [{ resigned: true }]), undefined);
 });
 
 test("across the modes: Kubb is one, by day, by person and by the Pro bot", () => {

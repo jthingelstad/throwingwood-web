@@ -766,6 +766,85 @@ both(
   checking,
 );
 
+// Each racer's facts as the engine gives them (modes/speed/race.lua `facts`): one who resigns
+// has left, and `how` is how the race was decided.
+const racer = (more) => ({
+  lanes: 2,
+  how: "last",
+  resigned: false,
+  finished: false,
+  ...more,
+});
+const stayed = racer({ result: "won", place: 1 });
+const resigned = racer({
+  result: "lost",
+  place: 2,
+  resigned: true,
+  left: true,
+});
+const fell = { how: "king", finished: true };
+for (const [name, seats, credit] of [
+  ["A resigned counts for neither", { A: resigned, B: stayed }, 0],
+  ["B resigned counts for neither", { A: stayed, B: resigned }, 0],
+  [
+    "both finished counts for both",
+    {
+      A: racer({ result: "won", ...fell }),
+      B: racer({ result: "lost", ...fell }),
+    },
+    1,
+  ],
+  [
+    "one walked away from without resigning counts for both",
+    {
+      A: racer({ result: "won", ...fell }),
+      B: racer({ result: "lost", how: "king", down: 0 }),
+    },
+    1,
+  ],
+])
+  both(
+    `toward the badges for different modes, a race ${name}`,
+    async (s) => {
+      const { a, b, code, games, seats: on } = await two(s, "speed");
+      const m = match(s, code, on, {
+        variant: "speed",
+        meta: { ...META, setup: { ...META.setup, variant: "speed" } },
+      });
+      await m.start();
+      await m.act(1, { ...OVER, how: seats.A.how });
+      await m.keep();
+      reel.seats = seats;
+      try {
+        assert.deepEqual(await s.verify(), ["ok"]);
+      } finally {
+        reel.seats = null;
+      }
+      for (const [side, who] of Object.entries({ A: a, B: b })) {
+        const { json } = await s.call("GET", "/account/badges", {
+          cookie: who.cookie,
+          query: "variant=any",
+        });
+        const count = (id) => json.badges.find((x) => x.id === id).count ?? 0;
+        assert.deepEqual(
+          [count("gameNight"), count("bestOfFriends")],
+          [credit, credit],
+          side,
+        );
+        // its pay, and the win and played badges, are as they were
+        const won = seats[side].result === "won";
+        const gone = seats[side].resigned;
+        assert.equal(count("firstToTheKing"), won ? 1 : 0);
+        assert.equal(count("onYourMarks"), gone ? 0 : 1);
+        const [line] = await games(who);
+        const S = MODE_CHIPS.speed;
+        const full = S.played + (won && credit ? S.win.person : 0);
+        assert.equal(line.chips, gone ? 0 : full);
+      }
+    },
+    checking,
+  );
+
 both(
   "a mode's chips are read by who has the mode",
   async (s) => {

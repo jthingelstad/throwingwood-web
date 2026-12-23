@@ -176,6 +176,14 @@ export function withRival(facts, others) {
   return down.length ? { ...facts, rivalDown: Math.max(...down) } : facts;
 }
 
+// A race of two that the other racer resigned says so on both rows (`rivalResigned`): the facts
+// of the one who stayed do not, and a race's `how` is how it was decided. The badges for
+// finishing games in different modes read it, and nothing else does.
+export const withResigned = (facts, others) =>
+  facts.lanes === 2 && others.length === 1 && others[0]?.resigned === true
+    ? { ...facts, rivalResigned: true }
+    : facts;
+
 export function createModeGames({ store, tags, now, log = () => {} }) {
   const chips = createModeChips({ store, now });
   const badges = createModeBadges({ store, now });
@@ -316,7 +324,7 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
       else if (played) {
         const facts = played.seats[row.side] ?? {};
         await chips.pay(id, row, {
-          facts: withRival(facts, others),
+          facts: withResigned(withRival(facts, others), others),
           // the check says nobody won it, whatever its last snapshot had
           ...(facts.how === TOO_CLOSE
             ? { more: { winner: null, how: TOO_CLOSE } }
