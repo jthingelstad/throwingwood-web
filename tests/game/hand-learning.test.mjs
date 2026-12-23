@@ -1,3 +1,4 @@
+import { counter } from "../../src/net/counts.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handLearning } from "../../src/game/hand-learning.js";
@@ -86,4 +87,22 @@ test("watching, guided throws, let-downs, race, opening and CPU do not spend a t
     "hand_game_finished",
   ]);
   assert.deepEqual(store.get("handProgress"), { lesson: true, finished: true });
+});
+
+test("Kid pitches neither consume the first 4.1 throw nor record a milestone", () => {
+  const { events, learn, store } = setup();
+  const l = learn();
+  counter().setKid(true);
+  try {
+    l.lesson(game, true);
+    l.landed(l.released(game, action), knock);
+    l.finished(game);
+    l.letDown(game);
+    assert.equal(store.size, 0);
+    assert.deepEqual(events, []);
+  } finally {
+    counter().setKid(false);
+  }
+  l.landed(l.released(game, action), knock);
+  assert.deepEqual(events, ["hand_started", "hand_hit_1"]);
 });
