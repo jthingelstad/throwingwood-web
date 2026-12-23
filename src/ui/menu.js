@@ -65,6 +65,13 @@ function gameDevice(game, sound) {
   };
 }
 
+export const RESIGN_ASK = {
+  title: "Resign this game?",
+  words: "This cannot be undone.",
+  no: "KEEP PLAYING",
+  yes: "RESIGN",
+};
+
 export class Menu {
   // hooks: { game, sound, howto, home, resign?, scene?, sheet?, rules?, report?, view?, release?: { text, detail }, mode }
   // view: { get() -> "wide" | "thrower", set(v) }
@@ -101,8 +108,10 @@ export class Menu {
       if (e.target === scrim) this.close();
     });
     this.settings = null;
+    this.asking = false;
     const render = () => {
       clear(body);
+      if (this.asking) return body.append(...this.resignCard());
       const n = game.need;
       const inMatch = game.mode === "match" && n && n.kind !== "over";
       const plays = game.localSide != null || !!game.seat?.sides?.length;
@@ -225,7 +234,7 @@ export class Menu {
           canResign
             ? button(
                 resigning ? "RESIGNING..." : "RESIGN",
-                act(this.hooks.resign),
+                () => this.askResign(),
                 "quiet",
                 { disabled: resigning, "data-test": "menu-resign" },
               )
@@ -251,12 +260,51 @@ export class Menu {
     this.esc = (e) => {
       if (!keyNamed("back", e)) return;
       if (this.settings) this.closeSettings();
+      else if (this.asking) this.askResign(false);
       else this.close();
     };
     window.addEventListener("keydown", this.esc);
     requestAnimationFrame(() =>
       body.querySelector("[data-default]")?.focus({ preventScroll: true }),
     );
+  }
+
+  // RESIGN asks first, in the menu's own place: the menu stays open under the question, so
+  // what it holds (a race against the computer) stays held, and a shared pitch's game goes
+  // on behind it. No, or Escape, is back to the menu or the pitch with nothing changed.
+  askResign(on = true) {
+    if (!this.el) return;
+    this.asking = on;
+    this.body.setAttribute("aria-label", on ? RESIGN_ASK.title : "Menu");
+    this.render();
+    this.body
+      .querySelector(on ? "[data-default]" : "[data-test=menu-resign]")
+      ?.focus({ preventScroll: true });
+  }
+
+  resignCard() {
+    return [
+      h("h2.display", RESIGN_ASK.title),
+      h("p", RESIGN_ASK.words),
+      button(RESIGN_ASK.no, () => this.close(), "go wide", {
+        "data-default": true,
+        "data-test": "resign-no",
+      }),
+      h(
+        "div.card-foot",
+        h("span"),
+        button(
+          RESIGN_ASK.yes,
+          () => {
+            this.close();
+            // (a shared pitch's game may have ended while this asked)
+            if (this.hooks.game.need?.kind !== "over") this.hooks.resign();
+          },
+          "quiet",
+          { "data-test": "resign-yes" },
+        ),
+      ),
+    ];
   }
 
   // Settings from the menu: the device's rows as a card of their own in the menu's

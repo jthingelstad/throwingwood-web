@@ -2603,6 +2603,7 @@ browserTest(
         }, ahead);
         await page.click("[data-test=menu]");
         await page.click("[data-test=menu-resign]");
+        await page.click("[data-test=resign-yes]");
         await page.waitForSelector("[data-test=winner]");
         const st = await page.evaluate(() => {
           const g = window.__kubb.game;
@@ -2694,6 +2695,7 @@ browserTest("a match against the computer survives a reload", async () => {
     // it ends (RESIGN): recorded once, whole, and the save is gone
     await page.click("[data-test=menu]");
     await page.click("[data-test=menu-resign]");
+    await page.click("[data-test=resign-yes]");
     await page.waitForSelector("[data-test=winner]");
     const rec = await page.evaluate(() => ({
       n: window.__kubb.recorded.length,
@@ -2955,6 +2957,7 @@ browserTest(
       await startMatch();
       await page.click("[data-test=menu]");
       await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
       await page.waitForSelector("[data-test=winner]");
       await page.waitForFunction(() => Promise.all(window.__kubb.recorded));
       assert.equal(await kept(), null, "the finished match left the slot");
@@ -2978,6 +2981,7 @@ browserTest(
       await startMatch();
       await page.click("[data-test=menu]");
       await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
       await page.waitForFunction(() =>
         Object.values(
           JSON.parse(localStorage.getItem("kubb:soloPending") ?? "{}"),
@@ -3047,6 +3051,7 @@ browserTest(
     const resign = async () => {
       await page.click("[data-test=menu]");
       await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
       await page.waitForSelector("[data-test=winner]");
     };
     const keptCount = async (n) => {

@@ -137,6 +137,7 @@ browserTest(
       });
       await page.click("[data-test=menu]");
       await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
       // the computer's turn is made with no frames shown, computed in slices (engine
       // 1.7.0: a throw still being computed goes in first): over within moments, and
       // nothing played meanwhile
@@ -229,6 +230,7 @@ browserTest(
       );
       await page.click("[data-test=menu]");
       await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
       await overSoon(page);
       const at = await page.evaluate(() => ({
         kind: window.__kubb.game.need?.kind,
@@ -351,6 +353,59 @@ browserTest(
       assert.deepEqual(pageErrors(page), []);
     } finally {
       await page.context().close();
+    }
+  },
+);
+
+browserTest(
+  "RESIGN asks first: Escape is back to the menu, KEEP PLAYING to the pitch, RESIGN ends it",
+  { timeout: 60000 },
+  async () => {
+    const page = await open(env, "/p/abcdefgh?solo=1&nohowto=1");
+    try {
+      await page.click("[data-test=start]");
+      await waitPhase(page, "aim", 10000);
+      const kind = () => page.evaluate(() => window.__kubb.game.need?.kind);
+      const ask = page.getByRole("dialog", { name: "Resign this game?" });
+      await page.click("[data-test=menu]");
+      const first = await page.locator("[data-test=menu-resign]").boundingBox();
+      await page.click("[data-test=menu-resign]");
+      await ask.waitFor();
+      // a second tap in the same place does not say yes
+      const yes = await page.locator("[data-test=resign-yes]").boundingBox();
+      const [x, y] = [first.x + first.width / 2, first.y + first.height / 2];
+      assert.ok(
+        x < yes.x ||
+          x > yes.x + yes.width ||
+          y < yes.y ||
+          y > yes.y + yes.height,
+        "the answer is not under the first tap",
+      );
+      assert.equal(
+        await page.evaluate(() => document.activeElement?.dataset.test),
+        "resign-no",
+      );
+      await page.keyboard.press("Escape");
+      await page.locator("[data-test=menu-back]").waitFor();
+      await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-no]");
+      await page
+        .locator("[data-test=menu-card]")
+        .waitFor({ state: "detached" });
+      assert.notEqual(await kind(), "over");
+      assert.equal(await page.evaluate(() => window.__kubb.game.modal), 0);
+      // the menu opens as itself again
+      await page.click("[data-test=menu]");
+      await page.click("[data-test=menu-resign]");
+      await page.click("[data-test=resign-yes]");
+      await page.waitForFunction(
+        () => window.__kubb.game.need?.kind === "over",
+        null,
+        { timeout: 30000 },
+      );
+      assert.deepEqual(pageErrors(page), []);
+    } finally {
+      await page.close();
     }
   },
 );
