@@ -2141,6 +2141,48 @@ test("/privacy/: the game's error reports", () => {
   );
 });
 
+test("4.0 explains private language choices, device fallback and anonymous practice counts", () => {
+  const render = (path, stage4, social = {}) =>
+    PAGES.find((p) => p.path === path).render({ config: { stage4 }, social });
+  const privacy = render("/privacy/", true);
+  assert.match(
+    privacy,
+    /As a guest, your language choice stays on this device/,
+  );
+  assert.match(privacy, /Automatic clears that choice/);
+  assert.match(privacy, /one code for English, Swedish or German/);
+  assert.match(
+    privacy,
+    /Sign-in emails and pitch notifications use your choice first, then that device language, then English/,
+  );
+  assert.match(
+    render("/privacy/", true, { accountRecovery: true }),
+    /Sign-in and recovery emails/,
+  );
+  assert.match(
+    privacy,
+    /Both language settings are private.*DOWNLOAD MY DATA includes them and DELETE ACCOUNT removes them/,
+  );
+  assert.match(privacy, /stay signed in on several devices/);
+  assert.doesNotMatch(privacy, /signing in on another signs you out/);
+  assert.match(privacy, /first knockdown.*7–12.*including throws in practice/);
+  assert.match(privacy, /counts carry no recording of a throw/);
+  const support = render("/support/", true);
+  assert.match(
+    support,
+    /Settings, then Language.*English, Svenska or Deutsch.*Automatic/,
+  );
+  assert.match(support, /Signing out brings back your guest setting/);
+  assert.match(support, /last device language sent to the game, then English/);
+  for (const html of [privacy, support])
+    assert.doesNotMatch(html, /Baseball Kubb|Speed Kubb|Power Kubb/);
+  for (const path of ["/privacy/", "/support/"])
+    assert.doesNotMatch(
+      render(path, false),
+      /language choice|Settings, then Language|first knockdown/,
+    );
+});
+
 test("Sign-in help and privacy follow the independent account switches", () => {
   const render = (path, social) =>
     PAGES.find((p) => p.path === path).render({ config: {}, social });

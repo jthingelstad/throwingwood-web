@@ -155,9 +155,19 @@ export const CONTENT_FILES = fs
   .filter((f) => f.endsWith(".md"))
   .sort();
 
+// Keep the same marks on /rules/ and in llms.txt for the throw in this build.
+export const throwSequence = (stage4) =>
+  stage4
+    ? "THROW, tap at the white stripes for POWER and tap at the gold mark for RELEASE."
+    : "THROW, tap in the stripes for POWER and tap on the solid mark for RELEASE.";
+
 // The words a page's {{...}} take, from the build's config.
 export const wordsFor = (config = {}) => ({
   play: config.gameBase ? `${config.gameBase}/` : "/#play",
+  throwSequence: throwSequence(config.stage4),
+  get throwSteps() {
+    return read(config.stage4 ? "throw-hand.md" : "throw-meter.md").body.trim();
+  },
 });
 
 export function fragment(name, config = {}) {
@@ -173,7 +183,12 @@ function markdownPage(file) {
   return {
     path: meta.path,
     file: `${meta.path.slice(1)}index.html`,
-    sources: [`content/${file}`],
+    sources: [
+      `content/${file}`,
+      ...(body.includes("{{throwSteps}}")
+        ? ["content/throw-hand.md", "content/throw-meter.md"]
+        : []),
+    ],
     // the words are read again at each build, so `npm run dev` shows an edit at once
     render: ({ tinylytics, config = {} }) => {
       const { meta, body } = read(file);
