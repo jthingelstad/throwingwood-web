@@ -7,7 +7,13 @@ import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
+import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
+import {
+  mayKeepHome,
+  readModes,
+  grantModes,
+  revokeModes,
+} from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
 import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { MODE_CHIPS } from "../../backend/api/mode-chips.mjs";
@@ -1928,4 +1934,136 @@ both(
       });
   },
   () => checking(),
+);
+
+both(
+  "public starts need a compatible client and never change private grants",
+  async (s) => {
+    const { cookie, id } = await s.signIn("home@example.test");
+    const policy = modePolicy({
+      publicModes: ["baseball", "power"],
+      disabled: { power: T0 },
+    });
+    await grantModes(s.store, id, ["speed", "power"]);
+    const headers = { "x-throwing-wood-modes": "4.1" };
+    const profile = async (headers) =>
+      (await s.call("GET", "/account", { cookie, headers })).json.account;
+    const info = await s.call("GET", "/modes");
+    assert.equal(info.status, 200);
+    assert.deepEqual(info.json, {
+      engine: "4.1",
+      public: ["baseball"],
+      disabled: ["power"],
+      beta: ["power"],
+    });
+    assert.deepEqual((await profile()).modes, ["speed"]);
+    assert.deepEqual((await profile(headers)).modes, ["baseball", "speed"]);
+    assert.deepEqual((await profile(headers)).modesEnded, ["power"]);
+    assert.deepEqual(await readModes(s.store, id), ["power", "speed"]);
+    await s.call("PUT", "/account/card", {
+      cookie,
+      headers,
+      body: { name: "Brave Birch", king: "snow" },
+    });
+    const token = (
+      await s.call("POST", "/account/card-token", {
+        cookie,
+        headers,
+        body: { pitch: "abcdefghjkmn" },
+      })
+    ).json.card;
+    assert.deepEqual(
+      JSON.parse(Buffer.from(token.split(".").at(-2), "base64url")).m,
+      ["baseball", "speed"],
+    );
+    const make = async (variant, headers) =>
+      (
+        await s.call("POST", "/pitches", {
+          cookie,
+          headers,
+          body: { variant, mode: "invite" },
+        })
+      ).status;
+    assert.equal(await make("baseball"), 403);
+    assert.equal(await make("baseball", headers), 201);
+    assert.equal(await make("power", headers), 403);
+    for (const offset of [-1, 0, 1])
+      assert.equal(
+        await mayKeepHome(s.store, id, "power", T0 + offset, T0 + 1, policy),
+        offset < 0,
+      );
+    assert.equal(
+      await mayKeepHome(
+        s.store,
+        id,
+        "power",
+        T0 - 1,
+        T0 + 31 * 86400000,
+        policy,
+      ),
+      false,
+    );
+  },
+  () => ({
+    policy: modePolicy({
+      publicModes: ["baseball", "power"],
+      disabled: { power: T0 },
+    }),
+  }),
+);
+
+both(
+  "native turn pushes go only to devices able to open modes",
+  async (s) => {
+    const { b, code, seats } = await two(s);
+    const ios = "a".repeat(64),
+      android = "b".repeat(80);
+    const add = async (platform, token, modeTurns) =>
+      assert.equal(
+        (
+          await s.call("PUT", "/account/device", {
+            cookie: b.cookie,
+            body: { platform, token, modeTurns },
+          })
+        ).status,
+        204,
+      );
+    await add("ios", ios, true);
+    await add("android", android, true);
+    await add("ios", "c".repeat(64));
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1);
+    const turn = async (seq) => {
+      heard.sent.length = 0;
+      assert.equal(
+        (
+          await s.push(
+            "turn",
+            code,
+            {
+              n: 1,
+              seq,
+              head: seq,
+              side: "B",
+              accounts: [b.id],
+              variant: "baseball",
+            },
+            { k: `turn:1:${seq}` },
+          )
+        ).status,
+        200,
+      );
+      return heard.sent.map((d) => d.token).sort();
+    };
+    assert.deepEqual(await turn(1), [ios, android]);
+    assert.deepEqual(await turn(1), []);
+    await add("ios", ios);
+    await m.act(2);
+    assert.deepEqual(await turn(2), [android]);
+  },
+  () => {
+    heard = senders();
+    return { senders: { ios: heard.ios, android: heard.android } };
+  },
 );

@@ -324,7 +324,19 @@ export function staticImports(outputs, entryPoint) {
 }
 
 // A development build can opt into the next app engine. Neither a query
-// parameter nor the production builder can enable it on the live site.
+// parameter nor a development env var can enable it on the live site.
+// A production 4.x build requires the new Kubb minor on the recorded checker.
+export function releaseEngines(version, checked) {
+  if (!version.startsWith("4.")) return null;
+  const carried = clientEngines(undefined, { stage4: true });
+  const expected = carried.map((e) => e.mm).join(",");
+  if (checked !== expected)
+    throw new Error(
+      `4.x requires the checker and API on ${expected} before building for production`,
+    );
+  return carried;
+}
+
 export function stagingEngines({ production, stage4, env = process.env }) {
   if (stage4 && production)
     throw new Error("KUBB_STAGE_4 is for local builds only");
@@ -338,8 +350,17 @@ export async function buildSite({
   stage4 = process.env.KUBB_STAGE_4 === "true",
   quiet = false,
 } = {}) {
-  const carried = stagingEngines({ production, stage4 });
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
+  const selected = stagingEngines({ production, stage4 });
+  const release4 =
+    production &&
+    releaseEngines(
+      pkg.version,
+      JSON.parse(await fs.readFile("infra/deployment.json", "utf8")).reels
+        ?.engines,
+    );
+  const carried = release4 || selected;
+  stage4 ||= !!release4;
 
   // Each carried engine's Lua sources (vendor/engine, vendor/engines/<mm>), one
   // module map apiece.

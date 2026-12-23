@@ -281,7 +281,13 @@ let reelKeys = config.reels ? { codeKey: config.reels.codeKey } : null;
 // The engines the reel function carries: every vendored one by major.minor, newest
 // first ("0.7", later "0.8,0.7"), the same set tools/reels-bundle.mjs packages
 // (docs/ENGINES.md). The pitches stack takes it from the site stack's ReelEngines output.
-const reelEngines = reelEnginesOf();
+// A new Kubb minor is an explicit promotion. Subsequent changes preserve
+// the live list, including when made before the deployment record is merged.
+const reelEngines = reelEnginesOf(undefined, {
+  stage4:
+    process.env.KUBB_RELEASE_4 === "true" ||
+    site.ReelEngines?.split(",").includes("4.1"),
+});
 
 // The pitches stack first: it needs only the site stack's code bucket and reel
 // function, which are there already, and the site stack then takes its URL and table.

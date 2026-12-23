@@ -122,6 +122,7 @@ import { createPushReceiver } from "./push-receiver.mjs";
 import { homeLog, homePositions } from "./sections.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
 import { errorLine, logLine } from "../log.mjs";
+import { MODE_POLICY } from "../pitch-server/mode-policy.mjs";
 import { majorMinor } from "../reels/tag.mjs";
 import { resultOfKept } from "./kept.mjs";
 import { deviceGameTarget, pitchGameTarget } from "./tags.mjs";
@@ -140,6 +141,7 @@ export const ROUTES = {
   "/reel": "POST",
   "/share": "POST",
   "/health": "GET",
+  "/modes": "GET",
 };
 
 // How many times a verification is asked while the reel function is busy (each waits
@@ -175,6 +177,7 @@ export function createApi({
   secret = async () => null,
   origins = [],
   originKey = null,
+  policy = MODE_POLICY,
   accounts = null,
   watch = null,
   badges = null,
@@ -223,24 +226,30 @@ export function createApi({
       })
     : null;
   // accounts: createAccounts's options (accounts.mjs) less the log, or null: closed
-  const account = accounts
-    ? createAccounts({
-        now,
-        log,
-        did,
-        pitches: store,
-        badges: badger,
-        modeChecks,
-        sheets: { readGame, renderSheet, engines: reelEngines },
-        eraseGames,
-        ...accounts,
-      })
-    : null;
+  const accountRoutes = (policy) =>
+    accounts
+      ? createAccounts({
+          policy,
+          now,
+          log,
+          did,
+          pitches: store,
+          badges: badger,
+          modeChecks,
+          sheets: { readGame, renderSheet, engines: reelEngines },
+          eraseGames,
+          ...accounts,
+        })
+      : null;
+  // Both views use the same session, rate limits and account rows. Older
+  // clients keep private grants alone, including a 4.0 preview in progress.
+  const account = accountRoutes({ ...policy, listed: [] });
+  const supported = policy.listed.length ? accountRoutes(policy) : account;
   // Watch a pitch's pushes and the places' counts (social.mjs createWatch): the push
   // function's, from `watch` ({ store, apns }), or null: a `lobby` push is taken and
   // nothing is sent, a `keep` counts nothing
   const watcher = watch
-    ? createWatch({ now, log, did, pitches: store, ...watch })
+    ? createWatch({ now, log, did, pitches: store, policy, ...watch })
     : null;
   // a game mode's matches from Home, kept on their player's account
   const modeGames = account
@@ -483,7 +492,9 @@ export function createApi({
     // (one that began before the mode was taken away is still taken)
     if (
       !acct ||
-      !(await account.mayKeepHome(
+      !(await (
+        majorMinor(g.engine) === policy.client.engine ? supported : account
+      ).mayKeepHome(
         acct,
         from ?? {
           variant: JSON.parse(g.start)?.opts?.variant,
@@ -1199,7 +1210,8 @@ export function createApi({
             headers: {
               ...extra,
               "access-control-allow-methods": `${methods.join(", ")}, OPTIONS`,
-              "access-control-allow-headers": "content-type",
+              "access-control-allow-headers":
+                "content-type, x-throwing-wood-modes",
               "access-control-max-age": "86400",
             },
             body: "",
@@ -1208,7 +1220,11 @@ export function createApi({
           throw new ApiError("method", `Use ${methods.join(" or ")} here.`);
         if (!account)
           throw new ApiError("accounts-off", "Accounts are not open yet.");
-        return withHeaders(await account.handle(req, path), extra);
+        const routes =
+          req.headers["x-throwing-wood-modes"] === policy.client.engine
+            ? supported
+            : account;
+        return withHeaders(await routes.handle(req, path), extra);
       }
       const want = Object.hasOwn(allowed, path) && allowed[path];
       if (!want) throw new ApiError("not-found", "There is nothing here.");
@@ -1233,6 +1249,8 @@ export function createApi({
         throw new ApiError("method", `Use ${want} here.`);
       if (path === "/push") return json(200, await receivePush(req));
       if (path === "/replay") return withHeaders(await replay(req), extra);
+      if (path === "/modes")
+        return withHeaders(json(200, policy.client), extra);
       if (path === "/health")
         return withHeaders(json(200, { ok: true, ...(await build()) }), extra);
       if (req.body.length > limits.bodyBytes)

@@ -975,6 +975,8 @@ such a pitch and plays it on 1.13 as ever, and offers no Kid itself (docs/MULTIP
   engine. The snapshot and message size limits apply to the bytes sent.
 - `over`: true on the action that ends the match. The pitch then takes no more actions
   for it and reports the kept replay.
+- A mode paused by the service (server 63) refuses a new `start` with `variant`,
+  `why: "account"` even if the card predates the pause. The current match may finish.
 - `claim`: true to end a mode's match for a side that has not thrown for a week (server 61,
   section 4e); not read on Kubb's pitches.
 - `c`: optional client tag (`web`, `ios`, `android`; from the Apple app `ipados`, `mac`

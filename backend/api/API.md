@@ -39,6 +39,7 @@ A trailing slash is ignored. Every answer is JSON with `cache-control: no-store`
 | `reel`   | POST   | `{ "pitch": <code>, "n"?: <game>, "v"?: <kept replay version> }` |
 | `share`  | POST   | `{ "g": { "client"?, "engine", "start", "log", "end" } }`        |
 | `health` | GET    | none ("health" below)                                            |
+| `modes`  | GET    | none ("Modes" below)                                             |
 
 The account calls (`account/...` and `places`) are in "Accounts" below, and the pitch
 record's (`pitches`, `pitch/<code>`) in "The pitch record".
@@ -1253,14 +1254,28 @@ generate-vapid-keys` writes them; the client function reads the public half too,
 
 ## Modes
 
-Game modes are a preview, for flagged accounts alone. In code, on the wire and in storage
+Game modes stay private until enabled for supported clients. In code, on the wire and in storage
 a mode is a **`variant`** (`mode` was taken: a pitch's is invite, open or nearby). The ids
 are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`, `speed`. Kubb is the
 absence of the key: a client that names no mode is answered byte for byte as before.
 
+**Availability.** `GET /modes` needs no session and returns only the public policy.
+For example, `{"engine":"4.1","public":[],"disabled":[],"beta":["power"]}`.
+Cache only a validated public response for offline starts. Refresh when back online.
+The Beta label describes Power's rules and balance, independent of access.
+
+Clients on 4.1 send `x-throwing-wood-modes: 4.1` on sign-in and account calls, including
+pitch creation and card requests. These clients receive public modes alongside their own
+private grants. Other builds see only private grants. The request header describes
+capability and grants no private access. Mode results use the recorded engine.
+A disabled mode supersedes either grant. Keep it in the public list when pausing an
+already public mode. The pause timestamp in `backend/pitch-server/mode-policy.mjs`
+lets earlier matches finish under the same limits as a revoked flag. Publish the same
+policy to both services so the pitch refuses a fresh start even on an old card.
+
 **The flag.** An account that may play modes has them in every `account` answer,
 `modes: ["baseball", "power"]`, with `turnNotices` ("Your turn" below); the key is absent for one with none, and so for every
-account without the flag. Its card token carries the same list as `m` ("The card token"),
+account without access. Its card token carries the same list as `m` ("The card token"),
 so a change reaches a pitch with the next token. No call of the api sets it: the operator
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
@@ -1477,8 +1492,9 @@ before a computer's throw that was due by the time the race was decided does not
 **Your turn.** When a mode's match waits on a player who has been off the pitch for a
 minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
 once for that turn: "It’s your turn on Driftwood Cove. Tap to play." It goes to the account's
-**browsers alone** (`account/device` rows of platform `web`), never to an app, which cannot
-open a mode's pitch; the push service keeps it a day (`turnTtl`) for a browser that is off. Its
+browsers and native apps registered with `modeTurns: true` on `PUT /account/device`.
+Omit the field on older builds to clear the capability when registering again.
+The web push service keeps the message for a day (`turnTtl`). Its
 payload is Watch a pitch's, `{ title, body, pitch }`, so a tap opens the pitch. Nothing goes to an
 account without the mode (unless the match began before it was taken away), or when anybody has played since the push was made (`head`, the last action it knew of). `PUT account/turn-notices`
 `{ on: false }` turns them off for the account (its `turn-notices` row; every device),

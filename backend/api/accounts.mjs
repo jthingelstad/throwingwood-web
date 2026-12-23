@@ -52,6 +52,7 @@ import {
   TURN_NOTICES_SK,
   modesIndex,
   mayKeepHome,
+  effectiveModes,
   modesEnded,
   modesOfRow,
 } from "./modes-flag.mjs";
@@ -327,6 +328,7 @@ const slotOf = (row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
 export function createAccounts({
+  policy,
   store,
   sendMail,
   turnstile = null,
@@ -841,9 +843,10 @@ export function createAccounts({
       ]);
     if (!mail) return null;
     const linked = PROVIDERS.filter((_, i) => links[i]);
-    const modes = modesOfRow(flag);
+    const effective = effectiveModes(flag, policy);
+    const modes = modesOfRow(effective);
     // and those it had, whose started matches may finish
-    const ended = modesEnded(flag);
+    const ended = modesEnded(effective);
     const quiet =
       (modes || ended) && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
     return {
@@ -2327,7 +2330,7 @@ export function createAccounts({
   return {
     handle,
     mayKeepHome: (id, from) =>
-      mayKeepHome(store, id, from.variant, from.started, now()),
+      mayKeepHome(store, id, from.variant, from.started, now(), policy),
     sessionAccount,
     sessionCardName,
     tags,

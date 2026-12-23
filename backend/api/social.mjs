@@ -1841,6 +1841,7 @@ export function createSocial({
             sk: `device#${th}`,
             token,
             platform: msg.platform,
+            ...(msg.modeTurns === true ? { modeTurns: true } : {}),
             sandbox: msg.sandbox === true,
             ...(keys ? { p256dh: keys.p256dh, auth: keys.auth } : {}),
             at: now(),

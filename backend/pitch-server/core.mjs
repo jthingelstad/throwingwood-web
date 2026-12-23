@@ -35,6 +35,7 @@ import {
   modeScene,
   snapFacts,
 } from "./variants.mjs";
+import { MODE_POLICY } from "./mode-policy.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -295,6 +296,7 @@ export function resolveOptions(options = {}) {
   if (typeof pin !== "boolean") throw new TypeError(`pin: ${pin}`);
   return Object.freeze({
     limits,
+    disabledModes: options.disabledModes ?? MODE_POLICY.client.disabled,
     commitOrder,
     unknownPitch,
     cardKey,
@@ -3139,6 +3141,13 @@ function onStart(cx, conn, who, msg) {
       "A race starts once everyone in it is connected.",
       { away: awayFrom(st, msg.doc) },
     );
+  // A card minted before a pause may still list this mode. Existing
+  // games keep their seats, actions and reconnect path.
+  if (st.opts.disabledModes.includes(variantOf(st)))
+    throw new PitchError("variant", VARIANT_WHY.start, {
+      why: "account",
+      variant: variantOf(st),
+    });
   // nor with a player here to finish a match of a mode their account has no more
   const without = withoutMode(st, msg.doc);
   if (without.length)

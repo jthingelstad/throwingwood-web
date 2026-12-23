@@ -46,6 +46,23 @@ The local checker package contains all four bundles. The production Kubb
 allow-list remains 3.3 and 3.2. Promotion and the site stack update are separate
 release steps.
 
+### Check the 4.x release candidate
+
+For offline and returning guest coverage on loopback, set
+`KUBB_DEV_PUBLIC_MODES=baseball,speed,power` with `KUBB_STAGE_4=true`. Try
+`KUBB_DEV_DISABLED_MODES=power` too. The public endpoint remains independent of
+`KUBB_DEV_MODES`, the private account list. Neither switch runs on the hosted service.
+
+A production build of app 4.x requires the recorded checker list `4.1,3.3,3.2`.
+Follow [Adding an engine](CHECKS.md#engines) with the service changes first.
+Run the site plan and apply with `KUBB_RELEASE_4=true` for the first addition of 4.1.
+The pitches stack takes the list from the site output. Verify both services before
+committing the updated deployment record. A subsequent site update keeps 4.1.
+The replay-only command refuses an engine list change. Keep the previously
+deployed play bundle through these steps. After the coordinated promotion the
+production build selects the same engines as the local 4.x candidate, still with
+the private preview reader. Public mode grants are a separate decision.
+
 ## Engines 3.2 and 3.3 together (since 2026-12-20)
 
 **Every client but the Playdate carries two engines again** (Jamie, 2026-12-20: "we need
