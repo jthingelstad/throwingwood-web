@@ -479,6 +479,10 @@
     "sv": "En ny version finns. Ladda om för att fortsätta spela med vänner",
     "de": "Neue Version verfügbar. Lade neu, um mit Freunden weiterzuspielen"
   },
+  "A newer game was saved in another tab.": {
+    "sv": "Ett nyare spel sparades på en annan flik.",
+    "de": "In einem anderen Tab wurde ein neueres Spiel gespeichert."
+  },
   "A newer match against a bot, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.": {
     "sv": "En nyare match mot en bot i en annan flik sparas nu på enheten. Du kan spela vidare här, men matchen försvinner om du laddar om.",
     "de": "Ein neueres Spiel gegen einen Bot in einem anderen Tab ist jetzt gespeichert. Du kannst hier weiterspielen. Beim Neuladen geht dieses Spiel verloren."
@@ -919,6 +923,10 @@
     "sv": "Tillbaka för mer, {0}?",
     "de": "Lust auf mehr, {0}?"
   },
+  "Back to lobby": {
+    "sv": "Tillbaka till lobbyn",
+    "de": "Zurück zur Lobby"
+  },
   "Back to the Locker": {
     "sv": "Tillbaka till skåpet",
     "de": "Zurück zum Spind"
@@ -1046,6 +1054,10 @@
   "Best of friends": {
     "sv": "Bästa vänner",
     "de": "Beste Freunde"
+  },
+  "Beta": {
+    "sv": "Beta",
+    "de": "Beta"
   },
   "Big Stretch": {
     "sv": "Stor sträckning",
@@ -1917,6 +1929,10 @@
   },
   "Final": {
     "sv": "Slutresultat",
+    "de": "Endstand"
+  },
+  "Final standings": {
+    "sv": "Slutställning",
     "de": "Endstand"
   },
   "Final · Baseball Kubb": {
@@ -3023,6 +3039,10 @@
     "sv": "Mest använda här",
     "de": "Hier am häufigsten genutzt"
   },
+  "Moves and balance may change.": {
+    "sv": "Drag och spelbalans kan ändras.",
+    "de": "Spielzüge und Balance können sich ändern."
+  },
   "My Bad": {
     "sv": "Mitt fel",
     "de": "Mein Fehler"
@@ -3787,6 +3807,10 @@
     "sv": "Öppnar planen…",
     "de": "Spielfeld wird geöffnet…"
   },
+  "Opening throw lost": {
+    "sv": "Öppningskastet gick förlorat",
+    "de": "Eröffnungswurf verloren"
+  },
   "Options": {
     "sv": "Alternativ",
     "de": "Optionen"
@@ -4519,9 +4543,17 @@
     "sv": "Fortsätt",
     "de": "Fortsetzen"
   },
+  "Resume the newer game to keep playing.": {
+    "sv": "Fortsätt det nyare spelet för att spela vidare.",
+    "de": "Setze das neuere Spiel fort, um weiterzuspielen."
+  },
   "Rethrow": {
     "sv": "Kasta om",
     "de": "Erneut werfen"
+  },
+  "Return to the lobby and start a new game. This game won’t count.": {
+    "sv": "Gå tillbaka till lobbyn och starta ett nytt spel. Det här spelet räknas inte.",
+    "de": "Kehre zur Lobby zurück und starte ein neues Spiel. Dieses Spiel zählt nicht."
   },
   "Rhythm and range": {
     "sv": "Rytm och bredd",
@@ -4950,6 +4982,10 @@
   "Sign in to make a pitch that lasts.": {
     "sv": "Logga in för att skapa en plan som finns kvar.",
     "de": "Melde dich für ein dauerhaftes Spielfeld an."
+  },
+  "Sign in to play with a friend.": {
+    "sv": "Logga in för att spela med en vän.",
+    "de": "Melde dich an, um mit jemandem zu spielen."
   },
   "Sign in to put this pitch in Pitches near me.": {
     "sv": "Logga in för att visa planen i Planer nära mig.",
@@ -6106,6 +6142,10 @@
   "This match's version of Throwing Wood did not load. Reload the page to try again.": {
     "sv": "Matchens version av Throwing Wood kunde inte läsas in. Ladda om sidan och försök igen.",
     "de": "Die für dieses Spiel nötige Version von Throwing Wood wurde nicht geladen. Lade die Seite neu und versuche es erneut."
+  },
+  "This mode is currently unavailable.": {
+    "sv": "Det här läget är inte tillgängligt just nu.",
+    "de": "Dieser Modus ist derzeit nicht verfügbar."
   },
   "This one is not open yet": {
     "sv": "Det här är inte öppet än",

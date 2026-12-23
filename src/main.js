@@ -109,6 +109,7 @@ import { startSocial, socialReady, socialOn } from "./net/social.js";
 import { language } from "./game/language.js";
 import { reads } from "./net/read-cache.js";
 import { accountApi } from "./net/account.js";
+import { usePublicModes } from "./net/api.js";
 import { badgesApi, knownFrom } from "./net/badges.js";
 import { chipsApi, chipsShown } from "./net/chips.js";
 import { matchPayment } from "./ui/end-chips.jsx";
@@ -199,6 +200,7 @@ import {
 } from "./net/counts.js";
 
 const config = readConfig();
+usePublicModes(config.stage4);
 // Consume a scanned code before any asynchronous startup or storage handoff.
 const steamRequest =
   config.mode === "steam" ? steamCode(location.hash.slice(1)) : null;
