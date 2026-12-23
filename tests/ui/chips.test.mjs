@@ -92,6 +92,7 @@ test("a gift says it is a gift, and the emote that came with it", () => {
           emote: "crying-baton",
         },
         { kind: "gift", amount: 250, gift: "sorry-1", emote: null },
+        { kind: "gift", amount: 0, gift: "thanks-1", emote: "crying-baton" },
       ],
     },
     {
@@ -102,6 +103,7 @@ test("a gift says it is a gift, and the emote that came with it", () => {
   const rows = allByTest(el, "chips-payment").map((r) => r.textContent);
   assert.equal(rows[0], "A gift+1,000With Crying Baton");
   assert.equal(rows[1], "A gift+250");
+  assert.equal(rows[2], "A giftWith Crying Baton", "no +0 for an emote alone");
   assert.doesNotMatch(rows.join(" "), /badge/);
 });
 

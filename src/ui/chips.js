@@ -134,9 +134,12 @@ function paymentRow(p, badgeName, emoteName) {
         h(
           "span.you-row-top",
           h("span.you-person-name", name),
-          (p.amount ?? 0) < 0
-            ? h("span.chips-plus.chips-minus", T.spent(-p.amount))
-            : h("span.chips-plus", T.earned(p.amount)),
+          // a gift of an emote alone moves no chips, so it shows no amount
+          p.kind === "gift" && !p.amount
+            ? null
+            : (p.amount ?? 0) < 0
+              ? h("span.chips-plus.chips-minus", T.spent(-p.amount))
+              : h("span.chips-plus", T.earned(p.amount)),
         ),
         line ? h("span.you-row-line", line) : null,
       ),
