@@ -130,7 +130,8 @@ system" says how it works.
 - **Menu**: SETTINGS, SCORE SHEET, HOW TO THROW, FEEDBACK as a two by two grid of plain
   buttons, 12 px apart; Raising (a match by hand); BACK TO THE MATCH go across the card
   (BACK TO THE PITCH in practice); RESIGN quiet at the left, HOME quiet at the right; the
-  version under them.
+  version under them. RESIGN asks in the menu's place, "Resign this game?": KEEP PLAYING
+  go across the card, RESIGN quiet under it.
 - **Settings**: "Settings", "Kept on this device. Game options are in each game's
   lobby.", a guest's "Your name for now" with SHUFFLE, "This device" and its rows, then
   the version at the left and DONE at the right (`SETTINGS_TEXT`, below).

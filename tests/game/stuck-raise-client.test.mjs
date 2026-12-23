@@ -85,6 +85,7 @@ for (const g of GAMES) {
         });
         await page.click("[data-test=menu]");
         await page.click("[data-test=menu-resign]");
+        await page.click("[data-test=resign-yes]");
         await isOver(page);
         assert.equal((await now(page)).winner, "B");
         assert.deepEqual(pageErrors(page), []);

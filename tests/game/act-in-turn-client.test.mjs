@@ -182,6 +182,7 @@ browserTest(
       await waitFor(other, () => window.__kubb.pitch.state().queued === 1);
       await other.click("[data-test=menu]");
       await other.click("[data-test=menu-resign]");
+      await other.click("[data-test=resign-yes]");
       assert.equal((await need(other)).phase, "play", "nothing is cut short");
       await other.evaluate(() => (window.__kubb.game.timeScale = 8));
       for (const p of pages)
