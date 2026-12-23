@@ -3284,7 +3284,7 @@ export class Game {
       hand.back = last.back;
       Object.assign(hand, last.bands);
       alpha = Math.min(1, (2000 - since) / 400);
-    } else if (!stroke && this.playback) return;
+    } else if (!stroke && this.play) return;
     const active = hand.live || hand.miss || hand.thrown != null;
     // it grows as the swing starts, at once with reduced motion
     const dt = Math.min(0.1, (now - (this.handAt ?? now)) / 1000);
