@@ -220,7 +220,13 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
             <span class="lk-mode-name lk-pop">{m.name}</span>
             <span class="lk-mode-about">{m.about ?? m.line}</span>
             <span class="lk-mode-status">
-              {m.id === mode ? MODES_TEXT.now : m.id ? MODES_TEXT.preview : ""}
+              {m.beta
+                ? phrase("Beta")
+                : m.id === mode
+                  ? MODES_TEXT.now
+                  : m.id && m.beta == null
+                    ? MODES_TEXT.preview
+                    : ""}
             </span>
           </button>
         ))}
@@ -242,7 +248,11 @@ export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
   const home = mode.home ?? {};
   return (
     <section class="lk-backyard" data-test="mode-card">
-      <span class="lk-mode-tag">{MODES_TEXT.preview}</span>
+      {mode.beta !== false ? (
+        <span class="lk-mode-tag">
+          {mode.beta ? phrase("Beta") : MODES_TEXT.preview}
+        </span>
+      ) : null}
       <div class="lk-backyard-head">
         <img
           class="lk-backyard-bot lk-mode-place"

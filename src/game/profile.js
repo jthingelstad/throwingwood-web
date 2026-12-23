@@ -30,6 +30,11 @@ let king = null;
 let signedIn = null;
 let id = null;
 let modes = [];
+let ended = [];
+
+export function profileEnded() {
+  return ended;
+}
 
 // The game modes the signed-in account may play (docs/MODES.md): [] for nearly everybody.
 export function profileModes() {
@@ -59,6 +64,7 @@ export function setProfile(account) {
   const previous = id;
   id = account?.id ?? null;
   modes = Array.isArray(account?.modes) ? account.modes : [];
+  ended = Array.isArray(account?.modesEnded) ? account.modesEnded : [];
   signedIn = !!account;
   if (signedIn && (was !== true || previous !== id))
     for (const f of [...arrivals]) f(account);

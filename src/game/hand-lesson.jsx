@@ -1,5 +1,6 @@
 import { element } from "../ui/preact/bridge.js";
 import { say } from "./hand.js";
+import { learning } from "./hand-learning.js";
 import { prefs } from "./prefs.js";
 
 function LessonActions({ retry, busy, start, finish }) {
@@ -21,8 +22,9 @@ function LessonActions({ retry, busy, start, finish }) {
 // pitch can be advanced by a lesson throw.
 export function teachHand(game, ui) {
   return new Promise((resolve) => {
-    function finish() {
+    function finish(done = false) {
       if (!game.lesson || game.phase === "play") return;
+      learning.lesson(game, done === true);
       game.cancelSwipe();
       game.timedLast = game.comparison = game.result = null;
       game.lesson = game.updateLesson = game.lessonDone = null;
@@ -54,7 +56,7 @@ export function teachHand(game, ui) {
     };
     game.lessonDone = (down) => {
       if (game.lesson === "guided") start("field");
-      else if (down) finish();
+      else if (down) finish(true);
     };
     start("guided");
     game.start();

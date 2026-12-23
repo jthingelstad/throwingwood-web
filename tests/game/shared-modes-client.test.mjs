@@ -137,13 +137,25 @@ for (const variant of ["kubb", "power", "speed"])
       if (variant === "power") assert.ok(bought);
       if (race)
         assert.ok(
+          ["A", "B"].includes(ended.winner),
+          "race winner in peer state",
+        );
+      if (race)
+        assert.ok(
           [ended.lanes.A, ended.lanes.B].some(
             (l) => l.left === 0 && l.batons >= 6,
           ),
         );
-      await local.verified();
-      const kept = await local.api.store.getGame(code, 1);
-      assert.ok(kept?.checked?.ok);
+      // The last action can reach the third browser before the server
+      // has queued the finished replay for its local verifier.
+      let kept;
+      for (let i = 0; i < 100; i++) {
+        await local.verified();
+        kept = await local.api.store.getGame(code, 1);
+        if (kept?.checked) break;
+        await delay(50);
+      }
+      assert.ok(kept?.checked?.ok, JSON.stringify(kept?.checked));
       const replay = JSON.parse(kept.data);
       assert.equal(replay.hash, ended.hash);
       assert.equal(replay.version, "4.1.0");

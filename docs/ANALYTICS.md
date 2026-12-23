@@ -71,6 +71,20 @@ that device in its name (`/tv/...`, `/display/...`, `/vision/...`).
 | `/display/start`, `/display/lobby`, `/display/match`                                                           |     | iPad         |          |            |         | An iPad as the pitch display.                                     |
 | `/vision/home`, `/vision/life-size`, `/vision/tabletop`, `/vision/set-inspector`, `/vision/position-inspector` |     |              |          | yes        |         | The headset's own windows.                                        |
 
+## Learning the hand in 4.0
+
+Count locally per installation. Include only the first live 4.1 hand
+experience, without sending identities, timestamps of individual throws,
+pitch codes, hand positions, or input traces. Older games, the opening
+contest, scripted throws, lessons, bot swings, races and replays are
+outside the first-hit population. A free practice baton counts.
+
+- `hand_started` counts the first released baton. The denominator for first hits is installations that reached this event.
+- `hand_hit_1`, `hand_hit_3`, `hand_hit_6` and `hand_hit_12` are mutually exclusive. Record the first legal knockdown on throw 1, 2–3, 4–6 or 7–12 respectively. A later first hit sends nothing.
+- `hand_lesson_done` and `hand_lesson_skip` record only the first lesson decision. Reopening the lesson cannot change it.
+- `hand_let_down` counts a missed timing window outside a lesson or race. It consumes no throw. `hand_level_changed` counts each change made in settings.
+- `hand_game_finished` counts the first 4.1 match finished as a player, including a race. Watching, practice and replay do not qualify.
+
 ## Actions
 
 | Name                                                                                                                               | Web | Apps                                    | When                                                                                                                                                                                               |

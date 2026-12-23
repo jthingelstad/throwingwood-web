@@ -1,7 +1,7 @@
 // Whether this page may open a game mode (docs/MODES.md "Who may open one"). A mode's
 // address names it (`?variant=<id>`), and only an account whose `modes` has it goes in.
 // Everybody else gets a card that says so plainly; nothing of the mode is loaded for them.
-import { wordTable } from "../game/translate.js";
+import { phrase, wordTable } from "../game/translate.js";
 import { hasMode, loadMode, modesFor } from "./index.js";
 
 export const DOOR_WORDS = wordTable({
@@ -38,6 +38,10 @@ export async function openDoor(
     account,
     signedIn,
     engine = true,
+    offline = () => false,
+    returning = () => false,
+    disabled = () => false,
+    publicMode = () => false,
     signIn,
     cards,
     home,
@@ -47,11 +51,19 @@ export async function openDoor(
 ) {
   const { closed, away, soon, signedOut } = DOOR_WORDS;
   for (;;) {
-    const why = doorTo(variant, {
-      account: account(),
-      signedIn: signedIn(),
-      engine,
-    });
+    if (
+      engine &&
+      hasMode(variant) &&
+      (offline() || (signedIn() && returning()))
+    )
+      return load(variant);
+    const why = disabled()
+      ? "disabled"
+      : doorTo(variant, {
+          account: account(),
+          signedIn: signedIn(),
+          engine,
+        });
     if (why === "open") return load(variant);
     const again = await new Promise((resolve) => {
       const actions = [[DOOR_WORDS.home, home, "quiet"]];
@@ -64,8 +76,16 @@ export async function openDoor(
       if (why === "away") actions.unshift([DOOR_WORDS.again, reload, "go"]);
       cards.notice({
         kicker: DOOR_WORDS.kicker,
-        title: DOOR_WORDS.title,
-        text: { closed, away, soon, "signed-out": signedOut }[why],
+        title:
+          why === "disabled"
+            ? phrase("This mode is currently unavailable.")
+            : publicMode()
+              ? phrase("Sign in to play with a friend.")
+              : DOOR_WORDS.title,
+        text:
+          publicMode() && why === "signed-out"
+            ? null
+            : { closed, away, soon, "signed-out": signedOut }[why],
         actions,
         test: `mode-${why}`,
       });

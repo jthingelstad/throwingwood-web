@@ -26,6 +26,7 @@ before(async () => {
   local = await startPitchServer({
     stage4: true,
     modes: ["baseball"],
+    publicModes: ["power", "speed"],
     verifier: true,
   });
   site = await serve({ stage4: true, api: local.httpUrl, togo: true });
@@ -208,6 +209,12 @@ browserTest(
         save.actions[2].scripted &&
         save.actions[2].swing,
     );
+    assert.deepEqual(
+      await page.evaluate(() =>
+        window.__kubb.counted.filter((n) => n.startsWith("action:hand_")),
+      ),
+      ["action:hand_lesson_done"],
+    );
     await resume(page, baseball, "4.1.0", save.hashes);
   },
 );
@@ -232,12 +239,24 @@ browserTest(
       }),
       ["4.1.0", ["4.1", "3.3", "3.2"], 8, "easy"],
     );
+    const counts = () =>
+      page.evaluate(() =>
+        window.__kubb.counted.filter((n) => n.startsWith("action:hand_")),
+      );
+    assert.deepEqual(await counts(), ["action:hand_lesson_skip"]);
+    await stroke(page, "repeat");
+    await page.waitForFunction(() => window.__kubb?.game.play?.rec?.result);
+    assert.ok(
+      (await counts()).includes("action:hand_started"),
+      (await counts()).join(),
+    );
     await page.reload();
     await stage(page, null);
     await page.goto(site.base + "/practice/?lesson=hand");
     await stage(page, "guided");
     await page.click("[data-test=hand-skip]");
     await stage(page, null);
+    assert.deepEqual(await counts(), []);
     await page.goto(site.base + kubb);
     await aiming(page);
     assert.equal(
@@ -621,5 +640,128 @@ browserTest(
     await guest("rematch");
     const next = await lag(2);
     assert.equal(next[0].seq, 0);
+  },
+);
+
+browserTest(
+  "4.0 shows new guests Kubb first, recognizes an upgrade and enforces public changes at setup",
+  async (t) => {
+    const p = await player(t, { ...VIEWPORTS.portrait, locale: "de-DE" });
+    const mode = "**/api/modes";
+    let settings = {
+      engine: "4.1",
+      public: ["baseball", "speed", "power"],
+      beta: ["power"],
+      disabled: [],
+    };
+    await p.route(mode, (r) => r.fulfill({ json: settings }));
+    const home = site.base + "/play/?social=accounts";
+    await p.goto(home);
+    await p.waitForFunction(() => !!localStorage.getItem("kubb:publicModes"));
+    assert.equal(await p.locator("[data-test=modes]").count(), 0);
+    await p.evaluate(() => {
+      localStorage.setItem("kubb:throwsMade", "2");
+      localStorage.setItem("kubb:handTaught", "true");
+    });
+    await p.reload();
+    await p.click("[data-test=modes-next]");
+    assert.equal(
+      await p.locator("[data-test=mode-now]").getAttribute("data-mode"),
+      "baseball",
+    );
+    assert.equal(await p.locator(".lk-mode-tag").count(), 0);
+    await p.click("[data-test=modes-next]");
+    assert.equal(
+      await p.locator("[data-test=mode-now]").getAttribute("data-mode"),
+      "power",
+    );
+    assert.equal(
+      (await p.locator(".lk-mode-tag").innerText()).toLowerCase(),
+      "beta",
+    );
+    await p.click("[data-test=mode-play]");
+    const setup = p.locator("[data-test=mode-setup]");
+    await setup.waitFor();
+    assert.match((await setup.innerText()).toLowerCase(), /beta/);
+    assert.match(await setup.innerText(), /ändern/);
+    settings = { ...settings, disabled: ["power"] };
+    await p.click("[data-test=setup-go]");
+    await p.waitForSelector("[data-test=mode-disabled]");
+    assert.equal(
+      await p.evaluate(() => localStorage.getItem("kubb:mode:power:game")),
+      null,
+    );
+    settings = { ...settings, disabled: [] };
+    await p.goto(site.base + baseball);
+    await p.click("[data-test=setup-go]");
+    await aiming(p);
+    const kept = () =>
+      p.evaluate(() =>
+        JSON.parse(localStorage.getItem("kubb:mode:baseball:game")),
+      );
+    const before = await kept();
+    assert.equal(before.engine, "4.1");
+    assert.equal(before.owner, null, "no reward account for a guest game");
+    settings = { ...settings, disabled: ["baseball"] };
+    await p.goto(site.base + baseball + "&resume=1");
+    await aiming(p);
+    assert.equal((await kept()).id, before.id, "an active game can finish");
+    await p.goto(home);
+    await p.waitForSelector("[data-test=modes-next]");
+    await p.click("[data-test=mode-now]");
+    assert.equal(
+      await p.locator("[data-test=modes-all] [data-mode=baseball]").count(),
+      0,
+    );
+  },
+);
+
+browserTest(
+  "installed Home launches an offline guest Power game and keeps it on the device",
+  async (t) => {
+    const p = await player(t, { ...VIEWPORTS.phone, locale: "sv-SE" });
+    const ctx = p.context();
+    await played(ctx);
+    await ctx.addInitScript(() => {
+      localStorage.setItem("kubb:testSw", '"on"');
+      localStorage.setItem("kubb:handTaught", "true");
+    });
+    await p.goto(site.base + "/play/?social=accounts");
+    await p.waitForFunction(
+      () =>
+        !!navigator.serviceWorker.controller &&
+        !!localStorage.getItem("kubb:publicModes"),
+    );
+    await ctx.setOffline(true);
+    await p.reload();
+    await p.click("[data-test=modes-next]");
+    assert.equal(
+      await p.locator("[data-test=mode-now]").getAttribute("data-mode"),
+      "power",
+      "private Baseball is not public",
+    );
+    await p.click("[data-test=mode-play]");
+    await p.click("[data-test=setup-go]");
+    await aiming(p);
+    await stroke(p, "opening");
+    await p.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("kubb:mode:power:game"))?.actions
+          .length,
+    );
+    const save = await p.evaluate(() =>
+      JSON.parse(localStorage.getItem("kubb:mode:power:game")),
+    );
+    assert.equal(save.owner, null);
+    assert.equal(save.actions[0].type, "togo");
+    assert.equal(save.engine, "4.1");
+    await p.reload();
+    await p.waitForSelector("[data-test=mode-resume]");
+    assert.equal(
+      await p.evaluate(
+        () => JSON.parse(localStorage.getItem("kubb:mode:power:game")).id,
+      ),
+      save.id,
+    );
   },
 );

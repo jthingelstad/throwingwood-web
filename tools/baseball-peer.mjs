@@ -139,7 +139,10 @@ function readState() {
           runsB: v?.line.B.R ?? null,
         }
       : {}),
-    winner: n?.winner?.winner ?? null,
+    winner:
+      (typeof n?.winner === "string" ? n.winner : n?.winner?.winner) ??
+      v?.winner ??
+      null,
   };
 }
 
