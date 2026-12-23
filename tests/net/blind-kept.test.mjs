@@ -168,7 +168,15 @@ test("the host's page ends a resigned match whose throw to go cannot be", async 
 
 test("only the owner of a lost committed seal gets the 4.1 no-result option", () => {
   const { p } = stuckPage(Pitch);
-  const n = togo({ resignPending: null });
+  const n = togo({
+    resignPending: null,
+    owe: [],
+    throwers: { A: { key: "a" }, B: { key: "b" } },
+  });
+  const players = { A: [{ id: "a" }, { id: "mate" }], B: [{ id: "b" }] };
+  p.match = { players };
+  p.room.members = ["a", "mate", "b"].map((id) => ({ id, connected: true }));
+  p.room.you = "a";
   p.game = {
     need: n,
     engine: { version: "4.1.0" },
@@ -182,7 +190,21 @@ test("only the owner of a lost committed seal gets the 4.1 no-result option", ()
       return () => {};
     },
   };
+  p.room.you = "mate";
   p.watchTogo();
+  assert.equal(actions.length, 0, "another teammate has the seal");
+  p.room.log = {
+    n: 3,
+    acts: [{ m: "a", a: { type: "togoCommit", side: "A", round: 1 } }],
+  };
+  const members = p.room.members;
+  p.room.members = members.slice(1);
+  p.watchTogo();
+  assert.equal(actions.length, 0, "the thrower disconnected after committing");
+  p.room.members = members;
+  p.room.you = "a";
+  p.watchTogo();
+  p.room.log = null;
   p.watchTogo();
   assert.equal(actions.length, 1);
   assert.equal(actions[0].test, "opening-lost");

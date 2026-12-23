@@ -61,9 +61,18 @@ export const WELCOME_WORDS = wordTable({
   howto: "HOW TO THROW",
 });
 
-// Has this device never played? No throw of its own kept (the `throwsMade` pref the
-// throw's nudge counts, src/game/game.js), in practice, a match or a pitch.
-export const firstVisit = (store) => !(Number(store.get("throwsMade", 0)) > 0);
+// A real 4.1 baton does not advance the 3.x nudge's throw count. A
+// returning hand player should not get the welcome again on every link.
+// The lesson alone leaves this a first visit, as does watching.
+export function firstVisit(store) {
+  const hand = store.get("handProgress");
+  return !(
+    Number(store.get("throwsMade", 0)) > 0 ||
+    hand?.throws > 0 ||
+    hand?.finished === true ||
+    store.get("playedMatch") === true
+  );
+}
 
 // "Beach · PIN · Sam playing"
 export function arrivingLine({

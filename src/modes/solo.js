@@ -537,22 +537,33 @@ export async function startModeSolo({
       });
   };
 
+  const engineFor = (minor) =>
+    minor === engine
+      ? newest
+      : engines?.has(minor)
+        ? engines.loadEngine(minor)
+        : null;
+
   // the game kept, if there is one and it can go on, else a new one
   async function open() {
     const save = keptModeGame(mod.id);
     offeredSave = save;
     if (!save) {
       const result = raceResult(mod.id);
-      if (result?.engine === engine) {
-        try {
-          which = result.which;
-          picked = result.options;
-          // The result has already entered history and been submitted.
-          // No match lock or trail from that attempt may be claimed.
-          game.adopt(result.snap);
-          if (game.need?.kind === "over") return;
-        } catch {
-          // An incompatible snapshot is never offered as a playable save.
+      if (result) {
+        const owner = await engineFor(result.engine);
+        if (owner) {
+          try {
+            if (owner !== game.engine) game.useEngine(owner);
+            which = result.which;
+            picked = result.options;
+            // The result has already entered history and been submitted.
+            // No match lock or trail from that attempt may be claimed.
+            game.adopt(result.snap);
+            if (game.need?.kind === "over") return;
+          } catch {
+            // An incompatible snapshot is never offered as a playable save.
+          }
         }
         showRaceResult(null);
       }
@@ -562,12 +573,7 @@ export async function startModeSolo({
     if (await matchHeld(save.id)) return elsewhere();
     // Decide compatibility on the save's own engine. A staged page can
     // reopen a preview game, but a fresh game always uses the new default.
-    const owner =
-      save.engine === engine
-        ? newest
-        : engines?.has(save.engine)
-          ? await engines.loadEngine(save.engine)
-          : null;
+    const owner = await engineFor(save.engine);
     const refused =
       !owner || save.rev !== (owner === newest ? rev : revOf(owner, mod.id));
     // one that ended as its page closed: its end, now

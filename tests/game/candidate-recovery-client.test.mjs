@@ -3,6 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
+import { saveOf } from "../../src/game/solo-save.js";
 import { serve, played, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 const available = existsSync(chromium.executablePath());
@@ -20,7 +21,7 @@ after(async () => {
   await site?.close();
   await local?.close();
 });
-async function player(t, options = VIEWPORTS.phone) {
+async function player(t, options = VIEWPORTS.portrait) {
   const ctx = await site.browser.newContext(options);
   t.after(() => ctx.close());
   await played(ctx);
@@ -125,5 +126,57 @@ browserTest(
     await p.click(".sp-end-go .sp-rematch");
     await p.waitForFunction(() => window.__kubb.game.need.kind !== "over");
     assert.equal(await p.evaluate(() => history.state?.raceResult), null);
+  },
+);
+
+browserTest(
+  "a preview King Race keeps its 4.0 result on reload and rematches on 4.1",
+  async (t) => {
+    const p = await player(t);
+    const speed = link("&variant=speed");
+    await p.goto(speed);
+    await p.waitForSelector("[data-test=mode-pick]");
+    const start = await p.evaluate(async () => {
+      const old = await window.__kubb.engines.loadEngine("4.0");
+      old.newMatch({
+        seed: 7,
+        first: "A",
+        cpu: "B",
+        variant: "speed",
+        game: "kingrace",
+      });
+      return old.snapshot();
+    });
+    const trail = { kind: "match", start, now: start, actions: [], hashes: [] };
+    const save = saveOf({ mode: "match", trail }, "4.0");
+    await p.evaluate(
+      (s) => localStorage.setItem("kubb:mode:speed:game", JSON.stringify(s)),
+      {
+        ...save,
+        variant: "speed",
+        level: "beginner",
+        owner: null,
+        rev: JSON.parse(start).opts.variantRev,
+      },
+    );
+    await p.goto(speed + "&resume=1");
+    const version = () => p.evaluate(() => window.__kubb.game.engine.version);
+    await p.waitForFunction(
+      () => window.__kubb?.game.racing && window.__kubb.game.raceNow() > 100,
+    );
+    assert.equal(await version(), "4.0.18");
+    await p.evaluate(() => window.__kubb.game.resign("A"));
+    const again = p.locator(".sp-end-go .sp-rematch");
+    await again.waitFor();
+    const done = await saved(p, "mode:speed:done");
+    assert.equal(done.length, 1);
+    await p.reload();
+    await again.waitFor();
+    assert.equal(await version(), "4.0.18");
+    assert.deepEqual(await saved(p, "mode:speed:done"), done);
+    assert.equal(await saved(p, "mode:speed:game"), null);
+    await again.click();
+    await p.waitForFunction(() => window.__kubb.game.need.kind !== "over");
+    assert.equal(await version(), "4.1.0");
   },
 );
