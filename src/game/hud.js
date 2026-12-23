@@ -733,7 +733,13 @@ export class Hud {
       document.documentElement.classList.toggle("look-swing", swing);
     }
     const steps =
-      on && !!L.steps && !!st.mayAct && !!st.aiming && !st.flag && !st.playing;
+      on &&
+      !!L.steps &&
+      !st.throwHand && // the hand's own marks say them (render/throw-hand.js)
+      !!st.mayAct &&
+      !!st.aiming &&
+      !st.flag &&
+      !st.playing;
     this.lookSteps(
       steps ? { shown: true, now: step } : { shown: false, now: "throw" },
     );

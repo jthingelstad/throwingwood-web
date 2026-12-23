@@ -1161,6 +1161,7 @@ export class Game {
     this.css();
     this.cards?.tick?.(this);
     this.hud.update({
+      throwHand: this.throwHand,
       aim: null,
       need: this.need,
       watching: false,
@@ -4023,6 +4024,7 @@ export class Game {
     const res =
       this.result && this.result.age < tune.flagFor ? this.result : null;
     this.hud.update({
+      throwHand: this.throwHand,
       aim,
       need: this.need,
       aiming: !this.modal && !this.cards?.open,
@@ -4162,6 +4164,7 @@ export class Game {
     }
     const res = this.result;
     this.hud.update({
+      throwHand: this.throwHand,
       aim: this.out?.aim,
       need: this.need,
       playing: !p.done,
@@ -4280,6 +4283,7 @@ export class Game {
     }
     this.cards?.tick?.(this);
     this.hud.update({
+      throwHand: this.throwHand,
       aim: n.kind === "throw" ? this.out?.aim : null,
       need: n,
       watching: this.phase === "wait",
