@@ -687,6 +687,7 @@ apps call none of them before 2.1.
 | `account/card`         | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
 | `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
 | `account/use-here`     | POST   | (no body)                                   | `200 { here: true }`                                              |
+| `account/language`     | PUT    | `{ account, language?, deviceLanguage? }`   | `200 { account }`                                                 |
 | `account/newsletter`   | PUT    | `{ on }`                                    | `200 { account }`                                                 |
 | `account/turn-notices` | PUT    | `{ on }`                                    | `200 { account }`; `404` without a mode ("Your turn")             |
 | `account/signout`      | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
@@ -707,6 +708,34 @@ lat, lon }` with `lat` and `lon` rounded to 0.1 degree (about 10 km: enough for 
 me", not enough to find anyone). `king` is a scene id of the engine's catalogue (`day`,
 `beach`, `night`, `tournament`, `court`, `snow`, `bw`, `neon`, `mars`: `KINGS`, held to
 the vendored engine's `core/scenes.lua` by a test). A body is at most 4 KB.
+
+### Language
+
+Private account responses and the export can include `language` and
+`deviceLanguage`. Each is a supported base code (`en`, `sv` or `de`). With no
+`language`, Automatic follows each device's preferred languages in order,
+matching regional tags to supported base codes and falling back to English.
+Use the player's choice only while signed in. Keep guest choices local.
+
+`PUT account/language` takes the expected `account` id and at least one change.
+The session selects the account. Refuse a missing session with `401 signed-out`,
+a different id with `409 account-changed`, and unknown fields, unsupported
+codes and malformed changes with `400 bad-message`.
+
+- Set `language` to save a choice on all devices or send `null` to clear it.
+  Read the choice at sign-in and when refreshing the account.
+- A separate `deviceLanguage` update records only the resolved system language.
+  Send it with a choice, or by itself with the account id when Automatic learns
+  of a different device language. Omitted fields are preserved, including across
+  concurrent requests. A failed device update must never block play.
+- Outbound sign-in and recovery mail, pitch arrivals and turn notifications
+  use the recipient's explicit language, then the last reported device language,
+  then English. This hint never sets another device's interface. The response
+  to a sign-in request reveals neither the account nor the chosen language.
+
+These fields stay off public cards, pitch traffic and game records. Deleting
+the account removes both. The update leaves device control and sign-in methods
+alone. See `contract/api-exchanges.json` for examples under `account-language-*`.
 
 ### Signing in
 
@@ -1190,6 +1219,7 @@ that cannot be written lets the request in.
 | sign-in mails, every address together                      | 2000 a day   |
 | links and codes tried from one network (`link`, `verify`)  | 60 an hour   |
 | city searches from one network                             | 120 an hour  |
+| language updates to one account                            | 60 an hour   |
 | card and newsletter changes to one account                 | 60 an hour   |
 | typed names new to one account's card ("Typed names")      | 5 a day      |
 | typed names one account has Claude Haiku judge             | 20 a day     |
@@ -2640,6 +2670,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
 | `acct#<id>`           | `modes`                                                | `{ modes, ended?, at }`: the game modes the account may play, and when each it had was taken away ("Modes")                                                                                                                                                             |
+| `acct#<id>`           | `language`                                             | `{ language?, deviceLanguage? }` private choice and message fallback ("Language")                                                                                                                                                                                       |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |

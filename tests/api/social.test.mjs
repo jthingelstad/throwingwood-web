@@ -702,6 +702,40 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: one lobby arrival uses each recipient's own language`, async () => {
+    const s = setup({ kind });
+    const a = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    await s.opened();
+    for (const [player, token, choice] of [
+      [a, TOKEN_A, "sv"],
+      [b, TOKEN_B, null],
+    ]) {
+      const { id, cookie } = player;
+      const saved = await s.call("PUT", "/account/language", {
+        cookie,
+        body: { account: id, language: choice, deviceLanguage: "de" },
+      });
+      assert.equal(saved.status, 200);
+      await s.call("PUT", `/account/watch/${CODE}`, { cookie });
+      await s.call("PUT", "/account/device", {
+        cookie,
+        body: { token, platform: "ios" },
+      });
+    }
+    await s.push("lobby", { people: 2, who: "Calm Cedar" });
+    const message = (token) =>
+      s.sent.find((entry) => entry.token === token).body.aps.alert.body;
+    assert.equal(
+      message(TOKEN_A),
+      "Calm Cedar kom till en plan du följer. 2 spelare är där. Tryck för att gå med.",
+    );
+    assert.equal(
+      message(TOKEN_B),
+      "Calm Cedar ist jetzt auf einem Spielfeld, dem du folgst. 2 Spieler sind da. Tippe zum Mitspielen.",
+    );
+  });
+
   test(`${kind}: a lobby push: once an hour a watcher, never to one on the pitch, gone tokens dropped`, async () => {
     const s = setup({ kind });
     const a = await s.signIn("a@example.com");

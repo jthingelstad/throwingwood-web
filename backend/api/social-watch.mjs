@@ -1,6 +1,7 @@
 // The push function's part of the social calls (API.md "Watch a pitch", "Pushes"):
 // createWatch, which the push function's api builds (core.mjs) to send Watch a pitch's
 // pushes and count the places' games. Moved whole from social.mjs, which re-exports it.
+import { noticeLanguage } from "./account-language.mjs";
 import { errorLine } from "../log.mjs";
 import { groups } from "./row-groups.mjs";
 import { shownPitchName } from "../pitch-shown.mjs";
@@ -110,12 +111,12 @@ export function createWatch({
     } catch (error) {
       failed("watch state", error);
     }
-    const text = pushText({
+    const message = {
       people,
       name: shownPitchName(place?.name) ?? place?.tag ?? null,
       level,
       who,
-    });
+    };
     const t = seconds();
     for (const w of watchers) {
       const id = w.sk.slice("watcher#".length);
@@ -131,6 +132,10 @@ export function createWatch({
       );
       // nothing to push to: the hour is not spent, so a device added later is pushed
       if (!devices.length) continue;
+      const text = pushText({
+        ...message,
+        language: await noticeLanguage(store, id),
+      });
       if (!(await store.claim(w.pk, w.sk, "pushed", t - limits.watchGap, t)))
         continue;
       out.pushed++;
@@ -153,7 +158,7 @@ export function createWatch({
     if (state && (state.made !== made || state.n > n)) return out;
     if (state?.n === n && state.seq > head) return out;
     const place = await store.get(`pitch#${pitch}`, "place");
-    const text = turnText(shownPitchName(place?.name) ?? place?.tag ?? null);
+    const name = shownPitchName(place?.name) ?? place?.tag ?? null;
     // when the match began, by the account's own row of it (mode-games.mjs)
     const began = async (id) =>
       (await store.query(`acct#${id}`, modeGamesOf(variant))).find(
@@ -166,6 +171,7 @@ export function createWatch({
         (r) => r.sk.startsWith("device#") && r.platform === "web",
       );
       if (!devices.length) continue;
+      const text = turnText(name, await noticeLanguage(store, id));
       const once = {
         pk: `pitch#${pitch}`,
         sk: `turn#${made}#${n}#${seq}#${id}`,

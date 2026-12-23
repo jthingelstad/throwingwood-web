@@ -67,6 +67,7 @@
     "PUT /account/card",
     "PUT /account/device",
     "PUT /account/emotes/fav",
+    "PUT /account/language",
     "PUT /account/newsletter",
     "PUT /account/turn-notices",
     "PUT /account/watch/{code}",
@@ -5988,6 +5989,212 @@
             "turnNotices": false,
             "created": 1797789600000
           }
+        }
+      }
+    },
+    {
+      "id": "account-language-set",
+      "route": "PUT /account/language",
+      "about": "Anna chooses Swedish on a German device.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": "sv",
+          "deviceLanguage": "de"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "language": "sv",
+            "deviceLanguage": "de",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-device",
+      "route": "PUT /account/language",
+      "about": "An English device reports its language without changing Swedish.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "deviceLanguage": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "language": "sv",
+            "deviceLanguage": "en",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-automatic",
+      "route": "PUT /account/language",
+      "about": "Anna returns to the language of each device.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": null,
+          "deviceLanguage": "de"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "deviceLanguage": "de",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-unsupported",
+      "route": "PUT /account/language",
+      "about": "Refused: language choices are base codes.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": "de-AT"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "Choose Automatic or a supported language."
+        }
+      }
+    },
+    {
+      "id": "account-language-changed",
+      "route": "PUT /account/language",
+      "about": "Refused: this tab belongs to a different player.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "JykrxF6KDlm36Usz",
+          "language": "en"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "account-changed",
+          "message": "The signed-in player changed."
         }
       }
     },

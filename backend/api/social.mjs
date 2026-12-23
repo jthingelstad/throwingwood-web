@@ -212,7 +212,11 @@ export function pitchNameValid(names, text) {
   return PITCH_NAMES.has(text) || names.valid("team", text);
 }
 
-const LEVELS = { beginner: "Beginner", club: "Club", pro: "Pro" };
+const LEVELS = {
+  en: { beginner: "Beginner", club: "Club", pro: "Pro" },
+  sv: { beginner: "Nybörjare", club: "Klubb", pro: "Proffs" },
+  de: { beginner: "Anfänger", club: "Verein", pro: "Profi" },
+};
 
 // What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
 // the pitch") it names the player who came, when the pitch server says (`who`, its
@@ -220,9 +224,31 @@ const LEVELS = { beginner: "Beginner", club: "Club", pro: "Pro" };
 //   "Calm Cedar is on Driftwood Cove (Club). Tap to join."
 //   "Calm Cedar came to Driftwood Cove (Club), 3 players on. Tap to join."
 //   "2 players on Driftwood Cove (Club). Tap to join."
-export function pushText({ people, name = null, level = null, who = null }) {
+export function pushText({
+  people,
+  name = null,
+  level = null,
+  who = null,
+  language = "en",
+}) {
+  const levels =
+    language === "de" || language === "sv" ? LEVELS[language] : LEVELS.en;
+  const lv = Object.hasOwn(levels, level) ? ` (${levels[level]})` : "";
+  if (language === "sv") {
+    const where = name || "en plan du följer";
+    const count = `${people} spelare`;
+    if (who && people > 1)
+      return `${who} kom till ${where}${lv}. ${count} är där. Tryck för att gå med.`;
+    return `${who || count} är på ${where}${lv}. Tryck för att gå med.`;
+  }
+  if (language === "de") {
+    const where = name || "einem Spielfeld, dem du folgst";
+    const count = people === 1 ? "1 Spieler ist" : `${people} Spieler sind`;
+    if (who && people > 1)
+      return `${who} ist jetzt auf ${where}${lv}. ${count} da. Tippe zum Mitspielen.`;
+    return `${who ? who + " ist" : count} auf ${where}${lv}. Tippe zum Mitspielen.`;
+  }
   const where = name ? name : "a pitch you follow";
-  const lv = LEVELS[level] ? ` (${LEVELS[level]})` : "";
   const count = `${people} ${people === 1 ? "player" : "players"}`;
   if (who && people > 1)
     return `${who} came to ${where}${lv}, ${count} on. Tap to join.`;
@@ -231,8 +257,13 @@ export function pushText({ people, name = null, level = null, who = null }) {
 }
 
 // A game mode's match waits on the player it is sent to (API.md "Your turn").
-export const turnText = (name = null) =>
-  `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
+export function turnText(name = null, language = "en") {
+  if (language === "sv")
+    return `Det är din tur${name ? ` på ${name}` : ""}. Tryck för att spela.`;
+  if (language === "de")
+    return `Du bist${name ? ` auf ${name}` : ""} dran. Tippe zum Spielen.`;
+  return `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
+}
 
 // The title a browser shows above it (Web Push; the apps show their own name).
 export const PUSH_TITLE = "Kubb: Throwing Wood";

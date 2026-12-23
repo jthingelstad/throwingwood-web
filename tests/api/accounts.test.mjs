@@ -65,6 +65,7 @@ const CITY = {
 
 function setup({
   kind = "memory",
+  identityFlags,
   verifySteam,
   turnstileMode = "enforce",
   turnstile,
@@ -94,6 +95,7 @@ function setup({
     log: (line) => lines.push(line),
     accounts: {
       store,
+      identityFlags,
       sendMail: async (m) => {
         if (mailFails) throw new Error("SES said no");
         mails.push(m);
@@ -534,6 +536,89 @@ for (const kind of ["memory", "dynamo"]) {
       assert.equal(bad.status, 401);
       assert.match(bad.cookie, /^__Host-tw_session=; .*Max-Age=0/, value);
     }
+  });
+
+  test(`${kind}: explicit language follows the account, Automatic follows each device`, async () => {
+    const s = setup({ kind, identityFlags: { accountRecovery: true } });
+    const a = await s.signIn(),
+      b = await s.signIn();
+    const { id: account } = a.res.json.account;
+    const put = (change, cookie = a.cookie) =>
+      s.call("PUT", "/account/language", {
+        cookie,
+        body: { account, ...change },
+      });
+    const read = async (cookie) =>
+      (await s.call("GET", "/account", { cookie })).json.account;
+    assert.equal((await read(b.cookie)).language, undefined);
+    assert.equal((await put({ language: "en" }, null)).status, 401);
+    for (const change of [
+      {},
+      { language: "sv-SE" },
+      { language: "fr" },
+      { language: 1 },
+      { language: "automatic" },
+      { language: [] },
+      { language: "sv", deviceLanguage: null },
+      { deviceLanguage: "EN" },
+      { deviceLanguage: "de", account: null },
+      { language: "sv", name: "xyz" },
+    ])
+      assert.equal((await put(change)).status, 400);
+    assert.equal(
+      (await put({ account: "aDifferentPlayer", language: "sv" })).json.error,
+      "account-changed",
+    );
+    assert.deepEqual(await read(a.cookie), await read(b.cookie));
+    const chosen = await put({ language: "sv", deviceLanguage: "de" });
+    assert.equal(chosen.status, 200);
+    assert.equal(chosen.json.account.language, "sv");
+    assert.equal((await read(b.cookie)).language, "sv");
+    const report = await put({ deviceLanguage: "en" }, b.cookie);
+    assert.equal(report.json.account.language, "sv");
+    assert.equal(report.json.account.deviceLanguage, "en");
+    const card = { name: NAME, king: "mars", city: CITY };
+    const legacy = await s.call("PUT", "/account/card", {
+      cookie: a.cookie,
+      body: card,
+    });
+    assert.equal(legacy.json.account.language, "sv");
+    assert.deepEqual(legacy.json.account.card, card);
+    const me = await s.call("GET", "/account/export", { cookie: a.cookie });
+    assert.equal(me.json.account.language, "sv");
+    assert.equal(me.json.account.deviceLanguage, "en");
+    await s.start();
+    assert.match(s.mails.at(-1).subject, /Logga in/);
+    assert.match(s.mails.at(-1).html, /<html lang="sv"/);
+    const token = /#t=([A-Za-z0-9_-]+)/.exec(s.mails.at(-1).text)[1];
+    const session = await s.call("POST", "/account/verify", {
+      body: { token },
+    });
+    assert.equal(session.json.account.language, "sv");
+    const reset = await put({ language: null, deviceLanguage: "de" }, b.cookie);
+    assert.equal(Object.hasOwn(reset.json.account, "language"), false);
+    assert.equal((await read(a.cookie)).language, undefined);
+    const recovery = await s.call("POST", "/account/recovery/start", {
+      cookie: a.cookie,
+      body: { account, email: "safety@example.test" },
+    });
+    assert.equal(recovery.status, 202);
+    assert.match(s.mails.at(-1).subject, /Wiederherstellungscode/);
+    assert.match(s.mails.at(-1).text, /\b[0-9]{6}\b/);
+    await s.start();
+    assert.match(s.mails.at(-1).subject, /anmelden/);
+    assert.match(s.mails.at(-1).text, /\b[0-9]{3} [0-9]{3}\b/);
+    assert.match(s.mails.at(-1).html, /<html lang="de"/);
+    await put({ language: "en" });
+    const clear = await put({ language: null });
+    assert.equal(clear.status, 200);
+    assert.equal(clear.json.account.deviceLanguage, "de");
+    assert.equal(clear.json.account.language, undefined);
+    assert.equal(
+      (await s.call("DELETE", "/account", { cookie: a.cookie })).status,
+      204,
+    );
+    assert.equal(await s.store.get(`acct#${account}`, "language"), null);
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {
