@@ -136,15 +136,31 @@
     transform: translateX(-100vw);
   }
 }
+/* wide: in the middle of the screen's height (the box starts under the 84 px bar) */
 .lk-wide .lk-modes {
+  --art: min(320px, 36vh);
+  --middle: calc(50% - 42px);
   position: absolute;
-  top: 5vh;
+  top: var(--middle);
   left: 0;
   right: 0;
   width: 560px;
+  transform: translateY(-50%);
 }
 .lk-wide .lk-modes .lk-mode-art {
-  width: min(320px, 36vh);
+  width: var(--art);
+}
+/* where the corner cards reach under it: its foot stays above them (they take 254 px with
+   the room between), and on a short window it is smaller, to stay under the greeting.
+   94 px is its name and line. */
+@media (max-width: 1499.98px) {
+  .lk-wide .lk-modes {
+    --art: min(320px, 36vh, (100vh - 508px) * 4 / 3);
+    top: min(
+      var(--middle),
+      100% - var(--safe-bottom, 0px) - 254px - (var(--art) * 3 / 4 + 94px) / 2
+    );
+  }
 }
 .lk-wide .lk-modes .lk-mode-name {
   font-size: 60px;
