@@ -1,3 +1,5 @@
+import { language, LANGUAGES } from "../game/language.js";
+import { localize } from "../game/messages.js";
 import { keyNamed } from "../game/inputs.js";
 import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 // The device's settings, in one place (the owner's settings sheet, 2026-11-20):
@@ -402,6 +404,27 @@ export function guestNameRow(dev, render) {
   );
 }
 
+// Capture the session when the picker opens. An old card must not write
+// the newly signed-in player's choice or overwrite the guest preference.
+export function languageRow() {
+  const openedFor = language.owner;
+  return {
+    owner: openedFor,
+    label: localize("language.title"),
+    test: "settings-language",
+    value: language.choice ?? "auto",
+    choices: [
+      ["auto", localize("language.automatic")],
+      ...LANGUAGES.map((code) => [code, localize("language." + code)]),
+    ],
+    note: localize(language.signedIn ? "language.account" : "language.guest"),
+    locked: language.busy ? localize("language.saving") : null,
+    error: language.failed ? localize("language.failed") : null,
+    onPick: (value) =>
+      language.select(value === "auto" ? null : value, openedFor),
+  };
+}
+
 // The Settings card: the device's settings alone (Jamie, 2026-12-11: "your profile and
 // the game settings should be two diff things"; the profile is src/ui/profile-page.js,
 // opened from the face on Pick a pitch). "Settings", "Kept on this device. Game options
@@ -419,6 +442,33 @@ export function settingsCard(
   dev,
   { done, release = null, heading = "h2", inPage = false },
 ) {
+  const picker = h("section.you-section.settings-language", {
+    "data-test": "settings-language",
+  });
+  function drawLanguage() {
+    const row = languageRow();
+    const held = picker.contains?.(globalThis.document?.activeElement);
+    picker.setAttribute("lang", language.code);
+    const bar = seg(
+      row.choices,
+      row.value,
+      row.onPick,
+      "language",
+      row.label,
+      !!row.locked,
+    );
+    picker.replaceChildren(
+      h("span.you-label", row.label),
+      bar,
+      h("p.you-muted", { role: "status" }, row.error ?? row.locked ?? row.note),
+    );
+    if (held && !row.locked)
+      bar
+        .querySelector('[aria-checked="true"]')
+        ?.focus({ preventScroll: true });
+  }
+  drawLanguage();
+  const stopLanguage = language.subscribe(drawLanguage);
   const page = heading === "h1";
   const sub = heading === "h1" ? "h2" : "h3";
   const el = h(`div.card.menu.settings${page ? ".settings-page" : ""}`, {
@@ -456,6 +506,7 @@ export function settingsCard(
       h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
       profiled ? null : guestNameRow(dev, render),
       device,
+      picker,
     ];
     el.replaceChildren(
       inPage
@@ -507,6 +558,7 @@ export function settingsCard(
     render,
     destroy() {
       shown = false;
+      stopLanguage();
       stop();
     },
   };

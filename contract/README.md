@@ -134,14 +134,19 @@ version. Run `node tools/contract.mjs check` to check for drift.
 `words.json` keeps the original English entries. Its additional `messages`
 table uses stable IDs like `timedHand.release`, which is both the button text
 and its accessible label. Each entry carries translator context, named
-integer placeholders and language forms. For a count choose the locale's
+integer or string placeholders and language forms. For a count choose the locale's
 cardinal plural form, falling back to `other`. Other entries use `other`.
 Format integer values for display only. Resolve each message by region,
 then language, then English. Cues in the Baseball fixture are message IDs.
 
 `platforms.json` has rendered `messageCases` including regional lookup and
-English fallback. Swedish and German are draft examples. No new language is
-enabled by this contract. The `privateModes` cases record the current
+English fallback. The 4.0 Language row uses these
+Swedish and German pilot strings for the picker, guided throw, Baseball score
+and result, device error and pitch sharing. Other screens stay in English.
+Pass names as literal strings. Only the visible invitation is translated,
+never a link or its PIN. Automatic follows the first supported system locale
+and falls back to English. Guest choices are local. Account choices are kept
+separate from the guest setting. The `privateModes` cases record the current
 account filter for a build that carries all three modes. They describe the
 private build only.
 

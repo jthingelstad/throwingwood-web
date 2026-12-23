@@ -1,0 +1,174 @@
+// Account choices live only in the private account cache. The guest's
+// preference remains in prefs throughout sign-in, account changes and logout.
+export const LANGUAGES = ["en", "sv", "de"];
+const valid = (value) => (LANGUAGES.includes(value) ? value : null);
+
+export function preferredLanguage(languages) {
+  if (Array.isArray(languages))
+    for (const tag of languages) {
+      if (typeof tag !== "string") continue;
+      try {
+        const language = new Intl.Locale(tag).language;
+        if (valid(language)) return language;
+      } catch {
+        // A malformed entry should not hide the next usable preference.
+      }
+    }
+  return "en";
+}
+
+export function createLanguage() {
+  let account = null,
+    guest = null,
+    system = "en",
+    pending,
+    failed = false;
+  let verified = false,
+    reporting = null,
+    revision = 0,
+    owner = 0;
+  let cache, store, save;
+  const listeners = new Set();
+  const changed = () => {
+    for (const fn of [...listeners]) fn();
+  };
+  const choice = () =>
+    pending !== undefined ? pending : account ? valid(account.language) : guest;
+  const current = () => cache.sameAccount(account?.id ?? null);
+
+  function session(value, fresh) {
+    if ((value?.id ?? null) !== (account?.id ?? null)) {
+      owner++;
+      revision++;
+      pending = undefined;
+      verified = failed = false;
+      reporting = null;
+    }
+    account = value?.id ? value : null;
+    verified = verified || fresh;
+    changed();
+    report();
+  }
+
+  // Only a live session may report a fallback. This request never contains
+  // a preference. An explicit pick supersedes an in-flight device report.
+  function report() {
+    if (
+      !account ||
+      !verified ||
+      pending !== undefined ||
+      choice() ||
+      !current() ||
+      reporting === system ||
+      account.deviceLanguage === system
+    )
+      return;
+    reporting = system;
+    write(undefined);
+  }
+
+  async function write(value) {
+    const serial = ++revision;
+    const id = account.id;
+    const deviceLanguage = system;
+    const explicit = value !== undefined;
+    if (explicit) {
+      reporting = null;
+      pending = value;
+      failed = false;
+      changed();
+    }
+    try {
+      const saved = await save({
+        account: id,
+        deviceLanguage,
+        ...(explicit ? { language: value } : {}),
+      });
+      if (serial !== revision) return;
+      if (
+        !current() ||
+        saved?.id !== id ||
+        saved.deviceLanguage !== deviceLanguage ||
+        (explicit && (saved.language ?? null) !== value)
+      )
+        throw new Error("language was not saved");
+      // Preserve other profile fields changed while this request was in flight.
+      const updated = { ...account, deviceLanguage };
+      if (explicit) {
+        if (value) updated.language = value;
+        else delete updated.language;
+        pending = undefined;
+      }
+      reporting = null;
+      cache.put("account", updated);
+    } catch {
+      if (serial !== revision) return;
+      // A failed hint is silent. The next fresh session may retry it.
+      reporting = null;
+      if (!explicit) return;
+      pending = undefined;
+      failed = true;
+      changed();
+    }
+  }
+
+  return {
+    start(options) {
+      ({ cache, store, save } = options);
+      guest = valid(store.get("language"));
+      system = preferredLanguage(options.languages);
+      cache.watchAccount(session);
+    },
+    get owner() {
+      return owner;
+    },
+    get signedIn() {
+      return !!account;
+    },
+    get code() {
+      return choice() ?? system;
+    },
+    get choice() {
+      return choice();
+    },
+    get busy() {
+      return pending !== undefined;
+    },
+    get failed() {
+      return failed;
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+    deviceChanged(languages) {
+      const next = preferredLanguage(languages);
+      if (system === next) return;
+      system = next;
+      reporting = null;
+      changed();
+      report();
+    },
+    select(value, openedFor) {
+      if (
+        openedFor !== owner ||
+        pending !== undefined ||
+        (value !== null && !valid(value))
+      )
+        return;
+      if (!current()) {
+        failed = true;
+        changed();
+        return;
+      }
+      if (value === choice() && !failed) return;
+      if (account) return write(value);
+      guest = value;
+      store.set("language", value);
+      failed = false;
+      changed();
+    },
+  };
+}
+
+export const language = createLanguage();

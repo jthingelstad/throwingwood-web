@@ -1180,3 +1180,15 @@
   font-weight: 900;
   font-size: 18px;
 }
+
+/* Each language keeps its own name, even on narrow phone cards. */
+.settings-language .seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-language .seg-btn:nth-child(odd) {
+  border-left: 0;
+}
+.settings-language .seg-btn:nth-child(n + 3) {
+  border-top: 2px solid var(--ink);
+}

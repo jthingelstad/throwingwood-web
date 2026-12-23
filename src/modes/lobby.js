@@ -1,3 +1,4 @@
+import { localize } from "../game/messages.js";
 // A mode's pitch between games (docs/MODES.md "With a friend"): one card with who is on it
 // and the link to send. One a side, so there is no team to pick and no START: the first two
 // to come play each other, and the game begins when both are here. A mode's options
@@ -19,7 +20,9 @@ export const LOBBY_WORDS = {
   watchingLine: "The game shows here when it starts.",
   open: "An open place",
   you: (name) => `${name} (you)`,
-  share: "SHARE THE LINK",
+  get share() {
+    return localize("sharePitch.modeShare");
+  },
   start: "START THE GAME",
   other: "PLAY SOMETHING ELSE",
   games: "GAMES",

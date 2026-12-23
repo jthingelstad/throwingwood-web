@@ -104,6 +104,8 @@ import { takeOldStorage } from "./net/handoff.js";
 import { takeServedLook } from "./render/look.js";
 import { loadBadgeList, badgeList } from "./net/badge-list.js";
 import { startSocial, socialReady, socialOn } from "./net/social.js";
+import { language } from "./game/language.js";
+import { reads } from "./net/read-cache.js";
 import { accountApi } from "./net/account.js";
 import { badgesApi, knownFrom } from "./net/badges.js";
 import { chipsApi, chipsShown } from "./net/chips.js";
@@ -2502,4 +2504,17 @@ function apiUrl() {
   return config.apiUrl;
 }
 
+if (config.mode !== "embed") {
+  const preferred = () =>
+    navigator.languages?.length ? navigator.languages : [navigator.language];
+  language.start({
+    cache: reads(),
+    store: prefs,
+    languages: preferred(),
+    save: (body) => accountApi({ base: apiUrl() }).setLanguage(body),
+  });
+  window.addEventListener("languagechange", () =>
+    language.deviceChanged(preferred()),
+  );
+}
 boot().catch(fail);

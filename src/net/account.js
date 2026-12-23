@@ -166,6 +166,17 @@ export function accountApi({ base, fetch = globalThis.fetch }) {
       const r = await call("places", { query: { q: text.slice(0, 80) } });
       return Array.isArray(r.places) ? r.places.slice(0, 8) : [];
     },
+    async setLanguage({ account, language, deviceLanguage }) {
+      const answer = await call("account/language", {
+        method: "PUT",
+        body: {
+          account,
+          deviceLanguage,
+          ...(language === undefined ? {} : { language }),
+        },
+      });
+      return answer.account;
+    },
     setNewsletter(on) {
       return call("account/newsletter", {
         method: "PUT",

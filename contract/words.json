@@ -31,6 +31,389 @@
     "race": "Races use Standard timing."
   },
   "messages": {
+    "language.title": {
+      "context": "Language preference in Settings",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Language"
+        },
+        "sv": {
+          "other": "Språk"
+        },
+        "de": {
+          "other": "Sprache"
+        }
+      }
+    },
+    "language.automatic": {
+      "context": "Follow preferred device languages",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Automatic"
+        },
+        "sv": {
+          "other": "Automatiskt"
+        },
+        "de": {
+          "other": "Automatisch"
+        }
+      }
+    },
+    "language.en": {
+      "context": "Language name in its own language",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "English"
+        },
+        "sv": {
+          "other": "English"
+        },
+        "de": {
+          "other": "English"
+        }
+      }
+    },
+    "language.sv": {
+      "context": "Language name in its own language",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Svenska"
+        },
+        "sv": {
+          "other": "Svenska"
+        },
+        "de": {
+          "other": "Svenska"
+        }
+      }
+    },
+    "language.de": {
+      "context": "Language name in its own language",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Deutsch"
+        },
+        "sv": {
+          "other": "Deutsch"
+        },
+        "de": {
+          "other": "Deutsch"
+        }
+      }
+    },
+    "language.account": {
+      "context": "Language preference for signed-in players",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Saved to your account."
+        },
+        "sv": {
+          "other": "Sparas på ditt konto."
+        },
+        "de": {
+          "other": "Wird in deinem Konto gespeichert."
+        }
+      }
+    },
+    "language.guest": {
+      "context": "Language preference for guests",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Saved on this device."
+        },
+        "sv": {
+          "other": "Sparas på den här enheten."
+        },
+        "de": {
+          "other": "Wird auf diesem Gerät gespeichert."
+        }
+      }
+    },
+    "language.failed": {
+      "context": "Language save failed",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Couldn’t save the language. Try again."
+        },
+        "sv": {
+          "other": "Det gick inte att spara språket. Försök igen."
+        },
+        "de": {
+          "other": "Die Sprache konnte nicht gespeichert werden. Versuche es erneut."
+        }
+      }
+    },
+    "language.saving": {
+      "context": "Language save in progress",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Saving…"
+        },
+        "sv": {
+          "other": "Sparar…"
+        },
+        "de": {
+          "other": "Wird gespeichert…"
+        }
+      }
+    },
+    "sharePitch.title": {
+      "context": "Share sheet title with pitch name",
+      "placeholders": {
+        "name": "string"
+      },
+      "locales": {
+        "en": {
+          "other": "Share {name}"
+        },
+        "sv": {
+          "other": "Dela {name}"
+        },
+        "de": {
+          "other": "{name} teilen"
+        }
+      }
+    },
+    "sharePitch.titleQuick": {
+      "context": "Share sheet title without pitch name",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Share this pitch"
+        },
+        "sv": {
+          "other": "Dela den här planen"
+        },
+        "de": {
+          "other": "Dieses Spielfeld teilen"
+        }
+      }
+    },
+    "sharePitch.message": {
+      "context": "Invitation sent with a named pitch link",
+      "placeholders": {
+        "name": "string"
+      },
+      "locales": {
+        "en": {
+          "other": "Come throw some wood on {name}."
+        },
+        "sv": {
+          "other": "Kom och spela kubb på {name}."
+        },
+        "de": {
+          "other": "Spiel mit mir Kubb auf {name}."
+        }
+      }
+    },
+    "sharePitch.messageQuick": {
+      "context": "Invitation with no pitch name",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Come throw some wood with me."
+        },
+        "sv": {
+          "other": "Kom och spela kubb med mig."
+        },
+        "de": {
+          "other": "Spiel mit mir Kubb."
+        }
+      }
+    },
+    "sharePitch.invite": {
+      "context": "Lobby invitation button",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "INVITE BY LINK"
+        },
+        "sv": {
+          "other": "BJUD IN VIA LÄNK"
+        },
+        "de": {
+          "other": "PER LINK EINLADEN"
+        }
+      }
+    },
+    "sharePitch.share": {
+      "context": "Share pitch button",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "SHARE"
+        },
+        "sv": {
+          "other": "DELA"
+        },
+        "de": {
+          "other": "TEILEN"
+        }
+      }
+    },
+    "sharePitch.close": {
+      "context": "Close the share sheet",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "CLOSE"
+        },
+        "sv": {
+          "other": "STÄNG"
+        },
+        "de": {
+          "other": "SCHLIESSEN"
+        }
+      }
+    },
+    "sharePitch.skip": {
+      "context": "Option to include PIN in link",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Let the link skip the PIN"
+        },
+        "sv": {
+          "other": "Låt länken gå förbi PIN-koden"
+        },
+        "de": {
+          "other": "PIN mit diesem Link überspringen"
+        }
+      }
+    },
+    "sharePitch.skipOn": {
+      "context": "PIN included in link",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Anyone with this link gets in. Turn it off to make them ask you for the PIN."
+        },
+        "sv": {
+          "other": "Alla med länken kan gå med. Stäng av om de ska behöva be dig om PIN-koden."
+        },
+        "de": {
+          "other": "Mit diesem Link kann jeder beitreten. Schalte die Option aus, damit man dich nach der PIN fragen muss."
+        }
+      }
+    },
+    "sharePitch.skipOff": {
+      "context": "PIN omitted by owner",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "They will need the PIN from you."
+        },
+        "sv": {
+          "other": "De behöver PIN-koden från dig."
+        },
+        "de": {
+          "other": "Sie brauchen die PIN von dir."
+        }
+      }
+    },
+    "sharePitch.askMaker": {
+      "context": "PIN needed from named pitch owner",
+      "placeholders": {
+        "name": "string"
+      },
+      "locales": {
+        "en": {
+          "other": "They will need the PIN from {name}."
+        },
+        "sv": {
+          "other": "De behöver PIN-koden från {name}."
+        },
+        "de": {
+          "other": "Sie brauchen die PIN von {name}."
+        }
+      }
+    },
+    "sharePitch.askOwner": {
+      "context": "PIN needed from pitch owner",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "They will need the PIN from the pitch's owner."
+        },
+        "sv": {
+          "other": "De behöver PIN-koden från planens ägare."
+        },
+        "de": {
+          "other": "Sie brauchen die PIN vom Besitzer des Spielfelds."
+        }
+      }
+    },
+    "sharePitch.copied": {
+      "context": "Link copied to clipboard",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Copied. Paste it to a friend."
+        },
+        "sv": {
+          "other": "Kopierat. Klistra in i ett meddelande till en vän."
+        },
+        "de": {
+          "other": "Kopiert. Füge den Link in eine Nachricht ein."
+        }
+      }
+    },
+    "sharePitch.modeTitle": {
+      "context": "Title for a mode invitation",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Ask a friend to play"
+        },
+        "sv": {
+          "other": "Bjud in en vän"
+        },
+        "de": {
+          "other": "Lade jemanden zum Spielen ein"
+        }
+      }
+    },
+    "sharePitch.modeMessage": {
+      "context": "Invite someone to a specific game mode",
+      "placeholders": {
+        "name": "string"
+      },
+      "locales": {
+        "en": {
+          "other": "Come play {name} with me."
+        },
+        "sv": {
+          "other": "Kom och spela {name} med mig."
+        },
+        "de": {
+          "other": "Spiel mit mir {name}."
+        }
+      }
+    },
+    "sharePitch.modeShare": {
+      "context": "Mode lobby share button",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "SHARE THE LINK"
+        },
+        "sv": {
+          "other": "DELA LÄNKEN"
+        },
+        "de": {
+          "other": "LINK TEILEN"
+        }
+      }
+    },
     "timedHand.guided": {
       "context": "Throw lesson, visible cue and spoken prompt",
       "placeholders": {},

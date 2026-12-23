@@ -1,3 +1,5 @@
+import { language } from "../../game/language.js";
+import { localize } from "../../game/messages.js";
 // Every word Baseball Kubb says, from the Baseball view (docs/MODES.md, `view`), the need
 // and the two sides' names. Pure: tests/modes/baseball-words.test.mjs.
 const COUNT = [
@@ -51,7 +53,11 @@ export function brief(view) {
   const runs = `${view.line?.A?.R ?? 0} to ${view.line?.B?.R ?? 0}`;
   if (view.phase === "lag" || view.phase === "choose") return "The lag";
   if (view.phase === "throwoff") return `Throw-off, ${runs}`;
-  if (view.phase === "over") return `Final, ${runs}`;
+  if (view.phase === "over")
+    return localize("baseball.final", {
+      a: view.line?.A?.R ?? 0,
+      b: view.line?.B?.R ?? 0,
+    });
   return `${view.half === "bottom" ? "Bottom" : "Top"} of the ${ordinal(view.inning)}, ${runs}`;
 }
 
@@ -113,7 +119,10 @@ export function flash(event, view, name) {
       const inning = half?.runs ?? inningRuns(view, event.side);
       const n = event.count ?? 1;
       return {
-        word: n > 1 ? `${n} runs!` : "Run!",
+        word:
+          n === 1 && language.code === "en"
+            ? "Run!"
+            : localize("baseball.runs", { count: n }) + "!",
         sub:
           inning > n
             ? `+${n} · ${inning} this inning`

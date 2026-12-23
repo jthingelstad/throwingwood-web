@@ -1,3 +1,4 @@
+import { localize } from "../game/messages.js";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
 // (src/net/pitch.js) with a mode's own way of being made, joined, filled and ended. The
 // document, the log, the checks and the reconnects are Kubb's as they are. What Kubb does
@@ -32,8 +33,10 @@ export const PITCH_WORDS = {
   fresh: "NEW GAME",
   games: "GAMES",
   home: "HOME",
-  shareTitle: "Ask a friend to play",
-  shareText: (mode) => `Come play ${mode} with me.`,
+  get shareTitle() {
+    return localize("sharePitch.modeTitle");
+  },
+  shareText: (name) => localize("sharePitch.modeMessage", { name }),
   away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
   // a week without a throw from the one the game waits for
   longTitle: (name) => `${name} has not thrown for a week`,

@@ -1,3 +1,4 @@
+import { localize } from "../game/messages.js";
 // The lobby's screen (web 3.1.4; the redesign's "A pitch with friends" boards LWait,
 // LSeatOpen, LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; docs/MULTIPLAYER.md
 // "The lobby"). Drawn from one view, a signal the Lobby class (src/ui/lobby.js) keeps up
@@ -444,7 +445,7 @@ function OpenSeatCard({ side, v, act }) {
         test="lobby-invite"
         onClick={act.share}
       >
-        {L.invite}
+        {localize("sharePitch.invite")}
       </BigButton>
       {tag ? (
         <p class="lb-card-line" data-test="lobby-tell-tag">
@@ -722,7 +723,7 @@ function MenuCard({ v, act }) {
       <MenuRow
         title={L.share}
         line={L.shareLine(tag)}
-        go={L.shareGo}
+        go={localize("sharePitch.share")}
         onClick={act.share}
         test="share"
       />
