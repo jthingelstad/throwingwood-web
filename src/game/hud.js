@@ -4,7 +4,7 @@
 // advantage line's text, and the plan beside the dial (the ARC and TILT
 // sliders, SIDE VIEW and STAND). The game calls update() once a frame; only
 // changed text touches the DOM.
-import { phrase, sentence, wordTable } from "./translate.js";
+import { decimal, phrase, sentence, wordTable } from "./translate.js";
 import { say } from "./hand.js";
 import { avatarId, faceImg } from "../ui/art.js";
 import { bot, botName } from "../ui/bot-words.js";
@@ -121,12 +121,13 @@ export function verdictSpeech(flag, vs, rest = null) {
 function awayWords(text) {
   const raw = String(text || "");
   const distance = /^(\d+(?:\.\d+)? (?:C?M)) AWAY$/.exec(raw);
-  return distance ? sentence`${distance[1]} AWAY` : raw;
+  return distance ? sentence`${decimal(distance[1])} AWAY` : raw;
 }
 
 export function flagWords(flag) {
   const m = /^(\d+) (DOWN|OUT: THROW AGAIN|PUNISHMENT KUBBS)$/.exec(flag);
   if (!m) return phrase(flag);
+  if (flag === "1 DOWN") return phrase("1 DOWN");
   if (m[2] === "DOWN") return sentence`${m[1]} DOWN`;
   if (m[2] === "OUT: THROW AGAIN") return sentence`${m[1]} OUT: THROW AGAIN`;
   return sentence`${m[1]} PUNISHMENT KUBBS`;
@@ -149,7 +150,7 @@ export function railCount(t) {
       ? sentence`${n} FIELD ${noun}`
       : sentence`${n} BASE ${noun}`;
   }
-  if (/^\d+\.\d M$/.test(t || "")) return sentence`LANDING ${t}`;
+  if (/^\d+\.\d M$/.test(t || "")) return sentence`LANDING ${decimal(t)}`;
   if (t === "KING") return phrase("AT THE KING");
   return t || "";
 }
@@ -216,8 +217,8 @@ export function headerName(railName, need = null, sides = null) {
 // The meter tab's distance spoken ("8 M", "1.5 M" from metresWords in game.js):
 // "8 metres", "1.5 metres", "1 metre".
 export function spokenMetres(words) {
-  const n = parseFloat(words);
-  return `${n} ${phrase(n === 1 ? "metre" : "metres")}`;
+  const n = parseFloat(String(words).replace(",", "."));
+  return `${decimal(n)} ${phrase(n === 1 ? "metre" : "metres")}`;
 }
 
 // The minimap as one image for a screen reader: the kubbs standing in each

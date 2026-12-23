@@ -496,8 +496,10 @@ export class Pitch {
       (err) => this.joinFailed(err),
     );
     this.stuckTimer = setTimeout(() => {
-      if (room.status === "connecting")
-        this.lobby.say(phrase("Still trying to reach the pitch..."));
+      if (room.status === "connecting") {
+        this.stuckNote = phrase("Still trying to reach the pitch...");
+        this.lobby.say(this.stuckNote);
+      }
     }, tune.stuckMs);
     this.timer = setInterval(() => this.tick(), tune.tickMs);
     this.aimTimer = setInterval(() => this.castAim(), tune.aimMs);
@@ -645,7 +647,7 @@ export class Pitch {
     clearTimeout(this.stuckTimer);
     this.closePinGate();
     const room = this.room;
-    if (this.lobby.noteText?.startsWith(phrase("Still trying")))
+    if (this.stuckNote && this.lobby.noteText === this.stuckNote)
       this.lobby.say("");
     // An empty live pitch may still have a kept replay from an earlier game.
     if (room.v === 0 && !room.match) {

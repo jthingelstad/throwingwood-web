@@ -1,6 +1,6 @@
 // The line score and the box score, as elements. Both are real tables: a row a side, away
 // first, a column an inning, then R (runs), K (kings) and LS (field kubbs left standing).
-import { phrase, sentence, wordRows } from "../../game/translate.js";
+import { phrase, wordRows } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { faceImg } from "../../ui/art.js";
 import { batting, homeOf, inningsOf } from "./words.js";
@@ -172,6 +172,6 @@ export const lights = (n, on, kind) =>
     `span.bb-lights.bb-${kind}s`,
     { "aria-hidden": "true" },
     Array.from({ length: n }, (_, i) =>
-      h("i", { class: i < on ? sentence`on ${kind}` : "" }),
+      h("i", { class: i < on ? `on ${kind}` : "" }),
     ),
   );

@@ -138,9 +138,10 @@ export function sideNamesOf(start) {
   let out = null;
   for (const side of ["A", "B"]) {
     const t = o?.teams?.[side];
-    const names = (t?.players ?? []).map((p) =>
-      typeof p === "string" ? p : p?.name,
-    );
+    const names = (t?.players ?? []).map((p) => {
+      const name = typeof p === "string" ? p : p?.name;
+      return p?.cpu && typeof name === "string" ? seatLabel(name) : name;
+    });
     // the start keeps the engine's own default, "Team A", where no name was given
     const own = t?.name != null && t.name !== `Team ${side}`;
     if (own || names.length < 2) continue;

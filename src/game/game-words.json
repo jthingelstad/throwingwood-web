@@ -7,6 +7,10 @@
     "de": ", flacher Wurf",
     "sv": ", lågt kast"
   },
+  "1 DOWN": {
+    "sv": "1 FÄLLD",
+    "de": "1 GEFALLEN"
+  },
   "1 chip game today": {
     "sv": "1 spel med marker i dag",
     "de": "Heute 1 Spiel mit Chips"
@@ -55,6 +59,18 @@
     "de": "Weitere Filter",
     "sv": "Fler filter"
   },
+  "NOT IN THE HALF": {
+    "sv": "UTANFÖR PLANHALVAN",
+    "de": "AUSSERHALB DER HÄLFTE"
+  },
+  "ON A KUBB": {
+    "sv": "PÅ EN KUBB",
+    "de": "AUF EINEM KUBB"
+  },
+  "RAISE THE LOWER END": {
+    "sv": "RES DEN LÄGRE ÄNDEN",
+    "de": "DAS UNTERE ENDE AUFRICHTEN"
+  },
   "RESIGNING...": {
     "de": "AUFGABE...",
     "sv": "GER UPP..."
@@ -70,6 +86,26 @@
   "Sending...": {
     "de": "Wird gesendet...",
     "sv": "Skickar..."
+  },
+  "THAT END IS BLOCKED": {
+    "sv": "DEN ÄNDEN ÄR BLOCKERAD",
+    "de": "DIESES ENDE IST BLOCKIERT"
+  },
+  "THAT END IS OUT": {
+    "sv": "DEN ÄNDEN ÄR UTE",
+    "de": "DIESES ENDE IST IM AUS"
+  },
+  "TO GO": {
+    "sv": "ÖPPNINGSKAST",
+    "de": "ERÖFFNUNGSWURF"
+  },
+  "TOO NEAR A STAKE": {
+    "sv": "FÖR NÄRA EN PINNE",
+    "de": "ZU NAH AM PFLOCK"
+  },
+  "TOO NEAR THE KING": {
+    "sv": "FÖR NÄRA KUNGEN",
+    "de": "ZU NAH AM KÖNIG"
   },
   "To install the game, tap Share, then Add to Home Screen.": {
     "de": "Tippe zum Installieren auf Teilen und dann auf Zum Home-Bildschirm.",
@@ -106,6 +142,10 @@
   "batons": {
     "de": "Wurfhölzer",
     "sv": "kastpinnar"
+  },
+  "blocked": {
+    "sv": "blockerad",
+    "de": "blockiert"
   },
   "bot": {
     "de": "Bot",
@@ -207,6 +247,10 @@
     "de": "zuletzt",
     "sv": "sist"
   },
+  "left": {
+    "sv": "vänster",
+    "de": "links"
+  },
   "level": {
     "de": "Stufe",
     "sv": "nivå"
@@ -271,6 +315,10 @@
     "de": "automatisch aufstellen",
     "sv": "res automatiskt"
   },
+  "right": {
+    "sv": "höger",
+    "de": "rechts"
+  },
   "run": {
     "de": "Run",
     "sv": "poäng"
@@ -298,6 +346,14 @@
   "seven": {
     "de": "sieben",
     "sv": "sju"
+  },
+  "side.L": {
+    "sv": "V",
+    "de": "L"
+  },
+  "side.R": {
+    "sv": "H",
+    "de": "R"
   },
   "six": {
     "de": "sechs",
@@ -374,6 +430,14 @@
   "wins": {
     "de": "Siege",
     "sv": "vinster"
+  },
+  "with Them": {
+    "sv": "med dem",
+    "de": "mit ihnen"
+  },
+  "with us": {
+    "sv": "med oss",
+    "de": "mit uns"
   },
   "won": {
     "de": "Siege",

@@ -76,7 +76,12 @@ export const LOBBY_TEXT = wordTable({
   removeBot: "REMOVE BOT",
   level: "Level",
   done: "DONE",
-  withSide: (side) => sentence`with ${side === SIDE_WORD.us ? "us" : side}`,
+  // Spectators see the team’s literal name, even when it matches a side label.
+  withSide: (word, seated = true) => {
+    if (seated && word === SIDE_WORD.us) return phrase("with us");
+    if (seated && word === SIDE_WORD.them) return phrase("with Them");
+    return sentence`with ${word}`;
+  },
   yourThrow: "Your throw",
   // MENU's Throw row while a match this player plays runs (the pitch keeps the level)
   throwLocked: THROW_LOCKED,

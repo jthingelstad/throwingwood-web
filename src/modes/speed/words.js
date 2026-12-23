@@ -5,7 +5,7 @@
 // A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Cut, never rounded up (a
 // clock that shows 42.3 has not reached 42.4). `digits` after the point: 1 for the
 // running clock, 2 for a finished time (FINISH), 3 to part two that read the same.
-import { sentence, wordTable } from "../../game/translate.js";
+import { decimal, sentence, wordTable } from "../../game/translate.js";
 export function clock(ms, { tenths = true, digits = tenths ? 1 : 0 } = {}) {
   if (ms == null || !Number.isFinite(ms)) return "–";
   const neg = ms < 0;
@@ -17,7 +17,7 @@ export function clock(ms, { tenths = true, digits = tenths ? 1 : 0 } = {}) {
     .padStart(3, "0")
     .slice(0, digits);
   const sec = m ? String(s).padStart(2, "0") : String(s);
-  return `${neg ? "-" : ""}${m ? `${m}:` : ""}${sec}${digits ? `.${frac}` : ""}`;
+  return `${neg ? "-" : ""}${m ? `${m}:` : ""}${sec}${digits ? decimal(`.${frac}`) : ""}`;
 }
 
 // A finished time's digits: hundredths (decided 2026-12-21).
@@ -41,7 +41,7 @@ export function finishes(a, b) {
 }
 
 // A gap, ms, as a short number: 1.4, 12.0.
-export const gapOf = (ms) => (Math.abs(ms) / 1000).toFixed(1);
+export const gapOf = (ms) => decimal((Math.abs(ms) / 1000).toFixed(1));
 
 // How far a lane is through its race: one for each baseline kubb down, one more for the
 // king. The splits are the times of those, in order.

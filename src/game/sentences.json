@@ -611,6 +611,10 @@
     "de": "{0} erhalten, {1} verbraucht",
     "sv": "tjänade {0}, använde {1}"
   },
+  "end {0}{1}{2}": {
+    "sv": "ände {0}{1}{2}",
+    "de": "Ende {0}{1}{2}"
+  },
   "fades in {0} days": {
     "de": "verschwindet in {0} Tagen",
     "sv": "försvinner om {0} dagar"
@@ -662,10 +666,6 @@
   "of {0}": {
     "de": "von {0}",
     "sv": "av {0}"
-  },
-  "on {0}": {
-    "de": "auf {0}",
-    "sv": "på {0}"
   },
   "open until {0}": {
     "de": "offen bis {0}",

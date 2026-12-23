@@ -17,7 +17,7 @@
 // OUT TWICE: PUNISHMENT (or the Kid match's OUT TWICE: PLACED), 2 PUNISHMENT KUBBS, ON A
 // KUBB: LOWERED, RESCUE, and an own-half hit's. QA, 2026-11-22: a kubb thrown out
 // said nothing at all.
-import { phrase, sentence } from "./translate.js";
+import { decimal, phrase, sentence } from "./translate.js";
 export const KUBB_CODES = [
   "outForNow",
   "inForNow",
@@ -73,7 +73,7 @@ export function togoWords(
     const x = r[s] || {};
     if (x.toppled) return sentence`${name(s)} hit the king`;
     if (typeof x.mm === "number")
-      return `${name(s)} ${(x.mm / 1000).toFixed(2)} m`;
+      return `${name(s)} ${decimal((x.mm / 1000).toFixed(2))} m`;
     return name(s);
   };
   return { flag, rest: `${one("A")} · ${one("B")}` };

@@ -532,7 +532,7 @@ export class Cards {
       const why = this.panelEl.querySelector(".why");
       const ck = game.punishCheck;
       const t =
-        ck && ck.ok === false ? ck.label || ck.why || phrase("NOT THERE") : "";
+        ck && ck.ok === false ? phrase(ck.label || ck.why || "NOT THERE") : "";
       if (why.textContent !== t) why.textContent = t;
       why.hidden = !t;
       this.panelEl.querySelector("[data-test=place]").disabled = !!t;
@@ -821,7 +821,7 @@ function raisePanel(n, game) {
   const ends = (n.ends || []).map((e, i) =>
     button(
       e.ok === false
-        ? sentence`END ${i + 1}: ${e.why || phrase("NO ROOM")}`
+        ? sentence`END ${i + 1}: ${phrase(e.why || "NO ROOM")}`
         : sentence`END ${i + 1}`,
       () => game.raise(i),
       e.ok === false ? "small raise-end" : "small go raise-end",

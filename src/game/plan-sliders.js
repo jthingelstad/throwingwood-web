@@ -25,7 +25,7 @@
 // The pure part (the scale both ways) is exported for tests; PlanSlider is
 // the DOM and the pointer. The game decides what a drag does (game.js
 // planSlide): the engine is called at most once a frame.
-import { phrase, sentence, wordTable } from "./translate.js";
+import { decimal, phrase, sentence, wordTable } from "./translate.js";
 import { keyIs } from "./inputs.js";
 import { h } from "../ui/dom.js";
 
@@ -101,7 +101,9 @@ export const drive = {
   share: 0.3,
   // (the word shows where the part is tall enough for it: game.css hides it in a
   // part under 44 px, so a short part is marked, not named)
-  word: "DRIVE",
+  get word() {
+    return phrase("DRIVE");
+  },
 };
 
 // The knee of an ARC control, or null where it has no drive part (a kubb's, an
@@ -224,7 +226,7 @@ export function sideLabel(plan, kubb, c = null) {
   const word = kubb ? phrase("SPIN") : phrase("TILT");
   const a = c || kubb ? shown(v, kubb) : Math.abs(Math.round(v));
   if (a === 0) return `${word} 0`;
-  return `${word} ${a}${v < 0 ? "L" : "R"}`;
+  return `${word} ${decimal(a)}${phrase(v < 0 ? "L" : "R", "side")}`;
 }
 // For a screen reader: "Tilt 10 degrees right", "Spin 2 left", "Tilt none".
 export function sideValueText(plan, kubb, c = null) {
@@ -232,8 +234,10 @@ export function sideValueText(plan, kubb, c = null) {
   const a = c || kubb ? shown(raw, kubb, true) : Math.abs(Math.round(raw));
   const word = kubb ? phrase("Spin") : phrase("Tilt");
   if (a === 0) return sentence`${word} none`;
-  const dir = raw < 0 ? "left" : "right";
-  return kubb ? `${word} ${a} ${dir}` : sentence`${word} ${a} degrees ${dir}`;
+  const dir = phrase(raw < 0 ? "left" : "right");
+  return kubb
+    ? `${word} ${decimal(a)} ${dir}`
+    : sentence`${word} ${a} degrees ${dir}`;
 }
 
 // What the held slider does, in a line shown while it is held and through
