@@ -4,6 +4,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canDisconnect,
   readSocial,
   forcedSocial,
   startSocial,
@@ -202,6 +203,24 @@ test("Apple on native alone cannot open any browser Apple operation", async () =
     for (const k of ["appleSignIn", "appleLink", "appleCreate"])
       assert.equal(socialOn(k), value === true);
     assert.equal(socialOn("accountRecovery"), true);
+  }
+});
+
+test("Apple can be disconnected in a browser wherever it can be linked or used", async () => {
+  for (const [social, apple, steam] of [
+    [{}, false, false],
+    [{ appleWeb: true, appleCreate: true, steamPair: true }, false, false],
+    [{ appleLink: true }, true, false],
+    [{ appleSignIn: true }, true, false],
+    [{ accountRecovery: true }, true, true],
+  ]) {
+    resetSocial();
+    await startSocial({
+      fetch: answer({ schema: 1, social }),
+      keep: false,
+    });
+    assert.equal(canDisconnect("apple"), apple);
+    assert.equal(canDisconnect("steam"), steam);
   }
 });
 

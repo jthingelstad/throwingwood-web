@@ -75,6 +75,14 @@ export function socialOn(name) {
   return enabled(name);
 }
 
+// Whether Settings offers to disconnect a linked method: always with accountRecovery,
+// and Apple while the api takes Apple links or sign-ins at all (the api's own rule,
+// API.md "Recovery and disconnect"). Never behind appleWeb: a player linked in the app
+// can disconnect in a browser, which opens no Apple flow.
+export const canDisconnect = (method) =>
+  enabled("accountRecovery") ||
+  (method === "apple" && (enabled("appleLink") || enabled("appleSignIn")));
+
 // Starts the one ask (again only after resetSocial). Resolves the parts that are on.
 export function startSocial({
   fetch = globalThis.fetch,

@@ -19,6 +19,7 @@ import {
   appleProvider,
   APPLE_ISSUER,
 } from "../../backend/api/apple-provider.mjs";
+import { ACCOUNT_LIMITS } from "../../backend/api/accounts.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 
@@ -54,7 +55,7 @@ const flags = {
 const subject = "only-in-verified-token";
 const refresh = "never-a-public-credential";
 
-function setup(kind = "memory") {
+function setup(kind = "memory", limits = ACCOUNT_LIMITS) {
   let clock = Date.UTC(2026, 11, 20, 12);
   const now = () => clock;
   const time = () => Math.floor(clock / 1000);
@@ -123,6 +124,7 @@ function setup(kind = "memory") {
       names: NAMES,
       appleService: provider,
       identityFlags: settings,
+      limits,
       sendMail: async (mail) => mails.push(mail),
       verifySteam: async (ticket) => {
         await options.onTicket?.();
@@ -858,6 +860,167 @@ for (const kind of ["memory", "dynamo"]) {
     },
   );
 }
+
+async function disconnectApple(s, user) {
+  const body = { account: user.json.account.id, method: "apple" };
+  const r = await s.call("/disconnect", body, user.cookie);
+  assert.equal(r.status, 200, r.body);
+  assert.equal(r.json.account.linked, undefined);
+}
+async function linkApple(s, user, claims = {}) {
+  const flow = await s.begin({ user });
+  const asked = await s.verify(flow, claims, user);
+  assert.equal(asked.json.confirm, true, asked.body);
+  const body = { ...flow, account: user.json.account.id };
+  const r = await s.call("/apple/link", body, user.cookie);
+  assert.equal(r.status, 200, r.body);
+}
+
+for (const kind of ["memory", "dynamo"]) {
+  // A sign-in mail to the relay goes out, or is dropped with the same answer.
+  const mailed = async (s) => {
+    const count = s.mails.length;
+    assert.equal((await s.call("/start", { email: relay })).status, 202);
+    return s.mails.length > count;
+  };
+
+  test(
+    kind + ": linking Apple again lifts the hold our disconnect placed",
+    async () => {
+      const s = setup(kind);
+      const made = await s.create();
+      await addBackup(s, made);
+      const user = await s.emailLogin();
+      await disconnectApple(s, user);
+      assert.equal(await mailed(s), false);
+      s.advance(1);
+      await linkApple(s, user);
+      assert.equal(
+        (await s.me(user.cookie)).json.account.emailDisabled,
+        undefined,
+      );
+      const back = await s.emailLogin(relay);
+      assert.equal(back.json.account.id, made.json.account.id);
+    },
+  );
+
+  test(
+    kind + ": disconnect, delete and return with Apple makes a new player",
+    async () => {
+      const s = setup(kind);
+      const made = await s.create();
+      await addBackup(s, made);
+      const user = await s.emailLogin();
+      await disconnectApple(s, user);
+      assert.equal((await s.remove(user.cookie)).status, 204);
+      assert.equal(await mailed(s), false);
+      s.advance(1);
+      const next = await s.create();
+      assert.equal(next.json.made, true);
+      assert.notEqual(next.json.account.id, made.json.account.id);
+      assert.equal((await s.emailLogin(relay)).json.made, false);
+    },
+  );
+
+  test(
+    kind + ": only Apple's own notice lifts a hold Apple placed",
+    async () => {
+      // before the disconnect, which must not take the hold over, and after it
+      for (const first of [true, false]) {
+        const s = setup(kind);
+        const made = await s.create();
+        await addBackup(s, made);
+        const user = await s.emailLogin();
+        s.advance(1);
+        if (first) await s.notify("email-disabled");
+        await disconnectApple(s, user);
+        s.advance(1);
+        if (!first)
+          assert.equal((await s.notify("email-disabled")).status, 204);
+        s.advance(1);
+        await linkApple(s, user);
+        assert.equal(await mailed(s), false);
+        assert.ok((await s.me(user.cookie)).json.account.emailDisabled);
+        await disconnectApple(s, user);
+        assert.equal((await s.remove(user.cookie)).status, 204);
+        s.advance(1);
+        // no offer to create a player that creation would then refuse
+        const flow = await s.begin();
+        assert.deepEqual((await s.verify(flow)).json, {
+          unlinked: true,
+          canCreate: false,
+        });
+        assert.equal((await s.notify("email-enabled")).status, 204);
+        assert.equal((await s.create()).json.made, true);
+        assert.equal(await mailed(s), true);
+      }
+    },
+  );
+
+  test(
+    kind + ": Apple can be disconnected while linking or sign-in is open",
+    async () => {
+      for (const open of ["appleLink", "appleSignIn"]) {
+        const s = setup(kind);
+        const user = await s.emailLogin();
+        await linkApple(s, user);
+        for (const key of Object.keys(flags)) s.settings[key] = key === open;
+        const account = user.json.account.id;
+        const body = { account, method: "apple" };
+        const check = (cookie) => s.call("/disconnect/check", body, cookie);
+        assert.deepEqual((await check(user.cookie)).json, { ready: true });
+        // the rest of recovery, and Steam's disconnect, keep their own switch
+        for (const [path, msg] of [
+          ["/disconnect", { account, method: "steam" }],
+          ["/recovery/start", { account, email: "another@example.test" }],
+        ])
+          assert.equal((await s.call(path, msg, user.cookie)).status, 503);
+        if (open === "appleSignIn") {
+          const back = await s.verify(await s.begin({ app: true }));
+          assert.equal(back.json.account.id, account);
+          assert.deepEqual((await check(back.cookie)).json, {
+            ready: false,
+            reason: "email-required",
+          });
+          assert.equal(
+            (await s.call("/disconnect", body, back.cookie)).status,
+            403,
+          );
+        }
+        await disconnectApple(s, user);
+      }
+      // a relay alone is still no independent way back
+      const s = setup(kind);
+      await s.create();
+      s.settings.accountRecovery = false;
+      const byRelay = await s.emailLogin(relay);
+      const body = { account: byRelay.json.account.id, method: "apple" };
+      const refused = await s.call("/disconnect", body, byRelay.cookie);
+      assert.equal(refused.status, 403);
+      assert.equal(refused.json.error, "independent-email");
+    },
+  );
+}
+
+test("opening the sign-in card never spends the network's sign-in tries", async () => {
+  const s = setup("memory", {
+    ...ACCOUNT_LIMITS,
+    verifiesPerNetworkHour: 2,
+    appleStartsPerNetworkHour: 4,
+  });
+  const flows = [];
+  for (let i = 0; i < 4; i++) flows.push(await s.begin());
+  const more = await s.call("/apple/challenge", { intent: "sign-in" });
+  assert.equal(more.status, 429);
+  // every challenge can still be disposed of, and email still signs in
+  for (const flow of flows.slice(1))
+    assert.equal((await s.call("/apple/cancel", flow)).status, 200);
+  assert.equal((await s.emailLogin()).status, 200);
+  // verify, create and link keep the tighter limit they share with email codes
+  assert.equal((await s.verify(flows[0])).json.unlinked, true);
+  assert.equal((await s.call("/apple/create", flows[0])).status, 429);
+  assert.equal((await s.call("/apple/link", flows[0])).status, 429);
+});
 
 // Steam pair requests share the real Apple and email session proof here.
 function pairing(kind) {

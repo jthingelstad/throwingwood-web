@@ -10,7 +10,7 @@ import {
 } from "../../net/account.js";
 import { BigButton, Card } from "./parts.jsx";
 import { AppleAccess } from "../apple-access.jsx";
-import { socialOn } from "../../net/social.js";
+import { canDisconnect, socialOn } from "../../net/social.js";
 
 const methods = { apple: "Apple", steam: "Steam" };
 const errors = wordTable({
@@ -196,7 +196,7 @@ export function Recovery({ model, account: a, onClose }) {
               <p>{phrase("Apple sign-in is paused.")}</p>
             ) : null}
             {Object.entries(methods).map(([key, label]) =>
-              recovery && a.linked?.includes(key) ? (
+              canDisconnect(key) && a.linked?.includes(key) ? (
                 <BigButton
                   key={key}
                   kind="plain"
