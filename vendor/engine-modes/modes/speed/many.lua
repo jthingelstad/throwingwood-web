@@ -369,6 +369,68 @@ end
 
 local arrivals -- below
 
+-- (4.0.15) A lane's field as it stands, oldest first: { id, from, x, y, new }, `new` for those past
+-- the first `kept`. The field over full, for a client to show before the crack sweeps it.
+local function fieldNow(r, L, s, list, kept)
+	local out = {}
+	for id, n in eachField(r.race.rec[L]) do
+		local p = s.m.game.kubbs[id].pose
+		out[#out + 1] = { id = id, from = list[n] and list[n].from, x = p.x, y = p.y, new = #out >= kept or nil }
+	end
+	return out
+end
+
+-- (4.0.15) What a lane's next baton brings, thrown at t, if it knocks down nothing: of the `due`
+-- kubbs, `lands` come down (with the one or more that crack it), `cracks` is how many cracks that
+-- is, `out` when they put the lane out, and `wait` are due still. MANY.record's landing, counted.
+local function nextOf(rec, due, t)
+	local n, field, cracks, lands = min(due, landMax(t)), MANY.fieldCount(rec), 0, 0
+	local out
+	for _ = 1, n do
+		if field < RULES.fieldMax then field, lands = field + 1, lands + 1
+		elseif t >= RULES.grace then
+			lands, cracks = lands + 1, cracks + 1
+			if rec.cracks + cracks >= RULES.cracksOut then out = true break end
+			if RULES.crackSweeps then field = 0 end
+		end
+	end
+	return { lands = lands, cracks = cracks, out = out, wait = due - n }
+end
+
+-- The same from `now` on, as far as is known: a list, each entry with `at`, the time from which
+-- it holds, and `air`, the kubbs still flying then. It changes as kubbs come due, when the grace
+-- ends and as more land at once, so a client reads it by its own clock between two views.
+local function nextFrom(rec, waiting, now, limit)
+	local times, out = { now }, {}
+	for _, w in ipairs(waiting) do if w.at > now then times[#times + 1] = w.at end end
+	if RULES.grace > now then times[#times + 1] = RULES.grace end
+	local all = 0
+	for _, w in ipairs(waiting) do all = all + w.n end
+	for t = RULES.pressureFrom, limit, RULES.pressureStep do
+		if landMax(t - 1) >= all then break end -- (all of them land at once already)
+		if t > now then times[#times + 1] = t end
+	end
+	table.sort(times)
+	for i, t in ipairs(times) do
+		if t ~= times[i - 1] then
+			local due, air = 0, 0
+			for _, w in ipairs(waiting) do if w.at <= t then due = due + w.n else air = air + w.n end end
+			local x, was = nextOf(rec, due, t), out[#out]
+			x.at, x.air = t, air
+			if not (was and was.lands == x.lands and was.cracks == x.cracks and was.out == x.out and was.wait == x.wait
+				and was.air == x.air) then out[#out + 1] = x end
+		end
+	end
+	return out
+end
+
+-- A lane's `next` as it is at t.
+function MANY.nextAt(list, t)
+	local x = list[1]
+	for _, y in ipairs(list) do if y.at <= t then x = y end end
+	return x
+end
+
 -- After lane L's throw a at t (the race has recorded it): kubbs sent, a clear, kubbs landed.
 function MANY.record(r, L, t, before, a)
 	local race, session = tw.speedRace, tw.web.session
@@ -394,6 +456,7 @@ function MANY.record(r, L, t, before, a)
 	local waiting = rec.got - rec.cancelled - rec.landed
 	local cancel = min(waiting, send * p)
 	send = send * p - cancel
+	if last then last.blocked, last.landed, last.cracked, last.swept = cancel, 0, 0, 0 end
 	if cancel > 0 then
 		rec.cancelled = rec.cancelled + cancel
 		ev[#ev + 1] = { kind = "cancel", lane = L, n = cancel }
@@ -419,6 +482,7 @@ function MANY.record(r, L, t, before, a)
 	local changed = false
 	if n > 0 then
 		local list = arrivals(r, L)
+		local kept = MANY.fieldCount(rec) -- the kubbs this baton left in the field
 		local land = { kind = "land", lane = L, at = rec.known, n = 0, stood = 0, cracked = 0, kubbs = {} }
 		ev[#ev + 1] = land
 		for _ = 1, n do
@@ -435,11 +499,13 @@ function MANY.record(r, L, t, before, a)
 				land.kubbs[#land.kubbs + 1] = { id = id, from = from, x = x, y = y }
 				changed = true
 			elseif t >= RULES.grace then
+				if last and not last.full then last.full, last.by = fieldNow(r, L, s, list, kept), from end
 				rec.cracks, rec.taken = rec.cracks + 1, rec.taken + 1
 				land.cracked = land.cracked + 1
 				local out = rec.cracks >= RULES.cracksOut
 				ev[#ev + 1] = { kind = "crack", lane = L, by = from, at = rec.known, cracks = rec.cracks,
 					swept = not out and RULES.crackSweeps and MANY.fieldCount(rec) or 0 }
+				if last then last.swept = last.swept + ev[#ev].swept end
 				if out then
 					rec.out, rec.outAt = "cracked", t
 					ev[#ev + 1] = { kind = "cracked", lane = L, by = from }
@@ -450,6 +516,11 @@ function MANY.record(r, L, t, before, a)
 				end
 			end
 		end
+	end
+	if last and n > 0 then
+		local land = nil
+		for _, e in ipairs(ev) do if e.kind == "land" then land = e end end
+		last.landed, last.cracked = land.stood + land.cracked, land.cracked
 	end
 	rec.down, rec.open = r.game.progress(s), r.game.open(s)
 	-- a lane's score sheet is never written out (a race has no notation file): only its last
@@ -593,6 +664,7 @@ function MANY.view(r, v)
 			lv.incoming = lv.incoming + 1
 			if x.at > now then lv.inFlight = lv.inFlight + 1 end
 		end
+		if not done then lv.next = nextFrom(rec, lv.waiting, max(0, now), rs.limit) end
 		-- its place. Still in: behind every lane in with fewer cracks or, level on cracks, fewer
 		-- kubbs standing (who would win if the time ran out now). Out: behind every lane still
 		-- in and every lane that went out after it. Lanes level share a place.

@@ -318,7 +318,8 @@ function badgefacts.ofMode(d)
 	-- (4.0.8) with `lateness`, a throw past the allowance is reported, never refused: `late`
 	-- by lane ({ most, over, last } ms) and `sameWinner`, whether the winner holds with each
 	-- finish moved back by its last throw's lateness past the allowance (the check's limits)
-	local stamped, late, sameWinner
+	-- (4.0.15) and `tooClose`: the line alone decided a race between people, so nobody won it
+	local stamped, late, sameWinner, tooClose
 	if verify and s.stampsProblem then
 		local why, all, at, byLane = s:stampsProblem(d.log, d.started, d.lateness == true)
 		if why then return { ok = false, step = "stamps", why = why, at = at } end
@@ -327,6 +328,7 @@ function badgefacts.ofMode(d)
 			late = json.object {}
 			for L, x in pairs(byLane) do late[L] = json.object(x) end
 			sameWinner = s:sameWinnerLate(byLane)
+			tooClose = s:tooCloseLate(byLane)
 		end
 	end
 	local g = s.m and s.m.game or nil
@@ -337,11 +339,14 @@ function badgefacts.ofMode(d)
 	local sides = s.factSides and s:factSides() or { "A", "B" }
 	for _, side in ipairs(sides) do
 		local x = hook and hook(s, side) or {}
-		seats[side] = json.object(g and common(s, g, side, x) or x)
+		x = g and common(s, g, side, x) or x
+		if tooClose then x.result, x.won, x.how = "tied", false, "too-close" end
+		seats[side] = json.object(x)
 	end
 	local res = g or s.race
 	return { ok = true, variant = def.id, game = s.opts.game, rev = s.opts.variantRev, scene = s.opts.scene,
-		winner = res.winner, how = res.how, seats = seats, stamped = stamped, late = late, sameWinner = sameWinner }
+		winner = not tooClose and res.winner or nil, how = tooClose and "too-close" or res.how,
+		seats = seats, stamped = stamped, late = late, sameWinner = sameWinner, tooClose = tooClose }
 end
 
 tw.web.badgefacts = badgefacts

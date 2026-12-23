@@ -380,7 +380,7 @@ for _, w in ipairs { "opts", "save", "game", "teams", "players", "name", "id", "
 	"log", "a", "teamNames", "match", "members", "me", "computers" } do VOCAB[w] = true end
 
 -- togo.text's words: "throw to go: Team A 0.42 m, Team B king down" and, after rounds
--- thrown again, "; 2 rounds".
+-- thrown again, "; 2 rounds". Or togo.forfeitText's: "throw to go: Team A forfeit".
 local function togoPart(p, side)
 	if p == "Team " .. side .. " king down" then return true end
 	return p:match("^Team " .. side .. " %d+%.%d%d m$") ~= nil
@@ -394,6 +394,7 @@ function nc.isTogoText(v)
 		body = v:match("^throw to go: (.*)$")
 	end
 	if not body then return false end
+	if body == "Team A forfeit" or body == "Team B forfeit" then return true end -- (4.0.15)
 	local a, b = body:match("^(.-), (Team B .*)$")
 	return a ~= nil and togoPart(a, "A") and togoPart(b, "B")
 end

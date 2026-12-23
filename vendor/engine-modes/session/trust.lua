@@ -72,6 +72,7 @@ trust.people = people
 --   a person's throw, or who throws next: a person of the throwing side, or a host
 --   a raise or a punishment kubb: a person of the defending side, or a host
 --   a baton to go (open, committed or revealed): a person of that side, or a host
+--   a baton to go taken back or given up (4.0.15): a person of that side (never a stand-in)
 --   a resignation: a person of the side resigning (never a stand-in)
 --   the computer's throw: a host
 -- and a member who plays neither side and is no host (an observer, a stranger) sends
@@ -127,6 +128,13 @@ function trust.sender(s, a, from, ctx)
 		if side ~= "A" and side ~= "B" or s:togoCpu(side) then return nil end -- the engine refuses these
 		if mine[side] or hosts[from] then return nil end
 		return "a baton to go for the other side"
+	end
+	if t == "togoRetract" or t == "togoForfeit" then
+		-- (4.0.15) a side's own throw taken back or given up: its people's alone, never a stand-in's
+		if need.kind ~= "togo" then return "no throw to go now" end
+		if a.side ~= "A" and a.side ~= "B" then return nil end -- the engine refuses it
+		if not mine[a.side] then return "a baton to go for the other side" end
+		return nil
 	end
 	return nil -- an action the engine does not know: it refuses it
 end
