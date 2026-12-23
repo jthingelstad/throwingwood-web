@@ -85,3 +85,51 @@ test("localized messages retain their English labels and named values in each fo
   assert.equal(message("timedHand.power", {}, "nl-NL"), "POWER");
   assert.throws(() => message("baseball.final", { a: 3 }), /integer b/);
 });
+
+test("screen phrases keep every substitution and agree with existing prompts", () => {
+  const { phrases } = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  const tokens = (text) =>
+    Array.from(text.matchAll(/\{(\w+)\}/gu), ([_, name]) => name).sort();
+  for (const [english, translations] of Object.entries(phrases)) {
+    assert.ok(english.trim());
+    for (const lang of ["sv", "de"]) {
+      const translated = translations[lang];
+      assert.ok(translated?.trim(), lang + " " + english);
+      assert.deepEqual(
+        tokens(translated),
+        tokens(english),
+        lang + " " + english,
+      );
+      assert.equal(
+        translated.startsWith(" "),
+        english.startsWith(" "),
+        english,
+      );
+      assert.equal(translated.endsWith(" "), english.endsWith(" "), english);
+    }
+  }
+  for (const { locales } of Object.values(messages)) {
+    const entry = phrases[locales.en.other];
+    if (entry)
+      for (const lang of ["sv", "de"])
+        assert.equal(entry[lang], locales[lang].other, locales.en.other);
+  }
+});
+
+test("local badge and emote catalogs include translated labels and descriptions", () => {
+  const { phrases } = JSON.parse(readFileSync(CONTRACT_FILE, "utf8"));
+  const catalog = (path) => JSON.parse(readFileSync(path, "utf8"));
+  const badges = catalog("src/badges/badges-over.json");
+  const modes = catalog("src/badges/mode-badges.json");
+  const check = (s) => assert.ok(Object.hasOwn(phrases, s), s);
+  for (const row of [...badges.badges, ...modes.badges]) {
+    check(row.name);
+    check(row.words);
+  }
+  for (const name of Object.values(badges.families)) check(name);
+  for (const { name, motion } of catalog("public/art/emotes/catalog.json")
+    .emotes) {
+    check(name);
+    check(motion);
+  }
+});

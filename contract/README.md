@@ -129,7 +129,7 @@ version. Run `node tools/contract.mjs check` to check for drift.
   same presses through the real controls with a local pitch and a test
   account. The fixtures use invented teams and deterministic game time.
 
-## Message catalog pilot
+## Message catalog
 
 `words.json` keeps the original English entries. Its additional `messages`
 table uses stable IDs like `timedHand.release`, which is both the button text
@@ -140,11 +140,21 @@ Format integer values for display only. Resolve each message by region,
 then language, then English. Cues in the Baseball fixture are message IDs.
 
 `platforms.json` has rendered `messageCases` including regional lookup and
-English fallback. The 4.0 Language row uses these
-Swedish and German pilot strings for the picker, guided throw, Baseball score
-and result, device error and pitch sharing. Other screens stay in English.
-Pass names as literal strings. Only the visible invitation is translated,
-never a link or its PIN. Automatic follows the first supported system locale
+English fallback. The `phrases` table adds the shared screen copy from
+`src/game/phrases.json`. Each key is an exact English label, sentence or
+template, including case and spacing. Each value has `sv` and `de` forms.
+Select the translation before inserting values. Substitute numbered arguments
+such as `{0}` once, in the order of the translated template. Treat values as
+literal data. Never look up a player name, a user-created pitch name or an
+identifier as a phrase. Keep platform-specific messages with the platform.
+Use contextual messages when a word has several meanings.
+
+Run `node tools/contract.mjs write` after changing shared copy. Both native
+clients generate their language resources from the resulting words file.
+Only translate visible text. Keep links, PINs, saved actions, replay names
+and wire payloads unchanged.
+
+Automatic follows the first supported system locale
 and falls back to English. Guest choices are local. Account choices are kept
 separate from the guest setting. The `privateModes` cases record the current
 account filter for a build that carries all three modes. They describe the
