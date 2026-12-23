@@ -443,7 +443,7 @@
   margin: 2px auto 6px;
   border-collapse: collapse;
   /* eight columns: a phone under 400 px wide takes them smaller (10 px at 290) */
-  font-size: clamp(10px, 3.4vw, 13.5px);
+  font-size: clamp(10px, 3vw, 13.5px);
   font-variant-numeric: tabular-nums;
 }
 .sp-splits th,
@@ -458,10 +458,17 @@
 .sp-splits tbody th {
   text-align: left;
   font-weight: 700;
-  max-width: clamp(3.5em, 15vw, 5.5em);
+  /* a whole name, on two lines where one is too short: "Beginner Bot" was "Begin..." */
+  width: clamp(4.6em, 16vw, 9em);
+  line-height: 1.15;
+}
+.sp-name-word {
+  display: inline-block;
+  max-width: clamp(4.6em, 16vw, 9em);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: top;
 }
 @media (max-width: 300px) {
   /* (a folded phone's cover screen) */
@@ -1237,6 +1244,89 @@
   }
   .many-coming {
     font-size: 17px;
+  }
+}
+/* a wide screen: MENU by the minimap, and the block over the middle of the pitch (--many-mid) */
+@media (min-width: 900px) and (min-height: 560px) {
+  #ui[data-variant="speed"]:has(.many) .hud-rail {
+    grid-template-columns: 0 auto;
+  }
+  .many-top {
+    left: var(--many-mid, 50%);
+    right: auto;
+    transform: translateX(-50%);
+    align-items: center;
+  }
+}
+@media (min-width: 1100px) and (min-height: 740px) {
+  .many-place-n {
+    font-size: 72px;
+  }
+  .many-place-of {
+    font-size: 30px;
+  }
+  .many .sp-time {
+    font-size: 38px;
+  }
+  .many-press,
+  .many-press-next {
+    font-size: 24px;
+  }
+  .many-t {
+    width: 60px;
+  }
+  .many-t-tag {
+    font-size: 26px;
+    line-height: 29px;
+  }
+  .many-t .many-crack {
+    width: 10px;
+    height: 10px;
+  }
+  .many-plate {
+    width: 456px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .many-mine-row,
+  .many-field-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .many-mine-pips .sp-pip {
+    width: 19px;
+    height: 34px;
+  }
+  .many-mine-pips .sp-king {
+    width: 26px;
+    height: 36px;
+  }
+  .many-mine-cracks {
+    gap: 6px;
+  }
+  .many-mine-cracks .many-crack {
+    width: 22px;
+    height: 22px;
+    border-width: 3px;
+  }
+  .many-field {
+    gap: 4px;
+  }
+  .many-slot {
+    width: 32px;
+    height: 34px;
+    border-radius: 4px;
+    font-size: 25px;
+    line-height: 34px;
+  }
+  .many-coming {
+    font-size: 24px;
+    -webkit-text-stroke-width: 5px;
+  }
+  .many-hit {
+    font-size: 32px;
+    height: 34px;
+    line-height: 34px;
   }
 }
 /* held sideways: your place and the callout on one side of MENU, the rivals and your plate (in

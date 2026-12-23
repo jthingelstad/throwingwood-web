@@ -388,9 +388,11 @@
   gap: 10px;
   margin: 0;
 }
-/* (a mode's card is as wide as its words, and few badges stand in the middle of it) */
+/* (a mode's card is as wide as its words: few badges stand in the middle of it, and more than
+   a row of them take another, so the count and what is seen agree) */
 .mode-paid .end-badge-row {
-  justify-content: safe center;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 .end-badges {
   display: flex;

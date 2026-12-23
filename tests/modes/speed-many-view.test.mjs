@@ -21,6 +21,7 @@ import {
 } from "../../src/modes/speed/many-view.js";
 import { layTags, makeField } from "../../src/modes/speed/field.js";
 import { kingRules, manyRules } from "../../src/modes/speed/pages.js";
+import { manyName } from "../../src/modes/speed/many-hud.js";
 import { Race } from "../../src/modes/speed/race.js";
 import fixtures from "../../src/modes/speed/fixtures.js";
 
@@ -286,4 +287,17 @@ test("How it plays says the rules of the game you are in", () => {
   assert.match(manyRules(v).join(" "), /field holds 6/, "the view's numbers");
   assert.match(manyRules(null).join(" "), /^8 players/, "from Home, no view");
   assert.match(kingRules().join(" "), /First king down wins/);
+});
+
+test("a computer has one name all through the second game, its end included", () => {
+  const view = {
+    lanes: {
+      A: { name: "Ada" },
+      B: { cpu: true, name: "Beginner Bot" },
+      C: { name: "Oak" },
+    },
+  };
+  assert.equal(manyName(null, view, "A", "A"), "You");
+  assert.equal(manyName(null, view, "B", "A"), shortName(view.lanes.B, "B"));
+  assert.equal(manyName(null, view, "C", "A"), "Oak");
 });

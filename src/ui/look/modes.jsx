@@ -238,8 +238,8 @@ export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
       <span class="lk-mode-tag">{MODES_TEXT.preview}</span>
       <div class="lk-backyard-head">
         <img
-          class="lk-backyard-bot"
-          src={botArt(level)}
+          class="lk-backyard-bot lk-mode-place"
+          src={home.scenery?.src ?? botArt(level)}
           alt=""
           width="52"
           height="52"

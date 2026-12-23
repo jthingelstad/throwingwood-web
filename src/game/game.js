@@ -2659,7 +2659,14 @@ export class Game {
         const r = p.rec.result || {};
         // the throw to go's: who goes first, or throw again, and how near each was
         const tg = r.togo
-          ? togoWords(r, this.need?.teams, this.modeHost?.mod.togo?.won)
+          ? togoWords(
+              r,
+              // (a mode's sides by the names its own score has: the bot's, not "Computer")
+              this.modeHost
+                ? { A: this.sideLook("A").name, B: this.sideLook("B").name }
+                : this.need?.teams,
+              this.modeHost?.mod.togo?.won,
+            )
           : null;
         this.result = {
           flag: tg ? tg.flag : flagFor(r),
