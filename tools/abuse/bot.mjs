@@ -35,7 +35,7 @@ export const LOOK = () => {
     mode: g.mode,
     kind: need?.kind ?? null,
     drill: !!need?.drill,
-    // a raise with no end to pick (the known fault 1)
+    // a raise with no end to pick
     noEnd: need?.kind === "raise" && need.choices?.length === 0,
     side: need?.side ?? null,
     may: g.mayAct(),
