@@ -1387,6 +1387,11 @@ function loadProfileOnce() {
 // A code that is no Kubb pitch, for an account that has modes: a mode's pitch whose link
 // lost its `variant` opens in the mode. True when the page is on its way there.
 async function openMode(code) {
+  // The socket can answer before the signed-in profile names its modes.
+  await Promise.race([
+    loadProfileOnce(),
+    new Promise((done) => setTimeout(done, switchWaitMs)),
+  ]);
   if (!profileModes().length || !apiUrl()) return false;
   try {
     const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");

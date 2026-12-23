@@ -220,9 +220,6 @@ export class PitchDoors {
     // the host took this browser off the pitch (now, or before: it is refused again)
     if (code === "replaced" && (err.kicked || this.room?.kicked))
       code = "kicked";
-    // an observer refused for a pitch with nobody on it: a kept match may still be
-    // there to watch
-    if (code === "no-pitch" && this.observe) return this.nothingToWatch();
     // another device of the account is in use (API.md "The device in use")
     if (code === "elsewhere") return this.showElsewhere(reload);
     if (code === "faded")
@@ -310,6 +307,9 @@ export class PitchDoors {
   // account that has modes is taken there (openMode, main.js).
   async noPitch() {
     if (await this.openMode?.(this.code)) return;
+    // A watch link can lose its mode too. If it really is an empty pitch, a
+    // finished game may still be there to watch.
+    if (this.observe) return this.nothingToWatch();
     this.showGone("closed");
   }
 

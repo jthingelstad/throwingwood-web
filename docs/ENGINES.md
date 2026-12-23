@@ -25,8 +25,15 @@ and mail in memory. Use only this local server and a made-up address for the ste
   by the local server. Open `/p/k7m2qx4pz9ab?solo=1&play=1&variant=baseball&social=accounts`.
   Start the game. Win the lag and bat last to watch the bot throw. Reload and
   choose Resume. A saved preview game resumes on 4.0.18.
+- To play against another local account, open `/p/?make=1&variant=baseball&social=accounts`.
+  Pick six to nine innings before the second player joins. In a separate
+  signed-in browser profile, open the invitation. A third profile can watch
+  by adding `&observe=1` to the invitation. The host starts the game and each
+  rematch as soon as both sides have a player.
 - Run `npm run check -- --files tests/game/staged-hand-client.test.mjs` for the
-  local browser check with German and Swedish controls. The replay tests are
+  local browser check with German and Swedish controls. This includes three
+  browser sessions sharing a pitch, a reload between blind commitment and
+  reveal, a verified finish, and a rematch on the same pitch. The replay tests are
   `tests/contract/baseball-hand.test.mjs` and `tests/reel/verify.test.mjs`.
 
 The build refuses `KUBB_STAGE_4=true` together with production or a custom
