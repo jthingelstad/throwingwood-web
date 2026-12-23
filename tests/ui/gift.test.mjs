@@ -91,7 +91,12 @@ test("what the card shows: chips, an emote, several, and the go button", () => {
     giftView([{ ...EMOTE, chips: 50, emote: "no-such-emote" }], CAT).kind,
     "chips",
   );
-  assert.equal(giftView([EMOTE], null).kind, "chips");
+  // no catalog yet: a gift with an emote waits, and is not among those marked seen
+  assert.equal(giftView([EMOTE], null), null);
+  assert.equal(giftView([{ ...EMOTE, chips: 50 }], null), null);
+  assert.deepEqual(giftView([CHRISTMAS, EMOTE], null).ids, ["christmas-2026"]);
+  // nor is one this page's catalog does not know, with no chips to show for it
+  assert.equal(giftView([{ ...EMOTE, emote: "no-such-emote" }], CAT), null);
   const many = giftView([CHRISTMAS, EMOTE], CAT);
   assert.equal(many.kind, "several");
   assert.equal(many.go, "shop");
@@ -138,7 +143,7 @@ test("one gift of chips: the band, the title, the amount, the message, the balan
   assert.equal(chosen.length, 1);
 });
 
-test("one emote: its still, A new emote, its name and tier, SEE IT IN THE LOCKER", () => {
+test("one emote: its still, the gift's title, its name and tier, SEE IT IN THE LOCKER", () => {
   const root = host();
   const chosen = [];
   openGiftCard(root, {
@@ -153,7 +158,7 @@ test("one emote: its still, A new emote, its name and tier, SEE IT IN THE LOCKER
     root.querySelector(".lk-gift-still").getAttribute("src"),
     CLUB.still,
   );
-  assert.equal(text(root.querySelector(".lk-gift-title")), GIFT_TEXT.newEmote);
+  assert.equal(text(root.querySelector(".lk-gift-title")), EMOTE.title);
   assert.equal(text(byTest(root, "gift-emote")), CLUB.name);
   assert.equal(text(root.querySelector(".lk-gift-tier")), "Club");
   assert.equal(text(root.querySelector(".lk-gift-message")), EMOTE.message);
@@ -162,6 +167,13 @@ test("one emote: its still, A new emote, its name and tier, SEE IT IN THE LOCKER
   assert.equal(text(byTest(root, "gift-go")), "SEE IT IN THE LOCKER");
   byTest(root, "gift-go").dispatch("click");
   assert.deepEqual(chosen, [["locker", CLUB.id]]);
+  // without a title, A new emote
+  const bare = openGiftCard(root, {
+    gifts: [{ ...EMOTE, title: "" }],
+    cat: CAT,
+  });
+  assert.equal(text(root.querySelector(".lk-gift-title")), GIFT_TEXT.newEmote);
+  bare.close();
 });
 
 test("several: While you were away, a row each, the balance; Escape is LATER", () => {
