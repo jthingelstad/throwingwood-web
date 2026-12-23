@@ -946,7 +946,9 @@ there, a throw plays through the camera).
 (the `throwShow` pref, `src/render/throw-hand.js`), a trial of 2026-12-22; `?throw=bar`
 goes back to the bar. Only the drawing differs: the bands, the speeds and the taps are the
 bar's, a let-down swing stays where it was missed and says which tap it was, and the three
-steps (THROW, POWER, RELEASE) are left out.
+steps (THROW, POWER, RELEASE) are left out. In practice it adds two buttons: TARGETS (1, 1.5 or 2
+times the marks' width, `src/game/hand-targets.js`: a tap is brought in by the same
+measure before the engine hears it, so the drawn mark is the true one) and the throw level.
 
 ## The wide view
 

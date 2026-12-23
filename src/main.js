@@ -35,6 +35,7 @@ import { timedTune } from "./game/timed.js";
 import { LocalEmotes } from "./game/local-emotes.js";
 import { Sound } from "./game/sound.js";
 import { prefs } from "./game/prefs.js";
+import { nextOf, TARGET_SIZES } from "./game/hand-targets.js";
 import {
   Cards,
   FIRST_MATCH,
@@ -58,7 +59,7 @@ import { Share } from "./ui/share.js";
 import { shareable } from "./net/share.js";
 import { openSheet } from "./ui/sheet.js";
 import { recordMatch } from "./net/record.js";
-import { throwEntry } from "./game/throw-level.js";
+import { THROWS, THROW_WORD, throwEntry } from "./game/throw-level.js";
 import { lineupOf, matchTeams } from "./game/backyard.js";
 import { clientLabel, LOCATION } from "./net/sync.js";
 import {
@@ -1787,6 +1788,37 @@ const currentScene = (id) =>
     ? sceneId(id)
     : "day";
 
+// The hand's trial (?throw=hand): its marks' size and the swing's speed, each a press away.
+function handTrial(game) {
+  const size = button(
+    "",
+    () => {
+      game.setHandTargets(nextOf(TARGET_SIZES, game.handTargets));
+      say();
+    },
+    "small",
+    { "data-test": "hand-targets" },
+  );
+  const speeds = THROWS.map(([k]) => k);
+  const speed = button(
+    "",
+    () => {
+      game.setThrowLevel(nextOf(speeds, game.throwLevel));
+      say();
+    },
+    "small",
+    { "data-test": "hand-speed" },
+  );
+  const say = () => {
+    size.textContent = `TARGETS ${game.handTargets}X`;
+    speed.textContent = THROW_WORD[game.throwLevel].toUpperCase();
+    speed.setAttribute("aria-label", `Throw: ${THROW_WORD[game.throwLevel]}`);
+  };
+  game.throwWatch.add(say);
+  say();
+  return h("div.tray-trial", {}, size, speed);
+}
+
 function startPractice(game, cards, asked) {
   // the scene decides the surface (engine 1.10.0: a scene, its surface and its set
   // are one unit)
@@ -1836,6 +1868,7 @@ function startPractice(game, cards, asked) {
       { "data-test": "reset" },
     ),
   );
+  if (game.throwHand) tray.append(handTrial(game));
   document.getElementById("ui").append(tray);
   game.setHeader("practice");
   cards.root.dataset.mode = "practice";
