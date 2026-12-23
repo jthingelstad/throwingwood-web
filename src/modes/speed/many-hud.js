@@ -19,6 +19,7 @@ import { laneName } from "./race.js";
 import { countdown } from "./countdown.js";
 import { CRACK_SHOW } from "./race.js";
 import { pausedCard } from "./paused.js";
+import { makeTips } from "./many-tips.js";
 import {
   Callouts,
   byTrouble,
@@ -49,6 +50,7 @@ const html = (tag, cls, inner) => {
 // A lane's name: "You", else the race's (a computer's is its bot name, "Club Bot 3", where
 // the page's own names for a side stop at B), else the page's.
 const RAIL = 280; // the throw's rail on a wide screen (src/game/layout.js railW)
+const AFTER_GO = 1200; // ms: GO is away from the screen
 
 // A lane by the one name it has all over the game: "Bot 4", as its tile's number and the
 // callouts say it; a person's own.
@@ -187,12 +189,20 @@ export function makeManyHud(ctx, race) {
     "data-test": "many-hit",
     "aria-live": "polite",
   });
+  // in its place while it is empty: what matters now, said once (many-tips.js)
+  const tip = h("p.many-tip", {
+    "data-test": "many-tip",
+    role: "status",
+    hidden: true,
+  });
+  const tips = makeTips();
   const top = h(
     "div.many-top",
     h("div.many-row", placeBox, head),
     tiles,
     plate,
     hit,
+    tip,
   );
 
   const rows = new Map();
@@ -300,6 +310,7 @@ export function makeManyHud(ctx, race) {
   }
 
   let cleared = 0;
+  let wasAt = null; // the race clock a frame ago: it stands while the race is held
   function tick() {
     pause.tick();
     if (!race.view) return;
@@ -376,6 +387,19 @@ export function makeManyHud(ctx, race) {
       warn.hidden = d === "0";
     }
     lights.tick(v, t);
+    // (never over the count, GO, a callout or a held race; a watcher needs none)
+    const free = t > AFTER_GO && t !== wasAt && !calling;
+    wasAt = t;
+    const said = tips.at(v, ctx.mySide() && race.side, due, now, free);
+    if (tip.textContent !== said) tip.textContent = said;
+    if (tip.hidden !== !said) {
+      tip.hidden = !said;
+      // (a phone held sideways has the meter under the callouts: there it is under the plate)
+      const under = root.dataset.split
+        ? plate.getBoundingClientRect().bottom + 4
+        : hit.offsetTop;
+      tip.style.top = `${under}px`;
+    }
   }
 
   function update(view) {

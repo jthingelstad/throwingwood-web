@@ -170,6 +170,59 @@ for (const [w, h, large] of [
     },
   );
 
+for (const [w, h] of [
+  [320, 568],
+  [390, 844],
+  [568, 320],
+  [844, 390],
+  [1280, 800],
+])
+  browserTest(
+    `the first tip comes after GO, clear of the aim and the meter, once, at ${w}×${h}`,
+    async () => {
+      const { ctx, page, errors } = await open(w, h);
+      const tip = page.locator("[data-test=many-tip]");
+      await tip.waitFor({ timeout: 5000 });
+      assert.equal(await tip.innerText(), "Last one standing wins.");
+      const got = await page.evaluate(() => {
+        // the longest of them, where this one stands
+        const el = document.querySelector(".many-tip");
+        const kept = el.textContent;
+        el.textContent =
+          "One kubb too many cracks your pitch. 3 cracks and you are out.";
+        const box = (r) => [r.left, r.top, r.right, r.bottom];
+        const at = (s) =>
+          box(document.querySelector(s).getBoundingClientRect());
+        const L = window.__kubb.game.L;
+        const b = L.minimap;
+        const out = {
+          tip: box(el.getBoundingClientRect()),
+          MENU: at(".menu-btn"),
+          plate: at(".many-plate"),
+          minimap: [b.x, b.y, b.x + b.width, b.y + b.height],
+        };
+        el.textContent = kept;
+        return out;
+      });
+      const { tip: t, ...others } = got;
+      assert.ok(t[0] >= 0 && t[2] <= w && t[3] < h * 0.45, `${t}`);
+      for (const [name, o] of Object.entries(others))
+        assert.ok(!over(t, o), `${t} over ${name} ${o}`);
+      // (held sideways the meter is on the right)
+      if (w > h) assert.ok(t[2] < w * 0.62, `${t} by the meter`);
+      await page.waitForFunction(
+        () =>
+          JSON.parse(localStorage.getItem("kubb:tips:many") ?? "[]").includes(
+            "aim",
+          ),
+        null,
+        { timeout: 8000 },
+      );
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );
+
 browserTest("How it plays has the rules of the game being played", async () => {
   for (const [game, has, not] of [
     ["many", /Your field holds 5/, /First king down wins/],
