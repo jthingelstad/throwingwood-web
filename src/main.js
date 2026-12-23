@@ -1193,24 +1193,48 @@ async function bootHome() {
     }
   }
   // The gift card (web 3.2; src/ui/look/gift.jsx, API.md "Gifts"): the gifts of chips
-  // and emotes paid to the account and not seen yet, asked once a load once the account
-  // is heard, shown over the home once nothing else is over it (the opening, a sheet,
-  // Your games). Either button marks every gift shown seen, on every device; OPEN THE
+  // and emotes paid to the account and not seen yet, asked once the account is heard and
+  // again when the page comes back into view (at most every five minutes: a home left
+  // open for days still hears of a gift), shown over the home once nothing else is over
+  // it (the opening, a sheet, Your games). A gift whose emote has no catalog yet waits,
+  // unseen, for the next ask. Either button marks every gift shown seen, on every device; OPEN THE
   // SHOP opens the Locker on the shop, SEE IT IN THE LOCKER the Locker on the emote's card.
-  let giftsAsked = false;
+  const GIFTS_AGAIN_MS = 5 * 60_000;
+  let giftsAsked = { id: null, at: 0 }; // the account last asked for, and when
+  let giftsBusy = null; // the account being asked for, or whose card waits or shows
   async function offerGifts() {
-    if (giftsAsked || !account || !socialOn("badges") || !apiUrl()) return;
-    giftsAsked = true;
+    if (!account || !socialOn("badges") || !apiUrl()) return;
     const whose = account.id;
+    if (giftsBusy === whose) return;
+    if (giftsAsked.id === whose && Date.now() - giftsAsked.at < GIFTS_AGAIN_MS)
+      return;
+    giftsBusy = whose;
+    giftsAsked = { id: whose, at: Date.now() };
+    const again = () => {
+      if (giftsAsked.id === whose) giftsAsked = { id: null, at: 0 };
+    };
+    const done = () => {
+      if (giftsBusy === whose) giftsBusy = null;
+    };
+    try {
+      await askGifts(whose, again, done);
+    } catch (err) {
+      done();
+      throw err;
+    }
+  }
+  // again(): ask at the next chance, not in five minutes; done(): no card waits or shows
+  async function askGifts(whose, again, done) {
     const api = newsApi({ base: apiUrl() });
     let answer = null;
     try {
       answer = await api.mine();
     } catch {
-      return; /* no answer: the gifts wait for the next load */
+      again(); /* no answer: the gifts wait for the next look */
+      return done();
     }
     const gifts = giftsOf(answer);
-    if (!gifts.length || account?.id !== whose) return;
+    if (!gifts.length || account?.id !== whose) return done();
     const cat = gifts.some((g) => g.emote)
       ? await emoteCatalog()
           .load()
@@ -1225,15 +1249,17 @@ async function bootHome() {
         ["play", "pitches"].includes(shell.tab()),
       { stop: () => account?.id !== whose },
     );
-    if (!shown) return;
+    if (!shown) return done();
+    if (!cat && gifts.some((g) => g.emote)) again();
     const lockerOn = tabsNow().includes("locker");
-    openGiftCard(ui, {
+    const card = openGiftCard(ui, {
       gifts,
       balance: Number.isFinite(answer?.balance) ? answer.balance : null,
       cat,
       shop: lockerOn,
       locker: lockerOn,
       onChoose: (why, view) => {
+        done();
         api
           .seen(view.ids)
           .then(() => loadChips())
@@ -1245,7 +1271,11 @@ async function bootHome() {
           shell.show("locker", { emote: view.items[0].emote.id });
       },
     });
+    if (!card) done();
   }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") offerGifts();
+  });
   const backyard = () => ({
     line: backyardLine(solo, (id) => sceneName(id) ?? id),
     level: solo?.computer ?? "beginner",

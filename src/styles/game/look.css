@@ -617,6 +617,48 @@ dialog.opening {
   flex: 1;
   font-size: 20px;
 }
+/* a phone on its side: the whole card shows, the art small, so the band and the gift are
+   not scrolled away by the focus on the go button */
+@media (max-height: 480px) {
+  .lk-gift-body,
+  .lk-gift-several .lk-gift-body {
+    gap: 6px;
+    padding: 10px 20px 14px;
+  }
+  .lk-gift-band {
+    padding: 6px 20px;
+  }
+  .lk-gift-frame {
+    padding: 4px;
+  }
+  .lk-gift-frame .lk-gift-still {
+    width: 112px;
+  }
+  .lk-gift-disc {
+    width: 64px;
+    height: 64px;
+  }
+  .lk-gift-disc .lk-gift-chip {
+    width: 40px;
+    height: 40px;
+  }
+  .lk-gift-title,
+  .lk-gift-plus {
+    font-size: 28px;
+  }
+  .lk-gift-message {
+    max-width: none;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .lk-gift-balance {
+    margin-top: 0;
+    padding: 4px 14px;
+  }
+  .lk-gift-actions {
+    margin-top: 2px;
+  }
+}
 
 /* the top bar (phone): the logo, your chips or SIGN IN, the gear */
 .lk-topbar,
