@@ -34,8 +34,8 @@ after(async () => {
   await local?.close();
 });
 
-async function player(t, variant, op, name, code) {
-  const peer = baseballPeer(site);
+async function player(t, variant, op, name, code, legacy = null) {
+  const peer = baseballPeer(legacy ? undefined : site);
   t.after(peer.close);
   const ctx = await site.browser.newContext();
   let cookie;
@@ -62,6 +62,7 @@ async function player(t, variant, op, name, code) {
   }
   const opened = await peer.command({
     op,
+    legacy,
     variant,
     code,
     cookie,
@@ -168,3 +169,57 @@ for (const variant of ["kubb", "power", "speed"])
       assert.equal(next.seq, 0);
     },
   );
+
+for (const [legacy, version] of [
+  ["3.2", "3.2.2"],
+  ["3.3", "3.3.4"],
+]) {
+  test(
+    "a 4.1 guest reopens a " + legacy + " Kubb match on its original engine",
+    { skip: !available },
+    async (t) => {
+      const host = await player(
+        t,
+        "kubb",
+        "host",
+        legacy === "3.2" ? "Willow" : "Oak",
+        undefined,
+        legacy,
+      );
+      const guest = await player(
+        t,
+        "kubb",
+        "join",
+        legacy === "3.2" ? "Larch" : "Elm",
+        host.code,
+      );
+      const seats = [host, guest];
+      async function settled(check) {
+        let views;
+        for (let i = 0; i < 200; i++) {
+          views = await Promise.all(seats.map((p) => p.send("state")));
+          const [a, b] = views;
+          if (
+            a.hash &&
+            a.hash === b.hash &&
+            a.seq === b.seq &&
+            views.every((v) => v.mode === "match") &&
+            check(views)
+          ) {
+            for (const v of views) assert.equal(v.engine, version);
+            return views;
+          }
+          await delay(80);
+        }
+        assert.fail("Peers did not converge: " + JSON.stringify(views));
+      }
+      const views = await settled((v) => v.some((s) => s.mayAct));
+      const actor = views.findIndex((s) => s.mayAct);
+      await seats[actor].send("throw");
+      const [played] = await settled(([s]) => s.seq > views[0].seq);
+      await guest.send("reconnect");
+      const [resumed] = await settled(([s]) => s.seq >= played.seq);
+      assert.equal(resumed.hash, played.hash);
+    },
+  );
+}
