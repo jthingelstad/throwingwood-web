@@ -27,16 +27,12 @@ end
 
 -- ---------- King Race, as the race sees it ----------
 
--- The computer's time to aim and swing a baton after its last result is known, ms: think
--- drawn between the two (a triangle), swing about as given. Set, not yet measured against
--- real races: on 3.3.2 the modelled person needs about 21 batons to clear the king and the
--- Beginner 24; taking an ordinary player to need about 4 s to aim and swing after a result,
--- Beginner's 4.2 s on average makes it a close race for them, a little slower. Club and Pro
--- are quicker hands as well as better ones.
+-- Only time spent aiming is drawn from the pace stream (ms, triangular).
+-- Both races charge the actual Standard hand, including every let-down.
 local PACE = {
-	beginner = { think = { 2000, 4200 }, swing = 1100 },
-	club = { think = { 1600, 3400 }, swing = 1000 },
-	pro = { think = { 1200, 2600 }, swing = 900 },
+	beginner = { think = { 2000, 4200 } },
+	club = { think = { 1600, 3400 } },
+	pro = { think = { 1200, 2600 } },
 }
 
 local function baseIds(s)
@@ -134,7 +130,7 @@ local function begin(g, opts)
 end
 
 local def = tw.modes.define {
-	id = "speed", name = "Speed Kubb", preview = true, rev = 1,
+	id = "speed", name = "Speed Kubb", preview = true, rev = 2, pressHand = "standard",
 	games = { { id = "kingrace", name = "King Race", play = "race", race = KR_RACE },
 		{ id = "many", name = MANY.name, play = "race", race = raceOf(MANY),
 			-- (4.0.9) its lanes have a field: kubbs beside a pitch's ten

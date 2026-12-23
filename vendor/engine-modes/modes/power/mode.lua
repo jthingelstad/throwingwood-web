@@ -192,7 +192,7 @@ local function facts(s, side)
 end
 
 tw.modes.define {
-	id = "power", name = "Power Kubb", preview = true, rev = power.rev, seats = 1,
+	id = "power", name = "Power Kubb", preview = true, rev = power.rev, pressHand = "level", seats = 1,
 	batons = power.batons,
 	words = words,
 	-- flat, and plays the Park's grass, so the prices are tuned on one known pitch

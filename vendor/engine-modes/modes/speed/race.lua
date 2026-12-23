@@ -5,7 +5,7 @@
 --
 --   game = { id, limit, countdown, closeWait, knownGrace, laneVariant (the lane's
 --            variantOptions), progress(lane) -> kubbs down, open(lane) -> the goal is
---            open, result(lane) -> nil | "finish" | "out", pace(level) -> { think, swing },
+--            open, result(lane) -> nil | "finish" | "out", pace(level) -> { think },
 --            view(race, v), title, lines(race), standingIds, downIds, downList, left,
 --            cross?(race, lane, a, result) -> events, deliver?(race, lane, event),
 --            and (4.0.8) the hooks a game whose lanes send each other kubbs uses
@@ -816,7 +816,12 @@ function Race:_cpuNext(L, free)
 	local rng = autothrow.rng(session.mix(self.seed, race.PACE_PURPOSE, idx * 4096 + rec.batons))
 	local p = self.game.pace(s.opts.teams.A.players[1].level)
 	local u = (rng.next() + rng.next()) / 2
-	local t = rec.known + floor(p.think[1] + (p.think[2] - p.think[1]) * u + p.swing * (0.9 + 0.2 * rng.next()))
+	local think = p.think[1] + (p.think[2] - p.think[1]) * u
+	-- The action is seeded by throw count, independently of the pace.
+	-- Include rejected attempts even when they push us past the bell.
+	local a = s:cpuAction()
+	local elapsed = s.ts.cpuAim.clock.seconds * 1000
+	local t = rec.known + floor(think + elapsed)
 	if not free and rs.decided and t > rs.decided and rec.clock < rs.decided then
 		return { type = "variant", act = "mark", lane = L, t = rs.decided }
 	end
@@ -825,7 +830,6 @@ function Race:_cpuNext(L, free)
 		return { type = "variant", act = "mark", lane = L, t = rs.limit }
 	end
 	if not free and rs.phase == "over" then return nil end
-	local a = s:cpuAction()
 	a.lane, a.t = L, t
 	return json.decode(json.encode(a))
 end

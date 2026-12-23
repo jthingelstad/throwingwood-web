@@ -1578,8 +1578,31 @@ function throw.cpuFrame(s, dt)
 	local a = s.cpuThrow
 	local back, rel = a.swing.back or 0, a.swing.releaseAngle or 0
 	s.cpuT = s.cpuT + dt
-	local tb = t.cpuSwingTime * t.cpuBackShare
 	local u = s.cpuT
+	-- Show each raw press at its own rate. A failed stroke drops back
+	-- to rest for the rearm interval. Only the final one can launch.
+	local clock = a.clock
+	if clock then
+		if u >= clock.seconds then return "release" end
+		for _, attempt in ipairs(clock.attempts) do
+			if u < attempt.at then
+				s.cpuArm, s.cpuPhase, s.cpuBack = 0, "idle", 0
+				return nil
+			end
+			if u < attempt.finish then
+				local elapsed = u - attempt.at
+				if elapsed < attempt.power then
+					s.cpuArm, s.cpuPhase = -elapsed * clock.descent, "winding"
+					s.cpuBack = -s.cpuArm
+				else
+					s.cpuArm = (elapsed - attempt.power) * clock.sweep - attempt.back
+					s.cpuPhase, s.cpuBack = "swinging", attempt.back
+				end
+				return nil
+			end
+		end
+	end
+	local tb = t.cpuSwingTime * t.cpuBackShare
 	if u < tb then
 		local f = u / tb
 		s.cpuArm, s.cpuPhase = -back * f * (2 - f), "winding"

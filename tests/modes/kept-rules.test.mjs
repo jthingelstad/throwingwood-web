@@ -1,8 +1,5 @@
-// Speed Kubb's games kept on a device from engine 4.0.8, opened on the engine this page
-// carries (src/modes/solo.js): the second game's rules changed, so its kept game is said to
-// have changed, dropped, and a new one is the same game; King Race's goes on as it was. The
-// games are the engine's own fixture (kubb-engine tests/fixtures/speed-4.0.8). Baseball's and
-// Power's were kept by this site on 4.0.8, and go on under 4.0.11's baseline order.
+// Every mode changed revision with the computer hand. Keep the original
+// 4.0.8 fixtures intact and exercise the current hand on a new game too.
 import { afterEach, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -14,6 +11,7 @@ import {
   rulesRefused,
   startModeSolo,
 } from "../../src/modes/solo.js";
+import { keptModeGame } from "../../src/modes/saves.js";
 import speed from "../../src/modes/speed/index.js";
 
 // (its lanes' names are ones the page's own door does not take)
@@ -59,6 +57,7 @@ const saveOf = (which, engine, more = {}) => ({
 async function opened(which, { resume = false, blind = false, over } = {}) {
   const engine = await Engine.create({ sources });
   const save = saveOf(which, engine, over ? { over: true } : {});
+  if (which === "kingrace") save.rev = JSON.parse(save.start).opts.variantRev;
   kept.set(KEY, JSON.stringify(save));
   const said = [];
   const began = [];
@@ -105,17 +104,19 @@ test("the engine's code says which kept game its rules refuse", async () => {
   const engine = await Engine.create({ sources });
   const name = engine
     .call("modes", {})
-    .modes.find((m) => m.id === "speed")
-    .games.find((g) => g.id === "many").name;
+    .modes.find((m) => m.id === "speed").name;
   assert.equal(rulesRefused(engine, saveOf("many", engine)), true);
-  assert.equal(rulesRefused(engine, saveOf("kingrace", engine)), false);
+  assert.equal(rulesRefused(engine, saveOf("kingrace", engine)), true);
   assert.equal(gameOfSave(saveOf("many", engine)), "many");
   assert.equal(gameOfSave({ start: "not json" }), null);
   assert.throws(
     () => engine.restoreChecked(OLD.many.snap),
     (err) => err.code === "rules" && err.message.includes(name),
   );
-  engine.restoreChecked(OLD.kingrace.snap);
+  assert.throws(
+    () => engine.restoreChecked(OLD.kingrace.snap),
+    (err) => err.code === "rules" && err.message.includes(name),
+  );
   // a mode with no such game, or a start that is not one: not the rules
   assert.equal(rulesRefused(engine, { start: "{}" }), false);
 });
@@ -144,38 +145,57 @@ for (const [how, o] of [
     assert.equal(began[0].variantOptions.players.length, 8);
   });
 
-test("King Race kept from 4.0.8 waits, and goes on", async () => {
-  const { said, began, resumed } = await opened("kingrace");
+test("an older King Race offers another King Race and does not resume stale throws", async () => {
+  const { engine, said, began, resumed } = await opened("kingrace", {
+    resume: true,
+  });
   assert.deepEqual(
     said.map((n) => n.test),
-    ["mode-resume"],
+    ["mode-changed"],
   );
-  assert.equal(said[0].text, "2 of 5 down");
-  await tap(said[0], "RESUME");
-  assert.deepEqual(resumed, ["kept-kingrace"]);
-  assert.equal(began.length, 0);
+  assert.ok(said[0].text.startsWith("King Race has changed"));
+  assert.equal(resumed.length, 0);
+  await tap(said[0], "NEW GAME");
+  assert.equal(began.length, 1);
+  assert.equal(JSON.parse(engine.snapshot()).opts.game, "kingrace");
 });
 
 const TURNS = JSON.parse(
   fs.readFileSync("tests/fixtures/modes-4.0.8.json", "utf8"),
 );
-for (const id of ["baseball", "power"])
-  test(`a ${id} game kept from 4.0.8 goes on, every action as it was`, async () => {
+for (const id of ["baseball", "power"]) {
+  test(`a ${id} game kept on the earlier hand cannot mix computer inputs`, async () => {
     const engine = await Engine.create({ sources });
-    const save = TURNS[id];
-    assert.equal(save.rev, revOf(engine, id));
-    assert.equal(save.engine, "4.0");
-    assert.equal(rulesRefused(engine, save), false);
-    engine.restoreChecked(save.snap);
-    assert.equal(engine.need().variant.id, id);
-    // played again from its start, as the api checks it once it is over: every action and
-    // hash holds, and all that is missing is the end
-    const why = (hashes) =>
-      engine.call("modeFacts", {
-        start: save.start,
-        log: save.actions.map((a, i) => ({ a, h: hashes[i] })),
-      }).why;
-    assert.match(why(save.hashes), /not over/);
-    const wrong = [...save.hashes.slice(0, -1), "00000000"];
-    assert.doesNotMatch(why(wrong), /not over/);
+    const old = TURNS[id];
+    const rev = revOf(engine, id);
+    assert.ok(old.rev < rev);
+    assert.equal(
+      keptModeGame(id, { engine: "4.0", rev }, { get: () => old }).refused,
+      true,
+    );
+    assert.throws(() => engine.restoreChecked(old.snap), /another version/);
   });
+
+  test(`a current ${id} game restores and replays each computer action`, async () => {
+    const engine = await Engine.create({ sources });
+    engine.newMatch({ variant: id, cpu: "both", seed: 7 });
+    const start = engine.snapshot();
+    const log = [];
+    for (let f = 0; f < 1000 && log.length < 3; f++) {
+      const { action } = engine.frame({ dt: 0.1, speed: 8 });
+      if (action) log.push({ a: action, h: engine.call("hash").hash });
+    }
+    assert.equal(log.length, 3);
+    assert.ok(log.some(({ a }) => a.type === "throw"));
+    engine.call("finish");
+    const { snap, hash } = engine.snapshotWithHash();
+    assert.equal(rulesRefused(engine, { start }), false);
+    engine.restoreChecked(snap);
+    assert.equal(engine.call("hash").hash, hash);
+    assert.equal(engine.need().variant.id, id);
+    const why = () => engine.call("modeFacts", { start, log }).why;
+    assert.match(why(), /not over/);
+    log.at(-1).h = "00000000";
+    assert.doesNotMatch(why(), /not over/);
+  });
+}

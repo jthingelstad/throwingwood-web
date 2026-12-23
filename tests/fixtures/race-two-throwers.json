@@ -1,5 +1,5 @@
 {
-  "note": "A King Race between two scripted racers on a pitch on this machine (engine 4.0.6): six throws each, A first home.",
+  "note": "Two scripted players in a local King Race, six throws each. A finishes first. Throws recorded on 4.0.6, replayed and hashed on 4.0.18.",
   "meta": {
     "v": 1,
     "setup": {
@@ -44,7 +44,7 @@
       },
       "togoBlind": true,
       "variant": "speed",
-      "variantRev": 1,
+      "variantRev": 2,
       "wind": "off"
     },
     "engine": "4.0",
@@ -65,8 +65,8 @@
     },
     "cpu": null
   },
-  "h0": "1f2e2a0f",
-  "h": "f214c673",
+  "h0": "2464458d",
+  "h": "d8e10a8f",
   "acts": [
     {
       "m": "nL88HyHB-C3qXmkB",

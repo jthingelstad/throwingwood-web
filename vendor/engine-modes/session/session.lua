@@ -645,6 +645,9 @@ function session.new(o)
 			scene = tw.shared.lobby.isScene(o.scene) and o.scene ~= "day" and o.scene or nil, throw = tl }
 		s.ground = newGround(s)
 		s.ts = throw.new { scene = s.opts.scene, surface = s.opts.surface, ground = s:groundOf(), level = o.level, set = s.opts.set, throwLevel = tl, lesson = o.lesson }
+		-- Same starting shot for the guided and live field lesson. Give
+		-- the gold mark room above the earliest legal stop.
+		if o.lesson == "field" then throw.setArc(s.ts, 40) end
 		-- practice set up under a scene (session.sceneOptions) keeps its surface to the scene's
 		s.sceneRule = o.sceneRule and true or nil
 		s.phase = "throw"

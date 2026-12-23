@@ -19,8 +19,16 @@ export function hud(ctx, park) {
 
   // the page's header keeps clear of it (style.css), and what stands under the header
   const doc = document.documentElement;
-  const sized = () =>
-    doc.style.setProperty("--bb-h", `${Math.round(box.offsetHeight)}px`);
+  // The rail has its own ResizeObserver. Let WebKit finish delivering
+  // both measurements before resizing the rail under the score.
+  let pending = null;
+  const sized = () => {
+    if (pending !== null) return;
+    pending = requestAnimationFrame(() => {
+      pending = null;
+      doc.style.setProperty("--bb-h", `${box.offsetHeight}px`);
+    });
+  };
   const seen =
     typeof ResizeObserver === "function" ? new ResizeObserver(sized) : null;
   seen?.observe(box);
@@ -183,6 +191,7 @@ export function hud(ctx, park) {
     update,
     destroy() {
       seen?.disconnect();
+      if (pending !== null) cancelAnimationFrame(pending);
       doc.style.removeProperty("--bb-h");
       opening?.remove();
     },
