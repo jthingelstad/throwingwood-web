@@ -995,6 +995,25 @@
     opacity: 0;
   }
 }
+/* a tip, in the callout's place */
+.many-tip {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100%, 300px);
+  margin: 2px 0 0;
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: rgb(22 19 15 / 0.88);
+  color: #fbf6ea;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.many-tip[hidden] {
+  display: none;
+}
 /* yours */
 .many-plate {
   --c: var(--sp-me);
@@ -1275,6 +1294,12 @@
     transform: translateX(-50%);
     align-items: center;
   }
+  .many-tip {
+    left: 50%;
+    max-width: 420px;
+    font-size: 16px;
+    transform: translateX(-50%);
+  }
 }
 @media (min-width: 1100px) and (min-height: 740px) {
   .many-place-n {
@@ -1359,6 +1384,14 @@
   .many[data-split="1"] :is(.many-tiles, .many-plate) {
     position: fixed;
     left: max(var(--many-other, 8px), env(safe-area-inset-left, 0px));
+  }
+  .many[data-split="1"] .many-tip {
+    position: fixed;
+    left: max(var(--many-other, 8px), env(safe-area-inset-left, 0px));
+    max-width: min(300px, var(--many-other-w, 300px));
+    margin: 0;
+    padding: 4px 9px;
+    font-size: 13px;
   }
   .many[data-split="1"] .many-tiles {
     top: calc(8px + env(safe-area-inset-top, 0px));
