@@ -1,8 +1,37 @@
-// The first cross-client catalog. Pilot locales are for parity checks until
-// the full screens are translated. Keep the English labels the game uses.
-import { HAND_EN } from "./hand.js";
+import { language } from "./language.js";
 import { ACTIVE_TEXT } from "../ui/active-words.js";
-import { brief } from "../modes/baseball/words.js";
+
+// The private modes and their practice share a vocabulary. Keep complete
+// sentences in the catalog so another language can reorder the words.
+export const HAND_EN = {
+  guided: "Guided throw",
+  field: "Field · 4.25 m",
+  skip: "Skip",
+  again: "Guide me",
+  throw: "THROW",
+  power: "POWER",
+  release: "RELEASE",
+  ready: "Press THROW. Watch the tip.",
+  moving: "This time the hand keeps moving.",
+  aim: "Pick a target, then press THROW.",
+  white: "Press POWER at the white stripes.",
+  gold: "Press RELEASE at gold.",
+  waitWhite: "Watch the tip move to white.",
+  waitGold: "Watch the tip move to gold.",
+  set: "Press POWER to start the forward swing.",
+  letGo: "Press RELEASE to let go.",
+  start: "Too soon. Wait for white.",
+  soon: "Too soon. Wait for gold.",
+  missedPower: "Missed POWER. Press at white.",
+  missedRelease: "Missed RELEASE. Press at gold.",
+  short: "Short. Press white a little later.",
+  long: "Long. Press white a little earlier.",
+  right: "Right. Press gold a little later.",
+  left: "Left. Press gold a little earlier.",
+  aimAgain: "Good timing. Check your aim.",
+  blocked: "Clipped fallen wood. Step sideways.",
+  race: "Races use Standard timing.",
+};
 
 const hand = {
   guided: ["Guidat kast", "Geführter Wurf"],
@@ -85,6 +114,155 @@ function label(context, en, sv, de, placeholders = {}) {
 }
 
 export const messages = {
+  "language.title": label(
+    "Language preference in Settings",
+    "Language",
+    "Språk",
+    "Sprache",
+  ),
+  "language.automatic": label(
+    "Follow preferred device languages",
+    "Automatic",
+    "Automatiskt",
+    "Automatisch",
+  ),
+  "language.en": label(
+    "Language name in its own language",
+    "English",
+    "English",
+    "English",
+  ),
+  "language.sv": label(
+    "Language name in its own language",
+    "Svenska",
+    "Svenska",
+    "Svenska",
+  ),
+  "language.de": label(
+    "Language name in its own language",
+    "Deutsch",
+    "Deutsch",
+    "Deutsch",
+  ),
+  "language.account": label(
+    "Language preference for signed-in players",
+    "Saved to your account.",
+    "Sparas på ditt konto.",
+    "Wird in deinem Konto gespeichert.",
+  ),
+  "language.guest": label(
+    "Language preference for guests",
+    "Saved on this device.",
+    "Sparas på den här enheten.",
+    "Wird auf diesem Gerät gespeichert.",
+  ),
+  "language.failed": label(
+    "Language save failed",
+    "Couldn’t save the language. Try again.",
+    "Det gick inte att spara språket. Försök igen.",
+    "Die Sprache konnte nicht gespeichert werden. Versuche es erneut.",
+  ),
+  "language.saving": label(
+    "Language save in progress",
+    "Saving…",
+    "Sparar…",
+    "Wird gespeichert…",
+  ),
+  "sharePitch.title": label(
+    "Share sheet title with pitch name",
+    "Share {name}",
+    "Dela {name}",
+    "{name} teilen",
+    { name: "string" },
+  ),
+  "sharePitch.titleQuick": label(
+    "Share sheet title without pitch name",
+    "Share this pitch",
+    "Dela den här planen",
+    "Dieses Spielfeld teilen",
+  ),
+  "sharePitch.message": label(
+    "Invitation sent with a named pitch link",
+    "Come throw some wood on {name}.",
+    "Kom och spela kubb på {name}.",
+    "Spiel mit mir Kubb auf {name}.",
+    { name: "string" },
+  ),
+  "sharePitch.messageQuick": label(
+    "Invitation with no pitch name",
+    "Come throw some wood with me.",
+    "Kom och spela kubb med mig.",
+    "Spiel mit mir Kubb.",
+  ),
+  "sharePitch.invite": label(
+    "Lobby invitation button",
+    "INVITE BY LINK",
+    "BJUD IN VIA LÄNK",
+    "PER LINK EINLADEN",
+  ),
+  "sharePitch.share": label("Share pitch button", "SHARE", "DELA", "TEILEN"),
+  "sharePitch.close": label(
+    "Close the share sheet",
+    "CLOSE",
+    "STÄNG",
+    "SCHLIESSEN",
+  ),
+  "sharePitch.skip": label(
+    "Option to include PIN in link",
+    "Let the link skip the PIN",
+    "Låt länken gå förbi PIN-koden",
+    "PIN mit diesem Link überspringen",
+  ),
+  "sharePitch.skipOn": label(
+    "PIN included in link",
+    "Anyone with this link gets in. Turn it off to make them ask you for the PIN.",
+    "Alla med länken kan gå med. Stäng av om de ska behöva be dig om PIN-koden.",
+    "Mit diesem Link kann jeder beitreten. Schalte die Option aus, damit man dich nach der PIN fragen muss.",
+  ),
+  "sharePitch.skipOff": label(
+    "PIN omitted by owner",
+    "They will need the PIN from you.",
+    "De behöver PIN-koden från dig.",
+    "Sie brauchen die PIN von dir.",
+  ),
+  "sharePitch.askMaker": label(
+    "PIN needed from named pitch owner",
+    "They will need the PIN from {name}.",
+    "De behöver PIN-koden från {name}.",
+    "Sie brauchen die PIN von {name}.",
+    { name: "string" },
+  ),
+  "sharePitch.askOwner": label(
+    "PIN needed from pitch owner",
+    "They will need the PIN from the pitch's owner.",
+    "De behöver PIN-koden från planens ägare.",
+    "Sie brauchen die PIN vom Besitzer des Spielfelds.",
+  ),
+  "sharePitch.copied": label(
+    "Link copied to clipboard",
+    "Copied. Paste it to a friend.",
+    "Kopierat. Klistra in i ett meddelande till en vän.",
+    "Kopiert. Füge den Link in eine Nachricht ein.",
+  ),
+  "sharePitch.modeTitle": label(
+    "Title for a mode invitation",
+    "Ask a friend to play",
+    "Bjud in en vän",
+    "Lade jemanden zum Spielen ein",
+  ),
+  "sharePitch.modeMessage": label(
+    "Invite someone to a specific game mode",
+    "Come play {name} with me.",
+    "Kom och spela {name} med mig.",
+    "Spiel mit mir {name}.",
+    { name: "string" },
+  ),
+  "sharePitch.modeShare": label(
+    "Mode lobby share button",
+    "SHARE THE LINK",
+    "DELA LÄNKEN",
+    "LINK TEILEN",
+  ),
   ...Object.fromEntries(
     Object.entries(HAND_EN).map(([key, english]) => [
       "timedHand." + key,
@@ -108,7 +286,7 @@ export const messages = {
   },
   "baseball.final": label(
     "Final score, side A then side B",
-    brief({ phase: "over", line: { A: { R: "{a}" }, B: { R: "{b}" } } }),
+    "Final, {a} to {b}",
     "Slutresultat, {a} mot {b}",
     "Endstand, {a} zu {b}",
     { a: "integer", b: "integer" },
@@ -124,18 +302,27 @@ export const messages = {
 // Look up a whole message at a time. Keep engine-side data locale neutral.
 export function message(id, args = {}, locale = "en") {
   const { placeholders, locales } = messages[id];
-  const language = new Intl.Locale(locale).language;
+  const base = Object.hasOwn(locales, locale)
+    ? locale
+    : new Intl.Locale(locale).language;
   const key = Object.hasOwn(locales, locale)
     ? locale
-    : Object.hasOwn(locales, language)
-      ? language
+    : Object.hasOwn(locales, base)
+      ? base
       : "en";
   const forms = locales[key];
+  if (!Object.keys(placeholders).length) return forms.other;
   const form =
     forms.one == null ? "other" : new Intl.PluralRules(key).select(args.count);
   return (forms[form] ?? forms.other).replace(/\{(\w+)\}/g, (_, name) => {
+    if (placeholders[name] === "string" && typeof args[name] === "string")
+      return args[name];
     if (placeholders[name] !== "integer" || !Number.isSafeInteger(args[name]))
       throw new TypeError(id + " requires integer " + name);
     return new Intl.NumberFormat(key).format(args[name]);
   });
+}
+
+export function localize(id, args) {
+  return message(id, args, language.code);
 }

@@ -41,6 +41,11 @@ after(async () => {
 async function player(name, email, size = VIEWPORTS.portrait) {
   const ctx = await site.browser.newContext(size);
   const page = await ctx.newPage();
+  await signIn(page, name, email);
+  return { ctx, page };
+}
+
+async function signIn(page, name, email) {
   const send = async (method, path, data) => {
     const r = await page.request[method](`${site.base}/api/account/${path}`, {
       data,
@@ -53,7 +58,6 @@ async function player(name, email, size = VIEWPORTS.portrait) {
     .replace(" ", "");
   await send("post", "verify", { email, code });
   await send("put", "card", { name, king: "snow", city: null });
-  return { ctx, page };
 }
 
 const path = "/practice/?variant=baseball&social=accounts";
@@ -399,6 +403,110 @@ browserTest(
     }
     await page.waitForFunction(() =>
       window.__kubb.game.trail.actions.some((a) => a.type === "togo"),
+    );
+    assert.deepEqual(errors, []);
+  },
+);
+
+browserTest(
+  "Language follows the guest, the signed-in account and Automatic",
+  async (t) => {
+    const ctx = await site.browser.newContext({
+      ...VIEWPORTS.portrait,
+      viewport: { width: 320, height: 568 },
+      locale: "de-AT",
+    });
+    t.after(() => ctx.close());
+
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const row = page.locator("[data-test=settings-language]");
+    const pick = async (value) => {
+      await row.click();
+      const option = page.locator(
+        `[data-test=settings-language-pick] [data-value="${value}"]`,
+      );
+      await option.click();
+      await page.waitForSelector("[data-test=settings-language]:enabled");
+    };
+    await page.goto(site.base + "/play/?social=accounts&nohowto=1");
+    await page.waitForSelector("[data-test=home-signin]");
+    assert.equal(await row.count(), 0);
+    await page.click("[data-test=home-settings]");
+    await row.waitFor();
+    assert.match(await row.textContent(), /SpracheAutomatisch/);
+    await pick("sv");
+    assert.match(await row.textContent(), /SpråkSvenska/);
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("kubb:language")),
+      '"sv"',
+    );
+    await page.reload();
+    await page.click("[data-test=home-settings]");
+    await row.waitFor();
+    assert.match(await row.textContent(), /SpråkSvenska/);
+    const accountUrl = site.base + "/api/account";
+    const read = async () =>
+      (await (await page.request.get(accountUrl)).json()).account;
+    await signIn(page, "Blue Birch", "language@example.test");
+    const { id } = await read();
+    const initial = await page.request.put(accountUrl + "/language", {
+      data: { account: id, language: "en", deviceLanguage: "de" },
+    });
+    assert.ok(initial.ok());
+    const changes = [];
+    page.on("request", (request) => {
+      if (request.url() === accountUrl + "/language")
+        changes.push(request.postDataJSON());
+    });
+    await page.goto(site.base + "/play/?social=accounts&nohowto=1");
+    const settings = async () => {
+      await page.waitForSelector("[data-test=home-account-card]");
+      await page.click("[data-test=home-settings]");
+      await row.waitFor();
+    };
+    await settings();
+    assert.match(await row.textContent(), /LanguageEnglish/);
+    await pick("auto");
+    assert.match(await row.textContent(), /SpracheAutomatisch/);
+    assert.deepEqual(changes, [
+      { account: id, language: null, deviceLanguage: "de" },
+    ]);
+    assert.equal((await read()).language, undefined);
+    await page.route("**/account/language", (route) => route.abort(), {
+      times: 1,
+    });
+    await pick("sv");
+    await page.waitForSelector("[data-test=language-error]");
+    assert.match(await row.textContent(), /SpracheAutomatisch/);
+    await pick("de");
+    assert.equal((await read()).language, "de");
+    await page.goto(site.base + solo);
+    await waitStage(page, "guided");
+    await words(page, "Drücke WERFEN. Achte auf die Spitze.");
+    assert.equal(await page.textContent(button), "WERFEN");
+    await page.goto(site.base + "/play/?social=accounts&nohowto=1");
+    await settings();
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("kubb:language")),
+      '"sv"',
+    );
+    await page.click("[data-test=account-signout]");
+    await page.waitForSelector("[data-test=home-signin]");
+    await page.goto(site.base + "/settings/?social=accounts");
+    const bar = page.locator("[data-test=settings-language]");
+    await bar.waitFor();
+    assert.equal(
+      await bar.locator('[aria-checked="true"]').textContent(),
+      "Svenska",
+    );
+    assert.ok(
+      await bar.evaluate((el) =>
+        [...el.querySelectorAll("button")].every(
+          (b) => b.scrollWidth <= b.clientWidth,
+        ),
+      ),
     );
     assert.deepEqual(errors, []);
   },

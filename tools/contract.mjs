@@ -380,6 +380,10 @@ export function manifest() {
           ["baseball.runs", "de", { count: 5 }],
           ["baseball.final", "sv", { a: 0, b: 5 }],
           ["active.failed", "de", {}],
+          ["language.automatic", "sv-FI", {}],
+          ["language.account", "de-DE", {}],
+          ["sharePitch.message", "sv", { name: "Kelp Cove" }],
+          ["sharePitch.modeMessage", "de", { name: "Baseball Kubb" }],
         ].map(([id, locale, args]) => ({
           id,
           locale,

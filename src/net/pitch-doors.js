@@ -1,3 +1,4 @@
+import { localize } from "../game/messages.js";
 // The ways into a pitch and the cards on its door: the welcome (src/ui/welcome.js), the
 // PIN (src/ui/pin.js; PROTOCOL.md 4c), joining, watching or switching, a join refused, a
 // pitch open elsewhere or gone, and a shared match that is sealed or expired. Methods of
@@ -319,7 +320,7 @@ export class PitchDoors {
               ).useHere();
               reload();
             } catch {
-              this.showElsewhere(reload, T.failed);
+              this.showElsewhere(reload, localize("active.failed"));
             }
           },
           "go",

@@ -25,7 +25,8 @@ import { socialOn } from "../../net/social.js";
 import { faceImg } from "../art.js";
 import { onProfile } from "../../game/profile.js";
 import { THROWS, THROW_NOTE } from "../../game/throw-level.js";
-import { SETTINGS_TEXT, SIDES, SOUND } from "../settings.js";
+import { language } from "../../game/language.js";
+import { SETTINGS_TEXT, SIDES, SOUND, languageRow } from "../settings.js";
 import { ACCOUNT_TEXT, NEWSLETTER } from "../account.js";
 import { BigButton, Card } from "./parts.jsx";
 import { Art, Chevron, TabPage, mountScreen, useModel } from "./page.jsx";
@@ -159,6 +160,10 @@ export function Settings({ dev, model, release, onBack }) {
   useModel(model);
   // signing in or out turns the guest's name row on or off
   useEffect(() => onProfile(redraw), []);
+  useEffect(() => language.subscribe(redraw), []);
+  const lang = languageRow();
+  const activePick =
+    pick?.test !== lang.test ? pick : pick.owner === lang.owner ? lang : null;
   const set = (fn) => (v) => {
     fn(v);
     redraw();
@@ -238,8 +243,8 @@ export function Settings({ dev, model, release, onBack }) {
             account={a}
             onClose={() => setManage(null)}
           />
-        ) : pick ? (
-          <Choice pick={pick} onClose={() => setPick(null)} />
+        ) : activePick ? (
+          <Choice pick={activePick} onClose={() => setPick(null)} />
         ) : null
       }
     >
@@ -257,6 +262,14 @@ export function Settings({ dev, model, release, onBack }) {
         </Section>
         <Section title={T.games} test="settings-games">
           {row(rows.throw)}
+          <div lang={language.code}>
+            {row(lang)}
+            {lang.error ? (
+              <p class="lk-said" role="alert" data-test="language-error">
+                {lang.error}
+              </p>
+            ) : null}
+          </div>
         </Section>
         {a ? (
           <>

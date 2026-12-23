@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "59fc10248072665e349093107f79a492a46fb3f51d9c5c72654c7d1b33e95459",
+  "words": "d04b4c220606bd3367ec3cf4de865e4df6e3d1ecb40d3abae513efb64280d553",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -601,6 +601,34 @@
       "locale": "de",
       "args": {},
       "text": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+    },
+    {
+      "id": "language.automatic",
+      "locale": "sv-FI",
+      "args": {},
+      "text": "Automatiskt"
+    },
+    {
+      "id": "language.account",
+      "locale": "de-DE",
+      "args": {},
+      "text": "Wird in deinem Konto gespeichert."
+    },
+    {
+      "id": "sharePitch.message",
+      "locale": "sv",
+      "args": {
+        "name": "Kelp Cove"
+      },
+      "text": "Kom och spela kubb på Kelp Cove."
+    },
+    {
+      "id": "sharePitch.modeMessage",
+      "locale": "de",
+      "args": {
+        "name": "Baseball Kubb"
+      },
+      "text": "Spiel mit mir Baseball Kubb."
     }
   ],
   "switches": [

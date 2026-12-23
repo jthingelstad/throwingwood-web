@@ -1,45 +1,11 @@
-// The private modes and their practice share a vocabulary. Keep complete
-// sentences in the catalog so another language can reorder the words.
-export const HAND_EN = {
-  guided: "Guided throw",
-  field: "Field · 4.25 m",
-  skip: "Skip",
-  again: "Guide me",
-  throw: "THROW",
-  power: "POWER",
-  release: "RELEASE",
-  ready: "Press THROW. Watch the tip.",
-  moving: "This time the hand keeps moving.",
-  aim: "Pick a target, then press THROW.",
-  white: "Press POWER at the white stripes.",
-  gold: "Press RELEASE at gold.",
-  waitWhite: "Watch the tip move to white.",
-  waitGold: "Watch the tip move to gold.",
-  set: "Press POWER to start the forward swing.",
-  letGo: "Press RELEASE to let go.",
-  start: "Too soon. Wait for white.",
-  soon: "Too soon. Wait for gold.",
-  missedPower: "Missed POWER. Press at white.",
-  missedRelease: "Missed RELEASE. Press at gold.",
-  short: "Short. Press white a little later.",
-  long: "Long. Press white a little earlier.",
-  right: "Right. Press gold a little later.",
-  left: "Left. Press gold a little earlier.",
-  aimAgain: "Good timing. Check your aim.",
-  blocked: "Clipped fallen wood. Step sideways.",
-  race: "Races use Standard timing.",
-};
+import { HAND_EN, localize } from "./messages.js";
+export { HAND_EN };
 
 export function handWords(translations = {}) {
   return (key) => translations[key] ?? HAND_EN[key];
 }
-// Locale packs can be registered by language or region. Missing entries
-// fall back individually, including canvas labels and spoken instructions.
-const locales = { en: HAND_EN };
-const language = globalThis.document?.documentElement?.lang || "en";
-export const say = handWords(
-  locales[language] ?? locales[language.split("-")[0]],
-);
+export const say = (key) =>
+  Object.hasOwn(HAND_EN, key) ? localize("timedHand." + key) : undefined;
 
 export function lessonHref(id) {
   return "/practice/?variant=" + encodeURIComponent(id);
