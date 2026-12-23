@@ -3,7 +3,7 @@
 // browsers against this machine's servers, with trouble on the way.
 import fs from "node:fs";
 import { rng, startWorld } from "./world.mjs";
-import { GAMES, playGame, TROUBLE, WHOLE } from "./game.mjs";
+import { GAMES, playGame, serverError, TROUBLE, WHOLE } from "./game.mjs";
 
 const arg = (k, d = null) => {
   const x = process.argv.find((a) => a.startsWith(`--${k}=`));
@@ -124,12 +124,25 @@ let world = await startWorld({ build: !arg("no-build"), old });
 // The local api lets one address sign in 20 times an hour, so new servers before that
 // (every game's players are new anyway). One lane only: two share the world.
 const SIGN_INS = 20;
+// Errors the servers logged that no game took as its own.
+let loose = 0;
+const tellLoose = () => {
+  for (const l of world.lines) {
+    const text = l.told ? null : serverError(l);
+    if (!text) continue;
+    l.told = true;
+    loose++;
+    fs.appendFileSync(`${OUT}/server-errors.jsonl`, JSON.stringify(l) + "\n");
+    console.log(`SERVER ${text.slice(0, 260)}`);
+  }
+};
 let played = 0;
 let broke = 0;
 const worker = async () => {
   for (const spec of specs) {
     if (Date.now() > until) return;
     if (lanes === 1 && world.people() + (spec.shared ? 2 : 1) > SIGN_INS) {
+      tellLoose();
       await world.close();
       world = await startWorld({ build: false, old });
     }
@@ -152,14 +165,17 @@ const worker = async () => {
     if (!res.ok) broke++;
     fs.appendFileSync(book, JSON.stringify({ at: Date.now(), ...res }) + "\n");
     console.log(
-      `${res.ok ? "ok  " : "FAIL"}${res.known ? ` (${res.known})` : ""} ${spec.game} ${spec.shared ? "pitch" : "solo"} seed ${spec.seed} [${t}] ${res.actions} actions ${(res.ms / 1000).toFixed(0)} s ${res.ended} ${res.problems.map((x) => `\n       ${x.kind}: ${x.text.slice(0, 260)}`).join("")}`,
+      `${res.ok ? "ok  " : "FAIL"}${res.known ? ` (${res.known})` : ""} ${spec.game} ${spec.shared ? "pitch" : "solo"} seed ${spec.seed} [${t}] ${res.actions} actions ${(res.ms / 1000).toFixed(0)} s ${res.ended} ${res.failed.map((x) => `\n       (${x.who}'s ${x.kind} did not happen: ${x.why})`).join("")}${res.problems.map((x) => `\n       ${x.kind}: ${x.text.slice(0, 260)}`).join("")}`,
     );
   }
 };
 try {
   await Promise.all(Array.from({ length: lanes }, worker));
 } finally {
-  console.log(`${played} games, ${broke} with something wrong`);
+  tellLoose();
+  console.log(
+    `${played} games, ${broke} with something wrong${loose ? `, and ${loose} server errors of no one game` : ""}`,
+  );
   await Promise.race([world.close(), new Promise((r) => setTimeout(r, 5000))]);
 }
 process.exit(0);

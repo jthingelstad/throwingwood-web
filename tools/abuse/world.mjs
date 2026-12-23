@@ -105,6 +105,7 @@ export async function startWorld({ build = true, old = null, log } = {}) {
     site,
     oldSite,
     lines,
+    playing: new Set(), // the games going now (game.mjs)
     // how many have signed in here: the api takes 20 an hour from one address
     people: () => people,
     async player(name, opts = {}) {
@@ -328,7 +329,9 @@ async function makePlayer(
     }),
     "the card",
   );
-  p.id = must(await p.api("account"), "the account").account.id;
+  const { account } = must(await p.api("account"), "the account");
+  p.id = account.id;
+  p.tag = account.tag ?? null;
   const store = local.api.accountStore;
   if (modes.length) await grantModes(store, p.id, modes);
   p.rows = (sk = "") => store.query(`acct#${p.id}`, sk);
