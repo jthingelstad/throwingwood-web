@@ -19,6 +19,24 @@ server lines and a screenshot in `<out>/<game>-<where>-<seed>/`. The same comman
 start the same game with the same trouble; the page's own timing still varies, so replay the
 saved actions in the engine to settle a game bug.
 
-Not finished: only plain games have been run, so the troubles are written but untried.
-`upgrade` keeps the old build for the whole game, and nothing checks an account without
-modes. Positions checking in sections (as deployed) is not wired into the local servers.
+`(known ...)` after FAIL is a fault already written up (`knownFault` in `game.mjs`); take a name
+out when its fix is in. `told to update` is two builds that refuse each other, as they should.
+
+To compare two builds, play the same games on each:
+
+```bash
+node --import ./tools/jsx-register.mjs tools/abuse/run.mjs --from=<games.jsonl> --old=<commit> --out=build/abuse/after
+```
+
+An account without modes, and what it can see of them:
+
+```bash
+node --import ./tools/jsx-register.mjs tools/abuse/no-modes.mjs
+```
+
+Two troubles at one seed differ by which kinds were asked for, so keep the command (or the
+`games.jsonl`) with the seed. The local api limits sign-ins, so a run starts new servers every
+twelve games; with `--at-once=2` it does not, and stops when the limit is reached.
+
+It does not cover: Safari or a real phone, checking in sections (the servers here check a game
+whole), a rematch on the same pitch, three or more people on a pitch, or a watcher.
