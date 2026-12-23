@@ -20,6 +20,7 @@
 // The pure part (the map both ways and the words) is exported for tests;
 // StandPad is the DOM and the pointer. The game decides what a drag does
 // (game.js standAt): the engine is called once a frame at most.
+import { phrase, sentence } from "./translate.js";
 import { h } from "../ui/dom.js";
 
 export const tune = {
@@ -76,15 +77,15 @@ export function standText(thrower, aim) {
   const y = (thrower?.y ?? 0) - (aim?.lineY ?? 0);
   const across =
     Math.abs(x) < tune.still
-      ? "MIDDLE"
-      : `${metres(x)} ${x < 0 ? "LEFT" : "RIGHT"}`;
+      ? phrase("MIDDLE")
+      : `${metres(x)} ${x < 0 ? phrase("LEFT") : phrase("RIGHT")}`;
   const kid = aim?.kidY != null ? aim.kidY - (aim?.lineY ?? 0) : null;
   const along =
     Math.abs(y) < tune.still
-      ? "ON THE LINE"
+      ? phrase("ON THE LINE")
       : kid != null && Math.abs(y - kid) < tune.still
-        ? "ON THE KID LINE"
-        : `${metres(y)} ${y < 0 ? "BACK" : "UP"}`;
+        ? phrase("ON THE KID LINE")
+        : `${metres(y)} ${y < 0 ? phrase("BACK") : phrase("UP")}`;
   return `${across}, ${along}`;
 }
 
@@ -95,10 +96,10 @@ export function standCaption(thrower, aim) {
   const kidLine =
     aim?.kidY != null && Math.abs(span.limit - aim.kidY) < tune.still;
   const how = kidLine
-    ? "Stand anywhere from behind your line up to the Kid line."
+    ? phrase("Stand anywhere from behind your line up to the Kid line.")
     : span.limit > span.lineY + tune.still
-      ? "Stand on your line, behind it, or up to the advantage line."
-      : "Stand on your line or behind it.";
+      ? phrase("Stand on your line, behind it, or up to the advantage line.")
+      : phrase("Stand on your line or behind it.");
   return { key: "stand", text: `${standText(thrower, aim)}. ${how}` };
 }
 
@@ -127,10 +128,10 @@ export class StandPad {
       {
         role: "group",
         tabindex: "0",
-        "aria-label": "Where you stand. Arrow keys move you.",
+        "aria-label": phrase("Where you stand. Arrow keys move you."),
         "data-test": "stand",
       },
-      h("div.slider-head", "STAND"),
+      h("div.slider-head", phrase("STAND")),
       this.body,
     );
     this.bind();
@@ -221,7 +222,7 @@ export class StandPad {
     this.set("vt", standValueText(t, aim), (v) =>
       this.el.setAttribute(
         "aria-label",
-        `Where you stand: ${v}. Arrow keys move you.`,
+        sentence`Where you stand: ${v}. Arrow keys move you.`,
       ),
     );
   }

@@ -9,13 +9,14 @@
 //
 // paid: null hides the row (nothing known, or nothing paid).
 
+import { localeFor, sentence } from "../game/translate.js";
 import { CountUp } from "./look/count-up.jsx";
 
 export const CHIP_ART = "/art/emotes/chips/counter.png";
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 export const CHIPS_TEXT = {
-  paid: (n) => `+${count(n)} chips`,
+  paid: (n) => sentence`+${count(n)} chips`,
   balance: count,
 };
 

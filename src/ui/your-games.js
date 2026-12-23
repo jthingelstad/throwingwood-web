@@ -30,13 +30,14 @@
 //     onSignIn() the page's SIGN IN
 //     openPitch({ code, tag }) the pitch's card
 //   -> { show(), draw() }
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { faceImg } from "./art.js";
 import { scenePicture } from "./scene-picture.js";
 import { tagCode, tagLink } from "../net/tags.js";
 import { linkOrigin } from "../site/config.js";
 
-export const GAMES_TEXT = {
+export const GAMES_TEXT = wordTable({
   back: "BACK",
   title: "Your games",
   more: "SHOW 20 MORE",
@@ -49,13 +50,14 @@ export const GAMES_TEXT = {
   empty: "Games you play or watch show here, with who was in them and where.",
   play: "PLAY",
   you: "You",
-  withYou: (n) => (n === 1 ? "1 game with you" : `${n} games with you`),
-  team: (s) => `Team ${s}`,
+  withYou: (n) =>
+    n === 1 ? phrase("1 game with you") : sentence`${n} games with you`,
+  team: (s) => sentence`Team ${s}`,
   youWon: "You won",
   youLost: "You lost",
-  sideWon: (s) => `Team ${s} won`,
+  sideWon: (s) => sentence`Team ${s} won`,
   over: "Game over",
-  madeBy: (name) => `made by ${name}`,
+  madeBy: (name) => sentence`made by ${name}`,
   follow: "FOLLOW",
   following: "FOLLOWING",
   replay: "REPLAY",
@@ -65,21 +67,22 @@ export const GAMES_TEXT = {
   guestStrip: "Sign in to keep your games.",
   guestCome: (n) =>
     n === 1
-      ? "Today's game comes with you."
-      : `Today's ${NUMBER[n] ?? n} come with you.`,
+      ? phrase("Today's game comes with you.")
+      : sentence`Today's ${NUMBER[n] ?? n} come with you.`,
   signIn: "SIGN IN",
   failed: "Your games did not load. Try again in a moment.",
   tryAgain: "TRY AGAIN",
   gone: "That game is not kept any more.",
   how: {
-    king: (t) => `king down on turn ${t}`,
-    "king toppled early": (t) => `king down too soon on turn ${t}`,
-    "king toppled by a thrown kubb": (t) => `king down by a kubb on turn ${t}`,
-    resigned: (t) => `resigned on turn ${t}`,
+    king: (t) => sentence`king down on turn ${t}`,
+    "king toppled early": (t) => sentence`king down too soon on turn ${t}`,
+    "king toppled by a thrown kubb": (t) =>
+      sentence`king down by a kubb on turn ${t}`,
+    resigned: (t) => sentence`resigned on turn ${t}`,
   },
-};
+});
 const T = GAMES_TEXT;
-const NUMBER = [
+const NUMBER = wordTable([
   "none",
   "one",
   "two",
@@ -89,7 +92,7 @@ const NUMBER = [
   "six",
   "seven",
   "eight",
-];
+]);
 
 const DAY = 864e5;
 const dayStart = (t) => {
@@ -101,11 +104,13 @@ const dayStart = (t) => {
 // "Today", "Yesterday", a weekday this week ("Tue"), else "2 Dec"
 export function dayWords(at, now = Date.now()) {
   const days = Math.round((dayStart(now) - dayStart(at)) / DAY);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days <= 0) return phrase("Today");
+  if (days === 1) return phrase("Yesterday");
   if (days < 7)
-    return new Date(at).toLocaleDateString("en-GB", { weekday: "short" });
-  return new Date(at).toLocaleDateString("en-GB", {
+    return new Date(at).toLocaleDateString(localeFor("en-GB"), {
+      weekday: "short",
+    });
+  return new Date(at).toLocaleDateString(localeFor("en-GB"), {
     day: "numeric",
     month: "short",
   });
@@ -113,18 +118,20 @@ export function dayWords(at, now = Date.now()) {
 
 // "Today at 7:40 PM", "Tue at 7:40 PM", "2 Dec at 7:40 PM"
 export function whenWords(at, now = Date.now()) {
-  const time = new Date(at).toLocaleTimeString("en-US", {
+  const time = new Date(at).toLocaleTimeString(localeFor("en-US"), {
     hour: "numeric",
     minute: "2-digit",
   });
-  return `${dayWords(at, now)} at ${time}`;
+  return sentence`${dayWords(at, now)} at ${time}`;
 }
 
 // A player as a row says them: a bot by its name ("Club Bot"), a deleted account by its
 // tag, a guest by their generated name.
 // A guest's own list keeps names alone.
 export const personName = (p) =>
-  typeof p === "string" ? p : (p?.gone ? p?.tag : p?.name) || p?.tag || "Guest";
+  typeof p === "string"
+    ? p
+    : (p?.gone ? p?.tag : p?.name) || p?.tag || phrase("Guest");
 
 // The pitch a row is: its name, a Quick Pitch's tag, "Backyard" for a game on a device.
 export const pitchTitle = (g) =>
@@ -143,16 +150,20 @@ export function rowWords(g) {
         ? g.split
         : Math.ceil(vs.length / 2);
     const sides = vs.length
-      ? `${vs.slice(0, half).join(", ")} vs ${vs.slice(half).join(", ")}`
+      ? sentence`${vs.slice(0, half).join(", ")} vs ${vs.slice(half).join(", ")}`
       : "";
     return sides ? `${T.watched} · ${sides}` : T.watched;
   }
   const result = g?.won === true ? T.won : g?.won === false ? T.lost : T.played;
   const mates = names(g?.with);
   const them = names(g?.vs).join(", ");
-  const head = mates.length ? `${result} with ${mates.join(", ")}` : result;
+  const head = mates.length
+    ? sentence`${result} with ${mates.join(", ")}`
+    : result;
   if (!them) return head;
-  return mates.length ? `${head} · vs ${them}` : `${head} vs ${them}`;
+  return mates.length
+    ? sentence`${head} · vs ${them}`
+    : sentence`${head} vs ${them}`;
 }
 
 // "Today at 7:40 PM · 2 v 2 · king down on turn 11."
@@ -168,7 +179,7 @@ export function gameLine(game, now = Date.now()) {
       : null;
   return `${[
     Number.isFinite(game?.at) ? whenWords(game.at, now) : null,
-    a && b ? `${a} v ${b}` : null,
+    a && b ? sentence`${a} v ${b}` : null,
     ended,
   ]
     .filter(Boolean)
@@ -429,7 +440,7 @@ export function mountYourGames(
 
     const person = (p) => {
       const isMe = mine && p === mine;
-      const name = p.bot ? p.name || "Bot" : personName(p);
+      const name = p.bot ? p.name || phrase("Bot") : personName(p);
       const king = isMe ? (who.king ?? null) : p.tag ? faces.get(p.tag) : null;
       const face = faceImg(
         p.bot ? { bot: p.level ?? "club" } : king ? { card: { king } } : null,

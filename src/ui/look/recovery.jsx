@@ -1,5 +1,6 @@
 // Private methods for one signed-in player. The API checks the player and
 // session again on every action, including the final confirmation.
+import { phrase, wordTable } from "../../game/translate.js";
 import { useState } from "preact/hooks";
 import {
   accountWords,
@@ -12,7 +13,7 @@ import { AppleAccess } from "../apple-access.jsx";
 import { socialOn } from "../../net/social.js";
 
 const methods = { apple: "Apple", steam: "Steam" };
-const errors = {
+const errors = wordTable({
   "email-required":
     "Sign in again by email, then return to Settings within ten minutes.",
   "independent-email":
@@ -22,7 +23,7 @@ const errors = {
   "bad-email": "Use a separate email address that works without Apple.",
   "bad-code": "Check the six digits or go back and request a new code.",
   unavailable: "Couldn’t finish. Try again in a moment.",
-};
+});
 
 function Email({ label, email, onCopy }) {
   return (
@@ -32,9 +33,9 @@ function Email({ label, email, onCopy }) {
         type="button"
         class="lk-recovery-copy"
         onClick={() => onCopy(email)}
-        aria-label={"Copy " + label.toLowerCase()}
+        aria-label={phrase("Copy ") + label.toLowerCase()}
       >
-        Copy
+        {phrase("Copy")}
       </button>
       <span>{email}</span>
     </div>
@@ -49,7 +50,7 @@ export function Recovery({ model, account: a, onClose }) {
   const [said, say] = useState("");
   const method = methods[step];
   const recovery = socialOn("accountRecovery");
-  const name = a.card?.name ?? "your player";
+  const name = a.card?.name ?? phrase("your player");
   const player = a.tag ? name + " " + a.tag : name;
 
   function show(to, message = "") {
@@ -60,15 +61,15 @@ export function Recovery({ model, account: a, onClose }) {
   async function copy(value) {
     try {
       await navigator.clipboard.writeText(value);
-      say("Email copied.");
+      say(phrase("Email copied."));
     } catch {
-      say("Select the address to copy it.");
+      say(phrase("Select the address to copy it."));
     }
   }
   async function manage(key) {
     if (busy) return;
     setBusy(true);
-    say("Checking sign-in methods…");
+    say(phrase("Checking sign-in methods…"));
     try {
       const result = await model.checkDisconnect(a.id, key);
       if (result.ready === true) show(key);
@@ -79,7 +80,9 @@ export function Recovery({ model, account: a, onClose }) {
         say(
           a.recoveryEmail
             ? errors["independent-email"]
-            : "Add a recovery email and sign in with it before disconnecting Apple.",
+            : phrase(
+                "Add a recovery email and sign in with it before disconnecting Apple.",
+              ),
         );
       else say(errors[result.reason] ?? errors.unavailable);
     } catch (err) {
@@ -98,10 +101,10 @@ export function Recovery({ model, account: a, onClose }) {
         show("code");
       } else if (step === "code") {
         await model.verifyRecovery(a.id, email.trim(), cleanCode(code));
-        show("methods", "Recovery email verified.");
+        show("methods", phrase("Recovery email verified."));
       } else if (method) {
         await model.disconnect(a.id, step);
-        show("methods", method + " disconnected.");
+        show("methods", method + phrase(" disconnected."));
       }
     } catch (err) {
       say(errors[err.code] ?? accountWords(err));
@@ -112,14 +115,14 @@ export function Recovery({ model, account: a, onClose }) {
 
   const title =
     step === "link"
-      ? "Link Apple"
+      ? phrase("Link Apple")
       : step === "methods"
-        ? "Sign-in methods"
+        ? phrase("Sign-in methods")
         : method
-          ? "Disconnect " + method + "?"
+          ? phrase("Disconnect ") + method + "?"
           : step === "code"
-            ? "Check your email"
-            : "Recovery email";
+            ? phrase("Check your email")
+            : phrase("Recovery email");
   const disabled =
     busy ||
     (step === "email" &&
@@ -135,7 +138,7 @@ export function Recovery({ model, account: a, onClose }) {
               account={a}
               onLinked={async () => {
                 await model.appleLinked(a.id);
-                show("methods", "Apple linked.");
+                show("methods", phrase("Apple linked."));
               }}
             />
             <BigButton
@@ -143,7 +146,7 @@ export function Recovery({ model, account: a, onClose }) {
               test="apple-back"
               onClick={() => show("methods")}
             >
-              Back
+              {phrase("Back")}
             </BigButton>
           </>
         ) : step === "methods" ? (
@@ -155,36 +158,43 @@ export function Recovery({ model, account: a, onClose }) {
                 disabled={busy}
                 onClick={() => show("link")}
               >
-                Link Apple
+                {phrase("Link Apple")}
               </BigButton>
             ) : null}
             {a.emailDisabled ? (
-              <p>Email forwarding is off for this player.</p>
+              <p>{phrase("Email forwarding is off for this player.")}</p>
             ) : (
-              <Email label="Sign-in email" email={a.email} onCopy={copy} />
+              <Email
+                label={phrase("Sign-in email")}
+                email={a.email}
+                onCopy={copy}
+              />
             )}
             {a.recoveryEmail ? (
               <Email
-                label="Recovery email"
+                label={phrase("Recovery email")}
                 email={a.recoveryEmail}
                 onCopy={copy}
               />
             ) : recovery ? (
               <>
                 <p>
-                  Keep a way back to this player if you lose access to your
-                  sign-in email.
+                  {phrase(
+                    "Keep a way back to this player if you lose access to your sign-in email.",
+                  )}
                 </p>
                 <BigButton
                   test="recovery-add"
                   disabled={busy}
                   onClick={() => show("email")}
                 >
-                  Add recovery email
+                  {phrase("Add recovery email")}
                 </BigButton>
               </>
             ) : null}
-            {a.appleInactive ? <p>Apple sign-in is paused.</p> : null}
+            {a.appleInactive ? (
+              <p>{phrase("Apple sign-in is paused.")}</p>
+            ) : null}
             {Object.entries(methods).map(([key, label]) =>
               recovery && a.linked?.includes(key) ? (
                 <BigButton
@@ -194,7 +204,7 @@ export function Recovery({ model, account: a, onClose }) {
                   disabled={busy}
                   onClick={() => manage(key)}
                 >
-                  Manage {label}
+                  {phrase("Manage")} {label}
                 </BigButton>
               ) : null,
             )}
@@ -203,17 +213,19 @@ export function Recovery({ model, account: a, onClose }) {
           <>
             {method ? (
               <p>
-                Disconnect {method} from {player}? This signs out devices that
-                use {method}. Your games, card and chips stay with this player.
+                {phrase("Disconnect")} {method} from {player}
+                {phrase("? This signs out devices that use")} {method}
+                {phrase(". Your games, card and chips stay with this player.")}
               </p>
             ) : step === "email" ? (
               <>
                 <p>
-                  Enter another address you can use without Apple. We’ll send a
-                  code to verify it. Your newsletter choice stays the same.
+                  {phrase(
+                    "Enter another address you can use without Apple. We’ll send a code to verify it. Your newsletter choice stays the same.",
+                  )}
                 </p>
                 <label>
-                  Recovery email
+                  {phrase("Recovery email")}
                   <input
                     autoFocus
                     type="email"
@@ -229,11 +241,11 @@ export function Recovery({ model, account: a, onClose }) {
             ) : (
               <>
                 <p>
-                  Enter the six digits we sent to{" "}
+                  {phrase("Enter the six digits we sent to")}{" "}
                   <strong>{email.trim()}</strong>.
                 </p>
                 <label>
-                  Verification code
+                  {phrase("Verification code")}
                   <input
                     autoFocus
                     inputMode="numeric"
@@ -253,7 +265,7 @@ export function Recovery({ model, account: a, onClose }) {
               disabled={busy}
               onClick={() => show(step === "code" ? "email" : "methods")}
             >
-              {method ? "Cancel" : "Back"}
+              {method ? phrase("Cancel") : phrase("Back")}
             </BigButton>
             <BigButton
               kind={method ? "plain" : "go"}
@@ -262,12 +274,12 @@ export function Recovery({ model, account: a, onClose }) {
               onClick={submit}
             >
               {busy
-                ? "Please wait…"
+                ? phrase("Please wait…")
                 : method
-                  ? "Disconnect " + method
+                  ? phrase("Disconnect ") + method
                   : step === "email"
-                    ? "Send code"
-                    : "Verify email"}
+                    ? phrase("Send code")
+                    : phrase("Verify email")}
             </BigButton>
           </>
         )}

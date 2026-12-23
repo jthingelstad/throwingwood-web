@@ -11,6 +11,7 @@
 // changeable."; src/ui/make-pitch.js), so here they are read only, the host's too. A
 // signed-in player may FOLLOW the pitch (their iPhone says when it is playing; the web
 // sends no alerts yet). A house pitch has no place and no Who can find it.
+import { phrase } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { FIND_WORDS as W } from "../net/finding.js";
 
@@ -140,7 +141,9 @@ export function pitchPlace({
     } catch (err) {
       said.textContent =
         W.placeWords[err?.code] ??
-        "Could not reach the server. Check the connection and try again.";
+        phrase(
+          "Could not reach the server. Check the connection and try again.",
+        );
     } finally {
       watchBtn.disabled = false;
       draw();

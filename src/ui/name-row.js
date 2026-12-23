@@ -26,6 +26,7 @@
 //   row.el / row.text / row.set(text)
 //
 //   nameBuilder(opts)   namePicker: what Settings and the profile use
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
@@ -37,7 +38,7 @@ import { h, button } from "./dom.js";
 export const NAME_FIT = { text: 200, word: 120 };
 
 // The words, in one place (docs/SYSTEM.md "Words", names).
-export const NAME_TEXT = {
+export const NAME_TEXT = wordTable({
   tapWord: "Tap a word to choose another.",
   orTake: "Or take one of these",
   shuffle: "SHUFFLE THESE",
@@ -48,14 +49,18 @@ export const NAME_TEXT = {
   classic: "Classic",
   yourName: (label, text) => `${label}: ${text}`,
   // what a slot's list is, by the engine's list names
-  slot: { adjectives: "Describing word", woods: "Tree", teams: "Team word" },
-  choose: {
+  slot: wordTable({
+    adjectives: "Describing word",
+    woods: "Tree",
+    teams: "Team word",
+  }),
+  choose: wordTable({
     adjectives: "Choose a describing word",
     woods: "Choose a tree",
     teams: "Choose a team word",
-  },
-  chooseWord: (what, word) => `${what}: ${word}. Choose another`,
-};
+  }),
+  chooseWord: (what, word) => sentence`${what}: ${word}. Choose another`,
+});
 
 // how many whole names to offer under the words
 export const SUGGESTIONS = 4;
@@ -167,7 +172,7 @@ export function namePicker({
   names,
   kind = "player",
   text,
-  label = "Your name",
+  label = phrase("Your name"),
   onChange = null,
   key = "name",
 }) {
@@ -185,7 +190,7 @@ export function namePicker({
   });
   const shuffle = button(NAME_TEXT.shuffle, () => reshuffle(true), "small", {
     "data-test": `${key}-shuffle`,
-    "aria-label": `Shuffle the names to take for ${lower(label)}`,
+    "aria-label": sentence`Shuffle the names to take for ${lower(label)}`,
   });
   const el = h(
     "div.name-row.name-picker",
@@ -214,7 +219,7 @@ export function namePicker({
     if (shape?.prefix) nodes.push(h("span.name-prefix", shape.prefix));
     parts.words.forEach((word, slot) => {
       const list = shape?.slots?.[slot];
-      const what = NAME_TEXT.slot[list] ?? `Word ${slot + 1}`;
+      const what = NAME_TEXT.slot[list] ?? sentence`Word ${slot + 1}`;
       nodes.push(
         h(
           "div.name-word-box",
@@ -274,7 +279,7 @@ export function namePicker({
   function openWords(slot) {
     const shape = shapeOf(names, kind, parts.shape);
     const list = shape?.slots?.[slot];
-    const title = NAME_TEXT.choose[list] ?? `Choose word ${slot + 1}`;
+    const title = NAME_TEXT.choose[list] ?? sentence`Choose word ${slot + 1}`;
     const titleId = `${key}-sheet-title`;
     let s = null;
     const pick = (w) => {
@@ -355,7 +360,7 @@ export function nameRow({
   names,
   kind = "player",
   text,
-  label = "Your name",
+  label = phrase("Your name"),
   onChange = null,
   key = "name",
 }) {
@@ -368,7 +373,7 @@ export function nameRow({
     "data-test": `${key}-change`,
     "aria-haspopup": "dialog",
     // "Change your name", "Change Team A's name"
-    "aria-label": `Change ${lower(label)}`,
+    "aria-label": sentence`Change ${lower(label)}`,
   });
   const el = h(
     "div.name-row.name-row-short",

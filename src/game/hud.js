@@ -4,6 +4,7 @@
 // advantage line's text, and the plan beside the dial (the ARC and TILT
 // sliders, SIDE VIEW and STAND). The game calls update() once a frame; only
 // changed text touches the DOM.
+import { phrase, sentence, wordTable } from "./translate.js";
 import { say } from "./hand.js";
 import { avatarId, faceImg } from "../ui/art.js";
 import { bot, botName } from "../ui/bot-words.js";
@@ -78,10 +79,18 @@ export function verdictChips(vs) {
     const word = vs[key];
     if (!word) continue;
     if (key === "release" && word === "ON TIME")
-      on.push({ text: word, off: false });
+      on.push({ text: phrase(word), off: false });
     else if (word === v.on)
-      on.push({ text: v.label ? `${v.label} ${word}` : word, off: false });
-    else off.push({ text: word, off: true, icon: VERDICT_ICON[word] || null });
+      on.push({
+        text: phrase(v.label ? `${v.label} ${word}` : word, "target"),
+        off: false,
+      });
+    else
+      off.push({
+        text: phrase(word, "target"),
+        off: true,
+        icon: VERDICT_ICON[word] || null,
+      });
   }
   return [...off, ...on];
 }
@@ -92,16 +101,16 @@ export function verdictChips(vs) {
 // steady, straight. 50 cm away."
 export function verdictSpeech(flag, vs, rest = null) {
   const chips = verdictChips(vs);
-  const sentence = (t) => {
+  const startUpper = (t) => {
     const l = String(t).toLowerCase().replace(/!+$/, "");
     return l.charAt(0).toUpperCase() + l.slice(1);
   };
-  const parts = chips.filter((c) => c.off).map((c) => `${sentence(c.text)}.`);
-  if (flag) parts.push(`${sentence(flag)}.`);
+  const parts = chips.filter((c) => c.off).map((c) => `${startUpper(c.text)}.`);
+  if (flag) parts.push(`${startUpper(flagWords(flag))}.`);
   const on = chips.filter((c) => !c.off).map((c) => c.text.toLowerCase());
-  if (on.length) parts.push(`${sentence(on.join(", "))}.`);
+  if (on.length) parts.push(`${startUpper(on.join(", "))}.`);
   // "50 CM AWAY", "1.2 M AWAY" (the engine's restText): "50 cm away."
-  const r = String(rest || "").trim();
+  const r = awayWords(rest).trim();
   if (r) parts.push(`${r.toLowerCase()}.`);
   return parts.join(" ");
 }
@@ -109,8 +118,22 @@ export function verdictSpeech(flag, vs, rest = null) {
 // Where a throw came to rest, as the engine says it ("50 CM AWAY", the throw to go's
 // "Mighty Maple 1.06 m · Computer 1.33 m"), with each number held to its unit, so a
 // line that wraps never leaves an "m" alone on the next line.
+function awayWords(text) {
+  const raw = String(text || "");
+  const distance = /^(\d+(?:\.\d+)? (?:C?M)) AWAY$/.exec(raw);
+  return distance ? sentence`${distance[1]} AWAY` : raw;
+}
+
+export function flagWords(flag) {
+  const m = /^(\d+) (DOWN|OUT: THROW AGAIN|PUNISHMENT KUBBS)$/.exec(flag);
+  if (!m) return phrase(flag);
+  if (m[2] === "DOWN") return sentence`${m[1]} DOWN`;
+  if (m[2] === "OUT: THROW AGAIN") return sentence`${m[1]} OUT: THROW AGAIN`;
+  return sentence`${m[1]} PUNISHMENT KUBBS`;
+}
+
 export function restWords(text) {
-  return String(text || "").replace(/(\d) (c?m)\b/gi, "$1\u00a0$2");
+  return awayWords(text).replace(/(\d) (c?m)\b/gi, "$1\u00a0$2");
 }
 
 // The rail's counts in plain words. The engine's rail is the Playdate's
@@ -121,10 +144,13 @@ export function railCount(t) {
   const m = /^(FIELD|BASE) (\d+)$/.exec(t || "");
   if (m) {
     const n = Number(m[2]);
-    return `${n} ${m[1]} ${n === 1 ? "KUBB" : "KUBBS"}`;
+    const noun = phrase(n === 1 ? "KUBB" : "KUBBS");
+    return m[1] === "FIELD"
+      ? sentence`${n} FIELD ${noun}`
+      : sentence`${n} BASE ${noun}`;
   }
-  if (/^\d+\.\d M$/.test(t || "")) return `LANDING ${t}`;
-  if (t === "KING") return "AT THE KING";
+  if (/^\d+\.\d M$/.test(t || "")) return sentence`LANDING ${t}`;
+  if (t === "KING") return phrase("AT THE KING");
   return t || "";
 }
 
@@ -142,13 +168,13 @@ export function headerLine({
   throwWord = null,
 } = {}) {
   const parts = [];
-  if (turn) parts.push(`Turn ${turn}`);
-  if (kind) parts.push(n && of ? `${kind} ${n} of ${of}` : kind);
+  if (turn) parts.push(sentence`Turn ${turn}`);
+  if (kind) parts.push(n && of ? sentence`${kind} ${n} of ${of}` : kind);
   if (count) parts.push(count);
   // a computer player throws (engine 0.17, need.setup.thrower.cpu): "· computer · Pro"
   if (cpu) parts.push(bot("computer"), cpu);
   // a person's throw level other than Standard (engine 1.3 on): "· easy throw"
-  if (throwWord) parts.push(`${throwWord} throw`);
+  if (throwWord) parts.push(sentence`${throwWord} throw`);
   const t = parts.join(" · ").toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
@@ -158,12 +184,12 @@ export const isSeatKey = (key) =>
   typeof key === "string" && /^cpu:[1-9]\d?$/.test(key);
 
 // A computer player's level as the header says it (the engine's words).
-const LEVEL_WORDS = {
+const LEVEL_WORDS = wordTable({
   kid: "Kid",
   beginner: "Beginner",
   club: "Club",
   pro: "Pro",
-};
+});
 
 // Whose throw it is, in sentence case: the engine's rail says it in capitals
 // ("MIGHTY MAPLE", "GOLDEN KUBBLETS: PLUCKY PLUM"), so the name is the team's (and
@@ -172,7 +198,7 @@ const LEVEL_WORDS = {
 export function headerName(railName, need = null, sides = null) {
   const r = railName || "";
   if (!r) return "";
-  if (r === "PRACTICE") return "Practice";
+  if (r === "PRACTICE") return phrase("Practice");
   const team = need?.teams?.[need?.side];
   const thrower = need?.setup?.thrower?.name;
   const shown = sides?.[team] ?? team;
@@ -191,7 +217,7 @@ export function headerName(railName, need = null, sides = null) {
 // "8 metres", "1.5 metres", "1 metre".
 export function spokenMetres(words) {
   const n = parseFloat(words);
-  return `${n} ${n === 1 ? "metre" : "metres"}`;
+  return `${n} ${phrase(n === 1 ? "metre" : "metres")}`;
 }
 
 // The minimap as one image for a screen reader: the kubbs standing in each
@@ -201,12 +227,12 @@ export function mapSummary(st, distance = null) {
   const need = st.need;
   const sd = need?.standing;
   const t = need?.teams || {};
-  const side = (x) => st.sides?.[t[x]] ?? t[x] ?? `Team ${x}`;
-  let text = "Map of the pitch";
+  const side = (x) => st.sides?.[t[x]] ?? t[x] ?? sentence`Team ${x}`;
+  let text = phrase("Map of the pitch");
   if (!st.practice && sd && Number.isInteger(sd.A) && Number.isInteger(sd.B))
-    text += `: ${side("A")} ${sd.A} ${sd.A === 1 ? "kubb" : "kubbs"} standing, ${side("B")} ${sd.B}`;
+    text += sentence`: ${side("A")} ${sd.A} ${phrase(sd.A === 1 ? "kubb" : "kubbs")} standing, ${side("B")} ${sd.B}`;
   text += ".";
-  if (distance) text += ` The target is ${distance} out.`;
+  if (distance) text += sentence` The target is ${distance} out.`;
   return text;
 }
 
@@ -217,9 +243,9 @@ export { STEPS, pipsFor };
 // and whether it is gold (the throw under way). st: the HUD's frame (Hud.update).
 // "" where nothing is said (the flight).
 export function hintFor(st, { picker = false } = {}) {
-  if (picker) return { text: "SEND ONE", gold: false };
+  if (picker) return { text: phrase("SEND ONE"), gold: false };
   if (st.playing) return { text: "", gold: false };
-  if (st.watching) return { text: "WATCH", gold: false };
+  if (st.watching) return { text: phrase("WATCH"), gold: false };
   if (!st.mayAct || !st.aiming) return { text: "", gold: false };
   const step = st.step || "throw";
   if (st.hand4) return { text: say(step), gold: step === "release" };
@@ -228,10 +254,13 @@ export function hintFor(st, { picker = false } = {}) {
   const rail = st.aim?.rail || {};
   if (step === "throw" && st.flag && rail.n > 1)
     return {
-      text: st.aim?.projectile === "kubb" ? "NEXT KUBB" : "NEXT BATON",
+      text:
+        st.aim?.projectile === "kubb"
+          ? phrase("NEXT KUBB")
+          : phrase("NEXT BATON"),
       gold: false,
     };
-  return { text: step.toUpperCase(), gold: step !== "throw" };
+  return { text: phrase(step.toUpperCase()), gold: step !== "throw" };
 }
 
 export class Hud {
@@ -400,7 +429,7 @@ export class Hud {
       h("span.coach-chip", this.coachLead, this.coachLine),
     );
     this.coach.hidden = true;
-    this.skip = button("SKIP", () => a.skip(), "skip-btn", {
+    this.skip = button(phrase("SKIP"), () => a.skip(), "skip-btn", {
       "data-test": "skip",
     });
     // the computer's turn against the computer (engine 1.4): how fast it is watched
@@ -503,13 +532,13 @@ export class Hud {
     if (st.lesson) line = say(st.lesson);
     else if (st.practice)
       line = headerLine({
-        kind: aim.drill ? "Kubbs" : "Batons",
+        kind: aim.drill ? phrase("Kubbs") : phrase("Batons"),
         count: railCount(rail.r1),
       });
     // the throw to go (engine 1.4): one baton at the king before the match
     else if (need?.kind === "togo")
       line = headerLine({
-        kind: need.again ? "Throw to go again" : "Throw to go",
+        kind: need.again ? phrase("Throw to go again") : phrase("Throw to go"),
         throwWord: THROW_WORD[need.throwers?.[need.side]?.throw] ?? null,
       });
     else if (rail.kind || aim.projectile) {
@@ -526,7 +555,9 @@ export class Hud {
       line = headerLine({
         turn: need?.turn,
         // a kubb rethrown (engine 0.17.0): counted among the rethrows, "rethrow 1 of 1"
-        kind: rail.rethrow ? "Rethrow" : rail.kind || aim.projectile || "",
+        kind: rail.rethrow
+          ? phrase("Rethrow")
+          : phrase(rail.kind || aim.projectile || ""),
         n: rail.n,
         of: rail.of,
         count: at,
@@ -540,14 +571,14 @@ export class Hud {
     const score = sd && Number.isInteger(sd.A) && Number.isInteger(sd.B);
     const tm = (score && need.teams) || {};
     const label = score
-      ? `Kubbs standing: ${tm.A || "Team A"} ${sd.A}, ${tm.B || "Team B"} ${sd.B}`
+      ? sentence`Kubbs standing: ${tm.A || phrase("Team A")} ${sd.A}, ${tm.B || phrase("Team B")} ${sd.B}`
       : null;
     this.show(this.pill, !!(nameWords || line));
     this.updateStrip(st, score ? sd : null, label);
     this.show(this.rail, !!(rail.name || line || this.menuSlot.firstChild));
 
     const [flag, verdicts, rest] = this.center.children;
-    this.text(flag, st.flag || "");
+    this.text(flag, flagWords(st.flag || ""));
     this.text(rest, restWords(st.restText));
     const chips = verdictChips(st.verdicts);
     const vtext = chips.map((c) => (c.off ? "!" : "") + c.text).join("|");
@@ -584,11 +615,11 @@ export class Hud {
     this.text(
       statusText,
       st.slow
-        ? "SLOW MOTION"
+        ? phrase("SLOW MOTION")
         : who
           ? who.text
           : st.watching && !st.meterWatch
-            ? "WATCH"
+            ? phrase("WATCH")
             : "",
     );
     this.status.hidden = statusText.hidden;
@@ -684,7 +715,7 @@ export class Hud {
     const props = {
       us: {
         face: u.face ?? {},
-        name: practice ? "Practice" : u.name || "",
+        name: practice ? phrase("Practice") : u.name || "",
         adv: inStrip ? adv : "",
         team: left,
         pips: sd ? sd[left] : null,
@@ -792,7 +823,7 @@ export class Hud {
     this.show(this.meterProxy, on);
     this.show(this.mapProxy, on && !!L.minimap);
     if (!on) return;
-    const sentence = (t) => {
+    const startUpper = (t) => {
       const l = String(t || "")
         .toLowerCase()
         .replace(/[!↓]+/g, "")
@@ -801,11 +832,13 @@ export class Hud {
     };
     const words = {
       prompt: m.prompt
-        ? `${sentence(m.prompt)}${m.distance ? `, ${spokenMetres(m.distance)}` : ""}`
+        ? `${startUpper(m.prompt)}${m.distance ? `, ${spokenMetres(m.distance)}` : ""}`
         : "",
       meter: st.watching
-        ? "Throw meter, shown for watching only."
-        : "Throw meter. Press THROW and the ring drops. Press again in the stripes for power, then on the solid mark to release.",
+        ? phrase("Throw meter, shown for watching only.")
+        : phrase(
+            "Throw meter. Press THROW and the ring drops. Press again in the stripes for power, then on the solid mark to release.",
+          ),
       map: mapSummary(
         { ...st, sides: this.actions.sideNames?.() ?? null },
         m.distance ? spokenMetres(m.distance) : null,

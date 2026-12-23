@@ -10,6 +10,7 @@
 //                                         "+ 7 beta bonus" for a TestFlight build's match
 //   kubbsToFall(today, seen)              which of the five fall as they are shown
 //   kubbsSeen() / seeKubbs(today)         the day's count this device last showed
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { h } from "./dom.js";
 import { LEVEL_NAMES } from "../net/badges.js";
 import { prefs } from "../game/prefs.js";
@@ -18,52 +19,52 @@ import { reducedMotion } from "./motion.js";
 // how many payments the profile lists
 export const CHIPS_RECENT = 5;
 
-const OPPONENT = {
+const OPPONENT = wordTable({
   beginner: "Beginner Bot",
   club: "Club Bot",
   pro: "Pro Bot",
   person: "a player",
-};
+});
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 // The words, in one place (docs/SYSTEM.md "Words", Chips).
-export const CHIPS_TEXT = {
+export const CHIPS_TEXT = wordTable({
   title: "Chips",
-  balance: (n) => `${count(n)} ${n === 1 ? "chip" : "chips"}`,
+  balance: (n) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
   // the five kubbs: left is how many of today's matches still earn
-  fresh: (of) => `${of} matches today earn chips.`,
+  fresh: (of) => sentence`${of} matches today earn chips.`,
   left: (n) =>
     n === 1
-      ? "1 more match earns chips today."
-      : `${n} more matches earn chips today.`,
+      ? phrase("1 more match earns chips today.")
+      : sentence`${n} more matches earn chips today.`,
   down: (of) =>
     of === 5
-      ? "All five down. More at midnight."
-      : "All down. More at midnight.",
-  streak: (n) => `${n} wins in a row`,
-  won: (who) => `Won against ${who}`,
-  lost: (who) => `Played ${who}`,
-  badge: (name, level) => `${name} badge, ${level}`,
-  bought: (name) => `Bought ${name}`,
+      ? phrase("All five down. More at midnight.")
+      : phrase("All down. More at midnight."),
+  streak: (n) => sentence`${n} wins in a row`,
+  won: (who) => sentence`Won against ${who}`,
+  lost: (who) => sentence`Played ${who}`,
+  badge: (name, level) => sentence`${name} badge, ${level}`,
+  bought: (name) => sentence`Bought ${name}`,
   gift: "A gift",
-  giftEmote: (name) => `With ${name}`,
+  giftEmote: (name) => sentence`With ${name}`,
   earned: (n) => `+${count(n)}`,
   spent: (n) => `\u2212${count(n)}`,
   empty: "Play a match to earn your first chips.",
-  kubbs: (left, of) => `${left} of ${of} kubbs standing`,
-};
+  kubbs: (left, of) => sentence`${left} of ${of} kubbs standing`,
+});
 const T = CHIPS_TEXT;
 
 export function chipsPartsLine(parts) {
   if (!parts || typeof parts !== "object") return "";
   const bits = [];
-  if (parts.played) bits.push(`${parts.played} played`);
-  if (parts.won) bits.push(`${parts.won} win`);
-  if (parts.standing) bits.push(`${parts.standing} standing`);
-  if (parts.streak) bits.push(`${parts.streak} streak`);
+  if (parts.played) bits.push(sentence`${parts.played} played`);
+  if (parts.won) bits.push(sentence`${parts.won} win`);
+  if (parts.standing) bits.push(sentence`${parts.standing} standing`);
+  if (parts.streak) bits.push(sentence`${parts.streak} streak`);
   // a match played on a TestFlight build (backend/api/API.md "Chips")
-  if (parts.beta) bits.push(`${parts.beta} beta bonus`);
+  if (parts.beta) bits.push(sentence`${parts.beta} beta bonus`);
   return bits.join(" + ");
 }
 
@@ -115,14 +116,15 @@ function paymentRow(p, badgeName, emoteName) {
     line = chipsPartsLine(p.parts);
   } else if (p.kind === "emote") {
     // a purchase in the Shop: the amount is negative (backend/api/API.md "Chips")
-    name = T.bought(emoteName(p.emote) ?? "an emote");
+    name = T.bought(phrase(emoteName(p.emote)) ?? phrase("an emote"));
   } else if (p.kind === "gift") {
     // chips (and an emote) given rather than earned (backend/api/API.md "Gifts")
     name = T.gift;
-    if (p.emote) line = T.giftEmote(emoteName(p.emote) ?? "an emote");
+    if (p.emote)
+      line = T.giftEmote(phrase(emoteName(p.emote)) ?? phrase("an emote"));
   } else {
     const level = LEVEL_NAMES[p.level] ?? String(p.level ?? "");
-    name = T.badge(badgeName(p.badge) ?? String(p.badge ?? ""), level);
+    name = T.badge(phrase(badgeName(p.badge)) ?? String(p.badge ?? ""), level);
   }
   return h(
     "li.you-row-item",

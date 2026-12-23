@@ -19,12 +19,13 @@
 //
 // Test hooks kept from the head they replace: home-signin (SIGN IN), home-settings (the
 // gear), home-account-card and home-account-name (your face and name, the You tab).
+import { localeFor, sentence, wordTable } from "../../game/translate.js";
 import { GearIcon, PitchArt } from "./parts.jsx";
 import { avatarId, ART_LIST } from "../art.js";
 import { CountUp } from "./count-up.jsx";
 import { MODES_TEXT } from "./modes.jsx";
 
-export const BAR_TEXT = {
+export const BAR_TEXT = wordTable({
   pitches: "Pitches",
   games: "Games",
   locker: "Locker",
@@ -36,12 +37,12 @@ export const BAR_TEXT = {
   settings: "Settings",
   logo: "Throwing Wood",
   main: "Main",
-  chips: (n) => `${chipsWords(n)} chips. Open the Locker`,
+  chips: (n) => sentence`${chipsWords(n)} chips. Open the Locker`,
   // emotes off: the balance stays, the Locker (and its Shop) does not (Jamie, 2026-12-15)
-  chipsOnly: (n) => `${chipsWords(n)} chips`,
-  youLabel: (name) => `${name}. Your profile`,
+  chipsOnly: (n) => sentence`${chipsWords(n)} chips`,
+  youLabel: (name) => sentence`${name}. Your profile`,
   makeProfile: "Make your profile",
-};
+});
 
 export const TAB_IDS = ["pitches", "locker", "play", "badges", "you"];
 
@@ -49,7 +50,8 @@ export const TAB_IDS = ["pitches", "locker", "play", "badges", "you"];
 export const tabsFor = (state) =>
   state === "in" || state === "no-card" ? TAB_IDS : ["pitches", "play"];
 
-export const chipsWords = (n) => Number(n || 0).toLocaleString("en-US");
+export const chipsWords = (n) =>
+  Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export const LOGO = "/art/opening.png";
 export const KING_ART = "/art/avatars/day-king-256.png";

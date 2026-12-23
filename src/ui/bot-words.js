@@ -10,6 +10,7 @@
 //
 // A phrase with no row comes back as it is. Words drawn before the switches answer use
 // what this device last saw (socialOn), as every social part does.
+import { phrase, sentence } from "../game/translate.js";
 import { socialOn } from "../net/social.js";
 
 export const botsOn = () => socialOn("bots");
@@ -55,7 +56,9 @@ export const BOT_WORDS = Object.freeze({
 
 // The words to show for today's `words`: the bot row while `bots` is on, else `words`.
 export const bot = (words) =>
-  botsOn() && Object.hasOwn(BOT_WORDS, words) ? BOT_WORDS[words] : words;
+  phrase(
+    botsOn() && Object.hasOwn(BOT_WORDS, words) ? BOT_WORDS[words] : words,
+  );
 
 // The side the game plays, named by its level (Jamie, 2026-12-09, the canvas's Words
 // board: "<Level> Bot", "Club Bot wins"). Only the words a page shows: a match still
@@ -67,8 +70,17 @@ const BOT_LEVEL = Object.freeze({
   pro: "Pro",
 });
 export function botName(level) {
-  if (!botsOn()) return "Computer";
-  return Object.hasOwn(BOT_LEVEL, level) ? `${BOT_LEVEL[level]} Bot` : "Bot";
+  if (!botsOn()) return phrase("Computer");
+  return Object.hasOwn(BOT_LEVEL, level)
+    ? phrase(`${BOT_LEVEL[level]} Bot`)
+    : phrase("Bot");
+}
+// Called only for computer seats. Keep the engine's name for validation,
+// saves and replay. A previously generated seat keeps its original name.
+export function seatLabel(name) {
+  return name?.replace(/^(Beginner|Club|Pro) Bot(?= [1-9]\d?$|$)/, (label) =>
+    phrase(label),
+  );
 }
 // A name as a page shows it: the match's "Computer" is the level's bot, any other
 // name (a person's, a seat's generated one) is itself.
@@ -136,7 +148,7 @@ export function sideNamesOf(start) {
     out ??= {};
     out[`Team ${side}`] =
       names.length > JOINED_MAX
-        ? `Team ${side}`
+        ? sentence`Team ${side}`
         : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`;
   }
   return out;

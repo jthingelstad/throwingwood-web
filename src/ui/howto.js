@@ -9,6 +9,7 @@
 // plays its part of the ghost's timeline (`ghostWindow`); the last plays it all. So
 // when the throw's display changes, this picture changes with it (Jamie, 2026-12-11:
 // "this dialog shows the OLD 1.x throwing controls"; a test holds the two together).
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { linearGeometry } from "../render/linear.js";
@@ -25,35 +26,38 @@ import { nextControl } from "./cards.js";
 
 export const STEPS = [
   {
-    touch: ["Throw", "Tap THROW. The ring drops on its own."],
-    mouse: [
+    touch: wordTable(["Throw", "Tap THROW. The ring drops on its own."]),
+    mouse: wordTable([
       "Throw",
       "Click the bar or press Space. The ring drops on its own.",
-    ],
+    ]),
     part: "throw",
   },
   {
-    touch: ["Power", "Tap again in the stripes. Lower throws farther."],
-    mouse: [
+    touch: wordTable([
+      "Power",
+      "Tap again in the stripes. Lower throws farther.",
+    ]),
+    mouse: wordTable([
       "Power",
       "Click or press Space in the stripes. Lower throws farther.",
-    ],
+    ]),
     part: "power",
   },
   {
-    touch: ["Release", "Tap again on the solid mark."],
-    mouse: ["Release", "Click or press Space on the solid mark."],
+    touch: wordTable(["Release", "Tap again on the solid mark."]),
+    mouse: wordTable(["Release", "Click or press Space on the solid mark."]),
     part: "tap",
   },
   {
-    touch: [
+    touch: wordTable([
       "Aim if you like",
       "Tap or drag the pitch to aim. Tap or slide ARC and TILT. Two fingers step along your line. Or just throw.",
-    ],
-    mouse: [
+    ]),
+    mouse: wordTable([
       "Aim if you like",
       "Click or drag the pitch to aim. Click or drag ARC and TILT. Scroll sideways to step along your line. Or just throw.",
-    ],
+    ]),
     part: "all",
   },
 ];
@@ -192,21 +196,23 @@ export function showHowto(root, game = null, onDone = null) {
   const title = h("h3.display");
   const text = h("p", { class: "howto-instructions" });
   const count = h("p.kicker");
-  const next = button("NEXT", () => go(i + 1), "go", {
+  const next = button(phrase("NEXT"), () => go(i + 1), "go", {
     "data-default": true,
     "data-test": "howto-next",
     "data-step": "next",
   });
-  const back = button("BACK", () => go(i - 1), "", { "data-step": "previous" });
+  const back = button(phrase("BACK"), () => go(i - 1), "", {
+    "data-step": "previous",
+  });
   const card = h(
     "div.card.howto",
     {
       "data-test": "howto",
       role: "dialog",
       "aria-modal": "true",
-      "aria-label": "How to throw",
+      "aria-label": phrase("How to throw"),
     },
-    h("h2.display", "How to throw"),
+    h("h2.display", phrase("How to throw")),
     h(
       "div.howto-body",
       canvas,
@@ -220,7 +226,9 @@ export function showHowto(root, game = null, onDone = null) {
     ),
     h(
       "div.row.howto-row",
-      button("CLOSE", () => done(), "quiet", { "data-test": "howto-close" }),
+      button(phrase("CLOSE"), () => done(), "quiet", {
+        "data-test": "howto-close",
+      }),
       back,
       next,
     ),
@@ -262,12 +270,12 @@ export function showHowto(root, game = null, onDone = null) {
     if (n >= STEPS.length) return done();
     t0 = performance.now();
     card.dataset.stepIndex = String(i);
-    count.textContent = `${i + 1} OF ${STEPS.length}`;
+    count.textContent = sentence`${i + 1} OF ${STEPS.length}`;
     const words = touch ? STEPS[i].touch : STEPS[i].mouse;
     title.textContent = words[0];
     text.textContent = words[1];
     back.disabled = i === 0;
-    next.textContent = i === STEPS.length - 1 ? "PLAY" : "NEXT";
+    next.textContent = i === STEPS.length - 1 ? phrase("PLAY") : phrase("NEXT");
     if (reduced) frame(t0);
   }
   function done() {

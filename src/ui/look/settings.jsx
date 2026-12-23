@@ -1,3 +1,4 @@
+import { phrase, wordTable } from "../../game/translate.js";
 import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 // Settings over the tabs (the canvas's GSettings board; web 3.1.3), opened by the gear
 // in the top bar for every player and by You's "Settings and account". The round back
@@ -31,7 +32,7 @@ import { ACCOUNT_TEXT, NEWSLETTER } from "../account.js";
 import { BigButton, Card } from "./parts.jsx";
 import { Art, Chevron, TabPage, mountScreen, useModel } from "./page.jsx";
 
-export const SETTINGS_TAB_TEXT = {
+export const SETTINGS_TAB_TEXT = wordTable({
   title: SETTINGS_TEXT.title,
   back: "Back",
   nameForNow: SETTINGS_TEXT.nameForNow,
@@ -55,7 +56,7 @@ export const SETTINGS_TAB_TEXT = {
   everywhere: "EVERYWHERE",
   everywhereLabel: ACCOUNT_TEXT.signOutEverywhere,
   remove: ACCOUNT_TEXT.remove,
-};
+});
 const T = SETTINGS_TAB_TEXT;
 
 const wordOf = (choices, v) => choices.find(([k]) => k === v)?.[1] ?? "";
@@ -160,6 +161,7 @@ export function Settings({ dev, model, release, onBack }) {
   useModel(model);
   // signing in or out turns the guest's name row on or off
   useEffect(() => onProfile(redraw), []);
+  // A pending, failed or completed save also changes the picker with no language change.
   useEffect(() => language.subscribe(redraw), []);
   const lang = languageRow();
   const activePick =
@@ -206,7 +208,7 @@ export function Settings({ dev, model, release, onBack }) {
       test: "menu-throw",
       choices: THROWS,
       value: dev.throwLevel,
-      note: THROW_NOTE,
+      note: phrase(THROW_NOTE),
       // locked while a match on a pitch runs: the row says why and opens nothing
       locked: dev.throwLocked ?? null,
       onPick: set((v) => dev.setThrowLevel(v)),
@@ -255,7 +257,7 @@ export function Settings({ dev, model, release, onBack }) {
           {rows.haptics ? row(rows.haptics) : null}
           {row(rows.side)}
           <Row
-            label={CHECK_LABEL}
+            label={phrase(CHECK_LABEL)}
             test="controller-check"
             onClick={() => showCheck()}
           />

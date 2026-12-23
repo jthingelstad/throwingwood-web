@@ -26,6 +26,12 @@
 //               it): read again before each play
 //   -> { el, close(why), update({ chips, mostUsed }) }
 import {
+  localeFor,
+  phrase,
+  sentence,
+  wordTable,
+} from "../../game/translate.js";
+import {
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -63,29 +69,35 @@ import {
   useModel,
 } from "./page.jsx";
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
-export const LOCKER_TEXT = {
+export const LOCKER_TEXT = wordTable({
   title: "Locker",
   shop: "SHOP",
   shopTitle: "Shop",
   back: "Back to the Locker",
-  chips: (n) => (n === 1 ? "chip" : "chips"),
+  chips: (n) => phrase(n === 1 ? "chip" : "chips"),
   // "chips · 2 more chip games today"
-  today: (left, of, paid) =>
-    left > 0
-      ? `${left} ${paid === 0 ? "" : "more "}chip ${left === 1 ? "game" : "games"} today`
-      : "More at midnight",
+  today: (left, of, paid) => {
+    if (!(left > 0)) return phrase("More at midnight");
+    if (paid === 0)
+      return left === 1
+        ? phrase("1 chip game today")
+        : sentence`${left} chip games today`;
+    return left === 1
+      ? phrase("1 more chip game today")
+      : sentence`${left} more chip games today`;
+  },
   yours: "Your emotes",
-  yoursNote: (n, of) => `${n} of ${of}`,
-  favCount: (n) => `${n} of ${emoteTune.favMax} favorites`,
+  yoursNote: (n, of) => sentence`${n} of ${of}`,
+  favCount: (n) => sentence`${n} of ${emoteTune.favMax} favorites`,
   newIn: "New in the shop",
   dayChips: "Your chips today",
   loading: EMOTES_TEXT.loading,
   allBought: EMOTES_TEXT.allBought,
   tiers: EMOTES_TEXT.tiers,
   fresh: EMOTES_TEXT.fresh,
-};
+});
 const T = LOCKER_TEXT;
 
 // how many New in the shop shows: the newest not owned, by number (SHOP has the rest)
@@ -147,9 +159,9 @@ function Collection({ model }) {
               key={id}
               type="button"
               class={`emote-tile lk-emote${on ? " lk-emote-fav" : ""}${isNew ? " lk-emote-new" : ""}`}
-              aria-label={e.name}
+              aria-label={phrase(e.name)}
               aria-pressed={String(on)}
-              title={e.name}
+              title={phrase(e.name)}
               data-emote={id}
               onClick={() => model.star(id)}
             >
@@ -287,7 +299,7 @@ export function Locker({
   useCardFocus(root, cardOpen, opener);
   const waiting = model.failed ? (
     <BigButton kind="go" onClick={model.retry} test="locker-retry">
-      TRY AGAIN
+      {phrase("TRY AGAIN")}
     </BigButton>
   ) : (
     <p class="lk-help">{T.loading}</p>

@@ -21,6 +21,7 @@
 // The rules and the counts are the engine's and the api's; this only draws them. The
 // words for what a badge counts ("doubles") are the web's until the engine carries them
 // (BADGE_UNITS; docs/CLIENT.md "Badges"): a badge with none says its numbers alone.
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { segBar } from "./seg.js";
 import { newestFirst, youSheet } from "./you.js";
@@ -30,7 +31,7 @@ import { levelAt, stepsOf } from "../badges/served.js";
 
 const LEVELS = ["beginner", "club", "pro"];
 
-export const BADGE_TEXT = {
+export const BADGE_TEXT = wordTable({
   title: "Badges",
   done: "DONE",
   back: "BACK",
@@ -38,51 +39,53 @@ export const BADGE_TEXT = {
   row: "BADGES",
   notYet: "Not yet",
   reached: "Reached",
-  levels: (n, of) => `${n} of ${of} levels`,
-  started: (n, of) => `${n} of ${of} badges started`,
-  toNext: (n, at, level) => `${n} of ${at} to ${LEVEL_NAMES[level]}`,
-  more: (n, level) => `${n} more to ${LEVEL_NAMES[level]}`,
+  levels: (n, of) => sentence`${n} of ${of} levels`,
+  started: (n, of) => sentence`${n} of ${of} badges started`,
+  toNext: (n, at, level) => sentence`${n} of ${at} to ${LEVEL_NAMES[level]}`,
+  more: (n, level) => sentence`${n} more to ${LEVEL_NAMES[level]}`,
   allThree: "All three levels",
-  best: (n) => `Best ${n}`,
-  orFewer: (at, level) => `${at} or fewer to ${LEVEL_NAMES[level]}`,
-  fewer: (at, [, many]) => `${at} ${many} or fewer`,
-  gotIt: "Got it",
+  best: (n) => sentence`Best ${n}`,
+  orFewer: (at, level) => sentence`${at} or fewer to ${LEVEL_NAMES[level]}`,
+  fewer: (at, [, many]) => sentence`${at} ${many} or fewer`,
+  get gotIt() {
+    return LEVEL_NAMES.one;
+  },
   none: "No badges yet. Win a game to earn your first one.",
   noneTheirs: "No badges yet. Every game counts toward one.",
   badge: "Badge",
   nextUp: "Next up",
   earned: "Earned",
-  allN: (n) => `All ${n}`,
+  allN: (n) => sentence`All ${n}`,
   nextLead: "Nearest the next level first.",
   summary: (n, of, levels, levelsOf) =>
-    `${n} of ${of} badges · ${levels} of ${levelsOf} levels`,
-  theirCount: (n, of) => `${n} of ${of} badges`,
-};
+    sentence`${n} of ${of} badges · ${levels} of ${levelsOf} levels`,
+  theirCount: (n, of) => sentence`${n} of ${of} badges`,
+});
 const T = BADGE_TEXT;
 
 // What each badge counts, [one, many]; the Badges board's own words where it has them.
 export const BADGE_UNITS = {
-  double: ["double", "doubles"],
-  triple: ["triple", "triples"],
-  firstBase: ["match", "matches"],
-  eightMetres: ["kubb", "kubbs"],
-  kingsEnd: ["win", "wins"],
-  cleanTurn: ["turn", "turns"],
-  tightDrill: ["drill", "drills"],
-  played: ["match", "matches"],
-  winner: ["win", "wins"],
-  comeback: ["comeback", "comebacks"],
-  winStreak: ["in a row", "in a row"],
-  beatPro: ["win", "wins"],
-  fullPitch: ["game", "games"],
-  regular: ["game", "games"],
-  threeCountries: ["match", "matches"],
-  host: ["game", "games"],
-  rivals: ["game", "games"],
-  kubbNight: ["night", "nights"],
-  allScenes: ["scene", "scenes"],
-  everySurface: ["surface", "surfaces"],
-  yearOfKubb: ["season", "seasons"],
+  double: wordTable(["double", "doubles"]),
+  triple: wordTable(["triple", "triples"]),
+  firstBase: wordTable(["match", "matches"]),
+  eightMetres: wordTable(["kubb", "kubbs"]),
+  kingsEnd: wordTable(["win", "wins"]),
+  cleanTurn: wordTable(["turn", "turns"]),
+  tightDrill: wordTable(["drill", "drills"]),
+  played: wordTable(["match", "matches"]),
+  winner: wordTable(["win", "wins"]),
+  comeback: wordTable(["comeback", "comebacks"]),
+  winStreak: wordTable(["in a row", "in a row"]),
+  beatPro: wordTable(["win", "wins"]),
+  fullPitch: wordTable(["game", "games"]),
+  regular: wordTable(["game", "games"]),
+  threeCountries: wordTable(["match", "matches"]),
+  host: wordTable(["game", "games"]),
+  rivals: wordTable(["game", "games"]),
+  kubbNight: wordTable(["night", "nights"]),
+  allScenes: wordTable(["scene", "scenes"]),
+  everySurface: wordTable(["surface", "surfaces"]),
+  yearOfKubb: wordTable(["season", "seasons"]),
 };
 
 // "25 doubles", "1 double", or the number alone for a badge with no words
@@ -96,7 +99,7 @@ export function reachedOn(seconds) {
   if (!Number.isFinite(seconds) || seconds <= 0) return T.reached;
   // a row the api kept in ms before 2026-12-10
   const d = new Date(seconds > 1e11 ? seconds : seconds * 1000);
-  return `${T.reached} ${d.getDate()} ${d.toLocaleString("en-GB", { month: "short" })}`;
+  return `${T.reached} ${d.getDate()} ${d.toLocaleString(localeFor("en-GB"), { month: "short" })}`;
 }
 
 // The game modes' badges (backend/api/API.md "Mode badges"), by group, as the board's
@@ -139,8 +142,8 @@ export function badgesModel(list, mine) {
       id: d.id,
       kind: d.kind ?? "play",
       family: d.family,
-      name: d.name,
-      words: d.words,
+      name: phrase(d.name),
+      words: phrase(d.words),
       levels: d.levels,
       steps,
       count,
@@ -160,7 +163,7 @@ export function badgesModel(list, mine) {
     families: order
       .map((f) => ({
         id: f,
-        name: String(names[f] ?? f).toUpperCase(),
+        name: phrase(String(names[f] ?? f)).toUpperCase(),
         title: String(names[f] ?? f),
         badges: badges.filter((b) => b.family === f),
       }))
@@ -310,7 +313,7 @@ function listRow(b, open, theirs = false) {
 export function gotItOn(at) {
   if (!Number.isFinite(at) || at <= 0) return T.gotIt;
   const d = new Date(at > 1e11 ? at : at * 1000);
-  return `${T.gotIt} ${d.getDate()} ${d.toLocaleString("en-GB", { month: "short" })}`;
+  return `${T.gotIt} ${d.getDate()} ${d.toLocaleString(localeFor("en-GB"), { month: "short" })}`;
 }
 
 // One badge, tapped (here and in the Badges tab's card, src/ui/look/badges.jsx)
@@ -342,7 +345,7 @@ function detail(b, theirs = false) {
         const way = b.best
           ? T.fewer(at, b.unit)
           : !theirs && !one && Number.isFinite(at)
-            ? `${Math.max(from, Math.min(b.count, at))} of ${at}`
+            ? sentence`${Math.max(from, Math.min(b.count, at))} of ${at}`
             : T.notYet;
         return h(
           `li.badge-level${got ? ".got" : ""}`,

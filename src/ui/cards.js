@@ -5,9 +5,10 @@
 // cannot be reached), and the raise and punishment panels. On a shared pitch
 // `cards.who(need)` (set by src/net/pitch.js) says who acts: the engine's cues
 // then name them.
+import { phrase, sentence } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { faceImg } from "./art.js";
-import { endCard } from "./end-card.js";
+import { endCard, resultWords } from "./end-card.js";
 import { bot, shownSide } from "./bot-words.js";
 import { MAX_MINUTES } from "../game/clock.js";
 import { h, button, clear } from "./dom.js";
@@ -213,7 +214,7 @@ export class Cards {
     {
       rematch,
       // PLAY AGAIN against a bot (the Words board; REMATCH before), NEXT GAME on a pitch
-      again = "PLAY AGAIN",
+      again = phrase("PLAY AGAIN"),
       lobby = null,
       series = null,
       home,
@@ -221,7 +222,7 @@ export class Cards {
       stop = null,
       sheet = null,
       replay = null,
-      replayLabel = "REPLAY",
+      replayLabel = phrase("REPLAY"),
       first = false,
       back = null,
       teams = null,
@@ -237,7 +238,10 @@ export class Cards {
     // the match's "Computer" as its level's bot, "Club Bot" (src/ui/bot-words.js), and
     // a Backyard side of several by its players, "Marta & Club Bot" (sideNamesOf)
     const named = (n) => sides?.[n] ?? shownSide(n, botLevel);
-    const wins = sides?.[w.winnerName] ? "win" : "wins";
+    const who = named(w.winnerName || "");
+    const headline = sides?.[w.winnerName]
+      ? sentence`${who} win`
+      : sentence`${who} wins`;
     const lead =
       replay && first
         ? "replay"
@@ -251,7 +255,7 @@ export class Cards {
         "data-default": lead === "replay",
         "data-test": "watch-replay",
       });
-    const stats = [`${w.turns} ${w.turns === 1 ? "turn" : "turns"}`];
+    const stats = [`${w.turns} ${phrase(w.turns === 1 ? "turn" : "turns")}`];
     // the length only when it is known: since engine 0.18.0 `minutes` is nil when no
     // action carried the clock (every action made here is stamped: Game.stamp), and
     // never one that cannot be true (a stamp from a clock gone wrong). A match from
@@ -259,14 +263,16 @@ export class Cards {
     if (w.minutes >= 1 && w.minutes <= MAX_MINUTES)
       stats.push(`${w.minutes} min`);
     if (w.thrown)
-      stats.push(`baton hits ${Math.round((100 * w.hits) / w.thrown)}%`);
+      stats.push(
+        sentence`baton hits ${Math.round((100 * w.hits) / w.thrown)}%`,
+      );
     const noteEl = note
       ? h("p.waiting", { "data-test": "winner-note" }, note)
       : null;
     const stopBtn = stop
       ? button(
           // STOP THE BOTS: the bots playing on home (the Words board; STOP before)
-          "STOP THE BOTS",
+          phrase("STOP THE BOTS"),
           () => {
             stop();
             noteEl?.remove();
@@ -280,7 +286,7 @@ export class Cards {
     const shareBtn =
       shareMatch || shareOpts
         ? button(
-            "SHARE",
+            phrase("SHARE"),
             () =>
               shareMatch
                 ? shareMatch.open()
@@ -292,21 +298,25 @@ export class Cards {
     const pair = [lead === "replay" ? null : replay ? replayBtn() : null];
     if (sheet)
       pair.push(
-        button("SCORE SHEET", sheet, "", { "data-test": "winner-sheet" }),
+        button(phrase("SCORE SHEET"), sheet, "", {
+          "data-test": "winner-sheet",
+        }),
       );
     if (stopBtn) pair.push(stopBtn);
     if (lobby)
-      pair.push(button("LOBBY", lobby, "", { "data-test": "winner-lobby" }));
+      pair.push(
+        button(phrase("LOBBY"), lobby, "", { "data-test": "winner-lobby" }),
+      );
     if (back)
       pair.push(
-        button("BACK TO THE PITCH", back, "", {
+        button(phrase("BACK TO THE PITCH"), back, "", {
           "data-test": "replay-back-to-pitch",
         }),
       );
     const el = h(
       "div.card.winner",
       { "data-test": "winner" },
-      h("p.kicker", need.short || "GAME"),
+      h("p.kicker", phrase(need.short || "GAME")),
       // the winners' pictures over their name (a pitch, 3.0: src/ui/art.js faceImg)
       faces?.length
         ? h(
@@ -315,16 +325,19 @@ export class Cards {
             faces.map((f) => faceImg(f, 40)),
           )
         : null,
-      h("h2.display", `${named(w.winnerName || "")} ${wins}`),
+      h("h2.display", headline),
       series ? h("p.series", { "data-test": "winner-series" }, series) : null,
       teams ? h("p.teams-line", { "data-test": "winner-teams" }, teams) : null,
-      h("p", need.how || ""),
+      h("p", resultWords(need.how || "")),
       h("p.stats", stats.join("  ·  ")),
       w.players
         ? h(
             "ul.players",
             w.players.map((p) =>
-              h("li", `${named(p.name)}: ${p.hits} of ${p.thrown} batons`),
+              h(
+                "li",
+                sentence`${named(p.name)}: ${p.hits} of ${p.thrown} batons`,
+              ),
             ),
           )
         : null,
@@ -343,7 +356,7 @@ export class Cards {
       home
         ? h(
             "div.card-foot",
-            button("HOME", home, "quiet", {
+            button(phrase("HOME"), home, "quiet", {
               "data-default": !lead,
               "data-test": "winner-home",
             }),
@@ -483,7 +496,7 @@ export class Cards {
             label,
             fn,
             // leaving is quiet unless the card makes it the one thing to do
-            kind || (label === "HOME" ? "quiet" : ""),
+            kind || (label === phrase("HOME") ? "quiet" : ""),
             i === 0 ? { "data-default": true } : {},
           ),
         ),
@@ -518,7 +531,8 @@ export class Cards {
     if (phase === "punish" && this.panelEl) {
       const why = this.panelEl.querySelector(".why");
       const ck = game.punishCheck;
-      const t = ck && ck.ok === false ? ck.label || ck.why || "NOT THERE" : "";
+      const t =
+        ck && ck.ok === false ? ck.label || ck.why || phrase("NOT THERE") : "";
       if (why.textContent !== t) why.textContent = t;
       why.hidden = !t;
       this.panelEl.querySelector("[data-test=place]").disabled = !!t;
@@ -571,7 +585,7 @@ export function soloCard(scene) {
   } catch {
     return {
       scene,
-      rows: [["scene", "Scene", [[scene, scene]]]],
+      rows: [["scene", phrase("Scene"), [[scene, scene]]]],
       defaults: { surface: "grass", set: "classic" },
     };
   }
@@ -660,9 +674,9 @@ export function openShareCard(root, { link = null, embed = null }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
-      status.textContent = "Copied the link.";
+      status.textContent = phrase("Copied the link.");
     } catch {
-      status.textContent = "Could not copy. The link is shown to copy.";
+      status.textContent = phrase("Could not copy. The link is shown to copy.");
     }
   };
   const close = () => {
@@ -679,26 +693,28 @@ export function openShareCard(root, { link = null, embed = null }) {
     {
       "data-test": "share-choices",
       role: "dialog",
-      "aria-label": "Share this match",
+      "aria-label": phrase("Share this match"),
     },
-    h("h2.display", "Share this match"),
+    h("h2.display", phrase("Share this match")),
     link
       ? h(
           "div.share-link",
           h("span.link-text", { "data-test": "share-link" }, link),
-          button("COPY LINK", copy, "", { "data-test": "share-copy" }),
+          button(phrase("COPY LINK"), copy, "", { "data-test": "share-copy" }),
         )
       : null,
     status,
     embed
       ? h(
           "div.card-pair",
-          button("EMBED", run(embed), "", { "data-test": "winner-embed" }),
+          button(phrase("EMBED"), run(embed), "", {
+            "data-test": "winner-embed",
+          }),
         )
       : null,
     h(
       "div.card-foot",
-      button("BACK", close, "quiet", {
+      button(phrase("BACK"), close, "quiet", {
         "data-default": true,
         "data-test": "share-choices-back",
       }),
@@ -743,16 +759,16 @@ function cueCard(name, mine, line, kind, kid = null, cpu = null) {
 function pass(c) {
   const what =
     c.kind === "kubbs"
-      ? "the kubbs in"
+      ? phrase("the kubbs in")
       : c.from === c.to
-        ? `baton ${c.from}`
-        : `batons ${c.from} to ${c.to}`;
+        ? sentence`baton ${c.from}`
+        : sentence`batons ${c.from} to ${c.to}`;
   return h(
     "div.cue-card.pass",
     { "data-test": "pass" },
     h("p.kicker", c.team),
-    h("h2.display", `Over to ${c.name}`),
-    h("p", `${c.name} throws ${what}`),
+    h("h2.display", sentence`Over to ${c.name}`),
+    h("p", sentence`${c.name} throws ${what}`),
   );
 }
 
@@ -763,7 +779,10 @@ function pass(c) {
 // MENU. While the raising is automatic the panel only says so, with BY HAND to
 // take it back (src/game/auto-raise.js).
 function raisePanel(n, game) {
-  const kicker = h("p.kicker", `${n.team || ""}  RAISE ${n.n} OF ${n.of}`);
+  const kicker = h(
+    "p.kicker",
+    sentence`${n.team || ""}  RAISE ${n.n} OF ${n.of}`,
+  );
   const ar = game.autoRaise;
   if (ar && (ar.game || ar.turn))
     return h(
@@ -774,19 +793,24 @@ function raisePanel(n, game) {
         "p.panel-text",
         { "data-test": "raise-note" },
         ar.game
-          ? "Raising automatically for the rest of the game."
-          : "Raising the rest automatically.",
+          ? phrase("Raising automatically for the rest of the game.")
+          : phrase("Raising the rest automatically."),
       ),
       slots(
         [
-          button("BY HAND", () => game.setRaise("hand"), "small", {
+          button(phrase("BY HAND"), () => game.setRaise("hand"), "small", {
             "data-test": "raise-hand",
           }),
           ar.game
             ? null
-            : button("REST OF GAME", () => game.setRaise("auto"), "small", {
-                "data-test": "raise-auto-game",
-              }),
+            : button(
+                phrase("REST OF GAME"),
+                () => game.setRaise("auto"),
+                "small",
+                {
+                  "data-test": "raise-auto-game",
+                },
+              ),
         ],
         [],
       ),
@@ -796,7 +820,9 @@ function raisePanel(n, game) {
   // until one has the keyboard's focus.
   const ends = (n.ends || []).map((e, i) =>
     button(
-      e.ok === false ? `END ${i + 1}: ${e.why || "NO ROOM"}` : `END ${i + 1}`,
+      e.ok === false
+        ? sentence`END ${i + 1}: ${e.why || phrase("NO ROOM")}`
+        : sentence`END ${i + 1}`,
       () => game.raise(i),
       e.ok === false ? "small raise-end" : "small go raise-end",
       { disabled: e.ok === false, "data-test": `end-${i + 1}` },
@@ -807,7 +833,7 @@ function raisePanel(n, game) {
     const index = n.lying.findIndex((e) => e.id === n.kubb);
     ends.push(
       button(
-        "NEXT KUBB",
+        phrase("NEXT KUBB"),
         () => {
           game.pickRaiseKubb(n.lying[(index + 1) % n.lying.length].id);
         },
@@ -824,7 +850,7 @@ function raisePanel(n, game) {
           "div.raise-heading",
           kicker,
           button(
-            "THROWER’S VIEW",
+            phrase("THROWER’S VIEW"),
             (event) => {
               game.turnRaiseView();
               event.currentTarget.setAttribute(
@@ -847,23 +873,29 @@ function raisePanel(n, game) {
       // engine 1.4: more than one lying, raised in any order
       (n.lying?.length ?? 0) > 1
         ? game.coarse
-          ? "Pick any kubb. Touch it or drag it to the end to stand it on."
-          : "Click any kubb to stand it up, nearer the end it should stand on."
+          ? phrase(
+              "Pick any kubb. Touch it or drag it to the end to stand it on.",
+            )
+          : phrase(
+              "Click any kubb to stand it up, nearer the end it should stand on.",
+            )
         : game.coarse
-          ? "Touch the kubb or drag it to the end to stand it on."
-          : "Click the kubb to stand it up, nearer the end it should stand on.",
+          ? phrase("Touch the kubb or drag it to the end to stand it on.")
+          : phrase(
+              "Click the kubb to stand it up, nearer the end it should stand on.",
+            ),
     ),
     slots(
       [
-        button("AUTO", () => game.raiseAuto(), "small", {
+        button(phrase("AUTO"), () => game.raiseAuto(), "small", {
           "data-test": "raise-auto",
         }),
         n.n < n.of
-          ? button("AUTO ALL", () => game.raiseRest(), "small", {
+          ? button(phrase("AUTO ALL"), () => game.raiseRest(), "small", {
               "data-test": "raise-auto-all",
             })
           : null,
-        button("REST OF GAME", () => game.setRaise("auto"), "small", {
+        button(phrase("REST OF GAME"), () => game.setRaise("auto"), "small", {
           "data-test": "raise-auto-game",
         }),
       ],
@@ -876,13 +908,16 @@ function punishPanel(n, game) {
   return h(
     "div.panel",
     { "data-test": "punish" },
-    h("p.kicker", `${n.team || ""}  PUNISHMENT KUBB ${n.n} OF ${n.of}`),
-    h("p.panel-text", "Drag or tap a spot in your half, clear of the circles."),
+    h("p.kicker", sentence`${n.team || ""}  PUNISHMENT KUBB ${n.n} OF ${n.of}`),
+    h(
+      "p.panel-text",
+      phrase("Drag or tap a spot in your half, clear of the circles."),
+    ),
     h("p.why", { hidden: true }),
     slots(
       [],
       [
-        button("PLACE IT", () => game.punish(), "small go", {
+        button(phrase("PLACE IT"), () => game.punish(), "small go", {
           "data-test": "place",
         }),
       ],

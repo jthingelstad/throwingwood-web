@@ -1,4 +1,5 @@
 // /steam/ is the phone side only. The desktop secret never enters this page.
+import { phrase } from "../game/translate.js";
 import { useState } from "preact/hooks";
 import { mount } from "./preact/bridge.js";
 import { openSignIn } from "./account.js";
@@ -79,13 +80,17 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
       </button>
     );
   }
-  const cancel = button("Cancel", home, "quiet");
-  const switchPlayer = button("Switch player", () => act("switch"), "quiet");
-  const homeOnly = button("Home", home);
+  const cancel = button(phrase("Cancel"), home, "quiet");
+  const switchPlayer = button(
+    phrase("Switch player"),
+    () => act("switch"),
+    "quiet",
+  );
+  const homeOnly = button(phrase("Home"), home);
   const foot = (...actions) => <div class="card-foot">{actions}</div>;
   const player = account && (
     <p class="steam-player">
-      <strong>{account.card?.name || "Throwing Wood player"}</strong>{" "}
+      <strong>{account.card?.name || phrase("Throwing Wood player")}</strong>{" "}
       {account.tag}
     </p>
   );
@@ -94,7 +99,7 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
       case "off":
         return (
           <>
-            <p>This sign-in option isn’t available.</p>
+            <p>{phrase("This sign-in option isn’t available.")}</p>
             {foot(homeOnly)}
           </>
         );
@@ -108,7 +113,9 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
               );
               if (!value)
                 return say(
-                  "Use the Steam code with two groups of four letters or numbers.",
+                  phrase(
+                    "Use the Steam code with two groups of four letters or numbers.",
+                  ),
                 );
               setCode(value);
               show("check");
@@ -116,10 +123,10 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
             }}
           >
             <label>
-              Enter the code shown in the game on Steam.
+              {phrase("Enter the code shown in the game on Steam.")}
               <input
                 class="account-field"
-                aria-label="Steam code"
+                aria-label={phrase("Steam code")}
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
@@ -130,7 +137,7 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
             {foot(
               cancel,
               <button type="submit" class="btn go">
-                Next
+                {phrase("Next")}
               </button>,
             )}
           </form>
@@ -139,20 +146,25 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
         return (
           <>
             <p>
-              Only continue if you started this request in the Steam game in
-              front of you.
+              {phrase(
+                "Only continue if you started this request in the Steam game in front of you.",
+              )}
             </p>
             {foot(
               cancel,
-              button("Continue", () => act("check")),
+              button(phrase("Continue"), () => act("check")),
             )}
           </>
         );
       case "signin":
         return (
           <>
-            <p>Sign in to the Throwing Wood player you want to use on Steam.</p>
-            {foot(cancel, button("Sign in", signIn))}
+            <p>
+              {phrase(
+                "Sign in to the Throwing Wood player you want to use on Steam.",
+              )}
+            </p>
+            {foot(cancel, button(phrase("Sign in"), signIn))}
           </>
         );
       case "linked":
@@ -160,8 +172,9 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
           <>
             {player}
             <p>
-              This player already has a Steam account. Check Sign-in methods in
-              Settings.
+              {phrase(
+                "This player already has a Steam account. Check Sign-in methods in Settings.",
+              )}
             </p>
             {foot(switchPlayer, homeOnly)}
           </>
@@ -171,12 +184,13 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
           <>
             {player}
             <p>
-              Sign in again with Apple or an email code, then check the player
-              before approving.
+              {phrase(
+                "Sign in again with Apple or an email code, then check the player before approving.",
+              )}
             </p>
             {foot(
               cancel,
-              button("Sign in again", () => act("switch")),
+              button(phrase("Sign in again"), () => act("switch")),
             )}
           </>
         );
@@ -185,16 +199,19 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
           <>
             {player}
             <p>
-              Check that the code matches the Steam game in front of you. Only
-              approve a request you started.
+              {phrase(
+                "Check that the code matches the Steam game in front of you. Only approve a request you started.",
+              )}
             </p>
             <p>
-              Once linked, that Steam user can sign in as this player again.
+              {phrase(
+                "Once linked, that Steam user can sign in as this player again.",
+              )}
             </p>
             {switchPlayer}
             {foot(
               cancel,
-              button("Approve", () => act("approve")),
+              button(phrase("Approve"), () => act("approve")),
             )}
           </>
         );
@@ -205,15 +222,18 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
             {player}
             <p>
               {step === "approved"
-                ? "Approved on this device."
-                : "We couldn’t verify approval. Check the game."}
+                ? phrase("Approved on this device.")
+                : phrase("We couldn’t verify approval. Check the game.")}
             </p>
             <p>
-              Check the player and Steam user on your game screen. Choose{" "}
-              <strong>Link Steam</strong> there to finish.
+              {phrase(
+                "Check the player and Steam user on your game screen. Choose",
+              )}{" "}
+              <strong>{phrase("Link Steam")}</strong>{" "}
+              {phrase("there to finish.")}
             </p>
             {foot(
-              button("Cancel request", () => act("cancel"), "quiet"),
+              button(phrase("Cancel request"), () => act("cancel"), "quiet"),
               homeOnly,
             )}
           </>
@@ -221,7 +241,7 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
       case "cancelled":
         return (
           <>
-            <p>Request cancelled. No link was made.</p>
+            <p>{phrase("Request cancelled. No link was made.")}</p>
             {foot(homeOnly)}
           </>
         );
@@ -229,8 +249,9 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
         return (
           <>
             <p>
-              This request is no longer available. Check Steam or start again.
-              To remove a completed link, use Sign-in methods in Settings.
+              {phrase(
+                "This request is no longer available. Check Steam or start again. To remove a completed link, use Sign-in methods in Settings.",
+              )}
             </p>
             {foot(homeOnly)}
           </>
@@ -240,13 +261,15 @@ function SteamPair({ api, root, turnstile, home, code: initial }) {
   return (
     <div class="scrim">
       <main class="card account-card steam-pair" data-test="steam-page">
-        <h1 class="display">{step === "off" ? "Sign in" : "Link Steam"}</h1>
+        <h1 class="display">
+          {step === "off" ? phrase("Sign in") : phrase("Link Steam")}
+        </h1>
         {code && !["off", "expired", "cancelled"].includes(step) && (
           <p class="steam-code display">{code}</p>
         )}
         {body()}
         <p class="account-status" role="status">
-          {busy ? "Checking…" : status}
+          {busy ? phrase("Checking…") : status}
         </p>
       </main>
     </div>

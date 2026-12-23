@@ -5,6 +5,7 @@
 // player from the pitch. LATER hides it for this page. `changed`: the deploy changed
 // the versions of the game the site plays (an engine dropped or added), so this tab
 // may no longer share a pitch with friends who have the new one: it says so.
+import { phrase } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { UPDATE_WORDS } from "../net/update-words.js";
 import { reload } from "../game/leave-guard.js";
@@ -28,15 +29,15 @@ export function showUpdate(
         can
           ? changed
             ? UPDATE_WORDS.reload
-            : "A new version is out"
-          : "A new version is out: reload after this match",
+            : phrase("A new version is out")
+          : phrase("A new version is out: reload after this match"),
       ),
       can
-        ? button("RELOAD", reload, "small go", {
+        ? button(phrase("RELOAD"), reload, "small go", {
             "data-test": "update-reload",
           })
         : "",
-      button("LATER", () => close(), "small"),
+      button(phrase("LATER"), () => close(), "small"),
     );
   };
   const timer = setInterval(render, every);

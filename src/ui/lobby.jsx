@@ -1,3 +1,4 @@
+import { phrase, sentence } from "../game/translate.js";
 import { localize } from "../game/messages.js";
 // The lobby's screen (web 3.1.4; the redesign's "A pitch with friends" boards LWait,
 // LSeatOpen, LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; docs/MULTIPLAYER.md
@@ -918,7 +919,9 @@ function ComputerRow({ r, v, host, act }) {
         onPick={(x) => act.option("computer", x === "on" ? "kid" : "club")}
       />
     ) : (
-      <span class="opt-value">{value === "kid" ? "On" : "Off"}</span>
+      <span class="opt-value">
+        {value === "kid" ? phrase("On") : phrase("Off")}
+      </span>
     );
   return (
     <div
@@ -951,7 +954,7 @@ function TeamName({ side, v, host, act }) {
             names: act.names,
             kind: "team",
             text: name,
-            label: `${v.word[side]}'s name`,
+            label: sentence`${v.word[side]}'s name`,
             key: `team-${side}-name`,
             onChange: (t) => act.teamName(side, t),
           })

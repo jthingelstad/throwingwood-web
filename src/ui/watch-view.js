@@ -11,11 +11,15 @@
 // CamBar is the free camera's own small bar, low on the left: a one-line hint until
 // the first move, and RESET VIEW once the view has been moved. The camera itself is
 // the Game's (src/game/free-camera.js); it is on whenever a watcher sees the wide view.
+import { phrase, wordTable } from "../game/translate.js";
 import { keyIs } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { prefs } from "../game/prefs.js";
 
-export const VIEWS = { wide: "WIDE VIEW", thrower: "THROWER'S VIEW" };
+export const VIEWS = wordTable({
+  wide: "WIDE VIEW",
+  thrower: "THROWER'S VIEW",
+});
 
 export const camTune = {
   hintMs: 8000, // the hint goes after this long, or at the first move
@@ -34,16 +38,21 @@ export class CamBar {
     this.ui = ui;
     this.hinted = false;
     this.timer = null;
-    this.resetBtn = button("RESET VIEW", () => game.freeCam.reset(), "small", {
-      "data-test": "cam-reset",
-      title: "Back to the first view (0)",
-    });
+    this.resetBtn = button(
+      phrase("RESET VIEW"),
+      () => game.freeCam.reset(),
+      "small",
+      {
+        "data-test": "cam-reset",
+        title: phrase("Back to the first view (0)"),
+      },
+    );
     this.hint = h(
       "span.cam-hint",
       { "data-test": "cam-hint" },
       game.coarse
-        ? "Drag to look around. Pinch to zoom."
-        : "Drag to look around. Scroll to zoom.",
+        ? phrase("Drag to look around. Pinch to zoom.")
+        : phrase("Drag to look around. Scroll to zoom."),
     );
     this.el = h(
       "div.cam-bar",
@@ -91,7 +100,7 @@ export class WatchView {
     this.live = false;
     this.btn = button(VIEWS.thrower, () => this.toggle(), "small", {
       "data-test": "view",
-      title: "Switch the view (V)",
+      title: phrase("Switch the view (V)"),
     });
     this.tray = h("div.tray.view-tray", this.btn);
     this.cam = new CamBar({ game, ui });

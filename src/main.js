@@ -22,6 +22,7 @@
 //                      are on: src/ui/tag-page.js); a game's WATCH plays its replay here
 // first, so an error while the other modules load is reported too (src/net/errors.js)
 import "./net/errors-boot.js";
+import { localeFor, phrase, sentence } from "./game/translate.js";
 import { openingPark } from "./render/opening.js";
 import { bot, botLevelOf, botName } from "./ui/bot-words.js";
 import { readConfig, pitchCode, homeOf } from "./site/config.js";
@@ -327,21 +328,28 @@ function fail(err) {
   const box = h(
     "div.card.error",
     { role: "alert", "data-test": "error" },
-    h("h2.display", begun ? "The game stopped" : "The pitch did not load"),
+    h(
+      "h2.display",
+      begun ? phrase("The game stopped") : phrase("The pitch did not load"),
+    ),
     h(
       "p",
       begun
-        ? "Something went wrong in this browser. Reload the page to go on."
-        : "Something went wrong starting the game in this browser. Reload the page to try again.",
+        ? phrase(
+            "Something went wrong in this browser. Reload the page to go on.",
+          )
+        : phrase(
+            "Something went wrong starting the game in this browser. Reload the page to try again.",
+          ),
     ),
     h("p.detail", String(err && err.message ? err.message : err)),
     h(
       "div.row",
-      button("RELOAD", reload, "go"),
+      button(phrase("RELOAD"), reload, "go"),
       // (nowhere else to go from the home itself)
       config.mode === "home"
         ? null
-        : button("HOME", home, "quiet", { "data-test": "error-home" }),
+        : button(phrase("HOME"), home, "quiet", { "data-test": "error-home" }),
     ),
   );
   ui.append(h("div.scrim", box));
@@ -355,7 +363,7 @@ function offlinePitch() {
   const box = h(
     "div.card",
     { role: "alert", "data-test": "offline" },
-    h("h2.display", "You are offline"),
+    h("h2.display", phrase("You are offline")),
     h(
       "p",
       bot(
@@ -369,8 +377,8 @@ function offlinePitch() {
         { href: `${location.pathname}?solo=1` },
         bot("PLAY THE COMPUTER"),
       ),
-      h("a.btn", { href: "/practice/" }, "PRACTICE"),
-      button("TRY AGAIN", reload, "quiet", {
+      h("a.btn", { href: "/practice/" }, phrase("PRACTICE")),
+      button(phrase("TRY AGAIN"), reload, "quiet", {
         "data-test": "offline-retry",
       }),
     ),
@@ -992,12 +1000,12 @@ async function bootHome() {
   const optionsOfMode = (id) => config.modeEngine?.options?.[id] ?? [];
   const botsName = ({ level, rivals }) =>
     rivals > 1
-      ? `You vs ${rivals} ${botName(level)}s`
-      : `You vs ${botName(level)}`;
+      ? sentence`You vs ${rivals} ${botName(level)}s`
+      : sentence`You vs ${botName(level)}`;
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {
     const at = (t) =>
-      new Date(t).toLocaleDateString("en-US", {
+      new Date(t).toLocaleDateString(localeFor("en-US"), {
         month: "short",
         day: "numeric",
       });
@@ -1071,8 +1079,12 @@ async function bootHome() {
           ...mods.filter(Boolean).map((mod) => ({
             id: mod.id,
             name: mod.name,
-            line: mod.line,
-            about: mod.about,
+            get line() {
+              return mod.line;
+            },
+            get about() {
+              return mod.about;
+            },
             art: mod.art,
             home: mod.home,
             how: !!mod.how,
@@ -1196,6 +1208,12 @@ async function bootHome() {
     level: solo?.computer ?? "beginner",
   });
   shell.set({ solo: backyard() });
+  let homeLanguage = language.code;
+  language.subscribe(() => {
+    if (homeLanguage === language.code) return;
+    homeLanguage = language.code;
+    shell.set({ solo: backyard() });
+  });
   // who is signed in (src/ui/home-account.js), while accounts are on; signed out,
   // Yours, Following and Played on ask to sign in
   socialReady().then(() => {
@@ -1839,9 +1857,12 @@ function handTrial(game) {
     { "data-test": "hand-speed" },
   );
   const say = () => {
-    size.textContent = `TARGETS ${game.handTargets}X`;
+    size.textContent = sentence`TARGETS ${game.handTargets}X`;
     speed.textContent = THROW_WORD[game.throwLevel].toUpperCase();
-    speed.setAttribute("aria-label", `Throw: ${THROW_WORD[game.throwLevel]}`);
+    speed.setAttribute(
+      "aria-label",
+      sentence`Throw: ${THROW_WORD[game.throwLevel]}`,
+    );
   };
   game.throwWatch.add(say);
   say();
@@ -1874,11 +1895,11 @@ function startPractice(game, cards, asked) {
       );
     mark();
   };
-  const batons = button("BATONS", () => pick(false), "small", {
+  const batons = button(phrase("BATONS"), () => pick(false), "small", {
     "aria-pressed": "true",
     "data-test": "batons",
   });
-  const kubbs = button("KUBBS", () => pick(true), "small", {
+  const kubbs = button(phrase("KUBBS"), () => pick(true), "small", {
     "aria-pressed": "false",
     "data-test": "drill",
   });
@@ -1890,9 +1911,14 @@ function startPractice(game, cards, asked) {
   const tray = h(
     "div.tray",
     { "data-test": "tray" },
-    h("div.tray-pair", { role: "group", "aria-label": "Throw" }, batons, kubbs),
+    h(
+      "div.tray-pair",
+      { role: "group", "aria-label": phrase("Throw") },
+      batons,
+      kubbs,
+    ),
     button(
-      "RESET",
+      phrase("RESET"),
       () => {
         game.practiceDo(() => game.engine.reset(), { type: "reset" }, mark);
         mark();
@@ -2250,7 +2276,7 @@ function startSolo(
       message: { ...message(), forAccount: profileId() },
       credentials: "same-origin",
     });
-    return ok ? "Kept. This game is yours." : null;
+    return ok ? phrase("Kept. This game is yours.") : null;
   };
   // The badge moment of a match on this device: the person's card, with what they
   // have from the api (a guest's faded, "Sign in to keep these": signing in sends the
@@ -2291,7 +2317,7 @@ function startSolo(
           message: { ...message(), forAccount: profileId() },
           credentials: "same-origin",
         });
-        return ok ? "Kept. These are yours." : null;
+        return ok ? phrase("Kept. These are yours.") : null;
       },
     });
   };
@@ -2467,9 +2493,9 @@ function startWatch(game, cards, { sheet, record, menu, asked }) {
     record();
     cards.winner(need, {
       rematch: play,
-      again: "NEXT MATCH",
+      again: phrase("NEXT MATCH"),
       sheet,
-      note: `The next match starts in ${Math.round(watchTune.nextMs / 1000)} seconds.`,
+      note: sentence`The next match starts in ${Math.round(watchTune.nextMs / 1000)} seconds.`,
       stop: () => {
         clearTimeout(timer);
         timer = null;
@@ -2504,17 +2530,27 @@ function apiUrl() {
   return config.apiUrl;
 }
 
-if (config.mode !== "embed") {
-  const preferred = () =>
-    navigator.languages?.length ? navigator.languages : [navigator.language];
+// A public embed follows only the browser. It never starts an account or reads
+// the host's guest preferences to choose its language.
+const preferred = () =>
+  navigator.languages?.length ? navigator.languages : [navigator.language];
+if (config.mode === "embed") language.deviceChanged(preferred());
+else {
   language.start({
     cache: reads(),
     store: prefs,
     languages: preferred(),
     save: (body) => accountApi({ base: apiUrl() }).setLanguage(body),
   });
-  window.addEventListener("languagechange", () =>
-    language.deviceChanged(preferred()),
-  );
 }
+const documentLanguage = () => {
+  document.documentElement.lang = language.code;
+  const caption = loading.querySelector(".loading-text");
+  if (caption) caption.textContent = phrase("Setting out the pitch...");
+};
+documentLanguage();
+language.subscribe(documentLanguage);
+window.addEventListener("languagechange", () =>
+  language.deviceChanged(preferred()),
+);
 boot().catch(fail);

@@ -5,6 +5,7 @@
 // A race time, ms, as a stopwatch reads it: 42.3, 1:07.9. Cut, never rounded up (a
 // clock that shows 42.3 has not reached 42.4). `digits` after the point: 1 for the
 // running clock, 2 for a finished time (FINISH), 3 to part two that read the same.
+import { sentence, wordTable } from "../../game/translate.js";
 export function clock(ms, { tenths = true, digits = tenths ? 1 : 0 } = {}) {
   if (ms == null || !Number.isFinite(ms)) return "–";
   const neg = ms < 0;
@@ -59,10 +60,10 @@ export function standing(me, them) {
   const b = progressOf(them);
   if (a !== b) {
     const n = Math.abs(a - b);
-    const what = n === 1 ? "1 kubb" : `${n} kubbs`;
+    const what = n === 1 ? "1 kubb" : sentence`${n} kubbs`;
     return a > b
-      ? { lead: 1, kubbs: n, words: `${what} ahead` }
-      : { lead: -1, kubbs: n, words: `${what} behind` };
+      ? { lead: 1, kubbs: n, words: sentence`${what} ahead` }
+      : { lead: -1, kubbs: n, words: sentence`${what} behind` };
   }
   const i = a - 1;
   const ms =
@@ -71,8 +72,8 @@ export function standing(me, them) {
       : 0;
   if (Math.abs(ms) < 100) return { lead: 0, ms: 0, words: "level" };
   return ms < 0
-    ? { lead: 1, ms: -ms, words: `${gapOf(ms)} s ahead` }
-    : { lead: -1, ms, words: `${gapOf(ms)} s behind` };
+    ? { lead: 1, ms: -ms, words: sentence`${gapOf(ms)} s ahead` }
+    : { lead: -1, ms, words: sentence`${gapOf(ms)} s behind` };
 }
 
 // The other lane: in a race of two, the one that is not `side`.
@@ -103,7 +104,7 @@ export function keepBest(game, ms) {
   return before;
 }
 
-export const WORDS = {
+export const WORDS = wordTable({
   name: "Speed Kubb",
   game: "King Race",
   line: "Race to the king",
@@ -111,13 +112,13 @@ export const WORDS = {
   ready: "On your marks",
   go: "GO",
   open: "King's open",
-  openThem: (who) => `${who}'s king is open`,
+  openThem: (who) => sentence`${who}'s king is open`,
   finish: "Finish",
   photo: "Photo finish",
   dead: "Dead heat",
   deadWhy: "Level to the last thousandth",
   early: "Early king",
-  earlyThem: (who) => `${who} toppled the king early`,
+  earlyThem: (who) => sentence`${who} toppled the king early`,
   time: "Time",
   rematch: "PLAY AGAIN",
   paused: "Paused",
@@ -127,4 +128,4 @@ export const WORDS = {
   goOn: "Go on",
   home: "Home",
   games: "Games",
-};
+});

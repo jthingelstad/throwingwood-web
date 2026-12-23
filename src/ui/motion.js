@@ -11,7 +11,8 @@
 //   bump(el, cls)                         plays a CSS class's one-shot animation again
 //   setFrames(fn)                         tests: what runs a frame (null: the browser's)
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+import { localeFor } from "../game/translate.js";
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export function reducedMotion() {
   return !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

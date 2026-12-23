@@ -10,6 +10,7 @@
 //                                       (tag: the game's, "#K7QM3RXT", or null: 3.0)
 //   gameWords(line)                  -> "Game 2 · Lucky Larch won · 18 turns"
 
+import { localeFor, phrase, sentence } from "../game/translate.js";
 import { readTag } from "../net/tags.js";
 
 export const MOST_GAMES = 9999; // the api's bound on a match number
@@ -39,7 +40,7 @@ export function gameLines(answer, names = null) {
       const t = g.names?.[k];
       return typeof t === "string" && names?.teamPasses?.(t, 1)
         ? t
-        : `Team ${k}`;
+        : sentence`Team ${k}`;
     };
     out.push({
       n,
@@ -53,11 +54,13 @@ export function gameLines(answer, names = null) {
   return out.sort((a, b) => a.n - b.n);
 }
 
-const turnsWord = (t) => (t === 1 ? "1 turn" : `${t} turns`);
+const turnsWord = (t) => (t === 1 ? phrase("1 turn") : sentence`${t} turns`);
 
 export function gameWords(line) {
-  const parts = [`Game ${line.n}`];
-  parts.push(line.winner ? `${line.names[line.winner]} won` : "Over");
+  const parts = [sentence`Game ${line.n}`];
+  parts.push(
+    line.winner ? sentence`${line.names[line.winner]} won` : phrase("Over"),
+  );
   if (line.turn) parts.push(turnsWord(line.turn));
   return parts.join(" · ");
 }
@@ -107,7 +110,8 @@ export function tonight(lines, now = Date.now()) {
   return { ...last.wins };
 }
 
-export const tonightWords = (t) => `Tonight: Team A ${t.A} · Team B ${t.B}`;
+export const tonightWords = (t) =>
+  sentence`Tonight: Team A ${t.A} · Team B ${t.B}`;
 
 export function streaks(lines) {
   const marks = new Map();
@@ -132,12 +136,12 @@ export function streaks(lines) {
 // An evening's heading: "TONIGHT · TEAM A 2 · TEAM B 1", or its day's
 // ("TUESDAY 8 DEC · TEAM A 4 · TEAM B 1").
 export function eveningTitle(e, now = Date.now()) {
-  const score = `TEAM A ${e.wins.A} · TEAM B ${e.wins.B}`;
+  const score = sentence`TEAM A ${e.wins.A} · TEAM B ${e.wins.B}`;
   if (e.end !== null && now - e.end <= EVENING_GAP_MS)
-    return `TONIGHT · ${score}`;
+    return sentence`TONIGHT · ${score}`;
   if (e.end === null) return score;
   const day = new Date(e.end)
-    .toLocaleDateString("en-GB", {
+    .toLocaleDateString(localeFor("en-GB"), {
       weekday: "long",
       day: "numeric",
       month: "short",

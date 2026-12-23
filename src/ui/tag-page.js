@@ -17,6 +17,7 @@
 // loaded only to show a player's badges and avatar names, or to play a replay.
 //
 //   bootTagPage(root, { on, api, tag, engine, sceneNames, badgeList, watch, home, go })
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { avatarImg } from "./art.js";
 import { tagLine } from "./tag-line.js";
@@ -43,8 +44,8 @@ import { readTag, tagCode } from "../net/tags.js";
 import { emotesOn } from "../net/emotes.js";
 import { EMOTES_TEXT, mostUsedSection } from "./emotes.js";
 
-export const TAG_PAGE_TEXT = {
-  kicker: { player: "PLAYER", pitch: "PITCH", game: "GAME" },
+export const TAG_PAGE_TEXT = wordTable({
+  kicker: wordTable({ player: "PLAYER", pitch: "PITCH", game: "GAME" }),
   home: "HOME",
   loading: "Looking up the tag...",
   none: "Nothing has that tag.",
@@ -70,18 +71,18 @@ export const TAG_PAGE_TEXT = {
   watch: "WATCH",
   watchFailed: "This replay could not be played here.",
   expired: EXPIRED_REPLAY,
-  team: (t) => `Team ${t}`,
+  team: (t) => sentence`Team ${t}`,
   over: "Match over",
-  won: (name) => `${name} won`,
-  game: (n) => (n ? `Game ${n}` : "A game"),
-  turns: (t) => (t === 1 ? "1 turn" : `${t} turns`),
-};
+  won: (name) => sentence`${name} won`,
+  game: (n) => (n ? sentence`Game ${n}` : phrase("A game")),
+  turns: (t) => (t === 1 ? phrase("1 turn") : sentence`${t} turns`),
+});
 const T = TAG_PAGE_TEXT;
 
 // "12 Dec 2026", or null
 const dayOf = (t) =>
   Number.isFinite(t) && t > 0
-    ? new Date(t).toLocaleDateString("en-GB", {
+    ? new Date(t).toLocaleDateString(localeFor("en-GB"), {
         day: "numeric",
         month: "short",
         year: "numeric",

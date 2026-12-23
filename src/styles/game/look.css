@@ -2214,6 +2214,23 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   text-transform: uppercase;
   box-shadow: 3px 3px 0 var(--ink);
 }
+/* Longer captions retain the full touch area on compact screens. */
+html:lang(de) .lk-tab-pitches.lk-on .lk-tab-word {
+  font-size: 14px;
+}
+@media (max-width: 445px) {
+  html:is(:lang(sv), :lang(de)) .lk-page-head .lk-pop {
+    /* PopTitle supplies its default display size inline. */
+    font-size: min(44px, 11.5vw) !important;
+  }
+  html:lang(de) .lk-host .pick-title {
+    font-size: min(44px, 8.8vw);
+  }
+  html:lang(de) .lk-host .pick-new {
+    padding-inline: 7px;
+    font-size: min(19px, 4.7vw);
+  }
+}
 .lk-host .pick-filters {
   align-items: stretch;
   gap: 8px;

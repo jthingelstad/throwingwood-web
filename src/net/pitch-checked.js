@@ -2,6 +2,7 @@
 // browser trusts, a match rebuilt from its log, waiting for a log, out of step, the blind
 // throw to go kept across a reload, a kick, and adopting a match or a snapshot. Methods of
 // Pitch (src/net/pitch.js mixes them in), so `this` is the pitch.
+import { phrase, sentence } from "../game/translate.js";
 import { outOfStepCard, kickCard } from "../ui/out-of-step.js";
 import { backToLobby } from "./lobby.js";
 import { senderMay } from "./seats.js";
@@ -417,7 +418,7 @@ export class PitchChecked {
     const { n } = this.local;
     this.note("togo-stuck", n);
     await this.write((d) => backToLobby(d, n));
-    if (this.mode === "lobby") this.lobby.say(TOGO_STUCK);
+    if (this.mode === "lobby") this.lobby.say(phrase(TOGO_STUCK));
   }
 
   // The host's TAKE OFF (the lobby's member row): asked first, then the pitch's `kick`.
@@ -511,10 +512,10 @@ export class PitchChecked {
     if (this.mode === "match") this.mode = "gone";
     this.lobby?.hide();
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
-      title: "Cannot show this match",
-      text: NAMES_REPLAY,
-      actions: [["HOME", this.home, "go"]],
+      kicker: sentence`PITCH ${this.code}`,
+      title: phrase("Cannot show this match"),
+      text: phrase(NAMES_REPLAY),
+      actions: [[phrase("HOME"), this.home, "go"]],
       test: "names-refused",
     });
   }

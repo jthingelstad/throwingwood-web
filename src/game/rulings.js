@@ -17,6 +17,7 @@
 // OUT TWICE: PUNISHMENT (or the Kid match's OUT TWICE: PLACED), 2 PUNISHMENT KUBBS, ON A
 // KUBB: LOWERED, RESCUE, and an own-half hit's. QA, 2026-11-22: a kubb thrown out
 // said nothing at all.
+import { phrase, sentence } from "./translate.js";
 export const KUBB_CODES = [
   "outForNow",
   "inForNow",
@@ -53,20 +54,24 @@ export function flagFor(result) {
 // or throw again, as the flag; how near each baton came to the king as the line under
 // it. A baton that knocks the king down loses the throw to go (the engine's core/togo).
 // `teams` is the need's { A, B } names; `won` a game mode's own words for the winner.
-export function togoWords(r, teams = {}, won = (name) => `${name} goes first`) {
-  const name = (s) => teams?.[s] || `Team ${s}`;
+export function togoWords(
+  r,
+  teams = {},
+  won = (name) => sentence`${name} goes first`,
+) {
+  const name = (s) => teams?.[s] || sentence`Team ${s}`;
   let flag;
   if (r.how === "again")
     flag =
       r.why === "tie"
-        ? "A TIE: THROW AGAIN"
+        ? phrase("A TIE: THROW AGAIN")
         : r.why === "both king"
-          ? "BOTH HIT THE KING: THROW AGAIN"
-          : "THROW AGAIN";
+          ? phrase("BOTH HIT THE KING: THROW AGAIN")
+          : phrase("THROW AGAIN");
   else flag = won(name(r.first)).toUpperCase();
   const one = (s) => {
     const x = r[s] || {};
-    if (x.toppled) return `${name(s)} hit the king`;
+    if (x.toppled) return sentence`${name(s)} hit the king`;
     if (typeof x.mm === "number")
       return `${name(s)} ${(x.mm / 1000).toFixed(2)} m`;
     return name(s);

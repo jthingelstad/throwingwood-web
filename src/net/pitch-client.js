@@ -39,6 +39,7 @@
 //   for a watcher too; `sendEmote(id)` sends one, and an "emote" event ({ from, id })
 //   brings another member's. Refusals come as "error" with `re: "emote"`.
 
+import { phrase } from "../game/translate.js";
 const BACKSLASH = String.fromCharCode(92);
 
 /** Pitch codes: 12 characters, no 0, 1, i, l or o (the server takes 8 to 24 of these). */
@@ -529,7 +530,10 @@ export class PitchClient {
     this.ws = null;
     this.joined = false;
     this.waitState = false;
-    this.failWrites("uncertain", "The connection dropped before the answer.");
+    this.failWrites(
+      "uncertain",
+      phrase("The connection dropped before the answer."),
+    );
     if (code === 4001) return this.replaced();
     if (this.status === "closed" || this.status === "replaced") return;
     this.setStatus(this.ever ? "reconnecting" : "connecting");
@@ -594,15 +598,20 @@ export class PitchClient {
     this.emit(
       "error",
       this.kicked
-        ? { code: "kicked", message: "The host took you off this pitch." }
-        : { code: "replaced", message: "Open somewhere else." },
+        ? {
+            code: "kicked",
+            message: phrase("The host took you off this pitch."),
+          }
+        : { code: "replaced", message: phrase("Open somewhere else.") },
     );
     // refused before any join (kicked, coming back): `ready` says so too
     if (!this.ever)
       this.readyReject(
         new PitchError(
           "replaced",
-          this.kicked ? "Taken off this pitch." : "Open somewhere else.",
+          this.kicked
+            ? phrase("Taken off this pitch.")
+            : phrase("Open somewhere else."),
           { kicked: this.kicked },
         ),
       );
@@ -621,7 +630,7 @@ export class PitchClient {
       "visibilitychange",
       this.onVisible,
     );
-    this.failWrites("closed", "The connection is closed.");
+    this.failWrites("closed", phrase("The connection is closed."));
     const ws = this.ws;
     this.ws = null;
     try {
@@ -909,7 +918,7 @@ export class PitchClient {
     this.ws = null;
     this.joined = false;
     this.waitState = false;
-    this.failWrites("uncertain", "Joined again before the answer.");
+    this.failWrites("uncertain", phrase("Joined again before the answer."));
     try {
       ws?.close();
     } catch {}
@@ -1408,7 +1417,7 @@ export class PitchClient {
     if (!this.joined && FINAL.has(m.code)) {
       const err = new PitchError(
         m.code,
-        m.message || "Refused.",
+        m.message || phrase("Refused."),
         m.code === "faded" && m.pitch && typeof m.pitch === "object"
           ? {
               pitch: {
@@ -1430,7 +1439,7 @@ export class PitchClient {
     if (w && (m.re === "set" || m.re === "start")) {
       this.writes.delete(m.id);
       clearTimeout(w.timer);
-      w.reject(new PitchError(m.code, m.message || "Refused."));
+      w.reject(new PitchError(m.code, m.message || phrase("Refused.")));
     }
     if (
       m.code === "rate" &&

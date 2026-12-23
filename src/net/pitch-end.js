@@ -2,6 +2,7 @@
 // keeping a guest's match and claiming it, the badge levels on the end card, and the
 // replay offered after it (docs/CLIENT.md "Badges" and "Replays"). Methods of Pitch
 // (src/net/pitch.js mixes them in), so `this` is the pitch.
+import { phrase, sentence } from "../game/translate.js";
 import { bot, botName, saysBot } from "../ui/bot-words.js";
 import { PitchResult } from "./pitch-result.js";
 import { cardOf } from "./finding.js";
@@ -189,14 +190,14 @@ export class PitchEnd {
       again: player ? { run: () => this.rematch(true) } : null,
       extra: player
         ? [
-            ["LOBBY", () => this.rematch(false), "winner-lobby"],
+            [phrase("LOBBY"), () => this.rematch(false), "winner-lobby"],
             ...(this.playOther()
-              ? [["SOMETHING ELSE", this.playOther(), "winner-other"]]
+              ? [[phrase("SOMETHING ELSE"), this.playOther(), "winner-other"]]
               : []),
           ]
         : [],
       home: this.home,
-      note: player ? null : "The players start the next game.",
+      note: player ? null : phrase("The players start the next game."),
       teams: arrived
         ? teamsLine(m.players, (s, k, name) => this.headerName(s, k, name))
         : null,
@@ -348,12 +349,12 @@ export class PitchEnd {
   replayRefused(why) {
     this.note("replay-refused", why);
     const close = this.cards.notice({
-      kicker: `PITCH ${this.code}`,
-      title: "Cannot replay this match",
+      kicker: sentence`PITCH ${this.code}`,
+      title: phrase("Cannot replay this match"),
       text: problemText(why),
       actions: [
         [
-          "OK",
+          phrase("OK"),
           () => {
             close();
             // back to what was up: the lobby, or the winner card

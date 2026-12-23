@@ -18,6 +18,7 @@
 // api's search answers. From 3.0, while socialOn("typedNames"), the player may type their
 // name instead (src/ui/typed-name.js); the api judges it before it is kept, and nothing
 // else typed here reaches another player.
+import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { offerPlayer } from "./new-player.jsx";
@@ -43,7 +44,7 @@ import { mountTurnstile } from "../net/turnstile.js";
 import { notePreview } from "../net/emotes.js";
 
 // The words, in one place (docs/SYSTEM.md "Words", Accounts).
-export const ACCOUNT_TEXT = {
+export const ACCOUNT_TEXT = wordTable({
   section: "Account",
   // the pitches you play on most (Jamie, 2026-12-11), SEE ALL for every one
   pitches: "Pitches you play on most",
@@ -61,13 +62,13 @@ export const ACCOUNT_TEXT = {
   back: "BACK",
   codeTitle: "Check your email",
   codeLead: (email) =>
-    `We sent a code to ${email}. Type it here, or tap the link in the email.`,
+    sentence`We sent a code to ${email}. Type it here, or tap the link in the email.`,
   code: "Six-digit code",
   codeWorks: "The code works for 15 minutes.",
   newCode: "Send a new one",
   newCodeNow: "Send a new code",
   codeWrong: "That code didn't work. Check the newest email.",
-  signedInAs: (email) => `Signed in as ${email}.`,
+  signedInAs: (email) => sentence`Signed in as ${email}.`,
   linkCopied: "Your profile's link is copied.",
   editCard: "EDIT",
   makeCard: "MAKE YOUR PROFILE",
@@ -81,7 +82,7 @@ export const ACCOUNT_TEXT = {
   removeTitle: "Delete your account?",
   removeGoes: "Your name, profile, badges and pitches go for good.",
   removeStays: (tag) =>
-    `Games you played stay in the other players' logs under your tag, ${tag}.`,
+    sentence`Games you played stay in the other players' logs under your tag, ${tag}.`,
   removeFinal: "This can't be undone.",
   everywhereTitle: "Sign out everywhere?",
   everywhereLead:
@@ -94,8 +95,8 @@ export const ACCOUNT_TEXT = {
   king: "Your king",
   kingNote: (name, n) =>
     name
-      ? `${name}. ${n} to pick from, swipe for more.`
-      : `${n} to pick from, swipe for more.`,
+      ? sentence`${name}. ${n} to pick from, swipe for more.`
+      : sentence`${n} to pick from, swipe for more.`,
   city: "City",
   skip: "(you can skip it)",
   cityRemove: "REMOVE",
@@ -103,16 +104,16 @@ export const ACCOUNT_TEXT = {
   cityNone: "No city by that name. Try another spelling.",
   save: "SAVE",
   later: "LATER",
-};
+});
 const T = ACCOUNT_TEXT;
 
 // How many avatars there are to pick from
 const avatarCount = (choices) => avatarChoices(choices).length;
 
-export const NEWSLETTER = [
+export const NEWSLETTER = wordRows([
   ["on", "On"],
   ["off", "Off"],
-];
+]);
 
 // A card over everything under `root`, modal: the rest is inert while it is open,
 // Escape and a tap outside close it, and the keyboard goes back where it was.
@@ -293,10 +294,11 @@ export function openSignIn(
       })
         .then((w) => (widget = w))
         .catch(() => {
-          said.textContent =
-            "The check before we send could not load. Check the connection and try again.";
+          said.textContent = phrase(
+            "The check before we send could not load. Check the connection and try again.",
+          );
         });
-    else said.textContent = "Signing in is not available here.";
+    else said.textContent = phrase("Signing in is not available here.");
 
     let sending = false;
     async function go() {
@@ -305,7 +307,7 @@ export function openSignIn(
       const host = body.querySelector(".apple-host");
       if (host) host.inert = true;
       send.disabled = true;
-      said.textContent = "Sending...";
+      said.textContent = phrase("Sending...");
       const address = email.value.trim();
       try {
         await api.start({
@@ -419,7 +421,7 @@ export function openSignIn(
       if (busy || enter.disabled) return;
       busy = true;
       enter.disabled = true;
-      said.textContent = "Signing in...";
+      said.textContent = phrase("Signing in...");
       try {
         const { account } = await api.verify({
           email: address,
@@ -676,7 +678,7 @@ export function openCardEditor(
     if (field && !field.check()) return;
     busy = true;
     save.disabled = true;
-    said.textContent = "Saving...";
+    said.textContent = phrase("Saving...");
     try {
       const r = await api.saveCard({
         name: field ? field.text : row.text,
@@ -939,7 +941,12 @@ export function accountModel({
     try {
       await api.signOut(everywhere);
       loadPitches(null);
-      set(null, everywhere ? "Signed out on every device." : "Signed out.");
+      set(
+        null,
+        everywhere
+          ? phrase("Signed out on every device.")
+          : phrase("Signed out."),
+      );
     } catch (err) {
       say(accountWords(err));
     }
@@ -953,7 +960,7 @@ export function accountModel({
   async function download() {
     try {
       save("throwing-wood-account.json", await api.exportData());
-      say("Saved throwing-wood-account.json.");
+      say(phrase("Saved throwing-wood-account.json."));
     } catch (err) {
       say(accountWords(err));
     }

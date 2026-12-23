@@ -4,12 +4,13 @@
 // "Modes"). So the line asks again for a while and shows itself only once there is
 // something to say: never a guess, never a nought. Under it, the levels of the modes'
 // badges the game brought, as Kubb's end card shows its own.
+import { wordTable } from "../game/translate.js";
 import { h } from "../ui/dom.js";
 import { badgeImg, registerBadgeIcons } from "../ui/art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
 import { CHIP_ART, CHIPS_TEXT } from "../ui/end-chips.jsx";
 
-export const PAID_WORDS = {
+export const PAID_WORDS = wordTable({
   checking: "Counting your chips…",
   none: "No chips for this one.",
   later: "Not counted yet. Any chips it pays go on your account.",
@@ -18,7 +19,7 @@ export const PAID_WORDS = {
   // a game the mode's rules changed under: the api settles it with `old: true`, no chips
   old: "The rules changed after this game began, so it pays no chips.",
   badges: "New badge levels",
-};
+});
 
 // s, from the end showing: when to ask
 export const PAID_ASKS = [4, 10, 20, 40, 75, 120];

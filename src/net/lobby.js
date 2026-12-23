@@ -19,6 +19,7 @@
 //
 // The snapshot is opaque text: never JSON.parse it and write it back (that
 // turns 3.0 into 3 and changes the hash). The calls carry it as a string.
+import { phrase } from "../game/translate.js";
 import {
   addRoomEngine,
   roomCall,
@@ -113,12 +114,22 @@ export const lobbyOf = (doc) => roomCall("lobbyOf", { doc });
 // while no scene allows two sets. An unknown scene reads as the day.
 // `pitch` true (engine 1.13.1): a shared pitch's card, ending with the Games row (one
 // game at a time, or best of 3, 5 or 7); an older engine ignores it.
-export const optionRows = (scene, mm, pitch = false) =>
-  roomCall(
+export const optionRows = (scene, mm, pitch = false) => {
+  const card = roomCall(
     "optionRows",
     pitch ? { scene: scene ?? "day", pitch: true } : { scene: scene ?? "day" },
     mm,
   );
+  if (!card?.rows) return card;
+  return {
+    ...card,
+    rows: card.rows.map(([key, title, choices]) => [
+      key,
+      phrase(title),
+      choices.map(([id, label]) => [id, phrase(label)]),
+    ]),
+  };
+};
 
 // Every match option the room holds, defaults filled in: the five in `options` and,
 // since engine 0.9, the computer's level and the scene from the document's top-level

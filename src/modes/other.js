@@ -2,11 +2,12 @@
 // everyone on the pitch goes to a new pitch in it. A pitch keeps its mode for life, so the
 // host's page makes the new one, tells the pitch (backend/pitch-server/PROTOCOL.md section
 // 5 "move"), and goes there too. Only a page whose account has game modes is given this.
+import { wordTable } from "../game/translate.js";
 import { h, button } from "../ui/dom.js";
 import { goTo } from "../game/leave-guard.js";
 import { PITCH_CODE } from "../net/pitch-client.js";
 
-export const OTHER_WORDS = {
+export const OTHER_WORDS = wordTable({
   title: "Play something else",
   line: "Everyone here comes along.",
   // its row in the Kubb lobby's menu
@@ -19,7 +20,7 @@ export const OTHER_WORDS = {
   slowDown: "You have made a lot of games just now. Try again in a while.",
   // said to a player who cannot go with the others: it names no mode
   left: "The others went to play something else",
-};
+});
 const T = OTHER_WORDS;
 
 // A watcher who was moved may arrive before any player does, and the pitch server lets

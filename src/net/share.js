@@ -19,6 +19,7 @@
 // version and `client: "web"` (checked by the server, then dropped: never stored, as
 // the iPhone's "ios" is not). No hashes, no member id, no clock of this browser's. The
 // match's own start, with the day and time it began, is part of the first snapshot.
+import { wordTable } from "../game/translate.js";
 import { apiCall, asciiJson } from "./api.js";
 import { CLIENT } from "./sync.js";
 import { LOG_BUDGET } from "./lobby.js";
@@ -34,44 +35,46 @@ export const SHARE_LIMITS = Object.freeze({
 
 // The share card's words (docs/CHECKS.md "The share card"). Since web 3.0.24 the web
 // makes no reel, so its words say what a share gives: a link.
-export const SHARE_WORDS = Object.freeze({
-  title: "Share this match",
-  about:
-    "Sharing sends this match to throwingwood.com, where it gets its own link. Anyone with the link can watch the replay for 28 days and see the result for a year.",
-  label: "Name on the replay",
-  sides:
-    "Your side is shown by this name. The other side is the bot. Nothing else about you is sent.",
-  when: "The score sheet shows the day and time the match was played.",
-  share: "GET THE LINK",
-  notNow: "NOT NOW",
-  checking: "CHECKING THE MATCH",
-  checkingText: "This takes a few seconds.",
-  link: "The link:",
-  failed: "This match could not be shared.",
-  notThisTime: "This match could not be shared. Not this time.",
-  offline: "No connection.",
-  name: {
-    pick: "Pick a name for your side.",
-  },
-  // signed in with a profile (src/game/profile.js): the name is the profile's, no picker
-  fromProfile: "From your profile.",
-  // a typed profile name on an engine before 3.0.1, which takes no typed name: the
-  // shared match carries the engine's made name for it (names.classic, the same on
-  // every client)
-  madeForProfile:
-    "Shared matches use names the game makes, so your profile name shows as this one.",
-  why: {
-    name: "Pick a name for your side.",
-    engine:
-      "This match was played on another version of the game, so it cannot be shared.",
-    "does-not-replay":
-      "This match did not pass the check, so it cannot be shared.",
-    busy: "Sharing is busy right now. Try again later.",
-    "too-long": "This match is too long to share.",
-    unavailable: "Matches cannot be shared right now.",
-    "too-many": "Too many matches shared at once. Try again later.",
-  },
-});
+export const SHARE_WORDS = Object.freeze(
+  wordTable({
+    title: "Share this match",
+    about:
+      "Sharing sends this match to throwingwood.com, where it gets its own link. Anyone with the link can watch the replay for 28 days and see the result for a year.",
+    label: "Name on the replay",
+    sides:
+      "Your side is shown by this name. The other side is the bot. Nothing else about you is sent.",
+    when: "The score sheet shows the day and time the match was played.",
+    share: "GET THE LINK",
+    notNow: "NOT NOW",
+    checking: "CHECKING THE MATCH",
+    checkingText: "This takes a few seconds.",
+    link: "The link:",
+    failed: "This match could not be shared.",
+    notThisTime: "This match could not be shared. Not this time.",
+    offline: "No connection.",
+    name: wordTable({
+      pick: "Pick a name for your side.",
+    }),
+    // signed in with a profile (src/game/profile.js): the name is the profile's, no picker
+    fromProfile: "From your profile.",
+    // a typed profile name on an engine before 3.0.1, which takes no typed name: the
+    // shared match carries the engine's made name for it (names.classic, the same on
+    // every client)
+    madeForProfile:
+      "Shared matches use names the game makes, so your profile name shows as this one.",
+    why: wordTable({
+      name: "Pick a name for your side.",
+      engine:
+        "This match was played on another version of the game, so it cannot be shared.",
+      "does-not-replay":
+        "This match did not pass the check, so it cannot be shared.",
+      busy: "Sharing is busy right now. Try again later.",
+      "too-long": "This match is too long to share.",
+      unavailable: "Matches cannot be shared right now.",
+      "too-many": "Too many matches shared at once. Try again later.",
+    }),
+  }),
+);
 
 // Refusals this page cannot change: the card says them again when opened again. The
 // rest (busy, unavailable, too-many) let the card start over next time it is opened.

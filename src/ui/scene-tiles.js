@@ -25,6 +25,7 @@
 //                                                   board), and a go button named by
 //                                                   go(name); Escape or a tap outside
 //                                                   closes it with no change
+import { sentence, wordRows, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { scenePicture } from "./scene-picture.js";
@@ -33,57 +34,86 @@ import { scenePicture } from "./scene-picture.js";
 // tests/ui/scene-tiles.test.mjs) and its feeling, in a few words and in one line (the
 // Scenes board's words; the iPhone says the same).
 export const SCENE_INFO = Object.freeze({
-  day: {
-    group: "everyday",
-    short: "forgiving",
-    feel: "Forgiving and relaxed: a weekend pitch in the corner of the park.",
-  },
-  beach: {
-    group: "everyday",
-    short: "casual",
-    feel: "Casual. Kubbs are easy to place, and a kubb that has settled into the sand is hard to topple.",
-  },
-  night: {
-    group: "everyday",
-    short: "magical",
-    feel: "Magical, and the trickiest of the everyday three.",
-  },
-  tournament: {
-    group: "demanding",
-    short: "fair",
-    feel: "Fair. The pitch gives the least help and the least trouble.",
-  },
-  court: {
-    group: "demanding",
-    short: "hard but readable",
-    feel: "The hardest real ground in the game, and the easiest to read.",
-  },
-  snow: {
-    group: "demanding",
-    short: "changes as you play",
-    feel: "A pitch that is different at the end of the match from the start.",
-  },
-  bw: {
-    group: "unreal",
-    short: "the gentlest",
-    feel: "Simple, even, friendly. The gentlest scene.",
-  },
-  neon: {
-    group: "unreal",
-    short: "wild",
-    feel: "Wild and unfamiliar: nothing learned on grass carries over.",
-  },
-  mars: {
-    group: "unreal",
-    short: "the hardest",
-    feel: "The strangest place to throw, and the last one to master.",
-  },
+  day: wordTable(
+    {
+      group: "everyday",
+      short: "forgiving",
+      feel: "Forgiving and relaxed: a weekend pitch in the corner of the park.",
+    },
+    ["short", "feel"],
+  ),
+  beach: wordTable(
+    {
+      group: "everyday",
+      short: "casual",
+      feel: "Casual. Kubbs are easy to place, and a kubb that has settled into the sand is hard to topple.",
+    },
+    ["short", "feel"],
+  ),
+  night: wordTable(
+    {
+      group: "everyday",
+      short: "magical",
+      feel: "Magical, and the trickiest of the everyday three.",
+    },
+    ["short", "feel"],
+  ),
+  tournament: wordTable(
+    {
+      group: "demanding",
+      short: "fair",
+      feel: "Fair. The pitch gives the least help and the least trouble.",
+    },
+    ["short", "feel"],
+  ),
+  court: wordTable(
+    {
+      group: "demanding",
+      short: "hard but readable",
+      feel: "The hardest real ground in the game, and the easiest to read.",
+    },
+    ["short", "feel"],
+  ),
+  snow: wordTable(
+    {
+      group: "demanding",
+      short: "changes as you play",
+      feel: "A pitch that is different at the end of the match from the start.",
+    },
+    ["short", "feel"],
+  ),
+  bw: wordTable(
+    {
+      group: "unreal",
+      short: "the gentlest",
+      feel: "Simple, even, friendly. The gentlest scene.",
+    },
+    ["short", "feel"],
+  ),
+  neon: wordTable(
+    {
+      group: "unreal",
+      short: "wild",
+      feel: "Wild and unfamiliar: nothing learned on grass carries over.",
+    },
+    ["short", "feel"],
+  ),
+  mars: wordTable(
+    {
+      group: "unreal",
+      short: "the hardest",
+      feel: "The strangest place to throw, and the last one to master.",
+    },
+    ["short", "feel"],
+  ),
 });
-export const SCENE_GROUPS = Object.freeze([
-  ["everyday", "Everyday"],
-  ["demanding", "Demanding"],
-  ["unreal", "Unreal"],
-]);
+export const SCENE_GROUPS = Object.freeze(
+  wordRows([
+    ["everyday", "Everyday"],
+    ["demanding", "Demanding"],
+    ["unreal", "Unreal"],
+  ]),
+);
 const groupWord = (id) =>
   SCENE_GROUPS.find(([g]) => g === SCENE_INFO[id]?.group)?.[1] ?? null;
 
@@ -104,17 +134,17 @@ export function sceneLineFlat(id, name) {
   return g ? `${name} · ${g}. ${SCENE_INFO[id].feel}` : name;
 }
 
-export const SCENE_TEXT = {
+export const SCENE_TEXT = wordTable({
   pick: "Pick a scene",
   change: "CHANGE",
   cancel: "CANCEL",
   done: "DONE",
-  changeScene: (name) => `Change the scene, ${name}`,
+  changeScene: (name) => sentence`Change the scene, ${name}`,
   // the owner changes a pitch's scene (3.0, server 32): its card and its lobby
-  changed: (name) => `The scene is now ${name}. The next game uses it.`,
+  changed: (name) => sentence`The scene is now ${name}. The next game uses it.`,
   changeFailed: "Couldn't change the scene. Try again.",
   changeNotOwner: "Only the player who made this pitch can change its scene.",
-};
+});
 
 export function sceneTiles({
   choices,

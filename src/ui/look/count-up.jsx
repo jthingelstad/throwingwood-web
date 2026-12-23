@@ -4,10 +4,11 @@
 // counts from the one before. Under Reduce Motion it is simply the new number.
 //
 //   <CountUp value={1240} from={1200} format={fmt} cls="lk-chips-n" test="…" />
+import { localeFor } from "../../game/translate.js";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { countTo } from "../motion.js";
 
-const plain = (n) => Number(n || 0).toLocaleString("en-US");
+const plain = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export function CountUp({
   value,

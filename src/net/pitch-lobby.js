@@ -2,6 +2,7 @@
 // and the pitch's own, teams and computer seats, the game's options, the names shown on
 // each seat, and drawing it (src/ui/lobby.js). Methods of Pitch (src/net/pitch.js mixes
 // them in), so `this` is the pitch.
+import { phrase, sentence } from "../game/translate.js";
 import { bot, botName } from "../ui/bot-words.js";
 import { linkOrigin } from "../site/config.js";
 import { cardOf } from "./finding.js";
@@ -181,7 +182,7 @@ export class PitchLobby {
     const doc = this.room.doc;
     const full = side && lobbyOf(doc).teams[side].length >= 6;
     const r = await this.write((d) => joinTeam(d, this.you, side));
-    if (!r && full) this.lobby.say(`Team ${side} is full.`);
+    if (!r && full) this.lobby.say(sentence`Team ${side} is full.`);
     this.renderLobby();
   }
 
@@ -205,7 +206,7 @@ export class PitchLobby {
     });
     if (!r) {
       if (lobbyOf(this.room.doc).teams[side]?.length >= 6)
-        this.lobby.say(`Team ${side} is full.`);
+        this.lobby.say(sentence`Team ${side} is full.`);
       return;
     }
     this.renderLobby();
@@ -294,7 +295,9 @@ export class PitchLobby {
     } catch (err) {
       this.note("engine-failed", mm, String(err?.message || err));
       this.lobby.say(
-        "This pitch's engine could not be loaded. Try again in a moment.",
+        phrase(
+          "This pitch's engine could not be loaded. Try again in a moment.",
+        ),
       );
       return;
     }
@@ -360,14 +363,14 @@ export class PitchLobby {
   // text that failed. Kept per members, document and match.
   nameOf(id) {
     if (!id) return "";
-    return this.shownNames().plain.get(id) ?? "Someone";
+    return this.shownNames().plain.get(id) ?? phrase("Someone");
   }
 
   // The same in the lobby, where two members with one name are told apart: the
   // second shows "II" (src/game/names.js apartNames). Never a changed name.
   lobbyNameOf(id) {
     if (!id) return "";
-    return this.shownNames().apart.get(id) ?? "Someone";
+    return this.shownNames().apart.get(id) ?? phrase("Someone");
   }
 
   // The engine's verdict on the pitch's document and members (names.check, since

@@ -23,6 +23,7 @@
 //
 // The words are YOU_TEXT; the iPhone and the TV mirror them (docs/MULTIPLAYER.md "What
 // the iPhone app mirrors").
+import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { slide } from "./push.js";
 import { h, button, clear } from "./dom.js";
@@ -32,13 +33,14 @@ import { tagLine } from "./tag-line.js";
 import { badgesModel, coin, levelWord, openBadges } from "./badges-board.js";
 import { SCENE_INFO } from "./scene-tiles.js";
 import { sceneName } from "../render/scenes.js";
+import { LEVEL_NAMES } from "../net/badges.js";
 import { badgeList as servedBadges, loadBadgeList } from "../net/badge-list.js";
 import { readTag, tagCode } from "../net/tags.js";
 import { openPitchCard } from "./pitch-card.js";
 import { emotesOn } from "../net/emotes.js";
 import { mostUsedSection } from "./emotes.js";
 
-export const YOU_TEXT = {
+export const YOU_TEXT = wordTable({
   whatPlayersSee: "What players see",
   player: "Player",
   edit: "EDIT",
@@ -49,23 +51,24 @@ export const YOU_TEXT = {
   cancel: "CANCEL",
   badges: "Badges",
   // your own: "8 of 27 · newest first"; another player's: "12 · newest first"
-  badgesOwn: (n, of) => `${n} of ${of} · newest first`,
-  badgesTheirs: (n) => `${n} · newest first`,
+  badgesOwn: (n, of) => sentence`${n} of ${of} · newest first`,
+  badgesTheirs: (n) => sentence`${n} · newest first`,
   all: "ALL",
   noBadgesOwn: "No badges yet. Win a game to earn your first one.",
   noBadgesTheirs: "No badges yet. Every game counts toward one.",
   pitches: "Pitches",
   playsOn: "Plays on",
-  pitchCount: (n) => (n === 1 ? "1 pitch" : `${n} pitches`),
-  seeAll: (n) => `SEE ALL ${n}`,
+  pitchCount: (n) => (n === 1 ? phrase("1 pitch") : sentence`${n} pitches`),
+  seeAll: (n) => sentence`SEE ALL ${n}`,
   noPitchesOwn: "No pitches yet. Pitches you make and play on show here.",
   noPitchesTheirs: "No pitches yet.",
-  withYou: (n) => (n === 1 ? "1 game with you" : `${n} games with you`),
-  games: (n) => (n === 1 ? "1 game" : `${n} games`),
+  withYou: (n) =>
+    n === 1 ? phrase("1 game with you") : sentence`${n} games with you`,
+  games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
   madeIt: "made it",
   youPlayHere: "you play here too",
   following: "following",
-  lastGame: (when) => `last game ${when}`,
+  lastGame: (when) => sentence`last game ${when}`,
   noGames: "no games yet",
   loading: "Loading...",
   failed: "Couldn't load this player. Check the connection and try again.",
@@ -76,20 +79,21 @@ export const YOU_TEXT = {
   yourTitle: "Your pitches",
   yourLead: (n) =>
     n === 1
-      ? "1 pitch. The ones you made come first."
-      : `${n} pitches. The ones you made come first.`,
+      ? phrase("1 pitch. The ones you made come first.")
+      : sentence`${n} pitches. The ones you made come first.`,
   madeByYou: "Made by you",
   playedOn: "Played on",
   followingGroup: "Following",
-  showMore: (n) => `SHOW ${n} MORE`,
-  youPlayedCap: (n) => `You played ${n}`,
-  lastGameCap: (when) => `Last game ${when}`,
+  showMore: (n) => sentence`SHOW ${n} MORE`,
+  youPlayedCap: (n) => sentence`You played ${n}`,
+  lastGameCap: (when) => sentence`Last game ${when}`,
   noGamesCap: "No games yet",
-  fadesIn: (d) => (d <= 1 ? "Fades in 1 day" : `Fades in ${d} days`),
+  fadesIn: (d) =>
+    d <= 1 ? phrase("Fades in 1 day") : sentence`Fades in ${d} days`,
   withoutGame: "without a game",
   faded: "Faded",
   pin: "PIN",
-};
+});
 const T = YOU_TEXT;
 
 // Rows a group of Your pitches shows before SHOW n MORE
@@ -115,14 +119,15 @@ export function agoWords(at, now = Date.now()) {
   };
   const days = Math.round((start(now) - start(t)) / DAY);
   const d = new Date(t);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
-  if (days < 14) return "last week";
-  const month = d.toLocaleDateString("en-US", { month: "long" });
+  if (days <= 0) return phrase("today");
+  if (days === 1) return phrase("yesterday");
+  if (days < 7)
+    return d.toLocaleDateString(localeFor("en-US"), { weekday: "long" });
+  if (days < 14) return phrase("last week");
+  const month = d.toLocaleDateString(localeFor("en-US"), { month: "long" });
   return d.getFullYear() === new Date(now).getFullYear()
-    ? `in ${month}`
-    : `in ${month} ${d.getFullYear()}`;
+    ? sentence`in ${month}`
+    : sentence`in ${month} ${d.getFullYear()}`;
 }
 
 // The scene's name, or null for one the game does not know
@@ -167,7 +172,11 @@ function pitchName(p) {
   const tag = readTag(p?.tag);
   return tag
     ? h("span.you-chip", { "data-test": "you-row-name" }, tag)
-    : h("span.you-row-name", { "data-test": "you-row-name" }, "A pitch");
+    : h(
+        "span.you-row-name",
+        { "data-test": "you-row-name" },
+        phrase("A pitch"),
+      );
 }
 
 // One pitch as a row: the whole row is the tap (no buttons on rows)
@@ -387,7 +396,7 @@ export function badgeShelf({
 
 // A one-level badge says "Got it"; the rest their level
 const shelfLevel = (b) =>
-  b.steps.length === 1 ? "Got it" : levelWord(b.level, b.steps);
+  b.steps.length === 1 ? LEVEL_NAMES.one : levelWord(b.level, b.steps);
 
 // Newest level first, by when each badge's latest level came
 export function newestFirst(badges) {
@@ -717,7 +726,7 @@ export function openPlayer(
   function drawPlayer(p, list, codes) {
     const top = profileTop({
       kicker: null,
-      name: p.name || "A player",
+      name: p.name || phrase("A player"),
       king: p.king,
       line: kingLine(p.king, p.city),
       tag: p.tag ?? tag,
@@ -844,7 +853,11 @@ export function groupPitches(list) {
   return { made, played, following };
 }
 
-const MODE_WORD = { invite: "Invite", open: "Open", nearby: "Open, nearby" };
+const MODE_WORD = wordTable({
+  invite: "Invite",
+  open: "Open",
+  nearby: "Open, nearby",
+});
 
 // The line under a pitch in Your pitches
 export function yourLine(p, group, now = Date.now()) {

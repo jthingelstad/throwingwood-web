@@ -7,6 +7,7 @@
 //   <ModeCard mode level botArt href onLevel change />, <LevelCard ... />, <GamesScreen ... />
 //
 //   modes  [{ id, name, line, about, art, home }], Kubb's id null
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { keyNamed } from "../../game/inputs.js";
 import { botName } from "../bot-words.js";
@@ -14,29 +15,31 @@ import { Card, PopTitle } from "./parts.jsx";
 import kubbScenery from "./kubb-home-background.svg";
 import kubbArt from "./kubb-mode.svg";
 
-export const MODES_TEXT = {
+export const MODES_TEXT = wordTable({
   kubb: "Kubb",
   kubbLine: "The standard game",
   kubbAbout: "Scenes, wind and stacking.",
-  region: (name) => `Game mode: ${name}. Use the arrow keys to change it`,
-  all: (name) => `${name}. Show all modes`,
-  prev: (name) => `Previous mode: ${name}`,
-  next: (name) => `Next mode: ${name}`,
+  region: (name) =>
+    sentence`Game mode: ${name}. Use the arrow keys to change it`,
+  all: (name) => sentence`${name}. Show all modes`,
+  prev: (name) => sentence`Previous mode: ${name}`,
+  next: (name) => sentence`Next mode: ${name}`,
   title: "Choose a mode",
   sub: "The same wood and the same throw, with different rules.",
   close: "CLOSE",
   now: "PLAYING NOW",
   preview: "PREVIEW · WEB ONLY",
-  versus: (line, bot) => [line, `you vs ${bot}`].filter(Boolean).join(" · "),
+  versus: (line, bot) =>
+    [line, sentence`you vs ${bot}`].filter(Boolean).join(" · "),
   play: "PLAY",
   how: "How it plays",
   howLine: "What changes from Kubb",
   games: "Games",
-  gamesOpen: (n) => (n ? `Games: ${n} to finish` : "Games"),
+  gamesOpen: (n) => (n ? sentence`Games: ${n} to finish` : phrase("Games")),
   open: "To finish",
   done: "Finished",
   resume: "RESUME",
-  none: (name) => `No games of ${name} yet.`,
+  none: (name) => sentence`No games of ${name} yet.`,
   levels: "Who do you play?",
   notices: "Get a note when it is your turn.",
   noticesOn: "You get a note when it is your turn.",
@@ -45,14 +48,18 @@ export const MODES_TEXT = {
   noticesFailed: "That did not work. Try again.",
   turnOn: "TURN ON",
   turnOff: "TURN OFF",
-};
+});
 
 // Kubb as the first of the modes.
 export const KUBB_MODE = {
   id: null,
   name: MODES_TEXT.kubb,
-  line: MODES_TEXT.kubbLine,
-  about: MODES_TEXT.kubbAbout,
+  get line() {
+    return MODES_TEXT.kubbLine;
+  },
+  get about() {
+    return MODES_TEXT.kubbAbout;
+  },
   art: kubbArt,
   home: { scenery: { src: kubbScenery, base: "#7ca838" } },
 };
@@ -92,7 +99,7 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
     <section
       class="lk-modes"
       tabIndex={0}
-      aria-roledescription="carousel"
+      aria-roledescription={phrase("carousel")}
       aria-label={MODES_TEXT.region(at.name)}
       data-test="modes"
       onKeyDown={(e) => {

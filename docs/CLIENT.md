@@ -1253,8 +1253,13 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   Sound, Throw (its label over a full-width bar) and Throw side. Language has a separate
   section. A guest's choice stays on the device. A signed-in player's choice follows
   their account. Automatic follows the first supported device language and falls back
-  to English. The picker, hand cues, Baseball score and result, and pitch invitations
-  use the shared catalog (`contract/README.md`). Other screens still use English.
+  to English. The game uses the shared phrase catalog (`contract/README.md`) plus
+  Web-specific captions and sentences in `src/game/translate.js`. The public embed
+  follows the browser without loading an account. Labels, help, gestures, accessibility
+  text and throw feedback follow the same choice. Player names, pitch names, entered
+  text and links pass through literally. A new server-supplied label with no entry
+  yet keeps its original wording. Engine inputs, records and network values stay
+  independent of the selected language.
   **Signed in with a profile**, the player sees the same card without the name row.
   The profile and its Account rows have a page of their own on Pick a pitch. The foot
   holds the version at the left and DONE at the right. Game settings (Computer level,

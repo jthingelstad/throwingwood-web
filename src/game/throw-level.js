@@ -23,6 +23,7 @@
 // level, else Club; and the solo card's saved level becomes its computer level
 // when it has none yet.
 
+import { wordRows, wordTable } from "./translate.js";
 export const LEVEL_CHOICES = ["beginner", "club", "pro"];
 // The computer's levels: Kid first since engine 0.15 (a Kid match: the engine's
 // docs/notes/kid-mode.md), then the three. Kid is the computer's only, never a
@@ -66,12 +67,12 @@ export function soloOptions(saved) {
 // `me.throw`. A match on an engine before 1.3 (the iPhone's 1.0 on a mixed pitch) has
 // no such thing, and the rows that pick it are not shown there. The older `level` pref
 // above is a separate, older value and is left as it was.
-export const THROWS = [
+export const THROWS = wordRows([
   ["easy", "Easy"],
   ["standard", "Standard"],
   ["hard", "Hard"],
-];
-export const THROW_WORD = Object.fromEntries(THROWS);
+]);
+export const THROW_WORD = wordTable(Object.fromEntries(THROWS));
 export const THROW_DEFAULT = "standard";
 export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
 // Why the throw cannot change: a match on a pitch has started (Jamie, 2026-12-19). The

@@ -9,6 +9,7 @@
 // st is the dial's state as the timed release fills it (game.js timedDial): arm, back,
 // phase, powerLo/Hi, releaseLo/Hi, prompt, distance. mono: Black & White, where every
 // pixel is black or white, so nothing is see-through there.
+import { wordTable } from "../game/translate.js";
 import { FONT } from "./palette.js";
 import { armY } from "./linear.js";
 import { descentAt, descentBack } from "../game/timed.js";
@@ -366,12 +367,12 @@ export function ghostAt(t, st, sweep, { reduced = false, descent } = {}) {
 }
 
 // The words the ghost shows at each step: the game's own labels (timed.js timedPrompt).
-export const GHOST_WORDS = {
+export const GHOST_WORDS = wordTable({
   throw: "THROW",
   power: "POWER",
   tap: "RELEASE",
   done: null,
-};
+});
 
 // Draw the ghost: the display as drawHudMeter would at the ghost's arm, fainter, and a
 // fingertip beside the knob (`beside` px to its side; a mouse: 0, on the knob itself).

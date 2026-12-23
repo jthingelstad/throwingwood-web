@@ -1,11 +1,12 @@
 // A mode's games with other people, for its Games (docs/MODES.md "Games"): the api's list
 // of the account's matches in the mode, on every device, and its pitches nobody else has
 // come to yet (backend/api/API.md "Modes").
-export const ONLINE_WORDS = {
-  vs: (name) => `You vs ${name}`,
+import { phrase, sentence, wordTable } from "../game/translate.js";
+export const ONLINE_WORDS = wordTable({
+  vs: (name) => sentence`You vs ${name}`,
   somebody: "somebody",
   yours: "Your turn",
-  theirs: (name) => `${name}'s turn`,
+  theirs: (name) => sentence`${name}'s turn`,
   going: "Under way",
   won: "You won",
   lost: "You lost",
@@ -13,10 +14,12 @@ export const ONLINE_WORDS = {
   waiting: "Waiting for a friend",
   waitingLine: "Send the link again, or play when they come.",
   play: "PLAY",
-  open: "OPEN",
+  get open() {
+    return phrase("OPEN", "action");
+  },
   // a finished game the mode's rules changed under (the api's `old: true`): no chips
-  old: (line) => `${line} · Old rules, no chips`,
-};
+  old: (line) => sentence`${line} · Old rules, no chips`,
+});
 const T = ONLINE_WORDS;
 const endLine = (g) => {
   const line = g.won == null ? T.over : g.won ? T.won : T.lost;

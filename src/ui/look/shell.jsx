@@ -29,6 +29,7 @@
 //          any), and mode the one picked (null: Kubb); modeLevel its computer's level,
 //          toFinish the games waiting in it (docs/MODES.md "Home")
 //   solo   { line, level }: the Backyard's line ("Park · You vs Club Bot") and its bot
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { render } from "preact";
 import { TopBar, GameBar, WideBar, tabsFor, CHIP_ART } from "./bars.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
@@ -42,15 +43,18 @@ import {
 import { mountScenery } from "./scenery.js";
 import { ART_LIST } from "../art.js";
 
-export const PLAY_TEXT = {
-  hello: (name) => (name ? `Back for more, ${name}?` : "Hej! Want a game?"),
+export const PLAY_TEXT = wordTable({
+  hello: (name) =>
+    name ? sentence`Back for more, ${name}?` : phrase("Hej! Want a game?"),
   backyard: "Backyard",
   change: "CHANGE",
   changeLabel: "Change the Backyard's game",
   play: "PLAY",
   playLabel: "Play the Backyard",
   chipsLeft: (n) =>
-    n === 1 ? "1 more chip game today" : `${n} more chip games today`,
+    n === 1
+      ? phrase("1 more chip game today")
+      : sentence`${n} more chip games today`,
   chipsDone: "No more chip games today",
   signIn: "Sign in to earn chips and badges",
   friend: "Play a friend",
@@ -60,7 +64,7 @@ export const PLAY_TEXT = {
   watch: "Watch bots",
   watchLine: "Sit back and watch a match",
   more: "More ways to play",
-};
+});
 
 // The line under the Backyard's PLAY: today's chip games left, signed in; a guest is
 // asked to sign in; nothing while it is not known.

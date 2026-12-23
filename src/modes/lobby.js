@@ -1,3 +1,4 @@
+import { sentence, wordTable } from "../game/translate.js";
 import { localize } from "../game/messages.js";
 // A mode's pitch between games (docs/MODES.md "With a friend"): one card with who is on it
 // and the link to send. One a side, so there is no team to pick and no START: the first two
@@ -10,7 +11,7 @@ import { h, button, clear } from "../ui/dom.js";
 import { lobbyOf } from "../net/lobby.js";
 import { optionRows, optionWords } from "./options.js";
 
-export const LOBBY_WORDS = {
+export const LOBBY_WORDS = wordTable({
   waiting: "Send the link to a friend",
   waitingLine:
     "The game starts when they open it. Leave any time: it waits in Games.",
@@ -19,7 +20,7 @@ export const LOBBY_WORDS = {
   watching: "You are watching",
   watchingLine: "The game shows here when it starts.",
   open: "An open place",
-  you: (name) => `${name} (you)`,
+  you: (name) => sentence`${name} (you)`,
   get share() {
     return localize("sharePitch.modeShare");
   },
@@ -28,7 +29,7 @@ export const LOBBY_WORDS = {
   games: "GAMES",
   home: "HOME",
   reconnecting: "Connecting again…",
-};
+});
 const T = LOBBY_WORDS;
 
 export class ModeLobby {

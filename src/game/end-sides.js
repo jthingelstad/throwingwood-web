@@ -5,6 +5,7 @@
 //
 //   soloSides(start, { name, face, open })
 //     -> { A: [who], B: [who], names: { A, B }, me: "A" | "B" | null }
+import { sentence } from "./translate.js";
 import { botName, saysBot, sideNamesOf } from "../ui/bot-words.js";
 
 const LEVELS = new Set(["beginner", "club", "pro"]);
@@ -56,14 +57,17 @@ export function soloSides(
         ? botName(ps[0]?.level)
         : typeof t.name === "string" && t.name
           ? t.name
-          : `Team ${side}`;
+          : sentence`Team ${side}`;
   }
   // a Backyard side of several under the engine's default name goes by its players,
   // "Marta & Club Bot" (sideNamesOf, as the match's header names it)
   const joined = sideNamesOf(s);
   for (const side of ["A", "B"])
-    if (out.names[side] === `Team ${side}` && joined?.[`Team ${side}`])
-      out.names[side] = joined[`Team ${side}`];
+    if (
+      out.names[side] === sentence`Team ${side}` &&
+      joined?.[sentence`Team ${side}`]
+    )
+      out.names[side] = joined[sentence`Team ${side}`];
   return out;
 }
 

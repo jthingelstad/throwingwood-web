@@ -17,6 +17,7 @@
 //
 //   openBadgesTab(host, { list, mine, first, onClose })
 //     -> { el, close(why), update(mine), setModes(answer) }
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { useState } from "preact/hooks";
 import {
   BADGE_TEXT,
@@ -33,15 +34,16 @@ import { registerBadgeIcons } from "../art.js";
 import { Card } from "./parts.jsx";
 import { Art, Bar, TabPage, mountScreen } from "./page.jsx";
 
-export const BADGES_TAB_TEXT = {
+export const BADGES_TAB_TEXT = wordTable({
   title: BADGE_TEXT.title,
-  count: (n, of) => `${n} of ${of}`,
-  next: (name, level) => (level ? `Next: ${name} · ${level}` : `Next: ${name}`),
+  count: (n, of) => sentence`${n} of ${of}`,
+  next: (name, level) =>
+    level ? sentence`Next: ${name} · ${level}` : sentence`Next: ${name}`,
   notYet: BADGE_TEXT.notYet,
   allThree: BADGE_TEXT.allThree,
   kubb: "Kubb",
   none: BADGE_TEXT.none,
-};
+});
 const T = BADGES_TAB_TEXT;
 
 // The grid's order: had (newest first), then nearest their next level, then the rest
@@ -66,7 +68,7 @@ export function tileLine(b) {
   const at = p.next ? b.levels?.[p.next] : null;
   const way =
     b.steps.length > 1 && Number.isFinite(at) && b.count > 0
-      ? `${b.count} of ${at}`
+      ? sentence`${b.count} of ${at}`
       : null;
   if (b.level > 0) {
     const word = levelWord(b.level, b.steps);
@@ -134,7 +136,7 @@ function ModeGroup({ group, open }) {
       data-group={group.id}
     >
       <div class="lk-sec-head">
-        <h2 class="lk-h2">{group.name}</h2>
+        <h2 class="lk-h2">{phrase(group.name)}</h2>
         <span class="lk-muted">{T.count(had, group.badges.length)}</span>
       </div>
       <Grid badges={group.badges} open={open} />
@@ -176,7 +178,7 @@ export function Badges({
       over={
         shown ? (
           <Card
-            label={shown.name}
+            label={phrase(shown.name)}
             onClose={() => setOpen(null)}
             test="badge-card"
           >

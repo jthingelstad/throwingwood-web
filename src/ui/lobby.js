@@ -10,6 +10,7 @@
 // always had (show, hide, update, say, setHead, setReplay, ...) and turns them into one
 // view (a signal) that the screen, src/ui/lobby.jsx, draws with Preact. The words and
 // the seats' plain rules are src/ui/lobby-words.js.
+import { phrase, sentence } from "../game/translate.js";
 import { signal } from "@preact/signals";
 import { bot, botName } from "./bot-words.js";
 import { linkOrigin } from "../site/config.js";
@@ -392,7 +393,7 @@ export class Lobby {
     const anySeat = ["A", "B"].some((s) => shown[s].some((id) => isSeat(id)));
     const sides = sidesOf(st.doc);
     const plan = seatPlan(shown, sides, { unseated: !mySide });
-    const teamName = (s) => st.teamName?.(s) ?? `Team ${s}`;
+    const teamName = (s) => st.teamName?.(s) ?? sentence`Team ${s}`;
     const word = sideWords(mySide, teamName);
     const seatOf = (id, side, i, of) => {
       if (isSeat(id)) {
@@ -603,9 +604,9 @@ export class Lobby {
     });
     const status =
       b?.status === "connecting"
-        ? "Connecting…"
+        ? phrase("Connecting…")
         : b?.status === "reconnecting"
-          ? "Reconnecting…"
+          ? phrase("Reconnecting…")
           : "";
     this.view.value = {
       ready: !!b,

@@ -1,19 +1,26 @@
+import { localeFor, phrase } from "../game/translate.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { appleAttempt, APPLE_BUTTON } from "../net/apple.js";
 import { socialOn } from "../net/social.js";
 
 function failure(error) {
   if (error?.code === "email-required")
-    return "Sign in again by email, then return to Settings within ten minutes.";
+    return phrase(
+      "Sign in again by email, then return to Settings within ten minutes.",
+    );
   if (error?.status === 409)
-    return "Check your player. Sign in with your existing email to keep your games.";
+    return phrase(
+      "Check your player. Sign in with your existing email to keep your games.",
+    );
   if (error?.code === "expired")
-    return "That Apple request expired. Try again.";
+    return phrase("That Apple request expired. Try again.");
   if (
     ["popup_closed_by_user", "user_cancelled_authorize"].includes(error?.error)
   )
-    return "Apple sign-in cancelled.";
-  return "Couldn’t continue with Apple. Allow pop-ups and try again, or use email.";
+    return phrase("Apple sign-in cancelled.");
+  return phrase(
+    "Couldn’t continue with Apple. Allow pop-ups and try again, or use email.",
+  );
 }
 
 // One instance per sign-in sheet or selected player. Nothing survives
@@ -87,17 +94,19 @@ export function AppleAccess({
       data-test={"apple-" + test}
       onClick={fn}
     >
-      {label}
+      {phrase(label)}
     </button>
   );
   return (
     <div class="apple-access" data-test="apple-access">
-      {step === "preparing" && <p role="status">Preparing Apple sign-in…</p>}
+      {step === "preparing" && (
+        <p role="status">{phrase("Preparing Apple sign-in…")}</p>
+      )}
       {step === "ready" && (
         <>
           {account && (
             <p>
-              Link Apple to {account.card?.name} {account.tag}.
+              {phrase("Link Apple to")} {account.card?.name} {account.tag}.
             </p>
           )}
           <button
@@ -110,10 +119,11 @@ export function AppleAccess({
               referrerPolicy="no-referrer"
               width="260"
               height="44"
-              alt="Continue with Apple"
+              alt={phrase("Continue with Apple")}
               src={
                 APPLE_BUTTON +
-                "?type=continue&width=260&height=44&color=black&border_radius=8&scale=2&locale=en_US"
+                "?type=continue&width=260&height=44&color=black&border_radius=8&scale=2&locale=" +
+                ({ de: "de_DE", sv: "sv_SE" }[localeFor("en")] ?? "en_US")
               }
             />
           </button>
@@ -122,13 +132,14 @@ export function AppleAccess({
       {step === "popup" && (
         <>
           <p role="status">
-            Finish in the Apple window. If it didn’t open, allow pop-ups and try
-            again.
+            {phrase(
+              "Finish in the Apple window. If it didn’t open, allow pop-ups and try again.",
+            )}
           </p>
           {action("Cancel", reset, "cancel")}
         </>
       )}
-      {step === "saving" && <p role="status">Please wait…</p>}
+      {step === "saving" && <p role="status">{phrase("Please wait…")}</p>}
       {step === "retry" && (
         <>
           <p role="status">{message}</p>
@@ -138,10 +149,11 @@ export function AppleAccess({
       {step === "choice" && (
         <>
           <p>
-            Already play? Sign in by email, then link Apple in Settings to keep
-            your games.
+            {phrase(
+              "Already play? Sign in by email, then link Apple in Settings to keep your games.",
+            )}
           </p>
-          {!canCreate && <p>Use email to continue.</p>}
+          {!canCreate && <p>{phrase("Use email to continue.")}</p>}
           {action(
             "I have a player",
             () => {
@@ -156,8 +168,8 @@ export function AppleAccess({
       {step === "confirm" && (
         <>
           <p>
-            Link Apple to {account.card?.name} {account.tag}? Apple will open
-            this player on other devices.
+            {phrase("Link Apple to")} {account.card?.name} {account.tag}
+            {phrase("? Apple will open this player on other devices.")}
           </p>
           {action("Cancel", reset, "cancel")}
           {action("Link Apple", () => send(true), "link")}
