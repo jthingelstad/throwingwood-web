@@ -84,6 +84,7 @@ browserTest(
     await page.goto(site.base + solo);
     await waitStage(page, "guided");
     const hint = page.locator(button);
+    await hint.waitFor();
     const rect = await hint.boundingBox();
     await picture(page, "ready");
     assert.equal(
@@ -119,7 +120,17 @@ browserTest(
       ];
     });
     assert.deepEqual(shot, [1, 4.25, false, null, "easy"]);
-    await page.click(skip);
+    await hint.tap();
+    const live = await page.evaluate(() => {
+      const g = window.__kubb.game;
+      const t = g.out.dial.timing,
+        s = g.timedSwing;
+      const turn = s.t0 + t.back / t.descent;
+      g.throwButton(turn);
+      g.throwButton(turn + (t.back + t.stop) / t.sweep);
+      return !s.guide && !!g.pendingHand;
+    });
+    assert.ok(live);
     await page.waitForSelector("[data-test=mode-setup]");
     await page.reload();
     await page.waitForSelector("[data-test=mode-setup]");
@@ -258,3 +269,36 @@ for (const [variant, pick, level] of [
     assert.deepEqual(errors, []);
   });
 }
+
+browserTest(
+  "compact practice keeps the swing clear and a fumble costs no throw",
+  async (t) => {
+    const { ctx, page } = await player("Bea Pine", "bea@example.test", {
+      ...VIEWPORTS.portrait,
+      viewport: { width: 320, height: 568 },
+    });
+    t.after(() => ctx.close());
+    await page.goto(site.base + path);
+    await page.tap(skip);
+    await page.waitForSelector(tray);
+    await page.tap(button);
+    await words(page, "Press POWER at the white stripes.");
+    assert.equal(await page.locator(tray).isVisible(), false);
+    await picture(page, "small-swing");
+    await words(page, "Missed POWER. Press at white.");
+    await page.waitForSelector(tray);
+    assert.deepEqual(
+      await page.evaluate(() => {
+        const g = window.__kubb.game;
+        return [
+          g.meterShown,
+          g.timedSwing,
+          g.trail.ops.length,
+          g.out.aim.marker.on,
+        ];
+      }),
+      [null, null, 0, "b5"],
+    );
+    await picture(page, "small-fumble");
+  },
+);

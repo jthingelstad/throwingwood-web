@@ -1481,7 +1481,7 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
 }
 .hand-lesson {
   position: absolute;
-  top: calc(var(--safe-top) + 85px);
+  bottom: calc(var(--safe-bottom) + 16px);
   left: calc(var(--safe-left) + 12px);
   display: flex;
   gap: 6px;
@@ -1501,8 +1501,6 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
 }
 @media (orientation: portrait) {
   .hand-lesson {
-    top: auto;
-    bottom: calc(var(--safe-bottom) + 16px);
     flex-direction: column;
   }
   .hand-cue {
@@ -1516,5 +1514,18 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
     top: calc(var(--safe-top) + 82px);
     font-size: 14px;
     max-width: 48%;
+  }
+}
+
+/* Practice's row is in the swing coach's space on short phones. */
+.look-swing .hand-tray {
+  visibility: hidden;
+}
+@media (orientation: portrait) {
+  :root:not(.look-swing) #ui:has(.hand-tray) .hand-cue {
+    top: auto;
+    bottom: calc(var(--safe-bottom) + 92px);
+    left: 50%;
+    max-width: calc(100% - 32px);
   }
 }

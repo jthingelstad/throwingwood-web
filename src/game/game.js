@@ -2010,7 +2010,7 @@ export class Game {
 
   handLocked() {
     return (
-      this.hand4 && (this.lesson || !!this.timedSwing || !!this.pendingHand)
+      this.hand4 && (!!this.lesson || !!this.timedSwing || !!this.pendingHand)
     );
   }
 
