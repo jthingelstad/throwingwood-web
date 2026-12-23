@@ -257,3 +257,33 @@ test("the built worker caches one build, named by what it caches", () => {
     if (f.startsWith("/assets/")) assert.equal(build.sums[f], undefined, f);
     else assert.equal(build.sums[f], sum(f).slice(0, 16), f);
 });
+
+test("4.x installs the lazy games and their art without preloading them on every visit", async () => {
+  const { staticImports } = await import("../../tools/build.mjs");
+  const outputs = {
+    "main.js": {
+      entryPoint: "src/main.js",
+      imports: [
+        { path: "normal.js", kind: "import-statement" },
+        { path: "power.js", kind: "dynamic-import" },
+      ],
+    },
+    "power.js": {
+      entryPoint: "src/modes/power/index.js",
+      imports: [
+        { path: "art.svg", kind: "file-loader" },
+        { path: "mode.js", kind: "import-statement" },
+        { path: "fixtures.js", kind: "dynamic-import" },
+      ],
+    },
+    "mode.js": { imports: [{ path: "normal.js", kind: "import-statement" }] },
+    "fixtures.js": { entryPoint: "src/modes/power/fixtures.js" },
+  };
+  assert.deepEqual(staticImports(outputs, "src/main.js"), ["normal.js"]);
+  assert.deepEqual(staticImports(outputs, "src/main.js", { offline: true }), [
+    "normal.js",
+    "power.js",
+    "art.svg",
+    "mode.js",
+  ]);
+});

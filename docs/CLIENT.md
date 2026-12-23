@@ -2512,6 +2512,7 @@ host alone is the app; throwingwood.com's reading pages are not.
   device"). Install fetches the four pages
   (`precachePages`) and every file they load (`precacheFiles`: the client, its CSS, the
   neighbours' worker, the wasm, each carried engine's Lua bundle, the styles, fonts,
+  and in 4.x the lazy mode code, art and preview engine needed by existing games,
   sounds, icons, the home's scripts and the 28 avatars at 128 px, about 350 KB of
   them) and fails whole if one fails,
   or if a game page is not this build's (it must name `BUILD.main`, the client it

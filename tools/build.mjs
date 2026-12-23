@@ -306,14 +306,24 @@ async function buildStyles({ quiet }) {
 
 // The files an entry needs before it runs: what it imports, and what those import, but
 // nothing it imports on demand. `outputs` is esbuild's metafile's.
-export function staticImports(outputs, entryPoint) {
+export function staticImports(outputs, entryPoint, { offline = false } = {}) {
   const first = Object.keys(outputs).find(
     (file) => outputs[file].entryPoint === entryPoint,
   );
   const found = new Set();
   const walk = (file) => {
     for (const i of outputs[file]?.imports ?? []) {
-      if (i.external || i.kind !== "import-statement" || found.has(i.path))
+      if (i.external || found.has(i.path)) continue;
+      // The browser still loads modes on demand. An installed 4.x game
+      // needs each lazy entry and the files its bundle references before
+      // the first offline launch. Skip the development fixture loaders.
+      const mode = /^src\/modes\/[^/]+\/index\.js$/.test(
+        outputs[i.path]?.entryPoint ?? "",
+      );
+      if (
+        i.kind !== "import-statement" &&
+        !(offline && (mode || i.kind === "file-loader"))
+      )
         continue;
       found.add(i.path);
       walk(i.path);
@@ -440,6 +450,10 @@ export async function buildSite({
   }
 
   assets.chunks = staticImports(outputs, "src/main.js").map(urlOf);
+  if (stage4)
+    assets.offline = staticImports(outputs, "src/main.js", {
+      offline: true,
+    }).map(urlOf);
 
   // The stylesheets: one per kind of page (src/styles/pages/), bundled and minified
   // like the scripts, with the content's hash in the name.

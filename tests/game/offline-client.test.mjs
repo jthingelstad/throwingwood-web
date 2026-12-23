@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS } from "./browser.mjs";
+import { played, serve, VIEWPORTS } from "./browser.mjs";
 
 let available = false;
 try {
@@ -346,6 +346,59 @@ test("same installed game discovers a new emote, sound and badge without a new w
     assert.deepEqual(await read(), fresh);
     await ctx.setOffline(true);
     assert.deepEqual(await read(), fresh);
+  } finally {
+    await env.close();
+  }
+});
+
+test("an installed 4.x build has all mode modules, art and engines before the first offline pitch", async () => {
+  const env = await serve({ stage4: true });
+  try {
+    const ctx = await env.browser.newContext({ ...VIEWPORTS.phone });
+    await played(ctx);
+    await ctx.addInitScript(() => {
+      localStorage.setItem("kubb:testSw", '"on"');
+    });
+    const page = await ctx.newPage();
+    await page.goto(env.base + "/play/");
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    const sw = await fs.readFile(env.root + "/sw.js", "utf8");
+    const build = JSON.parse(sw.match(/const BUILD = (\{.*\});/)[1]);
+    // Never cache an account profile or a public availability response here.
+    assert(!build.files.some((f) => f.startsWith("/api/")));
+    assert.equal(
+      build.files.filter((f) => f.includes("/lua-sources-")).length,
+      4,
+    );
+    for (const name of ["art", "home-background"])
+      assert.equal(
+        build.files.filter(
+          (f) => f.startsWith("/assets/" + name + "-") && f.endsWith(".svg"),
+        ).length,
+        3,
+      );
+    // The mode registry may itself be in a shared chunk. An import of
+    // a development fixture is deliberately absent from the install.
+    const entries = new Set();
+    for (const path of build.files.filter(
+      (f) => f.startsWith("/assets/") && f.endsWith(".js"),
+    )) {
+      const js = await fs.readFile(env.root + path, "utf8");
+      for (const [, file] of js.matchAll(/import\("([^"]*chunk-[^"]+\.js)"\)/g))
+        if (build.files.includes(file)) entries.add(file);
+    }
+    assert.equal(entries.size, 3);
+    await ctx.setOffline(true);
+    await page.goto(env.base + "/p/" + CODE + "?solo=1");
+    await page.click("[data-test=hand-skip]");
+    await page.waitForSelector("body[data-ready='1']");
+    await page.evaluate(
+      async (entries) => {
+        for (const url of entries) await import(url);
+      },
+      [...entries],
+    );
+    await ctx.close();
   } finally {
     await env.close();
   }
