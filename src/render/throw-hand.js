@@ -8,7 +8,7 @@ import { hudTune } from "./throw-hud.js";
 
 export const handTune = {
   tip: 138, // px from the shoulder to the tip, at full size
-  hand: 58, // px from the shoulder to the grip
+  hand: 54, // px from the shoulder to the grip
   band: 30, // px: the marks' depth, out from the tip
   gap: 5,
   top: 0.3, // the swing's top, no higher than this much of the pitch
@@ -17,24 +17,39 @@ export const handTune = {
   restAlpha: 0.8,
   hold: 2600, // ms a let-down swing stays, frozen where it was missed
   ink: "#17140f",
-  skin: "#f0c49a",
+  skin: "#f3c79c",
+  skinShade: "#dba377",
+  wood: "#e6bd80",
+  woodShade: "#c5935a",
   sleeve: "#f2b705",
+  sleeveShade: "#d39a00",
   good: "#3fae4a",
   bad: "#e0402b",
 };
 
 const RAD = Math.PI / 180;
 
-// Where the swing stands: the middle of the pitch, over the controls. pitch: layout.js
-// L.pitch; floor: the y the lowest mark stays above.
-export function handBox({ pitch, top = 0, floor }) {
+// Where the swing stands on a screen laid out by layout.js (L). Upright: the middle of the
+// pitch, over the controls. Wide: beside the pitch, over the THROW button in the rail at the
+// meter's edge, a little wider than the rail where the grass has the room.
+export function handBox(L) {
   const t = handTune;
-  const w = pitch.x1 - pitch.x0;
   const reach = t.tip + t.gap + t.band;
-  const room = Math.max(120, floor - Math.max(top, floor * t.top));
-  const k = Math.min(1.25, (w / 2 - 8) / reach, room / (2 * reach));
+  const s = L.safe;
+  if (L.rail) {
+    const floor = L.hint.y - 12;
+    const half = Math.min(L.rail.width * 0.66, (floor - s.top - 8) / 2);
+    const k = Math.min(1.25, half / reach);
+    const r = reach * k;
+    const x = L.meterSide === "left" ? s.left + 10 + r : L.W - s.right - 10 - r;
+    return { x, y: floor - r, k, reach: r };
+  }
+  const p = L.pitch;
+  const floor = Math.min(p.y1, L.tray?.y ?? p.y1) - 8;
+  const room = Math.max(120, floor - Math.max(s.top, floor * t.top));
+  const k = Math.min(1.25, ((p.x1 - p.x0) / 2 - 8) / reach, room / (2 * reach));
   return {
-    x: (pitch.x0 + pitch.x1) / 2,
+    x: (p.x0 + p.x1) / 2,
     y: floor - reach * k - 6,
     k,
     reach: reach * k,
@@ -129,11 +144,11 @@ export function drawThrowHand(ctx, box, st, { alpha = 1, mono = false } = {}) {
     ? arm + (Math.max(arm, 105) - arm) * (1 - Math.exp(-st.thrown * 7))
     : arm;
   const [hx, hy] = handAt(b, swing, t.hand);
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = swinging ? alpha : 1; // solid at rest, so nothing shows through it
   ctx.save();
   ctx.translate(hx, hy);
   ctx.rotate(-swing * RAD);
-  ctx.scale(b.k * 1.12, b.k * 1.12);
+  ctx.scale(b.k * 0.96, b.k * 0.96);
   grip(ctx, { ink, mono, held: flown ? null : st.kubb ? "kubb" : "baton" });
   ctx.restore();
   // where the tip is, exactly
@@ -235,14 +250,22 @@ export function handWords(st) {
   return power && release ? [power, release] : [power ?? release];
 }
 
-// The hand hanging down from the wrist at 0,0, holding a baton or a kubb by its end.
-function grip(ctx, { ink, mono, held }) {
+// The forearm and the fist hanging down, the wrist at 0,0, round a baton or a kubb: the palm
+// behind it, four fingers across it and the thumb over them. Every part is solid, each in a
+// light and a shaded tone as the game's own pieces are. Exported for its picture.
+export function grip(ctx, { ink, mono, held }) {
   const t = handTune;
-  const fill = (c) => (mono ? "#ffffff" : c);
-  const shape = (path, color, width = 3.2) => {
-    if (color) {
-      ctx.fillStyle = fill(color);
-      ctx.fill(path);
+  const tone = (c) => (mono ? "#ffffff" : c);
+  const part = (d, color, { width = 3, shade = null, by = null } = {}) => {
+    const path = new Path2D(d);
+    ctx.fillStyle = tone(color);
+    ctx.fill(path);
+    if (shade && !mono) {
+      ctx.save();
+      ctx.clip(path);
+      ctx.fillStyle = shade;
+      ctx.fill(new Path2D(by));
+      ctx.restore();
     }
     ctx.lineWidth = width;
     ctx.strokeStyle = ink;
@@ -250,33 +273,60 @@ function grip(ctx, { ink, mono, held }) {
   };
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  // the forearm, and the wrist into the back of the hand
+  part(
+    "M-13 -62C-12 -44 -10 -34 -10 -24C-15 -18 -20 -10 -20 2L-19 26C-18 34 -10 37 -2 36L12 34C18 32 20 24 20 14L20 -4C20 -14 14 -20 11 -26C11 -36 13 -46 14 -62Z",
+    t.skin,
+    {
+      shade: t.skinShade,
+      by: "M4 -64H24V40H8C12 20 10 0 6 -14C2 -26 5 -44 4 -64Z",
+    },
+  );
+  // what it holds, against the palm
   if (held === "kubb") {
-    shape(new Path2D("M-15 4H15V71H-15Z"), "#e3bd84");
-    shape(new Path2D("M6 34V66"), null, 1.6);
+    part("M-16 0H16V76H-16Z", t.wood, {
+      shade: t.woodShade,
+      by: "M8 -2H19V78H8Z",
+    });
   } else if (held) {
-    shape(
-      new Path2D("M-8 4H8V64C8 69 5 71 0 71C-5 71 -8 69 -8 64Z"),
-      "#dcae6d",
-    );
-    shape(new Path2D("M3 36V62"), null, 1.6);
+    part("M-9 0H9V81C9 90 -9 90 -9 81Z", t.wood, {
+      shade: t.woodShade,
+      by: "M3 -2H12V92H3Z",
+    });
   }
-  shape(
-    new Path2D(
-      "M-11 -34C-12 -20 -15 -10 -17 2C-19 14 -16 26 -8 29L9 29C17 26 19 13 16 2C14 -9 12 -20 11 -34Z",
-    ),
+  // four fingers from the knuckles at the back, their tips toward the front
+  const w = held === "kubb" ? 4 : 0;
+  for (const [y, l, r] of [
+    [27, -17, 9],
+    [16.5, -20, 12],
+    [6, -21.5, 13],
+    [-4.5, -20, 11],
+  ]) {
+    const a = l - w / 2;
+    const b = r + w;
+    const h = 5.6;
+    part(
+      `M${a + h} ${y - h}H${b - h}A${h} ${h} 0 0 1 ${b - h} ${y + h}H${a + h}A${h} ${h} 0 0 1 ${a + h} ${y - h}Z`,
+      t.skin,
+      {
+        width: 2.4,
+        shade: t.skinShade,
+        by: `M${a - 2} ${y + 2.6}H${b + 2}V${y + 8}H${a - 2}Z`,
+      },
+    );
+  }
+  // the thumb, from the wrist over the first two fingers
+  part(
+    "M13 -23C20 -17 22 -8 18 -1C15 5 9 9 3 8C-2 7 -2 0 3 -1C7 -2 8 -5 6 -9C5 -14 7 -20 13 -23Z",
     t.skin,
+    { width: 2.6, shade: t.skinShade, by: "M22 -20C20 -4 12 2 0 4V14H26V-20Z" },
   );
-  shape(
-    new Path2D(
-      "M-16 6C-6 3 6 3 13 7M-17 14C-6 11 6 11 14 15M-14 22C-5 19 5 19 12 22",
-    ),
-    null,
-    2.2,
-  );
-  shape(
-    new Path2D("M12 -4C20 0 21 12 14 20C9 22 6 17 9 12C10 7 8 3 6 0"),
-    t.skin,
-    2.6,
-  );
-  shape(new Path2D("M-15 -56L15 -56L13 -29L-13 -29Z"), t.sleeve);
+  // the sleeve, pushed up the arm, with its cuff
+  part("M-18 -56C-20 -78 21 -78 19 -56L17 -36H-16Z", t.sleeve, {
+    shade: t.sleeveShade,
+    by: "M7 -84H24V-32H8Z",
+  });
+  part("M-18 -44C-6 -40 8 -40 19 -44L18 -33C8 -29 -6 -29 -17 -33Z", t.sleeve, {
+    width: 2.6,
+  });
 }

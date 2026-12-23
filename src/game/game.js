@@ -3296,13 +3296,7 @@ export class Game {
       Math.min(1, (this.handSize ?? 0) + (active ? step : -step)),
     );
     const f = this.handSize * this.handSize * (3 - 2 * this.handSize);
-    const p = this.L.pitch;
-    const tray = this.wide ? null : this.L.tray;
-    const box = handBox({
-      pitch: p,
-      top: this.L.safe.top,
-      floor: Math.min(p.y1, tray && tray.y > this.H / 2 ? tray.y : p.y1) - 8,
-    });
+    const box = handBox(this.L);
     // smaller about the shoulder's foot, so it rests low, clear of the kubbs
     const k = t.rest + (1 - t.rest) * f;
     const shown = {

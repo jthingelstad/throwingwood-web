@@ -4,20 +4,42 @@ import assert from "node:assert/strict";
 import { handAt, handBox, handWords } from "../../src/render/throw-hand.js";
 
 const bands = { powerLo: 127, powerHi: 131, releaseLo: 55, releaseHi: 65 };
-const phone = { pitch: { x0: 0, x1: 390, y1: 770 }, top: 0, floor: 762 };
+const safe = { left: 0, right: 0, top: 0, bottom: 0 };
 
-test("the swing fits the pitch: its marks inside both edges and over the controls", () => {
-  for (const place of [
-    phone,
-    { pitch: { x0: 0, x1: 320, y1: 480 }, top: 0, floor: 472 },
-    { pitch: { x0: 0, x1: 1000, y1: 800 }, top: 0, floor: 792 },
+test("upright, the swing fits the pitch, over the controls", () => {
+  for (const [W, y1] of [
+    [390, 770],
+    [320, 480],
   ]) {
-    const b = handBox(place);
+    const L = { W, safe, pitch: { x0: 0, x1: W, y1 }, tray: { y: y1 } };
+    const b = handBox(L);
     assert.ok(b.k > 0);
-    assert.ok(b.x - b.reach >= place.pitch.x0);
-    assert.ok(b.x + b.reach <= place.pitch.x1);
-    assert.ok(b.y + b.reach <= place.floor);
+    assert.ok(b.x - b.reach >= 0 && b.x + b.reach <= W);
+    assert.ok(b.y + b.reach <= y1);
   }
+});
+
+test("wide, it stands beside the pitch over the THROW button, at the meter's edge", () => {
+  for (const [W, H, width] of [
+    [1280, 800, 262],
+    [844, 390, 200],
+  ])
+    for (const meterSide of ["right", "left"]) {
+      const right = meterSide === "right";
+      const x = right ? W - width : 0;
+      const L = {
+        W,
+        H,
+        safe,
+        meterSide,
+        rail: { x, width },
+        hint: { y: H - 130 },
+      };
+      const b = handBox(L);
+      assert.ok(b.x - b.reach >= 0 && b.x + b.reach <= W);
+      assert.ok(b.y - b.reach >= 0 && b.y + b.reach <= L.hint.y);
+      assert.ok(right ? b.x > W * 0.7 : b.x < W * 0.3);
+    }
 });
 
 test("0 hangs down, the backswing goes left and the forward swing right", () => {
