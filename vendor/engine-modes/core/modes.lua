@@ -10,14 +10,16 @@
 --                           its first), which is the mode's with that game's own over it
 --   tw.modes.of(g)          the definition g plays (g.variant's id and game), or nil for Kubb
 --   tw.modes.hook(g, name)  the definition's hook `name` for game g, or nil (Kubb: nil)
+--   tw.modes.version(def)   the game's one version, "2" or "1.3" (rev, then its own rules number)
+--   tw.modes.versionRefusal(id, o, made)  why a game of it cannot be played here, or nil
 --   tw.modes.ids()          every registered id, sorted
---   tw.modes.offered()      { { id, name, rev, preview, play, seats, scenes, options?, games? } } sorted by
---                           id: what a client may ask to play (the API's `modes`)
+--   tw.modes.offered()      { { id, name, rev, version, preview, play, seats, scenes, options?, games? } } sorted
+--                           by id: what a client may ask to play (the API's `modes`)
 --
 -- A definition (every hook optional; MODES.md "Definition"):
 --   id        a short lower-case word, the `variant` value on the wire and in storage
 --   name      what players see
---   preview   true while the mode is a preview: a rule or number change raises `rev`
+--   preview   true while the mode is a preview: a change a game could meet raises `rev`
 --   rev       a whole number >= 1; a saved or shared game of another rev is refused
 --   scenes    the mode's own scenes, the first the default: entries of core/scenes's shape
 --             (`surface` and `set` default to the first of each). A scene belongs to one
@@ -220,38 +222,44 @@ function modes.get(id, game)
 	return def
 end
 
--- Why a game of mode `id` at revision `rev` (and its game `game`) cannot be played here, or
--- nil when it can. The words are for a player.
-function modes.refusal(id, rev, game)
-	local def = type(id) == "string" and byId[id] or nil
-	if not def then return "this game is a mode this version does not have" end
-	if rev ~= nil and rev ~= def.rev then
-		return "this game was started on another version of " .. def.name
-			.. ", which is still changing: start a new one"
-	end
-	if not modes.get(id, game) then return "this is a game of " .. def.name .. " this version does not have" end
-	return nil
+-- (4.0.15) The one version of the game a definition plays: "2", the mode's `rev`, or "1.3" for a
+-- game with a rules number of its own (`rules` in its `games` entry). Anything a game under way
+-- could meet raises it: rules, numbers, the computer's choices and its pace (docs/MODES.md).
+function modes.version(def)
+	return def.rules and def.rev .. "." .. def.rules or tostring(def.rev)
 end
 
--- (4.0.9) A game's own rules number (the `rules` of its entry in `games`), for a game whose
--- rules change apart from its mode's: the mode's `rev` would refuse every game of it. Why a
--- game made under rules `n` is not one `def` plays, or nil.
-function modes.rulesRefusal(def, n)
-	if def == nil or n == def.rules then return nil end
-	return "this game was started on another version of " .. (def.gameName or def.name)
-		.. ", which is still changing: start a new one"
-end
-
--- (4.0.10) Why match options `vo` of the definition `def` are not ones it takes here, or nil: an
--- option or a value a newer version has. Only for a mode that lists its `choices`.
-function modes.optionsRefusal(def, vo)
-	if not def or not def.choices or vo == nil then return nil end
+-- An option or a value a newer version has. Only for a mode that lists its `choices`.
+local function optionsRefusal(def, vo)
+	if not def.choices or vo == nil then return nil end
 	if type(vo) == "table" and pcall(def.options, vo) then return nil end
 	return "this game of " .. (def.gameName or def.name) .. " has options this version does not have"
 end
 
+-- (4.0.15) Why a game of mode `id` cannot be played here, or nil when it can: the one answer for
+-- a new match, a restore, a race and a pitch. `o` says which game it is: { game, rev, rules,
+-- options }. `made`: the game was made already, so a number it does not name is another
+-- version's; without it a number not named is this engine's. The words are for a player. Also
+-- "rules" (modes.refuse's code) when it is the game's version that differs.
+function modes.versionRefusal(id, o, made)
+	o = o or {}
+	local def = type(id) == "string" and byId[id] or nil
+	if not def then return "this game is a mode this version does not have" end
+	if (made or o.rev ~= nil) and o.rev ~= def.rev then
+		return "this game was started on another version of " .. def.name
+			.. ", which is still changing: start a new one", "rules"
+	end
+	local play = modes.get(id, o.game)
+	if not play then return "this is a game of " .. def.name .. " this version does not have" end
+	if (made or o.rules ~= nil) and o.rules ~= play.rules then
+		return "this game was started on another version of " .. (play.gameName or play.name)
+			.. ", which is still changing: start a new one", "rules"
+	end
+	return optionsRefusal(play, o.options)
+end
+
 -- An error with a code a client can test beside the words a player reads: the api's answer
--- carries both ({ error, code }). "rules": a game of other rules (rulesRefusal).
+-- carries both ({ error, code }). "rules": a game of another version (versionRefusal).
 local Refused = {}
 Refused.__tostring = function(e) return e.text end
 function modes.refuse(text, code) error(setmetatable({ text = text, code = code }, Refused), 0) end
@@ -306,10 +314,11 @@ function modes.offered()
 			for j, e in ipairs(d.games) do
 				local x = games[id][e.id]
 				own[j] = { id = e.id, name = e.name, play = x.play, seats = x.seats, rules = x.rules,
+					version = modes.version(x),
 					options = choicesOf(x) }
 			end
 		end
-		out[i] = { id = id, name = d.name, rev = d.rev, preview = d.preview, play = modes.get(id).play,
+		out[i] = { id = id, name = d.name, rev = d.rev, version = modes.version(modes.get(id)), preview = d.preview, play = modes.get(id).play,
 			seats = modes.get(id).seats, scenes = list, options = choicesOf(modes.get(id)), games = own }
 	end
 	return out

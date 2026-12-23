@@ -334,17 +334,13 @@ function shape.snapshot(d, strict)
 		if not tbl(gv) or gv.id ~= vid or gv.rev ~= d.opts.variantRev or gv.rev == nil or gv.game ~= d.opts.game then
 			return "the options and the game are not of one mode"
 		end
-		why = tw.modes.refusal(vid, gv.rev, gv.game)
+		why = tw.modes.versionRefusal(vid, { rev = gv.rev, game = gv.game, rules = gv.rules, options = d.opts.variantOptions }, true)
 		if why then return why end
 		def = tw.modes.get(vid, gv.game)
-		why = tw.modes.rulesRefusal(def, gv.rules)
-		if why then return why end
 		if def.game ~= gv.game then return "the game does not say which of the mode's it is" end
 	elseif d.opts.variantRev ~= nil or d.opts.variantOptions ~= nil or d.opts.game ~= nil then
 		return "a mode's options with no mode"
 	end
-	why = tw.modes.optionsRefusal(def, d.opts.variantOptions)
-	if why then return why end
 	why = game(sv.game, def, d.opts.variantOptions)
 	if why then return why end
 	if tbl(sv.debris) and sv.debris.exact ~= nil and not shape.validSeats(sv.debris.exact, sv.game.kubbs) then

@@ -131,11 +131,12 @@ race.laneOptions = laneOptions
 
 -- ---------- making one ----------
 
--- A race made under other rules than its game has now is refused, with the code "rules".
-function race.checkRules(opts, what)
-	local def = tw.modes.get(opts.variant, opts.game)
-	local why = tw.modes.rulesRefusal(def, opts.variantOptions.rules)
-	if why then tw.modes.refuse(what .. ": " .. why, "rules") end
+-- A race made at another version of its game is refused, with the code "rules" (`made`: a race
+-- there is, which names its rules).
+function race.checkVersion(opts, what, made)
+	local why, code = tw.modes.versionRefusal(opts.variant,
+		{ rev = opts.variantRev, game = opts.game, rules = opts.variantOptions.rules }, made)
+	if why then tw.modes.refuse(what .. ": " .. why, code) end
 end
 
 function race.new(game, o)
@@ -144,7 +145,7 @@ function race.new(game, o)
 	-- (4.0.9) a game with a rules number of its own keeps it in its options; a start made
 	-- under another number is refused
 	local vo = opts.variantOptions
-	if vo.rules ~= nil then race.checkRules(opts, "newMatch") end
+	race.checkVersion(opts, "newMatch")
 	vo.rules = tw.modes.get(opts.variant, opts.game).rules
 	local seats = seatsOf(opts)
 	assert(#seats >= 2 and #seats <= race.MAX_LANES, "newMatch: a race has 2 to " .. race.MAX_LANES .. " lanes")
@@ -275,14 +276,12 @@ function race.restore(game, d, control, opts)
 	if type(rs) ~= "table" or type(rs.lanes) ~= "table" or type(rs.rec) ~= "table" or type(d.lanes) ~= "table" then
 		bad("not a race")
 	end
-	local why = tw.modes.refusal(rs.id, rs.rev)
-	if why then bad(why) end
 	if rs.game ~= game.id or type(d.opts) ~= "table" then bad("not a race of this game") end
 	if type(d.opts) ~= "table" or d.opts.variant ~= rs.id or d.opts.game ~= rs.game or d.opts.variantRev ~= rs.rev then
 		bad("the race's options are not its own")
 	end
 	if type(d.opts.variantOptions) ~= "table" then bad("the race's options are not its own") end
-	race.checkRules(d.opts, "restore")
+	race.checkVersion(d.opts, "restore", true)
 	local shape = race.shapeProblem(d, game)
 	if shape then bad(shape) end
 	local r = setmetatable({ kind = "match", game = game, opts = d.opts, seed = int(d.opts.seed) }, Race)
@@ -1414,6 +1413,42 @@ function Race:sameWinnerLate(late)
 		if not rec.finish and not rec.out and rec.clock * 1000 < newMin then return false end
 	end
 	return true
+end
+
+-- (4.0.15) Whether a finished race between people is too close to call: judged by each racer's own
+-- times it has one winner, and by when their last throws reached the pitch another (late:
+-- stampsProblem's, each lane moved by its `last`). A computer's lane has no line, so it is
+-- in none of this. A lane that never finished was racing until the winner's throw reached it,
+-- and whatever it threw by then is in the log: nothing of its came first.
+function Race:tooCloseLate(late)
+	local rs = self.race
+	local W = rs.winner
+	local function by(L) return late and late[L] and late[L].last end
+	if rs.phase ~= "over" or not W or not by(W) then return false end
+	local won = rs.rec[W]
+	-- the kubbs a lane had down by the limit, and when it got there
+	local function down(L)
+		local n, at = 0, 0
+		for _, t in ipairs(rs.rec[L].splits) do
+			if t + by(L) <= rs.limit then n, at = n + 1, t + by(L) end
+		end
+		return n, at
+	end
+	for _, L in ipairs(rs.lanes) do
+		local rec = rs.rec[L]
+		if L ~= W and by(L) then
+			if rs.how == "king" then
+				if rec.finish and rec.finish + by(L) * 1000 <= won.finish + by(W) * 1000 then return true end
+			elseif rs.how == "out" then -- the last to go out wins
+				if rec.outAt + by(L) >= won.outAt + by(W) then return true end
+			elseif rs.how == "time" and not rec.out and not self.game.liveKey then -- one out is behind any still in
+				local n, at = down(L)
+				local wn, wat = down(W)
+				if n > wn or (n == wn and at <= wat) then return true end
+			end
+		end
+	end
+	return false
 end
 
 tw.speedRace = race

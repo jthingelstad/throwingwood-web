@@ -199,7 +199,7 @@ end
 -- major.minor its matches are pinned to (what a snapshot names), the snapshot's version and
 -- what this engine offers a shared match (docs/SESSION.md "A shared match you do not have
 -- to trust"): a client feature-detects by them, never by comparing versions.
-M.FEATURES = { "applyFrom", "rebuild", "togoBlind", "reasons", "snapshotEngine", "slices", "ground", "snapshotTransfer", "servedNames", "servedLook", "nameReels", "pitchNames", "botNames", "snapshotWithHash", "verifiedFacts", "banter", "modes" }
+M.FEATURES = { "applyFrom", "rebuild", "togoBlind", "togoRetract", "togoForfeit", "resignNow", "reasons", "snapshotEngine", "slices", "ground", "snapshotTransfer", "servedNames", "servedLook", "nameReels", "pitchNames", "botNames", "snapshotWithHash", "verifiedFacts", "banter", "modes" }
 function M.engineVersion()
 	local features = { table.unpack(M.FEATURES) }
 	if tw.body.tune.rounded > 0 then features[#features+1] = "pieceGeometry" end

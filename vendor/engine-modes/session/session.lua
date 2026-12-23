@@ -362,11 +362,12 @@ end
 -- The match options, checked and filled in (a plain table: it goes into the snapshot).
 -- (4.0.0) A game mode (core/modes): `variant` its id, `variantRev` the revision of its rules
 -- the match is pinned to, `game` which of its games (a mode of several; named or its first),
--- `variantOptions` its own options. All are absent for Kubb.
+-- `variantOptions` its own options. All are absent for Kubb. (4.0.15) `variantRules`, which the
+-- lobby writes for a game with a rules number of its own, is held to this engine's, never kept.
 -- Scenes, wind and stacking are Kubb's: a mode brings its own place.
 local function modeOptions(o)
-	local why = tw.modes.refusal(o.variant, o.variantRev, o.game)
-	if why then error("newMatch: " .. why, 0) end
+	local why, code = tw.modes.versionRefusal(o.variant, { rev = o.variantRev, game = o.game, rules = o.variantRules })
+	if why then tw.modes.refuse("newMatch: " .. why, code) end
 	local def = tw.modes.get(o.variant, o.game)
 	local c = {}
 	for k, v in pairs(o) do c[k] = v end
@@ -1952,6 +1953,8 @@ function Session:applyOther(a, t)
 	if t == "togo" then return self:applyTogo(a) end
 	if t == "togoCommit" then return self:applyTogoCommit(a) end
 	if t == "togoReveal" then return self:applyTogoReveal(a) end
+	if t == "togoRetract" then return self:applyTogoRetract(a) end
+	if t == "togoForfeit" then return self:applyTogoForfeit(a) end
 	assert(self.kind == "match", "only a match takes " .. tostring(t))
 	if t == "variant" then return self:applyVariant(a) end
 	local g = self.m.game
@@ -2018,6 +2021,14 @@ function Session:applyOther(a, t)
 		if stamp then self.finish = stamp end
 		if g.attacker == side and (self.phase == "throw" or self.phase == "variant") then
 			cmatch.resign(self.m)
+			if a.now == true and g.variant then self.resignPending = nil end
+			self:over()
+		elseif a.now == true and g.variant then
+			-- (4.0.15) in a game mode a resignation may end the match where it stands: before the
+			-- throw to go is decided, while kubbs are raised, on the other side's turn
+			cmatch.resign(self.m, side, true)
+			self.resignPending, self.settle, self.card = nil, nil, nil
+			self.togo, self.togoAt, self.togoHeld, self.togoReveals = nil, nil, nil, nil
 			self:over()
 		elseif g:cannotRaise() then
 			-- a kubb no end of which can stand in bounds: the turn waited for never comes
@@ -2302,7 +2313,9 @@ function session.restore(text, control, opts)
 	-- (4.0.3) a race (docs/notes/races.md): its definition restores it, each lane as a match
 	if type(d) == "table" and type(d.race) == "table" then
 		local def = tw.modes.get(d.race.id, d.race.game)
-		if not (def and def.race) then error("restore: " .. tw.modes.refusal(d.race.id, d.race.rev), 0) end
+		if not (def and def.race) then
+			error("restore: " .. (tw.modes.versionRefusal(d.race.id, { rev = d.race.rev, game = d.race.game }) or "not a race"), 0)
+		end
 		-- the race's own names (its options) as well as each lane's, which its restore checks
 		if opts and opts.names ~= nil then
 			tw.web.namecheck.strict(opts.names, "restore", function() return tw.web.namecheck.snapshot(d) end)
@@ -2346,7 +2359,8 @@ function session.restore(text, control, opts)
 	-- match's pitch (Session:pitchItems) in the frame a live session holds it in, the last
 	-- throw's
 	s.pitchFromMatch, s.frameSide = true, s.side
-	if s.opts.togo and not m.game.firstBy then
+	-- (4.0.15: and not given up before it was decided, resign with `now`)
+	if s.opts.togo and not m.game.firstBy and not cmatch.over(m) then
 		-- (1.4.0) the throw to go is undecided: its round and the batons already in
 		local t = type(d.togo) == "table" and d.togo or {}
 		s.togo = { round = I(t.round or 1), acts = { A = t.A, B = t.B },

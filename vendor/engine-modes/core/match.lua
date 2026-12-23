@@ -971,16 +971,21 @@ end
 
 -- Resign: the team on turn gives up (DESIGN 7: `G` on its own turn). The other team may
 -- only where the raising cannot be finished (Game:cannotRaise): its turn begins, and it
--- gives up on that.
-function match.resign(m, side)
+-- gives up on that. now (4.0.15, a game mode's match only): the side gives up where the
+-- game stands, whoever's turn it is.
+function match.resign(m, side, now)
 	local g = m.game
 	if g.phase == "over" then return false end
 	side = side or g.attacker
-	if side ~= g.attacker then
-		g:passStuckTurn()
-		countTurn(m)
+	if now then
+		g:concede(side)
+	else
+		if side ~= g.attacker then
+			g:passStuckTurn()
+			countTurn(m)
+		end
+		g:resign(side, order.thrower(orderOf(m), g))
 	end
-	g:resign(side, order.thrower(orderOf(m), g))
 	m.setup = nil
 	debris.clear(m.debris)
 	m.text = match.teamName(side, g) .. " resigned: " .. wins(g)

@@ -215,7 +215,12 @@ local function modeFeature(def) return "variant:" .. def.id .. ":" .. def.rev en
 -- before the option announces the same revision and would play the game without it.
 local function optionFeature(def, id) return modeFeature(def) .. ":" .. id end
 
--- What this engine announces: lobby.FEATURES, each mode it carries and each option of those.
+-- (4.0.15) And the rules number of a game with one of its own, which `rev` does not tell apart:
+-- "variant:speed:1:many:rules:3".
+local function rulesFeature(def) return modeFeature(def) .. ":" .. def.game .. ":rules:" .. def.rules end
+
+-- What this engine announces: lobby.FEATURES, each mode it carries, each option of those and
+-- the rules number of each game that has its own.
 function lobby.features()
 	local out = {}
 	for i, f in ipairs(lobby.FEATURES) do out[i] = f end
@@ -223,7 +228,9 @@ function lobby.features()
 		local first, seen = tw.modes.get(id), {}
 		out[#out + 1] = modeFeature(first)
 		for _, e in ipairs(first.games or { {} }) do
-			for _, c in ipairs(tw.modes.get(id, e.id).choices or {}) do
+			local def = tw.modes.get(id, e.id)
+			if def.rules then out[#out + 1] = rulesFeature(def) end
+			for _, c in ipairs(def.choices or {}) do
 				if not seen[c.id] then out[#out + 1] = optionFeature(first, c.id) end
 				seen[c.id] = true
 			end
@@ -264,8 +271,10 @@ function lobby.mayPlay(engine, match, lenient)
 	local setup = get(match, "setup")
 	local variant = truthy(setup) and get(setup, "variant") or nil
 	if why == nil and variant ~= nil then
-		local text = tw.modes.refusal(variant, get(setup, "variantRev") or 0, get(setup, "game"))
-			or tw.modes.optionsRefusal(tw.modes.get(variant, get(setup, "game")), get(setup, "variantOptions"))
+		-- (4.0.15) its rules number: matchOptions' `variantRules`, or as a race keeps it in its options
+		local vo = get(setup, "variantOptions")
+		local text = tw.modes.versionRefusal(variant, { rev = get(setup, "variantRev"), game = get(setup, "game"),
+			rules = get(setup, "variantRules") or get(vo, "rules"), options = vo }, true)
 		if text then out.ok, out.why, out.text = false, "variant", text end
 	end
 	return out
@@ -308,6 +317,7 @@ function lobby.startCheck(players, members, host, lenient, doc)
 		-- (4.0.0) every player's client must play the mode as this engine does, and (4.0.10)
 		-- have each option the host chose (a default is never in the document)
 		local needs = { modeFeature(def) }
+		if def.rules then needs[2] = rulesFeature(def) end
 		for _, c in ipairs(def.choices or {}) do
 			if get(get(doc, "variantOptions"), c.id) ~= nil then needs[#needs + 1] = optionFeature(def, c.id) end
 		end
@@ -335,8 +345,7 @@ function lobby.startCheck(players, members, host, lenient, doc)
 	local unavailable = scenes.unavailable(get(get(doc, "settings"), "scene"))
 	if unavailable then out.ok, out.why, out.text = false, "scene", unavailable end
 	if variantOf(doc) then
-		local refusal = tw.modes.refusal(variantOf(doc), nil, gameOf(doc))
-			or tw.modes.optionsRefusal(def, get(doc, "variantOptions"))
+		local refusal = tw.modes.versionRefusal(variantOf(doc), { game = gameOf(doc), options = get(doc, "variantOptions") })
 			or (#differ > 0 and "a player's app has another version of " .. def.name .. ": update it, then start")
 		if refusal then out.ok, out.why, out.text = false, "variant", refusal end
 	end
@@ -903,7 +912,7 @@ function lobby.setPitch(doc, pitch)
 	local changed = false
 	-- (4.0.0) the game mode, once, before anything is played: only one this engine carries
 	local variant = get(pitch, "variant")
-	if l.variant == nil and tw.modes.refusal(variant) == nil and l.n == 0 and not l.started
+	if l.variant == nil and tw.modes.versionRefusal(variant) == nil and l.n == 0 and not l.started
 		and #l.teams.A <= tw.modes.get(variant).seats and #l.teams.B <= tw.modes.get(variant).seats then
 		l.variant, l.open, l.series, changed = variant, false, nil, true
 		if not scenes.known(get(l.settings, "scene"), variant) then l.settings = nil end
@@ -1059,8 +1068,12 @@ lobby.BOT_NAMES_FROM = "3.0"
 -- (since 3.0.3; pitch.announce adds it). "botNames": it takes "<Level> Bot" as a
 -- computer player's name. A 3.0.0 to 3.0.2 engine refuses that name in a match, and its
 -- major.minor cannot tell those apart, so the lineup gives it only when every member
--- announces it.
-lobby.FEATURES = { "botNames" }
+-- announces it. "togoRetract" and "togoForfeit" (4.0.15): it takes a side's sealed baton to go
+-- back, or given up (docs/SESSION.md "A lost baton to go"); an engine without them refuses the
+-- action and falls out of step.
+-- "resignNow" (4.0.15): a resign with `now` ends a game mode's match at once; an engine without
+-- it lets the resignation wait, and falls out of step.
+lobby.FEATURES = { "botNames", "togoRetract", "togoForfeit", "resignNow" }
 -- The first engine whose `features` are believed. The pitch server merges `me` field by
 -- field, so an older client rejoining under the same member id leaves a stale `features`
 -- behind; but every client writes `engine` each time, and from 3.0.3 `engine` names the
@@ -1245,10 +1258,11 @@ function lobby.matchOptions(doc, lu, seed, start)
 	o.stacking = l.stacking
 	if l.variant then
 		-- (4.0.0) a game mode's match: its own options and scene, at the revision this engine plays
-		local why = tw.modes.refusal(l.variant, nil, l.game)
+		local why = tw.modes.versionRefusal(l.variant, { game = l.game })
 		if why then error(why, 0) end
 		local def = modeOf(l)
 		o.variant, o.variantRev, o.game, o.variantOptions = l.variant, def.rev, def.game, l.variantOptions
+		o.variantRules = def.rules
 		o.stacking, o.togo, o.computer, o.wind = nil, nil, nil, "off"
 		o.opening, o.raising = l.options.opening, l.options.raising
 		o.scene = sceneOf(l, o.scene)

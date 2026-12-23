@@ -149,4 +149,9 @@ function togo.text(e, v, rounds)
 	return s
 end
 
+-- (4.0.15) The same for a throw to go `side` gave up (session/togo applyTogoForfeit).
+function togo.forfeitText(side, rounds)
+	return "throw to go: Team " .. side .. " forfeit" .. (rounds > 1 and "; " .. rounds .. " rounds" or "")
+end
+
 tw.togo = togo

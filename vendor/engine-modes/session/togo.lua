@@ -169,6 +169,16 @@ local function install(session, Session, shared)
 		return "A"
 	end
 
+	-- `first` won the throw to go, `text` how (core/togo): turn 1, or what the mode gives a winner.
+	function Session:togoDecided(first, text)
+		cmatch.setFirst(self.m, first, text)
+		self.togo, self.togoAt = nil, nil
+		self.ts = throw.new { scene = self.opts.scene, surface = self.opts.surface, ground = self:groundOf(), set = self.opts.set }
+		self.side, self.lastThrower = nil, nil
+		self:firstDecided(first)
+		self:advance()
+	end
+
 	-- Both batons are in: throw both, judge them, and start turn 1 (or throw again).
 	function Session:togoResolve()
 		local tg = self.togo
@@ -211,12 +221,7 @@ local function install(session, Session, shared)
 			self.togo = { round = rounds + 1, acts = {} }
 			self:togoBegin()
 		else
-			cmatch.setFirst(self.m, v.first, result.text)
-			self.togo, self.togoAt = nil, nil
-			self.ts = throw.new { scene = self.opts.scene, surface = self.opts.surface, ground = self:groundOf(), set = self.opts.set }
-			self.side, self.lastThrower = nil, nil
-			self:firstDecided(v.first)
-			self:advance()
+			self:togoDecided(v.first, result.text)
 		end
 		rec.seq = nil
 		self.recording, self.recordSource = rec, self.togoShow
@@ -337,6 +342,54 @@ local function install(session, Session, shared)
 		tg.commits = tg.commits or {}
 		tg.commits[side] = a.commit
 		if self:togoMine() ~= self.togoAt then self:togoPrepare() end
+		return { ok = true, need = self:need() }
+	end
+
+	-- (4.0.15) A side whose sealed baton is lost, so that it can never reveal it (docs/SESSION.md
+	-- "A lost baton to go"). Before the other side's people have committed it takes its commitment
+	-- back; from then on a client may show its baton, so it can only give the throw to go up. A
+	-- computer's side never commits: its baton is made after the people's. Exactly one of the two
+	-- is open to a side that has committed and is not shown. `far` is the other side when it is
+	-- in; nil and why when the side may do neither.
+	local function lostBaton(self, a)
+		local tg = self.togo
+		if self.kind ~= "match" or self.phase ~= "togo" or not tg then return nil, "no throw to go" end
+		if not self.opts.togoBlind then return nil, "not a blind throw to go" end
+		if type(a) ~= "table" or I(a.round) ~= tg.round then return nil, "not this round" end
+		local side = a.side
+		if side ~= "A" and side ~= "B" then return nil, "no such side" end
+		if tg.acts[side] then return nil, "thrown" end
+		local commits = tg.commits or {}
+		if not commits[side] then return nil, "not committed" end
+		local far = side == "A" and "B" or "A"
+		return side, (commits[far] or tg.acts[far]) and not self:togoCpu(far) and far or nil
+	end
+
+	-- { type = "togoRetract", side, round }: the side owes its baton again. Taken, the snapshot is
+	-- the one from before the commitment. Returns { ok, need }, or ok = false and why.
+	function Session:applyTogoRetract(a)
+		local side, far = lostBaton(self, a)
+		if not side then return { ok = false, why = far, need = self:need() } end
+		if far then return { ok = false, why = "too late", need = self:need() } end
+		local tg = self.togo
+		tg.commits[side] = nil
+		if next(tg.commits) == nil then tg.commits = nil end
+		if self.togoReveals then self.togoReveals[side] = nil end
+		if self.togoHeld and self.togoHeld.side == side then self.togoHeld = nil end
+		-- the other side's client goes on aiming the baton it has up
+		if self:togoMine() ~= self.togoAt then self:togoPrepare() end
+		return { ok = true, need = self:need() }
+	end
+
+	-- { type = "togoForfeit", side, round }: the other side wins the throw to go, its baton thrown
+	-- or not. Returns { ok, need }, or ok = false and why.
+	function Session:applyTogoForfeit(a)
+		local side, far = lostBaton(self, a)
+		if not side then return { ok = false, why = far, need = self:need() } end
+		if not far then return { ok = false, why = "too early", need = self:need() } end
+		local text = togo.forfeitText(side, self.togo.round)
+		self.togoHeld, self.togoReveals = nil, nil
+		self:togoDecided(far, text)
 		return { ok = true, need = self:need() }
 	end
 
