@@ -145,6 +145,7 @@ import {
 } from "./plan-sliders.js";
 import { standSpan, groundAt } from "./stand-pad.js";
 import { prefs } from "./prefs.js";
+import { drawThrowHand, handBox, handTune } from "../render/throw-hand.js";
 import { pacing } from "./pacing.js";
 import { loadName, saveName } from "./player-name.js";
 import { namesOf } from "./names.js";
@@ -454,6 +455,9 @@ export class Game {
       typeof matchMedia === "function" &&
       matchMedia("(pointer: coarse)").matches;
     this.timedHidden = this.coarse;
+    // the throw drawn as a hand (render/throw-hand.js): a trial on a device that asked
+    // for it with ?throw=hand (main.js); the bar otherwise
+    this.throwHand = prefs.get("throwShow", null) === "hand";
     // the throw's nudge (src/game/nudge.js): a ghost throw on the meter for
     // a player who is stuck; `nudgeEnd`: a press on the meter has ended and
     // the next engine frame says whether it threw; `nudgeFreeze`: a fixed
@@ -2174,6 +2178,8 @@ export class Game {
   throwWord() {
     const last = this.timedLast;
     if (this.timedSwing || !last?.words) return null;
+    // the hand says what was missed itself; the button stays THROW
+    if (this.throwHand && last.letDown) return null;
     return performance.now() - last.at < 3000 ? last.words : null;
   }
 
@@ -3242,6 +3248,7 @@ export class Game {
   // runs or holds the tap's arm (fading at the end), else the plate.
   drawTimedMeter(st, { ghost = false } = {}) {
     this.timedDial(st);
+    if (this.throwHand) return this.drawHand(st);
     // with a mouse or keys the display stays at its home spot (a pointer hides
     // nothing), in full while aiming; the idle ghost draws it while it shows
     if (!this.hiddenOn()) {
@@ -3250,6 +3257,76 @@ export class Game {
     }
     if (!this.timedVisible) return this.drawSummonHint(st);
     this.drawHudMeter(st);
+  }
+
+  // The throw as a hand (render/throw-hand.js), at rest while the throw is aimed and
+  // full size once THROW is tapped; a let-down swing stays where it was missed.
+  drawHand(st) {
+    const t = handTune;
+    const now = performance.now();
+    const stroke = this.timedSwing;
+    const last = stroke ? null : this.timedLast;
+    const since = last ? now - last.at : Infinity;
+    const hand = { ...st, live: !!stroke, kubb: this.handKubb() };
+    let alpha = 1;
+    if (last?.letDown && since < t.hold) {
+      hand.miss = last.miss;
+      hand.arm = last.arm;
+      hand.back = last.back;
+      hand.phase =
+        last.miss === "release" || last.miss === "soon"
+          ? "swinging"
+          : "winding";
+      alpha = Math.min(1, (t.hold - since) / 300);
+    } else if (last?.stop != null && since < 2000) {
+      hand.thrown = since / 1000;
+      hand.arm = last.stop;
+      hand.back = last.back;
+      Object.assign(hand, last.bands);
+      alpha = Math.min(1, (2000 - since) / 400);
+    } else if (!stroke && this.playback) return;
+    const active = hand.live || hand.miss || hand.thrown != null;
+    // it grows as the swing starts, at once with reduced motion
+    const dt = Math.min(0.1, (now - (this.handAt ?? now)) / 1000);
+    this.handAt = now;
+    const step = this.reducedMotion?.matches ? 1 : dt / t.ease;
+    this.handSize = Math.max(
+      0,
+      Math.min(1, (this.handSize ?? 0) + (active ? step : -step)),
+    );
+    const f = this.handSize * this.handSize * (3 - 2 * this.handSize);
+    const p = this.L.pitch;
+    const tray = this.wide ? null : this.L.tray;
+    const box = handBox({
+      pitch: p,
+      top: this.L.safe.top,
+      floor: Math.min(p.y1, tray && tray.y > this.H / 2 ? tray.y : p.y1) - 8,
+    });
+    // smaller about the shoulder's foot, so it rests low, clear of the kubbs
+    const k = t.rest + (1 - t.rest) * f;
+    const shown = {
+      ...box,
+      k: box.k * k,
+      y: box.y + box.reach * (1 - k),
+    };
+    if (!active) alpha = t.restAlpha + (1 - t.restAlpha) * f;
+    if (!active) this.drawSummonHint(st);
+    this.meterShown = {
+      prompt: st.prompt || null,
+      distance: st.distance || null,
+      faded: false,
+      hand: true,
+      miss: hand.miss || null,
+    };
+    drawThrowHand(this.ctx, shown, hand, {
+      alpha,
+      mono: (this.shownScene ?? this.viewData?.scene) === "bw",
+    });
+  }
+
+  // Whether the throw in hand is a kubb's, not a baton's.
+  handKubb() {
+    return this.out?.aim?.projectile === "kubb";
   }
 
   // The throw as a heads-up display (render/throw-hud.js): light marks over
@@ -3354,6 +3431,9 @@ export class Game {
         this.timedLast = {
           words: timedWords({ why: timedLateWhy(stroke) }),
           letDown: true,
+          miss: timedLateWhy(stroke) === "deep" ? "power" : "release",
+          arm: timedArm(stroke, now),
+          back: stroke.back,
           at: performance.now(),
         };
         this.timedSwing = null;
@@ -3934,7 +4014,7 @@ export class Game {
       // own, or the computer's and another player's swing as the engine draws it
       if (!watching) this.drawTimedMeter(st, { ghost: !!nudge });
       else this.drawHudMeter(st, st.faded ? 0.55 : 1);
-      if (nudge) this.drawGhostOn(nudge, st);
+      if (nudge && !this.throwHand) this.drawGhostOn(nudge, st);
       // the throw's display teaches itself: the coach's chip is only the king in the
       // line (engine 1.13.0), this player's own aim only, over the ghost too
       // (coach.js withKing)
@@ -4804,6 +4884,9 @@ export class Game {
       this.timedLast = {
         words: timedWords(r),
         letDown: true,
+        miss: "start",
+        arm: timedArm(stroke, t),
+        back: 0,
         at: performance.now(),
       };
       return;
@@ -4822,6 +4905,9 @@ export class Game {
       back: stroke.back,
       stop: r.stop,
       letDown: !!r.why,
+      miss: r.why ? (r.why === "early" ? "soon" : "release") : null,
+      arm: timedArm(stroke, t),
+      bands: this.throwBands ? { ...this.throwBands } : null,
       at: performance.now(),
     };
     if (r.why) return;

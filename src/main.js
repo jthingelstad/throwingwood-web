@@ -255,6 +255,13 @@ const observing = params.get("observe") === "1";
   else if (asked === "pitch") prefs.set("view", "whole");
   else if (asked === "auto") prefs.set("view", null);
 }
+// The throw drawn as a hand (render/throw-hand.js), a trial: ?throw=hand turns it on for
+// this device, ?throw=bar goes back to the bar.
+{
+  const asked = params.get("throw");
+  if (asked === "hand") prefs.set("throwShow", "hand");
+  else if (asked === "bar") prefs.set("throwShow", null);
+}
 // Watching the other side throw (engine 1.13.2's watch cameras): the director, "tv", cuts
 // between three angles by default; ?cam=near, side or target holds one on this device,
 // ?cam=off keeps the engine's end camera, ?cam=tv goes back to the default.
