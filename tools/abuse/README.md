@@ -39,5 +39,11 @@ Two troubles at one seed differ by which kinds were asked for, so keep the comma
 `games.jsonl`) with the seed. The local api limits sign-ins, so a run starts new servers before
 it is reached; with `--at-once=2` it does not, and stops when the limit is reached.
 
+A line under a game, such as `(A's reload did not happen: ...)`, is trouble that was tried and
+failed (`failed` in `games.jsonl`): that game says nothing about it. With `--at-once=2` a server
+error is a game's only when it names that game's pitch or players. Any that no game took are
+printed as `SERVER` and kept in `<out>/server-errors.jsonl`; a failed game's `server.jsonl` then
+holds the lines of both.
+
 It does not cover: Safari or a real phone, checking in sections (the servers here check a game
 whole), a rematch on the same pitch, three or more people on a pitch, or a watcher.

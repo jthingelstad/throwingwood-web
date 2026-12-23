@@ -97,7 +97,7 @@ export const TROUBLE = {
         await wait(500);
       }
     }
-    say("never could resign");
+    throw new Error("never could resign");
   },
 };
 export const WHOLE = {
@@ -163,6 +163,9 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
     say("!", `${kind}: ${text}`);
   };
   const from = world.lines.length;
+  const here = { alone: true };
+  world.playing.add(here);
+  if (world.playing.size > 1) for (const x of world.playing) x.alone = false;
   const names = ["Ada Birch", "Bo Ash"].slice(0, spec.shared ? 2 : 1);
   const players = [];
   const trouble = spec.trouble ?? [];
@@ -201,12 +204,19 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
     for (const e of p.errors)
       if (!expected(e, trouble, p))
         bad("page-error", `${p.who} ${e.where} ${e.text}`);
+  // with another game going at once, only an error that names this one's pitch or players is
+  // this one's; the rest are told by the run (run.mjs)
+  const ours = [spec.code, ...players.flatMap((p) => [p.id, p.tag])].filter(
+    Boolean,
+  );
   for (const l of world.lines.slice(from)) {
-    if (l.level === "error" || l.event === "error")
-      bad("server-error", JSON.stringify(l).slice(0, 600));
-    if (l.text?.[0] === "push refused" || /failed/.test(l.text?.[0] ?? ""))
-      bad("server-error", JSON.stringify(l.text).slice(0, 600));
+    const text = serverError(l);
+    if (!text || l.told) continue;
+    if (!here.alone && !ours.some((x) => text.includes(x))) continue;
+    l.told = true;
+    bad("server-error", text.slice(0, 600));
   }
+  world.playing.delete(here);
   const ms = Date.now() - t0;
   const known = knownFault(problems);
   const result = {
@@ -218,6 +228,10 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
     ended: players.map((p) => `${p.last?.winner}/${p.last?.how}`),
     late: players.filter((p) => p.sentLate).map((p) => p.who),
     met: trouble.filter((t) => t.met || WHOLE[t.kind]).map((t) => t.kind),
+    // trouble that was tried and did not happen: this game says nothing about it
+    failed: trouble
+      .filter((t) => t.failed)
+      .map(({ who, kind, failed }) => ({ who, kind, why: failed })),
     problems,
   };
   if (problems.length && out) {
@@ -267,6 +281,15 @@ export async function playGame(world, spec, { out, onLog = null } = {}) {
   }
   for (const p of players) await p.close().catch(() => {});
   return result;
+}
+
+// What a line of the servers' log says went wrong, or null.
+export function serverError(l) {
+  if (l.level === "error" || l.event === "error") return JSON.stringify(l);
+  const first = l.text?.[0];
+  return first === "push refused" || /failed/.test(first ?? "")
+    ? JSON.stringify(l.text)
+    : null;
 }
 
 // A short name for how a game is played apart from its seed: one seed is played with
@@ -454,15 +477,18 @@ async function run(p, { g, spec, r, say, bad, stop, cap, trouble, players }) {
         (async () => {
           await wait(t.after ?? 0);
           if (p.last?.over) return;
-          t.met = true;
           say(p.who, `>> ${t.kind} at ${p.last?.acts} ${p.last?.phase}`);
           await TROUBLE[t.kind](p, r.fork(1000 + t.at), (x) =>
             say(p.who, `>> ${x}`),
           );
+          t.met = true;
           await throttle(p).catch(() => {});
           say(p.who, `<< ${t.kind}`);
         })()
-          .catch((e) => say(p.who, `<< ${t.kind} failed: ${short(e)}`))
+          .catch((e) => {
+            t.failed = short(e);
+            say(p.who, `<< ${t.kind} failed: ${t.failed}`);
+          })
           .finally(() => {
             quiet--;
             moved = Date.now();
