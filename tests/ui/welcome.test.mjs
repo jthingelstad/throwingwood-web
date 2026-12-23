@@ -3,12 +3,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  firstVisit,
   readCode,
   JOIN_WORDS,
   WELCOME_WORDS,
   arrivingLine,
 } from "../../src/ui/welcome.js";
 import { makePitchCode, PITCH_CODE } from "../../src/net/pitch-client.js";
+
+test("a pitch recognizes a returning player from either hand or a recorded game", () => {
+  const prefs = new Map();
+  assert.equal(firstVisit(prefs), true);
+  prefs.set("handProgress", { lesson: true });
+  assert.equal(firstVisit(prefs), true);
+  for (const [key, value] of [
+    ["handProgress", { throws: 1 }],
+    ["handProgress", { finished: true }],
+    ["throwsMade", 1],
+    ["playedMatch", true],
+  ])
+    assert.equal(firstVisit(new Map([[key, value]])), false);
+});
 
 test("the whole code, however it was read out", () => {
   assert.equal(readCode("k7q2 xbm4 9hft"), "k7q2xbm49hft");

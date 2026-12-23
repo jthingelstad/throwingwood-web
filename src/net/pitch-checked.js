@@ -5,7 +5,7 @@
 import { phrase, sentence } from "../game/translate.js";
 import { outOfStepCard, kickCard } from "../ui/out-of-step.js";
 import { backToLobby } from "./lobby.js";
-import { senderMay } from "./seats.js";
+import { controlFor, senderMay } from "./seats.js";
 import { h } from "../ui/dom.js";
 import { NAMES_REPLAY } from "../replay/player.js";
 import { NamesRefused } from "../engine/index.js";
@@ -427,6 +427,26 @@ export class PitchChecked {
     )
       return null;
     if (!resignedStuck({ ...need, resignPending: side })) return null;
+    // Only the member who committed could have retained the reveal. A
+    // teammate may now control the same side after a disconnect. Prefer
+    // the recorded sender. When the log is absent ask the engine who
+    // would throw this baton (committed sides are no longer in owe).
+    const log = this.room.log;
+    const sender =
+      log?.n === this.local.n &&
+      log?.acts?.findLast(
+        ({ a }) =>
+          a?.type === "togoCommit" && a.side === side && a.round === need.round,
+      )?.m;
+    if (
+      sender
+        ? sender !== this.you
+        : !controlFor(this.ctx(), this.you, {
+            ...need,
+            owe: [side],
+          }).togo?.includes(side)
+    )
+      return null;
     const kept = g.blindKept?.get(`${need.round}:${side}`);
     if (kept?.reveal?.type === "togoReveal" && kept.reveal.side === side)
       return null;
