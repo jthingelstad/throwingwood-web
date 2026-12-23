@@ -1,14 +1,12 @@
 // The Speedway: Speed Kubb's own place, a scene maker in the manner of src/render/neon.js,
-// used only by this mode and in no list of scenes. A bright hall with a row of pitches
-// side by side like lanes, yours in the middle and your opponent's beside it, each with
-// its lane colour across its near end and its three start lights on the far wall, and
-// the race clock high on that wall over your pitch. Clean and light, so the eye goes to
-// the wood.
+// used only by this mode and in no list of scenes. A race hall, as in Home's picture of it
+// (its walls: hall.js), with a row of pitches side by side like lanes, yours in the middle
+// and your rivals' beside it. Each has its colour down its sides and out to the far wall, a
+// dark bay behind its far baseline that its wood stands clear against, and its timing board
+// and three start lights before that wall.
 //
-// The opponent's pitch is drawn from the race (race.js): its five kubbs and king stand
-// until their real throws knock them down, then fall where you can see them from your
-// own baseline. Room is kept for more lanes than two (LANES): a lane with nobody in it
-// stands set up and still.
+// The rivals' pitches are drawn from the race (race.js, rivals.js). Room is kept for more
+// lanes than two (LANES): a lane with nobody in it stands set up and still.
 import { projectPoly } from "../../render/camera.js";
 import {
   groundLines,
@@ -23,24 +21,23 @@ import { INK, setOf } from "../../render/palette.js";
 import { clock } from "./words.js";
 import { colourOf, isIn, shortName } from "./many-view.js";
 import { makeField, woodOf } from "./field.js";
+import { HALL, chequerLine, drawWall, makeStill, setOut } from "./hall.js";
 
 export const PAINT = {
   ground: {
     pitch: "#78c25a", // the lanes' turf
-    rough: "#dde3e8", // the hall's floor, pale resin
-    speck: "#c9d1d8",
-    sky: "#f4f6f8",
-    haze: "#eef1f4",
+    rough: HALL.floor, // the hall's floor, boards
+    speck: "#dfb983",
+    sky: HALL.cream,
+    haze: HALL.cream,
     line: "#ffffff",
     noSpeck: true,
   },
   turf: "#78c25a",
   turfStripe: "#6db650",
   floorLine: "#ffffff",
-  wall: "#ffffff",
-  wallBand: "#c9d4de",
-  ceiling: { top: "#cfd8e0", low: "#f4f6f8" },
-  board: "#232a35", // a slate, not black: the hall stays light
+  ceiling: { top: "#d9c99c", low: HALL.cream },
+  board: "#192e40",
   digits: "#ffd23f",
   // a lane's colour, the order lanes are handed out: yours, theirs, then the rest
   lanes: ["#ffd23f", "#3b82f6", "#f25c54", "#2bb673", "#b07cf0"],
@@ -54,7 +51,9 @@ export const tune = {
   backY: -9, // m, the wall behind the throwers
   sideX: 24, // m, the side walls
   wallH: 7.5,
+  sideBay: 4.4, // m, an arch of the side walls: five to a wall
   lightsFor: 3000, // ms after GO the lights stay green
+  runOut: { bay: 10.4, square: 0.25 }, // m, where the bay ends, and the line's squares
   // a lane's timing board (m): where it stands past the far baseline, its half width,
   // its foot and top, its lights' housing above it
   board: {
@@ -64,6 +63,7 @@ export const tune = {
     top: 0.86,
     lights: 0.5,
     housing: 0.3,
+    edge: 0.045,
   },
 };
 
@@ -166,32 +166,30 @@ const boxOf = (p) => {
   return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
 };
 
-// The hall: its walls with a band at eye height, the lane lines and each lane's run-out
+let WALLS = null; // the walls set out, once
+
+// The hall: its walls (hall.js), the lane lines and each lane's run-out
 // on the floor, and each lane's timing board.
-function drawHall(ctx, cam, kx, B, race, turned) {
+function drawHall(ctx, cam, kx, B, race, turned, walls) {
   const W = tune.wallY;
   const S = tune.sideX;
   const H = tune.wallH;
   const f = (y) => (turned ? 8 - y : y);
   const fx = (x) => (turned ? -x : x);
-  const facing = (nx, ny, x, y) => (cam.px - x) * nx + (cam.py - y) * ny > 0;
-  // the walls that face the camera, the far one last (it carries the clock)
-  const walls = [
-    [fx(-S), f(tune.backY), fx(S), f(tune.backY)],
-    [fx(-S), f(tune.backY), fx(-S), f(W)],
-    [fx(S), f(tune.backY), fx(S), f(W)],
-  ];
-  for (const [x0, y0, x1, y1] of walls) {
-    const nx = y1 - y0,
-      ny = x0 - x1;
-    const mx = (x0 + x1) / 2,
-      my = (y0 + y1) / 2;
-    if (!facing(nx, ny, mx, my) && !facing(-nx, -ny, mx, my)) continue;
-    wall(ctx, cam, x0, y0, x1, y1, H, PAINT.wall);
-    wall(ctx, cam, x0, y0, x1, y1, 1.1, PAINT.wallBand);
-  }
-  wall(ctx, cam, fx(-S), f(W), fx(S), f(W), H, PAINT.wall);
-  wall(ctx, cam, fx(-S), f(W), fx(S), f(W), 1.1, PAINT.wallBand);
+  // the walls that face the camera, the far one last (the boards stand before it)
+  const { far, side } = (WALLS ??= {
+    far: setOut(2 * S, tune.spacing, H),
+    side: setOut(W - tune.backY, tune.sideBay, H),
+  });
+  walls(ctx, cam, (c) => {
+    for (const [x0, y0, x1, y1, layers] of [
+      [fx(-S), f(tune.backY), fx(S), f(tune.backY), far],
+      [fx(-S), f(tune.backY), fx(-S), f(W), side],
+      [fx(S), f(tune.backY), fx(S), f(W), side],
+      [fx(-S), f(W), fx(S), f(W), far],
+    ])
+      drawWall(c, cam, B, layers, x0, y0, x1, y1);
+  });
   // lane lines down the floor between the pitches
   const segs = [];
   for (let i = -3; i <= 3; i++) {
@@ -199,22 +197,34 @@ function drawHall(ctx, cam, kx, B, race, turned) {
     segs.push([x, f(-6), x, f(W - 0.5)]);
   }
   groundLines(ctx, cam, segs, PAINT.floorLine, 2 / kx);
-  // each lane runs out to the wall in its colour, pale
+  // past its far baseline each lane has a dark bay, which its wood stands clear against, a
+  // chequered line, and its colour out to the wall
+  const G = tune.runOut;
   LANES.forEach((n) => {
     const x = fx(n * tune.spacing);
-    const y0 = f(8.9),
-      y1 = f(W - 0.2);
-    ctx.globalAlpha = n === 0 ? 0.5 : 0.32;
-    groundRect(
+    const colour = pitchColour(race, n);
+    const strip = (x0, y0, x1, y1, fill) =>
+      groundRect(
+        ctx,
+        cam,
+        x + x0,
+        Math.min(f(y0), f(y1)),
+        x + x1,
+        Math.max(f(y0), f(y1)),
+        fill,
+      );
+    strip(-2.5, 8, 2.5, G.bay, HALL.bay);
+    strip(-2.5, G.bay + 2 * G.square, 2.5, W, colour);
+    chequerLine(
       ctx,
       cam,
-      x - 2.2,
-      Math.min(y0, y1),
-      x + 2.2,
-      Math.max(y0, y1),
-      pitchColour(race, n),
+      x - 2.5,
+      x + 2.5,
+      Math.min(f(G.bay), f(G.bay + 2 * G.square)),
+      G.square,
     );
-    ctx.globalAlpha = 1;
+    // and its colour down both its sides
+    for (const at of [-2.98, 2.76]) strip(at, -6, at + 0.22, W, colour);
   });
 
   // each lane's timing board, standing on the floor past its far baseline: that lane's
@@ -230,8 +240,8 @@ function drawHall(ctx, cam, kx, B, race, turned) {
       : t >= 0
         ? 4
         : Math.min(3, Math.floor(((t + C) / C) * 3) + 1);
-  const G = tune.board;
-  const by = f(G.y);
+  const T = tune.board;
+  const by = f(T.y);
   // on a phone the second game's own board goes once its lights have: the tiles over it say
   // who is in, and there is no room to say it twice
   const phone =
@@ -240,28 +250,51 @@ function drawHall(ctx, cam, kx, B, race, turned) {
     if (n === 0 && phone && race?.view?.many && t > tune.lightsFor) continue;
     const x = fx(n * tune.spacing);
     const lane = n === 0 ? race?.mine : n === 1 ? race?.theirs : null;
-    // the board and the housing of its lights
-    const p = wall(
+    // the board and the housing of its lights, in a pale frame
+    const e = T.edge;
+    wall(
       ctx,
       cam,
-      x - G.half,
+      x - T.half - e,
       by,
-      x + G.half,
+      x + T.half + e,
       by,
-      G.top,
-      PAINT.board,
-      G.foot,
+      T.top + e,
+      HALL.cream,
+      T.foot - e,
     );
     wall(
       ctx,
       cam,
-      x - G.lights,
+      x - T.lights - e,
       by,
-      x + G.lights,
+      x + T.lights + e,
       by,
-      G.top + G.housing,
+      T.top + T.housing + e,
+      HALL.cream,
+      T.top,
+    );
+    const p = wall(
+      ctx,
+      cam,
+      x - T.half,
+      by,
+      x + T.half,
+      by,
+      T.top,
       PAINT.board,
-      G.top,
+      T.foot,
+    );
+    wall(
+      ctx,
+      cam,
+      x - T.lights,
+      by,
+      x + T.lights,
+      by,
+      T.top + T.housing,
+      PAINT.board,
+      T.top,
     );
     if (p) {
       const b = boxOf(p);
@@ -308,22 +341,22 @@ function drawHall(ctx, cam, kx, B, race, turned) {
       wall(
         ctx,
         cam,
-        x - G.half,
+        x - T.half,
         by,
-        x + G.half,
+        x + T.half,
         by,
-        G.foot + 0.06,
+        T.foot + 0.06,
         pitchColour(race, n),
-        G.foot,
+        T.foot,
       );
     }
-    const zc = G.top + G.housing / 2;
-    const r = G.housing * 0.36;
+    const zc = T.top + T.housing / 2;
+    const r = T.housing * 0.36;
     // the second game's lights, dark once the start is past, count a rival's cracks
     const L = lit ? null : rivalAt(race, n);
     const cracks = L ? (race.view.lanes[L].cracks ?? 0) : 0;
     for (let i = 0; i < 3; i++) {
-      const bx = x + (turned ? 1 : -1) * (i - 1) * G.housing * 0.95;
+      const bx = x + (turned ? 1 : -1) * (i - 1) * T.housing * 0.95;
       const q = projectPoly(
         cam,
         [bx - r, bx + r, bx + r, bx - r],
@@ -355,6 +388,7 @@ function drawCeiling(ctx, cam, kx, B) {
 // race: this match's Race (race.js), or null for a still picture.
 export function makeSpeedway({ reduced = false, race = null } = {}) {
   const field = race ? makeField(race, { reduced }) : null;
+  const walls = makeStill();
   // a rival's sent kubbs in their senders' colours, as yours are
   const sentPaint = (pieces) =>
     pieces.map((q) =>
@@ -374,7 +408,7 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
     throwEdge: true, // a light place: the throw's marks each on a dark edge (throw-hud.js)
     sky: drawCeiling,
     beyond: (ctx, cam, kx, B, G, scene) =>
-      drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B"),
+      drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B", walls),
     scenery: (ctx, cam, kx, B, G, scene) => {
       const turned = scene?.pitchFrame === "B";
       const set = setOf(scene?.set || "usa");
