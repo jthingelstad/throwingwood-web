@@ -144,3 +144,24 @@ English fallback. Swedish and German are draft examples. No new language is
 enabled by this contract. The `privateModes` cases record the current
 account filter for a build that carries all three modes. They describe the
 private build only.
+
+### The same game on 4.1.0
+
+[baseball-hand-4.1.json](../tests/fixtures/baseball-hand-4.1.json) carries the
+start, starting hash, action hashes and saved position from kubb-engine v4.1.0.
+Check `referenceSha256` against the bytes of `baseball-hand.json`. Keep that
+file's setup, four strokes, nine actions and facts. Use the companion's
+`engine`, `start`, `h0` and `save` and pair each action at index `i` with
+`hashes[i]`. Each engine needs its own snapshot and hashes.
+
+With an unpacked kubb-engine v4.1.0 source tree, run from this repo's root
+
+```sh
+TW_BASEBALL_41_DIR=/path/to/kubb-engine-4.1.0 node --test tests/contract/baseball-hand.test.mjs
+```
+
+The test checks the Lua bundle against the tag's `engine.json` digest
+recorded in the companion. It then regenerates the game and checks both
+replays in memory, including final hash changes and games labelled with the
+other minor. The regular suite checks the fixture pairing and runs the
+vendored 4.0 replay checks without an external engine.
