@@ -7,18 +7,19 @@ import { projectPoly } from "../../render/camera.js";
 import { groundRect, polyPath } from "../../render/scenery.js";
 
 export const HALL = {
-  glass: "#a9dbe2",
-  far: "#5eabc1", // the hills outside
-  cloud: "#fff6de",
-  bar: "#3f7893", // between the panes
-  steel: "#255270",
-  steelDark: "#123a52",
+  glass: "#7dbbcb",
+  far: "#3f8ba5", // the hills outside
+  cloud: "#d5e9e4",
+  bar: "#2f6680", // between the panes
+  steel: "#1f4761",
+  steelDark: "#0f3044",
+  wall: "#4a7c8f", // over the arches: dark enough for the throw's white marks
   cream: "#f3e5be",
   foot: "#204664",
   chequer: ["#fff6de", "#1c2d3e"],
   rail: "#e74928",
   banner: "#f4af21",
-  floor: "#efcf9d",
+  floor: "#b9854f",
   // behind a far baseline: wood stands pale and clear against it
   bay: "#3f7893",
 };
@@ -69,7 +70,7 @@ export function setOut(length, bay, top) {
   const cloud = layer(HALL.cloud);
   const far = layer(HALL.far);
   const bars = layer(HALL.bar);
-  const cream = layer(HALL.cream);
+  const wall = layer(HALL.wall);
   const steel = layer(HALL.steel);
   const dark = layer(HALL.steelDark);
   const banner = layer(HALL.banner);
@@ -98,7 +99,7 @@ export function setOut(length, bay, top) {
     // the wall over the arch, then the arch: its ring, and the dark of its edge
     const arch = curve(c, r, T.arch);
     band(
-      cream,
+      wall,
       arch,
       arch.map(([u]) => [u, top]),
     );
@@ -113,7 +114,7 @@ export function setOut(length, bay, top) {
   for (let k = -1; k <= 2 * n; k++) {
     const c = (k - n + 0.5) * bay;
     // (the first and the last run out to the wall's ends)
-    cream.push(
+    wall.push(
       box(
         k < 0 ? -half : c - T.column,
         T.foot,

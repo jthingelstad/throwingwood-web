@@ -27,16 +27,16 @@ export const PAINT = {
   ground: {
     pitch: "#78c25a", // the lanes' turf
     rough: HALL.floor, // the hall's floor, boards
-    speck: "#dfb983",
-    sky: HALL.cream,
-    haze: HALL.cream,
+    speck: "#a5733f",
+    sky: HALL.wall,
+    haze: HALL.wall,
     line: "#ffffff",
     noSpeck: true,
   },
   turf: "#78c25a",
   turfStripe: "#6db650",
   floorLine: "#ffffff",
-  ceiling: { top: "#d9c99c", low: HALL.cream },
+  ceiling: { top: "#2f5a70", low: HALL.wall },
   board: "#192e40",
   digits: "#ffd23f",
   // a lane's colour, the order lanes are handed out: yours, theirs, then the rest
