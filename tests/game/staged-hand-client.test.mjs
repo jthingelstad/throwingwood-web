@@ -610,9 +610,16 @@ browserTest(
     const ended = await synced((v) => v.every((s) => s.kind === "over"));
     const winner = batter === host ? "B" : "A";
     assert.ok(ended.every((s) => s.winner === winner));
-    await local.verified();
-    const kept = await local.api.store.getGame(code, 1);
-    assert.equal(kept.variant, "baseball");
+    // The final frame can reach all browsers before the server has
+    // queued its verification. Wait for this result, not just an empty queue.
+    let kept;
+    for (let i = 0; i < 100; i++) {
+      await local.verified();
+      kept = await local.api.store.getGame(code, 1);
+      if (kept?.checked) break;
+      await delay(50);
+    }
+    assert.equal(kept?.variant, "baseball");
     assert.equal(kept.checked?.ok, true);
     const url = local.apiUrl + "/replay?pitch=" + code + "&n=1";
     const kubb = await (await fetch(url)).json();
@@ -744,7 +751,7 @@ browserTest(
 browserTest(
   "installed Home launches an offline guest Power game and keeps it on the device",
   async (t) => {
-    const p = await player(t, { ...VIEWPORTS.phone, locale: "sv-SE" });
+    const p = await player(t, { ...VIEWPORTS.portrait, locale: "sv-SE" });
     const ctx = p.context();
     await played(ctx);
     await ctx.addInitScript(() => {
