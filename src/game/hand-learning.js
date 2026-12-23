@@ -15,6 +15,7 @@ export function handLearning(
     store.set("handProgress", memory);
   };
   const eligible = (game) =>
+    !counter().kid &&
     game.hand4 &&
     /^4\.1\./.test(game.engine?.version) &&
     !game.observing &&
@@ -45,7 +46,13 @@ export function handLearning(
       return ordinal;
     },
     landed(ordinal, result) {
-      if (!ordinal || !result?.legal || !(result.down > 0) || read().hit)
+      if (
+        counter().kid ||
+        !ordinal ||
+        !result?.legal ||
+        !(result.down > 0) ||
+        read().hit
+      )
         return;
       const bin = [1, 3, 6, 12].find((n) => ordinal <= n);
       if (!bin) return;

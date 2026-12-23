@@ -75,7 +75,7 @@ that device in its name (`/tv/...`, `/display/...`, `/vision/...`).
 
 Count locally per installation. Include only the first live 4.1 hand
 experience, without sending identities, timestamps of individual throws,
-pitch codes, hand positions, or input traces. Older games, the opening
+pitch codes, hand positions, or input traces. Kid matches, older games, the opening
 contest, scripted throws, lessons, bot swings, races and replays are
 outside the first-hit population. A free practice baton counts.
 
