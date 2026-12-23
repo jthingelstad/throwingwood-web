@@ -28,7 +28,7 @@ export function laneWords(label, lane) {
     lane?.time != null
       ? phrase(", king down")
       : lane?.out
-        ? ", out"
+        ? ", " + phrase("Out").toLowerCase()
         : lane?.kingOpen
           ? phrase(", king open")
           : "";
