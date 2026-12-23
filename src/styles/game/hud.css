@@ -1416,6 +1416,15 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   left: var(--corner-x);
   right: auto;
 }
+/* the hand's trial: its row under practice's */
+.tray-trial {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
 /* BATONS and KUBBS, joined: the one practice throws is pressed */
 .tray-pair {
   display: flex;

@@ -145,6 +145,7 @@ import {
 } from "./plan-sliders.js";
 import { standSpan, groundAt } from "./stand-pad.js";
 import { prefs } from "./prefs.js";
+import { loadTargets, nearerTaps, widerBands } from "./hand-targets.js";
 import { drawThrowHand, handBox, handTune } from "../render/throw-hand.js";
 import { pacing } from "./pacing.js";
 import { loadName, saveName } from "./player-name.js";
@@ -458,6 +459,8 @@ export class Game {
     // the throw drawn as a hand (render/throw-hand.js): a trial on a device that asked
     // for it with ?throw=hand (main.js); the bar otherwise
     this.throwHand = prefs.get("throwShow", null) === "hand";
+    // its marks' size, in practice only (hand-targets.js)
+    this.handTargets = loadTargets(prefs);
     // the throw's nudge (src/game/nudge.js): a ghost throw on the meter for
     // a player who is stuck; `nudgeEnd`: a press on the meter has ended and
     // the next engine frame says whether it threw; `nudgeFreeze`: a fixed
@@ -3319,6 +3322,18 @@ export class Game {
     });
   }
 
+  // How many times as wide the hand's marks are: practice's own choice, 1 elsewhere.
+  targetSize() {
+    return this.throwHand && this.mode === "practice" ? this.handTargets : 1;
+  }
+
+  setHandTargets(size) {
+    this.handTargets = size;
+    this.timedSwing = null;
+    this.timedLast = null;
+    prefs.set("throwTargets", size);
+  }
+
   // Whether the throw in hand is a kubb's, not a baton's.
   handKubb() {
     return this.out?.aim?.projectile === "kubb";
@@ -3991,6 +4006,13 @@ export class Game {
           releaseLo: dial.releaseLo,
           releaseHi: dial.releaseHi,
         };
+      if (!watching && this.targetSize() > 1) {
+        Object.assign(st, widerBands(st, this.targetSize()));
+        Object.assign(
+          this.throwBands ?? {},
+          widerBands(dial, this.targetSize()),
+        );
+      }
       const nudge = this.nudgeFor(dt, st, may && !watching);
       if (watching && !st.prompt) st.prompt = "WATCH";
       if (watching) {
@@ -4909,7 +4931,9 @@ export class Game {
       at: performance.now(),
     };
     if (r.why) return;
-    this.touchSamples.push(...timedSamples(r, this.out?.dial));
+    const size = this.targetSize();
+    const made = size > 1 ? nearerTaps(r, this.out?.dial, size) : r;
+    this.touchSamples.push(...timedSamples(made, this.out?.dial));
     this.nudgeEnd = true;
   }
 
