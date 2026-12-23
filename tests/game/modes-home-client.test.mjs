@@ -145,3 +145,68 @@ browserTest("with reduced motion the next picture does not fade", async (t) => {
     () => document.querySelectorAll(".lk-scenery-layer").length === 1,
   );
 });
+
+browserTest(
+  "a wide screen has the picked mode in the middle of its height, clear of everything round it",
+  async (t) => {
+    const { page } = await home(t, ["baseball", "speed"], {
+      reducedMotion: "reduce",
+    });
+    await page.waitForSelector("[data-test=modes-next]");
+    for (const [width, height, centred] of [
+      [1440, 900, true],
+      [2560, 1440, true],
+      [1280, 720, false],
+      [1100, 600, false],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForSelector(".lk-wide");
+      for (let i = 0; i < 3; i++) {
+        const at = await page.evaluate(() => {
+          const box = (el) => {
+            const r = el.getBoundingClientRect();
+            return { l: r.left, r: r.right, t: r.top, b: r.bottom };
+          };
+          // (the greeting's box runs across the screen: its words)
+          const words = document.createRange();
+          words.selectNodeContents(
+            document.querySelector("[data-test=look-hello]"),
+          );
+          const all = (sel) => [...document.querySelectorAll(sel)].map(box);
+          return {
+            whole: all(".lk-modes")[0],
+            parts: all(
+              ".lk-modes :is(.lk-mode-art, .lk-mode-name, .lk-mode-line, .lk-arrow)",
+            ),
+            round: [
+              box(words),
+              ...all(".lk-widebar"),
+              ...all(".lk-play-main:not([hidden]) > *"),
+            ],
+          };
+        });
+        const middle = (at.whole.t + at.whole.b) / 2;
+        const size = `${width}x${height}`;
+        if (centred)
+          assert.ok(Math.abs(middle - height / 2) <= 1, `${size}: ${middle}`);
+        for (const p of at.parts)
+          for (const o of at.round)
+            assert.ok(
+              p.r <= o.l || p.l >= o.r || p.b <= o.t || p.t >= o.b,
+              `${size}: ${JSON.stringify(p)} on ${JSON.stringify(o)}`,
+            );
+        await page.click("[data-test=modes-next]");
+      }
+    }
+  },
+);
+
+browserTest("Speed Kubb's card names both its games, over PLAY", async (t) => {
+  const { page } = await home(t, ["speed"]);
+  await page.click("[data-test=modes-next]");
+  assert.match(
+    await page.locator("[data-test=mode-card-line]").innerText(),
+    /^King Race or Kubb 99/,
+  );
+  assert.equal(await page.locator("[data-test=mode-play]").innerText(), "PLAY");
+});
