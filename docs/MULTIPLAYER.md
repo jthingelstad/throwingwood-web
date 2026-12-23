@@ -539,7 +539,9 @@ whether this page plays the match and the pitch has not refused it.
   back. It is also kept on the device from its commit until the pitch answers, in
   localStorage `kubb.unsent.<code>` (`src/net/unsent.js`), so a page closed or loaded again
   in between does not lose it. The next page takes it only where the match stands as it did:
-  the same match, not over, nobody's action since. It plays it on the match made again from
+  the same match, not over, nobody's action since. Of several, those the pitch took as the
+  page went (its head is one of them, by its seq and hash) are passed over and the rest are
+  taken. It plays it on the match made again from
   the log, under the checks another member's action has, to the same hash, and commits it
   (`Pitch.takeLeft`). In a race's lanes it goes as it was, under its own id, where that
   lane's count is still the one before it. Anything else is dropped. The pitch sees the same

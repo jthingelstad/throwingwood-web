@@ -847,8 +847,9 @@ export class PitchClient {
 
   // The first join of this page: what the page before it left unanswered, where the match
   // `mt` stands exactly as it did then: the same one, not over, with nothing taken since
-  // (in a race's lanes, nothing in that lane). Anything else is dropped: the pitch has it,
-  // or the match has gone on. A lane's go as they are, under their own ids; the others are
+  // but the first of these (in a race's lanes, nothing in that lane): one can reach the
+  // pitch as the page goes, its answer unheard. Anything else is dropped: the pitch has
+  // it, or the match has gone on. A lane's go as they are, under their own ids; the others are
   // the game's to play again first (`left`, Pitch.takeLeft).
   takeUnsent(mt) {
     const v = this.unsent?.read();
@@ -857,6 +858,9 @@ export class PitchClient {
     const next = {};
     const list = [];
     let { seq } = mt;
+    // the last one the pitch may have of these is this one only where the hashes agree
+    const last = v.list.find((x) => x && !x.lane && x.seq === seq);
+    const had = !!last?.h && last.h === mt.h;
     for (const x of v.list) {
       if (!x?.a || typeof x.id !== "string") return;
       if (x.lane && mt.lanes) {
@@ -867,6 +871,7 @@ export class PitchClient {
         const msg = { t: "act", id, n: mt.n, lane, k, a, c: "web" };
         this.pending.push({ id, n: mt.n, lane, k, msg, sent: false });
       } else if (!x.lane && !mt.lanes) {
+        if (had && x.seq <= mt.seq) continue;
         if (x.seq !== seq + 1) return;
         seq = x.seq;
         list.push({ seq, a: x.a, h: x.h });
