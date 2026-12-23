@@ -21,6 +21,15 @@
   },
   {
     "part": "web",
+    "version": "3.2.72",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "In the Locker, a gift of an emote alone no longer shows \"+0\" chips."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.71",
     "date": "2026-12-23",
     "engine": "3.3.4",
