@@ -94,18 +94,41 @@ test("its words: nobody wins, who is paid, and a place already final", () => {
 test("a time is a best once its race is known to stand, and never one too close", async () => {
   const kept = async (view, paid) => {
     let n = 0;
-    whenItStands(view, paid, () => n++);
+    whenItStands(view, paid, { won: true, time: 31000 }, () => n++);
     const atOnce = n;
     await new Promise((r) => setTimeout(r, 5));
     return [atOnce, n, paid?.stay ?? false];
   };
+  const mine = { won: true, how: "king", time: 31000 };
   const cpu = race({ time: 31000 }, { time: 31400, cpu: true });
   assert.deepEqual(await kept(cpu, null), [1, 1, false]);
-  assert.deepEqual(await kept(both, rowOf({ how: "king" })), [0, 1, true]);
+  assert.deepEqual(await kept(both, rowOf(mine)), [0, 1, true]);
   assert.deepEqual(await kept(both, rowOf({ how: TOO_CLOSE })), [0, 0, true]);
   assert.deepEqual(await kept(both, rowOf(null)), [0, 0, true]);
   // somebody only watching has no row, and it is not their time
   assert.deepEqual(await kept(both, null), [0, 0, false]);
+});
+
+test("a time is a best only where the race's row has the run the card shows", async () => {
+  const kept = async (row, stopped = false) => {
+    let n = 0;
+    const paid = rowOf(row);
+    const run = { won: true, time: 31000 };
+    const stop = whenItStands(both, paid, run, () => n++);
+    if (stopped) stop();
+    await new Promise((r) => setTimeout(r, 5));
+    return [n, paid.stay];
+  };
+  const row = { won: true, how: "king", time: 31000 };
+  assert.deepEqual(await kept(row), [1, true]);
+  // the run was thrown out, and the race recorded has the other one winning
+  assert.deepEqual(await kept({ won: false, how: "king" }), [0, true]);
+  assert.deepEqual(await kept({ ...row, won: false }), [0, true]);
+  // or the same winner in another time, or no time the check could give
+  assert.deepEqual(await kept({ ...row, time: 31950 }), [0, true]);
+  assert.deepEqual(await kept({ won: true, how: "king" }), [0, true]);
+  // a card replaced by the right one waits no more, and nothing more is asked for it
+  assert.deepEqual(await kept(row, true), [0, false]);
 });
 
 test("the row is asked for after the card has gone, where the card said so", async () => {

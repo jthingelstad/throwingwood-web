@@ -462,6 +462,8 @@ export function modeGameLine(row, state, now, waitMs) {
     won: over && winner ? winner === row.side : null,
     how,
     actions,
+    // a race's: this racer's own finish, ms, as the check played it
+    ...(Number.isFinite(row.facts?.time) ? { time: row.facts.time } : {}),
     // what it paid this account, null until it has been checked
     chips: row.paid ?? null,
     // the badge levels it brought, null until they have been counted

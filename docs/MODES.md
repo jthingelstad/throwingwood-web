@@ -37,7 +37,7 @@ link to it says it is not on the site yet. Local builds open it.
 | `scenes`     | the mode's scenes by id, the first the default (`{ ballpark }`): each `({ reduced })` gives a look, a scene's object (docs/SCENES.md)        |
 | `hud`        | `hud(ctx)` gives `{ update(view, need), destroy? }`: the parts always on screen                                                              |
 | `moments`    | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                         |
-| `end`        | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen                                                                            |
+| `end`        | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen. `destroy({ replaced: true })`: the match ended another way than it said   |
 | `how`        | `how(ctx)` gives `{ destroy? }`: the rules, one screen. `ctx.close()` puts it away                                                           |
 | `pace`       | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.js `racePace`)                 |
 | `fixtures`   | `() => import("./fixtures.js")`, for the development page                                                                                    |

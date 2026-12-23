@@ -193,7 +193,7 @@ export class ModeHost {
     // over another way than the end shown says (a shared race made again from the pitch's
     // log): that end goes, and the right one shows
     if (need.kind === "over" && this.ended && !this.endEarly)
-      if (this.endOf !== resultOf(need)) this.dropEnd();
+      if (this.endOf !== resultOf(need)) this.dropEnd(true);
     // the end shown early, and now the match is over: the end again, with what that adds
     if (need.kind === "over" && this.endEarly) {
       this.endEarly = false;
@@ -349,11 +349,12 @@ export class ModeHost {
     this.parts.end?.show?.(this.game.need, this.view);
   }
 
-  dropEnd() {
+  // replaced: the match ended another way than this end says, so what it says never was
+  dropEnd(replaced = false) {
     this.ended = false;
     this.endEarly = false;
     this.endOf = null;
-    this.parts.end?.destroy?.();
+    this.parts.end?.destroy?.({ replaced });
     this.parts.end = null;
     this.slots.end.replaceChildren();
   }

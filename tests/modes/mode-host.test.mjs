@@ -174,7 +174,7 @@ test("a match over another way than its end shows has the right end: once each",
       id: "x",
       end: () => ({
         show: (need) => log.push(need.winner.winner),
-        destroy: () => log.push("gone"),
+        destroy: ({ replaced }) => log.push(replaced ? "replaced" : "gone"),
       }),
     },
     { root: new El("div") },
@@ -193,7 +193,10 @@ test("a match over another way than its end shows has the right end: once each",
   await settle();
   take(game, host, over("B"));
   await settle();
-  assert.deepEqual(log, ["A", "gone", "B"]);
+  assert.deepEqual(log, ["A", "replaced", "B"]);
+  // a new match on the page is no other result: that end only goes
+  take(game, host, { kind: "throw", variant: { events: [] } });
+  assert.deepEqual(log, ["A", "replaced", "B", "gone"]);
 });
 
 test("a part that throws does not stop the game", async () => {
