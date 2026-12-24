@@ -2320,7 +2320,10 @@ browserTest(
           null,
           { timeout: 2000 },
         );
-      await page.focus("[data-test=menu]");
+      // Enter is MENU's once a player went to it with Tab, else the throw's (game-input.js)
+      for (let i = 0; i < 20 && (await focused()) !== "menu"; i++)
+        await page.keyboard.press("Tab");
+      assert.equal(await focused(), "menu");
       await page.keyboard.press("Enter");
       await page.waitForSelector("[data-test=menu-card]");
       await page.keyboard.press("Escape");
@@ -2329,7 +2332,7 @@ browserTest(
         ["menu-sheet", "sheet-card", "Score sheet"],
         ["report", "report-card", "Send feedback"],
       ]) {
-        await page.keyboard.press("Enter");
+        await page.click("[data-test=menu]");
         await page.waitForSelector("[data-test=menu-card]");
         await page.click(`[data-test=${open}]`);
         await page.waitForSelector(`[data-test=${card}]`);
