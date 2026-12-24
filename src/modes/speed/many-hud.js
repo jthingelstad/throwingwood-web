@@ -356,13 +356,11 @@ export function makeManyHud(ctx, race) {
     bannerLine.textContent = b.line;
     bannerLine.hidden = !b.line;
     // (in the free band under the block, over the far wall)
-    // (on a phone on its side the callout is beside the block, so under your plate)
+    // (on a phone on its side there is no such band: the free corner, by the stylesheet)
     const low = root.clientHeight < 500 && root.clientWidth > root.clientHeight;
     banner.dataset.low = low ? "1" : "";
-    const under = low
-      ? plate.getBoundingClientRect().bottom + 5
-      : hit.getBoundingClientRect().top;
-    banner.style.top = `${Math.round(root.dataset.split && !low ? 0 : under)}px`;
+    const under = root.dataset.split ? 0 : hit.getBoundingClientRect().top;
+    banner.style.top = low ? "" : `${Math.round(under)}px`;
     banner.style.animation = "none";
     void banner.offsetWidth;
     banner.style.animation = "";

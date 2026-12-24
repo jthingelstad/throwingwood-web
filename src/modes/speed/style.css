@@ -1342,10 +1342,12 @@
 .many-ramp-b[aria-pressed="true"] {
   background: #ffd23f;
 }
-/* a phone on its side: a small card under your plate, clear of the throw */
+/* a phone on its side: a small card in the free corner, clear of the kubbs and the throw */
 .many-banner[data-low="1"] {
+  top: auto;
   right: auto;
-  left: 84px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: calc(10px + env(safe-area-inset-left, 0px));
   max-width: 46%;
   padding: 3px 12px 5px;
   border: 2.5px solid var(--sp-ink);
