@@ -947,8 +947,8 @@ ${piecesSection(config.pieces)}
     <article class="card">
       <h3 class="card__title">150 tournament games</h3>
       <p>Volunteers scored 150 tournament games by hand, throw by throw. We had the bots play and compared.</p>
-      <p>From the 8 meter line, the best bot hits a base kubb 33.5% of the time. Real players hit 32.7%. At the king it is 82.8% to 83.8%.</p>
-      <p>Taking two field kubbs with one baton is harder. The bot does it 5.7% of the time. Real players do it 16%.</p>
+      <p>The best bot is better than the average tournament player. From the 8 meter line it hits a base kubb 58% of the time. Real players hit 33%. At the king it is 96% to 84%.</p>
+      <p>Taking two field kubbs with one baton is harder. The bot does it 25% of the time. Real players do it 16%.</p>
     </article>
     <article class="card">
       <h3 class="card__title">220 moments on video</h3>
