@@ -80,17 +80,13 @@ export function accountRecovery({
       !row ||
       sk !== row.session ||
       email !== row.email ||
-      row.tries >= limits.codeTries
-    )
-      throw badCode();
-    if (
+      // the try is taken before the code is looked at, as at sign-in (accounts.mjs)
+      (await store.addTry(pk, row.sk, limits.codeTries, row.th)) === null ||
       typeof code !== "string" ||
       !/^\d{6}$/.test(code) ||
       !sameHash(row.ch, hash("recovery", row.th + ":" + code))
-    ) {
-      await store.addTry(pk, row.sk, limits.codeTries, row.th);
+    )
       throw badCode();
-    }
     if (
       row.exp <= seconds() ||
       !(await store.atomic([
@@ -99,7 +95,6 @@ export function accountRecovery({
           pk,
           sk: row.sk,
           equals: { th: row.th },
-          below: { tries: limits.codeTries },
           remove: true,
         },
         { put: { pk, sk: "recovery", email }, absent: true },

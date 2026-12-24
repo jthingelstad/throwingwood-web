@@ -449,6 +449,32 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: codes sent at the same time share the five tries, and the fifth may be right`, async () => {
+    const s = setup({ kind });
+    const post = (code) =>
+      s.call("POST", "/account/verify", { body: { email: EMAIL, code } });
+    const others = (code, n) =>
+      Array.from({ length: n + 1 }, (_, i) => String(i).padStart(6, "0"))
+        .filter((c) => c !== code)
+        .slice(0, n);
+    await s.start();
+    let { code } = s.lastMail();
+    // only five are looked at; the right one behind them is not
+    const all = await Promise.all([...others(code, 12), code].map(post));
+    const said = all.map((r) => r.json.error);
+    assert.equal(said.filter((e) => e === "bad-code").length, 5);
+    assert.equal(said.filter((e) => e === "expired").length, 8);
+    assert.ok(all.every((r) => !r.cookie));
+
+    await s.start();
+    ({ code } = s.lastMail());
+    for (const c of others(code, 4))
+      assert.equal((await post(c)).json.error, "bad-code");
+    const fifth = await post(code);
+    assert.equal(fifth.status, 200);
+    assert.ok(fifth.cookie);
+  });
+
   test(`${kind}: links and codes last 15 minutes, and a new one replaces the last`, async () => {
     const s = setup({ kind });
     await s.start();
