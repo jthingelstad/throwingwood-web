@@ -110,6 +110,19 @@ export class ModeLobby {
     this.engineText = text;
   }
   setReplay() {}
+  // No game starts here (its mode is paused): `text` stands for all the lobby says, and
+  // GAMES and HOME are the ways on.
+  shut(text) {
+    this.shutText = text;
+    this.say("");
+    this.showShut();
+  }
+  showShut() {
+    if (!this.shutText) return;
+    this.title.textContent = this.shutText;
+    this.line.textContent = "";
+    this.startBtn.hidden = true;
+  }
 
   // Drawn again only when they change, so a button keeps its focus.
   showOptions(picked, mine) {
@@ -166,5 +179,6 @@ export class ModeLobby {
           h("span", !id ? T.open : id === you ? T.you(nameOf(id)) : nameOf(id)),
         ),
       );
+    this.showShut();
   }
 }

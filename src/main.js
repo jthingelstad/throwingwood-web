@@ -2033,7 +2033,13 @@ async function boot() {
     offlinePitch();
   } else {
     pitch = (mod ? startModePitch : startPitch)({
-      ...(mod ? { mod, games: () => goTo(modeGamesUrl()) } : { openMode }),
+      ...(mod
+        ? {
+            mod,
+            games: () => goTo(modeGamesUrl()),
+            paused: () => access.refresh().then(() => access.disabled(mod.id)),
+          }
+        : { openMode }),
       game,
       togoOff,
       makeOff,
