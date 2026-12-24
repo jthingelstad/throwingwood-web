@@ -4,7 +4,7 @@
 //
 //   <ModeCarousel modes={modes} mode={id} dir onMode={(id, dir) => ...} onAll={...} />
 //   <ModePicker modes mode onMode onClose />
-//   <ModeCard mode level botArt href onLevel change />, <LevelCard ... />, <GamesScreen ... />
+//   <ModeCard mode level botArt href onLevel change chips />, <LevelCard ... />, <GamesScreen ... />
 //
 //   modes  [{ id, name, line, about, art, home }], Kubb's id null
 import { phrase, sentence, wordTable } from "../../game/translate.js";
@@ -28,7 +28,6 @@ export const MODES_TEXT = wordTable({
   sub: "The same wood and the same throw, with different rules.",
   close: "CLOSE",
   now: "PLAYING NOW",
-  preview: "PREVIEW · WEB ONLY",
   // (a mode with no line of its own: the sentence starts here; the dot stays with its line)
   versus: (line, bot) => {
     const said = sentence`you vs ${bot}`;
@@ -226,13 +225,7 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
             <span class="lk-mode-name lk-pop">{m.name}</span>
             <span class="lk-mode-about">{m.about ?? m.line}</span>
             <span class="lk-mode-status">
-              {m.beta
-                ? phrase("Beta")
-                : m.id === mode
-                  ? MODES_TEXT.now
-                  : m.id && m.beta == null
-                    ? MODES_TEXT.preview
-                    : ""}
+              {m.beta ? phrase("Beta") : m.id === mode ? MODES_TEXT.now : ""}
             </span>
           </button>
         ))}
@@ -250,15 +243,19 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
 }
 
 // The mode's card, where Kubb's Backyard card is.
-export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
+export function ModeCard({
+  mode,
+  level,
+  botArt,
+  href,
+  onLevel,
+  change,
+  chips = null,
+}) {
   const home = mode.home ?? {};
   return (
     <section class="lk-backyard" data-test="mode-card">
-      {mode.beta !== false ? (
-        <span class="lk-mode-tag">
-          {mode.beta ? phrase("Beta") : MODES_TEXT.preview}
-        </span>
-      ) : null}
+      {mode.beta ? <span class="lk-mode-tag">{phrase("Beta")}</span> : null}
       <div class="lk-backyard-head">
         <img
           class="lk-backyard-bot lk-mode-place"
@@ -289,6 +286,7 @@ export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
       <a class="lk-big lk-big-go lk-big-xl" href={href} data-test="mode-play">
         {mode.resumeOnly ? MODES_TEXT.resume : (home.go ?? MODES_TEXT.play)}
       </a>
+      {chips}
     </section>
   );
 }

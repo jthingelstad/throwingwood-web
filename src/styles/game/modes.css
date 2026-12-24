@@ -35,6 +35,95 @@
   z-index: var(--layer-sheet);
 }
 
+/* ---------- a mode's rules (src/modes/rules-page.js) ----------
+   The same page in every mode: the game's name on wood, the rules on paper, the button at
+   the foot. The whole screen on a phone, a card of its own height where there is room. */
+.rules-scrim {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  background: rgba(22, 19, 15, 0.45);
+  pointer-events: auto;
+}
+.rules-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  background: #f7f0de;
+  color: #16130f;
+  font-family: var(--jt-font-body, Inter, sans-serif);
+}
+.rules-page > header {
+  display: grid;
+  gap: 5px;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 16px) 12px
+    calc(var(--safe-left) + 16px);
+  border-bottom: 3px solid #16130f;
+  background: #ecd09a;
+}
+.rules-page > header h1 {
+  margin: 0;
+  font: 900 38px/1 var(--display, "Londrina Solid", sans-serif);
+  overflow-wrap: anywhere;
+}
+.rules-page > header p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.rules-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px calc(var(--safe-right) + 16px) 14px
+    calc(var(--safe-left) + 16px);
+}
+.rules-page > footer {
+  display: flex;
+  padding: 12px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px)
+    calc(var(--safe-left) + 16px);
+}
+.rules-page > footer .go {
+  flex: 1;
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .rules-scrim {
+    align-items: center;
+  }
+  .rules-page {
+    width: 600px;
+    height: auto;
+    max-height: calc(100% - 48px);
+    overflow: hidden;
+    border: 3px solid #16130f;
+    border-radius: 10px;
+    box-shadow: 6px 6px 0 #16130f;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .rules-page > header {
+    padding-block: 8px;
+    gap: 2px;
+  }
+  .rules-page > header h1 {
+    font-size: 27px;
+  }
+  .rules-page > footer {
+    padding-block: 8px;
+  }
+  .rules-body {
+    padding-block: 10px;
+  }
+}
+
 /* ---------- the home's game modes (src/ui/look/modes.jsx; docs/MODES.md "Home") ----------
    The picked mode's picture floats over the scene, see-through, with an arrow either side
    and nothing round it: no box, no neighbours. */

@@ -761,9 +761,6 @@
   font-size: 34px;
   line-height: 1;
 }
-.bb-how > header {
-  padding-block: calc(var(--safe-top) + 12px) 12px;
-}
 /* a page of its own height on a wide screen */
 @media (min-width: 700px) and (min-height: 600px) {
   .bb-sheet {
@@ -793,7 +790,7 @@
   .bb-body {
     padding-block: 10px;
   }
-  .bb-page:not(.bb-how) > .bb-body {
+  .bb-page > .bb-body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-content: start;

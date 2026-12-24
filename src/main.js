@@ -1216,6 +1216,11 @@ async function bootHome() {
       today: chipsShown(earned, socialOn("chips"))
         ? (earned.today ?? null)
         : null,
+      modesToday: chipsShown(earned, socialOn("chips"))
+        ? Object.fromEntries(
+            (earned.modes ?? []).map((m) => [m.variant, m.today]),
+          )
+        : null,
       tabs: tabsNow(),
     });
   let chipsAsked = 0;

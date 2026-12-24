@@ -81,6 +81,29 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
   ]);
 });
 
+test("every mode's card says its own chip games left, and Beta only where it is", () => {
+  const shell = home();
+  shell.set({
+    modes: [KUBB_MODE, A, { ...B, beta: true }],
+    today: { paid: 5, of: 5 },
+    modesToday: { one: { paid: 2, of: 5 }, two: { paid: 0, of: null } },
+    mode: "one",
+  });
+  const said = (id) => {
+    const card = byTest(shell.el, id);
+    return byTest(card, "look-chipline")?.textContent.trim() ?? null;
+  };
+  const tag = () => byTest(shell.el, "mode-card").all(".lk-mode-tag");
+  assert.equal(said("mode-card"), "3 more chip games today");
+  assert.equal(said("look-backyard"), "No more chip games today");
+  assert.equal(tag().length, 0, "a mode that is not in beta has no label");
+  shell.set({ mode: "two" });
+  assert.equal(said("mode-card"), null, "a mode with no limit says nothing");
+  assert.equal(tag()[0].textContent, "Beta");
+  shell.set({ who: { state: "out" }, mode: "one" });
+  assert.equal(said("mode-card"), "Sign in to earn chips and badges");
+});
+
 test("a tap opens every mode, and picking one closes it", () => {
   const shell = home();
   shell.set({ modes, mode: null });
