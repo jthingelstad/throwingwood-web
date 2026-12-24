@@ -2740,4 +2740,5 @@ language.subscribe(documentLanguage);
 window.addEventListener("languagechange", () =>
   language.deviceChanged(preferred()),
 );
-boot().catch(fail);
+// (a player reading English waits for nothing here)
+language.ready().then(boot).catch(fail);

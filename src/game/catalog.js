@@ -16,3 +16,8 @@ export function add(code, words, into = { phrases, sentences, extras }) {
         entries[english][code] = text;
 }
 for (const [code, words] of files()) add(code, words);
+
+// Every language is here from the start. The page's catalogs (catalog-page.js) fetch each
+// one when it is first spoken.
+export const wordsReady = () => true;
+export const loadWords = async () => true;

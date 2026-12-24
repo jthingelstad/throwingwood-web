@@ -1,6 +1,7 @@
 // Account choices live only in the private account cache. The guest's
 // preference remains in prefs throughout sign-in, account changes and logout.
 import { LANGUAGES } from "../languages/index.js";
+import { loadWords, wordsReady } from "./catalog.js";
 export { LANGUAGES };
 const valid = (value) => (LANGUAGES.includes(value) ? value : null);
 
@@ -30,7 +31,16 @@ export function createLanguage() {
     owner = 0;
   let cache, store, save;
   const listeners = new Set();
+  // The language on screen until the chosen one's words are in (catalog-page.js).
+  let spoken = "en";
+  const chosen = () => choice() ?? system;
+  const speak = () => (wordsReady(chosen()) ? (spoken = chosen()) : spoken);
   const changed = () => {
+    if (!wordsReady(chosen())) {
+      const code = chosen();
+      loadWords(code).then((ok) => ok && code === chosen() && changed());
+    }
+    speak();
     for (const fn of [...listeners]) fn();
   };
   const choice = () =>
@@ -119,6 +129,7 @@ export function createLanguage() {
       guest = valid(store.get("language"));
       system = preferredLanguage(options.languages);
       cache.watchAccount(session);
+      changed();
     },
     get owner() {
       return owner;
@@ -127,7 +138,18 @@ export function createLanguage() {
       return !!account;
     },
     get code() {
-      return choice() ?? system;
+      return speak();
+    },
+    // Settled once the chosen language's words are in, or after `ms` without them.
+    async ready(ms = 4000) {
+      const code = chosen();
+      if (wordsReady(code)) return;
+      let timer;
+      await Promise.race([
+        loadWords(code),
+        new Promise((done) => (timer = setTimeout(done, ms))),
+      ]);
+      clearTimeout(timer);
     },
     get choice() {
       return choice();

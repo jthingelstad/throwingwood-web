@@ -77,6 +77,7 @@ export function precacheFiles({ config, assets, dist = "dist" }) {
   const files = new Set([
     assets.main,
     ...(assets.chunks ?? []),
+    ...(assets.words ?? []),
     ...(assets.offline ?? []),
     config.modePreview?.luaUrl,
     // the two stylesheets, tokens and all (tools/build.mjs buildStyles)

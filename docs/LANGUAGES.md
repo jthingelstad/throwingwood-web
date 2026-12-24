@@ -39,6 +39,12 @@ bundle.
 write`, which gives the words to the Apple and Kotlin apps. The api goes out first: an
    older one refuses to save the choice.
 
+In the browser each language's words are a file of their own (`tools/words.mjs`,
+`src/game/catalog-page.js`), fetched when that language is spoken and kept by the
+installed game, so a player reading English downloads none. Until they arrive the page
+stays in the language it was in. Tools, tests and the site's build read them all at once
+from `src/game/catalog.js`.
+
 Dates, times, plurals and thousands come from the browser's `Intl` for the language, and
 decimals take a comma everywhere but English. `tests/game/languages.test.mjs` holds the
 picker, the api and the words to the same list, and fails for a language in the picker
