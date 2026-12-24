@@ -94,6 +94,7 @@ export const ACCOUNT_TEXT = wordTable({
   nameNote: "Your real name or a nickname. We check every name is kind.",
   unkind: "Pick another name. That one isn't kind.",
   king: "Your king",
+  kingFirst: "Pick a king to save.",
   kingNote: (name, n) =>
     name
       ? sentence`${name}. ${n} to pick from, swipe for more.`
@@ -616,8 +617,13 @@ export function openCardEditor(
   let king = card?.king ?? null;
   const choices = kingChoices(engine);
   const kingSaid = h("p.you-muted", { "data-test": "card-king-said" });
+  const hasName = () => (field ? field.text != null : !!row?.text);
+  // what is still missing, once there is a name to save
+  const missing = () => {
+    said.textContent = hasName() && !king ? T.kingFirst : "";
+  };
   const update = () => {
-    const named = field ? field.text != null : !!row?.text;
+    const named = hasName();
     save.disabled = !king;
     save.classList.toggle("go", !!king && named);
     kingSaid.textContent = T.kingNote(
@@ -625,13 +631,17 @@ export function openCardEditor(
       avatarCount(choices),
     );
   };
-  field?.el.addEventListener("input", update);
+  field?.el.addEventListener("input", () => {
+    update();
+    missing();
+  });
   const kings = kingPicker({
     choices,
     value: king,
     onPick: (v) => {
       king = v;
       update();
+      missing();
     },
   });
   const city = citySearch({

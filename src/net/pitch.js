@@ -2486,12 +2486,18 @@ export class Pitch {
     const team = up(
       need.team || need.teams?.[need.side] || sentence`TEAM ${need.side}`,
     );
-    const verb =
-      need.kind === "raise" ? phrase("RAISES") : phrase("PLACES A KUBB");
+    // a game mode's own question (Baseball's lag winner: bat first or last)
+    const choice = need.kind === "variant";
+    const verb = choice
+      ? phrase("IS CHOOSING")
+      : need.kind === "raise"
+        ? phrase("RAISES")
+        : phrase("PLACES A KUBB");
     if (mine)
       return {
-        text:
-          need.kind === "raise"
+        text: choice
+          ? phrase("YOUR CHOICE")
+          : need.kind === "raise"
             ? phrase("YOUR RAISE")
             : phrase("PLACE YOUR KUBB"),
         mine,

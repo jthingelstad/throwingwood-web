@@ -433,8 +433,8 @@ export function mountShell(
   const mayCome = (id) =>
     state.who.state === "unknown" ||
     tabsFor(state.who.state).includes(id) ||
-    // the mode picked last is not heard of yet
-    (id === "games" && !state.modes.length && state.who.state !== "out");
+    // the mode picked last is not heard of yet (a guest has the modes too)
+    (id === "games" && !state.modes.length);
   const wide = () => !!wideMedia?.matches;
 
   // the address: pushed for a tab the player picks, so back returns to the one before;

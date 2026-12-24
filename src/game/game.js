@@ -4440,7 +4440,14 @@ export class Game {
       watching: this.phase === "wait",
       practice: this.mode === "practice",
       layout: this.L,
-      who: n.kind === "togo" ? togoWaiting(n) : (this.whoActs?.(n) ?? null),
+      who:
+        n.kind === "togo"
+          ? togoWaiting(n)
+          : (this.whoActs?.(n) ??
+            // a game mode's question to the player, on their own device
+            (n.kind === "variant" && !n.cpu && this.mode === "match"
+              ? { text: phrase("YOUR CHOICE"), mine: true }
+              : null)),
       wide: !!this.wide,
     });
   }
