@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { saveOf } from "../../src/game/solo-save.js";
+import words from "../../src/game/game-words.json" with { type: "json" };
 import { serve, played, VIEWPORTS } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 const available = existsSync(chromium.executablePath());
@@ -113,7 +114,7 @@ browserTest(
     };
     const final = await standings();
     assert.match(await p.locator(".sp-end-why").innerText(), /Platz 8 von 8/);
-    assert.match(final.at(-1), /Verlassen/);
+    assert.ok(final.at(-1).includes(words["race.Left"].de), final.at(-1));
     const rect = await p.locator(".sp-end-go .sp-rematch").boundingBox();
     assert.ok(rect?.y >= 0 && rect.y + rect.height <= 568);
     const done = await saved(p, "mode:speed:done");
