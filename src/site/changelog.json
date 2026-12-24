@@ -22,6 +22,15 @@
   },
   {
     "part": "web",
+    "version": "3.2.77",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "If you open an older version of the game, a match you saved in a newer one now stays on your device instead of disappearing."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.76",
     "date": "2026-12-23",
     "engine": "3.3.4",
