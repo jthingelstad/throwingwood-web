@@ -25,6 +25,7 @@ import {
   APPLE_TV_IN_STORE,
   ENGINE_REPO,
   GAME_READY,
+  HOME_TITLE,
   IOS_REPO,
   PLAYDATE_REPO,
   SITE_TITLE,
@@ -509,7 +510,8 @@ ${playSection(config)}
 ${signup({ size: "big" })}`;
   return page({
     path: "/",
-    title: SITE_TITLE,
+    title: HOME_TITLE,
+    shareTitle: SITE_TITLE,
     description:
       "Play kubb free in your browser with friends or a bot. Also on iPhone, iPad, Apple TV and Apple Vision Pro. Try the Android preview.",
     body,
