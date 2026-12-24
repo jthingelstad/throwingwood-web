@@ -100,7 +100,12 @@ export function checkCalls(
   for (const [name, files] of web.calls) {
     if (listed.has(name)) continue;
     if (!modes && files.every((f) => f.startsWith(MODES))) continue;
-    (web.asked.has(name) ? optional : missing).push({ name, files });
+    // asked for by its own name, or by the feature its namespace is (`has("training")`
+    // for training.list)
+    const asked =
+      web.asked.has(name) ||
+      (name.includes(".") && web.asked.has(name.split(".")[0]));
+    (asked ? optional : missing).push({ name, files });
   }
   return { checked: true, version: engineJson.version, missing, optional };
 }

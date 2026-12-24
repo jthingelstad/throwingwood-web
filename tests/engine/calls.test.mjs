@@ -119,3 +119,22 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     version: "3.3.0",
   });
 });
+
+test("asking for a feature covers its own calls and no other namespace's", () => {
+  const made = {
+    calls: new Map([
+      ["later.list", ["src/a.js"]],
+      ["other.list", ["src/a.js"]],
+    ]),
+    asked: new Set(["later"]),
+  };
+  const r = checkCalls(FIXTURE, made);
+  assert.deepEqual(
+    r.optional.map((c) => c.name),
+    ["later.list"],
+  );
+  assert.deepEqual(
+    r.missing.map((c) => c.name),
+    ["other.list"],
+  );
+});
