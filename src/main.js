@@ -2028,7 +2028,7 @@ function startPractice(game, cards, asked) {
     { "data-test": "tray" },
     h(
       "div.tray-pair",
-      { role: "group", "aria-label": phrase("Throw") },
+      { role: "group", "aria-label": phrase("Throw", "noun") },
       batons,
       kubbs,
     ),

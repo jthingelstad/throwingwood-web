@@ -249,7 +249,7 @@ export function deviceRows(
     dev.setThrowLevel
       ? wide(
           "menu-throw",
-          phrase("Throw"),
+          phrase("Throw", "noun"),
           seg(
             THROWS,
             dev.throwLevel,
@@ -258,7 +258,7 @@ export function deviceRows(
               render();
             },
             "throw",
-            phrase("Throw"),
+            phrase("Throw", "noun"),
             !!dev.throwLocked,
           ),
           dev.throwLocked || phrase(THROW_NOTE),

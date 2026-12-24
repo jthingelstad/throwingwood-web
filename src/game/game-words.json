@@ -608,5 +608,10 @@
     "de": "null",
     "sv": "noll",
     "es": "cero"
+  },
+  "noun.Throw": {
+    "sv": "Kast",
+    "de": "Wurf",
+    "es": "Lanzamiento"
   }
 }
