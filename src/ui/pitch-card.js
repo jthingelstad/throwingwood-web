@@ -385,6 +385,9 @@ export function openPitchCard(
   // Following: signed in only; a guest (follows null) sees nothing here
   function followBand(faded) {
     if (follows == null || p.mine || p.quick || faded) return null;
+    // a pitch with a PIN that has not let this player in: the api refuses the follow
+    // (it hides who plays there too), so the card says why, with nothing to tap
+    const shut = !follows && !!(first?.hidden || p.playersHidden);
     const act = button(
       follows ? T.unfollow : T.follow,
       async () => {
@@ -413,7 +416,12 @@ export function openPitchCard(
               "taken-off": T.followOff,
             }[err?.code] ?? T.followFailed;
         }
-        if (!closed()) draw();
+        if (closed()) return;
+        draw();
+        // the card is drawn again: the keyboard stays on its button
+        sheet.el
+          .querySelector("[data-test=pitch-card-follow]")
+          ?.focus({ preventScroll: true });
       },
       "",
       { "data-test": "pitch-card-follow" },
@@ -427,10 +435,13 @@ export function openPitchCard(
       h(
         "span.you-row-words",
         h("b", follows ? T.following : T.notFollowing),
-        h("span.you-muted", follows ? T.followingNote : T.notFollowingNote),
+        h(
+          "span.you-muted",
+          follows ? T.followingNote : shut ? T.followPin : T.notFollowingNote,
+        ),
         followSaid ? h("span.you-said", { role: "status" }, followSaid) : null,
       ),
-      act,
+      shut ? null : act,
     );
   }
 
