@@ -430,6 +430,13 @@ browserTest(
       await option.click();
       await page.waitForSelector("[data-test=settings-language]:enabled");
     };
+    // a language's words are a file of their own, asked for when it is picked
+    const speaks = (code) =>
+      page.waitForFunction(
+        (code) => document.documentElement.lang === code,
+        code,
+        { timeout: 10000 },
+      );
     await page.goto(site.base + "/play/?social=accounts&nohowto=1");
     await page.waitForSelector("[data-test=home-signin]");
     assert.equal(await row.count(), 0);
@@ -441,10 +448,12 @@ browserTest(
     assert.match(await row.textContent(), /SpracheAutomatisch/);
     assert.equal(await title.textContent(), "Einstellungen");
     await pick("es");
+    await speaks("es");
     assert.equal(await title.textContent(), "Ajustes");
     assert.equal(await page.getAttribute("html", "lang"), "es");
     assert.match(await row.textContent(), /IdiomaEspañol/);
     await pick("sv");
+    await speaks("sv");
     assert.equal(await title.textContent(), "Inställningar");
     assert.equal(await page.getAttribute("html", "lang"), "sv");
     assert.equal(
@@ -527,6 +536,7 @@ browserTest(
       "Inställningar",
     );
     await bar.locator('[data-value="de"]').click();
+    await speaks("de");
     assert.equal(
       await page.textContent("[data-test=settings-title]"),
       "Einstellungen",
