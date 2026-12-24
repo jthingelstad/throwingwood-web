@@ -372,7 +372,8 @@ export function createApi({
   // One more game of `bytes` today, within the shares of the day one account, one network
   // and all guests may use (API.md "Shares of the day's games"), then within the day's
   // caps. The narrowest first, so a game over its own share uses up nobody else's. A
-  // network is kept only as a hash. A share that cannot be counted lets the game in.
+  // network is kept only as a hash. A share that cannot be counted lets the game in, and
+  // a game refused further on is given back to the shares that had counted it.
   async function gameWithinDay(req, acct, bytes, t) {
     const day = new Date(t).toISOString().slice(0, 10);
     const net = wideNetworkOf(req.ip);
@@ -384,6 +385,15 @@ export function createApi({
       guests,
     } = limits.gameShares ?? {};
     const part = (cap, f) => (cap == null ? null : Math.ceil(cap * (f ?? 1)));
+    const held = [];
+    const giveBack = async () => {
+      for (const who of held)
+        try {
+          await store.returnGameShare(day, who, bytes);
+        } catch (error) {
+          failed("game share count", error);
+        }
+    };
     for (const [who, f] of [
       ...(acct
         ? [[`acct#${hash("acct", acct)}`, account]]
@@ -404,16 +414,24 @@ export function createApi({
           { cap, bytesCap, bytes },
           expiry(limits.countTtl),
         );
+        if (counted) held.push(who);
       } catch (error) {
         failed("game share count", error);
       }
-      if (!counted)
+      if (!counted) {
+        await giveBack();
         throw new ApiError(
           "too-many",
           "Enough of these have come in today. Try again tomorrow.",
         );
+      }
     }
-    await withinDay("game", bytes, t);
+    try {
+      await withinDay("game", bytes, t);
+    } catch (error) {
+      await giveBack();
+      throw error;
+    }
   }
 
   async function game(req, msg) {
