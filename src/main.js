@@ -1973,13 +1973,11 @@ function startSolo(
     // the engine the match plays on: the newest, or the carried one a kept match
     // was made on (resume)
     const s = saveOf(game, majorMinor(game.engine?.version) ?? engines.newest);
-    if (
-      !s ||
-      !locks.has(s.id) ||
-      keepSave(s, { claim, tab, engines: engines.carried() }) ||
-      told
-    )
-      return;
+    if (!s || !locks.has(s.id)) return;
+    const wrote = keepSave(s, { claim, tab, engines: engines.carried() });
+    // the slot stays a newer version's match: no other tab's, so nothing to tell
+    if (wrote === "unkept") told = true;
+    if (wrote || told) return;
     told = true;
     let close;
     close = cards.notice({
