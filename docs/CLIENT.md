@@ -2293,7 +2293,11 @@ sentence said of a match to continue (`OLD_SAVE_WORDS`, `keptSave` in
 silently): "Cannot continue this match", "This match was made on an older version of the
 game and can no longer be continued.", and OK opens the normal start (PLAY NOW's first
 match or the options card). The save is dropped as it is read, so a reload does not tell
-it again. A kept match that
+it again. A whole save made on an engine newer than every one the page carries (the page of
+the version before, after the newer one was open on the device) is told too
+(`NEWER_SAVE_WORDS`, "Your match is still kept") and never deleted: starting another match
+sets it aside (`soloMatchNewer`), and a page that carries its engine offers it once the slot
+is empty. A kept match that
 is over (the page went during its last throw) is never offered: the next load shows its
 winner card, which records it. Storage that is blocked or full skips the save and play
 goes on.
