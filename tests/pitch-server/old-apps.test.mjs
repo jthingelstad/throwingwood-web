@@ -23,7 +23,7 @@ const header = (n, engine, extra = []) => ({
     players: { A: [{ id: id("anna") }], B: [{ id: id("bert") }, ...extra] },
   },
 });
-const begin = (h, conn, n = 1, engine = "4.1.1", extra) =>
+const begin = (h, conn, n = 1, engine = "4.1.2", extra) =>
   h.send(
     conn,
     start(h.state.doc.v, n, {

@@ -206,7 +206,7 @@ test("only the owner of a lost committed seal gets the 4.1 no-result option", ()
   p.room.you = "a";
   p.game = {
     need: n,
-    engine: { version: "4.1.1" },
+    engine: { version: "4.1.2" },
     localSide: "A",
     blindKept: new Map(),
   };

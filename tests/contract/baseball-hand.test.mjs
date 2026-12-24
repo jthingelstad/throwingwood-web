@@ -30,7 +30,7 @@ test("the 4.1 checkpoints refer to this exact Baseball sequence", () => {
     next.referenceSha256,
   );
   assert.equal(reference.engine, "4.0.18");
-  assert.equal(next.engine, "4.1.1");
+  assert.equal(next.engine, "4.1.2");
   assert.equal(next.hashes.length, reference.log.length);
   assert.equal(JSON.parse(next.start).engine.match, "4.1");
   assert.equal(JSON.parse(next.save.snap).engine.match, "4.1");
@@ -119,7 +119,7 @@ test("the tagged 4.1 package reproduces Baseball and verifies both minors", asyn
     assert.equal(
       bundleText(dir).sha256,
       next.bundleSha256,
-      "expected kubb-engine v4.1.1",
+      "expected kubb-engine v4.1.2",
     );
   const fresh = await baseballHand({ sources });
   assert.deepEqual(JSON.parse(JSON.stringify(fresh)), companion);

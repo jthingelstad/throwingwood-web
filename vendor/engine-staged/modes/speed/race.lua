@@ -13,7 +13,7 @@
 --            race's own record), stamp?(race, lane, a) (the race fields a throw carries),
 --            actProblem?(race, lane, a), initRec?(rec), recFields?, recProblem?(race, lane, rec),
 --            laneProblem?(race, lane), facts?(race, lane, f) (a restored lane against its record),
---            liveKey?(rec) -> two numbers (the order of lanes still in at the limit) }
+--            liveKey?(race, lane) -> two numbers (the order of lanes still in at the limit) }
 --
 -- Lanes commute: a lane action changes only its lane and the race's record of that lane,
 -- and the result is a function of those records, so every order of the same lane actions
@@ -514,7 +514,7 @@ function Race:_order()
 		if rec.finish then return 0, rec.finish, 0 end
 		if rec.out then return 2, -rec.outAt, 0 end
 		if self.game.liveKey then
-			local k2, k3 = self.game.liveKey(rec)
+			local k2, k3 = self.game.liveKey(self, L)
 			return 1, k2, k3
 		end
 		local at = rec.down > 0 and rec.splits[rec.down] or 0
@@ -546,8 +546,8 @@ function Race:_tie(o)
 	if b.finish then return false end
 	-- (4.0.8) a game that ranks lanes still in by its own keys ties on them
 	if self.game.liveKey then
-		local a2, a3 = self.game.liveKey(a)
-		local b2, b3 = self.game.liveKey(b)
+		local a2, a3 = self.game.liveKey(self, o[1])
+		local b2, b3 = self.game.liveKey(self, o[2])
 		return a2 == b2 and a3 == b3
 	end
 	return a.down == b.down and (a.down == 0 or a.splits[a.down] == b.splits[b.down])
