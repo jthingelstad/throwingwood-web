@@ -98,6 +98,13 @@ export function onlineRows({
   return rows.sort((a, b) => b.at - a.at);
 }
 
+// The address of a game under way with somebody else to go back to, or null: one that
+// waits for this player before one that does not.
+export function underWay({ games = [] } = {}, href) {
+  const open = onlineRows({ games, href }).filter((r) => r.open);
+  return (open.find((r) => r.yours) ?? open[0])?.href ?? null;
+}
+
 // Both lists, or what of them answered: null when neither did.
 export async function loadOnline(api, variant) {
   const [games, pitches] = await Promise.allSettled([
