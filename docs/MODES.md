@@ -51,8 +51,8 @@ how many computers a game is against where it is not one (Games: "You vs 7 Begin
 **Each view.** `hud.update` is called with every view the game takes, more than once with
 the same one: it draws what it is given. Then `moments.play` is called once for each of
 `view.events`, in order, each after the one before it has finished. The game stands still
-meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way does
-not play its last moment again. `end.show` comes after the last moment, once. Moments may
+meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way, one
+against the computer or a shared one, does not play its last moment again. `end.show` comes after the last moment, once. Moments may
 also have `skip()`, which ends what shows now: THROW pressed over it calls that.
 
 **The scene** is drawn with two more fields in what its hooks are given: `variant`, the
@@ -72,8 +72,9 @@ A 4.x page offers every mode it carries, signed in or not, online or offline
 (`src/modes/availability.js`). It never asks an account's list. The one exception is a
 mode the server has paused: the last good `GET /api/modes` names it in `disabled`, and is
 kept on the device. No answer, an old server or an error hides nothing. Home shows what the
-device knows at once, asks again, and asks on reconnect. A paused mode with a local game
-offers Resume only, and a link to a pitch of one still opens for a signed-in player: the
+device knows at once, asks again, and asks on reconnect. A paused mode with a local game,
+or one under way with somebody else, offers Resume only: a game that was started can
+always be finished. A link to a pitch of one still opens for a signed-in player, and the
 pitch server lets in who has a seat in its match. Setup and rematch check for a pause again.
 
 Home alone holds the offer back from a brand-new player, who sees Kubb until they have

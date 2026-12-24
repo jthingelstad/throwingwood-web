@@ -1222,7 +1222,9 @@ export class Game {
   // trail: the match's own trail to carry on with (a kept match, resumeMatch): checked
   // against the restored hash and in place before the view is entered, so a listener
   // that runs on entering (a match that is over records itself) sees the whole match.
-  adopt(snapshotText, trail = null) {
+  // partWay: a match with actions behind it that did not come with the snapshot (a shared
+  // one, joined or reloaded): what its last one did is not news (ModeHost.enter)
+  adopt(snapshotText, trail = null, { partWay = false } = {}) {
     // a race's own throw still being computed is finished first, so its actions go out
     // (and the pitch takes them again over its state, src/net/pitch.js retryRace): the
     // restore would drop it, never completed, and the throw with it
@@ -1258,6 +1260,7 @@ export class Game {
         ? this.engine.snapshot()
         : snapshotText;
       this.startTrail(start);
+      if (partWay) this.trail.partWay = true;
     }
     this.queue.length = 0;
     this.play = null;

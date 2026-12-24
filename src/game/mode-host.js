@@ -180,10 +180,10 @@ export class ModeHost {
     const stamp = this.stampOf();
     const first = this.seen === null;
     // a match opened part way (a reload, a pitch joined) does not play its last moment
+    const { trail } = this.game;
+    const partWay = trail?.partWay === true || trail?.actions?.length !== 0;
     const events =
-      stamp !== this.seen && !(first && this.game.trail?.actions?.length !== 0)
-        ? (view.events ?? [])
-        : [];
+      stamp !== this.seen && !(first && partWay) ? (view.events ?? []) : [];
     this.seen = stamp;
     this.dress(this.game.viewData?.scene);
     this.endPick(null);

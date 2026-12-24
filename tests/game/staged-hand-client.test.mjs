@@ -537,6 +537,7 @@ browserTest(
     const hostPage = site.browser.contexts().at(-1).pages()[0];
     assert.equal(invite, "/p/" + code + "?variant=baseball");
     await guest("join", { code });
+    const guestPage = site.browser.contexts().at(-1).pages()[0];
     // The mode hint can go missing from a copied link. A watcher must still enter
     // this pitch as an observer, never a third player or a Kubb replay.
     await watch("watch", { code, bare: true });
@@ -602,7 +603,16 @@ browserTest(
     assert.equal(await acting("throw"), winnerOfLag);
     await winnerOfLag("throw");
     await synced((v) => v[0].seq === 6 && v.some((s) => s.mayAct));
+    // coming back does not play the last throw's moment again, nor hold the next one up
     await guest("reconnect");
+    await synced((v) => v[0].seq === 6 && v.some((s) => s.mayAct));
+    assert.deepEqual(
+      await guestPage.evaluate(() => {
+        const g = window.__kubb.game;
+        return [g.need.variant.events.length > 0, g.modeHost.turn ?? 0];
+      }),
+      [true, 0],
+    );
     const batter = await acting("throw");
     await batter("resign");
     const ended = await synced((v) => v.every((s) => s.kind === "over"));
@@ -659,7 +669,17 @@ browserTest(
     await host("reconnect");
     await synced((v) => v[0].seq === 1 && !v[0].mayAct && v[1].mayAct);
     await guest("throw");
-    await hostPage.locator("[data-test=opening-lost] button").first().click();
+    // the throw may only be on the device it was made on: HOME, which keeps the game, is
+    // the main button, and giving the game up the other
+    const card = hostPage.locator("[data-test=opening-lost]");
+    await card.waitFor();
+    assert.match(await card.innerText(), /on another device/);
+    assert.match(await card.innerText(), /the device you threw on/);
+    assert.deepEqual(await card.locator("button").allInnerTexts(), [
+      "HOME",
+      "END THE GAME",
+    ]);
+    await card.getByRole("button", { name: "END THE GAME" }).click();
     await hostPage.waitForSelector("[data-test=mode-lobby]", {
       timeout: 25000,
     });
