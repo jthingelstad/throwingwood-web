@@ -97,6 +97,7 @@ import {
   RESUME_WORDS,
   YIELD_WORDS,
   OLD_SAVE_WORDS,
+  NEWER_SAVE_WORDS,
 } from "./game/solo-save.js";
 import { holdMatch, matchHeld, takeSlot } from "./game/match-lock.js";
 import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
@@ -2085,7 +2086,13 @@ function startSolo(
     // the engine the match plays on: the newest, or the carried one a kept match
     // was made on (resume)
     const s = saveOf(game, majorMinor(game.engine?.version) ?? engines.newest);
-    if (!s || !locks.has(s.id) || keepSave(s, { claim, tab }) || told) return;
+    if (
+      !s ||
+      !locks.has(s.id) ||
+      keepSave(s, { claim, tab, engines: engines.carried() }) ||
+      told
+    )
+      return;
     told = true;
     let close;
     close = cards.notice({
@@ -2514,20 +2521,22 @@ function startSolo(
   // one being played in another tab
   // (the newest engine or a live older one: one kept for replays alone is not played on)
   const found = keptSave(engines.live());
-  const { old, save } = found;
+  const { old, newer, save } = found;
   // one made on an older engine than the page carries: told once, plainly, then the
-  // normal start (the save is gone, so a reload does not tell it again)
-  if (old) {
+  // normal start (the save is gone, so a reload does not tell it again); one made on a
+  // newer engine is told the same way, and stays
+  if (old || newer) {
+    const words = old ? OLD_SAVE_WORDS : NEWER_SAVE_WORDS;
     const kept = soloSaved(asked ? { scene: asked } : null);
     game.newPractice({ surface: kept.surface, ...sceneOpt(kept.scene) });
     let close;
     close = cards.notice({
-      kicker: bot(OLD_SAVE_WORDS.kicker),
-      title: OLD_SAVE_WORDS.title,
-      text: OLD_SAVE_WORDS.text,
+      kicker: bot(words.kicker),
+      title: words.title,
+      text: words.text,
       actions: [
         [
-          OLD_SAVE_WORDS.ok,
+          words.ok,
           () => {
             close();
             begin();
@@ -2535,9 +2544,9 @@ function startSolo(
           "go",
         ],
       ],
-      test: "solo-old",
+      test: old ? "solo-old" : "solo-newer",
     });
-    count.action("old_data_refused");
+    if (old) count.action("old_data_refused");
     return;
   }
   if (!save) return begin();

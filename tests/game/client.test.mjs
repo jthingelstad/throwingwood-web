@@ -2758,6 +2758,69 @@ browserTest("a match against the computer survives a reload", async () => {
   }
 });
 
+// The page of the version before, opened after 4.0 was: tests/fixtures/solo-save-4.1.json is
+// the kept match of a real 4.0 page (web e2344360, two throws of the hand and the
+// computer's turn). It was deleted unsaid; it stays, and playing another match keeps it.
+browserTest(
+  "a kept match from a newer engine stays on the device, through another match",
+  async () => {
+    const save = JSON.parse(
+      fs.readFileSync("tests/fixtures/solo-save-4.1.json", "utf8"),
+    );
+    const page = await open(env, "/p/abcdefgh?solo=1&nohowto=1", "desktop", {
+      prefs: { throwsMade: 5, solo: { scene: "day", computer: "club" } },
+      init: (s) => {
+        if (sessionStorage.getItem("qa-newer")) return;
+        sessionStorage.setItem("qa-newer", "1");
+        localStorage.setItem("kubb:soloMatch", JSON.stringify(s));
+      },
+      initArg: save,
+    });
+    const kept = (key) =>
+      page.evaluate((k) => JSON.parse(localStorage.getItem(k)), `kubb:${key}`);
+    try {
+      // told each time until another match is started, and never deleted
+      for (let i = 0; i < 2; i++) {
+        await page.waitForSelector("[data-test=solo-newer]");
+        assert.equal(await page.locator("[data-test=resume]").count(), 0);
+        assert.match(
+          await page.textContent("[data-test=solo-newer]"),
+          /made on a newer version of the game.*stays on this device/,
+        );
+        assert.deepEqual(await kept("soloMatch"), save);
+        if (!i) {
+          await page.reload();
+          await page.waitForSelector("body[data-ready='1']", {
+            timeout: 30000,
+          });
+        }
+      }
+      await page.click("[data-test=solo-newer] [data-default]");
+      await page.waitForSelector("[data-test=options]");
+      assert.deepEqual(await kept("soloMatch"), save);
+      // another match takes the slot; the newer one is set aside, whole
+      await page.click("[data-test=start]");
+      await waitPhase(page, "aim", 10000);
+      await page.waitForFunction(
+        (id) => JSON.parse(localStorage.getItem("kubb:soloMatch"))?.id !== id,
+        save.id,
+      );
+      assert.deepEqual(await kept("soloMatchNewer"), save);
+      // that one is offered as ever, and letting it go leaves the newer one
+      await page.reload();
+      await page.waitForSelector("[data-test=resume]", { timeout: 30000 });
+      assert.equal(await page.locator("[data-test=solo-newer]").count(), 0);
+      await page.click("[data-test=resume-new]");
+      await page.waitForSelector("[data-test=options]");
+      assert.equal(await kept("soloMatch"), null);
+      assert.deepEqual(await kept("soloMatchNewer"), save);
+      assert.deepEqual(page.errors, []);
+    } finally {
+      await page.context().close();
+    }
+  },
+);
+
 // QA play-through 2026-12-02: a match kept on an older engine than the page carries
 // was dropped without a word and the options card opened as if the device had never
 // played. It is told once, in the old replay's words said of a match to continue, and
