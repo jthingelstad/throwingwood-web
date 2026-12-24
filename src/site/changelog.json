@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.84",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "A game against the computer that you finish offline now reaches your account when you are back online, with its chips and badges."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.82",
     "date": "2026-12-23",
     "engine": "3.3.4",

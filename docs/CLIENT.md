@@ -2317,7 +2317,9 @@ match live elsewhere for RESUME, nor sends its record; a closed tab lets its loc
 slot is still its own; the api keeping it drops the entry. One that is not kept (a
 failed send, a tab closed mid-send) is sent again by a later load in the background,
 once, unless its match is locked by a live tab; a second failure drops it with a console
-warning. Every step checks the id, so a REMATCH made while the last record is still on
+warning. A match that ends while the page cannot tell whether anyone is signed in
+(offline, a failed account read) is held instead: no try is counted, and it goes once the
+api answers, to that account or as a guest's (`holdPending`, `settleGuests`). Every step checks the id, so a REMATCH made while the last record is still on
 its way keeps its own save.
 
 What can overlap, and what holds (each tested in `tests/game/client.test.mjs` or
