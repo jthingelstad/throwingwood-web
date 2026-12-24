@@ -206,7 +206,9 @@ false`), so there is no R8 mapping to keep; one is kept with the build if that c
 `g`: `mode` (`solo` or `watch`), `start` (the first snapshot), `actions` (at most 4000),
 optional `hashes` (one an action), `file`, `client`, `engine`, and `final`, the match's
 last snapshot once it is over (web 3.2.9 on; a signed-in match that has it is paid at once
-and checked after, "Badges"), and `positions` (below). At most 256 KB without `positions`; the web drops `final` first when a match
+and checked after, "Badges"), and `positions` (below). Nothing in it nests more than 16 deep
+(`gameDepth`; a client's own is 3), and the start's seed is a whole number that can be read
+exactly (a client's is under 2^31): else `400 bad-message`. At most 256 KB without `positions`; the web drops `final` first when a match
 is over it. Answer
 `{ "ok": true }` (and `tag`, the match's, when a signed-in match was kept for badges: "Tags"). Kept under `games/browser/<yyyy-mm-dd>/`. At most `GamesPerDay`
 matches and `GameBytesPerDay` bytes a UTC day ("The day's caps"); past them
@@ -337,6 +339,11 @@ had counted it, so what is refused uses up nobody's.
 Counted on `games#<day> | share#<who>`, by hashes alone; a network is an IPv4 address's /24
 or an IPv6 address's /48 (`wideNetworkOf`). A game mode's match from Home counts the same
 way, once, when it is first kept.
+
+One account may send 100 matches an hour (`accountGamesPerHour`), since each may be played
+again to check it: a match every 36 seconds, or a week's play sent at once when a phone is
+next online. Past it the answer is the same `429 too-many`, until the next hour. A guest's
+matches are not checked, so they have no such limit.
 
 ### replay
 
@@ -830,7 +837,8 @@ Pitchside has its own slot the same way (Jamie, 2026-12-12): `account/verify` wi
 earlier Pitchside session, and the others leave it. Any other `app` is `400 bad-message`,
 before anything is counted or used; leaving it out is a phone's or browser's. A single
 update to the account's `active` row replaces the TV or Pitchside session key. Signing out
-everywhere ends every session in one write: it clears the three slots and moves `gen` on
+everywhere ends every device's notifications (`account/device`: each registers again at its
+next sign-in) and any TV code already confirmed ("Signing in a TV"), and ends every session in one write: it clears the three slots and moves `gen` on
 (no session made before it has the new one), then deletes the session rows (one a delete
 misses expires by TTL), and forgets the device in use. A phone's or browser's session from
 before 2026-12-19 (named by the `active` row's `primary`, or from before the slots) stays
@@ -1123,7 +1131,8 @@ account's card: "Sign in the Apple TV as <name>?".
 `account/tv/poll` `{ code, poll }` answers `200 { waiting: true }` until the code is
 confirmed, then, once, `200 { account, made: false }` with a new session's cookie, as
 `account/verify` does; the code is gone after. A wrong secret, an unknown or used code is
-`404 expired`. The TV's session is like any other: 14 days from its last use, 90 at
+`404 expired`, and so is one confirmed before the account signed out everywhere (`gen` on the
+code's row: the sign-out generation it was confirmed in). The TV's session is like any other: 14 days from its last use, 90 at
 most, ended by SIGN OUT EVERYWHERE, by the account's next TV sign-in and by deleting the
 account.
 
@@ -1205,7 +1214,9 @@ From the game modes on ("Modes") the payload carries `m`, the modes the account 
 
 `account/newsletter` `{ on: true | false }` adds the address to the Throwing Wood list on
 Buttondown or marks it unsubscribed there, then answers the account; a list that does not
-answer is `503 unavailable` and changes nothing. `account/export` is everything kept
+answer is `503 unavailable` and changes nothing. `account/export` and `DELETE account` are for
+the player's own phone or browser: a TV's session and Pitchside's are answered `403
+other-device`, and stay signed in. `account/export` is everything kept
 about the account (the account and its sessions' times, never a hash), as a download.
 `DELETE account` deletes every row of the account, its address row and any login in
 flight, ends every session, and asks Buttondown to remove the address when this account
@@ -1302,7 +1313,7 @@ counted as any other. The flag's row keeps the time (`ended`) until the mode is 
 and the `account` answer lists such modes as `modesEnded` (absent for none, `turnNotices` with
 it): for a page to let its player back into a running match, never to offer the mode. The card's
 `m` leaves them out: the pitch knows by its own seats who is in the match. A match from Home is
-taken when it began before that time, for 30 days after it; "Your turn" goes on for a match that
+taken when it began before that time, for 7 days after it; "Your turn" goes on for a match that
 began before; and `account/chips` asks again for those modes' checks too. Everything else
 answers as for an account that never had the mode.
 
@@ -1608,7 +1619,7 @@ the engine says what they are worth.
 - **A device match.** A signed-in `game` ("game") keeps the person's seat as
   `match#device#<id>`, the engine run with `where: "device"`: such a match earns
   Throws and Matches only. `<id>` comes from what was played (`game-id.mjs`): 32 hex
-  of a SHA-256 of the start's seed, its game mode and game, and the computer's first throw
+  of a SHA-256 (a null field counts as absent) of the start's seed, its game mode and game, and the computer's first throw
   (not a race's), never the names, the date, the engine's patch or a field no engine reads.
   So the same match sent twice is kept, and earns, once. It is paid to one account: the
   mark `first#game#<id>` is written with the row and given up if the match is taken back,
@@ -1644,13 +1655,18 @@ tries } }`) to check it: the push function reads the recording back from `record
     the checked record (`differs`; an honest device never sees it);
   - refuses the match (it does not replay, or names no person's seat): the row, its
     ledger entry, its pay (the balance may go below zero), the run of wins, its place in
-    the day's five and its season's counts are taken back (`refused`). Only a refusal
-    takes anything back, and never from a match that has passed its check. The match's tag and its line in "Your games" stay.
+    the day's five and its season's counts are taken back (`refused`). Only a refusal, or a
+    match the engine cannot play in any try (below), takes anything back, and never from a match that has passed its check. The match's tag and its line in "Your games" stay.
+  - is asked for once: the ask is claimed on the row (`checkAsked`), and a match sent again
+    asks again only when an hour has passed with no verdict. A match the account has already,
+    or that another was paid for, is never played again for being sent again.
   - cannot run (the reel function busy, an engine it does not carry, its own error, the
     engine throwing rather than answering, `engine-error`, logged as an `error` line
     `badges start`, `badges facts` or `badges job` with its message; the recording not
     there yet): asked again in a fresh invocation, `VERIFY_TRIES` (10) in
-    all, then given up with the pay as it was (`gave-up`). Anything else throws, and
+    all, then given up (`gave-up`) with the pay as it was, unless the last try too was the
+    engine's own error: what the engine cannot play again earns nothing, and the row and its
+    pay are taken back as a refusal's are (`reversed`, `amount`). Anything else throws, and
     Lambda tries the invocation twice more.
   - An ask that fails makes the check in the request instead. A `game` without `final`
     (the 3.2 apps, a `final` the reel function cannot read) is played again in the request
@@ -3027,7 +3043,7 @@ per request. A panel built on `platform.report` covers the Lambda functions only
 
 None of the `badges`, `device-check`, `mode-game`, `mode-check` or `chips` lines names the account, a pitch or a
 player. A `device-check` of `refused` or `differs` is a device that sent a match the
-engine does not agree with; `gave-up` is a check that never ran, with the pay standing:
+engine does not agree with; `gave-up` is a check that never ran, with the pay standing unless it says `reversed`:
 both are worth a panel.
 
 A push's `lag` is the milliseconds from the pitch server's send to this function (the

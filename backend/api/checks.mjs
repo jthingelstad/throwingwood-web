@@ -57,6 +57,10 @@ export const LIMITS = Object.freeze({
   // a function without them caps nothing, as before.
   gamesPerDay: null,
   gameBytesPerDay: null,
+  // matches from Home one account may send an hour: each is played again to check it
+  accountGamesPerHour: 100,
+  // how deep a match sent may nest: a client's own is 3 deep, and the engine reads 64
+  gameDepth: 16,
   // the parts of the day's games and bytes one account, one network's guests, one
   // network and all guests together may use (API.md "Shares of the day's games"), so the
   // day stays open to everyone else
@@ -436,8 +440,29 @@ export function checkGame(msg, bytes, limits = LIMITS) {
   // "Badges"); the whole message is held to gameBytes above
   if (g.final !== undefined && g.final !== null && typeof g.final !== "string")
     fail("bad-message", "`final` must be the match's last snapshot.");
+  if (deeper(g, limits.gameDepth ?? LIMITS.gameDepth))
+    fail("bad-message", "The match is nested too deep.");
+  if (!seedReads(g.start))
+    fail("bad-message", "The match's seed is not one a game is made from.");
   checkTags(g);
   return g;
+}
+
+// Whether lists and objects nest more than `left` deep.
+const deeper = (x, left) =>
+  typeof x === "object" &&
+  x !== null &&
+  (left <= 0 || Object.values(x).some((v) => deeper(v, left - 1)));
+
+// A whole seed too large to be read exactly names no one game (every client's is under
+// 2^31). Anything else that is wrong with a start is the engine's to refuse.
+function seedReads(start) {
+  try {
+    const seed = JSON.parse(start)?.opts?.seed;
+    return !Number.isInteger(seed) || Number.isSafeInteger(seed);
+  } catch {
+    return true;
+  }
 }
 
 // A share: { g: { client?, engine, start, log, end } }. Returns { g } to check (`client`

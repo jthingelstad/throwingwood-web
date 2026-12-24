@@ -434,6 +434,30 @@ export function createApi({
     }
   }
 
+  // One more match from Home by this account this hour: each may be played again to check
+  // it (API.md "The day's caps"). A count that cannot be made lets it in.
+  async function gameWithinHour(acct, t) {
+    const cap = limits.accountGamesPerHour ?? null;
+    if (cap == null || !accounts) return;
+    const hour = Math.floor(t / 3600_000);
+    let counted = true;
+    try {
+      counted = await accounts.store.count(
+        `limit#home-games#${hash("acct", acct)}`,
+        String(hour),
+        cap,
+        (hour + 2) * 3600,
+      );
+    } catch (error) {
+      failed("account game count", error);
+    }
+    if (!counted)
+      throw new ApiError(
+        "too-many",
+        "You have sent a lot of matches this hour. Try again later.",
+      );
+  }
+
   async function game(req, msg) {
     const g = checkGame(msg, req.body.length, limits);
     if (startsMode(g.start)) return modeGame(req, msg, g);
@@ -455,6 +479,7 @@ export function createApi({
       } catch (error) {
         failed("game session", error);
       }
+    if (sender) await gameWithinHour(sender, t);
     await gameWithinDay(req, sender, text.length, t);
     let record = null;
     try {
@@ -503,8 +528,10 @@ export function createApi({
               ms: Math.max(0, now() - t0),
             });
             // paid unchecked: the check is asked for now, or made here when it cannot be
-            if (kept === "kept") await askCheck(job, g);
-            else if (kept !== "played") kept = null;
+            // once: a match sent again has its check already, or is having it
+            if (kept === "kept") {
+              if (await claimCheck(acct, g)) await askCheck(job, g);
+            } else if (kept !== "played") kept = null;
           }
           if (kept === null) {
             kept = await badger.deviceGame({ acct, g, beta });
@@ -587,6 +614,7 @@ export function createApi({
     let { id, row } = await modeGames.homeOf(acct, from, gameIds(g));
     if (!row) {
       const text = asciiJson(g);
+      await gameWithinHour(acct, t);
       await gameWithinDay(req, acct, text.length, t);
       let record;
       try {
@@ -914,6 +942,16 @@ export function createApi({
   // The check of a match `game` paid at once, asked of the push function (an
   // asynchronous invoke). An ask that fails is no unchecked pay: the check is made here,
   // in the request, instead.
+  // A claim that cannot be made asks all the same: no pay goes unchecked.
+  async function claimCheck(acct, g) {
+    try {
+      return await badger.claimCheck(acct, g);
+    } catch (error) {
+      failed("device check claim", error);
+      return true;
+    }
+  }
+
   async function askCheck(job, g) {
     try {
       if (!startDeviceCheck) throw new Error("no device checks here");
@@ -975,7 +1013,12 @@ export function createApi({
         await startDeviceCheck({ ...job, tries: tries + 1 });
         return say("busy", { why });
       }
-      return say("gave-up", { why });
+      // the engine could not play it in any try: what cannot be checked is not paid
+      const back =
+        why === "engine-error" && !inline && tries >= VERIFY_TRIES
+          ? await badger.deviceUnread(acct, g)
+          : {};
+      return say("gave-up", { why, ...back });
     };
     if (!badger) return say("gave-up", { why: "badges-off" });
     if (!g) return again("no-record");

@@ -229,8 +229,11 @@ export const checkedOnly = (rows) =>
 
 // A facts job that could not run, as against one the engine refused: the reel function's
 // own error, an engine it does not carry, a job it could not read. A device match's check
-// that ends here is asked again and never takes anything back.
+// that ends here is asked again and takes nothing back, unless every try ends in the
+// engine's own error (deviceUnread).
 const COULD_NOT_RUN = new Set(["engine-error", "engine", "shape"]);
+// A match whose check has not answered may be asked for again this long after the last ask.
+const CHECK_AGAIN_MS = 3600 * 1000;
 export class CheckUnavailable extends Error {
   constructor(why) {
     super(`the check could not run: ${why}`);
@@ -798,6 +801,8 @@ export function createBadges({
   async function deviceGame({ acct, g, beta = false }) {
     const skip = deviceSkip(acct, g);
     if (skip) return skip;
+    const had = await known(acct, g);
+    if (had) return had;
     const t = now();
     const out = await ask({
       facts: { game: playedAgain(g), date: dayOf(t), where: "device" },
@@ -819,6 +824,59 @@ export function createBadges({
     return before && (await store.get(`acct#${acct}`, deviceKey(before)))
       ? before
       : id;
+  }
+
+  // A match sent again is not played again: "kept" when this account has it, "played" when
+  // another has been paid for it, else null.
+  async function known(acct, g) {
+    if (await store.get(`acct#${acct}`, deviceKey(await deviceId(acct, g))))
+      return "kept";
+    const mark = paidMark(gameId(g));
+    return (await store.get(mark.pk, mark.sk)) ? "played" : null;
+  }
+
+  // Whether an unchecked match's check is to be asked for now, claimed on its row: once,
+  // and again when it is sent again CHECK_AGAIN_MS later with no verdict.
+  async function claimCheck(acct, g) {
+    const pk = `acct#${acct}`;
+    const sk = deviceKey(await deviceId(acct, g));
+    const row = await store.get(pk, sk);
+    if (row?.unchecked !== true) return false;
+    const last = row.checkAsked;
+    if (last !== undefined && now() - last < CHECK_AGAIN_MS) return false;
+    return store.edit(
+      pk,
+      sk,
+      { set: { checkAsked: now() } },
+      last === undefined
+        ? { equals: { unchecked: true }, missing: ["checkAsked"] }
+        : { equals: { unchecked: true, checkAsked: last } },
+    );
+  }
+
+  // A device match's row and its pay, its mark, and the season's counts it added.
+  const takeBack = (acct, sk) =>
+    chips.reverse(acct, sk, (row) => [
+      ...(row.once ? [{ ...paidMark(row.once), remove: true }] : []),
+      ...(inSeason(row.rec)
+        ? [
+            {
+              pk: `acct#${acct}`,
+              sk: `season#${row.rec.season}`,
+              add: negated(seasonAdd(row.rec)),
+            },
+          ]
+        : []),
+    ]);
+
+  // Every try of a match's check ended in the engine's own error: a match that cannot be
+  // played again earns nothing. One that has passed a check keeps what it has.
+  async function deviceUnread(acct, g) {
+    const sk = deviceKey(await deviceId(acct, g));
+    const row = await store.get(`acct#${acct}`, sk);
+    if (row?.unchecked !== true) return { reversed: false, amount: 0 };
+    const { reversed, amount } = await takeBack(acct, sk);
+    return { reversed, amount };
   }
 
   // Kept once for one account: the row and the mark that the game has been paid for are
@@ -844,6 +902,8 @@ export function createBadges({
     const skip = deviceSkip(acct, g);
     if (skip) return skip;
     if (typeof g.final !== "string" || !g.final) return "no-final";
+    const had = await known(acct, g);
+    if (had) return had;
     const t = now();
     const out = await ask({
       facts: {
@@ -897,26 +957,12 @@ export function createBadges({
     if (out.ok !== true && COULD_NOT_RUN.has(out.why))
       throw new CheckUnavailable(out.why);
     const pk = `acct#${acct}`;
-    // the row and its pay, its mark, and the season's counts it added
-    const takeBack = () =>
-      chips.reverse(acct, sk, (row) => [
-        ...(row.once ? [{ ...paidMark(row.once), remove: true }] : []),
-        ...(inSeason(row.rec)
-          ? [
-              {
-                pk,
-                sk: `season#${row.rec.season}`,
-                add: negated(seasonAdd(row.rec)),
-              },
-            ]
-          : []),
-      ]);
     const rec = out.ok === true ? deviceRec(out, beta) : null;
     if (!rec) {
       // a match that has passed its check keeps it, whatever another recording of it says
       const row = await store.get(pk, sk);
       if (row && row.unchecked !== true) return { check: "had" };
-      const back = await takeBack();
+      const back = await takeBack(acct, sk);
       return {
         check: "refused",
         why: out.ok === true ? "no-seat" : String(out.why ?? "refused"),
@@ -948,7 +994,7 @@ export function createBadges({
     if (samePay(row.rec, rec)) {
       // the checked record in place of the unchecked one, only over the version read
       const { key: _key, ...checked } = rec;
-      const { unchecked: _u, ...rest } = row;
+      const { unchecked: _u, checkAsked: _c, ...rest } = row;
       // a new generation, so a recount begun before this match counted cannot write over
       // one that counts it (as keep and chips.reverse do)
       const swapped = await store.atomic([
@@ -964,7 +1010,7 @@ export function createBadges({
       await recount([acct]);
       return { check: "ok" };
     }
-    const back = await takeBack();
+    const back = await takeBack(acct, sk);
     await keepDevice(acct, g, id, rec, t);
     await recount([acct]);
     return { check: "differs", reversed: back.reversed, amount: back.amount };
@@ -1139,6 +1185,8 @@ export function createBadges({
     deviceGame,
     deviceFast,
     deviceCheck,
+    claimCheck,
+    deviceUnread,
     deviceId,
     mine,
     claim,

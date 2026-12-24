@@ -39,7 +39,7 @@ export const modesEnded = (row) => variantsOf(Object.keys(endedOf(row)));
 
 // How long after a mode was taken away a match from Home that began before is still taken:
 // a device sends it when it is next online.
-export const ENDED_TAKES_MS = 30 * 24 * 3600 * 1000;
+export const ENDED_TAKES_MS = 7 * 24 * 3600 * 1000;
 
 // Whether an account may play, or finish, a match of `variant`: it has the mode, or had it
 // when the match began (`began()`, asked only then).

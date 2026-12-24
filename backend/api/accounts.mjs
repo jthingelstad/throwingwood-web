@@ -583,6 +583,17 @@ export function createAccounts({
     return { ...s, acct };
   }
 
+  // What only the player's own phone or browser may ask for: a TV's session, confirmed by
+  // a code, and Pitchside's are not enough (API.md "Download and delete").
+  function ownDevice({ slot }) {
+    if (slot !== "primary")
+      throw new ApiError(
+        "other-device",
+        "Do this on your phone or in your browser.",
+        403,
+      );
+  }
+
   // The player's time zone (API.md "Chips"): every client sends its IANA zone as
   // `x-throwing-wood-tz` on its signed-in calls, sending a match included, so a day's
   // paid matches end at the player's own midnight. A failure is logged, never refused.
@@ -626,6 +637,7 @@ export function createAccounts({
       proofAt = null,
       provider = null,
       claim = null,
+      gen = undefined,
       emailAddress = null,
     } = {},
   ) {
@@ -697,7 +709,17 @@ export function createAccounts({
       !(await store.atomic([
         openGate(id),
         { put: { ...row, slotted: true } },
-        { pk: row.pk, sk: "active", set: { [slot]: sk } },
+        {
+          pk: row.pk,
+          sk: "active",
+          set: { [slot]: sk },
+          // only while the account's sign-out generation is still this one
+          ...(gen === undefined
+            ? {}
+            : gen === 0 && old?.gen === undefined
+              ? { missing: ["gen"] }
+              : { equals: { gen } }),
+        },
       ]))
     )
       throw new ApiError("signed-out", "Sign in first.", 401);
@@ -1714,7 +1736,7 @@ export function createAccounts({
   // The phone, signed in, confirms the code its TV shows: the TV is then signed in as
   // this account. Only a code still waiting; one account tries at most ten an hour.
   async function deviceConfirm(req, msg) {
-    const { id } = await signedIn(req);
+    const { id, active } = await signedIn(req);
     await within(
       "device-confirm",
       hash("acct", id),
@@ -1731,7 +1753,8 @@ export function createAccounts({
       !(await store.edit(
         pk,
         "pair",
-        { set: { acct: id } },
+        // the sign-out generation it was confirmed in: signing out everywhere ends it
+        { set: { acct: id, gen: active?.gen ?? 0 } },
         {
           ifPresent: true,
           equals: { ph: pair.ph },
@@ -1764,7 +1787,15 @@ export function createAccounts({
     const acct = await accountOf(taken.acct, true);
     if (!acct)
       fail("expired", "That TV code has run out. Start again on the TV.");
-    const headers = await newSession(taken.acct, { tv: true });
+    let headers;
+    try {
+      headers = await newSession(taken.acct, { tv: true, gen: taken.gen });
+    } catch (error) {
+      // signed out everywhere, or the account closed, since the phone confirmed it
+      if (!(error instanceof ApiError)) throw error;
+      did("account-device", { step: "poll", outcome: "expired" });
+      fail("expired", "That TV code has run out. Start again on the TV.");
+    }
     did("account-device", { step: "signed-in", outcome: "ok" });
     return withHeaders(json(200, { ...answer(acct), made: false }), headers);
   }
@@ -2013,6 +2044,7 @@ export function createAccounts({
           } catch (error) {
             failed("session cleanup", error); // already invalid, expires by TTL
           }
+        await social.forgetDevices(s.id);
       } else {
         await store.del(pk, s.sk);
         if (s.active?.use === s.sk)
@@ -2028,7 +2060,9 @@ export function createAccounts({
   }
 
   async function exportRoute(req) {
-    const { id, acct } = await signedIn(req, false, true);
+    const s = await signedIn(req, false, true);
+    ownDevice(s);
+    const { id, acct } = s;
     const rows = await store.query(`acct#${id}`);
     const active = rows.find((r) => r.sk === "active");
     const sessions = rows
@@ -2103,7 +2137,9 @@ export function createAccounts({
   }
 
   async function remove(req) {
-    const { id, acct, sk } = await signedIn(req, true);
+    const s = await signedIn(req, true);
+    ownDevice(s);
+    const { id, acct, sk } = s;
     await closeGate(store, id);
     await finishRemoval(id, acct, sk);
     return withHeaders(empty(204), clearCookie());
