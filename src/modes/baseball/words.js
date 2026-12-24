@@ -1,4 +1,5 @@
 import {
+  cap,
   phrase,
   placeNumber,
   sentence,
@@ -24,7 +25,7 @@ const COUNT = wordTable([
 export const other = (side) => (side === "A" ? "B" : "A");
 export const homeOf = (view) => other(view.away);
 export const count = (n) => COUNT[n] ?? String(n);
-export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export { cap };
 const many = (n, one, more = `${one}s`) =>
   `${count(n)} ${phrase(n === 1 ? one : more)}`;
 export const ordinal = (n, context = "inning") =>
