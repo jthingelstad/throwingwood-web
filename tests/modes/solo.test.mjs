@@ -429,3 +429,25 @@ test("a guest's game stays theirs when somebody signs in during it", async () =>
   game.onNeed({ kind: "over" });
   assert.equal(sent.length, 0);
 });
+
+test("a guest's finished game is not sent, and its end screen asks them to sign in", async () => {
+  const strip = {};
+  const asked = [];
+  const sent = [];
+  const { game, at } = await soloGame({
+    send: (o) => (sent.push(o.id), null),
+    account: () => null,
+    guest: (o) => (asked.push(o.id), strip),
+  });
+  assert.equal(at.actions.paid(), strip);
+  game.onNeed({ kind: "over" });
+  assert.equal(at.actions.paid(), strip);
+  assert.deepEqual([asked.length, sent.length], [1, 0]);
+  // an account's own game never asks
+  const mine = await soloGame({
+    send: () => Promise.resolve({ ok: true }),
+    account: () => "me",
+    guest: () => assert.fail("asked"),
+  });
+  assert.ok(mine.at.actions.paid().kept);
+});

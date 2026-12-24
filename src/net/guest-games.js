@@ -11,10 +11,15 @@
 //                           "Claiming a match"), worked out when the game ended from
 //                           the member key; the key itself is never kept here
 //
+//   a game mode's game      a `device` one with its mode (`variant`) and its id on this
+//                           device (`game`): sent like the others, never in Your games
+//                           (the mode's own Games lists it), and counted apart
+//
 //   keepGuestGame(game, now)          after a guest's game ends
 //   guestGamesToday(now)              newest first, today's (this device's day)
-//   sendGuestGames({ url, claim, forAccount })    signed in: retry until kept today;
-//                                     resolves how many were kept
+//   sendGuestGames({ url, claim, forAccount, onId })    signed in: retry until kept today;
+//                                     resolves how many were kept. onId(game, apiId): the
+//                                     api has a mode's game under that id
 //
 // A line: { kind: "device" | "pitch", at (ms, its end), won (true | false | null),
 // vs: [name], with: [name], pitch: { name, tag, scene } | null, code?, n?, proof?,
@@ -24,6 +29,7 @@ import { prefs } from "../game/prefs.js";
 import { sendGame } from "./record.js";
 
 export const MOST_KEPT = 8;
+export const MODES_KEPT = 4; // and as many of the game modes'
 export const MESSAGE_MOST = 300 * 1024;
 const KEY = "guestGames";
 
@@ -65,6 +71,8 @@ function clean(g) {
       out.proof = g.proof;
   } else {
     if (typeof g.scene === "string") out.scene = g.scene;
+    if (typeof g.variant === "string") out.variant = g.variant;
+    if (typeof g.game === "string") out.game = g.game;
     if (g.message && typeof g.message === "object") out.message = g.message;
   }
   return out;
@@ -83,7 +91,7 @@ function current(now, store) {
 }
 
 export function guestGamesToday(now = Date.now(), store = prefs) {
-  return current(now, store).filter((g) => !g.owner);
+  return current(now, store).filter((g) => !g.owner && !g.variant);
 }
 
 const same = (x, g) =>
@@ -112,7 +120,13 @@ export function keepGuestGame(game, now = Date.now(), store = prefs) {
     g.message = { ...g.message, g: rest };
   }
   if (games.some((x) => x.owner && same(x, g))) return;
-  store.set(KEY, [g, ...games.filter((x) => !same(x, g))].slice(0, MOST_KEPT));
+  const list = [g, ...games.filter((x) => !same(x, g))];
+  const kubb = list.filter((x) => !x.variant).slice(0, MOST_KEPT);
+  const modes = list.filter((x) => x.variant).slice(0, MODES_KEPT);
+  store.set(
+    KEY,
+    list.filter((x) => kubb.includes(x) || modes.includes(x)),
+  );
 }
 
 export function forgetGuestGames(store = prefs) {
@@ -136,6 +150,7 @@ export function sendGuestGames({
   now = Date.now(),
   store = prefs,
   resend = sendGame,
+  onId = null,
 }) {
   if (!url || !forAccount) return Promise.resolve(0);
   if (sending.has(forAccount)) return sending.get(forAccount);
@@ -154,6 +169,7 @@ export function sendGuestGames({
               message: g.message,
               credentials: "same-origin",
               forAccount,
+              ...(g.variant && onId ? { onId: (id) => onId(g, id) } : {}),
             }))
           )
             continue;

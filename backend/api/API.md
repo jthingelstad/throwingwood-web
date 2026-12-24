@@ -1527,6 +1527,17 @@ run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another
 Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and its
 `today`, `streak` and `recent` stay Kubb's alone.
 
+`GET account/chips?variant=any` is that same answer with every mode's beside it, for an account
+with no mode too:
+
+- `modes`: `[{ variant, today: { paid, of, until }, streak }]`, one for each mode the account has.
+- `payments`: the newest 20 payments of Kubb and the modes together, newest first. Kubb's are as
+  in `recent`. A mode's is `{ at, kind: "match", variant, game?, amount, parts, opponent, won,
+standing: null, pitch?, n? }`: `at` is when the match ended (a match from Home, when it was
+  sent), `game` which of a mode's games, `opponent` as Kubb's, and a tie is `won: false`. They are
+  read from the newest 20 matches of each mode by when each began, those of a mode since taken
+  away too.
+
 `GET account/chips?variant=<id>` (`403 variant` for an account without the mode) is
 `{ variant, balance, today: { paid, of, until }, streak, zone }`: that mode's day, `of` null
 for no limit. What each match paid is on its line in `account/games?variant=<id>`.

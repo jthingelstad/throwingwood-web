@@ -257,6 +257,8 @@ export function soloMatch({
 //              that answer is given to the account it names
 //   send({ id, release })   a finished game on its way to the account, once: a promise of
 //              { ok, id, code } (solo-recording.js), or null when it goes nowhere
+//   guest({ id })   a finished game nobody was signed in for: the end screen's line that asks
+//              them to (paid.js guestLine), or null
 //   paid(kept)   the end screen's line of what it paid (paid.js sentLine)
 //   home(), games()   the ways out
 export async function startModeSolo({
@@ -271,6 +273,7 @@ export async function startModeSolo({
   engines = null,
   pick: named = null,
   send = () => null,
+  guest = () => null,
   paid = () => null,
   home,
   games,
@@ -495,7 +498,7 @@ export async function startModeSolo({
   // The finished game sent, once: by the end screen's asking for its line or by the need,
   // whichever is first. Its lock is held until the send is settled, so no other tab sends
   // it meanwhile (resendPending), and the next game takes a lock of its own.
-  let sent = null; // { id, kept }
+  let sent = null; // { id, kept, line }: `line` a guest's
   const finish = () => {
     const id = matchId(game.trail?.start);
     if (sent?.id === id) return sent;
@@ -519,7 +522,7 @@ export async function startModeSolo({
         : null;
     if (!kept) held();
     kept?.then((r) => sentModeGame(mod.id, id, r?.id));
-    sent = { id, kept };
+    sent = { id, kept, line: !kept && ownerId == null ? guest({ id }) : null };
     return sent;
   };
 
@@ -528,7 +531,7 @@ export async function startModeSolo({
       again: fresh,
       paid: () => {
         const s = finish();
-        return s?.kept ? paid(s.kept) : null;
+        return s?.kept ? paid(s.kept) : (s?.line ?? null);
       },
       home,
       games,

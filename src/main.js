@@ -104,7 +104,12 @@ import {
 import { holdMatch, matchHeld, takeSlot } from "./game/match-lock.js";
 import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
 import { resendGame } from "./net/record.js";
-import { finishSolo, resendPending } from "./net/solo-recording.js";
+import {
+  finishSolo,
+  keepGuestMode,
+  resendPending,
+  sendGuestMode,
+} from "./net/solo-recording.js";
 import { takeOldStorage } from "./net/handoff.js";
 import { takeServedLook } from "./render/look.js";
 import { loadBadgeList, badgeList } from "./net/badge-list.js";
@@ -157,7 +162,7 @@ import { moveEveryone, openOther } from "./modes/other.js";
 import { teachHand } from "./game/hand-lesson.jsx";
 import { lessonHref } from "./game/hand.js";
 import { startModeSolo } from "./modes/solo.js";
-import { sentLine } from "./modes/paid.js";
+import { guestLine, sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
 import { loadOnline, onlineRows, underWay } from "./modes/online-games.js";
 import { noticesNow, setNotices } from "./modes/turn-notices.js";
@@ -1653,6 +1658,7 @@ onSignedIn((account) => {
     forAccount: account.id,
     url: apiUrl(),
     claim: (b) => badgesApi({ base: apiUrl() }).claim(b),
+    onId: (g, apiId) => sentModeGame(g.variant, g.game, apiId),
   })
     // Your games, open while they went, loads the log again with them in it
     .then((kept) => {
@@ -1900,6 +1906,11 @@ async function boot() {
   if (mode === "practice") {
     startPractice(game, cards, lessonPage ? "day" : asked);
   } else if (mod && mode === "solo") {
+    // (a mode's record names the engine that plays it)
+    const recordMode = (opts) =>
+      record({ config: { ...config, engines: modeEngines }, ...opts });
+    const line = (kept) =>
+      sentLine(findingApi({ base: apiUrl() }), mod.id, kept);
     await startModeSolo({
       game,
       engines,
@@ -1927,14 +1938,7 @@ async function boot() {
         (config.stage4 || profileModes().includes(mod.id))
           ? finishSolo({
               id,
-              record: (opts) =>
-                record({
-                  config: {
-                    ...config,
-                    engines: modeEngines,
-                  },
-                  ...opts,
-                }),
+              record: recordMode,
               badges: null,
               mine: true,
               usable: wholeRecord,
@@ -1943,7 +1947,33 @@ async function boot() {
               release,
             }).kept
           : null,
-      paid: (kept) => sentLine(findingApi({ base: apiUrl() }), mod.id, kept),
+      // a guest is asked to sign in, as after a match of Kubb, and the game goes with them
+      guest: ({ id }) => {
+        const env = profileSignedIn() === false ? badgesEnv(game.engine) : null;
+        if (!env) return null;
+        const message = keepGuestMode({
+          record: recordMode,
+          usable: wholeRecord,
+          ref: { variant: mod.id, game: id },
+        });
+        return guestLine({
+          signIn: env.signIn,
+          send: message
+            ? async () => {
+                const kept = await sendGuestMode({
+                  url: apiUrl(),
+                  id,
+                  message,
+                  owner: profileId(),
+                });
+                sentModeGame(mod.id, id, kept.id);
+                return kept;
+              }
+            : null,
+          line,
+        });
+      },
+      paid: line,
       home,
       games: () => goTo(modeGamesUrl()),
     });

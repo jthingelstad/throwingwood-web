@@ -116,6 +116,49 @@ export function finishSolo({
   };
 }
 
+// A game mode's finished game played by a guest: nothing of it is sent while they are signed
+// out. It is kept with their other games of today (guest-games.js), so any sign-in on this
+// device today gives it to the account. `record`: the page's own (main.js), here for the
+// message alone. `ref`: what names it on this device ({ variant, game }).
+//   -> its message, or null when too little of it is left to be played again by the api
+export function keepGuestMode({ record, usable = () => true, ref }) {
+  let message = null;
+  record({
+    onMessage: (msg) => (message = msg),
+    send: async () => true,
+  });
+  if (!message || !usable(message)) return null;
+  keepGuestGame({ kind: "device", ...ref, message });
+  return message;
+}
+
+// That game sent for the account they have now signed in to: { ok, id, code }, as
+// finishSolo's `kept`. It waits like any other until the api has it (resendPending).
+export async function sendGuestMode({
+  url,
+  id,
+  message,
+  owner,
+  send = sendGame,
+}) {
+  const mine = { ...message, forAccount: owner };
+  let apiId = null;
+  addPending(id, mine);
+  try {
+    await send({
+      url,
+      message: mine,
+      forAccount: owner,
+      credentials: "same-origin",
+      onId: (v) => (apiId = v),
+    });
+  } catch (err) {
+    return { ok: false, id: null, code: err?.code ?? null };
+  }
+  dropPending(id);
+  return { ok: owner === profileId(), id: apiId, code: null };
+}
+
 // A finished match's record (solo-save.js "pending"): kept, it is dropped; not kept,
 // it waits for a later load, which tries it once more (resendPending), then it is
 // dropped with a warning. Only ever its own entry, by id.

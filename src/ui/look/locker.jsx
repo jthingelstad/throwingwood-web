@@ -48,9 +48,12 @@ import {
 import { EmoteSounds } from "../../game/emote-sound.js";
 import {
   KUBBS_FALL,
+  chipGames,
+  chipGamesLeft,
   chipsSection,
   kubbsSeen,
   kubbsToFall,
+  modeDays,
   seeKubbs,
 } from "../chips.js";
 import { collectionOrder, emoteTune, marketOrder } from "../../net/emotes.js";
@@ -77,16 +80,7 @@ export const LOCKER_TEXT = wordTable({
   back: "Back to the Locker",
   chips: (n) => phrase(n === 1 ? "chip" : "chips"),
   // "chips · 2 more chip games today"
-  today: (left, of, paid) => {
-    if (!(left > 0)) return phrase("More at midnight");
-    if (paid === 0)
-      return left === 1
-        ? phrase("1 chip game today")
-        : sentence`${left} chip games today`;
-    return left === 1
-      ? phrase("1 more chip game today")
-      : sentence`${left} more chip games today`;
-  },
+  today: (left, of, paid) => chipGamesLeft(left, paid),
   yours: "Your emotes",
   yoursNote: (n, of) => sentence`${n} of ${of}`,
   favCount: (n) => sentence`${n} of ${emoteTune.favMax} favorites`,
@@ -102,11 +96,12 @@ const T = LOCKER_TEXT;
 // how many New in the shop shows: the newest not owned, by number (SHOP has the rest)
 export const NEW_IN_SHOP = 3;
 
-// the chips card: the counter, the balance, today's line
+// the chips card: the counter, the balance, today's line (Kubb's games and every mode's)
 export function chipsToday(answer) {
-  const of = Number.isInteger(answer?.today?.of) ? answer.today.of : 5;
-  const paid = Math.min(of, Math.max(0, answer?.today?.paid ?? 0));
-  return T.today(of - paid, of, paid);
+  const kubb = chipGames({ of: 5, ...answer?.today });
+  const days = [kubb, ...modeDays(answer)];
+  const sum = (key) => days.reduce((n, d) => n + d[key], 0);
+  return T.today(sum("left"), sum("of"), sum("paid"));
 }
 
 function ChipsCard({ chips, balance }) {
