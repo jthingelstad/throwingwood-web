@@ -86,12 +86,14 @@ function playing(options) {
   return h;
 }
 
-test("a join that names no mode is answered as at a code nobody has used", () => {
+test("a join that names no mode comes from an app before them: it is told to update", () => {
   const h = pitch();
   const none = {
     t: "error",
-    code: "no-pitch",
-    message: "There is no such pitch.",
+    code: "update",
+    message: "This pitch plays a game mode. Update Throwing Wood to play it.",
+    rev: 3,
+    why: "variant",
     re: "join",
   };
   assert.deepEqual(h.join("a", "anna"), none);

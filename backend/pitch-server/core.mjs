@@ -2595,15 +2595,18 @@ const VARIANT_WHY = Object.freeze({
 });
 
 // Who may join a mode's pitch, to play or to watch. A join that names no mode comes from
-// a client that has none (every app before them, whatever its card says): it is answered
-// as at a code nobody has used, which each of them already shows. One that does needs a
-// card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
+// a client that has none (every app before 4.0, whatever its card says): it is told to
+// update, which each of them already shows. One that does needs a card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
 // nothing, and one of readCard's (`expired`) a new card.
 function checkVariant(st, msg, rev, now) {
   const variant = variantOf(st);
   if (!variant) return;
   if (rev < CARD_REVISION || typeof msg.variant !== "string")
-    throw new PitchError("no-pitch", "There is no such pitch.");
+    throw new PitchError(
+      "update",
+      "This pitch plays a game mode. Update Throwing Wood to play it.",
+      { rev: CARD_REVISION, why: "variant" },
+    );
   const r =
     msg.card === undefined || msg.card === null
       ? { why: "card" }

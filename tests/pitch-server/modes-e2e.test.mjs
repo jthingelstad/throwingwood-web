@@ -146,7 +146,7 @@ test("a mode's pitch: made, joined, played, left, resumed on another device, fin
       ["variant", "account"],
     );
     const old = await sit(b, "older-member-id-b", {});
-    assert.equal(old.joined.code, "no-pitch");
+    assert.deepEqual([old.joined.code, old.joined.why], ["update", "variant"]);
 
     const one = await sit(a, "first-member-id-a");
     const two = await sit(b, "second-member-id-b");
