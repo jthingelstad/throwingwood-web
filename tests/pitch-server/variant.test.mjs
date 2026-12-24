@@ -656,11 +656,20 @@ test("the host moves everyone who can play it to a pitch in another mode", () =>
     to: "zz9mpq2rstw",
     variant: "power",
   };
+  // an app that knows no `move` is told in the words it has, with no mode named
+  const older = {
+    t: "error",
+    code: "update",
+    message:
+      "The others went to a game that needs a newer version. Update to join them.",
+    rev: 3,
+    why: "variant",
+  };
   assert.deepEqual(move("a"), {
     a: [{ t: "ok", re: "move", id: "m1", moved: 2, stayed: 2 }],
     b: [goes],
     c: [{ t: "move", m: id("anna"), to: null }],
-    d: [],
+    d: [older],
     o: [goes],
   });
   // to Kubb, everyone that follows
@@ -689,7 +698,7 @@ test("the host moves everyone who can play it to a pitch in another mode", () =>
   assert.equal(p.take("a").at(-1).code, "playing");
 });
 
-test("from Kubb, a mode is named only to who has it, and never to an app", () => {
+test("from Kubb, a mode is named only to who has it, and an app is told to update", () => {
   const h = pitch({ variant: null });
   const on = (conn, name, extra) => h.join(conn, name, { rev: 3, ...extra });
   on("a", "anna", { moves: 1, card: card(h, ANNA) });
@@ -702,8 +711,9 @@ test("from Kubb, a mode is named only to who has it, and never to an app", () =>
   const stay = [{ t: "move", m: id("anna"), to: null }];
   assert.deepEqual(h.take("b"), stay);
   assert.deepEqual(h.take("c"), stay);
-  assert.deepEqual(h.take("d"), []);
-  assert.deepEqual(h.take("e"), []);
+  const [d] = h.take("d");
+  assert.deepEqual([d.code, d.why], ["update", "variant"]);
+  assert.equal(h.take("e")[0].why, "variant");
   assert.equal(h.take("a")[0].stayed, 4);
   // which modes a card may play is nobody's to see
   h.send("b", { t: "resync" });
