@@ -123,3 +123,39 @@ for (const [what, viewport, variant, locale, who] of [
       }
     },
   );
+
+browserTest(
+  "a line that stays up as the phone turns is placed again",
+  async () => {
+    const ctx = await site.browser.newContext({
+      viewport: { width: 667, height: 375 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      await played(ctx);
+      await ctx.addInitScript(() =>
+        localStorage.setItem("kubb:handTaught", "true"),
+      );
+      const page = await ctx.newPage();
+      await page.goto(`${site.base}/practice/`);
+      const cue = page.locator("[data-test=hand-cue]");
+      await cue.waitFor({ timeout: 40000 });
+      for (const [width, height] of [
+        [667, 375],
+        [375, 667],
+        [667, 375],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction((w) => window.__kubb.game.L.W === w, width);
+        await page.waitForTimeout(200);
+        const was = await cue.evaluate((el) => el.style.top);
+        assert.deepEqual(await page.evaluate(meets), [], `${width} ${was}`);
+        // nothing left from the other way up
+        assert.equal(was !== "", width === 667, was);
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
