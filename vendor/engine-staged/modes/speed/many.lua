@@ -536,9 +536,19 @@ function MANY.record(r, L, t, before, a)
 	return ev
 end
 
--- Lanes still in at the limit: the fewest cracks, then the fewest kubbs standing.
 local function standing(rec) return MANY.fieldCount(rec) + MANY.kubbs - rec.down end
-function MANY.liveKey(rec) return rec.cracks, standing(rec) end
+
+-- Lanes still in, at t (the limit, unless said): the fewest cracks, then the fewest kubbs
+-- standing, with every kubb due by then counted as landed (4.1.2, rules 4). A kubb lands only
+-- after its lane's own baton, so before this a lane that never threw never cracked, and could
+-- win at the limit. A function of the lanes' records, like the rest of the standing.
+function MANY.liveKey(r, L, t)
+	local rec = r.race.rec[L]
+	local waiting = max(0, dueTo(r, L, t or r.race.limit) - rec.cancelled - rec.landed)
+	local full = RULES.fieldMax + 1 -- so many crack the lane and leave its field empty
+	local field = MANY.fieldCount(rec) + waiting
+	return rec.cracks + field // full, field % full + MANY.kubbs - rec.down
+end
 
 -- Who sent each kubb that reached lane L, in the order they reach it (by `at`, then the
 -- sender's lane), as far as this client knows: { { from, at }, ... }.
@@ -642,6 +652,9 @@ function MANY.view(r, v)
 		local list = lists[x.to]
 		for _ = 1, x.n do list[#list + 1] = x end
 	end
+	-- how the lanes still in stand: now, or as the race ended
+	local keys, at = {}, rs.phase == "race" and min(max(0, now), rs.limit) or rs.limit
+	for _, L in ipairs(rs.lanes) do keys[L] = { MANY.liveKey(r, L, at) } end
 	for _, L in ipairs(rs.lanes) do
 		local rec, lv, list = rs.rec[L], v.lanes[L], lists[L]
 		local taken, done = rec.cancelled + rec.landed, isDone(rec)
@@ -665,8 +678,8 @@ function MANY.view(r, v)
 			if x.at > now then lv.inFlight = lv.inFlight + 1 end
 		end
 		if not done then lv.next = nextFrom(rec, lv.waiting, max(0, now), rs.limit) end
-		-- its place. Still in: behind every lane in with fewer cracks or, level on cracks, fewer
-		-- kubbs standing (who would win if the time ran out now). Out: behind every lane still
+		-- its place. Still in: behind every lane in that liveKey puts before it, as the end does
+		-- (who would win if the time ran out now). Out: behind every lane still
 		-- in and every lane that went out after it. Lanes level share a place.
 		lv.outAt = rec.outAt
 		local ahead = 0
@@ -675,8 +688,9 @@ function MANY.view(r, v)
 			if K ~= L then
 				if rec.out then
 					if not o.out or o.outAt > rec.outAt then ahead = ahead + 1 end
-				elseif not o.out and (o.cracks < rec.cracks or (o.cracks == rec.cracks and standing(o) < standing(rec))) then
-					ahead = ahead + 1
+				elseif not o.out then
+					local a, b = keys[L], keys[K]
+					if b[1] < a[1] or (b[1] == a[1] and b[2] < a[2]) then ahead = ahead + 1 end
 				end
 			end
 		end
@@ -706,9 +720,10 @@ MANY.RULES = RULES
 -- Which rules these are (4.0.9): kept in a race's and a lane's variantOptions, so a game made
 -- under others is refused in words. Speed Kubb's `rev` would refuse King Race's games too.
 -- 1 (4.0.8, which wrote no number): a kubb sent stood a knocked base kubb back up.
--- 2 (4.0.9): kubbs land in the field, kept apart. 3 (4.0.11): close enough to line up. Raise it
+-- 2 (4.0.9): kubbs land in the field, kept apart. 3 (4.0.11): close enough to line up.
+-- 4 (4.1.2): kubbs still waiting at the limit count as landed. Raise it
 -- with any change to the rules or RULES that a game could meet.
-MANY.rules = 3
+MANY.rules = 4
 -- a clear is not a finish: the lane's match is over only for the moment the race sets it up again
 function MANY.result(s)
 	local g = s.m.game

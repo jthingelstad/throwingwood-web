@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { handLearning } from "../../src/game/hand-learning.js";
 
 const game = {
-  engine: { version: "4.1.1" },
+  engine: { version: "4.1.2" },
   mode: "match",
   localSide: "A",
   hand4: true,

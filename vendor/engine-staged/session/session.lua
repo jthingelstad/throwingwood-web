@@ -1711,7 +1711,9 @@ function Session:applyThrow(a)
 			ts.lastBlocker = blocker
 		end
 	end
-	rec.input = a.input
+	-- (4.1.2) text or nothing: a list with a gap in it cannot be written out, and the call failed
+	-- with the throw already applied
+	rec.input = type(a.input) == "string" and a.input or nil
 	rec.seq = self.throws - 1
 	self.recording, self.recordSource = rec, ts.last
 	return rec
