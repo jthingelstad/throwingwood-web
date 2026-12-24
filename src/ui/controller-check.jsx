@@ -154,7 +154,7 @@ export function showCheck(onDismiss = null) {
       { railTop: 180 },
     );
     const status = view.el.querySelector("output");
-    const text = `${pass + 1} / 8 · ${clicks} ${clicks === 1 ? "tap" : "taps"}`;
+    const text = `${pass + 1} / 8 · ${clicks} ${phrase(clicks === 1 ? "tap" : "taps")}`;
     if (status.textContent !== text) status.textContent = text;
   }
   open = { frame, close, tap: (t) => check?.click(t) };

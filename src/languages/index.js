@@ -1,3 +1,5 @@
+import da from "./da.json" with { type: "json" };
+
 // The languages the game speaks, in the picker's order. docs/LANGUAGES.md has the steps
 // for adding one: write <code>.json here, list it under `drafts`, and move it to `added`
 // when tools/languages.mjs finds nothing missing and it has been read on screen.
@@ -11,7 +13,15 @@
 // constant: that is what lets the bundler drop the drafts from every other build
 // (tests/game/languages.test.mjs).
 const added = {};
-const drafts = {};
+const drafts = {
+  da: {
+    name: "Dansk",
+    apple: "da_DK",
+    ordinal: (n, context) => (context === "half" ? "af " : "") + n + ".",
+    barePlace: true,
+    words: da,
+  },
+};
 
 // name: in the language itself. ordinal(n, context): "3rd", where context is "inning",
 // "half" (after the word for an inning's half, "Bottom 3rd", which may need a word

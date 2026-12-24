@@ -9334,6 +9334,16 @@
     "de": "Tonliste nicht verfügbar",
     "es": "índice de sonidos no disponible"
   },
+  "tap": {
+    "sv": "tryck",
+    "de": "Eingabe",
+    "es": "toque"
+  },
+  "taps": {
+    "sv": "tryck",
+    "de": "Eingaben",
+    "es": "toques"
+  },
   "the gentlest": {
     "sv": "lättast",
     "de": "am leichtesten",

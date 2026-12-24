@@ -1647,7 +1647,8 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 }
 .lk-set-label {
   flex: 1;
-  min-width: 0;
+  /* a long address beside it is cut short before the label's own word is */
+  min-width: min-content;
 }
 .lk-set-value {
   overflow: hidden;

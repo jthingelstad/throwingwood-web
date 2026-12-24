@@ -311,7 +311,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
         ctx.textBaseline = "middle";
         ctx.font = `900 ${b.h * 0.6}px "Londrina Solid", sans-serif`;
         ctx.fillText(
-          `${shortName(them, L)}${inn ? "" : " out"}`,
+          inn ? shortName(them, L) : sentence`${shortName(them, L)} out`,
           b.x0 + b.w / 2,
           b.y0 + b.h * 0.55,
           b.w * 0.86,
