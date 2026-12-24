@@ -94,7 +94,7 @@ export function end(ctx) {
                   "div",
                   h(
                     "b",
-                    view.moves?.find((m) => m.id === best.move)?.name ??
+                    phrase(view.moves?.find((m) => m.id === best.move)?.name) ??
                       best.move,
                   ),
                   h("span", words),

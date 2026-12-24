@@ -1379,8 +1379,8 @@
       "es": "Un bot"
     },
     "A bot plays this side.": {
-      "sv": "En bot spelar på den här sidan.",
-      "de": "Ein Bot spielt auf dieser Seite.",
+      "sv": "En bot spelar för det här laget.",
+      "de": "Ein Bot spielt für dieses Team.",
       "es": "Un bot juega en este equipo."
     },
     "A chattering baton shivers under a snow cap, sneezes it clean off and thaws.": {
@@ -2029,8 +2029,8 @@
       "es": "Derribar al rey antes de tiempo le da una carrera al rival"
     },
     "An empty side plays as": {
-      "sv": "En tom sida spelar som",
-      "de": "Eine leere Seite spielt als",
+      "sv": "Ett tomt lag spelar som",
+      "de": "Ein leeres Team spielt als",
       "es": "Si un equipo está vacío, juega como"
     },
     "An incoming drill bumps another kubb across the grass. The two trade looks and a sheepish smile.": {
@@ -2474,7 +2474,7 @@
       "es": "Roca"
     },
     "Box score": {
-      "sv": "Resultattabell",
+      "sv": "Statistik",
       "de": "Spielstatistik",
       "es": "Estadísticas"
     },
@@ -3140,7 +3140,7 @@
     },
     "Double": {
       "sv": "Dubbel",
-      "de": "Doppeltreffer",
+      "de": "Doppel",
       "es": "Doble"
     },
     "Double Take": {
@@ -3150,7 +3150,7 @@
     },
     "Double!": {
       "sv": "Dubbel!",
-      "de": "Doppeltreffer!",
+      "de": "Doppel!",
       "es": "¡Doble!"
     },
     "Down": {
@@ -4154,8 +4154,8 @@
       "es": "Unirse a un campo"
     },
     "Join a team to start. An empty side is played by a bot.": {
-      "sv": "Gå med i ett lag för att börja. En bot spelar på en tom sida.",
-      "de": "Tritt zum Start einem Team bei. Ein Bot übernimmt eine leere Seite.",
+      "sv": "Gå med i ett lag för att börja. En bot spelar för ett tomt lag.",
+      "de": "Tritt zum Start einem Team bei. Ein Bot übernimmt ein leeres Team.",
       "es": "Únete a un equipo para empezar. Si un equipo queda vacío, juega un bot."
     },
     "Join with a code": {
@@ -5364,9 +5364,9 @@
       "es": "Nadie"
     },
     "Nobody has picked a side yet.": {
-      "sv": "Ingen har valt sida än.",
-      "de": "Noch niemand hat eine Seite gewählt.",
-      "es": "Nadie ha elegido lado todavía."
+      "sv": "Ingen har valt lag än.",
+      "de": "Noch niemand hat ein Team gewählt.",
+      "es": "Nadie ha elegido equipo todavía."
     },
     "Nobody has that tag.": {
       "sv": "Ingen har den taggen.",
@@ -6389,9 +6389,9 @@
       "es": "Cambio de jugador"
     },
     "Playing": {
-      "sv": "Spelar",
-      "de": "Spielt",
-      "es": "Jugando"
+      "sv": "Pågår",
+      "de": "Läuft",
+      "es": "En juego"
     },
     "Playing now": {
       "sv": "Spelar nu",
@@ -6631,7 +6631,7 @@
     "Raising": {
       "sv": "Resning",
       "de": "Aufstellen",
-      "es": "Poniendo de pie"
+      "es": "Poner de pie"
     },
     "Raising automatically for the rest of the game.": {
       "sv": "Reser automatiskt under resten av spelet.",
@@ -7219,9 +7219,9 @@
       "es": "Rey que mira de reojo"
     },
     "Sides": {
-      "sv": "Sidor",
-      "de": "Seiten",
-      "es": "Lados"
+      "sv": "Lag",
+      "de": "Teams",
+      "es": "Equipos"
     },
     "Sign in": {
       "sv": "Logga in",
@@ -7525,8 +7525,8 @@
     },
     "Spend": {
       "sv": "Använd",
-      "de": "Ausgeben",
-      "es": "Gastar"
+      "de": "Einsetzen",
+      "es": "Usar"
     },
     "Spin": {
       "sv": "Skruv",
@@ -7734,8 +7734,8 @@
       "es": "TOCASTE ANTES DE TIEMPO"
     },
     "THE MATCH IS UNDER WAY: YOU ARE WATCHING. PICK A SIDE FOR THE NEXT ONE.": {
-      "sv": "MATCHEN PÅGÅR. DU TITTAR PÅ. VÄLJ SIDA INFÖR NÄSTA MATCH.",
-      "de": "DAS SPIEL LÄUFT. DU SCHAUST ZU. WÄHLE EINE SEITE FÜR DAS NÄCHSTE SPIEL.",
+      "sv": "MATCHEN PÅGÅR. DU TITTAR PÅ. VÄLJ LAG INFÖR NÄSTA MATCH.",
+      "de": "DAS SPIEL LÄUFT. DU SCHAUST ZU. WÄHLE EIN TEAM FÜR DAS NÄCHSTE SPIEL.",
       "es": "LA PARTIDA ESTÁ EN CURSO. LA ESTÁS VIENDO COMO ESPECTADOR. ELIGE EQUIPO PARA LA SIGUIENTE."
     },
     "THIS MATCH IS OUT OF STEP.": {
@@ -7769,8 +7769,8 @@
       "es": "VISTA DEL LANZADOR"
     },
     "TILT": {
-      "sv": "LUTNING",
-      "de": "NEIGUNG",
+      "sv": "LUTN.",
+      "de": "NEIG.",
       "es": "INCL."
     },
     "TOO EARLY": {
@@ -8369,8 +8369,8 @@
       "es": "Los demás campos volverán a aparecer cuando te conectes."
     },
     "The other side": {
-      "sv": "Andra sidan",
-      "de": "Die andere Seite",
+      "sv": "Det andra laget",
+      "de": "Das andere Team",
       "es": "El otro equipo"
     },
     "The others finish the race.": {
@@ -9160,12 +9160,12 @@
     },
     "Triple": {
       "sv": "Trippel",
-      "de": "Dreifachtreffer",
+      "de": "Dreier",
       "es": "Triple"
     },
     "Triple!": {
       "sv": "Trippel!",
-      "de": "Dreifachtreffer!",
+      "de": "Dreier!",
       "es": "¡Triple!"
     },
     "Truce": {
@@ -10114,8 +10114,8 @@
       "es": "Tu nombre real o un apodo. Revisamos que todos los nombres sean respetuosos."
     },
     "Your side is shown by this name. The other side is the bot. Nothing else about you is sent.": {
-      "sv": "Din sida visas med det här namnet. Den andra sidan är boten. Inget annat om dig skickas.",
-      "de": "Deine Seite erscheint unter diesem Namen. Die andere Seite ist der Bot. Weitere Angaben zu dir werden nicht gesendet.",
+      "sv": "Ditt lag visas med det här namnet. Det andra laget är boten. Inget annat om dig skickas.",
+      "de": "Dein Team erscheint unter diesem Namen. Das andere Team ist der Bot. Weitere Angaben zu dir werden nicht gesendet.",
       "es": "Tu equipo aparece con este nombre. El otro equipo es el bot. No se envía ningún otro dato sobre ti."
     },
     "Your throw": {

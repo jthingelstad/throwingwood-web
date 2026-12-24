@@ -502,6 +502,10 @@
 #ui .bb-go {
   position: relative;
   flex: 1;
+  /* half names in other languages take two lines */
+  min-width: 0;
+  text-wrap: balance;
+  white-space: normal;
   overflow: hidden;
   isolation: isolate;
 }

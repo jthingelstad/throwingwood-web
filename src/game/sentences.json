@@ -1545,9 +1545,9 @@
     "es": "{0} turnos"
   },
   "{0} v {1}": {
-    "de": "{0} gegen {1}",
+    "de": "{0} vs. {1}",
     "sv": "{0} mot {1}",
-    "es": "{0} contra {1}"
+    "es": "{0} vs. {1}"
   },
   "{0} v {1} with bots": {
     "de": "{0} gegen {1} mit Bots",
