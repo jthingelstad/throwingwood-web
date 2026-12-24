@@ -1551,6 +1551,10 @@ const others = {
           api: findingApi({ base: apiUrl() }),
           variant: id === KUBB_MODE.id ? null : id,
         }),
+      staying: async (id) =>
+        (await pitch.room.whoStays(id === KUBB_MODE.id ? null : id)).map((m) =>
+          pitch.nameOf(m),
+        ),
       href: (code, id) => pitchHref(code, id, { moved: true }),
     });
   },
