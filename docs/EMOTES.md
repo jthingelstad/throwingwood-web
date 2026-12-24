@@ -114,7 +114,8 @@ added", with a progress bar on the loading screen.) Every game page but the embe
 preload (`src/net/preload.js`) at start:
 
 - **The ready set**, about 15 MB the first time: the catalog, the sound index (while the
-  game's sound is on), every still, every bubble, the button and the chip icons, and the
+  game's sound is on), every still, every bubble, the button, the chip icons at the sizes
+  this screen draws (`chipFiles`, `src/ui/chip-art.js`), and the
   free eight's animations and sounds. Its progress, by bytes, goes out as the
   `kubb:preload` event (the latest on `window.__kubbPreload`); the opening
   (`public/js/opening.js`) draws it as a thin line under its words and holds its last

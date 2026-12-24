@@ -36,7 +36,8 @@ import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { keyNamed } from "../../game/inputs.js";
 import { render } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { CHIP_COUNTER, EMOTES_TEXT, emotePreview } from "../emotes.js";
+import { chipArt } from "../chip-art.js";
+import { EMOTES_TEXT, emotePreview } from "../emotes.js";
 import { chipsWords } from "./bars.jsx";
 
 export const GIFT_TEXT = wordTable({
@@ -137,10 +138,7 @@ function Chip({ px }) {
   return (
     <img
       class="lk-gift-chip"
-      src={CHIP_COUNTER}
-      alt=""
-      width={px}
-      height={px}
+      {...chipArt(px)}
       decoding="async"
       draggable="false"
     />

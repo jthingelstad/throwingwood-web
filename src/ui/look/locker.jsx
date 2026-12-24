@@ -39,8 +39,6 @@ import {
   useState,
 } from "preact/hooks";
 import {
-  CHIP_COUNTER,
-  CHIP_ICON,
   EMOTES_TEXT,
   emotePreview,
   lockerModel,
@@ -57,6 +55,7 @@ import {
 } from "../chips.js";
 import { collectionOrder, emoteTune, marketOrder } from "../../net/emotes.js";
 import { BigButton } from "./parts.jsx";
+import { chipArt } from "../chip-art.js";
 import { CountUp } from "./count-up.jsx";
 import { bump, flyTo } from "../motion.js";
 import { EmoteArt, EmoteCard, ShopGrid, useCardFocus } from "./shop.jsx";
@@ -115,13 +114,8 @@ function ChipsCard({ chips, balance }) {
   const n = balance ?? chips?.balance ?? 0;
   return (
     <div class="lk-chips-card" data-test="locker-chips">
-      <img
-        class="lk-chips-art"
-        src={CHIP_COUNTER}
-        alt=""
-        width="64"
-        height="64"
-      />
+      {/* 72 beside the wide page's list, 64 on a phone (look.css) */}
+      <img class="lk-chips-art" {...chipArt(72)} />
       <span class="lk-chips-words">
         <CountUp
           tag="b"

@@ -131,6 +131,11 @@ test("one gift of chips: the band, the title, the amount, the message, the balan
     root.querySelector(".lk-gift-chip").getAttribute("src"),
     "/art/emotes/chips/counter.png",
   );
+  // the disc's 72 px is 216 on a 3x phone: the large file, never the small one enlarged
+  assert.match(
+    root.querySelector(".lk-gift-chip").getAttribute("srcset"),
+    /counter-288\.png 3x/,
+  );
   assert.equal(text(byTest(root, "gift-later")), "LATER");
   assert.equal(text(byTest(root, "gift-go")), "OPEN THE SHOP");
   byTest(root, "gift-go").dispatch("click");
