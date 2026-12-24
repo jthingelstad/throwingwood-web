@@ -2438,6 +2438,9 @@ export class Pitch {
   resignLine(need = this.game?.need) {
     const side = need?.resignPending || this.game?.resignNext;
     if (this.mode !== "match" || !side || need?.kind === "over") return "";
+    // a throw to go that cannot be finished: no turn comes, the game has no result
+    const lost = this.togoLostLine(need);
+    if (lost != null) return lost;
     const ctx = this.ctx();
     if (playingSide(ctx, this.you) === side && !(ctx.players[side]?.length > 1))
       return RESIGN_WORDS.you;

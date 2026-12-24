@@ -120,6 +120,7 @@ function stuckPage(Kind, host = true) {
     game: { need: togo() },
     lobby: { say: (x) => did.push(x) },
     note() {},
+    renderNet() {},
     async write(fn) {
       did.push(fn({ n: 3, started: true, teams: { A: ["a"], B: ["b"] } }));
       this.mode = "lobby";
@@ -127,6 +128,32 @@ function stuckPage(Kind, host = true) {
   });
   return { p, did };
 }
+test("a resigned throw to go that is lost says there is no result, to both", async () => {
+  const say = tune.togoSayMs;
+  tune.togoSayMs = 5;
+  try {
+    for (const host of [true, false]) {
+      const { p } = stuckPage(Pitch, host);
+      let drawn = 0;
+      p.renderNet = () => drawn++;
+      p.togoTimer = null;
+      p.watchTogo();
+      assert.equal(p.resignLine(), "", "its first moment");
+      await soon();
+      clearTimeout(p.togoTimer);
+      assert.equal(drawn, 1);
+      assert.match(p.resignLine(), /no result/);
+      // shown after all: the resignation ends the game as any other
+      p.game.need = togo({ thrown: { A: true, B: true } });
+      p.watchTogo();
+      assert.equal(p.togoLost, null);
+      assert.equal(p.togoLostLine(p.game.need), null);
+    }
+  } finally {
+    tune.togoSayMs = say;
+  }
+});
+
 const soon = () => new Promise((r) => setTimeout(r, 30));
 
 test("the host's page ends a resigned match whose throw to go cannot be", async () => {
