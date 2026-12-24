@@ -88,7 +88,11 @@ jobs:
     needs: changes
     if: needs.changes.outputs.scope == 'full'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -100,9 +104,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium
-      - run: npm run check -- --part=browser
+      - run: npm run check -- --part=browser --shard=${{ matrix.shard }}/2
 
-  # Every *.test.mjs under tests/ but the golden corpus, in four shards.
+  # Every *.test.mjs under tests/ but the golden corpus, in five shards.
   tests:
     needs: [changes]
     if: needs.changes.outputs.scope == 'full'
@@ -111,7 +115,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -122,7 +126,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run check -- --part=tests --shard=${{ matrix.shard }}/4
+      - run: npm run check -- --part=tests --shard=${{ matrix.shard }}/5
 
   # The engine's whole golden corpus, when it is due (it says why, or that it is not),
   # in three shards: each engine's matches dealt by their recorded action counts

@@ -30,7 +30,8 @@
 //                          (tools/browser-tests.mjs names them); --shard=<i>/<n> runs
 //                          every shard by estimated time, so n jobs run them all
 //   --part=golden          the golden corpus alone, when it is due (as 4 decides)
-//   --part=browser         the pull request's browser smoke (tools/browser-tests.mjs)
+//   --part=browser         the pull request's browser smoke (tools/browser-tests.mjs),
+//                          --shard=<i>/<n> as for tests
 //   --part=browser-all     every browser file, --shard=<i>/<n> as for tests; the nightly
 //                          and each push to main (.github/workflows/browser.yml);
 //                          --concurrency=<n> files at once (2 unless given; the runner
@@ -49,9 +50,9 @@ import { GOLDEN_TEST, goldenDue } from "./golden-due.mjs";
 import {
   NO_BROWSER,
   QUARANTINE,
-  SMOKE,
   SMOKE_LOBBY,
   isBrowserTest,
+  smokeFiles,
 } from "./browser-tests.mjs";
 
 function run(label, command, args, env = process.env) {
@@ -64,8 +65,16 @@ function run(label, command, args, env = process.env) {
 }
 const node = (label, ...args) => run(label, process.execPath, args);
 // node --test with .jsx modules loadable (tools/jsx.mjs); its test files inherit it
-const nodeTest = (label, ...args) =>
-  node(label, "--import", "./tools/jsx-register.mjs", "--test", ...args);
+const TEST = [
+  "--import",
+  "./tools/jsx-register.mjs",
+  "--test",
+  "--test-reporter=spec",
+  "--test-reporter-destination=stdout",
+  "--test-reporter=./tools/test-times.mjs",
+  "--test-reporter-destination=stdout",
+];
+const nodeTest = (label, ...args) => node(label, ...TEST, ...args);
 
 function testFiles(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -102,11 +111,9 @@ if ((!part || browserPart) && !fs.existsSync(chromium.executablePath())) {
 // that still skipped for want of Chromium fails the part.
 async function browserTest(label, ...args) {
   console.log(`\n> ${label}`);
-  const child = spawn(
-    process.execPath,
-    ["--import", "./tools/jsx-register.mjs", "--test", ...args],
-    { stdio: ["inherit", "pipe", "inherit"] },
-  );
+  const child = spawn(process.execPath, [...TEST, ...args], {
+    stdio: ["inherit", "pipe", "inherit"],
+  });
   const skipped = [];
   let rest = "";
   child.stdout.on("data", (chunk) => {
@@ -128,17 +135,10 @@ async function browserTest(label, ...args) {
     process.exit(1);
   }
 }
-if (part === "browser") {
-  await browserTest("browser smoke", "--test-concurrency=2", ...SMOKE);
-  // The two full multiplayer matches belong in browser-all.
-  await browserTest(
-    "lobby browser smoke",
-    "--test-name-pattern=^the lobby:",
-    SMOKE_LOBBY,
-  );
-  process.exit(0);
-}
-if (part && !["static", "tests", "golden", "browser-all"].includes(part)) {
+if (
+  part &&
+  !["static", "tests", "golden", "browser", "browser-all"].includes(part)
+) {
   console.error(
     `unknown --part=${part} (static, tests, golden, browser or browser-all)`,
   );
@@ -146,13 +146,27 @@ if (part && !["static", "tests", "golden", "browser-all"].includes(part)) {
 }
 if (
   shard &&
-  (!["tests", "browser-all"].includes(part) ||
+  (!["tests", "browser", "browser-all"].includes(part) ||
     !/^[1-9]\d*\/[1-9]\d*$/.test(shard))
 ) {
   console.error(
-    `--shard=${shard} goes with --part=tests or browser-all, as <i>/<n>`,
+    `--shard=${shard} goes with --part=tests, browser or browser-all, as <i>/<n>`,
   );
   process.exit(2);
+}
+if (part === "browser") {
+  const files = smokeFiles(shard);
+  const whole = files.filter((f) => f !== SMOKE_LOBBY);
+  if (whole.length)
+    await browserTest("browser smoke", "--test-concurrency=2", ...whole);
+  // The two full multiplayer matches belong in browser-all.
+  if (files.includes(SMOKE_LOBBY))
+    await browserTest(
+      "lobby browser smoke",
+      "--test-name-pattern=^the lobby:",
+      SMOKE_LOBBY,
+    );
+  process.exit(0);
 }
 const concurrency = arg("concurrency") ?? "2";
 if (

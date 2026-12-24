@@ -1,28 +1,57 @@
-// Approximate runner seconds for the slow files. All others get one unit.
+// Each slow file's seconds on GitHub's runner, as the job's log ends with them ("file
+// seconds", tools/test-times.mjs; the mean of two runs, 2026-12-24). All others get one unit. A file
+// near a whole shard's time is split, since no dealing can shorten it.
 // Weights only influence placement. Discover the actual files on every run.
 const seconds = {
-  "tests/reel/check.test.mjs": 89,
-  "tests/reel/verify.test.mjs": 67,
-  "tests/reel/sections.test.mjs": 45,
-  "tests/reel/mode-verify.test.mjs": 45,
-  "tests/reel/scene.test.mjs": 66,
-  "tests/net/share-client.test.mjs": 54,
-  "tests/engine/king-line.test.mjs": 52,
-  "tests/reel/sheet.test.mjs": 43,
+  "tests/reel/check.test.mjs": 123,
+  "tests/reel/sections.test.mjs": 123,
+  "tests/reel/verify.test.mjs": 114,
+  "tests/reel/mode-verify-race.test.mjs": 99,
+  "tests/reel/senders.test.mjs": 88,
+  "tests/reel/mode-verify-race-pitch.test.mjs": 80,
+  "tests/reel/sheet.test.mjs": 73,
+  "tests/reel/scene.test.mjs": 73,
+  "tests/net/share-client.test.mjs": 70,
+  "tests/engine/king-line.test.mjs": 61,
+  "tests/reel/mode-verify-home.test.mjs": 51,
+  "tests/reel/engines.test.mjs": 49,
   "tests/net/badges.test.mjs": 41,
-  "tests/reel/badges.test.mjs": 41,
-  "tests/engine/pitch-frame.test.mjs": 38,
-  "tests/engine/slices.test.mjs": 30,
-  "tests/engine/engine.test.mjs": 23,
-  "tests/reel/engines.test.mjs": 23,
-  "tests/game/lift.test.mjs": 20,
-  "tests/engine/fixtures.test.mjs": 19,
-  "tests/net/record.test.mjs": 15,
-  "tests/net/error-detail.test.mjs": 7,
-  "tests/engine/vendor.test.mjs": 7,
-  "tests/net/engines-replay.test.mjs": 6,
-  "tests/net/pitch-client.test.mjs": 5,
-  "tests/api/api.test.mjs": 4,
+  "tests/engine/fixtures.test.mjs": 38,
+  "tests/engine/pitch-frame.test.mjs": 37,
+  "tests/engine/slices.test.mjs": 33,
+  "tests/reel/badges.test.mjs": 27,
+  "tests/game/lift.test.mjs": 26,
+  "tests/engine/engine.test.mjs": 26,
+  "tests/engine/vendor.test.mjs": 18,
+  "tests/modes/lanes.test.mjs": 17,
+  "tests/net/record.test.mjs": 14,
+  "tests/reel/mode-verify.test.mjs": 11,
+  "tests/net/error-detail.test.mjs": 10,
+  "tests/api/api.test.mjs": 9,
+  "tests/modes/mode-host.test.mjs": 8,
+  "tests/net/engines-replay.test.mjs": 7,
+  "tests/net/pitch-client.test.mjs": 6,
+  "tests/api/chips.test.mjs": 6,
+  "tests/net/reports.test.mjs": 5,
+  "tests/game/clock.test.mjs": 5,
+  "tests/modes/kept-rules.test.mjs": 4,
+  "tests/api/web-deploy.test.mjs": 3,
+  "tests/ui/emote-shop.test.mjs": 2,
+  "tests/net/blind-kept.test.mjs": 2,
+  "tests/site/pieces.test.mjs": 2,
+  "tests/net/pitch-shuffle.test.mjs": 2,
+  "tests/game/timed.test.mjs": 2,
+  "tests/net/trust.test.mjs": 2,
+  "tests/modes/speed-rivals.test.mjs": 2,
+  "tests/game/timed-power.test.mjs": 2,
+  "tests/api/badges.test.mjs": 2,
+  "tests/engine/neighbours.test.mjs": 2,
+  "tests/pitch-server/names.test.mjs": 2,
+  "tests/ui/tag-page.test.mjs": 2,
+  "tests/ui/gift.test.mjs": 2,
+  "tests/render/scenes-0.15.test.mjs": 2,
+  "tests/site/reels.test.mjs": 2,
+  "tests/game/drive.test.mjs": 2,
   // the browser files (--part=browser-all), measured locally 2026-12-21: their tests'
   // seconds and about 8 for the build and page each file starts with
   "tests/game/client.test.mjs": 280,
@@ -59,7 +88,7 @@ const seconds = {
 // A browser file not named above: its build and page and a few tests.
 export const BROWSER_DEFAULT = 12;
 
-export function testShard(files, spec, fallback = 1) {
+export function testShard(files, spec, fallback = 1, times = seconds) {
   const [index, count] = spec.split("/").map(Number);
   if (
     !Number.isInteger(index) ||
@@ -70,7 +99,7 @@ export function testShard(files, spec, fallback = 1) {
   )
     throw new Error("Invalid shard " + spec);
   const bins = Array.from({ length: count }, () => ({ seconds: 0, files: [] }));
-  const weight = (name) => seconds[name.replaceAll("\\", "/")] ?? fallback;
+  const weight = (name) => times[name.replaceAll("\\", "/")] ?? fallback;
   for (const name of [...files].sort().sort((a, b) => weight(b) - weight(a))) {
     const next = bins.reduce((a, b) => (a.seconds <= b.seconds ? a : b));
     next.files.push(name);

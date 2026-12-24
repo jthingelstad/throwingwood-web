@@ -26,8 +26,8 @@ single part runs every file: see "CI" below.
   depends on changed (`GOLDEN_INPUTS` in `tools/golden-due.mjs`: `vendor/`, `src/engine/`,
   the Lua bundle, wasmoon, `.nvmrc`); in doubt it plays. Force it with `npm run golden` or
   `tools/check.mjs --golden`.
-- **CI** (`.github/workflows/check.yml`) runs `static`, `tests` (four shards), `golden`
-  (when due, three shards), `browser` and `pitch-server` side by side; the required check
+- **CI** (`.github/workflows/check.yml`) runs `static`, `tests` (five shards), `golden`
+  (when due, three shards), `browser` (two shards) and `pitch-server` side by side; the required check
   `check` passes when all did. `tests` leaves out the browser files (those that import
   Playwright, `tools/browser-tests.mjs`) and lists them by name; `browser` plays only the
   pull request's smoke set. **The whole browser suite** (`--part=browser-all`, eight
@@ -42,6 +42,8 @@ single part runs every file: see "CI" below.
   at hand goes in `QUARANTINE` there with a dated reason, never deleted. A pull request changing only Markdown no
   test reads (`tools/docs-only.mjs`, `READ_BY_TESTS`) runs `static` alone. Budget: 5
   minutes wall clock for a full run; a change that adds tests stays inside it or reshards.
+  Each test job's log ends with every file's seconds: put them in `tools/test-shard.mjs`,
+  and split a file that takes most of a shard by itself.
   Full local release checks need Chromium and the local emote assets
   (`node tools/emotes.mjs pull`). A changed nightly or manual run plays the
   full suite. A push reuses a successful PR only with a matching base and tree.
