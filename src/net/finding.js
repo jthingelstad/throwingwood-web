@@ -484,6 +484,8 @@ export function findingApi({ base, fetch = globalThis.fetch }) {
       return {
         players: Array.isArray(r.players) ? r.players : [],
         total: Number.isSafeInteger(r.total) ? r.total : 0,
+        // a pitch with a PIN this player has not been let into
+        hidden: r.hidden === true,
         next: typeof r.next === "string" && r.next ? r.next : null,
       };
     },

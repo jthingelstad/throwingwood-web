@@ -22,6 +22,7 @@ import {
   turnText,
   winnerOf,
 } from "./social.mjs";
+import { hasPin, letIn, rememberLetIn, takeOff } from "./pitch-door.mjs";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.mjs";
 
 export function createWatch({
@@ -88,6 +89,8 @@ export function createWatch({
   // says is no longer good goes. Answers what it did, for the push log: counts only.
   async function lobby({ pitch, people, accounts = [], who = null }) {
     const rows = await groups(store, `pitch#${pitch}`, "watcher#", "place");
+    const place = rows.find((r) => r.sk === "place") ?? null;
+    if (hasPin(place)) await rememberLetIn(store, pitch, accounts, now());
     const watchers = rows
       .filter((r) => r.sk.startsWith("watcher#"))
       .sort((a, b) => a.at - b.at)
@@ -103,7 +106,6 @@ export function createWatch({
     };
     if (!watchers.length || (!apns && !fcm && !web)) return out;
     const on = new Set(accounts);
-    const place = rows.find((r) => r.sk === "place") ?? null;
     let level = null;
     try {
       level = (await pitches?.getState(pitch))?.level ?? null;
@@ -126,6 +128,8 @@ export function createWatch({
       const follow = await store.get(`acct#${id}`, `watch#${pitch}`);
       if (!follow || follow.auto === true || (await closed(store, id)))
         continue;
+      // a follow from before the PIN was asked for, by someone never let in
+      if (!(await letIn(store, pitch, place, id))) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
         (r) => r.sk.startsWith("device#") && SENDERS[r.platform ?? "ios"]?.[1],
       );
@@ -139,6 +143,9 @@ export function createWatch({
     did("watch-push", out);
     return out;
   }
+
+  // The host took a player off the pitch: their follow goes (pitch-door.mjs).
+  const removed = ({ pitch, account }) => takeOff(store, pitch, account, now());
 
   // A game mode's match waits on a player who is away (the pitch server's `turn` push,
   // API.md "Your turn"): each account of that side is told once for that turn, in its
@@ -322,6 +329,7 @@ export function createWatch({
     opened,
     countEmotes,
     turn,
+    removed,
     modeStarted: modeGames.started,
     modeFinished: modeGames.finished,
     modeChecked: modeGames.checked,

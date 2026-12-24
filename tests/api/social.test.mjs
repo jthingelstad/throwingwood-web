@@ -386,7 +386,7 @@ for (const kind of ["memory", "dynamo"]) {
         name: null,
         tag: null,
         scene: "beach",
-        km: 4, // from 44.98, -93.26 to 45, -93.3
+        km: 10, // the same town: tens of kilometres, at least 10
         regulars: 0,
         games: 0,
         last: null,
@@ -402,8 +402,8 @@ for (const kind of ["memory", "dynamo"]) {
     assert.deepEqual(
       res.json.pitches.map((p) => [p.code, p.km]),
       [
-        [OTHER, 1], // at least 1: a point is kept to about 1 km
-        [CODE, 19],
+        [OTHER, 10], // the same square: at least 10
+        [CODE, 20],
       ],
     );
     // across a cell's edge (44 to 45 degrees) and not from Sweden

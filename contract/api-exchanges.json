@@ -1048,11 +1048,8 @@
             "regulars": 0,
             "faded": null,
             "mine": false,
-            "maker": {
-              "name": "Brave Birch",
-              "king": "day",
-              "tag": "#GP7A7ES4"
-            },
+            "maker": null,
+            "playersHidden": true,
             "on": null,
             "players": [],
             "emotes": []
@@ -1184,19 +1181,10 @@
         "status": 200,
         "headers": {},
         "body": {
-          "players": [
-            {
-              "name": "Brave Birch",
-              "king": "day",
-              "tag": "#GP7A7ES4",
-              "games": 0,
-              "last": null,
-              "maker": true,
-              "you": false
-            }
-          ],
-          "total": 1,
-          "next": null
+          "players": [],
+          "total": 0,
+          "next": null,
+          "hidden": true
         }
       }
     },
@@ -1420,7 +1408,7 @@
               "name": null,
               "tag": null,
               "scene": "beach",
-              "km": 1,
+              "km": 10,
               "regulars": 0,
               "games": 0,
               "last": null
@@ -1430,7 +1418,7 @@
               "name": null,
               "tag": "#DCRYHAV9",
               "scene": "day",
-              "km": 1,
+              "km": 10,
               "regulars": 0,
               "games": 0,
               "last": null
@@ -1645,6 +1633,98 @@
         "body": {
           "error": "bad-cursor",
           "message": "That is not a cursor this call gave."
+        }
+      }
+    },
+    {
+      "id": "account-watch-put-pin",
+      "route": "PUT /account/watch/{code}",
+      "about": "Refused: Anna's pitch has a PIN and Bruno has not been let in.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/watch/xwbj934egw2g",
+        "headers": {
+          "cookie": "__Host-tw_session=JykrxF6KDlm36Usz.-Hkt4c4ZTax_2DmQQa2xfUXHjpGQYusqYSmTdGEa_dQ"
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {},
+        "body": {
+          "error": "pin",
+          "message": "This pitch has a PIN. Play here first, then follow it."
+        }
+      }
+    },
+    {
+      "id": "push-lobby",
+      "route": "POST /push",
+      "about": "The pitch server: Bruno joined Anna's pitch with its PIN.",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=9a77e05921e7033ce7ab44c8ff10d51f54ec5deb2df47996498e846add5d02f8",
+          "idempotency-key": "xwbj934egw2g:1797789540000:lobby:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "lobby:1",
+          "topic": "lobby",
+          "sent": 1797789600000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "people": 2,
+            "accounts": [
+              "TAWReTBLC7J_w6H8",
+              "JykrxF6KDlm36Usz"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "push-removed",
+      "route": "POST /push",
+      "about": "The pitch server: the host took a player off (an account since deleted).",
+      "request": {
+        "method": "POST",
+        "path": "/api/push",
+        "headers": {
+          "content-type": "application/json",
+          "x-pitch-scope": "production",
+          "x-pitch-signature": "sha256=bdbb48064bc769db013184cfe0b94e6c315061458e008aa8124926f79201ef4b",
+          "idempotency-key": "xwbj934egw2g:1797789540000:removed:1"
+        },
+        "body": {
+          "v": 1,
+          "pitch": "xwbj934egw2g",
+          "made": 1797789540000,
+          "k": "removed:1",
+          "topic": "removed",
+          "sent": 1797789600000,
+          "body": {
+            "pitch": "xwbj934egw2g",
+            "account": "AAAAAAAAAAAAAAAA"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
         }
       }
     },
@@ -2267,19 +2347,10 @@
         "status": 200,
         "headers": {},
         "body": {
-          "players": [
-            {
-              "name": "Brave Birch",
-              "king": "day",
-              "tag": "#GP7A7ES4",
-              "games": 1,
-              "last": 1797789660000,
-              "maker": true,
-              "you": false
-            }
-          ],
-          "total": 1,
-          "next": null
+          "players": [],
+          "total": 0,
+          "next": null,
+          "hidden": true
         }
       }
     },
@@ -2837,10 +2908,6 @@
             "name": "Brave Birch",
             "king": "day",
             "country": "United States",
-            "city": {
-              "name": "Minneapolis",
-              "region": "Minnesota"
-            },
             "adorn": 0,
             "badges": {
               "firstHundred": [
@@ -2930,14 +2997,8 @@
             "faded": null,
             "join": true,
             "code": "xwbj934egw2g",
-            "players": [
-              {
-                "name": "Brave Birch",
-                "king": "day",
-                "games": 1,
-                "tag": "#GP7A7ES4"
-              }
-            ],
+            "players": [],
+            "playersHidden": true,
             "emotes": []
           }
         }
@@ -3942,7 +4003,7 @@
         "status": 200,
         "headers": {},
         "body": {
-          "card": "tw1.eyJ2IjoxLCJhY2N0IjoiVEFXUmVUQkxDN0pfdzZIOCIsIm5hbWUiOiJCcmF2ZSBCaXJjaCIsImtpbmciOiJkYXkiLCJjb3VudHJ5IjoiVW5pdGVkIFN0YXRlcyIsImNpdHkiOnsibmFtZSI6Ik1pbm5lYXBvbGlzIiwicmVnaW9uIjoiTWlubmVzb3RhIn0sImFkb3JuIjowLCJiIjp7ImZpcnN0SHVuZHJlZCI6WzEsMV0sImZpcnN0TWFrZXJzIjpbMSwxXSwicGl0Y2hIb3BwZXIiOlsxLDBdLCJwaXRjaE1ha2VyIjpbMiwxXSwicGxheWVkIjpbMiwxXX0sInAiOlsiI0RDUllIQVY5Il0sInQiOiIjR1A3QTdFUzQiLCJlIjoiX3dBQUFBUSIsImQiOiJlMGE3NTEyZWI5YzVjNGRkIiwidSI6MSwiaWF0IjoxNzk3ODc2MDYwLCJleHAiOjE3OTc4Nzk2NjB9.dZjPe5FJmU4597gp6GBoqzow_Q_jk8kbWBjPiHpdr3I",
+          "card": "tw1.eyJ2IjoxLCJhY2N0IjoiVEFXUmVUQkxDN0pfdzZIOCIsIm5hbWUiOiJCcmF2ZSBCaXJjaCIsImtpbmciOiJkYXkiLCJjb3VudHJ5IjoiVW5pdGVkIFN0YXRlcyIsImFkb3JuIjowLCJiIjp7ImZpcnN0SHVuZHJlZCI6WzEsMV0sImZpcnN0TWFrZXJzIjpbMSwxXSwicGl0Y2hIb3BwZXIiOlsxLDBdLCJwaXRjaE1ha2VyIjpbMiwxXSwicGxheWVkIjpbMiwxXX0sInAiOlsiI0RDUllIQVY5Il0sInQiOiIjR1A3QTdFUzQiLCJlIjoiX3dBQUFBUSIsImQiOiJlMGE3NTEyZWI5YzVjNGRkIiwidSI6MSwiaWF0IjoxNzk3ODc2MDYwLCJleHAiOjE3OTc4Nzk2NjB9.rTQ9B983kY4MZfp6xAMZG9kcvY7JMWX6WhYPsc0n9lU",
           "expires": 1797879660000
         }
       }
@@ -5621,6 +5682,8 @@
             }
           ],
           "unwatched": [],
+          "letIn": [],
+          "takenOff": [],
           "devices": [],
           "regular": [
             {

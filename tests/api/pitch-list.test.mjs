@@ -545,7 +545,7 @@ for (const kind of ["memory", "dynamo"]) {
     // near: by a point, with whole kilometres; far away, none
     const near = await s.list(`filter=near&lat=45.05&lon=-93.3`);
     assert.deepEqual(codes(near), [p]);
-    assert.equal(near.json.pitches[0].km, 6);
+    assert.equal(near.json.pitches[0].km, 10);
     assert.equal((await s.list(`filter=near&lat=10&lon=10`)).json.total, 0);
     assert.equal((await s.list("filter=near")).json.error, "bad-place");
     // 90 days with no game: faded, off the list (the row stays until it is opened again)
