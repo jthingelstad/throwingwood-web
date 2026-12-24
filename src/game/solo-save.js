@@ -81,7 +81,8 @@ export function saveOf(game, engine) {
 // Write `save` (as tab `tab`'s) unless the slot holds another tab's other match and this
 // is not a claim. A tab's own earlier match it may always replace. Returns whether it
 // was written. `engines`: the ones the page carries; a whole match in the slot from a newer
-// one than all of them is set aside before the claim, never written over.
+// one than all of them is set aside before the claim, never written over ("unkept" if it
+// cannot be: nothing was written).
 export function keepSave(
   save,
   { claim = false, tab = null, engines = [] } = {},
@@ -92,8 +93,12 @@ export function keepSave(
   const mine =
     !cur?.id || cur.id === save.id || (tab != null && cur.tab === tab);
   if (!claim && !mine) return false;
-  if (cur && cur.id !== save.id && isNewer(cur, minors(engines)))
+  if (cur && cur.id !== save.id && isNewer(cur, minors(engines))) {
     store.set(NEWER_KEY, cur);
+    // no room for it there (prefs.js drops a failed write unsaid): it stays in the slot,
+    // and this match goes on unkept, as with any full storage
+    if (store.get(NEWER_KEY, null)?.id !== cur.id) return "unkept";
+  }
   store.set(SAVE_KEY, tab != null ? { ...save, tab } : save);
   return true;
 }
@@ -154,7 +159,8 @@ export function keptSave(engines, store = prefs) {
     if (!s || !carried.includes(s.engine))
       return { save: null, old: false, newer: false };
     store.set(SAVE_KEY, s);
-    store.set(NEWER_KEY, null);
+    // only once it is there: with no room for both it is offered from where it is
+    if (store.get(SAVE_KEY, null)?.id === s.id) store.set(NEWER_KEY, null);
   }
   if (isWhole(s) && carried.includes(s.engine))
     return { save: s, old: false, newer: false };
