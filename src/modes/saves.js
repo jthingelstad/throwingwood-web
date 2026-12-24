@@ -37,6 +37,8 @@ export function keepModeGame(
   engine,
   {
     owner = undefined,
+    // who is signed in was not known yet when it was kept: `owner` says nothing (solo.js)
+    unsure = false,
     rev = null,
     brief = null,
     rivals = null,
@@ -54,6 +56,7 @@ export function keepModeGame(
     ...s,
     variant: id,
     ...(owner === undefined ? {} : { owner }),
+    ...(unsure ? { unsure } : {}),
     rev,
     brief,
     rivals,

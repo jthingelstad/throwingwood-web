@@ -451,3 +451,103 @@ test("a guest's finished game is not sent, and its end screen asks them to sign 
   });
   assert.ok(mine.at.actions.paid().kept);
 });
+
+// One game in a page of its own on `kept`, the device's memory: begun, or gone on with
+// (`resume`), then finished. What was sent, and what a guest's end asked.
+async function onDevice(kept, { resume = false, who, finish = true }) {
+  const was = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => kept.get(k) ?? null,
+    setItem: (k, v) => kept.set(k, String(v)),
+    removeItem: (k) => kept.delete(k),
+  };
+  const start = JSON.stringify({
+    opts: {
+      seed: 7,
+      start: { year: 2026, month: 12, day: 24, hour: 9, min: 5 },
+    },
+  });
+  const sent = [];
+  const asked = [];
+  const need = { kind: "throw" };
+  const trail = { kind: "match", start, now: "{}", actions: [], hashes: [] };
+  const game = {
+    mode: "match",
+    engine: {
+      version: "4.0.9",
+      call: () => ({ modes: [{ id: "one", rev: 1 }] }),
+      need: () => need,
+    },
+    newMatch() {
+      this.trail = trail;
+    },
+    resumeMatch() {
+      this.trail = trail;
+    },
+    newPractice() {},
+    useMode() {},
+  };
+  try {
+    await startModeSolo({
+      game,
+      cards: { close() {}, tick() {}, notice() {} },
+      mod: { id: "one", name: "One", end: () => ({}) },
+      you: () => ({ name: "Mighty Maple" }),
+      resume,
+      send: (o) => (sent.push(o.owner ?? null), Promise.resolve({ ok: false })),
+      guest: (o) => (asked.push(o.id), null),
+      home() {},
+      games() {},
+      ...who,
+    });
+    if (finish) {
+      need.kind = "over";
+      game.onNeed({ kind: "over" });
+      await new Promise((done) => setTimeout(done));
+    }
+  } finally {
+    globalThis.localStorage = was;
+  }
+  return { sent, asked };
+}
+const never = new Promise(() => {});
+const unknown = {
+  account: () => null,
+  known: () => false,
+  accountAsked: never,
+};
+const knownAs = (id) => ({
+  account: () => id,
+  known: () => true,
+  accountAsked: Promise.resolve(),
+});
+
+test("a game reloaded before the account answered goes to the account once it has", async () => {
+  const kept = new Map();
+  await onDevice(kept, { who: unknown, finish: false });
+  const r = await onDevice(kept, { resume: true, who: knownAs("birch") });
+  assert.deepEqual(r, { sent: ["birch"], asked: [] });
+});
+
+test("one reloaded by a guest after all is still a guest's", async () => {
+  const kept = new Map();
+  await onDevice(kept, { who: unknown, finish: false });
+  const r = await onDevice(kept, { resume: true, who: knownAs(null) });
+  assert.equal(r.sent.length, 0);
+  assert.equal(r.asked.length, 1);
+});
+
+test("a game finished with nobody known is handed on to be kept, not dropped as a guest's", async () => {
+  const failed = { ...unknown, accountAsked: Promise.resolve() };
+  assert.deepEqual(await onDevice(new Map(), { who: failed }), {
+    sent: [null],
+    asked: [],
+  });
+});
+
+test("an account's game gone on with and finished offline is kept for that account", async () => {
+  const kept = new Map();
+  await onDevice(kept, { who: knownAs("birch"), finish: false });
+  const r = await onDevice(kept, { resume: true, who: unknown });
+  assert.deepEqual(r, { sent: ["birch"], asked: [] });
+});

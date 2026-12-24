@@ -108,6 +108,7 @@ import {
   finishSolo,
   keepGuestMode,
   resendPending,
+  settleGuests,
   sendGuestMode,
 } from "./net/solo-recording.js";
 import { takeOldStorage } from "./net/handoff.js";
@@ -1502,6 +1503,10 @@ function loadProfileOnce() {
   if (profileAsking || !socialOn("accounts") || !apiUrl()) return profileAsked;
   profileAsking = true;
   profileAsked = loadProfile(accountApi({ base: apiUrl() }));
+  // matches that ended before anyone was known (an account's go in onSignedIn)
+  profileAsked.then(() => {
+    if (profileSignedIn() === false) settleGuests(apiUrl());
+  });
   return profileAsked;
 }
 
@@ -1923,6 +1928,10 @@ async function boot() {
       resume: params.get("resume") === "1",
       account: config.stage4 ? profileId : undefined,
       accountAsked: config.stage4 ? profileAsked : undefined,
+      // no answer is not a guest: the game waits until one comes
+      known: config.stage4
+        ? () => profileSignedIn() !== null || !socialOn("accounts") || !apiUrl()
+        : undefined,
       allowNew: async () => {
         if (!config.stage4) return true;
         await access.refresh();
@@ -1932,18 +1941,26 @@ async function boot() {
       pick: params.get("game"),
       // a finished game goes to the signed-in account (src/net/solo-recording.js); the api
       // decides on one begun after its mode was paused
-      send: ({ id, release }) =>
+      send: ({ id, owner, release }) =>
         apiUrl() &&
-        profileSignedIn() &&
-        (config.stage4 || profileModes().includes(mod.id))
+        (config.stage4
+          ? profileSignedIn() !== false
+          : profileSignedIn() && profileModes().includes(mod.id))
           ? finishSolo({
               id,
+              owner,
               record: recordMode,
               badges: null,
               mine: true,
               usable: wholeRecord,
               profileAsked,
-              guest: () => null,
+              guest: (message) => ({
+                kind: "device",
+                at: Date.now(),
+                variant: mod.id,
+                game: id,
+                message,
+              }),
               release,
             }).kept
           : null,

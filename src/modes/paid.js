@@ -159,6 +159,8 @@ export function sentLine(api, variant, kept, opts = {}) {
   const live = () => line.el.isConnected;
   line.say(PAID_WORDS.checking);
   kept.then(async ({ ok, id, code }) => {
+    // nobody was signed in after all: it waits on the device for a sign-in
+    if (code === "guest") return line.say(PAID_WORDS.keep);
     if (!ok)
       return line.say(
         FINAL.includes(code) ? PAID_WORDS.refused : PAID_WORDS.unsent,

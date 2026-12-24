@@ -35,6 +35,7 @@ export const NEWER_KEY = "soloMatchNewer";
 export const PENDING_KEY = "soloPending";
 export const SAVE_VERSION = 1;
 export const RECORD_TRIES = 2;
+export const UNSURE_KEPT = 8; // records waiting to learn whose they are (holdPending)
 
 // A match's identity from its first snapshot: the seed and the start, which no two
 // matches share.
@@ -206,13 +207,29 @@ export function addPending(id, message, store = prefs) {
   return m[id].tries;
 }
 
-// A first account lookup may still be in flight at the winner card.
-// Attach its resolved owner to this attempt without spending another try.
+// A match that ended with nobody known to be signed in or out (offline, or a failed account
+// read): kept until an answer says whose it is, however many loads that takes, and never sent
+// before. No try is counted. `guest`: its line should it be a guest's (guest-games.js), but
+// for the message. The newest UNSURE_KEPT stay, without their positions, which only make the
+// api's check quicker (src/net/positions.js).
+export function holdPending(id, message, guest = null, store = prefs) {
+  const m = pendingMap(store);
+  const { positions: _, ...g } = message.g ?? {};
+  delete m[id];
+  m[id] = { message: { ...message, g }, tries: 0, unsure: true, guest };
+  const ids = Object.keys(m).filter((k) => m[k]?.unsure);
+  for (const old of ids.slice(0, -UNSURE_KEPT)) delete m[old];
+  store.set(PENDING_KEY, m);
+}
+
+// Whose a held match is, now known: an account's (`owner`), or a guest's (null). The try
+// about to be made is counted.
 export function bindPending(id, owner, store = prefs) {
   const m = pendingMap(store);
   const p = m[id];
-  if (!owner || !p?.message || p.message.forAccount) return;
-  p.message.forAccount = owner;
+  if (!p?.message || p.message.forAccount || !(owner || p.unsure)) return;
+  const message = owner ? { ...p.message, forAccount: owner } : p.message;
+  m[id] = { message, tries: p.unsure ? 1 : p.tries };
   store.set(PENDING_KEY, m);
 }
 
