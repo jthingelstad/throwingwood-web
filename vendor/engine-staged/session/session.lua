@@ -1495,6 +1495,9 @@ function Session:setControl(c)
 	-- (0.17.0) this client now throws for the computer, which another was throwing for and
 	-- this one held at the release (the host changed mid-throw): it releases on the next
 	-- frame, the very throw the other would have made
+	-- (4.1.1) a throw this client now makes for a player who went away is on its own dial,
+	-- not on the last one that player showed
+	if self.setup and self.control[self.setup.side] then self.ts.remote = nil end
 	if self.control.cpu and self.ts.mode == "cpuhold" then self.ts.mode = "cpuswing" end
 	if self.ts.touch and self.setup and not self.control[self.setup.side] then
 		tw.web.touch.frame(self.ts, { { phase = "cancel" } })

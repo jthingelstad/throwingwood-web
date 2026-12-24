@@ -177,7 +177,7 @@ browserTest(
     assert.equal(await saved(p, "mode:speed:game"), null);
     await again.click();
     await p.waitForFunction(() => window.__kubb.game.need.kind !== "over");
-    assert.equal(await version(), "4.1.0");
+    assert.equal(await version(), "4.1.1");
   },
 );
 
