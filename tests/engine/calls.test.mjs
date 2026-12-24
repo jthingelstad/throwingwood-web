@@ -98,8 +98,8 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     ...FIXTURE,
     calls: FIXTURE.calls.filter((c) => !names.includes(c.name)),
   });
-  // the web asks for no call first today (every carried engine has them all): one
-  // that it asked for (as `e.has("rebuild")`) is optional
+  // a call the web asked for (as `e.has("rebuild")`) is optional, beside training's
+  // (docs/TRAINING.md), which no carried engine has yet
   assert.deepEqual(
     checkCalls(without(["rebuild"]), web).missing.map((c) => c.name),
     ["rebuild"],
@@ -111,7 +111,7 @@ test("a call an engine lacks fails, unless the web asks for it first", () => {
     ["new"],
   );
   assert.deepEqual(
-    r.optional.map((c) => c.name),
+    r.optional.map((c) => c.name).filter((n) => !n.startsWith("training.")),
     ["rebuild"],
   );
   assert.deepEqual(checkCalls({ version: "3.3.0" }, web), {
