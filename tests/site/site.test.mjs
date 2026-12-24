@@ -1155,8 +1155,8 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.match(support, /<h3>How do I delete my account\?<\/h3>/);
   assert.match(support, /Press DELETE ACCOUNT and confirm/);
   // the 2.1 apps make accounts too (throwingwood-apple docs/DISTRIBUTION.md "From 2.1")
-  assert.match(support, /on the web or in the iPhone and iPad app/);
-  assert.match(privacy, /on the website or in the iPhone and iPad app/);
+  assert.match(support, /on the web or in the iPhone, iPad and Mac app/);
+  assert.match(privacy, /on the website or in the iPhone, iPad and Mac app/);
   assert.match(
     privacy,
     /On the website, before any mail is sent, Cloudflare Turnstile/,
@@ -1970,7 +1970,7 @@ test("/privacy/: the apps' anonymous counts", () => {
   assert.match(privacy, /id="app-counts"/);
   assert.match(
     privacy,
-    /The game, in your browser and in the apps for iPhone, iPad, Apple TV and Apple Vision Pro, counts/,
+    /The game, in your browser and in the apps for iPhone, iPad, Mac, Apple TV and Apple Vision Pro, counts/,
   );
   assert.match(
     privacy,
@@ -2169,7 +2169,7 @@ test("/privacy/: the game's error reports", () => {
   );
   assert.match(
     privacy,
-    /On an iPhone or iPad a report from a match can carry the match’s tags too\./,
+    /On an iPhone, iPad or Mac a report from a match can carry the match’s tags too\./,
   );
   assert.doesNotMatch(privacy, /Nothing in a report says who sent it/);
   assert.match(privacy, /are kept privately for good in the same way/);
