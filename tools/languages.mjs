@@ -20,11 +20,13 @@ const isName = (id) => /^language\.[a-z]{2}$/.test(id);
 // Every English line by table: { phrases: { key: English }, ... }. A game word's key may
 // carry its context ("race.Left"), and a message's key is its id.
 export function english() {
-  const self = (o) => Object.fromEntries(Object.keys(o).map((k) => [k, k]));
+  const self = (o, say = (k) => k) =>
+    Object.fromEntries(Object.keys(o).map((k) => [k, say(k)]));
   return {
     phrases: self(phrases),
     sentences: self(sentences),
-    extras: self(extras),
+    // ("you. resigned" is " resigned" said of you)
+    extras: self(extras, (k) => k.replace(/^[a-z]+\.(?=[^.])/, "")),
     messages: Object.fromEntries(
       Object.entries(messages)
         .filter(([id]) => !isName(id))

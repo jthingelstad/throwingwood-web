@@ -1,6 +1,6 @@
 // Private methods for one signed-in player. The API checks the player and
 // session again on every action, including the final confirmation.
-import { phrase, wordTable } from "../../game/translate.js";
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { useState } from "preact/hooks";
 import {
   accountWords,
@@ -213,9 +213,7 @@ export function Recovery({ model, account: a, onClose }) {
           <>
             {method ? (
               <p>
-                {phrase("Disconnect")} {method} from {player}
-                {phrase("? This signs out devices that use")} {method}
-                {phrase(". Your games, card and chips stay with this player.")}
+                {sentence`Disconnect ${method} from ${player}? This signs out devices that use ${method}. Your games, card and chips stay with this player.`}
               </p>
             ) : step === "email" ? (
               <>

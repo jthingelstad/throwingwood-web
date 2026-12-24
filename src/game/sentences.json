@@ -104,6 +104,11 @@
     "sv": "Kunde inte hämta planer. Listan är från {0}.",
     "es": "No se pudieron cargar los campos. Esta lista es de {0}."
   },
+  "Disconnect {0} from {1}? This signs out devices that use {2}. Your games, card and chips stay with this player.": {
+    "sv": "Vill du koppla bort {0} från {1}? Enheter som använder {2} loggas ut. Spelaren behåller sina spel, sitt kort och sina marker.",
+    "de": "{0} von {1} trennen? Geräte, die {2} verwenden, werden abgemeldet. Spiele, Karte und Chips bleiben bei diesem Spieler.",
+    "es": "¿Desvincular {0} de {1}? Se cerrará la sesión en los dispositivos que usan {2}. Las partidas, la tarjeta y las fichas seguirán en este jugador."
+  },
   "END {0}": {
     "de": "ENDE {0}",
     "sv": "ÄNDE {0}",

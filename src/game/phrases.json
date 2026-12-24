@@ -84,11 +84,6 @@
     "de": ", König frei",
     "es": ", rey al descubierto"
   },
-  ". Your games, card and chips stay with this player.": {
-    "sv": ". Dina spel, ditt spelarkort och dina marker stannar hos den här spelaren.",
-    "de": ". Deine Spiele, deine Karte und deine Chips bleiben bei diesem Spieler.",
-    "es": ". Tus partidas, tu tarjeta y tus fichas se quedan con este jugador."
-  },
   "1 BADGE": {
     "sv": "1 MÄRKE",
     "de": "1 ABZEICHEN",
@@ -213,11 +208,6 @@
     "sv": "? Apple öppnar den här spelaren på andra enheter.",
     "de": "? Apple öffnet diesen Spieler auf anderen Geräten.",
     "es": "? Apple abrirá este perfil de jugador en otros dispositivos."
-  },
-  "? This signs out devices that use": {
-    "sv": "? Då loggas enheter ut som använder",
-    "de": "? Damit meldest du Geräte ab, die Folgendes verwenden",
-    "es": "? Se cerrará la sesión en los dispositivos que usen"
   },
   "A Minnesota kubb loses its grip on the ice, skids off and peeks back in under a snowdrift.": {
     "sv": "En kubb från Minnesota halkar iväg på isen och kikar fram under en snödriva.",
