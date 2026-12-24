@@ -865,6 +865,13 @@ browserTest(
       await ctx.route("http://127.0.0.1:8797/open", (route) =>
         route.continue({ url: local.httpUrl + "/open" }),
       );
+      // account recovery off, as when its switch is set back
+      await ctx.route("**/versions.json", async (route) => {
+        const response = await route.fetch();
+        const file = await response.json();
+        file.social.accountRecovery = false;
+        await route.fulfill({ response, json: file });
+      });
       await ctx.route("https://appleid.cdn-apple.com/**", (route) => {
         if (route.request().resourceType() === "image")
           return route.fulfill({
