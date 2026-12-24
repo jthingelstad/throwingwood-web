@@ -613,5 +613,10 @@
     "sv": "Kast",
     "de": "Wurf",
     "es": "Lanzamiento"
+  },
+  "stand.BACK": {
+    "sv": "TILLBAKA",
+    "de": "ZURÜCK",
+    "es": "ATRÁS"
   }
 }

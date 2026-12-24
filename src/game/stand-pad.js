@@ -86,7 +86,7 @@ export function standText(thrower, aim) {
       ? phrase("ON THE LINE")
       : kid != null && Math.abs(y - kid) < tune.still
         ? phrase("ON THE KID LINE")
-        : `${metres(y)} ${y < 0 ? phrase("BACK") : phrase("UP")}`;
+        : `${metres(y)} ${y < 0 ? phrase("BACK", "stand") : phrase("UP")}`;
   return `${across}, ${along}`;
 }
 

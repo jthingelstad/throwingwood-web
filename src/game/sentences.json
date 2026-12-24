@@ -199,6 +199,11 @@
     "sv": "Senaste spel {0}",
     "es": "Última partida {0}"
   },
+  "Link Apple to {0} {1}? Apple will open this player on other devices.": {
+    "sv": "Länka Apple till {0} {1}? Apple öppnar den här spelaren på andra enheter.",
+    "de": "Apple verbinden mit {0} {1}? Apple öffnet diesen Spieler auf anderen Geräten.",
+    "es": "Vincular Apple con {0} {1}? Apple abrirá este perfil de jugador en otros dispositivos."
+  },
   "Link and tag {0}": {
     "de": "Link und Tag {0}",
     "sv": "Länk och tagg {0}",
@@ -1733,6 +1738,11 @@
     "de": "{0} · {1}, noch ein Strike",
     "sv": "{0} · {1}, en strike kvar",
     "es": "{0} · {1}, falta un strike"
+  },
+  "{0}!": {
+    "sv": "{0}!",
+    "de": "{0}!",
+    "es": "¡{0}!"
   },
   "{0}'s best move took {1} kubbs": {
     "sv": "Bästa draget för {0} fällde {1} kubbar",
