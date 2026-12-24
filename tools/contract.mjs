@@ -25,7 +25,7 @@ import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
 import { ACTIVE_TEXT } from "../src/ui/active-words.js";
 import { GAMES_TEXT } from "../src/ui/your-games.js";
 import { UPDATE_WORDS } from "../src/net/update-words.js";
-import { AWAY_WORDS } from "../src/net/away-words.js";
+import { AWAY_WORDS, RESIGN_WORDS } from "../src/net/away-words.js";
 import { PIN_WORDS } from "../src/ui/pin.js";
 import { CHIPS_TEXT } from "../src/ui/chips.js";
 import { OUT_OF_STEP_WORDS } from "../src/ui/out-of-step.js";
@@ -99,6 +99,7 @@ const SAMPLES = {
   "lobby.line.wind": "engine",
   // the line under the status pill when the member whose turn it is has gone
   "away.away": [["{name}"]],
+  "resigned.other": [["{name}"]],
   "away.you": [["throw"], ["raise"], ["punish"], ["other"]],
   "away.other": [
     ["{name}", "throw"],
@@ -256,6 +257,7 @@ export function contract() {
     update: walk({ olderMatch: UPDATE_WORDS.olderMatchOn }, "update", used),
     // the word tables the Apple app cites most (2026-12-21)
     away: walk(AWAY_WORDS, "away", used),
+    resigned: walk(RESIGN_WORDS, "resigned", used),
     pin: walk(PIN_WORDS, "pin", used),
     chips: walk(CHIPS_TEXT, "chips", used),
     pitchCard: walk(PITCH_CARD_TEXT, "pitchCard", used),

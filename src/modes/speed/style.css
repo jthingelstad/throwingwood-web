@@ -89,6 +89,10 @@
   align-items: center;
   gap: 3px 7px;
   margin-top: 2px;
+  /* its own ground: the hall behind has a chequered wall */
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgb(22 19 15 / 0.8);
 }
 .sp-lane {
   display: contents;
@@ -808,6 +812,15 @@
    a result is already on screen. */
 .mode-layer:has(.sp-end:not(:empty)) :is(.sp-lights, .sp-calls) {
   visibility: hidden;
+}
+/* and the clock: the end page says the time, and its title would sit on it */
+.mode-layer:has(.sp-end:not(:empty)) .sp-time {
+  visibility: hidden;
+}
+/* your finish and its time in the middle: the throw's verdict (KING!) under them */
+#ui[data-variant="speed"]:has(.sp-big.sp-finish) .center,
+#ui[data-variant="speed"].center-placed:has(.sp-big.sp-finish) .center {
+  top: max(var(--center-t, 0px), calc(21% + 130px));
 }
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
