@@ -23,6 +23,10 @@ import {
   pipsFor,
 } from "./look-parts.jsx";
 
+// what the hand's instruction stands clear of (placeCue): the header's pill and whose
+// throw it is, a mode's own line, and the turn's card
+const CUE_UNDER = ".strip-pill, .status, .bb-pill, .cue-card";
+
 // The verdict chips under the flag, from the core's words (throwplan.lua
 // plan.verdictText): on target, power and release read "POWER ON" and
 // "ARC ON", steadiness STEADY, the side STRAIGHT. Anything else is off
@@ -476,6 +480,25 @@ export class Hud {
     );
   }
 
+  // The hand's instruction at its place in the stylesheet, or lower, under the lines and
+  // labels that are there already. Measured once for each new line of it.
+  placeCue(key) {
+    if (this.cache.get("cuePlace") === key) return;
+    this.cache.set("cuePlace", key);
+    const { style } = this.cue;
+    style.top = "";
+    if (!key) return;
+    const c = this.cue.getBoundingClientRect();
+    let top = c.top;
+    const over = [...this.root.querySelectorAll(CUE_UNDER)]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width && r.left < c.right && r.right > c.left)
+      .sort((a, b) => a.top - b.top);
+    for (const r of over)
+      if (r.top < top + c.height && r.bottom > top) top = r.bottom + 6;
+    if (top !== c.top) style.top = `${Math.ceil(top)}px`;
+  }
+
   text(el, value) {
     const v = value ?? "";
     if (this.cache.get(el) === v) return;
@@ -772,6 +795,7 @@ export class Hud {
     const cue = act && st.cue;
     this.cue.hidden = !cue;
     if (cue) this.text(this.cue, cue);
+    this.placeCue(cue ? `${cue} ${st.who?.text ?? ""}` : null);
     if (st.hand4 && act) this.hint.dataset.hand = step;
     else if (this.hint.dataset.hand) delete this.hint.dataset.hand;
     const swing = on && !!st.mayAct && step !== "throw";
