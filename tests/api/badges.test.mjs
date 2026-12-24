@@ -65,7 +65,10 @@ function fakeEngine() {
   const runBadges = async (job) => {
     jobs.push(job);
     if (job.facts) {
-      if (rule.facts) return rule.facts;
+      // (a function answers for one job, and null lets it play)
+      const said =
+        typeof rule.facts === "function" ? rule.facts(job.facts) : rule.facts;
+      if (said) return said;
       if (rule.finalWhy && job.facts.final)
         return { ok: false, why: rule.finalWhy };
       const won = rule.flip && !job.facts.final ? "B" : "A";
@@ -1851,26 +1854,123 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
-  test(`${kind}: a check the engine cannot run is asked again, then given up with the pay taken back`, async () => {
-    const { s, a, send, balance, events } = await fastSetup();
-    assert.equal((await send()).status, 200);
-    s.engine.rule.facts = { ok: false, why: "engine-error" };
-    let job = s.asked[0];
-    for (let i = 1; i < 10; i++) {
-      assert.deepEqual(await s.api.deviceCheck(job), { deviceCheck: "busy" });
+  const FAILS = { ok: false, why: "engine-error" };
+  // Runs a check and every one it asks for, to its end: how many ran, and its last line.
+  // `before(job, i)` may change the checker between them.
+  const runOut = async (s, events, job, before = () => {}) => {
+    for (let i = 1; ; i++) {
+      const asked = s.asked.length;
+      before(job, i);
+      await s.api.deviceCheck(job);
+      if (s.asked.length === asked)
+        return { runs: i, line: events("device-check").at(-1) };
+      assert.equal(s.asked.length, asked + 1);
       job = s.asked.at(-1);
-      assert.equal(job.tries, i + 1);
     }
-    assert.deepEqual(await s.api.deviceCheck(job), { deviceCheck: "gave-up" });
-    assert.equal(s.asked.length, 10);
-    assert.equal(await balance(), 0);
-    assert.deepEqual(await rows(s.store, a.id, "match#device#"), []);
-    const line = events("device-check").at(-1);
-    assert.ok(line.ageMs >= 0);
+  };
+  // a match that has passed its check (the known good one), and one that is paid and waits
+  const waiting = async () => {
+    const x = await fastSetup();
+    await x.send(seeded(1));
+    const checked = await x.s.api.deviceCheck(x.s.asked[0]);
+    assert.deepEqual(checked, { deviceCheck: "ok" });
+    const before = await x.balance();
+    await x.send(seeded(2));
+    const paid = await x.balance();
+    assert.ok(paid > before);
+    return { ...x, job: x.s.asked.at(-1), before, paid };
+  };
+  const only =
+    (seed, out = FAILS) =>
+    (facts) =>
+      JSON.parse(facts.game?.start ?? "{}").opts?.seed === seed ? out : null;
+
+  test(`${kind}: a match the engine alone cannot play is taken back, with the checker shown to be well`, async () => {
+    const { s, a, balance, events, job, before, paid } = await waiting();
+    s.engine.rule.facts = only(2);
+    const { runs, line } = await runOut(s, events, job);
+    // ten tries, then the good match, this one and the good one again
+    assert.equal(runs, 13);
     assert.deepEqual(
-      [line.check, line.why, line.tries, line.reversed, line.amount],
-      ["gave-up", "engine-error", 10, true, 15],
+      [line.check, line.why, line.known, line.reversed, line.amount],
+      ["gave-up", "engine-error", "ok", true, paid - before],
     );
+    assert.ok(line.ageMs >= 0);
+    assert.equal(await balance(), before);
+    assert.equal((await rows(s.store, a.id, "match#device#")).length, 1);
+  });
+
+  test(`${kind}: a checker that fails every match takes nothing back, and the match can be asked again`, async () => {
+    const { s, a, send, balance, events, job, paid } = await waiting();
+    s.engine.rule.facts = FAILS;
+    const { runs, line } = await runOut(s, events, job);
+    assert.equal(runs, 11);
+    assert.deepEqual(
+      [line.check, line.known, line.reversed],
+      ["gave-up", "failed", undefined],
+    );
+    assert.equal(await balance(), paid);
+    assert.equal((await rows(s.store, a.id, "match#device#")).length, 2);
+    // the spell over, sent again an hour later: checked, and it keeps its pay
+    s.engine.rule.facts = null;
+    s.advance(3600 * 1000);
+    const asked = s.asked.length;
+    await send(seeded(2));
+    assert.equal(s.asked.length, asked + 1);
+    assert.deepEqual(await s.api.deviceCheck(s.asked.at(-1)), {
+      deviceCheck: "ok",
+    });
+    assert.ok((await balance()) >= paid);
+  });
+
+  test(`${kind}: a spell that ends or begins during the last runs takes nothing back`, async () => {
+    // the good match passes only before, or only after: neither shows the checker well
+    for (const well of [11, 13]) {
+      const { s, balance, events, job, paid } = await waiting();
+      const { line } = await runOut(s, events, job, (_job, i) => {
+        s.engine.rule.facts = i === well ? null : FAILS;
+      });
+      assert.equal(line.check, "gave-up");
+      assert.equal(line.reversed, undefined);
+      assert.equal(await balance(), paid);
+    }
+    // it ends as the good match is asked: this one passes on its last run, and is kept
+    const { s, balance, events, job, paid } = await waiting();
+    const { runs, line } = await runOut(s, events, job, (_job, i) => {
+      s.engine.rule.facts = i <= 10 ? FAILS : null;
+    });
+    assert.deepEqual([runs, line.check], [12, "ok"]);
+    assert.ok((await balance()) >= paid);
+  });
+
+  test(`${kind}: with no good match to ask, nothing is taken back`, async () => {
+    // none has passed on this engine
+    const x = await fastSetup();
+    await x.send(seeded(2));
+    x.s.engine.rule.facts = only(2);
+    const none = await runOut(x.s, x.events, x.s.asked[0]);
+    assert.deepEqual([none.runs, none.line.known], [11, "none"]);
+    assert.equal(await x.balance(), 15);
+    // its recording is gone, with the account that sent it
+    const y = await waiting();
+    await y.s.store.put({
+      pk: "check#good",
+      sk: "engine#2.1",
+      record: "games/browser/gone",
+      at: 1,
+    });
+    y.s.engine.rule.facts = only(2);
+    const gone = await runOut(y.s, y.events, y.job);
+    assert.deepEqual(
+      [gone.line.known, gone.line.reversed],
+      ["none", undefined],
+    );
+    assert.equal(await y.balance(), y.paid);
+  });
+
+  test(`${kind}: a recording that is not there is asked again, and takes nothing back`, async () => {
+    const { s, send, balance, events } = await fastSetup();
+    await send();
     // a recording not there: asked again too
     const lost = await s.api.deviceCheck({
       ...s.asked[0],
@@ -1934,27 +2034,26 @@ for (const kind of ["memory", "dynamo"]) {
   });
 
   test(`${kind}: a match that passes a check as another gives up keeps its pay`, async () => {
-    const { s, a, send } = await fastSetup();
-    await send();
-    const job = { ...s.asked[0], tries: 10 };
+    const { s, a, balance, job: first, paid } = await waiting();
+    const job = { ...first, tries: 10, proof: "after" };
     const { atomic } = s.store;
     let raced = false;
-    // the last try gives up; before its write lands, the same match passes its check
+    // the last run gives up; before its write lands, the same match passes its check
     s.store.atomic = async (ops) => {
       if (!raced && ops.some((o) => o.remove && /^match#device#/.test(o.sk))) {
         raced = true;
         s.engine.rule.facts = null;
-        assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+        assert.deepEqual(await s.api.deviceCheck(first), {
           deviceCheck: "ok",
         });
       }
       return atomic.call(s.store, ops);
     };
-    s.engine.rule.facts = { ok: false, why: "engine-error" };
+    s.engine.rule.facts = only(2);
     assert.deepEqual(await s.api.deviceCheck(job), { deviceCheck: "gave-up" });
     assert.equal(raced, true);
-    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
-    assert.equal((await rows(s.store, a.id, "match#device#")).length, 1);
+    assert.ok((await balance()) >= paid);
+    assert.equal((await rows(s.store, a.id, "match#device#")).length, 2);
   });
 
   test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {

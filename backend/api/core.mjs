@@ -978,25 +978,43 @@ export function createApi({
   // the games bucket and checked (badges.deviceCheck). Every end is one `device-check`
   // line. A check that cannot run (the reel function busy, an engine it does not carry,
   // its error, the recording not there yet) is asked again in a fresh invocation, ten in
-  // all, then given up with the pay as it was: only a refusal takes pay back. Anything
-  // else throws, and Lambda tries the invocation twice more.
+  // all, then given up with the pay as it was. Anything else throws, and Lambda tries the
+  // invocation twice more.
+  //
+  // Only a refusal takes pay back, or a match the engine fails on while the checker is
+  // shown to be well. A fault of ours fails every match, so after the tenth try three more
+  // runs are asked for, one after another (`proof`): a match known to be good, this one
+  // again, the good one again. Only good, failed, good takes the pay back; anything else
+  // leaves it. (Thirteen runs in a chain at most: Lambda may stop a loop at sixteen.)
   async function deviceCheck(job) {
     if (typeof job?.variant === "string") return modeHomeCheck(job);
     const tries = Number.isSafeInteger(job?.tries) ? job.tries : 1;
-    const record =
-      typeof job?.record === "string" && job.record.startsWith("games/browser/")
-        ? job.record
-        : null;
-    let g = null;
-    if (record && readGame) {
-      const text = await readGame(record);
-      try {
-        g = text ? JSON.parse(text)?.game : null;
-      } catch {
-        g = null;
-      }
+    return checkDevice(job, await homeGame(job?.record), { tries });
+  }
+
+  // A match from Home read back from the games bucket, or null.
+  async function homeGame(record) {
+    if (typeof record !== "string" || !record.startsWith("games/browser/"))
+      return null;
+    const text = readGame ? await readGame(record) : null;
+    try {
+      return (text && JSON.parse(text)?.game) || null;
+    } catch {
+      return null;
     }
-    return checkDevice(job, g, { tries });
+  }
+
+  // How the checker does with a match known to be good on this engine: "ok", or why that
+  // is not shown.
+  async function checkerNow(engine) {
+    try {
+      const good = await homeGame(engine && (await badger.goodRecord(engine)));
+      if (!good) return "none";
+      return (await badger.playsAgain(good)) ? "ok" : "failed";
+    } catch (error) {
+      failed("device check good", error);
+      return error instanceof ShareBusy ? "busy" : "failed";
+    }
   }
 
   async function checkDevice(job, g, { tries = 1, inline = false } = {}) {
@@ -1017,22 +1035,35 @@ export function createApi({
     };
     const acct = typeof job?.acct === "string" ? job.acct : null;
     if (!acct) return say("bad-job");
-    // asked again later, a fresh invocation each time, VERIFY_TRIES in all; then given
-    // up, the pay as it was
+    // asked again later, a fresh invocation each time, VERIFY_TRIES in all; then, for the
+    // engine's own error, the proof above; else given up, the pay as it was
     const again = async (why) => {
-      if (!inline && startDeviceCheck && tries < VERIFY_TRIES) {
-        await startDeviceCheck({ ...job, tries: tries + 1 });
-        return say("busy", { why });
-      }
-      // the engine could not play it in any try: what cannot be checked is not paid
-      const back =
-        why === "engine-error" && !inline && tries >= VERIFY_TRIES
-          ? await badger.deviceUnread(acct, g)
-          : {};
-      return say("gave-up", { why, ...back });
+      const next =
+        tries < VERIFY_TRIES
+          ? { tries: tries + 1 }
+          : why === "engine-error"
+            ? { proof: job.proof === "again" ? "after" : "before" }
+            : null;
+      if (inline || !startDeviceCheck || !next) return say("gave-up", { why });
+      await startDeviceCheck({ ...job, ...next });
+      return say("busy", { why });
     };
     if (!badger) return say("gave-up", { why: "badges-off" });
     if (!g) return again("no-record");
+    const engine = engineOf(g.engine);
+    if (job.proof === "before" || job.proof === "after") {
+      const why = "engine-error";
+      const known = await checkerNow(engine);
+      if (known !== "ok") return say("gave-up", { why, known });
+      if (job.proof === "after")
+        return say("gave-up", {
+          why,
+          known,
+          ...(await badger.deviceUnread(acct, g)),
+        });
+      await startDeviceCheck({ ...job, proof: "again" });
+      return say("busy", { why, known });
+    }
     let out;
     try {
       out = await badger.deviceCheck({
@@ -1047,6 +1078,12 @@ export function createApi({
       say("failed", { why: String(error?.message ?? error).slice(0, 120) });
       throw error;
     }
+    if (out.check === "ok" && engine && typeof job.record === "string")
+      try {
+        await badger.rememberGood(engine, job.record);
+      } catch (error) {
+        failed("device check good", error);
+      }
     return say(out.check, {
       ...(out.why ? { why: String(out.why).slice(0, 120) } : {}),
       ...(out.reversed !== undefined
