@@ -78,4 +78,7 @@ test("CI plays the smoke on a pull request and the whole suite on main", () => {
     suite,
     /cancel-in-progress: \$\{\{ github\.event_name == 'push' \}\}/,
   );
+  // the next release's branch, once a night, started by main's nightly
+  assert.match(suite, /next:\n    if: github\.event_name == 'schedule'/);
+  assert.match(suite, /gh workflow run browser\.yml --ref "\$BRANCH"/);
 });
