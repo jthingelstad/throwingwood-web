@@ -2073,6 +2073,7 @@
     "you played {0}": "dine spil: {0}",
     "you vs {0}": "du mod {0}",
     "{0}  PUNISHMENT KUBB {1} OF {2}": "{0}  STRAFKUBB {1} AF {2}",
+    "ADVANTAGE LINE {0} M": "FREMRYKNINGSLINJE {0} M",
     "{0}  RAISE {1} OF {2}": "{0}  REJS {1} AF {2}",
     "{0}  v  {1}": "{0}  mod  {1}",
     "{0} (you)": "{0} (dig)",
