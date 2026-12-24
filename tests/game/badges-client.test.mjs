@@ -201,8 +201,9 @@ async function replayAndBack(page) {
     try {
       await page.click(selector, { timeout: 750 });
     } catch (error) {
-      if (!(await page.locator("[data-test=replay-back-to-pitch]").count()))
-        throw error;
+      // (a busy machine can take longer over a click that went through: the presses
+      // are counted below, and BACK TO THE PITCH must be there after them)
+      if (error.name !== "TimeoutError") throw error;
     }
   };
   await press("[data-speed='4']");
