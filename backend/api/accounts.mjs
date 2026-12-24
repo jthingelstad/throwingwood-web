@@ -1101,6 +1101,11 @@ export function createAccounts({
         did("account-start", { turnstile: checked, outcome: error.code });
       throw error;
     }
+    // before a new login takes the last one's place: a mail sent earlier still works
+    if (quiet) {
+      did("account-start", { turnstile: checked, outcome: "day-full" });
+      return json(202, { sent: true });
+    }
     if (await lifecycle.held(email)) return json(202, { sent: true });
     const token = random(32).toString("base64url");
     const code = code6();
@@ -1120,10 +1125,6 @@ export function createAccounts({
       exp,
     });
     await store.put({ pk: `login#${th}`, sk: "token", eh, exp });
-    if (quiet) {
-      did("account-start", { turnstile: checked, outcome: "day-full" });
-      return json(202, { sent: true });
-    }
     const mail = signinMail({
       link: `${signinOrigin}/signin/#t=${token}`,
       code,
