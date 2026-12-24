@@ -23,6 +23,7 @@ import { ApiError, isObject } from "./checks.mjs";
 import { errorLine } from "../log.mjs";
 import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.mjs";
+import { playerRemoved } from "./push.mjs";
 import { createModeBadges, gameOfRow } from "./mode-badges.mjs";
 import { createModeChips } from "./mode-chips.mjs";
 import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
@@ -339,7 +340,14 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
         await store.edit(
           row.pk,
           sk,
-          { set: { checked: false, paid: 0 } },
+          {
+            set: {
+              checked: false,
+              paid: 0,
+              // a player was taken off during it: nobody won it, whatever its end says
+              ...(playerRemoved(item.data) ? { winner: null, how: null } : {}),
+            },
+          },
           { equals: { over: true }, missing: ["checked"] },
         );
     }

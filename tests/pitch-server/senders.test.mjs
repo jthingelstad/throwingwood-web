@@ -3,6 +3,7 @@
 // race's action is its own lane's, and the log says who sent each action.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { keptReplay } from "../../backend/pitch-server/core.mjs";
 import {
   AWAY_SLACK_MS,
   BY,
@@ -292,4 +293,61 @@ test("in a race each lane is its person's, whatever order it is played in", () =
   assert.equal(race({ type: "resign", side: "B" }, "b"), true);
   assert.equal(race({ type: "resign", side: "B" }, "a"), false);
   assert.equal(race({ type: "resign" }, "b"), false);
+});
+
+test("a player the host takes off ends the count of the match, and its log says so", () => {
+  const C = "phone-c";
+  const kick = (h, who) => h.send("a", { t: "kick", member: id(who) });
+  const team = [[person(A)], [person(B), person(C)]];
+  const three = (seats) =>
+    playing(seats, {
+      before: (h) => {
+        h.join("a", A);
+        h.join("c", C);
+      },
+    });
+  const removed = (h) => {
+    h.wake();
+    return keptReplay(h.state, h.now).removed;
+  };
+  // one of a team, the others still on; away or not
+  let h = three(team);
+  kick(h, C);
+  assert.equal(h.state.match.over, false);
+  assert.equal(removed(h), true);
+  assert.equal(answer(h, "b", act(1)), "ok", "it can be played on");
+  h = playing();
+  h.close("b");
+  kick(h, B);
+  assert.equal(removed(h), true);
+  // a watcher, nobody of the match
+  h = three();
+  kick(h, C);
+  assert.equal(removed(h), undefined);
+  // leaving, or a lost connection
+  h = three(team);
+  h.send("b", { t: "leave" });
+  h.close("c", { dt: 60_000 });
+  assert.equal(removed(h), undefined);
+  // once it is over
+  h = playing();
+  h.send("a", act(1, { over: true }));
+  kick(h, B);
+  assert.equal(removed(h), undefined);
+});
+
+test("a removal is the match's own: the next one counts", () => {
+  const h = playing();
+  h.join("c", "phone-c");
+  h.send("a", { t: "kick", member: id(B) });
+  h.send("a", act(1, { over: true }));
+  h.send(
+    "a",
+    start(h.state.doc.v, 2, {
+      doc: { ...header([person(A)], [person("phone-c")]), n: 2 },
+      snap: throwing("A"),
+    }),
+  );
+  assert.equal(h.state.match.n, 2);
+  assert.equal(keptReplay(h.state, h.now).removed, undefined);
 });
