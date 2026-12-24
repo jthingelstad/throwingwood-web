@@ -396,3 +396,57 @@ for (const locale of ["de-DE", "es-ES", "sv-SE"])
       }
     },
   );
+
+for (const [width, height] of [
+  [320, 568],
+  [375, 667],
+])
+  browserTest(
+    `Kubb at ${width} px: the bot's emote is clear of the instruction and the king`,
+    async () => {
+      const ctx = await site.browser.newContext({
+        viewport: { width, height },
+        locale: "sv-SE",
+      });
+      try {
+        await played(ctx);
+        await ctx.addInitScript(() =>
+          localStorage.setItem("kubb:handTaught", "true"),
+        );
+        const page = await ctx.newPage();
+        await page.goto(`${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1`);
+        await page.waitForFunction(
+          () => {
+            const g = window.__kubb?.game;
+            return g?.phase === "aim" && g.mayAct() && g.out?.dial?.timing;
+          },
+          null,
+          { timeout: 40000 },
+        );
+        await page.evaluate(() =>
+          window.__kubb.game.throwButton(performance.now() / 1000),
+        );
+        await page.waitForSelector("[data-test=hand-cue]:not([hidden])");
+        await page.evaluate(() => {
+          const places =
+            document.querySelector(".emote-places") ??
+            document.querySelector("#ui").appendChild(
+              Object.assign(document.createElement("div"), {
+                className: "emote-places",
+              }),
+            );
+          places.innerHTML = '<div class="emote-place" data-place="far"></div>';
+        });
+        await page.waitForTimeout(200);
+        const [far] = await boxes(page, ".emote-place[data-place=far]");
+        const [words] = await boxes(page, "[data-test=hand-cue]");
+        assert.ok(!over(far, words), JSON.stringify([far, words]));
+        // the king stands in the middle of the pitch; the picture is the middle half of
+        // its box
+        const right = far.right - (far.right - far.left) / 4;
+        assert.ok(right < width / 2 - 15, JSON.stringify(far));
+      } finally {
+        await ctx.close();
+      }
+    },
+  );

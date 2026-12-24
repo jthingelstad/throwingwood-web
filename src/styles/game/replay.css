@@ -330,6 +330,14 @@
     top: calc(var(--safe-top) + 178px);
   }
 }
+/* and upright, at the left there, clear of the king in the middle */
+@media (max-aspect-ratio: 20/21) and (max-width: 899.98px) {
+  #ui:has(> .hand-cue:not([hidden])) .emote-place[data-place="far"] {
+    left: var(--safe-left);
+    top: calc(var(--cue-b, 0px) + 4px);
+    transform: none;
+  }
+}
 /* near: your side (or the side at the bottom of a watcher's view), low at the left */
 .emote-place[data-place="near"] {
   left: calc(var(--safe-left) + 6px + var(--look-l));
