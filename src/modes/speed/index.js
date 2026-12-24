@@ -9,8 +9,9 @@ import scenery from "./home-background.svg";
 import css from "./style.css";
 import { makeHud } from "./hud.js";
 import { makeManyHud } from "./many-hud.js";
-import { manyPlayers } from "./many-players.js";
+import { EXTRAS, manyPlayers } from "./many-players.js";
 import { manyEnd } from "./many-end.js";
+import { rampOption } from "./many-ramp.js";
 import { makeMoments } from "./moments.js";
 import { end, how } from "./pages.js";
 import { Race } from "./race.js";
@@ -91,7 +92,13 @@ export default wordTable(
     // the second game has a hall of computers, not one
     rivals: (view) => (view?.many ? Object.keys(view.lanes).length - 1 : null),
     gameOptions: (game, { engine, name, level }) =>
-      game === "many" ? { players: manyPlayers(engine, { name, level }) } : {},
+      game === "many"
+        ? {
+            players: manyPlayers(engine, { name, level }),
+            ...EXTRAS,
+            ramp: rampOption(),
+          }
+        : {},
     // the race is run at the Speedway, the engine's scene for it (modes/speed/)
     match: { scene: "speedway" },
     css,

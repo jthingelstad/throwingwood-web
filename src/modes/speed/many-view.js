@@ -28,6 +28,9 @@ export function lanesOf(view) {
   return [me, ...all.filter((L) => L !== me)];
 }
 
+const extras = (view) =>
+  !!(view?.many?.ramp || view?.many?.spill || view?.many?.showdown);
+
 // Whether a lane is still in.
 export const isIn = (lane) => !!lane && !lane.out && lane.time == null;
 
@@ -96,6 +99,18 @@ export function sentTo(lane, t = Infinity) {
 // `lands` stand in the field, `crack`: one more than it holds, `wait` are due and land with a
 // later baton. (Nobody is cracked before the grace is over: a full field takes no more.)
 export function nextBaton(view, lane, t = Infinity) {
+  // (a game with the later rules: the engine counts it, by `next`, a showdown's clean pitch too)
+  const said = extras(view) && lane?.next?.findLast((x) => x.at <= t);
+  if (said) {
+    const duel = view.many.showdown;
+    return {
+      lands: said.lands,
+      crack: said.cracks > 0,
+      wait: said.wait,
+      air: said.air,
+      ...(duel && !lane.showdown && t >= duel.from ? { fresh: true } : {}),
+    };
+  }
   const { due, air } = sentTo(lane, t);
   const n = Math.min(due, view.many?.landMax ?? 2);
   const f = fieldOf(view, lane);
@@ -111,7 +126,8 @@ export const crackComing = (view, lane, t = Infinity) =>
 // Your next baton in words, beside your field: the line, and a small one for the rest of
 // what was sent. "" for the line: nothing is on its way.
 export function comingWords(view, lane, t = Infinity) {
-  const { lands, crack, wait, air } = nextBaton(view, lane, t);
+  const { lands, crack, wait, air, fresh } = nextBaton(view, lane, t);
+  if (fresh) return { line: phrase("Clean pitch next"), more: "" };
   const more = [
     ...(wait ? [sentence`${wait} wait`] : []),
     ...(air ? [sentence`${air} in air`] : []),
@@ -136,6 +152,9 @@ export function landing(was, view, me = view?.lane ?? "A") {
   if (!was?.many || !view?.many || !a || !b) return null;
   if (b.batons !== a.batons + 1 || b.out === "early") return null;
   const { max } = fieldOf(view, b);
+  // the first in the showdown: a clean pitch, and all that waited is gone
+  if (b.showdown && !a.showdown)
+    return { blocked: 0, landed: 0, cracked: 0, kept: [], stood: [], by: null };
   const cleared = (b.clears ?? 0) > (a.clears ?? 0);
   const hit = new Set(b.last?.field ?? []);
   const kept = cleared ? [] : (a.field ?? []).filter((k) => !hit.has(k.id));
@@ -312,10 +331,12 @@ export function callouts(was, view, me = view?.lane ?? "A") {
             : sentence`${upper(did.join(", "))}!`,
         );
       else if (clear) add(3, "clear", upper(did.join(", ")));
+      if (b.showdown && !a.showdown) add(3.8, "clear", phrase("Clean pitch!"));
       // a base kubb struck with the field still up was stood up again: say why
       if (b.last?.early?.length && b.last.t !== a.last?.t)
         add(2, "bad", phrase(FIELD_FIRST));
     } else if (b.out && !a.out) {
+      if (extras(view)) continue; // (its banner says it: many-extras.js)
       const mine = b.out === "cracked" && by === me;
       add(
         mine ? 3 : 2,
@@ -348,7 +369,12 @@ export function callouts(was, view, me = view?.lane ?? "A") {
         add(2, "bad", sentence`${who(a.from)} sent you ${a.n}`);
     }
   }
-  if (stillIn(view) === 2 && stillIn(was) > 2 && isIn(view.lanes[me])) {
+  if (
+    !extras(view) &&
+    stillIn(view) === 2 &&
+    stillIn(was) > 2 &&
+    isIn(view.lanes[me])
+  ) {
     const last = lanesIn(view).find((L) => L !== me && isIn(view.lanes[L]));
     add(3, "clear", sentence`Only ${who(last)} left`);
   }

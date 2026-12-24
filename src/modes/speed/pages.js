@@ -1,5 +1,6 @@
 // King Race's two screens: the end (your time, theirs, the splits, your best, REMATCH)
 // and the rules on one screen.
+import { rampPick } from "./many-ramp.js";
 import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
@@ -316,6 +317,14 @@ export function manyRules(view) {
     sentence`Your field holds ${max}. One more and your pitch cracks. ${out} cracks and you are out.`,
     phrase("Clear it all, king too, to mend a crack and send more."),
     phrase("King down early and you are out. Later on, each kubb sends more."),
+    ...(view?.many?.spill
+      ? [
+          phrase("A player who cracks out sends their whole field to a rival."),
+          phrase(
+            "Last two: a showdown. Clean pitches, and one crack at most each.",
+          ),
+        ]
+      : []),
   ];
 }
 
@@ -350,6 +359,7 @@ export function how(ctx) {
         view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
       ),
       rules(view?.many ? manyRules(view) : kingRules()),
+      rampPick(view),
       view
         ? null
         : [h("h3.sp-word.sp-how-next", WORDS.manyLine), rules(manyRules(null))],

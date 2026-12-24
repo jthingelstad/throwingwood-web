@@ -1883,5 +1883,50 @@
     "de": "{0}{1}. Spiele weiter oder starte ein neues Spiel.",
     "sv": "{0}{1}. Fortsätt där du slutade eller börja om.",
     "es": "{0}{1}. Continúa donde lo dejaste o empieza una partida nueva."
+  },
+  "Sends x{0}": {
+    "sv": "Skickar x{0}",
+    "de": "Schickt x{0}",
+    "es": "Envía x{0}"
+  },
+  "Kubbs x{0}": {
+    "sv": "Kubbar x{0}",
+    "de": "Kubbs x{0}",
+    "es": "Kubbs x{0}"
+  },
+  "Each kubb you knock down sends {0}": {
+    "sv": "Varje kubb du fäller skickar {0}",
+    "de": "Jeder umgeworfene Kubb schickt {0}",
+    "es": "Cada kubb que derribas envía {0}"
+  },
+  "You and {0}. Clean pitch, one crack at most.": {
+    "sv": "Du och {0}. Ren plan, högst en spricka.",
+    "de": "Du und {0}. Freies Feld, höchstens ein Riss.",
+    "es": "Tú y {0}. Campo limpio, una grieta como máximo."
+  },
+  "You knocked out {0}": {
+    "sv": "Du slog ut {0}",
+    "de": "Du hast {0} ausgeschaltet",
+    "es": "Eliminaste a {0}"
+  },
+  "{0} knocked out {1}": {
+    "sv": "{0} slog ut {1}",
+    "de": "{0} hat {1} ausgeschaltet",
+    "es": "{0} eliminó a {1}"
+  },
+  "{0} kubbs are flying at you!": {
+    "sv": "{0} kubbar flyger mot dig!",
+    "de": "{0} Kubbs fliegen auf dich zu!",
+    "es": "¡{0} kubbs vuelan hacia ti!"
+  },
+  "{0} kubbs fly to {1}": {
+    "sv": "{0} kubbar flyger till {1}",
+    "de": "{0} Kubbs fliegen zu {1}",
+    "es": "{0} kubbs vuelan hacia {1}"
+  },
+  "by {0}": {
+    "sv": "av {0}",
+    "de": "von {0}",
+    "es": "por {0}"
   }
 }

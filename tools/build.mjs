@@ -355,6 +355,8 @@ export function releaseEngines(version, checked) {
 export function stagingEngines({ production, stage4, env = process.env }) {
   if (stage4 && production)
     throw new Error("KUBB_STAGE_4 is for local builds only");
+  if (env.KUBB_STAGED_ENGINE && production)
+    throw new Error("KUBB_STAGED_ENGINE is for local builds only");
   if (stage4 && env.KUBB_MODES_SOURCES)
     throw new Error("Select the tagged stage or KUBB_MODES_SOURCES, not both");
   return clientEngines(undefined, { stage4 });
