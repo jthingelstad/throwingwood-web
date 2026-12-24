@@ -134,7 +134,7 @@ import { END_TEXT } from "./ui/end-card.js";
 import { openBadges } from "./ui/badges-board.js";
 import { openPlayerSheet } from "./ui/player-sheet.js";
 import { loadName, saveName } from "./game/player-name.js";
-import { accountModel, openSignIn } from "./ui/account.js";
+import { accountModel, openCardEditor, openSignIn } from "./ui/account.js";
 import { badgesCaller } from "./engine/badges-host.js";
 import { bootSignIn } from "./ui/signin.js";
 import { bootSteamPair, steamCode } from "./ui/steam-pair.jsx";
@@ -1538,6 +1538,32 @@ async function modeDoor(cards) {
                 onClose: () => setTimeout(() => resolve(false), 0),
               });
             })
+        : null,
+    profile: () => !!profileName(),
+    makeProfile:
+      socialOn("accounts") && apiUrl()
+        ? async () => {
+            const engine = await makeEngine();
+            const names = namesOf(engine);
+            return new Promise((resolve) => {
+              openCardEditor(ui, {
+                api: accountApi({ base: apiUrl() }),
+                names,
+                engine,
+                account: null,
+                name: loadName(prefs, names),
+                first: true,
+                onSaved: (acc) => {
+                  setProfile(acc);
+                  // the device keeps generated names alone (a typed one is the card's)
+                  if (acc?.card?.name && names.passes("player", acc.card.name))
+                    saveName(prefs, names, acc.card.name);
+                  resolve(true);
+                },
+                onClose: () => setTimeout(() => resolve(false), 0),
+              });
+            });
+          }
         : null,
     cards,
     home,

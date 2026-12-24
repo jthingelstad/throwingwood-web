@@ -12,6 +12,8 @@ test("a signed-in player goes in, whatever their account lists", () => {
   assert.equal(doorTo(id, { signedIn: true }), "open");
   assert.equal(doorTo(id, { signedIn: false }), "signed-out");
   assert.equal(doorTo(id, { signedIn: null }), "away");
+  assert.equal(doorTo(id, { signedIn: true, profile: false }), "no-card");
+  assert.equal(doorTo(id, { signedIn: false, profile: false }), "signed-out");
   for (const signedIn of [true, false, null]) {
     assert.equal(doorTo("nope", { signedIn }), "soon");
     assert.equal(doorTo(id, { signedIn, engine: false }), "soon");
@@ -78,4 +80,32 @@ test("a paused mode: nothing new opens, a link to its pitch still does for a sig
   assert.deepEqual(p.loaded, []);
   const link = page({ disabled: () => true, returning: () => true });
   assert.deepEqual(await openDoor(id, link.env), { id });
+});
+
+test("a new player at a friend's link: signs in, makes a profile and goes in", async () => {
+  const me = { profile: false, makes: [false, true] };
+  const p = page({
+    signedIn: false,
+    signIn: async (who) => (who.signedIn = true),
+    returning: () => true,
+    profile: () => me.profile,
+    makeProfile: async () => (me.profile = me.makes.shift()),
+  });
+  const opened = openDoor(id, p.env);
+  await null;
+  await p.shown[0].actions[0][1]();
+  // the editor came up by itself, and was closed: the card says what is missing
+  await new Promise((r) => setTimeout(r));
+  const card = p.shown.at(-1);
+  assert.equal(card.test, "mode-no-card");
+  assert.equal(card.text, DOOR_WORDS.noCardText);
+  assert.deepEqual(p.loaded, []);
+  assert.equal(card.actions[0][0], DOOR_WORDS.makeCard);
+  await card.actions[0][1]();
+  assert.deepEqual(await opened, { id });
+});
+
+test("a game on this device needs no profile", async () => {
+  const p = page({ offline: () => true, profile: () => false });
+  assert.deepEqual(await openDoor(id, p.env), { id });
 });
