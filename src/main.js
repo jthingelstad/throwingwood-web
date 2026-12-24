@@ -1549,6 +1549,24 @@ async function modeDoor(cards) {
             })
         : null,
     profile: () => !!profileName(),
+    // a friend's link: who asks, and to which game. Waited for a moment only
+    invite: solo
+      ? null
+      : async () => {
+          const code = pitchCode();
+          if (!code || params.get("make") === "1" || !apiUrl()) return null;
+          const known = Promise.all([
+            findingApi({ base: apiUrl() }).pitchRecord(code, "any"),
+            loadMode(variant),
+          ]).then(([rec, mod]) => ({
+            name: rec?.maker?.name ?? null,
+            mode: access.present(mod)?.name ?? null,
+          }));
+          return Promise.race([
+            known,
+            new Promise((done) => setTimeout(() => done(null), 2500)),
+          ]);
+        },
     makeProfile:
       socialOn("accounts") && apiUrl()
         ? async () => {

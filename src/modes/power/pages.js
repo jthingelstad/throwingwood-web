@@ -39,17 +39,22 @@ export function bestWords(best, me, nameOf) {
 
 // How it ended when the king did not simply fall at the end ("Ole's bomb took the king too
 // soon", "Ole resigned"): the engine's line that is neither the best move nor a side's
-// totals, which this page draws itself.
-export function howWords(lines, names) {
+// totals, which this page draws itself. `bot` is the name shown for the side the engine
+// calls "Computer".
+export function howWords(lines, names, bot = null) {
+  const said = [
+    ...names.map((n) => [n, n]),
+    ...(bot ? [["Computer", bot]] : []),
+  ];
   // Filter the engine's original lines, then translate for display.
-  const drawn = ["Best move: ", ...names.map((n) => `${n}: `)];
+  const drawn = ["Best move: ", ...said.map(([n]) => `${n}: `)];
   const line = (lines ?? []).find((l) => !drawn.some((d) => l.startsWith(d)));
   if (!line) return null;
-  for (const name of names) {
-    if (line === name + " resigned") return sentence`${name} resigned`;
-    if (line === name + "'s bomb took the king")
+  for (const [n, name] of said) {
+    if (line === n + " resigned") return sentence`${name} resigned`;
+    if (line === n + "'s bomb took the king")
       return sentence`${name}'s bomb took the king`;
-    if (line === name + "'s bomb took the king too soon")
+    if (line === n + "'s bomb took the king too soon")
       return sentence`${name}'s bomb took the king too soon`;
   }
   return line;
@@ -64,7 +69,11 @@ export function end(ctx) {
       const T = view?.totals;
       const best = T?.best;
       const words = bestWords(best, me, nameOf);
-      const ended = howWords(need.lines, [nameOf("A"), nameOf("B")]);
+      const ended = howWords(
+        need.lines,
+        [nameOf("A"), nameOf("B")],
+        ["A", "B"].filter((X) => ctx.side(X)?.face?.bot).map(nameOf)[0],
+      );
       const title =
         won !== "A" && won !== "B"
           ? phrase("Game over")

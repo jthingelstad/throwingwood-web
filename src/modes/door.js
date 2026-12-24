@@ -2,7 +2,7 @@
 // address names it (`?variant=<id>`). A game on this device opens for anybody, a shared
 // pitch for a signed-in player. A paused mode, or one this page does not carry, gets a
 // card that says so plainly, and nothing of the mode is loaded.
-import { phrase, wordTable } from "../game/translate.js";
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { hasMode, loadMode } from "./index.js";
 
 export const DOOR_WORDS = wordTable({
@@ -28,6 +28,14 @@ export function doorTo(variant, { signedIn, profile = true, engine = true }) {
   return profile ? "open" : "no-card";
 }
 
+// Who asks, and that it takes an account: { name, mode } or null when not known.
+function friendAsks(from) {
+  const free = phrase("You need a free account to play together.");
+  return from?.name && from?.mode
+    ? `${sentence`${from.name} invites you to ${from.mode}.`} ${free}`
+    : free;
+}
+
 // The mode's module, or null once the card that says why not is up.
 //   signedIn()              whether somebody is, or null (src/game/profile.js)
 //   engine                  whether this build's engine for modes plays this one
@@ -37,6 +45,8 @@ export function doorTo(variant, { signedIn, profile = true, engine = true }) {
 //                           finish: the pitch server says whether this player's may
 //   signIn()                the sign-in sheet; true once signed in, or null without one
 //   profile()               whether who is signed in has a profile
+//   invite()                who made the pitch this link is to, by name, or null: said on
+//                           the card that asks a friend to sign in
 //   makeProfile()           the profile's editor; true once there is one. A new player's
 //                           comes up by itself after they sign in
 export async function openDoor(
@@ -50,6 +60,7 @@ export async function openDoor(
     signIn,
     profile = () => true,
     makeProfile = null,
+    invite = null,
     cards,
     home,
     reload,
@@ -77,6 +88,8 @@ export async function openDoor(
       arrived = false;
       if (await makeProfile()) continue;
     }
+    const from =
+      why === "signed-out" && invite ? await invite().catch(() => null) : null;
     const again = await new Promise((resolve) => {
       const actions = [[DOOR_WORDS.home, home, "quiet"]];
       if (why === "signed-out" && signIn)
@@ -106,7 +119,13 @@ export async function openDoor(
               : why === "no-card"
                 ? DOOR_WORDS.noCard
                 : DOOR_WORDS.title,
-        text: { away, soon, "no-card": DOOR_WORDS.noCardText }[why] ?? null,
+        text:
+          {
+            away,
+            soon,
+            "no-card": DOOR_WORDS.noCardText,
+            "signed-out": invite ? friendAsks(from) : null,
+          }[why] ?? null,
         actions,
         test: `mode-${why}`,
       });

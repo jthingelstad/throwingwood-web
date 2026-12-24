@@ -508,6 +508,14 @@
   align-items: center;
   gap: 10px;
 }
+/* the last throw's result gives way to the question */
+#ui:has(.pw-pick .pw-ask) .center {
+  visibility: hidden;
+}
+/* sideways the next move's icon would stand on the result */
+#ui:has(> .center > .flag:not([hidden])) .pw.low .pw-next {
+  visibility: hidden;
+}
 .pw-ask .pw-icon {
   flex: none;
   width: 50px;

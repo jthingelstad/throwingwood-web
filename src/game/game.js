@@ -2759,10 +2759,19 @@ export class Game {
         const tg = r.togo
           ? togoWords(
               r,
-              // (a mode's sides by the names its own score has: the bot's, not "Computer")
-              this.modeHost
-                ? { A: this.sideLook("A").name, B: this.sideLook("B").name }
-                : this.need?.teams,
+              // (a mode's sides by the names its own score has, and the computer's side by
+              // its bot's, as the header names it)
+              Object.fromEntries(
+                ["A", "B"].map((X) => {
+                  const team = this.need?.teams?.[X];
+                  return [
+                    X,
+                    this.modeHost || team === "Computer"
+                      ? this.sideLook(X).name
+                      : team,
+                  ];
+                }),
+              ),
               this.modeHost?.mod.togo?.won,
             )
           : null;

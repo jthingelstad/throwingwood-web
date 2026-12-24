@@ -324,6 +324,12 @@
   top: calc(var(--safe-top) + 84px);
   transform: translateX(-50%);
 }
+/* under the hand's instruction while that shows (one or two lines of it) */
+@media (orientation: landscape) and (min-height: 521px) {
+  #ui:has(> .hand-cue:not([hidden])) .emote-place[data-place="far"] {
+    top: calc(var(--safe-top) + 178px);
+  }
+}
 /* near: your side (or the side at the bottom of a watcher's view), low at the left */
 .emote-place[data-place="near"] {
   left: calc(var(--safe-left) + 6px + var(--look-l));

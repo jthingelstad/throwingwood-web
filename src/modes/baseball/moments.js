@@ -38,6 +38,8 @@ export function moments(ctx, park) {
   // el over the pitch for ms, or until it is ended (a tap anywhere, if `tap`)
   function show(el, ms, { tap = true } = {}) {
     end?.();
+    // one word at a time: "Play ball!" gives way (hud.js)
+    ctx.root.querySelector(".bb-flash")?.remove();
     return new Promise((done) => {
       const cover = tap ? h("div.bb-tap", { "aria-hidden": "true" }) : null;
       let timer = 0;

@@ -71,6 +71,24 @@ test("a guest: a game on this device opens, a shared pitch asks to sign in", asy
   assert.deepEqual(p.loaded, [id]);
 });
 
+test("a friend's link says who asks and to which game, and that it takes an account", async () => {
+  const ask = async (invite) => {
+    const p = page({ signedIn: false, signIn: async () => false, invite });
+    openDoor(id, p.env);
+    await new Promise((r) => setTimeout(r));
+    return p.shown[0].text;
+  };
+  const free = "You need a free account to play together.";
+  assert.equal(
+    await ask(async () => ({ name: "Hazel Pine", mode: "Power Kubb" })),
+    `Hazel Pine invites you to Power Kubb. ${free}`,
+  );
+  // not known, or the api away: the card still comes up
+  assert.equal(await ask(async () => null), free);
+  assert.equal(await ask(async () => ({ name: null, mode: "x" })), free);
+  assert.equal(await ask(() => Promise.reject(new Error("away"))), free);
+});
+
 test("a paused mode: nothing new opens, a link to its pitch still does for a signed-in player", async () => {
   const p = page({ disabled: () => true });
   openDoor(id, p.env);
