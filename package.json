@@ -20,6 +20,7 @@
     "format:check": "prettier --check .",
     "preview": "node tools/preview.mjs",
     "candidate": "node tools/engine-preview.mjs ../engine-geometry/build/development --play",
+    "training": "KUBB_STAGE_4=true node tools/build.mjs && node tools/engine-preview.mjs ../training-engine/build/development --training",
     "dev": "node tools/dev.mjs",
     "images": "node tools/render-images.mjs",
     "art": "node tools/render-art.mjs",

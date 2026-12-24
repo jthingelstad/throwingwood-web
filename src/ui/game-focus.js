@@ -2,7 +2,7 @@
 // dialog that opened it (a lobby seat, for instance). Never tab through it.
 import { keysFor } from "../game/inputs.js";
 const layers =
-  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .lk-modes-all, .mode-layer-page";
+  ".scrim, .lk-scrim, .badge-moment, .emote-pop-scrim, [data-pick-more-card], .lk-settings, .lk-modes-all, .mode-layer-page, .training-call";
 // a game mode's own card over the pitch: a question, the end, its rules
 const modeCards = ".mode-layer:not(.mode-layer-page) [role=dialog]";
 const controls =

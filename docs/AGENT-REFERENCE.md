@@ -295,6 +295,7 @@ Where the detail is (read the section before changing the part):
 | `docs/MULTIPLAYER.md`                                      | online play and what the iPhone mirrors (read by a test)               |
 | `docs/OBSERVER.md`                                         | observers and the free camera                                          |
 | `docs/SCENES.md`                                           | the nine scenes                                                        |
+| `docs/TRAINING.md`                                         | training, and how to play it before its engine is tagged               |
 | `docs/RENDER.md`                                           | the renderer                                                           |
 | `docs/MODES.md`                                            | a game mode's module, its seam in the game, its development page       |
 | `docs/ENGINE.md`, `docs/ENGINES.md`                        | the engine in the page; which engines are carried                      |

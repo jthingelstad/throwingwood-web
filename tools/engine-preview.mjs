@@ -106,6 +106,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     Number(process.env.PORT ?? 0),
   );
   const play = process.argv.includes("--play");
+  // --training: training's page (docs/TRAINING.md) on an engine not yet tagged
+  const training = process.argv.includes("--training");
   if (play && !version.startsWith("3.2.")) {
     await close();
     throw Error("Expected a 3.2 candidate, got " + version);
@@ -114,8 +116,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   console.log("Local engine", version, hash, base + "/practice/");
   console.log("Play a match", base + "/");
   console.log("Press Control-C to stop the offline preview.");
-  if (play && process.platform === "darwin") {
-    execFile("/usr/bin/open", [base + "/"], (err) => {
+  if (training) console.log("Training", base + "/practice/?training=1");
+  if ((play || training) && process.platform === "darwin") {
+    const page = training ? "/practice/?training=1" : "/";
+    execFile("/usr/bin/open", [base + page], (err) => {
       if (err) console.warn("Open the match link in a browser on this Mac.");
     });
   }
