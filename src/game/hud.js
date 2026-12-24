@@ -25,9 +25,10 @@ import {
 
 // what the hand's instruction stands clear of (placeCue): the header's pill and whose
 // throw it is, a mode's own line, the turn's card, Practice's buttons and the last
-// throw's result while it shows, and the advantage line's
+// throw's result while it shows, the advantage line's, and Speed Kubb's boards
 const CUE_UNDER =
-  ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray, .adv, .flag, .chip, .rest";
+  ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray, .adv, .flag, .chip, .rest, " +
+  ".sp-lanes, .many-tiles, .many-plate, .many-tip, .many-hit";
 
 // The verdict chips under the flag, from the core's words (throwplan.lua
 // plan.verdictText): on target, power and release read "POWER ON" and
