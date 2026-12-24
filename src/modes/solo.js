@@ -255,7 +255,9 @@ export function soloMatch({
 //   account()  the signed-in account's id, null for a guest or one not known yet
 //   accountAsked   settles once the page has asked who is signed in. A game begun before
 //              that answer is given to the account it names
-//   send({ id, release })   a finished game on its way to the account, once: a promise of
+//   known()    whether the page has an answer: false when the api could not be asked, and a
+//              game then waits for one, over a reload too (the save's `unsure`)
+//   send({ id, owner, release })   a finished game on its way to the account, once: a promise of
 //              { ok, id, code } (solo-recording.js), or null when it goes nowhere
 //   guest({ id })   a finished game nobody was signed in for: the end screen's line that asks
 //              them to (paid.js guestLine), or null
@@ -270,6 +272,7 @@ export async function startModeSolo({
   allowNew = () => true,
   account = () => undefined,
   accountAsked = null,
+  known = () => true,
   engines = null,
   pick: named = null,
   send = () => null,
@@ -299,14 +302,20 @@ export async function startModeSolo({
     return true;
   };
   let ownerId; // null for an offline or guest start, undefined for older games
-  let begun = null; // the game begun before the page knew who is signed in
+  let unsure = null; // the game whose player the page does not know yet, signed in or not
   let answered = !accountAsked;
+  const isKnown = () => answered && known();
+  // the first answer says whose that game is; none (offline) leaves it open
+  const claim = () => {
+    if (!unsure || !isKnown() || unsure !== matchId(game.trail?.start))
+      return false;
+    ownerId = account();
+    unsure = null;
+    return true;
+  };
   accountAsked?.then(() => {
     answered = true;
-    if (!begun || begun !== matchId(game.trail?.start) || sent?.id === begun)
-      return;
-    ownerId = account();
-    keep();
+    if (sent?.id !== unsure && claim()) keep();
   });
   let release = null; // the lock on the game this tab plays (match-lock.js)
   // the mode's options, and what this page's games play with: what was picked on the card
@@ -323,6 +332,7 @@ export async function startModeSolo({
     const need = game.engine.need();
     keepModeGame(mod.id, game, majorMinor(game.engine.version), {
       owner: ownerId,
+      unsure: !!unsure,
       rev: game.engine === newest ? rev : revOf(game.engine, mod.id),
       level,
       brief: mod.brief?.(need.variant, need) ?? null,
@@ -402,7 +412,7 @@ export async function startModeSolo({
       }),
     );
     const id = matchId(game.trail?.start);
-    begun = answered ? null : id;
+    unsure = isKnown() ? null : id;
     if (!id) return unlock();
     if (await own(id)) keep(true);
     else {
@@ -472,12 +482,13 @@ export async function startModeSolo({
     }
     offeredSave = null;
     try {
-      begun = null;
+      unsure = save.unsure ? save.id : null;
       ownerId = save.owner;
       level = save.level ?? level;
       picked = save.options ?? {};
       if (owner !== game.engine) game.useEngine(owner);
       game.resumeMatch(save);
+      claim();
       // a rematch plays the game resumed
       if (offered.length)
         which ??=
@@ -516,9 +527,14 @@ export async function startModeSolo({
       });
     finishModeGame(mod.id, id);
     unlock();
+    claim();
+    // an account's goes to it, or waits for it while the page cannot tell who is here; one
+    // whose player is not known waits for the answer
+    const open = ownerId === undefined || unsure === id;
+    const theirs = ownerId && (account() === ownerId || !isKnown());
     const kept =
-      ownerId === undefined || (ownerId && account() === ownerId)
-        ? send({ id, release: () => held() })
+      open || theirs
+        ? send({ id, owner: ownerId ?? null, release: () => held() })
         : null;
     if (!kept) held();
     kept?.then((r) => sentModeGame(mod.id, id, r?.id));

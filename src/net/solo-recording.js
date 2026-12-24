@@ -6,6 +6,7 @@ import {
   bindPending,
   clearSave,
   dropPending,
+  holdPending,
   pendingRecords,
   RECORD_TRIES,
 } from "../game/solo-save.js";
@@ -16,6 +17,22 @@ import { momentSelf } from "./badges.js";
 import { keepGuestGame } from "./guest-games.js";
 import { resendGame, sendGame } from "./record.js";
 
+// Matches whose own send is still under way on this page: no later pass sends them too.
+const sending = new Set();
+
+// Nobody is signed in: a held match is a guest's. It joins their other games of today; a
+// Kubb match is recorded without an owner as well, a mode's game goes only with a sign-in
+// (keepGuestMode). Whether it is to be sent.
+function guestsAfterAll(id, message, guest) {
+  if (guest) keepGuestGame({ ...guest, message });
+  if (guest?.variant) {
+    dropPending(id);
+    return false;
+  }
+  bindPending(id, null);
+  return true;
+}
+
 export function finishSolo({
   id,
   record,
@@ -23,6 +40,9 @@ export function finishSolo({
   // whether the match goes to the signed-in account: Kubb's does with badges on; a game
   // mode's does with none (src/modes/solo.js)
   mine = !!badges,
+  // the account a game was begun on, when the page knows no other (a mode's game gone on
+  // with offline): it is kept for that account alone
+  owner: begunBy = null,
   // whether what is left of a long match, cut to fit (record.js gameMessage), is worth
   // sending
   usable = () => true,
@@ -30,8 +50,9 @@ export function finishSolo({
   guest,
   release,
 }) {
-  let owner = mine ? profileId() : null;
-  const uncertain = mine && profileSignedIn() === null;
+  let owner = mine ? (profileId() ?? begunBy) : null;
+  // asked and not answered says nothing of the cookie: neither the account's nor a guest's
+  const uncertain = mine && !owner && profileSignedIn() === null;
   const before = badges ? momentSelf(badges.api, profileSignedIn()) : null;
   let guestGame = null,
     message = null,
@@ -48,6 +69,7 @@ export function finishSolo({
       kept: Promise.resolve({ ok: false, id: null, code: null }),
     };
   }
+  sending.add(id);
   const kept = record({
     forAccount: owner,
     onMessage(msg) {
@@ -57,34 +79,34 @@ export function finishSolo({
         code = "too-big";
         return;
       }
-      if (profileSignedIn() !== true) {
-        guestGame = guest(msg);
-        if (!uncertain) keepGuestGame(guestGame);
+      if (!owner && profileSignedIn() !== true) guestGame = guest(msg);
+      if (uncertain) {
+        const { message: _, ...line } = guestGame ?? {};
+        holdPending(id, msg, guestGame && line);
+      } else {
+        if (guestGame) keepGuestGame(guestGame);
+        addPending(id, msg);
       }
-      addPending(id, msg);
       clearSave(id);
     },
     async send(opts) {
       if (code) throw Object.assign(new Error("too long to send"), { code });
       if (uncertain) {
-        // An interrupted profile read says nothing about the cookie.
         await profileAsked;
         if (profileSignedIn() === null)
           await loadProfile(accountApi({ base: opts.url }));
         owner = profileId();
         if (owner) bindPending(id, owner);
-        else if (profileSignedIn() === false && guestGame)
-          keepGuestGame(guestGame);
+        else if (profileSignedIn() === null) code = "unsure";
+        else if (!guestsAfterAll(id, message, guestGame)) code = "guest";
+        if (code) throw Object.assign(new Error("not sent yet"), { code });
       }
-      if (owner || uncertain) await before;
+      if (owner) await before;
       try {
         return await sendGame({
           ...opts,
           forAccount: owner ?? undefined,
-          credentials:
-            owner || (uncertain && profileSignedIn() === null)
-              ? "same-origin"
-              : "omit",
+          credentials: owner ? "same-origin" : "omit",
           onReward: (r) => {
             receipt = r;
           },
@@ -99,6 +121,7 @@ export function finishSolo({
     },
   }).then((ok) => {
     settlePending(id, ok);
+    sending.delete(id);
     release(id);
     return ok && owner && owner === profileId();
   });
@@ -173,17 +196,36 @@ function settlePending(id, ok) {
   }
 }
 
+// The records of `owner` go, and with an owner those held until somebody was known
+// (holdPending), which are theirs now. Without one, only records known to be nobody's.
 // onId(id, apiId): the api has pending match `id` as `apiId` (a game mode's)
 export async function resendPending(url, owner = null, { onId } = {}) {
   for (const p of pendingRecords()) {
-    if ((p.message?.forAccount ?? null) !== owner) continue;
+    if (sending.has(p.id)) continue;
+    if (p.unsure ? !owner : (p.message?.forAccount ?? null) !== owner) continue;
     if (await matchHeld(p.id)) continue;
     if (owner && profileId() !== owner) return;
-    addPending(p.id, p.message); // the try counts before it is made
+    const message = p.unsure ? { ...p.message, forAccount: owner } : p.message;
+    // the try counts before it is made
+    if (p.unsure) bindPending(p.id, owner);
+    else addPending(p.id, message);
     resendGame({
       url,
-      message: p.message,
-      ...(onId ? { onId: (apiId) => onId(p.id, apiId, p.message) } : {}),
+      message,
+      ...(onId ? { onId: (apiId) => onId(p.id, apiId, message) } : {}),
     }).then((ok) => settlePending(p.id, ok));
+  }
+}
+
+// The api has said that nobody is signed in: the matches held until then are a guest's.
+export async function settleGuests(url) {
+  for (const p of pendingRecords()) {
+    if (!p.unsure || sending.has(p.id)) continue;
+    if (await matchHeld(p.id)) continue;
+    if (profileSignedIn() !== false) return;
+    if (!guestsAfterAll(p.id, p.message, p.guest)) continue;
+    resendGame({ url, message: p.message }).then((ok) =>
+      settlePending(p.id, ok),
+    );
   }
 }
