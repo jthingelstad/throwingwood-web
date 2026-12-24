@@ -107,3 +107,48 @@ Danish sources, read 2026-12-23:
 1. World Championship rules, Danish: https://kubbvm.com/rules/danish.pdf
 2. Isabellas, the official rules: https://www.isabellas.dk/diy-kreative-ideer/diy-projekter/kubb-vikingespil-kongespil-de-officielle-regler
 3. Ludo.dk rule sheet: https://ludo.dk/assets/pdf/kubb-spilleregler-fra-LudoDK.pdf
+
+## French
+
+**Address:** tu for one player, vous for a group. A no-break space (U+00A0) before : ; ! ? and inside « ». Never the narrow one: the fonts lack it.
+
+| English                      | French                                 | Sources |
+| ---------------------------- | -------------------------------------- | ------- |
+| kubb (the game)              | kubb, lower case                       | 1, 2    |
+| kubb, kubbs (the pieces)     | kubb, kubbs                            | 1, 2, 3 |
+| king                         | roi                                    | 1, 2, 3 |
+| baton                        | bâton                                  | 1, 2, 3 |
+| stake (corner)               | piquet                                 | 3, 4    |
+| pitch                        | terrain                                | 1, 2, 3 |
+| half of the pitch            | moitié de terrain (moitié where short) | 2, 3    |
+| baseline                     | ligne de fond                          | 2, 4    |
+| base kubb                    | kubb de base                           | 1, 2, 3 |
+| field kubb                   | kubb de champ                          | 2, 3    |
+| penalty (punishment) kubb    | kubb de pénalité                       | 3, 4    |
+| throw kubbs in, inkast       | relancer les kubbs                     | 3       |
+| raise a kubb                 | redresser                              | 1, 3    |
+| knock down, topple           | renverser                              | 1, 2, 3 |
+| throw (verb, noun)           | lancer, lancer                         | 1, 2, 3 |
+| advantage line               | ligne avancée                          | 3, ours |
+| throw to go, throw for first | lancer d’ouverture                     | ours    |
+| helicopter                   | hélicoptère                            | 2, 3    |
+| a turn, counted or yours     | tour                                   | 2, 3    |
+| match, game                  | partie                                 | 2, 3    |
+| inning, half (Baseball)      | manche, demi-manche                    | ours    |
+| strike, run (Baseball)       | prise, point                           | ours    |
+| scene                        | décor                                  | ours    |
+| seat                         | place                                  | ours    |
+| house pitch                  | terrain de la maison                   | ours    |
+| chip                         | jeton, jetons                          | ours    |
+| power (Power Kubb)           | puissance                              | ours    |
+| bot                          | bot, bots                              | ours    |
+
+- The World Championship sheet says kubb de terrain. The Belgian federation, French Wikipedia and a French maker say kubb de champ, which cannot be mistaken for the pitch.
+- The federation calls the throw to go a tirage au sort, a draw. It is a throw of skill, so the game says lancer d’ouverture.
+
+French sources, read 2026-12-23:
+
+1. World Championship rules, French: https://kubbvm.com/rules/french.pdf
+2. Kubb Federatie (Belgium), French leaflet: https://kubbfederatie.be/wp-content/uploads/2025/12/flyer_initiatie_frans_compressed.pdf
+3. Puzzle Bois, rules and history: https://www.puzzle-bois.fr/histoire/7548--regles-kubb-comment-jouer-variantes-histoire
+4. Petromax, rules and tactics, French: https://petromax.com/fr/blogs/guide/echecs-vikings-kubb-regles-du-jeu-histoire-et-conseils
