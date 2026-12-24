@@ -250,6 +250,10 @@ ${analytics(tinylytics)}
 // game is up; with no script the noscript block hides it.
 export const LOADING = `<div class="loading" data-test="loading" role="status"><h1 class="display loading-title">Kubb<span>Throwing Wood</span></h1><p class="loading-text">Setting out the pitch...</p></div>`;
 
+// Says so on that card when the client does not arrive, and asks once more for the
+// stylesheet. Before both of them in the page, and never deferred, so it hears them fail.
+export const LOADING_SCRIPT = "/js/loading.js";
+
 // The game page: /p/<code> (a pitch; CloudFront serves /pitch/index.html for
 // every code) and /practice/. The client fills #pitch and #ui.
 export function gamePage({
@@ -276,6 +280,7 @@ export function gamePage({
   return `<!doctype html>
 <html lang="en" class="game-html">
 <head>
+<script src="${LOADING_SCRIPT}"></script>
 ${head({ title, description, path, noindex, origin, pwa, ...SHARE, stylesheet: STYLESHEETS.game })}
 <script type="application/json" id="kubb-config">${json}</script>
 ${preloads(script)}<script type="module" src="${script}"></script>

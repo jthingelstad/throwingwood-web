@@ -10,7 +10,15 @@ import { message } from "../../src/game/messages.js";
 import { saveOf } from "../../src/game/solo-save.js";
 import { handBox } from "../../src/render/throw-hand.js";
 import { makePitchCode } from "../../src/net/pitch-client.js";
-import { serve, VIEWPORTS, played, sit } from "./browser.mjs";
+import {
+  serve,
+  VIEWPORTS,
+  played,
+  sit,
+  state,
+  sweep,
+  swing,
+} from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -954,5 +962,183 @@ browserTest(
       control: ["B"],
       phase: "aim",
     });
+  },
+);
+
+// A connection that drops one of the new version's files.
+const drop = async (page, file) => {
+  const heal = () => page.unroute(file);
+  await page.route(file, (r) => r.abort());
+  return heal;
+};
+
+browserTest(
+  "a kept match stays kept when its engine does not load, and goes on after a reload",
+  async (t) => {
+    const p = await player(t, {
+      ...VIEWPORTS.portrait,
+      serviceWorkers: "block",
+    });
+    await p.goto(site.base + "/practice/?nohowto=1");
+    await p.waitForFunction(() => window.__kubb?.game.mode === "practice");
+    const start = await p.evaluate(
+      async (setup) => {
+        const old = await window.__kubb.engines.loadEngine("3.3");
+        old.newMatch(setup);
+        return old.snapshot();
+      },
+      { seed: 7, first: "A", cpu: "B", start: sample.setup.start },
+    );
+    const save = saveOf(
+      {
+        mode: "match",
+        trail: { kind: "match", start, actions: [], hashes: [], now: start },
+      },
+      "3.3",
+    );
+    await p.evaluate(
+      (s) => localStorage.setItem("kubb:soloMatch", JSON.stringify(s)),
+      save,
+    );
+    const heal = await drop(p, /lua-sources-3\.3-/);
+    await p.goto(site.base + kubb);
+    await p.click("[data-test=resume-go]");
+    const card = p.locator("[data-test=error]");
+    await card.waitFor();
+    assert.equal(
+      await card.locator("h2").textContent(),
+      "The pitch did not load",
+    );
+    const kept = () =>
+      p.evaluate(() => JSON.parse(localStorage.getItem("kubb:soloMatch"))?.id);
+    assert.equal(await kept(), save.id);
+    await heal();
+    await card.locator("button").first().click();
+    await p.click("[data-test=resume-go]");
+    await p.waitForFunction(() => window.__kubb?.game.trail?.kind === "match");
+    assert.equal(await kept(), save.id);
+    assert.match(
+      await p.evaluate(() => window.__kubb.game.engine.version),
+      /^3\.3\./,
+    );
+  },
+);
+
+browserTest(
+  "a shared match whose engine does not load says so, and is played after a reload",
+  async (t) => {
+    const { host, guest } = await seated(t, old, site);
+    await host.click("[data-test=lobby-start]");
+    await guest.waitForFunction(() => window.__kubb.pitch.mode === "match");
+    const ctx = guest.context();
+    await ctx.route(/lua-sources-3\.3-/, (r) => r.abort());
+    await guest.reload();
+    await guest.waitForFunction(
+      () => window.__kubb?.pitch?.refused?.why === "load",
+      null,
+      { timeout: 20000 },
+    );
+    await guest.getByText("Could not load the match").waitFor();
+    assert.deepEqual(
+      await guest.evaluate(() => {
+        const { game } = window.__kubb;
+        return [game.mayAct(), game.localSide ?? null];
+      }),
+      [false, null],
+    );
+    await ctx.unroute(/lua-sources-3\.3-/);
+    await guest.getByRole("button", { name: /^RELOAD/ }).click();
+    await guest.waitForFunction(
+      () =>
+        window.__kubb?.pitch?.mode === "match" &&
+        window.__kubb.game.localSide === "B" &&
+        window.__kubb.game.engine.version.startsWith("3.3."),
+    );
+  },
+);
+
+browserTest(
+  "a match on the older engine is waited for quietly when a page comes back to it",
+  async (t) => {
+    const { host, guest } = await seated(t, old, site);
+    await host.click("[data-test=lobby-start]");
+    await guest.waitForFunction(() => window.__kubb.pitch.mode === "match");
+    // something to make again, which takes the engine more than one slice
+    await host.waitForFunction(
+      () => window.__kubb.game.phase === "aim" && window.__kubb.game.mayAct(),
+    );
+    const { plan } = await state(host);
+    await swing(
+      host,
+      sweep({
+        back: (plan.powerLo + plan.powerHi) / 2,
+        stop: plan.release,
+        backDps: 900,
+        flickDps: 3600,
+      }),
+    );
+    await guest.waitForFunction(() => window.__kubb.pitch.local.seq >= 1);
+    const said = [];
+    guest.on("console", (m) => said.push(m.text()));
+    // the pitch's log, which the match is made again from, a while after its state
+    let held = 0;
+    await guest.context().routeWebSocket(/\/ws/, (ws) => {
+      const server = ws.connectToServer();
+      server.onMessage((m) => {
+        if (JSON.parse(m).t !== "log") return ws.send(m);
+        held++;
+        setTimeout(() => ws.send(m), 1500);
+      });
+    });
+    await guest.reload();
+    await guest.waitForFunction(
+      () => window.__kubb?.pitch?.state().rebuildWait === true,
+    );
+    assert.equal(
+      await guest.evaluate(() => window.__kubb.game.mayAct()),
+      false,
+    );
+    await guest.waitForFunction(
+      () =>
+        window.__kubb.pitch.state().rebuildWait === false &&
+        window.__kubb.game.mode === "match" &&
+        window.__kubb.game.need?.kind === "throw",
+    );
+    assert.ok(held > 0);
+    assert.deepEqual(
+      said.filter((s) => s.includes("no session")),
+      [],
+    );
+    assert.equal(await guest.locator("[data-test=error]").count(), 0);
+    assert.match(
+      await guest.evaluate(() => window.__kubb.game.engine.version),
+      /^3\.3\./,
+    );
+  },
+);
+
+browserTest(
+  "a page whose script or stylesheet does not come offers a reload or asks again",
+  async (t) => {
+    const p = await player(t, {
+      ...VIEWPORTS.portrait,
+      serviceWorkers: "block",
+    });
+    const heal = await drop(p, /assets\/main-/);
+    await p.goto(site.base + "/practice/?nohowto=1");
+    const card = p.locator("[data-test=loading]");
+    await card.locator("button").waitFor();
+    assert.match(await card.innerText(), /The pitch did not load/);
+    await heal();
+    let asked = 0;
+    await p.route(/assets\/game-.*\.css/, (r) =>
+      ++asked === 1 ? r.abort() : r.continue(),
+    );
+    await card.locator("button").click();
+    await p.waitForFunction(() => window.__kubb?.game.mode === "practice");
+    await p.waitForFunction(
+      () => getComputedStyle(document.body).margin === "0px",
+    );
+    assert.equal(asked, 2);
   },
 );

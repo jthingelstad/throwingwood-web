@@ -335,9 +335,8 @@ const loading =
     ),
   );
 
-function fail(err) {
+function fail(err, begun = document.body.dataset.ready === "1") {
   console.error(err);
-  const begun = document.body.dataset.ready === "1";
   loading.remove();
   const box = h(
     "div.card.error",
@@ -2644,11 +2643,21 @@ function startSolo(
       letGo(offered.id);
       return config.stage4 ? occupied() : begin();
     }
+    // a match kept on an older engine the page carries goes on on that engine
+    // (docs/ENGINES.md): it is loaded first. One that does not come says nothing about
+    // the match, which stays kept: a reload offers it again.
+    let older = null;
+    if (save.engine !== engines.newest)
+      try {
+        older = await engines.loadEngine(save.engine);
+      } catch (err) {
+        letGo(save.id);
+        releaseSlot?.();
+        releaseSlot = null;
+        return fail(err, false);
+      }
     try {
-      // a match kept on an older engine the page carries goes on on that engine
-      // (docs/ENGINES.md): it is loaded first
-      if (save.engine !== engines.newest)
-        game.useEngine(await engines.loadEngine(save.engine));
+      if (older) game.useEngine(older);
       // the slot holds this save already; a match that is over records itself as it
       // is entered and leaves the slot (onNeed), so nothing is written here
       game.resumeMatch(save);

@@ -11,6 +11,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { SITE_NAME } from "./site.mjs";
+import { LOADING_SCRIPT } from "./layout.mjs";
 import { CHIP_COUNTERS } from "../ui/chip-art.js";
 
 export const MANIFEST_PATH = "/manifest.webmanifest";
@@ -91,6 +92,7 @@ export function precacheFiles({ config, assets, dist = "dist" }) {
     "/apple-touch-icon.png",
     MANIFEST_PATH,
     REGISTER_SCRIPT,
+    LOADING_SCRIPT,
     "/js/start.js",
     "/js/opening.js",
     "/art/opening.png",
