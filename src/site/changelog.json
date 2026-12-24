@@ -22,6 +22,15 @@
   },
   {
     "part": "web",
+    "version": "3.2.74",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "In Settings, Sign-in methods lets you add a recovery email: another way back to your player."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.73",
     "date": "2026-12-23",
     "engine": "3.3.4",
