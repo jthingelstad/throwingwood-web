@@ -168,3 +168,45 @@ test("/scenes/: a clip for each of the nine scenes, file and poster present", ()
       );
   assert.equal(contentType("landing/video/day.mp4"), "video/mp4");
 });
+
+test("/modes/: Power Kubb's and Speed Kubb's numbers are the engine's", () => {
+  const lua = (file) =>
+    fs.readFileSync(
+      new URL(`../../vendor/engine-staged/modes/${file}`, import.meta.url),
+      "utf8",
+    );
+  const page = fs.readFileSync(
+    new URL("../../content/modes.md", import.meta.url),
+    "utf8",
+  );
+  const power = lua("power/numbers.lua");
+  const moves = [
+    ...power.matchAll(/id = "\w+", name = "([^"]+)"[\s\S]*?cost = (\d+)/g),
+  ];
+  assert.equal(moves.length, 8);
+  for (const [, name, cost] of moves)
+    assert.ok(page.includes(`**${name}, ${cost}.**`), `${name} costs ${cost}`);
+  const pay = (key) => power.match(new RegExp(`\\b${key} = (\\d+),`))[1];
+  for (const [words, key] of [
+    ["Throw a baton: **", "baton"],
+    ["Knock down a field kubb: **", "field"],
+    ["Knock down a baseline kubb: **", "base"],
+    ["Knock down more than one kubb with a baton: **", "extra"],
+    ["Lose a baseline kubb: **", "lost"],
+  ])
+    assert.ok(page.includes(`${words}${pay(key)}**`), key);
+  assert.ok(page.includes(`hold up to ${pay("cap")}`));
+  // the words on the page beside these say the same
+  assert.match(lua("baseball/rules.lua"), /INNINGS = 6 [\s\S]*STRIKES = 3\b/);
+  assert.match(lua("speed/mode.lua"), /limit = 300000/);
+  const many = lua("speed/many.lua");
+  for (const rule of [
+    /limit = 600000/,
+    /fieldMax = 5/,
+    /cracksOut = 3/,
+    /pressureFrom = 45000/,
+    /pressureStep = 30000/,
+    /healOnClear = 1/,
+  ])
+    assert.match(many, rule);
+});
