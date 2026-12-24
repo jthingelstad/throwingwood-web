@@ -1,6 +1,6 @@
 {
   "race.Left": {
-    "de": "Verlassen",
+    "de": "Ausgestiegen",
     "sv": "Lämnade",
     "es": "Abandonó"
   },
@@ -322,7 +322,7 @@
   "last": {
     "de": "zuletzt",
     "sv": "sist",
-    "es": "en segundo lugar"
+    "es": "al final"
   },
   "left": {
     "sv": "vänster",
@@ -382,12 +382,12 @@
   "no": {
     "de": "keine",
     "sv": "inga",
-    "es": "sin"
+    "es": "0"
   },
   "one": {
     "de": "ein",
     "sv": "en",
-    "es": "uno"
+    "es": "1"
   },
   "owner": {
     "de": "Besitzer",
