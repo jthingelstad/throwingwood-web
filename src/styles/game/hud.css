@@ -1499,6 +1499,11 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   color: var(--ink);
   cursor: pointer;
 }
+#ui .hand-lesson button:focus-visible {
+  /* on the grass, and past the button's own black line */
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
 @media (orientation: portrait) {
   .hand-lesson {
     flex-direction: column;
