@@ -18,6 +18,7 @@ import {
   listShell,
   mostUsedSection,
 } from "../../src/ui/emotes.js";
+import { ACTIVE_TEXT } from "../../src/ui/active-words.js";
 import { NEW_IN_SHOP, openLockerTab } from "../../src/ui/look/locker.jsx";
 import { setFrames } from "../../src/ui/motion.js";
 
@@ -769,6 +770,63 @@ test("the card: not enough chips says how many more, with no BUY; a failed BUY s
     byTest(root, "emote-buy-said").textContent,
     EMOTES_TEXT.shopShut,
   );
+});
+
+test("BUY with another device in use: USE HERE under the line, then BUY again", async () => {
+  const root = document.createElement("div");
+  const mine = {
+    owned: [...FREE],
+    fav: [],
+    prices: PRICES,
+    balance: 1200,
+    used: {},
+  };
+  const calls = [];
+  let elsewhere = true;
+  let up = false;
+  const api = {
+    mine: async () => mine,
+    buy: async (id) => {
+      calls.push("buy");
+      if (elsewhere) throw { code: "active-elsewhere" };
+      return { ...mine, bought: true, owned: [...FREE, id], balance: 700 };
+    },
+  };
+  const useHere = async () => {
+    calls.push("here");
+    if (!up) throw new Error("no answer");
+    elsewhere = false;
+  };
+  const { catalog, sounds } = playable();
+  openShop(root, { api, useHere, catalog, sounds });
+  await settle();
+  await settle();
+  await tab(root, "market");
+  await openCard(
+    root,
+    [...root.querySelectorAll(".emote-tier")]
+      .find((s) => s.dataset.tier === "club")
+      .querySelector(".lk-shop-tile"),
+  );
+  const said = () => byTest(root, "emote-buy-said").textContent;
+  const here = async () => {
+    byTest(root, "emote-buy-here").dispatch("click");
+    await settle();
+  };
+  assert.equal(byTest(root, "emote-buy-here"), null, "not before it is needed");
+  await buyIn(root);
+  assert.equal(said(), ACTIVE_TEXT.shop);
+  assert.equal(byTest(root, "emote-buy-here").textContent, ACTIVE_TEXT.useHere);
+  await here();
+  assert.equal(said(), ACTIVE_TEXT.failed);
+  assert.ok(byTest(root, "emote-buy-here"), "it can be pressed again");
+  up = true;
+  await here();
+  assert.equal(said(), "");
+  assert.equal(byTest(root, "emote-buy-here"), null);
+  assert.deepEqual(calls, ["buy", "here", "here"], "USE HERE never buys");
+  await buyIn(root);
+  assert.equal(byTest(root, "emote-buy-owned").textContent, "Yours!");
 });
 
 test("the card plays the emote with its sound, again on REPLAY; the tap unlocks the sound", async () => {

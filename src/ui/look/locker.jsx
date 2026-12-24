@@ -456,6 +456,7 @@ export function openLockerTab(
   host,
   {
     api,
+    useHere = null,
     catalog,
     chips = null,
     mostUsed = null,
@@ -470,7 +471,7 @@ export function openLockerTab(
     onClose = null,
   },
 ) {
-  const model = lockerModel({ api, catalog, onChanged });
+  const model = lockerModel({ api, useHere, catalog, onChanged });
   let closed = false;
   let props = { chips, mostUsed };
   const draw = () => (

@@ -213,6 +213,20 @@ test("several: While you were away, a row each, the balance; Escape is LATER", (
   assert.equal(keys.size, 0);
 });
 
+test("several: an emote that came with chips says both", () => {
+  const root = host();
+  const g = openGiftCard(root, {
+    gifts: [CHRISTMAS, { ...EMOTE, chips: 100 }],
+    balance: 1155,
+    cat: CAT,
+  });
+  const [chips, both] = root.querySelectorAll(".lk-gift-row");
+  assert.equal(chips.querySelector(".lk-gift-plus-sm"), null);
+  assert.equal(text(both.querySelector(".lk-gift-row-what")), CLUB.name);
+  assert.equal(text(both.querySelector(".lk-gift-plus-sm")), "+100 chips");
+  g.close();
+});
+
 test("a tap on the dim is LATER; without a Locker the go button is GOT IT", () => {
   const root = host();
   const chosen = [];

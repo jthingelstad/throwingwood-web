@@ -747,7 +747,8 @@ export const priceOf = (e, prices) =>
 // them): the catalog and the api's answer once both are in, and the two things a
 // player does with them. star(id) puts an emote in the favorites or takes it out (at
 // most eight, at least one, in the order chosen), saved at once; buy(e) buys it (the
-// Shop's card asks nothing more: its BUY is the one tap). onChanged(mine, { bought, id })
+// Shop's card asks nothing more: its BUY is the one tap); takeOver() is USE HERE
+// (useHere, when given). onChanged(mine, { bought, id })
 // hears each save and purchase.
 //
 //   model.cat, model.mine   null until both are in
@@ -758,6 +759,7 @@ export const priceOf = (e, prices) =>
 //   listen(fn) -> stop
 export function lockerModel({
   api,
+  useHere = null,
   catalog = emoteCatalog(),
   onChanged = null,
 }) {
@@ -847,7 +849,20 @@ export function lockerModel({
                 err?.code === "active-elsewhere"
                 ? ACTIVE_TEXT.shop
                 : T.failed,
+        elsewhere: err?.code === "active-elsewhere",
       };
+    }
+  }
+
+  // USE HERE after a BUY refused because another device is in use: this one is the one
+  // in use from now, as on a pitch (src/net/pitch-doors.js showElsewhere). It never buys:
+  // the player presses BUY again. Resolves to the words for the card, "" when it worked
+  async function takeOver() {
+    try {
+      await useHere();
+      return "";
+    } catch {
+      return ACTIVE_TEXT.failed;
     }
   }
 
@@ -913,6 +928,7 @@ export function lockerModel({
     },
     star,
     buy,
+    takeOver: useHere ? takeOver : null,
     owns,
     // bought on this page (the Collection's NEW)
     isFresh: (id) => fresh.has(id),

@@ -9,7 +9,7 @@
 //   an emote   the emote in a baton frame, played once without its sound (its still with
 //              reduced motion), the gift's title ("A new emote" without one), its name
 //              and tier, the message, LATER and SEE IT IN THE LOCKER
-//   several    "While you were away", a row each (art, amount or name, the message),
+//   several    "While you were away", a row each (art, amount or name, or both, the message),
 //              the balance, LATER and OPEN THE SHOP
 //
 // The go button is the card's one marigold; LATER is quiet. Either button, and Escape
@@ -179,6 +179,9 @@ function Body({ view, balance }) {
                 <span class="lk-gift-row-what">
                   {i.emote ? phrase(i.emote.name) : T.chips(i.chips)}
                 </span>
+                {i.emote && i.chips ? (
+                  <span class="lk-gift-plus-sm">{T.chips(i.chips)}</span>
+                ) : null}
                 <span class="lk-gift-row-note">
                   {[i.title, i.message].filter(Boolean).join(". ")}
                 </span>
