@@ -2073,6 +2073,7 @@ for (const kind of STORES)
         ...LIMITS,
         gamesPerDay: 2,
         gameBytesPerDay: size * 10,
+        gameShares: null, // (tests/api/fair-shares.test.mjs)
         reportsPerDay: 10,
         reportBytesPerDay: REPORT_SIZE * 2 + 1,
       },

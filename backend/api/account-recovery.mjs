@@ -19,6 +19,7 @@ export function accountRecovery({
   answer,
   json,
   within,
+  startWithin,
   netKey,
   limits,
   hash,
@@ -36,8 +37,7 @@ export function accountRecovery({
     const pk = "acct#" + id;
     if (await store.get(pk, "recovery")) throw conflict();
     const eh = hash("email", email);
-    await within("start-net", netKey(req), limits.linksPerNetworkHour);
-    await within("start-email", eh, limits.linksPerAddressHour);
+    await startWithin(req, eh);
     await within("mail", "day", limits.mailsPerDay, 24 * 3600);
     const code = code6();
     const th = random(32).toString("base64url");

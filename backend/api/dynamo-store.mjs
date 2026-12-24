@@ -58,6 +58,7 @@
 //   share#<sha256> share  { code, exp } the code a shared match is kept under
 //   shares#<day>  count   { n, exp }    shares checked that UTC day
 //   games#<day>   count   { n, b, exp } one-device matches stored that UTC day, and
+//                 share#<who>  the same for one account, one network or all guests
 //   reports#<day> count   { n, b, exp } reports: n of them, b bytes (as stored)
 //
 // Pushes and calls for one pitch run in parallel, so every write that depends on what was
@@ -710,6 +711,10 @@ export function dynamoStore({ client, table, now = Date.now }) {
     // kind "game" or "report": games#<day>, reports#<day>
     countRecord: (kind, day, caps, exp) =>
       countDayBytes(`${kind}s#${day}`, caps, exp),
+    // one share of the day's games (`who`: an account's, a network's, the guests'):
+    // games#<day> | share#<who> (the role's games# keys already)
+    countGameShare: (day, who, caps, exp) =>
+      countDayBytes(`games#${day}`, caps, exp, `share#${who}`),
     // the web game's error reports: reports#<day> | errors (the role's reports# keys)
     countErrors: (day, caps, exp) =>
       countDayBytes(`reports#${day}`, caps, exp, "errors"),

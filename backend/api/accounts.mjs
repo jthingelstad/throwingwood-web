@@ -96,7 +96,9 @@ export const ACCOUNT_LIMITS = Object.freeze({
   sessionTouch: 3600, // its last use is written at most this often
   linksPerAddressHour: 5, // sign-in mails to one address an hour
   linksPerNetworkHour: 20, // sign-in mails asked for from one network an hour
+  linksPerNetworkDay: 200, // and from one wider network (wideNetworkOf) a UTC day
   mailsPerDay: 2000, // sign-in mails a UTC day, every address together
+  newMailsPerDay: 1500, // of them, to addresses with no player: the rest is the players'
   verifiesPerNetworkHour: 60, // links and codes tried from one network an hour
   appleStartsPerNetworkHour: 600, // Apple challenges, and as many cancels, from one network an hour
   placesPerNetworkHour: 120, // city searches from one network an hour
@@ -278,6 +280,13 @@ export function networkOf(ip) {
     .join(":");
 }
 
+// The wider network for what is counted over a day: an IPv6 address's /48, as one line
+// may be given many /64s; an IPv4 address's /24 as above.
+export function wideNetworkOf(ip) {
+  const n = networkOf(ip);
+  return n?.includes(":") ? n.split(":").slice(0, 3).join(":") : n;
+}
+
 // Coordinates to 0.1 degree (about 10 km): enough for "near me", not enough to find
 // anyone.
 export const round1 = (x) => Math.round(x * 10) / 10;
@@ -392,7 +401,19 @@ export function createAccounts({
   // thing itself); over the cap: 429 slow-down. A counter that cannot be written lets
   // the request in: the other limits still hold.
   async function within(what, key, cap, span = 3600) {
-    if (key == null) return;
+    if (!(await counted(what, key, cap, span))) slowDown();
+  }
+  const slowDown = () =>
+    fail("slow-down", "That is a lot of tries. Wait a while and try again.");
+  // Whether a counter is at its cap already, without counting.
+  async function spent(what, key, cap, span) {
+    const window = Math.floor(seconds() / span);
+    const row = await store.get(`limit#${what}#${key}`, String(window));
+    return (row?.n ?? 0) >= cap;
+  }
+  // The same, answered: whether it is within the cap.
+  async function counted(what, key, cap, span = 3600) {
+    if (key == null) return true;
     const t = seconds();
     const window = Math.floor(t / span);
     let ok = true;
@@ -406,13 +427,24 @@ export function createAccounts({
     } catch (error) {
       failed(`${what} limit`, error);
     }
-    if (!ok)
-      fail("slow-down", "That is a lot of tries. Wait a while and try again.");
+    return ok;
   }
   const netKey = (req) => {
     const n = networkOf(req.ip);
     return n ? hash("net", n) : null;
   };
+  // A sign-in or recovery mail asked for: its network's hour and day, its address's hour.
+  async function startWithin(req, eh) {
+    await within("start-net", netKey(req), limits.linksPerNetworkHour);
+    const wide = wideNetworkOf(req.ip);
+    await within(
+      "start-net-day",
+      wide ? hash("net", wide) : null,
+      limits.linksPerNetworkDay,
+      24 * 3600,
+    );
+    await within("start-email", eh, limits.linksPerAddressHour);
+  }
 
   // ---------- sessions ----------
 
@@ -1051,10 +1083,19 @@ export function createAccounts({
       fail("turnstile", "The check did not pass. Try again.");
     }
     const eh = hash("email", email);
+    let quiet = false;
     try {
-      await within("start-net", netKey(req), limits.linksPerNetworkHour);
-      await within("start-email", eh, limits.linksPerAddressHour);
-      await within("mail", "day", limits.mailsPerDay, 24 * 3600);
+      await startWithin(req, eh);
+      // Part of the day's mail is kept for addresses that have a player. Past the rest
+      // an address with none is answered as always and gets no mail: another answer would
+      // say who has a player.
+      const player = await store.get("email#" + eh, "acct");
+      quiet =
+        !player &&
+        !(await counted("mail-new", "day", limits.newMailsPerDay, 24 * 3600));
+      if (!quiet) await within("mail", "day", limits.mailsPerDay, 24 * 3600);
+      else if (await spent("mail", "day", limits.mailsPerDay, 24 * 3600))
+        slowDown(); // nobody gets a mail now, so everyone is told
     } catch (error) {
       if (error instanceof ApiError)
         did("account-start", { turnstile: checked, outcome: error.code });
@@ -1079,6 +1120,10 @@ export function createAccounts({
       exp,
     });
     await store.put({ pk: `login#${th}`, sk: "token", eh, exp });
+    if (quiet) {
+      did("account-start", { turnstile: checked, outcome: "day-full" });
+      return json(202, { sent: true });
+    }
     const mail = signinMail({
       link: `${signinOrigin}/signin/#t=${token}`,
       code,
@@ -1534,6 +1579,7 @@ export function createAccounts({
     answer,
     json,
     within,
+    startWithin,
     netKey,
     limits,
     hash,

@@ -141,7 +141,7 @@ export const PRODUCT_FIELDS = Object.freeze({
   // the mail went (never the address)
   "account-start": {
     turnstile: oneOf(["pass", "fail", "missing", "error", "app"]),
-    outcome: oneOf(["sent", "turnstile", "slow-down", "failed"]),
+    outcome: oneOf(["sent", "turnstile", "slow-down", "day-full", "failed"]),
   },
   // a sign-in link or code was used (`account/verify`), and whether it made an account
   "account-verify": {
