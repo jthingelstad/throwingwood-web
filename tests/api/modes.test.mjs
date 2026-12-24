@@ -7,6 +7,7 @@ import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
+import { setChipsStop } from "../../backend/api/chips-stop.mjs";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
 import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
@@ -1236,6 +1237,49 @@ both(
     assert.equal(s.records.size, 0);
   },
   () => checking(),
+);
+
+both(
+  "an account stopped from earning is paid for no mode's match, on a pitch or from Home",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const day = async (who) =>
+      (await chipsOf(s, who, "variant=baseball")).today;
+    const onPitch = async (n) => {
+      const m = match(s, code, seats, { n });
+      await m.start();
+      await m.act(1, OVER);
+      await m.keep();
+      assert.deepEqual(await s.verify(), ["ok"]);
+      s.advance(1000);
+      const line = async (who) => (await games(who)).find((g) => g.n === n);
+      return [await line(a), await line(b)];
+    };
+    const fromHome = async (seed) => {
+      const { id } = (await sendHome(s, a, homeGame({ seed }))).json;
+      assert.deepEqual(await s.checkDevices(), ["ok"]);
+      s.advance(1000);
+      return (await listHome(s, a)).find((g) => g.id === id);
+    };
+    const stopped = await setChipsStop(s.store, a.id, "made-up reason", {
+      now: s.now,
+    });
+    assert.equal(stopped.ok, true);
+    const [won, lost] = await onPitch(1);
+    // won and checked, with its badges; only the pay is none, and only theirs
+    assert.deepEqual([won.won, won.chips, lost.chips], [true, 0, B.played]);
+    assert.ok(won.badges.length > 0);
+    const home = await fromHome(1);
+    assert.deepEqual([home.won, home.checked, home.chips], [true, true, 0]);
+    assert.equal((await day(a)).paid, 0);
+    assert.equal((await day(b)).paid, 1);
+    // allowed again
+    await setChipsStop(s.store, a.id, null, { now: s.now });
+    assert.ok((await onPitch(2))[0].chips > 0);
+    assert.ok((await fromHome(2)).chips > 0);
+    assert.equal((await day(a)).paid, 2);
+  },
+  checking,
 );
 
 both(

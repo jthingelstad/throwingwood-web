@@ -26,6 +26,7 @@
 //
 // Nothing here logs an account id, a pitch code or a name.
 
+import { chipsStopped } from "./chips-stop.mjs";
 import { paidMark } from "./game-id.mjs";
 import { openGate, closed } from "./social-writes.mjs";
 import RULES from "../../src/chips/chips.json" with { type: "json" };
@@ -255,12 +256,13 @@ export function createChips({
   async function keep(id, ops, rec, t, sk) {
     if (!eligible(rec, t)) return store.atomic(ops);
     const record = ops.find((op) => op.put?.sk === sk)?.put;
+    const stopped = await chipsStopped(store, id);
     for (let attempt = 0; attempt < 6; attempt++) {
       const had = await store.get(pk(id), "chips");
       const at = now();
       const day = dayOf(had, at);
       const got = matchChips(rec, had?.streak ?? 0, rules);
-      const paid = day.n < rules.perDay ? got.amount : 0;
+      const paid = !stopped && day.n < rules.perDay ? got.amount : 0;
       const next = {
         balance: (had?.balance ?? 0) + paid,
         streak: got.streak,
