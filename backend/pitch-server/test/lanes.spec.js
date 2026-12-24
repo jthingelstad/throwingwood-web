@@ -2,7 +2,7 @@
 // and its end, read back from SQLite after the object is evicted.
 import { env } from "cloudflare:workers";
 import { evictDurableObject } from "cloudflare:test";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { CARD, signCard } from "../card.mjs";
 import { CARD_TEST_KEY } from "./receiver.mjs";
 import {
@@ -14,6 +14,13 @@ import {
   startMsg,
   waitUntil,
 } from "./helpers.js";
+
+// Every mode open, whatever the live policy has paused: a pause fails no test of a race.
+vi.mock("../mode-policy.mjs", async (original) => {
+  const real = await original();
+  const { VARIANTS } = await import("../variants.mjs");
+  return { ...real, MODE_POLICY: real.modePolicy({ publicModes: VARIANTS }) };
+});
 
 const card = (acct) => {
   const now = Math.floor(Date.now() / 1000);
