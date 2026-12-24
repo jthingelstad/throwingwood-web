@@ -123,7 +123,7 @@ import {
 } from "./mode-games.mjs";
 import { createModeChecks } from "./mode-checks.mjs";
 import { gameIds } from "./game-id.mjs";
-import { matchInfo } from "./push.mjs";
+import { matchInfo, playerRemoved } from "./push.mjs";
 import { createPushReceiver } from "./push-receiver.mjs";
 import { homeLog, homePositions } from "./sections.mjs";
 import { engineOf, frontOf, gameFacts, productLine } from "./product.mjs";
@@ -842,6 +842,16 @@ export function createApi({
       engine = majorMinor(JSON.parse(item.data)?.engine);
     } catch {
       engine = null;
+    }
+    // a player was taken off while it was played: it counts for nobody, and there is
+    // nothing to play again
+    if (ok === null && playerRemoved(item.data)) {
+      if (item.variant) {
+        if (!watcher) return say("engine", { engine });
+        await watcher.modeChecked(code, item, null);
+      }
+      out = { ok: false, why: "removed" };
+      ok = false;
     }
     if (ok === null) {
       // (a game mode's plays on the modes' engine, which only the reel function knows)

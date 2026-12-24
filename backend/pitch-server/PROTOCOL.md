@@ -1381,6 +1381,13 @@ who arrives later from the same address, still join. A different house behind on
 address that has someone taken off can bring no new member from there onto that pitch;
 its members already on stay.
 
+**During a match** (server 65; Jamie, 2026-12-23): taking off a player whom the running
+match's START named, connected or not, one of a team as much as a whole side, ends its
+count: the match can be played on, but nobody wins it, nobody loses and nobody is paid.
+Its `keep` says `removed: true` (backend/api/API.md "Verified results"). Taking off a
+watcher, or anybody when no match runs, changes nothing of a match, nor does a player who
+leaves or loses the connection. Nothing in a frame says it.
+
 `replaced` and 4001 end a client's place, so it does not reconnect in a loop. The client
 reads `why` and says it was taken off (the web: "Taken off this pitch", "The host took
 you off this pitch.").
