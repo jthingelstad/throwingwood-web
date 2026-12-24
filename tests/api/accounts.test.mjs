@@ -2079,7 +2079,7 @@ for (const kind of ["memory", "dynamo"])
     assert.equal(await ok(ps2), 200);
     assert.equal(await ok(phone2), 200);
     // the export lists the three live sessions
-    const out = await s.call("GET", "/account/export", { cookie: ps2 });
+    const out = await s.call("GET", "/account/export", { cookie: phone2 });
     assert.equal(out.json.sessions.length, 3);
     // sign out everywhere, from the phone, ends Pitchside's too
     await s.call("POST", "/account/signout", {
@@ -2088,11 +2088,20 @@ for (const kind of ["memory", "dynamo"])
     });
     assert.equal(await ok(ps2), 401);
     assert.equal(await ok(phone), 401);
-    // and deleting the account from Pitchside ends it all
+    // neither the export nor the deletion is Pitchside's; the deletion ends it all
     const ps3 = await pitchside();
     const phone3 = (await s.signIn()).cookie;
+    for (const [method, path] of [
+      ["GET", "/account/export"],
+      ["DELETE", "/account"],
+    ]) {
+      const no = await s.call(method, path, { cookie: ps3, app: true });
+      assert.deepEqual([no.status, no.json.error], [403, "other-device"]);
+      assert.equal(no.headers["set-cookie"], undefined);
+    }
+    assert.equal(await ok(ps3), 200);
     assert.equal(
-      (await s.call("DELETE", "/account", { cookie: ps3, app: true })).status,
+      (await s.call("DELETE", "/account", { cookie: phone3 })).status,
       204,
     );
     assert.equal(await ok(phone3), 401);

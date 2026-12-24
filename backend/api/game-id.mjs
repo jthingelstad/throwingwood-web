@@ -18,12 +18,14 @@ const SEEDS = 2 ** 31;
 const seedOf = (seed) =>
   Number.isSafeInteger(seed) ? ((seed % SEEDS) + SEEDS) % SEEDS : null;
 
-// One order of keys, and numbers to the hundredth.
+// One order of keys, and numbers to the hundredth. A field that is null is one left out:
+// the engine reads the two the same.
 function plain(value) {
   if (typeof value === "number") return Math.round(value * 100) / 100 + 0;
   if (Array.isArray(value)) return value.map(plain);
   if (!isObject(value)) return value ?? null;
   return Object.keys(value)
+    .filter((k) => value[k] != null)
     .sort()
     .map((k) => [k, plain(value[k])]);
 }
@@ -32,9 +34,12 @@ function plain(value) {
 // on a person's, and a computer's throw that is not the engine's to the last digit.
 function computersFirst(actions) {
   const a = actions.find((x) => x?.type === "throw" && x.scripted === true);
-  if (!a || a.lane !== undefined) return null;
-  const { how, launch, stance, swing, target } = a;
-  return plain({ how, launch, stance, swing, target });
+  if (!a || a.lane != null) return null;
+  // (all five always named, null where the throw has none: the ids already kept)
+  return ["how", "launch", "stance", "swing", "target"].map((k) => [
+    k,
+    plain(a[k]),
+  ]);
 }
 
 // The id before 2026-12-23, from the recording as it was sent: what the games kept until
