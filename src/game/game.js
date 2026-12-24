@@ -3102,10 +3102,12 @@ export class Game {
   // stands between is made now with no frames (endResignation). On a pitch, at the throw
   // to go and on an engine before 1.4 the resignation waits for the side's turn, as
   // before.
-  resign(side) {
+  // `now`: at once, wherever the match stands (a game mode's, engine 4.0.15), where it
+  // would wait for the side's turn.
+  resign(side, { now = false } = {}) {
     // a throw still being computed goes in first, then the resignation (engine 1.7.0)
     if (this.engine.job) {
-      this.engine.whenIdle(() => this.resign(side));
+      this.engine.whenIdle(() => this.resign(side, { now }));
       return { ok: true, waiting: true };
     }
     // others' actions still to be played here: after them (caughtUp)
@@ -3114,7 +3116,12 @@ export class Game {
       return { ok: true, waiting: true };
     }
     const at = this.stamp();
-    const action = at ? { type: "resign", side, at } : { type: "resign", side };
+    const action = {
+      type: "resign",
+      side,
+      ...(at ? { at } : {}),
+      ...(now ? { now: true } : {}),
+    };
     const r = this.engine.apply(action);
     if (r.ok === false) return r;
     this.emit(action);

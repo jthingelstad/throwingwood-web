@@ -50,7 +50,7 @@ export const isVariant = (v) => typeof v === "string" && VARIANTS.includes(v);
 // What a match's snapshot says, read alike by the pitch server and the api, whichever
 // mode wrote it: how it ended (`winner`, `how`) and `turn`, the side the game waits on
 // (the engine's docs/MODES.md, "Whose turn it is, from a snapshot"). Null when it waits on
-// nobody in particular: over, both sides still to throw to go, or a race, where everyone
+// nobody in particular: over, both sides still to throw to go or to show their batons, or a race, where everyone
 // throws at once. Nulls when unreadable.
 const sideOf = (x) => (x === "A" || x === "B" ? x : null);
 export function snapFacts(snap) {
@@ -67,10 +67,11 @@ export function snapFacts(snap) {
 }
 function turnIn(s, g) {
   if (s?.togo) {
-    const owe = ["A", "B"].filter(
-      (x) => !s.togo[x] && !s.togo.commits?.[x] && !cpuSide(s, x),
-    );
-    return owe.length === 1 ? owe[0] : null;
+    const left = ["A", "B"].filter((x) => !s.togo[x] && !cpuSide(s, x));
+    const owe = left.filter((x) => !s.togo.commits?.[x]);
+    // every baton in, sealed: one still to be shown waits for the device that holds it
+    const on = owe.length ? owe : left;
+    return on.length === 1 ? on[0] : null;
   }
   if (g?.phase === "raise" || g?.phase === "punish") return sideOf(g.defender);
   return sideOf(g?.variant?.wait) ?? sideOf(g?.attacker);

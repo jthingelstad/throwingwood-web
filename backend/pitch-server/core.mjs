@@ -1623,9 +1623,12 @@ function onJoin(cx, conn, c, msg) {
       ? readCard(msg.card, st.opts.cardKey, now).card
       : null;
   const stale = joinCard ? releasedCard(st, joinCard, now) : false;
-  // a mode's match taken up on another device: this join is its account's seat there
+  // a mode's match, or its lobby, taken up on another device: this join is its account's
+  // seat there
   const seat =
-    role === "player" && !stale ? seatHeldBy(st, joinCard?.acct) : null;
+    role === "player" && !stale
+      ? (seatHeldBy(st, joinCard?.acct) ?? placeHeldBy(st, joinCard?.acct, id))
+      : null;
   if (seat) id = seat;
   if (c.member && c.member !== id)
     throw new PitchError(
@@ -1780,7 +1783,9 @@ function onJoin(cx, conn, c, msg) {
   abandonIfDue(cx);
   if (role === "player" && !playerOn(st)) {
     if (!st.fresh && !running(st) && now - goneAt >= L.freshGapMs) {
-      const doc = freshLobby(st.doc.value, [...connectedIds(st), id]);
+      const doc = variantOf(st)
+        ? lastingLobby(st, id)
+        : freshLobby(st.doc.value, [...connectedIds(st), id]);
       if (doc) writeFresh(cx, doc);
     }
     if (st.playerGone !== null) {
@@ -2657,6 +2662,36 @@ function seatHeldBy(st, acct) {
   return null;
 }
 
+// The member id an account's place in a mode's lobby is held by (its game not begun, or
+// over), or null: a player whose card is that account's joins as that member from any
+// device, as in a running match. `id`, the joining device's own, keeps a place it has.
+function placeHeldBy(st, acct, id) {
+  if (!variantOf(st) || running(st) || !acct) return null;
+  const placed = lobbyPeople(st);
+  if (placed.includes(id)) return null;
+  const held = (x) => {
+    const m = st.members.get(x);
+    return m?.role === "player" && m.card?.acct === acct;
+  };
+  return placed.find(held) ?? null;
+}
+
+// The people the lobby document gives a side, by id (no computer's seat).
+const lobbyPeople = (st) => {
+  const { teams } = isObject(st.doc.value) ? st.doc.value : {};
+  return SIDES.flatMap((side) =>
+    Array.isArray(teams?.[side]) ? teams[side] : [],
+  ).filter((x) => typeof x === "string" && !SEAT_ID.test(x));
+};
+
+// A mode's lobby after an hour with nobody on (section 4e "A lobby waits for its people"):
+// as they left it, a finished game too, unless one of its people is a member no more
+// (they left for good), when it is made fresh for the rest. The new document, or null.
+function lastingLobby(st, id) {
+  if (lobbyPeople(st).every((x) => x === id || st.members.has(x))) return null;
+  return freshLobby(st.doc.value, [...st.members.keys(), id]);
+}
+
 // Whose turn a mode's match waits on (section 4e "Your turn"), read from the snapshot a
 // `start` or an `act` carries: kept as `match.turn`, { side, seq, at, told }, from the
 // moment it came to that side. `by`, who acted: a side that acts in its own turn knows it.
@@ -2694,11 +2729,14 @@ function claimed(st, id, msg, now) {
   const at = claimAt(st, id);
   if (at === null || now < at || msg.over !== true) return false;
   const { side } = st.match.turn;
-  const { type, side: whose, at: _stamp, ...more } = msg.a;
+  // (`now`: in the opening throw, or while kubbs are raised, a resignation waits for its
+  // side's turn unless it says it counts at once)
+  const { type, side: whose, at: _stamp, now: atOnce, ...more } = msg.a;
   const { winner, how } = snapFacts(msg.snap);
   return (
     type === "resign" &&
     whose === side &&
+    (atOnce === undefined || atOnce === true) &&
     !Object.keys(more).length &&
     how === "resigned" &&
     winner === (side === "A" ? "B" : "A")

@@ -452,8 +452,8 @@ export class ModePitch extends LanePitch {
   // ---------- a week without a throw (PROTOCOL.md section 4e) ----------
 
   // Whether this player may end the game for the other side now: the pitch says from when,
-  // and the engine ends the match at once on that side's resignation only while a throw or
-  // a choice is its own to make.
+  // and the engine ends the match at once on that side's resignation while a throw or a
+  // choice is its own to make, or in the opening throw when told to (engine 4.0.15).
   longDue() {
     const at = this.room?.claimAt?.();
     if (at == null || this.room.serverNow() < at) return false;
@@ -465,9 +465,14 @@ export class ModePitch extends LanePitch {
     const { game } = this;
     const need = game?.need;
     if (this.mode !== "match" || this.observe || this.outOfStep) return null;
-    if (need?.kind !== "throw" && need?.kind !== "variant") return null;
+    const togo = need?.kind === "togo";
+    if (togo && !game.engine.has("resignNow")) return null;
+    if (!togo && need?.kind !== "throw" && need?.kind !== "variant")
+      return null;
     if (game.phase === "play" || game.engine.job || game.behind()) return null;
     const side = { A: "B", B: "A" }[playingSide(this.ctx(), this.you)];
+    // (the pitch says a time only while the opening throw waits on the other side)
+    if (side && togo) return need.thrown?.[side] ? null : side;
     if (!side || need.side !== side) return null;
     return JSON.parse(game.engine.snapshot()).save?.game?.attacker === side
       ? side
@@ -490,7 +495,11 @@ export class ModePitch extends LanePitch {
     const key = `${this.local.n}:${this.local.seq}`;
     if (this.longAsked === key || !this.longDue()) return;
     this.longAsked = key;
-    const name = this.nameOf(shownActor(this.game.need, this.ctx()));
+    const { need } = this.game;
+    const name =
+      need.kind === "togo"
+        ? this.game.sideLook(this.longSide()).name
+        : this.nameOf(shownActor(need, this.ctx()));
     const close = this.cards.notice({
       kicker: this.mod.name,
       title: T.longTitle(name),
@@ -526,7 +535,7 @@ export class ModePitch extends LanePitch {
     if (!side) return;
     this.claiming = true;
     try {
-      this.game.resign(side);
+      this.game.resign(side, { now: this.game.need.kind === "togo" });
     } finally {
       this.claiming = false;
     }

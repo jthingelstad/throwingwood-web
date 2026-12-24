@@ -496,6 +496,12 @@ test("whose turn it is, from the engine's own snapshot", () => {
   assert.equal(togo({ round: 1 }), null);
   assert.equal(togo({ round: 1, A: {} }), "B");
   assert.equal(togo({ round: 1, commits: { B: "c" } }), "A");
+  // both sealed: the one side whose baton is still to be shown, which only its own device can
+  const both = { A: "a", B: "b" };
+  assert.equal(togo({ round: 1, commits: both }), null);
+  assert.equal(togo({ round: 1, commits: both, A: {} }), "B");
+  assert.equal(togo({ round: 1, commits: both, B: {} }), "A");
+  assert.equal(togo({ round: 1, commits: both, A: {}, B: {} }), null);
   // a race is everyone's
   assert.equal(turn({ race: { phase: "race" }, lanes: {} }), null);
   assert.deepEqual(
@@ -504,6 +510,40 @@ test("whose turn it is, from the engine's own snapshot", () => {
   );
   for (const s of ["", "snap", "null", "7"])
     assert.deepEqual(snapFacts(s), { winner: null, how: null, turn: null });
+});
+
+test("the one whose sealed baton is still to be shown is told, and may be waited out", () => {
+  const h = playing();
+  const togo = (t) =>
+    JSON.stringify({
+      save: { game: { phase: "batons", attacker: "A" } },
+      togo: { round: 1, ...t },
+    });
+  const commits = { A: "a", B: "b" };
+  h.send("b", act(2, { snap: togo({ commits: { B: "b" } }) }));
+  h.close("b");
+  h.send("a", act(3, { snap: togo({ commits }) }));
+  h.send("a", act(4, { snap: togo({ commits, A: {} }) }));
+  const since = h.now;
+  h.tick(LIMITS.turnAwayMs);
+  assert.deepEqual(
+    turns(h).map(([k, b]) => [k, b.accounts]),
+    [["turn:1:4", [BERT]]],
+  );
+  h.send("a", { t: "resync" });
+  assert.equal(
+    h.take("a").findLast((f) => f.t === "state").match.claim,
+    since + WEEK,
+  );
+  // in the opening throw only a resignation that counts at once ends the match
+  h.tick(WEEK);
+  const at = (now) =>
+    claim(5, { a: { type: "resign", side: "B", now }, snap: won("A") });
+  h.send("a", at("yes"));
+  assert.equal(h.take("a").at(-1).why, "sender");
+  h.send("a", at(true));
+  assert.equal(h.take("a").at(-1).t, "ok");
+  assert.equal(h.state.match.over, true);
 });
 
 test("a player the match waits on is told once, when they have been away a while", () => {
@@ -692,6 +732,101 @@ test("an account takes its seat up from another device", () => {
     const again = enter(h, "phone3", "anna", ANNA, { key: j.key });
     assert.equal(again.you, id("anna"));
   }
+});
+
+// the lobby's people, and its match's
+const sides = (h) => h.state.doc.value.teams;
+const lobbied = (h, teams, more = {}) => {
+  h.send("a", {
+    t: "set",
+    id: 1,
+    base: h.state.doc.v,
+    doc: { ...h.state.doc.value, teams, ...more },
+  });
+  assert.equal(h.take("a").at(-1).t, "ok");
+};
+const HOUR = LIMITS.freshGapMs;
+
+test("before a game too, the place in the lobby is the account's on any device", () => {
+  for (const how of ["away", "connected"]) {
+    const h = pitch({ pin: true });
+    enter(h, "a", "anna", ANNA);
+    lobbied(h, { A: [id("anna")], B: [] });
+    if (how === "away") h.close("a");
+    h.tick(10 * 60 * 1000);
+    const j = enter(h, "l", "laptop", ANNA);
+    assert.deepEqual([j.t, j.you], ["joined", id("anna")], how);
+    assert.deepEqual(sides(h), { A: [id("anna")], B: [] });
+    assert.deepEqual([...h.state.members.keys()], [id("anna")]);
+    assert.equal(h.state.host, id("anna"));
+    // the friend's side is the friend's
+    assert.equal(enter(h, "b", "bert", BERT).you, id("bert"));
+  }
+  // and after a game, whose lobby still names them
+  const h = playing();
+  h.send("a", act(2, { over: true }));
+  h.close("a");
+  assert.equal(enter(h, "l", "laptop", ANNA).you, id("anna"));
+  // a device with a place of its own keeps it
+  const two = pitch();
+  const j = enter(two, "a", "anna", ANNA);
+  enter(two, "t", "tab", ANNA);
+  lobbied(two, { A: [id("tab")], B: [id("anna")] });
+  two.close("a");
+  assert.equal(enter(two, "a", "anna", ANNA, { key: j.key }).you, id("anna"));
+});
+
+test("a lobby keeps its people however long they are away", () => {
+  const h = pitch();
+  enter(h, "a", "anna", ANNA);
+  lobbied(h, { A: [id("anna")], B: [] });
+  h.close("a");
+  h.tick(3 * DAY);
+  enter(h, "b", "bert", BERT);
+  assert.deepEqual(sides(h), { A: [id("anna")], B: [] });
+  // but nobody who has left for good
+  const left = pitch();
+  enter(left, "a", "anna", ANNA);
+  lobbied(left, { A: [id("anna")], B: [] });
+  left.send("a", { t: "leave" });
+  left.tick(HOUR);
+  enter(left, "b", "bert", BERT);
+  assert.deepEqual(sides(left), { A: [], B: [] });
+});
+
+test("a finished game stands until somebody plays again", () => {
+  const h = playing();
+  h.close("b");
+  h.send("a", act(2, { over: true, snap: won("A", "king") }));
+  h.close("a");
+  h.tick(3 * DAY);
+  const j = enter(h, "b", "bert", BERT);
+  assert.equal(j.doc.started, true);
+  assert.deepEqual(j.doc.teams, { A: [id("anna")], B: [id("bert")] });
+  assert.equal(j.match.over, true);
+});
+
+test("Kubb's lobby is as it was: fresh after an hour, a place its device's", () => {
+  const h = pitch({ variant: null });
+  enter(h, "a", "anna", ANNA);
+  lobbied(h, { A: [id("anna")], B: [] });
+  h.close("a");
+  h.tick(HOUR - 1);
+  // another device of the account is another member, and the place stays the old one's
+  assert.equal(enter(h, "l", "laptop", ANNA).you, id("laptop"));
+  assert.deepEqual(sides(h), { A: [id("anna")], B: [] });
+  h.close("l");
+  h.tick(HOUR);
+  enter(h, "b", "bert", BERT);
+  assert.deepEqual(sides(h), { A: [], B: [] });
+  const k = playing({ variant: null });
+  k.send("a", act(2, { over: true }));
+  k.close("a");
+  k.close("b");
+  k.tick(HOUR);
+  const j = enter(k, "b", "bert", BERT);
+  assert.equal(j.doc.started, false);
+  assert.deepEqual(j.doc.teams, { A: [], B: [id("bert")] });
 });
 
 test("nobody else takes a seat, and Kubb's seats stay with their device", () => {

@@ -743,19 +743,30 @@ off.
   turn came to that side, or from the last action one of its people sent since; nobody's
   visits move it. `joined` and `state` say when, to a player of the waiting side alone:
   `match.claim`, ms on the pitch's clock. That player sends an `act` with `claim: true`
-  whose action is the absent side's resignation, `{ "type": "resign", "side", "at"? }`,
-  with `over: true` and the snapshot of a match resigned and won. The pitch stores and
-  relays it with the absent side's member as its `m`, so for every client, the kept replay
-  and the api it is that side's resignation. Any other `claim` (too soon, another side's,
-  another action, a match the resignation does not end at once) is refused `sender`. A
-  race waits on nobody and has none. A pitch from before says no `claim`, and a client
-  offers nothing without it.
+  whose action is the absent side's resignation,
+  `{ "type": "resign", "side", "at"?, "now"? }`, with `over: true` and the snapshot of a
+  match resigned and won. The pitch stores and relays it with the absent side's member as
+  its `m`, so for every client, the kept replay and the api it is that side's resignation.
+  Any other `claim` (too soon, another side's, another action, a match the resignation does
+  not end at once) is refused `sender`. `now: true` (server 70) ends the match where a
+  resignation would wait for that side's turn, as in the throw to go; the engine takes it in
+  a mode's match from 4.0.15. A race waits on nobody and has none. A pitch from before says
+  no `claim`, and a client offers nothing without it.
+- **A lobby waits for its people** (server 70). A player shares the link and leaves, and the
+  friend may open it days later, so section 4a's fresh lobby after an hour is Kubb's alone.
+  Here the document stays as it was left: the sides, and a finished game with its end, until
+  PLAY AGAIN. Only when one of the people on a side is a member no more (a `leave`, or a
+  full pitch's place given up) does the first player back after an hour get a fresh one,
+  with everybody who is still a member on their side.
 - **A seat is its account's.** While a match runs, a player's join whose card is the
   account of one of its seats is that seat's member, on any device: `member` and `key` may
   be the device's own, no PIN is asked, and `joined.you` and `joined.key` are the seat's,
   which the client keeps for this pitch from then on. A connection already in the seat is
   `replaced`, as when a member connects twice. The accounts are the cards' as the match
-  started. An observer's join takes no seat.
+  started. An observer's join takes no seat. From server 70 the same holds with no match
+  running: a join whose card is the account of a player member with a side in the lobby
+  document is that member, unless the joining id has a side itself. (Before it the old
+  device's id stayed on its side, and the arriving one took the other.)
 - **Two may act at once.** In a race both players commit as they throw, so an `act` whose
   `seq` was just taken is refused `seq` as anywhere, several a minute, and is sent again
   unchanged on the `head` it was told. A refusal spends nothing of the pitch's budget
@@ -774,8 +785,9 @@ off.
 - **Your turn** (server 52). The pitch reads whose turn it is from the snapshot a `start` or
   an `act` carries, so no client says it, by the engine's rule (its docs/MODES.md, "Whose
   turn it is, from a snapshot"): in the throw to go the one side a person plays whose baton is
-  not in; the defender's in `raise` and `punish`; else the side that owes the mode an action
-  (`save.game.variant.wait`), else the thrower's (`save.game.attacker`). It is nobody's when
+  not in, or with every baton in and sealed the one side whose baton is not shown yet (server
+  70: only the device that threw it can show it); the defender's in `raise` and `punish`;
+  else the side that owes the mode an action (`save.game.variant.wait`), else the thrower's (`save.game.attacker`). It is nobody's when
   the match is over, when both sides
   still throw to go, and in a race (`race` in the snapshot). When every player and device of
   that side's accounts has been off the pitch for a minute (`turnAwayMs`) since the turn came
