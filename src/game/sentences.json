@@ -899,6 +899,11 @@
     "sv": "{0}  STRAFFKUBB {1} AV {2}",
     "es": "{0}  KUBB DE CASTIGO {1} DE {2}"
   },
+  "ADVANTAGE LINE {0} M": {
+    "de": "VORDERLINIE {0} M",
+    "sv": "FRAMFLYTTAD LINJE {0} M",
+    "es": "LÍNEA ADELANTADA {0} M"
+  },
   "{0}  RAISE {1} OF {2}": {
     "de": "{0}  AUFSTELLEN {1} VON {2}",
     "sv": "{0}  RES {1} AV {2}",

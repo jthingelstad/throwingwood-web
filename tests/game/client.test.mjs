@@ -511,7 +511,7 @@ browserTest(
       window.__stage = (turn, of) => {
         const need = (n) => ({
           kind: "raise",
-          team: "YOU",
+          team: "BJöRK", // the engine's own capitals are ASCII alone
           turn,
           kubb: `k${turn}-${n}`,
           n,
@@ -538,6 +538,10 @@ browserTest(
     const auto = () => page.evaluate(() => window.__kubb.game.autoRaise);
     await page.waitForSelector("[data-test=raise-auto]");
     assert.ok(await has("raise-auto-all"), "AUTO ALL with more to raise");
+    assert.match(
+      await page.locator("[data-test=raise] .kicker").textContent(),
+      /^BJÖRK /,
+    );
 
     // AUTO ALL: the rest of this turn's, each on the engine's choice
     const t0 = Date.now();

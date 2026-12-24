@@ -25,9 +25,9 @@ import {
 
 // what the hand's instruction stands clear of (placeCue): the header's pill and whose
 // throw it is, a mode's own line, the turn's card, Practice's buttons and the last
-// throw's result while it shows
+// throw's result while it shows, and the advantage line's
 const CUE_UNDER =
-  ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray, .flag, .chip, .rest";
+  ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray, .adv, .flag, .chip, .rest";
 
 // The verdict chips under the flag, from the core's words (throwplan.lua
 // plan.verdictText): on target, power and release read "POWER ON" and
@@ -128,6 +128,14 @@ function awayWords(text) {
   const raw = String(text || "");
   const distance = /^(\d+(?:\.\d+)? (?:C?M)) AWAY$/.exec(raw);
   return distance ? sentence`${decimal(distance[1])} AWAY` : raw;
+}
+
+// The advantage line's chip, as the engine says it ("ADVANTAGE LINE  3.2 M"), in the
+// player's language; anything else as it is.
+export function advWords(text) {
+  const raw = String(text || "");
+  const at = /^ADVANTAGE LINE\s+(\d+(?:\.\d+)?) M$/.exec(raw);
+  return at ? sentence`ADVANTAGE LINE ${decimal(at[1])} M` : raw;
 }
 
 export function flagWords(flag) {
@@ -733,7 +741,7 @@ export class Hud {
   updateStrip(st, sd, label = null) {
     const practice = !!st.practice;
     // Upright, the practice buttons occupy the usual advantage chip's row.
-    const adv = st.aiming && !st.wide ? st.aim?.advText || "" : "";
+    const adv = st.aiming && !st.wide ? advWords(st.aim?.advText) : "";
     const inStrip = practice && st.layout?.tall && st.aim?.advY != null;
     this.text(this.adv, inStrip ? "" : adv);
     const mine = this.actions.mySide?.() ?? null;
@@ -807,7 +815,7 @@ export class Hud {
     if (cue) this.text(this.cue, cue);
     this.placeCue(
       cue
-        ? `${cue} ${st.who?.text ?? ""} ${st.layout?.W}x${st.layout?.H} ${JSON.stringify(st.verdicts ?? null)} ${st.flag ?? ""} ${st.restText ?? ""} ${this.centerTop()}`
+        ? `${cue} ${st.who?.text ?? ""} ${st.layout?.W}x${st.layout?.H} ${JSON.stringify(st.verdicts ?? null)} ${st.flag ?? ""} ${st.restText ?? ""} ${st.aim?.advText ?? ""} ${this.centerTop()}`
         : null,
     );
     if (st.hand4 && act) this.hint.dataset.hand = step;

@@ -321,7 +321,8 @@
 }
 .center-placed.verdict-row .verdicts {
   flex: 1 1 0;
-  min-width: 0;
+  /* (never narrower than a chip: the distance goes to the next row, not over them) */
+  min-width: min-content;
   justify-content: flex-start;
 }
 /* a narrow verdict box (beside the tray upright, layout.js verdictCompactW): the flag
