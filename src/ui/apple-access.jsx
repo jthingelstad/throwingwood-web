@@ -1,4 +1,6 @@
-import { localeFor, phrase } from "../game/translate.js";
+import { phrase } from "../game/translate.js";
+import { language } from "../game/language.js";
+import { table } from "../languages/index.js";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { appleAttempt, APPLE_BUTTON } from "../net/apple.js";
 import { socialOn } from "../net/social.js";
@@ -123,7 +125,7 @@ export function AppleAccess({
               src={
                 APPLE_BUTTON +
                 "?type=continue&width=260&height=44&color=black&border_radius=8&scale=2&locale=" +
-                ({ de: "de_DE", sv: "sv_SE" }[localeFor("en")] ?? "en_US")
+                (table[language.code].apple ?? "en_US")
               }
             />
           </button>

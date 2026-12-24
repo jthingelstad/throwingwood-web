@@ -558,7 +558,7 @@ for (const kind of ["memory", "dynamo"]) {
       {},
       { language: "sv-SE" },
       { deviceLanguage: "es-MX" },
-      { language: "fr" },
+      { language: "fi" },
       { language: 1 },
       { language: "automatic" },
       { language: [] },
@@ -647,7 +647,7 @@ for (const kind of ["memory", "dynamo"]) {
       ["es", "es"],
       ["en", "en"],
       [undefined, "en"], // a client from before
-      ["fr", "en"],
+      ["fi", "en"],
       ["sv-SE", "en"],
       [7, "en"],
       [["sv"], "en"],

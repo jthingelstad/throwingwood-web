@@ -2,8 +2,7 @@
 // only. Automatic always resolves on the device showing the interface.
 import { ApiError } from "./checks.mjs";
 import { openGate } from "./social-writes.mjs";
-
-const supported = (value) => ["en", "sv", "de", "es"].includes(value);
+import { supported } from "./words/index.mjs";
 
 export function privateLanguages(row) {
   return {

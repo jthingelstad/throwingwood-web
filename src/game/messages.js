@@ -1,5 +1,6 @@
 import { language } from "./language.js";
 import { ACTIVE_TEXT } from "../ui/active-words.js";
+import { files, table } from "../languages/index.js";
 
 // The private modes and their practice share a vocabulary. Keep complete
 // sentences in the catalog so another language can reorder the words.
@@ -171,33 +172,11 @@ export const messages = {
     "Automatisch",
     "Automático",
   ),
-  "language.en": label(
-    "Language name in its own language",
-    "English",
-    "English",
-    "English",
-    "English",
-  ),
-  "language.sv": label(
-    "Language name in its own language",
-    "Svenska",
-    "Svenska",
-    "Svenska",
-    "Svenska",
-  ),
-  "language.de": label(
-    "Language name in its own language",
-    "Deutsch",
-    "Deutsch",
-    "Deutsch",
-    "Deutsch",
-  ),
-  "language.es": label(
-    "Language name in its own language",
-    "Español",
-    "Español",
-    "Español",
-    "Español",
+  ...Object.fromEntries(
+    Object.entries(table).map(([code, { name }]) => [
+      "language." + code,
+      label("Language name in its own language", name, name, name, name),
+    ]),
   ),
   "language.account": label(
     "Language preference for signed-in players",
@@ -381,6 +360,16 @@ export const messages = {
     "No funcionó. Vuelve a intentarlo en un momento.",
   ),
 };
+
+// A language with a file of its own: a message is its text, or its plural forms.
+for (const [code, words] of files())
+  for (const [id, entry] of Object.entries(messages)) {
+    const text = /^language\.[a-z]{2}$/.test(id)
+      ? entry.locales.en.other
+      : words.messages?.[id];
+    if (text)
+      entry.locales[code] = typeof text === "string" ? { other: text } : text;
+  }
 
 // Look up a whole message at a time. Keep engine-side data locale neutral.
 export function message(id, args = {}, locale = "en") {

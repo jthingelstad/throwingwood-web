@@ -1,0 +1,51 @@
+// The languages the game speaks, in the picker's order. docs/LANGUAGES.md has the steps
+// for adding one: write <code>.json here, list it under `drafts`, and move it to `added`
+// when tools/languages.mjs finds nothing missing and it has been read on screen.
+//
+// Swedish, German and Spanish keep their words beside the English in src/game/*.json and
+// src/game/messages.js. A later language has every word in its own file, which
+// src/game/catalog.js puts beside theirs.
+
+// A draft is in no build a player can open: only `KUBB_DRAFT_LANGUAGES=true npm run dev`
+// sets KUBB_DRAFTS (tools/build.mjs). Written out at its one use below, not kept in a
+// constant: that is what lets the bundler drop the drafts from every other build
+// (tests/game/languages.test.mjs).
+const added = {};
+const drafts = {};
+
+// name: in the language itself. ordinal(n, context): "3rd", where context is "inning",
+// "badge" or absent. apple: Apple's locale for its sign-in button. barePlace: a finishing
+// place is written as a plain number.
+export const table = {
+  en: { name: "English" },
+  sv: {
+    name: "Svenska",
+    apple: "sv_SE",
+    ordinal: (n) =>
+      n +
+      ([1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? ":a" : ":e"),
+  },
+  de: {
+    name: "Deutsch",
+    apple: "de_DE",
+    ordinal: (n) => n + ".",
+    barePlace: true,
+  },
+  es: {
+    name: "Español",
+    ordinal: (n, context) =>
+      context === "badge"
+        ? String(n)
+        : n + (context === "inning" ? ".ª" : ".º"),
+  },
+  ...added,
+  ...(typeof KUBB_DRAFTS !== "undefined" && KUBB_DRAFTS ? drafts : {}),
+};
+
+export const LANGUAGES = Object.keys(table);
+
+// [code, the language's file] for each language kept in a file of its own
+export const files = () =>
+  Object.entries(table).flatMap(([code, { words }]) =>
+    words ? [[code, words]] : [],
+  );

@@ -13,6 +13,11 @@ import { CHANGELOG_PAGES } from "./changelog.mjs";
 import { MARKDOWN_PAGES, fragment } from "./markdown.mjs";
 import { SOCIAL } from "./versions.mjs";
 import { signup } from "./newsletter.mjs";
+import { LANGUAGES, table } from "../languages/index.js";
+
+const LANGUAGE_NAMES = new Intl.ListFormat("en", { type: "disjunction" })
+  .format(LANGUAGES.map((code) => table[code].name))
+  .replace(", or ", " or ");
 
 // HOW TO PLAY, the Playdate game's six cards (throwingwood-playdate
 // source/core/howtoplay.lua), in sentence case. The sixth card (the score
@@ -247,7 +252,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <p>For a slower swing, choose Easy under Throw in Settings before you play.</p>
   <p><a href="${esc(config.gameBase || "")}/practice/?lesson=hand">Try the guided throw</a>. The first swing waits for you at each mark. You can repeat it from MENU under HOW TO THROW.</p>
   <h3>How do I change the language?</h3>
-  <p>Open Settings, then Language. Pick English, Svenska, Deutsch or Español. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
+  <p>Open Settings, then Language. Pick ${LANGUAGE_NAMES}. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
   <p>Signed in, your choice follows you to other devices. Automatic lets each device choose separately. Sign-in emails and pitch notifications use your choice, then the last device language sent to the game, then English. Signing out brings back your guest setting on this device.</p>`
       : ""
   }

@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 import { modesFor } from "../src/modes/index.js";
 import { HAND_EN } from "../src/game/hand.js";
 import { messages, message } from "../src/game/messages.js";
-import phrases from "../src/game/phrases.json" with { type: "json" };
+import { phrases } from "../src/game/catalog.js";
 import { LOBBY_TEXT, SIDE_WORD } from "../src/ui/lobby-words.js";
 import { ACTIVE_TEXT } from "../src/ui/active-words.js";
 import { GAMES_TEXT } from "../src/ui/your-games.js";
@@ -379,7 +379,7 @@ export function manifest() {
           ["timedHand.release", "es-MX", {}],
           ["baseball.runs", "es", { count: 1 }],
           ["baseball.runs", "es-ES", { count: 3 }],
-          ["timedHand.release", "nl-NL", {}],
+          ["timedHand.release", "fi-FI", {}],
           ["baseball.runs", "en", { count: 0 }],
           ["baseball.runs", "en", { count: 1 }],
           ["baseball.runs", "de", { count: 5 }],
