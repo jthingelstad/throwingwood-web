@@ -355,7 +355,11 @@ export class PitchCards {
               : T.followQuiet;
     } catch (err) {
       this.followSaid =
-        err?.code === "too-many" ? T.followTooMany : T.followFailed;
+        {
+          "too-many": T.followTooMany,
+          pin: T.followPin,
+          "taken-off": T.followOff,
+        }[err?.code] ?? T.followFailed;
     } finally {
       this.followBusy = false;
       this.renderLobby();

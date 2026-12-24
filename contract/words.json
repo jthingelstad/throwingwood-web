@@ -57,7 +57,9 @@
     "followDenied": "Following. Notifications are blocked for this site in your browser's settings.",
     "followFailed": "Couldn't do that. Try again.",
     "followNoPush": "Following. This browser can't show notifications.",
+    "followOff": "The host took you off this pitch, so you can't follow it.",
     "followOn": "Following. You'll get a notification when a player comes.",
+    "followPin": "This pitch has a PIN. Play here first, then follow it.",
     "followQuiet": "Following. Find it under Following on Pick a pitch.",
     "followTooMany": "You follow 50 pitches, the most there can be. Unfollow one first.",
     "following": "FOLLOWING",
@@ -884,6 +886,8 @@
     "fixed": "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.",
     "follow": "FOLLOW",
     "followFailed": "Couldn't do that. Try again.",
+    "followOff": "The host took you off this pitch, so you can't follow it.",
+    "followPin": "This pitch has a PIN. Play here first, then follow it.",
     "followTooMany": "You follow 50 pitches, the most there can be. Unfollow one first.",
     "following": "Following",
     "followingNote": "Find it under Following.",
@@ -996,6 +1000,7 @@
       ]
     },
     "playedHere": "Played here",
+    "playedHidden": "This pitch has a PIN. Play here to see who else does.",
     "playedNone": "Nobody signed in has played here yet.",
     "playedTitle": {
       "cases": [

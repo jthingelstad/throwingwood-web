@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "3.2.80",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "Pitches near you now show how far away they are to the nearest 10 km.",
+      "Your city and when you last played show only to people you have played with.",
+      "A pitch with a PIN shows who plays there, and can be followed, only once you have joined it."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.79",
     "date": "2026-12-23",
     "engine": "3.3.4",

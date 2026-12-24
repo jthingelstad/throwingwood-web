@@ -149,6 +149,14 @@ export function createPushReceiver({
         }),
       );
       return { ok: true };
+    } else if (p.topic === "removed") {
+      // the host took a player off: their follow goes. A table that fails fails the
+      // push, and the pitch sends it again
+      if (watch?.removed) await watch.removed(p.body);
+      log(
+        pushLine(p, scope, watch?.removed ? {} : { kept: false, why: "off" }),
+      );
+      return { ok: true };
     } else if (p.topic === "tally") {
       // the emotes sent between matches, due before a `keep` carried them (API.md
       // "Emotes"): counted once a push key; a count that fails fails the push, and the

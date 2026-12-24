@@ -150,6 +150,21 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
       body: { pitch, people: body.people, accounts, who },
     };
   }
+  // the host took a signed-in player off the pitch (API.md "Pitches with a PIN")
+  if (topic === "removed") {
+    if (!/^removed:\d{1,16}$/.test(k))
+      bad("A removal's key is removed:<time>.");
+    if (typeof body.account !== "string" || !ACCOUNT_ID.test(body.account))
+      bad("`body.account` must be an account id.");
+    return {
+      pitch,
+      made,
+      k,
+      topic,
+      sent,
+      body: { pitch, account: body.account },
+    };
+  }
   // emotes sent while no match ran, due before any `keep` carried them (API.md
   // "Emotes", PROTOCOL.md section 5 "emote"): checked, what does not pass left out
   if (topic === "tally") {
@@ -241,7 +256,9 @@ export function readPush(text, idempotencyKey, limits = LIMITS) {
       },
     };
   }
-  bad("`topic` must be start, act, keep, open, lobby, record, tally or turn.");
+  bad(
+    "`topic` must be start, act, keep, open, lobby, record, removed, tally or turn.",
+  );
 }
 
 // Each seat's account, as the pitch names them in a `start` or `keep` (PROTOCOL.md

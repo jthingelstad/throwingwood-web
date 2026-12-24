@@ -738,7 +738,7 @@ for (const kind of ["memory", "dynamo"]) {
       },
       { equals: { sk: "card" } },
     );
-    assert.deepEqual((await look(null)).json.player.city, {
+    assert.deepEqual((await look(b.cookie)).json.player.city, {
       name: "Minneapolis",
       region: "Minnesota",
     });

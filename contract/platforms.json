@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "134bfc8ccd4621bd14bd477acaf6bebd09c77bb921429b2db84f52370241959d",
+  "words": "99d64f1e7edaff01dd95ce2a0ccdccdd3cdfed2599c07ed76dac35a070851361",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -19,9 +19,9 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "cde909831f6808f06620f8fc53a9911a348dee7a9e851b82401c5fb456502d9e",
+    "backend/api/API.md": "256f3e644b2399484e3815ca459a19d38619318e87420f98db62070fb85c2bf2",
     "backend/pitch-server/PROTOCOL.md": "a91eb817233d3d0e4e8a5b8d9134a65bd8c0dfe9634f270bb3466dabea911b80",
-    "contract/api-exchanges.json": "d8077fe75885841b6fabb75a69a8da04fedcdaf6f4a7cf78576294479102f6e4",
+    "contract/api-exchanges.json": "64ac31ef2777dce0b62612d4e306d4037f99dfdc7818b8529ac55667692be211",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
     "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",
