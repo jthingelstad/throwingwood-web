@@ -998,7 +998,8 @@ ${signup()}`;
 }
 
 // /love/: the Kubb sites Jamie named (2026-11-20), in his order, with his names
-// and addresses. Each line is from what the site says about itself.
+// and addresses, then Kubb World, which he added on 2026-12-23. Each line is from
+// what the site says about itself.
 export const LOVE = [
   {
     name: "USA Kubb",
@@ -1025,6 +1026,11 @@ export const LOVE = [
     url: "https://www.jpsbackyardgames.com/",
     text: "Lawn games for fun with friends, family and neighbors. Buy or rent a set, or get help making your own.",
   },
+  {
+    name: "Kubb World",
+    url: "https://www.kubb.world/",
+    text: "A guide to the game of kubb, made in Belgium. It brings together the rules, tournaments around the world, associations and where to find a set.",
+  },
 ];
 
 function love({ tinylytics, config = {} }) {
@@ -1048,7 +1054,7 @@ function love({ tinylytics, config = {} }) {
     path: "/love/",
     title: `Kubb sites we love · ${SITE_TITLE}`,
     description:
-      "Kubb creates peace and unites people. Visit USA Kubb, the Kubb World Championship, Minnesota Kubb, Planet Kubb and JP's Backyard Games.",
+      "Kubb creates peace and unites people. Visit USA Kubb, the Kubb World Championship, Minnesota Kubb, Planet Kubb, JP's Backyard Games and Kubb World.",
     body,
     tinylytics,
     release: config.release?.text,
