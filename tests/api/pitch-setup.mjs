@@ -1,6 +1,7 @@
 // The api with accounts and the push receiver on one table, for the tests of pitches and
 // game modes: over the memory table or the DynamoDB table on a fake.
 import assert from "node:assert/strict";
+import { heldToRole } from "./push-role.mjs";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import { memoryRecords } from "../../backend/api/records.mjs";
@@ -97,7 +98,7 @@ export function setup({
       limits: socialLimits,
     },
   };
-  const api = createApi(options);
+  const api = heldToRole(createApi(options), store);
   let ip = 0;
   async function call(
     method,
