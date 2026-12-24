@@ -284,7 +284,7 @@ function rewards(base) {
   ];
   return `<section class="frame rewards" id="rewards" aria-labelledby="rewards-title">
   <h2 class="display rewards__title" id="rewards-title">Earn chips as you play</h2>
-  <p class="section__lede rewards__lede">Sign in to earn chips for your first ${CHIPS.perDay} eligible matches each day. Each new badge level earns extra chips. Spend them on emotes.</p>
+  <p class="section__lede rewards__lede">Sign in to earn chips. Kubb pays for your first ${CHIPS.perDay} eligible matches each day, and each of the other games has its own number. Each new badge level earns extra chips. Spend them on emotes.</p>
   <ul class="rewards__list">
     <li class="rewards__one">
       <div class="rewards__art"><img class="rewards__chip" ${CHIP_IMG} loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
@@ -497,7 +497,7 @@ function backSection(base) {
       <li>Three more <a href="/modes/">game modes</a>: Baseball Kubb, Speed Kubb and Power Kubb, which is in beta.</li>
       <li>A new throw: a hand swings the baton and you tap three times. Practice has a lesson.</li>
       <li>The game in English, Swedish, German or Spanish.</li>
-      <li>Chips for your first ${CHIPS.perDay} eligible matches each day, and emotes to spend them on.</li>
+      <li>Chips and badges in every game.</li>
     </ul>
   </div>
 </section>`;
