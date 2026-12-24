@@ -453,6 +453,20 @@ export class PitchChecked {
     return side;
   }
 
+  // What the player is told then. `giveUp` ends the match with no result.
+  lostSealCard(giveUp) {
+    return {
+      title: phrase("Opening throw lost"),
+      text: phrase(
+        "Return to the lobby and start a new game. This game won’t count.",
+      ),
+      actions: [
+        [phrase("Back to lobby"), giveUp, "go"],
+        [phrase("HOME"), this.home, "quiet"],
+      ],
+    };
+  }
+
   watchTogo() {
     const side = this.missingSeal();
     if (!side && this.lostSeal) {
@@ -475,14 +489,7 @@ export class PitchChecked {
       };
       this.lostSeal = {
         close: this.cards.notice({
-          title: phrase("Opening throw lost"),
-          text: phrase(
-            "Return to the lobby and start a new game. This game won’t count.",
-          ),
-          actions: [
-            [phrase("Back to lobby"), recover, "go"],
-            [phrase("HOME"), this.home, "quiet"],
-          ],
+          ...this.lostSealCard(recover),
           test: "opening-lost",
         }),
       };
@@ -581,7 +588,7 @@ export class PitchChecked {
       }
     }
     try {
-      this.game.adopt(snap);
+      this.game.adopt(snap, null, { partWay: this.local?.seq > 0 });
       // a race's own refused actions, again at once: before the aim the adopt opened
       // can throw (src/net/pitch.js retryRace)
       this.retryRace?.();

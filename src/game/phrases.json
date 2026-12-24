@@ -4754,6 +4754,16 @@
     "de": "Spielfeld wird geöffnet…",
     "es": "Abriendo el campo…"
   },
+  "Your opening throw is on another device": {
+    "sv": "Ditt öppningskast finns på en annan enhet",
+    "de": "Dein Eröffnungswurf ist auf einem anderen Gerät",
+    "es": "Tu lanzamiento inicial está en otro dispositivo"
+  },
+  "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.": {
+    "sv": "Öppna spelet på enheten du kastade på. Om det inte går kan du avsluta spelet. Då räknas det inte.",
+    "de": "Öffne dieses Spiel auf dem Gerät, auf dem du geworfen hast. Geht das nicht, kannst du das Spiel beenden. Es zählt dann nicht.",
+    "es": "Abre esta partida en el dispositivo desde el que lanzaste. Si no puedes, puedes terminarla. No contará."
+  },
   "Opening throw lost": {
     "sv": "Öppningskastet gick förlorat",
     "de": "Eröffnungswurf verloren",

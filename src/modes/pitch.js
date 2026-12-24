@@ -48,6 +48,10 @@ export const PITCH_WORDS = wordTable({
     sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
   longLine: (name) => sentence`${name} has not thrown for a week.`,
   end: "END THE GAME",
+  // a blind opening throw this device does not hold (Pitch.missingSeal)
+  elsewhere: "Your opening throw is on another device",
+  elsewhereText:
+    "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.",
   // a game begun under rules the mode has changed since (its `rev`)
   changedHost: (mode) =>
     sentence`${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
@@ -600,6 +604,20 @@ export class ModePitch extends LanePitch {
       test: "mode-changed",
     });
     this.closeOutOfStep = close;
+  }
+
+  // A seat here follows the account, so the throw is most likely safe on another of the
+  // player's devices: going back to that one comes first.
+  lostSealCard(giveUp) {
+    return {
+      kicker: this.mod.name,
+      title: T.elsewhere,
+      text: T.elsewhereText,
+      actions: [
+        [T.home, this.home, "go"],
+        [T.end, giveUp, "quiet"],
+      ],
+    };
   }
 
   // Somebody resigned: the next game is theirs to start, never begun by itself.
