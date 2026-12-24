@@ -25,6 +25,9 @@ export const gameBase = (production) =>
   production && PLAY_LIVE ? PLAY_ORIGIN : "";
 export const SITE_NAME = "Kubb: Throwing Wood";
 export const SITE_TITLE = "Kubb: Throwing Wood";
+// The home page's <title>: the name, then what it is in the words people search with
+// ("kubb game", "play online", "free"). Its share title stays the name alone.
+export const HOME_TITLE = `${SITE_TITLE} · A free kubb game to play online`;
 
 // Whether the game client is in place: practice, a match against the
 // computer and a pitch shared on a link are playable. While false, the home

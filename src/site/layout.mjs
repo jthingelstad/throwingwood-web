@@ -79,6 +79,8 @@ export function setStylesheets({ site, game }) {
 
 function head({
   title,
+  // the title a shared link shows (og:title), when it differs from the tab's
+  shareTitle = title,
   description,
   path,
   noindex,
@@ -104,7 +106,7 @@ ${pwa ? `${pwaHead()}\n` : ""}<link rel="stylesheet" href="${stylesheet}">
 <link rel="preload" href="/fonts/LondrinaSolid-Black.woff2" as="font" type="font/woff2" crossorigin>
 ${noindex ? "" : `<link rel="canonical" href="${url}">\n`}<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(SITE_NAME)}">
-<meta property="og:title" content="${esc(title)}">
+<meta property="og:title" content="${esc(shareTitle)}">
 <meta property="og:description" content="${esc(description)}">
 ${noindex ? "" : `<meta property="og:url" content="${url}">\n`}<meta property="og:image" content="${imageUrl}">
 <meta property="og:image:width" content="1200">
@@ -196,6 +198,7 @@ export function footer(release = null, path = "", { photo = true } = {}) {
 export function page({
   path,
   title,
+  shareTitle = title,
   description,
   body,
   bodyClass = "",
@@ -215,7 +218,7 @@ export function page({
   return `<!doctype html>
 <html lang="en">
 <head>
-${noReferrer ? '<meta name="referrer" content="no-referrer">\n' : ""}${head({ title, description, path, noindex, app, ld, pwa, ...share })}
+${noReferrer ? '<meta name="referrer" content="no-referrer">\n' : ""}${head({ title, shareTitle, description, path, noindex, app, ld, pwa, ...share })}
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ""}>
 <a class="skip" href="#main">Skip to the page</a>
