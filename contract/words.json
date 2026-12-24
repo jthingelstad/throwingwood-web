@@ -4109,9 +4109,9 @@
       "es": "Estuvo cerca."
     },
     "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.": {
-      "sv": "Den startades i en nyare version av spelet och kan inte fortsätta i den här. Den ligger kvar på enheten tills den nyare versionen öppnas här igen. Du kan spela en annan match nu.",
-      "de": "Sie wurde in einer neueren Version gestartet und kann in dieser nicht fortgesetzt werden. Sie bleibt auf diesem Gerät, bis die neuere Version hier wieder geöffnet wird. Du kannst jetzt eine andere Partie spielen.",
-      "es": "Se creó con una versión más reciente del juego y no se puede continuar en esta. Se queda en este dispositivo hasta que vuelvas a abrir aquí la versión más reciente. Ahora puedes jugar otra partida."
+      "sv": "Den startades i en nyare version av spelet och kan inte fortsätta i den här. Den ligger kvar på enheten, och du kan fortsätta den när den nyare versionen öppnas här igen. Du kan spela en annan match nu.",
+      "de": "Sie wurde in einer neueren Version gestartet und kann in dieser nicht fortgesetzt werden. Sie bleibt auf diesem Gerät gespeichert. Sobald hier wieder die neuere Version geöffnet ist, kannst du sie fortsetzen. Du kannst jetzt eine andere Partie spielen.",
+      "es": "Se creó con una versión más reciente del juego y no se puede continuar en esta. Se queda guardada en este dispositivo y podrás continuarla cuando vuelvas a abrir aquí la versión más reciente. Ahora puedes jugar otra partida."
     },
     "Its eyes light up and the baton kicks from side to side to a shower of notes.": {
       "sv": "Ögonen lyser och pinnen sparkar åt sidorna i ett regn av noter.",
@@ -10070,7 +10070,7 @@
     },
     "Your match is still kept": {
       "sv": "Din match finns kvar",
-      "de": "Deine Partie ist noch gespeichert",
+      "de": "Deine Partie bleibt gespeichert",
       "es": "Tu partida sigue guardada"
     },
     "Your match is waiting": {
