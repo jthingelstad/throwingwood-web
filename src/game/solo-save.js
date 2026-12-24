@@ -238,12 +238,12 @@ export const OLD_SAVE_WORDS = wordTable({
 
 // A kept match made on a newer engine than the page carries (keptSave's `newer`), told on
 // the way to the normal start until another match is started.
-export const NEWER_SAVE_WORDS = {
+export const NEWER_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Your match is still kept",
   text: "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.",
   ok: "OK",
-};
+});
 
 // A match in another tab, told once when it finds the slot taken by a newer one.
 export const YIELD_WORDS = wordTable({
