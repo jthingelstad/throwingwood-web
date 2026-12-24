@@ -6,7 +6,9 @@ import { phrase } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 
 export const RAMPS = ["slow", "steady", "quick"];
-export const RAMP = "steady"; // the engine's own, and what a new player gets
+// What a new player gets. At the engine's own ("steady") nobody went out for almost two
+// minutes in thirty whole games; at "quick" the first went about half a minute sooner.
+export const RAMP = "quick";
 
 const words = () => ({
   slow: [phrase("Slow"), phrase("x2 at 60 s, then every 45 s")],

@@ -11,6 +11,7 @@ import {
   newKnockouts,
   pressureAt,
 } from "../../src/modes/speed/many-extras.js";
+import { rampOption } from "../../src/modes/speed/many-ramp.js";
 import { landing, nextBaton } from "../../src/modes/speed/many-view.js";
 
 const lane = (more = {}) => ({
@@ -107,4 +108,11 @@ test("banners come one at a time, the showdown first, stale ones never", () => {
   assert.equal(b.at(5100), null);
   b.push({ kind: "out", ms: 1500 }, 5200);
   assert.equal(b.at(9000), null);
+});
+
+test("the ramp is quick unless another is named, and steady is the engine's own", () => {
+  assert.equal(rampOption(""), "quick");
+  assert.equal(rampOption("?ramp=slow"), "slow");
+  assert.equal(rampOption("?ramp=steady"), true);
+  assert.equal(rampOption("?ramp=wild"), "quick");
 });
