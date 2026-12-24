@@ -187,11 +187,13 @@ browserTest(
       await page.waitForSelector("[data-test=speed-end] h2", {
         timeout: 60000,
       });
-      await page.waitForFunction(
-        () => document.querySelector(".sp-full") != null,
-        null,
-        { timeout: 5000 },
-      );
+      // (the shade is the screen's, not the card's: no edge of it over the pitch)
+      const shade = await page.$eval("[data-test=speed-end]", (el) => {
+        const r = el.getBoundingClientRect();
+        return [getComputedStyle(el).backgroundImage, r.width, r.height];
+      });
+      assert.match(shade[0], /gradient/);
+      assert.deepEqual(shade.slice(1), [390, 844]);
       assert.equal(
         (await page.locator("[data-test=speed-rematch]").innerText()).trim(),
         "PLAY AGAIN",

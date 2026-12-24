@@ -4,7 +4,7 @@
 import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
-import { endHead, endWay } from "./pages.js";
+import { endHead, endWay, endWays } from "./pages.js";
 import { tooCloseHead, watchVerdict } from "./verdict.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
@@ -168,7 +168,7 @@ export function manyEnd(ctx) {
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
             : paid,
-          h("div.sp-end-go", again, other, home, games),
+          endWays(again, other, home, games),
         ],
       );
       unwatch?.();

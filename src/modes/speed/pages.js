@@ -87,6 +87,10 @@ export const endWay = (id, words, onclick, attrs) =>
     id === "again" ? WORDS.rematch : words,
   );
 
+// The ways on in a row: PLAY AGAIN, and the links together, under it where the row is short.
+export const endWays = (again, ...links) =>
+  h("div.sp-end-go", again, h("div.sp-end-links", ...links));
+
 // The top of either game's end card: who won, and how. It can change once shown
 // (verdict.js), and is read out when it does.
 export function endHead() {
@@ -258,7 +262,7 @@ export function end(ctx) {
           bestLine,
           h("div.sp-splits-wrap", table),
           paid,
-          h("div.sp-end-go", again, elsewhere, home, games),
+          endWays(again, elsewhere, home, games),
         ],
       );
       if (player) {
