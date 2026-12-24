@@ -1515,19 +1515,24 @@ export function createAccounts({
         proofAt: verified.verifiedAt,
       });
     },
-    // Asked before Create is offered, and again when it is chosen.
+    // Asked before Create is offered. An email that already has a player signs
+    // in by email instead. makeAccount refuses it again, atomically.
     async canCreate({ verifiedEmail }) {
       const email = emailOf(verifiedEmail);
-      return !!email && !(await lifecycle.heldByApple(email));
+      return (
+        !!email &&
+        !(await lifecycle.heldByApple(email)) &&
+        !(await store.get("email#" + hash("email", email), "acct"))
+      );
     },
     async create(verified) {
       const provider = appleIdentity(verified);
       const email = emailOf(verified.verifiedEmail);
-      if (!(await apple.canCreate(verified))) requireProof();
+      if (!email || (await lifecycle.heldByApple(email))) requireProof();
       const id = await makeAccount(email, [], provider);
       if (!id)
         throw new ApiError(
-          "player-exists",
+          "email-linked",
           "Verify the existing player first.",
           409,
         );

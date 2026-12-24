@@ -1027,8 +1027,10 @@ Apple JS popup with the exact HTTPS return URL on the play host at
    email flow first. To attach Apple after that sign-in, start a new link
    challenge. Only an explicitly chosen `account/apple/create` with
    `{ state, verifier }` can create the account. This requires an Apple-verified
-   email and the creation switch. A claimed address requires email proof.
-   `canCreate` is also false for a relay whose forwarding Apple says is off.
+   email and the creation switch. An address that already has a player is
+   409 `email-linked`: sign in by that email, then link Apple.
+   `canCreate` is false for an address that already has a player, and for a
+   relay whose forwarding Apple says is off.
    The answer includes the session and `{ account, made: true }`.
 4. A link gets `{ confirm: true, account }`. Confirm the player before calling
    `account/apple/link` with `{ state, verifier, account }`. Success is
