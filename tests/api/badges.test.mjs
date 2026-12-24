@@ -6,6 +6,7 @@
 // before 2.1; the card carries the adornment and the counts; off, nothing answers. The
 // engine's jobs are a fake here (the reel function's own runner is
 // tests/reel/badges.test.mjs, on the engine).
+import { readChipsStop, setChipsStop } from "../../backend/api/chips-stop.mjs";
 import { sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -2119,6 +2120,66 @@ for (const kind of ["memory", "dynamo"]) {
     assert.ok(await s.store.get(`first#game#${row.once}`, "paid"));
     await send(seeded(1), { cookie: bert.cookie, forAccount: bert.id });
     assert.deepEqual(await rows(s.store, bert.id, "match#device#"), []);
+  });
+
+  test(`${kind}: an account stopped from earning is paid for no Kubb match, until it is allowed again`, async () => {
+    const { s, a, send, balance } = await fastSetup();
+    const paid = async (sk) =>
+      (await rows(s.store, a.id, sk)).map((r) => r.paid);
+    const stop = (reason) =>
+      setChipsStop(s.store, a.id, reason, { now: () => 5 });
+    const summary = async () =>
+      (await s.call("GET", "/account/chips", { cookie: a.cookie })).json;
+    // from Home, then on a pitch
+    await send(seeded(1));
+    await s.api.deviceCheck(s.asked[0]);
+    await s.keepMatch({ n: 1, accounts: { A: [a.id], B: [null] } });
+    const before = await summary();
+    assert.equal(before.today.paid, 2);
+
+    const none = await stop("  ");
+    assert.equal(none.ok, false);
+    assert.deepEqual(await stop("made-up reason"), {
+      ok: true,
+      before: null,
+      after: { at: 5, reason: "made-up reason" },
+    });
+    await send(seeded(2));
+    await s.api.deviceCheck(s.asked.at(-1));
+    await s.keepMatch({ n: 2, accounts: { A: [a.id], B: [null] } });
+    // both kept, and won; neither paid nor counted in the day, as past its five
+    assert.deepEqual((await paid("match#device#")).sort((x, y) => x - y)[0], 0);
+    assert.equal((await rows(s.store, a.id, "match#")).length, 4);
+    assert.equal((await paid("match#")).filter((n) => n === 0).length, 2);
+    const during = await summary();
+    assert.equal(during.today.paid, 2);
+    assert.equal(during.streak, before.streak + 2);
+    // only a badge reached meanwhile added to the balance it had
+    const matches = (x) => x.recent.filter((r) => r.kind === "match").length;
+    assert.equal(matches(during), matches(before));
+    assert.ok(during.balance >= before.balance);
+    // no call of the player's says so
+    const out = await s.call("GET", "/account/export", { cookie: a.cookie });
+    for (const said of [during, out.json])
+      assert.doesNotMatch(JSON.stringify(said), /made-up reason|chips-stop/);
+
+    // allowed again: the next one pays
+    assert.deepEqual((await stop(null)).after, null);
+    assert.equal(await readChipsStop(s.store, a.id), null);
+    const had = await balance();
+    await send(seeded(3));
+    assert.ok((await balance()) > had);
+    assert.equal((await summary()).today.paid, 3);
+
+    // a mark that cannot be read pays as normal
+    await stop("made-up reason");
+    const { get } = s.store;
+    s.store.get = (pk, sk) =>
+      sk === "chips-stop"
+        ? Promise.reject(new Error("no answer"))
+        : get.call(s.store, pk, sk);
+    await send(seeded(4));
+    assert.equal((await summary()).today.paid, 4);
   });
 
   test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {

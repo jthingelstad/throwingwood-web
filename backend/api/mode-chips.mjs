@@ -11,6 +11,7 @@
 // The match's row (mode-games.mjs) keeps what it paid, in the same write as the balance,
 // so a match is paid once and `account/chips`, which the apps read, never names one.
 import { DEFAULT_ZONE, chipsWrite, dayEnds, matchChips } from "./chips.mjs";
+import { chipsStopped } from "./chips-stop.mjs";
 import { paidMark } from "./game-id.mjs";
 import { closed, openGate } from "./social-writes.mjs";
 import RULES from "./mode-chips.json" with { type: "json" };
@@ -66,6 +67,7 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
     const rec =
       pays && own ? payRecord(facts, row.actions ?? 0, own, left) : null;
     const marks = (once ?? []).map(paidMark);
+    const stopped = !!rec && (await chipsStopped(store, id));
     for (let attempt = 0; attempt < 6; attempt++) {
       // this row's own payment would have checked it in the same write
       const before =
@@ -90,7 +92,8 @@ export function createModeChips({ store, now = Date.now, rules = RULES }) {
         const at = now();
         const today = day(mode, at);
         const got = matchChips(rec, mode?.streak ?? 0, own);
-        const paid = paysMore(row.variant, today.n) ? got.amount : 0;
+        const paid =
+          !stopped && paysMore(row.variant, today.n) ? got.amount : 0;
         ops.push({
           put: {
             pk,
