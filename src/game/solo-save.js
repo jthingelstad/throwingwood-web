@@ -176,6 +176,12 @@ export function keptSave(engines, store = prefs) {
   return { save: null, old: beyond(s, carried, -1), newer: false };
 }
 
+// The match a resume card offered, read again for the slot's guard (takeSlot): the slot's,
+// or the one set aside while there was no room to bring it back (keptSave).
+export function offeredSave(store = prefs) {
+  return store.get(SAVE_KEY, null) ?? store.get(NEWER_KEY, null);
+}
+
 // The kept match if it can be offered (keptSave's `save`), or null.
 export function readSave(engines, store = prefs) {
   return keptSave(engines, store).save;

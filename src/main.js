@@ -91,6 +91,7 @@ import {
   keepSave,
   keptSave,
   newerKept,
+  offeredSave,
   SAVE_KEY,
   readSave,
   clearSave,
@@ -2488,7 +2489,7 @@ function startSolo(
   };
   const resume = async (offered) => {
     if (config.stage4) {
-      releaseSlot = await takeSlot("kubb", offered, () => prefs.get(SAVE_KEY));
+      releaseSlot = await takeSlot("kubb", offered, offeredSave);
       if (!releaseSlot) return occupied();
     }
     if (!(await own(offered.id))) return config.stage4 ? occupied() : begin();
@@ -2573,14 +2574,14 @@ function startSolo(
       resume: () => resume(save),
       fresh: async () => {
         const drop = config.stage4
-          ? await takeSlot("kubb", save, () => prefs.get(SAVE_KEY))
+          ? await takeSlot("kubb", save, offeredSave)
           : null;
         if (config.stage4 && !drop) return occupied();
         if (await own(save.id)) {
           clearSave(save.id);
           letGo(save.id);
         }
-        drop?.();
+        await drop?.();
         begin();
       },
     });
