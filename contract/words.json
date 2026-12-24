@@ -8233,10 +8233,10 @@
       "de": "Das Spiel erscheint hier, sobald es beginnt.",
       "es": "La partida aparecerá aquí cuando empiece."
     },
-    "The game starts when they open it. Leave any time: it waits in Games.": {
-      "sv": "Spelet börjar när de öppnar det. Du kan gå när du vill. Spelet väntar under Spel.",
-      "de": "Das Spiel beginnt, sobald sie es öffnen. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
-      "es": "La partida empieza cuando abran el enlace. Puedes salir cuando quieras. La partida te espera en Partidas."
+    "The game starts when they open it and sign in. Leave any time: it waits in Games.": {
+      "sv": "Spelet börjar när de öppnar länken och loggar in. Du kan gå när du vill. Spelet väntar under Spel.",
+      "de": "Das Spiel beginnt, sobald sie den Link öffnen und sich anmelden. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
+      "es": "La partida empieza cuando abran el enlace e inicien sesión. Puedes salir cuando quieras. La partida te espera en Partidas."
     },
     "The game stopped": {
       "sv": "Spelet stannade",
@@ -10482,6 +10482,11 @@
       "sv": "· ÅTERANSLUTER",
       "de": "· VERBINDE ERNEUT",
       "es": "· RECONECTANDO"
+    },
+    "You need a free account to play together.": {
+      "sv": "Du behöver ett gratiskonto för att spela tillsammans.",
+      "de": "Zum gemeinsamen Spielen brauchst du ein kostenloses Konto.",
+      "es": "Necesitas una cuenta gratuita para jugar con otras personas."
     }
   },
   "lobby": {

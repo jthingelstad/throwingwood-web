@@ -14,7 +14,7 @@ import { optionRows, optionWords } from "./options.js";
 export const LOBBY_WORDS = wordTable({
   waiting: "Send the link to a friend",
   waitingLine:
-    "The game starts when they open it. Leave any time: it waits in Games.",
+    "The game starts when they open it and sign in. Leave any time: it waits in Games.",
   ready: "Here we go",
   readyLine: "The game is about to start.",
   watching: "You are watching",

@@ -24,8 +24,10 @@ import {
 } from "./look-parts.jsx";
 
 // what the hand's instruction stands clear of (placeCue): the header's pill and whose
-// throw it is, a mode's own line, the turn's card and Practice's buttons
-const CUE_UNDER = ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray";
+// throw it is, a mode's own line, the turn's card, Practice's buttons and the last
+// throw's result while it shows
+const CUE_UNDER =
+  ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray, .flag, .chip, .rest";
 
 // The verdict chips under the flag, from the core's words (throwplan.lua
 // plan.verdictText): on target, power and release read "POWER ON" and
@@ -480,6 +482,12 @@ export class Hud {
     );
   }
 
+  // where the last throw's result was put, a frame after its words (game.js)
+  centerTop() {
+    const root = this.root.ownerDocument?.documentElement;
+    return root?.style?.getPropertyValue?.("--center-t") ?? "";
+  }
+
   // The hand's instruction at its place in the stylesheet, or lower, under the lines and
   // labels that are there already. Measured once for each new line of it,
   // and again when the screen turns.
@@ -799,7 +807,7 @@ export class Hud {
     if (cue) this.text(this.cue, cue);
     this.placeCue(
       cue
-        ? `${cue} ${st.who?.text ?? ""} ${st.layout?.W}x${st.layout?.H}`
+        ? `${cue} ${st.who?.text ?? ""} ${st.layout?.W}x${st.layout?.H} ${JSON.stringify(st.verdicts ?? null)} ${st.flag ?? ""} ${st.restText ?? ""} ${this.centerTop()}`
         : null,
     );
     if (st.hand4 && act) this.hint.dataset.hand = step;

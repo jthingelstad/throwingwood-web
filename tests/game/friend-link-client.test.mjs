@@ -96,6 +96,33 @@ for (const variant of ["baseball", "power"])
     },
   );
 
+browserTest(
+  "a friend signed out reads who asks, and to which game",
+  async () => {
+    const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+    const host = await player("Hazelgrove", true);
+    const ctx = await site.browser.newContext(VIEWPORTS.portrait);
+    try {
+      await host.goto(
+        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
+      );
+      await joined(host);
+      const code = await host.evaluate(() => window.__kubb.pitch.code);
+      const guest = await ctx.newPage();
+      await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
+      const card = guest.locator("[data-test=mode-signed-out]");
+      await card.waitFor({ timeout: 20000 });
+      assert.match(
+        await card.innerText(),
+        /\w+ invites you to Power Kubb\. You need a free account/,
+      );
+    } finally {
+      await ctx.close();
+      await host.context().close();
+    }
+  },
+);
+
 browserTest("a link that lost its mode still opens the game", async () => {
   const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
   const host = await player("Hazelnut", true);
@@ -114,30 +141,75 @@ browserTest("a link that lost its mode still opens the game", async () => {
   }
 });
 
-browserTest(
-  "a new player finds the running game a friend's link began, from Home",
-  async () => {
-    const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
-    const host = await player("Hazelrun", true);
-    const guest = await player("Larchrun", true, { fresh: true });
-    try {
-      await host.goto(
-        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
-      );
-      await joined(host);
-      const code = await host.evaluate(() => window.__kubb.pitch.code);
-      await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
-      await joined(guest);
-      await guest.waitForFunction(
-        () => window.__kubb.pitch.state().mode === "match",
-        null,
-        { timeout: 20000 },
-      );
-      await guest.goto(`${site.base}/play/?social=accounts`);
-      await guest.waitForSelector("[data-test=modes]", { timeout: 15000 });
-    } finally {
-      await host.context().close();
-      await guest.context().close();
-    }
-  },
-);
+for (const variant of ["baseball", "power", "speed"])
+  browserTest(
+    `${variant}: a new player finds a friend's running game again from Home, after a reload and on a second device`,
+    async () => {
+      const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+      const host = await player(`Hazelrun${variant}`, true);
+      const guest = await player(`Larchrun${variant}`, true, { fresh: true });
+      const second = await site.browser.newContext(VIEWPORTS.portrait);
+      try {
+        await host.goto(
+          `${site.base}/p/k7m2qx4pz9ab?variant=${variant}&make=1${more}`,
+        );
+        await joined(host);
+        const code = await host.evaluate(() => window.__kubb.pitch.code);
+        await guest.goto(`${site.base}/p/${code}?variant=${variant}${more}`);
+        await joined(guest);
+        await guest.waitForFunction(
+          () => window.__kubb.pitch.state().mode === "match",
+          null,
+          { timeout: 30000 },
+        );
+
+        // from Home to the game's row, and by it into the same match
+        const wayBack = async (page) => {
+          // (a reload keeps the Games tab, with the modes behind it)
+          await page.waitForSelector("[data-test=modes]", {
+            state: "attached",
+            timeout: 15000,
+          });
+          for (let i = 0; i < 4; i++) {
+            const now = await page.evaluate(() =>
+              JSON.parse(localStorage.getItem("kubb:mode") ?? "null"),
+            );
+            if (now === variant) break;
+            await page.click("[data-test=modes-next]");
+          }
+          await page.click("[data-test=tab-games]");
+          const row = page.locator(`[data-test=mode-game][href*="${code}"]`);
+          await row.waitFor({ timeout: 15000 });
+          return row;
+        };
+        await guest.goto(`${site.base}/play/?social=accounts`);
+        await wayBack(guest);
+        await guest.reload();
+        await wayBack(guest);
+
+        // the same account on a device that has never played
+        await second.addCookies(await guest.context().cookies());
+        const other = await second.newPage();
+        await other.goto(`${site.base}/play/?social=accounts`);
+        const row = await wayBack(other);
+        const href = await row.getAttribute("href");
+        await other.goto(
+          `${new URL(href, site.base)}${href.includes("?") ? "" : "?1"}${more}`,
+        );
+        await other.waitForFunction(
+          () => window.__kubb?.pitch?.state?.().mode === "match",
+          null,
+          { timeout: 30000 },
+        );
+        assert.equal(
+          await other.evaluate(() => !!window.__kubb.pitch.state().playing),
+          true,
+          "in their own seat",
+        );
+      } finally {
+        await second.close();
+        await host.context().close();
+        await guest.context().close();
+      }
+    },
+  );

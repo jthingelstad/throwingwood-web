@@ -137,6 +137,13 @@ test("the end says how a game ended when it was not the plain way", () => {
     howWords(["Club Bot resigned", ...totals], names),
     "Club Bot resigned",
   );
+  // the engine's name for the bot's side is never shown
+  const own = ["Ole: 380 power, 2 moves", "Computer: 180 power, 1 move"];
+  assert.equal(howWords(own, names, "Club Bot"), null);
+  assert.equal(
+    howWords(["Computer's bomb took the king", ...own], names, "Club Bot"),
+    "Club Bot's bomb took the king",
+  );
 });
 
 test("a fixture's purchase spends and arms; one out of reach is refused", () => {

@@ -159,3 +159,135 @@ browserTest(
     }
   },
 );
+
+for (const [what, viewport] of [
+  ["upright", [375, 667]],
+  ["on a desktop", [1440, 900]],
+])
+  browserTest(
+    `Baseball ${what}: the instruction is clear of the last throw's result and of an emote`,
+    async () => {
+      const ctx = await site.browser.newContext({
+        viewport: { width: viewport[0], height: viewport[1] },
+      });
+      try {
+        await played(ctx);
+        await ctx.addInitScript(() =>
+          localStorage.setItem("kubb:handTaught", "true"),
+        );
+        const page = await ctx.newPage();
+        await page.goto(
+          `${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1&variant=baseball`,
+        );
+        await page.click("[data-test=setup-go]", { timeout: 30000 });
+        await page.waitForFunction(
+          () => {
+            const g = window.__kubb?.game;
+            return g?.phase === "aim" && g.mayAct() && g.out?.dial?.timing;
+          },
+          null,
+          { timeout: 40000 },
+        );
+        const cue = "[data-test=hand-cue]:not([hidden])";
+        await page.evaluate(() => {
+          const g = window.__kubb.game;
+          // (the opening throw's card, which later turns do not have)
+          for (const el of document.querySelectorAll(".cue-card")) el.remove();
+          // the last throw's advice stands before the next press, with its result
+          const advice = { hint: "left" };
+          Object.defineProperty(g, "comparison", {
+            get: () => advice,
+            set: () => {},
+          });
+          g.drawHandContact = () => {};
+          g.result = {
+            flag: "MISS",
+            verdicts: {
+              power: "ON",
+              release: "LATE",
+              steady: "STEADY",
+              side: "PULLED LEFT",
+            },
+            age: -1000,
+          };
+        });
+        await page.waitForSelector(cue);
+        await page.waitForSelector("[data-test=verdicts] .chip");
+        const clear = () =>
+          page.evaluate(() => {
+            const box = (el) => el.getBoundingClientRect();
+            const c = box(document.querySelector("[data-test=hand-cue]"));
+            return [
+              ...document.querySelectorAll(
+                ".center .flag, .center .chip, .emote-place[data-place=far]",
+              ),
+            ]
+              .map((el) => [el.className, box(el)])
+              .filter(
+                ([, r]) =>
+                  r.width &&
+                  r.left < c.right &&
+                  r.right > c.left &&
+                  r.top < c.bottom &&
+                  r.bottom > c.top,
+              )
+              .map(([name]) => name);
+          });
+        assert.deepEqual(await clear(), []);
+        if (viewport[0] > viewport[1]) {
+          await page.evaluate(() => {
+            window.__kubb.game.result = null;
+            document.querySelector(".emote-place[data-place=far]").hidden =
+              false;
+          });
+          assert.deepEqual(await clear(), []);
+        }
+      } finally {
+        await ctx.close();
+      }
+    },
+  );
+
+browserTest(
+  "Power sideways: the last throw's result has the place to itself",
+  async () => {
+    const ctx = await site.browser.newContext({
+      viewport: { width: 667, height: 375 },
+    });
+    try {
+      await played(ctx);
+      const page = await ctx.newPage();
+      await page.goto(
+        `${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1&variant=power`,
+      );
+      await page.click("[data-test=setup-go]", { timeout: 30000 });
+      await page.waitForFunction(
+        () => window.__kubb?.game?.phase === "aim" && window.__kubb.game.need,
+        null,
+        { timeout: 40000 },
+      );
+      await page.evaluate(() => {
+        window.__kubb.game.result = { flag: "IN FOR NOW", age: -1000 };
+      });
+      await page.waitForSelector("[data-test=flag]:not([hidden])");
+      const seen = (sel) =>
+        page.evaluate(
+          (s) => getComputedStyle(document.querySelector(s)).visibility,
+          sel,
+        );
+      // no icon of the next move over it
+      assert.equal(await seen(".pw.low .pw-next"), "hidden");
+      assert.equal(await seen("#ui > .center"), "visible");
+      // and it gives way to the question of where a move goes
+      await page.evaluate(() => {
+        const pick = document.createElement("div");
+        pick.className = "pw-pick";
+        pick.innerHTML = '<div class="pw-ask"></div>';
+        document.querySelector(".pw").append(pick);
+      });
+      assert.equal(await seen("#ui > .center"), "hidden");
+    } finally {
+      await ctx.close();
+    }
+  },
+);
