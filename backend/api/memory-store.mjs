@@ -266,6 +266,15 @@ export function memoryStore({ now = Date.now } = {}) {
     async countGameShare(day, who, caps, exp) {
       return countBytes(`games#${day}|share#${who}`, caps, exp);
     },
+    async returnGameShare(day, who, bytes) {
+      const row = items.get(`games#${day}|share#${who}`);
+      if (row)
+        items.set(`games#${day}|share#${who}`, {
+          ...row,
+          n: row.n - 1,
+          b: row.b - bytes,
+        });
+    },
     async countRecord(kind, day, caps, exp) {
       return countBytes(`${kind}s#${day}|count`, caps, exp);
     },

@@ -715,6 +715,18 @@ export function dynamoStore({ client, table, now = Date.now }) {
     // games#<day> | share#<who> (the role's games# keys already)
     countGameShare: (day, who, caps, exp) =>
       countDayBytes(`games#${day}`, caps, exp, `share#${who}`),
+    // one counted there and then refused: taken off again
+    returnGameShare: (day, who, bytes) =>
+      client.send(
+        new UpdateCommand({
+          TableName: table,
+          Key: { pk: `games#${day}`, sk: `share#${who}` },
+          UpdateExpression: "ADD #n :one, #b :bytes",
+          ConditionExpression: "attribute_exists(#n)",
+          ExpressionAttributeNames: { "#n": "n", "#b": "b" },
+          ExpressionAttributeValues: { ":one": -1, ":bytes": -bytes },
+        }),
+      ),
     // the web game's error reports: reports#<day> | errors (the role's reports# keys)
     countErrors: (day, caps, exp) =>
       countDayBytes(`reports#${day}`, caps, exp, "errors"),

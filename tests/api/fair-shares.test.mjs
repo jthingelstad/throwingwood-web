@@ -71,10 +71,11 @@ function setup(kind, { limits = {}, accountLimits = {} } = {}) {
       { email, turnstile: "ok", newsletter: false },
       { ip },
     );
+  const verify = (token) => call("/account/verify", { token });
   async function signIn(email) {
     assert.equal((await start(email)).status, 202);
     const token = /#t=([A-Za-z0-9_-]+)/.exec(mails.at(-1).text)[1];
-    const res = await call("/account/verify", { token });
+    const res = await verify(token);
     assert.equal(res.status, 200);
     return res.headers["set-cookie"].split(";")[0];
   }
@@ -82,6 +83,7 @@ function setup(kind, { limits = {}, accountLimits = {} } = {}) {
   return {
     start,
     signIn,
+    verify,
     send,
     mails,
     lines,
@@ -153,6 +155,38 @@ for (const kind of ["memory", "dynamo"]) {
         200,
         "the other half of the day is there",
       );
+    s.advance(DAY);
+    // a day later the network is full again: what it refuses is not the player's to lose
+    for (let i = 0; i < 4; i++)
+      assert.equal((await s.send({ ip })).status, 200);
+    for (const cookie of players.slice(0, 2))
+      for (let i = 0; i < 2; i++)
+        assert.equal((await s.send({ ip, cookie })).status, 200);
+    for (let i = 0; i < 3; i++)
+      assert.equal((await s.send({ ip, cookie: players[4] })).status, 429);
+    for (let i = 0; i < 2; i++)
+      assert.equal(
+        (await s.send({ ip: "198.51.100.4", cookie: players[4] })).status,
+        200,
+        "from home the whole share is there",
+      );
+  });
+
+  test(`${kind}: a full day gives a refused game back to its shares`, async () => {
+    const s = setup(kind, { limits: day });
+    const cookie = await s.signIn("a@example.com");
+    const back = [];
+    const { returnGameShare } = s.games;
+    s.games.returnGameShare = (...a) => {
+      back.push(a[1].split("#")[0]);
+      return returnGameShare(...a);
+    };
+    s.games.countRecord = async () => false;
+    assert.equal((await s.send({ cookie })).status, 429);
+    assert.deepEqual(back, ["acct", "net"]);
+    s.games.countRecord = async () => true;
+    for (let i = 0; i < 2; i++)
+      assert.equal((await s.send({ cookie })).status, 200);
   });
 
   test(`${kind}: the shares hold for bytes too, and no cap is no share`, async () => {
@@ -194,6 +228,15 @@ for (const kind of ["memory", "dynamo"]) {
     s.advance(DAY);
     assert.equal((await s.start("z@example.com")).status, 202);
     assert.equal(s.mails.length, 6);
+  });
+
+  test(`${kind}: a code sent before the day's mail ran out still signs in`, async () => {
+    const s = setup(kind, { accountLimits: { newMailsPerDay: 1 } });
+    await s.start("new@example.com");
+    const token = /#t=([A-Za-z0-9_-]+)/.exec(s.mails.at(-1).text)[1];
+    assert.equal((await s.start("new@example.com")).status, 202);
+    assert.equal(s.mails.length, 1);
+    assert.equal((await s.verify(token)).status, 200);
   });
 
   test(`${kind}: one wider network's sign-in mails a day`, async () => {
