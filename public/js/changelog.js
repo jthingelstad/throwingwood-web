@@ -26,7 +26,12 @@ if (bar) {
   // A link to an entry (Playing now, or a shared #web-1.6.0) shows everything when
   // the filter hides that entry, so the link reaches it.
   const reveal = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return; // a malformed fragment (#%) names no entry
+    }
     const target = document.getElementById(id);
     if (target?.matches(".change[hidden]")) {
       show("", true);

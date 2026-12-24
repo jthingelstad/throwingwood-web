@@ -213,9 +213,10 @@ async function cachedFile(request) {
   const path = new URL(request.url).pathname;
   if (path.startsWith("/art/")) return artFile(cache, request, path);
   const response = await fetch(request);
-  // a hashed asset never changes: kept for this build
+  // a hashed asset never changes: kept for this build (best effort, as keptArt: a full
+  // disk or quota still gives the page the file the network just answered)
   if (response.ok && path.startsWith("/assets/"))
-    await cache.put(request, response.clone());
+    await cache.put(request, response.clone()).catch(() => {});
   return response;
 }
 
