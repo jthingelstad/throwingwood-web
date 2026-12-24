@@ -1236,6 +1236,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
+  min-width: 0;
   line-height: 1;
   white-space: nowrap;
 }

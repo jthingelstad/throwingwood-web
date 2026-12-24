@@ -2010,9 +2010,9 @@
     "es": "DESCARGAR MIS DATOS"
   },
   "DRIVE": {
-    "sv": "LÅGT KAST",
-    "de": "FLACHWURF",
-    "es": "LANZAMIENTO RASO"
+    "sv": "LÅGT",
+    "de": "FLACH",
+    "es": "RASO"
   },
   "Dead Heat": {
     "sv": "Dött lopp",
@@ -4020,9 +4020,9 @@
     "es": "Siguiente"
   },
   "Next throw: crack": {
-    "sv": "Nästa kast ger en spricka",
-    "de": "Nächster Wurf bringt einen Riss",
-    "es": "Próximo lanzamiento: una grieta"
+    "sv": "Snart: en spricka",
+    "de": "Gleich: ein Riss",
+    "es": "Luego: una grieta"
   },
   "Next up": {
     "sv": "På tur",
@@ -4563,6 +4563,11 @@
     "sv": "Visas i Spelar nu. Alla kan gå med.",
     "de": "Unter „Jetzt aktiv“. Alle können beitreten.",
     "es": "Aparece en «Jugando ahora». Cualquiera puede entrar."
+  },
+  "+1 run · +1 king": {
+    "sv": "+1 poäng · +1 kung",
+    "de": "+1 Run · +1 König",
+    "es": "+1 carrera · +1 rey"
   },
   "On the rebound · +1 run · +1 king": {
     "sv": "På studs · +1 poäng · +1 kung",

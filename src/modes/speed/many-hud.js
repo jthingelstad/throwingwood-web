@@ -137,6 +137,16 @@ function fieldRow() {
   };
 }
 
+// A line made smaller until it is whole in its place: a language with longer words says as
+// much as English does. Called when its words change.
+function fit(el) {
+  el.style.fontSize = "";
+  const { clientWidth: room, scrollWidth: wide } = el;
+  if (!room || wide <= room) return;
+  const size = parseFloat(getComputedStyle(el).fontSize);
+  el.style.fontSize = `${Math.max(11, Math.floor(((size * room) / wide) * 10) / 10)}px`;
+}
+
 export function makeManyHud(ctx, race) {
   const root = h("div.sp.many", { "data-test": "many-hud" });
   // your place: the one thing read first
@@ -287,6 +297,7 @@ export function makeManyHud(ctx, race) {
     hit.className = `many-hit sp-word${c ? ` many-${c.kind}` : ""}`;
     hit.textContent = c?.text ?? "";
     if (!c) return;
+    fit(hit);
     // (again from the start when the same words come twice)
     hit.style.animation = "none";
     void hit.offsetWidth;
@@ -358,6 +369,8 @@ export function makeManyHud(ctx, race) {
         : words.line ||
           (f.n >= f.max ? phrase("Full!") : sentence`${f.n} of ${f.max}`);
     const more = over || mine?.out ? "" : words.more;
+    const anew =
+      comingLine.textContent !== line || comingMore.textContent !== more;
     if (comingLine.textContent !== line) {
       // (a phone held sideways has room for "Next" alone: style.css)
       const [next, rest] = line.split(" throw:");
@@ -367,6 +380,7 @@ export function makeManyHud(ctx, race) {
     }
     if (comingMore.textContent !== more) comingMore.textContent = more;
     comingMore.hidden = !more;
+    if (anew) fit(coming);
     const bad = !!over || crack;
     coming.dataset.soon = bad || f.n >= f.max ? "1" : words.line ? "0" : "";
     plate.dataset.full = bad
