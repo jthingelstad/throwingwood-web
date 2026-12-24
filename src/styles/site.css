@@ -1364,6 +1364,7 @@ main > section.rewards {
   padding-block: clamp(3rem, 8vw, 6rem);
 }
 h2.together__title,
+h2.modes__title,
 h2.rewards__title {
   font-size: clamp(2.6rem, 6vw, 5rem);
   line-height: 0.95;
@@ -1651,6 +1652,38 @@ h2.scenes__title {
 }
 .scene-tile:hover .scene-tile__name,
 .scene-tile:focus-visible .scene-tile__name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.modes__title,
+.modes__title ~ p {
+  text-align: center;
+}
+.mode-grid {
+  list-style: none;
+  margin: 1.4rem 0 1.2rem;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.4rem;
+}
+.mode-grid p {
+  margin: 0.2rem 0 0;
+}
+.mode-tile {
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.mode-tile__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mode-tile:hover .scene-tile__name,
+.mode-tile:focus-visible .scene-tile__name {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;

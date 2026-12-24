@@ -6,6 +6,8 @@ description: Kubb on grass, sand, snow, foam and Mars. Each of the game's nine s
 lede: A scene is where you play. Each has its own ground, its own kubb set and its own sounds, and the ground changes how the wood bounces, slides and stops.
 ---
 
+You play Kubb in these scenes. The other [game modes](/modes/) each have a place of their own.
+
 Pick a scene before a match, or in the lobby of a pitch. They come in three rows: everyday places, demanding ones, and a few that could never be real. Each clip is the highlights of a match against a bot in that scene, played on its own ground. The pictures are the watcher's view of each pitch.
 
 ## Everyday

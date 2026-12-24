@@ -37,7 +37,7 @@ ${
   GAME_READY
     ? `## Play
 
-- [Play in your browser](${play}): a full match against a bot at Beginner, Club or Pro, in nine scenes; a pitch with friends on a link, up to six a side, where a bot can fill an empty side; the practice pitch, where nothing counts; or the computer playing itself.
+- [Play in your browser](${play}): a full match against a bot at Beginner, Club or Pro, in nine scenes; a pitch with friends on a link, up to six a side, where a bot can fill an empty side; the practice pitch, where nothing counts; or the computer playing itself. The other modes, Baseball Kubb, Speed Kubb and Power Kubb (Beta), are one against one, against a bot or a friend.
 - [The practice pitch](${gameOrigin}/practice/): throw batons, no match around it.
 - A pitch is shared by its link, at ${gameOrigin}/p/<code>. Those pages are one group's game and are not indexed.
 - The throw in the browser: tap ${throwSequence(stage4)} On a keyboard press Space for each step.
@@ -56,7 +56,7 @@ ${rules}
 - [Game modes](${ORIGIN}/modes/): how to play Kubb, Baseball Kubb, Speed Kubb (King Race and Kubb 99) and Power Kubb, which is in beta.
 - [How the throw works](${ORIGIN}/throw/): THROW, POWER and RELEASE, difficulty settings, aim, arc, tilt and physics.
 - [Playing with friends](${ORIGIN}/play-together/): a pitch on a link, bots, watching, replays and embeds.
-- [The nine scenes](${ORIGIN}/scenes/): Park, Beach, Camping, Tournament, Court, Snow, Black & White, Techno and Mars, and how each ground changes the wood.
+- [The nine scenes](${ORIGIN}/scenes/): Park, Beach, Camping, Tournament, Court, Snow, Black & White, Techno and Mars, and how each ground changes the wood. Kubb is played in these; the other modes each have a place of their own.
 - [Questions](${ORIGIN}/faq/): is it free, which rules, phones and browsers together, the bots' levels, who makes it.
 - [iPhone and iPad](${ORIGIN}/ios/): the app, ${store}. A phone and a browser can share one match. New versions can be tested early on TestFlight.
 - [Android ${ANDROID_PREVIEW.label}](${ORIGIN}/#on-android): free APK for 64-bit devices running Android 10 or newer, with [installation instructions](${ANDROID_PREVIEW.instructions}).

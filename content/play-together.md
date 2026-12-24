@@ -10,10 +10,14 @@ lede: Start a pitch and send its link. Everyone plays on their own screen, where
 
 Choose NEW PITCH on Pick a pitch. As a guest you can make a Quick Pitch for the day. Sign in to make a pitch you can come back to. Send the link to friends by message or email. If you set a PIN, send that too. Each friend opens the link and picks a side. When everyone is in, the host presses PLAY.
 
-- **Up to six a side.** Each team throws in turn, in the order the lobby shows. Everyone gets their share of the batons.
+- **Up to six a side.** In Kubb, each team throws in turn, in the order the lobby shows. Everyone gets their share of the batons.
 - **Invite only or open.** An invite-only pitch is for people with the link. Look for open pitches on Pick a pitch, where you can join a side or watch.
 - **Phones and browsers together.** The [iPhone and iPad app](/ios/) joins the same pitches as a browser, as long as it is up to date.
 - **Your own throw.** Each person picks Easy, Standard or Hard for their own throw. The lobby shows everyone's, so a handicap is out in the open.
+
+## Other modes with a friend
+
+Baseball Kubb, King Race and Power Kubb are one against one. You both sign in, and you both need a browser or version 4.0 or newer of the app. [Game modes](/modes/) says how each one plays.
 
 ## Bots
 
