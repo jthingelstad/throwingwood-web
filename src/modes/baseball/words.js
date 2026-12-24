@@ -1,6 +1,15 @@
+import {
+  cap,
+  phrase,
+  placeNumber,
+  sentence,
+  wordTable,
+} from "../../game/translate.js";
+import { language } from "../../game/language.js";
+import { localize } from "../../game/messages.js";
 // Every word Baseball Kubb says, from the Baseball view (docs/MODES.md, `view`), the need
 // and the two sides' names. Pure: tests/modes/baseball-words.test.mjs.
-const COUNT = [
+const COUNT = wordTable([
   "no",
   "one",
   "two",
@@ -12,15 +21,19 @@ const COUNT = [
   "eight",
   "nine",
   "ten",
-];
+]);
 export const other = (side) => (side === "A" ? "B" : "A");
 export const homeOf = (view) => other(view.away);
 export const count = (n) => COUNT[n] ?? String(n);
-export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export { cap };
 const many = (n, one, more = `${one}s`) =>
-  `${count(n)} ${n === 1 ? one : more}`;
-export const ordinal = (n) =>
-  `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`;
+  `${count(n)} ${phrase(n === 1 ? one : more)}`;
+export const ordinal = (n, context = "inning") =>
+  placeNumber(
+    n,
+    `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`,
+    context,
+  );
 
 // The side at bat: away in the top, home in the bottom, and in a throw-off away until it
 // has thrown.
@@ -42,64 +55,69 @@ export const inningsOf = (view) =>
 export const lastInning = (view) => (view?.inning ?? 0) >= inningsOf(view);
 
 export const halfName = (view) =>
-  `${view.half === "bottom" ? "Bottom" : "Top"} ${ordinal(view.inning)}`;
+  `${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} ${ordinal(view.inning, "half")}`;
 
 // A game in a few words, for the list of games: "Bottom of the 4th, 3 to 3", the player's
 // own side (A against the computer) first.
 export function brief(view) {
   if (!view) return null;
-  const runs = `${view.line?.A?.R ?? 0} to ${view.line?.B?.R ?? 0}`;
-  if (view.phase === "lag" || view.phase === "choose") return "The lag";
-  if (view.phase === "throwoff") return `Throw-off, ${runs}`;
-  if (view.phase === "over") return `Final, ${runs}`;
-  return `${view.half === "bottom" ? "Bottom" : "Top"} of the ${ordinal(view.inning)}, ${runs}`;
+  const runs = sentence`${view.line?.A?.R ?? 0} to ${view.line?.B?.R ?? 0}`;
+  if (view.phase === "lag" || view.phase === "choose") return phrase("The lag");
+  if (view.phase === "throwoff") return sentence`Throw-off, ${runs}`;
+  if (view.phase === "over")
+    return localize("baseball.final", {
+      a: view.line?.A?.R ?? 0,
+      b: view.line?.B?.R ?? 0,
+    });
+  return sentence`${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} of the ${ordinal(view.inning)}, ${runs}`;
 }
 
 // The line under the score: the half and who does what.
 export function status(view, need, name) {
-  if (view.phase === "lag") return "The lag · closest to the king wins it";
+  if (view.phase === "lag")
+    return phrase("The lag · closest to the king wins it");
   if (view.phase === "choose")
-    return `${name(view.chooser ?? "A")} won the lag`;
-  if (view.phase === "over") return "Final";
+    return sentence`${name(view.chooser ?? "A")} won the lag`;
+  if (view.phase === "over") return phrase("Final");
   const up = name(batting(view));
   if (view.phase === "throwoff")
-    return `Throw-off, round ${view.throwoff?.round ?? 1} · ${up}`;
+    return sentence`Throw-off, round ${view.throwoff?.round ?? 1} · ${up}`;
   const half = halfName(view);
   if (need?.kind === "raise")
-    return `${half} · ${name(need.side ?? other(batting(view)))} raises`;
+    return sentence`${half} · ${name(need.side ?? other(batting(view)))} raises`;
   if (need?.kind === "punish")
-    return `${half} · ${name(need.side ?? other(batting(view)))} places a kubb`;
+    return sentence`${half} · ${name(need.side ?? other(batting(view)))} places a kubb`;
   const s = need?.setup;
   if (s?.kind === "toss")
     return s.of > 0
-      ? `${half} · ${up} inkasts, ${s.n} of ${s.of}`
-      : `${half} · ${up} inkasts`;
-  if (s?.kingShot) return `${half} · ${up}, at the king`;
-  if (view.strikes === 2) return `${half} · ${up}, one strike to go`;
-  return `${half} · ${up} at bat`;
+      ? sentence`${half} · ${up} inkasts, ${s.n} of ${s.of}`
+      : sentence`${half} · ${up} inkasts`;
+  if (s?.kingShot) return sentence`${half} · ${up}, at the king`;
+  if (view.strikes === 2) return sentence`${half} · ${up}, one strike to go`;
+  return sentence`${half} · ${up} at bat`;
 }
 
 // The lag, once its winner has chosen: who won it and what they took.
 export const lagSays = (chooser, view, name) =>
   chooser
-    ? `${name(chooser)} won the lag and bats ${chooser === view.away ? "first" : "last"}`
-    : `${name(view.away)} bats first`;
+    ? sentence`${name(chooser)} won the lag and bats ${chooser === view.away ? phrase("first") : phrase("last")}`
+    : sentence`${name(view.away)} bats first`;
 
 // ---------- what just happened, said big ----------
 
-const WHY = {
+const WHY = wordTable({
   king: "Missed the king",
   illegal: "Not a legal throw",
   base: "Clear the field kubbs first. The base stands again",
-};
+});
 
 // Why a base that fell is stood up again, and no run scores: "order", the field kubbs
 // are down but the baton struck the base before the last of them.
 const RETURNED = {
-  order: {
+  order: wordTable({
     word: "No run",
     sub: "The baton hit the base before the last field kubb. It stands again",
-  },
+  }),
 };
 
 // One event of a throw as { word, sub, tone, ms, cheer? }, or null for one that is not
@@ -113,10 +131,13 @@ export function flash(event, view, name) {
       const inning = half?.runs ?? inningRuns(view, event.side);
       const n = event.count ?? 1;
       return {
-        word: n > 1 ? `${n} runs!` : "Run!",
+        word:
+          n === 1 && language.code === "en"
+            ? phrase("Run!")
+            : sentence`${localize("baseball.runs", { count: n })}!`,
         sub:
           inning > n
-            ? `+${n} · ${inning} this inning`
+            ? sentence`+${n} · ${inning} this inning`
             : `${name(event.side)} +${n}`,
         tone: "good",
         ms: n > 1 ? 1500 : 1200,
@@ -125,10 +146,10 @@ export function flash(event, view, name) {
     }
     case "king":
       return {
-        word: "King!",
+        word: phrase("King!"),
         sub: event.rebound
-          ? "On the rebound · +1 run · +1 king"
-          : "+1 run · +1 king",
+          ? phrase("On the rebound · +1 run · +1 king")
+          : phrase("+1 run · +1 king"),
         tone: "good",
         ms: event.rebound ? 2000 : 1700,
         cheer: true,
@@ -136,21 +157,23 @@ export function flash(event, view, name) {
     // the king down before its time: the run and the king go to the other side
     case "early":
       return {
-        word: "Early king",
-        sub: `${name(event.to ?? other(event.side))} gets a run and a king`,
+        word: phrase("Early king"),
+        sub: sentence`${name(event.to ?? other(event.side))} gets a run and a king`,
         tone: "bad",
         ms: 2400,
       };
     case "strike":
       return {
-        word: `Strike ${event.n}`,
+        word: sentence`Strike ${event.n}`,
         sub:
           WHY[event.why] ??
           (event.n >= 3
-            ? "Side retired"
-            : event.n === 2
-              ? "One more ends the half"
-              : "Two left"),
+            ? phrase("Side retired")
+            : half
+              ? null // the last baton of it: the half's own word says so
+              : event.n === 2
+                ? phrase("One more ends the half")
+                : phrase("Two left")),
         tone: "bad",
         // a reason takes longer to read
         ms: WHY[event.why] ? 1900 : 1100,
@@ -160,24 +183,26 @@ export function flash(event, view, name) {
       // with a strike, the strike says it, unless this one has its own reason
       if (!why && has("strike")) return null;
       return {
-        word: why?.word ?? "Too soon",
-        sub: why?.sub ?? "Clear the field kubbs first. The base stands again",
+        word: why?.word ?? phrase("Too soon"),
+        sub:
+          why?.sub ??
+          phrase("Clear the field kubbs first. The base stands again"),
         tone: "note",
         ms: why ? 2400 : 1900,
       };
     }
     case "refill":
       return {
-        word: "Six more",
-        sub: "The last inning never runs dry",
+        word: phrase("Six more"),
+        sub: phrase("The last inning never runs dry"),
         tone: "note",
         ms: 1300,
       };
     case "half":
       return event.why === "walkoff"
         ? {
-            word: "Walk-off!",
-            sub: `${name(event.side)} wins it in the last inning`,
+            word: phrase("Walk-off!"),
+            sub: sentence`${name(event.side)} wins it in the last inning`,
             tone: "good",
             ms: 2200,
             cheer: true,
@@ -187,7 +212,7 @@ export function flash(event, view, name) {
       if (event.result) {
         const hit = event.result === "hit";
         return {
-          word: hit ? "Hit!" : "Miss",
+          word: hit ? phrase("Hit!") : phrase("Miss"),
           sub: throwoffSays(event, view, name),
           tone: hit ? "good" : "bad",
           ms: 1600,
@@ -196,8 +221,8 @@ export function flash(event, view, name) {
       }
       return event.round > 1
         ? {
-            word: `Round ${event.round}`,
-            sub: "All square. One baton each again",
+            word: sentence`Round ${event.round}`,
+            sub: phrase("All square. One baton each again"),
             tone: "note",
             ms: 1500,
           }
@@ -212,11 +237,11 @@ function throwoffSays(event, view, name) {
   const last = event.side !== view.away;
   if (!last)
     return event.result === "hit"
-      ? `${name(homeOf(view))} needs one to stay in it`
-      : `${name(homeOf(view))} can win it with a hit`;
+      ? sentence`${name(homeOf(view))} needs one to stay in it`
+      : sentence`${name(homeOf(view))} can win it with a hit`;
   return (view.events ?? []).some((e) => e.kind === "final")
-    ? "That settles it"
-    : "Still tied";
+    ? phrase("That settles it")
+    : phrase("Still tied");
 }
 
 export function inningRuns(view, side) {
@@ -249,8 +274,8 @@ export function halfCard(event, view, need, name) {
       mark: String(event.runs),
       tone: event.runs ? "run" : "wood",
       text: event.runs
-        ? `${cap(many(event.runs, "run"))} for ${who} this half.`
-        : `No runs for ${who} this half.`,
+        ? sentence`${cap(many(event.runs, "run"))} for ${who} this half.`
+        : sentence`No runs for ${who} this half.`,
     },
   ];
   if (early) {
@@ -258,20 +283,20 @@ export function halfCard(event, view, need, name) {
     rows.push({
       mark: "K",
       tone: "run",
-      text: `The king fell before its time: ${name(to)} gets a run and a king, and the pitch stands again.`,
+      text: sentence`The king fell before its time: ${name(to)} gets a run and a king, and the pitch stands again.`,
     });
   }
   if (tied) {
     rows.push({
       mark: "1",
       tone: "next",
-      text: `Runs and kings are level. One baton each at the other baseline, ${name(view.away)} first. A hit beats a miss.`,
+      text: sentence`Runs and kings are level. One baton each at the other baseline, ${name(view.away)} first. A hit beats a miss.`,
     });
     return {
-      eyebrow: `Tied after ${count(n)}`,
-      title: "Throw-off",
+      eyebrow: sentence`Tied after ${count(n)}`,
+      title: phrase("Throw-off"),
       rows,
-      go: "Throw-off",
+      go: phrase("Throw-off"),
       long: true,
     };
   }
@@ -281,15 +306,15 @@ export function halfCard(event, view, need, name) {
       tone: "wood",
       text:
         joined === 1
-          ? `One field kubb was left standing. It joins ${name(other(event.side))}’s baseline.`
-          : `${cap(count(joined))} field kubbs were left standing. They join ${name(other(event.side))}’s baseline.`,
+          ? sentence`One field kubb was left standing. It joins ${name(other(event.side))}’s baseline.`
+          : sentence`${cap(count(joined))} field kubbs were left standing. They join ${name(other(event.side))}’s baseline.`,
     });
   rows.push({
     mark: inkast ? String(inkast) : "0",
     tone: "next",
     text: inkast
-      ? `${nextUp} inkasts ${many(inkast, "kubb")}, then bats.`
-      : `Nothing to inkast. ${nextUp} bats right away.`,
+      ? sentence`${nextUp} inkasts ${many(inkast, "kubb")}, then bats.`
+      : sentence`Nothing to inkast. ${nextUp} bats right away.`,
   });
   if (
     view.unlimited &&
@@ -301,21 +326,23 @@ export function halfCard(event, view, need, name) {
       tone: "note",
       text:
         view.half === "top"
-          ? "The last inning never runs dry: batons keep coming until three strikes."
+          ? phrase(
+              "The last inning never runs dry: batons keep coming until three strikes.",
+            )
           : needs(view, name),
     });
   return {
     eyebrow: early
-      ? "Early king"
+      ? phrase("Early king")
       : {
-          strikes: "Three strikes",
-          batons: "Six batons thrown",
-          king: "The king fell too soon",
-          early: "Early king",
+          strikes: phrase("Three strikes"),
+          batons: phrase("Six batons thrown"),
+          king: phrase("The king fell too soon"),
+          early: phrase("Early king"),
         }[event.why],
-    title: `${bottom ? "End" : "Middle"} of the ${ordinal(inning)}`,
+    title: sentence`${bottom ? phrase("End") : phrase("Middle")} of the ${ordinal(inning)}`,
     rows,
-    go: `${view.half === "bottom" ? "Bottom" : "Top"} of the ${ordinal(view.inning)}`,
+    go: sentence`${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} of the ${ordinal(view.inning)}`,
     // a half with nothing to read is over sooner
     long: event.runs > 0 || joined > 0 || !!early || view.inning === n,
   };
@@ -326,8 +353,8 @@ function needs(view, name) {
   const h = homeOf(view);
   const behind = (view.line?.[view.away]?.R ?? 0) - (view.line?.[h]?.R ?? 0);
   return behind > 0
-    ? `${name(h)} needs ${count(behind)} to tie and ${count(behind + 1)} to win. No limit on batons.`
-    : `Tied. The next run wins it for ${name(h)}. No limit on batons.`;
+    ? sentence`${name(h)} needs ${count(behind)} to tie and ${count(behind + 1)} to win. No limit on batons.`
+    : sentence`Tied. The next run wins it for ${name(h)}. No limit on batons.`;
 }
 
 // ---------- the end ----------
@@ -343,41 +370,42 @@ export function finish(need, view, name, me = null) {
   const how = view.how ?? final?.how ?? null;
   const [r, l] = [view.line?.[won]?.R ?? 0, view.line?.[lost]?.R ?? 0];
   const n = inningsOf(view);
-  const who = won === me ? "You win" : `${name(won)} wins`;
+  const who = won === me ? phrase("You win") : sentence`${name(won)} wins`;
   if (how === "resigned")
     return {
       won,
       title: who,
-      line: `${lost === me ? "You" : name(lost)} resigned in the ${ordinal(view.inning)}.`,
+      line: sentence`${lost === me ? phrase("You") : name(lost)} resigned in the ${ordinal(view.inning)}.`,
     };
   if (how === "throwoff")
     return {
       won,
-      title: `${who} the throw-off`,
-      line: `Tied ${r} to ${l} after ${count(n)}, and level on kings. Settled in round ${view.throwoff?.round ?? 1}.`,
+      title: sentence`${who} the throw-off`,
+      line: sentence`Tied ${r} to ${l} after ${count(n)}, and level on kings. Settled in round ${view.throwoff?.round ?? 1}.`,
     };
   // tied on runs: the most kings wins
   if (how === "kings") {
     const [k, j] = [view.line?.[won]?.K ?? 0, view.line?.[lost]?.K ?? 0];
     return {
       won,
-      title: `${who} on kings`,
-      line: `Tied ${r} to ${l} after ${count(n)}. ${cap(many(k, "king"))} to ${count(j)} settles it.`,
+      title: sentence`${who} on kings`,
+      line: sentence`Tied ${r} to ${l} after ${count(n)}. ${cap(many(k, "king"))} to ${count(j)} settles it.`,
     };
   }
-  const title = `${who} ${r} to ${l}`;
+  const title = sentence`${who} ${r} to ${l}`;
   if (how === "walkoff")
     return {
       won,
       title,
-      line: `A walk-off in the bottom of the ${ordinal(n)}.`,
+      line: sentence`A walk-off in the bottom of the ${ordinal(n)}.`,
     };
-  const skipped = view.line?.[homeOf(view)]?.innings?.[n - 1] == null;
+  // (not by home's empty cell: an early king's run fills it)
+  const skipped = view.half === "top";
   return {
     won,
     title,
     line: skipped
-      ? `Home led after the top of the ${ordinal(n)}, so the bottom was not needed.`
-      : `${cap(count(n))} full innings.`,
+      ? sentence`Home led after the top of the ${ordinal(n)}, so the bottom was not needed.`
+      : sentence`${cap(count(n))} full innings.`,
   };
 }

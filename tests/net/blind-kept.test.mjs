@@ -120,6 +120,7 @@ function stuckPage(Kind, host = true) {
     game: { need: togo() },
     lobby: { say: (x) => did.push(x) },
     note() {},
+    renderNet() {},
     async write(fn) {
       did.push(fn({ n: 3, started: true, teams: { A: ["a"], B: ["b"] } }));
       this.mode = "lobby";
@@ -127,6 +128,32 @@ function stuckPage(Kind, host = true) {
   });
   return { p, did };
 }
+test("a resigned throw to go that is lost says there is no result, to both", async () => {
+  const say = tune.togoSayMs;
+  tune.togoSayMs = 5;
+  try {
+    for (const host of [true, false]) {
+      const { p } = stuckPage(Pitch, host);
+      let drawn = 0;
+      p.renderNet = () => drawn++;
+      p.togoTimer = null;
+      p.watchTogo();
+      assert.equal(p.resignLine(), "", "its first moment");
+      await soon();
+      clearTimeout(p.togoTimer);
+      assert.equal(drawn, 1);
+      assert.match(p.resignLine(), /no result/);
+      // shown after all: the resignation ends the game as any other
+      p.game.need = togo({ thrown: { A: true, B: true } });
+      p.watchTogo();
+      assert.equal(p.togoLost, null);
+      assert.equal(p.togoLostLine(p.game.need), null);
+    }
+  } finally {
+    tune.togoSayMs = say;
+  }
+});
+
 const soon = () => new Promise((r) => setTimeout(r, 30));
 
 test("the host's page ends a resigned match whose throw to go cannot be", async () => {
@@ -164,4 +191,60 @@ test("the host's page ends a resigned match whose throw to go cannot be", async 
   await soon();
   assert.equal(mode.did[0].started, false);
   assert.equal(mode.p.begunFor, 3);
+});
+
+test("only the owner of a lost committed seal gets the 4.1 no-result option", () => {
+  const { p } = stuckPage(Pitch);
+  const n = togo({
+    resignPending: null,
+    owe: [],
+    throwers: { A: { key: "a" }, B: { key: "b" } },
+  });
+  const players = { A: [{ id: "a" }, { id: "mate" }], B: [{ id: "b" }] };
+  p.match = { players };
+  p.room.members = ["a", "mate", "b"].map((id) => ({ id, connected: true }));
+  p.room.you = "a";
+  p.game = {
+    need: n,
+    engine: { version: "4.1.2" },
+    localSide: "A",
+    blindKept: new Map(),
+  };
+  const actions = [];
+  p.cards = {
+    notice: (card) => {
+      actions.push(card);
+      return () => {};
+    },
+  };
+  p.room.you = "mate";
+  p.watchTogo();
+  assert.equal(actions.length, 0, "another teammate has the seal");
+  p.room.log = {
+    n: 3,
+    acts: [{ m: "a", a: { type: "togoCommit", side: "A", round: 1 } }],
+  };
+  const members = p.room.members;
+  p.room.members = members.slice(1);
+  p.watchTogo();
+  assert.equal(actions.length, 0, "the thrower disconnected after committing");
+  p.room.members = members;
+  p.room.you = "a";
+  p.watchTogo();
+  p.room.log = null;
+  p.watchTogo();
+  assert.equal(actions.length, 1);
+  assert.equal(actions[0].test, "opening-lost");
+  p.observe = true;
+  assert.equal(p.missingSeal(), null);
+  p.observe = false;
+  p.game.blindKept.set("1:A", { reveal: { type: "togoReveal", side: "A" } });
+  assert.equal(p.missingSeal(), null);
+  p.game.blindKept.clear();
+  n.thrown.A = true;
+  assert.equal(p.missingSeal(), null);
+  actions[0].actions[0][1](); // no resignation on a stale card
+  n.thrown.A = false;
+  p.game.engine.version = "3.3.4";
+  assert.equal(p.missingSeal(), null);
 });

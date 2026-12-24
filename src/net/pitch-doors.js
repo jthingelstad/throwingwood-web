@@ -1,3 +1,5 @@
+import { phrase, sentence } from "../game/translate.js";
+import { localize } from "../game/messages.js";
 // The ways into a pitch and the cards on its door: the welcome (src/ui/welcome.js), the
 // PIN (src/ui/pin.js; PROTOCOL.md 4c), joining, watching or switching, a join refused, a
 // pitch open elsewhere or gone, and a shared match that is sealed or expired. Methods of
@@ -202,12 +204,12 @@ export class PitchDoors {
     if (!this.shut()) return;
     if (err instanceof PitchError && err.code === "lookup") {
       return this.cards.notice({
-        kicker: `PITCH ${this.code}`,
-        title: "Could not open this pitch",
-        text: "The pitch could not be looked up. Try this link again.",
+        kicker: sentence`PITCH ${this.code}`,
+        title: phrase("Could not open this pitch"),
+        text: phrase("The pitch could not be looked up. Try this link again."),
         actions: [
-          ["TRY AGAIN", reload, "go"],
-          ["HOME", this.home],
+          [phrase("TRY AGAIN"), reload, "go"],
+          [phrase("HOME"), this.home],
         ],
         test: "join-lookup",
       });
@@ -218,9 +220,6 @@ export class PitchDoors {
     // the host took this browser off the pitch (now, or before: it is refused again)
     if (code === "replaced" && (err.kicked || this.room?.kicked))
       code = "kicked";
-    // an observer refused for a pitch with nobody on it: a kept match may still be
-    // there to watch
-    if (code === "no-pitch" && this.observe) return this.nothingToWatch();
     // another device of the account is in use (API.md "The device in use")
     if (code === "elsewhere") return this.showElsewhere(reload);
     if (code === "faded")
@@ -230,50 +229,70 @@ export class PitchDoors {
       );
     // a dead link (the Join board): what happened, and a game to play instead
     if (code === "no-pitch") return this.noPitch();
+    // a game mode's pitch, by a link that does not say so
+    if (code === "update" && err.why === "variant" && this.openMode)
+      return this.openMode(this.code).then(
+        (went) => went || this.joinNotice(code, err),
+      );
+    return this.joinNotice(code, err);
+  }
+
+  joinNotice(code, err) {
     // the States board's lines (the same on the web and iPhone)
     const text = {
-      full: "This pitch is full. Watch it: a watcher can take a seat when one opens.",
-      "bad-room":
+      full: phrase(
+        "This pitch is full. Watch it: a watcher can take a seat when one opens.",
+      ),
+      "bad-room": phrase(
         "That is not a pitch's link. Pitch links come from Start a pitch on the home page.",
-      "no-pitch":
+      ),
+      "no-pitch": phrase(
         "No pitch with that code. It may have closed: a pitch closes 30 days after its last game.",
-      replaced: "This pitch is open in another tab or window of this browser.",
-      kicked: "The host took you off this pitch.",
-      update:
+      ),
+      replaced: phrase(
+        "This pitch is open in another tab or window of this browser.",
+      ),
+      kicked: phrase("The host took you off this pitch."),
+      update: phrase(
         "This pitch plays on a newer Throwing Wood. Reload to get it, then join again.",
+      ),
     }[code];
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
+      kicker: sentence`PITCH ${this.code}`,
       title:
         code === "full"
-          ? "This pitch is full"
+          ? phrase("This pitch is full")
           : code === "bad-room" || code === "no-pitch"
-            ? "No such pitch"
+            ? phrase("No such pitch")
             : code === "replaced"
-              ? "Open somewhere else"
+              ? phrase("Open somewhere else")
               : code === "kicked"
-                ? "Taken off this pitch"
+                ? phrase("Taken off this pitch")
                 : code === "update"
-                  ? "Update needed"
-                  : "Could not join",
+                  ? phrase("Update needed")
+                  : phrase("Could not join"),
       text:
         text ||
-        `Something went wrong joining the pitch (${String(err?.message || err)}).`,
+        sentence`Something went wrong joining the pitch (${String(err?.message || err)}).`,
       actions:
         code === "kicked"
-          ? [["HOME", this.home, "go"]]
+          ? [[phrase("HOME"), this.home, "go"]]
           : [
               code === "replaced"
-                ? ["USE IT HERE", reload, "go"]
+                ? [phrase("USE IT HERE"), reload, "go"]
                 : code === "update"
-                  ? ["RELOAD", reload, "go"]
+                  ? [phrase("RELOAD"), reload, "go"]
                   : code === "full" && !this.observe
-                    ? ["WATCH", () => this.switchRole(true), "go"]
+                    ? [phrase("WATCH"), () => this.switchRole(true), "go"]
                     : code === "no-pitch" || code === "bad-room"
                       ? // the States board: JOIN ANOTHER, Join with a code (2.1.2)
-                        ["JOIN ANOTHER", () => this.joinAnother(), "go"]
-                      : ["START A PITCH", () => goTo(START_PITCH), "go"],
-              ["HOME", this.home],
+                        [phrase("JOIN ANOTHER"), () => this.joinAnother(), "go"]
+                      : [
+                          phrase("START A PITCH"),
+                          () => goTo(START_PITCH),
+                          "go",
+                        ],
+              [phrase("HOME"), this.home],
             ],
       test: `join-${code}`,
     });
@@ -293,10 +312,13 @@ export class PitchDoors {
     return true;
   }
 
-  // Nobody has used this code, or it plays a game mode this link does not name: an
-  // account that has modes is taken there (openMode, main.js).
+  // Nobody has used this code, or (a pitch server before 70) it plays a game mode this
+  // link does not name: that is opened instead (openMode, main.js).
   async noPitch() {
     if (await this.openMode?.(this.code)) return;
+    // A watch link can lose its mode too. If it really is an empty pitch, a
+    // finished game may still be there to watch.
+    if (this.observe) return this.nothingToWatch();
     this.showGone("closed");
   }
 
@@ -306,7 +328,7 @@ export class PitchDoors {
   showElsewhere(reload, text = ACTIVE_TEXT.line) {
     const T = ACTIVE_TEXT;
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
+      kicker: sentence`PITCH ${this.code}`,
       title: T.title,
       text,
       actions: [
@@ -319,7 +341,7 @@ export class PitchDoors {
               ).useHere();
               reload();
             } catch {
-              this.showElsewhere(reload, T.failed);
+              this.showElsewhere(reload, localize("active.failed"));
             }
           },
           "go",
@@ -418,12 +440,14 @@ export class PitchDoors {
       this.stopEmotes?.();
       this.mode = "gone";
       this.cards.notice({
-        kicker: `PITCH ${this.code}`,
-        title: "Could not show the match",
-        text: "This pitch is a shared match, and it could not be loaded just now. Try again in a moment.",
+        kicker: sentence`PITCH ${this.code}`,
+        title: phrase("Could not show the match"),
+        text: phrase(
+          "This pitch is a shared match, and it could not be loaded just now. Try again in a moment.",
+        ),
         actions: [
-          ["TRY AGAIN", reload, "go"],
-          ["HOME", this.home],
+          [phrase("TRY AGAIN"), reload, "go"],
+          [phrase("HOME"), this.home],
         ],
         test: "sealed-missing",
       });
@@ -438,10 +462,10 @@ export class PitchDoors {
       this.note("sealed-refused", why);
       this.arrivedOver = r.n;
       this.cards.notice({
-        kicker: `PITCH ${this.code}`,
-        title: "Cannot replay this match",
+        kicker: sentence`PITCH ${this.code}`,
+        title: phrase("Cannot replay this match"),
         text: problemText(why),
-        actions: [["HOME", this.home, "go"]],
+        actions: [[phrase("HOME"), this.home, "go"]],
         test: "sealed-old",
       });
       return;
@@ -449,6 +473,7 @@ export class PitchDoors {
     this.sealed = r;
     this.arrivedOver = r.n;
     this.note("sealed", r.n);
+    this.game.seatForNeed = null;
     this.game.whoActs = () => null;
     this.cards.who = () => null;
     this.game.onNeed = (need) => {
@@ -470,12 +495,14 @@ export class PitchDoors {
     const n = Number.isInteger(kept.n) ? kept.n : null;
     if (n !== null) this.arrivedOver = n;
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
+      kicker: sentence`PITCH ${this.code}`,
       title: expiredTitle(kept.result),
-      text: EXPIRED_REPLAY,
+      text: phrase(EXPIRED_REPLAY),
       actions: [
-        ...(join ? [["JOIN THIS PITCH", () => this.joinPitch(), "go"]] : []),
-        ["HOME", this.home, join ? "" : "go"],
+        ...(join
+          ? [[phrase("JOIN THIS PITCH"), () => this.joinPitch(), "go"]]
+          : []),
+        [phrase("HOME"), this.home, join ? "" : "go"],
       ],
       test: "replay-expired",
     });
@@ -485,7 +512,7 @@ export class PitchDoors {
     const r = this.sealed;
     this.cards.winner(need, {
       rematch: this.sealedJoin ? () => this.joinPitch() : null,
-      again: "JOIN THIS PITCH",
+      again: phrase("JOIN THIS PITCH"),
       sheet: this.sheet ? () => this.openSheet() : null,
       home: this.home,
       replay: () => this.watch(r),

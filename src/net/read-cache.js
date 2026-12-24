@@ -53,6 +53,10 @@ export function createReadCache({
   freshMs = READ_FRESH_MS,
   keepMs = READ_KEEP_MS,
 } = {}) {
+  const accounts = new Set();
+  function heard(value, fresh) {
+    for (const fn of accounts) fn(value, fresh);
+  }
   const kept = new Map(); // key -> { value, at, sig, pending }
   const store = {
     get(k) {
@@ -90,6 +94,9 @@ export function createReadCache({
     },
   };
   let scope = store.get(SCOPE_KEY); // the account id, or null
+  // A full store may accept reads but refuse writes. Detect other tabs by
+  // comparing against what this tab actually left there, even on failure.
+  let storedScope = scope;
 
   function entry(key) {
     let e = kept.get(key);
@@ -125,6 +132,7 @@ export function createReadCache({
       }
     }
     kept.set(key, e);
+    if (key === "account" && e.value !== undefined) heard(e.value, false);
     return e;
   }
 
@@ -139,6 +147,7 @@ export function createReadCache({
       READ_PREFIX + key,
       JSON.stringify({ v: value, at: e.at, s: scope }),
     );
+    if (key === "account") heard(value, true);
   }
 
   function clear() {
@@ -150,6 +159,7 @@ export function createReadCache({
       e.sig.value = undefined;
     }
     kept.clear();
+    heard(null, false);
     for (const k of store.keys()) store.drop(k);
   }
 
@@ -175,6 +185,7 @@ export function createReadCache({
     scope = next;
     if (next === null) store.drop(SCOPE_KEY);
     else store.set(SCOPE_KEY, next);
+    storedScope = store.get(SCOPE_KEY);
   }
 
   // own: a caller that waits for the api asks for itself, never sharing an ask in flight;
@@ -245,6 +256,22 @@ export function createReadCache({
         ask(key, e, load, onFresh, scopeOf).catch(() => {});
       return Promise.resolve(e.value);
     },
+    // The account's private preferences follow confirmed reads and sign-outs.
+    // A cached answer can draw the UI but cannot trigger a preference write.
+    watchAccount(fn) {
+      accounts.add(fn);
+      const e = kept.get("account");
+      if (e?.value !== undefined) fn(e.value, e.seen);
+      return () => accounts.delete(fn);
+    },
+    sameAccount(id) {
+      if (scope !== id) return false;
+      try {
+        return !storage || storage.getItem(SCOPE_KEY) === storedScope;
+      } catch {
+        return true;
+      }
+    },
     peek: (key) => entry(key).value,
     signal: (key) => entry(key).sig,
     put,
@@ -262,6 +289,9 @@ export function createReadCache({
 // account's own, which a write that answers with the account (a sign-in, a saved
 // profile) replaces.
 export function afterWrite(cache, { call, method, answer }) {
+  // The language controller checks the session and pending choice before
+  // merging its own fields. A late reply must never replace the whole profile.
+  if (call === "account/language") return;
   if (
     call === "account/signout" ||
     (call === "account" && method === "DELETE")

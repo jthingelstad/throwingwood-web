@@ -48,6 +48,7 @@ import {
 } from "../../backend/api/modes-flag.mjs";
 import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
 import { Harness } from "../pitch-server/harness.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 8, 12, 0, 0);
@@ -65,6 +66,7 @@ const CITY = {
 
 function setup({
   kind = "memory",
+  identityFlags,
   verifySteam,
   turnstileMode = "enforce",
   turnstile,
@@ -88,12 +90,14 @@ function setup({
       ? dynamoAccountsStore({ client: fake, table: "accounts", now })
       : memoryAccountsStore({ now });
   const api = createApi({
+    policy: OPEN_MODES,
     store: memoryStore({ now }),
     origins: [ORIGIN],
     now,
     log: (line) => lines.push(line),
     accounts: {
       store,
+      identityFlags,
       sendMail: async (m) => {
         if (mailFails) throw new Error("SES said no");
         mails.push(m);
@@ -560,6 +564,188 @@ for (const kind of ["memory", "dynamo"]) {
       assert.equal(bad.status, 401);
       assert.match(bad.cookie, /^__Host-tw_session=; .*Max-Age=0/, value);
     }
+  });
+
+  test(`${kind}: explicit language follows the account, Automatic follows each device`, async () => {
+    const s = setup({ kind, identityFlags: { accountRecovery: true } });
+    const a = await s.signIn(),
+      b = await s.signIn();
+    const { id: account } = a.res.json.account;
+    const put = (change, cookie = a.cookie) =>
+      s.call("PUT", "/account/language", {
+        cookie,
+        body: { account, ...change },
+      });
+    const read = async (cookie) =>
+      (await s.call("GET", "/account", { cookie })).json.account;
+    assert.equal((await read(b.cookie)).language, undefined);
+    assert.equal((await put({ language: "en" }, null)).status, 401);
+    for (const change of [
+      {},
+      { language: "sv-SE" },
+      { deviceLanguage: "es-MX" },
+      { language: "fi" },
+      { language: 1 },
+      { language: "automatic" },
+      { language: [] },
+      { language: "sv", deviceLanguage: null },
+      { deviceLanguage: "EN" },
+      { deviceLanguage: "de", account: null },
+      { language: "sv", name: "xyz" },
+    ])
+      assert.equal((await put(change)).status, 400);
+    assert.equal(
+      (await put({ account: "aDifferentPlayer", language: "sv" })).json.error,
+      "account-changed",
+    );
+    assert.deepEqual(await read(a.cookie), await read(b.cookie));
+    const chosen = await put({ language: "sv", deviceLanguage: "de" });
+    assert.equal(chosen.status, 200);
+    assert.equal(chosen.json.account.language, "sv");
+    assert.equal((await read(b.cookie)).language, "sv");
+    const report = await put({ deviceLanguage: "en" }, b.cookie);
+    assert.equal(report.json.account.language, "sv");
+    assert.equal(report.json.account.deviceLanguage, "en");
+    const card = { name: NAME, king: "mars", city: CITY };
+    const legacy = await s.call("PUT", "/account/card", {
+      cookie: a.cookie,
+      body: card,
+    });
+    assert.equal(legacy.json.account.language, "sv");
+    assert.deepEqual(legacy.json.account.card, card);
+    const me = await s.call("GET", "/account/export", { cookie: a.cookie });
+    assert.equal(me.json.account.language, "sv");
+    assert.equal(me.json.account.deviceLanguage, "en");
+    await s.start();
+    assert.match(s.mails.at(-1).subject, /Logga in/);
+    assert.match(s.mails.at(-1).html, /<html lang="sv"/);
+    const token = /#t=([A-Za-z0-9_-]+)/.exec(s.mails.at(-1).text)[1];
+    const session = await s.call("POST", "/account/verify", {
+      body: { token },
+    });
+    assert.equal(session.json.account.language, "sv");
+    const reset = await put({ language: null, deviceLanguage: "de" }, b.cookie);
+    assert.equal(Object.hasOwn(reset.json.account, "language"), false);
+    assert.equal((await read(a.cookie)).language, undefined);
+    const recovery = await s.call("POST", "/account/recovery/start", {
+      cookie: a.cookie,
+      body: { account, email: "safety@example.test" },
+    });
+    assert.equal(recovery.status, 202);
+    assert.match(s.mails.at(-1).subject, /Wiederherstellungscode/);
+    assert.match(s.mails.at(-1).text, /\b[0-9]{6}\b/);
+    await s.start();
+    assert.match(s.mails.at(-1).subject, /anmelden/);
+    assert.match(s.mails.at(-1).text, /\b[0-9]{3} [0-9]{3}\b/);
+    assert.match(s.mails.at(-1).html, /<html lang="de"/);
+    await put({ language: "en" });
+    const clear = await put({ language: null });
+    assert.equal(clear.status, 200);
+    assert.equal(clear.json.account.deviceLanguage, "de");
+    assert.equal(clear.json.account.language, undefined);
+    const automatic = await s.call("GET", "/account/export", {
+      cookie: b.cookie,
+    });
+    assert.equal(Object.hasOwn(automatic.json.account, "language"), false);
+    assert.equal(automatic.json.account.deviceLanguage, "de");
+
+    // Delete with both values present, then check the other session as well.
+    const restored = await put({ language: "sv" });
+    assert.equal(restored.json.account.language, "sv");
+    assert.equal(restored.json.account.deviceLanguage, "de");
+    assert.equal(
+      (await s.call("DELETE", "/account", { cookie: a.cookie })).status,
+      204,
+    );
+    assert.equal(await s.store.get(`acct#${account}`, "language"), null);
+    assert.equal(
+      (await s.call("GET", "/account/export", { cookie: b.cookie })).status,
+      401,
+    );
+  });
+
+  test(`${kind}: a sign-in mail to an unknown address is in the asking screen's language`, async () => {
+    const s = setup({ kind });
+    const lang = () => /<html lang="(..)"/.exec(s.mails.at(-1).html)[1];
+    for (const [language, sent] of [
+      ["sv", "sv"],
+      ["de", "de"],
+      ["es", "es"],
+      ["en", "en"],
+      [undefined, "en"], // a client from before
+      ["fi", "en"],
+      ["sv-SE", "en"],
+      [7, "en"],
+      [["sv"], "en"],
+    ]) {
+      s.tick?.(3600_000);
+      const res = await s.start({
+        email: `new-${s.mails.length}@example.test`,
+        language,
+      });
+      assert.deepEqual([res.status, res.json], [202, { sent: true }]);
+      assert.equal(lang(), sent, String(language));
+    }
+    // it is not kept, and what the player chose or their device last said comes first
+    const { res, cookie } = await s.signIn(EMAIL, {});
+    const { id: account } = res.json.account;
+    assert.equal(res.json.account.deviceLanguage, undefined);
+    await s.start({ language: "es" });
+    assert.equal(lang(), "es");
+    assert.equal(await s.store.get(`acct#${account}`, "language"), null);
+    await s.call("PUT", "/account/language", {
+      cookie,
+      body: { account, deviceLanguage: "de" },
+    });
+    await s.start({ language: "es" });
+    assert.equal(lang(), "de");
+  });
+
+  test(`${kind}: Spanish sign-in and recovery use the choice and then the device hint`, async () => {
+    const s = setup({ kind, identityFlags: { accountRecovery: true } });
+    const { res, cookie } = await s.signIn();
+    const { id: account } = res.json.account;
+    const set = (language, deviceLanguage) =>
+      s.call("PUT", "/account/language", {
+        cookie,
+        body: { account, language, deviceLanguage },
+      });
+    assert.equal((await set("es", "en")).status, 200);
+    assert.deepEqual((await s.start()).json, { sent: true });
+    const mail = s.mails.at(-1);
+    assert.equal(mail.subject, "Iniciar sesión en Throwing Wood");
+    assert.match(mail.text, /^¡Hej!/);
+    assert.match(mail.text, /una sola vez.+15 minutos/);
+    assert.match(mail.html, /<html lang="es"/);
+    assert.match(mail.html, />Iniciar sesión<\/a>/);
+    const [, first, last] = /código: (\d{3}) (\d{3})/.exec(mail.text);
+    assert.ok(mail.html.includes(`Tu código es ${first} ${last}.`));
+    const verified = await s.call("POST", "/account/verify", {
+      body: { email: EMAIL, code: first + last },
+    });
+    assert.equal(verified.json.account.language, "es");
+    assert.equal(verified.json.account.deviceLanguage, "en");
+
+    const automatic = await set(null, "es");
+    assert.equal(automatic.json.account.language, undefined);
+    const exported = await s.call("GET", "/account/export", { cookie });
+    assert.equal(exported.json.account.deviceLanguage, "es");
+    const recovery = await s.call("POST", "/account/recovery/start", {
+      cookie,
+      body: { account, email: "safety@example.test" },
+    });
+    assert.equal(recovery.status, 202);
+    const codeMail = s.mails.at(-1);
+    assert.equal(
+      codeMail.subject,
+      "Tu código de recuperación de Throwing Wood",
+    );
+    assert.match(
+      codeMail.text,
+      /es \d{6}\..+solo en Ajustes\. No lo compartas/,
+    );
+    assert.ok(codeMail.html.includes(codeMail.text));
+    assert.doesNotMatch(codeMail.text, /https?:/);
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {

@@ -3,6 +3,7 @@
 // observer has no name box, no team buttons, no options and no START: it watches. It
 // answers the calls the pitch makes on its lobby (src/ui/lobby.js), so Pitch drives
 // either the same way.
+import { phrase, sentence } from "../game/translate.js";
 import { faceImg } from "./art.js";
 import { h, button, clear } from "./dom.js";
 import { GamesList } from "./games-list.js";
@@ -37,7 +38,7 @@ export class WatchCard {
       "data-test": "lobby-last",
       hidden: true,
     });
-    this.replayBtn = button("REPLAY", () => hooks.replay?.(), "small", {
+    this.replayBtn = button(phrase("REPLAY"), () => hooks.replay?.(), "small", {
       "data-test": "lobby-replay",
       hidden: true,
     });
@@ -48,8 +49,8 @@ export class WatchCard {
     this.el = h(
       "div.card.options.lobby.watch-card",
       { "data-test": "watch-card" },
-      h("p.kicker", `PITCH ${code}  `, this.status),
-      h("h2.display", "Watching"),
+      h("p.kicker", sentence`PITCH ${code}  `, this.status),
+      h("h2.display", phrase("Watching")),
       this.tonightEl,
       this.state,
       this.teamsBox,
@@ -60,10 +61,10 @@ export class WatchCard {
       h(
         "div.row",
         this.replayBtn,
-        button("JOIN THIS PITCH", () => hooks.join?.(), "", {
+        button(phrase("JOIN THIS PITCH"), () => hooks.join?.(), "", {
           "data-test": "watch-join",
         }),
-        button("HOME", () => hooks.home()),
+        button(phrase("HOME"), () => hooks.home()),
       ),
     );
   }
@@ -158,21 +159,21 @@ export class WatchCard {
         h(
           "p.watch-team",
           { "data-test": `watch-team-${side}` },
-          h("span.opt-label", `Team ${side} `),
-          names.length ? names.join(", ") : "nobody yet",
+          h("span.opt-label", sentence`Team ${side} `),
+          names.length ? names.join(", ") : phrase("nobody yet"),
         ),
       );
     }
     this.state.textContent = players
       ? st.host
-        ? `Waiting for ${st.nameOf(st.host)} to start the match.`
-        : "Waiting for the host to start the match."
-      : "Nobody has picked a side yet.";
+        ? sentence`Waiting for ${st.nameOf(st.host)} to start the match.`
+        : phrase("Waiting for the host to start the match.")
+      : phrase("Nobody has picked a side yet.");
     const watching = st.members.filter(
       (m) => !l.teams.A.includes(m.id) && !l.teams.B.includes(m.id),
     );
     clear(this.watchList);
-    this.watchList.append(h("span.opt-label", "Watching "));
+    this.watchList.append(h("span.opt-label", phrase("Watching ")));
     watching.forEach((m, i) => {
       if (i) this.watchList.append(", ");
       this.watchList.append(
@@ -186,9 +187,9 @@ export class WatchCard {
     });
     this.status.textContent =
       st.status === "connecting"
-        ? "· CONNECTING"
+        ? phrase("· CONNECTING")
         : st.status === "reconnecting"
-          ? "· RECONNECTING"
+          ? phrase("· RECONNECTING")
           : "";
   }
 }

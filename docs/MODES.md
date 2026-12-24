@@ -8,9 +8,9 @@ which mode is playing: shared code asks the module.
 In code, on the wire and in storage a mode's key is `variant`; Kubb is its absence. Players
 see the word "mode".
 
-A mode is in preview: it shows only to an account whose `modes` lists it (`modesFor`), its
-code is a file of its own fetched when it is opened (`loadMode`), and everybody else's game
-is unchanged.
+On the 4.0 client every player has every mode. The 3.x preview is for accounts whose
+`modes` lists the game. A module's `betaOnRelease` keeps its Beta label visible
+on the picker, Home card and setup, even before a network answer.
 
 A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.js`): the
 deploy build leaves it out of the page's list even when the vendored engine plays it, and a
@@ -38,7 +38,7 @@ link to it says it is not on the site yet. Local builds open it.
 | `hud`        | `hud(ctx)` gives `{ update(view, need), destroy? }`: the parts always on screen                                                              |
 | `moments`    | `moments(ctx)` gives `{ play(event, view), destroy? }`: the big moments. `play` may answer a promise                                         |
 | `end`        | `end(ctx)` gives `{ show(need, view), destroy? }`: the end screen. `destroy({ replaced: true })`: the match ended another way than it said   |
-| `how`        | `how(ctx)` gives `{ destroy? }`: the rules, one screen. `ctx.close()` puts it away                                                           |
+| `how`        | `how(ctx)` gives `{ destroy? }`: the rules, on `rulesPage`. `ctx.close()` closes it                                                          |
 | `pace`       | `"race"`: your own throw flies at its speed, its wood settles fast, and the next aim opens with no rest (game.js `racePace`)                 |
 | `fixtures`   | `() => import("./fixtures.js")`, for the development page                                                                                    |
 
@@ -51,8 +51,9 @@ how many computers a game is against where it is not one (Games: "You vs 7 Begin
 **Each view.** `hud.update` is called with every view the game takes, more than once with
 the same one: it draws what it is given. Then `moments.play` is called once for each of
 `view.events`, in order, each after the one before it has finished. The game stands still
-meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way does
-not play its last moment again. `end.show` comes after the last moment, once.
+meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way, one
+against the computer or a shared one, does not play its last moment again. `end.show` comes after the last moment, once. Moments may
+also have `skip()`, which ends what shows now: THROW pressed over it calls that.
 
 **The scene** is drawn with two more fields in what its hooks are given: `variant`, the
 mode's view now, and `pitchFrame`, the side (`"A"` or `"B"`) whose frame the pitch is in.
@@ -62,13 +63,35 @@ module's `hud.back()`, which answers true when it closed something. Else it is M
 
 ## Who may open one
 
-A mode's address names it: `/p/<code>?variant=<id>`. The page asks who is signed in first
-(`src/modes/door.js`). An account whose `modes` has it goes in; anybody else reads one
-plain card that names no mode, and neither the mode's code nor its engine is loaded.
+A mode's address names it with `/p/<code>?variant=<id>`. Shared pitches require
+a signed account card. An invitation can open immediately, independent of the
+first-game Home menu. The service decides who may join or return to an existing
+game. Joining, watching and resuming bypass the hand lesson.
+
+A 4.x page offers every mode it carries, signed in or not, online or offline
+(`src/modes/availability.js`). It never asks an account's list. The one exception is a
+mode the server has paused: the last good `GET /api/modes` names it in `disabled`, and is
+kept on the device. No answer, an old server or an error hides nothing. Home shows what the
+device knows at once, asks again, and asks on reconnect. A paused mode with a local game,
+or one under way with somebody else, offers Resume only: a game that was started can
+always be finished. A link to a pitch of one still opens for a signed-in player, and the
+pitch server lets in who has a seat in its match. Setup and rematch check for a pause again.
+
+Home alone holds the offer back from a brand-new player, who sees Kubb until they have
+finished a game (`access.returning()`): a throw made, a finished lesson or match, or a
+finished mode game counts, and so do games on the account of somebody signed in on a new
+device, Kubb's or a mode's, one still under way too. A link or an invitation opens its mode for anybody.
+
+A guest plays any mode against the computer. A shared pitch, badges and chips need an
+account: the door of a shared pitch asks to sign in. "Play something else" is for a
+signed-in host.
 
 ## The engine
 
-A page opened in a mode plays wholly on the modes' engine (4.0), which is its whole engine
+For the local 4.0 client, see [Play the 4.0 client locally](ENGINES.md#play-the-40-client-locally).
+It starts new games on 4.1 and can resume a preview game on 4.0.
+
+In the shipping build, a page opened in a mode plays wholly on the modes' engine (4.0), which is its whole engine
 registry. A Kubb page never loads it, names it or announces it: it is in the page config as
 `modeEngine`, apart from `engines`. It is vendored in `vendor/engine-modes/`, pinned as
 `modes` in `vendor/engine.json`:
@@ -95,10 +118,21 @@ the engine's own options. A game left unfinished is offered first, or gone on wi
 with `&resume=1` (Games). It is kept as "Games" below says.
 A finished one is sent for the signed-in account by Kubb's own path
 (`src/net/solo-recording.js`: once, kept until the api has it and tried again on a later
-load; signed out, nothing is sent), and `actions.paid()` is the end screen's line of where
-that stands and what it paid. A race's is not sent yet. No share. MENU has How it plays in place of the score sheet, and no
-Feedback. Emotes work as they do against Kubb's computer. A module with no `end` gets a
+load), and `actions.paid()` is the end screen's line of where
+that stands and what it paid. Signed out, nothing is sent: the line asks the guest to sign
+in, as Kubb's end card does (`paid.js` `guestLine`), and the game goes to that account with
+the sign-in (`sendGuestMode`). It is also among the device's guest games
+(`src/net/guest-games.js`), so any other sign-in that day takes it along. One too long to
+send asks only for the next. No share. MENU has How it plays in place of the score sheet, and
+Feedback, whose report names the mode (`variant`, `game`: `src/net/report.js`). Emotes work as they do against Kubb's computer. A module with no `end` gets a
 plain card with the engine's title.
+
+A Web Lock protects the active save slot as well as the match itself.
+After a dialog or async lookup the page checks that the exact save offered
+is still current. A guest start stays local even if resumed after sign-in.
+A race's final snapshot stays on its browser history entry so a reload
+can show the standings again without recording another result. A fresh
+game clears the snapshot.
 
 In a race against the computer the computers' throws are worked out a slice a frame, ahead
 of their time (engine 4.0.12): every `frame` of a race passes a slice (`Game.raceTick`,
@@ -136,7 +170,7 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   waiting or end it (`watchLong`): it is a win, exactly as if the other had resigned. The
   pitch says when (`match.claim`, PROTOCOL.md section 4e). Not offered yet while the other
   owes a throw to go or a kubb to raise: there the engine holds a resignation for later.
-- **A mode taken away.** An account that loses the mode may still finish a match it is in:
+- **A mode paused.** A player may still finish a match they are in:
   the pitch lets it into that match alone (server 62), and starts no other with it.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
   go where the mode opens with one.
@@ -154,9 +188,39 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
 Emotes are Kubb's, players' and watchers'. Nothing a Kubb pitch does for a person's record
 happens: none of its counts, badges, replays, following or open list (a mode's chips and badges are its own).
 
+### Local browser participant
+
+The staged browser test in [ENGINES.md](ENGINES.md#play-the-40-client-locally)
+can also play a seat in a local coordinator's match with other clients.
+Run `TW_SHARED_URL=http://127.0.0.1:<port>/web node tools/baseball-peer.mjs`.
+It serves a staged build and polls that URL for a JSON command, retrying on 204. It posts one JSON answer there per command. Use only the stand-in from
+`tools/pitch-dev.mjs` with `stage4: true`, `modes: ["baseball"]` and
+`verifier: true`. A test account's `tw_session` cookie stays on this machine.
+
+- Supply `variant` as `kubb`, `baseball` (default), `power` or `speed`. Give
+  the stand-in the modes being exercised. Speed uses King Race with the
+  normal countdown and a real clock. Kubb starts when the host polls the
+  lobby once both players have seats. Power can buy an available bonus
+  baton with `op: "buy", move: "bonus"`. Run `node --test tests/game/shared-modes-client.test.mjs`
+  to exercise all three locally.
+- `op` is `host`, `join` or `watch`. Supply `apiUrl`, `pitchUrl`, `cookie` and
+  `locale` (`en`, `sv`, `de`). The host selects `innings` then returns `code`.
+  The others use that code. A watch link with `bare: true` exercises mode discovery.
+- Poll `state` for the local match number, sequence, hash, turn and score.
+  Wait for matching hashes and `mayAct` before requesting `throw`, `choose`
+  (bat first), `raise` (Auto) or `punish` (Place it). A throw uses three timed
+  button presses. Use `miss: true` to release early, including in the final
+  half when batons are unlimited.
+- `reconnect` reloads the same browser tab. A player can `resign` or ask for
+  a `rematch` after the result. `close` leaves the pitch. `stop` exits.
+
 ## Home
 
-For an account that has modes, and nobody else, the home screen shows the picked mode's
+The 4.0 client shows Kubb alone until the first finish. Earlier play on
+this device or completed account games also qualify. A saved game stays
+reachable when its mode is turned off for new starts.
+
+When other modes are available, the home screen shows the picked mode's
 picture (`art`, transparent, about 5:4) floating in the open middle where the speech bubble
 is for everyone else, with its `name` and `line` under it and an arrow either side. The
 arrows, a swipe and the arrow keys change the mode; a tap on the picture opens every mode.
@@ -193,7 +257,7 @@ quiets it under the hero and the controls, and each part of that is one number o
 | `--tall`, `--fade-from` | on a tall screen: its share of the height, and where it starts to fade out |
 | `--fade-time`           | from one mode's picture to the next                                        |
 
-An account with no modes has the Park and the speech bubble as before, and fetches none of
+A build from before 4.0, for an account with no modes, has the Park and the speech bubble as before, and fetches none of
 these pictures.
 
 ## Options
@@ -262,14 +326,14 @@ Game's side is `useMode(module, { actions })` and `actVariant(action)`. A need o
 
 The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
 in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb the lobby's
-menu and the end card. Only an account with modes is offered it. The host's page makes the
+menu and the end card. A signed-in host is offered it. The host's page makes the
 new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. A player
-whose account lacks the mode stays, and reads that the others went; the mode is not named.
+who is not signed in, or whose client lacks the mode, stays, and reads that the others went; the mode is not named.
 
 ## Badges
 
 The modes' badges are a list of their own (backend/api/API.md "Mode badges"), which only the
-api tells and only to an account that has a mode. `src/badges/mode-badges.json` is all of
+api tells and only to a signed-in player who has a mode, as everybody has in 4.x. `src/badges/mode-badges.json` is all of
 it: names, words, what is counted and every level, each a first guess. A count names facts of the
 engine's (its docs/MODES.md, `facts`), so a new badge is usually an entry there and its
 coin. Players have the ones marked `live: true`; mark one once it can really be earned, and

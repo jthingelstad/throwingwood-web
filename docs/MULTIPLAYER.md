@@ -1027,7 +1027,8 @@ finds the pitch; with a PIN, someone new needs the link and the PIN to play or w
   code with nothing kept says "No game here". docs/OBSERVER.md.
 - **Someone leaves**: their throws fall to a connected teammate, else the host.
 - **A link that lasts** (the pitch server, PROTOCOL.md section 4a): a group keeps one
-  link for weeks. The pitch is kept 30 days after its last change. A player who arrives
+  link for weeks. The pitch is kept 30 days after its last change. (Kubb's pitches: a game mode's
+  lobby stays as it was left, PROTOCOL.md section 4e "A lobby waits for its people".) A player who arrives
   an hour or more after the last player went, with no match running, finds the lobby, not
   last time's winner card: the pitch writes `backToLobby` and `pruneTeams` itself (`by:
 null`), so the teams hold only who is on and the computer seats, and a PLAY AGAIN nobody

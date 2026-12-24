@@ -1,3 +1,4 @@
+import { phrase } from "../game/translate.js";
 import { element } from "./preact/bridge.js";
 import { latencyCheck } from "../game/latency.js";
 import { prefs } from "../game/prefs.js";
@@ -20,9 +21,9 @@ function Check({ stage, result, start, close, tap }) {
         class="card"
         role="dialog"
         aria-modal="true"
-        aria-label={CHECK_LABEL}
+        aria-label={phrase(CHECK_LABEL)}
       >
-        <h2 class="display">{CHECK_LABEL}</h2>
+        <h2 class="display">{phrase(CHECK_LABEL)}</h2>
         {stage === "measure" ? (
           <>
             <div class="check-meter">
@@ -31,7 +32,7 @@ function Check({ stage, result, start, close, tap }) {
             </div>
             <div class="row">
               <button class="btn quiet" onClick={close}>
-                BACK
+                {phrase("BACK")}
               </button>
               <button
                 class="btn go"
@@ -41,7 +42,7 @@ function Check({ stage, result, start, close, tap }) {
                   if (!e.detail) tap(e.timeStamp);
                 }}
               >
-                RELEASE
+                {phrase("RELEASE")}
               </button>
             </div>
           </>
@@ -52,10 +53,10 @@ function Check({ stage, result, start, close, tap }) {
                 {result ? (
                   <>
                     <b>{Math.round(result.correction)} ms</b>
-                    {result.wide && " · Uneven taps"}
+                    {result.wide && phrase(" · Uneven taps")}
                   </>
                 ) : (
-                  "Too few taps"
+                  phrase("Too few taps")
                 )}
               </p>
             )}
@@ -63,19 +64,19 @@ function Check({ stage, result, start, close, tap }) {
               {stage === "offer" ? (
                 <>
                   <button class="btn quiet" onClick={close}>
-                    SKIP
+                    {phrase("SKIP")}
                   </button>
                   <button class="btn go" data-default onClick={start}>
-                    CHECK
+                    {phrase("CHECK")}
                   </button>
                 </>
               ) : (
                 <>
                   <button class="btn quiet" onClick={start}>
-                    TRY AGAIN
+                    {phrase("TRY AGAIN")}
                   </button>
                   <button class="btn go" data-default onClick={close}>
-                    DONE
+                    {phrase("DONE")}
                   </button>
                 </>
               )}
@@ -153,7 +154,7 @@ export function showCheck(onDismiss = null) {
       { railTop: 180 },
     );
     const status = view.el.querySelector("output");
-    const text = `${pass + 1} / 8 · ${clicks} ${clicks === 1 ? "tap" : "taps"}`;
+    const text = `${pass + 1} / 8 · ${clicks} ${phrase(clicks === 1 ? "tap" : "taps")}`;
     if (status.textContent !== text) status.textContent = text;
   }
   open = { frame, close, tap: (t) => check?.click(t) };

@@ -53,3 +53,31 @@ test("a shared pitch's race runs on under a sheet", () => {
   assert.equal(held(g), false);
   assert.equal(g.raceNow(), 6000);
 });
+
+test("a shared race is not held before the server has answered its start", () => {
+  const g = race({ modal: 1, raceSince: () => null });
+  assert.equal(held(g), false, "a sheet");
+  assert.equal(g.racePause(), false, "another app");
+  assert.equal(g.racePausedAt, null);
+  assert.equal(g.raceRush(), false);
+});
+
+test("a solo resume never rewinds the race behind a later bot throw", () => {
+  const lanes = { A: { clock: 1900 }, B: { clock: 8100 }, C: { clock: 7800 } };
+  const g = race({
+    engine: {
+      need: () => ({ variant: { lane: "A", lanes, countdown: 3000 } }),
+    },
+  });
+  g.raceStart(true);
+  assert.ok(g.raceNow() >= 8100);
+  for (const l of Object.values(lanes)) l.clock = -1;
+  g.raceStart(true);
+  assert.ok(
+    g.raceNow() < 0,
+    "reloading the ready screen restores the countdown",
+  );
+  g.raceSince = () => 12222;
+  g.raceStart(true);
+  assert.equal(g.raceNow(), 9222);
+});

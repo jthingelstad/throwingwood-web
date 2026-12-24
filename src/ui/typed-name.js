@@ -24,6 +24,7 @@
 //   field.check() -> true when the shape passes, else says why and false
 //   field.refused(err) -> true when err was a typed name's refusal, now said
 //   field.focus()
+import { sentence, wordTable } from "../game/translate.js";
 import { h, button } from "./dom.js";
 
 // The longest typed name (the engine's core/typednames MAX).
@@ -31,15 +32,18 @@ export const TYPED_MAX = 24;
 
 // The words. The why codes' words are the api's own (TYPED_WORDS in
 // backend/api/typed-names.mjs; tests/ui/typed-name.test.mjs holds them equal).
-export const TYPED_WORDS = {
+export const TYPED_WORDS = wordTable({
   type: "TYPE A NAME",
   pick: "PICK WITH WORDS",
-  placeholder: { player: "Type your name", pitch: "Type a name for the pitch" },
+  placeholder: wordTable({
+    player: "Type your name",
+    pitch: "Type a name for the pitch",
+  }),
   hint: "Up to 24 letters. Every name is checked to keep the game family friendly.",
   ok: "Looks good. It is checked when you save.",
   suggest: "Try one of these:",
-  take: (name) => `Use ${name}`,
-  why: {
+  take: (name) => sentence`Use ${name}`,
+  why: wordTable({
     short: "That name is too short.",
     long: "That name is too long.",
     handle: "A name cannot be an email or a handle.",
@@ -60,8 +64,8 @@ export const TYPED_WORDS = {
     judged: "That name is not family friendly.",
     unavailable: "Names cannot be checked right now. Pick one instead.",
     off: "Pick a name the game makes.",
-  },
-};
+  }),
+});
 const W = TYPED_WORDS;
 
 export function typedNameField({

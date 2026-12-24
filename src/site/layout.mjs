@@ -147,11 +147,12 @@ export const NAV = [
 // Support is the support page, /support/ (src/site/pages.mjs): the site's one
 // support text, where the App Store listing's Support URL points too.
 export const footNav = () => [
-  { href: "/ios/", label: "iPhone, iPad, TV and Vision Pro" },
+  { href: "/ios/", label: "iPhone, iPad, Mac, TV and Vision Pro" },
   { href: "/#on-android", label: `Android ${ANDROID_PREVIEW.label}` },
   { href: "/playdate/", label: "Playdate" },
   { href: "/kubb/", label: "What is kubb" },
   { href: "/rules/", label: "Rules" },
+  { href: "/modes/", label: "Game modes" },
   { href: "/throw/", label: "The throw" },
   { href: "/play-together/", label: "Play together" },
   { href: "/scenes/", label: "Scenes" },
@@ -160,6 +161,7 @@ export const footNav = () => [
   { href: "/love/", label: "Kubb sites we love" },
   { href: "/pitchside/", label: "Pitchside" },
   { href: NEWSLETTER_URL, label: "Newsletter", external: true },
+  { href: "/about/", label: "About" },
   { href: "/faq/", label: "Questions" },
   { href: "/support/", label: "Support" },
   { href: "/privacy/", label: "Privacy" },
@@ -187,9 +189,9 @@ export function footer(release = null, path = "", { photo = true } = {}) {
       )}</ul>${release ? `<p class="foot__release" data-release>Version ${esc(release)}</p>` : ""}</nav>
     <p>Made by
       <a class="h-card" href="${OWNER.url}" rel="me author">${avatar}<span class="p-name">${esc(OWNER.name)}</span><data class="u-url" value="${OWNER.url}"></data><data class="p-note" value="${esc(OWNER.note)}"></data></a>.
-      Throw wood in your browser, on iPhone, iPad, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
+      Throw wood in your browser, on iPhone, iPad, Mac, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
     </p>
-    <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
+    <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Mac, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
   </div>
 </footer>`;
 }
@@ -248,6 +250,10 @@ ${analytics(tinylytics)}
 // game is up; with no script the noscript block hides it.
 export const LOADING = `<div class="loading" data-test="loading" role="status"><h1 class="display loading-title">Kubb<span>Throwing Wood</span></h1><p class="loading-text">Setting out the pitch...</p></div>`;
 
+// Says so on that card when the client does not arrive, and asks once more for the
+// stylesheet. Before both of them in the page, and never deferred, so it hears them fail.
+export const LOADING_SCRIPT = "/js/loading.js";
+
 // The game page: /p/<code> (a pitch; CloudFront serves /pitch/index.html for
 // every code) and /practice/. The client fills #pitch and #ui.
 export function gamePage({
@@ -274,6 +280,7 @@ export function gamePage({
   return `<!doctype html>
 <html lang="en" class="game-html">
 <head>
+<script src="${LOADING_SCRIPT}"></script>
 ${head({ title, description, path, noindex, origin, pwa, ...SHARE, stylesheet: STYLESHEETS.game })}
 <script type="application/json" id="kubb-config">${json}</script>
 ${preloads(script)}<script type="module" src="${script}"></script>

@@ -8,7 +8,7 @@
 // The package: backend/reels/handler.mjs bundled by esbuild to one ESM file, index.mjs
 // (the AWS SDK left out: the runtime has it), and beside it package.json (type: module),
 // one Lua bundle per engine the site carries with its version (engines/<major.minor>.json,
-// { engine, sources }: tools/lua-bundle.mjs carriedEngines, newest first;
+// { engine, sources }: tools/lua-bundle.mjs packagedEngines, including preview and stage;
 // docs/ENGINES.md) and wasmoon (its JavaScript and glue.wasm: it finds the wasm beside
 // itself). No fonts, sounds, canvas or ffmpeg: nothing here draws. Named by a hash of its
 // contents like the pages package: reels/<sha256>.zip in the code bucket. tools/infra.mjs
@@ -17,7 +17,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleLua, carriedEngines, packagedEngines } from "./lua-bundle.mjs";
+import { bundleLua, clientEngines, packagedEngines } from "./lua-bundle.mjs";
 import { contentHash, zipFiles } from "./pages-bundle.mjs";
 
 export const REELS_ENTRY = "backend/reels/handler.mjs";
@@ -27,8 +27,8 @@ const read = (p) => fs.readFileSync(path.join(root, p));
 
 // REEL_ENGINES for the package bundleReels makes: the carried major.minors, newest
 // first, "0.7" or "0.8,0.7" (tools/infra.mjs passes it to both stacks).
-export const reelEngines = (vendorDir) =>
-  carriedEngines(vendorDir)
+export const reelEngines = (vendorDir, { stage4 = false } = {}) =>
+  clientEngines(vendorDir, { stage4 })
     .map((e) => e.mm)
     .join(",");
 

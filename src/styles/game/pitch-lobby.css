@@ -150,10 +150,11 @@
 }
 .lb-us .lb-side-head {
   background: var(--marigold);
+  color: #16130f;
 }
 .lb-them .lb-side-head {
   background: #8e44ad;
-  color: var(--paper);
+  color: #fff;
 }
 .lb-seats {
   display: grid;
@@ -174,14 +175,14 @@
   padding: 8px 6px;
   border: var(--line) solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 .lb-seat-open {
   border-style: dashed;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
 }
 .lb-seat.away {
   opacity: 0.55;
@@ -194,7 +195,7 @@
   height: 44px;
   border: var(--line) solid var(--ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   font-family: var(--display);
   font-weight: 900;
   font-size: 30px;
@@ -239,9 +240,11 @@
 }
 .lb-seat-throw[data-throw="easy"] {
   background: #dff3d6;
+  color: #16130f;
 }
 .lb-seat-throw[data-throw="hard"] {
   background: #f8d9d2;
+  color: #16130f;
 }
 .lb-face {
   display: inline-flex;
@@ -278,8 +281,10 @@
 .lb-box-foot {
   grid-column: 1 / -1;
   display: flex;
+  /* who watches goes to a line of its own when the game's line needs the room */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0 8px;
   padding-top: 2px;
 }
 .lb-foot-btn {
@@ -297,7 +302,7 @@
   cursor: default;
 }
 .lb-game {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .lb-foot {
@@ -385,7 +390,7 @@
   min-height: 48px;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
@@ -403,7 +408,7 @@
   padding: 6px 14px;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -479,13 +484,19 @@ button.lb-row {
 }
 
 /* Keyboard and controller focus, including browsers that only show
-   :focus-visible after a key. Keep the ink rim clear of the hard shadow. */
-:root[data-input] #ui :focus:where(:not(.meter-proxy, .seg-btn)),
+   :focus-visible after a key. Keep the ink rim clear of the hard shadow. The first
+   rule gives way to a part's own ring (a dark card's is light). */
+:where(:root[data-input]) #ui :focus:where(:not(.meter-proxy, .seg-btn)),
 :root[data-input] #ui .seg:focus-within,
 :root[data-input] #ui .look-hint.act {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
   scroll-margin: 14px;
+}
+/* On the picture, light or dark: a light line inside the ink one. */
+:root[data-input] #ui :is(.menu-btn, .lk-round, .lk-signin):focus {
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 /* A stack clips its rows at the outer edge. Keep all four sides in view. */
 :root[data-input] #ui .lk-set-row:focus {

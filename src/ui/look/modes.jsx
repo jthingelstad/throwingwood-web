@@ -1,12 +1,13 @@
-// The home's game modes (docs/MODES.md "Home"), for an account that has some: the mode's
+// The home's game modes (docs/MODES.md "Home"): the mode's
 // picture floating in the open middle with an arrow either side, the picker of them all,
 // and a mode's own card in the Backyard's place. Kubb is the first of the list, with no id.
 //
 //   <ModeCarousel modes={modes} mode={id} dir onMode={(id, dir) => ...} onAll={...} />
 //   <ModePicker modes mode onMode onClose />
-//   <ModeCard mode level botArt href onLevel change />, <LevelCard ... />, <GamesScreen ... />
+//   <ModeCard mode level botArt href onLevel change chips />, <LevelCard ... />, <GamesScreen ... />
 //
 //   modes  [{ id, name, line, about, art, home }], Kubb's id null
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { keyNamed } from "../../game/inputs.js";
 import { botName } from "../bot-words.js";
@@ -14,29 +15,35 @@ import { Card, PopTitle } from "./parts.jsx";
 import kubbScenery from "./kubb-home-background.svg";
 import kubbArt from "./kubb-mode.svg";
 
-export const MODES_TEXT = {
+export const MODES_TEXT = wordTable({
   kubb: "Kubb",
   kubbLine: "The standard game",
   kubbAbout: "Scenes, wind and stacking.",
-  region: (name) => `Game mode: ${name}. Use the arrow keys to change it`,
-  all: (name) => `${name}. Show all modes`,
-  prev: (name) => `Previous mode: ${name}`,
-  next: (name) => `Next mode: ${name}`,
+  region: (name) =>
+    sentence`Game mode: ${name}. Use the arrow keys to change it`,
+  all: (name) => sentence`${name}. Show all modes`,
+  prev: (name) => sentence`Previous mode: ${name}`,
+  next: (name) => sentence`Next mode: ${name}`,
   title: "Choose a mode",
   sub: "The same wood and the same throw, with different rules.",
   close: "CLOSE",
   now: "PLAYING NOW",
-  preview: "PREVIEW · WEB ONLY",
-  versus: (line, bot) => [line, `you vs ${bot}`].filter(Boolean).join(" · "),
+  // (a mode with no line of its own: the sentence starts here; the dot stays with its line)
+  versus: (line, bot) => {
+    const said = sentence`you vs ${bot}`;
+    return line
+      ? `${line}\u00a0· ${said}`
+      : said[0].toLocaleUpperCase() + said.slice(1);
+  },
   play: "PLAY",
   how: "How it plays",
   howLine: "What changes from Kubb",
   games: "Games",
-  gamesOpen: (n) => (n ? `Games: ${n} to finish` : "Games"),
+  gamesOpen: (n) => (n ? sentence`Games: ${n} to finish` : phrase("Games")),
   open: "To finish",
   done: "Finished",
   resume: "RESUME",
-  none: (name) => `No games of ${name} yet.`,
+  none: (name) => sentence`No games of ${name} yet.`,
   levels: "Who do you play?",
   notices: "Get a note when it is your turn.",
   noticesOn: "You get a note when it is your turn.",
@@ -45,14 +52,18 @@ export const MODES_TEXT = {
   noticesFailed: "That did not work. Try again.",
   turnOn: "TURN ON",
   turnOff: "TURN OFF",
-};
+});
 
 // Kubb as the first of the modes.
 export const KUBB_MODE = {
   id: null,
   name: MODES_TEXT.kubb,
-  line: MODES_TEXT.kubbLine,
-  about: MODES_TEXT.kubbAbout,
+  get line() {
+    return MODES_TEXT.kubbLine;
+  },
+  get about() {
+    return MODES_TEXT.kubbAbout;
+  },
   art: kubbArt,
   home: { scenery: { src: kubbScenery, base: "#7ca838" } },
 };
@@ -92,8 +103,9 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
     <section
       class="lk-modes"
       tabIndex={0}
-      aria-roledescription="carousel"
+      aria-roledescription={phrase("carousel")}
       aria-label={MODES_TEXT.region(at.name)}
+      data-sideways
       data-test="modes"
       onKeyDown={(e) => {
         const by = keyNamed("right", e) ? 1 : keyNamed("left", e) ? -1 : 0;
@@ -213,7 +225,7 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
             <span class="lk-mode-name lk-pop">{m.name}</span>
             <span class="lk-mode-about">{m.about ?? m.line}</span>
             <span class="lk-mode-status">
-              {m.id === mode ? MODES_TEXT.now : m.id ? MODES_TEXT.preview : ""}
+              {m.beta ? phrase("Beta") : m.id === mode ? MODES_TEXT.now : ""}
             </span>
           </button>
         ))}
@@ -231,11 +243,19 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
 }
 
 // The mode's card, where Kubb's Backyard card is.
-export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
+export function ModeCard({
+  mode,
+  level,
+  botArt,
+  href,
+  onLevel,
+  change,
+  chips = null,
+}) {
   const home = mode.home ?? {};
   return (
     <section class="lk-backyard" data-test="mode-card">
-      <span class="lk-mode-tag">{MODES_TEXT.preview}</span>
+      {mode.beta ? <span class="lk-mode-tag">{phrase("Beta")}</span> : null}
       <div class="lk-backyard-head">
         <img
           class="lk-backyard-bot lk-mode-place"
@@ -247,21 +267,26 @@ export function ModeCard({ mode, level, botArt, href, onLevel, change }) {
         <div class="lk-backyard-words">
           <h2>{home.place ?? mode.name}</h2>
           <p data-test="mode-card-line">
-            {MODES_TEXT.versus(home.line, botName(level))}
+            {mode.resumeOnly
+              ? phrase("Your game is waiting")
+              : MODES_TEXT.versus(home.line, botName(level))}
           </p>
         </div>
-        <button
-          type="button"
-          class="lk-change"
-          data-test="mode-level"
-          onClick={onLevel}
-        >
-          {change}
-        </button>
+        {!mode.resumeOnly ? (
+          <button
+            type="button"
+            class="lk-change"
+            data-test="mode-level"
+            onClick={onLevel}
+          >
+            {change}
+          </button>
+        ) : null}
       </div>
       <a class="lk-big lk-big-go lk-big-xl" href={href} data-test="mode-play">
-        {home.go ?? MODES_TEXT.play}
+        {mode.resumeOnly ? MODES_TEXT.resume : (home.go ?? MODES_TEXT.play)}
       </a>
+      {chips}
     </section>
   );
 }

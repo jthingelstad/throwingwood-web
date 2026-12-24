@@ -20,6 +20,29 @@ export const MODE_CHIPS = RULES;
 const LEVELS = ["beginner", "club", "pro"];
 const dayKey = (variant) => `mode-chips#${variant}`;
 
+// Who a seat played, as a payment says it: a computer's level, or a person.
+const opponentOf = (facts) =>
+  LEVELS.includes(facts?.vsBot)
+    ? facts.vsBot
+    : facts?.vsBot
+      ? "beginner"
+      : "person";
+
+// What a mode's match paid, as `account/chips` lists a payment (API.md "Chips",
+// `payments`): Kubb's shape with the mode's `variant`, and its `game` where it has several.
+export const modePayment = (row) => ({
+  at: row.at,
+  kind: "match",
+  variant: row.variant,
+  ...(row.game ? { game: row.game } : {}),
+  amount: row.paid,
+  parts: row.parts,
+  opponent: opponentOf(row.facts),
+  won: row.facts?.result === "won",
+  standing: null,
+  ...(row.pitch ? { pitch: row.pitch, n: row.n } : {}),
+});
+
 // A seat's facts as matchChips reads them, or null for a seat nothing is paid for: no win
 // or loss, nor a tie. `actions`: how long the match's log is. `left`: everyone else
 // resigned. A race says so on their seats alone: its `how` is how it was decided.
@@ -31,11 +54,7 @@ export function payRecord(facts, actions, rules, left = false) {
   const won = facts.result === "won";
   return {
     result: facts.result,
-    opponent: LEVELS.includes(facts.vsBot)
-      ? facts.vsBot
-      : facts.vsBot
-        ? "beginner"
-        : "person",
+    opponent: opponentOf(facts),
     resigned: facts.resigned === true,
     earlyResign:
       won &&

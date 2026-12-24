@@ -38,6 +38,7 @@
 // list more), and so is an id the engine does not list. Every surface that draws
 // a match (the game, its replay and embed, the art tools)
 // draws it through one Stage (below). docs/SCENES.md.
+import { phrase } from "../game/translate.js";
 import { makeCourt } from "./court.js";
 import { makeMars } from "./mars.js";
 import { makeNight } from "./night.js";
@@ -99,7 +100,7 @@ export const SCENE_NAMES = {
 };
 
 export const sceneName = (id) =>
-  ({ court: "Court", mars: "Mars", snow: "Snow" })[id] ?? SCENE_NAMES[id];
+  phrase({ court: "Court", mars: "Mars", snow: "Snow" }[id] ?? SCENE_NAMES[id]);
 
 // A scene id as this client draws it: a known one, else "day".
 export const sceneId = (id) => (SWITCHED.has(id) ? id : "day");

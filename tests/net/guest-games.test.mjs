@@ -6,6 +6,7 @@ import {
   keepGuestGame,
   guestGamesToday,
   sendGuestGames,
+  MODES_KEPT,
   MOST_KEPT,
 } from "../../src/net/guest-games.js";
 
@@ -185,4 +186,38 @@ test("a failed reservation sends nothing", async () => {
     },
   });
   assert.equal(sent, false);
+});
+
+test("a game mode's games go with a sign-in too, and are not in Your games", async () => {
+  const s = store();
+  const mode = (i) => ({
+    kind: "device",
+    variant: "speed",
+    game: `g${i}`,
+    at: NOW - i,
+    message: { g: i },
+  });
+  keepGuestGame(
+    { kind: "device", at: NOW - 50, message: { g: "kubb" } },
+    NOW,
+    s,
+  );
+  for (let i = 9; i >= 0; i--) keepGuestGame(mode(i), NOW, s);
+  // many races never push out a match of Kubb
+  assert.equal(guestGamesToday(NOW, s).length, 1);
+  const got = [];
+  const kept = await sendGuestGames({
+    url: "/api",
+    forAccount: "me",
+    now: NOW,
+    store: s,
+    resend: async ({ message, onId }) => {
+      onId?.(`api${message.g}`);
+      return true;
+    },
+    onId: (g, id) => got.push([g.variant, g.game, id]),
+  });
+  assert.equal(kept, 1 + MODES_KEPT);
+  assert.deepEqual(got[0], ["speed", "g0", "api0"]);
+  assert.equal(got.length, MODES_KEPT);
 });

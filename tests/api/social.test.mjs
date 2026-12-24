@@ -30,6 +30,7 @@ import {
   pitchNameValid,
   pushText,
   seatAccounts,
+  turnText,
 } from "../../backend/api/social.mjs";
 import { watchFromEnv } from "../../backend/api/handler.mjs";
 import { sign } from "../../backend/api/push.mjs";
@@ -703,6 +704,46 @@ for (const kind of ["memory", "dynamo"]) {
     assert.deepEqual(
       s.sent.map((x) => x.body.aps.alert.body),
       ["Calm Cedar came to a pitch you follow, 2 players on. Tap to join."],
+    );
+  });
+
+  test(`${kind}: one lobby arrival uses each recipient's own language`, async () => {
+    const s = setup({ kind });
+    const a = await s.signIn("a@example.com");
+    const b = await s.signIn("b@example.com");
+    const c = await s.signIn("c@example.com");
+    await s.opened();
+    for (const [player, token, choice] of [
+      [a, TOKEN_A, "sv"],
+      [b, TOKEN_B, null],
+      [c, TOKEN_C, "es"],
+    ]) {
+      const { id, cookie } = player;
+      const saved = await s.call("PUT", "/account/language", {
+        cookie,
+        body: { account: id, language: choice, deviceLanguage: "de" },
+      });
+      assert.equal(saved.status, 200);
+      await s.call("PUT", `/account/watch/${CODE}`, { cookie });
+      await s.call("PUT", "/account/device", {
+        cookie,
+        body: { token, platform: "ios" },
+      });
+    }
+    await s.push("lobby", { people: 2, who: "Calm Cedar" });
+    const message = (token) =>
+      s.sent.find((entry) => entry.token === token).body.aps.alert.body;
+    assert.equal(
+      message(TOKEN_A),
+      "Calm Cedar kom till en plan du följer. 2 spelare är där. Tryck för att gå med.",
+    );
+    assert.equal(
+      message(TOKEN_B),
+      "Calm Cedar ist jetzt auf einem Spielfeld, dem du folgst. 2 Spieler sind da. Tippe zum Mitspielen.",
+    );
+    assert.equal(
+      message(TOKEN_C),
+      "Calm Cedar llegó a un campo que sigues. Hay 2 jugadores. Toca para unirte.",
     );
   });
 
@@ -1451,6 +1492,24 @@ test("watchFromEnv: off without the accounts table, no Apple pushes without team
     { client: {}, read: () => async () => null, transport: async () => ({}) },
   );
   assert.ok(on.apns);
+});
+
+test("Spanish notices preserve names and distinguish a player from a group", () => {
+  const push = (people, level, who) =>
+    pushText({ people, level, who, language: "es", name: "Driftwood Cove" });
+  assert.equal(
+    push(1, "beginner"),
+    "Hay 1 jugador en Driftwood Cove (Principiante). Toca para unirte.",
+  );
+  assert.equal(
+    push(2, "club"),
+    "Hay 2 jugadores en Driftwood Cove (Club). Toca para unirte.",
+  );
+  assert.equal(
+    push(1, "pro", "Calm Cedar"),
+    "Calm Cedar está en Driftwood Cove (Pro). Toca para unirte.",
+  );
+  assert.equal(turnText(null, "es"), "Te toca jugar. Toca para continuar.");
 });
 
 test("small helpers: areas, distance, the push's words, names, seat accounts, the proof", () => {

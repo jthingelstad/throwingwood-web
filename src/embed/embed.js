@@ -21,6 +21,7 @@
 // The pitch's state comes from the page itself: the pages function writes it in as
 // a JSON block (backend/pages/pitch.mjs embedState). A page without one (the
 // static page, when the function is away) still plays a kept replay.
+import { phrase, sentence } from "../game/translate.js";
 import { h } from "../ui/dom.js";
 import {
   EXPIRED_REPLAY,
@@ -95,8 +96,8 @@ export async function startEmbed({
           "a.btn.go",
           { href: pitchUrl, target: "_blank", rel: "noopener" },
           kind === "playing"
-            ? "WATCH ON KUBB.THINGELSTAD.XYZ"
-            : "OPEN THE PITCH",
+            ? phrase("WATCH ON KUBB.THINGELSTAD.XYZ")
+            : phrase("OPEN THE PITCH"),
         ),
       ),
     );
@@ -105,28 +106,32 @@ export async function startEmbed({
     return { state: kind };
   };
 
-  if (!code) return quiet("No match here");
+  if (!code) return quiet(phrase("No match here"));
   // one game: finished, whatever the pitch is doing now
   if (n) {
     const game = apiUrl
       ? await fetch({ url: apiUrl, code, n, check: null })
       : null;
-    if (game?.n !== n) return quiet("No match here", null, "none");
+    if (game?.n !== n) return quiet(phrase("No match here"), null, "none");
     return playEmbed(game);
   }
   if (s?.state === "playing")
     return quiet(
-      "Match in progress",
-      s.teams ? `${s.teams.A} vs ${s.teams.B}, turn ${s.turn}` : null,
+      phrase("Match in progress"),
+      s.teams ? sentence`${s.teams.A} vs ${s.teams.B}, turn ${s.turn}` : null,
       "playing",
     );
   // a rematch's lobby: the pitch is waiting, whatever the last match left kept
   if (s?.state === "waiting")
-    return quiet("Waiting for players", null, "waiting");
+    return quiet(phrase("Waiting for players"), null, "waiting");
   // its kept replay is past the window (src/replay/window.js): the result and the
   // sentence, nothing fetched
   if (s?.state === "over" && s.expired === true)
-    return quiet(s.final ?? "A finished match", EXPIRED_REPLAY, "expired");
+    return quiet(
+      s.final ?? phrase("A finished match"),
+      phrase(EXPIRED_REPLAY),
+      "expired",
+    );
   // checked once the engine is here (the check is the engine's): fetched first, so a
   // pitch with nothing kept never loads it
   const fetched = apiUrl
@@ -141,7 +146,7 @@ export async function startEmbed({
       : fetched;
   if (!data) {
     if (s?.state === "over" && s.final) return quiet(s.final, null, "over");
-    return quiet("No match here", null, "none");
+    return quiet(phrase("No match here"), null, "none");
   }
 
   return playEmbed(data);
@@ -152,15 +157,17 @@ export async function startEmbed({
     // a match made on an engine the site no longer carries: one sentence, and the link
     // to the pitch (docs/ENGINES.md)
     const title =
-      !n && s?.state === "over" && s.final ? s.final : "A finished match";
+      !n && s?.state === "over" && s.final
+        ? s.final
+        : phrase("A finished match");
     if (engines?.newest && replayProblem(data, { engines }) === "old")
-      return quiet(title, OLD_REPLAY, "old");
+      return quiet(title, phrase(OLD_REPLAY), "old");
     const game = await makeGame();
     if (!isReplay(data)) {
       game.stop?.();
       if (!n && s?.state === "over" && s.final)
         return quiet(s.final, null, "over");
-      return quiet("No match here", null, "none");
+      return quiet(phrase("No match here"), null, "none");
     }
     const problem = replayProblem(data, { engines, engine: game.engine });
     if (problem) {

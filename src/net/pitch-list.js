@@ -15,6 +15,13 @@
 //
 // The words are PICK_WORDS, in one place: the iPhone and TV say the same
 // (docs/MULTIPLAYER.md "What the iPhone app mirrors").
+import {
+  localeFor,
+  phrase,
+  sentence,
+  wordRows,
+  wordTable,
+} from "../game/translate.js";
 import { readTag } from "./tags.js";
 import { PITCH_CODE } from "./pitch-client.js";
 
@@ -32,18 +39,20 @@ export function readCode(text) {
 // rest in MORE's card (web 3.1.3). "scene" is the client's: By scene asks the list with
 // filter=all and the scene picked.
 export const FILTERS_SHOWN = 3;
-export const FILTERS = Object.freeze([
-  ["all", "All"],
-  ["playing", "Playing"],
-  ["yours", "Yours"],
-  ["need", "Need players"],
-  ["following", "Following"],
-  ["played", "Played on"],
-  ["house", "House"],
-  ["near", "Near me"],
-  ["new", "New"],
-  ["scene", "By scene"],
-]);
+export const FILTERS = Object.freeze(
+  wordRows([
+    ["all", "All"],
+    ["playing", "Playing"],
+    ["yours", "Yours"],
+    ["need", "Need players"],
+    ["following", "Following"],
+    ["played", "Played on"],
+    ["house", "House"],
+    ["near", "Near me"],
+    ["new", "New"],
+    ["scene", "By scene"],
+  ]),
+);
 // Signed out these ask to sign in instead of asking the api (its 401 signed-out).
 export const SIGNED_IN_FILTERS = Object.freeze([
   "yours",
@@ -69,8 +78,8 @@ export const LIST_EVERY_MS = 30000;
 // A pitch you made shows "fades in N days" once it is this close to fading.
 export const FADE_WARN_DAYS = 14;
 
-const LEVEL = { beginner: "Beginner", club: "Club", pro: "Pro" };
-const MODE = { open: "Open", nearby: "Nearby", invite: "Invite" };
+const LEVEL = wordTable({ beginner: "Beginner", club: "Club", pro: "Pro" });
+const MODE = wordTable({ open: "Open", nearby: "Nearby", invite: "Invite" });
 const WHY = new Set([
   "friends",
   "yours",
@@ -83,53 +92,58 @@ const WHY = new Set([
   "open",
 ]);
 
-export const PICK_WORDS = Object.freeze({
-  title: "Pitches",
-  newPitch: "New pitch",
-  signIn: "Sign in",
-  field: "Name, code or #tag",
-  backyard: "Backyard",
-  play: "Play",
-  join: "Join",
-  watch: "Watch",
-  more: "Show 20 more",
-  yourGames: "Your games",
-  pin: "PIN",
-  house: "House",
-  loading: "Finding pitches…",
-  failed: "Can't reach the pitches right now.",
-  failedMore: "Your Backyard still works.",
-  offline: "No signal.",
-  offlineMore: "The other pitches come back when you are online.",
-  tryAgain: "Try again",
-  aPitch: "A pitch",
-  quick: "Quick Pitch",
-  // the Backyard's line: "Beach · you vs Club Bot"
-  youVs: (bot) => `you vs ${bot}`,
-  // Team A (you counted) against Team B: "2 v 2 with bots", "2 v 1 with bots"
-  sidesWithBots: (a, b = a) => `${a} v ${b} with bots`,
-  playing: (names) => `${names} playing`,
-  playingCount: (n) => `${n} playing`,
-  needs: (n) => `needs ${n} more`,
-  watching: (n) => `${n} watching`,
-  playedHere: "you played here",
-  lastGame: (when) => `last game ${when}`,
-  noGames: "no games yet",
-  games: (n) => (n === 1 ? "1 game" : `${n} games`),
-  fadesIn: (n) => (n <= 1 ? "fades tomorrow" : `fades in ${n} days`),
-  km: (n) => `${n} km`,
-  // a wide screen's card (rowCard): the badge over its picture, the seats left
-  live: "Live",
-  waiting: "Waiting",
-  seatsFree: (n) => (n === 1 ? "1 seat free" : `${n} seats free`),
-  noMatch: (q) => `No pitch called "${q}".`,
-  noMatchMore: "A pitch with a PIN opens from its link or #tag. Ask its maker.",
-  badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
-  nearAsk: "Share your location to see pitches near you.",
-  nearAskMore:
-    "Allow it for this site, or add a city to your profile, then try again.",
-  pitchCount: (n) => (n === 1 ? "1 pitch." : `${n} pitches.`),
-});
+export const PICK_WORDS = Object.freeze(
+  wordTable({
+    title: "Pitches",
+    newPitch: "New pitch",
+    signIn: "Sign in",
+    field: "Name, code or #tag",
+    backyard: "Backyard",
+    play: "Play",
+    join: "Join",
+    watch: "Watch",
+    more: "Show 20 more",
+    yourGames: "Your games",
+    pin: "PIN",
+    house: "House",
+    loading: "Finding pitches…",
+    failed: "Can't reach the pitches right now.",
+    failedMore: "Your Backyard still works.",
+    offline: "No signal.",
+    offlineMore: "The other pitches come back when you are online.",
+    tryAgain: "Try again",
+    aPitch: "A pitch",
+    quick: "Quick Pitch",
+    // the Backyard's line: "Beach · you vs Club Bot"
+    youVs: (bot) => sentence`you vs ${bot}`,
+    // Team A (you counted) against Team B: "2 v 2 with bots", "2 v 1 with bots"
+    sidesWithBots: (a, b = a) => sentence`${a} v ${b} with bots`,
+    playing: (names) => sentence`${names} playing`,
+    playingCount: (n) => sentence`${n} playing`,
+    needs: (n) => sentence`needs ${n} more`,
+    watching: (n) => sentence`${n} watching`,
+    playedHere: "you played here",
+    lastGame: (when) => sentence`last game ${when}`,
+    noGames: "no games yet",
+    games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
+    fadesIn: (n) =>
+      n <= 1 ? phrase("fades tomorrow") : sentence`fades in ${n} days`,
+    km: (n) => `${n} km`,
+    // a wide screen's card (rowCard): the badge over its picture, the seats left
+    live: "Live",
+    waiting: "Waiting",
+    seatsFree: (n) =>
+      n === 1 ? phrase("1 seat free") : sentence`${n} seats free`,
+    noMatch: (q) => sentence`No pitch called "${q}".`,
+    noMatchMore:
+      "A pitch with a PIN opens from its link or #tag. Ask its maker.",
+    badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
+    nearAsk: "Share your location to see pitches near you.",
+    nearAskMore:
+      "Allow it for this site, or add a city to your profile, then try again.",
+    pitchCount: (n) => (n === 1 ? phrase("1 pitch.") : sentence`${n} pitches.`),
+  }),
+);
 
 // ---------- the call ----------
 
@@ -266,11 +280,13 @@ const daysBefore = (at, now) => {
 export function whenWords(at, now = Date.now()) {
   const days = daysBefore(at, now);
   if (days == null) return null;
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
+  if (days <= 0) return phrase("today");
+  if (days === 1) return phrase("yesterday");
   const d = new Date(at);
-  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "long" });
-  if (days < 330) return d.toLocaleDateString("en-US", { month: "long" });
+  if (days < 7)
+    return d.toLocaleDateString(localeFor("en-US"), { weekday: "long" });
+  if (days < 330)
+    return d.toLocaleDateString(localeFor("en-US"), { month: "long" });
   return String(d.getFullYear());
 }
 
@@ -278,9 +294,9 @@ export function whenWords(at, now = Date.now()) {
 export function agoWords(at, now = Date.now()) {
   const days = daysBefore(at, now);
   if (days == null) return null;
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 7) return `${days} days ago`;
+  if (days <= 0) return phrase("today");
+  if (days === 1) return phrase("yesterday");
+  if (days < 7) return sentence`${days} days ago`;
   return whenWords(at, now);
 }
 
@@ -472,9 +488,9 @@ export function emptyWords(
   if (!signedIn && SIGNED_IN_FILTERS.includes(filter))
     return {
       title: {
-        yours: "Sign in to keep pitches.",
-        following: "Sign in to follow pitches.",
-        played: "Sign in to see where you played.",
+        yours: phrase("Sign in to keep pitches."),
+        following: phrase("Sign in to follow pitches."),
+        played: phrase("Sign in to see where you played."),
       }[filter],
       text: null,
       signIn: true,
@@ -482,48 +498,48 @@ export function emptyWords(
   switch (filter) {
     case "playing":
       return {
-        title: "Nobody is playing right now.",
-        text: "A house pitch always has a seat.",
+        title: phrase("Nobody is playing right now."),
+        text: phrase("A house pitch always has a seat."),
       };
     case "need":
       return {
-        title: "No open seats right now.",
-        text: "A house pitch always has one.",
+        title: phrase("No open seats right now."),
+        text: phrase("A house pitch always has one."),
       };
     case "yours":
       return {
-        title: "No pitches yet.",
-        text: "Pitches you make show here.",
+        title: phrase("No pitches yet."),
+        text: phrase("Pitches you make show here."),
         make: true,
       };
     case "following":
       return {
-        title: "No pitches you follow yet.",
-        text: "Follow a pitch from its card and it shows here.",
+        title: phrase("No pitches you follow yet."),
+        text: phrase("Follow a pitch from its card and it shows here."),
       };
     case "played":
       return {
-        title: "No pitches played on yet.",
-        text: "Play a game signed in and its pitch shows here.",
+        title: phrase("No pitches played on yet."),
+        text: phrase("Play a game signed in and its pitch shows here."),
       };
     case "near":
       return {
-        title: "No pitches near you yet.",
-        text: "Make one with New pitch and pick Nearby.",
+        title: phrase("No pitches near you yet."),
+        text: phrase("Make one with New pitch and pick Nearby."),
       };
     case "new":
-      return { title: "No new pitches right now.", text: null };
+      return { title: phrase("No new pitches right now."), text: null };
     case "house":
-      return { title: "No house pitches right now.", text: null };
+      return { title: phrase("No house pitches right now."), text: null };
     case "scene":
       return {
         title: scene
-          ? `No ${sceneName?.(scene) ?? scene} pitches right now.`
-          : "Pick a scene.",
+          ? sentence`No ${sceneName?.(scene) ?? scene} pitches right now.`
+          : phrase("Pick a scene."),
         text: null,
       };
     default:
-      return { title: "No pitches right now.", text: null };
+      return { title: phrase("No pitches right now."), text: null };
   }
 }
 
@@ -535,11 +551,17 @@ export function countWords(filter, n, { q = "" } = {}) {
   const one = n === 1;
   switch (filter) {
     case "following":
-      return one ? "1 pitch you follow." : `${n} pitches you follow.`;
+      return one
+        ? phrase("1 pitch you follow.")
+        : sentence`${n} pitches you follow.`;
     case "yours":
-      return one ? "1 pitch you made." : `${n} pitches you made.`;
+      return one
+        ? phrase("1 pitch you made.")
+        : sentence`${n} pitches you made.`;
     case "played":
-      return one ? "1 pitch you played on." : `${n} pitches you played on.`;
+      return one
+        ? phrase("1 pitch you played on.")
+        : sentence`${n} pitches you played on.`;
     case "all":
       return null;
     default:

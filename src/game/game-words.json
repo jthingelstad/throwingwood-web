@@ -1,0 +1,622 @@
+{
+  "race.Left": {
+    "de": "Ausgestiegen",
+    "sv": "Lämnade",
+    "es": "Abandonó"
+  },
+  " resigned": {
+    "de": " hat aufgegeben",
+    "sv": " gav upp",
+    "es": " se rindió"
+  },
+  ", drive": {
+    "de": ", flacher Wurf",
+    "sv": ", lågt kast",
+    "es": ", raso"
+  },
+  "1 DOWN": {
+    "sv": "1 FÄLLD",
+    "de": "1 GEFALLEN",
+    "es": "1 DERRIBADO"
+  },
+  "1 chip game today": {
+    "sv": "1 spel med marker i dag",
+    "de": "Heute 1 Spiel mit Chips",
+    "es": "1 partida con fichas hoy"
+  },
+  "1 kubb": {
+    "sv": "1 kubb",
+    "de": "1 Kubb",
+    "es": "1 kubb"
+  },
+  "A match of Kubb: Throwing Wood": {
+    "sv": "En match i Kubb: Throwing Wood",
+    "de": "Eine Partie Kubb: Throwing Wood",
+    "es": "Una partida de Kubb: Throwing Wood"
+  },
+  "AWAY": {
+    "de": "ENTFERNT",
+    "sv": "BORT",
+    "es": "DE DISTANCIA"
+  },
+  "CRANK DOWN": {
+    "sv": "VEVA NER",
+    "de": "NACH UNTEN KURBELN",
+    "es": "GIRA HACIA ABAJO"
+  },
+  "Checking...": {
+    "de": "Wird geprüft...",
+    "sv": "Kontrollerar...",
+    "es": "Comprobando..."
+  },
+  "DELETE": {
+    "de": "LÖSCHEN",
+    "sv": "TA BORT",
+    "es": "ELIMINAR"
+  },
+  "EASE OFF": {
+    "sv": "LÄTTA PÅ TRYCKET",
+    "de": "NACHLASSEN",
+    "es": "MENOS FUERZA"
+  },
+  "FLICK!": {
+    "sv": "SNÄRTA!",
+    "de": "SCHNIPPEN!",
+    "es": "¡DESLIZA!"
+  },
+  "Filters": {
+    "de": "Filter",
+    "sv": "Filter",
+    "es": "Filtros"
+  },
+  "Install": {
+    "de": "Installieren",
+    "sv": "Installera",
+    "es": "Instalar"
+  },
+  "KUBB": {
+    "sv": "KUBB",
+    "de": "KUBB",
+    "es": "KUBB"
+  },
+  "Loading...": {
+    "de": "Lädt...",
+    "sv": "Laddar...",
+    "es": "Cargando..."
+  },
+  "More filters": {
+    "de": "Weitere Filter",
+    "sv": "Fler filter",
+    "es": "Más filtros"
+  },
+  "NOT IN THE HALF": {
+    "sv": "UTANFÖR PLANHALVAN",
+    "de": "AUSSERHALB DER HÄLFTE",
+    "es": "FUERA DE TU MITAD"
+  },
+  "ON A KUBB": {
+    "sv": "PÅ EN KUBB",
+    "de": "AUF EINEM KUBB",
+    "es": "SOBRE UN KUBB"
+  },
+  "RAISE THE LOWER END": {
+    "sv": "RES DEN LÄGRE ÄNDEN",
+    "de": "DAS UNTERE ENDE AUFRICHTEN",
+    "es": "LEVANTA EL EXTREMO INFERIOR"
+  },
+  "RESIGNING...": {
+    "de": "AUFGABE...",
+    "sv": "GER UPP...",
+    "es": "ABANDONANDO…"
+  },
+  "Refused.": {
+    "de": "Abgelehnt.",
+    "sv": "Nekad.",
+    "es": "Solicitud rechazada."
+  },
+  "Saving...": {
+    "de": "Wird gespeichert...",
+    "sv": "Sparar...",
+    "es": "Guardando..."
+  },
+  "Sending...": {
+    "de": "Wird gesendet...",
+    "sv": "Skickar...",
+    "es": "Enviando..."
+  },
+  "THAT END IS BLOCKED": {
+    "sv": "DEN ÄNDEN ÄR BLOCKERAD",
+    "de": "DIESES ENDE IST BLOCKIERT",
+    "es": "ESE EXTREMO ESTÁ BLOQUEADO"
+  },
+  "THAT END IS OUT": {
+    "sv": "DEN ÄNDEN ÄR UTE",
+    "de": "DIESES ENDE IST IM AUS",
+    "es": "ESE EXTREMO ESTÁ FUERA"
+  },
+  "TO GO": {
+    "sv": "ÖPPNINGSKAST",
+    "de": "ERÖFFNUNGSWURF",
+    "es": "LANZAMIENTO INICIAL"
+  },
+  "TOO NEAR A STAKE": {
+    "sv": "FÖR NÄRA EN HÖRNPINNE",
+    "de": "ZU NAH AM PFLOCK",
+    "es": "DEMASIADO CERCA DE UNA ESTACA"
+  },
+  "TOO NEAR THE KING": {
+    "sv": "FÖR NÄRA KUNGEN",
+    "de": "ZU NAH AM KÖNIG",
+    "es": "DEMASIADO CERCA DEL REY"
+  },
+  "To install the game, tap Share, then Add to Home Screen.": {
+    "de": "Tippe zum Installieren auf Teilen und dann auf Zum Home-Bildschirm.",
+    "sv": "Installera spelet genom att trycka på Dela och sedan Lägg till på hemskärmen.",
+    "es": "Para instalar el juego, toca Compartir y luego Añadir a la pantalla de inicio."
+  },
+  "action.OPEN": {
+    "de": "ÖFFNEN",
+    "sv": "ÖPPNA",
+    "es": "ABRIR"
+  },
+  "action.Open": {
+    "de": "Öffnen",
+    "sv": "Öppna",
+    "es": "Abrir"
+  },
+  "are": {
+    "sv": "är",
+    "de": "sind",
+    "es": "son"
+  },
+  "away": {
+    "de": "abwesend",
+    "sv": "borta",
+    "es": "ausente"
+  },
+  "baseball.Away": {
+    "de": "Gast",
+    "sv": "Borta",
+    "es": "Visitante"
+  },
+  "baseball.Home": {
+    "de": "Heim",
+    "sv": "Hemma",
+    "es": "Local"
+  },
+  "baton": {
+    "de": "Wurfholz",
+    "sv": "kastpinne",
+    "es": "palo"
+  },
+  "batons": {
+    "de": "Wurfhölzer",
+    "sv": "kastpinnar",
+    "es": "palos"
+  },
+  "blocked": {
+    "sv": "blockerad",
+    "de": "blockiert",
+    "es": "bloqueado"
+  },
+  "bot": {
+    "de": "Bot",
+    "sv": "bot",
+    "es": "bot"
+  },
+  "carousel": {
+    "sv": "karusell",
+    "de": "Karussell",
+    "es": "carrusel"
+  },
+  "casual": {
+    "de": "locker",
+    "sv": "avslappnad",
+    "es": "relajado"
+  },
+  "chip": {
+    "de": "Chip",
+    "sv": "spelmark",
+    "es": "ficha"
+  },
+  "chips": {
+    "de": "Chips",
+    "sv": "marker",
+    "es": "fichas"
+  },
+  "comeback": {
+    "de": "Aufholjagd",
+    "sv": "vändning",
+    "es": "remontada"
+  },
+  "comebacks": {
+    "de": "Aufholjagden",
+    "sv": "vändningar",
+    "es": "remontadas"
+  },
+  "computer": {
+    "de": "Computer",
+    "sv": "dator",
+    "es": "computadora"
+  },
+  "double": {
+    "de": "Doppeltreffer",
+    "sv": "dubbel",
+    "es": "doble"
+  },
+  "doubles": {
+    "de": "Doppeltreffer",
+    "sv": "dubblar",
+    "es": "dobles"
+  },
+  "drill": {
+    "de": "Gruppe",
+    "sv": "grupp",
+    "es": "grupo"
+  },
+  "drills": {
+    "de": "Gruppen",
+    "sv": "grupper",
+    "es": "grupos"
+  },
+  "earned.Got it": {
+    "sv": "Erhållet",
+    "de": "Erhalten",
+    "es": "Conseguida"
+  },
+  "eight": {
+    "de": "acht",
+    "sv": "åtta",
+    "es": "ocho"
+  },
+  "eleven": {
+    "de": "elf",
+    "sv": "elva",
+    "es": "once"
+  },
+  "fair": {
+    "de": "fair",
+    "sv": "rättvis",
+    "es": "equilibrado"
+  },
+  "five": {
+    "de": "fünf",
+    "sv": "fem",
+    "es": "cinco"
+  },
+  "four": {
+    "de": "vier",
+    "sv": "fyra",
+    "es": "cuatro"
+  },
+  "games": {
+    "de": "Spiele",
+    "sv": "spel",
+    "es": "partidas"
+  },
+  "guest": {
+    "de": "Gast",
+    "sv": "gäst",
+    "es": "invitado"
+  },
+  "host": {
+    "de": "Gastgeber",
+    "sv": "värd",
+    "es": "anfitrión"
+  },
+  "is": {
+    "sv": "är",
+    "de": "ist",
+    "es": "es"
+  },
+  "kings": {
+    "de": "Könige",
+    "sv": "kungar",
+    "es": "reyes"
+  },
+  "kubb": {
+    "de": "Kubb",
+    "sv": "kubb",
+    "es": "kubb"
+  },
+  "last": {
+    "de": "zuletzt",
+    "sv": "sist",
+    "es": "al final"
+  },
+  "left": {
+    "sv": "vänster",
+    "de": "links",
+    "es": "izquierda"
+  },
+  "level": {
+    "de": "Stufe",
+    "sv": "nivå",
+    "es": "nivel"
+  },
+  "levels": {
+    "de": "Stufen",
+    "sv": "nivåer",
+    "es": "niveles"
+  },
+  "magical": {
+    "de": "magisch",
+    "sv": "magisk",
+    "es": "mágico"
+  },
+  "match": {
+    "de": "Spiel",
+    "sv": "match",
+    "es": "partida"
+  },
+  "matches": {
+    "de": "Spiele",
+    "sv": "matcher",
+    "es": "partidas"
+  },
+  "metre": {
+    "de": "Meter",
+    "sv": "meter",
+    "es": "metro"
+  },
+  "metres": {
+    "de": "Meter",
+    "sv": "meter",
+    "es": "metros"
+  },
+  "night": {
+    "de": "Abend",
+    "sv": "kväll",
+    "es": "noche"
+  },
+  "nights": {
+    "de": "Abende",
+    "sv": "kvällar",
+    "es": "noches"
+  },
+  "nine": {
+    "de": "neun",
+    "sv": "nio",
+    "es": "nueve"
+  },
+  "no": {
+    "de": "keine",
+    "sv": "inga",
+    "es": "0"
+  },
+  "one": {
+    "de": "ein",
+    "sv": "en",
+    "es": "1"
+  },
+  "owner": {
+    "de": "Besitzer",
+    "sv": "ägare",
+    "es": "propietario"
+  },
+  "pitches": {
+    "de": "Spielfelder",
+    "sv": "planer",
+    "es": "campos"
+  },
+  "player": {
+    "de": "Spieler",
+    "sv": "spelare",
+    "es": "jugador"
+  },
+  "race.level": {
+    "sv": "lika",
+    "de": "gleichauf",
+    "es": "empate"
+  },
+  "raise auto": {
+    "de": "automatisch aufstellen",
+    "sv": "res automatiskt",
+    "es": "poner de pie automáticamente"
+  },
+  "right": {
+    "sv": "höger",
+    "de": "rechts",
+    "es": "derecha"
+  },
+  "run": {
+    "de": "Run",
+    "sv": "poäng",
+    "es": "carrera"
+  },
+  "runs": {
+    "de": "Runs",
+    "sv": "poäng",
+    "es": "carreras"
+  },
+  "scene": {
+    "de": "Kulisse",
+    "sv": "miljö",
+    "es": "escenario"
+  },
+  "scenes": {
+    "de": "Kulissen",
+    "sv": "miljöer",
+    "es": "escenarios"
+  },
+  "season": {
+    "de": "Saison",
+    "sv": "säsong",
+    "es": "temporada"
+  },
+  "seasons": {
+    "de": "Saisons",
+    "sv": "säsonger",
+    "es": "temporadas"
+  },
+  "seven": {
+    "de": "sieben",
+    "sv": "sju",
+    "es": "siete"
+  },
+  "side.L": {
+    "sv": "V",
+    "de": "L",
+    "es": "I"
+  },
+  "side.R": {
+    "sv": "H",
+    "de": "R",
+    "es": "D"
+  },
+  "six": {
+    "de": "sechs",
+    "sv": "sex",
+    "es": "seis"
+  },
+  "soft": {
+    "de": "weich",
+    "sv": "mjukt",
+    "es": "suave"
+  },
+  "somebody": {
+    "de": "jemand",
+    "sv": "någon",
+    "es": "alguien"
+  },
+  "surface": {
+    "de": "Untergrund",
+    "sv": "underlag",
+    "es": "superficie"
+  },
+  "surfaces": {
+    "de": "Untergründe",
+    "sv": "underlag",
+    "es": "superficies"
+  },
+  "target.ON": {
+    "de": "PASST",
+    "sv": "RÄTT",
+    "es": "EN EL BLANCO"
+  },
+  "ten": {
+    "de": "zehn",
+    "sv": "tio",
+    "es": "diez"
+  },
+  "three": {
+    "de": "drei",
+    "sv": "tre",
+    "es": "tres"
+  },
+  "today": {
+    "de": "heute",
+    "sv": "i dag",
+    "es": "hoy"
+  },
+  "triple": {
+    "de": "Dreifachtreffer",
+    "sv": "trippel",
+    "es": "triple"
+  },
+  "triples": {
+    "de": "Dreifachtreffer",
+    "sv": "tripplar",
+    "es": "triples"
+  },
+  "turn": {
+    "de": "Zug",
+    "sv": "omgång",
+    "es": "turno"
+  },
+  "turns": {
+    "de": "Züge",
+    "sv": "omgångar",
+    "es": "turnos"
+  },
+  "twelve": {
+    "de": "zwölf",
+    "sv": "tolv",
+    "es": "doce"
+  },
+  "two": {
+    "de": "zwei",
+    "sv": "två",
+    "es": "dos"
+  },
+  "vs": {
+    "de": "gegen",
+    "sv": "mot",
+    "es": "vs."
+  },
+  "wild": {
+    "de": "wild",
+    "sv": "vild",
+    "es": "salvaje"
+  },
+  "chips.win": {
+    "de": "für den Sieg",
+    "sv": "för vinst",
+    "es": "por ganar"
+  },
+  "win": {
+    "de": "Sieg",
+    "sv": "vinst",
+    "es": "victoria"
+  },
+  "wins": {
+    "de": "Siege",
+    "sv": "vinster",
+    "es": "victorias"
+  },
+  "with Them": {
+    "sv": "med dem",
+    "de": "mit ihnen",
+    "es": "con ellos"
+  },
+  "with us": {
+    "sv": "med oss",
+    "de": "mit uns",
+    "es": "con nosotros"
+  },
+  "won": {
+    "de": "Siege",
+    "sv": "vunna",
+    "es": "ganadas"
+  },
+  "yesterday": {
+    "de": "gestern",
+    "sv": "i går",
+    "es": "ayer"
+  },
+  "you. hit the king too soon": {
+    "sv": " träffade kungen för tidigt",
+    "de": " hast den König zu früh getroffen",
+    "es": " golpeaste al rey demasiado pronto"
+  },
+  "you. resigned": {
+    "sv": " gav upp",
+    "de": " hast aufgegeben",
+    "es": " te rendiste"
+  },
+  "you. toppled the king": {
+    "sv": " fällde kungen",
+    "de": " hast den König umgeworfen",
+    "es": " derribaste al rey"
+  },
+  "you. toppled the king with a kubb": {
+    "sv": " fällde kungen med en kubb",
+    "de": " hast den König mit einem Kubb umgeworfen",
+    "es": " derribaste al rey con un kubb"
+  },
+  "zero": {
+    "de": "null",
+    "sv": "noll",
+    "es": "cero"
+  },
+  "noun.Throw": {
+    "sv": "Kast",
+    "de": "Wurf",
+    "es": "Lanzamiento"
+  },
+  "stand.BACK": {
+    "sv": "TILLBAKA",
+    "de": "ZURÜCK",
+    "es": "ATRÁS"
+  }
+}

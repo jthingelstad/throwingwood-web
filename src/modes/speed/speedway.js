@@ -7,6 +7,7 @@
 //
 // The rivals' pitches are drawn from the race (race.js, rivals.js). Room is kept for more
 // lanes than two (LANES): a lane with nobody in it stands set up and still.
+import { sentence } from "../../game/translate.js";
 import { projectPoly } from "../../render/camera.js";
 import {
   groundLines,
@@ -310,7 +311,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
         ctx.textBaseline = "middle";
         ctx.font = `900 ${b.h * 0.6}px "Londrina Solid", sans-serif`;
         ctx.fillText(
-          `${shortName(them, L)}${inn ? "" : " out"}`,
+          inn ? shortName(them, L) : sentence`${shortName(them, L)} out`,
           b.x0 + b.w / 2,
           b.y0 + b.h * 0.55,
           b.w * 0.86,
@@ -323,7 +324,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
         ctx.textBaseline = "middle";
         ctx.font = `900 ${b.h * 0.6}px "Londrina Solid", sans-serif`;
         ctx.fillText(
-          `${inn} of ${lanes.length} in`,
+          sentence`${inn} of ${lanes.length} in`,
           b.x0 + b.w / 2,
           b.y0 + b.h * 0.55,
           b.w * 0.86,

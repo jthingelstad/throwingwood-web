@@ -9,7 +9,7 @@
 //   an emote   the emote in a baton frame, played once without its sound (its still with
 //              reduced motion), the gift's title ("A new emote" without one), its name
 //              and tier, the message, LATER and SEE IT IN THE LOCKER
-//   several    "While you were away", a row each (art, amount or name, the message),
+//   several    "While you were away", a row each (art, amount or name, or both, the message),
 //              the balance, LATER and OPEN THE SHOP
 //
 // The go button is the card's one marigold; LATER is quiet. Either button, and Escape
@@ -32,16 +32,19 @@
 //   await whenQuiet(ok, { stop })  true once nothing else is over the page (the
 //                            opening gone, no other dialog showing) and ok() says yes;
 //                            false once stop() does
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { keyNamed } from "../../game/inputs.js";
 import { render } from "preact";
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import { CHIP_COUNTER, EMOTES_TEXT, emotePreview } from "../emotes.js";
+import { chipArt } from "../chip-art.js";
+import { EMOTES_TEXT, emotePreview } from "../emotes.js";
 import { chipsWords } from "./bars.jsx";
 
-export const GIFT_TEXT = {
+export const GIFT_TEXT = wordTable({
   band: "A gift from Throwing Wood",
   bandMany: "Gifts from Throwing Wood",
-  chips: (n) => (n === 1 ? "+1 chip" : `+${chipsWords(n)} chips`),
+  chips: (n) =>
+    n === 1 ? phrase("+1 chip") : sentence`+${chipsWords(n)} chips`,
   newEmote: "A new emote",
   several: "While you were away",
   yourChips: "Your chips",
@@ -50,8 +53,12 @@ export const GIFT_TEXT = {
   locker: "SEE IT IN THE LOCKER",
   ok: "GOT IT",
   tier: (e) =>
-    e?.flag ? "Flag" : e?.tier ? (EMOTES_TEXT.tiers[e.tier] ?? null) : null,
-};
+    e?.flag
+      ? phrase("Flag")
+      : e?.tier
+        ? (EMOTES_TEXT.tiers[e.tier] ?? null)
+        : null,
+});
 const T = GIFT_TEXT;
 
 // What the card shows: one gift with an emote the catalog knows is the emote card,
@@ -131,10 +138,7 @@ function Chip({ px }) {
   return (
     <img
       class="lk-gift-chip"
-      src={CHIP_COUNTER}
-      alt=""
-      width={px}
-      height={px}
+      {...chipArt(px)}
       decoding="async"
       draggable="false"
     />
@@ -173,8 +177,11 @@ function Body({ view, balance }) {
               </span>
               <span class="lk-gift-row-words">
                 <span class="lk-gift-row-what">
-                  {i.emote ? i.emote.name : T.chips(i.chips)}
+                  {i.emote ? phrase(i.emote.name) : T.chips(i.chips)}
                 </span>
+                {i.emote && i.chips ? (
+                  <span class="lk-gift-plus-sm">{T.chips(i.chips)}</span>
+                ) : null}
                 <span class="lk-gift-row-note">
                   {[i.title, i.message].filter(Boolean).join(". ")}
                 </span>
@@ -197,7 +204,7 @@ function Body({ view, balance }) {
           {g.title || T.newEmote}
         </h1>
         <p class="lk-gift-name">
-          <span data-test="gift-emote">{g.emote.name}</span>
+          <span data-test="gift-emote">{phrase(g.emote.name)}</span>
           {tier ? <span class="lk-gift-tier">{tier}</span> : null}
         </p>
         {g.chips ? <p class="lk-gift-plus-sm">{T.chips(g.chips)}</p> : null}
@@ -362,7 +369,9 @@ export function whenQuiet(
   const shows = (el) => (el.getClientRects?.().length ?? 1) > 0;
   const quiet = () =>
     !doc?.querySelector?.("dialog.opening") &&
-    ![...(doc?.querySelectorAll?.('[aria-modal="true"]') ?? [])].some(shows) &&
+    ![
+      ...(doc?.querySelectorAll?.('[aria-modal="true"], .mode-how') ?? []),
+    ].some(shows) &&
     doc?.visibilityState !== "hidden" &&
     ok();
   return new Promise((resolve) => {

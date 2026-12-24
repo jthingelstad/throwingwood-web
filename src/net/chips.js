@@ -6,7 +6,9 @@
 //
 //   const c = chipsApi({ base })
 //   await c.mine()       { balance, today: { paid, of, until }, streak, zone, recent,
-//                        preview }, or null signed out
+//                        preview, modes: [{ variant, today, streak }], payments }, or
+//                        null signed out. `today`, `streak` and `recent` are Kubb's
+//                        alone; `payments` is `recent` with the game modes' among them
 //   (every signed-in call to the page's /api carries the player's time zone:
 //   src/net/api.js zoneHeaders; the day of chips runs midnight to midnight there)
 //   chipsShown(answer, on)  whether the profile shows them
@@ -48,6 +50,7 @@ export function chipsApi({ base, fetch = globalThis.fetch }) {
           return await apiCall({
             base,
             call: "account/chips",
+            query: { variant: "any" },
             fetch,
             credentials: "same-origin",
           });

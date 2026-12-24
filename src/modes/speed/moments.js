@@ -1,6 +1,7 @@
 // King Race's moments: a word that flashes over the pitch and is gone. None of them
 // holds the game (each answers at once): in a race nothing stands between one baton and
 // the next, so the next aim opens under the word, never after it.
+import { phrase } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { WORDS, finish } from "./words.js";
 import { laneName } from "./race.js";
@@ -54,7 +55,7 @@ export function makeMoments(ctx, race) {
       ctx,
       race.view?.lanes?.[event.lane],
       event.lane,
-      "They",
+      phrase("They"),
     );
     switch (event.kind) {
       case "open":

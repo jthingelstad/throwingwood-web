@@ -46,7 +46,7 @@ export function ledgerMatch(sk) {
   if (!m || m[1] === "device") return {};
   return { pitch: m[1], n: Number(m[3]) };
 }
-const RECENT = 20;
+export const CHIPS_RECENT = 20;
 // a day of chips is at most this long (a day that daylight saving lengthens)
 const DAY_MS = 25 * 3600 * 1000;
 
@@ -502,7 +502,7 @@ export function createChips({
 
   async function mine(id) {
     const had = await store.get(pk(id), "chips");
-    const recent = await store.page(pk(id), LEDGER, { limit: RECENT });
+    const recent = await store.page(pk(id), LEDGER, { limit: CHIPS_RECENT });
     return {
       balance: had?.balance ?? 0,
       today: today(had),

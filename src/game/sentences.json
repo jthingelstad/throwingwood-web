@@ -1,0 +1,1922 @@
+{
+  " The target is {0} out.": {
+    "de": " Das Ziel ist {0} entfernt.",
+    "sv": " Målet är {0} bort.",
+    "es": " El objetivo está a {0}."
+  },
+  " on turn {0}.": {
+    "sv": " i omgång {0}.",
+    "de": " (Zug {0}).",
+    "es": " en el turno {0}."
+  },
+  "+{0} chips": {
+    "de": "+{0} Chips",
+    "sv": "+{0} marker",
+    "es": "+{0} fichas"
+  },
+  "+{0} · {1} this inning": {
+    "de": "+{0} · {1} in diesem Inning",
+    "sv": "+{0} · {1} i omgången",
+    "es": "+{0} · {1} en esta entrada"
+  },
+  ": {0} {1} {2} standing, {3} {4}": {
+    "de": ": {0} hat noch {1} {2}, {3} hat {4}",
+    "sv": ": {0} har {1} {2} kvar, {3} har {4}",
+    "es": ": {0} {1} {2} en pie, {3} {4}"
+  },
+  "A walk-off in the bottom of the {0}.": {
+    "de": "Entscheidung in der zweiten Hälfte des {0} Innings.",
+    "sv": "Avgjort i andra halvan av {0} omgången.",
+    "es": "Victoria en la parte baja de la {0} entrada."
+  },
+  "ARC {0}°": {
+    "de": "BOGEN {0}°",
+    "sv": "BÅGE {0}°",
+    "es": "ARCO {0}°"
+  },
+  "All {0}": {
+    "de": "Alle {0}",
+    "sv": "Alla {0}",
+    "es": "Todos ({0})"
+  },
+  "Arc {0} degrees": {
+    "de": "Bogen {0} Grad",
+    "sv": "Båge {0} grader",
+    "es": "Arco de {0} grados"
+  },
+  "Arc{0}{1}{2}": {
+    "de": "Bogen{0}{1}{2}",
+    "sv": "Båge{0}{1}{2}",
+    "es": "Arco{0}{1}{2}"
+  },
+  "Ask {0} for it.": {
+    "de": "Frag {0} danach.",
+    "sv": "Fråga {0} om den.",
+    "es": "Pídeselo a {0}."
+  },
+  "Batons keep coming until three strikes. Tied after {0}? Most kings wins, then a throw-off: one baton each, away first.": {
+    "de": "Du wirfst weiter bis zum dritten Strike. Gleichstand nach {0} Innings? Dann gewinnt, wer mehr Könige hat. Sonst gibt es ein Stechen mit je einem Wurfholz, das Gastteam beginnt.",
+    "sv": "Kasta tills du har tre strikes. Lika efter {0} omgångar? Då vinner den med flest kungar. Är det fortfarande lika blir det särspel: en kastpinne var, bortalaget först.",
+    "es": "Sigues lanzando hasta sumar tres strikes. Si hay empate tras {0} entradas, gana quien haya derribado más reyes. Si sigue el empate, cada equipo lanza un palo. Empieza el visitante."
+  },
+  "Best {0}": {
+    "de": "Bestwert: {0}",
+    "sv": "Bäst: {0}",
+    "es": "Récord: {0}"
+  },
+  "Bot {0}": {
+    "de": "Bot {0}",
+    "sv": "Bot {0}",
+    "es": "Bot {0}"
+  },
+  "Bought {0}": {
+    "de": "{0} gekauft",
+    "sv": "Köpte {0}",
+    "es": "Compraste {0}"
+  },
+  "Change the scene, {0}": {
+    "de": "Kulisse wechseln, {0}",
+    "sv": "Byt miljö, {0}",
+    "es": "Cambiar escenario, {0}"
+  },
+  "Change {0}": {
+    "de": "{0} ändern",
+    "sv": "Ändra {0}",
+    "es": "Cambiar {0}"
+  },
+  "Choose word {0}": {
+    "de": "Wort {0} wählen",
+    "sv": "Välj ord {0}",
+    "es": "Elige la palabra {0}"
+  },
+  "Copied the link to game {0}.": {
+    "de": "Link zu Spiel {0} kopiert.",
+    "sv": "Kopierade länken till spel {0}.",
+    "es": "Se copió el enlace de la partida {0}."
+  },
+  "Copy the tag {0}": {
+    "de": "Tag {0} kopieren",
+    "sv": "Kopiera taggen {0}",
+    "es": "Copiar la etiqueta {0}"
+  },
+  "Couldn't load pitches. This list is from {0}.": {
+    "de": "Spielfelder konnten nicht geladen werden. Diese Liste ist von {0}.",
+    "sv": "Kunde inte hämta planer. Listan är från {0}.",
+    "es": "No se pudieron cargar los campos. Esta lista es de {0}."
+  },
+  "Disconnect {0} from {1}? This signs out devices that use {2}. Your games, card and chips stay with this player.": {
+    "sv": "Vill du koppla bort {0} från {1}? Enheter som använder {2} loggas ut. Spelaren behåller sina spel, sitt kort och sina marker.",
+    "de": "{0} von {1} trennen? Geräte, die {2} verwenden, werden abgemeldet. Spiele, Karte und Chips bleiben bei diesem Spieler.",
+    "es": "¿Desvincular {0} de {1}? Se cerrará la sesión en los dispositivos que usan {2}. Las partidas, la tarjeta y las fichas seguirán en este jugador."
+  },
+  "END {0}": {
+    "de": "ENDE {0}",
+    "sv": "ÄNDE {0}",
+    "es": "EXTREMO {0}"
+  },
+  "END {0}: {1}": {
+    "de": "ENDE {0}: {1}",
+    "sv": "ÄNDE {0}: {1}",
+    "es": "EXTREMO {0} · {1}"
+  },
+  "Fades in {0} days": {
+    "de": "Verschwindet in {0} Tagen",
+    "sv": "Försvinner om {0} dagar",
+    "es": "Caduca en {0} días"
+  },
+  "Final · Baseball Kubb · {0} innings": {
+    "de": "Endstand · Baseball Kubb · {0} Innings",
+    "sv": "Slutresultat · Baseball Kubb · {0} omgångar",
+    "es": "Final · Baseball Kubb · {0} entradas"
+  },
+  "For this game: {0}": {
+    "de": "Für dieses Spiel: {0}",
+    "sv": "För det här spelet: {0}",
+    "es": "Para esta partida: {0}"
+  },
+  "Game mode: {0}. Use the arrow keys to change it": {
+    "de": "Spielmodus: {0}. Mit den Pfeiltasten wechseln",
+    "sv": "Spelläge: {0}. Byt med piltangenterna",
+    "es": "Modo de juego: {0}. Usa las flechas para cambiarlo"
+  },
+  "Game {0}": {
+    "de": "Spiel {0}",
+    "sv": "Spel {0}",
+    "es": "Partida {0}"
+  },
+  "Game {0}: {1}": {
+    "de": "Spiel {0}: {1}",
+    "sv": "Spel {0}: {1}",
+    "es": "Partida {0} · {1}"
+  },
+  "Games you played stay in the other players' logs under your tag, {0}.": {
+    "de": "Deine Spiele bleiben im Verlauf der anderen unter deinem Tag {0} erhalten.",
+    "sv": "Spel du deltagit i finns kvar i andras historik under din tagg, {0}.",
+    "es": "Las partidas que jugaste seguirán en el historial de los demás con tu etiqueta, {0}."
+  },
+  "Games: {0} to finish": {
+    "de": "Spiele: {0} offen",
+    "sv": "Spel: {0} att avsluta",
+    "es": "Partidas por terminar: {0}"
+  },
+  "Home led after the top of the {0}, so the bottom was not needed.": {
+    "de": "Das Heimteam führte nach der ersten Hälfte des {0} Innings. Die zweite Hälfte entfiel.",
+    "sv": "Hemmalaget ledde efter första halvan av {0} omgången. Andra halvan behövdes inte.",
+    "es": "El equipo local ya ganaba al terminar la parte alta de la {0} entrada. No hizo falta jugar la parte baja."
+  },
+  "King down in {0}": {
+    "de": "König gefallen in {0}",
+    "sv": "Kungen föll på {0}",
+    "es": "Rey derribado en {0}"
+  },
+  "Kubb {0}": {
+    "de": "Kubb {0}",
+    "sv": "Kubb {0}",
+    "es": "Kubb {0}"
+  },
+  "Kubb: Throwing Wood, game {0}": {
+    "de": "Kubb: Throwing Wood, Spiel {0}",
+    "sv": "Kubb: Throwing Wood, spel {0}",
+    "es": "Kubb: Throwing Wood, partida {0}"
+  },
+  "Kubbs standing: {0} {1}, {2} {3}": {
+    "de": "Stehende Kubbs: {0} {1}, {2} {3}",
+    "sv": "Kubbar kvar: {0} {1}, {2} {3}",
+    "es": "Kubbs de pie: {0} {1}, {2} {3}"
+  },
+  "LANDING {0}": {
+    "de": "LANDUNG {0}",
+    "sv": "LANDAR {0}",
+    "es": "CAÍDA {0}"
+  },
+  "Lane {0}": {
+    "de": "Bahn {0}",
+    "sv": "Bana {0}",
+    "es": "Carril {0}"
+  },
+  "Last game {0}": {
+    "de": "Letztes Spiel {0}",
+    "sv": "Senaste spel {0}",
+    "es": "Última partida {0}"
+  },
+  "Link Apple to {0} {1}? Apple will open this player on other devices.": {
+    "sv": "Länka Apple till {0} {1}? Apple öppnar den här spelaren på andra enheter.",
+    "de": "Apple verbinden mit {0} {1}? Apple öffnet diesen Spieler auf anderen Geräten.",
+    "es": "Vincular Apple con {0} {1}? Apple abrirá este perfil de jugador en otros dispositivos."
+  },
+  "Link and tag {0}": {
+    "de": "Link und Tag {0}",
+    "sv": "Länk och tagg {0}",
+    "es": "Enlace y etiqueta {0}"
+  },
+  "MOVE TO {0}": {
+    "de": "ZU {0} WECHSELN",
+    "sv": "FLYTTA TILL {0}",
+    "es": "CAMBIAR A {0}"
+  },
+  "Most kubbs down at {0}": {
+    "de": "Die meisten Kubbs nach {0}",
+    "sv": "Flest fällda kubbar efter {0}",
+    "es": "Más kubbs derribados en {0}"
+  },
+  "Need {0} more": {
+    "de": "Noch {0} nötig",
+    "sv": "Behöver {0} till",
+    "es": "Necesitas {0} más"
+  },
+  "New best, {0} faster": {
+    "de": "Neue Bestzeit, {0} schneller",
+    "sv": "Nytt rekord, {0} snabbare",
+    "es": "Nuevo récord, {0} menos"
+  },
+  "Next mode: {0}": {
+    "de": "Nächster Modus: {0}",
+    "sv": "Nästa läge: {0}",
+    "es": "Modo siguiente: {0}"
+  },
+  "Next throw: {0} land{1}": {
+    "de": "Nächster Wurf: +{0}",
+    "sv": "Nästa kast: {0} landar",
+    "es": "Al lanzar caen: {0}"
+  },
+  "Next: {0}": {
+    "de": "Weiter: {0}",
+    "sv": "Nästa: {0}",
+    "es": "Siguiente: {0}"
+  },
+  "Next: {0} · {1}": {
+    "de": "Weiter: {0} · {1}",
+    "sv": "Nästa: {0} · {1}",
+    "es": "Siguiente: {0} · {1}"
+  },
+  "No games of {0} yet.": {
+    "de": "Noch keine Spiele in {0}.",
+    "sv": "Inga spel i {0} än.",
+    "es": "Todavía no hay partidas de {0}."
+  },
+  "No pitch called \"{0}\".": {
+    "de": "Kein Spielfeld namens „{0}“.",
+    "sv": "Ingen plan heter ”{0}”.",
+    "es": "No hay ningún campo llamado «{0}»."
+  },
+  "No replay of game {0}": {
+    "de": "Keine Wiederholung von Spiel {0}",
+    "sv": "Ingen repris av spel {0}",
+    "es": "No hay repetición de la partida {0}"
+  },
+  "No runs for {0} this half.": {
+    "de": "Keine Runs für {0} in dieser Hälfte.",
+    "sv": "Inga poäng för {0} i den här halvomgången.",
+    "es": "{0} no anotó en esta media entrada."
+  },
+  "No {0} pitches right now.": {
+    "de": "Zurzeit keine Spielfelder mit {0}.",
+    "sv": "Inga planer med {0} just nu.",
+    "es": "Ahora no hay campos de {0}."
+  },
+  "Nothing to inkast. {0} bats right away.": {
+    "de": "Kein Einwurf. {0} schlägt sofort.",
+    "sv": "Inget att kasta in. {0} slår direkt.",
+    "es": "No hay kubbs que lanzar. {0} batea de inmediato."
+  },
+  "One field kubb was left standing. It joins {0}’s baseline.": {
+    "de": "Ein Feldkubb blieb stehen. Er kommt auf die Grundlinie von {0}.",
+    "sv": "En fältkubb står kvar. Den flyttas till baslinjen för {0}.",
+    "es": "Quedó un kubb de campo en pie. Pasa a la línea de fondo de {0}."
+  },
+  "One kubb too many cracks your pitch. {0} cracks and you are out.": {
+    "de": "Ein Kubb zu viel lässt dein Spielfeld reißen. Bei {0} Rissen bist du raus.",
+    "sv": "En kubb för mycket och planen spricker. Vid {0} sprickor är du ute.",
+    "es": "Un kubb de más abre una grieta en tu campo. Con {0} grietas quedas fuera."
+  },
+  "One move a baton. The meter holds {0}. Topple the king early and you still lose, whatever knocked him over.": {
+    "de": "Ein Kraftzug pro Wurfholz. Die Anzeige fasst {0}. Fällt der König zu früh, verlierst du trotzdem, egal, was ihn umgeworfen hat.",
+    "sv": "Ett drag per kastpinne. Mätaren rymmer {0}. Faller kungen för tidigt förlorar du, oavsett vad som fällde honom.",
+    "es": "Una jugada por palo. El medidor admite hasta {0}. Si el rey cae antes de tiempo, pierdes sin importar qué lo derribó."
+  },
+  "Only {0} left": {
+    "de": "Nur noch {0}",
+    "sv": "Bara {0} kvar",
+    "es": "Solo queda {0}"
+  },
+  "Out, {0} of {1} in": {
+    "de": "Raus, {0} von {1} übrig",
+    "sv": "Ute, {0} av {1} kvar",
+    "es": "Fuera, quedan {0} de {1}"
+  },
+  "Over to {0}": {
+    "de": "Weiter an {0}",
+    "sv": "Över till {0}",
+    "es": "Le toca a {0}"
+  },
+  "PIN {0}": {
+    "de": "PIN {0}",
+    "sv": "PIN {0}",
+    "es": "PIN {0}"
+  },
+  "PITCH {0}": {
+    "de": "SPIELFELD {0}",
+    "sv": "PLAN {0}",
+    "es": "CAMPO {0}"
+  },
+  "PITCH {0}  ": {
+    "de": "SPIELFELD {0}  ",
+    "sv": "PLAN {0}  ",
+    "es": "CAMPO {0}  "
+  },
+  "Pitch {0}": {
+    "de": "Spielfeld {0}",
+    "sv": "Plan {0}",
+    "es": "Campo {0}"
+  },
+  "Place {0}.": {
+    "de": "Platziere {0}.",
+    "sv": "Placera {0}.",
+    "es": "Puesto {0}."
+  },
+  "Played {0}": {
+    "de": "Gespielt gegen {0}",
+    "sv": "Spelade mot {0}",
+    "es": "Partida contra {0}"
+  },
+  "Power {0} to {1}": {
+    "de": "Kraft {0} zu {1}",
+    "sv": "Kraft {0} mot {1}",
+    "es": "Potencia de {0} a {1}"
+  },
+  "Power: you have {0}, they have {1}.{2}": {
+    "de": "Kraft: Du hast {0}, die anderen haben {1}.{2}",
+    "sv": "Kraft: du har {0}, de har {1}.{2}",
+    "es": "Potencia: tú tienes {0} y tu rival {1}.{2}"
+  },
+  "Previous mode: {0}": {
+    "de": "Vorheriger Modus: {0}",
+    "sv": "Föregående läge: {0}",
+    "es": "Modo anterior: {0}"
+  },
+  "Pull up stakes at {0}?": {
+    "de": "Spielfeld {0} abbauen?",
+    "sv": "Ta bort planen {0}?",
+    "es": "¿Desmontar el campo {0}?"
+  },
+  "Remove {0}?": {
+    "de": "{0} entfernen?",
+    "sv": "Ta bort {0}?",
+    "es": "¿Quitar {0}?"
+  },
+  "Round {0}": {
+    "de": "Runde {0}",
+    "sv": "Runda {0}",
+    "es": "Ronda {0}"
+  },
+  "Runs and kings are level. One baton each at the other baseline, {0} first. A hit beats a miss.": {
+    "de": "Gleichstand bei Runs und Königen. Je ein Wurfholz auf die gegnerische Grundlinie, {0} beginnt. Treffer schlägt Fehlwurf.",
+    "sv": "Lika på poäng och kungar. En kastpinne var mot motsatt baslinje, {0} först. Träff slår miss.",
+    "es": "Empate en carreras y reyes. Un palo por equipo contra la línea de fondo rival. Empieza {0}. Un acierto gana a un fallo."
+  },
+  "SEE ALL {0}": {
+    "de": "ALLE {0} ANZEIGEN",
+    "sv": "VISA ALLA {0}",
+    "es": "VER LOS {0}"
+  },
+  "SHOW {0} MORE": {
+    "de": "{0} WEITERE ANZEIGEN",
+    "sv": "VISA {0} TILL",
+    "es": "MOSTRAR {0} MÁS"
+  },
+  "STREAK {0}": {
+    "de": "SERIE {0}",
+    "sv": "I RAD: {0}",
+    "es": "RACHA DE {0}"
+  },
+  "Saved {0}.": {
+    "de": "{0} gespeichert.",
+    "sv": "Sparade {0}.",
+    "es": "Se guardó {0}."
+  },
+  "Scene: {0}": {
+    "de": "Kulisse: {0}",
+    "sv": "Miljö: {0}",
+    "es": "Escenario: {0}"
+  },
+  "Sent {0} to {1}": {
+    "de": "{0} an {1} geschickt",
+    "sv": "Skickade {0} till {1}",
+    "es": "Enviaste {0} a {1}"
+  },
+  "Shuffle the names to take for {0}": {
+    "de": "Namen für {0} mischen",
+    "sv": "Slumpa namnen för {0}",
+    "es": "Mezclar los nombres para elegir uno para {0}"
+  },
+  "Sign in as {0}?": {
+    "de": "Als {0} anmelden?",
+    "sv": "Logga in som {0}?",
+    "es": "¿Iniciar sesión como {0}?"
+  },
+  "Sign in the Apple TV as {0}?": {
+    "de": "Auf Apple TV als {0} anmelden?",
+    "sv": "Logga in på Apple TV som {0}?",
+    "es": "¿Iniciar sesión en el Apple TV como {0}?"
+  },
+  "Sign in to keep this game, earn badges and follow {0}.": {
+    "de": "Melde dich an, um das Spiel zu speichern, Abzeichen zu sammeln und {0} zu folgen.",
+    "sv": "Logga in för att spara det här spelet, få märken och följa {0}.",
+    "es": "Inicia sesión para guardar esta partida, ganar insignias y seguir el campo {0}."
+  },
+  "Signed in as {0}.": {
+    "de": "Angemeldet als {0}.",
+    "sv": "Inloggad som {0}.",
+    "es": "Sesión iniciada como {0}."
+  },
+  "Signed in as {0}. Your profile": {
+    "de": "Angemeldet als {0}. Dein Profil",
+    "sv": "Inloggad som {0}. Din profil",
+    "es": "Sesión iniciada como {0}. Tu perfil"
+  },
+  "Something went wrong joining the pitch ({0}).": {
+    "de": "Fehler beim Beitritt zum Spielfeld ({0}).",
+    "sv": "Något gick fel när du anslöt till planen ({0}).",
+    "es": "No se pudo entrar al campo ({0})."
+  },
+  "Speed Kubb, {0}": {
+    "de": "Speed Kubb, {0}",
+    "sv": "Speed Kubb, {0}",
+    "es": "Speed Kubb, {0}"
+  },
+  "Stand, {0}": {
+    "de": "Standort, {0}",
+    "sv": "Kastposition, {0}",
+    "es": "Posición, {0}"
+  },
+  "Strike {0}": {
+    "de": "Strike {0}",
+    "sv": "Strike {0}",
+    "es": "Strike {0}"
+  },
+  "TAKE OFF {0}": {
+    "de": "{0} ENTFERNEN",
+    "sv": "TA BORT {0}",
+    "es": "QUITAR A {0}"
+  },
+  "TARGETS {0}X": {
+    "de": "ZIELE {0}X",
+    "sv": "MÅL {0}X",
+    "es": "OBJETIVOS {0}X"
+  },
+  "TEAM A {0} · TEAM B {1}": {
+    "de": "TEAM A {0} · TEAM B {1}",
+    "sv": "LAG A {0} · LAG B {1}",
+    "es": "EQUIPO A {0} · EQUIPO B {1}"
+  },
+  "TEAM {0}": {
+    "de": "TEAM {0}",
+    "sv": "LAG {0}",
+    "es": "EQUIPO {0}"
+  },
+  "TONIGHT · {0}": {
+    "de": "HEUTE ABEND · {0}",
+    "sv": "I KVÄLL · {0}",
+    "es": "ESTA NOCHE · {0}"
+  },
+  "TURN {0}  ·  THROW {1} OF {2}": {
+    "de": "ZUG {0}  ·  WURF {1} VON {2}",
+    "sv": "OMGÅNG {0}  ·  KAST {1} AV {2}",
+    "es": "TURNO {0}  ·  LANZAMIENTO {1} DE {2}"
+  },
+  "Take {0} off this pitch": {
+    "de": "{0} von diesem Spielfeld entfernen",
+    "sv": "Ta bort {0} från planen",
+    "es": "Quitar a {0} de este campo"
+  },
+  "Team {0} ": {
+    "de": "Team {0} ",
+    "sv": "Lag {0} ",
+    "es": "Equipo {0} "
+  },
+  "Team {0} is full.": {
+    "de": "Team {0} ist voll.",
+    "sv": "Lag {0} är fullt.",
+    "es": "El equipo {0} está completo."
+  },
+  "Team {0} won": {
+    "de": "Team {0} hat gewonnen",
+    "sv": "Lag {0} vann",
+    "es": "Ganó el equipo {0}"
+  },
+  "The bar starts again toward {0}.": {
+    "de": "Der Balken beginnt von vorn, nächstes Ziel: {0}.",
+    "sv": "Stapeln börjar om mot {0}.",
+    "es": "La barra vuelve a empezar rumbo a {0}."
+  },
+  "The king fell before its time: {0} gets a run and a king, and the pitch stands again.": {
+    "de": "Der König fiel zu früh. {0} bekommt einen Run und einen König. Das Feld wird neu aufgebaut.",
+    "sv": "Kungen föll för tidigt. {0} får en poäng och en kung. Allt ställs upp igen.",
+    "es": "El rey cayó antes de tiempo. {0} suma una carrera y un rey. Se vuelven a colocar las piezas."
+  },
+  "The king fell before your {0} kubbs": {
+    "de": "Der König fiel vor deinen {0} Kubbs",
+    "sv": "Kungen föll före dina {0} kubbar",
+    "es": "El rey cayó antes que tus {0} kubbs"
+  },
+  "The next match starts in {0} seconds.": {
+    "de": "Das nächste Spiel beginnt in {0} Sekunden.",
+    "sv": "Nästa match börjar om {0} sekunder.",
+    "es": "La próxima partida empieza en {0} segundos."
+  },
+  "The pitch. A kubb lying, to be stood up: {0}. Tap the kubb nearer the end to stand it on, or use the END buttons.": {
+    "de": "Spielfeld. Liegender Kubb zum Aufstellen: {0}. Tippe nahe dem gewünschten Ende oder nutze die Tasten ENDE.",
+    "sv": "Planen. Liggande kubb att resa: {0}. Tryck nära den ände kubben ska stå på eller använd knapparna ÄNDE.",
+    "es": "El campo. Hay un kubb caído que debes poner de pie, {0}. Toca el kubb cerca del extremo que quieras usar como base o usa los botones EXTREMO."
+  },
+  "The scene is now {0}. The next game uses it.": {
+    "de": "Die neue Kulisse ist {0}. Sie gilt für das nächste Spiel.",
+    "sv": "Miljön är nu {0}. Den används i nästa spel.",
+    "es": "El escenario ahora es {0}. Se usará en la siguiente partida."
+  },
+  "The {0} games played here stay in each player's game log.": {
+    "de": "Die {0} Spiele hier bleiben im Verlauf aller Spieler.",
+    "sv": "De {0} spelen här finns kvar i varje spelares historik.",
+    "es": "Las {0} partidas que se jugaron aquí se conservan en el historial de cada jugador."
+  },
+  "This match could not be recorded ({0} tries); it is not kept to try again.": {
+    "de": "Speichern nach {0} Versuchen fehlgeschlagen. Es folgen keine weiteren Versuche.",
+    "sv": "Matchen kunde inte sparas efter {0} försök. Inga fler försök görs.",
+    "es": "No se pudo registrar la partida tras {0} intentos. No se guardará para volver a intentarlo."
+  },
+  "This match is on an older version of Throwing Wood, which this {0} no longer plays. {1} the next one once everyone has updated.": {
+    "de": "Dieses Spiel läuft mit einer älteren Version, die hier nicht mehr unterstützt wird. {1} das nächste Spiel spielen, sobald alle aktualisiert haben.",
+    "sv": "Matchen spelas i en äldre version som inte längre stöds här. {1} nästa match när alla har uppdaterat.",
+    "es": "Esta partida usa una versión anterior de Throwing Wood que ya no es compatible con este dispositivo. {1} la próxima cuando todos hayan actualizado el juego."
+  },
+  "Throw {0} into the other half.": {
+    "de": "Wirf {0} in die andere Hälfte.",
+    "sv": "Kasta in {0} på andra planhalvan.",
+    "es": "Lanza {0} a la mitad rival."
+  },
+  "Throw-off, round {0} · {1}": {
+    "de": "Stechen, Runde {0} · {1}",
+    "sv": "Särspel, runda {0} · {1}",
+    "es": "Desempate, ronda {0} · {1}"
+  },
+  "Throw-off, {0}": {
+    "de": "Stechen, {0}",
+    "sv": "Särspel, {0}",
+    "es": "Desempate, {0}"
+  },
+  "Throw: {0}": {
+    "de": "Wurf: {0}",
+    "sv": "Kast: {0}",
+    "es": "Lanzamiento: {0}"
+  },
+  "Tied after {0}": {
+    "de": "Gleichstand nach {0} Innings",
+    "sv": "Lika efter {0} omgångar",
+    "es": "Empate tras {0} entradas"
+  },
+  "Tied {0} to {1} after {2}, and level on kings. Settled in round {3}.": {
+    "de": "Gleichstand {0} zu {1} nach {2} Innings, auch bei den Königen. Entscheidung in Runde {3}.",
+    "sv": "Lika {0}–{1} efter {2} omgångar och lika många kungar. Avgjordes i runda {3}.",
+    "es": "Empate de {0} a {1} tras {2} entradas, también en reyes. La ronda {3} decidió la partida."
+  },
+  "Tied {0} to {1} after {2}. {3} to {4} settles it.": {
+    "de": "Gleichstand {0} zu {1} nach {2} Innings. Das entscheidet: {3} zu {4}.",
+    "sv": "Lika {0}–{1} efter {2} omgångar. {3} mot {4} avgör.",
+    "es": "Empate de {0} a {1} tras {2} entradas. {3} a {4}: eso decidió la partida."
+  },
+  "Tied. The next run wins it for {0}. No limit on batons.": {
+    "de": "Gleichstand. Der nächste Run bringt {0} den Sieg. Unbegrenzt viele Wurfhölzer.",
+    "sv": "Lika. Nästa poäng ger {0} segern. Obegränsat med kastpinnar.",
+    "es": "Empate. Una carrera más le da la victoria a {0}. Sin límite de palos."
+  },
+  "Today's {0} come with you.": {
+    "de": "Die heutigen {0} werden übernommen.",
+    "sv": "Dagens {0} följer med dig.",
+    "es": "Te llevas también lo de hoy: {0}."
+  },
+  "Tonight: Team A {0} · Team B {1}": {
+    "de": "Heute Abend: Team A {0} · Team B {1}",
+    "sv": "I kväll: Lag A {0} · Lag B {1}",
+    "es": "Esta noche: Equipo A {0} · Equipo B {1}"
+  },
+  "Too many tries. Try again in {0} minute{1}.": {
+    "de": "Zu viele Versuche. Versuch es in {0} Min. erneut.",
+    "sv": "För många försök. Försök igen om {0} min.",
+    "es": "Demasiados intentos. Vuelve a intentarlo en {0} minuto{1}."
+  },
+  "Turn {0}": {
+    "de": "Zug {0}",
+    "sv": "Omgång {0}",
+    "es": "Turno {0}"
+  },
+  "Use {0}": {
+    "de": "{0} verwenden",
+    "sv": "Använd {0}",
+    "es": "Usar {0}"
+  },
+  "WAITING FOR {0}": {
+    "de": "WARTE AUF {0}",
+    "sv": "VÄNTAR PÅ {0}",
+    "es": "ESPERANDO A {0}"
+  },
+  "Waiting for {0}": {
+    "de": "Warte auf {0}",
+    "sv": "Väntar på {0}",
+    "es": "Esperando a {0}"
+  },
+  "Waiting for {0} to start the match.": {
+    "de": "Warte darauf, dass {0} das Spiel startet.",
+    "sv": "Väntar på att {0} ska starta matchen.",
+    "es": "Esperando a que {0} inicie la partida."
+  },
+  "Waiting for {0}. The next match starts when they are back.": {
+    "de": "Warte auf {0}. Das nächste Spiel beginnt, wenn alle zurück sind.",
+    "sv": "Väntar på {0}. Nästa match börjar när alla är tillbaka.",
+    "es": "Esperando a {0}. La próxima partida empieza cuando regrese."
+  },
+  "Watching · {0}": {
+    "de": "Schaut zu · {0}",
+    "sv": "Tittar · {0}",
+    "es": "Viendo · {0}"
+  },
+  "We sent a code to {0}. Type it here, or tap the link in the email.": {
+    "de": "Wir haben einen Code an {0} gesendet. Gib ihn hier ein oder tippe auf den Link in der E-Mail.",
+    "sv": "Vi skickade en kod till {0}. Skriv in den här eller tryck på länken i mejlet.",
+    "es": "Te enviamos un código a {0}. Escríbelo aquí o toca el enlace del correo."
+  },
+  "Where you stand: {0}. Arrow keys move you.": {
+    "de": "Dein Standort: {0}. Mit den Pfeiltasten bewegen.",
+    "sv": "Din plats: {0}. Flytta med piltangenterna.",
+    "es": "Tu posición: {0}. Usa las flechas para moverte."
+  },
+  "With {0}": {
+    "de": "Mit {0}",
+    "sv": "Med {0}",
+    "es": "Con {0}"
+  },
+  "Won against {0}": {
+    "de": "Gegen {0} gewonnen",
+    "sv": "Vann mot {0}",
+    "es": "Victoria contra {0}"
+  },
+  "Word {0}": {
+    "de": "Wort {0}",
+    "sv": "Ord {0}",
+    "es": "Palabra {0}"
+  },
+  "YOU {0} FOR THEM.": {
+    "de": "DU ÜBERNIMMST: {0}.",
+    "sv": "DU TAR ÖVER: {0}.",
+    "es": "TOMAS EL RELEVO: {0}."
+  },
+  "YOUR THROW FOR {0}": {
+    "de": "DEIN WURF FÜR {0}",
+    "sv": "DITT KAST FÖR {0}",
+    "es": "TE TOCA LANZAR POR {0}"
+  },
+  "You came {0} of {1}": {
+    "de": "Du bist auf Platz {0} von {1}",
+    "sv": "Du kom {0} av {1}",
+    "es": "Quedaste {0} de {1}"
+  },
+  "You came {0} of {1}.": {
+    "de": "Du bist auf Platz {0} von {1}.",
+    "sv": "Du kom {0} av {1}.",
+    "es": "Quedaste {0} de {1}."
+  },
+  "You can keep waiting, or end the game now. It counts as a win for you, as if {0} had resigned.": {
+    "de": "Du kannst weiter warten oder das Spiel jetzt beenden. Dann gewinnst du, als hätte {0} aufgegeben.",
+    "sv": "Du kan vänta lite till eller avsluta spelet nu. Då räknas det som vinst för dig, som om {0} hade gett upp.",
+    "es": "Puedes seguir esperando o terminar la partida ahora. La victoria será tuya, como si {0} se hubiera rendido."
+  },
+  "You cracked {0}": {
+    "de": "Riss im Spielfeld von {0}",
+    "sv": "Du spräckte planen för {0}",
+    "es": "Agrietaste el campo de {0}"
+  },
+  "You had {0} of {1} kubbs down": {
+    "de": "Du hast {0} von {1} Kubbs umgeworfen",
+    "sv": "Du fällde {0} av {1} kubbar",
+    "es": "Derribaste {0} de {1} kubbs"
+  },
+  "You had {0} {1} left.": {
+    "sv": "Du hade {0} {1} kvar.",
+    "de": "Du hattest noch {0} {1}.",
+    "es": "Te quedaban {0} {1}."
+  },
+  "You played {0}": {
+    "de": "Deine Spiele: {0}",
+    "sv": "Dina spel: {0}",
+    "es": "Tus partidas: {0}"
+  },
+  "You put {0} out": {
+    "de": "Du hast {0} ausgeschaltet",
+    "sv": "Du slog ut {0}",
+    "es": "Eliminaste a {0}"
+  },
+  "You vs {0}": {
+    "de": "Du gegen {0}",
+    "sv": "Du mot {0}",
+    "es": "Tú contra {0}"
+  },
+  "You vs {0} {1}s": {
+    "de": "Du gegen {0} {1}s",
+    "sv": "Du mot {0} {1}tar",
+    "es": "Tú contra {0} rivales ({1})"
+  },
+  "Your best move took {0} kubbs": {
+    "sv": "Ditt bästa drag fällde {0} kubbar",
+    "de": "Dein bester Kraftzug hat {0} Kubbs umgeworfen",
+    "es": "En tu mejor jugada derribaste {0} kubbs"
+  },
+  "Your best {0}": {
+    "de": "Deine Bestzeit {0}",
+    "sv": "Ditt rekord {0}",
+    "es": "Tu récord de {0}"
+  },
+  "Your field holds {0}. One more and your pitch cracks. {1} cracks and you are out.": {
+    "de": "Auf dein Spielfeld passen {0} Kubbs. Einer mehr, und es reißt. Bei {1} Rissen bist du raus.",
+    "sv": "Du har plats för {0} fältkubbar. En till och planen spricker. Vid {1} sprickor är du ute.",
+    "es": "En tu campo caben {0}. Uno más y se abre una grieta. Con {1} grietas quedas fuera."
+  },
+  "Your {0} {1}.": {
+    "de": "Zum {0} Mal: {1}.",
+    "sv": "För {0} gången: {1}.",
+    "es": "Tu {1} n.º {0}."
+  },
+  "and {0} more": {
+    "de": "und {0} weitere",
+    "sv": "och {0} till",
+    "es": "y {0} más"
+  },
+  "baton hits {0}%": {
+    "de": "Treffer mit Wurfholz {0} %",
+    "sv": "träffar med kastpinne {0} %",
+    "es": "aciertos con el palo: {0} %"
+  },
+  "baton {0}": {
+    "de": "Wurfholz {0}",
+    "sv": "kastpinne {0}",
+    "es": "palo {0}"
+  },
+  "batons {0} to {1}": {
+    "de": "Wurfhölzer {0} bis {1}",
+    "sv": "kastpinnar {0} till {1}",
+    "es": "de {0} a {1} palos"
+  },
+  "blocked {0}": {
+    "de": "{0} abgewehrt",
+    "sv": "blockerade {0}",
+    "es": "bloqueos: {0}"
+  },
+  "earned {0}, spent {1}": {
+    "de": "{0} gesammelt, {1} eingesetzt",
+    "sv": "samlade {0}, använde {1}",
+    "es": "ganada: {0}, gastada: {1}"
+  },
+  "end {0}{1}{2}": {
+    "sv": "ände {0}{1}{2}",
+    "de": "Ende {0}{1}{2}",
+    "es": "extremo {0}{1}{2}"
+  },
+  "fades in {0} days": {
+    "de": "verschwindet in {0} Tagen",
+    "sv": "försvinner om {0} dagar",
+    "es": "caduca en {0} días"
+  },
+  "in {0}": {
+    "de": "im {0}",
+    "sv": "i {0}",
+    "es": "en {0}"
+  },
+  "in {0} {1}": {
+    "de": "im {0} {1}",
+    "sv": "i {0} {1}",
+    "es": "en {0} {1}"
+  },
+  "king down by a kubb on turn {0}": {
+    "de": "König durch einen Kubb gefallen im {0}. Zug",
+    "sv": "en kubb fällde kungen i omgång {0}",
+    "es": "un kubb derribó al rey en el turno {0}"
+  },
+  "king down on turn {0}": {
+    "de": "König gefallen im {0}. Zug",
+    "sv": "kungen föll i omgång {0}",
+    "es": "rey derribado en el turno {0}"
+  },
+  "king down too soon on turn {0}": {
+    "de": "König zu früh gefallen im {0}. Zug",
+    "sv": "kungen föll för tidigt i omgång {0}",
+    "es": "rey derribado antes de tiempo en el turno {0}"
+  },
+  "last game {0}": {
+    "de": "letztes Spiel {0}",
+    "sv": "senaste spel {0}",
+    "es": "última partida {0}"
+  },
+  "last one {0}": {
+    "de": "zuletzt {0}",
+    "sv": "senast {0}",
+    "es": "último {0}"
+  },
+  "leaves {0}": {
+    "de": "{0} übrig",
+    "sv": "{0} kvar",
+    "es": "quedan {0}"
+  },
+  "made by {0}": {
+    "de": "erstellt von {0}",
+    "sv": "skapad av {0}",
+    "es": "creado por {0}"
+  },
+  "made it {0}": {
+    "de": "erstellt {0}",
+    "sv": "skapade den {0}",
+    "es": "creado {0}"
+  },
+  "needs {0} more": {
+    "de": "noch {0} nötig",
+    "sv": "saknar {0} till",
+    "es": "necesita {0} más"
+  },
+  "of {0}": {
+    "de": "von {0}",
+    "sv": "av {0}",
+    "es": "de {0}"
+  },
+  "open until {0}": {
+    "de": "offen bis {0}",
+    "sv": "öppet till {0}",
+    "es": "abierto hasta {0}"
+  },
+  "raise {0}": {
+    "de": "Aufstellen {0}",
+    "sv": "resa {0}",
+    "es": "poner de pie {0}"
+  },
+  "resigned on turn {0}": {
+    "de": "Aufgabe im {0}. Zug",
+    "sv": "gav upp i omgång {0}",
+    "es": "se rindió en el turno {0}"
+  },
+  "theirs {0}": {
+    "de": "Gegner {0}",
+    "sv": "deras {0}",
+    "es": "del rival, {0}"
+  },
+  "turn {0}": {
+    "de": "Zug {0}",
+    "sv": "omgång {0}",
+    "es": "turno {0}"
+  },
+  "wind {0}": {
+    "de": "Wind {0}",
+    "sv": "vind {0}",
+    "es": "viento {0}"
+  },
+  "with {0}": {
+    "de": "mit {0}",
+    "sv": "med {0}",
+    "es": "con {0}"
+  },
+  "x{0} in {1} s": {
+    "de": "x{0} in {1} s",
+    "sv": "x{0} om {1} s",
+    "es": "x{0} en {1} s"
+  },
+  "you played {0}": {
+    "de": "deine Spiele: {0}",
+    "sv": "dina spel: {0}",
+    "es": "tus partidas: {0}"
+  },
+  "you vs {0}": {
+    "de": "du gegen {0}",
+    "sv": "du mot {0}",
+    "es": "tú contra {0}"
+  },
+  "{0}  PUNISHMENT KUBB {1} OF {2}": {
+    "de": "{0}  STRAFKUBB {1} VON {2}",
+    "sv": "{0}  STRAFFKUBB {1} AV {2}",
+    "es": "{0}  KUBB DE CASTIGO {1} DE {2}"
+  },
+  "ADVANTAGE LINE {0} M": {
+    "de": "VORDERLINIE {0} M",
+    "sv": "FRAMFLYTTAD LINJE {0} M",
+    "es": "LÍNEA ADELANTADA {0} M"
+  },
+  "{0}  RAISE {1} OF {2}": {
+    "de": "{0}  AUFSTELLEN {1} VON {2}",
+    "sv": "{0}  RES {1} AV {2}",
+    "es": "{0}  PON DE PIE EL KUBB {1} DE {2}"
+  },
+  "{0}  v  {1}": {
+    "de": "{0}  gegen  {1}",
+    "sv": "{0}  mot  {1}",
+    "es": "{0}  contra  {1}"
+  },
+  "{0} (you)": {
+    "de": "{0} (du)",
+    "sv": "{0} (du)",
+    "es": "{0} (tú)"
+  },
+  "{0} AWAY": {
+    "de": "{0} ENTFERNT",
+    "sv": "{0} BORT",
+    "es": "A {0} DE DISTANCIA"
+  },
+  "{0} BADGES": {
+    "de": "{0} ABZEICHEN",
+    "sv": "{0} MÄRKEN",
+    "es": "{0} INSIGNIAS"
+  },
+  "{0} BASE {1}": {
+    "de": "{0} {1} AN DER GRUNDLINIE",
+    "sv": "{0} {1} PÅ BASLINJEN",
+    "es": "{0} {1} DE BASE"
+  },
+  "{0} Blocked {1}": {
+    "de": "{0} Abgewehrt: {1}",
+    "sv": "{0} Blockerade {1}",
+    "es": "{0} Bloqueos: {1}"
+  },
+  "{0} Bot": {
+    "de": "{0}-Bot",
+    "sv": "{0}-bot",
+    "es": "Bot {0}"
+  },
+  "{0} DOWN": {
+    "de": "{0} GEFALLEN",
+    "sv": "{0} FÄLLDA",
+    "es": "{0} DERRIBADOS"
+  },
+  "{0} FIELD {1}": {
+    "de": "{0} {1} IM FELD",
+    "sv": "{0} {1} PÅ PLANEN",
+    "es": "{0} {1} DE CAMPO"
+  },
+  "{0} IS AWAY.": {
+    "de": "{0} IST WEG.",
+    "sv": "{0} ÄR BORTA.",
+    "es": "{0} ESTÁ AUSENTE."
+  },
+  "{0} MS {1}": {
+    "de": "{0} MS {1}",
+    "sv": "{0} MS {1}",
+    "es": "{0} MS {1}"
+  },
+  "{0} OF {1}": {
+    "de": "{0} VON {1}",
+    "sv": "{0} AV {1}",
+    "es": "{0} DE {1}"
+  },
+  "{0} OUT: THROW AGAIN": {
+    "de": "{0} AUS: ERNEUT WERFEN",
+    "sv": "{0} UTE: KASTA IGEN",
+    "es": "{0} FUERA: VUELVE A LANZAR"
+  },
+  "{0} PLACES A KUBB": {
+    "de": "{0} SETZT EINEN KUBB",
+    "sv": "{0} PLACERAR EN KUBB",
+    "es": "{0} COLOCA UN KUBB"
+  },
+  "{0} PUNISHMENT KUBBS": {
+    "de": "{0} STRAFKUBBS",
+    "sv": "{0} STRAFFKUBBAR",
+    "es": "{0} KUBBS DE CASTIGO"
+  },
+  "{0} RAISES": {
+    "de": "{0} STELLT AUF",
+    "sv": "{0} RESER KUBBAR",
+    "es": "{0} PONE LOS KUBBS DE PIE"
+  },
+  "{0} THROWS": {
+    "de": "{0} WIRFT",
+    "sv": "{0} KASTAR",
+    "es": "{0} LANZA"
+  },
+  "{0} THROWS · {1} · {2}": {
+    "de": "{0} WIRFT · {1} · {2}",
+    "sv": "{0} KASTAR · {1} · {2}",
+    "es": "{0} LANZA · {1} · {2}"
+  },
+  "{0} This game only.": {
+    "de": "{0} Nur für dieses Spiel.",
+    "sv": "{0} Bara det här spelet.",
+    "es": "{0} Solo en esta partida."
+  },
+  "{0} ahead": {
+    "de": "{0} vorn",
+    "sv": "{0} före",
+    "es": "Ventaja de {0}"
+  },
+  "{0} and {1}": {
+    "de": "{0} und {1}",
+    "sv": "{0} och {1}",
+    "es": "{0} y {1}"
+  },
+  "{0} and {1} more playing": {
+    "de": "{0} und {1} weitere spielen",
+    "sv": "{0} och {1} till spelar",
+    "es": "{0} y {1} más jugando"
+  },
+  "{0} at {1}": {
+    "de": "{0} um {1}",
+    "sv": "{0} kl. {1}",
+    "es": "{0} a las {1}"
+  },
+  "{0} badge, {1}": {
+    "de": "Abzeichen {0}, {1}",
+    "sv": "Märke: {0}, {1}",
+    "es": "Insignia {0}, {1}"
+  },
+  "{0} batons left": {
+    "de": "Wurfhölzer übrig: {0}",
+    "sv": "{0} kastpinnar kvar",
+    "es": "Palos restantes: {0}"
+  },
+  "{0} bats first": {
+    "de": "{0} schlägt zuerst",
+    "sv": "{0} slår först",
+    "es": "{0} batea primero"
+  },
+  "{0} behind": {
+    "de": "{0} zurück",
+    "sv": "{0} efter",
+    "es": "Desventaja de {0}"
+  },
+  "{0} beta bonus": {
+    "de": "{0} Betabonus",
+    "sv": "{0} betabonus",
+    "es": "{0} por la beta"
+  },
+  "{0} bots": {
+    "de": "{0} Bots",
+    "sv": "{0} bottar",
+    "es": "{0} bots"
+  },
+  "{0} can win it with a hit": {
+    "de": "{0} kann mit einem Treffer gewinnen",
+    "sv": "{0} kan vinna med en träff",
+    "es": "{0} gana si acierta"
+  },
+  "{0} chip games today": {
+    "sv": "{0} spel med marker i dag",
+    "de": "Heute {0} Spiele mit Chips",
+    "es": "{0} partidas con fichas hoy"
+  },
+  "{0} chips": {
+    "de": "{0} Chips",
+    "sv": "{0} marker",
+    "es": "{0} fichas"
+  },
+  "{0} chips. Open the Locker": {
+    "de": "{0} Chips. Spind öffnen",
+    "sv": "{0} marker. Öppna skåpet",
+    "es": "{0} fichas. Abrir el Casillero"
+  },
+  "{0} coming": {
+    "de": "{0} unterwegs",
+    "sv": "{0} på väg",
+    "es": "{0} en camino"
+  },
+  "{0} days ago": {
+    "de": "vor {0} Tagen",
+    "sv": "för {0} dagar sedan",
+    "es": "Hace {0} días"
+  },
+  "{0} degrees": {
+    "de": "{0} Grad",
+    "sv": "{0} grader",
+    "es": "{0} grados"
+  },
+  "{0} degrees down": {
+    "de": "{0} Grad nach unten",
+    "sv": "{0} grader nedåt",
+    "es": "{0} grados hacia abajo"
+  },
+  "{0} field kubbs were left standing. They join {1}’s baseline.": {
+    "de": "{0} Feldkubbs blieben stehen. Sie kommen auf die Grundlinie von {1}.",
+    "sv": "{0} fältkubbar står kvar. De flyttas till baslinjen för {1}.",
+    "es": "{0} kubbs de campo quedaron en pie. Pasan a la línea de fondo de {1}."
+  },
+  "{0} for {1} this half.": {
+    "de": "{0} für {1} in dieser Hälfte.",
+    "sv": "{0} för {1} i den här halvomgången.",
+    "es": "{0} para {1} en esta media entrada."
+  },
+  "{0} friends ready": {
+    "de": "{0} Freunde bereit",
+    "sv": "{0} vänner redo",
+    "es": "{0} amigos listos"
+  },
+  "{0} full innings.": {
+    "de": "{0} volle Innings.",
+    "sv": "{0} hela omgångar.",
+    "es": "{0} entradas completas."
+  },
+  "{0} games": {
+    "de": "{0} Spiele",
+    "sv": "{0} spel",
+    "es": "{0} partidas"
+  },
+  "{0} gets a run and a king": {
+    "de": "{0} bekommt einen Run und einen König",
+    "sv": "{0} får en poäng och en kung",
+    "es": "{0} suma una carrera y un rey"
+  },
+  "{0} goes first": {
+    "de": "{0} beginnt",
+    "sv": "{0} börjar",
+    "es": "Empieza {0}"
+  },
+  "{0} had {1} {2} left.": {
+    "de": "{0} hatte noch {1} {2}.",
+    "sv": "{0} hade {1} {2} kvar.",
+    "es": "{0} aún tenía {1} {2}."
+  },
+  "{0} has changed since you started it. Start a new one to play by the rules as they are now.": {
+    "de": "{0} hat sich geändert, seit du das Spiel begonnen hast. Beginne ein neues Spiel mit den aktuellen Regeln.",
+    "sv": "{0} har ändrats sedan du började. Starta ett nytt spel med de nya reglerna.",
+    "es": "{0} cambió desde que empezaste. Inicia otra partida para jugar con las reglas actuales."
+  },
+  "{0} has not thrown for a week": {
+    "de": "{0} hat seit einer Woche nicht geworfen",
+    "sv": "{0} har inte kastat på en vecka",
+    "es": "{0} lleva una semana sin lanzar"
+  },
+  "{0} has not thrown for a week.": {
+    "de": "{0} hat seit einer Woche nicht geworfen.",
+    "sv": "{0} har inte kastat på en vecka.",
+    "es": "{0} lleva una semana sin lanzar."
+  },
+  "{0} hit the king": {
+    "de": "{0} hat den König getroffen",
+    "sv": "{0} träffade kungen",
+    "es": "{0} golpeó al rey"
+  },
+  "{0} in air": {
+    "de": "{0} in der Luft",
+    "sv": "{0} i luften",
+    "es": "{0} en el aire"
+  },
+  "{0} in the air": {
+    "de": "{0} in der Luft",
+    "sv": "{0} i luften",
+    "es": "{0} en el aire"
+  },
+  "{0} in the field": {
+    "de": "{0} im Feld",
+    "sv": "fältkubbar: {0}",
+    "es": "{0} en el campo"
+  },
+  "{0} inkasts {1}, then bats.": {
+    "de": "Einwurf für {0}: {1}. Dann geht es an den Schlag.",
+    "sv": "{0} kastar in {1} och slår sedan.",
+    "es": "{0} lanza {1} y luego batea."
+  },
+  "{0} innings": {
+    "de": "{0} Innings",
+    "sv": "{0} omgångar",
+    "es": "{0} entradas"
+  },
+  "{0} is away. It is their turn: it keeps for a week.": {
+    "de": "{0} ist gerade nicht da, ist aber am Zug. Das Spiel bleibt eine Woche offen.",
+    "sv": "{0} är på tur men är borta just nu. Spelet väntar i en vecka.",
+    "es": "{0} está ausente. Tiene una semana para jugar su turno."
+  },
+  "{0} is choosing to bat first or last.": {
+    "de": "{0} entscheidet, wer zuerst schlägt.",
+    "sv": "{0} väljer mellan att slå först och sist.",
+    "es": "{0} está eligiendo si batea primero o al final."
+  },
+  "{0} is off the team.": {
+    "de": "{0} ist nicht mehr im Team.",
+    "sv": "{0} är inte längre med i laget.",
+    "es": "{0} ya no está en el equipo."
+  },
+  "{0} is out": {
+    "de": "{0} ist raus",
+    "sv": "{0} är ute",
+    "es": "{0} queda fuera"
+  },
+  "{0} joins {1} at {2}.": {
+    "de": "{0} spielt jetzt für {1} auf Stufe {2}.",
+    "sv": "{0} går med i {1} på nivå {2}.",
+    "es": "{0} se une a {1} en {2}."
+  },
+  "{0} kubbs": {
+    "de": "{0} Kubbs",
+    "sv": "{0} kubbar",
+    "es": "{0} kubbs"
+  },
+  "{0} leaves this pitch and cannot join it again. Anyone else can still join with the link.": {
+    "de": "{0} verlässt das Spielfeld und kann nicht erneut beitreten. Alle anderen können den Link weiter nutzen.",
+    "sv": "{0} lämnar planen och kan inte komma tillbaka. Alla andra kan fortfarande gå med via länken.",
+    "es": "{0} saldrá de este campo y no podrá volver a unirse. Los demás podrán seguir uniéndose con el enlace."
+  },
+  "{0} left the race": {
+    "de": "{0} hat das Rennen verlassen",
+    "sv": "{0} lämnade loppet",
+    "es": "{0} abandonó la carrera"
+  },
+  "{0} matches today earn chips.": {
+    "de": "Heute gibt es für {0} Spiele Chips.",
+    "sv": "I dag ger {0} matcher marker.",
+    "es": "Hoy puedes ganar fichas en {0} partidas."
+  },
+  "{0} more": {
+    "de": "noch {0}",
+    "sv": "{0} till",
+    "es": "{0} más"
+  },
+  "{0} more matches earn chips today.": {
+    "de": "Heute gibt es für {0} weitere Spiele Chips.",
+    "sv": "Ytterligare {0} matcher ger marker i dag.",
+    "es": "Hoy puedes ganar fichas en {0} partidas más."
+  },
+  "{0} more to {1}": {
+    "de": "Noch {0} bis {1}",
+    "sv": "{0} till för {1}",
+    "es": "{0} más para llegar a {1}"
+  },
+  "{0} more watching": {
+    "de": "{0} weitere schauen zu",
+    "sv": "{0} fler tittar",
+    "es": "{0} más mirando"
+  },
+  "{0} moves down.": {
+    "de": "{0} rückt nach unten.",
+    "sv": "{0} flyttar ner.",
+    "es": "{0} baja."
+  },
+  "{0} moves to {1}.": {
+    "de": "{0} wechselt zu {1}.",
+    "sv": "{0} byter till {1}.",
+    "es": "{0} pasa a {1}."
+  },
+  "{0} moves up.": {
+    "de": "{0} rückt nach oben.",
+    "sv": "{0} flyttar upp.",
+    "es": "{0} sube."
+  },
+  "{0} needs one to stay in it": {
+    "de": "{0} braucht einen Treffer zum Ausgleich",
+    "sv": "{0} behöver en träff för att hänga kvar",
+    "es": "{0} necesita un acierto para seguir en juego"
+  },
+  "{0} needs {1} to tie and {2} to win. No limit on batons.": {
+    "de": "{0} muss zum Ausgleich noch {1} Mal punkten, zum Sieg {2} Mal. Unbegrenzt viele Wurfhölzer.",
+    "sv": "{0} behöver {1} poäng för att kvittera och {2} för att vinna. Obegränsat med kastpinnar.",
+    "es": "{0} necesita {1} para empatar y {2} para ganar. Sin límite de palos."
+  },
+  "{0} none": {
+    "de": "{0} ohne",
+    "sv": "{0} ingen",
+    "es": "{0} ninguno"
+  },
+  "{0} now plays at {1}.": {
+    "de": "{0} spielt jetzt auf Stufe {1}.",
+    "sv": "{0} spelar nu på nivå {1}.",
+    "es": "{0} ahora juega en {1}."
+  },
+  "{0} of 3 strikes": {
+    "de": "{0} von 3 Strikes",
+    "sv": "{0} av 3 strikes",
+    "es": "{0} de 3 strikes"
+  },
+  "{0} of 8": {
+    "de": "{0} von 8",
+    "sv": "{0} av 8",
+    "es": "{0} de 8"
+  },
+  "{0} of the {1}": {
+    "de": "{0} des {1} Innings",
+    "sv": "{0} av {1} omgången",
+    "es": "{0} de la {1} entrada"
+  },
+  "{0} of the {1}, {2}": {
+    "de": "{0} im {1} Inning, {2}",
+    "sv": "{0} av {1} omgången, {2}",
+    "es": "{0} de la {1} entrada, {2}"
+  },
+  "{0} of {1}": {
+    "de": "{0} von {1}",
+    "sv": "{0} av {1}",
+    "es": "{0} de {1}"
+  },
+  "{0} of {1} badges": {
+    "de": "{0} von {1} Abzeichen",
+    "sv": "{0} av {1} märken",
+    "es": "{0} de {1} insignias"
+  },
+  "{0} of {1} badges started": {
+    "de": "{0} von {1} Abzeichen begonnen",
+    "sv": "{0} av {1} märken påbörjade",
+    "es": "{0} de {1} insignias en curso"
+  },
+  "{0} of {1} badges · {2} of {3} levels": {
+    "de": "{0} von {1} Abzeichen · {2} von {3} Stufen",
+    "sv": "{0} av {1} märken · {2} av {3} nivåer",
+    "es": "{0} de {1} insignias · {2} de {3} niveles"
+  },
+  "{0} of {1} cracks": {
+    "de": "{0} von {1} Rissen",
+    "sv": "{0} av {1} sprickor",
+    "es": "{0} de {1} grietas"
+  },
+  "{0} of {1} cracks, {2} of {3} in": {
+    "de": "{0} von {1} Rissen, {2} von {3} übrig",
+    "sv": "{0} av {1} sprickor, {2} av {3} kvar",
+    "es": "{0} de {1} grietas, quedan {2} de {3}"
+  },
+  "{0} of {1} down": {
+    "de": "{0} von {1} gefallen",
+    "sv": "{0} av {1} fällda",
+    "es": "{0} de {1} derribados"
+  },
+  "{0} of {1} favorites": {
+    "de": "{0} von {1} Favoriten",
+    "sv": "{0} av {1} favoriter",
+    "es": "{0} de {1} favoritos"
+  },
+  "{0} of {1} in": {
+    "de": "{0} von {1} übrig",
+    "sv": "{0} av {1} kvar",
+    "es": "Siguen en juego {0} de {1}"
+  },
+  "{0} of {1} kubbs standing": {
+    "de": "{0} von {1} Kubbs stehen noch",
+    "sv": "{0} av {1} kubbar står kvar",
+    "es": "{0} de {1} kubbs en pie"
+  },
+  "{0} of {1} levels": {
+    "de": "{0} von {1} Stufen",
+    "sv": "{0} av {1} nivåer",
+    "es": "{0} de {1} niveles"
+  },
+  "{0} of {1} to {2}": {
+    "de": "{0} von {1} bis {2}",
+    "sv": "{0} av {1} till {2}",
+    "es": "{0} de {1} para llegar a {2}"
+  },
+  "{0} of {1} yours": {
+    "de": "Du besitzt {0} von {1}",
+    "sv": "Du äger {0} av {1}",
+    "es": "Tienes {0} de {1}"
+  },
+  "{0} of {1} · newest first": {
+    "de": "{0} von {1} · neueste zuerst",
+    "sv": "{0} av {1} · senaste först",
+    "es": "{0} de {1} · más recientes primero"
+  },
+  "{0} on kings": {
+    "de": "{0} nach Königen",
+    "sv": "{0} på kungar",
+    "es": "{0} por número de reyes"
+  },
+  "{0} on now": {
+    "de": "{0} jetzt online",
+    "sv": "{0} online nu",
+    "es": "{0} en línea ahora"
+  },
+  "{0} or fewer to {1}": {
+    "de": "Höchstens {0} bis {1}",
+    "sv": "Högst {0} för {1}",
+    "es": "{0} o menos para {1}"
+  },
+  "{0} out": {
+    "sv": "{0} ute",
+    "de": "{0} raus",
+    "es": "{0} fuera"
+  },
+  "{0} pitches": {
+    "de": "{0} Spielfelder",
+    "sv": "{0} planer",
+    "es": "{0} campos"
+  },
+  "{0} pitches you follow.": {
+    "de": "{0} Spielfelder, denen du folgst.",
+    "sv": "{0} planer du följer.",
+    "es": "Sigues {0} campos."
+  },
+  "{0} pitches you made.": {
+    "de": "{0} von dir erstellte Spielfelder.",
+    "sv": "{0} planer du skapat.",
+    "es": "Creaste {0} campos."
+  },
+  "{0} pitches you played on.": {
+    "de": "{0} Spielfelder, auf denen du gespielt hast.",
+    "sv": "{0} planer du spelat på.",
+    "es": "Jugaste en {0} campos."
+  },
+  "{0} pitches.": {
+    "de": "{0} Spielfelder.",
+    "sv": "{0} planer.",
+    "es": "{0} campos."
+  },
+  "{0} pitches. The ones you made come first.": {
+    "de": "{0} Spielfelder. Deine eigenen stehen zuerst.",
+    "sv": "{0} planer. Dina egna visas först.",
+    "es": "{0} campos. Los que creaste aparecen primero."
+  },
+  "{0} played": {
+    "de": "{0} fürs Spielen",
+    "sv": "{0} för matchen",
+    "es": "{0} por jugar"
+  },
+  "{0} players": {
+    "de": "{0} Spieler",
+    "sv": "{0} spelare",
+    "es": "{0} jugadores"
+  },
+  "{0} players, each on their own pitch, all at once. The last one in wins.": {
+    "de": "{0} Spieler gleichzeitig, alle auf dem eigenen Spielfeld. Wer zuletzt übrig bleibt, gewinnt.",
+    "sv": "{0} spelare samtidigt, var och en på sin egen plan. Den som är kvar sist vinner.",
+    "es": "{0} jugadores a la vez, cada uno en su campo. Gana quien quede en juego al final."
+  },
+  "{0} playing": {
+    "de": "Im Spiel: {0}",
+    "sv": "{0} spelar",
+    "es": "{0} jugando"
+  },
+  "{0} plays as": {
+    "de": "{0} spielt als",
+    "sv": "{0} spelar som",
+    "es": "{0} juega como"
+  },
+  "{0} regulars": {
+    "de": "{0} Stammspieler",
+    "sv": "{0} stamspelare",
+    "es": "{0} jugadores habituales"
+  },
+  "{0} resigned": {
+    "sv": "{0} gav upp",
+    "de": "{0} hat aufgegeben",
+    "es": "{0} se rindió"
+  },
+  "{0} resigned in the {1}.": {
+    "de": "Aufgabe im {1} Inning: {0}.",
+    "sv": "{0} gav upp i {1} omgången.",
+    "es": "{0}: rendición en la {1} entrada."
+  },
+  "{0} s ahead": {
+    "de": "{0} s vorn",
+    "sv": "{0} s före",
+    "es": "Ventaja de {0} s"
+  },
+  "{0} s behind": {
+    "de": "{0} s zurück",
+    "sv": "{0} s efter",
+    "es": "Desventaja de {0} s"
+  },
+  "{0} seats free": {
+    "de": "{0} Plätze frei",
+    "sv": "{0} lediga platser",
+    "es": "{0} plazas libres"
+  },
+  "{0} seats open: tap to fill": {
+    "de": "{0} Plätze frei: zum Belegen antippen",
+    "sv": "{0} lediga platser: tryck för att fylla",
+    "es": "{0} plazas libres: toca para ocuparlas"
+  },
+  "{0} sent you {1}": {
+    "de": "{0} hat dir {1} geschickt",
+    "sv": "{0} skickade {1} till dig",
+    "es": "{0} te envió {1}"
+  },
+  "{0} sets these.": {
+    "de": "{0} legt das fest.",
+    "sv": "{0} väljer dessa.",
+    "es": "{0} configura estas opciones."
+  },
+  "{0} spent {1}": {
+    "de": "{0} hat {1} eingesetzt",
+    "sv": "{0} använde {1}",
+    "es": "{0} gastó {1}"
+  },
+  "{0} standing": {
+    "de": "{0} für stehende Kubbs",
+    "sv": "{0} för stående kubbar",
+    "es": "{0} por los kubbs en pie"
+  },
+  "{0} starts the game": {
+    "de": "{0} startet das Spiel",
+    "sv": "{0} startar spelet",
+    "es": "{0} inicia la partida"
+  },
+  "{0} streak": {
+    "de": "{0} für die Siegesserie",
+    "sv": "{0} för segersviten",
+    "es": "{0} por la racha"
+  },
+  "{0} the throw-off": {
+    "de": "{0} im Stechen",
+    "sv": "{0} i särspelet",
+    "es": "{0} en el desempate"
+  },
+  "{0} throw": {
+    "de": "Wurf: {0}",
+    "sv": "Kast: {0}",
+    "es": "Lanzamiento {0}"
+  },
+  "{0} throws first": {
+    "de": "{0} wirft zuerst",
+    "sv": "{0} kastar först",
+    "es": "{0} lanza primero"
+  },
+  "{0} throws first · {1}{2}": {
+    "de": "{0} wirft zuerst · {1}{2}",
+    "sv": "{0} kastar först · {1}{2}",
+    "es": "{0} lanza primero · {1}{2}"
+  },
+  "{0} throws {1}": {
+    "de": "{0} wirft {1}",
+    "sv": "{0} kastar {1}",
+    "es": "{0} lanza {1}"
+  },
+  "{0} times": {
+    "de": "{0} Mal",
+    "sv": "{0} gånger",
+    "es": "{0} veces"
+  },
+  "{0} to clear first.": {
+    "de": "Zuerst {0} umwerfen.",
+    "sv": "Fäll först {0}.",
+    "es": "Primero hay que derribar {0}."
+  },
+  "{0} to pick from, swipe for more.": {
+    "de": "{0} zur Auswahl, wische für mehr.",
+    "sv": "Välj bland {0}, svep för fler.",
+    "es": "Hay {0} para elegir. Desliza para ver más."
+  },
+  "{0} to {1}": {
+    "de": "{0} zu {1}",
+    "sv": "{0}–{1}",
+    "es": "{0} a {1}"
+  },
+  "{0} toppled the king early": {
+    "de": "{0} hat den König zu früh umgeworfen",
+    "sv": "{0} fällde kungen för tidigt",
+    "es": "{0} derribó al rey antes de tiempo"
+  },
+  "{0} turns": {
+    "de": "{0} Züge",
+    "sv": "{0} omgångar",
+    "es": "{0} turnos"
+  },
+  "{0} v {1}": {
+    "de": "{0} vs. {1}",
+    "sv": "{0} mot {1}",
+    "es": "{0} vs. {1}"
+  },
+  "{0} v {1} with bots": {
+    "de": "{0} gegen {1} mit Bots",
+    "sv": "{0} mot {1} med bottar",
+    "es": "{0} contra {1} con bots"
+  },
+  "{0} vs {1}": {
+    "de": "{0} gegen {1}",
+    "sv": "{0} mot {1}",
+    "es": "{0} contra {1}"
+  },
+  "{0} vs {1}, turn {2}": {
+    "de": "{0} gegen {1}, Zug {2}",
+    "sv": "{0} mot {1}, omgång {2}",
+    "es": "{0} contra {1}, turno {2}"
+  },
+  "{0} wait": {
+    "de": "{0} wartend",
+    "sv": "{0} väntar",
+    "es": "{0} en espera"
+  },
+  "{0} was not sent. {1}": {
+    "de": "Nicht gesendet: {0}. {1}",
+    "sv": "{0} skickades inte. {1}",
+    "es": "No se envió {0}. {1}"
+  },
+  "{0} watching": {
+    "de": "{0} schauen zu",
+    "sv": "{0} tittar",
+    "es": "{0} viendo la partida"
+  },
+  "{0} win": {
+    "sv": "{0} vinner",
+    "de": "{0} gewinnen",
+    "es": "Victoria de {0}"
+  },
+  "{0} wins": {
+    "de": "{0} gewinnt",
+    "sv": "{0} vinner",
+    "es": "{0} gana"
+  },
+  "{0} wins in a row": {
+    "de": "{0} Siege in Folge",
+    "sv": "{0} vinster i rad",
+    "es": "{0} victorias seguidas"
+  },
+  "{0} wins it in the last inning": {
+    "de": "{0} gewinnt im letzten Inning",
+    "sv": "{0} vinner i sista omgången",
+    "es": "{0} gana en la última entrada"
+  },
+  "{0} wins the lag": {
+    "de": "{0} gewinnt den Eröffnungswurf",
+    "sv": "{0} vinner öppningskastet",
+    "es": "{0} gana el lanzamiento inicial"
+  },
+  "{0} with one baton!": {
+    "de": "{0} mit einem Wurfholz!",
+    "sv": "{0} med en kastpinne!",
+    "es": "¡{0} con un solo palo!"
+  },
+  "{0} with {1}": {
+    "de": "{0} mit {1}",
+    "sv": "{0} med {1}",
+    "es": "{0} con {1}"
+  },
+  "{0} won": {
+    "de": "{0} hat gewonnen",
+    "sv": "{0} vann",
+    "es": "{0} ganó"
+  },
+  "{0} won the lag": {
+    "de": "{0} hat den Eröffnungswurf gewonnen",
+    "sv": "{0} vann öppningskastet",
+    "es": "{0} ganó el lanzamiento inicial"
+  },
+  "{0} won the lag and bats {1}": {
+    "de": "{0} hat den Eröffnungswurf gewonnen und schlägt {1}",
+    "sv": "{0} vann öppningskastet och slår {1}",
+    "es": "{0} ganó el lanzamiento inicial y batea {1}"
+  },
+  "{0} {1} a newer version of the game than this page. Reload the page to update, or {2} can watch.": {
+    "de": "Neuere Version als deine: {0}. Lade die Seite zum Aktualisieren neu. Alternativ kann {2} zuschauen.",
+    "sv": "Nyare version än din: {0}. Ladda om sidan för att uppdatera. Annars kan {2} titta på.",
+    "es": "Versión más reciente en uso por {0}. Recarga la página para actualizarla. Otra opción para {2} es ver la partida."
+  },
+  "{0} {1} degrees {2}": {
+    "de": "{0} {1} Grad {2}",
+    "sv": "{0} {1} grader {2}",
+    "es": "{0} {1} grados {2}"
+  },
+  "{0} {1} of badges": {
+    "de": "Abzeichenstufen: {0}",
+    "sv": "Märkesnivåer: {0}",
+    "es": "Niveles de insignias: {0}"
+  },
+  "{0} {1} of {2}": {
+    "de": "{0} {1} von {2}",
+    "sv": "{0} {1} av {2}",
+    "es": "{0} {1} de {2}"
+  },
+  "{0} {1} or fewer": {
+    "de": "Höchstens {0} {1}",
+    "sv": "Högst {0} {1}",
+    "es": "{0} {1} o menos"
+  },
+  "{0} {1} to update Throwing Wood before this pitch can start.": {
+    "de": "Vor dem Spielstart brauchen diese Spieler ein Update für Throwing Wood: {0}.",
+    "sv": "Följande spelare behöver uppdatera Throwing Wood för att planen ska kunna starta: {0}.",
+    "es": "Para empezar la partida, falta que {0} actualice su versión de Throwing Wood."
+  },
+  "{0} {1} to {2}": {
+    "de": "{0} {1} zu {2}",
+    "sv": "{0} med {1}–{2}",
+    "es": "{0} {1} a {2}"
+  },
+  "{0} {1}S FOR THEM.": {
+    "de": "{0} ÜBERNIMMT: {1}.",
+    "sv": "{0} TAR ÖVER: {1}.",
+    "es": "{0} TOMA EL RELEVO: {1}."
+  },
+  "{0} · Old rules, no chips": {
+    "de": "{0} · Alte Regeln, keine Chips",
+    "sv": "{0} · Gamla regler, inga marker",
+    "es": "{0} · Reglas anteriores, sin fichas"
+  },
+  "{0} · newest first": {
+    "de": "{0} · neueste zuerst",
+    "sv": "{0} · senaste först",
+    "es": "{0} · más recientes primero"
+  },
+  "{0} · played here": {
+    "de": "{0} · hier gespielt",
+    "sv": "{0} · spelat här",
+    "es": "{0} · jugó aquí"
+  },
+  "{0} · vs {1}": {
+    "de": "{0} · gegen {1}",
+    "sv": "{0} · mot {1}",
+    "es": "{0} · contra {1}"
+  },
+  "{0} · {1} at bat": {
+    "de": "{0} Inning · {1} am Schlag",
+    "sv": "{0} · {1} slår",
+    "es": "{0} · {1} al bate"
+  },
+  "{0} · {1} inkasts": {
+    "de": "{0} Inning · {1} wirft ein",
+    "sv": "{0} · {1} kastar in",
+    "es": "{0} · {1} lanza kubbs"
+  },
+  "{0} · {1} inkasts, {2} of {3}": {
+    "de": "{0} Inning · {1} wirft ein, {2} von {3}",
+    "sv": "{0} · {1} kastar in, {2} av {3}",
+    "es": "{0} · {1} lanza kubbs, {2} de {3}"
+  },
+  "{0} · {1} left": {
+    "de": "{0} · noch {1}",
+    "sv": "{0} · {1} kvar",
+    "es": "{0} · quedan {1}"
+  },
+  "{0} · {1} places a kubb": {
+    "de": "{0} Inning · {1} platziert einen Kubb",
+    "sv": "{0} · {1} placerar en kubb",
+    "es": "{0} · {1} coloca un kubb"
+  },
+  "{0} · {1} raises": {
+    "de": "{0} Inning · {1} stellt auf",
+    "sv": "{0} · {1} reser kubbar",
+    "es": "{0} · {1} pone los kubbs de pie"
+  },
+  "{0} · {1}, at the king": {
+    "de": "{0} Inning · {1}, auf den König",
+    "sv": "{0} · {1}, mot kungen",
+    "es": "{0} · {1}, apunta al rey"
+  },
+  "{0} · {1}, one strike to go": {
+    "de": "{0} Inning · {1}, noch ein Strike",
+    "sv": "{0} · {1}, en strike kvar",
+    "es": "{0} · {1}, falta un strike"
+  },
+  "{0}!": {
+    "sv": "{0}!",
+    "de": "{0}!",
+    "es": "¡{0}!"
+  },
+  "{0}'s best move took {1} kubbs": {
+    "sv": "Bästa draget från {0} fällde {1} kubbar",
+    "de": "Bester Kraftzug von {0}: {1} Kubbs",
+    "es": "{0} derribó {1} kubbs en su mejor jugada"
+  },
+  "{0}'s bomb took the king": {
+    "sv": "Bomben från {0} fällde kungen",
+    "de": "Die Bombe von {0} hat den König umgeworfen",
+    "es": "La bomba de {0} derribó al rey"
+  },
+  "{0}'s bomb took the king too soon": {
+    "sv": "Bomben från {0} fällde kungen för tidigt",
+    "de": "Die Bombe von {0} hat den König zu früh umgeworfen",
+    "es": "La bomba de {0} derribó al rey antes de tiempo"
+  },
+  "{0}'s games": {
+    "de": "Spiele von {0}",
+    "sv": "Spel för {0}",
+    "es": "Partidas de {0}"
+  },
+  "{0}'s king is open": {
+    "de": "Der König von {0} ist frei",
+    "sv": "Kungen är fri för {0}",
+    "es": "El rey de {0} quedó al descubierto"
+  },
+  "{0}'s name": {
+    "de": "Name von {0}",
+    "sv": "Namn för {0}",
+    "es": "Nombre de {0}"
+  },
+  "{0}'s pitch": {
+    "de": "Spielfeld von {0}",
+    "sv": "Planen för {0}",
+    "es": "Campo de {0}"
+  },
+  "{0}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.": {
+    "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. Starte hier ein neues. Ihr bleibt beide auf diesem Spielfeld.",
+    "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. Starta ett nytt här. Ni stannar båda kvar på planen.",
+    "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. Inicia otra aquí para que ambos sigan en este campo."
+  },
+  "{0}'s rules changed while this game was being played, so it cannot go on. {1} can start a new one here, or you can make one of your own.": {
+    "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. {1} kann hier ein neues starten, oder du erstellst ein eigenes.",
+    "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. {1} kan starta ett nytt här, eller så kan du skapa ett eget.",
+    "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. {1} puede iniciar otra aquí o puedes crear una tú."
+  },
+  "{0}'s time. {1}.": {
+    "de": "Zeit von {0}. {1}.",
+    "sv": "Tid för {0}. {1}.",
+    "es": "Tiempo de {0}. {1}."
+  },
+  "{0}'s turn": {
+    "de": "Am Zug: {0}",
+    "sv": "På tur: {0}",
+    "es": "Turno de {0}"
+  },
+  "{0}, then cracked": {
+    "de": "{0}, dann ein Riss",
+    "sv": "{0}, sedan en spricka",
+    "es": "{0} y luego una grieta"
+  },
+  "{0}, watching": {
+    "de": "{0}, schaut zu",
+    "sv": "{0}, tittar",
+    "es": "{0}, viendo la partida"
+  },
+  "{0}, {1} chips": {
+    "de": "{0}, {1} Chips",
+    "sv": "{0}, {1} marker",
+    "es": "{0}, {1} fichas"
+  },
+  "{0}, {1}, {2}, {3} of {4} in {5}": {
+    "de": "{0}, {1}, {2}, {3} von {4} in {5}",
+    "sv": "{0}, {1}, {2}, {3} av {4} i {5}",
+    "es": "{0}, {1}, {2}, {3} de {4} en {5}"
+  },
+  "{0}. Show all modes": {
+    "de": "{0}. Alle Modi anzeigen",
+    "sv": "{0}. Visa alla lägen",
+    "es": "{0}. Mostrar todos los modos"
+  },
+  "{0}. Try again": {
+    "de": "{0}. Versuch es erneut",
+    "sv": "{0}. Försök igen",
+    "es": "{0}. Vuelve a intentarlo"
+  },
+  "{0}. Your profile": {
+    "de": "{0}. Dein Profil",
+    "sv": "{0}. Din profil",
+    "es": "{0}. Tu perfil"
+  },
+  "{0}. {1} to pick from, swipe for more.": {
+    "de": "{0}. {1} zur Auswahl, wische für mehr.",
+    "sv": "{0}. Välj bland {1}, svep för fler.",
+    "es": "{0}. Hay {1} para elegir. Desliza para ver más."
+  },
+  "{0}: how well the computer plays": {
+    "de": "{0}: So gut spielt der Computer",
+    "sv": "{0}: hur bra datorn spelar",
+    "es": "{0}: nivel de juego de la computadora"
+  },
+  "{0}: out": {
+    "de": "{0}: raus",
+    "sv": "{0}: ute",
+    "es": "{0} queda fuera"
+  },
+  "{0}: {1} of 5 kubbs down": {
+    "de": "{0}: {1} von 5 Kubbs gefallen",
+    "sv": "{0}: {1} av 5 kubbar fällda",
+    "es": "{0} · {1} de 5 kubbs derribados"
+  },
+  "{0}: {1} of 5 kubbs down, {2} baton{3}{4}": {
+    "de": "{0}: {1} von 5 Kubbs gefallen, Wurfhölzer: {2}{4}",
+    "sv": "{0}: {1} av 5 kubbar fällda, kastpinnar: {2}{4}",
+    "es": "{0} · {1} de 5 kubbs derribados · Palos {2}{4}"
+  },
+  "{0}: {1} of {2} batons": {
+    "de": "{0}: {1} von {2} Wurfhölzern",
+    "sv": "{0}: {1} av {2} kastpinnar",
+    "es": "{0} lleva {1} de {2} palos"
+  },
+  "{0}: {1} plays": {
+    "de": "{0}: {1} spielt",
+    "sv": "{0}: {1} spelar",
+    "es": "{0}: juega {1}"
+  },
+  "{0}: {1}. Choose another": {
+    "de": "{0}: {1}. Andere Wahl treffen",
+    "sv": "{0}: {1}. Välj ett annat",
+    "es": "{0}: {1}. Elige otra opción"
+  },
+  "{0}{1} turn": {
+    "de": "Am Zug: {0}",
+    "sv": "På tur: {0}",
+    "es": "Turno de {0}"
+  },
+  "{0}{1}. Carry on where you left off, or start a new one.": {
+    "de": "{0}{1}. Spiele weiter oder starte ein neues Spiel.",
+    "sv": "{0}{1}. Fortsätt där du slutade eller börja om.",
+    "es": "{0}{1}. Continúa donde lo dejaste o empieza una partida nueva."
+  },
+  "{0} invites you to {1}.": {
+    "sv": "{0} bjuder in dig till {1}.",
+    "de": "{0} lädt dich zu {1} ein.",
+    "es": "{0} te invita a {1}."
+  },
+  "Manage {0}": {
+    "sv": "Hantera {0}",
+    "de": "{0} verwalten",
+    "es": "Gestionar {0}"
+  },
+  "{0} king": {
+    "sv": "Kung ({0})",
+    "de": "König ({0})",
+    "es": "Rey ({0})"
+  },
+  "{0} kubb": {
+    "sv": "Kubb ({0})",
+    "de": "Kubb ({0})",
+    "es": "Kubb ({0})"
+  },
+  "{0} baton": {
+    "sv": "Kastpinne ({0})",
+    "de": "Wurfholz ({0})",
+    "es": "Palo ({0})"
+  }
+}

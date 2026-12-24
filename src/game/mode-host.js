@@ -21,11 +21,14 @@ export function sceneMaker(mod, id = null) {
   );
 }
 
-// Who won and how, as one word to compare.
+// A revised race can have the same winner but different times, splits
+// or standings. In that case the original card and its pending best are stale.
 const resultOf = (need) =>
   JSON.stringify([
     need?.winner?.winner ?? need?.winner ?? null,
     need?.winner?.how ?? need?.how ?? null,
+    need?.variant?.order,
+    need?.variant?.lanes,
   ]);
 
 export class ModeHost {
@@ -177,10 +180,10 @@ export class ModeHost {
     const stamp = this.stampOf();
     const first = this.seen === null;
     // a match opened part way (a reload, a pitch joined) does not play its last moment
+    const { trail } = this.game;
+    const partWay = trail?.partWay === true || trail?.actions?.length !== 0;
     const events =
-      stamp !== this.seen && !(first && this.game.trail?.actions?.length !== 0)
-        ? (view.events ?? [])
-        : [];
+      stamp !== this.seen && !(first && partWay) ? (view.events ?? []) : [];
     this.seen = stamp;
     this.dress(this.game.viewData?.scene);
     this.endPick(null);
@@ -261,6 +264,15 @@ export class ModeHost {
     };
   }
 
+  // Ends the moment that is playing, for a player who is ready. False when the mode's
+  // moments cannot be cut short.
+  skip() {
+    const { moments } = this.parts;
+    if (!this.holding || !moments?.skip) return false;
+    moments.skip();
+    return true;
+  }
+
   act(action) {
     const { game } = this;
     if (this.holding) return { ok: false, why: "wait" };
@@ -332,7 +344,7 @@ export class ModeHost {
   // computers play on in), at Home only: a shared pitch's match is everybody's to the end.
   doneEarly(view) {
     if (!view || !this.mod.doneEarly) return false;
-    if (this.game.raceSince?.() != null) return false;
+    if (this.game.raceSince) return false;
     return !!this.mod.doneEarly(view);
   }
 

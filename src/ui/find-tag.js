@@ -5,15 +5,16 @@
 // /t/<TAG>.
 //
 //   findTagForm({ go, value })   -> the form; go(code) is given the 8 characters
+import { wordTable } from "../game/translate.js";
 import { h } from "./dom.js";
 import { readTag, tagCode } from "../net/tags.js";
 
-export const FIND_TAG_TEXT = {
+export const FIND_TAG_TEXT = wordTable({
   label: "Find by tag",
   placeholder: "#K7QM3RXT",
   find: "FIND",
   bad: "That is not a tag. A tag is # and 8 letters and numbers, like #K7QM3RXT.",
-};
+});
 const T = FIND_TAG_TEXT;
 
 export const tagPagePath = (text) => {

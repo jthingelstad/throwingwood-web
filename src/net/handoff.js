@@ -19,6 +19,7 @@
 // keep a second copy beside a third-party script (the security scan of 2026-12-04). Its
 // "kubb:" prefs stay. The frame is removed a moment later, so the answer is delivered.
 
+import { phrase } from "../game/translate.js";
 export const HANDOFF_FROM = "https://throwingwood.com";
 export const HANDOFF_PATH = "/handoff/";
 export const HANDOFF_HOST = "play.throwingwood.com";
@@ -145,7 +146,7 @@ export function takeOldStorage({
     };
     win.addEventListener("message", onMessage);
     frame.src = HANDOFF_FROM + HANDOFF_PATH;
-    frame.title = "Settings from throwingwood.com";
+    frame.title = phrase("Settings from throwingwood.com");
     frame.setAttribute("aria-hidden", "true");
     frame.tabIndex = -1;
     frame.style.cssText =

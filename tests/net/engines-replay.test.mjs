@@ -117,6 +117,10 @@ test("the tools' engines: each carried engine of a vendor folder, made once", as
   );
   // this checkout's own vendor/: 3.3 and, live beside it, 3.2 (docs/ENGINES.md)
   assert.deepEqual(checkoutEngines().carried(), ["3.3", "3.2"]);
+  // with the game modes' engines, which leave the newest as it was
+  const modes = checkoutEngines({ modes: true });
+  assert.ok(modes.has("4.1"));
+  assert.equal(modes.newest, "3.3");
 });
 
 test("the engine a record says played it", () => {

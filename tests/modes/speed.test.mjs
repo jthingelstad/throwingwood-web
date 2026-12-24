@@ -10,6 +10,7 @@ import {
   progressOf,
   standing,
 } from "../../src/modes/speed/words.js";
+import { bigTime } from "../../src/modes/speed/pages.js";
 
 test("a race time reads like a stopwatch, tenths cut", () => {
   assert.equal(clock(0), "0.0");
@@ -67,4 +68,40 @@ test("a best is kept only when it is beaten", () => {
   assert.equal(store.get("tw.speed.best.kingrace"), "38000");
   assert.equal(keepBest("kingrace", undefined), 38000);
   delete globalThis.localStorage;
+});
+
+test("the end's big time: yours, the winner's when you lost, and none for a win with no time", () => {
+  const nameOf = (X) => (X === "A" ? "You" : "Bo Ash");
+  const lanes = {
+    A: { time: null, downs: 3, splits: [1, 2, 3] },
+    B: { time: null, out: "left" },
+  };
+  const big = (over, L = lanes, player = "A") =>
+    bigTime({
+      need: { over },
+      view: { kubbs: 5, lanes: L },
+      side: "A",
+      player,
+      nameOf,
+    });
+  // the other left, or went out with an early king, before you finished
+  assert.deepEqual(big({ winner: "A", how: "last" }), {
+    big: null,
+    under: null,
+  });
+  assert.deepEqual(big({ winner: "A", how: "last" }, lanes, null), {
+    big: null,
+    under: null,
+  });
+  const lost = big(
+    { winner: "B", how: "king" },
+    { ...lanes, B: { time: 61230 } },
+  );
+  assert.equal(lost.big, "1:01.23");
+  assert.match(lost.under, /^Bo Ash's time\. You had \d of 5 kubbs down\.$/);
+  const won = big(
+    { winner: "A", how: "king" },
+    { ...lanes, A: { time: 50000 } },
+  );
+  assert.deepEqual(won, { big: "50.00", under: null });
 });

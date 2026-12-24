@@ -20,6 +20,7 @@
 //
 // The counts as numbers are the screen reader's (the pips are aria-hidden).
 
+import { wordTable } from "./translate.js";
 import { faceAttrs } from "../ui/art.js";
 
 // The pips for one side of the strip: the kubbs standing in its half, filled, in at
@@ -116,7 +117,7 @@ export function LookStrip({ us = null, them = null, score = null }) {
   );
 }
 
-export const STEPS = ["THROW", "POWER", "RELEASE"];
+export const STEPS = wordTable(["THROW", "POWER", "RELEASE"]);
 
 // shown: the steps show (the thrower's own aim, before a verdict); now: the step now
 // ("throw", "power" or "release"); row: two rows in the rail, else a column.

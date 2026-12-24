@@ -1,6 +1,7 @@
 // What is always on screen: the line score in the place of Kubb's score plate, its lights
 // for batons and strikes, and the line under it. And the question the lag leaves: its
 // winner bats first or last.
+import { phrase, sentence } from "../../game/translate.js";
 import { button, clear, h } from "../../ui/dom.js";
 import { bump } from "../../ui/motion.js";
 import { lineTable, lights } from "./score.js";
@@ -40,9 +41,11 @@ export function hud(ctx, park) {
   function footOf(view) {
     if (view.phase === "lag" || view.phase === "choose")
       return [
-        h("span", "One baton each at the king"),
+        h("span", phrase("One baton each at the king")),
         // (whoever came by a link did not pick it)
-        inningsOf(view) === 6 ? null : h("b", `${inningsOf(view)} innings`),
+        inningsOf(view) === 6
+          ? null
+          : h("b", sentence`${inningsOf(view)} innings`),
       ].filter(Boolean);
     if (view.phase === "throwoff") {
       const t = view.throwoff ?? {};
@@ -53,7 +56,11 @@ export function hud(ctx, park) {
           h(
             "b",
             { class: t[X] ? `bb-${t[X]}` : "" },
-            t[X] === "hit" ? "Hit" : t[X] === "miss" ? "Miss" : "–",
+            t[X] === "hit"
+              ? phrase("Hit")
+              : t[X] === "miss"
+                ? phrase("Miss")
+                : "–",
           ),
         ),
       );
@@ -62,21 +69,21 @@ export function hud(ctx, park) {
     return [
       h(
         "span.bb-count",
-        { role: "img", "aria-label": `${n} batons left` },
-        "Batons",
+        { role: "img", "aria-label": sentence`${n} batons left` },
+        phrase("Batons"),
         lights(6, n, "baton"),
         view.unlimited
           ? h(
               "span.bb-more",
-              { title: "Batons keep coming in the last inning" },
+              { title: phrase("Batons keep coming in the last inning") },
               "+6",
             )
           : null,
       ),
       h(
         "span.bb-count",
-        { role: "img", "aria-label": `${view.strikes} of 3 strikes` },
-        "Strikes",
+        { role: "img", "aria-label": sentence`${view.strikes} of 3 strikes` },
+        phrase("Strikes"),
         lights(3, view.strikes, "strike"),
       ),
     ];
@@ -121,7 +128,7 @@ export function hud(ctx, park) {
       if (was?.phase === "choose" && view.phase === "play") {
         opening?.remove();
         opening = flashEl(ctx, {
-          word: "Play ball!",
+          word: phrase("Play ball!"),
           sub: lagSays(was.chooser, view, name),
           tone: "good",
           ms: 2600,
@@ -136,7 +143,7 @@ export function hud(ctx, park) {
   function question(view, need) {
     const chooser = view.chooser;
     const mine = chooser && ctx.mySide() === chooser && !need?.cpu;
-    const open = mine ? "mine" : `theirs ${name(chooser ?? "A")}`;
+    const open = mine ? "mine" : sentence`theirs ${name(chooser ?? "A")}`;
     if (ask.dataset.open === open) return;
     ask.dataset.open = open;
     clear(ask);
@@ -145,15 +152,19 @@ export function hud(ctx, park) {
         h(
           "div.bb-card.bb-wait",
           { role: "status", "data-test": "lag-wait" },
-          h("p.bb-eyebrow", "The lag"),
-          h("p", `${name(chooser ?? "A")} is choosing to bat first or last.`),
+          h("p.bb-eyebrow", phrase("The lag")),
+          h(
+            "p",
+            sentence`${name(chooser ?? "A")} is choosing to bat first or last.`,
+          ),
         ),
       );
       return;
     }
     const send = (bat) => {
       const said = ctx.act({ act: "choose", bat });
-      if (said?.ok === false) why.textContent = "Try again in a moment.";
+      if (said?.ok === false)
+        why.textContent = phrase("Try again in a moment.");
     };
     const why = h("p.bb-why", { role: "status" });
     const pick = (bat, title, line, kind) =>
@@ -161,25 +172,43 @@ export function hud(ctx, park) {
         "data-test": `bat-${bat}`,
         "aria-label": `${title}: ${line}`,
       });
-    const last = pick("last", "Home", "Bat last", "go");
-    last.append(h("b", "Home"), h("span", "Bat last"));
-    const first = pick("first", "Away", "Bat first", "");
-    first.append(h("b", "Away"), h("span", "Bat first"));
+    const last = pick(
+      "last",
+      phrase("Home", "baseball"),
+      phrase("Bat last"),
+      "go",
+    );
+    last.append(
+      h("b", phrase("Home", "baseball")),
+      h("span", phrase("Bat last")),
+    );
+    const first = pick(
+      "first",
+      phrase("Away", "baseball"),
+      phrase("Bat first"),
+      "",
+    );
+    first.append(
+      h("b", phrase("Away", "baseball")),
+      h("span", phrase("Bat first")),
+    );
     ask.append(
       h(
         "div.bb-card",
         {
           role: "dialog",
-          "aria-label": "You won the lag",
+          "aria-label": phrase("You won the lag"),
           "data-test": "lag-choice",
         },
-        h("p.bb-eyebrow", "The lag"),
-        h("h2", "You won the lag"),
-        h("p", "Your baton came to rest closest to the king."),
+        h("p.bb-eyebrow", phrase("The lag")),
+        h("h2", phrase("You won the lag")),
+        h("p", phrase("Your baton came to rest closest to the king.")),
         h("div.bb-bats", first, last),
         h(
           "p.bb-small",
-          "Home bats in the bottom of each inning, so home has the last word.",
+          phrase(
+            "Home bats in the bottom of each inning, so home has the last word.",
+          ),
         ),
         why,
       ),

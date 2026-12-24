@@ -52,11 +52,17 @@ import {
   TURN_NOTICES_SK,
   modesIndex,
   mayKeepHome,
+  effectiveModes,
   modesEnded,
   modesOfRow,
 } from "./modes-flag.mjs";
 import { SOCIAL_LIMITS, createSocial, socialRoute } from "./social.mjs";
 import { signinMail } from "./signin-mail.mjs";
+import {
+  privateLanguages,
+  saveLanguage,
+  noticeLanguage,
+} from "./account-language.mjs";
 import {
   TAG_ALPHABET,
   TAG_LENGTH,
@@ -191,6 +197,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
   "/account": ["GET", "DELETE"],
   "/account/card": ["PUT"],
   "/account/card-token": ["POST"],
+  "/account/language": ["PUT"],
   "/account/newsletter": ["PUT"],
   "/account/turn-notices": ["PUT"],
   "/account/signout": ["POST"],
@@ -331,6 +338,7 @@ const slotOf = (row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
 export function createAccounts({
+  policy,
   store,
   sendMail,
   turnstile = null,
@@ -875,22 +883,25 @@ export function createAccounts({
 
   // The account as the api answers it, from its email and card rows, or null.
   async function accountOf(id, includeLinks = false) {
-    const [mail, card, tagRow, flag, recovery, ...links] = await Promise.all([
-      store.get(`acct#${id}`, "email"),
-      store.get(`acct#${id}`, "card"),
-      store.get(`acct#${id}`, "tag"),
-      // the game modes it may play (API.md "Modes"), set only by `./tw modes`
-      store.get(`acct#${id}`, MODES_SK),
-      includeLinks ? store.get("acct#" + id, "recovery") : null,
-      ...(includeLinks
-        ? PROVIDERS.map((method) => store.get(`acct#${id}`, method))
-        : []),
-    ]);
+    const [mail, card, tagRow, flag, recovery, languages, ...links] =
+      await Promise.all([
+        store.get(`acct#${id}`, "email"),
+        store.get(`acct#${id}`, "card"),
+        store.get(`acct#${id}`, "tag"),
+        // the game modes it may play (API.md "Modes"), set only by `./tw modes`
+        store.get(`acct#${id}`, MODES_SK),
+        includeLinks ? store.get("acct#" + id, "recovery") : null,
+        includeLinks ? store.get("acct#" + id, "language") : null,
+        ...(includeLinks
+          ? PROVIDERS.map((method) => store.get(`acct#${id}`, method))
+          : []),
+      ]);
     if (!mail) return null;
     const linked = PROVIDERS.filter((_, i) => links[i]);
-    const modes = modesOfRow(flag);
+    const effective = effectiveModes(flag, policy);
+    const modes = modesOfRow(effective);
     // and those it had, whose started matches may finish
-    const ended = modesEnded(flag);
+    const ended = modesEnded(effective);
     const quiet =
       (modes || ended) && (await store.get(`acct#${id}`, TURN_NOTICES_SK));
     return {
@@ -908,6 +919,7 @@ export function createAccounts({
         ? { emailDisabled: true }
         : {}),
       newsletter: mail.newsletter === true,
+      ...privateLanguages(languages),
       card: card ? { name: card.name, king: card.king, city: card.city } : null,
       // absent for an account with none, so its answer is what it was before modes
       ...(modes ? { modes } : {}),
@@ -1147,7 +1159,17 @@ export function createAccounts({
       exp,
     });
     await store.put({ pk: `login#${th}`, sk: "token", eh, exp });
+    // Look up the recipient after the ordinary admission and rate checks.
+    // Use the same two reads for an unknown address. The response never
+    // indicates membership, the preference, or which language was sent.
+    const owner = await store.get("email#" + eh, "acct");
+    const language = await noticeLanguage(
+      store,
+      owner?.id ?? "-",
+      msg.language,
+    );
     const mail = signinMail({
+      language,
       link: `${signinOrigin}/signin/#t=${token}`,
       code,
     });
@@ -1989,6 +2011,15 @@ export function createAccounts({
     return json(200, answer(await accountOf(id, true)));
   }
 
+  async function setLanguage(req, msg) {
+    const { id } = await signedIn(req);
+    await within("language", hash("acct", id), limits.changesPerAccountHour);
+    await saveLanguage(store, id, msg);
+    const acct = await accountOf(id, true);
+    if (!acct) fail("signed-out", "Sign in first.");
+    return json(200, answer(acct));
+  }
+
   async function setNews(req, msg) {
     const { id, acct } = await signedIn(req);
     if (typeof msg.on !== "boolean")
@@ -2376,6 +2407,8 @@ export function createAccounts({
         return cardToken(req, msg);
       case "/account/use-here":
         return useHere(req);
+      case "/account/language":
+        return setLanguage(req, msg);
       case "/account/newsletter":
         return setNews(req, msg);
       case "/account/turn-notices":
@@ -2408,7 +2441,7 @@ export function createAccounts({
   return {
     handle,
     mayKeepHome: (id, from) =>
-      mayKeepHome(store, id, from.variant, from.started, now()),
+      mayKeepHome(store, id, from.variant, from.started, now(), policy),
     sessionAccount,
     sessionCardName,
     tags,

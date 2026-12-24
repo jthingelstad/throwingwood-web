@@ -23,6 +23,8 @@
 // The code is written as two spans with no space between them, so it copies (and iOS
 // offers it to the code field) as six digits while it reads as two groups of three.
 
+import { supported, wordsIn } from "./words/index.mjs";
+
 export const MAIL_LOGO = "https://throwingwood.com/mail/logo.png";
 
 // Each colour by name: [light, dark]. An element wearing a colour as a background
@@ -107,24 +109,26 @@ function darkRules(prefix = "", kinds = Object.keys(KINDS)) {
   return rules.join("\n");
 }
 
-export function signinMail({ link, code }) {
+export function signinMail({ link, code, language }) {
   if (!/^[0-9]{6}$/.test(code)) throw new Error("the code is six digits");
   const first = code.slice(0, 3);
   const last = code.slice(3);
   const spaced = `${first} ${last}`;
-  const subject = "Sign in to Throwing Wood";
-  const ignore =
-    "Did not ask to sign in? Ignore this mail: nothing happens without it.";
+  // All copy comes from the templates in words/. Neither a locale supplied by a caller
+  // nor a stored preference is interpolated into markup.
+  const lang = supported(language) ? language : "en";
+  const words = wordsIn(lang).mail;
+  const { subject, ignore } = words;
   const text = [
-    "Hej! Here is your way in.",
+    words.greeting,
     "",
-    "Sign in to Throwing Wood with this link:",
+    words.link,
     "",
     link,
     "",
-    `Or type this code: ${spaced}`,
+    `${words.orCode} ${spaced}`,
     "",
-    "The link and the code work once, for 15 minutes. Asking again replaces them.",
+    words.validity,
     ignore,
     "",
     "Kubb: Throwing Wood",
@@ -139,7 +143,7 @@ export function signinMail({ link, code }) {
       "sh3:line",
       "border-width:3px;border-style:solid;border-radius:12px",
     ),
-    `<tr><td${a("c:text", `padding:10px 18px 8px;font-family:${DISPLAY};font-weight:900;font-size:22px;line-height:1.1`)}>Hej! Here is your way in.</td></tr>`,
+    `<tr><td${a("c:text", `padding:10px 18px 8px;font-family:${DISPLAY};font-weight:900;font-size:22px;line-height:1.1`)}>${words.greeting}</td></tr>`,
     { fit: true },
   );
   const tail = table(
@@ -149,7 +153,7 @@ export function signinMail({ link, code }) {
   );
   const button = table(
     a(),
-    `<tr><td align="center"${a("bg:marigold", "bd:line", "sh5:line", "border-width:3px;border-style:solid;border-radius:8px")}><a href="${href}"${a("cls:tw-button", "c:ink", `display:block;padding:16px 20px 14px;font-family:${DISPLAY};font-weight:900;font-size:28px;line-height:1;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none`)}>Sign in</a></td></tr>`,
+    `<tr><td align="center"${a("bg:marigold", "bd:line", "sh5:line", "border-width:3px;border-style:solid;border-radius:8px")}><a href="${href}"${a("cls:tw-button", "c:ink", `display:block;padding:16px 20px 14px;font-family:${DISPLAY};font-weight:900;font-size:28px;line-height:1;letter-spacing:0.02em;text-transform:uppercase;text-decoration:none`)}>${words.button}</a></td></tr>`,
   );
   const codeBox = table(
     a(
@@ -167,17 +171,17 @@ export function signinMail({ link, code }) {
       "border-width:3px;border-style:solid;border-radius:14px",
     ),
     `<tr><td class="tw-inner" style="padding:26px 24px 22px;font-family:${BODY};">
-<h1${a("cls:tw-title", "c:text", `margin:0 0 10px;font-family:${DISPLAY};font-weight:900;font-size:34px;line-height:1.05`)}>Sign in to Throwing Wood</h1>
-<p${a("c:text", "margin:0 0 20px;font-size:17px;line-height:1.5")}>Tap the button to sign in. Or type the code where you asked for it.</p>
+<h1${a("cls:tw-title", "c:text", `margin:0 0 10px;font-family:${DISPLAY};font-weight:900;font-size:34px;line-height:1.05`)}>${subject}</h1>
+<p${a("c:text", "margin:0 0 20px;font-size:17px;line-height:1.5")}>${words.instructions}</p>
 ${button}
-<p${a("c:muted", "margin:24px 0 8px;font-size:15px;line-height:1.4")}>Your code</p>
+<p${a("c:muted", "margin:24px 0 8px;font-size:15px;line-height:1.4")}>${words.yourCode}</p>
 ${codeBox}
-<p${a("c:muted", "margin:20px 0 0;font-size:15px;line-height:1.5")}>The button and the code work once, for 15 minutes. Asking again replaces them. ${ignore}</p>
+<p${a("c:muted", "margin:20px 0 0;font-size:15px;line-height:1.5")}>${words.buttonValidity ?? words.validity} ${ignore}</p>
 </td></tr>`,
   );
 
   const html = `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<html lang="${lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -202,7 +206,7 @@ ${darkRules("[data-ogsc] ", ["c", "bd"])}
 </style>
 </head>
 <body${a("bg:grass", "margin:0;padding:0;-webkit-text-size-adjust:100%")}>
-<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;opacity:0;">Your code is ${spaced}. It works for 15 minutes, once.</div>
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;opacity:0;">${words.preview(spaced)}</div>
 ${table(
   a("bg:sky"),
   `<tr><td align="center"${a("bg:sky", "padding:28px 20px 0")}>
@@ -215,7 +219,7 @@ ${table(
   a("bg:grass"),
   `<tr><td align="center" class="tw-pad" style="padding:28px 16px 32px;">
 ${table(a("max-width:520px"), `<tr><td>\n${card}\n</td></tr>`)}
-<p${a("c:text", `margin:22px auto 0;max-width:520px;font-family:${BODY};font-size:14px;line-height:1.5;word-break:break-all`)}>Button not working? Open this link: <a href="${href}"${a("c:text", "text-decoration:underline")}>${href}</a></p>
+<p${a("c:text", `margin:22px auto 0;max-width:520px;font-family:${BODY};font-size:14px;line-height:1.5;word-break:break-all`)}>${words.fallback} <a href="${href}"${a("c:text", "text-decoration:underline")}>${href}</a></p>
 </td></tr>`,
 )}
 ${table(

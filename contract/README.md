@@ -101,3 +101,84 @@ error codes such as `bad-pitch`, `expired` or `not-owner`).
   exchange and where; when the file is stale; when a route has no answer that succeeds; or
   when a route API.md names in its tables has no recording. A pull request that changes an
   answer writes the file again in the same pull request.
+
+## Baseball hand reference
+
+Run `node tools/contract.mjs write` to regenerate
+[baseball-hand.json](../tests/fixtures/baseball-hand.json) on the local modes
+engine and update its hash in `platforms.json`. The fixture names the engine
+version. Run `node tools/contract.mjs check` to check for drift.
+
+- Start `practice` on the field, play the guided stroke, start the same
+  practice again and compare `reset`. An early release spends no throw. The
+  repeat is live. The last stroke opens a new Baseball match using `setup`.
+- Each `strokes` row has THROW, POWER and RELEASE in `pressesMs`, absolute
+  milliseconds on a single monotonic clock. Only POWER and RELEASE subtract
+  `lagMs`. Use `deadDeg` and `dial.timing` from the engine. The guided hand
+  waits at each mark. Compare unrounded `hand` angles within 1e-9 degrees.
+  A null hand means let down and rearm in 500 ms. Otherwise pass the pair to
+  the next engine frame. The resulting action's swing is quantized.
+- `start` and `save.snap` are opaque engine snapshot strings. `h0` is the
+  starting hash. Apply each `log[].a` and check `log[].h`. The first action
+  is the opening stroke. Side A wins the lag and chooses to bat last. Resume
+  from `save.snap` after `save.after` actions, including the first bot reply.
+  Let the bot finish its half, then resign as A. Compare `facts` with
+  `modeFacts` on the original start and whole log. Resignation keeps the
+  example short and gives the local replay checker a finished game.
+- The browser test in `tests/game/hand-lesson-client.test.mjs` feeds the
+  same presses through the real controls with a local pitch and a test
+  account. The fixtures use invented teams and deterministic game time.
+
+## Message catalog
+
+`words.json` keeps the original English entries. Its additional `messages`
+table uses stable IDs like `timedHand.release`, which is both the button text
+and its accessible label. Each entry carries translator context, named
+integer or string placeholders and language forms. For a count choose the locale's
+cardinal plural form, falling back to `other`. Other entries use `other`.
+Format integer values for display only. Resolve each message by region,
+then language, then English. Cues in the Baseball fixture are message IDs.
+
+`platforms.json` has rendered `messageCases` including regional lookup and
+English fallback. The `phrases` table adds the shared screen copy from
+`src/game/phrases.json`. Each key is an exact English label, sentence or
+template, including case and spacing. Each value has a form for each language but English.
+Select the translation before inserting values. Substitute numbered arguments
+such as `{0}` once, in the order of the translated template. Treat values as
+literal data. Never look up a player name, a user-created pitch name or an
+identifier as a phrase. Keep platform-specific messages with the platform.
+Use contextual messages when a word has several meanings.
+A language is added by `docs/LANGUAGES.md`: its words then join `messages` and `phrases`
+under its code. The kubb terms, the form of address and their sources are in `docs/GLOSSARY.md`.
+
+Run `node tools/contract.mjs write` after changing shared copy. Both native
+clients generate their language resources from the resulting words file.
+Only translate visible text. Keep links, PINs, saved actions, replay names
+and wire payloads unchanged.
+
+Automatic follows the first supported system locale
+and falls back to English. Guest choices are local. Account choices are kept
+separate from the guest setting. The `privateModes` cases record the current
+account filter for a build that carries all three modes. They describe the
+private build only.
+
+### The same game on 4.1.2
+
+[baseball-hand-4.1.json](../tests/fixtures/baseball-hand-4.1.json) carries the
+start, starting hash, action hashes and saved position from kubb-engine v4.1.2.
+Check `referenceSha256` against the bytes of `baseball-hand.json`. Keep that
+file's setup, four strokes, nine actions and facts. Use the companion's
+`engine`, `start`, `h0` and `save` and pair each action at index `i` with
+`hashes[i]`. Each engine needs its own snapshot and hashes.
+
+With an unpacked kubb-engine v4.1.2 source tree, run from this repo's root
+
+```sh
+TW_BASEBALL_41_DIR=/path/to/kubb-engine-4.1.2 node --test tests/contract/baseball-hand.test.mjs
+```
+
+The test checks the Lua bundle against the tag's `engine.json` digest
+recorded in the companion. It then regenerates the game and checks both
+replays in memory, including final hash changes and games labelled with the
+other minor. The regular suite checks the fixture pairing and runs the
+vendored 4.0 replay checks without an external engine.

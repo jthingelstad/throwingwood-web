@@ -36,9 +36,14 @@ const picture = async (page, name) => {
 };
 
 let local, site;
+let gifts = []; // what the api gives now
 before(async () => {
   if (!available) return;
-  local = await startPitchServer({ modes: ["baseball"] });
+  local = await startPitchServer({
+    modes: ["baseball"],
+    badges: true,
+    gifts: () => gifts,
+  });
   site = await serve({ api: local.httpUrl });
 });
 after(async () => {
@@ -105,7 +110,7 @@ const play = async (page) => {
 };
 
 browserTest(
-  "PLAY BALL sets the game up, on the last choice, and BACK starts nothing",
+  "PLAY BALL sets the game up, on the last choice, and HOME starts nothing",
   async (t) => {
     for (const [name, size] of [
       ["phone-320", SMALL],
@@ -136,6 +141,11 @@ browserTest(
         await page.innerText("[data-test=mode-how] .bb-rules"),
         /Nine innings[\s\S]*Tied after nine/,
       );
+      // whose game it is stands on the about page, not here (Jamie, 2026-12-23)
+      assert.doesNotMatch(
+        await page.innerText("[data-test=mode-how]:has(.bb-rules)"),
+        /Terveer/,
+      );
       await picture(page, `how-nine-${name}`);
       await page.keyboard.press("Escape");
       await play(page);
@@ -152,6 +162,48 @@ browserTest(
       assert.equal(await innings(page), 9);
       assert.equal(await page.$(setup), null);
     }
+  },
+);
+
+browserTest(
+  "a gift that comes while a mode's rules are open waits until they close",
+  async (t) => {
+    const { ctx, page } = await player("Ada Birch", "gift@a.test");
+    t.after(() => ctx.close());
+    t.after(() => (gifts = []));
+    await page.clock.install();
+    const news = () =>
+      page.waitForResponse((r) => r.url().endsWith("/api/account/news"));
+    const first = news();
+    await home(page);
+    await first;
+    await page.click("[data-test=mode-how]");
+    await page.waitForSelector("[data-test=mode-how] .bb-rules");
+    gifts = [
+      {
+        id: "test-mode-gift",
+        chips: 100,
+        title: "Thank you",
+        message: "For playing.",
+        from: new Date(Date.now() - 86_400_000).toISOString(),
+        until: new Date(Date.now() + 86_400_000).toISOString(),
+        who: "all",
+      },
+    ];
+    await page.clock.fastForward("06:00");
+    const again = news();
+    await page.evaluate(() =>
+      document.dispatchEvent(new Event("visibilitychange")),
+    );
+    assert.deepEqual(
+      (await (await again).json()).news.map((n) => n.id),
+      ["test-mode-gift"],
+    );
+    await page.waitForTimeout(1500);
+    assert.equal(await page.locator("[data-test=gift-card]").count(), 0);
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-test=gift-card]");
+    await page.click("[data-test=gift-later]");
   },
 );
 

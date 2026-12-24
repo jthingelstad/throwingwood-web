@@ -83,7 +83,7 @@
   font-size: 14px;
 }
 .bb-line .bb-name {
-  width: 28%;
+  width: 31%;
   text-align: left;
 }
 .bb-line thead .bb-total {
@@ -93,11 +93,13 @@
   width: 8.4%;
 }
 .bb-line.bb-many .bb-name {
-  width: 24%;
+  width: 26%;
 }
 .bb-line tbody .bb-name span {
   display: block;
   overflow: hidden;
+  /* clear of the first inning's box */
+  margin-right: 5px;
   padding-left: 5px;
   border-left: 5px solid var(--marigold);
   font-size: 15px;
@@ -221,13 +223,13 @@
     padding-inline: 5px;
   }
   .bb-line .bb-name {
-    width: 30%;
+    width: 32%;
   }
   .bb-line thead th {
     font-size: 13px;
   }
   .bb-line.bb-many .bb-name {
-    width: 25%;
+    width: 27%;
   }
   /* ten runs in an inning: apart from the ones beside it */
   .bb-line.bb-many td.bb-ten {
@@ -502,6 +504,10 @@
 #ui .bb-go {
   position: relative;
   flex: 1;
+  /* half names in other languages take two lines */
+  min-width: 0;
+  text-wrap: balance;
+  white-space: normal;
   overflow: hidden;
   isolation: isolate;
 }
@@ -553,6 +559,11 @@
   }
 }
 
+/* a card over the pitch: the throw's controls are gone, and the emote button with them */
+#ui:has(.bb-card) > .emote-bar {
+  display: none;
+}
+
 /* ---------- the whole pages: the final, the box score, the rules ---------- */
 
 .bb-sheet {
@@ -600,13 +611,14 @@
 }
 .bb-page > footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px)
     calc(var(--safe-left) + 16px);
 }
 .bb-page > footer .go {
-  flex: 1;
+  flex: 1 0 auto;
 }
 .bb-board {
   --bb-row: 29px;
@@ -756,16 +768,6 @@
   font-size: 34px;
   line-height: 1;
 }
-.bb-how > header {
-  padding-block: calc(var(--safe-top) + 12px) 12px;
-}
-.bb-how > footer {
-  flex-direction: column;
-  align-items: stretch;
-}
-.bb-how > footer .go {
-  flex: none;
-}
 /* a page of its own height on a wide screen */
 @media (min-width: 700px) and (min-height: 600px) {
   .bb-sheet {
@@ -795,7 +797,7 @@
   .bb-body {
     padding-block: 10px;
   }
-  .bb-page:not(.bb-how) > .bb-body {
+  .bb-page > .bb-body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-content: start;
@@ -807,10 +809,6 @@
   .bb-rules {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
-  }
-  .bb-how > footer {
-    flex-direction: row;
-    align-items: center;
   }
 }
 

@@ -93,6 +93,17 @@ function fakeApi() {
         return signedIn
           ? send(200, { account })
           : send(401, { error: "signed-out" });
+      case "PUT /api/account/language":
+        if (!signedIn) return send(401, { error: "signed-out" });
+        if (body.account !== account.id)
+          return send(409, { error: "account-changed" });
+        assert.equal(
+          body.language,
+          undefined,
+          "a session reports only its device language",
+        );
+        account.deviceLanguage = body.deviceLanguage;
+        return send(200, { account });
       case "GET /api/account/badges":
         if (signedIn) {
           state.reading = true;
@@ -190,8 +201,9 @@ async function replayAndBack(page) {
     try {
       await page.click(selector, { timeout: 750 });
     } catch (error) {
-      if (!(await page.locator("[data-test=replay-back-to-pitch]").count()))
-        throw error;
+      // (a busy machine can take longer over a click that went through: the presses
+      // are counted below, and BACK TO THE PITCH must be there after them)
+      if (error.name !== "TimeoutError") throw error;
     }
   };
   await press("[data-speed='4']");

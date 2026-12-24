@@ -483,7 +483,7 @@
   min-height: 48px;
   justify-content: center;
 }
-/* SOMETHING ELSE (an account with game modes) needs half the card for its words */
+/* SOMETHING ELSE (a page with game modes) needs half the card for its words */
 .end-pair:has([data-test="winner-other"]) {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -663,6 +663,11 @@
 }
 .seg-btn:first-child {
   border-left: 0;
+}
+@media (max-width: 340px) {
+  .seg-btn {
+    padding: 0 8px;
+  }
 }
 .seg-btn[aria-checked="true"] {
   background: var(--ink);
@@ -1034,8 +1039,8 @@
 .report-text:disabled {
   opacity: 0.6;
 }
-.report-note {
-  margin-top: 10px;
+.report .report-note {
+  margin-top: 12px;
   font-size: 14px;
 }
 .report-status:empty {
@@ -1179,4 +1184,28 @@
   font-family: var(--display);
   font-weight: 900;
   font-size: 18px;
+}
+
+/* Each language keeps its own name, even on narrow phone cards. */
+.settings-language .seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.settings-language .seg-btn:nth-child(odd) {
+  border-left: 0;
+}
+.settings-language .seg-btn:nth-child(n + 3) {
+  border-top: 2px solid var(--ink);
+}
+/* a sentence, not a button's word: it wraps, in the body's type */
+.settings-language .settings-wrong {
+  padding-inline: 0;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
 }

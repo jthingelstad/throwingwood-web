@@ -200,7 +200,7 @@
   flex: none;
   border: 3px solid var(--ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
 }
 .you-name {
   margin: 0;
@@ -237,7 +237,7 @@
   padding: 5px 7px;
   border: 2px solid var(--ink);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   font:
     700 14px/1 ui-monospace,
     Menlo,
@@ -352,7 +352,7 @@ button.you-row {
   padding: 5px 7px;
   border: 2px solid var(--ink);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   font:
     700 14px/1 ui-monospace,
     Menlo,
@@ -592,6 +592,23 @@ button.you-row {
   gap: 12px;
   margin: 4px 0 6px;
 }
+.chips-game {
+  color: var(--ink);
+  font: 700 15px/1.3 var(--jt-font-body);
+}
+.chips-modes {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.chips-modes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+}
 .chips-kubbs {
   display: inline-flex;
   flex: none;
@@ -701,7 +718,7 @@ button.you-row {
   place-items: center;
   border: 3px solid var(--ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   font: 900 22px/1 var(--display);
 }
 
@@ -803,7 +820,7 @@ button.you-row {
   place-items: center;
   border: 3px solid var(--ink);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   font: 900 28px/1 var(--display);
 }
 .account-code-box.next {
@@ -964,7 +981,7 @@ button.you-row {
   padding: 10px 12px;
   border: 3px solid var(--ink);
   border-radius: 6px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: 400 14px/1.3 var(--jt-font-body);
   opacity: 1;
@@ -991,6 +1008,24 @@ button.you-row {
 }
 .make-pitch .card-foot {
   justify-content: space-between;
+}
+/* MAKE THE PITCH stays in view while the card's steps scroll under it */
+@media (min-height: 600px) {
+  .make-pitch .card-foot {
+    position: sticky;
+    /* flush with the screen's edge: past the scrim's own padding */
+    bottom: calc(-12px - var(--safe-bottom));
+    z-index: 1;
+    margin: 16px -20px -20px;
+    padding: 12px 20px calc(12px + var(--safe-bottom));
+    border-top: 2px solid #ecd09a;
+    border-radius: 0 0 5px 5px;
+    background: var(--paper);
+  }
+  /* and a field reached by the keyboard stops above it */
+  .scrim:has(> .make-pitch) {
+    scroll-padding-bottom: calc(84px + var(--safe-bottom));
+  }
 }
 .you-sheet .badge-fill {
   background: var(--accent);

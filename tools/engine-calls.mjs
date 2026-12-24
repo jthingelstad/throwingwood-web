@@ -115,6 +115,8 @@ export function carriedEngineJsons() {
       out.push({ dir: `vendor/engines/${mm}` });
   if (fs.existsSync(path.join(ROOT, "vendor/engine-modes/engine.json")))
     out.push({ dir: "vendor/engine-modes", modes: true });
+  if (fs.existsSync(path.join(ROOT, "vendor/engine-staged/engine.json")))
+    out.push({ dir: "vendor/engine-staged", modes: true });
   return out.map(({ dir, modes = false }) => ({
     dir,
     modes,

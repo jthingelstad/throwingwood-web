@@ -17,9 +17,10 @@
 //   kingMoment({ canvas, host, reduced, haptics }) -> plays it; returns the word's
 //                                                   element (or null)
 //   hapticsOn(store) / canVibrate()                 the device's Haptics setting
+import { wordTable } from "./translate.js";
 import { prefs } from "./prefs.js";
 
-export const KING_MOMENT = {
+export const KING_MOMENT = wordTable({
   word: "KING!",
   wordMs: 1000,
   shakeMs: 320,
@@ -37,7 +38,7 @@ export const KING_MOMENT = {
   shakeScale: 1.03,
   // navigator.vibrate's pattern: buzz, pause, buzz (ms)
   buzz: [35, 50, 25],
-};
+});
 
 export function canVibrate(nav = globalThis.navigator) {
   return typeof nav?.vibrate === "function";

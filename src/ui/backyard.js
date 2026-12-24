@@ -1,3 +1,4 @@
+import { seatLabel } from "./bot-words.js";
 // The Backyard lobby (Throwing Wood 3.0 polish; the Backyard and Pickers boards, Jamie
 // 2026-12-11): your own pitch, on this device, you and bots. It takes the place of the
 // Play a bot card: BACK, the scene with CHANGE SCENE, Team A (you, your throw, your bot
@@ -13,6 +14,7 @@
 // The test ids the Play a bot card had stay where they still mean the same thing:
 // options (the lobby), start (PLAY), solo-home (BACK), solo-scene (the scene, its
 // -name and -change), solo-opt-<key> (an option row), solo-opt-throw (your throw's).
+import { sentence, wordRows, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { segBar } from "./seg.js";
@@ -32,54 +34,65 @@ import {
   withSides,
 } from "../game/backyard.js";
 
-export const BACKYARD_WORDS = Object.freeze({
-  title: "Backyard",
-  back: "Back",
-  changeScene: "Change scene",
-  teamA: "Team A",
-  teamB: "Team B",
-  you: "You",
-  level: "Level",
-  addBot: "Add a bot",
-  sides: "Sides",
-  sidesChoice: (n) => `${n} v ${n}`,
-  thisGame: "This game",
-  options: "Options",
-  play: "Play",
-  done: "Done",
-  cancel: "Cancel",
-  yourThrow: "Your throw",
-  throwNote: `${THROW_NOTE} This game only.`,
-  raise: (v) => `raise ${v.toLowerCase()}`,
-  wind: (v) => `wind ${v.toLowerCase()}`,
-});
+export const BACKYARD_WORDS = Object.freeze(
+  wordTable({
+    title: "Backyard",
+    back: "Back",
+    changeScene: "Change scene",
+    teamA: "Team A",
+    teamB: "Team B",
+    you: "You",
+    level: "Level",
+    addBot: "Add a bot",
+    sides: "Sides",
+    sidesChoice: (n) => sentence`${n} v ${n}`,
+    thisGame: "This game",
+    options: "Options",
+    play: "Play",
+    done: "Done",
+    cancel: "Cancel",
+    yourThrow: "Your throw",
+    throwNote: sentence`${THROW_NOTE} This game only.`,
+    raise: (v) => sentence`raise ${v.toLowerCase()}`,
+    wind: (v) => sentence`wind ${v.toLowerCase()}`,
+  }),
+);
 
 // The three bots, as the Add a bot sheet says them (the Pickers board).
-export const BOT_ROWS = Object.freeze([
-  [
-    "beginner",
-    "Beginner Bot",
-    "Tosses its kubbs and misses plenty. Good for learning.",
-  ],
-  ["club", "Club Bot", "Hits its share and drops its kubbs in loose groups."],
-  ["pro", "Pro Bot", "Rarely misses. Drops tight groups. Bring your best."],
-]);
+export const BOT_ROWS = Object.freeze(
+  wordRows(
+    [
+      [
+        "beginner",
+        "Beginner Bot",
+        "Tosses its kubbs and misses plenty. Good for learning.",
+      ],
+      [
+        "club",
+        "Club Bot",
+        "Hits its share and drops its kubbs in loose groups.",
+      ],
+      ["pro", "Pro Bot", "Rarely misses. Drops tight groups. Bring your best."],
+    ],
+    [1, 2],
+  ),
+);
 
 // The Pickers board's words for the option rows, over the engine's labels.
-const OPTION_LABEL = {
+const OPTION_LABEL = wordTable({
   opening: "First turns",
   raising: "Raise kubbs",
   wind: "Wind",
   togo: "Throw for first",
   stacking: "Kubb Stacking",
-};
-const OPTION_NOTE = {
+});
+const OPTION_NOTE = wordTable({
   opening: "The first team throws 2 batons, the next 4, then 6 each.",
   togo: "A throw at the king picks who goes first.",
   // Jamie's words for the setting (2026-12-20)
   stacking:
     "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
-};
+});
 const OPTION_KEYS = ["opening", "raising", "wind", "togo", "stacking"];
 // The engine's togo row says on/off; the board says On / Off
 const word = (choices, v) => choices?.find(([c]) => c === v)?.[1] ?? v;
@@ -354,6 +367,7 @@ export function openBackyard(
     );
   const drawTeams = () => {
     const names = seatNames(lineup);
+    for (const side of ["A", "B"]) names[side] = names[side].map(seatLabel);
     const youRow = h(
       "li.by-seat.by-you",
       { "data-test": "by-you" },

@@ -4,10 +4,73 @@ A match belongs to the engine it was started on: its `match.engine` major.minor,
 whole life (the engine's `docs/VERSIONING.md`). A new minor can change how a throw goes,
 so a match from an older minor only plays as it was played on that minor's engine.
 
-The game modes (docs/MODES.md) are apart from all of this: they play on an engine of their
+In the shipping build, game modes (docs/MODES.md) are apart from all of this: they play on an engine of their
 own, 4.0, vendored and pinned by itself (`vendor/engine-modes/`), which only a page opened in
 a mode loads. It is none of the engines below, no Kubb game or pitch is ever played on it,
 and adding, retiring or dropping one of Kubb's engines does not touch it.
+
+## Play the 4.0 client locally
+
+The shared pitch tests also connect a 4.1 player to a browser advertising only
+3.3 or 3.2. `tools/baseball-peer.mjs` accepts `legacy` only for Kubb on a private
+loopback build. It selects one tagged engine in the temporary pitch page and uses
+that engine's timed throw. This tests engine negotiation and reconnects with
+today's browser code. It does not simulate an old installed application.
+
+Use the pinned 4.1.2 engine in a development build.
+
+    KUBB_STAGE_4=true KUBB_NODE_PITCH=1 npm run dev
+
+Open `http://127.0.0.1:4322/play/` in a test browser profile. The server keeps accounts
+and mail in memory. Use only this local server and a made-up address for the steps below.
+
+- Open `/practice/` or `/p/k7m2qx4pz9ab?solo=1&play=1`. The first throw
+  starts the guide. Follow the tip to white, then gold. Throw again at the
+  same field kubb. Reopen the guide with `/practice/?lesson=hand`.
+- For Baseball, sign in locally from `/play/?social=accounts` using the code printed
+  by the local server. Open `/p/k7m2qx4pz9ab?solo=1&play=1&variant=baseball&social=accounts`.
+  Start the game. Win the lag and bat last to watch the bot throw. Reload and
+  choose Resume. A saved preview game resumes on 4.0.18.
+- To play against another local account, open `/p/?make=1&variant=baseball&social=accounts`.
+  Pick six to nine innings before the second player joins. In a separate
+  signed-in browser profile, open the invitation. A third profile can watch
+  by adding `&observe=1` to the invitation. The host starts the game and each
+  rematch as soon as both sides have a player.
+- Run `npm run check -- --files tests/game/staged-hand-client.test.mjs` for the
+  local browser check with German and Swedish controls. This includes three
+  browser sessions sharing a pitch, a reload between blind commitment and
+  reveal, a verified finish, and a rematch on the same pitch. The replay tests are
+  `tests/contract/baseball-hand.test.mjs` and `tests/reel/verify.test.mjs`.
+
+The build refuses `KUBB_STAGE_4=true` together with production or a custom
+`KUBB_MODES_SOURCES`. Leave it unset to run the shipping registry. The separate
+`staged` pin in `vendor/engine.json` comes from
+`npm run vendor:sync -- --staged --tag v4.1.2 --repo ../kubb-engine`.
+The staged Kubb registry plays 4.1, 3.3 and 3.2. Staged modes use 4.1 and
+carry the 4.0 preview. A game always uses the control of its engine.
+The local checker package contains all four bundles. The production Kubb
+allow-list remains 3.3 and 3.2. Promotion and the site stack update are separate
+release steps.
+
+### Check the 4.x release candidate
+
+With `KUBB_STAGE_4=true` every mode is open to everybody on loopback, as on the hosted
+service. Pause one with `KUBB_DEV_DISABLED_MODES=power`. `KUBB_DEV_MODES` is the account
+list that only a build from before 4.0 reads. Neither switch runs on the hosted service.
+
+The static check builds the candidate locally against the engines packaged by
+its checker, then validates that site and restores a loopback build. This test
+fixture never changes the recorded deployment or the production CLI gate.
+
+A production build of app 4.x requires the recorded checker list `4.1,3.3,3.2`.
+Follow [Adding an engine](CHECKS.md#engines) with the service changes first.
+Run the site plan and apply with `KUBB_RELEASE_4=true` for the first addition of 4.1.
+The pitches stack takes the list from the site output. Verify both services before
+committing the updated deployment record. A subsequent site update keeps 4.1.
+The replay-only command refuses an engine list change. Keep the previously
+deployed play bundle through these steps. After the coordinated promotion the
+production build selects the same engines as the local 4.x candidate, still with
+the private preview reader. Public mode grants are a separate decision.
 
 ## Engines 3.2 and 3.3 together (since 2026-12-20)
 

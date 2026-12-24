@@ -7,6 +7,7 @@
 // throw behind it has been shown (docs/MODES.md); then each amount flies from the kubb or
 // baton that paid it into its tube. Nothing here waits: every flight is a picture over a
 // state the engine already has, so the next throw may start at any time.
+import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { focusLayer, typing } from "../../ui/game-focus.js";
 import { keyIs, keysFor } from "../../game/inputs.js";
@@ -159,7 +160,7 @@ function makePanel({ ctx, fx, me, taught }) {
   next.className = "pw-next pw-disc";
   next.hidden = true;
   tubes[other(mine)].el.append(next);
-  const spendWord = h("span", "Spend");
+  const spendWord = h("span", phrase("Spend"));
   const spend = h("span.pw-spend", h("kbd.pw-key", "P"), spendWord);
   const dock = h(
     "button.pw-dock",
@@ -230,7 +231,7 @@ function makePanel({ ctx, fx, me, taught }) {
     trayOpen = open;
     dock.classList.toggle("open", open);
     dock.setAttribute("aria-expanded", String(open));
-    spendWord.textContent = open ? "Close" : "Spend";
+    spendWord.textContent = open ? phrase("Close") : phrase("Spend");
     shade?.remove();
     tray?.remove();
     shade = tray = null;
@@ -242,7 +243,7 @@ function makePanel({ ctx, fx, me, taught }) {
     shade = h("div.pw-shade", { onclick: () => toggle(false) });
     tray = h("div.pw-tray", {
       role: "group",
-      "aria-label": "Power moves",
+      "aria-label": phrase("Power moves"),
       "data-test": "power-tray",
     });
     el.insertBefore(shade, dock);
@@ -261,7 +262,8 @@ function makePanel({ ctx, fx, me, taught }) {
     tray.replaceChildren(
       ...byCost.map((m, i) => {
         const ok = m.ok && can;
-        const why = m.ok && !can ? "On your own throw" : whyNot(m, have);
+        const why =
+          m.ok && !can ? phrase("On your own throw") : whyNot(m, have);
         const hold = (on) => {
           if (!ok) return;
           previewed = on ? m : null;
@@ -288,11 +290,11 @@ function makePanel({ ctx, fx, me, taught }) {
           },
           h("kbd.pw-key", keysFor("pickMove")[i] ? String(i + 1) : ""),
           Object.assign(svg("span", iconOf(m.id)), { className: "pw-icon" }),
-          h("span", h("b", m.name), h("small", doesOf(m))),
+          h("span", h("b", phrase(m.name)), h("small", doesOf(m))),
           h(
             "span.pw-price",
             h("b", String(m.cost)),
-            h("small", ok ? `leaves ${have - m.cost}` : why),
+            h("small", ok ? sentence`leaves ${have - m.cost}` : why),
           ),
         );
         row.style.setProperty("--i", i);
@@ -309,8 +311,9 @@ function makePanel({ ctx, fx, me, taught }) {
     const res = ctx.act({ act: "buy", move: m.id, ...at });
     if (res?.ok === false) {
       // aimed at the wrong spot: say why and leave the aim up for another
-      if (aiming) pick.words.textContent = `${whyWords(res.why)}. Try again`;
-      else say(whyWords(res.why), 3);
+      if (aiming)
+        pick.words.textContent = sentence`${whyWords(res.why, m.id)}. Try again`;
+      else say(whyWords(res.why, m.id), 3);
       return;
     }
     if (aiming) endAim();
@@ -358,7 +361,7 @@ function makePanel({ ctx, fx, me, taught }) {
       h(
         "button.pw-cancel",
         { type: "button", onclick: (e) => (e.stopPropagation(), cancelAim()) },
-        "Cancel",
+        phrase("Cancel"),
       ),
     );
     pick = h("div.pw-pick", { "data-test": "power-pick" }, ask);
@@ -635,9 +638,9 @@ function makePanel({ ctx, fx, me, taught }) {
           "p",
           own
             ? doesOf(m ?? { id: e.move })
-            : `${ctx.side(e.side)?.name ?? "The other side"} spent ${e.cost}`,
+            : sentence`${ctx.side(e.side)?.name ?? phrase("The other side")} spent ${e.cost}`,
         ),
-        h("div.pw-word", m?.name ?? "Power"),
+        h("div.pw-word", phrase(m?.name) ?? phrase("Power")),
       ),
     );
     call.style.setProperty("--c", colors[e.side]);
@@ -711,7 +714,7 @@ function makePanel({ ctx, fx, me, taught }) {
     const node = h(
       "div.pw-got",
       Object.assign(svg("i", iconOf(m.id)), { className: "pw-disc" }),
-      h("span.pw-word", m.name),
+      h("span.pw-word", phrase(m.name)),
     );
     el.append(node);
     const b = local(tubes[other(mine)].body.getBoundingClientRect());
@@ -850,7 +853,7 @@ function makePanel({ ctx, fx, me, taught }) {
         const m = view.moves.find((k) => k.id === id);
         armedEl.replaceChildren(
           Object.assign(svg("i", iconOf(id)), { className: "pw-disc" }),
-          h("span.pw-word", m?.name ?? "Power"),
+          h("span.pw-word", phrase(m?.name) ?? phrase("Power")),
         );
         armedEl.classList.remove("in");
         void armedEl.offsetWidth;
@@ -941,7 +944,7 @@ function makePanel({ ctx, fx, me, taught }) {
         next.style.bottom = `calc(${up.cost / (view.cap || 600)} * var(--pw-tube))`;
       }
     }
-    const label = `Power: you have ${view.power[mine]}, they have ${view.power[other(mine)]}.${ready ? " Spend it" : ""}`;
+    const label = sentence`Power: you have ${view.power[mine]}, they have ${view.power[other(mine)]}.${ready ? phrase(" Spend it") : ""}`;
     if (dock.label !== label)
       dock.setAttribute("aria-label", (dock.label = label));
     teach(ready);
@@ -957,7 +960,7 @@ function makePanel({ ctx, fx, me, taught }) {
     if (view.totals?.[mine]?.earned > 0) taught.earn = true;
     if (!taught.earn && canBuy && view.power[mine] === 0) {
       taught.earn = true;
-      say("Every baton earns power. Kubbs earn more.", 6);
+      say(phrase("Every baton earns power. Kubbs earn more."), 6);
     } else if (
       taught.spend !== true &&
       ready &&
@@ -967,7 +970,7 @@ function makePanel({ ctx, fx, me, taught }) {
       if (taught.spend === "due" || view.power[mine] > 0) {
         taught.spend = true;
         taught.earn = true;
-        say("You have power. Spend it before you throw.", 6);
+        say(phrase("You have power. Spend it before you throw."), 6);
       }
     }
   }

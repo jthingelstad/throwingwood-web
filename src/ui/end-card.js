@@ -28,15 +28,16 @@
 //     home     () => void | null: HOME, back to the game's main screen
 //   c.el; c.setBadges(changes, { open }); c.setGuest(keep); c.setFollow(run);
 //   c.setChips({ amount, balance }); c.title
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button } from "./dom.js";
 import { faceImg, badgeImg } from "./art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
 import { element } from "./preact/bridge.js";
 import { EndChips, CHIPS_TEXT } from "./end-chips.jsx";
 
-export const END_TEXT = {
+export const END_TEXT = wordTable({
   youWin: "You win!",
-  wins: (name) => `${name} wins`,
+  wins: (name) => sentence`${name} wins`,
   vs: "vs",
   quick: "Quick Pitch · today only",
   backyard: "Backyard",
@@ -52,9 +53,10 @@ export const END_TEXT = {
   you: "You",
   chips: CHIPS_TEXT.paid,
   balance: CHIPS_TEXT.balance,
-  onTurn: (t) => ` on turn ${t}.`,
-  left: (who, n) => `${who} had ${n} ${n === 1 ? "kubb" : "kubbs"} left.`,
-};
+  onTurn: (t) => sentence` on turn ${t}.`,
+  left: (who, n) =>
+    sentence`${who} had ${n} ${phrase(n === 1 ? "kubb" : "kubbs")} left.`,
+});
 const T = END_TEXT;
 
 // How a game ended, as the engine says it (match.howText): the side that did it and
@@ -66,6 +68,13 @@ const HOW = [
   [" resigned", "loser"],
   [" toppled the king", "winner"],
 ];
+
+// Replay cards have just the engine's sentence, with its original name.
+// Restrict the lookup to its recognized ending so names are always literal.
+export function resultWords(how) {
+  const ending = HOW.find(([end]) => how.endsWith(end))?.[0];
+  return ending ? how.slice(0, -ending.length) + phrase(ending) : how;
+}
 
 // The sentence under the result: "You toppled the king on turn 9. Club Bot had 2 kubbs
 // left." names: { A, B } as the card shows them; me: the side that reads "You".
@@ -80,12 +89,17 @@ export function endSentence(need, { names, me = null }) {
   const hit = HOW.find(([end]) => how.endsWith(end));
   if (!hit) return how ? `${how}${turn ? T.onTurn(turn) : "."}` : "";
   const [end, who] = hit;
-  let text = `${said(who === "winner" ? win : lose)}${end}${turn ? T.onTurn(turn) : "."}`;
+  const side = who === "winner" ? win : lose;
+  let text = `${said(side)}${phrase(end, side === me ? "you" : null)}${turn ? T.onTurn(turn) : "."}`;
   // the king toppled fairly: what the other side still had to clear (the kubbs
   // standing in the winner's half)
   const left = need?.standing?.[win];
   if (who === "winner" && end === " toppled the king" && left > 0)
-    text += ` ${T.left(said(lose), left)}`;
+    text +=
+      " " +
+      (me === lose
+        ? sentence`You had ${left} ${phrase(left === 1 ? "kubb" : "kubbs")} left.`
+        : T.left(said(lose), left));
   return text;
 }
 
@@ -138,7 +152,7 @@ export function endCard({
   for (const s of ["A", "B"]) {
     const ps = sides?.[s] ?? [];
     names[s] =
-      ps.length === 1 ? ps[0].name : (sides?.names?.[s] ?? `Team ${s}`);
+      ps.length === 1 ? ps[0].name : (sides?.names?.[s] ?? sentence`Team ${s}`);
   }
   const title = endTitle(need, { sides, me, names });
   const followBtn = (run) => {
@@ -275,7 +289,7 @@ export function endCard({
             img.classList.add("end-coin");
             const kids = [
               img,
-              h("span.end-badge-name", c.name ?? c.id),
+              h("span.end-badge-name", phrase(c.name ?? c.id)),
               h("span.end-badge-level", LEVEL_NAMES[c.to] ?? c.to ?? ""),
             ];
             return open

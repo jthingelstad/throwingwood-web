@@ -15,6 +15,7 @@
 //                null (a match on an engine before badges)
 //     sceneNames [[id, name]] for the avatar's name (kingChoices)
 //   -> { el, close }
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import { avatarImg, avatarName } from "./art.js";
@@ -22,7 +23,7 @@ import { badgesModel, coin, pips, levelWord } from "./badges-board.js";
 import { botName } from "./bot-words.js";
 import { tagLine } from "./tag-line.js";
 
-export const PLAYER_TEXT = {
+export const PLAYER_TEXT = wordTable({
   close: "CLOSE",
   view: "VIEW PROFILE",
   done: "DONE",
@@ -30,17 +31,19 @@ export const PLAYER_TEXT = {
   badges: "BADGES",
   // the pitches they play on most (3.0): Open pitches only, from their card
   pitches: "PLAYS MOST ON",
-  team: (t) => `Team ${t}`,
+  team: (t) => sentence`Team ${t}`,
   levels: (n) =>
-    n ? `${n} ${n === 1 ? "level" : "levels"} of badges` : "No badges yet",
-  levelsOf: (n, of) => `${n} of ${of} levels`,
+    n
+      ? sentence`${n} ${n === 1 ? "level" : "levels"} of badges`
+      : phrase("No badges yet"),
+  levelsOf: (n, of) => sentence`${n} of ${of} levels`,
   guest: "Guest · no profile yet",
-  plays: {
+  plays: wordTable({
     beginner: "Plays like a beginner",
     club: "Plays like a club player",
     pro: "Plays like a pro",
-  },
-};
+  }),
+});
 const T = PLAYER_TEXT;
 
 // "Göteborg, Sweden": the card's city and its country; the country alone without a city
@@ -130,7 +133,7 @@ export function openPlayerSheet(
       append(
         h(
           "div.player-who",
-          h("span.player-bot", { "aria-hidden": "true" }, "BOT"),
+          h("span.player-bot", { "aria-hidden": "true" }, phrase("BOT")),
           h(
             "span.player-words",
             h(

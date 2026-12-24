@@ -96,6 +96,14 @@ const refused = (E, method, out) => {
 
 export class NamesRefused extends EngineError {}
 
+// A connection that dropped the file once often has it a moment later.
+async function fetchTwice(url) {
+  const first = await fetch(url).catch(() => null);
+  if (first?.ok) return first;
+  await new Promise((done) => setTimeout(done, 1000));
+  return fetch(url);
+}
+
 export class Engine {
   // Use Engine.create.
   constructor(lua, call) {
@@ -126,7 +134,7 @@ export class Engine {
     tune = "pointer",
   } = {}) {
     if (typeof sources === "string") {
-      const res = await fetch(sources);
+      const res = await fetchTwice(sources);
       if (!res.ok) throw new EngineError(`lua sources: ${res.status}`);
       sources = await res.json();
     }

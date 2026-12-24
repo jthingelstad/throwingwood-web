@@ -17,8 +17,11 @@
 // page, web 3.1.26), the emote pops and the foot says
 // Yours!, and after a beat onBought(id) closes the card, the Locker flying the emote
 // home (locker.jsx). Under Reduce Motion nothing moves; the card still closes.
+import { phrase } from "../../game/translate.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { CHIP_ICON, EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
+import { chipIcon } from "../chip-art.js";
+import { ACTIVE_TEXT } from "../active-words.js";
+import { EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
 import { BigButton, Card, RoundButton } from "./parts.jsx";
 
 const T = EMOTES_TEXT;
@@ -50,10 +53,11 @@ export function EmoteArt({ e, cat, lazy = true }) {
   );
 }
 
-export function Price({ n }) {
+// `px`: the chip's size here, as its place's style has it (look.css)
+export function Price({ n, px = 16 }) {
   return (
     <span class="emote-price">
-      <img class="emote-chip" src={CHIP_ICON} alt="" width="16" height="16" />
+      <img class="emote-chip" {...chipIcon(px)} />
       {T.price(n)}
     </span>
   );
@@ -66,7 +70,7 @@ export function ShopTile({ e, model, onOpen }) {
     <button
       type="button"
       class="lk-shop-tile"
-      aria-label={T.card(e.name, price)}
+      aria-label={T.card(phrase(e.name), price)}
       aria-haspopup="dialog"
       data-emote={e.id}
       data-tier={e.flag ? "flags" : e.tier}
@@ -175,14 +179,7 @@ function ChipBurst() {
   return (
     <span class="lk-chip-burst" aria-hidden="true">
       {[0, 1, 2, 3, 4, 5].map((k) => (
-        <img
-          key={k}
-          class={`lk-chip-fly lk-chip-fly-${k}`}
-          src={CHIP_ICON}
-          alt=""
-          width="20"
-          height="20"
-        />
+        <img key={k} class={`lk-chip-fly lk-chip-fly-${k}`} {...chipIcon(22)} />
       ))}
     </span>
   );
@@ -199,6 +196,8 @@ export function EmoteCard({
   const [again, setAgain] = useState(0);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
+  // another device is in use: USE HERE under the line
+  const [elsewhere, setElsewhere] = useState(false);
   const [got, setGot] = useState(false);
   const live = useRef(true);
   const timer = useRef(null);
@@ -220,6 +219,7 @@ export function EmoteCard({
     const r = await model.buy(e);
     if (!live.current) return;
     setBusy(false);
+    setElsewhere(r.elsewhere === true && !!model.takeOver);
     if (!r.ok) return setSaid(r.said);
     if (r.bought === false) return onClose?.();
     setGot(true);
@@ -228,12 +228,21 @@ export function EmoteCard({
         if (live.current) onBought(e.id);
       }, BOUGHT_MS);
   }
+  async function takeOver() {
+    if (busy) return;
+    setBusy(true);
+    const words = await model.takeOver();
+    if (!live.current) return;
+    setBusy(false);
+    setSaid(words);
+    setElsewhere(!!words);
+  }
   return (
-    <Card label={e.name} onClose={onClose} test="emote-buy">
+    <Card label={phrase(e.name)} onClose={onClose} test="emote-buy">
       <Stage e={e} cat={model.cat} preview={preview} again={again} got={got} />
       <div class="lk-shop-card-head">
         <h2 class="lk-card-title" data-test="emote-buy-title">
-          {e.name}
+          {phrase(e.name)}
         </h2>
         <RoundButton
           label={T.replay}
@@ -248,7 +257,7 @@ export function EmoteCard({
       </div>
       <div class="lk-shop-card-foot">
         <span class="lk-shop-paid">
-          <Price n={price} />
+          <Price n={price} px={26} />
           {got ? <ChipBurst /> : null}
         </span>
         {owned ? (
@@ -276,6 +285,18 @@ export function EmoteCard({
       <p class="lk-said" role="status" data-test="emote-buy-said">
         {said}
       </p>
+      {elsewhere ? (
+        <div class="lk-shop-elsewhere">
+          <BigButton
+            kind="plain"
+            onClick={takeOver}
+            disabled={busy}
+            test="emote-buy-here"
+          >
+            {ACTIVE_TEXT.useHere}
+          </BigButton>
+        </div>
+      ) : null}
     </Card>
   );
 }

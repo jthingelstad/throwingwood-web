@@ -22,6 +22,7 @@
 //                      are on: src/ui/tag-page.js); a game's WATCH plays its replay here
 // first, so an error while the other modules load is reported too (src/net/errors.js)
 import "./net/errors-boot.js";
+import { localeFor, phrase, sentence } from "./game/translate.js";
 import { openingPark } from "./render/opening.js";
 import { bot, botLevelOf, botName } from "./ui/bot-words.js";
 import { readConfig, pitchCode, homeOf } from "./site/config.js";
@@ -89,6 +90,9 @@ import {
   saveOf,
   keepSave,
   keptSave,
+  newerKept,
+  offeredSave,
+  SAVE_KEY,
   readSave,
   clearSave,
   matchId,
@@ -97,19 +101,24 @@ import {
   OLD_SAVE_WORDS,
   NEWER_SAVE_WORDS,
 } from "./game/solo-save.js";
-import { holdMatch, matchHeld } from "./game/match-lock.js";
+import { holdMatch, matchHeld, takeSlot } from "./game/match-lock.js";
 import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
 import { resendGame } from "./net/record.js";
 import {
   finishSolo,
+  keepGuestMode,
   resendPending,
   settleGuests,
+  sendGuestMode,
 } from "./net/solo-recording.js";
 import { takeOldStorage } from "./net/handoff.js";
 import { takeServedLook } from "./render/look.js";
 import { loadBadgeList, badgeList } from "./net/badge-list.js";
 import { startSocial, socialReady, socialOn } from "./net/social.js";
+import { language } from "./game/language.js";
+import { reads } from "./net/read-cache.js";
 import { accountApi } from "./net/account.js";
+import { usePublicModes } from "./net/api.js";
 import { badgesApi, knownFrom } from "./net/badges.js";
 import { chipsApi, chipsShown } from "./net/chips.js";
 import { matchPayment } from "./ui/end-chips.jsx";
@@ -131,7 +140,7 @@ import { END_TEXT } from "./ui/end-card.js";
 import { openBadges } from "./ui/badges-board.js";
 import { openPlayerSheet } from "./ui/player-sheet.js";
 import { loadName, saveName } from "./game/player-name.js";
-import { accountModel, openSignIn } from "./ui/account.js";
+import { accountModel, openCardEditor, openSignIn } from "./ui/account.js";
 import { badgesCaller } from "./engine/badges-host.js";
 import { bootSignIn } from "./ui/signin.js";
 import { bootSteamPair, steamCode } from "./ui/steam-pair.jsx";
@@ -145,7 +154,8 @@ import { openLockerTab } from "./ui/look/locker.jsx";
 import { openGiftCard, whenQuiet } from "./ui/look/gift.jsx";
 import { GamesScreen, KUBB_MODE } from "./ui/look/modes.jsx";
 import { element } from "./ui/preact/bridge.js";
-import { loadMode, modesFor } from "./modes/index.js";
+import { loadMode } from "./modes/index.js";
+import { availability } from "./modes/availability.js";
 import { openDoor } from "./modes/door.js";
 import { openHow } from "./modes/how.js";
 import { allOptions, withOptions } from "./modes/options.js";
@@ -153,14 +163,15 @@ import { moveEveryone, openOther } from "./modes/other.js";
 import { teachHand } from "./game/hand-lesson.jsx";
 import { lessonHref } from "./game/hand.js";
 import { startModeSolo } from "./modes/solo.js";
-import { sentLine } from "./modes/paid.js";
+import { guestLine, sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
-import { loadOnline, onlineRows } from "./modes/online-games.js";
+import { loadOnline, onlineRows, underWay } from "./modes/online-games.js";
 import { noticesNow, setNotices } from "./modes/turn-notices.js";
 import { webPush } from "./net/web-push.js";
 import {
   finishedModeGames,
   keptModeGame,
+  raceResult,
   modeLevel,
   modeOptions,
   modeOfRecord,
@@ -200,6 +211,7 @@ import {
 } from "./net/counts.js";
 
 const config = readConfig();
+usePublicModes(config.stage4);
 // Consume a scanned code before any asynchronous startup or storage handoff.
 const steamRequest =
   config.mode === "steam" ? steamCode(location.hash.slice(1)) : null;
@@ -265,7 +277,7 @@ const observing = params.get("observe") === "1";
 }
 // The throw drawn as a hand (render/throw-hand.js), a trial: ?throw=hand turns it on for
 // this device, ?throw=bar goes back to the bar.
-if (!params.has("variant")) {
+if (!params.has("variant") && !config.stage4) {
   const asked = params.get("throw");
   if (asked === "hand") prefs.set("throwShow", "hand");
   else if (asked === "bar") prefs.set("throwShow", null);
@@ -323,28 +335,34 @@ const loading =
     ),
   );
 
-function fail(err) {
+function fail(err, begun = document.body.dataset.ready === "1") {
   console.error(err);
-  const begun = document.body.dataset.ready === "1";
   loading.remove();
   const box = h(
     "div.card.error",
     { role: "alert", "data-test": "error" },
-    h("h2.display", begun ? "The game stopped" : "The pitch did not load"),
+    h(
+      "h2.display",
+      begun ? phrase("The game stopped") : phrase("The pitch did not load"),
+    ),
     h(
       "p",
       begun
-        ? "Something went wrong in this browser. Reload the page to go on."
-        : "Something went wrong starting the game in this browser. Reload the page to try again.",
+        ? phrase(
+            "Something went wrong in this browser. Reload the page to go on.",
+          )
+        : phrase(
+            "Something went wrong starting the game in this browser. Reload the page to try again.",
+          ),
     ),
     h("p.detail", String(err && err.message ? err.message : err)),
     h(
       "div.row",
-      button("RELOAD", reload, "go"),
+      button(phrase("RELOAD"), reload, "go"),
       // (nowhere else to go from the home itself)
       config.mode === "home"
         ? null
-        : button("HOME", home, "quiet", { "data-test": "error-home" }),
+        : button(phrase("HOME"), home, "quiet", { "data-test": "error-home" }),
     ),
   );
   ui.append(h("div.scrim", box));
@@ -358,7 +376,7 @@ function offlinePitch() {
   const box = h(
     "div.card",
     { role: "alert", "data-test": "offline" },
-    h("h2.display", "You are offline"),
+    h("h2.display", phrase("You are offline")),
     h(
       "p",
       bot(
@@ -372,8 +390,8 @@ function offlinePitch() {
         { href: `${location.pathname}?solo=1` },
         bot("PLAY THE COMPUTER"),
       ),
-      h("a.btn", { href: "/practice/" }, "PRACTICE"),
-      button("TRY AGAIN", reload, "quiet", {
+      h("a.btn", { href: "/practice/" }, phrase("PRACTICE")),
+      button(phrase("TRY AGAIN"), reload, "quiet", {
         "data-test": "offline-retry",
       }),
     ),
@@ -390,21 +408,29 @@ const modeGamesUrl = () =>
 
 // Every engine the site carries, each made the first time it is asked for
 // (docs/ENGINES.md). The page plays on the newest.
-// A page opened in a game mode (`?variant=<id>`, docs/MODES.md) plays wholly on the
-// modes' engine, which no Kubb page ever loads or names.
-const lessonPage = config.mode === "practice" && !!params.get("variant");
+// The preview has its own engine. On a staged build the same 4.1 bundle
+// serves Kubb and modes, while the old preview remains separate from Kubb.
+const lessonPage =
+  config.mode === "practice" &&
+  (!!params.get("variant") ||
+    (config.stage4 && params.get("lesson") === "hand"));
 const variant =
   (pitchCode() || lessonPage) && !watching ? params.get("variant") : null;
 const modeMinor = majorMinor(config.modeEngine?.version);
-// The modes an account is offered here: its own, of those this build plays.
+const previewMinor = config.stage4 && majorMinor(config.modePreview?.version);
+const modeEngines = {
+  ...(modeMinor ? { [modeMinor]: config.modeEngine } : {}),
+  ...(previewMinor
+    ? { [previewMinor]: { ...config.modePreview, live: true } }
+    : {}),
+};
+const access = availability({ stage4: config.stage4, base: apiUrl });
 const modesHere = (account) =>
-  modesFor(account).filter((id) => config.modeEngine?.modes?.includes(id));
+  access
+    .visible(account)
+    .filter((id) => config.modeEngine?.modes?.includes(id));
 const engines = makeRegistry({
-  engines: variant
-    ? modeMinor
-      ? { [modeMinor]: config.modeEngine }
-      : {}
-    : config.engines,
+  engines: variant ? modeEngines : config.engines,
   newest: variant ? modeMinor : config.engine,
   create: ({ luaUrl }) =>
     Engine.create({
@@ -534,14 +560,20 @@ async function bootSettings() {
   ]);
   loading.remove();
   openSettingsPage(ui, {
+    hand4: config.stage4,
     home,
     names,
     release: config.release,
+    onWrong: apiUrl() ? translationReport : null,
   });
   count.screen("/settings");
   if (testing) window.__kubb = { config, engine, names, counted };
   document.body.dataset.ready = "1";
 }
+
+// Settings, "Does a translation sound wrong?": the feedback card, with no game open
+const translationReport = () =>
+  openReport(ui, { translation: true, config, url: apiUrl() });
 
 // The account the You and Settings tabs show (src/ui/account.js accountModel), made
 // each time one of them opens, while accounts are on (socialOn("accounts")); else null.
@@ -750,7 +782,7 @@ async function bootHome() {
     const eng = await engineReady;
     const names = eng ? namesOf(eng) : null;
     return accountRows(eng, names, (a) => acct?.set(a))(
-      prefsDevice(prefs, names),
+      prefsDevice(prefs, names, config.stage4),
     );
   };
   const shell = mountShell(ui, {
@@ -761,7 +793,7 @@ async function bootHome() {
       requestAnimationFrame(() => {
         openingPark(canvas, { still: true });
       }),
-    // the game modes (docs/MODES.md "Home"), for an account that has some
+    // the game modes (docs/MODES.md "Home")
     onMode: (id) => {
       pickMode(id);
       showModes();
@@ -784,12 +816,13 @@ async function bootHome() {
         .then(([eng, model]) => {
           if (closed) return;
           page = openSettingsTab(host, {
-            dev: prefsDevice(prefs, eng ? namesOf(eng) : null),
+            dev: prefsDevice(prefs, eng ? namesOf(eng) : null, config.stage4),
             model,
             release: config.release?.text
               ? { text: config.release.text }
               : null,
             onBack,
+            onWrong: apiUrl() ? translationReport : null,
             onClose: (why) => {
               closed = true;
               if (why !== "tab" && why !== "back") onClose?.(why);
@@ -948,6 +981,7 @@ async function bootHome() {
         );
         locker = openLockerTab(host, {
           api: emotesApi({ base: apiUrl() }),
+          useHere: () => findingApi({ base: apiUrl() }).useHere(),
           shop,
           show: emote,
           sound: lockerSound(),
@@ -975,8 +1009,7 @@ async function bootHome() {
       },
     },
   });
-  // The game modes the account may play (docs/MODES.md): none for nearly everybody, and
-  // then nothing here is loaded or shown.
+  // Visiting a pitch by invitation is independent of the first-game Home menu.
   let modes = [];
   let modesKey = null; // whose they are
   let modesTries = 0; // asked again after a failure, this many times
@@ -995,12 +1028,12 @@ async function bootHome() {
   const optionsOfMode = (id) => config.modeEngine?.options?.[id] ?? [];
   const botsName = ({ level, rivals }) =>
     rivals > 1
-      ? `You vs ${rivals} ${botName(level)}s`
-      : `You vs ${botName(level)}`;
+      ? sentence`You vs ${rivals} ${botName(level)}s`
+      : sentence`You vs ${botName(level)}`;
   // the games of a mode for its Games tab, newest first
   const gamesOf = (id) => {
     const at = (t) =>
-      new Date(t).toLocaleDateString("en-US", {
+      new Date(t).toLocaleDateString(localeFor("en-US"), {
         month: "short",
         day: "numeric",
       });
@@ -1021,7 +1054,7 @@ async function bootHome() {
       here: finishedModeGames(id).map((g) => g.sent),
       bot: botName,
       words: (line, picked) => withOptions(line, optionsOfMode(id), picked),
-      href: (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`,
+      href: modeHref(id),
     }).map((g) => ({ ...g, when: at(g.at) }));
     return [
       ...(kept ? [row(kept, true)] : []),
@@ -1043,10 +1076,82 @@ async function bootHome() {
   }
   const modesRetryMs = [2000, 8000, 30000];
   addEventListener("online", () => loadModes());
-  async function loadModes() {
+  if (config.stage4) addEventListener("offline", () => loadModes());
+  let checkingHistory = null;
+  // at once with what the device knows, and again once the api has said what is paused
+  function loadModes() {
+    access.refresh().then(drawModes);
+    return drawModes();
+  }
+  // The paused modes with a game under way with somebody else, and its address: a game
+  // that was started can always be finished. Asked once for each set of paused modes.
+  let waiting = { key: null, whose: null, games: {} };
+  const modeHref = (id) => (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`;
+  async function askPaused(whose) {
+    const paused = config.stage4
+      ? (config.modeEngine?.modes ?? []).filter((id) => access.disabled(id))
+      : [];
+    const key = `${whose}:${paused.join()}`;
+    if (key === waiting.key) return;
+    const mine = (waiting = {
+      key,
+      whose,
+      games: whose === waiting.whose ? waiting.games : {},
+    });
+    if (!whose || !apiUrl() || !paused.length) return;
+    const got = await Promise.all(
+      paused.map((id) =>
+        loadOnline(findingApi({ base: apiUrl() }), id).catch(() => null),
+      ),
+    );
+    if (mine !== waiting) return;
+    mine.games = Object.fromEntries(
+      paused
+        .map((id, i) => [id, got[i] && underWay(got[i], modeHref(id))])
+        .filter(([, href]) => href),
+    );
+    if (Object.keys(mine.games).length) drawModes();
+    // one that did not answer is asked for again the next time the modes are drawn
+    if (got.some((g) => !g)) mine.key = null;
+  }
+  async function drawModes() {
     const whose = account?.id ?? null;
-    const ids = modesHere(account);
-    const key = `${whose}:${ids.join()}`;
+    askPaused(whose).catch(() => {});
+    if (!access.returning() && whose && apiUrl() && checkingHistory !== whose) {
+      checkingHistory = whose;
+      // Kubb's games and the modes', one under way too: a friend's link may have been
+      // this player's first game, and Home is the way back to it
+      const found = (games) => {
+        if (account?.id !== whose || !games?.length || access.returning())
+          return;
+        prefs.set("playedMatch", true);
+        loadModes();
+      };
+      const finding = findingApi({ base: apiUrl() });
+      Promise.all([
+        accountApi({ base: apiUrl() })
+          .games()
+          .then(({ games }) => found(games)),
+        ...(config.modeEngine?.modes ?? []).map((id) =>
+          finding.modeGames(id, { pages: 1 }).then(found),
+        ),
+      ]).catch(() => {
+        if (checkingHistory === whose) checkingHistory = null;
+      });
+    }
+    // (a game found on another device makes a returning player of one new to this one)
+    shell.set({ returning: access.returning() });
+    const active = access.returning() ? modesHere(account) : [];
+    // A rollout can stop new games without stranding a game in progress.
+    // Its card only opens the saved game; it cannot create a new pitch.
+    const resumeOnly = config.stage4
+      ? (config.modeEngine?.modes ?? []).filter(
+          (id) =>
+            !active.includes(id) && (!!keptModeGame(id) || !!waiting.games[id]),
+        )
+      : [];
+    const ids = [...active, ...resumeOnly];
+    const key = `${whose}:${active.join()}:${resumeOnly.join()}`;
     if (key === modesKey) return;
     modesKey = key;
     online = {};
@@ -1071,16 +1176,27 @@ async function bootHome() {
     modes = mods.some(Boolean)
       ? [
           KUBB_MODE,
-          ...mods.filter(Boolean).map((mod) => ({
-            id: mod.id,
-            name: mod.name,
-            line: mod.line,
-            about: mod.about,
-            art: mod.art,
-            home: mod.home,
-            how: !!mod.how,
-            mod,
-          })),
+          ...mods
+            .filter(Boolean)
+            .map(access.present)
+            .map((mod) => ({
+              beta: mod.beta,
+              resumeOnly: resumeOnly.includes(mod.id),
+              // (a game against the computer is the card's own to resume)
+              resumeHref: keptModeGame(mod.id) ? null : waiting.games[mod.id],
+              id: mod.id,
+              name: mod.name,
+              get line() {
+                return mod.line;
+              },
+              get about() {
+                return mod.about;
+              },
+              art: mod.art,
+              home: mod.home,
+              how: !!mod.how,
+              mod,
+            })),
         ]
       : [];
     if (!modes.length && !had) return;
@@ -1102,11 +1218,17 @@ async function bootHome() {
   const showWho = () =>
     shell.set({
       who: who(),
+      returning: access.returning(),
       chips: chipsShown(earned, socialOn("chips"))
         ? (earned.balance ?? 0)
         : null,
       today: chipsShown(earned, socialOn("chips"))
         ? (earned.today ?? null)
+        : null,
+      modesToday: chipsShown(earned, socialOn("chips"))
+        ? Object.fromEntries(
+            (earned.modes ?? []).map((m) => [m.variant, m.today]),
+          )
         : null,
       tabs: tabsNow(),
     });
@@ -1229,10 +1351,17 @@ async function bootHome() {
     level: solo?.computer ?? "beginner",
   });
   shell.set({ solo: backyard() });
+  let homeLanguage = language.code;
+  language.subscribe(() => {
+    if (homeLanguage === language.code) return;
+    homeLanguage = language.code;
+    shell.set({ solo: backyard() });
+  });
   // who is signed in (src/ui/home-account.js), while accounts are on; signed out,
   // Yours, Following and Played on ask to sign in
   socialReady().then(() => {
     accountsOn = socialOn("accounts") && !!apiUrl();
+    if (config.stage4) loadModes();
     if (!accountsOn) {
       pick?.setSignedIn(false);
       knowAccount();
@@ -1395,10 +1524,18 @@ function loadProfileOnce() {
   return profileAsked;
 }
 
-// A code that is no Kubb pitch, for an account that has modes: a mode's pitch whose link
-// lost its `variant` opens in the mode. True when the page is on its way there.
+// A code that is no Kubb pitch: a mode's pitch whose link lost its `variant` opens in the
+// mode. True when the page is on its way there.
 async function openMode(code) {
-  if (!profileModes().length || !apiUrl()) return false;
+  if (!config.stage4) {
+    // The socket can answer before the signed-in profile names its modes.
+    await Promise.race([
+      loadProfileOnce(),
+      new Promise((done) => setTimeout(done, switchWaitMs)),
+    ]);
+    if (!profileModes().length) return false;
+  }
+  if (!apiUrl()) return false;
   try {
     const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");
     if (!rec?.variant) return false;
@@ -1409,11 +1546,12 @@ async function openMode(code) {
   }
 }
 
-// "Play something else" on a pitch (src/modes/other.js), offered to an account that has
-// game modes: the ones this build plays, and Kubb. Following a host to another pitch is
-// any page's.
+// "Play something else" on a pitch (src/modes/other.js): the modes this build plays, and
+// Kubb. For a signed-in host, since a mode's pitch belongs to an account and takes in
+// signed-in players alone. Following a host to another pitch is any page's.
 const others = {
-  ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
+  ids: () =>
+    apiUrl() && profileSignedIn() ? modesHere({ modes: profileModes() }) : [],
   on: () => others.ids().length > 0,
   go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
   async open(pitch) {
@@ -1424,25 +1562,38 @@ const others = {
         .filter((id) => id !== here)
         .map((id) => loadMode(id).catch(() => null)),
     );
-    openOther(ui, [...(here ? [KUBB_MODE] : []), ...mods.filter(Boolean)], {
+    const games = mods.filter(Boolean).map(access.present);
+    openOther(ui, [...(here ? [KUBB_MODE] : []), ...games], {
       move: (id) =>
         moveEveryone({
           room: pitch.room,
           api: findingApi({ base: apiUrl() }),
           variant: id === KUBB_MODE.id ? null : id,
         }),
+      staying: async (id) =>
+        (await pitch.room.whoStays(id === KUBB_MODE.id ? null : id)).map((m) =>
+          pitch.nameOf(m),
+        ),
       href: (code, id) => pitchHref(code, id, { moved: true }),
     });
   },
 };
 
-// A game mode's page opens only for an account that has the mode: its module, once it may
-// (src/modes/door.js). Until then the card says why not, over the bare pitch.
+// Shared pitches require an account. A public solo game also works offline.
+// Keep a saved game resumable even when new starts have been turned off.
 async function modeDoor(cards) {
   await switches();
-  await loadProfileOnce();
+  await Promise.all([loadProfileOnce(), access.refresh()]);
+  const solo = params.get("solo") === "1" || lessonPage;
   const door = {
-    account: () => ({ modes: profileModes() }),
+    offline: () =>
+      config.stage4 &&
+      solo &&
+      (access.visible(null).includes(variant) ||
+        !!keptModeGame(variant) ||
+        !!raceResult(variant)),
+    returning: () => config.stage4 && !solo && params.get("make") !== "1",
+    disabled: () => config.stage4 && access.disabled(variant),
     signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
     engine: !!config.modeEngine?.modes?.includes(variant),
     signIn:
@@ -1460,6 +1611,50 @@ async function modeDoor(cards) {
               });
             })
         : null,
+    profile: () => !!profileName(),
+    // a friend's link: who asks, and to which game. Waited for a moment only
+    invite: solo
+      ? null
+      : async () => {
+          const code = pitchCode();
+          if (!code || params.get("make") === "1" || !apiUrl()) return null;
+          const known = Promise.all([
+            findingApi({ base: apiUrl() }).pitchRecord(code, "any"),
+            loadMode(variant),
+          ]).then(([rec, mod]) => ({
+            name: rec?.maker?.name ?? null,
+            mode: access.present(mod)?.name ?? null,
+          }));
+          return Promise.race([
+            known,
+            new Promise((done) => setTimeout(() => done(null), 2500)),
+          ]);
+        },
+    makeProfile:
+      socialOn("accounts") && apiUrl()
+        ? async () => {
+            const engine = await makeEngine();
+            const names = namesOf(engine);
+            return new Promise((resolve) => {
+              openCardEditor(ui, {
+                api: accountApi({ base: apiUrl() }),
+                names,
+                engine,
+                account: null,
+                name: loadName(prefs, names),
+                first: true,
+                onSaved: (acc) => {
+                  setProfile(acc);
+                  // the device keeps generated names alone (a typed one is the card's)
+                  if (acc?.card?.name && names.passes("player", acc.card.name))
+                    saveName(prefs, names, acc.card.name);
+                  resolve(true);
+                },
+                onClose: () => setTimeout(() => resolve(false), 0),
+              });
+            });
+          }
+        : null,
     cards,
     home,
     reload,
@@ -1467,7 +1662,7 @@ async function modeDoor(cards) {
   loading.hidden = true;
   const mod = await openDoor(variant, door);
   loading.hidden = false;
-  return mod;
+  return access.present(mod);
 }
 
 // Your games shown again (bootHome sets it; elsewhere nothing to show)
@@ -1486,6 +1681,7 @@ onSignedIn((account) => {
     forAccount: account.id,
     url: apiUrl(),
     claim: (b) => badgesApi({ base: apiUrl() }).claim(b),
+    onId: (g, apiId) => sentModeGame(g.variant, g.game, apiId),
   })
     // Your games, open while they went, loads the log again with them in it
     .then((kept) => {
@@ -1547,7 +1743,7 @@ async function boot() {
     ]);
   const sound = new Sound(config.sounds || "/sounds/");
   const game = new Game({
-    hand4: !!opened,
+    hand4: !!opened || !!config.stage4,
     standardOnly: mod?.pace === "race",
     engine,
     canvas,
@@ -1561,7 +1757,7 @@ async function boot() {
   guardLeave(() => inPlay(game));
   attachInput(game);
   const howto = (onDone) => {
-    if (!opened) return showHowto(ui, game, onDone);
+    if (!game.hand4) return showHowto(ui, game, onDone);
     if (lessonPage) reload();
     else window.open(lessonHref(variant), "_blank", "noopener");
     onDone?.();
@@ -1589,17 +1785,17 @@ async function boot() {
     }),
   );
   // Feedback goes to the api: none in this build, no SEND FEEDBACK.
-  const report =
-    apiUrl() && !mod
-      ? () =>
-          openReport(ui, {
-            game,
-            mode,
-            config,
-            pitch,
-            url: apiUrl(),
-          })
-      : null;
+  const report = apiUrl()
+    ? ({ translation = false } = {}) =>
+        openReport(ui, {
+          translation,
+          game,
+          mode,
+          config,
+          pitch,
+          url: apiUrl(),
+        })
+    : null;
   // a shared pitch's finished match is read from its own engine (docs/ENGINES.md)
   const sheet = () =>
     pitch?.openSheet ? pitch.openSheet() : openSheet(ui, { game });
@@ -1640,12 +1836,11 @@ async function boot() {
     release: !config.release?.text
       ? null
       : {
-          text: opened
-            ? releaseText({
-                ...config.release,
-                engine: config.modeEngine?.version,
-              })
-            : config.release.text,
+          get text() {
+            return opened || config.stage4
+              ? releaseText({ ...config.release, engine: game.engine.version })
+              : config.release.text;
+          },
         },
   });
 
@@ -1713,18 +1908,36 @@ async function boot() {
     !observing &&
     !params.has("resume") &&
     (mode === "solo" || (mode === "pitch" && params.get("make") === "1"));
+  // A plain Backyard link may offer a kept game without a resume query.
+  // Never delay its recovery, a live join or a spectator behind a lesson.
+  const kept =
+    game.hand4 &&
+    newGame &&
+    mode === "solo" &&
+    (mod
+      ? (keptModeGame(mod.id) ?? raceResult(mod.id))
+      : prefs.get(SAVE_KEY, null));
   if (
-    opened &&
+    game.hand4 &&
     !params.has("nohowto") &&
-    (lessonPage || (newGame && !prefs.get("handTaught", false)))
+    (lessonPage ||
+      ((newGame || mode === "practice") &&
+        !kept &&
+        !prefs.get("handTaught", false)))
   ) {
     await teachHand(game, ui);
   }
   if (mode === "practice") {
     startPractice(game, cards, lessonPage ? "day" : asked);
   } else if (mod && mode === "solo") {
+    // (a mode's record names the engine that plays it)
+    const recordMode = (opts) =>
+      record({ config: { ...config, engines: modeEngines }, ...opts });
+    const line = (kept) =>
+      sentLine(findingApi({ base: apiUrl() }), mod.id, kept);
     await startModeSolo({
       game,
+      engines,
       cards,
       mod,
       you: () => ({
@@ -1732,30 +1945,71 @@ async function boot() {
         throwEntry: throwEntry(game.throwLevel, takesThrow()),
       }),
       resume: params.get("resume") === "1",
+      account: config.stage4 ? profileId : undefined,
+      accountAsked: config.stage4 ? profileAsked : undefined,
+      // no answer is not a guest: the game waits until one comes
+      known: config.stage4
+        ? () => profileSignedIn() !== null || !socialOn("accounts") || !apiUrl()
+        : undefined,
+      allowNew: async () => {
+        if (!config.stage4) return true;
+        await access.refresh();
+        return !access.disabled(mod.id);
+      },
       // a mode with more than one game: the one the link names, else a card asks
       pick: params.get("game"),
-      // a finished game goes to the account that has the mode (src/net/solo-recording.js)
-      send: ({ id, release }) =>
-        apiUrl() && profileSignedIn() && profileModes()?.includes(mod.id)
+      // a finished game goes to the signed-in account (src/net/solo-recording.js); the api
+      // decides on one begun after its mode was paused
+      send: ({ id, owner, release }) =>
+        apiUrl() &&
+        (config.stage4
+          ? profileSignedIn() !== false
+          : profileSignedIn() && profileModes().includes(mod.id))
           ? finishSolo({
               id,
-              record: (opts) =>
-                record({
-                  config: {
-                    ...config,
-                    engines: { [modeMinor]: config.modeEngine },
-                  },
-                  ...opts,
-                }),
+              owner,
+              record: recordMode,
               badges: null,
               mine: true,
               usable: wholeRecord,
               profileAsked,
-              guest: () => null,
+              guest: (message) => ({
+                kind: "device",
+                at: Date.now(),
+                variant: mod.id,
+                game: id,
+                message,
+              }),
               release,
             }).kept
           : null,
-      paid: (kept) => sentLine(findingApi({ base: apiUrl() }), mod.id, kept),
+      // a guest is asked to sign in, as after a match of Kubb, and the game goes with them
+      guest: ({ id }) => {
+        const env = profileSignedIn() === false ? badgesEnv(game.engine) : null;
+        if (!env) return null;
+        const message = keepGuestMode({
+          record: recordMode,
+          usable: wholeRecord,
+          ref: { variant: mod.id, game: id },
+        });
+        return guestLine({
+          signIn: env.signIn,
+          send: message
+            ? async () => {
+                const kept = await sendGuestMode({
+                  url: apiUrl(),
+                  id,
+                  message,
+                  owner: profileId(),
+                });
+                sentModeGame(mod.id, id, kept.id);
+                return kept;
+              }
+            : null,
+          line,
+        });
+      },
+      paid: line,
       home,
       games: () => goTo(modeGamesUrl()),
     });
@@ -1783,7 +2037,13 @@ async function boot() {
     offlinePitch();
   } else {
     pitch = (mod ? startModePitch : startPitch)({
-      ...(mod ? { mod, games: () => goTo(modeGamesUrl()) } : { openMode }),
+      ...(mod
+        ? {
+            mod,
+            games: () => goTo(modeGamesUrl()),
+            paused: () => access.refresh().then(() => access.disabled(mod.id)),
+          }
+        : { openMode }),
       game,
       togoOff,
       makeOff,
@@ -1832,7 +2092,7 @@ async function boot() {
   // shared pitch mid-match must not put the guide over its turn
   const welcomed = mode === "pitch" && firstVisit(prefs);
   if (
-    !opened &&
+    !game.hand4 &&
     shouldShowHowto() &&
     firstVisit(prefs) &&
     !params.has("nohowto") &&
@@ -1876,9 +2136,12 @@ function handTrial(game) {
     { "data-test": "hand-speed" },
   );
   const say = () => {
-    size.textContent = `TARGETS ${game.handTargets}X`;
+    size.textContent = sentence`TARGETS ${game.handTargets}X`;
     speed.textContent = THROW_WORD[game.throwLevel].toUpperCase();
-    speed.setAttribute("aria-label", `Throw: ${THROW_WORD[game.throwLevel]}`);
+    speed.setAttribute(
+      "aria-label",
+      sentence`Throw: ${THROW_WORD[game.throwLevel]}`,
+    );
   };
   game.throwWatch.add(say);
   say();
@@ -1911,11 +2174,11 @@ function startPractice(game, cards, asked) {
       );
     mark();
   };
-  const batons = button("BATONS", () => pick(false), "small", {
+  const batons = button(phrase("BATONS"), () => pick(false), "small", {
     "aria-pressed": "true",
     "data-test": "batons",
   });
-  const kubbs = button("KUBBS", () => pick(true), "small", {
+  const kubbs = button(phrase("KUBBS"), () => pick(true), "small", {
     "aria-pressed": "false",
     "data-test": "drill",
   });
@@ -1927,9 +2190,14 @@ function startPractice(game, cards, asked) {
   const tray = h(
     "div.tray",
     { "data-test": "tray" },
-    h("div.tray-pair", { role: "group", "aria-label": "Throw" }, batons, kubbs),
+    h(
+      "div.tray-pair",
+      { role: "group", "aria-label": phrase("Throw", "noun") },
+      batons,
+      kubbs,
+    ),
     button(
-      "RESET",
+      phrase("RESET"),
       () => {
         game.practiceDo(() => game.engine.reset(), { type: "reset" }, mark);
         mark();
@@ -2046,7 +2314,29 @@ function startSolo(
       game,
       takesThrow: takesThrow(),
     });
+  let releaseSlot;
+  const occupied = () => {
+    releaseSlot?.();
+    releaseSlot = null;
+    cards.notice({
+      title: phrase("A newer game was saved in another tab."),
+      text: phrase("Resume the newer game to keep playing."),
+      actions: [
+        [phrase("TRY AGAIN"), reload, "go"],
+        [phrase("HOME"), home, "quiet"],
+      ],
+      test: "solo-elsewhere",
+    });
+  };
   const play = async (o) => {
+    if (config.stage4) {
+      if (releaseSlot) return;
+      // a newer version's match in the slot stops no other match (NEWER_SAVE_WORDS)
+      releaseSlot = await takeSlot("kubb", null, () =>
+        newerKept(engines.carried()) ? null : prefs.get(SAVE_KEY),
+      );
+      if (!releaseSlot) return occupied();
+    }
     share?.destroy();
     share = null;
     // a new match plays on the newest engine, after a kept one on an older (resume)
@@ -2085,7 +2375,9 @@ function startSolo(
       start: startStamp(now),
     });
     countStart(o);
-    if (await own(playingId())) keep(true);
+    if (await own(playingId()))
+      keep(!config.stage4 || newerKept(engines.carried()));
+    else if (config.stage4) occupied();
   };
   game.onNeed = (need) => {
     cards.tick(game);
@@ -2093,6 +2385,8 @@ function startSolo(
       // sent once (the trail is marked), kept apart until the api has kept it; the
       // finished match leaves the slot, if it is still its own (solo-save.js)
       const id = playingId();
+      releaseSlot?.();
+      releaseSlot = null;
       // the winner card of a match this device played, once a match
       if (finished !== id) {
         finished = id;
@@ -2291,7 +2585,7 @@ function startSolo(
       message: { ...message(), forAccount: profileId() },
       credentials: "same-origin",
     });
-    return ok ? "Kept. This game is yours." : null;
+    return ok ? phrase("Kept. This game is yours.") : null;
   };
   // The badge moment of a match on this device: the person's card, with what they
   // have from the api (a guest's faded, "Sign in to keep these": signing in sends the
@@ -2332,7 +2626,7 @@ function startSolo(
           message: { ...message(), forAccount: profileId() },
           credentials: "same-origin",
         });
-        return ok ? "Kept. These are yours." : null;
+        return ok ? phrase("Kept. These are yours.") : null;
       },
     });
   };
@@ -2355,18 +2649,32 @@ function startSolo(
     options();
   };
   const resume = async (offered) => {
-    if (!(await own(offered.id))) return begin();
+    if (config.stage4) {
+      releaseSlot = await takeSlot("kubb", offered, offeredSave);
+      if (!releaseSlot) return occupied();
+    }
+    if (!(await own(offered.id))) return config.stage4 ? occupied() : begin();
     // The card may have stayed open while another tab played and closed.
     const save = readSave(engines.carried());
     if (save?.id !== offered.id) {
       letGo(offered.id);
-      return begin();
+      return config.stage4 ? occupied() : begin();
     }
+    // a match kept on an older engine the page carries goes on on that engine
+    // (docs/ENGINES.md): it is loaded first. One that does not come says nothing about
+    // the match, which stays kept: a reload offers it again.
+    let older = null;
+    if (save.engine !== engines.newest)
+      try {
+        older = await engines.loadEngine(save.engine);
+      } catch (err) {
+        letGo(save.id);
+        releaseSlot?.();
+        releaseSlot = null;
+        return fail(err, false);
+      }
     try {
-      // a match kept on an older engine the page carries goes on on that engine
-      // (docs/ENGINES.md): it is loaded first
-      if (save.engine !== engines.newest)
-        game.useEngine(await engines.loadEngine(save.engine));
+      if (older) game.useEngine(older);
       // the slot holds this save already; a match that is over records itself as it
       // is entered and leaves the slot (onNeed), so nothing is written here
       game.resumeMatch(save);
@@ -2375,6 +2683,8 @@ function startSolo(
     } catch (err) {
       console.warn("The kept match could not be resumed:", err);
       letGo(save.id);
+      releaseSlot?.();
+      releaseSlot = null;
       clearSave(save.id);
       begin();
     }
@@ -2416,7 +2726,7 @@ function startSolo(
   }
   if (!save) return begin();
   matchHeld(save.id).then(async (held) => {
-    if (held) return begin();
+    if (held) return config.stage4 ? occupied() : begin();
     // a Kid match KID MODE kept before Kid was taken out (src/game/kid-mode.js): let go
     // without a word, never offered, never recorded
     if (kidStart(save.start)) {
@@ -2434,10 +2744,15 @@ function startSolo(
       home,
       resume: () => resume(save),
       fresh: async () => {
+        const drop = config.stage4
+          ? await takeSlot("kubb", save, offeredSave)
+          : null;
+        if (config.stage4 && !drop) return occupied();
         if (await own(save.id)) {
           clearSave(save.id);
           letGo(save.id);
         }
+        await drop?.();
         begin();
       },
     });
@@ -2510,9 +2825,9 @@ function startWatch(game, cards, { sheet, record, menu, asked }) {
     record();
     cards.winner(need, {
       rematch: play,
-      again: "NEXT MATCH",
+      again: phrase("NEXT MATCH"),
       sheet,
-      note: `The next match starts in ${Math.round(watchTune.nextMs / 1000)} seconds.`,
+      note: sentence`The next match starts in ${Math.round(watchTune.nextMs / 1000)} seconds.`,
       stop: () => {
         clearTimeout(timer);
         timer = null;
@@ -2547,4 +2862,29 @@ function apiUrl() {
   return config.apiUrl;
 }
 
-boot().catch(fail);
+// A public embed follows only the browser. It never starts an account or reads
+// the host's guest preferences to choose its language.
+const preferred = () =>
+  navigator.languages?.length ? navigator.languages : [navigator.language];
+if (config.mode === "embed") language.deviceChanged(preferred());
+else {
+  language.start({
+    cache: reads(),
+    store: prefs,
+    languages: preferred(),
+    save: (body) => accountApi({ base: apiUrl() }).setLanguage(body),
+  });
+}
+const documentLanguage = () => {
+  document.documentElement.lang = language.code;
+  const caption = loading.querySelector(".loading-text");
+  if (caption) caption.textContent = phrase("Setting out the pitch...");
+};
+documentLanguage();
+language.subscribe(documentLanguage);
+window.addEventListener("languagechange", () =>
+  language.deviceChanged(preferred()),
+);
+window.addEventListener("online", () => language.online());
+// (a player reading English waits for nothing here)
+language.ready().then(boot).catch(fail);

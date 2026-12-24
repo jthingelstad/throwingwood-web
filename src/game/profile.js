@@ -15,7 +15,8 @@
 //   profileKing()                 the profile's king (its avatar), or null
 //   profileSignedIn()             true signed in, false signed out, null not known yet
 //                                 (the api not asked, or it did not answer)
-//   profileModes()                the game modes the account may play (docs/MODES.md)
+//   profileModes()                the account's own game modes, which only the build before
+//                                 4.0 goes by (docs/MODES.md)
 //   setProfile(account)           an account answer (account.card.name), or null
 //   onProfile(f)                  f(name|null) on each change; returns the way to stop
 //   onSignedIn(f)                 f(account) each time the page learns someone is
@@ -31,7 +32,7 @@ let signedIn = null;
 let id = null;
 let modes = [];
 
-// The game modes the signed-in account may play (docs/MODES.md): [] for nearly everybody.
+// The game modes the signed-in account was given (docs/MODES.md): a 4.x page asks nobody's.
 export function profileModes() {
   return modes;
 }

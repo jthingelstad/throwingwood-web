@@ -20,6 +20,7 @@ import {
   kubbsToFall,
   seeKubbs,
 } from "../../src/ui/chips.js";
+import { chipsToday } from "../../src/ui/look/locker.jsx";
 
 fakeDom();
 
@@ -53,6 +54,55 @@ test("five kubbs: each paid match knocks one down", () => {
   assert.equal(
     byTest(el, "chips-kubbs").getAttribute("aria-label"),
     "0 of 5 kubbs standing",
+  );
+});
+
+test("chips earned in a game mode alone are not called none yet", () => {
+  const at = (balance) =>
+    chipsSection({ balance, today: { paid: 0, of: 5 }, streak: 0, recent: [] })
+      .textContent;
+  assert.match(at(0), new RegExp(CHIPS_TEXT.empty));
+  assert.doesNotMatch(at(40), new RegExp(CHIPS_TEXT.empty));
+});
+
+test("every game mode's day and payments stand with Kubb's", () => {
+  const answer = {
+    balance: 90,
+    streak: 0,
+    today: { paid: 1, of: 5 },
+    recent: [{ kind: "match", amount: 20, opponent: "club", won: true }],
+    modes: [
+      { variant: "baseball", today: { paid: 2, of: 2 }, streak: 1 },
+      { variant: "speed", today: { paid: 0, of: 20 }, streak: 0 },
+      { variant: "chess", today: { paid: 0, of: 3 }, streak: 0 },
+    ],
+    payments: [
+      {
+        kind: "match",
+        variant: "baseball",
+        amount: 40,
+        parts: { played: 20, won: 20 },
+        opponent: "club",
+        won: true,
+      },
+      { kind: "match", amount: 20, opponent: "club", won: true },
+    ],
+  };
+  const el = chipsSection(answer);
+  assert.deepEqual(
+    allByTest(el, "chips-mode").map((x) => x.textContent),
+    ["Baseball KubbMore at midnight", "Speed Kubb20 chip games today"],
+  );
+  const paid = allByTest(el, "chips-payment").map((x) => x.textContent);
+  assert.equal(paid.length, 2);
+  assert.match(paid[0], /Baseball Kubb · 20 played \+ 20 win/);
+  assert.doesNotMatch(paid[1], /Baseball/);
+  // the card's line counts them all, and Kubb's alone from an answer without modes
+  assert.equal(chipsToday(answer), "24 more chip games today");
+  assert.equal(chipsToday({ today: answer.today }), "4 more chip games today");
+  assert.equal(
+    allByTest(chipsSection({ ...answer, modes: [] }), "chips-mode").length,
+    0,
   );
 });
 
@@ -173,7 +223,7 @@ test("the zone goes with account/chips, and a signed-out answer is null", async 
   };
   const answer = await chipsApi({ base: "/api", fetch }).mine();
   assert.equal(answer.balance, 5);
-  assert.equal(seen[0].url, "/api/account/chips");
+  assert.equal(seen[0].url, "/api/account/chips?variant=any");
   assert.equal(seen[0].init.credentials, "same-origin");
   assert.equal(typeof seen[0].init.headers[ZONE_HEADER], "string");
   const out = await chipsApi({

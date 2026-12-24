@@ -10,6 +10,7 @@ import { keptReplay } from "../../backend/api/push.mjs";
 import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
 import { step } from "../../backend/pitch-server/core.mjs";
 import { BY } from "../../backend/pitch-server/senders.mjs";
+import { modeScene } from "../../backend/pitch-server/variants.mjs";
 import { joinSections, sectionsOf } from "../../backend/reels/cuts.mjs";
 import { checkSection } from "../../backend/reels/sections.mjs";
 import { verifyMatch } from "../../backend/reels/verify.mjs";
@@ -60,7 +61,7 @@ async function match(
           now: h.now,
           record: {
             name: null,
-            scene: "forge",
+            scene: modeScene(options.variant),
             open: false,
             fixed: true,
             quick: false,
@@ -82,7 +83,7 @@ async function match(
             king: "snow",
             iat: Math.floor(h.now / 1000),
             exp: Math.floor(h.now / 1000) + CARD.ttl,
-            m: ["power"],
+            m: ["power", "baseball"],
           },
           KEY,
           (key, text) => createHmac("sha256", key).update(text).digest(),
@@ -128,7 +129,7 @@ async function match(
     const positions = [];
     let seq = 0;
     // `a`, applied already, sent by `who`
-    const put = (who, a) => {
+    const put = (who, a, more = {}) => {
       seq += 1;
       const over = e.need().kind === "over";
       h.take(who);
@@ -141,6 +142,7 @@ async function match(
         h: e.call("hash").hash,
         snap: e.snapshot(),
         ...(over ? { over } : {}),
+        ...more,
       });
       const said = h.take(who).find((f) => f.id === `a-${seq}`);
       assert.equal(said?.t, "ok", JSON.stringify(said));
@@ -153,10 +155,10 @@ async function match(
       const a = release(e);
       put(who, a);
     };
-    const apply = (who, a) => {
+    const apply = (who, a, more) => {
       e.call("finish");
       assert.notEqual(e.call("apply", a).ok, false);
-      put(who, a);
+      put(who, a, more);
     };
     h.now += MIN;
     await script({ h, e, put, turn, apply, owner });
@@ -380,4 +382,30 @@ test("a mode's match is held to it too", async () => {
   };
   assert.equal(await verdicts(await match(plays(GUEST), { options })), "ok");
   assert.equal(await verdicts(await match(plays(HOST), { options })), "sender");
+});
+
+test("a mode's opening throw ended after a week, its other baton never shown", async () => {
+  const m = await match(
+    (x) => {
+      let shown;
+      for (const [side, who] of [
+        ["B", GUEST],
+        ["A", HOST],
+      ]) {
+        x.e.call("setControl", { sides: [side], togo: [side], cpu: false });
+        assert.equal(release(x.e), null);
+        const r = x.e.call("togoSeal", { salt: side.toLowerCase().repeat(32) });
+        assert.notEqual(r.ok, false, r.why);
+        x.put(who, r.action);
+        if (side === "B") x.h.close(GUEST);
+        shown = r.reveal;
+      }
+      x.apply(HOST, shown);
+      x.h.now += x.h.state.opts.limits.claimAfterMs;
+      x.apply(HOST, { type: "resign", side: "B", now: true }, { claim: true });
+    },
+    { options: { variant: "baseball", togo: "on", togoBlind: true } },
+  );
+  assert.equal(JSON.parse(m.r.snap).save.game.winner, "A");
+  assert.equal(await verdicts(m), "ok");
 });

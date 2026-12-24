@@ -10,6 +10,7 @@
 // the engine's `dial`): "rest" before a backswing, "winding" while drawing back
 // short of the power band, "band" once the band is reached and through the
 // flick.
+import { phrase } from "./translate.js";
 export function stageOf(dial = {}) {
   const phase = dial.phase ?? "idle";
   if (phase === "swinging") return "band";
@@ -34,7 +35,7 @@ export function withKing(
   if (!king) return coach;
   return {
     stage: coach?.stage ?? stageOf(dial),
-    lead: KING_LINE,
+    lead: phrase(KING_LINE),
     line: alone ? "" : (coach?.line ?? ""),
     king: true,
   };

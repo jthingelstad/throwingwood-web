@@ -151,6 +151,7 @@ function api({
   gamesFail = 0,
 } = {}) {
   const asked = [];
+  const account = { ...ACCOUNT };
   const json = (route, status, body) =>
     route.fulfill({
       status,
@@ -167,8 +168,17 @@ function api({
         asked.push(`${method} ${path}`);
         if (path === "account")
           return signedIn
-            ? json(route, 200, { account: ACCOUNT })
+            ? json(route, 200, { account })
             : json(route, 401, { error: "signed-out" });
+        if (method === "PUT" && path === "account/language") {
+          if (!signedIn) return json(route, 401, { error: "signed-out" });
+          const body = route.request().postDataJSON();
+          if (body.account !== account.id)
+            return json(route, 409, { error: "account-changed" });
+          assert.equal(body.language, undefined);
+          account.deviceLanguage = body.deviceLanguage;
+          return json(route, 200, { account });
+        }
         if (path === "pitches/list")
           return json(route, 200, { pitches: [], next: null, total: 0 });
         if (path === "account/news")

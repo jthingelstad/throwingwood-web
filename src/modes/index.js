@@ -1,3 +1,5 @@
+import { wordTable } from "../game/translate.js";
+
 // The game modes this page can play beside Kubb. Kubb is not in the list: it is the game
 // with no mode. One line a mode; removing one is deleting its folder and its line. Shared
 // code asks this list and the mode's module, and never names a mode (docs/MODES.md).
@@ -8,6 +10,17 @@ const MODES = {
   power: () => import("./power/index.js"),
   speed: () => import("./speed/index.js"),
 };
+
+// Their names, for a list that shows a mode without fetching its code (each the name its
+// module gives: tests/modes/home.test.mjs).
+const NAMES = wordTable({
+  baseball: "Baseball Kubb",
+  power: "Power Kubb",
+  speed: "Speed Kubb",
+});
+
+// Mode `id`'s name, or null for one this page does not carry.
+export const modeName = (id) => (hasMode(id) ? NAMES[id] : null);
 
 // Modes this page carries that the site does not open yet, whatever its engine plays: the
 // deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so

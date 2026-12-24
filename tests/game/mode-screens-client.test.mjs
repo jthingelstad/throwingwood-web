@@ -187,11 +187,13 @@ browserTest(
       await page.waitForSelector("[data-test=speed-end] h2", {
         timeout: 60000,
       });
-      await page.waitForFunction(
-        () => document.querySelector(".sp-full") != null,
-        null,
-        { timeout: 5000 },
-      );
+      // (the shade is the screen's, not the card's: no edge of it over the pitch)
+      const shade = await page.$eval("[data-test=speed-end]", (el) => {
+        const r = el.getBoundingClientRect();
+        return [getComputedStyle(el).backgroundImage, r.width, r.height];
+      });
+      assert.match(shade[0], /gradient/);
+      assert.deepEqual(shade.slice(1), [390, 844]);
       assert.equal(
         (await page.locator("[data-test=speed-rematch]").innerText()).trim(),
         "PLAY AGAIN",
@@ -254,6 +256,57 @@ browserTest(
       .locator(".lk-mode-place")
       .getAttribute("src", { timeout: 10000 });
     assert.doesNotMatch(src, /bots/);
+    await ctx.close();
+  },
+);
+
+browserTest(
+  "Baseball Kubb's card between halves goes when THROW is clicked, and THROW then throws",
+  { timeout: 120000 },
+  async () => {
+    const { ctx, page } = await player(1440, 900);
+    await open(page, "variant=baseball");
+    await page.locator("[data-test=setup-go]").click({ timeout: 60000 });
+    await aiming(page);
+    const { default: fixtures } =
+      await import("../../src/modes/baseball/fixtures.js");
+    const { view } = fixtures.steps.find(
+      (s) => s.label === "Middle, survivors",
+    );
+    await page.evaluate((v) => {
+      const host = window.__kubb.game.modeHost;
+      host.play(
+        v.events.filter((e) => e.kind === "half"),
+        v,
+      );
+    }, view);
+    const card = page.locator("[data-test=half-over]");
+    await card.waitFor();
+    const hint = page.locator("[data-test=look-hint][data-hand=throw]");
+    // (the card goes by itself in the end: the press must be what ends it)
+    await page.evaluate(() => {
+      const at = (window.__ended = {});
+      addEventListener("pointerdown", (e) => (at.press = e.timeStamp), true);
+      const gone = new MutationObserver(() => {
+        if (!document.querySelector("[data-test=half-over]"))
+          at.gone ??= performance.now();
+      });
+      gone.observe(document.body, { childList: true, subtree: true });
+    });
+    await hint.click();
+    await card.waitFor({ state: "detached" });
+    const { press, gone } = await page.evaluate(() => window.__ended);
+    assert.ok(gone - press < 1000, `gone ${gone - press} ms after the press`);
+    await page.waitForFunction(() => !window.__kubb.game.modeHost.holding);
+    assert.equal(
+      await page.evaluate(() => !!window.__kubb.game.timedSwing),
+      false,
+      "the press that ends the card starts no throw",
+    );
+    await hint.click();
+    await page.waitForFunction(
+      () => window.__kubb.game.timedSwing?.phase === "descent",
+    );
     await ctx.close();
   },
 );

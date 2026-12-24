@@ -1,3 +1,5 @@
+import { phrase, sentence, wordTable } from "../game/translate.js";
+import { localize } from "../game/messages.js";
 // A mode's pitch between games (docs/MODES.md "With a friend"): one card with who is on it
 // and the link to send. One a side, so there is no team to pick and no START: the first two
 // to come play each other, and the game begins when both are here. A mode's options
@@ -9,23 +11,25 @@ import { h, button, clear } from "../ui/dom.js";
 import { lobbyOf } from "../net/lobby.js";
 import { optionRows, optionWords } from "./options.js";
 
-export const LOBBY_WORDS = {
+export const LOBBY_WORDS = wordTable({
   waiting: "Send the link to a friend",
   waitingLine:
-    "The game starts when they open it. Leave any time: it waits in Games.",
+    "The game starts when they open it and sign in. Leave any time: it waits in Games.",
   ready: "Here we go",
   readyLine: "The game is about to start.",
   watching: "You are watching",
   watchingLine: "The game shows here when it starts.",
   open: "An open place",
-  you: (name) => `${name} (you)`,
-  share: "SHARE THE LINK",
+  you: (name) => sentence`${name} (you)`,
+  get share() {
+    return localize("sharePitch.modeShare");
+  },
   start: "START THE GAME",
   other: "PLAY SOMETHING ELSE",
   games: "GAMES",
   home: "HOME",
   reconnecting: "Connecting again…",
-};
+});
 const T = LOBBY_WORDS;
 
 export class ModeLobby {
@@ -63,7 +67,8 @@ export class ModeLobby {
     this.el = h(
       "div.card.notice-card.mode-lobby",
       { "data-test": "mode-lobby" },
-      h("p.kicker", mod.name),
+      h("p.kicker", mod.name, mod.beta ? " · " + phrase("Beta") : ""),
+      mod.beta ? h("p", phrase("Moves and balance may change.")) : null,
       this.title,
       this.line,
       this.places,
@@ -105,6 +110,19 @@ export class ModeLobby {
     this.engineText = text;
   }
   setReplay() {}
+  // No game starts here (its mode is paused): `text` stands for all the lobby says, and
+  // GAMES and HOME are the ways on.
+  shut(text) {
+    this.shutText = text;
+    this.say("");
+    this.showShut();
+  }
+  showShut() {
+    if (!this.shutText) return;
+    this.title.textContent = this.shutText;
+    this.line.textContent = "";
+    this.startBtn.hidden = true;
+  }
 
   // Drawn again only when they change, so a button keeps its focus.
   showOptions(picked, mine) {
@@ -153,9 +171,14 @@ export class ModeLobby {
         h(
           "li",
           { class: id ? null : "open" },
-          id && faceOf ? faceImg(faceOf(id) ?? {}, 36) : null,
+          !id
+            ? h("i.mode-place-open", { "aria-hidden": "true" })
+            : faceOf
+              ? faceImg(faceOf(id) ?? {}, 36)
+              : null,
           h("span", !id ? T.open : id === you ? T.you(nameOf(id)) : nameOf(id)),
         ),
       );
+    this.showShut();
   }
 }

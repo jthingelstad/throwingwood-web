@@ -2,9 +2,12 @@
 // of a mode's pitch (src/net/pitch-client.js; PROTOCOL.md section 4e).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import "../net/room-engine.mjs";
 import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.js";
 import { PitchClient } from "../../src/net/pitch-client.js";
+import { startRefused } from "../../src/net/pitch-lines.js";
+import { language } from "../../src/game/language.js";
 
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };
@@ -16,6 +19,15 @@ test("a code opens in its own mode, and Kubb's with none", () => {
   assert.equal(
     pitchHref("k7m2qx4p", null, { here: { search: "" } }),
     "/p/k7m2qx4p",
+  );
+  const watcher = { search: "?observe=1&variant=power&moved=2" };
+  assert.equal(
+    pitchHref("k7m2qx4p", "speed", { here: watcher, moved: true }),
+    "/p/k7m2qx4p?observe=1&variant=speed&moved=1",
+  );
+  assert.equal(
+    pitchHref("k7m2qx4p", "speed", { here: watcher }),
+    "/p/k7m2qx4p?observe=1&variant=speed",
   );
   // everyone moved to a Kubb pitch: it is made already
   assert.equal(
@@ -232,4 +244,94 @@ test("a page left open since the last action asks a day later when it may end th
   p.watchLong();
   t.mock.timers.tick(2 * DAY);
   assert.equal(asked, 1);
+});
+
+test("an old race in a current mode reports a rules change after reconnect", () => {
+  const { p } = changedPitch({ was: 2, now: 2 });
+  p.meta.setup.game = "many";
+  p.meta.setup.variantOptions = { rules: 2 };
+  p.game.engine.call = () => ({
+    modes: [{ id: "one", rev: 2, games: [{ id: "many", rules: 3 }] }],
+  });
+  assert.equal(p.changedRules(), true);
+  p.meta.setup.variantOptions.rules = 3;
+  assert.equal(p.changedRules(), false);
+});
+
+test("the pitch server's refusals are said in the player's language", () => {
+  const server = { code: "variant", message: "The server's English." };
+  const said = [];
+  const p = Object.create(ModePitch.prototype);
+  p.stop = (card) => said.push(card.title);
+  const seen = {};
+  try {
+    for (const code of ["en", "sv", "de", "es"]) {
+      language.deviceChanged([code]);
+      said.length = 0;
+      p.joinFailed({ ...server, why: "account", variant: "one" });
+      seen[code] = [
+        said[0],
+        startRefused(server),
+        startRefused({ ...server, code: "options" }),
+      ];
+      // a refusal this page has no words for keeps the server's
+      assert.equal(startRefused({ ...server, code: "new" }), server.message);
+    }
+  } finally {
+    language.deviceChanged(["en"]);
+  }
+  // a 4.x player has every mode, so a refusal for the account is a pause
+  assert.equal(seen.en[0], "This mode is currently unavailable.");
+  // the option's, in English, is the server's own
+  const core = readFileSync("backend/pitch-server/core.mjs", "utf8");
+  assert.ok(core.includes(`"${seen.en[2]}"`), seen.en[2]);
+  for (const [refused, start] of Object.values(seen))
+    assert.equal(refused, start);
+  assert.equal(new Set(Object.values(seen).flat()).size, 8);
+});
+
+test("a mode paused as its next game would start: the host and the friend are both told", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const make = (host, paused) => {
+    const p = Object.create(ModePitch.prototype);
+    const shut = [];
+    Object.assign(p, {
+      mod: { id: "one" },
+      variant: "one",
+      ready: true,
+      mode: "lobby",
+      paused: async () => paused,
+      room: {
+        you: host ? "ann" : "bo",
+        status: "open",
+        doc: doc(["ann"], ["bo"]),
+        members: [],
+        isHost: () => host,
+      },
+      lobby: {
+        title: {},
+        line: {},
+        startBtn: { hidden: true },
+        shareBtn: {},
+        shut: (text) => shut.push(text),
+      },
+      start: async () => p.startStopped("variant"),
+    });
+    return { p, shut };
+  };
+  const words = ["This mode is currently unavailable."];
+  const host = make(true, true);
+  await host.p.fill();
+  assert.deepEqual(host.shut, words);
+  assert.equal(host.p.lobby.startBtn.hidden, true);
+  // the friend's page starts nothing, so it asks once the start is late
+  for (const paused of [true, false]) {
+    const friend = make(false, paused);
+    await friend.p.fill();
+    await friend.p.fill();
+    assert.deepEqual(friend.shut, []);
+    t.mock.timers.tick(5000);
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(friend.shut, paused ? words : []);
+  }
 });

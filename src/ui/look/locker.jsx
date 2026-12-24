@@ -26,6 +26,12 @@
 //               it): read again before each play
 //   -> { el, close(why), update({ chips, mostUsed }) }
 import {
+  localeFor,
+  phrase,
+  sentence,
+  wordTable,
+} from "../../game/translate.js";
+import {
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -33,8 +39,6 @@ import {
   useState,
 } from "preact/hooks";
 import {
-  CHIP_COUNTER,
-  CHIP_ICON,
   EMOTES_TEXT,
   emotePreview,
   lockerModel,
@@ -44,13 +48,17 @@ import {
 import { EmoteSounds } from "../../game/emote-sound.js";
 import {
   KUBBS_FALL,
+  chipGames,
+  chipGamesLeft,
   chipsSection,
   kubbsSeen,
   kubbsToFall,
+  modeDays,
   seeKubbs,
 } from "../chips.js";
 import { collectionOrder, emoteTune, marketOrder } from "../../net/emotes.js";
 import { BigButton } from "./parts.jsx";
+import { chipArt } from "../chip-art.js";
 import { CountUp } from "./count-up.jsx";
 import { bump, flyTo } from "../motion.js";
 import { EmoteArt, EmoteCard, ShopGrid, useCardFocus } from "./shop.jsx";
@@ -63,39 +71,37 @@ import {
   useModel,
 } from "./page.jsx";
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
-export const LOCKER_TEXT = {
+export const LOCKER_TEXT = wordTable({
   title: "Locker",
   shop: "SHOP",
   shopTitle: "Shop",
   back: "Back to the Locker",
-  chips: (n) => (n === 1 ? "chip" : "chips"),
+  chips: (n) => phrase(n === 1 ? "chip" : "chips"),
   // "chips · 2 more chip games today"
-  today: (left, of, paid) =>
-    left > 0
-      ? `${left} ${paid === 0 ? "" : "more "}chip ${left === 1 ? "game" : "games"} today`
-      : "More at midnight",
+  today: (left, of, paid) => chipGamesLeft(left, paid),
   yours: "Your emotes",
-  yoursNote: (n, of) => `${n} of ${of}`,
-  favCount: (n) => `${n} of ${emoteTune.favMax} favorites`,
+  yoursNote: (n, of) => sentence`${n} of ${of}`,
+  favCount: (n) => sentence`${n} of ${emoteTune.favMax} favorites`,
   newIn: "New in the shop",
   dayChips: "Your chips today",
   loading: EMOTES_TEXT.loading,
   allBought: EMOTES_TEXT.allBought,
   tiers: EMOTES_TEXT.tiers,
   fresh: EMOTES_TEXT.fresh,
-};
+});
 const T = LOCKER_TEXT;
 
 // how many New in the shop shows: the newest not owned, by number (SHOP has the rest)
 export const NEW_IN_SHOP = 3;
 
-// the chips card: the counter, the balance, today's line
+// the chips card: the counter, the balance, today's line (Kubb's games and every mode's)
 export function chipsToday(answer) {
-  const of = Number.isInteger(answer?.today?.of) ? answer.today.of : 5;
-  const paid = Math.min(of, Math.max(0, answer?.today?.paid ?? 0));
-  return T.today(of - paid, of, paid);
+  const kubb = chipGames({ of: 5, ...answer?.today });
+  const days = [kubb, ...modeDays(answer)];
+  const sum = (key) => days.reduce((n, d) => n + d[key], 0);
+  return T.today(sum("left"), sum("of"), sum("paid"));
 }
 
 function ChipsCard({ chips, balance }) {
@@ -103,13 +109,8 @@ function ChipsCard({ chips, balance }) {
   const n = balance ?? chips?.balance ?? 0;
   return (
     <div class="lk-chips-card" data-test="locker-chips">
-      <img
-        class="lk-chips-art"
-        src={CHIP_COUNTER}
-        alt=""
-        width="64"
-        height="64"
-      />
+      {/* 72 beside the wide page's list, 64 on a phone (look.css) */}
+      <img class="lk-chips-art" {...chipArt(72)} />
       <span class="lk-chips-words">
         <CountUp
           tag="b"
@@ -147,9 +148,9 @@ function Collection({ model }) {
               key={id}
               type="button"
               class={`emote-tile lk-emote${on ? " lk-emote-fav" : ""}${isNew ? " lk-emote-new" : ""}`}
-              aria-label={e.name}
+              aria-label={phrase(e.name)}
               aria-pressed={String(on)}
-              title={e.name}
+              title={phrase(e.name)}
               data-emote={id}
               onClick={() => model.star(id)}
             >
@@ -287,7 +288,7 @@ export function Locker({
   useCardFocus(root, cardOpen, opener);
   const waiting = model.failed ? (
     <BigButton kind="go" onClick={model.retry} test="locker-retry">
-      TRY AGAIN
+      {phrase("TRY AGAIN")}
     </BigButton>
   ) : (
     <p class="lk-help">{T.loading}</p>
@@ -455,6 +456,7 @@ export function openLockerTab(
   host,
   {
     api,
+    useHere = null,
     catalog,
     chips = null,
     mostUsed = null,
@@ -469,7 +471,7 @@ export function openLockerTab(
     onClose = null,
   },
 ) {
-  const model = lockerModel({ api, catalog, onChanged });
+  const model = lockerModel({ api, useHere, catalog, onChanged });
   let closed = false;
   let props = { chips, mostUsed };
   const draw = () => (

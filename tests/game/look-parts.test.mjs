@@ -15,8 +15,7 @@ setFrames((step) => step((clock += 10_000)));
 const { LookSteps, LookHint, LookStrip, STEPS } =
   await import("../../src/game/look-parts.jsx");
 const { Hud } = await import("../../src/game/hud.js");
-const { EndChips, CHIP_ART, matchPayment } =
-  await import("../../src/ui/end-chips.jsx");
+const { EndChips, matchPayment } = await import("../../src/ui/end-chips.jsx");
 
 test("the steps: the one now in gold, the ones before it done", () => {
   const v = element(LookSteps, { shown: true, now: "power" });
@@ -81,7 +80,8 @@ test("the end card's chips: hidden until a payment, then what it paid and the ba
   assert.equal(v.el, el);
   assert.equal(el.hidden, false);
   const kids = el.childNodes.filter((n) => n.tagName);
-  assert.equal(kids[0].getAttribute("src"), CHIP_ART);
+  assert.equal(kids[0].getAttribute("src"), "/art/emotes/chips/counter.png");
+  assert.match(kids[0].getAttribute("srcset"), /counter-144\.png 3x/);
   assert.equal(kids[1].textContent, "+40 chips");
   assert.equal(kids[2].textContent, "1,240");
   // nothing paid: no row
@@ -155,12 +155,14 @@ test("upright field practice puts the line in the strip, clear of the practice b
     cache: new Map(),
     stripV: element(LookStrip, {}),
   });
-  const advText = "ADVANTAGE LINE  3.1 M";
+  // (the engine sets two spaces before the number)
+  const said = "ADVANTAGE LINE  3.1 M";
+  const advText = "ADVANTAGE LINE 3.1 M";
   const st = {
     practice: true,
     aiming: true,
     layout: { tall: true },
-    aim: { advY: 3.15, advText },
+    aim: { advY: 3.15, advText: said },
   };
   hud.updateStrip(st);
   assert.ok(hud.stripV.el.textContent.includes(advText));

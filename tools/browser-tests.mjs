@@ -25,6 +25,7 @@ export function isBrowserTest(file) {
 // The full multiplayer matches and the rest play in browser-all.
 // Each with its seconds on a runner (tools/test-times.mjs), which deal the shards.
 const SMOKE_SECONDS = {
+  "tests/game/staged-hand-client.test.mjs": 105,
   "tests/game/home-client.test.mjs": 55,
   "tests/game/badges-client.test.mjs": 42,
   "tests/game/offline-client.test.mjs": 36,

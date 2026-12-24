@@ -68,7 +68,9 @@ import {
   PLAYDATE_BUILD,
   PLAY_NOW,
   HOME_COUNTS,
+  MODE_TILES,
   SCENE_TILES,
+  modesInApp,
   appleTvVision,
   iosBeta,
   iosJoin,
@@ -884,7 +886,7 @@ test("published files are typed and cached right", () => {
   assert.equal(wasm.ContentType, "application/wasm");
   assert.equal(wasm.CacheControl, "public, max-age=31536000, immutable");
   assert.equal(
-    prepareObject("landing/web-hit.webp", Buffer.from("x")).ContentType,
+    prepareObject("landing/web-throw.webp", Buffer.from("x")).ContentType,
     "image/webp",
   );
   assert.equal(
@@ -1007,11 +1009,12 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
   assert.deepEqual(
     footNav().map((n) => n.label),
     [
-      "iPhone, iPad, TV and Vision Pro",
+      "iPhone, iPad, Mac, TV and Vision Pro",
       "Android 3.2 PREVIEW",
       "Playdate",
       "What is kubb",
       "Rules",
+      "Game modes",
       "The throw",
       "Play together",
       "Scenes",
@@ -1020,6 +1023,7 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
       "Kubb sites we love",
       "Pitchside",
       "Newsletter",
+      "About",
       "Questions",
       "Support",
       "Privacy",
@@ -1151,7 +1155,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.match(support, /<h3>How do I delete my account\?<\/h3>/);
   assert.match(support, /Press DELETE ACCOUNT and confirm/);
   // the 2.1 apps make accounts too (throwingwood-apple docs/DISTRIBUTION.md "From 2.1")
-  assert.match(support, /on the web or in the iPhone and iPad app/);
+  assert.match(support, /on the web or in the iPhone, iPad and Mac app/);
   assert.match(privacy, /on the website or in the iPhone, iPad and Mac app/);
   assert.match(
     privacy,
@@ -1168,21 +1172,6 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
     /your email address is kept to sign you in, and no other player ever sees it/,
   );
   assert.match(privacy, /No other player ever sees it\./);
-});
-
-// 4.0 goes to App Review while the web is still 3.2, so the privacy page covers it first. The
-// support page waits: it announces nothing that is not live.
-test("/privacy/ covers version 4.0, and /support/ does not yet", () => {
-  const render = (path) =>
-    PAGES.find((p) => p.path === path).render({ config: {} });
-  const privacy = render("/privacy/");
-  const support = render("/support/");
-  const languages =
-    /English, Swedish, German, Spanish, Danish, French (and|or) Dutch/;
-  assert.match(privacy, languages);
-  assert.match(privacy, /in practice too\. These counts carry no recording/);
-  assert.match(privacy, /You can stay signed in on several devices\./);
-  assert.doesNotMatch(support, /4\.0|Baseball/);
 });
 
 // QA play-through 2026-12-02: /privacy/ did not say that a match against the computer is
@@ -1384,6 +1373,8 @@ test("the newsletter: a plain post to Buttondown's one list, on every page that 
     "/scenes/",
     "/faq/",
     "/press/",
+    "/modes/",
+    "/about/",
   ]);
   // never on a page for help, privacy, the game itself or another app
   for (const path of [
@@ -2062,6 +2053,20 @@ test("/: the Android preview links to the published APK and its install steps", 
   assert.ok(footer().includes('href="/#on-android"'));
 });
 
+test("the Mac is in every list of where the game runs", () => {
+  const html = (path) =>
+    PAGES.find((p) => p.path === path).render({ config: {} });
+  for (const [path, words] of [
+    ["/", /Also on iPhone, iPad, Mac, Android \(preview\)/],
+    ["/ios/", /On iPhone, iPad and Mac<\/h1>/],
+    ["/playdate/", /on iPhone, iPad, Mac, Apple TV and Apple Vision Pro<\/a>/],
+    ["/support/", /iPhone, iPad and Mac<\/a>: the app/],
+    ["/changelog/", /the iPhone, iPad and Mac app and the Playdate game/],
+  ])
+    assert.match(html(path), words, path);
+  assert.match(footer(), /on iPhone, iPad, Mac, Android \(preview\)/);
+});
+
 test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in the store", () => {
   const beta = platforms({}, { tv: false, vision: false });
   const ids = [...beta.matchAll(/id="on-([a-z]+)"/g)].map((m) => m[1]);
@@ -2097,6 +2102,20 @@ test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in t
     appleTvVision({ tv: true, vision: true }),
     /data-test="beta-note"/,
   );
+});
+
+test("/: the four modes, each a link to its part of /modes/; /ios/ names them once the store has 4.0", () => {
+  const html = (path) =>
+    PAGES.find((p) => p.path === path).render({ config: {} });
+  assert.equal(MODE_TILES.length, 4);
+  for (const [, name, , id] of MODE_TILES) {
+    assert.ok(html("/").includes(`href="/modes/#${id}"`), name);
+    assert.ok(html("/modes/").includes(`id="${id}"`), `/modes/ has #${id}`);
+  }
+  assert.equal(modesInApp("3.3.0"), false);
+  assert.equal(modesInApp("4.0.0"), true);
+  assert.equal(modesInApp(null), false);
+  assert.equal(html("/ios/").includes("<h3>Game modes</h3>"), modesInApp());
 });
 
 test("/: the nine scenes, each a link to its part of /scenes/", () => {
@@ -2180,6 +2199,51 @@ test("/privacy/: the game's error reports", () => {
   );
 });
 
+test("4.0 explains private language choices, device fallback and anonymous practice counts", () => {
+  const render = (path, stage4, social = {}) =>
+    PAGES.find((p) => p.path === path).render({ config: { stage4 }, social });
+  const privacy = render("/privacy/", true);
+  assert.match(
+    privacy,
+    /As a guest, your language choice stays on this device/,
+  );
+  assert.match(privacy, /Automatic clears that choice/);
+  assert.match(
+    privacy,
+    /one code for English, Swedish, German, Spanish, Danish, French or Dutch/,
+  );
+  assert.match(
+    privacy,
+    /Sign-in emails and pitch notifications use your choice first, then that device language, then English/,
+  );
+  assert.match(
+    render("/privacy/", true, { accountRecovery: true }),
+    /Sign-in and recovery emails/,
+  );
+  assert.match(
+    privacy,
+    /Both language settings are private.*DOWNLOAD MY DATA includes them and DELETE ACCOUNT removes them/,
+  );
+  assert.match(privacy, /stay signed in on several devices/);
+  assert.doesNotMatch(privacy, /signing in on another signs you out/);
+  assert.match(privacy, /first knockdown.*7–12.*including throws in practice/);
+  assert.match(privacy, /counts carry no recording of a throw/);
+  const support = render("/support/", true);
+  assert.match(
+    support,
+    /Settings, then Language.*English, Svenska, Deutsch, Español, Dansk, Français or Nederlands.*Automatic/,
+  );
+  assert.match(support, /Signing out brings back your guest setting/);
+  assert.match(support, /last device language sent to the game, then English/);
+  for (const html of [privacy, support])
+    assert.doesNotMatch(html, /Baseball Kubb|Speed Kubb|Power Kubb/);
+  for (const path of ["/privacy/", "/support/"])
+    assert.doesNotMatch(
+      render(path, false),
+      /language choice|Settings, then Language|first knockdown/,
+    );
+});
+
 test("Sign-in help and privacy follow the independent account switches", () => {
   const render = (path, social) =>
     PAGES.find((p) => p.path === path).render({ config: {}, social });
@@ -2201,4 +2265,12 @@ test("Sign-in help and privacy follow the independent account switches", () => {
   assert.match(support({ ...native, accountRecovery: true }), /Manage Apple/);
   assert.match(privacy({ accountRecovery: true }), /recovery email/);
   assert.doesNotMatch(support({ accountRecovery: true }), /Manage Apple/);
+});
+
+test("the about page says who created Baseball Kubb", () => {
+  const html = PAGES.find((p) => p.path === "/about/").render({ config: {} });
+  assert.match(
+    html.replace(/<[^>]+>/g, ""),
+    /Baseball Kubb was created by Andy Terveer\./,
+  );
 });

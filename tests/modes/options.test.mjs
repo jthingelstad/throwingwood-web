@@ -104,3 +104,25 @@ test("on a pitch the host picks while they wait, and anybody else is told", () =
   const full = { ...nine, teams: { A: ["ann"], B: ["bo"] } };
   assert.equal(say("ann", full).textContent, "9 innings");
 });
+
+test("a pitch whose mode is paused says that alone: no game about to start, no START", () => {
+  const lobby = new ModeLobby({ show() {} }, { name: "One" }, {});
+  const draw = () =>
+    lobby.update({
+      you: "ann",
+      host: "ann",
+      status: "open",
+      stuck: true,
+      nameOf: (id) => id,
+      doc: { variant: "one", teams: { A: ["ann"], B: ["bo"] } },
+    });
+  draw();
+  assert.equal(lobby.title.textContent, "Here we go");
+  lobby.shut("This mode is currently unavailable.");
+  // and still after the lobby is drawn again
+  draw();
+  assert.equal(lobby.title.textContent, "This mode is currently unavailable.");
+  assert.equal(lobby.line.textContent, "");
+  assert.equal(lobby.startBtn.hidden, true);
+  assert.equal(lobby.note.hidden, true);
+});

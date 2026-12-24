@@ -1,16 +1,22 @@
-// A match against the computer finished while the page does not know who is signed in
-// (offline, or a failed account read): kept on the device, never sent as a guest's, and
-// settled by the next answer (src/net/solo-recording.js). The tests run in the order a
-// player's days go: nobody known, then signed out, then signed in.
+// A game finished while the page does not know who is signed in (offline, or a failed account
+// read): kept on the device, never sent as a guest's, and settled by the next answer
+// (src/net/solo-recording.js). The tests run in the order a player's days go: nobody known,
+// then signed out, then signed in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import * as recording from "../../src/net/solo-recording.js";
-import * as saves from "../../src/game/solo-save.js";
+import {
+  finishSolo,
+  resendPending,
+  settleGuests,
+} from "../../src/net/solo-recording.js";
+import {
+  dropPending,
+  holdPending,
+  pendingRecords,
+} from "../../src/game/solo-save.js";
 import { resendGame } from "../../src/net/record.js";
 import { profileSignedIn, setProfile } from "../../src/game/profile.js";
 
-const { finishSolo, resendPending } = recording;
-const { dropPending, pendingRecords } = saves;
 const memory = new Map();
 globalThis.localStorage = {
   getItem: (k) => memory.get(k) ?? null,
@@ -47,7 +53,8 @@ async function sent(reply, work) {
   }
   return calls;
 }
-const finish = (id) =>
+let ended = Date.now();
+const finish = (id, { ref = {}, owner } = {}) =>
   finishSolo({
     id,
     record: ({ forAccount, onMessage, send }) => {
@@ -58,57 +65,73 @@ const finish = (id) =>
     },
     badges: null,
     mine: true,
+    owner,
     profileAsked: Promise.resolve(null),
-    guest: (message) => ({ kind: "device", at: Date.now(), message }),
+    guest: (message) => ({ kind: "device", at: ++ended, ...ref, message }),
     release() {},
   }).kept;
 
-test("nobody known: the match is kept, never sent without an owner, and costs no try", async () => {
+test("nobody known: the game is kept, never sent without an owner, and costs no try", async () => {
   assert.equal(profileSignedIn(), null);
   const went = await sent(offline, async () => {
-    const r = await finish("one");
+    const r = await finish("kubb");
     assert.deepEqual([r.ok, r.code], [false, "unsure"]);
+    await finish("mode", { ref: { variant: "two", game: "mode" } });
   });
   assert.deepEqual(went, []);
   for (let i = 0; i < 3; i++)
     assert.deepEqual(await sent(offline, () => resendPending("/api")), []);
-  assert.deepEqual([entry("one")?.unsure, entry("one")?.tries], [true, 0]);
+  for (const id of ["kubb", "mode"])
+    assert.deepEqual([entry(id)?.unsure, entry(id)?.tries], [true, 0], id);
   assert.deepEqual(guests(), [], "nor is it called a guest's yet");
 });
 
-test("signed out after all: it goes as a guest's", async () => {
+test("a mode game known to be an account's stays that account's when it ends offline", async () => {
+  await sent(offline, () => finish("hers", { owner: "me" }));
+  assert.equal(entry("hers").message.forAccount, "me");
+  assert.ok(!entry("hers").unsure);
+  assert.deepEqual(await sent(offline, () => resendPending("/api")), []);
+  dropPending("hers");
+});
+
+test("signed out after all: Kubb's goes as a guest's, a mode's waits for a sign-in today", async () => {
   setProfile(null);
   const went = await sent(
     () => json({ ok: true }),
-    () => recording.settleGuests("/api"),
+    () => settleGuests("/api"),
   );
   assert.deepEqual(
     went.map((c) => [c.body.g.id, c.body.forAccount, c.credentials]),
-    [["one", undefined, "omit"]],
+    [["kubb", undefined, "omit"]],
   );
-  assert.equal(entry("one"), undefined);
+  assert.deepEqual([entry("kubb"), entry("mode")], [undefined, undefined]);
   assert.deepEqual(
-    guests().map((g) => g.message.g.id),
-    ["one"],
+    guests()
+      .map((g) => `${g.variant ?? "kubb"}:${g.message.g.id}`)
+      .sort(),
+    ["kubb:kubb", "two:mode"],
   );
 });
 
-test("signed in: it goes to the account that answers", async () => {
-  saves.holdPending("off", { g: { start: "{}" } });
+test("signed in: the game goes to the account that answers", async () => {
+  holdPending("off", { g: { start: "{}" } });
   setProfile({ id: "me", card: { name: "Mighty Maple", king: "day" } });
+  const ids = [];
   const went = await sent(
     () => json({ ok: true, id: "aa" }),
-    () => resendPending("/api", "me"),
+    () =>
+      resendPending("/api", "me", { onId: (id, api) => ids.push([id, api]) }),
   );
   assert.deepEqual(
     went.map((c) => [c.body.forAccount, c.credentials]),
     [["me", "same-origin"]],
   );
+  assert.deepEqual(ids, [["off", "aa"]]);
   assert.equal(entry("off"), undefined);
 });
 
 test("one bound to an account whose send fails is that account's from then on", async () => {
-  saves.holdPending("bound", { g: { start: "{}" } });
+  holdPending("bound", { g: { start: "{}" } });
   await sent(offline, () => resendPending("/api", "me"));
   assert.equal(entry("bound").message.forAccount, "me");
   assert.deepEqual(
@@ -118,9 +141,9 @@ test("one bound to an account whose send fails is that account's from then on", 
   dropPending("bound");
 });
 
-test("matches waiting to learn whose they are keep within the device's room", () => {
+test("games waiting to learn whose they are keep within the device's room", () => {
   for (let i = 0; i < 12; i++)
-    saves.holdPending(`n${i}`, { g: { start: "{}", positions: "x" } });
+    holdPending(`n${i}`, { g: { start: "{}", positions: "x" } });
   const list = pendingRecords();
   assert.deepEqual(
     list.map((r) => r.id),

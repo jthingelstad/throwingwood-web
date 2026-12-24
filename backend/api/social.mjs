@@ -13,6 +13,7 @@
 // Nothing here logs an account id, a pitch code, a device token or a name. A push names
 // a pitch and how many players are on it, never a player.
 
+import { wordsIn } from "./words/index.mjs";
 import { groups, batches } from "./row-groups.mjs";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import {
@@ -222,27 +223,29 @@ export function pitchNameValid(names, text) {
   return PITCH_NAMES.has(text) || names.valid("team", text);
 }
 
-const LEVELS = { beginner: "Beginner", club: "Club", pro: "Pro" };
-
 // What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
 // the pitch") it names the player who came, when the pitch server says (`who`, its
 // lobby's name for them), else how many players are on, as before:
 //   "Calm Cedar is on Driftwood Cove (Club). Tap to join."
 //   "Calm Cedar came to Driftwood Cove (Club), 3 players on. Tap to join."
 //   "2 players on Driftwood Cove (Club). Tap to join."
-export function pushText({ people, name = null, level = null, who = null }) {
-  const where = name ? name : "a pitch you follow";
-  const lv = LEVELS[level] ? ` (${LEVELS[level]})` : "";
-  const count = `${people} ${people === 1 ? "player" : "players"}`;
-  if (who && people > 1)
-    return `${who} came to ${where}${lv}, ${count} on. Tap to join.`;
-  if (who) return `${who} is on ${where}${lv}. Tap to join.`;
-  return `${count} on ${where}${lv}. Tap to join.`;
+export function pushText({
+  people,
+  name = null,
+  level = null,
+  who = null,
+  language = "en",
+}) {
+  const words = wordsIn(language);
+  const lv = Object.hasOwn(words.levels, level)
+    ? ` (${words.levels[level]})`
+    : "";
+  return words.push({ people, name, level: lv, who });
 }
 
 // A game mode's match waits on the player it is sent to (API.md "Your turn").
-export const turnText = (name = null) =>
-  `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
+export const turnText = (name = null, language = "en") =>
+  wordsIn(language).turn(name);
 
 // The title a browser shows above it (Web Push; the apps show their own name).
 export const PUSH_TITLE = "Kubb: Throwing Wood";
@@ -1846,6 +1849,7 @@ export function createSocial({
             sk: `device#${th}`,
             token,
             platform: msg.platform,
+            ...(msg.modeTurns === true ? { modeTurns: true } : {}),
             sandbox: msg.sandbox === true,
             ...(keys ? { p256dh: keys.p256dh, auth: keys.auth } : {}),
             at: now(),

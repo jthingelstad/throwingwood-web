@@ -12,6 +12,12 @@
 //   openYouTab(host, { model, first, onClose, onBadges, onGames, onSettings })
 //     first  a first sign-in: the card editor opens once the account shows no card
 //   -> { el, close(why) }
+import {
+  localeFor,
+  phrase,
+  sentence,
+  wordTable,
+} from "../../game/translate.js";
 import { useEffect, useRef } from "preact/hooks";
 import { avatarImg, faceImg } from "../art.js";
 import { badgesModel, coin, levelWord, newestBadges } from "../badges-board.js";
@@ -35,12 +41,12 @@ function Said({ text }) {
   );
 }
 
-export const YOU_TAB_TEXT = {
+export const YOU_TAB_TEXT = wordTable({
   title: "You",
   games: "games",
   won: "won",
   pitches: "pitches",
-  badges: (n) => (n === 1 ? "1 BADGE" : `${n} BADGES`),
+  badges: (n) => (n === 1 ? phrase("1 BADGE") : sentence`${n} BADGES`),
   noBadges: "NO BADGES YET",
   gamesRow: "Games and replays",
   gamesLine: "Every game you played",
@@ -53,13 +59,13 @@ export const YOU_TAB_TEXT = {
   make: ACCOUNT_TEXT.makeCard,
   noCard: ACCOUNT_TEXT.noCard,
   checking: "Checking...",
-};
+});
 const T = YOU_TAB_TEXT;
 
 // the badges' strip shows this many coins (the board's four, six wide)
 export const STRIP_COINS = 6;
 
-const count = (n) => Number(n || 0).toLocaleString("en-US");
+const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 // Games and won from the badges' own counters (Played and Winner count every game and
 // every win); null until the badges are in

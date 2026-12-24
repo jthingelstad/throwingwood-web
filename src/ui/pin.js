@@ -18,21 +18,25 @@
 //
 // The digits live in memory only, on the device that set them, for the life of the
 // pitch there: never kept in storage (PROTOCOL.md 4c "Who shows the digits").
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { sceneThumb } from "./scene-tiles.js";
 import { sceneName } from "../render/scenes.js";
 
-export const PIN_WORDS = {
+export const PIN_WORDS = wordTable({
   back: "BACK",
   title: "A pitch with a PIN",
   label: "PIN",
   line: (scene, host) =>
-    [scene, "PIN", host ? `${host} playing` : null].filter(Boolean).join(" · "),
-  has: (host) => (host ? `Ask ${host} for it.` : "Ask the host for it."),
-  wrong: () => "That is not it.",
+    [scene, phrase("PIN"), host ? sentence`${host} playing` : null]
+      .filter(Boolean)
+      .join(" · "),
+  has: (host) =>
+    host ? sentence`Ask ${host} for it.` : phrase("Ask the host for it."),
+  wrong: () => phrase("That is not it."),
   wait: (min) =>
-    `Too many tries. Try again in ${min} minute${min === 1 ? "" : "s"}.`,
+    sentence`Too many tries. Try again in ${min} minute${min === 1 ? "" : "s"}.`,
   join: "JOIN",
   watch: "JUST WATCH",
   delete: "DELETE",
@@ -51,7 +55,7 @@ export const PIN_WORDS = {
   rowHas: "This pitch has a PIN. Ask the host.",
   rowHasHost: "This pitch has a PIN. Only the device that set it can show it.",
   playingNow: "PIN",
-};
+});
 const W = PIN_WORDS;
 
 export const isPin = (t) => typeof t === "string" && /^\d{4}$/.test(t);
@@ -133,7 +137,7 @@ export function pinGate(
       {
         type: "button",
         "data-key": k,
-        "aria-label": k === "back" ? "Delete" : label,
+        "aria-label": k === "back" ? phrase("Delete") : label,
         onclick: () => press(k),
       },
       label,

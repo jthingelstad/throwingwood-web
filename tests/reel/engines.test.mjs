@@ -47,6 +47,16 @@ test("the package carries one bundle per engine, newest first, the same bytes ev
   assert.deepEqual(devReelEngines(vendorDir), ["0.7", "0.6"]);
   // this checkout: 3.3 and 3.2 beside it (docs/ENGINES.md), REEL_ENGINES "3.3,3.2"
   assert.equal(reelEngines(), "3.3,3.2");
+  assert.deepEqual(devReelEngines(), ["3.3", "3.2"]);
+  assert.deepEqual(devReelEngines(undefined, { stage4: true }), [
+    "4.1",
+    "3.3",
+    "3.2",
+  ]);
+  assert.deepEqual(
+    packagedEngines().map((e) => e.mm),
+    ["3.3", "3.2", "4.0", "4.1"],
+  );
   assert.deepEqual(
     engineEntries().map((e) => e.name),
     // and the game modes' (docs/MODES.md), which is in no list of Kubb's

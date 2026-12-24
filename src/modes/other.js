@@ -1,12 +1,13 @@
 // "Play something else" (docs/MODES.md): the host picks another game mode, or Kubb, and
 // everyone on the pitch goes to a new pitch in it. A pitch keeps its mode for life, so the
 // host's page makes the new one, tells the pitch (backend/pitch-server/PROTOCOL.md section
-// 5 "move"), and goes there too. Only a page whose account has game modes is given this.
+// 5 "move"), and goes there too. Only a signed-in host is given this.
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button } from "../ui/dom.js";
 import { goTo } from "../game/leave-guard.js";
 import { PITCH_CODE } from "../net/pitch-client.js";
 
-export const OTHER_WORDS = {
+export const OTHER_WORDS = wordTable({
   title: "Play something else",
   line: "Everyone here comes along.",
   // its row in the Kubb lobby's menu
@@ -15,12 +16,15 @@ export const OTHER_WORDS = {
   waiting: "Waiting for the others",
   back: "BACK",
   going: "Taking everyone there…",
+  without: "GO WITHOUT THEM",
   failed: "That did not work. Try again in a moment.",
   slowDown: "You have made a lot of games just now. Try again in a while.",
   // said to a player who cannot go with the others: it names no mode
   left: "The others went to play something else",
-};
+});
 const T = OTHER_WORDS;
+const STAYING = (names) =>
+  sentence`Cannot come along: ${names}. That takes the newest version of the game and being signed in.`;
 
 // A watcher who was moved may arrive before any player does, and the pitch server lets
 // nobody watch an empty pitch. The address to try next, a few seconds on, counting the
@@ -47,29 +51,56 @@ export async function moveEveryone({ room, api, variant, scene = "day" }) {
   return to;
 }
 
-// The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art }], this pitch's
-// own left out. hooks: { move(id) -> Promise<code>, href(code, id) }.
-export function openOther(root, games, { move, href }) {
+// The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art, beta }], this pitch's
+// own left out. hooks: { move(id) -> Promise<code>, href(code, id), staying(id) ->
+// Promise<names> }: the names of those who cannot go there, said before anybody leaves.
+export function openOther(
+  root,
+  games,
+  { move, href, staying = async () => [] },
+) {
   const note = h("p.lobby-note", { role: "status", hidden: true });
   const say = (text) => {
     note.textContent = text;
     note.hidden = !text;
   };
+  const all = (on) => {
+    for (const b of el.querySelectorAll("button")) b.disabled = !on;
+  };
+  let picked = null;
+  const pick = async (id) => {
+    picked = id;
+    without.hidden = true;
+    all(false);
+    // not known (an older pitch server, no answer): as before, everyone who can goes
+    const names = await staying(id).catch(() => []);
+    if (!names.length) return go(id);
+    all(true);
+    line.hidden = true;
+    say(STAYING(names.join(", ")));
+    without.hidden = false;
+    without.focus({ preventScroll: true });
+  };
   const go = async (id) => {
-    for (const b of el.querySelectorAll("button")) b.disabled = true;
+    all(false);
     say(T.going);
     try {
       goTo(href(await move(id), id));
     } catch (err) {
-      for (const b of el.querySelectorAll("button")) b.disabled = false;
+      all(true);
       say(err?.code === "slow-down" ? T.slowDown : T.failed);
     }
   };
+  const line = h("p", T.line);
+  const without = button(T.without, () => go(picked), "go", {
+    "data-test": "other-without",
+  });
+  without.hidden = true;
   const el = h(
     "div.card.notice-card.mode-other",
     { "data-test": "mode-other", role: "dialog", "aria-label": T.title },
     h("h2.display", T.title),
-    h("p", T.line),
+    line,
     h(
       "div.mode-others",
       games.map((g) =>
@@ -78,16 +109,21 @@ export function openOther(root, games, { move, href }) {
           {
             type: "button",
             "data-test": `other-${g.id ?? "kubb"}`,
-            onclick: () => go(g.id),
+            onclick: () => pick(g.id),
           },
           g.art ? h("img", { src: g.art, alt: "" }) : null,
-          h("span", h("b", g.name), g.line ? h("span", g.line) : null),
+          h(
+            "span",
+            h("b", g.name, g.beta ? " · " + phrase("Beta") : ""),
+            g.line ? h("span", g.line) : null,
+          ),
         ),
       ),
     ),
     note,
     h(
       "div.row",
+      without,
       button(T.back, () => close(), "quiet", { "data-test": "other-back" }),
     ),
   );

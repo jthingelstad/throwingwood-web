@@ -1,3 +1,5 @@
+import { phrase, sentence, wordTable } from "../game/translate.js";
+import { localize } from "../game/messages.js";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
 // (src/net/pitch.js) with a mode's own way of being made, joined, filled and ended. The
 // document, the log, the checks and the reconnects are Kubb's as they are. What Kubb does
@@ -12,13 +14,13 @@ import { openSharePitch } from "../ui/share-pitch.js";
 import { goTo, reload } from "../game/leave-guard.js";
 import { playingSide, shownActor } from "../net/seats.js";
 import { ModeLobby } from "./lobby.js";
-import { SOLO_WORDS, revOf } from "./solo.js";
+import { SOLO_WORDS, rulesRefused, revOf } from "./solo.js";
 import { optionsIn, pickedOptions } from "./options.js";
 import { modeOptions, setModeOption } from "./saves.js";
 import { paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
 
-export const PITCH_WORDS = {
+export const PITCH_WORDS = wordTable({
   making: "Making a place to play…",
   notMade: "That did not work",
   notMadeText: "The game could not be made. Try again in a moment.",
@@ -26,38 +28,49 @@ export const PITCH_WORDS = {
   gone: "There is no game here",
   goneText: "This link has no game behind it, or its game has faded.",
   closed: "This one is not open yet",
+  // the mode is paused (the pitch server's refusal, PROTOCOL.md section 4e)
+  paused: "This mode is currently unavailable.",
   noCard: "We could not see who you are",
   noCardText: "Check your connection, then try again.",
   again: "TRY AGAIN",
   fresh: "NEW GAME",
   games: "GAMES",
   home: "HOME",
-  shareTitle: "Ask a friend to play",
-  shareText: (mode) => `Come play ${mode} with me.`,
-  away: (name) => `${name} is away. It is their turn: it keeps for a week.`,
+  get shareTitle() {
+    return localize("sharePitch.modeTitle");
+  },
+  shareText: (name) => localize("sharePitch.modeMessage", { name }),
+  away: (name) =>
+    sentence`${name} is away. It is their turn: it keeps for a week.`,
   // a week without a throw from the one the game waits for
-  longTitle: (name) => `${name} has not thrown for a week`,
+  longTitle: (name) => sentence`${name} has not thrown for a week`,
   longText: (name) =>
-    `You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
-  longLine: (name) => `${name} has not thrown for a week.`,
+    sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
+  longLine: (name) => sentence`${name} has not thrown for a week.`,
   end: "END THE GAME",
+  // a blind opening throw this device does not hold (Pitch.missingSeal)
+  elsewhere: "Your opening throw is on another device",
+  elsewhereText:
+    "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.",
   // a game begun under rules the mode has changed since (its `rev`)
   changedHost: (mode) =>
-    `${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
+    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
   changedGuest: (mode, host) =>
-    `${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
+    sentence`${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
   // a race with a racer who has gone: it starts once both are here
-  waitFor: (name) => `Waiting for ${name}`,
+  waitFor: (name) => sentence`Waiting for ${name}`,
   waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
-};
+});
 const T = PITCH_WORDS;
 const DAY = 24 * 3600 * 1000;
 
 // Where a code opens: in its mode, or as Kubb's.
-// `moved`: by "Play something else", whose Kubb pitch asks nothing (Pitch.movedHere).
+// A Kubb pitch made by "Play something else" asks nothing (Pitch.movedHere).
+// In every mode a moved watcher can get there before both players. Keep
+// the marker for the bounded no-pitch retry (Pitch.waitForOthers).
 export function pitchHref(
   code,
   variant,
@@ -66,7 +79,7 @@ export function pitchHref(
   const q = new URLSearchParams(here?.search ?? "");
   for (const k of ["make", "open", "solo", "resume", "play", "moved"])
     q.delete(k);
-  if (moved && !variant) q.set("moved", "1");
+  if (moved && (!variant || q.get("observe") === "1")) q.set("moved", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   const s = q.toString();
@@ -81,6 +94,9 @@ export function freeSide(doc, you) {
   return ["A", "B"].find((s) => l.teams[s].length === 0) ?? null;
 }
 
+// how long a full lobby is "about to start" before the friend's page asks why it has not
+const LATE_START_MS = 5000;
+
 export function startModePitch(env) {
   const p = new ModePitch(env);
   p.begin();
@@ -93,6 +109,8 @@ export class ModePitch extends LanePitch {
     super({ ...env, badges: null });
     this.variant = env.mod.id;
     this.welcomes = false;
+    // asks the api whether the mode is paused
+    this.paused = env.paused ?? (async () => false);
     // the card says this account may play: worth waiting for
     this.cardWaitMs = 15000;
     // a race's throw goes out at its release where the race is in its lanes' own order
@@ -247,8 +265,8 @@ export class ModePitch extends LanePitch {
       }
       const card = err.why !== "account";
       return this.stop({
-        title: card ? T.noCard : T.closed,
-        text: card ? T.noCardText : err.message,
+        title: card ? T.noCard : T.paused,
+        text: card ? T.noCardText : null,
         again: card,
         test: "mode-refused",
       });
@@ -270,7 +288,8 @@ export class ModePitch extends LanePitch {
     this.room.on("end", (e) => this.onEnd(e));
     clearTimeout(this.stuckTimer);
     this.closePinGate();
-    if (this.lobby.noteText?.startsWith("Still trying")) this.lobby.say("");
+    if (this.stuckNote && this.lobby.noteText === this.stuckNote)
+      this.lobby.say("");
     this.ready = true;
     this.renderLobby();
   }
@@ -360,7 +379,7 @@ export class ModePitch extends LanePitch {
   async fill() {
     const r = this.room;
     if (!this.ready || this.mode !== "lobby" || r?.status !== "open") return;
-    if (this.observe || this.filling || this.starting) return;
+    if (this.observe || this.filling || this.starting || this.stopped) return;
     const l = lobbyOf(r.doc);
     if (l.started) return;
     if (freeSide(r.doc, this.you)) {
@@ -376,21 +395,52 @@ export class ModePitch extends LanePitch {
       this.filling = false;
       return this.renderLobby();
     }
-    if (!r.isHost() || !l.teams.A.length || !l.teams.B.length) return;
+    if (!l.teams.A.length || !l.teams.B.length) return;
     if (this.missing().length) return;
+    if (!r.isHost()) return this.askPaused(l.n);
     if (this.begunFor === l.n) {
       this.lobby.startBtn.hidden = false;
       return;
     }
     this.begunFor = l.n;
     await this.start();
-    if (this.mode !== "lobby") return;
+    if (this.mode !== "lobby" || this.stopped) return;
     // a racer went as it started: it begins by itself once they are back
     if (this.missing().length) {
       this.begunFor = null;
       return;
     }
     this.lobby.startBtn.hidden = false;
+  }
+
+  // The pitch starts no game of a paused mode (PROTOCOL.md section 4e): the lobby says that
+  // alone. The host's page is told as it starts one; the other asks once a start is late.
+  startStopped(why) {
+    if (why !== "variant") return false;
+    this.stopped = true;
+    this.lobby.shut(T.paused);
+    return true;
+  }
+  askPaused(n) {
+    if (this.askedFor === n) return;
+    this.askedFor = n;
+    setTimeout(async () => {
+      if (
+        this.mode === "lobby" &&
+        (await this.paused()) &&
+        this.mode === "lobby"
+      )
+        this.startStopped("variant");
+    }, LATE_START_MS);
+  }
+
+  // the mode is back: the host's page, opened again, began a game
+  onStart(e) {
+    if (this.stopped) {
+      this.stopped = false;
+      this.lobby.shut(null);
+    }
+    return super.onStart(e);
   }
 
   // (fill starts every game, the next one too)
@@ -442,8 +492,8 @@ export class ModePitch extends LanePitch {
   // ---------- a week without a throw (PROTOCOL.md section 4e) ----------
 
   // Whether this player may end the game for the other side now: the pitch says from when,
-  // and the engine ends the match at once on that side's resignation only while a throw or
-  // a choice is its own to make.
+  // and the engine ends the match at once on that side's resignation while a throw or a
+  // choice is its own to make, or in the opening throw when told to (engine 4.0.15).
   longDue() {
     const at = this.room?.claimAt?.();
     if (at == null || this.room.serverNow() < at) return false;
@@ -455,9 +505,14 @@ export class ModePitch extends LanePitch {
     const { game } = this;
     const need = game?.need;
     if (this.mode !== "match" || this.observe || this.outOfStep) return null;
-    if (need?.kind !== "throw" && need?.kind !== "variant") return null;
+    const togo = need?.kind === "togo";
+    if (togo && !game.engine.has("resignNow")) return null;
+    if (!togo && need?.kind !== "throw" && need?.kind !== "variant")
+      return null;
     if (game.phase === "play" || game.engine.job || game.behind()) return null;
     const side = { A: "B", B: "A" }[playingSide(this.ctx(), this.you)];
+    // (the pitch says a time only while the opening throw waits on the other side)
+    if (side && togo) return need.thrown?.[side] ? null : side;
     if (!side || need.side !== side) return null;
     return JSON.parse(game.engine.snapshot()).save?.game?.attacker === side
       ? side
@@ -480,7 +535,11 @@ export class ModePitch extends LanePitch {
     const key = `${this.local.n}:${this.local.seq}`;
     if (this.longAsked === key || !this.longDue()) return;
     this.longAsked = key;
-    const name = this.nameOf(shownActor(this.game.need, this.ctx()));
+    const { need } = this.game;
+    const name =
+      need.kind === "togo"
+        ? this.game.sideLook(this.longSide()).name
+        : this.nameOf(shownActor(need, this.ctx()));
     const close = this.cards.notice({
       kicker: this.mod.name,
       title: T.longTitle(name),
@@ -516,7 +575,7 @@ export class ModePitch extends LanePitch {
     if (!side) return;
     this.claiming = true;
     try {
-      this.game.resign(side);
+      this.game.resign(side, { now: this.game.need.kind === "togo" });
     } finally {
       this.claiming = false;
     }
@@ -530,9 +589,20 @@ export class ModePitch extends LanePitch {
   // which everybody here plays (NEW GAME is Kubb's NEW MATCH), and the other player waits
   // for that or makes a pitch of their own. Any other out of step is Kubb's card.
   changedRules() {
-    const was = (this.meta ?? this.room?.log?.start?.meta)?.setup?.variantRev;
+    const start =
+      this.room?.log?.n === this.local?.n ? this.room?.log?.start : null;
+    const setup = (this.meta ?? start?.meta)?.setup;
+    const was = setup?.variantRev;
     const now = revOf(this.game.engine, this.variant);
-    return was != null && now != null && was !== now;
+    if (was != null && now != null && was !== now) return true;
+    if (start?.snap && rulesRefused(this.game.engine, { start: start.snap }))
+      return true;
+    const rules = setup?.variantOptions?.rules;
+    if (rules == null) return false;
+    const list = this.game.engine.call("modes", {})?.modes ?? [];
+    const def = list.find((m) => m.id === this.variant);
+    const game = def?.games?.find((g) => g.id === setup.game);
+    return !!game && game.rules !== rules;
   }
 
   renderNet() {
@@ -579,6 +649,20 @@ export class ModePitch extends LanePitch {
       test: "mode-changed",
     });
     this.closeOutOfStep = close;
+  }
+
+  // A seat here follows the account, so the throw is most likely safe on another of the
+  // player's devices: going back to that one comes first.
+  lostSealCard(giveUp) {
+    return {
+      kicker: this.mod.name,
+      title: T.elsewhere,
+      text: T.elsewhereText,
+      actions: [
+        [T.home, this.home, "go"],
+        [T.end, giveUp, "quiet"],
+      ],
+    };
   }
 
   // Somebody resigned: the next game is theirs to start, never begun by itself.

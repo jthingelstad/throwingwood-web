@@ -146,7 +146,7 @@ test("a mode's pitch: made, joined, played, left, resumed on another device, fin
       ["variant", "account"],
     );
     const old = await sit(b, "older-member-id-b", {});
-    assert.equal(old.joined.code, "no-pitch");
+    assert.deepEqual([old.joined.code, old.joined.why], ["update", "variant"]);
 
     const one = await sit(a, "first-member-id-a");
     const two = await sit(b, "second-member-id-b");
@@ -336,6 +336,30 @@ test("`modes` flags every account of the stand-in", async () => {
     const cookie = await w.signIn("Brave Birch");
     const { json } = await w.api("account", { cookie });
     assert.deepEqual(json.account.modes, ["power"]);
+  } finally {
+    await w.close();
+  }
+});
+
+test("loopback guest policy stays separate from private access", async () => {
+  const w = await world({
+    modes: ["power"],
+    publicModes: ["baseball", "speed"],
+    disabledModes: ["speed"],
+  });
+  try {
+    const response = await w.api("modes");
+    assert.deepEqual(response.json, {
+      engine: "4.1",
+      public: ["baseball"],
+      disabled: ["speed"],
+      beta: ["power"],
+    });
+    const cookie = await w.signIn("Brave Birch");
+    const res = await fetch(`${w.server.apiUrl}/account`, {
+      headers: { cookie, "x-throwing-wood-modes": "4.1" },
+    });
+    assert.deepEqual((await res.json()).account.modes, ["baseball", "power"]);
   } finally {
     await w.close();
   }

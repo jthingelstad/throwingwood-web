@@ -4,12 +4,14 @@
 // "Modes"). So the line asks again for a while and shows itself only once there is
 // something to say: never a guess, never a nought. Under it, the levels of the modes'
 // badges the game brought, as Kubb's end card shows its own.
-import { h } from "../ui/dom.js";
+import { phrase, wordTable } from "../game/translate.js";
+import { button, h } from "../ui/dom.js";
 import { badgeImg, registerBadgeIcons } from "../ui/art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
-import { CHIP_ART, CHIPS_TEXT } from "../ui/end-chips.jsx";
+import { chipArt } from "../ui/chip-art.js";
+import { CHIPS_TEXT } from "../ui/end-chips.jsx";
 
-export const PAID_WORDS = {
+export const PAID_WORDS = wordTable({
   checking: "Counting your chips…",
   none: "No chips for this one.",
   later: "Not counted yet. Any chips it pays go on your account.",
@@ -18,7 +20,11 @@ export const PAID_WORDS = {
   // a game the mode's rules changed under: the api settles it with `old: true`, no chips
   old: "The rules changed after this game began, so it pays no chips.",
   badges: "New badge levels",
-};
+  // a guest's: this game goes with them, or (too long to send) only the ones after it
+  keep: "Sign in to keep this game and earn badges.",
+  next: "Sign in and games like this earn badges.",
+  signIn: "SIGN IN",
+});
 
 // s, from the end showing: when to ask
 export const PAID_ASKS = [4, 10, 20, 40, 75, 120];
@@ -80,12 +86,7 @@ function parts(hidden) {
     paid: (n) =>
       show(
         chips,
-        h("img.end-chip-art", {
-          src: CHIP_ART,
-          alt: "",
-          width: 40,
-          height: 40,
-        }),
+        h("img.end-chip-art", chipArt(40)),
         h("b.end-chips-paid", CHIPS_TEXT.paid(n)),
       ),
     // the levels a game brought ([{ id, level }]), by the api's own list; without the
@@ -117,7 +118,7 @@ function parts(hidden) {
                 "data-i": String(Math.min(i, 5)),
               },
               coinOf(b),
-              h("span.end-badge-name", b.name),
+              h("span.end-badge-name", phrase(b.name)),
               h("span.end-badge-level", LEVEL_NAMES[b.level] ?? b.level),
             ),
           ),
@@ -158,6 +159,8 @@ export function sentLine(api, variant, kept, opts = {}) {
   const live = () => line.el.isConnected;
   line.say(PAID_WORDS.checking);
   kept.then(async ({ ok, id, code }) => {
+    // nobody was signed in after all: it waits on the device for a sign-in
+    if (code === "guest") return line.say(PAID_WORDS.keep);
     if (!ok)
       return line.say(
         FINAL.includes(code) ? PAID_WORDS.refused : PAID_WORDS.unsent,
@@ -177,4 +180,33 @@ export function sentLine(api, variant, kept, opts = {}) {
     line.badges(api, mine.badges);
   });
   return line.el;
+}
+
+// A guest's: the wood strip that asks them to sign in, as Kubb's end card has. signIn() is
+// true once they have. send() then gives this game to their account, a promise as sentLine's
+// `kept`, and the strip becomes line(kept); without it the game cannot be kept, so the strip
+// speaks only of the next one and goes.
+export function guestLine({ signIn, send = null, line }) {
+  const go = button(
+    PAID_WORDS.signIn,
+    async () => {
+      go.disabled = true;
+      const signed = await signIn().catch(() => false);
+      if (!signed) go.disabled = false;
+      else if (send) el.replaceChildren(line(send()));
+      else el.hidden = true;
+    },
+    "end-signin",
+    { "data-test": "end-signin" },
+  );
+  const el = h(
+    "div.mode-paid",
+    h(
+      "div.end-badges.end-guest",
+      { "data-test": "end-guest" },
+      h("p.end-guest-text", send ? PAID_WORDS.keep : PAID_WORDS.next),
+      go,
+    ),
+  );
+  return el;
 }

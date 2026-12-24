@@ -19,6 +19,7 @@
     "GET /account/sheet",
     "GET /account/watch",
     "GET /health",
+    "GET /modes",
     "GET /pitch/{code}",
     "GET /pitch/{code}/place",
     "GET /pitch/{code}/players",
@@ -67,6 +68,7 @@
     "PUT /account/card",
     "PUT /account/device",
     "PUT /account/emotes/fav",
+    "PUT /account/language",
     "PUT /account/newsletter",
     "PUT /account/turn-notices",
     "PUT /account/watch/{code}",
@@ -74,6 +76,34 @@
     "PUT /pitch/{code}/scene"
   ],
   "exchanges": [
+    {
+      "id": "modes",
+      "route": "GET /modes",
+      "about": "Public availability for guests, without private account flags.",
+      "request": {
+        "method": "GET",
+        "path": "/api/modes",
+        "headers": {
+          "origin": "https://play.throwingwood.com"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "engine": "4.1",
+          "public": [
+            "baseball",
+            "power",
+            "speed"
+          ],
+          "disabled": [],
+          "beta": [
+            "power"
+          ]
+        }
+      }
+    },
     {
       "id": "health",
       "route": "GET /health",
@@ -155,7 +185,7 @@
     {
       "id": "account-start",
       "route": "POST /account/start",
-      "about": "The website asks for a sign-in mail (its bot check passed).",
+      "about": "The website asks for a sign-in mail (its bot check passed), in the language of its screen.",
       "request": {
         "method": "POST",
         "path": "/api/account/start",
@@ -166,7 +196,8 @@
         "body": {
           "email": "anna@example.test",
           "turnstile": "good",
-          "newsletter": false
+          "newsletter": false,
+          "language": "sv"
         }
       },
       "response": {
@@ -3305,6 +3336,34 @@
       }
     },
     {
+      "id": "report-feedback-mode",
+      "route": "POST /report",
+      "about": "Feedback from a game mode's match: the mode, and which of its games.",
+      "request": {
+        "method": "POST",
+        "path": "/api/report",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "r": {
+            "kind": "feedback",
+            "mode": "solo",
+            "variant": "speed",
+            "game": "kingrace",
+            "text": "One more race, please."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "ok": true
+        }
+      }
+    },
+    {
       "id": "report-error",
       "route": "POST /report",
       "about": "An error report from the web game.",
@@ -3631,6 +3690,186 @@
           ],
           "preview": false,
           "news": []
+        }
+      }
+    },
+    {
+      "id": "account-chips-any",
+      "route": "GET /account/chips",
+      "about": "Anna's chips with every game mode's beside them: `modes` and `payments`.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/chips",
+        "query": "variant=any",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA",
+          "x-throwing-wood-modes": "4.1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "balance": 191,
+          "today": {
+            "paid": 2,
+            "of": 5,
+            "until": 1797832800000
+          },
+          "streak": 2,
+          "zone": "America/Chicago",
+          "recent": [
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 18,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 0
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "n": 1
+            },
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 23,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 5
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3
+            },
+            {
+              "at": 1797789660000,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "played",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600001,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "pitchMaker",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstMakers",
+              "level": "one"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstHundred",
+              "level": "one"
+            }
+          ],
+          "preview": false,
+          "news": [],
+          "modes": [
+            {
+              "variant": "baseball",
+              "today": {
+                "paid": 0,
+                "of": 2,
+                "until": null
+              },
+              "streak": 0
+            },
+            {
+              "variant": "power",
+              "today": {
+                "paid": 0,
+                "of": 5,
+                "until": null
+              },
+              "streak": 0
+            },
+            {
+              "variant": "speed",
+              "today": {
+                "paid": 0,
+                "of": 20,
+                "until": null
+              },
+              "streak": 0
+            }
+          ],
+          "payments": [
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 18,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 0
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "n": 1
+            },
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 23,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 5
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3
+            },
+            {
+              "at": 1797789660000,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "played",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600001,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "pitchMaker",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstMakers",
+              "level": "one"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstHundred",
+              "level": "one"
+            }
+          ]
         }
       }
     },
@@ -6055,6 +6294,212 @@
             "turnNotices": false,
             "created": 1797789600000
           }
+        }
+      }
+    },
+    {
+      "id": "account-language-set",
+      "route": "PUT /account/language",
+      "about": "Anna chooses Swedish on a German device.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": "sv",
+          "deviceLanguage": "de"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "language": "sv",
+            "deviceLanguage": "de",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-device",
+      "route": "PUT /account/language",
+      "about": "An English device reports its language without changing Swedish.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "deviceLanguage": "en"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "language": "sv",
+            "deviceLanguage": "en",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-automatic",
+      "route": "PUT /account/language",
+      "about": "Anna returns to the language of each device.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": null,
+          "deviceLanguage": "de"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "account": {
+            "id": "TAWReTBLC7J_w6H8",
+            "tag": "#GP7A7ES4",
+            "email": "anna@example.test",
+            "linked": [
+              "apple"
+            ],
+            "newsletter": true,
+            "deviceLanguage": "de",
+            "card": {
+              "name": "Brave Birch",
+              "king": "day",
+              "city": {
+                "name": "Minneapolis",
+                "region": "Minnesota",
+                "country": "United States",
+                "lat": 45,
+                "lon": -93.3
+              }
+            },
+            "modes": [
+              "baseball"
+            ],
+            "turnNotices": false,
+            "created": 1797789600000
+          }
+        }
+      }
+    },
+    {
+      "id": "account-language-unsupported",
+      "route": "PUT /account/language",
+      "about": "Refused: language choices are base codes.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "TAWReTBLC7J_w6H8",
+          "language": "de-AT"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {},
+        "body": {
+          "error": "bad-message",
+          "message": "Choose Automatic or a supported language."
+        }
+      }
+    },
+    {
+      "id": "account-language-changed",
+      "route": "PUT /account/language",
+      "about": "Refused: this tab belongs to a different player.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/account/language",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "content-type": "application/json",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA"
+        },
+        "body": {
+          "account": "JykrxF6KDlm36Usz",
+          "language": "en"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {},
+        "body": {
+          "error": "account-changed",
+          "message": "The signed-in player changed."
         }
       }
     },

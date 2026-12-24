@@ -5,6 +5,9 @@
 
 // The rivals' colours, in lane order (yours is gold, PAINT.lanes[0]). None is the turf's green
 // or the red of a crack, and none is ever the only sign: each goes with the rival's number.
+import { phrase, placeNumber, sentence } from "../../game/translate.js";
+import { language } from "../../game/language.js";
+import { table } from "../../languages/index.js";
 export const RIVALS = [
   "#3b82f6",
   "#f08a24",
@@ -56,7 +59,9 @@ export function tagOf(lane, L = "") {
 
 // A rival's name short enough for a callout: "Bot 4", a person's whole name.
 export const shortName = (lane, L = "") =>
-  lane?.cpu ? `Bot ${tagOf(lane, L)}` : (lane?.name ?? `Lane ${L}`);
+  lane?.cpu
+    ? sentence`Bot ${tagOf(lane, L)}`
+    : (lane?.name ?? sentence`Lane ${L}`);
 
 // A lane's kubbs down on the pitch it plays now (a clear sets up a fresh one: its splits run
 // on across them, so King Race's progress is not this).
@@ -108,13 +113,16 @@ export const crackComing = (view, lane, t = Infinity) =>
 export function comingWords(view, lane, t = Infinity) {
   const { lands, crack, wait, air } = nextBaton(view, lane, t);
   const more = [
-    ...(wait ? [`${wait} wait`] : []),
-    ...(air ? [`${air} in air`] : []),
+    ...(wait ? [sentence`${wait} wait`] : []),
+    ...(air ? [sentence`${air} in air`] : []),
   ].join(", ");
-  if (crack) return { line: "Next throw: crack", more };
+  if (crack) return { line: phrase("Next throw: crack"), more };
   if (lands)
-    return { line: `Next throw: ${lands} land${lands > 1 ? "" : "s"}`, more };
-  return { line: air ? `${air} in the air` : "", more: "" };
+    return {
+      line: sentence`Next throw: ${lands} land${lands > 1 ? "" : "s"}`,
+      more,
+    };
+  return { line: air ? sentence`${air} in the air` : "", more: "" };
 }
 
 // What became of the kubbs sent to lane `me` with the baton it threw between two views, or
@@ -250,7 +258,11 @@ export function lastFrom(view, L) {
 
 // Two kubbs and more with one baton.
 export const multiWord = (n) =>
-  n === 2 ? "Double!" : n === 3 ? "Triple!" : `${n} with one baton!`;
+  n === 2
+    ? phrase("Double!")
+    : n === 3
+      ? phrase("Triple!")
+      : sentence`${n} with one baton!`;
 
 const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const FIELD_FIRST = "Field kubbs first";
@@ -278,16 +290,16 @@ export function callouts(was, view, me = view?.lane ?? "A") {
       // took; what that blocked; then a crack, and why
       const clear = (b.clears ?? 0) > (a.clears ?? 0);
       const did = [
-        ...(clear ? ["Cleared"] : []),
-        ...(clear && a.cracks > b.cracks ? ["crack healed"] : []),
+        ...(clear ? [phrase("Cleared")] : []),
+        ...(clear && a.cracks > b.cracks ? [phrase("crack healed")] : []),
         ...(multi && !clear && !cracked ? [multiWord(took)] : []),
-        ...(land?.blocked ? [`blocked ${land.blocked}`] : []),
+        ...(land?.blocked ? [sentence`blocked ${land.blocked}`] : []),
       ];
       if (cracked || land?.cracked)
         out.push({
           rank: 4,
           kind: "bad",
-          text: `${did.length ? `${upper(did.join(", "))}, then cracked` : "Field full: cracked"} · ${of - b.cracks} left`,
+          text: sentence`${did.length ? sentence`${upper(did.join(", "))}, then cracked` : phrase("Field full: cracked")} · ${of - b.cracks} left`,
           // (told as the field is seen to crack: race.js CRACK_SHOW)
           crack: true,
         });
@@ -296,29 +308,30 @@ export function callouts(was, view, me = view?.lane ?? "A") {
           3.5,
           clear ? "clear" : "block",
           multi && !clear
-            ? `${did[0]} Blocked ${land.blocked}`
-            : `${upper(did.join(", "))}!`,
+            ? sentence`${did[0]} Blocked ${land.blocked}`
+            : sentence`${upper(did.join(", "))}!`,
         );
       else if (clear) add(3, "clear", upper(did.join(", ")));
       // a base kubb struck with the field still up was stood up again: say why
       if (b.last?.early?.length && b.last.t !== a.last?.t)
-        add(2, "bad", FIELD_FIRST);
+        add(2, "bad", phrase(FIELD_FIRST));
     } else if (b.out && !a.out) {
       const mine = b.out === "cracked" && by === me;
       add(
         mine ? 3 : 2,
         mine ? "good" : "out",
-        mine ? `You put ${who(L)} out` : `${who(L)} is out`,
+        mine ? sentence`You put ${who(L)} out` : sentence`${who(L)} is out`,
       );
-    } else if (cracked && by === me) add(2, "good", `You cracked ${who(L)}`);
+    } else if (cracked && by === me)
+      add(2, "good", sentence`You cracked ${who(L)}`);
   }
   // one baton that took two or more of yours, unless what it did to a rival or your pitch is
   // the news (one line a baton, the weightier)
   if (land?.blocked) {
-    const i = out.findIndex((c) => c.text === FIELD_FIRST);
+    const i = out.findIndex((c) => c.text === phrase(FIELD_FIRST));
     if (i >= 0) out.splice(i, 1);
   } else if (multi && !out.some((c) => c.rank >= 3 || c.kind === "good")) {
-    const i = out.findIndex((c) => c.text === FIELD_FIRST);
+    const i = out.findIndex((c) => c.text === phrase(FIELD_FIRST));
     if (i >= 0) out.splice(i, 1);
     add(2.5, "multi", multiWord(took));
   }
@@ -330,14 +343,14 @@ export function callouts(was, view, me = view?.lane ?? "A") {
     for (const a of view.many.attacks) {
       if (seen.has(key(a))) continue;
       if (a.from === me && !multi)
-        add(1, "good", `Sent ${a.n} to ${who(a.to)}`);
+        add(1, "good", sentence`Sent ${a.n} to ${who(a.to)}`);
       else if (a.to === me && isIn(view.lanes[me]))
-        add(2, "bad", `${who(a.from)} sent you ${a.n}`);
+        add(2, "bad", sentence`${who(a.from)} sent you ${a.n}`);
     }
   }
   if (stillIn(view) === 2 && stillIn(was) > 2 && isIn(view.lanes[me])) {
     const last = lanesIn(view).find((L) => L !== me && isIn(view.lanes[L]));
-    add(3, "clear", `Only ${who(last)} left`);
+    add(3, "clear", sentence`Only ${who(last)} left`);
   }
   return out.sort((a, b) => b.rank - a.rank);
 }
@@ -398,31 +411,38 @@ export function pressureWords(many, now) {
     many.pressureNext != null &&
     many.pressureNext > now &&
     many.pressureNext - now <= PRESS_SOON
-      ? `x${p + 1} in ${Math.ceil((many.pressureNext - now) / 1000)} s`
+      ? sentence`x${p + 1} in ${Math.ceil((many.pressureNext - now) / 1000)} s`
       : "";
   // ("x": the display face has no multiplication sign)
   return { now: `x${p}`, next };
 }
 
+// Some languages use a cardinal here (German, after Platz), and an ordinal on the live board.
+export const finishPlace = (n) =>
+  table[language.code].barePlace ? String(n) : ordinal(n);
+
 export const ordinal = (n) =>
-  n +
-  (n % 10 === 1 && n % 100 !== 11
-    ? "st"
-    : n % 10 === 2 && n % 100 !== 12
-      ? "nd"
-      : n % 10 === 3 && n % 100 !== 13
-        ? "rd"
-        : "th");
+  placeNumber(
+    n,
+    n +
+      (n % 10 === 1 && n % 100 !== 11
+        ? "st"
+        : n % 10 === 2 && n % 100 !== 12
+          ? "nd"
+          : n % 10 === 3 && n % 100 !== 13
+            ? "rd"
+            : "th"),
+  );
 
 // A lane in words for a screen reader.
 export function manyLaneWords(label, lane, cracksOut = 3) {
-  if (lane?.out) return `${label}: out`;
+  if (lane?.out) return sentence`${label}: out`;
   const inc = lane?.incoming ?? 0;
   const field = lane?.field?.length ?? 0;
   return [
-    `${label}: ${downNow(lane)} of 5 kubbs down`,
-    ...(field ? [`${field} in the field`] : []),
-    `${lane?.cracks ?? 0} of ${cracksOut} cracks`,
-    ...(inc ? [`${inc} coming`] : []),
+    sentence`${label}: ${downNow(lane)} of 5 kubbs down`,
+    ...(field ? [sentence`${field} in the field`] : []),
+    sentence`${lane?.cracks ?? 0} of ${cracksOut} cracks`,
+    ...(inc ? [sentence`${inc} coming`] : []),
   ].join(", ");
 }

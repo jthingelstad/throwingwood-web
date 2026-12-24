@@ -11,14 +11,15 @@
 // tag: the tag as readTag shows it (with its "#"), already checked by the caller.
 // COPIED and the button's data-copied are signals bound to the text and the attribute,
 // so a copy changes those two and draws nothing else.
+import { sentence, wordTable } from "../game/translate.js";
 import { useComputed, useSignal } from "@preact/signals";
 import { useRef } from "preact/hooks";
 
-export const TAG_LINE_TEXT = {
+export const TAG_LINE_TEXT = wordTable({
   copy: "COPY",
   copied: "COPIED",
-  label: (tag) => `Copy the tag ${tag}`,
-};
+  label: (tag) => sentence`Copy the tag ${tag}`,
+});
 
 export const COPIED_MS = 1600;
 

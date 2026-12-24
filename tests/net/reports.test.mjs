@@ -28,12 +28,13 @@ import {
   REPORT_MODES as CLIENT_MODES,
   ReportError,
   captureReport,
+  captureSettings,
   reportMessage,
   reportReady,
   sendReport,
 } from "../../src/net/report.js";
 import { Engine } from "../../src/engine/index.js";
-import { bundleLua } from "../../tools/lua-bundle.mjs";
+import { bundleLua, stagedEngine } from "../../tools/lua-bundle.mjs";
 import { parseRecord } from "../../tools/games.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 import { describeReport, replayReport } from "../../tools/reports.mjs";
@@ -174,6 +175,25 @@ const feedback = (extra = {}) => ({
   mode: "solo",
   text: "Love the sound.",
   ...extra,
+});
+
+test("feedback from Settings has no game and says which language was on", async () => {
+  const h = harness();
+  const state = captureSettings({
+    config: { version: "4.0.0", commit: "abc" },
+    win: { innerWidth: 375, innerHeight: 667, devicePixelRatio: 2 },
+    now: () => T0,
+  });
+  const { r } = reportMessage(state, { kind: "feedback", text: "KASTA" });
+  assert.equal(r.mode, "settings");
+  assert.equal(r.language, "en");
+  assert.equal(r.snapshots, undefined);
+  assert.deepEqual((await h.post(r)).json, { ok: true });
+  assert.equal(JSON.parse(h.kept()[0].text).report.language, "en");
+  const lines = describeReport({ t: T0, report: { ...r, language: "da" } });
+  assert.ok(lines.includes("  Language: da"));
+  const bad = await h.post(feedback({ language: "dansk" }));
+  assert.equal(bad.json.error, "bad-message");
 });
 
 test("a report with no kind is a throw report, kept with kind throw (older clients)", async () => {
@@ -857,4 +877,89 @@ test("describeReport: a player's text is printed without control characters, mar
   assert.ok(!lines.includes(bell));
   assert.match(lines, /Feedback: Hello \[2J\]0;title theregnirts \/ next line/);
   assert.match(lines, /untrusted text/);
+});
+
+test("a game mode's report names the mode and its game, is kept, and replays", async () => {
+  const engine = await Engine.create({
+    sources: await bundleLua(stagedEngine().dir),
+  });
+  const side = (name, key) => ({
+    name,
+    players: [{ name, key, level: "pro" }],
+  });
+  const KEYS = ["memberkeyaaaa111", "memberkeybbbb222"];
+  const played = (opts, step) => {
+    engine.newMatch({
+      mode: "match",
+      seed: 7,
+      cpu: ["A", "B"],
+      togo: false,
+      raising: "auto",
+      teams: {
+        A: side("Brave Birch", KEYS[0]),
+        B: side("Calm Cedar", KEYS[1]),
+      },
+      ...opts,
+    });
+    const start = engine.snapshot();
+    const trail = {
+      kind: "match",
+      start,
+      actions: [],
+      before: null,
+      now: start,
+    };
+    let now = -3000;
+    for (let i = 0; i < 3000 && trail.actions.length < 4; i++) {
+      now += 50;
+      const out = engine.frame(step(now));
+      const actions = out.actions ?? (out.action ? [out.action] : []);
+      if (!actions.length) continue;
+      trail.actions.push(...actions);
+      trail.before = trail.now;
+      trail.now = engine.snapshot();
+    }
+    return { trail, engine, phase: "aim", need: engine.need(), level: "pro" };
+  };
+  const h = harness();
+  const report = async (game, extra = {}) => {
+    const state = captureReport({ game, mode: "solo", win: {} });
+    Object.assign(state, extra);
+    const { r } = reportMessage(state, { kind: "feedback", text: "Fun." });
+    assert.deepEqual((await h.post(r)).json, { ok: true });
+    h.tick(1);
+    return JSON.parse(h.kept().at(-1).text);
+  };
+  const power = await report(
+    played({ variant: "power", scene: "forge" }, () => ({ dt: 0.25 })),
+  );
+  assert.equal(power.report.variant, "power");
+  assert.equal("game" in power.report, false);
+  assert.match(describeReport(power)[0], /feedback  solo power \[web\]/);
+  for (const key of KEYS)
+    assert.equal(JSON.stringify(power).includes(key), false, "no member id");
+  const again = replayReport(engine, power);
+  assert.deepEqual([again.kind, again.same], ["match", true]);
+
+  const game = played(
+    { variant: "speed", game: "kingrace", scene: "speedway" },
+    (now) => ({ dt: 0.05, now }),
+  );
+  const race = await report(game);
+  assert.deepEqual(
+    [race.report.variant, race.report.game],
+    ["speed", "kingrace"],
+  );
+  assert.equal(race.report.dropped, undefined);
+  // a late race of eight lanes is past the limit in one snapshot: what was typed, and
+  // which game it was, still go
+  const big = "x".repeat(REPORT_LIMITS.bytes);
+  const { report: late } = await report(game, {
+    snapshots: { start: big, before: big, now: big },
+  });
+  assert.deepEqual(late.dropped, ["history", "pieces", "after", "before"]);
+  assert.deepEqual(
+    [late.text, late.variant, late.game],
+    ["Fun.", "speed", "kingrace"],
+  );
 });

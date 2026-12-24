@@ -11,6 +11,8 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { SITE_NAME } from "./site.mjs";
+import { LOADING_SCRIPT } from "./layout.mjs";
+import { CHIP_COUNTERS } from "../ui/chip-art.js";
 
 export const MANIFEST_PATH = "/manifest.webmanifest";
 export const SW_PATH = "/sw.js";
@@ -76,6 +78,9 @@ export function precacheFiles({ config, assets, dist = "dist" }) {
   const files = new Set([
     assets.main,
     ...(assets.chunks ?? []),
+    ...(assets.words ?? []),
+    ...(assets.offline ?? []),
+    config.modePreview?.luaUrl,
     // the two stylesheets, tokens and all (tools/build.mjs buildStyles)
     assets.siteCss,
     assets.gameCss,
@@ -87,13 +92,14 @@ export function precacheFiles({ config, assets, dist = "dist" }) {
     "/apple-touch-icon.png",
     MANIFEST_PATH,
     REGISTER_SCRIPT,
+    LOADING_SCRIPT,
     "/js/start.js",
     "/js/opening.js",
     "/art/opening.png",
     // the tabs' own art (src/ui/look/bars.jsx, shell.jsx): the King, the chip, the
     // Badges tab's badge and the Backyard's bots
     "/art/avatars/day-king-256.png",
-    "/art/emotes/chips/counter.png",
+    ...CHIP_COUNTERS.map(([, file]) => file),
     "/art/badges/winner-club-128.png",
     "/art/bots/bot-beginner-128.png",
     "/art/bots/bot-club-128.png",

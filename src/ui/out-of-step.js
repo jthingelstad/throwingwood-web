@@ -8,9 +8,10 @@
 // (a head that is not the rebuilt one). The card is calm and accuses nobody: the match
 // stays where it last agreed, this browser sends nothing more for it, and the host may
 // take a player off the pitch, start a new match, or leave.
+import { sentence, wordTable } from "../game/translate.js";
 import { h } from "./dom.js";
 
-export const OUT_OF_STEP_WORDS = {
+export const OUT_OF_STEP_WORDS = wordTable({
   title: "Out of step",
   text: "This match is out of step. Wait for the host, or leave the pitch.",
   host: "This match is out of step. You can take a player off this pitch, start a new match, or leave.",
@@ -18,23 +19,23 @@ export const OUT_OF_STEP_WORDS = {
   wait: "WAIT",
   newMatch: "NEW MATCH",
   // the host's button for the member whose action was refused
-  takeOff: (name) => `TAKE OFF ${String(name).toUpperCase()}`,
+  takeOff: (name) => sentence`TAKE OFF ${String(name).toUpperCase()}`,
   // the status line over the pitch while the card is closed
   line: "THIS MATCH IS OUT OF STEP.",
-};
+});
 
 // The host's control on a member's row in the lobby, and its question.
-export const KICK_WORDS = {
+export const KICK_WORDS = wordTable({
   button: "TAKE OFF",
-  label: (name) => `Take ${name} off this pitch`,
-  title: (name) => `Remove ${name}?`,
+  label: (name) => sentence`Take ${name} off this pitch`,
+  title: (name) => sentence`Remove ${name}?`,
   text: (name) =>
-    `${name} leaves this pitch and cannot join it again. Anyone else can still join with the link.`,
+    sentence`${name} leaves this pitch and cannot join it again. Anyone else can still join with the link.`,
   // the act is plain, never marigold; Cancel is the quiet word on the left (the
   // Confirms board)
   yes: "REMOVE FROM PITCH",
   no: "CANCEL",
-};
+});
 
 // The out-of-step card (cards.notice). host: whether this browser is the host; kick:
 // { name, go } for the member whose action was refused, the host's only; newMatch and
@@ -56,7 +57,7 @@ export function outOfStepCard(
         [W.leave, leave, "quiet"],
       ];
   close = cards.notice({
-    kicker: `PITCH ${code}`,
+    kicker: sentence`PITCH ${code}`,
     title: W.title,
     text: host ? W.host : W.text,
     actions,

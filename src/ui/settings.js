@@ -1,3 +1,7 @@
+import { learning } from "../game/hand-learning.js";
+import { phrase, wordRows, wordTable } from "../game/translate.js";
+import { language, LANGUAGES } from "../game/language.js";
+import { localize } from "../game/messages.js";
 import { keyNamed } from "../game/inputs.js";
 import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 // The device's settings, in one place (the owner's settings sheet, 2026-11-20):
@@ -11,8 +15,9 @@ import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 import { h, button } from "./dom.js";
 import {
   THROWS,
-  THROW_NOTE,
+  throwNote,
   loadThrow,
+  loadHand,
   saveThrow,
 } from "../game/throw-level.js";
 import { prefs } from "../game/prefs.js";
@@ -25,7 +30,7 @@ import { youSheet } from "./you.js";
 import { canVibrate, hapticsOn } from "../game/king-moment.js";
 
 // The words (docs/SYSTEM.md "Words", Settings and the profile).
-export const SETTINGS_TEXT = {
+export const SETTINGS_TEXT = wordTable({
   title: "Settings",
   kept: "Kept on this device. Game options are in each game's lobby.",
   // the device's rows (the canvas's Settings board), for every player
@@ -40,7 +45,7 @@ export const SETTINGS_TEXT = {
   fromProfile: "From your profile.",
   // under a guest's name on a pitch (the lobby, the welcome card): changed in Settings
   inSettings: "Change your name in Settings.",
-};
+});
 
 // The solo card's, the lobby's and the welcome card's one name row: on the solo card the
 // device's name and CHANGE, which opens the name picker (src/ui/name-row.js; 2.1.2, the
@@ -74,7 +79,7 @@ export function youRow(
         names,
         kind: "player",
         text: name,
-        label: "Your name",
+        label: phrase("Your name"),
         key: `${key}-name`,
         onChange: (t) => setName?.(t),
       })
@@ -82,7 +87,11 @@ export function youRow(
   const fixed = h("span.name-text", { "data-test": `${key}-profile-name` });
   const mine = h(
     "div.you-profile",
-    { "data-test": `${key}-profile`, role: "group", "aria-label": "Your name" },
+    {
+      "data-test": `${key}-profile`,
+      role: "group",
+      "aria-label": phrase("Your name"),
+    },
     fixed,
     h("p.opt-note", SETTINGS_TEXT.fromProfile),
   );
@@ -116,12 +125,16 @@ export function guestName(key, name, settings) {
   return {
     el: h(
       "div.you-profile.you-guest",
-      { "data-test": `${key}-name`, role: "group", "aria-label": "Your name" },
+      {
+        "data-test": `${key}-name`,
+        role: "group",
+        "aria-label": phrase("Your name"),
+      },
       h(
         "div.you-guest-line",
         text,
         settings
-          ? button("SETTINGS", settings, "small quiet", {
+          ? button(phrase("SETTINGS"), settings, "small quiet", {
               "data-test": `${key}-name-settings`,
             })
           : null,
@@ -139,14 +152,14 @@ export function guestName(key, name, settings) {
 }
 
 // Throw side (src/game/game.js setMeterSide): the screen edge the throw's bar sits at.
-export const SIDES = [
+export const SIDES = wordRows([
   ["left", "Left"],
   ["right", "Right"],
-];
-export const SOUND = [
+]);
+export const SOUND = wordRows([
   ["on", "On"],
   ["off", "Off"],
-];
+]);
 
 // The rows for a device:
 //   { names, name, setName(t), profile, meterSide, setMeterSide(v),
@@ -167,7 +180,7 @@ export function deviceRows(
       names: dev.names,
       kind: "player",
       text: dev.name,
-      label: "Your name",
+      label: phrase("Your name"),
       key: "settings-name",
       onChange: (t) => dev.setName(t),
     });
@@ -190,7 +203,7 @@ export function deviceRows(
       ? h(
           "div.opt.opt-name",
           { "data-test": "settings-name-row" },
-          h("span.opt-label", "Your name"),
+          h("span.opt-label", phrase("Your name")),
           name.el,
         )
       : null,
@@ -200,7 +213,7 @@ export function deviceRows(
     dev.setMuted
       ? row(
           "mute",
-          "Sound",
+          phrase("Sound"),
           seg(
             SOUND,
             dev.muted ? "off" : "on",
@@ -209,7 +222,7 @@ export function deviceRows(
               render();
             },
             "sound",
-            "Sound",
+            phrase("Sound"),
           ),
         )
       : null,
@@ -218,7 +231,7 @@ export function deviceRows(
     dev.setHaptics
       ? row(
           "haptics",
-          "Haptics",
+          phrase("Haptics"),
           seg(
             SOUND,
             dev.haptics ? "on" : "off",
@@ -227,7 +240,7 @@ export function deviceRows(
               render();
             },
             "haptics",
-            "Haptics",
+            phrase("Haptics"),
           ),
         )
       : null,
@@ -236,7 +249,7 @@ export function deviceRows(
     dev.setThrowLevel
       ? wide(
           "menu-throw",
-          "Throw",
+          phrase("Throw", "noun"),
           seg(
             THROWS,
             dev.throwLevel,
@@ -245,16 +258,16 @@ export function deviceRows(
               render();
             },
             "throw",
-            "Throw",
+            phrase("Throw", "noun"),
             !!dev.throwLocked,
           ),
-          dev.throwLocked || THROW_NOTE,
+          throwNote(dev),
           "menu-throw-note",
         )
       : null,
     row(
       "menu-side",
-      "Throw side",
+      phrase("Throw side"),
       seg(
         SIDES,
         dev.meterSide,
@@ -263,7 +276,7 @@ export function deviceRows(
           render();
         },
         "meter-side",
-        "Throw side",
+        phrase("Throw side"),
       ),
     ),
   ].filter(Boolean);
@@ -272,7 +285,7 @@ export function deviceRows(
 // The same settings with no game around them: read from and written to the prefs
 // the game reads when it starts (src/game/game.js, src/game/sound.js). names: the
 // engine's door (src/game/names.js).
-export function prefsDevice(store = prefs, names) {
+export function prefsDevice(store = prefs, names, hand4 = false) {
   return {
     names,
     name: loadName(store, names),
@@ -288,9 +301,11 @@ export function prefsDevice(store = prefs, names) {
       this.meterSide = v === "left" ? "left" : "right";
       store.set("meterSide", this.meterSide);
     },
-    throwLevel: loadThrow(store),
+    throwLevel: hand4 ? loadHand(store) : loadThrow(store),
     setThrowLevel(v) {
-      this.throwLevel = saveThrow(store, v);
+      const previous = this.throwLevel;
+      this.throwLevel = saveThrow(store, v, hand4);
+      if (hand4 && this.throwLevel !== previous) learning.levelChanged();
     },
     muted: !!store.get("muted", false),
     setMuted(on) {
@@ -310,12 +325,16 @@ export function prefsDevice(store = prefs, names) {
 
 // /settings/: the device's settings as a card of their own, reached from the gear on
 // the web game's page, with DONE back to it. The engine is loaded for the names only.
-export function openSettingsPage(root, { home, names, release = null }) {
-  const dev = prefsDevice(prefs, names);
+export function openSettingsPage(
+  root,
+  { home, names, release = null, hand4 = false, onWrong = null },
+) {
+  const dev = prefsDevice(prefs, names, hand4);
   // the card is the page: its title is the page's one h1
   const body = settingsCard(dev, {
     done: home,
     release,
+    onWrong,
     heading: "h1",
   });
   root.append(h("div.scrim", body.el));
@@ -332,9 +351,9 @@ export function openSettingsPage(root, { home, names, release = null }) {
 // The /settings/ page (openSettingsPage) stays for links from elsewhere.
 export function openSettingsOver(
   root,
-  { names, release = null, onClose = null },
+  { names, release = null, onClose = null, hand4 = false },
 ) {
-  const dev = prefsDevice(prefs, names);
+  const dev = prefsDevice(prefs, names, hand4);
   let sheet = null;
   const card = settingsCard(dev, {
     done: () => sheet?.close(),
@@ -348,7 +367,7 @@ export function openSettingsOver(
     kicker: SETTINGS_TEXT.title,
     close: [SETTINGS_TEXT.back, "settings-back"],
     test: "settings-over",
-    page: () => openSettingsOver(root, { names, release, onClose }),
+    page: () => openSettingsOver(root, { names, release, onClose, hand4 }),
     body: [card.el],
     onClose: (why) => {
       card.destroy?.();
@@ -402,11 +421,39 @@ export function guestNameRow(dev, render) {
   );
 }
 
-// The Settings card: the device's settings alone (Jamie, 2026-12-11: "your profile and
-// the game settings should be two diff things"; the profile is src/ui/profile-page.js,
-// opened from the face on Pick a pitch). "Settings", "Kept on this device. Game options
-// are in each game's lobby.", for a guest "Your name for now" with SHUFFLE (signed in,
-// the name is the profile's), then "This device" and its rows.
+// Capture the session when the picker opens. An old card must not write
+// the newly signed-in player's choice or overwrite the guest preference.
+export function languageRow() {
+  const openedFor = language.owner;
+  return {
+    owner: openedFor,
+    label: localize("language.title"),
+    test: "settings-language",
+    value: language.choice ?? "auto",
+    choices: [
+      ["auto", localize("language.automatic")],
+      ...LANGUAGES.map((code) => [code, localize("language." + code)]),
+    ],
+    note: localize(language.signedIn ? "language.account" : "language.guest"),
+    locked: language.busy ? localize("language.saving") : null,
+    error: language.failed
+      ? localize("language.failed")
+      : language.missing
+        ? localize("language.missing")
+        : null,
+    onPick: (value) =>
+      language.select(value === "auto" ? null : value, openedFor),
+    // under the language, while the game speaks another than its own
+    wrong:
+      language.code === "en"
+        ? null
+        : phrase("Does a translation sound wrong? Tell us."),
+  };
+}
+
+// Settings and Your profile are separate (Jamie, 2026-12-11). A guest can
+// shuffle a name here. Signed in, the profile supplies the name. Keep the
+// device caption inside its section since Language can follow the account.
 //
 // The foot holds the version line at the left and DONE, a quiet word, at the right.
 // MENU opens it over the match (src/ui/menu.js) and /settings/ shows it alone, from the
@@ -414,11 +461,43 @@ export function guestNameRow(dev, render) {
 // listens for). release: { text } or null. heading: the title's element, "h2" over a
 // match, "h1" where the card is the page. It is drawn again when signing in or out
 // turns the name row on or off.
+// onWrong: opens the feedback card about a translation (src/ui/report.js), or null.
 // inPage: inside a page that has its own head (openSettingsOver): no title and no DONE
 export function settingsCard(
   dev,
-  { done, release = null, heading = "h2", inPage = false },
+  { done, release = null, heading = "h2", inPage = false, onWrong = null },
 ) {
+  const picker = h("section.you-section.settings-language", {
+    "data-test": "settings-language",
+  });
+  function drawLanguage(held = false) {
+    const row = languageRow();
+    picker.setAttribute("lang", language.code);
+    const bar = seg(
+      row.choices,
+      row.value,
+      row.onPick,
+      "language",
+      row.label,
+      !!row.locked,
+    );
+    picker.replaceChildren(
+      h("span.you-label", row.label),
+      bar,
+      h("p.you-muted", { role: "status" }, row.error ?? row.locked ?? row.note),
+      row.wrong && onWrong
+        ? button(row.wrong, onWrong, "quiet settings-wrong", {
+            "data-test": "translation-wrong",
+          })
+        : "",
+    );
+    if (held && !row.locked)
+      bar
+        .querySelector('[aria-checked="true"]')
+        ?.focus({ preventScroll: true });
+  }
+  drawLanguage();
+
   const page = heading === "h1";
   const sub = heading === "h1" ? "h2" : "h3";
   const el = h(`div.card.menu.settings${page ? ".settings-page" : ""}`, {
@@ -427,7 +506,7 @@ export function settingsCard(
     "aria-label": SETTINGS_TEXT.title,
   });
   // signed in with a profile: the guest's name row goes (the name is the profile's,
-  // changed on Your profile); Settings is the device's settings alone either way
+  // changed on Your profile)
   const signedIn = () => !!dev.profile;
   let shape = null;
   const render = () => {
@@ -447,16 +526,13 @@ export function settingsCard(
         { "data-test": "settings-heading" },
         SETTINGS_TEXT.device,
       ),
+      h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
       ...rows,
-      button(CHECK_LABEL, () => showCheck(), "wide", {
+      button(phrase(CHECK_LABEL), () => showCheck(), "wide", {
         "data-test": "controller-check",
       }),
     );
-    const body = [
-      h("p.you-muted", { "data-test": "settings-kept" }, SETTINGS_TEXT.kept),
-      profiled ? null : guestNameRow(dev, render),
-      device,
-    ];
+    const body = [profiled ? null : guestNameRow(dev, render), device, picker];
     el.replaceChildren(
       inPage
         ? ""
@@ -480,6 +556,17 @@ export function settingsCard(
       ),
     );
   };
+  let drawnLanguage = language.code;
+  const stopLanguage = language.subscribe(() => {
+    // Only the picker needs to change during a save. Once the locale
+    // changes, rebuild the whole card, including its title and controls.
+    const held = picker.contains?.(globalThis.document?.activeElement);
+    if (language.code !== drawnLanguage) {
+      drawnLanguage = language.code;
+      render();
+    }
+    drawLanguage(held);
+  });
   render();
   // the profile came or went (src/game/profile.js): drawn again while the card is up;
   // a card taken away stops listening at the next change
@@ -507,6 +594,7 @@ export function settingsCard(
     render,
     destroy() {
       shown = false;
+      stopLanguage();
       stop();
     },
   };

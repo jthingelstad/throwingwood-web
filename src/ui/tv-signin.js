@@ -7,11 +7,12 @@
 //
 // While accounts are off (socialOn("accounts")) the page says only that signing in is
 // not open, and asks the api nothing.
+import { sentence, wordTable } from "../game/translate.js";
 import { h, button } from "./dom.js";
 import { accountWords } from "../net/account.js";
 import { openSignIn } from "./account.js";
 
-export const TV_TEXT = {
+export const TV_TEXT = wordTable({
   title: "Sign in a TV",
   off: "Signing in is not open yet.",
   checking: "Checking...",
@@ -20,7 +21,7 @@ export const TV_TEXT = {
   next: "NEXT",
   signedOut: "Sign in on this phone first. Then this phone signs in the TV.",
   signIn: "SIGN IN",
-  ask: (name) => `Sign in the Apple TV as ${name}?`,
+  ask: (name) => sentence`Sign in the Apple TV as ${name}?`,
   you: "you",
   note: "Only do this for a TV in front of you. It can then make and host pitches as you.",
   confirm: "SIGN IN THE TV",
@@ -29,7 +30,7 @@ export const TV_TEXT = {
   busy: "Signing in the TV...",
   done: "Done. Your TV is signed in.",
   bad: "That is not a TV code. It has 8 letters and numbers.",
-};
+});
 const T = TV_TEXT;
 
 // The TV's code as the address or a person gives it: 8 of the tags' letters and

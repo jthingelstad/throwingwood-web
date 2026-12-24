@@ -15,7 +15,7 @@ import { esc, gamePage, page } from "./layout.mjs";
 import { heroScene } from "./art.mjs";
 import { signup } from "./newsletter.mjs";
 import { homeData, iosData } from "./structured.mjs";
-import { ONLINE_NOTE } from "./versions.mjs";
+import { IOS, ONLINE_NOTE } from "./versions.mjs";
 import {
   ANDROID_PREVIEW,
   ANDROID_REPO,
@@ -37,6 +37,7 @@ import {
 } from "./site.mjs";
 
 import { img } from "./media.mjs";
+import { chipArt } from "../ui/chip-art.js";
 
 // The engine's golden corpus, as vendored: /engine/ counts it, never a number
 // typed by hand (it said 505 after 0.9.0 made it 523).
@@ -159,7 +160,7 @@ function hero(base) {
   return `<section class="hero hero--landing hero--park">
   <div class="frame hero__inner hero__split">
     <div class="hero__text">
-      <p class="hero__new"><a href="#new"><span class="hero__new-tag">New</span> Chips, badges and emotes</a></p>
+      <p class="hero__new"><a href="#new"><span class="hero__new-tag">New</span> Three more game modes</a></p>
       <h1 class="hero__title hero__headline">Grab your friends. Topple the king.</h1>
       <p class="lede hero__lede">Kubb is a Swedish lawn game. Throw wooden batons to knock over the other team’s kubbs, then knock over the king. Play it free in your browser.</p>
       <div class="actions">
@@ -187,6 +188,7 @@ function facts(inStore = {}) {
   const apps = [
     "iPhone",
     "iPad",
+    "Mac",
     "Android (preview)",
     tv && "Apple TV",
     vision && "Vision Pro",
@@ -250,7 +252,7 @@ function throwSection() {
   return `<section class="band band--grass throw" id="throw" aria-labelledby="throw-title">
   <div class="frame throw__inner">
     <figure class="throw__phone">
-      ${phone("app-throw", "Throwing in practice on a phone: the baton's line down the pitch, the steps THROW, POWER and RELEASE, and the THROW button.")}
+      ${phone("app-throw", "Throwing in practice on a phone: a hand swings the baton back round an arc toward the white stripes marked POWER, with the gold mark for RELEASE ahead.")}
       <span class="throw__tok" aria-hidden="true">TOK!</span>
     </figure>
     <div class="throw__text">
@@ -266,6 +268,10 @@ function throwSection() {
 </section>`;
 }
 
+const CHIP_IMG = Object.entries(chipArt(72))
+  .map(([k, v]) => `${k}="${esc(String(v))}"`)
+  .join(" ");
+
 // Chips, emotes and badges (3.0): the reward for playing and the way to rub it in,
 // never a price list. The numbers come from src/chips/chips.json and the emote catalog.
 function rewards(base) {
@@ -279,10 +285,10 @@ function rewards(base) {
   ];
   return `<section class="frame rewards" id="rewards" aria-labelledby="rewards-title">
   <h2 class="display rewards__title" id="rewards-title">Earn chips as you play</h2>
-  <p class="section__lede rewards__lede">Sign in to earn chips for your first ${CHIPS.perDay} eligible matches each day. Each new badge level earns extra chips. Spend them on emotes.</p>
+  <p class="section__lede rewards__lede">Sign in to earn chips. Kubb pays for your first ${CHIPS.perDay} eligible matches each day, and each of the other games has its own number. Each new badge level earns extra chips. Spend them on emotes.</p>
   <ul class="rewards__list">
     <li class="rewards__one">
-      <div class="rewards__art"><img class="rewards__chip" src="/art/emotes/chips/counter.png" width="72" height="72" alt="" loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
+      <div class="rewards__art"><img class="rewards__chip" ${CHIP_IMG} loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
       <h3>Chips</h3>
       <p>Finish a match, win, beat a harder bot, win again. Chips are earned, never bought.</p>
     </li>
@@ -416,6 +422,46 @@ export const SCENE_TILES = [
   ["neon", "Techno"],
   ["mars", "Mars"],
 ];
+// The game's modes, each a link to its part of /modes/: the picture and the name the
+// game's own home shows (src/modes/, src/ui/look/kubb-mode.svg). Decorative pictures.
+const modeArt = (file) =>
+  fs
+    .readFileSync(new URL(`../${file}`, import.meta.url), "utf8")
+    .replace("<svg ", '<svg class="mode-tile__art" aria-hidden="true" ');
+export const MODE_TILES = [
+  ["ui/look/kubb-mode.svg", "Kubb", "The lawn game.", "kubb"],
+  [
+    "modes/baseball/art.svg",
+    "Baseball Kubb",
+    "Six innings. Each baseline kubb is a run.",
+    "baseball-kubb",
+  ],
+  [
+    "modes/speed/art.svg",
+    "Speed Kubb",
+    "A race. Everyone throws at once.",
+    "speed-kubb",
+  ],
+  [
+    "modes/power/art.svg",
+    "Power Kubb (Beta)",
+    "Earn power as you play. Spend it on moves.",
+    "power-kubb-beta",
+  ],
+];
+function modesSection() {
+  return `<section class="frame modes" id="modes" aria-labelledby="modes-title">
+  <h2 class="display modes__title" id="modes-title">Four games to play</h2>
+  <ul class="mode-grid">
+    ${MODE_TILES.map(
+      ([file, name, line, id]) =>
+        `<li><a class="mode-tile" href="/modes/#${id}">${modeArt(file)}<span class="scene-tile__name">${esc(name)}</span></a><p>${esc(line)}</p></li>`,
+    ).join("\n    ")}
+  </ul>
+  <p><a class="more" href="/modes/">How each mode plays</a></p>
+</section>`;
+}
+
 const sceneAnchor = (name) =>
   name
     .toLowerCase()
@@ -449,10 +495,10 @@ function backSection(base) {
       <p class="back__go"><a class="button" href="${esc(gameHome(base))}">Play</a> <a class="more" href="/changelog/">Everything that’s new</a></p>
     </div>
     <ul class="back__list">
-      <li>A new throw: tap THROW, then time the swing.</li>
-      <li>Chips for your first ${CHIPS.perDay} eligible matches each day, and emotes to spend them on.</li>
-      <li>Badges to earn, at Beginner, Club and Pro.</li>
-      <li>Your own name, and a name for your pitch.</li>
+      <li>Three more <a href="/modes/">game modes</a>: Baseball Kubb, Speed Kubb and Power Kubb, which is in beta.</li>
+      <li>A new throw: a hand swings the baton and you tap three times. Practice has a lesson.</li>
+      <li>The game in English, Swedish, German, Spanish, Danish, French or Dutch.</li>
+      <li>Chips and badges in every game.</li>
     </ul>
   </div>
 </section>`;
@@ -502,6 +548,7 @@ function landing({ tinylytics, config = {} }) {
 ${facts()}
 ${together(base)}
 ${throwSection()}
+${modesSection()}
 ${rewards(base)}
 ${scenesSection()}
 ${platforms(config)}
@@ -513,7 +560,7 @@ ${signup({ size: "big" })}`;
     title: HOME_TITLE,
     shareTitle: SITE_TITLE,
     description:
-      "Play kubb free in your browser with friends or a bot. Also on iPhone, iPad, Apple TV and Apple Vision Pro. Try the Android preview.",
+      "Play kubb free in your browser with friends or a bot. Also on iPhone, iPad, Mac, Apple TV and Apple Vision Pro. Try the Android preview.",
     body,
     bodyClass: "landing",
     tinylytics,
@@ -612,13 +659,18 @@ export function appleTvVision(inStore = {}, testflight = TESTFLIGHT_URL) {
 </section>`;
 }
 
+// The apps have the modes from 4.0: /ios/ says so once the App Store does
+// (src/site/versions.mjs IOS, raised the day Apple releases it).
+export const modesInApp = (appStore = IOS.appStore) =>
+  Number(String(appStore).split(".")[0]) >= 4;
+
 function ios({ tinylytics, config = {} }) {
   const body = `<section class="hero">
   <div class="frame hero__inner hero__split">
     <div class="hero__text">
       ${APP_STORE_URL ? "" : `<p class="label kicker">In beta on TestFlight</p>`}
-      <h1 class="display">On iPhone and iPad</h1>
-      <p class="lede">Kubb in the palm of your hand. Wind up with your thumb and feel the meter tick. On an iPad the pitch is just bigger. There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
+      <h1 class="display">On iPhone, iPad and Mac</h1>
+      <p class="lede">Kubb in the palm of your hand. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} On an iPad the pitch is just bigger. There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
       ${iosJoin()}
     </div>
     <div class="phones">
@@ -632,7 +684,12 @@ function ios({ tinylytics, config = {} }) {
   <ul class="features">
     <li><h3>Play online</h3><p>Join a pitch with a link or a code. Phones and browsers meet in the same lobby.</p></li>
     <li><h3>Play a bot</h3><p>Play a full match against a bot. Stop partway and pick it up later.</p></li>
-    <li><h3>Practice</h3><p>Pick a scene, tap a kubb and throw. Nothing counts.</p></li>
+    ${
+      modesInApp()
+        ? `<li><h3>Game modes</h3><p>Baseball Kubb, Speed Kubb and Power Kubb (Beta) beside Kubb. <a href="/modes/">How each plays</a>.</p></li>
+    `
+        : ""
+    }<li><h3>Practice</h3><p>Pick a scene, tap a kubb and throw. Nothing counts.</p></li>
     <li><h3>Hear the wood</h3><p>Wood knocks when it hits. The king rings when he falls. Sound and the buzz each have their own switch.</p></li>
     <li><h3>Replays</h3><p>Watch a finished match again, throw by throw. Share its link.</p></li>
     <li><h3>The score sheet</h3><p>Every match is written down in Planet Kubb Notation. Copy it at the end.</p></li>
@@ -655,8 +712,8 @@ ${storeSections()}
 ${signup()}`;
   return page({
     path: "/ios/",
-    title: `iPhone, iPad, Apple TV and Vision Pro · ${SITE_TITLE}`,
-    description: `Kubb: Throwing Wood for iPhone and iPad${APP_STORE_URL ? ", free on the App Store" : ", in beta on TestFlight"}. Throw with your thumb and play friends on the web.`,
+    title: `iPhone, iPad, Mac, Apple TV and Vision Pro · ${SITE_TITLE}`,
+    description: `Kubb: Throwing Wood for iPhone, iPad and Mac${APP_STORE_URL ? ", free on the App Store" : ", in beta on TestFlight"}. Throw with your thumb and play friends on the web.`,
     body,
     tinylytics,
     ld: iosData(),
@@ -808,7 +865,7 @@ function playdate({ tinylytics, config = {} }) {
 </section>
 <section class="frame prose" aria-labelledby="open">
   <h2 class="display" id="open">The same game, in color</h2>
-  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on iPhone, iPad, Apple TV and Apple Vision Pro</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
+  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on iPhone, iPad, Mac, Apple TV and Apple Vision Pro</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
   <p>The Playdate game is open source. Its code is ${external(PLAYDATE_REPO, "on GitHub")}.</p>
 </section>
 ${signup()}`;
@@ -891,8 +948,8 @@ ${piecesSection(config.pieces)}
     <article class="card">
       <h3 class="card__title">150 tournament games</h3>
       <p>Volunteers scored 150 tournament games by hand, throw by throw. We had the bots play and compared.</p>
-      <p>From the 8 meter line, the best bot hits a base kubb 33.5% of the time. Real players hit 32.7%. At the king it is 82.8% to 83.8%.</p>
-      <p>Taking two field kubbs with one baton is harder. The bot does it 5.7% of the time. Real players do it 16%.</p>
+      <p>The best bot is better than the average tournament player. From the 8 meter line it hits a base kubb 58% of the time. Real players hit 33%. At the king it is 96% to 84%.</p>
+      <p>Taking two field kubbs with one baton is harder. The bot does it 25% of the time. Real players do it 16%.</p>
     </article>
     <article class="card">
       <h3 class="card__title">220 moments on video</h3>

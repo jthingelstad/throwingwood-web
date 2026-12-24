@@ -61,7 +61,7 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
   assert.equal(byTest(shell.el, "mode-now").dataset.mode, "one");
   const card = byTest(shell.el, "mode-card");
   assert.match(card.textContent, /Its place/);
-  assert.match(card.textContent, /9 innings · you vs /);
+  assert.match(card.textContent, /9 innings\s· you vs /);
   assert.equal(
     byTest(shell.el, "mode-play").getAttribute("href"),
     "/p/x?solo=1&variant=one&play=1",
@@ -79,6 +79,29 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
     [null, -1],
     ["two", -1],
   ]);
+});
+
+test("every mode's card says its own chip games left, and Beta only where it is", () => {
+  const shell = home();
+  shell.set({
+    modes: [KUBB_MODE, A, { ...B, beta: true }],
+    today: { paid: 5, of: 5 },
+    modesToday: { one: { paid: 2, of: 5 }, two: { paid: 0, of: null } },
+    mode: "one",
+  });
+  const said = (id) => {
+    const card = byTest(shell.el, id);
+    return byTest(card, "look-chipline")?.textContent.trim() ?? null;
+  };
+  const tag = () => byTest(shell.el, "mode-card").all(".lk-mode-tag");
+  assert.equal(said("mode-card"), "3 more chip games today");
+  assert.equal(said("look-backyard"), "No more chip games today");
+  assert.equal(tag().length, 0, "a mode that is not in beta has no label");
+  shell.set({ mode: "two" });
+  assert.equal(said("mode-card"), null, "a mode with no limit says nothing");
+  assert.equal(tag()[0].textContent, "Beta");
+  shell.set({ who: { state: "out" }, mode: "one" });
+  assert.equal(said("mode-card"), "Sign in to earn chips and badges");
 });
 
 test("a tap opens every mode, and picking one closes it", () => {
@@ -184,4 +207,12 @@ test("a picture that does not load leaves the one before it", async () => {
   );
   await scenery.show(good);
   assert.equal(el.all("img").length, 1);
+});
+
+test("a mode's name in a list is its module's own", async () => {
+  const { loadMode, modeIds, modeName } =
+    await import("../../src/modes/index.js");
+  for (const id of modeIds())
+    assert.equal(modeName(id), (await loadMode(id)).name);
+  assert.equal(modeName("chess"), null);
 });

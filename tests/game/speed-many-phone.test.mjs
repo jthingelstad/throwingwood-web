@@ -36,12 +36,17 @@ const viewOf = (words) =>
   fixtures.steps.find((s) => s.label === `Second game: ${words}`).view;
 
 let who = 0;
-async function open(width, height, { large = false, game = "many" } = {}) {
+async function open(
+  width,
+  height,
+  { large = false, game = "many", language } = {},
+) {
   const ctx = await site.browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
     isMobile: width < 1000,
     hasTouch: width < 1000,
+    ...(language ? { locale: language } : {}),
   });
   const page = await ctx.newPage();
   const errors = [];
@@ -165,6 +170,52 @@ for (const [w, h, large] of [
         const { field, plate } = got.parts;
         assert.ok(field[2] <= plate[2], `field ${field} past ${plate}`);
       }
+      assert.deepEqual(errors, []);
+      await ctx.close();
+    },
+  );
+
+// Every language's longest lines, whole and in their places.
+for (const [language, w, h] of [
+  ["sv", 375, 667],
+  ["de", 375, 667],
+  ["es", 375, 667],
+  ["es", 667, 375],
+])
+  browserTest(
+    `the second game's lines fit in ${language} at ${w}×${h}`,
+    async () => {
+      const { ctx, page, errors } = await open(w, h, { language });
+      const lang = await page.evaluate(() => document.documentElement.lang);
+      assert.match(lang, new RegExp(`^${language}`));
+      const full = viewOf("full, a crack coming");
+      full.lanes.A.waiting = [
+        { from: "H", n: 17, at: -1 },
+        { from: "E", n: 12, at: 9e9 },
+      ];
+      const got = await page.evaluate(measure, { views: [full] });
+      const { field, plate } = got.parts;
+      assert.ok(field[2] <= plate[2], `${got.coming}: ${field} past ${plate}`);
+      assert.ok(!over(field, got.others.minimap), got.coming);
+      // the longest callout: what a baton blocked, and then a crack
+      const was = structuredClone(full);
+      const now = structuredClone(viewOf("cracked, one left"));
+      const said = await page.evaluate(
+        async ([was, now]) => {
+          const { hud } = window.__kubb.game.modeHost.parts;
+          hud.update(was);
+          hud.update(now);
+          const el = document.querySelector(".many-hit");
+          for (let i = 0; i < 100 && !el.textContent; i++) {
+            hud.tick();
+            await new Promise((r) => setTimeout(r, 30));
+          }
+          return [el.textContent, el.scrollWidth, el.clientWidth];
+        },
+        [was, now],
+      );
+      assert.ok(said[0], "a callout");
+      assert.ok(said[1] <= said[2], `${said}`);
       assert.deepEqual(errors, []);
       await ctx.close();
     },

@@ -1,6 +1,8 @@
 import { ApiError } from "./checks.mjs";
+import { CHIPS_RECENT } from "./chips.mjs";
 import { createModeBadges } from "./mode-badges.mjs";
 import { createModeChips } from "./mode-chips.mjs";
+import { modePayments } from "./mode-games.mjs";
 import { variantAsked } from "./social.mjs";
 
 // Authentication and account transactions stay with createAccounts.
@@ -52,12 +54,16 @@ export function rewardRoutes({
   }
 
   // GET account/chips (API.md "Chips"): the balance, today's matches paid and the
-  // newest payments. Badge levels reached and not yet paid are paid first.
+  // newest payments. Badge levels reached and not yet paid are paid first. A client that
+  // knows the game modes asks with `variant=any`: the same answer, with each of the
+  // account's modes' day and run (`modes`), and every mode's payments among Kubb's
+  // (`payments`). One that names no mode is told of none.
   async function chipsRoute(req) {
     badgesOn();
     const { id, acct } = await signedIn(req);
     // a game mode's day and run of wins, beside the same balance (API.md "Modes")
-    const variant = variantAsked(req);
+    const asked = variantAsked(req, { any: true });
+    const variant = asked === "any" ? null : asked;
     if (variant && !acct.modes?.includes(variant))
       throw new ApiError("variant", "Your account does not have that mode.");
     try {
@@ -70,13 +76,25 @@ export function rewardRoutes({
     await badges.gifts.pay(id);
     // its modes' matches still waiting for a check, whose chips are not in yet; a mode's
     // that was taken away too
-    await modeChecks?.look(
-      id,
-      variant ? [variant] : [...(acct.modes ?? []), ...(acct.modesEnded ?? [])],
-    );
+    const held = [...(acct.modes ?? []), ...(acct.modesEnded ?? [])];
+    await modeChecks?.look(id, variant ? [variant] : held);
     if (variant) return json(200, await modeChips.mine(id, variant));
     const mine = await badges.chips.mine(id);
-    return json(200, { ...mine, news: await newsOf(id) });
+    const answer = { ...mine, news: await newsOf(id) };
+    if (asked !== "any") return json(200, answer);
+    const [modes, paid] = await Promise.all([
+      Promise.all(
+        (acct.modes ?? []).map(async (v) => {
+          const { today, streak } = await modeChips.mine(id, v);
+          return { variant: v, today, streak };
+        }),
+      ),
+      modePayments(store, id, held, CHIPS_RECENT),
+    ]);
+    const payments = [...mine.recent, ...paid]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, CHIPS_RECENT);
+    return json(200, { ...answer, modes, payments });
   }
 
   // ---------- gifts (gifts.mjs, API.md "Gifts") ----------

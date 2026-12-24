@@ -11,6 +11,8 @@ import {
   render,
   wordsFor,
 } from "../../src/site/markdown.mjs";
+import { llmsTxt } from "../../src/site/llms.mjs";
+import { lessonHref } from "../../src/game/hand.js";
 import { PAGES } from "../../src/site/pages.mjs";
 import { PLAY_ORIGIN } from "../../src/site/site.mjs";
 import { contentType } from "../../tools/delivery-plan.mjs";
@@ -73,10 +75,42 @@ test("content: every file has its front matter, and each page is in the site", (
   for (const f of MARKDOWN_PAGES) {
     const page = PAGES.find((p) => p.path === f.path);
     assert.ok(page && !page.noindex, `${f.path} is an indexed page`);
-    assert.deepEqual(page.sources, [`content/${f.path.slice(1, -1)}.md`]);
+    assert.deepEqual(page.sources, [
+      `content/${f.path.slice(1, -1)}.md`,
+      ...(f.path === "/throw/"
+        ? ["content/throw-hand.md", "content/throw-meter.md"]
+        : []),
+    ]);
   }
   assert.throws(() => parse("no fences"), /front matter/);
   assert.match(fragment("rules-in-full"), /id="the-rules-in-full"/);
+});
+
+test("support, throw, rules and llms.txt teach the throw in the build", () => {
+  const page = (path, config = {}) =>
+    PAGES.find((p) => p.path === path).render({ config });
+  const stage = { stage4: true };
+  const help = page("/support/", stage);
+  for (const html of [help, page("/throw/", stage)]) {
+    assert.match(html, /Tap, click or press Space once for each step/);
+    assert.match(
+      html,
+      /THROW.*backswing.*POWER.*white stripes.*RELEASE.*gold mark/s,
+    );
+    assert.match(html, /You still have your baton/);
+    assert.doesNotMatch(html, /ring drops|solid mark/);
+  }
+  for (const html of [page("/rules/", stage), llmsTxt(stage)])
+    assert.match(html, /THROW.*white stripes.*POWER.*gold mark.*RELEASE/);
+  assert.match(help, /choose Easy under Throw in Settings/);
+  assert.match(help, /first swing waits for you at each mark/);
+  for (const gameBase of ["", PLAY_ORIGIN]) {
+    const support = page("/support/", { ...stage, gameBase });
+    assert.ok(support.includes(`href="${gameBase}${lessonHref()}"`));
+  }
+  for (const html of [page("/throw/"), page("/rules/"), llmsTxt()])
+    assert.match(html, /solid mark/);
+  assert.doesNotMatch(page("/support/"), /guided throw|lesson=hand/);
 });
 
 test("content: each page renders with its title, words and links", () => {
@@ -133,4 +167,47 @@ test("/scenes/: a clip for each of the nine scenes, file and poster present", ()
         `${c}${ext}`,
       );
   assert.equal(contentType("landing/video/day.mp4"), "video/mp4");
+});
+
+test("/modes/: Power Kubb's and Speed Kubb's numbers are the engine's", () => {
+  const lua = (file) =>
+    fs.readFileSync(
+      new URL(`../../vendor/engine-staged/modes/${file}`, import.meta.url),
+      "utf8",
+    );
+  // the page's words, without its tags
+  const page = PAGES.find((p) => p.path === "/modes/")
+    .render({ config: {} })
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&#39;", "'");
+  const power = lua("power/numbers.lua");
+  const moves = [
+    ...power.matchAll(/id = "\w+", name = "([^"]+)"[\s\S]*?cost = (\d+)/g),
+  ];
+  assert.equal(moves.length, 8);
+  for (const [, name, cost] of moves)
+    assert.ok(page.includes(`${name}, ${cost}.`), `${name} costs ${cost}`);
+  const pay = (key) => power.match(new RegExp(`\\b${key} = (\\d+),`))[1];
+  for (const [words, key] of [
+    ["Throw a baton: ", "baton"],
+    ["Knock down a field kubb: ", "field"],
+    ["Knock down a baseline kubb: ", "base"],
+    ["Knock down more than one kubb with a baton: ", "extra"],
+    ["Lose a baseline kubb: ", "lost"],
+  ])
+    assert.ok(page.includes(`${words}${pay(key)}`), key);
+  assert.ok(page.includes(`hold up to ${pay("cap")}`));
+  // the words on the page beside these say the same
+  assert.match(lua("baseball/rules.lua"), /INNINGS = 6 [\s\S]*STRIKES = 3\b/);
+  assert.match(lua("speed/mode.lua"), /limit = 300000/);
+  const many = lua("speed/many.lua");
+  for (const rule of [
+    /limit = 600000/,
+    /fieldMax = 5/,
+    /cracksOut = 3/,
+    /pressureFrom = 45000/,
+    /pressureStep = 30000/,
+    /healOnClear = 1/,
+  ])
+    assert.match(many, rule);
 });

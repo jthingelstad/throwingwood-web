@@ -511,7 +511,7 @@ browserTest(
       window.__stage = (turn, of) => {
         const need = (n) => ({
           kind: "raise",
-          team: "YOU",
+          team: "BJöRK", // the engine's own capitals are ASCII alone
           turn,
           kubb: `k${turn}-${n}`,
           n,
@@ -538,6 +538,10 @@ browserTest(
     const auto = () => page.evaluate(() => window.__kubb.game.autoRaise);
     await page.waitForSelector("[data-test=raise-auto]");
     assert.ok(await has("raise-auto-all"), "AUTO ALL with more to raise");
+    assert.match(
+      await page.locator("[data-test=raise] .kicker").textContent(),
+      /^BJÖRK /,
+    );
 
     // AUTO ALL: the rest of this turn's, each on the engine's choice
     const t0 = Date.now();
@@ -2316,7 +2320,10 @@ browserTest(
           null,
           { timeout: 2000 },
         );
-      await page.focus("[data-test=menu]");
+      // Enter is MENU's once a player went to it with Tab, else the throw's (game-input.js)
+      for (let i = 0; i < 20 && (await focused()) !== "menu"; i++)
+        await page.keyboard.press("Tab");
+      assert.equal(await focused(), "menu");
       await page.keyboard.press("Enter");
       await page.waitForSelector("[data-test=menu-card]");
       await page.keyboard.press("Escape");
@@ -2325,7 +2332,7 @@ browserTest(
         ["menu-sheet", "sheet-card", "Score sheet"],
         ["report", "report-card", "Send feedback"],
       ]) {
-        await page.keyboard.press("Enter");
+        await page.click("[data-test=menu]");
         await page.waitForSelector("[data-test=menu-card]");
         await page.click(`[data-test=${open}]`);
         await page.waitForSelector(`[data-test=${card}]`);
@@ -2586,20 +2593,25 @@ browserTest(
       // badges on: the badge moment over the winner card is skipped
       await skipBadgeMoment(page);
       try {
-        await page.click("[data-test=start]");
-        await waitPhase(page, "aim", 10000);
-        // the device's clock some minutes on, as if the match had gone on that long
-        await page.evaluate((ahead) => {
+        // the device's clock, set five seconds into its minute: a length is in whole
+        // minutes, and a match this short must not run over the turn of one
+        await page.evaluate(() => {
           const Real = Date;
-          const shift = ahead * 60000;
+          window.__shift = 5000 - (Real.now() % 60000);
           window.Date = class extends Real {
             constructor(...a) {
-              super(...(a.length ? a : [Real.now() + shift]));
+              super(...(a.length ? a : [Real.now() + window.__shift]));
             }
             static now() {
-              return Real.now() + shift;
+              return Real.now() + window.__shift;
             }
           };
+        });
+        await page.click("[data-test=start]");
+        await waitPhase(page, "aim", 10000);
+        // then some minutes on, as if the match had gone on that long
+        await page.evaluate((ahead) => {
+          window.__shift += ahead * 60000;
         }, ahead);
         await page.click("[data-test=menu]");
         await page.click("[data-test=menu-resign]");
@@ -2764,9 +2776,13 @@ browserTest("a match against the computer survives a reload", async () => {
 browserTest(
   "a kept match from a newer engine stays on the device, through another match",
   async () => {
-    const save = JSON.parse(
-      fs.readFileSync("tests/fixtures/solo-save-4.1.json", "utf8"),
-    );
+    // said to be from an engine no page carries yet: this page plays 4.1
+    const save = {
+      ...JSON.parse(
+        fs.readFileSync("tests/fixtures/solo-save-4.1.json", "utf8"),
+      ),
+      engine: "99.0",
+    };
     const page = await open(env, "/p/abcdefgh?solo=1&nohowto=1", "desktop", {
       prefs: { throwsMade: 5, solo: { scene: "day", computer: "club" } },
       init: (s) => {
