@@ -18,7 +18,7 @@ If you are new here, the game's home shows Kubb first. Finish a game or the thro
 Two teams stand at each end of the pitch with five kubbs on each baseline and the king in the middle.
 
 1. On your turn, throw batons at the other team's kubbs.
-2. They throw the fallen ones back into your half. Those are field kubbs, and next time you must knock them down first.
+2. They throw the fallen ones back into your half. Those are field kubbs, and they must knock them down before they go for your baseline. You do the same on your turn.
 3. When all their kubbs are down, knock over the king from your baseline to win. Knock him over too early and you lose.
 
 Play it alone against a bot or with up to six a side. [How to play](/rules/) has the rules in full, and you can pick from [nine scenes](/scenes/).
