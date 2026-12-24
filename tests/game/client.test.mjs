@@ -2764,9 +2764,13 @@ browserTest("a match against the computer survives a reload", async () => {
 browserTest(
   "a kept match from a newer engine stays on the device, through another match",
   async () => {
-    const save = JSON.parse(
-      fs.readFileSync("tests/fixtures/solo-save-4.1.json", "utf8"),
-    );
+    // said to be from an engine no page carries yet: this page plays 4.1
+    const save = {
+      ...JSON.parse(
+        fs.readFileSync("tests/fixtures/solo-save-4.1.json", "utf8"),
+      ),
+      engine: "99.0",
+    };
     const page = await open(env, "/p/abcdefgh?solo=1&nohowto=1", "desktop", {
       prefs: { throwsMade: 5, solo: { scene: "day", computer: "club" } },
       init: (s) => {

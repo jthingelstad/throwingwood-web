@@ -140,6 +140,13 @@ const beyond = (s, carried, sign) => {
 };
 const isNewer = (s, carried) => beyond(s, carried, 1);
 
+// Whether the slot holds a newer version's match: another match may start, and its claim
+// sets that one aside (keepSave).
+export function newerKept(engines, store = prefs) {
+  const s = store.get(SAVE_KEY, null);
+  return !!s && isNewer(s, minors(engines));
+}
+
 // The kept match, { save, old, newer }. `save` if it can be offered: this version's, on an
 // engine this page carries (`engines`, a major.minor or a list of them: a match kept on
 // 1.4 goes on on 1.4, docs/ENGINES.md), whole (as many hashes as actions, a snapshot,
