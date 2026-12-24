@@ -49,7 +49,8 @@ Dates, times, plurals and thousands come from the browser's `Intl` for the langu
 decimals take a comma everywhere but English. `tests/game/languages.test.mjs` holds the
 picker, the api and the words to the same list, and fails for a language in the picker
 that lacks a line. After that, a new English line needs its words in every language in
-the picker in the same pull request: `new nl` run again adds the empty lines to a file and
+the picker in the same pull request. A draft may fall behind: `npm run check` and CI then
+warn, with the lines (`node tools/languages.mjs drafts`), and never fail. `new nl` run again adds the empty lines to a file and
 keeps what is there.
 
 The App Store text, the privacy page and the terms are Jamie's, in English.

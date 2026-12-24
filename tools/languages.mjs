@@ -5,6 +5,9 @@
 //   node tools/languages.mjs check [code]   what each language with a file of its own has
 //                                           wrong or missing; a draft may be unfinished,
 //                                           a language in the picker may not
+//   node tools/languages.mjs drafts         how far each hidden draft has fallen behind:
+//                                           a warning (on the pull request, in CI), never
+//                                           a failure
 //
 // A new English line needs its words in every language in the picker. For a language with
 // a file, `check` names the lines, and `new` run again adds them, empty, to that file.
@@ -12,7 +15,7 @@ import fs from "node:fs";
 import zlib from "node:zlib";
 import { phrases, sentences, extras } from "../src/game/catalog.js";
 import { messages } from "../src/game/messages.js";
-import { files } from "../src/languages/index.js";
+import { files, LANGUAGES } from "../src/languages/index.js";
 
 const fileOf = (code) => `src/languages/${code}.json`;
 const isName = (id) => /^language\.[a-z]{2}$/.test(id);
@@ -94,6 +97,22 @@ export function problems(code, words, lines = english()) {
         out.push(`${code} ${name} ${JSON.stringify(key)}: not an English line`);
   }
   return out;
+}
+
+// The languages with a file of words that no player can choose yet (src/languages/index.js).
+export const draftCodes = (names = fs.readdirSync("src/languages")) =>
+  names
+    .flatMap((f) => f.match(/^([a-z]{2})\.json$/)?.[1] ?? [])
+    .filter((code) => !LANGUAGES.includes(code));
+
+// One line about a draft that is behind the English, or null. GitHub shows a line that
+// starts with ::warning on the pull request.
+export function behind(code, found, { github = false } = {}) {
+  if (!found.length) return null;
+  const said = `${code} is a hidden draft and has ${found.length} ${found.length === 1 ? "line" : "lines"} to bring up to date. This holds nothing up. To see them: node tools/languages.mjs check ${code}`;
+  return github
+    ? `::warning file=${fileOf(code)},title=Draft language ${code}::${said}`
+    : said;
 }
 
 // The characters each font can draw: its cmap, read out of the woff2.
@@ -201,8 +220,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const line of found) console.log(line);
     console.log(found.length ? `${found.length} to fix` : "nothing missing");
     process.exitCode = found.length ? 1 : 0;
+  } else if (what === "drafts") {
+    for (const draft of draftCodes()) {
+      let found;
+      try {
+        found = problems(
+          draft,
+          JSON.parse(fs.readFileSync(fileOf(draft), "utf8")),
+        );
+      } catch (err) {
+        found = [`${draft}: ${err.message}`]; // a broken file is a warning too
+      }
+      console.log(
+        behind(draft, found, { github: !!process.env.GITHUB_ACTIONS }) ??
+          `${draft}: a hidden draft, up to date`,
+      );
+      for (const line of found) console.log(`  ${line}`);
+    }
   } else {
-    console.error("node tools/languages.mjs new <code> | check [code]");
+    console.error(
+      "node tools/languages.mjs new <code> | check [code] | drafts",
+    );
     process.exitCode = 2;
   }
 }
