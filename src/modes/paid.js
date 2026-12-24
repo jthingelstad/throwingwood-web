@@ -4,7 +4,7 @@
 // "Modes"). So the line asks again for a while and shows itself only once there is
 // something to say: never a guess, never a nought. Under it, the levels of the modes'
 // badges the game brought, as Kubb's end card shows its own.
-import { wordTable } from "../game/translate.js";
+import { phrase, wordTable } from "../game/translate.js";
 import { h } from "../ui/dom.js";
 import { badgeImg, registerBadgeIcons } from "../ui/art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
@@ -114,7 +114,7 @@ function parts(hidden) {
                 "data-i": String(Math.min(i, 5)),
               },
               coinOf(b),
-              h("span.end-badge-name", b.name),
+              h("span.end-badge-name", phrase(b.name)),
               h("span.end-badge-level", LEVEL_NAMES[b.level] ?? b.level),
             ),
           ),
