@@ -778,9 +778,12 @@ export class PitchClient {
     return Number.isFinite(this.skew) ? this.mono() + this.skew : Date.now();
   }
 
-  // When the running match started on the server's clock, or null.
-  startedAt() {
-    const at = this.log?.start?.at ?? this.match?.at;
+  // When match `n` started on the server's clock, or null: until the pitch has answered a
+  // start made here, what this client holds is still the match before it.
+  startedAt(n) {
+    if (this.at.n !== n) return null;
+    const at =
+      (this.log?.n === n ? this.log.start?.at : null) ?? this.match?.at;
     return Number.isFinite(at) ? at : null;
   }
 

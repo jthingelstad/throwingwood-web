@@ -424,9 +424,11 @@ export class Pitch {
 
     game.seat = this.seatFor({ sides: [], cpu: false });
     game.onAction = (a, snap, hash) => this.onAction(a, snap, hash);
-    // a race's clock: ms since the match's start on the server's clock (Game.raceNow)
+    // a race's clock: ms since the match's start on the server's clock (Game.raceNow); none
+    // while a start is on its way, and the race counts down on this page's own
     game.raceSince = () => {
-      const at = this.mode === "match" ? this.room?.startedAt?.() : null;
+      const at =
+        this.mode === "match" ? this.room?.startedAt?.(this.local.n) : null;
       return at == null ? null : this.room.serverNow() - at;
     };
     game.onNeed = (need) => this.onNeed(need);

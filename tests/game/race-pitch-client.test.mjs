@@ -341,3 +341,45 @@ browserTest(
     assert.deepEqual(b.errors, []);
   },
 );
+
+browserTest(
+  "PLAY AGAIN long after a race began starts a whole race, on its own clock",
+  async (t) => {
+    const a = await racer("Gus Elm", "gus@example.test");
+    const b = await racer("Hal Fir", "hal@example.test");
+    t.after(() => a.ctx.close());
+    t.after(() => b.ctx.close());
+    await meet(a, b);
+    for (const part of ["menu", "menu-resign", "resign-yes"])
+      await b.page.click(`[data-test=${part}]`);
+    const over = () => window.__kubb.game.need?.kind === "over";
+    for (const { page } of [a, b])
+      await page.waitForFunction(over, null, { timeout: 20000 });
+    // the end card has stood for ten minutes: past the longest a race may go on. The
+    // pitch's answer to the start is a moment coming.
+    await a.page.evaluate(() => {
+      const { room } = window.__kubb.pitch;
+      room.log.start.at -= 600_000;
+      room.match.at -= 600_000;
+      const start = room.start.bind(room);
+      room.start = async (x) => {
+        await new Promise((r) => setTimeout(r, 400));
+        return start(x);
+      };
+    });
+    await a.page.click("[data-test=speed-rematch]");
+    for (const { page } of [a, b])
+      await page.waitForFunction(
+        () => {
+          const { game, pitch } = window.__kubb;
+          return pitch.local.n === 2 && game.raceNow() > 300;
+        },
+        null,
+        { timeout: 20000 },
+      );
+    const [x, y] = [await race(a.page), await race(b.page)];
+    assert.deepEqual([x.phase, y.phase], ["race", "race"]);
+    assert.equal(x.hash, y.hash);
+    assert.deepEqual([a.errors, b.errors], [[], []]);
+  },
+);
