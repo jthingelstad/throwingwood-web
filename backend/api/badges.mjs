@@ -230,8 +230,8 @@ export const checkedOnly = (rows) =>
 
 // A facts job that could not run, as against one the engine refused: the reel function's
 // own error, an engine it does not carry, a job it could not read. A device match's check
-// that ends here is asked again and takes nothing back, unless every try ends in the
-// engine's own error (deviceUnread).
+// that ends here is asked again and takes nothing back, unless the match alone fails while
+// the checker is well (core.mjs checkDevice, deviceUnread).
 const COULD_NOT_RUN = new Set(["engine-error", "engine", "shape"]);
 // A match whose check has not answered may be asked for again this long after the last ask.
 const CHECK_AGAIN_MS = 3600 * 1000;
@@ -882,8 +882,26 @@ export function createBadges({
         : []),
     ]);
 
-  // Every try of a match's check ended in the engine's own error: a match that cannot be
-  // played again earns nothing. One that has passed a check keeps what it has.
+  // The last match that passed its check on each engine, by its recording alone: played
+  // again to tell a match that cannot be played from a checker that cannot play. It names
+  // nobody, and one whose account is deleted since is simply not there to be read.
+  const goodKey = (engine) => ({ pk: "check#good", sk: `engine#${engine}` });
+  const rememberGood = (engine, record) =>
+    store.put({ ...goodKey(engine), record, at: now() });
+  async function goodRecord(engine) {
+    const { pk, sk } = goodKey(engine);
+    return (await store.get(pk, sk))?.record ?? null;
+  }
+  // Whether a match plays again whole, the way that decides a check. Nothing is written.
+  const playsAgain = async (g) =>
+    (
+      await ask({
+        facts: { game: playedAgain(g), date: dayOf(now()), where: "device" },
+      })
+    ).ok === true;
+
+  // The engine cannot play this match, and the checker is well: it earns nothing. One that
+  // has passed a check keeps what it has.
   async function deviceUnread(acct, g) {
     return takeBack(acct, deviceKey(await deviceId(acct, g)));
   }
@@ -1196,6 +1214,9 @@ export function createBadges({
     deviceCheck,
     claimCheck,
     deviceUnread,
+    rememberGood,
+    goodRecord,
+    playsAgain,
     deviceId,
     mine,
     claim,
