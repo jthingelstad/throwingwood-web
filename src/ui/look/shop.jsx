@@ -19,7 +19,8 @@
 // home (locker.jsx). Under Reduce Motion nothing moves; the card still closes.
 import { phrase } from "../../game/translate.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { CHIP_ICON, EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
+import { chipIcon } from "../chip-art.js";
+import { EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
 import { BigButton, Card, RoundButton } from "./parts.jsx";
 
 const T = EMOTES_TEXT;
@@ -51,10 +52,11 @@ export function EmoteArt({ e, cat, lazy = true }) {
   );
 }
 
-export function Price({ n }) {
+// `px`: the chip's size here, as its place's style has it (look.css)
+export function Price({ n, px = 16 }) {
   return (
     <span class="emote-price">
-      <img class="emote-chip" src={CHIP_ICON} alt="" width="16" height="16" />
+      <img class="emote-chip" {...chipIcon(px)} />
       {T.price(n)}
     </span>
   );
@@ -176,14 +178,7 @@ function ChipBurst() {
   return (
     <span class="lk-chip-burst" aria-hidden="true">
       {[0, 1, 2, 3, 4, 5].map((k) => (
-        <img
-          key={k}
-          class={`lk-chip-fly lk-chip-fly-${k}`}
-          src={CHIP_ICON}
-          alt=""
-          width="20"
-          height="20"
-        />
+        <img key={k} class={`lk-chip-fly lk-chip-fly-${k}`} {...chipIcon(22)} />
       ))}
     </span>
   );
@@ -249,7 +244,7 @@ export function EmoteCard({
       </div>
       <div class="lk-shop-card-foot">
         <span class="lk-shop-paid">
-          <Price n={price} />
+          <Price n={price} px={26} />
           {got ? <ChipBurst /> : null}
         </span>
         {owned ? (

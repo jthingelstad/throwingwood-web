@@ -8,7 +8,8 @@ import { wordTable } from "../game/translate.js";
 import { h } from "../ui/dom.js";
 import { badgeImg, registerBadgeIcons } from "../ui/art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
-import { CHIP_ART, CHIPS_TEXT } from "../ui/end-chips.jsx";
+import { chipArt } from "../ui/chip-art.js";
+import { CHIPS_TEXT } from "../ui/end-chips.jsx";
 
 export const PAID_WORDS = wordTable({
   checking: "Counting your chips…",
@@ -81,12 +82,7 @@ function parts(hidden) {
     paid: (n) =>
       show(
         chips,
-        h("img.end-chip-art", {
-          src: CHIP_ART,
-          alt: "",
-          width: 40,
-          height: 40,
-        }),
+        h("img.end-chip-art", chipArt(40)),
         h("b.end-chips-paid", CHIPS_TEXT.paid(n)),
       ),
     // the levels a game brought ([{ id, level }]), by the api's own list; without the

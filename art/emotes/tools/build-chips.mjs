@@ -1,10 +1,14 @@
 import { createCanvas } from "@napi-rs/canvas";
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const output = new URL("../../../public/art/emotes/chips/", import.meta.url);
+// Each icon at its own size (`filename`, 3x) and at the larger pixel sizes it is drawn at
+// (src/ui/chip-art.js picks one): every file is drawn from the paths below, never scaled
+// from another.
 const variants = [
-  { id: "counter", points: 24, filename: "counter.png" },
-  { id: "inline", points: 14, filename: "inline.png" },
+  { id: "counter", points: 24, filename: "counter.png", larger: [144, 288] },
+  { id: "inline", points: 14, filename: "inline.png", larger: [112] },
 ];
 const scale = 3;
 
@@ -66,10 +70,26 @@ function drawChip(size, detailed) {
 
 await mkdir(output, { recursive: true });
 const icons = [];
-for (const { id, points, filename } of variants) {
+for (const { id, points, filename, larger } of variants) {
   const size = points * scale;
-  await writeFile(new URL(filename, output), drawChip(size, id === "counter"));
-  icons.push({ id, asset: filename, points, width: size, height: size, scale });
+  const sizes = [];
+  for (const px of [size, ...larger]) {
+    const asset = px === size ? filename : `${id}-${px}.png`;
+    const png = drawChip(px, id === "counter");
+    await writeFile(new URL(asset, output), png);
+    // the apps carry these files and check them against it
+    const sha256 = createHash("sha256").update(png).digest("hex");
+    sizes.push({ asset, width: px, height: px, sha256 });
+  }
+  icons.push({
+    id,
+    asset: filename,
+    points,
+    width: size,
+    height: size,
+    scale,
+    sizes,
+  });
 }
 const manifest = { schemaVersion: 1, currency: "chips", icons };
 await writeFile(

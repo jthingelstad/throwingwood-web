@@ -10,9 +10,8 @@
 // paid: null hides the row (nothing known, or nothing paid).
 
 import { localeFor, sentence } from "../game/translate.js";
+import { chipArt } from "./chip-art.js";
 import { CountUp } from "./look/count-up.jsx";
-
-export const CHIP_ART = "/art/emotes/chips/counter.png";
 
 const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 export const CHIPS_TEXT = {
@@ -38,13 +37,7 @@ export function EndChips({ paid = null }) {
     <div class="end-chips" data-test="end-chips" hidden={!on}>
       {on ? (
         <>
-          <img
-            class="end-chip-art"
-            src={CHIP_ART}
-            alt=""
-            width="40"
-            height="40"
-          />
+          <img class="end-chip-art" {...chipArt(40)} />
           <b class="end-chips-paid" data-test="end-chips-paid">
             {CHIPS_TEXT.paid(paid.amount)}
           </b>

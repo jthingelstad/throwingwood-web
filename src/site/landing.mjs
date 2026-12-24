@@ -37,6 +37,7 @@ import {
 } from "./site.mjs";
 
 import { img } from "./media.mjs";
+import { chipArt } from "../ui/chip-art.js";
 
 // The engine's golden corpus, as vendored: /engine/ counts it, never a number
 // typed by hand (it said 505 after 0.9.0 made it 523).
@@ -266,6 +267,10 @@ function throwSection() {
 </section>`;
 }
 
+const CHIP_IMG = Object.entries(chipArt(72))
+  .map(([k, v]) => `${k}="${esc(String(v))}"`)
+  .join(" ");
+
 // Chips, emotes and badges (3.0): the reward for playing and the way to rub it in,
 // never a price list. The numbers come from src/chips/chips.json and the emote catalog.
 function rewards(base) {
@@ -282,7 +287,7 @@ function rewards(base) {
   <p class="section__lede rewards__lede">Sign in to earn chips for your first ${CHIPS.perDay} eligible matches each day. Each new badge level earns extra chips. Spend them on emotes.</p>
   <ul class="rewards__list">
     <li class="rewards__one">
-      <div class="rewards__art"><img class="rewards__chip" src="/art/emotes/chips/counter.png" width="72" height="72" alt="" loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
+      <div class="rewards__art"><img class="rewards__chip" ${CHIP_IMG} loading="lazy" decoding="async"><span class="rewards__plus">+${HOME_COUNTS.clubWin}</span></div>
       <h3>Chips</h3>
       <p>Finish a match, win, beat a harder bot, win again. Chips are earned, never bought.</p>
     </li>

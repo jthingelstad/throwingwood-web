@@ -43,8 +43,6 @@ import {
 
 const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
-export const CHIP_ICON = "/art/emotes/chips/inline.png";
-export const CHIP_COUNTER = "/art/emotes/chips/counter.png";
 // the tail-free bubble, served with the site: the last stand-in when a catalog names
 // neither it nor the crowd's
 export const LIST_SHELL = "/art/emotes/bubbles/bubble-collection.png";

@@ -22,6 +22,7 @@
 import { localeFor, sentence, wordTable } from "../../game/translate.js";
 import { GearIcon, PitchArt } from "./parts.jsx";
 import { avatarId, ART_LIST } from "../art.js";
+import { chipArt } from "../chip-art.js";
 import { CountUp } from "./count-up.jsx";
 import { MODES_TEXT } from "./modes.jsx";
 
@@ -55,7 +56,6 @@ export const chipsWords = (n) =>
 
 export const LOGO = "/art/opening.png";
 export const KING_ART = "/art/avatars/day-king-256.png";
-export const CHIP_ART = "/art/emotes/chips/counter.png";
 export const BADGE_ART = "/art/badges/winner-club-128.png";
 
 const sizes = ART_LIST.sizes;
@@ -91,12 +91,7 @@ function ChipsPill({ chips, onChips, wide = false }) {
       onClick={onChips || undefined}
       data-test="look-chips"
     >
-      <img
-        src={CHIP_ART}
-        alt=""
-        width={wide ? 38 : 34}
-        height={wide ? 38 : 34}
-      />
+      <img {...chipArt(wide ? 38 : 34)} />
       <CountUp value={Number(chips) || 0} format={chipsWords} />
     </Tag>
   );
@@ -184,14 +179,9 @@ function tabArt(id, who, on, wide) {
         height={px}
       />
     );
+  if (id === "locker") return <img class="lk-tab-art" {...chipArt(px)} />;
   return (
-    <img
-      class="lk-tab-art"
-      src={id === "locker" ? CHIP_ART : BADGE_ART}
-      alt=""
-      width={px}
-      height={px}
-    />
+    <img class="lk-tab-art" src={BADGE_ART} alt="" width={px} height={px} />
   );
 }
 

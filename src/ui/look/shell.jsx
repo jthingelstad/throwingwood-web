@@ -31,7 +31,7 @@
 //   solo   { line, level }: the Backyard's line ("Park · You vs Club Bot") and its bot
 import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { render } from "preact";
-import { TopBar, GameBar, WideBar, tabsFor, CHIP_ART } from "./bars.jsx";
+import { TopBar, GameBar, WideBar, tabsFor } from "./bars.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
 import {
   LevelCard,
@@ -42,6 +42,7 @@ import {
 } from "./modes.jsx";
 import { mountScenery } from "./scenery.js";
 import { ART_LIST } from "../art.js";
+import { chipArt } from "../chip-art.js";
 
 export const PLAY_TEXT = wordTable({
   hello: (name) =>
@@ -302,7 +303,7 @@ export function PlayScreen({
                 </button>
               ) : (
                 <>
-                  <img src={CHIP_ART} alt="" width="22" height="22" />
+                  <img {...chipArt(22)} />
                   {line}
                 </>
               )}
