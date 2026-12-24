@@ -419,10 +419,23 @@ for (const kind of ["memory", "dynamo"]) {
         });
         assert.equal((await s.call("/apple/create", flow)).status, 503);
       }
+      // offered while the address is free, then taken before Create is chosen
+      const late = await s.begin();
+      assert.deepEqual((await s.verify(late, { email: regular })).json, {
+        unlinked: true,
+        canCreate: true,
+      });
       const user = await s.emailLogin(regular, true);
+      const refused = await s.call("/apple/create", late);
+      assert.equal(refused.status, 409);
+      assert.equal(refused.json.error, "email-linked");
+      // an address that already has a player is never offered Create
       const flow = await s.begin();
-      assert.ok((await s.verify(flow, { email: regular })).json.unlinked);
-      assert.equal((await s.call("/apple/create", flow)).status, 409);
+      assert.deepEqual((await s.verify(flow, { email: regular })).json, {
+        unlinked: true,
+        canCreate: false,
+      });
+      assert.equal((await s.call("/apple/create", flow)).status, 503);
       assert.equal(
         (await s.me(user.cookie)).json.account.id,
         user.json.account.id,
