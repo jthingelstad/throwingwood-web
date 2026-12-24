@@ -1697,7 +1697,7 @@ for (const kind of ["memory", "dynamo"])
       name: NAME,
       king: "mars",
       country: CITY.country,
-      city: null, // never on a card: everyone on a pitch reads it
+      city: { name: CITY.name, region: CITY.region },
       iat: T0 / 1000,
       exp: T0 / 1000 + CARD.ttl,
       t: res.json.account.tag, // the player's tag (API.md "Tags")
