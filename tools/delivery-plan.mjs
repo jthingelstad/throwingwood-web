@@ -4,6 +4,16 @@ import path from "node:path";
 
 export const associationKey = ".well-known/apple-app-site-association";
 
+// infra/deployment.json as a deploy uses it. KUBB_SITE_ONLY=true, on a deploy by hand
+// alone, publishes the pages and leaves the live api as it is: without the pitches stack
+// tools/deploy.mjs updates no api function and asks for no api health. It is for putting
+// an earlier release's pages back while a later api serves the apps. The deploy job
+// (`ci`) never takes it.
+export const deployConfig = (config, { ci, env }) =>
+  !ci && env.KUBB_SITE_ONLY === "true"
+    ? { ...config, pitchesStack: false }
+    : config;
+
 export function contentType(key) {
   return key === associationKey ? "application/json" : mime[path.extname(key)];
 }
