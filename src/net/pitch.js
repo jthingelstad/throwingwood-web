@@ -2696,6 +2696,14 @@ export class Pitch {
   buildHud() {
     this.net = h("div.hud.net", { "data-test": "net", hidden: true });
     this.ui.append(this.net);
+    // its height, for the verdict that stands under it upright (screens.css --net-h)
+    if (typeof ResizeObserver === "function")
+      new ResizeObserver(() =>
+        document.documentElement.style.setProperty(
+          "--net-h",
+          `${Math.ceil(this.net.offsetHeight)}px`,
+        ),
+      ).observe(this.net);
     // emotes (3.0, docs/CLIENT.md "Emotes"): the emote button, for a
     // signed-in member, and the three places they play, with their sounds through the
     // game's (src/game/emote-sound.js)

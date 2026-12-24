@@ -32,6 +32,14 @@
   .center-placed .center {
     top: var(--center-t);
   }
+  /* a line on the pitch (somebody away, a resignation, RECONNECTING): the throw's
+     verdict under it (--net-h: its height, src/net/pitch.js) */
+  .center-placed #ui:has(> .net:not([hidden])) .center {
+    top: max(
+      var(--center-t),
+      calc(var(--below-rail) + 36px + var(--net-h, 0px))
+    );
+  }
   .net {
     top: calc(var(--below-rail) + 30px);
   }
