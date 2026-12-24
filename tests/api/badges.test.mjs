@@ -2056,6 +2056,22 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal((await rows(s.store, a.id, "match#device#")).length, 2);
   });
 
+  test(`${kind}: a checked match from before the paid marks takes one when it is sent again`, async () => {
+    const { s, a, send } = await waiting();
+    const bert = await s.signIn("bert@example.com");
+    const [row] = (await rows(s.store, a.id, "match#device#")).filter(
+      (r) => r.unchecked !== true,
+    );
+    // as it was kept then: no `once` on the row, and no mark
+    await s.store.del(`first#game#${row.once}`, "paid");
+    const { once: _once, ...old } = row;
+    await s.store.put(old);
+    assert.equal((await send(seeded(1))).status, 200);
+    assert.ok(await s.store.get(`first#game#${row.once}`, "paid"));
+    await send(seeded(1), { cookie: bert.cookie, forAccount: bert.id });
+    assert.deepEqual(await rows(s.store, bert.id, "match#device#"), []);
+  });
+
   test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {
     const { s, a, send } = await fastSetup();
     const b = await s.signIn("bert@example.com");
