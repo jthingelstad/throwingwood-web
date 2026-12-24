@@ -41,7 +41,7 @@
 // it ran still printed that it skipped for want of a browser.
 //
 // With no --part it is the whole check, in order, as before.
-import { BROWSER_DEFAULT, testShard } from "./test-shard.mjs";
+import { BROWSER_DEFAULT, slowFirst, testShard } from "./test-shard.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -231,11 +231,21 @@ if (runs("tests") || runs("golden")) {
       );
   }
   const selected = shard ? testShard(tests, shard) : tests;
-  if (selected.length)
-    nodeTest(
-      `node --test (${selected.length} files${shard ? `, shard ${shard}` : ""})`,
-      ...selected,
+  // every file plays, whatever failed before it
+  let failed = 0;
+  for (const some of slowFirst(selected)) {
+    console.log(
+      `\n> node --test (${some.length} of ${selected.length} files${shard ? `, shard ${shard}` : ""})`,
     );
+    const { status } = spawnSync(process.execPath, [...TEST, ...some], {
+      stdio: "inherit",
+    });
+    if (status !== 0) failed ||= status || 1;
+  }
+  if (failed) {
+    console.error("\nnode --test failed");
+    process.exit(failed);
+  }
 }
 if (part && part !== "static") {
   console.log(
