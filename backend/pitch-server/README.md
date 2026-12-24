@@ -302,6 +302,7 @@ Roll back by deploying the previous commit.
   | `wipe`           | a pitch was wiped (idle 30 days, or the local dev op)                                                                                                                  | `pitch`                                                                                      |
   | `abandoned`      | a running match none of whose people had been on for 10 minutes (a game mode's, 7 or 14 days), ended by the pitch (PROTOCOL.md section 4a)                             | `pitch`, `n`, `seq`                                                                          |
   | `own-away`       | a player came back on another device and its own away member gave up its place (PROTOCOL.md section 3b)                                                                | `pitch`                                                                                      |
+  | `release`        | the api said a player's device is no longer the one in use, and the pitch was told (server 42, PROTOCOL.md section 5)                                                  | none                                                                                         |
   | `push-failed`    | AWS did not take a push: the first try and every tenth                                                                                                                 | `pitch`, `k`, `topic`, `status` (0: no answer), `tries`, `message` (why there was no answer) |
   | `push-recovered` | a push got through after failing                                                                                                                                       | `pitch`, `k`, `topic`, `tries`                                                               |
   | `push-dropped`   | a push given up: a 4xx but 401/408/429, or `PUSH_TRIES_MAX` tries                                                                                                      | `pitch`, `k`, `topic`, `status`, `tries`, `message` (why there was no answer)                |
@@ -323,18 +324,26 @@ Roll back by deploying the previous commit.
   new address's own (`refused` at the door). Cloudflare keeps them 3 days on the free plan (7 from 2026-12-01).
 
   Since 2026-11-24 the owner's otto-ops job `send-cloudflare-to-cloudwatch` copies them
-  every 10 minutes, about 10 minutes behind, into the CloudWatch log group
+  every 5 minutes, 3 to 8 minutes behind, into the CloudWatch log group
   `/otto-ops/cloudflare` (kept 731 days), with Cloudflare's own numbers for the Workers
   and their objects: invocations, open connections, billable time, rows, storage and
   the free plan's daily limits. The Grafana dashboard "Throwing Wood pitch server" reads
   that group. The copy takes each line's fields as written here, so **the table above is
-  a contract with that dashboard**: a renamed event or field stops a panel, and a new
-  event is not copied until the job's list knows it (`LOG_EVENTS` in otto-ops
-  `scripts/send_cloudflare_to_cloudwatch.py`). `exception` (pitch server 38) waits on
-  that list. Until then an uncaught error shows there only as Cloudflare's count of
-  invocations whose `status` is not `success`, and its cause is in Workers Logs for 7 days. A line's `pitch` is kept in the copy and
+  a contract with that dashboard**: a renamed event or field stops a panel. A new event is
+  copied from its first line, marked `unknown` and counted as "New event name" on the
+  dashboard, until the job's list has it (`LOG_EVENTS` in otto-ops
+  `scripts/send_cloudflare_to_cloudwatch.py`; before 2026-12-24 it was dropped). otto-ops
+  compares that list with `LOG_EVENTS` in `src/log.mjs` on `main` every hour and tells the
+  owner when they differ; it reads the file as text, so keep one `name: "level",` a line.
+  It also tells the owner when `exception`, a failure, or a `refused` of status 426 or 503
+  keeps on through an hour. A line's `pitch` is kept in the copy and
   never shown on a panel. What the api sees of the pitch server is its pushes: how late
   each came and each one refused (`backend/api/API.md` "Logs").
+
+- On a release day, read the lines without the copy's delay: in the otto-ops checkout,
+  `uv run --locked --no-dev python scripts/send_cloudflare_to_cloudwatch.py --live` prints
+  the last 15 minutes (`--live 60` for an hour) from Cloudflare, in Central time, each pitch
+  as #1, #2 and never its code. It only reads.
 
 - Is the running build the one on `main`? `GET /health` answers `ok <version>`, and its
   `X-Pitch-Commit` header the commit published. A merge
