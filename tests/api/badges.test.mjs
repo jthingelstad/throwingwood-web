@@ -6,6 +6,7 @@
 // before 2.1; the card carries the adornment and the counts; off, nothing answers. The
 // engine's jobs are a fake here (the reel function's own runner is
 // tests/reel/badges.test.mjs, on the engine).
+import { CHIPS_RULES } from "../../backend/api/chips.mjs";
 import { readChipsStop, setChipsStop } from "../../backend/api/chips-stop.mjs";
 import { sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
@@ -2109,10 +2110,9 @@ for (const kind of ["memory", "dynamo"]) {
     const during = await summary();
     assert.equal(during.today.paid, 2);
     assert.equal(during.streak, before.streak + 2);
-    // only a badge reached meanwhile added to the balance it had
-    const matches = (x) => x.recent.filter((r) => r.kind === "match").length;
-    assert.equal(matches(during), matches(before));
-    assert.ok(during.balance >= before.balance);
+    // it keeps the chips it had, and nothing is added
+    assert.equal(during.balance, before.balance);
+    assert.deepEqual(during.recent, before.recent);
     // no call of the player's says so
     const out = await s.call("GET", "/account/export", { cookie: a.cookie });
     for (const said of [during, out.json])
@@ -2135,6 +2135,48 @@ for (const kind of ["memory", "dynamo"]) {
         : get.call(s.store, pk, sk);
     await send(seeded(4));
     assert.equal((await summary()).today.paid, 4);
+  });
+
+  test(`${kind}: an account stopped from earning keeps its new badge levels unpaid, then and once allowed again`, async () => {
+    const { s, a } = await fastSetup();
+    const badgesPaid = async () =>
+      (await rows(s.store, a.id, "chips#")).filter((r) => r.kind === "badge")
+        .length;
+    const badge = (id, level) =>
+      s.store.put({
+        pk: `acct#${a.id}`,
+        sk: `badge#${id}`,
+        id,
+        count: 1,
+        level,
+        earned: { [level]: 1 },
+      });
+    const mine = async () =>
+      (await s.call("GET", "/account/chips", { cookie: a.cookie })).json;
+    await badge("made-up-1", "beginner");
+    const before = await mine();
+    assert.ok(before.balance > 0);
+    const had = await badgesPaid();
+
+    await setChipsStop(s.store, a.id, "made-up reason");
+    await badge("made-up-2", "club");
+    assert.equal((await mine()).balance, before.balance);
+    assert.equal(await badgesPaid(), had);
+    assert.equal(
+      (await s.store.get(`acct#${a.id}`, "badge#made-up-2")).level,
+      "club",
+    );
+
+    // allowed again: nothing for that time, and a level reached from now on pays
+    await setChipsStop(s.store, a.id, null);
+    assert.equal((await mine()).balance, before.balance);
+    assert.equal(await badgesPaid(), had);
+    await badge("made-up-3", "beginner");
+    assert.equal(
+      (await mine()).balance,
+      before.balance + CHIPS_RULES.badge.beginner,
+    );
+    assert.equal(await badgesPaid(), had + 1);
   });
 
   test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {
