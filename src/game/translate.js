@@ -13,11 +13,17 @@ const lookup = (text) =>
 
 // Buttons often use the same caption in caps. Prefer the exact translation
 // (including domain-specific labels) before matching a title-case variant.
-const upper = new Map();
-for (const entries of [phrases, extras]) {
-  for (const [key, words] of Object.entries(entries)) {
-    if (/^[A-Z]/.test(key)) upper.set(key.toUpperCase(), words);
+// Made for a language when it is first spoken: its words may have just arrived.
+const uppers = new Map();
+function upper(code) {
+  if (!uppers.has(code)) {
+    const caps = new Map();
+    for (const entries of [phrases, extras])
+      for (const [key, words] of Object.entries(entries))
+        if (/^[A-Z]/.test(key)) caps.set(key.toUpperCase(), words[code]);
+    uppers.set(code, caps);
   }
+  return uppers.get(code);
 }
 
 export function phrase(text, context = null) {
@@ -29,7 +35,7 @@ export function phrase(text, context = null) {
   }
   return (
     lookup(text)?.[code] ??
-    upper.get(text)?.[code]?.toLocaleUpperCase(code) ??
+    upper(code).get(text)?.toLocaleUpperCase(code) ??
     text
   );
 }

@@ -70,6 +70,7 @@ import {
   TURNSTILE_SCRIPT,
   turnstileKey,
 } from "../src/site/site.mjs";
+import { wordFiles } from "./words.mjs";
 import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.js";
 
 const git = (...args) => {
@@ -438,7 +439,12 @@ export async function buildSite({
     logLevel: quiet ? "silent" : "warning",
   };
   const results = await Promise.all([
-    build({ ...bundle, entryPoints: paged, splitting: true }),
+    build({
+      ...bundle,
+      entryPoints: paged,
+      splitting: true,
+      plugins: [wordFiles({ drafts })],
+    }),
     build({ ...bundle, entryPoints: workers }),
   ]);
   const outputs = Object.assign({}, ...results.map((r) => r.metafile.outputs));
@@ -457,6 +463,10 @@ export async function buildSite({
     if (!assets[name]) throw new Error(`esbuild wrote no ${name} entry`);
   }
 
+  // each language's words, for the installed game with no network
+  assets.words = Object.keys(outputs)
+    .filter((file) => outputs[file].entryPoint?.startsWith("words:"))
+    .map(urlOf);
   assets.chunks = staticImports(outputs, "src/main.js").map(urlOf);
   if (stage4)
     assets.offline = staticImports(outputs, "src/main.js", {
