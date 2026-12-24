@@ -387,8 +387,8 @@ test("an installed 4.x build has all mode modules, art and engines before the fi
       for (const [, file] of js.matchAll(/import\("([^"]*chunk-[^"]+\.js)"\)/g))
         if (build.files.includes(file)) entries.add(file);
     }
-    // three modes, and the words of three languages (tools/words.mjs)
-    assert.equal(entries.size, 6);
+    // three modes, and the words of six languages (tools/words.mjs)
+    assert.equal(entries.size, 9);
     await ctx.setOffline(true);
     await page.goto(env.base + "/p/" + CODE + "?solo=1");
     await page.click("[data-test=hand-skip]");
