@@ -180,6 +180,34 @@
   margin-top: 0;
   padding-top: 20px;
 }
+/* a phone on its side: the modes at the left and the card beside them, so PLAY is in view */
+@media (max-height: 480px) and (min-width: 600px) {
+  .lk-shell:not(.lk-wide) .lk-play:has(> .lk-modes) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 14px;
+    align-items: start;
+    align-content: start;
+    width: min(860px, 100%);
+    min-height: 0;
+    margin-inline: auto;
+  }
+  .lk-shell:not(.lk-wide) .lk-play > .lk-modes {
+    width: 100%;
+  }
+  .lk-shell:not(.lk-wide) .lk-modes .lk-arrow {
+    width: 44px;
+  }
+  .lk-shell:not(.lk-wide) .lk-modes .lk-mode-name {
+    font-size: 27px;
+  }
+  .lk-shell:not(.lk-wide) .lk-play:has(> .lk-modes) .lk-play-main {
+    grid-column: 2;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
 
 /* The picked mode's picture behind the home (src/ui/look/scenery.js), quieter than what
    stands on it: the picture and the colour it fades into are dimmed, never the hero or the

@@ -73,6 +73,11 @@ for (const variant of ["baseball", "power"])
           "[data-test=card-editor] input >> nth=0",
           "Lucky Larch",
         );
+        // SAVE waits for a king, and says so
+        assert.match(
+          await guest.locator("[data-test=card-status]").innerText(),
+          /Pick a king/,
+        );
         // (the row of kings opens part way along: the first one may be off its edge)
         await guest
           .locator("[data-test=card-king] button")

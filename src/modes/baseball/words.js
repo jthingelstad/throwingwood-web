@@ -168,9 +168,11 @@ export function flash(event, view, name) {
           WHY[event.why] ??
           (event.n >= 3
             ? phrase("Side retired")
-            : event.n === 2
-              ? phrase("One more ends the half")
-              : phrase("Two left")),
+            : half
+              ? null // the last baton of it: the half's own word says so
+              : event.n === 2
+                ? phrase("One more ends the half")
+                : phrase("Two left")),
         tone: "bad",
         // a reason takes longer to read
         ms: WHY[event.why] ? 1900 : 1100,

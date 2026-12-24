@@ -182,6 +182,10 @@ test("each event is said once, or not at all", () => {
   assert.equal(said("A run", "run").sub, "+1 · 2 this inning");
   assert.equal(said("Three runs", "run").word, "3 runs!");
   assert.equal(said("Strike two", "strike").sub, "One more ends the half");
+  // unless it was the half's last baton
+  const last = structuredClone(view("Strike two"));
+  last.events.push({ kind: "half" });
+  assert.equal(flash(event(last, "strike"), last, name).sub, null);
   assert.equal(said("The king", "king").sub, "+1 run · +1 king");
   assert.match(said("King on the rebound", "king").sub, /On the rebound/);
   // the early king: who got the run, said plainly

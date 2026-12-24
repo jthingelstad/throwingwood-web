@@ -4028,6 +4028,11 @@
       "de": "PER LINK EINLADEN",
       "es": "INVITAR POR ENLACE"
     },
+    "IS CHOOSING": {
+      "sv": "VÄLJER",
+      "de": "WÄHLT",
+      "es": "ELIGE"
+    },
     "If it helps, paint where it happened on the pitch.": {
       "sv": "Markera gärna på planen var det hände.",
       "de": "Wenn es hilft, markiere auf dem Spielfeld, wo es passiert ist.",
@@ -6132,6 +6137,11 @@
       "sv": "Välj spel",
       "de": "Spiel wählen",
       "es": "Elige un juego"
+    },
+    "Pick a king to save.": {
+      "sv": "Välj en kung för att spara.",
+      "de": "Wähle einen König, um zu speichern.",
+      "es": "Elige un rey para guardar."
     },
     "Pick a name for your side.": {
       "sv": "Välj ett namn för ditt lag.",
@@ -9797,6 +9807,11 @@
       "sv": "DIN BASLINJE",
       "de": "DEINE GRUNDLINIE",
       "es": "TU LÍNEA DE FONDO"
+    },
+    "YOUR CHOICE": {
+      "sv": "DITT VAL",
+      "de": "DEINE WAHL",
+      "es": "TÚ ELIGES"
     },
     "YOUR RAISE": {
       "sv": "RES DINA KUBBAR",
