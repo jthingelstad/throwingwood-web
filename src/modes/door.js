@@ -11,16 +11,21 @@ export const DOOR_WORDS = wordTable({
   soon: "This game is not on the site yet. It will be soon.",
   away: "We could not look up your account just now. Check your connection and try again.",
   signIn: "SIGN IN",
+  noCard: "Make your profile",
+  noCardText: "No profile yet. Make one so players see your name and king.",
+  makeCard: "MAKE YOUR PROFILE",
   again: "TRY AGAIN",
   home: "HOME",
 });
 
 // "open", or why not: "soon" (this page has no such mode, or its engine does not play it
-// yet), "away" (the api did not answer), or "signed-out".
-export function doorTo(variant, { signedIn, engine = true }) {
+// yet), "away" (the api did not answer), "signed-out", or "no-card" (signed in with no
+// profile yet: a shared pitch takes a player by their card).
+export function doorTo(variant, { signedIn, profile = true, engine = true }) {
   if (!hasMode(variant) || !engine) return "soon";
   if (signedIn == null) return "away";
-  return signedIn ? "open" : "signed-out";
+  if (!signedIn) return "signed-out";
+  return profile ? "open" : "no-card";
 }
 
 // The mode's module, or null once the card that says why not is up.
@@ -31,6 +36,9 @@ export function doorTo(variant, { signedIn, engine = true }) {
 //   returning()             a link to a pitch, where a match begun before the pause may
 //                           finish: the pitch server says whether this player's may
 //   signIn()                the sign-in sheet; true once signed in, or null without one
+//   profile()               whether who is signed in has a profile
+//   makeProfile()           the profile's editor; true once there is one. A new player's
+//                           comes up by itself after they sign in
 export async function openDoor(
   variant,
   {
@@ -40,6 +48,8 @@ export async function openDoor(
     returning = () => false,
     disabled = () => false,
     signIn,
+    profile = () => true,
+    makeProfile = null,
     cards,
     home,
     reload,
@@ -47,26 +57,42 @@ export async function openDoor(
   },
 ) {
   const { away, soon } = DOOR_WORDS;
+  let arrived = false; // signed in at this door
   for (;;) {
     if (
       engine &&
       hasMode(variant) &&
-      (offline() || (signedIn() && returning()))
+      (offline() || (signedIn() && profile() && returning()))
     )
       return load(variant);
     const why = disabled()
       ? "disabled"
       : doorTo(variant, {
           signedIn: signedIn(),
+          profile: profile(),
           engine,
         });
     if (why === "open") return load(variant);
+    if (why === "no-card" && arrived && makeProfile) {
+      arrived = false;
+      if (await makeProfile()) continue;
+    }
     const again = await new Promise((resolve) => {
       const actions = [[DOOR_WORDS.home, home, "quiet"]];
       if (why === "signed-out" && signIn)
         actions.unshift([
           DOOR_WORDS.signIn,
-          async () => (await signIn()) && resolve(true),
+          async () => {
+            if (!(await signIn())) return;
+            arrived = true;
+            resolve(true);
+          },
+          "go",
+        ]);
+      if (why === "no-card" && makeProfile)
+        actions.unshift([
+          DOOR_WORDS.makeCard,
+          async () => (await makeProfile()) && resolve(true),
           "go",
         ]);
       if (why === "away") actions.unshift([DOOR_WORDS.again, reload, "go"]);
@@ -77,8 +103,10 @@ export async function openDoor(
             ? phrase("This mode is currently unavailable.")
             : why === "signed-out"
               ? phrase("Sign in to play with a friend.")
-              : DOOR_WORDS.title,
-        text: { away, soon }[why] ?? null,
+              : why === "no-card"
+                ? DOOR_WORDS.noCard
+                : DOOR_WORDS.title,
+        text: { away, soon, "no-card": DOOR_WORDS.noCardText }[why] ?? null,
         actions,
         test: `mode-${why}`,
       });
