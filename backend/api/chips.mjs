@@ -376,6 +376,8 @@ export function createChips({
   // the chips row's list of paid levels (`badges`, "<badge>.<level>"). Levels reached
   // before `start` pay too (Jamie, 2026-12-13: "give existing players chips for the
   // badges they have earned"), the first time the account's badges settle after it.
+  // An account stopped from earning (chips-stop.mjs) is paid nothing for them: they go on
+  // the list with no payment, so they are not paid once it is allowed again either.
   async function payBadges(id) {
     if (await closed(store, id)) return 0;
     for (let attempt = 0; attempt < 6; attempt++) {
@@ -395,9 +397,11 @@ export function createChips({
         }
       }
       if (!due.length) return 0;
+      const stopped = await chipsStopped(store, id);
       const batch = due.slice(0, 24);
+      const payments = stopped ? [] : batch;
       const at = now();
-      const total = batch.reduce((s, d) => s + d.amount, 0);
+      const total = payments.reduce((s, d) => s + d.amount, 0);
       const next = {
         balance: (had?.balance ?? 0) + total,
         streak: had?.streak ?? 0,
@@ -409,7 +413,7 @@ export function createChips({
       const ok = await store.atomic([
         openGate(id),
         rowOp(id, had, next),
-        ...batch.map((d, i) => ({
+        ...payments.map((d, i) => ({
           put: {
             pk: pk(id),
             sk: `${LEDGER}${pad13(at)}#b#${d.key}`,
@@ -423,7 +427,7 @@ export function createChips({
         })),
       ]);
       if (ok) {
-        log({ event: "chips", chips: "badges", levels: batch.length });
+        log({ event: "chips", chips: "badges", levels: payments.length });
         if (batch.length === due.length) return total;
         continue;
       }

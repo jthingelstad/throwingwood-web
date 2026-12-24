@@ -1793,12 +1793,15 @@ every badge level an account holds is, those reached before it too (Jamie, 2026-
   turns, so the match's turn count stands in for it. `chipsFields` marks such a seat
   record `earlyResign: true` when it is kept, and the fast pay and its check compare it
   (`PAY_FIELDS`). Matches kept before 2026-12-18 are not paid again.
-- **An account that earns none** (Jamie, 2026-12-23). The owner may stop an account earning
-  chips from matches, in every mode, on a pitch or from Home: its row `chips-stop`, written
+- **An account that earns none** (Jamie, 2026-12-23; badges 2026-12-24). The owner may stop
+  an account earning chips from matches and badge levels, in every mode, on a pitch or from Home: its row `chips-stop`, written
   only by the operator's `./tw chips` (`backend/api/chips-stop.mjs`), never by a call or by
   itself. Its matches end as they do past the day's paid matches: kept and counted, the run
-  of wins going on, `paid` 0, and none of the day's five used. Badges and their chips,
-  gifts and the balance stay as they are. A mark that cannot be read pays as normal.
+  of wins going on, `paid` 0, and none of the day's five used. Its badges are earned and kept
+  as before, but a level reached pays nothing: it joins the chips row's `badges` with no
+  payment row. Allowed again, the account earns from then on, and nothing of the time
+  between is paid later. Gifts and the balance stay as they are. A mark that cannot be
+  read pays as normal.
 - **A side with nobody on it that resigned.** The match was played, and nobody won it: it
   stays in "Your games" with no winner (`won` null), pays nothing, leaves the run of wins
   and the day's count alone, and counts toward no badge and no season. `whoResigned` keeps
@@ -2767,7 +2770,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |
 | `acct#<id>`           | `mode-game#<variant>#<started>#home#<id>`              | The same for a match from Home, written whole once it is sent: `pitch` and `n` null, `home` its id and `record` its recording ("Modes", "Games from Home")                                                                                                              |
 | `acct#<id>`           | `mode-chips#<variant>`                                 | `{ streak, n, ends, rev }`: a game mode's own day of paid games and run of wins; the balance is the `chips` row's ("Modes")                                                                                                                                             |
-| `acct#<id>`           | `chips-stop`                                           | `{ at, reason }`: this account earns no chips from matches ("Chips", "An account that earns none"); `reason` is the operator's, and no call answers it                                                                                                                  |
+| `acct#<id>`           | `chips-stop`                                           | `{ at, reason }`: this account earns no chips from matches or badge levels ("Chips", "An account that earns none"); `reason` is the operator's, and no call answers it                                                                                                  |
 | `acct#<id>`           | `mode-badge#<id>`                                      | `{ id, count, level?, earned, told?, changed, rev }`: a game mode's badge the account has begun, apart from Kubb's `badge#` rows ("Mode badges")                                                                                                                        |
 | `list#checked`        | `engine#<minor>`                                       | `{ record, at }`: the last match from Home to pass its check on that engine, by its recording's key alone ("Paid at once, checked after"); it names nobody                                                                                                              |
 | `first#game#<id>`     | `paid`                                                 | `{ at }`: a match on one device, Kubb's or a game mode's, that has been paid for ("A device match"); it names no account                                                                                                                                                |
@@ -2775,7 +2778,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `first#<badge>`       | `line`                                                 | `{ n }`: how many have a first-N badge, never past its `n`                                                                                                                                                                                                              |
 | `acct#<id>`           | `channel#<channel>`                                    | `{ at }`: when an app of that build channel (`testflight`) first said so                                                                                                                                                                                                |
 | `acct#<id>`           | `badges`                                               | `{ levels, adornment, b, at }`: the summary the card token carries                                                                                                                                                                                                      |
-| `acct#<id>`           | `chips`                                                | `{ balance, streak, n, ends, badges, tz, rev }`: the balance, the wins in a row, the running day's paid matches and its end (ms), the badge levels paid, the player's zone ("Chips")                                                                                    |
+| `acct#<id>`           | `chips`                                                | `{ balance, streak, n, ends, badges, tz, rev }`: the balance, the wins in a row, the running day's paid matches and its end (ms), the badge levels paid (or passed over while stopped), the player's zone ("Chips")                                                     |
 | `acct#<id>`           | `chips#<at>#m#<match>`, `chips#<at>#b#<badge>.<level>` | `{ at, kind, amount, ... }`: a payment, `at` 13 digits (ms), `<match>` the kept match row's key after `match#` ("Chips")                                                                                                                                                |
 | `acct#<id>`           | `chips#<at>#e#<emote>`                                 | `{ at, kind: "emote", amount, emote }`: an emote bought, `amount` negative ("Emotes")                                                                                                                                                                                   |
 | `acct#<id>`           | `chips#<at>#g#<gift>`                                  | `{ at, kind: "gift", amount, gift, emote? }`: a gift received ("Gifts")                                                                                                                                                                                                 |

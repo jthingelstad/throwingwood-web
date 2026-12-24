@@ -1,8 +1,9 @@
-// An account that earns no chips from matches (API.md "Chips", "An account that earns
-// none"): its row `acct#<id>` / `chips-stop`, `{ at, reason }`. A match then ends as it
-// does past the day's paid matches. Only the operator's `./tw chips` writes it, for the
-// owner; no call of the api does, and nothing sets it by itself. Deleting the account takes
-// the row with the rest. Who has one is only in the table, never in this public repository.
+// An account that earns no chips from matches or badge levels (API.md "Chips", "An account
+// that earns none"): its row `acct#<id>` / `chips-stop`, `{ at, reason }`. A match then
+// ends as it does past the day's paid matches, and a new badge level pays nothing. Only
+// the operator's `./tw chips` writes it, for the owner; no call of the api does, and
+// nothing sets it by itself. Deleting the account takes the row with the rest. Who has one
+// is only in the table, never in this public repository.
 import { openGate } from "./social-writes.mjs";
 
 export const CHIPS_STOP_SK = "chips-stop";
@@ -14,8 +15,8 @@ export async function readChipsStop(store, id) {
   return row ? { at: row.at ?? null, reason: row.reason ?? null } : null;
 }
 
-// Whether a match is to pay nothing. A mark that cannot be read pays as normal: a fault of
-// ours never costs a player.
+// Whether a match or a badge level is to pay nothing. A mark that cannot be read pays as
+// normal: a fault of ours never costs a player.
 export async function chipsStopped(store, id) {
   try {
     return (await readChipsStop(store, id)) !== null;
