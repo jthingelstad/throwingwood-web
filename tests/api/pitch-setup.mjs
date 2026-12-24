@@ -1,6 +1,7 @@
 // The api with accounts and the push receiver on one table, for the tests of pitches and
 // game modes: over the memory table or the DynamoDB table on a fake.
 import assert from "node:assert/strict";
+import { heldToRole } from "./push-role.mjs";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import { memoryRecords } from "../../backend/api/records.mjs";
@@ -48,52 +49,55 @@ export function setup({
   const jobs = []; // the checks asked for
   const records = memoryRecords(); // the matches sent from one device
   const deviceJobs = [];
-  const api = createApi({
-    recordPush: async ({ key }) => {
-      const had = recorded.has(key);
-      recorded.add(key);
-      return had ? "had" : "kept";
-    },
-    store: pitches,
-    ...(verifyMatch
-      ? {
-          verifyMatch,
-          startVerify: async (job) => jobs.push(job),
-          startDeviceCheck: async (job) => deviceJobs.push(job),
-        }
-      : {}),
-    checkSections,
-    recordGame: records.recordGame,
-    readGame: records.readGame,
-    eraseGames: records.eraseGames,
-    reelEngines,
-    badges: runBadges ? { store, runBadges } : null,
-    origins: [ORIGIN],
-    now,
-    secret: async () => SECRET,
-    log: (line) => lines.push(line),
-    accounts: {
-      store,
-      sendMail: async (m) => mails.push(m),
-      turnstile: async () => "pass",
-      turnstileMode: "enforce",
-      newsletter: null,
-      places: fakePlaces(),
-      names: NAMES,
-      cookie: { name: "__Host-tw_session", secure: true },
-      signinOrigin: ORIGIN,
-      socialLimits,
-      cardKey: async () => CARD_KEY,
-      typedNames,
-    },
-    watch: {
-      store,
-      apns: senders.ios ?? null,
-      fcm: senders.android ?? null,
-      web: senders.web ?? null,
-      limits: socialLimits,
-    },
-  });
+  const api = heldToRole(
+    createApi({
+      recordPush: async ({ key }) => {
+        const had = recorded.has(key);
+        recorded.add(key);
+        return had ? "had" : "kept";
+      },
+      store: pitches,
+      ...(verifyMatch
+        ? {
+            verifyMatch,
+            startVerify: async (job) => jobs.push(job),
+            startDeviceCheck: async (job) => deviceJobs.push(job),
+          }
+        : {}),
+      checkSections,
+      recordGame: records.recordGame,
+      readGame: records.readGame,
+      eraseGames: records.eraseGames,
+      reelEngines,
+      badges: runBadges ? { store, runBadges } : null,
+      origins: [ORIGIN],
+      now,
+      secret: async () => SECRET,
+      log: (line) => lines.push(line),
+      accounts: {
+        store,
+        sendMail: async (m) => mails.push(m),
+        turnstile: async () => "pass",
+        turnstileMode: "enforce",
+        newsletter: null,
+        places: fakePlaces(),
+        names: NAMES,
+        cookie: { name: "__Host-tw_session", secure: true },
+        signinOrigin: ORIGIN,
+        socialLimits,
+        cardKey: async () => CARD_KEY,
+        typedNames,
+      },
+      watch: {
+        store,
+        apns: senders.ios ?? null,
+        fcm: senders.android ?? null,
+        web: senders.web ?? null,
+        limits: socialLimits,
+      },
+    }),
+    store,
+  );
   let ip = 0;
   async function call(method, path, { body, cookie, from, query = "" } = {}) {
     const res = await api.handle({

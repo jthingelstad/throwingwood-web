@@ -9,8 +9,8 @@
 import { readChipsStop, setChipsStop } from "../../backend/api/chips-stop.mjs";
 import { sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { heldToRole } from "./push-role.mjs";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import {
@@ -195,40 +195,43 @@ function setup({
         },
       }
     : {};
-  const api = createApi({
-    store: pitches,
-    origins: [ORIGIN],
-    now,
-    secret: async () => SECRET,
-    log: (line) => lines.push(line),
-    recordPush: async () => "kept",
-    recordGame: async (g) => games.push(g),
-    verifyMatch: async (replay, { facts }) =>
-      combined
-        ? {
-            ok: true,
-            facts: await engine.runBadges({ facts: { ...facts, replay } }),
-          }
-        : { ok: true },
-    reelEngines: ["2.1", "1.13"],
-    checkSections,
-    ...(checkShare ? { checkShare } : {}),
-    accounts: {
-      store,
-      sendMail: async (m) => mails.push(m),
-      turnstile: async () => "pass",
-      turnstileMode: "enforce",
-      newsletter: null,
-      places: fakePlaces(),
-      names: NAMES,
-      cookie: { name: "__Host-tw_session", secure: true },
-      signinOrigin: ORIGIN,
-      cardKey: async () => CARD_KEY,
-    },
-    badges: badges ? { store, runBadges: engine.runBadges } : null,
-    ...(watch ? { watch: { store, apns: null } } : {}),
-    ...deviceChecks,
-  });
+  const api = heldToRole(
+    createApi({
+      store: pitches,
+      origins: [ORIGIN],
+      now,
+      secret: async () => SECRET,
+      log: (line) => lines.push(line),
+      recordPush: async () => "kept",
+      recordGame: async (g) => games.push(g),
+      verifyMatch: async (replay, { facts }) =>
+        combined
+          ? {
+              ok: true,
+              facts: await engine.runBadges({ facts: { ...facts, replay } }),
+            }
+          : { ok: true },
+      reelEngines: ["2.1", "1.13"],
+      checkSections,
+      ...(checkShare ? { checkShare } : {}),
+      accounts: {
+        store,
+        sendMail: async (m) => mails.push(m),
+        turnstile: async () => "pass",
+        turnstileMode: "enforce",
+        newsletter: null,
+        places: fakePlaces(),
+        names: NAMES,
+        cookie: { name: "__Host-tw_session", secure: true },
+        signinOrigin: ORIGIN,
+        cardKey: async () => CARD_KEY,
+      },
+      badges: badges ? { store, runBadges: engine.runBadges } : null,
+      ...(watch ? { watch: { store, apns: null } } : {}),
+      ...deviceChecks,
+    }),
+    store,
+  );
   let ip = 0;
   async function call(
     method,
@@ -1900,54 +1903,6 @@ for (const kind of ["memory", "dynamo"]) {
     assert.ok(line.ageMs >= 0);
     assert.equal(await balance(), before);
     assert.equal((await rows(s.store, a.id, "match#device#")).length, 1);
-  });
-
-  test(`${kind}: a check touches only the rows the push function's role allows`, async () => {
-    const template = JSON.parse(
-      readFileSync(
-        new URL("../../infra/pitches.json", import.meta.url),
-        "utf8",
-      ),
-    );
-    const allowed = [];
-    (function find(x) {
-      if (!x || typeof x !== "object") return;
-      if (x.Sid === "WatchItems")
-        allowed.push(
-          ...x.Condition["ForAllValues:StringLike"]["dynamodb:LeadingKeys"],
-        );
-      for (const v of Object.values(x)) find(v);
-    })(template);
-    assert.ok(allowed.includes("acct#*"));
-    const { s, send, events, job } = await waiting();
-    await send(seeded(3));
-    const passes = s.asked.at(-1);
-    const keys = new Set();
-    const note = (x) => {
-      if (Array.isArray(x)) x.forEach(note);
-      else if (x && typeof x === "object") {
-        if (typeof x.pk === "string") keys.add(x.pk);
-        note(x.put);
-      }
-    };
-    for (const [name, real] of Object.entries(s.store))
-      if (typeof real === "function")
-        s.store[name] = (...args) => {
-          if (typeof args[0] === "string") keys.add(args[0]);
-          else note(args[0]);
-          return real.apply(s.store, args);
-        };
-    // one that passes, and one that is taken back
-    assert.deepEqual(await s.api.deviceCheck(passes), { deviceCheck: "ok" });
-    s.engine.rule.facts = only(2);
-    const { line } = await runOut(s, events, job);
-    assert.equal(line.reversed, true);
-    for (const start of ["acct#", "first#game#"])
-      assert.ok([...keys].some((k) => k.startsWith(start)));
-    const outside = [...keys].filter(
-      (k) => !allowed.some((a) => k.startsWith(a.replace("*", ""))),
-    );
-    assert.deepEqual(outside, []);
   });
 
   test(`${kind}: a checker that fails every match takes nothing back, and the match can be asked again`, async () => {

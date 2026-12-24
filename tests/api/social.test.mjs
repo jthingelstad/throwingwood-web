@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { generateKeyPairSync, verify as verifySig } from "node:crypto";
 import { test } from "node:test";
+import { heldToRole } from "./push-role.mjs";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
 import {
@@ -119,30 +120,33 @@ function setup({
           now,
         })
       : null;
-  const api = createApi({
-    store: pitches,
-    origins: [ORIGIN],
-    now,
-    secret: async () => SECRET,
-    log: (line) => lines.push(line),
-    accounts: {
-      store,
-      sendMail: async (m) => mails.push(m),
-      turnstile: async () => "pass",
-      turnstileMode: "enforce",
-      newsletter: null,
-      places: fakePlaces(),
-      names: NAMES,
-      cookie: { name: "__Host-tw_session", secure: true },
-      signinOrigin: ORIGIN,
-      socialLimits,
-      ...(web ? { webPushKey: () => web.publicKey() } : {}),
-    },
-    watch:
-      apns === "off-watch"
-        ? null
-        : { store, apns: sender, web, limits: socialLimits },
-  });
+  const api = heldToRole(
+    createApi({
+      store: pitches,
+      origins: [ORIGIN],
+      now,
+      secret: async () => SECRET,
+      log: (line) => lines.push(line),
+      accounts: {
+        store,
+        sendMail: async (m) => mails.push(m),
+        turnstile: async () => "pass",
+        turnstileMode: "enforce",
+        newsletter: null,
+        places: fakePlaces(),
+        names: NAMES,
+        cookie: { name: "__Host-tw_session", secure: true },
+        signinOrigin: ORIGIN,
+        socialLimits,
+        ...(web ? { webPushKey: () => web.publicKey() } : {}),
+      },
+      watch:
+        apns === "off-watch"
+          ? null
+          : { store, apns: sender, web, limits: socialLimits },
+    }),
+    store,
+  );
   let ip = 0;
   async function call(method, path, { body, cookie, query = "" } = {}) {
     const res = await api.handle({
