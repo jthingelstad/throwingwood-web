@@ -12,7 +12,7 @@ lede: Your aim and timing decide where the wood goes. There is no dice roll.
 
 ## Easy, Standard and Hard
 
-Easy gives you more time. Hard makes the targets smaller. Choose your throw setting in Settings or the lobby. Everyone on the pitch can see each other’s setting.
+Easy gives you more time. Hard makes the targets smaller. In Speed Kubb everyone throws on Standard. Choose your throw setting in Settings or the lobby. Everyone on the pitch can see each other’s setting.
 
 ## Aim, arc and tilt
 

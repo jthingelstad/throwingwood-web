@@ -68,7 +68,9 @@ import {
   PLAYDATE_BUILD,
   PLAY_NOW,
   HOME_COUNTS,
+  MODE_TILES,
   SCENE_TILES,
+  modesInApp,
   appleTvVision,
   iosBeta,
   iosJoin,
@@ -884,7 +886,7 @@ test("published files are typed and cached right", () => {
   assert.equal(wasm.ContentType, "application/wasm");
   assert.equal(wasm.CacheControl, "public, max-age=31536000, immutable");
   assert.equal(
-    prepareObject("landing/web-hit.webp", Buffer.from("x")).ContentType,
+    prepareObject("landing/web-throw.webp", Buffer.from("x")).ContentType,
     "image/webp",
   );
   assert.equal(
@@ -2078,6 +2080,20 @@ test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in t
     appleTvVision({ tv: true, vision: true }),
     /data-test="beta-note"/,
   );
+});
+
+test("/: the four modes, each a link to its part of /modes/; /ios/ names them once the store has 4.0", () => {
+  const html = (path) =>
+    PAGES.find((p) => p.path === path).render({ config: {} });
+  assert.equal(MODE_TILES.length, 4);
+  for (const [, name, , id] of MODE_TILES) {
+    assert.ok(html("/").includes(`href="/modes/#${id}"`), name);
+    assert.ok(html("/modes/").includes(`id="${id}"`), `/modes/ has #${id}`);
+  }
+  assert.equal(modesInApp("3.3.0"), false);
+  assert.equal(modesInApp("4.0.0"), true);
+  assert.equal(modesInApp(null), false);
+  assert.equal(html("/ios/").includes("<h3>Game modes</h3>"), modesInApp());
 });
 
 test("/: the nine scenes, each a link to its part of /scenes/", () => {

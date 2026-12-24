@@ -86,6 +86,9 @@ function rules({ tinylytics, config = {} }) {
   ${cards}
   </ol>
 </section>
+<section class="frame prose" aria-label="Other game modes">
+  <p>These are the rules of Kubb. <a href="/modes/">Baseball Kubb, Speed Kubb and Power Kubb</a> change them.</p>
+</section>
 <section class="frame prose article" aria-labelledby="the-rules-in-full">
 ${fragment("rules-in-full", config)}
 </section>
@@ -254,6 +257,14 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <h3>How do I change the language?</h3>
   <p>Open Settings, then Language. Pick ${LANGUAGE_NAMES}. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
   <p>Signed in, your choice follows you to other devices. Automatic lets each device choose separately. Sign-in emails and pitch notifications use your choice, then the last device language sent to the game, then English. Signing out brings back your guest setting on this device.</p>`
+      : ""
+  }
+  ${
+    config.stage4
+      ? `<h3>Where are the other game modes?</h3>
+  <p>On the game’s home, beside Kubb. If you are new, finish a game or the throwing lesson first and they appear. The apps need version 4.0 or newer. <a href="/modes/">Game modes</a> says how each one plays.</p>
+  <h3>Why can’t my friend open my Baseball, Speed or Power pitch?</h3>
+  <p>Those pitches need version 4.0 or newer of the app, or the game in a browser, and your friend has to sign in. An older app can still join a Kubb pitch.</p>`
       : ""
   }
   <h3>Do I need an account?</h3>
