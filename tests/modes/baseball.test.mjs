@@ -365,3 +365,15 @@ test("the lag, once chosen: who won it and whether they bat first or last", () =
     "Mighty Maple won the lag and bats first",
   );
 });
+
+test("a last inning ended by the away side's early king: the bottom was not needed", () => {
+  const s = step("Final");
+  const view = structuredClone(s.view);
+  assert.equal(view.half, "top");
+  // the run the early king gave is in home's cell, though home never batted
+  view.line[view.away === "A" ? "B" : "A"].innings[5] = 1;
+  assert.equal(
+    finish(s.need, view, name).line,
+    "Home led after the top of the 6th, so the bottom was not needed.",
+  );
+});

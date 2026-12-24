@@ -114,6 +114,7 @@ const WHY = wordTable({
   turn: "Not at this point",
   armed: "One move a throw",
   used: "Used up for this game",
+  usedTurn: "Used up for this turn",
   out: "Yours is still in play",
   full: "No more batons fit",
   none: "Nothing to use it on",
@@ -122,11 +123,14 @@ const WHY = wordTable({
   blocked: "A kubb is in the way",
   target: "Not there",
 });
-export const whyWords = (why) => WHY[why] ?? phrase("Not right now");
+// (the engine's one `used` is a turn's limit for Bonus Baton, a game's for the rest)
+export const whyWords = (why, id = null) =>
+  WHY[why === "used" && id === "bonus" ? "usedTurn" : why] ??
+  phrase("Not right now");
 export function whyNot(m, have) {
   if (m.ok) return "";
   if (m.cost > have) return sentence`${m.cost - have} more`;
-  return whyWords(m.why);
+  return whyWords(m.why, m.id);
 }
 
 // The tray's order: what can be bought first, then the rest, each cheapest first.

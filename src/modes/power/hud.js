@@ -312,8 +312,8 @@ function makePanel({ ctx, fx, me, taught }) {
     if (res?.ok === false) {
       // aimed at the wrong spot: say why and leave the aim up for another
       if (aiming)
-        pick.words.textContent = sentence`${whyWords(res.why)}. Try again`;
-      else say(whyWords(res.why), 3);
+        pick.words.textContent = sentence`${whyWords(res.why, m.id)}. Try again`;
+      else say(whyWords(res.why, m.id), 3);
       return;
     }
     if (aiming) endAim();

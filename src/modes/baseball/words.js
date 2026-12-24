@@ -399,7 +399,8 @@ export function finish(need, view, name, me = null) {
       title,
       line: sentence`A walk-off in the bottom of the ${ordinal(n)}.`,
     };
-  const skipped = view.line?.[homeOf(view)]?.innings?.[n - 1] == null;
+  // (not by home's empty cell: an early king's run fills it)
+  const skipped = view.half === "top";
   return {
     won,
     title,

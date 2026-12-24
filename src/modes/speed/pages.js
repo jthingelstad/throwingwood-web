@@ -74,6 +74,36 @@ function headline(need, view, side, nameOf, player) {
   return { won, title, why: null };
 }
 
+// The big number: your time; lost, the winner's, and how far you got under it. A race won
+// before your king (the other left, or toppled theirs early) has neither: nobody finished.
+export function bigTime({ need, view, side, player, nameOf }) {
+  const other = otherOf(side);
+  const me = view?.lanes?.[side] ?? {};
+  const them = view?.lanes?.[other] ?? {};
+  const over = need?.over ?? need;
+  // finished times in hundredths; thousandths where yours and theirs read the same
+  const [mine, theirs] = finishes(me.time, them.time);
+  if (me.time != null) return { big: mine, under: null };
+  if (me.out) return { big: phrase("Out"), under: null };
+  // the headline says most kubbs down won; the splits say how many
+  if (over?.how === "time")
+    return {
+      big: clock(view?.limit ?? 300000, { tenths: false }),
+      under: null,
+    };
+  if (over?.winner === side) return { big: null, under: null };
+  const kubbs = kubbsOf(view);
+  const n = progressOf(me, kubbs);
+  const got =
+    n >= kubbs
+      ? phrase("Your king was open")
+      : sentence`You had ${n} of ${kubbs} kubbs down`;
+  return {
+    big: theirs,
+    under: player ? sentence`${nameOf(other)}'s time. ${got}.` : null,
+  };
+}
+
 // A way on from either game's end card, in the race's own look: Rematch, the rest as links.
 export const endWay = (id, words, onclick, attrs) =>
   h(
@@ -145,26 +175,7 @@ export function end(ctx) {
       const them = view?.lanes?.[other] ?? {};
       const head = headline(need, view, side, nameOf, player);
 
-      // the big number: your time; lost, the winner's, and how far you got under it
-      const how = need?.over?.how ?? need?.how ?? null;
-      const kubbs = kubbsOf(view);
-      const n = progressOf(me, kubbs);
-      const got =
-        n >= kubbs
-          ? phrase("Your king was open")
-          : sentence`You had ${n} of ${kubbs} kubbs down`;
-      // finished times in hundredths; thousandths where yours and theirs read the same
-      const [mine, theirs] = finishes(me.time, them.time);
-      let big = mine;
-      let under = null;
-      if (me.time == null && me.out) big = phrase("Out");
-      else if (me.time == null && how === "time") {
-        // the headline says most kubbs down won; the splits say how many
-        big = clock(view?.limit ?? 300000, { tenths: false });
-      } else if (me.time == null) {
-        big = theirs;
-        if (player) under = sentence`${nameOf(other)}'s time. ${got}.`;
-      }
+      const { big, under } = bigTime({ need, view, side, player, nameOf });
 
       // the splits: each kubb's time, and the king's, the faster of the two marked
       const cols = [0, 1, 2, 3, 4, 5];
@@ -257,7 +268,9 @@ export function end(ctx) {
         { title: head.title, way: endWay },
         ({ again, other: elsewhere, home, games }) => [
           top.el,
-          h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big),
+          big
+            ? h("p.sp-end-time.sp-word", { "data-test": "speed-end-time" }, big)
+            : null,
           under ? h("p.sp-end-under", under) : null,
           bestLine,
           h("div.sp-splits-wrap", table),

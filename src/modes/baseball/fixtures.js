@@ -246,6 +246,7 @@ const steps = [
     need: over("A", "innings"),
     view: {
       ...late,
+      half: "top",
       phase: "over",
       how: "innings",
       line: {

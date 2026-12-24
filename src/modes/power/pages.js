@@ -3,6 +3,7 @@
 import { phrase, sentence } from "../../game/translate.js";
 import { button, clear, h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
+import { endSentence } from "../../ui/end-card.js";
 import { TEAM } from "../../render/palette.js";
 import { byPrice, doesOf, EARNS, iconOf, NAMES } from "./moves.js";
 
@@ -60,6 +61,15 @@ export function howWords(lines, names, bot = null) {
   return line;
 }
 
+// The line under who won: that, or an early king in the words of Kubb's own end card
+// ("You hit the king too soon on turn 1."); null for the plain win. names: { A, B }; me:
+// the side that reads "You".
+export const endWords = (need, names, me, bot = null) =>
+  howWords(need.lines, [names.A, names.B], bot) ||
+  (need.how?.endsWith?.(" hit the king too soon")
+    ? endSentence(need, { names, me })
+    : null);
+
 export function end(ctx) {
   return {
     show(need, view) {
@@ -69,9 +79,10 @@ export function end(ctx) {
       const T = view?.totals;
       const best = T?.best;
       const words = bestWords(best, me, nameOf);
-      const ended = howWords(
-        need.lines,
-        [nameOf("A"), nameOf("B")],
+      const ended = endWords(
+        need,
+        { A: nameOf("A"), B: nameOf("B") },
+        me,
         ["A", "B"].filter((X) => ctx.side(X)?.face?.bot).map(nameOf)[0],
       );
       const title =
