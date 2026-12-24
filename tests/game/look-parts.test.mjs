@@ -155,12 +155,14 @@ test("upright field practice puts the line in the strip, clear of the practice b
     cache: new Map(),
     stripV: element(LookStrip, {}),
   });
-  const advText = "ADVANTAGE LINE  3.1 M";
+  // (the engine sets two spaces before the number)
+  const said = "ADVANTAGE LINE  3.1 M";
+  const advText = "ADVANTAGE LINE 3.1 M";
   const st = {
     practice: true,
     aiming: true,
     layout: { tall: true },
-    aim: { advY: 3.15, advText },
+    aim: { advY: 3.15, advText: said },
   };
   hud.updateStrip(st);
   assert.ok(hud.stripV.el.textContent.includes(advText));

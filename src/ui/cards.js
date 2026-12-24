@@ -766,11 +766,15 @@ function pass(c) {
   return h(
     "div.cue-card.pass",
     { "data-test": "pass" },
-    h("p.kicker", c.team),
+    h("p.kicker", upper(c.team)),
     h("h2.display", sentence`Over to ${c.name}`),
     h("p", sentence`${c.name} throws ${what}`),
   );
 }
+
+// A team's name in capitals. The engine's own capitals are ASCII alone, so a name with
+// another letter came as "BJöRK".
+const upper = (name) => String(name || "").toUpperCase();
 
 // Raising: an end for this kubb, AUTO (the engine's choice for this one), AUTO
 // ALL (for every kubb still to raise this turn) or REST OF GAME (every raise from
@@ -781,7 +785,7 @@ function pass(c) {
 function raisePanel(n, game) {
   const kicker = h(
     "p.kicker",
-    sentence`${n.team || ""}  RAISE ${n.n} OF ${n.of}`,
+    sentence`${upper(n.team)}  RAISE ${n.n} OF ${n.of}`,
   );
   const ar = game.autoRaise;
   if (ar && (ar.game || ar.turn))
@@ -908,7 +912,10 @@ function punishPanel(n, game) {
   return h(
     "div.panel",
     { "data-test": "punish" },
-    h("p.kicker", sentence`${n.team || ""}  PUNISHMENT KUBB ${n.n} OF ${n.of}`),
+    h(
+      "p.kicker",
+      sentence`${upper(n.team)}  PUNISHMENT KUBB ${n.n} OF ${n.of}`,
+    ),
     h(
       "p.panel-text",
       phrase("Drag or tap a spot in your half, clear of the circles."),

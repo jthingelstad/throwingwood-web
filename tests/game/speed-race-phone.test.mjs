@@ -275,3 +275,31 @@ browserTest(
     await ctx.close();
   },
 );
+
+for (const [width, height] of [
+  [375, 667],
+  [667, 375],
+])
+  browserTest(
+    `KING! stands clear of your finish time at ${width} px`,
+    async (t) => {
+      const { ctx, page } = await racing(width, height);
+      t.after(() => ctx.close());
+      const met = await page.evaluate(() => {
+        // the two as a race's last throw shows them, without their animation
+        const big = document.createElement("div");
+        big.className = "sp-call sp-word sp-big sp-finish";
+        big.innerHTML = "<span>Finish</span><span>43.24</span>";
+        document.querySelector("[data-test=speed-calls]").append(big);
+        const king = document.createElement("div");
+        king.className = "king-word still";
+        king.textContent = "KING!";
+        document.querySelector("#ui").append(king);
+        big.style.animation = "none";
+        const [a, b] = [big, king].map((el) => el.getBoundingClientRect());
+        return { finish: a.bottom, king: b.top, foot: b.bottom };
+      });
+      assert.ok(met.king >= met.finish - 2, JSON.stringify(met));
+      assert.ok(met.foot < height, JSON.stringify(met));
+    },
+  );

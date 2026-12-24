@@ -859,6 +859,9 @@
 #ui[data-variant="speed"]:has(.sp-big.sp-finish) .center {
   top: max(var(--center-t, 0px), calc(21% + 130px));
 }
+#ui[data-variant="speed"]:has(.sp-big.sp-finish) .king-word {
+  top: calc(21% + 184px);
+}
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
    would sit over the board and say it again */

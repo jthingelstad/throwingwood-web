@@ -55,12 +55,13 @@ const meets = () => {
   return out;
 };
 
-for (const [what, viewport, variant, locale, who] of [
+for (const [what, viewport, variant, locale, who, line] of [
   ["Kubb sideways", [667, 375], null, "en-US"],
   ["Kubb sideways in Spanish", [667, 375], null, "es-ES"],
   ["Power sideways", [667, 375], "power", "en-US"],
   ["Baseball upright, on a shared pitch", [375, 667], "baseball", "en-US", 1],
   ["Kubb upright", [375, 667], null, "sv-SE"],
+  ["Kubb at the advantage line", [375, 667], null, "sv-SE", 0, "FRAMFLYTTAD"],
 ])
   browserTest(
     `${what}: the instructions are clear of every label`,
@@ -105,6 +106,23 @@ for (const [what, viewport, variant, locale, who] of [
               mine: true,
             });
           });
+        // the advantage line's chip, in the player's language
+        if (line) {
+          await page.evaluate(() => {
+            const { hud } = window.__kubb.game;
+            const update = hud.update.bind(hud);
+            hud.update = (st) =>
+              update({
+                ...st,
+                aim: st.aim && { ...st.aim, advText: "ADVANTAGE LINE  3.2 M" },
+              });
+          });
+          await page.waitForFunction(
+            (line) =>
+              document.querySelector(".hud.adv").textContent.startsWith(line),
+            line,
+          );
+        }
         await page.waitForTimeout(300);
         for (const step of ["POWER", "RELEASE"]) {
           await page.evaluate(() => {
@@ -291,3 +309,90 @@ browserTest(
     }
   },
 );
+
+// Words over the pitch that met: a throw's distance and its chips on a phone held
+// sideways, and King Race's KING! and your finish time.
+const boxes = (page, sel) =>
+  page.$$eval(sel, (els) =>
+    els
+      .filter((el) => el.checkVisibility())
+      .map((el) => {
+        const { left, right, top, bottom } = el.getBoundingClientRect();
+        return { left, right, top, bottom, says: el.textContent };
+      }),
+  );
+const over = (a, b) =>
+  a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+browserTest(
+  "Kubb sideways: the distance is clear of the throw's chips",
+  async () => {
+    const ctx = await site.browser.newContext({
+      viewport: { width: 667, height: 375 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      await played(ctx);
+      const page = await ctx.newPage();
+      await page.goto(`${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1`);
+      await page.waitForFunction(() => window.__kubb?.game?.phase === "aim");
+      await page.evaluate(() => {
+        const { hud } = window.__kubb.game;
+        const update = hud.update.bind(hud);
+        const verdicts = {
+          power: "ON POWER",
+          release: "ON TIME",
+          steady: "STEADY",
+          side: "STRAIGHT",
+        };
+        hud.update = (st) =>
+          update({ ...st, flag: "IN", restText: "2.0 M AWAY", verdicts });
+      });
+      await page.waitForFunction(
+        () => document.querySelectorAll(".chip").length > 2,
+      );
+      await page.waitForTimeout(300);
+      const [rest] = await boxes(page, "[data-test=rest]");
+      const others = await boxes(page, ".center .chip, .center .flag");
+      assert.ok(rest && others.length > 3, JSON.stringify(others));
+      assert.deepEqual(
+        others.filter((x) => over(rest, x)),
+        [],
+      );
+      assert.ok(rest.bottom <= 375 && rest.right <= 667, JSON.stringify(rest));
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+for (const locale of ["de-DE", "es-ES", "sv-SE"])
+  browserTest(
+    `Baseball in ${locale}: the opening throw's line is whole on a phone`,
+    async () => {
+      const ctx = await site.browser.newContext({
+        viewport: { width: 375, height: 667 },
+        locale,
+      });
+      try {
+        await played(ctx);
+        const page = await ctx.newPage();
+        await page.goto(
+          `${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1&variant=baseball`,
+        );
+        await page.click("[data-test=setup-go]", { timeout: 30000 });
+        const pill = page.locator(".bb-pill", { hasText: /\S{4}/ });
+        await pill.waitFor();
+        await page.evaluate(() => document.fonts.ready);
+        const [said, wide, room] = await pill.evaluate((el) => [
+          el.textContent,
+          el.scrollWidth,
+          el.clientWidth,
+        ]);
+        assert.ok(said.length > 10 && wide <= room, `${said}: ${wide} ${room}`);
+      } finally {
+        await ctx.close();
+      }
+    },
+  );
