@@ -56,6 +56,14 @@ test("five kubbs: each paid match knocks one down", () => {
   );
 });
 
+test("chips earned in a game mode alone are not called none yet", () => {
+  const at = (balance) =>
+    chipsSection({ balance, today: { paid: 0, of: 5 }, streak: 0, recent: [] })
+      .textContent;
+  assert.match(at(0), new RegExp(CHIPS_TEXT.empty));
+  assert.doesNotMatch(at(40), new RegExp(CHIPS_TEXT.empty));
+});
+
 test("a Shop purchase names the emote and takes the chips away", () => {
   const el = chipsSection(
     {

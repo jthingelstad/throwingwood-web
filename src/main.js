@@ -1876,6 +1876,7 @@ async function boot() {
       }),
       resume: params.get("resume") === "1",
       account: config.stage4 ? profileId : undefined,
+      accountAsked: config.stage4 ? profileAsked : undefined,
       allowNew: async () => {
         if (!config.stage4) return true;
         await access.refresh();

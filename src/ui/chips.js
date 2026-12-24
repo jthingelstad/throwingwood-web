@@ -232,6 +232,9 @@ export function chipsSection(
           "ul.you-rows",
           recent.map((p) => paymentRow(p, badgeName, emoteName)),
         )
-      : h("p.you-empty", T.empty),
+      : // a game mode's payments are in the balance and not in `recent` (API.md "Modes")
+        (answer?.balance ?? 0) > 0
+        ? null
+        : h("p.you-empty", T.empty),
   );
 }
