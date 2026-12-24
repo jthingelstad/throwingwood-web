@@ -29,6 +29,9 @@ import { prefs } from "./prefs.js";
 import { compareMinor, majorMinor } from "../engine/registry.js";
 
 export const SAVE_KEY = "soloMatch";
+// A match from a newer engine than the page carries, set aside when another match takes
+// the slot (a page of the version before, after a newer one).
+export const NEWER_KEY = "soloMatchNewer";
 export const PENDING_KEY = "soloPending";
 export const SAVE_VERSION = 1;
 export const RECORD_TRIES = 2;
@@ -77,10 +80,11 @@ export function saveOf(game, engine) {
 
 // Write `save` (as tab `tab`'s) unless the slot holds another tab's other match and this
 // is not a claim. A tab's own earlier match it may always replace. Returns whether it
-// was written.
+// was written. `engines`: the ones the page carries; a whole match in the slot from a newer
+// one than all of them is set aside before the claim, never written over.
 export function keepSave(
   save,
-  { claim = false, tab = null } = {},
+  { claim = false, tab = null, engines = [] } = {},
   store = prefs,
 ) {
   if (!save) return false;
@@ -88,13 +92,17 @@ export function keepSave(
   const mine =
     !cur?.id || cur.id === save.id || (tab != null && cur.tab === tab);
   if (!claim && !mine) return false;
+  if (cur && cur.id !== save.id && isNewer(cur, minors(engines)))
+    store.set(NEWER_KEY, cur);
   store.set(SAVE_KEY, tab != null ? { ...save, tab } : save);
   return true;
 }
 
 // Clear the slot if it holds match `id` (any match with no id: the save is being dropped).
+// A match set aside goes only by its own id.
 export function clearSave(id = null, store = prefs) {
   if (id != null) {
+    if (store.get(NEWER_KEY, null)?.id === id) store.set(NEWER_KEY, null);
     const cur = store.get(SAVE_KEY, null);
     if (cur && cur.id !== id) return false;
   }
@@ -102,34 +110,57 @@ export function clearSave(id = null, store = prefs) {
   return true;
 }
 
-// The kept match, { save, old }. `save` if it can be offered: this version's, on an
+const minors = (engines) =>
+  [].concat(engines).filter((e) => majorMinor(e) === e);
+
+const isWhole = (s) =>
+  s.v === SAVE_VERSION &&
+  typeof s.start === "string" &&
+  typeof s.snap === "string" &&
+  Array.isArray(s.actions) &&
+  Array.isArray(s.hashes) &&
+  s.actions.length === s.hashes.length &&
+  s.id === matchId(s.start);
+
+// How a whole save's engine stands to every one the page carries: older or newer than all.
+const beyond = (s, carried, sign) => {
+  const mm = majorMinor(s.engine);
+  return (
+    isWhole(s) &&
+    !!mm &&
+    mm === s.engine &&
+    carried.length > 0 &&
+    carried.every((e) => Math.sign(compareMinor(mm, e)) === sign)
+  );
+};
+const isNewer = (s, carried) => beyond(s, carried, 1);
+
+// The kept match, { save, old, newer }. `save` if it can be offered: this version's, on an
 // engine this page carries (`engines`, a major.minor or a list of them: a match kept on
 // 1.4 goes on on 1.4, docs/ENGINES.md), whole (as many hashes as actions, a snapshot,
 // an id). Anything else is dropped, and `old` says whether it was a whole match made on
 // an engine older than every one this page carries (the site carries the newest engine
 // alone, AGENTS.md): that one is refused cleanly, never silently (OLD_SAVE_WORDS, told
 // once by main.js startSolo); a broken save goes without a word, as before.
+// `newer`: a whole match made on an engine newer than every one this page carries (a page
+// of the version before, after the newer one was open here). It is left where it is
+// (NEWER_SAVE_WORDS); starting another match sets it aside (keepSave), and it is offered
+// again once the slot is empty on a page that carries its engine.
 export function keptSave(engines, store = prefs) {
-  const s = store.get(SAVE_KEY, null);
-  if (!s) return { save: null, old: false };
-  const carried = [].concat(engines).filter((e) => majorMinor(e) === e);
-  const whole =
-    s.v === SAVE_VERSION &&
-    typeof s.start === "string" &&
-    typeof s.snap === "string" &&
-    Array.isArray(s.actions) &&
-    Array.isArray(s.hashes) &&
-    s.actions.length === s.hashes.length &&
-    s.id === matchId(s.start);
-  if (whole && carried.includes(s.engine)) return { save: s, old: false };
+  const carried = minors(engines);
+  let s = store.get(SAVE_KEY, null);
+  if (!s) {
+    s = store.get(NEWER_KEY, null);
+    if (!s || !carried.includes(s.engine))
+      return { save: null, old: false, newer: false };
+    store.set(SAVE_KEY, s);
+    store.set(NEWER_KEY, null);
+  }
+  if (isWhole(s) && carried.includes(s.engine))
+    return { save: s, old: false, newer: false };
+  if (isNewer(s, carried)) return { save: null, old: false, newer: true };
   clearSave(null, store);
-  const mm = majorMinor(s.engine);
-  const old =
-    whole &&
-    mm === s.engine &&
-    carried.length > 0 &&
-    carried.every((e) => compareMinor(mm, e) < 0);
-  return { save: null, old };
+  return { save: null, old: beyond(s, carried, -1), newer: false };
 }
 
 // The kept match if it can be offered (keptSave's `save`), or null.
@@ -198,6 +229,15 @@ export const OLD_SAVE_WORDS = wordTable({
   text: "This match was made on an older version of the game and can no longer be continued.",
   ok: "OK",
 });
+
+// A kept match made on a newer engine than the page carries (keptSave's `newer`), told on
+// the way to the normal start until another match is started.
+export const NEWER_SAVE_WORDS = {
+  kicker: "PLAY THE COMPUTER",
+  title: "Your match is still kept",
+  text: "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.",
+  ok: "OK",
+};
 
 // A match in another tab, told once when it finds the slot taken by a newer one.
 export const YIELD_WORDS = wordTable({
