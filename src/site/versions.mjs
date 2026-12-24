@@ -47,7 +47,9 @@
 // "We are REMOVING SUPPORT FOR ALL OTHER ENGINES which will temporarily break online
 // play"), so the first version that plays online with it is 3.2.0, which carries
 // engine 3.2: onlinePlay is 3.2.0. Apple released iPhone 3.2.0 on 2026-12-18, so
-// appStore is 3.2.0 and ONLINE_NOTE is null again.
+// appStore was 3.2.0 and ONLINE_NOTE null again. Apple released iPhone 3.3.0 on
+// 2026-12-24, so appStore is 3.3.0; the web still plays engine 3.2, so 3.2.0 goes on
+// playing online and onlinePlay stays.
 export const ANDROID = Object.freeze({
   appStore: null,
   onlinePlay: null,
@@ -69,7 +71,7 @@ export const STEAM = Object.freeze({
   supported: null,
 });
 export const IOS = Object.freeze({
-  appStore: "3.2.0",
+  appStore: "3.3.0",
   onlinePlay: "3.2.0",
   supported: null,
 });
@@ -79,12 +81,12 @@ export const IOS = Object.freeze({
 // on its own, src/site/site.mjs APPLE_TV_IN_STORE and VISION_IN_STORE, which a test holds
 // to these). appStore is null while the platform is not in the App Store; then both
 // floors are null too, so no build is sent to a store that lacks it. Apple released
-// Apple TV 2.0.0 on 2026-12-09 and 3.2.0 on 2026-12-18, so its appStore is "3.2.0"; its
+// Apple TV 2.0.0 on 2026-12-09, 3.2.0 on 2026-12-18 and 3.3.0 on 2026-12-24, so its appStore is "3.3.0"; its
 // onlinePlay is "3.2.0", as the iPhone's. Apple released Vision Pro 2.0.0 on 2026-12-07 and
 // 3.2.0 on 2026-12-21, so its appStore is "3.2.0". It plays no online game, so its
 // onlinePlay is null. visionOS is frozen (Jamie, 2026-12-21): no later Vision Pro build.
 export const TVOS = Object.freeze({
-  appStore: "3.2.0",
+  appStore: "3.3.0",
   onlinePlay: "3.2.0",
   supported: null,
 });
