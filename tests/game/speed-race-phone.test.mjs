@@ -341,3 +341,55 @@ for (const [width, height] of [
       assert.ok(met.foot < height, JSON.stringify(met));
     },
   );
+
+// A press at the wrong moment lets the baton down, and the hand says which one. Each
+// game's scoreboard is drawn over the page's own words, so they stand under it.
+for (const game of ["kingrace", "many"])
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ])
+    browserTest(
+      `${game}: "Too soon" stands clear of the scoreboard at ${width} px`,
+      async (t) => {
+        const { ctx, page } = await racing(width, height, game);
+        t.after(() => ctx.close());
+        await page.waitForFunction(
+          () => window.__kubb.game.out?.dial?.timing,
+          null,
+          { timeout: 20000 },
+        );
+        await page.evaluate(() => {
+          const g = window.__kubb.game;
+          const t = g.out.dial.timing;
+          const at = performance.now() / 1000;
+          const back = at + t.back / t.descent;
+          for (const x of [at, back, back + 0.05]) g.throwButton(x, 0);
+        });
+        const cue = page.locator("[data-test=hand-cue]:not([hidden])");
+        await cue.waitFor();
+        assert.equal(await cue.textContent(), "Too soon. Wait for gold.");
+        const over = await page.evaluate(() => {
+          const c = document
+            .querySelector("[data-test=hand-cue]")
+            .getBoundingClientRect();
+          return [
+            ...document.querySelectorAll(
+              ".sp-lanes, .many-tiles, .many-plate, .many-tip, .many-hit",
+            ),
+          ]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.width &&
+                r.left < c.right &&
+                r.right > c.left &&
+                r.top < c.bottom &&
+                r.bottom > c.top
+              );
+            })
+            .map((el) => el.className);
+        });
+        assert.deepEqual(over, []);
+      },
+    );
