@@ -309,12 +309,13 @@ browserTest("two browsers on opposite teams play the same throws", async () => {
   // a third browser arrives mid-match: it adopts at once and watches
   const late = await join(code, "Faithful Fir", "desktop", { lobby: false });
   await waitFor(late, () => window.__kubb.pitch.state().mode === "match");
-  const [, , l] = await inStep([host, guest, late]);
-  assert.equal(l.playing, null);
-  assert.equal(l.mayAct, false);
+  // (the note stays for some seconds only: looked for before the rest)
   await waitFor(late, () =>
     document.querySelector("[data-test=net]")?.textContent.includes("WATCHING"),
   );
+  const [, , l] = await inStep([host, guest, late]);
+  assert.equal(l.playing, null);
+  assert.equal(l.mayAct, false);
   assert.equal(await late.locator("[data-test=lobby]").count(), 0);
   assert.deepEqual(late.errors, []);
 

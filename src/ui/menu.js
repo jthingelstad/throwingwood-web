@@ -132,6 +132,7 @@ export class Menu {
       const raising =
         inMatch &&
         plays &&
+        !game.racing && // a race raises nothing
         !game.unattended &&
         (game.matchRaising === "hand" || game.autoRaise?.seen);
       const grid = [

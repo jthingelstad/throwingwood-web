@@ -9,3 +9,10 @@ export const AWAY_WORDS = wordTable({
   other: (name, kind) =>
     sentence`${name} ${ACTS[kind] ?? phrase("PLAY")}S FOR THEM.`,
 });
+
+// The same line once a side has resigned: the engine ends the match when that side's
+// turn comes, so both sides are told meanwhile (Pitch.resignLine).
+export const RESIGN_WORDS = wordTable({
+  you: "YOU RESIGNED. THE GAME ENDS ON YOUR TURN.",
+  other: (name) => sentence`${name} RESIGNED. THE GAME ENDS ON THEIR TURN.`,
+});

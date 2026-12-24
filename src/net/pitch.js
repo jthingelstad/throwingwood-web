@@ -107,7 +107,7 @@ const utf8 = new TextEncoder();
 // The line under the status pill when the member whose turn it is has gone (awayLine):
 // its words are their own module, so tools/contract.mjs reads them without the controller.
 export { AWAY_WORDS } from "./away-words.js";
-import { AWAY_WORDS } from "./away-words.js";
+import { AWAY_WORDS, RESIGN_WORDS } from "./away-words.js";
 
 export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
@@ -2420,6 +2420,19 @@ export class Pitch {
     return `${away} ${AWAY_WORDS.other(up(this.nameOf(actor)), need.kind)}`;
   }
 
+  // A resignation waiting for its side's turn (the engine's need.resignPending, or one
+  // made here while others' actions still play), said to everyone on the pitch.
+  resignLine(need = this.game?.need) {
+    const side = need?.resignPending || this.game?.resignNext;
+    if (this.mode !== "match" || !side || need?.kind === "over") return "";
+    const ctx = this.ctx();
+    if (playingSide(ctx, this.you) === side && !(ctx.players[side]?.length > 1))
+      return RESIGN_WORDS.you;
+    return RESIGN_WORDS.other(
+      (need.teams?.[side] || sentence`Team ${side}`).toUpperCase(),
+    );
+  }
+
   // Who acts, for the HUD and the engine's cards: the words, (3.0) the picture of whoever
   // acts (actorFace) for the whose-turn line, and the throw owner's (ownerFace) for the
   // header, which names the owner.
@@ -2734,8 +2747,8 @@ export class Pitch {
       if (this.outOfStep) text = OUT_OF_STEP_WORDS.line;
       else if (s === "reconnecting" || s === "connecting")
         text = phrase("RECONNECTING");
-      else if ((text = this.awayLine())) {
-        // someone whose turn it is is away (awayLine)
+      else if ((text = this.resignLine() || this.awayLine())) {
+        // a side has resigned, or someone whose turn it is is away
       } else if (
         Date.now() < this.watchNoteUntil &&
         // a match that is over is not under way (QA play-through 2026-12-02: a

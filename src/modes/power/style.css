@@ -391,6 +391,10 @@
     0 1px 3px #16130f,
     0 0 6px rgba(22, 19, 15, 0.7);
 }
+/* why it cannot be bought, in a narrow column: the move's own words keep theirs */
+.pw-row[disabled] .pw-price {
+  max-width: 88px;
+}
 .pw-row[disabled] .pw-price b {
   color: #fbf6ea;
 }
@@ -623,6 +627,16 @@
 }
 .pw-page footer .go {
   flex: 1 1 150px;
+}
+/* a long end (chips, badges) on a phone: the ways on stay on the screen, the rest
+   scrolls under them */
+.pw-end footer {
+  position: sticky;
+  bottom: calc(-14px - env(safe-area-inset-bottom, 0px));
+  margin: 0 -22px -22px;
+  padding: 10px 22px 22px;
+  border-radius: 0 0 22px 22px;
+  background: #fbf6ea;
 }
 .pw-vs {
   display: grid;

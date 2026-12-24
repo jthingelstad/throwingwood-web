@@ -9788,6 +9788,11 @@
       "de": "DU SCHAUST DIESEM SPIEL ZU.",
       "es": "ESTÁS VIENDO ESTA PARTIDA."
     },
+    "YOU RESIGNED. THE GAME ENDS ON YOUR TURN.": {
+      "sv": "DU GAV UPP. SPELET SLUTAR NÄR DET ÄR DIN TUR.",
+      "de": "DU HAST AUFGEGEBEN. DAS SPIEL ENDET, WENN DU DRAN BIST.",
+      "es": "TE RENDISTE. LA PARTIDA TERMINA EN TU TURNO."
+    },
     "YOUR BASELINE": {
       "sv": "DIN BASLINJE",
       "de": "DEINE GRUNDLINIE",
@@ -10433,6 +10438,11 @@
       "de": "dein Spieler",
       "es": "tu jugador"
     },
+    "{0} RESIGNED. THE GAME ENDS ON THEIR TURN.": {
+      "sv": "{0} GAV UPP. SPELET SLUTAR NÄR DET ÄR DERAS TUR.",
+      "de": "{0} HAT AUFGEGEBEN. DAS SPIEL ENDET, WENN DIESE SEITE DRAN IST.",
+      "es": "{0} SE RINDIÓ. LA PARTIDA TERMINA EN SU TURNO."
+    },
     "{0} games with you": {
       "sv": "{0} spel med dig",
       "de": "{0} Spiele mit dir",
@@ -11055,6 +11065,19 @@
         }
       ]
     }
+  },
+  "resigned": {
+    "other": {
+      "cases": [
+        {
+          "args": [
+            "{name}"
+          ],
+          "text": "{name} RESIGNED. THE GAME ENDS ON THEIR TURN."
+        }
+      ]
+    },
+    "you": "YOU RESIGNED. THE GAME ENDS ON YOUR TURN."
   },
   "pin": {
     "back": "BACK",
