@@ -495,8 +495,11 @@ export function keptReplay(body, limits = LIMITS) {
     ...(Number.isSafeInteger(e.by) ? { by: e.by } : {}),
   }));
   const last = log.length ? log[log.length - 1].h : body.h0;
+  // (`removed` is the pitch server's to say, never the start info's)
+  const { removed: _, ...meta } = body.meta ?? {};
   const replay = {
-    ...body.meta,
+    ...meta,
+    ...(body.removed === true ? { removed: true } : {}),
     n: body.n,
     h0: body.h0 ?? null,
     log,
@@ -505,6 +508,16 @@ export function keptReplay(body, limits = LIMITS) {
   const text = asciiJson(replay);
   if (text.length > limits.replayBytes) return { why: "too-long" };
   return { text, hash: replay.hash, info: matchInfo(body.meta) };
+}
+
+// Whether the host took a player off during the match of a kept replay's text (pitch
+// server 65): it counts for nobody (API.md "Verified results").
+export function playerRemoved(text) {
+  try {
+    return JSON.parse(text)?.removed === true;
+  } catch {
+    return false;
+  }
 }
 
 // The replay as served: the kept text with the final snapshot set on it (last, so it

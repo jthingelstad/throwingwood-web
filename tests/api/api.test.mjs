@@ -277,6 +277,7 @@ const keep = (n, log = REPLAY.log, opts = {}, meta = META) =>
       meta,
       h0: REPLAY.h0,
       log: log.map((e, i) => ({ a: e.a, h: e.h, ts: i })),
+      ...(opts.removed ? { removed: true } : {}),
     },
     opts,
   );
@@ -863,6 +864,20 @@ for (const kind of STORES)
       assert.equal(s.verified, true);
       assert.equal(s.winner, "B");
     }
+  });
+
+for (const kind of STORES)
+  test(`${kind}: a match a player was taken off during shows no winner, and is not played again`, async () => {
+    const h = harness(kind);
+    const m = matchPushes({ removed: true });
+    for (const p of [m.start, ...m.acts, m.keep]) await h.push(p);
+    assert.deepEqual(await h.verifyAll(), [{ verify: "removed" }]);
+    assert.equal(h.verdicts.length, 0);
+    const game = await h.store.getGame(CODE, 1);
+    assert.deepEqual(game.checked, { v: game.v, ok: false });
+    assert.equal((await h.replay()).games[0].winner, null);
+    h.tick(REPLAY_MS + 1);
+    assert.equal((await h.replay()).result.winner, null);
   });
 
 for (const kind of STORES)
