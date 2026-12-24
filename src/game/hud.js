@@ -24,8 +24,8 @@ import {
 } from "./look-parts.jsx";
 
 // what the hand's instruction stands clear of (placeCue): the header's pill and whose
-// throw it is, a mode's own line, and the turn's card
-const CUE_UNDER = ".strip-pill, .status, .bb-pill, .cue-card";
+// throw it is, a mode's own line, the turn's card and Practice's buttons
+const CUE_UNDER = ".strip-pill, .status, .bb-pill, .cue-card, .hand-tray";
 
 // The verdict chips under the flag, from the core's words (throwplan.lua
 // plan.verdictText): on target, power and release read "POWER ON" and
@@ -481,7 +481,8 @@ export class Hud {
   }
 
   // The hand's instruction at its place in the stylesheet, or lower, under the lines and
-  // labels that are there already. Measured once for each new line of it.
+  // labels that are there already. Measured once for each new line of it,
+  // and again when the screen turns.
   placeCue(key) {
     if (this.cache.get("cuePlace") === key) return;
     this.cache.set("cuePlace", key);
@@ -491,6 +492,7 @@ export class Hud {
     const c = this.cue.getBoundingClientRect();
     let top = c.top;
     const over = [...this.root.querySelectorAll(CUE_UNDER)]
+      .filter((el) => getComputedStyle(el).visibility !== "hidden")
       .map((el) => el.getBoundingClientRect())
       .filter((r) => r.width && r.left < c.right && r.right > c.left)
       .sort((a, b) => a.top - b.top);
@@ -795,7 +797,11 @@ export class Hud {
     const cue = act && st.cue;
     this.cue.hidden = !cue;
     if (cue) this.text(this.cue, cue);
-    this.placeCue(cue ? `${cue} ${st.who?.text ?? ""}` : null);
+    this.placeCue(
+      cue
+        ? `${cue} ${st.who?.text ?? ""} ${st.layout?.W}x${st.layout?.H}`
+        : null,
+    );
     if (st.hand4 && act) this.hint.dataset.hand = step;
     else if (this.hint.dataset.hand) delete this.hint.dataset.hand;
     const swing = on && !!st.mayAct && step !== "throw";
