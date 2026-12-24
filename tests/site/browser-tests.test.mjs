@@ -11,6 +11,7 @@ import {
   SMOKE,
   SMOKE_LOBBY,
   isBrowserTest,
+  smokeFiles,
 } from "../../tools/browser-tests.mjs";
 import { testShard } from "../../tools/test-shard.mjs";
 
@@ -50,6 +51,13 @@ test("the shards of browser-all play every browser file once", () => {
   assert.deepEqual([...dealt].sort(), browser);
 });
 
+test("the smoke's two shards play its files and the lobby's once", () => {
+  assert.deepEqual(
+    [1, 2].flatMap((i) => smokeFiles(`${i}/2`)).sort(),
+    [...SMOKE, SMOKE_LOBBY].sort(),
+  );
+});
+
 test("the notice a browser file prints is the one a browser part fails on", () => {
   for (const line of [
     "# tests/game/a.test.mjs SKIPPED: no Playwright Chromium (npx playwright install chromium)",
@@ -60,7 +68,10 @@ test("the notice a browser file prints is the one a browser part fails on", () =
 
 test("CI plays the smoke on a pull request and the whole suite on main", () => {
   const check = fs.readFileSync(".github/workflows/check.yml", "utf8");
-  assert.match(check, /--part=browser\n/);
+  assert.match(check, /--part=browser --shard=\$\{\{ matrix\.shard \}\}\/2\n/);
+  assert.match(check, /shard: \[1, 2\]\n/);
+  assert.match(check, /--part=tests --shard=\$\{\{ matrix\.shard \}\}\/5\n/);
+  assert.match(check, /shard: \[1, 2, 3, 4, 5\]\n/);
   const suite = fs.readFileSync(".github/workflows/browser.yml", "utf8");
   // eight shards, one file at a time (two side by side missed their waits, #603)
   assert.match(
