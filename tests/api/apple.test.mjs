@@ -625,6 +625,37 @@ for (const kind of ["memory", "dynamo"]) {
   );
 
   test(
+    kind + ": recovery codes share five tries, and the fifth may be right",
+    async () => {
+      const asked = async () => {
+        const s = setup(kind);
+        const user = await s.create();
+        const body = { account: user.json.account.id, email: regular };
+        await s.call("/recovery/start", body, user.cookie);
+        const code = /code is (\d{6})/.exec(s.mails.at(-1).text)[1];
+        return {
+          code,
+          wrong: code === "111111" ? "222222" : "111111",
+          send: (c) =>
+            s.call("/recovery/verify", { ...body, code: c }, user.cookie),
+        };
+      };
+      const one = await asked();
+      const all = await Promise.all(
+        [...Array(8).fill(one.wrong), one.code].map(one.send),
+      );
+      assert.ok(all.every((r) => r.status === 400));
+
+      const two = await asked();
+      for (let i = 0; i < 4; i++)
+        assert.equal((await two.send(two.wrong)).status, 400);
+      const fifth = await two.send(two.code);
+      assert.equal(fifth.status, 200, fifth.body);
+      assert.equal(fifth.json.account.recoveryEmail, regular);
+    },
+  );
+
+  test(
     kind +
       ": authenticated notifications pause relay mail and invalidate consent without deleting the player",
     async () => {

@@ -1232,18 +1232,17 @@ export function createAccounts({
       }
       eh = hash("email", email);
       login = await store.get(`login#${eh}`, "link");
-      if (!login?.ch || (login.tries ?? 0) >= limits.codeTries) {
+      // the try is taken before the code is looked at, in one conditional write, so
+      // codes sent at the same time share the five as codes sent in turn do
+      const tries = login?.ch
+        ? await store.addTry(`login#${eh}`, "link", limits.codeTries, login.th)
+        : null;
+      if (tries === null) {
         said("expired");
         fail("expired", "That code has expired. Ask for a new one.");
       }
       if (!sameHash(login.ch, hash("code", `${login.th}:${msg.code}`))) {
-        const tries = await store.addTry(
-          `login#${eh}`,
-          "link",
-          limits.codeTries,
-          login.th,
-        );
-        if (tries === null || tries >= limits.codeTries) {
+        if (tries >= limits.codeTries) {
           // five wrong: the login is over, the link with it
           await store.atomic([
             {
@@ -1270,7 +1269,8 @@ export function createAccounts({
     const proof = existing && !had ? random(32).toString("base64url") : null;
     const guard = {
       equals: { th: login.th },
-      below: { tries: limits.codeTries },
+      // a code's own try is counted already, and may be the last one
+      ...(via === "link" ? { below: { tries: limits.codeTries } } : {}),
     };
     if (
       login.exp <= seconds() ||
