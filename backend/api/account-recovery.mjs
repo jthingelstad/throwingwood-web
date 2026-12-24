@@ -57,7 +57,7 @@ export function accountRecovery({
     )
       throw conflict();
     const language = await noticeLanguage(store, id);
-    const [subject, text] = {
+    const mails = {
       en: [
         "Your Throwing Wood recovery code",
         `Your Throwing Wood recovery code is ${code}. Use it only in Settings on the device where you requested it. Never share it. If you did not request this, ignore this message.`,
@@ -74,7 +74,20 @@ export function accountRecovery({
         "Tu código de recuperación de Throwing Wood",
         `Tu código de recuperación de Throwing Wood es ${code}. En el dispositivo donde lo solicitaste, ingrésalo solo en Ajustes. No lo compartas con nadie. Si no lo solicitaste, ignora este correo.`,
       ],
-    }[language];
+      da: [
+        "Din gendannelseskode til Throwing Wood",
+        `Din gendannelseskode til Throwing Wood er ${code}. Brug den kun i Indstillinger på den enhed, hvor du bad om den. Del den aldrig med nogen. Hvis du ikke har bedt om koden, kan du se bort fra denne mail.`,
+      ],
+      fr: [
+        "Ton code de récupération Throwing Wood",
+        `Ton code de récupération Throwing Wood est ${code}. Saisis-le uniquement dans Réglages, sur l’appareil où tu l’as demandé. Ne le partage avec personne. Si tu n’as rien demandé, ignore cet e-mail.`,
+      ],
+      nl: [
+        "Je herstelcode voor Throwing Wood",
+        `Je herstelcode voor Throwing Wood is ${code}. Gebruik de code alleen bij Instellingen op het apparaat waarop je hem hebt aangevraagd. Deel de code met niemand. Heb je geen code aangevraagd? Dan kun je deze e-mail negeren.`,
+      ],
+    };
+    const [subject, text] = mails[language] ?? mails.en;
     try {
       await sendMail({
         to: email,
