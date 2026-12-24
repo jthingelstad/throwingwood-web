@@ -52,7 +52,7 @@ export function homeData(gameBase = "") {
         genre: ["Sports", "Lawn game"],
         gamePlatform: [
           "Web browser",
-          ...(app ? ["iPhone", "iPad"] : []),
+          ...(app ? ["iPhone", "iPad", "Mac"] : []),
           "Android",
           "Playdate",
         ],

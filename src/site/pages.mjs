@@ -303,7 +303,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <ul>
     <li><a href="/rules/">How to play</a>: the rules of kubb, and how to throw.</li>
     <li><a href="/privacy/">Privacy</a>: what the game keeps and who sees it.</li>
-    <li><a href="/ios/">iPhone and iPad</a>: the app.</li>
+    <li><a href="/ios/">iPhone, iPad and Mac</a>: the app.</li>
   </ul>
 </section>`;
   return page({
