@@ -1,4 +1,4 @@
-import { phrase } from "../game/translate.js";
+import { phrase, sentence } from "../game/translate.js";
 import { language } from "../game/language.js";
 import { table } from "../languages/index.js";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -170,8 +170,7 @@ export function AppleAccess({
       {step === "confirm" && (
         <>
           <p>
-            {phrase("Link Apple to")} {account.card?.name} {account.tag}
-            {phrase("? Apple will open this player on other devices.")}
+            {sentence`Link Apple to ${account.card?.name ?? ""} ${account.tag}? Apple will open this player on other devices.`}
           </p>
           {action("Cancel", reset, "cancel")}
           {action("Link Apple", () => send(true), "link")}

@@ -77,7 +77,8 @@ export function problems(code, words, lines = english()) {
         if (!same) out.push(`${at}: its {} slots are not the English ones`);
         if (
           name !== "messages" &&
-          (/^\s/.test(t) !== /^\s/.test(en) || /\s$/.test(t) !== /\s$/.test(en))
+          (/^\s(?![:;!?»])/.test(t) !== /^\s/.test(en) ||
+            /\s$/.test(t) !== /\s$/.test(en))
         )
           out.push(`${at}: the space at its start or end is not the English's`);
         const cannot = [...new Set(t.toLocaleUpperCase(code) + t)].filter(

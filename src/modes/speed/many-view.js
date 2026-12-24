@@ -309,7 +309,7 @@ export function callouts(was, view, me = view?.lane ?? "A") {
           clear ? "clear" : "block",
           multi && !clear
             ? sentence`${did[0]} Blocked ${land.blocked}`
-            : `${upper(did.join(", "))}!`,
+            : sentence`${upper(did.join(", "))}!`,
         );
       else if (clear) add(3, "clear", upper(did.join(", ")));
       // a base kubb struck with the field still up was stood up again: say why
