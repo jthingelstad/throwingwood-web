@@ -254,6 +254,7 @@ browserTest(
       email: EMAIL,
       turnstile: "XXXX.DUMMY.TOKEN.XXXX",
       newsletter: false,
+      language: "en",
     });
     // how long the code works sits under the boxes, with SEND A NEW ONE (SignIn board)
     assert.match(
