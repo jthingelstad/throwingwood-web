@@ -1,7 +1,7 @@
 // What a stranger is told of a player and a pitch (API.md "Pitches near me", "Who played
-// here", "Tags" and "Pitches with a PIN"): how far a pitch is, roughly; a city and a last
-// game only to people the player has played with; and who plays on a pitch with a PIN, and
-// following it, only to those the pitch let in.
+// here", "Tags" and "Pitches with a PIN"): how far a pitch is, roughly; the city a player
+// chose to set; a last game only to people the player has played with; and who plays on a
+// pitch with a PIN, and following it, only to those the pitch let in.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { roughKm } from "../../backend/api/social.mjs";
@@ -89,31 +89,34 @@ for (const kind of ["memory", "dynamo"]) {
     }
   });
 
-  test(`${kind}: a city is for people the player has played with, on no pitch card`, async () => {
+  test(`${kind}: a city that is set shows to anyone, and a player without one shows none`, async () => {
     const { s, a, b, c } = await played();
-    const p = (await s.make(a.cookie, { mode: "open" })).json.pitch;
-    await s.keep(p.code, 1, { A: [a.id], B: [b.id] });
-    const look = async (cookie) =>
-      (await s.call("GET", `/tag/${a.tag.slice(1)}`, { cookie })).json.player;
+    const look = async (who, cookie) =>
+      (await s.call("GET", `/tag/${who.tag.slice(1)}`, { cookie })).json.player;
+    const onCard = async (who) => {
+      const res = await s.call("POST", "/account/card-token", {
+        cookie: who.cookie,
+        body: {},
+      });
+      assert.equal(res.status, 200);
+      const { card } = readCard(res.json.card, CARD_KEY, s.now());
+      return [card.country ?? null, card.city];
+    };
     const city = { name: CITY.name, region: CITY.region };
-    for (const [who, cookie, sees] of [
-      ["a guest", null, false],
-      ["a stranger", c.cookie, false],
-      ["someone they played", b.cookie, true],
-      ["themself", a.cookie, true],
-    ]) {
-      const out = await look(cookie);
-      assert.equal(out.name, "Brave Birch", who);
-      assert.deepEqual(out.city, sees ? city : undefined, who);
-      assert.equal("city" in out, sees, who);
-    }
-    const res = await s.call("POST", "/account/card-token", {
-      cookie: a.cookie,
-      body: {},
+    // b takes theirs off
+    const off = await s.call("PUT", "/account/card", {
+      cookie: b.cookie,
+      body: { name: "Calm Cedar", king: "day", city: null },
     });
-    assert.equal(res.status, 200);
-    const { card } = readCard(res.json.card, CARD_KEY, s.now());
-    assert.deepEqual([card.country, card.city], [CITY.country, null]);
+    assert.equal(off.status, 200);
+    // no game shared with any of them but the player themself
+    for (const cookie of [null, c.cookie, a.cookie])
+      assert.deepEqual((await look(a, cookie)).city, city);
+    // on the card a pitch shows to everyone there
+    assert.deepEqual(await onCard(a), [CITY.country, city]);
+    for (const cookie of [null, c.cookie, a.cookie])
+      assert.equal("city" in (await look(b, cookie)), false);
+    assert.deepEqual(await onCard(b), [null, null]);
   });
 
   test(`${kind}: when someone last played is for people they have played with, and no order tells it`, async () => {

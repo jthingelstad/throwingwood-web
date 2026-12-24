@@ -1201,9 +1201,9 @@ The tests and the stand-in search a fixed list (`FAKE_PLACES`).
 "expires": <epoch ms> }`: the account's card signed for the pitch server, good for an
 hour (`CARD.ttl`), which a client sends on its revision 3 `join` (PROTOCOL.md section
 3b). The token is `tw1.<payload>.<mac>`: the payload is the JSON
-`{ "v": 1, "acct": "<account id>", "name", "king", "country", "iat", "exp" }` (times in
-seconds; `country` is the city's, left out without one, and the city itself is never on
-it: a pitch shows a card to everyone there) in base64url
+`{ "v": 1, "acct": "<account id>", "name", "king", "country", "city": { "name",
+"region" }, "iat", "exp" }` (times in seconds; `country` is the city's, and a card
+without a city carries neither `country` nor `city`) in base64url
 without padding, and the mac is HMAC-SHA256 of the text `tw1.<payload>` under the card
 key, base64url without padding (`backend/pitch-server/card.mjs`, shared by both sides).
 The pitch shows others the name, king and country, and names the account only in its
@@ -2344,13 +2344,13 @@ adds `withYou`, the games the session's account shared with a player (never othe
 changed). 120 an hour from one network (`429 slow-down`). The answer by `kind`:
 
 - `player`: `{ player: { tag, name, king, country, city?, adorn?, badges?, earned?,
-pitches, pitchList, pitchesTotal, withYou? } }`, what the card shows the
-  players on a pitch (`pitches` its `p`) and the city, never the account id or address.
+pitches, pitchList, pitchesTotal, withYou? } }`, what the card already shows the
+  players on a pitch (`pitches` its `p`), never the account id or address.
   `pitches` are each pitch's typed name, else its tag; the signed card (`card.mjs`
   `pitchesOf`) takes only names the game makes until the pitch server takes these too.
   The 3.0 polish (2026-12-11) adds, beside the fields the 3.0 apps read unchanged:
-  `city` `{ name, region }`, when the player's card has one, to the player and to those
-  who have shared a game with them (`with#`), and absent for anyone else; saving the card with `city` null removes it; `earned`, `{ <badge id>: ms }`,
+  `city` `{ name, region }`, whenever the player's card has one, to anyone (the
+  owner, 2026-12-23: a city is optional, and seen by everyone in the game); saving the card with `city` null removes it; `earned`, `{ <badge id>: ms }`,
   when each badge reached the level `badges` shows; `pitchList`, the same Open and Open
   nearby pitches whole, `{ tag, name, scene, games, made, code }` (`games` the player's
   there, `made` true for one they made), their most games first, at most 3, never one
