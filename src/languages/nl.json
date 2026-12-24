@@ -2408,6 +2408,7 @@
     "language.account": "Bewaard in je account.",
     "language.guest": "Bewaard op dit apparaat.",
     "language.failed": "De taal kon niet worden opgeslagen. Probeer het opnieuw.",
+    "language.missing": "De taal kon niet worden geladen. Controleer je verbinding en kies de taal opnieuw.",
     "language.saving": "Opslaan…",
     "sharePitch.title": "{name} delen",
     "sharePitch.titleQuick": "Dit veld delen",

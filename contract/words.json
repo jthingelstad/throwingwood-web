@@ -193,6 +193,24 @@
         }
       }
     },
+    "language.missing": {
+      "context": "Language words did not load",
+      "placeholders": {},
+      "locales": {
+        "en": {
+          "other": "Couldn’t load this language. Check your connection and pick it again."
+        },
+        "sv": {
+          "other": "Det gick inte att hämta språket. Kontrollera anslutningen och välj det igen."
+        },
+        "de": {
+          "other": "Die Sprache konnte nicht geladen werden. Prüfe deine Verbindung und wähle sie noch einmal."
+        },
+        "es": {
+          "other": "No se pudo cargar el idioma. Revisa tu conexión y vuelve a elegirlo."
+        }
+      }
+    },
     "language.saving": {
       "context": "Language save in progress",
       "placeholders": {},

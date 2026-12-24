@@ -2409,6 +2409,7 @@
     "language.account": "Gemt på din konto.",
     "language.guest": "Gemt på denne enhed.",
     "language.failed": "Sproget kunne ikke gemmes. Prøv igen.",
+    "language.missing": "Sproget kunne ikke hentes. Tjek din forbindelse, og vælg det igen.",
     "language.saving": "Gemmer…",
     "sharePitch.title": "Del {name}",
     "sharePitch.titleQuick": "Del denne bane",

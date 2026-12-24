@@ -24,7 +24,8 @@ export function createLanguage() {
     guest = null,
     system = "en",
     pending,
-    failed = false;
+    failed = false,
+    missing = false; // the chosen language's words could not be had
   let verified = false,
     reporting = null,
     revision = 0,
@@ -35,13 +36,21 @@ export function createLanguage() {
   let spoken = "en";
   const chosen = () => choice() ?? system;
   const speak = () => (wordsReady(chosen()) ? (spoken = chosen()) : spoken);
-  const changed = () => {
-    if (!wordsReady(chosen())) {
-      const code = chosen();
-      loadWords(code).then((ok) => ok && code === chosen() && changed());
-    }
+  const tell = () => {
     speak();
     for (const fn of [...listeners]) fn();
+  };
+  // Each change asks for the chosen words when they are not here, so it is a new try too.
+  const changed = () => {
+    const code = chosen();
+    missing = false;
+    if (!wordsReady(code))
+      loadWords(code).then((ok) => {
+        if (code !== chosen()) return;
+        missing = !ok;
+        tell();
+      });
+    tell();
   };
   const choice = () =>
     pending !== undefined ? pending : account ? valid(account.language) : guest;
@@ -160,6 +169,14 @@ export function createLanguage() {
     get failed() {
       return failed;
     },
+    // Its words did not come, so the page is still in the language it was in.
+    get missing() {
+      return missing;
+    },
+    // The network is back: another try, if there is something to fetch.
+    online() {
+      if (missing) changed();
+    },
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
@@ -184,7 +201,11 @@ export function createLanguage() {
         changed();
         return;
       }
-      if (value === choice() && !failed) return;
+      if (value === choice() && !failed) {
+        // the same language again, after its words did not come: another try
+        if (missing) changed();
+        return;
+      }
       if (account) return write(value);
       guest = value;
       store.set("language", value);

@@ -2833,5 +2833,6 @@ language.subscribe(documentLanguage);
 window.addEventListener("languagechange", () =>
   language.deviceChanged(preferred()),
 );
+window.addEventListener("online", () => language.online());
 // (a player reading English waits for nothing here)
 language.ready().then(boot).catch(fail);

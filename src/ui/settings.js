@@ -435,7 +435,11 @@ export function languageRow() {
     ],
     note: localize(language.signedIn ? "language.account" : "language.guest"),
     locked: language.busy ? localize("language.saving") : null,
-    error: language.failed ? localize("language.failed") : null,
+    error: language.failed
+      ? localize("language.failed")
+      : language.missing
+        ? localize("language.missing")
+        : null,
     onPick: (value) =>
       language.select(value === "auto" ? null : value, openedFor),
   };

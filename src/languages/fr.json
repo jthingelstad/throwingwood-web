@@ -2409,6 +2409,7 @@
     "language.account": "Enregistré sur ton compte.",
     "language.guest": "Enregistré sur cet appareil.",
     "language.failed": "Impossible d’enregistrer la langue. Réessaie.",
+    "language.missing": "Impossible de charger cette langue. Vérifie ta connexion et choisis-la à nouveau.",
     "language.saving": "Enregistrement…",
     "sharePitch.title": "Partager {name}",
     "sharePitch.titleQuick": "Partager ce terrain",
