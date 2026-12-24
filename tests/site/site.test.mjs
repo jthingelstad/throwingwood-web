@@ -2194,7 +2194,10 @@ test("4.0 explains private language choices, device fallback and anonymous pract
     /As a guest, your language choice stays on this device/,
   );
   assert.match(privacy, /Automatic clears that choice/);
-  assert.match(privacy, /one code for English, Swedish, German or Spanish/);
+  assert.match(
+    privacy,
+    /one code for English, Swedish, German, Spanish, Danish, French or Dutch/,
+  );
   assert.match(
     privacy,
     /Sign-in emails and pitch notifications use your choice first, then that device language, then English/,
