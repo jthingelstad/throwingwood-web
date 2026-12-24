@@ -176,11 +176,15 @@ export const SOCIAL = Object.freeze({
   // web 3.0.25 with chips (docs/EMOTES.md)
   emotes: true,
   // The API checks these independently of what a client displays.
+  // Sign in with Apple is on for the 3.3 apps (Jamie, 2026-12-23), with the recovery email
+  // that an account made with Hide My Email needs before it can disconnect Apple. Only a
+  // build signed for it shows the button. The browser's (appleWeb) waits for the App Store
+  // release, as Apple requires. To stop it, set the four back to false.
   appleWeb: false,
-  appleSignIn: false,
-  appleLink: false,
-  appleCreate: false,
-  accountRecovery: false,
+  appleSignIn: true,
+  appleLink: true,
+  appleCreate: true,
+  accountRecovery: true,
   steamPair: false,
 });
 

@@ -48,6 +48,10 @@ test("a part is on only when the file says exactly true", () => {
     typedNames: true,
     chips: true,
     emotes: true,
+    appleSignIn: true,
+    appleLink: true,
+    appleCreate: true,
+    accountRecovery: true,
   });
   assert.deepEqual(
     readSocial(
