@@ -14,9 +14,9 @@ const added = {};
 const drafts = {};
 
 // name: in the language itself. ordinal(n, context): "3rd", where context is "inning",
-// "half" (after the word for an inning's half, "Bottom 3rd", which may need a word between:
-// "Bas de la 3e"), "badge" or absent. apple: Apple's locale for its sign-in button. barePlace: a finishing
-// place is written as a plain number.
+// "half" (after the word for an inning's half, "Bottom 3rd", which may need a word
+// between: "Bas de la 3e"), "badge" or absent. apple: Apple's locale for its sign-in
+// button. barePlace: a finishing place is written as a plain number.
 export const table = {
   en: { name: "English" },
   sv: {
