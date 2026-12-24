@@ -32,6 +32,7 @@ import {
   seatAccounts,
   turnText,
 } from "../../backend/api/social.mjs";
+import { WORDS } from "../../backend/api/words/index.mjs";
 import { watchFromEnv } from "../../backend/api/handler.mjs";
 import { sign } from "../../backend/api/push.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
@@ -745,6 +746,34 @@ for (const kind of ["memory", "dynamo"]) {
       message(TOKEN_C),
       "Calm Cedar llegó a un campo que sigues. Hay 2 jugadores. Toca para unirte.",
     );
+  });
+
+  test(`${kind}: a lobby notice is sent in every language the game offers`, async () => {
+    const texts = new Set();
+    let sent = 0;
+    for (const push of [{ people: 1 }, { people: 2, who: "Calm Cedar" }])
+      for (const language of Object.keys(WORDS)) {
+        const s = setup({ kind });
+        const { id, cookie } = await s.signIn("a@example.com");
+        await s.opened();
+        const saved = await s.call("PUT", "/account/language", {
+          cookie,
+          body: { account: id, language },
+        });
+        assert.equal(saved.status, 200, language);
+        await s.call("PUT", `/account/watch/${CODE}`, { cookie });
+        await s.call("PUT", "/account/device", {
+          cookie,
+          body: { token: TOKEN_A, platform: "ios" },
+        });
+        await s.push("lobby", push);
+        assert.equal(s.sent.length, 1, language);
+        const text = s.sent[0].body.aps.alert.body;
+        assert.doesNotMatch(text, /undefined|null|NaN|\[object|\$\{/, language);
+        texts.add(text);
+        sent++;
+      }
+    assert.equal(texts.size, sent);
   });
 
   test(`${kind}: a lobby push: once an hour a watcher, never to one on the pitch, gone tokens dropped`, async () => {
