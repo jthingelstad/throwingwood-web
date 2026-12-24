@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.83",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "The page of a pitch with a PIN shows FOLLOW only once you have played there. Until then it says why."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.82",
     "date": "2026-12-23",
     "engine": "3.3.4",
