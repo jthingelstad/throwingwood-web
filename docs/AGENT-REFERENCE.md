@@ -170,7 +170,7 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
   nothing here makes new ones. A page loads only the poster
   until a clip is played (`clip()` in `src/site/landing.mjs`, a `.mp4` "image" line in
   Markdown).
-- `/love/` pins Jamie's five sites in his order. `robots.txt` disallows the game, replay
+- `/love/` pins Jamie's six sites in his order. `robots.txt` disallows the game, replay
   and share paths for crawlers but lets link-preview fetchers in (`PREVIEW_AGENTS`).
 
 ## Recorded games
