@@ -48,6 +48,7 @@ import {
 } from "../../backend/api/modes-flag.mjs";
 import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
 import { Harness } from "../pitch-server/harness.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 8, 12, 0, 0);
@@ -89,6 +90,7 @@ function setup({
       ? dynamoAccountsStore({ client: fake, table: "accounts", now })
       : memoryAccountsStore({ now });
   const api = createApi({
+    policy: OPEN_MODES,
     store: memoryStore({ now }),
     origins: [ORIGIN],
     now,
