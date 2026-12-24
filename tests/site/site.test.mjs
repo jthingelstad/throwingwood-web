@@ -1369,6 +1369,8 @@ test("the newsletter: a plain post to Buttondown's one list, on every page that 
     "/scenes/",
     "/faq/",
     "/press/",
+    "/modes/",
+    "/about/",
   ]);
   // never on a page for help, privacy, the game itself or another app
   for (const path of [

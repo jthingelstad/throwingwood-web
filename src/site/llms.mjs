@@ -53,6 +53,7 @@ ${rules}
 - [Home](${ORIGIN}/): what the game is, the ways to start, and the newsletter.
 - [What is kubb?](${ORIGIN}/kubb/): the game in a minute, what you need, where it is played, and the words players use.
 - [How to play](${ORIGIN}/rules/): the rules of kubb in five short cards, then in full.
+- [Game modes](${ORIGIN}/modes/): how to play Kubb, Baseball Kubb, Speed Kubb (King Race and Kubb 99) and Power Kubb, which is in beta.
 - [How the throw works](${ORIGIN}/throw/): THROW, POWER and RELEASE, difficulty settings, aim, arc, tilt and physics.
 - [Playing with friends](${ORIGIN}/play-together/): a pitch on a link, bots, watching, replays and embeds.
 - [The nine scenes](${ORIGIN}/scenes/): Park, Beach, Camping, Tournament, Court, Snow, Black & White, Techno and Mars, and how each ground changes the wood.
@@ -64,6 +65,7 @@ ${rules}
 - [What's new](${ORIGIN}/changelog/): every release of the web game, the apps and the engine.
 - [Kubb sites we love](${ORIGIN}/love/): USA Kubb, the Kubb World Championship, Minnesota Kubb, Planet Kubb and JP's Backyard Games.
 - [Kubb: Pitchside](${ORIGIN}/pitchside/): an iPhone app for keeping score of real games of kubb, played on grass. It comes with fourteen real games from the Planet Kubb archive, and keeps each finished game on the phone and in the scorer's own iCloud Drive; nothing is sent to us. On the [App Store](${PITCHSIDE_APP_STORE_URL}), with a [public beta on TestFlight](${PITCHSIDE_TESTFLIGHT_URL}). Its [support](${ORIGIN}/pitchside/support/) and [privacy](${ORIGIN}/pitchside/privacy/) pages are its own.
+- [About](${ORIGIN}/about/): who makes the game, who created Baseball Kubb, whose rules it plays and where its code is.
 - [Support](${ORIGIN}/support/): how to reach ${OWNER.name}, who makes the game, and quick answers.
 - [Privacy](${ORIGIN}/privacy/): what the game keeps, on the web and on iPhone.
 - [Newsletter](${NEWSLETTER_URL}): news when there is something new to throw, sent by Buttondown.
