@@ -526,19 +526,17 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal("pitches" in publicCard(read.card), false);
   });
 
-  test(`${kind}: Quick Pitches: 30 an hour from one network`, async () => {
-    const s = setup({
-      kind,
-      socialLimits: { ...SOCIAL_LIMITS, quickPerNetworkHour: 1 },
-    });
-    const from = "10.9.9.9";
-    const go = () =>
+  test(`${kind}: Quick Pitches: 120 an hour from one network`, async () => {
+    // a school or a club is one network
+    const s = setup({ kind });
+    const go = (from = "10.9.9.9") =>
       s.call("POST", "/pitches", {
         from,
         body: { name: NAME, scene: "beach", quick: true },
       });
-    assert.equal((await go()).status, 201);
+    for (let i = 0; i < 120; i++) assert.equal((await go()).status, 201);
     assert.equal((await go()).status, 429);
+    assert.equal((await go("10.9.8.9")).status, 201);
   });
 
   test(`${kind}: a pitch's maker, your games there, who played here, open again`, async () => {

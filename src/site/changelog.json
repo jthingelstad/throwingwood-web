@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.84",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "A school or a club can make more Quick Pitches in an hour from the same network."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.83",
     "date": "2026-12-24",
     "engine": "3.3.4",

@@ -76,7 +76,7 @@ export const SOCIAL_LIMITS = Object.freeze({
   // the pitch record (Throwing Wood 3.0, "The pitch record" below)
   fadeMs: 90 * 24 * 3600 * 1000, // a pitch with no game this long has faded
   pitchesPerAccountDay: 20, // lasting pitches one account makes a day
-  quickPerNetworkHour: 30, // Quick Pitches made from one network an hour
+  quickPerNetworkHour: 120, // Quick Pitches made from one network an hour
   pitchesMax: 50, // pitches account/pitches lists
   regularsShown: 12, // regulars a pitch's card names
   cardPitches: 3, // pitches a player card names, the ones played on most
