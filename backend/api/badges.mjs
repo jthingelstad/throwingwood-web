@@ -838,6 +838,7 @@ export function createBadges({
     if (row) {
       if (row.unchecked !== true)
         try {
+          await markPaid(g, row);
           await recount([acct]);
         } catch (error) {
           log(errorLine("badges recount", error));
@@ -846,6 +847,16 @@ export function createBadges({
     }
     const mark = paidMark(gameId(g));
     return (await store.get(mark.pk, mark.sk)) ? "played" : null;
+  }
+
+  // A match kept before 2026-12-23 took no mark that it has been paid for: it takes one
+  // once it has passed its check, when that check ends or when it is sent again.
+  async function markPaid(g, row) {
+    if (!row.once)
+      await store.put(
+        { ...paidMark(gameId(g)), at: now() },
+        { ifAbsent: true },
+      );
   }
 
   // Whether an unchecked match's check is to be asked for now, claimed on its row: once,
@@ -1003,18 +1014,10 @@ export function createBadges({
       if (kept === "kept") await recount([acct]);
       return { check: kept };
     }
-    // a match kept before 2026-12-23 took no mark: it takes one once its check has agreed
-    const mark = async () => {
-      if (!row.once)
-        await store.put(
-          { ...paidMark(gameId(g)), at: now() },
-          { ifAbsent: true },
-        );
-    };
     // checked already (a check sent twice, or Lambda's next try after a recount that
     // failed): counted again, so a recount that failed once is never left undone
     if (row.unchecked !== true) {
-      await mark();
+      await markPaid(g, row);
       await recount([acct]);
       return { check: "had" };
     }
@@ -1033,7 +1036,7 @@ export function createBadges({
       ]);
       // changed meanwhile (taken back, or a check sent twice): Lambda's next try reads again
       if (!swapped) throw new Error("a device match changed during its check");
-      await mark();
+      await markPaid(g, row);
       await recount([acct]);
       return { check: "ok" };
     }
