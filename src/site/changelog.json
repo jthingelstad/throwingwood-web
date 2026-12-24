@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.75",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "The website's home page now says what the game is in its browser tab and in search results: a free kubb game to play online."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.74",
     "date": "2026-12-23",
     "engine": "3.3.4",

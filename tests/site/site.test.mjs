@@ -1427,6 +1427,22 @@ test("the newsletter: a plain post to Buttondown's one list, on every page that 
   assert.match(home, /class="frame news news--big"/);
 });
 
+test("the home page's title says what the game is; its share title is the name", () => {
+  const home = PAGES.find((p) => p.path === "/").render({ config: {} });
+  const title = home.match(/<title>([^<]*)<\/title>/)[1];
+  assert.equal(title, "Kubb: Throwing Wood · A free kubb game to play online");
+  // short enough for a search result to show whole
+  assert.ok(title.length <= 60, String(title.length));
+  assert.match(
+    home,
+    /<meta property="og:title" content="Kubb: Throwing Wood">/,
+  );
+  // every other page keeps one title for the tab and the share
+  const rules = PAGES.find((p) => p.path === "/rules/").render({ config: {} });
+  const tab = rules.match(/<title>([^<]*)<\/title>/)[1];
+  assert.ok(rules.includes(`<meta property="og:title" content="${tab}">`));
+});
+
 test("/ios/ without a store page: no TestFlight button until there is a link, then one", () => {
   const empty = iosJoin("", "");
   assert.ok(!empty.includes("TestFlight</a>"));
