@@ -2627,7 +2627,8 @@ browserTest(
         assert.doesNotMatch(st.card, /min\b/);
         await openScoreSheet(page);
         const sheet = await page.textContent("[data-test=sheet-text]");
-        if (ahead) assert.match(sheet, /\[Duration "7m"\]/);
+        // (its clock is in whole minutes: 8 where the match ran over the turn of one)
+        if (ahead) assert.match(sheet, /\[Duration "[78]m"\]/);
         else assert.doesNotMatch(sheet, /Duration/);
         // (the record's POST has no api in this test server: its 404 is not the page's)
         assert.deepEqual(
