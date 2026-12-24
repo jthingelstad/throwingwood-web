@@ -368,7 +368,9 @@ export function whenQuiet(
   const shows = (el) => (el.getClientRects?.().length ?? 1) > 0;
   const quiet = () =>
     !doc?.querySelector?.("dialog.opening") &&
-    ![...(doc?.querySelectorAll?.('[aria-modal="true"]') ?? [])].some(shows) &&
+    ![
+      ...(doc?.querySelectorAll?.('[aria-modal="true"], .mode-how') ?? []),
+    ].some(shows) &&
     doc?.visibilityState !== "hidden" &&
     ok();
   return new Promise((resolve) => {

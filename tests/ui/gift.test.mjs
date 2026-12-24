@@ -287,6 +287,17 @@ test("the card waits for the opening and any other dialog, and gives up on stop"
   wanted = true;
   await wait();
   assert.equal(done, true);
+  // a mode's rules over the home (src/modes/how.js), which are not all aria-modal
+  let rules = true;
+  let read = null;
+  page.querySelectorAll = (sel) =>
+    rules && sel.includes(".mode-how") ? [{ getClientRects: () => [1] }] : [];
+  whenQuiet(() => true, { every: 1, doc: page }).then((v) => (read = v));
+  await wait();
+  assert.equal(read, null);
+  rules = false;
+  await wait();
+  assert.equal(read, true);
   let stopped = null;
   whenQuiet(() => false, { every: 1, doc: page, stop: () => true }).then(
     (v) => (stopped = v),
