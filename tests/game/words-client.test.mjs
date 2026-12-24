@@ -92,3 +92,112 @@ browserTest(
     await page.context().close();
   },
 );
+
+// catalog-page.js waits 1, 3 and 9 s between its tries; here the waits are short.
+const hurry = () => {
+  const real = window.setTimeout;
+  window.setTimeout = (fn, ms, ...rest) =>
+    real(fn, [1000, 3000, 9000].includes(ms) ? 20 : ms, ...rest);
+};
+const NOTE = "[data-test=settings-language] [role=status]";
+const heading = (page, words) =>
+  page.waitForFunction(
+    (words) =>
+      document
+        .querySelector("[data-test=settings] h1")
+        ?.textContent.includes(words),
+    words,
+    { timeout: 10000 },
+  );
+
+browserTest(
+  "a language that did not load says so, and picking it again tries again",
+  async () => {
+    let blocked = true;
+    let asks = 0;
+    const page = await open(env, "/settings/", "portrait", {
+      init: hurry,
+      routes: {
+        [`**${files.sv}`]: (route) => {
+          asks++;
+          return blocked ? route.abort() : route.continue();
+        },
+      },
+    });
+    const swedish = page.locator(
+      "[data-test=settings-language] [data-value=sv]",
+    );
+    await swedish.click();
+    await page.waitForFunction(
+      (sel) => /Couldn’t load/.test(document.querySelector(sel)?.textContent),
+      NOTE,
+    );
+    assert.equal(asks, 4);
+    await heading(page, "Settings");
+    // refused again: it is asked for again, and says so again
+    await swedish.click();
+    await page.waitForFunction(
+      (sel) => /Saved on/.test(document.querySelector(sel)?.textContent),
+      NOTE,
+    );
+    await page.waitForFunction(
+      (sel) => /Couldn’t load/.test(document.querySelector(sel)?.textContent),
+      NOTE,
+    );
+    assert.equal(asks, 8);
+    blocked = false;
+    await swedish.click();
+    await heading(page, "Inställningar");
+    assert.doesNotMatch(await page.locator(NOTE).innerText(), /hämta/);
+    await page.context().close();
+  },
+);
+
+browserTest(
+  "the network coming back brings the words that did not load",
+  async () => {
+    let blocked = true;
+    let asks = 0;
+    const page = await open(env, "/settings/", "portrait", {
+      context: { locale: "sv-SE" },
+      init: hurry,
+      routes: {
+        [`**${files.sv}`]: (route) => {
+          asks++;
+          return blocked ? route.abort() : route.continue();
+        },
+      },
+    });
+    await page.waitForFunction(
+      (sel) => /Couldn’t load/.test(document.querySelector(sel)?.textContent),
+      NOTE,
+    );
+    assert.equal(asks, 4);
+    blocked = false;
+    await page.context().setOffline(true);
+    await page.context().setOffline(false);
+    await heading(page, "Inställningar");
+    await page.context().close();
+  },
+);
+
+browserTest(
+  "a language read before is there offline, and so are the others",
+  async () => {
+    const page = await open(env, HOME, "portrait", {
+      context: { locale: "sv-SE" },
+      init: () => localStorage.setItem("kubb:testSw", '"on"'),
+    });
+    await page.waitForFunction(
+      () => !!navigator.serviceWorker.controller,
+      null,
+      { timeout: 30000 },
+    );
+    await page.context().setOffline(true);
+    await page.goto(`${env.base}/settings/`);
+    await heading(page, "Inställningar");
+    await page.locator("[data-test=settings-language] [data-value=de]").click();
+    await heading(page, "Einstellungen");
+    await page.context().close();
+  },
+);

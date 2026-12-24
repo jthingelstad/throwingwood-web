@@ -199,6 +199,13 @@ export const messages = {
     "Die Sprache konnte nicht gespeichert werden. Versuche es erneut.",
     "No se pudo guardar el idioma. Inténtalo de nuevo.",
   ),
+  "language.missing": label(
+    "Language words did not load",
+    "Couldn’t load this language. Check your connection and pick it again.",
+    "Det gick inte att hämta språket. Kontrollera anslutningen och välj det igen.",
+    "Die Sprache konnte nicht geladen werden. Prüfe deine Verbindung und wähle sie noch einmal.",
+    "No se pudo cargar el idioma. Revisa tu conexión y vuelve a elegirlo.",
+  ),
   "language.saving": label(
     "Language save in progress",
     "Saving…",
