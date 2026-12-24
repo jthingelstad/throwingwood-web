@@ -217,7 +217,7 @@ test("a game kept under older rules is refused in the mode's own words", async (
     game.engine.call = () => ({ modes: [{ id: "one", rev: 3 }] });
     await open();
     game.engine.call = () => ({ modes: [{ id: "one", rev: 1 }] });
-    game.engine.version = "4.1.0";
+    game.engine.version = "4.1.1";
     await open();
     assert.deepEqual(
       said.slice(1).map((n) => [n.test, n.title]),
