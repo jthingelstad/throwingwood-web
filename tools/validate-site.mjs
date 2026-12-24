@@ -334,7 +334,7 @@ const named = [
 assert.deepEqual(
   named,
   LOVE.map((s) => [s.url, s.name]),
-  "/love/ lists the five sites",
+  "/love/ lists the six sites",
 );
 assert.deepEqual(
   LOVE.map((s) => s.url),
@@ -344,6 +344,7 @@ assert.deepEqual(
     "http://minnesotakubb.com",
     "https://planetkubb.com",
     "https://www.jpsbackyardgames.com/",
+    "https://www.kubb.world/",
   ],
 );
 

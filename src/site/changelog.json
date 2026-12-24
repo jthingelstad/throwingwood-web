@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.79",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "Kubb sites we love has a new site: Kubb World, a guide to the game with rules, tournaments and associations around the world."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.78",
     "date": "2026-12-23",
     "engine": "3.3.4",

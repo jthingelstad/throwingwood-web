@@ -1462,7 +1462,7 @@ test("/ios/ without a store page: no TestFlight button until there is a link, th
   );
 });
 
-test("/love/: the five sites Jamie named, in his order", () => {
+test("/love/: the sites Jamie named, in his order", () => {
   assert.deepEqual(
     LOVE.map((s) => s.name),
     [
@@ -1471,8 +1471,16 @@ test("/love/: the five sites Jamie named, in his order", () => {
       "Minnesota Kubb",
       "Planet Kubb",
       "JP's Backyard Games",
+      "Kubb World",
     ],
   );
+  // each card shows its site's host, without the www
+  const html = PAGES.find((p) => p.path === "/love/").render({});
+  assert.match(
+    html,
+    /<a href="https:\/\/www\.kubb\.world\/" rel="noopener">Kubb World<\/a>/,
+  );
+  assert.match(html, /<p class="love__host">kubb\.world<\/p>/);
 });
 
 test("/playdate/: the reel near the top, the download and the steps, all here", () => {

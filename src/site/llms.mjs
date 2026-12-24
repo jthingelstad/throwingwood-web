@@ -61,7 +61,7 @@ ${rules}
 - [Playdate](${ORIGIN}/playdate/): the Playdate game, where it began, thrown with the crank. A free test build, not in a store.
 - [The Kubb Engine](${ORIGIN}/engine/): the one engine every game runs, and how it was checked against 150 scored tournament games, video of real play and a second physics program.
 - [What's new](${ORIGIN}/changelog/): every release of the web game, the apps and the engine.
-- [Kubb sites we love](${ORIGIN}/love/): USA Kubb, the Kubb World Championship, Minnesota Kubb, Planet Kubb and JP's Backyard Games.
+- [Kubb sites we love](${ORIGIN}/love/): USA Kubb, the Kubb World Championship, Minnesota Kubb, Planet Kubb, JP's Backyard Games and Kubb World.
 - [Kubb: Pitchside](${ORIGIN}/pitchside/): an iPhone app for keeping score of real games of kubb, played on grass. It comes with fourteen real games from the Planet Kubb archive, and keeps each finished game on the phone and in the scorer's own iCloud Drive; nothing is sent to us. On the [App Store](${PITCHSIDE_APP_STORE_URL}), with a [public beta on TestFlight](${PITCHSIDE_TESTFLIGHT_URL}). Its [support](${ORIGIN}/pitchside/support/) and [privacy](${ORIGIN}/pitchside/privacy/) pages are its own.
 - [Support](${ORIGIN}/support/): how to reach ${OWNER.name}, who makes the game, and quick answers.
 - [Privacy](${ORIGIN}/privacy/): what the game keeps, on the web and on iPhone.
