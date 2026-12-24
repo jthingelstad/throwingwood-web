@@ -483,7 +483,7 @@
   min-height: 48px;
   justify-content: center;
 }
-/* SOMETHING ELSE (an account with game modes) needs half the card for its words */
+/* SOMETHING ELSE (a page with game modes) needs half the card for its words */
 .end-pair:has([data-test="winner-other"]) {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -19,7 +19,7 @@ today's browser code. It does not simulate an old installed application.
 
 Use the pinned 4.1.0 engine in a development build.
 
-    KUBB_STAGE_4=true KUBB_NODE_PITCH=1 KUBB_DEV_MODES=baseball npm run dev
+    KUBB_STAGE_4=true KUBB_NODE_PITCH=1 npm run dev
 
 Open `http://127.0.0.1:4322/play/` in a test browser profile. The server keeps accounts
 and mail in memory. Use only this local server and a made-up address for the steps below.
@@ -54,10 +54,9 @@ release steps.
 
 ### Check the 4.x release candidate
 
-For offline and returning guest coverage on loopback, set
-`KUBB_DEV_PUBLIC_MODES=baseball,speed,power` with `KUBB_STAGE_4=true`. Try
-`KUBB_DEV_DISABLED_MODES=power` too. The public endpoint remains independent of
-`KUBB_DEV_MODES`, the private account list. Neither switch runs on the hosted service.
+With `KUBB_STAGE_4=true` every mode is open to everybody on loopback, as on the hosted
+service. Pause one with `KUBB_DEV_DISABLED_MODES=power`. `KUBB_DEV_MODES` is the account
+list that only a build from before 4.0 reads. Neither switch runs on the hosted service.
 
 The static check builds the candidate locally against the engines packaged by
 its checker, then validates that site and restores a loopback build. This test

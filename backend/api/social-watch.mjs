@@ -25,6 +25,15 @@ import {
 } from "./social.mjs";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.mjs";
 
+// The major.minor a snapshot says it was played on, or null.
+function engineOf(snap) {
+  try {
+    return JSON.parse(snap)?.engine?.match ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function createWatch({
   policy,
   store,
@@ -165,8 +174,14 @@ export function createWatch({
       (await store.query(`acct#${id}`, modeGamesOf(variant))).find(
         (r) => r.pitch === pitch && r.made === made && r.n === n,
       )?.started;
+    // a match on an engine from before 4.0's goes by the account's own flag alone, as
+    // its client does (API.md "Modes")
+    const rule =
+      engineOf(state?.snap) === policy?.client.engine
+        ? policy
+        : policy && { ...policy, listed: [] };
     for (const id of accounts) {
-      if (!(await mayFinish(store, id, variant, () => began(id), policy)))
+      if (!(await mayFinish(store, id, variant, () => began(id), rule)))
         continue;
       if ((await store.get(`acct#${id}`, TURN_NOTICES_SK))?.off) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(

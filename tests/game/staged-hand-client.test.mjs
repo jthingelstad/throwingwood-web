@@ -25,8 +25,6 @@ before(async () => {
   if (!available) return;
   local = await startPitchServer({
     stage4: true,
-    modes: ["baseball"],
-    publicModes: ["power", "speed"],
     verifier: true,
   });
   site = await serve({ stage4: true, api: local.httpUrl, togo: true });
@@ -754,6 +752,67 @@ browserTest(
 );
 
 browserTest(
+  "a guest starts every mode from Home with no word from the server, and a friend's game asks to sign in",
+  async (t) => {
+    const p = await player(t, VIEWPORTS.portrait);
+    await played(p.context());
+    await p.addInitScript(() =>
+      localStorage.setItem("kubb:handTaught", "true"),
+    );
+    // as a server from before `GET /modes`
+    await p.route("**/api/modes", (r) =>
+      r.fulfill({ status: 404, json: { error: "not-found" } }),
+    );
+    for (const mode of ["baseball", "power", "speed"]) {
+      await p.goto(site.base + "/play/?social=accounts");
+      await p.click("[data-test=mode-now]");
+      await p.click(`[data-test=modes-all] [data-mode=${mode}]`);
+      const friend = await p
+        .locator("[data-test=mode-friend]")
+        .getAttribute("href");
+      await p.click("[data-test=mode-play]");
+      const go = p.locator(
+        "[data-test=setup-go], [data-test=game-kingrace], .mode-setup button",
+      );
+      await go.first().waitFor({ timeout: 30000 });
+      assert.equal(await p.locator("[data-test^=mode-signed]").count(), 0);
+      await p.goto(new URL(friend, site.base).href);
+      const door = p.locator("[data-test=mode-signed-out]");
+      await door.waitFor({ timeout: 30000 });
+      assert.match(await door.innerText(), /Sign in to play with a friend/i);
+    }
+  },
+);
+
+browserTest(
+  "a brand-new player has Kubb alone on Home but any mode by its link; games on the account bring the modes to a new device",
+  async (t) => {
+    const p = await player(t, VIEWPORTS.portrait);
+    const home = site.base + "/play/?social=accounts";
+    const modes = p.locator("[data-test=modes]");
+    await p.goto(home);
+    await p.waitForFunction(() => !!localStorage.getItem("kubb:publicModes"));
+    assert.equal(await modes.count(), 0);
+    await p.goto(site.base + baseball + "&nohowto=1");
+    await p.waitForSelector("[data-test=setup-go]", { timeout: 30000 });
+    // signed in with no game anywhere: still new
+    await signIn(p, "Newdevice");
+    let games = [];
+    await p.route("**/api/account/games*", (r) =>
+      r.fulfill({ json: { games, next: null } }),
+    );
+    const asked = p.waitForResponse("**/api/account/games*");
+    await p.goto(home);
+    await asked;
+    await p.waitForTimeout(500);
+    assert.equal(await modes.count(), 0);
+    games = [{ n: 1 }];
+    await p.goto(home);
+    await modes.waitFor({ timeout: 15000 });
+  },
+);
+
+browserTest(
   "installed Home launches an offline guest Power game and keeps it on the device",
   async (t) => {
     const p = await player(t, { ...VIEWPORTS.portrait, locale: "sv-SE" });
@@ -774,8 +833,13 @@ browserTest(
     await p.click("[data-test=modes-next]");
     assert.equal(
       await p.locator("[data-test=mode-now]").getAttribute("data-mode"),
+      "baseball",
+      "offline too, every mode is there",
+    );
+    await p.click("[data-test=modes-next]");
+    assert.equal(
+      await p.locator("[data-test=mode-now]").getAttribute("data-mode"),
       "power",
-      "private Baseball is not public",
     );
     await p.click("[data-test=mode-play]");
     await p.click("[data-test=setup-go]");

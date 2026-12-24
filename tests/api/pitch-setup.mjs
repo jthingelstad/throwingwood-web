@@ -49,7 +49,7 @@ export function setup({
   const jobs = []; // the checks asked for
   const records = memoryRecords(); // the matches sent from one device
   const deviceJobs = [];
-  const api = createApi({
+  const options = {
     policy,
     recordPush: async ({ key }) => {
       const had = recorded.has(key);
@@ -95,14 +95,16 @@ export function setup({
       web: senders.web ?? null,
       limits: socialLimits,
     },
-  });
+  };
+  const api = createApi(options);
   let ip = 0;
   async function call(
     method,
     path,
-    { body, cookie, from, query = "", headers } = {},
+    // `through`: another api over the same tables (`s.under(policy)`)
+    { body, cookie, from, query = "", headers, through = api } = {},
   ) {
-    const res = await api.handle({
+    const res = await through.handle({
       method,
       path: `/api${path}`,
       query: new URLSearchParams(query),
@@ -182,6 +184,7 @@ export function setup({
     );
   return {
     call,
+    under: (policy) => createApi({ ...options, policy }),
     signIn,
     push,
     make,

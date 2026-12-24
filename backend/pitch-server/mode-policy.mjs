@@ -1,6 +1,8 @@
-// Shared by the API and the pitch server. An empty public list keeps invitations
-// private. To pause starts, leave the id in public if it was public and add
-// its UTC millisecond cutoff to disabled. Only the API needs the timestamp.
+// Shared by the API and the pitch server. Every mode is public: a 4.x client offers all
+// of them to everybody. To pause one for everybody, leave it in publicModes and add its
+// UTC millisecond cutoff to `disabled` ({ power: 1798000000000 }), then publish both
+// services. Only the API needs the timestamp. A client from before 4.0 never sees the
+// public list: it has its account's own modes (backend/api/modes-flag.mjs).
 import { VARIANTS } from "./variants.mjs";
 
 export function modePolicy({ publicModes = [], disabled = {} } = {}) {
@@ -25,4 +27,4 @@ export function modePolicy({ publicModes = [], disabled = {} } = {}) {
   };
 }
 
-export const MODE_POLICY = modePolicy();
+export const MODE_POLICY = modePolicy({ publicModes: VARIANTS });

@@ -1718,11 +1718,6 @@
       "de": "Ein Spieler muss Throwing Wood aktualisieren, bevor es losgehen kann.",
       "es": "Alguien en este campo debe actualizar Throwing Wood para que pueda empezar la partida."
     },
-    "A player here no longer has this game mode, so another game cannot start.": {
-      "sv": "En spelare här har inte längre det här spelläget, så det går inte att starta ett nytt spel.",
-      "de": "Jemand hier hat diesen Spielmodus nicht mehr. Deshalb kann kein neues Spiel starten.",
-      "es": "Alguien en este campo ya no tiene este modo de juego, así que no se puede iniciar otra partida."
-    },
     "A pleading baton clasps its hands, leans in and squeezes out one enormous tear.": {
       "sv": "En vädjande pinne knäpper händerna, lutar sig fram och pressar fram en jättetår.",
       "de": "Ein flehendes Wurfholz faltet die Hände, beugt sich vor und drückt eine Riesenträne heraus.",
@@ -8658,16 +8653,6 @@
       "de": "Für diesen Link gibt es kein Spiel oder es ist abgelaufen.",
       "es": "Este enlace no lleva a ninguna partida o la partida ya caducó."
     },
-    "This link is for a game that a few players are trying out first. If you are one of them, sign in.": {
-      "sv": "Den här länken går till ett spel som några spelare testar först. Logga in om du är en av dem.",
-      "de": "Dieser Link führt zu einem Spiel, das einige Spieler vorab testen. Melde dich an, wenn du dazugehörst.",
-      "es": "Este enlace lleva a un juego que unos pocos jugadores están probando antes que los demás. Si formas parte del grupo, inicia sesión."
-    },
-    "This link is for a game that a few players are trying out first. There is plenty of Kubb to play meanwhile.": {
-      "sv": "Den här länken går till ett spel som några spelare testar först. Under tiden kan du spela massor av kubb.",
-      "de": "Dieser Link führt zu einem Spiel, das einige Spieler vorab testen. Bis dahin kannst du jede Menge Kubb spielen.",
-      "es": "Este enlace lleva a un juego que unos pocos jugadores están probando antes que los demás. Mientras tanto, queda mucho Kubb por jugar."
-    },
     "This link is not complete. Open the newest sign-in mail again, or sign in from Settings.": {
       "sv": "Länken är ofullständig. Öppna det senaste inloggningsmejlet igen eller logga in via Inställningar.",
       "de": "Dieser Link ist unvollständig. Öffne die neueste Anmelde-E-Mail erneut oder melde dich in den Einstellungen an.",
@@ -8822,11 +8807,6 @@
       "sv": "Planen behöver den senaste spelversionen. Uppdatera genom att ladda om sidan.",
       "de": "Dieses Spielfeld braucht die neueste Spielversion. Lade die Seite zum Aktualisieren neu.",
       "es": "Este campo requiere la última versión del juego. Recarga la página para actualizarlo."
-    },
-    "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.": {
-      "sv": "Planen använder ett spelläge som ditt konto inte har än. Spela Kubb med alla på play.throwingwood.com.",
-      "de": "Dieses Spielfeld nutzt einen Spielmodus, den dein Konto noch nicht hat. Spiele Kubb mit allen auf play.throwingwood.com.",
-      "es": "Este campo usa un modo de juego que tu cuenta aún no tiene. Juega Kubb con todos en play.throwingwood.com."
     },
     "This pitch plays on a newer Throwing Wood. Reload to get it, then join again.": {
       "sv": "Planen använder en nyare version av Throwing Wood. Ladda om och gå sedan med igen.",

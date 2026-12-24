@@ -182,7 +182,6 @@ import {
   playedName,
   profileKing,
   profileModes,
-  profileEnded,
   profileName,
   profileSignedIn,
   onSignedIn,
@@ -781,7 +780,7 @@ async function bootHome() {
       requestAnimationFrame(() => {
         openingPark(canvas, { still: true });
       }),
-    // the game modes (docs/MODES.md "Home"), for an account that has some
+    // the game modes (docs/MODES.md "Home")
     onMode: (id) => {
       pickMode(id);
       showModes();
@@ -1064,8 +1063,12 @@ async function bootHome() {
   addEventListener("online", () => loadModes());
   if (config.stage4) addEventListener("offline", () => loadModes());
   let checkingHistory = null;
-  async function loadModes() {
-    await access.refresh();
+  // at once with what the device knows, and again once the api has said what is paused
+  function loadModes() {
+    access.refresh().then(drawModes);
+    return drawModes();
+  }
+  async function drawModes() {
     const whose = account?.id ?? null;
     if (!access.returning() && whose && apiUrl() && checkingHistory !== whose) {
       checkingHistory = whose;
@@ -1450,15 +1453,18 @@ function loadProfileOnce() {
   return profileAsked;
 }
 
-// A code that is no Kubb pitch, for an account that has modes: a mode's pitch whose link
-// lost its `variant` opens in the mode. True when the page is on its way there.
+// A code that is no Kubb pitch: a mode's pitch whose link lost its `variant` opens in the
+// mode. True when the page is on its way there.
 async function openMode(code) {
-  // The socket can answer before the signed-in profile names its modes.
-  await Promise.race([
-    loadProfileOnce(),
-    new Promise((done) => setTimeout(done, switchWaitMs)),
-  ]);
-  if (!profileModes().length || !apiUrl()) return false;
+  if (!config.stage4) {
+    // The socket can answer before the signed-in profile names its modes.
+    await Promise.race([
+      loadProfileOnce(),
+      new Promise((done) => setTimeout(done, switchWaitMs)),
+    ]);
+    if (!profileModes().length) return false;
+  }
+  if (!apiUrl()) return false;
   try {
     const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");
     if (!rec?.variant) return false;
@@ -1469,11 +1475,12 @@ async function openMode(code) {
   }
 }
 
-// "Play something else" on a pitch (src/modes/other.js), offered to an account that has
-// game modes: the ones this build plays, and Kubb. Following a host to another pitch is
-// any page's.
+// "Play something else" on a pitch (src/modes/other.js): the modes this build plays, and
+// Kubb. For a signed-in host, since a mode's pitch belongs to an account and takes in
+// signed-in players alone. Following a host to another pitch is any page's.
 const others = {
-  ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
+  ids: () =>
+    apiUrl() && profileSignedIn() ? modesHere({ modes: profileModes() }) : [],
   on: () => others.ids().length > 0,
   go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
   async open(pitch) {
@@ -1510,14 +1517,8 @@ async function modeDoor(cards) {
       (access.visible(null).includes(variant) ||
         !!keptModeGame(variant) ||
         !!raceResult(variant)),
-    returning: () =>
-      config.stage4 &&
-      !solo &&
-      profileEnded().includes(variant) &&
-      params.get("make") !== "1",
+    returning: () => config.stage4 && !solo && params.get("make") !== "1",
     disabled: () => config.stage4 && access.disabled(variant),
-    publicMode: () => config.stage4 && access.visible(null).includes(variant),
-    account: () => ({ modes: profileModes() }),
     signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
     engine: !!config.modeEngine?.modes?.includes(variant),
     signIn:
@@ -1822,16 +1823,16 @@ async function boot() {
       allowNew: async () => {
         if (!config.stage4) return true;
         await access.refresh();
-        return access.visible({ modes: profileModes() }).includes(mod.id);
+        return !access.disabled(mod.id);
       },
       // a mode with more than one game: the one the link names, else a card asks
       pick: params.get("game"),
-      // a finished game goes to the account that has the mode (src/net/solo-recording.js)
+      // a finished game goes to the signed-in account (src/net/solo-recording.js); the api
+      // decides on one begun after its mode was paused
       send: ({ id, release }) =>
         apiUrl() &&
         profileSignedIn() &&
-        (profileModes()?.includes(mod.id) ||
-          (config.stage4 && profileEnded().includes(mod.id)))
+        (config.stage4 || profileModes().includes(mod.id))
           ? finishSolo({
               id,
               record: (opts) =>

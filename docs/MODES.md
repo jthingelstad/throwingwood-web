@@ -8,8 +8,8 @@ which mode is playing: shared code asks the module.
 In code, on the wire and in storage a mode's key is `variant`; Kubb is its absence. Players
 see the word "mode".
 
-The 3.x preview is for accounts whose `modes` lists the game. On the 4.0 client
-a mode can also be public. A module's `betaOnRelease` keeps its Beta label visible
+On the 4.0 client every player has every mode. The 3.x preview is for accounts whose
+`modes` lists the game. A module's `betaOnRelease` keeps its Beta label visible
 on the picker, Home card and setup, even before a network answer.
 
 A mode the site is not ready to open is named in `NOT_OPEN` (`src/modes/index.js`): the
@@ -67,12 +67,22 @@ a signed account card. An invitation can open immediately, independent of the
 first-game Home menu. The service decides who may join or return to an existing
 game. Joining, watching and resuming bypass the hand lesson.
 
-For solo games the 4.0 client checks `GET /api/modes`. Only a validated public
-policy is cached on this device. The device never adds private account grants
-to that cache. A guest can start a public game offline after installing the
-game's assets. Home refreshes availability on reconnect. A disabled mode
-with a local game offers Resume only. Starting again checks access at setup
-and on rematch.
+A 4.x page offers every mode it carries, signed in or not, online or offline
+(`src/modes/availability.js`). It never asks an account's list. The one exception is a
+mode the server has paused: the last good `GET /api/modes` names it in `disabled`, and is
+kept on the device. No answer, an old server or an error hides nothing. Home shows what the
+device knows at once, asks again, and asks on reconnect. A paused mode with a local game
+offers Resume only, and a link to a pitch of one still opens for a signed-in player: the
+pitch server lets in who has a seat in its match. Setup and rematch check for a pause again.
+
+Home alone holds the offer back from a brand-new player, who sees Kubb until they have
+finished a game (`access.returning()`): a throw made, a finished lesson or match, or a
+finished mode game counts, and so do games on the account of somebody signed in on a new
+device. A link or an invitation opens its mode for anybody.
+
+A guest plays any mode against the computer. A shared pitch, badges and chips need an
+account: the door of a shared pitch asks to sign in. "Play something else" is for a
+signed-in host.
 
 ## The engine
 
@@ -154,7 +164,7 @@ Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
   waiting or end it (`watchLong`): it is a win, exactly as if the other had resigned. The
   pitch says when (`match.claim`, PROTOCOL.md section 4e). Not offered yet while the other
   owes a throw to go or a kubb to raise: there the engine holds a resignation for later.
-- **A mode taken away.** An account that loses the mode may still finish a match it is in:
+- **A mode paused.** A player may still finish a match they are in:
   the pitch lets it into that match alone (server 62), and starts no other with it.
 - **The match** has the module's `match` over the engine's options, and the blind throw to
   go where the mode opens with one.
@@ -241,7 +251,7 @@ quiets it under the hero and the controls, and each part of that is one number o
 | `--tall`, `--fade-from` | on a tall screen: its share of the height, and where it starts to fade out |
 | `--fade-time`           | from one mode's picture to the next                                        |
 
-An account with no modes has the Park and the speech bubble as before, and fetches none of
+A build from before 4.0, for an account with no modes, has the Park and the speech bubble as before, and fetches none of
 these pictures.
 
 ## Options
@@ -310,14 +320,14 @@ Game's side is `useMode(module, { actions })` and `actVariant(action)`. A need o
 
 The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
 in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb the lobby's
-menu and the end card. Only an account with modes is offered it. The host's page makes the
+menu and the end card. A signed-in host is offered it. The host's page makes the
 new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. A player
-whose account lacks the mode stays, and reads that the others went; the mode is not named.
+who is not signed in, or whose client lacks the mode, stays, and reads that the others went; the mode is not named.
 
 ## Badges
 
 The modes' badges are a list of their own (backend/api/API.md "Mode badges"), which only the
-api tells and only to an account that has a mode. `src/badges/mode-badges.json` is all of
+api tells and only to a signed-in player who has a mode, as everybody has in 4.x. `src/badges/mode-badges.json` is all of
 it: names, words, what is counted and every level, each a first guess. A count names facts of the
 engine's (its docs/MODES.md, `facts`), so a new badge is usually an entry there and its
 coin. Players have the ones marked `live: true`; mark one once it can really be earned, and
