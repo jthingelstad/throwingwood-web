@@ -560,8 +560,8 @@
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--sp-ink);
 }
-.sp-rematch:focus-visible,
-.sp-home:focus-visible {
+#ui .sp-rematch:focus-visible,
+#ui .sp-home:focus-visible {
   outline: 3px solid var(--sp-paper);
   outline-offset: 3px;
 }
@@ -1575,7 +1575,7 @@
 
 /* reduced motion, for the whole file: last, so nothing above has the final word */
 @media (prefers-reduced-motion: reduce) {
-  .sp-gap,
+  .sp-gap[data-lead],
   .sp-big,
   .sp-small,
   .sp-pip.pop,
@@ -1585,6 +1585,7 @@
     animation: none;
   }
   .many .many-hit,
+  .many :is(.many-multi, .many-block),
   .many-slot[data-kubb="coming"],
   .many[data-danger="2"] .many-warn,
   .many-t[data-at-me="1"] {

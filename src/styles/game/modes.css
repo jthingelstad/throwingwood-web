@@ -574,9 +574,10 @@ button.lk-tile {
   background: var(--ink);
   color: var(--paper);
 }
-.mode-option button:focus-visible {
-  outline: 3px solid var(--marigold, #f3b51b);
-  outline-offset: -5px;
+/* inside, since the row clips it, in the words' colour: seen on the picked one too */
+#ui .mode-option button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -6px;
 }
 .mode-options {
   display: grid;
