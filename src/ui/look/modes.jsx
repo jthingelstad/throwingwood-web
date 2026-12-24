@@ -110,19 +110,6 @@ function Lock() {
   );
 }
 
-// What a press on something locked does: nothing, but the line is said again, to a screen
-// reader too. [the number of presses, press, the element that says it]
-function useLocked() {
-  const [presses, setPresses] = useState(0);
-  return [
-    presses,
-    () => setPresses((n) => n + 1),
-    <span class="visually-hidden" role="status" data-test="locked-said">
-      {presses ? <span key={presses}>{MODES_TEXT.locked}</span> : null}
-    </span>,
-  ];
-}
-
 export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
   const press = useRef(null);
   const swiped = useRef(false);
@@ -133,7 +120,11 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
       class="lk-modes"
       tabIndex={0}
       aria-roledescription={phrase("carousel")}
-      aria-label={MODES_TEXT.region(at.name)}
+      aria-label={
+        at.locked
+          ? `${MODES_TEXT.region(at.name)}. ${MODES_TEXT.locked}`
+          : MODES_TEXT.region(at.name)
+      }
       data-sideways
       data-test="modes"
       onKeyDown={(e) => {
@@ -215,7 +206,8 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
 
 export function ModePicker({ modes, mode, onMode, onClose }) {
   const first = useRef(null);
-  const [, pressLocked, said] = useLocked();
+  // presses on a locked one: the line is said again, to a screen reader too
+  const [presses, setPresses] = useState(0);
   useLayoutEffect(() => {
     first.current
       ?.querySelector("[aria-pressed=true]")
@@ -251,7 +243,7 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
             aria-pressed={m.locked ? undefined : m.id === mode}
             aria-disabled={m.locked ? "true" : undefined}
             data-mode={m.id ?? "kubb"}
-            onClick={() => (m.locked ? pressLocked() : onMode(m.id))}
+            onClick={() => (m.locked ? setPresses((n) => n + 1) : onMode(m.id))}
           >
             {m.art ? (
               <img class="lk-mode-art" src={m.art} alt="" />
@@ -281,15 +273,15 @@ export function ModePicker({ modes, mode, onMode, onClose }) {
       >
         {MODES_TEXT.close}
       </button>
-      {said}
+      <span class="visually-hidden" role="status" data-test="locked-said">
+        {presses ? <span key={presses}>{MODES_TEXT.locked}</span> : null}
+      </span>
     </div>
   );
 }
 
-// A locked mode's card: what opens it, and a PLAY that starts nothing and says so.
+// A locked mode's card: what opens it. There is nothing on it to press.
 export function LockedCard({ mode }) {
-  const [presses, press, said] = useLocked();
-  const home = mode.home ?? {};
   return (
     <section class="lk-backyard" data-test="mode-locked">
       <div class="lk-backyard-head">
@@ -297,28 +289,10 @@ export function LockedCard({ mode }) {
           <Lock />
         </span>
         <div class="lk-backyard-words">
-          <h2>{home.place ?? mode.name}</h2>
-          <p
-            key={presses}
-            id="mode-locked-line"
-            class={presses ? "lk-said-again" : undefined}
-            data-test="mode-locked-line"
-          >
-            {MODES_TEXT.locked}
-          </p>
+          <h2>{mode.home?.place ?? mode.name}</h2>
+          <p data-test="mode-locked-line">{MODES_TEXT.locked}</p>
         </div>
       </div>
-      <button
-        type="button"
-        class="lk-big lk-big-go lk-big-xl"
-        aria-disabled="true"
-        aria-describedby="mode-locked-line"
-        data-test="mode-locked-play"
-        onClick={press}
-      >
-        {MODES_TEXT.play}
-      </button>
-      {said}
     </section>
   );
 }

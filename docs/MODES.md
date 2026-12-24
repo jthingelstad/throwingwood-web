@@ -91,13 +91,13 @@ Home alone holds the modes back from a brand-new player, and shows them **locked
 - **The words.** One line, the same for every mode: "Finish a game of Kubb to open this
   mode." (`MODES_TEXT.locked`, in every language in `contract/words.json`).
 - **Looking at one.** The arrows, a swipe and the arrow keys go to a locked mode as to any
-  other. Its card has the line and a PLAY that is off. It has no level, no Play a friend, no
-  rules and no Games: Pitches keeps its tab. It is not kept as the mode picked, so the next
+  other. Its card has the lock, the place's name and the line, and nothing to press: no
+  PLAY, level, Play a friend, rules or Games. Pitches keeps its tab. A screen reader hears
+  the line with the mode's name. A locked mode is not kept as the one picked, so the next
   visit starts on Kubb.
-- **Choosing one.** A press on that PLAY, or on a locked mode in "Choose a mode", starts
-  nothing and opens nothing. The line is said again, and "Choose a mode" stays. Both can be
-  reached with the keyboard and say that they are off (`aria-disabled`, not `disabled`) and
-  why.
+- **Choosing one.** A press on a locked mode in "Choose a mode" starts nothing and opens
+  nothing: the list stays, and the line is said again to a screen reader. The keyboard
+  reaches it, and it says that it is off (`aria-disabled`, not `disabled`) and why.
 - **Opening.** All open together as soon as the player is no longer new, with no reload. A
   mode being looked at then becomes the one picked.
 
