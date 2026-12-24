@@ -960,8 +960,8 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 12px calc(var(--safe-right) + 16px) 16px
     calc(var(--safe-left) + 16px);
 }
+/* the hello on a phone; no tail, as the king who would say it stands behind the card */
 .lk-bubble {
-  position: relative;
   align-self: center;
   margin: 6vh 0 0;
   padding: 10px 16px;
@@ -974,18 +974,6 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   line-height: 1.1;
   text-align: center;
   box-shadow: 3px 3px 0 var(--ink);
-}
-.lk-bubble::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -12px;
-  width: 16px;
-  height: 16px;
-  border: solid var(--ink);
-  border-width: 0 var(--line) var(--line) 0;
-  background: var(--paper);
-  transform: translateX(-50%) rotate(45deg);
 }
 .lk-play-main {
   display: flex;

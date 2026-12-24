@@ -1009,6 +1009,24 @@ button.you-row {
 .make-pitch .card-foot {
   justify-content: space-between;
 }
+/* MAKE THE PITCH stays in view while the card's steps scroll under it */
+@media (min-height: 600px) {
+  .make-pitch .card-foot {
+    position: sticky;
+    /* flush with the screen's edge: past the scrim's own padding */
+    bottom: calc(-12px - var(--safe-bottom));
+    z-index: 1;
+    margin: 16px -20px -20px;
+    padding: 12px 20px calc(12px + var(--safe-bottom));
+    border-top: 2px solid #ecd09a;
+    border-radius: 0 0 5px 5px;
+    background: var(--paper);
+  }
+  /* and a field reached by the keyboard stops above it */
+  .scrim:has(> .make-pitch) {
+    scroll-padding-bottom: calc(84px + var(--safe-bottom));
+  }
+}
 .you-sheet .badge-fill {
   background: var(--accent);
 }

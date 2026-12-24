@@ -118,6 +118,15 @@ browserTest("a controller answers Baseball's lag", async () => {
     [view, need],
   );
   await page.waitForSelector("[data-test=lag-choice]");
+  assert.equal(
+    await page.evaluate(() => {
+      const bar = document.querySelector("#ui > .emote-bar");
+      bar.hidden = false;
+      return getComputedStyle(bar).display;
+    }),
+    "none",
+    "no emote button beside the card",
+  );
   assert.equal(await at(page), "bat-last");
   await press(LEFT);
   assert.equal(await at(page), "bat-first", "the other answer");
