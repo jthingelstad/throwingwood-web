@@ -100,7 +100,11 @@ import {
 import { holdMatch, matchHeld } from "./game/match-lock.js";
 import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
 import { resendGame } from "./net/record.js";
-import { finishSolo, resendPending } from "./net/solo-recording.js";
+import {
+  finishSolo,
+  resendPending,
+  settleGuests,
+} from "./net/solo-recording.js";
 import { takeOldStorage } from "./net/handoff.js";
 import { takeServedLook } from "./render/look.js";
 import { loadBadgeList, badgeList } from "./net/badge-list.js";
@@ -1384,6 +1388,10 @@ function loadProfileOnce() {
   if (profileAsking || !socialOn("accounts") || !apiUrl()) return profileAsked;
   profileAsking = true;
   profileAsked = loadProfile(accountApi({ base: apiUrl() }));
+  // matches that ended before anyone was known (an account's go in onSignedIn)
+  profileAsked.then(() => {
+    if (profileSignedIn() === false) settleGuests(apiUrl());
+  });
   return profileAsked;
 }
 
