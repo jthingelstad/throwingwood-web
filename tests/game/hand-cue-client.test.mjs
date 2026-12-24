@@ -455,41 +455,44 @@ for (const [width, height] of [
   [390, 844],
   [360, 640],
 ])
-  test(`Kubb at ${width} x ${height}: while you aim, the bot's emote is clear of the kubb aimed at`, async () => {
-    const ctx = await site.browser.newContext({
-      viewport: { width, height },
-    });
-    try {
-      await played(ctx);
-      await ctx.addInitScript(() =>
-        localStorage.setItem("kubb:handTaught", "true"),
-      );
-      const page = await ctx.newPage();
-      await page.goto(`${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1`);
-      await page.waitForFunction(
-        () => {
-          const g = window.__kubb?.game;
-          return g?.phase === "aim" && g.mayAct();
-        },
-        null,
-        { timeout: 40000 },
-      );
-      await page.evaluate(() => {
-        const places =
-          document.querySelector(".emote-places") ??
-          document.querySelector("#ui").appendChild(
-            Object.assign(document.createElement("div"), {
-              className: "emote-places",
-            }),
-          );
-        places.innerHTML = '<div class="emote-place" data-place="far"></div>';
+  browserTest(
+    `Kubb at ${width} x ${height}: while you aim, the bot's emote is clear of the kubb aimed at`,
+    async () => {
+      const ctx = await site.browser.newContext({
+        viewport: { width, height },
       });
-      const [far] = await boxes(page, ".emote-place[data-place=far]");
-      // the kubb aimed at stands in the middle; the bubble ends at 96 of its place's 164
-      const right = far.left + ((far.right - far.left) * 96) / 164;
-      assert.ok(far.left >= 0, JSON.stringify(far));
-      assert.ok(right < width / 2 - 30, JSON.stringify(far));
-    } finally {
-      await ctx.close();
-    }
-  });
+      try {
+        await played(ctx);
+        await ctx.addInitScript(() =>
+          localStorage.setItem("kubb:handTaught", "true"),
+        );
+        const page = await ctx.newPage();
+        await page.goto(`${site.base}/p/k7m2qx4pz9ab?solo=1&play=1&nohowto=1`);
+        await page.waitForFunction(
+          () => {
+            const g = window.__kubb?.game;
+            return g?.phase === "aim" && g.mayAct();
+          },
+          null,
+          { timeout: 40000 },
+        );
+        await page.evaluate(() => {
+          const places =
+            document.querySelector(".emote-places") ??
+            document.querySelector("#ui").appendChild(
+              Object.assign(document.createElement("div"), {
+                className: "emote-places",
+              }),
+            );
+          places.innerHTML = '<div class="emote-place" data-place="far"></div>';
+        });
+        const [far] = await boxes(page, ".emote-place[data-place=far]");
+        // the kubb aimed at stands in the middle; the bubble ends at 96 of its place's 164
+        const right = far.left + ((far.right - far.left) * 96) / 164;
+        assert.ok(far.left >= 0, JSON.stringify(far));
+        assert.ok(right < width / 2 - 30, JSON.stringify(far));
+      } finally {
+        await ctx.close();
+      }
+    },
+  );
