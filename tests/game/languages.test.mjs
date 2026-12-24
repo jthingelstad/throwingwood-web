@@ -12,7 +12,9 @@ import { placeNumber } from "../../src/game/translate.js";
 import { files, LANGUAGES, table } from "../../src/languages/index.js";
 import { languageRow } from "../../src/ui/settings.js";
 import {
+  behind,
   characters,
+  draftCodes,
   drawn,
   english,
   problems,
@@ -99,6 +101,20 @@ test("the check finds what is missing, wrong or left over", () => {
   assert.ok(!drawn("display", "×"), "its × is a crossed box");
   assert.ok(characters("public/fonts/LondrinaSolid-Black.woff2").size > 200);
   assert.ok(Object.keys(english().phrases).length > 1000);
+});
+
+test("a draft that falls behind is a warning, never a failure", () => {
+  assert.equal(behind("da", []), null);
+  assert.match(
+    behind("da", ["a line"]),
+    /^da is a hidden draft and has 1 line /,
+  );
+  assert.match(
+    behind("da", ["one", "two"], { github: true }),
+    /^::warning file=src\/languages\/da\.json,title=[^:]+::.*2 lines/,
+  );
+  // a language in the picker is held to every line by the test above, so is no draft
+  assert.deepEqual(draftCodes(["index.js", "sv.json", "xx.json"]), ["xx"]);
 });
 
 test("a language's file joins the catalogs, and a line it lacks stays English", () => {
