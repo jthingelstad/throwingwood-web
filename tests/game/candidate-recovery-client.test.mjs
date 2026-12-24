@@ -195,6 +195,17 @@ const putOnce = (p, entries) =>
       localStorage.setItem("kubb:" + key, JSON.stringify(value));
   }, entries);
 
+// Storage with no room for a match under `key`; a short value ("null") still fits.
+const noRoomFor = (p, key) =>
+  p.addInitScript((full) => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === full && value.length > 100)
+        throw new DOMException("full", "QuotaExceededError");
+      return set.call(this, key, value);
+    };
+  }, "kubb:" + key);
+
 browserTest(
   "a newer version's match lets another one start, and is set aside whole",
   async (t) => {
@@ -219,14 +230,7 @@ browserTest(
     const p = await player(t);
     const newer = newerSave("99.0");
     await putOnce(p, { soloMatch: newer });
-    await p.addInitScript(() => {
-      const set = Storage.prototype.setItem;
-      Storage.prototype.setItem = function (key, value) {
-        if (key === "kubb:soloMatchNewer")
-          throw new DOMException("full", "QuotaExceededError");
-        return set.call(this, key, value);
-      };
-    });
+    await noRoomFor(p, "soloMatchNewer");
     await p.goto(link(""));
     await p.click("[data-test=solo-newer] [data-default]");
     await p.waitForFunction(() => window.__kubb?.game.mode === "match");
@@ -248,5 +252,54 @@ browserTest(
     await p.waitForFunction(() => window.__kubb?.game.mode === "match");
     assert.equal((await saved(p, "soloMatch")).id, aside.id);
     assert.equal(await saved(p, "soloMatchNewer"), null);
+  },
+);
+
+for (const [does, button] of [
+  ["goes on", "resume-go"],
+  ["makes way for a new one", "resume-new"],
+])
+  browserTest(
+    `a match set aside, with no room to bring it back, ${does}`,
+    async (t) => {
+      const p = await player(t);
+      const aside = newerSave("4.1");
+      await putOnce(p, { soloMatchNewer: aside });
+      await noRoomFor(p, "soloMatch");
+      await p.goto(link(""));
+      await p.click(`[data-test=${button}]`);
+      await p.waitForFunction(() => window.__kubb?.game.mode === "match");
+      assert.equal(await p.locator("[data-test=solo-elsewhere]").count(), 0);
+      const now = await p.evaluate(() => window.__kubb.game.trail.start);
+      assert.equal(now === aside.start, button === "resume-go");
+      assert.deepEqual(
+        await saved(p, "soloMatchNewer"),
+        button === "resume-go" ? aside : null,
+      );
+    },
+  );
+
+// The browser lets a lock go a moment after it is released: the new match asked for the
+// slot too soon, and was told that another tab had it.
+browserTest(
+  "PLAY NOW, then NEW MATCH, lets a kept match go and starts another",
+  async (t) => {
+    const p = await player(t);
+    const kept = newerSave("4.1");
+    await putOnce(p, { soloMatch: kept });
+    await p.goto(link(""));
+    await p.click("[data-test=resume-new]");
+    await p.waitForFunction(() => window.__kubb?.game.mode === "match", null, {
+      timeout: 8000,
+    });
+    assert.equal(await p.locator("[data-test=solo-elsewhere]").count(), 0);
+    await p.waitForFunction(
+      (id) => {
+        const s = JSON.parse(localStorage.getItem("kubb:soloMatch"));
+        return s && s.id !== id;
+      },
+      kept.id,
+      { timeout: 8000 },
+    );
   },
 );

@@ -6,16 +6,22 @@ const NAME = (id) => `kubb:solo:${id}`;
 
 // Resolve only after the browser grants or refuses this tab ownership. A granted
 // lock lasts until release() or tab close. Browsers without Web Locks retain local play.
+// The browser lets go a moment after release(): await it before asking for the lock again.
 export function holdMatch(id, locks = globalThis.navigator?.locks) {
   if (!id || !locks?.request) return Promise.resolve(() => {});
   return new Promise((acquired) => {
-    locks
+    const held = locks
       .request(NAME(id), { mode: "exclusive", ifAvailable: true }, (lock) => {
         if (!lock) {
           acquired(null);
           return;
         }
-        return new Promise((release) => acquired(release));
+        return new Promise((release) =>
+          acquired(() => {
+            release();
+            return held;
+          }),
+        );
       })
       .catch(() => acquired(null));
   });
