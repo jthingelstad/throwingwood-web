@@ -333,6 +333,13 @@ test("a forged throw, start or end is refused in sections too", async () => {
     for (const y of s.log) delete y.h;
     await refused([s]);
   }
+  // the first thing wrong is the answer: the actions after it are not played
+  const facts = copy((await cut({ facts: PITCH }))[0]);
+  const bent = facts.log.findIndex((y) => y.a.scripted);
+  facts.log[bent].a.launch.speed *= 1.1;
+  facts.log = facts.log.slice(0, bent + 1).map(({ a }) => ({ a }));
+  facts.log.push({ a: { type: "none" } });
+  await refused([facts], "computer");
   // the winner changed at the end
   const end = JSON.parse(NORTH.snap);
   end.save.game.winner = end.save.game.winner === "A" ? "B" : "A";

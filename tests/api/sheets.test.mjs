@@ -118,7 +118,14 @@ function setup({
     });
     return { ...res, json: res.body ? JSON.parse(res.body) : null };
   }
+  // signed in on Pitchside and in a browser (`own`), which alone may delete the account
   async function signIn(email) {
+    const { cookie: own } = await session(email, null);
+    return { ...(await session(email, "pitchside")), own };
+  }
+  const leave = (who) =>
+    call("/account", { method: "DELETE", cookie: who.own });
+  async function session(email, app) {
     await call("/account/start", {
       method: "POST",
       body: { email, newsletter: false },
@@ -126,7 +133,7 @@ function setup({
     const token = /#t=([A-Za-z0-9_-]+)/.exec(mails.at(-1).text)[1];
     const res = await call("/account/verify", {
       method: "POST",
-      body: { token, app: "pitchside" },
+      body: { token, ...(app ? { app } : {}) },
     });
     assert.equal(res.status, 200, res.body);
     return {
@@ -206,6 +213,7 @@ function setup({
     api,
     call,
     signIn,
+    leave,
     sheet,
     deviceGame,
     keepMatch,
@@ -247,10 +255,7 @@ for (const kind of ["memory", "dynamo"]) {
     s.records.kept.clear();
     assert.deepEqual((await s.sheet(a, tag)).json, got.json);
     // it goes with the account
-    assert.equal(
-      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
-      204,
-    );
+    assert.equal((await s.leave(a)).status, 204);
     assert.equal(
       (await s.store.query(`acct#${a.id}`)).filter((r) =>
         r.sk.startsWith("sheet#"),
@@ -373,10 +378,7 @@ for (const kind of ["memory", "dynamo"]) {
       k.startsWith("games/browser/"),
     );
     assert.equal(before.length, 4);
-    assert.equal(
-      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
-      204,
-    );
+    assert.equal((await s.leave(a)).status, 204);
     const after = [...s.records.kept.keys()].filter((k) =>
       k.startsWith("games/browser/"),
     );
@@ -407,20 +409,14 @@ for (const kind of ["memory", "dynamo"]) {
     const [key] = await recordingsOf(s, a);
     assert.ok(records.kept.has(key));
     const rows = (await s.store.query(`acct#${a.id}`)).length;
-    assert.equal(
-      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
-      500,
-    );
+    assert.equal((await s.leave(a)).status, 500);
     // nothing of the account went: its rows, so its recordings' keys, are all there
     assert.equal((await s.store.query(`acct#${a.id}`)).length, rows);
     assert.ok(records.kept.has(key));
     // and the account is closed to play (signed-in calls refuse it) until it is done
     assert.equal((await s.call("/account", { cookie: a.cookie })).status, 401);
     refuse = false;
-    assert.equal(
-      (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
-      204,
-    );
+    assert.equal((await s.leave(a)).status, 204);
     assert.deepEqual(asked, [[key], [key]]);
     assert.ok(!records.kept.has(key));
     assert.deepEqual(await s.store.query(`acct#${a.id}`), []);
@@ -440,10 +436,7 @@ test("a lost deletion session: the next verified sign-in deletes the recordings 
   const a = await s.signIn("anna@example.com");
   await s.deviceGame(a);
   const [key] = await recordingsOf(s, a);
-  assert.equal(
-    (await s.call("/account", { method: "DELETE", cookie: a.cookie })).status,
-    500,
-  );
+  assert.equal((await s.leave(a)).status, 500);
   refuse = false;
   const fresh = await s.signIn("anna@example.com");
   assert.notEqual(fresh.id, a.id);

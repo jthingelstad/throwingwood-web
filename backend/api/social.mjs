@@ -1843,6 +1843,24 @@ export function createSocial({
     ]);
   }
 
+  // Every device's notifications ended (signing out everywhere): each registers again at
+  // its next sign-in. One that fails is logged, and the others go.
+  async function forgetDevices(id) {
+    let rows = [];
+    try {
+      rows = await store.query(`acct#${id}`, "device#");
+    } catch (error) {
+      kit.failed("device cleanup", error); // the sessions have ended all the same
+    }
+    for (const row of rows)
+      try {
+        await store.del(row.pk, row.sk);
+        await dropOwner(row.sk.slice("device#".length), id);
+      } catch (error) {
+        kit.failed("device cleanup", error);
+      }
+  }
+
   async function delDevice(req, msg) {
     const { id } = await kit.signedIn(req);
     if (msg.platform !== undefined && !PLATFORMS.includes(msg.platform))
@@ -2676,6 +2694,7 @@ export function createSocial({
     handle,
     exportOf,
     removeAccount,
+    forgetDevices,
     seconds,
     // a claimed seat's game in the account's log (accounts.mjs claimRoute)
     claimed,

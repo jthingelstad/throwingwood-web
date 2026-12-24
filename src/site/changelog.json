@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "3.2.78",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "Sign out everywhere now also ends notifications on all your devices, and any Apple TV code you have just confirmed. Each device can have them again once you sign in there.",
+      "Only your own phone or browser can download or delete your player. A signed-in Apple TV cannot."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.77",
     "date": "2026-12-23",
     "engine": "3.3.4",

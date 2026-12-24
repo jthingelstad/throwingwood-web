@@ -24,6 +24,7 @@ import {
   seatProof,
   withApiFields,
 } from "../../backend/api/badges.mjs";
+import { LIMITS } from "../../backend/api/checks.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { readCard } from "../../backend/pitch-server/card.mjs";
 import { memoryRecords } from "../../backend/api/records.mjs";
@@ -1728,8 +1729,10 @@ for (const kind of ["memory", "dynamo"]) {
     });
     const kept = await rows(s.store, a.id, "match#device#");
     await send(seeded(5, { day: 2 }));
+    // sent again it is not checked again; a check that comes all the same takes nothing
+    assert.equal(s.asked.length, 1);
     s.engine.rule.facts = { ok: false, why: "does-not-replay" };
-    assert.deepEqual(await s.api.deviceCheck(s.asked[1]), {
+    assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
       deviceCheck: "had",
     });
     assert.deepEqual(await rows(s.store, a.id, "match#device#"), kept);
@@ -1848,7 +1851,7 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
-  test(`${kind}: a check that cannot run is asked again, then given up, never taking pay back`, async () => {
+  test(`${kind}: a check the engine cannot run is asked again, then given up with the pay taken back`, async () => {
     const { s, a, send, balance, events } = await fastSetup();
     assert.equal((await send()).status, 200);
     s.engine.rule.facts = { ok: false, why: "engine-error" };
@@ -1860,14 +1863,13 @@ for (const kind of ["memory", "dynamo"]) {
     }
     assert.deepEqual(await s.api.deviceCheck(job), { deviceCheck: "gave-up" });
     assert.equal(s.asked.length, 10);
-    assert.equal(await balance(), 15);
-    const [row] = await rows(s.store, a.id, "match#device#");
-    assert.equal(row.unchecked, true);
+    assert.equal(await balance(), 0);
+    assert.deepEqual(await rows(s.store, a.id, "match#device#"), []);
     const line = events("device-check").at(-1);
     assert.ok(line.ageMs >= 0);
     assert.deepEqual(
-      [line.check, line.why, line.tries],
-      ["gave-up", "engine-error", 10],
+      [line.check, line.why, line.tries, line.reversed, line.amount],
+      ["gave-up", "engine-error", 10, true, 15],
     );
     // a recording not there: asked again too
     const lost = await s.api.deviceCheck({
@@ -1876,6 +1878,76 @@ for (const kind of ["memory", "dynamo"]) {
     });
     assert.deepEqual(lost, { deviceCheck: "busy" });
     assert.equal(events("device-check").at(-1).why, "no-record");
+    // and given up it leaves the pay as it was: that says nothing of the match
+    s.engine.rule.facts = null;
+    await send(seeded(6));
+    const paid = await balance();
+    assert.ok(paid > 0);
+    assert.deepEqual(
+      await s.api.deviceCheck({
+        ...s.asked.at(-1),
+        record: "games/browser/none",
+        tries: 10,
+      }),
+      { deviceCheck: "gave-up" },
+    );
+    assert.equal(await balance(), paid);
+  });
+
+  test(`${kind}: a match sent again is not checked again while its check is on its way, nor after it`, async () => {
+    const { s, a, send, balance } = await fastSetup();
+    for (let i = 0; i < 4; i++) assert.equal((await send()).status, 200);
+    // the apps before 3.2.9 send no `final`: not played again in the request either
+    const jobs = s.engine.jobs.length;
+    assert.equal((await send({ final: undefined })).status, 200);
+    assert.equal(s.engine.jobs.length, jobs);
+    assert.equal(s.asked.length, 1);
+    assert.equal(await balance(), 15);
+    // an hour on with no verdict, it is asked for again, once
+    s.advance(3600 * 1000);
+    await Promise.all([send(), send()]);
+    assert.equal(s.asked.length, 2);
+    assert.deepEqual(await s.api.deviceCheck(s.asked[1]), {
+      deviceCheck: "ok",
+    });
+    s.advance(3600 * 1000);
+    const again = await send();
+    assert.match(again.json.tag, /^#/);
+    assert.equal(s.asked.length, 2);
+    const [row] = await rows(s.store, a.id, "match#device#");
+    assert.deepEqual([row.unchecked, row.checkAsked], [undefined, undefined]);
+  });
+
+  test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {
+    const { s, a, send } = await fastSetup();
+    const b = await s.signIn("bert@example.com");
+    for (let i = 0; i < LIMITS.accountGamesPerHour; i++)
+      assert.equal((await send(seeded(7))).status, 200);
+    const over = await send(seeded(8));
+    assert.deepEqual([over.status, over.json.error], [429, "too-many"]);
+    assert.equal(
+      (await send(seeded(8), { cookie: b.cookie, forAccount: b.id })).status,
+      200,
+    );
+    s.advance(3600 * 1000);
+    assert.equal((await send(seeded(9))).status, 200);
+    assert.equal((await rows(s.store, a.id, "match#device#")).length, 2);
+  });
+
+  test(`${kind}: a match nested too deep, or of a seed that cannot be read, is refused and pays nothing`, async () => {
+    const { s, send, balance } = await fastSetup();
+    let deep = 1;
+    for (let i = 0; i < LIMITS.gameDepth; i++) deep = [deep];
+    for (const g of [
+      { actions: [{ type: "throw", x: deep }] },
+      { options: { x: deep } },
+      { start: `{"opts":{"seed":${2 ** 60}}}` },
+    ]) {
+      const no = await send(g);
+      assert.deepEqual([no.status, no.json.error], [400, "bad-message"]);
+    }
+    assert.equal(s.asked.length, 0);
+    assert.equal(await balance(), 0);
   });
 
   test(`${kind}: a check that cannot be asked for is made in the request`, async () => {

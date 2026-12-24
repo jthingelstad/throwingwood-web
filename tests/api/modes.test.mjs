@@ -1370,8 +1370,8 @@ both(
     s.advance(60 * MINUTE);
     await s.call("GET", "/account/chips", { cookie: a.cookie });
     assert.equal(s.deviceJobs.length, 1);
-    // for 30 days
-    s.advance(began + MINUTE + 30 * DAY - 1 - s.now());
+    // for 7 days
+    s.advance(began + MINUTE + 7 * DAY - 1 - s.now());
     a.cookie = (await s.signIn("a@example.com")).cookie;
     assert.equal(await sent(3), "kept");
     s.advance(1);
