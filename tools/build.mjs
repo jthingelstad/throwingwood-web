@@ -71,6 +71,7 @@ import {
   turnstileKey,
 } from "../src/site/site.mjs";
 import { wordFiles } from "./words.mjs";
+import { slimBundle } from "./lua-slim.mjs";
 import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.js";
 
 const git = (...args) => {
@@ -104,7 +105,10 @@ export function pitchUrl(production, env = process.env) {
 
 // A file under dist/assets/, named <name>-<hash><ext>.
 async function hashedAsset(from, name) {
-  const bytes = await fs.readFile(from);
+  const read = await fs.readFile(from);
+  const bytes = name.startsWith("lua-sources")
+    ? Buffer.from(slimBundle(read.toString()))
+    : read;
   const ext = path.extname(from);
   const file = `assets/${name}-${hash(bytes)}${ext}`;
   await fs.writeFile(path.join("dist", file), bytes);
