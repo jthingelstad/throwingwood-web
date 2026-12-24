@@ -5,7 +5,7 @@
 // something to say: never a guess, never a nought. Under it, the levels of the modes'
 // badges the game brought, as Kubb's end card shows its own.
 import { phrase, wordTable } from "../game/translate.js";
-import { h } from "../ui/dom.js";
+import { button, h } from "../ui/dom.js";
 import { badgeImg, registerBadgeIcons } from "../ui/art.js";
 import { LEVEL_NAMES } from "../net/badges.js";
 import { chipArt } from "../ui/chip-art.js";
@@ -20,6 +20,10 @@ export const PAID_WORDS = wordTable({
   // a game the mode's rules changed under: the api settles it with `old: true`, no chips
   old: "The rules changed after this game began, so it pays no chips.",
   badges: "New badge levels",
+  // a guest's: this game goes with them, or (too long to send) only the ones after it
+  keep: "Sign in to keep this game and earn badges.",
+  next: "Sign in and games like this earn badges.",
+  signIn: "SIGN IN",
 });
 
 // s, from the end showing: when to ask
@@ -174,4 +178,33 @@ export function sentLine(api, variant, kept, opts = {}) {
     line.badges(api, mine.badges);
   });
   return line.el;
+}
+
+// A guest's: the wood strip that asks them to sign in, as Kubb's end card has. signIn() is
+// true once they have. send() then gives this game to their account, a promise as sentLine's
+// `kept`, and the strip becomes line(kept); without it the game cannot be kept, so the strip
+// speaks only of the next one and goes.
+export function guestLine({ signIn, send = null, line }) {
+  const go = button(
+    PAID_WORDS.signIn,
+    async () => {
+      go.disabled = true;
+      const signed = await signIn().catch(() => false);
+      if (!signed) go.disabled = false;
+      else if (send) el.replaceChildren(line(send()));
+      else el.hidden = true;
+    },
+    "end-signin",
+    { "data-test": "end-signin" },
+  );
+  const el = h(
+    "div.mode-paid",
+    h(
+      "div.end-badges.end-guest",
+      { "data-test": "end-guest" },
+      h("p.end-guest-text", send ? PAID_WORDS.keep : PAID_WORDS.next),
+      go,
+    ),
+  );
+  return el;
 }

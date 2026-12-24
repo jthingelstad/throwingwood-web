@@ -916,11 +916,66 @@ both(
     };
     assert.deepEqual(await get("variant=baseball"), [200, "baseball"]);
     assert.deepEqual(await get("variant=speed"), [403, "variant"]);
-    assert.deepEqual(await get("variant=any"), [400, "bad-variant"]);
+    assert.deepEqual(await get("variant=chess"), [400, "bad-variant"]);
+    assert.deepEqual(await get("variant=any"), [200, null]);
     const c = await s.signIn("c@example.com");
     assert.deepEqual(await get("variant=baseball", c.cookie), [403, "variant"]);
   },
   checking,
+);
+
+both(
+  "the chips of every mode are read at once, and only when asked for",
+  async (s) => {
+    const { a, code, seats } = await two(s);
+    const plain = await chipsOf(s, a);
+    // (and what is there before: a badge of its first day)
+    const games = (list) => list.filter((p) => p.variant);
+    assert.equal("modes" in plain || "payments" in plain, false);
+    const none = await chipsOf(s, a, "variant=any");
+    assert.deepEqual(none, {
+      ...plain,
+      modes: none.modes,
+      payments: plain.recent,
+    });
+    // one on a pitch, then one from Home
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    s.advance(60_000);
+    const { id } = (await sendHome(s, a, homeGame())).json;
+    await s.checkDevices();
+    const home = (await listHome(s, a)).find((g) => g.id === id);
+    const all = await chipsOf(s, a, "variant=any");
+    const day = await chipsOf(s, a, "variant=baseball");
+    assert.deepEqual(
+      all.modes.find((m) => m.variant === "baseball"),
+      { variant: "baseball", today: day.today, streak: day.streak },
+    );
+    assert.equal(all.today.paid, 0);
+    assert.deepEqual(games(all.recent), []);
+    const [newest] = all.payments;
+    assert.deepEqual(
+      [newest.kind, newest.variant, newest.amount, newest.opponent, newest.won],
+      ["match", "baseball", home.chips, "pro", true],
+    );
+    assert.equal("pitch" in newest, false);
+    const sum = (xs) => xs.reduce((n, x) => n + x, 0);
+    for (const p of games(all.payments))
+      assert.equal(sum(Object.values(p.parts)), p.amount);
+    assert.equal(
+      sum(games(all.payments).map((p) => p.amount)),
+      all.balance - plain.balance,
+    );
+    const { news: _, ...rest } = await chipsOf(s, a);
+    for (const k of Object.keys(rest)) assert.deepEqual(all[k], rest[k], k);
+    // an account with no mode is answered too
+    const c = await s.signIn("c@example.com");
+    const empty = await chipsOf(s, c, "variant=any");
+    assert.deepEqual([empty.modes, games(empty.payments)], [[], []]);
+  },
+  () => checking(),
 );
 
 both("a match left behind leaves the list", async (s) => {

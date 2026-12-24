@@ -25,7 +25,7 @@ import { snapFacts } from "../pitch-server/variants.mjs";
 import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.mjs";
 import { playerRemoved } from "./push.mjs";
 import { createModeBadges, gameOfRow } from "./mode-badges.mjs";
-import { createModeChips } from "./mode-chips.mjs";
+import { createModeChips, modePayment } from "./mode-chips.mjs";
 import { closed, countGame, openGate, receipt } from "./social-writes.mjs";
 import { playerTarget } from "./tags.mjs";
 
@@ -447,6 +447,18 @@ export function createModeGames({ store, tags, now, log = () => {} }) {
   }
 
   return { started, finished, checked, home, homeOf, homeKept, homeChecked };
+}
+
+// What an account's matches in these modes paid, the newest `limit` of each, newest first.
+export async function modePayments(store, id, variants, limit) {
+  const pages = await Promise.all(
+    variants.map((v) => store.page(`acct#${id}`, modeGamesOf(v), { limit })),
+  );
+  return pages
+    .flat()
+    .filter((row) => row.paid > 0)
+    .map(modePayment)
+    .sort((a, b) => b.at - a.at);
 }
 
 // One account's match as its Games screen lists it, or null for one that ended with no

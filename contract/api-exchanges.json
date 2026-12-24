@@ -3694,6 +3694,186 @@
       }
     },
     {
+      "id": "account-chips-any",
+      "route": "GET /account/chips",
+      "about": "Anna's chips with every game mode's beside them: `modes` and `payments`.",
+      "request": {
+        "method": "GET",
+        "path": "/api/account/chips",
+        "query": "variant=any",
+        "headers": {
+          "origin": "https://play.throwingwood.com",
+          "cookie": "__Host-tw_session=TAWReTBLC7J_w6H8.cBY11LqLjdGFlQrLvrhHUipjg8i27GOTFcUGWwsjqtA",
+          "x-throwing-wood-modes": "4.1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {},
+        "body": {
+          "balance": 191,
+          "today": {
+            "paid": 2,
+            "of": 5,
+            "until": 1797832800000
+          },
+          "streak": 2,
+          "zone": "America/Chicago",
+          "recent": [
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 18,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 0
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "n": 1
+            },
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 23,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 5
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3
+            },
+            {
+              "at": 1797789660000,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "played",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600001,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "pitchMaker",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstMakers",
+              "level": "one"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstHundred",
+              "level": "one"
+            }
+          ],
+          "preview": false,
+          "news": [],
+          "modes": [
+            {
+              "variant": "baseball",
+              "today": {
+                "paid": 0,
+                "of": 2,
+                "until": null
+              },
+              "streak": 0
+            },
+            {
+              "variant": "power",
+              "today": {
+                "paid": 0,
+                "of": 5,
+                "until": null
+              },
+              "streak": 0
+            },
+            {
+              "variant": "speed",
+              "today": {
+                "paid": 0,
+                "of": 20,
+                "until": null
+              },
+              "streak": 0
+            }
+          ],
+          "payments": [
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 18,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 0
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3,
+              "pitch": "xwbj934egw2g",
+              "n": 1
+            },
+            {
+              "at": 1797789660000,
+              "kind": "match",
+              "amount": 23,
+              "parts": {
+                "played": 10,
+                "won": 5,
+                "standing": 3,
+                "streak": 5
+              },
+              "opponent": null,
+              "won": true,
+              "standing": 3
+            },
+            {
+              "at": 1797789660000,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "played",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600001,
+              "kind": "badge",
+              "amount": 25,
+              "badge": "pitchMaker",
+              "level": "beginner"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstMakers",
+              "level": "one"
+            },
+            {
+              "at": 1797789600000,
+              "kind": "badge",
+              "amount": 50,
+              "badge": "firstHundred",
+              "level": "one"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "account-chips-match",
       "route": "POST /account/chips/match",
       "about": "What a pitch match paid Anna.",

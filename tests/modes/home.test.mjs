@@ -185,3 +185,11 @@ test("a picture that does not load leaves the one before it", async () => {
   await scenery.show(good);
   assert.equal(el.all("img").length, 1);
 });
+
+test("a mode's name in a list is its module's own", async () => {
+  const { loadMode, modeIds, modeName } =
+    await import("../../src/modes/index.js");
+  for (const id of modeIds())
+    assert.equal(modeName(id), (await loadMode(id)).name);
+  assert.equal(modeName("chess"), null);
+});

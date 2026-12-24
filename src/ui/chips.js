@@ -6,6 +6,10 @@
 //
 //   chipsSection(answer, { badgeName, emoteName })
 //                                         the section, from account/chips's answer
+//                                         (Kubb's five, a line for each game mode's day,
+//                                         and the payments of them all)
+//   chipGames(today)                      { left, of, paid } of a day, null with no limit
+//   chipGamesLeft(left, paid)             "2 more chip games today", "More at midnight"
 //   chipsPartsLine(parts)                 "10 played + 10 win + 6 standing + 5 streak",
 //                                         "+ 7 beta bonus" for a TestFlight build's match
 //   kubbsToFall(today, seen)              which of the five fall as they are shown
@@ -14,6 +18,7 @@ import { localeFor, phrase, sentence, wordTable } from "../game/translate.js";
 import { h } from "./dom.js";
 import { LEVEL_NAMES } from "../net/badges.js";
 import { prefs } from "../game/prefs.js";
+import { modeName } from "../modes/index.js";
 import { reducedMotion } from "./motion.js";
 
 // how many payments the profile lists
@@ -55,6 +60,31 @@ export const CHIPS_TEXT = wordTable({
   kubbs: (left, of) => sentence`${left} of ${of} kubbs standing`,
 });
 const T = CHIPS_TEXT;
+
+// A day's paid games: Kubb's five, or a game mode's own number.
+export function chipGames(today) {
+  if (!Number.isInteger(today?.of)) return null;
+  const { of } = today;
+  const paid = Math.min(of, Math.max(0, today.paid ?? 0));
+  return { left: of - paid, of, paid };
+}
+export function chipGamesLeft(left, paid) {
+  if (!(left > 0)) return phrase("More at midnight");
+  if (paid === 0)
+    return left === 1
+      ? phrase("1 chip game today")
+      : sentence`${left} chip games today`;
+  return left === 1
+    ? phrase("1 more chip game today")
+    : sentence`${left} more chip games today`;
+}
+// The game modes in the answer that this page knows, each with its day.
+export const modeDays = (answer) =>
+  (Array.isArray(answer?.modes) ? answer.modes : []).flatMap((m) => {
+    const name = modeName(m?.variant);
+    const day = chipGames(m?.today);
+    return name && day ? [{ id: m.variant, name, ...day }] : [];
+  });
 
 export function chipsPartsLine(parts) {
   if (!parts || typeof parts !== "object") return "";
@@ -113,7 +143,10 @@ function paymentRow(p, badgeName, emoteName) {
   if (p.kind === "match") {
     const who = OPPONENT[p.opponent] ?? OPPONENT.beginner;
     name = p.won ? T.won(who) : T.lost(who);
-    line = chipsPartsLine(p.parts);
+    // (a game mode's says which)
+    line = [modeName(p.variant), chipsPartsLine(p.parts)]
+      .filter(Boolean)
+      .join(" · ");
   } else if (p.kind === "emote") {
     // a purchase in the Shop: the amount is negative (backend/api/API.md "Chips")
     name = T.bought(phrase(emoteName(p.emote)) ?? phrase("an emote"));
@@ -164,10 +197,9 @@ export function chipsSection(
   const of = Number.isInteger(answer?.today?.of) ? answer.today.of : 5;
   const paid = Math.min(of, Math.max(0, answer?.today?.paid ?? 0));
   const left = of - paid;
-  const recent = (Array.isArray(answer?.recent) ? answer.recent : []).slice(
-    0,
-    CHIPS_RECENT,
-  );
+  const paidFor = answer?.payments ?? answer?.recent;
+  const recent = (Array.isArray(paidFor) ? paidFor : []).slice(0, CHIPS_RECENT);
+  const days = modeDays(answer);
   const kubbs = [];
   const moving = reducedMotion() ? [] : fall;
   for (let i = 0; i < of; i++) {
@@ -219,6 +251,7 @@ export function chipsSection(
       { "data-test": "chips-balance" },
       T.balance(answer?.balance ?? 0),
     ),
+    days.length ? h("span.chips-game", "Kubb") : null,
     h(
       "div.chips-today",
       row,
@@ -227,12 +260,25 @@ export function chipsSection(
         paid === 0 ? T.fresh(of) : left > 0 ? T.left(left) : T.down(of),
       ),
     ),
+    days.length
+      ? h(
+          "ul.chips-modes",
+          days.map((d) =>
+            h(
+              "li",
+              { "data-test": "chips-mode", "data-mode": d.id },
+              h("span.chips-game", d.name),
+              h("span.you-muted", chipGamesLeft(d.left, d.paid)),
+            ),
+          ),
+        )
+      : null,
     recent.length
       ? h(
           "ul.you-rows",
           recent.map((p) => paymentRow(p, badgeName, emoteName)),
         )
-      : // a game mode's payments are in the balance and not in `recent` (API.md "Modes")
+      : // (chips whose payment is no longer among the newest listed)
         (answer?.balance ?? 0) > 0
         ? null
         : h("p.you-empty", T.empty),

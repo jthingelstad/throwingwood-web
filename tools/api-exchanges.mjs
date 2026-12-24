@@ -1586,6 +1586,16 @@ async function story(w) {
     200,
   );
   await ex(
+    "account-chips-any",
+    "Anna's chips with every game mode's beside them: `modes` and `payments`.",
+    GET("/account/chips", {
+      cookie: annaCookie,
+      query: "variant=any",
+      headers: { "x-throwing-wood-modes": "4.1" },
+    }),
+    200,
+  );
+  await ex(
     "account-chips-match",
     "What a pitch match paid Anna.",
     POST(
