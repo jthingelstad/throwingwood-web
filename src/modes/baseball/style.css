@@ -604,13 +604,14 @@
 }
 .bb-page > footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 12px calc(var(--safe-right) + 16px) calc(var(--safe-bottom) + 16px)
     calc(var(--safe-left) + 16px);
 }
 .bb-page > footer .go {
-  flex: 1;
+  flex: 1 0 auto;
 }
 .bb-board {
   --bb-row: 29px;

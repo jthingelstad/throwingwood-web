@@ -30,6 +30,7 @@ import { roomEngine, roomEngineMinor } from "../net/room-engine.js";
 import { sceneId, sceneName, takesScene } from "../render/scenes.js";
 import { togoUsed } from "./cards.js";
 import { withoutKid } from "../game/kid-mode.js";
+import { teamDefault } from "../game/names.js";
 import { THROW_DEFAULT } from "../game/throw-level.js";
 import { LobbyScreen } from "./lobby.jsx";
 import {
@@ -393,7 +394,11 @@ export class Lobby {
     const anySeat = ["A", "B"].some((s) => shown[s].some((id) => isSeat(id)));
     const sides = sidesOf(st.doc);
     const plan = seatPlan(shown, sides, { unseated: !mySide });
-    const teamName = (s) => st.teamName?.(s) ?? sentence`Team ${s}`;
+    // (the engine's own "Team A", which a side with no name has, in the player's language)
+    const teamName = (s) => {
+      const name = st.teamName?.(s);
+      return name && name !== teamDefault(s) ? name : sentence`Team ${s}`;
+    };
     const word = sideWords(mySide, teamName);
     const seatOf = (id, side, i, of) => {
       if (isSeat(id)) {

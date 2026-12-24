@@ -278,8 +278,10 @@
 .lb-box-foot {
   grid-column: 1 / -1;
   display: flex;
+  /* who watches goes to a line of its own when the game's line needs the room */
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 0 8px;
   padding-top: 2px;
 }
 .lb-foot-btn {
@@ -297,7 +299,7 @@
   cursor: default;
 }
 .lb-game {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .lb-foot {

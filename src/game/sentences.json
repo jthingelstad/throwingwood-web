@@ -1379,6 +1379,11 @@
     "sv": "Högst {0} för {1}",
     "es": "{0} o menos para {1}"
   },
+  "{0} out": {
+    "sv": "{0} ute",
+    "de": "{0} raus",
+    "es": "{0} fuera"
+  },
   "{0} pitches": {
     "de": "{0} Spielfelder",
     "sv": "{0} planer",
@@ -1888,5 +1893,25 @@
     "sv": "{0} bjuder in dig till {1}.",
     "de": "{0} lädt dich zu {1} ein.",
     "es": "{0} te invita a {1}."
+  },
+  "Manage {0}": {
+    "sv": "Hantera {0}",
+    "de": "{0} verwalten",
+    "es": "Gestionar {0}"
+  },
+  "{0} king": {
+    "sv": "Kung ({0})",
+    "de": "König ({0})",
+    "es": "Rey ({0})"
+  },
+  "{0} kubb": {
+    "sv": "Kubb ({0})",
+    "de": "Kubb ({0})",
+    "es": "Kubb ({0})"
+  },
+  "{0} baton": {
+    "sv": "Kastpinne ({0})",
+    "de": "Wurfholz ({0})",
+    "es": "Palo ({0})"
   }
 }

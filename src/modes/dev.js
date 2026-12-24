@@ -7,6 +7,7 @@ import { Engine } from "../engine/index.js";
 import { Game } from "../game/game.js";
 import { h } from "../ui/dom.js";
 import { loadMode, modeIds } from "./index.js";
+import { language } from "../game/language.js";
 
 const config = JSON.parse(document.getElementById("kubb-config").textContent);
 const params = new URLSearchParams(location.search);
@@ -50,6 +51,9 @@ engine.apply = (action, done) => {
   asks = null;
   return { ok: true };
 };
+
+// in the browser's language, so a new one is read here too (docs/LANGUAGES.md)
+language.deviceChanged(navigator.languages);
 
 const game = new Game({ engine, canvas: document.getElementById("pitch"), ui });
 game.onError = (err) => console.error(err);

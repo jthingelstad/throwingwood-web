@@ -328,7 +328,7 @@
   position: relative;
   appearance: none;
   display: grid;
-  grid-template-columns: 46px 1fr auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 9px;
   width: 100%;
@@ -361,6 +361,7 @@
 }
 .pw-row small {
   display: block;
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.2;
   color: #eadfc6;

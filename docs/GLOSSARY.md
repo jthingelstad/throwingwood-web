@@ -1,4 +1,4 @@
-# Kubb words in Swedish, German and Spanish
+# Kubb words in each language
 
 The words every translated line uses (`src/game/phrases.json`, `sentences.json`,
 `game-words.json`, `messages.js`, and through `contract/words.json` the Apple and Kotlin
@@ -63,3 +63,47 @@ Read 2026-12-23.
    https://cdn1.midocean.com/document/manual/mo6396-manual.pdf
 7. Clas Ohlson 31-5336, the sheet in the box, Swedish and German:
    https://images.clasohlson.com/medias/sys_master/9542698795038.pdf
+
+## Danish
+
+**Address:** du for one player, I (capital) for a group. Never De.
+
+| English                      | Danish                                   | Sources |
+| ---------------------------- | ---------------------------------------- | ------- |
+| kubb (the game)              | kubb, lower case                         | 1, 2    |
+| kubb, kubbs (the pieces)     | kubb, kubber (kubben, kubberne)          | 2, 3    |
+| king                         | konge                                    | 1, 2, 3 |
+| baton                        | kastepind, kastepinde (pind where short) | 1, 2, 3 |
+| stake (corner)               | hjørnepind                               | 1, 2, 3 |
+| pitch                        | bane                                     | 1, 2, 3 |
+| half of the pitch            | banehalvdel (halvdel where short)        | 2, 3    |
+| baseline                     | baglinje                                 | 2, 3    |
+| base kubb                    | basekubb                                 | 1, 2, 3 |
+| field kubb                   | feltkubb                                 | 1, 2, 3 |
+| penalty (punishment) kubb    | strafkubb                                | 1       |
+| throw kubbs in, inkast       | kaste ud, udkast                         | 1, 2    |
+| raise a kubb                 | rejse                                    | 1, 2, 3 |
+| knock down, topple           | vælte                                    | 1, 2, 3 |
+| throw (verb, noun)           | kaste, kast                              | 1, 2, 3 |
+| advantage line               | fremrykningslinje                        | 3       |
+| throw to go, throw for first | startkast                                | 3       |
+| helicopter                   | helikopterkast                           | 1, 2    |
+| a turn, counted or yours     | tur                                      | 2, 3    |
+| match, game                  | kamp; spil for the thing you play        | ours    |
+| inning, half (Baseball)      | inning, halvinning                       | ours    |
+| strike, run (Baseball)       | strike, point                            | ours    |
+| scene                        | kulisse                                  | ours    |
+| seat                         | plads                                    | ours    |
+| house pitch                  | husets bane                              | ours    |
+| chip                         | chip, chips                              | ours    |
+| power (Power Kubb)           | kraft                                    | ours    |
+| bot                          | bot, botter                              | ours    |
+
+- The World Championship sheet writes kubbe and baselinie. Today's Danish pages write kubber and baglinje.
+- The game is also sold as kongespil and vikingespil. Always say kubb.
+
+Danish sources, read 2026-12-23:
+
+1. World Championship rules, Danish: https://kubbvm.com/rules/danish.pdf
+2. Isabellas, the official rules: https://www.isabellas.dk/diy-kreative-ideer/diy-projekter/kubb-vikingespil-kongespil-de-officielle-regler
+3. Ludo.dk rule sheet: https://ludo.dk/assets/pdf/kubb-spilleregler-fra-LudoDK.pdf

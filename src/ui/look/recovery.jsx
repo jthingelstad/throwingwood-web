@@ -204,7 +204,7 @@ export function Recovery({ model, account: a, onClose }) {
                   disabled={busy}
                   onClick={() => manage(key)}
                 >
-                  {phrase("Manage")} {label}
+                  {sentence`Manage ${label}`}
                 </BigButton>
               ) : null,
             )}
