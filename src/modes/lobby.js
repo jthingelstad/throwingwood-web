@@ -158,7 +158,11 @@ export class ModeLobby {
         h(
           "li",
           { class: id ? null : "open" },
-          id && faceOf ? faceImg(faceOf(id) ?? {}, 36) : null,
+          !id
+            ? h("i.mode-place-open", { "aria-hidden": "true" })
+            : faceOf
+              ? faceImg(faceOf(id) ?? {}, 36)
+              : null,
           h("span", !id ? T.open : id === you ? T.you(nameOf(id)) : nameOf(id)),
         ),
       );

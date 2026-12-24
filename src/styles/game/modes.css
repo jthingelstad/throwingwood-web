@@ -610,6 +610,20 @@ button.lk-tile {
   color: var(--muted);
   font-weight: 400;
 }
+/* nobody there yet: a ring where their face comes, so the names stay in one line */
+.mode-place-open {
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border: 2px dashed currentcolor;
+  border-radius: 50%;
+}
+/* the quiet ways out start at the card's edge, as everything over them does */
+.mode-lobby .row > .btn.quiet {
+  padding-inline: 0;
+  margin-inline: -3px 14px; /* (its border, which is not seen) */
+}
 
 /* Play something else (src/modes/other.js), over a mode's end too */
 .other-scrim {
@@ -709,6 +723,10 @@ button.lk-tile {
   margin: 0;
   font-size: 15px;
   line-height: 1.3;
+}
+/* clear of the button's shadow and its focus ring */
+.mode-games-row > .btn + .mode-games-line {
+  margin-top: 6px;
 }
 .mode-games-levels {
   display: flex;

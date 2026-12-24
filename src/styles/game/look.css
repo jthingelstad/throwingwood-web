@@ -1027,6 +1027,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   margin: 4px 0 0;
   font-size: 15px;
   color: var(--muted);
+  text-wrap: balance;
 }
 .lk-change {
   flex: none;
