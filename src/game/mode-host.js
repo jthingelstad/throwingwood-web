@@ -264,6 +264,15 @@ export class ModeHost {
     };
   }
 
+  // Ends the moment that is playing, for a player who is ready. False when the mode's
+  // moments cannot be cut short.
+  skip() {
+    const { moments } = this.parts;
+    if (!this.holding || !moments?.skip) return false;
+    moments.skip();
+    return true;
+  }
+
   act(action) {
     const { game } = this;
     if (this.holding) return { ok: false, why: "wait" };

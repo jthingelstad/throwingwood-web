@@ -220,6 +220,31 @@ test("a part that throws does not stop the game", async () => {
   assert.equal(host.holding, false);
 });
 
+test("skip ends the moment that is playing, where the mode's moments can be", async () => {
+  const start = async (moments) => {
+    const game = fakeGame();
+    const host = new ModeHost(
+      game,
+      { id: "x", moments },
+      { root: new El("div") },
+    );
+    take(game, host, { kind: "throw", variant: { events: [{ kind: "a" }] } });
+    await settle();
+    return host;
+  };
+  let end;
+  const play = () => new Promise((done) => (end = done));
+  const host = await start(() => ({ play, skip: () => end() }));
+  assert.equal(host.holding, true);
+  assert.equal(host.skip(), true);
+  await settle();
+  assert.equal(host.holding, false);
+  assert.equal(host.skip(), false, "nothing is playing");
+  const fixed = await start(() => ({ play }));
+  assert.equal(fixed.skip(), false);
+  assert.equal(fixed.holding, true);
+});
+
 test("a pick answers the next tap that finds something, or null when it is given up", async () => {
   const game = fakeGame({
     items: [{ kind: "kubb", id: "k1" }],

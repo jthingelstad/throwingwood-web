@@ -5072,12 +5072,14 @@ export class Game {
   throwButton(t, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
+    // a mode's card over the pitch (Baseball's between halves): THROW ends it, as its
+    // own button does, and the next press throws
+    if (this.modeHost?.holding) return this.modeHost.skip();
     if (
       this.out?.aim?.watching ||
       this.racePausedAt != null ||
       this.pendingHand ||
-      this.frozen ||
-      this.modeHost?.holding
+      this.frozen
     )
       return false;
     const stroke = this.timedSwing;
