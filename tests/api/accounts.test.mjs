@@ -2566,7 +2566,7 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(attempts.filter((a) => a.status === "fulfilled").length, 1);
     assert.equal(
       attempts.find((a) => a.status === "rejected").reason.code,
-      "player-exists",
+      "email-linked",
     );
     const created = JSON.parse(
       attempts.find((a) => a.status === "fulfilled").value.body,
