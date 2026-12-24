@@ -1031,6 +1031,37 @@ async function story(w) {
 
   // ---------- watching and devices ----------
   await ex(
+    "account-watch-put-pin",
+    "Refused: Anna's pitch has a PIN and Bruno has not been let in.",
+    PUT(`/account/watch/${code}`, undefined, {
+      origin: false,
+      cookie: brunoCookie,
+    }),
+    403,
+  );
+  await push(
+    "push-lobby",
+    "The pitch server: Bruno joined Anna's pitch with its PIN.",
+    {
+      pitch: code,
+      made: w.now() - MINUTE,
+      topic: "lobby",
+      k: "lobby:1",
+      body: { people: 2, accounts: [annaId, brunoId] },
+    },
+  );
+  await push(
+    "push-removed",
+    "The pitch server: the host took a player off (an account since deleted).",
+    {
+      pitch: code,
+      made: w.now() - MINUTE,
+      topic: "removed",
+      k: "removed:1",
+      body: { account: "A".repeat(16) },
+    },
+  );
+  await ex(
     "account-watch-put",
     "Bruno watches Anna's pitch.",
     PUT(`/account/watch/${code}`, undefined, {

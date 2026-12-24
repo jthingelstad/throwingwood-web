@@ -84,6 +84,7 @@ export const PITCH_CARD_TEXT = wordTable({
   playedHere: "Played here",
   players: (n) => (n === 1 ? phrase("1 player") : sentence`${n} players`),
   playedNone: "Nobody signed in has played here yet.",
+  playedHidden: "This pitch has a PIN. Play here to see who else does.",
   you: "You",
   seeAll: (n) => sentence`SEE ALL ${n}`,
   // who played here, all of them
@@ -105,6 +106,8 @@ export const PITCH_CARD_TEXT = wordTable({
   followTooMany:
     "You follow 50 pitches, the most there can be. Unfollow one first.",
   followFailed: "Couldn't do that. Try again.",
+  followPin: "This pitch has a PIN. Play here first, then follow it.",
+  followOff: "The host took you off this pitch, so you can't follow it.",
   // the owner's band
   yours: "You made this pitch",
   scene: (name) => sentence`Scene: ${name}`,
@@ -367,7 +370,10 @@ export function openPitchCard(
               ),
             ),
           )
-        : h("p.you-empty", T.playedNone),
+        : h(
+            "p.you-empty",
+            first?.hidden || p.playersHidden ? T.playedHidden : T.playedNone,
+          ),
       total > CARD_PLAYERS
         ? button(T.seeAll(total), () => allPlayers(), "quiet small", {
             "data-test": "pitch-card-players-all",
@@ -401,7 +407,11 @@ export function openPitchCard(
           onChanged?.(code);
         } catch (err) {
           followSaid =
-            err?.code === "too-many" ? T.followTooMany : T.followFailed;
+            {
+              "too-many": T.followTooMany,
+              pin: T.followPin,
+              "taken-off": T.followOff,
+            }[err?.code] ?? T.followFailed;
         }
         if (!closed()) draw();
       },

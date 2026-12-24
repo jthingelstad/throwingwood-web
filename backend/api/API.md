@@ -1201,9 +1201,9 @@ The tests and the stand-in search a fixed list (`FAKE_PLACES`).
 "expires": <epoch ms> }`: the account's card signed for the pitch server, good for an
 hour (`CARD.ttl`), which a client sends on its revision 3 `join` (PROTOCOL.md section
 3b). The token is `tw1.<payload>.<mac>`: the payload is the JSON
-`{ "v": 1, "acct": "<account id>", "name", "king", "country", "city": { "name",
-"region" }, "iat", "exp" }` (times in seconds; `country` is the city's, and a card
-without a city carries neither `country` nor `city`) in base64url
+`{ "v": 1, "acct": "<account id>", "name", "king", "country", "iat", "exp" }` (times in
+seconds; `country` is the city's, left out without one, and the city itself is never on
+it: a pitch shows a card to everyone there) in base64url
 without padding, and the mac is HMAC-SHA256 of the text `tw1.<payload>` under the card
 key, base64url without padding (`backend/pitch-server/card.mjs`, shared by both sides).
 The pitch shows others the name, king and country, and names the account only in its
@@ -2220,6 +2220,18 @@ bad-cursor` for a cursor this call did not give. A code with no record is `404 n
 2.0 app made itself, which keeps today's 30-day room. A pitch's games are the `replay`
 call's (`?pitch=<code>`, then `&n=`), as before.
 
+`last` is told only on the session's own row and on those of people it has shared a game
+with (`with#`), and is null on any other; `sort=last` puts the rows without one after the
+others, by games.
+
+**Pitches with a PIN.** Who plays on a pitch with a PIN is told only to its maker and to
+the signed-in players it let in (`pitch-door.mjs`): those who finished a match there, who
+followed it after being let in, or whom a `lobby` push named in the last day. For anyone
+else `pitch/<code>` and `tag/<TAG>` have `playersHidden: true`, `players` empty and
+`maker` null, and `pitch/<code>/players` is `{ players: [], total: 0, next: null,
+hidden: true }`. The PIN is only ever tried at the pitch server: this api takes none.
+Someone the host took off (the `removed` push) is not let in, whatever they did before.
+
 **Making one.** The api makes the code: 12 of the code alphabet, one with no record, no
 `open` item and no state, so a code is never used again (records are never deleted).
 `name` is absent or null, or for a lasting pitch while typed names are on a name its maker
@@ -2332,13 +2344,13 @@ adds `withYou`, the games the session's account shared with a player (never othe
 changed). 120 an hour from one network (`429 slow-down`). The answer by `kind`:
 
 - `player`: `{ player: { tag, name, king, country, city?, adorn?, badges?, earned?,
-pitches, pitchList, pitchesTotal, withYou? } }`, what the card already shows the
-  players on a pitch (`pitches` its `p`), never the account id or address.
+pitches, pitchList, pitchesTotal, withYou? } }`, what the card shows the
+  players on a pitch (`pitches` its `p`) and the city, never the account id or address.
   `pitches` are each pitch's typed name, else its tag; the signed card (`card.mjs`
   `pitchesOf`) takes only names the game makes until the pitch server takes these too.
   The 3.0 polish (2026-12-11) adds, beside the fields the 3.0 apps read unchanged:
-  `city` `{ name, region }`, whenever the player's card has one, including a city set
-  before this release; saving the card with `city` null removes it; `earned`, `{ <badge id>: ms }`,
+  `city` `{ name, region }`, when the player's card has one, to the player and to those
+  who have shared a game with them (`with#`), and absent for anyone else; saving the card with `city` null removes it; `earned`, `{ <badge id>: ms }`,
   when each badge reached the level `badges` shows; `pitchList`, the same Open and Open
   nearby pitches whole, `{ tag, name, scene, games, made, code }` (`games` the player's
   there, `made` true for one they made), their most games first, at most 3, never one
@@ -2429,8 +2441,10 @@ can claim it again from a new account with the same proof.
 or when the browser already allows it), rounded to 0.01 degree, used for the search and
 not kept. Without them the session's card's city is the point; with neither,
 `400 bad-place`. A faded pitch is left out. `near` is `{ code, name, scene, km, regulars, games, last }`, listed
-pitches only, nearest first, at most 50; `km` whole kilometres, at least 1 (a point is
-kept to about 1 km). A pitch's place never says its town or its point to anyone but its
+pitches only, nearest first, at most 50; `km` is rough: the caller's
+point and the pitch's are each moved to a grid of 0.1 degree (about 10 km) and the
+distance between them told in tens of kilometres, at least 10, so everyone in one town is
+told the same. A pitch's place never says its town or its point to anyone but its
 maker. The map is in cells of whole degrees (an area is
 `<floor lat>:<floor lon>`, "44:-94"): a listed pitch has one row in its point's cell, and
 a search reads the cell of the point and the eight around it, so it finds every listed
@@ -2487,7 +2501,7 @@ mine, followed, played, playedAt?, why }`:
   Another pitch's `level` is the level of its bots now, or null.
 - `friends`: up to 3 `{ name, tag }`, the accounts on the pitch now that the viewer has
   shared a game with (`with#`); empty for a guest.
-- `km`, under `near` only: whole kilometres, at least 1.
+- `km`, under `near` only: tens of kilometres, at least 10, as `pitches/near` tells it.
 - `faded` is false (a faded pitch is not listed); `fadesAt` when it will fade, null for a
   house.
 - `why` says where the row is ranked: `friends`, `yours`, `following`, `need`, `house`,
@@ -2548,6 +2562,11 @@ not counted against the 50, and no lobby push goes to them (only the export list
 with `auto`). A tap on one makes it a follow. `DELETE account/watch/<code>` still leaves
 an `unwatched#<code>` row; `PUT` takes it away. An account follows at most 50 pitches
 (`400 too-many`); following one again changes nothing.
+
+A pitch with a PIN is followed only by someone it let in ("Pitches with a PIN"), else
+`403 pin`; a follow made before that rule is told nothing until the pitch lets them in.
+Someone the host took off the pitch loses their follow and cannot follow it again
+(`403 taken-off`). An app that knows neither code says it could not and to try again.
 
 **Devices.** One call for every platform, `platform` one of (`400 bad-platform`):
 
@@ -2846,7 +2865,7 @@ The account calls add `bad-email`, `turnstile`, `bad-code`, `bad-name`,
 and `not-yet` 409 and `badges-off` 503 ("Badges"). The pitch record adds `bad-mode` and `bad-pin` 400,
 `not-owner` 403, `no-pitch` 404 and `fixed` 409 ("The pitch record"). Tags add `no-tag`
 404 ("Tags"). Emotes add `bad-emote` and `bad-fav` 400, `chips-off` 403 and `chips` 409
-("Emotes").
+("Emotes"). Following adds `pin` and `taken-off` 403 ("Watch a pitch").
 The message is for a person; clients branch on `error`.
 
 Through CloudFront these arrive as the function wrote them: the distribution's error
@@ -2926,7 +2945,8 @@ The pitch server's contract (PROTOCOL.md "Pushes to AWS"): `POST` with
 - `idempotency-key: <pitch>:<made>:<k>`;
 - the body `{ "v": 1, "pitch", "made", "k", "topic", "sent", "body" }`, `topic` one of
   `start` (`k` `start:<n>`), `act` (`act:<n>:<seq>`), `keep` (`keep:<n>`), `open`
-  (`k` `open`), `lobby` (`k` `lobby:<time>`), `record` (`k` `record:<time>`), `tally`
+  (`k` `open`), `lobby` (`k` `lobby:<time>`), `record` (`k` `record:<time>`), `removed`
+  (`k` `removed:<time>`), `tally`
   (`k` `tally:<time>`) and `turn` (`k` `turn:<n>:<seq>`).
 
 The function checks the signature over the raw bytes, in constant time, before it
@@ -2990,9 +3010,15 @@ it):
   sends it again. The answer is `200 { ok: true }`, or `kept: false, why: "off"` where
   nothing counts (no Watch a pitch). This function must take `tally` before a pitch server
   that sends it (server 36) is deployed: a refused push is given up, its counts with it.
+- `removed` (`k` `removed:<time>`: `{ pitch, account }`): the host took a signed-in player
+  off the pitch. Their follow goes and `acct#<id>` / `off#<code>` is kept ("Watch a
+  pitch"). Sent again it changes nothing; a table that fails fails the push (`500
+failed`), and the pitch sends it again. This function must take `removed` before a
+  pitch server that sends it is deployed;
 - `lobby` (players came to the lobby: `{ pitch, people, accounts? }`, `people` 1 to 64,
   `accounts` up to 64 account ids, the signed-in players connected, from their cards,
-  revision 3): nothing is kept of it; the
+  revision 3): nothing is kept of it but, on a
+  pitch with a PIN, that those accounts were let in, for a day; the
   watchers are pushed ("Watch a pitch"). It is sent once and never retried, so nothing
   in it fails the push. This function must take `lobby` before a pitch server with
   `WATCH_PUSH` on is deployed.
