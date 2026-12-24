@@ -887,3 +887,65 @@ browserTest(
     );
   },
 );
+
+browserTest(
+  "a friend's first opening throw is their own, with the maker away and before the controller's next tick",
+  async (t) => {
+    const q = `variant=baseball&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+    const a = await player(t, VIEWPORTS.portrait);
+    await signIn(a, "Seatmaker");
+    await a.goto(site.base + `/p/?make=1&${q}`);
+    const code = await (
+      await a.waitForFunction(() => {
+        const p = window.__kubb?.pitch;
+        return (
+          p?.room?.doc?.teams?.A?.length === 1 &&
+          !p.room.pending.length &&
+          p.record?.code
+        );
+      })
+    ).jsonValue();
+    await a.close();
+    local.pitch(code).hostAway -= 60_000; // the friend is the host by now
+
+    const b = await player(t, VIEWPORTS.portrait);
+    // the controller's clock stands from the moment the opening throw is there
+    await b.addInitScript(() => {
+      const every = window.setInterval;
+      window.setInterval = (fn, ms, ...rest) =>
+        every(
+          (...x) => {
+            const k = window.__kubb;
+            const togo =
+              k?.pitch?.mode === "match" && k.game?.need?.kind === "togo";
+            if (ms !== 200 || !togo) fn(...x);
+          },
+          ms,
+          ...rest,
+        );
+    });
+    await signIn(b, "Seatfriend");
+    await b.goto(site.base + `/p/${code}?${q}`);
+    await b.waitForFunction(() => {
+      const k = window.__kubb;
+      return k?.pitch?.mode === "match" && k.game.need?.kind === "togo";
+    });
+    const seen = await b.evaluate(() => {
+      const { game, pitch } = window.__kubb;
+      return {
+        host: pitch.room.host === pitch.you,
+        mine: pitch.sideHere(),
+        throws: game.need.side,
+        control: pitch.control.togo,
+        phase: game.phase,
+      };
+    });
+    assert.deepEqual(seen, {
+      host: true,
+      mine: "B",
+      throws: "B",
+      control: ["B"],
+      phase: "aim",
+    });
+  },
+);

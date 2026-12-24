@@ -432,6 +432,7 @@ export class Pitch {
       return at == null ? null : this.room.serverNow() - at;
     };
     game.onNeed = (need) => this.onNeed(need);
+    game.seatForNeed = (need) => this.seatForNeed(need);
     game.whoActs = (need) => this.who(need);
     game.remoteFeed = () => this.remoteAim();
     // how many actions others made wait behind the one playing (a watcher catches up)
@@ -1664,9 +1665,8 @@ export class Pitch {
   }
 
   // This browser's control: none while its engine may not play this match (mayPlay).
-  controlHere() {
+  controlHere(n = this.game?.need) {
     // a throw to go's need says whose baton this browser throws (engine 1.4)
-    const n = this.game?.need;
     return this.refused || this.observe || this.outOfStep || this.rebuildWait
       ? NO_CONTROL
       : controlFor(this.ctx(), this.you, n?.kind === "togo" ? n : null);
@@ -1696,6 +1696,17 @@ export class Pitch {
           ? !!need.local && !need.cpu
           : mayAct(need, this.ctx(), this.you)),
     };
+  }
+
+  // The seat for a throw to go the game is about to enter, or null when it stands: a host
+  // may stand in for both sides, so without the need's own `togo` its baton would go in
+  // for a side that is away until the next refreshSeat.
+  seatForNeed(need) {
+    if (this.mode !== "match" || need?.kind !== "togo") return null;
+    const c = this.controlHere(need);
+    if (sameControl(c, this.control)) return null;
+    this.control = c;
+    return this.seatFor(c);
   }
 
   // Seats are recomputed when members or the host change, and on the
