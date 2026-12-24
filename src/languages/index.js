@@ -1,5 +1,6 @@
 import da from "./da.json" with { type: "json" };
 import fr from "./fr.json" with { type: "json" };
+import nl from "./nl.json" with { type: "json" };
 
 // The languages the game speaks, in the picker's order. docs/LANGUAGES.md has the steps
 // for adding one: write <code>.json here, list it under `drafts`, and move it to `added`
@@ -32,6 +33,12 @@ const drafts = {
           n +
           (n > 1 ? "e" : ["inning", "half"].includes(context) ? "re" : "er"),
     words: fr,
+  },
+  nl: {
+    name: "Nederlands",
+    apple: "nl_NL",
+    ordinal: (n, context) => n + (context === "half" ? "e inning" : "e"),
+    words: nl,
   },
 };
 

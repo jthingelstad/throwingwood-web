@@ -7,7 +7,7 @@
 // what the thrower faces, from the engine's own state (the session's need), in
 // plain words: the counts as words up to ten. The design left the line to the
 // engine session, which decided it (2026-11-22).
-import { phrase, sentence, wordTable } from "../game/translate.js";
+import { cap, phrase, sentence, wordTable } from "../game/translate.js";
 import { bot, saysBot } from "./bot-words.js";
 
 const COUNT = wordTable([
@@ -29,7 +29,6 @@ export function countWord(n) {
   return Number.isInteger(n) && n >= 0 && n <= 10 ? COUNT[n] : String(n);
 }
 
-const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const many = (n, one, more) =>
   `${countWord(n)} ${phrase(n === 1 ? one : more)}`;
 

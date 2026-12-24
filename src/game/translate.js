@@ -81,6 +81,13 @@ export const wordRows = (rows, fields = [1]) =>
 export const localeFor = (english) =>
   language.code === "en" ? english : language.code;
 
+// A phrase's own first letter in capitals. Dutch keeps the accents of "één" but not on
+// the capital: "Eén".
+export const cap = (s) =>
+  s.startsWith("één ") || s === "één"
+    ? "Eén" + s.slice(3)
+    : s.charAt(0).toUpperCase() + s.slice(1);
+
 // Numeric display fragments only. The game already chose the precision
 // (tenths, hundredths or a photo finish). Preserve every trailing zero.
 export const decimal = (value) =>

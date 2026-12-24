@@ -152,3 +152,49 @@ French sources, read 2026-12-23:
 2. Kubb Federatie (Belgium), French leaflet: https://kubbfederatie.be/wp-content/uploads/2025/12/flyer_initiatie_frans_compressed.pdf
 3. Puzzle Bois, rules and history: https://www.puzzle-bois.fr/histoire/7548--regles-kubb-comment-jouer-variantes-histoire
 4. Petromax, rules and tactics, French: https://petromax.com/fr/blogs/guide/echecs-vikings-kubb-regles-du-jeu-histoire-et-conseils
+
+## Dutch
+
+**Address:** je and jouw for one player, jullie for a group. Never u.
+
+| English                      | Dutch                                    | Sources          |
+| ---------------------------- | ---------------------------------------- | ---------------- |
+| kubb (the game)              | kubb, lower case                         | 1, 2             |
+| kubb, kubbs (the pieces)     | kubb, kubbs                              | 1, 2, 3          |
+| king                         | koning                                   | 1, 2, 3          |
+| baton                        | werpstok, werpstokken (stok where short) | 1, 2, 3, 4       |
+| stake (corner)               | hoekpaaltje (paaltje where short)        | 2                |
+| pitch                        | speelveld (veld where short)             | 1, 2, 3          |
+| half of the pitch            | speelhelft (helft where short)           | 2, 4             |
+| baseline                     | basislijn                                | 1, 2, 3, 4       |
+| base kubb                    | basiskubb                                | 1, 3             |
+| field kubb                   | veldkubb                                 | 1, 3, 4          |
+| penalty (punishment) kubb    | strafkubb                                | 3                |
+| throw kubbs in, inkast       | terugwerpen                              | 3, 1 (uitwerpen) |
+| raise a kubb                 | rechtzetten                              | 2, 3             |
+| knock down, topple           | omgooien                                 | 2, 3             |
+| throw (verb, noun)           | gooien, worp                             | 2, 3             |
+| advantage line               | voorste werplijn                         | 4, ours          |
+| throw to go, throw for first | openingsworp                             | 3                |
+| helicopter                   | helikopterworp                           | 2                |
+| a turn, counted or yours     | beurt                                    | 1, 2, 3          |
+| match, game                  | partij; spel for the thing you play      | ours             |
+| inning, half (Baseball)      | inning, halve inning                     | ours             |
+| strike, run (Baseball)       | slag, punt                               | ours             |
+| scene                        | decor                                    | ours             |
+| seat                         | plaats                                   | ours             |
+| house pitch                  | veld van het huis                        | ours             |
+| chip                         | chip, chips                              | ours             |
+| power (Power Kubb)           | kracht                                   | ours             |
+| bot                          | bot, bots                                | ours             |
+
+- The World Championship sheet says hoekstok for the stake. The Belgian federation's hoekpaaltje cannot be mistaken for a baton.
+- The federation calls the throw to go the toss. Openingsworp says what it is.
+- Players write werplijn for the line a team may throw from. Voorste says that it has moved forward.
+
+Dutch sources, read 2026-12-23:
+
+1. World Championship rules, Dutch: https://kubbvm.com/rules/dutch.pdf
+2. Kubb Federatie (Belgium), match rules: http://kubboys.weebly.com/uploads/4/5/5/3/45530657/spelregels_kubb.pdf
+3. kubb.nl, the World Championship rules explained: https://kubb.nl/pages/kubb-wk-spelregels
+4. Adashoeve rule sheet: https://www.adashoeve.nl/images/activiteiten/kubb/Spelregels_kubb.pdf
