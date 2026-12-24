@@ -148,12 +148,7 @@ test("a locked mode is shown, says what opens it, and starts nothing", async () 
     assert.equal(byTest(shell.el, id), null, id);
   assert.ok(tabIds(shell).includes("pitches"));
   assert.ok(!tabIds(shell).includes("games"));
-  const play = byTest(card, "mode-locked-play");
-  assert.equal(play.getAttribute("aria-disabled"), "true");
-  assert.equal(play.getAttribute("aria-describedby"), "mode-locked-line");
-  click(play);
-  await drawn();
-  assert.equal(byTest(card, "locked-said").textContent, LINE);
+  assert.equal(card.all("button").length, 0);
 
   // and it opens where it stands
   shell.set({ modes: [KUBB_MODE, A], mode: "one" });
