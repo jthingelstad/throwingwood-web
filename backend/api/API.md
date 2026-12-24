@@ -1285,8 +1285,9 @@ A network is the device's IPv4 address's /24 or IPv6 address's /64, kept only as
 The device's address is CloudFront's `CloudFront-Viewer-Address` when the origin request
 policy passes it, else the last `X-Forwarded-For` entry that is not CloudFront's own (the
 entries before it are the viewer's to write and are not believed): `viewerIp` in
-`handler.mjs`. With five wrong codes a login and five logins an address an hour, a code
-is guessed at most 25 times an hour in a million.
+`handler.mjs`. A code's try is counted before the code is looked at, so codes sent
+together share the five. With five tries a login and five logins an address an hour, a
+code is guessed at most 25 times an hour in a million.
 
 ### The keys
 
