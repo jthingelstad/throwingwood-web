@@ -34,7 +34,10 @@ single part runs every file: see "CI" below.
   shards of one file at a time: two files side by side on a runner's four cores missed
   their waits) runs in `.github/workflows/browser.yml` nightly and on every push to main, apart
   from the deploy; a failure opens or comments on the issue "Browser suite failing on
-  main", closed by the next passing run. A browser part fails when Chromium is missing or
+  main", closed by the next passing run. While the next release has a branch
+  (`integration/4`), main's nightly starts the suite there too, reported under that
+  branch's name; by hand: `gh workflow run browser.yml --ref integration/4`, about ten
+  minutes. A browser part fails when Chromium is missing or
   a file it ran skipped for want of it. A file failing for a reason outside the change
   at hand goes in `QUARANTINE` there with a dated reason, never deleted. A pull request changing only Markdown no
   test reads (`tools/docs-only.mjs`, `READ_BY_TESTS`) runs `static` alone. Budget: 5
