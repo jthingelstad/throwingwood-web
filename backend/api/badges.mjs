@@ -40,6 +40,7 @@
 // is never sent here (the clients never record one); a match on an engine before 2.1 has
 // no badges and is skipped.
 
+import { errorLine } from "../log.mjs";
 import { gate, openGate, closed } from "./social-writes.mjs";
 import { groups } from "./row-groups.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -827,10 +828,22 @@ export function createBadges({
   }
 
   // A match sent again is not played again: "kept" when this account has it, "played" when
-  // another has been paid for it, else null.
+  // another has been paid for it, else null. One that has passed its check has the
+  // account counted again, so a count that failed when it was kept is made good.
   async function known(acct, g) {
-    if (await store.get(`acct#${acct}`, deviceKey(await deviceId(acct, g))))
+    const row = await store.get(
+      `acct#${acct}`,
+      deviceKey(await deviceId(acct, g)),
+    );
+    if (row) {
+      if (row.unchecked !== true)
+        try {
+          await recount([acct]);
+        } catch (error) {
+          log(errorLine("badges recount", error));
+        }
       return "kept";
+    }
     const mark = paidMark(gameId(g));
     return (await store.get(mark.pk, mark.sk)) ? "played" : null;
   }
@@ -872,11 +885,7 @@ export function createBadges({
   // Every try of a match's check ended in the engine's own error: a match that cannot be
   // played again earns nothing. One that has passed a check keeps what it has.
   async function deviceUnread(acct, g) {
-    const sk = deviceKey(await deviceId(acct, g));
-    const row = await store.get(`acct#${acct}`, sk);
-    if (row?.unchecked !== true) return { reversed: false, amount: 0 };
-    const { reversed, amount } = await takeBack(acct, sk);
-    return { reversed, amount };
+    return takeBack(acct, deviceKey(await deviceId(acct, g)));
   }
 
   // Kept once for one account: the row and the mark that the game has been paid for are

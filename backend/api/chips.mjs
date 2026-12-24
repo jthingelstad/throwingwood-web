@@ -320,18 +320,24 @@ export function createChips({
   // row deleted (only the version read), its ledger row deleted, its pay taken off the
   // balance (which may go below none: chips spent from a refused match are owed), the
   // day's count given back while that day runs, and the run of wins ended. `extra(row)`:
-  // more ops in the same write (badges.mjs: the season's counts taken back).
+  // more ops in the same write (badges.mjs: the season's counts taken back). Only a match
+  // still unchecked, in the write itself: one that passes a check meanwhile keeps its pay.
   async function reverse(id, sk, extra = () => []) {
     for (let attempt = 0; attempt < 6; attempt++) {
       if (await closed(store, id)) return { reversed: false, amount: 0 };
       const row = await store.get(pk(id), sk);
-      if (!row) return { reversed: false, amount: 0 };
+      if (row?.unchecked !== true) return { reversed: false, amount: 0 };
       const paid =
         Number.isSafeInteger(row.paid) && row.paid > 0 ? row.paid : 0;
       // the account's generation moves, as a keep moves it (a recount meanwhile reads again)
       const ops = [
         { ...openGate(id), add: { generation: 1 } },
-        { pk: pk(id), sk, remove: true, equals: { at: row.at } },
+        {
+          pk: pk(id),
+          sk,
+          remove: true,
+          equals: { at: row.at, unchecked: true },
+        },
         ...extra(row),
       ];
       if (paid) {
