@@ -57,6 +57,15 @@ export const LIMITS = Object.freeze({
   // a function without them caps nothing, as before.
   gamesPerDay: null,
   gameBytesPerDay: null,
+  // the parts of the day's games and bytes one account, one network's guests, one
+  // network and all guests together may use (API.md "Shares of the day's games"), so the
+  // day stays open to everyone else
+  gameShares: Object.freeze({
+    account: 1 / 8,
+    guestNetwork: 1 / 4,
+    network: 1 / 2,
+    guests: 1 / 2,
+  }),
   reportsPerDay: null,
   reportBytesPerDay: null,
   // The pitch server's pushes a UTC day, every pitch together, and their bytes as

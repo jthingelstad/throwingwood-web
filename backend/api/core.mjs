@@ -106,7 +106,13 @@ import {
   shareProblem,
   startsMode,
 } from "./checks.mjs";
-import { accountRoute, createAccounts, isBetaBuild } from "./accounts.mjs";
+import {
+  accountRoute,
+  createAccounts,
+  hash,
+  isBetaBuild,
+  wideNetworkOf,
+} from "./accounts.mjs";
 import { createWatch, variantAsked, variantShown } from "./social.mjs";
 import { CheckUnavailable, createBadges } from "./badges.mjs";
 import {
@@ -372,6 +378,53 @@ export function createApi({
     return json(200, { ok: true });
   }
 
+  // One more game of `bytes` today, within the shares of the day one account, one network
+  // and all guests may use (API.md "Shares of the day's games"), then within the day's
+  // caps. The narrowest first, so a game over its own share uses up nobody else's. A
+  // network is kept only as a hash. A share that cannot be counted lets the game in.
+  async function gameWithinDay(req, acct, bytes, t) {
+    const day = new Date(t).toISOString().slice(0, 10);
+    const net = wideNetworkOf(req.ip);
+    const network = net ? hash("net", net) : null;
+    const {
+      account,
+      guestNetwork,
+      network: all,
+      guests,
+    } = limits.gameShares ?? {};
+    const part = (cap, f) => (cap == null ? null : Math.ceil(cap * (f ?? 1)));
+    for (const [who, f] of [
+      ...(acct
+        ? [[`acct#${hash("acct", acct)}`, account]]
+        : network
+          ? [[`guest#${network}`, guestNetwork]]
+          : []),
+      ...(network ? [[`net#${network}`, all]] : []),
+      ...(acct ? [] : [["guests", guests]]),
+    ]) {
+      const cap = part(limits.gamesPerDay, f);
+      const bytesCap = part(limits.gameBytesPerDay, f);
+      if (f == null || (cap == null && bytesCap == null)) continue;
+      let counted = true;
+      try {
+        counted = await store.countGameShare(
+          day,
+          who,
+          { cap, bytesCap, bytes },
+          expiry(limits.countTtl),
+        );
+      } catch (error) {
+        failed("game share count", error);
+      }
+      if (!counted)
+        throw new ApiError(
+          "too-many",
+          "Enough of these have come in today. Try again tomorrow.",
+        );
+    }
+    await withinDay("game", bytes, t);
+  }
+
   async function game(req, msg) {
     const g = checkGame(msg, req.body.length, limits);
     if (startsMode(g.start)) return modeGame(req, msg, g);
@@ -385,7 +438,15 @@ export function createApi({
       throw new ApiError("unavailable", "Matches are not kept here.");
     const t = now();
     const text = asciiJson(g);
-    await withinDay("game", text.length, t);
+    // whose share of the day it is: a session that cannot be read counts as a guest's
+    let sender = owner;
+    if (!transfer)
+      try {
+        sender = (await account?.sessionAccount(req)) ?? null;
+      } catch (error) {
+        failed("game session", error);
+      }
+    await gameWithinDay(req, sender, text.length, t);
     let record = null;
     try {
       record = await recordGame({ t, game: text });
@@ -406,7 +467,7 @@ export function createApi({
     let played = false;
     if (badger && account) {
       try {
-        const acct = owner ?? (await account.sessionAccount(req));
+        const acct = sender ?? (await account.sessionAccount(req));
         if (acct) {
           // a match from a TestFlight build earns the beta bonus (API.md "Chips")
           const beta = isBetaBuild(req);
@@ -519,7 +580,7 @@ export function createApi({
     let { id, row } = await modeGames.homeOf(acct, from, gameIds(g));
     if (!row) {
       const text = asciiJson(g);
-      await withinDay("game", text.length, t);
+      await gameWithinDay(req, acct, text.length, t);
       let record;
       try {
         record = await recordGame({ t, game: text });
