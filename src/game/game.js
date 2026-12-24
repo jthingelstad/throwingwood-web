@@ -679,6 +679,8 @@ export class Game {
 
   setSeat(seat) {
     this.seat = seat;
+    // put away (putAway): the next state is entered with it
+    if (this.phase === "idle" && !this.need) return;
     if (this.mode === "match") this.engine.setControl(this.seat);
     this.enter(this.engine.view());
   }
@@ -706,6 +708,13 @@ export class Game {
     this.sideKey = null; // the engine taken is told the side view afresh
     this.applyWide();
     this.applySideView();
+  }
+
+  // Nothing to play and no turn, until the next state is entered: the last picture stands.
+  putAway() {
+    this.releaseAll();
+    this.phase = "idle";
+    this.need = null;
   }
 
   // ---------- the view from one side (engine 1.4 setView) ----------

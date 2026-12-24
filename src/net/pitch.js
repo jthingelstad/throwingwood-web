@@ -2265,9 +2265,13 @@ export class Pitch {
     this.refused = permission.ok ? null : permission;
     this.matchMm = this.refused ? undefined : mm;
     this.enteredHost = this.room.host; // checkRefusedHost: a host that changes after
+    const before = this.game.engine;
     this.game.useEngine(
       this.refused ? this.newestEngine : (reg?.loaded(mm) ?? this.newestEngine),
     );
+    // Another engine has nothing to draw or aim until this match is made on it, which
+    // waits for the pitch's log (rebuildMatch): what was up behind is put away.
+    if (this.game.engine !== before) this.game.putAway();
     this.control = this.controlHere();
     this.game.seat = this.seatFor(this.control);
     this.game.localSide = this.sideHere();
@@ -2279,16 +2283,15 @@ export class Pitch {
     // a match on an engine this page does not carry (docs/ENGINES.md) is
     // watched at most: its snapshot is drawn when this engine can read it, and the card
     // says why it is not played; one it cannot read is not drawn at all
-    if (!carried) {
+    // (one it carries whose file did not come is the same: another engine never plays it)
+    if (!carried || failed) {
       try {
         this.game.adopt(m.snap); // the strict door: a refusal is not drawn either
       } catch (err) {
         this.refused = { ...this.refused, unreadable: true };
         // Practice behind the lobby has its own always-local turn. Put it
         // away until the next lobby or a match this client can load.
-        this.game.releaseAll();
-        this.game.phase = "idle";
-        this.game.need = null;
+        this.game.putAway();
         this.note("adopt-refused", mm, String(err?.message || err));
       }
       this.note("start", m.n, m.seq);
