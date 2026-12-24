@@ -32,6 +32,7 @@
   --wood-dark: #c79a58;
   --grass: #4f9a3b;
   --baton: #fbf6ea;
+  --card: #fff; /* a card on the paper: dark in a dark scene (palette.js) */
   --marigold: #f2b705;
   --muted: #5b4a2c;
   --line: 3px;

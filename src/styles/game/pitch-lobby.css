@@ -150,10 +150,11 @@
 }
 .lb-us .lb-side-head {
   background: var(--marigold);
+  color: #16130f;
 }
 .lb-them .lb-side-head {
   background: #8e44ad;
-  color: var(--paper);
+  color: #fff;
 }
 .lb-seats {
   display: grid;
@@ -174,14 +175,14 @@
   padding: 8px 6px;
   border: var(--line) solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
 .lb-seat-open {
   border-style: dashed;
-  background: rgba(255, 255, 255, 0.55);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
 }
 .lb-seat.away {
   opacity: 0.55;
@@ -194,7 +195,7 @@
   height: 44px;
   border: var(--line) solid var(--ink);
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   font-family: var(--display);
   font-weight: 900;
   font-size: 30px;
@@ -239,9 +240,11 @@
 }
 .lb-seat-throw[data-throw="easy"] {
   background: #dff3d6;
+  color: #16130f;
 }
 .lb-seat-throw[data-throw="hard"] {
   background: #f8d9d2;
+  color: #16130f;
 }
 .lb-face {
   display: inline-flex;
@@ -387,7 +390,7 @@
   min-height: 48px;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
@@ -405,7 +408,7 @@
   padding: 6px 14px;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   text-align: left;

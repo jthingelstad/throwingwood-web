@@ -437,6 +437,7 @@
   border: 1px solid var(--ink);
   border-radius: 3px;
   background: #fff6e0;
+  color: #16130f;
   font: 800 9px/1.2 var(--sans, Inter, sans-serif);
   letter-spacing: 0.04em;
   text-overflow: ellipsis;
@@ -499,7 +500,7 @@
   border: 2px solid var(--ink);
   border-radius: 50%;
   overflow: hidden;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: 800 12px var(--sans, Inter, sans-serif);
   cursor: pointer;
