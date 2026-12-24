@@ -2270,6 +2270,12 @@ function onPin(cx, c, who, msg) {
 // `why: "kicked"`) and closed 4001 as every client already handles, and refused
 // whenever that member id joins again, for the pitch's life. A member is its key's
 // holder, so the refusal is of that identity.
+// Whether `id` is a player of the match on the pitch.
+const inMatch = (st, id) =>
+  st.match.seats
+    ? Object.values(st.match.seats).some((ids) => ids.includes(id))
+    : Boolean(matchPlayers(st)?.has(id));
+
 function onKick(cx, who, msg) {
   const { st } = cx;
   // Nobody is taken off a house pitch (Jamie, 2026-12-08): its members are strangers,
@@ -2300,6 +2306,12 @@ function onKick(cx, who, msg) {
   const m = st.members.get(id);
   if (!m)
     throw new PitchError("bad-member", "That member is not on the pitch.");
+  // Taking a player of the running match off ends its count (section 5 "kick"): the sides
+  // are no longer the ones it started with. Kept with the match, and said in its `keep`.
+  if (running(st) && !st.match.removed && inMatch(st, id)) {
+    st.match.removed = true;
+    cx.dirty.match = true;
+  }
   dropMember(cx, id);
   st.thin.delete(id);
   if (!st.kicked.includes(id)) {
@@ -3908,6 +3920,8 @@ export function keptReplay(st, now) {
       ts: r.ts,
       ...(r.by === undefined ? {} : { by: r.by }),
     })),
+    // the host took one of its players off while it was played: it counts for nobody
+    ...(M.removed ? { removed: true } : {}),
     ...(M.accounts ? { accounts: M.accounts } : {}),
     // the emotes kept with it, beside the log and never in it (replayBytes measures the
     // replay alone): each { s, d, by, seat?, id, acct }; none, no field
@@ -4475,7 +4489,7 @@ function finish(cx) {
 //   doc      { v, by, sid, text }                    text: the document as JSON
 //   members  [{ id, joined, since, role, me, on, key }]   on: connected when written;
 //                                                key: the member's key
-//   match    { n, meta, h0, at, snap0, hosts, seats }   the current match's start
+//   match    { n, meta, h0, at, snap0, hosts, seats, removed? }   the current match's start
 //   head     { n, seq, h, snap, over }               where it stands
 //   act      { n, seq, id, m, a, h, s, ts, over, by?, c? }  one per committed action (a
 //                                                lane's: `lane` and `k`, and no `h`)
@@ -4532,6 +4546,7 @@ function matchRecord(m) {
     snap0: m.snap0 ?? null,
     hosts: m.hosts,
     ...(m.seats ? { seats: m.seats } : {}),
+    ...(m.removed ? { removed: true } : {}),
     ...(m.lanes ? { lanes: m.lanes } : {}),
     ...(m.accounts ? { accounts: m.accounts } : {}),
     ...(m.badge ? { badge: m.badge } : {}),
@@ -4617,6 +4632,7 @@ function readMatch(stored) {
     ids: new Map(acts.map((r, i) => [r.id, i])),
     snap0: match.snap0 ?? null,
     seats: isObject(match.seats) ? match.seats : null,
+    ...(match.removed === true ? { removed: true } : {}),
     ...(isObject(match.lanes)
       ? { lanes: match.lanes, k: laneCounts(match.lanes, acts) }
       : {}),

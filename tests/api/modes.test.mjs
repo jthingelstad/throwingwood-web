@@ -681,6 +681,31 @@ both(
 );
 
 both(
+  "a match the host took a player off during is nobody's win, and pays nothing",
+  async (s) => {
+    const { a, b, code, games, seats } = await two(s);
+    const { balance } = await chipsOf(s, a);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep({ removed: true });
+    assert.deepEqual(await s.verify(), ["removed"]);
+    for (const who of [a, b]) {
+      const [line] = await games(who);
+      assert.deepEqual(
+        [line.over, line.won, line.how, line.chips, line.checked],
+        [true, null, null, 0, false],
+      );
+    }
+    assert.equal((await chipsOf(s, a)).balance, balance);
+    // asked again (a push sent twice), the same
+    await s.again({ pitch: code, made: T0, n: 1 });
+    assert.equal((await games(a))[0].won, null);
+  },
+  checking,
+);
+
+both(
   "who resigned, who played both sides, and a race nobody won",
   async (s) => {
     const { a, b, code, games, seats } = await two(s);
