@@ -3,6 +3,7 @@
 // and the city search as fakes, so nothing here sends or calls out. Also the abuse
 // cases: limits, wrong codes, links used twice, typed cities, cookies from elsewhere, and
 // that no log line says who.
+import { WORDS } from "../../backend/api/words/index.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
@@ -746,6 +747,31 @@ for (const kind of ["memory", "dynamo"]) {
     );
     assert.ok(codeMail.html.includes(codeMail.text));
     assert.doesNotMatch(codeMail.text, /https?:/);
+  });
+
+  test(`${kind}: a recovery code is sent in every language the game offers`, async () => {
+    const subjects = new Set();
+    for (const language of Object.keys(WORDS)) {
+      const s = setup({ kind, identityFlags: { accountRecovery: true } });
+      const { res, cookie } = await s.signIn();
+      const { id: account } = res.json.account;
+      const set = await s.call("PUT", "/account/language", {
+        cookie,
+        body: { account, language },
+      });
+      assert.equal(set.status, 200, language);
+      const recovery = await s.call("POST", "/account/recovery/start", {
+        cookie,
+        body: { account, email: "safety@example.test" },
+      });
+      assert.equal(recovery.status, 202, language);
+      const mail = s.mails.at(-1);
+      assert.match(mail.text, /\b\d{6}\b/, language);
+      assert.match(mail.subject, /Throwing Wood/, language);
+      subjects.add(mail.subject);
+    }
+    // each in its own words: a language missing here would fall back to English
+    assert.equal(subjects.size, Object.keys(WORDS).length);
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {
