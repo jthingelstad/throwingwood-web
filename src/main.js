@@ -1075,16 +1075,25 @@ async function bootHome() {
     const whose = account?.id ?? null;
     if (!access.returning() && whose && apiUrl() && checkingHistory !== whose) {
       checkingHistory = whose;
-      accountApi({ base: apiUrl() })
-        .games()
-        .then(({ games }) => {
-          if (account?.id !== whose || !games?.length) return;
-          prefs.set("playedMatch", true);
-          loadModes();
-        })
-        .catch(() => {
-          if (checkingHistory === whose) checkingHistory = null;
-        });
+      // Kubb's games and the modes', one under way too: a friend's link may have been
+      // this player's first game, and Home is the way back to it
+      const found = (games) => {
+        if (account?.id !== whose || !games?.length || access.returning())
+          return;
+        prefs.set("playedMatch", true);
+        loadModes();
+      };
+      const finding = findingApi({ base: apiUrl() });
+      Promise.all([
+        accountApi({ base: apiUrl() })
+          .games()
+          .then(({ games }) => found(games)),
+        ...(config.modeEngine?.modes ?? []).map((id) =>
+          finding.modeGames(id, { pages: 1 }).then(found),
+        ),
+      ]).catch(() => {
+        if (checkingHistory === whose) checkingHistory = null;
+      });
     }
     const active = access.returning() ? modesHere(account) : [];
     // A rollout can stop new games without stranding a game in progress.

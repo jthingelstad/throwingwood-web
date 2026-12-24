@@ -78,7 +78,7 @@ pitch server lets in who has a seat in its match. Setup and rematch check for a 
 Home alone holds the offer back from a brand-new player, who sees Kubb until they have
 finished a game (`access.returning()`): a throw made, a finished lesson or match, or a
 finished mode game counts, and so do games on the account of somebody signed in on a new
-device. A link or an invitation opens its mode for anybody.
+device, Kubb's or a mode's, one still under way too. A link or an invitation opens its mode for anybody.
 
 A guest plays any mode against the computer. A shared pitch, badges and chips need an
 account: the door of a shared pitch asks to sign in. "Play something else" is for a

@@ -25,9 +25,9 @@ after(async () => {
   if (local) await local.close();
 });
 
-async function player(name, card) {
+async function player(name, card, { fresh = false } = {}) {
   const ctx = await site.browser.newContext(VIEWPORTS.portrait);
-  await played(ctx);
+  if (!fresh) await played(ctx);
   const page = await ctx.newPage();
   page.errors = [];
   page.on("pageerror", (e) => page.errors.push(e.message));
@@ -113,3 +113,31 @@ browserTest("a link that lost its mode still opens the game", async () => {
     await guest.context().close();
   }
 });
+
+browserTest(
+  "a new player finds the running game a friend's link began, from Home",
+  async () => {
+    const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+    const host = await player("Hazelrun", true);
+    const guest = await player("Larchrun", true, { fresh: true });
+    try {
+      await host.goto(
+        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
+      );
+      await joined(host);
+      const code = await host.evaluate(() => window.__kubb.pitch.code);
+      await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
+      await joined(guest);
+      await guest.waitForFunction(
+        () => window.__kubb.pitch.state().mode === "match",
+        null,
+        { timeout: 20000 },
+      );
+      await guest.goto(`${site.base}/play/?social=accounts`);
+      await guest.waitForSelector("[data-test=modes]", { timeout: 15000 });
+    } finally {
+      await host.context().close();
+      await guest.context().close();
+    }
+  },
+);
