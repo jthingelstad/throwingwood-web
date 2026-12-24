@@ -1,9 +1,8 @@
 // A shared match checked move by move, in real browsers on the local pitch server
 // (engine 1.5.0; docs/MULTIPLAYER.md "Checked move by move"). Each refusal as the player
-// sees it: a throw for the other side, a resignation for the other team and a throw the
-// dial cannot make are refused by the browser that receives them, which stays on the
-// last good state and shows the one out-of-step card; an action from a member who does
-// not play the match is refused by the pitch and nobody is troubled; a forged head
+// sees it: a throw for the other side and a throw the dial cannot make are refused by the browser that receives them, which stays on the
+// last good state and shows the one out-of-step card; a resignation for the other team, and
+// an action from a member who does not play the match, are refused by the pitch and nobody is troubled; a forged head
 // snapshot is rebuilt from the log, not adopted; the host takes a player off from the
 // lobby and from the card.
 // Skipped with a notice when Playwright's Chromium is not installed.
@@ -253,21 +252,25 @@ browserTest(
 );
 
 browserTest(
-  "a resignation for the other team: refused, out of step, the match not over",
+  "a resignation for the other team: the pitch refuses it, nobody is out of step",
   async () => {
     const { host, guest } = await started();
     try {
       await sendRaw(guest, { type: "resign", side: "A" });
-      const s = await outOfStep(host);
-      assert.equal(s.outOfStep.refused, "sender");
-      assert.match(s.outOfStep.why, /resignation/);
+      await waitFor(guest, () =>
+        window.__kubb.pitch.log.some((e) => e[1] === "refused"),
+      );
+      const refusal = await guest.evaluate(() =>
+        window.__kubb.pitch.log.find((e) => e[1] === "refused"),
+      );
+      assert.equal(refusal[3], "sender", "the pitch's own refusal");
+      const [h, g] = await inStep([host, guest]);
+      assert.equal(h.outOfStep, null);
+      assert.equal(g.outOfStep, null);
       assert.notEqual(
         await host.evaluate(() => window.__kubb.game.engine.need().kind),
         "over",
       );
-      // a player's card says what a player can do
-      const text = await host.textContent("[data-test=out-of-step]");
-      assert.ok(text.includes(OUT_OF_STEP_WORDS.host), "the host's words");
       assert.deepEqual(host.errors, []);
     } finally {
       await close(host, guest);

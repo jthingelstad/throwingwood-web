@@ -491,6 +491,8 @@ export function keptReplay(body, limits = LIMITS) {
     a: e.a,
     h: e.h ?? null,
     ts: e.ts ?? null,
+    // who sent it (pitch server 65), for the check of the match
+    ...(Number.isSafeInteger(e.by) ? { by: e.by } : {}),
   }));
   const last = log.length ? log[log.length - 1].h : body.h0;
   const replay = {
