@@ -17,7 +17,7 @@
     "date": "2026-12-24",
     "throws": "same",
     "notes": [
-      "In Kubb 99, kubbs still waiting for a player when the time runs out now count against them, so nobody wins by not throwing."
+      "In Kubb 99, kubbs still waiting for a player when the time runs out now count against them, so letting the clock run out without throwing no longer wins."
     ]
   },
   {
