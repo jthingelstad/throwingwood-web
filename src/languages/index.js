@@ -63,6 +63,7 @@ export const table = {
   },
   es: {
     name: "Español",
+    apple: "es_ES",
     ordinal: (n, context) =>
       context === "badge"
         ? String(n)

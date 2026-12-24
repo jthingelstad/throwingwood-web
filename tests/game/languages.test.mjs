@@ -73,6 +73,15 @@ test("no line in any language has the font's crossed box for a times sign", () =
     );
 });
 
+test("Apple's sign-in button has a locale in every language but English", () => {
+  for (const code of LANGUAGES.filter((c) => c !== "en"))
+    assert.match(
+      table[code].apple ?? "",
+      new RegExp(`^${code}_[A-Z]{2}$`),
+      code,
+    );
+});
+
 test("the check finds what is missing, wrong or left over", () => {
   const lines = {
     phrases: { "Hello {0}": "Hello {0}", " and ": " and " },
