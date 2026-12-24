@@ -30,6 +30,7 @@ match the frame is the throwing side's (the defending side's for raising and pun
 | `vendor/engines/<mm>/`     | Each older minor the site still carries, laid out the same, pinned under `older` in `vendor/engine.json` (`docs/ENGINES.md`).                 |
 | `tools/vendor.mjs`         | `vendor:sync` reads a tag from the engine checkout's git objects; `vendor:check` holds every file and the bundle to the manifest.             |
 | `tools/lua-bundle.mjs`     | Writes `build/lua-sources-<mm>.json` per carried engine: `{ "core/world": "<source>", ... }`, keys sorted: the engine's own bundle.           |
+| `tools/lua-slim.mjs`       | What a page downloads of a bundle: the same Lua without comments and indentation, each line on its own number, compiling to the same bytes.   |
 | `src/engine/index.js`      | `Engine`: wasmoon, the `import` shim, typed wrappers over `kubbCall`. Browser and Node; no DOM.                                               |
 | `src/engine/registry.js`   | The carried engines by major.minor: `loadEngine(mm)` makes each once, from the config's `engines` map.                                        |
 | `tests/engine/`            | The bundle is the engine's, the start-up calls, the kept fixtures and the engine's golden corpus hash for hash (when due or asked).           |
@@ -383,7 +384,7 @@ node --test tests/engine/
 
 The session's own tests (aim, dial, matches, raising, snapshot and restore, the
 multiplayer proof) and its golden corpus live in kubb-engine. Here `tests/engine` checks
-that the shipped bundle is the engine's byte for byte, that `Engine.create` makes the
+that the vendored bundle is the engine's byte for byte (a page's copy is slimmed, and compiles the same), that `Engine.create` makes the
 start-up calls, that the engine's golden corpus (`vendor/engine/golden`) comes out hash
 for hash under this repository's wasmoon (pinned at exactly 1.16.0), and that the kept
 replay fixture still plays to its hashes.
