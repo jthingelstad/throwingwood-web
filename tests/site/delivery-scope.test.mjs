@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scope, plan } from "../../tools/delivery-scope.mjs";
-import { testShard } from "../../tools/test-shard.mjs";
+import { slowFirst, testShard } from "../../tools/test-shard.mjs";
 import {
   codeOnly,
   keepBindings,
@@ -75,6 +75,12 @@ test("shards cover new and timed files once regardless of input order", () => {
     shards.every((s) => s.filter((f) => f.startsWith("tests/")).length <= 1),
   );
   assert.throws(() => testShard(files, "5/4"));
+  // the slow ones play first, and every file still plays
+  const [slow, rest] = slowFirst(files);
+  assert.ok(slow.includes("tests/reel/verify.test.mjs"));
+  assert.ok(rest.includes("unknown"));
+  assert.deepEqual([...slow, ...rest].sort(), [...files].sort());
+  assert.deepEqual(slowFirst(["unknown"]), [["unknown"]]);
 });
 test("both endpoints must converge and a failed installer is never green", async () => {
   for (const mode of ["good", "partial", "failed", "stale-commit"]) {

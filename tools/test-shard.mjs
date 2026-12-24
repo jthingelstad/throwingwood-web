@@ -3,7 +3,8 @@
 // near a whole shard's time is split, since no dealing can shorten it.
 // Weights only influence placement. Discover the actual files on every run.
 const seconds = {
-  "tests/reel/check.test.mjs": 123,
+  "tests/reel/check.test.mjs": 80,
+  "tests/reel/check-names.test.mjs": 55,
   "tests/reel/sections.test.mjs": 123,
   "tests/reel/verify.test.mjs": 114,
   "tests/reel/mode-verify-race.test.mjs": 99,
@@ -91,6 +92,15 @@ const seconds = {
 };
 // A browser file not named above: its build and page and a few tests.
 export const BROWSER_DEFAULT = 12;
+
+// The slow files first, then the rest: node --test plays its files by name whatever order
+// it is given, so a slow one late in the alphabet would run on alone at the end.
+export const slowFirst = (files) => {
+  const slow = (f) => (seconds[f.replaceAll("\\", "/")] ?? 0) >= 20;
+  return [files.filter(slow), files.filter((f) => !slow(f))].filter(
+    (some) => some.length,
+  );
+};
 
 export function testShard(files, spec, fallback = 1, times = seconds) {
   const [index, count] = spec.split("/").map(Number);
