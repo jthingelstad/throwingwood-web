@@ -232,11 +232,21 @@ test("PLAY: hello, the Backyard to play or change, today's chips, three more way
   };
   const el = draw(PlayScreen, {
     who: IN,
+    returning: true,
     today: { paid: 3, of: 5 },
     solo: { line: "Park · you vs Club Bot", level: "club" },
     pitchHref,
   });
   assert.equal(byTest(el, "look-hello").textContent, "Back for more, Ole?");
+  // an account made just now has nothing to be back for
+  for (const wide of [false, true])
+    assert.equal(
+      byTest(
+        draw(PlayScreen, { who: IN, wide, pitchHref: String }),
+        "look-hello",
+      ).textContent,
+      "Hej! Want a game?",
+    );
   assert.equal(
     byTest(el, "look-backyard-line").textContent,
     "Park · you vs Club Bot",

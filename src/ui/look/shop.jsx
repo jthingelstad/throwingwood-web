@@ -20,6 +20,7 @@
 import { phrase } from "../../game/translate.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { chipIcon } from "../chip-art.js";
+import { ACTIVE_TEXT } from "../active-words.js";
 import { EMOTES_TEXT, listShell, priceOf } from "../emotes.js";
 import { BigButton, Card, RoundButton } from "./parts.jsx";
 
@@ -195,6 +196,8 @@ export function EmoteCard({
   const [again, setAgain] = useState(0);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
+  // another device is in use: USE HERE under the line
+  const [elsewhere, setElsewhere] = useState(false);
   const [got, setGot] = useState(false);
   const live = useRef(true);
   const timer = useRef(null);
@@ -216,6 +219,7 @@ export function EmoteCard({
     const r = await model.buy(e);
     if (!live.current) return;
     setBusy(false);
+    setElsewhere(r.elsewhere === true && !!model.takeOver);
     if (!r.ok) return setSaid(r.said);
     if (r.bought === false) return onClose?.();
     setGot(true);
@@ -223,6 +227,15 @@ export function EmoteCard({
       timer.current = setTimeout(() => {
         if (live.current) onBought(e.id);
       }, BOUGHT_MS);
+  }
+  async function takeOver() {
+    if (busy) return;
+    setBusy(true);
+    const words = await model.takeOver();
+    if (!live.current) return;
+    setBusy(false);
+    setSaid(words);
+    setElsewhere(!!words);
   }
   return (
     <Card label={phrase(e.name)} onClose={onClose} test="emote-buy">
@@ -272,6 +285,18 @@ export function EmoteCard({
       <p class="lk-said" role="status" data-test="emote-buy-said">
         {said}
       </p>
+      {elsewhere ? (
+        <div class="lk-shop-elsewhere">
+          <BigButton
+            kind="plain"
+            onClick={takeOver}
+            disabled={busy}
+            test="emote-buy-here"
+          >
+            {ACTIVE_TEXT.useHere}
+          </BigButton>
+        </div>
+      ) : null}
     </Card>
   );
 }

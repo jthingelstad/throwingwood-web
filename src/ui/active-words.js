@@ -12,6 +12,7 @@ export const ACTIVE_TEXT = wordTable({
   home: "HOME",
   // the line when USE HERE could not be made to work
   failed: "That did not work. Try again in a moment.",
-  // the Shop's line for a purchase refused while another device is in use
+  // the Shop's line for a purchase refused while another device is in use, USE HERE
+  // under it
   shop: "Playing on another device",
 });

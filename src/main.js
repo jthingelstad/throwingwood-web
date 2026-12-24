@@ -981,6 +981,7 @@ async function bootHome() {
         );
         locker = openLockerTab(host, {
           api: emotesApi({ base: apiUrl() }),
+          useHere: () => findingApi({ base: apiUrl() }).useHere(),
           shop,
           show: emote,
           sound: lockerSound(),
@@ -1138,6 +1139,8 @@ async function bootHome() {
         if (checkingHistory === whose) checkingHistory = null;
       });
     }
+    // (a game found on another device makes a returning player of one new to this one)
+    shell.set({ returning: access.returning() });
     const active = access.returning() ? modesHere(account) : [];
     // A rollout can stop new games without stranding a game in progress.
     // Its card only opens the saved game; it cannot create a new pitch.
@@ -1215,6 +1218,7 @@ async function bootHome() {
   const showWho = () =>
     shell.set({
       who: who(),
+      returning: access.returning(),
       chips: chipsShown(earned, socialOn("chips"))
         ? (earned.balance ?? 0)
         : null,

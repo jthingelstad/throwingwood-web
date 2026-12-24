@@ -46,6 +46,7 @@ import { ART_LIST } from "../art.js";
 import { chipArt } from "../chip-art.js";
 
 export const PLAY_TEXT = wordTable({
+  // `name`: a signed-in player who has played before; none for anybody else
   hello: (name) =>
     name ? sentence`Back for more, ${name}?` : phrase("Hej! Want a game?"),
   backyard: "Backyard",
@@ -227,6 +228,7 @@ function Tile({ id, href, query, pitchHref, test }) {
 
 export function PlayScreen({
   who,
+  returning = false,
   today = null,
   modesToday = null,
   solo = null,
@@ -243,7 +245,7 @@ export function PlayScreen({
   onHow,
 }) {
   const now = mode ? modes.find((m) => m.id === mode) : null;
-  const name = who?.state === "in" ? who.name : null;
+  const name = returning && who?.state === "in" ? who.name : null;
   const hello = now?.home?.hello ?? PLAY_TEXT.hello(name);
   return (
     <section class="lk-play" data-test="look-play" aria-label={PLAY_TEXT.play}>
@@ -423,6 +425,7 @@ export function mountShell(
   const state = {
     tab: asked === "pitches" ? "pitches" : "play",
     who: { state: "unknown" },
+    returning: false,
     chips: null,
     today: null,
     modesToday: null,
@@ -497,6 +500,7 @@ export function mountShell(
     render(
       <PlayScreen
         who={state.who}
+        returning={state.returning}
         today={state.today}
         modesToday={state.modesToday}
         solo={state.solo}

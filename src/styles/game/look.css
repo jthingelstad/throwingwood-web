@@ -583,6 +583,9 @@ dialog.opening {
   gap: 2px;
   min-width: 0;
 }
+.lk-gift-row .lk-gift-plus-sm {
+  font-size: 18px;
+}
 .lk-gift-row-note {
   display: -webkit-box;
   overflow: hidden;
@@ -2082,6 +2085,9 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 }
 /* a purchase (web 3.1.25): the chips fly up off the price, the emote pops, Yours!
    pops in its place, and the way back to the Locker bumps when the emote lands there */
+.lk-shop-elsewhere {
+  display: flex;
+}
 .lk-shop-paid {
   position: relative;
   display: inline-flex;
