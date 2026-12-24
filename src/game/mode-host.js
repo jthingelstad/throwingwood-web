@@ -344,7 +344,7 @@ export class ModeHost {
   // computers play on in), at Home only: a shared pitch's match is everybody's to the end.
   doneEarly(view) {
     if (!view || !this.mod.doneEarly) return false;
-    if (this.game.raceSince?.() != null) return false;
+    if (this.game.raceSince) return false;
     return !!this.mod.doneEarly(view);
   }
 

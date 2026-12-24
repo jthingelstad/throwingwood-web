@@ -2481,8 +2481,7 @@ export class Game {
   // same order, so the match comes out the same. A shared pitch's race keeps its clock
   // (false).
   raceRush() {
-    if (this.raceSince?.() != null || !this.racing || this.raceGo == null)
-      return false;
+    if (this.raceSince || !this.racing || this.raceGo == null) return false;
     if (this.racePausedAt != null) this.raceResume();
     this.raceRushing = true;
     return true;
@@ -2509,11 +2508,11 @@ export class Game {
 
   // The race's clock stops, the computer waits, a throw in the air hangs there (tick) and a
   // swing under way is let go, its baton still in hand. Its times are only this device's own
-  // (a shared pitch's clock is the server's, and it never pauses). Whether it is stopped.
+  // (a shared pitch's clock is the server's, and it never pauses, not even before the
+  // server has answered its start: `raceSince` is there and says null). Whether it is stopped.
   raceStop() {
     if (this.racePausedAt != null) return true;
-    const since = this.raceSince?.();
-    if (!this.racing || this.raceGo == null || since != null) return false;
+    if (!this.racing || this.raceGo == null || this.raceSince) return false;
     if (this.need?.kind === "over") return false;
     // the person done, the computers running out the rest: nothing to hold for
     if (this.raceRushing) return false;
