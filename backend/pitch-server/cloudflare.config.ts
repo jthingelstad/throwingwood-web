@@ -52,7 +52,7 @@ const WORKERS = {
   pitch: { name: "pitch", owner: false },
 } as const;
 // Bump with each deploy; both Workers carry the same code and the same number.
-const VERSION = "62";
+const VERSION = "65";
 // The commit being published, answered in /health's X-Pitch-Commit header:
 // tools/publish-pitch.mjs sets PITCH_COMMIT (its clean, current main), and a deploy
 // without it says "unknown".

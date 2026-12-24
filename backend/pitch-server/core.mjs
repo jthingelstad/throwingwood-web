@@ -1,4 +1,5 @@
 import { matchView, relayAct } from "./match-view.mjs";
+import { byOf, keepsSeats, laneIn, maySend, seatsOf } from "./senders.mjs";
 export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
 // PROTOCOL.md beside this file; the design is docs/PITCH-SERVER.md.
@@ -970,6 +971,7 @@ function matchPlayers(st) {
 }
 
 const running = (st) => Boolean(st.match && !st.match.over);
+const isMemberId = (id) => typeof id === "string" && MEMBER_ID.test(id);
 
 // ---------- a pitch that lasts (PROTOCOL.md section 4a) ----------
 
@@ -3026,6 +3028,13 @@ function onSet(cx, conn, c, who, msg) {
       "not-host",
       "Only the host changes the lobby while a match is played.",
     );
+  // Who plays a match is settled at its START. The host may drop the header (everyone back
+  // to the lobby), never change whom it names.
+  if (running(cx.st) && !keepsSeats(cx.st.match.seats, msg.doc, isMemberId))
+    throw new PitchError(
+      "playing",
+      "A match's players stay as they are while it is played.",
+    );
   // The game's options are the host's (Throwing Wood 3.0; the engine's GAME_OPTIONS and
   // the bot seats): anyone else's write that changes one is refused, as above. A write
   // on an older version is answered `no` first, so its client retries on the new one.
@@ -3172,6 +3181,8 @@ function onStart(cx, conn, who, msg) {
     ids: new Map(),
     snap0: msg.snap, // the first snapshot: the log's start (revision 2)
     hosts: [who.id], // every member who has been host during the match
+    // the seats as START named them (senders.mjs)
+    seats: seatsOf(st.doc.value?.match?.players, isMemberId),
     accounts: null,
     badge: null,
     emotes: [], // the emotes kept with it (PROTOCOL.md section 5 "emote")
@@ -3466,6 +3477,25 @@ function mayAct(st, who) {
   );
 }
 
+// Whether an action is its sender's to send by what it says of itself (senders.mjs).
+const sends = (st, who, a) =>
+  maySend({
+    seats: st.match.seats,
+    id: who.id,
+    hosts: st.match.hosts,
+    a,
+    snap: st.match.snap,
+    race: isRace(variantOf(st)),
+  });
+
+// Who sends this action, as the log keeps it (`by`; none when the match names no seats).
+function sentBy(cx, id) {
+  const { seats, hosts, acts, at } = cx.st.match;
+  const { members } = cx.st;
+  const by = byOf({ seats, id, hosts, members, acts, at, now: cx.now });
+  return by === undefined ? {} : { by };
+}
+
 function onAct(cx, conn, who, msg) {
   const { st, now } = cx;
   const L = st.opts.limits;
@@ -3508,7 +3538,7 @@ function onAct(cx, conn, who, msg) {
             // host when it was made (section 5b)
             (M.lanes && !M.hosts.includes(who.id)) ||
             // ending it for the other side, which has not thrown for a week (section 4e)
-            (claims && !claimed(st, who.id, msg, now))
+            (claims ? !claimed(st, who.id, msg, now) : !sends(st, who, msg.a))
           ? "sender"
           : msg.seq !== M.seq + 1
             ? "seq"
@@ -3536,16 +3566,18 @@ function onAct(cx, conn, who, msg) {
     );
 
   const t = stamp(cx);
+  // (a claim is that side's own resignation, for every client and the check of the game)
+  const from = claims ? M.badge.seatIds[M.turn.side][0] : who.id;
   const r = {
     id: msg.id,
     seq: msg.seq,
-    // (that side's own resignation, for every client and the check of the game)
-    m: claims ? M.badge.seatIds[M.turn.side][0] : who.id,
+    m: from,
     a: msg.a,
     h: msg.h,
     s: t.s,
     ts: t.ts,
     over: msg.over === true,
+    ...sentBy(cx, from),
   };
   if (msg.c) r.c = msg.c;
   M.ids.set(r.id, M.acts.length);
@@ -3614,7 +3646,8 @@ const laneOf = (r) => (r.lane === undefined ? {} : { lane: r.lane, k: r.k });
 
 // A lane's action (section 5b): stored where it arrives. Its lane is its member's alone,
 // a computer's the host's (the engine's own rule for a race), so nobody uses up the count
-// of a lane that is not theirs.
+// of a lane that is not theirs. What the action says inside is that lane's too: the close
+// is the whole race's, and goes by `seq`.
 function onLaneAct(cx, conn, who, msg) {
   const { st, now } = cx;
   const L = st.opts.limits;
@@ -3632,7 +3665,8 @@ function onLaneAct(cx, conn, who, msg) {
         ? "over"
         : !M.lanes
           ? "seq" // played by the ordinary rule: the page takes the pitch's state
-          : who.id !== (owner === null ? st.host : owner)
+          : who.id !== (owner === null ? st.host : owner) ||
+              laneIn(msg.a) !== lane
             ? "sender"
             : msg.k !== M.k[lane] + 1
               ? "lane"
@@ -3868,7 +3902,12 @@ export function keptReplay(st, now) {
     started: M.at,
     meta: M.meta,
     h0: M.h0,
-    log: M.acts.map((r) => ({ a: r.a, h: r.h, ts: r.ts })),
+    log: M.acts.map((r) => ({
+      a: r.a,
+      h: r.h,
+      ts: r.ts,
+      ...(r.by === undefined ? {} : { by: r.by }),
+    })),
     ...(M.accounts ? { accounts: M.accounts } : {}),
     // the emotes kept with it, beside the log and never in it (replayBytes measures the
     // replay alone): each { s, d, by, seat?, id, acct }; none, no field
@@ -3979,6 +4018,7 @@ export function replayBytes(keep) {
     a: e.a,
     h: e.h ?? null,
     ts: e.ts ?? null,
+    ...(e.by === undefined ? {} : { by: e.by }),
   }));
   const last = log.length ? log[log.length - 1].h : keep.h0;
   const text = JSON.stringify({
@@ -4435,9 +4475,9 @@ function finish(cx) {
 //   doc      { v, by, sid, text }                    text: the document as JSON
 //   members  [{ id, joined, since, role, me, on, key }]   on: connected when written;
 //                                                key: the member's key
-//   match    { n, meta, h0, at, snap0, hosts }       the current match's start
+//   match    { n, meta, h0, at, snap0, hosts, seats }   the current match's start
 //   head     { n, seq, h, snap, over }               where it stands
-//   act      { n, seq, id, m, a, h, s, ts, over, c? }  one per committed action (a
+//   act      { n, seq, id, m, a, h, s, ts, over, by?, c? }  one per committed action (a
 //                                                lane's: `lane` and `k`, and no `h`)
 //   outbox   { k, topic, body }                   one per push until `pushed` or `dropped`
 //                                                (unbox: [k]), or pushed out by outboxMax
@@ -4491,6 +4531,7 @@ function matchRecord(m) {
     at: m.at,
     snap0: m.snap0 ?? null,
     hosts: m.hosts,
+    ...(m.seats ? { seats: m.seats } : {}),
     ...(m.lanes ? { lanes: m.lanes } : {}),
     ...(m.accounts ? { accounts: m.accounts } : {}),
     ...(m.badge ? { badge: m.badge } : {}),
@@ -4575,6 +4616,7 @@ function readMatch(stored) {
     acts,
     ids: new Map(acts.map((r, i) => [r.id, i])),
     snap0: match.snap0 ?? null,
+    seats: isObject(match.seats) ? match.seats : null,
     ...(isObject(match.lanes)
       ? { lanes: match.lanes, k: laneCounts(match.lanes, acts) }
       : {}),
@@ -4745,6 +4787,13 @@ export function rebuildPitch({
     cx.resend.push(entry); // it may never have gone
   }
   st.match = readMatch(stored);
+  // a match started before the pitch kept its seats (server 62 and older): the header's,
+  // and for each side what START kept for the badges
+  if (st.match && !st.match.seats) {
+    const header = seatsOf(st.doc?.value?.match?.players, isMemberId);
+    const kept = st.match.badge?.seatIds;
+    if (header || isObject(kept)) st.match.seats = { ...header, ...kept };
+  }
   for (const k of conns) {
     const m = k.member ? st.members.get(k.member) : null;
     // A socket a revision 1 join opened before revision 1 was removed (its attachment

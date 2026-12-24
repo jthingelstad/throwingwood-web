@@ -433,7 +433,10 @@ teams and that the match is over, and nothing from the snapshot. A shared match
   replay as a share is checked (from its setup, or from a start snapshot only when it is exactly a new match's, `checkStart`; every action taken in order, the hashes the log carries,
   the computer's throws its own, each person's throw one the dial could make, every
   name one the engine allows), requires the match over at its last action and its own
-  final snapshot to be the kept one, and answers `{ ok: true }` or `{ ok: false, why,
+  final snapshot to be the kept one, every action whose log entry has `by` (who sent it:
+  pitch server 65, its PROTOCOL.md "Who sent it") to be its sender's to send by the
+  engine's own rule, a host standing in only for a side whose people were away
+  (`step: "sender"`, `backend/reels/senders.mjs`), and answers `{ ok: true }` or `{ ok: false, why,
 step }`. It reads and writes nothing.
 - The verdict `checked: { v, ok }` (`v` the kept replay's) goes on `game#<n>` and, when
   it holds the same match, `replay`; the match's line in `games` gets `checked: ok`. A

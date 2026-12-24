@@ -1536,9 +1536,9 @@ KUBB_E2E_API=http://127.0.0.1:8798/api` runs them against `npm run dev` (the Wor
   one card, no resync, nothing sent; the host's card and TAKE OFF; a forged head rebuilt
   and not adopted; a refused log out of step; a head waiting for its log; a wrong sender
   refused on a 1.4 match). `tests/game/trust-pitch.test.mjs` plays each refusal in real
-  browsers on the local pitch server: a throw for the other side, a resignation for the
-  other team and a throw bent on its way out of step where they land, an act from a
-  member who plays no side refused by the pitch with nobody troubled, a forged head
+  browsers on the local pitch server: a throw for the other side and a throw bent on
+  its way out of step where they land, a resignation for the other team and an act from
+  a member who plays no side refused by the pitch with nobody troubled, a forged head
   rebuilt by a member arriving mid-match, the host's TAKE OFF from the lobby and from
   the card, and a 1.4 pitch refusing a wrong sender. `tests/game/togo-pitch.test.mjs`
   plays the throw to go between two browsers on 1.5 (blind: commitments, then reveals)

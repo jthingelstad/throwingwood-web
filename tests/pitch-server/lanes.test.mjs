@@ -303,6 +303,19 @@ test("the api gets the start, the last action and the replay, and no more", () =
   );
 });
 
+test("what an action says inside is its own lane's too", () => {
+  const h = race();
+  const said = (conn, L, a) => answer(h, conn, lane(L, 1, { a })).why;
+  assert.equal(said("bert", "B", { type: "resign", side: "A" }), "sender");
+  assert.equal(said("bert", "B", { type: "throw", lane: "A" }), "sender");
+  assert.equal(said("bert", "B", { type: "throw" }), "sender");
+  // the close is the whole race's
+  const over = { type: "variant", act: "close", lane: "B" };
+  assert.equal(said("bert", "B", over), "sender");
+  assert.equal(said("bert", "B", { type: "resign", side: "B" }), undefined);
+  assert.equal(h.state.match.acts.length, 1);
+});
+
 test("one page that does not know the rule, and the race is played by the old one", () => {
   const old = (setUp) => {
     const h = pitch();
