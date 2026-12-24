@@ -119,6 +119,14 @@ describe("per address", () => {
     expect(refusedAt).not.toBeNull();
     expect(refusedAt).toBeGreaterThanOrEqual(30);
     expect(refusedAt).toBeLessThan(90);
+    // a refused code cost the api nothing: its record was never read
+    const refused = newCode("np");
+    expect((await upgrade(refused, { "CF-Connecting-IP": ip })).status).toBe(
+      429,
+    );
+    expect(
+      (await receiverGet(`/received?pitch=${refused}`)).reads,
+    ).toHaveLength(0);
     // a pitch that exists is not new: joined once before, it opens for the same address
     const made = await join(newCode("np"), "anna");
     const code = made.joined.pitch;
