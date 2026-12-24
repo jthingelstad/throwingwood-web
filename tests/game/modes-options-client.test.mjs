@@ -254,9 +254,3 @@ browserTest(
     assert.deepEqual(await pressed(a.page), ["9"]);
   },
 );
-
-test("the about page says whose game Baseball Kubb is", () =>
-  assert.match(
-    fs.readFileSync("content/about.md", "utf8"),
-    /Baseball Kubb was created by Andy Terveer/,
-  ));

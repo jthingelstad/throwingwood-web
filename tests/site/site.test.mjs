@@ -2241,3 +2241,11 @@ test("Sign-in help and privacy follow the independent account switches", () => {
   assert.match(privacy({ accountRecovery: true }), /recovery email/);
   assert.doesNotMatch(support({ accountRecovery: true }), /Manage Apple/);
 });
+
+test("the about page says who created Baseball Kubb", () => {
+  const html = PAGES.find((p) => p.path === "/about/").render({ config: {} });
+  assert.match(
+    html.replace(/<[^>]+>/g, ""),
+    /Baseball Kubb was created by Andy Terveer\./,
+  );
+});
