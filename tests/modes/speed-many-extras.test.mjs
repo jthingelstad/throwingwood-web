@@ -38,6 +38,10 @@ test("the pressure rises on the clock between views, and a showdown has its own"
   assert.equal(pressureAt(v, v.lanes.A, 45000).p, 2);
   const duel = { showdown: { pressure: 3, pressureNext: 90000 } };
   assert.equal(pressureAt(v, duel, 80000).p, 3);
+  // on, and your first throw in it still to come
+  v.many.showdown = { from: 46000, pressure: 3, step: 10000 };
+  assert.equal(pressureAt(v, v.lanes.A, 47000).p, 3);
+  assert.equal(pressureAt(v, v.lanes.A, 56000).p, 4);
 });
 
 test("the showdown says who is ahead, and is nobody's once you are out", () => {

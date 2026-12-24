@@ -13,6 +13,13 @@ export const hasExtras = (view) =>
 // once it is in one, else everybody's. { p, next }: `next` is when it rises again. The view may
 // be some seconds old, so a rise since is counted here.
 export function pressureAt(view, lane, t) {
+  // (the showdown is on, and your first throw in it still to come: it counts at its pressure)
+  const duel = view?.many?.showdown;
+  if (duel?.step && !lane?.showdown && t >= duel.from)
+    return {
+      p: duel.pressure + Math.floor((t - duel.from) / duel.step),
+      next: null,
+    };
   const from = lane?.showdown ?? view?.many;
   const p = from?.pressure ?? 1;
   const next = from?.pressureNext ?? null;
@@ -23,7 +30,7 @@ export function pressureAt(view, lane, t) {
 const SOON = 10000;
 export function sendsWords(view, lane, t) {
   const { p, next } = pressureAt(view, lane, t);
-  if (!lane?.showdown && next != null && next > t && next - t <= SOON)
+  if (!view?.many?.showdown && next != null && next > t && next - t <= SOON)
     return sentence`x${p + 1} in ${Math.ceil((next - t) / 1000)} s`;
   return sentence`Sends x${p}`;
 }

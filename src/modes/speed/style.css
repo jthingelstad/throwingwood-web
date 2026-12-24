@@ -1206,6 +1206,12 @@
   visibility: hidden;
 }
 /* ---------- the ramp, the showdown and the knockout (many-extras.js) ---------- */
+/* your place and the clock stay readable while kubbs fly over */
+.many-place,
+.many-head {
+  position: relative;
+  z-index: 2;
+}
 /* a kubb on its way over the screen (many-flight.js) */
 .many-flights {
   position: absolute;
