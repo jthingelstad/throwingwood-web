@@ -9398,5 +9398,80 @@
     "sv": "· ÅTERANSLUTER",
     "de": "· VERBINDE ERNEUT",
     "es": "· RECONECTANDO"
+  },
+  "Clean pitch next": {
+    "sv": "Ren plan i nästa kast",
+    "de": "Als Nächstes: freies Feld",
+    "es": "Campo limpio al próximo"
+  },
+  "Clean pitch!": {
+    "sv": "Ren plan!",
+    "de": "Freies Feld!",
+    "es": "¡Campo limpio!"
+  },
+  "Showdown!": {
+    "sv": "Slutduell!",
+    "de": "Showdown!",
+    "es": "¡Duelo final!"
+  },
+  "Ahead": {
+    "sv": "Före",
+    "de": "Vorn",
+    "es": "Por delante"
+  },
+  "Behind": {
+    "sv": "Efter",
+    "de": "Hinten",
+    "es": "Por detrás"
+  },
+  "A player who cracks out sends their whole field to a rival.": {
+    "sv": "Den som spricker ut skickar hela sitt fält till en motståndare.",
+    "de": "Wer durch Risse ausscheidet, schickt sein ganzes Feld an einen Gegner.",
+    "es": "Quien queda fuera por grietas envía todo su campo a un rival."
+  },
+  "Last two: a showdown. Clean pitches, and one crack at most each.": {
+    "sv": "De två sista: slutduell. Rena planer och högst en spricka var.",
+    "de": "Die letzten zwei: Showdown. Freie Felder und höchstens je ein Riss.",
+    "es": "Los dos últimos: duelo final. Campos limpios y una grieta como máximo cada uno."
+  },
+  "Even": {
+    "sv": "Lika",
+    "de": "Gleichauf",
+    "es": "Igualados"
+  },
+  "Slow": {
+    "sv": "Långsam",
+    "de": "Langsam",
+    "es": "Lenta"
+  },
+  "Steady": {
+    "sv": "Jämn",
+    "de": "Gleichmäßig",
+    "es": "Constante"
+  },
+  "Quick": {
+    "sv": "Snabb",
+    "de": "Schnell",
+    "es": "Rápida"
+  },
+  "Next game’s ramp": {
+    "sv": "Nästa spels stegring",
+    "de": "Steigerung im nächsten Spiel",
+    "es": "Aceleración de la próxima partida"
+  },
+  "x2 at 60 s, then every 45 s": {
+    "sv": "x2 vid 60 s, sedan var 45:e s",
+    "de": "x2 nach 60 s, dann alle 45 s",
+    "es": "x2 a los 60 s, luego cada 45 s"
+  },
+  "x2 at 45 s, then every 30 s": {
+    "sv": "x2 vid 45 s, sedan var 30:e s",
+    "de": "x2 nach 45 s, dann alle 30 s",
+    "es": "x2 a los 45 s, luego cada 30 s"
+  },
+  "x2 at 30 s, then every 20 s": {
+    "sv": "x2 vid 30 s, sedan var 20:e s",
+    "de": "x2 nach 30 s, dann alle 20 s",
+    "es": "x2 a los 30 s, luego cada 20 s"
   }
 }

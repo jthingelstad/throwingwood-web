@@ -21,6 +21,20 @@ import { countdown } from "./countdown.js";
 import { CRACK_SHOW } from "./race.js";
 import { pausedCard } from "./paused.js";
 import { makeTips } from "./many-tips.js";
+import { makeFlights } from "./many-flight.js";
+import {
+  Banners,
+  duelOf,
+  duelWord,
+  hasExtras,
+  knockoutBanner,
+  newAttacks,
+  newKnockouts,
+  pressureAt,
+  rampBanner,
+  sendsWords,
+  showdownBanner,
+} from "./many-extras.js";
 import {
   Callouts,
   byTrouble,
@@ -185,6 +199,28 @@ export function makeManyHud(ctx, race) {
   // its colour and its crack dots. The one you hit last is underlined, one whose kubbs are
   // coming at you flashes, one out is crossed out.
   const tiles = h("ol.many-tiles", { "data-test": "many-others" });
+  // the showdown: the one rival left, in the tiles' place, set out as yours is under it
+  const themName = h("b.many-them-name");
+  const themField = fieldRow();
+  const themCracks = cracksRow("many-them-cracks");
+  const them = h(
+    "div.many-them",
+    { "data-test": "many-them", hidden: true },
+    themName,
+    themField.el,
+    themCracks.el,
+  );
+  // the big moments: the kubbs coming faster, a lane out, the showdown (many-extras.js)
+  const bannerTitle = h("b.many-banner-title");
+  const bannerLine = h("span.many-banner-line");
+  const banner = h(
+    "div.many-banner",
+    { "data-test": "many-banner", role: "status", hidden: true },
+    bannerTitle,
+    bannerLine,
+  );
+  const banners = new Banners();
+  const flights = makeFlights({ reduced: () => !!ctx.reduced?.() });
   // one callout at a time
   const hit = h("p.many-hit.sp-word", {
     "data-test": "many-hit",
@@ -201,6 +237,7 @@ export function makeManyHud(ctx, race) {
     "div.many-top",
     h("div.many-row", placeBox, head),
     tiles,
+    them,
     plate,
     hit,
     tip,
@@ -224,7 +261,7 @@ export function makeManyHud(ctx, race) {
   // the count to GO, as King Race has it
   const lights = countdown(ctx);
 
-  root.append(top, lights.el);
+  root.append(top, banner, flights.el, lights.el);
   // held while the page is away, as King Race is (paused.js)
   const pause = pausedCard(ctx, root);
   ctx.root.append(root);
@@ -305,6 +342,121 @@ export function makeManyHud(ctx, race) {
     tiles.append(...next.map((L) => rowOf(L).li));
   }
 
+  // A big moment now, if it is another one.
+  let bannered = null;
+  function say(now) {
+    const b = banners.at(now);
+    if (b === bannered) return;
+    bannered = b;
+    banner.hidden = !b;
+    root.dataset.banner = b ? "1" : "";
+    if (!b) return;
+    banner.className = `many-banner many-banner-${b.kind}${b.small ? " many-banner-small" : ""}`;
+    bannerTitle.textContent = b.title;
+    bannerLine.textContent = b.line;
+    bannerLine.hidden = !b.line;
+    // (in the free band under the block, over the far wall)
+    // (on a phone on its side the callout is beside the block, so under your plate)
+    const low = root.clientHeight < 500 && root.clientWidth > root.clientHeight;
+    banner.dataset.low = low ? "1" : "";
+    const under = low
+      ? plate.getBoundingClientRect().bottom + 5
+      : hit.getBoundingClientRect().top;
+    banner.style.top = `${Math.round(root.dataset.split && !low ? 0 : under)}px`;
+    banner.style.animation = "none";
+    void banner.offsetWidth;
+    banner.style.animation = "";
+  }
+
+  // The kubbs sent since the last view, each on its way (many-flight.js).
+  function fly(old, view) {
+    const t = race.race();
+    const me = race.side;
+    const at = (L) => (duel?.them === L ? them : rowOf(L).li);
+    const mid = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    };
+    for (const a of newAttacks(old, view)) {
+      const known = view.lanes[a.from]?.known ?? t;
+      const delay = Math.max(0, Math.min(1500, known - t));
+      const ms = Math.max(600, Math.min(1500, a.at - Math.max(t, known)));
+      if (a.at < t - 1500) continue; // (a page opened part way)
+      flights.send({
+        from:
+          a.from === me
+            ? a.spill
+              ? [mid(plate)]
+              : spots(old, view, a.n)
+            : [mid(at(a.from))],
+        to: a.to === me ? gauge.el : at(a.to),
+        n: a.n,
+        colour: colourOf(view, a.from, me),
+        tag: a.from === me ? "" : tagOf(view.lanes[a.from], a.from),
+        delay,
+        ms,
+        kind: a.spill ? "big" : a.from !== me && a.to !== me ? "far" : "",
+      });
+    }
+  }
+  // Where the kubbs your last baton knocked down stood, on the screen.
+  function spots(old, view, n) {
+    const me = race.side;
+    const down = new Set(view.lanes[me].last?.field ?? []);
+    const far = ctx.lanesFrame?.() === "B" ? 0 : 8;
+    const list = (old.lanes[me]?.field ?? []).filter((k) => down.has(k.id));
+    while (list.length < Math.min(n, 6))
+      list.push({ x: ((list.length % 5) - 2) * 0.7, y: far });
+    return list
+      .map((k) => ctx.screenOf?.({ x: k.x, y: k.y }))
+      .filter((p) => p && Number.isFinite(p.x));
+  }
+
+  let duel = null; // the showdown, once two are left (many-extras.js duelOf)
+  let duelSaid = false;
+  let pressed = null; // the pressure as it was last shown
+  function extras(v, t, now) {
+    const mine = v.lanes?.[race.side];
+    duel = duelOf(v, race.side, t);
+    root.dataset.duel = duel ? "1" : "";
+    tiles.hidden = !!duel;
+    them.hidden = !duel;
+    if (duel) {
+      const lane = v.lanes[duel.them];
+      them.style.setProperty("--c", colourOf(v, duel.them, race.side));
+      themName.textContent = nameOf(duel.them);
+      themField.set(v, lane, race.side, t);
+      themCracks.set(lane.cracks ?? 0, v.many?.cracksOut ?? 3);
+      place.textContent = duelWord(duel.place);
+      placeOf.textContent = "";
+      place.dataset.lead = String(duel.place);
+      if (duel.on && !duelSaid) {
+        duelSaid = true;
+        banners.push(showdownBanner(v, duel), now);
+      }
+    }
+    const { p } = pressureAt(v, mine, t);
+    if (
+      pressed != null &&
+      p > pressed &&
+      !duel &&
+      v.many.ramp &&
+      isIn(mine) &&
+      t > AFTER_GO
+    )
+      banners.push(rampBanner(p), now);
+    if (pressed != null && p > pressed)
+      press.animate?.([{ transform: "scale(2)" }, { transform: "scale(1)" }], {
+        duration: 500,
+        easing: "ease-out",
+      });
+    pressed = p;
+    press.textContent = sendsWords(v, mine, t);
+    press.dataset.level = String(Math.min(4, p));
+    pressNext.textContent = "";
+    say(now);
+  }
+
   function frame() {
     raf = requestAnimationFrame(frame);
     tick();
@@ -333,6 +485,7 @@ export function makeManyHud(ctx, race) {
     press.dataset.level = String(Math.min(4, v.many?.pressure ?? 1));
     pressNext.textContent = pw.next;
     const mine = v.lanes?.[race.side];
+    if (hasExtras(v)) extras(v, t, now);
     // a rival whose kubbs are in the air at you flashes
     const at = new Set(
       (v.many?.attacks ?? [])
@@ -394,7 +547,7 @@ export function makeManyHud(ctx, race) {
     }
     lights.tick(v, t);
     // (never over the count, GO, a callout or a held race; a watcher needs none)
-    const free = t > AFTER_GO && t !== wasAt && !calling;
+    const free = t > AFTER_GO && t !== wasAt && !calling && !bannered;
     wasAt = t;
     const said = tips.at(v, ctx.mySide() && race.side, due, now, free);
     if (tip.textContent !== said) tip.textContent = said;
@@ -438,6 +591,20 @@ export function makeManyHud(ctx, race) {
       !mine.out
     )
       navigator.vibrate?.([60, 40, 60]);
+    if (was && was !== view && hasExtras(view)) {
+      fly(was, view);
+      for (const k of newKnockouts(was, view)) {
+        banners.push(knockoutBanner(view, k, me), performance.now());
+        rowOf(k.lane).li.animate?.(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.7) rotate(-8deg)", offset: 0.3 },
+            { transform: "scale(1)" },
+          ],
+          { duration: 600, easing: "ease-out" },
+        );
+      }
+    }
     const last = lastHit(view, me);
     for (const L of Object.keys(view.lanes ?? {})) {
       if (L === me) continue;
@@ -468,6 +635,7 @@ export function makeManyHud(ctx, race) {
     tick,
     destroy() {
       pause.destroy();
+      flights.destroy();
       removeEventListener("resize", clear);
       cancelAnimationFrame(raf);
       root.remove();

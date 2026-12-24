@@ -1202,8 +1202,203 @@
 .many-coming[data-soon="1"] {
   color: var(--many-bad);
 }
-.many[data-phase="over"] .many-top {
+.many[data-phase="over"] :is(.many-top, .many-banner, .many-flights) {
   visibility: hidden;
+}
+/* ---------- the ramp, the showdown and the knockout (many-extras.js) ---------- */
+/* a kubb on its way over the screen (many-flight.js) */
+.many-flights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.many-fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 30px;
+  border: 2.5px solid var(--sp-ink);
+  border-radius: 3px;
+  box-sizing: border-box;
+  background: var(--c);
+  color: #fff;
+  font: 900 15px/25px var(--display, "Londrina Solid", sans-serif);
+  text-align: center;
+  text-shadow:
+    0 0 2px var(--sp-ink),
+    0 0 2px var(--sp-ink);
+  will-change: transform;
+}
+.many-fly-big {
+  width: 26px;
+  height: 42px;
+  font-size: 22px;
+  line-height: 37px;
+}
+.many-fly-far {
+  width: 10px;
+  height: 16px;
+  border-width: 1.5px;
+  font-size: 0;
+}
+/* the big moments, in the free band under the block; never over a tap */
+.many-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 7px 10px 9px;
+  border-block: 3px solid var(--sp-ink);
+  background: var(--many-slate);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  animation: many-banner 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.many-banner[hidden],
+.many-banner-line[hidden],
+.many-them[hidden],
+.many-tiles[hidden] {
+  display: none;
+}
+@keyframes many-banner {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+}
+.many-banner-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 900 34px/1 var(--display, "Londrina Solid", sans-serif);
+  text-transform: uppercase;
+}
+.many-banner-line {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.many-banner-small {
+  padding-block: 4px 5px;
+}
+.many-banner-small .many-banner-title {
+  font-size: 21px;
+}
+.many-banner-small .many-banner-line {
+  font-size: 14px;
+}
+.many-banner-ramp {
+  background: #ffd23f;
+  color: var(--sp-ink);
+}
+.many-banner-good {
+  background: #1f7a4d;
+}
+.many-banner-danger {
+  background: #c62f22;
+}
+.many-banner-showdown {
+  background: #16130f;
+  border-color: var(--sp-me);
+}
+.many-banner-showdown .many-banner-title {
+  color: var(--sp-me);
+  font-size: 44px;
+}
+/* which ramp the next game plays (many-ramp.js) */
+.many-ramp {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin: 10px 0;
+}
+.many-ramp-t,
+.many-ramp-line {
+  font-size: 14px;
+}
+.many-ramp-bs {
+  display: flex;
+  gap: 6px;
+}
+.many-ramp-b {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2.5px solid var(--sp-ink);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--sp-ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.many-ramp-b[aria-pressed="true"] {
+  background: #ffd23f;
+}
+/* a phone on its side: a small card under your plate, clear of the throw */
+.many-banner[data-low="1"] {
+  right: auto;
+  left: 84px;
+  max-width: 46%;
+  padding: 3px 12px 5px;
+  border: 2.5px solid var(--sp-ink);
+  border-radius: 6px;
+}
+.many-banner[data-low="1"] .many-banner-title {
+  font-size: 22px;
+}
+.many-banner[data-low="1"] .many-banner-line {
+  font-size: 13px;
+}
+.many[data-banner="1"] .many-hit {
+  visibility: hidden;
+}
+/* the showdown: ahead or behind in a word, and the rival over you, set out as you are */
+.many-place-n[data-lead="1"] {
+  color: var(--sp-ahead);
+}
+.many-place-n[data-lead="-1"] {
+  color: var(--many-bad);
+}
+.many-place-n[data-lead="0"] {
+  color: var(--sp-paper);
+}
+.many-them {
+  --c: #3b82f6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border-bottom: 3px solid var(--c);
+  background: var(--many-slate);
+}
+.many-them-name {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font: 900 18px/1 var(--display, "Londrina Solid", sans-serif);
+}
+.many-them-cracks {
+  display: flex;
+  gap: 3px;
+}
+.many-by {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 500;
+  opacity: 0.75;
 }
 /* a phone held upright: the tiles and the plate take the band's whole width */
 @media (orientation: portrait) and (max-width: 899.98px) {
@@ -1229,6 +1424,14 @@
     max-width: 330px;
     padding: 6px 9px;
     gap: 6px;
+  }
+  .many-them {
+    width: 100%;
+    max-width: 330px;
+  }
+  .many-them .many-crack {
+    width: 14px;
+    height: 14px;
   }
   .many-mine-row,
   .many-field-row {
@@ -1386,6 +1589,18 @@
   .many-t .many-crack {
     width: 10px;
     height: 10px;
+  }
+  .many-them {
+    width: 456px;
+  }
+  .many-banner-title {
+    font-size: 52px;
+  }
+  .many-banner-showdown .many-banner-title {
+    font-size: 64px;
+  }
+  .many-banner-line {
+    font-size: 22px;
   }
   .many-plate {
     width: 456px;

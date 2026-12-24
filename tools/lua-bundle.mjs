@@ -57,8 +57,11 @@ export function modesEngine(vendorDir = path.join(root, "vendor")) {
 
 // The 4.0 app's development engine is an opt-in beside the live engines
 // and the web preview. Keep the production game's registry independent.
+// KUBB_STAGED_ENGINE: a folder with an engine not tagged yet, in place of the pinned one
+// (tools/kubb99.mjs; the build refuses it for production).
 export function stagedEngine(vendorDir = path.join(root, "vendor")) {
-  const dir = path.join(vendorDir, "engine-staged");
+  const dir =
+    process.env.KUBB_STAGED_ENGINE || path.join(vendorDir, "engine-staged");
   if (!fs.existsSync(dir)) return null;
   const version = engineVersion(dir);
   return { mm: majorMinor(version), version, dir };

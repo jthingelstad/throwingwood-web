@@ -1,6 +1,7 @@
 // The second game's end card, in King Race's end card's look (pages.js): who was the last one
 // in, where you finished, and every lane in the order the engine put them, with its cracks,
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
+import { rampPick } from "./many-ramp.js";
 import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
@@ -136,7 +137,15 @@ export function manyEnd(ctx) {
             return h(
               `tr${L === side ? ".sp-me" : ""}`,
               (places[L] = h("td", placeOf(L, i))),
-              h("th", { scope: "row" }, nameOf(L)),
+              h(
+                "th",
+                { scope: "row" },
+                nameOf(L),
+                // (who knocked it out, where the game tells its knockouts)
+                view.many?.spill && l.by
+                  ? h("small.many-by", sentence`by ${nameOf(l.by)}`)
+                  : null,
+              ),
               h("td", outWord(l) ?? `${l.cracks ?? 0}/${of}`),
               h("td", String(l.sent ?? 0)),
               h("td", String(l.ko ?? 0)),
@@ -168,6 +177,7 @@ export function manyEnd(ctx) {
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
             : paid,
+          rampPick(view),
           h("div.sp-end-go", again, other, home, games),
         ],
       );

@@ -382,6 +382,18 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
   }
 }
 
+// The showdown: the lights go down on the hall, and the pitches still played stand out.
+function dim(ctx, B, race) {
+  const s = race?.view?.many?.showdown;
+  if (!s || race.view.phase === "over") return;
+  const e = Math.min(1, Math.max(0, (race.race() - s.from) / 600));
+  if (!e) return;
+  ctx.globalAlpha = 0.6 * e;
+  ctx.fillStyle = "#0b1020";
+  ctx.fillRect(B.left, B.top, B.right - B.left, B.bottom - B.top);
+  ctx.globalAlpha = 1;
+}
+
 function drawCeiling(ctx, cam, kx, B) {
   skyGradient(ctx, cam, B, PAINT.ceiling.top, PAINT.ceiling.low);
 }
@@ -408,8 +420,10 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
     clearing: null,
     throwEdge: true, // a light place: the throw's marks each on a dark edge (throw-hud.js)
     sky: drawCeiling,
-    beyond: (ctx, cam, kx, B, G, scene) =>
-      drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B", walls),
+    beyond: (ctx, cam, kx, B, G, scene) => {
+      drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B", walls);
+      dim(ctx, B, race);
+    },
     scenery: (ctx, cam, kx, B, G, scene) => {
       const turned = scene?.pitchFrame === "B";
       const set = setOf(scene?.set || "usa");
