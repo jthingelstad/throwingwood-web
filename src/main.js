@@ -795,7 +795,8 @@ async function bootHome() {
       }),
     // the game modes (docs/MODES.md "Home")
     onMode: (id) => {
-      pickMode(id);
+      looking = modes.find((m) => m.id === id)?.locked ? id : null;
+      if (!looking) pickMode(id);
       showModes();
     },
     onModeLevel: (id, level) => setModeLevel(id, level),
@@ -854,7 +855,7 @@ async function bootHome() {
       },
       games: async (host) => {
         const mode = modes.find((m) => m.id === pickedMode());
-        if (!mode?.id) return null;
+        if (!mode?.id || mode.locked) return null;
         // the newest, waited for a moment: else what the page already has
         let page = null;
         const asked = askOnline(mode.id);
@@ -1013,6 +1014,9 @@ async function bootHome() {
   let modes = [];
   let modesKey = null; // whose they are
   let modesTries = 0; // asked again after a failure, this many times
+  // A locked mode the player looks at. It is not picked: Home comes back to Kubb.
+  let looking = null;
+  const shownMode = () => looking ?? pickedMode();
   // the games with other people the api last listed, by mode, and asking again
   let online = {};
   async function askOnline(id) {
@@ -1063,15 +1067,21 @@ async function bootHome() {
     ].sort((a, b) => b.at - a.at);
   };
   function showModes() {
-    const now = modes.find((m) => m.id === pickedMode()) ?? null;
+    // one that opened while it was looked at is picked now
+    if (looking && modes.some((m) => m.id === looking && !m.locked)) {
+      pickMode(looking);
+      looking = null;
+    }
+    const now = modes.find((m) => m.id === shownMode()) ?? null;
     shell.set({
       modes,
       mode: now?.id ?? null,
       modeLevel: modeLevel(now?.mod),
       // those that wait for this player
-      toFinish: now?.id
-        ? gamesOf(now.id).filter((g) => g.open && g.yours !== false).length
-        : 0,
+      toFinish:
+        now?.id && !now.locked
+          ? gamesOf(now.id).filter((g) => g.open && g.yours !== false).length
+          : 0,
     });
   }
   const modesRetryMs = [2000, 8000, 30000];
@@ -1141,7 +1151,8 @@ async function bootHome() {
     }
     // (a game found on another device makes a returning player of one new to this one)
     shell.set({ returning: access.returning() });
-    const active = access.returning() ? modesHere(account) : [];
+    const here = modesHere(account);
+    const active = access.returning() ? here : [];
     // A rollout can stop new games without stranding a game in progress.
     // Its card only opens the saved game; it cannot create a new pitch.
     const resumeOnly = config.stage4
@@ -1150,8 +1161,12 @@ async function bootHome() {
             !active.includes(id) && (!!keptModeGame(id) || !!waiting.games[id]),
         )
       : [];
-    const ids = [...active, ...resumeOnly];
-    const key = `${whose}:${active.join()}:${resumeOnly.join()}`;
+    // a brand-new player sees the others too, locked (docs/MODES.md "Who may open one")
+    const locked = here.filter(
+      (id) => !active.includes(id) && !resumeOnly.includes(id),
+    );
+    const ids = [...active, ...locked, ...resumeOnly];
+    const key = `${whose}:${active.join()}:${locked.join()}:${resumeOnly.join()}`;
     if (key === modesKey) return;
     modesKey = key;
     online = {};
@@ -1182,6 +1197,7 @@ async function bootHome() {
             .map((mod) => ({
               beta: mod.beta,
               resumeOnly: resumeOnly.includes(mod.id),
+              locked: locked.includes(mod.id),
               // (a game against the computer is the card's own to resume)
               resumeHref: keptModeGame(mod.id) ? null : waiting.games[mod.id],
               id: mod.id,
@@ -1201,7 +1217,8 @@ async function bootHome() {
       : [];
     if (!modes.length && !had) return;
     showModes();
-    for (const m of modes) if (m.id) askOnline(m.id).catch(() => {});
+    for (const m of modes)
+      if (m.id && !m.locked) askOnline(m.id).catch(() => {});
   }
   const who = () => whoFrom(account);
   // the tabs there are: Locker and Badges with their switches (chips shown as the
@@ -1346,6 +1363,13 @@ async function bootHome() {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") offerGifts();
   });
+  // Locked modes open as soon as this device has a finished game: one played in another
+  // tab, or before the browser's back shows this page as it was.
+  const unlockModes = () => {
+    if (access.returning() && modes.some((m) => m.locked)) drawModes();
+  };
+  addEventListener("storage", unlockModes);
+  addEventListener("pageshow", unlockModes);
   const backyard = () => ({
     line: backyardLine(solo, (id) => sceneName(id) ?? id),
     level: solo?.computer ?? "beginner",
