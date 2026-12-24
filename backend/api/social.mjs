@@ -2451,9 +2451,8 @@ export function createSocial({
   }
 
   // A player: what the others on a pitch see of their card (its name, avatar, country,
-  // the king's adornment and badges), the Open pitches it plays on, and the games it
-  // shared with the viewer. Its city, when it set one, only to itself and to those it has
-  // played with. Never its id or address.
+  // the king's adornment and badges), its city when it set one, the Open pitches it
+  // plays on, and the games it shared with the viewer. Never its id or address.
   async function playerByTag({ acct, tag }, viewer = null) {
     const rows = await groups(
       store,
@@ -2488,8 +2487,7 @@ export function createSocial({
       }
     const { list, total } = await profilePitches(acct, rows);
     const withYou = await gamesWith(viewer, acct);
-    const city =
-      (withYou || viewer === acct) && isObject(card?.city) ? card.city : null;
+    const city = isObject(card?.city) ? card.city : null;
     return {
       player: {
         tag,

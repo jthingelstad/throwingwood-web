@@ -31,6 +31,15 @@
   },
   {
     "part": "web",
+    "version": "3.2.82",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "If you set a city, everyone in the game can see it on your profile again. Setting one is still up to you."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.80",
     "date": "2026-12-23",
     "engine": "3.3.4",

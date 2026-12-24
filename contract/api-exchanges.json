@@ -2939,6 +2939,10 @@
             "name": "Brave Birch",
             "king": "day",
             "country": "United States",
+            "city": {
+              "name": "Minneapolis",
+              "region": "Minnesota"
+            },
             "adorn": 0,
             "badges": {
               "firstHundred": [
@@ -4062,7 +4066,7 @@
         "status": 200,
         "headers": {},
         "body": {
-          "card": "tw1.eyJ2IjoxLCJhY2N0IjoiVEFXUmVUQkxDN0pfdzZIOCIsIm5hbWUiOiJCcmF2ZSBCaXJjaCIsImtpbmciOiJkYXkiLCJjb3VudHJ5IjoiVW5pdGVkIFN0YXRlcyIsImFkb3JuIjowLCJiIjp7ImZpcnN0SHVuZHJlZCI6WzEsMV0sImZpcnN0TWFrZXJzIjpbMSwxXSwicGl0Y2hIb3BwZXIiOlsxLDBdLCJwaXRjaE1ha2VyIjpbMiwxXSwicGxheWVkIjpbMiwxXX0sInAiOlsiI0RDUllIQVY5Il0sInQiOiIjR1A3QTdFUzQiLCJlIjoiX3dBQUFBUSIsImQiOiJlMGE3NTEyZWI5YzVjNGRkIiwidSI6MSwiaWF0IjoxNzk3ODc2MDYwLCJleHAiOjE3OTc4Nzk2NjB9.rTQ9B983kY4MZfp6xAMZG9kcvY7JMWX6WhYPsc0n9lU",
+          "card": "tw1.eyJ2IjoxLCJhY2N0IjoiVEFXUmVUQkxDN0pfdzZIOCIsIm5hbWUiOiJCcmF2ZSBCaXJjaCIsImtpbmciOiJkYXkiLCJjb3VudHJ5IjoiVW5pdGVkIFN0YXRlcyIsImNpdHkiOnsibmFtZSI6Ik1pbm5lYXBvbGlzIiwicmVnaW9uIjoiTWlubmVzb3RhIn0sImFkb3JuIjowLCJiIjp7ImZpcnN0SHVuZHJlZCI6WzEsMV0sImZpcnN0TWFrZXJzIjpbMSwxXSwicGl0Y2hIb3BwZXIiOlsxLDBdLCJwaXRjaE1ha2VyIjpbMiwxXSwicGxheWVkIjpbMiwxXX0sInAiOlsiI0RDUllIQVY5Il0sInQiOiIjR1A3QTdFUzQiLCJlIjoiX3dBQUFBUSIsImQiOiJlMGE3NTEyZWI5YzVjNGRkIiwidSI6MSwiaWF0IjoxNzk3ODc2MDYwLCJleHAiOjE3OTc4Nzk2NjB9.dZjPe5FJmU4597gp6GBoqzow_Q_jk8kbWBjPiHpdr3I",
           "expires": 1797879660000
         }
       }
