@@ -75,6 +75,32 @@ export function gameInput(ui) {
     /* storage unavailable */
   }
 
+  // The control a player moved to with Tab: Space and Enter are that one's. A button
+  // that has the focus from a click, or got it back from a sheet that closed, gives it up
+  // to the throw (the button over the pitch says "Space THROW").
+  let tabbing = false,
+    tabbed = null;
+  document.addEventListener("focusin", (e) => {
+    tabbed = tabbing ? e.target : null;
+  });
+  function letGo(e) {
+    const t = e.target;
+    if (
+      e.repeat ||
+      t === tabbed ||
+      typing(t) ||
+      !keyIs("throw", e) ||
+      !t.matches("button, a, [role=button], [role=slider]") ||
+      !game ||
+      game.scenery ||
+      game.observing ||
+      game.driver ||
+      game.modal
+    )
+      return;
+    t.blur();
+  }
+
   function back(layer) {
     if (checking()) {
       backFromCheck();
@@ -94,6 +120,10 @@ export function gameInput(ui) {
     use("keys");
     const action = menuKeys[e.code];
     const layer = focusLayer(ui, game);
+    if (keyIs("focus", e)) {
+      tabbing = true;
+      setTimeout(() => (tabbing = false), 0);
+    } else if (!layer) letGo(e);
     if (
       layer?.matches(".panel") &&
       game.phase === "punish" &&

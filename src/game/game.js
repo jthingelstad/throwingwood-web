@@ -5245,9 +5245,10 @@ export class Game {
   }
 
   // Space or Enter on the throw: true when the key was the throw's. Space on a
-  // focused button or field is that control's, never a throw.
+  // focused button or field is that control's, never a throw (one that has just given
+  // the focus up is no longer: game-input.js letGo).
   keyThrow(e) {
-    const t = e.target;
+    const t = document.activeElement;
     if (
       isTyping(t) ||
       (t &&
