@@ -7204,6 +7204,11 @@
     "de": "Der Gastgeber hat dich vom Spielfeld entfernt.",
     "es": "El anfitrión te sacó de este campo."
   },
+  "The host took you off this pitch, so you can't follow it.": {
+    "sv": "Värden tog bort dig från planen, så du kan inte följa den.",
+    "de": "Der Gastgeber hat dich vom Spielfeld entfernt. Du kannst dem Spielfeld nicht folgen.",
+    "es": "El anfitrión te sacó de este campo, así que no puedes seguirlo."
+  },
   "The kept game could not be resumed:": {
     "sv": "Det sparade spelet kunde inte återupptas:",
     "de": "Gespeichertes Spiel konnte nicht fortgesetzt werden:",
@@ -7693,6 +7698,16 @@
     "sv": "Planen har en PIN-kod. Fråga värden.",
     "de": "Dieses Spielfeld hat eine PIN. Frag den Gastgeber.",
     "es": "Este campo tiene PIN. Pídeselo al anfitrión."
+  },
+  "This pitch has a PIN. Play here first, then follow it.": {
+    "sv": "Planen har en PIN-kod. Spela här först, sedan kan du följa den.",
+    "de": "Dieses Spielfeld hat eine PIN. Spiel zuerst hier, dann kannst du ihm folgen.",
+    "es": "Este campo tiene PIN. Juega aquí primero y luego podrás seguirlo."
+  },
+  "This pitch has a PIN. Play here to see who else does.": {
+    "sv": "Planen har en PIN-kod. Spela här för att se vilka andra som gör det.",
+    "de": "Dieses Spielfeld hat eine PIN. Spiel hier, um zu sehen, wer noch hier spielt.",
+    "es": "Este campo tiene PIN. Juega aquí para ver quién más juega."
   },
   "This pitch has a PIN. Only the device that set it can show it.": {
     "sv": "Planen har en PIN-kod. Bara enheten som ställde in den kan visa den.",

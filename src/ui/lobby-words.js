@@ -124,6 +124,8 @@ export const LOBBY_TEXT = wordTable({
   followTooMany:
     "You follow 50 pitches, the most there can be. Unfollow one first.",
   followFailed: "Couldn't do that. Try again.",
+  followPin: "This pitch has a PIN. Play here first, then follow it.",
+  followOff: "The host took you off this pitch, so you can't follow it.",
   get open() {
     return phrase("OPEN", "action");
   },

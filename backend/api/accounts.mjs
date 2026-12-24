@@ -1943,13 +1943,9 @@ export function createAccounts({
         acct: id,
         name,
         king,
-        // a card without a city carries neither country nor city
-        ...(city
-          ? {
-              country: city.country,
-              city: { name: city.name, region: city.region },
-            }
-          : {}),
+        // the country of its city, never the city: a pitch shows a card to everyone on
+        // it, and a city is for those the player has played with (API.md "Tags")
+        ...(city ? { country: city.country } : {}),
         ...(shown ? { adorn: shown.adorn, b: shown.b } : {}),
         ...(pitchNames.length ? { p: pitchNames } : {}),
         // the player's tag (API.md "Tags")

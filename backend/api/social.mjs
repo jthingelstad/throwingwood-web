@@ -61,6 +61,7 @@ import {
 } from "./game-log.mjs";
 export { LEVEL_IDS, seatsOfMatch, deviceSource, logKey, pitchSource };
 import { openGate } from "./social-writes.mjs";
+import { hasPin, letIn, takenOff } from "./pitch-door.mjs";
 import { botName } from "../bot-name.mjs";
 import { topUsed } from "./emotes.mjs";
 import { replayOpen } from "../../src/replay/window.js";
@@ -198,6 +199,15 @@ export function km([lat1, lon1], [lat2, lon2]) {
     Math.sin(r(lat2 - lat1) / 2) ** 2 +
     Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
   return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+// How far a listed pitch is, as near me tells it: both points moved to a grid of 0.1
+// degree (about 10 km) before they are measured, and the answer in tens of kilometres,
+// at least 10. Asking from many places gives the pitch's square and nothing finer.
+export const ROUGH_STEP = 10; // 1 / 0.1 degree
+export function roughKm(a, b) {
+  const grid = (p) => p.map((v) => Math.round(v * ROUGH_STEP) / ROUGH_STEP);
+  return Math.max(10, Math.round(km(grid(a), grid(b)) / 10) * 10);
 }
 
 // ---------- names and words ----------
@@ -937,7 +947,8 @@ export function createSocial({
       .filter((r) => r.sk.startsWith("player#") && r.counted)
       .sort(
         (a, b) =>
-          (b.games ?? 0) - (a.games ?? 0) || (b.last ?? 0) - (a.last ?? 0),
+          // ties by id, never by who played last
+          (b.games ?? 0) - (a.games ?? 0) || (a.sk < b.sk ? -1 : 1),
       );
     const out = [];
     for (const r of rows) {
@@ -980,14 +991,17 @@ export function createSocial({
   // how many are on it now (`on`: players and watchers, null without the live read)
   // and its regulars.
   async function withCard(code, row, pitch, viewer) {
-    pitch.maker = await makerOf(row);
+    // with a PIN, only someone the pitch let in is told who plays there
+    const told = await letIn(store, code, row, viewer);
+    pitch.maker = told ? await makerOf(row) : null;
+    if (!told) pitch.playersHidden = true;
     if (viewer)
       pitch.you = {
         games:
           (await store.get(`pitch#${code}`, `player#${viewer}`))?.games ?? 0,
       };
     pitch.on = await onNow(code);
-    pitch.players = isQuick(row) ? [] : await regularsOf(code);
+    pitch.players = isQuick(row) || !told ? [] : await regularsOf(code);
     // its three most used emotes (API.md "Emotes")
     pitch.emotes = await pitchEmotes(code);
     return pitch;
@@ -1097,13 +1111,24 @@ export function createSocial({
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     if (isQuick(row)) return json(200, { players: [], total: 0, next: null });
     const viewer = await accountOrNull(req);
+    if (!(await letIn(store, code, row, viewer)))
+      return json(200, { players: [], total: 0, next: null, hidden: true });
+    // when someone last played, only to them and to those they have played with. Taken
+    // out before the sort, whose order would tell it too
+    const known = new Set(viewer ? [viewer] : []);
+    if (viewer)
+      for (const r of await store.query(`acct#${viewer}`, "with#"))
+        if (r.sk.startsWith("with#")) known.add(r.sk.slice("with#".length));
     const rows = (await store.query(`pitch#${code}`, "player#"))
       .filter((r) => r.sk.startsWith("player#"))
-      .map((r) => ({
-        id: r.sk.slice("player#".length),
-        games: r.games ?? 0,
-        last: r.last ?? null,
-      }));
+      .map((r) => {
+        const id = r.sk.slice("player#".length);
+        return {
+          id,
+          games: r.games ?? 0,
+          last: known.has(id) ? (r.last ?? null) : null,
+        };
+      });
     rows.sort((a, b) =>
       sort === "last"
         ? (b.last ?? 0) - (a.last ?? 0) ||
@@ -1362,7 +1387,7 @@ export function createSocial({
         found.push({
           code: row.sk.slice("pitch#".length),
           area,
-          km: km(point, row.point),
+          km: roughKm(point, row.point),
         });
     found.sort((a, b) => a.km - b.km || (a.code < b.code ? -1 : 1));
     const out = [];
@@ -1379,8 +1404,7 @@ export function createSocial({
         name: shownPitchName(row.name),
         tag: typeof row.tag === "string" ? row.tag : null,
         scene: row.scene,
-        // whole kilometres, at least 1: a point is kept to about 1 km
-        km: Math.max(1, Math.round(f.km)),
+        km: f.km,
         regulars: row.regulars ?? 0,
         games: row.games ?? 0,
         last: row.last ?? null,
@@ -1441,7 +1465,7 @@ export function createSocial({
       near = new Map();
       for (const area of areasAround(point[0], point[1]))
         for (const r of await store.query(`near#${area}`))
-          near.set(r.sk.slice("pitch#".length), km(point, r.point));
+          near.set(r.sk.slice("pitch#".length), roughKm(point, r.point));
     }
     const t = now();
     const [index, liveMap, own] = await Promise.all([
@@ -1607,7 +1631,7 @@ export function createSocial({
       if (near) {
         if (row.house || !near.has(row.code)) {
           if (filter === "near") continue;
-        } else row.km = Math.max(1, Math.round(near.get(row.code)));
+        } else row.km = near.get(row.code);
       }
       all.push(row);
     }
@@ -1699,8 +1723,20 @@ export function createSocial({
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
     // nobody follows a game mode's pitch: its push would reach apps that have no modes
-    if ((await store.get(`pitch#${code}`, "place"))?.variant)
+    const place = await store.get(`pitch#${code}`, "place");
+    if (place?.variant)
       fail("variant", "A game mode's pitch cannot be followed yet.");
+    // a pitch with a PIN is followed by those it let in, and nobody follows a pitch its
+    // host took them off (pitch-door.mjs)
+    if (await takenOff(store, code, id))
+      fail("taken-off", "The host took you off this pitch.", 403);
+    if (!(await letIn(store, code, place, id)))
+      fail(
+        "pin",
+        "This pitch has a PIN. Play here first, then follow it.",
+        403,
+      );
+    const pin = hasPin(place) ? { pin: true } : {};
     const got = await store.get(`acct#${id}`, `watch#${code}`);
     // a watch playing there added (`auto`) is not a follow: tapping makes it one
     const had = got?.auto === true ? null : got;
@@ -1716,7 +1752,7 @@ export function createSocial({
     if (
       !(await store.atomic([
         openGate(id),
-        { put: { pk: `acct#${id}`, sk: `watch#${code}`, at } },
+        { put: { pk: `acct#${id}`, sk: `watch#${code}`, at, ...pin } },
         { pk: `acct#${id}`, sk: `unwatched#${code}`, remove: true },
         { put: { pk: `pitch#${code}`, sk: `watcher#${id}`, at } },
       ]))
@@ -1962,6 +1998,13 @@ export function createSocial({
       unwatched: rows
         .filter((r) => r.sk.startsWith("unwatched#"))
         .map((r) => ({ code: r.sk.slice("unwatched#".length), at: r.at })),
+      // pitches with a PIN that let it in today, and pitches its host took it off
+      letIn: rows
+        .filter((r) => r.sk.startsWith("let-in#"))
+        .map((r) => ({ code: r.sk.slice("let-in#".length), at: r.at })),
+      takenOff: rows
+        .filter((r) => r.sk.startsWith("off#"))
+        .map((r) => ({ code: r.sk.slice("off#".length), at: r.at })),
       devices: rows
         .filter((r) => r.sk.startsWith("device#"))
         .map((r) => ({
@@ -2343,7 +2386,7 @@ export function createSocial({
     const viewer = found ? await accountOrNull(req) : null;
     if (found?.kind === "player") out = await playerByTag(found, viewer);
     else if (found?.kind === "pitch")
-      out = await pitchByTag(found, variantAsked(req, { any: true }));
+      out = await pitchByTag(found, variantAsked(req, { any: true }), viewer);
     else if (found?.kind === "game")
       out = found.mk
         ? await deviceGameByTag(found, viewer)
@@ -2408,8 +2451,9 @@ export function createSocial({
   }
 
   // A player: what the others on a pitch see of their card (its name, avatar, country,
-  // the king's adornment and badges), its city when it set one, the Open pitches it
-  // plays on, and the games it shared with the viewer. Never its id or address.
+  // the king's adornment and badges), the Open pitches it plays on, and the games it
+  // shared with the viewer. Its city, when it set one, only to itself and to those it has
+  // played with. Never its id or address.
   async function playerByTag({ acct, tag }, viewer = null) {
     const rows = await groups(
       store,
@@ -2442,9 +2486,10 @@ export function createSocial({
           earned[r.id] = ms(at[shown]);
         else if (times.length) earned[r.id] = Math.max(...times);
       }
-    const city = isObject(card?.city) ? card.city : null;
     const { list, total } = await profilePitches(acct, rows);
     const withYou = await gamesWith(viewer, acct);
+    const city =
+      (withYou || viewer === acct) && isObject(card?.city) ? card.city : null;
     return {
       player: {
         tag,
@@ -2472,7 +2517,7 @@ export function createSocial({
   // A pitch: its card. Its code (for JOIN) only when it is Open (or Open, nearby) and
   // has not faded: an Invite only pitch shows its name and "Invite only" (the code is
   // the invitation). Never its point, its PIN or its owner.
-  async function pitchByTag({ code, tag }, asked = null) {
+  async function pitchByTag({ code, tag }, asked = null, viewer = null) {
     const row = await store.get(`pitch#${code}`, "place");
     if (!variantShown(row, asked)) return null;
     if (!isRecord(row) || isQuick(row) || row.unlisted) return null;
@@ -2484,12 +2529,14 @@ export function createSocial({
     } = pitchAnswer(code, row, { now: now(), fadeMs: limits.fadeMs, tag });
     const join =
       (card.mode === "open" || card.mode === "nearby") && !card.faded;
+    const told = await letIn(store, code, row, viewer);
     return {
       pitch: {
         ...card,
         join,
         ...(join ? { code } : {}),
-        players: await regularsOf(code),
+        players: told ? await regularsOf(code) : [],
+        ...(told ? {} : { playersHidden: true }),
         emotes: await pitchEmotes(code),
       },
     };
