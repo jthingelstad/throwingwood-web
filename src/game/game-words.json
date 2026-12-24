@@ -140,7 +140,7 @@
     "es": "LANZAMIENTO INICIAL"
   },
   "TOO NEAR A STAKE": {
-    "sv": "FÖR NÄRA EN PINNE",
+    "sv": "FÖR NÄRA EN HÖRNPINNE",
     "de": "ZU NAH AM PFLOCK",
     "es": "DEMASIADO CERCA DE UNA ESTACA"
   },
@@ -187,12 +187,12 @@
   "baton": {
     "de": "Wurfholz",
     "sv": "kastpinne",
-    "es": "bastón"
+    "es": "palo"
   },
   "batons": {
     "de": "Wurfhölzer",
     "sv": "kastpinnar",
-    "es": "bastones"
+    "es": "palos"
   },
   "blocked": {
     "sv": "blockerad",
@@ -212,11 +212,11 @@
   "casual": {
     "de": "locker",
     "sv": "avslappnad",
-    "es": "informal"
+    "es": "relajado"
   },
   "chip": {
     "de": "Chip",
-    "sv": "mark",
+    "sv": "spelmark",
     "es": "ficha"
   },
   "chips": {
@@ -430,13 +430,13 @@
     "es": "carreras"
   },
   "scene": {
-    "de": "Szene",
-    "sv": "scen",
+    "de": "Kulisse",
+    "sv": "miljö",
     "es": "escenario"
   },
   "scenes": {
-    "de": "Szenen",
-    "sv": "scener",
+    "de": "Kulissen",
+    "sv": "miljöer",
     "es": "escenarios"
   },
   "season": {
@@ -521,12 +521,12 @@
   },
   "turn": {
     "de": "Zug",
-    "sv": "tur",
+    "sv": "omgång",
     "es": "turno"
   },
   "turns": {
     "de": "Züge",
-    "sv": "turer",
+    "sv": "omgångar",
     "es": "turnos"
   },
   "twelve": {

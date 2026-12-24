@@ -132,7 +132,7 @@ const hand = {
     "¡Buen ritmo! Ajusta la puntería.",
   ],
   blocked: [
-    "Du träffade en liggande pjäs. Ta ett steg åt sidan.",
+    "Du snuddade vid trä på marken. Ta ett steg åt sidan.",
     "Gefallenes Holz gestreift. Geh einen Schritt zur Seite.",
     "Rozaste una pieza caída. Da un paso al lado.",
   ],
@@ -204,14 +204,14 @@ export const messages = {
     "Saved to your account.",
     "Sparas på ditt konto.",
     "Wird in deinem Konto gespeichert.",
-    "Se guardó en tu cuenta.",
+    "Se guarda en tu cuenta.",
   ),
   "language.guest": label(
     "Language preference for guests",
     "Saved on this device.",
     "Sparas på den här enheten.",
     "Wird auf diesem Gerät gespeichert.",
-    "Se guardó en este dispositivo.",
+    "Se guarda en este dispositivo.",
   ),
   "language.failed": label(
     "Language save failed",
@@ -281,7 +281,7 @@ export const messages = {
   "sharePitch.skip": label(
     "Option to include PIN in link",
     "Let the link skip the PIN",
-    "Låt länken gå förbi PIN-koden",
+    "Släpp in alla med länken utan PIN-kod",
     "PIN mit diesem Link überspringen",
     "Permitir el acceso sin PIN con este enlace",
   ),
