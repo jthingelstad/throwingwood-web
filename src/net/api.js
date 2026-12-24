@@ -8,9 +8,17 @@
 //
 // Resolves the answer's JSON. Rejects an ApiError whose code is the function's `error`
 // (bad-message, bad-pitch, forbidden, not-found, method, too-big, failed, unavailable),
-// too-many for a 429 without one (Lambda's throttle, when the function's 10 concurrent
-// runs are all in use), or timeout, closed (no answer at all), unavailable (no base
-// here).
+// too-many for a 429 without one (nothing of ours ran: Lambda had no room for the call,
+// or the site's web ACL refused it), or timeout, closed (no answer at all), unavailable
+// (no base here).
+//
+// A 429 without a code is asked again, a write too, since the function never saw it:
+// after BUSY_WAITS_MS, inside the call's own timeout. A home that opens asks for about
+// ten things at once, and Lambda runs only a few of them side by side.
+
+// About how long to wait before each new try of a call there was no room for. Each wait is
+// half to one and a half times this, so calls refused together do not come back together.
+export const BUSY_WAITS_MS = [300, 900, 2000];
 
 const BACKSLASH = String.fromCharCode(92);
 
@@ -107,6 +115,9 @@ export async function apiCall({
   credentials = "omit",
   // more request headers
   headers = {},
+  // the waits before asking again when there was no room (above); [] never asks again
+  busyWaitsMs = BUSY_WAITS_MS,
+  random = Math.random,
 }) {
   if (!base || !fetch)
     throw new ApiError("unavailable", "The server cannot be reached here.");
@@ -118,9 +129,8 @@ export async function apiCall({
     timedOut = true;
     ctl?.abort();
   }, timeoutMs);
-  let res;
-  try {
-    res = await fetch(apiUrlFor(base, call, query), {
+  const ask = () =>
+    fetch(apiUrlFor(base, call, query), {
       method: verb,
       headers: {
         ...(credentials === "same-origin" && String(base).startsWith("/")
@@ -137,11 +147,35 @@ export async function apiCall({
       credentials,
       cache: "no-store",
     });
+  let res;
+  let data = null;
+  try {
+    for (let tries = 0; ; tries++) {
+      res = await ask();
+      data = null;
+      if (res.status !== 204)
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
+      if (
+        res.status !== 429 ||
+        typeof data?.error === "string" ||
+        tries >= busyWaitsMs.length
+      )
+        break;
+      await new Promise((done) =>
+        setTimeout(done, busyWaitsMs[tries] * (0.5 + random())),
+      );
+      if (timedOut) break;
+    }
   } catch {
-    clearTimeout(timer);
     throw timedOut
       ? new ApiError("timeout", "No answer from the server.")
       : new ApiError("closed", "Could not reach the server.");
+  } finally {
+    clearTimeout(timer);
   }
   // 204, no body (the account's sign out and delete): an empty answer
   // Match status is read-only. POST keeps private pitch references out of URLs.
@@ -150,17 +184,8 @@ export async function apiCall({
     credentials === "same-origin" &&
     (call !== "account/chips/match" || !res.ok);
   if (res.status === 204) {
-    clearTimeout(timer);
     if (signedWrite) wrote(call, verb, {});
     return {};
-  }
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    data = null;
-  } finally {
-    clearTimeout(timer);
   }
   // a write the api refused may still have changed something (a purchase that ran
   // out of chips has not, but a signed-out one has ended the session): heard either way
