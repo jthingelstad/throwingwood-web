@@ -1918,6 +1918,45 @@ for (const kind of ["memory", "dynamo"]) {
     assert.deepEqual([row.unchecked, row.checkAsked], [undefined, undefined]);
   });
 
+  test(`${kind}: a badge count that failed is made good when the match is sent again`, async () => {
+    const { s, a, send } = await fastSetup();
+    const sent = { final: undefined };
+    s.engine.rule.countFail = true;
+    // kept and paid, but its answer waits on the count
+    assert.equal((await send(sent)).status, 503);
+    const played = () => s.store.get(`acct#${a.id}`, "badge#played");
+    const facts = () => s.engine.jobs.filter((j) => j.facts).length;
+    assert.equal(await played(), null);
+    const before = facts();
+    assert.equal((await send(sent)).status, 200);
+    assert.equal((await played()).count, 1);
+    assert.equal(facts(), before, "not played again");
+  });
+
+  test(`${kind}: a match that passes a check as another gives up keeps its pay`, async () => {
+    const { s, a, send } = await fastSetup();
+    await send();
+    const job = { ...s.asked[0], tries: 10 };
+    const { atomic } = s.store;
+    let raced = false;
+    // the last try gives up; before its write lands, the same match passes its check
+    s.store.atomic = async (ops) => {
+      if (!raced && ops.some((o) => o.remove && /^match#device#/.test(o.sk))) {
+        raced = true;
+        s.engine.rule.facts = null;
+        assert.deepEqual(await s.api.deviceCheck(s.asked[0]), {
+          deviceCheck: "ok",
+        });
+      }
+      return atomic.call(s.store, ops);
+    };
+    s.engine.rule.facts = { ok: false, why: "engine-error" };
+    assert.deepEqual(await s.api.deviceCheck(job), { deviceCheck: "gave-up" });
+    assert.equal(raced, true);
+    assert.deepEqual(await matchPays(s.store, a.id), [[15, null]]);
+    assert.equal((await rows(s.store, a.id, "match#device#")).length, 1);
+  });
+
   test(`${kind}: a hundred matches an hour from one account; the rest wait, and others go on`, async () => {
     const { s, a, send } = await fastSetup();
     const b = await s.signIn("bert@example.com");

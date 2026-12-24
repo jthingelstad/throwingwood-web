@@ -1714,7 +1714,8 @@ tries } }`) to check it: the push function reads the recording back from `record
     match the engine cannot play in any try (below), takes anything back, and never from a match that has passed its check. The match's tag and its line in "Your games" stay.
   - is asked for once: the ask is claimed on the row (`checkAsked`), and a match sent again
     asks again only when an hour has passed with no verdict. A match the account has already,
-    or that another was paid for, is never played again for being sent again.
+    or that another was paid for, is never played again for being sent again; one that has
+    passed its check has the account's badges counted again, in case that had failed.
   - cannot run (the reel function busy, an engine it does not carry, its own error, the
     engine throwing rather than answering, `engine-error`, logged as an `error` line
     `badges start`, `badges facts` or `badges job` with its message; the recording not
