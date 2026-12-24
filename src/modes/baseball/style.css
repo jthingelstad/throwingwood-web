@@ -83,7 +83,7 @@
   font-size: 14px;
 }
 .bb-line .bb-name {
-  width: 28%;
+  width: 31%;
   text-align: left;
 }
 .bb-line thead .bb-total {
@@ -93,11 +93,13 @@
   width: 8.4%;
 }
 .bb-line.bb-many .bb-name {
-  width: 24%;
+  width: 26%;
 }
 .bb-line tbody .bb-name span {
   display: block;
   overflow: hidden;
+  /* clear of the first inning's box */
+  margin-right: 5px;
   padding-left: 5px;
   border-left: 5px solid var(--marigold);
   font-size: 15px;
@@ -221,13 +223,13 @@
     padding-inline: 5px;
   }
   .bb-line .bb-name {
-    width: 30%;
+    width: 32%;
   }
   .bb-line thead th {
     font-size: 13px;
   }
   .bb-line.bb-many .bb-name {
-    width: 25%;
+    width: 27%;
   }
   /* ten runs in an inning: apart from the ones beside it */
   .bb-line.bb-many td.bb-ten {
@@ -555,6 +557,11 @@
   #ui .bb-bat {
     min-height: 60px;
   }
+}
+
+/* a card over the pitch: the throw's controls are gone, and the emote button with them */
+#ui:has(.bb-card) > .emote-bar {
+  display: none;
 }
 
 /* ---------- the whole pages: the final, the box score, the rules ---------- */
