@@ -1589,6 +1589,20 @@ browserTest(
   },
 );
 
+// A pitch with a PIN lets this page's player in, as the pitch server tells the api when
+// they are on it (backend/api/pitch-door.mjs): then they may follow it.
+async function letIn(page, code) {
+  const r = await page.request.get(`${env.base}/api/account`);
+  const { id } = (await r.json()).account;
+  const at = Date.now();
+  await rooms.api.accountStore.put({
+    pk: `acct#${id}`,
+    sk: `let-in#${code}`,
+    at,
+    exp: Math.floor(at / 1000) + 3600,
+  });
+}
+
 browserTest(
   "your pitches (3.0): Yours on Pick a pitch, a pitch's card, the owner's PIN and PULL UP STAKES",
   async () => {
@@ -1608,7 +1622,8 @@ browserTest(
       assert.equal(made.status(), 201, await made.text());
       const { code, tag } = (await made.json()).pitch;
       assert.match(tag, /^#[2-9A-HJKMNP-TV-Z]{8}$/);
-      // the other player follows it
+      // the other player follows it, once let in
+      await letIn(other, code);
       const follow = await other.request.put(
         `${env.base}/api/account/watch/${code}`,
         { headers },
@@ -1873,9 +1888,6 @@ browserTest(
       });
       assert.equal(made.status(), 201, await made.text());
       const { code } = (await made.json()).pitch;
-      await other.request.put(`${env.base}/api/account/watch/${code}`, {
-        headers,
-      });
       await mockList(other, (q) =>
         q.filter === "following"
           ? listOf([
@@ -1900,8 +1912,28 @@ browserTest(
       await other.waitForSelector(row, { timeout: 30000 });
       // follow is on the card alone: the row has none
       assert.equal(await other.$(`${row} [data-test*=follow]`), null);
+      // the pitch has not let them in: the card says why, and offers no FOLLOW
       await other.click(`${row} [data-test=pick-row-card]`);
-      await other.waitForSelector("[data-test=pitch-card-name]");
+      const band = "[data-test=pitch-card-following]";
+      await other.waitForSelector(`${band}[data-following='0']`);
+      assert.match(
+        await other.textContent(band),
+        /This pitch has a PIN\. Play here first, then follow it\./,
+      );
+      assert.equal(await other.$("[data-test=pitch-card-follow]"), null);
+      await other.click("[data-test=pitch-card-done]");
+      await other.waitForSelector("[data-test=pitch-card]", {
+        state: "detached",
+      });
+      // let in, FOLLOW is there and works
+      await letIn(other, code);
+      await other.click(`${row} [data-test=pick-row-card]`);
+      await other.waitForSelector(`${band}[data-following='0']`);
+      assert.equal(
+        await other.textContent("[data-test=pitch-card-follow]"),
+        "FOLLOW",
+      );
+      await other.click("[data-test=pitch-card-follow]");
       // its PIN is said by a lock and the word (the PitchCard board), never its digits
       assert.match(
         await other.textContent("[data-test=pitch-card-line]"),
