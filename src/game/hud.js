@@ -515,6 +515,8 @@ export class Hud {
     for (const r of over)
       if (r.top < top + c.height && r.bottom > top) top = r.bottom + 6;
     if (top !== c.top) style.top = `${Math.ceil(top)}px`;
+    // where it ends, for the far side's emote under it on a phone (replay.css)
+    this.root.style?.setProperty?.("--cue-b", `${Math.ceil(top + c.height)}px`);
   }
 
   text(el, value) {
