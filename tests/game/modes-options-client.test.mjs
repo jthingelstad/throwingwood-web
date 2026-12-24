@@ -141,6 +141,11 @@ browserTest(
         await page.innerText("[data-test=mode-how] .bb-rules"),
         /Nine innings[\s\S]*Tied after nine/,
       );
+      // whose game it is stands on the about page, not here (Jamie, 2026-12-23)
+      assert.doesNotMatch(
+        await page.innerText("[data-test=mode-how]:has(.bb-rules)"),
+        /Terveer/,
+      );
       await picture(page, `how-nine-${name}`);
       await page.keyboard.press("Escape");
       await play(page);
@@ -249,3 +254,9 @@ browserTest(
     assert.deepEqual(await pressed(a.page), ["9"]);
   },
 );
+
+test("the about page says whose game Baseball Kubb is", () =>
+  assert.match(
+    fs.readFileSync("content/about.md", "utf8"),
+    /Baseball Kubb was created by Andy Terveer/,
+  ));

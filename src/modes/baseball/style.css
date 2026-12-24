@@ -763,13 +763,6 @@
 .bb-how > header {
   padding-block: calc(var(--safe-top) + 12px) 12px;
 }
-.bb-how > footer {
-  flex-direction: column;
-  align-items: stretch;
-}
-.bb-how > footer .go {
-  flex: none;
-}
 /* a page of its own height on a wide screen */
 @media (min-width: 700px) and (min-height: 600px) {
   .bb-sheet {
@@ -811,10 +804,6 @@
   .bb-rules {
     grid-template-columns: 1fr 1fr;
     column-gap: 24px;
-  }
-  .bb-how > footer {
-    flex-direction: row;
-    align-items: center;
   }
 }
 
