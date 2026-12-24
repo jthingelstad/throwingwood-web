@@ -84,7 +84,7 @@ export function problems(code, words, lines = english()) {
           out.push(`${at}: the space at its start or end is not the English's`);
         const cannot = [...new Set(t.toLocaleUpperCase(code) + t)].filter(
           (c) =>
-            !drawn("text", c) || (/\p{L}/u.test(c) && !drawn("display", c)),
+            !drawn("text", c) || (/[\p{L}×]/u.test(c) && !drawn("display", c)),
         );
         if (cannot.length) out.push(`${at}: a font has no ${cannot.join(" ")}`);
       }
@@ -105,7 +105,9 @@ const FONTS = {
   ],
 };
 const sets = {};
+// (Londrina Solid has a "×", but it is a crossed box: a line that counts uses "x")
 export function drawn(font, char) {
+  if (font === "display" && char === "×") return false;
   sets[font] ??= new Set(FONTS[font].flatMap((f) => [...characters(f)]));
   return sets[font].has(char.codePointAt(0));
 }

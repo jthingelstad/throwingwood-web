@@ -462,7 +462,7 @@
   "TARGETS {0}X": {
     "de": "ZIELE {0}X",
     "sv": "MÅL {0}X",
-    "es": "OBJETIVOS ×{0}"
+    "es": "OBJETIVOS {0}X"
   },
   "TEAM A {0} · TEAM B {1}": {
     "de": "TEAM A {0} · TEAM B {1}",
@@ -882,7 +882,7 @@
   "x{0} in {1} s": {
     "de": "x{0} in {1} s",
     "sv": "x{0} om {1} s",
-    "es": "×{0} en {1} s"
+    "es": "x{0} en {1} s"
   },
   "you played {0}": {
     "de": "deine Spiele: {0}",

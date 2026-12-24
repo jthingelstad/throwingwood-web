@@ -64,6 +64,15 @@ test("a language in the picker is complete, in letters the fonts have", () => {
     assert.deepEqual(problems(code, words), []);
 });
 
+test("no line in any language has the font's crossed box for a times sign", () => {
+  for (const name of ["phrases", "sentences"])
+    assert.doesNotMatch(
+      fs.readFileSync(`src/game/${name}.json`, "utf8"),
+      /×/,
+      name,
+    );
+});
+
 test("the check finds what is missing, wrong or left over", () => {
   const lines = {
     phrases: { "Hello {0}": "Hello {0}", " and ": " and " },
@@ -87,6 +96,7 @@ test("the check finds what is missing, wrong or left over", () => {
     /no plural form "one"/,
   );
   assert.ok(drawn("display", "Å") && !drawn("display", "Ж"));
+  assert.ok(!drawn("display", "×"), "its × is a crossed box");
   assert.ok(characters("public/fonts/LondrinaSolid-Black.woff2").size > 200);
   assert.ok(Object.keys(english().phrases).length > 1000);
 });
