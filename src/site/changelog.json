@@ -40,12 +40,44 @@
   },
   {
     "part": "web",
-    "version": "3.2.84",
+    "version": "3.3.2",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "The privacy page says what the next version of the game keeps, and that you can stay signed in on several devices."
+    ]
+  },
+  {
+    "part": "web",
+    "version": "3.3.1",
     "date": "2026-12-24",
     "engine": "3.3.4",
     "notes": [
       "A game against the computer that you finish offline now reaches your account when you are back online, with its chips and badges.",
       "A school or a club can make more Quick Pitches in an hour from the same network."
+    ]
+  },
+  {
+    "part": "web",
+    "version": "3.3.0",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "Throwing Wood 3.3 is in the App Store for iPhone, iPad and Apple TV. Version 3.2 still plays online, and on iPhone and iPad it says that a new version is out."
+    ]
+  },
+  {
+    "part": "iphone",
+    "version": "3.3.0",
+    "channel": "app-store",
+    "date": "2026-12-24",
+    "build": 1031,
+    "engine": "3.3.4",
+    "notes": [
+      "Sign in with Apple: make a player in a tap, or link Apple to the one you have in Settings.",
+      "Kubb Stacking, in the options for the Backyard or a pitch of your own: thrown kubbs that touch in the opposing half stand together as a stack.",
+      "Bots send emotes, and a throw made just as your connection drops still counts when you are back.",
+      "The Apple TV gets 3.3 too. Friends on 3.2 can still join you, but Kubb Stacking needs everyone on 3.3."
     ]
   },
   {
