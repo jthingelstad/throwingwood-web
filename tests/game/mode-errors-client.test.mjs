@@ -79,13 +79,12 @@ browserTest(
 browserTest(
   "a mode whose code does not come the first time is there soon after",
   async () => {
-    const file = readdirSync(`${site.root}/assets`).find(
-      (f) =>
-        f.endsWith(".js") &&
-        readFileSync(`${site.root}/assets/${f}`, "utf8").includes(
-          "How Power Kubb plays",
-        ),
-    );
+    // the mode's own code: each language's file has its words too
+    const file = readdirSync(`${site.root}/assets`).find((f) => {
+      if (!f.endsWith(".js")) return false;
+      const code = readFileSync(`${site.root}/assets/${f}`, "utf8");
+      return code.includes("How Power Kubb plays") && code.includes("pw-next");
+    });
     const { ctx, page } = await player({ serviceWorkers: "block" });
     let refused = 0;
     await page.route(`**/assets/${file}*`, (route) =>

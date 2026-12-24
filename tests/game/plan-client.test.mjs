@@ -462,7 +462,12 @@ browserTest(
     const page = await open(env, "/practice/?nohowto=1", "desktop");
     try {
       await waitPhase(page, "aim", 10000);
-      await page.focus("[data-test=arc-plate]");
+      // (Enter is the plate's for a player who went to it with Tab: game-input.js)
+      const at0 = () =>
+        page.evaluate(() => document.activeElement?.dataset?.test);
+      for (let i = 0; i < 20 && (await at0()) !== "arc-plate"; i++)
+        await page.keyboard.press("Tab");
+      assert.equal(await at0(), "arc-plate");
       await page.keyboard.press("Enter");
       await nextFrame(page);
       await nextFrame(page);
