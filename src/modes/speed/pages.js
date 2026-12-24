@@ -243,8 +243,10 @@ export function end(ctx) {
 
       // your best: a time counts for it once the race is known to stand
       const bestLine = h("p.sp-end-best");
+      // (a faster time than it is about to be the new one: nothing until then)
       const sayBest = () => {
         const best = bestOf(view?.game);
+        if (best != null && me.time != null && me.time < best) return;
         bestLine.textContent =
           best != null ? sentence`Your best ${finish(best)}` : "";
       };

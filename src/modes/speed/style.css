@@ -40,11 +40,14 @@
 /* the clock and the two races under it */
 #ui[data-variant="speed"] {
   --sp-clock-size: clamp(50px, 15vw, 78px);
+  --sp-big-top: 21%;
 }
 .sp-top {
   position: absolute;
   top: calc(6px + env(safe-area-inset-top, 0px));
   left: 50%;
+  /* (from the middle it would get half the screen at most, and long names left it) */
+  width: max-content;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -304,7 +307,7 @@
   transform: translateX(-50%);
 }
 .sp-big {
-  top: 21%;
+  top: var(--sp-big-top);
   font-size: 58px;
   -webkit-text-stroke-width: 9px;
   animation: sp-call 1.1s ease-out forwards;
@@ -620,8 +623,12 @@
   .sp-batons {
     font-size: 20px;
   }
+  /* both under the two lanes, which end at 200 px */
   .sp-small {
-    top: 212px;
+    top: 206px;
+  }
+  #ui[data-variant="speed"] {
+    --sp-big-top: max(21%, 232px);
   }
   .sp-end-in {
     max-width: 640px;
@@ -636,6 +643,7 @@
     top: calc(4px + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
+    width: auto;
     transform: none;
     display: grid;
     grid-template-columns:
@@ -807,10 +815,14 @@
 }
 /* your finish and its time in the middle: the throw's verdict (KING!) under them */
 #ui[data-variant="speed"]:has(.sp-big.sp-finish) .center {
-  top: max(var(--center-t, 0px), calc(21% + 130px));
+  top: max(var(--center-t, 0px), calc(var(--sp-big-top) + 130px));
 }
 #ui[data-variant="speed"]:has(.sp-big.sp-finish) .king-word {
-  top: calc(21% + 184px);
+  top: calc(var(--sp-big-top) + 184px);
+}
+/* a king down in Kubb 99: the throw's words wait under KING!, where both would stand */
+#ui[data-variant="speed"]:has(.king-word) .verdicts {
+  visibility: hidden;
 }
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
