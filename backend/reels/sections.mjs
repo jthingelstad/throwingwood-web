@@ -19,6 +19,7 @@ import { Engine } from "../../src/engine/index.js";
 import { useRoomEngine } from "../../src/net/lobby.js";
 import { matchInfo } from "../api/push.mjs";
 import { carriedLookup } from "./carried.mjs";
+import { byIn, holdSenders } from "./senders.mjs";
 import { majorMinor } from "./tag.mjs";
 import {
   closedOnTime,
@@ -117,7 +118,9 @@ function playSection(e, s, first) {
       s.home && s.variant && !(last && i === s.log.length - 1)
         ? undefined
         : (x?.h ?? undefined),
+    ...(s.home ? {} : byIn(x)),
   }));
+  const notTheirs = holdSenders(e, log);
   const load = (from, part) => {
     e.call("replayLoad", {
       ...from,
@@ -178,6 +181,7 @@ function playSection(e, s, first) {
     const step = stepOf(info, last);
     if (step) return { step };
   }
+  if (notTheirs()) return { step: "sender" };
   const mine = e.snapshot();
   if (!last)
     return mine === whole(e, s.to)

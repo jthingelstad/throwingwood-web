@@ -426,8 +426,7 @@ browserTest(
       await host.click("[data-test=lobby-start]");
       await until(other, () => window.__kubb.pitch.mode === "match");
       // the host commits an action whose snapshot is the forgery. On engine 1.5 the
-      // other page refuses the action itself (a resignation for a side the host is not
-      // on) and is out of step: it never asks for the head, and a resync's head is
+      // other page refuses the action itself (a punishment kubb when there is none) and is out of step: it never asks for the head, and a resync's head is
       // made again from the log, never taken
       await host.evaluate(async (snap) => {
         const { pitch } = window.__kubb;
@@ -436,7 +435,7 @@ browserTest(
           id: "forged-1",
           n: pitch.local.n,
           seq: pitch.local.seq + 1,
-          a: { type: "resign", side: "B" },
+          a: { type: "punish", x: 0, y: 0 },
           h: "forged",
           snap,
         });

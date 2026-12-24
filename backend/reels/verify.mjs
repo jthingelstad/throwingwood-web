@@ -22,6 +22,8 @@
 //            (checkCpu), each person's throw one the dial could make (checkThrows),
 //            every name one the engine allows (names: "check"), and the match over at
 //            its last action
+//   sender   every action sent by whoever the engine says may (senders.mjs), where the
+//            log says who sent it
 //   snap     the final snapshot the pitch kept (what a link shows: the winner, the
 //            turn, how, where the pieces lie) exactly the engine's own after the last
 //            action (a long match's wire form is expanded first)
@@ -36,6 +38,7 @@ import { useRoomEngine } from "../../src/net/lobby.js";
 import { matchInfo } from "../api/push.mjs";
 import { carriedLookup } from "./carried.mjs";
 import { variantOf } from "./cuts.mjs";
+import { byIn, holdSenders } from "./senders.mjs";
 import { majorMinor } from "./tag.mjs";
 
 const no = (why, step) => ({ ok: false, why, step });
@@ -137,19 +140,21 @@ export async function verifyMatch({
       (said.level !== null && said.level !== plays.level)
     )
       return no("does-not-replay", "computer-side");
+    let notTheirs;
     try {
       const input = {
         ...(typeof r.start === "string"
           ? { start: r.start }
           : { setup: r.setup }),
         h0: r.h0 ?? undefined,
-        log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined })),
+        log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined, ...byIn(x) })),
         snap: r.snap,
         players: r.players ?? undefined,
         names: "check",
         checkCpu: true,
         checkThrows: true,
       };
+      notTheirs = holdSenders(e, input.log);
       if (facts && e.has("verifiedFacts")) {
         const out = e.call("badges.verify", {
           ...input,
@@ -157,6 +162,8 @@ export async function verifyMatch({
           where: "pitch",
           series: facts.series,
         });
+        if (out?.ok === true && notTheirs())
+          return no("does-not-replay", "sender");
         return out?.ok === true
           ? { ok: true, engine: e.version ?? null, facts: out }
           : no("does-not-replay", out?.step ?? "load");
@@ -172,6 +179,7 @@ export async function verifyMatch({
     if (info.outOfBounds) return no("does-not-replay", "bounds");
     if (info.differs) return no("does-not-replay", "hash");
     if (!info.over) return no("does-not-replay", "not-over");
+    if (notTheirs()) return no("does-not-replay", "sender");
     const mine = e.snapshot();
     let theirs = r.snap;
     if (theirs !== mine && e.has("snapshotTransfer"))
@@ -298,6 +306,7 @@ async function verifyMode(r, own, variant, { started, home }) {
       // page that was stalled) may all carry the last one's hash
       h: home && i < r.log.length - 1 ? undefined : (x?.h ?? undefined),
       ts: x?.ts ?? undefined,
+      ...(home ? {} : byIn(x)),
     }));
     const engine = e.version ?? own.engine;
     const facts = (out) => ({
@@ -324,6 +333,7 @@ async function verifyMode(r, own, variant, { started, home }) {
         for (const seat of Object.values(out.seats)) seat.ownClock = true;
       return facts(out);
     }
+    const notTheirs = holdSenders(e, log);
     const out = e.call("modeFacts", {
       ...(typeof r.start === "string"
         ? { start: r.start }
@@ -337,6 +347,7 @@ async function verifyMode(r, own, variant, { started, home }) {
       lateness: true,
     });
     if (out?.ok !== true) return no("does-not-replay", out?.step ?? "load");
+    if (notTheirs()) return no("does-not-replay", "sender");
     // a race's actions carry times its players' devices wrote: no verdict until the engine
     // says it held them to the pitch's stamps
     if (JSON.parse(r.snap).race) {
