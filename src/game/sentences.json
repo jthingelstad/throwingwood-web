@@ -55,9 +55,9 @@
     "es": "Pídeselo a {0}."
   },
   "Batons keep coming until three strikes. Tied after {0}? Most kings wins, then a throw-off: one baton each, away first.": {
-    "de": "Wirf bis zum dritten Strike. Gleichstand nach {0}? Mehr Könige gewinnen. Danach Stechen mit je einem Wurfholz, Gäste zuerst.",
-    "sv": "Kasta tills du har tre strikes. Lika efter {0}? Flest kungar vinner. Sedan särspel med en kastpinne var, bortalaget först.",
-    "es": "Sigues lanzando hasta sumar tres strikes. Si hay empate tras {0}, gana quien derribó más reyes. Si sigue el empate, cada equipo lanza un palo. Empieza el visitante."
+    "de": "Du wirfst weiter bis zum dritten Strike. Gleichstand nach {0} Innings? Dann gewinnt, wer mehr Könige hat. Sonst gibt es ein Stechen mit je einem Wurfholz, das Gastteam beginnt.",
+    "sv": "Kasta tills du har tre strikes. Lika efter {0} omgångar? Då vinner den med flest kungar. Är det fortfarande lika blir det särspel: en kastpinne var, bortalaget först.",
+    "es": "Sigues lanzando hasta sumar tres strikes. Si hay empate tras {0} entradas, gana quien haya derribado más reyes. Si sigue el empate, cada equipo lanza un palo. Empieza el visitante."
   },
   "Best {0}": {
     "de": "Bestwert: {0}",
@@ -126,7 +126,7 @@
   },
   "Final · Baseball Kubb · {0} innings": {
     "de": "Endstand · Baseball Kubb · {0} Innings",
-    "sv": "Slut · Baseball Kubb · {0} omgångar",
+    "sv": "Slutresultat · Baseball Kubb · {0} omgångar",
     "es": "Final · Baseball Kubb · {0} entradas"
   },
   "For this game: {0}": {
@@ -216,7 +216,7 @@
   },
   "Most kubbs down at {0}": {
     "de": "Die meisten Kubbs nach {0}",
-    "sv": "Flest fällda kubbar vid {0}",
+    "sv": "Flest fällda kubbar efter {0}",
     "es": "Más kubbs derribados en {0}"
   },
   "Need {0} more": {
@@ -235,9 +235,9 @@
     "es": "Modo siguiente: {0}"
   },
   "Next throw: {0} land{1}": {
-    "de": "Gleich landen {0}",
-    "sv": "Snart landar {0}",
-    "es": "Luego caen {0}"
+    "de": "Nächster Wurf: +{0}",
+    "sv": "Nästa kast: {0} landar",
+    "es": "Al lanzar caen: {0}"
   },
   "Next: {0}": {
     "de": "Weiter: {0}",
@@ -285,19 +285,19 @@
     "es": "Quedó un kubb de campo en pie. Pasa a la línea de fondo de {0}."
   },
   "One kubb too many cracks your pitch. {0} cracks and you are out.": {
-    "de": "Ein Kubb zu viel lässt dein Spielfeld reißen. Mit {0} Rissen bist du raus.",
-    "sv": "En kubb för mycket spräcker din plan. Vid {0} sprickor är du ute.",
+    "de": "Ein Kubb zu viel lässt dein Spielfeld reißen. Bei {0} Rissen bist du raus.",
+    "sv": "En kubb för mycket och planen spricker. Vid {0} sprickor är du ute.",
     "es": "Un kubb de más abre una grieta en tu campo. Con {0} grietas quedas fuera."
   },
   "One move a baton. The meter holds {0}. Topple the king early and you still lose, whatever knocked him over.": {
-    "de": "Ein Zug pro Wurfholz. Die Anzeige fasst {0}. Fällt der König zu früh, verlierst du, egal wodurch er fiel.",
+    "de": "Ein Kraftzug pro Wurfholz. Die Anzeige fasst {0}. Fällt der König zu früh, verlierst du trotzdem, egal, was ihn umgeworfen hat.",
     "sv": "Ett drag per kastpinne. Mätaren rymmer {0}. Faller kungen för tidigt förlorar du, oavsett vad som fällde honom.",
     "es": "Una jugada por palo. El medidor admite hasta {0}. Si el rey cae antes de tiempo, pierdes sin importar qué lo derribó."
   },
   "Only {0} left": {
     "de": "Nur noch {0}",
     "sv": "Bara {0} kvar",
-    "es": "Solo quedan {0}"
+    "es": "Solo queda {0}"
   },
   "Out, {0} of {1} in": {
     "de": "Raus, {0} von {1} übrig",
@@ -370,7 +370,7 @@
     "es": "Ronda {0}"
   },
   "Runs and kings are level. One baton each at the other baseline, {0} first. A hit beats a miss.": {
-    "de": "Gleichstand bei Runs und Königen. Je ein Wurfholz auf die andere Grundlinie, {0} beginnt. Treffer schlägt Fehlwurf.",
+    "de": "Gleichstand bei Runs und Königen. Je ein Wurfholz auf die gegnerische Grundlinie, {0} beginnt. Treffer schlägt Fehlwurf.",
     "sv": "Lika på poäng och kungar. En kastpinne var mot motsatt baslinje, {0} först. Träff slår miss.",
     "es": "Empate en carreras y reyes. Un palo por equipo contra la línea de fondo rival. Empieza {0}. Un acierto gana a un fallo."
   },
@@ -510,8 +510,8 @@
     "es": "La barra vuelve a empezar rumbo a {0}."
   },
   "The king fell before its time: {0} gets a run and a king, and the pitch stands again.": {
-    "de": "Der König fiel zu früh. {0} erhält einen Run und einen König. Das Feld wird neu aufgebaut.",
-    "sv": "Kungen föll för tidigt. {0} får en poäng och en kung. Planen ställs upp igen.",
+    "de": "Der König fiel zu früh. {0} bekommt einen Run und einen König. Das Feld wird neu aufgebaut.",
+    "sv": "Kungen föll för tidigt. {0} får en poäng och en kung. Allt ställs upp igen.",
     "es": "El rey cayó antes de tiempo. {0} suma una carrera y un rey. Se vuelven a colocar las piezas."
   },
   "The king fell before your {0} kubbs": {
@@ -570,19 +570,19 @@
     "es": "Lanzamiento: {0}"
   },
   "Tied after {0}": {
-    "de": "Gleichstand nach {0}",
-    "sv": "Lika efter {0}",
-    "es": "Empate tras {0}"
+    "de": "Gleichstand nach {0} Innings",
+    "sv": "Lika efter {0} omgångar",
+    "es": "Empate tras {0} entradas"
   },
   "Tied {0} to {1} after {2}, and level on kings. Settled in round {3}.": {
-    "de": "Gleichstand {0} zu {1} nach {2}, auch bei Königen. Entscheidung in Runde {3}.",
-    "sv": "Lika {0} mot {1} efter {2} och lika många kungar. Avgörande i runda {3}.",
-    "es": "Empate de {0} a {1} tras {2}, también en reyes. La ronda {3} decidió la partida."
+    "de": "Gleichstand {0} zu {1} nach {2} Innings, auch bei den Königen. Entscheidung in Runde {3}.",
+    "sv": "Lika {0}–{1} efter {2} omgångar och lika många kungar. Avgjordes i runda {3}.",
+    "es": "Empate de {0} a {1} tras {2} entradas, también en reyes. La ronda {3} decidió la partida."
   },
   "Tied {0} to {1} after {2}. {3} to {4} settles it.": {
-    "de": "Gleichstand {0} zu {1} nach {2}. Entscheidung mit {3} zu {4}.",
-    "sv": "Lika {0} mot {1} efter {2}. {3} mot {4} avgör.",
-    "es": "Empate de {0} a {1} tras {2}. El resultado de {3} a {4} decidió la partida."
+    "de": "Gleichstand {0} zu {1} nach {2} Innings. Das entscheidet: {3} zu {4}.",
+    "sv": "Lika {0}–{1} efter {2} omgångar. {3} mot {4} avgör.",
+    "es": "Empate de {0} a {1} tras {2} entradas. {3} a {4}: eso decidió la partida."
   },
   "Tied. The next run wins it for {0}. No limit on batons.": {
     "de": "Gleichstand. Der nächste Run bringt {0} den Sieg. Unbegrenzt viele Wurfhölzer.",
@@ -677,16 +677,16 @@
   "You came {0} of {1}": {
     "de": "Du bist auf Platz {0} von {1}",
     "sv": "Du kom {0} av {1}",
-    "es": "Quedaste en el puesto {0} de {1}"
+    "es": "Quedaste {0} de {1}"
   },
   "You came {0} of {1}.": {
     "de": "Du bist auf Platz {0} von {1}.",
     "sv": "Du kom {0} av {1}.",
-    "es": "Quedaste en el puesto {0} de {1}."
+    "es": "Quedaste {0} de {1}."
   },
   "You can keep waiting, or end the game now. It counts as a win for you, as if {0} had resigned.": {
-    "de": "Warte weiter oder beende das Spiel jetzt. Du gewinnst, als hätte {0} aufgegeben.",
-    "sv": "Vänta lite till eller avsluta nu. Du vinner som om {0} hade gett upp.",
+    "de": "Du kannst weiter warten oder das Spiel jetzt beenden. Dann gewinnst du, als hätte {0} aufgegeben.",
+    "sv": "Du kan vänta lite till eller avsluta spelet nu. Då räknas det som vinst för dig, som om {0} hade gett upp.",
     "es": "Puedes seguir esperando o terminar la partida ahora. La victoria será tuya, como si {0} se hubiera rendido."
   },
   "You cracked {0}": {
@@ -726,7 +726,7 @@
   },
   "Your best move took {0} kubbs": {
     "sv": "Ditt bästa drag fällde {0} kubbar",
-    "de": "Dein bester Zug traf {0} Kubbs",
+    "de": "Dein bester Kraftzug hat {0} Kubbs umgeworfen",
     "es": "En tu mejor jugada derribaste {0} kubbs"
   },
   "Your best {0}": {
@@ -735,8 +735,8 @@
     "es": "Tu récord de {0}"
   },
   "Your field holds {0}. One more and your pitch cracks. {1} cracks and you are out.": {
-    "de": "Auf dein Spielfeld passen {0}. Bei einem mehr reißt es. Mit {1} Rissen bist du raus.",
-    "sv": "Din plan rymmer {0}. En till och planen spricker. Vid {1} sprickor är du ute.",
+    "de": "Auf dein Spielfeld passen {0} Kubbs. Einer mehr, und es reißt. Bei {1} Rissen bist du raus.",
+    "sv": "Du har plats för {0} fältkubbar. En till och planen spricker. Vid {1} sprickor är du ute.",
     "es": "En tu campo caben {0}. Uno más y se abre una grieta. Con {1} grietas quedas fuera."
   },
   "Your {0} {1}.": {
@@ -770,8 +770,8 @@
     "es": "bloqueos: {0}"
   },
   "earned {0}, spent {1}": {
-    "de": "{0} erhalten, {1} verbraucht",
-    "sv": "tjänade {0}, använde {1}",
+    "de": "{0} gesammelt, {1} eingesetzt",
+    "sv": "samlade {0}, använde {1}",
     "es": "ganada: {0}, gastada: {1}"
   },
   "end {0}{1}{2}": {
@@ -1030,9 +1030,9 @@
     "es": "Insignia {0}, {1}"
   },
   "{0} batons left": {
-    "de": "Noch {0} Wurfhölzer",
+    "de": "Wurfhölzer übrig: {0}",
     "sv": "{0} kastpinnar kvar",
-    "es": "Quedan {0} palos"
+    "es": "Palos restantes: {0}"
   },
   "{0} bats first": {
     "de": "{0} schlägt zuerst",
@@ -1097,7 +1097,7 @@
   "{0} field kubbs were left standing. They join {1}’s baseline.": {
     "de": "{0} Feldkubbs blieben stehen. Sie kommen auf die Grundlinie von {1}.",
     "sv": "{0} fältkubbar står kvar. De flyttas till baslinjen för {1}.",
-    "es": "Quedaron {0} kubbs de campo en pie. Pasan a la línea de fondo de {1}."
+    "es": "{0} kubbs de campo quedaron en pie. Pasan a la línea de fondo de {1}."
   },
   "{0} for {1} this half.": {
     "de": "{0} für {1} in dieser Hälfte.",
@@ -1135,7 +1135,7 @@
     "es": "{0} aún tenía {1} {2}."
   },
   "{0} has changed since you started it. Start a new one to play by the rules as they are now.": {
-    "de": "Seit deinem Start hat sich {0} geändert. Beginne ein neues Spiel mit den aktuellen Regeln.",
+    "de": "{0} hat sich geändert, seit du das Spiel begonnen hast. Beginne ein neues Spiel mit den aktuellen Regeln.",
     "sv": "{0} har ändrats sedan du började. Starta ett nytt spel med de nya reglerna.",
     "es": "{0} cambió desde que empezaste. Inicia otra partida para jugar con las reglas actuales."
   },
@@ -1166,11 +1166,11 @@
   },
   "{0} in the field": {
     "de": "{0} im Feld",
-    "sv": "{0} på planen",
+    "sv": "fältkubbar: {0}",
     "es": "{0} en el campo"
   },
   "{0} inkasts {1}, then bats.": {
-    "de": "{0} wirft {1} ein und schlägt dann.",
+    "de": "Einwurf für {0}: {1}. Dann geht es an den Schlag.",
     "sv": "{0} kastar in {1} och slår sedan.",
     "es": "{0} lanza {1} y luego batea."
   },
@@ -1180,14 +1180,14 @@
     "es": "{0} entradas"
   },
   "{0} is away. It is their turn: it keeps for a week.": {
-    "de": "{0} ist weg. Der Zug bleibt eine Woche offen.",
-    "sv": "{0} är borta. Turen väntar i en vecka.",
+    "de": "{0} ist gerade nicht da, ist aber am Zug. Das Spiel bleibt eine Woche offen.",
+    "sv": "{0} är på tur men är borta just nu. Spelet väntar i en vecka.",
     "es": "{0} está ausente. Tiene una semana para jugar su turno."
   },
   "{0} is choosing to bat first or last.": {
     "de": "{0} entscheidet, wer zuerst schlägt.",
-    "sv": "{0} väljer att slå först eller sist.",
-    "es": "{0} está eligiendo si batea primero o después."
+    "sv": "{0} väljer mellan att slå först och sist.",
+    "es": "{0} está eligiendo si batea primero o al final."
   },
   "{0} is off the team.": {
     "de": "{0} ist nicht mehr im Team.",
@@ -1261,12 +1261,12 @@
   },
   "{0} needs one to stay in it": {
     "de": "{0} braucht einen Treffer zum Ausgleich",
-    "sv": "{0} behöver en träff för att stanna kvar",
+    "sv": "{0} behöver en träff för att hänga kvar",
     "es": "{0} necesita un acierto para seguir en juego"
   },
   "{0} needs {1} to tie and {2} to win. No limit on batons.": {
-    "de": "{0} braucht {1} zum Ausgleich und {2} zum Sieg. Unbegrenzt viele Wurfhölzer.",
-    "sv": "{0} behöver {1} för lika och {2} för seger. Obegränsat med kastpinnar.",
+    "de": "{0} muss zum Ausgleich noch {1} Mal punkten, zum Sieg {2} Mal. Unbegrenzt viele Wurfhölzer.",
+    "sv": "{0} behöver {1} poäng för att kvittera och {2} för att vinna. Obegränsat med kastpinnar.",
     "es": "{0} necesita {1} para empatar y {2} para ganar. Sin límite de palos."
   },
   "{0} none": {
@@ -1296,7 +1296,7 @@
   },
   "{0} of the {1}, {2}": {
     "de": "{0} im {1} Inning, {2}",
-    "sv": "{0} i {1} omgången, {2}",
+    "sv": "{0} av {1} omgången, {2}",
     "es": "{0} de la {1} entrada, {2}"
   },
   "{0} of {1}": {
@@ -1435,7 +1435,7 @@
     "es": "{0} jugadores a la vez, cada uno en su campo. Gana quien quede en juego al final."
   },
   "{0} playing": {
-    "de": "{0} spielen",
+    "de": "Im Spiel: {0}",
     "sv": "{0} spelar",
     "es": "{0} jugando"
   },
@@ -1457,7 +1457,7 @@
   "{0} resigned in the {1}.": {
     "de": "Aufgabe im {1} Inning: {0}.",
     "sv": "{0} gav upp i {1} omgången.",
-    "es": "{0} se rindió en la {1} entrada."
+    "es": "{0}: rendición en la {1} entrada."
   },
   "{0} s ahead": {
     "de": "{0} s vorn",
@@ -1490,7 +1490,7 @@
     "es": "{0} configura estas opciones."
   },
   "{0} spent {1}": {
-    "de": "{0} hat {1} verbraucht",
+    "de": "{0} hat {1} eingesetzt",
     "sv": "{0} använde {1}",
     "es": "{0} gastó {1}"
   },
@@ -1551,7 +1551,7 @@
   },
   "{0} to {1}": {
     "de": "{0} zu {1}",
-    "sv": "{0} mot {1}",
+    "sv": "{0}–{1}",
     "es": "{0} a {1}"
   },
   "{0} toppled the king early": {
@@ -1585,9 +1585,9 @@
     "es": "{0} contra {1}, turno {2}"
   },
   "{0} wait": {
-    "de": "{0} warten",
+    "de": "{0} wartend",
     "sv": "{0} väntar",
-    "es": "{0} esperan"
+    "es": "{0} en espera"
   },
   "{0} was not sent. {1}": {
     "de": "Nicht gesendet: {0}. {1}",
@@ -1681,7 +1681,7 @@
   },
   "{0} {1} to {2}": {
     "de": "{0} {1} zu {2}",
-    "sv": "{0} {1} mot {2}",
+    "sv": "{0} med {1}–{2}",
     "es": "{0} {1} a {2}"
   },
   "{0} {1}S FOR THEM.": {
@@ -1710,17 +1710,17 @@
     "es": "{0} · contra {1}"
   },
   "{0} · {1} at bat": {
-    "de": "{0} · {1} am Schlag",
+    "de": "{0} Inning · {1} am Schlag",
     "sv": "{0} · {1} slår",
     "es": "{0} · {1} al bate"
   },
   "{0} · {1} inkasts": {
-    "de": "{0} · {1} wirft ein",
+    "de": "{0} Inning · {1} wirft ein",
     "sv": "{0} · {1} kastar in",
     "es": "{0} · {1} lanza kubbs"
   },
   "{0} · {1} inkasts, {2} of {3}": {
-    "de": "{0} · {1} wirft ein, {2} von {3}",
+    "de": "{0} Inning · {1} wirft ein, {2} von {3}",
     "sv": "{0} · {1} kastar in, {2} av {3}",
     "es": "{0} · {1} lanza kubbs, {2} de {3}"
   },
@@ -1730,22 +1730,22 @@
     "es": "{0} · quedan {1}"
   },
   "{0} · {1} places a kubb": {
-    "de": "{0} · {1} platziert einen Kubb",
+    "de": "{0} Inning · {1} platziert einen Kubb",
     "sv": "{0} · {1} placerar en kubb",
     "es": "{0} · {1} coloca un kubb"
   },
   "{0} · {1} raises": {
-    "de": "{0} · {1} stellt auf",
-    "sv": "{0} · {1} reser",
+    "de": "{0} Inning · {1} stellt auf",
+    "sv": "{0} · {1} reser kubbar",
     "es": "{0} · {1} pone los kubbs de pie"
   },
   "{0} · {1}, at the king": {
-    "de": "{0} · {1}, auf den König",
+    "de": "{0} Inning · {1}, auf den König",
     "sv": "{0} · {1}, mot kungen",
     "es": "{0} · {1}, apunta al rey"
   },
   "{0} · {1}, one strike to go": {
-    "de": "{0} · {1}, noch ein Strike",
+    "de": "{0} Inning · {1}, noch ein Strike",
     "sv": "{0} · {1}, en strike kvar",
     "es": "{0} · {1}, falta un strike"
   },
@@ -1755,8 +1755,8 @@
     "es": "¡{0}!"
   },
   "{0}'s best move took {1} kubbs": {
-    "sv": "Bästa draget för {0} fällde {1} kubbar",
-    "de": "Bester Zug von {0}: {1} Kubbs",
+    "sv": "Bästa draget från {0} fällde {1} kubbar",
+    "de": "Bester Kraftzug von {0}: {1} Kubbs",
     "es": "{0} derribó {1} kubbs en su mejor jugada"
   },
   "{0}'s bomb took the king": {
@@ -1777,7 +1777,7 @@
   "{0}'s king is open": {
     "de": "Der König von {0} ist frei",
     "sv": "Kungen är fri för {0}",
-    "es": "Ya se puede atacar al rey de {0}"
+    "es": "El rey de {0} quedó al descubierto"
   },
   "{0}'s name": {
     "de": "Name von {0}",
@@ -1790,13 +1790,13 @@
     "es": "Campo de {0}"
   },
   "{0}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.": {
-    "de": "Die Regeln für {0} haben sich während des Spiels geändert. Startet hier neu. Ihr bleibt beide auf diesem Spielfeld.",
-    "sv": "Reglerna för {0} ändrades under spelet. Starta om här. Ni stannar båda på planen.",
+    "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. Starte hier ein neues. Ihr bleibt beide auf diesem Spielfeld.",
+    "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. Starta ett nytt här. Ni stannar båda kvar på planen.",
     "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. Inicia otra aquí para que ambos sigan en este campo."
   },
   "{0}'s rules changed while this game was being played, so it cannot go on. {1} can start a new one here, or you can make one of your own.": {
-    "de": "Die Regeln für {0} haben sich während des Spiels geändert. {1} kann hier neu starten, oder du beginnst ein eigenes Spiel.",
-    "sv": "Reglerna för {0} ändrades under spelet. {1} kan starta om här, eller så kan du skapa ett eget spel.",
+    "de": "Die Regeln von {0} haben sich während des Spiels geändert, deshalb geht es nicht weiter. {1} kann hier ein neues starten, oder du erstellst ein eigenes.",
+    "sv": "Reglerna för {0} ändrades under spelet, så det kan inte fortsätta. {1} kan starta ett nytt här, eller så kan du skapa ett eget.",
     "es": "Las reglas de {0} cambiaron durante la partida y no se puede continuar. {1} puede iniciar otra aquí o puedes crear una tú."
   },
   "{0}'s time. {1}.": {
@@ -1837,7 +1837,7 @@
   "{0}. Try again": {
     "de": "{0}. Versuch es erneut",
     "sv": "{0}. Försök igen",
-    "es": "{0}. Volver a intentar"
+    "es": "{0}. Vuelve a intentarlo"
   },
   "{0}. Your profile": {
     "de": "{0}. Dein Profil",
@@ -1852,7 +1852,7 @@
   "{0}: how well the computer plays": {
     "de": "{0}: So gut spielt der Computer",
     "sv": "{0}: hur bra datorn spelar",
-    "es": "{0} determina el nivel de juego de la computadora"
+    "es": "{0}: nivel de juego de la computadora"
   },
   "{0}: out": {
     "de": "{0}: raus",

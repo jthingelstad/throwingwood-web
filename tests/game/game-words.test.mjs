@@ -205,7 +205,7 @@ test("decimal values keep engine precision and player names while using local pu
       laneWords("Ace 1.0", { left: 4, batons: 2, out: "early" }),
       lang === "sv"
         ? "Ace 1.0: 1 av 5 kubbar fällda, kastpinnar: 2, ute"
-        : "Ace 1.0: 1 von 5 Kubbs gefallen, Wurfhölzer: 2, ausgeschieden",
+        : "Ace 1.0: 1 von 5 Kubbs gefallen, Wurfhölzer: 2, raus",
     );
     assert.equal(
       standing({ left: 4 }, { left: 4 }).words,

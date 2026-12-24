@@ -11,7 +11,7 @@
   },
   " Spend it": {
     "sv": " Använd den",
-    "de": " Einlösen",
+    "de": " Setze sie ein",
     "es": " Úsala"
   },
   " and ": {
@@ -345,7 +345,7 @@
     "es": "Un kubb recién lanzado celebra antes de tiempo al caer y, horrorizado, rebota más allá de la estaca lateral."
   },
   "A field kubb left standing joins the baseline you were attacking.": {
-    "sv": "En fältkubb som står kvar flyttas till baslinjen du attackerade.",
+    "sv": "En fältkubb som står kvar flyttas till baslinjen du kastade mot.",
     "de": "Ein stehen gebliebener Feldkubb kommt auf die Grundlinie, die du angegriffen hast.",
     "es": "Un kubb de campo que quede en pie se suma a la línea de fondo que atacabas."
   },
@@ -410,8 +410,8 @@
     "es": "Una ráfaga de viento atrapa una cometa del Parque y arrastra a un palo aterrorizado fuera del globo."
   },
   "A half ends after six batons, or sooner on three misses.": {
-    "sv": "En halvomgång slutar efter sex kastpinnar eller vid tre missar.",
-    "de": "Eine Hälfte endet nach sechs Wurfhölzern oder schon nach drei Fehlwürfen.",
+    "sv": "En halvomgång är slut efter sex kastpinnar, eller tidigare vid tre missar.",
+    "de": "Eine Inninghälfte endet nach sechs Wurfhölzern, bei drei Fehlwürfen auch früher.",
     "es": "Cada media entrada termina tras seis palos o antes si hay tres fallos."
   },
   "A house pitch always has a seat.": {
@@ -877,7 +877,7 @@
   "Ahead when time ran out": {
     "sv": "I ledningen när tiden gick ut",
     "de": "In Führung, als die Zeit ablief",
-    "es": "En cabeza al acabarse el tiempo"
+    "es": "Ibas ganando cuando se acabó el tiempo"
   },
   "Aim": {
     "sv": "Sikta",
@@ -987,7 +987,7 @@
   "Another game, with everyone here": {
     "sv": "Ett spel till med alla här",
     "de": "Noch ein Spiel mit allen hier",
-    "es": "Otra partida con todos los presentes"
+    "es": "Otro juego, con todos los que están aquí"
   },
   "Anyone new needs the link and the PIN to play or watch, like a lock on the gate.": {
     "sv": "Nya spelare behöver länken och PIN-koden för att spela eller titta, precis som en nyckel till grinden.",
@@ -1045,8 +1045,8 @@
     "es": "Pídeselo al anfitrión."
   },
   "At GO, knock down your five baseline kubbs. Every throw is from your baseline.": {
-    "sv": "Fäll dina fem baskubbar vid KÖR. Alla kast görs från din baslinje.",
-    "de": "Wirf bei LOS deine fünf Basiskubbs um. Wirf immer von deiner Grundlinie.",
+    "sv": "På KÖR ska du fälla dina fem baskubbar. Du kastar alltid från din baslinje.",
+    "de": "Bei LOS wirfst du deine fünf Basiskubbs um. Geworfen wird immer von deiner Grundlinie.",
     "es": "Cuando veas «YA», derriba tus cinco kubbs de base. Lanza siempre desde tu línea de fondo."
   },
   "At bat": {
@@ -1075,7 +1075,7 @@
     "es": "En cada entrada, el visitante batea en la parte alta y el local en la baja."
   },
   "B batons thrown · H batons that toppled wood · R runs · K kings · SO halves ended by three strikes · LS field kubbs left standing": {
-    "sv": "B kastade pinnar · H kast som fällde trä · R poäng · K kungar · SO halvomgångar som slutade med tre strikes · LS kvarstående fältkubbar",
+    "sv": "B kastade pinnar · H kast med träff · R poäng · K kungar · SO halvomgångar som slutade med tre strikes · LS kvarstående fältkubbar",
     "de": "B geworfene Wurfhölzer · H Würfe, die Holz umwarfen · R Runs · K Könige · SO Hälften, die mit drei Strikes endeten · LS stehen gebliebene Feldkubbs",
     "es": "B palos lanzados · H palos que derribaron madera · R carreras · K reyes · SO medias entradas terminadas con tres strikes · LS kubbs de campo que quedaron en pie"
   },
@@ -1206,7 +1206,7 @@
   },
   "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
     "sv": "Baseball Kubb spelas nu i minst sex omgångar. En kung som faller för tidigt ger motståndarna en poäng. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
-    "de": "Baseball Kubb dauert jetzt mindestens sechs Innings. Ein zu früh gefällter König gibt dem Gegner einen Run. Dein Spiel hat nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
+    "de": "Baseball Kubb dauert jetzt mindestens sechs Innings, und ein zu früh gefällter König gibt dem Gegner einen Run. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
     "es": "Ahora Baseball Kubb se juega a seis entradas o más, y derribar al rey antes de tiempo le da una carrera al rival. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra."
   },
   "Baseball Kubb was created by Andy Terveer.": {
@@ -1286,7 +1286,7 @@
   },
   "Best move: ": {
     "sv": "Bästa drag: ",
-    "de": "Bester Zug: ",
+    "de": "Bester Kraftzug: ",
     "es": "Mejor jugada: "
   },
   "Best of 3": {
@@ -1522,7 +1522,7 @@
   "Cannot come along: {0}. That takes the newest version of the game and being signed in.": {
     "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet och att man är inloggad.",
     "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels und muss angemeldet sein.",
-    "es": "Sin poder venir: {0}. Hace falta la última versión del juego y haber iniciado sesión."
+    "es": "No pueden venir: {0}. Hace falta la última versión del juego y haber iniciado sesión."
   },
   "Cannot continue this match": {
     "sv": "Matchen kan inte fortsätta",
@@ -1681,7 +1681,7 @@
   },
   "Clear it all, king too, to mend a crack and send more.": {
     "sv": "Fäll alla, även kungen, för att laga en spricka och skicka fler.",
-    "de": "Wirf alle um, auch den König, um einen Riss zu schließen und mehr zu schicken.",
+    "de": "Räumst du alles ab, auch den König, schließt sich ein Riss und du schickst mehr.",
     "es": "Derriba todo, incluido el rey, para reparar una grieta y enviar más kubbs."
   },
   "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.": {
@@ -1695,9 +1695,9 @@
     "es": "Primero derriba los kubbs de campo. El kubb de base vuelve a quedar de pie"
   },
   "Cleared": {
-    "sv": "Avklarat",
+    "sv": "Rensat",
     "de": "Geschafft",
-    "es": "Completado"
+    "es": "Todo derribado"
   },
   "Click any kubb to stand it up, nearer the end it should stand on.": {
     "sv": "Klicka på en kubb nära änden den ska stå på för att resa den.",
@@ -1706,17 +1706,17 @@
   },
   "Click or drag the pitch to aim. Click or drag ARC and TILT. Scroll sideways to step along your line. Or just throw.": {
     "sv": "Klicka eller dra på planen för att sikta. Klicka eller dra på BÅGE och LUTNING. Rulla i sidled för att flytta längs linjen. Eller kasta direkt.",
-    "de": "Klicke oder ziehe zum Zielen auf dem Feld. Klicke oder ziehe bei BOGEN und NEIGUNG. Scrolle seitlich, um dich an der Linie zu bewegen. Oder wirf direkt.",
+    "de": "Klicke oder ziehe auf dem Feld, um zu zielen. BOGEN und NEIGUNG stellst du durch Klicken oder Ziehen ein. Scrolle seitlich, um an deiner Linie entlangzugehen. Oder wirf einfach.",
     "es": "Haz clic o arrastra sobre el campo para apuntar. Haz clic o arrastra en ARCO e INCLINACIÓN. Desplázate de lado para moverte por tu línea. O simplemente lanza."
   },
   "Click or press Space in the stripes. Lower throws farther.": {
-    "sv": "Klicka eller tryck på mellanslag vid ränderna. Lägre ger längre kast.",
-    "de": "Klicke oder drücke bei den Streifen die Leertaste. Je tiefer, desto weiter der Wurf.",
+    "sv": "Klicka eller tryck på mellanslag vid ränderna. Ju lägre ner, desto längre kast.",
+    "de": "Klicke oder drücke die Leertaste, wenn der Ring bei den Streifen ist. Je tiefer, desto weiter der Wurf.",
     "es": "Haz clic o pulsa Espacio en las franjas. Cuanto más abajo, más lejos lanzas."
   },
   "Click or press Space on the solid mark.": {
     "sv": "Klicka eller tryck på mellanslag vid den fyllda markeringen.",
-    "de": "Klicke oder drücke an der ausgefüllten Markierung die Leertaste.",
+    "de": "Klicke oder drücke die Leertaste, wenn die ausgefüllte Markierung erreicht ist.",
     "es": "Haz clic o pulsa Espacio en la marca sólida."
   },
   "Click the bar or press Space. The ring drops on its own.": {
@@ -1741,7 +1741,7 @@
   },
   "Closer than the connection can tell apart, so nobody wins.": {
     "sv": "För jämnt för att avgöra med den här anslutningen. Ingen vinner.",
-    "de": "Die Verbindung erlaubt keine so genaue Messung. Niemand gewinnt.",
+    "de": "Der Abstand ist kleiner, als die Verbindung messen kann. Deshalb gewinnt niemand.",
     "es": "La conexión no permite distinguir quién llegó primero. Nadie gana."
   },
   "Club": {
@@ -1786,7 +1786,7 @@
   },
   "Connecting again…": {
     "sv": "Ansluter igen…",
-    "de": "Erneute Verbindung…",
+    "de": "Verbinde erneut…",
     "es": "Volviendo a conectar…"
   },
   "Connecting…": {
@@ -2160,14 +2160,14 @@
     "es": "Cada kubb que derribas va a un rival."
   },
   "Early king": {
-    "sv": "Tidig kung",
-    "de": "Früher König",
+    "sv": "Kungen för tidigt",
+    "de": "König zu früh",
     "es": "Rey antes de tiempo"
   },
   "Earn": {
-    "sv": "Tjäna",
-    "de": "Verdienen",
-    "es": "Ganar"
+    "sv": "Samla",
+    "de": "Sammeln",
+    "es": "Ganar potencia"
   },
   "Earn badges": {
     "sv": "Samla märken",
@@ -2225,7 +2225,7 @@
     "es": "Gestos"
   },
   "End": {
-    "sv": "Slut",
+    "sv": "Slutet",
     "de": "Ende",
     "es": "Fin"
   },
@@ -2280,8 +2280,8 @@
     "es": "Todos los kubbs derribados y aún te sobran palos."
   },
   "Every kubb you topple earns power. Spend it on a move for your next baton.": {
-    "sv": "Varje kubb du fäller ger kraft. Använd den för ett drag med nästa kastpinne.",
-    "de": "Jeder umgeworfene Kubb gibt dir Kraft. Nutze sie für einen Spielzug mit deinem nächsten Wurfholz.",
+    "sv": "Varje kubb du fäller ger kraft. Använd den till ett drag med nästa kastpinne.",
+    "de": "Jeder umgeworfene Kubb gibt dir Kraft. Setze sie für einen Kraftzug mit deinem nächsten Wurfholz ein.",
     "es": "Cada kubb que derribas te da potencia. Úsala en una jugada para tu próximo palo."
   },
   "Every phone and browser signed in as you signs out. Your games and badges stay.": {
@@ -2311,13 +2311,13 @@
   },
   "Everyone here comes along.": {
     "sv": "Alla här följer med.",
-    "de": "Alle hier sind dabei.",
-    "es": "Todos los presentes se van contigo."
+    "de": "Alle hier kommen mit.",
+    "es": "Todos los que están aquí van contigo."
   },
   "Everyone is paid for playing.": {
-    "sv": "Alla får betalt för att spela.",
-    "de": "Alle werden fürs Spielen belohnt.",
-    "es": "Todos reciben una recompensa por jugar."
+    "sv": "Alla får marker för att de har spelat.",
+    "de": "Alle bekommen Chips fürs Spielen.",
+    "es": "Todos reciben fichas por jugar."
   },
   "FAR BASELINE": {
     "sv": "BORTRE BASLINJEN",
@@ -2481,7 +2481,7 @@
   },
   "Finishing the race…": {
     "sv": "Avslutar loppet…",
-    "de": "Rennen endet…",
+    "de": "Das Rennen läuft noch zu Ende…",
     "es": "Terminando la carrera…"
   },
   "First 100": {
@@ -2505,8 +2505,8 @@
     "es": "Primer campo"
   },
   "First to clear five and the king": {
-    "sv": "Först att fälla fem och kungen",
-    "de": "Als Erster fünf und den König umwerfen",
+    "sv": "Först att fälla fem kubbar och kungen",
+    "de": "Wer zuerst fünf Kubbs und den König umwirft",
     "es": "Sé el primero en derribar los cinco kubbs y al rey"
   },
   "First to the king": {
@@ -2595,7 +2595,7 @@
     "es": "Tolerante y relajado. Un campo de fin de semana en un rincón del parque."
   },
   "From your next game.": {
-    "sv": "Från ditt nästa spel.",
+    "sv": "Gäller från nästa spel.",
     "de": "Ab deinem nächsten Spiel.",
     "es": "A partir de tu próxima partida."
   },
@@ -2872,7 +2872,7 @@
   "Here we go": {
     "sv": "Nu kör vi",
     "de": "Los geht’s",
-    "es": "Vamos allá"
+    "es": "Allá vamos"
   },
   "Higher drops steeper. Lower drives harder.": {
     "sv": "Högre faller brantare. Lägre ger mer kraft.",
@@ -3050,8 +3050,8 @@
     "es": "Se agacha para esquivar un palo, comprueba que ya no hay peligro y saca la lengua haciendo un ruido enorme."
   },
   "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.": {
-    "sv": "Det är kubb där det du gör på planen fyller mätaren. Använd kraften för ett drag innan du kastar.",
-    "de": "Du spielst Kubb und füllst dabei deine Kraftanzeige. Setze die Kraft vor dem Wurf für einen Spielzug ein.",
+    "sv": "Det är kubb, men det du gör på planen fyller din mätare. Använd kraften till ett drag innan du kastar.",
+    "de": "Es ist Kubb, und was du auf dem Feld schaffst, füllt deine Kraftanzeige. Setze die Kraft vor dem Wurf für einen Kraftzug ein.",
     "es": "Es kubb, y lo que haces en el campo llena tu medidor de potencia. Úsala en una jugada antes de lanzar."
   },
   "It was close.": {
@@ -3260,7 +3260,7 @@
     "es": "Lanzamiento al rey"
   },
   "King down early and you are out. Later on, each kubb sends more.": {
-    "sv": "Faller kungen för tidigt är du ute. Senare skickar varje kubb fler.",
+    "sv": "Faller kungen för tidigt är du ute. Längre fram i spelet skickar varje fälld kubb iväg fler.",
     "de": "Fällt der König zu früh, bist du raus. Später schickt jeder Kubb mehr.",
     "es": "Si el rey cae antes de tiempo, quedas fuera. Más adelante, cada kubb derribado envía más kubbs."
   },
@@ -3290,8 +3290,8 @@
     "es": "Rey al descubierto"
   },
   "King: a run and a reset": {
-    "sv": "Kung ger en poäng och omstart",
-    "de": "König bringt einen Run und Neustart",
+    "sv": "Kungen ger en poäng och ny uppställning",
+    "de": "König: ein Run und neuer Aufbau",
     "es": "Rey: una carrera y campo nuevo"
   },
   "Kings": {
@@ -3341,7 +3341,7 @@
   },
   "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.": {
     "sv": "Kubb där ni turas om, med omgångar och poäng. Inget slagträ. Samma trä, samma kast.",
-    "de": "Kubb in Zügen mit Innings und Runs, ohne Baseballschläger. Gleiches Holz, gleicher Wurf.",
+    "de": "Kubb mit Innings und Runs, immer abwechselnd, aber ohne Baseballschläger. Dasselbe Holz, derselbe Wurf.",
     "es": "Kubb por turnos con entradas y carreras, sin bate de béisbol. La misma madera, el mismo lanzamiento."
   },
   "Kubb night": {
@@ -3366,11 +3366,11 @@
   },
   "Kubbs are coming to you. They land as you throw.": {
     "sv": "Kubbar är på väg mot dig. De landar när du kastar.",
-    "de": "Kubbs sind auf dem Weg zu dir. Sie landen beim Werfen.",
-    "es": "Te llegan kubbs. Aterrizan mientras lanzas."
+    "de": "Kubbs sind auf dem Weg zu dir. Sie landen, wenn du wirfst.",
+    "es": "Te están enviando kubbs. Caen cada vez que lanzas."
   },
   "Kubbs sent to you stand in your field, with their sender's number. Take those first, then your five, then the king.": {
-    "sv": "Kubbar som skickas till dig står på ditt fält med avsändarens nummer. Fäll dem först, sedan dina fem och sist kungen.",
+    "sv": "Kubbar som skickas till dig blir fältkubbar på din plan, med avsändarens nummer. Fäll dem först, sedan dina fem och sist kungen.",
     "de": "Zugeschickte Kubbs stehen mit der Nummer des Absenders in deinem Feld. Wirf zuerst diese um, dann deine fünf und zuletzt den König.",
     "es": "Los kubbs que recibes se colocan de pie en tu campo con el número de quien los envió. Derríbalos primero, luego tus cinco y por último al rey."
   },
@@ -3446,13 +3446,13 @@
   },
   "Last one standing of eight": {
     "sv": "Sist kvar av åtta",
-    "de": "Letzter von acht",
-    "es": "Ocho jugadores. Gana quien quede en pie."
+    "de": "Acht Spieler, einer bleibt übrig",
+    "es": "Ocho jugadores. Gana el último en pie."
   },
   "Last one standing wins.": {
     "sv": "Den som är kvar sist vinner.",
     "de": "Wer zuletzt übrig bleibt, gewinnt.",
-    "es": "Gana quien quede en pie."
+    "es": "Gana el último en pie."
   },
   "Last played": {
     "sv": "Senast spelat",
@@ -3477,7 +3477,7 @@
   "Left standing": {
     "sv": "Kvarstående",
     "de": "Stehen geblieben",
-    "es": "Quedan de pie"
+    "es": "Quedaron en pie"
   },
   "Level": {
     "sv": "Nivå",
@@ -3486,7 +3486,7 @@
   },
   "Level to the last thousandth": {
     "sv": "Lika på tusendelen",
-    "de": "Gleich bis auf die Tausendstel",
+    "de": "Gleich bis auf die Tausendstelsekunde",
     "es": "Empate hasta la última milésima"
   },
   "Light": {
@@ -3817,7 +3817,7 @@
   "Moves and balance may change.": {
     "sv": "Drag och spelbalans kan ändras.",
     "de": "Spielzüge und Balance können sich ändern.",
-    "es": "Las jugadas y el equilibrio pueden cambiar."
+    "es": "Las jugadas y el equilibrio del juego pueden cambiar."
   },
   "My Bad": {
     "sv": "Mitt fel",
@@ -4040,9 +4040,9 @@
     "es": "Siguiente"
   },
   "Next throw: crack": {
-    "sv": "Snart: en spricka",
-    "de": "Gleich: ein Riss",
-    "es": "Luego: una grieta"
+    "sv": "Nästa kast: spricka",
+    "de": "Nächster Wurf: Riss",
+    "es": "Al lanzar: una grieta"
   },
   "Next up": {
     "sv": "På tur",
@@ -4602,7 +4602,7 @@
   "On your own throw": {
     "sv": "På ditt eget kast",
     "de": "Beim eigenen Wurf",
-    "es": "En tu propio lanzamiento"
+    "es": "Solo cuando lances tú"
   },
   "Once linked, that Steam user can sign in as this player again.": {
     "sv": "Efter länkningen kan den Steam-användaren logga in som den här spelaren igen.",
@@ -4610,9 +4610,9 @@
     "es": "Tras la vinculación, ese usuario de Steam podrá volver a iniciar sesión como este jugador."
   },
   "Once your targets are down, even on a rebound: a run, a king, the pitch stands again and your half goes on.": {
-    "sv": "När dina mål är nere ger även en studs en poäng och en kung. Planen ställs upp igen och din halvomgång fortsätter.",
-    "de": "Sind deine Ziele gefallen, zählt auch ein Abpraller. Du bekommst einen Run und einen König. Das Feld wird neu aufgestellt und deine Hälfte geht weiter.",
-    "es": "Una vez derribados tus objetivos, incluso de rebote, sumas una carrera y un rey. Se vuelve a montar el campo y continúa tu mitad de la entrada."
+    "sv": "Fäll kungen när dina mål är nere, även på studs. Du får en poäng och en kung, allt ställs upp igen och din halvomgång fortsätter.",
+    "de": "Fällt er erst nach allen deinen Zielen, auch per Abpraller, bekommst du einen Run und einen König. Das Feld wird neu aufgebaut und deine Hälfte geht weiter.",
+    "es": "Si derribas al rey cuando ya cayeron todos tus objetivos, aunque sea de rebote, sumas una carrera y un rey. Se vuelve a montar el campo y sigue tu media entrada."
   },
   "One baton": {
     "sv": "En kastpinne",
@@ -4625,7 +4625,7 @@
     "es": "Un palo por equipo para apuntar al rey"
   },
   "One baton each. Closest to the king bats first or last, their choice.": {
-    "sv": "En pinne var. Närmast kungen väljer att slå först eller sist.",
+    "sv": "En pinne var. Den som kommer närmast kungen får välja att slå först eller sist.",
     "de": "Je ein Wurfholz. Wer dem König am nächsten kommt, entscheidet, ob er zuerst oder zuletzt schlägt.",
     "es": "Un palo por equipo. Quien quede más cerca del rey elige si batea primero o al final."
   },
@@ -4665,13 +4665,13 @@
     "es": "Un palo más este turno."
   },
   "One more ends the half": {
-    "sv": "En till avslutar halvomgången",
-    "de": "Einer noch und die Hälfte endet",
+    "sv": "En till så är halvomgången slut",
+    "de": "Noch einer, dann ist die Hälfte vorbei",
     "es": "Uno más y acaba la media entrada"
   },
   "One move a throw": {
     "sv": "Ett drag per kast",
-    "de": "Ein Spielzug pro Wurf",
+    "de": "Ein Kraftzug pro Wurf",
     "es": "Una jugada por lanzamiento"
   },
   "One of the first 100 players with an account.": {
@@ -4780,9 +4780,9 @@
     "es": "Abriendo el campo…"
   },
   "Used up for this turn": {
-    "sv": "Förbrukat för den här omgången",
+    "sv": "Redan använt den här omgången",
     "de": "Für diesen Zug verbraucht",
-    "es": "Agotado para este turno"
+    "es": "Agotada en este turno"
   },
   "Your opening throw is on another device": {
     "sv": "Ditt öppningskast finns på en annan enhet",
@@ -4792,7 +4792,7 @@
   "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.": {
     "sv": "Öppna spelet på enheten du kastade på. Om det inte går kan du avsluta spelet. Då räknas det inte.",
     "de": "Öffne dieses Spiel auf dem Gerät, auf dem du geworfen hast. Geht das nicht, kannst du das Spiel beenden. Es zählt dann nicht.",
-    "es": "Abre esta partida en el dispositivo desde el que lanzaste. Si no puedes, puedes terminarla. No contará."
+    "es": "Abre esta partida en el dispositivo desde el que lanzaste. Si no es posible, puedes terminarla y no contará."
   },
   "Opening throw lost": {
     "sv": "Öppningskastet gick förlorat",
@@ -4826,7 +4826,7 @@
   },
   "Out": {
     "sv": "Ute",
-    "de": "Ausgeschieden",
+    "de": "Raus",
     "es": "Fuera"
   },
   "Out Twice": {
@@ -4836,7 +4836,7 @@
   },
   "Out at": {
     "sv": "Ute vid",
-    "de": "Aus bei",
+    "de": "Raus bei",
     "es": "Fuera en"
   },
   "Out of step": {
@@ -6061,7 +6061,7 @@
   },
   "Send the link again, or play when they come.": {
     "sv": "Skicka länken igen eller spela när de kommer.",
-    "de": "Sende den Link erneut oder spiele, wenn sie da sind.",
+    "de": "Sende den Link noch einmal oder spiel los, sobald dein Freund da ist.",
     "es": "Vuelve a enviar el enlace o juega cuando lleguen."
   },
   "Send the link to a friend": {
@@ -6070,9 +6070,9 @@
     "es": "Enviar el enlace a un amigo"
   },
   "Sent": {
-    "sv": "Skickat",
-    "de": "Gesendet",
-    "es": "Enviado"
+    "sv": "Skickade",
+    "de": "Geschickt",
+    "es": "Enviados"
   },
   "Sent, thank you.": {
     "sv": "Skickat, tack.",
@@ -6185,9 +6185,9 @@
     "es": "Blanqueada"
   },
   "Side retired": {
-    "sv": "Sidbyte",
-    "de": "Seitenwechsel",
-    "es": "Cambio de lado"
+    "sv": "Halvomgången är slut",
+    "de": "Ende der Hälfte",
+    "es": "Fin de la media entrada"
   },
   "Side-Eye King": {
     "sv": "Kungens sidoblick",
@@ -6226,7 +6226,7 @@
   },
   "Sign in and games like this earn badges.": {
     "sv": "Logga in för att få märken för spel som det här.",
-    "de": "Melde dich an, um für solche Spiele Abzeichen zu erhalten.",
+    "de": "Melde dich an, dann bekommst du für solche Spiele Abzeichen.",
     "es": "Inicia sesión para ganar insignias en partidas como esta."
   },
   "Sign in on this phone first. Then this phone signs in the TV.": {
@@ -6256,7 +6256,7 @@
   },
   "Sign in to keep this game and earn badges.": {
     "sv": "Logga in för att spara spelet och få märken.",
-    "de": "Melde dich an, um dieses Spiel zu speichern und Abzeichen zu verdienen.",
+    "de": "Melde dich an, um dieses Spiel zu speichern und Abzeichen zu sammeln.",
     "es": "Inicia sesión para guardar esta partida y ganar insignias."
   },
   "Sign in to keep your games.": {
@@ -6390,8 +6390,8 @@
     "es": "Seis palos, tres strikes"
   },
   "Six more": {
-    "sv": "Sex till",
-    "de": "Noch sechs",
+    "sv": "Sex pinnar till",
+    "de": "Sechs weitere",
     "es": "Seis más"
   },
   "Six to nine innings. Every base kubb is a run.": {
@@ -6840,13 +6840,13 @@
     "es": "Toca una palabra para elegir otra."
   },
   "Tap again in the stripes. Lower throws farther.": {
-    "sv": "Tryck igen vid ränderna. Lägre ger längre kast.",
-    "de": "Tippe erneut bei den Streifen. Je tiefer, desto weiter der Wurf.",
-    "es": "Vuelve a tocar en las franjas. Cuanto más abajo, más lejos lanzarás."
+    "sv": "Tryck igen vid ränderna. Ju lägre ner, desto längre kast.",
+    "de": "Tippe erneut, wenn der Ring bei den Streifen ist. Je tiefer, desto weiter der Wurf.",
+    "es": "Vuelve a tocar en las franjas. Cuanto más abajo, más lejos lanzas."
   },
   "Tap again on the solid mark.": {
     "sv": "Tryck igen vid den fyllda markeringen.",
-    "de": "Tippe erneut auf die ausgefüllte Markierung.",
+    "de": "Tippe erneut, wenn die ausgefüllte Markierung erreicht ist.",
     "es": "Vuelve a tocar en la marca sólida."
   },
   "Tap one of your kubbs to shield it": {
@@ -6861,7 +6861,7 @@
   },
   "Tap or drag the pitch to aim. Tap or slide ARC and TILT. Two fingers step along your line. Or just throw.": {
     "sv": "Tryck eller dra på planen för att sikta. Tryck eller dra på BÅGE och LUTNING. Flytta längs linjen med två fingrar. Eller kasta direkt.",
-    "de": "Tippe oder ziehe zum Zielen auf dem Feld. Tippe oder ziehe bei BOGEN und NEIGUNG. Bewege dich mit zwei Fingern an der Linie entlang. Oder wirf direkt.",
+    "de": "Tippe oder ziehe auf dem Feld, um zu zielen. BOGEN und NEIGUNG stellst du durch Tippen oder Ziehen ein. Mit zwei Fingern gehst du an deiner Linie entlang. Oder wirf einfach.",
     "es": "Toca o arrastra el campo para apuntar. Toca o desliza ARCO e INCLINACIÓN. Desliza dos dedos para moverte por tu línea. O simplemente lanza."
   },
   "Tap the pitch to set the boulder": {
@@ -7077,7 +7077,7 @@
   "That settles it": {
     "sv": "Där avgjordes det",
     "de": "Damit ist es entschieden",
-    "es": "Con eso se decide"
+    "es": "Todo decidido"
   },
   "That was too big for the pitch.": {
     "sv": "Det var för stort för planen.",
@@ -7136,7 +7136,7 @@
   },
   "The code at the end of the host's link, or paste the whole link.": {
     "sv": "Ange koden i slutet av värdens länk eller klistra in hela länken.",
-    "de": "Gib den Code am Ende des Gastgeberlinks ein oder füge den ganzen Link ein.",
+    "de": "Gib den Code am Ende des Links vom Gastgeber ein oder füge den ganzen Link ein.",
     "es": "Escribe el código que aparece al final del enlace del anfitrión o pega el enlace completo."
   },
   "The code works for 15 minutes.": {
@@ -7211,8 +7211,8 @@
   },
   "The game starts when they open it and sign in. Leave any time: it waits in Games.": {
     "sv": "Spelet börjar när de öppnar länken och loggar in. Du kan gå när du vill. Spelet väntar under Spel.",
-    "de": "Das Spiel beginnt, sobald sie den Link öffnen und sich anmelden. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
-    "es": "La partida empieza cuando abran el enlace e inicien sesión. Puedes salir cuando quieras. La partida te espera en Partidas."
+    "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet und sich anmeldet. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
+    "es": "La partida empieza cuando abran el enlace e inicien sesión. Puedes salir cuando quieras: te estará esperando en Partidas."
   },
   "The game stopped": {
     "sv": "Spelet stannade",
@@ -7356,11 +7356,11 @@
   },
   "The others finish the race.": {
     "sv": "De andra kör klart loppet.",
-    "de": "Die anderen beenden das Rennen.",
+    "de": "Die anderen spielen das Rennen zu Ende.",
     "es": "Los demás terminan la carrera."
   },
   "The others went to play something else": {
-    "sv": "De andra gick för att spela något annat",
+    "sv": "De andra gick vidare till något annat",
     "de": "Die anderen spielen jetzt etwas anderes",
     "es": "Los demás cambiaron de juego"
   },
@@ -7405,7 +7405,7 @@
     "es": "Los jugadores inician la siguiente partida."
   },
   "The race starts when you are both here.": {
-    "sv": "Loppet börjar när båda är här.",
+    "sv": "Loppet börjar när ni båda är här.",
     "de": "Das Rennen beginnt, wenn ihr beide hier seid.",
     "es": "La carrera empieza cuando estén los dos."
   },
@@ -7500,9 +7500,9 @@
     "es": "Su rey queda expuesto"
   },
   "Their next turn has one baton fewer, yours one more.": {
-    "sv": "De får en pinne mindre nästa tur och du får en extra.",
-    "de": "Sie haben im nächsten Zug ein Wurfholz weniger, du eins mehr.",
-    "es": "En el próximo turno, ellos tendrán un palo menos y tú uno más."
+    "sv": "Motståndaren får en pinne mindre nästa tur och du får en extra.",
+    "de": "Dein Gegner hat im nächsten Zug ein Wurfholz weniger, du eins mehr.",
+    "es": "En el próximo turno, tu rival tendrá un palo menos y tú uno más."
   },
   "Their shield": {
     "sv": "Deras sköld",
@@ -7511,12 +7511,12 @@
   },
   "Their turn": {
     "sv": "Deras tur",
-    "de": "Sie sind dran",
+    "de": "Gegner ist dran",
     "es": "Su turno"
   },
   "Them": {
     "sv": "De",
-    "de": "Sie",
+    "de": "Gegner",
     "es": "Ellos"
   },
   "Then the king. First king down wins.": {
@@ -7531,8 +7531,8 @@
   },
   "They": {
     "sv": "De",
-    "de": "Sie",
-    "es": "Ellos"
+    "de": "Gegner",
+    "es": "Tu rival"
   },
   "They buy": {
     "sv": "De köper",
@@ -7620,9 +7620,9 @@
     "es": "No se pudo contabilizar esta partida."
   },
   "This game is not on the site yet. It will be soon.": {
-    "sv": "Spelet är inte på webbplatsen än. Det kommer snart.",
+    "sv": "Spelet finns inte på webbplatsen än. Det kommer snart.",
     "de": "Dieses Spiel ist noch nicht auf der Website. Es erscheint bald.",
-    "es": "Esta partida aún no aparece en el sitio. Aparecerá pronto."
+    "es": "Este juego aún no está en el sitio. Llegará pronto."
   },
   "This is what other players see.": {
     "sv": "Det här ser andra spelare.",
@@ -7630,7 +7630,7 @@
     "es": "Esto es lo que ven los demás jugadores."
   },
   "This link has no game behind it, or its game has faded.": {
-    "sv": "Länken saknar ett spel eller så har spelet försvunnit.",
+    "sv": "Det finns inget spel bakom länken, eller så har spelet försvunnit.",
     "de": "Für diesen Link gibt es kein Spiel oder es ist abgelaufen.",
     "es": "Este enlace no lleva a ninguna partida o la partida ya caducó."
   },
@@ -7722,7 +7722,7 @@
   "This one is not open yet": {
     "sv": "Det här är inte öppet än",
     "de": "Noch nicht offen",
-    "es": "Aún no está abierto"
+    "es": "Aún no está disponible"
   },
   "This pitch": {
     "sv": "Den här planen",
@@ -7910,7 +7910,7 @@
     "es": "Lanzar un palo"
   },
   "Throw again. Closest to the king bats first or last, their choice.": {
-    "sv": "Kasta igen. Närmast kungen väljer att slå först eller sist.",
+    "sv": "Kasta igen. Den som kommer närmast kungen får välja att slå först eller sist.",
     "de": "Wirf erneut. Wer dem König am nächsten kommt, wählt, ob er zuerst oder zuletzt schlägt.",
     "es": "Vuelvan a lanzar. Quien quede más cerca del rey elige si batea primero o al final."
   },
@@ -8000,8 +8000,8 @@
     "es": "Lanzamientos"
   },
   "Tied after six": {
-    "sv": "Lika efter sex",
-    "de": "Gleichstand nach sechs",
+    "sv": "Lika efter sex omgångar",
+    "de": "Gleichstand nach sechs Innings",
     "es": "Empate tras seis entradas"
   },
   "Tight drill": {
@@ -8100,8 +8100,8 @@
     "es": "Demasiado pronto"
   },
   "Too soon, and the other side gets the run and the king. The pitch stands again and your half is over.": {
-    "sv": "Faller kungen för tidigt får motståndarna poängen och kungen. Planen ställs upp igen och din halvomgång är slut.",
-    "de": "Fällt er zu früh, bekommt die Gegenseite den Run und den König. Das Feld wird neu aufgestellt und deine Inninghälfte ist vorbei.",
+    "sv": "Faller kungen för tidigt får motståndarna poängen och kungen. Allt ställs upp igen och din halvomgång är slut.",
+    "de": "Fällt er zu früh, bekommt dein Gegner den Run und den König. Das Feld wird neu aufgebaut und deine Hälfte ist vorbei.",
     "es": "Si derribas al rey demasiado pronto, el otro equipo se lleva la carrera y el rey. Se vuelven a poner las piezas de pie y termina tu media entrada."
   },
   "Top": {
@@ -8361,7 +8361,7 @@
   },
   "Use different moves, over all your games.": {
     "sv": "Använd olika drag under dina spel.",
-    "de": "Setze in deinen Spielen verschiedene Züge ein.",
+    "de": "Setze in deinen Spielen verschiedene Kraftzüge ein.",
     "es": "Usa distintas jugadas a lo largo de tus partidas."
   },
   "Use email to continue.": {
@@ -8385,9 +8385,9 @@
     "es": "Usa tu ubicación para ver los campos cercanos que figuran en el directorio."
   },
   "Used up for this game": {
-    "sv": "Förbrukat för det här spelet",
+    "sv": "Redan använt i det här spelet",
     "de": "Für dieses Spiel verbraucht",
-    "es": "Agotado para esta partida"
+    "es": "Agotada en esta partida"
   },
   "VIEW": {
     "sv": "VY",
@@ -8716,7 +8716,7 @@
   },
   "Win without buying a move.": {
     "sv": "Vinn utan att köpa ett drag.",
-    "de": "Gewinne, ohne einen Zug zu kaufen.",
+    "de": "Gewinne, ohne einen Kraftzug zu kaufen.",
     "es": "Gana sin comprar ninguna jugada."
   },
   "Win without giving up a run.": {
@@ -8826,11 +8826,11 @@
   },
   "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.": {
     "sv": "Du och din motståndare får varsin plan bredvid varandra och så många kastpinnar ni hinner kasta.",
-    "de": "Ihr bekommt je ein eigenes Feld nebeneinander und so viele Wurfhölzer, wie ihr werfen könnt.",
-    "es": "Tu rival y tú juegan en campos contiguos, cada uno en el suyo, con tantos palos como puedan lanzar."
+    "de": "Du und dein Gegner spielt nebeneinander, jeder auf dem eigenen Feld und mit so vielen Wurfhölzern, wie ihr werfen könnt.",
+    "es": "Tu rival y tú tienen cada uno su campo, uno al lado del otro, y pueden lanzar todos los palos que quieran."
   },
   "You are both paid for playing.": {
-    "sv": "Ni får båda marker för att ni spelar.",
+    "sv": "Ni får båda marker för att ni har spelat.",
     "de": "Ihr bekommt beide Chips fürs Spielen.",
     "es": "Ambos reciben fichas por jugar."
   },
@@ -8900,7 +8900,7 @@
     "es": "Ya tienes todos los gestos. ¡Genial!"
   },
   "You have made a lot of games just now. Try again in a while.": {
-    "sv": "Du har skapat många spel nyss. Försök igen om en stund.",
+    "sv": "Du har skapat många spel på kort tid. Försök igen om en stund.",
     "de": "Du hast gerade viele Spiele erstellt. Versuche es später erneut.",
     "es": "Acabas de crear muchas partidas. Vuelve a intentarlo más tarde."
   },
@@ -8912,7 +8912,7 @@
   "You left the race": {
     "sv": "Du lämnade loppet",
     "de": "Du hast das Rennen verlassen",
-    "es": "Saliste de la carrera"
+    "es": "Abandonaste la carrera"
   },
   "You lost": {
     "sv": "Du förlorade",
@@ -8991,7 +8991,7 @@
   },
   "Your baton came to rest closest to the king.": {
     "sv": "Din kastpinne stannade närmast kungen.",
-    "de": "Dein Wurfholz blieb dem König am nächsten liegen.",
+    "de": "Dein Wurfholz lag am nächsten am König.",
     "es": "Tu palo quedó más cerca del rey."
   },
   "Your chips": {
@@ -9047,7 +9047,7 @@
   "Your king was open": {
     "sv": "Din kung var fri",
     "de": "Dein König war frei",
-    "es": "Tu rey quedó expuesto"
+    "es": "Solo te faltaba el rey"
   },
   "Your location could not be found just now. Try again, or pick a town.": {
     "sv": "Kunde inte hitta din plats just nu. Försök igen eller välj en ort.",
