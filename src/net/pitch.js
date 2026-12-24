@@ -1516,7 +1516,7 @@ export class Pitch {
     // the last two say why
     if (!r && ["away", "options", "variant"].includes(why)) {
       if (this.mode === "match" && this.local.n === n) this.toLobby();
-      if (why !== "away") this.lobby.say(said);
+      if (why !== "away" && !this.startStopped(why)) this.lobby.say(said);
       return;
     }
     if (!r) {
@@ -2036,6 +2036,11 @@ export class Pitch {
   }
 
   // The host started a match.
+  // A start refused for good (`why`): true when the pitch has said so itself (a mode's).
+  startStopped() {
+    return false;
+  }
+
   onStart({ doc, n, h, snap, meta, lanes }) {
     if (this.mode === "gone" || this.mode === "sealed") return;
     if (this.mode === "replay" || this.engineWait) {

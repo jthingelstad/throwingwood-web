@@ -94,6 +94,9 @@ export function freeSide(doc, you) {
   return ["A", "B"].find((s) => l.teams[s].length === 0) ?? null;
 }
 
+// how long a full lobby is "about to start" before the friend's page asks why it has not
+const LATE_START_MS = 5000;
+
 export function startModePitch(env) {
   const p = new ModePitch(env);
   p.begin();
@@ -106,6 +109,8 @@ export class ModePitch extends LanePitch {
     super({ ...env, badges: null });
     this.variant = env.mod.id;
     this.welcomes = false;
+    // asks the api whether the mode is paused
+    this.paused = env.paused ?? (async () => false);
     // the card says this account may play: worth waiting for
     this.cardWaitMs = 15000;
     // a race's throw goes out at its release where the race is in its lanes' own order
@@ -374,7 +379,7 @@ export class ModePitch extends LanePitch {
   async fill() {
     const r = this.room;
     if (!this.ready || this.mode !== "lobby" || r?.status !== "open") return;
-    if (this.observe || this.filling || this.starting) return;
+    if (this.observe || this.filling || this.starting || this.stopped) return;
     const l = lobbyOf(r.doc);
     if (l.started) return;
     if (freeSide(r.doc, this.you)) {
@@ -390,21 +395,52 @@ export class ModePitch extends LanePitch {
       this.filling = false;
       return this.renderLobby();
     }
-    if (!r.isHost() || !l.teams.A.length || !l.teams.B.length) return;
+    if (!l.teams.A.length || !l.teams.B.length) return;
     if (this.missing().length) return;
+    if (!r.isHost()) return this.askPaused(l.n);
     if (this.begunFor === l.n) {
       this.lobby.startBtn.hidden = false;
       return;
     }
     this.begunFor = l.n;
     await this.start();
-    if (this.mode !== "lobby") return;
+    if (this.mode !== "lobby" || this.stopped) return;
     // a racer went as it started: it begins by itself once they are back
     if (this.missing().length) {
       this.begunFor = null;
       return;
     }
     this.lobby.startBtn.hidden = false;
+  }
+
+  // The pitch starts no game of a paused mode (PROTOCOL.md section 4e): the lobby says that
+  // alone. The host's page is told as it starts one; the other asks once a start is late.
+  startStopped(why) {
+    if (why !== "variant") return false;
+    this.stopped = true;
+    this.lobby.shut(T.paused);
+    return true;
+  }
+  askPaused(n) {
+    if (this.askedFor === n) return;
+    this.askedFor = n;
+    setTimeout(async () => {
+      if (
+        this.mode === "lobby" &&
+        (await this.paused()) &&
+        this.mode === "lobby"
+      )
+        this.startStopped("variant");
+    }, LATE_START_MS);
+  }
+
+  // the mode is back: the host's page, opened again, began a game
+  onStart(e) {
+    if (this.stopped) {
+      this.stopped = false;
+      this.lobby.shut(null);
+    }
+    return super.onStart(e);
   }
 
   // (fill starts every game, the next one too)
