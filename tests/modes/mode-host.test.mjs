@@ -138,6 +138,30 @@ test("a match opened part way does not play its last moment again", () => {
   assert.deepEqual(played, []);
 });
 
+test("a shared match joined part way, which comes with no actions, does not play its last moment again", () => {
+  const played = [];
+  const mod = {
+    id: "x",
+    moments: () => ({ play: (e) => played.push(e.kind) }),
+  };
+  const open = (partWay) => {
+    const game = fakeGame({ trail: { start: "s", actions: [], partWay } });
+    const host = new ModeHost(game, mod, { root: new El("div") });
+    take(game, host, { kind: "throw", variant: { events: [{ kind: "old" }] } });
+    return { game, host };
+  };
+  const { game, host } = open(true);
+  assert.deepEqual(played, []);
+  assert.equal(host.holding, false);
+  // the next action's does play
+  game.trail.actions.push({});
+  take(game, host, { kind: "throw", variant: { events: [{ kind: "new" }] } });
+  assert.deepEqual(played, ["new"]);
+  // and a new game's first
+  open(false);
+  assert.deepEqual(played, ["new", "old"]);
+});
+
 test("the end comes after the last moment, once, and goes with a new game", async () => {
   const log = [];
   const game = fakeGame();
