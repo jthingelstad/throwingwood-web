@@ -29,8 +29,13 @@ export const MODES_TEXT = wordTable({
   close: "CLOSE",
   now: "PLAYING NOW",
   preview: "PREVIEW · WEB ONLY",
-  versus: (line, bot) =>
-    [line, sentence`you vs ${bot}`].filter(Boolean).join(" · "),
+  // (a mode with no line of its own: the sentence starts here; the dot stays with its line)
+  versus: (line, bot) => {
+    const said = sentence`you vs ${bot}`;
+    return line
+      ? `${line}\u00a0· ${said}`
+      : said[0].toLocaleUpperCase() + said.slice(1);
+  },
   play: "PLAY",
   how: "How it plays",
   howLine: "What changes from Kubb",

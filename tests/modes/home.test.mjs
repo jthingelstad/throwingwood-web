@@ -61,7 +61,7 @@ test("arrows go round the modes; a mode has its card and Games, Kubb its Backyar
   assert.equal(byTest(shell.el, "mode-now").dataset.mode, "one");
   const card = byTest(shell.el, "mode-card");
   assert.match(card.textContent, /Its place/);
-  assert.match(card.textContent, /9 innings · you vs /);
+  assert.match(card.textContent, /9 innings\s· you vs /);
   assert.equal(
     byTest(shell.el, "mode-play").getAttribute("href"),
     "/p/x?solo=1&variant=one&play=1",
