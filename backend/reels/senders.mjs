@@ -20,22 +20,23 @@ kubbSendersRefused = nil
 local function has(by, bit) return math.floor(by / bit) % 2 == 1 end
 
 local function mayBe(s, a, by)
-	local theirs = {}
+	local theirs, relays = {}, false
 	for _, side in ipairs { "A", "B" } do
 		local id = next(trust.people(s, CTX, side))
-		if id and trust.sender(s, a, id, CTX) == nil then
-			if has(by, BY[side]) then return true end
-			theirs[#theirs + 1] = side
+		if id then
+			local no, cpu = trust.sender(s, a, id, CTX)
+			if no == nil then
+				if has(by, BY[side]) then return true end
+				theirs[#theirs + 1] = side
+			elseif cpu == "cpu" and has(by, BY[side]) then
+				-- the computer's: any player may pass it on, for the replay makes it again
+				-- and compares
+				relays = true
+			end
 		end
 	end
-	local why, cpu = trust.sender(s, a, HOST, CTX)
-	if why then return false end
-	if #theirs == 0 then
-		if has(by, BY.HOST) then return true end
-		-- the computer's: anyone may relay it, for the replay makes it again and compares
-		local _, relayed = trust.sender(s, a, "nobody", CTX)
-		return relayed == "cpu"
-	end
+	if trust.sender(s, a, HOST, CTX) then return false end
+	if #theirs == 0 then return relays or has(by, BY.HOST) end
 	if not has(by, BY.HOST) then return false end
 	-- a blind baton's reveal opens with the salt of whoever committed it, so the commitment
 	-- is what is held to the players being away

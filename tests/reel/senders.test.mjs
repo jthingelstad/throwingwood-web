@@ -37,7 +37,10 @@ function release(e) {
 
 // A match on a pitch: `host` (side A) and `guest` (side B) with their members keyed as a
 // client keys them. script({ h, e, put, turn }) plays it; answers its kept replay.
-async function match(script, { options = {}, mm = newest, keyed = true } = {}) {
+async function match(
+  script,
+  { options = {}, mm = newest, keyed = true, mates = null } = {},
+) {
   const own = options.variant ? modesEngine() : null;
   const e = await Engine.create({
     sources: carried(own ? own.mm : mm).sources,
@@ -104,7 +107,7 @@ async function match(script, { options = {}, mm = newest, keyed = true } = {}) {
     const setup = JSON.parse(e.snapshot()).opts;
     const two = !options.cpu;
     const players = {
-      A: [{ id: id(HOST) }],
+      A: (two ? [HOST] : (mates ?? [HOST])).map((who) => ({ id: id(who) })),
       B: two ? [{ id: id(GUEST) }] : [],
     };
     h.send(
@@ -295,6 +298,44 @@ test("the computer's throws are the host's to send, and it plays on", async () =
   );
   assert.equal(await verdicts(m), "ok");
 });
+
+// (session/trust.lua: another player may pass on the throw the engine made)
+for (const { mm } of carriedEngines())
+  test(`a computer's throw passed on by a player who is not the host holds, on ${mm}`, async () => {
+    let passed = 0;
+    const m = await match(
+      ({ e, turn, apply }) => {
+        for (let i = 0; i < 12; i++) {
+          const { cpu } = e.need();
+          if (cpu) passed += 1;
+          turn(cpu ? GUEST : HOST);
+        }
+        apply(HOST, { type: "resign", side: "A" });
+      },
+      {
+        mm,
+        mates: [HOST, GUEST],
+        options: {
+          cpu: "B",
+          teams: {
+            A: {
+              name: "Team A",
+              players: [
+                { name: "Brave Birch", key: id(HOST) },
+                { name: "Calm Cedar", key: id(GUEST) },
+              ],
+            },
+            B: {
+              name: "Calm Birch",
+              players: [{ name: "Calm Birch", level: "club" }],
+            },
+          },
+        },
+      },
+    );
+    assert.ok(passed);
+    assert.equal(await verdicts(m), "ok");
+  });
 
 // both sides throw to go, blind: side B's by `who`; the reveals come `later`
 const blind = (who, { away = false } = {}) =>
