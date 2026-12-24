@@ -65,9 +65,13 @@
   #ui:has(> .tray:not([hidden])) > .emote-bar {
     top: calc(var(--below-rail) + 66px);
   }
-  /* the far side's emote under the header, upright */
+  /* the far side's emote under the header, upright, at the left: the kubb aimed at stands
+     in the middle (Jamie, 2026-12-24: it was "almost directly over the Kubb you are aiming
+     at") */
   .emote-place[data-place="far"] {
     top: calc(var(--below-rail) + 96px);
+    left: var(--safe-left);
+    transform: none;
   }
   .replaying .cam-bar {
     top: calc(var(--below-rail) + 42px);

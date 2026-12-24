@@ -251,6 +251,9 @@ docs/MULTIPLAYER.md "What the iPhone app mirrors").
   far for the other, the crowd's for a watcher (the catalog's `bubbleShells` and
   `bubbleRect`; `art/emotes/review/match.html` shows the three), with the sender's name
   over it, never the player's own.
+- **Upright, the far bubble stands at the left edge** (Jamie, 2026-12-24): the kubb aimed
+  at is in the middle there. A screen on its side keeps the bubble centred: the rail moves
+  the aim off the middle.
 - **A watcher's comes from the side** (Jamie, 2026-12-19: "those emotes should
   notably come from the sides of the screen to make it clear that it isn't from a
   player"). The crowd's place is at the screen's left or right edge, the same side for
