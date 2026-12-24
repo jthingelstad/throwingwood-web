@@ -61,6 +61,14 @@ browserTest(
     await guest.evaluate(() => window.__kubb.game.resign("B"));
     await line(guest, "YOU RESIGNED. THE GAME ENDS ON YOUR TURN.");
     await line(host, "RESIGNED. THE GAME ENDS ON THEIR TURN.");
+    // upright, a throw's verdict stands under the line
+    const at = await guest.evaluate(async () => {
+      document.documentElement.classList.add("center-placed");
+      await new Promise((done) => setTimeout(done, 200));
+      const top = (s) => document.querySelector(s).getBoundingClientRect();
+      return { center: top(".center").top, line: top(".net").bottom };
+    });
+    assert.ok(at.center >= at.line, JSON.stringify(at));
     if (process.env.KUBB_SHOTS) {
       await host.waitForTimeout(6000);
       await host.screenshot({ path: `${process.env.KUBB_SHOTS}/rs-host.png` });
