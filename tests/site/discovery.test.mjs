@@ -64,6 +64,7 @@ test("structured data: the home page's game and the iPhone app", () => {
   const game = home["@graph"][1];
   assert.equal(game.installUrl, `${PLAY_ORIGIN}/`);
   assert.equal(game.offers.price, "0");
+  if (APP_STORE_URL) assert.ok(game.gamePlatform.includes("Mac"));
   assert.equal(homeData("")["@graph"][1].installUrl, `${ORIGIN}/#play`);
   if (APP_STORE_URL) assert.equal(iosData().installUrl, APP_STORE_URL);
 });

@@ -1009,7 +1009,7 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
   assert.deepEqual(
     footNav().map((n) => n.label),
     [
-      "iPhone, iPad, TV and Vision Pro",
+      "iPhone, iPad, Mac, TV and Vision Pro",
       "Android 3.2 PREVIEW",
       "Playdate",
       "What is kubb",
@@ -2051,6 +2051,20 @@ test("/: the Android preview links to the published APK and its install steps", 
   assert.ok(android.includes(`href="${releases}/tag/v3.2.0-preview.3"`));
   assert.match(android, /Download APK \(35 MB\)/);
   assert.ok(footer().includes('href="/#on-android"'));
+});
+
+test("the Mac is in every list of where the game runs", () => {
+  const html = (path) =>
+    PAGES.find((p) => p.path === path).render({ config: {} });
+  for (const [path, words] of [
+    ["/", /Also on iPhone, iPad, Mac, Android \(preview\)/],
+    ["/ios/", /On iPhone, iPad and Mac<\/h1>/],
+    ["/playdate/", /on iPhone, iPad, Mac, Apple TV and Apple Vision Pro<\/a>/],
+    ["/support/", /iPhone, iPad and Mac<\/a>: the app/],
+    ["/changelog/", /the iPhone, iPad and Mac app and the Playdate game/],
+  ])
+    assert.match(html(path), words, path);
+  assert.match(footer(), /on iPhone, iPad, Mac, Android \(preview\)/);
 });
 
 test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in the store", () => {
