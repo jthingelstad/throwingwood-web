@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.2.73",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "When you open the game signed in, your games and pitches now load even if the server is busy for a moment. Before, some of them could be missing until you opened it again."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.72",
     "date": "2026-12-23",
     "engine": "3.3.4",
