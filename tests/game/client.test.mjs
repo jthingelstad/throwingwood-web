@@ -2593,20 +2593,25 @@ browserTest(
       // badges on: the badge moment over the winner card is skipped
       await skipBadgeMoment(page);
       try {
-        await page.click("[data-test=start]");
-        await waitPhase(page, "aim", 10000);
-        // the device's clock some minutes on, as if the match had gone on that long
-        await page.evaluate((ahead) => {
+        // the device's clock, set five seconds into its minute: a length is in whole
+        // minutes, and a match this short must not run over the turn of one
+        await page.evaluate(() => {
           const Real = Date;
-          const shift = ahead * 60000;
+          window.__shift = 5000 - (Real.now() % 60000);
           window.Date = class extends Real {
             constructor(...a) {
-              super(...(a.length ? a : [Real.now() + shift]));
+              super(...(a.length ? a : [Real.now() + window.__shift]));
             }
             static now() {
-              return Real.now() + shift;
+              return Real.now() + window.__shift;
             }
           };
+        });
+        await page.click("[data-test=start]");
+        await waitPhase(page, "aim", 10000);
+        // then some minutes on, as if the match had gone on that long
+        await page.evaluate((ahead) => {
+          window.__shift += ahead * 60000;
         }, ahead);
         await page.click("[data-test=menu]");
         await page.click("[data-test=menu-resign]");
@@ -2627,8 +2632,7 @@ browserTest(
         assert.doesNotMatch(st.card, /min\b/);
         await openScoreSheet(page);
         const sheet = await page.textContent("[data-test=sheet-text]");
-        // (its clock is in whole minutes: 8 where the match ran over the turn of one)
-        if (ahead) assert.match(sheet, /\[Duration "[78]m"\]/);
+        if (ahead) assert.match(sheet, /\[Duration "7m"\]/);
         else assert.doesNotMatch(sheet, /Duration/);
         // (the record's POST has no api in this test server: its 404 is not the page's)
         assert.deepEqual(
