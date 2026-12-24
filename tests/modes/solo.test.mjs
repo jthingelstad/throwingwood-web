@@ -92,7 +92,7 @@ test("a mode's action the computer takes before its throw is logged like any oth
 });
 
 // startModeSolo with a stand-in Game that starts at once and is over when told to be
-async function soloGame({ send, mod = {}, options, cards, home }) {
+async function soloGame({ send, mod = {}, options, cards, home, ...more }) {
   const start = JSON.stringify({
     opts: {
       seed: Math.random(),
@@ -121,6 +121,7 @@ async function soloGame({ send, mod = {}, options, cards, home }) {
     paid: (kept) => ({ kept }),
     home: home ?? (() => {}),
     games() {},
+    ...more,
   });
   return { game, at };
 }
@@ -392,4 +393,39 @@ test("a kept game that cannot be read is said to be lost before a new one begins
   } finally {
     p.done();
   }
+});
+
+test("a game begun before the page knows who is signed in goes to them once it does", async () => {
+  for (const [who, sends] of [
+    ["birch", 1],
+    [null, 0], // a guest
+  ]) {
+    let id = null;
+    let tell;
+    const sent = [];
+    const { game } = await soloGame({
+      send: (o) => (sent.push(o.id), Promise.resolve({ ok: true })),
+      account: () => id,
+      accountAsked: new Promise((done) => (tell = done)),
+    });
+    id = who;
+    tell();
+    await new Promise((done) => setTimeout(done));
+    game.onNeed({ kind: "over" });
+    assert.equal(sent.length, sends, String(who));
+  }
+});
+
+test("a guest's game stays theirs when somebody signs in during it", async () => {
+  let id = null;
+  const sent = [];
+  const { game } = await soloGame({
+    send: (o) => (sent.push(o.id), Promise.resolve({ ok: true })),
+    account: () => id,
+    accountAsked: Promise.resolve(),
+  });
+  id = "birch";
+  await new Promise((done) => setTimeout(done));
+  game.onNeed({ kind: "over" });
+  assert.equal(sent.length, 0);
 });

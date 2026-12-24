@@ -252,6 +252,9 @@ export function soloMatch({
 
 //   you()      { name, throwEntry }: the person, as Kubb's match against the computer
 //   resume     the link asked for the game left unfinished (Games)
+//   account()  the signed-in account's id, null for a guest or one not known yet
+//   accountAsked   settles once the page has asked who is signed in. A game begun before
+//              that answer is given to the account it names
 //   send({ id, release })   a finished game on its way to the account, once: a promise of
 //              { ok, id, code } (solo-recording.js), or null when it goes nowhere
 //   paid(kept)   the end screen's line of what it paid (paid.js sentLine)
@@ -264,6 +267,7 @@ export async function startModeSolo({
   resume = false,
   allowNew = () => true,
   account = () => undefined,
+  accountAsked = null,
   engines = null,
   pick: named = null,
   send = () => null,
@@ -292,6 +296,15 @@ export async function startModeSolo({
     return true;
   };
   let ownerId; // null for an offline or guest start, undefined for older games
+  let begun = null; // the game begun before the page knew who is signed in
+  let answered = !accountAsked;
+  accountAsked?.then(() => {
+    answered = true;
+    if (!begun || begun !== matchId(game.trail?.start) || sent?.id === begun)
+      return;
+    ownerId = account();
+    keep();
+  });
   let release = null; // the lock on the game this tab plays (match-lock.js)
   // the mode's options, and what this page's games play with: what was picked on the card
   // before the first of them, or the resumed game's. A rematch keeps it.
@@ -386,6 +399,7 @@ export async function startModeSolo({
       }),
     );
     const id = matchId(game.trail?.start);
+    begun = answered ? null : id;
     if (!id) return unlock();
     if (await own(id)) keep(true);
     else {
@@ -455,6 +469,7 @@ export async function startModeSolo({
     }
     offeredSave = null;
     try {
+      begun = null;
       ownerId = save.owner;
       level = save.level ?? level;
       picked = save.options ?? {};
