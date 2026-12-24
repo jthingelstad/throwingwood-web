@@ -315,6 +315,28 @@ card), and a match the web could not send stays on the device as any failed send
 never disturbing play. A counter that cannot be written lets the record in (and logs
 `error`): a lost record is worse than one over the count.
 
+### Shares of the day's games
+
+So that the day stays open to everyone, no one sender may use all of it. Each of these
+may use a part of both `GamesPerDay` and `GameBytesPerDay` (`LIMITS.gameShares` in
+`checks.mjs`; at the default caps):
+
+| Who                                       | Part | Games | Bytes   |
+| ----------------------------------------- | ---- | ----- | ------- |
+| one signed-in account                     | 1/8  | 625   | 32 MiB  |
+| the guests of one network                 | 1/4  | 1250  | 64 MiB  |
+| everyone on one network, signed in or not | 1/2  | 2500  | 128 MiB |
+| all guests together                       | 1/2  | 2500  | 128 MiB |
+
+At about 40 KB a match that is some 800 a day for one player and 3000 for a school or a
+club on one network, so the count is what they would meet first. Past a share the answer is
+the day's own, `429 too-many`, until the next UTC day; clients need nothing new. A player
+sees the match end as always, without its chips and badges, as for a day that is full. The
+narrowest share is counted first, so what one sender is refused uses up nobody else's.
+Counted on `games#<day> | share#<who>`, by hashes alone; a network is an IPv4 address's /24
+or an IPv6 address's /48 (`wideNetworkOf`). A game mode's match from Home counts the same
+way, once, when it is first kept.
+
 ### replay
 
 A successful read for a well formed code answers 200:
@@ -728,7 +750,9 @@ out `Origin` is something a script can do too, so an app's start is held only by
 limits below (per address, per network, mail a day); the apps need no change for
 `enforce`. Then
 the limits ("Limits", `429 slow-down`), and the mail. The answer is the same `202 {
-sent: true }` whether the address has an account or not.
+sent: true }` whether the address has an account or not. That holds when the day's mail for
+addresses with no player is used up ("Limits"): such an address is answered `202` and gets
+no mail (`outcome: "day-full"` in the log), and one with a player gets its mail.
 
 The mail (from the stack's sender, play@ on throwingwood.com, through its configuration
 set, which does not send to an address that bounced or complained) is plain text with an
@@ -1214,7 +1238,9 @@ that cannot be written lets the request in.
 | ---------------------------------------------------------------------------------------------------- | ------------ |
 | sign-in mails to one address                                                                         | 5 an hour    |
 | sign-in mails asked for from one network                                                             | 20 an hour   |
+| sign-in and recovery mails asked for from one wider network (an IPv6 address's /48)                  | 200 a day    |
 | sign-in mails, every address together                                                                | 2000 a day   |
+| of them, to addresses with no player: the rest is kept for players                                   | 1500 a day   |
 | links and codes tried from one network (`link`, `verify`, and Apple's `verify`, `create` and `link`) | 60 an hour   |
 | Apple challenges asked for from one network                                                          | 600 an hour  |
 | Apple challenges cancelled from one network                                                          | 600 an hour  |
@@ -1234,7 +1260,8 @@ The apps ask for an Apple challenge whenever the sign-in card opens, so a challe
 its cancel have limits of their own: one venue's network cannot use up the tries that
 email codes need by opening the card.
 
-A network is the device's IPv4 address's /24 or IPv6 address's /64, kept only as a hash.
+A network is the device's IPv4 address's /24 or IPv6 address's /64, kept only as a hash
+(for what is counted over a day, an IPv6 address's /48: `wideNetworkOf`).
 The device's address is CloudFront's `CloudFront-Viewer-Address` when the origin request
 policy passes it, else the last `X-Forwarded-For` entry that is not CloudFront's own (the
 entries before it are the viewer's to write and are not believed): `viewerIp` in
@@ -3026,7 +3053,7 @@ list. Adding a field is a decision made there.
 | `share`          | a match against the computer was shared, or not     | `front`, `engine`, `outcome` (`shared`, `again`, `refused`), `why`                                                                                               |
 | `reel`           | an app asked for a highlight reel (retired)         | `outcome` (`none` only since web 3.0.24), `why` (`unavailable`)                                                                                                  |
 | `replay`         | a kept replay was asked for                         | `outcome` (`found`, `expired`: past its 28 days, `none`)                                                                                                         |
-| `account-start`  | a sign-in mail was asked for (`account/start`)      | `turnstile` (`pass`, `fail`, `missing`, `error`, `app`: from an app, which sends none), `outcome` (`sent`, `turnstile`, `slow-down`, `failed`)                   |
+| `account-start`  | a sign-in mail was asked for (`account/start`)      | `turnstile` (`pass`, `fail`, `missing`, `error`, `app`: from an app, which sends none), `outcome` (`sent`, `turnstile`, `slow-down`, `day-full`, `failed`)       |
 | `account-verify` | a sign-in link or code was used                     | `via` (`link`, `code`), `outcome` (`ok`, `bad-code`, `killed`, `expired`), `created` (a new account)                                                             |
 | `account-delete` | an account was deleted                              | none                                                                                                                                                             |
 | `account-device` | a TV's code was asked for, confirmed or used        | `step` (`start`, `confirm`, `signed-in`), `outcome` (`ok`, `expired`)                                                                                            |
