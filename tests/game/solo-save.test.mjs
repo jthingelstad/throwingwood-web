@@ -198,6 +198,36 @@ test("a match set aside goes when it ends in the tab still playing it", () => {
   assert.equal(readSave("3.3", store).id, other.id);
 });
 
+// prefs.js drops a write that does not fit without a word (Codex on web #832).
+test("with no room for a second copy, a newer save is neither lost nor written over", () => {
+  const m = new Map();
+  let room = Infinity;
+  const store = {
+    get: (k, f = null) => (m.has(k) ? JSON.parse(m.get(k)) : f),
+    set: (k, v) => {
+      const text = JSON.stringify(v);
+      let used = text.length;
+      for (const [key, had] of m) if (key !== k) used += had.length;
+      if (used <= room) m.set(k, text);
+    },
+  };
+  const newer = saveOf(game({ seed: 1 }), "4.1");
+  const other = saveOf(game({ seed: 2 }), "3.3");
+  keepSave(newer, { claim: true }, store);
+  room = JSON.stringify(newer).length + 20;
+  assert.equal(
+    keepSave(other, { claim: true, engines: ["3.3"] }, store),
+    "unkept",
+  );
+  assert.deepEqual(store.get("soloMatch"), newer);
+  // set aside, and no room to bring it back: offered all the same, and still there
+  m.clear();
+  m.set("soloMatchNewer", JSON.stringify(newer));
+  for (let i = 0; i < 2; i++)
+    assert.deepEqual(readSave(["4.1", "3.3"], store), newer);
+  assert.deepEqual(store.get("soloMatchNewer"), newer);
+});
+
 test("a broken save on a newer engine is dropped, and an older match is never set aside", () => {
   const store = memory();
   keepSave({ ...saveOf(game(), "4.1"), hashes: [] }, { claim: true }, store);
