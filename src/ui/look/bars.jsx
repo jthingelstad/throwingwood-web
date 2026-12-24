@@ -19,12 +19,14 @@
 //
 // Test hooks kept from the head they replace: home-signin (SIGN IN), home-settings (the
 // gear), home-account-card and home-account-name (your face and name, the You tab).
+import { localeFor, sentence, wordTable } from "../../game/translate.js";
 import { GearIcon, PitchArt } from "./parts.jsx";
 import { avatarId, ART_LIST } from "../art.js";
+import { chipArt } from "../chip-art.js";
 import { CountUp } from "./count-up.jsx";
 import { MODES_TEXT } from "./modes.jsx";
 
-export const BAR_TEXT = {
+export const BAR_TEXT = wordTable({
   pitches: "Pitches",
   games: "Games",
   locker: "Locker",
@@ -36,12 +38,12 @@ export const BAR_TEXT = {
   settings: "Settings",
   logo: "Throwing Wood",
   main: "Main",
-  chips: (n) => `${chipsWords(n)} chips. Open the Locker`,
+  chips: (n) => sentence`${chipsWords(n)} chips. Open the Locker`,
   // emotes off: the balance stays, the Locker (and its Shop) does not (Jamie, 2026-12-15)
-  chipsOnly: (n) => `${chipsWords(n)} chips`,
-  youLabel: (name) => `${name}. Your profile`,
+  chipsOnly: (n) => sentence`${chipsWords(n)} chips`,
+  youLabel: (name) => sentence`${name}. Your profile`,
   makeProfile: "Make your profile",
-};
+});
 
 export const TAB_IDS = ["pitches", "locker", "play", "badges", "you"];
 
@@ -49,11 +51,11 @@ export const TAB_IDS = ["pitches", "locker", "play", "badges", "you"];
 export const tabsFor = (state) =>
   state === "in" || state === "no-card" ? TAB_IDS : ["pitches", "play"];
 
-export const chipsWords = (n) => Number(n || 0).toLocaleString("en-US");
+export const chipsWords = (n) =>
+  Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export const LOGO = "/art/opening.png";
 export const KING_ART = "/art/avatars/day-king-256.png";
-export const CHIP_ART = "/art/emotes/chips/counter.png";
 export const BADGE_ART = "/art/badges/winner-club-128.png";
 
 const sizes = ART_LIST.sizes;
@@ -89,12 +91,7 @@ function ChipsPill({ chips, onChips, wide = false }) {
       onClick={onChips || undefined}
       data-test="look-chips"
     >
-      <img
-        src={CHIP_ART}
-        alt=""
-        width={wide ? 38 : 34}
-        height={wide ? 38 : 34}
-      />
+      <img {...chipArt(wide ? 38 : 34)} />
       <CountUp value={Number(chips) || 0} format={chipsWords} />
     </Tag>
   );
@@ -182,14 +179,9 @@ function tabArt(id, who, on, wide) {
         height={px}
       />
     );
+  if (id === "locker") return <img class="lk-tab-art" {...chipArt(px)} />;
   return (
-    <img
-      class="lk-tab-art"
-      src={id === "locker" ? CHIP_ART : BADGE_ART}
-      alt=""
-      width={px}
-      height={px}
-    />
+    <img class="lk-tab-art" src={BADGE_ART} alt="" width={px} height={px} />
   );
 }
 

@@ -37,6 +37,8 @@
 // Solo is only this: the local seat owns team A and runs the computer, B.
 // The computer against itself: the seat owns no side and runs the computer,
 // and `unattended` is set, so the match goes on in a hidden tab too.
+import { decimal, phrase, sentence } from "./translate.js";
+import { language } from "./language.js";
 import { atMark, handCue, correction, handLine, say } from "./hand.js";
 import { kingMoment } from "./king-moment.js";
 import { keyIs, keysFor } from "./inputs.js";
@@ -145,6 +147,7 @@ import {
   valueAt,
 } from "./plan-sliders.js";
 import { standSpan, groundAt } from "./stand-pad.js";
+import { learning } from "./hand-learning.js";
 import { prefs } from "./prefs.js";
 import { loadTargets, nearerTaps, widerBands } from "./hand-targets.js";
 import { drawThrowHand, handBox, handTune } from "../render/throw-hand.js";
@@ -315,9 +318,11 @@ export function randomSalt() {
 }
 
 function togoWaiting(n) {
-  const owe = (n.owe || []).map((s) => n.teams?.[s] || `Team ${s}`);
+  const owe = (n.owe || []).map((s) => n.teams?.[s] || sentence`Team ${s}`);
   return {
-    text: owe.length ? `WAITING FOR ${owe.join(" AND ").toUpperCase()}` : "",
+    text: owe.length
+      ? sentence`WAITING FOR ${owe.join(phrase(" AND ")).toUpperCase()}`
+      : "",
     mine: false,
   };
 }
@@ -515,6 +520,7 @@ export class Game {
     this.H = 0;
     this.dpr = 1;
     this.onNeed = null; // (need) => void: main shows the winner card etc.
+    this.seatForNeed = null; // (need) => seat | null: a shared pitch's seat, when a need changes it
     this.whoActs = null; // (need) => { text, mine } | null: a shared pitch's HUD line
     this.trail = null; // see the seam above; reset by newPractice, newMatch, adopt
     // The wide view (docs/CLIENT.md "The wide view"): wanted (watching the
@@ -673,6 +679,8 @@ export class Game {
 
   setSeat(seat) {
     this.seat = seat;
+    // put away (putAway): the next state is entered with it
+    if (this.phase === "idle" && !this.need) return;
     if (this.mode === "match") this.engine.setControl(this.seat);
     this.enter(this.engine.view());
   }
@@ -681,6 +689,7 @@ export class Game {
   // carries, docs/ENGINES.md), or back from it. The engine left keeps its session;
   // the one taken is told the wide box afresh.
   useEngine(engine) {
+    this.useThrowEngine(engine?.version);
     if (!engine || engine === this.engine) return;
     // a throw in flight on the engine left is completed there first
     this.finishJob();
@@ -699,6 +708,13 @@ export class Game {
     this.sideKey = null; // the engine taken is told the side view afresh
     this.applyWide();
     this.applySideView();
+  }
+
+  // Nothing to play and no turn, until the next state is entered: the last picture stands.
+  putAway() {
+    this.releaseAll();
+    this.phase = "idle";
+    this.need = null;
   }
 
   // ---------- the view from one side (engine 1.4 setView) ----------
@@ -1216,7 +1232,9 @@ export class Game {
   // trail: the match's own trail to carry on with (a kept match, resumeMatch): checked
   // against the restored hash and in place before the view is entered, so a listener
   // that runs on entering (a match that is over records itself) sees the whole match.
-  adopt(snapshotText, trail = null) {
+  // partWay: a match with actions behind it that did not come with the snapshot (a shared
+  // one, joined or reloaded): what its last one did is not news (ModeHost.enter)
+  adopt(snapshotText, trail = null, { partWay = false } = {}) {
     // a race's own throw still being computed is finished first, so its actions go out
     // (and the pitch takes them again over its state, src/net/pitch.js retryRace): the
     // restore would drop it, never completed, and the throw with it
@@ -1252,6 +1270,7 @@ export class Game {
         ? this.engine.snapshot()
         : snapshotText;
       this.startTrail(start);
+      if (partWay) this.trail.partWay = true;
     }
     this.queue.length = 0;
     this.play = null;
@@ -1429,12 +1448,35 @@ export class Game {
     return player.throw ?? THROW_DEFAULT;
   }
 
+  // Match the controls and preference to the negotiated engine before the
+  // lobby commits its lineup. A switch reads the other preference without
+  // saving over either choice or resetting a practice session in progress.
+  useThrowEngine(version) {
+    if (typeof version !== "string") return;
+    const hand4 = version.startsWith("4.");
+    if (this.hand4 === hand4) return;
+    this.hand4 = hand4;
+    this.throwHand = hand4 || prefs.get("throwShow", null) === "hand";
+    this.timedLast = this.comparison = null;
+    const t = this.standardOnly
+      ? THROW_DEFAULT
+      : hand4
+        ? loadHand(prefs)
+        : loadThrow(prefs);
+    if (t !== this.throwLevel) {
+      this.throwLevel = t;
+      for (const f of this.throwWatch) f(t);
+    }
+  }
+
   setThrowLevel(v) {
     // locked for a match on a pitch (Jamie, 2026-12-19): nothing changes, nothing is kept
     if (this.standardOnly || this.throwLocked?.()) return this.throwLevel;
     const t = saveThrow(prefs, v, this.hand4);
     if (t === this.throwLevel) return t;
     this.throwLevel = t;
+    if (this.hand4 && this.engine?.version?.startsWith("4.1."))
+      learning.levelChanged();
     for (const f of this.throwWatch) f(t);
     this.practiceThrowLevel();
     return t;
@@ -1549,6 +1591,13 @@ export class Game {
 
   // Take the engine's view and go where its need says.
   enter(view) {
+    // a shared pitch settles whose baton this is before any of it is shown (seatForNeed)
+    const seat = this.mode === "match" && this.seatForNeed?.(view?.need);
+    if (seat) {
+      this.seat = seat;
+      this.engine.setControl(seat);
+      view = this.engine.view();
+    }
     // the side view for this need (applySideView: a throw aimed for the other side is
     // seen from the thrower's); a change re-reads the view in the new frame
     if (this.applySideView(view?.need, { refetch: false }))
@@ -1602,7 +1651,7 @@ export class Game {
     // the raise screen labels the canvas with its ends (describeRaise)
     if (n.kind !== "raise" && this.canvas?.dataset.raiseLabel) {
       delete this.canvas.dataset.raiseLabel;
-      this.canvas.setAttribute("aria-label", "The pitch");
+      this.canvas.setAttribute("aria-label", phrase("The pitch"));
     }
     // a game mode's own question (src/game/mode-host.js asks it): no aim meanwhile
     if (n.kind === "variant") this.phase = "wait";
@@ -1620,6 +1669,7 @@ export class Game {
       if (this.mode === "match" && !this.mayAct()) this.phase = "wait";
     } else if (n.kind === "over") {
       this.phase = "over";
+      learning.finished(this);
     }
     this.cards?.tick?.(this);
     this.showCard();
@@ -2130,8 +2180,12 @@ export class Game {
   // (the saved seats), kept while the start is the same.
   sideNames() {
     const start = this.trail?.start ?? null;
-    if (this._sides?.start !== start)
-      this._sides = { start, names: start ? sideNamesOf(start) : null };
+    if (this._sides?.start !== start || this._sides.code !== language.code)
+      this._sides = {
+        start,
+        code: language.code,
+        names: start ? sideNamesOf(start) : null,
+      };
     return this._sides.names;
   }
 
@@ -2153,7 +2207,7 @@ export class Game {
   // match's "Computer" side is its level's bot too, as the end card names it (web 3.2.4;
   // Jamie, 2026-12-17: "show the bot's name and face in the web's solo replay").
   sideLook(X) {
-    const team = this.need?.teams?.[X] ?? `Team ${X}`;
+    const team = this.need?.teams?.[X] ?? sentence`Team ${X}`;
     const mine = this.mySide();
     const many = this.sideNames()?.[team];
     // a bot's side by the match's lineup (end-sides.js soloSides), never by this
@@ -2173,8 +2227,8 @@ export class Game {
     const name = many
       ? mine
         ? X === mine
-          ? "Us"
-          : "Them"
+          ? phrase("Us")
+          : phrase("Them")
         : many
       : cpu
         ? bot.name || botName(bot.bot ?? "club")
@@ -2284,11 +2338,15 @@ export class Game {
   startPlayback(rec, local, out = null) {
     this.liftState = null;
     const pending = !rec;
+    const ordinal =
+      local && out?.action ? learning.released(this, out.action) : null;
+    if (!pending) learning.landed(ordinal, rec.result);
     rec ??= { timeline: {}, duration: Infinity };
     const tl = rec.timeline || {};
     const pid = rec.projectile && rec.projectile.id;
     this.play = {
       rec,
+      ordinal,
       pending,
       local,
       // the computer's throw (solo: played at the speed button's pace)
@@ -2325,6 +2383,7 @@ export class Game {
     const tl = rec.timeline || {};
     const pid = rec.projectile && rec.projectile.id;
     p.rec = rec;
+    learning.landed(p.ordinal, rec.result);
     p.pending = false;
     p.knocks = cuesOf(tl, pid, this.viewData?.scene);
     p.ki = 0;
@@ -2405,11 +2464,14 @@ export class Game {
     this.raceRushJob = false;
     if (!this.racing) return;
     const v = this.engine.need()?.variant;
-    const mine = v?.lanes?.[v?.lane];
     this.raceCountdown = v?.countdown ?? 3000;
-    this.raceGo = resumed
-      ? performance.now() - Math.max(0, mine?.clock ?? 0)
-      : performance.now() + (v?.countdown ?? 3000);
+    // A bot can have committed a later throw while the player aimed.
+    // Never resume a local race before the latest recorded action. A
+    // shared pitch continues to use its own server clock in raceNow.
+    const last = resumed
+      ? Math.max(-1, ...Object.values(v?.lanes ?? {}).map((l) => l.clock ?? -1))
+      : -1;
+    this.raceGo = performance.now() - (last >= 0 ? last : -this.raceCountdown);
   }
 
   raceNow() {
@@ -2428,8 +2490,7 @@ export class Game {
   // same order, so the match comes out the same. A shared pitch's race keeps its clock
   // (false).
   raceRush() {
-    if (this.raceSince?.() != null || !this.racing || this.raceGo == null)
-      return false;
+    if (this.raceSince || !this.racing || this.raceGo == null) return false;
     if (this.racePausedAt != null) this.raceResume();
     this.raceRushing = true;
     return true;
@@ -2456,11 +2517,11 @@ export class Game {
 
   // The race's clock stops, the computer waits, a throw in the air hangs there (tick) and a
   // swing under way is let go, its baton still in hand. Its times are only this device's own
-  // (a shared pitch's clock is the server's, and it never pauses). Whether it is stopped.
+  // (a shared pitch's clock is the server's, and it never pauses, not even before the
+  // server has answered its start: `raceSince` is there and says null). Whether it is stopped.
   raceStop() {
     if (this.racePausedAt != null) return true;
-    const since = this.raceSince?.();
-    if (!this.racing || this.raceGo == null || since != null) return false;
+    if (!this.racing || this.raceGo == null || this.raceSince) return false;
     if (this.need?.kind === "over") return false;
     // the person done, the computers running out the rest: nothing to hold for
     if (this.raceRushing) return false;
@@ -2717,10 +2778,19 @@ export class Game {
         const tg = r.togo
           ? togoWords(
               r,
-              // (a mode's sides by the names its own score has: the bot's, not "Computer")
-              this.modeHost
-                ? { A: this.sideLook("A").name, B: this.sideLook("B").name }
-                : this.need?.teams,
+              // (a mode's sides by the names its own score has, and the computer's side by
+              // its bot's, as the header names it)
+              Object.fromEntries(
+                ["A", "B"].map((X) => {
+                  const team = this.need?.teams?.[X];
+                  return [
+                    X,
+                    this.modeHost || team === "Computer"
+                      ? this.sideLook(X).name
+                      : team,
+                  ];
+                }),
+              ),
               this.modeHost?.mod.togo?.won,
             )
           : null;
@@ -3051,10 +3121,12 @@ export class Game {
   // stands between is made now with no frames (endResignation). On a pitch, at the throw
   // to go and on an engine before 1.4 the resignation waits for the side's turn, as
   // before.
-  resign(side) {
+  // `now`: at once, wherever the match stands (a game mode's, engine 4.0.15), where it
+  // would wait for the side's turn.
+  resign(side, { now = false } = {}) {
     // a throw still being computed goes in first, then the resignation (engine 1.7.0)
     if (this.engine.job) {
-      this.engine.whenIdle(() => this.resign(side));
+      this.engine.whenIdle(() => this.resign(side, { now }));
       return { ok: true, waiting: true };
     }
     // others' actions still to be played here: after them (caughtUp)
@@ -3063,7 +3135,12 @@ export class Game {
       return { ok: true, waiting: true };
     }
     const at = this.stamp();
-    const action = at ? { type: "resign", side, at } : { type: "resign", side };
+    const action = {
+      type: "resign",
+      side,
+      ...(at ? { at } : {}),
+      ...(now ? { now: true } : {}),
+    };
     const r = this.engine.apply(action);
     if (r.ok === false) return r;
     this.emit(action);
@@ -3351,7 +3428,7 @@ export class Game {
       Math.min(1, (this.handSize ?? 0) + (active ? step : -step)),
     );
     const f = this.handSize * this.handSize * (3 - 2 * this.handSize);
-    const box = handBox(this.L);
+    const box = handBox(this.L, !!this.lesson);
     // smaller about the shoulder's foot, so it rests low, clear of the kubbs
     const k = t.rest + (1 - t.rest) * f;
     const shown = {
@@ -3437,7 +3514,7 @@ export class Game {
       last?.words && now - last.at < 3000
         ? last.words
         : this.nudge.throws < 3
-          ? "THROW"
+          ? phrase("THROW")
           : null;
     // the throw tray or the rail says the words (hud.js hintFor): the distance alone
     const look = !this.wide && (this.L.bar || this.L.rail);
@@ -3499,6 +3576,7 @@ export class Game {
     if (stroke) {
       if (timedLate(stroke, now - (stroke.lag ?? 0))) {
         if (this.lesson) this.fumbles++;
+        else learning.letDown(this);
         this.timedLast = {
           words: timedWords({ why: timedLateWhy(stroke) }),
           letDown: true,
@@ -3538,8 +3616,11 @@ export class Game {
     }
     if (last?.words && performance.now() - last.at < 3000)
       st.prompt = last.words;
-    else if (st.prompt === "PULL DOWN ↓" || st.prompt === "WIND BACK")
-      st.prompt = "THROW";
+    else if (
+      st.prompt === phrase("PULL DOWN ↓") ||
+      st.prompt === phrase("WIND BACK")
+    )
+      st.prompt = phrase("THROW");
   }
 
   // ---------- the nudge (src/game/nudge.js) ----------
@@ -4067,6 +4148,7 @@ export class Game {
     } else if (!wide) {
       this.drawMap(aim, this.viewData?.minimap?.pieces || this.items);
       const st = { ...dial, grabbed: false };
+      if (st.prompt) st.prompt = phrase(st.prompt);
       // the bands of this player's throw now, for HOW TO THROW's picture (src/ui/howto.js)
       if (!watching && dial?.powerLo != null && dial?.releaseLo != null)
         this.throwBands = {
@@ -4088,7 +4170,7 @@ export class Game {
         );
       }
       const nudge = this.hand4 ? null : this.nudgeFor(dt, st, may && !watching);
-      if (watching && !st.prompt) st.prompt = "WATCH";
+      if (watching && !st.prompt) st.prompt = phrase("WATCH");
       if (watching) {
         // a turn this player watches (the computer's, or someone else's on
         // a shared pitch): the meter faded, its WATCH on the thrower's team
@@ -4096,7 +4178,7 @@ export class Game {
         // colour and the faded meter")
         const team = TEAM[this.need?.side];
         st.faded = true;
-        if (team && st.prompt === "WATCH") {
+        if (team && st.prompt === phrase("WATCH")) {
           st.promptFill = team.fill;
           st.promptInk = team.text;
         }
@@ -4393,7 +4475,14 @@ export class Game {
       watching: this.phase === "wait",
       practice: this.mode === "practice",
       layout: this.L,
-      who: n.kind === "togo" ? togoWaiting(n) : (this.whoActs?.(n) ?? null),
+      who:
+        n.kind === "togo"
+          ? togoWaiting(n)
+          : (this.whoActs?.(n) ??
+            // a game mode's question to the player, on their own device
+            (n.kind === "variant" && !n.cpu && this.mode === "match"
+              ? { text: phrase("YOUR CHOICE"), mine: true }
+              : null)),
       wide: !!this.wide,
     });
   }
@@ -4473,10 +4562,16 @@ export class Game {
       const q = pts[i];
       const other = pts[1 - i];
       const where =
-        q && other ? (q.lx < other.lx ? " on the left" : " on the right") : "";
-      return `end ${i + 1}${where}${e.ok === false ? ` (${(e.why || "blocked").toLowerCase()})` : ""}`;
+        q && other
+          ? q.lx < other.lx
+            ? phrase(" on the left")
+            : phrase(" on the right")
+          : "";
+      const blocked =
+        e.ok === false ? ` (${phrase(e.why || "blocked").toLowerCase()})` : "";
+      return sentence`end ${i + 1}${where}${blocked}`;
     });
-    const label = `The pitch. A kubb lying, to be stood up: ${parts.join(", ")}. Tap the kubb nearer the end to stand it on, or use the END buttons.`;
+    const label = sentence`The pitch. A kubb lying, to be stood up: ${parts.join(", ")}. Tap the kubb nearer the end to stand it on, or use the END buttons.`;
     if (this.canvas.getAttribute("aria-label") !== label) {
       this.canvas.setAttribute("aria-label", label);
       this.canvas.dataset.raiseLabel = "1";
@@ -5012,12 +5107,14 @@ export class Game {
   throwButton(t, lag = 0) {
     this.sound?.unlock();
     if (this.modal || this.phase !== "aim" || !this.mayAct()) return false;
+    // a mode's card over the pitch (Baseball's between halves): THROW ends it, as its
+    // own button does, and the next press throws
+    if (this.modeHost?.holding) return this.modeHost.skip();
     if (
       this.out?.aim?.watching ||
       this.racePausedAt != null ||
       this.pendingHand ||
-      this.frozen ||
-      this.modeHost?.holding
+      this.frozen
     )
       return false;
     const stroke = this.timedSwing;
@@ -5048,6 +5145,7 @@ export class Game {
     const r = powerTap(stroke, t, this.out?.dial);
     if (r.why) {
       if (this.lesson) this.fumbles++;
+      else learning.letDown(this);
       this.timedLast = {
         words: timedWords(r),
         letDown: true,
@@ -5079,6 +5177,7 @@ export class Game {
     };
     if (r.why) {
       if (this.lesson) this.fumbles++;
+      else learning.letDown(this);
       return;
     }
     if (this.hand4) {
@@ -5190,9 +5289,10 @@ export class Game {
   }
 
   // Space or Enter on the throw: true when the key was the throw's. Space on a
-  // focused button or field is that control's, never a throw.
+  // focused button or field is that control's, never a throw (one that has just given
+  // the focus up is no longer: game-input.js letGo).
   keyThrow(e) {
-    const t = e.target;
+    const t = document.activeElement;
     if (
       isTyping(t) ||
       (t &&
@@ -5322,7 +5422,9 @@ export const tenthsUnder = 5;
 export function metresWords(d) {
   if (!Number.isFinite(d) || d <= 0) return null;
   const tenth = Math.max(0.1, Math.round(d * 10) / 10);
-  return tenth < tenthsUnder ? `${tenth.toFixed(1)} M` : `${Math.round(d)} M`;
+  return tenth < tenthsUnder
+    ? `${decimal(tenth.toFixed(1))} M`
+    : `${Math.round(d)} M`;
 }
 
 // A key pressed in a text box is the text's, not the camera's.

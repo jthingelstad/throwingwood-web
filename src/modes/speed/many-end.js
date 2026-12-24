@@ -1,20 +1,25 @@
 // The second game's end card, in King Race's end card's look (pages.js): who was the last one
 // in, where you finished, and every lane in the order the engine put them, with its cracks,
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
+import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
-import { endHead, endWay } from "./pages.js";
+import { endHead, endWay, endWays } from "./pages.js";
 import { tooCloseHead, watchVerdict } from "./verdict.js";
 import { WORDS, clock } from "./words.js";
 import { manyName } from "./many-hud.js";
 import { endShade } from "./end-shade.js";
-import { ordinal, placeOut } from "./many-view.js";
+import { finishPlace, placeOut } from "./many-view.js";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
 // together), else the winner, then those still in, then the latest out.
 export function finishOrder(view) {
-  if (Array.isArray(view?.order) && view.order.length) return view.order;
+  if (Array.isArray(view?.order) && view.order.length) {
+    const all = Object.keys(view?.lanes ?? {});
+    const ordered = [...new Set(view.order.filter((id) => all.includes(id)))];
+    if (ordered.length === all.length) return ordered;
+  }
   const lanes = Object.keys(view?.lanes ?? {});
   const rank = (L) => {
     const l = view.lanes[L];
@@ -30,19 +35,26 @@ export function manyHead(view, side, nameOf) {
   const place = view.lanes?.[side]?.place ?? order.indexOf(side) + 1;
   const n = order.length;
   if (view.winner === side)
-    return { won: true, title: "You win", why: "The last one in" };
+    return {
+      won: true,
+      title: phrase("You win"),
+      // (won on kubbs when the time ran out: others were still in)
+      why: phrase(
+        view.how === "time" ? "Ahead when time ran out" : "The last one in",
+      ),
+    };
   // (level to the last kubb when the time ran out)
   if (view.winner == null)
     return {
       won: false,
       title: WORDS.dead,
-      why: `You came ${ordinal(place)} of ${n}`,
+      why: sentence`You came ${finishPlace(place)} of ${n}`,
     };
   const won = view.winner;
   return {
     won: false,
-    title: `${nameOf(won)} wins`,
-    why: place > 0 ? `You came ${ordinal(place)} of ${n}` : "",
+    title: sentence`${nameOf(won)} wins`,
+    why: place > 0 ? sentence`You came ${finishPlace(place)} of ${n}` : "",
   };
 }
 
@@ -52,14 +64,18 @@ export function outHead(view, side) {
   const place = view?.lanes?.[side]?.place ?? placeOut(view, side);
   return {
     won: false,
-    title: "You're out",
-    why: `You came ${ordinal(place)} of ${n}`,
+    title: phrase("You're out"),
+    why: sentence`You came ${finishPlace(place)} of ${n}`,
   };
 }
 
 // Why a lane went out, where it was not its cracks: in their place in its row.
 export const outWord = (lane) =>
-  lane?.out === "early" ? "Early king" : lane?.out === "left" ? "Left" : null;
+  lane?.out === "early"
+    ? phrase("Early king")
+    : lane?.out === "left"
+      ? phrase("Left", "race")
+      : null;
 
 export function manyEnd(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
@@ -97,16 +113,23 @@ export function manyEnd(ctx) {
       const table = h(
         "table.sp-splits.many-table",
         { "data-test": "many-places" },
+        early
+          ? null
+          : h(
+              "caption",
+              { "data-test": "many-final" },
+              phrase("Final standings"),
+            ),
         h(
           "thead",
           h(
             "tr",
             h("th", { scope: "col" }, ""),
             h("th", { scope: "col" }, ""),
-            h("th", { scope: "col" }, "Cracks"),
-            h("th", { scope: "col" }, "Sent"),
-            h("th", { scope: "col" }, "Put out"),
-            h("th", { scope: "col" }, "Out at"),
+            h("th", { scope: "col" }, phrase("Cracks")),
+            h("th", { scope: "col" }, phrase("Sent")),
+            h("th", { scope: "col" }, phrase("Put out")),
+            h("th", { scope: "col" }, phrase("Out at")),
           ),
         ),
         h(
@@ -148,7 +171,7 @@ export function manyEnd(ctx) {
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
             : paid,
-          h("div.sp-end-go", again, other, home, games),
+          endWays(again, other, home, games),
         ],
       );
       unwatch?.();

@@ -138,6 +138,30 @@ test("a match opened part way does not play its last moment again", () => {
   assert.deepEqual(played, []);
 });
 
+test("a shared match joined part way, which comes with no actions, does not play its last moment again", () => {
+  const played = [];
+  const mod = {
+    id: "x",
+    moments: () => ({ play: (e) => played.push(e.kind) }),
+  };
+  const open = (partWay) => {
+    const game = fakeGame({ trail: { start: "s", actions: [], partWay } });
+    const host = new ModeHost(game, mod, { root: new El("div") });
+    take(game, host, { kind: "throw", variant: { events: [{ kind: "old" }] } });
+    return { game, host };
+  };
+  const { game, host } = open(true);
+  assert.deepEqual(played, []);
+  assert.equal(host.holding, false);
+  // the next action's does play
+  game.trail.actions.push({});
+  take(game, host, { kind: "throw", variant: { events: [{ kind: "new" }] } });
+  assert.deepEqual(played, ["new"]);
+  // and a new game's first
+  open(false);
+  assert.deepEqual(played, ["new", "old"]);
+});
+
 test("the end comes after the last moment, once, and goes with a new game", async () => {
   const log = [];
   const game = fakeGame();
@@ -218,6 +242,31 @@ test("a part that throws does not stop the game", async () => {
   await settle();
   assert.deepEqual(errors, ["oops"]);
   assert.equal(host.holding, false);
+});
+
+test("skip ends the moment that is playing, where the mode's moments can be", async () => {
+  const start = async (moments) => {
+    const game = fakeGame();
+    const host = new ModeHost(
+      game,
+      { id: "x", moments },
+      { root: new El("div") },
+    );
+    take(game, host, { kind: "throw", variant: { events: [{ kind: "a" }] } });
+    await settle();
+    return host;
+  };
+  let end;
+  const play = () => new Promise((done) => (end = done));
+  const host = await start(() => ({ play, skip: () => end() }));
+  assert.equal(host.holding, true);
+  assert.equal(host.skip(), true);
+  await settle();
+  assert.equal(host.holding, false);
+  assert.equal(host.skip(), false, "nothing is playing");
+  const fixed = await start(() => ({ play }));
+  assert.equal(fixed.skip(), false);
+  assert.equal(fixed.holding, true);
 });
 
 test("a pick answers the next tap that finds something, or null when it is given up", async () => {
@@ -366,4 +415,30 @@ test("each mode's module keeps to the seam", async () => {
     const { default: fixtures } = await mod.fixtures();
     for (const s of fixtures.steps) assert.equal(s.view.id, id, s.label);
   }
+});
+
+test("a corrected lane time refreshes a race result even when its winner stays the same", async () => {
+  const log = [];
+  const game = fakeGame();
+  const host = new ModeHost(
+    game,
+    {
+      id: "x",
+      end: () => ({
+        show: (need) => log.push(need.variant.lanes.A.time),
+        destroy: ({ replaced }) => log.push(replaced),
+      }),
+    },
+    { root: new El("div") },
+  );
+  for (const time of [11000, 11000, 11002]) {
+    take(game, host, {
+      kind: "over",
+      winner: "A",
+      how: "king",
+      variant: { events: [], lanes: { A: { time }, B: { time: 12000 } } },
+    });
+    await settle();
+  }
+  assert.deepEqual(log, [11000, true, 11002]);
 });

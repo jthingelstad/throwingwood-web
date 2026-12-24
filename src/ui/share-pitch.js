@@ -19,24 +19,33 @@
 //
 //   pinInHash(hash)        the four digits in "#pin=4821", else null
 //   linkWithPin(link, pin) the link with its PIN fragment
+import { localize } from "../game/messages.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
+const word = (key, name) => localize("sharePitch." + key, { name });
 export const SHARE_TEXT = {
-  title: (name) => (name ? `Share ${name}` : "Share this pitch"),
-  message: (name) =>
-    name ? `Come throw some wood on ${name}.` : "Come throw some wood with me.",
-  skip: "Let the link skip the PIN",
-  skipOn:
-    "Anyone with this link gets in. Turn it off to make them ask you for the PIN.",
-  skipOff: "They will need the PIN from you.",
-  askMaker: (maker) =>
-    maker
-      ? `They will need the PIN from ${maker}.`
-      : "They will need the PIN from the pitch's owner.",
-  share: "SHARE",
-  close: "CLOSE",
-  copied: "Copied. Paste it to a friend.",
+  title: (name) => word(name ? "title" : "titleQuick", name),
+  message: (name) => word(name ? "message" : "messageQuick", name),
+  get skip() {
+    return word("skip");
+  },
+  get skipOn() {
+    return word("skipOn");
+  },
+  get skipOff() {
+    return word("skipOff");
+  },
+  askMaker: (name) => word(name ? "askMaker" : "askOwner", name),
+  get share() {
+    return word("share");
+  },
+  get close() {
+    return word("close");
+  },
+  get copied() {
+    return word("copied");
+  },
 };
 const T = SHARE_TEXT;
 

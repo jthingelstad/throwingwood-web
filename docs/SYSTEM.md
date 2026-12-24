@@ -132,9 +132,11 @@ system" says how it works.
   (BACK TO THE PITCH in practice); RESIGN quiet at the left, HOME quiet at the right; the
   version under them. RESIGN asks in the menu's place, "Resign this game?": KEEP PLAYING
   go across the card, RESIGN quiet under it.
-- **Settings**: "Settings", "Kept on this device. Game options are in each game's
-  lobby.", a guest's "Your name for now" with SHUFFLE, "This device" and its rows, then
-  the version at the left and DONE at the right (`SETTINGS_TEXT`, below).
+- **Settings** shows a guest's "Your name for now" with SHUFFLE, then "This device"
+  with "Kept on this device. Game options are in each game's lobby." and its rows.
+  Language shows where the choice is saved, on the device for guests or on the account
+  for signed-in players. The foot holds the version at the left and DONE at the right
+  (`SETTINGS_TEXT`, below).
 - **End card** (the 3.0 polish's MatchEnd board): at the foot of the
   pitch, the pitch undimmed above it; the head (the pitch's name, Inter 15 bold muted, FOLLOW
   quiet at the right), the result in the display face, one sentence of how (Inter 16),

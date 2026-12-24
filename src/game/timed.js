@@ -18,6 +18,7 @@
 // Arm degrees as the dial draws them (render/dial.js): 0 at 6 o'clock, the backswing
 // negative, the forward swing positive.
 
+import { phrase, sentence } from "./translate.js";
 export const timedTune = {
   // The sweep through the release, degrees a second, by throw level. Standard's 400 was
   // sized in the Gym: it lands the reference rows of docs/reference/PLAY.md at timing sds
@@ -203,20 +204,24 @@ export function timedSamples({ back, stop }, dial) {
 // old words).
 export function timedPrompt(stroke, dial) {
   if (stroke.mode === "power")
-    return stroke.phase === "descent" ? "POWER" : "RELEASE";
-  if (stroke.phase === "swing") return "TAP ON THE SOLID MARK!";
+    return stroke.phase === "descent" ? phrase("POWER") : phrase("RELEASE");
+  if (stroke.phase === "swing") return phrase("TAP ON THE SOLID MARK!");
   if (dial?.powerLo != null && stroke.back >= dial.powerLo) {
-    return stroke.back > dial.powerHi + 6 ? "EASE OFF ↑" : "LET GO TO SWING!";
+    return stroke.back > dial.powerHi + 6
+      ? phrase("EASE OFF ↑")
+      : phrase("LET GO TO SWING!");
   }
-  return "PULL DOWN ↓";
+  return phrase("PULL DOWN ↓");
 }
 
 export function timedWords(r, off) {
-  if (r.why === "pull") return "PULL FURTHER, THEN LET GO";
+  if (r.why === "pull") return phrase("PULL FURTHER, THEN LET GO");
   // labels are one or two words (Jamie, 2026-12-14)
-  if (r.why === "late" || r.why === "deep") return "TOO LATE";
-  if (r.why === "early") return "TOO EARLY";
+  if (r.why === "late" || r.why === "deep") return phrase("TOO LATE");
+  if (r.why === "early") return phrase("TOO EARLY");
   if (off == null) return null;
   const ms = Math.round(Math.abs(off));
-  return ms < 5 ? "RIGHT ON TIME" : `${ms} MS ${off > 0 ? "LATE" : "EARLY"}`;
+  return ms < 5
+    ? phrase("RIGHT ON TIME")
+    : sentence`${ms} MS ${off > 0 ? phrase("LATE") : phrase("EARLY")}`;
 }

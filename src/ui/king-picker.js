@@ -8,6 +8,7 @@
 //
 //   const k = kingPicker({ choices, value, onPick })   choices: kingChoices(engine)
 //   k.el, k.value(), k.set(id)
+import { wordRows } from "../game/translate.js";
 import { sceneTiles } from "./scene-tiles.js";
 import { avatarChoices, avatarId, avatarImg } from "./art.js";
 
@@ -36,5 +37,5 @@ export function kingPicker({ choices, value = null, onPick = null }) {
 export function kingChoices(engine) {
   const rows = engine.call("pitch.optionRows", { scene: "day" }).value?.rows;
   const scene = rows?.find((r) => r[0] === "scene");
-  return Array.isArray(scene?.[2]) ? scene[2] : [];
+  return Array.isArray(scene?.[2]) ? wordRows(scene[2]) : [];
 }

@@ -1,3 +1,4 @@
+import { phrase, wordTable } from "../../game/translate.js";
 import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 // Settings over the tabs (the canvas's GSettings board; web 3.1.3), opened by the gear
 // in the top bar for every player and by You's "Settings and account". The round back
@@ -15,7 +16,7 @@ import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 // /settings/ page's (src/ui/settings.js settingsCard, deviceRows); the rows here write
 // the same prefs (prefsDevice).
 //
-//   openSettingsTab(host, { dev, model, release, onBack, onClose })
+//   openSettingsTab(host, { dev, model, release, onBack, onClose, onWrong })
 //     dev    src/ui/settings.js prefsDevice
 //     model  the account (accountModel), or null while accounts are off
 //   -> { el, close(why) }
@@ -24,13 +25,14 @@ import { Recovery } from "./recovery.jsx";
 import { canDisconnect, socialOn } from "../../net/social.js";
 import { faceImg } from "../art.js";
 import { onProfile } from "../../game/profile.js";
-import { THROWS, THROW_NOTE } from "../../game/throw-level.js";
-import { SETTINGS_TEXT, SIDES, SOUND } from "../settings.js";
+import { THROWS, throwNote } from "../../game/throw-level.js";
+import { language } from "../../game/language.js";
+import { SETTINGS_TEXT, SIDES, SOUND, languageRow } from "../settings.js";
 import { ACCOUNT_TEXT, NEWSLETTER } from "../account.js";
 import { BigButton, Card } from "./parts.jsx";
 import { Art, Chevron, TabPage, mountScreen, useModel } from "./page.jsx";
 
-export const SETTINGS_TAB_TEXT = {
+export const SETTINGS_TAB_TEXT = wordTable({
   title: SETTINGS_TEXT.title,
   back: "Back",
   nameForNow: SETTINGS_TEXT.nameForNow,
@@ -54,7 +56,7 @@ export const SETTINGS_TAB_TEXT = {
   everywhere: "EVERYWHERE",
   everywhereLabel: ACCOUNT_TEXT.signOutEverywhere,
   remove: ACCOUNT_TEXT.remove,
-};
+});
 const T = SETTINGS_TAB_TEXT;
 
 const wordOf = (choices, v) => choices.find(([k]) => k === v)?.[1] ?? "";
@@ -151,7 +153,7 @@ function GuestName({ dev, redraw }) {
   );
 }
 
-export function Settings({ dev, model, release, onBack }) {
+export function Settings({ dev, model, release, onBack, onWrong }) {
   const [, bump] = useState(0);
   const redraw = () => bump((n) => n + 1);
   const [pick, setPick] = useState(null);
@@ -159,6 +161,11 @@ export function Settings({ dev, model, release, onBack }) {
   useModel(model);
   // signing in or out turns the guest's name row on or off
   useEffect(() => onProfile(redraw), []);
+  // A pending, failed or completed save also changes the picker with no language change.
+  useEffect(() => language.subscribe(redraw), []);
+  const lang = languageRow();
+  const activePick =
+    pick?.test !== lang.test ? pick : pick.owner === lang.owner ? lang : null;
   const set = (fn) => (v) => {
     fn(v);
     redraw();
@@ -204,7 +211,7 @@ export function Settings({ dev, model, release, onBack }) {
       test: "menu-throw",
       choices: THROWS,
       value: dev.throwLevel,
-      note: THROW_NOTE,
+      note: throwNote(dev),
       // locked while a match on a pitch runs: the row says why and opens nothing
       locked: dev.throwLocked ?? null,
       onPick: set((v) => dev.setThrowLevel(v)),
@@ -241,8 +248,8 @@ export function Settings({ dev, model, release, onBack }) {
             account={a}
             onClose={() => setManage(null)}
           />
-        ) : pick ? (
-          <Choice pick={pick} onClose={() => setPick(null)} />
+        ) : activePick ? (
+          <Choice pick={activePick} onClose={() => setPick(null)} />
         ) : null
       }
     >
@@ -253,13 +260,28 @@ export function Settings({ dev, model, release, onBack }) {
           {rows.haptics ? row(rows.haptics) : null}
           {row(rows.side)}
           <Row
-            label={CHECK_LABEL}
+            label={phrase(CHECK_LABEL)}
             test="controller-check"
             onClick={() => showCheck()}
           />
         </Section>
         <Section title={T.games} test="settings-games">
           {row(rows.throw)}
+          <div lang={language.code}>
+            {row(lang)}
+            {lang.error ? (
+              <p class="lk-said" role="alert" data-test="language-error">
+                {lang.error}
+              </p>
+            ) : null}
+            {lang.wrong && onWrong ? (
+              <Row
+                label={lang.wrong}
+                test="translation-wrong"
+                onClick={onWrong}
+              />
+            ) : null}
+          </div>
         </Section>
         {a ? (
           <>
@@ -338,12 +360,18 @@ export function Settings({ dev, model, release, onBack }) {
 
 export function openSettingsTab(
   host,
-  { dev, model = null, release = null, onBack, onClose = null },
+  { dev, model = null, release = null, onBack, onClose = null, onWrong = null },
 ) {
   let closed = false;
   const screen = mountScreen(
     host,
-    <Settings dev={dev} model={model} release={release} onBack={onBack} />,
+    <Settings
+      dev={dev}
+      model={model}
+      release={release}
+      onBack={onBack}
+      onWrong={onWrong}
+    />,
     { cls: "lk-screen lk-screen-over" },
   );
   return {

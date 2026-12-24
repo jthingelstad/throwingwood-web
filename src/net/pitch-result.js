@@ -1,3 +1,4 @@
+import { phrase } from "../game/translate.js";
 import { profileId, profileSignedIn } from "../game/profile.js";
 import {
   engineHasBadges,
@@ -96,8 +97,8 @@ export class PitchResult {
         if (!(await b.signIn())) return null;
         const r = await this.pitch.claimMatch(m.n);
         return r?.pending
-          ? "Kept. Your badges are counted in a moment."
-          : "Kept. This game is yours.";
+          ? phrase("Kept. Your badges are counted in a moment.")
+          : phrase("Kept. This game is yours.");
       };
       card().setGuest(extras.guest);
     };
@@ -222,8 +223,8 @@ export class PitchResult {
         if (!(await b.signIn())) return null;
         const r = await this.pitch.claimMatch(m.n);
         return r?.pending
-          ? "Kept. Your badges are counted in a moment."
-          : "Kept. These are yours.";
+          ? phrase("Kept. Your badges are counted in a moment.")
+          : phrase("Kept. These are yours.");
       },
     });
     if (!this.current(m.n)) {

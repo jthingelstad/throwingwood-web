@@ -1,3 +1,4 @@
+import { language } from "../../game/language.js";
 // A tab's page (the canvas's GLocker, GBadges, GYou and GSettings boards and their wide
 // WLocker, WBadges and WYou; docs/CLIENT.md "The tabs"). On a phone the title sits on
 // the sky under the top bar and the paper below it scrolls, its top corners rounded
@@ -152,6 +153,14 @@ export function useModel(model) {
   // a layout effect: subscribed as soon as the page is drawn, so an answer that lands
   // before the browser's next frame is not missed
   useLayoutEffect(() => model?.listen?.(() => bump((n) => n + 1)), [model]);
+  useLayoutEffect(() => {
+    let code = language.code;
+    return language.subscribe(() => {
+      if (code === language.code) return;
+      code = language.code;
+      bump((n) => n + 1);
+    });
+  }, []);
   return model;
 }
 

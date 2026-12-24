@@ -6,6 +6,22 @@ import { saveOf } from "../game/solo-save.js";
 import { prefs } from "../game/prefs.js";
 import { keepPosition } from "../net/positions.js";
 
+// Reloading the tab on its finish card must not start the next race or
+// submit this one twice. Keep only the final snapshot on this history
+// entry. A new visit to the same address has no result.
+export function raceResult(id, history = globalThis.history) {
+  const saved = history?.state?.raceResult;
+  return saved?.variant === id && typeof saved.snap === "string" ? saved : null;
+}
+export function showRaceResult(result, history = globalThis.history) {
+  try {
+    history?.replaceState({ ...history.state, raceResult: result }, "");
+  } catch {
+    // Private browsing or a full history quota. The finished games list
+    // and the pending recording remain independent of this view.
+  }
+}
+
 export const FINISHED = 12;
 const openKey = (id) => `mode:${id}:game`;
 const doneKey = (id) => `mode:${id}:done`;
@@ -20,6 +36,9 @@ export function keepModeGame(
   game,
   engine,
   {
+    owner = undefined,
+    // who is signed in was not known yet when it was kept: `owner` says nothing (solo.js)
+    unsure = false,
     rev = null,
     brief = null,
     rivals = null,
@@ -36,6 +55,8 @@ export function keepModeGame(
   const save = {
     ...s,
     variant: id,
+    ...(owner === undefined ? {} : { owner }),
+    ...(unsure ? { unsure } : {}),
     rev,
     brief,
     rivals,

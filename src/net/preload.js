@@ -17,6 +17,8 @@
 // file is content-addressed, so it is fetched once, and again only when its art changes.
 // A new catalog prunes what it no longer names (`pruneArt`).
 
+import { chipFiles } from "../ui/chip-art.js";
+
 export const PRELOAD_EVENT = "kubb:preload";
 // What the opening reads when it starts after the first events (the latest one).
 export const PRELOAD_STATE = "__kubbPreload";
@@ -42,8 +44,8 @@ export function readySet(cat, { quick = cat?.free ?? [], sounds = null } = {}) {
     ...Object.values(cat.shells ?? {}),
     ...Object.values(cat.tierShells ?? {}).flatMap((s) => Object.values(s)),
     cat.button?.url,
-    "/art/emotes/chips/inline.png",
-    "/art/emotes/chips/counter.png",
+    // only the sizes this screen draws
+    ...chipFiles(),
   ]);
   const items = pictures.map((url) => ({
     url,

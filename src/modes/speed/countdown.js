@@ -18,7 +18,12 @@ export function countAt({ phase, countdown = 3000 }, t) {
 
 // ctx: the HUD's. tick(view, t) each frame.
 export function countdown(ctx, now = () => performance.now()) {
-  const el = h("div.sp-lights", { "data-test": "speed-lights", hidden: true });
+  // (said at once: the race starts on it)
+  const el = h("div.sp-lights", {
+    "data-test": "speed-lights",
+    "aria-live": "assertive",
+    hidden: true,
+  });
   const word = h("b.sp-go.sp-word");
   el.append(word);
   let lit = -1;

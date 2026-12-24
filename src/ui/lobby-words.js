@@ -3,21 +3,22 @@
 // lobby"). The screen is src/ui/lobby.jsx; the Lobby class Pitch drives is
 // src/ui/lobby.js. Everything here is plain data and functions, so the node tests and
 // the Apple apps' mirror read one list.
+import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
 import { bot } from "./bot-words.js";
 import { optionLabel } from "../net/lobby.js";
 import { THROW_WORD, THROW_LOCKED } from "../game/throw-level.js";
 
 // Us and Them (Jamie, 2026-12-14): your own side is Us; someone with no seat reads the
 // teams' names.
-export const SIDE_WORD = { us: "Us", them: "Them" };
+export const SIDE_WORD = wordTable({ us: "Us", them: "Them" });
 
 // "Wind", "Wind and Kubb Stacking", "A, B and C"
 const andList = (xs) =>
   xs.length < 2
     ? (xs[0] ?? "")
-    : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
+    : sentence`${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 
-export const LOBBY_TEXT = {
+export const LOBBY_TEXT = wordTable({
   back: "Back",
   menu: "Pitch menu",
   play: "PLAY",
@@ -25,18 +26,25 @@ export const LOBBY_TEXT = {
   notReady: "NOT READY",
   // the note over PLAY (the LWait board)
   openSeats: (n) =>
-    n === 1 ? "1 seat open: tap it to fill" : `${n} seats open: tap to fill`,
+    n === 1
+      ? phrase("1 seat open: tap it to fill")
+      : sentence`${n} seats open: tap to fill`,
   tapSeat: "Tap a seat to play",
-  emptySide: (side, botName) => `${side}: ${botName} plays`,
-  starts: (host) => `${host} starts the game`,
+  emptySide: (side, botName) => sentence`${side}: ${botName} plays`,
+  starts: (host) => sentence`${host} starts the game`,
   hostStarts: "The host starts the game",
-  readyCount: (n) => (n === 1 ? "1 friend ready" : `${n} friends ready`),
+  readyCount: (n) =>
+    n === 1 ? phrase("1 friend ready") : sentence`${n} friends ready`,
   quick: "Quick Pitch",
   quickLine: "today only",
   quickNote: "Sign in to make a pitch that lasts.",
   house: "House",
   pin: "PIN",
-  modes: { invite: "Invite only", open: "Open pitch", nearby: "Nearby" },
+  modes: wordTable({
+    invite: "Invite only",
+    open: "Open pitch",
+    nearby: "Nearby",
+  }),
   // the seat (the GSeat part)
   fill: "Tap to fill",
   sit: "Tap to sit",
@@ -47,7 +55,7 @@ export const LOBBY_TEXT = {
   bot: "bot",
   away: "away",
   isReady: "ready",
-  throwLine: (t) => `${THROW_WORD[t] ?? THROW_WORD.standard} throw`,
+  throwLine: (t) => sentence`${THROW_WORD[t] ?? THROW_WORD.standard} throw`,
   // the box's foot
   game: "This game",
   watching: "Watching",
@@ -55,7 +63,7 @@ export const LOBBY_TEXT = {
   // you with no seat and nobody else watching (the line shows only while someone
   // watches, web 3.1.21, and you are someone: your row opens your card)
   watchYou: "You",
-  more: (n) => `and ${n} more`,
+  more: (n) => sentence`and ${n} more`,
   // the seat cards (LSeatOpen, LSeatPerson, LSeatBot)
   fillTitle: "Fill this seat",
   invite: "INVITE BY LINK",
@@ -63,12 +71,17 @@ export const LOBBY_TEXT = {
   orBot: "Or add a bot",
   sitHere: "SIT HERE",
   profile: "VIEW PROFILE",
-  moveTo: (side) => `MOVE TO ${side.toUpperCase()}`,
+  moveTo: (side) => sentence`MOVE TO ${side.toUpperCase()}`,
   remove: "REMOVE FROM PITCH",
   removeBot: "REMOVE BOT",
   level: "Level",
   done: "DONE",
-  withSide: (side) => `with ${side === SIDE_WORD.us ? "us" : side}`,
+  // Spectators see the team’s literal name, even when it matches a side label.
+  withSide: (word, seated = true) => {
+    if (seated && word === SIDE_WORD.us) return phrase("with us");
+    if (seated && word === SIDE_WORD.them) return phrase("with Them");
+    return sentence`with ${word}`;
+  },
   yourThrow: "Your throw",
   // MENU's Throw row while a match this player plays runs (the pitch keeps the level)
   throwLocked: THROW_LOCKED,
@@ -76,12 +89,13 @@ export const LOBBY_TEXT = {
   sitOut: "SIT OUT",
   noProfile: "No profile yet.",
   // the pitch menu (LMenu)
-  madeBy: (name) => `made by ${name}`,
+  madeBy: (name) => sentence`made by ${name}`,
   share: "Share",
-  shareLine: (tag) => (tag ? `Link and tag ${tag}` : "The link"),
+  shareLine: (tag) =>
+    tag ? sentence`Link and tag ${tag}` : phrase("The link"),
   shareGo: "SHARE",
   options: "Options",
-  optionsLine: (line) => `For this game: ${line}`,
+  optionsLine: (line) => sentence`For this game: ${line}`,
   edit: "EDIT",
   view: "VIEW",
   changeScene: "Change scene",
@@ -112,112 +126,117 @@ export const LOBBY_TEXT = {
   followFailed: "Couldn't do that. Try again.",
   followPin: "This pitch has a PIN. Play here first, then follow it.",
   followOff: "The host took you off this pitch, so you can't follow it.",
-  open: "OPEN",
+  get open() {
+    return phrase("OPEN", "action");
+  },
   games: "Games",
   // the options card (LOptions)
   optionsTitle: "This game",
   optionsSub: "For the next game only",
   sides: "Sides",
-  sidesChoice: (n) => `${n} v ${n}`,
-  setBy: (host) => `${host} sets these.`,
+  sidesChoice: (n) => sentence`${n} v ${n}`,
+  setBy: (host) => sentence`${host} sets these.`,
   // a setting the newest engine has and the next game's does not: a player here
   // carries only an older engine, so the game plays on it (docs/ENGINES.md "A setting
   // an older pitch lacks"). Kept in the document, shown, never dropped.
   newerValue: "Not on this pitch",
-  newerNote: (version) => `Needs every player on version ${version}.`,
+  newerNote: (version) => sentence`Needs every player on version ${version}.`,
   // under the seats while such a setting is on: no names, nobody at fault
   newerOff: (names) =>
-    `${andList(names)} ${names.length > 1 ? "are" : "is"} off for this game: not every player has the newest Throwing Wood.`,
-  teamName: (side) => `${side} plays as`,
+    sentence`${andList(names)} ${phrase(names.length > 1 ? "are" : "is")} off for this game: not every player has the newest Throwing Wood.`,
+  teamName: (side) => sentence`${side} plays as`,
   // who is watching
-  watchingTitle: (n) => `Watching · ${n}`,
-  rows: {
+  watchingTitle: (n) => sentence`Watching · ${n}`,
+  rows: wordTable({
     opening: "First turns",
     raising: "Raising",
     wind: "Wind",
     togo: "Throw for first",
     stacking: "Kubb Stacking",
-  },
+  }),
   values: {
-    opening: { "2-4-6": "2-4-6", six: "6 batons" },
-    raising: { hand: "By hand", auto: "Auto" },
+    opening: wordTable({ "2-4-6": "2-4-6", six: "6 batons" }),
+    raising: wordTable({ hand: "By hand", auto: "Auto" }),
   },
   notes: {
-    opening: {
+    opening: wordTable({
       "2-4-6": "The first team throws 2 batons, the next 4, then 6 each.",
       six: "Every turn is 6 batons, the first one too.",
-    },
-    togo: {
+    }),
+    togo: wordTable({
       on: "A throw at the king picks who goes first.",
       off: "Team A throws first.",
-    },
+    }),
     // Jamie's words for the setting (2026-12-20)
-    stacking: {
+    stacking: wordTable({
       on: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
       off: "When thrown kubbs touch in the opposing half, stand them together as a stack where they landed, making them easier to knock down.",
-    },
+    }),
   },
   // the "This game" line: "2 v 2 · 2-4-6 · wind off"
   line: {
-    opening: { "2-4-6": "2-4-6", six: "6 batons" },
-    raising: { hand: null, auto: "raise auto" },
-    wind: (v) => `wind ${optionLabel("wind", v).toLowerCase()}`,
-    togo: { on: "throw for first" },
-    stacking: { on: "kubb stacking" },
+    opening: wordTable({ "2-4-6": "2-4-6", six: "6 batons" }),
+    raising: wordTable({ hand: null, auto: "raise auto" }),
+    wind: (v) => sentence`wind ${optionLabel("wind", v).toLowerCase()}`,
+    togo: wordTable({ on: "throw for first" }),
+    stacking: wordTable({ on: "kubb stacking" }),
   },
-};
+});
 const L = LOBBY_TEXT;
 
 // ---------- bots (engine 0.17; docs/SYSTEM.md "Computer seats") ----------
 
-export const LEVEL_WORD = {
+export const LEVEL_WORD = wordTable({
   kid: "Kid",
   beginner: "Beginner",
   club: "Club",
   pro: "Pro",
-};
-export const BOT_LEVELS = [
+});
+export const BOT_LEVELS = wordRows([
   ["beginner", "Beginner"],
   ["club", "Club"],
   ["pro", "Pro"],
-];
+]);
 export const botLevelName = (level) =>
-  `${BOT_LEVELS.find(([v]) => v === level)?.[1] ?? "Club"} Bot`;
+  sentence`${BOT_LEVELS.find(([v]) => v === level)?.[1] ?? phrase("Club")} Bot`;
 // How each bot level plays: the line in a bot's card.
 export const BOT_PLAYS = {
-  beginner: { line: "Tosses its kubbs and misses plenty." },
-  club: { line: "Hits its share and drops its kubbs in loose groups." },
-  pro: { line: "Rarely misses. Drops tight groups." },
+  beginner: wordTable({ line: "Tosses its kubbs and misses plenty." }),
+  club: wordTable({
+    line: "Hits its share and drops its kubbs in loose groups.",
+  }),
+  pro: wordTable({ line: "Rarely misses. Drops tight groups." }),
 };
 // The Computer row: the level of the bot on a side nobody sits on, while one is empty;
 // with no empty side and a seat on the pitch, a Kid match switch only to turn off one a
 // document already holds (docs/MULTIPLAYER.md "Kid matches").
-export const COMPUTER_ROW = {
+export const COMPUTER_ROW = wordTable({
   empty: "An empty side plays as",
   kid: "Kid match",
-};
-export const KID_SWITCH = [
+});
+export const KID_SWITCH = wordRows([
   ["off", "Off"],
   ["on", "On"],
-];
+]);
 
-const TEAM_LABEL = { A: "Team A", B: "Team B" };
+const TEAM_LABEL = wordTable({ A: "Team A", B: "Team B" });
 const teamWord = (side) => TEAM_LABEL[side] ?? side;
 
 // What the host's changes say, once, to a screen reader.
 export const SEAT_SAYS = {
   add: (name, side, level) =>
-    `${name} joins ${teamWord(side)} at ${LEVEL_WORD[level] ?? level}.`,
-  level: (name, level) => `${name} now plays at ${LEVEL_WORD[level] ?? level}.`,
-  up: (name) => `${name} moves up.`,
-  down: (name) => `${name} moves down.`,
-  across: (name, side) => `${name} moves to ${teamWord(side)}.`,
-  remove: (name) => `${name} is off the team.`,
+    sentence`${name} joins ${teamWord(side)} at ${LEVEL_WORD[level] ?? level}.`,
+  level: (name, level) =>
+    sentence`${name} now plays at ${LEVEL_WORD[level] ?? level}.`,
+  up: (name) => sentence`${name} moves up.`,
+  down: (name) => sentence`${name} moves down.`,
+  across: (name, side) => sentence`${name} moves to ${teamWord(side)}.`,
+  remove: (name) => sentence`${name} is off the team.`,
 };
 
 // A seat read as one thing: "Bold Birch, computer, Pro, 2 of 3 in Team A".
 export function seatSpoken(name, level, place, of, side) {
-  return `${name}, ${bot("computer")}, ${LEVEL_WORD[level] ?? level}, ${place} of ${of} in ${teamWord(side)}`;
+  return sentence`${name}, ${bot("computer")}, ${LEVEL_WORD[level] ?? level}, ${place} of ${of} in ${teamWord(side)}`;
 }
 // A generated seat name's words: "Bold Birch · computer · Pro".
 export function seatLine(name, level) {

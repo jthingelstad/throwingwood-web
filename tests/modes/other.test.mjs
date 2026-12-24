@@ -2,7 +2,13 @@
 // section 5): the client's half, on a socket of the test's own.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOVED_WAIT, movedAgain, moveEveryone } from "../../src/modes/other.js";
+import {
+  MOVED_WAIT,
+  movedAgain,
+  moveEveryone,
+  openOther,
+} from "../../src/modes/other.js";
+import { fakeDom } from "../ui/fake-dom.mjs";
 import { PitchClient } from "../../src/net/pitch-client.js";
 
 const api = (code, asked = []) => ({
@@ -78,4 +84,72 @@ test("a watcher moved to an empty pitch tries again, a set number of times", () 
   assert.equal(n, MOVED_WAIT.tries - 1);
   assert.equal(movedAgain("https://x.test/p/k7m2qx4p?observe=1"), null);
   assert.equal(movedAgain("https://x.test/p/k7m2qx4p?moved=x"), null);
+});
+
+test("the card marks a mode in Beta, and no other", async () => {
+  const { body: root } = fakeDom();
+  openOther(
+    root,
+    [
+      { id: null, name: "Kubb", line: "The game" },
+      { id: "two", name: "Two Kubb", line: "Earn it", beta: true },
+      { id: "one", name: "One Kubb", beta: false },
+    ],
+    { move: async () => "", href: () => "" },
+  );
+  const named = (id) => root.querySelector(`[data-test=other-${id}]`);
+  assert.match(named("two").textContent, /^Two Kubb · Beta/);
+  assert.equal(named("one").textContent, "One Kubb");
+  assert.equal(named("kubb").textContent, "KubbThe game");
+});
+
+test("the host is told who cannot come before anybody leaves", async () => {
+  const { body: root } = fakeDom();
+  const moved = [];
+  const hooks = {
+    move: async (id) => (moved.push(id), Promise.reject(new Error("no"))),
+    href: () => "",
+  };
+  const games = [{ id: "two", name: "Two Kubb" }];
+  const settle = () => new Promise((done) => setTimeout(done, 5));
+  const at = (name) => root.querySelector(`[data-test=${name}]`);
+
+  let card = openOther(root, games, {
+    ...hooks,
+    staying: async () => ["Olga", "Per"],
+  });
+  assert.equal(at("other-without").hidden, true);
+  at("other-two").dispatch("click");
+  await settle();
+  assert.deepEqual(moved, []);
+  assert.match(
+    root.querySelector(".lobby-note").textContent,
+    /^Cannot come along: Olga, Per\./,
+  );
+  at("other-without").dispatch("click");
+  await settle();
+  assert.deepEqual(moved, ["two"]);
+  card.close();
+
+  // everyone can, or the pitch does not know the question: straight there
+  for (const staying of [
+    async () => [],
+    async () => Promise.reject(new Error("bad-message")),
+  ]) {
+    moved.length = 0;
+    card = openOther(root, games, { ...hooks, staying });
+    at("other-two").dispatch("click");
+    await settle();
+    assert.deepEqual(moved, ["two"]);
+    card.close();
+  }
+});
+
+test("who would stay is asked of the pitch, by the same frame", async () => {
+  const c = joined();
+  const who = c.whoStays("two");
+  const { id, ...rest } = c.sent[0];
+  assert.deepEqual(rest, { t: "move", variant: "two", ask: true });
+  c.onOk({ t: "ok", re: "move", id, moved: 1, stayed: 1, who: ["olga"] });
+  assert.deepEqual(await who, ["olga"]);
 });

@@ -13,6 +13,11 @@ import { CHANGELOG_PAGES } from "./changelog.mjs";
 import { MARKDOWN_PAGES, fragment } from "./markdown.mjs";
 import { SOCIAL } from "./versions.mjs";
 import { signup } from "./newsletter.mjs";
+import { LANGUAGES, table } from "../languages/index.js";
+
+const LANGUAGE_NAMES = new Intl.ListFormat("en", { type: "disjunction" })
+  .format(LANGUAGES.map((code) => table[code].name))
+  .replace(", or ", " or ");
 
 // HOW TO PLAY, the Playdate game's six cards (throwingwood-playdate
 // source/core/howtoplay.lua), in sentence case. The sixth card (the score
@@ -81,6 +86,9 @@ function rules({ tinylytics, config = {} }) {
   ${cards}
   </ol>
 </section>
+<section class="frame prose" aria-label="Other game modes">
+  <p>These are the rules of Kubb. <a href="/modes/">Baseball Kubb, Speed Kubb and Power Kubb</a> change them.</p>
+</section>
 <section class="frame prose article" aria-labelledby="the-rules-in-full">
 ${fragment("rules-in-full", config)}
 </section>
@@ -124,7 +132,7 @@ function privacy({ tinylytics, config = {}, social = SOCIAL }) {
 </section>
 <section class="frame prose" aria-labelledby="yours">
   <h2 class="display" id="yours">What stays with you</h2>
-  <p>Your settings, such as sound, haptics and how you throw, stay in your browser or on your phone. So does a random number that lets you rejoin a pitch after a refresh; it is not tied to who you are. Practice stays on your device, except for feedback you choose to send and what <a href="#version-4">version 4.0</a> counts. A match you play against a bot is kept on your device while you play it, so you can carry on where you left off. If you play as a guest, the game keeps a list of your games on this device. If you sign in later that day, the game tries to add today’s guest games to your account.</p>
+  <p>Your settings, such as sound, haptics and how you throw, stay in your browser or on your phone. So does a random number that lets you rejoin a pitch after a refresh; it is not tied to who you are. ${config.stage4 ? 'Practice has no match record. The game counts <a href="#app-counts">a few milestones</a> in practice. Feedback and error reports can include a practice throw.' : "Practice stays on your device unless you choose to send feedback from it."} A match you play against a bot is kept on your device while you play it, so you can carry on where you left off. If you play as a guest, the game keeps a list of your games on this device. If you sign in later that day, the game tries to add today’s guest games to your account.</p>
 </section>
 <section class="frame prose" aria-labelledby="pitch">
   <h2 class="display" id="pitch">Playing a match</h2>
@@ -143,23 +151,21 @@ function privacy({ tinylytics, config = {}, social = SOCIAL }) {
   <p>An account is optional. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. You make one on the website or in the iPhone, iPad and Mac app (an Apple TV signs in with a code you confirm on a signed-in phone): you type your email address, and the game sends a link and a six-digit code to it; both work for 15 minutes. The mail is sent through Amazon’s email service (Amazon SES). On the website, before any mail is sent, Cloudflare Turnstile checks that a person is asking, not a program. The game keeps your address only to sign you in, and for the newsletter if you tick its box. No other player ever sees it.</p>
   ${social.appleSignIn || social.appleLink ? `<p>If you use Sign in with Apple, Apple gives the game an identifier and may share your email address. Hide My Email gives the game a forwarding address. The game keeps a coded form of the identifier to find your player and an encrypted token to revoke access when you disconnect Apple or delete your account. The app keeps the identifier with your Apple session in Keychain. Apple tells the game if forwarding changes or you withdraw access. Linking Apple keeps your original sign-in address and newsletter choice.</p>` : ""}
   ${social.accountRecovery ? `<p>If you add a recovery email, the game verifies it with a code and keeps it as another way to sign in to the same player. Adding it does not subscribe you to the newsletter.</p>` : ""}
+  ${
+    config.stage4
+      ? `<p>As a guest, your language choice stays on this device. When you choose a language while signed in, the game saves it with your account. Choosing Automatic clears that choice so each device can use its own language.</p>
+  <p>Your account also keeps the last language a device reported for the game. The device sends just one code for English, Swedish, German, Spanish, Danish, French or Dutch. Sign-in${social.accountRecovery ? " and recovery" : ""} emails and pitch notifications use your choice first, then that device language, then English. Both language settings are private. Other players can’t see them. DOWNLOAD MY DATA includes them and DELETE ACCOUNT removes them.</p>`
+      : ""
+  }
   <p>An account has a profile: a name you pick from the game’s words or type yourself, one of the nine kings and, if you like, a city you pick from a search. The city is kept only to about 10 km. The words you type to find it go to Open-Meteo, which answers with places; nothing else about you goes with them.</p>
   <p>On a pitch, the others see your profile’s name, its king and your country. With badges, they see your badges too. Anyone can open your profile from your tag: it shows its name, king, badges, the open pitches you play on and your city, if your profile has one. You can remove your city from your profile at any time. Never your address.</p>
   <p>When you are signed in, a match you finish against a bot is sent to the game server when it ends, from the website and from the apps, so your badges can count it; anyone with that game’s tag can look up the result and your player name. I keep the recording private unless you share it. If you play as a guest in the app, it stays on your device until you sign in or choose to share it.</p>
   <p>When you play signed in, on a pitch or against a bot, the game keeps what your seat did in that match: how many kubbs each throw knocked down, the result, the date, and the level of any bot. Your badges are counted from those. Signed in, the game also keeps your device’s time zone with your account, so a day in the game ends at your own midnight. It keeps your chips, the emotes you own and your favorites, and counts the emotes you send, for Most used on your profile and on the pitch. The emotes sent in a match are kept with its replay.</p>
-  <p>The game keeps which pitches you follow: only the ones you choose to follow. When you stop following one, it keeps that too. Signed in, it also keeps the games you play or watch on a pitch, and who played in them, so you can look back at your games and see who you played with. On an iPhone, iPad or Mac it keeps the address Apple gives the app for its notifications; on Android the one Google gives it; in a browser, if you allow notifications when you follow a pitch, the address and keys your browser's push service gives the game, taken off again when you sign out. A notification names the pitch, how many are on it and the player who came, as the pitch's lobby shows them to anyone there. Each one sent is counted, never who it went to.</p>
+  <p>The game keeps which pitches you follow: only the ones you choose to follow. When you stop following one, it keeps that too. Signed in, it also keeps the games you play or watch on a pitch, and who played in them, so you can look back at your games and see who you played with. On an iPhone, iPad or Mac it keeps the address Apple gives the app for its notifications; on Android the one Google gives it; in a browser, if you allow notifications when you follow a pitch, the address and keys your browser's push service gives the game, taken off again when you sign out. A notification names the pitch, how many are on it and the player who came, as the pitch's lobby shows them to anyone there. In a match, one can tell you it’s your turn, and names the pitch. Each one sent is counted, never who it went to.</p>
   <p>A pitch you start can have a name, where it is and, if you choose, a place on the list of pitches near you. Where it is comes from your device’s location, only when you press USE MY LOCATION, or from a town you pick, and it is kept only to about 1 km. Anyone who can open a pitch sees who made it and the signed-in players who play there. A listed pitch shows its name, how far away it is and how often it is played, never its exact spot.</p>
   <p>Pitches near me, on the game’s home, uses your device’s location only when you press USE MY LOCATION or have already allowed it for this site; otherwise, signed in, it uses your profile’s city. The location goes to the game server rounded to about 1 km, only to find the pitches near it, and is not kept.</p>
-  <p>On the website, signing in keeps a cookie in your browser so you stay signed in. In the apps for iPhone, iPad, Mac and Apple TV, the sign-in is kept in your device’s Keychain instead. Either lasts 14 days from when you last played and 90 days at most. You can stay signed in on several devices. Only one phone or browser at a time can play on a pitch with your account. Choose USE HERE to switch. SIGN OUT EVERYWHERE ends every one of them.</p>
+  <p>On the website, signing in keeps a cookie in your browser so you stay signed in. In the apps for iPhone, iPad, Mac and Apple TV, the sign-in is kept in your device’s Keychain instead. Either lasts 14 days from when you last played and 90 days at most. ${config.stage4 ? "You can stay signed in on several devices. Only one phone or browser at a time can play on a pitch with your account. Choose USE HERE to switch." : "You are signed in on one device at a time: signing in on another signs you out on the first, though an Apple TV you sign in from your phone stays signed in."} SIGN OUT EVERYWHERE ends every one of them.</p>
   <p>On your profile, DOWNLOAD MY DATA gives you everything kept about your account, and DELETE ACCOUNT removes your address, your profile and everything kept with them (your badges, the pitches you follow and your devices among them), and takes your address off the newsletter if your account put it there. Games you’ve already played on a pitch can still show the name you used in a replay.</p>
-</section>
-<section class="frame prose" aria-labelledby="version-4">
-  <h2 class="display" id="version-4">Coming in version 4.0</h2>
-  <p>Version 4.0 is on its way. This is what changes with it.</p>
-  <p>Baseball Kubb, Speed Kubb and Power Kubb keep results, recordings, badges and chips as Kubb does. If you allow notifications, one can tell you it’s your turn in a match, and names the pitch. You can turn those off.</p>
-  <p>The game speaks English, Swedish, German, Spanish, Danish, French and Dutch. As a guest, the language you choose stays on your device. Signed in, it is saved with your account, along with the last of those languages a device reported. They set the language of your emails and notifications. Other players can’t see them.</p>
-  <p>To see how people learn to throw, the game counts a few steps, such as finishing the lesson, a first throw and a first knockdown, in practice too. These counts carry no recording of a throw. An error report can include a practice throw.</p>
-  <p>DOWNLOAD MY DATA includes what your account keeps of this, and DELETE ACCOUNT removes it.</p>
 </section>
 <section class="frame prose" aria-labelledby="visits">
   <h2 class="display" id="visits">Visiting the website</h2>
@@ -173,6 +179,11 @@ function privacy({ tinylytics, config = {}, social = SOCIAL }) {
 <section class="frame prose" aria-labelledby="app-counts">
   <h2 class="display" id="app-counts">Counting in the game</h2>
   <p>The game, in your browser and in the apps for iPhone, iPad, Mac, Apple TV and Apple Vision Pro, counts how often its screens are opened and a few things are done, such as a match started or finished, a scene picked or a pitch made. When an account is made, it counts that one was made, never whose. Now and then it sends those counts to Tinylytics: names from a fixed list and how many of each, with the kind of device (web browser, iPhone, iPad, Mac, Apple TV or Apple Vision Pro) and, from the apps, the app’s version. Never your name, a team, a pitch’s link or the page’s address, a score or anything you type.</p>
+  ${
+    config.stage4
+      ? `<p>To see how people learn to throw, the game counts finishing or skipping the lesson, releasing a first baton, missing the timing window, changing the throw level and finishing a first match. It counts a first knockdown in groups of throws (1, 2–3, 4–6 or 7–12), including throws in practice. Your device remembers which milestones it has counted. These counts carry no recording of a throw.</p>`
+      : ""
+  }
   <p>Nothing ties the counts to you or your device. Each day the game makes up a new random number, kept only while it runs (in a browser, while the page is open), so Tinylytics can tell roughly how many devices played that day; Tinylytics does not keep it. The counts are used only to see which parts of the game are played, and they are not used for advertising or tracking.</p>
 </section>
 <section class="frame prose" aria-labelledby="newsletter">
@@ -190,7 +201,7 @@ function privacy({ tinylytics, config = {}, social = SOCIAL }) {
   <h2 class="display" id="ask">Questions, or taking a match out</h2>
   <p>If you want a match taken out of the records, or have a question, <a href="https://www.thingelstad.com/contact/">get in touch</a>. Send the pitch’s link if you have it, and I’ll remove its records.</p>
   <p>If the game starts keeping something new, this page will say so first.</p>
-  <p class="foot__small">Last updated 24 December 2026.</p>
+  <p class="foot__small">Last updated ${config.stage4 ? "24" : "18"} December 2026.</p>
 </section>`;
   return page({
     path: "/privacy/",
@@ -237,8 +248,27 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
 </section>
 <section class="frame prose" aria-labelledby="answers">
   <h2 class="display" id="answers">Quick answers</h2>
+  ${
+    config.stage4
+      ? `<h3>How do I throw?</h3>
+  ${fragment("throw-hand", config)}
+  <p>For a slower swing, choose Easy under Throw in Settings before you play.</p>
+  <p><a href="${esc(config.gameBase || "")}/practice/?lesson=hand">Try the guided throw</a>. The first swing waits for you at each mark. You can repeat it from MENU under HOW TO THROW.</p>
+  <h3>How do I change the language?</h3>
+  <p>Open Settings, then Language. Pick ${LANGUAGE_NAMES}. Automatic uses the first language the game supports in your device’s list, or English if none match.</p>
+  <p>Signed in, your choice follows you to other devices. Automatic lets each device choose separately. Sign-in emails and pitch notifications use your choice, then the last device language sent to the game, then English. Signing out brings back your guest setting on this device.</p>`
+      : ""
+  }
+  ${
+    config.stage4
+      ? `<h3>Where are the other game modes?</h3>
+  <p>On the game’s home, beside Kubb. If you are new, finish a game or the throwing lesson first and they appear. The apps need version 4.0 or newer. <a href="/modes/">Game modes</a> says how each one plays.</p>
+  <h3>Why can’t my friend open my Baseball, Speed or Power pitch?</h3>
+  <p>Those pitches need version 4.0 or newer of the app, or the game in a browser, and your friend has to sign in. An older app can still join a Kubb pitch.</p>`
+      : ""
+  }
   <h3>Do I need an account?</h3>
-  <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the iPhone and iPad app, and enter your email; the game sends a link and a six-digit code.</p>
+  <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the iPhone, iPad and Mac app, and enter your email; the game sends a link and a six-digit code.</p>
   ${
     social.appleLink
       ? `<h3>How do I link Apple to my player?</h3>
@@ -258,7 +288,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
       : ""
   }
   <h3>How do I delete my account?</h3>
-  <p>On the web or in the iPhone and iPad app, tap your name at the top of the home screen to open your profile. Press DELETE ACCOUNT and confirm. It removes your email, your profile and everything kept with them. DOWNLOAD MY DATA, beside it, gives you a copy first.</p>
+  <p>On the web or in the iPhone, iPad and Mac app, tap your name at the top of the home screen to open your profile. Press DELETE ACCOUNT and confirm. It removes your email, your profile and everything kept with them. DOWNLOAD MY DATA, beside it, gives you a copy first.</p>
   <h3>How do I play a friend?</h3>
   <p>Choose Start a pitch on the <a href="/#play">home page</a> or NEW PITCH in the game, then share the pitch link. If you set a PIN, send that too. You can look it up on your pitch card. On older apps, tap PLAY ONLINE, then START A PITCH, then SHARE. Your friend opens the link and picks a side. The iPhone app and the web can share one match, as long as the app is up to date.</p>
   <h3>Can I change my name?</h3>
@@ -273,7 +303,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <ul>
     <li><a href="/rules/">How to play</a>: the rules of kubb, and how to throw.</li>
     <li><a href="/privacy/">Privacy</a>: what the game keeps and who sees it.</li>
-    <li><a href="/ios/">iPhone and iPad</a>: the app.</li>
+    <li><a href="/ios/">iPhone, iPad and Mac</a>: the app.</li>
   </ul>
 </section>`;
   return page({
@@ -456,7 +486,7 @@ export const PAGES = [
     path: "/rules/",
     file: "rules/index.html",
     render: rules,
-    sources: ["src/site"],
+    sources: ["src/site", "content/rules-in-full.md", "content/rules-throw.md"],
   },
   {
     path: "/practice/",
@@ -576,7 +606,7 @@ export const PAGES = [
     path: "/support/",
     file: "support/index.html",
     render: support,
-    sources: ["src/site"],
+    sources: ["src/site", "content/throw-hand.md"],
   },
   ...MARKDOWN_PAGES,
   ...CHANGELOG_PAGES,

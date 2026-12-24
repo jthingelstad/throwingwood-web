@@ -15,7 +15,8 @@
 // no `kind` as a throw report (older clients); older clients may send `selectedPieces`
 // (pieces they marked), which this one no longer does.
 //
-// What is sent (`r` in the message): the kind; the mode; `client: "web"`; `engine`, the
+// What is sent (`r` in the message): the kind; the mode; `client: "web"`; `language`, the one
+// the game was in; `engine`, the
 // kubb-engine version; what was typed; the build (package version, its label "0.2.0 (0.8.1)", commit, the hashed Lua bundle's
 // name); the viewport
 // size; the browser's clock; the turn and phase; the last throw's action and result; the
@@ -30,14 +31,22 @@
 // "member1", "member2", ... everywhere, snapshots included): names are only what the
 // match options and snapshots already carry.
 //
+// From Settings, with no game open ("Does a translation sound wrong?"), `mode` is "settings"
+// and there is no game: only the text, the language, the build and the viewport.
+//
+// A game mode's match (docs/MODES.md) also names the mode, `variant`, and which of its
+// games, `game`, where it has several; both absent for Kubb.
+//
 // The whole message is held to LIMITS.reportBytes as ASCII JSON. When it would not fit,
 // the parts that only help are dropped in this order (and listed in `r.dropped`): the
 // match's start and actions (or practice's ops), the pieces (not when painted), the
-// snapshot after. The typed answers, the paint, the snapshot before and the last action
-// are never cut.
+// snapshot after, and in a game mode's match last the snapshot before (a late race of eight
+// lanes is too big alone). The typed answers, the paint, the last action and Kubb's
+// snapshot before are never cut.
 import { apiCall, asciiJson } from "./api.js";
 import { CLIENT } from "./sync.js";
 import { luaFor } from "../site/config.js";
+import { language } from "../game/language.js";
 import { normalizePaint } from "./paint.js";
 
 // Kept in step with backend/api/checks.mjs LIMITS (tests/net/reports.test.mjs checks).
@@ -47,7 +56,7 @@ export const REPORT_LIMITS = Object.freeze({
   feedbackChars: 2000,
 });
 
-export const REPORT_MODES = ["practice", "solo", "watch", "pitch"];
+export const REPORT_MODES = ["practice", "solo", "watch", "pitch", "settings"];
 export const REPORT_KINDS = ["throw", "feedback"];
 
 const r4 = (x) => (typeof x === "number" ? Math.round(x * 1e4) / 1e4 : x);
@@ -89,6 +98,36 @@ function lastThrowOf(actions) {
   return null;
 }
 
+const buildOf = (config, engine) => ({
+  version: config.version ?? null,
+  // the label the player sees, "0.2.0 (0.8.1)" (src/site/release.js); a report's `engine`
+  // names the engine the game was played on, which may be an older one
+  label: config.release?.text ?? null,
+  commit: config.commit ?? null,
+  lua: engine ? luaFor(config, engine) : null,
+});
+const viewportOf = (win) => ({
+  w: Math.round(win.innerWidth ?? 0),
+  h: Math.round(win.innerHeight ?? 0),
+  dpr: r4(win.devicePixelRatio ?? 1),
+});
+
+// Feedback sent from Settings, with no game open: a translation that sounds wrong.
+export function captureSettings({
+  config = {},
+  win = globalThis,
+  now = Date.now,
+}) {
+  return {
+    mode: "settings",
+    client: CLIENT,
+    language: language.code,
+    at: now(),
+    build: buildOf(config, null),
+    viewport: viewportOf(win),
+  };
+}
+
 // Everything but the typed answers, read from the game when the card opens.
 // game: the Game (src/game/game.js); mode: one of REPORT_MODES; config: the page's
 // kubb-config; pitch: the shared pitch's controller, if any; win: for the viewport.
@@ -120,20 +159,10 @@ export function captureReport({
     mode,
     client: CLIENT,
     engine: engine.version ?? null,
+    language: language.code,
     at: now(),
-    build: {
-      version: config.version ?? null,
-      // the label the player sees, "0.2.0 (0.8.1)" (src/site/release.js); `engine`
-      // above names the engine the game was played on, which may be an older one
-      label: config.release?.text ?? null,
-      commit: config.commit ?? null,
-      lua: luaFor(config, engine.version),
-    },
-    viewport: {
-      w: Math.round(win.innerWidth ?? 0),
-      h: Math.round(win.innerHeight ?? 0),
-      dpr: r4(win.devicePixelRatio ?? 1),
-    },
+    build: buildOf(config, engine.version),
+    viewport: viewportOf(win),
     phase: game.phase,
     need: needOf(game.need),
     level: game.level ?? null,
@@ -167,6 +196,10 @@ export function captureReport({
       options = null;
     }
     r.options = options;
+    if (options?.variant) {
+      r.variant = options.variant;
+      if (options.game) r.game = options.game;
+    }
     // snapshots are opaque text: they go as strings, never parsed and written back
     r.snapshots = {
       start: trail.start,
@@ -275,7 +308,11 @@ export function reportMessage(
     ],
     ["pieces", () => (r.pieces = null)],
     ["after", () => r.snapshots && (r.snapshots.now = null)],
-  ].filter(([name]) => !(painted && name === "pieces"));
+    ["before", () => r.snapshots && (r.snapshots.before = null)],
+  ].filter(
+    ([name]) =>
+      !(painted && name === "pieces") && (r.variant || name !== "before"),
+  );
   for (const [name, drop] of drops) {
     if (size() <= limits.bytes) break;
     drop();

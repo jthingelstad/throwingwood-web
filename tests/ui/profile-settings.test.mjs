@@ -126,7 +126,7 @@ test("Settings' rows: the name row for a guest only", () => {
   profile.setProfile(null);
 });
 
-test("Settings is this device's alone: signed in, no name row and never the profile", () => {
+test("Settings keeps Language separate from device settings and hides the signed-in name", () => {
   // Jamie, 2026-12-11: the profile and the game's settings are two different pages
   profile.setProfile(null);
   const card = settingsCard(device(), { done() {} });
@@ -134,7 +134,9 @@ test("Settings is this device's alone: signed in, no name row and never the prof
   const title = () => byTest(card.el, "settings-title").textContent;
   // a guest: Settings, kept on this device, the name for now with SHUFFLE, This device
   assert.equal(title(), "Settings");
-  assert.ok(byTest(card.el, "settings-kept"));
+  const scope = byTest(card.el, "settings-heading").parentNode;
+  assert.equal(byTest(card.el, "settings-kept").parentNode, scope);
+  assert.equal(byTest(card.el, "settings-language").parentNode, card.el);
   assert.ok(byTest(card.el, "settings-name-row"));
   assert.ok(byTest(card.el, "settings-name-shuffle"));
   assert.equal(byTest(card.el, "settings-heading").textContent, "This device");

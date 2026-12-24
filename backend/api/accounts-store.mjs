@@ -281,7 +281,9 @@ export function dynamoAccountsStore({ client, table, now = Date.now }) {
           .filter(Boolean)
           .join(" ");
         if (op.unset?.length)
-          expression += " REMOVE " + op.unset.map(field).join(", ");
+          expression = [expression, "REMOVE " + op.unset.map(field).join(", ")]
+            .filter(Boolean)
+            .join(" ");
         if (op.live) {
           values[":now"] = seconds();
           clocks.push(values);

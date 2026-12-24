@@ -4,11 +4,12 @@ import assert from "node:assert/strict";
 import {
   PAID_ASKS,
   PAID_WORDS,
+  guestLine,
   paidFor,
   paidLine,
   sentLine,
 } from "../../src/modes/paid.js";
-import { fakeDom } from "../ui/fake-dom.mjs";
+import { byTest, fakeDom } from "../ui/fake-dom.mjs";
 
 const game = { variant: "two", code: "k7m2qx4p", n: 2 };
 const row = (chips, over = {}) => ({
@@ -140,4 +141,35 @@ test("the end screen shows the badge levels a game brought, by the api's list", 
     ],
   ])
     assert.equal((await shown(badges, ask)).textContent, "+40 chips");
+});
+
+const settle = () => new Promise((done) => setTimeout(done));
+test("a guest is asked to sign in, and the game then goes to the account", async () => {
+  let yes = false;
+  let sent = 0;
+  const el = guestLine({
+    signIn: async () => yes,
+    send: () => (sent++, "kept"),
+    line: (kept) => Object.assign(document.createElement("p"), { kept }),
+  });
+  assert.match(el.textContent, new RegExp(PAID_WORDS.keep));
+  const go = byTest(el, "end-signin");
+  go.dispatch("click");
+  await settle();
+  // the sheet closed: the strip stays, and nothing is sent
+  assert.deepEqual([sent, go.disabled], [0, false]);
+  yes = true;
+  go.dispatch("click");
+  await settle();
+  assert.equal(sent, 1);
+  assert.equal(el.children[0].kept, "kept");
+});
+
+test("a game that cannot be sent is never promised", async () => {
+  const el = guestLine({ signIn: async () => true, line: () => null });
+  assert.match(el.textContent, new RegExp(PAID_WORDS.next));
+  assert.doesNotMatch(el.textContent, new RegExp(PAID_WORDS.keep));
+  byTest(el, "end-signin").dispatch("click");
+  await settle();
+  assert.equal(el.hidden, true);
 });

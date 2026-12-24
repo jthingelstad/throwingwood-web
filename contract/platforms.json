@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "words": "99d64f1e7edaff01dd95ce2a0ccdccdd3cdfed2599c07ed76dac35a070851361",
+  "words": "50d13fe7b94d9b57ac2850283c541a48c222d4a0b4fea45988d2519524f6884b",
   "conformance": {
     "act-refused-seq-then-resync.json": "c2c4bb6244cd6357ddd13d7c2ce81c1cecb51e49dff8dabd62f98d27835540ae",
     "act-resend-after-reconnect.json": "a8c24bb00615135ff0f5c7d80b0cd811f3a1e59efe378ded7fe61716d739624e",
@@ -19,9 +19,10 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "33e334479ae33abfac0f123b37d5fe43def86ab034c6ef01fccae5ddf1d596b1",
-    "backend/pitch-server/PROTOCOL.md": "a9f166104ff62ae6299eadcc5e2e77e9c760db6bb0fc9049df76873bce63a700",
-    "contract/api-exchanges.json": "bc81e2f97732f56ee5c9c4807e39d0e5b5d5a4ad3aa97591bf3b689c91b63f06",
+    "backend/api/API.md": "0c6395f78b35e0d7aed1829293e84c1ddebd55a0d02fe78796c9bbde5a7fca56",
+    "backend/pitch-server/PROTOCOL.md": "8c5c0e16d3e9e0eb3e98a937b54c358188f230c0038ad40c8242e25c524019b9",
+    "contract/api-exchanges.json": "72bcf97dd1c3d7ea0b23aa623fd9f255b777ded882cc0d55d3f2a1e70cc7a97d",
+    "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
     "tests/fixtures/pitch-transition.json": "871090bc8d116c7fe51a79daa76eb3fecf4941023781d2a2c9bb5fe6005f830c",
     "tests/fixtures/replay-north-south.json": "067288505ea7375b888c7f1ba54e658fa30fbe8438ccd3a6218fd10fb183ef0f",
     "tests/fixtures/social-contract.json": "6f271b62b06e8202b19baa490d91242164f4ef7527ef233675b01959e1a6ee5c",
@@ -499,6 +500,159 @@
       ]
     ]
   },
+  "privateModes": [
+    {
+      "account": null,
+      "enabled": []
+    },
+    {
+      "account": {},
+      "enabled": []
+    },
+    {
+      "account": {
+        "modes": "baseball"
+      },
+      "enabled": []
+    },
+    {
+      "account": {
+        "modes": [
+          "unknown",
+          "speed",
+          "baseball",
+          "speed"
+        ]
+      },
+      "enabled": [
+        "baseball",
+        "speed"
+      ]
+    },
+    {
+      "account": {
+        "modes": [
+          "power",
+          "speed",
+          "baseball"
+        ]
+      },
+      "enabled": [
+        "baseball",
+        "power",
+        "speed"
+      ]
+    }
+  ],
+  "messageCases": [
+    {
+      "id": "timedHand.set",
+      "locale": "de-AT",
+      "args": {},
+      "text": "Drücke KRAFT, um nach vorn zu schwingen."
+    },
+    {
+      "id": "timedHand.ready",
+      "locale": "sv-SE",
+      "args": {},
+      "text": "Tryck på KASTA. Följ spetsen."
+    },
+    {
+      "id": "timedHand.release",
+      "locale": "es-MX",
+      "args": {},
+      "text": "SOLTAR"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "es",
+      "args": {
+        "count": 1
+      },
+      "text": "1 carrera"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "es-ES",
+      "args": {
+        "count": 3
+      },
+      "text": "3 carreras"
+    },
+    {
+      "id": "timedHand.release",
+      "locale": "fi-FI",
+      "args": {},
+      "text": "RELEASE"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "en",
+      "args": {
+        "count": 0
+      },
+      "text": "0 runs"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "en",
+      "args": {
+        "count": 1
+      },
+      "text": "1 run"
+    },
+    {
+      "id": "baseball.runs",
+      "locale": "de",
+      "args": {
+        "count": 5
+      },
+      "text": "5 Runs"
+    },
+    {
+      "id": "baseball.final",
+      "locale": "sv",
+      "args": {
+        "a": 0,
+        "b": 5
+      },
+      "text": "Slutresultat, 0 mot 5"
+    },
+    {
+      "id": "active.failed",
+      "locale": "de",
+      "args": {},
+      "text": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+    },
+    {
+      "id": "language.automatic",
+      "locale": "sv-FI",
+      "args": {},
+      "text": "Automatiskt"
+    },
+    {
+      "id": "language.account",
+      "locale": "de-DE",
+      "args": {},
+      "text": "Wird in deinem Konto gespeichert."
+    },
+    {
+      "id": "sharePitch.message",
+      "locale": "sv",
+      "args": {
+        "name": "Kelp Cove"
+      },
+      "text": "Kom och spela kubb på Kelp Cove."
+    },
+    {
+      "id": "sharePitch.modeMessage",
+      "locale": "de",
+      "args": {
+        "name": "Baseball Kubb"
+      },
+      "text": "Spiel mit mir Baseball Kubb."
+    }
+  ],
   "switches": [
     {
       "file": null,

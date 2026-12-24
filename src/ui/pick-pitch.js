@@ -1,3 +1,4 @@
+import { seatLabel } from "./bot-words.js";
 // Pick a pitch, the game's first screen (Throwing Wood 3.0 polish; the Pitches, Filters,
 // Kinds and States boards; Jamie, 2026-12-11). The page draws it with no script
 // (src/site/landing.mjs homeScreen): the title, NEW PITCH, the one field, the filters and
@@ -19,6 +20,8 @@
 //   mountPickPitch(root, { base, carry, sceneName, saved, level, signedIn, onSignIn,
 //                          openCard, go, fetch, locate, online })
 //     -> { setSignedIn(bool), setHouse(names), refresh(), stop() }
+import { language } from "../game/language.js";
+import { phrase } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { lockIcon } from "./pin.js";
@@ -73,7 +76,7 @@ export function backyardLine(saved, sceneName) {
   const scene = sceneName(saved?.scene ?? "day");
   const vs =
     lineup.A.length === 0 && lineup.B.length === 1
-      ? W.youVs(seatNames(lineup).B[0])
+      ? W.youVs(seatLabel(seatNames(lineup).B[0]))
       : W.sidesWithBots(lineup.A.length + 1, lineup.B.length);
   return `${scene} · ${vs}`;
 }
@@ -451,7 +454,7 @@ export function mountPickPitch(
   // the one picked from there, and is pressed while one is
   const moreBtn = filtersEl?.querySelector("[data-pick-more-open]");
   const moreCard = filtersEl?.querySelector("[data-pick-more-card]");
-  const moreWord = moreBtn?.textContent ?? "More";
+  let moreWord = phrase("More");
   const shownFilters = new Set(
     FILTERS.slice(0, FILTERS_SHOWN).map(([id]) => id),
   );
@@ -609,6 +612,53 @@ export function mountPickPitch(
   globalThis.addEventListener?.("online", onOnline);
   globalThis.addEventListener?.("offline", onOnline);
 
+  // The no-script launcher ships in English. Only bind the known controls,
+  // never card names, search input, or lists filled by the server.
+  function captions() {
+    const put = (sel, text) => {
+      const el = root.querySelector(sel);
+      if (el) el.textContent = phrase(text);
+    };
+    put(".pick-title", "Pitches");
+    put(".pick-new", "New pitch");
+    put("#pick-more-title", "More filters");
+    put("[data-backyard] .pick-row-name", "Backyard");
+    put("[data-test=pick-backyard-play]", "Play");
+    put("[data-pick-more]", "Show 20 more");
+    put("[data-test=home-games]", "Your games");
+    put("[data-install-button]", "Install");
+    put(
+      "[data-install-ios]",
+      "To install the game, tap Share, then Add to Home Screen.",
+    );
+    put("#games-title", "Your games");
+    put("[data-test=games-back]", "Back");
+    field?.setAttribute("placeholder", phrase("Name, code or #tag"));
+    field?.setAttribute("aria-label", phrase("Name, code or #tag"));
+    filtersEl?.setAttribute("aria-label", phrase("Filters"));
+    moreCard
+      ?.querySelector("[data-pick-more-close]")
+      ?.setAttribute("aria-label", phrase("Close"));
+    for (const [id, label] of FILTERS) {
+      const b = filtersEl?.querySelector(`[data-filter="${id}"]`);
+      if (b) b.textContent = label;
+    }
+    const line = backyard?.querySelector("[data-backyard-line]");
+    if (line) line.textContent = backyardLine(saved, sceneName);
+    moreWord = phrase("More");
+    if (moreBtn)
+      moreBtn.textContent = shownFilters.has(filter)
+        ? moreWord
+        : (FILTERS.find(([f]) => f === filter)?.[1] ?? moreWord);
+  }
+  captions();
+  let spoken = language.code;
+  const unlisten = language.subscribe(() => {
+    if (language.code === spoken) return;
+    spoken = language.code;
+    captions();
+    draw();
+  });
   ask();
 
   return {
@@ -627,6 +677,7 @@ export function mountPickPitch(
     filters: () => FILTERS,
     stop() {
       stopped = true;
+      unlisten();
       clearTimeout(timer);
       clearTimeout(searchTimer);
       globalThis.document?.removeEventListener?.("visibilitychange", onVisible);

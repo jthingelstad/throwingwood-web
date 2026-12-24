@@ -321,7 +321,8 @@
 }
 .center-placed.verdict-row .verdicts {
   flex: 1 1 0;
-  min-width: 0;
+  /* (never narrower than a chip: the distance goes to the next row, not over them) */
+  min-width: min-content;
   justify-content: flex-start;
 }
 /* a narrow verdict box (beside the tray upright, layout.js verdictCompactW): the flag
@@ -1385,7 +1386,13 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
 /* a phone on its side: the strip reaches over SKIP's corner, so SKIP (and the
    computer's bar) stands under the strip's right end (layout.js skipPlace) */
 .skip-under .skip-btn {
-  top: var(--skip-y);
+  /* and under the strip's own lines (whose turn, WATCH), however many they are */
+  top: max(
+    var(--skip-y),
+    calc(
+      var(--head-y, calc(var(--safe-top) + 10px)) + var(--rail-h, 64px) + 6px
+    )
+  );
 }
 /* the computer's turn (solo): its speed and skip, in SKIP's place */
 .cpu-bar {
@@ -1499,6 +1506,11 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
   color: var(--ink);
   cursor: pointer;
 }
+#ui .hand-lesson button:focus-visible {
+  /* on the grass, and past the button's own black line */
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
 @media (orientation: portrait) {
   .hand-lesson {
     flex-direction: column;
@@ -1514,6 +1526,14 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
     top: calc(var(--safe-top) + 82px);
     font-size: 14px;
     max-width: 48%;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 359px) {
+  /* Leave a gap beside THROW, including the German Überspringen. */
+  .hand-lesson button {
+    font-size: 14px;
+    padding-inline: 6px;
   }
 }
 

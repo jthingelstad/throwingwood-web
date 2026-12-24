@@ -36,6 +36,7 @@
 // and the score sheet beside the pitch; at the end the winner card with REPLAY AGAIN and
 // HOME. Read only: nothing here sends anything, and the engine refuses every action
 // from outside while the replay is loaded.
+import { phrase, sentence } from "../game/translate.js";
 import { keyIs } from "../game/inputs.js";
 import { bot, botLevelOf, saysBot } from "../ui/bot-words.js";
 import { h, button } from "../ui/dom.js";
@@ -110,12 +111,12 @@ export function expiredTitle(result) {
   const t = result?.teams;
   const w = result?.winner;
   return (w === "A" || w === "B") && typeof t?.[w] === "string"
-    ? `${t[w]} won`
-    : "Match over";
+    ? sentence`${t[w]} won`
+    : phrase("Match over");
 }
 
 export const problemText = (why) =>
-  why === "names" ? NAMES_REPLAY : OLD_REPLAY;
+  why === "names" ? phrase(NAMES_REPLAY) : phrase(OLD_REPLAY);
 
 // Fetch a pitch's kept replay and play it. Resolves the player, or null when the pitch
 // keeps none (the caller says so: a match from before replays, a room long gone).
@@ -149,7 +150,7 @@ function whoActs(need) {
   if (!need || need.kind === "over") return null;
   const up = (x) => String(x || "").toUpperCase();
   const team = up(
-    need.team || need.teams?.[need.side] || `TEAM ${need.side || ""}`,
+    need.team || need.teams?.[need.side] || sentence`TEAM ${need.side || ""}`,
   );
   if (need.kind === "throw") {
     const th = need.setup?.thrower;
@@ -157,17 +158,18 @@ function whoActs(need) {
     if (th?.cpu && th.name && /^cpu:[1-9]\d?$/.test(th.key ?? ""))
       return {
         text: saysBot(th.name)
-          ? `${up(th.name)} THROWS`
-          : `${up(th.name)} THROWS · ${bot("COMPUTER")} · ${up(th.level)}`,
+          ? sentence`${up(th.name)} THROWS`
+          : sentence`${up(th.name)} THROWS · ${bot("COMPUTER")} · ${up(th.level)}`,
         mine: false,
       };
     if (need.cpu) return { text: bot("COMPUTER THROWS"), mine: false };
     const name = th?.name;
-    return { text: `${up(name) || team} THROWS`, mine: false };
+    return { text: sentence`${up(name) || team} THROWS`, mine: false };
   }
-  if (need.kind === "raise") return { text: `${team} RAISES`, mine: false };
+  if (need.kind === "raise")
+    return { text: sentence`${team} RAISES`, mine: false };
   if (need.kind === "punish")
-    return { text: `${team} PLACES A KUBB`, mine: false };
+    return { text: sentence`${team} PLACES A KUBB`, mine: false };
   return null;
 }
 
@@ -399,9 +401,9 @@ export class ReplayPlayer {
     this.note = h(
       "p.replay-note",
       { "data-test": "replay-differs", hidden: true },
-      DIFFERS,
+      phrase(DIFFERS),
     );
-    this.playBtn = button("PAUSE", () => this.toggle(), "small", {
+    this.playBtn = button(phrase("PAUSE"), () => this.toggle(), "small", {
       "data-test": "replay-play",
       "data-default": true,
       "aria-pressed": "true",
@@ -414,9 +416,9 @@ export class ReplayPlayer {
     );
     this.viewBtn = button(VIEWS.thrower, () => this.toggleView(), "small", {
       "data-test": "replay-view",
-      title: "Switch the view (V)",
+      title: phrase("Switch the view (V)"),
     });
-    this.sheetBtn = button("SHEET", () => this.toggleSheet(), "small", {
+    this.sheetBtn = button(phrase("SHEET"), () => this.toggleSheet(), "small", {
       "data-test": "replay-sheet-toggle",
     });
     this.bar = h(
@@ -424,7 +426,7 @@ export class ReplayPlayer {
       { "data-test": "replay-bar" },
       h(
         "div.replay-head",
-        h("span.replay-kicker", "REPLAY"),
+        h("span.replay-kicker", phrase("REPLAY")),
         this.count,
         // the match's tag (3.0), with COPY; never in another site's frame
         this.embedded ? null : tagLine(this.data?.tag, { test: "replay-tag" }),
@@ -432,13 +434,13 @@ export class ReplayPlayer {
       this.note,
       h(
         "div.replay-controls",
-        button("BACK", () => this.back(), "small", {
+        button(phrase("BACK"), () => this.back(), "small", {
           "data-test": "replay-back",
           "data-step": "previous",
-          title: "The start of the previous turn",
+          title: phrase("The start of the previous turn"),
         }),
         this.playBtn,
-        button("NEXT THROW", () => this.next(), "small", {
+        button(phrase("NEXT THROW"), () => this.next(), "small", {
           "data-test": "replay-next",
           "data-step": "next",
         }),
@@ -446,12 +448,12 @@ export class ReplayPlayer {
         this.viewBtn,
         this.sheetBtn,
         this.embed
-          ? button("EMBED", () => this.embed(), "small", {
+          ? button(phrase("EMBED"), () => this.embed(), "small", {
               "data-test": "replay-embed",
             })
           : null,
         this.close
-          ? button("BACK TO THE PITCH", () => this.close(), "small", {
+          ? button(phrase("BACK TO THE PITCH"), () => this.close(), "small", {
               "data-test": "replay-close",
             })
           : null,
@@ -462,8 +464,8 @@ export class ReplayPlayer {
     });
     this.panel = h(
       "aside.replay-sheet",
-      { "aria-label": "The score sheet" },
-      h("p.kicker", "SCORE SHEET"),
+      { "aria-label": phrase("The score sheet") },
+      h("p.kicker", phrase("SCORE SHEET")),
       this.sheetText,
     );
     this.panel.hidden =
@@ -475,7 +477,7 @@ export class ReplayPlayer {
   setPlaying(on) {
     this.playing = on;
     this.game.frozen = !on && !this.single;
-    this.playBtn.textContent = on ? "PAUSE" : "PLAY";
+    this.playBtn.textContent = on ? phrase("PAUSE") : phrase("PLAY");
     this.playBtn.setAttribute("aria-pressed", String(on));
   }
 
@@ -551,7 +553,7 @@ export class ReplayPlayer {
     const i = this.info;
     if (!i) return;
     const shown = Math.max(1, Math.min(i.throws, i.thrown));
-    this.count.textContent = `TURN ${i.turn}  ·  THROW ${i.throws ? shown : 0} OF ${i.throws}`;
+    this.count.textContent = sentence`TURN ${i.turn}  ·  THROW ${i.throws ? shown : 0} OF ${i.throws}`;
     this.note.hidden = !i.differs;
     if (!this.panel.hidden) this.renderSheet();
   }
@@ -759,7 +761,7 @@ export class ReplayPlayer {
     this.render();
     g.cards?.winner(need, {
       replay: () => this.load(),
-      replayLabel: "REPLAY AGAIN",
+      replayLabel: phrase("REPLAY AGAIN"),
       first: true,
       rematch: null,
       home: this.embedded
@@ -769,7 +771,7 @@ export class ReplayPlayer {
       link: this.embedded ? null : this.link,
       back: this.close,
       sheet: () => openSheet(this.root, { game: g }),
-      note: this.info.differs ? DIFFERS : null,
+      note: this.info.differs ? phrase(DIFFERS) : null,
       // "Club Bot wins", as the match's own winner card said (src/ui/bot-words.js)
       botLevel: botLevelOf(this.data.start ?? this.data.setup),
     });

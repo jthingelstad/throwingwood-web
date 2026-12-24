@@ -2,9 +2,10 @@
 // browser trusts, a match rebuilt from its log, waiting for a log, out of step, the blind
 // throw to go kept across a reload, a kick, and adopting a match or a snapshot. Methods of
 // Pitch (src/net/pitch.js mixes them in), so `this` is the pitch.
+import { phrase, sentence } from "../game/translate.js";
 import { outOfStepCard, kickCard } from "../ui/out-of-step.js";
 import { backToLobby } from "./lobby.js";
-import { senderMay } from "./seats.js";
+import { controlFor, senderMay } from "./seats.js";
 import { h } from "../ui/dom.js";
 import { NAMES_REPLAY } from "../replay/player.js";
 import { NamesRefused } from "../engine/index.js";
@@ -381,7 +382,9 @@ export class PitchChecked {
       saved = null;
     }
     if (saved?.n === n && Array.isArray(saved.kept))
-      this.game.blindKept = new Map(saved.kept);
+      this.game.blindKept = new Map(
+        saved.kept.filter((row) => Array.isArray(row) && row.length === 2),
+      );
     else
       try {
         localStorage.removeItem(this.blindKey());
@@ -395,7 +398,103 @@ export class PitchChecked {
   // whoever holds it has gone, or lost what this device keeps above. A few seconds on, the
   // host's page takes the pitch back to the lobby, the match with no result, by the write
   // LOBBY makes, which every client follows. Looked at on each need and change of members.
+  // A committed baton cannot be thrown again. When the local seal has
+  // gone, give its owner the existing resignation path. No other player
+  // resigns, and a valid return still reveals through Game.blindStep.
+  missingSeal() {
+    const g = this.game;
+    const side = g?.localSide;
+    const need = g?.need;
+    if (
+      !g?.engine?.version?.startsWith("4.1.") ||
+      this.mode !== "match" ||
+      this.observe ||
+      this.refused ||
+      this.outOfStep ||
+      g.driver ||
+      !side ||
+      this.room?.status !== "open" ||
+      this.room.pending?.length ||
+      this.queue?.length
+    )
+      return null;
+    if (
+      need?.kind !== "togo" ||
+      need.resignPending ||
+      need.thrown?.[side] ||
+      !need.blind?.committed?.[side] ||
+      need.throwers?.[side]?.cpu
+    )
+      return null;
+    if (!resignedStuck({ ...need, resignPending: side })) return null;
+    // Only the member who committed could have retained the reveal. A
+    // teammate may now control the same side after a disconnect. Prefer
+    // the recorded sender. When the log is absent ask the engine who
+    // would throw this baton (committed sides are no longer in owe).
+    const log = this.room.log;
+    const sender =
+      log?.n === this.local.n &&
+      log?.acts?.findLast(
+        ({ a }) =>
+          a?.type === "togoCommit" && a.side === side && a.round === need.round,
+      )?.m;
+    if (
+      sender
+        ? sender !== this.you
+        : !controlFor(this.ctx(), this.you, {
+            ...need,
+            owe: [side],
+          }).togo?.includes(side)
+    )
+      return null;
+    const kept = g.blindKept?.get(`${need.round}:${side}`);
+    if (kept?.reveal?.type === "togoReveal" && kept.reveal.side === side)
+      return null;
+    return side;
+  }
+
+  // What the player is told then. `giveUp` ends the match with no result.
+  lostSealCard(giveUp) {
+    return {
+      title: phrase("Opening throw lost"),
+      text: phrase(
+        "Return to the lobby and start a new game. This game won’t count.",
+      ),
+      actions: [
+        [phrase("Back to lobby"), giveUp, "go"],
+        [phrase("HOME"), this.home, "quiet"],
+      ],
+    };
+  }
+
   watchTogo() {
+    const side = this.missingSeal();
+    if (!side && this.lostSeal) {
+      this.lostSeal.close?.();
+      this.lostSeal = null;
+    }
+    if (side && !this.lostSeal) {
+      const n = this.local.n;
+      const round = this.game.need.round;
+      const recover = () => {
+        if (
+          this.local.n !== n ||
+          this.game.need?.round !== round ||
+          this.missingSeal() !== side
+        )
+          return;
+        this.lostSeal?.close?.();
+        this.lostSeal = null;
+        this.game.resign(side);
+      };
+      this.lostSeal = {
+        close: this.cards.notice({
+          ...this.lostSealCard(recover),
+          test: "opening-lost",
+        }),
+      };
+    }
+    this.watchTogoLost();
     clearTimeout(this.togoTimer);
     this.togoTimer = null;
     if (!this.togoStuck()) return;
@@ -404,6 +503,35 @@ export class PitchChecked {
       this.togoTimer = null;
       if (this.local.n === n && this.togoStuck()) this.endTogo();
     }, tune.togoStuckMs);
+  }
+
+  // Every page, not the host's alone: a resigned throw to go still not shown after a
+  // moment is lost, and the line says so (togoLostLine) until the host's page goes back.
+  watchTogoLost() {
+    const { n } = this.local;
+    if (this.mode !== "match" || !resignedStuck(this.game?.need)) {
+      clearTimeout(this.togoSayTimer);
+      this.togoSayTimer = null;
+      this.togoLost = null;
+      return;
+    }
+    if (this.togoLost === n || (this.togoSayFor === n && this.togoSayTimer))
+      return;
+    clearTimeout(this.togoSayTimer);
+    this.togoSayFor = n;
+    this.togoSayTimer = setTimeout(() => {
+      this.togoSayTimer = null;
+      if (this.local.n !== n || !resignedStuck(this.game?.need)) return;
+      this.togoLost = n;
+      this.renderNet();
+    }, tune.togoSayMs);
+  }
+
+  // The words for a resignation in the throw to go that no turn will end, or null when
+  // this is not one: nothing in its first moment.
+  togoLostLine(need) {
+    if (!resignedStuck(need)) return null;
+    return this.togoLost === this.local.n ? phrase(TOGO_STUCK) : "";
   }
 
   togoStuck() {
@@ -417,7 +545,7 @@ export class PitchChecked {
     const { n } = this.local;
     this.note("togo-stuck", n);
     await this.write((d) => backToLobby(d, n));
-    if (this.mode === "lobby") this.lobby.say(TOGO_STUCK);
+    if (this.mode === "lobby") this.lobby.say(phrase(TOGO_STUCK));
   }
 
   // The host's TAKE OFF (the lobby's member row): asked first, then the pitch's `kick`.
@@ -490,7 +618,7 @@ export class PitchChecked {
       }
     }
     try {
-      this.game.adopt(snap);
+      this.game.adopt(snap, null, { partWay: this.local?.seq > 0 });
       // a race's own refused actions, again at once: before the aim the adopt opened
       // can throw (src/net/pitch.js retryRace)
       this.retryRace?.();
@@ -511,10 +639,10 @@ export class PitchChecked {
     if (this.mode === "match") this.mode = "gone";
     this.lobby?.hide();
     this.cards.notice({
-      kicker: `PITCH ${this.code}`,
-      title: "Cannot show this match",
-      text: NAMES_REPLAY,
-      actions: [["HOME", this.home, "go"]],
+      kicker: sentence`PITCH ${this.code}`,
+      title: phrase("Cannot show this match"),
+      text: phrase(NAMES_REPLAY),
+      actions: [[phrase("HOME"), this.home, "go"]],
       test: "names-refused",
     });
   }

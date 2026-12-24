@@ -24,16 +24,19 @@
 // the counts the player is known to have. The badges counted across matches and cards
 // (Together, Rhythm and range) are the api's alone: they show from the next list load.
 // The server's count wins wherever they differ, and a level once shown never goes.
+import { phrase, wordTable } from "../game/translate.js";
 import { apiCall, ApiError } from "./api.js";
 import { reads } from "./read-cache.js";
 
-export const LEVEL_NAMES = {
+export const LEVEL_NAMES = wordTable({
   beginner: "Beginner",
   club: "Club",
   pro: "Pro",
   // a badge with one level (the served list's event, first and build badges)
-  one: "Got it",
-};
+  get one() {
+    return phrase("Got it", "earned");
+  },
+});
 const LEVELS = ["beginner", "club", "pro"];
 // a level's rank: 1 to 3, a one-level badge's "one" 1, anything else 0
 const rankOf = (l) => (l === "one" ? 1 : LEVELS.indexOf(l) + 1);
@@ -137,7 +140,8 @@ const reached = (levels, n) => {
 };
 
 // "Triple, Club"
-export const changeWords = (c) => `${c.name}, ${LEVEL_NAMES[c.to] ?? c.to}`;
+export const changeWords = (c) =>
+  `${phrase(c.name)}, ${LEVEL_NAMES[c.to] ?? c.to}`;
 
 // The best of a pitch's match is a game of, as badges.facts takes it (`series`: the
 // engine's session/badgefacts.lua; the api builds the same from the keep push, API.md

@@ -23,6 +23,7 @@
 // sends it twice from here: it is tried when the match ends and once more on a later
 // load (`tries` is counted before each send, so a send cut off by leaving the page
 // counts), then dropped with a warning.
+import { sentence, wordTable } from "./translate.js";
 import { bot } from "../ui/bot-words.js";
 import { prefs } from "./prefs.js";
 import { compareMinor, majorMinor } from "../engine/registry.js";
@@ -140,6 +141,13 @@ const beyond = (s, carried, sign) => {
 };
 const isNewer = (s, carried) => beyond(s, carried, 1);
 
+// Whether the slot holds a newer version's match: another match may start, and its claim
+// sets that one aside (keepSave).
+export function newerKept(engines, store = prefs) {
+  const s = store.get(SAVE_KEY, null);
+  return !!s && isNewer(s, minors(engines));
+}
+
 // The kept match, { save, old, newer }. `save` if it can be offered: this version's, on an
 // engine this page carries (`engines`, a major.minor or a list of them: a match kept on
 // 1.4 goes on on 1.4, docs/ENGINES.md), whole (as many hashes as actions, a snapshot,
@@ -167,6 +175,12 @@ export function keptSave(engines, store = prefs) {
   if (isNewer(s, carried)) return { save: null, old: false, newer: true };
   clearSave(null, store);
   return { save: null, old: beyond(s, carried, -1), newer: false };
+}
+
+// The match a resume card offered, read again for the slot's guard (takeSlot): the slot's,
+// or the one set aside while there was no room to bring it back (keptSave).
+export function offeredSave(store = prefs) {
+  return store.get(SAVE_KEY, null) ?? store.get(NEWER_KEY, null);
 }
 
 // The kept match if it can be offered (keptSave's `save`), or null.
@@ -227,44 +241,44 @@ export function dropPending(id, store = prefs) {
 }
 
 // The resume card's words (cards.js resume).
-export const RESUME_WORDS = {
+export const RESUME_WORDS = wordTable({
   get kicker() {
     return bot("PLAY THE COMPUTER");
   },
   title: "Your match is waiting",
   text: (s, sceneName) => {
-    const where = [sceneName, s.turn ? `turn ${s.turn}` : null]
+    const where = [sceneName, s.turn ? sentence`turn ${s.turn}` : null]
       .filter(Boolean)
       .join(", ");
-    return `${bot("A match against the computer is kept on this device")}${where ? ` (${where})` : ""}. Carry on where you left off, or start a new one.`;
+    return sentence`${bot("A match against the computer is kept on this device")}${where ? ` (${where})` : ""}. Carry on where you left off, or start a new one.`;
   },
   resume: "RESUME",
   fresh: "NEW MATCH",
-};
+});
 
 // A kept match made on an older engine than the page carries (keptSave's `old`), told
 // once on the way to the normal start: the old replay's sentence (OLD_REPLAY in
 // src/replay/player.js), said of a match to continue.
-export const OLD_SAVE_WORDS = {
+export const OLD_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Cannot continue this match",
   text: "This match was made on an older version of the game and can no longer be continued.",
   ok: "OK",
-};
+});
 
 // A kept match made on a newer engine than the page carries (keptSave's `newer`), told on
 // the way to the normal start until another match is started.
-export const NEWER_SAVE_WORDS = {
+export const NEWER_SAVE_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Your match is still kept",
   text: "It was made on a newer version of the game, so it cannot go on in this one. It stays on this device until the newer version is open here again. You can play another match now.",
   ok: "OK",
-};
+});
 
 // A match in another tab, told once when it finds the slot taken by a newer one.
-export const YIELD_WORDS = {
+export const YIELD_WORDS = wordTable({
   kicker: "PLAY THE COMPUTER",
   title: "Kept in another tab",
   text: "A newer match against the computer, in another tab, is the one kept on this device now. This match plays on, but a reload will not bring it back.",
   back: "BACK TO THE MATCH",
-};
+});

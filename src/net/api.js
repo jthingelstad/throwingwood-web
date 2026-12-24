@@ -48,6 +48,13 @@ export function zoneHeaders(intl = globalThis.Intl) {
 // `409 active-elsewhere` while another device holds the account (USE HERE takes it).
 export const ACTIVE_HEADER = "x-throwing-wood-active";
 
+// Only the 4.0 client understands public modes. The shipping 3.x client and
+// anonymous calls keep their current account view.
+let modesClient = false;
+export function usePublicModes(on) {
+  modesClient = on === true;
+}
+
 // Hears every write (any call but GET) the page sends with its sign-in cookie, once
 // answered: { call, method, answer } (src/net/read-cache.js forgets its kept answers).
 const writes = new Set();
@@ -128,6 +135,9 @@ export async function apiCall({
       headers: {
         ...(credentials === "same-origin" && String(base).startsWith("/")
           ? { ...zoneHeaders(), [ACTIVE_HEADER]: "1" }
+          : {}),
+        ...(modesClient && credentials === "same-origin" && base === "/api"
+          ? { "x-throwing-wood-modes": "4.1" }
           : {}),
         ...headers,
         ...(body === undefined ? {} : { "content-type": "application/json" }),

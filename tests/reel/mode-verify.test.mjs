@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
+import { stagedEngine } from "../../tools/lua-bundle.mjs";
 import { engineEntries, reelEngines } from "../../tools/reels-bundle.mjs";
 import { revStep, verifyMatch } from "../../backend/reels/verify.mjs";
 import { sectionsOf } from "../../backend/reels/cuts.mjs";
@@ -72,11 +73,14 @@ test("every length of a Baseball game is checked, and only as the length it was"
   }
 });
 
-test("the package has the modes' engine, and no list of engines names it", () => {
+test("the package carries the preview and staged engine outside shipping Kubb's list", () => {
   const names = engineEntries().map((e) => e.name);
-  assert.ok(names.includes(`engines/${own.mm}.json`));
-  assert.equal(names.length, engines.length + 1);
-  assert.equal(reelEngines().split(",").includes(own.mm), false);
+  const extra = [own.mm, stagedEngine().mm];
+  assert.deepEqual(
+    names,
+    [...engines, ...extra].map((mm) => `engines/${mm}.json`),
+  );
+  assert.deepEqual(reelEngines().split(","), engines);
 });
 
 test("every mode has its own chip rules", () => {

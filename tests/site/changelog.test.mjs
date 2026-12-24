@@ -99,7 +99,8 @@ test("newest first, one entry a part, version and channel", () => {
 test("the newest entries are what the site ships", () => {
   const newest = (part) => CHANGELOG.find((e) => e.part === part);
   const pkg = read("package.json");
-  const engine = read("vendor/engine.json");
+  const pins = read("vendor/engine.json");
+  const engine = pkg.version.startsWith("4.") ? pins.staged : pins;
   // a pull request that raises package.json's version adds the web's entry
   assert.equal(newest("web").version, pkg.version, "web: package.json");
   assert.equal(
@@ -110,7 +111,7 @@ test("the newest entries are what the site ships", () => {
   assert.equal(
     newest("engine").version,
     engine.tag.replace(/^v/, ""),
-    "engine: vendor/engine.json's tag",
+    "engine: selected tag from vendor/engine.json",
   );
   assert.equal(
     newest("playdate").version,

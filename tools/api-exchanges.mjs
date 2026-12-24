@@ -28,6 +28,8 @@ import {
 import { seatCommitment, seatProof } from "../backend/api/badges.mjs";
 import { sign } from "../backend/api/push.mjs";
 import { grantModes } from "../backend/api/modes-flag.mjs";
+import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
+import { VARIANTS } from "../backend/pitch-server/variants.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { NAMES } from "../backend/pitch-server/names.mjs";
 
@@ -301,6 +303,8 @@ function world(rng) {
   const records = memoryRecords();
   const reportsKept = [];
   const api = createApi({
+    // every mode open, so a pause (mode-policy.mjs) leaves the recorded exchanges alone
+    policy: modePolicy({ publicModes: VARIANTS }),
     store: pitches,
     origins: [ORIGIN],
     now,
@@ -598,6 +602,12 @@ async function story(w) {
 
   // ---------- before anyone signs in ----------
   await ex(
+    "modes",
+    "Public availability for guests, without private account flags.",
+    GET("/modes"),
+    200,
+  );
+  await ex(
     "health",
     "The api answers, with the build it runs.",
     GET("/health"),
@@ -619,11 +629,12 @@ async function story(w) {
   // ---------- Anna signs in on the website, by link ----------
   await ex(
     "account-start",
-    "The website asks for a sign-in mail (its bot check passed).",
+    "The website asks for a sign-in mail (its bot check passed), in the language of its screen.",
     POST("/account/start", {
       email: "anna@example.test",
       turnstile: "good",
       newsletter: false,
+      language: "sv",
     }),
     202,
   );
@@ -1452,6 +1463,24 @@ async function story(w) {
     200,
   );
   await ex(
+    "report-feedback-mode",
+    "Feedback from a game mode's match: the mode, and which of its games.",
+    POST(
+      "/report",
+      {
+        r: {
+          kind: "feedback",
+          mode: "solo",
+          variant: "speed",
+          game: "kingrace",
+          text: "One more race, please.",
+        },
+      },
+      { origin: false },
+    ),
+    200,
+  );
+  await ex(
     "report-error",
     "An error report from the web game.",
     POST("/report", {
@@ -1554,6 +1583,16 @@ async function story(w) {
     "account-chips",
     "Anna's chips: the balance and the payments.",
     GET("/account/chips", { cookie: annaCookie }),
+    200,
+  );
+  await ex(
+    "account-chips-any",
+    "Anna's chips with every game mode's beside them: `modes` and `payments`.",
+    GET("/account/chips", {
+      cookie: annaCookie,
+      query: "variant=any",
+      headers: { "x-throwing-wood-modes": "4.1" },
+    }),
     200,
   );
   await ex(
@@ -2247,6 +2286,49 @@ async function story(w) {
     PUT("/account/turn-notices", { on: false }, { cookie: annaCookie }),
     200,
   );
+  for (const [id, note, body, status] of [
+    [
+      "set",
+      "Anna chooses Swedish on a German device.",
+      { language: "sv", deviceLanguage: "de" },
+      200,
+    ],
+    [
+      "device",
+      "An English device reports its language without changing Swedish.",
+      { deviceLanguage: "en" },
+      200,
+    ],
+    [
+      "automatic",
+      "Anna returns to the language of each device.",
+      { language: null, deviceLanguage: "de" },
+      200,
+    ],
+    [
+      "unsupported",
+      "Refused: language choices are base codes.",
+      { language: "de-AT" },
+      400,
+    ],
+    [
+      "changed",
+      "Refused: this tab belongs to a different player.",
+      { account: brunoId, language: "en" },
+      409,
+    ],
+  ]) {
+    await ex(
+      "account-language-" + id,
+      note,
+      PUT(
+        "/account/language",
+        { account: annaId, ...body },
+        { cookie: annaCookie },
+      ),
+      status,
+    );
+  }
   await ex(
     "account-delete",
     "Anna deletes her account: the cookie cleared.",

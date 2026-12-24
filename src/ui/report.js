@@ -6,11 +6,13 @@
 // input reaches the pitch and a throw being aimed here waits, but a throw already playing
 // back, the computer's turn and an unattended match (watching the computer) go on. The
 // rest of the root is inert until it closes, so a card shown under it takes no focus.
+import { phrase, sentence, wordRows, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button, clear } from "./dom.js";
 import {
   REPORT_LIMITS,
   captureReport,
+  captureSettings,
   reportMessage,
   reportReady,
   sendReport,
@@ -23,28 +25,37 @@ export const REPORT_SENTENCE =
 export const FEEDBACK_SENTENCE =
   "This sends what you typed with this game as it stands (its options, names and throws). It is kept privately and not published.";
 
-const KINDS = [
+const KINDS = wordRows([
   ["throw", "A throw looked wrong"],
   ["feedback", "Something else"],
-];
+]);
 
-const FAILURES = {
+// from Settings, under the language ("Does a translation sound wrong? Tell us.")
+export const TRANSLATION_SENTENCE =
+  "This sends what you typed, your language and the game's version. It is kept privately and not published.";
+
+const FAILURES = wordTable({
   "too-many": "Too many sent at once. Try again in a moment.",
   "too-big": "That is too long to send.",
   timeout: "The server did not answer.",
   closed: "The server could not be reached.",
   unavailable: "Feedback cannot be sent from here.",
-};
+});
 
-// opts: { game, mode, config, pitch?, url, send? (for tests) }
+// opts: { game, mode, config, pitch?, translation?, url, send? (for tests) }
+// translation: asks only about the words, and says which language was on. From Settings
+// outside a match there is no `game`.
 export function openReport(root, opts) {
-  const { game } = opts;
-  const state = captureReport({
-    game,
-    mode: opts.mode,
-    config: opts.config,
-    pitch: opts.pitch ?? null,
-  });
+  const { translation = false } = opts;
+  const game = opts.game ?? { modal: 0 };
+  const state = opts.game
+    ? captureReport({
+        game,
+        mode: opts.mode,
+        config: opts.config,
+        pitch: opts.pitch ?? null,
+      })
+    : captureSettings({ config: opts.config });
   const send = opts.send ?? sendReport;
   game.modal++;
   const field = (label, test) => {
@@ -56,9 +67,12 @@ export function openReport(root, opts) {
     });
     return [h("label.report-field", h("span.opt-label", label), el), el];
   };
-  const [happenedRow, happened] = field("What happened?", "report-happened");
+  const [happenedRow, happened] = field(
+    phrase("What happened?"),
+    "report-happened",
+  );
   const [shouldRow, should] = field(
-    "What should have happened?",
+    phrase("What should have happened?"),
     "report-should",
   );
   const feedback = h("textarea.report-text", {
@@ -66,7 +80,7 @@ export function openReport(root, opts) {
     maxlength: REPORT_LIMITS.feedbackChars,
     rows: 4,
     spellcheck: "true",
-    "aria-describedby": "report-feedback-hint",
+    ...(translation ? {} : { "aria-describedby": "report-feedback-hint" }),
     "data-test": "report-text",
   });
   const feedbackRow = h(
@@ -74,13 +88,19 @@ export function openReport(root, opts) {
     h(
       "label.opt-label",
       { for: "report-feedback-text" },
-      "What would you like to tell us?",
+      translation
+        ? phrase("Which words are wrong, and what would you say instead?")
+        : phrase("What would you like to tell us?"),
     ),
-    h(
-      "p.report-hint",
-      { id: "report-feedback-hint" },
-      "A problem, an idea, something you liked or did not. Anything.",
-    ),
+    translation
+      ? null
+      : h(
+          "p.report-hint",
+          { id: "report-feedback-hint" },
+          phrase(
+            "A problem, an idea, something you liked or did not. Anything.",
+          ),
+        ),
     feedback,
   );
   const status = h("p.report-status", {
@@ -89,7 +109,10 @@ export function openReport(root, opts) {
   });
   const actions = h("div.row");
   // the picture to paint on, in both kinds, whenever there is a pitch to show
-  const pad = state.pickPieces?.length ? new PaintPad(state.pickPieces) : null;
+  const pad =
+    !translation && state.pickPieces?.length
+      ? new PaintPad(state.pickPieces)
+      : null;
   const note = h("p.report-note");
   const throwPart = h(
     "div.report-part",
@@ -103,7 +126,7 @@ export function openReport(root, opts) {
     feedbackRow,
   );
   // A throw to report: the throw kind first; otherwise anything else.
-  let kind = state.lastThrow ? "throw" : "feedback";
+  let kind = state.lastThrow && !translation ? "throw" : "feedback";
   const radios = KINDS.map(([value, label]) => {
     const input = h("input.report-kind-input", {
       type: "radio",
@@ -117,14 +140,19 @@ export function openReport(root, opts) {
   });
   const kinds = h(
     "fieldset.report-kind.seg",
-    h("legend.visually-hidden", "What is it about?"),
+    h("legend.visually-hidden", phrase("What is it about?")),
     radios.map(([, label]) => label),
   );
   const show = (k) => {
     kind = k;
     throwPart.hidden = k !== "throw";
     feedbackPart.hidden = k !== "feedback";
-    note.textContent = k === "throw" ? REPORT_SENTENCE : FEEDBACK_SENTENCE;
+    note.textContent =
+      k === "throw"
+        ? phrase(REPORT_SENTENCE)
+        : opts.game
+          ? phrase(FEEDBACK_SENTENCE)
+          : phrase(TRANSLATION_SENTENCE);
     body.dataset.kind = k;
     status.textContent = "";
   };
@@ -135,10 +163,10 @@ export function openReport(root, opts) {
     {
       "data-test": "report-card",
       role: "dialog",
-      "aria-label": "Send feedback",
+      "aria-label": phrase("Send feedback"),
     },
-    h("h2.display", "Send feedback"),
-    kinds,
+    h("h2.display", phrase("Send feedback")),
+    translation ? null : kinds,
     throwPart,
     feedbackPart,
     pad?.el,
@@ -153,7 +181,10 @@ export function openReport(root, opts) {
   let closed = false;
   let sending = false;
   const esc = (e) => {
-    if (keyNamed("back", e) && !sending) close();
+    if (!keyNamed("back", e)) return;
+    // Settings under it listens for the same key
+    e.stopImmediatePropagation();
+    if (!sending) close();
   };
   function close() {
     if (closed) return;
@@ -161,7 +192,7 @@ export function openReport(root, opts) {
     scrim.remove();
     pad?.destroy();
     for (const el of quieted) el.inert = false;
-    window.removeEventListener("keydown", esc);
+    window.removeEventListener("keydown", esc, true);
     game.modal = Math.max(0, game.modal - 1);
     if (opener && opener !== document.body && opener.isConnected)
       opener.focus({ preventScroll: true });
@@ -169,11 +200,11 @@ export function openReport(root, opts) {
   const editing = () => {
     clear(actions);
     actions.append(
-      button("SEND", go, "go", {
+      button(phrase("SEND"), go, "go", {
         "data-default": true,
         "data-test": "report-send",
       }),
-      button("CANCEL", close, "", { "data-test": "report-cancel" }),
+      button(phrase("CANCEL"), close, "", { "data-test": "report-cancel" }),
     );
   };
   const lock = (on) => {
@@ -190,32 +221,32 @@ export function openReport(root, opts) {
     if (!reportReady(answers)) {
       status.textContent =
         kind === "throw"
-          ? "Write what happened, or what should have happened."
-          : "Write what you would like to tell us.";
+          ? phrase("Write what happened, or what should have happened.")
+          : phrase("Write what you would like to tell us.");
       firstField().focus();
       return;
     }
     sending = true;
     lock(true);
     clear(actions);
-    status.textContent = "Sending...";
+    status.textContent = phrase("Sending...");
     try {
       await send({
         url: opts.url,
         message: reportMessage(state, answers),
       });
-      status.textContent = "Sent, thank you.";
+      status.textContent = phrase("Sent, thank you.");
       counter().action("feedback_sent");
       body.dataset.sent = "1";
       clear(actions);
       actions.append(
-        button("BACK TO THE PITCH", close, "go", {
+        button(phrase(opts.game ? "BACK TO THE PITCH" : "DONE"), close, "go", {
           "data-default": true,
           "data-test": "report-done",
         }),
       );
     } catch (err) {
-      status.textContent = `${kind === "throw" ? "The report" : "Your feedback"} was not sent. ${FAILURES[err?.code] ?? "Try again in a moment."}`;
+      status.textContent = sentence`${kind === "throw" ? phrase("The report") : phrase("Your feedback")} was not sent. ${FAILURES[err?.code] ?? phrase("Try again in a moment.")}`;
       lock(false);
       editing();
     } finally {
@@ -228,7 +259,7 @@ export function openReport(root, opts) {
   // under it (the winner card of a watch match) can take neither focus nor a key.
   const quieted = [...root.children].filter((el) => el !== scrim && !el.inert);
   for (const el of quieted) el.inert = true;
-  window.addEventListener("keydown", esc);
+  window.addEventListener("keydown", esc, true);
   pad?.fit();
   requestAnimationFrame(() => {
     pad?.fit();

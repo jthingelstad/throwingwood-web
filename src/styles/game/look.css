@@ -274,7 +274,7 @@ dialog.opening {
   padding: 0 18px;
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
@@ -286,6 +286,7 @@ dialog.opening {
 }
 .lk-big-go {
   background: var(--marigold);
+  color: #16130f;
 }
 .lk-big-lg {
   min-height: 56px;
@@ -542,7 +543,7 @@ dialog.opening {
   list-style: none;
   border: 2px solid var(--ink);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--card);
 }
 .lk-gift-row {
   display: flex;
@@ -581,6 +582,9 @@ dialog.opening {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+}
+.lk-gift-row .lk-gift-plus-sm {
+  font-size: 18px;
 }
 .lk-gift-row-note {
   display: -webkit-box;
@@ -956,8 +960,8 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 12px calc(var(--safe-right) + 16px) 16px
     calc(var(--safe-left) + 16px);
 }
+/* the hello on a phone; no tail, as the king who would say it stands behind the card */
 .lk-bubble {
-  position: relative;
   align-self: center;
   margin: 6vh 0 0;
   padding: 10px 16px;
@@ -970,18 +974,6 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   line-height: 1.1;
   text-align: center;
   box-shadow: 3px 3px 0 var(--ink);
-}
-.lk-bubble::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -12px;
-  width: 16px;
-  height: 16px;
-  border: solid var(--ink);
-  border-width: 0 var(--line) var(--line) 0;
-  background: var(--paper);
-  transform: translateX(-50%) rotate(45deg);
 }
 .lk-play-main {
   display: flex;
@@ -1027,6 +1019,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   margin: 4px 0 0;
   font-size: 15px;
   color: var(--muted);
+  text-wrap: balance;
 }
 .lk-change {
   flex: none;
@@ -1146,7 +1139,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   min-height: 64px;
   padding: 10px 14px;
   text-align: left;
-  background: #fff;
+  background: var(--card);
 }
 .lk-wide .lk-tile-line {
   display: block;
@@ -1340,7 +1333,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 14px;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-panel p {
   margin: 0;
@@ -1360,7 +1353,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 10px 12px 10px 14px;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -1455,7 +1448,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 10px 6px;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-stat-n {
   font-family: var(--display);
@@ -1556,7 +1549,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-set-head {
   margin: 0;
@@ -1610,7 +1603,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 0 12px 10px;
   border: var(--line) solid var(--ink);
   border-radius: 12px;
-  background: white;
+  background: var(--card);
   user-select: text;
 }
 .lk-recovery-mail span {
@@ -1638,7 +1631,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 12px;
   font: 600 16px var(--jt-font-body);
   color: var(--ink);
-  background: white;
+  background: var(--card);
   user-select: text;
 }
 .lk-set-static {
@@ -1646,7 +1639,8 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 }
 .lk-set-label {
   flex: 1;
-  min-width: 0;
+  /* a long address beside it is cut short before the label's own word is */
+  min-width: min-content;
 }
 .lk-set-value {
   overflow: hidden;
@@ -1740,7 +1734,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   min-height: 52px;
   border: var(--line) solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
@@ -1764,7 +1758,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 12px 14px;
   border: var(--line) solid var(--ink);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 3px 3px 0 var(--ink);
 }
 .lk-next-words {
@@ -1852,7 +1846,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 12px 6px;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-wide .lk-badge-not-yet .lk-badge-btn {
   background: transparent;
@@ -1923,7 +1917,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 6px;
   border: 2px solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   cursor: pointer;
 }
 .lk-emote-fav {
@@ -1967,7 +1961,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   overflow: hidden;
   border: 2px solid var(--ink);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font: inherit;
   text-align: center;
@@ -2079,6 +2073,9 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 }
 /* a purchase (web 3.1.25): the chips fly up off the price, the emote pops, Yours!
    pops in its place, and the way back to the Locker bumps when the emote lands there */
+.lk-shop-elsewhere {
+  display: flex;
+}
 .lk-shop-paid {
   position: relative;
   display: inline-flex;
@@ -2198,7 +2195,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 16px;
   border: var(--line) solid var(--ink);
   border-radius: 14px;
-  background: #fff;
+  background: var(--card);
   box-shadow: 5px 5px 0 var(--ink);
 }
 .lk-wide .lk-locker-side .lk-chips-card {
@@ -2248,13 +2245,30 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 0 14px;
   border: var(--line) solid var(--ink);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
   font-size: 19px;
   text-transform: uppercase;
   box-shadow: 3px 3px 0 var(--ink);
+}
+/* Longer captions retain the full touch area on compact screens. */
+html:lang(de) .lk-tab-pitches.lk-on .lk-tab-word {
+  font-size: 14px;
+}
+@media (max-width: 445px) {
+  html:is(:lang(sv), :lang(de)) .lk-page-head .lk-pop {
+    /* PopTitle supplies its default display size inline. */
+    font-size: min(44px, 11.5vw) !important;
+  }
+  html:lang(de) .lk-host .pick-title {
+    font-size: min(44px, 8.8vw);
+  }
+  html:lang(de) .lk-host .pick-new {
+    padding-inline: 7px;
+    font-size: min(19px, 4.7vw);
+  }
 }
 .lk-host .pick-filters {
   align-items: stretch;
@@ -2270,7 +2284,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   overflow: hidden;
   border: var(--line) solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-host .pick-seg .pick-filter {
   flex: 1;
@@ -2279,7 +2293,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 0 6px;
   border: 0;
   border-radius: 0;
-  background: #fff;
+  background: var(--card);
   font-family: var(--display);
   font-weight: 900;
   font-size: 17px;
@@ -2298,7 +2312,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   min-height: 48px;
   border: var(--line) solid var(--ink);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   font-family: var(--display);
   font-weight: 900;
   font-size: 17px;
@@ -2344,7 +2358,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
 .pick-more-list .pick-filter {
   min-height: 44px;
   border-width: var(--line);
-  background: #fff;
+  background: var(--card);
 }
 .lk-host .pick-list {
   display: flex;
@@ -2357,7 +2371,7 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 8px 10px;
   border: 2px solid var(--ink);
   border-radius: 8px;
-  background: #fff;
+  background: var(--card);
 }
 .lk-host .pick-row-main .pick-pic {
   width: 48px;

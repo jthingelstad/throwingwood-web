@@ -39,6 +39,7 @@ A trailing slash is ignored. Every answer is JSON with `cache-control: no-store`
 | `reel`   | POST   | `{ "pitch": <code>, "n"?: <game>, "v"?: <kept replay version> }` |
 | `share`  | POST   | `{ "g": { "client"?, "engine", "start", "log", "end" } }`        |
 | `health` | GET    | none ("health" below)                                            |
+| `modes`  | GET    | none ("Modes" below)                                             |
 
 The account calls (`account/...` and `places`) are in "Accounts" below, and the pitch
 record's (`pitches`, `pitch/<code>`) in "The pitch record".
@@ -51,10 +52,11 @@ whole contract: nothing here needs the retired `docs/ROOMS.md`.
 ### report
 
 `r` as the clients build it (`src/net/report.js`): `kind` (`"throw"`, the default, or
-`"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`), `happened` and `should`
+`"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`, or `settings` for feedback sent from Settings with no game open), `happened` and `should`
 (throw: text, 1000 characters each, at least one not blank) or `text` (feedback: 2000
-characters after trimming), optional `pitch` (a code), `client`, `engine`, optional `paint`, and the game
-as it stood. At most 64 KB.
+characters after trimming), optional `pitch` (a code), `client`, `engine`, `language` (two letters, the one the game was in), optional `paint`, and the game
+as it stood. At most 64 KB. A game mode's match adds `variant`, the mode, and `game`, which
+of its games where it has several ("Modes"); both are kept as sent, and absent for Kubb.
 
 `paint` (either kind, optional) is where the player painted on a picture of the pitch, in
 the same frame and units as the report's `pieces`, which with a `paint` are the pieces
@@ -714,25 +716,26 @@ pitches stack with the table is applied. The web shows nothing about accounts un
 `/versions.json`'s `social.accounts` is `true` (the web's `src/net/social.js`). The Apple
 apps call none of them before 2.1.
 
-| Call                   | Method | Body or query                               | Answer                                                            |
-| ---------------------- | ------ | ------------------------------------------- | ----------------------------------------------------------------- |
-| `account/start`        | POST   | `{ email, turnstile, newsletter, intent? }` | `202 { sent: true }`                                              |
-| `account/link`         | GET    | `?t=<token>`                                | `200 { email }`                                                   |
-| `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`    | `200 { account, made }` and the cookie                            |
-| `account/create`       | POST   | `{ email, proof }`                          | `200 { account, made: true }` and the cookie                      |
-| `account`              | GET    |                                             | `200 { account, here }`                                           |
-| `account/card`         | PUT    | `{ name, king, city }`                      | `200 { account }`                                                 |
-| `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`          | `200 { card, expires }`                                           |
-| `account/use-here`     | POST   | (no body)                                   | `200 { here: true }`                                              |
-| `account/newsletter`   | PUT    | `{ on }`                                    | `200 { account }`                                                 |
-| `account/turn-notices` | PUT    | `{ on }`                                    | `200 { account }`; `404` without a mode ("Your turn")             |
-| `account/signout`      | POST   | `{ everywhere? }` (or no body)              | `204`, the cookie cleared                                         |
-| `account/tv`           | POST   | (no body)                                   | `201 { code, poll, expires, every }`                              |
-| `account/tv/confirm`   | POST   | `{ code }`                                  | `200 { confirmed: true }`                                         |
-| `account/tv/poll`      | POST   | `{ code, poll }`                            | `200 { waiting: true }` or `200 { account, made }` and the cookie |
-| `account/export`       | GET    |                                             | `200`, everything kept, as JSON                                   |
-| `account`              | DELETE |                                             | `204`, the cookie cleared                                         |
-| `places`               | GET    | `?q=<text>`                                 | `200 { places: [city] }`                                          |
+| Call                   | Method | Body or query                                          | Answer                                                            |
+| ---------------------- | ------ | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `account/start`        | POST   | `{ email, turnstile, newsletter, intent?, language? }` | `202 { sent: true }`                                              |
+| `account/link`         | GET    | `?t=<token>`                                           | `200 { email }`                                                   |
+| `account/verify`       | POST   | `{ token }` or `{ email, code }`, `app?`               | `200 { account, made }` and the cookie                            |
+| `account/create`       | POST   | `{ email, proof }`                                     | `200 { account, made: true }` and the cookie                      |
+| `account`              | GET    |                                                        | `200 { account, here }`                                           |
+| `account/card`         | PUT    | `{ name, king, city }`                                 | `200 { account }`                                                 |
+| `account/card-token`   | POST   | (no body), or `{ pitch?, watch? }`                     | `200 { card, expires }`                                           |
+| `account/use-here`     | POST   | (no body)                                              | `200 { here: true }`                                              |
+| `account/language`     | PUT    | `{ account, language?, deviceLanguage? }`              | `200 { account }`                                                 |
+| `account/newsletter`   | PUT    | `{ on }`                                               | `200 { account }`                                                 |
+| `account/turn-notices` | PUT    | `{ on }`                                               | `200 { account }`; `404` without a mode ("Your turn")             |
+| `account/signout`      | POST   | `{ everywhere? }` (or no body)                         | `204`, the cookie cleared                                         |
+| `account/tv`           | POST   | (no body)                                              | `201 { code, poll, expires, every }`                              |
+| `account/tv/confirm`   | POST   | `{ code }`                                             | `200 { confirmed: true }`                                         |
+| `account/tv/poll`      | POST   | `{ code, poll }`                                       | `200 { waiting: true }` or `200 { account, made }` and the cookie |
+| `account/export`       | GET    |                                                        | `200`, everything kept, as JSON                                   |
+| `account`              | DELETE |                                                        | `204`, the cookie cleared                                         |
+| `places`               | GET    | `?q=<text>`                                            | `200 { places: [city] }`                                          |
 
 The calls for places, near me and Watch a pitch are below ("Pitch places", "Pitches near
 me", "Watch a pitch"); they are closed the same way.
@@ -744,6 +747,36 @@ lat, lon }` with `lat` and `lon` rounded to 0.1 degree (about 10 km: enough for 
 me", not enough to find anyone). `king` is a scene id of the engine's catalogue (`day`,
 `beach`, `night`, `tournament`, `court`, `snow`, `bw`, `neon`, `mars`: `KINGS`, held to
 the vendored engine's `core/scenes.lua` by a test). A body is at most 4 KB.
+
+### Language
+
+Private account responses and the export can include `language` and
+`deviceLanguage`. Each is a supported base code (`en`, `sv`, `de`, `es`, `da`, `fr` or `nl`). With no
+`language`, Automatic follows each device's preferred languages in order,
+matching regional tags to supported base codes and falling back to English.
+Use the player's choice only while signed in. Keep guest choices local.
+
+`PUT account/language` takes the expected `account` id and at least one change.
+The session selects the account. Refuse a missing session with `401 signed-out`,
+a different id with `409 account-changed`, and unknown fields, unsupported
+codes and malformed changes with `400 bad-message`.
+
+- Set `language` to save a choice on all devices or send `null` to clear it.
+  Read the choice at sign-in and when refreshing the account.
+- A separate `deviceLanguage` update records only the resolved system language.
+  Send it with a choice, or by itself with the account id when Automatic learns
+  of a different device language. Omitted fields are preserved, including across
+  concurrent requests. A failed device update must never block play.
+- Outbound sign-in and recovery mail, pitch arrivals and turn notifications
+  use the recipient's explicit language, then the last reported device language,
+  then English. A sign-in request may carry `language`, the language its screen is in:
+  the mail to an address with neither kept is written in it. It is not kept, and one that
+  is no supported code is ignored, never refused. The device language never sets another device's interface. The response
+  to a sign-in request reveals neither the account nor the chosen language.
+
+These fields stay off public cards, pitch traffic and game records. Deleting
+the account removes both. The update leaves device control and sign-in methods
+alone. See `contract/api-exchanges.json` for examples under `account-language-*`.
 
 ### Signing in
 
@@ -1265,6 +1298,7 @@ that cannot be written lets the request in.
 | Apple challenges asked for from one network                                                          | 600 an hour  |
 | Apple challenges cancelled from one network                                                          | 600 an hour  |
 | city searches from one network                                                                       | 120 an hour  |
+| language updates to one account                                                                      | 60 an hour   |
 | card and newsletter changes to one account                                                           | 60 an hour   |
 | typed names new to one account's card ("Typed names")                                                | 5 a day      |
 | typed names one account has Claude Haiku judge                                                       | 20 a day     |
@@ -1304,14 +1338,33 @@ generate-vapid-keys` writes them; the client function reads the public half too,
 
 ## Modes
 
-Game modes are a preview, for flagged accounts alone. In code, on the wire and in storage
+Every player has every game mode in a 4.x client. In code, on the wire and in storage
 a mode is a **`variant`** (`mode` was taken: a pitch's is invite, open or nearby). The ids
 are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`, `speed`. Kubb is the
 absence of the key: a client that names no mode is answered byte for byte as before.
 
-**The flag.** An account that may play modes has them in every `account` answer,
+**Availability.** `GET /modes` needs no session and returns only the public policy.
+For example, `{"engine":"4.1","public":["baseball","power","speed"],"disabled":[],"beta":["power"]}`.
+A 4.x client offers every mode it carries, to guests and signed-in players, online and
+offline, from the first start. It takes away only the modes the last good answer lists as
+`disabled`, which it keeps on the device and asks for again when back online. No answer, an
+error or a server without this call hides nothing. It never reads an account's `modes` or
+`modesEnded` to decide what to offer: those are for clients from before 4.0.
+The Beta label describes Power's rules and balance, independent of access.
+
+Clients on 4.1 send `x-throwing-wood-modes: 4.1` on sign-in and account calls, including
+pitch creation and card requests. The service then answers with every public mode, whatever
+the account's flag says, on `account` and in the card. Clients that send no header (web 3.x,
+the 3.2 and 3.3 apps) see only the account's own flag, as before 4.0. Mode results use the
+recorded engine.
+A disabled mode is paused for everybody. Keep it in the public list when pausing it. The
+pause timestamp in `backend/pitch-server/mode-policy.mjs`
+lets earlier matches finish under the same limits as a revoked flag. Publish the same
+policy to both services so the pitch refuses a fresh start even on an old card.
+
+**The flag.** For clients from before 4.0, until it is retired. An account that may play modes has them in every `account` answer,
 `modes: ["baseball", "power"]`, with `turnNotices` ("Your turn" below); the key is absent for one with none, and so for every
-account without the flag. Its card token carries the same list as `m` ("The card token"),
+account without access. Its card token carries the same list as `m` ("The card token"),
 so a change reaches a pitch with the next token. No call of the api sets it: the operator
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
@@ -1332,7 +1385,7 @@ out for its first; a scene belongs to one mode, so any other is `400 bad-scene`,
 pitch of Kubb too (`MODES` in `variants.mjs` lists them: `ballpark`; `forge`; `speedway`). It
 cannot be changed later (`409 fixed`). `game` names one of the mode's games where it has several
 (`speed`: `kingrace`), else `400 bad-game`; the host may pick another in the lobby. `400
-bad-variant` for an id that is not one, `403 variant` for an account without the flag. Its
+bad-variant` for an id that is not one, `403 variant` for a paused mode, or from a client before 4.0 for an account without the flag. Its
 record and every answer that shows it carry `variant`, and `game` when it was named. Making one earns nothing and is no `pitch-make` line.
 
 A client that says nothing about modes never learns of one. A mode's pitch is on no list,
@@ -1421,8 +1474,8 @@ nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A 
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
-with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) shows a mode's pitch as a code
-nobody has used. The export lists them as `modeGames`, absent when there are none.
+with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) names a mode's pitch by its mode
+("Power Kubb (Beta)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
 
 **Chips and facts.** A whole match of a mode is verified as Kubb's is ("Verified results"),
 played again by the reel function on the modes' engine (`vendor/engine-modes`, packaged
@@ -1474,6 +1527,17 @@ earns nothing; a win by a resignation (the facts' `how` is "resigned", or every 
 run of wins are the mode's own (`mode-chips#<variant>`): no mode uses up another's day, nor
 Kubb's. All pay into the one `balance`, so `account/chips` shows it there, and its
 `today`, `streak` and `recent` stay Kubb's alone.
+
+`GET account/chips?variant=any` is that same answer with every mode's beside it, for an account
+with no mode too:
+
+- `modes`: `[{ variant, today: { paid, of, until }, streak }]`, one for each mode the account has.
+- `payments`: the newest 20 payments of Kubb and the modes together, newest first. Kubb's are as
+  in `recent`. A mode's is `{ at, kind: "match", variant, game?, amount, parts, opponent, won,
+standing: null, pitch?, n? }`: `at` is when the match ended (a match from Home, when it was
+  sent), `game` which of a mode's games, `opponent` as Kubb's, and a tie is `won: false`. They are
+  read from the newest 20 matches of each mode by when each began, those of a mode since taken
+  away too.
 
 `GET account/chips?variant=<id>` (`403 variant` for an account without the mode) is
 `{ variant, balance, today: { paid, of, until }, streak, zone }`: that mode's day, `of` null
@@ -1528,17 +1592,19 @@ before a computer's throw that was due by the time the race was decided does not
 **Your turn.** When a mode's match waits on a player who has been off the pitch for a
 minute, the pitch server sends a `turn` push ("Pushes") and each account of that side is told
 once for that turn: "It’s your turn on Driftwood Cove. Tap to play." It goes to the account's
-**browsers alone** (`account/device` rows of platform `web`), never to an app, which cannot
-open a mode's pitch; the push service keeps it a day (`turnTtl`) for a browser that is off. Its
+browsers and native apps registered with `modeTurns: true` on `PUT /account/device`.
+Omit the field on older builds to clear the capability when registering again.
+The web push service keeps the message for a day (`turnTtl`). Its
 payload is Watch a pitch's, `{ title, body, pitch }`, so a tap opens the pitch. Nothing goes to an
 account without the mode (unless the match began before it was taken away), or when anybody has played since the push was made (`head`, the last action it knew of). `PUT account/turn-notices`
 `{ on: false }` turns them off for the account (its `turn-notices` row; every device),
 `{ on: true }` on again; `turnNotices` in the `account` answer, beside `modes` and absent
-without it, says which. They are on until turned off, and a browser gets them once it has
+without it, says which. A match on an engine before 4.1 tells an account by its flag alone. They are on until turned off, and a browser gets them once it has
 registered as for Watch a pitch.
 
-On this machine `KUBB_DEV_MODES=baseball,power npm run dev` flags every account for those
-modes, and the local pitch server reads a mode pitch's record as the Worker does.
+On this machine every mode is public, as in `mode-policy.mjs`; `KUBB_DEV_PUBLIC_MODES` names
+fewer and `KUBB_DEV_DISABLED_MODES` pauses some. `KUBB_DEV_MODES=baseball,power npm run dev` flags every account for those
+modes for a client before 4.0, and the local pitch server reads a mode pitch's record as the Worker does.
 
 A Kubb pitch is answered the same whatever `variant` says. The account's own rows are
 `mode-made#<code>` and `mode-played#<code>`, apart from `made#` and `played#`, so badges,
@@ -2766,6 +2832,7 @@ without `exp` never expires. Hashes are sha256, hex, of a kind and the value
 | `acct#<id>`           | `badge#<id>`                                           | `{ id, count, level, earned, changed }`: a badge, its level never lowered                                                                                                                                                                                               |
 | `acct#<id>`           | `first#<badge>`                                        | `{ at, late? }`: the account's place in a first-N badge's line, or `late` when it came after the line was full                                                                                                                                                          |
 | `acct#<id>`           | `modes`                                                | `{ modes, ended?, at }`: the game modes the account may play, and when each it had was taken away ("Modes")                                                                                                                                                             |
+| `acct#<id>`           | `language`                                             | `{ language?, deviceLanguage? }` private choice and message fallback ("Language")                                                                                                                                                                                       |
 | `acct#<id>`           | `turn-notices`                                         | `{ off: true }` on an account that turned "your turn" notices off ("Modes", "Your turn")                                                                                                                                                                                |
 | `acct#<id>`           | `mode-made#<code>`, `mode-played#<code>`               | `{ at }`: a game mode's pitch the account made, or has played on ("Modes")                                                                                                                                                                                              |
 | `acct#<id>`           | `mode-game#<variant>#<started>#<code>#<made>#<n>`      | `{ variant, game?, pitch, made, n, started, side, seats, over, at?, winner?, how?, actions?, asked?, asks?, checked?, facts?, rev?, engine?, paid?, parts?, badges? }`: a game mode's match the account has a seat in, from its start ("Modes")                         |

@@ -23,14 +23,16 @@
 //   shell.tab()                                    the tab shown
 //
 //   who    { state: "unknown" | "out" | "in" | "no-card", name, king } (src/ui/look/bars.jsx)
-//   chips  the balance, or null; today { paid, of } from the chips call, or null
+//   chips  the balance, or null; today { paid, of } from the chips call, or null (Kubb's);
+//          modesToday the same of each mode, by its id
 //   tabs   the tabs there are (tabsFor(state) less any switched off)
 //   modes  the game modes this account has, Kubb first ([], nearly everybody: no sign of
 //          any), and mode the one picked (null: Kubb); modeLevel its computer's level,
 //          toFinish the games waiting in it (docs/MODES.md "Home")
 //   solo   { line, level }: the Backyard's line ("Park · You vs Club Bot") and its bot
+import { phrase, sentence, wordTable } from "../../game/translate.js";
 import { render } from "preact";
-import { TopBar, GameBar, WideBar, tabsFor, CHIP_ART } from "./bars.jsx";
+import { TopBar, GameBar, WideBar, tabsFor } from "./bars.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
 import {
   LevelCard,
@@ -41,16 +43,21 @@ import {
 } from "./modes.jsx";
 import { mountScenery } from "./scenery.js";
 import { ART_LIST } from "../art.js";
+import { chipArt } from "../chip-art.js";
 
-export const PLAY_TEXT = {
-  hello: (name) => (name ? `Back for more, ${name}?` : "Hej! Want a game?"),
+export const PLAY_TEXT = wordTable({
+  // `name`: a signed-in player who has played before; none for anybody else
+  hello: (name) =>
+    name ? sentence`Back for more, ${name}?` : phrase("Hej! Want a game?"),
   backyard: "Backyard",
   change: "CHANGE",
   changeLabel: "Change the Backyard's game",
   play: "PLAY",
   playLabel: "Play the Backyard",
   chipsLeft: (n) =>
-    n === 1 ? "1 more chip game today" : `${n} more chip games today`,
+    n === 1
+      ? phrase("1 more chip game today")
+      : sentence`${n} more chip games today`,
   chipsDone: "No more chip games today",
   signIn: "Sign in to earn chips and badges",
   friend: "Play a friend",
@@ -60,7 +67,7 @@ export const PLAY_TEXT = {
   watch: "Watch bots",
   watchLine: "Sit back and watch a match",
   more: "More ways to play",
-};
+});
 
 // The line under the Backyard's PLAY: today's chip games left, signed in; a guest is
 // asked to sign in; nothing while it is not known.
@@ -69,6 +76,25 @@ export function chipLine(who, today) {
   if (!today || !(today.of > 0)) return null;
   const left = Math.max(0, today.of - (today.paid ?? 0));
   return left > 0 ? PLAY_TEXT.chipsLeft(left) : PLAY_TEXT.chipsDone;
+}
+
+function ChipLine({ who, today, onSignIn }) {
+  const line = chipLine(who, today);
+  if (!line) return null;
+  return (
+    <p class="lk-chipline" data-test="look-chipline">
+      {who?.state === "out" ? (
+        <button type="button" class="lk-link" onClick={onSignIn}>
+          {line}
+        </button>
+      ) : (
+        <>
+          <img {...chipArt(22)} />
+          {line}
+        </>
+      )}
+    </p>
+  );
 }
 
 export const BOT_ART = (level) => {
@@ -202,7 +228,9 @@ function Tile({ id, href, query, pitchHref, test }) {
 
 export function PlayScreen({
   who,
+  returning = false,
   today = null,
+  modesToday = null,
   solo = null,
   wide = false,
   pitchHref,
@@ -217,9 +245,8 @@ export function PlayScreen({
   onHow,
 }) {
   const now = mode ? modes.find((m) => m.id === mode) : null;
-  const name = who?.state === "in" ? who.name : null;
+  const name = returning && who?.state === "in" ? who.name : null;
   const hello = now?.home?.hello ?? PLAY_TEXT.hello(name);
-  const line = chipLine(who, today);
   return (
     <section class="lk-play" data-test="look-play" aria-label={PLAY_TEXT.play}>
       {wide ? (
@@ -246,11 +273,25 @@ export function PlayScreen({
             mode={now}
             level={modeLevel}
             botArt={BOT_ART}
-            href={pitchHref(`solo=1&variant=${now.id}&play=1`)}
+            href={
+              (now.resumeOnly && now.resumeHref) ||
+              pitchHref(
+                `solo=1&variant=${now.id}&play=1${now.resumeOnly ? "&resume=1" : ""}`,
+              )
+            }
             change={PLAY_TEXT.change}
             onLevel={onModeLevel}
+            chips={
+              <ChipLine
+                who={who}
+                today={modesToday?.[now.id] ?? null}
+                onSignIn={onSignIn}
+              />
+            }
           />
-          <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+          {!now.resumeOnly ? (
+            <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
+          ) : null}
         </div>
       ) : null}
       <div class="lk-play-main" hidden={!!now}>
@@ -286,20 +327,7 @@ export function PlayScreen({
           >
             {PLAY_TEXT.play}
           </PitchLink>
-          {line ? (
-            <p class="lk-chipline" data-test="look-chipline">
-              {who?.state === "out" ? (
-                <button type="button" class="lk-link" onClick={onSignIn}>
-                  {line}
-                </button>
-              ) : (
-                <>
-                  <img src={CHIP_ART} alt="" width="22" height="22" />
-                  {line}
-                </>
-              )}
-            </p>
-          ) : null}
+          <ChipLine who={who} today={today} onSignIn={onSignIn} />
         </section>
         <nav class="lk-tiles" aria-label={PLAY_TEXT.more}>
           <Tile
@@ -397,8 +425,10 @@ export function mountShell(
   const state = {
     tab: asked === "pitches" ? "pitches" : "play",
     who: { state: "unknown" },
+    returning: false,
     chips: null,
     today: null,
+    modesToday: null,
     tabs: null,
     solo: null,
     modes: [],
@@ -424,8 +454,8 @@ export function mountShell(
   const mayCome = (id) =>
     state.who.state === "unknown" ||
     tabsFor(state.who.state).includes(id) ||
-    // the mode picked last is not heard of yet
-    (id === "games" && !state.modes.length && state.who.state !== "out");
+    // the mode picked last is not heard of yet (a guest has the modes too)
+    (id === "games" && !state.modes.length);
   const wide = () => !!wideMedia?.matches;
 
   // the address: pushed for a tab the player picks, so back returns to the one before;
@@ -470,7 +500,9 @@ export function mountShell(
     render(
       <PlayScreen
         who={state.who}
+        returning={state.returning}
         today={state.today}
+        modesToday={state.modesToday}
         solo={state.solo}
         wide={w}
         pitchHref={pitchHref}

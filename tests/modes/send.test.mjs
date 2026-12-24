@@ -2,7 +2,11 @@
 // (src/net/solo-recording.js finishSolo, src/net/record.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { finishSolo } from "../../src/net/solo-recording.js";
+import {
+  finishSolo,
+  keepGuestMode,
+  sendGuestMode,
+} from "../../src/net/solo-recording.js";
 import { pendingRecords } from "../../src/game/solo-save.js";
 import { resendGame } from "../../src/net/record.js";
 import { setProfile } from "../../src/game/profile.js";
@@ -75,4 +79,35 @@ test("one cut too short to be played again is never sent, nor kept to send", asy
   assert.deepEqual(r.kept, { ok: false, id: null, code: "too-big" });
   assert.equal(r.calls.length, 0);
   assert.equal(waiting("c"), false);
+});
+
+test("a guest's game waits on the device, and goes to the account they sign in to", async () => {
+  const record = (dropped) => (o) => {
+    o.onMessage({ t: "game", id: 1, g: { start: "{}", dropped } });
+    return o.send({});
+  };
+  const ref = { variant: "two", game: "guest" };
+  const keep = (dropped) =>
+    keepGuestMode({ record: record(dropped), usable: wholeRecord, ref });
+  assert.equal(keep(["late-actions"]), null);
+  const message = keep([]);
+  assert.equal(message.g.start, "{}");
+  assert.equal(waiting("guest"), false);
+  setProfile({ id: "me", card: { name: "Mighty Maple", king: "day" } });
+  const go = (send) =>
+    sendGuestMode({ url: "/api", id: "guest", message, owner: "me", send });
+  // not taken: it waits for this account alone
+  const away = Object.assign(new Error("away"), { code: "unavailable" });
+  const no = await go(async () => {
+    throw away;
+  });
+  assert.deepEqual(no, { ok: false, id: null, code: "unavailable" });
+  const [p] = pendingRecords().filter((r) => r.id === "guest");
+  assert.equal(p.message.forAccount, "me");
+  const yes = await go(async (o) => {
+    assert.deepEqual([o.forAccount, o.credentials], ["me", "same-origin"]);
+    o.onId("aa");
+  });
+  assert.deepEqual(yes, { ok: true, id: "aa", code: null });
+  assert.equal(waiting("guest"), false);
 });

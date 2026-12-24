@@ -18,7 +18,19 @@ Not on a computer or a phone's browser. The game runs in the browser, with nothi
 
 ### Which rules does it use?
 
-The U.S. National Kubb Championship rules, with the 2-4-6 opening. [How to play](/rules/) has them, from five short cards to the details.
+Kubb plays by the U.S. National Kubb Championship rules, with the 2-4-6 opening. [How to play](/rules/) has them, from five short cards to the details.
+
+### What are the other game modes?
+
+Baseball Kubb has innings and runs. Speed Kubb is a race. In Power Kubb, which is in beta, your throws earn power to spend on moves. [Game modes](/modes/) has the rules of each.
+
+### Can I play offline?
+
+Yes, against a bot or in practice, once the game has loaded on your device. Playing with friends needs a connection.
+
+### Which languages does the game speak?
+
+English, Swedish, German, Spanish, Danish, French and Dutch. It follows your device, and you can choose one in Settings. This website is in English.
 
 ### How do I play with friends?
 
@@ -34,7 +46,7 @@ Yes. On a 64-bit device running Android 10 or newer, you can [download the Andro
 
 ### How good are the bots?
 
-There are three levels: Beginner, Club and Pro. Pro was measured against 150 tournament games scored throw by throw. It hits a base kubb from 8 metres about as often as real players do. [The Kubb Engine](/engine/) has the numbers.
+There are three levels: Beginner, Club and Pro. Pro was measured against 150 tournament games scored throw by throw. It hits a base kubb from 8 metres more often than the players in those games did, so expect a hard match. [The Kubb Engine](/engine/) has the numbers.
 
 ### Is it real physics?
 
@@ -42,7 +54,7 @@ Yes. Nothing about a throw is decided by a dice roll. Your aim and timing set th
 
 ### Can I choose where to play?
 
-There are nine scenes, from a park and a beach to an indoor court, snow and Mars. Each has its own ground, and the ground changes how the wood behaves. [The nine scenes](/scenes/) shows them all.
+Kubb has nine scenes, from a park and a beach to an indoor court, snow and Mars. Each has its own ground, and the ground changes how the wood behaves. [The nine scenes](/scenes/) shows them all.
 
 ## About the game
 

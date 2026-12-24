@@ -99,6 +99,10 @@ async function localJudge(kind, list, suggest) {
 import { memoryStore } from "../backend/api/memory-store.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
+import {
+  MODE_POLICY,
+  modePolicy,
+} from "../backend/pitch-server/mode-policy.mjs";
 import { MODES_SK } from "../backend/api/modes-flag.mjs";
 import { giftsProblems } from "../backend/api/gifts.mjs";
 import { fakePlaces } from "../backend/api/accounts-services.mjs";
@@ -139,6 +143,7 @@ export async function startPitchServer({
   origins = DEV_ORIGINS,
   shareChecker = false,
   verifier = false,
+  stage4 = process.env.KUBB_STAGE_4 === "true",
   reelEngines = [],
   sheetRenderer = false,
   accounts = true,
@@ -155,6 +160,12 @@ export async function startPitchServer({
   gifts = null,
   // game modes every account here plays: a list, by default KUBB_DEV_MODES's
   modes = (process.env.KUBB_DEV_MODES ?? "").split(",").filter(Boolean),
+  // the public modes, as MODE_POLICY has them unless KUBB_DEV_PUBLIC_MODES names some
+  publicModes = process.env.KUBB_DEV_PUBLIC_MODES?.split(",").filter(Boolean) ??
+    MODE_POLICY.listed,
+  disabledModes = (process.env.KUBB_DEV_DISABLED_MODES ?? "")
+    .split(",")
+    .filter(Boolean),
   signinOrigin = null,
   // the Worker's switches for the 2.1 parts (PROTOCOL.md 4b and section 5 "open"):
   // { HOUSE_PITCHES: "on", PLAYING_NOW: "on", HOUSE_COPIES, HOUSE_CODES_LOCAL }
@@ -166,23 +177,26 @@ export async function startPitchServer({
   let checkShare = null;
   if (shareChecker === true) {
     const { devShareChecker, devReelEngines } = await import("./reels-dev.mjs");
-    checkShare = devShareChecker({ log });
+    checkShare = devShareChecker({ log, stage4 });
     // the engines the check plays, as REEL_ENGINES on AWS: without them the api
     // answers every share `unavailable` (QA play-through 2026-12-02, npm run dev)
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof shareChecker === "function") checkShare = shareChecker;
   let verifyMatch = null;
   if (verifier === true) {
     const { devVerifier, devReelEngines } = await import("./reels-dev.mjs");
-    verifyMatch = devVerifier({ log });
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    verifyMatch = devVerifier({ log, stage4 });
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof verifier === "function") verifyMatch = verifier;
   let renderSheet = null;
   if (sheetRenderer === true) {
     const { devSheetRenderer, devReelEngines } =
       await import("./reels-dev.mjs");
-    renderSheet = devSheetRenderer({ log });
-    if (!reelEngines.length) reelEngines = devReelEngines();
+    renderSheet = devSheetRenderer({ log, stage4 });
+    if (!reelEngines.length)
+      reelEngines = devReelEngines(undefined, { stage4 });
   } else if (typeof sheetRenderer === "function") renderSheet = sheetRenderer;
   // Lambda's asynchronous invoke: after the push is answered, one at a time, tried
   // twice more when it throws
@@ -276,7 +290,7 @@ export async function startPitchServer({
     const { devBadgesRunner } = await import("./reels-dev.mjs");
     badgeOptions = {
       store: accountStore,
-      runBadges: devBadgesRunner({ log }),
+      runBadges: devBadgesRunner({ log, stage4 }),
       ...(gifts
         ? { gifts: typeof gifts === "function" ? gifts : () => gifts }
         : {}),
@@ -301,7 +315,12 @@ export async function startPitchServer({
         });
       }
     : null;
+  const policy = modePolicy({
+    publicModes,
+    disabled: Object.fromEntries(disabledModes.map((id) => [id, Date.now()])),
+  });
   const api = createApi({
+    policy,
     accounts: accountOptions,
     badges: badgeOptions,
     watch: accounts
@@ -371,6 +390,7 @@ export async function startPitchServer({
         now: Date.now(),
         options: {
           cardKey: LOCAL_CARD_KEY,
+          disabledModes: policy.client.disabled,
           house: houseLevel(env, code),
           houseNext: houseNext(env, code),
           playingNow: playingNowOn(env),

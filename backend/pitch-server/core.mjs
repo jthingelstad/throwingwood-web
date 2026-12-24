@@ -1,4 +1,5 @@
 import { matchView, relayAct } from "./match-view.mjs";
+import { lacksEngine, lobbyOnly, waitingFrame, waits } from "./old-apps.mjs";
 import { byOf, keepsSeats, laneIn, maySend, seatsOf } from "./senders.mjs";
 export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
@@ -36,6 +37,7 @@ import {
   modeScene,
   snapFacts,
 } from "./variants.mjs";
+import { MODE_POLICY } from "./mode-policy.mjs";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -296,6 +298,7 @@ export function resolveOptions(options = {}) {
   if (typeof pin !== "boolean") throw new TypeError(`pin: ${pin}`);
   return Object.freeze({
     limits,
+    disabledModes: options.disabledModes ?? MODE_POLICY.client.disabled,
     commitOrder,
     unknownPitch,
     cardKey,
@@ -530,6 +533,23 @@ function send(cx, to, frame) {
   if (list.length) cx.out.push({ kind: "send", to: list, frame });
 }
 
+// A frame of the match, or of the document that names it, to `conns`: a member whose app
+// cannot play that match is sent what it can take instead (old-apps.mjs).
+function sendMatch(cx, conns, frame) {
+  const { st } = cx;
+  const waiting = conns.filter((k) => {
+    const id = st.conns.get(k)?.member;
+    return id && waits(st, id, st.members.get(id));
+  });
+  send(
+    cx,
+    conns.filter((k) => !waiting.includes(k)),
+    frame,
+  );
+  const instead = waiting.length ? waitingFrame(st, frame) : null;
+  if (instead) send(cx, waiting, instead);
+}
+
 function stamp(cx) {
   cx.st.s += 1;
   cx.dirty.pitch = true;
@@ -759,6 +779,12 @@ function publicLimits(L) {
   return Object.fromEntries(keys.map((k) => [k, L[k]]));
 }
 
+// A whole-pitch frame for a member that waits in the lobby (old-apps.mjs).
+function toLobby(st, f) {
+  f.doc = lobbyOnly(st.doc.value);
+  f.match = null;
+}
+
 function stateFrame(st, now, rev = REVISION, id = null) {
   const f = {
     t: "state",
@@ -771,6 +797,7 @@ function stateFrame(st, now, rev = REVISION, id = null) {
     doc: st.doc.value,
     match: withClaim(st, id, matchView(st, null, null, true)),
   };
+  if (waits(st, id, st.members.get(id))) toLobby(st, f);
   if (rev >= CARD_REVISION && hasPin(st)) f.pin = true;
   return f;
 }
@@ -1538,7 +1565,10 @@ function succeed(cx) {
     cx.dirty.pitch = true;
   }
   const home = st.hostHome === null ? null : st.members.get(st.hostHome);
-  if (home?.conn && home.role === "player") {
+  // (not in the middle of a match its app cannot play: the host throws for the bots. It
+  // hosts again once that is over.)
+  const cannot = running(st) && lacksEngine(st.match, home);
+  if (home?.conn && home.role === "player" && !cannot) {
     const back = st.host !== st.hostHome;
     st.host = st.hostHome;
     st.hostHome = null;
@@ -1621,9 +1651,12 @@ function onJoin(cx, conn, c, msg) {
       ? readCard(msg.card, st.opts.cardKey, now).card
       : null;
   const stale = joinCard ? releasedCard(st, joinCard, now) : false;
-  // a mode's match taken up on another device: this join is its account's seat there
+  // a mode's match, or its lobby, taken up on another device: this join is its account's
+  // seat there
   const seat =
-    role === "player" && !stale ? seatHeldBy(st, joinCard?.acct) : null;
+    role === "player" && !stale
+      ? (seatHeldBy(st, joinCard?.acct) ?? placeHeldBy(st, joinCard?.acct, id))
+      : null;
   if (seat) id = seat;
   if (c.member && c.member !== id)
     throw new PitchError(
@@ -1644,6 +1677,14 @@ function onJoin(cx, conn, c, msg) {
   // join cannot tell a pitch that is not being played from one that does not exist.
   if (role === "observer" && !m && (st.fresh || !playerOn(st)))
     throw new PitchError("no-pitch", "Nobody is on this pitch.");
+  // A watcher comes for the match under way: an app that cannot show it is told so, not
+  // left in a lobby (old-apps.mjs). A player waits there for the next game.
+  if (role === "observer" && !m && waits(st, id, { me: msg.me, c: msg.c }))
+    throw new PitchError(
+      "update",
+      "This match needs a newer version of the game. Update it to watch.",
+      { rev: CARD_REVISION, why: "engine" },
+    );
   if (
     st.fresh &&
     st.opts.unknownPitch === "refuse" &&
@@ -1778,7 +1819,9 @@ function onJoin(cx, conn, c, msg) {
   abandonIfDue(cx);
   if (role === "player" && !playerOn(st)) {
     if (!st.fresh && !running(st) && now - goneAt >= L.freshGapMs) {
-      const doc = freshLobby(st.doc.value, [...connectedIds(st), id]);
+      const doc = variantOf(st)
+        ? lastingLobby(st, id)
+        : freshLobby(st.doc.value, [...connectedIds(st), id]);
       if (doc) writeFresh(cx, doc);
     }
     if (st.playerGone !== null) {
@@ -1984,6 +2027,7 @@ function onJoin(cx, conn, c, msg) {
   };
   // A client that already holds this version of the document says so and is not sent it.
   if (!(msg.v === st.doc.v && st.doc.v > 0)) frame.doc = st.doc.value;
+  if (waits(st, id, m)) toLobby(st, frame);
   // The revision, and the member's key, to this socket only. Never in any other frame,
   // record or push.
   // This is the incarnation on the keep push. The account's pitch
@@ -2373,7 +2417,7 @@ function retire(st, id, m) {
 // Play something else (section 5 "move"): the host has made a pitch in another mode and
 // everyone here who can play that goes to it. Who cannot stays: a client that said
 // `moves` is told the others went and nothing more, and one that did not (every app)
-// is sent nothing, so a mode is never named to somebody without it.
+// is told that it needs a newer version, the only words it has for this. No mode is named.
 function onMove(cx, conn, who, msg) {
   const { st } = cx;
   if (st.opts.house)
@@ -2383,11 +2427,12 @@ function onMove(cx, conn, who, msg) {
   if (running(st))
     throw new PitchError("playing", "Finish the match here first.");
   const { to, variant = null } = msg;
+  // `ask`: who could not go there, before the host decides. Nobody else is told.
+  const ask = msg.ask === true;
   if (
     !optId(msg.id) ||
-    typeof to !== "string" ||
-    !PITCH_CODE.test(to) ||
-    to === st.code ||
+    (!ask &&
+      (typeof to !== "string" || !PITCH_CODE.test(to) || to === st.code)) ||
     (variant !== null &&
       (typeof variant !== "string" || !VARIANT_ID.test(variant)))
   )
@@ -2401,10 +2446,23 @@ function onMove(cx, conn, who, msg) {
       variant,
     });
   const count = { moved: 0, stayed: 0 };
+  const staying = [];
   for (const [id, m] of st.members) {
     if (id === who.id || !m.conn) continue;
     const goes = m.moves === true && plays(m);
     count[goes ? "moved" : "stayed"]++;
+    if (!goes) staying.push(id);
+    if (ask) continue;
+    if (!m.moves && variant !== null)
+      send(
+        cx,
+        m.conn,
+        err(
+          "update",
+          "The others went to a game that needs a newer version. Update to join them.",
+          { rev: CARD_REVISION, why: "variant" },
+        ),
+      );
     if (m.moves)
       send(cx, m.conn, {
         t: "move",
@@ -2412,7 +2470,13 @@ function onMove(cx, conn, who, msg) {
         ...(goes ? { to, variant } : { to: null }),
       });
   }
-  send(cx, conn, { t: "ok", re: "move", id: msg.id ?? null, ...count });
+  send(cx, conn, {
+    t: "ok",
+    re: "move",
+    id: msg.id ?? null,
+    ...count,
+    ...(ask ? { who: staying } : {}),
+  });
 }
 
 function onLeave(cx, conn, c, who) {
@@ -2607,15 +2671,18 @@ const VARIANT_WHY = Object.freeze({
 });
 
 // Who may join a mode's pitch, to play or to watch. A join that names no mode comes from
-// a client that has none (every app before them, whatever its card says): it is answered
-// as at a code nobody has used, which each of them already shows. One that does needs a
-// card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
+// a client that has none (every app before 4.0, whatever its card says): it is told to
+// update, which each of them already shows. One that does needs a card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
 // nothing, and one of readCard's (`expired`) a new card.
 function checkVariant(st, msg, rev, now) {
   const variant = variantOf(st);
   if (!variant) return;
   if (rev < CARD_REVISION || typeof msg.variant !== "string")
-    throw new PitchError("no-pitch", "There is no such pitch.");
+    throw new PitchError(
+      "update",
+      "This pitch plays a game mode. Update Throwing Wood to play it.",
+      { rev: CARD_REVISION, why: "variant" },
+    );
   const r =
     msg.card === undefined || msg.card === null
       ? { why: "card" }
@@ -2650,6 +2717,36 @@ function seatHeldBy(st, acct) {
     }
   }
   return null;
+}
+
+// The member id an account's place in a mode's lobby is held by (its game not begun, or
+// over), or null: a player whose card is that account's joins as that member from any
+// device, as in a running match. `id`, the joining device's own, keeps a place it has.
+function placeHeldBy(st, acct, id) {
+  if (!variantOf(st) || running(st) || !acct) return null;
+  const placed = lobbyPeople(st);
+  if (placed.includes(id)) return null;
+  const held = (x) => {
+    const m = st.members.get(x);
+    return m?.role === "player" && m.card?.acct === acct;
+  };
+  return placed.find(held) ?? null;
+}
+
+// The people the lobby document gives a side, by id (no computer's seat).
+const lobbyPeople = (st) => {
+  const { teams } = isObject(st.doc.value) ? st.doc.value : {};
+  return SIDES.flatMap((side) =>
+    Array.isArray(teams?.[side]) ? teams[side] : [],
+  ).filter((x) => typeof x === "string" && !SEAT_ID.test(x));
+};
+
+// A mode's lobby after an hour with nobody on (section 4e "A lobby waits for its people"):
+// as they left it, a finished game too, unless one of its people is a member no more
+// (they left for good), when it is made fresh for the rest. The new document, or null.
+function lastingLobby(st, id) {
+  if (lobbyPeople(st).every((x) => x === id || st.members.has(x))) return null;
+  return freshLobby(st.doc.value, [...st.members.keys(), id]);
 }
 
 // Whose turn a mode's match waits on (section 4e "Your turn"), read from the snapshot a
@@ -2689,11 +2786,14 @@ function claimed(st, id, msg, now) {
   const at = claimAt(st, id);
   if (at === null || now < at || msg.over !== true) return false;
   const { side } = st.match.turn;
-  const { type, side: whose, at: _stamp, ...more } = msg.a;
+  // (`now`: in the opening throw, or while kubbs are raised, a resignation waits for its
+  // side's turn unless it says it counts at once)
+  const { type, side: whose, at: _stamp, now: atOnce, ...more } = msg.a;
   const { winner, how } = snapFacts(msg.snap);
   return (
     type === "resign" &&
     whose === side &&
+    (atOnce === undefined || atOnce === true) &&
     !Object.keys(more).length &&
     how === "resigned" &&
     winner === (side === "A" ? "B" : "A")
@@ -2999,6 +3099,8 @@ const whoRev = (st, who) =>
 
 function refuseWrite(cx, conn, msg) {
   const d = cx.st.doc;
+  const id = cx.st.conns.get(conn)?.member;
+  const wait = id && waits(cx.st, id, cx.st.members.get(id));
   send(cx, conn, {
     t: "no",
     re: msg.t,
@@ -3006,7 +3108,7 @@ function refuseWrite(cx, conn, msg) {
     v: d.v,
     by: d.by,
     sid: d.sid,
-    doc: d.value,
+    doc: wait ? lobbyOnly(d.value) : d.value,
   });
 }
 
@@ -3040,6 +3142,12 @@ function onSet(cx, conn, c, who, msg) {
       "not-host",
       "Only the host changes the lobby while a match is played.",
     );
+  // It was shown the lobby in the match's place: its write would put the match away.
+  if (who.id !== cx.st.host && waits(cx.st, who.id, who.m))
+    throw new PitchError(
+      "not-host",
+      "A match is being played. Join the next one.",
+    );
   // Who plays a match is settled at its START. The host may drop the header (everyone back
   // to the lobby), never change whom it names.
   if (running(cx.st) && !keepsSeats(cx.st.match.seats, msg.doc, isMemberId))
@@ -3056,7 +3164,7 @@ function onSet(cx, conn, c, who, msg) {
   writeDoc(cx, who, msg);
   const st = cx.st;
   const t = stamp(cx);
-  send(cx, joinedConns(st, { except: conn }), {
+  sendMatch(cx, joinedConns(st, { except: conn }), {
     t: "doc",
     v: st.doc.v,
     by: who.id,
@@ -3160,6 +3268,13 @@ function onStart(cx, conn, who, msg) {
       "A race starts once everyone in it is connected.",
       { away: awayFrom(st, msg.doc) },
     );
+  // A card minted before a pause may still list this mode. Existing
+  // games keep their seats, actions and reconnect path.
+  if (st.opts.disabledModes.includes(variantOf(st)))
+    throw new PitchError("variant", VARIANT_WHY.start, {
+      why: "account",
+      variant: variantOf(st),
+    });
   // nor with a player here to finish a match of a mode their account has no more
   const without = withoutMode(st, msg.doc);
   if (without.length)
@@ -3218,7 +3333,7 @@ function onStart(cx, conn, who, msg) {
   cx.dirty.head = true;
   cx.clearActs = true;
   const t = stamp(cx);
-  send(cx, joinedConns(st, { except: conn }), {
+  sendMatch(cx, joinedConns(st, { except: conn }), {
     t: "start",
     m: who.id,
     v: st.doc.v,
@@ -3607,7 +3722,7 @@ function onAct(cx, conn, who, msg) {
   cx.dirty.head = true;
   cx.acts.push({ n: M.n, ...r });
 
-  send(cx, joinedConns(st, { except: conn }), relayAct(M.n, r));
+  sendMatch(cx, joinedConns(st, { except: conn }), relayAct(M.n, r));
   send(cx, conn, {
     t: "ok",
     re: "act",
@@ -4076,10 +4191,10 @@ function onCast(cx, conn, c, who, msg, bytes) {
   c.castWarned = false;
   shallow(msg.d, "A cast", L);
   const frame = { t: "cast", m: who.id, s: st.s, ts: now, d: msg.d ?? null };
-  send(cx, joinedConns(st, { role: "player", except: conn }), frame);
+  sendMatch(cx, joinedConns(st, { role: "player", except: conn }), frame);
   const thinned = thinAllow(st.thin, who.id, now, L);
   if (msg.all === true || thinned)
-    send(cx, joinedConns(st, { role: "observer" }), frame);
+    sendMatch(cx, joinedConns(st, { role: "observer" }), frame);
 }
 
 // ---------- emotes ----------

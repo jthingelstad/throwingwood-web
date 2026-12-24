@@ -175,14 +175,38 @@ browserTest(
   },
 );
 
-browserTest("a card taller than the phone scrolls to its title", async () => {
-  const { ctx, page } = await ended(375, 600);
-  const go = await box(page, "[data-test=speed-rematch]");
-  assert.ok(go.b <= 600, "it opens with Rematch in reach");
-  await page.mouse.move(180, 300);
-  await page.mouse.wheel(0, -3000);
-  await page.waitForTimeout(500);
-  const title = await box(page, ".sp-end-title");
-  assert.ok(title.t >= 0, `the title at ${title.t}`);
-  await ctx.close();
-});
+browserTest(
+  "a card taller than the phone opens on who won, its buttons at the foot",
+  async () => {
+    for (const [width, height] of [
+      [375, 600],
+      [667, 375],
+    ]) {
+      const { ctx, page } = await ended(width, height);
+      const at = `${width} x ${height}`;
+      const tall = await page.$eval(
+        "[data-test=speed-end]",
+        (el) => el.scrollHeight > el.clientHeight,
+      );
+      assert.ok(tall, `${at}: the card scrolls`);
+      const title = await box(page, ".sp-end-title");
+      assert.ok(title.t >= 0, `${at}: the title at ${title.t}`);
+      const inReach = async () => {
+        const go = await box(page, "[data-test=speed-rematch]");
+        assert.ok(go.t >= 0 && go.b <= height, `${at}: Rematch to ${go.b}`);
+        const home = await box(page, ".sp-end-go > :last-child");
+        assert.ok(home.r <= width - 8, `${at}: the last way on to ${home.r}`);
+      };
+      await inReach();
+      await page.mouse.move(180, 200);
+      await page.mouse.wheel(0, 3000);
+      await page.waitForTimeout(500);
+      await inReach();
+      const badge = await box(page, ".end-badge-level");
+      const foot = await box(page, ".sp-end-go");
+      const clear = badge.r <= foot.l || badge.b <= foot.t + 14;
+      assert.ok(clear, `${at}: the last badge can be read`);
+      await ctx.close();
+    }
+  },
+);

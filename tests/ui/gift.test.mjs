@@ -131,6 +131,11 @@ test("one gift of chips: the band, the title, the amount, the message, the balan
     root.querySelector(".lk-gift-chip").getAttribute("src"),
     "/art/emotes/chips/counter.png",
   );
+  // the disc's 72 px is 216 on a 3x phone: the large file, never the small one enlarged
+  assert.match(
+    root.querySelector(".lk-gift-chip").getAttribute("srcset"),
+    /counter-288\.png 3x/,
+  );
   assert.equal(text(byTest(root, "gift-later")), "LATER");
   assert.equal(text(byTest(root, "gift-go")), "OPEN THE SHOP");
   byTest(root, "gift-go").dispatch("click");
@@ -206,6 +211,20 @@ test("several: While you were away, a row each, the balance; Escape is LATER", (
   assert.deepEqual(chosen, [["later", ["christmas-2026", "thanks-32"]]]);
   assert.equal(byTest(root, "gift-card"), null);
   assert.equal(keys.size, 0);
+});
+
+test("several: an emote that came with chips says both", () => {
+  const root = host();
+  const g = openGiftCard(root, {
+    gifts: [CHRISTMAS, { ...EMOTE, chips: 100 }],
+    balance: 1155,
+    cat: CAT,
+  });
+  const [chips, both] = root.querySelectorAll(".lk-gift-row");
+  assert.equal(chips.querySelector(".lk-gift-plus-sm"), null);
+  assert.equal(text(both.querySelector(".lk-gift-row-what")), CLUB.name);
+  assert.equal(text(both.querySelector(".lk-gift-plus-sm")), "+100 chips");
+  g.close();
 });
 
 test("a tap on the dim is LATER; without a Locker the go button is GOT IT", () => {
@@ -287,6 +306,17 @@ test("the card waits for the opening and any other dialog, and gives up on stop"
   wanted = true;
   await wait();
   assert.equal(done, true);
+  // a mode's rules over the home (src/modes/how.js), which are not all aria-modal
+  let rules = true;
+  let read = null;
+  page.querySelectorAll = (sel) =>
+    rules && sel.includes(".mode-how") ? [{ getClientRects: () => [1] }] : [];
+  whenQuiet(() => true, { every: 1, doc: page }).then((v) => (read = v));
+  await wait();
+  assert.equal(read, null);
+  rules = false;
+  await wait();
+  assert.equal(read, true);
   let stopped = null;
   whenQuiet(() => false, { every: 1, doc: page, stop: () => true }).then(
     (v) => (stopped = v),

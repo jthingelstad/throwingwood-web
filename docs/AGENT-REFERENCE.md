@@ -303,6 +303,7 @@ Where the detail is (read the section before changing the part):
 | `docs/RENDER.md`                                           | the renderer                                                           |
 | `docs/MODES.md`                                            | a game mode's module, its seam in the game, its development page       |
 | `docs/ENGINE.md`, `docs/ENGINES.md`                        | the engine in the page; which engines are carried                      |
+| `docs/LANGUAGES.md`, `docs/GLOSSARY.md`                    | adding a language, and the kubb words in each                          |
 | `docs/VERSIONS.md`                                         | `/versions.json`: the apps' remote settings, telling them to update    |
 | `docs/PITCH-SERVER.md`, `backend/pitch-server/PROTOCOL.md` | the pitch server and its wire                                          |
 | `backend/api/API.md`                                       | the api, caps, logs                                                    |

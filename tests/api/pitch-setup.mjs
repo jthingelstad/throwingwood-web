@@ -14,6 +14,7 @@ import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { sign } from "../../backend/api/push.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 
 export const T0 = Date.UTC(2026, 11, 10, 18, 0, 0);
 export const ORIGIN = "https://play.throwingwood.com";
@@ -22,6 +23,7 @@ export const CARD_KEY = "test-card-key-not-a-secret";
 
 export function setup({
   kind = "memory",
+  policy = OPEN_MODES,
   socialLimits = SOCIAL_LIMITS,
   // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
   typedNames = null,
@@ -49,62 +51,66 @@ export function setup({
   const jobs = []; // the checks asked for
   const records = memoryRecords(); // the matches sent from one device
   const deviceJobs = [];
-  const api = heldToRole(
-    createApi({
-      recordPush: async ({ key }) => {
-        const had = recorded.has(key);
-        recorded.add(key);
-        return had ? "had" : "kept";
-      },
-      store: pitches,
-      ...(verifyMatch
-        ? {
-            verifyMatch,
-            startVerify: async (job) => jobs.push(job),
-            startDeviceCheck: async (job) => deviceJobs.push(job),
-          }
-        : {}),
-      checkSections,
-      recordGame: records.recordGame,
-      readGame: records.readGame,
-      eraseGames: records.eraseGames,
-      reelEngines,
-      badges: runBadges ? { store, runBadges } : null,
-      origins: [ORIGIN],
-      now,
-      secret: async () => SECRET,
-      log: (line) => lines.push(line),
-      accounts: {
-        store,
-        sendMail: async (m) => mails.push(m),
-        turnstile: async () => "pass",
-        turnstileMode: "enforce",
-        newsletter: null,
-        places: fakePlaces(),
-        names: NAMES,
-        cookie: { name: "__Host-tw_session", secure: true },
-        signinOrigin: ORIGIN,
-        socialLimits,
-        cardKey: async () => CARD_KEY,
-        typedNames,
-      },
-      watch: {
-        store,
-        apns: senders.ios ?? null,
-        fcm: senders.android ?? null,
-        web: senders.web ?? null,
-        limits: socialLimits,
-      },
-    }),
-    store,
-  );
+  const options = {
+    policy,
+    recordPush: async ({ key }) => {
+      const had = recorded.has(key);
+      recorded.add(key);
+      return had ? "had" : "kept";
+    },
+    store: pitches,
+    ...(verifyMatch
+      ? {
+          verifyMatch,
+          startVerify: async (job) => jobs.push(job),
+          startDeviceCheck: async (job) => deviceJobs.push(job),
+        }
+      : {}),
+    checkSections,
+    recordGame: records.recordGame,
+    readGame: records.readGame,
+    eraseGames: records.eraseGames,
+    reelEngines,
+    badges: runBadges ? { store, runBadges } : null,
+    origins: [ORIGIN],
+    now,
+    secret: async () => SECRET,
+    log: (line) => lines.push(line),
+    accounts: {
+      store,
+      sendMail: async (m) => mails.push(m),
+      turnstile: async () => "pass",
+      turnstileMode: "enforce",
+      newsletter: null,
+      places: fakePlaces(),
+      names: NAMES,
+      cookie: { name: "__Host-tw_session", secure: true },
+      signinOrigin: ORIGIN,
+      socialLimits,
+      cardKey: async () => CARD_KEY,
+      typedNames,
+    },
+    watch: {
+      store,
+      apns: senders.ios ?? null,
+      fcm: senders.android ?? null,
+      web: senders.web ?? null,
+      limits: socialLimits,
+    },
+  };
+  const api = heldToRole(createApi(options), store);
   let ip = 0;
-  async function call(method, path, { body, cookie, from, query = "" } = {}) {
-    const res = await api.handle({
+  async function call(
+    method,
+    path,
+    // `through`: another api over the same tables (`s.under(policy)`)
+    { body, cookie, from, query = "", headers, through = api } = {},
+  ) {
+    const res = await through.handle({
       method,
       path: `/api${path}`,
       query: new URLSearchParams(query),
-      headers: { origin: ORIGIN, ...(cookie ? { cookie } : {}) },
+      headers: { origin: ORIGIN, ...headers, ...(cookie ? { cookie } : {}) },
       body:
         body === undefined
           ? Buffer.alloc(0)
@@ -180,6 +186,7 @@ export function setup({
     );
   return {
     call,
+    under: (policy) => createApi({ ...options, policy }),
     signIn,
     push,
     make,

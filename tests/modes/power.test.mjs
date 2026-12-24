@@ -17,9 +17,10 @@ import {
   reached,
   trayOrder,
   whyNot,
+  whyWords,
 } from "../../src/modes/power/moves.js";
 import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.js";
-import { bestWords, howWords } from "../../src/modes/power/pages.js";
+import { bestWords, endWords, howWords } from "../../src/modes/power/pages.js";
 import power from "../../src/modes/power/index.js";
 import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
 import { PowerFx, world } from "../../src/modes/power/fx.js";
@@ -136,6 +137,13 @@ test("the end says how a game ended when it was not the plain way", () => {
   assert.equal(
     howWords(["Club Bot resigned", ...totals], names),
     "Club Bot resigned",
+  );
+  // the engine's name for the bot's side is never shown
+  const own = ["Ole: 380 power, 2 moves", "Computer: 180 power, 1 move"];
+  assert.equal(howWords(own, names, "Club Bot"), null);
+  assert.equal(
+    howWords(["Computer's bomb took the king", ...own], names, "Club Bot"),
+    "Club Bot's bomb took the king",
   );
 });
 
@@ -435,4 +443,41 @@ test("a finished game's line in Games says who won, one under way its power", ()
     "You won",
   );
   assert.equal(power.brief(view, { kind: "over", winner: "B" }), "You lost");
+});
+
+test("the end says how the king fell, as Kubb's end card does", () => {
+  const names = { A: "Mighty Maple", B: "Club Bot" };
+  const lines = [
+    "Mighty Maple: 40 power, 0 moves",
+    "Computer: 0 power, 0 moves",
+  ];
+  const end = (how, winner, more = {}) =>
+    endWords(
+      { how, winner: { winner, turns: 1 }, lines, ...more },
+      names,
+      "A",
+      "Club Bot",
+    );
+  assert.equal(
+    end("Mighty Maple hit the king too soon", "B"),
+    "You hit the king too soon on turn 1.",
+  );
+  assert.equal(
+    end("Computer hit the king too soon", "A"),
+    "Club Bot hit the king too soon on turn 1.",
+  );
+  // the plain win needs no line
+  assert.equal(end("Mighty Maple toppled the king", "A"), null);
+  // what the engine's own lines say of a bomb or a resignation still comes first
+  assert.equal(
+    end("Computer resigned", "A", { lines: ["Computer resigned", ...lines] }),
+    "Club Bot resigned",
+  );
+});
+
+test("a move used up says for how long: Bonus Baton is back next turn, Heal is not", () => {
+  const used = (id) => whyNot({ id, ok: false, cost: 60, why: "used" }, 150);
+  assert.equal(used("bonus"), "Used up for this turn");
+  assert.equal(used("heal"), "Used up for this game");
+  assert.equal(whyWords("used", "bonus"), "Used up for this turn");
 });

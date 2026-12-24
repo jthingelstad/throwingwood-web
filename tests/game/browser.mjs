@@ -90,6 +90,7 @@ export async function assertLocalBuild(root) {
 // the ones that keep a page behind the others drawing frames).
 export async function serve({
   build = true,
+  stage4 = false,
   page = null,
   args = [],
   togo = false,
@@ -97,9 +98,9 @@ export async function serve({
 } = {}) {
   let root = "dist";
   if (build) {
-    root = `build/test-dist-${process.pid}`;
+    root = `build/test-dist-${process.pid}${stage4 ? "-4" : ""}`;
     await withLock("build/dist.lock", async () => {
-      await buildSite({ quiet: true });
+      await buildSite({ quiet: true, stage4 });
       await fs.rm(root, { recursive: true, force: true });
       await fs.cp("dist", root, { recursive: true });
     });
@@ -714,7 +715,7 @@ export const drawnPicture = (sel) => {
 // is in the pitch menu (the burger at the top right).
 
 // Take a seat on `side`: an open seat's SIT HERE, else your card's MOVE TO.
-export async function sit(page, side) {
+export async function sit(page, side, { autoStart = false } = {}) {
   const here = page.locator(`[data-test=join-${side}]`);
   if (!(await here.isVisible())) {
     const seat = page.locator(`[data-test=seat-open-${side}]`).first();
@@ -726,14 +727,22 @@ export async function sit(page, side) {
     "[data-test=lobby-seat-open], [data-test=lobby-you-card]",
     { state: "detached" },
   );
-  // seated once the document says so, and the lobby has drawn it
-  await page.waitForFunction((s) => {
-    const p = window.__kubb.pitch;
-    return (
-      !!p.room?.doc?.teams?.[s]?.includes(p.you) &&
-      !!document.querySelector(`[data-test=team-${s}] [data-test=lobby-you]`)
-    );
-  }, side);
+  // Native hosts can start on the same frame as the seat acknowledgement.
+  // In that case wait for the actual match seat instead of a vanished lobby.
+  await page.waitForFunction(
+    ({ side, autoStart }) => {
+      const p = window.__kubb.pitch;
+      if (!p.room?.doc?.teams?.[side]?.includes(p.you)) return false;
+      if (autoStart) {
+        const s = p.state();
+        if (s.mode === "match") return !s.observe && s.playing === side;
+      }
+      return !!document.querySelector(
+        `[data-test=team-${side}] [data-test=lobby-you]`,
+      );
+    },
+    { side, autoStart },
+  );
 }
 
 // Your own card (the LGuest board's you): your seat, or, with no seat, your row

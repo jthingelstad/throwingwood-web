@@ -178,7 +178,7 @@ function changelog({ tinylytics, config = {} }) {
     .join("\n");
   const body = `<section class="frame intro">
   <h1 class="display">What’s new</h1>
-  <p class="lede">Every version of Kubb: Throwing Wood, newest first. The web game, the iPhone and iPad app and the Playdate game all throw wood with the same Kubb Engine, so a new engine shows up here too. Pitchside keeps score when you play on grass.</p>
+  <p class="lede">Every version of Kubb: Throwing Wood, newest first. The web game, the iPhone, iPad and Mac app and the Playdate game all throw wood with the same Kubb Engine, so a new engine shows up here too. Pitchside keeps score when you play on grass.</p>
 </section>
 <section class="frame" aria-labelledby="now">
   <h2 class="display" id="now">Playing now</h2>
@@ -193,7 +193,7 @@ ${signup()}`;
     path: "/changelog/",
     title: `What’s new · ${SITE_TITLE}`,
     description:
-      "Every version of Kubb: Throwing Wood, newest first: the web game, the iPhone and iPad app, the Playdate game, the Kubb Engine and Kubb: Pitchside for scoring real games.",
+      "Every version of Kubb: Throwing Wood, newest first: the web game, the iPhone, iPad and Mac app, the Playdate game, the Kubb Engine and Kubb: Pitchside for scoring real games.",
     body,
     tinylytics,
     release: config.release?.text,

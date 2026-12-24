@@ -3,6 +3,7 @@
 // like an embed option that allows me to put a Kubb game played as an embed on
 // another website"). The frame is /e/<code>, which plays the pitch's replay read
 // only (src/embed/embed.js). Like the score sheet, it is modal while open.
+import { phrase } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 
@@ -14,7 +15,7 @@ export const SITE_ORIGIN = "https://throwingwood.com";
 
 // The snippet: full width, 16:10, loaded when it scrolls near, asking for nothing.
 export function embedSnippet(code, n = null) {
-  return `<iframe src="${EMBED_ORIGIN}/e/${code}${n ? `#${n}` : ""}" title="A match of Kubb: Throwing Wood" width="100%" style="aspect-ratio: 16 / 10; border: 0;" loading="lazy" allow=""></iframe>`;
+  return `<iframe src="${EMBED_ORIGIN}/e/${code}${n ? `#${n}` : ""}" title="${phrase("A match of Kubb: Throwing Wood")}" width="100%" style="aspect-ratio: 16 / 10; border: 0;" loading="lazy" allow=""></iframe>`;
 }
 
 // opts: { game?, code, n? } (n: one game of the pitch, src/replay/games.js)
@@ -27,7 +28,7 @@ export function openEmbed(root, { game = null, code, n = null }) {
       readonly: true,
       rows: 4,
       spellcheck: "false",
-      "aria-label": "The embed HTML",
+      "aria-label": phrase("The embed HTML"),
       "data-test": "embed-text",
     },
     snippet,
@@ -40,30 +41,34 @@ export function openEmbed(root, { game = null, code, n = null }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(snippet);
-      status.textContent = "Copied the embed HTML.";
+      status.textContent = phrase("Copied the embed HTML.");
     } catch {
       text.focus();
       text.select();
-      status.textContent = "Could not copy. The HTML is selected to copy.";
+      status.textContent = phrase(
+        "Could not copy. The HTML is selected to copy.",
+      );
     }
   };
   const body = h(
     "div.card.sheet.embed-card",
     { "data-test": "embed-card" },
-    h("h2.display", "Embed this match"),
+    h("h2.display", phrase("Embed this match")),
     h(
       "p.sheet-note",
-      "Paste this into a page to show the match's replay there. It plays when it scrolls into view, without sound, and nobody watching it can throw.",
+      phrase(
+        "Paste this into a page to show the match's replay there. It plays when it scrolls into view, without sound, and nobody watching it can throw.",
+      ),
     ),
     text,
     status,
     h(
       "div.row",
-      button("COPY", copy, "go", {
+      button(phrase("COPY"), copy, "go", {
         "data-default": true,
         "data-test": "embed-copy",
       }),
-      button("BACK", () => close(), "", { "data-test": "embed-back" }),
+      button(phrase("BACK"), () => close(), "", { "data-test": "embed-back" }),
     ),
   );
   const scrim = h("div.scrim.sheet-scrim", body);

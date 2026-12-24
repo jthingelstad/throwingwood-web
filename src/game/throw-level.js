@@ -23,6 +23,7 @@
 // level, else Club; and the solo card's saved level becomes its computer level
 // when it has none yet.
 
+import { phrase, wordRows, wordTable } from "./translate.js";
 export const LEVEL_CHOICES = ["beginner", "club", "pro"];
 // The computer's levels: Kid first since engine 0.15 (a Kid match: the engine's
 // docs/notes/kid-mode.md), then the three. Kid is the computer's only, never a
@@ -66,17 +67,27 @@ export function soloOptions(saved) {
 // `me.throw`. A match on an engine before 1.3 (the iPhone's 1.0 on a mixed pitch) has
 // no such thing, and the rows that pick it are not shown there. The older `level` pref
 // above is a separate, older value and is left as it was.
-export const THROWS = [
+export const THROWS = wordRows([
   ["easy", "Easy"],
   ["standard", "Standard"],
   ["hard", "Hard"],
-];
-export const THROW_WORD = Object.fromEntries(THROWS);
+]);
+export const THROW_WORD = wordTable(Object.fromEntries(THROWS));
 export const THROW_DEFAULT = "standard";
 export const THROW_NOTE = "Easy swings slower. Hard has smaller targets.";
 // Why the throw cannot change: a match on a pitch has started (Jamie, 2026-12-19). The
 // lobby's words carry it too (LOBBY_TEXT.throwLocked, contract/words.json).
 export const THROW_LOCKED = "Locked until this game ends.";
+// A match on this device keeps the throw it began with; a pick in it is for the next one.
+export const THROW_NEXT = "From your next game.";
+export const throwNext = (game) =>
+  game?.mode === "match" && game.need?.kind !== "over";
+// The note under a device's Throw row (`dev`: src/ui/menu.js gameDevice).
+export const throwNote = (dev) =>
+  dev.throwLocked ||
+  [phrase(THROW_NOTE), dev.throwNext ? phrase(THROW_NEXT) : ""]
+    .filter(Boolean)
+    .join(" ");
 const knownThrow = (v) => THROWS.some(([k]) => k === v);
 
 // The provisional modes never change the regular game's default.

@@ -1246,15 +1246,23 @@ about a second on a phone's browser (a hit into a pile). Every engine the site c
   `deviceRows` in `src/ui/settings.js`, shown by MENU's SETTINGS in every mode and as the
   `/settings/` page, linked as Settings on the web game's page (`prefsDevice` reads and
   writes the same prefs there). One column at every width (the 3.0 polish's
-  Settings and Profile boards). A guest's
-  Settings: "Settings", "Kept on this device. Game options are in each game's lobby.",
-  "Your name for now"
+  Settings and Profile boards). A guest's Settings starts with "Your name for now"
   (the grey guest face, the name and SHUFFLE, which spins a new one from the engine's
   words; "A name we picked for you. Players see it on the pitch."; no word pickers), then
-  "This device" and its rows: Sound, Throw (its label over a full-width bar),
-  Throw side. **Signed in with a profile** it is the same card without the
-  name row (the profile and its Account rows are a page of their own on Pick a pitch). The foot is the version line at the left and DONE, a quiet word, at the
-  right. Game settings (Computer level,
+  "This device" with "Kept on this device. Game options are in each game's lobby.",
+  Sound, Throw (its label over a full-width bar) and Throw side. Language has a separate
+  section. A guest's choice stays on the device. A signed-in player's choice follows
+  their account. Automatic follows the first supported device language and falls back
+  to English. The game uses the shared phrase catalog (`contract/README.md`) plus
+  Web-specific captions and sentences in `src/game/translate.js`. The public embed
+  follows the browser without loading an account. Labels, help, gestures, accessibility
+  text and throw feedback follow the same choice. Player names, pitch names, entered
+  text and links pass through literally. A new server-supplied label with no entry
+  yet keeps its original wording. Engine inputs, records and network values stay
+  independent of the selected language.
+  **Signed in with a profile**, the player sees the same card without the name row.
+  The profile and its Account rows have a page of their own on Pick a pitch. The foot
+  holds the version at the left and DONE at the right. Game settings (Computer level,
   scene, opening, raising, wind, throw to go, and online who can join; a scene brings its
   own surface, kubb set and sounds) live on the match options only: the solo card, the
   practice MENU (scene) and the lobby.
@@ -2317,9 +2325,7 @@ match live elsewhere for RESUME, nor sends its record; a closed tab lets its loc
 slot is still its own; the api keeping it drops the entry. One that is not kept (a
 failed send, a tab closed mid-send) is sent again by a later load in the background,
 once, unless its match is locked by a live tab; a second failure drops it with a console
-warning. A match that ends while the page cannot tell whether anyone is signed in
-(offline, a failed account read) is held instead: no try is counted, and it goes once the
-api answers, to that account or as a guest's (`holdPending`, `settleGuests`). Every step checks the id, so a REMATCH made while the last record is still on
+warning. Every step checks the id, so a REMATCH made while the last record is still on
 its way keeps its own save.
 
 What can overlap, and what holds (each tested in `tests/game/client.test.mjs` or
@@ -2514,6 +2520,7 @@ host alone is the app; throwingwood.com's reading pages are not.
   device"). Install fetches the four pages
   (`precachePages`) and every file they load (`precacheFiles`: the client, its CSS, the
   neighbours' worker, the wasm, each carried engine's Lua bundle, the styles, fonts,
+  and in 4.x the lazy mode code, art and preview engine needed by existing games,
   sounds, icons, the home's scripts and the 28 avatars at 128 px, about 350 KB of
   them) and fails whole if one fails,
   or if a game page is not this build's (it must name `BUILD.main`, the client it

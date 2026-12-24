@@ -6,6 +6,7 @@
 //     0.8 s ahead               who leads, in kubbs or, level on kubbs, in seconds
 //   You   ▮▮▮▯▯ ♛  12           your five and the king, your batons
 //   Rob   ▮▮▯▯▯ ♛  14           theirs, smaller
+import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { batonGlyph, kingGlyph, kubbGlyph } from "./glyphs.js";
 import { WORDS, clock, progressOf, standing } from "./words.js";
@@ -25,13 +26,13 @@ export function laneWords(label, lane) {
   const b = lane?.batons ?? 0;
   const king =
     lane?.time != null
-      ? ", king down"
+      ? phrase(", king down")
       : lane?.out
-        ? ", out"
+        ? ", " + phrase("Out").toLowerCase()
         : lane?.kingOpen
-          ? ", king open"
+          ? phrase(", king open")
           : "";
-  return `${label}: ${n} of 5 kubbs down, ${b} baton${b === 1 ? "" : "s"}${king}`;
+  return sentence`${label}: ${n} of 5 kubbs down, ${b} baton${b === 1 ? "" : "s"}${king}`;
 }
 
 function laneRow(who) {
@@ -138,9 +139,14 @@ export function makeHud(ctx, race) {
   function paint(view) {
     const mine = race.mine;
     const theirs = (told = race.theirs);
-    me.update(mine, "You");
-    // the name the page gives the side (the computer's too), as the end screen has it
-    them.update(theirs, laneName(ctx, theirs, race.other, "Them"));
+    // A spectator watches the first lane without owning it.
+    me.update(
+      mine,
+      ctx.mySide() === race.side
+        ? phrase("You")
+        : laneName(ctx, mine, race.side, sentence`Lane ${race.side}`),
+    );
+    them.update(theirs, laneName(ctx, theirs, race.other, phrase("Them")));
     const s = standing(mine, theirs);
     const racing = view.phase === "race" || view.phase === "photo";
     // finished, waiting for the other lane to show it was not sooner: the photo
@@ -153,7 +159,7 @@ export function makeHud(ctx, race) {
     gap.dataset.lead = photo ? "photo" : s ? String(s.lead) : "0";
     root.dataset.phase = view.phase;
     // the race's words for a screen reader: the clock is too fast to read out
-    root.setAttribute("aria-label", `Speed Kubb, ${WORDS.game}`);
+    root.setAttribute("aria-label", sentence`Speed Kubb, ${WORDS.game}`);
   }
 
   return {

@@ -55,13 +55,31 @@ export function modesEngine(vendorDir = path.join(root, "vendor")) {
   return { mm: majorMinor(version), version, dir };
 }
 
-// What the reel function has to play a match again: the carried engines and the modes'.
+// The 4.0 app's development engine is an opt-in beside the live engines
+// and the web preview. Keep the production game's registry independent.
+export function stagedEngine(vendorDir = path.join(root, "vendor")) {
+  const dir = path.join(vendorDir, "engine-staged");
+  if (!fs.existsSync(dir)) return null;
+  const version = engineVersion(dir);
+  return { mm: majorMinor(version), version, dir };
+}
+
+export function clientEngines(vendorDir, { stage4 = false } = {}) {
+  const live = carriedEngines(vendorDir);
+  if (!stage4) return live;
+  const staged = stagedEngine(vendorDir);
+  if (!staged) throw new Error("no staged engine pinned");
+  return [staged, ...live];
+}
+
+// The checker needs both the live game and preview, plus the staged minor.
+// Packaging a minor does not add it to production's list of allowed starts.
 export function packagedEngines(vendorDir) {
   const list = carriedEngines(vendorDir);
-  const modes = modesEngine(vendorDir);
-  return modes && !list.some((e) => e.mm === modes.mm)
-    ? [...list, modes]
-    : list;
+  for (const engine of [modesEngine(vendorDir), stagedEngine(vendorDir)]) {
+    if (engine && !list.some((e) => e.mm === engine.mm)) list.push(engine);
+  }
+  return list;
 }
 
 // "0.10" after "0.9": major.minor strings compared as numbers.
@@ -75,7 +93,7 @@ export function compareMinor(a, b) {
 function engineDir(which) {
   if (which === undefined) return path.join(root, "vendor", "engine");
   if (/^\d+\.\d+$/.test(which)) {
-    const found = carriedEngines().find((e) => e.mm === which);
+    const found = packagedEngines().find((e) => e.mm === which);
     if (!found) throw new Error(`the site carries no engine ${which}`);
     return found.dir;
   }
@@ -131,9 +149,11 @@ function main() {
     else throw new Error(`unknown argument ${args[i]}`);
   }
   const modes = modesEngine();
+  const staged = stagedEngine();
   for (const { mm, version, dir } of [
     ...carriedEngines(),
     ...(modes ? [{ ...modes, mm: "modes" }] : []),
+    ...(staged ? [staged] : []),
   ]) {
     const { text, sha256 } = bundleText(dir);
     const target = path.resolve(root, bundleFile(outDir, mm));

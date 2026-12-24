@@ -29,6 +29,7 @@
 //   readCode(text)                     the pitch code in a typed code or a pasted link,
 //                                      or null
 //   openJoinCode(root, { go })         the sheet; go(code) on JOIN
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { faceImg } from "./art.js";
 import { h, button } from "./dom.js";
@@ -37,7 +38,7 @@ import { PITCH_CODE } from "../net/pitch-client.js";
 import { withLock } from "./pin.js";
 
 // Its words, in one place (the iPhone's welcome says the same).
-export const WELCOME_WORDS = {
+export const WELCOME_WORDS = wordTable({
   back: "BACK",
   title: "Jump in as a guest?",
   titleSignedIn: "Jump in?",
@@ -48,21 +49,30 @@ export const WELCOME_WORDS = {
   signIn: "SIGN IN",
   why: (pitch) =>
     pitch
-      ? `Sign in to keep this game, earn badges and follow ${pitch}.`
-      : "Sign in to keep this game and earn badges.",
+      ? sentence`Sign in to keep this game, earn badges and follow ${pitch}.`
+      : phrase("Sign in to keep this game and earn badges."),
   pin: "PIN",
   playing: (names) =>
     names.length > 2
-      ? `${names[0]} and ${names.length - 1} more playing`
-      : `${names.join(" and ")} playing`,
-  hosting: (host) => `${host}'s pitch`,
+      ? sentence`${names[0]} and ${names.length - 1} more playing`
+      : sentence`${names.join(phrase(" and "))} playing`,
+  hosting: (host) => sentence`${host}'s pitch`,
   watch: "JUST WATCH",
   howto: "HOW TO THROW",
-};
+});
 
-// Has this device never played? No throw of its own kept (the `throwsMade` pref the
-// throw's nudge counts, src/game/game.js), in practice, a match or a pitch.
-export const firstVisit = (store) => !(Number(store.get("throwsMade", 0)) > 0);
+// A real 4.1 baton does not advance the 3.x nudge's throw count. A
+// returning hand player should not get the welcome again on every link.
+// The lesson alone leaves this a first visit, as does watching.
+export function firstVisit(store) {
+  const hand = store.get("handProgress");
+  return !(
+    Number(store.get("throwsMade", 0)) > 0 ||
+    hand?.throws > 0 ||
+    hand?.finished === true ||
+    store.get("playedMatch") === true
+  );
+}
 
 // "Beach · PIN · Sam playing"
 export function arrivingLine({
@@ -229,15 +239,15 @@ export function welcomeCard({
 
 // ---------- Join with a code ----------
 
-export const JOIN_WORDS = {
+export const JOIN_WORDS = wordTable({
   title: "Join with a code",
   lead: "The code at the end of the host's link, or paste the whole link.",
   label: "Pitch code or link",
   join: "JOIN",
   cancel: "CANCEL",
   wrong: "No pitch with that code. Check the letters, or paste the whole link.",
-  found: (code) => `Pitch ${code.toUpperCase()}`,
-};
+  found: (code) => sentence`Pitch ${code.toUpperCase()}`,
+});
 
 // The pitch code in what was typed or pasted: a code as the host read it out (spaces,
 // dashes and capitals left out) or a pitch's link (/p/<code>, with or without the

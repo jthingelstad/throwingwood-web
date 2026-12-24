@@ -1,3 +1,5 @@
+import { phrase, sentence } from "../game/translate.js";
+import { localize } from "../game/messages.js";
 // The lobby's screen (web 3.1.4; the redesign's "A pitch with friends" boards LWait,
 // LSeatOpen, LSeatPerson, LSeatBot, LMenu, LOptions, LGuest and LTablet; docs/MULTIPLAYER.md
 // "The lobby"). Drawn from one view, a signal the Lobby class (src/ui/lobby.js) keeps up
@@ -444,7 +446,7 @@ function OpenSeatCard({ side, v, act }) {
         test="lobby-invite"
         onClick={act.share}
       >
-        {L.invite}
+        {localize("sharePitch.invite")}
       </BigButton>
       {tag ? (
         <p class="lb-card-line" data-test="lobby-tell-tag">
@@ -502,7 +504,7 @@ function PersonCard({ s, v, act }) {
     s.about,
     s.tag,
     s.guest ? L.guest : s.throw ? L.throwLine(s.throw) : null,
-    side ? L.withSide(v.word[side]) : L.watching,
+    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -557,7 +559,7 @@ function YouCard({ s, v, act }) {
   const room = to ? v.counts[to] < TEAM_MAX : false;
   const line = [
     v.guestYou && v.cardsOn ? L.guest : null,
-    side ? L.withSide(v.word[side]) : L.watching,
+    side ? L.withSide(v.word[side], !!v.mySide) : L.watching,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -722,7 +724,7 @@ function MenuCard({ v, act }) {
       <MenuRow
         title={L.share}
         line={L.shareLine(tag)}
-        go={L.shareGo}
+        go={localize("sharePitch.share")}
         onClick={act.share}
         test="share"
       />
@@ -917,7 +919,9 @@ function ComputerRow({ r, v, host, act }) {
         onPick={(x) => act.option("computer", x === "on" ? "kid" : "club")}
       />
     ) : (
-      <span class="opt-value">{value === "kid" ? "On" : "Off"}</span>
+      <span class="opt-value">
+        {value === "kid" ? phrase("On") : phrase("Off")}
+      </span>
     );
   return (
     <div
@@ -950,7 +954,7 @@ function TeamName({ side, v, host, act }) {
             names: act.names,
             kind: "team",
             text: name,
-            label: `${v.word[side]}'s name`,
+            label: sentence`${v.word[side]}'s name`,
             key: `team-${side}-name`,
             onChange: (t) => act.teamName(side, t),
           })

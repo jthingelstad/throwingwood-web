@@ -25,6 +25,7 @@
 // The pure part (the scale both ways) is exported for tests; PlanSlider is
 // the DOM and the pointer. The game decides what a drag does (game.js
 // planSlide): the engine is called at most once a frame.
+import { decimal, phrase, sentence, wordTable } from "./translate.js";
 import { keyIs } from "./inputs.js";
 import { h } from "../ui/dom.js";
 
@@ -100,7 +101,9 @@ export const drive = {
   share: 0.3,
   // (the word shows where the part is tall enough for it: game.css hides it in a
   // part under 44 px, so a short part is marked, not named)
-  word: "DRIVE",
+  get word() {
+    return phrase("DRIVE");
+  },
 };
 
 // The knee of an ARC control, or null where it has no drive part (a kubb's, an
@@ -191,7 +194,7 @@ export function controlMarks(c, what) {
 function shown(v, kubb, spoken = false) {
   const a = Math.abs(v);
   if (!kubb) return Math.round(a);
-  if (a > 0 && a < 0.01) return spoken ? "less than 0.01" : "<0.01";
+  if (a > 0 && a < 0.01) return spoken ? phrase("less than 0.01") : "<0.01";
   return Math.round(a * 100) / 100;
 }
 
@@ -206,32 +209,35 @@ const degrees = (v) => {
 export const arcLabel = (plan, c = null) =>
   isDrive(plan, c)
     ? `${drive.word} ${degrees(plan?.loft)}°`
-    : `ARC ${Math.round(plan?.loft ?? 0)}°`;
+    : sentence`ARC ${Math.round(plan?.loft ?? 0)}°`;
 // For a screen reader: "Arc, 32 degrees"; "Arc, 3 degrees, drive"; "Arc, 5 degrees
 // down, drive". sep: what follows "Arc" (the plate says "Arc, 32 degrees", the
 // slider "Arc 32 degrees").
 export function arcValueText(plan, c = null, sep = ", ") {
   const r = Math.round(plan?.loft ?? 0);
-  const v = r < 0 ? `${-r} degrees down` : `${r === 0 ? 0 : r} degrees`;
-  return `Arc${sep}${v}${isDrive(plan, c) ? ", drive" : ""}`;
+  const v =
+    r < 0 ? sentence`${-r} degrees down` : sentence`${r === 0 ? 0 : r} degrees`;
+  return sentence`Arc${sep}${v}${isDrive(plan, c) ? phrase(", drive") : ""}`;
 }
 const sideOf = (plan, kubb, c) =>
   c ? c.value || 0 : kubb ? plan?.spin || 0 : plan?.tilt || 0;
 export function sideLabel(plan, kubb, c = null) {
   const v = sideOf(plan, kubb, c);
-  const word = kubb ? "SPIN" : "TILT";
+  const word = kubb ? phrase("SPIN") : phrase("TILT");
   const a = c || kubb ? shown(v, kubb) : Math.abs(Math.round(v));
   if (a === 0) return `${word} 0`;
-  return `${word} ${a}${v < 0 ? "L" : "R"}`;
+  return `${word} ${decimal(a)}${phrase(v < 0 ? "L" : "R", "side")}`;
 }
 // For a screen reader: "Tilt 10 degrees right", "Spin 2 left", "Tilt none".
 export function sideValueText(plan, kubb, c = null) {
   const raw = sideOf(plan, kubb, c);
   const a = c || kubb ? shown(raw, kubb, true) : Math.abs(Math.round(raw));
-  const word = kubb ? "Spin" : "Tilt";
-  if (a === 0) return `${word} none`;
-  const dir = raw < 0 ? "left" : "right";
-  return kubb ? `${word} ${a} ${dir}` : `${word} ${a} degrees ${dir}`;
+  const word = kubb ? phrase("Spin") : phrase("Tilt");
+  if (a === 0) return sentence`${word} none`;
+  const dir = phrase(raw < 0 ? "left" : "right");
+  return kubb
+    ? `${word} ${decimal(a)} ${dir}`
+    : sentence`${word} ${a} degrees ${dir}`;
 }
 
 // What the held slider does, in a line shown while it is held and through
@@ -244,7 +250,7 @@ export function sideValueText(plan, kubb, c = null) {
 // what a lower arc does now, and under the knee what a drive is. A kubb has no
 // drive and keeps its words. Terse since web 3.1.21 (the owner's rule: a few words,
 // never instructions).
-export const CAPTIONS = {
+export const CAPTIONS = wordTable({
   arc: "Higher drops steeper. Lower drives harder.",
   drive: "Low and hard, no flip.",
   rotatingDrive: "Low and hard.",
@@ -252,7 +258,7 @@ export const CAPTIONS = {
   tilt: "Tilt leans the baton to steer it through a group.",
   flat: "Baton stays level.",
   spin: "Spin keeps a drilled kubb steady in the air.",
-};
+});
 
 // The caption for a held slider (what: "arc" | "side"), or null. plan and c (the
 // ARC control): a baton's plan under the knee is a drive.
@@ -499,8 +505,8 @@ export class PlanSlider {
       now = Math.round(plan?.release ?? limits.releaseNormal);
       min = limits.releaseMin;
       max = limits.releaseMax;
-      label = "Arc";
-      valueText = `Arc ${Math.round(plan?.loft ?? 0)} degrees`;
+      label = phrase("Arc");
+      valueText = sentence`Arc ${Math.round(plan?.loft ?? 0)} degrees`;
     } else {
       const step = sideStepOf(plan, kubb);
       // the knob follows the finger while it is held, and settles on the
@@ -510,7 +516,7 @@ export class PlanSlider {
       now = kubb ? step : step * limits.tiltStep;
       max = kubb ? limits.spinMax : limits.tiltMax;
       min = -max;
-      label = kubb ? "Spin" : "Tilt";
+      label = kubb ? phrase("Spin") : phrase("Tilt");
       valueText = sideValueText(plan, kubb);
       this.set("kind", kubb, (k) => this.marks(this.sideMarks(k)));
     }
@@ -554,7 +560,11 @@ export class PlanSlider {
     this.set("f", what === "spin" ? f : Math.round(f * 1000) / 1000, (v) =>
       this.el.style.setProperty("--f", String(v)),
     );
-    const label = this.vertical ? "Arc" : kubb ? "Spin" : "Tilt";
+    const label = this.vertical
+      ? phrase("Arc")
+      : kubb
+        ? phrase("Spin")
+        : phrase("Tilt");
     this.set("label", label, (v) => this.el.setAttribute("aria-label", v));
     this.set("min", ariaNumber(c.min), (v) =>
       this.el.setAttribute("aria-valuemin", v),

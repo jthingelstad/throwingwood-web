@@ -1,6 +1,6 @@
 // A signed-in player whose account the page cannot read, in a real browser against the api
 // run on this machine: what they finish is kept on the device and goes to their account the
-// next time it answers (src/net/solo-recording.js).
+// next time it answers (src/net/solo-recording.js, src/modes/solo.js).
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,8 +18,8 @@ const browserTest = available ? test : test.skip;
 let local, site;
 before(async () => {
   if (!available) return;
-  local = await startPitchServer({ badges: true });
-  site = await serve({ api: local.httpUrl });
+  local = await startPitchServer({ stage4: true, badges: true });
+  site = await serve({ stage4: true, api: local.httpUrl });
 });
 after(async () => {
   if (site) await site.close();
@@ -113,6 +113,36 @@ browserTest(
     await page.goto(site.base + "/play/?social=accounts,badges");
     await until("sent", () => games.length > 0);
     await until("settled", async () => !(await pending(page)).length);
+    assert.deepEqual(games, [[true, 200]]);
+    assert.deepEqual(errors, []);
+  },
+);
+
+browserTest(
+  "Power begun and reloaded before the account answers is the account's when it ends",
+  async (t) => {
+    const { ctx, page, errors, games } = await player(
+      t,
+      "Bo Ash",
+      "bo@example.test",
+    );
+    const url =
+      "/p/k7m2qx4pz9ab?solo=1&play=1&variant=power&nohowto=1&social=accounts";
+    await ctx.route(inApi, (r) => r.abort());
+    await page.goto(site.base + url);
+    await page.click("[data-test=setup-go]");
+    await playing(page);
+    const save = () =>
+      page.evaluate(() =>
+        JSON.parse(localStorage.getItem("kubb:mode:power:game")),
+      );
+    await until("kept", save);
+    assert.equal((await save()).unsure, true);
+    await ctx.unroute(inApi);
+    await page.goto(site.base + url + "&resume=1");
+    await playing(page);
+    await resign(page);
+    await until("sent", () => games.length > 0);
     assert.deepEqual(games, [[true, 200]]);
     assert.deepEqual(errors, []);
   },

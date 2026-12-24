@@ -206,6 +206,8 @@ if (runs("static")) {
   node("infra/site.json", "tools/site-template.mjs", "check");
   node("art", "tools/render-art.mjs", "--check");
   node("art:modes", "tools/render-mode-art.mjs", "--check");
+  // only a warning: a language no player can choose holds nobody's change up
+  node("draft languages", "tools/languages.mjs", "drafts");
 }
 if (runs("tests") || runs("golden")) {
   const golden = part === "tests" ? null : goldenDue();
@@ -254,7 +256,15 @@ if (part && part !== "static") {
 // The deploy build first, then the default one, so the dist/ a check leaves behind
 // (for npm run preview, or anything else that reads it) points at this machine.
 const deploy = { ...process.env, KUBB_PRODUCTION: "true" };
-run("build (deploy)", process.execPath, ["tools/build.mjs"], deploy);
+// Validate the candidate against the checker list that its own bundle
+// produces. A real production build still requires the promoted stack.
+const { buildSite } = await import("./build.mjs");
+const { reelEngines } = await import("./reels-bundle.mjs");
+console.log("\n> build (deploy check)");
+await buildSite({
+  production: true,
+  checkerEngines: reelEngines(undefined, { stage4: true }),
+});
 run(
   "validate:site (deploy)",
   process.execPath,

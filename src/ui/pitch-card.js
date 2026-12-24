@@ -32,6 +32,7 @@
 //
 // A code with no record is a 404 (which may be CloudFront's HTML): the status decides
 // (findingApi pitchRecord answers null).
+import { phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button, clear } from "./dom.js";
 import { lockIcon } from "./pin.js";
 import { SCENE_INFO, SCENE_TEXT, openScenePicker } from "./scene-tiles.js";
@@ -57,10 +58,12 @@ import { EMOTES_TEXT, mostUsedSection } from "./emotes.js";
 import { webPush } from "../net/web-push.js";
 import { LOBBY_TEXT } from "./lobby-words.js";
 
-export const PITCH_CARD_TEXT = {
+export const PITCH_CARD_TEXT = wordTable({
   kicker: "Pitch",
   done: "DONE",
-  open: "OPEN",
+  get open() {
+    return phrase("OPEN", "action");
+  },
   openAgain: "OPEN AGAIN",
   share: "SHARE",
   shared: "LINK COPIED",
@@ -68,30 +71,30 @@ export const PITCH_CARD_TEXT = {
   none: "This pitch was made before pitches kept a record, so there is nothing to show.",
   failed: "Couldn't load this pitch.",
   tryAgain: "TRY AGAIN",
-  modes: { invite: "Invite", open: "Open", nearby: "Nearby" },
+  modes: wordTable({ invite: "Invite", open: "Open", nearby: "Nearby" }),
   quick: "Quick Pitch",
   pin: "PIN",
   // the facts: "27 games · last one today · 2 on now"
-  games: (n) => (n === 1 ? "1 game" : `${n} games`),
-  lastOne: (when) => `last one ${when}`,
-  youPlayed: (n) => `you played ${n}`,
-  on: (n) => (n === 0 ? "nobody on now" : `${n} on now`),
+  games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
+  lastOne: (when) => sentence`last one ${when}`,
+  youPlayed: (n) => sentence`you played ${n}`,
+  on: (n) => (n === 0 ? phrase("nobody on now") : sentence`${n} on now`),
   madeBy: "Made by",
-  madeIt: (when) => (when ? `made it ${when}` : "made it"),
+  madeIt: (when) => (when ? sentence`made it ${when}` : phrase("made it")),
   playedHere: "Played here",
-  players: (n) => (n === 1 ? "1 player" : `${n} players`),
+  players: (n) => (n === 1 ? phrase("1 player") : sentence`${n} players`),
   playedNone: "Nobody signed in has played here yet.",
   playedHidden: "This pitch has a PIN. Play here to see who else does.",
   you: "You",
-  seeAll: (n) => `SEE ALL ${n}`,
+  seeAll: (n) => sentence`SEE ALL ${n}`,
   // who played here, all of them
-  playedTitle: (name) => `${name} · played here`,
+  playedTitle: (name) => sentence`${name} · played here`,
   playedFacts: (players, games) =>
     `${PITCH_CARD_TEXT.players(players)} · ${PITCH_CARD_TEXT.games(games)}`,
   sortGames: "Most games",
   sortLast: "Last played",
   madeItRow: "Made it",
-  showMore: (n) => `SHOW ${n} MORE`,
+  showMore: (n) => sentence`SHOW ${n} MORE`,
   back: "BACK",
   // following
   following: "Following",
@@ -107,24 +110,24 @@ export const PITCH_CARD_TEXT = {
   followOff: "The host took you off this pitch, so you can't follow it.",
   // the owner's band
   yours: "You made this pitch",
-  scene: (name) => `Scene: ${name}`,
+  scene: (name) => sentence`Scene: ${name}`,
   sceneNote: "A new scene starts with the next game.",
   changeScene: "CHANGE SCENE",
-  pinDigits: (d) => `PIN ${d}`,
+  pinDigits: (d) => sentence`PIN ${d}`,
   pinNote: "Only you see it.",
   fixed:
     "Who can find it and the PIN were set when you made it. A pitch fades after 90 days without a game.",
   stakes: "PULL UP STAKES",
   // asking first (the Confirms board)
-  stakesTitle: (name) => `Pull up stakes at ${name}?`,
+  stakesTitle: (name) => sentence`Pull up stakes at ${name}?`,
   stakesStops:
     "The pitch, its link and its tag stop working. Nobody can join or watch.",
   stakesStays: (n) =>
     n === 1
-      ? "The 1 game played here stays in each player's game log."
+      ? phrase("The 1 game played here stays in each player's game log.")
       : n > 0
-        ? `The ${n} games played here stay in each player's game log.`
-        : "Nothing is lost from anyone's game log.",
+        ? sentence`The ${n} games played here stay in each player's game log.`
+        : phrase("Nothing is lost from anyone's game log."),
   stakesFailed: "Couldn't pull up stakes. Try again.",
   stakesNotOwner: "Only the player who made this pitch can pull up stakes.",
   stakesDone: "You pulled up stakes. Its games stay in each player's game log.",
@@ -132,7 +135,7 @@ export const PITCH_CARD_TEXT = {
   fadedTitle: "This pitch has faded.",
   fadedText: "Nobody played here for 90 days.",
   againFailed: "Couldn't open it again. Try again.",
-};
+});
 const T = PITCH_CARD_TEXT;
 
 // How many players the card names before SEE ALL

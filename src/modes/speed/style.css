@@ -3,8 +3,7 @@
    no plates: the top of the screen is the race, the bottom is the throw. */
 .sp,
 .sp-calls,
-.sp-end,
-.sp-how {
+.sp-end {
   --sp-me: #ffd23f;
   --sp-them: #3b82f6;
   --sp-ahead: #4fe08f;
@@ -20,8 +19,7 @@
   pointer-events: none;
 }
 .sp *,
-.sp-end *,
-.sp-how * {
+.sp-end * {
   box-sizing: border-box;
 }
 .sp [hidden] {
@@ -40,10 +38,16 @@
 }
 
 /* the clock and the two races under it */
+#ui[data-variant="speed"] {
+  --sp-clock-size: clamp(50px, 15vw, 78px);
+  --sp-big-top: 21%;
+}
 .sp-top {
   position: absolute;
   top: calc(6px + env(safe-area-inset-top, 0px));
   left: 50%;
+  /* (from the middle it would get half the screen at most, and long names left it) */
+  width: max-content;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
@@ -51,7 +55,7 @@
   gap: 2px;
 }
 .sp-time {
-  font-size: clamp(50px, 15vw, 78px);
+  font-size: var(--sp-clock-size);
   font-variant-numeric: tabular-nums;
   -webkit-text-stroke-width: 8px;
   min-width: 3.4ch;
@@ -86,6 +90,10 @@
   align-items: center;
   gap: 3px 7px;
   margin-top: 2px;
+  /* its own ground: the hall behind has a chequered wall */
+  padding: 5px 10px;
+  border-radius: 12px;
+  background: rgb(22 19 15 / 0.8);
 }
 .sp-lane {
   display: contents;
@@ -299,7 +307,7 @@
   transform: translateX(-50%);
 }
 .sp-big {
-  top: 21%;
+  top: var(--sp-big-top);
   font-size: 58px;
   -webkit-text-stroke-width: 9px;
   animation: sp-call 1.1s ease-out forwards;
@@ -367,35 +375,37 @@
 .sp-end:empty {
   display: none;
 }
-.sp-end-in {
-  margin-top: auto;
-  pointer-events: auto;
-  width: 100%;
-  max-width: 560px;
-  padding: 72px clamp(8px, 4vw, 16px)
-    calc(18px + env(safe-area-inset-bottom, 0px));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(
-    to top,
-    rgba(22, 19, 15, 0.84) 0,
-    rgba(22, 19, 15, 0.74) calc(100% - 56px),
-    rgba(22, 19, 15, 0)
-  );
-  animation: sp-in 0.25s ease-out;
-}
-/* a card that nearly fills the screen: the shade over all of it (end-shade.js) */
-.sp-end.sp-full {
+/* the shade is over the whole screen, as behind every other mode's end card */
+.sp-end:not(:empty) {
   background: linear-gradient(
     to top,
     rgba(22, 19, 15, 0.84) 0,
     rgba(22, 19, 15, 0.74) 100%
   );
+  animation: sp-in 0.25s ease-out;
 }
-.sp-full .sp-end-in {
-  background: none;
+.sp-end-in {
+  margin-top: auto;
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  padding: 24px clamp(8px, 4vw, 16px)
+    calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+/* taller than the screen: who won at the top, the ways on held at the foot over the rest */
+.sp-tall .sp-end-go {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  width: 100vw;
+  margin-bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  background: linear-gradient(to top, #16130f calc(100% - 14px), transparent);
 }
 .sp-end-head {
   display: flex;
@@ -527,6 +537,12 @@
   gap: 4px clamp(8px, 4vw, 18px);
   margin-top: 4px;
 }
+.sp-end-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 clamp(8px, 4vw, 18px);
+}
 .sp-rematch {
   appearance: none;
   min-width: min(220px, 58vw);
@@ -545,8 +561,8 @@
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--sp-ink);
 }
-.sp-rematch:focus-visible,
-.sp-home:focus-visible {
+#ui .sp-rematch:focus-visible,
+#ui .sp-home:focus-visible {
   outline: 3px solid var(--sp-paper);
   outline-offset: 3px;
 }
@@ -562,51 +578,21 @@
   text-underline-offset: 3px;
 }
 
-/* the rules, one screen */
-.sp-how {
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  display: grid;
-  /* taller than a phone held sideways: it scrolls, its top never cut off (safe) */
-  place-items: safe center;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: rgba(22, 19, 15, 0.86);
-  animation: sp-in 0.16s ease-out;
-}
-.sp-how-in {
-  max-width: 440px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
+/* the rules: numbered, on the page every mode has (styles/game/modes.css) */
 .sp-how h2 {
-  font-size: 48px;
-  -webkit-text-stroke-width: 8px;
-  color: var(--sp-me);
-}
-.sp-how .sp-how-next {
-  margin: 8px 0 0;
-  font-size: 28px;
-  white-space: normal;
-  text-align: center;
-  color: var(--sp-me);
+  margin: 4px 0 0;
+  font: 900 24px/1.05 var(--display, "Londrina Solid", sans-serif);
 }
 .sp-how ol {
   margin: 0;
-  padding: 0 0 0 1.4em;
+  padding: 0 0 0 1.5em;
   display: grid;
-  gap: 10px;
-  font-size: 17px;
-  line-height: 1.38;
-  font-weight: 500;
+  gap: 8px;
+  font-size: 16px;
+  line-height: 1.35;
 }
 .sp-how li::marker {
   font-weight: 800;
-  color: var(--sp-me);
 }
 
 /* wide, with a mouse: the same parts, bigger, the lanes beside the clock */
@@ -637,12 +623,16 @@
   .sp-batons {
     font-size: 20px;
   }
+  /* both under the two lanes, which end at 200 px */
   .sp-small {
-    top: 212px;
+    top: 206px;
+  }
+  #ui[data-variant="speed"] {
+    --sp-big-top: max(21%, 232px);
   }
   .sp-end-in {
     max-width: 640px;
-    border-radius: 0;
+    margin-block: auto;
   }
 }
 /* a phone held sideways: the clock and both lanes in one row across the top, either
@@ -653,6 +643,7 @@
     top: calc(4px + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
+    width: auto;
     transform: none;
     display: grid;
     grid-template-columns:
@@ -726,6 +717,12 @@
     grid-row: 4/6;
     justify-content: center;
   }
+  .sp-tall .sp-end-go {
+    width: auto;
+    margin-bottom: 0;
+    padding: 0;
+    background: none;
+  }
   .sp-end-time {
     font-size: 56px;
   }
@@ -735,6 +732,39 @@
   .sp-rematch {
     height: 52px;
     font-size: 28px;
+  }
+}
+
+/* King Race has its own header. Leave room under the clock and both lanes
+   for the spectator's view switch and the watching faces. Keep MENU at
+   the edge of a tall screen and beside the minimap on a wide one. */
+@media (max-aspect-ratio: 20/21) {
+  #ui[data-variant="speed"]:has(.sp-top) .hud-rail {
+    justify-content: end;
+    grid-template-rows: minmax(calc(var(--sp-clock-size) + 64px), auto);
+  }
+  #ui[data-variant="speed"]:has(.sp-top) .rail-menu {
+    align-self: start;
+  }
+  #ui[data-variant="speed"]:has(.sp-top):has(> .view-tray:not([hidden]))
+    > .emote-bar {
+    top: calc(var(--below-rail) + 8px);
+    left: auto;
+    right: calc(var(--safe-right) + 12px);
+  }
+}
+@media (min-aspect-ratio: 20/21) and (min-height: 501px) {
+  #ui[data-variant="speed"]:has(.sp-top) .hud-rail {
+    grid-template-columns: 0 auto;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui[data-variant="speed"]:has(.sp-top) > .view-tray {
+    top: calc(var(--safe-top) + 78px);
+  }
+  #ui[data-variant="speed"]:has(.sp-top):has(> .view-tray:not([hidden]))
+    > .net {
+    top: calc(var(--safe-top) + 134px);
   }
 }
 
@@ -766,6 +796,33 @@
   #ui[data-variant="speed"].center-placed .center {
     top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 80px));
   }
+}
+
+/* A late call about an open king or the starting lights must clear when
+   a result is already on screen. */
+.mode-layer:has(.sp-end:not(:empty)) :is(.sp-lights, .sp-calls) {
+  visibility: hidden;
+}
+/* the second game's tip on a phone held upright: the verdict under it */
+@media (max-aspect-ratio: 20/21) and (max-width: 899.98px) {
+  #ui[data-variant="speed"]:has(.many-tip:not([hidden])) .center {
+    top: max(var(--center-t, 0px), calc(var(--safe-top, 0px) + 228px));
+  }
+}
+/* and the clock: the end page says the time, and its title would sit on it */
+.mode-layer:has(.sp-end:not(:empty)) .sp-time {
+  visibility: hidden;
+}
+/* your finish and its time in the middle: the throw's verdict (KING!) under them */
+#ui[data-variant="speed"]:has(.sp-big.sp-finish) .center {
+  top: max(var(--center-t, 0px), calc(var(--sp-big-top) + 130px));
+}
+#ui[data-variant="speed"]:has(.sp-big.sp-finish) .king-word {
+  top: calc(var(--sp-big-top) + 184px);
+}
+/* a king down in Kubb 99: the throw's words wait under KING!, where both would stand */
+#ui[data-variant="speed"]:has(.king-word) .verdicts {
+  visibility: hidden;
 }
 
 /* Over: the end page has the splits, and the hall's board the time; the lanes here
@@ -1141,6 +1198,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
+  min-width: 0;
   line-height: 1;
   white-space: nowrap;
 }
@@ -1483,7 +1541,7 @@
 
 /* reduced motion, for the whole file: last, so nothing above has the final word */
 @media (prefers-reduced-motion: reduce) {
-  .sp-gap,
+  .sp-gap[data-lead],
   .sp-big,
   .sp-small,
   .sp-pip.pop,
@@ -1493,6 +1551,7 @@
     animation: none;
   }
   .many .many-hit,
+  .many :is(.many-multi, .many-block),
   .many-slot[data-kubb="coming"],
   .many[data-danger="2"] .many-warn,
   .many-t[data-at-me="1"] {

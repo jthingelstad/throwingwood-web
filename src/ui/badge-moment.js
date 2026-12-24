@@ -22,6 +22,7 @@
 //     keep()   -> Promise<string | null>: sign in and keep this match; the words to say
 //              after ("Kept. These are yours."), null when nothing came of it
 //   m is null when nothing is new, else { el, close, at() }
+import { phrase, placeNumber, sentence, wordTable } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { h, button } from "./dom.js";
 import { avatarImg, badgeImg } from "./art.js";
@@ -35,7 +36,7 @@ import {
   progress,
 } from "./badges-board.js";
 
-export const MOMENT_TEXT = {
+export const MOMENT_TEXT = wordTable({
   kicker: "BADGES",
   newLevel: "NEW LEVEL",
   newLevels: "NEW LEVELS",
@@ -46,13 +47,14 @@ export const MOMENT_TEXT = {
   theyWouldHave: "A guest: this match would have given",
   title: (name, level) => `${name} · ${LEVEL_NAMES[level] ?? level}`,
   // "Your 20th double. The bar starts again toward Pro."
-  nth: (n, unit) => `Your ${ordinal(n)} ${unit}.`,
-  again: (level) => `The bar starts again toward ${LEVEL_NAMES[level]}.`,
+  nth: (n, unit) => sentence`Your ${ordinal(n)} ${unit}.`,
+  again: (level) =>
+    sentence`The bar starts again toward ${LEVEL_NAMES[level]}.`,
   allThree: "All three levels.",
   signIn: "SIGN IN TO KEEP THESE",
   skip: "SKIP",
   next: "NEXT",
-};
+});
 const T = MOMENT_TEXT;
 const LEVELS = ["beginner", "club", "pro"];
 
@@ -60,7 +62,7 @@ export function ordinal(n) {
   const t = n % 100;
   const s =
     t >= 11 && t <= 13 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th");
-  return `${n}${s}`;
+  return placeNumber(n, `${n}${s}`, "badge");
 }
 
 // The change a card leads with: the highest level reached, the first of those.
@@ -176,7 +178,7 @@ export function openBadgeMoment(
         h(
           "h3.display",
           { "data-test": "badge-title", "data-badge": lead.id },
-          T.title(lead.name, top.to),
+          T.title(phrase(lead.name), top.to),
         ),
         h("p.badge-said", line),
         way.toNext
@@ -254,7 +256,8 @@ export function openBadgeMoment(
     face.classList.remove("badge-turn");
     void face.offsetWidth;
     face.classList.add("badge-turn");
-    count.textContent = list.length > 1 ? `${i + 1} of ${list.length}` : "";
+    count.textContent =
+      list.length > 1 ? sentence`${i + 1} of ${list.length}` : "";
     const last = i === list.length - 1;
     const allBtn =
       p.me && !p.guest && defs

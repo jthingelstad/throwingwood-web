@@ -8,12 +8,19 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { setChipsStop } from "../../backend/api/chips-stop.mjs";
-import { grantModes, revokeModes } from "../../backend/api/modes-flag.mjs";
+import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
+import {
+  mayKeepHome,
+  readModes,
+  grantModes,
+  revokeModes,
+} from "../../backend/api/modes-flag.mjs";
 import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.mjs";
 import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { MODE_CHIPS } from "../../backend/api/mode-chips.mjs";
 import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 
 const MINUTE = 60_000;
@@ -435,7 +442,16 @@ both(
     assert.deepEqual([off.status, off.json.account.turnNotices], [200, false]);
     assert.deepEqual(await told({ seq: 5 }), []);
     assert.equal((await put(b, { on: true })).json.account.turnNotices, true);
+    const selected = await s.call("PUT", "/account/language", {
+      cookie: b.cookie,
+      body: { account: b.id, language: "sv", deviceLanguage: "de" },
+    });
+    assert.equal(selected.status, 200);
     assert.deepEqual(await told({ seq: 5 }), ["web"]);
+    assert.match(
+      heard.sent[0].text,
+      /^Det är din tur på .+\. Tryck för att spela\.$/,
+    );
     const c = await s.signIn("c@example.com");
     assert.equal((await put(c, { on: false })).status, 404);
     // an account whose mode was taken away hears of a match that began before, and no other
@@ -461,6 +477,26 @@ both(
     assert.deepEqual(await told({ seq: 8 }), []);
     await s.store.put({ ...flag, ended: undefined });
     assert.deepEqual(await told({ seq: 8 }), []);
+    // that was a match of the preview's engine: one of 4.x's is anybody's, flag or none
+    const played = await s.pitches.getState(code);
+    const on = async (match) => {
+      const old = await s.pitches.getState(code);
+      const text = JSON.stringify({
+        ...JSON.parse(played.snap),
+        engine: { name: "kubb-engine", match },
+      });
+      assert.ok(
+        await s.pitches.putState(
+          code,
+          { ...old, snap: text, rev: old.rev + 1 },
+          old.rev,
+        ),
+      );
+    };
+    await on("4.0");
+    assert.deepEqual(await told({ seq: 10 }), []);
+    await on("4.1");
+    assert.deepEqual(await told({ seq: 10 }), ["web"]);
     // a turn is a mode's push, and says itself whole
     for (const bad of [
       { variant: undefined },
@@ -881,11 +917,66 @@ both(
     };
     assert.deepEqual(await get("variant=baseball"), [200, "baseball"]);
     assert.deepEqual(await get("variant=speed"), [403, "variant"]);
-    assert.deepEqual(await get("variant=any"), [400, "bad-variant"]);
+    assert.deepEqual(await get("variant=chess"), [400, "bad-variant"]);
+    assert.deepEqual(await get("variant=any"), [200, null]);
     const c = await s.signIn("c@example.com");
     assert.deepEqual(await get("variant=baseball", c.cookie), [403, "variant"]);
   },
   checking,
+);
+
+both(
+  "the chips of every mode are read at once, and only when asked for",
+  async (s) => {
+    const { a, code, seats } = await two(s);
+    const plain = await chipsOf(s, a);
+    // (and what is there before: a badge of its first day)
+    const games = (list) => list.filter((p) => p.variant);
+    assert.equal("modes" in plain || "payments" in plain, false);
+    const none = await chipsOf(s, a, "variant=any");
+    assert.deepEqual(none, {
+      ...plain,
+      modes: none.modes,
+      payments: plain.recent,
+    });
+    // one on a pitch, then one from Home
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1, OVER);
+    await m.keep();
+    s.advance(60_000);
+    const { id } = (await sendHome(s, a, homeGame())).json;
+    await s.checkDevices();
+    const home = (await listHome(s, a)).find((g) => g.id === id);
+    const all = await chipsOf(s, a, "variant=any");
+    const day = await chipsOf(s, a, "variant=baseball");
+    assert.deepEqual(
+      all.modes.find((m) => m.variant === "baseball"),
+      { variant: "baseball", today: day.today, streak: day.streak },
+    );
+    assert.equal(all.today.paid, 0);
+    assert.deepEqual(games(all.recent), []);
+    const [newest] = all.payments;
+    assert.deepEqual(
+      [newest.kind, newest.variant, newest.amount, newest.opponent, newest.won],
+      ["match", "baseball", home.chips, "pro", true],
+    );
+    assert.equal("pitch" in newest, false);
+    const sum = (xs) => xs.reduce((n, x) => n + x, 0);
+    for (const p of games(all.payments))
+      assert.equal(sum(Object.values(p.parts)), p.amount);
+    assert.equal(
+      sum(games(all.payments).map((p) => p.amount)),
+      all.balance - plain.balance,
+    );
+    const { news: _, ...rest } = await chipsOf(s, a);
+    for (const k of Object.keys(rest)) assert.deepEqual(all[k], rest[k], k);
+    // an account with no mode is answered too
+    const c = await s.signIn("c@example.com");
+    const empty = await chipsOf(s, c, "variant=any");
+    assert.deepEqual([empty.modes, games(empty.payments)], [[], []]);
+  },
+  () => checking(),
 );
 
 both("a match left behind leaves the list", async (s) => {
@@ -1988,4 +2079,236 @@ both(
       });
   },
   () => checking(),
+);
+
+both(
+  "a client that sends no header is answered byte for byte as before every mode was public",
+  async (s) => {
+    const none = await s.signIn("none@example.test");
+    const some = await s.signIn("some@example.test");
+    const had = await s.signIn("had@example.test");
+    for (const { cookie } of [none, some, had])
+      await s.call("PUT", "/account/card", {
+        cookie,
+        body: { name: "Brave Birch", king: "snow" },
+      });
+    await grantModes(s.store, some.id, ["baseball"], { now: s.now });
+    await grantModes(s.store, had.id, ["power"], { now: s.now });
+    await revokeModes(s.store, had.id, ["power"], { now: s.now });
+    const pitch = (await s.make(some.cookie, { variant: "baseball" })).json
+      .pitch.code;
+    const before = s.under(modePolicy()); // nothing public, as until 4.0
+    const now = s.under(OPEN_MODES);
+    const card = { pitch: "abcdefghjkmn" };
+    const calls = [
+      ["GET", "/account"],
+      ["POST", "/account/card-token", { body: card }],
+      ["GET", "/account/pitches"],
+      ["GET", "/account/pitches", { query: "variant=baseball" }],
+      ["GET", "/account/games"],
+      ["GET", "/account/games", { query: "variant=power" }],
+      ["GET", "/account/chips"],
+      ["GET", "/account/chips", { query: "variant=baseball" }],
+      ["GET", "/account/badges", { query: "variant=any" }],
+      ["GET", "/account/export"],
+      ["GET", `/pitch/${pitch}`],
+      ["GET", `/pitch/${pitch}`, { query: "variant=any" }],
+      ["POST", "/pitches", { body: { variant: "speed", mode: "invite" } }],
+      ["PUT", "/account/turn-notices", { body: { on: true } }],
+    ];
+    const seen = [];
+    for (const who of [none, some, had, { cookie: undefined }])
+      for (const [method, path, more = {}] of calls) {
+        const ask = async (through) => {
+          const r = await s.call(method, path, {
+            ...more,
+            cookie: who.cookie,
+            from: "10.9.9.9",
+            through,
+          });
+          return { status: r.status, headers: r.headers, body: String(r.body) };
+        };
+        const was = await ask(before);
+        assert.deepEqual(await ask(now), was, `${method} ${path}`);
+        seen.push(was.status);
+      }
+    assert.ok(seen.includes(200) && seen.includes(403), seen.join());
+    // the same accounts from a 4.x client have every mode, whatever their rows say
+    const headers = { "x-throwing-wood-modes": "4.1" };
+    for (const { cookie, id } of [none, some, had]) {
+      const rows = await readModes(s.store, id);
+      const { account } = (
+        await s.call("GET", "/account", { cookie, headers, through: now })
+      ).json;
+      assert.deepEqual(account.modes, ["baseball", "power", "speed"]);
+      assert.equal(account.modesEnded, undefined);
+      const token = (
+        await s.call("POST", "/account/card-token", {
+          cookie,
+          headers,
+          body: card,
+          through: now,
+        })
+      ).json.card;
+      assert.deepEqual(
+        JSON.parse(Buffer.from(token.split(".").at(-2), "base64url")).m,
+        ["baseball", "power", "speed"],
+      );
+      for (const variant of ["baseball", "power", "speed"])
+        assert.equal(
+          (
+            await s.call("POST", "/pitches", {
+              cookie,
+              headers,
+              body: { variant, mode: "invite" },
+              through: now,
+            })
+          ).status,
+          201,
+        );
+      assert.deepEqual(await readModes(s.store, id), rows, "rows left alone");
+    }
+  },
+);
+
+both(
+  "public starts need a compatible client and never change private grants",
+  async (s) => {
+    const { cookie, id } = await s.signIn("home@example.test");
+    const policy = modePolicy({
+      publicModes: ["baseball", "power"],
+      disabled: { power: T0 },
+    });
+    await grantModes(s.store, id, ["speed", "power"]);
+    const headers = { "x-throwing-wood-modes": "4.1" };
+    const profile = async (headers) =>
+      (await s.call("GET", "/account", { cookie, headers })).json.account;
+    const info = await s.call("GET", "/modes");
+    assert.equal(info.status, 200);
+    assert.deepEqual(info.json, {
+      engine: "4.1",
+      public: ["baseball"],
+      disabled: ["power"],
+      beta: ["power"],
+    });
+    assert.deepEqual((await profile()).modes, ["speed"]);
+    assert.deepEqual((await profile(headers)).modes, ["baseball", "speed"]);
+    assert.deepEqual((await profile(headers)).modesEnded, ["power"]);
+    assert.deepEqual(await readModes(s.store, id), ["power", "speed"]);
+    await s.call("PUT", "/account/card", {
+      cookie,
+      headers,
+      body: { name: "Brave Birch", king: "snow" },
+    });
+    const token = (
+      await s.call("POST", "/account/card-token", {
+        cookie,
+        headers,
+        body: { pitch: "abcdefghjkmn" },
+      })
+    ).json.card;
+    assert.deepEqual(
+      JSON.parse(Buffer.from(token.split(".").at(-2), "base64url")).m,
+      ["baseball", "speed"],
+    );
+    const make = async (variant, headers) =>
+      (
+        await s.call("POST", "/pitches", {
+          cookie,
+          headers,
+          body: { variant, mode: "invite" },
+        })
+      ).status;
+    assert.equal(await make("baseball"), 403);
+    assert.equal(await make("baseball", headers), 201);
+    assert.equal(await make("power", headers), 403);
+    for (const offset of [-1, 0, 1])
+      assert.equal(
+        await mayKeepHome(s.store, id, "power", T0 + offset, T0 + 1, policy),
+        offset < 0,
+      );
+    assert.equal(
+      await mayKeepHome(
+        s.store,
+        id,
+        "power",
+        T0 - 1,
+        T0 + 31 * 86400000,
+        policy,
+      ),
+      false,
+    );
+  },
+  () => ({
+    policy: modePolicy({
+      publicModes: ["baseball", "power"],
+      disabled: { power: T0 },
+    }),
+  }),
+);
+
+both(
+  "native turn pushes go only to devices able to open modes",
+  async (s) => {
+    const { b, code, seats } = await two(s);
+    const ios = "a".repeat(64),
+      android = "b".repeat(80);
+    const add = async (platform, token, modeTurns) =>
+      assert.equal(
+        (
+          await s.call("PUT", "/account/device", {
+            cookie: b.cookie,
+            body: { platform, token, modeTurns },
+          })
+        ).status,
+        204,
+      );
+    await add("ios", ios, true);
+    await add("android", android, true);
+    await add("ios", "c".repeat(64));
+    const language = await s.call("PUT", "/account/language", {
+      cookie: b.cookie,
+      body: { account: b.id, deviceLanguage: "es" },
+    });
+    assert.equal(language.status, 200);
+    const m = match(s, code, seats);
+    await m.start();
+    await m.act(1);
+    const turn = async (seq) => {
+      heard.sent.length = 0;
+      assert.equal(
+        (
+          await s.push(
+            "turn",
+            code,
+            {
+              n: 1,
+              seq,
+              head: seq,
+              side: "B",
+              accounts: [b.id],
+              variant: "baseball",
+            },
+            { k: `turn:1:${seq}` },
+          )
+        ).status,
+        200,
+      );
+      return heard.sent.map((d) => d.token).sort();
+    };
+    assert.deepEqual(await turn(1), [ios, android]);
+    for (const notice of heard.sent)
+      assert.match(
+        notice.text,
+        /^Te toca jugar en .+\. Toca para continuar\.$/,
+      );
+    assert.deepEqual(await turn(1), []);
+    await add("ios", ios);
+    await m.act(2);
+    assert.deepEqual(await turn(2), [android]);
+  },
+  () => {
+    heard = senders();
+    return { senders: { ios: heard.ios, android: heard.android } };
+  },
 );

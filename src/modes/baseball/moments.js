@@ -1,6 +1,7 @@
 // The big moments: what a throw did, said once over the pitch in a word, and the card
 // between halves. A tap, Space, Enter or Escape ends one early. The game waits for each
 // (docs/MODES.md), so they are short: the pitch has already shown the throw.
+import { phrase } from "../../game/translate.js";
 import { button, clear, h } from "../../ui/dom.js";
 import { boxCard } from "./end.js";
 import { flash, halfCard } from "./words.js";
@@ -37,6 +38,8 @@ export function moments(ctx, park) {
   // el over the pitch for ms, or until it is ended (a tap anywhere, if `tap`)
   function show(el, ms, { tap = true } = {}) {
     end?.();
+    // one word at a time: "Play ball!" gives way (hud.js)
+    ctx.root.querySelector(".bb-flash")?.remove();
     return new Promise((done) => {
       const cover = tap ? h("div.bb-tap", { "aria-hidden": "true" }) : null;
       let timer = 0;
@@ -76,7 +79,7 @@ export function moments(ctx, park) {
     });
     go.style.setProperty("--bb-ms", `${ms}ms`);
     const box = button(
-      "Box score",
+      phrase("Box score"),
       () => {
         // read as long as you like: the game waits and the card no longer goes by itself
         end?.hold();
@@ -124,6 +127,9 @@ export function moments(ctx, park) {
         await show(flashEl(ctx, said), said.ms);
       }
       if (event.kind === "half") await between(event, view);
+    },
+    skip() {
+      end?.();
     },
     destroy() {
       end?.();

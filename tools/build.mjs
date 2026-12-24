@@ -42,7 +42,7 @@ import { piecesData } from "./pieces.mjs";
 import { makeRelease } from "../src/site/release.js";
 import { versionsFile } from "../src/site/versions.mjs";
 import { Engine } from "../src/engine/index.js";
-import { bundleFile, carriedEngines, modesEngine } from "./lua-bundle.mjs";
+import { bundleFile, clientEngines, modesEngine } from "./lua-bundle.mjs";
 import { NOT_OPEN } from "../src/modes/index.js";
 import { ASSET_LOADERS, JSX } from "./jsx.mjs";
 import { liveEngines } from "./vendor.mjs";
@@ -70,6 +70,8 @@ import {
   TURNSTILE_SCRIPT,
   turnstileKey,
 } from "../src/site/site.mjs";
+import { wordFiles } from "./words.mjs";
+import { slimBundle } from "./lua-slim.mjs";
 import { COLLECTOR as COUNTS_COLLECTOR } from "../src/net/counts.js";
 
 const git = (...args) => {
@@ -103,7 +105,10 @@ export function pitchUrl(production, env = process.env) {
 
 // A file under dist/assets/, named <name>-<hash><ext>.
 async function hashedAsset(from, name) {
-  const bytes = await fs.readFile(from);
+  const read = await fs.readFile(from);
+  const bytes = name.startsWith("lua-sources")
+    ? Buffer.from(slimBundle(read.toString()))
+    : read;
   const ext = path.extname(from);
   const file = `assets/${name}-${hash(bytes)}${ext}`;
   await fs.writeFile(path.join("dist", file), bytes);
@@ -306,14 +311,24 @@ async function buildStyles({ quiet }) {
 
 // The files an entry needs before it runs: what it imports, and what those import, but
 // nothing it imports on demand. `outputs` is esbuild's metafile's.
-export function staticImports(outputs, entryPoint) {
+export function staticImports(outputs, entryPoint, { offline = false } = {}) {
   const first = Object.keys(outputs).find(
     (file) => outputs[file].entryPoint === entryPoint,
   );
   const found = new Set();
   const walk = (file) => {
     for (const i of outputs[file]?.imports ?? []) {
-      if (i.external || i.kind !== "import-statement" || found.has(i.path))
+      if (i.external || found.has(i.path)) continue;
+      // The browser still loads modes on demand. An installed 4.x game
+      // needs each lazy entry and the files its bundle references before
+      // the first offline launch. Skip the development fixture loaders.
+      const mode = /^src\/modes\/[^/]+\/index\.js$/.test(
+        outputs[i.path]?.entryPoint ?? "",
+      );
+      if (
+        i.kind !== "import-statement" &&
+        !(offline && (mode || i.kind === "file-loader"))
+      )
         continue;
       found.add(i.path);
       walk(i.path);
@@ -323,18 +338,57 @@ export function staticImports(outputs, entryPoint) {
   return [...found];
 }
 
+// A development build can opt into the next app engine. Neither a query
+// parameter nor a development env var can enable it on the live site.
+// A production 4.x build requires the new Kubb minor on the recorded checker.
+export function releaseEngines(version, checked) {
+  if (!version.startsWith("4.")) return null;
+  const carried = clientEngines(undefined, { stage4: true });
+  const expected = carried.map((e) => e.mm).join(",");
+  if (checked !== expected)
+    throw new Error(
+      `4.x requires the checker and API on ${expected} before building for production`,
+    );
+  return carried;
+}
+
+export function stagingEngines({ production, stage4, env = process.env }) {
+  if (stage4 && production)
+    throw new Error("KUBB_STAGE_4 is for local builds only");
+  if (stage4 && env.KUBB_MODES_SOURCES)
+    throw new Error("Select the tagged stage or KUBB_MODES_SOURCES, not both");
+  return clientEngines(undefined, { stage4 });
+}
+
 export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
+  // languages still being translated (docs/LANGUAGES.md), for reading them on screen
+  drafts = process.env.KUBB_DRAFT_LANGUAGES === "true",
+  stage4 = process.env.KUBB_STAGE_4 === "true",
   quiet = false,
+  // Only check.mjs supplies this fixture. The deploy CLI reads the recorded stack.
+  checkerEngines,
 } = {}) {
+  if (production && drafts)
+    throw new Error("KUBB_DRAFT_LANGUAGES is for local builds only");
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
+  const selected = stagingEngines({ production, stage4 });
+  const release4 =
+    production &&
+    releaseEngines(
+      pkg.version,
+      checkerEngines ??
+        JSON.parse(await fs.readFile("infra/deployment.json", "utf8")).reels
+          ?.engines,
+    );
+  const carried = release4 || selected;
+  stage4 ||= !!release4;
 
   // Each carried engine's Lua sources (vendor/engine, vendor/engines/<mm>), one
   // module map apiece.
   execFileSync(process.execPath, ["tools/lua-bundle.mjs"], {
     stdio: quiet ? "ignore" : "inherit",
   });
-  const carried = carriedEngines();
 
   await fs.rm("dist", { recursive: true, force: true });
   await fs.cp("public", "dist", { recursive: true });
@@ -374,6 +428,7 @@ export async function buildSite({
     target: ["es2022"],
     ...JSX,
     minify: true,
+    define: { KUBB_DRAFTS: String(drafts) },
     sourcemap: "linked",
     legalComments: "linked",
     external: ["url", "module", "fs", "path", "node:*"],
@@ -388,7 +443,12 @@ export async function buildSite({
     logLevel: quiet ? "silent" : "warning",
   };
   const results = await Promise.all([
-    build({ ...bundle, entryPoints: paged, splitting: true }),
+    build({
+      ...bundle,
+      entryPoints: paged,
+      splitting: true,
+      plugins: [wordFiles({ drafts })],
+    }),
     build({ ...bundle, entryPoints: workers }),
   ]);
   const outputs = Object.assign({}, ...results.map((r) => r.metafile.outputs));
@@ -407,7 +467,15 @@ export async function buildSite({
     if (!assets[name]) throw new Error(`esbuild wrote no ${name} entry`);
   }
 
+  // each language's words, for the installed game with no network
+  assets.words = Object.keys(outputs)
+    .filter((file) => outputs[file].entryPoint?.startsWith("words:"))
+    .map(urlOf);
   assets.chunks = staticImports(outputs, "src/main.js").map(urlOf);
+  if (stage4)
+    assets.offline = staticImports(outputs, "src/main.js", {
+      offline: true,
+    }).map(urlOf);
 
   // The stylesheets: one per kind of page (src/styles/pages/), bundled and minified
   // like the scripts, with the content's hash in the name.
@@ -417,13 +485,25 @@ export async function buildSite({
 
   const commit = process.env.GITHUB_SHA || git("rev-parse", "HEAD") || null;
   const engine = carried[0].version;
-  const engines = await configEngines(carried, hashedAsset, liveEngines());
-  const modeEngine = await modeEngineConfig(hashedAsset, {
+  const newest = carried[0].mm;
+  const live = liveEngines();
+  if (stage4) live.unshift(carried[1].mm); // the shipping default stays available to mixed pitches
+  const engines = await configEngines(carried, hashedAsset, live);
+  const preview = await modeEngineConfig(hashedAsset, {
     production,
     env: process.env,
     vendored: modesEngine(),
   });
-  const newest = carried[0].mm;
+  // The stage uses the same 4.1 bytes for fresh modes, Kubb and Practice.
+  // Keep the 4.0 mode entry available for existing preview games only.
+  const modeEngine = stage4
+    ? await modeEngineConfig(async () => engines[newest].luaUrl, {
+        production,
+        env: process.env,
+        vendored: carried[0],
+        file: bundleFile("build", newest),
+      })
+    : preview;
   const release = releaseOf(pkg.version, commit, carried);
   // /engine/'s pieces in 3D (tools/pieces.mjs, public/js/pieces.js): the newest carried
   // engine's models of each set, a hashed file the page names
@@ -446,8 +526,8 @@ export async function buildSite({
     badgesUrl: assets.badges,
     engine,
     engines,
-    // the game modes' engine, apart from the ones Kubb plays on, or null
     modeEngine,
+    ...(stage4 ? { stage4: true, modePreview: preview } : {}),
     release,
     sounds: "/sounds/",
     // the game's own host where it is live (play.throwingwood.com, the deploy build
@@ -531,7 +611,7 @@ export async function buildSite({
   await fs.writeFile(path.join("dist", SECURITY_TXT_PATH), securityTxt(ORIGIN));
   await fs.writeFile(
     "dist/llms.txt",
-    llmsTxt({ gameOrigin: config.gameBase || ORIGIN }),
+    llmsTxt({ gameOrigin: config.gameBase || ORIGIN, stage4 }),
   );
   await fs.writeFile(
     "dist/revision.json",

@@ -233,6 +233,44 @@ for (const [w, h] of [
   );
 
 browserTest(
+  "upright, both names stand on the lanes' own ground, and a word under them",
+  async () => {
+    const { ctx, page } = await racing(390, 844);
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const [ground, word, ...names] = await page.evaluate(() => {
+        const call = document.createElement("div");
+        call.className = "sp-call sp-word sp-big";
+        call.style.animation = "none";
+        call.textContent = "King's open";
+        document.querySelector(".sp-calls").append(call);
+        const all = [
+          document.querySelector(".sp-lanes"),
+          call,
+          ...document.querySelectorAll(".sp-who"),
+        ].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, end: r.bottom };
+        });
+        call.remove();
+        return all;
+      });
+      assert.equal(names.length, 2);
+      for (const n of names)
+        assert.ok(
+          n.left >= ground.left && n.right <= ground.right,
+          `${width}: ${JSON.stringify([n, ground])}`,
+        );
+      assert.ok(word.top >= ground.end, `${width}: ${word.top} ${ground.end}`);
+    }
+    await ctx.close();
+  },
+);
+
+browserTest(
   "the second game: nothing coming pulses with reduced motion, Games says how many it is against, and it goes on as itself",
   async () => {
     const { ctx, page } = await racing(390, 844, "many");
@@ -275,3 +313,83 @@ browserTest(
     await ctx.close();
   },
 );
+
+for (const [width, height] of [
+  [375, 667],
+  [667, 375],
+])
+  browserTest(
+    `KING! stands clear of your finish time at ${width} px`,
+    async (t) => {
+      const { ctx, page } = await racing(width, height);
+      t.after(() => ctx.close());
+      const met = await page.evaluate(() => {
+        // the two as a race's last throw shows them, without their animation
+        const big = document.createElement("div");
+        big.className = "sp-call sp-word sp-big sp-finish";
+        big.innerHTML = "<span>Finish</span><span>43.24</span>";
+        document.querySelector("[data-test=speed-calls]").append(big);
+        const king = document.createElement("div");
+        king.className = "king-word still";
+        king.textContent = "KING!";
+        document.querySelector("#ui").append(king);
+        big.style.animation = "none";
+        const [a, b] = [big, king].map((el) => el.getBoundingClientRect());
+        return { finish: a.bottom, king: b.top, foot: b.bottom };
+      });
+      assert.ok(met.king >= met.finish - 2, JSON.stringify(met));
+      assert.ok(met.foot < height, JSON.stringify(met));
+    },
+  );
+
+// A press at the wrong moment lets the baton down, and the hand says which one. Each
+// game's scoreboard is drawn over the page's own words, so they stand under it.
+for (const game of ["kingrace", "many"])
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ])
+    browserTest(
+      `${game}: "Too soon" stands clear of the scoreboard at ${width} px`,
+      async (t) => {
+        const { ctx, page } = await racing(width, height, game);
+        t.after(() => ctx.close());
+        await page.waitForFunction(
+          () => window.__kubb.game.out?.dial?.timing,
+          null,
+          { timeout: 20000 },
+        );
+        await page.evaluate(() => {
+          const g = window.__kubb.game;
+          const t = g.out.dial.timing;
+          const at = performance.now() / 1000;
+          const back = at + t.back / t.descent;
+          for (const x of [at, back, back + 0.05]) g.throwButton(x, 0);
+        });
+        const cue = page.locator("[data-test=hand-cue]:not([hidden])");
+        await cue.waitFor();
+        assert.equal(await cue.textContent(), "Too soon. Wait for gold.");
+        const over = await page.evaluate(() => {
+          const c = document
+            .querySelector("[data-test=hand-cue]")
+            .getBoundingClientRect();
+          return [
+            ...document.querySelectorAll(
+              ".sp-lanes, .many-tiles, .many-plate, .many-tip, .many-hit",
+            ),
+          ]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.width &&
+                r.left < c.right &&
+                r.right > c.left &&
+                r.top < c.bottom &&
+                r.bottom > c.top
+              );
+            })
+            .map((el) => el.className);
+        });
+        assert.deepEqual(over, []);
+      },
+    );

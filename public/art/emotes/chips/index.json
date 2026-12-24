@@ -8,7 +8,27 @@
       "points": 24,
       "width": 72,
       "height": 72,
-      "scale": 3
+      "scale": 3,
+      "sizes": [
+        {
+          "asset": "counter.png",
+          "width": 72,
+          "height": 72,
+          "sha256": "25dc7720d5e6be60b25a5357853e4839504f6268c849d5fd56dd8e367fafdcda"
+        },
+        {
+          "asset": "counter-144.png",
+          "width": 144,
+          "height": 144,
+          "sha256": "c417bc61a113ecdf19b6ff441c494c0f10dbb5fecd05511543e886c02a40b9e6"
+        },
+        {
+          "asset": "counter-288.png",
+          "width": 288,
+          "height": 288,
+          "sha256": "07de8580a85b334dcd499c40bccd90e9bb194a84927adc0563116faf679e545b"
+        }
+      ]
     },
     {
       "id": "inline",
@@ -16,7 +36,21 @@
       "points": 14,
       "width": 42,
       "height": 42,
-      "scale": 3
+      "scale": 3,
+      "sizes": [
+        {
+          "asset": "inline.png",
+          "width": 42,
+          "height": 42,
+          "sha256": "ca9482931ac08132bff00ac9826a0ac68a3d6f7fbcf468549faecde9e5ea7697"
+        },
+        {
+          "asset": "inline-112.png",
+          "width": 112,
+          "height": 112,
+          "sha256": "8c7523fa70c8534828070041efd26b4210b8b67b4bb41763bea1d337886dc8af"
+        }
+      ]
     }
   ]
 }

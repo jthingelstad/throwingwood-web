@@ -26,6 +26,8 @@ export const NEWSLETTER_PAGES = [
   "/scenes/",
   "/faq/",
   "/press/",
+  "/modes/",
+  "/about/",
 ];
 
 const LEDE = {

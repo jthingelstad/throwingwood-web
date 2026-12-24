@@ -12,15 +12,16 @@
 //
 // Until the api answers nothing is said, and an api that does not answer leaves the
 // home as a guest's: it never waits on it. The email address is never shown on the home.
+import { sentence, wordTable } from "../game/translate.js";
 import { ACCOUNT_TEXT, openSignIn } from "./account.js";
 
-export const HOME_ACCOUNT_TEXT = {
+export const HOME_ACCOUNT_TEXT = wordTable({
   signIn: "Sign in",
   makeCard: "MAKE YOUR PROFILE",
   // read by a screen reader for the signed-in face
-  signedIn: (name) => `Signed in as ${name}. Your profile`,
+  signedIn: (name) => sentence`Signed in as ${name}. Your profile`,
   signedInNoCard: "Signed in. Make your profile",
-};
+});
 
 // The bars' account state from an account: "unknown" (not heard), "out", "in" (with a
 // profile) or "no-card" (signed in, no profile yet), with the profile's name and avatar

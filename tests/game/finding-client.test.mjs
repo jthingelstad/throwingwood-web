@@ -135,6 +135,15 @@ async function makePitch(
   await page.goto(`${env.base}/p/${code}?${over(social)}`);
   await page.waitForSelector("body[data-ready='1']", { timeout: 30000 });
   await page.waitForSelector("[data-test=make-pitch]", { timeout: 30000 });
+  // before any scrolling, on a screen that is not a short one
+  assert.ok(
+    await page.$eval(
+      "[data-test=make-pitch-go]",
+      (el) =>
+        innerHeight < 600 || el.getBoundingClientRect().bottom <= innerHeight,
+    ),
+    "MAKE THE PITCH is in view",
+  );
   if (scene) await page.click(`[data-test=make-pitch-scene-${scene}]`);
   await page.click(`.make-pitch .seg [data-value="${mode}"]`);
   if (mode === "nearby") {

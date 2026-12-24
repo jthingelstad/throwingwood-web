@@ -47,9 +47,9 @@
   text-align: left;
   color: #16130f; /* Safari on a phone paints a button's words blue without one */
 }
-.pw-dock:focus-visible,
-.pw-row:focus-visible,
-.pw-cancel:focus-visible {
+#ui .pw-dock:focus-visible,
+#ui .pw-row:focus-visible,
+#ui .pw-cancel:focus-visible {
   outline: 3px solid #fbf6ea;
   outline-offset: 2px;
   border-radius: 12px;
@@ -328,7 +328,7 @@
   position: relative;
   appearance: none;
   display: grid;
-  grid-template-columns: 46px 1fr auto;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 9px;
   width: 100%;
@@ -361,6 +361,7 @@
 }
 .pw-row small {
   display: block;
+  overflow-wrap: anywhere;
   font-size: 13px;
   line-height: 1.2;
   color: #eadfc6;
@@ -390,6 +391,10 @@
   text-shadow:
     0 1px 3px #16130f,
     0 0 6px rgba(22, 19, 15, 0.7);
+}
+/* why it cannot be bought, in a narrow column: the move's own words keep theirs */
+.pw-row[disabled] .pw-price {
+  max-width: 88px;
 }
 .pw-row[disabled] .pw-price b {
   color: #fbf6ea;
@@ -504,6 +509,14 @@
   align-items: center;
   gap: 10px;
 }
+/* the last throw's result gives way to the question */
+#ui:has(.pw-pick .pw-ask) .center {
+  visibility: hidden;
+}
+/* sideways the next move's icon would stand on the result */
+#ui:has(> .center > .flag:not([hidden])) .pw.low .pw-next {
+  visibility: hidden;
+}
 .pw-ask .pw-icon {
   flex: none;
   width: 50px;
@@ -535,6 +548,11 @@
 .pw.low .pw-dock {
   bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   gap: 5px;
+}
+/* nothing is bought while kubbs are raised or placed, and the next move's icon would
+   stand on the ends to pick */
+.pw:is(.tall, .low).panelled .pw-next {
+  visibility: hidden;
 }
 /* above the raise panel */
 .pw.tall.panelled .pw-dock {
@@ -624,6 +642,16 @@
 .pw-page footer .go {
   flex: 1 1 150px;
 }
+/* a long end (chips, badges) on a phone: the ways on stay on the screen, the rest
+   scrolls under them */
+.pw-end footer {
+  position: sticky;
+  bottom: calc(-14px - env(safe-area-inset-bottom, 0px));
+  margin: 0 -22px -22px;
+  padding: 10px 22px 22px;
+  border-radius: 0 0 22px 22px;
+  background: #fbf6ea;
+}
 .pw-vs {
   display: grid;
   gap: 14px;
@@ -680,12 +708,18 @@
   font: 900 26px/1.05 var(--display, "Londrina Solid", sans-serif);
 }
 .pw-how {
-  width: min(760px, 100%);
-}
-.pw-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 18px 28px;
+}
+.pw-how h2 {
+  margin: 0 0 6px;
+  font: 900 26px/1 var(--display, "Londrina Solid", sans-serif);
+}
+.pw-how p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .pw-how dl {
   display: grid;

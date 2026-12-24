@@ -128,7 +128,9 @@ pitch's replay and embed play its match's views, which carry it. A pitch's share
   the canvas (`ui`, `hud`, `burst`, `aim`: `useSkin` in `src/render/palette.js`) and
   for the page (`css`: custom properties on the root, and `data-scene`). The accent
   plates (SLOW MOTION, GO buttons such as BACK TO THE PITCH, the status pill) take
-  `--accent` and `--on-accent`. The team colours stay the same in every scene.
+  `--accent` and `--on-accent`. A card on the paper takes `--card`, never white, and
+  words on gold are dark in every scene (`tests/game/scene-contrast-client.test.mjs`).
+  The team colours stay the same in every scene.
 - **The effects** (`makeFx`, or `dust` for the stardust's numbers): an object with
   `clear`, `watch`, `observe`, `tick` and `draw`, fed by the throw being shown.
   Night has the stardust (`src/render/stardust.js`); neon wraps it as sparks and adds

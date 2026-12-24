@@ -7,6 +7,7 @@
 // them (the engine's `shown`); SHOW POSITIONS puts them back. COPY and DOWNLOAD always
 // take the whole file, positions included. Like the report card, it is
 // modal while open and everything else under the root is inert.
+import { phrase, sentence } from "../game/translate.js";
 import { keyNamed } from "../game/inputs.js";
 import { openScore } from "../pitchside/handoff.js";
 import { MAX_MINUTES } from "../game/clock.js";
@@ -69,7 +70,7 @@ export function openSheet(root, opts) {
   const text = h("pre.sheet-text", {
     "data-test": "sheet-text",
     tabindex: "0",
-    "aria-label": "The game file",
+    "aria-label": phrase("The game file"),
   });
   const fill = () => {
     text.textContent = (positions ? lines : shown).join("\n");
@@ -79,10 +80,12 @@ export function openSheet(root, opts) {
     "data-test": "sheet-status",
   });
   const toggle = button(
-    "SHOW POSITIONS",
+    phrase("SHOW POSITIONS"),
     () => {
       positions = !positions;
-      toggle.textContent = positions ? "HIDE POSITIONS" : "SHOW POSITIONS";
+      toggle.textContent = positions
+        ? phrase("HIDE POSITIONS")
+        : phrase("SHOW POSITIONS");
       toggle.setAttribute("aria-pressed", String(positions));
       fill();
     },
@@ -92,7 +95,7 @@ export function openSheet(root, opts) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(sheet.text);
-      status.textContent = "Copied the game file.";
+      status.textContent = phrase("Copied the game file.");
     } catch {
       // No clipboard here: select the whole file (with positions) to copy by hand.
       if (!positions) toggle.click();
@@ -101,7 +104,9 @@ export function openSheet(root, opts) {
       const sel = window.getSelection();
       sel.removeAllRanges();
       sel.addRange(range);
-      status.textContent = "Could not copy. The file is selected to copy.";
+      status.textContent = phrase(
+        "Could not copy. The file is selected to copy.",
+      );
     }
   };
   const download =
@@ -119,16 +124,20 @@ export function openSheet(root, opts) {
 
   const body = h(
     "div.card.sheet",
-    { "data-test": "sheet-card", role: "dialog", "aria-label": "Score sheet" },
-    h("h2.display", "Score sheet"),
+    {
+      "data-test": "sheet-card",
+      role: "dialog",
+      "aria-label": phrase("Score sheet"),
+    },
+    h("h2.display", phrase("Score sheet")),
     h(
       "p.sheet-note",
-      sheet.done ? "The whole match." : "The match so far.",
+      sheet.done ? phrase("The whole match.") : phrase("The match so far."),
       " ",
       h(
         "a",
         { href: NOTATION_URL, target: "_blank", rel: "noopener" },
-        "How to read it",
+        phrase("How to read it"),
       ),
     ),
     h(
@@ -138,13 +147,14 @@ export function openSheet(root, opts) {
         !/^\[Rules "Kid rules[,"]/m.test(notation) &&
         /^1\.\s/m.test(notation)
         ? button(
-            "PITCHSIDE STATS",
+            phrase("PITCHSIDE STATS"),
             () => {
               try {
                 openScore(notation);
               } catch {
-                status.textContent =
-                  "Could not open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.";
+                status.textContent = phrase(
+                  "Could not open a stats tab. Download the score sheet and choose it on the Pitchside match stats page.",
+                );
               }
             },
             "small",
@@ -156,17 +166,17 @@ export function openSheet(root, opts) {
     status,
     h(
       "div.row",
-      button("COPY", copy, "", { "data-test": "sheet-copy" }),
+      button(phrase("COPY"), copy, "", { "data-test": "sheet-copy" }),
       button(
-        "DOWNLOAD",
+        phrase("DOWNLOAD"),
         () => {
           download(sheet.name || "kubb-game.txt", sheet.text);
-          status.textContent = `Saved ${sheet.name || "kubb-game.txt"}.`;
+          status.textContent = sentence`Saved ${sheet.name || "kubb-game.txt"}.`;
         },
         "",
         { "data-test": "sheet-download" },
       ),
-      button("BACK", () => close(), "go", {
+      button(phrase("BACK"), () => close(), "go", {
         "data-default": true,
         "data-test": "sheet-back",
       }),
