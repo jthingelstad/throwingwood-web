@@ -93,6 +93,37 @@ browserTest(
         null,
         { timeout: 20000 },
       );
+      // a resignation waits for its own side's turn (the engine's rule): the one left
+      // throws the rest of the turn, and the match ends
+      const need = () => guest.evaluate(() => window.__kubb.game.need);
+      await guest.evaluate(() => window.__kubb.game.resign("B"));
+      for (let i = 0; i < 12 && (await need()).kind !== "over"; i++) {
+        await guest.waitForFunction(
+          () => {
+            const g = window.__kubb.game;
+            return (
+              g.need.kind === "over" ||
+              (g.phase === "aim" &&
+                g.mayAct() &&
+                !g.modal &&
+                g.out?.dial?.timing)
+            );
+          },
+          null,
+          { timeout: 30000 },
+        );
+        await guest.evaluate(
+          ([presses, lag, at]) =>
+            presses.forEach((ms) =>
+              window.__kubb.game.throwButton(at + ms / 1000, lag / 1000),
+            ),
+          [pressesMs, lagMs, 100 * (i + 1)],
+        );
+      }
+      assert.equal(
+        (await need()).result?.winner ?? (await need()).winner?.winner,
+        "A",
+      );
       assert.deepEqual(guest.errors, []);
     } finally {
       await host

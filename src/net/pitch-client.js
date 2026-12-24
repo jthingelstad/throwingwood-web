@@ -1427,7 +1427,9 @@ export class PitchClient {
             }
           : m.code === "variant"
             ? { why: m.why ?? null, variant: m.variant ?? null }
-            : {},
+            : m.code === "update"
+              ? { why: m.why ?? null }
+              : {},
       );
       this.stop();
       this.setStatus("closed");

@@ -229,6 +229,15 @@ export class PitchDoors {
       );
     // a dead link (the Join board): what happened, and a game to play instead
     if (code === "no-pitch") return this.noPitch();
+    // a game mode's pitch, by a link that does not say so
+    if (code === "update" && err.why === "variant" && this.openMode)
+      return this.openMode(this.code).then(
+        (went) => went || this.joinNotice(code, err),
+      );
+    return this.joinNotice(code, err);
+  }
+
+  joinNotice(code, err) {
     // the States board's lines (the same on the web and iPhone)
     const text = {
       full: phrase(
@@ -303,8 +312,8 @@ export class PitchDoors {
     return true;
   }
 
-  // Nobody has used this code, or it plays a game mode this link does not name: an
-  // account that has modes is taken there (openMode, main.js).
+  // Nobody has used this code, or (a pitch server before 70) it plays a game mode this
+  // link does not name: that is opened instead (openMode, main.js).
   async noPitch() {
     if (await this.openMode?.(this.code)) return;
     // A watch link can lose its mode too. If it really is an empty pitch, a

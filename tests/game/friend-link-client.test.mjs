@@ -95,3 +95,21 @@ for (const variant of ["baseball", "power"])
       }
     },
   );
+
+browserTest("a link that lost its mode still opens the game", async () => {
+  const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+  const host = await player("Hazelnut", true);
+  const guest = await player("Larchwood", true);
+  try {
+    await host.goto(
+      `${site.base}/p/k7m2qx4pz9ab?variant=baseball&make=1${more}`,
+    );
+    await joined(host);
+    const code = await host.evaluate(() => window.__kubb.pitch.code);
+    await guest.goto(`${site.base}/p/${code}?1${more}`);
+    await guest.waitForURL(/variant=baseball/, { timeout: 30000 });
+  } finally {
+    await host.context().close();
+    await guest.context().close();
+  }
+});
