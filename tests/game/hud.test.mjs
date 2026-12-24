@@ -160,6 +160,15 @@ test("a screen reader hears the verdict once, the off word first", () => {
   );
   // another player's throw: the flag alone
   assert.equal(verdictSpeech("MISS", null), "Miss.");
+  // a name keeps its capitals (the throw to go's, Baseball's lag)
+  assert.equal(
+    verdictSpeech(
+      "Mighty Maple wins the lag",
+      null,
+      "Mighty Maple 1.06 m · Beginner Bot 1.33 m",
+    ),
+    "Mighty Maple wins the lag. Mighty Maple 1.06 m · Beginner Bot 1.33 m.",
+  );
 });
 
 test("the minimap's spoken summary: the kubbs standing by team, the target", () => {

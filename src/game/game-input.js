@@ -179,7 +179,8 @@ export function gameInput(ui) {
         return;
       else if (!e.repeat) navigate(layer, action);
     } else if (
-      e.target.matches(".seg-btn") &&
+      // (its own left and right: a segmented choice, the home's game modes)
+      e.target.matches(".seg-btn, [data-sideways]") &&
       ["left", "right"].includes(action)
     )
       return;

@@ -68,6 +68,36 @@ for (const [width, height] of [
     },
   );
 
+browserTest("the arrow keys change the game mode, as it says", async () => {
+  const ctx = await site.browser.newContext(VIEWPORTS.desktop);
+  try {
+    await played(ctx);
+    const page = await ctx.newPage();
+    await page.goto(`${site.base}/play/?nohowto=1`);
+    const modes = page.locator("[data-test=modes]");
+    await modes.focus();
+    const name = page.locator("[data-test=mode-now] .lk-mode-name");
+    const first = await name.textContent();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(
+      (was) =>
+        document.querySelector("[data-test=mode-now] .lk-mode-name")
+          .textContent !== was,
+      first,
+    );
+    assert.ok(await modes.evaluate((el) => el === document.activeElement));
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForFunction(
+      (was) =>
+        document.querySelector("[data-test=mode-now] .lk-mode-name")
+          .textContent === was,
+      first,
+    );
+  } finally {
+    await ctx.close();
+  }
+});
+
 browserTest("a guest's GAMES opens the mode's list of games", async () => {
   const ctx = await site.browser.newContext(VIEWPORTS.portrait);
   try {

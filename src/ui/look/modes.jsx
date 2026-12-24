@@ -106,6 +106,7 @@ export function ModeCarousel({ modes, mode, dir = 0, onMode, onAll }) {
       tabIndex={0}
       aria-roledescription={phrase("carousel")}
       aria-label={MODES_TEXT.region(at.name)}
+      data-sideways
       data-test="modes"
       onKeyDown={(e) => {
         const by = keyNamed("right", e) ? 1 : keyNamed("left", e) ? -1 : 0;

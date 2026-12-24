@@ -107,8 +107,10 @@ export function verdictChips(vs) {
 // steady, straight. 50 cm away."
 export function verdictSpeech(flag, vs, rest = null) {
   const chips = verdictChips(vs);
+  // (words with capitals of their own hold a name: "Mighty Maple wins the lag")
+  const calm = (t) => (/\p{Ll}/u.test(t) ? t : t.toLowerCase());
   const startUpper = (t) => {
-    const l = String(t).toLowerCase().replace(/!+$/, "");
+    const l = calm(String(t)).replace(/!+$/, "");
     return l.charAt(0).toUpperCase() + l.slice(1);
   };
   const parts = chips.filter((c) => c.off).map((c) => `${startUpper(c.text)}.`);
@@ -117,7 +119,7 @@ export function verdictSpeech(flag, vs, rest = null) {
   if (on.length) parts.push(`${startUpper(on.join(", "))}.`);
   // "50 CM AWAY", "1.2 M AWAY" (the engine's restText): "50 cm away."
   const r = awayWords(rest).trim();
-  if (r) parts.push(`${r.toLowerCase()}.`);
+  if (r) parts.push(`${calm(r)}.`);
   return parts.join(" ");
 }
 
