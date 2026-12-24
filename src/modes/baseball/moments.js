@@ -126,6 +126,9 @@ export function moments(ctx, park) {
       }
       if (event.kind === "half") await between(event, view);
     },
+    skip() {
+      end?.();
+    },
     destroy() {
       end?.();
     },

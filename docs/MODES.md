@@ -52,7 +52,8 @@ how many computers a game is against where it is not one (Games: "You vs 7 Begin
 the same one: it draws what it is given. Then `moments.play` is called once for each of
 `view.events`, in order, each after the one before it has finished. The game stands still
 meanwhile (no aim, no computer), 8 seconds a moment at most. A match opened part way does
-not play its last moment again. `end.show` comes after the last moment, once.
+not play its last moment again. `end.show` comes after the last moment, once. Moments may
+also have `skip()`, which ends what shows now: THROW pressed over it calls that.
 
 **The scene** is drawn with two more fields in what its hooks are given: `variant`, the
 mode's view now, and `pitchFrame`, the side (`"A"` or `"B"`) whose frame the pitch is in.
