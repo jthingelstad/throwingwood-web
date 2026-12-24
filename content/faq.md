@@ -46,7 +46,7 @@ Yes. On a 64-bit device running Android 10 or newer, you can [download the Andro
 
 ### How good are the bots?
 
-There are three levels: Beginner, Club and Pro. Pro was measured against 150 tournament games scored throw by throw. It hits a base kubb from 8 metres about as often as real players do. [The Kubb Engine](/engine/) has the numbers.
+There are three levels: Beginner, Club and Pro. Pro was measured against 150 tournament games scored throw by throw. It hits a base kubb from 8 metres more often than the players in those games did, so expect a hard match. [The Kubb Engine](/engine/) has the numbers.
 
 ### Is it real physics?
 
