@@ -79,6 +79,7 @@ export function describeReport(obj, file = "") {
     const body = printable(String(s ?? "").replace(/\s*\n\s*/g, " / ")).trim();
     lines.push(`  ${label}: ${body || "-"}`);
   };
+  if (r.language) text("Language", r.language);
   if (kind === "feedback") text("Feedback", r.text);
   else {
     text("What happened", r.happened);

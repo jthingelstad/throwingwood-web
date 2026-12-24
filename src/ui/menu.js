@@ -372,6 +372,12 @@ export class Menu {
     const card = settingsCard(dev, {
       done: () => this.closeSettings(),
       release: null,
+      onWrong: this.hooks.report
+        ? () => {
+            this.close();
+            this.hooks.report({ translation: true });
+          }
+        : null,
     });
     this.settings = card;
     this.body.hidden = true;

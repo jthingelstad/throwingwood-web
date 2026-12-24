@@ -125,6 +125,7 @@ export const REPORT_MODES = Object.freeze([
   "solo",
   "watch",
   "pitch",
+  "settings", // feedback from Settings, with no game open
 ]);
 // A report with no `kind` is a throw report: clients built before feedback send none.
 // An error report (`kind: "error"`) is checked on its own (checkErrorReport).
@@ -221,6 +222,8 @@ function checkTags(x) {
       );
 }
 
+const LANGUAGE_TAG = /^[a-z]{2}$/;
+
 // A report: { r: { kind?, mode, happened?, should?, text?, paint?, pitch?, client?, engine?, ... } }.
 // `paint`, where the player painted on the picture of the pitch, is held to its shape
 // and limits (src/net/paint.js); `selectedPieces` from older clients passes as it is.
@@ -267,6 +270,9 @@ export function checkReport(msg, bytes, limits = LIMITS) {
     const why = paintProblem(r.paint, limits.paint ?? PAINT_LIMITS);
     if (why) fail("bad-message", why);
   }
+  if (r.language !== undefined && r.language !== null)
+    if (typeof r.language !== "string" || !LANGUAGE_TAG.test(r.language))
+      fail("bad-message", "`language` must be a two-letter language.");
   checkTags(r);
   return { ...r, kind };
 }

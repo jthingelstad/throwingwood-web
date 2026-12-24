@@ -2214,7 +2214,7 @@ test("4.0 explains private language choices, device fallback and anonymous pract
   const support = render("/support/", true);
   assert.match(
     support,
-    /Settings, then Language.*English, Svenska, Deutsch or Español.*Automatic/,
+    /Settings, then Language.*English, Svenska, Deutsch, Español, Dansk, Français or Nederlands.*Automatic/,
   );
   assert.match(support, /Signing out brings back your guest setting/);
   assert.match(support, /last device language sent to the game, then English/);

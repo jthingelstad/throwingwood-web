@@ -10,12 +10,7 @@ import nl from "./nl.json" with { type: "json" };
 // src/game/messages.js. A later language has every word in its own file, which
 // src/game/catalog.js puts beside theirs.
 
-// A draft is in no build a player can open: only `KUBB_DRAFT_LANGUAGES=true npm run dev`
-// sets KUBB_DRAFTS (tools/build.mjs). Written out at its one use below, not kept in a
-// constant: that is what lets the bundler drop the drafts from every other build
-// (tests/game/languages.test.mjs).
-const added = {};
-const drafts = {
+const added = {
   da: {
     name: "Dansk",
     apple: "da_DK",
@@ -41,6 +36,11 @@ const drafts = {
     words: nl,
   },
 };
+// A draft is in no build a player can open: only `KUBB_DRAFT_LANGUAGES=true npm run dev`
+// sets KUBB_DRAFTS (tools/build.mjs). Written out at its one use below, not kept in a
+// constant: that is what lets the bundler drop the drafts from every other build
+// (tests/game/languages.test.mjs).
+const drafts = {};
 
 // name: in the language itself. ordinal(n, context): "3rd", where context is "inning",
 // "half" (after the word for an inning's half, "Bottom 3rd", which may need a word
