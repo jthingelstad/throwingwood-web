@@ -235,9 +235,9 @@
     "es": "Modo siguiente: {0}"
   },
   "Next throw: {0} land{1}": {
-    "de": "Landungen beim nächsten Wurf: {0}",
-    "sv": "Landar vid nästa kast: {0}",
-    "es": "Próximo lanzamiento, kubbs que caen: {0}"
+    "de": "Gleich landen {0}",
+    "sv": "Snart landar {0}",
+    "es": "Luego caen {0}"
   },
   "Next: {0}": {
     "de": "Weiter: {0}",
@@ -772,7 +772,7 @@
   "earned {0}, spent {1}": {
     "de": "{0} erhalten, {1} verbraucht",
     "sv": "tjänade {0}, använde {1}",
-    "es": "ganaste {0} y gastaste {1}"
+    "es": "ganada: {0}, gastada: {1}"
   },
   "end {0}{1}{2}": {
     "sv": "ände {0}{1}{2}",

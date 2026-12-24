@@ -148,7 +148,7 @@ export function flash(event, view, name) {
         word: phrase("King!"),
         sub: event.rebound
           ? phrase("On the rebound · +1 run · +1 king")
-          : "+1 run · +1 king",
+          : phrase("+1 run · +1 king"),
         tone: "good",
         ms: event.rebound ? 2000 : 1700,
         cheer: true,
