@@ -1210,7 +1210,7 @@ export class PitchClient {
   }
 
   onOk(m) {
-    if (m.re === "move") return this.moved(m.id, null);
+    if (m.re === "move") return this.moved(m.id, null, m);
     if (m.re === "act") {
       if (!m.dup) this.stampOwn(m.s);
       const mine = this.ack(m.id, m.n, m.seq, m.ts);
@@ -1662,6 +1662,15 @@ export class PitchClient {
   /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb). It
    * resolves once the pitch has told them, and rejects with a PitchError. */
   move(to, variant = null) {
+    return this.askMove({ to, variant });
+  }
+  /** The member ids here who could not follow to a pitch in mode `variant`. Nobody is told
+   * and nobody moves (a pitch server before this refuses the question). */
+  async whoStays(variant = null) {
+    const m = await this.askMove({ variant, ask: true });
+    return Array.isArray(m?.who) ? m.who : [];
+  }
+  askMove(ask) {
     return new Promise((resolve, reject) => {
       const id = randomString(12, ID_ALPHABET);
       const timer = setTimeout(
@@ -1669,17 +1678,17 @@ export class PitchClient {
         pitchTune.answerMs,
       );
       this.moving = { id, resolve, reject, timer };
-      if (!this.send({ t: "move", id, to, variant }))
+      if (!this.send({ t: "move", id, ...ask }))
         this.moved(id, new PitchError("closed", "Not on the pitch."));
     });
   }
-  moved(id, err) {
-    const m = this.moving;
-    if (!m || m.id !== id) return false;
+  moved(id, err, m = null) {
+    const asked = this.moving;
+    if (!asked || asked.id !== id) return false;
     this.moving = null;
-    clearTimeout(m.timer);
-    if (err) m.reject(err);
-    else m.resolve();
+    clearTimeout(asked.timer);
+    if (err) asked.reject(err);
+    else asked.resolve(m);
     return true;
   }
 

@@ -1514,6 +1514,11 @@
     "de": "Abgebrochen",
     "es": "Se canceló"
   },
+  "Cannot come along: {0}. That takes the newest version of the game and being signed in.": {
+    "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet och att man är inloggad.",
+    "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels und muss angemeldet sein.",
+    "es": "Sin poder venir: {0}. Hace falta la última versión del juego y haber iniciado sesión."
+  },
   "Cannot continue this match": {
     "sv": "Matchen kan inte fortsätta",
     "de": "Spiel kann nicht fortgesetzt werden",
@@ -2628,6 +2633,11 @@
     "sv": "KÖR",
     "de": "LOS",
     "es": "YA"
+  },
+  "GO WITHOUT THEM": {
+    "sv": "GÅ UTAN DEM",
+    "de": "OHNE SIE GEHEN",
+    "es": "IR SIN ELLOS"
   },
   "GOOD THROW": {
     "sv": "BRA KAST",
