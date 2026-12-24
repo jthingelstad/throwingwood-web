@@ -1152,7 +1152,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.match(support, /Press DELETE ACCOUNT and confirm/);
   // the 2.1 apps make accounts too (throwingwood-apple docs/DISTRIBUTION.md "From 2.1")
   assert.match(support, /on the web or in the iPhone and iPad app/);
-  assert.match(privacy, /on the website or in the iPhone and iPad app/);
+  assert.match(privacy, /on the website or in the iPhone, iPad and Mac app/);
   assert.match(
     privacy,
     /On the website, before any mail is sent, Cloudflare Turnstile/,
@@ -1168,6 +1168,21 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
     /your email address is kept to sign you in, and no other player ever sees it/,
   );
   assert.match(privacy, /No other player ever sees it\./);
+});
+
+// 4.0 goes to App Review while the web is still 3.2, so the privacy page covers it first. The
+// support page waits: it announces nothing that is not live.
+test("/privacy/ covers version 4.0, and /support/ does not yet", () => {
+  const render = (path) =>
+    PAGES.find((p) => p.path === path).render({ config: {} });
+  const privacy = render("/privacy/");
+  const support = render("/support/");
+  const languages =
+    /English, Swedish, German, Spanish, Danish, French (and|or) Dutch/;
+  assert.match(privacy, languages);
+  assert.match(privacy, /in practice too\. These counts carry no recording/);
+  assert.match(privacy, /You can stay signed in on several devices\./);
+  assert.doesNotMatch(support, /4\.0|Baseball/);
 });
 
 // QA play-through 2026-12-02: /privacy/ did not say that a match against the computer is
@@ -1964,7 +1979,7 @@ test("/privacy/: the apps' anonymous counts", () => {
   assert.match(privacy, /id="app-counts"/);
   assert.match(
     privacy,
-    /The game, in your browser and in the apps for iPhone, iPad, Apple TV and Apple Vision Pro, counts/,
+    /The game, in your browser and in the apps for iPhone, iPad, Mac, Apple TV and Apple Vision Pro, counts/,
   );
   assert.match(
     privacy,
@@ -2149,7 +2164,7 @@ test("/privacy/: the game's error reports", () => {
   );
   assert.match(
     privacy,
-    /On an iPhone or iPad a report from a match can carry the match’s tags too\./,
+    /On an iPhone, iPad or Mac a report from a match can carry the match’s tags too\./,
   );
   assert.doesNotMatch(privacy, /Nothing in a report says who sent it/);
   assert.match(privacy, /are kept privately for good in the same way/);

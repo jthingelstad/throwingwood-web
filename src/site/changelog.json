@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "3.3.2",
+    "date": "2026-12-24",
+    "engine": "3.3.4",
+    "notes": [
+      "The privacy page says what the next version of the game keeps, and that you can stay signed in on several devices."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.3.1",
     "date": "2026-12-24",
     "engine": "3.3.4",
