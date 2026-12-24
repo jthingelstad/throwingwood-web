@@ -334,7 +334,8 @@ At about 40 KB a match that is some 800 a day for one player and 3000 for a scho
 club on one network, so the count is what they would meet first. Past a share the answer is
 the day's own, `429 too-many`, until the next UTC day; clients need nothing new. A player
 sees the match end as always, without its chips and badges, as for a day that is full. The
-narrowest share is counted first, so what one sender is refused uses up nobody else's.
+narrowest share is counted first, and a game refused further on is taken off the shares that
+had counted it, so what is refused uses up nobody's.
 Counted on `games#<day> | share#<who>`, by hashes alone; a network is an IPv4 address's /24
 or an IPv6 address's /48 (`wideNetworkOf`). A game mode's match from Home counts the same
 way, once, when it is first kept.
@@ -785,7 +786,8 @@ limits below (per address, per network, mail a day); the apps need no change for
 the limits ("Limits", `429 slow-down`), and the mail. The answer is the same `202 {
 sent: true }` whether the address has an account or not. That holds when the day's mail for
 addresses with no player is used up ("Limits"): such an address is answered `202` and gets
-no mail (`outcome: "day-full"` in the log), and one with a player gets its mail.
+no mail (`outcome: "day-full"` in the log), and one with a player gets its mail. A code sent
+to it earlier still works.
 
 The mail (from the stack's sender, play@ on throwingwood.com, through its configuration
 set, which does not send to an address that bounced or complained) is plain text with an
