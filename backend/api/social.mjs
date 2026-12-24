@@ -13,6 +13,7 @@
 // Nothing here logs an account id, a pitch code, a device token or a name. A push names
 // a pitch and how many players are on it, never a player.
 
+import { wordsIn } from "./words/index.mjs";
 import { groups, batches } from "./row-groups.mjs";
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 import {
@@ -212,13 +213,6 @@ export function pitchNameValid(names, text) {
   return PITCH_NAMES.has(text) || names.valid("team", text);
 }
 
-const LEVELS = {
-  en: { beginner: "Beginner", club: "Club", pro: "Pro" },
-  sv: { beginner: "Nybörjare", club: "Klubb", pro: "Proffs" },
-  de: { beginner: "Anfänger", club: "Verein", pro: "Profi" },
-  es: { beginner: "Principiante", club: "Club", pro: "Pro" },
-};
-
 // What a follower's device says. Since 2026-12-19 (Jamie: a push "when a player comes to
 // the pitch") it names the player who came, when the pitch server says (`who`, its
 // lobby's name for them), else how many players are on, as before:
@@ -232,50 +226,16 @@ export function pushText({
   who = null,
   language = "en",
 }) {
-  const levels =
-    typeof language === "string" && Object.hasOwn(LEVELS, language)
-      ? LEVELS[language]
-      : LEVELS.en;
-  const lv = Object.hasOwn(levels, level) ? ` (${levels[level]})` : "";
-  if (language === "sv") {
-    const where = name || "en plan du följer";
-    const count = `${people} spelare`;
-    if (who && people > 1)
-      return `${who} kom till ${where}${lv}. ${count} är där. Tryck för att gå med.`;
-    return `${who || count} är på ${where}${lv}. Tryck för att gå med.`;
-  }
-  if (language === "de") {
-    const where = name || "einem Spielfeld, dem du folgst";
-    const count = people === 1 ? "1 Spieler ist" : `${people} Spieler sind`;
-    if (who && people > 1)
-      return `${who} ist jetzt auf ${where}${lv}. ${count} da. Tippe zum Mitspielen.`;
-    return `${who ? who + " ist" : count} auf ${where}${lv}. Tippe zum Mitspielen.`;
-  }
-  if (language === "es") {
-    const where = name || "un campo que sigues";
-    const count = people === 1 ? "1 jugador" : `${people} jugadores`;
-    if (who && people > 1)
-      return `${who} llegó a ${where}${lv}. Hay ${count}. Toca para unirte.`;
-    return `${who ? who + " está" : "Hay " + count} en ${where}${lv}. Toca para unirte.`;
-  }
-  const where = name ? name : "a pitch you follow";
-  const count = `${people} ${people === 1 ? "player" : "players"}`;
-  if (who && people > 1)
-    return `${who} came to ${where}${lv}, ${count} on. Tap to join.`;
-  if (who) return `${who} is on ${where}${lv}. Tap to join.`;
-  return `${count} on ${where}${lv}. Tap to join.`;
+  const words = wordsIn(language);
+  const lv = Object.hasOwn(words.levels, level)
+    ? ` (${words.levels[level]})`
+    : "";
+  return words.push({ people, name, level: lv, who });
 }
 
 // A game mode's match waits on the player it is sent to (API.md "Your turn").
-export function turnText(name = null, language = "en") {
-  if (language === "sv")
-    return `Det är din tur${name ? ` på ${name}` : ""}. Tryck för att spela.`;
-  if (language === "de")
-    return `Du bist${name ? ` auf ${name}` : ""} dran. Tippe zum Spielen.`;
-  if (language === "es")
-    return `Te toca jugar${name ? ` en ${name}` : ""}. Toca para continuar.`;
-  return `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`;
-}
+export const turnText = (name = null, language = "en") =>
+  wordsIn(language).turn(name);
 
 // The title a browser shows above it (Web Push; the apps show their own name).
 export const PUSH_TITLE = "Kubb: Throwing Wood";

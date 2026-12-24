@@ -32,7 +32,7 @@ function start({
       get: (key) => settings[key],
       set: (key, v) => (settings[key] = v),
     },
-    languages: ["nl-NL", "de-AT"],
+    languages: ["fi-FI", "de-AT"],
     save: async (body) => {
       requests.push(body);
       return save(body);
@@ -46,13 +46,13 @@ function start({
 
 test("Automatic uses the first supported device language and falls back to English", () => {
   assert.equal(
-    preferredLanguage(["nl-NL", null, "invalid_", "SV-fi", "de"]),
+    preferredLanguage(["fi-FI", null, "invalid_", "SV-fi", "de"]),
     "sv",
   );
   assert.equal(preferredLanguage(["en-NZ", "sv"]), "en");
   assert.equal(preferredLanguage(["ar", "es-MX", "en"]), "es");
   assert.equal(preferredLanguage(["es-ES", "sv"]), "es");
-  assert.equal(preferredLanguage(["ar", "fr"]), "en");
+  assert.equal(preferredLanguage(["ar", "fi"]), "en");
   assert.equal(preferredLanguage([]), "en");
 });
 

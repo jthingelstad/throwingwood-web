@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { message, messages } from "../../src/game/messages.js";
+import { LANGUAGES } from "../../src/languages/index.js";
 import { handWords } from "../../src/game/hand.js";
 import {
   API_DEVICE_PLATFORMS,
@@ -15,6 +16,8 @@ import {
   manifest,
   numbers,
 } from "../../tools/contract.mjs";
+
+const TRANSLATED = LANGUAGES.filter((code) => code !== "en");
 
 test("contract/words.json is the web's words (node tools/contract.mjs write)", () => {
   assert.equal(readFileSync(MANIFEST, "utf8"), manifest());
@@ -64,7 +67,8 @@ test("localized messages retain their English labels and named values in each fo
     messages,
   )) {
     assert.ok(context, id);
-    assert.ok(locales.es?.other, id);
+    for (const lang of TRANSLATED)
+      assert.ok(locales[lang]?.other, lang + " " + id);
     for (const forms of Object.values(locales)) {
       assert.ok(forms.other, id);
       for (const text of Object.values(forms)) {
@@ -86,7 +90,7 @@ test("localized messages retain their English labels and named values in each fo
     message("baseball.final", { a: 3, b: 12 }, "sv-SE"),
     "Slutresultat, 3 mot 12",
   );
-  assert.equal(message("timedHand.power", {}, "nl-NL"), "POWER");
+  assert.equal(message("timedHand.power", {}, "fi-FI"), "POWER");
   assert.throws(() => message("baseball.final", { a: 3 }), /integer b/);
 });
 
@@ -96,7 +100,7 @@ test("screen phrases keep every substitution and agree with existing prompts", (
     Array.from(text.matchAll(/\{(\w+)\}/gu), ([_, name]) => name).sort();
   for (const [english, translations] of Object.entries(phrases)) {
     assert.ok(english.trim());
-    for (const lang of ["sv", "de", "es"]) {
+    for (const lang of TRANSLATED) {
       const translated = translations[lang];
       assert.ok(translated?.trim(), lang + " " + english);
       assert.deepEqual(
@@ -115,7 +119,7 @@ test("screen phrases keep every substitution and agree with existing prompts", (
   for (const { locales } of Object.values(messages)) {
     const entry = phrases[locales.en.other];
     if (entry)
-      for (const lang of ["sv", "de", "es"])
+      for (const lang of TRANSLATED)
         assert.equal(entry[lang], locales[lang].other, locales.en.other);
   }
 });

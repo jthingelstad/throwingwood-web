@@ -22,9 +22,12 @@ import {
 } from "../../src/game/hud.js";
 import { language } from "../../src/game/language.js";
 import { phrase, sentence, wordRows } from "../../src/game/translate.js";
-import shared from "../../src/game/phrases.json" with { type: "json" };
-import extra from "../../src/game/game-words.json" with { type: "json" };
-import sentences from "../../src/game/sentences.json" with { type: "json" };
+import {
+  phrases as shared,
+  extras as extra,
+  sentences,
+} from "../../src/game/catalog.js";
+import { LANGUAGES } from "../../src/languages/index.js";
 import { LEVEL_NAMES } from "../../src/net/badges.js";
 import { LOBBY_TEXT, SIDE_WORD } from "../../src/ui/lobby-words.js";
 import { howWords } from "../../src/modes/power/pages.js";
@@ -143,7 +146,7 @@ test("Spanish distinguishes inning and badge numbers, throws and chip rewards", 
   );
 });
 
-test("each tagged game sentence has Swedish, German and Spanish with valid substitutions", () => {
+test("each tagged game sentence is in every language, with valid substitutions", () => {
   const used = new Set();
   const visit = (node) => {
     if (!node?.type) return;
@@ -171,7 +174,7 @@ test("each tagged game sentence has Swedish, German and Spanish with valid subst
   }
   for (const text of used) {
     const words = sentences[text] ?? shared[text];
-    for (const language of ["sv", "de", "es"]) {
+    for (const language of LANGUAGES.slice(1)) {
       assert.ok(words?.[language]?.trim(), text);
       for (const slot of words[language].match(/\{\d+\}/g) ?? [])
         assert.ok(text.includes(slot), text + " has no " + slot);
@@ -180,7 +183,8 @@ test("each tagged game sentence has Swedish, German and Spanish with valid subst
   for (const text of Object.keys(sentences))
     assert.ok(used.has(text), "unused: " + text);
   for (const [key, words] of Object.entries(extra)) {
-    assert.ok(words.de?.trim() && words.sv?.trim() && words.es?.trim(), key);
+    for (const code of LANGUAGES.slice(1))
+      assert.ok(words[code]?.trim(), code + " " + key);
   }
 });
 

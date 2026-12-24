@@ -142,13 +142,14 @@ then language, then English. Cues in the Baseball fixture are message IDs.
 `platforms.json` has rendered `messageCases` including regional lookup and
 English fallback. The `phrases` table adds the shared screen copy from
 `src/game/phrases.json`. Each key is an exact English label, sentence or
-template, including case and spacing. Each value has `sv`, `de` and `es` forms.
+template, including case and spacing. Each value has a form for each language but English.
 Select the translation before inserting values. Substitute numbered arguments
 such as `{0}` once, in the order of the translated template. Treat values as
 literal data. Never look up a player name, a user-created pitch name or an
 identifier as a phrase. Keep platform-specific messages with the platform.
 Use contextual messages when a word has several meanings.
-The kubb terms, the form of address and their sources are in `docs/GLOSSARY.md`.
+A language is added by `docs/LANGUAGES.md`: its words then join `messages` and `phrases`
+under its code. The kubb terms, the form of address and their sources are in `docs/GLOSSARY.md`.
 
 Run `node tools/contract.mjs write` after changing shared copy. Both native
 clients generate their language resources from the resulting words file.

@@ -23,6 +23,8 @@
 // The code is written as two spans with no space between them, so it copies (and iOS
 // offers it to the code field) as six digits while it reads as two groups of three.
 
+import { supported, wordsIn } from "./words/index.mjs";
+
 export const MAIL_LOGO = "https://throwingwood.com/mail/logo.png";
 
 // Each colour by name: [light, dark]. An element wearing a colour as a background
@@ -107,89 +109,15 @@ function darkRules(prefix = "", kinds = Object.keys(KINDS)) {
   return rules.join("\n");
 }
 
-// All copy comes from these templates. Neither a locale supplied by a caller
-// nor a stored preference is interpolated into markup.
-const copy = {
-  en: {
-    subject: "Sign in to Throwing Wood",
-    greeting: "Hej! Here is your way in.",
-    link: "Sign in to Throwing Wood with this link:",
-    orCode: "Or type this code:",
-    button: "Sign in",
-    instructions:
-      "Tap the button to sign in. Or type the code where you asked for it.",
-    yourCode: "Your code",
-    preview: (code) => `Your code is ${code}. It works for 15 minutes, once.`,
-    validity:
-      "The link and the code work once, for 15 minutes. Asking again replaces them.",
-    buttonValidity:
-      "The button and the code work once, for 15 minutes. Asking again replaces them.",
-    ignore:
-      "Did not ask to sign in? Ignore this mail: nothing happens without it.",
-    fallback: "Button not working? Open this link:",
-  },
-  sv: {
-    subject: "Logga in på Throwing Wood",
-    greeting: "Hej! Så här loggar du in.",
-    link: "Följ länken för att logga in på Throwing Wood.",
-    orCode: "Eller ange koden",
-    button: "Logga in",
-    instructions:
-      "Tryck på knappen för att logga in eller ange koden där du begärde den.",
-    yourCode: "Din kod",
-    preview: (code) =>
-      `Din kod är ${code}. Den gäller en gång inom 15 minuter.`,
-    validity:
-      "Länken och koden gäller för en inloggning inom 15 minuter. Om du ber om en ny kod ersätts båda.",
-    ignore:
-      "Bad du inte om att logga in? Då kan du bortse från det här meddelandet.",
-    fallback: "Fungerar inte knappen? Öppna den här länken.",
-  },
-  de: {
-    subject: "Bei Throwing Wood anmelden",
-    greeting: "Hallo! So meldest du dich an.",
-    link: "Melde dich über diesen Link bei Throwing Wood an.",
-    orCode: "Oder gib diesen Code ein",
-    button: "Anmelden",
-    instructions:
-      "Tippe auf die Schaltfläche oder gib den Code dort ein, wo du ihn angefordert hast.",
-    yourCode: "Dein Code",
-    preview: (code) =>
-      `Dein Code ist ${code}. Er gilt einmal innerhalb von 15 Minuten.`,
-    validity:
-      "Link und Code gelten für eine Anmeldung innerhalb von 15 Minuten. Wenn du einen neuen Code anforderst, werden beide ersetzt.",
-    ignore:
-      "Du hast keine Anmeldung angefordert? Dann ignoriere diese Nachricht.",
-    fallback: "Funktioniert die Schaltfläche nicht? Öffne diesen Link.",
-  },
-  es: {
-    subject: "Iniciar sesión en Throwing Wood",
-    greeting: "¡Hej! Ya puedes iniciar sesión.",
-    link: "Usa este enlace para iniciar sesión en Throwing Wood.",
-    orCode: "O ingresa este código:",
-    button: "Iniciar sesión",
-    instructions:
-      "Toca el botón para iniciar sesión o ingresa el código donde lo solicitaste.",
-    yourCode: "Tu código",
-    preview: (code) =>
-      `Tu código es ${code}. Puedes usarlo una sola vez en los próximos 15 minutos.`,
-    validity:
-      "Puedes iniciar sesión una sola vez con el enlace o el código en los próximos 15 minutos. Si pides otro código, se reemplazarán ambos.",
-    ignore: "¿No solicitaste iniciar sesión? Puedes ignorar este correo.",
-    fallback: "¿No funciona el botón? Abre este enlace.",
-  },
-};
-
 export function signinMail({ link, code, language }) {
   if (!/^[0-9]{6}$/.test(code)) throw new Error("the code is six digits");
   const first = code.slice(0, 3);
   const last = code.slice(3);
   const spaced = `${first} ${last}`;
-  const lang =
-    typeof language === "string" && Object.hasOwn(copy, language)
-      ? language
-      : "en";
-  const words = copy[lang];
+  // All copy comes from the templates in words/. Neither a locale supplied by a caller
+  // nor a stored preference is interpolated into markup.
+  const lang = supported(language) ? language : "en";
+  const words = wordsIn(lang).mail;
   const { subject, ignore } = words;
   const text = [
     words.greeting,

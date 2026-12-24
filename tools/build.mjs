@@ -357,11 +357,15 @@ export function stagingEngines({ production, stage4, env = process.env }) {
 
 export async function buildSite({
   production = process.env.KUBB_PRODUCTION === "true",
+  // languages still being translated (docs/LANGUAGES.md), for reading them on screen
+  drafts = process.env.KUBB_DRAFT_LANGUAGES === "true",
   stage4 = process.env.KUBB_STAGE_4 === "true",
   quiet = false,
   // Only check.mjs supplies this fixture. The deploy CLI reads the recorded stack.
   checkerEngines,
 } = {}) {
+  if (production && drafts)
+    throw new Error("KUBB_DRAFT_LANGUAGES is for local builds only");
   const pkg = JSON.parse(await fs.readFile("package.json", "utf8"));
   const selected = stagingEngines({ production, stage4 });
   const release4 =
@@ -419,6 +423,7 @@ export async function buildSite({
     target: ["es2022"],
     ...JSX,
     minify: true,
+    define: { KUBB_DRAFTS: String(drafts) },
     sourcemap: "linked",
     legalComments: "linked",
     external: ["url", "module", "fs", "path", "node:*"],

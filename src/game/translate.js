@@ -1,9 +1,8 @@
 // Only UI copy belongs here. Never pass a player name, pitch name, identifier,
 // wire value or arbitrary page text through the phrase catalog.
 import { language } from "./language.js";
-import phrases from "./phrases.json" with { type: "json" };
-import sentences from "./sentences.json" with { type: "json" };
-import extras from "./game-words.json" with { type: "json" };
+import { phrases, sentences, extras } from "./catalog.js";
+import { table } from "../languages/index.js";
 
 const lookup = (text) =>
   Object.hasOwn(extras, text)
@@ -81,15 +80,6 @@ export const localeFor = (english) =>
 export const decimal = (value) =>
   language.code === "en" ? String(value) : String(value).replace(".", ",");
 
-export function placeNumber(n, english, context) {
-  if (language.code === "es") {
-    if (context === "badge") return String(n);
-    return n + (context === "inning" ? ".ª" : ".º");
-  }
-  if (language.code === "de") return n + ".";
-  if (language.code === "sv")
-    return (
-      n + ([1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? ":a" : ":e")
-    );
-  return english;
-}
+// `english` is the English form, which each caller makes for itself.
+export const placeNumber = (n, english, context) =>
+  table[language.code].ordinal?.(n, context) ?? english;

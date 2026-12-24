@@ -1,6 +1,7 @@
 // Account choices live only in the private account cache. The guest's
 // preference remains in prefs throughout sign-in, account changes and logout.
-export const LANGUAGES = ["en", "sv", "de", "es"];
+import { LANGUAGES } from "../languages/index.js";
+export { LANGUAGES };
 const valid = (value) => (LANGUAGES.includes(value) ? value : null);
 
 export function preferredLanguage(languages) {
