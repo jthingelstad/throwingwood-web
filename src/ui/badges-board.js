@@ -114,6 +114,8 @@ export const modeBadgeGroups = (answer) =>
         .filter((b) => b.group === id)
         .map((b) => ({
           ...b,
+          name: phrase(b.name),
+          words: phrase(b.words),
           steps: LEVELS,
           count: b.best ? b.count : (b.count ?? 0),
           level: LEVELS.indexOf(b.level) + 1,

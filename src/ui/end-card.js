@@ -289,7 +289,7 @@ export function endCard({
             img.classList.add("end-coin");
             const kids = [
               img,
-              h("span.end-badge-name", c.name ?? c.id),
+              h("span.end-badge-name", phrase(c.name ?? c.id)),
               h("span.end-badge-level", LEVEL_NAMES[c.to] ?? c.to ?? ""),
             ];
             return open
