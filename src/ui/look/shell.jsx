@@ -36,6 +36,7 @@ import { TopBar, GameBar, WideBar, tabsFor } from "./bars.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
 import {
   LevelCard,
+  LockedCard,
   ModeCard,
   ModeCarousel,
   ModePicker,
@@ -246,7 +247,7 @@ export function PlayScreen({
 }) {
   const now = mode ? modes.find((m) => m.id === mode) : null;
   const name = returning && who?.state === "in" ? who.name : null;
-  const hello = now?.home?.hello ?? PLAY_TEXT.hello(name);
+  const hello = (!now?.locked && now?.home?.hello) || PLAY_TEXT.hello(name);
   return (
     <section class="lk-play" data-test="look-play" aria-label={PLAY_TEXT.play}>
       {wide ? (
@@ -267,7 +268,11 @@ export function PlayScreen({
           onAll={onModes}
         />
       ) : null}
-      {now ? (
+      {now?.locked ? (
+        <div class="lk-play-main">
+          <LockedCard key={now.id} mode={now} />
+        </div>
+      ) : now ? (
         <div class="lk-play-main">
           <ModeCard
             mode={now}
@@ -447,8 +452,10 @@ export function mountShell(
   // in a game mode, its Games stand where Pitches do
   const tabs = () =>
     (state.tabs ?? tabsFor(state.who.state)).map((id) =>
-      id === "pitches" && state.mode ? "games" : id,
+      id === "pitches" && state.mode && !lockedNow() ? "games" : id,
     );
+  const lockedNow = () =>
+    !!state.modes.find((m) => m.id === state.mode)?.locked;
   // a tab not shown yet that may still come: the account not heard, or this player has
   // it and its switches (chips, Locker) have not answered yet
   const mayCome = (id) =>
@@ -530,7 +537,7 @@ export function mountShell(
           }}
           onClose={closeOver}
         />
-      ) : state.over === "levels" && now?.id ? (
+      ) : state.over === "levels" && now?.id && !now.locked ? (
         <LevelCard
           title={MODES_TEXT.levels}
           levels={now.home?.levels ?? MODE_LEVELS}

@@ -77,10 +77,31 @@ or one under way with somebody else, offers Resume only: a game that was started
 always be finished. A link to a pitch of one still opens for a signed-in player, and the
 pitch server lets in who has a seat in its match. Setup and rematch check for a pause again.
 
-Home alone holds the offer back from a brand-new player, who sees Kubb until they have
-finished a game (`access.returning()`): a throw made, a finished lesson or match, or a
-finished mode game counts, and so do games on the account of somebody signed in on a new
-device, Kubb's or a mode's, one still under way too. A link or an invitation opens its mode for anybody.
+Home alone holds the modes back from a brand-new player, and shows them **locked** (Jamie,
+2026-12-24: not hidden, so that they are found). The rule, for every client:
+
+- **Who.** A player is new until one of these is true (`access.returning()`): this device
+  has finished a match, of Kubb or of a mode; it made a throw with the throw from before
+  4.0; or the signed-in account has a game, Kubb's or a mode's, one still under way too.
+  Throws or a lesson alone, with 4.0's throw, do not count.
+- **What is shown.** Every mode Home would offer a returning player, in the same order and
+  places, Kubb first and picked. Kubb is open. Each other one has its own picture (faded),
+  name and description, and a lock. A paused mode is left out, as it is for everybody, and
+  one with a game under way offers Resume only, never the lock.
+- **The words.** One line, the same for every mode: "Finish a game of Kubb to open this
+  mode." (`MODES_TEXT.locked`, in every language in `contract/words.json`).
+- **Looking at one.** The arrows, a swipe and the arrow keys go to a locked mode as to any
+  other. Its card has the line and a PLAY that is off. It has no level, no Play a friend, no
+  rules and no Games: Pitches keeps its tab. It is not kept as the mode picked, so the next
+  visit starts on Kubb.
+- **Choosing one.** A press on that PLAY, or on a locked mode in "Choose a mode", starts
+  nothing and opens nothing. The line is said again, and "Choose a mode" stays. Both can be
+  reached with the keyboard and say that they are off (`aria-disabled`, not `disabled`) and
+  why.
+- **Opening.** All open together as soon as the player is no longer new, with no reload. A
+  mode being looked at then becomes the one picked.
+
+A link or an invitation opens its mode for anybody, new or not.
 
 A guest plays any mode against the computer. A shared pitch, badges and chips need an
 account: the door of a shared pitch asks to sign in. "Play something else" is for a
@@ -216,9 +237,8 @@ It serves a staged build and polls that URL for a JSON command, retrying on 204.
 
 ## Home
 
-The 4.0 client shows Kubb alone until the first finish. Earlier play on
-this device or completed account games also qualify. A saved game stays
-reachable when its mode is turned off for new starts.
+A brand-new player sees the other modes locked until the first finished game ("Who may
+open one"). A saved game stays reachable when its mode is turned off for new starts.
 
 When other modes are available, the home screen shows the picked mode's
 picture (`art`, transparent, about 5:4) floating in the open middle where the speech bubble
