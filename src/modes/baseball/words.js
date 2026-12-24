@@ -27,11 +27,11 @@ export const count = (n) => COUNT[n] ?? String(n);
 export const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const many = (n, one, more = `${one}s`) =>
   `${count(n)} ${phrase(n === 1 ? one : more)}`;
-export const ordinal = (n) =>
+export const ordinal = (n, context = "inning") =>
   placeNumber(
     n,
     `${n}${{ 1: "st", 2: "nd", 3: "rd" }[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th"}`,
-    "inning",
+    context,
   );
 
 // The side at bat: away in the top, home in the bottom, and in a throw-off away until it
@@ -54,7 +54,7 @@ export const inningsOf = (view) =>
 export const lastInning = (view) => (view?.inning ?? 0) >= inningsOf(view);
 
 export const halfName = (view) =>
-  `${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} ${ordinal(view.inning)}`;
+  `${view.half === "bottom" ? phrase("Bottom") : phrase("Top")} ${ordinal(view.inning, "half")}`;
 
 // A game in a few words, for the list of games: "Bottom of the 4th, 3 to 3", the player's
 // own side (A against the computer) first.
