@@ -92,7 +92,11 @@
         "headers": {},
         "body": {
           "engine": "4.1",
-          "public": [],
+          "public": [
+            "baseball",
+            "power",
+            "speed"
+          ],
           "disabled": [],
           "beta": [
             "power"

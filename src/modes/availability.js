@@ -1,5 +1,7 @@
-// Account grants stay on this page. Only the public reply can populate the
-// offline menu; an error or an old server must not make a private grant public.
+// Which modes this page offers (docs/MODES.md "Who may open one"). A 4.x page offers every
+// mode it carries, to everybody, and takes away only those the last good `GET /modes` said
+// are paused (`disabled`), kept on the device. No answer, an old server's or an error
+// hides nothing. The build before 4.0 goes by the account's own list.
 import { apiCall } from "../net/api.js";
 import { prefs } from "../game/prefs.js";
 import { modeIds, modesFor } from "./index.js";
@@ -49,12 +51,7 @@ export function availability({
   const disabled = (id) => latest?.disabled?.includes(id) === true;
   const visible = (account) => {
     if (!stage4) return modesFor(account);
-    const personal = online() ? modesFor(account) : [];
-    return modeIds().filter(
-      (id) =>
-        !disabled(id) &&
-        (personal.includes(id) || latest?.public?.includes(id)),
-    );
+    return modeIds().filter((id) => !disabled(id));
   };
   const returning = () =>
     !stage4 ||

@@ -99,7 +99,10 @@ async function localJudge(kind, list, suggest) {
 import { memoryStore } from "../backend/api/memory-store.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { memoryAccountsStore } from "../backend/api/accounts-store.mjs";
-import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
+import {
+  MODE_POLICY,
+  modePolicy,
+} from "../backend/pitch-server/mode-policy.mjs";
 import { MODES_SK } from "../backend/api/modes-flag.mjs";
 import { giftsProblems } from "../backend/api/gifts.mjs";
 import { fakePlaces } from "../backend/api/accounts-services.mjs";
@@ -157,9 +160,9 @@ export async function startPitchServer({
   gifts = null,
   // game modes every account here plays: a list, by default KUBB_DEV_MODES's
   modes = (process.env.KUBB_DEV_MODES ?? "").split(",").filter(Boolean),
-  publicModes = (process.env.KUBB_DEV_PUBLIC_MODES ?? "")
-    .split(",")
-    .filter(Boolean),
+  // the public modes, as MODE_POLICY has them unless KUBB_DEV_PUBLIC_MODES names some
+  publicModes = process.env.KUBB_DEV_PUBLIC_MODES?.split(",").filter(Boolean) ??
+    MODE_POLICY.listed,
   disabledModes = (process.env.KUBB_DEV_DISABLED_MODES ?? "")
     .split(",")
     .filter(Boolean),

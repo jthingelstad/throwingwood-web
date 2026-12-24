@@ -1,4 +1,4 @@
-// The picture behind the home for an account that has game modes (docs/MODES.md "Home"):
+// The picture behind the home where there are game modes (docs/MODES.md "Home"):
 // the picked mode's `home.scenery`, over the Park. How far it is dimmed, its colour, its
 // size and its fade are the numbers on .lk-scenery (src/styles/game/modes.css).
 //

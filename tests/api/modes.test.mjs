@@ -7,7 +7,10 @@ import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
+import {
+  MODE_POLICY,
+  modePolicy,
+} from "../../backend/pitch-server/mode-policy.mjs";
 import {
   mayKeepHome,
   readModes,
@@ -475,6 +478,26 @@ both(
     assert.deepEqual(await told({ seq: 8 }), []);
     await s.store.put({ ...flag, ended: undefined });
     assert.deepEqual(await told({ seq: 8 }), []);
+    // that was a match of the preview's engine: one of 4.x's is anybody's, flag or none
+    const played = await s.pitches.getState(code);
+    const on = async (match) => {
+      const old = await s.pitches.getState(code);
+      const text = JSON.stringify({
+        ...JSON.parse(played.snap),
+        engine: { name: "kubb-engine", match },
+      });
+      assert.ok(
+        await s.pitches.putState(
+          code,
+          { ...old, snap: text, rev: old.rev + 1 },
+          old.rev,
+        ),
+      );
+    };
+    await on("4.0");
+    assert.deepEqual(await told({ seq: 10 }), []);
+    await on("4.1");
+    assert.deepEqual(await told({ seq: 10 }), ["web"]);
     // a turn is a mode's push, and says itself whole
     for (const bad of [
       { variant: undefined },
@@ -1934,6 +1957,96 @@ both(
       });
   },
   () => checking(),
+);
+
+both(
+  "a client that sends no header is answered byte for byte as before every mode was public",
+  async (s) => {
+    const none = await s.signIn("none@example.test");
+    const some = await s.signIn("some@example.test");
+    const had = await s.signIn("had@example.test");
+    for (const { cookie } of [none, some, had])
+      await s.call("PUT", "/account/card", {
+        cookie,
+        body: { name: "Brave Birch", king: "snow" },
+      });
+    await grantModes(s.store, some.id, ["baseball"], { now: s.now });
+    await grantModes(s.store, had.id, ["power"], { now: s.now });
+    await revokeModes(s.store, had.id, ["power"], { now: s.now });
+    const pitch = (await s.make(some.cookie, { variant: "baseball" })).json
+      .pitch.code;
+    const before = s.under(modePolicy()); // nothing public, as until 4.0
+    const now = s.under(MODE_POLICY);
+    const card = { pitch: "abcdefghjkmn" };
+    const calls = [
+      ["GET", "/account"],
+      ["POST", "/account/card-token", { body: card }],
+      ["GET", "/account/pitches"],
+      ["GET", "/account/pitches", { query: "variant=baseball" }],
+      ["GET", "/account/games"],
+      ["GET", "/account/games", { query: "variant=power" }],
+      ["GET", "/account/chips"],
+      ["GET", "/account/chips", { query: "variant=baseball" }],
+      ["GET", "/account/badges", { query: "variant=any" }],
+      ["GET", "/account/export"],
+      ["GET", `/pitch/${pitch}`],
+      ["GET", `/pitch/${pitch}`, { query: "variant=any" }],
+      ["POST", "/pitches", { body: { variant: "speed", mode: "invite" } }],
+      ["PUT", "/account/turn-notices", { body: { on: true } }],
+    ];
+    const seen = [];
+    for (const who of [none, some, had, { cookie: undefined }])
+      for (const [method, path, more = {}] of calls) {
+        const ask = async (through) => {
+          const r = await s.call(method, path, {
+            ...more,
+            cookie: who.cookie,
+            from: "10.9.9.9",
+            through,
+          });
+          return { status: r.status, headers: r.headers, body: String(r.body) };
+        };
+        const was = await ask(before);
+        assert.deepEqual(await ask(now), was, `${method} ${path}`);
+        seen.push(was.status);
+      }
+    assert.ok(seen.includes(200) && seen.includes(403), seen.join());
+    // the same accounts from a 4.x client have every mode, whatever their rows say
+    const headers = { "x-throwing-wood-modes": "4.1" };
+    for (const { cookie, id } of [none, some, had]) {
+      const rows = await readModes(s.store, id);
+      const { account } = (
+        await s.call("GET", "/account", { cookie, headers, through: now })
+      ).json;
+      assert.deepEqual(account.modes, ["baseball", "power", "speed"]);
+      assert.equal(account.modesEnded, undefined);
+      const token = (
+        await s.call("POST", "/account/card-token", {
+          cookie,
+          headers,
+          body: card,
+          through: now,
+        })
+      ).json.card;
+      assert.deepEqual(
+        JSON.parse(Buffer.from(token.split(".").at(-2), "base64url")).m,
+        ["baseball", "power", "speed"],
+      );
+      for (const variant of ["baseball", "power", "speed"])
+        assert.equal(
+          (
+            await s.call("POST", "/pitches", {
+              cookie,
+              headers,
+              body: { variant, mode: "invite" },
+              through: now,
+            })
+          ).status,
+          201,
+        );
+      assert.deepEqual(await readModes(s.store, id), rows, "rows left alone");
+    }
+  },
 );
 
 both(

@@ -1,4 +1,4 @@
-// The home's game modes (docs/MODES.md "Home"), for an account that has some: the mode's
+// The home's game modes (docs/MODES.md "Home"): the mode's
 // picture floating in the open middle with an arrow either side, the picker of them all,
 // and a mode's own card in the Backyard's place. Kubb is the first of the list, with no id.
 //

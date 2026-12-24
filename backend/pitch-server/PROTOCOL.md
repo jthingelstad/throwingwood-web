@@ -43,7 +43,7 @@ player's `me.throw` stays at its seat's level (section 5 "me"). Nothing new is s
 nothing is refused: a change is dropped as a bad name is, and the `member` frame says what
 was kept, so every app from before reads it as it always did.
 
-**A game mode's pitch** (server 50, 2026-12-21; a preview for flagged accounts): a pitch
+**A game mode's pitch** (server 50, 2026-12-21; every account of a 4.x client, a flagged one of an earlier client: API.md "Modes"): a pitch
 whose record says `variant` takes only joins that name that mode with a card that may play
 it, keeps a match for a week and lets an account take its seat up from any device (section
 4e). Every other pitch answers exactly as before.
@@ -707,13 +707,13 @@ start (`race` in `variants.mjs`).
   - One that names a mode is refused `variant`, with `variant` (the pitch's mode), a
     `message` to show and `why`:
 
-| `why`                                       | What it means                      | What to do            |
-| ------------------------------------------- | ---------------------------------- | --------------------- |
-| `card`                                      | no card came                       | sign in               |
-| `expired`                                   | the card is out of date            | get a new one, rejoin |
-| `account`                                   | the account does not have the mode | say `message`; stop   |
-| `other`                                     | the pitch plays another mode       | open the pitch in it  |
-| `invalid`, `off` or another of section 3b's | the card could not be read         | a new one once; stop  |
+| `why`                                       | What it means                                                              | What to do                  |
+| ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------- |
+| `card`                                      | no card came                                                               | sign in                     |
+| `expired`                                   | the card is out of date                                                    | get a new one, rejoin       |
+| `account`                                   | the mode is paused, or the account of a client before 4.0 does not have it | say it is unavailable; stop |
+| `other`                                     | the pitch plays another mode                                               | open the pitch in it        |
+| `invalid`, `off` or another of section 3b's | the card could not be read                                                 | a new one once; stop        |
 
 A client that has only a link asks the api which mode it is (`GET
 pitch/<code>?variant=any`). A member already on when its account loses the mode is not put

@@ -1,7 +1,7 @@
 // "Play something else" (docs/MODES.md): the host picks another game mode, or Kubb, and
 // everyone on the pitch goes to a new pitch in it. A pitch keeps its mode for life, so the
 // host's page makes the new one, tells the pitch (backend/pitch-server/PROTOCOL.md section
-// 5 "move"), and goes there too. Only a page whose account has game modes is given this.
+// 5 "move"), and goes there too. Only a signed-in host is given this.
 import { phrase, wordTable } from "../game/translate.js";
 import { h, button } from "../ui/dom.js";
 import { goTo } from "../game/leave-guard.js";

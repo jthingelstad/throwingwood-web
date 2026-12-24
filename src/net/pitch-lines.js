@@ -32,8 +32,8 @@ export function namesLine(names) {
 const START_REFUSED = wordTable({
   options:
     "Reload to get the newest version, then start: this game has an option yours does not know.",
-  variant:
-    "A player here no longer has this game mode, so another game cannot start.",
+  // a mode paused while its pitch waits
+  variant: "This mode is currently unavailable.",
 });
 export const startRefused = (err) => START_REFUSED[err?.code] ?? err?.message;
 

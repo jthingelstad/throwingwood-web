@@ -529,7 +529,7 @@ export class Pitch {
   }
   lanesAnswered() {}
 
-  // PLAY SOMETHING ELSE: the host's, on a page whose account has game modes
+  // PLAY SOMETHING ELSE: a signed-in host's, on a page with game modes
   // (`env.others`, src/main.js), between matches; null when there is nothing to offer.
   playOther() {
     const { others, room } = this;
