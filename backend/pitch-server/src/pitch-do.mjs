@@ -304,6 +304,10 @@ export class PitchDO extends DurableObject {
     // worked out before the room is counted, so nothing awaits between the count and
     // the accept (concurrent upgrades would otherwise all pass room())
     const addr = await placeHash(request, this.env.PUSH_SECRET, code);
+    // counted before the record is read: an address over its new pitches is refused
+    // without a read of the api for each code it tries
+    const over = await this.makes(request);
+    if (over) return over;
     await this.readRecord(code);
     // A successful null answer also stamps recordAt (a legacy pitch). Local
     // development without a record service and the three houses need no read.
@@ -316,7 +320,7 @@ export class PitchDO extends DurableObject {
         status: 503,
         headers: { "Retry-After": String(OBJECT.recordRetryMs / 1000) },
       });
-    const refused = (await this.makes(request)) ?? this.room();
+    const refused = this.room();
     if (refused) return refused;
     const [client, server] = Object.values(new WebSocketPair());
     const conn = newConn();
