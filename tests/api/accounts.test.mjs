@@ -749,29 +749,41 @@ for (const kind of ["memory", "dynamo"]) {
     assert.doesNotMatch(codeMail.text, /https?:/);
   });
 
-  test(`${kind}: a recovery code is sent in every language the game offers`, async () => {
-    const subjects = new Set();
-    for (const language of Object.keys(WORDS)) {
-      const s = setup({ kind, identityFlags: { accountRecovery: true } });
-      const { res, cookie } = await s.signIn();
-      const { id: account } = res.json.account;
-      const set = await s.call("PUT", "/account/language", {
-        cookie,
-        body: { account, language },
-      });
-      assert.equal(set.status, 200, language);
-      const recovery = await s.call("POST", "/account/recovery/start", {
-        cookie,
-        body: { account, email: "safety@example.test" },
-      });
-      assert.equal(recovery.status, 202, language);
-      const mail = s.mails.at(-1);
-      assert.match(mail.text, /\b\d{6}\b/, language);
-      assert.match(mail.subject, /Throwing Wood/, language);
-      subjects.add(mail.subject);
-    }
+  test(`${kind}: every mail is sent in every language the game offers`, async () => {
+    const seen = { signin: new Set(), recovery: new Set() };
+    // chosen in Settings, or only what the device said
+    for (const field of ["language", "deviceLanguage"])
+      for (const language of Object.keys(WORDS)) {
+        const s = setup({ kind, identityFlags: { accountRecovery: true } });
+        const { res, cookie } = await s.signIn();
+        const { id: account } = res.json.account;
+        const set = await s.call("PUT", "/account/language", {
+          cookie,
+          body: { account, [field]: language },
+        });
+        assert.equal(set.status, 200, language);
+        const mailed = (kindOf) => {
+          const mail = s.mails.at(-1);
+          for (const text of [mail.subject, mail.text, mail.html]) {
+            assert.ok(text, `${language} ${kindOf}`);
+            assert.doesNotMatch(text, /undefined|null|NaN|\[object|\$\{/);
+          }
+          assert.match(mail.text, /\d{3} ?\d{3}/, language);
+          seen[kindOf].add(mail.subject + mail.text.replace(/\d|#t=\S+/g, ""));
+          return mail;
+        };
+        assert.equal((await s.start()).status, 202, language);
+        assert.ok(mailed("signin").html.includes(`<html lang="${language}"`));
+        const recovery = await s.call("POST", "/account/recovery/start", {
+          cookie,
+          body: { account, email: "safety@example.test" },
+        });
+        assert.equal(recovery.status, 202, language);
+        mailed("recovery");
+      }
     // each in its own words: a language missing here would fall back to English
-    assert.equal(subjects.size, Object.keys(WORDS).length);
+    assert.equal(seen.signin.size, Object.keys(WORDS).length);
+    assert.equal(seen.recovery.size, Object.keys(WORDS).length);
   });
 
   test(`${kind}: the card: a generated name, a king, a city from the search`, async () => {

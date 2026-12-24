@@ -1,6 +1,7 @@
 // Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by a flagged
 // account, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
+import { WORDS } from "../../backend/api/words/index.mjs";
 import { createModeChecks, waitAfter } from "../../backend/api/mode-checks.mjs";
 import { memoryAccountsStore } from "../../backend/api/accounts-store.mjs";
 import { gameId, sentId } from "../../backend/api/game-id.mjs";
@@ -452,6 +453,19 @@ both(
       heard.sent[0].text,
       /^Det är din tur på .+\. Tryck för att spela\.$/,
     );
+    const texts = new Set();
+    let at = 5;
+    for (const language of Object.keys(WORDS)) {
+      const set = await s.call("PUT", "/account/language", {
+        cookie: b.cookie,
+        body: { account: b.id, language },
+      });
+      assert.equal(set.status, 200, language);
+      assert.deepEqual(await told({ seq: (at += 100) }), ["web"], language);
+      assert.doesNotMatch(heard.sent[0].text, /undefined|null|\[object|\$\{/);
+      texts.add(heard.sent[0].text);
+    }
+    assert.equal(texts.size, Object.keys(WORDS).length);
     const c = await s.signIn("c@example.com");
     assert.equal((await put(c, { on: false })).status, 404);
     // an account whose mode was taken away hears of a match that began before, and no other
