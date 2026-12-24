@@ -371,6 +371,55 @@
   }
 }
 
+/* a mode a brand-new player cannot open yet: its picture faded, a lock by its name */
+.lk-locked .lk-mode-art {
+  opacity: 0.8;
+  filter: grayscale(0.9);
+}
+.lk-lock {
+  width: 26px;
+  height: 31px;
+  margin: -52px 0 3px;
+  padding: 6px 8px;
+  box-sizing: content-box;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  position: relative;
+}
+.lk-modes-grid .lk-locked {
+  cursor: default;
+}
+.lk-lock-place {
+  display: grid;
+  place-items: center;
+}
+.lk-lock-place .lk-lock {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.lk-big[aria-disabled="true"] {
+  border-color: var(--muted);
+  background: var(--paper);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: default;
+}
+.lk-said-again {
+  animation: lk-said-again 0.3s ease-out;
+}
+@keyframes lk-said-again {
+  30% {
+    transform: translateX(-5px);
+  }
+  70% {
+    transform: translateX(5px);
+  }
+}
+
 /* the mode's card, in the Backyard card's place */
 .lk-backyard:has(> .lk-mode-tag) {
   position: relative;
@@ -471,17 +520,17 @@ button.lk-tile {
 .lk-wide .lk-modes-grid {
   display: flex;
   justify-content: center;
-  gap: 48px;
-  width: auto;
+  gap: min(48px, 2.4vw);
+  width: 100%;
 }
 .lk-wide .lk-modes-grid .lk-mode {
-  width: 300px;
+  flex: 0 1 300px;
 }
 .lk-wide .lk-modes-grid .lk-mode-art {
-  width: 260px;
+  width: min(260px, 100%);
 }
 .lk-wide .lk-modes-grid .lk-mode-name {
-  font-size: 40px;
+  font-size: min(40px, 3.4vw);
 }
 
 /* the computer's level */
