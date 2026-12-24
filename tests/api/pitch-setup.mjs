@@ -13,6 +13,7 @@ import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { sign } from "../../backend/api/push.mjs";
 import { NAMES } from "../../backend/pitch-server/names.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 
 export const T0 = Date.UTC(2026, 11, 10, 18, 0, 0);
 export const ORIGIN = "https://play.throwingwood.com";
@@ -21,7 +22,7 @@ export const CARD_KEY = "test-card-key-not-a-secret";
 
 export function setup({
   kind = "memory",
-  policy,
+  policy = OPEN_MODES,
   socialLimits = SOCIAL_LIMITS,
   // typed names (backend/api/typed-names.mjs) with a stand-in judge, or null: off
   typedNames = null,

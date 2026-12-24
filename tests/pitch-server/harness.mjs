@@ -3,6 +3,7 @@
 // object must, so the tests can drive a pitch and put it to sleep.
 import { rebuildPitch, step } from "../../backend/pitch-server/core.mjs";
 import { effectRunner } from "../../backend/pitch-server/effects.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 
 export const CODE = "k7mpq2rstw";
 export const id = (name) => `${name}-member-id`; // made-up member ids, 8+ characters
@@ -13,6 +14,7 @@ const clone = (x) =>
 export class Harness {
   constructor({ options, now = 1_000_000, code = CODE } = {}) {
     this.code = code;
+    options = { disabledModes: OPEN_MODES.client.disabled, ...options };
     this.options = options;
     this.now = now;
     this.store = {};

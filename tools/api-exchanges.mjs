@@ -28,6 +28,8 @@ import {
 import { seatCommitment, seatProof } from "../backend/api/badges.mjs";
 import { sign } from "../backend/api/push.mjs";
 import { grantModes } from "../backend/api/modes-flag.mjs";
+import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
+import { VARIANTS } from "../backend/pitch-server/variants.mjs";
 import { memoryRecords } from "../backend/api/records.mjs";
 import { NAMES } from "../backend/pitch-server/names.mjs";
 
@@ -301,6 +303,8 @@ function world(rng) {
   const records = memoryRecords();
   const reportsKept = [];
   const api = createApi({
+    // every mode open, so a pause (mode-policy.mjs) leaves the recorded exchanges alone
+    policy: modePolicy({ publicModes: VARIANTS }),
     store: pitches,
     origins: [ORIGIN],
     now,

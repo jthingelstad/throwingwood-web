@@ -7,10 +7,7 @@ import { gameId, sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import {
-  MODE_POLICY,
-  modePolicy,
-} from "../../backend/pitch-server/mode-policy.mjs";
+import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
 import {
   mayKeepHome,
   readModes,
@@ -22,6 +19,7 @@ import { SOCIAL_LIMITS } from "../../backend/api/social.mjs";
 import { MODE_CHIPS } from "../../backend/api/mode-chips.mjs";
 import { seatCommitment, seatProof } from "../../backend/api/badges.mjs";
 import { MODES } from "../../backend/pitch-server/variants.mjs";
+import { OPEN_MODES } from "../open-modes.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 
 const MINUTE = 60_000;
@@ -1976,7 +1974,7 @@ both(
     const pitch = (await s.make(some.cookie, { variant: "baseball" })).json
       .pitch.code;
     const before = s.under(modePolicy()); // nothing public, as until 4.0
-    const now = s.under(MODE_POLICY);
+    const now = s.under(OPEN_MODES);
     const card = { pitch: "abcdefghjkmn" };
     const calls = [
       ["GET", "/account"],
