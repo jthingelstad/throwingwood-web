@@ -496,7 +496,7 @@ function backSection(base) {
     <ul class="back__list">
       <li>Three more <a href="/modes/">game modes</a>: Baseball Kubb, Speed Kubb and Power Kubb, which is in beta.</li>
       <li>A new throw: a hand swings the baton and you tap three times. Practice has a lesson.</li>
-      <li>The game in English, Swedish, German or Spanish.</li>
+      <li>The game in English, Swedish, German, Spanish, Danish, French or Dutch.</li>
       <li>Chips and badges in every game.</li>
     </ul>
   </div>

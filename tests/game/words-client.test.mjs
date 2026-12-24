@@ -19,13 +19,20 @@ before(async () => {
   if (!available) return;
   env = await serve({ stage4: true });
   const dir = `${env.root}/assets`;
-  const and = { sv: "OCH", de: "UND", es: "Y" };
+  const and = {
+    sv: "OCH",
+    de: "UND",
+    es: "Y",
+    da: "OG",
+    fr: "ET",
+    nl: "EN",
+  };
   for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".js"))) {
     const text = fs.readFileSync(`${dir}/${f}`, "utf8");
     for (const [code, word] of Object.entries(and))
       if (text.includes(`" AND ":" ${word} "`)) files[code] = `/assets/${f}`;
   }
-  assert.equal(new Set(Object.values(files)).size, 3, "a file a language");
+  assert.equal(new Set(Object.values(files)).size, 6, "a file a language");
 });
 after(() => env?.close());
 
@@ -198,6 +205,63 @@ browserTest(
     await heading(page, "Inställningar");
     await page.locator("[data-test=settings-language] [data-value=de]").click();
     await heading(page, "Einstellungen");
+    await page.context().close();
+  },
+);
+
+browserTest(
+  "under the language, a wrong translation can be reported, and says which",
+  async () => {
+    const sent = [];
+    const page = await open(
+      env,
+      `/settings/?api=${encodeURIComponent(`${env.base}/api/`)}`,
+      "portrait",
+      {
+        context: { locale: "da-DK" },
+        routes: {
+          "**/api/report": (route) => {
+            sent.push(route.request().postDataJSON().r);
+            return route.fulfill({ json: { ok: true } });
+          },
+        },
+      },
+    );
+    await heading(page, "Indstillinger");
+    const link = page.locator("[data-test=translation-wrong]");
+    await link.click();
+    const card = page.locator("[data-test=report-card]");
+    await card.waitFor();
+    assert.equal(await page.locator(".report-kind").count(), 0);
+    // Escape closes the card and leaves Settings where it is
+    await page.keyboard.press("Escape");
+    await card.waitFor({ state: "detached" });
+    assert.match(page.url(), /\/settings\//);
+    await link.click();
+    await page.fill("[data-test=report-text]", "KAST lyder forkert");
+    await page.click("[data-test=report-send]");
+    await page.click("[data-test=report-done]");
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].language, "da");
+    assert.equal(sent[0].mode, "settings");
+    assert.equal(sent[0].text, "KAST lyder forkert");
+    // English is what the game is written in: nothing to report there
+    await page.locator("[data-test=settings-language] [data-value=en]").click();
+    await heading(page, "Settings");
+    assert.equal(await link.count(), 0);
+    // the same from Home's Settings
+    await page.locator("[data-test=settings-language] [data-value=nl]").click();
+    await heading(page, "Instellingen");
+    await page.goto(
+      `${env.base}${HOME}&api=${encodeURIComponent(`${env.base}/api/`)}`,
+    );
+    await page.click("[data-test=home-settings]");
+    await link.click();
+    await card.waitFor();
+    await page.fill("[data-test=report-text]", "WORP");
+    await page.click("[data-test=report-send]");
+    await page.click("[data-test=report-done]");
+    assert.equal(sent.at(-1).language, "nl");
     await page.context().close();
   },
 );

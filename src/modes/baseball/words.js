@@ -134,7 +134,7 @@ export function flash(event, view, name) {
         word:
           n === 1 && language.code === "en"
             ? phrase("Run!")
-            : localize("baseball.runs", { count: n }) + "!",
+            : sentence`${localize("baseball.runs", { count: n })}!`,
         sub:
           inning > n
             ? sentence`+${n} · ${inning} this inning`

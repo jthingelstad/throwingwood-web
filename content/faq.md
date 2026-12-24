@@ -30,7 +30,7 @@ Yes, against a bot or in practice, once the game has loaded on your device. Play
 
 ### Which languages does the game speak?
 
-English, Swedish, German and Spanish. It follows your device, and you can choose one in Settings. This website is in English.
+English, Swedish, German, Spanish, Danish, French and Dutch. It follows your device, and you can choose one in Settings. This website is in English.
 
 ### How do I play with friends?
 

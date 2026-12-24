@@ -565,11 +565,16 @@ async function bootSettings() {
     home,
     names,
     release: config.release,
+    onWrong: apiUrl() ? translationReport : null,
   });
   count.screen("/settings");
   if (testing) window.__kubb = { config, engine, names, counted };
   document.body.dataset.ready = "1";
 }
+
+// Settings, "Does a translation sound wrong?": the feedback card, with no game open
+const translationReport = () =>
+  openReport(ui, { translation: true, config, url: apiUrl() });
 
 // The account the You and Settings tabs show (src/ui/account.js accountModel), made
 // each time one of them opens, while accounts are on (socialOn("accounts")); else null.
@@ -818,6 +823,7 @@ async function bootHome() {
               ? { text: config.release.text }
               : null,
             onBack,
+            onWrong: apiUrl() ? translationReport : null,
             onClose: (why) => {
               closed = true;
               if (why !== "tab" && why !== "back") onClose?.(why);
@@ -1777,8 +1783,9 @@ async function boot() {
   );
   // Feedback goes to the api: none in this build, no SEND FEEDBACK.
   const report = apiUrl()
-    ? () =>
+    ? ({ translation = false } = {}) =>
         openReport(ui, {
+          translation,
           game,
           mode,
           config,

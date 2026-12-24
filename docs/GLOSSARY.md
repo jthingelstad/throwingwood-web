@@ -81,7 +81,7 @@ Read 2026-12-23.
 | base kubb                    | basekubb                                 | 1, 2, 3 |
 | field kubb                   | feltkubb                                 | 1, 2, 3 |
 | penalty (punishment) kubb    | strafkubb                                | 1       |
-| throw kubbs in, inkast       | kaste ud, udkast                         | 1, 2    |
+| throw kubbs in, inkast       | kaste ind, indkast                       | ours    |
 | raise a kubb                 | rejse                                    | 1, 2, 3 |
 | knock down, topple           | vælte                                    | 1, 2, 3 |
 | throw (verb, noun)           | kaste, kast                              | 1, 2, 3 |
@@ -100,6 +100,7 @@ Read 2026-12-23.
 | bot                          | bot, botter                              | ours    |
 
 - The World Championship sheet writes kubbe and baselinie. Today's Danish pages write kubber and baglinje.
+- The rule sheets (1, 2) say kaste ud. To anybody who does not know kubb that is to throw away, and udkast is a draft, so the game says kaste ind.
 - The game is also sold as kongespil and vikingespil. Always say kubb.
 
 Danish sources, read 2026-12-23:

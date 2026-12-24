@@ -16,7 +16,7 @@ import { CHECK_LABEL, showCheck } from "../controller-check.jsx";
 // /settings/ page's (src/ui/settings.js settingsCard, deviceRows); the rows here write
 // the same prefs (prefsDevice).
 //
-//   openSettingsTab(host, { dev, model, release, onBack, onClose })
+//   openSettingsTab(host, { dev, model, release, onBack, onClose, onWrong })
 //     dev    src/ui/settings.js prefsDevice
 //     model  the account (accountModel), or null while accounts are off
 //   -> { el, close(why) }
@@ -153,7 +153,7 @@ function GuestName({ dev, redraw }) {
   );
 }
 
-export function Settings({ dev, model, release, onBack }) {
+export function Settings({ dev, model, release, onBack, onWrong }) {
   const [, bump] = useState(0);
   const redraw = () => bump((n) => n + 1);
   const [pick, setPick] = useState(null);
@@ -274,6 +274,13 @@ export function Settings({ dev, model, release, onBack }) {
                 {lang.error}
               </p>
             ) : null}
+            {lang.wrong && onWrong ? (
+              <Row
+                label={lang.wrong}
+                test="translation-wrong"
+                onClick={onWrong}
+              />
+            ) : null}
           </div>
         </Section>
         {a ? (
@@ -353,12 +360,18 @@ export function Settings({ dev, model, release, onBack }) {
 
 export function openSettingsTab(
   host,
-  { dev, model = null, release = null, onBack, onClose = null },
+  { dev, model = null, release = null, onBack, onClose = null, onWrong = null },
 ) {
   let closed = false;
   const screen = mountScreen(
     host,
-    <Settings dev={dev} model={model} release={release} onBack={onBack} />,
+    <Settings
+      dev={dev}
+      model={model}
+      release={release}
+      onBack={onBack}
+      onWrong={onWrong}
+    />,
     { cls: "lk-screen lk-screen-over" },
   );
   return {

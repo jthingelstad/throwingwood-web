@@ -327,13 +327,14 @@ export function prefsDevice(store = prefs, names, hand4 = false) {
 // the web game's page, with DONE back to it. The engine is loaded for the names only.
 export function openSettingsPage(
   root,
-  { home, names, release = null, hand4 = false },
+  { home, names, release = null, hand4 = false, onWrong = null },
 ) {
   const dev = prefsDevice(prefs, names, hand4);
   // the card is the page: its title is the page's one h1
   const body = settingsCard(dev, {
     done: home,
     release,
+    onWrong,
     heading: "h1",
   });
   root.append(h("div.scrim", body.el));
@@ -442,6 +443,11 @@ export function languageRow() {
         : null,
     onPick: (value) =>
       language.select(value === "auto" ? null : value, openedFor),
+    // under the language, while the game speaks another than its own
+    wrong:
+      language.code === "en"
+        ? null
+        : phrase("Does a translation sound wrong? Tell us."),
   };
 }
 
@@ -455,10 +461,11 @@ export function languageRow() {
 // listens for). release: { text } or null. heading: the title's element, "h2" over a
 // match, "h1" where the card is the page. It is drawn again when signing in or out
 // turns the name row on or off.
+// onWrong: opens the feedback card about a translation (src/ui/report.js), or null.
 // inPage: inside a page that has its own head (openSettingsOver): no title and no DONE
 export function settingsCard(
   dev,
-  { done, release = null, heading = "h2", inPage = false },
+  { done, release = null, heading = "h2", inPage = false, onWrong = null },
 ) {
   const picker = h("section.you-section.settings-language", {
     "data-test": "settings-language",
@@ -478,6 +485,11 @@ export function settingsCard(
       h("span.you-label", row.label),
       bar,
       h("p.you-muted", { role: "status" }, row.error ?? row.locked ?? row.note),
+      row.wrong && onWrong
+        ? button(row.wrong, onWrong, "quiet settings-wrong", {
+            "data-test": "translation-wrong",
+          })
+        : "",
     );
     if (held && !row.locked)
       bar

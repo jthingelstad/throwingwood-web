@@ -9473,5 +9473,20 @@
     "sv": "Du behöver ett gratiskonto för att spela tillsammans.",
     "de": "Zum gemeinsamen Spielen brauchst du ein kostenloses Konto.",
     "es": "Necesitas una cuenta gratuita para jugar con otras personas."
+  },
+  "Does a translation sound wrong? Tell us.": {
+    "sv": "Låter en översättning fel? Berätta för oss.",
+    "de": "Klingt eine Übersetzung falsch? Sag es uns.",
+    "es": "¿Suena mal una traducción? Cuéntanoslo."
+  },
+  "Which words are wrong, and what would you say instead?": {
+    "sv": "Vilka ord är fel, och vad skulle du säga i stället?",
+    "de": "Welche Wörter sind falsch, und was würdest du stattdessen sagen?",
+    "es": "¿Qué palabras están mal y qué dirías en su lugar?"
+  },
+  "This sends what you typed, your language and the game's version. It is kept privately and not published.": {
+    "sv": "Det du skrev skickas med ditt språk och spelets version. Det sparas privat och publiceras inte.",
+    "de": "Gesendet werden dein Text, deine Sprache und die Version des Spiels. Das bleibt privat und wird nicht veröffentlicht.",
+    "es": "Se envía lo que escribiste, tu idioma y la versión del juego. Se guarda en privado y no se publica."
   }
 }

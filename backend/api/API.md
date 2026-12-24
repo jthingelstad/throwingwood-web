@@ -52,9 +52,9 @@ whole contract: nothing here needs the retired `docs/ROOMS.md`.
 ### report
 
 `r` as the clients build it (`src/net/report.js`): `kind` (`"throw"`, the default, or
-`"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`), `happened` and `should`
+`"feedback"`), `mode` (`practice`, `solo`, `watch`, `pitch`, or `settings` for feedback sent from Settings with no game open), `happened` and `should`
 (throw: text, 1000 characters each, at least one not blank) or `text` (feedback: 2000
-characters after trimming), optional `pitch` (a code), `client`, `engine`, optional `paint`, and the game
+characters after trimming), optional `pitch` (a code), `client`, `engine`, `language` (two letters, the one the game was in), optional `paint`, and the game
 as it stood. At most 64 KB. A game mode's match adds `variant`, the mode, and `game`, which
 of its games where it has several ("Modes"); both are kept as sent, and absent for Kubb.
 
@@ -751,7 +751,7 @@ the vendored engine's `core/scenes.lua` by a test). A body is at most 4 KB.
 ### Language
 
 Private account responses and the export can include `language` and
-`deviceLanguage`. Each is a supported base code (`en`, `sv`, `de` or `es`). With no
+`deviceLanguage`. Each is a supported base code (`en`, `sv`, `de`, `es`, `da`, `fr` or `nl`). With no
 `language`, Automatic follows each device's preferred languages in order,
 matching regional tags to supported base codes and falling back to English.
 Use the player's choice only while signed in. Keep guest choices local.

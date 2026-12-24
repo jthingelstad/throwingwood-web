@@ -28,6 +28,7 @@ import {
   REPORT_MODES as CLIENT_MODES,
   ReportError,
   captureReport,
+  captureSettings,
   reportMessage,
   reportReady,
   sendReport,
@@ -174,6 +175,25 @@ const feedback = (extra = {}) => ({
   mode: "solo",
   text: "Love the sound.",
   ...extra,
+});
+
+test("feedback from Settings has no game and says which language was on", async () => {
+  const h = harness();
+  const state = captureSettings({
+    config: { version: "4.0.0", commit: "abc" },
+    win: { innerWidth: 375, innerHeight: 667, devicePixelRatio: 2 },
+    now: () => T0,
+  });
+  const { r } = reportMessage(state, { kind: "feedback", text: "KASTA" });
+  assert.equal(r.mode, "settings");
+  assert.equal(r.language, "en");
+  assert.equal(r.snapshots, undefined);
+  assert.deepEqual((await h.post(r)).json, { ok: true });
+  assert.equal(JSON.parse(h.kept()[0].text).report.language, "en");
+  const lines = describeReport({ t: T0, report: { ...r, language: "da" } });
+  assert.ok(lines.includes("  Language: da"));
+  const bad = await h.post(feedback({ language: "dansk" }));
+  assert.equal(bad.json.error, "bad-message");
 });
 
 test("a report with no kind is a throw report, kept with kind throw (older clients)", async () => {
