@@ -113,19 +113,13 @@ for (const [size, viewport] of [
         await page.keyboard.press("ArrowRight");
         assert.equal(await now(page), id);
         assert.equal(await get(page, "mode-locked-line").textContent(), LINE);
-        const play = get(page, "mode-locked-play");
-        await play.focus();
-        await page.keyboard.press("Enter");
-        await play.click({ force: true });
-        assert.equal(
-          await page
-            .locator("[data-test=mode-locked] [role=status]")
-            .textContent(),
-          LINE,
-        );
+        const card = get(page, "mode-locked");
+        assert.equal(await card.locator("a, button").count(), 0);
         await nothingStarted(page);
-        const [a, b] = [await play.boundingBox(), page.viewportSize()];
-        assert.ok(a.y + a.height <= b.height, "PLAY's place is in view");
+        const label = await get(page, "modes").getAttribute("aria-label");
+        assert.ok(label.includes(LINE), "a screen reader hears why");
+        const [a, b] = [await card.boundingBox(), page.viewportSize()];
+        assert.ok(a.y + a.height <= b.height, "the card is in view");
         await shot(id);
       }
       // only looked at: Home comes back to Kubb
@@ -177,5 +171,40 @@ browserTest(
       await page.locator("[data-test=modes-all] [aria-disabled]").count(),
       0,
     );
+  },
+);
+
+browserTest(
+  "a paused mode stays hidden from a new player, and a link opens a locked one",
+  { timeout: 120000 },
+  async (t) => {
+    const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
+    t.after(() => ctx.close());
+    const page = await ctx.newPage();
+    await page.route("**/api/modes", (r) =>
+      r.fulfill({
+        json: {
+          engine: "4.1",
+          public: ["baseball", "speed", "power"],
+          beta: [],
+          disabled: ["power"],
+        },
+      }),
+    );
+    await page.goto(site.base + HOME);
+    await page.waitForFunction(
+      () => !!localStorage.getItem("kubb:publicModes"),
+    );
+    await page.reload();
+    await get(page, "mode-now").click();
+    const tiles = page.locator("[data-test=modes-all] [data-mode]");
+    const ids = await tiles.evaluateAll((all) =>
+      all.map((e) => e.dataset.mode),
+    );
+    assert.ok(ids.includes("baseball") && !ids.includes("power"), ids.join());
+    await page.goto(
+      `${site.base}/p/k7m2qx4pz9ab?solo=1&variant=baseball&play=1&nohowto=1`,
+    );
+    await page.waitForSelector("[data-test=setup-go]", { timeout: 60000 });
   },
 );

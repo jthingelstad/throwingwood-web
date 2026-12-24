@@ -401,24 +401,6 @@
   border: 0;
   background: none;
 }
-.lk-big[aria-disabled="true"] {
-  border-color: var(--muted);
-  background: var(--paper);
-  color: var(--muted);
-  box-shadow: none;
-  cursor: default;
-}
-.lk-said-again {
-  animation: lk-said-again 0.3s ease-out;
-}
-@keyframes lk-said-again {
-  30% {
-    transform: translateX(-5px);
-  }
-  70% {
-    transform: translateX(5px);
-  }
-}
 
 /* the mode's card, in the Backyard card's place */
 .lk-backyard:has(> .lk-mode-tag) {
