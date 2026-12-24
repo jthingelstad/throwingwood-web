@@ -90,6 +90,7 @@ import {
   saveOf,
   keepSave,
   keptSave,
+  newerKept,
   SAVE_KEY,
   readSave,
   clearSave,
@@ -2168,7 +2169,10 @@ function startSolo(
   const play = async (o) => {
     if (config.stage4) {
       if (releaseSlot) return;
-      releaseSlot = await takeSlot("kubb", null, () => prefs.get(SAVE_KEY));
+      // a newer version's match in the slot stops no other match (NEWER_SAVE_WORDS)
+      releaseSlot = await takeSlot("kubb", null, () =>
+        newerKept(engines.carried()) ? null : prefs.get(SAVE_KEY),
+      );
       if (!releaseSlot) return occupied();
     }
     share?.destroy();
@@ -2209,7 +2213,8 @@ function startSolo(
       start: startStamp(now),
     });
     countStart(o);
-    if (await own(playingId())) keep(!config.stage4);
+    if (await own(playingId()))
+      keep(!config.stage4 || newerKept(engines.carried()));
     else if (config.stage4) occupied();
   };
   game.onNeed = (need) => {

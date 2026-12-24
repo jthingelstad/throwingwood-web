@@ -1,7 +1,7 @@
 // Real paired tabs and an eight-lane Kubb 99 game on the candidate build.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { saveOf } from "../../src/game/solo-save.js";
 import { serve, played, VIEWPORTS } from "./browser.mjs";
@@ -178,5 +178,75 @@ browserTest(
     await again.click();
     await p.waitForFunction(() => window.__kubb.game.need.kind !== "over");
     assert.equal(await version(), "4.1.0");
+  },
+);
+
+// Codex on web #835: the slot's guard refused every other match while a newer version's
+// was in it, right after the card had said that one could be played.
+const newerSave = (engine) => ({
+  ...JSON.parse(readFileSync("tests/fixtures/solo-save-4.1.json", "utf8")),
+  engine,
+});
+const putOnce = (p, entries) =>
+  p.addInitScript((entries) => {
+    if (sessionStorage.getItem("qa-put")) return;
+    sessionStorage.setItem("qa-put", "1");
+    for (const [key, value] of Object.entries(entries))
+      localStorage.setItem("kubb:" + key, JSON.stringify(value));
+  }, entries);
+
+browserTest(
+  "a newer version's match lets another one start, and is set aside whole",
+  async (t) => {
+    const p = await player(t);
+    const newer = newerSave("99.0");
+    await putOnce(p, { soloMatch: newer });
+    await p.goto(link(""));
+    await p.click("[data-test=solo-newer] [data-default]");
+    await p.waitForFunction(() => window.__kubb?.game.mode === "match");
+    await p.waitForFunction(
+      (id) => JSON.parse(localStorage.getItem("kubb:soloMatch"))?.id !== id,
+      newer.id,
+    );
+    assert.equal(await p.locator("[data-test=solo-elsewhere]").count(), 0);
+    assert.deepEqual(await saved(p, "soloMatchNewer"), newer);
+  },
+);
+
+browserTest(
+  "with no room to set a newer version's match aside, it stays and another one plays unkept",
+  async (t) => {
+    const p = await player(t);
+    const newer = newerSave("99.0");
+    await putOnce(p, { soloMatch: newer });
+    await p.addInitScript(() => {
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "kubb:soloMatchNewer")
+          throw new DOMException("full", "QuotaExceededError");
+        return set.call(this, key, value);
+      };
+    });
+    await p.goto(link(""));
+    await p.click("[data-test=solo-newer] [data-default]");
+    await p.waitForFunction(() => window.__kubb?.game.mode === "match");
+    await p.waitForTimeout(500);
+    for (const card of ["solo-elsewhere", "kept-elsewhere"])
+      assert.equal(await p.locator(`[data-test=${card}]`).count(), 0);
+    assert.deepEqual(await saved(p, "soloMatch"), newer);
+  },
+);
+
+browserTest(
+  "a match an older page set aside is offered here, and goes on",
+  async (t) => {
+    const p = await player(t);
+    const aside = newerSave("4.1");
+    await putOnce(p, { soloMatchNewer: aside });
+    await p.goto(link(""));
+    await p.click("[data-test=resume-go]");
+    await p.waitForFunction(() => window.__kubb?.game.mode === "match");
+    assert.equal((await saved(p, "soloMatch")).id, aside.id);
+    assert.equal(await saved(p, "soloMatchNewer"), null);
   },
 );
