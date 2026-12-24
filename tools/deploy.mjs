@@ -5,6 +5,8 @@
 //
 //   KUBB_PRODUCTION=true npm run build && npm run deploy
 //
+// By hand, KUBB_SITE_ONLY=true publishes the pages alone (delivery-plan.mjs deployConfig).
+//
 // It runs in the GitHub deploy job, as the delivery role, for the current
 // head of main; or by hand on Otto as the cloud-engineer identity (the
 // first publish, before the repository exists). Either way it refuses a build
@@ -35,6 +37,7 @@ import path from "node:path";
 import { createHash } from "node:crypto";
 import {
   associationKey,
+  deployConfig,
   MARKERS,
   prepareObject,
   publicationOrder,
@@ -49,7 +52,12 @@ import { bundlePages } from "./pages-bundle.mjs";
 const REPOSITORY = "jthingelstad/throwingwood-web";
 const LOCAL_ROLE = ":assumed-role/ProjectsCloudEngineer/";
 const ci = process.env.GITHUB_ACTIONS === "true";
-const config = JSON.parse(await fs.readFile("infra/deployment.json", "utf8"));
+const config = deployConfig(
+  JSON.parse(await fs.readFile("infra/deployment.json", "utf8")),
+  { ci, env: process.env },
+);
+if (!ci && !config.pitchesStack)
+  console.log("Pages only: the api stays as it is");
 if (
   ci &&
   (process.env.GITHUB_REPOSITORY !== REPOSITORY ||
