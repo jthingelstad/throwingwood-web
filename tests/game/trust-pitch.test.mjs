@@ -502,3 +502,36 @@ browserTest(
     }
   },
 );
+
+browserTest(
+  "a player gone in the middle of a swing: the one left throws for them",
+  async () => {
+    const { host, guest } = await started();
+    try {
+      await clearCards(host);
+      // the guest has the dial of the one throwing, part way through a swing
+      await host.keyboard.press("Space");
+      await waitFor(guest, () => window.__kubb.game.remote);
+      await host.context().close();
+      await waitFor(
+        guest,
+        () =>
+          window.__kubb.game.phase === "aim" &&
+          window.__kubb.pitch.state().control.sides.includes("A"),
+      );
+      for (let i = 0; i < 3; i++) {
+        await guest.keyboard.press("Space");
+        if (!i)
+          assert.ok(
+            await guest.evaluate(() => !!window.__kubb.game.timedSwing),
+            "THROW starts the swing",
+          );
+        await guest.waitForTimeout(500);
+      }
+      await waitFor(guest, () => window.__kubb.pitch.state().docSeq === 1);
+      assert.deepEqual(guest.errors, []);
+    } finally {
+      await close(guest);
+    }
+  },
+);
