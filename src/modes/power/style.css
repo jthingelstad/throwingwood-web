@@ -549,6 +549,11 @@
   bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   gap: 5px;
 }
+/* nothing is bought while kubbs are raised or placed, and the next move's icon would
+   stand on the ends to pick */
+.pw:is(.tall, .low).panelled .pw-next {
+  visibility: hidden;
+}
 /* above the raise panel */
 .pw.tall.panelled .pw-dock {
   bottom: calc(232px + env(safe-area-inset-bottom, 0px));

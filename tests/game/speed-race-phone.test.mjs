@@ -233,6 +233,44 @@ for (const [w, h] of [
   );
 
 browserTest(
+  "upright, both names stand on the lanes' own ground, and a word under them",
+  async () => {
+    const { ctx, page } = await racing(390, 844);
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const [ground, word, ...names] = await page.evaluate(() => {
+        const call = document.createElement("div");
+        call.className = "sp-call sp-word sp-big";
+        call.style.animation = "none";
+        call.textContent = "King's open";
+        document.querySelector(".sp-calls").append(call);
+        const all = [
+          document.querySelector(".sp-lanes"),
+          call,
+          ...document.querySelectorAll(".sp-who"),
+        ].map((el) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, right: r.right, top: r.top, end: r.bottom };
+        });
+        call.remove();
+        return all;
+      });
+      assert.equal(names.length, 2);
+      for (const n of names)
+        assert.ok(
+          n.left >= ground.left && n.right <= ground.right,
+          `${width}: ${JSON.stringify([n, ground])}`,
+        );
+      assert.ok(word.top >= ground.end, `${width}: ${word.top} ${ground.end}`);
+    }
+    await ctx.close();
+  },
+);
+
+browserTest(
   "the second game: nothing coming pulses with reduced motion, Games says how many it is against, and it goes on as itself",
   async () => {
     const { ctx, page } = await racing(390, 844, "many");
