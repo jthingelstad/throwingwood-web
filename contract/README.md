@@ -148,6 +148,7 @@ such as `{0}` once, in the order of the translated template. Treat values as
 literal data. Never look up a player name, a user-created pitch name or an
 identifier as a phrase. Keep platform-specific messages with the platform.
 Use contextual messages when a word has several meanings.
+The kubb terms, the form of address and their sources are in `docs/GLOSSARY.md`.
 
 Run `node tools/contract.mjs write` after changing shared copy. Both native
 clients generate their language resources from the resulting words file.

@@ -153,7 +153,7 @@
           "other": "Wird in deinem Konto gespeichert."
         },
         "es": {
-          "other": "Se guardó en tu cuenta."
+          "other": "Se guarda en tu cuenta."
         }
       }
     },
@@ -171,7 +171,7 @@
           "other": "Wird auf diesem Gerät gespeichert."
         },
         "es": {
-          "other": "Se guardó en este dispositivo."
+          "other": "Se guarda en este dispositivo."
         }
       }
     },
@@ -349,7 +349,7 @@
           "other": "Let the link skip the PIN"
         },
         "sv": {
-          "other": "Låt länken gå förbi PIN-koden"
+          "other": "Släpp in alla med länken utan PIN-kod"
         },
         "de": {
           "other": "PIN mit diesem Link überspringen"
@@ -965,7 +965,7 @@
           "other": "Clipped fallen wood. Step sideways."
         },
         "sv": {
-          "other": "Du träffade en liggande pjäs. Ta ett steg åt sidan."
+          "other": "Du snuddade vid trä på marken. Ta ett steg åt sidan."
         },
         "de": {
           "other": "Gefallenes Holz gestreift. Geh einen Schritt zur Seite."
@@ -1239,14 +1239,14 @@
       "es": "1 vez"
     },
     "1 turn": {
-      "sv": "1 tur",
+      "sv": "1 omgång",
       "de": "1 Zug",
       "es": "1 turno"
     },
     "6 batons": {
       "sv": "6 kastpinnar",
       "de": "6 Wurfhölzer",
-      "es": "6 bastones"
+      "es": "6 palos"
     },
     "6 innings": {
       "sv": "6 omgångar",
@@ -1306,7 +1306,7 @@
     "A bandit in shades makes off with a horrified baton.": {
       "sv": "En tjuv i solglasögon försvinner med en skräckslagen pinne.",
       "de": "Ein Bandit mit Sonnenbrille entführt ein entsetztes Wurfholz.",
-      "es": "Un bandido con gafas de sol se lleva a un bastón aterrorizado."
+      "es": "Un bandido con gafas de sol se lleva a un palo aterrorizado."
     },
     "A baseline kubb down.": {
       "sv": "En baskubb nere.",
@@ -1326,52 +1326,52 @@
     "A baton and a kubb glare at each other, lean in and melt into a hug.": {
       "sv": "En pinne och en kubb blänger på varandra, lutar sig fram och kramas.",
       "de": "Ein Wurfholz und ein Kubb starren sich an, beugen sich vor und umarmen sich.",
-      "es": "Un bastón y un kubb se miran con furia, se acercan y se funden en un abrazo."
+      "es": "Un palo y un kubb se miran con furia, se acercan y se funden en un abrazo."
     },
     "A baton bats a baseball out of sight and slips on shades.": {
       "sv": "En pinne slår en boll utom synhåll och tar på sig solglasögon.",
       "de": "Ein Wurfholz schlägt einen Baseball außer Sicht und setzt eine Sonnenbrille auf.",
-      "es": "Un bastón batea una pelota de béisbol hasta perderla de vista y se pone gafas de sol."
+      "es": "Un palo batea una pelota de béisbol hasta perderla de vista y se pone gafas de sol."
     },
     "A baton catches its breath beside a stopwatch.": {
       "sv": "En pinne hämtar andan bredvid ett stoppur.",
       "de": "Ein Wurfholz holt neben einer Stoppuhr Luft.",
-      "es": "Un bastón recupera el aliento junto a un cronómetro."
+      "es": "Un palo recupera el aliento junto a un cronómetro."
     },
     "A baton gets heart eyes and blows a kiss alongside the Swiss flag.": {
       "sv": "En pinne får hjärtögon och skickar en slängkyss vid schweiziska flaggan.",
-      "de": "Ein Wurfholz mit Herzaugen wirft neben der Schweizer Flagge einen Kuss zu.",
-      "es": "Un bastón con ojos de corazón lanza un beso junto a la bandera de Suiza."
+      "de": "Ein Wurfholz mit Herzaugen wirft neben der Schweizer Flagge eine Kusshand.",
+      "es": "Un palo con ojos de corazón lanza un beso junto a la bandera de Suiza."
     },
     "A baton in shades speeds away with its scarf flying.": {
       "sv": "En pinne i solglasögon susar iväg med fladdrande halsduk.",
       "de": "Ein Wurfholz mit Sonnenbrille rast mit flatterndem Schal davon.",
-      "es": "Un bastón con gafas de sol sale a toda velocidad con la bufanda al viento."
+      "es": "Un palo con gafas de sol sale a toda velocidad con la bufanda al viento."
     },
     "A baton knocks down both neighbors, checks each side and flashes two fingers.": {
       "sv": "En pinne fäller båda grannarna, ser sig om och visar två fingrar.",
       "de": "Ein Wurfholz fällt beide Nachbarn, blickt sich um und zeigt zwei Finger.",
-      "es": "Un bastón derriba a sus dos vecinos, mira a ambos lados y levanta dos dedos."
+      "es": "Un palo derriba a sus dos vecinos, mira a ambos lados y levanta dos dedos."
     },
     "A baton leaps with the Czech flag as stars light up its eyes.": {
       "sv": "En pinne hoppar med tjeckiska flaggan och stjärnor i ögonen.",
       "de": "Ein Wurfholz springt mit tschechischer Flagge und Sternen in den Augen.",
-      "es": "Un bastón salta con la bandera de Chequia mientras le brillan estrellas en los ojos."
+      "es": "Un palo salta con la bandera de Chequia mientras le brillan estrellas en los ojos."
     },
     "A baton puts on shades, drops the mic and stays stone still through the bounce.": {
       "sv": "En pinne tar på sig solglasögon, släpper mikrofonen och står blickstilla när den studsar.",
       "de": "Ein Wurfholz setzt die Sonnenbrille auf, lässt das Mikro fallen und bleibt beim Aufprall reglos.",
-      "es": "Un bastón se pone gafas de sol, deja caer el micrófono y ni se inmuta al verlo rebotar."
+      "es": "Un palo se pone gafas de sol, deja caer el micrófono y ni se inmuta al verlo rebotar."
     },
     "A baton races past the king in both directions.": {
       "sv": "En pinne rusar förbi kungen åt båda hållen.",
       "de": "Ein Wurfholz saust in beide Richtungen am König vorbei.",
-      "es": "Un bastón pasa a toda velocidad junto al rey, de ida y vuelta."
+      "es": "Un palo pasa a toda velocidad junto al rey, de ida y vuelta."
     },
     "A blushing baton vanishes into the kit bag, peeks out and ducks down again.": {
       "sv": "En rodnande pinne försvinner i väskan, kikar fram och duckar igen.",
       "de": "Ein errötendes Wurfholz verschwindet in der Tasche, schaut heraus und taucht wieder ab.",
-      "es": "Un bastón sonrojado se esconde en la bolsa de juego, se asoma y vuelve a esconderse."
+      "es": "Un palo sonrojado se esconde en la bolsa de juego, se asoma y vuelve a esconderse."
     },
     "A bot": {
       "sv": "En bot",
@@ -1386,7 +1386,7 @@
     "A chattering baton shivers under a snow cap, sneezes it clean off and thaws.": {
       "sv": "En skakande pinne hackar tänder under snön, nyser bort den och tinar.",
       "de": "Ein Wurfholz klappert unter einer Schneehaube mit den Zähnen, niest sie weg und taut auf.",
-      "es": "Un bastón tiembla y castañetea los dientes bajo un gorro de nieve, lo hace volar de un estornudo y se descongela."
+      "es": "Un palo tiembla y castañetea los dientes bajo un gorro de nieve, lo hace volar de un estornudo y se descongela."
     },
     "A confident flip ends with a headfirst landing and a constellation of stars.": {
       "sv": "En självsäker volt slutar med en landning på huvudet och stjärnor för ögonen.",
@@ -1419,7 +1419,7 @@
       "es": "Un kubb recién lanzado celebra antes de tiempo al caer y, horrorizado, rebota más allá de la estaca lateral."
     },
     "A field kubb left standing joins the baseline you were attacking.": {
-      "sv": "En fältkubb som står kvar flyttas till baslinjen du anföll.",
+      "sv": "En fältkubb som står kvar flyttas till baslinjen du attackerade.",
       "de": "Ein stehen gebliebener Feldkubb kommt auf die Grundlinie, die du angegriffen hast.",
       "es": "Un kubb de campo que quede en pie se suma a la línea de fondo que atacabas."
     },
@@ -1436,7 +1436,7 @@
     "A furious baton blows a whistle and thrusts a red card above the bubble.": {
       "sv": "En arg pinne blåser i visselpipan och håller upp ett rött kort över bubblan.",
       "de": "Ein wütendes Wurfholz pfeift und hält eine rote Karte über die Blase.",
-      "es": "Un bastón furioso hace sonar un silbato y levanta una tarjeta roja por encima del globo."
+      "es": "Un palo furioso hace sonar un silbato y levanta una tarjeta roja por encima del globo."
     },
     "A furious kubb glitches into a burst of black and white pixels and reboots face down.": {
       "sv": "En rasande kubb blir svartvita pixlar och startar om med ansiktet neråt.",
@@ -1471,7 +1471,7 @@
     "A grinning kubb bounces a baton back with a shield.": {
       "sv": "En leende kubb studsar tillbaka en pinne med en sköld.",
       "de": "Ein grinsender Kubb wehrt mit einem Schild ein Wurfholz ab.",
-      "es": "Un kubb sonriente hace rebotar un bastón con su escudo."
+      "es": "Un kubb sonriente hace rebotar un palo con su escudo."
     },
     "A guest: this match would have given": {
       "sv": "Som gäst skulle du ha fått",
@@ -1481,27 +1481,27 @@
     "A gust catches a Park kite, dragging a horrified baton right out of the bubble.": {
       "sv": "En vindpust tar tag i en drake i parken och drar med sig en skräckslagen pinne ur bubblan.",
       "de": "Eine Böe erfasst einen Drachen im Park und zieht ein entsetztes Wurfholz aus der Blase.",
-      "es": "Una ráfaga de viento atrapa una cometa del Parque y arrastra a un bastón aterrorizado fuera del globo."
+      "es": "Una ráfaga de viento atrapa una cometa del Parque y arrastra a un palo aterrorizado fuera del globo."
     },
     "A half ends after six batons, or sooner on three misses.": {
-      "sv": "En halvlek slutar efter sex kastpinnar eller vid tre missar.",
+      "sv": "En halvomgång slutar efter sex kastpinnar eller vid tre missar.",
       "de": "Eine Hälfte endet nach sechs Wurfhölzern oder schon nach drei Fehlwürfen.",
-      "es": "Cada media entrada termina tras seis bastones o antes si hay tres fallos."
+      "es": "Cada media entrada termina tras seis palos o antes si hay tres fallos."
     },
     "A house pitch always has a seat.": {
-      "sv": "På en husplan finns alltid plats.",
-      "de": "Auf einem Hausspielfeld ist immer ein Platz frei.",
+      "sv": "På husets planer finns alltid en ledig plats.",
+      "de": "Auf einem Spielfeld des Hauses ist immer ein Platz frei.",
       "es": "En un campo de la casa siempre hay una plaza."
     },
     "A house pitch always has one.": {
-      "sv": "På en husplan finns alltid en.",
-      "de": "Auf einem Hausspielfeld gibt es immer einen.",
+      "sv": "På husets planer finns alltid en.",
+      "de": "Auf einem Spielfeld des Hauses gibt es immer einen.",
       "es": "En un campo de la casa siempre hay uno."
     },
     "A hungry chipper gulps down a baton and belches a mouthful of splinters.": {
       "sv": "En hungrig flishugg slukar en pinne och rapar ut flisor.",
       "de": "Ein hungriger Häcksler verschlingt ein Wurfholz und rülpst Splitter heraus.",
-      "es": "Una trituradora hambrienta se traga un bastón y eructa una lluvia de astillas."
+      "es": "Una trituradora hambrienta se traga un palo y eructa una lluvia de astillas."
     },
     "A king bows low, then sneaks in a wink as its crown glints.": {
       "sv": "Kungen bugar djupt och blinkar när kronan glimmar.",
@@ -1531,7 +1531,7 @@
     "A king whips a pair of kubb fans into a leaping, confetti-filled roar.": {
       "sv": "Kungen får två kubbfans att hoppa och jubla i ett regn av konfetti.",
       "de": "Ein König bringt zwei Kubb-Fans im Konfettiregen zum Springen und Jubeln.",
-      "es": "Un rey hace que dos hinchas de Kubb salten y griten de alegría entre una lluvia de confeti."
+      "es": "Un rey hace que dos hinchas del kubb salten y griten de alegría entre una lluvia de confeti."
     },
     "A kubb down": {
       "sv": "En kubb nere",
@@ -1551,7 +1551,7 @@
     "A kubb floats upside down beside a startled baton.": {
       "sv": "En kubb svävar upp och ner bredvid en förvånad pinne.",
       "de": "Ein Kubb schwebt kopfüber neben einem erschrockenen Wurfholz.",
-      "es": "Un kubb flota cabeza abajo junto a un bastón sorprendido."
+      "es": "Un kubb flota cabeza abajo junto a un palo sorprendido."
     },
     "A kubb grinds its teeth, goes scarlet and blows two jets of steam.": {
       "sv": "En kubb gnisslar tänder, blir högröd och blåser ut två ångstrålar.",
@@ -1596,7 +1596,7 @@
     "A lovestruck baton watches its heart split in two, then tries to keep the halves together.": {
       "sv": "En förälskad pinne ser sitt hjärta brista och försöker hålla ihop halvorna.",
       "de": "Ein verliebtes Wurfholz sieht sein Herz brechen und versucht, die Hälften zusammenzuhalten.",
-      "es": "Un bastón enamorado ve cómo su corazón se parte en dos e intenta mantener unidas las dos mitades."
+      "es": "Un palo enamorado ve cómo su corazón se parte en dos e intenta mantener unidas las dos mitades."
     },
     "A match against a bot is kept on this device": {
       "sv": "En match mot en bot sparas på den här enheten",
@@ -1721,7 +1721,7 @@
     "A pleading baton clasps its hands, leans in and squeezes out one enormous tear.": {
       "sv": "En vädjande pinne knäpper händerna, lutar sig fram och pressar fram en jättetår.",
       "de": "Ein flehendes Wurfholz faltet die Hände, beugt sich vor und drückt eine Riesenträne heraus.",
-      "es": "Un bastón junta las manos en señal de súplica, se inclina y deja caer una lágrima enorme."
+      "es": "Un palo junta las manos en señal de súplica, se inclina y deja caer una lágrima enorme."
     },
     "A problem, an idea, something you liked or did not. Anything.": {
       "sv": "Ett problem, en idé, något du gillade eller inte. Vad som helst.",
@@ -1731,12 +1731,12 @@
     "A proud baton gets hammered shorter twice, then glares at the hammer.": {
       "sv": "En stolt pinne bankas kortare två gånger och blänger sedan på hammaren.",
       "de": "Ein stolzes Wurfholz wird zweimal kürzer gehämmert und funkelt den Hammer an.",
-      "es": "Dos martillazos acortan a un bastón orgulloso que mira con rabia al martillo."
+      "es": "Dos martillazos acortan a un palo orgulloso que mira con rabia al martillo."
     },
     "A red-faced kubb hides behind a rolling baton, then peeks out to see if it’s forgiven.": {
       "sv": "En rodnande kubb gömmer sig bakom en rullande pinne och kikar fram för att se om allt är förlåtet.",
       "de": "Ein roter Kubb versteckt sich hinter einem rollenden Wurfholz und späht hervor, ob ihm vergeben wurde.",
-      "es": "Un kubb sonrojado se esconde detrás de un bastón que rueda y luego se asoma para ver si ya lo perdonaron."
+      "es": "Un kubb sonrojado se esconde detrás de un palo que rueda y luego se asoma para ver si ya lo perdonaron."
     },
     "A run": {
       "sv": "En poäng",
@@ -1756,10 +1756,10 @@
     "A short fuse sends a baton flying in a burst of sparks.": {
       "sv": "En kort stubin skickar iväg en pinne i ett gnistregn.",
       "de": "Eine kurze Lunte lässt ein Wurfholz im Funkenregen davonfliegen.",
-      "es": "Una mecha corta hace volar a un bastón entre chispas."
+      "es": "Una mecha corta hace volar a un palo entre chispas."
     },
     "A shy kubb peeks past a stake, beams and waves a mitten above the rim.": {
-      "sv": "En blyg kubb kikar fram bakom en pinne, ler och vinkar med vanten.",
+      "sv": "En blyg kubb kikar fram bakom en hörnpinne, ler och vinkar med vanten.",
       "de": "Ein schüchterner Kubb lugt hinter einem Pflock hervor, strahlt und winkt mit einem Fäustling.",
       "es": "Un kubb tímido se asoma detrás de una estaca, sonríe y agita una manopla por encima del borde."
     },
@@ -1776,7 +1776,7 @@
     "A solemn baton saws away at a tiny violin. A sideways glance gives it away.": {
       "sv": "En allvarlig pinne gnider på en liten fiol. En sidoblick avslöjar den.",
       "de": "Ein ernstes Wurfholz spielt eine winzige Geige. Ein Seitenblick verrät es.",
-      "es": "Un bastón muy serio toca un violín diminuto con gran empeño. Una mirada de reojo lo delata."
+      "es": "Un palo muy serio toca un violín diminuto con gran empeño. Una mirada de reojo lo delata."
     },
     "A spectator follows an enormous kernel with its eyes, catches it and chews with puffed cheeks.": {
       "sv": "En åskådare följer ett enormt popcorn med blicken, fångar det och tuggar med runda kinder.",
@@ -1801,7 +1801,7 @@
     "A stray baton grazes the crown. The king ducks, checks the damage and glares.": {
       "sv": "En pinne snuddar vid kronan. Kungen duckar, granskar skadan och blänger.",
       "de": "Ein Wurfholz streift die Krone. Der König duckt sich, prüft den Schaden und schaut finster.",
-      "es": "Un bastón perdido roza la corona. El rey se agacha, revisa los daños y lanza una mirada furiosa."
+      "es": "Un palo perdido roza la corona. El rey se agacha, revisa los daños y lanza una mirada furiosa."
     },
     "A suspicious kubb inspects the last throw. One giant eye swivels behind the lens.": {
       "sv": "En misstänksam kubb granskar kastet. Ett jätteöga rör sig bakom linsen.",
@@ -1831,7 +1831,7 @@
     "A tiny storm follows the baton. One lightning strike leaves it blinking through soot.": {
       "sv": "Ett litet oväder följer pinnen. Efter en blixt blinkar den genom sotet.",
       "de": "Ein kleines Gewitter folgt dem Wurfholz. Nach einem Blitz blinzelt es durch den Ruß.",
-      "es": "Una tormenta diminuta sigue al bastón. Cae un rayo y el bastón parpadea cubierto de hollín."
+      "es": "Una tormenta diminuta sigue al palo. Cae un rayo y el palo parpadea cubierto de hollín."
     },
     "A tumbling kubb hits the target, teeters and sticks the landing with a smug wink.": {
       "sv": "En tumlande kubb träffar målet, vacklar och står kvar med en självgod blinkning.",
@@ -1841,7 +1841,7 @@
     "A wide-eyed baton bounces up with the Swedish flag and winks as it waves.": {
       "sv": "En storögd pinne studsar upp med svenska flaggan och blinkar medan den vajar.",
       "de": "Ein Wurfholz mit großen Augen hüpft mit schwedischer Flagge hoch und zwinkert beim Schwenken.",
-      "es": "Un bastón con los ojos muy abiertos salta con la bandera de Suecia y guiña un ojo mientras la agita."
+      "es": "Un palo con los ojos muy abiertos salta con la bandera de Suecia y guiña un ojo mientras la agita."
     },
     "A yawn stretches a kubb past the rim. It drops asleep mid-taunt.": {
       "sv": "Kubben gäspar, sträcker sig över kanten och somnar mitt i retandet.",
@@ -1851,7 +1851,7 @@
     "A year of kubb": {
       "sv": "Ett år med kubb",
       "de": "Ein Jahr Kubb",
-      "es": "Un año de Kubb"
+      "es": "Un año de kubb"
     },
     "ADD BOT": {
       "sv": "LÄGG TILL BOT",
@@ -1986,7 +1986,7 @@
     "All square. One baton each again": {
       "sv": "Lika. En kastpinne var igen",
       "de": "Gleichstand. Wieder ein Wurfholz pro Seite",
-      "es": "Empate. Otro bastón para cada uno"
+      "es": "Empate. Otro palo para cada uno"
     },
     "All three levels": {
       "sv": "Alla tre nivåer",
@@ -2019,7 +2019,7 @@
       "es": "¿Ya juegas? Inicia sesión con tu correo y vincula Apple en Ajustes para conservar tus partidas."
     },
     "Always open, with bots ready at each level. Open one and play at once; people play together and bots fill the empty seats.": {
-      "sv": "Alltid öppet med botar på varje nivå. Välj en plan och spela direkt. Spelare spelar tillsammans och botar fyller lediga platser.",
+      "sv": "Alltid öppet med bottar på varje nivå. Välj en plan och spela direkt. Spelare spelar tillsammans och bottar fyller lediga platser.",
       "de": "Immer offen, mit Bots auf jeder Stufe. Wähle ein Feld und spiele sofort. Menschen spielen zusammen, Bots besetzen freie Plätze.",
       "es": "Siempre abiertos y con bots de todos los niveles. Entra en uno para jugar al instante con otras personas. Los bots ocupan las plazas libres."
     },
@@ -2049,8 +2049,8 @@
       "es": "Una plaza libre"
     },
     "Another copy of this house pitch.": {
-      "sv": "En annan kopia av den här husplanen.",
-      "de": "Eine weitere Kopie dieses Hausspielfelds.",
+      "sv": "En annan kopia av den här planen från huset.",
+      "de": "Eine weitere Kopie dieses Spielfelds des Hauses.",
       "es": "Otra copia de este campo de la casa."
     },
     "Another game, with everyone here": {
@@ -2119,7 +2119,7 @@
       "es": "Cuando veas «YA», derriba tus cinco kubbs de base. Lanza siempre desde tu línea de fondo."
     },
     "At bat": {
-      "sv": "Vid slag",
+      "sv": "Slår",
       "de": "Am Schlag",
       "es": "Al bate"
     },
@@ -2144,9 +2144,9 @@
       "es": "En cada entrada, el visitante batea en la parte alta y el local en la baja."
     },
     "B batons thrown · H batons that toppled wood · R runs · K kings · SO halves ended by three strikes · LS field kubbs left standing": {
-      "sv": "B kastade pinnar · H träffar som fällde trä · R poäng · K kungar · SO halvlekar med tre missar · LS kvarstående fältkubbar",
-      "de": "B geworfene Hölzer · H Würfe mit Treffer und Fall · R Runs · K Könige · SO Hälften mit drei Fehlwürfen · LS stehen gebliebene Feldkubbs",
-      "es": "B bastones lanzados · H bastones que derribaron madera · R carreras · K reyes · SO medias entradas terminadas con tres strikes · LS kubbs de campo que quedaron en pie"
+      "sv": "B kastade pinnar · H kast som fällde trä · R poäng · K kungar · SO halvomgångar som slutade med tre strikes · LS kvarstående fältkubbar",
+      "de": "B geworfene Wurfhölzer · H Würfe, die Holz umwarfen · R Runs · K Könige · SO Hälften, die mit drei Strikes endeten · LS stehen gebliebene Feldkubbs",
+      "es": "B palos lanzados · H palos que derribaron madera · R carreras · K reyes · SO medias entradas terminadas con tres strikes · LS kubbs de campo que quedaron en pie"
     },
     "BACK": {
       "sv": "TILLBAKA",
@@ -2176,7 +2176,7 @@
     "BATONS": {
       "sv": "KASTPINNAR",
       "de": "WURFHÖLZER",
-      "es": "BASTONES"
+      "es": "PALOS"
     },
     "BOT": {
       "sv": "BOT",
@@ -2245,7 +2245,7 @@
     },
     "Bad Bounce": {
       "sv": "Dålig studs",
-      "de": "Pech beim Aufprall",
+      "de": "Fieser Abpraller",
       "es": "Mal rebote"
     },
     "Badge": {
@@ -2264,8 +2264,8 @@
       "es": "Partido de béisbol"
     },
     "Ballpark": {
-      "sv": "Bollpark",
-      "de": "Ballpark",
+      "sv": "Basebollarena",
+      "de": "Baseballstadion",
       "es": "Estadio"
     },
     "Bare hands": {
@@ -2301,27 +2301,27 @@
     "Baton": {
       "sv": "Kastpinne",
       "de": "Wurfholz",
-      "es": "Bastón"
+      "es": "Palo"
     },
     "Baton Bandit": {
       "sv": "Pinntjuven",
       "de": "Wurfholzdieb",
-      "es": "Ladrón de bastones"
+      "es": "Ladrón de palos"
     },
     "Baton stays level.": {
       "sv": "Kastpinnen förblir vågrät.",
       "de": "Das Wurfholz bleibt waagerecht.",
-      "es": "El bastón se mantiene horizontal."
+      "es": "El palo se mantiene horizontal."
     },
     "Batons": {
       "sv": "Kastpinnar",
       "de": "Wurfhölzer",
-      "es": "Bastones"
+      "es": "Palos"
     },
     "Batons keep coming in the last inning": {
       "sv": "Kastpinnarna tar inte slut i sista omgången",
       "de": "Im letzten Inning gibt es immer neue Wurfhölzer",
-      "es": "En la última entrada no se acaban los bastones"
+      "es": "En la última entrada no se acaban los palos"
     },
     "Beach": {
       "sv": "Strand",
@@ -2346,7 +2346,7 @@
     "Beginner Bot": {
       "sv": "Nybörjarbot",
       "de": "Anfängerbot",
-      "es": "Bot novato"
+      "es": "Bot principiante"
     },
     "Belgium Flag Bearer": {
       "sv": "Belgisk fanbärare",
@@ -2409,7 +2409,7 @@
       "es": "Explosión"
     },
     "Blink and Miss It": {
-      "sv": "Blinka och missa",
+      "sv": "Blinka och du missar det",
       "de": "Ein Wimpernschlag",
       "es": "Si parpadeas, te lo pierdes"
     },
@@ -2431,12 +2431,12 @@
     "Bomb Baton": {
       "sv": "Bombpinne",
       "de": "Bombenholz",
-      "es": "Bastón bomba"
+      "es": "Palo bomba"
     },
     "Bonus Baton": {
       "sv": "Bonuspinne",
       "de": "Bonusholz",
-      "es": "Bastón extra"
+      "es": "Palo extra"
     },
     "Boom": {
       "sv": "Pang",
@@ -2611,7 +2611,7 @@
     "Casual. Kubbs are easy to place, and a kubb that has settled into the sand is hard to topple.": {
       "sv": "Avslappnat. Det är lätt att placera kubbar, men en kubb som satt sig i sanden är svår att fälla.",
       "de": "Entspannt. Kubbs lassen sich leicht platzieren. Sitzen sie fest im Sand, kippen sie nur schwer.",
-      "es": "Informal. Es fácil colocar los kubbs, pero cuesta derribarlos una vez que se asientan en la arena."
+      "es": "Relajado. Es fácil colocar los kubbs, pero cuesta derribarlos una vez que se asientan en la arena."
     },
     "Change scene": {
       "sv": "Byt miljö",
@@ -2691,11 +2691,11 @@
     "Cheese Grin": {
       "sv": "Brett leende",
       "de": "Breites Grinsen",
-      "es": "Sonrisa de queso"
+      "es": "Sonrisa de oreja a oreja"
     },
     "Chef’s Kiss": {
       "sv": "Kockens kyss",
-      "de": "Kochkuss",
+      "de": "Küsschen vom Chefkoch",
       "es": "Beso de chef"
     },
     "Chips": {
@@ -2739,7 +2739,7 @@
       "es": "Clásico"
     },
     "Clean turn": {
-      "sv": "Perfekt tur",
+      "sv": "Perfekt omgång",
       "de": "Fehlerfreier Zug",
       "es": "Turno perfecto"
     },
@@ -2751,7 +2751,7 @@
     "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.": {
       "sv": "Fäll fältkubbarna först. En baskubb som faller med den sista räknas bara om pinnen träffade fältkubben först.",
       "de": "Wirf zuerst die Feldkubbs um. Fällt mit dem letzten auch ein Basiskubb, zählt er nur, wenn das Wurfholz zuerst den Feldkubb traf.",
-      "es": "Derriba primero los kubbs de campo. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el bastón golpeó primero al de campo."
+      "es": "Derriba primero los kubbs de campo. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el palo golpeó primero al de campo."
     },
     "Clear the field kubbs first. The base stands again": {
       "sv": "Fäll fältkubbarna först. Baskubben ställs upp igen",
@@ -3051,7 +3051,7 @@
     "Crying Baton": {
       "sv": "Gråtande pinne",
       "de": "Weinendes Wurfholz",
-      "es": "Bastón llorón"
+      "es": "Palo llorón"
     },
     "Czechia Flag Bearer": {
       "sv": "Tjeckisk fanbärare",
@@ -3089,13 +3089,13 @@
       "es": "LANZAMIENTO RASO"
     },
     "Dead Heat": {
-      "sv": "Oavgjort",
-      "de": "Gleichstand",
+      "sv": "Dött lopp",
+      "de": "Totes Rennen",
       "es": "Empate exacto"
     },
     "Dead heat": {
-      "sv": "Oavgjort",
-      "de": "Gleichstand",
+      "sv": "Dött lopp",
+      "de": "Totes Rennen",
       "es": "Empate exacto"
     },
     "Delete": {
@@ -3140,7 +3140,7 @@
     },
     "Double": {
       "sv": "Dubbel",
-      "de": "Doppel",
+      "de": "Doppeltreffer",
       "es": "Doble"
     },
     "Double Take": {
@@ -3150,7 +3150,7 @@
     },
     "Double!": {
       "sv": "Dubbel!",
-      "de": "Doppel!",
+      "de": "Doppeltreffer!",
       "es": "¡Doble!"
     },
     "Down": {
@@ -3184,7 +3184,7 @@
       "es": "TEMPRANO"
     },
     "EASE OFF ↑": {
-      "sv": "MINSKA ↑",
+      "sv": "LÄTTA ↑",
       "de": "WENIGER ↑",
       "es": "MENOS FUERZA ↑"
     },
@@ -3216,7 +3216,7 @@
     "Each extra kubb with one baton": {
       "sv": "Varje extra kubb med samma pinne",
       "de": "Jeder weitere Kubb mit einem Wurfholz",
-      "es": "Cada kubb extra con un solo bastón"
+      "es": "Cada kubb extra con un solo palo"
     },
     "Each kubb you knock down goes to a rival.": {
       "sv": "Varje kubb du fäller skickas till en motståndare.",
@@ -3331,7 +3331,7 @@
     "Every baton earns power. Kubbs earn more.": {
       "sv": "Varje kastpinne ger kraft. Kubbar ger mer.",
       "de": "Jedes Wurfholz gibt Kraft. Kubbs geben mehr.",
-      "es": "Cada bastón te da potencia. Los kubbs te dan más."
+      "es": "Cada palo te da potencia. Los kubbs te dan más."
     },
     "Every game you played": {
       "sv": "Alla spel du spelat",
@@ -3341,12 +3341,12 @@
     "Every kubb down with batons to spare.": {
       "sv": "Alla kubbar nere med pinnar kvar.",
       "de": "Alle Kubbs gefallen und noch Wurfhölzer übrig.",
-      "es": "Todos los kubbs derribados y aún te sobran bastones."
+      "es": "Todos los kubbs derribados y aún te sobran palos."
     },
     "Every kubb you topple earns power. Spend it on a move for your next baton.": {
       "sv": "Varje kubb du fäller ger kraft. Använd den för ett drag med nästa kastpinne.",
       "de": "Jeder umgeworfene Kubb gibt dir Kraft. Nutze sie für einen Spielzug mit deinem nächsten Wurfholz.",
-      "es": "Cada kubb que derribas te da potencia. Úsala en una jugada para tu próximo bastón."
+      "es": "Cada kubb que derribas te da potencia. Úsala en una jugada para tu próximo palo."
     },
     "Every phone and browser signed in as you signs out. Your games and badges stay.": {
       "sv": "Du loggas ut på alla telefoner och i alla webbläsare. Dina spel och märken finns kvar.",
@@ -3364,9 +3364,9 @@
       "es": "Todas las superficies"
     },
     "Every turn is 6 batons, the first one too.": {
-      "sv": "Varje tur har sex kastpinnar, även den första.",
+      "sv": "Varje omgång har sex kastpinnar, även den första.",
       "de": "In jedem Zug gibt es sechs Wurfhölzer, auch im ersten.",
-      "es": "Cada turno tiene 6 bastones, incluido el primero."
+      "es": "Cada turno tiene 6 palos, incluido el primero."
     },
     "Everyday": {
       "sv": "Till vardags",
@@ -3419,13 +3419,13 @@
       "es": "CUATRO DERRIBADOS"
     },
     "Faded": {
-      "sv": "Bleknat",
-      "de": "Verblasst",
+      "sv": "Försvunnen",
+      "de": "Verschwunden",
       "es": "Caducado"
     },
     "Fades in 1 day": {
-      "sv": "Bleknar om en dag",
-      "de": "Verblasst in einem Tag",
+      "sv": "Försvinner om 1 dag",
+      "de": "Verschwindet in 1 Tag",
       "es": "Caduca en 1 día"
     },
     "Fair. The pitch gives the least help and the least trouble.": {
@@ -3579,7 +3579,7 @@
       "es": "Llega primero al rey"
     },
     "First turns": {
-      "sv": "Första turerna",
+      "sv": "Första omgångarna",
       "de": "Erste Züge",
       "es": "Primeros turnos"
     },
@@ -3761,7 +3761,7 @@
     "Giant Baton": {
       "sv": "Jättepinne",
       "de": "Riesenwurfholz",
-      "es": "Bastón gigante"
+      "es": "Palo gigante"
     },
     "Giant killer": {
       "sv": "Jättedödare",
@@ -3845,7 +3845,7 @@
     },
     "HELICOPTER: DOESN'T COUNT": {
       "sv": "HELIKOPTER: RÄKNAS INTE",
-      "de": "HUBSCHRAUBER: ZÄHLT NICHT",
+      "de": "HELIKOPTER: ZÄHLT NICHT",
       "es": "HELICÓPTERO. NO CUENTA"
     },
     "HIDE": {
@@ -3949,7 +3949,7 @@
       "es": "¡Acierto!"
     },
     "Hits its share and drops its kubbs in loose groups.": {
-      "sv": "Träffar ibland och kastar in kubbarna i lösa grupper.",
+      "sv": "Träffar rätt ofta och kastar in kubbarna i lösa grupper.",
       "de": "Trifft immer wieder und wirft die Kubbs in lockeren Gruppen ein.",
       "es": "Acierta a menudo y lanza sus kubbs en grupos algo dispersos."
     },
@@ -3969,13 +3969,13 @@
       "es": "Anfitrión"
     },
     "House": {
-      "sv": "Hus",
+      "sv": "Huset",
       "de": "Haus",
       "es": "De la casa"
     },
     "House pitches": {
-      "sv": "Husplaner",
-      "de": "Hausspielfelder",
+      "sv": "Husets planer",
+      "de": "Spielfelder des Hauses",
       "es": "Campos de la casa"
     },
     "How Baseball Kubb plays": {
@@ -4095,13 +4095,13 @@
     },
     "It ducks a flying baton, checks that it is safe and blows an enormous raspberry.": {
       "sv": "Den duckar för en flygande pinne, ser sig om och räcker ut tungan med ett pruttljud.",
-      "de": "Es duckt sich vor einem Wurfholz, schaut sich um und streckt prustend die Zunge heraus.",
-      "es": "Se agacha para esquivar un bastón, comprueba que ya no hay peligro y saca la lengua haciendo un ruido enorme."
+      "de": "Duckt sich vor einem Wurfholz, schaut sich um und streckt prustend die Zunge heraus.",
+      "es": "Se agacha para esquivar un palo, comprueba que ya no hay peligro y saca la lengua haciendo un ruido enorme."
     },
     "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.": {
       "sv": "Det är kubb där det du gör på planen fyller mätaren. Använd kraften för ett drag innan du kastar.",
       "de": "Du spielst Kubb und füllst dabei deine Kraftanzeige. Setze die Kraft vor dem Wurf für einen Spielzug ein.",
-      "es": "Es Kubb, y lo que haces en el campo llena tu medidor de potencia. Úsala en una jugada antes de lanzar."
+      "es": "Es kubb, y lo que haces en el campo llena tu medidor de potencia. Úsala en una jugada antes de lanzar."
     },
     "It was close.": {
       "sv": "Det var nära.",
@@ -4111,7 +4111,7 @@
     "Its eyes light up and the baton kicks from side to side to a shower of notes.": {
       "sv": "Ögonen lyser och pinnen sparkar åt sidorna i ett regn av noter.",
       "de": "Mit leuchtenden Augen kickt das Wurfholz im Notenregen hin und her.",
-      "es": "Al bastón se le iluminan los ojos y da patadas de lado a lado bajo una lluvia de notas musicales."
+      "es": "Al palo se le iluminan los ojos y da patadas de lado a lado bajo una lluvia de notas musicales."
     },
     "Its spot is kept to about 1 km. Others see only how far away it is.": {
       "sv": "Platsen sparas med ungefär en kilometers noggrannhet. Andra ser bara avståndet.",
@@ -4246,7 +4246,7 @@
     "Kept. These are yours.": {
       "sv": "Sparat. De är dina.",
       "de": "Gespeichert. Sie gehören dir.",
-      "es": "Guardado. Ya son tuyos."
+      "es": "Guardadas. Ya son tuyas."
     },
     "Kept. This game is yours.": {
       "sv": "Sparat. Spelet är ditt.",
@@ -4279,7 +4279,7 @@
       "es": "Partida infantil · lanza desde los conos"
     },
     "Kid match: every bot plays as Kid.": {
-      "sv": "Barnmatch. Alla botar spelar på barnnivå.",
+      "sv": "Barnmatch. Alla bottar spelar på barnnivå.",
       "de": "Kinderspiel. Alle Bots spielen auf Kinderstufe.",
       "es": "Partida infantil: todos los bots en nivel Infantil."
     },
@@ -4346,17 +4346,17 @@
     "Knock down all five kubbs and the king in few batons.": {
       "sv": "Fäll alla fem kubbar och kungen med få kastpinnar.",
       "de": "Wirf alle fünf Kubbs und den König mit wenigen Wurfhölzern um.",
-      "es": "Derriba los cinco kubbs y al rey con pocos bastones."
+      "es": "Derriba los cinco kubbs y al rey con pocos palos."
     },
     "Knock down three kubbs or more with one Bomb Baton.": {
       "sv": "Fäll minst tre kubbar med en bombpinne.",
       "de": "Wirf mit einem Bombenholz mindestens drei Kubbs um.",
-      "es": "Derriba al menos tres kubbs con un solo bastón bomba."
+      "es": "Derriba al menos tres kubbs con un solo palo bomba."
     },
     "Knock down two kubbs or more with one baton.": {
       "sv": "Fäll minst två kubbar med en kastpinne.",
       "de": "Wirf mit einem Wurfholz mindestens zwei Kubbs um.",
-      "es": "Derriba al menos dos kubbs con un solo bastón."
+      "es": "Derriba al menos dos kubbs con un solo palo."
     },
     "Knockout": {
       "sv": "Utslagning",
@@ -4384,14 +4384,14 @@
       "es": "Apilar kubbs"
     },
     "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.": {
-      "sv": "Kubb i turer med omgångar och poäng. Inget slagträ. Samma trä, samma kast.",
+      "sv": "Kubb där ni turas om, med omgångar och poäng. Inget slagträ. Samma trä, samma kast.",
       "de": "Kubb in Zügen mit Innings und Runs, ohne Baseballschläger. Gleiches Holz, gleicher Wurf.",
       "es": "Kubb por turnos con entradas y carreras, sin bate de béisbol. La misma madera, el mismo lanzamiento."
     },
     "Kubb night": {
       "sv": "Kubbkväll",
       "de": "Kubbabend",
-      "es": "Noche de Kubb"
+      "es": "Noche de kubb"
     },
     "Kubb with power": {
       "sv": "Kubb med kraft",
@@ -4441,7 +4441,7 @@
     "LET GO TO SWING!": {
       "sv": "SLÄPP FÖR ATT SVINGA!",
       "de": "ZUM SCHWINGEN LOSLASSEN!",
-      "es": "¡SUELTA PARA BALANCEAR!"
+      "es": "¡SUELTA PARA DAR IMPULSO!"
     },
     "LINK COPIED": {
       "sv": "LÄNKEN KOPIERAD",
@@ -4471,7 +4471,7 @@
     "Last Baton": {
       "sv": "Sista pinnen",
       "de": "Letztes Wurfholz",
-      "es": "Último bastón"
+      "es": "Último palo"
     },
     "Last crack coming": {
       "sv": "Sista sprickan närmar sig",
@@ -4484,9 +4484,9 @@
       "es": "Última partida"
     },
     "Last one in": {
-      "sv": "Sist in",
-      "de": "Als Letzter dabei",
-      "es": "El último en entrar"
+      "sv": "Sist kvar",
+      "de": "Zuletzt übrig",
+      "es": "El último en pie"
     },
     "Last one standing of eight": {
       "sv": "Sist kvar av åtta",
@@ -4679,9 +4679,9 @@
       "es": "Creado por ti"
     },
     "Made it": {
-      "sv": "Klarade det",
-      "de": "Geschafft",
-      "es": "Lo lograste"
+      "sv": "Skapade den",
+      "de": "Erstellt",
+      "es": "Creado"
     },
     "Magical, and the trickiest of the everyday three.": {
       "sv": "Magisk och knepigast av de tre vanliga.",
@@ -4921,7 +4921,7 @@
     "NEXT BATON": {
       "sv": "NÄSTA PINNE",
       "de": "NÄCHSTES WURFHOLZ",
-      "es": "SIGUIENTE BASTÓN"
+      "es": "SIGUIENTE PALO"
     },
     "NEXT KUBB": {
       "sv": "NÄSTA KUBB",
@@ -5016,7 +5016,7 @@
     "Nearest the next level first.": {
       "sv": "Närmast nästa nivå först.",
       "de": "Zuerst die, die der nächsten Stufe am nächsten sind.",
-      "es": "Primero los más cercanos al siguiente nivel."
+      "es": "Primero las más cercanas al siguiente nivel."
     },
     "Nearest to where you are.": {
       "sv": "Närmast där du är.",
@@ -5119,9 +5119,9 @@
       "es": "Sin presión"
     },
     "No advantage line": {
-      "sv": "Ingen fördelslinje",
-      "de": "Keine Vorteilslinie",
-      "es": "Sin línea de ventaja"
+      "sv": "Ingen framflyttad kastlinje",
+      "de": "Keine Vorderlinie",
+      "es": "Sin línea adelantada"
     },
     "No answer from the pitch.": {
       "sv": "Inget svar från planen.",
@@ -5169,7 +5169,7 @@
       "es": "Aún no hay insignias. Gana una partida para conseguir la primera."
     },
     "No bots": {
-      "sv": "Inga botar",
+      "sv": "Inga bottar",
       "de": "Keine Bots",
       "es": "Sin bots"
     },
@@ -5209,8 +5209,8 @@
       "es": "Aún no hay partidas"
     },
     "No house pitches right now.": {
-      "sv": "Inga husplaner just nu.",
-      "de": "Zurzeit keine Hausspielfelder.",
+      "sv": "Inga planer från huset just nu.",
+      "de": "Zurzeit keine Spielfelder des Hauses.",
       "es": "Ahora no hay campos de la casa."
     },
     "No match here": {
@@ -5221,7 +5221,7 @@
     "No more batons fit": {
       "sv": "Inga fler kastpinnar får plats",
       "de": "Kein Platz für weitere Wurfhölzer",
-      "es": "No caben más bastones"
+      "es": "No caben más palos"
     },
     "No more chip games today": {
       "sv": "Inga fler spel med marker i dag",
@@ -5294,8 +5294,8 @@
       "es": "Aún no hay campos."
     },
     "No pitches yet. Every pitch you play on signed in is followed for you, but the house pitches.": {
-      "sv": "Inga planer än. När du är inloggad följer du automatiskt alla planer du spelar på utom husplanerna.",
-      "de": "Noch keine Spielfelder. Wenn du angemeldet spielst, folgst du dem Spielfeld automatisch, außer bei Hausspielfeldern.",
+      "sv": "Inga planer än. När du är inloggad följer du automatiskt alla planer du spelar på, utom husets planer.",
+      "de": "Noch keine Spielfelder. Wenn du angemeldet spielst, folgst du dem Spielfeld automatisch, außer bei Spielfeldern des Hauses.",
       "es": "Aún no hay campos. Con la sesión iniciada, sigues automáticamente los campos donde juegas, salvo los de la casa."
     },
     "No pitches yet. Pitches you make and play on show here.": {
@@ -5374,8 +5374,8 @@
       "es": "Nadie tiene esa etiqueta."
     },
     "Nobody is on a pitch right now. The house pitches always have bots.": {
-      "sv": "Ingen är på en plan just nu. På husplanerna finns alltid botar.",
-      "de": "Gerade ist niemand auf einem Feld. Auf Hausspielfeldern gibt es immer Bots.",
+      "sv": "Ingen är på en plan just nu. På husets planer finns alltid bottar.",
+      "de": "Gerade ist niemand auf einem Feld. Auf den Spielfeldern des Hauses gibt es immer Bots.",
       "es": "Ahora no hay nadie en los campos. Los campos de la casa siempre tienen bots."
     },
     "Nobody is on a team yet.": {
@@ -5586,7 +5586,7 @@
     "OUT TWICE: PUNISHMENT": {
       "sv": "UTE TVÅ GÅNGER: STRAFF",
       "de": "ZWEIMAL AUS: STRAFE",
-      "es": "DOS VECES FUERA: PENALIZACIÓN"
+      "es": "DOS VECES FUERA: CASTIGO"
     },
     "OUT: THROW AGAIN": {
       "sv": "UTE: KASTA IGEN",
@@ -5599,8 +5599,8 @@
       "es": "IMPACTO EN CAMPO PROPIO: KUBB FUERA"
     },
     "OWN HALF HIT: PUT BACK": {
-      "sv": "EGEN HALVA TRÄFFAD: ÅTERSTÄLL",
-      "de": "EIGENE HÄLFTE GETROFFEN: ZURÜCKSTELLEN",
+      "sv": "EGEN HALVA TRÄFFAD: STÄLLS TILLBAKA",
+      "de": "EIGENE HÄLFTE GETROFFEN: WIRD ZURÜCKGESTELLT",
       "es": "IMPACTO EN CAMPO PROPIO: SE REPONE"
     },
     "Off": {
@@ -5649,34 +5649,34 @@
       "es": "Tras la vinculación, ese usuario de Steam podrá volver a iniciar sesión como este jugador."
     },
     "Once your targets are down, even on a rebound: a run, a king, the pitch stands again and your half goes on.": {
-      "sv": "När dina mål är nere ger även en studs en poäng och en kung. Planen ställs upp igen och din halvlek fortsätter.",
+      "sv": "När dina mål är nere ger även en studs en poäng och en kung. Planen ställs upp igen och din halvomgång fortsätter.",
       "de": "Sind deine Ziele gefallen, zählt auch ein Abpraller. Du bekommst einen Run und einen König. Das Feld wird neu aufgestellt und deine Hälfte geht weiter.",
       "es": "Una vez derribados tus objetivos, incluso de rebote, sumas una carrera y un rey. Se vuelve a montar el campo y continúa tu mitad de la entrada."
     },
     "One baton": {
       "sv": "En kastpinne",
       "de": "Ein Wurfholz",
-      "es": "Un bastón"
+      "es": "Un palo"
     },
     "One baton each at the king": {
       "sv": "En pinne var mot kungen",
       "de": "Je ein Wurfholz auf den König",
-      "es": "Un bastón por equipo para apuntar al rey"
+      "es": "Un palo por equipo para apuntar al rey"
     },
     "One baton each. Closest to the king bats first or last, their choice.": {
       "sv": "En pinne var. Närmast kungen väljer att slå först eller sist.",
       "de": "Je ein Wurfholz. Wer dem König am nächsten kommt, entscheidet, ob er zuerst oder zuletzt schlägt.",
-      "es": "Un bastón por equipo. Quien quede más cerca del rey elige si batea primero o al final."
+      "es": "Un palo por equipo. Quien quede más cerca del rey elige si batea primero o al final."
     },
     "One block leans in to prop up its dejected teammate. They share a relieved smile.": {
       "sv": "En kubb stöttar sin ledsna lagkamrat. Båda ler lättat.",
       "de": "Ein Kubb stützt seinen niedergeschlagenen Mitspieler. Beide lächeln erleichtert.",
-      "es": "Un bloque se inclina para sostener a su compañero desanimado. Los dos sonríen con alivio."
+      "es": "Un kubb se inclina para sostener a su compañero desanimado. Los dos sonríen con alivio."
     },
     "One by one the other five batons fly away. The last one freezes in the spotlight and sweats.": {
       "sv": "Fem pinnar flyger iväg en efter en. Den sista stelnar och svettas i rampljuset.",
       "de": "Fünf Wurfhölzer fliegen nacheinander weg. Das letzte erstarrt schwitzend im Rampenlicht.",
-      "es": "Los otros cinco bastones salen volando uno a uno. El último se queda paralizado bajo el foco y empieza a sudar."
+      "es": "Los otros cinco palos salen volando uno a uno. El último se queda paralizado bajo el foco y empieza a sudar."
     },
     "One chuckle turns into three belly laughs. The kubb bounces right out of the bubble.": {
       "sv": "Ett fniss blir tre gapskratt. Kubben studsar ur bubblan.",
@@ -5694,17 +5694,17 @@
       "es": "Una partida"
     },
     "One more baton this turn": {
-      "sv": "En extra pinne den här turen",
+      "sv": "En extra pinne den här omgången",
       "de": "Ein zusätzliches Wurfholz in diesem Zug",
-      "es": "Un bastón más este turno"
+      "es": "Un palo más este turno"
     },
     "One more baton this turn.": {
-      "sv": "En extra pinne den här turen.",
+      "sv": "En extra pinne den här omgången.",
       "de": "Ein zusätzliches Wurfholz in diesem Zug.",
-      "es": "Un bastón más este turno."
+      "es": "Un palo más este turno."
     },
     "One more ends the half": {
-      "sv": "En till avslutar halvleken",
+      "sv": "En till avslutar halvomgången",
       "de": "Einer noch und die Hälfte endet",
       "es": "Uno más y acaba la media entrada"
     },
@@ -5729,7 +5729,7 @@
       "es": "Una ficha de madera le llama la atención. De pronto ve fichas por todas partes."
     },
     "Only bots are bots.": {
-      "sv": "Bara botar får heta bot.",
+      "sv": "Bara bottar får heta bot.",
       "de": "Nur Bots dürfen Bot heißen.",
       "es": "Solo los bots se llaman bot."
     },
@@ -6479,9 +6479,9 @@
       "es": "Usa ' - . & entre letras."
     },
     "Put out": {
-      "sv": "Utslagen",
-      "de": "Ausgeschieden",
-      "es": "Fuera"
+      "sv": "Utslagna",
+      "de": "Ausgeschaltet",
+      "es": "Eliminados"
     },
     "Put rivals out with the kubbs you send.": {
       "sv": "Slå ut motståndare med kubbarna du skickar.",
@@ -6699,8 +6699,8 @@
       "es": "Regolito"
     },
     "Regular": {
-      "sv": "Ordinarie",
-      "de": "Regulär",
+      "sv": "Stamspelare",
+      "de": "Stammspieler",
       "es": "Habitual"
     },
     "Release": {
@@ -6886,7 +6886,7 @@
     "SIGN IN TO KEEP THESE": {
       "sv": "LOGGA IN FÖR ATT BEHÅLLA DEM",
       "de": "ZUM BEHALTEN ANMELDEN",
-      "es": "INICIA SESIÓN PARA CONSERVARLOS"
+      "es": "INICIA SESIÓN PARA CONSERVARLAS"
     },
     "SIGN OUT": {
       "sv": "LOGGA UT",
@@ -6959,7 +6959,7 @@
       "es": "ESTABLE"
     },
     "STOP THE BOTS": {
-      "sv": "STOPPA BOTARNA",
+      "sv": "STOPPA BOTTARNA",
       "de": "BOTS STOPPEN",
       "es": "DETENER LOS BOTS"
     },
@@ -6969,8 +6969,8 @@
       "es": "RECTO"
     },
     "Safe!": {
-      "sv": "I säkerhet!",
-      "de": "Sicher!",
+      "sv": "Safe!",
+      "de": "Safe!",
       "es": "¡A salvo!"
     },
     "Sand": {
@@ -7401,17 +7401,17 @@
     "Six batons": {
       "sv": "Sex kastpinnar",
       "de": "Sechs Wurfhölzer",
-      "es": "Seis bastones"
+      "es": "Seis palos"
     },
     "Six batons thrown": {
       "sv": "Sex kastpinnar kastade",
       "de": "Sechs Wurfhölzer geworfen",
-      "es": "Seis bastones lanzados"
+      "es": "Seis palos lanzados"
     },
     "Six batons, three strikes": {
-      "sv": "Sex kastpinnar, tre missar",
+      "sv": "Sex kastpinnar, tre strikes",
       "de": "Sechs Wurfhölzer, drei Strikes",
-      "es": "Seis bastones, tres strikes"
+      "es": "Seis palos, tres strikes"
     },
     "Six more": {
       "sv": "Sex till",
@@ -7569,9 +7569,9 @@
       "es": "Colócate en tu línea o detrás de ella."
     },
     "Stand on your line, behind it, or up to the advantage line.": {
-      "sv": "Stå på din linje, bakom den eller fram till fördelslinjen.",
-      "de": "Stell dich auf oder hinter deine Linie oder bis zur Vorteilslinie vor.",
-      "es": "Colócate en tu línea, detrás de ella o avanza hasta la línea de ventaja."
+      "sv": "Stå på din linje, bakom den eller fram till den framflyttade kastlinjen.",
+      "de": "Stell dich auf oder hinter deine Linie oder bis zur Vorderlinie vor.",
+      "es": "Colócate en tu línea, detrás de ella o avanza hasta la línea adelantada."
     },
     "Stand your kubbs up.": {
       "sv": "Res dina kubbar.",
@@ -7646,25 +7646,25 @@
     "Stop a baton with a Kubb Shield.": {
       "sv": "Stoppa en kastpinne med en kubbsköld.",
       "de": "Stoppe ein Wurfholz mit einem Kubb-Schild.",
-      "es": "Detén un bastón con un escudo de kubb."
+      "es": "Detén un palo con un escudo de kubb."
     },
     "Stops one baton dead on the kubb you pick.": {
       "sv": "Stoppar en kastpinne helt vid kubben du väljer.",
       "de": "Stoppt ein Wurfholz direkt am gewählten Kubb.",
-      "es": "Detiene en seco un bastón al tocar el kubb que elijas."
+      "es": "Detiene en seco un palo al tocar el kubb que elijas."
     },
     "Strike Three": {
-      "sv": "Tredje missen",
+      "sv": "Tredje striken",
       "de": "Dritter Strike",
       "es": "Tercer strike"
     },
     "Strike two": {
-      "sv": "Andra missen",
+      "sv": "Andra striken",
       "de": "Zweiter Strike",
       "es": "Segundo strike"
     },
     "Strikes": {
-      "sv": "Missar",
+      "sv": "Strikes",
       "de": "Strikes",
       "es": "Strikes"
     },
@@ -7716,12 +7716,12 @@
     "TAP AT THE GOLD": {
       "sv": "TRYCK VID GULD",
       "de": "BEI GOLD TIPPEN",
-      "es": "TOCA EN EL DORADO"
+      "es": "TOCA EN LA FRANJA DORADA"
     },
     "TAP AT THE WHITE": {
       "sv": "TRYCK VID VITT",
       "de": "BEI WEISS TIPPEN",
-      "es": "TOCA EN EL BLANCO"
+      "es": "TOCA EN LAS FRANJAS BLANCAS"
     },
     "TAP ON THE SOLID MARK!": {
       "sv": "TRYCK PÅ DEN FYLLDA MARKERINGEN!",
@@ -7816,7 +7816,7 @@
     "Take a baton from their next turn": {
       "sv": "Ta en pinne från motståndarnas nästa tur",
       "de": "Im nächsten Zug ein gegnerisches Wurfholz wegnehmen",
-      "es": "Quitarle un bastón al rival en su próximo turno"
+      "es": "Quitarle un palo al rival en su próximo turno"
     },
     "Take out the extra spaces.": {
       "sv": "Ta bort extra mellanslag.",
@@ -8004,8 +8004,8 @@
       "es": "Esa partida ya no está guardada."
     },
     "That is a house pitch's name.": {
-      "sv": "Det är namnet på en husplan.",
-      "de": "Dieser Name gehört zu einem Hausspielfeld.",
+      "sv": "Det är namnet på en av husets planer.",
+      "de": "Dieser Name gehört zu einem Spielfeld des Hauses.",
       "es": "Ese nombre pertenece a un campo de la casa."
     },
     "That is a lot of numbers for a name.": {
@@ -8126,17 +8126,17 @@
     "The baton hit the base before the last field kubb. It stands again": {
       "sv": "Pinnen träffade baskubben före sista fältkubben. Baskubben ställs upp igen",
       "de": "Das Wurfholz traf den Basiskubb vor dem letzten Feldkubb. Der Basiskubb wird wieder aufgestellt",
-      "es": "El bastón golpeó el kubb de base antes que el último kubb de campo. Se vuelve a poner de pie"
+      "es": "El palo golpeó el kubb de base antes que el último kubb de campo. Se vuelve a poner de pie"
     },
     "The baton hits the turf, flips clean over a motionless kubb and flops on the far side. Only the kubb’s eyes follow it. Then comes the smirk.": {
       "sv": "En pinne studsar över en stilla kubb och landar på andra sidan. Kubben följer den bara med blicken och flinar sedan.",
       "de": "Ein Wurfholz prallt vom Rasen ab, überschlägt sich über einem reglosen Kubb und fällt dahinter hin. Nur die Augen des Kubbs folgen ihm. Dann grinst er.",
-      "es": "El bastón golpea el césped, da una voltereta sobre un kubb inmóvil y cae de golpe al otro lado. Solo los ojos del kubb siguen su trayectoria. Luego se le escapa una sonrisita."
+      "es": "El palo golpea el césped, da una voltereta sobre un kubb inmóvil y cae de golpe al otro lado. Solo los ojos del kubb siguen su trayectoria. Luego se le escapa una sonrisita."
     },
     "The baton pinches its fingers to its lips, then sends a kiss soaring past the rim.": {
       "sv": "Pinnen för fingrarna till läpparna och skickar en slängkyss över kanten.",
       "de": "Das Wurfholz legt die Finger an die Lippen und wirft einen Kuss über den Rand.",
-      "es": "El bastón se lleva las yemas de los dedos a los labios y lanza un beso que sale volando por encima del borde."
+      "es": "El palo se lleva las yemas de los dedos a los labios y lanza un beso que sale volando por encima del borde."
     },
     "The browser did not share your location. Allow it for this site, or add a city to your profile in Settings to search from it.": {
       "sv": "Webbläsaren delade inte din plats. Tillåt platsdelning på den här webbplatsen eller lägg till en ort i profilen i Inställningar för att söka därifrån.",
@@ -8210,8 +8210,8 @@
     },
     "The first team throws 2 batons, the next 4, then 6 each.": {
       "sv": "Första laget kastar två pinnar, nästa fyra, sedan sex var.",
-      "de": "Das erste Team wirft zwei Hölzer, das nächste vier, danach jedes sechs.",
-      "es": "El primer equipo lanza 2 bastones, el siguiente lanza 4 y luego cada equipo lanza 6."
+      "de": "Das erste Team wirft zwei Wurfhölzer, das nächste vier, danach jedes sechs.",
+      "es": "El primer equipo lanza 2 palos, el siguiente lanza 4 y luego cada equipo lanza 6."
     },
     "The game could not be made. Try again in a moment.": {
       "sv": "Spelet kunde inte skapas. Försök igen om en stund.",
@@ -8316,12 +8316,12 @@
     "The last inning never runs dry": {
       "sv": "Pinnarna tar aldrig slut i sista omgången",
       "de": "Im letzten Inning gehen die Wurfhölzer nie aus",
-      "es": "En la última entrada no se acaban los bastones"
+      "es": "En la última entrada no se acaban los palos"
     },
     "The last inning never runs dry: batons keep coming until three strikes.": {
-      "sv": "I sista omgången får du nya pinnar tills du missat tre gånger.",
+      "sv": "I sista omgången får du nya pinnar tills du har tre strikes.",
       "de": "Im letzten Inning gibt es immer neue Wurfhölzer bis zum dritten Strike.",
-      "es": "En la última entrada no se acaban los bastones. Sigues lanzando hasta acumular tres strikes."
+      "es": "En la última entrada no se acaban los palos. Sigues lanzando hasta acumular tres strikes."
     },
     "The last match is no longer available for replay.": {
       "sv": "Den senaste matchen kan inte längre spelas upp.",
@@ -8329,9 +8329,9 @@
       "es": "La última partida ya no está disponible para volver a verla."
     },
     "The last one in": {
-      "sv": "Den sista in",
-      "de": "Der letzte Einwurf",
-      "es": "El último en entrar"
+      "sv": "Sist kvar",
+      "de": "Als Letzter übrig",
+      "es": "El último en pie"
     },
     "The link": {
       "sv": "Länken",
@@ -8471,7 +8471,7 @@
     "The spectator baton slowly sips from a steaming cup without breaking eye contact.": {
       "sv": "En pinne på läktaren sippar långsamt ur en rykande kopp utan att släppa blicken.",
       "de": "Ein zuschauendes Wurfholz nippt langsam an einer dampfenden Tasse und hält Blickkontakt.",
-      "es": "El bastón espectador bebe a sorbitos de una taza humeante sin apartar la mirada."
+      "es": "El palo espectador bebe a sorbitos de una taza humeante sin apartar la mirada."
     },
     "The standard game": {
       "sv": "Standardspelet",
@@ -8521,7 +8521,7 @@
     "Their next turn has one baton fewer, yours one more.": {
       "sv": "De får en pinne mindre nästa tur och du får en extra.",
       "de": "Sie haben im nächsten Zug ein Wurfholz weniger, du eins mehr.",
-      "es": "En el próximo turno, ellos tendrán un bastón menos y tú uno más."
+      "es": "En el próximo turno, ellos tendrán un palo menos y tú uno más."
     },
     "Their shield": {
       "sv": "Deras sköld",
@@ -8584,7 +8584,7 @@
       "es": "Kubb pensativo"
     },
     "This browser cannot play this match's version of Throwing Wood, so the bots cannot take their turns from here. Leave the pitch and another player becomes the host, or reload to get the newest version.": {
-      "sv": "Den här webbläsaren stöder inte matchens version av Throwing Wood. Botarna kan inte spela sina turer härifrån. Lämna planen så blir en annan spelare värd eller ladda om för att få senaste versionen.",
+      "sv": "Den här webbläsaren stöder inte matchens version av Throwing Wood. Bottarna kan inte spela sina turer härifrån. Lämna planen så blir en annan spelare värd eller ladda om för att få senaste versionen.",
       "de": "Dieser Browser unterstützt die Version dieser Partie nicht. Die Bots können hier nicht ziehen. Verlasse das Feld, damit jemand anderes Gastgeber wird, oder lade die Seite für die neueste Version neu.",
       "es": "Este navegador no admite la versión de Throwing Wood de esta partida, así que los bots no pueden jugar sus turnos desde aquí. Sal del campo para que otro jugador sea el anfitrión o recarga la página para obtener la última versión."
     },
@@ -8760,7 +8760,7 @@
     },
     "This pitch has faded.": {
       "sv": "Planen har försvunnit.",
-      "de": "Dieses Spielfeld ist abgelaufen.",
+      "de": "Dieses Spielfeld ist verschwunden.",
       "es": "Este campo caducó."
     },
     "This pitch is a shared match, and it could not be loaded just now. Try again in a moment.": {
@@ -8776,7 +8776,7 @@
     "This pitch is full. Watch it: a watcher can take a seat when one opens.": {
       "sv": "Planen är full. Titta på så länge. Du kan ta en plats när en blir ledig.",
       "de": "Das Spielfeld ist voll. Schau zu und nimm einen Platz ein, sobald einer frei wird.",
-      "es": "Este campo está lleno. Entra como espectador y podrás jugar cuando se libere un lugar."
+      "es": "Este campo está lleno. Entra como espectador y podrás jugar cuando se libere una plaza."
     },
     "This pitch is gone.": {
       "sv": "Planen finns inte kvar.",
@@ -8891,7 +8891,7 @@
     "Three or more field kubbs with one baton.": {
       "sv": "Minst tre fältkubbar med samma pinne.",
       "de": "Mindestens drei Feldkubbs mit einem Wurfholz.",
-      "es": "Tres o más kubbs de campo con un solo bastón."
+      "es": "Tres o más kubbs de campo con un solo palo."
     },
     "Three runs": {
       "sv": "Tre poäng",
@@ -8899,12 +8899,12 @@
       "es": "Tres carreras"
     },
     "Three strikes": {
-      "sv": "Tre missar",
+      "sv": "Tre strikes",
       "de": "Drei Strikes",
       "es": "Tres strikes"
     },
     "Three strikes pile up over a slumping kubb.": {
-      "sv": "Tre missar staplas över en sjunkande kubb.",
+      "sv": "Tre strikes staplas ovanför en kubb som sjunker ihop.",
       "de": "Drei Strikes stapeln sich über einem zusammensinkenden Kubb.",
       "es": "Se acumulan tres strikes sobre un kubb que se va encogiendo."
     },
@@ -8916,7 +8916,7 @@
     "Throw a baton": {
       "sv": "Kasta en pinne",
       "de": "Ein Wurfholz werfen",
-      "es": "Lanzar un bastón"
+      "es": "Lanzar un palo"
     },
     "Throw again. Closest to the king bats first or last, their choice.": {
       "sv": "Kasta igen. Närmast kungen väljer att slå först eller sist.",
@@ -8999,7 +8999,7 @@
       "es": "Jugador de Throwing Wood"
     },
     "Throwing hand. Press THROW to start the backswing. Press POWER at the white stripes, then RELEASE at gold.": {
-      "sv": "Kasthand. Tryck på KASTA för att börja baksvingen. Tryck på KRAFT vid de vita strecken och sedan på SLÄPP vid guld.",
+      "sv": "Kasthand. Tryck på KASTA för att börja baksvingen. Tryck på KRAFT vid de vita strecken och sedan på SLÄPP vid det guldfärgade.",
       "de": "Wurfhand. Drücke WERFEN, um auszuholen. Drücke KRAFT bei den weißen Streifen und dann LOSLASSEN bei Gold.",
       "es": "Mano de lanzamiento. Pulsa LANZAR para llevar el brazo hacia atrás. Pulsa POTENCIA en las franjas blancas y luego SOLTAR en la franja dorada."
     },
@@ -9026,12 +9026,12 @@
     "Tilt leans the baton to steer it through a group.": {
       "sv": "Luta kastpinnen för att styra den genom en grupp.",
       "de": "Neige das Wurfholz, um es durch eine Gruppe zu steuern.",
-      "es": "Inclina el bastón para guiarlo entre varios kubbs."
+      "es": "Inclina el palo para guiarlo entre varios kubbs."
     },
     "Timber!": {
       "sv": "Trädet faller!",
       "de": "Baum fällt!",
-      "es": "¡Va a caer!"
+      "es": "¡Árbol va!"
     },
     "Time": {
       "sv": "Tid",
@@ -9094,7 +9094,7 @@
       "es": "Se compartieron demasiadas partidas a la vez. Inténtalo más tarde."
     },
     "Too many sent at once. Try again in a moment.": {
-      "sv": "För många skickades samtidigt. Försök igen om en stund.",
+      "sv": "För mycket skickat på en gång. Försök igen om en stund.",
       "de": "Zu viel auf einmal gesendet. Versuche es gleich erneut.",
       "es": "Demasiados envíos a la vez. Inténtalo de nuevo en un momento."
     },
@@ -9109,8 +9109,8 @@
       "es": "Demasiado pronto"
     },
     "Too soon, and the other side gets the run and the king. The pitch stands again and your half is over.": {
-      "sv": "Faller kungen för tidigt får motståndarna poängen och kungen. Planen ställs upp igen och din halvlek är slut.",
-      "de": "Fällt er zu früh, bekommt die Gegenseite den Run und den König. Das Feld wird neu aufgestellt und deine Hälfte endet.",
+      "sv": "Faller kungen för tidigt får motståndarna poängen och kungen. Planen ställs upp igen och din halvomgång är slut.",
+      "de": "Fällt er zu früh, bekommt die Gegenseite den Run und den König. Das Feld wird neu aufgestellt und deine Inninghälfte ist vorbei.",
       "es": "Si derribas al rey demasiado pronto, el otro equipo se lleva la carrera y el rey. Se vuelven a poner las piezas de pie y termina tu media entrada."
     },
     "Top": {
@@ -9160,12 +9160,12 @@
     },
     "Triple": {
       "sv": "Trippel",
-      "de": "Dreier",
+      "de": "Dreifachtreffer",
       "es": "Triple"
     },
     "Triple!": {
       "sv": "Trippel!",
-      "de": "Dreier!",
+      "de": "Dreifachtreffer!",
       "es": "¡Triple!"
     },
     "Truce": {
@@ -9221,17 +9221,17 @@
     "Two competitive batons cross, recoil and grin as a rematch arrow whips around them.": {
       "sv": "Två tävlingssugna pinnar korsas, studsar isär och ler när en returpil snurrar runt dem.",
       "de": "Zwei ehrgeizige Wurfhölzer kreuzen sich, prallen zurück und grinsen, während ein Revanchepfeil um sie kreist.",
-      "es": "Dos bastones rivales se cruzan, rebotan y sonríen mientras una flecha de revancha gira a toda velocidad a su alrededor."
+      "es": "Dos palos rivales se cruzan, rebotan y sonríen mientras una flecha de revancha gira a toda velocidad a su alrededor."
     },
     "Two enormous tears fly as the baton trembles through a full-body sob.": {
       "sv": "Två jättetårar flyger när pinnen skakar av gråt.",
       "de": "Zwei Riesentränen fliegen, während das Wurfholz schluchzend bebt.",
-      "es": "Dos lágrimas enormes salen volando mientras el bastón se estremece de pies a cabeza entre sollozos."
+      "es": "Dos lágrimas enormes salen volando mientras el palo se estremece de pies a cabeza entre sollozos."
     },
     "Two field kubbs with one baton.": {
       "sv": "Två fältkubbar med samma pinne.",
       "de": "Zwei Feldkubbs mit einem Wurfholz.",
-      "es": "Dos kubbs de campo con un solo bastón."
+      "es": "Dos kubbs de campo con un solo palo."
     },
     "Two for One": {
       "sv": "Två för en",
@@ -9241,7 +9241,7 @@
     "Two frantic batons slide together like pause bars and throw up their palms.": {
       "sv": "Två stressade pinnar glider ihop till en paussymbol och håller upp handflatorna.",
       "de": "Zwei aufgeregte Wurfhölzer bilden ein Pausezeichen und heben die Hände.",
-      "es": "Dos bastones frenéticos se deslizan hasta formar las barras de pausa y levantan las manos con las palmas hacia el frente."
+      "es": "Dos palos frenéticos se deslizan hasta formar las barras de pausa y levantan las manos con las palmas hacia el frente."
     },
     "Two grinning blocks back up, clack together and recoil in fits of laughter.": {
       "sv": "Två leende kubbar tar sats, slår ihop och studsar isär av skratt.",
@@ -9294,9 +9294,9 @@
       "es": "DEJAR DE SEGUIR"
     },
     "UP": {
-      "sv": "UPP",
-      "de": "OBEN",
-      "es": "ARRIBA"
+      "sv": "FRAM",
+      "de": "VOR",
+      "es": "ADELANTE"
     },
     "US Nationals 2027": {
       "sv": "USA-mästerskapen 2027",
@@ -9431,12 +9431,12 @@
     "WAIT FOR THE GOLD": {
       "sv": "VÄNTA PÅ GULD",
       "de": "AUF GOLD WARTEN",
-      "es": "ESPERA AL DORADO"
+      "es": "ESPERA LA FRANJA DORADA"
     },
     "WAIT FOR THE WHITE": {
       "sv": "VÄNTA PÅ VITT",
       "de": "AUF WEISS WARTEN",
-      "es": "ESPERA AL BLANCO"
+      "es": "ESPERA LAS FRANJAS BLANCAS"
     },
     "WAITING FOR THEM TO COME BACK.": {
       "sv": "VÄNTAR PÅ ATT DE KOMMER TILLBAKA.",
@@ -9459,9 +9459,9 @@
       "es": "VISTA PANORÁMICA"
     },
     "WIND BACK": {
-      "sv": "FÖR TILLBAKA",
+      "sv": "SVINGA BAKÅT",
       "de": "AUSHOLEN",
-      "es": "LLEVA EL BRAZO HACIA ATRÁS"
+      "es": "BRAZO ATRÁS"
     },
     "Waiting": {
       "sv": "Väntar",
@@ -9514,12 +9514,12 @@
       "es": "Ver un campo"
     },
     "Watch bots": {
-      "sv": "Titta på botar",
+      "sv": "Titta på bottar",
       "de": "Bots zuschauen",
       "es": "Ver jugar a los bots"
     },
     "Watch the bots": {
-      "sv": "Titta på botarna",
+      "sv": "Titta på bottarna",
       "de": "Den Bots zuschauen",
       "es": "Ver a los bots"
     },
@@ -9571,7 +9571,7 @@
     "What changes from Kubb": {
       "sv": "Skillnader mot kubb",
       "de": "Unterschiede zu Kubb",
-      "es": "Qué cambia respecto al Kubb"
+      "es": "Qué cambia respecto al kubb"
     },
     "What happened?": {
       "sv": "Vad hände?",
@@ -9644,8 +9644,8 @@
       "es": "¿Contra quién juegas?"
     },
     "Wide": {
-      "sv": "Bred",
-      "de": "Weit",
+      "sv": "Översikt",
+      "de": "Übersicht",
       "es": "Panorámica"
     },
     "Wild and unfamiliar: nothing learned on grass carries over.": {
@@ -9796,7 +9796,7 @@
     "YOUR RAISE": {
       "sv": "RES DINA KUBBAR",
       "de": "DEINE KUBBS AUFSTELLEN",
-      "es": "TE TOCA PONER LOS KUBBS DE PIE"
+      "es": "PON LOS KUBBS DE PIE"
     },
     "YOUR THROW": {
       "sv": "DITT KAST",
@@ -9826,11 +9826,11 @@
     "You and your opponent each get a pitch of your own, side by side, and as many batons as you can throw.": {
       "sv": "Du och din motståndare får varsin plan bredvid varandra och så många kastpinnar ni hinner kasta.",
       "de": "Ihr bekommt je ein eigenes Feld nebeneinander und so viele Wurfhölzer, wie ihr werfen könnt.",
-      "es": "Tu rival y tú juegan en campos contiguos, cada uno en el suyo, con tantos bastones como puedan lanzar."
+      "es": "Tu rival y tú juegan en campos contiguos, cada uno en el suyo, con tantos palos como puedan lanzar."
     },
     "You are both paid for playing.": {
-      "sv": "Ni båda får betalt för att spela.",
-      "de": "Ihr werdet beide fürs Spielen belohnt.",
+      "sv": "Ni får båda marker för att ni spelar.",
+      "de": "Ihr bekommt beide Chips fürs Spielen.",
       "es": "Ambos reciben fichas por jugar."
     },
     "You are offline": {
@@ -9875,12 +9875,12 @@
     },
     "You follow 50 pitches, the most there can be. Unfollow one first.": {
       "sv": "Du följer redan maximala 50 planer. Sluta följa en först.",
-      "de": "Du folgst schon der Höchstzahl von 50 Feldern. Entfolge zuerst einem Feld.",
+      "de": "Du folgst schon 50 Spielfeldern, mehr sind nicht möglich. Entferne zuerst eins.",
       "es": "Sigues 50 campos, el máximo permitido. Primero deja de seguir uno."
     },
     "You follow every pitch you play on, but the house pitches, so you can find it again. UNFOLLOW takes one off.": {
-      "sv": "Du följer alla planer du spelar på utom husplanerna för att hitta dem igen. Välj SLUTA FÖLJA för att ta bort en.",
-      "de": "Du folgst allen bespielten Feldern außer Hausspielfeldern, damit du sie wiederfindest. Wähle NICHT MEHR FOLGEN zum Entfernen.",
+      "sv": "Du följer alla planer du spelar på, utom husets planer, så att du hittar dem igen. Tryck på SLUTA FÖLJA för att ta bort en.",
+      "de": "Du folgst jedem Spielfeld, auf dem du spielst, damit du es wiederfindest. Spielfelder des Hauses zählen nicht. Mit NICHT MEHR FOLGEN entfernst du eins.",
       "es": "Sigues todos los campos en los que juegas, salvo los campos de la casa, para que puedas volver a encontrarlos. Pulsa DEJAR DE SEGUIR para quitar uno de la lista."
     },
     "You get a note when it is your turn.": {
@@ -9959,7 +9959,7 @@
       "es": "Ganaste el lanzamiento inicial"
     },
     "You're offline. Practice and bots still work.": {
-      "sv": "Du är offline. Du kan fortfarande träna och spela mot botar.",
+      "sv": "Du är offline. Du kan fortfarande träna och spela mot bottar.",
       "de": "Du bist offline. Du kannst weiterhin üben und gegen Bots spielen.",
       "es": "No tienes conexión. Puedes seguir practicando y jugando contra bots."
     },
@@ -9991,7 +9991,7 @@
     "Your baton came to rest closest to the king.": {
       "sv": "Din kastpinne stannade närmast kungen.",
       "de": "Dein Wurfholz blieb dem König am nächsten liegen.",
-      "es": "Tu bastón quedó más cerca del rey."
+      "es": "Tu palo quedó más cerca del rey."
     },
     "Your chips": {
       "sv": "Dina marker",
@@ -10086,7 +10086,7 @@
     "Your next baton is twice as long.": {
       "sv": "Din nästa pinne är dubbelt så lång.",
       "de": "Dein nächstes Wurfholz ist doppelt so lang.",
-      "es": "Tu próximo bastón será el doble de largo."
+      "es": "Tu próximo palo será el doble de largo."
     },
     "Your pitches": {
       "sv": "Dina planer",
@@ -10199,8 +10199,8 @@
       "es": "empate exacto"
     },
     "fades tomorrow": {
-      "sv": "bleknar i morgon",
-      "de": "verblasst morgen",
+      "sv": "försvinner i morgon",
+      "de": "verschwindet morgen",
       "es": "caduca mañana"
     },
     "field kubb": {
@@ -10241,7 +10241,7 @@
     "in a row": {
       "sv": "i rad",
       "de": "in Folge",
-      "es": "consecutivos"
+      "es": "seguidas"
     },
     "king": {
       "sv": "kung",
@@ -10269,9 +10269,9 @@
       "es": "menos de 0,01"
     },
     "made it": {
-      "sv": "klarade det",
-      "de": "geschafft",
-      "es": "lo lograste"
+      "sv": "skapade den",
+      "de": "erstellt",
+      "es": "creado"
     },
     "more ": {
       "sv": "fler ",
@@ -10331,12 +10331,12 @@
     "punishment kubb": {
       "sv": "straffkubb",
       "de": "Strafkubb",
-      "es": "kubb de penalización"
+      "es": "kubb de castigo"
     },
     "punishment kubbs": {
       "sv": "straffkubbar",
       "de": "Strafkubbs",
-      "es": "kubbs de penalización"
+      "es": "kubbs de castigo"
     },
     "race again": {
       "sv": "kör igen",
@@ -10364,9 +10364,9 @@
       "es": "el más difícil"
     },
     "the kubbs in": {
-      "sv": "kubbarna in",
-      "de": "die eingeworfenen Kubbs",
-      "es": "los kubbs lanzados al campo"
+      "sv": "in kubbarna",
+      "de": "die Kubbs ein",
+      "es": "los kubbs al campo"
     },
     "the match's log did not come": {
       "sv": "matchloggen kom inte fram",
@@ -10434,9 +10434,9 @@
       "es": "{0} partidas más con fichas hoy"
     },
     "{0} {1} off for this game: not every player has the newest Throwing Wood.": {
-      "sv": "{0} {1} inte med i det här spelet. Alla har inte senaste versionen av Throwing Wood.",
+      "sv": "{0} {1} inte med i det här spelet, eftersom alla inte har senaste versionen av Throwing Wood.",
       "de": "{0} {1} in diesem Spiel deaktiviert. Nicht alle haben die neueste Version von Throwing Wood.",
-      "es": "{0} {1} parte de las opciones desactivadas para esta partida. No todos tienen la última versión de Throwing Wood."
+      "es": "{0} {1} parte de lo desactivado en esta partida: no todos tienen la última versión de Throwing Wood."
     },
     "· CONNECTING": {
       "sv": "· ANSLUTER",
@@ -10446,7 +10446,7 @@
     "· RECONNECTING": {
       "sv": "· ÅTERANSLUTER",
       "de": "· VERBINDE ERNEUT",
-      "es": "· VOLVIENDO A CONECTAR"
+      "es": "· RECONECTANDO"
     }
   },
   "lobby": {
