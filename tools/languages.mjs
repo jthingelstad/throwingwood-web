@@ -75,9 +75,10 @@ export function problems(code, words, lines = english()) {
                 .every((s) => en.includes(s))
             : slots(t) === slots(en);
         if (!same) out.push(`${at}: its {} slots are not the English ones`);
+        // (French puts a space of its own before a colon or a question mark)
         if (
           name !== "messages" &&
-          (/^\s(?![:;!?»])/.test(t) !== /^\s/.test(en) ||
+          (!(/^\s/.test(en) ? /^\s/ : /^(?!\s)|^\s[:;!?»]/).test(t) ||
             /\s$/.test(t) !== /\s$/.test(en))
         )
           out.push(`${at}: the space at its start or end is not the English's`);
