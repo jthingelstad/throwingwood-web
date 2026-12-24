@@ -8,6 +8,7 @@
 // tests/reel/badges.test.mjs, on the engine).
 import { sentId } from "../../backend/api/game-id.mjs";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { createApi } from "../../backend/api/core.mjs";
 import { memoryStore } from "../../backend/api/memory-store.mjs";
@@ -1900,6 +1901,54 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal((await rows(s.store, a.id, "match#device#")).length, 1);
   });
 
+  test(`${kind}: a check touches only the rows the push function's role allows`, async () => {
+    const template = JSON.parse(
+      readFileSync(
+        new URL("../../infra/pitches.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    const allowed = [];
+    (function find(x) {
+      if (!x || typeof x !== "object") return;
+      if (x.Sid === "WatchItems")
+        allowed.push(
+          ...x.Condition["ForAllValues:StringLike"]["dynamodb:LeadingKeys"],
+        );
+      for (const v of Object.values(x)) find(v);
+    })(template);
+    assert.ok(allowed.includes("acct#*"));
+    const { s, send, events, job } = await waiting();
+    await send(seeded(3));
+    const passes = s.asked.at(-1);
+    const keys = new Set();
+    const note = (x) => {
+      if (Array.isArray(x)) x.forEach(note);
+      else if (x && typeof x === "object") {
+        if (typeof x.pk === "string") keys.add(x.pk);
+        note(x.put);
+      }
+    };
+    for (const [name, real] of Object.entries(s.store))
+      if (typeof real === "function")
+        s.store[name] = (...args) => {
+          if (typeof args[0] === "string") keys.add(args[0]);
+          else note(args[0]);
+          return real.apply(s.store, args);
+        };
+    // one that passes, and one that is taken back
+    assert.deepEqual(await s.api.deviceCheck(passes), { deviceCheck: "ok" });
+    s.engine.rule.facts = only(2);
+    const { line } = await runOut(s, events, job);
+    assert.equal(line.reversed, true);
+    for (const start of ["acct#", "first#game#"])
+      assert.ok([...keys].some((k) => k.startsWith(start)));
+    const outside = [...keys].filter(
+      (k) => !allowed.some((a) => k.startsWith(a.replace("*", ""))),
+    );
+    assert.deepEqual(outside, []);
+  });
+
   test(`${kind}: a checker that fails every match takes nothing back, and the match can be asked again`, async () => {
     const { s, a, send, balance, events, job, paid } = await waiting();
     s.engine.rule.facts = FAILS;
@@ -1954,7 +2003,7 @@ for (const kind of ["memory", "dynamo"]) {
     // its recording is gone, with the account that sent it
     const y = await waiting();
     await y.s.store.put({
-      pk: "check#good",
+      pk: "list#checked",
       sk: "engine#2.1",
       record: "games/browser/gone",
       at: 1,

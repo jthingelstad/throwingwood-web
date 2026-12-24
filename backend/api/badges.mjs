@@ -896,7 +896,8 @@ export function createBadges({
   // The last match that passed its check on each engine, by its recording alone: played
   // again to tell a match that cannot be played from a checker that cannot play. It names
   // nobody, and one whose account is deleted since is simply not there to be read.
-  const goodKey = (engine) => ({ pk: "check#good", sk: `engine#${engine}` });
+  // (The push function may read and write only the keys its role names, `list#` among them.)
+  const goodKey = (engine) => ({ pk: "list#checked", sk: `engine#${engine}` });
   const rememberGood = (engine, record) =>
     store.put({ ...goodKey(engine), record, at: now() });
   async function goodRecord(engine) {
