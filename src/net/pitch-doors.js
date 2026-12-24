@@ -473,6 +473,7 @@ export class PitchDoors {
     this.sealed = r;
     this.arrivedOver = r.n;
     this.note("sealed", r.n);
+    this.game.seatForNeed = null;
     this.game.whoActs = () => null;
     this.cards.who = () => null;
     this.game.onNeed = (need) => {

@@ -520,6 +520,7 @@ export class Game {
     this.H = 0;
     this.dpr = 1;
     this.onNeed = null; // (need) => void: main shows the winner card etc.
+    this.seatForNeed = null; // (need) => seat | null: a shared pitch's seat, when a need changes it
     this.whoActs = null; // (need) => { text, mine } | null: a shared pitch's HUD line
     this.trail = null; // see the seam above; reset by newPractice, newMatch, adopt
     // The wide view (docs/CLIENT.md "The wide view"): wanted (watching the
@@ -1581,6 +1582,13 @@ export class Game {
 
   // Take the engine's view and go where its need says.
   enter(view) {
+    // a shared pitch settles whose baton this is before any of it is shown (seatForNeed)
+    const seat = this.mode === "match" && this.seatForNeed?.(view?.need);
+    if (seat) {
+      this.seat = seat;
+      this.engine.setControl(seat);
+      view = this.engine.view();
+    }
     // the side view for this need (applySideView: a throw aimed for the other side is
     // seen from the thrower's); a change re-reads the view in the new frame
     if (this.applySideView(view?.need, { refetch: false }))
