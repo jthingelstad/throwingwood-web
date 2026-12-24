@@ -3,6 +3,7 @@
 import { phrase, sentence } from "../../game/translate.js";
 import { h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
+import { rulesPage } from "../rules-page.js";
 import { laneName } from "./race.js";
 import { endShade } from "./end-shade.js";
 import { keyNamed } from "../../game/inputs.js";
@@ -340,49 +341,29 @@ export function manyRules(view) {
 // Race's first and the second game's under its own line (its name is the engine's, and
 // there is no engine here).
 export function how(ctx) {
-  const close = h(
-    "button.sp-rematch",
-    { type: "button", onclick: () => ctx.close() },
-    phrase("Got it"),
-  );
   const view = ctx.view?.() ?? null;
   const rules = (list) =>
     h(
       "ol",
       list.map((words) => h("li", words)),
     );
-  const root = h(
-    "div.sp-how",
-    {
-      role: "dialog",
-      "aria-modal": "true",
-      "aria-labelledby": "sp-how-title",
-      "data-test": "speed-how",
-    },
-    h(
-      "div.sp-how-in",
-      h(
-        "h2.sp-word",
-        { id: "sp-how-title" },
-        view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
-      ),
+  const page = rulesPage(ctx, {
+    title: view?.many ? (view.many.name ?? WORDS.name) : WORDS.game,
+    test: "speed-how",
+    cls: "sp-how",
+    body: [
       rules(view?.many ? manyRules(view) : kingRules()),
-      view
-        ? null
-        : [h("h3.sp-word.sp-how-next", WORDS.manyLine), rules(manyRules(null))],
-      close,
-    ),
-  );
+      view ? null : [h("h2", WORDS.manyLine), rules(manyRules(null))],
+    ],
+  });
   const key = (e) => {
     if (keyNamed("back", e)) ctx.close();
   };
   addEventListener("keydown", key);
-  ctx.root.append(root);
-  close.focus({ preventScroll: true }); // (the card opens at its top, held sideways too)
   return {
     destroy() {
       removeEventListener("keydown", key);
-      root.remove();
+      page.parentNode?.remove();
     },
   };
 }

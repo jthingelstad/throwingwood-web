@@ -110,7 +110,7 @@ const play = async (page) => {
 };
 
 browserTest(
-  "PLAY BALL sets the game up, on the last choice, and BACK starts nothing",
+  "PLAY BALL sets the game up, on the last choice, and HOME starts nothing",
   async (t) => {
     for (const [name, size] of [
       ["phone-320", SMALL],

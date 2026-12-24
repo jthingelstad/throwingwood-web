@@ -1,9 +1,10 @@
 // The two pages of the mode: the end (who won, what each side earned and spent, the move
 // that did the most) and the one screen of rules. Each fills its slot (docs/MODES.md).
 import { phrase, sentence } from "../../game/translate.js";
-import { button, clear, h } from "../../ui/dom.js";
+import { clear, h } from "../../ui/dom.js";
 import { endCard } from "../end-card.js";
 import { endSentence } from "../../ui/end-card.js";
+import { rulesPage } from "../rules-page.js";
 import { TEAM } from "../../render/palette.js";
 import { byPrice, doesOf, EARNS, iconOf, NAMES } from "./moves.js";
 
@@ -137,22 +138,15 @@ export function end(ctx) {
 export function how(ctx) {
   const priced = ctx.view?.()?.moves;
   const moves = priced ? byPrice(priced) : NAMES;
-  const page = h(
-    "div.pw-page.pw-how",
-    {
-      role: "dialog",
-      "aria-label": phrase("How Power Kubb plays"),
-      "data-test": "power-how",
-    },
-    h("h1", "Power Kubb"),
-    h(
-      "p",
-      phrase(
-        "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.",
-      ),
+  rulesPage(ctx, {
+    title: "Power Kubb",
+    lead: phrase(
+      "It is Kubb, and what you do on the pitch fills your meter. Spend it on a move before you throw.",
     ),
-    h(
-      "div.pw-cols",
+    label: phrase("How Power Kubb plays"),
+    test: "power-how",
+    cls: "pw-how",
+    body: [
       h(
         "section",
         h("h2", phrase("Earn")),
@@ -181,13 +175,7 @@ export function how(ctx) {
           ),
         ),
       ),
-    ),
-    h(
-      "footer",
-      button(phrase("Got it"), ctx.close, "go", { "data-test": "how-go" }),
-    ),
-  );
-  clear(ctx.root).append(h("div.pw-sheet", { "data-scroll": true }, page));
-  page.querySelector("footer .go")?.focus({ preventScroll: true });
+    ],
+  });
   return {};
 }

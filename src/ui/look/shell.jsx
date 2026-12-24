@@ -23,7 +23,8 @@
 //   shell.tab()                                    the tab shown
 //
 //   who    { state: "unknown" | "out" | "in" | "no-card", name, king } (src/ui/look/bars.jsx)
-//   chips  the balance, or null; today { paid, of } from the chips call, or null
+//   chips  the balance, or null; today { paid, of } from the chips call, or null (Kubb's);
+//          modesToday the same of each mode, by its id
 //   tabs   the tabs there are (tabsFor(state) less any switched off)
 //   modes  the game modes this account has, Kubb first ([], nearly everybody: no sign of
 //          any), and mode the one picked (null: Kubb); modeLevel its computer's level,
@@ -74,6 +75,25 @@ export function chipLine(who, today) {
   if (!today || !(today.of > 0)) return null;
   const left = Math.max(0, today.of - (today.paid ?? 0));
   return left > 0 ? PLAY_TEXT.chipsLeft(left) : PLAY_TEXT.chipsDone;
+}
+
+function ChipLine({ who, today, onSignIn }) {
+  const line = chipLine(who, today);
+  if (!line) return null;
+  return (
+    <p class="lk-chipline" data-test="look-chipline">
+      {who?.state === "out" ? (
+        <button type="button" class="lk-link" onClick={onSignIn}>
+          {line}
+        </button>
+      ) : (
+        <>
+          <img {...chipArt(22)} />
+          {line}
+        </>
+      )}
+    </p>
+  );
 }
 
 export const BOT_ART = (level) => {
@@ -208,6 +228,7 @@ function Tile({ id, href, query, pitchHref, test }) {
 export function PlayScreen({
   who,
   today = null,
+  modesToday = null,
   solo = null,
   wide = false,
   pitchHref,
@@ -224,7 +245,6 @@ export function PlayScreen({
   const now = mode ? modes.find((m) => m.id === mode) : null;
   const name = who?.state === "in" ? who.name : null;
   const hello = now?.home?.hello ?? PLAY_TEXT.hello(name);
-  const line = chipLine(who, today);
   return (
     <section class="lk-play" data-test="look-play" aria-label={PLAY_TEXT.play}>
       {wide ? (
@@ -259,6 +279,13 @@ export function PlayScreen({
             }
             change={PLAY_TEXT.change}
             onLevel={onModeLevel}
+            chips={
+              <ChipLine
+                who={who}
+                today={modesToday?.[now.id] ?? null}
+                onSignIn={onSignIn}
+              />
+            }
           />
           {!now.resumeOnly ? (
             <ModeTiles mode={now} pitchHref={pitchHref} onHow={onHow} />
@@ -298,20 +325,7 @@ export function PlayScreen({
           >
             {PLAY_TEXT.play}
           </PitchLink>
-          {line ? (
-            <p class="lk-chipline" data-test="look-chipline">
-              {who?.state === "out" ? (
-                <button type="button" class="lk-link" onClick={onSignIn}>
-                  {line}
-                </button>
-              ) : (
-                <>
-                  <img {...chipArt(22)} />
-                  {line}
-                </>
-              )}
-            </p>
-          ) : null}
+          <ChipLine who={who} today={today} onSignIn={onSignIn} />
         </section>
         <nav class="lk-tiles" aria-label={PLAY_TEXT.more}>
           <Tile
@@ -411,6 +425,7 @@ export function mountShell(
     who: { state: "unknown" },
     chips: null,
     today: null,
+    modesToday: null,
     tabs: null,
     solo: null,
     modes: [],
@@ -483,6 +498,7 @@ export function mountShell(
       <PlayScreen
         who={state.who}
         today={state.today}
+        modesToday={state.modesToday}
         solo={state.solo}
         wide={w}
         pitchHref={pitchHref}

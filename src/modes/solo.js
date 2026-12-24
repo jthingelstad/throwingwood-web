@@ -55,7 +55,6 @@ export const SOLO_WORDS = wordTable({
   pick: "Pick a game",
   setup: "Set up your game",
   start: "PLAY",
-  back: "BACK",
   levels: wordRows([
     ["beginner", "Beginner"],
     ["club", "Club"],
@@ -168,7 +167,7 @@ export function setupCard(mod, options, { start, home, store }) {
         "data-default": true,
       }),
     ],
-    foot: button(SOLO_WORDS.back, home, "quiet", { "data-test": "setup-back" }),
+    foot: button(SOLO_WORDS.home, home, "quiet", { "data-test": "setup-back" }),
   });
 }
 

@@ -703,12 +703,18 @@
   font: 900 26px/1.05 var(--display, "Londrina Solid", sans-serif);
 }
 .pw-how {
-  width: min(760px, 100%);
-}
-.pw-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 18px 28px;
+}
+.pw-how h2 {
+  margin: 0 0 6px;
+  font: 900 26px/1 var(--display, "Londrina Solid", sans-serif);
+}
+.pw-how p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
 }
 .pw-how dl {
   display: grid;

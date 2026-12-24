@@ -1,6 +1,7 @@
 // The rules on one screen.
 import { phrase, sentence } from "../../game/translate.js";
-import { button, h } from "../../ui/dom.js";
+import { h } from "../../ui/dom.js";
+import { rulesPage } from "../rules-page.js";
 import { lights } from "./score.js";
 import { cap, count, inningsOf, ordinal } from "./words.js";
 
@@ -71,43 +72,20 @@ const RULES = (n) => [
 ];
 
 export function how(ctx) {
-  const go = button(phrase("Play ball"), () => ctx.close?.(), "go big", {
-    "data-test": "how-go",
-  });
-  ctx.root.append(
-    h(
-      "div.bb-sheet",
-      h(
-        "div.bb-page.bb-how",
-        {
-          role: "dialog",
-          "aria-label": phrase("How Baseball Kubb plays"),
-          "data-test": "how",
-        },
-        h(
-          "header",
-          h("h1", "Baseball Kubb"),
-          h(
-            "p",
-            phrase(
-              "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.",
-            ),
-          ),
-        ),
-        h(
-          "div.bb-body",
-          h(
-            "ul.bb-rules",
-            RULES(inningsOf(ctx.view?.() ?? ctx.options)).map(
-              ([pic, title, text]) =>
-                h("li", pic, h("span", h("b", title), h("span", text))),
-            ),
-          ),
-        ),
-        h("footer", go),
+  rulesPage(ctx, {
+    title: "Baseball Kubb",
+    lead: phrase(
+      "Kubb in turns, with innings and runs: not baseball with a bat. Same wood, same throw.",
+    ),
+    label: phrase("How Baseball Kubb plays"),
+    test: "how",
+    cls: "bb-how",
+    body: h(
+      "ul.bb-rules",
+      RULES(inningsOf(ctx.view?.() ?? ctx.options)).map(([pic, title, text]) =>
+        h("li", pic, h("span", h("b", title), h("span", text))),
       ),
     ),
-  );
-  go.focus({ preventScroll: true });
+  });
   return {};
 }
