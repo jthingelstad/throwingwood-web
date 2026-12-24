@@ -717,7 +717,15 @@ browserTest(
     const home = site.base + "/play/?social=accounts";
     await p.goto(home);
     await p.waitForFunction(() => !!localStorage.getItem("kubb:publicModes"));
-    assert.equal(await p.locator("[data-test=modes]").count(), 0);
+    // new here: Kubb is the one picked, and the others are locked
+    const now = p.locator("[data-test=mode-now]");
+    assert.equal(await now.getAttribute("data-mode"), "kubb");
+    await p.click("[data-test=modes-next]");
+    assert.match(
+      await p.locator("[data-test=mode-locked-line]").innerText(),
+      /Beende eine Partie Kubb/,
+    );
+    assert.equal(await p.locator("[data-test=mode-play]").count(), 0);
     await p.evaluate(() => {
       localStorage.setItem("kubb:throwsMade", "2");
       localStorage.setItem("kubb:handTaught", "true");
@@ -820,14 +828,15 @@ browserTest(
 );
 
 browserTest(
-  "a brand-new player has Kubb alone on Home but any mode by its link; games on the account bring the modes to a new device",
+  "a brand-new player has the modes locked on Home but any mode by its link; games on the account bring the modes to a new device",
   async (t) => {
     const p = await player(t, VIEWPORTS.portrait);
     const home = site.base + "/play/?social=accounts";
-    const modes = p.locator("[data-test=modes]");
+    const next = p.locator("[data-test=modes-next]");
+    const locked = p.locator("[data-test=mode-locked]");
     await p.goto(home);
-    await p.waitForFunction(() => !!localStorage.getItem("kubb:publicModes"));
-    assert.equal(await modes.count(), 0);
+    await next.click();
+    await locked.waitFor();
     await p.goto(site.base + baseball + "&nohowto=1");
     await p.waitForSelector("[data-test=setup-go]", { timeout: 30000 });
     // signed in with no game anywhere: still new
@@ -840,10 +849,14 @@ browserTest(
     await p.goto(home);
     await asked;
     await p.waitForTimeout(500);
-    assert.equal(await modes.count(), 0);
+    await next.click();
+    assert.equal(await locked.count(), 1);
     games = [{ n: 1 }];
     await p.goto(home);
-    await modes.waitFor({ timeout: 15000 });
+    // (opened by the account's answer, whether or not it is being looked at by then)
+    await next.click();
+    await p.waitForSelector("[data-test=mode-play]", { timeout: 15000 });
+    assert.equal(await locked.count(), 0);
   },
 );
 

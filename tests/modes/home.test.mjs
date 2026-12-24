@@ -119,6 +119,48 @@ test("a tap opens every mode, and picking one closes it", () => {
   assert.equal(byTest(shell.el, "mode-now").dataset.mode, "one");
 });
 
+test("a locked mode is shown, says what opens it, and starts nothing", async () => {
+  const drawn = () => new Promise((done) => setTimeout(done, 50));
+  const LINE = "Finish a game of Kubb to open this mode.";
+  const shell = home();
+  shell.set({ modes: [KUBB_MODE, { ...A, locked: true }], mode: null });
+  click(byTest(shell.el, "mode-now"));
+  const tile = byTest(shell.el, "modes-all").all("[data-mode]")[1];
+  assert.equal(tile.getAttribute("aria-disabled"), "true");
+  assert.ok(tile.textContent.includes(LINE));
+  click(tile);
+  await drawn();
+  const all = byTest(shell.el, "modes-all");
+  assert.ok(all, "the picker stays");
+  assert.equal(byTest(all, "locked-said").textContent, LINE);
+  click(byTest(shell.el, "modes-close"));
+  assert.equal(byTest(shell.el, "mode-now").dataset.mode, "kubb");
+
+  // the arrows show it: a card with no link and no games, and Pitches where it was
+  click(byTest(shell.el, "modes-next"));
+  const now = byTest(shell.el, "mode-now");
+  assert.equal(now.dataset.mode, "one");
+  assert.ok(now.getAttribute("aria-label").includes(LINE));
+  const card = byTest(shell.el, "mode-locked");
+  assert.equal(byTest(card, "mode-locked-line").textContent, LINE);
+  assert.equal(card.all("a").length, 0);
+  for (const id of ["mode-card", "mode-play", "mode-friend", "mode-level"])
+    assert.equal(byTest(shell.el, id), null, id);
+  assert.ok(tabIds(shell).includes("pitches"));
+  assert.ok(!tabIds(shell).includes("games"));
+  const play = byTest(card, "mode-locked-play");
+  assert.equal(play.getAttribute("aria-disabled"), "true");
+  assert.equal(play.getAttribute("aria-describedby"), "mode-locked-line");
+  click(play);
+  await drawn();
+  assert.equal(byTest(card, "locked-said").textContent, LINE);
+
+  // and it opens where it stands
+  shell.set({ modes: [KUBB_MODE, A], mode: "one" });
+  assert.equal(byTest(shell.el, "mode-locked"), null);
+  assert.ok(byTest(shell.el, "mode-play").getAttribute("href"));
+});
+
 test("the computer's level in a mode is picked on its card", () => {
   const levels = [];
   const shell = home({ onModeLevel: (id, level) => levels.push([id, level]) });
