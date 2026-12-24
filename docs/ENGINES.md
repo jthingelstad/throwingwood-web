@@ -193,6 +193,7 @@ place it can be opened fails kindly, with one sentence and nothing broken around
 | The embed, `/e/<code>`                         | Its quiet card: the match's result as the title, the sentence, and OPEN THE PITCH; no engine is loaded.                  |
 | Sharing an old match against the computer      | The share check refuses `why: "engine"`: "This match was played on another version of the game, so it cannot be shared." |
 | A kept unfinished solo match                   | Card "Cannot continue this match", the sentence ending "continued"; OK, the normal start (`keptSave`).                   |
+| The same, made on a newer engine               | Card "Your match is still kept"; OK, the normal start. The match stays on the device (`keptSave`, `keepSave`).           |
 
 A match past its 28 days (`src/replay/window.js`) is not played either, whatever its
 engine: the api answers its result instead of its replay (backend/api/API.md "The replay
