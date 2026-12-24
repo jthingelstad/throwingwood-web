@@ -40,6 +40,16 @@
   },
   {
     "part": "web",
+    "version": "3.2.81",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "On a shared pitch, only a side's own players can resign for it, and a match's players stay the same until it ends.",
+      "If the host removes a player during a match, the match does not count: nobody wins, loses or earns chips."
+    ]
+  },
+  {
+    "part": "web",
     "version": "3.2.80",
     "date": "2026-12-23",
     "engine": "3.3.4",
@@ -47,6 +57,15 @@
       "Pitches near you now show how far away they are to the nearest 10 km.",
       "Your city and when you last played show only to people you have played with.",
       "A pitch with a PIN shows who plays there, and can be followed, only once you have joined it."
+    ]
+  },
+  {
+    "part": "web",
+    "version": "3.2.79",
+    "date": "2026-12-23",
+    "engine": "3.3.4",
+    "notes": [
+      "Kubb sites we love has a new site: Kubb World, a guide to the game with rules, tournaments and associations around the world."
     ]
   },
   {
