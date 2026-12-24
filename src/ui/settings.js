@@ -15,7 +15,7 @@ import { CHECK_LABEL, showCheck } from "./controller-check.jsx";
 import { h, button } from "./dom.js";
 import {
   THROWS,
-  THROW_NOTE,
+  throwNote,
   loadThrow,
   loadHand,
   saveThrow,
@@ -261,7 +261,7 @@ export function deviceRows(
             phrase("Throw", "noun"),
             !!dev.throwLocked,
           ),
-          dev.throwLocked || phrase(THROW_NOTE),
+          throwNote(dev),
           "menu-throw-note",
         )
       : null,

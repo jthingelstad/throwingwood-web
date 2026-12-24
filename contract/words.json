@@ -1951,6 +1951,11 @@
       "de": "Wer nach fünf Minuten die meisten Kubbs umgeworfen hat, gewinnt.",
       "es": "Al cabo de cinco minutos, gana quien haya derribado más kubbs."
     },
+    "Ahead when time ran out": {
+      "sv": "I ledningen när tiden gick ut",
+      "de": "In Führung, als die Zeit ablief",
+      "es": "En cabeza al acabarse el tiempo"
+    },
     "Aim": {
       "sv": "Sikta",
       "de": "Zielen",
@@ -3665,6 +3670,11 @@
       "sv": "Förlåtande och avslappnat som en helg i ett hörn av parken.",
       "de": "Gutmütig und entspannt wie eine kleine Runde im Park am Wochenende.",
       "es": "Tolerante y relajado. Un campo de fin de semana en un rincón del parque."
+    },
+    "From your next game.": {
+      "sv": "Från ditt nästa spel.",
+      "de": "Ab deinem nächsten Spiel.",
+      "es": "A partir de tu próxima partida."
     },
     "From your profile.": {
       "sv": "Från din profil.",
@@ -5845,6 +5855,11 @@
       "sv": "Öppnar planen…",
       "de": "Spielfeld wird geöffnet…",
       "es": "Abriendo el campo…"
+    },
+    "Used up for this turn": {
+      "sv": "Förbrukat för den här omgången",
+      "de": "Für diesen Zug verbraucht",
+      "es": "Agotado para este turno"
     },
     "Your opening throw is on another device": {
       "sv": "Ditt öppningskast finns på en annan enhet",

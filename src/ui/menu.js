@@ -11,6 +11,7 @@
 // choice the raise panel also offers (REST OF GAME, BY HAND).
 import { phrase, wordRows, wordTable } from "../game/translate.js";
 import { say } from "../game/hand.js";
+import { throwNext } from "../game/throw-level.js";
 import { keyNamed } from "../game/inputs.js";
 import { prefs } from "../game/prefs.js";
 import { h, button, clear } from "./dom.js";
@@ -54,6 +55,10 @@ function gameDevice(game, sound) {
     // why the throw cannot change now (a match on a pitch), or null
     get throwLocked() {
       return game.standardOnly ? say("race") : (game.throwLocked?.() ?? null);
+    },
+    // a pick now is for the next game
+    get throwNext() {
+      return throwNext(game);
     },
     get muted() {
       return sound?.muted;

@@ -38,7 +38,10 @@ export function manyHead(view, side, nameOf) {
     return {
       won: true,
       title: phrase("You win"),
-      why: phrase("The last one in"),
+      // (won on kubbs when the time ran out: others were still in)
+      why: phrase(
+        view.how === "time" ? "Ahead when time ran out" : "The last one in",
+      ),
     };
   // (level to the last kubb when the time ran out)
   if (view.winner == null)

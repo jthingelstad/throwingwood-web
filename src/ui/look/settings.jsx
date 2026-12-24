@@ -25,7 +25,7 @@ import { Recovery } from "./recovery.jsx";
 import { canDisconnect, socialOn } from "../../net/social.js";
 import { faceImg } from "../art.js";
 import { onProfile } from "../../game/profile.js";
-import { THROWS, THROW_NOTE } from "../../game/throw-level.js";
+import { THROWS, throwNote } from "../../game/throw-level.js";
 import { language } from "../../game/language.js";
 import { SETTINGS_TEXT, SIDES, SOUND, languageRow } from "../settings.js";
 import { ACCOUNT_TEXT, NEWSLETTER } from "../account.js";
@@ -211,7 +211,7 @@ export function Settings({ dev, model, release, onBack }) {
       test: "menu-throw",
       choices: THROWS,
       value: dev.throwLevel,
-      note: phrase(THROW_NOTE),
+      note: throwNote(dev),
       // locked while a match on a pitch runs: the row says why and opens nothing
       locked: dev.throwLocked ?? null,
       onPick: set((v) => dev.setThrowLevel(v)),

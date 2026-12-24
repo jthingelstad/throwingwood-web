@@ -102,6 +102,12 @@ test("the end: the last one in wins, and your place", () => {
     why: "You came 2nd of 3",
   });
   assert.equal(manyHead(over, "A", nameOf).title, "You win");
+  assert.equal(manyHead(over, "A", nameOf).why, "The last one in");
+  // won when the time ran out, with others still in
+  assert.equal(
+    manyHead({ ...over, how: "time" }, "A", nameOf).why,
+    "Ahead when time ran out",
+  );
   // with no order from the engine: the winner, then who is in, then who is out
   assert.deepEqual(finishOrder({ ...view, winner: "A" }), ["A", "C", "B"]);
   assert.deepEqual([1, 2, 3, 4, 11, 12, 13, 21, 22].map(ordinal), [
