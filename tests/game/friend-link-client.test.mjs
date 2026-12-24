@@ -213,3 +213,65 @@ for (const variant of ["baseball", "power", "speed"])
       }
     },
   );
+
+browserTest(
+  "a shared game under way can be finished after its mode is paused, from Home",
+  async () => {
+    const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+    const host = await player("Hazelstop", true);
+    const guest = await player("Larchstop", true);
+    try {
+      await host.goto(
+        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
+      );
+      await joined(host);
+      const code = await host.evaluate(() => window.__kubb.pitch.code);
+      await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
+      await joined(guest);
+      await guest.waitForFunction(
+        () => window.__kubb.pitch.state().mode === "match",
+        null,
+        { timeout: 20000 },
+      );
+      // paused: Power, with this game; and Baseball, with none
+      await guest.route("**/api/modes", (r) =>
+        r.fulfill({
+          json: {
+            engine: "4.1",
+            public: ["speed"],
+            beta: [],
+            disabled: ["baseball", "power"],
+          },
+        }),
+      );
+      await guest.goto(`${site.base}/play/?social=accounts`);
+      await guest.click("[data-test=mode-now]");
+      const modes = guest.locator("[data-test=modes-all] [data-mode]");
+      await guest
+        .locator("[data-test=modes-all] [data-mode=power]")
+        .waitFor({ timeout: 15000 });
+      assert.ok(
+        !(
+          await modes.evaluateAll((l) => l.map((b) => b.dataset.mode))
+        ).includes("baseball"),
+      );
+      await guest.click("[data-test=modes-all] [data-mode=power]");
+      assert.equal(await guest.locator("[data-test=mode-friend]").count(), 0);
+      const play = guest.locator("[data-test=mode-play]");
+      assert.match(await play.getAttribute("href"), new RegExp(`/p/${code}`));
+      await guest.goto(
+        new URL(await play.getAttribute("href"), site.base).href +
+          more.replace("&social=accounts", ""),
+      );
+      await joined(guest);
+      await guest.waitForFunction(
+        () => window.__kubb.pitch.state().mode === "match",
+        null,
+        { timeout: 20000 },
+      );
+    } finally {
+      await host.context().close();
+      await guest.context().close();
+    }
+  },
+);

@@ -159,7 +159,7 @@ import { lessonHref } from "./game/hand.js";
 import { startModeSolo } from "./modes/solo.js";
 import { sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
-import { loadOnline, onlineRows } from "./modes/online-games.js";
+import { loadOnline, onlineRows, underWay } from "./modes/online-games.js";
 import { noticesNow, setNotices } from "./modes/turn-notices.js";
 import { webPush } from "./net/web-push.js";
 import {
@@ -1042,7 +1042,7 @@ async function bootHome() {
       here: finishedModeGames(id).map((g) => g.sent),
       bot: botName,
       words: (line, picked) => withOptions(line, optionsOfMode(id), picked),
-      href: (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`,
+      href: modeHref(id),
     }).map((g) => ({ ...g, when: at(g.at) }));
     return [
       ...(kept ? [row(kept, true)] : []),
@@ -1071,8 +1071,40 @@ async function bootHome() {
     access.refresh().then(drawModes);
     return drawModes();
   }
+  // The paused modes with a game under way with somebody else, and its address: a game
+  // that was started can always be finished. Asked once for each set of paused modes.
+  let waiting = { key: null, whose: null, games: {} };
+  const modeHref = (id) => (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`;
+  async function askPaused(whose) {
+    const paused = config.stage4
+      ? (config.modeEngine?.modes ?? []).filter((id) => access.disabled(id))
+      : [];
+    const key = `${whose}:${paused.join()}`;
+    if (key === waiting.key) return;
+    const mine = (waiting = {
+      key,
+      whose,
+      games: whose === waiting.whose ? waiting.games : {},
+    });
+    if (!whose || !apiUrl() || !paused.length) return;
+    const got = await Promise.all(
+      paused.map((id) =>
+        loadOnline(findingApi({ base: apiUrl() }), id).catch(() => null),
+      ),
+    );
+    if (mine !== waiting) return;
+    mine.games = Object.fromEntries(
+      paused
+        .map((id, i) => [id, got[i] && underWay(got[i], modeHref(id))])
+        .filter(([, href]) => href),
+    );
+    if (Object.keys(mine.games).length) drawModes();
+    // one that did not answer is asked for again the next time the modes are drawn
+    if (got.some((g) => !g)) mine.key = null;
+  }
   async function drawModes() {
     const whose = account?.id ?? null;
+    askPaused(whose).catch(() => {});
     if (!access.returning() && whose && apiUrl() && checkingHistory !== whose) {
       checkingHistory = whose;
       // Kubb's games and the modes', one under way too: a friend's link may have been
@@ -1100,7 +1132,8 @@ async function bootHome() {
     // Its card only opens the saved game; it cannot create a new pitch.
     const resumeOnly = config.stage4
       ? (config.modeEngine?.modes ?? []).filter(
-          (id) => !active.includes(id) && !!keptModeGame(id),
+          (id) =>
+            !active.includes(id) && (!!keptModeGame(id) || !!waiting.games[id]),
         )
       : [];
     const ids = [...active, ...resumeOnly];
@@ -1135,6 +1168,8 @@ async function bootHome() {
             .map((mod) => ({
               beta: mod.beta,
               resumeOnly: resumeOnly.includes(mod.id),
+              // (a game against the computer is the card's own to resume)
+              resumeHref: keptModeGame(mod.id) ? null : waiting.games[mod.id],
               id: mod.id,
               name: mod.name,
               get line() {

@@ -6,6 +6,7 @@ import {
   ONLINE_WORDS,
   loadOnline,
   onlineRows,
+  underWay,
 } from "../../src/modes/online-games.js";
 
 const href = (code) => `/p/${code}`;
@@ -185,4 +186,16 @@ test("what was picked for a game is said after its line, whoever it was against"
     "You won",
     "You won, 9",
   ]);
+});
+
+test("the game to go back to is one under way, this player's turn first", () => {
+  const theirs = game("aaaa2222", 2, { turn: "B" });
+  const mine = game("bbbb3333", 1);
+  assert.equal(underWay({ games: [theirs, mine] }, href), "/p/bbbb3333");
+  assert.equal(underWay({ games: [theirs] }, href), "/p/aaaa2222");
+  // not one that is over, nor a pitch nobody else has come to
+  const over = game("cccc4444", 1, { over: true, won: true });
+  const empty = [{ code: "dddd5555", faded: null, games: 0 }];
+  assert.equal(underWay({ games: [over], pitches: empty }, href), null);
+  assert.equal(underWay(undefined, href), null);
 });
