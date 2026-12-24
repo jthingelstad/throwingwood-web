@@ -680,6 +680,13 @@ browserTest(
       "END THE GAME",
     ]);
     await card.getByRole("button", { name: "END THE GAME" }).click();
+    // no turn will end it: both read that the game has no result (the guest in Swedish)
+    for (const page of [hostPage, guestPage])
+      await page.waitForFunction(() =>
+        /no result|inget resultat/.test(
+          document.querySelector(".net")?.textContent,
+        ),
+      );
     await hostPage.waitForSelector("[data-test=mode-lobby]", {
       timeout: 25000,
     });

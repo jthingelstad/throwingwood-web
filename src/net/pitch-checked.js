@@ -494,6 +494,7 @@ export class PitchChecked {
         }),
       };
     }
+    this.watchTogoLost();
     clearTimeout(this.togoTimer);
     this.togoTimer = null;
     if (!this.togoStuck()) return;
@@ -502,6 +503,35 @@ export class PitchChecked {
       this.togoTimer = null;
       if (this.local.n === n && this.togoStuck()) this.endTogo();
     }, tune.togoStuckMs);
+  }
+
+  // Every page, not the host's alone: a resigned throw to go still not shown after a
+  // moment is lost, and the line says so (togoLostLine) until the host's page goes back.
+  watchTogoLost() {
+    const { n } = this.local;
+    if (this.mode !== "match" || !resignedStuck(this.game?.need)) {
+      clearTimeout(this.togoSayTimer);
+      this.togoSayTimer = null;
+      this.togoLost = null;
+      return;
+    }
+    if (this.togoLost === n || (this.togoSayFor === n && this.togoSayTimer))
+      return;
+    clearTimeout(this.togoSayTimer);
+    this.togoSayFor = n;
+    this.togoSayTimer = setTimeout(() => {
+      this.togoSayTimer = null;
+      if (this.local.n !== n || !resignedStuck(this.game?.need)) return;
+      this.togoLost = n;
+      this.renderNet();
+    }, tune.togoSayMs);
+  }
+
+  // The words for a resignation in the throw to go that no turn will end, or null when
+  // this is not one: nothing in its first moment.
+  togoLostLine(need) {
+    if (!resignedStuck(need)) return null;
+    return this.togoLost === this.local.n ? phrase(TOGO_STUCK) : "";
   }
 
   togoStuck() {
