@@ -2276,7 +2276,7 @@ answered as null, so those pitches go by their tags with no migration.
   (`400 bad-point`); `pin` is four digits as a string, or absent (`400 bad-pin`). Twenty
   a day an account (`429 slow-down`).
 - A Quick Pitch (`quick: true`) needs no session: Invite only (`mode` absent or
-  `invite`), no owner, no place, no PIN, never listed. Thirty an hour from one network
+  `invite`), no owner, no place, no PIN, never listed. 120 an hour from one network
   (`429 slow-down`). It ends 24 hours after the last person leaves it (the pitch server
   says so: PROTOCOL.md), and its games are kept. It is in nobody's `account/pitches`.
 
