@@ -175,26 +175,27 @@ test("/modes/: Power Kubb's and Speed Kubb's numbers are the engine's", () => {
       new URL(`../../vendor/engine-staged/modes/${file}`, import.meta.url),
       "utf8",
     );
-  const page = fs.readFileSync(
-    new URL("../../content/modes.md", import.meta.url),
-    "utf8",
-  );
+  // the page's words, without its tags
+  const page = PAGES.find((p) => p.path === "/modes/")
+    .render({ config: {} })
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&#39;", "'");
   const power = lua("power/numbers.lua");
   const moves = [
     ...power.matchAll(/id = "\w+", name = "([^"]+)"[\s\S]*?cost = (\d+)/g),
   ];
   assert.equal(moves.length, 8);
   for (const [, name, cost] of moves)
-    assert.ok(page.includes(`**${name}, ${cost}.**`), `${name} costs ${cost}`);
+    assert.ok(page.includes(`${name}, ${cost}.`), `${name} costs ${cost}`);
   const pay = (key) => power.match(new RegExp(`\\b${key} = (\\d+),`))[1];
   for (const [words, key] of [
-    ["Throw a baton: **", "baton"],
-    ["Knock down a field kubb: **", "field"],
-    ["Knock down a baseline kubb: **", "base"],
-    ["Knock down more than one kubb with a baton: **", "extra"],
-    ["Lose a baseline kubb: **", "lost"],
+    ["Throw a baton: ", "baton"],
+    ["Knock down a field kubb: ", "field"],
+    ["Knock down a baseline kubb: ", "base"],
+    ["Knock down more than one kubb with a baton: ", "extra"],
+    ["Lose a baseline kubb: ", "lost"],
   ])
-    assert.ok(page.includes(`${words}${pay(key)}**`), key);
+    assert.ok(page.includes(`${words}${pay(key)}`), key);
   assert.ok(page.includes(`hold up to ${pay("cap")}`));
   // the words on the page beside these say the same
   assert.match(lua("baseball/rules.lua"), /INNINGS = 6 [\s\S]*STRIKES = 3\b/);
