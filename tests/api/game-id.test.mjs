@@ -40,6 +40,17 @@ test("one game has one id, however its recording is written", () => {
       game({ actions: [mine, { ...first, at: { hour: 3 } }, ...rest] }),
     ],
     ["the order of its fields", game({ actions: [mine, turned, ...rest] })],
+    [
+      "a field that is null",
+      game({
+        actions: [
+          mine,
+          { ...first, launch: { ...first.launch, spin: null } },
+          ...rest,
+        ],
+      }),
+    ],
+    ["no lane", game({ actions: [mine, { ...first, lane: null }, ...rest] })],
   ]) {
     assert.equal(gameId(g), id, what);
     assert.notEqual(sentId(g), sentId(game()), what);

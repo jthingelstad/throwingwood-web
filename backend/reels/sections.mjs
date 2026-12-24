@@ -164,9 +164,12 @@ function playSection(e, s, first) {
     if (first) states.push(e.snapshot());
     for (let i = 0; i < rest.length; i += 1) {
       e.call("replayStep");
+      info = e.call("replayInfo");
+      // the first thing wrong is the answer: what follows it is not played
+      if (stepOf(info, false)) break;
       states.push(e.snapshot());
     }
-    info = e.call("replayInfo");
+    info ??= e.call("replayInfo");
     const step = stepOf(info, last);
     if (step) return { step };
     for (const snap of states) watched.look(snap);
