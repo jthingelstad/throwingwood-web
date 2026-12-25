@@ -1519,10 +1519,10 @@
     "de": "Abgebrochen",
     "es": "Se canceló"
   },
-  "Cannot come along: {0}. That takes the newest version of the game and being signed in.": {
-    "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet och att man är inloggad.",
-    "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels und muss angemeldet sein.",
-    "es": "No pueden venir: {0}. Hace falta la última versión del juego y haber iniciado sesión."
+  "Cannot come along: {0}. That takes the newest version of the game.": {
+    "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet.",
+    "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels.",
+    "es": "No pueden venir: {0}. Hace falta la última versión del juego."
   },
   "Cannot continue this match": {
     "sv": "Matchen kan inte fortsätta",
@@ -6289,11 +6289,6 @@
     "de": "Melde dich für ein dauerhaftes Spielfeld an.",
     "es": "Inicia sesión para crear un campo duradero."
   },
-  "Sign in to play with a friend.": {
-    "sv": "Logga in för att spela med en vän.",
-    "de": "Melde dich an, um mit jemandem zu spielen.",
-    "es": "Inicia sesión para jugar con un amigo."
-  },
   "Sign in to put this pitch in Pitches near me.": {
     "sv": "Logga in för att visa planen i Planer nära mig.",
     "de": "Melde dich an, um das Feld unter „Spielfelder in meiner Nähe“ zu zeigen.",
@@ -7229,10 +7224,15 @@
     "de": "Das Spiel erscheint hier, sobald es beginnt.",
     "es": "La partida aparecerá aquí cuando empiece."
   },
-  "The game starts when they open it and sign in. Leave any time: it waits in Games.": {
-    "sv": "Spelet börjar när de öppnar länken och loggar in. Du kan gå när du vill. Spelet väntar under Spel.",
-    "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet und sich anmeldet. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
-    "es": "La partida empieza cuando abran el enlace e inicien sesión. Puedes salir cuando quieras: te estará esperando en Partidas."
+  "The game starts when they open it. Leave any time: it waits in Games.": {
+    "sv": "Spelet börjar när de öppnar länken. Du kan gå när du vill. Spelet väntar under Spel.",
+    "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
+    "es": "La partida empieza cuando abran el enlace. Puedes salir cuando quieras: te estará esperando en Partidas."
+  },
+  "The game starts when they open it. The link ends a day after everyone leaves.": {
+    "sv": "Spelet börjar när de öppnar länken. Länken slutar gälla ett dygn efter att alla lämnat planen.",
+    "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet. Der Link endet einen Tag, nachdem alle gegangen sind.",
+    "es": "La partida empieza cuando abran el enlace. El enlace deja de funcionar un día después de que todos se vayan."
   },
   "The game stopped": {
     "sv": "Spelet stannade",
@@ -8554,11 +8554,6 @@
     "de": "Schaut zu ",
     "es": "Viendo "
   },
-  "We could not look up your account just now. Check your connection and try again.": {
-    "sv": "Kunde inte hämta ditt konto just nu. Kontrollera anslutningen och försök igen.",
-    "de": "Dein Konto konnte gerade nicht abgerufen werden. Prüfe die Verbindung und versuche es erneut.",
-    "es": "No pudimos consultar tu cuenta en este momento. Revisa tu conexión e inténtalo de nuevo."
-  },
   "We could not see who you are": {
     "sv": "Vi kunde inte se vem du är",
     "de": "Wir konnten dich nicht erkennen",
@@ -9488,11 +9483,6 @@
     "sv": "· ÅTERANSLUTER",
     "de": "· VERBINDE ERNEUT",
     "es": "· RECONECTANDO"
-  },
-  "You need a free account to play together.": {
-    "sv": "Du behöver ett gratiskonto för att spela tillsammans.",
-    "de": "Zum gemeinsamen Spielen brauchst du ein kostenloses Konto.",
-    "es": "Necesitas una cuenta gratuita para jugar con otras personas."
   },
   "Does a translation sound wrong? Tell us.": {
     "sv": "Låter en översättning fel? Berätta för oss.",

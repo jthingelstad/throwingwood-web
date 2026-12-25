@@ -580,8 +580,11 @@ export function previewOf(s) {
     return {
       title: s.pitch,
       description:
-        [invites, scene].filter(Boolean).join(" · ") ||
-        "Waiting for players. Join the pitch.",
+        invites || scene
+          ? [invites ?? "Waiting for players", scene]
+              .filter(Boolean)
+              .join(" · ")
+          : "Waiting for players. Join the pitch.",
       line: invites ?? "Is waiting for players",
       host: s.pitch,
       teams: null,
@@ -710,12 +713,26 @@ export const appBannerTag = (code) =>
 const metaRe = (attr, key) =>
   new RegExp(`<meta ${attr}="${key}" content="[^"]*">`);
 
+// The App Store's app plays game modes from 4.0: whether the one `versions` (the text of
+// the site's /versions.json, src/site/versions.mjs IOS) says is there does. False for a
+// file that cannot be read.
+export function appPlaysModes(versions) {
+  const v = parse(versions)?.ios?.appStore;
+  return typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v)
+    ? Number(v.split(".")[0]) >= 4
+    : false;
+}
+
 // Every replacement is a function, so a "$&" in a team name stays literal.
 // The page's head with this pitch's preview: title, description, og:*, and the
 // image at /og/<code>.png (v: the state's revision, so a changed pitch is a new
 // image to a service that caches by URL; a finished match not yet verified adds "-u",
 // so its image is a new one once its result is). With `embed`, the state block too.
-export function injectPreview(html, { code, s, path, embed = false }) {
+// `appModes`: the App Store's app plays game modes (appPlaysModes).
+export function injectPreview(
+  html,
+  { code, s, path, embed = false, appModes = false },
+) {
   const p = previewOf(s);
   let out = html;
   if (p) {
@@ -750,14 +767,14 @@ export function injectPreview(html, { code, s, path, embed = false }) {
   }
   // A pitch that is there (made, in play or over) offers the app; a code with nothing
   // on it is a solo match or a host's new pitch, and the embed is in another site's
-  // frame, where Safari shows no banner anyway. Nor a game mode's: the banner's link
-  // names no mode, and the apps people have play none.
+  // frame, where Safari shows no banner anyway. A game mode's does once the App Store has
+  // an app that plays modes; the link names no mode, and the app looks the pitch up.
   if (
     !embed &&
     CODE.test(code) &&
     s &&
     s.state !== "none" &&
-    s.state !== "mode"
+    (s.state !== "mode" || appModes)
   )
     out = out.replace(
       /<meta name="viewport" [^>]*>/,

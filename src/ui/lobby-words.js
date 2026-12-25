@@ -292,6 +292,14 @@ export function gameLine(options, { sides = null, seated = [] } = {}) {
     .join(" · ");
 }
 
+// A room's display (an Apple TV, an iPad showing the pitch: `me.screen`, PROTOCOL.md
+// "me") is on the pitch as a member, and nobody who watches.
+export const isScreen = (m) => m?.me?.screen === true;
+
+// The people on a pitch who watch: every member with no seat in `teams`, but a display.
+export const watchersOf = (members, { A, B }) =>
+  members.filter((m) => !A.includes(m.id) && !B.includes(m.id) && !isScreen(m));
+
 // "Lea Moss, Tom Reyes and 4 more"
 export function watchingLine(names) {
   if (!names.length) return L.watchNone;

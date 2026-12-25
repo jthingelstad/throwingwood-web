@@ -1,6 +1,17 @@
 [
   {
     "part": "web",
+    "version": "4.0.3",
+    "date": "2026-12-25",
+    "engine": "4.1.3",
+    "notes": [
+      "Baseball Kubb, Speed Kubb and Power Kubb with friends no longer need an account. Open the link, or make a game yourself, and play as a guest.",
+      "A guest who hosts can take everyone on to another game too.",
+      "Sign in when you want your games to pay chips and earn badges."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.2",
     "date": "2026-12-25",
     "engine": "4.1.3",

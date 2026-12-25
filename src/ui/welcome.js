@@ -18,7 +18,8 @@
 //   w.setPitch({ name, scene, sceneName, people, pin })
 //                   the pitch as the lobby has it: its name (or null), its scene and
 //                   the scene's name, who is on a side ([{ name, side }]) and whether
-//                   it has a PIN
+//                   it has a PIN. A game mode's has its own `picture` (an image's
+//                   address) in place of a scene, and `follow: false`
 //   w.setName(n)    the guest's generated name
 //   w.setProfile(n) the profile's name, signed in (null: a guest)
 //
@@ -181,8 +182,11 @@ export function welcomeCard({
     sceneName: null,
     people: [],
     pin: false,
+    picture: null,
+    follow: true,
   };
   let drawnScene = null;
+  let drawnPicture = null;
   const draw = () => {
     const mine = typeof profileName === "string" && profileName !== "";
     title.textContent = mine ? W.titleSignedIn : W.title;
@@ -191,7 +195,8 @@ export function welcomeCard({
     joinBtn.textContent = mine ? W.joinSignedIn : W.join;
     face.replaceChildren(faceImg(null, 40));
     if (signBtn) signBtn.hidden = mine;
-    why.textContent = signBtn && !mine ? W.why(pitch.name) : "";
+    why.textContent =
+      signBtn && !mine ? W.why(pitch.follow ? pitch.name : null) : "";
     why.hidden = !why.textContent;
     pitchName.textContent = pitch.name ?? "";
     pitchLine.replaceChildren(
@@ -204,6 +209,10 @@ export function welcomeCard({
       } catch {
         picture.replaceChildren();
       }
+    }
+    if (pitch.picture && pitch.picture !== drawnPicture) {
+      drawnPicture = pitch.picture;
+      picture.replaceChildren(h("img", { src: pitch.picture, alt: "" }));
     }
     picture.dataset.scene = pitch.scene ?? "day";
   };
@@ -218,6 +227,8 @@ export function welcomeCard({
       sceneName: p?.sceneName ?? null,
       people: Array.isArray(p?.people) ? p.people : [],
       pin: p?.pin === true,
+      picture: p?.picture ?? null,
+      follow: p?.follow !== false,
     };
     draw();
   };

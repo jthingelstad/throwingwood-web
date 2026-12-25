@@ -12,7 +12,13 @@
 // gets the page as the site built it (the site's own title and share image), and
 // the image the site's own share image (a 302). Only when the page itself cannot
 // be had does it answer 502, and CloudFront then serves the static page.
-import { CODE, cardOf, injectPreview, pitchState } from "./pitch.mjs";
+import {
+  CODE,
+  appPlaysModes,
+  cardOf,
+  injectPreview,
+  pitchState,
+} from "./pitch.mjs";
 
 const PAGES = {
   "/pitch/index.html": { path: (c) => `/p/${c}`, embed: false },
@@ -21,7 +27,8 @@ const PAGES = {
 const IMAGE = "/share/kubb.png";
 
 // load(code) -> { state, kept, open } (pitch.mjs readPitch)
-// base(file) -> the built page's HTML (throws when it cannot be had)
+// base(file) -> a built file's text: a page's HTML, or /versions.json (throws when it
+// cannot be had)
 // render(card) -> PNG bytes
 // now() -> epoch ms, the clock the replay window is judged by (src/replay/window.js)
 export function createPages({
@@ -38,6 +45,16 @@ export function createPages({
     } catch (error) {
       log({ event: "read-failed", error: String(error?.message || error) });
       return null;
+    }
+  };
+
+  // Whether the App Store's app plays game modes, as the site's /versions.json says.
+  const appModes = async () => {
+    try {
+      return appPlaysModes(await base("/versions.json"));
+    } catch (error) {
+      log({ event: "versions-failed", error: String(error?.message || error) });
+      return false;
     }
   };
 
@@ -71,6 +88,7 @@ export function createPages({
               s,
               path: page.path(code),
               embed: page.embed,
+              appModes: s.state === "mode" && !page.embed && (await appModes()),
             })
           : html;
       // a finished pitch changes only when a rematch starts, or when its result is

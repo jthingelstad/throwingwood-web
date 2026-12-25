@@ -48,8 +48,8 @@
 // no network: every name is fine but one with "grumpy" in it (`localJudge`).
 //
 // Game modes (API.md "Modes"): a pitch's record is read from this api when a socket comes
-// and nobody is on, as the Worker does, and handed to the core when it is a mode's (a
-// Kubb pitch's is not, as before). KUBB_DEV_MODES ("baseball,power"), or `modes`, flags
+// and nobody is on, as the Worker does, and handed to the core when it is a mode's or a
+// Quick Pitch's (another Kubb pitch's is not). KUBB_DEV_MODES ("baseball,power"), or `modes`, flags
 // every account here for them.
 //
 // Gifts (API.md "Gifts", "On this machine"): the config's gifts are chips.json's, or the
@@ -499,7 +499,8 @@ export async function startPitchServer({
   }
 
   // A pitch's record, asked of the api as the Worker asks (pitch-do.mjs readRecord),
-  // for a game mode's pitch alone: the tests of Kubb's pitches here have no record.
+  // for a game mode's pitch and a Quick Pitch: the tests of Kubb's lasting pitches here
+  // have no record.
   async function readRecord(code) {
     if (live.get(code)?.sockets.size) return;
     const now = Date.now();
@@ -521,7 +522,8 @@ export async function startPitchServer({
       body: Buffer.from(req.init.body),
     });
     const record = res.status === 200 ? JSON.parse(res.body).pitch : null;
-    if (record?.variant) event(pitchOf(code), { type: "record", record });
+    if (record?.variant || record?.quick)
+      event(pitchOf(code), { type: "record", record });
   }
 
   // ---------- the server ----------

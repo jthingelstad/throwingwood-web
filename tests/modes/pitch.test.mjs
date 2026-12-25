@@ -4,16 +4,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "../net/room-engine.mjs";
+import { fakeDom } from "../ui/fake-dom.mjs";
 import { ModePitch, freeSide, pitchHref } from "../../src/modes/pitch.js";
 import { PitchClient } from "../../src/net/pitch-client.js";
 import { startRefused } from "../../src/net/pitch-lines.js";
 import { language } from "../../src/game/language.js";
+import { setProfile } from "../../src/game/profile.js";
 
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };
   assert.equal(
     pitchHref("k7m2qx4p", "two", { here, moved: true }),
-    "/p/k7m2qx4p?variant=two&nohowto=1",
+    "/p/k7m2qx4p?variant=two&nohowto=1&moved=1",
   );
   assert.equal(pitchHref("k7m2qx4p", null, { here }), "/p/k7m2qx4p?nohowto=1");
   assert.equal(
@@ -50,6 +52,114 @@ test("a match takes the blind throw to go, and the mode's own options", () => {
   const opts = { seed: 1 };
   p.matchSetup(opts);
   assert.deepEqual(opts, { seed: 1, togoBlind: true, raising: "auto" });
+});
+
+test("a guest makes a Quick Pitch of the mode, an account one that lasts", async (t) => {
+  t.after(() => setProfile(null));
+  const make = async (answer) => {
+    const asked = [];
+    const stopped = [];
+    const p = Object.create(ModePitch.prototype);
+    Object.assign(p, {
+      variant: "one",
+      mod: { name: "One Kubb" },
+      cards: { notice: () => () => {} },
+      api: () => ({ makePitch: async (b) => (asked.push(b), answer()) }),
+      takeCode: (code) => (p.code = code),
+      stop: (card) => stopped.push(card),
+    });
+    return { p, asked, stopped, ok: await p.makeRecord() };
+  };
+  const made = () => ({ code: "k7m2qx4p", quick: true });
+  setProfile(null);
+  const guest = await make(made);
+  assert.equal(guest.ok, true);
+  assert.deepEqual(guest.asked, [{ quick: true, variant: "one" }]);
+  // whoever made it is not welcomed to it
+  assert.deepEqual([guest.p.code, guest.p.welcomes], ["k7m2qx4p", false]);
+  // signed in, with no profile yet
+  setProfile({ id: "u_1" });
+  assert.deepEqual((await make(made)).asked, [
+    { mode: "invite", variant: "one" },
+  ]);
+  // the mode was paused meanwhile: trying again would not help
+  const paused = await make(() => {
+    throw Object.assign(new Error("no"), { code: "variant" });
+  });
+  assert.equal(paused.ok, false);
+  assert.equal(paused.stopped[0].text, "This mode is currently unavailable.");
+  assert.equal(paused.stopped[0].again, false);
+});
+
+test("a visitor with no card opens the pitch, and takes a side only once they say so", async () => {
+  const wrote = [];
+  const p = Object.create(ModePitch.prototype);
+  const room = {
+    you: "bo",
+    status: "open",
+    doc: doc(["ann"], []),
+    members: [],
+    isHost: () => false,
+  };
+  Object.assign(p, {
+    mod: {
+      id: "one",
+      name: "One Kubb",
+      art: "one.svg",
+      home: { place: "Hall" },
+    },
+    variant: "one",
+    code: "k7m2qx4p",
+    finding: { pitchRecord: async () => ({ variant: "one", quick: true }) },
+    room,
+    mode: "lobby",
+    ready: true,
+    welcoming: true,
+    lobby: { title: {}, line: {}, startBtn: {}, shareBtn: {} },
+    write: async (f) => {
+      const next = f(room.doc);
+      if (next) room.doc = next;
+      wrote.push(next);
+    },
+    renderLobby() {},
+  });
+  assert.equal(await p.mayOpen(), true);
+  // the welcome names the mode, its place and its picture; a mode's pitch has no follow
+  assert.deepEqual(p.welcomePitch(), {
+    name: "One Kubb",
+    sceneName: "Hall",
+    picture: "one.svg",
+    follow: false,
+  });
+  await p.fill();
+  assert.deepEqual(wrote, []);
+  p.welcoming = false;
+  await p.fill();
+  assert.deepEqual(room.doc.teams, { A: ["ann"], B: ["bo"] });
+});
+
+test("the end card: a guest is asked to sign in, nobody is asked for a row they cannot have", (t) => {
+  t.after(() => setProfile(null));
+  fakeDom();
+  const asked = [];
+  const p = Object.create(ModePitch.prototype);
+  Object.assign(p, {
+    variant: "one",
+    code: "k7m2qx4p",
+    accounts: true,
+    signIn: async () => false,
+    api: () => ({ modeGames: async (...a) => (asked.push(a), []) }),
+  });
+  assert.equal(p.paidHere(), null);
+  p.local = { n: 1 };
+  setProfile(null);
+  const line = p.paidHere();
+  assert.match(line.textContent, /Sign in and games like this earn badges\./);
+  assert.equal(line.row, undefined);
+  p.signIn = null;
+  assert.equal(p.paidHere(), null);
+  setProfile({ id: "u_1" });
+  assert.equal(typeof p.paidHere().row.then, "function");
 });
 
 test("a pitch server that knows no modes: said so and left, before anything is written", async () => {

@@ -29,6 +29,15 @@ test("the new pitch is made first, in the mode, then everyone is told", async ()
     { mode: "invite", variant: "two" },
     { mode: "invite", scene: "day" },
   ]);
+  // a guest's are Quick Pitches
+  const g = api("k7m2qx4p");
+  const quick = { room: { move: async () => {} }, api: g, quick: true };
+  await moveEveryone({ ...quick, variant: "two" });
+  await moveEveryone({ ...quick, variant: null });
+  assert.deepEqual(g.asked, [
+    { quick: true, variant: "two" },
+    { quick: true, scene: "day" },
+  ]);
   assert.deepEqual(told, [
     ["k7m2qx4p", "two"],
     ["k7m2qx4p", null],
@@ -124,7 +133,7 @@ test("the host is told who cannot come before anybody leaves", async () => {
   assert.deepEqual(moved, []);
   assert.match(
     root.querySelector(".lobby-note").textContent,
-    /^Cannot come along: Olga, Per\./,
+    /^Cannot come along: Olga, Per\. That takes the newest version of the game\.$/,
   );
   at("other-without").dispatch("click");
   await settle();
