@@ -1,6 +1,24 @@
 [
   {
     "part": "web",
+    "version": "4.0.10",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Thrown for first and waiting for the other team? Load the page again and you still see the pitch from your own end."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.1.6",
+    "date": "2026-12-25",
+    "throws": "same",
+    "notes": [
+      "A match opened again while the other team still has to throw for first shows the pitch from your own end, not the far one."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.9",
     "date": "2026-12-25",
     "engine": "4.1.4",

@@ -124,7 +124,14 @@ local function startJob(method, fn, b, head, post)
 	return out
 end
 
-M.setWide, M.setView = projection.setWide, projection.setView
+M.setWide = projection.setWide
+
+-- (4.1.6) and a pitch waiting for the other side's baton to go turns to the side it is now shown from
+function M.setView(a)
+	local r = projection.setView(a)
+	if S and not J and S.togoWait then S:togoWait() end
+	return r
+end
 
 local function wideOut(method, result)
 	return projection.out(S, J, method, result)

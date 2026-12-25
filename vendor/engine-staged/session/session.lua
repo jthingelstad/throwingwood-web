@@ -1507,7 +1507,7 @@ function Session:setControl(c)
 	-- (1.4.0) the throw to go: this client's baton is the first side it now controls that
 	-- owes one
 	if self.phase == "togo" then
-		if self:togoMine() ~= self.togoAt then self:togoPrepare() end
+		if self:togoMine() ~= self.togoAt then self:togoPrepare() elseif not self.togoAt then self:togoWait() end
 	end
 	return self:need()
 end
