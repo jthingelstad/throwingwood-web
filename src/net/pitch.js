@@ -23,6 +23,7 @@ import {
   REVISION,
   REVISION_CARDS,
 } from "./pitch-client.js";
+import { modePlace } from "../game/placement.js";
 import { cardKeeper, cardOf, cardPayload, findingApi } from "./finding.js";
 import { openPlayer } from "../ui/you.js";
 import { AimSender, AimBuffer } from "./aim.js";
@@ -2524,7 +2525,7 @@ export class Pitch {
       need.team || need.teams?.[need.side] || sentence`TEAM ${need.side}`,
     );
     // a game mode's own question (Baseball's lag winner: bat first or last)
-    const choice = need.kind === "variant";
+    const choice = need.kind === "variant" && !modePlace(need);
     const verb = choice
       ? phrase("IS CHOOSING")
       : need.kind === "raise"

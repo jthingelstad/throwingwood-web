@@ -263,7 +263,7 @@ export function gameInput(ui) {
 
   function movePunishment({ dx, dy }) {
     const p = game.punishAt ?? game.need.cursor;
-    game.punishMove(p.x + 0.05 * dx, p.y + 0.05 * dy);
+    game.punishMove(p.x + 0.05 * dx, p.y + 0.05 * dy, true);
   }
 
   function dispatch(sample, layer) {

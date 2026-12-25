@@ -36,7 +36,7 @@ import {
   standAt,
 } from "../../render/scenery.js";
 import { DAYLIGHT } from "../../render/world.js";
-import { INK, PARK, PAPER } from "./paint.js";
+import { FIRST_WOOD, INK, PARK, PAPER, RED } from "./paint.js";
 import { inningsOf } from "./words.js";
 
 export const tune = {
@@ -370,24 +370,17 @@ function bag(ctx, cam, kx, x, y, r, z) {
   face(xs, ys, [z, z, z, z], PARK.bag);
 }
 
-// A run stands on every baseline kubb: flat bags at each end's five places, and under
-// any kubb that joined the line between them. In the drawn frame.
-const PLACES = [-2, -1, 0, 1, 2];
-export function bagPlaces(items = []) {
-  const out = [];
-  for (const y of [8, 0]) {
-    const xs = [...PLACES];
-    for (const it of items) {
-      if (it.kind !== "kubb" || Math.abs(it.y - y) > 0.03) continue;
-      // standing: its long axis is up
-      const up =
-        1 - 2 * ((it.qx || 0) * (it.qx || 0) + (it.qy || 0) * (it.qy || 0));
-      if (Math.abs(up) < 0.95) continue;
-      if (!xs.some((x) => Math.abs(x - it.x) < 0.17)) xs.push(it.x);
-    }
-    for (const x of xs) out.push([x, y]);
-  }
-  return out;
+// The field kubbs on or by the baseline (the engine's `view.first`) must fall before a base
+// kubb counts, and stand among kubbs that look the same: they are painted red, on the
+// small map too (Jamie, 2026-12-24). `first` is the view's list: { id }.
+export function markFirst(items, first) {
+  if (!first?.length) return items;
+  const ids = new Set(first.map((k) => k.id));
+  return items.map((it) =>
+    it.kind === "kubb" && ids.has(it.id)
+      ? { ...it, wood: FIRST_WOOD, fill: RED }
+      : it,
+  );
 }
 
 // The run of wall the camera sees: from the farthest post both ways, while the posts
@@ -761,7 +754,7 @@ function net(ctx, cam, kx) {
   ctx.stroke();
 }
 
-export function makeBallpark({ reduced = false } = {}) {
+export function makeBallpark({ reduced = false, first = () => null } = {}) {
   const now = () => globalThis.performance?.now?.() ?? 0;
   let cheerAt = -Infinity;
   const cheer = () => {
@@ -781,6 +774,7 @@ export function makeBallpark({ reduced = false } = {}) {
     light: DAYLIGHT,
     paint: PAINTS.day.paint,
     clearing: null,
+    pieces: (items) => markFirst(items, first()),
     cheer() {
       cheerAt = now();
     },
@@ -811,8 +805,6 @@ export function makeBallpark({ reduced = false } = {}) {
         const p = project(cam, x, y, 0);
         if (p) bag(ctx, cam, kx, x, y, 0.27, 0.07);
       }
-      for (const [x, y] of bagPlaces(scene.items))
-        bag(ctx, cam0, kx, x, y, 0.15, 0.004);
     },
   };
 }

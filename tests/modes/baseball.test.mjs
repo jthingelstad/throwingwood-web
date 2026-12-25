@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fixtures from "../../src/modes/baseball/fixtures.js";
 import {
-  bagPlaces,
+  markFirst,
   homeIsNear,
   makeBallpark,
 } from "../../src/modes/baseball/ballpark.js";
@@ -14,6 +14,7 @@ import {
   batting,
   brief,
   finish,
+  firstLine,
   flash,
   halfCard,
   inningsOf,
@@ -97,14 +98,50 @@ test("the park draws from any camera, near or far, level or looking down", () =>
         }
 });
 
-test("a bag lies at each place of both baselines, and under a kubb that joined", () => {
-  assert.equal(bagPlaces([]).length, 10);
-  const joined = { kind: "kubb", x: 0.5, y: 8 };
-  assert.equal(bagPlaces([joined]).length, 11);
-  assert.equal(bagPlaces([{ ...joined, x: 1.02 }]).length, 10);
-  // on its side, and in the field
-  assert.equal(bagPlaces([{ ...joined, qx: 0.7071 }]).length, 10);
-  assert.equal(bagPlaces([{ ...joined, y: 6 }]).length, 10);
+test("a field kubb on the baseline is painted red, on the small map too", () => {
+  const items = [
+    { kind: "kubb", id: "b1", x: 0, y: 8 },
+    { kind: "kubb", id: "a2", x: 1, y: 8 },
+    { kind: "king", id: "king", x: 0, y: 4 },
+  ];
+  assert.equal(markFirst(items, []), items);
+  assert.equal(markFirst(items, undefined), items);
+  const got = markFirst(items, [{ id: "a2", x: 1, y: 8 }]);
+  assert.deepEqual([got[0], got[2]], [items[0], items[2]]);
+  assert.ok(got[1].wood && got[1].fill);
+  assert.equal(items[1].wood, undefined);
+});
+
+test("the batter is told to hit the red kubb first, only when throwing batons", () => {
+  const v = { first: [{ id: "a2" }] };
+  const bat = { kind: "throw", setup: { kind: "throw" } };
+  assert.equal(firstLine(v, bat), "Hit the red kubb first");
+  assert.equal(
+    firstLine({ first: [{ id: "a2" }, { id: "a3" }] }, bat),
+    "Hit the red kubbs first",
+  );
+  assert.equal(firstLine(v, { kind: "throw", setup: { kind: "toss" } }), "");
+  assert.equal(firstLine(v, { kind: "raise" }), "");
+  assert.equal(firstLine({ first: [] }, bat), "");
+  assert.equal(firstLine({}, bat), "", "an older engine's view");
+});
+
+test("the card between halves says who places the kubbs left standing", () => {
+  const s = fixtures.steps.find((x) => x.label === "Middle, survivors");
+  const half = s.view.events.find((e) => e.kind === "half");
+  const rows = (left) =>
+    halfCard(
+      half,
+      { ...s.view, place: { ...s.view.place, left } },
+      s.need,
+      name,
+    ).rows.map((r) => r.text);
+  assert.match(
+    rows(1).join(" "),
+    /One field kubb was left standing\. .+ places it/,
+  );
+  assert.match(rows(2).join(" "), /Two field kubbs .+ places them/);
+  assert.doesNotMatch(rows(2).join(" "), /inkast/i);
 });
 
 test("a game of six never says nine, from the view", () => {
@@ -210,7 +247,12 @@ test("each event is said once, or not at all", () => {
   assert.match(said("Six more", "refill").sub, /last inning/);
   assert.equal(said("Walk-off", "half").word, "Walk-off!");
   assert.equal(said("Walk-off", "final"), null);
-  assert.equal(said("Middle, survivors", "joined"), null);
+  // a kubb placed by hand was seen to be placed
+  const placed = {
+    ...view("At bat"),
+    events: [{ kind: "joined", kubbs: ["a2"] }],
+  };
+  assert.equal(flash(placed.events[0], placed, name), null);
   assert.equal(said("Middle, survivors", "half"), null);
   // the base stood up again: the strike says so, or this does
   const v = {
@@ -230,8 +272,9 @@ test("the card between halves names the half just played", () => {
   const four = card("Middle, survivors");
   assert.equal(four.title, "Middle of the 4th");
   assert.equal(four.go, "Bottom of the 4th");
-  assert.match(four.rows[1].text, /They join Mighty Maple’s baseline/);
-  assert.match(four.rows[2].text, /inkasts four kubbs/);
+  assert.match(four.rows[1].text, /Mighty Maple places them on the baseline/);
+  // the inkast is not said until they stand
+  assert.equal(four.rows.length, 2);
   const five = card("End, no runs");
   assert.equal(five.title, "End of the 4th");
   assert.equal(five.go, "Top of the 5th");
