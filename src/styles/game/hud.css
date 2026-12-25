@@ -332,11 +332,14 @@
 .center-placed.verdict-row .center {
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
+  /* a flag wider than the box ("BIRCH HERON GOES FIRST") runs on to the right, never
+     back over the Menu button and the turn's pill */
+  justify-content: safe center;
   align-items: center;
 }
 .center-placed.verdict-row .flag {
   flex: none;
+  max-width: calc(100vw - var(--center-l) - 16px - var(--safe-right));
 }
 .center-placed.verdict-row .verdicts {
   flex: 1 1 0;
