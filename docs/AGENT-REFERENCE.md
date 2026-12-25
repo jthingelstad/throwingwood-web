@@ -178,8 +178,8 @@ The other pages: `/ios/`, `/playdate/`, `/engine/`, `/love/`, `/pitchside/` (wit
 ## Recorded games
 
 Every match is recorded to make the game better. A shared pitch's starts and actions are
-pushed by the pitch server to the api; solo and watch matches are sent once by the browser
-when they end (`src/net/record.js`). Practice is not recorded, and the iPhone records no
+pushed by the pitch server to the api; solo matches are sent once by the browser
+when they end (`src/net/record.js`). Practice and Watch bots are not recorded, and the iPhone records no
 match against the computer unless it is shared. Records hold generated names, or a signed-in
 player's profile name: pull them to
 `build/games/` (`npm run games:pull`, as `cloud-engineer`), never into git, never publish.

@@ -4,7 +4,7 @@
 //   node tools/games.mjs pull [--room <code>] [--since 2026-11-15]
 //       copies new records from the pitches stack's games bucket
 //       (throwing-wood-pitches) to build/games/ (never in git: they carry the names
-//       players typed): the matches played in one browser (solo, watching the computer)
+//       players typed): the matches played in one browser (solo; to 4.0, watching the computer too)
 //       to build/games/browser/<day>/, and every push of a shared pitch,
 //       games/pitch/<code>/<made>/<n>-<seq>.json.gz, to build/games/pitch/<code>/<made>/.
 //       Run as the cloud-engineer identity. --room <code> pulls only that pitch.

@@ -1033,8 +1033,8 @@ for (const kind of ["memory", "dynamo"]) {
     assert.equal(looked.json.kind, "game");
     assert.equal(looked.json.game.result.winner !== undefined, true);
     assert.equal(looked.json.replay, null);
-    // a guest's, a Kid match, watch mode, an engine before badges: kept as a record,
-    // earning nothing
+    // a guest's, a Kid match, an engine before badges: kept as a record, earning nothing.
+    // The bots alone, from an older page: taken and not kept
     const before = s.engine.jobs.length;
     s.advance(1000);
     assert.equal((await send(game())).status, 200);
@@ -1042,14 +1042,15 @@ for (const kind of ["memory", "dynamo"]) {
       (await send(game({ options: { rules: "kid" } }), a.cookie)).status,
       200,
     );
-    assert.equal((await send(game({ mode: "watch" }), a.cookie)).status, 200);
+    const bots = await send(game({ mode: "watch" }), a.cookie);
+    assert.deepEqual([bots.status, bots.json], [200, { ok: true }]);
     assert.equal(
       (await send(game({ engine: "1.13.13" }), a.cookie)).status,
       200,
     );
     assert.equal(s.engine.jobs.length, before);
     assert.equal((await rows(s.store, a.id, "match#")).length, 1);
-    assert.equal(s.games.length, 7);
+    assert.equal(s.games.length, 6);
     // the engine refusing the log keeps nothing, and the match is kept all the same
     s.engine.rule.facts = { ok: false, why: "does-not-replay" };
     assert.equal((await send(game(), a.cookie)).status, 200);
