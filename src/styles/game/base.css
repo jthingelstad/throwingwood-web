@@ -53,6 +53,11 @@ body.game {
 #pitch {
   touch-action: none;
 }
+/* A browser's own buttons and fields are in Arial until told otherwise: here they take the
+   page's type. `:where` weighs nothing, so any rule that names a font keeps it. */
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
 #ui {
   font-family: var(--jt-font-body);
   font-size: 15px;
