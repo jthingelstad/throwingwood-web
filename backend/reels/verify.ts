@@ -67,6 +67,8 @@ function optionsOf(r) {
 // The most a throw's message may come after the throw, ms, in a race that is still counted
 // (the engine's own lower bound for what a slow line had heard, races.md `lag`)
 const LATE_MS = 20_000;
+// What the engine itself takes as prompt, ms (race.ALLOWANCE)
+const PROMPT_MS = 2000;
 
 export async function verifyMatch({
   replay,
@@ -239,9 +241,24 @@ export function lateSeats(log, started, out) {
   const stamped =
     Number.isFinite(started) && log.every((x) => Number.isFinite(x?.ts));
   if (!stamped || !out.late) return null;
-  const lanes = Object.entries(out.late);
+  const lanes = Object.entries<any>(out.late).map(
+    ([lane, x]) => [lane, lateThrows(log, lane, x)] as const,
+  );
   if (lanes.some(([, x]) => x.most > LATE_MS)) return "stamps";
-  return lanes.filter(([, x]) => x.over > 0).map(([lane]) => lane);
+  return lanes.filter(([, x]) => x.over).map(([lane]) => lane);
+}
+
+// How late a lane's actions came, its `leave` apart: whoever was away too long is put out
+// at their own clock when they last acted, 30 s before the host may say so or more
+// (PROTOCOL.md section 5b, "Away in a race"). Going out sooner gains nobody anything.
+// `x.most` is the engine's, from the race's GO, and the lane's latest action's.
+function lateThrows(log, lane, x) {
+  const timed = log.filter((e) => e.a?.lane === lane && Number.isFinite(e.a.t));
+  const rest = timed.filter((e) => e.a.act !== "leave");
+  if (rest.length === timed.length) return { most: x.most, over: x.over > 0 };
+  const latest = (list) => Math.max(...list.map((e) => e.ts - e.a.t));
+  const most = rest.length ? x.most - (latest(timed) - latest(rest)) : 0;
+  return { most, over: most > PROMPT_MS };
 }
 
 // A race is closed only once every computer lane is done: each throw of the computer's that

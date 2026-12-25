@@ -217,11 +217,17 @@ export async function raced({ level, seed, think }) {
 }
 
 // The same race as the pitch keeps it: every action at its time on the server's clock.
-// `late(a, i)`: ms more its message took, or null for one that came with no time.
-export async function onPitch({ e, start, h0 }, log, late = () => 0) {
-  const x = await Engine.create({ sources: bundleLua(own.dir) });
+// `late(a, i)`: ms more its message took, or null for one that came with no time. `meta`:
+// the setup and the players a pitch's own start names, for a race of many lanes, whose
+// engine is in `dir`.
+export async function onPitch(
+  { e, start, h0, meta, dir = own.dir },
+  log,
+  late = () => 0,
+) {
+  const x = await Engine.create({ sources: bundleLua(dir) });
   useRoomEngine(x);
-  const setup = JSON.parse(start).opts;
+  const setup = meta?.setup ?? JSON.parse(start).opts;
   x.call("new", { mode: "match", ...setup });
   const { countdown } = x.need().variant;
   const started = 1_797_900_000_000;
@@ -235,7 +241,14 @@ export async function onPitch({ e, start, h0 }, log, late = () => 0) {
   const snap = x.snapshot();
   x.lua.global.close();
   return verifyMatch({
-    replay: JSON.stringify({ engine: e.version, setup, h0, log: kept, snap }),
+    replay: JSON.stringify({
+      engine: e.version,
+      setup,
+      ...(meta ? { players: meta.players } : {}),
+      h0,
+      log: kept,
+      snap,
+    }),
     started,
     carried,
     engines,
