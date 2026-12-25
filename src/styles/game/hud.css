@@ -243,18 +243,24 @@
   flex: none;
   max-width: calc(var(--rail-w, 320px) - 100px);
 }
-/* words too long for one line beside any name (hud.js) wrap, and the name keeps up to two
-   fifths of the rail: cut to what one line left, "Maple Fox" was "M..." beside two */
+/* words too long for one line beside any name (hud.js) run on from it, face, name and
+   turn as one text, and the name keeps up to two fifths of the rail: cut to what one line
+   left, "Maple Fox" was "M..." beside two */
+.strip-pill.wraps:not([hidden]) {
+  display: inline-block;
+}
 .strip-pill.wraps .rail-name:not([hidden]) {
-  flex: none;
   max-width: calc(var(--rail-w, 320px) * 0.4);
+  vertical-align: bottom;
 }
 .strip-pill.wraps .rail-name:not([hidden]) + .rail-what {
-  flex: 0 1 auto;
   max-width: none;
 }
 .rail-name:not([hidden]) + .rail-what:not([hidden])::before {
   content: "· ";
+}
+.strip-pill.wraps .rail-name:not([hidden]) + .rail-what:not([hidden])::before {
+  content: " · ";
 }
 /* the team colours keep their own type in every scene: ink on marigold, white on
    violet (the numbers a screen reader hears; the pips use the same) */
@@ -652,6 +658,10 @@ html.look-on #ui:has(> .tray:not([hidden])) > .emote-bar {
 }
 .look-swing .emote-bar {
   opacity: 0.35;
+}
+/* a mode's end page covers it, dimmed and out of reach: not drawn */
+#ui:has(.pw-end, .bb-sheet, .sp-end:not(:empty)) .emote-bar {
+  visibility: hidden;
 }
 /* SKIP and the computer's speed over the throw tray upright, and on the pitch
    beside the rail */
