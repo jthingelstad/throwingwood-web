@@ -392,7 +392,7 @@ export class ModePitch extends LanePitch {
       actions: [
         ...(again ? [[T.again, reload, "go"]] : []),
         [T.games, this.games, again ? "" : "go"],
-        [T.home, this.home, "quiet"],
+        [T.home, this.home, "quiet by-back"],
       ],
       test,
     });
@@ -946,12 +946,12 @@ export class ModePitch extends LanePitch {
       actions: host
         ? [
             [T.fresh, () => (close(), this.rematch()), "go"],
-            [T.home, this.home, "quiet"],
+            [T.home, this.home, "quiet by-back"],
           ]
         : [
             [T.wait, () => close()],
             [T.fresh, mine, "go"],
-            [T.home, this.home, "quiet"],
+            [T.home, this.home, "quiet by-back"],
           ],
       test: "mode-changed",
     });
@@ -998,7 +998,7 @@ export class ModePitch extends LanePitch {
           ? []
           : [[SOLO_WORDS.again, () => this.rematch(true), "go"]]),
         [SOLO_WORDS.games, this.games],
-        [SOLO_WORDS.home, this.home, "quiet"],
+        [SOLO_WORDS.home, this.home, "quiet by-back"],
       ],
       test: "mode-over",
     });

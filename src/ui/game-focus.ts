@@ -60,10 +60,14 @@ function focus(el: Record<string, any>) {
   });
 }
 
-export function takeFocus(layer: any) {
+// `moved`: the player asked for a button. Without it the panel of an automatic raise takes no
+// focus: it comes up by itself, and the press that skips a throw would end the raising (BY HAND).
+export function takeFocus(layer: any, moved = false) {
   const at = document.activeElement as HTMLElement;
   if (layer.contains(at) && at !== layer && enabled(at)) return at;
   const all = places(layer, true);
+  if (!moved && all.some((e) => e.matches("[data-test=raise-hand]")))
+    return undefined;
   const first =
     all.find((e) => e.hasAttribute("data-default")) ??
     all.find((e) =>
@@ -109,7 +113,7 @@ function cycle(all: any, at: any, step: number) {
 }
 
 export function navigate(layer: Record<string, any>, action: string) {
-  const at = takeFocus(layer);
+  const at = takeFocus(layer, action !== "select");
   if (!at) return;
   if (
     (action === "next" || action === "previous") &&

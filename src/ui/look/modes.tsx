@@ -142,9 +142,17 @@ export function ModeCarousel({
       data-test="modes"
       onKeyDown={(e) => {
         const by = keyNamed("right", e) ? 1 : keyNamed("left", e) ? -1 : 0;
+        if (!by && e.target === e.currentTarget && keyNamed("select", e)) {
+          e.preventDefault();
+          if (!e.repeat) onAll();
+        }
         if (!by) return;
         e.preventDefault();
         step(by);
+      }}
+      // a controller's A, pressed on the picture itself (game-focus.ts): no pointer was down
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !e.detail) onAll();
       }}
       onPointerDown={(e) => {
         press.current = { x: e.clientX, y: e.clientY };
