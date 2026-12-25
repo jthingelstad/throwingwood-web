@@ -653,6 +653,11 @@
     column-gap: 8px;
     align-items: center;
   }
+  /* the clock, MENU and the lanes from the minimap on, so that a phone with a notch keeps
+     the lanes off the throw's dial (MENU at the strip's end put them over it) */
+  #ui[data-variant="speed"]:has(.sp-top) .hud-rail {
+    grid-template-columns: 116px auto;
+  }
   .sp-time {
     grid-column: 1;
     justify-self: end;
