@@ -2,35 +2,46 @@
 // fingerprint outside the partition erased by DELETE. Only the closed flag
 // survives deletion. An open write touches that key inside the same transaction.
 import { createHash } from "node:crypto";
-const digest = (value) => createHash("sha256").update(value).digest("hex");
-export const gate = (id) => ({ pk: "acct#gate#" + digest(id), sk: "state" });
-export const openGate = (id) => ({
+import type { AccountsStore, Row } from "./types.ts";
+const digest = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+export const gate = (id: string) => ({
+  pk: "acct#gate#" + digest(id),
+  sk: "state",
+});
+export const openGate = (id: string) => ({
   ...gate(id),
   missing: ["closed"],
   set: { open: true },
 });
-export const closed = async (store, id) =>
+export const closed = async (store: AccountsStore, id: string) =>
   !!(await store.get(gate(id).pk, "state"))?.closed;
-export const closeGate = (store, id) =>
+export const closeGate = (store: AccountsStore, id: string) =>
   store.put({ ...gate(id), closed: true });
 
 // A receipt and the changes it counts are one commit. A redelivered match
 // can repair an interrupted operation without repeating an earlier one.
-function marker(match, part) {
+function marker(match: Row, part: string) {
   return {
     pk: match.pk,
     sk: match.sk + "#" + digest(part),
     exp: match.exp,
   };
 }
-export function once(store, match, part, writes, ids: any[] = []) {
+export function once(
+  store: AccountsStore,
+  match: Row,
+  part: string,
+  writes: Row[],
+  ids: any[] = [],
+) {
   return store.atomic([
     { put: marker(match, part), absent: true },
     ...ids.map(openGate),
     ...writes,
   ]);
 }
-export const receipt = (code, made, n, at) => ({
+export const receipt = (code: string, made: number, n: number, at: number) => ({
   pk: "pitch#" + code,
   sk: "count#" + made + "#" + n,
   exp: Math.floor(at / 1000) + 366 * 86400,
@@ -38,7 +49,13 @@ export const receipt = (code, made, n, at) => ({
 
 // End times can arrive out of order. Compare the count observed before the
 // write, so a delayed game can move first earlier but never last backwards.
-export async function countGame(store, match, at, code, id = null) {
+export async function countGame(
+  store: AccountsStore,
+  match: Row,
+  at: number,
+  code: string,
+  id = null,
+) {
   const pk = match.pk,
     sk = id ? "player#" + id : "place";
   for (let attempt = 0; attempt < 6; attempt++) {

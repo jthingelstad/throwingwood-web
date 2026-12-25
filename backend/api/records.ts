@@ -49,37 +49,37 @@ export function randomTail(n = 8) {
   return out;
 }
 
-const dayOf = (t) => new Date(t).toISOString().slice(0, 10);
-const stamp = (t) => String(t).padStart(13, "0");
+const dayOf = (t: number) => new Date(t).toISOString().slice(0, 10);
+const stamp = (t: number) => String(t).padStart(13, "0");
 
 export const reportKey = ({
   t,
   tail = randomTail(),
 }: {
-  t?: any;
+  t: number;
   tail?: string;
 }) => `reports/${dayOf(t)}/${stamp(t)}-${tail}.json.gz`;
 export const errorKey = ({
   t,
   tail = randomTail(),
 }: {
-  t?: any;
+  t: number;
   tail?: string;
 }) => `errors/${dayOf(t)}/${stamp(t)}-${tail}.json.gz`;
 export const gameKey = ({
   t,
   tail = randomTail(),
 }: {
-  t?: any;
+  t: number;
   tail?: string;
 }) => `games/browser/${dayOf(t)}/${stamp(t)}-${tail}.json.gz`;
 
 // `report` and `game` arrive as ASCII JSON text and go in as they are.
-export const reportText = ({ t, report }: { t?: any; report?: any }) =>
+export const reportText = ({ t, report }: { t: number; report: string }) =>
   `{"t":${Number(t)},"report":${report}}`;
-export const errorText = ({ t, error }: { t?: any; error?: any }) =>
+export const errorText = ({ t, error }: { t: number; error: string }) =>
   `{"t":${Number(t)},"error":${error}}`;
-export const gameText = ({ t, game }: { t?: any; game?: any }) =>
+export const gameText = ({ t, game }: { t: number; game: string }) =>
   `{"t":${Number(t)},"game":${game}}`;
 // A kept replay's backup: one object a match, so a pitch's rematches each keep theirs.
 export const replayKey = ({
@@ -87,9 +87,9 @@ export const replayKey = ({
   made,
   n,
 }: {
-  code?: any;
-  made?: any;
-  n?: any;
+  code: string;
+  made: number;
+  n: number;
 }) =>
   `replays/${code}/${String(made).padStart(13, "0")}/${String(n).padStart(4, "0")}.json.gz`;
 // `data` is the replay's JSON text as the table keeps it, put in as it is.
@@ -101,16 +101,22 @@ export const replayText = ({
   hash = null,
   data,
 }: {
-  code?: any;
-  made?: any;
-  n?: any;
-  v?: any;
-  hash?: any;
-  data?: any;
+  code: string;
+  made: number;
+  n: number;
+  v: number;
+  hash?: string | null;
+  data: string;
 }) =>
   `{"code":${JSON.stringify(code)},"made":${Number(made)},"n":${Number(n)},"v":${Number(v)},"hash":${JSON.stringify(hash)},"replay":${data}}`;
 
-const put = (client, bucket, key, body, extra: any = {}) =>
+const put = (
+  client: { send: (...args: any[]) => any },
+  bucket: string,
+  key: string,
+  body: Buffer | string,
+  extra: any = {},
+) =>
   client.send(
     new PutObjectCommand({
       Bucket: bucket,
@@ -124,8 +130,14 @@ const put = (client, bucket, key, body, extra: any = {}) =>
 
 // A push recorded once: S3's conditional write (If-None-Match: *) refuses a second object
 // under the same key, so a retried push is "had" and the first copy stays.
-export function s3Pushes({ client, bucket }: { client?: any; bucket?: any }) {
-  return async function recordPush({ key, raw }: { key?: any; raw?: any }) {
+export function s3Pushes({ client, bucket }: { client?: any; bucket: string }) {
+  return async function recordPush({
+    key,
+    raw,
+  }: {
+    key: string;
+    raw: Buffer | string;
+  }) {
     if (!key.startsWith("games/pitch/"))
       throw new Error(`not a push key: ${key}`);
     try {
@@ -139,7 +151,7 @@ export function s3Pushes({ client, bucket }: { client?: any; bucket?: any }) {
 }
 
 export function s3Reports({ client, bucket }: { client?: any; bucket?: any }) {
-  return async (entry) => {
+  return async (entry: any) => {
     const key = reportKey(entry);
     await put(client, bucket, key, reportText(entry));
     return key;
@@ -147,7 +159,7 @@ export function s3Reports({ client, bucket }: { client?: any; bucket?: any }) {
 }
 
 export function s3Errors({ client, bucket }: { client?: any; bucket?: any }) {
-  return async (entry) => {
+  return async (entry: any) => {
     const key = errorKey(entry);
     await put(client, bucket, key, errorText(entry));
     return key;
@@ -155,7 +167,7 @@ export function s3Errors({ client, bucket }: { client?: any; bucket?: any }) {
 }
 
 export function s3Games({ client, bucket }: { client?: any; bucket?: any }) {
-  return async (entry) => {
+  return async (entry: any) => {
     const key = gameKey(entry);
     await put(client, bucket, key, gameText(entry));
     return key;
@@ -172,7 +184,7 @@ export function s3GameReader({
   client?: any;
   bucket?: any;
 }) {
-  return async function readGame(key) {
+  return async function readGame(key: unknown) {
     if (typeof key !== "string" || !key.startsWith("games/browser/"))
       return null;
     let out;
@@ -203,7 +215,7 @@ export function s3GameReader({
 // A key with nothing under it is not an error. Any key S3 could not delete throws, so
 // the account's deletion stops before its rows go and a retry asks again.
 export const RECORDING_PREFIX = "games/browser/";
-export const isRecording = (key) =>
+export const isRecording = (key: string | null | undefined) =>
   typeof key === "string" &&
   key.startsWith(RECORDING_PREFIX) &&
   !key.includes("..");
@@ -213,9 +225,9 @@ export function s3GameEraser({
   bucket,
 }: {
   client?: any;
-  bucket?: any;
+  bucket: string;
 }) {
-  return async function eraseGames(keys) {
+  return async function eraseGames(keys: string[]) {
     const mine = [...new Set<string>(keys.filter(isRecording))];
     for (let i = 0; i < mine.length; i += 1000) {
       const out = await client.send(
@@ -239,7 +251,7 @@ export function s3GameEraser({
 // A replay backed up once a match: a second write of the same key (a `keep` push sent
 // again) is refused by S3 and the first copy stays.
 export function s3Replays({ client, bucket }: { client?: any; bucket?: any }) {
-  return async function backupReplay(entry) {
+  return async function backupReplay(entry: any) {
     const key = replayKey(entry);
     try {
       await put(client, bucket, key, replayText(entry), { IfNoneMatch: "*" });
@@ -256,36 +268,43 @@ export function memoryRecords() {
   const kept = new Map<any, any>();
   return {
     kept,
-    async recordPush({ key, raw }: { key?: any; raw?: any }) {
+    async recordPush({ key, raw }: { key: string; raw: Buffer }) {
       if (kept.has(key)) return "had";
       kept.set(key, Buffer.from(raw));
       return "kept";
     },
-    async keepReport(entry) {
+    async keepReport(entry: { report: string; t: number }) {
       const key = reportKey(entry);
       kept.set(key, reportText(entry));
       return key;
     },
-    async keepError(entry) {
+    async keepError(entry: { error: string; t: number }) {
       const key = errorKey(entry);
       kept.set(key, errorText(entry));
       return key;
     },
-    async recordGame(entry) {
+    async recordGame(entry: { game: string; t: number }) {
       const key = gameKey(entry);
       kept.set(key, gameText(entry));
       return key;
     },
-    async eraseGames(keys) {
+    async eraseGames(keys: string[]) {
       const mine = [...new Set<string>(keys.filter(isRecording))];
       for (const key of mine) kept.delete(key);
       return mine.length;
     },
-    async readGame(key) {
+    async readGame(key: string) {
       const v = kept.get(key);
       return v == null ? null : String(v);
     },
-    async backupReplay(entry) {
+    async backupReplay(entry: {
+      code: string;
+      data: string;
+      hash?: string | null;
+      made: number;
+      n: number;
+      v: number;
+    }) {
       const key = replayKey(entry);
       if (kept.has(key)) return "had";
       kept.set(key, replayText(entry));

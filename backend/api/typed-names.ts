@@ -23,6 +23,7 @@ import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "jso
 import { NAMES } from "../pitch-server/names.ts";
 import RULES from "./typed-rules.json" with { type: "json" };
 import WORDS from "./typed-words.json" with { type: "json" };
+import type { AccountsStore } from "./types.ts";
 
 export const TYPED_MODEL = "claude-haiku-5-5";
 export const TYPED_LIMITS = Object.freeze({
@@ -42,15 +43,17 @@ export const TYPED_LIMITS = Object.freeze({
 // JavaScript's \s, which the engine's SPACE table is.
 const SPACE = /\s/u;
 const FOLD = new Map<number, number>((RULES?.fold ?? []) as [number, number][]);
-const inRanges = (ranges, cp) => ranges.some(([a, b]) => cp >= a && cp <= b);
-const isLetter = (cp) => inRanges(RULES.letters, cp);
-const isDigit = (cp) => inRanges(RULES.digits, cp);
+const inRanges = (ranges: number[][], cp: number) =>
+  ranges.some(([a, b]) => cp >= a && cp <= b);
+const isLetter = (cp: number) => inRanges(RULES.letters, cp);
+const isDigit = (cp: number) => inRanges(RULES.digits, cp);
 const PUNCT = new Set(
   [...(RULES?.punctuation ?? "")].map((c) => c.codePointAt(0)),
 );
-const isPunct = (cp) => cp < 0x80 && PUNCT.has(cp);
+const isPunct = (cp: number) => cp < 0x80 && PUNCT.has(cp);
 // Lua's string.lower: ASCII letters only
-const asciiLower = (s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase());
+const asciiLower = (s: string) =>
+  s.replace(/[A-Z]/g, (c: string) => c.toLowerCase());
 const BOT = new Set(RULES?.botWords ?? []);
 const STAFF = new Set(RULES?.staffWords ?? []);
 const NEVER = new Set(RULES?.never ?? []);
@@ -61,7 +64,7 @@ const MADE_PITCHES = new Set([...(PITCH_NAME_LIST.names ?? []), ...HOUSE]);
 
 // The engine's typednames.clean: white space runs one space and trimmed, the typographic
 // apostrophes and hyphens folded. null for what is not text.
-export function cleanTyped(s) {
+export function cleanTyped(s: string) {
   if (typeof s !== "string" || !s.isWellFormed()) return null;
   let out = "";
   let inSpace = false;
@@ -80,10 +83,10 @@ export function cleanTyped(s) {
 
 // The engine's typednames.check: null when fine, else the code of why it is not. The
 // order is the engine's, so the code is the same.
-export function typedWhy(kind, s) {
+export function typedWhy(kind: string, s: string) {
   if (typeof s !== "string" || !s.isWellFormed()) return "text";
   if (cleanTyped(s) !== s) return "clean";
-  const cps = [...s].map((c) => c.codePointAt(0));
+  const cps = [...s].map((c) => c.codePointAt(0)!);
   if (cps.length < RULES.min) return "short";
   if (cps.length > RULES.max) return "long";
   const lower = asciiLower(s);
@@ -100,8 +103,8 @@ export function typedWhy(kind, s) {
       return "link";
   let letters = 0;
   let digits = 0;
-  let prev;
-  let last;
+  let prev: any;
+  let last: any;
   for (const cp of cps) {
     const p = isPunct(cp);
     if (isLetter(cp)) letters++;
@@ -122,8 +125,8 @@ export function typedWhy(kind, s) {
   )
     return "default";
   const words = lower.match(/[a-z]+/g) ?? [];
-  if (words.some((w) => BOT.has(w))) return "bot";
-  if (words.some((w) => STAFF.has(w))) return "staff";
+  if (words.some((w: string) => BOT.has(w))) return "bot";
+  if (words.some((w: string) => STAFF.has(w))) return "staff";
   if (RULES.gameRuns.some((r) => runs.includes(r))) return "game";
   if (kind === "pitch" && HOUSE.some((h) => asciiLower(h) === lower))
     return "house";
@@ -133,14 +136,14 @@ export function typedWhy(kind, s) {
 
 // A name the engine makes of the kind: a generated player name, or a scene's or a house
 // pitch's name (the engine's namegen.parse and pitchnames.parse).
-export function madeName(kind, text) {
+export function madeName(kind: string, text: string) {
   if (kind === "player") return NAMES.valid("player", text);
   if (kind === "pitch") return MADE_PITCHES.has(text);
   return false;
 }
 
 // The engine's names.typed: { ok, text, why, generated }.
-export function typedShape(kind, raw) {
+export function typedShape(kind: string, raw: string) {
   if (kind !== "player" && kind !== "pitch") throw new Error("typed kind");
   const text = cleanTyped(raw);
   if (text === null)
@@ -153,12 +156,12 @@ export function typedShape(kind, raw) {
 
 // Lower case, accents off, the digits read as the letters they stand for. Two readings of
 // a 1 (i and l).
-function readings(text) {
+function readings(text: string) {
   const plain = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const leet = (one) =>
+  const leet = (one: string) =>
     plain.replace(
       /[0-9]/g,
-      (d) =>
+      (d: string) =>
         ({ 0: "o", 1: one, 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", 9: "g" })[
           d
         ] ?? d,
@@ -171,7 +174,7 @@ const WHOLE = new Set(WORDS.words ?? []);
 // The word list's catch, or null. `anywhere` roots are found inside the letters run
 // together ("f u c k", "fuuuck"); `words` only as a whole word (so "Hancock" and "Dickens"
 // pass), with repeated letters made one as well.
-export function badWord(text) {
+export function badWord(text: string) {
   for (const r of readings(text)) {
     const run = r.replace(/[^a-z]/g, "");
     const once = run.replace(/(.)\1+/g, "$1");
@@ -233,13 +236,13 @@ export function haikuJudge({
   limits = TYPED_LIMITS,
 }: {
   keys?: any;
-  makeClient?: any;
+  makeClient: (...args: any[]) => any;
   model?: string;
   limits?: any;
 }) {
   let client: any = null;
   let clientKey: any = null;
-  return async function judge(kind, names, suggest) {
+  return async function judge(kind: string, names: string[], suggest: boolean) {
     const key = (await keys())?.ANTHROPIC_API_KEY;
     if (!key) throw new Error("no Anthropic key");
     if (!client || clientKey !== key) {
@@ -273,39 +276,46 @@ export function haikuJudge({
       };
     if (res.stop_reason !== "end_turn")
       throw new Error(`stopped: ${res.stop_reason}`);
-    const text = res.content.find((b) => b.type === "text")?.text;
+    const text = res.content.find(
+      (b: { text: string; type: string }) => b.type === "text",
+    )?.text;
     const out = JSON.parse(text);
     if (
       !Array.isArray(out?.verdicts) ||
       out.verdicts.length !== names.length ||
-      !out.verdicts.every((v) => typeof v?.ok === "boolean")
+      !out.verdicts.every(
+        (v: { ok: boolean; reason: string }) => typeof v?.ok === "boolean",
+      )
     )
       throw new Error("an answer of another shape");
     return {
-      verdicts: out.verdicts.map((v) => ({
+      verdicts: out.verdicts.map((v: { ok: boolean; reason: string }) => ({
         ok: v.ok,
         reason: String(v.reason ?? "").slice(0, 80),
       })),
       suggestions: Array.isArray(out.suggestions)
-        ? out.suggestions.filter((s) => typeof s === "string").slice(0, 6)
+        ? out.suggestions.filter((s: any) => typeof s === "string").slice(0, 6)
         : [],
     };
   };
 }
 
 // The real client, made only in the Lambda (handler.ts).
-export async function anthropicClient(apiKey, limits: any = TYPED_LIMITS) {
+export async function anthropicClient(
+  apiKey: string,
+  limits: any = TYPED_LIMITS,
+) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   return new Anthropic({ apiKey, maxRetries: 1, timeout: limits.timeoutMs });
 }
 
 // ---------- the check ----------
 
-const digest = (kind, text) =>
+const digest = (kind: string, text: string) =>
   crypto.createHash("sha256").update(`${kind}|${text}`).digest("base64url");
 
 // What a refusal says, by code (the shape's codes are the engine's).
-export const TYPED_WORDS = Object.freeze({
+export const TYPED_WORDS: Record<string, string> = Object.freeze({
   short: "That name is too short.",
   long: "That name is too long.",
   handle: "A name cannot be an email or a handle.",
@@ -341,26 +351,26 @@ export function createTypedNames({
   limits = TYPED_LIMITS,
   now = Date.now,
 }: {
-  store?: any;
-  judge?: any;
+  store: AccountsStore;
+  judge: (...args: any[]) => any;
   on?: (...args: any[]) => any;
   log?: (...args: any[]) => any;
   limits?: any;
   now?: (...args: any[]) => any;
 }) {
-  const said = (kind, text, verdict, reason) =>
+  const said = (kind: string, text: string, verdict: string, reason: string) =>
     log({ event: "name-check", kind, name: text, verdict, reason });
-  const refuse = (why, extra: any = {}) => ({
+  const refuse = (why: string | null, extra: any = {}) => ({
     ok: false,
     why,
-    message: TYPED_WORDS[why] ?? TYPED_WORDS.never,
+    message: TYPED_WORDS[why!] ?? TYPED_WORDS.never,
     suggestions: [],
     picker: false,
     ...extra,
   });
   const seconds = () => Math.floor(now() / 1000);
 
-  async function kept(kind, text) {
+  async function kept(kind: string, text: string) {
     try {
       const row = await store.get(
         `typed#${kind}#${digest(kind, text)}`,
@@ -373,7 +383,12 @@ export function createTypedNames({
     }
     return null;
   }
-  async function keep(kind, text, ok, suggestions: any[] = []) {
+  async function keep(
+    kind: string,
+    text: string,
+    ok: boolean,
+    suggestions: any[] = [],
+  ) {
     try {
       await store.put({
         pk: `typed#${kind}#${digest(kind, text)}`,
@@ -388,7 +403,7 @@ export function createTypedNames({
     }
   }
   // the first two gates, which cost nothing
-  function free(kind, text) {
+  function free(kind: string, text: string) {
     const shape = typedShape(kind, text);
     if (shape.text !== text) return "clean";
     if (!shape.ok) return shape.why;
@@ -396,8 +411,8 @@ export function createTypedNames({
   }
 
   async function check(
-    kind,
-    raw,
+    kind: string,
+    raw: string,
     { within = async () => {} }: { within?: (...args: any[]) => any } = {},
   ) {
     const shape = typedShape(kind, raw);

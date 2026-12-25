@@ -3,19 +3,24 @@
 import { ApiError } from "./checks.ts";
 import { openGate } from "./social-writes.ts";
 import { supported } from "./words/index.ts";
+import type { AccountsStore, Message } from "./types.ts";
 
-export function privateLanguages(row) {
+export function privateLanguages(row: Message | null) {
   return {
-    ...(supported(row?.language) ? { language: row.language } : {}),
+    ...(supported(row?.language) ? { language: row!.language } : {}),
     ...(supported(row?.deviceLanguage)
-      ? { deviceLanguage: row.deviceLanguage }
+      ? { deviceLanguage: row!.deviceLanguage }
       : {}),
   };
 }
 
 // `hint`: the language of the page or app that asked for a sign-in mail, for an address
 // whose player has none kept here. One this service does not write in is English.
-export async function noticeLanguage(store, id, hint = null) {
+export async function noticeLanguage(
+  store: AccountsStore,
+  id: string,
+  hint = null,
+) {
   if (!id) return "en";
   const { language, deviceLanguage } = privateLanguages(
     await store.get(`acct#${id}`, "language"),
@@ -25,7 +30,11 @@ export async function noticeLanguage(store, id, hint = null) {
 
 // Patch only the fields the caller supplied. An Automatic device may report
 // its language while another device is saving an explicit selection.
-export async function saveLanguage(store, id, body) {
+export async function saveLanguage(
+  store: AccountsStore,
+  id: string,
+  body: Message,
+) {
   const choice = Object.hasOwn(body, "language");
   const device = Object.hasOwn(body, "deviceLanguage");
   if (

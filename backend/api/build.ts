@@ -22,5 +22,8 @@ export function buildInfo(url = import.meta.url) {
     (bytes) => createHash("sha256").update(bytes).digest("hex"),
     () => null,
   );
-  return code.then((bundle) => ({ commit: __API_COMMIT__, bundle }));
+  return code.then((bundle: string | null) => ({
+    commit: __API_COMMIT__,
+    bundle,
+  }));
 }

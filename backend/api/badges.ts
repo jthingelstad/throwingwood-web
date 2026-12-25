@@ -53,6 +53,19 @@ import { createGifts } from "./gifts.ts";
 import { homeLog, homePositions } from "./sections.ts";
 import OVER from "../../src/badges/badges-over.json" with { type: "json" };
 import { CHANNELS, levelAt, stepsOf } from "../../src/badges/served.ts";
+import type {
+  AccountsStore,
+  DeviceGame,
+  Fields,
+  GameAction,
+  KeptMatch,
+  MatchRow,
+  Message,
+  PitchStore,
+  Row,
+  SeatFacts,
+  Sides,
+} from "./types.ts";
 
 export const BADGE_LIMITS = Object.freeze({
   claimWindow: 7 * 24 * 3600, // seconds after a match ends that a guest may claim it
@@ -63,7 +76,8 @@ export const BADGE_LIMITS = Object.freeze({
 const LEVELS = ["beginner", "club", "pro"];
 // 0 none, 1 Beginner, 2 Club, 3 Pro; a one-level badge's level ("one", the served
 // list's) is 1
-const rank = (l) => (l === "one" ? 1 : LEVELS.indexOf(l) + 1);
+const rank = (l: string | null | undefined) =>
+  l === "one" ? 1 : LEVELS.indexOf(l!) + 1;
 
 // The served badges the api counts (src/badges/badges-over.json; docs/VERSIONS.md "/badges.json"): count,
 // event, first and build. The engine counts its own ("play").
@@ -82,20 +96,20 @@ const CENTRAL = new Intl.DateTimeFormat("en-CA", {
   month: "2-digit",
   day: "2-digit",
 });
-export const centralDay = (ms) => CENTRAL.format(new Date(ms));
+export const centralDay = (ms: number) => CENTRAL.format(new Date(ms));
 
 // What a served badge's count is for one account, from its rows (the accounts table's
 // acct#<id> rows, `keptOrder`'s and the rest), or null for a first badge (lined up, not
 // counted). A kept match row's time is `t`, when the match ended (rows kept before 3.0
 // have none: when it was kept, `at`).
-export function servedCount(def, rows) {
+export function servedCount(def: Record<string, any>, rows: Row[]) {
   const matches = rows.filter(
-    (r) => typeof r.sk === "string" && r.sk.startsWith("match#"),
+    (r: Row) => typeof r.sk === "string" && r.sk.startsWith("match#"),
   );
-  const when = (r) => (Number.isFinite(r.t) ? r.t : r.at);
+  const when = (r: Row) => (Number.isFinite(r.t) ? r.t : r.at);
   if (def.kind === "count") {
     if (def.count === "pitchesMade")
-      return rows.filter((r) => r.sk?.startsWith("made#")).length;
+      return rows.filter((r: Row) => r.sk?.startsWith("made#")).length;
     if (def.count === "pitchesPlayed") {
       const codes = new Set<any>();
       for (const r of rows)
@@ -113,16 +127,16 @@ export function servedCount(def, rows) {
   }
   if (def.kind === "event") {
     const e = def.event;
-    return matches.filter((r) => {
+    return matches.filter((r: Row) => {
       if (r.rec?.scene !== e.scene || !Number.isFinite(when(r))) return false;
       const day = centralDay(when(r));
       return day >= e.from && day <= e.to;
     }).length;
   }
   if (def.kind === "build") {
-    const seen = rows.find((r) => r.sk === `channel#${def.build.channel}`);
+    const seen = rows.find((r: Row) => r.sk === `channel#${def.build.channel}`);
     if (!seen) return 0;
-    return matches.filter((r) => Number.isFinite(r.at) && r.at >= seen.at)
+    return matches.filter((r: Row) => Number.isFinite(r.at) && r.at >= seen.at)
       .length;
   }
   return null;
@@ -139,29 +153,31 @@ export function servedCount(def, rows) {
 //   proof       sha256 hex of "throwing-wood seat <code> <n> <member key>"
 //   commitment  sha256 hex of the proof (its 64 hex characters, as ASCII)
 
-const sha256 = (text) => createHash("sha256").update(text).digest("hex");
-export const seatProof = (code, n, key) =>
+const sha256 = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+export const seatProof = (code: string, n: number, key: string) =>
   sha256(`throwing-wood seat ${code} ${n} ${key}`);
-export const seatCommitment = (proof) => sha256(proof);
+export const seatCommitment = (proof: string) => sha256(proof);
 const HEX64 = /^[0-9a-f]{64}$/;
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
 
-function sameHex(a, b) {
+function sameHex(a: string, b: string) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length)
     return false;
   return timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 
-const pad = (x, n) => String(x).padStart(n, "0");
-const matchKey = (code, made, n) =>
+const pad = (x: number, n: number) => String(x).padStart(n, "0");
+const matchKey = (code: string, made: number, n: number) =>
   `match#${code}#${pad(made, 13)}#${pad(n, 4)}`;
 // A match on one device, by what was played (game-id.ts).
-const deviceKey = (id) => `match#device#${id}`;
-const factsKey = (made, n) => `facts#${pad(made, 13)}#${pad(n, 4)}`;
-const claimKey = (made, n, side, seat) =>
+const deviceKey = (id: string) => `match#device#${id}`;
+const factsKey = (made: number, n: number) =>
+  `facts#${pad(made, 13)}#${pad(n, 4)}`;
+const claimKey = (made: number, n: number, side: string, seat: number) =>
   `claim#${pad(made, 13)}#${pad(n, 4)}#${side}${seat}`;
 // the UTC day a time (ms) falls on, "YYYY-MM-DD": the day the facts are dated
-const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
+const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 const fail: (code: any, message: any) => never = (code, message) => {
   throw new ApiError(code, message);
@@ -171,14 +187,20 @@ const fail: (code: any, message: any) => never = (code, message) => {
 // the pitch, whether this player started the match, the countries and number of the
 // signed-in players seated, and the signed-in players on the other team.
 export function withApiFields(
-  rec,
+  rec: SeatFacts,
   {
     code,
     acct,
     host,
     seated,
     countries,
-  }: { code?: any; acct?: any; host?: any; seated?: any; countries?: any },
+  }: {
+    code: string;
+    acct: string;
+    host?: string | null;
+    seated: Sides<(string | null)[]>;
+    countries: string[];
+  },
 ) {
   const other = rec.side === "A" ? "B" : "A";
   const all = [...new Set([...seated.A, ...seated.B].filter(Boolean))];
@@ -194,8 +216,9 @@ export function withApiFields(
 
 // What a season's row adds up for one match (API.md "The accounts table"): kept from 2.1
 // so seasons can start later with history in place (the plan's "Seasons").
-function seasonAdd(rec) {
-  const n = (x) => (Number.isSafeInteger(x) && x >= 0 ? x : 0);
+function seasonAdd(rec: SeatFacts) {
+  const n = (x: number | undefined) =>
+    Number.isSafeInteger(x) && x >= 0 ? x : 0;
   return {
     matches: 1,
     won: rec.result === "won" ? 1 : 0,
@@ -208,11 +231,19 @@ function seasonAdd(rec) {
   };
 }
 
-const inSeason = (rec) =>
+const inSeason = (rec: SeatFacts) =>
   typeof rec?.season === "string" && rec.counts !== false;
 
-const negated = (add) =>
-  Object.fromEntries(Object.entries(add).map(([k, v]) => [k, -v]));
+const negated = (add: {
+  base: number;
+  doubles: number;
+  field: number;
+  kings: number;
+  matches: number;
+  throws: number;
+  triples: number;
+  won: number;
+}) => Object.fromEntries(Object.entries(add).map(([k, v]) => [k, -v]));
 
 // What a match's pay is read from (chips.ts matchChips): two records that agree on these
 // pay the same.
@@ -224,15 +255,17 @@ const PAY_FIELDS = [
   "beta",
   "earlyResign",
 ];
-export const samePay = (a, b) =>
-  PAY_FIELDS.every((f) => (a?.[f] ?? null) === (b?.[f] ?? null));
+export const samePay = (a: SeatFacts, b: SeatFacts) =>
+  PAY_FIELDS.every(
+    (f) => ((a as Fields)?.[f] ?? null) === ((b as Fields)?.[f] ?? null),
+  );
 
 // The match rows badges are counted from: a device match paid before its check
 // (`unchecked`, API.md "Paid at once, checked after") counts once it is checked, and one
 // nobody won (chips.ts whoResigned) never does.
-export const checkedOnly = (rows) =>
+export const checkedOnly = (rows: Row[]) =>
   rows.filter(
-    (r) =>
+    (r: Row) =>
       !r.sk?.startsWith("match#") ||
       (r.unchecked !== true && r.rec?.counts !== false),
   );
@@ -247,7 +280,7 @@ const CHECK_AGAIN_MS = 3600 * 1000;
 export class CheckUnavailable extends Error {
   declare why: any;
 
-  constructor(why) {
+  constructor(why: string) {
     super(`the check could not run: ${why}`);
     this.name = "CheckUnavailable";
     this.why = why;
@@ -258,12 +291,12 @@ export class CheckUnavailable extends Error {
 // order the engine counts them in (a streak, engine 2.1.2's winStreak, runs in it).
 // store.query gives them by sort key (match#<code>#..., match#device#...), which is
 // not time; rows kept in the same millisecond keep their sort key's order.
-export function keptOrder(rows) {
-  const at = (r) => (Number.isFinite(r.at) ? r.at : 0);
+export function keptOrder(rows: Row[]) {
+  const at = (r: MatchRow) => (Number.isFinite(r.at) ? r.at : 0);
   return rows
-    .filter((r) => typeof r.sk === "string" && r.sk.startsWith("match#"))
-    .map((r, i) => [r, i])
-    .sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1])
+    .filter((r: Row) => typeof r.sk === "string" && r.sk.startsWith("match#"))
+    .map((r: Row, i: number): any[] => [r, i])
+    .sort((a: any[], b: any[]) => at(a[0]) - at(b[0]) || a[1] - b[1])
     .map(([r]) => r);
 }
 
@@ -283,15 +316,15 @@ export function createBadges({
   // rules' `gifts` (the local stand-in's file); null for the rules'
   gifts: giftList = null,
 }: {
-  store?: any;
-  pitches?: any;
-  runBadges?: any;
-  checkSections?: any;
+  store: AccountsStore;
+  pitches: PitchStore;
+  runBadges: (...args: any[]) => any;
+  checkSections?: ((...args: any[]) => any) | null;
   limits?: any;
   now?: (...args: any[]) => any;
   log?: (...args: any[]) => any;
-  chipsRules?: any;
-  gifts?: any;
+  chipsRules?: Record<string, any>;
+  gifts?: ((...args: any[]) => any) | null;
 }) {
   const seconds = () => Math.floor(now() / 1000);
   const chips = createChips({
@@ -311,7 +344,25 @@ export function createBadges({
   // The engine's answer to a badges job, or a throw: busy (a ShareBusy), or an answer
   // that is not one (the engine refused a count: nothing to keep).
   // `spentMs`: what the caller has waited already, out of the time there is.
-  async function ask(job, { spentMs = 0 }: { spentMs?: number } = {}) {
+  async function ask(
+    job: {
+      count?: { players: SeatFacts[][] };
+      facts?: {
+        date: string;
+        final?: { engine: string; snap?: string | null };
+        game?: {
+          actions: GameAction[];
+          engine: string;
+          hashes: string[] | null;
+          start: string;
+        };
+        replay?: string | null;
+        series?: { games: Record<string, any>[]; of: number };
+        where: string;
+      };
+    },
+    { spentMs = 0 }: { spentMs?: number } = {},
+  ) {
     const out = await runBadges(job, { spentMs });
     if (!isObject(out)) throw new Error("the badges job gave no answer");
     return out;
@@ -322,7 +373,7 @@ export function createBadges({
   // Each account's badges counted again from all its kept facts, and kept: a level only
   // ever goes up (a badge someone has been shown is never taken away), each level's day
   // kept the first time it is reached; the summary the card and the list read.
-  async function recount(ids) {
+  async function recount(ids: string[]) {
     const list = [...new Set(ids)];
     if (!list.length) return;
     const recs: any[] = [];
@@ -370,7 +421,12 @@ export function createBadges({
   // each level's time is kept the first time it is reached.
   // `t` in ms; `earned` and `changed` are kept in seconds, as API.md says (rows kept
   // before 2026-12-10 hold ms, which the clients read too).
-  async function saveRevision(id, had, row, guard: any = openGate(id)) {
+  async function saveRevision(
+    id: string,
+    had: Row | null | undefined,
+    row: Row,
+    guard: any = openGate(id),
+  ) {
     return store.atomic([
       guard,
       {
@@ -384,11 +440,11 @@ export function createBadges({
     ]);
   }
   async function keepLevel(
-    id,
-    badge,
-    had,
-    count,
-    level,
+    id: string,
+    badge: string,
+    had: Row | null | undefined,
+    count: number,
+    level: string | null,
     ms = now(),
     generation = null,
   ) {
@@ -440,15 +496,17 @@ export function createBadges({
   // full marks the account too late, for good. Accounts from before a badge take their
   // place the first time the api settles their badges (their making, a match, their
   // badges read). True when it wrote the badge.
-  async function lineUp(id, def, rows) {
+  async function lineUp(id: string, def: Record<string, any>, rows: Row[]) {
     if (
-      rows.some((r) => r.sk === `badge#${def.id}` || r.sk === `first#${def.id}`)
+      rows.some(
+        (r: Row) => r.sk === `badge#${def.id}` || r.sk === `first#${def.id}`,
+      )
     )
       return false; // in line, or too late
     const eligible =
       def.first.of === "accounts"
-        ? rows.some((r) => r.sk === "email")
-        : rows.some((r) => r.sk?.startsWith("made#"));
+        ? rows.some((r: Row) => r.sk === "email")
+        : rows.some((r: Row) => r.sk?.startsWith("made#"));
     if (!eligible) return false;
     const t = now();
     const s = Math.floor(t / 1000);
@@ -485,7 +543,7 @@ export function createBadges({
 
   // The served badges counted again, then the summary the card and the list read: every
   // badge row's count and level, the levels summed, the adornment's step.
-  async function settle(id, steps = [10, 30, 60], matches = null) {
+  async function settle(id: string, steps = [10, 30, 60], matches = null) {
     if (await closed(store, id)) return;
     let rows = await groups(
       store,
@@ -573,7 +631,7 @@ export function createBadges({
   // An app build saying what it is (API.md "Badges": the Tester badge), kept once.
   // kept once per account; this function's warm instances skip the write after that
   const noted = new Set<any>();
-  async function noteChannel(id, channel) {
+  async function noteChannel(id: string, channel: string) {
     // Both native test tracks earn the existing Tester badge. Keep the first date across platforms.
     if (channel === "play-beta") channel = "testflight";
     if (!ACCOUNT.test(id ?? "") || !CHANNELS.includes(channel)) return false;
@@ -593,7 +651,13 @@ export function createBadges({
   // `t`: when the match ended (ms), for an event badge's days (servedCount).
   // `extra`: more fields on the match's row (a device match paid before its check:
   // `unchecked: true`).
-  async function keep(id, sk, full, t = null, extra: any = {}) {
+  async function keep(
+    id: string,
+    sk: string,
+    full: SeatFacts,
+    t: number | null = null,
+    extra: any = {},
+  ) {
     // the seat's member id (the setup's `key`) is the pitch's, never kept here
     const { key: _key, ...rec } = full;
     const pk = `acct#${id}`;
@@ -628,19 +692,19 @@ export function createBadges({
     return chips.keep(id, ops, rec, t, sk);
   }
 
-  const countryOf = async (id) =>
+  const countryOf = async (id: string) =>
     (await store.get(`acct#${id}`, "card"))?.country ?? null;
 
   // ---------- a pitch's match, verified ----------
 
-  function factsFor(item) {
+  function factsFor(item: KeptMatch) {
     const accounts = isObject(item.accounts) ? item.accounts : null;
     const badge = isObject(item.badge) ? item.badge : {};
     const seats = isObject(badge.seats) ? badge.seats : null;
     if (!accounts && !seats) return null;
     let r: any = null;
     try {
-      r = JSON.parse(item.data);
+      r = JSON.parse(item.data!);
     } catch {
       r = null;
     }
@@ -667,9 +731,14 @@ export function createBadges({
     item,
     verifiedFacts = null,
   }: {
-    code?: any;
-    item?: any;
-    verifiedFacts?: any;
+    code: string;
+    item: KeptMatch;
+    verifiedFacts?: {
+      engine: string;
+      match: Record<string, any>;
+      ok: boolean;
+      seats: SeatFacts[];
+    } | null;
   }) {
     const accounts = isObject(item.accounts) ? item.accounts : null;
     const badge = isObject(item.badge) ? item.badge : {};
@@ -692,7 +761,7 @@ export function createBadges({
     ];
     const countryList: any[] = [];
     for (const id of ids) {
-      const c = await countryOf(id);
+      const c = await countryOf(id!);
       if (c) countryList.push(c);
     }
     const kept: any[] = [];
@@ -744,7 +813,7 @@ export function createBadges({
             ...rec
           }: {
             acct?: any;
-            key?: any;
+            key: string;
             [key: string]: any;
           }) => rec,
         ),
@@ -774,10 +843,10 @@ export function createBadges({
   // from a TestFlight build; the seat's own record of its build (`beta`) goes first, and
   // the claimer's build where it has none (API.md "Chips", the beta bonus).
   async function keepClaimed(
-    id,
-    code,
-    item,
-    rec,
+    id: string,
+    code: string,
+    item: KeptMatch,
+    rec: SeatFacts,
     facts: any = null,
     claimerBeta = false,
   ) {
@@ -808,7 +877,7 @@ export function createBadges({
   // ---------- a match on one device ----------
 
   // Why a device match earns nothing, or null when it may.
-  function deviceSkip(acct, g) {
+  function deviceSkip(acct: string, g: DeviceGame) {
     if (!ACCOUNT.test(acct ?? "")) return "none";
     if (g?.mode !== "solo") return "none";
     if (g?.options?.rules === "kid") return "kid";
@@ -817,7 +886,7 @@ export function createBadges({
     if (typeof g.start !== "string" || !Array.isArray(g.actions)) return "none";
     return null;
   }
-  const playedAgain = (g) => ({
+  const playedAgain = (g: DeviceGame) => ({
     engine: g.engine,
     start: g.start,
     actions: g.actions,
@@ -825,9 +894,17 @@ export function createBadges({
   });
   // the person's seat's record from a facts answer: a match on one device is one person
   // against the bot
-  function deviceRec(out, beta) {
+  function deviceRec(
+    out: {
+      engine: string;
+      match: Record<string, any>;
+      ok: boolean;
+      seats: SeatFacts[];
+    },
+    beta: boolean,
+  ) {
     const seat = (out.seats ?? []).find(
-      (s) => isObject(s) && s.bot !== true && s.kid !== true,
+      (s: SeatFacts) => isObject(s) && s.bot !== true && s.kid !== true,
     );
     if (!seat) return null;
     return whoResigned(out.match, {
@@ -843,8 +920,8 @@ export function createBadges({
     g,
     beta = false,
   }: {
-    acct?: any;
-    g?: any;
+    acct: string;
+    g: DeviceGame;
     beta?: boolean;
   }) {
     const skip = deviceSkip(acct, g);
@@ -867,7 +944,7 @@ export function createBadges({
 
   // The id the account's row for this match has, or would take: a match kept before
   // 2026-12-23 is under the id its recording had then.
-  async function deviceId(acct, g) {
+  async function deviceId(acct: string, g: DeviceGame) {
     const [id, before] = gameIds(g);
     return before && (await store.get(`acct#${acct}`, deviceKey(before)))
       ? before
@@ -877,7 +954,7 @@ export function createBadges({
   // A match sent again is not played again: "kept" when this account has it, "played" when
   // another has been paid for it, else null. One that has passed its check has the
   // account counted again, so a count that failed when it was kept is made good.
-  async function known(acct, g) {
+  async function known(acct: string, g: DeviceGame) {
     const row = await store.get(
       `acct#${acct}`,
       deviceKey(await deviceId(acct, g)),
@@ -898,7 +975,7 @@ export function createBadges({
 
   // A match kept before 2026-12-23 took no mark that it has been paid for: it takes one
   // once it has passed its check, when that check ends or when it is sent again.
-  async function markPaid(g, row) {
+  async function markPaid(g: DeviceGame, row: Row) {
     if (!row.once)
       await store.put(
         { ...paidMark(gameId(g)), at: now() },
@@ -908,7 +985,7 @@ export function createBadges({
 
   // Whether an unchecked match's check is to be asked for now, claimed on its row: once,
   // and again when it is sent again CHECK_AGAIN_MS later with no verdict.
-  async function claimCheck(acct, g) {
+  async function claimCheck(acct: string, g: DeviceGame) {
     const pk = `acct#${acct}`;
     const sk = deviceKey(await deviceId(acct, g));
     const row = await store.get(pk, sk);
@@ -926,7 +1003,7 @@ export function createBadges({
   }
 
   // A device match's row and its pay, its mark, and the season's counts it added.
-  const takeBack = (acct, sk) =>
+  const takeBack = (acct: string, sk: string) =>
     chips.reverse(acct, sk, (row) => [
       ...(row.once ? [{ ...paidMark(row.once), remove: true }] : []),
       ...(inSeason(row.rec)
@@ -944,15 +1021,18 @@ export function createBadges({
   // again to tell a match that cannot be played from a checker that cannot play. It names
   // nobody, and one whose account is deleted since is simply not there to be read.
   // (The push function may read and write only the keys its role names, `list#` among them.)
-  const goodKey = (engine) => ({ pk: "list#checked", sk: `engine#${engine}` });
-  const rememberGood = (engine, record) =>
+  const goodKey = (engine: string) => ({
+    pk: "list#checked",
+    sk: `engine#${engine}`,
+  });
+  const rememberGood = (engine: string, record: string) =>
     store.put({ ...goodKey(engine), record, at: now() });
-  async function goodRecord(engine) {
+  async function goodRecord(engine: string) {
     const { pk, sk } = goodKey(engine);
     return (await store.get(pk, sk))?.record ?? null;
   }
   // Whether a match plays again whole, the way that decides a check. Nothing is written.
-  const playsAgain = async (g) =>
+  const playsAgain = async (g: DeviceGame) =>
     (
       await ask({
         facts: { game: playedAgain(g), date: dayOf(now()), where: "device" },
@@ -961,14 +1041,21 @@ export function createBadges({
 
   // The engine cannot play this match, and the checker is well: it earns nothing. One that
   // has passed a check keeps what it has.
-  async function deviceUnread(acct, g) {
+  async function deviceUnread(acct: string, g: DeviceGame) {
     return takeBack(acct, deviceKey(await deviceId(acct, g)));
   }
 
   // Kept once for one account: the row and the mark that the game has been paid for are
   // one write, and the row says it holds the mark (`once`), so a match taken back gives
   // it up. "kept", now or before, or "played": another account was paid for this game.
-  async function keepDevice(acct, g, id, rec, t, extra: any = {}) {
+  async function keepDevice(
+    acct: string,
+    g: DeviceGame,
+    id: string,
+    rec: SeatFacts,
+    t: number,
+    extra: any = {},
+  ) {
     const sk = deviceKey(id);
     const once = gameId(g);
     const had = () => store.get(`acct#${acct}`, sk);
@@ -989,8 +1076,8 @@ export function createBadges({
     g,
     beta = false,
   }: {
-    acct?: any;
-    g?: any;
+    acct: string;
+    g: DeviceGame;
     beta?: boolean;
   }) {
     const skip = deviceSkip(acct, g);
@@ -1034,8 +1121,8 @@ export function createBadges({
     beta = false,
     t = now(),
   }: {
-    acct?: any;
-    g?: any;
+    acct: string;
+    g: DeviceGame;
     beta?: boolean;
     t?: number;
   }) {
@@ -1114,7 +1201,7 @@ export function createBadges({
 
   // ---------- the account's calls ----------
 
-  async function mine(id) {
+  async function mine(id: string) {
     // the served badges brought up to date first (a pitch made, a place in line);
     // the list is answered whatever happens to that
     try {
@@ -1144,7 +1231,7 @@ export function createBadges({
     };
   }
 
-  async function cardBadges(id) {
+  async function cardBadges(id: string) {
     const sum = await store.get(`acct#${id}`, "badges");
     if (!sum) return null;
     return { adorn: sum.adornment ?? 0, b: sum.b ?? {} };
@@ -1152,7 +1239,11 @@ export function createBadges({
 
   // `beta`: the claim came from a TestFlight build, for a seat with no build of its own
   // (keepClaimed), kept on the claim row for a match not verified yet
-  async function claim(id, msg, { beta = false }: { beta?: boolean } = {}) {
+  async function claim(
+    id: string,
+    msg: Message,
+    { beta = false }: { beta?: boolean } = {},
+  ) {
     const code =
       typeof msg.pitch === "string" && PITCH_CODE.test(msg.pitch)
         ? msg.pitch
@@ -1191,7 +1282,7 @@ export function createBadges({
     let side: any = null;
     let seat: any = null;
     for (const s of ["A", "B"])
-      (seats?.[s] ?? []).forEach((c, i) => {
+      (seats?.[s] ?? []).forEach((c: string | null, i: number) => {
         if (c && sameHex(c, want)) {
           side = s;
           seat = i + 1;
@@ -1226,7 +1317,9 @@ export function createBadges({
         fail("claimed", "That seat is kept already.");
     }
     const facts = await store.get(`pitch#${code}`, factsKey(item.made, n));
-    const rec = facts?.seats?.find((s) => s.side === side && s.seat === seat);
+    const rec = facts?.seats?.find(
+      (s: SeatFacts) => s.side === side && s.seat === seat,
+    );
     if (!rec) {
       // the match is not verified yet: kept when it is (matchKept)
       log({ event: "badges", badges: "claim-pending" });
@@ -1248,13 +1341,13 @@ export function createBadges({
   }
 
   async function finishClaim(
-    id,
+    id: string,
     {
       code,
       item,
       side,
       seat,
-    }: { code?: any; item?: any; side?: any; seat?: any },
+    }: { code: string; item: KeptMatch; side: string; seat: number },
   ) {
     await store.edit(
       `pitch#${code}`,
@@ -1266,8 +1359,8 @@ export function createBadges({
   // Account-scoped, one strongly keyed row. Absence reveals nothing
   // about another player's game, and a zero payment is final.
   async function matchPayment(
-    id,
-    { pitch, made, n }: { pitch?: any; made?: any; n?: any },
+    id: string,
+    { pitch, made, n }: { pitch: string; made: number; n: number },
   ) {
     if (
       typeof pitch !== "string" ||

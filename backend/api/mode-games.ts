@@ -28,10 +28,23 @@ import { createModeBadges, gameOfRow } from "./mode-badges.ts";
 import { createModeChips, modePayment } from "./mode-chips.ts";
 import { closed, countGame, openGate, receipt } from "./social-writes.ts";
 import { playerTarget } from "./tags.ts";
+import type {
+  AccountsStore,
+  Fields,
+  HomeStart,
+  KeptMatch,
+  ModeGameRow,
+  ModeMeta,
+  ModePlayed,
+  ModeSetup,
+  Row,
+  SeatResult,
+  Sides,
+} from "./types.ts";
 
 // The `how` of a pitch's race that its check found too close to call (API.md "Modes")
 const TOO_CLOSE = "too-close";
-export const modeGamesOf = (variant) => `mode-game#${variant}#`;
+export const modeGamesOf = (variant: string) => `mode-game#${variant}#`;
 const rowKey = ({
   variant,
   started,
@@ -39,40 +52,40 @@ const rowKey = ({
   made,
   n,
 }: {
-  variant?: any;
-  started?: any;
-  pitch?: any;
-  made?: any;
-  n?: any;
+  variant: string;
+  started: number;
+  pitch: string;
+  made: number;
+  n: number;
 }) =>
   `${modeGamesOf(variant)}${pad(started, 13)}#${pitch}#${pad(made, 13)}#${pad(n, 4)}`;
 
 // a mode of several games names one in its match's options
 const GAME_ID = /^[a-z0-9-]{1,24}$/;
-const gameOf = (meta) =>
-  GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup.game : null;
+const gameOf = (meta: { setup?: ModeSetup }) =>
+  GAME_ID.test(meta?.setup?.game ?? "") ? meta.setup!.game! : null;
 
 // What was picked of the mode's options (Baseball Kubb's innings), from the match's own:
 // plain values alone, never a list of players. The list shows only what its page's engine
 // offers. { options } for a row, or nothing.
 const OPTION_ID = /^[a-z][A-Za-z0-9]{0,23}$/;
-const plain = (v) =>
+const plain = (v: any) =>
   Number.isSafeInteger(v) ||
   typeof v === "boolean" ||
   (typeof v === "string" && GAME_ID.test(v));
-const pickedOf = (meta) => {
+const pickedOf = (meta: { setup?: ModeSetup }) => {
   const vo = meta?.setup?.variantOptions;
-  const own = Object.entries(isObject(vo) ? vo : {})
+  const own = Object.entries((isObject(vo) ? vo : {}) as Fields)
     .filter(([k, v]) => k !== "game" && OPTION_ID.test(k) && plain(v))
     .slice(0, 8);
   return own.length ? { options: Object.fromEntries(own) } : {};
 };
 
 const SIDES = ["A", "B"];
-const otherOf = (side) => (side === "A" ? "B" : "A");
+const otherOf = (side: string) => (side === "A" ? "B" : "A");
 
 // The sides the computer plays whole, by a match's own options.
-const computerSides = (opts) => {
+const computerSides = (opts: ModeSetup) => {
   const cpu = [opts?.cpu ?? []].flat();
   return SIDES.filter((side) => {
     const players = opts?.teams?.[side]?.players;
@@ -87,7 +100,7 @@ const computerSides = (opts) => {
 
 // Check who may resign: whether a kept pitch match ended because a side with nobody on it
 // resigned. It was played, and nobody won it (API.md "Chips").
-export function nobodyWon(data) {
+export function nobodyWon(data: string) {
   try {
     const r = typeof data === "string" ? JSON.parse(data) : data;
     const { winner, how } = snapFacts(r.snap);
@@ -106,14 +119,16 @@ export function nobodyWon(data) {
 // than two of them those are its seats, not the two sides: `{ side, bots }`, the one
 // person's lane and the computers' levels by lane. Null for more people than one, or none.
 const LANES = "ABCDEFGHIJKLMNOP";
-function lanesOf(players) {
+function lanesOf(players: { cpu?: boolean; level?: string; name: string }[]) {
   const people: any[] = [];
   const bots: Record<string, any> = {};
-  players.forEach((p, i) => {
-    if (p?.cpu === true)
-      bots[LANES[i]] = LEVEL_IDS.includes(p.level) ? p.level : "club";
-    else people.push(LANES[i]);
-  });
+  players.forEach(
+    (p: { cpu?: boolean; level?: string; name: string }, i: number) => {
+      if (p?.cpu === true)
+        bots[LANES[i]] = LEVEL_IDS.includes(p.level) ? p.level : "club";
+      else people.push(LANES[i]);
+    },
+  );
   return people.length === 1 ? { side: people[0], bots } : null;
 }
 
@@ -122,14 +137,14 @@ function lanesOf(players) {
 // when it started by the device's clock (which orders the list and names the row, so a
 // match sent twice is one). Null for anything but one side of people against one the
 // computer plays, or one person's lane among the computer's.
-export function homeStart(start) {
+export function homeStart(start: string) {
   let opts: any = null;
   try {
     opts = JSON.parse(start)?.opts;
   } catch {}
   if (!isObject(opts) || typeof opts.variant !== "string") return null;
   const players = opts.variantOptions?.players;
-  let seated;
+  let seated: any;
   if (Array.isArray(players) && players.length > 2) {
     seated = players.length <= LANES.length ? lanesOf(players) : null;
     if (!seated) return null;
@@ -156,11 +171,28 @@ export function homeStart(start) {
 // the computers have met each other, and the engine says which lanes it played (`cpu`). A
 // mode may seat its players from other options than those `homeStart` reads.
 export function homeSeats(
-  { side, bot, bots }: { side?: any; bot?: any; bots?: any },
-  seats,
+  {
+    side,
+    bot,
+    bots,
+  }: {
+    side: string;
+    bot: string;
+    bots?: {
+      A?: string;
+      B: string;
+      C?: string;
+      D: string;
+      E: string;
+      F: string;
+      G: string;
+      H: string;
+    };
+  },
+  seats: { [side: string]: SeatResult },
 ) {
   if (!isObject(seats)) return false;
-  const met = (x) => typeof seats[x]?.vsBot === "string";
+  const met = (x: string) => typeof seats[x]?.vsBot === "string";
   const others = bots ? Object.keys(bots) : [bot];
   return (
     Object.keys(seats).length === others.length + 1 &&
@@ -183,11 +215,27 @@ const settledOld = [
 // A race's facts with how many kubbs the nearest rival still in it had down (`rivalDown`),
 // on the row of a racer who won by the king: a lane's own facts do not say. A rival who left
 // or knocked the king down early was no longer racing.
-export function withRival(facts, others) {
+export function withRival(
+  facts: Record<string, any>,
+  others: Record<string, any>[],
+) {
   if (facts.result !== "won" || facts.finished !== true) return facts;
   const down = others
-    .filter((s) => s && !s.earlyKing && !s.left && !s.resigned)
-    .map((s) => s.down)
+    .filter(
+      (s: Record<string, any>) => s && !s.earlyKing && !s.left && !s.resigned,
+    )
+    .map(
+      (s: {
+        batons?: number;
+        down?: number;
+        finished?: boolean;
+        how?: string;
+        lanes?: number;
+        resigned?: boolean;
+        result?: string;
+        runs?: number;
+      }) => s.down,
+    )
     .filter(Number.isFinite);
   return down.length ? { ...facts, rivalDown: Math.max(...down) } : facts;
 }
@@ -195,7 +243,10 @@ export function withRival(facts, others) {
 // A race of two that the other racer resigned says so on both rows (`rivalResigned`): the facts
 // of the one who stayed do not, and a race's `how` is how it was decided. The badges for
 // finishing games in different modes read it, and nothing else does.
-export const withResigned = (facts, others) =>
+export const withResigned = (
+  facts: Record<string, any>,
+  others: Record<string, any>[],
+) =>
   facts.lanes === 2 && others.length === 1 && others[0]?.resigned === true
     ? { ...facts, rivalResigned: true }
     : facts;
@@ -206,9 +257,15 @@ export function createModeGames({
   now,
   log = () => {},
 }: {
-  store?: any;
-  tags?: any;
-  now?: any;
+  store: AccountsStore;
+  tags: {
+    assign: (...args: any[]) => any;
+    gameTags: (...args: any[]) => any;
+    resolve: (...args: any[]) => any;
+    retire: (...args: any[]) => any;
+    tagFor: (...args: any[]) => any;
+  };
+  now: () => number;
   log?: (...args: any[]) => any;
 }) {
   const chips = createModeChips({ store, now });
@@ -218,7 +275,7 @@ export function createModeGames({
   // answer, so a failure is tried again at once. If it still fails nobody's pay waits: the
   // match's end screen says nothing of badges, and the account's own counts come right with
   // the next match or when they are read.
-  async function countBadges(id, sk, tries = 3) {
+  async function countBadges(id: string, sk: string, tries = 3) {
     try {
       const { brought } = await badges.settle(id, { game: sk });
       await store.edit(
@@ -235,7 +292,7 @@ export function createModeGames({
 
   // A row written where there is none, or, for the match's end, over an unfinished one
   // alone: what the check adds is never written over.
-  async function writeRow(row, guard) {
+  async function writeRow(row: ModeGameRow, guard: Row) {
     for (let attempt = 0; attempt < 4; attempt++) {
       const had = await store.get(row.pk, row.sk);
       if (had && (had.over || !row.over)) return;
@@ -246,9 +303,26 @@ export function createModeGames({
     throw new Error("a mode match's row changed as it was written");
   }
 
-  async function write(match, meta, accounts, more) {
+  async function write(
+    match: {
+      made: number;
+      n: number;
+      pitch: string;
+      started: number;
+      variant: string;
+    },
+    meta: ModeMeta,
+    accounts: Sides<any>,
+    more: {
+      actions?: number;
+      at?: number;
+      how?: string;
+      over: boolean;
+      winner?: string;
+    },
+  ) {
     const seats = seatsOfMatch(meta, accounts);
-    const kept = { A: [], B: [] };
+    const kept: Sides<any[]> = { A: [], B: [] };
     const sideOf = new Map<any, any>();
     for (const side of ["A", "B"])
       for (const seat of seats[side]) {
@@ -296,26 +370,26 @@ export function createModeGames({
     accounts,
     ...match
   }: {
-    meta?: any;
-    accounts?: any;
+    meta: { engine: string; setup: ModeSetup };
+    accounts: Sides<any>;
     [key: string]: any;
-  }) => write(match, meta, accounts, { over: false });
+  }) => write(match as any, meta, accounts, { over: false });
 
   // A mode's match whole: its kept replay and its last snapshot are both in (`item`,
   // dynamo-store.ts getGame). The pitch's own count and time go on (its time is what
   // keeps it from fading); nothing is counted for an account.
-  async function finished(pitch, item) {
+  async function finished(pitch: string, item: KeptMatch) {
     let replay: any = null;
     try {
-      replay = JSON.parse(item.data);
+      replay = JSON.parse(item.data!);
     } catch {}
     const { variant, made, n, v: at } = item;
     const { winner, how } = snapFacts(replay?.snap);
     await countGame(store, receipt(pitch, made, n, at), at, pitch);
     await write(
-      { variant, pitch, made, n, started: item.started ?? at },
+      { variant: variant!, pitch, made, n, started: item.started ?? at },
       isObject(replay) ? replay : {},
-      item.accounts,
+      item.accounts!,
       {
         over: true,
         at,
@@ -329,9 +403,19 @@ export function createModeGames({
   // The match played again (backend/reels/verify.ts): `played` its facts, each side's
   // seat, or null when it did not come out the same. An account with a seat on both
   // sides played itself, and is paid nothing. OLD_RULES in its place: settled, see below.
-  async function checked(pitch, item, played) {
+  async function checked(
+    pitch: string,
+    item: KeptMatch,
+    played: ModePlayed | null,
+  ) {
     const { variant, made, n, v: at } = item;
-    const sk = rowKey({ variant, pitch, made, n, started: item.started ?? at });
+    const sk = rowKey({
+      variant: variant!,
+      pitch,
+      made,
+      n,
+      started: item.started ?? at,
+    });
     const sides = new Map<any, any>();
     for (const side of ["A", "B"])
       for (const id of item.accounts?.[side] ?? [])
@@ -341,7 +425,7 @@ export function createModeGames({
       const row = await store.get(`acct#${id}`, sk);
       if (!row?.over || row.checked !== undefined) continue;
       // played, and nobody won it: no facts for anything to count, and no pay
-      if (played && nobodyWon(item.data)) {
+      if (played && nobodyWon(item.data!)) {
         await store.edit(
           row.pk,
           sk,
@@ -355,7 +439,7 @@ export function createModeGames({
         .map(([, seat]) => seat);
       if (played?.old) await store.edit(row.pk, sk, ...settledOld);
       else if (played) {
-        const facts = played.seats[row.side] ?? {};
+        const facts = played.seats![row.side] ?? {};
         await chips.pay(id, row, {
           facts: withResigned(withRival(facts, others), others),
           // the check says nobody won it, whatever its last snapshot had
@@ -363,7 +447,7 @@ export function createModeGames({
             ? { more: { winner: null, how: TOO_CLOSE } }
             : {}),
           left: others.length > 0 && others.every((s) => s?.resigned === true),
-          rev: played.rev,
+          rev: played.rev!,
           engine: played.engine,
           pays: !on.includes("A") || !on.includes("B"),
         });
@@ -377,7 +461,7 @@ export function createModeGames({
               checked: false,
               paid: 0,
               // a player was taken off during it: nobody won it, whatever its end says
-              ...(playerRemoved(item.data) ? { winner: null, how: null } : {}),
+              ...(playerRemoved(item.data!) ? { winner: null, how: null } : {}),
             },
           },
           { equals: { over: true }, missing: ["checked"] },
@@ -388,23 +472,23 @@ export function createModeGames({
   // ---------- a match from Home (API.md "Modes", "Games from Home") ----------
 
   const homeKey = (
-    acct,
-    { variant, started }: { variant?: any; started?: any },
-    key,
+    acct: string,
+    { variant, started }: { variant: string; started: number },
+    key: string,
   ) => ({
     pk: `acct#${acct}`,
     sk: `${modeGamesOf(variant)}${pad(started, 13)}#home#${key}`,
   });
 
   // The account's row for it, or null.
-  const home = (acct, from, key) => {
+  const home = (acct: string, from: HomeStart, key: string) => {
     const { pk, sk } = homeKey(acct, from, key);
     return store.get(pk, sk);
   };
 
   // The one of its ids (game-id.ts) the account's row for it has, and that row; the first,
   // and null, when it has none.
-  async function homeOf(acct, from, ids) {
+  async function homeOf(acct: string, from: HomeStart, ids: string[]) {
     for (const id of ids) {
       const row = await home(acct, from, id);
       if (row) return { id, row };
@@ -415,21 +499,20 @@ export function createModeGames({
   // Written once, unchecked: a match sent again finds its row. `final` is the device's
   // own last snapshot, whose winner the row shows until the check says.
   async function homeKept(
-    acct,
-    from,
-    key,
+    acct: string,
+    from: HomeStart,
+    key: string,
     {
       at,
       record,
       final,
       actions,
-    }: { at?: any; record?: any; final?: any; actions?: any },
+    }: { at: number; record: string; final?: string; actions: number },
   ) {
     const { winner, how } = snapFacts(final);
-    const seats = seatsOfMatch(
-      { setup: from.opts, cpu: from.bot },
-      { [from.side]: [acct] },
-    );
+    const seats = seatsOfMatch({ setup: from.opts!, cpu: from.bot }, {
+      [from.side!]: [acct],
+    } as any);
     const tag = (await tags.tagFor(playerTarget(acct))) ?? null;
     const game = gameOf({ setup: from.opts });
     await store.put(
@@ -445,11 +528,11 @@ export function createModeGames({
         started: from.started,
         side: from.side,
         seats: {
-          [from.side]: [{ acct, tag }],
+          [from.side!]: [{ acct, tag }],
           // (every computer's lane is the other side of the list's line)
-          [from.bot]: from.bots
+          [from.bot!]: from.bots
             ? Object.values(from.bots).map((level) => ({ bot: level }))
-            : seats[from.bot],
+            : seats[from.bot!],
         },
         over: true,
         at,
@@ -463,7 +546,12 @@ export function createModeGames({
 
   // The match played again: `played` its facts, or null when it did not. Whether this
   // call gave the verdict (false: it had one, or there is no such row).
-  async function homeChecked(acct, from, ids, played) {
+  async function homeChecked(
+    acct: string,
+    from: HomeStart,
+    ids: string[],
+    played: ModePlayed | null,
+  ) {
     const { row } = await homeOf(acct, from, ids);
     if (!row || row.checked !== undefined) return false;
     if (played?.old) return store.edit(row.pk, row.sk, ...settledOld);
@@ -474,7 +562,7 @@ export function createModeGames({
         { set: { checked: false, paid: 0, winner: null, how: null } },
         { equals: { over: true }, missing: ["checked"] },
       );
-    const facts = played.seats[row.side] ?? {};
+    const facts = played.seats![row.side] ?? {};
     const winner =
       facts.result === "won"
         ? row.side
@@ -483,7 +571,7 @@ export function createModeGames({
           : null;
     const gave = await chips.pay(acct, row, {
       facts,
-      rev: played.rev,
+      rev: played.rev!,
       engine: played.engine,
       more: { winner, how: facts.how ?? null },
       once: ids,
@@ -496,21 +584,33 @@ export function createModeGames({
 }
 
 // What an account's matches in these modes paid, the newest `limit` of each, newest first.
-export async function modePayments(store, id, variants, limit) {
+export async function modePayments(
+  store: AccountsStore,
+  id: string,
+  variants: string[],
+  limit: number,
+) {
   const pages = await Promise.all(
-    variants.map((v) => store.page(`acct#${id}`, modeGamesOf(v), { limit })),
+    variants.map((v: string) =>
+      store.page(`acct#${id}`, modeGamesOf(v), { limit }),
+    ),
   );
   return pages
     .flat()
     .filter((row) => row.paid > 0)
     .map(modePayment)
-    .sort((a, b) => b.at - a.at);
+    .sort((a, b) => b.at! - a.at!);
 }
 
 // One account's match as its Games screen lists it, or null for one that ended with no
 // result: the pitch went on to another match, or nobody has thrown for `waitMs`.
 // `state` is the pitch's latest match (getState), read only for one not over.
-export function modeGameLine(row, state, now, waitMs) {
+export function modeGameLine(
+  row: ModeGameRow,
+  state: Record<string, any> | null,
+  now: number,
+  waitMs: number,
+) {
   let { over, at, winner = null, how = null, actions = 0 } = row;
   let turn: any = null;
   if (!over) {
@@ -518,7 +618,7 @@ export function modeGameLine(row, state, now, waitMs) {
     over = state.over === true;
     at = state.at ?? row.started;
     actions = state.seq;
-    if (!over && now - at > waitMs) return null;
+    if (!over && now - at! > waitMs) return null;
     const facts = snapFacts(state.snap);
     if (over) ({ winner, how } = facts);
     else turn = facts.turn;

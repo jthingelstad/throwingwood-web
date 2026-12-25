@@ -3,14 +3,15 @@
 import { ApiError } from "./checks.ts";
 import { newTag } from "./tags.ts";
 import { closed } from "./social-writes.ts";
+import type { AccountsStore, ApiRequest, Message } from "./types.ts";
 
 const codePattern =
   /^STEAM-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}$/;
 const action = "steam-approve";
-const expired = () => {
+const expired: () => never = () => {
   throw new ApiError("pair-expired", "Start again on Steam.", 409);
 };
-const linked = () => {
+const linked: () => never = () => {
   throw new ApiError(
     "steam-linked",
     "One of these accounts is already linked.",
@@ -20,11 +21,16 @@ const linked = () => {
 
 // The latest request on each side wins. Even a direct desktop link followed
 // by Disconnect must leave earlier phone approvals unusable.
-const desktop = (identity) => ({ pk: "steam#" + identity, sk: "pair" });
-const phone = (id) => ({ pk: "acct#" + id, sk: "steam-pair" });
-export const clearReservations = (id, identity) =>
+const desktop = (identity: string) => ({ pk: "steam#" + identity, sk: "pair" });
+const phone = (id: string) => ({ pk: "acct#" + id, sk: "steam-pair" });
+export const clearReservations = (id: string, identity: string) =>
   [desktop(identity), phone(id)].map((key) => ({ ...key, remove: true }));
-const unlinked = (pk, sk) => ({ pk, sk, absent: true, remove: true });
+const unlinked = (pk: string, sk: string) => ({
+  pk,
+  sk,
+  absent: true,
+  remove: true,
+});
 
 export function steamPairing({
   store,
@@ -44,26 +50,39 @@ export function steamPairing({
   json,
   did,
 }: {
-  store?: any;
-  tags?: any;
-  flags?: any;
-  steamTicket?: any;
-  linkProof?: any;
-  proofChecks?: any;
-  newBinding?: any;
-  signedIn?: any;
-  within?: any;
-  netKey?: any;
-  seconds?: any;
-  random?: any;
-  hash?: any;
-  sameHash?: any;
-  json?: any;
-  did?: any;
+  store: AccountsStore;
+  tags: {
+    assign: (...args: any[]) => any;
+    gameTags: (...args: any[]) => any;
+    resolve: (...args: any[]) => any;
+    retire: (...args: any[]) => any;
+    tagFor: (...args: any[]) => any;
+  };
+  flags: {
+    accountRecovery?: boolean;
+    appleCreate?: boolean;
+    appleLink?: boolean;
+    appleSignIn?: boolean;
+    appleWeb?: boolean;
+    steamPair?: boolean;
+  };
+  steamTicket: (...args: any[]) => any;
+  linkProof: (...args: any[]) => any;
+  proofChecks: (...args: any[]) => any;
+  newBinding: (...args: any[]) => any;
+  signedIn: (...args: any[]) => any;
+  within: (...args: any[]) => any;
+  netKey: (...args: any[]) => any;
+  seconds: () => number;
+  random: (size: number) => Buffer;
+  hash: (...args: any[]) => any;
+  sameHash: (...args: any[]) => any;
+  json: (...args: any[]) => any;
+  did: (...args: any[]) => any;
 }) {
-  const requestKey = (code) => "steam-pair#" + hash("steam-code", code);
-  const pollHash = (poll) => hash("steam-poll", poll);
-  async function start(req, msg) {
+  const requestKey = (code: string) => "steam-pair#" + hash("steam-code", code);
+  const pollHash = (poll: string) => hash("steam-poll", poll);
+  async function start(req: ApiRequest, msg: Message) {
     await within("steam-start", netKey(req), 10);
     const {
       provider: { identity },
@@ -85,7 +104,7 @@ export function steamPairing({
     return json(201, { code, poll, expires: exp * 1000, every: 5 });
   }
 
-  async function handle(req, step, msg) {
+  async function handle(req: ApiRequest, step: string, msg: Message) {
     if (flags.steamPair !== true)
       throw new ApiError("unavailable", "Steam pairing is unavailable.", 503);
     if (step === "start") return start(req, msg);
@@ -127,7 +146,7 @@ export function steamPairing({
       if (!tag) expired();
       if (await store.get(account, "steam")) linked();
       // Never extend a proof by the time the phone spent entering the code.
-      const exp = Math.min(pair.exp, proof.proofAt + 600);
+      const exp = Math.min(pair.exp!, proof.proofAt + 600);
       if (
         !(await store.atomic([
           ...proofChecks(proof, action),
@@ -166,7 +185,7 @@ export function steamPairing({
     const owner = "acct#" + target.acct;
     const approval = await store.get(owner, "steam-pair");
     if (approval?.ph !== ph) expired();
-    const { id, sk, gen, appleProof, epoch } = approval.proof;
+    const { id, sk, gen, appleProof, epoch } = approval!.proof;
     if (step === "poll") {
       const [session, active, gone, card, apple] = await Promise.all([
         store.get(owner, sk),
@@ -179,7 +198,7 @@ export function steamPairing({
         !session ||
         (active?.gen ?? 0) !== gen ||
         gone ||
-        pair.exp <= seconds() ||
+        pair.exp! <= seconds() ||
         (appleProof &&
           (apple?.identity !== appleProof ||
             apple.epoch !== epoch ||
@@ -203,7 +222,7 @@ export function steamPairing({
     // transaction, including the session and both unoccupied link slots.
     if (
       !(await store.atomic([
-        ...proofChecks(approval.proof, action),
+        ...proofChecks(approval!.proof, action),
         { ...guard, equals: { ph, tag: msg.confirm }, remove: true },
         ...clearReservations(id, identity).map((op) => ({
           ...op,
@@ -217,7 +236,7 @@ export function steamPairing({
     return json(200, { linked: true });
   }
 
-  return async (req, step, msg) => {
+  return async (req: ApiRequest, step: string, msg: Message) => {
     try {
       const reply = await handle(req, step, msg);
       did("steam-pair", { step, outcome: "ok" });

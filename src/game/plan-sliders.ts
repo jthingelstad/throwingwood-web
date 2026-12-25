@@ -475,7 +475,7 @@ export class PlanSlider {
   driveZone(c) {
     const kf = driveShare(c);
     const k = kneeOf(c);
-    const named = kf > 0 && k > c.min;
+    const named = kf > 0 && k! > c.min;
     this.set("drive", `${Math.round(kf * 1000)}:${named}`, () => {
       if (!(kf > 0)) {
         this.zone?.remove();

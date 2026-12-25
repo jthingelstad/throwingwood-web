@@ -5,6 +5,8 @@
 // The two keys come from the Secrets Manager secret throwing-wood/api-runtime, read when
 // first needed and cached (handler.ts runtimeSecrets); a value is never logged.
 
+import type { Message } from "./types.ts";
+
 export const TURNSTILE_VERIFY =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 export const BUTTONDOWN_API = "https://api.buttondown.com/v1/subscribers";
@@ -20,7 +22,7 @@ export function turnstileVerifier({
   fetch?: (...args: any[]) => any;
   keys?: any;
 }) {
-  return async function verify(token, ip) {
+  return async function verify(token: string, ip: string | undefined) {
     const secret = (await keys())?.TURNSTILE_SECRET_KEY;
     if (!secret) throw new Error("no Turnstile key");
     const body = new URLSearchParams({ secret, response: token });
@@ -48,7 +50,7 @@ export function buttondownList({
   fetch?: (...args: any[]) => any;
   keys?: any;
 }) {
-  async function call(method, url, body?) {
+  async function call(method: string, url: string, body?: Message) {
     const key = (await keys())?.BUTTONDOWN_API_KEY;
     if (!key) throw new Error("no Buttondown key");
     const res = await fetch(url, {
@@ -62,9 +64,10 @@ export function buttondownList({
     });
     return res;
   }
-  const one = (email) => `${BUTTONDOWN_API}/${encodeURIComponent(email)}`;
+  const one = (email: string) =>
+    `${BUTTONDOWN_API}/${encodeURIComponent(email)}`;
   return {
-    async subscribe(email) {
+    async subscribe(email: string) {
       const res = await call("POST", BUTTONDOWN_API, { email_address: email });
       // already on the list: subscribe it again rather than fail
       if (res.status === 400 || res.status === 409) {
@@ -75,12 +78,12 @@ export function buttondownList({
       if (!res.ok) throw new Error(`Buttondown answered ${res.status}`);
       return { created: true };
     },
-    async unsubscribe(email) {
+    async unsubscribe(email: string) {
       const res = await call("PATCH", one(email), { type: "unsubscribed" });
       if (!res.ok && res.status !== 404)
         throw new Error(`Buttondown answered ${res.status}`);
     },
-    async remove(email) {
+    async remove(email: string) {
       const res = await call("DELETE", one(email));
       if (!res.ok && res.status !== 404)
         throw new Error(`Buttondown answered ${res.status}`);
@@ -93,7 +96,7 @@ export function buttondownList({
 export function openMeteoPlaces({
   fetch = globalThis.fetch,
 }: { fetch?: (...args: any[]) => any } = {}) {
-  return async function search(q, count = 8) {
+  return async function search(q: string, count = 8) {
     const url = new URL(GEOCODING_API);
     url.searchParams.set("name", q);
     url.searchParams.set("count", String(count));
@@ -102,13 +105,21 @@ export function openMeteoPlaces({
     const res = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw new Error(`geocoding answered ${res.status}`);
     const out = await res.json();
-    return (Array.isArray(out?.results) ? out.results : []).map((r) => ({
-      name: r.name,
-      region: r.admin1 ?? "",
-      country: r.country,
-      lat: r.latitude,
-      lon: r.longitude,
-    }));
+    return (Array.isArray(out?.results) ? out.results : []).map(
+      (r: {
+        admin1: string;
+        country: string;
+        latitude: number;
+        longitude: number;
+        name: string;
+      }) => ({
+        name: r.name,
+        region: r.admin1 ?? "",
+        country: r.country,
+        lat: r.latitude,
+        lon: r.longitude,
+      }),
+    );
   };
 }
 
@@ -152,11 +163,27 @@ export const FAKE_PLACES = Object.freeze([
   },
 ]);
 export function fakePlaces(list: any = FAKE_PLACES) {
-  return async (q, count = 8) =>
+  return async (q: string, count = 8) =>
     list
-      .filter((p) => p.name.toLowerCase().startsWith(q.toLowerCase()))
+      .filter(
+        (p: {
+          country: string;
+          lat: number;
+          lon: number;
+          name: string;
+          region: string;
+        }) => p.name.toLowerCase().startsWith(q.toLowerCase()),
+      )
       .slice(0, count)
-      .map((p) => ({ ...p }));
+      .map(
+        (p: {
+          country: string;
+          lat: number;
+          lon: number;
+          name: string;
+          region: string;
+        }) => ({ ...p }),
+      );
 }
 
 // The sign-in mail through SES (v2), from `from` with the configuration set that keeps
@@ -167,7 +194,7 @@ export function sesMailer({
   configurationSet,
   region,
 }: {
-  from?: any;
+  from: string;
   configurationSet?: any;
   region?: any;
 }) {
@@ -231,13 +258,13 @@ const GONE_REASONS = [
   "DeviceTokenNotForTopic",
 ];
 
-const b64url = (x) => Buffer.from(x).toString("base64url");
+const b64url = (x: Buffer | string) => Buffer.from(x).toString("base64url");
 
 // The .p8 key as a key, however it was pasted into the secret. On 2026-12-10 the one push
 // tried failed "DECODER routines::unsupported": a PEM kept in a JSON string loses its
 // line breaks (escaped `\n`, spaces) or its header. The base64 between the markers is
 // the PKCS #8 key, so it is read alone, whatever surrounds it.
-export function apnsKey(p8, createPrivateKey) {
+export function apnsKey(p8: string, createPrivateKey: (...args: any[]) => any) {
   const text = String(p8 ?? "").replace(/\\n/g, "\n");
   const body = text
     .replace(/-----(BEGIN|END)[A-Z ]*-----/g, "")
@@ -256,9 +283,9 @@ export async function apnsJwt({
   teamId,
   now = Date.now,
 }: {
-  p8?: any;
-  keyId?: any;
-  teamId?: any;
+  p8: string;
+  keyId: string;
+  teamId: string;
   now?: (...args: any[]) => any;
 }) {
   const { createPrivateKey, sign } = await import("node:crypto");
@@ -284,11 +311,11 @@ export function apnsRequest({
   jwt,
   now = Date.now,
 }: {
-  token?: any;
-  text?: any;
-  pitch?: any;
-  topic?: any;
-  jwt?: any;
+  token: string;
+  text: string;
+  pitch: string;
+  topic: string;
+  jwt: string;
   now?: (...args: any[]) => any;
 }) {
   return {
@@ -317,8 +344,8 @@ export function apnsSender({
   now = Date.now,
 }: {
   keys?: any;
-  teamId?: any;
-  topic?: any;
+  teamId: string;
+  topic: string;
   transport?: (...args: any[]) => any;
   now?: (...args: any[]) => any;
 }) {
@@ -344,10 +371,10 @@ export function apnsSender({
       text,
       pitch,
     }: {
-      token?: any;
+      token: string;
       sandbox?: boolean;
-      text?: any;
-      pitch?: any;
+      text: string;
+      pitch: string;
     }) {
       const req = apnsRequest({
         token: device,
@@ -386,7 +413,7 @@ export function http2Transport({
 }: { timeoutMs?: number } = {}) {
   const sessions = new Map<any, any>();
   return async function send(
-    host,
+    host: string,
     { path, headers, body }: { path?: any; headers?: any; body?: any },
   ) {
     const http2 = await import("node:http2");
@@ -406,15 +433,15 @@ export function http2Transport({
       }, timeoutMs);
       let status = 0;
       const chunks: any[] = [];
-      req.on("response", (h) => {
+      req.on("response", (h: any) => {
         status = h[":status"];
       });
-      req.on("data", (c) => chunks.push(c));
+      req.on("data", (c: Buffer) => chunks.push(c));
       req.on("end", () => {
         clearTimeout(timer);
         resolve({ status, body: Buffer.concat(chunks).toString("utf8") });
       });
-      req.on("error", (e) => {
+      req.on("error", (e: any) => {
         clearTimeout(timer);
         reject(e);
       });

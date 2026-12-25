@@ -11,6 +11,7 @@
 
 import { ApiError } from "./checks.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
+import type { AccountsStore, Row } from "./types.ts";
 
 export const LIST_LIMITS = Object.freeze({
   page: 20, // rows a page
@@ -41,14 +42,14 @@ export const FILTERS = Object.freeze([
 export const SIGNED_FILTERS = Object.freeze(["yours", "following", "played"]);
 
 // A name as `q` matches it: NFD, the combining marks taken off, lower case.
-export const foldName = (text) =>
+export const foldName = (text: string | null) =>
   typeof text === "string"
     ? text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
     : "";
 
 // The signature GET /live takes (pitch server 34): sha256=<hex HMAC-SHA256 of
 // "throwing-wood live <at>">, keyed by the card key.
-export const liveSignature = (key, at) =>
+export const liveSignature = (key: string, at: string) =>
   `sha256=${createHmac("sha256", key).update(`throwing-wood live ${at}`).digest("hex")}`;
 
 // The pitch server's live read, kept `liveMs`: a Map of code to its /live row, or null
@@ -62,7 +63,7 @@ export function liveReader({
   log = () => {},
   limits = LIST_LIMITS,
 }: {
-  key?: any;
+  key: (...args: any[]) => any;
   fetch?: (...args: any[]) => any;
   url?: string;
   now?: (...args: any[]) => any;
@@ -127,9 +128,13 @@ export function liveReader({
 // it has faded is worked out at read from `last`, `made`, `changed` (a place from before
 // 3.0 with no game: fadeFrom in social.ts) and `reopened`.
 export function indexRow(
-  code,
-  row,
-  { shownName, tag = null, mode }: { shownName?: any; tag?: any; mode?: any },
+  code: string,
+  row: Row,
+  {
+    shownName,
+    tag = null,
+    mode,
+  }: { shownName: (...args: any[]) => any; tag?: string | null; mode: string },
 ) {
   const name = shownName(row.name);
   return {
@@ -153,10 +158,10 @@ export function indexRow(
   };
 }
 
-const onOf = (r) => (r.players ?? 0) + (r.watchers ?? 0);
+const onOf = (r: Record<string, any>) => (r.players ?? 0) + (r.watchers ?? 0);
 
 // The tier of a row for a session (1 first) and why it is there.
-function sessionTier(r, level) {
+function sessionTier(r: Record<string, any>, level: string) {
   if (r.friends.length) return [1, "friends"];
   if ((r.mine || r.followed) && onOf(r) > 0)
     return [2, r.mine ? "yours" : "following"];
@@ -177,7 +182,7 @@ function sessionTier(r, level) {
 }
 
 // The tier of a row for a guest, or the signed-out TV.
-function guestTier(r, level) {
+function guestTier(r: Record<string, any>, level: string) {
   if (!r.house && onOf(r) > 0 && r.free > 0) return [1, "need"];
   if (r.house && r.level === level) return [2, "house"];
   if (onOf(r) > 0) return [3, "busy"];
@@ -186,28 +191,32 @@ function guestTier(r, level) {
 }
 
 // The houses among themselves: Beginner, Club, Pro.
-const HOUSE_ORDER = { beginner: 1, club: 2, pro: 3 };
-const houseRank = (r) => (r.house ? (HOUSE_ORDER[r.level] ?? 4) : 0);
+const HOUSE_ORDER: Record<string, number> = { beginner: 1, club: 2, pro: 3 };
+const houseRank = (r: Record<string, any>) =>
+  r.house ? (HOUSE_ORDER[r.level] ?? 4) : 0;
 
 // Rows ranked: each gets `why`; the order is the tier, then within it (the last tier: the
 // busiest first) the most recent game, then the houses by level, then the code.
 export function rankRows(
-  rows,
-  { signedIn, level }: { signedIn?: any; level?: any },
+  rows: Record<string, any>[],
+  { signedIn, level }: { signedIn: boolean; level: string },
 ) {
-  const tiered = rows.map((r) => {
+  const tiered = rows.map((r: Record<string, any>) => {
     const [tier, why] = signedIn ? sessionTier(r, level) : guestTier(r, level);
     return { r, tier, why };
   });
   tiered.sort(
-    (a, b) =>
+    (a: any, b: any) =>
       a.tier - b.tier ||
       (a.tier === (signedIn ? 8 : 5) ? onOf(b.r) - onOf(a.r) : 0) ||
       (b.r.last ?? 0) - (a.r.last ?? 0) ||
       houseRank(a.r) - houseRank(b.r) ||
       (a.r.code < b.r.code ? -1 : 1),
   );
-  return tiered.map(({ r, why }: { r?: any; why?: any }) => ({ ...r, why }));
+  return tiered.map(({ r, why }: any) => ({
+    ...r,
+    why,
+  }));
 }
 
 // Live occupancy changes the order between requests. Keep only fingerprints
@@ -220,16 +229,16 @@ export async function rankedPage({
   now,
   size,
 }: {
-  ranked?: any;
-  cursor?: any;
-  store?: any;
-  now?: any;
-  size?: any;
+  ranked: Record<string, any>[];
+  cursor?: { o?: number; page?: string; seen?: string[] } | null;
+  store: AccountsStore;
+  now: number;
+  size: number;
 }) {
   const bad = () => {
     throw new ApiError("bad-cursor", "That is not a cursor this call gave.");
   };
-  const fingerprint = (r) =>
+  const fingerprint = (r: Record<string, any>) =>
     createHash("sha256")
       .update(r.house ? "house#" + r.level : r.code)
       .digest("base64url")
@@ -246,7 +255,7 @@ export async function rankedPage({
       Array.isArray(cursor.seen) &&
       cursor.seen.length <= 80 &&
       cursor.seen.every(
-        (x) => typeof x === "string" && /^[a-zA-Z0-9_-]{14}$/.test(x),
+        (x: string) => typeof x === "string" && /^[a-zA-Z0-9_-]{14}$/.test(x),
       )
     )
       seen = cursor.seen;
@@ -255,14 +264,19 @@ export async function rankedPage({
       cursor.o >= 0 &&
       cursor.o <= 100000
     )
-      seen = ranked.slice(0, cursor.o).map((r) => fingerprint(r));
+      seen = ranked.slice(0, cursor.o).map((r: any) => fingerprint(r));
     else return bad();
   }
   const skip = new Set(seen);
-  const candidates = ranked.filter((r) => !skip.has(fingerprint(r)));
+  const candidates = ranked.filter(
+    (r: Record<string, any>) => !skip.has(fingerprint(r)),
+  );
   const rows = candidates.slice(0, size);
   if (candidates.length <= size) return { rows, next: null };
-  const ids = [...skip, ...rows.map((r) => fingerprint(r))];
+  const ids = [
+    ...skip,
+    ...rows.map((r: Record<string, any>) => fingerprint(r)),
+  ];
   if (ids.length <= 80) return { rows, next: { seen: ids } };
   const page = randomUUID();
   await store.put({

@@ -3,6 +3,7 @@ import { isObject } from "./checks.ts";
 import { matchInfo } from "./push.ts";
 import { NAMES } from "../pitch-server/names.ts";
 import { once, receipt, openGate, closed } from "./social-writes.ts";
+import type { AccountsStore, LogRow, Sides } from "./types.ts";
 
 // ---------- friends and the games log (the 3.0 polish) ----------
 //
@@ -16,24 +17,28 @@ import { once, receipt, openGate, closed } from "./social-writes.ts";
 
 export const ACCT = /^[A-Za-z0-9_-]{16}$/;
 export const LEVEL_IDS = Object.freeze(["beginner", "club", "pro"]);
-export const pad = (x, n) => String(x).padStart(n, "0");
+export const pad = (x: number, n: number) => String(x).padStart(n, "0");
 
 // A log row's key: its game's time (13 digits, so the newest sorts last) and the game's
 // own key, so the same game written again (a keep retried, a claim, a device match sent
 // again) is the same row.
-export const logKey = (at, source) => `log#${pad(at, 13)}#${source}`;
-export const pitchSource = (code, made, n) =>
+export const logKey = (at: number, source: string) =>
+  `log#${pad(at, 13)}#${source}`;
+export const pitchSource = (code: string, made: number, n: number) =>
   `${code}#${pad(made, 13)}#${pad(n, 4)}`;
-export const deviceSource = (mk) => `device#${mk}`;
+export const deviceSource = (mk: string) => `device#${mk}`;
 
 // Each seat of a pitch's game as the log keeps it, { A: [seat], B: [seat] }, from the
 // match's start info (`meta`, or a kept replay, which carries it) and its seats'
 // accounts: `{ acct }` a signed-in seat, `{ bot }` a bot's level, `{ name }` a guest's
 // generated name (one the engine's words make), `{}` a seat with neither.
-export function seatsOfMatch(meta, accounts) {
+export function seatsOfMatch(
+  meta: Record<string, any>,
+  accounts: Sides<(string | null)[]> | null,
+) {
   const setup = isObject(meta?.setup) ? meta.setup : {};
   const info = matchInfo(meta);
-  const out = { A: [], B: [] };
+  const out: Sides<any[]> = { A: [], B: [] };
   for (const side of ["A", "B"]) {
     const players = Array.isArray(setup.teams?.[side]?.players)
       ? setup.teams[side].players
@@ -63,8 +68,14 @@ export function seatsOfMatch(meta, accounts) {
 // each watcher's row. `won` is the side's, or null while the result is not verified.
 // Rows are written whole on their key, so writing a game again changes nothing.
 export async function logGame(
-  store,
-  tags,
+  store: AccountsStore,
+  tags: {
+    assign: (...args: any[]) => any;
+    gameTags: (...args: any[]) => any;
+    resolve: (...args: any[]) => any;
+    retire: (...args: any[]) => any;
+    tagFor: (...args: any[]) => any;
+  },
   {
     code,
     at,
@@ -76,24 +87,24 @@ export async function logGame(
     watched = [],
     only = null,
   }: {
-    code?: any;
-    at?: any;
-    made?: any;
-    n?: any;
-    seats?: any;
-    gtag?: any;
-    won?: any;
+    code: string;
+    at: number;
+    made: number;
+    n: number;
+    seats: Sides<any>;
+    gtag: string | null;
+    won?: { [side: string]: boolean };
     watched?: any[];
-    only?: any;
+    only?: string[] | null;
   },
 ) {
   const tagOf = new Map<any, any>();
-  const tagFor = async (id) => {
+  const tagFor = async (id: string) => {
     if (!tagOf.has(id))
       tagOf.set(id, (await tags.tagFor(playerTarget(id))) ?? null);
     return tagOf.get(id);
   };
-  const kept = { A: [], B: [] };
+  const kept: Sides<any[]> = { A: [], B: [] };
   const sideOf = new Map<any, any>();
   for (const side of ["A", "B"])
     for (const seat of seats?.[side] ?? []) {
@@ -103,7 +114,7 @@ export async function logGame(
       } else kept[side].push(seat);
     }
   const sk = logKey(at, pitchSource(code, made, n));
-  const row = (id, kind, side) => ({
+  const row = (id: string, kind: string, side: string | null) => ({
     pk: `acct#${id}`,
     sk,
     at,
@@ -138,7 +149,7 @@ export async function logGame(
       const [a, b] = [ids[i], ids[j]].sort();
       if (only && !only.includes(a) && !only.includes(b)) continue;
       // The pair and both counters are indivisible, including guest claims.
-      const friend = (x, y) => ({
+      const friend = (x: string, y: string) => ({
         pk: `acct#${x}`,
         sk: `with#${y}`,
         add: { games: 1 },
@@ -157,7 +168,7 @@ export async function logGame(
 // A claim's rewrite of a log row: merged with the row that is there, never losing a
 // seat account another claim wrote or a result the verify wrote, by a revision each
 // write moves on (claims at once retry; a few tries, then the caller retries).
-async function mergeLogRow(store, next) {
+async function mergeLogRow(store: AccountsStore, next: LogRow) {
   const { pk, sk } = next;
   const id = pk.slice(5);
   for (let tries = 0; tries < 5; tries++) {

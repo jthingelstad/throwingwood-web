@@ -28,6 +28,7 @@ import { closed, once, openGate } from "./social-writes.ts";
 import CATALOG from "./emotes.json" with { type: "json" };
 import RULES from "../../src/chips/chips.json" with { type: "json" };
 import { SOCIAL } from "../../src/site/versions.ts";
+import type { AccountsStore, Row, ShopEmote } from "./types.ts";
 
 export const EMOTE_CATALOG = CATALOG;
 export const EMOTE_LIMITS = Object.freeze({
@@ -41,24 +42,24 @@ export const EMOTE_LIMITS = Object.freeze({
 
 const BY_ID = new Map(CATALOG.emotes.map((e) => [e.id, e]));
 const BY_N = [...CATALOG.emotes].sort((a, b) => a.n - b.n);
-const byN = (a, b) => BY_ID.get(a)!.n - BY_ID.get(b)!.n;
+const byN = (a: string, b: string) => BY_ID.get(a)!.n - BY_ID.get(b)!.n;
 // an account's id (accounts.ts): 12 random bytes, base64url
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
 
 // The catalog's emote with this id, or null.
-export const emoteOf = (id) =>
+export const emoteOf = (id: number | string | null | undefined) =>
   typeof id === "string" ? (BY_ID.get(id) ?? null) : null;
 // The eight every account owns from the start (the catalog's `defaultAvailable`).
 export const FREE_EMOTES = Object.freeze(
   BY_N.filter((e) => e.defaultAvailable).map((e) => e.id),
 );
 // An emote's price in chips: by its tier, a flag (no tier) at `flags`.
-export const priceOf = (emote, prices: any = RULES.emotes) =>
+export const priceOf = (emote: ShopEmote, prices: any = RULES.emotes) =>
   emote.tier ? prices[emote.tier] : prices.flags;
 
 // The emotes a row owns: the free eight and the ones bought, in the catalog's order,
 // ids the catalog no longer has left out.
-export function ownedOf(row) {
+export function ownedOf(row: Row | null) {
   const set = new Set(FREE_EMOTES);
   for (const id of Array.isArray(row?.owned) ? row.owned : [])
     if (BY_ID.has(id)) set.add(id);
@@ -71,17 +72,17 @@ export function ownedOf(row) {
 // without padding; "" for none. The pitch server's card.ts emoteBits and ownsEmote, the
 // same bytes (tests/api/emotes.test.mjs pins them); at most CARD_EMOTE_BYTES bytes.
 export const CARD_EMOTE_BYTES = 64;
-export function ownedBits(ids) {
+export function ownedBits(ids: readonly string[]) {
   const ns = ids
-    .map((id) => BY_ID.get(id)?.n)
-    .filter((n) => n > 0 && n <= CARD_EMOTE_BYTES * 8);
+    .map((id: string) => BY_ID.get(id)?.n as number)
+    .filter((n: number) => n > 0 && n <= CARD_EMOTE_BYTES * 8);
   if (!ns.length) return "";
   const bytes = Buffer.alloc(Math.ceil(Math.max(...ns) / 8));
   for (const n of ns) bytes[(n - 1) >> 3] |= 1 << ((n - 1) & 7);
   return bytes.toString("base64url");
 }
 // The numbers a bit set holds (the reading side, for the tests and the docs).
-export function bitsOwned(text) {
+export function bitsOwned(text: string) {
   const bytes = Buffer.from(typeof text === "string" ? text : "", "base64url");
   const out: any[] = [];
   for (let i = 0; i < bytes.length * 8; i++)
@@ -93,7 +94,7 @@ export function bitsOwned(text) {
 // base64url) with `e` added and signed again with the same key. signCard keeps only the
 // fields it knows; until it knows `e` the api adds it here. A token that already carries
 // `e`, or one that is not a card, comes back as it was.
-export function withCardBits(token, e, key) {
+export function withCardBits(token: string, e: string, key: string) {
   const parts = typeof token === "string" ? token.split(".") : [];
   if (parts.length !== 3 || typeof e !== "string" || !e) return token;
   let body;
@@ -114,7 +115,7 @@ export function withCardBits(token, e, key) {
 }
 
 // The counts a use row holds: { <id>: count }, catalog ids with a count only.
-export function usedOf(row) {
+export function usedOf(row: Row | null) {
   const out: Record<string, any> = {};
   for (const e of BY_N) {
     const c = row?.[e.id];
@@ -124,20 +125,21 @@ export function usedOf(row) {
 }
 // The most used: [{ id, count }], most first, ties by the catalog's order. `count`, not
 // `n`: `n` is an emote's number in the catalog.
-export function topUsed(row, max = EMOTE_LIMITS.topMax) {
+export function topUsed(row: Row | null, max = EMOTE_LIMITS.topMax) {
   return Object.entries(usedOf(row))
     .sort(([a, x], [b, y]) => y - x || byN(a, b))
     .slice(0, max)
     .map(([id, count]) => ({ id, count }));
 }
 
-const int = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi;
+const int = (x: number | string, lo: number, hi: number) =>
+  Number.isSafeInteger(x) && x >= lo && x <= hi;
 
 // A `keep` push's `emotes` (PROTOCOL.md "Pushes", docs/EMOTES.md "Kept with the game"):
 // each { s, d, by, seat?, id, acct? } checked, an id the catalog does not have or an
 // entry of another shape left out, at most `keptMax`. Anything but a list is none (the
 // push is still taken).
-export function keptEmotesOf(list, max = EMOTE_LIMITS.keptMax) {
+export function keptEmotesOf(list: any, max = EMOTE_LIMITS.keptMax) {
   if (!Array.isArray(list) || list.length > 4 * max) return [];
   const out: any[] = [];
   for (const e of list) {
@@ -161,14 +163,22 @@ export function keptEmotesOf(list, max = EMOTE_LIMITS.keptMax) {
   return out;
 }
 // The kept emotes as served beside a replay: who sent each (`acct`) taken out.
-export const servedEmotes = (list) =>
-  list.map(({ acct, ...e }: { acct?: any; [key: string]: any }) => e);
+export const servedEmotes = (
+  list: {
+    acct?: string;
+    by: string;
+    d: number;
+    id: string;
+    s: number;
+    seat?: number;
+  }[],
+) => list.map(({ acct, ...e }: { acct?: string; [key: string]: any }) => e);
 
 // A `keep` or `tally` push's `tally` ({ "<acct>": { "<id>": count } }: emotes sent while
 // no match ran, and those of a match that kept no replay), checked: accounts and ids of
 // the right shape, counts 1 up to `tallyCount`, at most `tallyCells` (account, emote)
 // counts; ids the catalog does not have left out. Null when there is nothing.
-export function tallyOf(x, limits: any = EMOTE_LIMITS) {
+export function tallyOf(x: any, limits: any = EMOTE_LIMITS) {
   if (!isObject(x)) return null;
   const out: Record<string, any> = {};
   let cells = 0;
@@ -206,7 +216,7 @@ export function createEmotes({
   log = () => {},
   did = () => {},
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   rules?: any;
   chipsOn?: (...args: any[]) => any;
@@ -214,33 +224,39 @@ export function createEmotes({
   log?: (...args: any[]) => any;
   did?: (...args: any[]) => any;
 }) {
-  const pk = (id) => `acct#${id}`;
+  const pk = (id: string) => `acct#${id}`;
   const prices = rules.emotes;
 
   // the emotes row written over what was read, as the chips row is
-  const rowOp = (id, had, next) => ({
+  const rowOp = (
+    id: string,
+    had: Row | null,
+    next: { fav: string[]; owned: string[] },
+  ) => ({
     put: { ...next, pk: pk(id), sk: "emotes", rev: (had?.rev ?? 0) + 1 },
     ...(had ? { equals: { rev: had.rev ?? 0 } } : { absent: true }),
   });
-  const bought = (emote, outcome) =>
+  const bought = (emote: ShopEmote, outcome: string) =>
     did("emote-buy", {
       tier: emote.tier ?? "flags",
       emote: emote.id,
       outcome,
     });
-  const favOf = (row) =>
-    (Array.isArray(row?.fav) ? row.fav : []).filter((id) => BY_ID.has(id));
+  const favOf = (row: Row | null) =>
+    (Array.isArray(row?.fav) ? row.fav : []).filter((id: string) =>
+      BY_ID.has(id),
+    );
 
   // Spending is open for an account while the site's chips switch is on, or its tag is
   // one of chips.json's `preview` tags (API.md "Chips").
-  async function open(id) {
+  async function open(id: string) {
     if (chipsOn()) return true;
     const tag = (await store.get(pk(id), "tag"))?.tag;
     const bare = typeof tag === "string" ? tag.replace(/^#/, "") : null;
     return !!bare && (rules.preview ?? []).includes(bare);
   }
 
-  async function mine(id) {
+  async function mine(id: string) {
     const [row, chips, use] = await Promise.all([
       store.get(pk(id), "emotes"),
       store.get(pk(id), "chips"),
@@ -259,7 +275,7 @@ export function createEmotes({
   // One emote bought: the chips row (its version, so its balance, as read), the emotes
   // row (likewise) and the ledger row, in one write. Already owned (the free eight
   // included) answers as a success and charges nothing.
-  async function buy(id, emoteId) {
+  async function buy(id: string, emoteId: number | string | null | undefined) {
     const emote = emoteOf(emoteId);
     if (!emote) fail("bad-emote", "That is not one of the emotes.", 400);
     const price = priceOf(emote, prices);
@@ -282,7 +298,7 @@ export function createEmotes({
         fail("chips", "Not enough chips for that emote yet.", 409);
       }
       const at = now();
-      const { pk: _p, sk: _s, rev: _r, ...kept } = chips;
+      const { pk: _p, sk: _s, rev: _r, ...kept } = chips!;
       const ok = await store.atomic([
         openGate(id),
         chipsWrite(id, chips, { ...kept, balance: balance - price }),
@@ -314,7 +330,7 @@ export function createEmotes({
 
   // The quick eight: at most `favMax` owned emotes, each once, in the player's order. An
   // empty list goes back to the free eight.
-  async function setFav(id, fav) {
+  async function setFav(id: string, fav: any) {
     if (
       !Array.isArray(fav) ||
       fav.length > limits.favMax ||
@@ -346,10 +362,10 @@ export function createEmotes({
     throw new Error("emotes changed while saving favorites");
   }
 
-  const cardBits = async (id) =>
+  const cardBits = async (id: string) =>
     ownedBits(ownedOf(await store.get(pk(id), "emotes")));
 
-  const top = async (key) => topUsed(await store.get(key, "emote-use"));
+  const top = async (key: string) => topUsed(await store.get(key, "emote-use"));
 
   // A push's emotes counted: the kept game's `emotes` (one each) and a `tally`, onto each
   // sender's account (`acct#<id>` / `emote-use`) and the pitch (`pitch#<code>` /
@@ -364,15 +380,15 @@ export function createEmotes({
     emotes = [],
     tally = null,
   }: {
-    pitch?: any;
-    made?: any;
-    k?: any;
+    pitch: string;
+    made: number;
+    k: string;
     emotes?: any[];
-    tally?: any;
+    tally?: Record<string, any> | null;
   }) {
     const per = new Map<any, any>();
     const total: Record<string, any> = {};
-    const add = (acct, id, n) => {
+    const add = (acct: string | null, id: string, n: number) => {
       total[id] = (total[id] ?? 0) + n;
       if (!acct) return;
       const m = per.get(acct) ?? {};
@@ -408,7 +424,7 @@ export function createEmotes({
     return out;
   }
 
-  async function exportOf(id) {
+  async function exportOf(id: string) {
     const [row, use] = await Promise.all([
       store.get(pk(id), "emotes"),
       store.get(pk(id), "emote-use"),

@@ -92,7 +92,7 @@ import { buildInfo } from "./build.ts";
 
 // The origin gate's key when the function is configured to hold to it, else null.
 export function originGate(
-  env,
+  env: Env,
   read: (...args: any[]) => any = secretsManagerReader,
 ) {
   if (env.ORIGIN_GATE !== "on") return null;
@@ -113,7 +113,7 @@ export function cachedSecret({
   retryMs = 30_000,
   what = "push secret",
 }: {
-  read?: any;
+  read: (...args: any[]) => any;
   now?: (...args: any[]) => any;
   refreshMs?: number;
   retryMs?: number;
@@ -121,7 +121,7 @@ export function cachedSecret({
 }) {
   let value: any = null;
   let nextRead = -Infinity;
-  let pending;
+  let pending: Promise<any> | null | undefined;
   async function refresh() {
     try {
       value = (await read()) || null;
@@ -146,13 +146,13 @@ export function cachedSecret({
 // the shared legacy key were retired on 2026-12-02 (docs/PITCH-SERVER.md "Signing
 // keys"), so any other scope, or none, finds no key here and the receiver refuses it.
 export function pushSecrets(
-  env,
+  env: Env,
   read: (...args: any[]) => any = secretsManagerReader,
 ) {
   const production = env.PUSH_PROD_SECRET_ARN
     ? cachedSecret({ read: read(env.PUSH_PROD_SECRET_ARN) })
     : null;
-  return ({ scope }: { scope?: any }) =>
+  return ({ scope }: { scope: string }) =>
     scope === "production" && production ? production() : null;
 }
 
@@ -160,7 +160,7 @@ export function pushSecrets(
 // when first needed and cached like the push secret: { TURNSTILE_SECRET_KEY,
 // BUTTONDOWN_API_KEY, ... } or null. Never logged.
 export function runtimeSecrets(
-  env,
+  env: Env,
   read: (...args: any[]) => any = secretsManagerReader,
 ) {
   const text = cachedSecret({
@@ -181,8 +181,12 @@ export function runtimeSecrets(
 // The accounts' options for createApi (accounts.ts) from the environment, or null
 // (closed) without an accounts table or a sender.
 export function accountsFromEnv(
-  env,
-  { client, read, fetch }: { client?: any; read?: any; fetch?: any } = {},
+  env: Env,
+  {
+    client,
+    read,
+    fetch,
+  }: { client?: any; read?: (...args: any[]) => any; fetch?: any } = {},
 ) {
   if (!env.ACCOUNTS_TABLE || !env.MAIL_FROM) return null;
   const keys = runtimeSecrets(env, read);
@@ -212,7 +216,10 @@ export function accountsFromEnv(
     // ANTHROPIC_API_KEY, on only while /versions.json's social.typedNames is (one switch
     // for the api and every client, flipped by a merge, which deploys both)
     typedNames: {
-      judge: haikuJudge({ keys, makeClient: (key) => anthropicClient(key) }),
+      judge: haikuJudge({
+        keys,
+        makeClient: (key: string) => anthropicClient(key),
+      }),
       on: () => SOCIAL.typedNames === true,
     },
     cookie: { name: "__Host-tw_session", secure: true },
@@ -234,8 +241,8 @@ export function accountsFromEnv(
 // Badges (core.ts `badges`) from the environment, or null (off): BADGES "on" with the
 // accounts table and the reel function, which carries the engines and runs the jobs.
 export function badgesFromEnv(
-  env,
-  { client, lambda }: { client?: any; lambda?: any } = {},
+  env: Env,
+  { client, lambda }: { client?: any; lambda?: Record<string, any> } = {},
 ) {
   if (
     env.BADGES !== "on" ||
@@ -260,13 +267,18 @@ export function badgesFromEnv(
 // (off) without an accounts table. Apple pushes need the team and the topic too.
 import { fcmSender } from "./fcm.ts";
 import { webPushSender } from "./webpush.ts";
+import type { ApiReply, Env } from "./types.ts";
 export function watchFromEnv(
-  env,
+  env: Env,
   {
     client,
     read,
     transport,
-  }: { client?: any; read?: any; transport?: any } = {},
+  }: {
+    client?: any;
+    read?: (...args: any[]) => any;
+    transport?: (...args: any[]) => any;
+  } = {},
 ) {
   if (!env.ACCOUNTS_TABLE) return null;
   const apns =
@@ -288,7 +300,7 @@ export function watchFromEnv(
   };
 }
 
-export function secretsManagerReader(secretId) {
+export function secretsManagerReader(secretId: any) {
   if (!secretId) return async () => null;
   let client: any = null;
   return async () => {
@@ -313,10 +325,19 @@ export function lambdaVerifyStarter({
   key = "verify",
 }: {
   client?: any;
-  functionName?: any;
+  functionName: string;
   key?: string;
 }) {
-  return async function startJob(job) {
+  return async function startJob(job: {
+    acct?: string;
+    beta?: boolean;
+    made?: number;
+    n?: number;
+    pitch?: string;
+    record?: string;
+    t?: number;
+    tries?: number;
+  }) {
     const out = await client.send(
       new InvokeCommand({
         FunctionName: functionName,
@@ -345,16 +366,16 @@ export function lambdaShareChecker({
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 }: {
   client?: any;
-  functionName?: any;
+  functionName: string;
   key?: string;
   waitMs?: number;
-  queueMs?: any;
+  queueMs?: number;
   retryMs?: number;
   now?: (...args: any[]) => any;
   sleep?: (...args: any[]) => any;
 }) {
   return async function checkShare(
-    g,
+    g: any,
     {
       vouched = [],
       facts = null,
@@ -363,7 +384,7 @@ export function lambdaShareChecker({
       spentMs = 0,
     }: {
       vouched?: any[];
-      facts?: any;
+      facts?: { date: string; where: string } | null;
       started?: any;
       home?: boolean;
       spentMs?: number;
@@ -426,13 +447,16 @@ export function lambdaSectionAsker({
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 }: {
   client?: any;
-  functionName?: any;
+  functionName: string;
   queueMs?: number;
   retryMs?: number;
   now?: (...args: any[]) => any;
   sleep?: (...args: any[]) => any;
 }) {
-  return async function askSection(section, { signal }: { signal?: any } = {}) {
+  return async function askSection(
+    section: { log?: any[] },
+    { signal }: { signal?: any } = {},
+  ) {
     const queueEnds = now() + queueMs;
     const payload = Buffer.from(JSON.stringify({ section }));
     for (;;) {
@@ -461,7 +485,19 @@ export function lambdaSectionAsker({
 }
 
 // A function URL event as core.ts's request, and its answer as the URL's response.
-export function fromEvent(event) {
+export function fromEvent(event: {
+  body?: string;
+  cookies?: string[];
+  deviceCheck?: any;
+  headers?: Record<string, any>;
+  isBase64Encoded?: boolean;
+  rawPath?: string;
+  rawQueryString?: string;
+  requestContext?: {
+    http: { method: string; path?: string; sourceIp?: string };
+  };
+  verify?: any;
+}) {
   const headers: Record<string, any> = {};
   for (const [k, v] of Object.entries(event.headers ?? {}))
     headers[k.toLowerCase()] = v;
@@ -487,7 +523,10 @@ export function fromEvent(event) {
 // CloudFront-Viewer-Address when the origin request policy passes it, and always adds it
 // as the last X-Forwarded-For entry before any that are CloudFront's own. Entries before
 // it are whatever the viewer sent and are not believed.
-export function viewerIp(headers, sourceIp = null) {
+export function viewerIp(
+  headers: Record<string, any>,
+  sourceIp: string | null = null,
+) {
   const viewer = headers["cloudfront-viewer-address"];
   if (typeof viewer === "string" && viewer.includes(":"))
     return viewer.slice(0, viewer.lastIndexOf(":")).replace(/^\[|\]$/g, "");
@@ -504,7 +543,7 @@ export function viewerIp(headers, sourceIp = null) {
 }
 
 // A function URL's answer: a cookie goes in `cookies` (payload 2.0), not the headers.
-export const toResult = (res) => {
+export const toResult = (res: ApiReply) => {
   const { "set-cookie": cookie, ...headers } = res.headers ?? {};
   return {
     statusCode: res.status,
@@ -519,8 +558,15 @@ export const toResult = (res) => {
 // or { deviceCheck: { acct, record, beta, t, tries } }, by its deviceCheck. A job that
 // throws writes its error line (no `verify` or `device-check` line says why) and throws
 // again, so Lambda tries it again as an asynchronous call is tried.
-export function makeHandler(api, log: (...args: any[]) => any = logLine) {
-  const job = async (where, run) => {
+export function makeHandler(
+  api: {
+    deviceCheck: (...args: any[]) => any;
+    handle: (...args: any[]) => any;
+    verify: (...args: any[]) => any;
+  },
+  log: (...args: any[]) => any = logLine,
+) {
+  const job = async (where: string, run: (...args: any[]) => any) => {
     try {
       return await run();
     } catch (error) {
@@ -528,7 +574,22 @@ export function makeHandler(api, log: (...args: any[]) => any = logLine) {
       throw error;
     }
   };
-  return async (event) => {
+  return async (event: {
+    body?: string;
+    deviceCheck?: {
+      acct?: string;
+      beta?: boolean;
+      record?: string;
+      t?: number;
+      tries?: number;
+    };
+    headers?: Record<string, any>;
+    isBase64Encoded?: boolean;
+    rawPath?: string;
+    rawQueryString?: string;
+    requestContext?: { http: { method: string; path?: string } };
+    verify?: { made?: number; n: number; pitch: string };
+  }) => {
     const own = event && typeof event === "object" && !event.requestContext;
     if (own && "verify" in event)
       return job("verify job", () => api.verify(event.verify));
@@ -542,13 +603,13 @@ export function makeHandler(api, log: (...args: any[]) => any = logLine) {
 // after"): the push function, asked by the site functions (CHECK_FUNCTION) and by itself
 // while the reel function is busy; null where neither is configured.
 export function checkStarter(
-  env,
+  env: Env,
   {
     push,
     site,
     client,
     key = "deviceCheck",
-  }: { push?: any; site?: any; client?: any; key?: string } = {},
+  }: { push?: boolean; site?: boolean; client?: any; key?: string } = {},
 ) {
   const functionName =
     site && env.CHECK_FUNCTION
@@ -566,7 +627,7 @@ export function checkStarter(
 
 // Starts each key's first read now (cachedSecret keeps the answer and shares a read
 // in flight); a failure here is the key's own to log and retry when it is needed.
-export function warmKeys(keys) {
+export function warmKeys(keys: (((...args: any[]) => any) | undefined)[]) {
   for (const key of keys)
     if (typeof key === "function")
       Promise.resolve()
@@ -681,8 +742,8 @@ export function apiFromEnv(env: any = process.env) {
   });
 }
 
-let ready;
-export function handler(event) {
+let ready: any;
+export function handler(event: any) {
   ready ??= makeHandler(apiFromEnv(process.env));
   return ready(event);
 }

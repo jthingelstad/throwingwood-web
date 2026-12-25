@@ -4,8 +4,9 @@
 // and replays as text rather than gzipped).
 
 import { gameKey, gameLine, halfKey, positionKey, withSnap } from "./push.ts";
+import type { Caps, GameLine, Sides } from "./types.ts";
 
-function replayOf(r) {
+function replayOf(r: Record<string, any> | null) {
   if (!r || !r.v || !r.s || !r.z) return null;
   return {
     v: r.v,
@@ -31,10 +32,13 @@ export function memoryStore({
 }: { now?: (...args: any[]) => any } = {}) {
   const items = new Map<any, any>();
   const seconds = () => Math.floor(now() / 1000);
-  const live = (x) => (x && x.exp > seconds() ? x : null);
-  const get = (pk, sk) => live(items.get(`${pk}|${sk}`)) ?? null;
-  const put = (pk, sk, item) => items.set(`${pk}|${sk}`, { ...item });
-  const del = (pk, sk) => items.delete(`${pk}|${sk}`);
+  const live = (x: Record<string, any> | undefined) =>
+    x && x.exp > seconds() ? x : null;
+  const get = (pk: string, sk: string) =>
+    live(items.get(`${pk}|${sk}`)) ?? null;
+  const put = (pk: string, sk: string, item: Record<string, any>) =>
+    items.set(`${pk}|${sk}`, { ...item });
+  const del = (pk: string, sk: string) => items.delete(`${pk}|${sk}`);
   const writes = { state: 0, replay: 0 };
 
   // the half item of match (made, n), one a match (push.ts halfKey): fields set
@@ -42,7 +46,12 @@ export function memoryStore({
   // already holds this match or a later one. Then the replay made whole from it when
   // both halves are in (never over a later match, a sealed pitch or the same replay kept
   // later), and the half item dropped.
-  function half(code, { made, n }: { made?: any; n?: any }, fields, ok) {
+  function half(
+    code: string,
+    { made, n }: { made: number; n: number },
+    fields: Record<string, any>,
+    ok: (...args: any[]) => any,
+  ) {
     const pk = `pitch#${code}`;
     const sk = halfKey({ made, n });
     // whole already: its own game item, the replay being this very match, or a
@@ -83,7 +92,7 @@ export function memoryStore({
       if (!had || had.made <= made) {
         const keep = had && had.made === made ? had.list : [];
         const line = gameLine({ n, v: h.v, snap: h.s, variant: h.variant });
-        const list = [...keep.filter((x) => x.n !== n), line].sort(
+        const list = [...keep.filter((x: GameLine) => x.n !== n), line].sort(
           (a, b) => a.n - b.n,
         );
         put(pk, "games", {
@@ -102,14 +111,20 @@ export function memoryStore({
     items,
     writes,
     async putOpen(
-      code,
+      code: string,
       {
         made,
         host,
         maker = null,
         variant = null,
         exp,
-      }: { made?: any; host?: any; maker?: any; variant?: any; exp?: any },
+      }: {
+        made: number;
+        host: string | null;
+        maker?: string | null;
+        variant?: any;
+        exp: number;
+      },
     ) {
       const had = get(`pitch#${code}`, "open");
       if (had && had.made >= made) return false;
@@ -122,15 +137,15 @@ export function memoryStore({
       });
       return true;
     },
-    async getOpen(code) {
+    async getOpen(code: string) {
       const o = get(`pitch#${code}`, "open");
       return o ? { ...o } : null;
     },
-    async getState(code) {
+    async getState(code: string) {
       const s = get(`pitch#${code}`, "state");
       return s ? { ...s } : null;
     },
-    async putState(code, state, prevRev) {
+    async putState(code: string, state: Record<string, any>, prevRev: number) {
       const had = get(`pitch#${code}`, "state");
       if ((had?.rev ?? 0) !== prevRev) return false;
       put(`pitch#${code}`, "state", state);
@@ -138,34 +153,44 @@ export function memoryStore({
       return true;
     },
     async putPosition(
-      code,
+      code: string,
       {
         made,
         n,
         seq,
         snap,
         exp,
-      }: { made?: any; n?: any; seq?: any; snap?: any; exp?: any },
+      }: { made: number; n: number; seq: number; snap: string; exp: number },
     ) {
       put(`pitch#${code}`, positionKey({ made, n, seq }), { snap, exp });
     },
     async getPositions(
-      code,
-      { made, n, seqs }: { made?: any; n?: any; seqs?: any },
+      code: string,
+      { made, n, seqs }: { made: number; n: number; seqs: number[] },
     ) {
-      return seqs.flatMap((seq) => {
+      return seqs.flatMap((seq: number) => {
         const x = get(`pitch#${code}`, positionKey({ made, n, seq }));
         return x ? [[seq, x.snap]] : [];
       });
     },
     async putFinal(
-      code,
-      { made, n, snap, exp }: { made?: any; n?: any; snap?: any; exp?: any },
+      code: string,
+      {
+        made,
+        n,
+        snap,
+        exp,
+      }: { made: number; n: number; snap: string; exp: number },
     ) {
-      return half(code, { made, n }, { s: snap, exp }, (had) => !had.s);
+      return half(
+        code,
+        { made, n },
+        { s: snap, exp },
+        (had: Record<string, any>) => !had.s,
+      );
     },
     async putKept(
-      code,
+      code: string,
       {
         made,
         n,
@@ -182,20 +207,25 @@ export function memoryStore({
         started = null,
         exp,
       }: {
-        made?: any;
-        n?: any;
-        v?: any;
-        data?: any;
-        hash?: any;
-        cpu?: any;
-        level?: any;
-        accounts?: any;
-        badge?: any;
-        emotes?: any;
+        made: number;
+        n: number;
+        v: number;
+        data: string;
+        hash?: string | null;
+        cpu: string | null;
+        level: string | null;
+        accounts?: Sides<(string | null)[]> | null;
+        badge?: {
+          beta?: Sides<boolean[]>;
+          host?: string;
+          seats?: Sides<(string | null)[]>;
+          series?: { games: Record<string, any>[]; of: number };
+        } | null;
+        emotes?: string | null;
         social?: boolean;
-        variant?: any;
-        started?: any;
-        exp?: any;
+        variant?: string | null;
+        started?: number | null;
+        exp: number;
       },
     ) {
       return half(
@@ -214,14 +244,19 @@ export function memoryStore({
           ...(variant ? { variant, started } : {}),
           exp,
         },
-        (had) => !(had.v >= v),
+        (had: Record<string, any>) => !(had.v >= v),
       );
     },
     // Only resume a duplicate that used transactional social writes. Older
     // keeps have no receipts and must never be counted again.
     async resumeSocial(
-      code,
-      { made, n, v, hash }: { made?: any; n?: any; v?: any; hash?: any },
+      code: string,
+      {
+        made,
+        n,
+        v,
+        hash,
+      }: { made: number; n: number; v: number; hash: string },
     ) {
       const pk = `pitch#${code}`;
       const row =
@@ -233,13 +268,13 @@ export function memoryStore({
         row.hash === hash
       );
     },
-    async getReplay(code) {
+    async getReplay(code: string) {
       return replayOf(get(`pitch#${code}`, "replay"));
     },
-    async getGames(code) {
+    async getGames(code: string) {
       return get(`pitch#${code}`, "games")?.list ?? [];
     },
-    async getGame(code, n) {
+    async getGame(code: string, n: number) {
       const game = replayOf(get(`pitch#${code}`, gameKey(n)));
       if (game) return game;
       const last = replayOf(get(`pitch#${code}`, "replay"));
@@ -253,14 +288,14 @@ export function memoryStore({
     // `old`: the mode's rules changed since (mode-games.ts OLD_RULES), so the match is
     // marked and asked about no more, and its line keeps the result it had
     async putChecked(
-      code,
+      code: string,
       {
         made,
         n,
         v,
         ok,
         old = false,
-      }: { made?: any; n?: any; v?: any; ok?: any; old?: boolean },
+      }: { made: number; n: number; v: number; ok: boolean; old?: boolean },
     ) {
       const pk = `pitch#${code}`;
       const checked = { v, ok, ...(old ? { old: true } : {}) };
@@ -272,24 +307,42 @@ export function memoryStore({
       if (old) return "listed";
       const games = get(pk, "games");
       if (!games || games.made !== made) return "gone";
-      const line = games.list.find((x) => x.n === n && x.v === v);
+      const line = games.list.find((x: GameLine) => x.n === n && x.v === v);
       if (!line) return "unlisted";
       put(pk, "games", {
         ...games,
-        list: games.list.map((x) => (x === line ? { ...x, checked: ok } : x)),
+        list: games.list.map((x: GameLine) =>
+          x === line ? { ...x, checked: ok } : x,
+        ),
         c: (games.c ?? 0) + 1,
       });
       return "listed";
     },
 
-    async getShare(hash) {
+    async getShare(hash: string) {
       const s = get(`share#${hash}`, "share");
       return s ? { code: s.code, exp: s.exp } : null;
     },
     async keepShare(
-      hash,
-      code,
-      { state, replay }: { state?: any; replay?: any },
+      hash: string,
+      code: string,
+      {
+        state,
+        replay,
+      }: {
+        state: Record<string, any>;
+        replay: {
+          cpu?: string | null;
+          data: string;
+          exp: number;
+          hash?: string | null;
+          level?: string | null;
+          made: number;
+          n: number;
+          snap: string;
+          v: number;
+        };
+      },
       { stale = null }: { stale?: any } = {},
     ) {
       const pk = `pitch#${code}`;
@@ -312,19 +365,19 @@ export function memoryStore({
       put(`share#${hash}`, "share", { code, exp: state.exp });
       return true;
     },
-    async countShare(day, cap, exp) {
+    async countShare(day: string, cap: number, exp: number) {
       return count(`shares#${day}`, cap, exp);
     },
-    async countPushes(day, caps, exp) {
+    async countPushes(day: string, caps: Caps, exp: number) {
       return countBytes(`games#${day}|pushes`, caps, exp);
     },
-    async countErrors(day, caps, exp) {
+    async countErrors(day: string, caps: Caps, exp: number) {
       return countBytes(`reports#${day}|errors`, caps, exp);
     },
-    async countGameShare(day, who, caps, exp) {
+    async countGameShare(day: string, who: string, caps: Caps, exp: number) {
       return countBytes(`games#${day}|share#${who}`, caps, exp);
     },
-    async returnGameShare(day, who, bytes) {
+    async returnGameShare(day: string, who: string, bytes: number) {
       const row = items.get(`games#${day}|share#${who}`);
       if (row)
         items.set(`games#${day}|share#${who}`, {
@@ -333,15 +386,19 @@ export function memoryStore({
           b: row.b - bytes,
         });
     },
-    async countRecord(kind, day, caps, exp) {
+    async countRecord(kind: string, day: string, caps: Caps, exp: number) {
       return countBytes(`${kind}s#${day}|count`, caps, exp);
     },
   };
 
   function countBytes(
-    k,
-    { cap, bytesCap, bytes }: { cap?: any; bytesCap?: any; bytes?: any },
-    exp,
+    k: string,
+    {
+      cap,
+      bytesCap,
+      bytes,
+    }: { cap: number | null; bytesCap: number | null; bytes: number },
+    exp: number,
   ) {
     const had = items.get(k);
     const n = had?.n ?? 0;
@@ -353,7 +410,7 @@ export function memoryStore({
     return true;
   }
 
-  function count(pk, cap, exp) {
+  function count(pk: string, cap: number, exp: number) {
     const had = items.get(`${pk}|count`);
     if ((had?.n ?? 0) >= cap) return false;
     items.set(`${pk}|count`, { n: (had?.n ?? 0) + 1, exp });

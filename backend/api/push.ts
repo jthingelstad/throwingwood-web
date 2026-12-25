@@ -17,6 +17,7 @@ import { NAMES } from "../pitch-server/names.ts";
 import { VARIANT_ID } from "../pitch-server/variants.ts";
 import { keptEmotesOf, tallyOf } from "./emotes.ts";
 import { ApiError, LIMITS, PITCH_CODE, asciiJson, isObject } from "./checks.ts";
+import type { Fields, LoggedAction, Message } from "./types.ts";
 
 export const SIGNATURE = /^sha256=([0-9a-f]{64})$/;
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -25,7 +26,11 @@ const ACCOUNT_ID = /^[A-Za-z0-9_-]{16}$/;
 
 // The signature check: HMAC-SHA256 of the exact bytes received, compared in constant time.
 // `raw` is a Buffer; `header` the x-pitch-signature value. Never parses the body.
-export function signatureValid(raw, header, secret) {
+export function signatureValid(
+  raw: Buffer,
+  header: string | undefined,
+  secret: string | null,
+) {
   if (typeof secret !== "string" || !secret) return false;
   const m = SIGNATURE.exec(typeof header === "string" ? header.trim() : "");
   if (!m) return false;
@@ -35,22 +40,22 @@ export function signatureValid(raw, header, secret) {
 }
 
 // The header a sender puts on `raw` (tests and tools; the pitch server has its own).
-export const sign = (raw, secret) =>
+export const sign = (raw: Buffer, secret: string) =>
   `sha256=${createHmac("sha256", secret).update(raw).digest("hex")}`;
 
 const bad: (message: any) => never = (message) => {
   throw new ApiError("bad-message", message);
 };
-const int = (x, lo = 0) => Number.isSafeInteger(x) && x >= lo;
-const utf8 = (s) => Buffer.byteLength(s, "utf8");
-const isHash = (h) =>
+const int = (x: number | string, lo = 0) => Number.isSafeInteger(x) && x >= lo;
+const utf8 = (s: string) => Buffer.byteLength(s, "utf8");
+const isHash = (h: string) =>
   (typeof h === "string" && h.length > 0 && h.length <= 128) ||
   (typeof h === "number" && Number.isFinite(h));
 
 // A lobby push's `who`: a generated player name, or a typed one in the shape the api
 // takes (letters, digits, spaces and a few marks; at most 32 characters). Else null.
 const TYPED_WHO = /^[\p{L}\p{N}][\p{L}\p{N} '’.-]{0,31}$/u;
-export function shownWho(who) {
+export function shownWho(who: string | undefined) {
   if (typeof who !== "string") return null;
   if (NAMES.passes("player", who)) return who;
   return TYPED_WHO.test(who) && !/\s{2}/.test(who) && who.trim() === who
@@ -62,10 +67,14 @@ export function shownWho(who) {
 // { pitch, made, k, topic, sent, body } with `body` checked for its topic. Throws a
 // bad-message ApiError: a signed push this function cannot read is a bug in one of the
 // two, and the pitch keeps retrying it until a fixed receiver takes it.
-export function readPush(text, idempotencyKey, limits: any = LIMITS) {
+export function readPush(
+  text: Buffer | string,
+  idempotencyKey: string,
+  limits: any = LIMITS,
+) {
   let env;
   try {
-    env = JSON.parse(text);
+    env = JSON.parse(text as string);
   } catch {
     bad("A push is JSON.");
   }
@@ -228,7 +237,7 @@ export function readPush(text, idempotencyKey, limits: any = LIMITS) {
     if (
       !Array.isArray(body.log) ||
       body.log.length > limits.logMax ||
-      !body.log.every((e) => isObject(e) && isObject(e.a))
+      !body.log.every((e: LoggedAction) => isObject(e) && isObject(e.a))
     )
       bad("`log` must be a list of { a, h, ts }.");
     return {
@@ -260,7 +269,7 @@ export function readPush(text, idempotencyKey, limits: any = LIMITS) {
 // account a 16-character id. Null when there is none, or it is not that shape (the push
 // is still taken: a match's record is worth more than its accounts).
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
-export function accountsOf(x) {
+export function accountsOf(x: any) {
   if (!isObject(x)) return null;
   const keys = Object.keys(x);
   if (!keys.every((k) => k === "A" || k === "B")) return null;
@@ -282,7 +291,7 @@ export function accountsOf(x) {
 // A keep's `watched` (pitch server 33; API.md "Your games"): the signed-in observers on
 // the pitch as the match ended, at most `max` account ids, each once. Anything else, a
 // longer list included, is none (the push is still taken).
-export function watchedOf(list, max = 50) {
+export function watchedOf(list: any, max = 50) {
   if (!Array.isArray(list) || list.length > max) return [];
   if (!list.every((a) => typeof a === "string" && ACCOUNT.test(a))) return [];
   return [...new Set(list)];
@@ -295,7 +304,7 @@ export function watchedOf(list, max = 50) {
 // `beta` each seat played from a TestFlight build ({ A: [bool], B }, pitch server 37).
 // Each part that is not that shape is left out (the push is still taken); null when
 // none is there.
-export function badgeOf(body) {
+export function badgeOf(body: Message) {
   const out: Record<string, any> = {};
   if (typeof body?.host === "string" && ACCOUNT.test(body.host))
     out.host = body.host;
@@ -306,7 +315,7 @@ export function badgeOf(body) {
     Array.isArray(sr.games) &&
     sr.games.length <= 7 &&
     sr.games.every(
-      (g) =>
+      (g: { n: number; win: string }) =>
         isObject(g) &&
         Number.isSafeInteger(g.n) &&
         (g.win === "A" || g.win === "B"),
@@ -314,7 +323,10 @@ export function badgeOf(body) {
   )
     out.series = {
       of: sr.of,
-      games: sr.games.map((g) => ({ n: g.n, win: g.win })),
+      games: sr.games.map((g: { n: number; win: string }) => ({
+        n: g.n,
+        win: g.win,
+      })),
     };
   const seats = body?.seats;
   if (
@@ -325,7 +337,8 @@ export function badgeOf(body) {
         Array.isArray(seats[side] ?? []) &&
         (seats[side] ?? []).length <= 12 &&
         (seats[side] ?? []).every(
-          (c) => c === null || (typeof c === "string" && HEX64.test(c)),
+          (c: string | null) =>
+            c === null || (typeof c === "string" && HEX64.test(c)),
         ),
     ) &&
     [...(seats.A ?? []), ...(seats.B ?? [])].some(Boolean)
@@ -341,7 +354,9 @@ export function badgeOf(body) {
       (side) =>
         Array.isArray(beta[side] ?? []) &&
         (beta[side] ?? []).length <= 12 &&
-        (beta[side] ?? []).every((b) => typeof b === "boolean"),
+        (beta[side] ?? []).every(
+          (b: boolean | string) => typeof b === "boolean",
+        ),
     ) &&
     [...(beta.A ?? []), ...(beta.B ?? [])].some(Boolean)
   )
@@ -349,7 +364,7 @@ export function badgeOf(body) {
   return Object.keys(out).length ? out : null;
 }
 
-function checkSnap(snap, limits) {
+function checkSnap(snap: string, limits: Record<string, any>) {
   if (typeof snap !== "string" || !snap) bad("`snap` must be the snapshot.");
   if (utf8(snap) > limits.snapBytes) bad("`snap` is too big.");
 }
@@ -357,7 +372,7 @@ function checkSnap(snap, limits) {
 // ---------- what a match's start info says, for share previews ----------
 
 const LEVELS = ["beginner", "club", "pro"];
-const teamName = (s) =>
+const teamName = (s: string | undefined) =>
   typeof s === "string" && s.trim() ? s.trim().slice(0, 40) : null;
 
 // From a match's `meta` (or a replay): the team names, the side the computer
@@ -367,7 +382,7 @@ const teamName = (s) =>
 // player level: the engine's lobby.matchOptions), else the engine's default, Club (a
 // normalized setup leaves the default out).
 const ENGINE_LEVEL = "club"; // the engine's autothrow.tune.level
-export function matchInfo(meta) {
+export function matchInfo(meta: Record<string, any>) {
   const setup = isObject(meta?.setup) ? meta.setup : null;
   let cpu = meta?.cpu ?? null;
   if (Array.isArray(cpu)) cpu = cpu.length === 1 ? cpu[0] : null;
@@ -399,10 +414,13 @@ export function matchInfo(meta) {
 // computer) and moves nothing back. A sealed state (a shared match) is never replaced.
 // Returns the new state without rev and exp, or null when the push changes nothing.
 
-export function mergeState(old, push) {
+export function mergeState(
+  old: Record<string, any> | null,
+  push: Record<string, any>,
+) {
   const { made, n } = push;
   const seq = push.topic === "start" ? 0 : push.seq;
-  const info =
+  const info: Fields =
     push.topic === "start"
       ? matchInfo(push.meta)
       : { names: null, cpu: null, level: null };
@@ -423,7 +441,7 @@ export function mergeState(old, push) {
   if (made > old.made) return fresh();
   if (n < old.n) return null;
   if (n > old.n) return fresh();
-  const next = { ...old };
+  const next: Fields = { ...old };
   let changed = false;
   if (push.topic === "start") {
     for (const key of ["names", "cpu", "level"])
@@ -453,9 +471,9 @@ export function statePush({
   topic,
   body,
 }: {
-  made?: any;
-  topic?: any;
-  body?: any;
+  made: number;
+  topic: string;
+  body: Message;
 }) {
   const mode = body.variant ? { variant: body.variant, at: body.ts } : {};
   return topic === "start"
@@ -488,8 +506,8 @@ export function statePush({
 // a keep: it comes with the action that ended the match and is put beside it
 // (`snap`, read back by the replay endpoint). Returns { text, hash, info } or { why }
 // when it is over the limit.
-export function keptReplay(body, limits: any = LIMITS) {
-  const log = body.log.map((e) => ({
+export function keptReplay(body: Message, limits: any = LIMITS) {
+  const log = body.log.map((e: LoggedAction) => ({
     a: e.a,
     h: e.h ?? null,
     ts: e.ts ?? null,
@@ -514,7 +532,7 @@ export function keptReplay(body, limits: any = LIMITS) {
 
 // Whether the host took a player off during the match of a kept replay's text (pitch
 // server 65): it counts for nobody (API.md "Verified results").
-export function playerRemoved(text) {
+export function playerRemoved(text: string) {
   try {
     return JSON.parse(text)?.removed === true;
   } catch {
@@ -524,13 +542,13 @@ export function playerRemoved(text) {
 
 // The replay as served: the kept text with the final snapshot set on it (last, so it
 // wins over any `snap` the text has). `text` is a JSON object's text, `snap` a string.
-export function withSnap(text, snap) {
+export function withSnap(text: string, snap: string) {
   const body = text.trim().slice(1, -1).trim();
   return `{${body ? `${body},` : ""}"snap":${asciiJson(snap)}}`;
 }
 
 // match n's own replay item (dynamo-store.ts), one a match number
-export const gameKey = (n) => `game#${String(n).padStart(4, "0")}`;
+export const gameKey = (n: number) => `game#${String(n).padStart(4, "0")}`;
 
 // One finished match as a pitch's list of games shows it (`games` in the replay
 // answer, API.md): its number, when it ended, the winning side, its turns and the
@@ -541,17 +559,17 @@ export function gameLine({
   snap,
   variant = null,
 }: {
-  n?: any;
-  v?: any;
-  snap?: any;
-  variant?: any;
+  n: number;
+  v: number;
+  snap: string;
+  variant?: string | null;
 }) {
   let g: any = null;
   try {
     g = JSON.parse(snap)?.save?.game;
   } catch {}
   // a generated name, as the pitch's link shows it (backend/pages), else null
-  const side = (k) => {
+  const side = (k: string) => {
     const t = g?.teams?.[k];
     const players = Array.isArray(t?.players) ? t.players.length : 1;
     const s = typeof t?.name === "string" ? t.name.trim() : "";
@@ -569,7 +587,7 @@ export function gameLine({
 
 // The table key of a replay's half item: one a match, so a later match's pushes never drop one still being put
 // together: half#<made, 13 digits>#<n, 4 digits>.
-export const halfKey = ({ made, n }: { made?: any; n?: any }) =>
+export const halfKey = ({ made, n }: { made: number; n: number }) =>
   `half#${String(made).padStart(13, "0")}#${String(n).padStart(4, "0")}`;
 
 // The table key of a match's snapshot after its action `seq` (API.md "Checked in
@@ -579,9 +597,9 @@ export const positionKey = ({
   n,
   seq,
 }: {
-  made?: any;
-  n?: any;
-  seq?: any;
+  made: number;
+  n: number;
+  seq: number;
 }) =>
   `pos#${String(made).padStart(13, "0")}#${String(n).padStart(4, "0")}#${String(seq).padStart(6, "0")}`;
 
@@ -594,10 +612,10 @@ export function pushKey({
   topic,
   body,
 }: {
-  pitch?: any;
-  made?: any;
-  topic?: any;
-  body?: any;
+  pitch: string;
+  made: number;
+  topic: string;
+  body: Message;
 }) {
   const seq = topic === "start" ? 0 : body.seq;
   return `games/pitch/${pitch}/${String(made).padStart(13, "0")}/${String(body.n).padStart(4, "0")}-${String(seq).padStart(6, "0")}.json.gz`;

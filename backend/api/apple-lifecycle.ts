@@ -3,14 +3,19 @@
 import { ApiError } from "./checks.ts";
 import { APPLE_ISSUER } from "./apple-provider.ts";
 import { openGate } from "./social-writes.ts";
+import type { AccountsStore } from "./types.ts";
 
-export const isRelay = (email) => email?.endsWith("@privaterelay.appleid.com");
+export const isRelay = (email: string | null | undefined) =>
+  email?.endsWith("@privaterelay.appleid.com");
 const expired = () =>
   new ApiError("apple-proof", "Verify with Apple again.", 401);
 const unavailable = () => new ApiError("unavailable", "Try again later.", 503);
-const ownerKey = (identity) => "apple#" + identity;
-const lifeKey = (identity) => "apple-life#" + identity;
-const tokenKey = (id) => ({ pk: "apple-credential#" + id, sk: "token" });
+const ownerKey = (identity: string) => "apple#" + identity;
+const lifeKey = (identity: string) => "apple-life#" + identity;
+const tokenKey = (id: string) => ({
+  pk: "apple-credential#" + id,
+  sk: "token",
+});
 
 export function appleLifecycle({
   store,
@@ -21,38 +26,49 @@ export function appleLifecycle({
   newsletter,
   random,
 }: {
-  store?: any;
-  service?: any;
-  seconds?: any;
-  hash?: any;
-  emailOf?: any;
-  newsletter?: any;
-  random?: any;
+  store: AccountsStore;
+  service: {
+    client: (...args: any[]) => any;
+    exchange: (...args: any[]) => any;
+    notification: (...args: any[]) => any;
+    open: (...args: any[]) => any;
+    revoke: (...args: any[]) => any;
+    seal: (...args: any[]) => any;
+  } | null;
+  seconds: () => number;
+  hash: (...args: any[]) => any;
+  emailOf: (...args: any[]) => any;
+  newsletter: {
+    remove: (...args: any[]) => any;
+    subscribe: (...args: any[]) => any;
+    unsubscribe: (...args: any[]) => any;
+  } | null;
+  random: (size: number) => Buffer;
 }) {
-  const relayKey = (email) => ({
+  const relayKey = (email: string) => ({
     pk: "email#" + hash("email", email),
     sk: "forwarding",
   });
-  const digest = (subject) =>
+  const digest = (subject: string) =>
     hash("apple", JSON.stringify([APPLE_ISSUER, subject]));
   // A hold is ours (`by: "disconnect"`: we revoked the consent the relay came with) or
   // Apple's (no `by`: the player turned forwarding off there). An Apple identity token
   // says whose the relay is, never whether it forwards, so a fresh authorization
   // undoes only ours. Apple's stays until its email-enabled notice.
   const OURS = "disconnect";
-  async function hold(email) {
+  async function hold(email: string | null | undefined) {
     if (!isRelay(email)) return null;
-    const row = await store.get(relayKey(email).pk, "forwarding");
+    const row = await store.get(relayKey(email!).pk, "forwarding");
     return row?.disabled === true ? row : null;
   }
-  const held = async (email) => !!(await hold(email));
+  const held = async (email: string) => !!(await hold(email));
   // whether a new Apple authorization would leave this relay without mail
-  async function heldByApple(email) {
+  async function heldByApple(email: string) {
     const row = await hold(email);
     return !!row && row.by !== OURS;
   }
   // Never takes over a hold already there: ours would let a later link lift Apple's.
-  async function pause(email) {
+  async function pause(email: string) {
     if (!isRelay(email)) return [];
     const row = await store.get(relayKey(email).pk, "forwarding");
     if (row?.disabled) return [];
@@ -63,11 +79,11 @@ export function appleLifecycle({
       },
     ];
   }
-  async function resume(email) {
+  async function resume(email: string | null | undefined) {
     if ((await hold(email))?.by !== OURS) return [];
     return [
       {
-        ...relayKey(email),
+        ...relayKey(email!),
         equals: { disabled: true, by: OURS },
         remove: true,
       },
@@ -78,13 +94,18 @@ export function appleLifecycle({
   // the player's confirmation before a consent change or disconnect. The same
   // barrier keeps an authorization older than a disconnect from lifting its hold.
   async function grant(
-    id,
+    id: string,
     {
       identity,
       credential,
       issuedAt,
       email,
-    }: { identity?: any; credential?: any; issuedAt?: any; email?: any },
+    }: {
+      identity: string;
+      credential?: string;
+      issuedAt?: number;
+      email?: string | null;
+    },
   ) {
     if (!credential) return [];
     if (!Number.isSafeInteger(issuedAt)) throw expired();
@@ -101,7 +122,7 @@ export function appleLifecycle({
     ];
   }
 
-  async function revoke(id, identity) {
+  async function revoke(id: string, identity: string) {
     const key = tokenKey(id);
     const token = await store.get(key.pk, key.sk);
     if (!token) return;
@@ -109,7 +130,7 @@ export function appleLifecycle({
     await service.revoke(token.credential);
   }
 
-  function retire(id, identity) {
+  function retire(id: string, identity: string) {
     return [
       { ...tokenKey(id), remove: true },
       {
@@ -121,7 +142,7 @@ export function appleLifecycle({
     ];
   }
 
-  async function notify(payload) {
+  async function notify(payload: string) {
     if (!service) throw unavailable();
     const { subject, type, at, jti, email } =
       await service.notification(payload);

@@ -6,10 +6,10 @@ export default {
     level,
     who,
   }: {
-    people?: any;
+    people: number;
     name?: any;
-    level?: any;
-    who?: any;
+    level: string;
+    who: string | null;
   }) {
     const where = name || "en plan du följer";
     const count = `${people} spelare`;
@@ -17,7 +17,7 @@ export default {
       return `${who} kom till ${where}${level}. ${count} är där. Tryck för att gå med.`;
     return `${who || count} är på ${where}${level}. Tryck för att gå med.`;
   },
-  turn: (name) =>
+  turn: (name: string | null) =>
     `Det är din tur${name ? ` på ${name}` : ""}. Tryck för att spela.`,
   mail: {
     subject: "Logga in på Throwing Wood",
@@ -28,7 +28,7 @@ export default {
     instructions:
       "Tryck på knappen för att logga in eller ange koden där du begärde den.",
     yourCode: "Din kod",
-    preview: (code) =>
+    preview: (code: string) =>
       `Din kod är ${code}. Den gäller en gång inom 15 minuter.`,
     validity:
       "Länken och koden gäller för en inloggning inom 15 minuter. Om du ber om en ny kod ersätts båda.",

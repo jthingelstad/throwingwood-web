@@ -7,16 +7,18 @@
 // so a condition on the clock is read again.
 export const CONFLICT_TRIES = 5;
 
-export const conflicted = (error) =>
+export const conflicted = (error: any) =>
   Boolean(
-    error?.CancellationReasons?.some((r) => r?.Code === "TransactionConflict"),
+    error?.CancellationReasons?.some(
+      (r: { Code: string }) => r?.Code === "TransactionConflict",
+    ),
   );
 
-const jitter = (n) =>
+const jitter = (n: number) =>
   new Promise((resolve) => setTimeout(resolve, Math.random() * 25 * 2 ** n));
 
 export async function retryConflicts(
-  attempt,
+  attempt: (...args: any[]) => any,
   { wait = jitter }: { wait?: (...args: any[]) => any } = {},
 ) {
   for (let n = 0; ; n++)

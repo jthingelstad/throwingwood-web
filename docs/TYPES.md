@@ -35,8 +35,19 @@ a missing or extra argument, an option nothing takes, a dead import and a dead b
 the text "false" means true, so it is `draggable={false}`. It
 does not catch a wrong value passed to a parameter that has no type.
 
-To tighten it, in the order that finds the most: type the parameters of the modules you
-change (about 9,400 have none), then `noImplicitAny` a folder at a time.
+The folders listed in `tools/types.mjs` (`backend/api` so far) are held to more: everything
+there has a type, written or worked out (`noImplicitAny`). To tighten the rest, type the
+parameters of the modules you change (about 8,000 have none) and add the folder to that list
+once it has none left.
+
+## The api's own shapes
+
+`backend/api/types.ts` names what the api's files hand each other. `Rows` lists the accounts
+table's rows by sort key, so `store.get(pk, "card")` answers a `CardRow | null` and
+`store.query(pk, "log#")` a list of `LogRow`; a key made up at run time answers `Row`, whose
+fields may be anything. A new kind of row gets its type there. The rows were described from
+what the tests keep: a field an old row may lack is optional. `Message` is what a client sent
+and nobody has checked yet, so its fields are `any` on purpose: check each before using it.
 
 ## Missing values
 

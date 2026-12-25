@@ -133,6 +133,17 @@ import { majorMinor } from "../reels/tag.ts";
 import { resultOfKept } from "./kept.ts";
 import { deviceGameTarget, pitchGameTarget } from "./tags.ts";
 import { replayOpen } from "../../src/replay/window.ts";
+import type {
+  AccountsStore,
+  ApiReply,
+  ApiRequest,
+  DeviceGame,
+  KeptMatch,
+  Message,
+  ModeGameRow,
+  ModePolicy,
+  PitchStore,
+} from "./types.ts";
 
 // The reel function could not take a share's check in time: answered `why: "busy"`.
 export class ShareBusy extends Error {
@@ -162,7 +173,7 @@ export const gameAnswer = ({
   checked,
   ...line
 }: {
-  checked?: any;
+  checked?: boolean;
   [key: string]: any;
 }) =>
   checked === true || (line.variant && checked !== false)
@@ -200,32 +211,49 @@ export function createApi({
   // which build answers (build.ts): GET /health's { commit, bundle }
   build = async () => ({ commit: null, bundle: null }),
 }: {
-  store?: any;
+  store: PitchStore;
   routes?: string;
-  recordPush?: any;
-  keepReport?: any;
-  keepError?: any;
-  recordGame?: any;
-  backupReplay?: any;
-  checkShare?: any;
-  startVerify?: any;
-  startDeviceCheck?: any;
-  verifyMatch?: any;
-  checkSections?: any;
-  readGame?: any;
-  eraseGames?: any;
-  renderSheet?: any;
+  recordPush?: ((...args: any[]) => any) | null;
+  keepReport?: ((...args: any[]) => any) | null;
+  keepError?: ((...args: any[]) => any) | null;
+  recordGame?: ((...args: any[]) => any) | null;
+  backupReplay?: ((...args: any[]) => any) | null;
+  checkShare?: ((...args: any[]) => any) | null;
+  startVerify?: ((...args: any[]) => any) | null;
+  startDeviceCheck?: ((...args: any[]) => any) | null;
+  verifyMatch?: ((...args: any[]) => any) | null;
+  checkSections?: ((...args: any[]) => any) | null;
+  readGame?: ((...args: any[]) => any) | null;
+  eraseGames?: ((...args: any[]) => any) | null;
+  renderSheet?: ((...args: any[]) => any) | null;
   reelEngines?: any[];
   secret?: (...args: any[]) => any;
   origins?: any[];
-  originKey?: any;
-  policy?: any;
-  accounts?: any;
-  watch?: any;
-  badges?: any;
+  originKey?: { key: (...args: any[]) => any } | null;
+  policy?: ModePolicy;
+  accounts?: Omit<
+    Parameters<typeof createAccounts>[0],
+    "policy" | "pitches"
+  > | null;
+  watch?: {
+    apns: { send: (...args: any[]) => any } | null;
+    fcm?: { send: (...args: any[]) => any } | null;
+    limits?: Record<string, any>;
+    now?: (...args: any[]) => any;
+    store: AccountsStore;
+    web?: {
+      publicKey?: (...args: any[]) => any;
+      send: (...args: any[]) => any;
+    } | null;
+  } | null;
+  badges?: {
+    gifts?: (...args: any[]) => any;
+    runBadges: (...args: any[]) => any;
+    store: AccountsStore;
+  } | null;
   limits?: any;
   now?: (...args: any[]) => any;
-  pick?: any;
+  pick?: (...args: any[]) => any;
   log?: (...args: any[]) => any;
   build?: (...args: any[]) => any;
 }) {
@@ -237,13 +265,13 @@ export function createApi({
         routes === "all" || (routes === "push") === (path === "/push"),
     ),
   );
-  const expiry = (s) => Math.floor(now() / 1000) + s;
+  const expiry = (s: number) => Math.floor(now() / 1000) + s;
   // a product line: only what product.ts lets through
-  const did = (action, fields) => {
+  const did = (action: string, fields: Record<string, any> | undefined) => {
     const line = productLine(action, fields);
     if (line) log(line);
   };
-  const failed = (where, error) => log(errorLine(where, error));
+  const failed = (where: string, error: any) => log(errorLine(where, error));
   // badges (badges.ts): off unless the function is configured for them (BADGES=on)
   const badger = badges
     ? createBadges({
@@ -267,7 +295,7 @@ export function createApi({
       })
     : null;
   // accounts: createAccounts's options (accounts.ts) less the log, or null: closed
-  const accountRoutes = (policy) =>
+  const accountRoutes = (policy: ModePolicy) =>
     accounts
       ? createAccounts({
           policy,
@@ -294,7 +322,7 @@ export function createApi({
     : null;
   // a game mode's matches from Home, kept on their player's account
   const modeGames = account
-    ? createModeGames({ store: accounts.store, tags: account.tags, now })
+    ? createModeGames({ store: accounts!.store, tags: account.tags, now })
     : null;
   const receivePush = createPushReceiver({
     store,
@@ -317,7 +345,7 @@ export function createApi({
   // set, nothing is counted). Over a cap: 429 too-many, which the clients already read
   // as "try again later". A counter that cannot be written lets the record in: a lost
   // record is worse than one over the count.
-  async function withinDay(kind, bytes, t) {
+  async function withinDay(kind: string, bytes: number, t: number) {
     const cap = limits[`${kind}sPerDay`] ?? null;
     const bytesCap = limits[`${kind}BytesPerDay`] ?? null;
     if (cap == null && bytesCap == null) return;
@@ -348,7 +376,7 @@ export function createApi({
   // (keepError; API.md "An error report"). A store that fails is
   // logged and the report still answers ok: its log line is written. Over a cap: 429
   // too-many, which the clients ignore.
-  async function errorReport(req, msg) {
+  async function errorReport(req: ApiRequest, msg: Message) {
     const e = checkErrorReport(msg, req.body.length, limits);
     const t = now();
     const text = asciiJson(e);
@@ -390,7 +418,7 @@ export function createApi({
     return json(200, { ok: true });
   }
 
-  async function report(req, msg) {
+  async function report(req: ApiRequest, msg: Message) {
     if (msg?.r?.kind === ERROR_KIND) return errorReport(req, msg);
     const r = checkReport(msg, req.body.length, limits);
     if (!keepReport)
@@ -418,7 +446,12 @@ export function createApi({
   // caps. The narrowest first, so a game over its own share uses up nobody else's. A
   // network is kept only as a hash. A share that cannot be counted lets the game in, and
   // a game refused further on is given back to the shares that had counted it.
-  async function gameWithinDay(req, acct, bytes, t) {
+  async function gameWithinDay(
+    req: ApiRequest,
+    acct: string | null | undefined,
+    bytes: number,
+    t: number,
+  ) {
     const day = new Date(t).toISOString().slice(0, 10);
     const net = wideNetworkOf(req.ip);
     const network = net ? hash("net", net) : null;
@@ -428,7 +461,8 @@ export function createApi({
       network: all,
       guests,
     } = limits.gameShares ?? {};
-    const part = (cap, f) => (cap == null ? null : Math.ceil(cap * (f ?? 1)));
+    const part = (cap: number | null, f: number | undefined) =>
+      cap == null ? null : Math.ceil(cap * (f ?? 1));
     const held: any[] = [];
     const giveBack = async () => {
       for (const who of held)
@@ -480,7 +514,7 @@ export function createApi({
 
   // One more match from Home by this account this hour: each may be played again to check
   // it (API.md "The day's caps"). A count that cannot be made lets it in.
-  async function gameWithinHour(acct, t) {
+  async function gameWithinHour(acct: string, t: number) {
     const cap = limits.accountGamesPerHour ?? null;
     if (cap == null || !accounts) return;
     const hour = Math.floor(t / 3600_000);
@@ -502,7 +536,7 @@ export function createApi({
       );
   }
 
-  async function game(req, msg) {
+  async function game(req: ApiRequest, msg: Message) {
     // the computer against itself: a page open since before 4.0 still sends these. Taken,
     // so it logs no failure, and not kept (Jamie, 2026-12-24)
     if (msg?.g?.mode === "watch" && !startsMode(msg.g.start))
@@ -595,7 +629,7 @@ export function createApi({
               logged = await account.deviceLogged?.(
                 acct,
                 mk,
-                gameFacts(g).level,
+                gameFacts(g).level!,
                 typeof record === "string" ? record : null,
               );
               if (transfer && logged)
@@ -629,7 +663,7 @@ export function createApi({
   // and pays it. Sent again it is the same match (game-id.ts), and one
   // still waiting for its check is asked for again (mode-checks.ts). Nothing of Kubb's
   // is written.
-  async function modeGame(req, msg, g) {
+  async function modeGame(req: ApiRequest, msg: Message, g: DeviceGame) {
     const acct = (await account?.sessionAccount(req)) ?? null;
     if (msg.forAccount !== undefined && (!acct || acct !== msg.forAccount))
       throw new ApiError("account-changed", "The signed-in player changed.");
@@ -659,7 +693,7 @@ export function createApi({
     if (!recordGame || !startDeviceCheck)
       throw new ApiError("unavailable", "Matches are not kept here.");
     const t = now();
-    const say = (kept) =>
+    const say = (kept: string) =>
       log({ event: "mode-game", variant: from.variant, kept });
     let { id, row } = await modeGames!.homeOf(acct, from, gameIds(g));
     if (!row) {
@@ -672,7 +706,7 @@ export function createApi({
         await modeGames!.homeKept(acct, from, id, {
           at: t,
           record,
-          final: g.final,
+          final: g.final!,
           actions: g.actions.length,
         });
       } catch (error) {
@@ -682,14 +716,14 @@ export function createApi({
       row = await modeGames!.home(acct, from, id);
       // sent twice at once, or the account is being deleted: no row names this recording
       if (row?.record !== record && eraseGames)
-        await eraseGames([record]).catch((error) =>
+        await eraseGames([record]).catch((error: any) =>
           failed("mode game recording", error),
         );
       say("kept");
     } else say("had");
     if (row)
       try {
-        await modeChecks!.ask(acct, row);
+        await modeChecks!.ask(acct, row as ModeGameRow);
       } catch (error) {
         // the row is kept: the match sent again asks again
         failed("mode check ask", error);
@@ -702,11 +736,17 @@ export function createApi({
   // with every check a pitch's match has but the server's own record of it, then paid by
   // its mode's rules (mode-chips.ts). An engine or a revision that is not here gives no
   // verdict, and it is asked for again later (mode-checks.ts).
-  async function modeHomeCheck(job) {
+  async function modeHomeCheck(job: {
+    acct: string;
+    record: string;
+    t: number;
+    tries: number;
+    variant: string;
+  }) {
     const t0 = now();
     const tries = Number.isSafeInteger(job.tries) ? job.tries : 1;
     let g: any = null;
-    const say = (check, fields: any = {}) => {
+    const say = (check: string, fields: any = {}) => {
       log({
         event: "mode-check",
         ...(Number.isFinite(job.t) ? { ageMs: Math.max(0, t0 - job.t) } : {}),
@@ -768,21 +808,21 @@ export function createApi({
 
   // ---------- kept replays ----------
 
-  const codeOf = (x) => {
+  const codeOf = (x: string) => {
     if (typeof x !== "string" || !PITCH_CODE.test(x))
       throw new ApiError("bad-pitch", "That is not a pitch code.");
     return x;
   };
 
   // `n`: one match's replay (a series' or a rematch's earlier game), else the last
-  const gameOf = (x) => {
+  const gameOf = (x: string | null) => {
     if (x == null) return null;
     if (!/^[1-9][0-9]{0,3}$/.test(x))
       throw new ApiError("bad-message", "`n` must be a match number.");
     return Number(x);
   };
 
-  async function replay(req) {
+  async function replay(req: ApiRequest) {
     const code = codeOf(req.query.get("pitch"));
     const n = gameOf(req.query.get("n"));
     // a game mode's matches only when the request names the mode (API.md "Modes")
@@ -845,7 +885,9 @@ export function createApi({
   // match whole; a throw makes Lambda try again (twice), so only what may pass on a
   // second try throws: the reel function busy or failing, a store that cannot be written, a
   // list of games that has no line for the match yet.
-  async function verify(job) {
+  async function verify(
+    job: { made: number; n: number; pitch: string; tries?: number } | null,
+  ) {
     const t0 = now();
     const code =
       typeof job?.pitch === "string" && PITCH_CODE.test(job.pitch)
@@ -853,7 +895,7 @@ export function createApi({
         : null;
     const made = Number.isSafeInteger(job?.made) ? job.made : null;
     const n = Number.isSafeInteger(job?.n) && job.n >= 1 ? job.n : null;
-    const say = (verdict, fields: any = {}) => {
+    const say = (verdict: string, fields: any = {}) => {
       log({
         event: "verify",
         pitch: code,
@@ -878,7 +920,7 @@ export function createApi({
       ok = item.checked.ok === true;
     let engine: any = null;
     try {
-      engine = majorMinor(JSON.parse(item.data)?.engine);
+      engine = majorMinor(JSON.parse(item.data!)?.engine);
     } catch {
       engine = null;
     }
@@ -915,7 +957,7 @@ export function createApi({
         } catch (error) {
           // the reel function's two places taken: asked again
           // later, a fresh invocation each time, VERIFY_TRIES in all
-          const tries = Number.isSafeInteger(job.tries) ? job.tries : 1;
+          const tries = Number.isSafeInteger(job!.tries) ? job!.tries : 1;
           if (
             !(error instanceof ShareBusy) ||
             !startVerify ||
@@ -979,9 +1021,9 @@ export function createApi({
   // The positions kept while a pitch's match was played (push-receiver.ts): of a long one
   // every eighth action's, or every sixteenth's, so as not to read more than there is use
   // for. None when they cannot be read: the whole check needs none.
-  async function pitchPositions(code, item) {
+  async function pitchPositions(code: string, item: KeptMatch) {
     try {
-      const actions = JSON.parse(item.data).log.length;
+      const actions = JSON.parse(item.data!).log.length;
       let every = limits.positionEvery;
       while (actions / every > limits.positionsMax) every *= 2;
       const seqs: any[] = [];
@@ -1003,7 +1045,7 @@ export function createApi({
   // asynchronous invoke). An ask that fails is no unchecked pay: the check is made here,
   // in the request, instead.
   // A claim that cannot be made asks all the same: no pay goes unchecked.
-  async function claimCheck(acct, g) {
+  async function claimCheck(acct: string, g: DeviceGame) {
     try {
       return await badger!.claimCheck(acct, g);
     } catch (error) {
@@ -1012,7 +1054,10 @@ export function createApi({
     }
   }
 
-  async function askCheck(job, g) {
+  async function askCheck(
+    job: { acct: string; beta: boolean; record: string | null; t: number },
+    g: DeviceGame,
+  ) {
     try {
       if (!startDeviceCheck) throw new Error("no device checks here");
       await startDeviceCheck({ ...job, tries: 1 });
@@ -1035,14 +1080,22 @@ export function createApi({
   // runs are asked for, one after another (`proof`): a match known to be good, this one
   // again, the good one again. Only good, failed, good takes the pay back; anything else
   // leaves it. (Thirteen runs in a chain at most: Lambda may stop a loop at sixteen.)
-  async function deviceCheck(job) {
-    if (typeof job?.variant === "string") return modeHomeCheck(job);
+  async function deviceCheck(job: {
+    acct: string;
+    beta?: boolean;
+    proof?: string;
+    record: string;
+    t: number;
+    tries: number;
+    variant?: string;
+  }) {
+    if (typeof job?.variant === "string") return modeHomeCheck(job as any);
     const tries = Number.isSafeInteger(job?.tries) ? job.tries : 1;
     return checkDevice(job, await homeGame(job?.record), { tries });
   }
 
   // A match from Home read back from the games bucket, or null.
-  async function homeGame(record) {
+  async function homeGame(record: string | null) {
     if (typeof record !== "string" || !record.startsWith("games/browser/"))
       return null;
     const text = readGame ? await readGame(record) : null;
@@ -1055,7 +1108,7 @@ export function createApi({
 
   // How the checker does with a match known to be good on this engine: "ok", or why that
   // is not shown.
-  async function checkerNow(engine) {
+  async function checkerNow(engine: string | null) {
     try {
       const good = await homeGame(engine && (await badger!.goodRecord(engine)));
       if (!good) return "none";
@@ -1067,12 +1120,19 @@ export function createApi({
   }
 
   async function checkDevice(
-    job,
-    g,
+    job: {
+      acct: string;
+      beta?: boolean;
+      proof?: string;
+      record: string | null;
+      t: number;
+      tries?: number;
+    },
+    g: DeviceGame | null,
     { tries = 1, inline = false }: { tries?: number; inline?: boolean } = {},
   ) {
     const t0 = now();
-    const say = (check, fields: any = {}) => {
+    const say = (check: string, fields: any = {}) => {
       log({
         event: "device-check",
         ...(Number.isFinite(job?.t) ? { ageMs: Math.max(0, t0 - job.t) } : {}),
@@ -1090,7 +1150,7 @@ export function createApi({
     if (!acct) return say("bad-job");
     // asked again later, a fresh invocation each time, VERIFY_TRIES in all; then, for the
     // engine's own error, the proof above; else given up, the pay as it was
-    const again = async (why) => {
+    const again = async (why: string) => {
       const next =
         tries < VERIFY_TRIES
           ? { tries: tries + 1 }
@@ -1114,7 +1174,7 @@ export function createApi({
           known,
           ...(await badger.deviceUnread(acct, g)),
         });
-      await startDeviceCheck({ ...job, proof: "again" });
+      await startDeviceCheck!({ ...job, proof: "again" });
       return say("busy", { why, known });
     }
     let out;
@@ -1153,7 +1213,7 @@ export function createApi({
   // was, which each of them shows as a final "cannot be made right now", with no polling.
   // Nothing is read, written or started. The product line stays, so the dashboards show
   // how long older apps go on asking.
-  async function reel(req, msg) {
+  async function reel(req: ApiRequest, msg: Message) {
     const code = codeOf(msg?.pitch);
     did("reel", { outcome: "none", why: "unavailable" });
     return json(200, { pitch: code, v: 0, reel: null, why: "unavailable" });
@@ -1162,7 +1222,7 @@ export function createApi({
   // ---------- sharing a match against the computer ----------
 
   // A shared match's pitch is all there: its sealed state and its replay.
-  async function complete(code) {
+  async function complete(code: string) {
     const [state, kept] = await Promise.all([
       store.getState(code),
       store.getReplay(code),
@@ -1172,7 +1232,7 @@ export function createApi({
 
   // A shared match's tag: the sealed pitch's one game's, given the first time it is
   // asked for. Null when tags are closed (no accounts table) or it could not be had.
-  async function sharedTag(code) {
+  async function sharedTag(code: string) {
     if (!account?.tags) return null;
     try {
       const item = await store.getReplay(code);
@@ -1186,13 +1246,13 @@ export function createApi({
     }
   }
 
-  async function share(req, msg) {
+  async function share(req: ApiRequest, msg: Message) {
     const tags = {
       front: frontOf(msg?.g?.client),
       engine: engineOf(msg?.g?.engine),
     };
     // `again`: a match shared before, answered with the code it already has
-    const answer = async (code, why?, again = false) => {
+    const answer = async (code: string | null, why?: string, again = false) => {
       did("share", {
         ...tags,
         outcome: code ? (again ? "again" : "shared") : "refused",
@@ -1355,7 +1415,7 @@ export function createApi({
 
   // ---------- HTTP ----------
 
-  function cors(req) {
+  function cors(req: ApiRequest) {
     const origin = req.headers.origin;
     if (!origin) return {}; // the iPhone app and the pitch server send none
     if (!originAllowed(origin, origins))
@@ -1366,7 +1426,7 @@ export function createApi({
   // The origin gate (API.md "The origin gate"): with a key configured, a request that
   // did not come through CloudFront, which adds the key as ORIGIN_HEADER, is refused.
   // A key that cannot be read refuses too: the gate is on, so nothing passes unchecked.
-  async function gate(req) {
+  async function gate(req: ApiRequest) {
     if (!originKey) return;
     const given = req.headers[ORIGIN_HEADER];
     const key = await originKey.key();
@@ -1383,7 +1443,7 @@ export function createApi({
   // it took and, refused, the refusal's code, and for an app's call whether it came with
   // the origin header (`edge`, its presence only, never its value). Never the path of a
   // call that is not one of ours, a query, a header or a body.
-  async function handle(req) {
+  async function handle(req: ApiRequest) {
     const t0 = now();
     const seen = { route: "other", code: null, edge: null };
     const res = await respond(req, seen);
@@ -1401,7 +1461,10 @@ export function createApi({
     return res;
   }
 
-  async function respond(req, seen) {
+  async function respond(
+    req: ApiRequest,
+    seen: { code: any; edge: any; route: string },
+  ) {
     let extra: Record<string, any> = {};
     try {
       const path = String(req.path || "/")
@@ -1474,7 +1537,7 @@ export function createApi({
         throw new ApiError("bad-message", "Send JSON.");
       }
       if (!isObject(msg)) throw new ApiError("bad-message", "Send an object.");
-      const route = {
+      const route: Record<string, (...args: any[]) => any> = {
         "/report": report,
         "/game": game,
         "/reel": reel,
@@ -1511,9 +1574,14 @@ const HEADERS = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
 };
-const raw = (status, body) => ({ status, headers: { ...HEADERS }, body });
-const json = (status, value) => raw(status, asciiJson(value));
-const withHeaders = (res, extra) => ({
+const raw = (status: number, body: string) => ({
+  status,
+  headers: { ...HEADERS },
+  body,
+});
+const json = (status: number, value: Record<string, any>) =>
+  raw(status, asciiJson(value));
+const withHeaders = (res: ApiReply, extra: Record<string, any>) => ({
   ...res,
   headers: { ...res.headers, ...extra },
 });

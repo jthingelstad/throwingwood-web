@@ -6,10 +6,10 @@ export default {
     level,
     who,
   }: {
-    people?: any;
+    people: number;
     name?: any;
-    level?: any;
-    who?: any;
+    level: string;
+    who: string | null;
   }) {
     const where = name || "un terrain que tu suis";
     const count = people === 1 ? "1 joueur" : `${people} joueurs`;
@@ -17,7 +17,7 @@ export default {
       return `${who} arrive sur ${where}${level}. ${count} sur place. Touche pour rejoindre.`;
     return `${who ? who + " est" : count} sur ${where}${level}. Touche pour rejoindre.`;
   },
-  turn: (name) =>
+  turn: (name: string | null) =>
     `C’est ton tour${name ? ` sur ${name}` : ""}. Touche pour jouer.`,
   mail: {
     subject: "Connexion à Throwing Wood",
@@ -28,7 +28,7 @@ export default {
     instructions:
       "Touche le bouton pour te connecter, ou saisis le code là où tu l’as demandé.",
     yourCode: "Ton code",
-    preview: (code) =>
+    preview: (code: string) =>
       `Ton code est ${code}. Il est valable une seule fois, pendant 15 minutes.`,
     validity:
       "Le lien et le code sont valables une seule fois, pendant 15 minutes. Une nouvelle demande les remplace.",

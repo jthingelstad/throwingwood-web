@@ -76,18 +76,26 @@ import {
 import { gunzipSync, gzipSync } from "node:zlib";
 import { retryConflicts } from "./conflict-retry.ts";
 import { gameKey, gameLine, halfKey, positionKey, withSnap } from "./push.ts";
+import type {
+  Caps,
+  Fields,
+  GameLine,
+  PitchStore,
+  Row,
+  Sides,
+} from "./types.ts";
 
-const lost = (error) => error?.name === "ConditionalCheckFailedException";
-const refused = (error) =>
+const lost = (error: any) => error?.name === "ConditionalCheckFailedException";
+const refused = (error: any) =>
   error?.name === "TransactionCanceledException" &&
   (error.CancellationReasons ?? []).some(
-    (r) => r?.Code === "ConditionalCheckFailed",
+    (r: { Code: string }) => r?.Code === "ConditionalCheckFailed",
   );
-const zip = (text) => gzipSync(Buffer.from(text));
-const unzip = (z) => gunzipSync(Buffer.from(z)).toString();
+const zip = (text: string) => gzipSync(Buffer.from(text));
+const unzip = (z: Uint8Array) => gunzipSync(Buffer.from(z)).toString();
 
 // The state item from what core.ts keeps, and back.
-function stateItem(code, s) {
+function stateItem(code: string, s: Record<string, any>) {
   const item: Record<string, any> = {
     pk: `pitch#${code}`,
     sk: "state",
@@ -106,7 +114,7 @@ function stateItem(code, s) {
   return item;
 }
 
-function replayOf(item) {
+function replayOf(item: Row | null) {
   if (!item || !item.v || !item.z || !item.s) return null;
   return {
     v: item.v,
@@ -136,12 +144,12 @@ export function dynamoStore({
   now = Date.now,
 }: {
   client?: any;
-  table?: any;
+  table: string;
   now?: (...args: any[]) => any;
-}) {
+}): PitchStore {
   const seconds = () => Math.floor(now() / 1000);
 
-  async function get(pk, sk, fields: any = null) {
+  async function get(pk: string, sk: string, fields: any = null) {
     const { Item } = await client.send(
       new GetCommand({
         TableName: table,
@@ -149,9 +157,11 @@ export function dynamoStore({
         ConsistentRead: true,
         ...(fields
           ? {
-              ProjectionExpression: fields.map((_, i) => `#f${i}`).join(", "),
+              ProjectionExpression: fields
+                .map((_: string, i: number) => `#f${i}`)
+                .join(", "),
               ExpressionAttributeNames: Object.fromEntries(
-                fields.map((f, i) => [`#f${i}`, f]),
+                fields.map((f: string, i: number) => [`#f${i}`, f]),
               ),
             }
           : {}),
@@ -161,7 +171,7 @@ export function dynamoStore({
   }
 
   // One more on a day's counter, unless `cap` are counted already.
-  async function countDay(pk, cap, exp) {
+  async function countDay(pk: string, cap: number, exp: number) {
     try {
       await client.send(
         new UpdateCommand({
@@ -184,14 +194,18 @@ export function dynamoStore({
   // it would take the day past `bytesCap` bytes (either null: no such cap). DynamoDB's
   // conditions do no arithmetic, so the bytes left are worked out here.
   async function countDayBytes(
-    pk,
-    { cap, bytesCap, bytes }: { cap?: any; bytesCap?: any; bytes?: any },
-    exp,
+    pk: string,
+    {
+      cap,
+      bytesCap,
+      bytes,
+    }: { cap: number | null; bytesCap: number | null; bytes: number },
+    exp: number,
     sk = "count",
   ) {
     if (bytesCap != null && bytes > bytesCap) return false;
     const parts: any[] = [];
-    const values = { ":one": 1, ":bytes": bytes, ":exp": exp };
+    const values: Fields = { ":one": 1, ":bytes": bytes, ":exp": exp };
     if (cap != null) {
       parts.push("#n < :cap");
       values[":cap"] = cap;
@@ -227,7 +241,23 @@ export function dynamoStore({
   // is gone. Twice round, because the two pushes of a match can race to make its item:
   // the loser finds the winner's item and sets its own fields on it. True when this call
   // wrote.
-  async function patchHalf(code, match, fields, extra) {
+  async function patchHalf(
+    code: string,
+    match: { made: number; n: number },
+    fields: {
+      accounts?: Sides<any>;
+      exp: number;
+      hash?: string | null;
+      s?: Buffer;
+      v?: number;
+      z?: Buffer;
+    },
+    extra: {
+      condition: string;
+      names: Record<string, any>;
+      values: Record<string, any>;
+    },
+  ) {
     const Key = { pk: `pitch#${code}`, sk: halfKey(match) };
     const names = Object.keys(fields);
     for (let round = 0; round < 2; round++) {
@@ -247,7 +277,9 @@ export function dynamoStore({
             ExpressionAttributeValues: {
               ":now": seconds(),
               ...extra.values,
-              ...Object.fromEntries(names.map((f, i) => [`:f${i}`, fields[f]])),
+              ...Object.fromEntries(
+                names.map((f, i) => [`:f${i}`, (fields as Fields)[f]]),
+              ),
             },
           }),
         );
@@ -277,7 +309,7 @@ export function dynamoStore({
   // item (read after this push's own write, so of two racing pushes the later sees both).
   // Never over a later match, a sealed (shared) pitch, or the same replay kept later.
   // Then the half item goes: its match's replay is whole, or a later one is.
-  async function promote(code, match) {
+  async function promote(code: string, match: { made: number; n: number }) {
     const pk = `pitch#${code}`;
     const sk = halfKey(match);
     const h = await get(pk, sk);
@@ -339,13 +371,18 @@ export function dynamoStore({
 
   // One more line on the pitch's list of games (its own n replaced), read then written
   // on the count it was read at; a few tries when two pushes cross.
-  async function listGame(code, made, line, exp) {
+  async function listGame(
+    code: string,
+    made: number,
+    line: GameLine,
+    exp: number,
+  ) {
     const pk = `pitch#${code}`;
     for (let tries = 0; tries < 4; tries++) {
       const had = await get(pk, "games");
       if (had && had.made > made) return;
       const keep = had && had.made === made ? had.list : [];
-      const list = [...keep.filter((x) => x.n !== line.n), line].sort(
+      const list = [...keep.filter((x: GameLine) => x.n !== line.n), line].sort(
         (a, b) => a.n - b.n,
       );
       try {
@@ -381,7 +418,10 @@ export function dynamoStore({
   // pitch's game n), or the pitch's replay is this very match, or the pitch is sealed.
   // A later match's replay does not cover it: pushes of matches in a row may cross,
   // and each game keeps its own replay (Codex on PR 269).
-  async function covered(code, { made, n }: { made?: any; n?: any }) {
+  async function covered(
+    code: string,
+    { made, n }: { made: number; n: number },
+  ) {
     const pk = `pitch#${code}`;
     const fields = ["made", "n", "sealed", "exp"];
     const g = await get(pk, gameKey(n), fields);
@@ -393,7 +433,23 @@ export function dynamoStore({
   // A half written (or found written: a push sent again), then the replay made whole if
   // it can be. The promotion runs on a duplicate too, in case the first try stopped
   // between the two writes.
-  async function half(code, match, fields, extra) {
+  async function half(
+    code: string,
+    match: { made: number; n: number },
+    fields: {
+      accounts?: Sides<any>;
+      exp: number;
+      hash?: string | null;
+      s?: Buffer;
+      v?: number;
+      z?: Buffer;
+    },
+    extra: {
+      condition: string;
+      names: Record<string, any>;
+      values: Record<string, any>;
+    },
+  ) {
     if (await covered(code, match)) return false;
     const wrote = await patchHalf(code, match, fields, extra);
     await promote(code, match);
@@ -404,14 +460,20 @@ export function dynamoStore({
     // the pitch was made (an `open` push): kept unless an item for a later `made` is
     // there; true when written
     async putOpen(
-      code,
+      code: string,
       {
         made,
         host,
         maker = null,
         variant = null,
         exp,
-      }: { made?: any; host?: any; maker?: any; variant?: any; exp?: any },
+      }: {
+        made: number;
+        host: string | null;
+        maker?: any;
+        variant?: any;
+        exp: number;
+      },
     ) {
       try {
         await client.send(
@@ -439,13 +501,13 @@ export function dynamoStore({
       }
     },
     // the pitch's `open` item: { made, host, maker? }, or null
-    async getOpen(code) {
+    async getOpen(code: string) {
       const item = await get(`pitch#${code}`, "open");
       if (!item) return null;
       const { pk, sk, ...rest } = item;
       return rest;
     },
-    async getState(code) {
+    async getState(code: string) {
       const item = await get(`pitch#${code}`, "state");
       if (!item) return null;
       const { pk, sk, z, ...rest } = item;
@@ -457,7 +519,7 @@ export function dynamoStore({
         snap: unzip(z),
       };
     },
-    async putState(code, state, prevRev) {
+    async putState(code: string, state: Record<string, any>, prevRev: number) {
       const fresh = prevRev === 0;
       try {
         await client.send(
@@ -484,14 +546,14 @@ export function dynamoStore({
 
     // a match's snapshot after action `seq`, for its check in sections
     putPosition: (
-      code,
+      code: string,
       {
         made,
         n,
         seq,
         snap,
         exp,
-      }: { made?: any; n?: any; seq?: any; snap?: any; exp?: any },
+      }: { made: number; n: number; seq: number; snap: string; exp: number },
     ) =>
       client.send(
         new PutCommand({
@@ -506,18 +568,25 @@ export function dynamoStore({
       ),
     // the ones there are of `seqs`, as [[seq, snapshot], ...] in their order
     async getPositions(
-      code,
-      { made, n, seqs }: { made?: any; n?: any; seqs?: any },
+      code: string,
+      { made, n, seqs }: { made: number; n: number; seqs: number[] },
     ) {
       const items = await Promise.all(
-        seqs.map((seq) => get(`pitch#${code}`, positionKey({ made, n, seq }))),
+        seqs.map((seq: number) =>
+          get(`pitch#${code}`, positionKey({ made, n, seq })),
+        ),
       );
       return items.flatMap((x, i) => (x?.z ? [[seqs[i], unzip(x.z)]] : []));
     },
 
     putFinal: (
-      code,
-      { made, n, snap, exp }: { made?: any; n?: any; snap?: any; exp?: any },
+      code: string,
+      {
+        made,
+        n,
+        snap,
+        exp,
+      }: { made: number; n: number; snap: string; exp: number },
     ) =>
       half(
         code,
@@ -531,7 +600,7 @@ export function dynamoStore({
       ),
 
     putKept: (
-      code,
+      code: string,
       {
         made,
         n,
@@ -548,20 +617,20 @@ export function dynamoStore({
         started = null,
         exp,
       }: {
-        made?: any;
-        n?: any;
-        v?: any;
-        data?: any;
-        hash?: any;
+        made: number;
+        n: number;
+        v: number;
+        data: string;
+        hash?: string | null;
         cpu?: any;
         level?: any;
-        accounts?: any;
+        accounts?: Sides<any> | null;
         badge?: any;
         emotes?: any;
         social?: boolean;
         variant?: any;
         started?: any;
-        exp?: any;
+        exp: number;
       },
     ) =>
       half(
@@ -590,7 +659,7 @@ export function dynamoStore({
     // Only resume a duplicate that used transactional social writes. Older
     // keeps have no receipts and must never be counted again.
     async resumeSocial(
-      code,
+      code: string,
       { made, n, v, hash }: { made?: any; n?: any; v?: any; hash?: any },
     ) {
       const pk = `pitch#${code}`;
@@ -603,18 +672,18 @@ export function dynamoStore({
         row.hash === hash
       );
     },
-    async getReplay(code) {
+    async getReplay(code: string) {
       return replayOf(await get(`pitch#${code}`, "replay"));
     },
 
     // the pitch's finished matches, one line each, by n ([] when none is listed)
-    async getGames(code) {
+    async getGames(code: string) {
       return (await get(`pitch#${code}`, "games"))?.list ?? [];
     },
 
     // match n's own replay (`game#<n>`), or the pitch's `replay` when that is match n
     // (a shared match, or one kept before games had items of their own)
-    async getGame(code, n) {
+    async getGame(code: string, n: number) {
       const game = replayOf(await get(`pitch#${code}`, gameKey(n)));
       if (game) return game;
       const last = replayOf(await get(`pitch#${code}`, "replay"));
@@ -631,14 +700,14 @@ export function dynamoStore({
     // `old`: the mode's rules changed since (mode-games.ts OLD_RULES), so the match is
     // marked and asked about no more, and its line keeps the result it had
     async putChecked(
-      code,
+      code: string,
       {
         made,
         n,
         v,
         ok,
         old = false,
-      }: { made?: any; n?: any; v?: any; ok?: any; old?: boolean },
+      }: { made: number; n: number; v: number; ok: boolean; old?: boolean },
     ) {
       const pk = `pitch#${code}`;
       const checked = { v, ok, ...(old ? { old: true } : {}) };
@@ -673,7 +742,7 @@ export function dynamoStore({
       for (let tries = 0; tries < 4; tries++) {
         const had = await get(pk, "games");
         if (!had || had.made !== made) return "gone";
-        const line = had.list.find((x) => x.n === n && x.v === v);
+        const line = had.list.find((x: GameLine) => x.n === n && x.v === v);
         if (!line) return "unlisted";
         try {
           await client.send(
@@ -681,7 +750,7 @@ export function dynamoStore({
               TableName: table,
               Item: {
                 ...had,
-                list: had.list.map((x) =>
+                list: had.list.map((x: GameLine) =>
                   x === line ? { ...x, checked: ok } : x,
                 ),
                 c: (had.c ?? 0) + 1,
@@ -699,7 +768,7 @@ export function dynamoStore({
       throw new Error("the list of games kept changing");
     },
 
-    async getShare(hash) {
+    async getShare(hash: string) {
       const item = await get(`share#${hash}`, "share");
       return item ? { code: item.code, exp: item.exp } : null;
     },
@@ -708,9 +777,25 @@ export function dynamoStore({
     // only under a code not in use; the key only when there is none (or it still names
     // `stale`). False when a condition failed.
     async keepShare(
-      hash,
-      code,
-      { state, replay }: { state?: any; replay?: any },
+      hash: string,
+      code: string,
+      {
+        state,
+        replay,
+      }: {
+        state: Record<string, any>;
+        replay: {
+          cpu?: string | null;
+          data: string;
+          exp: number;
+          hash?: string | null;
+          level?: string | null;
+          made: number;
+          n: number;
+          snap: string;
+          v: number;
+        };
+      },
       { stale = null }: { stale?: any } = {},
     ) {
       const kept: Record<string, any> = {
@@ -734,7 +819,7 @@ export function dynamoStore({
           ExpressionAttributeNames: { "#exp": "exp" },
           ExpressionAttributeValues: { ":now": seconds() },
         };
-        const put = (Item, condition: any = fresh) => ({
+        const put = (Item: Record<string, any>, condition: any = fresh) => ({
           Put: { TableName: table, Item, ...condition },
         });
         return client.send(
@@ -771,16 +856,17 @@ export function dynamoStore({
         throw error;
       }
     },
-    countShare: (day, cap, exp) => countDay(`shares#${day}`, cap, exp),
+    countShare: (day: string, cap: number, exp: number) =>
+      countDay(`shares#${day}`, cap, exp),
     // kind "game" or "report": games#<day>, reports#<day>
-    countRecord: (kind, day, caps, exp) =>
+    countRecord: (kind: string, day: string, caps: Caps, exp: number) =>
       countDayBytes(`${kind}s#${day}`, caps, exp),
     // one share of the day's games (`who`: an account's, a network's, the guests'):
     // games#<day> | share#<who> (the role's games# keys already)
-    countGameShare: (day, who, caps, exp) =>
+    countGameShare: (day: string, who: string, caps: Caps, exp: number) =>
       countDayBytes(`games#${day}`, caps, exp, `share#${who}`),
     // one counted there and then refused: taken off again
-    returnGameShare: (day, who, bytes) =>
+    returnGameShare: (day: string, who: string, bytes: number) =>
       client.send(
         new UpdateCommand({
           TableName: table,
@@ -792,10 +878,10 @@ export function dynamoStore({
         }),
       ),
     // the web game's error reports: reports#<day> | errors (the role's reports# keys)
-    countErrors: (day, caps, exp) =>
+    countErrors: (day: string, caps: Caps, exp: number) =>
       countDayBytes(`reports#${day}`, caps, exp, "errors"),
     // the pitch server's pushes: games#<day> | pushes (the role's games# keys already)
-    countPushes: (day, caps, exp) =>
+    countPushes: (day: string, caps: Caps, exp: number) =>
       countDayBytes(`games#${day}`, caps, exp, "pushes"),
   };
 }

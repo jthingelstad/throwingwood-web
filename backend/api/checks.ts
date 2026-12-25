@@ -26,6 +26,7 @@ import {
   crumbsProblem,
   gameProblem,
 } from "../../src/net/error-detail.ts";
+import type { LoggedAction, Message } from "./types.ts";
 
 export const LIMITS = Object.freeze({
   bodyBytes: 300 * 1024, // a whole request body from a player (not a push)
@@ -140,8 +141,8 @@ export class ApiError extends Error {
   declare body: any;
 
   constructor(
-    code,
-    message,
+    code: string,
+    message: string,
     status: any = statusOf(code),
     headers: any = {},
     body: any = {},
@@ -154,7 +155,7 @@ export class ApiError extends Error {
   }
 }
 
-const STATUS = {
+const STATUS: Record<string, number> = {
   "bad-message": 400,
   "bad-pitch": 400,
   "bad-signature": 401,
@@ -196,18 +197,18 @@ const STATUS = {
   "bad-variant": 400,
   variant: 403,
 };
-function statusOf(code) {
+function statusOf(code: string) {
   return STATUS[code] ?? 400;
 }
 
-export const isObject = (x) =>
+export const isObject = (x: any) =>
   x !== null && typeof x === "object" && !Array.isArray(x);
 
 const BACKSLASH = String.fromCharCode(92);
 
 // JSON with every character above "~" written as a backslash-u escape: the text is pure
 // ASCII, so its length is its size in bytes.
-export function asciiJson(value) {
+export function asciiJson(value: any) {
   return JSON.stringify(value).replace(
     /[^\x00-\x7e]/g,
     (c) => BACKSLASH + "u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
@@ -218,7 +219,7 @@ const fail: (code: any, message: any) => never = (code, message) => {
   throw new ApiError(code, message);
 };
 
-function checkTags(x) {
+function checkTags(x: Record<string, any>) {
   if (x.client !== undefined && x.client !== null)
     if (typeof x.client !== "string" || !CLIENT_TAG.test(x.client))
       fail(
@@ -239,7 +240,7 @@ const LANGUAGE_TAG = /^[a-z]{2}$/;
 // `paint`, where the player painted on the picture of the pitch, is held to its shape
 // and limits (src/net/paint.ts); `selectedPieces` from older clients passes as it is.
 // `bytes` is the request body's size. Returns the report to keep, with its `kind` set.
-export function checkReport(msg, bytes, limits: any = LIMITS) {
+export function checkReport(msg: Message, bytes: number, limits: any = LIMITS) {
   if (bytes > limits.reportBytes)
     fail("too-big", `A report is limited to ${limits.reportBytes} bytes.`);
   const r = msg?.r;
@@ -299,7 +300,11 @@ export function checkReport(msg, bytes, limits: any = LIMITS) {
 // the message and stack scrubbed again (no query, fragment or pitch code), `sig`, a
 // short hash of the source, the message and the stack's first frame, and `fp`, the
 // fingerprint that groups one fault's reports across builds (errorFingerprint).
-export function checkErrorReport(msg, bytes, limits: any = LIMITS) {
+export function checkErrorReport(
+  msg: Message,
+  bytes: number,
+  limits: any = LIMITS,
+) {
   if (bytes > limits.errorBytes)
     fail(
       "too-big",
@@ -329,18 +334,21 @@ export function checkErrorReport(msg, bytes, limits: any = LIMITS) {
         `\`stack\` is limited to ${limits.errorStackChars} characters.`,
       );
   }
-  const tag = (k, ok) => {
+  const tag = (k: string, ok: (...args: any[]) => any) => {
     if (r[k] !== undefined && !ok(r[k]))
       fail("bad-message", `The error's \`${k}\` is not one the game has.`);
   };
-  tag("version", (v) => typeof v === "string" && VERSION_TAG.test(v));
-  tag("commit", (v) => typeof v === "string" && COMMIT_TAG.test(v));
-  tag("mode", (v) => ERROR_MODES.includes(v));
-  tag("os", (v) => ERROR_OSES.includes(v));
-  tag("browser", (v) => ERROR_BROWSERS.includes(v));
-  tag("installed", (v) => typeof v === "boolean");
-  tag("build", (v) => typeof v === "string" && BUILD_TAG.test(v));
-  tag("client", (v) => v === null || ERROR_CLIENTS.includes(v));
+  tag("version", (v: string) => typeof v === "string" && VERSION_TAG.test(v));
+  tag("commit", (v: string) => typeof v === "string" && COMMIT_TAG.test(v));
+  tag("mode", (v: string) => ERROR_MODES.includes(v));
+  tag("os", (v: string) => ERROR_OSES.includes(v));
+  tag("browser", (v: string) => ERROR_BROWSERS.includes(v));
+  tag("installed", (v: boolean | string) => typeof v === "boolean");
+  tag(
+    "build",
+    (v: number | string) => typeof v === "string" && BUILD_TAG.test(v),
+  );
+  tag("client", (v: string | null) => v === null || ERROR_CLIENTS.includes(v));
   if (APP_CLIENTS.includes(r.client))
     for (const k of WEB_ONLY_FIELDS)
       if (r[k] !== undefined)
@@ -353,7 +361,7 @@ export function checkErrorReport(msg, bytes, limits: any = LIMITS) {
   if (r.v !== undefined && r.v !== DETAIL_VERSION)
     fail("bad-message", `The error report's \`v\` is ${DETAIL_VERSION}.`);
   const dropped: any[] = [];
-  const part = (k, problem) => {
+  const part = (k: string, problem: (...args: any[]) => any) => {
     if (r[k] === undefined) return;
     if (problem(r[k])) {
       delete out[k];
@@ -375,7 +383,7 @@ export function checkErrorReport(msg, bytes, limits: any = LIMITS) {
 // An error's text with what changes from one report of it to the next taken out:
 // numbers (and 0x runs) become "#", so "index 12 out of range" and "index 40 out of
 // range" are one error.
-export const errorShape = (text) =>
+export const errorShape = (text: string) =>
   String(text ?? "")
     .replace(/0x[0-9a-f]+/gi, "#")
     .replace(/\d+/g, "#");
@@ -384,7 +392,7 @@ export const errorShape = (text) =>
 // origin (play. or the website), the bundle's content hash (esbuild's `[name]-[hash]`)
 // and every number (line and column), so one error keeps its fingerprint across
 // releases and hosts.
-export const frameShape = (frame) =>
+export const frameShape = (frame: string) =>
   errorShape(
     String(frame ?? "")
       .trim()
@@ -394,7 +402,7 @@ export const frameShape = (frame) =>
 
 // The first `n` lines of a stack that name a place (file:line:col), as firstFrame
 // finds the first.
-export function topFrames(stack, n = 3) {
+export function topFrames(stack: string | undefined, n = 3) {
   const out: any[] = [];
   for (const line of String(stack ?? "").split("\n")) {
     if (out.length >= n) break;
@@ -407,7 +415,7 @@ export function topFrames(stack, n = 3) {
 // message with the numbers taken out and its top three frames, shaped as above, hashed
 // to 16 hex characters. The same fault from any build, host or device of one client
 // shares it; `sig` (source, message, first frame as sent) stays as it was for the log.
-export function errorFingerprint(e) {
+export function errorFingerprint(e: Record<string, any>) {
   const frames = topFrames(e?.stack).map(frameShape).join("\n");
   return createHash("sha256")
     .update(`${e?.client ?? "unknown"}|${errorShape(e?.message)}|${frames}`)
@@ -418,7 +426,7 @@ export function errorFingerprint(e) {
 // A recorded one-device match: { g: { mode, start, actions, hashes?, file?, final?, client?, engine?, ... } }.
 // `positions` (API.md "Checked in sections") are over and above gameBytes, within a whole
 // body; what they hold is the check's to judge, and a match is taken whatever they are.
-export function checkGame(msg, bytes, limits: any = LIMITS) {
+export function checkGame(msg: Message, bytes: number, limits: any = LIMITS) {
   const extra = Array.isArray(msg?.g?.positions)
     ? `,"positions":${asciiJson(msg.g.positions)}`.length
     : 0;
@@ -447,7 +455,9 @@ export function checkGame(msg, bytes, limits: any = LIMITS) {
     if (
       !Array.isArray(g.hashes) ||
       g.hashes.length !== g.actions.length ||
-      !g.hashes.every((x) => typeof x === "number" || typeof x === "string")
+      !g.hashes.every(
+        (x: number | string) => typeof x === "number" || typeof x === "string",
+      )
     )
       fail("bad-message", "`hashes` must be one hash an action.");
   }
@@ -466,16 +476,16 @@ export function checkGame(msg, bytes, limits: any = LIMITS) {
 }
 
 // Whether lists and objects nest more than `left` deep.
-const deeper = (x, left) =>
+const deeper = (x: any, left: number): boolean =>
   typeof x === "object" &&
   x !== null &&
   (left <= 0 || Object.values(x).some((v) => deeper(v, left - 1)));
 
 // A whole seed too large to be read exactly names no one game (every client's is under
 // 2^31). Anything else that is wrong with a start is the engine's to refuse.
-function seedReads(start) {
+function seedReads(start: string) {
   try {
-    const seed = JSON.parse(start)?.opts?.seed;
+    const seed = JSON.parse(start!)?.opts?.seed;
     return !Number.isInteger(seed) || Number.isSafeInteger(seed);
   } catch {
     return true;
@@ -485,7 +495,7 @@ function seedReads(start) {
 // A share: { g: { client?, engine, start, log, end } }. Returns { g } to check (`client`
 // checked and dropped), or { why: "too-long" }. The function knows no Kubb: what the
 // match is, the reel function checks.
-export function checkShare(msg, bytes, limits: any = LIMITS) {
+export function checkShare(msg: Message, bytes: number, limits: any = LIMITS) {
   const g = msg?.g;
   if (!isObject(g)) fail("bad-message", "`g` must be the match.");
   checkTags(g);
@@ -495,7 +505,7 @@ export function checkShare(msg, bytes, limits: any = LIMITS) {
     fail("bad-message", "`start` must be the match's first snapshot.");
   if (
     !Array.isArray(g.log) ||
-    !g.log.every((e) => isObject(e) && isObject(e.a))
+    !g.log.every((e: LoggedAction) => isObject(e) && isObject(e.a))
   )
     fail("bad-message", "`log` must be a list of { a: <action> }.");
   const end = g.end;
@@ -524,7 +534,12 @@ export function checkShare(msg, bytes, limits: any = LIMITS) {
 
 // What a share is known by, so the same match shared again gets the same link: the
 // SHA-256 of its first snapshot and its log, as sent.
-export const shareHash = (g) =>
+export const shareHash = (g: {
+  end: { throws: number; winner: string };
+  engine: string;
+  log: LoggedAction[];
+  start: string;
+}) =>
   createHash("sha256")
     .update(asciiJson([g.start, g.log]))
     .digest("hex");
@@ -551,7 +566,13 @@ export function newPitchCode(
 // count differs), and a start that is not a snapshot (JSON with its `opts`). Null when
 // it may go on. A match with no throw at all (a resignation) is not refused here: the
 // reel function takes one.
-export function shareProblem(g) {
+export function shareProblem(g: {
+  client?: string;
+  end: { throws: number; winner?: string };
+  engine?: string;
+  log: LoggedAction[];
+  start: string;
+}) {
   if (!g.log.length) return "does-not-replay";
   let throws = 0;
   for (const e of g.log) {
@@ -572,9 +593,9 @@ export function shareProblem(g) {
 }
 
 // Whether a match's first snapshot is a game mode's.
-export function startsMode(start) {
+export function startsMode(start: string | undefined) {
   try {
-    const s = JSON.parse(start);
+    const s = JSON.parse(start!);
     return Boolean(s?.opts?.variant || s?.save?.game?.variant);
   } catch {
     return false;
@@ -583,7 +604,10 @@ export function startsMode(start) {
 
 // The origin gate's key against what a request carried, in constant time: both are
 // hashed first, so neither their lengths nor their bytes show in the time it takes.
-export function originKeyMatches(given, key) {
+export function originKeyMatches(
+  given: string | undefined,
+  key: string | null,
+) {
   if (typeof given !== "string" || typeof key !== "string" || !key)
     return false;
   const a = createHash("sha256").update(given).digest();
@@ -594,7 +618,7 @@ export function originKeyMatches(given, key) {
 // The day's caps on stored matches and reports from the function's environment
 // (infra/pitches.json): a whole number above 0 is a cap; absent, empty or 0 is none.
 export function capsFromEnv(env: any = {}) {
-  const n = (name) => {
+  const n = (name: string) => {
     const v = Number(env[name]);
     return Number.isSafeInteger(v) && v > 0 ? v : null;
   };
@@ -608,14 +632,14 @@ export function capsFromEnv(env: any = {}) {
 
 // The CORS filter. `allowed` is a list of origins; an entry without a port matches any
 // port ("http://localhost" allows http://localhost:5173).
-export function originAllowed(origin, allowed) {
+export function originAllowed(origin: string, allowed: string[]) {
   let o;
   try {
     o = new URL(origin);
   } catch {
     return false;
   }
-  return allowed.some((entry) => {
+  return allowed.some((entry: string) => {
     let a;
     try {
       a = new URL(entry);
@@ -630,7 +654,7 @@ export function originAllowed(origin, allowed) {
   });
 }
 
-export function parseOrigins(text) {
+export function parseOrigins(text: string | null | undefined) {
   return String(text ?? "")
     .split(",")
     .map((s) => s.trim())
