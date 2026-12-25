@@ -121,7 +121,8 @@ browserTest(
         await page.goto(link);
         const card = page.locator("[data-test=welcome]");
         await card.waitFor({ timeout: 30000 });
-        assert.match(await card.innerText(), /Hazelgrove/i);
+        // (who is there comes with the pitch, a moment after the card)
+        await card.getByText(/Hazelgrove/i).waitFor({ timeout: 30000 });
         assert.match(await card.innerText(), /Power Kubb/i);
         // the mode's own picture, drawn
         await page.waitForFunction(
