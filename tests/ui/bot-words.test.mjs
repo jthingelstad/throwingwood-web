@@ -229,11 +229,9 @@ test("a Backyard side of several shows its players' names joined; the match keep
     teams: { A: "Team A", B: "Team B" },
     setup: { thrower: { name: "Marta" } },
   };
-  assert.equal(
-    headerName("TEAM A: MARTA", need, sides),
-    "Marta & Club Bot: Marta",
-  );
-  assert.equal(headerName("TEAM A: MARTA", need), "Team A: Marta");
+  // the thrower alone; the side's own name where the whole side acts
+  assert.equal(headerName("TEAM A: MARTA", need, sides), "Marta");
+  assert.equal(headerName("TEAM A", need, sides), "Marta & Club Bot");
   assert.match(
     mapSummary({ need: { ...need, standing: { A: 5, B: 4 } }, sides }),
     /^Map of the pitch: Marta & Club Bot 5 kubbs standing, Pro Bot, Pro Bot 2 & Club Bot 4\.$/,

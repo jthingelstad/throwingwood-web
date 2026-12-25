@@ -63,6 +63,8 @@
 .strip-face .face {
   width: 100%;
   height: 100%;
+  /* not the gap a picture keeps in a line of words */
+  margin: 0;
 }
 .strip-side {
   display: flex;

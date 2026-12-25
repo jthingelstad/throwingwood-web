@@ -2239,26 +2239,33 @@ export class Game {
         : this.mode === "match" && !many
           ? (this.sideFace?.(X) ?? null)
           : null;
-    const name = many
+    // a side of several, the Backyard's or a shared pitch's
+    const several = this.mode === "match" && this.lineup(X).length > 1;
+    const name = several
       ? mine
         ? X === mine
           ? phrase("Us")
           : phrase("Them")
-        : many
+        : (many ?? team)
       : cpu
         ? bot.name || botName(bot.bot ?? "club")
         : (X === mine && profileName()) || team;
     return { face, name };
   }
 
-  // The first bot on side X of this match's lineup ({ name, bot }), or null.
-  lineupBot(X) {
+  // Who is on side X of this match, as it started (end-sides.js soloSides).
+  lineup(X) {
     const start = this.trail?.start;
     if (this.lineupFor !== start) {
       this.lineupFor = start;
       this.lineupSides = start ? soloSides(start, { name: "" }) : null;
     }
-    const p = this.lineupSides?.[X]?.[0];
+    return this.lineupSides?.[X] ?? [];
+  }
+
+  // The first bot on side X, where it plays first there ({ name, bot }), or null.
+  lineupBot(X) {
+    const p = this.lineup(X)[0];
     return p?.bot ? p : null;
   }
 
