@@ -201,7 +201,7 @@ test("Pick a pitch: the frame at once, the Backyard first, the api's rows in its
       assert.equal(titles[3], "#K7QM3RXE");
       const lines = await texts(page, "[data-test=pick-row] .pick-row-line");
       assert.match(lines[0], /^Beach · .*Sam playing$/);
-      assert.equal(lines[2], "Tournament · 40 watching");
+      assert.equal(lines[2], "Tournament · 4 playing · 40 watching");
       assert.equal(lines[3], "Mars · no games yet");
       // JOIN on a free seat and a house, WATCH on a full game, else the card's chevron
       const acts = await page.$$eval("[data-test=pick-row]", (els) =>
