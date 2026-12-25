@@ -512,6 +512,7 @@ export function makeTournament({ reduced = false } = {}) {
     setOf: daySetOf,
     light: DAYLIGHT,
     paint: PAINTS.tournament.paint,
+    mapPaint: TOURNAMENT.ground, // the map wears the pitch's own colours
     clearing: null,
     cone: TOURNAMENT.cone,
     sky: drawSky,
