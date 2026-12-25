@@ -693,6 +693,11 @@ body.embed .replay-controls {
   letter-spacing: 0.05em;
   pointer-events: none;
 }
+/* a throw's result comes to the same place: the hint steps aside while it shows */
+#ui:has(> .center > :is(.flag, .verdicts, .rest):not([hidden], :empty))
+  .cam-hint {
+  visibility: hidden;
+}
 /* a replay has the bottom: the bar goes where the emote button would be */
 .replaying .cam-bar {
   bottom: auto;
