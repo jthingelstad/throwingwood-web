@@ -109,6 +109,9 @@
   border-radius: 0;
 }
 .you-page.pitch-card > .you-sheet-head {
+  /* its line is as wide as the column's others, not the window's */
+  margin-inline: max(18px, calc((100% - 560px) / 2));
+  padding-inline: 0;
   border-bottom: 2px solid #ecd09a;
 }
 .you-sheet-head {
