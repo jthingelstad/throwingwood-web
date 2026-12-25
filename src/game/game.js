@@ -741,16 +741,17 @@ export class Game {
     // (engine 1.4.1) a raise by hand made here for the other side likewise, so the held
     // raise camera stands over that side's kubbs from the raiser's own side, not from
     // this end (the iPhone app's PR 65)
+    // (and a kubb a mode asks to be put down: its camera stands over that side's baseline)
+    const acting = ["throw", "togo", "raise"].includes(need?.kind)
+      ? need.side
+      : modePlace(need)?.side;
     if (
       side &&
-      (need?.kind === "throw" ||
-        need?.kind === "togo" ||
-        need?.kind === "raise") &&
-      (need.side === "A" || need.side === "B") &&
-      need.side !== side &&
+      (acting === "A" || acting === "B") &&
+      acting !== side &&
       this.mayAct(need)
     )
-      side = need.side;
+      side = acting;
     if (
       this.raiseFromThrower &&
       need?.kind === "raise" &&
