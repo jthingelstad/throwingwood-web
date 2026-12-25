@@ -41,6 +41,7 @@ import { emoteOf, ownedOf } from "./emotes.ts";
 import { productLine } from "./product.ts";
 import { closed, openGate } from "./social-writes.ts";
 import RULES from "../../src/chips/chips.json" with { type: "json" };
+import type { AccountsStore, GiftOffer, GiftRow, Row } from "./types.ts";
 
 export const GIFT_LIMITS = Object.freeze({
   chipsMax: 100_000, // one gift's chips
@@ -79,21 +80,21 @@ const OWN_FIELDS = [
 ];
 const ISO =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
-const timeOf = (x) =>
+const timeOf = (x: string | undefined) =>
   typeof x === "string" && ISO.test(x) ? Date.parse(x) : NaN;
-const words = (x, max) =>
+const words = (x: string, max: number) =>
   typeof x === "string" && x.trim() === x && x.length >= 1 && x.length <= max;
 
 // What is wrong with one gift, as short sentences ([] when nothing is). `own`: an
 // account's gift (no `who`; `from` and `until` optional).
 export function giftProblems(
-  g,
+  g: GiftOffer,
   { own = false, limits = GIFT_LIMITS }: { own?: boolean; limits?: any } = {},
 ) {
   if (!isObject(g)) return ["a gift is an object"];
   const out: any[] = [];
   const name = typeof g.id === "string" ? g.id : "?";
-  const say = (s) => out.push(`${name}: ${s}`);
+  const say = (s: string) => out.push(`${name}: ${s}`);
   for (const k of Object.keys(g))
     if (!(own ? OWN_FIELDS : CONFIG_FIELDS).includes(k))
       say(`\`${k}\` is not a gift's field`);
@@ -131,7 +132,7 @@ export function giftProblems(
 }
 
 // What is wrong with the config's list ([] when nothing is): each gift, and no id twice.
-export function giftsProblems(list) {
+export function giftsProblems(list: any) {
   if (list === undefined) return [];
   if (!Array.isArray(list)) return ["`gifts` is a list"];
   const out = list.flatMap((g) => giftProblems(g));
@@ -142,7 +143,7 @@ export function giftsProblems(list) {
 }
 
 // Live at `at`: from <= at < until (an account's gift without them is always live).
-export function giftLive(g, at) {
+export function giftLive(g: Row, at: number) {
   const from = g.from === undefined ? -Infinity : timeOf(g.from);
   const until = g.until === undefined ? Infinity : timeOf(g.until);
   return from <= at && at < until;
@@ -150,7 +151,7 @@ export function giftLive(g, at) {
 
 // A config gift's `who`: "all", or "existing", accounts made before its `from` (`created`
 // the email row's, ms; an account without one is not existing).
-export const giftFor = (g, created) =>
+export const giftFor = (g: GiftOffer, created: number | null) =>
   g.who === "all" ||
   (g.who === "existing" &&
     Number.isFinite(created) &&
@@ -172,15 +173,15 @@ export function createGifts({
   log = () => {},
   limits = GIFT_LIMITS,
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   rules?: any;
-  list?: any;
+  list?: ((...args: any[]) => any) | null;
   log?: (...args: any[]) => any;
   limits?: any;
 }) {
-  const pk = (id) => `acct#${id}`;
-  const did = (fields) => {
+  const pk = (id: string) => `acct#${id}`;
+  const did = (fields: { chips: number; gift: string; outcome: string }) => {
     const line = productLine("chips-gift", fields);
     if (line) log(line);
   };
@@ -200,7 +201,7 @@ export function createGifts({
   const told = new Set<any>();
 
   // One gift paid to one account: "paid", or "already" when another call paid it first.
-  async function payOne(id, g, own) {
+  async function payOne(id: string, g: GiftOffer, own: GiftRow | null) {
     for (let attempt = 0; attempt < 6; attempt++) {
       const [had, emotes] = await Promise.all([
         store.get(pk(id), "chips"),
@@ -290,7 +291,7 @@ export function createGifts({
     throw new Error("chips changed while paying a gift");
   }
 
-  async function pay(id) {
+  async function pay(id: string) {
     const out: { paid: any[]; chips: number } = { paid: [], chips: 0 };
     let due;
     try {
@@ -354,11 +355,11 @@ export function createGifts({
     return out;
   }
 
-  const received = async (id) =>
+  const received = async (id: string) =>
     (await store.query(pk(id), GOT)).sort(
       (a, b) => a.at - b.at || (a.sk < b.sk ? -1 : 1),
     );
-  const item = (r) => ({
+  const item = (r: Row) => ({
     id: r.gift,
     kind: "gift",
     chips: r.chips ?? 0,
@@ -371,7 +372,7 @@ export function createGifts({
   // The gifts received and not yet seen, oldest first: [{ id, kind: "gift", chips,
   // emote, title, message, at }]. `emote` is the emote given, null when the gift gave
   // none (or the account owned it already).
-  async function news(id) {
+  async function news(id: string) {
     return (await received(id))
       .filter((r) => r.seen === undefined)
       .slice(0, limits.newsMax)
@@ -379,7 +380,7 @@ export function createGifts({
   }
 
   // `ids` marked seen on the account (each a gift it received; others are ignored).
-  async function seen(id, ids) {
+  async function seen(id: string, ids: any) {
     if (
       !Array.isArray(ids) ||
       ids.length > limits.seenMax ||
@@ -402,7 +403,7 @@ export function createGifts({
 
   // account/export's `gifts`: each received ({ id, at, chips, emote, title, message,
   // seen }) and the account's own gifts not yet paid (`waiting`).
-  async function exportOf(id) {
+  async function exportOf(id: string) {
     const rows = await store.query(pk(id), "gift");
     return {
       received: rows
@@ -419,8 +420,8 @@ export function createGifts({
 }
 
 // An account's gift row as the gift it holds: its fields only.
-function stripRow(r) {
-  const out: Record<string, any> = {};
+function stripRow(r: Row): GiftOffer {
+  const out: any = {};
   for (const k of OWN_FIELDS) if (r[k] !== undefined) out[k] = r[k];
   return out;
 }

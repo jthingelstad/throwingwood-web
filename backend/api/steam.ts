@@ -7,7 +7,7 @@ export function steamVerifier({
   keys?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  return async (ticket) => {
+  return async (ticket: string) => {
     const config = await keys();
     const app = String(config?.STEAM_APP_ID ?? "");
     const key = config?.STEAM_PUBLISHER_KEY;

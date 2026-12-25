@@ -66,28 +66,31 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { retryConflicts } from "./conflict-retry.ts";
+import type { AccountsStore, BadgeRow, Fields, Row } from "./types.ts";
 
 // above every character a key here holds: a prefix's last possible key is the prefix
 // and this
 const LAST = String.fromCharCode(0xffff);
 
-const alive = (item, seconds) =>
+const alive = (item: Row | undefined, seconds: number) =>
   !!item && (item.exp === undefined || item.exp === null || item.exp > seconds);
 
 export function memoryAccountsStore({
   now = Date.now,
-}: { now?: (...args: any[]) => any } = {}) {
+}: { now?: (...args: any[]) => any } = {}): AccountsStore & {
+  items: Map<string, any>;
+} {
   const items = new Map<any, any>();
   const seconds = () => Math.floor(now() / 1000);
-  const k = (pk, sk) => `${pk}|${sk}`;
-  const live = (pk, sk) => {
+  const k = (pk: string, sk: string) => `${pk}|${sk}`;
+  const live = (pk: string, sk: string) => {
     const item = items.get(k(pk, sk));
     return alive(item, seconds()) ? item : null;
   };
   return {
     async atomic(ops) {
       const changes = ops.map((op) => {
-        const { pk, sk } = op.put ?? op;
+        const { pk, sk } = (op.put ?? op) as Row;
         const had = items.get(k(pk, sk));
         if (
           Object.entries(op.below ?? {}).some(([f, v]) => had?.[f] >= v) ||
@@ -106,7 +109,7 @@ export function memoryAccountsStore({
         return { key: k(pk, sk), next, remove: op.remove };
       });
       if (changes.some((x) => !x)) return false;
-      for (const { key, next, remove } of changes)
+      for (const { key, next, remove } of changes as any[])
         if (remove) items.delete(key);
         else items.set(key, next);
       return true;
@@ -122,7 +125,7 @@ export function memoryAccountsStore({
         ifAbsent = false,
         ifPresent = false,
         guard = null,
-      }: { ifAbsent?: boolean; ifPresent?: boolean; guard?: any } = {},
+      }: { ifAbsent?: boolean; ifPresent?: boolean; guard?: Row | null } = {},
     ) {
       if (guard)
         return this.atomic([
@@ -142,7 +145,7 @@ export function memoryAccountsStore({
     async del(pk, sk) {
       items.delete(k(pk, sk));
     },
-    async query(pk, prefix = "") {
+    async query(pk, prefix: string = "") {
       return [...items.values()]
         .filter(
           (x) => x.pk === pk && x.sk.startsWith(prefix) && alive(x, seconds()),
@@ -153,7 +156,10 @@ export function memoryAccountsStore({
     async page(
       pk,
       prefix,
-      { before = null, limit = 20 }: { before?: any; limit?: number } = {},
+      {
+        before = null,
+        limit = 20,
+      }: { before?: string | null; limit?: number } = {},
     ) {
       return [...items.values()]
         .filter(
@@ -182,11 +188,17 @@ export function memoryAccountsStore({
     async tally(
       pk,
       sk,
-      { add = {}, set = {} }: { add?: any; set?: any } = {},
+      {
+        add = {},
+        set = {},
+      }: {
+        add?: Record<string, number>;
+        set?: Fields;
+      } = {},
       {
         ifPresent = false,
         atLeast = {},
-      }: { ifPresent?: boolean; atLeast?: any } = {},
+      }: { ifPresent?: boolean; atLeast?: Record<string, any> } = {},
     ) {
       const had = live(pk, sk);
       if (ifPresent && !had) return false;
@@ -212,11 +224,11 @@ export function memoryAccountsStore({
       award,
       guard,
     }: {
-      mark?: any;
-      line?: any;
-      cap?: any;
-      award?: any;
-      guard?: any;
+      mark: Row;
+      line: Row;
+      cap: number;
+      award: BadgeRow;
+      guard: Row;
     }) {
       return this.atomic([
         ...(guard ? [guard] : []),
@@ -236,7 +248,10 @@ export function memoryAccountsStore({
     async edit(
       pk,
       sk,
-      { set = {}, unset = [] }: { set?: any; unset?: any[] } = {},
+      {
+        set = {},
+        unset = [],
+      }: { set?: Record<string, any>; unset?: any[] } = {},
       {
         equals = {},
         missing = [],
@@ -264,15 +279,16 @@ export function dynamoAccountsStore({
   now = Date.now,
 }: {
   client?: any;
-  table?: any;
+  table: string;
   now?: (...args: any[]) => any;
-}) {
+}): AccountsStore {
   const seconds = () => Math.floor(now() / 1000);
-  const lost = (error) =>
+  const lost = (error: any) =>
     error?.name === "ConditionalCheckFailedException" ||
     (error?.name === "TransactionCanceledException" &&
       (error.CancellationReasons ?? []).every(
-        (r) => r.Code === "None" || r.Code === "ConditionalCheckFailed",
+        (r: { Code: string }) =>
+          r.Code === "None" || r.Code === "ConditionalCheckFailed",
       ));
   // a row that is there and not past its `exp`
   const LIVE =
@@ -283,12 +299,12 @@ export function dynamoAccountsStore({
       const TransactItems = ops.map((op) => {
         const names: Record<string, any> = {},
           values: Record<string, any> = {};
-        const field = (f) => {
+        const field = (f: string) => {
           const k = "#f" + Object.keys(names).length;
           names[k] = f;
           return k;
         };
-        const value = (v) => {
+        const value = (v: any) => {
           const k = ":v" + Object.keys(values).length;
           values[k] = v;
           return k;
@@ -353,7 +369,7 @@ export function dynamoAccountsStore({
         if (
           lost(error) &&
           error.CancellationReasons?.some(
-            (r) => r.Code === "ConditionalCheckFailed",
+            (r: { Code: string }) => r.Code === "ConditionalCheckFailed",
           )
         )
           return false;
@@ -376,7 +392,7 @@ export function dynamoAccountsStore({
         ifAbsent = false,
         ifPresent = false,
         guard = null,
-      }: { ifAbsent?: boolean; ifPresent?: boolean; guard?: any } = {},
+      }: { ifAbsent?: boolean; ifPresent?: boolean; guard?: Row | null } = {},
     ) {
       if (guard)
         return this.atomic([
@@ -431,11 +447,11 @@ export function dynamoAccountsStore({
         new DeleteCommand({ TableName: table, Key: { pk, sk } }),
       );
     },
-    async query(pk, prefix = "") {
+    async query(pk, prefix: string = "") {
       const out: any[] = [];
       let start;
       do {
-        const page = await client.send(
+        const page: any = await client.send(
           new QueryCommand({
             TableName: table,
             KeyConditionExpression: prefix
@@ -459,12 +475,15 @@ export function dynamoAccountsStore({
     async page(
       pk,
       prefix,
-      { before = null, limit = 20 }: { before?: any; limit?: number } = {},
+      {
+        before = null,
+        limit = 20,
+      }: { before?: string | null; limit?: number } = {},
     ) {
       const out: any[] = [];
       let start;
       do {
-        const page = await client.send(
+        const page: any = await client.send(
           new QueryCommand({
             TableName: table,
             KeyConditionExpression: "pk = :pk AND sk BETWEEN :lo AND :hi",
@@ -534,11 +553,17 @@ export function dynamoAccountsStore({
     async tally(
       pk,
       sk,
-      { add = {}, set = {} }: { add?: any; set?: any } = {},
+      {
+        add = {},
+        set = {},
+      }: {
+        add?: Record<string, number>;
+        set?: Fields;
+      } = {},
       {
         ifPresent = false,
         atLeast = {},
-      }: { ifPresent?: boolean; atLeast?: any } = {},
+      }: { ifPresent?: boolean; atLeast?: Record<string, any> } = {},
     ) {
       const names: Record<string, any> = {};
       const values: Record<string, any> = {};
@@ -615,11 +640,11 @@ export function dynamoAccountsStore({
       award,
       guard,
     }: {
-      mark?: any;
-      line?: any;
-      cap?: any;
-      award?: any;
-      guard?: any;
+      mark: Row;
+      line: Row;
+      cap: number;
+      award: BadgeRow;
+      guard: Row;
     }) {
       return this.atomic([
         ...(guard ? [guard] : []),
@@ -669,7 +694,10 @@ export function dynamoAccountsStore({
     async edit(
       pk,
       sk,
-      { set = {}, unset = [] }: { set?: any; unset?: any[] } = {},
+      {
+        set = {},
+        unset = [],
+      }: { set?: Record<string, any>; unset?: any[] } = {},
       {
         equals = {},
         missing = [],

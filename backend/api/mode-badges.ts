@@ -16,39 +16,59 @@ import { MODES } from "../pitch-server/variants.ts";
 import { checkedOnly } from "./badges.ts";
 import { DEFAULT_ZONE, zoneOf } from "./chips.ts";
 import { closed, openGate } from "./social-writes.ts";
+import type {
+  AccountsStore,
+  BadgeRule,
+  CountedGame,
+  Fields,
+  Levels,
+  LoggedSeat,
+  ModeBadge,
+  ModeBadgeGroup,
+  ModeGameRow,
+  Row,
+} from "./types.ts";
 
 export const MODE_BADGES = RULES;
 // The badges players have. The rest wait in the list: never counted for an account and
 // never told, until they are marked `live` there.
-export const liveBadges = (rules) => {
-  const badges = rules.badges.filter((b) => b.live);
+export const liveBadges = (rules: {
+  about: string;
+  badges: ModeBadge[];
+  groups: ModeBadgeGroup[];
+  pays: boolean;
+}) => {
+  const badges = rules.badges.filter((b: ModeBadge) => b.live);
   return {
     ...rules,
-    groups: rules.groups.filter((g) => badges.some((b) => b.group === g.id)),
+    groups: rules.groups.filter((g: ModeBadgeGroup) =>
+      badges.some((b: ModeBadge) => b.group === g.id),
+    ),
     badges,
   };
 };
 const LEVELS = ["beginner", "club", "pro"];
 const KUBB = "kubb";
 const PREFIX = "mode-badge#";
-const otherOf = (side) => (side === "A" ? "B" : "A");
-const accountsOf = (seats) => (seats ?? []).map((s) => s?.acct).filter(Boolean);
+const otherOf = (side: string) => (side === "A" ? "B" : "A");
+const accountsOf = (seats: LoggedSeat[]) =>
+  (seats ?? []).map((s: LoggedSeat) => s?.acct).filter(Boolean) as string[];
 
 // ---------- the games ----------
 
 // A mode's game as the badges read it, or null for one that counts for nothing: not
 // finished, not checked, refused, of rules since changed, won by nobody, sent by a second
 // account (all of them have no facts), or played against oneself.
-export function gameOfRow(row) {
+export function gameOfRow(row: Row) {
   if (!row.over || row.checked !== true || row.old || !row.facts) return null;
   const own = accountsOf(row.seats?.[row.side]);
   const people = accountsOf(row.seats?.[otherOf(row.side)]);
-  if (people.some((id) => own.includes(id))) return null;
+  if (people.some((id: string) => own.includes(id))) return null;
   return {
     sk: row.sk,
     variant: row.variant,
     // (a row names no game when its pitch named none: the mode's first is played)
-    game: row.game ?? MODES[row.variant]?.games?.[0] ?? null,
+    game: row.game ?? (MODES as Fields)[row.variant]?.games?.[0] ?? null,
     at: row.at ?? row.started ?? 0,
     facts: row.facts,
     people,
@@ -56,7 +76,7 @@ export function gameOfRow(row) {
 }
 
 // Kubb's own checked matches, which count as one mode of the badges across them all.
-function kubbGame(row) {
+function kubbGame(row: Row) {
   const rec = row.rec;
   if (!rec || rec.kid === true) return null;
   return {
@@ -69,20 +89,20 @@ function kubbGame(row) {
   };
 }
 
-const gamesOf = (modeRows, kubbRows) =>
-  [
-    ...modeRows.map(gameOfRow),
-    ...checkedOnly(kubbRows)
-      .filter((r) => r.sk.startsWith("match#"))
-      .map(kubbGame),
-  ]
-    .filter(Boolean)
-    .sort((x, y) => x.at - y.at || (x.sk < y.sk ? -1 : 1));
+const gamesOf = (modeRows: ModeGameRow[], kubbRows: any[]): CountedGame[] =>
+  (
+    [
+      ...modeRows.map(gameOfRow),
+      ...checkedOnly(kubbRows)
+        .filter((r) => r.sk.startsWith("match#"))
+        .map(kubbGame),
+    ].filter(Boolean) as CountedGame[]
+  ).sort((x, y) => x.at - y.at || (x.sk < y.sk ? -1 : 1));
 
 // ---------- the counts ----------
 
-const plain = (v) => v ?? null;
-function meets(value, want) {
+const plain = (v: boolean | number | string | undefined) => v ?? null;
+function meets(value: boolean | number | string | undefined, want: any) {
   if (want === null || typeof want !== "object") return plain(value) === want;
   if ("not" in want && plain(value) === want.not) return false;
   if ("min" in want && !(Number.isFinite(value) && value >= want.min))
@@ -91,48 +111,51 @@ function meets(value, want) {
     return false;
   return true;
 }
-const fits = (facts, where: any = {}) =>
+const fits = (facts: Record<string, any>, where: any = {}) =>
   Object.entries(where).every(([k, want]) => meets(facts[k], want));
 
-const inGroup = (group, game) =>
+const inGroup = (group: ModeBadgeGroup, game: CountedGame) =>
   !group.variant ||
   (group.variant === game.variant && (group.game ?? game.game) === game.game);
 
 // One badge's count as the games go by: a function that takes the next game and answers
 // the count so far, null for a `best` with none yet.
-function counter({ count: rule }: { count?: any }, dayOf) {
+function counter(
+  { count: rule }: { count: BadgeRule },
+  dayOf: (...args: any[]) => any,
+) {
   let n = 0;
   if (rule.how === "games")
-    return (g) => (n += Number(fits(g.facts, rule.where)));
+    return (g: CountedGame) => (n += Number(fits(g.facts, rule.where)));
   if (rule.how === "sum")
-    return (g) => {
-      const v = g.facts[rule.field];
+    return (g: CountedGame) => {
+      const v = g.facts[rule.field!];
       if (fits(g.facts, rule.where) && Number.isFinite(v) && v > 0) n += v;
       return n;
     };
   if (rule.how === "best") {
     let best: any = null;
-    return (g) => {
-      const v = g.facts[rule.field];
+    return (g: CountedGame) => {
+      const v = g.facts[rule.field!];
       if (fits(g.facts, rule.where) && Number.isFinite(v) && v > 0)
         best = best === null ? v : Math.min(best, v);
       return best;
     };
   }
   const seen = new Map<any, any>(); // what is different, by what it has to share
-  const add = (same, what) => {
+  const add = (same: string, what: string) => {
     const set = seen.get(same) ?? new Set();
     seen.set(same, set.add(what));
     n = Math.max(n, set.size);
   };
   if (rule.how === "different")
-    return (g) => {
+    return (g: CountedGame) => {
       for (const [k, v] of Object.entries(g.facts))
-        if (k.startsWith(rule.prefix) && v > 0) add("", k);
+        if (k.startsWith(rule.prefix!) && v > 0) add("", k);
       return n;
     };
   if (rule.how === "modes")
-    return (g) => {
+    return (g: CountedGame) => {
       if (fits(g.facts, rule.where))
         for (const same of rule.same === "person"
           ? g.people
@@ -144,34 +167,39 @@ function counter({ count: rule }: { count?: any }, dayOf) {
 }
 
 // The level a count reaches, 0 to 3. A `best` counts down.
-export function rankAt(badge, count) {
+export function rankAt(badge: ModeBadge, count: number | null) {
   if (count === null) return 0;
-  const reached = (l) =>
+  const reached = (l: string) =>
     badge.count.how === "best"
       ? count <= badge.levels[l]
       : count >= badge.levels[l];
   return LEVELS.filter(reached).length;
 }
-const rankOf = (level) => LEVELS.indexOf(level) + 1;
+const rankOf = (level: string | null | undefined) => LEVELS.indexOf(level!) + 1;
 
 // Every badge over the games, oldest first: { id: { count, rank, earned, by } }: when
 // (seconds) the game that reached each level was played, and that game's row key.
 export function countModeBadges(
-  games,
-  { zone, rules = RULES }: { zone?: any; rules?: any } = {},
+  games: CountedGame[],
+  { zone, rules = RULES }: { zone?: string; rules?: any } = {},
 ) {
   const day = new Intl.DateTimeFormat("en-CA", {
     timeZone: zoneOf(zone) ?? DEFAULT_ZONE,
   });
-  const dayOf = (at) => day.format(new Date(at));
-  const groups = new Map(rules.groups.map((g) => [g.id, g]));
+  const dayOf = (at: number) => day.format(new Date(at));
+  const groups = new Map(rules.groups.map((g: ModeBadgeGroup) => [g.id, g]));
   const out: Record<string, any> = {};
   for (const badge of rules.badges) {
     const next = counter(badge, dayOf);
     const group = groups.get(badge.group);
-    const got = { count: null, rank: 0, earned: {}, by: {} };
+    const got: {
+      count: any;
+      rank: number;
+      earned: Levels;
+      by: Record<string, string>;
+    } = { count: null, rank: 0, earned: {}, by: {} };
     for (const game of games) {
-      if (!inGroup(group, game)) continue;
+      if (!inGroup(group as ModeBadgeGroup, game)) continue;
       got.count = next(game);
       const rank = rankAt(badge, got.count);
       for (; got.rank < rank; got.rank++) {
@@ -192,7 +220,7 @@ export function createModeBadges({
   now = Date.now,
   rules = liveBadges(RULES),
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   rules?: any;
 }) {
@@ -202,7 +230,7 @@ export function createModeBadges({
   // in place of the kept ones (tools/mode-badges-backfill.mjs). Another count at the same
   // moment may have read fewer games and written first: then it is all read and counted
   // again.
-  async function settle(id, options: any = {}) {
+  async function settle(id: string, options: any = {}) {
     const changes: any[] = [];
     for (let attempt = 0; attempt < 5; attempt++) {
       const out = await countOnce(id, options);
@@ -214,12 +242,16 @@ export function createModeBadges({
   }
 
   async function countOnce(
-    id,
+    id: string,
     {
       game = null,
       write = true,
       facts = {},
-    }: { game?: any; write?: boolean; facts?: any } = {},
+    }: {
+      game?: string | null;
+      write?: boolean;
+      facts?: Record<string, any>;
+    } = {},
   ) {
     const pk = `acct#${id}`;
     const [modeRows, kubbRows, had, chips] = await Promise.all([
@@ -263,7 +295,7 @@ export function createModeBadges({
           (told[l]
             ? told[l] === game
             : got.by[l] === game &&
-              (i >= before || row.earned[l] === got.earned[l])),
+              (i >= before || row!.earned[l] === got.earned[l])),
       );
       if (its) brought.push({ id: badge, level: its });
       if (row ? row.count === got.count && before === rank : !got.count)
@@ -302,14 +334,16 @@ export function createModeBadges({
 
   // GET account/badges?variant=: the list for an account's modes with its own counts.
   // The one place a client learns of these badges.
-  async function mine(id, variants) {
+  async function mine(id: string, variants: string[]) {
     const rows = await store.query(`acct#${id}`, PREFIX);
     const groups = rules.groups.filter(
-      (g) => !g.variant || variants.includes(g.variant),
+      (g: ModeBadgeGroup) => !g.variant || variants.includes(g.variant),
     );
     const badges = rules.badges
-      .filter((b) => groups.some((g) => g.id === b.group))
-      .map((b) => {
+      .filter((b: ModeBadge) =>
+        groups.some((g: ModeBadgeGroup) => g.id === b.group),
+      )
+      .map((b: ModeBadge) => {
         const row = rows.find((r) => r.id === b.id);
         return {
           id: b.id,
@@ -328,12 +362,15 @@ export function createModeBadges({
     return {
       groups,
       badges,
-      levels: badges.reduce((n, b) => n + rankOf(b.level), 0),
+      levels: badges.reduce(
+        (n: number, b: Record<string, any>) => n + rankOf(b.level),
+        0,
+      ),
     };
   }
 
   // what account/export says: the badges begun, or null for none
-  async function exportOf(id) {
+  async function exportOf(id: string) {
     const rows = await store.query(`acct#${id}`, PREFIX);
     return rows.length
       ? rows.map((r) => ({

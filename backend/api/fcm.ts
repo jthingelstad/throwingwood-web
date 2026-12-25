@@ -3,11 +3,18 @@
 import { sign } from "node:crypto";
 
 const audience = "https://oauth2.googleapis.com/token";
-const encoded = (value) =>
-  Buffer.from(JSON.stringify(value)).toString("base64url");
+const encoded = (value: {
+  alg?: string;
+  aud?: string;
+  exp?: number;
+  iat?: number;
+  iss?: string;
+  scope?: string;
+  typ?: string;
+}) => Buffer.from(JSON.stringify(value)).toString("base64url");
 // The service account, an object or its JSON as a string: the console's key/value editor
 // keeps every value a string.
-export function serviceAccount(value) {
+export function serviceAccount(value: any) {
   if (value && typeof value === "object") return value;
   if (typeof value !== "string") return null;
   try {
@@ -27,10 +34,14 @@ export function fcmSender({
   fetch?: (...args: any[]) => any;
   now?: (...args: any[]) => any;
 }) {
-  let bearer,
+  let bearer: any,
     expires = 0,
-    project;
-  async function authorize(service) {
+    project: any;
+  async function authorize(service: {
+    client_email: string;
+    private_key: any;
+    project_id: string;
+  }) {
     const iat = Math.floor(now() / 1000);
     if (bearer && expires > iat + 60 && service.project_id === project) return;
     const data =
@@ -71,9 +82,9 @@ export function fcmSender({
       pitch,
       text,
     }: {
-      token?: any;
-      pitch?: any;
-      text?: any;
+      token: string;
+      pitch: string;
+      text: string;
     }) {
       try {
         const service = serviceAccount((await keys())?.FCM_SERVICE_ACCOUNT);
@@ -106,7 +117,7 @@ export function fcmSender({
         const gone =
           res.status === 404 &&
           (await res.json())?.error?.details?.some(
-            (d) => d.errorCode === "UNREGISTERED",
+            (d: { errorCode: string }) => d.errorCode === "UNREGISTERED",
           );
         return {
           ok: false,

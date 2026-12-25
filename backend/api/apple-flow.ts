@@ -1,17 +1,18 @@
 // State and nonce travel to Apple. The verifier stays on the initiating
 // device, outside redirects. Only the server chooses audience and intent.
 import { ApiError } from "./checks.ts";
+import type { AccountsStore, ApiRequest, Message } from "./types.ts";
 
-const unavailable = () => {
+const unavailable: () => never = () => {
   throw new ApiError("unavailable", "Apple sign-in is unavailable.", 503);
 };
-const expired = () => {
+const expired: () => never = () => {
   throw new ApiError("expired", "Start again with Apple.", 404);
 };
-const changed = () => {
+const changed: () => never = () => {
   throw new ApiError("account-changed", "The signed-in player changed.", 409);
 };
-const opaque = (value) =>
+const opaque = (value: string) =>
   typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value);
 
 export function appleFlow({
@@ -26,22 +27,45 @@ export function appleFlow({
   linkProof,
   json,
 }: {
-  service?: any;
-  flags?: any;
-  store?: any;
-  apple?: any;
-  random?: any;
-  seconds?: any;
-  hash?: any;
-  sessionOf?: any;
-  linkProof?: any;
-  json?: any;
+  service: {
+    client: (...args: any[]) => any;
+    exchange: (...args: any[]) => any;
+    notification: (...args: any[]) => any;
+    open: (...args: any[]) => any;
+    revoke: (...args: any[]) => any;
+    seal: (...args: any[]) => any;
+  } | null;
+  flags: {
+    accountRecovery?: boolean;
+    appleCreate?: boolean;
+    appleLink?: boolean;
+    appleSignIn?: boolean;
+    appleWeb?: boolean;
+  };
+  store: AccountsStore;
+  apple: {
+    canCreate: (...args: any[]) => any;
+    create: (...args: any[]) => any;
+    link: (...args: any[]) => any;
+    signIn: (...args: any[]) => any;
+  };
+  random: (size: number) => Buffer;
+  seconds: () => number;
+  hash: (...args: any[]) => any;
+  sessionOf: (...args: any[]) => any;
+  linkProof: (...args: any[]) => any;
+  json: (...args: any[]) => any;
 }) {
   const secret = () => random(32).toString("base64url");
-  const key = (state, verifier) =>
+  const key = (state: string, verifier: string) =>
     "apple-flow#" + hash("apple-flow", state + "." + verifier);
 
-  async function player(req, intent, account, sk?) {
+  async function player(
+    req: ApiRequest,
+    intent: string,
+    account: string | undefined,
+    sk?: string,
+  ) {
     if (intent === "link") {
       if (flags.appleLink !== true) unavailable();
       const proof = await linkProof(req, account, "apple-link");
@@ -53,7 +77,11 @@ export function appleFlow({
     return null;
   }
 
-  return async function handle(req, operation, msg) {
+  return async function handle(
+    req: ApiRequest,
+    operation: string,
+    msg: Message,
+  ) {
     if (!service) unavailable();
     const origin = req.headers?.origin ?? "";
     const platform = origin ? "web" : "app";
@@ -122,7 +150,7 @@ export function appleFlow({
       )
         expired();
       const verified = await service.exchange(flow, msg);
-      if (flow.exp <= seconds()) expired();
+      if (flow.exp! <= seconds()) expired();
       await player(req, flow.intent, flow.account, flow.session);
       if (!proof) {
         const result = await apple.signIn(verified, {
@@ -139,7 +167,7 @@ export function appleFlow({
         (await apple.canCreate(verified));
       const sealed = await service.seal(verified, "apple-choice");
       if (
-        flow.exp <= seconds() ||
+        flow.exp! <= seconds() ||
         !(await store.atomic([
           { pk, sk, equals: { nonce: flow.nonce }, remove: true },
           {
@@ -173,7 +201,7 @@ export function appleFlow({
       unavailable();
     if (operation === "link" && (!proof || msg.account !== proof.id)) changed();
     const verified = await service.open(flow.sealed, "apple-choice");
-    if (flow.exp <= seconds() || !(await store.take(pk, sk))) expired();
+    if (flow.exp! <= seconds() || !(await store.take(pk, sk))) expired();
     if (operation === "link") return apple.link(proof, verified);
     if (operation === "create") return apple.create(verified);
     expired();

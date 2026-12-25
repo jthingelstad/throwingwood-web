@@ -15,13 +15,14 @@ import { chipsStopped } from "./chips-stop.ts";
 import { paidMark } from "./game-id.ts";
 import { closed, openGate } from "./social-writes.ts";
 import RULES from "./mode-chips.json" with { type: "json" };
+import type { AccountsStore, Row, SeatFacts } from "./types.ts";
 
 export const MODE_CHIPS = RULES;
 const LEVELS = ["beginner", "club", "pro"];
-const dayKey = (variant) => `mode-chips#${variant}`;
+const dayKey = (variant: string) => `mode-chips#${variant}`;
 
 // Who a seat played, as a payment says it: a computer's level, or a person.
-const opponentOf = (facts) =>
+const opponentOf = (facts: Record<string, any>) =>
   LEVELS.includes(facts?.vsBot)
     ? facts.vsBot
     : facts?.vsBot
@@ -30,7 +31,7 @@ const opponentOf = (facts) =>
 
 // What a mode's match paid, as `account/chips` lists a payment (API.md "Chips",
 // `payments`): Kubb's shape with the mode's `variant`, and its `game` where it has several.
-export const modePayment = (row) => ({
+export const modePayment = (row: Row) => ({
   at: row.at,
   kind: "match",
   variant: row.variant,
@@ -46,7 +47,18 @@ export const modePayment = (row) => ({
 // A seat's facts as matchChips reads them, or null for a seat nothing is paid for: no win
 // or loss, nor a tie. `actions`: how long the match's log is. `left`: everyone else
 // resigned. A race says so on their seats alone: its `how` is how it was decided.
-export function payRecord(facts, actions, rules, left = false) {
+export function payRecord(
+  facts: Record<string, any>,
+  actions: number,
+  rules: {
+    perDay: number;
+    played: number;
+    resign: { minActions: number };
+    streak: { cap: number; capAtWin: boolean; step: number };
+    win: { beginner: number; club: number; person: number; pro: number };
+  },
+  left = false,
+) {
   // nobody lost a dead heat: it pays for playing, and the run of wins stays as it is
   if (facts?.result === "tied")
     return { result: "won", opponent: "person", earlyResign: true };
@@ -68,15 +80,16 @@ export function createModeChips({
   now = Date.now,
   rules = RULES,
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   rules?: any;
 }) {
-  const day = (row, at) =>
+  const day = (row: Row | null, at: number) =>
     Number.isFinite(row?.ends) && at < row.ends
       ? { n: row.n ?? 0, ends: row.ends }
       : { n: 0, ends: null };
-  const paysMore = (variant, n) => n < (rules[variant].perDay ?? Infinity);
+  const paysMore = (variant: string, n: number) =>
+    n < (rules[variant].perDay ?? Infinity);
 
   // One seat of a checked match: its facts, what it paid (0 for nothing) and the balance,
   // in one write. `row` is the match's on the account, finished and not yet checked.
@@ -85,8 +98,8 @@ export function createModeChips({
   // one it is marked by first (game-id.ts), paid for one time whoever sends it: a second
   // row for it, on any account, says it was played, pays nothing and has no facts.
   async function pay(
-    id,
-    row,
+    id: string,
+    row: Row,
     {
       facts,
       rev,
@@ -96,13 +109,13 @@ export function createModeChips({
       more,
       once = null,
     }: {
-      facts?: any;
-      rev?: any;
-      engine?: any;
+      facts: Record<string, any>;
+      rev: number;
+      engine?: string;
       pays?: boolean;
-      left?: any;
-      more?: any;
-      once?: any;
+      left?: boolean;
+      more?: { how: string | null; winner: string | null };
+      once?: string[] | null;
     },
   ) {
     const pk = `acct#${id}`;
@@ -117,7 +130,7 @@ export function createModeChips({
         !!rec &&
         (
           await Promise.all(
-            marks.map(({ pk, sk }: { pk?: any; sk?: any }) =>
+            marks.map(({ pk, sk }: { pk: string; sk: string }) =>
               store.get(pk, sk),
             ),
           )
@@ -138,7 +151,7 @@ export function createModeChips({
         ]);
         const at = now();
         const today = day(mode, at);
-        const got = matchChips(rec, mode?.streak ?? 0, own);
+        const got = matchChips(rec as SeatFacts, mode?.streak ?? 0, own);
         const paid =
           !stopped && paysMore(row.variant, today.n) ? got.amount : 0;
         ops.push({
@@ -180,7 +193,7 @@ export function createModeChips({
   }
 
   // GET account/chips?variant=<id>: the one balance, and that mode's own day and run
-  async function mine(id, variant) {
+  async function mine(id: string, variant: string) {
     const [had, mode] = await Promise.all([
       store.get(`acct#${id}`, "chips"),
       store.get(`acct#${id}`, dayKey(variant)),

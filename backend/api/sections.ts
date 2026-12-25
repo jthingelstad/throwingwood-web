@@ -14,12 +14,16 @@
 import { unpackPositions } from "../../src/net/positions.ts";
 import { errorLine } from "../log.ts";
 import { joinSections, sectionCost, sectionsOf } from "../reels/cuts.ts";
+import type { DeviceGame, GameAction } from "./types.ts";
 
 // A match played on one device, as its record has it (API.md "game"): its log, and the
 // positions its device kept, or null.
-export const homeLog = (g) =>
-  g.actions.map((a, i) => ({ a, h: g.hashes?.[i] ?? undefined }));
-export const homePositions = (g) =>
+export const homeLog = (g: DeviceGame) =>
+  g.actions.map((a: GameAction, i: number) => ({
+    a,
+    h: g.hashes?.[i] ?? undefined,
+  }));
+export const homePositions = (g: DeviceGame) =>
   g.positions ? unpackPositions(g.start, g.positions) : null;
 
 // Sections of one game asked for at the same time: two games' fit the check function's
@@ -37,14 +41,14 @@ export function createSectionCheck({
   most = undefined,
   waitMs = SECTIONS_MS,
 }: {
-  ask?: any;
+  ask: (...args: any[]) => any;
   log?: (...args: any[]) => any;
   now?: (...args: any[]) => any;
   atOnce?: number;
   most?: any;
   waitMs?: number;
 }) {
-  return async (game) => {
+  return async (game: { positions: any; replay: any }) => {
     try {
       return await check(game);
     } catch (error) {

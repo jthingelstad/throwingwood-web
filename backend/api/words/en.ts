@@ -6,10 +6,10 @@ export default {
     level,
     who,
   }: {
-    people?: any;
-    name?: any;
-    level?: any;
-    who?: any;
+    people: number;
+    name: string | null;
+    level: string;
+    who: string | null;
   }) {
     const where = name || "a pitch you follow";
     const count = `${people} ${people === 1 ? "player" : "players"}`;
@@ -17,7 +17,8 @@ export default {
       return `${who} came to ${where}${level}, ${count} on. Tap to join.`;
     return `${who ? who + " is" : count} on ${where}${level}. Tap to join.`;
   },
-  turn: (name) => `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`,
+  turn: (name: string | null) =>
+    `It’s your turn${name ? ` on ${name}` : ""}. Tap to play.`,
   mail: {
     subject: "Sign in to Throwing Wood",
     greeting: "Hej! Here is your way in.",
@@ -27,7 +28,8 @@ export default {
     instructions:
       "Tap the button to sign in. Or type the code where you asked for it.",
     yourCode: "Your code",
-    preview: (code) => `Your code is ${code}. It works for 15 minutes, once.`,
+    preview: (code: string) =>
+      `Your code is ${code}. It works for 15 minutes, once.`,
     validity:
       "The link and the code work once, for 15 minutes. Asking again replaces them.",
     buttonValidity:

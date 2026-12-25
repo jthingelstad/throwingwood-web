@@ -66,6 +66,19 @@ import { hasPin, letIn, takenOff } from "./pitch-door.ts";
 import { botName } from "../bot-name.ts";
 import { topUsed } from "./emotes.ts";
 import { replayOpen } from "../../src/replay/window.ts";
+import type {
+  AccountsStore,
+  ApiRequest,
+  Fields,
+  KeptMatch,
+  LoggedSeat,
+  Message,
+  ModeGameRow,
+  PitchStore,
+  PlaceRow,
+  Row,
+  Sides,
+} from "./types.ts";
 
 export const SOCIAL_LIMITS = Object.freeze({
   watchesMax: 50, // pitches one account watches
@@ -105,7 +118,7 @@ export const SOCIAL_LIMITS = Object.freeze({
 // to them. DELETE account/watch/<code> leaves an `unwatched#<code>` row, as before.
 
 // A house pitch's code, any copy, whatever the Worker's switch says now.
-export const isHouseCode = (code) =>
+export const isHouseCode = (code: string) =>
   houseOf({ HOUSE_PITCHES: "on" }, code) !== null;
 
 // An account's follows whose pitch has not faded, each `{ row, place }`: the list and
@@ -113,21 +126,22 @@ export const isHouseCode = (code) =>
 // and so does one playing there added before follows were taps (`auto`), unless `all`
 // (the export).
 async function liveWatches(
-  store,
-  id,
-  at,
+  store: AccountsStore,
+  id: string,
+  at: number,
   fadeMs = SOCIAL_LIMITS.fadeMs,
   { all = false }: { all?: boolean } = {},
 ) {
   const rows = (await store.query(`acct#${id}`, "watch#")).filter(
-    (r) => r.sk.startsWith("watch#") && (all || r.auto !== true),
+    (r: Row) => r.sk.startsWith("watch#") && (all || r.auto !== true),
   );
-  const loaded = await batches(rows, async (row) => ({
+  const loaded = await batches(rows, async (row: Row) => ({
     row,
     place: await store.get(`pitch#${row.sk.slice("watch#".length)}`, "place"),
   }));
   return loaded.filter(
-    ({ place }: { place?: any }) => fadedAt(place, at, fadeMs) === null,
+    ({ place }: { place: PlaceRow | null }) =>
+      fadedAt(place, at, fadeMs) === null,
   );
 }
 
@@ -144,13 +158,14 @@ async function liveWatches(
 //   proof       sha256 hex of "throwing-wood maker <code> <member key>"
 //   commitment  sha256 hex of the proof (its 64 hex characters, as ASCII)
 
-const sha256 = (text) => createHash("sha256").update(text).digest("hex");
-export const makerProof = (code, key) =>
+const sha256 = (text: string) =>
+  createHash("sha256").update(text).digest("hex");
+export const makerProof = (code: string, key: string) =>
   sha256(`throwing-wood maker ${code} ${key}`);
-export const makerCommitment = (proof) => sha256(proof);
+export const makerCommitment = (proof: string) => sha256(proof);
 const HEX64 = /^[0-9a-f]{64}$/;
 
-function proves(proof, commitment) {
+function proves(proof: string | undefined, commitment: string) {
   if (typeof proof !== "string" || !HEX64.test(proof)) return false;
   if (typeof commitment !== "string" || !HEX64.test(commitment)) return false;
   return timingSafeEqual(
@@ -167,13 +182,13 @@ function proves(proof, commitment) {
 // so it finds every listed pitch within about 111 km (less east to west near the
 // poles), and some further.
 
-const wrapLon = (lon) => ((((lon + 180) % 360) + 360) % 360) - 180;
-export function areaOf(lat, lon) {
+const wrapLon = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
+export function areaOf(lat: number, lon: number) {
   const a = Math.min(89, Math.max(-90, Math.floor(lat)));
   const o = Math.floor(wrapLon(lon));
   return `${a}:${o}`;
 }
-export function areasAround(lat, lon) {
+export function areasAround(lat: number, lon: number) {
   const out = new Set<any>();
   for (const da of [-1, 0, 1])
     for (const dl of [-1, 0, 1]) out.add(areaOf(lat + da, lon + dl));
@@ -185,19 +200,19 @@ export function areasAround(lat, lon) {
 // place is a point (Jamie, 2026-12-09: a player's city stays a city, a pitch is "location
 // based using coordinates"); 1 km says which part of town without finding a house.
 export const POINT_STEP = 100; // 1 / 0.01 degree
-export function pointOf(lat, lon) {
+export function pointOf(lat: number | string, lon: number | string) {
   if (typeof lat === "string" && lat.trim() !== "") lat = Number(lat);
   if (typeof lon === "string" && lon.trim() !== "") lon = Number(lon);
   if (typeof lat !== "number" || typeof lon !== "number") return null;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
-  const r = (v) => Math.round(v * POINT_STEP) / POINT_STEP || 0;
+  const r = (v: number) => Math.round(v * POINT_STEP) / POINT_STEP || 0;
   return [r(lat), r(lon)];
 }
 
 // Great-circle kilometres between two [lat, lon].
 export function km([lat1, lon1]: any[], [lat2, lon2]: any[]) {
-  const r = (d) => (d * Math.PI) / 180;
+  const r = (d: number) => (d * Math.PI) / 180;
   const a =
     Math.sin(r(lat2 - lat1) / 2) ** 2 +
     Math.cos(r(lat1)) * Math.cos(r(lat2)) * Math.sin(r(lon2 - lon1) / 2) ** 2;
@@ -208,8 +223,9 @@ export function km([lat1, lon1]: any[], [lat2, lon2]: any[]) {
 // degree (about 10 km) before they are measured, and the answer in tens of kilometres,
 // at least 10. Asking from many places gives the pitch's square and nothing finer.
 export const ROUGH_STEP = 10; // 1 / 0.1 degree
-export function roughKm(a, b) {
-  const grid = (p) => p.map((v) => Math.round(v * ROUGH_STEP) / ROUGH_STEP);
+export function roughKm(a: number[], b: number[]) {
+  const grid = (p: number[]) =>
+    p.map((v: number) => Math.round(v * ROUGH_STEP) / ROUGH_STEP);
   return Math.max(10, Math.round(km(grid(a), grid(b)) / 10) * 10);
 }
 
@@ -221,7 +237,19 @@ export function roughKm(a, b) {
 // `check` holds to it (names.words does not carry them). A team name, which a page from
 // before 2.1 made, is taken too.
 const PITCH_NAMES = new Set(PITCH_NAME_LIST.names ?? []);
-export function pitchNameValid(names, text) {
+export function pitchNameValid(
+  names: {
+    hash: string;
+    isDefault: (...args: any[]) => any;
+    kinds: string[];
+    passes: (...args: any[]) => any;
+    rules: number;
+    teamPasses: (...args: any[]) => any;
+    valid: (...args: any[]) => any;
+    version: number;
+  },
+  text: string | null,
+) {
   if (typeof text !== "string") return false;
   return PITCH_NAMES.has(text) || names.valid("team", text);
 }
@@ -239,21 +267,21 @@ export function pushText({
   who = null,
   language = "en",
 }: {
-  people?: any;
-  name?: any;
-  level?: any;
-  who?: any;
+  people: number;
+  name?: string | null;
+  level?: string | null;
+  who?: string | null;
   language?: string;
 }) {
   const words = wordsIn(language);
-  const lv = Object.hasOwn(words.levels, level)
-    ? ` (${words.levels[level]})`
+  const lv = Object.hasOwn(words.levels, level!)
+    ? ` (${(words.levels as Record<string, string>)[level!]})`
     : "";
   return words.push({ people, name, level: lv, who });
 }
 
 // A game mode's match waits on the player it is sent to (API.md "Your turn").
-export const turnText = (name = null, language = "en") =>
+export const turnText = (name: string | null = null, language = "en") =>
   wordsIn(language).turn(name);
 
 // The title a browser shows above it (Web Push; the apps show their own name).
@@ -264,7 +292,7 @@ export const PUSH_TITLE = "Kubb: Throwing Wood";
 // `accountsOf` leaves it, `{ A: [acct | null], B: [...] }`, or null. Each account once,
 // the empty seats left out; none from a pitch server without cards: the place counts
 // its games and has no regulars.
-export function seatAccounts(body) {
+export function seatAccounts(body: Message) {
   const seats = body?.accounts;
   if (!seats || typeof seats !== "object" || Array.isArray(seats)) return [];
   const list = ["A", "B"].flatMap((side) =>
@@ -287,7 +315,7 @@ export function seatAccounts(body) {
 
 // The mode a pitch is listed by, or null: a lasting record (never a Quick Pitch), Open
 // or Open nearby (a place from before 3.0 that is listed counts as Open nearby).
-export function listedMode(row) {
+export function listedMode(row: PlaceRow | null | undefined): string | null {
   if (!isRecord(row) || isQuick(row) || row.unlisted || row.variant)
     return null;
   const mode = modeOf(row);
@@ -296,23 +324,28 @@ export function listedMode(row) {
 
 // The pitch's index row brought in line with its record: written while it is listed and
 // has not been pulled up, deleted otherwise. Best effort for the caller to log.
-export async function syncIndex(store, code, row, tag = null) {
+export async function syncIndex(
+  store: AccountsStore,
+  code: string,
+  row: PlaceRow | null,
+  tag: string | null | undefined = null,
+) {
   const mode = listedMode(row);
   if (!mode || Number.isSafeInteger(row?.faded)) {
     await store.del("list#open", `pitch#${code}`);
     return false;
   }
   return store.put(
-    indexRow(code, row, { shownName: shownPitchName, tag, mode }),
-    row.maker ? { guard: openGate(row.maker) } : {},
+    indexRow(code, row!, { shownName: shownPitchName, tag, mode }),
+    row!.maker ? { guard: openGate(row!.maker) } : {},
   );
 }
 
 // The winner of a kept pitch game from its final snapshot, or null (one nobody won too).
-export function winnerOf(item) {
+export function winnerOf(item: Record<string, any>) {
   try {
     if (nobodyWon(item.data)) return null;
-    return gameLine({ n: item.n, v: item.v, snap: JSON.parse(item.data).snap })
+    return gameLine({ n: item.n, v: item.v, snap: JSON.parse(item.data!).snap })
       .winner;
   } catch {
     return null;
@@ -351,34 +384,37 @@ export const MODES = Object.freeze(["invite", "open", "nearby"]);
 
 // The mode a read names (its query's `variant`): an id, "any" where a call takes one
 // pitch or game, or null for a client that says nothing about modes.
-export function variantAsked(req, { any = false }: { any?: boolean } = {}) {
+export function variantAsked(
+  req: ApiRequest,
+  { any = false }: { any?: boolean } = {},
+) {
   const v = req.query?.get("variant") ?? null;
   if (v === null || isVariant(v) || (any && v === "any")) return v;
   throw new ApiError("bad-variant", "That is not a game mode.");
 }
 // whether that read may be told of the row: always Kubb's, a mode's only when named
-export const variantShown = (row, asked) =>
+export const variantShown = (row: Row | null, asked: string | null) =>
   !row?.variant || asked === "any" || asked === row.variant;
 const PIN = /^[0-9]{4}$/;
 
 // A Quick Pitch (Jamie, 2026-12-10: "lets officially call ephemeral pitches "Quick
 // Pitch"."): made with no sign-in, for the people its link is sent to.
-export const isQuick = (row) => row?.quick === true;
+export const isQuick = (row: Fields | null) => row?.quick === true;
 
 // A pitch record, not a place from before 3.0 that nobody owns.
 // A record made by 3.0 may have no name (Jamie, 2026-12-10: a pitch is known by its
 // tag, or a name its maker typed); a place from before 3.0 always has one.
-export const isRecord = (row) =>
+export const isRecord = (row: PlaceRow | null | undefined): row is PlaceRow =>
   Boolean(
     row &&
     (Number.isSafeInteger(row.made) ||
       (row.name && typeof row.maker === "string")),
   );
-export const modeOf = (row) =>
+export const modeOf = (row: Row) =>
   MODES.includes(row?.mode) ? row.mode : row?.listed ? "nearby" : null;
 // what the lobby document's `open` is: Invite only false, Open and Open, nearby true;
 // null for a place from before 3.0 that was not listed (its lobby says)
-export const openOf = (mode) =>
+export const openOf = (mode: string) =>
   mode === "invite"
     ? false
     : mode === "open" || mode === "nearby"
@@ -388,7 +424,11 @@ export const openOf = (mode) =>
 // When the pitch faded (epoch ms), or null: pulled up, or 90 days (fadeMs) with no game
 // since its last or its making. A Quick Pitch never fades this way: it ends 24 hours
 // after the last person leaves it, which only the pitch server knows.
-export function fadedAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
+export function fadedAt(
+  row: Fields | null,
+  now: number,
+  fadeMs = SOCIAL_LIMITS.fadeMs,
+) {
   if (Number.isSafeInteger(row?.faded)) return row.faded;
   if (!row || isQuick(row)) return null;
   const from = fadeFrom(row);
@@ -400,7 +440,7 @@ export function fadedAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
 // Where a pitch's 90 days run from: its last game, else its making (a place from before
 // 3.0: its last change), or its opening again (`reopened`, POST pitch/<code>/open-again)
 // when that is later.
-function fadeFrom(row) {
+function fadeFrom(row: Fields) {
   const base = row.last ?? row.made ?? row.changed ?? null;
   if (
     Number.isSafeInteger(row.reopened) &&
@@ -411,7 +451,11 @@ function fadeFrom(row) {
 }
 
 // When a pitch will fade (epoch ms), or null: it has faded, or it is a Quick Pitch.
-export function fadesAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
+export function fadesAt(
+  row: Fields,
+  now: number,
+  fadeMs = SOCIAL_LIMITS.fadeMs,
+) {
   if (!row || isQuick(row) || fadedAt(row, now, fadeMs) !== null) return null;
   const from = fadeFrom(row);
   return Number.isSafeInteger(from) ? from + fadeMs : null;
@@ -423,8 +467,8 @@ export function fadesAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
 // match under way there, for a reader that knows it. Players may have stayed on after it,
 // so it has a day more: better listed a day too long than hidden while it can go on.
 export function quickEnded(
-  row,
-  now,
+  row: PlaceRow,
+  now: number,
   { endMs = SOCIAL_LIMITS.quickEndMs, at = 0 } = {},
 ) {
   if (!isQuick(row)) return false;
@@ -439,7 +483,7 @@ export function quickEnded(
 
 // The pitch server's PIN hash (backend/pitch-server/core.ts pinHash): sha256, hex, of
 // "throwing-wood pin <code> <salt> <pin>".
-export const pinHashOf = (code, salt, pin) =>
+export const pinHashOf = (code: string, salt: string, pin: string) =>
   sha256(`throwing-wood pin ${code} ${salt} ${pin}`);
 const SALT_ALPHABET =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
@@ -449,14 +493,14 @@ const newSalt = () =>
 // A pitch as the api answers it. `mine` (the owner's session): its point and its PIN's
 // digits. Never names its owner.
 export function pitchAnswer(
-  code,
-  row,
+  code: string,
+  row: PlaceRow,
   {
     mine = false,
     now,
     fadeMs,
     tag = null,
-  }: { mine?: boolean; now?: any; fadeMs?: any; tag?: any } = {},
+  }: { mine?: boolean; now?: any; fadeMs?: number; tag?: string | null } = {},
 ) {
   const mode = modeOf(row);
   return {
@@ -491,7 +535,12 @@ export function pitchAnswer(
 // "Pushes"): the fields it writes into the lobby document, whether it is a Quick Pitch
 // and has been opened, whether it has faded, and the PIN's salted hash. Null for a code
 // with no record.
-export function serverRecord(row, now, fadeMs, tag = null) {
+export function serverRecord(
+  row: PlaceRow | null,
+  now: number,
+  fadeMs: number,
+  tag = null,
+) {
   if (!isRecord(row)) return null;
   return {
     // the name the lobby shows: a typed one, never a spun one (null: the tag)
@@ -531,7 +580,7 @@ const fail: (code: any, message: any, status?: any) => never = (
 };
 
 // A place as the api answers it. `mine` only to its maker.
-function placeAnswer(code, row, mine) {
+function placeAnswer(code: string, row: Row, mine: boolean) {
   return {
     code,
     name: shownPitchName(row.name),
@@ -552,7 +601,7 @@ function placeAnswer(code, row, mine) {
 
 // The calls, by path below /api: the methods each takes and its name in the request log
 // (never the pitch code). Null when the path is not one of these.
-export function socialRoute(path): any {
+export function socialRoute(path: string): any {
   if (path === "/pitches/near")
     return { name: "pitches/near", methods: ["GET"] };
   if (path === "/pitches") return { name: "pitches", methods: ["POST"] };
@@ -585,9 +634,9 @@ export function socialRoute(path): any {
 }
 
 // A page's cursor: opaque to the client, base64url JSON here.
-const cursorOf = (value) =>
+const cursorOf = (value: { k?: string; o?: number; seen?: string[] }) =>
   Buffer.from(JSON.stringify(value)).toString("base64url");
-function cursorIn(text) {
+function cursorIn(text: string | null) {
   if (text === null || text === "") return null;
   try {
     const v = JSON.parse(Buffer.from(text, "base64url").toString("utf8"));
@@ -595,7 +644,7 @@ function cursorIn(text) {
   } catch {}
   fail("bad-cursor", "That is not a cursor this call gave.");
 }
-const offsetOf = (text) => {
+const offsetOf = (text: string | null) => {
   const c = cursorIn(text);
   if (c === null) return 0;
   if (!Number.isSafeInteger(c.o) || c.o < 0 || c.o > 100000)
@@ -603,7 +652,7 @@ const offsetOf = (text) => {
   return c.o;
 };
 
-const codeIn = (path) => {
+const codeIn = (path: string) => {
   const m = /^\/(?:account\/watch|pitch)\/([^/]+)/.exec(path);
   const code = m?.[1] ?? "";
   if (!PITCH_CODE.test(code)) fail("bad-pitch", "That is not a pitch code.");
@@ -612,7 +661,7 @@ const codeIn = (path) => {
 
 export function createSocial({
   store,
-  pitches = null,
+  pitches = null!,
   names,
   kit, // from accounts.ts: { signedIn, within, netKey, searched, failed, hash, nameOf }
   scenes,
@@ -632,30 +681,49 @@ export function createSocial({
   // Web Push's public key (webpush.ts publicKey), or null: notifications are off
   webPushKey = async () => null,
 }: {
-  store?: any;
-  pitches?: any;
-  names?: any;
-  kit?: any;
-  scenes?: any;
+  store: AccountsStore;
+  pitches: PitchStore;
+  names: {
+    hash: string;
+    isDefault: (...args: any[]) => any;
+    kinds: string[];
+    passes: (...args: any[]) => any;
+    rules: number;
+    teamPasses: (...args: any[]) => any;
+    valid: (...args: any[]) => any;
+    version: number;
+  };
+  kit: Record<string, any>;
+  scenes: readonly string[];
   limits?: any;
   policy?: any;
   now?: (...args: any[]) => any;
   did?: (...args: any[]) => any;
   made?: (...args: any[]) => any;
   live?: (...args: any[]) => any;
-  listLimits?: any;
+  listLimits?: {
+    friendsShown: number;
+    indexMs: number;
+    liveMs: number;
+    liveTimeoutMs: number;
+    newMs: number;
+    ownRead: number;
+    page: number;
+    perNetworkHour: number;
+    qMax: number;
+  };
   webPushKey?: (...args: any[]) => any;
 }) {
   const seconds = () => Math.floor(now() / 1000);
-  const madeBy = (id) => made(id).catch(() => {});
-  const indexed = (code, row, tag?) =>
-    syncIndex(store, code, row, tag).catch((error) =>
+  const madeBy = (id: string) => made(id).catch(() => {});
+  const indexed = (code: string, row: Row, tag?: string | null) =>
+    syncIndex(store, code, row, tag).catch((error: any) =>
       kit.failed("list index", error),
     );
 
   // A pitch's record for a read by its code: null for a mode's pitch when the request
   // does not name modes, so that client is answered as for a code with no record.
-  async function recordFor(req, code) {
+  async function recordFor(req: ApiRequest, code: string) {
     const asked = variantAsked(req, { any: true });
     const row = await store.get(`pitch#${code}`, "place");
     return variantShown(row, asked) ? row : null;
@@ -663,7 +731,7 @@ export function createSocial({
 
   // ---------- a pitch's place ----------
 
-  async function getPlace(req, code) {
+  async function getPlace(req: ApiRequest, code: string) {
     const row = await recordFor(req, code);
     if (!row || (!row.name && !isRecord(row)))
       fail("no-place", "This pitch has no place yet.", 404);
@@ -680,7 +748,7 @@ export function createSocial({
     return json(200, { place: placeAnswer(code, row, mine) });
   }
 
-  async function putPlace(req, code, msg) {
+  async function putPlace(req: ApiRequest, code: string, msg: Message) {
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
     if (!pitchNameValid(names, msg.name))
@@ -769,18 +837,18 @@ export function createSocial({
         },
         { guard: openGate(id) },
       );
-    const placed = { ...(was ?? {}), ...fields };
+    const placed = { ...(was ?? {}), ...fields } as PlaceRow;
     await indexed(code, placed, await tagOfPitch(code, placed));
     did("pitch-place", { listed: msg.listed, first: !was?.maker });
     return json(200, {
-      place: placeAnswer(code, { ...(was ?? {}), ...fields }, true),
+      place: placeAnswer(code, { ...(was ?? {}), ...fields } as PlaceRow, true),
     });
   }
 
   // ---------- the pitch record (Throwing Wood 3.0) ----------
 
   // A session's account, or null: for the calls a guest may make too.
-  async function accountOrNull(req) {
+  async function accountOrNull(req: ApiRequest) {
     try {
       return (await kit.signedIn(req)).id;
     } catch (error) {
@@ -791,7 +859,7 @@ export function createSocial({
 
   // A pitch's tag, or null (the backfill has not reached it). A Quick Pitch has one too
   // since 2026-12-10: one with no name goes by it.
-  async function tagOfPitch(code, row) {
+  async function tagOfPitch(code: string, row: Row) {
     if (!isRecord(row)) return null;
     return kit.tags.tagFor(pitchTarget(code));
   }
@@ -811,7 +879,7 @@ export function createSocial({
 
   // POST pitches: make a pitch. Signed in, a lasting pitch the account owns; with
   // `quick: true`, a Quick Pitch anyone makes.
-  async function makePitch(req, msg) {
+  async function makePitch(req: ApiRequest, msg: Message) {
     if (msg.quick !== undefined && typeof msg.quick !== "boolean")
       fail("bad-message", "`quick` must be true or false.");
     const quick = msg.quick === true;
@@ -881,7 +949,7 @@ export function createSocial({
         pin = msg.pin;
       }
       if (name !== null)
-        name = await kit.nameOf("pitch", msg.name, id, (t) =>
+        name = await kit.nameOf("pitch", msg.name, id, (t: string) =>
           pitchNameValid(names, t),
         );
       await kit.within(
@@ -916,7 +984,7 @@ export function createSocial({
         changed: at,
         ...(quick ? { quick: true } : { maker: id }),
         ...(pin
-          ? { pin, pinSalt: salt, pinHash: pinHashOf(code, salt, pin) }
+          ? { pin, pinSalt: salt, pinHash: pinHashOf(code, salt!, pin) }
           : {}),
       };
       // of two makings at once, one gets the code
@@ -986,7 +1054,7 @@ export function createSocial({
 
   // The regulars a pitch's card names: the players counted there with a card, most
   // games first. Their generated name and king, as the players on a pitch see them.
-  async function regularsOf(code) {
+  async function regularsOf(code: string) {
     const rows = (await store.query(`pitch#${code}`, "player#"))
       .filter((r) => r.sk.startsWith("player#") && r.counted)
       .sort(
@@ -1016,7 +1084,7 @@ export function createSocial({
   // A pitch's maker as anyone who can open the pitch sees them: their card's name and
   // king and their tag, or null (a Quick Pitch, a place nobody claimed, an account
   // deleted). Never their id, city or address.
-  async function makerOf(row) {
+  async function makerOf(row: PlaceRow) {
     if (typeof row?.maker !== "string") return null;
     const [mail, card] = await Promise.all([
       store.get(`acct#${row.maker}`, "email"),
@@ -1034,7 +1102,12 @@ export function createSocial({
   // account, or null): its maker, the viewer's own games there (`you`, signed in only),
   // how many are on it now (`on`: players and watchers, null without the live read)
   // and its regulars.
-  async function withCard(code, row, pitch, viewer) {
+  async function withCard(
+    code: string,
+    row: PlaceRow,
+    pitch: Record<string, any>,
+    viewer: string | null,
+  ) {
     // with a PIN, only someone the pitch let in is told who plays there
     const told = await letIn(store, code, row, viewer);
     pitch.maker = told ? await makerOf(row) : null;
@@ -1052,12 +1125,12 @@ export function createSocial({
   }
 
   // A pitch's three most used emotes, [{ id, count }], from its `emote-use` row.
-  const pitchEmotes = async (code) =>
+  const pitchEmotes = async (code: string) =>
     topUsed(await store.get(`pitch#${code}`, "emote-use"));
 
   // How many are on a pitch now (players and watchers), from the live read (API.md
   // "The list of pitches"), or null when there is no live read.
-  async function onNow(code) {
+  async function onNow(code: string) {
     const map = await live();
     if (!map) return null;
     const p = map.get(code);
@@ -1065,7 +1138,7 @@ export function createSocial({
   }
 
   // GET pitch/<code>: anyone with the code, as anyone with it can open the pitch.
-  async function getPitch(req, code) {
+  async function getPitch(req: ApiRequest, code: string) {
     const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
     const id = await accountOrNull(req);
@@ -1082,7 +1155,7 @@ export function createSocial({
   // Its fading is taken away and its 90 days start again from now (`reopened`, which
   // fadedAt reads), an Open, nearby pitch goes back on the map, and its games and tag
   // stay as they were.
-  async function openAgain(req, code) {
+  async function openAgain(req: ApiRequest, code: string) {
     const { id } = await kit.signedIn(req);
     const row = await recordFor(req, code);
     if (!isRecord(row)) fail("no-pitch", "This pitch has no record.", 404);
@@ -1109,7 +1182,7 @@ export function createSocial({
     );
     if (!done)
       fail("not-owner", "Only the pitch's owner can open it again.", 403);
-    const kept: Record<string, any> = {
+    const kept: any = {
       ...done.old,
       reopened: at,
       changed: at,
@@ -1138,14 +1211,14 @@ export function createSocial({
   }
 
   // A pitch opened again: its row on the ranked list (API.md "The list of pitches").
-  async function reopened(code, row) {
+  async function reopened(code: string, row: PlaceRow) {
     await indexed(code, row, await tagOfPitch(code, row));
   }
 
   // GET pitch/<code>/players: who played here, accounts only (a guest has no lasting id,
   // a bot is no one), from the pitch's `player#` rows; the maker first whatever the sort
   // ("Made it"). No session is needed; with one, `you` marks the session's own row.
-  async function playersOf(req, code) {
+  async function playersOf(req: ApiRequest, code: string) {
     await kit.within(
       "players-net",
       kit.netKey(req),
@@ -1223,7 +1296,7 @@ export function createSocial({
   // off every list and the map; its games, replays, badges and streaks stay (Jamie,
   // 2026-12-10: "That should not change any history for players that played on the
   // pitch.").
-  async function pullUpStakes(req, code) {
+  async function pullUpStakes(req: ApiRequest, code: string) {
     const { id } = await kit.signedIn(req);
     const done = await store.edit(
       `pitch#${code}`,
@@ -1245,7 +1318,7 @@ export function createSocial({
   // and PIN stay as made. The pitch server takes the new scene when it next reads the
   // record (PROTOCOL.md "The pitch record"): a match being played keeps its scene, and
   // the next game is on the new one.
-  async function changeScene(req, code, msg) {
+  async function changeScene(req: ApiRequest, code: string, msg: Message) {
     const { id } = await kit.signedIn(req);
     if (!scenes.includes(msg.scene)) fail("bad-scene", "That is not a scene.");
     const row = await recordFor(req, code);
@@ -1268,7 +1341,7 @@ export function createSocial({
         { equals: { maker: id }, missing: ["faded"] },
       );
       if (!done) fail("faded", "This pitch has faded.", 409);
-      kept = { ...done.old, scene: msg.scene, changed: at };
+      kept = { ...done.old!, scene: msg.scene, changed: at };
       await indexed(code, kept, await tagOfPitch(code, kept));
     }
     return json(200, {
@@ -1286,7 +1359,7 @@ export function createSocial({
   // ones marked. A Quick Pitch and a code from before 3.0 with no record are left out,
   // and so is a pitch played or followed that has faded; the account's own faded
   // pitches stay, to open again (the 3.0 polish).
-  async function myPitches(req) {
+  async function myPitches(req: ApiRequest) {
     const { id } = await kit.signedIn(req);
     // `?variant=<id>`: that game mode's pitches alone (nobody follows one)
     const variant = variantAsked(req);
@@ -1299,7 +1372,7 @@ export function createSocial({
       ...(variant ? [] : ["watch#"]),
     );
     const codes = new Map<any, any>(); // code -> { made, played, followed }
-    const mark = (prefix, what) => {
+    const mark = (prefix: string, what: string) => {
       for (const r of rows)
         if (r.sk.startsWith(prefix)) {
           const code = r.sk.slice(prefix.length);
@@ -1371,7 +1444,7 @@ export function createSocial({
   // most limits.cardPitches, only Open and Open, nearby pitches, never a Quick Pitch,
   // one with no record or one that has faded. An Invite only pitch is a private group's,
   // and its name does not travel on a card (Jamie's coordinator, 2026-12-10).
-  async function playedMost(id) {
+  async function playedMost(id: string) {
     const rows = (await store.query(`acct#${id}`, "played#"))
       .filter((r) => r.sk.startsWith("played#"))
       .sort((a, b) => (b.at ?? 0) - (a.at ?? 0))
@@ -1408,7 +1481,7 @@ export function createSocial({
 
   // ---------- near me ----------
 
-  async function near(req) {
+  async function near(req: ApiRequest) {
     await kit.within("near-net", kit.netKey(req), limits.nearPerNetworkHour);
     const q = req.query;
     let point: any = null;
@@ -1474,7 +1547,7 @@ export function createSocial({
     return rows;
   }
 
-  async function listPitches(req) {
+  async function listPitches(req: ApiRequest) {
     await kit.within("list-net", kit.netKey(req), listLimits.perNetworkHour);
     const q = req.query;
     const filter = q.get("filter") || "all";
@@ -1531,7 +1604,7 @@ export function createSocial({
         : [],
     ]);
     const rows = new Map<any, any>(); // code -> row
-    const base = (code, r, tag) => ({
+    const base = (code: string, r: Fields, tag: string | null) => ({
       code,
       tag: tag ?? null,
       name: r.name ?? null,
@@ -1580,7 +1653,7 @@ export function createSocial({
           if (!rows.has(code)) {
             if (isHouseCode(code)) return;
             const place = await store.get(`pitch#${code}`, "place");
-            const mode = modeOf(place);
+            const mode = modeOf(place as Row);
             if (!isRecord(place) || isQuick(place) || !mode) return;
             if (fadedAt(place, t, limits.fadeMs) !== null) return;
             rows.set(
@@ -1624,7 +1697,7 @@ export function createSocial({
       const e = byPitch.get(code);
       rows.set(code, {
         ...base(code, { mode: "open" }, null),
-        name: RULES.house?.[lv] ?? null,
+        name: (RULES.house as Fields)?.[lv] ?? null,
         scene: e?.scene ?? "day",
         house: true,
         level: lv,
@@ -1645,7 +1718,7 @@ export function createSocial({
       own.filter((r) => r.sk.startsWith("with#")).map((r) => r.sk.slice(5)),
     );
     const cards = new Map<any, any>();
-    const friendOf = async (id) => {
+    const friendOf = async (id: string) => {
       if (!cards.has(id))
         cards.set(
           id,
@@ -1668,7 +1741,7 @@ export function createSocial({
       row.score = e?.score ?? null;
       if (!row.house && LEVEL_IDS.includes(e?.level)) row.level = e.level;
       const mates = Array.isArray(e?.accts)
-        ? [...new Set(e.accts)].filter(
+        ? [...new Set<string>(e.accts)].filter(
             (id) => friendIds.has(id) && id !== viewer?.id,
           )
         : [];
@@ -1683,22 +1756,24 @@ export function createSocial({
       }
       all.push(row);
     }
-    const keep = {
-      all: () => true,
-      playing: (r) => r.players > 0,
-      need: (r) =>
-        !r.house &&
-        r.open &&
-        r.free > 0 &&
-        r.players > 0 &&
-        r.state === "waiting",
-      yours: (r) => r.mine,
-      following: (r) => r.followed,
-      played: (r) => r.played,
-      house: (r) => r.house,
-      near: (r) => r.km !== undefined,
-      new: (r) => r.isNew,
-    }[filter];
+    const keep = (
+      {
+        all: () => true,
+        playing: (r: Record<string, any>) => r.players > 0,
+        need: (r: Record<string, any>) =>
+          !r.house &&
+          r.open &&
+          r.free > 0 &&
+          r.players > 0 &&
+          r.state === "waiting",
+        yours: (r: Record<string, any>) => r.mine,
+        following: (r: Record<string, any>) => r.followed,
+        played: (r: Record<string, any>) => r.played,
+        house: (r: Record<string, any>) => r.house,
+        near: (r: Record<string, any>) => r.km !== undefined,
+        new: (r: Record<string, any>) => r.isNew,
+      } as Record<string, (r: any) => boolean>
+    )[filter];
     const chosen = all.filter(
       (r) =>
         keep(r) &&
@@ -1711,8 +1786,8 @@ export function createSocial({
       isNew,
       ...out
     }: {
-      open?: any;
-      isNew?: any;
+      open: boolean;
+      isNew: boolean;
       [key: string]: any;
     }) => out;
     const page = await rankedPage({
@@ -1722,7 +1797,7 @@ export function createSocial({
       now: t,
       size: listLimits.page,
     });
-    const hydrate = async (row) => {
+    const hydrate = async (row: Record<string, any>) => {
       row.friends = await Promise.all(row.friends.map(friendOf));
       if (row.played)
         row.playedAt =
@@ -1730,7 +1805,7 @@ export function createSocial({
           null;
       return row;
     };
-    const pageRows = await batches(page.rows.map(shown), hydrate);
+    const pageRows = await batches((page.rows as any[]).map(shown), hydrate);
     let fallback: any = null;
     if (filter === "need" && ranked.length === 0) {
       const h = all.find((r) => r.house && r.level === level);
@@ -1747,7 +1822,7 @@ export function createSocial({
 
   // ---------- the watch list ----------
 
-  async function watching(id, { all = false }: { all?: boolean } = {}) {
+  async function watching(id: string, { all = false }: { all?: boolean } = {}) {
     const out: any[] = [];
     for (const { row: r, place } of await liveWatches(
       store,
@@ -1770,12 +1845,12 @@ export function createSocial({
     return out;
   }
 
-  async function listWatch(req) {
+  async function listWatch(req: ApiRequest) {
     const { id } = await kit.signedIn(req);
     return json(200, { watching: await watching(id) });
   }
 
-  async function watch(req, code) {
+  async function watch(req: ApiRequest, code: string) {
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
     // nobody follows a game mode's pitch: its push would reach apps that have no modes
@@ -1818,7 +1893,7 @@ export function createSocial({
     return json(200, { watch: { code, at } });
   }
 
-  async function unwatch(req, code) {
+  async function unwatch(req: ApiRequest, code: string) {
     const { id } = await kit.signedIn(req);
     // stopped: the marker is kept as before the 3.0 polish, when playing there
     // watched a pitch
@@ -1836,7 +1911,7 @@ export function createSocial({
 
   // A device's token: an Apple token in hex, an FCM registration token, or a browser
   // subscription's endpoint (Web Push, 2026-12-19) on a known push service.
-  const tokenOf = (msg) => {
+  const tokenOf = (msg: Message) => {
     if (msg.platform === "android") {
       if (
         typeof msg.token !== "string" ||
@@ -1856,7 +1931,7 @@ export function createSocial({
   };
   // the key a token is kept under: the platform's prefix keeps one platform's tokens
   // from ever meeting another's
-  const deviceHash = (msg, token) =>
+  const deviceHash = (msg: Message, token: string) =>
     kit.hash(
       "device",
       msg.platform === "android"
@@ -1866,7 +1941,7 @@ export function createSocial({
           : token,
     );
 
-  async function putDevice(req, msg) {
+  async function putDevice(req: ApiRequest, msg: Message) {
     const { id } = await kit.signedIn(req);
     await kit.within("change", kit.hash("acct", id), kit.changesPerHour);
     if (!PLATFORMS.includes(msg.platform))
@@ -1925,7 +2000,7 @@ export function createSocial({
   // GET account/device/web-key: the key a browser subscribes with (VAPID's public key),
   // or 503 push-off while the key pair is not made. Needs no session: it is public.
   async function webKey() {
-    const key = await webPushKey().catch((error) => {
+    const key = await webPushKey().catch((error: any) => {
       kit.failed("web push key", error);
       return null;
     });
@@ -1933,7 +2008,7 @@ export function createSocial({
     return json(200, { key });
   }
 
-  async function dropOwner(th, id) {
+  async function dropOwner(th: string, id: string) {
     await store.atomic([
       { pk: `device#${th}`, sk: "acct", remove: true, equals: { id } },
     ]);
@@ -1941,7 +2016,7 @@ export function createSocial({
 
   // Every device's notifications ended (signing out everywhere): each registers again at
   // its next sign-in. One that fails is logged, and the others go.
-  async function forgetDevices(id) {
+  async function forgetDevices(id: string) {
     let rows: any[] = [];
     try {
       rows = await store.query(`acct#${id}`, "device#");
@@ -1957,7 +2032,7 @@ export function createSocial({
       }
   }
 
-  async function delDevice(req, msg) {
+  async function delDevice(req: ApiRequest, msg: Message) {
     const { id } = await kit.signedIn(req);
     if (msg.platform !== undefined && !PLATFORMS.includes(msg.platform))
       fail("bad-platform", "Unknown notification platform.");
@@ -1973,7 +2048,7 @@ export function createSocial({
   // What export adds about the account: the pitches it made, watches, its devices, the
   // pitches it is a regular on and the accounts it shared games with. Its games log
   // rows come with the account's own rows.
-  async function exportOf(id, rows) {
+  async function exportOf(id: string, rows: Row[]) {
     const made: any[] = [];
     const modes: any[] = [];
     const played: any[] = [];
@@ -1998,22 +2073,22 @@ export function createSocial({
     }
     // the accounts it shared games with, by tag (never an id)
     const friends = rows
-      .filter((r) => r.sk.startsWith("with#"))
-      .map((r) => ({
+      .filter((r: Row) => r.sk.startsWith("with#"))
+      .map((r: PlaceRow) => ({
         tag: r.tag ?? null,
         games: r.games ?? 0,
         last: r.last ?? null,
       }));
     // its games log, each seat by tag, bot level or generated name (never an id)
-    const seatOut = (seat) =>
+    const seatOut = (seat: LoggedSeat) =>
       typeof seat?.acct === "string"
         ? { tag: seat.tag ?? null }
         : LEVEL_IDS.includes(seat?.bot)
           ? { bot: seat.bot }
           : { name: typeof seat?.name === "string" ? seat.name : null };
     const games = rows
-      .filter((r) => r.sk.startsWith("log#"))
-      .map((r) => ({
+      .filter((r: Row) => r.sk.startsWith("log#"))
+      .map((r: Row) => ({
         at: r.at ?? null,
         kind: r.kind ?? null,
         pitch: r.pitch ?? null,
@@ -2027,8 +2102,8 @@ export function createSocial({
       }));
     // the game modes' matches, the same way (API.md "Modes")
     const modeGames = rows
-      .filter((r) => r.sk.startsWith("mode-game#"))
-      .map((r) => ({
+      .filter((r: Row) => r.sk.startsWith("mode-game#"))
+      .map((r: Row) => ({
         variant: r.variant,
         game: r.game ?? null,
         started: r.started ?? null,
@@ -2052,18 +2127,18 @@ export function createSocial({
       with: friends,
       games,
       unwatched: rows
-        .filter((r) => r.sk.startsWith("unwatched#"))
+        .filter((r: Row) => r.sk.startsWith("unwatched#"))
         .map((r) => ({ code: r.sk.slice("unwatched#".length), at: r.at })),
       // pitches with a PIN that let it in today, and pitches its host took it off
       letIn: rows
-        .filter((r) => r.sk.startsWith("let-in#"))
-        .map((r) => ({ code: r.sk.slice("let-in#".length), at: r.at })),
+        .filter((r: Row) => r.sk.startsWith("let-in#"))
+        .map((r: Row) => ({ code: r.sk.slice("let-in#".length), at: r.at })),
       takenOff: rows
-        .filter((r) => r.sk.startsWith("off#"))
-        .map((r) => ({ code: r.sk.slice("off#".length), at: r.at })),
+        .filter((r: Row) => r.sk.startsWith("off#"))
+        .map((r: Row) => ({ code: r.sk.slice("off#".length), at: r.at })),
       devices: rows
-        .filter((r) => r.sk.startsWith("device#"))
-        .map((r) => ({
+        .filter((r: Row) => r.sk.startsWith("device#"))
+        .map((r: Row) => ({
           token: r.token,
           platform: r.platform,
           sandbox: r.sandbox === true,
@@ -2076,7 +2151,7 @@ export function createSocial({
   // Before the account's own rows go: every row elsewhere that names it. Its places
   // stay with their names (a pitch's name shows in its lobby) but are taken off the
   // map and have no maker, so the next maker's proof claims them again.
-  async function removeAccount(id, rows) {
+  async function removeAccount(id: string, rows: Row[]) {
     for (const r of rows) {
       if (r.sk.startsWith("watch#"))
         await store.del(
@@ -2107,13 +2182,13 @@ export function createSocial({
                   ? { equals: { counted: true } }
                   : { missing: ["counted"] }),
               },
-              ...(place?.regulars > 0
+              ...(place?.regulars! > 0
                 ? [
                     {
                       pk,
                       sk: "place",
                       add: { regulars: -1 },
-                      equals: { regulars: place.regulars },
+                      equals: { regulars: place!.regulars },
                     },
                   ]
                 : []),
@@ -2150,13 +2225,13 @@ export function createSocial({
   // account's log and its friends. Its result when the match is verified already, else
   // null until the verify sets it (createWatch verified).
   async function claimed(
-    id,
+    id: string,
     {
       code,
       item,
       side,
       seat,
-    }: { code?: any; item?: any; side?: any; seat?: any },
+    }: { code: string; item: KeptMatch; side: string; seat: number },
   ) {
     if (
       !item ||
@@ -2166,9 +2241,9 @@ export function createSocial({
       return;
     let meta: any = null;
     try {
-      meta = JSON.parse(item.data);
+      meta = JSON.parse(item.data!);
     } catch {}
-    const accounts = {
+    const accounts: Sides<(string | null)[]> = {
       A: [...(item.accounts?.A ?? [])],
       B: [...(item.accounts?.B ?? [])],
     };
@@ -2184,7 +2259,7 @@ export function createSocial({
         if (!accounts[s][k - 1]) accounts[s][k - 1] = r.acct;
     }
     accounts[side][seat - 1] = id;
-    const verdict = (it) =>
+    const verdict = (it: KeptMatch) =>
       it?.checked?.ok === true && it.checked.v === it.v ? winnerOf(it) : null;
     const winner = verdict(item);
     await logGame(store, kit.tags, {
@@ -2223,7 +2298,12 @@ export function createSocial({
   // match sent again writes the same row. `record`: the recording's key in the games
   // bucket (records.ts gameKey), for the game's score sheet (API.md "A game's score
   // sheet"); a match sent again without one keeps the row's.
-  async function deviceLogged(acct, mk, level: any = null, record: any = null) {
+  async function deviceLogged(
+    acct: string,
+    mk: string,
+    level: any = null,
+    record: any = null,
+  ) {
     const row = await store.get(`acct#${acct}`, `match#device#${mk}`);
     if (!row || !Number.isSafeInteger(row.at)) return;
     const sk = logKey(row.at, deviceSource(mk));
@@ -2231,7 +2311,7 @@ export function createSocial({
       typeof record === "string" && record
         ? record
         : ((await store.get(`acct#${acct}`, sk))?.record ?? null);
-    const rec = isObject(row.rec) ? row.rec : {};
+    const rec: Row["rec"] = isObject(row.rec) ? row.rec : {};
     const side = rec.side === "A" || rec.side === "B" ? rec.side : "A";
     const other = side === "A" ? "B" : "A";
     const seats = {
@@ -2262,7 +2342,7 @@ export function createSocial({
   // deleted since by the tag it had.
   function seatShower() {
     const cards = new Map<any, any>();
-    return async (seat) => {
+    return async (seat: LoggedSeat) => {
       if (typeof seat?.acct === "string") {
         if (!cards.has(seat.acct)) {
           const [mail, card] = await Promise.all([
@@ -2316,16 +2396,16 @@ export function createSocial({
   function placeShower() {
     const records = new Map<any, any>();
     const t = now();
-    const recordOf = async (code) => {
+    const recordOf = async (code: string) => {
       const row = await store.get(`pitch#${code}`, "place");
       return { row, tag: isRecord(row) ? await tagOfPitch(code, row) : null };
     };
-    const read = (code) => {
+    const read = (code: string) => {
       if (!records.has(code)) records.set(code, recordOf(code));
       return records.get(code);
     };
     return {
-      async show(code, at = 0) {
+      async show(code: string, at = 0) {
         const { row, tag } = await read(code);
         if (!row)
           return { tag: null, name: null, scene: null, code, faded: false };
@@ -2339,7 +2419,7 @@ export function createSocial({
           faded,
         };
       },
-      quickOver: async (code, at) =>
+      quickOver: async (code: string, at?: number) =>
         quickEnded((await read(code)).row, t, { at }),
     };
   }
@@ -2348,7 +2428,7 @@ export function createSocial({
   // started, newest first, on whichever device (API.md "Modes"). One that ended with
   // no result is left out, so a page may hold fewer than its size: one cut short by the
   // end of its Quick Pitch too.
-  async function myModeGames(req, id, variant) {
+  async function myModeGames(req: ApiRequest, id: string, variant: string) {
     const prefix = modeGamesOf(variant);
     const c = cursorIn(req.query.get("cursor"));
     if (c !== null && (typeof c.k !== "string" || !c.k.startsWith(prefix)))
@@ -2364,7 +2444,12 @@ export function createSocial({
     const games = await Promise.all(
       list.map(async (row) => {
         const state = row.over ? null : await pitches?.getState(row.pitch);
-        const line = modeGameLine(row, state, now(), limits.modeWaitMs);
+        const line = modeGameLine(
+          row as ModeGameRow,
+          state,
+          now(),
+          limits.modeWaitMs,
+        );
         if (!line) return null;
         const at = line.over ? 0 : line.at;
         if (!line.over && (await places.quickOver(row.pitch, at))) return null;
@@ -2373,7 +2458,11 @@ export function createSocial({
         return {
           ...line,
           pitch: row.pitch ? await places.show(row.pitch, at) : null,
-          with: await Promise.all(own.filter((s) => s?.acct !== id).map(show)),
+          with: await Promise.all(
+            own
+              .filter((s: { acct: string; tag: string }) => s?.acct !== id)
+              .map(show),
+          ),
           vs: await Promise.all(other.map(show)),
         };
       }),
@@ -2388,7 +2477,7 @@ export function createSocial({
   }
 
   // GET account/games: the account's games, newest first, a page at a time.
-  async function myGames(req) {
+  async function myGames(req: ApiRequest) {
     const { id } = await kit.signedIn(req);
     await kit.within("games", kit.hash("acct", id), limits.gamesPerAccountHour);
     const variant = variantAsked(req);
@@ -2409,7 +2498,7 @@ export function createSocial({
     const places = placeShower();
     const games: any[] = [];
     for (const r of list) {
-      const seats = isObject(r.seats) ? r.seats : {};
+      const seats: Fields = isObject(r.seats) ? r.seats : {};
       const A = Array.isArray(seats.A) ? seats.A : [];
       const B = Array.isArray(seats.B) ? seats.B : [];
       let mine: any[] = [];
@@ -2417,7 +2506,7 @@ export function createSocial({
       if (r.kind === "watched") theirs = [...A, ...B];
       else {
         const own = r.side === "B" ? B : A;
-        mine = own.filter((s) => s?.acct !== id);
+        mine = own.filter((s: LoggedSeat) => s?.acct !== id);
         theirs = r.side === "B" ? A : B;
       }
       games.push({
@@ -2448,7 +2537,7 @@ export function createSocial({
 
   // GET tag/<TAG>: what a tag names, by kind, to anyone (a tag is safe to show
   // anywhere). Never a pitch's code but an Open one's, to JOIN; never an account's id.
-  async function lookup(req, raw) {
+  async function lookup(req: ApiRequest, raw: string) {
     await kit.within("tag-net", kit.netKey(req), limits.tagPerNetworkHour);
     let text = raw;
     try {
@@ -2471,7 +2560,7 @@ export function createSocial({
   }
 
   // Games two accounts shared (their `with#` row), or 0.
-  async function gamesWith(viewer, acct) {
+  async function gamesWith(viewer: string | null, acct: string) {
     if (!viewer || viewer === acct) return 0;
     return (await store.get(`acct#${viewer}`, `with#${acct}`))?.games ?? 0;
   }
@@ -2479,7 +2568,7 @@ export function createSocial({
   // The Open and Open, nearby pitches an account made or plays on that have not faded,
   // each { tag, name, scene, games (theirs there), made (theirs), code }, their most
   // games first: what its profile lists.
-  async function profilePitches(acct, rows) {
+  async function profilePitches(acct: string, rows: Row[]) {
     const codes = new Map<any, any>();
     for (const r of rows) {
       const made = r.sk.startsWith("made#");
@@ -2519,7 +2608,9 @@ export function createSocial({
     return {
       list: found
         .slice(0, limits.cardPitches)
-        .map(({ last: _last, ...p }: { last?: any; [key: string]: any }) => p),
+        .map(
+          ({ last: _last, ...p }: { last: number; [key: string]: any }) => p,
+        ),
       total: found.length,
     };
   }
@@ -2528,7 +2619,7 @@ export function createSocial({
   // the king's adornment and badges), its city when it set one, the Open pitches it
   // plays on, and the games it shared with the viewer. Never its id or address.
   async function playerByTag(
-    { acct, tag }: { acct?: any; tag?: any },
+    { acct, tag }: { acct: string; tag: string },
     viewer = null,
   ) {
     const rows = await groups(
@@ -2541,7 +2632,7 @@ export function createSocial({
       "played#",
       "emote-use",
     );
-    const row = (sk) => rows.find((r) => r.sk === sk) ?? null;
+    const row = (sk: string) => rows.find((r) => r.sk === sk) ?? null;
     const mail = row("email");
     if (!mail) return null;
     const card = row("card");
@@ -2549,7 +2640,7 @@ export function createSocial({
     // when each badge was earned at the level it shows (ms): that level's time, else the
     // latest (an older row keeps milliseconds, a newer level seconds: each is made ms
     // before they are compared)
-    const ms = (x) => (x < 1e12 ? x * 1000 : x);
+    const ms = (x: number) => (x < 1e12 ? x * 1000 : x);
     const earned: Record<string, any> = {};
     for (const r of rows)
       if (r.sk.startsWith("badge#") && typeof r.id === "string") {
@@ -2564,7 +2655,7 @@ export function createSocial({
       }
     const { list, total } = await profilePitches(acct, rows);
     const withYou = await gamesWith(viewer, acct);
-    const city = isObject(card?.city) ? card.city : null;
+    const city = isObject(card?.city) ? card!.city : null;
     return {
       player: {
         tag,
@@ -2593,7 +2684,7 @@ export function createSocial({
   // has not faded: an Invite only pitch shows its name and "Invite only" (the code is
   // the invitation). Never its point, its PIN or its owner.
   async function pitchByTag(
-    { code, tag }: { code?: any; tag?: any },
+    { code, tag }: { code: string; tag: string },
     asked = null,
     viewer = null,
   ) {
@@ -2623,7 +2714,7 @@ export function createSocial({
 
   // The pitch a game was played on, as its game shows it: its tag and name when it is
   // a lasting pitch, else null. Never its code.
-  async function gamePitch(code) {
+  async function gamePitch(code: string) {
     const row = await store.get(`pitch#${code}`, "place");
     if (!isRecord(row) || isQuick(row) || row.unlisted) return null;
     return {
@@ -2635,10 +2726,11 @@ export function createSocial({
   // Each seat of a kept game: its side, its name (a signed-in player's card name, else
   // the snapshot's when the game makes it), its tag (signed-in players only) and
   // whether it is the bot.
-  async function seatsOf(item, viewer = null) {
+  async function seatsOf(item: KeptMatch, viewer = null) {
     let teams: any = null;
     try {
-      teams = JSON.parse(JSON.parse(item.data).snap)?.save?.game?.teams ?? null;
+      teams =
+        JSON.parse(JSON.parse(item.data!).snap)?.save?.game?.teams ?? null;
     } catch {
       teams = null;
     }
@@ -2699,7 +2791,12 @@ export function createSocial({
   // A game kept on a pitch: its result (as the replay call's, its winner only once
   // verified), its players and, inside the replay window, its replay.
   async function gameByTag(
-    { code, made, n, tag }: { code?: any; made?: any; n?: any; tag?: any },
+    {
+      code,
+      made,
+      n,
+      tag,
+    }: { code: string; made: number; n: number; tag: string },
     viewer = null,
   ) {
     if (!pitches?.getGame) return null;
@@ -2726,7 +2823,7 @@ export function createSocial({
   // kept with it. It has no replay of its own (sharing it makes one: a sealed pitch's
   // game, with its own tag).
   async function deviceGameByTag(
-    { acct, mk, tag }: { acct?: any; mk?: any; tag?: any },
+    { acct, mk, tag }: { acct: string; mk: string; tag: string },
     viewer = null,
   ) {
     const [row, card] = await Promise.all([
@@ -2744,7 +2841,7 @@ export function createSocial({
         LEVEL_IDS.includes(s?.bot),
       )?.bot ?? null;
     const withYou = await gamesWith(viewer, acct);
-    const rec = isObject(row.rec) ? row.rec : {};
+    const rec: Row["rec"] = isObject(row.rec) ? row.rec : {};
     const side = rec.side === "A" || rec.side === "B" ? rec.side : null;
     const other = side === "A" ? "B" : side === "B" ? "A" : null;
     const winner =
@@ -2793,21 +2890,21 @@ export function createSocial({
 
   // ---------- HTTP ----------
 
-  async function handle(req, path, msg) {
+  async function handle(req: ApiRequest, path: string, msg: Message | null) {
     const route = socialRoute(path);
     if (route.name === "pitches/near") return near(req);
     if (route.name === "pitches/list") return listPitches(req);
     if (route.name === "tag") return lookup(req, path.slice("/tag/".length));
     if (route.name === "pitches") {
       if (!isObject(msg)) fail("bad-message", "Send an object.");
-      return makePitch(req, msg);
+      return makePitch(req, msg!);
     }
     if (route.name === "account/pitches") return myPitches(req);
     if (route.name === "account/watch") return listWatch(req);
     if (route.name === "account/games") return myGames(req);
     if (route.name === "account/device/web-key") return webKey();
     if (route.name === "account/device")
-      return req.method === "PUT" ? putDevice(req, msg) : delDevice(req, msg);
+      return req.method === "PUT" ? putDevice(req, msg!) : delDevice(req, msg!);
     const code = codeIn(path);
     if (route.name === "account/watch/pitch")
       return req.method === "PUT" ? watch(req, code) : unwatch(req, code);
@@ -2817,13 +2914,13 @@ export function createSocial({
         : pullUpStakes(req, code);
     if (route.name === "pitch/scene") {
       if (!isObject(msg)) fail("bad-message", "Send an object.");
-      return changeScene(req, code, msg);
+      return changeScene(req, code, msg!);
     }
     if (route.name === "pitch/players") return playersOf(req, code);
     if (route.name === "pitch/open-again") return openAgain(req, code);
     if (req.method === "GET") return getPlace(req, code);
     if (!isObject(msg)) fail("bad-message", "Send an object.");
-    return putPlace(req, code, msg);
+    return putPlace(req, code, msg!);
   }
 
   return {
@@ -2848,12 +2945,12 @@ const HEADERS = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
 };
-const json = (status, value) => ({
+const json = (status: number, value: Record<string, any>) => ({
   status,
   headers: { ...HEADERS },
   body: asciiJson(value),
 });
-const empty = (status) => ({
+const empty = (status: number) => ({
   status,
   headers: { "cache-control": "no-store" },
   body: "",

@@ -11,19 +11,23 @@
 // (tests/api/product.test.mjs), never something that rides in with a request.
 
 import { GAME_MODES, REPORT_KINDS, REPORT_MODES, isObject } from "./checks.ts";
+import type { Fields, Message, Sides } from "./types.ts";
 
 // A short lower case word, as the engine spells its own ids ("night", "pro", "2-4-6").
 // A generated name has a capital and a space, so it is never one.
 const WORD = /^[a-z0-9][a-z0-9-]{0,23}$/;
-const word = (x) => (typeof x === "string" && WORD.test(x) ? x : null);
-const oneOf = (list) => (x) => (list.includes(x) ? x : null);
-const count = (max) => (x) =>
+const word = (x: any) => (typeof x === "string" && WORD.test(x) ? x : null);
+const oneOf = (list: readonly string[]) => (x: string) =>
+  list.includes(x) ? x : null;
+const count = (max: number) => (x: number) =>
   Number.isSafeInteger(x) && x >= 0 && x <= max ? x : null;
-const flag = (x) => (typeof x === "boolean" ? x : null);
+const flag = (x: boolean | string) => (typeof x === "boolean" ? x : null);
 const MINOR = /^\d{1,3}\.\d{1,3}$/;
-const engine = (x) => (typeof x === "string" && MINOR.test(x) ? x : null);
+const engine = (x: string) =>
+  typeof x === "string" && MINOR.test(x) ? x : null;
 const SIDES = /^[0-6]v[0-6]$/;
-const sides = (x) => (typeof x === "string" && SIDES.test(x) ? x : null);
+const sides = (x: string) =>
+  typeof x === "string" && SIDES.test(x) ? x : null;
 
 // the list of pitches' filters (pitch-list.ts FILTERS; kept here so this file stays pure)
 const FILTER_NAMES = [
@@ -58,7 +62,7 @@ const FRONTS = [
 const front = oneOf(FRONTS);
 // How many of a match's seats, or of its watchers, were on each front: { web: 2,
 // ios: 1 }, only fronts with one or more. Counts, never who.
-const fronts = (max) => (x) => {
+const fronts = (max: number) => (x: Record<string, any>) => {
   if (!isObject(x)) return null;
   const out: Record<string, any> = {};
   for (const f of FRONTS) {
@@ -211,10 +215,10 @@ export const PRODUCT_FIELDS = Object.freeze({
 
 // The line for `action`: { event: "product", action, ...the fields that pass }. An
 // action that is not on the list is no line at all (null).
-export function productLine(action, fields: any = {}) {
-  const allowed = PRODUCT_FIELDS[action];
+export function productLine(action: string, fields: any = {}) {
+  const allowed = (PRODUCT_FIELDS as Record<string, any>)[action];
   if (!allowed) return null;
-  const line = { event: "product", action };
+  const line: Fields = { event: "product", action };
   for (const [name, check] of Object.entries(allowed)) {
     const value = fields?.[name];
     if (value === undefined || value === null) continue;
@@ -238,7 +242,7 @@ const NAMED = [
   "visionos",
   "steam",
 ];
-export function frontOf(client) {
+export function frontOf(client: string | null | undefined) {
   if (client === undefined || client === null || client === "unknown")
     return "unknown";
   return NAMED.includes(client) ? client : "other";
@@ -247,7 +251,7 @@ export function frontOf(client) {
 // A pitch push's counts by client tag ({ web: 2, "some-tag": 1, unknown: 1 }, server 39)
 // as counts by front: every tag through frontOf, at most `max` in all. Null for anything
 // that is not such counts, so the field is left out.
-export function frontsOf(counts, max = 100) {
+export function frontsOf(counts: any, max = 100) {
   if (!isObject(counts)) return null;
   const out: Record<string, any> = {};
   let total = 0;
@@ -261,16 +265,35 @@ export function frontsOf(counts, max = 100) {
 }
 
 // An engine version as its major.minor ("1.0.0" and "1.0" are both "1.0"), or null.
-export function engineOf(version) {
+export function engineOf(version: number | string | undefined) {
   if (typeof version !== "string") return null;
   const m = /^(\d{1,3})\.(\d{1,3})(?:[.+-]|$)/.exec(version);
   return m ? `${m[1]}.${m[2]}` : null;
 }
 
-const seats = (team) =>
-  Array.isArray(team?.players) ? Math.min(team.players.length, 6) : 0;
-const listed = (list) => (Array.isArray(list) ? list.slice(0, 6) : []);
-const isCpu = (p) => p?.cpu === true;
+const seats = (
+  team:
+    | {
+        name?: string;
+        players: {
+          cpu?: boolean;
+          key?: string;
+          level?: string;
+          name: string;
+        }[];
+      }
+    | undefined,
+) => (Array.isArray(team?.players) ? Math.min(team.players.length, 6) : 0);
+const listed = (
+  list:
+    { cpu?: boolean; id?: string; level?: string; name?: string }[] | undefined,
+) => (Array.isArray(list) ? list.slice(0, 6) : []);
+const isCpu = (p: {
+  cpu?: boolean;
+  id?: string;
+  level?: string;
+  name?: string;
+}) => p?.cpu === true;
 
 // The level a match's computer plays at when the match names none (the engine's own
 // default, autothrow.tune.level: a start that says nothing means Club).
@@ -281,7 +304,11 @@ const DEFAULT_LEVEL = "club";
 // (`computer` in its options), `seatLevels` one entry for each computer player in a
 // team (its own level, or nothing for the match's), `side` whether a whole side is
 // the computer's. The Kid computer is the match's: with it every computer is Kid.
-function levelOf(match, seatLevels, side) {
+function levelOf(
+  match: string | undefined,
+  seatLevels: (string | undefined)[],
+  side: boolean,
+) {
   const base = typeof match === "string" ? match : DEFAULT_LEVEL;
   const levels = new Set(
     seatLevels.map((l) =>
@@ -299,8 +326,18 @@ function levelOf(match, seatLevels, side) {
 // `meta.cpu` names a side nobody is on, which the match's computer plays. The
 // match's own `computer` level is in the setup either way, so it is read only for
 // the computers that take it.
-export function startFacts(meta, n, body: any = {}) {
-  const setup = isObject(meta?.setup) ? meta.setup : {};
+export function startFacts(
+  meta: {
+    cpu?: string | null;
+    engine?: string;
+    players?: Sides<Record<string, any>[]>;
+    setup?: Record<string, any>;
+    v?: number;
+  } | null,
+  n: number | null,
+  body: any = {},
+) {
+  const setup: Fields = isObject(meta?.setup) ? meta!.setup! : {};
   const a = seats(setup.teams?.A);
   const b = seats(setup.teams?.B);
   const seated = [...listed(meta?.players?.A), ...listed(meta?.players?.B)];
@@ -328,7 +365,7 @@ export function startFacts(meta, n, body: any = {}) {
 }
 
 // From a pitch's kept replay: how long the match was.
-export function overFacts(body) {
+export function overFacts(body: Message) {
   const ms = body?.at - body?.started;
   return {
     engine: engineOf(body?.meta?.engine),
@@ -341,7 +378,7 @@ export function overFacts(body) {
 }
 
 // From a match played on one device (`game`).
-export function gameFacts(g) {
+export function gameFacts(g: Record<string, any>) {
   const options = isObject(g?.options) ? g.options : {};
   const over = g?.end?.over === true;
   const winner = g?.end?.winner;

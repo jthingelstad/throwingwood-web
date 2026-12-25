@@ -16,8 +16,9 @@ const unavailable = () =>
   new ApiError("unavailable", "Apple sign-in is unavailable.", 503);
 const invalid = () =>
   new ApiError("apple-proof", "Verify with Apple again.", 401);
-const text = (value) => typeof value === "string" && !!value.trim();
-const truth = (value) => value === true || value === "true";
+const text = (value: unknown): value is string =>
+  typeof value === "string" && !!value.trim();
+const truth = (value: unknown) => value === true || value === "true";
 const events = new Set([
   "consent-revoked",
   "account-deleted",
@@ -49,7 +50,7 @@ export function appleProvider({
     return c;
   }
 
-  async function client(platform) {
+  async function client(platform: string) {
     const c = await config();
     const web = platform === "web";
     const audience = web ? c.APPLE_WEB_ID : c.APPLE_APP_ID;
@@ -64,7 +65,17 @@ export function appleProvider({
     return { audience, ...(web ? { redirectUri: c.APPLE_REDIRECT_URI } : {}) };
   }
 
-  async function post(path, audience, fields) {
+  async function post(
+    path: string,
+    audience: string,
+    fields: {
+      code?: string;
+      grant_type?: string;
+      redirect_uri?: string;
+      token?: string;
+      token_type_hint?: string;
+    },
+  ) {
     const c = await config();
     try {
       if (![c.APPLE_TEAM_ID, c.APPLE_KEY_ID, c.APPLE_PRIVATE_KEY].every(text))
@@ -99,7 +110,7 @@ export function appleProvider({
     }
   }
 
-  async function verify(token, audience, nonce?) {
+  async function verify(token: string, audience: string, nonce?: string) {
     try {
       const { payload: p, protectedHeader } = await jwtVerify(token, jwks, {
         algorithms: ["RS256"],
@@ -135,7 +146,19 @@ export function appleProvider({
       throw unavailable();
     return key;
   }
-  async function seal(value, purpose) {
+  async function seal(
+    value: {
+      audience?: string;
+      credential?: string;
+      issuedAt?: number;
+      issuer?: string;
+      subject?: string;
+      token?: string;
+      verifiedAt?: number;
+      verifiedEmail?: string | null;
+    },
+    purpose: string,
+  ) {
     return new CompactEncrypt(Buffer.from(JSON.stringify(value)))
       .setProtectedHeader({
         alg: "dir",
@@ -144,7 +167,7 @@ export function appleProvider({
       })
       .encrypt(await wrappingKey());
   }
-  async function open(value, purpose) {
+  async function open(value: string, purpose: string) {
     try {
       const { plaintext, protectedHeader } = await compactDecrypt(
         value,
@@ -170,8 +193,8 @@ export function appleProvider({
         platform,
         audience,
         nonce,
-      }: { platform?: any; audience?: any; nonce?: any },
-      { identityToken, code }: { identityToken?: any; code?: any },
+      }: { platform: string; audience: string; nonce: string },
+      { identityToken, code }: { identityToken: string; code: string },
     ) {
       const current = await client(platform);
       if (current.audience !== audience || !text(code) || !text(identityToken))
@@ -199,14 +222,14 @@ export function appleProvider({
         ),
       };
     },
-    async revoke(credential) {
+    async revoke(credential: string) {
       const { audience, token } = await open(credential, "apple-refresh");
       await post("/auth/revoke", audience, {
         token,
         token_type_hint: "refresh_token",
       });
     },
-    async notification(token) {
+    async notification(token: string) {
       const c = await config();
       if (!text(c.APPLE_APP_ID)) throw unavailable();
       const p = await verify(token, c.APPLE_APP_ID);

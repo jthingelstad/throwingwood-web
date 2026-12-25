@@ -14,7 +14,7 @@ export const BODY_LIMIT = LIMITS.pushBytes;
 export class TooBig extends Error {}
 
 // The request's body as one Buffer, refused (TooBig) past `limit` bytes, read no further.
-export function readBody(req, limit = BODY_LIMIT) {
+export function readBody(req: any, limit = BODY_LIMIT) {
   const declared = Number(req.headers["content-length"]);
   if (Number.isFinite(declared) && declared > limit)
     return Promise.reject(new TooBig());
@@ -22,7 +22,7 @@ export function readBody(req, limit = BODY_LIMIT) {
     const parts: any[] = [];
     let size = 0;
     let done = false;
-    req.on("data", (chunk) => {
+    req.on("data", (chunk: Buffer) => {
       if (done) return;
       size += chunk.length;
       if (size > limit) {
@@ -37,7 +37,7 @@ export function readBody(req, limit = BODY_LIMIT) {
       done = true;
       resolve(Buffer.concat(parts, size));
     });
-    req.on("error", (error) => {
+    req.on("error", (error: any) => {
       if (done) return;
       done = true;
       reject(error);
@@ -47,7 +47,7 @@ export function readBody(req, limit = BODY_LIMIT) {
 
 // A Node request (and its body) as core.ts's request: method, path, query, lower-case
 // headers (one string each), body and the viewer's address.
-export function toRequest(req, body) {
+export function toRequest(req: any, body: Buffer) {
   const headers: Record<string, any> = {};
   for (const [k, v] of Object.entries(req.headers))
     if (v !== undefined)
@@ -66,7 +66,12 @@ export function toRequest(req, body) {
 
 const JSON_TYPE = "application/json; charset=utf-8";
 
-function send(res, status, headers, body) {
+function send(
+  res: any,
+  status: number,
+  headers: Record<string, any>,
+  body: string,
+) {
   res.writeHead(status, headers);
   res.end(body);
 }
@@ -75,13 +80,17 @@ function send(res, status, headers, body) {
 // answered 413 `too-big` before the api sees it (as the function URL answered for
 // itself), with its own `request` line; anything the api throws is a 500 `failed`.
 export function webHandler(
-  api,
+  api: {
+    deviceCheck?: (...args: any[]) => any;
+    handle: (...args: any[]) => any;
+    verify?: (...args: any[]) => any;
+  },
   {
     limit = BODY_LIMIT,
     now = Date.now,
   }: { limit?: number; now?: (...args: any[]) => any } = {},
 ) {
-  return async function serve(req, res) {
+  return async function serve(req: any, res: any) {
     const t0 = now();
     let body;
     try {
@@ -111,7 +120,7 @@ export function webHandler(
       );
     }
     try {
-      const out = await api.handle(toRequest(req, body));
+      const out = await api.handle(toRequest(req, body as Buffer));
       send(res, out.status, out.headers ?? {}, out.body ?? "");
     } catch (error) {
       logLine(errorLine("unhandled", error));
@@ -127,7 +136,7 @@ export function webHandler(
 }
 
 // AWS_LAMBDA_HTTP_ENDPOINT ("host:port", "[::1]:port") as { host, port }.
-export function endpointOf(endpoint) {
+export function endpointOf(endpoint: string) {
   const match = /^(\[[^\]]+\]|[^:]+):(\d+)$/.exec(String(endpoint));
   if (!match) throw new Error(`Invalid AWS_LAMBDA_HTTP_ENDPOINT: ${endpoint}`);
   return { host: match[1].replace(/^\[|\]$/g, ""), port: Number(match[2]) };

@@ -9,18 +9,19 @@
 // of one game.
 import { createHash } from "node:crypto";
 import { isObject } from "./checks.ts";
+import type { GameAction } from "./types.ts";
 
-const hash = (value) =>
+const hash = (value: any[]) =>
   createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
 
 // The engine mixes a seed into 31 bits (session.lua `mix`).
 const SEEDS = 2 ** 31;
-const seedOf = (seed) =>
+const seedOf = (seed: number) =>
   Number.isSafeInteger(seed) ? ((seed % SEEDS) + SEEDS) % SEEDS : null;
 
 // One order of keys, and numbers to the hundredth. A field that is null is one left out:
 // the engine reads the two the same.
-function plain(value) {
+function plain(value: any): any {
   if (typeof value === "number") return Math.round(value * 100) / 100 + 0;
   if (Array.isArray(value)) return value.map(plain);
   if (!isObject(value)) return value ?? null;
@@ -32,8 +33,10 @@ function plain(value) {
 
 // The computer's first throw. Its throws alone are `scripted`: the check refuses the mark
 // on a person's, and a computer's throw that is not the engine's to the last digit.
-function computersFirst(actions) {
-  const a = actions.find((x) => x?.type === "throw" && x.scripted === true);
+function computersFirst(actions: GameAction[]) {
+  const a = actions.find(
+    (x: Record<string, any>) => x?.type === "throw" && x.scripted === true,
+  );
   if (!a || a.lane != null) return null;
   // (all five always named, null where the throw has none: the ids already kept)
   return ["how", "launch", "stance", "swing", "target"].map((k) => [
@@ -44,9 +47,10 @@ function computersFirst(actions) {
 
 // The id before 2026-12-23, from the recording as it was sent: what the games kept until
 // then are named by, and still found under.
-export const sentId = (g) => hash([String(g.engine), g.start, g.actions]);
+export const sentId = (g: Record<string, any>) =>
+  hash([String(g.engine), g.start, g.actions]);
 
-export function gameId(g) {
+export function gameId(g: Record<string, any>) {
   let opts: any = null;
   try {
     opts = JSON.parse(g.start)?.opts;
@@ -63,7 +67,12 @@ export function gameId(g) {
 }
 
 // Both, the one a new row takes first.
-export const gameIds = (g) => [...new Set([gameId(g), sentId(g)])];
+export const gameIds = (g: Record<string, any>) => [
+  ...new Set([gameId(g), sentId(g)]),
+];
 
 // A game that has been paid for, whoever sent it; it names nobody.
-export const paidMark = (id) => ({ pk: `first#game#${id}`, sk: "paid" });
+export const paidMark = (id: string) => ({
+  pk: `first#game#${id}`,
+  sk: "paid",
+});

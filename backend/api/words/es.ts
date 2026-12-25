@@ -6,10 +6,10 @@ export default {
     level,
     who,
   }: {
-    people?: any;
-    name?: any;
-    level?: any;
-    who?: any;
+    people: number;
+    name: string | null;
+    level: string;
+    who: string | null;
   }) {
     const where = name || "un campo que sigues";
     const count = people === 1 ? "1 jugador" : `${people} jugadores`;
@@ -17,7 +17,7 @@ export default {
       return `${who} llegó a ${where}${level}. Hay ${count}. Toca para unirte.`;
     return `${who ? who + " está" : "Hay " + count} en ${where}${level}. Toca para unirte.`;
   },
-  turn: (name) =>
+  turn: (name: string | null) =>
     `Te toca jugar${name ? ` en ${name}` : ""}. Toca para continuar.`,
   mail: {
     subject: "Iniciar sesión en Throwing Wood",
@@ -28,7 +28,7 @@ export default {
     instructions:
       "Toca el botón para iniciar sesión o ingresa el código donde lo solicitaste.",
     yourCode: "Tu código",
-    preview: (code) =>
+    preview: (code: string) =>
       `Tu código es ${code}. Puedes usarlo una sola vez en los próximos 15 minutos.`,
     validity:
       "Puedes iniciar sesión una sola vez con el enlace o el código en los próximos 15 minutos. Si pides otro código, se reemplazarán ambos.",

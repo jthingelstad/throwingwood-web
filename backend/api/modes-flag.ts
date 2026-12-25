@@ -10,22 +10,24 @@
 
 import { openGate } from "./social-writes.ts";
 import { VARIANTS, variantsOf } from "../pitch-server/variants.ts";
+import type { AccountsStore, ModePolicy, ModesRow } from "./types.ts";
 
 export const MODES_SK = "modes";
 // `{ off: true }` on an account that wants no "your turn" notices; no row, they are on
 export const TURN_NOTICES_SK = "turn-notices";
 const MODES_PK = "modes";
-export const modesIndex = (id) => ({ pk: MODES_PK, sk: `acct#${id}` });
+export const modesIndex = (id: string) => ({ pk: MODES_PK, sk: `acct#${id}` });
 
 // the modes an account row holds, checked against the known ones, or null
-export const modesOfRow = (row) => variantsOf(row?.modes);
+type HeldModes = { ended?: any; modes?: any } | null;
+export const modesOfRow = (row: HeldModes) => variantsOf(row?.modes);
 
-export async function readModes(store, id) {
+export async function readModes(store: AccountsStore, id: string) {
   return modesOfRow(await store.get(`acct#${id}`, MODES_SK)) ?? [];
 }
 
 // When each mode an account row no longer holds was taken away, { <mode>: ms }
-const endedOf = (row) =>
+const endedOf = (row: HeldModes) =>
   Object.fromEntries(
     Object.entries(row?.ended ?? {}).filter(
       ([v, at]) =>
@@ -36,7 +38,10 @@ const endedOf = (row) =>
   );
 // A view for one request only. Never copy public access to the account or
 // its index. A pause cannot extend a private grant that already expired.
-export function effectiveModes(row, policy) {
+export function effectiveModes(
+  row: ModesRow | null,
+  policy: ModePolicy | undefined,
+) {
   if (!policy) return row;
   const allowed = new Set([...(modesOfRow(row) ?? []), ...policy.listed]);
   const ended = endedOf(row);
@@ -50,7 +55,8 @@ export function effectiveModes(row, policy) {
 }
 
 // those modes, or null
-export const modesEnded = (row) => variantsOf(Object.keys(endedOf(row)));
+export const modesEnded = (row: HeldModes) =>
+  variantsOf(Object.keys(endedOf(row)));
 
 // How long after a mode was taken away a match from Home that began before is still taken:
 // a device sends it when it is next online.
@@ -58,14 +64,27 @@ export const ENDED_TAKES_MS = 7 * 24 * 3600 * 1000;
 
 // Whether an account may play, or finish, a match of `variant`: it has the mode, or had it
 // when the match began (`began()`, asked only then).
-export async function mayFinish(store, id, variant, began, policy) {
+export async function mayFinish(
+  store: AccountsStore,
+  id: string,
+  variant: string,
+  began: (...args: any[]) => any,
+  policy: ModePolicy,
+) {
   const row = effectiveModes(await store.get(`acct#${id}`, MODES_SK), policy);
   if (modesOfRow(row)?.includes(variant)) return true;
   const at = endedOf(row)[variant];
   return at !== undefined && (await began()) < at;
 }
 // The same for a match from Home, which is sent whole when it is over.
-export async function mayKeepHome(store, id, variant, started, now, policy) {
+export async function mayKeepHome(
+  store: AccountsStore,
+  id: string,
+  variant: string,
+  started: number,
+  now: number,
+  policy: ModePolicy,
+) {
   const row = effectiveModes(await store.get(`acct#${id}`, MODES_SK), policy);
   if (modesOfRow(row)?.includes(variant)) return true;
   const at = endedOf(row)[variant];
@@ -76,9 +95,9 @@ export async function mayKeepHome(store, id, variant, started, now, policy) {
 // one write with its index row and the account's open gate (a closing account is left
 // alone). A mode taken away leaves the time in the row (`ended`), until it is given again. Answers { ok, before, after } or { ok: false, why }.
 export async function setModes(
-  store,
-  id,
-  next,
+  store: AccountsStore,
+  id: string,
+  next: string[],
   { now = Date.now }: { now?: (...args: any[]) => any } = {},
 ) {
   if (!Array.isArray(next) || next.some((v) => !VARIANTS.includes(v)))
@@ -115,10 +134,19 @@ export async function setModes(
   return { ok: true, before, after };
 }
 
-export const grantModes = async (store, id, add, opts) =>
-  setModes(store, id, [...(await readModes(store, id)), ...add], opts);
+export const grantModes = async (
+  store: AccountsStore,
+  id: string,
+  add: string[],
+  opts: { now: (...args: any[]) => any } | undefined,
+) => setModes(store, id, [...(await readModes(store, id)), ...add], opts);
 
-export const revokeModes = async (store, id, take, opts) =>
+export const revokeModes = async (
+  store: AccountsStore,
+  id: string,
+  take: string[] | null,
+  opts: { now: (...args: any[]) => any },
+) =>
   setModes(
     store,
     id,
@@ -129,7 +157,7 @@ export const revokeModes = async (store, id, take, opts) =>
   );
 
 // Every flagged account still there: [{ id, modes }]
-export async function listModes(store) {
+export async function listModes(store: AccountsStore) {
   const out: any[] = [];
   for (const row of await store.query(MODES_PK)) {
     const id = row.sk.slice("acct#".length);

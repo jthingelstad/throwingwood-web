@@ -9,10 +9,13 @@ import fr from "./fr.ts";
 import nl from "./nl.ts";
 import sv from "./sv.ts";
 
-export const WORDS = { en, sv, de, es, da, fr, nl };
+type Words = Omit<typeof en, "mail"> & {
+  mail: Omit<typeof en.mail, "buttonValidity"> & { buttonValidity?: string };
+};
+export const WORDS: Record<string, Words> = { en, sv, de, es, da, fr, nl };
 
-export const supported = (language) =>
+export const supported = (language: any) =>
   typeof language === "string" && Object.hasOwn(WORDS, language);
 
-export const wordsIn = (language) =>
+export const wordsIn = (language: string) =>
   supported(language) ? WORDS[language] : WORDS.en;

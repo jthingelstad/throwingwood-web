@@ -26,6 +26,7 @@ import { ApiError, isObject } from "./checks.ts";
 import { tagOf } from "./tags.ts";
 import { majorMinor } from "../reels/tag.ts";
 import { openGate } from "./social-writes.ts";
+import type { AccountsStore, LogRow, PitchStore } from "./types.ts";
 
 // The largest sheet kept on the account (DynamoDB holds 400 KB an item); a larger one
 // is answered and made again next time.
@@ -41,10 +42,10 @@ const unavailable = () =>
     "The score sheet could not be made. Try again later.",
   );
 
-const sheetKey = (tag) => `sheet#${tag.slice(1)}`;
+const sheetKey = (tag: string) => `sheet#${tag.slice(1)}`;
 
 // The engine a replay or recording says it was played on, as major.minor, or null.
-function engineOf(input) {
+function engineOf(input: any) {
   let r = input;
   if (typeof r === "string") {
     try {
@@ -59,24 +60,41 @@ function engineOf(input) {
 export function createSheets({
   store,
   tags,
-  pitches = null,
+  pitches = null!,
   readGame = null,
   renderSheet = null,
   engines = [],
   now = Date.now,
   failed = () => {},
 }: {
-  store?: any;
-  tags?: any;
-  pitches?: any;
-  readGame?: any;
-  renderSheet?: any;
+  store: AccountsStore;
+  tags: {
+    assign: (...args: any[]) => any;
+    gameTags: (...args: any[]) => any;
+    resolve: (...args: any[]) => any;
+    retire: (...args: any[]) => any;
+    tagFor: (...args: any[]) => any;
+  };
+  pitches: PitchStore;
+  readGame?: ((...args: any[]) => any) | null;
+  renderSheet?: ((...args: any[]) => any) | null;
   engines?: any[];
   now?: (...args: any[]) => any;
   failed?: (...args: any[]) => any;
 }) {
   // The caller's log row for a game, by what its tag names, or null.
-  async function logRowOf(id, target) {
+  async function logRowOf(
+    id: string,
+    target: {
+      acct?: string;
+      code?: string;
+      kind: string;
+      made?: number;
+      mk?: string;
+      n?: number;
+      tag: string;
+    },
+  ) {
     const rows = await store.query(`acct#${id}`, "log#");
     if (typeof target.mk === "string") {
       if (target.acct !== id) return null;
@@ -97,7 +115,7 @@ export function createSheets({
   }
 
   // The reel function's sheet of a replay or recording, or a refusal.
-  async function rendered(input) {
+  async function rendered(input: any) {
     const mm = engineOf(input);
     if (!mm || !engines.includes(mm)) throw noSheet();
     if (!renderSheet) throw unavailable();
@@ -125,7 +143,13 @@ export function createSheets({
   }
 
   // A game on a pitch, played or watched: its kept replay, while it is kept.
-  async function fromPitch(target) {
+  async function fromPitch(target: {
+    code: string;
+    kind: string;
+    made: number;
+    n: number;
+    tag: string;
+  }) {
     if (!pitches?.getGame) throw unavailable();
     let item;
     try {
@@ -141,7 +165,7 @@ export function createSheets({
   }
 
   // A match on one device: its recording, its own file when it has one.
-  async function fromDevice(row) {
+  async function fromDevice(row: LogRow) {
     if (typeof row.record !== "string" || !row.record) throw noSheet();
     if (!readGame) throw unavailable();
     let raw;
@@ -178,7 +202,7 @@ export function createSheets({
 
   // GET account/sheet?game=<TAG>, for the signed-in account `id` (accounts.ts has
   // checked the session and the hour's limit).
-  async function sheet(id, raw) {
+  async function sheet(id: string, raw: string) {
     if (typeof raw !== "string" || !raw)
       throw new ApiError("bad-message", "Give the game's tag as `game`.");
     const tag = tagOf(raw);

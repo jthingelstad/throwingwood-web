@@ -74,6 +74,22 @@ import { TYPED_LIMITS, createTypedNames } from "./typed-names.ts";
 import { createSheets } from "./sheets.ts";
 import { isRecording } from "./records.ts";
 import { createEmotes, withCardBits } from "./emotes.ts";
+import type {
+  AccountsStore,
+  ActiveRow,
+  ApiReply,
+  ApiRequest,
+  Headed,
+  HomeStart,
+  LoginRow,
+  Message,
+  ModePolicy,
+  PitchStore,
+  Provider,
+  Row,
+  SignInProof,
+  Verified,
+} from "./types.ts";
 
 // The sign-in mail (signin-mail.ts), exported here as before.
 export { signinMail };
@@ -82,7 +98,7 @@ export { signinMail };
 // "Chips", the beta bonus): `x-throwing-wood-channel`, one the api knows
 // ("testflight"), or null. A browser (it sends Origin) is never a test build. A claim,
 // not a proof.
-export function buildChannel(req) {
+export function buildChannel(req: Headed) {
   const channel = req?.headers?.["x-throwing-wood-channel"];
   if (typeof channel !== "string") return null;
   if (typeof req.headers?.origin === "string" && req.headers.origin !== "")
@@ -90,7 +106,7 @@ export function buildChannel(req) {
   const said = channel.trim().toLowerCase();
   return CARD_CHANNELS.includes(said) ? said : null;
 }
-export const isBetaBuild = (req) =>
+export const isBetaBuild = (req: Headed) =>
   ["testflight", "play-beta"].includes(buildChannel(req) ?? "");
 
 export const ACCOUNT_LIMITS = Object.freeze({
@@ -137,7 +153,7 @@ export const ACTIVE_HEADER = "x-throwing-wood-active";
 // A session's device mark (API.md "The device in use"): 16 hex characters of its key's
 // hash, on its cards as `d`, so the pitch can tell the device that is no longer in use
 // from the one that is. Never the session key, and nothing to sign in with.
-export const deviceMark = (sk) => hash("device", sk).slice(0, 16);
+export const deviceMark = (sk: string) => hash("device", sk).slice(0, 16);
 
 // The nine scene kings: the engine's scene catalogue (core/scenes, its `id`s; held to
 // the vendored engine by tests/api/accounts.test.mjs). day is Park, night Camping, neon
@@ -168,11 +184,11 @@ export const AVATARS = Object.freeze(
 );
 // A card's `king`: one of the 28 avatars, or, as a card saved before them still says, a
 // scene id alone (its king: "mars" is "mars-king").
-export const cardKing = (v) =>
+export const cardKing = (v: number | string | null | undefined) =>
   typeof v === "string" && (AVATARS.includes(v) || KINGS.includes(v));
 
 // The routes, by path below /api, and the methods each takes.
-export const ACCOUNT_ROUTES = Object.freeze({
+export const ACCOUNT_ROUTES: Record<string, string[]> = Object.freeze({
   "/account/start": ["POST"],
   "/account/link": ["GET"],
   "/account/verify": ["POST"],
@@ -222,7 +238,7 @@ export const ACCOUNT_ROUTES = Object.freeze({
 // Every account call (ACCOUNT_ROUTES, and social.ts's places, near me, watch list and
 // devices): its name in the request log, never a pitch code, and the methods it takes;
 // null when the path is none of them.
-export function accountRoute(path) {
+export function accountRoute(path: string) {
   if (Object.hasOwn(ACCOUNT_ROUTES, path))
     return { name: path.slice(1), methods: ACCOUNT_ROUTES[path] };
   return socialRoute(path);
@@ -240,7 +256,7 @@ const ID = /^[A-Za-z0-9_-]{16}$/; // 12 random bytes, base64url
 
 // A TV's code (API.md "Signing in a TV"): a tag's 8 characters, typed or scanned with
 // spaces, dashes, a "#" or in lower case; null when it is not one.
-export function deviceCode(text) {
+export function deviceCode(text: string) {
   if (typeof text !== "string" || text.length > 20) return null;
   const c = text.replace(/[\s#-]/g, "").toUpperCase();
   return c.length === TAG_LENGTH &&
@@ -249,18 +265,18 @@ export function deviceCode(text) {
     : null;
 }
 
-export const hash = (kind, value) =>
+export const hash = (kind: string, value: string) =>
   createHash("sha256").update(`${kind}:${value}`).digest("hex");
 
 // Two hex hashes, compared in constant time.
-export function sameHash(a, b) {
+export function sameHash(a: string, b: string) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length)
     return false;
   return timingSafeEqual(Buffer.from(a), Buffer.from(b));
 }
 
 // An address as it is kept and compared: trimmed, lower case. Null when it is not one.
-export function emailOf(x) {
+export function emailOf(x: number | string | null | undefined) {
   if (typeof x !== "string") return null;
   const e = x.trim().toLowerCase();
   return e.length <= EMAIL_MAX && EMAIL.test(e) ? e : null;
@@ -268,7 +284,7 @@ export function emailOf(x) {
 
 // The network a request came from, for the per-network limits: an IPv4 address's /24,
 // an IPv6 address's /64. Null when there is none.
-export function networkOf(ip) {
+export function networkOf(ip: string | null | undefined) {
   if (typeof ip !== "string" || !ip) return null;
   let a = ip.trim().replace(/^\[|\]$/g, "");
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(a);
@@ -289,23 +305,23 @@ export function networkOf(ip) {
 
 // The wider network for what is counted over a day: an IPv6 address's /48, as one line
 // may be given many /64s; an IPv4 address's /24 as above.
-export function wideNetworkOf(ip) {
+export function wideNetworkOf(ip: string | null | undefined) {
   const n = networkOf(ip);
   return n?.includes(":") ? n.split(":").slice(0, 3).join(":") : n;
 }
 
 // Coordinates to 0.1 degree (about 10 km): enough for "near me", not enough to find
 // anyone.
-export const round1 = (x) => Math.round(x * 10) / 10;
+export const round1 = (x: number) => Math.round(x * 10) / 10;
 
-const text = (x, max, min = 0) =>
+const text = (x: string | undefined, max: number, min = 0) =>
   typeof x === "string" &&
   [...x].length >= min &&
   [...x].length <= max &&
   !/[\u0000-\u001f\u007f]/.test(x);
 
 // A city as the api answers it, or null when `c` is not one.
-export function cityOf(c) {
+export function cityOf(c: any) {
   if (!isObject(c)) return null;
   const { name, region = "", country, lat, lon } = c;
   if (!text(name, 80, 1) || !text(region, 80) || !text(country, 60, 1))
@@ -315,7 +331,22 @@ export function cityOf(c) {
   return { name, region, country, lat: round1(lat), lon: round1(lon) };
 }
 
-const sameCity = (a, b) =>
+const sameCity = (
+  a: {
+    country: string;
+    lat: number;
+    lon: number;
+    name: string;
+    region: string;
+  },
+  b: {
+    country: string;
+    lat: number;
+    lon: number;
+    name: string;
+    region: string;
+  },
+) =>
   a.name === b.name &&
   a.region === b.region &&
   a.country === b.country &&
@@ -334,7 +365,7 @@ export const SLOTS = Object.freeze(["primary", "tv", "pitchside"]);
 // number, `useN`, stays.
 const USE_FIELDS = ["use", "useAt", "usePitches"];
 const PROVIDERS = ["apple", "steam"];
-const slotOf = (row) =>
+const slotOf = (row: Row) =>
   row.pitchside ? "pitchside" : row.tv ? "tv" : "primary";
 
 export function createAccounts({
@@ -357,7 +388,7 @@ export function createAccounts({
   // tells a pitch that a device is no longer in use (release.ts pitchReleaser):
   // async ({ pitch, acct, d, at }) -> void, never a failure; null: no pitch is told
   release = null,
-  pitches = null,
+  pitches = null!,
   badges = null,
   // asks again for the game modes' matches that wait for a check (mode-checks.ts), or null
   modeChecks = null,
@@ -383,32 +414,70 @@ export function createAccounts({
   log = () => {},
   did = () => {},
 }: {
-  policy?: any;
-  store?: any;
-  sendMail?: any;
-  turnstile?: any;
+  policy?: ModePolicy;
+  store: AccountsStore;
+  sendMail?: (...args: any[]) => any;
+  turnstile?: ((...args: any[]) => any) | null;
   turnstileMode?: string;
-  verifySteam?: any;
-  appleService?: any;
-  identityFlags?: any;
-  newsletter?: any;
-  places?: any;
-  names?: any;
-  cookie?: any;
+  verifySteam?: ((...args: any[]) => any) | null;
+  appleService?: {
+    client: (...args: any[]) => any;
+    exchange: (...args: any[]) => any;
+    notification: (...args: any[]) => any;
+    open: (...args: any[]) => any;
+    revoke: (...args: any[]) => any;
+    seal: (...args: any[]) => any;
+  } | null;
+  identityFlags?: {
+    accountRecovery?: boolean;
+    appleCreate?: boolean;
+    appleLink?: boolean;
+    appleSignIn?: boolean;
+    appleWeb?: boolean;
+    steamPair?: boolean;
+  };
+  newsletter?: {
+    remove: (...args: any[]) => any;
+    subscribe: (...args: any[]) => any;
+    unsubscribe: (...args: any[]) => any;
+  } | null;
+  places?: (...args: any[]) => any;
+  names: {
+    hash: string;
+    isDefault: (...args: any[]) => any;
+    kinds: string[];
+    passes: (...args: any[]) => any;
+    rules: number;
+    teamPasses: (...args: any[]) => any;
+    valid: (...args: any[]) => any;
+    version: number;
+  };
+  cookie?: { name: string; secure: boolean };
   signinOrigin?: string;
   cardKey?: (...args: any[]) => any;
-  live?: any;
-  release?: any;
-  pitches?: any;
-  badges?: any;
-  modeChecks?: any;
-  typedNames?: any;
-  sheets?: any;
-  eraseGames?: any;
-  emotes?: any;
+  live?: ((...args: any[]) => any) | null;
+  release?: ((...args: any[]) => any) | null;
+  pitches: PitchStore;
+  badges?: Record<string, any> | null;
+  modeChecks?: {
+    again: (...args: any[]) => any;
+    ask: (...args: any[]) => any;
+    look: (...args: any[]) => any;
+  } | null;
+  typedNames?: {
+    judge: (...args: any[]) => any;
+    on: (...args: any[]) => any;
+  } | null;
+  sheets?: {
+    engines: string[];
+    readGame: ((...args: any[]) => any) | null;
+    renderSheet: ((...args: any[]) => any) | null;
+  } | null;
+  eraseGames?: ((...args: any[]) => any) | null;
+  emotes?: { chipsOn?: (...args: any[]) => any; rules?: Record<string, any> };
   webPushKey?: (...args: any[]) => any;
   limits?: any;
-  socialLimits?: any;
+  socialLimits?: Record<string, any>;
   now?: (...args: any[]) => any;
   random?: (...args: any[]) => any;
   code6?: (...args: any[]) => any;
@@ -427,7 +496,7 @@ export function createAccounts({
     newsletter,
     random,
   });
-  const failed = (where, error) => log(errorLine(where, error));
+  const failed = (where: string, error: any) => log(errorLine(where, error));
   // tags (tags.ts, API.md "Tags"): an account's, a lasting pitch's, a kept game's
   const tags = createTags({ store, now });
   // emotes (emotes.ts, API.md "Emotes"): bought with chips, so only where chips are
@@ -440,19 +509,34 @@ export function createAccounts({
   // One more on an hour's (or a day's) counter for `what` of `key` (a hash, never the
   // thing itself); over the cap: 429 slow-down. A counter that cannot be written lets
   // the request in: the other limits still hold.
-  async function within(what, key, cap, span = 3600) {
+  async function within(
+    what: string,
+    key: string | null,
+    cap: number,
+    span = 3600,
+  ) {
     if (!(await counted(what, key, cap, span))) slowDown();
   }
   const slowDown = () =>
     fail("slow-down", "That is a lot of tries. Wait a while and try again.");
   // Whether a counter is at its cap already, without counting.
-  async function spent(what, key, cap, span) {
+  async function spent(
+    what: string,
+    key: string | null,
+    cap: number,
+    span: number,
+  ) {
     const window = Math.floor(seconds() / span);
     const row = await store.get(`limit#${what}#${key}`, String(window));
     return (row?.n ?? 0) >= cap;
   }
   // The same, answered: whether it is within the cap.
-  async function counted(what, key, cap, span = 3600) {
+  async function counted(
+    what: string,
+    key: string | null,
+    cap: number,
+    span = 3600,
+  ) {
     if (key == null) return true;
     const t = seconds();
     const window = Math.floor(t / span);
@@ -469,12 +553,12 @@ export function createAccounts({
     }
     return ok;
   }
-  const netKey = (req) => {
+  const netKey = (req: ApiRequest) => {
     const n = networkOf(req.ip);
     return n ? hash("net", n) : null;
   };
   // A sign-in or recovery mail asked for: its network's hour and day, its address's hour.
-  async function startWithin(req, eh) {
+  async function startWithin(req: ApiRequest, eh: string) {
     await within("start-net", netKey(req), limits.linksPerNetworkHour);
     const wide = wideNetworkOf(req.ip);
     await within(
@@ -488,7 +572,7 @@ export function createAccounts({
 
   // ---------- sessions ----------
 
-  function readCookie(req) {
+  function readCookie(req: ApiRequest) {
     const header = req.headers.cookie;
     if (typeof header !== "string") return null;
     for (const part of header.split(";")) {
@@ -504,7 +588,7 @@ export function createAccounts({
     return null;
   }
 
-  const cookieLine = (value, maxAge) =>
+  const cookieLine = (value: string, maxAge: number) =>
     [
       `${cookie.name}=${value}`,
       "Path=/",
@@ -516,7 +600,7 @@ export function createAccounts({
   const clearCookie = () => ({ "set-cookie": cookieLine("", 0) });
   // A refusal clears only a cookie its own request carried. One that carried none may be
   // answered after a sign-in made meanwhile, and clearing then would undo that sign-in.
-  const clearCarried = (req) => {
+  const clearCarried = (req: Headed) => {
     const header = req.headers.cookie;
     const carried =
       typeof header === "string" &&
@@ -531,7 +615,7 @@ export function createAccounts({
   // 2026-12-19: "I shouldn't get logged out of other devices"). A TV's and Pitchside's,
   // and a primary one from before, are valid until the first replacement of their class.
   // An unpublished new session is never valid, even if its write was interrupted.
-  function activeSession(row, active) {
+  function activeSession(row: Row, active: ActiveRow | null | undefined) {
     if (row.multi) return (row.gen ?? 0) === (active?.gen ?? 0);
     const current = active?.[slotOf(row)];
     return current === undefined ? !row.slotted : current === row.sk;
@@ -539,7 +623,7 @@ export function createAccounts({
 
   // Disconnect and revocation rotate or retire the binding. An old cookie
   // never comes back to life, even if the same identity reconnects.
-  function currentProvider(session, link) {
+  function currentProvider(session: Row, link: Row | null | undefined) {
     if (!PROVIDERS.includes(session.method)) return true;
     if (!link || link.inactive || link.closing) return false;
     // Phase 1 Steam sessions and bindings have no epoch. A replacement
@@ -560,7 +644,11 @@ export function createAccounts({
   // The session, the account's active sessions and its closed flag are read side by
   // side (one round trip, not three; web 3.1.7), and signedIn reads the account with
   // them: reads only, judged in the same order as before.
-  async function sessionOf(req, deleting = false, also: any = null) {
+  async function sessionOf(
+    req: ApiRequest,
+    deleting = false,
+    also: any = null,
+  ) {
     const c = readCookie(req);
     if (!c) return null;
     const pk = `acct#${c.id}`;
@@ -597,9 +685,13 @@ export function createAccounts({
     return { id: c.id, sk, slot, active: active ?? null };
   }
 
-  async function signedIn(req, deleting = false, includeLinks = false) {
+  async function signedIn(
+    req: ApiRequest,
+    deleting = false,
+    includeLinks = false,
+  ) {
     let read: any = null;
-    const s = await sessionOf(req, deleting, (id) => {
+    const s = await sessionOf(req, deleting, (id: string) => {
       read = accountOf(id, includeLinks);
       return read.catch(() => null);
     });
@@ -625,7 +717,7 @@ export function createAccounts({
 
   // What only the player's own phone or browser may ask for: a TV's session, confirmed by
   // a code, and Pitchside's are not enough (API.md "Download and delete").
-  function ownDevice({ slot }: { slot?: any }) {
+  function ownDevice({ slot }: { slot: string }) {
     if (slot !== "primary")
       throw new ApiError(
         "other-device",
@@ -637,7 +729,7 @@ export function createAccounts({
   // The player's time zone (API.md "Chips"): every client sends its IANA zone as
   // `x-throwing-wood-tz` on its signed-in calls, sending a match included, so a day's
   // paid matches end at the player's own midnight. A failure is logged, never refused.
-  async function noteZone(req, id) {
+  async function noteZone(req: ApiRequest, id: string) {
     const zone = req.headers?.["x-throwing-wood-tz"];
     if (!badges?.chips || typeof zone !== "string") return;
     try {
@@ -650,7 +742,7 @@ export function createAccounts({
   // The app's build channel (API.md "Badges", the Tester badge): an app from TestFlight
   // sends `x-throwing-wood-channel: testflight` on its signed-in calls (sending a match included), kept once. A
   // browser (it sends Origin) is never a test build. A claim, not a proof.
-  async function noteChannel(req, id) {
+  async function noteChannel(req: ApiRequest, id: string) {
     const channel = req.headers?.["x-throwing-wood-channel"];
     if (!badges || typeof channel !== "string") return;
     if (typeof req.headers?.origin === "string" && req.headers.origin !== "")
@@ -669,7 +761,7 @@ export function createAccounts({
   // (`pitchside`, a verify that says `app: "pitchside"`; Jamie, 2026-12-12) only an
   // earlier Pitchside sign-in.
   async function newSession(
-    id,
+    id: string,
     {
       tv = false,
       pitchside = false,
@@ -683,11 +775,11 @@ export function createAccounts({
       tv?: boolean;
       pitchside?: boolean;
       emailProof?: boolean;
-      proofAt?: any;
-      provider?: any;
-      claim?: any;
-      gen?: any;
-      emailAddress?: any;
+      proofAt?: number | null;
+      provider?: Provider | null;
+      claim?: Row | null;
+      gen?: number;
+      emailAddress?: string | null;
     } = {},
   ) {
     const token = random(32).toString("base64url");
@@ -710,7 +802,7 @@ export function createAccounts({
       ...(provider
         ? {
             providerIdentity: provider.identity,
-            ...(binding.epoch ? { providerEpoch: binding.epoch } : {}),
+            ...(binding!.epoch ? { providerEpoch: binding!.epoch } : {}),
           }
         : {}),
       ...(emailProof && emailAddress
@@ -742,7 +834,7 @@ export function createAccounts({
           ...(claim ? [claim] : []),
           ...(provider
             ? [
-                ...bindingChecks(id, { ...provider, epoch: binding.epoch }),
+                ...bindingChecks(id, { ...provider, epoch: binding!.epoch }),
                 ...(await lifecycle.grant(id, provider)),
               ]
             : []),
@@ -794,8 +886,8 @@ export function createAccounts({
   // last asked a card for (`release`). A TV's and Pitchside's sessions are apart, and a
   // client that does not send ACTIVE_HEADER (the 3.2 apps) is let through as before.
 
-  const knowsUse = (req) => req.headers?.[ACTIVE_HEADER] === "1";
-  const elsewhere = () => {
+  const knowsUse = (req: ApiRequest) => req.headers?.[ACTIVE_HEADER] === "1";
+  const elsewhere: () => never = () => {
     throw new ApiError(
       "active-elsewhere",
       "You are playing on another device. Use this one to play here.",
@@ -803,7 +895,7 @@ export function createAccounts({
   };
 
   // whether the holder's session can still be used
-  async function holderLive(pk, sk, active) {
+  async function holderLive(pk: string, sk: string, active: ActiveRow) {
     const h = await store.get(pk, sk);
     return Boolean(
       h &&
@@ -821,19 +913,25 @@ export function createAccounts({
   // another device), which this device's cards carry as `u`: a pitch told of a move
   // refuses the earlier device's cards with a lower one.
   // the pitches the device in use took cards for, newest first, at most usePitchesMax
-  function withPitch(list, pitch) {
+  function withPitch(list: string[], pitch: string) {
     const old = Array.isArray(list) ? list.filter((p) => p !== pitch) : [];
     return [pitch, ...old].slice(0, limits.usePitchesMax);
   }
 
   async function takeUse(
-    req,
-    s,
+    req: ApiRequest,
+    s: {
+      acct: Record<string, any>;
+      active: ActiveRow | null;
+      id: string;
+      sk: string;
+      slot: string;
+    },
     {
       pitch = null,
       force = false,
       watch = false,
-    }: { pitch?: any; force?: boolean; watch?: boolean } = {},
+    }: { pitch?: string | null; force?: boolean; watch?: boolean } = {},
     active: any = s.active,
     again = true,
   ) {
@@ -901,7 +999,7 @@ export function createAccounts({
               release({
                 pitch: p,
                 acct: s.id,
-                d: deviceMark(was.use),
+                d: deviceMark(was.use!),
                 u: n + 1,
               }),
             ),
@@ -911,7 +1009,7 @@ export function createAccounts({
   }
 
   // POST account/use-here: USE HERE. This device holds the account from now.
-  async function useHere(req) {
+  async function useHere(req: ApiRequest) {
     const s = await signedIn(req);
     await within("use-here", hash("acct", s.id), limits.usesPerAccountHour);
     await takeUse(req, s, { force: true });
@@ -919,7 +1017,13 @@ export function createAccounts({
   }
 
   // whether this session may act now without USE HERE (the `here` of GET account)
-  const isHere = (s) =>
+  const isHere = (s: {
+    acct: Record<string, any>;
+    active: ActiveRow | null;
+    id: string;
+    sk: string;
+    slot: string;
+  }) =>
     s.slot !== "primary" ||
     typeof s.active?.use !== "string" ||
     s.active.use === s.sk;
@@ -927,7 +1031,7 @@ export function createAccounts({
   // ---------- the account ----------
 
   // The account as the api answers it, from its email and card rows, or null.
-  async function accountOf(id, includeLinks = false) {
+  async function accountOf(id: string, includeLinks = false) {
     const [mail, card, tagRow, flag, recovery, languages, ...links] =
       await Promise.all([
         store.get(`acct#${id}`, "email"),
@@ -979,11 +1083,11 @@ export function createAccounts({
     _listed,
     ...account
   }: {
-    _listed?: any;
+    _listed?: boolean;
     [key: string]: any;
   }) => ({ account });
   // The account as it is after a change, or signed out if it was deleted meanwhile.
-  async function answerNow(id) {
+  async function answerNow(id: string) {
     const acct = await accountOf(id, true);
     if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
     return json(200, answer(acct));
@@ -991,7 +1095,11 @@ export function createAccounts({
 
   // Claim the address and the player together. A caller with a creation proof
   // must spend it in that same transaction, even if another client races it.
-  async function makeAccount(email, claim: any[] = [], provider: any = null) {
+  async function makeAccount(
+    email: string,
+    claim: any[] = [],
+    provider: any = null,
+  ) {
     const id = random(12).toString("base64url");
     if (
       !(await store.atomic([
@@ -1033,7 +1141,7 @@ export function createAccounts({
   // `listed` marks an address this account put on the list, so deleting the account
   // takes it off; one that was there already (the website's own form) is not the
   // account's to remove (Codex on #306). Once set it stays through off and on again.
-  async function setNewsletter(id, on, created = false) {
+  async function setNewsletter(id: string, on: boolean, created = false) {
     const row = await store.get(`acct#${id}`, "email");
     if (!row) return;
     await store.put(
@@ -1048,10 +1156,16 @@ export function createAccounts({
 
   // A city the search gives (the same name, region, country and rounded point), so
   // nothing typed reaches another player. A search that does not answer is 503.
-  async function searched(city) {
+  async function searched(city: {
+    country: string;
+    lat: number;
+    lon: number;
+    name: string;
+    region: string;
+  }) {
     let found;
     try {
-      found = (await places(city.name, 20)).map(cityOf).filter(Boolean);
+      found = (await places!(city.name, 20)).map(cityOf).filter(Boolean);
     } catch (error) {
       failed("places", error);
       throw new ApiError(
@@ -1059,7 +1173,15 @@ export function createAccounts({
         "The city could not be checked. Try again later.",
       );
     }
-    return found.some((c) => sameCity(c, city));
+    return found.some(
+      (c: {
+        country: string;
+        lat: number;
+        lon: number;
+        name: string;
+        region: string;
+      }) => sameCity(c, city),
+    );
   }
 
   // A name a person sent (API.md "Typed names"): a name the game makes (`made`) as it
@@ -1068,7 +1190,12 @@ export function createAccounts({
   const typed = typedNames
     ? createTypedNames({ store, now, log, ...typedNames })
     : null;
-  async function nameOf(kind, text, id, made) {
+  async function nameOf(
+    kind: string,
+    text: number | string,
+    id: string,
+    made: (...args: any[]) => any,
+  ) {
     if (typeof text === "string" && made(text)) return text;
     if (!typed || typeof text !== "string" || id == null)
       fail("bad-name", "That is not a name the game makes.");
@@ -1132,7 +1259,7 @@ export function createAccounts({
     failed,
   });
 
-  async function sheetRoute(req) {
+  async function sheetRoute(req: ApiRequest) {
     const { id } = await signedIn(req);
     await within("sheet", hash("acct", id), limits.sheetsPerAccountHour);
     return json(200, await sheeter.sheet(id, req.query.get("game")));
@@ -1140,7 +1267,7 @@ export function createAccounts({
 
   // ---------- the routes ----------
 
-  async function start(req, msg) {
+  async function start(req: ApiRequest, msg: Message) {
     if (msg.intent !== undefined && msg.intent !== "existing")
       fail("bad-message", "Unknown sign-in intent.");
     const email = emailOf(msg.email);
@@ -1232,7 +1359,7 @@ export function createAccounts({
       code,
     });
     try {
-      await sendMail({ to: email, ...mail });
+      await sendMail!({ to: email, ...mail });
     } catch (error) {
       failed("signin mail", error);
       did("account-start", { turnstile: checked, outcome: "failed" });
@@ -1246,7 +1373,7 @@ export function createAccounts({
   }
 
   // The login a link's token belongs to, while it is the address's latest and alive.
-  async function loginOfToken(token) {
+  async function loginOfToken(token: string) {
     if (typeof token !== "string" || !TOKEN.test(token)) return null;
     const th = hash("token", token);
     const pointer = await store.get(`login#${th}`, "token");
@@ -1256,7 +1383,7 @@ export function createAccounts({
     return { login, eh: pointer.eh, th };
   }
 
-  async function link(req) {
+  async function link(req: ApiRequest) {
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
     const found = await loginOfToken(req.query.get("t"));
     if (!found)
@@ -1264,16 +1391,16 @@ export function createAccounts({
     return json(200, { email: found.login.email });
   }
 
-  async function verify(req, msg) {
+  async function verify(req: ApiRequest, msg: Message) {
     // the app a session is for (API.md "The session"): none, or Kubb: Pitchside's own
     // slot. Checked before anything is tried or spent.
     if (msg.app !== undefined && msg.app !== "pitchside")
       fail("bad-message", '`app` is "pitchside" or left out.');
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
     const via = msg.token !== undefined ? "link" : "code";
-    const said = (outcome, extra: any = {}) =>
+    const said = (outcome: string, extra: any = {}) =>
       did("account-verify", { via, outcome, ...extra });
-    let eh, login;
+    let eh: string, login: LoginRow;
     if (via === "link") {
       const found = await loginOfToken(msg.token);
       if (!found) {
@@ -1289,7 +1416,7 @@ export function createAccounts({
         fail("bad-code", "That code is not right.");
       }
       eh = hash("email", email);
-      login = await store.get(`login#${eh}`, "link");
+      login = (await store.get(`login#${eh}`, "link"))!;
       // the try is taken before the code is looked at, in one conditional write, so
       // codes sent at the same time share the five as codes sent in turn do
       const tries = login?.ch
@@ -1299,7 +1426,7 @@ export function createAccounts({
         said("expired");
         fail("expired", "That code has expired. Ask for a new one.");
       }
-      if (!sameHash(login.ch, hash("code", `${login.th}:${msg.code}`))) {
+      if (!sameHash(login.ch!, hash("code", `${login.th}:${msg.code}`))) {
         if (tries >= limits.codeTries) {
           // five wrong: the login is over, the link with it
           await store.atomic([
@@ -1321,7 +1448,7 @@ export function createAccounts({
     const existing = login.intent === "existing";
     if (msg.intent !== undefined && (msg.intent !== "existing" || !existing))
       fail("expired", "Request a new sign-in code.");
-    if (await lifecycle.held(login.email))
+    if (await lifecycle.held(login.email!))
       fail("expired", "Request a new sign-in code.");
     const had = await store.get("email#" + eh, "acct");
     const proof = existing && !had ? random(32).toString("base64url") : null;
@@ -1376,7 +1503,7 @@ export function createAccounts({
       if (existing) fail("expired", "Request a new sign-in code.");
     }
     // Only clients without an intent retain first-sign-in creation.
-    const id = await makeAccount(login.email);
+    const id = await makeAccount(login.email!);
     if (id) return emailSession(id, true, login, via, msg.app);
     const winner = await store.get("email#" + eh, "acct");
     if (!winner || (await closed(store, winner.id)))
@@ -1384,7 +1511,7 @@ export function createAccounts({
     return emailSession(winner.id, false, login, via, msg.app);
   }
 
-  async function createPlayer(req, msg) {
+  async function createPlayer(req: ApiRequest, msg: Message) {
     await within("verify-net", netKey(req), limits.verifiesPerNetworkHour);
     const email = emailOf(msg.email);
     if (!email || typeof msg.proof !== "string" || !TOKEN.test(msg.proof))
@@ -1408,7 +1535,13 @@ export function createAccounts({
     );
   }
 
-  async function emailSession(id, made, taken, via, app?) {
+  async function emailSession(
+    id: string,
+    made: boolean,
+    taken: Pick<LoginRow, "email" | "newsletter" | "proofAt">,
+    via: string,
+    app?: string,
+  ) {
     let acct = await accountOf(id, true);
     if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
     // the newsletter only now, so nobody can sign up an address that is not theirs
@@ -1436,7 +1569,18 @@ export function createAccounts({
     return result;
   }
 
-  async function signInPlayer(acct, made, options) {
+  async function signInPlayer(
+    acct: Record<string, any> | null,
+    made: boolean,
+    options: {
+      claim?: Row | null;
+      emailAddress?: string;
+      emailProof?: boolean;
+      pitchside?: boolean;
+      proofAt?: number;
+      provider?: Provider;
+    },
+  ) {
     if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
     const { id } = acct;
     // a new account may take a place in a first-N line (API.md "Badges")
@@ -1456,8 +1600,8 @@ export function createAccounts({
   // Both directions always change together. Check both again in the same
   // transaction that grants a session, uses Apple proof, or retries a link.
   function newBinding(
-    id,
-    { method, identity }: { method?: any; identity?: any },
+    id: string,
+    { method, identity }: { method: string; identity: string },
   ) {
     return [
       {
@@ -1473,13 +1617,18 @@ export function createAccounts({
     ];
   }
   function bindingChecks(
-    id,
+    id: string,
     {
       method,
       identity,
       epoch,
       credential,
-    }: { method?: any; identity?: any; epoch?: any; credential?: any },
+    }: {
+      method: string;
+      identity: string;
+      epoch?: string;
+      credential?: string;
+    },
   ) {
     return [
       {
@@ -1496,9 +1645,9 @@ export function createAccounts({
 
   // A server-side authorization belongs to this action on this player and
   // session. Never accept a proof object from a request body.
-  const acceptsApple = (action) =>
+  const acceptsApple = (action: string) =>
     ["steam-approve", "steam-disconnect", "recovery"].includes(action);
-  const fresh = (at) =>
+  const fresh = (at: number | undefined) =>
     Number.isInteger(at) && at <= seconds() && seconds() - at < 600;
   function requireProof(): never {
     throw new ApiError(
@@ -1508,7 +1657,7 @@ export function createAccounts({
     );
   }
 
-  async function linkProof(req, account, action) {
+  async function linkProof(req: ApiRequest, account: string, action: string) {
     const { id, sk, slot, active } = await signedIn(req);
     if (
       account !== id ||
@@ -1547,7 +1696,7 @@ export function createAccounts({
     requireProof();
   }
 
-  function proofChecks(proof, action) {
+  function proofChecks(proof: SignInProof, action: string) {
     const { id, sk, gen, proofAt, appleProof } = proof;
     if (
       proof.action !== action ||
@@ -1588,7 +1737,7 @@ export function createAccounts({
     ];
   }
 
-  async function bind(proof, provider) {
+  async function bind(proof: SignInProof, provider: Provider) {
     const { id } = proof;
     const { method } = provider;
     const action = method + "-link";
@@ -1624,14 +1773,7 @@ export function createAccounts({
     credential,
     issuedAt,
     verifiedEmail,
-  }: {
-    issuer?: any;
-    subject?: any;
-    verifiedAt?: any;
-    credential?: any;
-    issuedAt?: any;
-    verifiedEmail?: any;
-  }) {
+  }: Verified) {
     if (
       issuer !== "https://appleid.apple.com" ||
       typeof subject !== "string" ||
@@ -1649,7 +1791,7 @@ export function createAccounts({
   }
 
   const apple = {
-    async signIn(verified, claim = null) {
+    async signIn(verified: Verified, claim = null) {
       const provider = appleIdentity(verified);
       const linked = await store.get("apple#" + provider.identity, "acct");
       if (!linked) return null;
@@ -1661,7 +1803,7 @@ export function createAccounts({
     },
     // Asked before Create is offered. An email that already has a player signs
     // in by email instead. makeAccount refuses it again, atomically.
-    async canCreate({ verifiedEmail }: { verifiedEmail?: any }) {
+    async canCreate({ verifiedEmail }: { verifiedEmail: string | null }) {
       const email = emailOf(verifiedEmail);
       return (
         !!email &&
@@ -1669,7 +1811,7 @@ export function createAccounts({
         !(await store.get("email#" + hash("email", email), "acct"))
       );
     },
-    async create(verified) {
+    async create(verified: Verified) {
       const provider = appleIdentity(verified);
       const email = emailOf(verified.verifiedEmail);
       if (!email || (await lifecycle.heldByApple(email))) requireProof();
@@ -1685,7 +1827,7 @@ export function createAccounts({
         proofAt: verified.verifiedAt,
       });
     },
-    async link(proof, verified) {
+    async link(proof: SignInProof, verified: Verified) {
       return bind(proof, appleIdentity(verified));
     },
   };
@@ -1726,7 +1868,7 @@ export function createAccounts({
 
   // A Steam identity is an additional way into an existing email account.
   // Linking and sign-in are distinct, with no implicit account creation or merge.
-  async function steamTicket(req, msg, linking = false) {
+  async function steamTicket(req: ApiRequest, msg: Message, linking = false) {
     if (!verifySteam || req.headers?.origin)
       fail("unavailable", "Steam sign-in is unavailable.");
     if (
@@ -1791,7 +1933,7 @@ export function createAccounts({
     did,
   });
 
-  async function steam(req, msg, linking) {
+  async function steam(req: ApiRequest, msg: Message, linking: boolean) {
     const { owner, provider } = await steamTicket(req, msg, linking);
     const { identity } = provider;
     if (owner) return bind(owner, provider);
@@ -1811,7 +1953,7 @@ export function createAccounts({
   // The TV asks for a code (no session: a TV has no keyboard for mail). It shows the code
   // and a QR code of play.throwingwood.com/tv/#<code>; a signed-in phone confirms it; the
   // TV, polling with the secret only it holds, then takes a session of its own.
-  async function deviceStart(req) {
+  async function deviceStart(req: ApiRequest) {
     await within("device-net", netKey(req), limits.devicesPerNetworkHour);
     const code = newTag().slice(1);
     const poll = random(32).toString("base64url");
@@ -1833,7 +1975,7 @@ export function createAccounts({
 
   // The phone, signed in, confirms the code its TV shows: the TV is then signed in as
   // this account. Only a code still waiting; one account tries at most ten an hour.
-  async function deviceConfirm(req, msg) {
+  async function deviceConfirm(req: ApiRequest, msg: Message) {
     const { id, active } = await signedIn(req);
     await within(
       "device-confirm",
@@ -1849,7 +1991,7 @@ export function createAccounts({
     }
     if (
       !(await store.edit(
-        pk,
+        pk!,
         "pair",
         // the sign-out generation it was confirmed in: signing out everywhere ends it
         { set: { acct: id, gen: active?.gen ?? 0 } },
@@ -1868,18 +2010,18 @@ export function createAccounts({
   }
 
   // The TV asks, with its code and secret: still waiting, or (once) its session.
-  async function devicePoll(req, msg) {
+  async function devicePoll(req: ApiRequest, msg: Message) {
     await within("device-poll", netKey(req), limits.devicePollsPerNetworkHour);
     const code = deviceCode(msg.code);
     const poll =
       typeof msg.poll === "string" && TOKEN.test(msg.poll) ? msg.poll : null;
     const pk = code && poll ? `device#${hash("device", code)}` : null;
     const pair = pk ? await store.get(pk, "pair") : null;
-    if (!pair || !sameHash(pair.ph, hash("poll", poll)))
+    if (!pair || !sameHash(pair.ph, hash("poll", poll!)))
       fail("expired", "That TV code has run out. Start again on the TV.");
     if (!pair.acct) return json(200, { waiting: true });
     // once: of two polls at the same moment, one signs in
-    const taken = await store.take(pk, "pair");
+    const taken = await store.take(pk!, "pair");
     if (!taken?.acct || !sameHash(taken.ph, pair.ph))
       fail("expired", "That TV code has run out. Start again on the TV.");
     const acct = await accountOf(taken.acct, true);
@@ -1898,7 +2040,7 @@ export function createAccounts({
     return withHeaders(json(200, { ...answer(acct), made: false }), headers);
   }
 
-  async function get(req) {
+  async function get(req: ApiRequest) {
     const s = await signedIn(req, false, true);
     const { id, acct } = s;
     // `here` (API.md "The device in use"): false while another device holds the account
@@ -1908,7 +2050,7 @@ export function createAccounts({
     return json(200, out);
   }
 
-  async function card(req, msg) {
+  async function card(req: ApiRequest, msg: Message) {
     const { id, acct } = await signedIn(req);
     await within("change", hash("acct", id), limits.changesPerAccountHour);
     if (!cardKing(msg.king))
@@ -1921,7 +2063,7 @@ export function createAccounts({
     if (city && !(await searched(city)))
       fail("bad-city", "Pick a city from the search.");
     // the name last, once the rest is fine: a typed one may ask Claude Haiku
-    const made = (t) => names.valid("player", t);
+    const made = (t: string) => names.valid("player", t);
     const name = await nameOf("player", msg.name, id, made);
     // a typed name that is new to the card counts against the day's renames
     if (!made(name) && acct.card?.name !== name)
@@ -1953,7 +2095,7 @@ export function createAccounts({
   // A player card for the pitch (PROTOCOL.md section 3b, API.md "The card token"): the
   // account's card signed with the key the pitch server shares, good for CARD.ttl. The
   // pitch shows its name, king and country; the account id in it reaches only the pitch.
-  async function cardToken(req, msg) {
+  async function cardToken(req: ApiRequest, msg: Message) {
     const s = await signedIn(req);
     const { id, acct } = s;
     if (!acct.card) fail("no-card", "Make your player card first.");
@@ -2051,13 +2193,13 @@ export function createAccounts({
     return json(200, { card, expires: exp * 1000 });
   }
 
-  async function placesRoute(req) {
+  async function placesRoute(req: ApiRequest) {
     await within("places-net", netKey(req), limits.placesPerNetworkHour);
     const q = (req.query.get("q") ?? "").trim();
     if (!text(q, 60, 2)) return json(200, { places: [] });
     let found;
     try {
-      found = await places(q, limits.placesMax);
+      found = await places!(q, limits.placesMax);
     } catch (error) {
       failed("places", error);
       throw new ApiError(
@@ -2072,7 +2214,7 @@ export function createAccounts({
   }
 
   // "Your turn" notices on or off (API.md "Your turn"), for an account with a game mode
-  async function setTurnNotices(req, msg) {
+  async function setTurnNotices(req: ApiRequest, msg: Message) {
     const { id, acct } = await signedIn(req);
     if (!acct.modes && !acct.modesEnded)
       fail("not-found", "There is nothing here.");
@@ -2087,7 +2229,7 @@ export function createAccounts({
     return answerNow(id);
   }
 
-  async function setLanguage(req, msg) {
+  async function setLanguage(req: ApiRequest, msg: Message) {
     const { id } = await signedIn(req);
     await within("language", hash("acct", id), limits.changesPerAccountHour);
     await saveLanguage(store, id, msg);
@@ -2096,7 +2238,7 @@ export function createAccounts({
     return json(200, answer(acct));
   }
 
-  async function setNews(req, msg) {
+  async function setNews(req: ApiRequest, msg: Message) {
     const { id, acct } = await signedIn(req);
     if (typeof msg.on !== "boolean")
       fail("bad-message", "`on` must be true or false.");
@@ -2130,7 +2272,7 @@ export function createAccounts({
   // device in use forgotten and a new sign-out generation, which no session made before
   // it has. The rows go after, by TTL if a delete fails. Signing out this one session
   // lets the account go to another device at once if this one was in use.
-  async function signout(req, msg) {
+  async function signout(req: ApiRequest, msg: Message) {
     const s = await sessionOf(req);
     if (s) {
       const pk = `acct#${s.id}`;
@@ -2166,7 +2308,7 @@ export function createAccounts({
     return withHeaders(empty(204), clearCookie());
   }
 
-  async function exportRoute(req) {
+  async function exportRoute(req: ApiRequest) {
     const s = await signedIn(req, false, true);
     ownDevice(s);
     const { id, acct } = s;
@@ -2185,7 +2327,7 @@ export function createAccounts({
       .map((r) => ({
         made: r.made * 1000,
         used: r.used * 1000,
-        until: r.exp * 1000,
+        until: r.exp! * 1000,
       }));
     const res = json(200, {
       exported: now(),
@@ -2227,10 +2369,10 @@ export function createAccounts({
   // A kept match's tag, from its row's key: a match on one device (`match#device#<mk>`,
   // its tag on the account's `gtag#<mk>`) or a game on a pitch
   // (`match#<code>#<made>#<n>`, its tag on the pitch). Null when it has none.
-  async function matchTag(sk, rows) {
+  async function matchTag(sk: string, rows: Row[]) {
     const device = /^match#device#(.+)$/.exec(sk);
     if (device)
-      return rows.find((r) => r.sk === `gtag#${device[1]}`)?.tag ?? null;
+      return rows.find((r: Row) => r.sk === `gtag#${device[1]}`)?.tag ?? null;
     const m = /^match#([^#]+)#([0-9]+)#([0-9]+)$/.exec(sk);
     if (!m) return null;
     try {
@@ -2243,7 +2385,7 @@ export function createAccounts({
     }
   }
 
-  async function remove(req) {
+  async function remove(req: ApiRequest) {
     const s = await signedIn(req, true);
     ownDevice(s);
     const { id, acct, sk } = s;
@@ -2252,7 +2394,11 @@ export function createAccounts({
     return withHeaders(empty(204), clearCookie());
   }
 
-  async function finishRemoval(id, acct, sessionKey: string | null = null) {
+  async function finishRemoval(
+    id: string,
+    acct: Record<string, any>,
+    sessionKey: string | null = null,
+  ) {
     const eh = hash("email", acct.email);
     const rows = await store.query(`acct#${id}`);
     // Its one-device recordings first, named by the `record` of its `device` log rows
@@ -2287,7 +2433,15 @@ export function createAccounts({
       PROVIDERS.includes(row.sk),
     )) {
       const removals = bindingChecks(id, { method, identity }).map(
-        ({ pk, sk, equals }: { pk?: any; sk?: any; equals?: any }) => ({
+        ({
+          pk,
+          sk,
+          equals,
+        }: {
+          pk: string;
+          sk: string;
+          equals: { id?: string; identity?: string };
+        }) => ({
           pk,
           sk,
           equals,
@@ -2318,7 +2472,7 @@ export function createAccounts({
       await store.atomic(
         remaining
           .slice(i, i + 50)
-          .map(({ pk, sk }: { pk?: any; sk?: any }) => ({
+          .map(({ pk, sk }: { pk: string; sk: string }) => ({
             pk,
             sk,
             remove: true,
@@ -2396,7 +2550,7 @@ export function createAccounts({
   // The account a request's session is for, or null (signed out, or a session that
   // ended): the `game` call's, which earns a signed-in player badges and never refuses
   // a match for want of a session.
-  async function sessionAccount(req) {
+  async function sessionAccount(req: ApiRequest) {
     const s = await sessionOf(req);
     if (!s) return null;
     if (!(await accountOf(s.id))) return null;
@@ -2410,7 +2564,7 @@ export function createAccounts({
   // The signed-in account's card name, or null (signed out, a session that ended, no
   // card): what a share vouches for (API.md "Sharing a match"), so a typed name goes on
   // a shared match only as its own account's, never on the client's word.
-  async function sessionCardName(req) {
+  async function sessionCardName(req: ApiRequest) {
     const s = await sessionOf(req);
     if (!s) return null;
     const acct = await accountOf(s.id);
@@ -2422,7 +2576,7 @@ export function createAccounts({
 
   // `path` below /api, one of ACCOUNT_ROUTES with a method it takes. `body` already
   // checked to be at most `limits.bodyBytes`.
-  async function handle(req, path) {
+  async function handle(req: ApiRequest, path: string) {
     if (req.method === "GET") {
       if (path === "/account/link") return link(req);
       if (path === "/account") return get(req);
@@ -2455,7 +2609,7 @@ export function createAccounts({
     )
       return handleRecovery(req, path, msg);
     if (path.startsWith("/account/steam/pair/"))
-      return handlePair(req, path.split("/").at(-1), msg);
+      return handlePair(req, path.split("/").at(-1)!, msg);
     if (path === "/account/apple/notify") {
       await lifecycle.notify(msg.payload);
       return empty(204);
@@ -2464,7 +2618,7 @@ export function createAccounts({
       // The apps ask for a challenge whenever the sign-in card opens. It and
       // its cancel prove nothing, so neither spends the tries that the email
       // codes share, and a used-up challenge limit never stops a cancel.
-      const step = path.split("/").at(-1);
+      const step = path.split("/").at(-1)!;
       if (step === "challenge" || step === "cancel")
         await within(
           "apple-" + step,
@@ -2521,13 +2675,17 @@ export function createAccounts({
 
   // a signed-in match on one device in the account's games log (core.ts game), with
   // where its recording is kept in the games bucket (`record`, for its score sheet)
-  const deviceLogged = (acct, mk, level, record: any = null) =>
-    social.deviceLogged(acct, mk, level, record);
+  const deviceLogged = (
+    acct: string,
+    mk: string,
+    level: string,
+    record: any = null,
+  ) => social.deviceLogged(acct, mk, level, record);
 
   return {
     handle,
-    mayKeepHome: (id, from) =>
-      mayKeepHome(store, id, from.variant, from.started, now(), policy),
+    mayKeepHome: (id: string, from: HomeStart) =>
+      mayKeepHome(store, id, from.variant, from.started, now(), policy!),
     sessionAccount,
     sessionCardName,
     tags,
@@ -2543,17 +2701,17 @@ const HEADERS = {
   "cache-control": "no-store",
   "x-content-type-options": "nosniff",
 };
-const json = (status, value) => ({
+const json = (status: number, value: Record<string, any>) => ({
   status,
   headers: { ...HEADERS },
   body: asciiJson(value),
 });
-const empty = (status) => ({
+const empty = (status: number) => ({
   status,
   headers: { "cache-control": "no-store" },
   body: "",
 });
-const withHeaders = (res, extra) => ({
+const withHeaders = (res: ApiReply, extra: Record<string, any>) => ({
   ...res,
   headers: { ...res.headers, ...extra },
 });

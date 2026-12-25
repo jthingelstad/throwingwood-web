@@ -5,19 +5,20 @@
 // nothing sets it by itself. Deleting the account takes the row with the rest. Who has one
 // is only in the table, never in this public repository.
 import { openGate } from "./social-writes.ts";
+import type { AccountsStore } from "./types.ts";
 
 export const CHIPS_STOP_SK = "chips-stop";
 const REASON_MAX = 200;
 
 // The mark as it is kept, { at, reason }, or null
-export async function readChipsStop(store, id) {
+export async function readChipsStop(store: AccountsStore, id: string) {
   const row = await store.get(`acct#${id}`, CHIPS_STOP_SK);
   return row ? { at: row.at ?? null, reason: row.reason ?? null } : null;
 }
 
 // Whether a match or a badge level is to pay nothing. A mark that cannot be read pays as
 // normal: a fault of ours never costs a player.
-export async function chipsStopped(store, id) {
+export async function chipsStopped(store: AccountsStore, id: string) {
   try {
     return (await readChipsStop(store, id)) !== null;
   } catch {
@@ -29,9 +30,9 @@ export async function chipsStopped(store, id) {
 // nothing: the first time and reason stand. Answers { ok, before, after } or
 // { ok: false, why }.
 export async function setChipsStop(
-  store,
-  id,
-  reason,
+  store: AccountsStore,
+  id: string,
+  reason: string | null,
   { now = Date.now }: { now?: (...args: any[]) => any } = {},
 ) {
   const why = typeof reason === "string" ? reason.trim() : reason;

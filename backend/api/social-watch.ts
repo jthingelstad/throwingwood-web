@@ -25,9 +25,17 @@ import {
 } from "./social.ts";
 import { hasPin, letIn, rememberLetIn, takeOff } from "./pitch-door.ts";
 import { TURN_NOTICES_SK, mayFinish } from "./modes-flag.ts";
+import type {
+  AccountsStore,
+  DeviceRow,
+  Fields,
+  ModePolicy,
+  PitchStore,
+  Sides,
+} from "./types.ts";
 
 // The major.minor a snapshot says it was played on, or null.
-function engineOf(snap) {
+function engineOf(snap: string) {
   try {
     return JSON.parse(snap)?.engine?.match ?? null;
   } catch {
@@ -38,7 +46,7 @@ function engineOf(snap) {
 export function createWatch({
   policy,
   store,
-  pitches = null,
+  pitches = null!,
   fcm = null, // fcmSender (fcm.ts), or null: no Android pushes go
   apns = null, // apnsSender (accounts-services.ts), or null: no Apple pushes go
   web = null, // webPushSender (webpush.ts), or null: no browser pushes go
@@ -47,22 +55,25 @@ export function createWatch({
   log = () => {},
   did = () => {},
 }: {
-  policy?: any;
-  store?: any;
-  pitches?: any;
-  fcm?: any;
-  apns?: any;
-  web?: any;
+  policy?: ModePolicy;
+  store: AccountsStore;
+  pitches: PitchStore;
+  fcm?: { send: (...args: any[]) => any } | null;
+  apns?: { send: (...args: any[]) => any } | null;
+  web?: {
+    publicKey?: (...args: any[]) => any;
+    send: (...args: any[]) => any;
+  } | null;
   limits?: any;
   now?: (...args: any[]) => any;
   log?: (...args: any[]) => any;
   did?: (...args: any[]) => any;
 }) {
   const seconds = () => Math.floor(now() / 1000);
-  const failed = (where, error) => log(errorLine(where, error));
+  const failed = (where: string, error: any) => log(errorLine(where, error));
   const tags = createTags({ store, now });
   // each platform's sender and the name its failures are logged under
-  const SENDERS = {
+  const SENDERS: Record<string, any[]> = {
     ios: ["apns", apns],
     android: ["fcm", fcm],
     web: ["web-push", web],
@@ -70,7 +81,19 @@ export function createWatch({
 
   // One notice to each of an account's devices, what became of it added to `out`. A
   // token its service says is no longer good goes, with its owner's row.
-  async function send(devices, notice, out) {
+  async function send(
+    devices: DeviceRow[],
+    notice: { pitch: string; text: string; title: string; ttl?: number },
+    out: {
+      android?: number;
+      apple?: number;
+      devices: number;
+      gone: number;
+      pushed: number;
+      watchers?: number;
+      web: number;
+    },
+  ) {
     for (const d of devices) {
       const platform = d.platform ?? "ios";
       const [where, sender] = SENDERS[platform];
@@ -88,7 +111,7 @@ export function createWatch({
       }
       if (res.ok) {
         out.devices++;
-        out[platform === "ios" ? "apple" : platform]++;
+        (out as Fields)[platform === "ios" ? "apple" : platform]++;
       } else if (res.gone) {
         out.gone++;
         const id = d.pk.slice("acct#".length);
@@ -115,10 +138,10 @@ export function createWatch({
     accounts = [],
     who = null,
   }: {
-    pitch?: any;
-    people?: any;
+    pitch: string;
+    people: number;
     accounts?: any[];
-    who?: any;
+    who?: string | null;
   }) {
     const rows = await groups(store, `pitch#${pitch}`, "watcher#", "place");
     const place = rows.find((r) => r.sk === "place") ?? null;
@@ -181,7 +204,7 @@ export function createWatch({
   }
 
   // The host took a player off the pitch: their follow goes (pitch-door.ts).
-  const removed = ({ pitch, account }: { pitch?: any; account?: any }) =>
+  const removed = ({ pitch, account }: { pitch: string; account: string }) =>
     takeOff(store, pitch, account, now());
 
   // A game mode's match waits on a player who is away (the pitch server's `turn` push,
@@ -197,25 +220,25 @@ export function createWatch({
     accounts,
     variant,
   }: {
-    pitch?: any;
-    made?: any;
-    n?: any;
-    seq?: any;
-    head?: any;
-    accounts?: any;
-    variant?: any;
+    pitch: string;
+    made: number;
+    n: number;
+    seq: number;
+    head: number;
+    accounts: string[];
+    variant: string;
   }) {
-    const out = { pushed: 0, devices: 0, gone: 0, web: 0 };
+    const out: any = { pushed: 0, devices: 0, gone: 0, web: 0 };
     if ((!web && !fcm && !apns) || !accounts.length) return out;
     // the match as its pushes tell it, which may be behind this one; an action past the
     // last this one knew of means somebody has played since
     const state = (await pitches?.getState(pitch)) ?? null;
     if (state && (state.made !== made || state.n > n)) return out;
-    if (state?.n === n && state.seq > head) return out;
+    if (state?.n === n && state!.seq > head) return out;
     const place = await store.get(`pitch#${pitch}`, "place");
     const name = shownPitchName(place?.name) ?? place?.tag ?? null;
     // when the match began, by the account's own row of it (mode-games.ts)
-    const began = async (id) =>
+    const began = async (id: string) =>
       (await store.query(`acct#${id}`, modeGamesOf(variant))).find(
         (r) => r.pitch === pitch && r.made === made && r.n === n,
       )?.started;
@@ -226,7 +249,7 @@ export function createWatch({
         ? policy
         : policy && { ...policy, listed: [] };
     for (const id of accounts) {
-      if (!(await mayFinish(store, id, variant, () => began(id), rule)))
+      if (!(await mayFinish(store, id, variant, () => began(id), rule!)))
         continue;
       if ((await store.get(`acct#${id}`, TURN_NOTICES_SK))?.off) continue;
       const devices = (await store.query(`acct#${id}`, "device#")).filter(
@@ -268,12 +291,12 @@ export function createWatch({
     seats = null,
     watched = [],
   }: {
-    pitch?: any;
-    at?: any;
-    made?: any;
-    n?: any;
+    pitch: string;
+    at: number;
+    made: number;
+    n: number;
     accounts?: any[];
-    seats?: any;
+    seats?: Sides<any> | null;
     watched?: any[];
   }) {
     // the game's tag (API.md "Tags"): every game kept on a pitch, a Quick Pitch's
@@ -304,7 +327,7 @@ export function createWatch({
     // its row on the list of pitches, with the game counted
     try {
       const place = await store.get(`pitch#${pitch}`, "place");
-      if (listedMode(place)) await syncIndex(store, pitch, place, place.tag);
+      if (listedMode(place)) await syncIndex(store, pitch, place, place!.tag);
     } catch (error) {
       failed("list index", error);
       throw error;
@@ -341,7 +364,13 @@ export function createWatch({
 
   // A kept match verified (core.ts verify): who won, on each seat account's row in
   // its log, the claimed seats' too. A row the keep has not written yet is left alone.
-  async function verified({ code, item }: { code?: any; item?: any }) {
+  async function verified({
+    code,
+    item,
+  }: {
+    code: string;
+    item: Record<string, any>;
+  }) {
     const winner = winnerOf(item);
     if (!winner || !Number.isSafeInteger(item?.made)) return;
     const sk = logKey(item.v, pitchSource(code, item.made, item.n));
@@ -368,7 +397,7 @@ export function createWatch({
 
   // The pitch server reads the record when a pitch opens (a signed `record` push):
   // serverRecord, or null for a code with no record.
-  async function record({ pitch }: { pitch?: any }) {
+  async function record({ pitch }: { pitch: string }) {
     const row = await store.get(`pitch#${pitch}`, "place");
     const tag = isRecord(row) ? await tags.tagFor(pitchTarget(pitch)) : null;
     return serverRecord(row, now(), limits.fadeMs, tag);
@@ -377,9 +406,9 @@ export function createWatch({
   // A pitch was opened (its `open` push): a Quick Pitch remembers its first opening, so
   // the pitch server can tell a Quick Pitch that ended (its room cleared 24 hours after
   // the last person left) from one nobody has opened yet.
-  async function opened({ pitch, made }: { pitch?: any; made?: any }) {
+  async function opened({ pitch, made }: { pitch: string; made: number }) {
     const row = await store.get(`pitch#${pitch}`, "place");
-    if (!isQuick(row) || row.opened) return;
+    if (!isQuick(row) || row!.opened) return;
     await store.edit(
       `pitch#${pitch}`,
       "place",
@@ -391,7 +420,20 @@ export function createWatch({
   // A push's emotes counted onto each sender's account and the pitch, once a push key
   // (emotes.ts count, API.md "Emotes")
   const emotes = createEmotes({ store, now, log, did });
-  const countEmotes = (push) => emotes.count(push);
+  const countEmotes = (push: {
+    emotes?: {
+      acct?: string;
+      by: string;
+      d: number;
+      id: string;
+      s: number;
+      seat?: number;
+    }[];
+    k: string;
+    made: number;
+    pitch: string;
+    tally: Record<string, any> | null;
+  }) => emotes.count(push);
 
   // a game mode's matches, on their players' accounts (API.md "Modes")
   const modeGames = createModeGames({ store, tags, now, log });

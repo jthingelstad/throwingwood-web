@@ -27,6 +27,7 @@
 // behind, and an account deletion fences off later device game assignments.
 import { openGate, closed } from "./social-writes.ts";
 import { randomInt as cryptoRandomInt } from "node:crypto";
+import type { AccountsStore, Tagged } from "./types.ts";
 
 export const TAG_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
 export const TAG_LENGTH = 8;
@@ -35,14 +36,14 @@ export const KINDS = Object.freeze(["player", "pitch", "game"]);
 
 // A tag as typed or linked ("#k7qm3rxt", "K7QM3RXT", " #K7QM3RXT "), in its one form
 // ("#K7QM3RXT"), or null.
-export function tagOf(text) {
+export function tagOf(text: number | string | null) {
   if (typeof text !== "string") return null;
   const t = text.trim().replace(/^#/, "").toUpperCase();
   return TAG.test(t) ? `#${t}` : null;
 }
 
 // The tag's row key: `tag#` and its 8 characters.
-const keyOf = (tag) => `tag#${tag.slice(1)}`;
+const keyOf = (tag: string) => `tag#${tag.slice(1)}`;
 
 export const newTag = (randomInt: (...args: any[]) => any = cryptoRandomInt) =>
   "#" +
@@ -51,10 +52,10 @@ export const newTag = (randomInt: (...args: any[]) => any = cryptoRandomInt) =>
     () => TAG_ALPHABET[randomInt(TAG_ALPHABET.length)],
   ).join("");
 
-const pad = (x, n) => String(x).padStart(n, "0");
+const pad = (x: number, n: number) => String(x).padStart(n, "0");
 
 // The row that holds a thing's tag, by what the tag row says it names.
-export function ownRow(target) {
+export function ownRow(target: Tagged) {
   if (target.kind === "player") return { pk: `acct#${target.acct}`, sk: "tag" };
   if (target.kind === "pitch") return { pk: `pitch#${target.code}`, sk: "tag" };
   if (target.kind === "game" && typeof target.mk === "string")
@@ -62,22 +63,26 @@ export function ownRow(target) {
   if (target.kind === "game")
     return {
       pk: `pitch#${target.code}`,
-      sk: `gtag#${pad(target.made, 13)}#${pad(target.n, 4)}`,
+      sk: `gtag#${pad(target.made!, 13)}#${pad(target.n!, 4)}`,
     };
   throw new Error("not a tag target");
 }
 
 // Targets, as the tag row keeps them.
-export const playerTarget = (acct) => ({ kind: "player", acct });
-export const pitchTarget = (code) => ({ kind: "pitch", code });
-export const pitchGameTarget = (code, made, n) => ({
+export const playerTarget = (acct: string) => ({ kind: "player", acct });
+export const pitchTarget = (code: string) => ({ kind: "pitch", code });
+export const pitchGameTarget = (code: string, made: number, n: number) => ({
   kind: "game",
   code,
   made,
   n,
 });
 // `mk`: the device match's key without its "match#device#" (badges.ts deviceId)
-export const deviceGameTarget = (acct, mk) => ({ kind: "game", acct, mk });
+export const deviceGameTarget = (acct: string, mk: string) => ({
+  kind: "game",
+  acct,
+  mk,
+});
 
 export const TAG_TRIES = 8;
 
@@ -88,20 +93,20 @@ export function createTags({
   randomInt = cryptoRandomInt,
   tries = TAG_TRIES,
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   randomInt?: (...args: any[]) => any;
   tries?: number;
 }) {
   // The thing's tag, or null.
-  async function tagFor(target) {
+  async function tagFor(target: Tagged) {
     const own = ownRow(target);
     return (await store.get(own.pk, own.sk))?.tag ?? null;
   }
 
   // The thing's tag, given one the first time. Never answers a different tag for the
   // same thing: of two at once, one wins and the other reads the winning row.
-  async function assign(target) {
+  async function assign(target: Tagged) {
     const own = ownRow(target);
     const had = await store.get(own.pk, own.sk);
     if (had?.tag) return had.tag;
@@ -125,7 +130,7 @@ export function createTags({
 
   // What a tag names, { kind, ...target } with the tag, or null: unknown, or a tag row
   // whose thing does not hold it (taken back, or its thing deleted).
-  async function resolve(tag) {
+  async function resolve(tag: string) {
     const t = tagOf(tag);
     if (!t) return null;
     const row = await store.get(keyOf(t), "tag");
@@ -133,7 +138,7 @@ export function createTags({
     const { pk: _pk, sk: _sk, at: _at, ...target } = row;
     let own;
     try {
-      own = ownRow(target);
+      own = ownRow(target as Tagged);
     } catch {
       return null;
     }
@@ -143,7 +148,7 @@ export function createTags({
   }
 
   // The tags of a pitch's games, by n, for one `made` (the pitch's list of games).
-  async function gameTags(code, made) {
+  async function gameTags(code: string, made: number) {
     const prefix = `gtag#${pad(made, 13)}#`;
     const out = new Map<any, any>();
     for (const r of await store.query(`pitch#${code}`, prefix))
@@ -153,7 +158,7 @@ export function createTags({
   }
 
   // A deleted account's tag, kept so it is never drawn again, naming nobody.
-  async function retire(tag, kind) {
+  async function retire(tag: string, kind: string) {
     const t = tagOf(tag);
     if (t) await store.put({ pk: keyOf(t), sk: "tag", kind, gone: now() });
   }

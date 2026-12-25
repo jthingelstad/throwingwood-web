@@ -30,6 +30,15 @@ import { chipsStopped } from "./chips-stop.ts";
 import { paidMark } from "./game-id.ts";
 import { openGate, closed } from "./social-writes.ts";
 import RULES from "../../src/chips/chips.json" with { type: "json" };
+import type {
+  AccountsStore,
+  ChipsRow,
+  Fields,
+  LedgerRow,
+  Parts,
+  Row,
+  SeatFacts,
+} from "./types.ts";
 
 export const CHIPS_RULES = RULES;
 // the player's day until a device has said its zone (the badges' event days' zone)
@@ -41,7 +50,7 @@ export const LEDGER = "chips#";
 // The pitch match a match payment's ledger key names (`chips#<at>#m#<code>#<made>#<n>`,
 // from the match row's `match#<code>#<made>#<n>`): { pitch, n }, or {} for a device
 // match (`#m#device#...`) or a key that is not one.
-export function ledgerMatch(sk) {
+export function ledgerMatch(sk: string | undefined) {
   const m = /#m#([a-z0-9]+)#(\d{13})#(\d{1,4})$/.exec(String(sk ?? ""));
   if (!m || m[1] === "device") return {};
   return { pitch: m[1], n: Number(m[3]) };
@@ -51,7 +60,7 @@ export const CHIPS_RECENT = 20;
 const DAY_MS = 25 * 3600 * 1000;
 
 // An IANA time zone name the runtime knows, or null.
-export function zoneOf(text) {
+export function zoneOf(text: number | string | undefined) {
   if (typeof text !== "string" || text.length > 64) return null;
   if (!/^[A-Za-z][A-Za-z0-9_+\-/]*$/.test(text)) return null;
   try {
@@ -65,7 +74,7 @@ export function zoneOf(text) {
 
 // The wall clock in `zone` at `ms`, read as if it were UTC (ms): its difference from
 // `ms` is the zone's offset there.
-function wall(ms, zone) {
+function wall(ms: number, zone: string) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: zone,
     year: "numeric",
@@ -82,7 +91,7 @@ function wall(ms, zone) {
 
 // The next midnight in `zone` after `ms` (ms), or the day's first instant where the
 // clocks skip midnight. Daylight saving moves the offset, so it is read again there.
-export function nextMidnight(ms, zone = DEFAULT_ZONE) {
+export function nextMidnight(ms: number, zone = DEFAULT_ZONE) {
   const z = zoneOf(zone) ?? DEFAULT_ZONE;
   const at = Math.floor(ms / 1000) * 1000;
   const local = wall(at, z);
@@ -110,7 +119,7 @@ export function nextMidnight(ms, zone = DEFAULT_ZONE) {
 // some hours after midnight and each one after it nearer to it, until it is midnight again:
 // a day longer than their own would cost them the next one's matches.
 export const DAY_LEAST_MS = 20 * 3600 * 1000;
-export const dayEnds = (ms, zone, last: any = null) =>
+export const dayEnds = (ms: number, zone: string, last: any = null) =>
   Math.max(
     nextMidnight(ms, zone),
     Number.isFinite(last) ? last + DAY_LEAST_MS : 0,
@@ -124,7 +133,11 @@ export const dayEnds = (ms, zone, last: any = null) =>
 // (`resign.minTurns`; Jamie, 2026-12-18). The facts say how many turns the match ran
 // (`turns`, the turn it ended in), not how many each side threw: a match that ended in
 // its fourth turn or later had two turns from the side that resigned, or very nearly.
-export function chipsFields(match, rec, rules: any = RULES) {
+export function chipsFields(
+  match: Record<string, any>,
+  rec: SeatFacts,
+  rules: any = RULES,
+) {
   if (!match || typeof match !== "object" || !rec) return {};
   const other = rec.side === "A" ? "B" : "A";
   const people = Number(match.people?.[other] ?? 0);
@@ -147,8 +160,8 @@ export function chipsFields(match, rec, rules: any = RULES) {
 // Check who may resign: a match that ended because a side with nobody on it resigned was
 // played, and nobody won it. Its record says neither (`result` null, `counts` false), so
 // it pays nothing, leaves the run of wins alone, and no badge or season counts it.
-export function whoResigned(match, rec) {
-  const loser = { A: "B", B: "A" }[match?.winner];
+export function whoResigned(match: Record<string, any> | null, rec: SeatFacts) {
+  const loser = ({ A: "B", B: "A" } as Record<string, string>)[match?.winner];
   if (match?.how !== "resigned" || !loser || !rec) return rec;
   if (Number(match.people?.[loser] ?? 0) > 0) return rec;
   const { earlyResign: _early, ...played } = rec;
@@ -168,7 +181,7 @@ export function whoResigned(match, rec) {
 // win's own (`streak.cap` the ceiling over all), and a win the other side gave up
 // early (`rec.earlyResign`) pays only for playing and leaves the run where it was
 // (Jamie, 2026-12-18).
-export function matchChips(rec, streak = 0, rules: any = RULES) {
+export function matchChips(rec: SeatFacts, streak = 0, rules: any = RULES) {
   const opp = OPPONENTS.includes(rec?.opponent) ? rec.opponent : "beginner";
   const won = rec?.result === "won";
   const parts = { played: 0, won: 0, standing: 0, streak: 0 };
@@ -184,9 +197,9 @@ export function matchChips(rec, streak = 0, rules: any = RULES) {
     };
   if (won) {
     next = streak + 1;
-    parts.won = rules.win[opp] ?? 0;
+    parts.won = rules.win[opp!] ?? 0;
     if (Number.isInteger(rec.standing))
-      parts.standing = (rules.standing[opp] ?? 0) * rec.standing;
+      parts.standing = (rules.standing[opp!] ?? 0) * rec.standing;
     parts.streak = Math.min(
       rules.streak.cap,
       rules.streak.step * (next - 1),
@@ -198,7 +211,12 @@ export function matchChips(rec, streak = 0, rules: any = RULES) {
 }
 
 // The beta bonus added to `amount` (and kept as `parts.beta`): the whole payment.
-function applyBeta(rec, parts, amount, rules) {
+function applyBeta(
+  rec: SeatFacts,
+  parts: Parts,
+  amount: number,
+  rules: Record<string, any>,
+) {
   if (rec?.beta !== true || amount <= 0) return amount;
   // integer arithmetic, so 20% of 35 is 7 and never 7.000000000000001 rounded to 8
   parts.beta = Math.ceil((amount * (rules.betaPercent ?? 0)) / 100);
@@ -207,7 +225,7 @@ function applyBeta(rec, parts, amount, rules) {
 
 // The levels a badge row holds: every level up to its `level` (a level once reached
 // stays held), and any level its `earned` names.
-export function levelsHeld(row) {
+export function levelsHeld(row: Row | null) {
   const held = new Set<any>();
   if (row?.level === "one") held.add("one");
   const top = LEVELS.indexOf(row?.level);
@@ -216,12 +234,12 @@ export function levelsHeld(row) {
     if (row?.earned?.[level] != null) held.add(level);
   return [...LEVELS, "one"].filter((l) => held.has(l));
 }
-export const pad13 = (ms) =>
+export const pad13 = (ms: number) =>
   String(Math.max(0, Math.floor(ms))).padStart(13, "0");
 
 // The chips row written over what was read: made where there was none, else only while
 // it is the version read (two writes at once: one goes, the other reads again).
-export const chipsWrite = (id, had, next) => ({
+export const chipsWrite = (id: string, had: ChipsRow | null, next: Fields) => ({
   put: { ...next, pk: `acct#${id}`, sk: "chips", rev: (had?.rev ?? 0) + 1 },
   ...(had ? { equals: { rev: had.rev ?? 0 } } : { absent: true }),
 });
@@ -232,25 +250,25 @@ export function createChips({
   rules = RULES,
   log = () => {},
 }: {
-  store?: any;
+  store: AccountsStore;
   now?: (...args: any[]) => any;
   rules?: any;
   log?: (...args: any[]) => any;
 }) {
   const start = Date.parse(rules.start);
-  const pk = (id) => `acct#${id}`;
+  const pk = (id: string) => `acct#${id}`;
 
   const rowOp = chipsWrite;
 
   // the day a payment at `at` falls in: the row's, while it runs, else a new one ending
   // at the next midnight in the player's zone (dayEnds)
-  function dayOf(had, at) {
+  function dayOf(had: ChipsRow | null, at: number) {
     if (Number.isFinite(had?.ends) && at < had.ends)
       return { n: had.n ?? 0, ends: had.ends };
     return { n: 0, ends: dayEnds(at, had?.tz ?? DEFAULT_ZONE, had?.ends) };
   }
 
-  const eligible = (rec, t) =>
+  const eligible = (rec: SeatFacts, t: number | null) =>
     !!rec &&
     rec.bot !== true &&
     rec.kid !== true &&
@@ -258,9 +276,15 @@ export function createChips({
     Number.isFinite(t) &&
     t >= start;
 
-  async function keep(id, ops, rec, t, sk) {
+  async function keep(
+    id: string,
+    ops: Row[],
+    rec: SeatFacts,
+    t: number | null,
+    sk: string,
+  ) {
     if (!eligible(rec, t)) return store.atomic(ops);
-    const record = ops.find((op) => op.put?.sk === sk)?.put;
+    const record = ops.find((op: Row) => op.put?.sk === sk)?.put;
     const stopped = await chipsStopped(store, id);
     for (let attempt = 0; attempt < 6; attempt++) {
       const had = await store.get(pk(id), "chips");
@@ -299,7 +323,7 @@ export function createChips({
       // on each contested write and never infer it from neighboring ledger rows.
       // The ledger row's key rides on the match's row, so a match taken back takes its
       // payment back with it (reverse).
-      const writes = ops.map((op) =>
+      const writes = ops.map((op: Row) =>
         record && op.put === record
           ? {
               ...op,
@@ -329,7 +353,11 @@ export function createChips({
   // day's count given back while that day runs, and the run of wins ended. `extra(row)`:
   // more ops in the same write (badges.ts: the season's counts taken back). Only a match
   // still unchecked, in the write itself: one that passes a check meanwhile keeps its pay.
-  async function reverse(id, sk, extra: (...args: any[]) => any = () => []) {
+  async function reverse(
+    id: string,
+    sk: string,
+    extra: (...args: any[]) => any = () => [],
+  ) {
     for (let attempt = 0; attempt < 6; attempt++) {
       if (await closed(store, id)) return { reversed: false, amount: 0 };
       const row = await store.get(pk(id), sk);
@@ -383,7 +411,7 @@ export function createChips({
   // badges they have earned"), the first time the account's badges settle after it.
   // An account stopped from earning (chips-stop.ts) is paid nothing for them: they go on
   // the list with no payment, so they are not paid once it is allowed again either.
-  async function payBadges(id) {
+  async function payBadges(id: string) {
     if (await closed(store, id)) return 0;
     for (let attempt = 0; attempt < 6; attempt++) {
       const had = await store.get(pk(id), "chips");
@@ -444,13 +472,13 @@ export function createChips({
   // The player's zone, written when it differs from the row's. The row is read on every
   // call: another instance may have written another zone since, so nothing here
   // remembers what was stored.
-  async function noteZone(id, text) {
+  async function noteZone(id: string, text: string) {
     const zone = zoneOf(text);
     if (!zone) return false;
     for (let attempt = 0; attempt < 4; attempt++) {
       const had = await store.get(pk(id), "chips");
       if (had?.tz === zone) return false;
-      const next = had
+      const next: Fields = had
         ? { ...had, tz: zone }
         : { balance: 0, streak: 0, n: 0, badges: [], tz: zone };
       delete next.pk;
@@ -462,7 +490,7 @@ export function createChips({
     return false;
   }
 
-  function today(had, at = now()) {
+  function today(had: ChipsRow | null, at = now()) {
     const running = Number.isFinite(had?.ends) && at < had.ends;
     return {
       paid: running ? (had.n ?? 0) : 0,
@@ -471,7 +499,7 @@ export function createChips({
     };
   }
 
-  const shown = (row) => ({
+  const shown = (row: LedgerRow) => ({
     at: row.at,
     kind: row.kind,
     amount: row.amount,
@@ -493,19 +521,19 @@ export function createChips({
 
   // GET account/chips: the balance, today's matches paid, the run of wins, the newest
   // payments, and whether this player sees chips before the switch (`preview`)
-  async function preview(id) {
+  async function preview(id: string) {
     const tag = (await store.get(pk(id), "tag"))?.tag ?? null;
     const bare = typeof tag === "string" ? tag.replace(/^#/, "") : null;
     return !!bare && (rules.preview ?? []).includes(bare);
   }
 
-  async function receipt(id, amount) {
+  async function receipt(id: string, amount: number | undefined) {
     if (!Number.isSafeInteger(amount)) return null;
     const had = await store.get(pk(id), "chips");
     return { amount, balance: had?.balance ?? 0, preview: await preview(id) };
   }
 
-  async function mine(id) {
+  async function mine(id: string) {
     const had = await store.get(pk(id), "chips");
     const recent = await store.page(pk(id), LEDGER, { limit: CHIPS_RECENT });
     return {
@@ -518,7 +546,7 @@ export function createChips({
     };
   }
 
-  async function exportOf(id) {
+  async function exportOf(id: string) {
     const had = await store.get(pk(id), "chips");
     const rows = await store.query(pk(id), LEDGER);
     return {

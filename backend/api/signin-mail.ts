@@ -49,24 +49,24 @@ export const MAIL_COLOURS = {
 const DISPLAY = `'Londrina Solid','Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif`;
 const BODY = `Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
 
-const escape = (s) =>
+const escape = (s: string) =>
   String(s)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-const KINDS = {
-  bg: (v) => `background:${v}`,
-  c: (v) => `color:${v}`,
-  bd: (v) => `border-color:${v}`,
-  sh5: (v) => `box-shadow:5px 5px 0 ${v}`,
-  sh3: (v) => `box-shadow:3px 3px 0 ${v}`,
+const KINDS: Record<string, (v: string) => string> = {
+  bg: (v: string) => `background:${v}`,
+  c: (v: string) => `color:${v}`,
+  bd: (v: string) => `border-color:${v}`,
+  sh5: (v: string) => `box-shadow:5px 5px 0 ${v}`,
+  sh3: (v: string) => `box-shadow:3px 3px 0 ${v}`,
 };
 
 // ` class=".." style=".."` from specs: "bg:sky", "c:text", "bd:line", "sh5:line",
 // "cls:name", or plain CSS
-function a(...specs) {
+function a(...specs: string[]) {
   const cls: any[] = [];
   let style = "";
   for (const spec of specs) {
@@ -80,7 +80,7 @@ function a(...specs) {
       cls.push(name);
       continue;
     }
-    const pair = MAIL_COLOURS[name];
+    const pair = (MAIL_COLOURS as Record<string, string[]>)[name];
     if (!pair) throw new Error(`no colour ${name}`);
     cls.push(`tw-${kind}-${name}`);
     style += `${KINDS[kind](pair[0])};`;
@@ -89,7 +89,11 @@ function a(...specs) {
 }
 
 // a layout table; `fit` keeps it as narrow as its content, centred
-function table(attrs, rows, { fit = false }: { fit?: boolean } = {}) {
+function table(
+  attrs: string,
+  rows: string,
+  { fit = false }: { fit?: boolean } = {},
+) {
   const size = fit ? ` align="center"` : ` width="100%"`;
   const base = `border-collapse:separate;border-spacing:0;${fit ? "margin:0 auto;" : "width:100%;"}`;
   return `<table role="presentation"${size} cellpadding="0" cellspacing="0" border="0"${attrs.replace('style="', `style="${base}`)}>${rows}</table>`;
@@ -114,9 +118,9 @@ export function signinMail({
   code,
   language,
 }: {
-  link?: any;
-  code?: any;
-  language?: any;
+  link: string;
+  code: string;
+  language?: string;
 }) {
   if (!/^[0-9]{6}$/.test(code)) throw new Error("the code is six digits");
   const first = code.slice(0, 3);
@@ -124,7 +128,7 @@ export function signinMail({
   const spaced = `${first} ${last}`;
   // All copy comes from the templates in words/. Neither a locale supplied by a caller
   // nor a stored preference is interpolated into markup.
-  const lang = supported(language) ? language : "en";
+  const lang = supported(language) ? language! : "en";
   const words = wordsIn(lang).mail;
   const { subject, ignore } = words;
   const text = [

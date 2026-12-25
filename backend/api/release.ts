@@ -26,7 +26,7 @@ export const releaseText = ({
   u?: any;
 }) => `throwing-wood release ${at} ${pitch} ${acct} ${d} ${u}`;
 
-export const releaseSignature = (key, fields) =>
+export const releaseSignature = (key: string, fields: any) =>
   `sha256=${createHmac("sha256", key).update(releaseText(fields)).digest("hex")}`;
 
 // async ({ pitch, acct, d, u }) -> void: `u` the account's move number now (API.md "The
@@ -39,7 +39,7 @@ export function pitchReleaser({
   log = () => {},
   timeoutMs = RELEASE_TIMEOUT_MS,
 }: {
-  key?: any;
+  key: (...args: any[]) => any;
   fetch?: (...args: any[]) => any;
   url?: string;
   now?: (...args: any[]) => any;

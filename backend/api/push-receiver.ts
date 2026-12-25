@@ -13,6 +13,7 @@ import {
 } from "./push.ts";
 import { overFacts, startFacts } from "./product.ts";
 import { seatAccounts, seatsOfMatch } from "./social.ts";
+import type { ApiRequest, PitchStore, Push } from "./types.ts";
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -29,21 +30,21 @@ export function createPushReceiver({
   log,
   did,
 }: {
-  store?: any;
-  recordPush?: any;
-  backupReplay?: any;
-  startVerify?: any;
-  watch?: any;
-  secret?: any;
+  store: PitchStore;
+  recordPush: ((...args: any[]) => any) | null;
+  backupReplay: ((...args: any[]) => any) | null;
+  startVerify?: ((...args: any[]) => any) | null;
+  watch?: Record<string, any> | null;
+  secret: (...args: any[]) => any;
   limits?: any;
-  now?: any;
-  expiry?: any;
-  log?: any;
-  did?: any;
+  now: () => number;
+  expiry: (...args: any[]) => any;
+  log: (line: Record<string, any>) => void;
+  did: (...args: any[]) => any;
 }) {
   // how late a push is, in ms: `lag` since the pitch sent this attempt, `wait` from the
   // moment it describes to that attempt (its time in the pitch's outbox, retries and all)
-  const pushLine = (p, scope, fields) => {
+  const pushLine = (p: Push, scope: string, fields: Record<string, any>) => {
     const t = now();
     // when the thing itself happened: a match's end, a pitch's making, else the push's ts
     const at =
@@ -68,7 +69,7 @@ export function createPushReceiver({
     };
   };
 
-  async function receive(req) {
+  async function receive(req: ApiRequest) {
     const raw = req.body;
     if (raw.length > limits.pushBytes)
       throw new ApiError("too-big", "That push is too big.");
@@ -270,13 +271,13 @@ export function createPushReceiver({
           n: p.body.n,
           v: p.body.at,
           hash: kept.hash,
-          data: kept.text,
+          data: kept.text!,
         });
       recorded = (await store.putKept(p.pitch, {
         made: p.made,
         n: p.body.n,
         v: p.body.at,
-        data: kept.text,
+        data: kept.text!,
         hash: kept.hash,
         cpu: kept.info!.cpu,
         level: kept.info!.level,
@@ -343,7 +344,7 @@ export function createPushReceiver({
   // Every few actions' snapshot, kept for the match's check in sections (API.md "Checked
   // in sections"). One that cannot be written costs the check some time and nothing else,
   // so it never fails the push.
-  async function keepPosition(p) {
+  async function keepPosition(p: Push) {
     const { n, seq, over, snap, variant } = p.body;
     if (!startVerify || over === true || seq % limits.positionEvery) return;
     try {
@@ -366,7 +367,7 @@ export function createPushReceiver({
   //
   // A game mode's match (API.md "Modes") goes on its players' lists first, whatever its
   // check says; nothing of Kubb's (counts, logs, badges, chips) is asked for it.
-  async function askVerify(p) {
+  async function askVerify(p: Push) {
     if (!startVerify && !p.body.variant) return;
     const item = await store.getGame(p.pitch, p.body.n);
     if (!item || item.made !== p.made || item.sealed) return;
@@ -386,13 +387,13 @@ export function createPushReceiver({
   // match's last record waits for room rather than going). A match's end has
   // pushFinalReserve more room than the rest. A counter that cannot be written lets the
   // push in: a lost record is worse than one over the count.
-  async function withinDay(p, bytes) {
+  async function withinDay(p: Push, bytes: number) {
     const cap = limits.pushesPerDay ?? null;
     const bytesCap = limits.pushBytesPerDay ?? null;
     if ((cap == null && bytesCap == null) || !store.countPushes) return "ok";
     const final =
       p.topic === "keep" || (p.topic === "act" && p.body.over === true);
-    const more = (x) =>
+    const more = (x: number) =>
       x == null || !final
         ? x
         : Math.floor(x * (1 + (limits.pushFinalReserve ?? 0)));
@@ -413,7 +414,7 @@ export function createPushReceiver({
 
   // The pitch's state with this push folded in, written only when it changes; a
   // concurrent write is read again and folded again.
-  async function foldState(p) {
+  async function foldState(p: Push) {
     const change = statePush(p);
     for (let tries = 0; tries < 6; tries++) {
       const old = await store.getState(p.pitch);

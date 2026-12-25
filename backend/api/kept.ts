@@ -6,10 +6,11 @@
 // cannot be read.
 
 import { resultOf } from "../pages/pitch.ts";
+import type { KeptMatch } from "./types.ts";
 
-export function resultOfKept(item) {
+export function resultOfKept(item: KeptMatch) {
   try {
-    const r = JSON.parse(item.data);
+    const r = JSON.parse(item.data!);
     if (typeof r?.snap !== "string") return null;
     return resultOf({
       v: item.v,

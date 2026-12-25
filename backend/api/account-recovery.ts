@@ -3,6 +3,14 @@
 import { noticeLanguage } from "./account-language.ts";
 import { ApiError } from "./checks.ts";
 import { isRelay } from "./apple-lifecycle.ts";
+import type {
+  AccountsStore,
+  ApiRequest,
+  EmailRow,
+  LinkRow,
+  Message,
+  SignInProof,
+} from "./types.ts";
 
 const conflict = () =>
   new ApiError("account-changed", "Check the player and try again.", 409);
@@ -31,27 +39,41 @@ export function accountRecovery({
   seconds,
   sendMail,
 }: {
-  store?: any;
-  flags?: any;
-  lifecycle?: any;
-  linkProof?: any;
-  proofChecks?: any;
-  accountOf?: any;
-  answer?: any;
-  json?: any;
-  within?: any;
-  startWithin?: any;
-  netKey?: any;
+  store: AccountsStore;
+  flags: {
+    accountRecovery?: boolean;
+    appleCreate?: boolean;
+    appleLink?: boolean;
+    appleSignIn?: boolean;
+    appleWeb?: boolean;
+  };
+  lifecycle: {
+    grant: (...args: any[]) => any;
+    held: (...args: any[]) => any;
+    heldByApple: (...args: any[]) => any;
+    notify: (...args: any[]) => any;
+    pause: (...args: any[]) => any;
+    retire: (...args: any[]) => any;
+    revoke: (...args: any[]) => any;
+  };
+  linkProof: (...args: any[]) => any;
+  proofChecks: (...args: any[]) => any;
+  accountOf: (...args: any[]) => any;
+  answer: (...args: any[]) => any;
+  json: (...args: any[]) => any;
+  within: (...args: any[]) => any;
+  startWithin: (...args: any[]) => any;
+  netKey: (...args: any[]) => any;
   limits?: any;
-  hash?: any;
-  sameHash?: any;
-  emailOf?: any;
-  code6?: any;
-  random?: any;
-  seconds?: any;
-  sendMail?: any;
+  hash: (...args: any[]) => any;
+  sameHash: (...args: any[]) => any;
+  emailOf: (...args: any[]) => any;
+  code6: (...args: any[]) => any;
+  random: (size: number) => Buffer;
+  seconds: () => number;
+  sendMail?: (...args: any[]) => any;
 }) {
-  async function start(req, proof, email) {
+  async function start(req: ApiRequest, proof: SignInProof, email: string) {
     const { id, sk } = proof;
     if (!email || isRelay(email))
       throw new ApiError("bad-email", "Use an independent email address.");
@@ -107,9 +129,10 @@ export function accountRecovery({
         `Je herstelcode voor Throwing Wood is ${code}. Gebruik de code alleen bij Instellingen op het apparaat waarop je hem hebt aangevraagd. Deel de code met niemand. Heb je geen code aangevraagd? Dan kun je deze e-mail negeren.`,
       ],
     };
-    const [subject, text] = mails[language] ?? mails.en;
+    const [subject, text] =
+      (mails as Record<string, string[]>)[language] ?? mails.en;
     try {
-      await sendMail({
+      await sendMail!({
         to: email,
         subject,
         text,
@@ -121,7 +144,7 @@ export function accountRecovery({
     return json(202, { sent: true });
   }
 
-  async function verify(proof, email, code) {
+  async function verify(proof: SignInProof, email: string, code: string) {
     const { id, sk } = proof;
     const pk = "acct#" + id;
     const row = await store.get(pk, "recovery-code");
@@ -163,7 +186,11 @@ export function accountRecovery({
 
   // The preview never closes a link or revokes a token. Confirmation must
   // check the current session and the remaining method again.
-  async function checkDisconnect(req, account, method) {
+  async function checkDisconnect(
+    req: ApiRequest,
+    account: string,
+    method: string,
+  ) {
     if (!["apple", "steam"].includes(method)) throw conflict();
     const proof = await linkProof(req, account, method + "-disconnect");
     const pk = "acct#" + proof.id;
@@ -189,8 +216,12 @@ export function accountRecovery({
   }
 
   async function disconnect(
-    { proof, binding, mail }: { proof?: any; binding?: any; mail?: any },
-    method,
+    {
+      proof,
+      binding,
+      mail,
+    }: { proof: SignInProof; binding: LinkRow; mail?: EmailRow },
+    method: string,
   ) {
     const { id, action } = proof;
     const pk = "acct#" + id;
@@ -223,11 +254,11 @@ export function accountRecovery({
 
   // Whoever can link or use Apple can disconnect it, whichever stage of the
   // rollout is open. The proof of an independent email is checked all the same.
-  const canDisconnect = (method) =>
+  const canDisconnect = (method: string | undefined) =>
     method === "apple" &&
     (flags.appleLink === true || flags.appleSignIn === true);
 
-  return async function handle(req, path, msg) {
+  return async function handle(req: ApiRequest, path: string, msg: Message) {
     if (
       flags.accountRecovery !== true &&
       !(path.startsWith("/account/disconnect") && canDisconnect(msg.method))
@@ -246,7 +277,7 @@ export function accountRecovery({
     }
     if (path === "/account/disconnect") {
       const checked = await checkDisconnect(req, msg.account, msg.method);
-      await disconnect(checked, msg.method);
+      await disconnect(checked as any, msg.method);
     } else {
       const proof = await linkProof(req, msg.account, "recovery");
       const email = emailOf(msg.email);

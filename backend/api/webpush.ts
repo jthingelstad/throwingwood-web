@@ -39,13 +39,14 @@ const RECORD = 4096;
 // (this repository is public; the support page carries the address).
 export const VAPID_SUBJECT = "https://throwingwood.com/support/";
 
-const b64 = (x) => Buffer.from(x).toString("base64url");
-const unb64 = (s) => Buffer.from(String(s), "base64url");
-const hmac = (key, data) => createHmac("sha256", key).update(data).digest();
+const b64 = (x: Buffer | string) => Buffer.from(x).toString("base64url");
+const unb64 = (s: string) => Buffer.from(String(s), "base64url");
+const hmac = (key: Buffer, data: Buffer) =>
+  createHmac("sha256", key).update(data).digest();
 
 // A subscription endpoint the api will call: https, a known push service, no
 // credentials or port, at most 1024 characters. Answers the URL or null.
-export function pushEndpoint(text) {
+export function pushEndpoint(text: string | null) {
   if (typeof text !== "string" || text.length > 1024) return null;
   let u;
   try {
@@ -60,7 +61,9 @@ export function pushEndpoint(text) {
 }
 
 // A subscription's keys: p256dh the browser's P-256 point (65 bytes), auth 16 bytes.
-export function subscriptionKeys(keys) {
+export function subscriptionKeys(
+  keys: { auth: string; p256dh: string } | null | undefined,
+) {
   if (!keys || typeof keys !== "object") return null;
   const { p256dh, auth } = keys;
   if (typeof p256dh !== "string" || typeof auth !== "string") return null;
@@ -78,9 +81,9 @@ export function subscriptionKeys(keys) {
 // RFC 8291: the payload encrypted for one subscription, as one aes128gcm record.
 // `salt` and `local` (an ECDH) are made fresh unless a test passes them.
 export function encryptPayload(
-  plaintext,
-  { p256dh, auth }: { p256dh?: any; auth?: any },
-  { salt = randomBytes(16), local = null }: { salt?: any; local?: any } = {},
+  plaintext: string,
+  { p256dh, auth }: { p256dh: string; auth: string },
+  { salt = randomBytes(16), local = null }: { salt?: Buffer; local?: any } = {},
 ) {
   const ua = unb64(p256dh);
   const ecdh = local ?? createECDH("prime256v1");
@@ -123,9 +126,9 @@ export function vapidHeader({
   privateKey,
   now = Date.now,
 }: {
-  endpoint?: any;
-  publicKey?: any;
-  privateKey?: any;
+  endpoint: string;
+  publicKey: string;
+  privateKey: string;
   now?: (...args: any[]) => any;
 }) {
   const pub = unb64(publicKey);
@@ -167,9 +170,9 @@ export function webPayload({
   text,
   pitch,
 }: {
-  title?: any;
-  text?: any;
-  pitch?: any;
+  title: string;
+  text: string;
+  pitch: string;
 }) {
   return JSON.stringify({ title, body: text, pitch });
 }
@@ -205,11 +208,11 @@ export function webPushSender({
       pitch,
       ttl = TTL_S,
     }: {
-      token?: any;
+      token: string;
       keys?: any;
-      text?: any;
-      title?: any;
-      pitch?: any;
+      text: string;
+      title: string;
+      pitch: string;
       ttl?: number;
     }) {
       const vapid = await pair();
