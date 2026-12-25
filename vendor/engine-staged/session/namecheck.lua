@@ -377,7 +377,7 @@ for _, t in ipairs { RULES, KEYS } do
 	end
 end
 for _, w in ipairs { "opts", "save", "game", "teams", "players", "name", "id", "A", "B", "setup", "start", "snap",
-	"log", "a", "teamNames", "match", "members", "me", "computers" } do VOCAB[w] = true end
+	"log", "a", "teamNames", "match", "members", "me", "computers", "variantOptions", "C", "D", "E", "F", "G", "H" } do VOCAB[w] = true end
 
 -- togo.text's words: "throw to go: Team A 0.42 m, Team B king down" and, after rounds
 -- thrown again, "; 2 rounds". Or togo.forfeitText's: "throw to go: Team A forfeit".
@@ -547,6 +547,23 @@ local function sideCounts(teams)
 	return out
 end
 
+-- (4.1.4) The racers a race lists in its own options (a replay's setup): each a player's name, a
+-- computer's own for a computer, with a level and a key as a side's player has. Taken out of the
+-- options, whose other texts are the mode's words.
+local function takeRacers(rep, o, from)
+	local vo = o.variantOptions
+	if type(vo) ~= "table" or type(vo.players) ~= "table" then return end
+	for i, p in ipairs(vo.players) do
+		local at = from .. "variantOptions.players[" .. (i - 1) .. "]"
+		name(rep, at .. ".name", list(p).name, "player", false, nil, list(p).cpu == true)
+		for field, rule in pairs { key = key, level = level } do
+			local v = list(p)[field]
+			if v ~= nil and (type(v) ~= "string" or not rule(v)) then refuse(rep, at .. "." .. field, v, "text", "not a racer's " .. field) end
+		end
+	end
+	vo.players = nil
+end
+
 local function finish(rep)
 	rep.allowed = #rep.refused == 0 and #rep.mismatches == 0
 	return rep
@@ -564,6 +581,14 @@ local function checkSnapshot(rep, d, from)
 		local prefix, pids = (from == "" and "" or (from .. ".")), {}
 		local laneNames = {}
 		local letters = list(d.race.lanes)
+		-- (4.1.4) the race's lanes are A, B, C, ... to H, and it has no other
+		local isLane = {}
+		for i, L in ipairs(letters) do
+			if L ~= lobby.LANES[i] then refuse(rep, prefix .. "race.lanes[" .. (i - 1) .. "]", L, "text", "not a lane") else isLane[L] = true end
+		end
+		for L in pairs(d.lanes) do
+			if not isLane[L] then refuse(rep, prefix .. "lanes." .. tostring(L), nil, "text", "not a lane of the race") end
+		end
 		-- (4.0.4) a lane's side B is the next lane's racer, there only so the lane has a rival:
 		-- nothing in the lane says whether that racer is a computer, so its names are judged as
 		-- the next lane judges its own side A (a computer's bot name passes only for a computer),
@@ -728,6 +753,7 @@ local function checkReplay(rep, r, from)
 			pids = ps
 			local ctx = { pids = ps, solo = { opts = sideCounts(o.teams) }, teams = {}, computers = computersOf(o),
 				def = o.variant and tw.modes.get(o.variant, o.game) or nil }
+			takeRacers(rep, o, prefix .. "setup.")
 			walk(rep, o, prefix .. "setup", ".opts", ctx, 0)
 		end
 	end
@@ -744,12 +770,19 @@ local function checkReplay(rep, r, from)
 	-- seat id) may be a bot name (3.0.3)
 	local players = r.players
 	if type(players) == "table" and not rawequal(players, NULL) then
-		for _, s in ipairs { "A", "B" } do
+		for _, s in ipairs(lobby.LANES) do -- (4.1.4: a race's by lane)
 			for i, p in ipairs(list(players[s])) do
 				local e = list(p)
 				name(rep, prefix .. "players." .. s .. "[" .. (i - 1) .. "].name", e.name, "player", false, nil,
 					e.cpu == true or lobby.isSeat(e.id))
 			end
+		end
+	end
+	if type(players) == "table" and not rawequal(players, NULL) then
+		for s in pairs(players) do
+			local known = false
+			for _, L in ipairs(lobby.LANES) do if s == L then known = true end end
+			if not known then refuse(rep, prefix .. "players." .. tostring(s), nil, "text", "not a side or a lane") end
 		end
 	end
 	-- a thrower action names a player of the match by id

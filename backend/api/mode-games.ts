@@ -22,7 +22,7 @@
 import { isObject } from "./checks.ts";
 import { errorLine } from "../log.ts";
 import { snapFacts } from "../pitch-server/variants.ts";
-import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.ts";
+import { ACCT, LEVEL_IDS, pad, seatsByLane, seatsOfMatch } from "./game-log.ts";
 import { playerRemoved } from "./push.ts";
 import { createModeBadges, gameOfRow } from "./mode-badges.ts";
 import { createModeChips, modePayment } from "./mode-chips.ts";
@@ -240,6 +240,14 @@ export function withRival(
   return down.length ? { ...facts, rivalDown: Math.max(...down) } : facts;
 }
 
+// A game of more than two in which somebody else played too is one against people, whatever
+// computers filled the other lanes: the engine names the best of those (`vsBot`).
+export function withPeople(facts: Fields, others: any[]) {
+  if (others.length < 2 || others.every((s) => s?.cpu === true)) return facts;
+  const { vsBot: _bots, ...rest } = facts;
+  return rest;
+}
+
 // A race of two that the other racer resigned says so on both rows (`rivalResigned`): the facts
 // of the one who stayed do not, and a race's `how` is how it was decided. The badges for
 // finishing games in different modes read it, and nothing else does.
@@ -321,10 +329,12 @@ export function createModeGames({
       winner?: string | null;
     },
   ) {
-    const seats = seatsOfMatch(meta, accounts);
-    const kept: Sides<any[]> = { A: [], B: [] };
+    // one of a game in lanes has a seat for each, A to H
+    const seats = seatsByLane(meta, accounts) ?? seatsOfMatch(meta, accounts);
+    const kept = {} as Sides<any[]>;
     const sideOf = new Map<any, any>();
-    for (const side of ["A", "B"])
+    for (const side of Object.keys(seats)) {
+      kept[side] = [];
       for (const seat of seats[side]) {
         if (!ACCT.test(seat.acct ?? "")) {
           kept[side].push(seat);
@@ -334,6 +344,7 @@ export function createModeGames({
         kept[side].push({ acct: seat.acct, tag });
         if (!sideOf.has(seat.acct)) sideOf.set(seat.acct, side);
       }
+    }
     const { variant, pitch, made, n, started } = match;
     const game = gameOf(meta);
     for (const [id, side] of sideOf) {
@@ -401,7 +412,7 @@ export function createModeGames({
   }
 
   // The match played again (backend/reels/verify.ts): `played` its facts, each side's
-  // seat, or null when it did not come out the same. An account with a seat on both
+  // seat, or null when it did not come out the same. An account with seats on two
   // sides played itself, and is paid nothing. OLD_RULES in its place: settled, see below.
   async function checked(
     pitch: string,
@@ -417,7 +428,7 @@ export function createModeGames({
       started: item.started ?? at,
     });
     const sides = new Map<any, any>();
-    for (const side of ["A", "B"])
+    for (const side of Object.keys(item.accounts ?? {}).sort())
       for (const id of item.accounts?.[side] ?? [])
         if (ACCT.test(id ?? ""))
           sides.set(id, [...(sides.get(id) ?? []), side]);
@@ -441,7 +452,10 @@ export function createModeGames({
       else if (played) {
         const facts = played.seats![row.side] ?? {};
         await chips.pay(id, row, {
-          facts: withResigned(withRival(facts, others), others),
+          facts: withPeople(
+            withResigned(withRival(facts, others), others),
+            others,
+          ),
           // the check says nobody won it, whatever its last snapshot had
           ...(facts.how === TOO_CLOSE
             ? { more: { winner: null, how: TOO_CLOSE } }
@@ -449,7 +463,7 @@ export function createModeGames({
           left: others.length > 0 && others.every((s) => s?.resigned === true),
           rev: played.rev!,
           engine: played.engine,
-          pays: !on.includes("A") || !on.includes("B"),
+          pays: new Set(on).size === 1,
         });
         await countBadges(id, sk);
       } else

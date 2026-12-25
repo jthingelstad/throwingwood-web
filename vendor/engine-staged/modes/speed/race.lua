@@ -184,6 +184,10 @@ function race.renameOptions(o, names)
 		assert(idx and vo.players[idx], "renameStart: no racer in lane " .. tostring(k))
 		if type(n) == "table" then n = n.name or (type(n.players) == "table" and n.players[1]) end
 		assert(type(n) == "string" and #n >= 1, "renameStart: a name for lane " .. k)
+		-- (4.1.4) the two sides' names may be the first racers' too (pitch.matchOptions)
+		local t = idx <= 2 and type(o.teams) == "table" and o.teams[k] or nil
+		local p = t and #(t.players or {}) == 1 and t.players[1] or nil
+		if p and t.name == vo.players[idx].name and p.name == t.name then t.name, p.name = n, n end
 		vo.players[idx].name = n
 	end
 	return o
@@ -1239,16 +1243,35 @@ function Race:raceSender(a, from, ctx, hosts)
 	end
 	local p = s.opts.teams.A.players[1]
 	local key = p.key
+	-- (4.1.4) on a pitch of lanes the host may also say that a person has gone (its server judges
+	-- whether they have). Nothing else of theirs is the host's.
+	if self.game.pitch and a.type == "variant" and a.act == "leave" and hosts[from] and key ~= from then
+		return self:_goneProblem(L, a)
+	end
 	if key and key ~= "" then
 		if key == from then return nil end
 		return "an action for another lane"
 	end
-	local idx
-	for i, x in ipairs(self.race.lanes) do if x == L then idx = i end end
-	local side = idx == 1 and "A" or (idx == 2 and "B" or nil)
-	local list = side and type(ctx) == "table" and type(ctx.players) == "table" and ctx.players[side] or {}
-	for _, q in ipairs(list) do if type(q) == "table" and q.id == from then return nil end end
+	local list = type(ctx) == "table" and type(ctx.players) == "table" and ctx.players[L] or nil
+	for _, q in ipairs(type(list) == "table" and list or {}) do if type(q) == "table" and q.id == from then return nil end end
 	return "an action for another lane"
+end
+
+-- (4.1.4) Why the host's `leave` for lane L cannot be, or nil. With every other lane out, one that
+-- goes after the last of them was the last lane in, and the order would make it the winner: the
+-- host's `leave` is then from before that, at the lane's own `clock` (when it last acted).
+function Race:_goneProblem(L, a)
+	local last
+	for _, K in ipairs(self.race.lanes) do
+		local rec = self.race.rec[K]
+		if K ~= L then
+			if not rec.out then return nil end
+			last = max(last or 0, rec.outAt)
+		end
+	end
+	local t = int(a.t)
+	if last and t and t >= last then return "gone after every other lane was out" end
+	return nil
 end
 
 -- The live check: a computer lane's action must be exactly its own.

@@ -329,7 +329,9 @@ export function baseballPeer(sharedSite) {
       pitchserver: pitchUrl,
     });
     if (host) url.searchParams.set("make", "1");
-    else if (bare) url.searchParams.delete("variant");
+    // (Speed Kubb asks which of its games otherwise)
+    if (host && variant === "speed") url.searchParams.set("game", "kingrace");
+    if (!host && bare) url.searchParams.delete("variant");
     if (op === "watch") url.searchParams.set("observe", "1");
     await page.goto(url.href);
     if (host && variant === "kubb")

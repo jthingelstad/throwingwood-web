@@ -140,7 +140,7 @@ export class LanePitch extends Pitch {
     this.room.actLane({ n: this.local.n, lane, k, a });
   }
 
-  onAction(action, snap, hash) {
+  onAction(action, snap?: string | null, hash?: string | null) {
     if (this.lanesHeld) return void this.lanesHeld.push([action, snap, hash]);
     if (!this.lanes) return super.onAction(action, snap, hash);
     if (!this.mayLane()) return;
@@ -186,7 +186,9 @@ export class LanePitch extends Pitch {
     }
     if (L.closed || game.need?.kind !== "over") return;
     if (r.match?.over || r.status !== "open" || r.stateOwed) return;
-    if (!this.mayLane() || game.need.variant?.lane == null) return;
+    // a racer's to say, or the host's who only watches, once the racers have gone
+    if (!this.mayLane()) return;
+    if (game.need.variant?.lane == null && !r.isHost()) return;
     if (r.pending.length || this.queue.length || L.endAt === r.at.seq) return;
     if (this.rebuilding || this.rebuildWait || game.engine.job) return;
     L.endAt = r.at.seq;
@@ -265,6 +267,12 @@ export class LanePitch extends Pitch {
       this.lanes.finish = match.h;
     this.laneLog();
     this.onMembers();
+  }
+
+  // The host may have changed: a race that was over already may be this page's to end.
+  onMembers() {
+    super.onMembers();
+    if (this.lanes) this.endLanes();
   }
 
   onLog() {

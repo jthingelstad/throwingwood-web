@@ -5,7 +5,7 @@
 import { project } from "../../render/camera.ts";
 import { groundLines, groundRect } from "../../render/scenery.ts";
 import { INK } from "../../render/palette.ts";
-import { colourOf, fieldOf, tagOf } from "./many-view.ts";
+import { fieldOf, tagOf } from "./many-view.ts";
 
 export const tune = {
   drop: 420, // ms a kubb falls
@@ -57,6 +57,7 @@ export function makeField(
   let crackedAt = -1e9;
   let show: any = null; // the field cracking (race.ts cracking)
   let list: any[] = [];
+  let side = race.side;
 
   // What a kubb of the field is doing now: 0 not here yet, 1 down, between: falling.
   function fall(k, now, t) {
@@ -73,6 +74,14 @@ export function makeField(
   }
 
   function see() {
+    // another lane is watched: nothing of the last one's stands here
+    if (side !== race.side) {
+      side = race.side;
+      from.clear();
+      landed.clear();
+      cracks = null;
+      crackedAt = -1e9;
+    }
     const lane = race.view?.many ? race.mine : null;
     list = lane?.field ?? [];
     for (const k of list) if (k.from) from.set(k.id, k.from);
@@ -85,6 +94,22 @@ export function makeField(
     return lane;
   }
 
+  // The lane a watcher sees, its throws flown as the pitches beside have them (rivals.ts at).
+  function watched(items, now) {
+    return (race.piecesAt(race.side, now) ?? items ?? []).map((it) => {
+      if (it.kind !== "kubb" || !it.owner) return it;
+      const colour = race.colour(it.owner);
+      const painted = { ...it, wood: woodOf(colour), fill: colour };
+      if (!it.toppled && list.some((f) => f.id === it.id))
+        painted.sent = {
+          e: 1,
+          tag: tagOf(race.view.lanes[it.owner], it.owner),
+          colour,
+        };
+      return painted;
+    });
+  }
+
   return {
     // The pieces as this game shows them: a sent kubb in its sender's colour, in the air
     // until it lands. (world.ts `pieces`; the small map's too.)
@@ -92,6 +117,7 @@ export function makeField(
       if (!race?.view?.many) return items;
       see();
       const now = performance.now();
+      if (race.watch) return watched(items, now);
       const t = race.race();
       const out: any[] = [];
       for (const it of items ?? []) {
@@ -100,7 +126,7 @@ export function makeField(
           out.push(it);
           continue;
         }
-        const colour = colourOf(race.view, L, race.side);
+        const colour = race.colour(L);
         const painted: Record<string, any> = {
           ...it,
           wood: woodOf(colour),
@@ -121,7 +147,7 @@ export function makeField(
       for (const k of show?.field ?? []) {
         if (k.x == null) continue; // (where it landed was not said)
         const e = k.new ? Math.min(1, Math.max(1e-3, show.age / tune.drop)) : 1;
-        const colour = colourOf(race.view, k.from, race.side);
+        const colour = race.colour(k.from);
         out.push({
           id: `cracked-${k.id}`,
           kind: "kubb",
@@ -199,7 +225,7 @@ export function makeField(
         const since = at == null ? -1 : now - at - tune.drop;
         if (since < 0 || since > tune.ring) continue;
         const p = since / tune.ring;
-        const colour = colourOf(race.view, k.from, race.side);
+        const colour = race.colour(k.from);
         const r = reduced ? 0.35 : 0.12 + 0.5 * p;
         const ring: any[] = [];
         for (let i = 0; i < 20; i++) {

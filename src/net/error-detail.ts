@@ -91,7 +91,7 @@ export const CONTEXT_FIELDS = Object.freeze({
   phase: token(LOWER), // the game's phase
   need: token(LOWER), // what the game waited for (throw, raise, over, ...)
   turn: int(0, 9999),
-  side: oneOf(["A", "B"]), // whose turn
+  side: oneOf([..."ABCDEFGH"]), // whose turn, or whose lane
   actions: int(0, 100000), // actions in the match so far
   settings: (v) => settingsProblem(v) === null, // settings that change play
   osVersion: token(/^\d{1,3}(\.\d{1,3}){0,2}$/), // the apps' OS version

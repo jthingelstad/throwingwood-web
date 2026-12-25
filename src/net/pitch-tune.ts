@@ -13,5 +13,6 @@ export const tune = {
   logWaitMs: 5000, // a head waiting for its log (rebuildMatch): asked again after this
   logTries: 4, // and this many times, then the match is out of step
   coverMs: 20000, // the loading card over a match being made again (coverRebuild)
+  laneAwayMs: 31000, // a racer away this long is out (the pitch takes it from 30 s)
   cardWaitMs: 3000, // 2.1: the card token is waited for at most this long before a join
 };

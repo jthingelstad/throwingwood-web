@@ -30,11 +30,16 @@ import { NAMES, typedOutline } from "./names.ts";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.ts";
 import {
+  LANE,
   VARIANT_ID,
   isModeGame,
   isModeScene,
   isRace,
+  laneGame,
+  modeGame,
   modeScene,
+  playsLanes,
+  sidesIn,
   snapFacts,
 } from "./variants.ts";
 import { MODE_POLICY } from "./mode-policy.ts";
@@ -238,6 +243,9 @@ export const LIMITS = Object.freeze({
   // the other side, as if it had resigned (`act` with `claim`). A match that waits on a
   // side is kept a week past then, for the other to come back and say so.
   claimAfterMs: 7 * 24 * 3600 * 1000,
+  // ... and in a game in lanes (Kubb 99) a player away this long is out: the host's page
+  // says so with the ordinary `leave` of their lane, and the pitch takes no sooner one.
+  laneAwayMs: 30_000,
   // ... and a player it waits on who has been away this long is told once that it is
   // their turn (the `turn` push): a dropped connection or a glance away is not away.
   turnAwayMs: 60_000,
@@ -1451,7 +1459,7 @@ function placedIds(st: PitchState) {
 function standInOpen(st: PitchState) {
   const players = st.doc.value?.match?.players;
   if (!isObject(players)) return true;
-  for (const side of ["A", "B"]) {
+  for (const side of seatKeys(st, players)) {
     const list = Array.isArray(players[side]) ? players[side] : [];
     let people = 0;
     let on = 0;
@@ -1505,7 +1513,7 @@ export function seatThrow(st: PitchState, id: string) {
   if (!running(st)) return null;
   const players = st.doc.value?.match?.players;
   if (!isObject(players)) return null;
-  for (const side of SIDES)
+  for (const side of seatKeys(st, players))
     for (const p of Array.isArray(players[side]) ? players[side] : [])
       if (isObject(p) && p.id === id)
         return { throw: typeof p.throw === "string" ? p.throw : null };
@@ -1638,11 +1646,12 @@ export function badNames(doc: Doc, meta: any = null, typed: any = new Set()) {
 }
 
 // Bot names (engine 3.0.3, its core/botnames and names.botRules): "<Level> Bot", the
-// second and later of a level on a side numbered up to 6 ("Club Bot 2").
+// second and later of a level numbered up to 7 ("Club Bot 2"): a race of eight lanes with one
+// person in it has seven computers, more than a side of six ever has.
 const CPU_SEAT = /^cpu:[0-9]+$/;
 const BOT_NAMES = new Set(
   ["Beginner", "Club", "Pro"].flatMap((w) =>
-    [1, 2, 3, 4, 5, 6].map((n) => (n === 1 ? `${w} Bot` : `${w} Bot ${n}`)),
+    [1, 2, 3, 4, 5, 6, 7].map((n) => (n === 1 ? `${w} Bot` : `${w} Bot ${n}`)),
   ),
 );
 const engineMajor = (e: unknown) => {
@@ -2557,7 +2566,7 @@ function onMove(cx: Context, conn: string, who: Who, msg: Message) {
     throw new PitchError("not-host", "Only the host moves everyone.");
   if (running(st))
     throw new PitchError("playing", "Finish the match here first.");
-  const { to, variant = null } = msg;
+  const { to, variant = null, game = null } = msg;
   // `ask`: who could not go there, before the host decides. Nobody else is told.
   const ask = msg.ask === true;
   if (
@@ -2565,10 +2574,11 @@ function onMove(cx: Context, conn: string, who: Who, msg: Message) {
     (!ask &&
       (typeof to !== "string" || !PITCH_CODE.test(to) || to === st.code)) ||
     (variant !== null &&
-      (typeof variant !== "string" || !VARIANT_ID.test(variant)))
+      (typeof variant !== "string" || !VARIANT_ID.test(variant))) ||
+    (game !== null && !isModeGame(variant, game))
   )
     throw new PitchError("bad-message", "`to` must be another pitch's code.");
-  if (variant === variantOf(st))
+  if (variant === variantOf(st) && modeGame(variant, game) === gameOf(st))
     throw new PitchError("bad-message", "That pitch plays the same game.");
   // a paused mode is nobody's to go to
   if (st.opts.disabledModes.includes(variant))
@@ -2576,11 +2586,14 @@ function onMove(cx: Context, conn: string, who: Who, msg: Message) {
       why: "account",
       variant,
     });
+  // a game in lanes takes a client that plays it on a pitch (section 4e)
+  const lanes = laneGame(variant, game);
   const count = { moved: 0, stayed: 0 };
   const staying: any[] = [];
   for (const [id, m] of st.members) {
     if (id === who.id || !m.conn) continue;
-    const goes = m.moves === true;
+    const goes =
+      m.moves === true && (!lanes || playsLanes(m.me?.features, variant, game));
     count[goes ? "moved" : "stayed"]++;
     if (!goes) staying.push(id);
     if (ask) continue;
@@ -2594,7 +2607,14 @@ function onMove(cx: Context, conn: string, who: Who, msg: Message) {
           { rev: CARD_REVISION, why: "variant" },
         ),
       );
-    if (goes) send(cx, m.conn, { t: "move", m: who.id, to, variant });
+    if (goes)
+      send(cx, m.conn, {
+        t: "move",
+        m: who.id,
+        to,
+        variant,
+        ...(game !== null ? { game } : {}),
+      });
   }
   send(cx, conn, {
     t: "ok",
@@ -2792,6 +2812,17 @@ const idleOf = (st: PitchState) =>
 const variantOf = (st: PitchState) =>
   st.opts.house ? null : (st.record?.variant ?? null);
 
+// Which of the mode's games it plays: the record's, or the mode's first (null for none).
+const gameOf = (st: PitchState) =>
+  modeGame(variantOf(st), st.record?.game ?? null);
+
+// The seats a match's lists have here: the two sides, or on a pitch whose game is played in
+// lanes a lane a player, A to H (variants.ts laneGame), those that are named.
+const seatKeys = (st: PitchState, lists: any) =>
+  laneGame(variantOf(st), gameOf(st)) && isObject(lists)
+    ? sidesIn(lists)
+    : SIDES;
+
 // How long a running match waits with none of its people on.
 const abandonOf = (st: PitchState) => {
   const L = st.opts.limits;
@@ -2827,6 +2858,22 @@ function checkVariant(
       "This pitch plays a game mode. Update Throwing Wood to play it.",
       { rev: CARD_REVISION, why: "variant" },
     );
+  // A game in lanes needs a client that plays it on a pitch, to watch it too
+  const game = gameOf(st);
+  if (
+    msg.variant === variant &&
+    laneGame(variant, game) &&
+    !playsLanes(
+      (msg.me ?? st.members.get(msg.member)?.me)?.features,
+      variant,
+      game,
+    )
+  )
+    throw new PitchError(
+      "update",
+      "This pitch plays a newer game. Update Throwing Wood to play it.",
+      { rev: CARD_REVISION, why: "variant" },
+    );
   let why: keyof typeof VARIANT_WHY | null = null;
   if (msg.variant !== variant) why = "other";
   else if (st.opts.disabledModes.includes(variant)) {
@@ -2847,7 +2894,7 @@ function seatHeldBy(st: PitchState, acct: string | undefined) {
   if (!variantOf(st) || !running(st) || !acct) return null;
   const { accounts, badge } = st.match;
   const playing = matchPlayers(st);
-  for (const side of SIDES) {
+  for (const side of seatKeys(st, accounts)) {
     const list = accounts?.[side] ?? [];
     for (let i = 0; i < list.length; i++) {
       const id = list[i] === acct ? badge?.seatIds?.[side]?.[i] : null;
@@ -3034,6 +3081,12 @@ function holdScene(cx: Context) {
   });
 }
 
+// Whether a mode's lobby document plays the game its pitch was made for: the one each
+// names, or the mode's first.
+const sameGame = (record: any, doc: any) =>
+  modeGame(record.variant, doc?.game ?? null) ===
+  modeGame(record.variant, record.game ?? null);
+
 // The lobby document with the record's fields written, or null when it has them: a
 // pitch with no document gets a fresh lobby, as houseDoc; settings.scene merged into
 // settings, `open` only when the record says (true or false), pitchName.
@@ -3051,7 +3104,7 @@ export function recordLobby(doc: Doc, record: PitchRecord) {
       ...(record.name ? { pitchName: record.name } : {}),
       ...(record.tag ? { pitchTag: record.tag } : {}),
       ...(record.variant ? { variant: record.variant } : {}),
-      // the mode's game it was made for; the host may pick another in the lobby
+      // the mode's game it was made for, the pitch's for good (sameGame)
       ...(record.game ? { game: record.game } : {}),
     };
   const out: Record<string, any> = { ...doc };
@@ -3083,6 +3136,10 @@ export function recordLobby(doc: Doc, record: PitchRecord) {
   }
   if (record.variant && out.variant !== record.variant) {
     out.variant = record.variant;
+    changed = true;
+  }
+  if (record.game && !sameGame(record, out)) {
+    out.game = record.game;
     changed = true;
   }
   return changed ? out : null;
@@ -3130,6 +3187,8 @@ export function recordProblem(
     return "tag";
   // a game mode's pitch keeps its mode (section 4e)
   if (record.variant && next.variant !== record.variant) return "variant";
+  // and its game: another is another pitch
+  if (record.variant && !sameGame(record, next)) return "game";
   if (
     typeof record.open === "boolean" &&
     next.open !== record.open &&
@@ -3340,13 +3399,14 @@ function optionsUnknown(st: PitchState, who: Who, doc: Doc) {
 // The people `doc`'s match header names who are not connected (a computer's seat has no
 // member, and is never away).
 const awayFrom = (st: PitchState, doc: Doc) =>
-  peopleOf(doc).filter((id) => !st.members.get(id)?.conn);
+  peopleOf(st, doc).filter((id) => !st.members.get(id)?.conn);
 
-const peopleOf = (doc: Doc) =>
-  SIDES.flatMap((side) => {
-    const list = doc?.match?.players?.[side];
-    return Array.isArray(list) ? list : [];
-  })
+const peopleOf = (st: PitchState, doc: Doc) =>
+  seatKeys(st, doc?.match?.players)
+    .flatMap((side) => {
+      const list = doc?.match?.players?.[side];
+      return Array.isArray(list) ? list : [];
+    })
     .filter((p) => typeof p?.id === "string" && p.cpu !== true)
     .map((p) => p.id);
 
@@ -3515,7 +3575,7 @@ function appCounts(st: PitchState) {
   const seated = new Set();
   const players = st.doc.value?.match?.players;
   if (isObject(players))
-    for (const side of SIDES)
+    for (const side of seatKeys(st, players))
       for (const p of Array.isArray(players[side]) ? players[side] : [])
         if (typeof p?.id === "string" && MEMBER_ID.test(p.id)) {
           seated.add(p.id);
@@ -3545,7 +3605,7 @@ function seatAccounts(st: PitchState) {
   if (!isObject(players)) return null;
   const out: Record<string, any> = {};
   let any = false;
-  for (const side of SIDES) {
+  for (const side of seatKeys(st, players)) {
     const list = Array.isArray(players[side]) ? players[side] : [];
     out[side] = list.map((p) => {
       const id = typeof p?.id === "string" ? p.id : null;
@@ -3571,7 +3631,7 @@ function badgeFacts(st: PitchState, who: Who) {
   // the card's `ch`, backend/api/API.md "Chips", the beta bonus); null when none was
   const beta: Record<string, boolean[]> = {};
   let anyBeta = false;
-  for (const side of SIDES) {
+  for (const side of seatKeys(st, players)) {
     const list = Array.isArray(players[side]) ? players[side] : [];
     seatIds[side] = list.map((p) => {
       const id = typeof p?.id === "string" ? p.id : null;
@@ -3902,6 +3962,14 @@ function pushKeep(cx: Context) {
 const laneOf = (r: Pick<Act, "lane" | "k">) =>
   r.lane === undefined ? {} : { lane: r.lane, k: r.k };
 
+// How long a race's player has been away, ms; 0 while they are here. One who left the pitch
+// is counted from the last leaving of a player, for they may be back on the same device.
+function laneAway(st: PitchState, id: string, now: number) {
+  const m = st.members.get(id);
+  if (m?.conn) return 0;
+  return now - (m ? m.since : (st.matchLeft ?? now));
+}
+
 // A lane's action (section 5b): stored where it arrives. Its lane is its member's alone,
 // a computer's the host's (the engine's own rule for a race), so nobody uses up the count
 // of a lane that is not theirs. What the action says inside is that lane's too: the close
@@ -3915,6 +3983,14 @@ function onLaneAct(cx: Context, conn: string, who: Who, msg: Message) {
     throw new PitchError("bad-message", "`lane` must be a lane's name.");
   const owner =
     M?.lanes && Object.hasOwn(M.lanes, lane) ? M.lanes[lane] : undefined;
+  // the host puts out a player who has been away too long (a game in lanes alone)
+  const puts =
+    typeof owner === "string" &&
+    who.id === st.host &&
+    who.id !== owner &&
+    Boolean(laneGame(variantOf(st), gameOf(st))) &&
+    msg.a.type === "variant" &&
+    msg.a.act === "leave";
   const why = !M
     ? "no-match"
     : msg.n !== M.n
@@ -3923,21 +3999,23 @@ function onLaneAct(cx: Context, conn: string, who: Who, msg: Message) {
         ? "over"
         : !M.lanes
           ? "seq" // played by the ordinary rule: the page takes the pitch's state
-          : who.id !== (owner === null ? st.host : owner) ||
+          : (who.id !== (owner === null ? st.host : owner) && !puts) ||
               laneIn(msg.a) !== lane
             ? "sender"
-            : msg.k !== M.k![lane] + 1
-              ? "lane"
-              : M.acts.length >= L.actsMax ||
-                  !spend(
-                    st,
-                    "laneActs",
-                    L.laneActsPerMinute / 60,
-                    L.laneActsBurst,
-                    now,
-                  )
-                ? "full"
-                : null;
+            : puts && laneAway(st, owner, now) < L.laneAwayMs
+              ? "not-away"
+              : msg.k !== M.k![lane] + 1
+                ? "lane"
+                : M.acts.length >= L.actsMax ||
+                    !spend(
+                      st,
+                      "laneActs",
+                      L.laneActsPerMinute / 60,
+                      L.laneActsBurst,
+                      now,
+                    )
+                  ? "full"
+                  : null;
   if (why)
     return send(cx, conn, {
       t: "refused",
@@ -4225,7 +4303,7 @@ function seatedIds(st: PitchState) {
   const seated = new Set();
   const players = st.doc.value?.match?.players;
   if (isObject(players))
-    for (const side of SIDES)
+    for (const side of seatKeys(st, players))
       for (const p of Array.isArray(players[side]) ? players[side] : [])
         if (typeof p?.id === "string") seated.add(p.id);
   return seated;
@@ -4394,7 +4472,7 @@ function keepEmote(cx: Context, who: Who, id: string, acct: string) {
     acct,
   };
   const seats = M.badge?.seatIds;
-  for (const side of SIDES) {
+  for (const side of seatKeys(st, seats)) {
     const i = Array.isArray(seats?.[side]) ? seats[side].indexOf(who.id) : -1;
     if (i >= 0) {
       e.by = side;
@@ -4846,7 +4924,7 @@ function readEmote(r: any) {
     !isObject(r) ||
     !Number.isSafeInteger(r.s) ||
     !Number.isSafeInteger(r.d) ||
-    !["A", "B", "w"].includes(r.by) ||
+    !(r.by === "w" || LANE.test(r.by ?? "")) ||
     typeof r.id !== "string" ||
     typeof r.acct !== "string"
   )

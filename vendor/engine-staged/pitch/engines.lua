@@ -139,8 +139,8 @@ function E.engineFor(doc, members, host, me, carries)
 	add(host)
 	local lu = lobby.lineup(doc, js.isTable(members) and members or {})
 	if lu then
-		for _, s in ipairs(lobby.SIDES) do
-			for _, p in ipairs(lu.players[s]) do
+		for _, s in ipairs(lobby.LANES) do
+			for _, p in ipairs(lu.players[s] or {}) do
 				-- a computer seat (0.17) carries whatever engine the pitch runs on: the host's
 				-- client throws for it, so it is never a player with no engine (1.0)
 				if get(p, "cpu") ~= true and not lobby.isSeat(get(p, "id")) then add(get(p, "id")) end

@@ -3145,6 +3145,14 @@
       "fr": "Égalité. Encore un bâton chacun",
       "nl": "Gelijk. Weer elk één werpstok"
     },
+    "All the places are taken": {
+      "sv": "Alla platser är tagna",
+      "de": "Alle Plätze sind vergeben",
+      "es": "No quedan plazas",
+      "da": "Alle pladser er taget",
+      "fr": "Toutes les places sont prises",
+      "nl": "Alle plaatsen zijn bezet"
+    },
     "All three levels": {
       "sv": "Alla tre nivåer",
       "de": "Alle drei Stufen",
@@ -3712,6 +3720,14 @@
       "da": "Begynder-bot",
       "fr": "Bot Débutant",
       "nl": "Beginnerbot"
+    },
+    "Beginner computers": {
+      "sv": "Nybörjardatorer",
+      "de": "Computer: Anfänger",
+      "es": "Máquina: principiante",
+      "da": "Computere: begynder",
+      "fr": "Ordinateur : débutant",
+      "nl": "Computers: beginner"
     },
     "Belgium Flag Bearer": {
       "sv": "Belgisk fanbärare",
@@ -4473,6 +4489,14 @@
       "fr": "Bot Club",
       "nl": "Clubbot"
     },
+    "Club computers": {
+      "sv": "Klubbdatorer",
+      "de": "Computer: Verein",
+      "es": "Máquina: club",
+      "da": "Computere: klub",
+      "fr": "Ordinateur : club",
+      "nl": "Computers: club"
+    },
     "Cold Snap": {
       "sv": "Köldknäpp",
       "de": "Kälteeinbruch",
@@ -4520,6 +4544,22 @@
       "da": "Computerens tempo",
       "fr": "Vitesse de l’ordinateur",
       "nl": "Tempo van de computer"
+    },
+    "Computers": {
+      "sv": "Datorn",
+      "de": "Computer",
+      "es": "Máquina",
+      "da": "Computere",
+      "fr": "Ordinateur",
+      "nl": "Computers"
+    },
+    "Computers take the empty places.": {
+      "sv": "Datorn tar de tomma platserna.",
+      "de": "Computer übernehmen die freien Plätze.",
+      "es": "La máquina ocupa las plazas libres.",
+      "da": "Computere tager de tomme pladser.",
+      "fr": "L’ordinateur prend les places libres.",
+      "nl": "Computers nemen de lege plaatsen in."
     },
     "Connecting again…": {
       "sv": "Ansluter igen…",
@@ -9344,6 +9384,30 @@
       "da": "Åbner banen…",
       "fr": "Ouverture du terrain…",
       "nl": "Veld wordt geopend…"
+    },
+    "Pro computers": {
+      "sv": "Proffsdatorer",
+      "de": "Computer: Profi",
+      "es": "Máquina: profesional",
+      "da": "Computere: pro",
+      "fr": "Ordinateur : pro",
+      "nl": "Computers: pro"
+    },
+    "Start when everyone is here": {
+      "sv": "Starta när alla är här",
+      "de": "Starte, wenn alle da sind",
+      "es": "Empieza cuando estén todos",
+      "da": "Start, når alle er her",
+      "fr": "Commence quand tout le monde est là",
+      "nl": "Start als iedereen er is"
+    },
+    "THE RACE IS ON: YOU ARE WATCHING. YOU ARE IN THE NEXT ONE.": {
+      "sv": "LOPPET PÅGÅR. DU TITTAR PÅ. DU ÄR MED I NÄSTA.",
+      "de": "DAS RENNEN LÄUFT. DU SCHAUST ZU. BEIM NÄCHSTEN BIST DU DABEI.",
+      "es": "LA CARRERA ESTÁ EN CURSO. LA ESTÁS VIENDO. ESTARÁS EN LA SIGUIENTE.",
+      "da": "LØBET ER I GANG, OG DU SER MED. DU ER MED I DET NÆSTE.",
+      "fr": "LA COURSE EST EN COURS : TU REGARDES. TU SERAS DANS LA SUIVANTE.",
+      "nl": "DE RACE IS BEZIG: JE KIJKT MEE. JE DOET MEE MET DE VOLGENDE."
     },
     "The side that defended puts a field kubb left standing anywhere on its baseline.": {
       "sv": "Laget som försvarade placerar en kvarstående fältkubb var som helst på sin baslinje.",
@@ -15992,6 +16056,14 @@
       "da": "Dem her kan du sende i en kamp. Tryk på en for at fjerne den.",
       "fr": "Tu envoies celles-ci pendant une partie. Touches-en une pour l’enlever.",
       "nl": "Deze stuur je tijdens een partij. Tik er een aan om die weg te halen."
+    },
+    "You watch this one.": {
+      "sv": "Du tittar på den här gången.",
+      "de": "Diesmal schaust du zu.",
+      "es": "Esta vez la ves.",
+      "da": "Denne gang ser du med.",
+      "fr": "Cette fois, tu regardes.",
+      "nl": "Deze keer kijk je mee."
     },
     "You were signed out. Sign in again to make this pitch.": {
       "sv": "Du loggades ut. Logga in igen för att skapa planen.",

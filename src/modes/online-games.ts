@@ -21,6 +21,15 @@ export const ONLINE_WORDS = wordTable({
   old: (line) => sentence`${line} · Old rules, no chips`,
 });
 const T = ONLINE_WORDS;
+// "You vs Kai", and in a game of more than two "You vs Kai and 2 more": the people in it, or
+// the computers when nobody else was there.
+const versus = (vs: any[] = [], bot) => {
+  const people = vs.filter((x) => x?.name && x.bot == null);
+  const [first] = people;
+  const name = first?.name ?? (vs[0]?.bot ? bot(vs[0].bot) : T.somebody);
+  const more = (people.length || vs.length) - 1;
+  return more > 0 ? `${T.vs(name)} ${sentence`and ${more} more`}` : T.vs(name);
+};
 const endLine = (g) => {
   const line = g.won == null ? T.over : g.won ? T.won : T.lost;
   return g.old === true ? T.old(line) : line;
@@ -64,7 +73,7 @@ export function onlineRows({
         open: !g.over && here,
         yours,
         href: here ? href(code) : null,
-        name: T.vs(name),
+        name: versus(g.vs, bot),
         line: words(
           g.over
             ? endLine(g)
@@ -86,7 +95,7 @@ export function onlineRows({
         open: false,
         yours: false,
         href: null,
-        name: T.vs(bot(g.vs?.[0]?.bot)),
+        name: versus(g.vs, bot),
         line: words(endLine(g), g.options),
         go: T.open,
       });

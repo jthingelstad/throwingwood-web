@@ -19,6 +19,7 @@ import { profileName } from "../game/profile.ts";
 import { goTo } from "../game/leave-guard.ts";
 import { counter } from "./counts.ts";
 import { badgeList } from "./badge-list.ts";
+import { sidesIn } from "./sides.ts";
 
 export class PitchCards {
   // ---------- finding a game (2.1, while socialOn("pitches")) ----------
@@ -144,7 +145,7 @@ export class PitchCards {
   // Each player's picture as the match starts, by `match.players` id.
   takeFaces(this: Pitch, match) {
     this.faces = new Map<any, any>();
-    for (const side of ["A", "B"])
+    for (const side of sidesIn(match?.players))
       for (const p of match?.players?.[side] ?? [])
         if (typeof p?.id === "string")
           this.faces.set(p.id, this.liveFace(p.id, p.level ?? null) ?? {});

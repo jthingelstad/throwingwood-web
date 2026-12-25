@@ -748,6 +748,32 @@ button.lk-tile {
   border: 2px dashed currentcolor;
   border-radius: 50%;
 }
+/* the eight places of a game in lanes (src/modes/hall-lobby.ts) */
+.hall-places {
+  gap: 2px;
+  margin: 8px 0;
+}
+.hall-places li {
+  gap: 8px;
+  min-height: 30px;
+}
+.hall-places li > span {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hall-lobby [data-test="mode-lobby-line"] {
+  margin: 4px 0;
+}
+@media (min-width: 600px) {
+  .hall-places {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    column-gap: 16px;
+  }
+}
 /* the quiet ways out start at the card's edge, as everything over them does */
 .mode-lobby .row > .btn.quiet {
   padding-inline: 0;
@@ -887,6 +913,17 @@ button.lk-tile {
 .mode-games-foot {
   display: flex;
   justify-content: flex-end;
+}
+/* a phone on its side: the games beside each other, or the second is under the fold */
+@media (max-height: 500px) and (min-width: 600px) {
+  .mode-games-card:has(> .mode-games-row + .mode-games-row) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(680px, calc(100% - 24px));
+  }
+  .mode-games-card > :not(.mode-games-row) {
+    grid-column: 1 / -1;
+  }
 }
 
 /* the mode's card has a round of its own place, not the bot on Kubb's lawn */

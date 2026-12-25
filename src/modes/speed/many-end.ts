@@ -9,7 +9,7 @@ import { tooCloseHead, watchVerdict } from "./verdict.ts";
 import { WORDS, clock } from "./words.ts";
 import { manyName } from "./many-hud.ts";
 import { endShade } from "./end-shade.ts";
-import { finishPlace, placeOut } from "./many-view.ts";
+import { finishPlace, placeOut, tellApart } from "./many-view.ts";
 
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
@@ -36,6 +36,17 @@ export function manyHead(view, side, nameOf) {
   const order = finishOrder(view);
   const place = view.lanes?.[side]?.place ?? order.indexOf(side) + 1;
   const n = order.length;
+  // somebody who only watched has no place in it
+  if (!side)
+    return {
+      won: false,
+      title: view.winner ? sentence`${nameOf(view.winner)} wins` : WORDS.dead,
+      why: view.winner
+        ? phrase(
+            view.how === "time" ? "Ahead when time ran out" : "The last one in",
+          )
+        : "",
+    };
   if (view.winner === side)
     return {
       won: true,
@@ -88,11 +99,23 @@ export function manyEnd(ctx) {
   // once the race is over, so the finished game is sent before the next begins
   let pending: any = null;
   let unwatch: any = null;
+  let asked: any = null; // looks again who may press PLAY AGAIN: the host may go
+  const might = () => ctx.actions?.mayAgain?.() ?? true;
   return {
     show(need, view) {
+      tellApart(view);
       if (shown === view) return;
       shown = view;
       const early = need?.kind !== "over";
+      const may = might();
+      clearInterval(asked);
+      asked = early
+        ? null
+        : setInterval(() => {
+            if (might() === may) return;
+            shown = null;
+            this.show(need, view);
+          }, 1000);
       if (!early && pending) {
         // after this turn: the match's over is still being entered, and the game sends
         // the finished race from it (solo.ts finish) before the next one may start
@@ -101,7 +124,7 @@ export function manyEnd(ctx) {
         setTimeout(go, 0);
         return;
       }
-      const side = view?.lane ?? ctx.mySide() ?? "A";
+      const side = view?.lane ?? ctx.mySide() ?? null;
       const nameOf = (X) => manyName(ctx, view, X, side);
       const head = early ? outHead(view, side) : manyHead(view, side, nameOf);
       const order = finishOrder(view);
@@ -183,6 +206,13 @@ export function manyEnd(ctx) {
           early
             ? h("p.many-finishing", { role: "status" }, WORDS.finishing)
             : paid,
+          early || !ctx.actions?.waits?.()
+            ? null
+            : h(
+                "p.many-finishing",
+                { "data-test": "many-waits" },
+                ctx.actions.waits(),
+              ),
           endWays(again, other, home, games),
         ],
       );
@@ -198,6 +228,7 @@ export function manyEnd(ctx) {
       card.focus();
     },
     destroy() {
+      clearInterval(asked);
       unwatch?.();
       unshade();
       root.remove();

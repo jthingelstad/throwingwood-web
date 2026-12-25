@@ -613,6 +613,7 @@ export class Pitch {
         this.mode === "match" ? this.room?.startedAt?.(this.local.n) : null;
       return at == null ? null : this.room.serverNow() - at;
     };
+    game.laneAway = (L) => this.laneAway(L);
     game.onNeed = (need) => this.onNeed(need);
     game.seatForNeed = (need) => this.seatForNeed(need);
     game.whoActs = (need) => this.who(need);
@@ -764,8 +765,16 @@ export class Pitch {
 
   // The host took everyone to another pitch; or everyone but this player, whom a pitch
   // server before 71 leaves behind without an account: that is said, and no more.
-  onMove({ to, variant }: { to?: any; variant?: any }) {
-    if (to) return this.followTo(to, variant);
+  onMove({
+    to,
+    variant,
+    game = null,
+  }: {
+    to?: any;
+    variant?: any;
+    game?: any;
+  }) {
+    if (to) return this.followTo(to, variant, game);
     this.lobby?.say?.(OTHER_WORDS.left);
     if (this.mode === "match")
       sayOver(this.ui, {
@@ -782,10 +791,10 @@ export class Pitch {
 
   // After the others, in the order that keeps the players playing (MOVE_AFTER). While it
   // waits this page plays no more here and follows no second move; HOME still goes home.
-  followTo(to, variant) {
+  followTo(to, variant, game = null) {
     if (!this.others || this.movingOn) return;
     this.movingOn = true;
-    if (this.observe) return this.others.go(to, variant, { moved: true });
+    if (this.observe) return this.others.go(to, variant, { game, moved: true });
     const placed =
       sideOf(this.room?.doc, this.you) ||
       (this.mode === "match" && playingSide(this.ctx(), this.you));
@@ -796,6 +805,7 @@ export class Pitch {
       test: "others-going",
     });
     this.others.go(to, variant, {
+      game,
       // (who has not said yet whether they play is welcomed there)
       moved: !this.welcoming,
       after: placed ? MOVE_AFTER.placed : MOVE_AFTER.unplaced,
@@ -1749,6 +1759,10 @@ export class Pitch {
       if (this.mode === "match" && this.local.n === n) this.toLobby();
       if (tries < 3 && room.doc && !lobbyOf(room.doc).started)
         return this.start(tries + 1);
+      // refused every time, or never written: said, so START never does nothing. With no
+      // answer at all it may have begun, and the pitch's news tells
+      if (this.mode === "lobby" && !["closed", "uncertain"].includes(why))
+        this.lobby.say(phrase("The match could not start. Try again."));
       room.resync();
       return;
     }
@@ -1966,7 +1980,16 @@ export class Pitch {
   // and snapshot after it), and play goes on without waiting for the answer. The pitch
   // client sends it again after a reconnect until the pitch answers; a refusal (someone
   // else was first) brings the whole pitch back (onRefused).
-  onAction(action, snap, hash) {
+  // A pitch in lanes has its own (src/modes/pitch.ts): whether a lane's person has gone, and
+  // what the watchers' faces go beneath.
+  laneAway(_lane: string) {
+    return false;
+  }
+  watchersUnder(): { x: number; y: number; height: number } | null {
+    return null;
+  }
+
+  onAction(action, snap?: string | null, hash?: string | null) {
     // a race's own action made while a rebuild is awaited (a sliced throw completing in
     // it, Game.adopt): taken again over the pitch's state with any refused (retryRace)
     if (
@@ -2975,7 +2998,10 @@ export class Pitch {
     this.ui.append(this.emotePlaces.el, this.emoteBar.bar);
     // who watches, as faces under the header in a match: a tap opens their player card
     // (src/ui/watchers-row.ts; Jamie, 2026-12-19)
-    this.watchersRow = new WatchersRow({ open: (id) => this.openPlayer(id) });
+    this.watchersRow = new WatchersRow({
+      open: (id) => this.openPlayer(id),
+      under: () => this.watchersUnder(),
+    });
     this.ui.append(this.watchersRow.el);
   }
 
@@ -3022,17 +3048,22 @@ export class Pitch {
         // fresh device opening a resigned pitch had the line over the winner card)
         this.game.need?.kind !== "over"
       )
-        text = this.observe
-          ? phrase("YOU ARE WATCHING THIS MATCH.")
-          : phrase(
-              "THE MATCH IS UNDER WAY: YOU ARE WATCHING. PICK A SIDE FOR THE NEXT ONE.",
-            );
+        text = this.watchingLine();
     }
     if (this.net.textContent !== text) {
       this.net.textContent = text;
       this.net.hidden = !text;
       this.net.classList.toggle("warn", text === phrase("RECONNECTING"));
     }
+  }
+
+  // What a page with no place in the match is told as it opens on it.
+  watchingLine() {
+    return this.observe
+      ? phrase("YOU ARE WATCHING THIS MATCH.")
+      : phrase(
+          "THE MATCH IS UNDER WAY: YOU ARE WATCHING. PICK A SIDE FOR THE NEXT ONE.",
+        );
   }
 
   note(...what) {

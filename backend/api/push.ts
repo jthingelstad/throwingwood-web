@@ -14,7 +14,7 @@
 
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NAMES } from "../pitch-server/names.ts";
-import { VARIANT_ID } from "../pitch-server/variants.ts";
+import { LANE, VARIANT_ID, sidesIn } from "../pitch-server/variants.ts";
 import { keptEmotesOf, tallyOf } from "./emotes.ts";
 import { ApiError, LIMITS, PITCH_CODE, asciiJson, isObject } from "./checks.ts";
 import type { Fields, LoggedAction, Message } from "./types.ts";
@@ -217,7 +217,7 @@ export function readPush(
       body: {
         ...body,
         meta: body.meta ?? {},
-        accounts: accountsOf(body.accounts),
+        accounts: accountsOf(body.accounts, lanesOf(body)),
       },
     };
   }
@@ -249,12 +249,12 @@ export function readPush(
       body: {
         ...body,
         meta: body.meta ?? {},
-        accounts: accountsOf(body.accounts),
+        accounts: accountsOf(body.accounts, lanesOf(body)),
         badge: badgeOf(body),
         watched: watchedOf(body.watched),
         // the emotes kept with the match and those sent between matches (API.md
         // "Emotes"): checked, what does not pass left out, never refused
-        emotes: keptEmotesOf(body.emotes),
+        emotes: keptEmotesOf(body.emotes, undefined, lanesOf(body)),
         tally: tallyOf(body.tally),
       },
     };
@@ -269,13 +269,18 @@ export function readPush(
 // account a 16-character id. Null when there is none, or it is not that shape (the push
 // is still taken: a match's record is worth more than its accounts).
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
-export function accountsOf(x: any) {
-  if (!isObject(x)) return null;
-  const keys = Object.keys(x);
-  if (!keys.every((k) => k === "A" || k === "B")) return null;
+// Whether a push may name its seats by lane, A to H: a game mode's alone. A game of two
+// has the two sides, and a Kubb match never more.
+const lanesOf = (body: any) => typeof body.variant === "string";
+const seatKeys = (x: any, lanes: boolean) =>
+  Object.keys(x).every(
+    (k) => k === "A" || k === "B" || (lanes && LANE.test(k)),
+  );
+export function accountsOf(x: any, lanes = false) {
+  if (!isObject(x) || !seatKeys(x, lanes)) return null;
   const out: Record<string, any> = {};
   let any = false;
-  for (const side of ["A", "B"]) {
+  for (const side of sidesIn(x)) {
     const list = x[side] ?? [];
     if (!Array.isArray(list) || list.length > 12) return null;
     for (const a of list) {
@@ -328,39 +333,29 @@ export function badgeOf(body: Message) {
         win: g.win,
       })),
     };
-  const seats = body?.seats;
-  if (
-    isObject(seats) &&
-    Object.keys(seats).every((k) => k === "A" || k === "B") &&
-    ["A", "B"].every(
-      (side) =>
-        Array.isArray(seats[side] ?? []) &&
-        (seats[side] ?? []).length <= 12 &&
-        (seats[side] ?? []).every(
-          (c: string | null) =>
-            c === null || (typeof c === "string" && HEX64.test(c)),
-        ),
-    ) &&
-    [...(seats.A ?? []), ...(seats.B ?? [])].some(Boolean)
-  )
-    out.seats = { A: [...(seats.A ?? [])], B: [...(seats.B ?? [])] };
+  const lanes = lanesOf(body ?? {});
+  // each seat's list as it came, or null: one of another shape, or with nothing in it
+  const listed = (x: any, ok: (v: any) => boolean) => {
+    if (!isObject(x) || !seatKeys(x, lanes)) return null;
+    const lists = sidesIn(x).map((side): [string, any[]] => [
+      side,
+      x[side] ?? [],
+    ]);
+    return lists.every(
+      ([, list]) => Array.isArray(list) && list.length <= 12 && list.every(ok),
+    ) && lists.some(([, list]) => list.some(Boolean))
+      ? Object.fromEntries(lists.map(([side, list]) => [side, [...list]]))
+      : null;
+  };
+  const seats = listed(
+    body?.seats,
+    (c) => c === null || (typeof c === "string" && HEX64.test(c)),
+  );
+  if (seats) out.seats = seats;
   // the seats played from a TestFlight build (pitch server 37; API.md "Chips", the beta
   // bonus): { A: [bool], B }, kept only with at least one true
-  const beta = body?.beta;
-  if (
-    isObject(beta) &&
-    Object.keys(beta).every((k) => k === "A" || k === "B") &&
-    ["A", "B"].every(
-      (side) =>
-        Array.isArray(beta[side] ?? []) &&
-        (beta[side] ?? []).length <= 12 &&
-        (beta[side] ?? []).every(
-          (b: boolean | string) => typeof b === "boolean",
-        ),
-    ) &&
-    [...(beta.A ?? []), ...(beta.B ?? [])].some(Boolean)
-  )
-    out.beta = { A: [...(beta.A ?? [])], B: [...(beta.B ?? [])] };
+  const beta = listed(body?.beta, (b) => typeof b === "boolean");
+  if (beta) out.beta = beta;
   return Object.keys(out).length ? out : null;
 }
 

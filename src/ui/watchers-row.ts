@@ -20,7 +20,10 @@ import { faceImg } from "./art.ts";
 import { LOBBY_TEXT as L } from "./lobby-words.ts";
 
 export const WATCHERS_TEXT = {
-  label: L.watching,
+  // (read when it is drawn: the language is known only after this file is loaded)
+  get label() {
+    return L.watching;
+  },
   one: (name) => sentence`${name}, watching`,
   more: (n) => sentence`${n} more watching`,
 };
@@ -34,9 +37,20 @@ export class WatchersRow {
   declare stepsRoom: number;
   declare faces: any;
   declare el: any;
+  declare under: any;
 
-  constructor({ open, max = 4 }: { open?: any; max?: number }) {
+  // under: the box the faces go beneath instead of the header, where there is one
+  constructor({
+    open,
+    max = 4,
+    under = null,
+  }: {
+    open?: any;
+    max?: number;
+    under?: any;
+  }) {
     this.open = open;
+    this.under = under;
     this.max = max;
     this.key = null;
     this.stepsRoom = 0; // px the throw's steps take under the header (place)
@@ -107,6 +121,14 @@ export class WatchersRow {
   // puts it.
   place() {
     const root = this.el.parentNode;
+    const box = this.under?.();
+    if (box && root) {
+      const w = this.el.getBoundingClientRect().width;
+      const left = Math.min(box.x, root.clientWidth - w - 12);
+      this.el.style.left = `${Math.round(left)}px`;
+      this.el.style.top = `${Math.round(box.y + box.height + GAP)}px`;
+      return;
+    }
     const rail = root?.querySelector?.(".hud-rail");
     const r = rail?.getBoundingClientRect?.();
     const u = root?.getBoundingClientRect?.();

@@ -17,7 +17,7 @@ loopback build. It selects one tagged engine in the temporary pitch page and use
 that engine's timed throw. This tests engine negotiation and reconnects with
 today's browser code. It does not simulate an old installed application.
 
-Use the pinned 4.1.3 engine in a development build.
+Use the pinned 4.1.4 engine in a development build.
 
     KUBB_STAGE_4=true KUBB_NODE_PITCH=1 npm run dev
 
@@ -45,7 +45,7 @@ and mail in memory. Use only this local server and a made-up address for the ste
 The build refuses `KUBB_STAGE_4=true` together with production or a custom
 `KUBB_MODES_SOURCES`. Leave it unset to run the shipping registry. The separate
 `staged` pin in `vendor/engine.json` comes from
-`npm run vendor:sync -- --staged --tag v4.1.3 --repo ../kubb-engine`.
+`npm run vendor:sync -- --staged --tag v4.1.4 --repo ../kubb-engine`.
 The staged Kubb registry plays 4.1, 3.3 and 3.2. Staged modes use 4.1 and
 carry the 4.0 preview. A game always uses the control of its engine.
 The local checker package contains all four bundles. The production Kubb

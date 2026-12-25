@@ -1100,7 +1100,7 @@
   --c: var(--sp-me);
   padding: 4px 8px;
   background: var(--many-slate);
-  border-bottom: 3px solid var(--sp-me);
+  border-bottom: 3px solid var(--c);
   border-radius: 4px;
   box-shadow: 0 2px 0 rgba(22, 19, 15, 0.35);
   display: flex;
@@ -1564,5 +1564,138 @@
   }
   .many-t[data-at-me="1"] {
     background: var(--many-bad);
+  }
+}
+
+/* ---------- with other people (a shared pitch): their names on their tiles, and for somebody
+   watching (a watcher, a room's screen, a player who is out) every lane with its field and
+   place, the one on the pitch marked and named */
+.many-t-name,
+.many-t-more {
+  display: none;
+  overflow: hidden;
+  padding: 0 3px;
+  color: #fff;
+  font: 700 11px/15px var(--body, sans-serif);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* (a phone's tiles are too narrow for one: the two letters say it there) */
+@media (min-width: 600px) and (min-height: 501px) {
+  .many-t[data-who="person"] .many-t-name {
+    display: block;
+  }
+}
+/* somebody watching has no place of their own */
+.many[data-watch="1"] .many-place {
+  display: none;
+}
+.many-tiles {
+  align-items: stretch;
+}
+.many[data-watch]:not([data-watch=""]) .many-t-more {
+  display: block;
+  padding-bottom: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.many-t[data-away="1"] .many-t-more {
+  display: block;
+  padding-bottom: 2px;
+}
+.many-t[data-away="1"] .many-t-tag {
+  opacity: 0.55;
+}
+.many-t[data-on="1"] {
+  box-shadow: 0 0 0 3px var(--sp-me);
+}
+.many-mine-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-text-stroke-width: 4px;
+}
+.many-mine-name[hidden] {
+  display: none;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .many[data-watch]:not([data-watch=""]) .many-t-more {
+    display: none;
+  }
+  /* (no room for a name beside the field: the tile that is lit says whose it is) */
+  .many-mine-name {
+    display: none;
+  }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .many-t-name {
+    font-size: 12px;
+  }
+  .many-mine-name {
+    font-size: 26px;
+  }
+  .many[data-watch="1"] .many-t {
+    width: 88px;
+  }
+  .many[data-watch="1"] .many-t .many-t-name {
+    display: block;
+  }
+  .many[data-watch="1"] .many-t-more {
+    font-size: 15px;
+    line-height: 19px;
+  }
+}
+@media (min-width: 1280px) and (min-height: 780px) {
+  .many-t-name {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .many-mine-name {
+    font-size: 32px;
+  }
+  .many[data-watch="1"] .many-t {
+    width: 108px;
+  }
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+  .many[data-watch="1"] .many-t {
+    width: 156px;
+  }
+  .many[data-watch="1"] .many-t-name,
+  .many[data-watch="1"] .many-t-more {
+    font-size: 20px;
+    line-height: 26px;
+  }
+}
+/* the block above has the top: the view's button and the pitch's line go to the foot, where a
+   watcher has no THROW */
+#ui:has(.many[data-watch="1"]) > .view-tray:not([hidden]) {
+  top: auto;
+  right: auto;
+  bottom: calc(var(--safe-bottom, 0px) + 16px);
+  left: calc(var(--safe-left, 0px) + 12px);
+}
+/* (how to look round, and RESET VIEW, over the button and under the line) */
+#ui:has(.many[data-watch="1"]):has(> .view-tray:not([hidden])) > .cam-bar {
+  bottom: calc(var(--safe-bottom, 0px) + 72px);
+}
+#ui:has(.many[data-watch="1"]) > .net {
+  top: auto;
+  right: 0;
+  bottom: calc(var(--safe-bottom, 0px) + 128px);
+  left: 0;
+  width: fit-content;
+  margin: 0 auto;
+  transform: none;
+}
+/* (sideways it stands beside the button, off the pitch) */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui:has(.many[data-watch="1"]) > .net {
+    bottom: calc(var(--safe-bottom, 0px) + 8px);
+    left: 160px;
   }
 }

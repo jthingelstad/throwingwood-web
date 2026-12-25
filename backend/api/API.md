@@ -1393,7 +1393,7 @@ last person leaves. `{ "quick": true, "variant": "baseball" }` is a whole reques
 out for its first; a scene belongs to one mode, so any other is `400 bad-scene`, a mode's on a
 pitch of Kubb too (`MODES` in `variants.ts` lists them: `ballpark`; `forge`; `speedway`). It
 cannot be changed later (`409 fixed`). `game` names one of the mode's games where it has several
-(`speed`: `kingrace`), else `400 bad-game`; the host may pick another in the lobby. `400
+(`speed`: `kingrace`, `many`), else `400 bad-game`; it is the pitch's for good. `400
 bad-variant` for an id that is not one, `403 variant` for a paused mode. Its
 record and every answer that shows it carry `variant`, and `game` when it was named. Making one earns nothing and is no `pitch-make` line. (An api from before web 4.0.2 answers
 `quick` with a `variant` `400 bad-variant`.)
@@ -1488,6 +1488,14 @@ played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay,
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
 with nothing kept. Past the replay window its `result` still says how it ended. The link's preview page (`backend/pages`) names a mode's pitch by its mode
 ("Power Kubb (Beta)") and who made it, and nothing of its match. The export lists them as `modeGames`, absent when there are none.
+
+**A game in lanes** (Kubb 99, `game: "many"`; PROTOCOL.md section 4e). One to eight people play
+at once, computers in the other lanes, and everything kept by side is kept by lane, `A` to `H`: the
+row's `side`, the export's `seats`, the check's `seats`. `vs` is everybody else, the accounts, then
+the guests, then the computers. `won` is the first place. It pays by Speed Kubb's numbers and day
+limit: with somebody else in it, it is a game against people for each of them, whatever computers
+filled the rest (their `facts` have no `vsBot`); alone, it is one against the computers, as at
+Home. A player put out for being away has `resigned: true`, and earns nothing.
 
 **Chips and facts.** A whole match of a mode is verified as Kubb's is ("Verified results"),
 played again by the reel function on the modes' engine (`vendor/engine-modes`, packaged

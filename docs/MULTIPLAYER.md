@@ -664,6 +664,29 @@ and every page there know it, a race is played **in its lanes' own order** inste
 
 Games of turns, Kubb's among them, never use any of this.
 
+### Kubb 99 with other people
+
+Speed Kubb's second game is a race of eight lanes (PROTOCOL.md sections 4e and 5b; the engine's
+`games[many].pitch`). What the web does, and the apps follow:
+
+- **Making one.** Play a friend asks which game, King Race or Kubb 99. Play something else has a
+  row for each. The link says `game=many`; the pitch's record decides.
+- **The lobby** (`src/modes/hall-lobby.ts`) is one list of eight places: the people in the order
+  they came, then the computers that will fill in. Whoever opens the link takes a place by
+  themselves. The host has the computers' level and START, with one person here or eight; it never
+  starts by itself. Somebody with a place who is away at START gives it to a computer, and has it
+  back in the next one.
+- **The race** is Home's (`src/modes/speed/many-*.js`), each person's own colour gold. A person's
+  tile has their two letters, their name where there is room, and says when they are away.
+- **Away for 30 seconds is out.** The host's page sends the `leave` (`ModePitch.putOutAway`).
+- **Out, late or watching.** One lane is large and the others are tiles. It goes to where
+  something happens, a person's lane while any person is in and here
+  (`src/modes/speed/many-watch.ts`).
+- **Two people with one name** are told apart in the order of the lanes, in the lobby and the race
+  alike: "Lucky Larch II", with "L2" on the tile (`tellApart`, `src/modes/speed/many-view.ts`).
+- **The end** has all eight in order. PLAY AGAIN is the host's and opens the lobby with everybody
+  in it; the others read who can start the next one. If the host goes, the next host has it.
+
 ## Reconnecting
 
 `PitchClient` reconnects by itself for as long as the page is open, and nothing a player

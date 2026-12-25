@@ -203,7 +203,16 @@ export class Names {
 // Telling two members with one name apart in a lobby (docs/NAMES.md section 8): the
 // second shows "II", the third "III", by the order given. Never changes a name.
 // list: [{ id, name }] -> Map id -> the name as shown.
-const NUMERALS = ["", " II", " III", " IV", " V", " VI", " VII", " VIII"];
+export const NUMERALS = [
+  "",
+  " II",
+  " III",
+  " IV",
+  " V",
+  " VI",
+  " VII",
+  " VIII",
+];
 export function apartNames(list) {
   const seen = new Map<any, any>();
   const out = new Map<any, any>();

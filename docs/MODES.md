@@ -194,6 +194,12 @@ Kubb's shared pitch (`src/net/pitch.ts`) with a mode's own way in and out of it:
   A race (`pace: "race"`) also waits until both are connected: the card says who it waits
   for, and it starts by itself when they are back. The pitch server refuses one started
   sooner (`away`).
+- **A game in lanes** (Kubb 99): the engine's `games[].pitch` says so, `{ seats, lanes, options }`
+  (`hallIn`, `src/modes/options.ts`). Its lobby is one list of the lanes with the pitch's own
+  options and START (`src/modes/hall-lobby.ts`), up to `seats` on each side of the document. A
+  module whose games are played on pitches of their own names them in `pitchGames`
+  (`[{ id, name }]`): Play a friend then asks which, and Play something else has a row for each.
+  See docs/MULTIPLAYER.md "Kubb 99 with other people".
 - **Waiting.** A turn is its player's alone, however long they are away. A match is kept a
   week, and an account takes its seat up again from any device. When the other player has
   not thrown for a week, the one who waits is asked on opening the game whether to keep

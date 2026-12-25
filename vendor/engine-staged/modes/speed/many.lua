@@ -717,6 +717,16 @@ end
 -- standingIds, downIds, downList, pace, clockText, countdown, closeWait, knownGrace, kubbs).
 MANY.id, MANY.name, MANY.title, MANY.limit = "many", "Kubb 99", "Kubb 99", RULES.limit
 MANY.RULES = RULES
+-- (4.1.4) Its shared pitch: up to four people a side in the lobby, a lane each, and computers in
+-- the rest of the eight, all at the level the host picks. The level is the pitch's: a race
+-- names each racer's own.
+MANY.pitch = { lanes = 8, choices = {
+	{ id = "level", name = "Computers", default = "beginner", choices = {
+		{ value = "beginner", label = "Beginner", text = "Beginner computers" },
+		{ value = "club", label = "Club", text = "Club computers" },
+		{ value = "pro", label = "Pro", text = "Pro computers" },
+	} },
+} }
 -- Which rules these are (4.0.9): kept in a race's and a lane's variantOptions, so a game made
 -- under others is refused in words. Speed Kubb's `rev` would refuse King Race's games too.
 -- 1 (4.0.8, which wrote no number): a kubb sent stood a knocked base kubb back up.

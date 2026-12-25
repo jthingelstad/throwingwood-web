@@ -41,6 +41,7 @@ import {
   themesSafe,
 } from "./pitch-names.ts";
 import { plainError, namesOn } from "./pitch-lines.ts";
+import { sidesIn } from "./sides.ts";
 
 export class PitchLobby {
   // ---------- writing the document ----------
@@ -401,6 +402,11 @@ export class PitchLobby {
     return passing;
   }
 
+  // Who keeps their name as it is before the others with the same one, by id, in order.
+  apartFirst(): string[] {
+    return [];
+  }
+
   shownNames(this: Pitch) {
     const r = this.room;
     const members = r?.members ?? [];
@@ -433,12 +439,18 @@ export class PitchLobby {
       else plain.set(m.id, playerDefault(placeOf(m.id, i)));
     });
     // a player of the match who has left: the match's own name for them, as checked
-    for (const s of ["A", "B"])
+    for (const s of sidesIn(this.match?.players))
       (this.match?.players?.[s] ?? []).forEach((p, k) => {
         if (p?.id && !plain.has(p.id))
           plain.set(p.id, this.headerName(s, k, p.name));
       });
-    const apart = apartNames([...plain].map(([id, name]) => ({ id, name })));
+    const first = this.apartFirst().filter((id) => plain.has(id));
+    const apart = apartNames(
+      [...new Set([...first, ...plain.keys()])].map((id) => ({
+        id,
+        name: plain.get(id),
+      })),
+    );
     this.shownCache = { members, doc, match: this.match, plain, apart };
     return this.shownCache;
   }
@@ -537,7 +549,7 @@ export class PitchLobby {
   classicLineup(this: Pitch, lu) {
     if (!lu) return lu;
     const players: Record<string, any> = {};
-    for (const s of ["A", "B"])
+    for (const s of sidesIn(lu.players))
       players[s] = (lu.players[s] ?? []).map((p) => {
         const name = this.names.classic("player", p.name);
         return name === p.name ? p : { ...p, name };

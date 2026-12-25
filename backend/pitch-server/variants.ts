@@ -15,11 +15,19 @@ type Mode = {
   scenes: readonly string[];
   games?: readonly string[];
   race?: boolean;
+  lanes?: Readonly<Record<string, { most: number; seats: number }>>;
 };
 export const MODES: Readonly<Record<string, Mode>> = Object.freeze({
   baseball: { scenes: ["ballpark"] },
   power: { scenes: ["forge"] },
-  speed: { scenes: ["speedway"], games: ["kingrace"], race: true },
+  speed: {
+    scenes: ["speedway"],
+    games: ["kingrace", "many"],
+    race: true,
+    // a game of more than two: each player in a lane of their own, A to H, and up to
+    // `seats` on each side of the lobby document before it starts (section 4e)
+    lanes: { many: { most: 8, seats: 4 } },
+  },
 });
 
 export const VARIANTS = Object.freeze(Object.keys(MODES));
@@ -51,6 +59,53 @@ export const isModeGame = (variant: string | null, game: unknown) =>
   Object.hasOwn(MODES, variant!) &&
   (MODES[variant!].games ?? []).includes(game);
 
+// The game a pitch of the mode plays: the one named, or its first; null for a mode of one.
+export const modeGame = (
+  variant: string | null,
+  game: string | null = null,
+): string | null =>
+  isModeGame(variant, game)
+    ? game
+    : ((Object.hasOwn(MODES, variant ?? "")
+        ? MODES[variant!].games?.[0]
+        : null) ?? null);
+
+// A game played in lanes, a lane a player: { most, seats }, or null for one of two sides.
+export const laneGame = (variant: string | null, game: string | null) =>
+  Object.hasOwn(MODES, variant ?? "")
+    ? (MODES[variant!].lanes?.[game ?? ""] ?? null)
+    : null;
+
+// The seats a match's lists are kept by ({ A: [...], B: [...] }): the two sides and, for a
+// game in lanes, each further lane its list names, in order.
+export const LANE = /^[A-H]$/;
+export const sidesIn = (lists: any) => [
+  "A",
+  "B",
+  ...Object.keys(lists ?? {})
+    .filter((k) => LANE.test(k) && k > "B")
+    .sort(),
+];
+
+// What a client's `me.features` must name to play a game in lanes on a pitch (the engine's
+// docs/PITCH.md): its mode at any revision, the game, and `pitch`.
+export const playsLanes = (
+  features: unknown,
+  variant: string | null,
+  game: string | null,
+) =>
+  Array.isArray(features) &&
+  features.some((f) => {
+    const p = typeof f === "string" ? f.split(":") : [];
+    return (
+      p.length === 5 &&
+      p[0] === "variant" &&
+      p[1] === variant &&
+      p[3] === game &&
+      p[4] === "pitch"
+    );
+  });
+
 // the shape of a mode id anywhere it is read (a card's `m`, a pitch record): a card made
 // for a mode this server does not list yet still reads, so the two deploys need no order
 export const VARIANT_ID = /^[a-z]{1,16}$/;
@@ -58,11 +113,13 @@ export const isVariant = (v: unknown) =>
   typeof v === "string" && VARIANTS.includes(v);
 
 // What a match's snapshot says, read alike by the pitch server and the api, whichever
-// mode wrote it: how it ended (`winner`, `how`) and `turn`, the side the game waits on
+// mode wrote it: how it ended (`winner`, a side or a race's lane, and `how`) and `turn`, the side the game waits on
 // (the engine's docs/MODES.md, "Whose turn it is, from a snapshot"). Null when it waits on
 // nobody in particular: over, both sides still to throw to go or to show their batons, or a race, where everyone
 // throws at once. Nulls when unreadable.
 const sideOf = (x: unknown) => (x === "A" || x === "B" ? x : null);
+const winnerOf = (s: any, g: any) =>
+  s?.race && LANE.test(g?.winner ?? "") ? g.winner : sideOf(g?.winner);
 export function snapFacts(snap: string | null | undefined) {
   let s: any = null;
   try {
@@ -70,7 +127,7 @@ export function snapFacts(snap: string | null | undefined) {
   } catch {}
   const g = s?.save?.game ?? s?.race;
   return {
-    winner: sideOf(g?.winner),
+    winner: winnerOf(s, g),
     how: typeof g?.how === "string" ? g.how.slice(0, 40) : null,
     turn: s?.race || g?.phase === "over" ? null : turnIn(s, g),
   };

@@ -624,6 +624,11 @@
     "sv": "Väntar på {0}",
     "es": "Esperando a {0}"
   },
+  "Waiting for {0} to start": {
+    "sv": "Väntar på att {0} ska starta",
+    "de": "Warte, bis {0} startet",
+    "es": "Esperando a que empiece {0}"
+  },
   "Waiting for {0} to start the match.": {
     "de": "Warte darauf, dass {0} das Spiel startet.",
     "sv": "Väntar på att {0} ska starta matchen.",
@@ -924,6 +929,11 @@
     "de": "{0}  {1} KUBBS ZU PLATZIEREN",
     "es": "{0}  {1} KUBBS POR COLOCAR"
   },
+  "{0} (away)": {
+    "sv": "{0} (borta)",
+    "de": "{0} (abwesend)",
+    "es": "{0} (ausente)"
+  },
   "{0} (you)": {
     "de": "{0} (du)",
     "sv": "{0} (du)",
@@ -1069,6 +1079,11 @@
     "sv": "{0} bottar",
     "es": "{0} bots"
   },
+  "{0} can start the next one": {
+    "sv": "{0} kan starta nästa",
+    "de": "{0} kann das nächste starten",
+    "es": "{0} puede empezar la siguiente"
+  },
   "{0} can win it with a hit": {
     "de": "{0} kann mit einem Treffer gewinnen",
     "sv": "{0} kan vinna med en träff",
@@ -1093,6 +1108,11 @@
     "de": "{0} unterwegs",
     "sv": "{0} på väg",
     "es": "{0} en camino"
+  },
+  "{0} cracked {1}": {
+    "sv": "{0} spräckte planen för {1}",
+    "de": "Riss bei {1}, von {0}",
+    "es": "{0} agrietó el campo de {1}"
   },
   "{0} days ago": {
     "de": "vor {0} Tagen",

@@ -50,7 +50,6 @@ export const liveBadges = (rules: {
 const LEVELS = ["beginner", "club", "pro"];
 const KUBB = "kubb";
 const PREFIX = "mode-badge#";
-const otherOf = (side: string) => (side === "A" ? "B" : "A");
 const accountsOf = (seats: LoggedSeat[]) =>
   (seats ?? []).map((s: LoggedSeat) => s?.acct).filter(Boolean) as string[];
 
@@ -62,7 +61,9 @@ const accountsOf = (seats: LoggedSeat[]) =>
 export function gameOfRow(row: Row) {
   if (!row.over || row.checked !== true || row.old || !row.facts) return null;
   const own = accountsOf(row.seats?.[row.side]);
-  const people = accountsOf(row.seats?.[otherOf(row.side)]);
+  const people = Object.keys(row.seats ?? {})
+    .filter((side) => side !== row.side)
+    .flatMap((side) => accountsOf(row.seats[side]));
   if (people.some((id: string) => own.includes(id))) return null;
   return {
     sk: row.sk,
