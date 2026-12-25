@@ -232,6 +232,8 @@ function makePanel({ ctx, fx, me, taught }) {
     dock.classList.toggle("open", open);
     dock.setAttribute("aria-expanded", String(open));
     spendWord.textContent = open ? phrase("Close") : phrase("Spend");
+    // SCHLIESSEN: smaller, so the list beside it keeps its width on a phone
+    spend.classList.toggle("wordy", spendWord.textContent.length > 8);
     shade?.remove();
     tray?.remove();
     shade = tray = null;
@@ -824,6 +826,8 @@ function makePanel({ ctx, fx, me, taught }) {
     const r = local(dock.getBoundingClientRect());
     if (tray) {
       tray.style.left = `${r.x + r.w + 6}px`;
+      // never past the right edge, however wide the button is
+      tray.style.maxWidth = `${W - r.x - r.w - 16}px`;
       if (now === "wide") {
         tray.style.top = `${Math.max(12, Math.min(r.y, H - tray.offsetHeight - 12))}px`;
       } else
@@ -869,7 +873,9 @@ function makePanel({ ctx, fx, me, taught }) {
       }
     }
     if (!id) return;
-    armedEl.style.visibility = fx.thrown || aiming ? "hidden" : "";
+    // (and not over what the other side just bought, said across the middle)
+    armedEl.style.visibility =
+      fx.thrown || aiming || call?.isConnected ? "hidden" : "";
     const { W, H } = box;
     const a = fx.shown?.scene.arc?.[0];
     const p = a && project(a[0], a[1], a[2]);

@@ -27,10 +27,11 @@ after(async () => {
 });
 
 let who = 0;
-async function player(width, height) {
+async function player(width, height, locale = "en-US") {
   const phone = width < 900;
   const ctx = await site.browser.newContext({
     viewport: { width, height },
+    locale,
     isMobile: phone,
     hasTouch: phone,
     serviceWorkers: "block",
@@ -118,6 +119,25 @@ browserTest(
       .innerText();
     const plays = await page.evaluate(() => window.__kubb.game.engine.version);
     assert.ok(label.includes(plays), `${label}, played by ${plays}`);
+    await ctx.close();
+  },
+);
+
+browserTest(
+  "Power Kubb in German on a phone: the list of moves ends inside the screen",
+  { timeout: 120000 },
+  async () => {
+    const { ctx, page } = await player(390, 844, "de-DE");
+    await open(page, "variant=power");
+    await aiming(page);
+    await page.locator("[data-test=power-meter]").tap();
+    await page.locator(".pw-row").first().waitFor({ timeout: 10000 });
+    assert.match(await page.locator(".pw-spend").textContent(), /schlie/i);
+    // (past the rows' way in)
+    await page.waitForTimeout(600);
+    const tray = await box(page, "[data-test=power-tray]");
+    assert.ok(tray.r <= 390, `the list ends at ${tray.r} px`);
+    assert.ok(tray.w >= 250, `the list is ${tray.w} px wide`);
     await ctx.close();
   },
 );

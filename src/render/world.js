@@ -611,7 +611,7 @@ function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
       fillGround(ctx, cam, [x0, x0 + 1, x0 + 1, x0], [0, 0, 8, 8], G.stripe);
     }
   }
-  drawTerrain(ctx, cam, B, G, terrain);
+  drawTerrain(ctx, cam, B, G, terrain, lk?.ownRough);
   if (fire) drawFirelight(ctx, cam, fire, terrain, lk.clearing);
   if (lk?.lightGround) lk.lightGround(ctx, cam, kx, B, G, scene);
 
