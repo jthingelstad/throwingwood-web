@@ -574,7 +574,12 @@ export class Lobby {
       cardsOn,
       bots: !!st.bots,
       emptyBot: botLevelName(options.computer),
-      gameLine: gameLine(options, { sides }),
+      gameLine: gameLine(options, {
+        sides,
+        seated: (mySide === "B" ? ["B", "A"] : ["A", "B"]).map(
+          (s) => shown[s].length,
+        ),
+      }),
       hasProfile: !!st.cardOf,
     };
     // the pitch's games: their head's name and scene
