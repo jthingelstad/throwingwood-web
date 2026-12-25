@@ -4149,8 +4149,11 @@ export class Game {
       !aim.watching &&
       (this.activeThrowLevel === "hard" ||
         (this.timedSwing && this.activeThrowLevel !== "easy"));
+    // a card that dims the pitch (the hand-off, the lobby, the options card):
+    // nothing of the aim round it, neither the arc nor the controls and the meter
+    const covered = this.modal > 0 || !!(this.cards?.open && this.cards.dims);
     const arc =
-      !hideArc && !wide && !this.scenery && Array.isArray(aim.arc)
+      !hideArc && !wide && !covered && !this.scenery && Array.isArray(aim.arc)
         ? aim.arc.map((q) => (Array.isArray(q) ? q : [q.x, q.y, q.z]))
         : null;
     this.world(camera, {
@@ -4161,20 +4164,19 @@ export class Game {
       // the Kid line (a Kid match, engine 0.15): dots and two cones
       kidY: kidLineOf(aim),
       // a drill's marker is where the kubb first touches the ground (kubb-engine 3.3.0)
-      marker: marker
-        ? { x: marker.x, y: marker.y, r: marker.r, landing: !!aim.landing }
-        : null,
+      marker:
+        marker && !covered
+          ? { x: marker.x, y: marker.y, r: marker.r, landing: !!aim.landing }
+          : null,
       arc,
-      thrower: aim.thrower
-        ? { x: aim.thrower.x, y: aim.thrower.y, facing: aim.thrower.facing }
-        : null,
+      thrower:
+        aim.thrower && !covered
+          ? { x: aim.thrower.x, y: aim.thrower.y, facing: aim.thrower.facing }
+          : null,
     });
     this.css();
     const watching = !may || !!aim.watching;
     let coach = null;
-    // a card that dims the pitch (the hand-off, the lobby, the options card):
-    // nothing of the aim's controls round it, the meter included
-    const covered = this.modal > 0 || !!(this.cards?.open && this.cards.dims);
     if (this.scenery) {
       this.meterShown = null;
     } else if (!wide && covered) {
