@@ -633,6 +633,26 @@ test("the verdict's box keeps off practice's and the watch view's corner row", (
   assert.equal(cornerRow(layoutFor(393, 852, {}, false, "linear", {})), null);
 });
 
+// The verdict and SKIP show together (the next throw's flight, the computer's turn): the
+// words "1 DOWN" lay under the computer's buttons on a tablet on its side (2026-12-24).
+test("a wide screen's verdict and the computer's buttons never share a spot", () => {
+  each((L, { what }) => {
+    if (L.tall) return;
+    const sp = skipPlace(L);
+    const v = verdictBox(L);
+    if (v.bottom != null) return; // at the pitch's foot
+    const bar = {
+      x: L.pitch.x1 - tune.plateEdge - tune.skipRowW,
+      y: sp.under ? sp.y : L.safe.top + tune.railTop,
+      width: tune.skipRowW,
+      height: 44,
+    };
+    const box = { x: v.x, y: v.y, width: v.width, height: L.header.height };
+    assert.ok(!overlaps(box, bar), `${what}: the verdict and SKIP`);
+    assert.ok(v.width >= tune.verdictCompactW, `${what}: room (${v.width})`);
+  });
+});
+
 // SKIP (and the computer's bar in its place) never on the strip or its MENU (Codex on
 // web PR #473: 667 x 375, the strip reaching the rail): under the strip's right end
 // there, else the pitch's top right corner beside the rail.
@@ -651,6 +671,8 @@ test("SKIP keeps off the strip: its corner, or under the strip where the strip r
   });
   assert.equal(skipPlace(layoutFor(667, 375)).under, true);
   assert.equal(skipPlace(layoutFor(1280, 800)).under, false);
+  // a tablet on its side: the strip's row holds the verdict or SKIP, not both
+  assert.equal(skipPlace(layoutFor(1180, 820)).under, true);
   // and off practice's (the watch view's) corner row, which stands under the strip
   // too on a phone on its side (Codex on web PR #473: 667 x 375, 47 px insets, a
   // 102 px strip)
