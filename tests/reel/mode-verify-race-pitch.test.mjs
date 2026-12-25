@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Engine } from "../../src/engine/index.ts";
 import { useRoomEngine } from "../../src/net/lobby.ts";
-import { bundleLua } from "../../tools/lua-bundle.mjs";
+import { bundleLua, stagedEngine } from "../../tools/lua-bundle.mjs";
+import { lateSeats } from "../../backend/reels/verify.ts";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.ts";
 import {
   own,
@@ -123,4 +124,83 @@ test("a race a slow line alone decided has no winner, and pays both", async () =
   assert.deepEqual(ahead, ["won", "lost", "king", true, undefined]);
   const took = results(await race(2000, { A: 3000, B: 0 }));
   assert.deepEqual(took, ["tied", "tied", "too-close", true, true]);
+});
+
+test("a race counts though somebody in it was put out for being away", async () => {
+  const { dir } = stagedEngine();
+  const x = await Engine.create({ sources: bundleLua(dir) });
+  useRoomEngine(x);
+  const seats = [
+    { key: "m-birch", name: "Brave Birch" },
+    { key: "m-cedar", name: "Calm Cedar" },
+    { key: "cpu:1", name: "Beginner Bot", level: "beginner", cpu: true },
+    { key: "cpu:2", name: "Beginner Bot 2", level: "beginner", cpu: true },
+  ];
+  const team = (p) => ({ name: p.name, players: [p] });
+  const setup = {
+    mode: "match",
+    variant: "speed",
+    game: "many",
+    seed: 7,
+    cpu: [],
+    teams: { A: team(seats[0]), B: team(seats[1]) },
+    variantOptions: { players: seats },
+  };
+  const players = Object.fromEntries(
+    seats.map(({ key, ...p }, i) => ["ABCD"[i], [{ id: key, ...p }]]),
+  );
+  x.call("new", setup);
+  const start = x.snapshot();
+  const h0 = x.call("hash").hash;
+  x.call("setControl", { cpu: true });
+  const log = [];
+  const leave = (lane, t) => ({ type: "variant", act: "leave", lane, t });
+  // B is gone from the start: the host says so 31 s in, at B's own clock, which is 0. A
+  // resigns a little later, and the computers play it out
+  const due = [
+    [31_000, leave("B", 0)],
+    [40_000, leave("A", 40_000)],
+  ];
+  for (let f = 0; f < 60 * 900 && x.need().kind !== "over"; f++) {
+    const now = Math.floor((f * 1000) / 60) - 3000;
+    for (const a of x.call("frame", { dt: 1 / 60, now }).actions ?? [])
+      log.push({ a });
+    if (!due.length || now < due[0][0]) continue;
+    const [, a] = due.shift();
+    assert.notEqual(x.call("apply", a).ok, false);
+    log.push({ a });
+  }
+  assert.equal(x.need().kind, "over");
+  const meta = { setup, players };
+  const race = { e: { version: x.version }, start, h0, meta, dir };
+  x.lua.global.close();
+  const gone = (more) =>
+    onPitch(race, log, (a) => (a.act === "leave" && a.lane === "B" ? more : 0));
+  const out = await gone(31_000);
+  assert.equal(out.ok, true, out.step);
+  const { A, B } = out.mode.seats;
+  assert.deepEqual([A.ownClock, B.ownClock], [undefined, undefined]);
+  // one with no time is still no verdict
+  assert.equal((await gone(null)).step, "stamps");
+});
+
+test("a racer put out for being away has their throws held to the clock still", () => {
+  const go = 1_797_900_003_000;
+  const at = (a, late) => ({ a: { lane: "B", ...a }, ts: go + a.t + late });
+  const seats = (throwLate, leaveLate) => {
+    const log = [
+      at({ type: "throw", t: 9_000 }, 40),
+      at({ type: "throw", t: 12_000 }, throwLate),
+      at({ type: "variant", act: "leave", t: 12_000 }, leaveLate),
+    ];
+    const by = [40, throwLate, leaveLate];
+    // as the engine counts them, the leave among them
+    const over = by.filter((ms) => ms > 2000).length;
+    const B = { most: Math.max(...by), over, last: throwLate };
+    return lateSeats(log, go - 3000, { late: { B } });
+  };
+  assert.deepEqual(seats(40, 31_000), []);
+  assert.deepEqual(seats(5_000, 36_000), ["B"]);
+  assert.equal(seats(25_000, 56_000), "stamps");
+  assert.equal(seats(25_000, 24_000), "stamps");
 });

@@ -1520,7 +1520,8 @@ either on a race whose times the engine has not held to the pitch
 server's stamps (`modeFacts` is given each action's `ts` and the match's `started`, and says
 `stamped`): it is asked for again. A racer with a throw whose
 message came more than 2 s after it has `ownClock: true` on their seat ("Games from Home"); one
-later than 20 s refuses the match (`step: "stamps"`). Until a verdict its result is shown as its players' devices
+later than 20 s refuses the match (`step: "stamps"`). A `leave` is held to neither: a racer away too long is
+put out at their own last time, long after it (the pitch server's PROTOCOL.md, "Away in a race"). Until a verdict its result is shown as its players' devices
 ended it.
 
 **A race too close to call.** A race between people is judged by each racer's own times, and again
