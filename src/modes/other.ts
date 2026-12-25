@@ -44,7 +44,8 @@ export function movedAgain(href: string) {
 // were playing keep playing, those a move is heard by wait before they follow (ms): whoever
 // had a place where they were a little, for the host to come first and stay the host; one who
 // had none longer, for a seat still free then. The host who picked, and an observer, who
-// takes no seat, go at once. backend/pitch-server/PROTOCOL.md section 5 "move" gives every
+// takes no seat, go at once. A host who had no place takes none there until `unplaced` has
+// passed (ModePitch.seatsLate). backend/pitch-server/PROTOCOL.md section 5 "move" gives every
 // client the same numbers.
 export const MOVE_AFTER = { placed: 1000, unplaced: 4000 };
 

@@ -1510,7 +1510,9 @@ null }`: say that the others went to play something else, and stay.) A client th
   the pitch were sent to the new one, and how many were not. Then it goes too. It sends
   `leave` here first when it does not mean to come back, so the host passes at once.
 - **When a client goes.** The new pitch seats whoever comes first, so the people who were
-  playing keep playing by the order they go in. The host who picked goes at once. Of those sent
+  playing keep playing by the order they go in. The host who picked goes at once, to stay the
+  host; one who had no place there takes none in the new mode until 4 s after it joined, and
+  then only a seat still free. Of those sent
   the frame, one who had a place in the match or lobby it leaves goes 1 s later, and one who had
   none 4 s later, for a seat still free then. An observer goes at once and waits there. The
   same into a mode, between modes and back to Kubb. While it waits a client says where it is

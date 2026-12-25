@@ -184,6 +184,59 @@ test("a move is followed in the order that keeps the players playing, and once",
   assert.ok(MOVE_AFTER.placed < MOVE_AFTER.unplaced);
 });
 
+test("a host who had no place goes first and sits last", async (t) => {
+  const was = globalThis.location;
+  t.after(() => (globalThis.location = was));
+  const at = (href) => (globalThis.location = new URL(href, "https://x.test"));
+  at("/p/k7m2qx4q");
+  const href = (more) => pitchHref("k7m2qx4p", "one", { moved: true, ...more });
+  assert.equal(href({ late: false }), "/p/k7m2qx4p?moved=1&variant=one");
+  assert.equal(href({ late: true }), "/p/k7m2qx4p?moved=1&late=1&variant=one");
+  // Kubb seats nobody by itself, and a page's own mark goes no further
+  assert.equal(
+    pitchHref("k7m2qx4p", null, { moved: true, late: true }),
+    "/p/k7m2qx4p?moved=1",
+  );
+  at(href({ late: true }));
+  assert.equal(href(), "/p/k7m2qx4p?variant=one&moved=1");
+
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  const arrive = () => {
+    const p = Object.create(ModePitch.prototype);
+    const room = {
+      you: "ann",
+      status: "open",
+      doc: doc([], []),
+      isHost: () => false,
+    };
+    Object.assign(p, {
+      mod: { id: "one" },
+      variant: "one",
+      ready: true,
+      mode: "lobby",
+      room,
+      write: async (f) => (room.doc = f(room.doc) ?? room.doc),
+      renderLobby() {},
+    });
+    return p;
+  };
+  const p = arrive();
+  await p.fill();
+  assert.deepEqual(p.room.doc.teams, { A: [], B: [] });
+  // the players came: nothing is left, and nothing is taken
+  p.room.doc = doc(["bo"], ["cy"]);
+  t.mock.timers.tick(MOVE_AFTER.unplaced);
+  await p.fill();
+  assert.deepEqual(p.room.doc.teams, { A: ["bo"], B: ["cy"] });
+  // nobody came: the place is theirs, with nothing else happening on the pitch
+  const q = arrive();
+  await q.fill();
+  t.mock.timers.tick(MOVE_AFTER.unplaced - 1);
+  assert.deepEqual(q.room.doc.teams, { A: [], B: [] });
+  t.mock.timers.tick(1);
+  assert.deepEqual(q.room.doc.teams, { A: ["ann"], B: [] });
+});
+
 test("the end card: a guest is asked to sign in, nobody is asked for a row they cannot have", (t) => {
   t.after(() => setProfile(null));
   fakeDom();

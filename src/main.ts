@@ -1658,7 +1658,11 @@ const others = {
       },
       href: (code: string, id: any) => {
         const { variant, game } = at(id);
-        return pitchHref(code, variant, { game, moved: true });
+        return pitchHref(code, variant, {
+          game,
+          moved: true,
+          late: !pitch.placed(),
+        });
       },
     });
   },
