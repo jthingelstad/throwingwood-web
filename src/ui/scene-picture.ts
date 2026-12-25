@@ -25,7 +25,7 @@ function drawNext() {
   const [id, calls] = waiting.entries().next().value ?? [];
   if (!id) return;
   waiting.delete(id);
-  let url = null;
+  let url: any = null;
   try {
     const canvas = document.createElement("canvas");
     if (drawPostcard(canvas, id, { W: PICTURE.width, H: PICTURE.height }))

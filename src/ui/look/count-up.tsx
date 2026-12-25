@@ -25,9 +25,9 @@ export function CountUp({
   test?: any;
   tag?: string;
 }) {
-  const el = useRef(null);
+  const el = useRef<any>(null);
   const last = useRef(from ?? value);
-  const stop = useRef(null);
+  const stop = useRef<any>(null);
   useLayoutEffect(() => {
     const start = last.current;
     last.current = value;

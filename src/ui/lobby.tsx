@@ -43,7 +43,7 @@ const other = (s) => (s === "A" ? "B" : "A");
 // closes and nothing else took the focus (a share card, the profile), the focus goes
 // back to what opened it, if that is still on the page.
 function useCardFocus(root, c) {
-  const opener = useRef(null);
+  const opener = useRef<any>(null);
   const key = c ? `${c.kind}:${c.side ?? ""}:${c.id ?? ""}` : null;
   useLayoutEffect(() => {
     const el = root.current;
@@ -74,7 +74,7 @@ export function LobbyScreen({
 }) {
   const v = view.value;
   const c = card.value;
-  const root = useRef(null);
+  const root = useRef<any>(null);
   useCardFocus(root, c);
   if (!v?.ready) return <div class="lb" data-test="lobby" />;
   const order = v.mySide === "B" ? ["B", "A"] : ["A", "B"];
@@ -1119,7 +1119,7 @@ export function Seg({
   off?: any[];
 }) {
   const cur = choices.some(([x]) => x === value) ? value : choices[0]?.[0];
-  const bar = useRef(null);
+  const bar = useRef<any>(null);
   // the Tab stop: the chosen part, or the first part on when the chosen one is off
   // (Codex on #474: Sides at 1 v 1 with two on a side)
   const stop = off.includes(cur)
@@ -1129,7 +1129,7 @@ export function Seg({
     const on = choices.map(([x]) => x).filter((x) => !off.includes(x));
     if (!on.length) return;
     const i = on.indexOf(cur);
-    let j = null;
+    let j: any = null;
     if (e.key in NEXT) {
       j = i < 0 ? 0 : (i + NEXT[e.key] + on.length) % on.length;
     } else if (keyNamed("first", e)) j = 0;

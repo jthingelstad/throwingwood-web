@@ -5,5 +5,5 @@
   "compilerOptions": {
     "strictNullChecks": true
   },
-  "include": ["backend", "types"]
+  "include": ["backend", "types", "src/net"]
 }

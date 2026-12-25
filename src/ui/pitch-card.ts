@@ -215,9 +215,9 @@ export function openPitchCard(
   }
 
   // the state the card draws from
-  let p = null;
-  let first = null; // the first page of who played here, or null
-  let follows = null; // true / false signed in, null for a guest (or not known)
+  let p: any = null;
+  let first: any = null; // the first page of who played here, or null
+  let follows: any = null; // true / false signed in, null for a guest (or not known)
   let said = "";
   let sceneSaid = "";
   let followSaid = "";
@@ -561,8 +561,8 @@ export function openPitchCard(
   // who played here, all of them: Most games or Last played, 20 at a time
   function allPlayers() {
     let sort = "games";
-    let next = null;
-    let rows = [];
+    let next: any = null;
+    let rows: any[] = [];
     let total = first?.total ?? 0;
     const list = h("ul.you-rows", { "data-test": "pitch-players-list" });
     const more = button("", () => page(), "wide", {

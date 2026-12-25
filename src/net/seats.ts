@@ -15,7 +15,7 @@
 import { roomCall } from "./room-engine.ts";
 
 function kept(fn) {
-  let last = null;
+  let last: any = null;
   return (...keys) => {
     if (
       last &&
@@ -49,7 +49,7 @@ export const shownActor = kept((need, ctx) =>
 // The engine's control for this browser (engine.setControl): { sides, cpu }, and
 // (engine 1.4) given a throw to go's need, `togo`: the sides whose baton this browser
 // throws. Any other need, or none, is left out.
-export const controlFor = kept((ctx, me, need = null) =>
+export const controlFor = kept((ctx, me, need: any = null) =>
   roomCall(
     "controlFor",
     need?.kind === "togo" ? { ctx, me, need } : { ctx, me },
@@ -79,7 +79,7 @@ export const nextHost = kept((members, host) =>
 // a host's. `ctx.host` may be every host of the match (a list).
 export function senderMay(action, need, ctx, from, mm) {
   if (!from || !need || !action) return false;
-  const hosts = [].concat(ctx.host ?? []).filter(Boolean);
+  const hosts = ([] as any[]).concat(ctx.host ?? []).filter(Boolean);
   if (action.type === "resign") {
     const side = action.side ?? need.side;
     return roomCall("teamIds", { ctx, side }, mm).includes(from);

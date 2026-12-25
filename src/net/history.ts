@@ -46,7 +46,7 @@ export function onlineGames(store: any = prefs) {
   const list = store.get(KEY, []);
   return (Array.isArray(list) ? list : [])
     .map(clean)
-    .filter(Boolean)
+    .filter((g) => g !== null)
     .sort((a, b) => b.at - a.at || b.n - a.n);
 }
 

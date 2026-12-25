@@ -91,7 +91,7 @@ export class LanePitch extends Pitch {
       : null;
   }
 
-  newLog(n, h0, meta, lanes = null) {
+  newLog(n, h0, meta, lanes: any = null) {
     super.newLog(n, h0, meta);
     this.lanesHeld = null;
     this.takeLanes(lanes);

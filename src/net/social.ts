@@ -37,7 +37,7 @@ function remembered() {
 
 let fromFile = remembered();
 let forced = new Set<any>();
-let ready = null;
+let ready: any = null;
 
 // The parts a file turns on: each SOCIAL_NAMES name whose value is exactly true, from a
 // file whose schema this page knows. Anything else is {}.

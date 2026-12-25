@@ -157,7 +157,7 @@ export function pinGate(
     key("back", W.delete),
   );
   const hasLine = h("p.pin-has", { "data-test": "pin-has" }, W.has(host));
-  let picture = null;
+  let picture: any = null;
   if (game) {
     try {
       picture = sceneThumb(game, scene);
@@ -249,7 +249,7 @@ export function pinGate(
   return {
     el: scrim,
     // the pitch's answer to a join: needed (first), wrong (the digits stay), wait
-    ask(why, retry = null) {
+    ask(why, retry: any = null) {
       if (why === "wrong") {
         said.textContent = W.wrong(host);
         said.hidden = false;

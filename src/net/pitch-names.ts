@@ -189,7 +189,7 @@ export const PITCH_NAME_KEY = "pitchName";
 
 // A name for the scene, from the maker's seed; `current` ({ first, second } parts)
 // with both open, so SPIN AGAIN changes both words where it can.
-export function spinPitchName(scene, seed, current = null) {
+export function spinPitchName(scene, seed, current: any = null) {
   try {
     const args: Record<string, any> = { scene, seed };
     if (current?.first && current?.second) {
@@ -230,7 +230,7 @@ export function pitchNameShown(name) {
 // and the gate's words fall back to "the host".
 export function pinPitchShown(pitch, check) {
   const name = pitchNameShown(pitch?.name) ? pitch.name : null;
-  let host = null;
+  let host: any = null;
   if (typeof pitch?.host === "string" && pitch.host) {
     try {
       const out = check({

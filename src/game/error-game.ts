@@ -60,7 +60,7 @@ export function errorDetailOf(game, tags: any = {}) {
   } catch {
     // a game that will not say is a smaller context
   }
-  let out = null;
+  let out: any = null;
   try {
     out = placeholderGame({ trail, engine: game?.engine?.version ?? null });
   } catch {

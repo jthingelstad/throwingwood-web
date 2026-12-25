@@ -326,8 +326,8 @@ export async function startModeSolo({
   const rev = revOf(game.engine, mod.id);
   if (rev == null) throw new Error(`engine ${engine} has no mode ${mod.id}`);
   let level = modeLevel(mod);
-  let releaseSlot = null;
-  let offeredSave = null;
+  let releaseSlot: any = null;
+  let offeredSave: any = null;
   const unlock = () => {
     releaseSlot?.();
     releaseSlot = null;
@@ -342,7 +342,7 @@ export async function startModeSolo({
     return true;
   };
   let ownerId; // null for an offline or guest start, undefined for older games
-  let unsure = null; // the game whose player the page does not know yet, signed in or not
+  let unsure: any = null; // the game whose player the page does not know yet, signed in or not
   let answered = !accountAsked;
   const isKnown = () => answered && known();
   // the first answer says whose that game is; none (offline) leaves it open
@@ -357,11 +357,11 @@ export async function startModeSolo({
     answered = true;
     if (sent?.id !== unsure && claim()) keep();
   });
-  let release = null; // the lock on the game this tab plays (match-lock.ts)
+  let release: any = null; // the lock on the game this tab plays (match-lock.ts)
   // the mode's options, and what this page's games play with: what was picked on the card
   // before the first of them, or the resumed game's. A rematch keeps it.
   const options = optionsIn(game.engine, mod.id);
-  let picked = null;
+  let picked: any = null;
 
   game.seat = { sides: ["A"], cpu: true };
   game.localSide = "A";
@@ -557,7 +557,7 @@ export async function startModeSolo({
   // The finished game sent, once: by the end screen's asking for its line or by the need,
   // whichever is first. Its lock is held until the send is settled, so no other tab sends
   // it meanwhile (resendPending), and the next game takes a lock of its own.
-  let sent = null; // { id, kept, line }: `line` a guest's
+  let sent: any = null; // { id, kept, line }: `line` a guest's
   const finish = () => {
     const id = matchId(game.trail?.start);
     if (sent?.id === id) return sent;

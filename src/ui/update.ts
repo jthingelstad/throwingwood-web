@@ -22,7 +22,7 @@ export function showUpdate(
     role: "status",
     "data-test": "update",
   });
-  let shown = null;
+  let shown: any = null;
   const render = () => {
     const can = canReload();
     if (can === shown) return;

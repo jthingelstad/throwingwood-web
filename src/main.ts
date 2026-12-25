@@ -310,7 +310,7 @@ const momentOff = testing && prefs.get("testMoment", null) === "off";
 // The anonymous counts (src/net/counts.ts, docs/ANALYTICS.md): sent only by the deploy
 // build on the game's own host; a local test reads what would have gone in `counted`.
 // The embed counts nothing (another site's readers).
-const counted = [];
+const counted: any[] = [];
 if (config.mode !== "embed")
   startCounts(config.counts, {
     onCount: (kind, name) => {
@@ -468,7 +468,7 @@ const neighbours = config.neighboursUrl
 // "Badges"), or null when badges are off: the engine's work in a worker of its own on
 // the newest engine's bundle (or on the page, `engine`, without one), the api's badge
 // calls, and signing in from a guest's card.
-let badgesCall = null;
+let badgesCall: any = null;
 function badgesEnv(engine) {
   if (!socialOn("badges") || !socialOn("accounts") || !apiUrl()) return null;
   // a local browser test not about badges plays its matches without the moment
@@ -579,7 +579,7 @@ const translationReport = () =>
 // each time one of them opens, while accounts are on (socialOn("accounts")); else null.
 // The account's calls go to the page's own /api, with its cookie (src/net/account.ts).
 // onAccount(account|null) hears each change besides the page's profile name.
-function accountRows(engine, names, onAccount = null) {
+function accountRows(engine, names, onAccount: any = null) {
   return (dev) =>
     socialOn("accounts") && config.apiUrl
       ? accountModel({
@@ -644,9 +644,9 @@ async function bootTvPage() {
 async function bootTag() {
   await socialReady();
   loading.remove();
-  let game = null;
-  let player = null;
-  let emoteSound = null;
+  let game: any = null;
+  let player: any = null;
+  let emoteSound: any = null;
   const shown = await bootTagPage(ui, {
     on: socialOn("accounts") && !!apiUrl(),
     // the viewer's sign-in goes along: "5 games with you" is theirs
@@ -766,18 +766,18 @@ async function bootHome() {
   // #pitches (or #games, Your games over it) opens on it. The bars carry who is signed
   // in, the chips and the gear.
   const pitchQuery = (q) => `?${q}${carry ? `&${carry}` : ""}`;
-  let acct = null;
+  let acct: any = null;
   let account; // undefined until the api answers
   // settled once the account is heard, or there is none to hear (accounts off, no
   // answer): Settings opened at its own address waits for it to draw the account's rows
   let knowAccount = (_account?: any) => {};
   const accountKnown = new Promise<any>((r) => (knowAccount = r));
-  let earned = null; // the chips call's answer
-  let locker = null; // the Locker tab while it is open
+  let earned: any = null; // the chips call's answer
+  let locker: any = null; // the Locker tab while it is open
   // the Shop card's emote sounds (no knocks): one audio context for the page; the sound
   // setting (Settings writes it to prefs, even over an open Locker) is read again before
   // each play (the Locker's `muted`)
-  let shopSound = null;
+  let shopSound: any = null;
   const lockerSound = () =>
     (shopSound ??= new Sound(config.sounds || "/sounds/", { knocks: false }));
   // the account for the You tab and Settings, a fresh one each time either opens
@@ -816,7 +816,7 @@ async function bootHome() {
       host,
       { onBack, onClose }: { onBack?: any; onClose?: any },
     ) => {
-      let page = null;
+      let page: any = null;
       let closed = false;
       Promise.all([engineReady, accountKnown])
         .then(([eng]) => Promise.all([eng, account ? accountFor() : null]))
@@ -871,7 +871,7 @@ async function bootHome() {
         const mode = modes.find((m) => m.id === pickedMode());
         if (!mode?.id || mode.locked) return null;
         // the newest, waited for a moment: else what the page already has
-        let page = null;
+        let page: any = null;
         const asked = askOnline(mode.id);
         await Promise.race([
           asked,
@@ -924,9 +924,9 @@ async function bootHome() {
         };
       },
       badges: async (host, { onClose }: { onClose?: any }) => {
-        let tab = null;
+        let tab: any = null;
         // a newer answer heard before the tab is drawn is the one it opens with
-        let latest = null;
+        let latest: any = null;
         const [kept, eng] = await Promise.all([
           // the kept badges at once; a newer answer redraws the tab
           badgesApi({ base: apiUrl() }).mine({
@@ -940,7 +940,7 @@ async function bootHome() {
           engineReady,
           loadBadgeList(),
         ]);
-        let defs = null;
+        let defs: any = null;
         try {
           const r = eng?.call("badges.list", {}) ?? null;
           defs = r?.badges ? r : (r?.value ?? null);
@@ -991,7 +991,7 @@ async function bootHome() {
         }: { onClose?: any; shop?: boolean; emote?: any },
       ) => {
         const eng = await engineReady.catch(() => null);
-        let defs = null;
+        let defs: any = null;
         try {
           const r = eng?.call("badges.list", {}) ?? null;
           defs = r?.badges ? r : (r?.value ?? null);
@@ -1032,11 +1032,11 @@ async function bootHome() {
     },
   });
   // Visiting a pitch by invitation is independent of the first-game Home menu.
-  let modes = [];
-  let modesKey = null; // whose they are
+  let modes: any[] = [];
+  let modesKey: any = null; // whose they are
   let modesTries = 0; // asked again after a failure, this many times
   // A locked mode the player looks at. It is not picked: Home comes back to Kubb.
-  let looking = null;
+  let looking: any = null;
   const shownMode = () => looking ?? pickedMode();
   // the games with other people the api last listed, by mode, and asking again
   let online: Record<string, any> = {};
@@ -1108,7 +1108,7 @@ async function bootHome() {
   const modesRetryMs = [2000, 8000, 30000];
   addEventListener("online", () => loadModes());
   if (config.stage4) addEventListener("offline", () => loadModes());
-  let checkingHistory = null;
+  let checkingHistory: any = null;
   // at once with what the device knows, and again once the api has said what is paused
   function loadModes() {
     access.refresh().then(drawModes);
@@ -1309,7 +1309,7 @@ async function bootHome() {
   // SHOP opens the Locker on the shop, SEE IT IN THE LOCKER the Locker on the emote's card.
   const GIFTS_AGAIN_MS = 5 * 60_000;
   let giftsAsked = { id: null, at: 0 }; // the account last asked for, and when
-  let giftsBusy = null; // the account being asked for, or whose card waits or shows
+  let giftsBusy: any = null; // the account being asked for, or whose card waits or shows
   async function offerGifts() {
     if (!account || !socialOn("badges") || !apiUrl()) return;
     const whose = account.id;
@@ -1334,7 +1334,7 @@ async function bootHome() {
   // again(): ask at the next chance, not in five minutes; done(): no card waits or shows
   async function askGifts(whose, again, done) {
     const api = newsApi({ base: apiUrl() });
-    let answer = null;
+    let answer: any = null;
     try {
       answer = await api.mine();
     } catch {
@@ -1429,7 +1429,7 @@ async function bootHome() {
     // The You and Badges tabs' answers, asked once the home has drawn and the
     // browser is idle, one after another, so a tab opens on them at once
     // (src/net/read-cache.ts: an answer kept and fresh is not asked again).
-    let prefetched = null;
+    let prefetched: any = null;
     const prefetchTabs = () => {
       if (prefetched === account?.id) return;
       prefetched = account?.id;
@@ -1467,7 +1467,7 @@ async function bootHome() {
   });
   // Your games (#games, src/ui/your-games.ts): signed in, the account's log; a guest,
   // this device's games of today
-  let homeAccount = null;
+  let homeAccount: any = null;
   const openCard = (code) =>
     openPitchCard(ui, {
       code,
@@ -1762,7 +1762,7 @@ async function boot() {
   // never on a shared pitch, whose scene is the host's (src/render/scenes.ts)
   const asked =
     mode !== "pitch" ? sceneFromQuery(location.search, MATCH_OPTIONS) : null;
-  let pitch = null;
+  let pitch: any = null;
   // an error report carries the game at that moment, every name a placeholder, and
   // the match's tags (never a player's)
   setDetail(() =>
@@ -2295,7 +2295,7 @@ function startSolo(
   const playingId = () => matchId(game.trail?.start);
   // the counts of a match starting and ending (docs/ANALYTICS.md): the screen, its
   // scene and the computer's level
-  let finished = null;
+  let finished: any = null;
   const countStart = (o) => {
     count.screen("/solo");
     count.action("match_started_solo");
@@ -2307,7 +2307,7 @@ function startSolo(
   // SHARE on the end card: the match is shared (with the name picked on the share card)
   // only when that card's GET THE LINK is pressed (src/ui/share.ts). Not while watching
   // the computer against itself (docs/CHECKS.md), nor in practice.
-  let share = null;
+  let share: any = null;
   // the Backyard lobby (3.0 polish, src/ui/backyard.ts): you and bots, this device
   const options = () =>
     cards.options((o) => play(o), {
@@ -2499,7 +2499,7 @@ function startSolo(
       name,
       face: signed ? { card: { king: profileKing() } } : {},
       open: (who) => {
-        let list = null;
+        let list: any = null;
         try {
           list = game.engine.call("badges.list", {});
         } catch {
@@ -2682,7 +2682,7 @@ function startSolo(
     // a match kept on an older engine the page carries goes on on that engine
     // (docs/ENGINES.md): it is loaded first. One that does not come says nothing about
     // the match, which stays kept: a reload offers it again.
-    let older = null;
+    let older: any = null;
     if (save.engine !== engines.newest)
       try {
         older = await engines.loadEngine(save.engine);
@@ -2815,7 +2815,7 @@ function startWatch(
   count.screen("/watch");
   count.action("watch_started");
   let first = "A";
-  let timer = null;
+  let timer: any = null;
   const play = () => {
     clearTimeout(timer);
     timer = null;

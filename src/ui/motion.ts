@@ -26,7 +26,7 @@ export function countMs(from, to) {
 }
 
 // What asks for the next frame: the browser's requestAnimationFrame, or a test's clock.
-let frames = null;
+let frames: any = null;
 export function setFrames(fn) {
   frames = fn;
 }
@@ -51,7 +51,7 @@ export function countTo(
     return () => {};
   }
   let stopped = false;
-  let start = null;
+  let start: any = null;
   el.classList.add("counting");
   const step = (now) => {
     if (stopped) return;

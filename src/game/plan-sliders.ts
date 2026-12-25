@@ -163,7 +163,7 @@ export function controlMarks(c, what) {
   const centre = arc ? limits.releaseNormal : 0;
   const on = (v, by) => Math.abs(v / by - Math.round(v / by)) < 1e-6;
   const knee = arc ? kneeOf(c) : null;
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i <= n; i++) {
     const v = from + i * c.tick;
     const mid = Math.abs(v - centre) < 1e-6;
@@ -206,14 +206,14 @@ const degrees = (v) => {
   const r = Math.round(v ?? 0);
   return r < 0 ? `\u2212${-r}` : `${r === 0 ? 0 : r}`;
 };
-export const arcLabel = (plan, c = null) =>
+export const arcLabel = (plan, c: any = null) =>
   isDrive(plan, c)
     ? `${drive.word} ${degrees(plan?.loft)}°`
     : sentence`ARC ${Math.round(plan?.loft ?? 0)}°`;
 // For a screen reader: "Arc, 32 degrees"; "Arc, 3 degrees, drive"; "Arc, 5 degrees
 // down, drive". sep: what follows "Arc" (the plate says "Arc, 32 degrees", the
 // slider "Arc 32 degrees").
-export function arcValueText(plan, c = null, sep = ", ") {
+export function arcValueText(plan, c: any = null, sep = ", ") {
   const r = Math.round(plan?.loft ?? 0);
   const v =
     r < 0 ? sentence`${-r} degrees down` : sentence`${r === 0 ? 0 : r} degrees`;
@@ -221,7 +221,7 @@ export function arcValueText(plan, c = null, sep = ", ") {
 }
 const sideOf = (plan, kubb, c) =>
   c ? c.value || 0 : kubb ? plan?.spin || 0 : plan?.tilt || 0;
-export function sideLabel(plan, kubb, c = null) {
+export function sideLabel(plan, kubb, c: any = null) {
   const v = sideOf(plan, kubb, c);
   const word = kubb ? phrase("SPIN") : phrase("TILT");
   const a = c || kubb ? shown(v, kubb) : Math.abs(Math.round(v));
@@ -229,7 +229,7 @@ export function sideLabel(plan, kubb, c = null) {
   return `${word} ${decimal(a)}${phrase(v < 0 ? "L" : "R", "side")}`;
 }
 // For a screen reader: "Tilt 10 degrees right", "Spin 2 left", "Tilt none".
-export function sideValueText(plan, kubb, c = null) {
+export function sideValueText(plan, kubb, c: any = null) {
   const raw = sideOf(plan, kubb, c);
   const a = c || kubb ? shown(raw, kubb, true) : Math.abs(Math.round(raw));
   const word = kubb ? phrase("Spin") : phrase("Tilt");
@@ -262,7 +262,7 @@ export const CAPTIONS = wordTable({
 
 // The caption for a held slider (what: "arc" | "side"), or null. plan and c (the
 // ARC control): a baton's plan under the knee is a drive.
-export function captionOf(what, kubb, plan = null, c = null) {
+export function captionOf(what, kubb, plan: any = null, c: any = null) {
   if (what === "arc") {
     if (kubb) return { key: "arc", text: CAPTIONS.kubbArc };
     if (isDrive(plan, c))
@@ -350,7 +350,7 @@ export class PlanSlider {
   // ARC's marks: every hour of the release on the clock (1 to 5), the
   // normal throw's at 3 o'clock long
   arcMarks() {
-    const out = [];
+    const out: any[] = [];
     for (let r = 30; r <= 150; r += 30)
       out.push({ f: arcFraction(r), long: r === limits.releaseNormal });
     return out;
@@ -359,7 +359,7 @@ export class PlanSlider {
   // TILT or SPIN's marks: one a detent, the middle long and heavy
   sideMarks(kubb) {
     const n = sideSteps(kubb);
-    const out = [];
+    const out: any[] = [];
     for (let i = -n; i <= n; i++)
       out.push({ f: sideFraction(i, kubb), long: i === 0, centre: i === 0 });
     return out;
@@ -508,7 +508,7 @@ export class PlanSlider {
 
   // Each frame the plans show: plan is the engine's aim.plan, controls its
   // aim.controls (engine 0.9 on; null before).
-  update(plan, kubb, controls = null) {
+  update(plan, kubb, controls: any = null) {
     const c = controlOf(controls, this.what, kubb);
     if (c) return this.updateControl(plan, kubb, c);
     this.set("scale", "steps", () =>

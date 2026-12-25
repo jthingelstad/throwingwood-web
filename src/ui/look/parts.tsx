@@ -170,7 +170,7 @@ export function Card({
   }, [onClose]);
   // closed, the keyboard is back on what opened it (src/ui/game-focus.ts brings it in),
   // unless something else has it by then
-  const card = useRef(null);
+  const card = useRef<any>(null);
   useLayoutEffect(() => {
     const doc = globalThis.document;
     const opener = doc?.activeElement as HTMLElement;
@@ -267,7 +267,7 @@ export function BackIcon({ size = 22 }: { size?: number }) {
 // five kubbs on each baseline and the King in the middle. Width is 0.68 of the height.
 export function PitchArt({ h = 36 }: { h?: number }) {
   const w = Math.round(h * 0.68);
-  const kubbs = [];
+  const kubbs: any[] = [];
   for (let i = 0; i < 5; i++) {
     const x = 3.5 + i * 4.25;
     kubbs.push(<rect x={x} y="3" width="2.6" height="3.4" />);

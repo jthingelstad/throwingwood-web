@@ -78,7 +78,7 @@ export class ApiError extends Error {
 
   // body: the refusal's other fields, as the api sent them ({} when none), such as a
   // typed name's `why`, `suggestions` and `picker` (backend/api/API.md "Typed names")
-  constructor(code, message, status = null, body: any = {}) {
+  constructor(code, message, status: any = null, body: any = {}) {
     super(message);
     this.code = code;
     this.status = status;
@@ -96,7 +96,7 @@ export function asciiJson(value) {
 }
 
 // The call's URL: `base` is "/api" on the site, or a full http(s) URL (a test server).
-export function apiUrlFor(base, call, query = null) {
+export function apiUrlFor(base, call, query: any = null) {
   const root = String(base).replace(/\/+$/, "");
   const q = query
     ? `?${new URLSearchParams(
@@ -167,7 +167,7 @@ export async function apiCall<T = any>({
       cache: "no-store",
     });
   let res;
-  let data = null;
+  let data: any = null;
   try {
     for (let tries = 0; ; tries++) {
       res = await ask();

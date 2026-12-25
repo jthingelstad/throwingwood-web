@@ -152,8 +152,8 @@ export function captureReport({
 }) {
   const trail = game.trail;
   const engine = game.engine;
-  let view = null;
-  let rec = null;
+  let view: any = null;
+  let rec: any = null;
   try {
     // the thrower's frame, also in the wide view: the replay compares in it
     view = engine.frameView ? engine.frameView() : engine.view();
@@ -200,7 +200,7 @@ export function captureReport({
     r.practice = { opts: trail.opts, ops: trail.ops };
     r.practiceBefore = rec?.seq === lastThrow?.seq ? rec?.practiceBefore : null;
   } else if (trail?.kind === "match") {
-    let options = null;
+    let options: any = null;
     try {
       options = JSON.parse(trail.now).opts ?? null;
     } catch {
@@ -243,7 +243,7 @@ function memberIds({ pitch, trail }: { pitch?: any; trail?: any }) {
   add(pitch?.room?.you);
   if (trail?.kind === "match")
     for (const snap of [trail.start, trail.before, trail.now]) {
-      let o = null;
+      let o: any = null;
       try {
         o = snap ? JSON.parse(snap).opts : null;
       } catch {

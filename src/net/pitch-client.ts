@@ -173,7 +173,7 @@ export function pitchIdentity(
   }: { role?: string; storage?: any; now?: (...args: any[]) => any } = {},
 ) {
   const slot = IDENTITY_PREFIX + (role === "observer" ? "watch." : "") + code;
-  let kept = null;
+  let kept: any = null;
   try {
     const v = JSON.parse(storage?.getItem(slot) ?? "null");
     if (v && /^[A-Za-z0-9_-]{8,40}$/.test(v.member)) kept = v;
@@ -210,7 +210,7 @@ export function pitchIdentity(
 
 // Kept identities older than a week go, and the oldest past IDENTITY_MAX.
 function pruneIdentities(storage, t) {
-  const all = [];
+  const all: any[] = [];
   for (let i = 0; i < (storage?.length ?? 0); i++) {
     const k = storage.key(i);
     if (!k?.startsWith(IDENTITY_PREFIX)) continue;
@@ -581,7 +581,7 @@ export class PitchClient {
       this.rev >= REVISION_CARDS &&
       (this.role === "player" || emotes || this.variant)
     ) {
-      let token = null;
+      let token: any = null;
       try {
         token = this.card?.() ?? null;
       } catch {}
@@ -977,7 +977,7 @@ export class PitchClient {
     this.unsent?.prune();
     if (!v || !mt || mt.over || v.n !== mt.n || v.member !== this.you) return;
     const next: Record<string, any> = {};
-    const list = [];
+    const list: any[] = [];
     let { seq } = mt;
     // the last one the pitch may have of these is this one only where the hashes agree
     const last = v.list.find((x) => x && !x.lane && x.seq === seq);
@@ -1043,7 +1043,7 @@ export class PitchClient {
   }
 
   // Whether the pitch has a PIN (a revision 3 `joined`, `state` or `pin` frame)
-  setPinOn(on, by = null) {
+  setPinOn(on, by: any = null) {
     if (on === this.pinOn) return;
     this.pinOn = on;
     this.emit("pin", { on, by });
@@ -1085,13 +1085,13 @@ export class PitchClient {
     this.claim = Number.isFinite(mt?.claim)
       ? { n: mt.n, seq: mt.seq, at: mt.claim }
       : null;
-    let match = null;
-    let resumed = [];
+    let match: any = null;
+    let resumed: any[] = [];
     clearTimeout(this.logTimer);
     this.logPages = null;
     if (mt && mt.full === false) {
       // resuming: the actions after ours; our own unanswered ones among them are taken
-      const acts = [];
+      const acts: any[] = [];
       if (this.log?.n !== mt.n) this.log = null;
       // (before an answer among them lets ours for the whole race go)
       const ours = new Set(this.pending.map((p) => p.id));
@@ -1175,7 +1175,7 @@ export class PitchClient {
 
   remoteActs(frames) {
     if (this.match?.lanes) this.dropWhole();
-    const acts = [];
+    const acts: any[] = [];
     for (const f of frames) {
       // the host as of this frame: host frames come in the same order (`s`), so this is
       // who was host when the pitch relayed it (engine 1.5's applyFrom `ctx.host`)
@@ -1296,7 +1296,7 @@ export class PitchClient {
 
   // One of our pending actions answered (ok, or seen in a resume): true when it was ours.
   // `ts`: the pitch's stamp of it, kept for a race's lane (its log is what the page has).
-  ack(id, n, seq, ts = null) {
+  ack(id, n, seq, ts: any = null) {
     const i = this.pending.findIndex((p) => p.id === id);
     if (i < 0) return false;
     const [p] = this.pending.splice(i, 1);
@@ -1624,7 +1624,7 @@ export class PitchClient {
   // A compare-and-set lobby write (or a start) and its answer: { doc, v } (taken), null
   // (the pitch moved on: `no`), or a PitchError (refused, or `uncertain` when the
   // connection dropped first: the state after the reconnect says what happened).
-  write(msg, doc, start = null) {
+  write(msg, doc, start: any = null) {
     return new Promise((resolve, reject) => {
       if (!this.send(msg)) {
         reject(new PitchError("closed", "Not connected to the pitch."));
@@ -1844,12 +1844,12 @@ export class PitchClient {
 
   /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb). It
    * resolves once the pitch has told them, and rejects with a PitchError. */
-  move(to, variant = null) {
+  move(to, variant: any = null) {
     return this.askMove({ to, variant });
   }
   /** The member ids here who could not follow to a pitch in mode `variant`. Nobody is told
    * and nobody moves (a pitch server before this refuses the question). */
-  async whoStays(variant = null) {
+  async whoStays(variant: any = null) {
     const m = await this.askMove({ variant, ask: true });
     return Array.isArray(m?.who) ? m.who : [];
   }
@@ -1865,7 +1865,7 @@ export class PitchClient {
         this.moved(id, new PitchError("closed", "Not on the pitch."));
     });
   }
-  moved(id, err, m = null) {
+  moved(id, err, m: any = null) {
     const asked = this.moving;
     if (!asked || asked.id !== id) return false;
     this.moving = null;
@@ -1892,7 +1892,7 @@ export class PitchClient {
 
 // An act frame as the game takes it: `from` the member the pitch says sent it, `host`
 // the host as of the frame (null for one replayed in a resume, with `hosts` instead).
-function actOf(f, host = null, hosts = null) {
+function actOf(f, host: any = null, hosts: any = null) {
   return {
     id: f.id,
     from: f.m ?? null,
@@ -1910,7 +1910,7 @@ function actOf(f, host = null, hosts = null) {
 
 // How many actions each of a race's lanes has, { A: 3, B: 2 }: `k` as the pitch counts
 // them, else none yet; null for a match without lanes.
-function laneCounts(lanes, k = null) {
+function laneCounts(lanes, k: any = null) {
   if (!lanes || typeof lanes !== "object") return null;
   return Object.fromEntries(Object.keys(lanes).map((L) => [L, k?.[L] ?? 0]));
 }

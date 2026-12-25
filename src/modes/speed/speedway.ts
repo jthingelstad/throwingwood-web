@@ -168,7 +168,7 @@ const boxOf = (p) => {
   return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
 };
 
-let WALLS = null; // the walls set out, once
+let WALLS: any = null; // the walls set out, once
 
 // The hall: its walls (hall.ts), the lane lines and each lane's run-out
 // on the floor, and each lane's timing board.
@@ -193,7 +193,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
       drawWall(c, cam, B, layers, x0, y0, x1, y1);
   });
   // lane lines down the floor between the pitches
-  const segs = [];
+  const segs: any[] = [];
   for (let i = -3; i <= 3; i++) {
     const x = fx((i + 0.5) * tune.spacing);
     segs.push([x, f(-6), x, f(W - 0.5)]);
@@ -419,7 +419,7 @@ export function makeSpeedway({
       const turned = scene?.pitchFrame === "B";
       const set = setOf(scene?.set || "usa");
       const still = turned ? STILL_FAR : STILL;
-      const pitches = [];
+      const pitches: any[] = [];
       const many = !!race?.view?.many;
       for (const n of LANES) {
         if (n === 0) continue;

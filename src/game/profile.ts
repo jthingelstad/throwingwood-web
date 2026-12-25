@@ -26,11 +26,11 @@
 //   playedName(names, profile, device)
 //                                 the name a solo match is started with
 
-let name = null;
-let king = null;
-let signedIn = null;
-let id = null;
-let modes = [];
+let name: any = null;
+let king: any = null;
+let signedIn: any = null;
+let id: any = null;
+let modes: any[] = [];
 
 // The game modes the signed-in account was given (docs/MODES.md): a 4.x page asks nobody's.
 export function profileModes() {

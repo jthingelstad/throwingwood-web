@@ -188,8 +188,8 @@ function floor(ctx, cam, k, B, G, scene) {
   ctx.fillStyle = COURT_GROUND.line;
   ctx.beginPath();
   for (const r of [0.3, 0.333]) {
-    const xs = [],
-      ys = [];
+    const xs: any[] = [],
+      ys: any[] = [];
     for (let i = 0; i < 48; i++) {
       const a = (2 * Math.PI * i) / 48;
       xs.push(r * Math.cos(a));

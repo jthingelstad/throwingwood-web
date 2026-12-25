@@ -33,7 +33,7 @@ export function TagLine({
   clipboard?: any;
 }) {
   const copied = useSignal(false);
-  const timer = useRef(null);
+  const timer = useRef<any>(null);
   const words = useComputed(() =>
     copied.value ? TAG_LINE_TEXT.copied : TAG_LINE_TEXT.copy,
   );

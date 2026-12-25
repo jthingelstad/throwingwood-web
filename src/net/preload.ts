@@ -79,7 +79,7 @@ export function restSet(
 ) {
   if (!cat) return [];
   const skip = new Set(quick);
-  const items = [];
+  const items: any[] = [];
   for (const e of cat.list) {
     if (skip.has(e.id)) continue;
     items.push({ id: e.id, url: e.anim, bytes: e.bytes || 0, kind: "anim" });

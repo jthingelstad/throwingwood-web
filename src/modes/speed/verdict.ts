@@ -83,7 +83,7 @@ export function watchVerdict(
   { hold = HOLD }: { hold?: number } = {},
 ) {
   let done = false;
-  let state = null;
+  let state: any = null;
   const go = (next, row?) => {
     if (done || state === next) return;
     state = next;

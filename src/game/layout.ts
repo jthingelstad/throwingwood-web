@@ -130,7 +130,7 @@ export function isTall(W, H) {
 // centred on centerX (a tall canvas pans; elsewhere null: the renderer's rule).
 // anchorY: the far baseline's frame y in the aim camera (Game.farFrameY), else the
 // usual one.
-export function worldFit(W, H, centerX = 200, anchorY = null) {
+export function worldFit(W, H, centerX = 200, anchorY: any = null) {
   if (!isTall(W, H)) return null;
   const k = (W / 400) * tune.tallZoom;
   const half = W / k / 2; // frame px either side of the centre
@@ -298,7 +298,7 @@ export function skipPlace(L) {
   const crowded =
     room >= t.verdictCompactW &&
     room - t.skipRowW - t.verdictGap < t.verdictBesideW;
-  let y = null;
+  let y: any = null;
   if (h.x + h.width + t.headerGap + t.skipW > right || crowded)
     y = h.y + h.height + t.mapGap;
   const row = cornerRow(L);
@@ -361,7 +361,7 @@ function linearBox(L) {
 // end; wide, beside the minimap at the pitch's top left, stripW at most and short of
 // the corner's plates, or under the minimap (`stacked`) where the pitch beside the
 // rail is too narrow for both. game.css reads it as --rail-w, --head-x and --head-y.
-function headerBox(L, railH, mode = null) {
+function headerBox(L, railH, mode: any = null) {
   const t = tune;
   const { W, safe: s } = L;
   if (L.tall)
@@ -515,7 +515,7 @@ function keepOn(L, px, w) {
 
 // The plates' row (ARC, TILT or SPIN, and STAND, which the timed throw leaves
 // hidden): plates pw by ph from x0 at y, their open sizes grown up to the ceiling.
-function plateRow(L, x0, y, pw, ph, ceiling, beside = null) {
+function plateRow(L, x0, y, pw, ph, ceiling, beside: any = null) {
   const t = tune;
   const k = L.phone ? "phone" : "wide";
   const gap = t.plateGap;

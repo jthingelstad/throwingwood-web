@@ -51,7 +51,7 @@ function rnd(seed) {
 function starPoints(cx, cy, w, h, seed, tipX, tipY) {
   const r = rnd(seed);
   const n = tune.points;
-  const pts = [];
+  const pts: any[] = [];
   const tipA = Math.atan2(tipY - cy, tipX - cx);
   for (let i = 0; i < n * 2; i++) {
     const a = tipA + (i / (n * 2)) * Math.PI * 2;

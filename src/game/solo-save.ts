@@ -110,7 +110,7 @@ export function keepSave(
 
 // Clear the slot if it holds match `id` (any match with no id: the save is being dropped).
 // A match set aside goes only by its own id.
-export function clearSave(id = null, store: any = prefs) {
+export function clearSave(id: any = null, store: any = prefs) {
   if (id != null) {
     if (store.get(NEWER_KEY, null)?.id === id) store.set(NEWER_KEY, null);
     const cur = store.get(SAVE_KEY, null);
@@ -164,7 +164,7 @@ export function newerKept(engines, store: any = prefs) {
 // (NEWER_SAVE_WORDS); starting another match sets it aside (keepSave), and it is offered
 // again once the slot is empty on a page that carries its engine.
 export function keptSave(engines, store: any = prefs) {
-  const carried = minors(engines);
+  const carried: any[] = minors(engines);
   let s = store.get(SAVE_KEY, null);
   if (!s) {
     s = store.get(NEWER_KEY, null);
@@ -216,7 +216,12 @@ export function addPending(id, message, store: any = prefs) {
 // before. No try is counted. `guest`: its line should it be a guest's (guest-games.ts), but
 // for the message. The newest UNSURE_KEPT stay, without their positions, which only make the
 // api's check quicker (src/net/positions.ts).
-export function holdPending(id, message, guest = null, store: any = prefs) {
+export function holdPending(
+  id,
+  message,
+  guest: any = null,
+  store: any = prefs,
+) {
   const m = pendingMap(store);
   const { positions: _, ...g } = message.g ?? {};
   delete m[id];

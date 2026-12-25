@@ -161,7 +161,7 @@ export function pitchCamera(W, H, into: any = {}) {
   };
   const pts = keepPoints();
   const need = t.depth * (box.bottom - box.top);
-  let best = null;
+  let best: any = null;
   for (let back = t.backMin; back <= t.backMax + 1e-9; back += t.backStep) {
     const ey = y - back;
     for (let ez = t.low; ez <= t.high + 1e-9; ez += t.step) {

@@ -114,7 +114,7 @@ export function openOther(
   const all = (on) => {
     for (const b of el.querySelectorAll("button")) b.disabled = !on;
   };
-  let picked = null;
+  let picked: any = null;
   const pick = async (id) => {
     picked = id;
     without.hidden = true;

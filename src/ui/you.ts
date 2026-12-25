@@ -261,7 +261,7 @@ export function personRow(
 }
 
 // A section's head: the label at the left, a muted count at the right
-export function sectionHead(label, right = null, test = null) {
+export function sectionHead(label, right: any = null, test: any = null) {
   return h(
     "p.you-section-head",
     test ? { "data-test": test } : {},
@@ -450,7 +450,7 @@ export function newestFirst(badges) {
 //
 // Keep only the current history branch. Forward rebuilds a page through its opener
 // so that listeners, focus and current data are restored along with the DOM.
-const pages = [];
+const pages: any[] = [];
 let pageDepth = 0;
 let restoring = false;
 function navigatePages() {
@@ -897,9 +897,9 @@ export function playerOpener(root, api, extra: any = {}) {
 // The three groups of account/pitches: a pitch is in one only, made beats played and
 // played beats following.
 export function groupPitches(list) {
-  const made = [];
-  const played = [];
-  const following = [];
+  const made: any[] = [];
+  const played: any[] = [];
+  const following: any[] = [];
   for (const p of Array.isArray(list) ? list : []) {
     if (p?.mine) made.push(p);
     else if (p?.played || p?.plays > 0) played.push(p);

@@ -26,7 +26,7 @@ await document.fonts?.load('900 40px "Londrina Solid"').catch(() => null);
 let at =
   Math.max(0, Number(params.get("step") ?? 1) - 1) % fixtures.steps.length;
 let view = fixtures.steps[at].view;
-let asks = null; // what the step says over the engine's need, until it is answered
+let asks: any = null; // what the step says over the engine's need, until it is answered
 const over = (need) => {
   if (!need) return need;
   const { file, ...rest } = need;

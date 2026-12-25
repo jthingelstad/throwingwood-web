@@ -49,7 +49,7 @@ const deg = Math.PI / 180;
 // The trees: a tree line well back round the park, made once. A park is open, so
 // they stand farther off than Snow's.
 const TREES = (() => {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < tune.trees; i++) {
     const a = hash(i * 11 + 5),
       b = hash(i * 7 + 1);
@@ -106,8 +106,8 @@ const PATH = (() => {
     [-4, 40],
   ];
   const half = 0.8;
-  const left = [],
-    right = [];
+  const left: any[] = [],
+    right: any[] = [];
   for (let i = 0; i < mid.length; i++) {
     const [x, y] = mid[i];
     const [ax, ay] = mid[Math.max(0, i - 1)];
@@ -124,7 +124,7 @@ const PATH = (() => {
 
 // The clouds: azimuth (degrees from +y toward -x), elevation, size (degrees), made once.
 const CLOUDS = (() => {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < tune.clouds; i++) {
     out.push({
       az: -150 + (i / tune.clouds) * 300 + hash(i * 13 + 2) * 30,
@@ -481,7 +481,7 @@ function drawThings(ctx, cam, kx, B) {
     (5.4 - cam.px) * cam.fx + (10.7 - cam.py) * cam.fy - cam.pz * cam.fz;
   if (bd >= nearest) blanket(ctx, cam, kx);
   // the far tree line in one go (scenery.ts oaks), then the rest far to near
-  const line = [];
+  const line: any[] = [];
   for (const t of farToNear(cam, FAR_OAKS)) {
     const at = standAt(cam, t.x, t.y, B, nearest, t.h * 0.6);
     if (at) line.push({ at, h: t.h, seed: t.seed });

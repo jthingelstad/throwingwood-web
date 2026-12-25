@@ -64,11 +64,11 @@ export function finishSolo({
   // asked and not answered says nothing of the cookie: neither the account's nor a guest's
   const uncertain = mine && !owner && profileSignedIn() === null;
   const before = badges ? momentSelf(badges.api, profileSignedIn()) : null;
-  let guestGame = null,
-    message = null,
-    receipt = null,
-    apiId = null,
-    code = null; // why the api did not take it
+  let guestGame: any = null,
+    message: any = null,
+    receipt: any = null,
+    apiId: any = null,
+    code: any = null; // why the api did not take it
   if (!record) {
     clearSave(id);
     release(id);
@@ -163,7 +163,7 @@ export function keepGuestMode({
   usable?: (...args: any[]) => any;
   ref?: any;
 }) {
-  let message = null;
+  let message: any = null;
   record({
     onMessage: (msg) => (message = msg),
     send: async () => true,
@@ -189,7 +189,7 @@ export async function sendGuestMode({
   send?: (...args: any[]) => any;
 }) {
   const mine = { ...message, forAccount: owner };
-  let apiId = null;
+  let apiId: any = null;
   addPending(id, mine);
   try {
     await send({
@@ -225,7 +225,7 @@ function settlePending(id, ok) {
 // onId(id, apiId): the api has pending match `id` as `apiId` (a game mode's)
 export async function resendPending(
   url,
-  owner = null,
+  owner: any = null,
   { onId }: { onId?: any } = {},
 ) {
   for (const p of pendingRecords()) {

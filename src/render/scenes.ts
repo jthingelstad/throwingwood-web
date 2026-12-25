@@ -254,7 +254,7 @@ export class Stage {
     this.fx?.observe(items, t);
     const was = this.poses || new Map();
     const now = new Map<any, any>();
-    let spins = null;
+    let spins: any = null;
     const keys = pieceKeys(items);
     (items || []).forEach((it, i) => {
       const key = keys[i];
@@ -321,7 +321,7 @@ export function sceneFromQuery(search, rows) {
     !rows.find(([k]) => k === "scene")?.[2].some(([id]) => id === want)
   )
     return null;
-  return want === "day" || SWITCHED.has(want) ? want : null;
+  return want === "day" || SWITCHED.has(want!) ? want : null;
 }
 
 // The controls take the scene's skin (look.skin): the canvas HUD's colours

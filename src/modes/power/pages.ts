@@ -43,7 +43,7 @@ export function bestWords(best, me, nameOf) {
 // soon", "Ole resigned"): the engine's line that is neither the best move nor a side's
 // totals, which this page draws itself. `bot` is the name shown for the side the engine
 // calls "Computer".
-export function howWords(lines, names, bot = null) {
+export function howWords(lines, names, bot: any = null) {
   const said = [
     ...names.map((n) => [n, n]),
     ...(bot ? [["Computer", bot]] : []),
@@ -65,7 +65,7 @@ export function howWords(lines, names, bot = null) {
 // The line under who won: that, or an early king in the words of Kubb's own end card
 // ("You hit the king too soon on turn 1."); null for the plain win. names: { A, B }; me:
 // the side that reads "You".
-export const endWords = (need, names, me, bot = null) =>
+export const endWords = (need, names, me, bot: any = null) =>
   howWords(need.lines, [names.A, names.B], bot) ||
   (need.how?.endsWith?.(" hit the king too soon")
     ? endSentence(need, { names, me })

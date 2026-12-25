@@ -61,8 +61,8 @@ export function spotOk(area, at) {
 // buyer's own half, clear of the king and of every standing kubb. A picture only: the engine takes or refuses the spot (its `why`).
 export function boulderArea(
   view,
-  items = [],
-  m = null,
+  items: any[] = [],
+  m: any = null,
   shown: (...args: any[]) => any = (p) => p,
 ) {
   const T = m?.targets;
@@ -90,7 +90,7 @@ export function boulderArea(
 // pieces shown. One that lies nowhere (a kubb out of the game) has no place and no ring.
 export function targetsOf(
   m,
-  items = [],
+  items: any[] = [],
   shown: (...args: any[]) => any = (p) => p,
 ) {
   return (m.targets ?? [])
@@ -106,7 +106,7 @@ export function targetsOf(
 // event(e) is the feed from the mode's `moments`.
 export function hud(ctx, fx) {
   const taught = { earn: false, spend: false };
-  let panel = null,
+  let panel: any = null,
     me;
   return {
     update(view, need) {
@@ -144,11 +144,11 @@ function makePanel({
   const project = (x, y, z) => fx.project(x, y, z);
   const unproject = (x, y) => fx.unproject(x, y);
   const mine = me ?? "A";
-  let view = null,
+  let view: any = null,
     over = false,
     canBuy = false,
-    batch = [], // the last action's events, let go together on the next frame
-    aiming = null, // the move being aimed
+    batch: any[] = [], // the last action's events, let go together on the next frame
+    aiming: any = null, // the move being aimed
     trayOpen = false,
     seen: Record<string, any> = {}, // each tube's last settled value, for "within reach"
     layout = "",
@@ -156,7 +156,7 @@ function makePanel({
     last = 0;
   const pend = { A: 0, B: 0 }; // earned but still in the air
   const shown = { A: 0, B: 0 };
-  const flights = [];
+  const flights: any[] = [];
 
   // ---------- the parts ----------
   const tube = (side, cls) => {
@@ -194,11 +194,11 @@ function makePanel({
   });
   const el = h("div.pw", armedEl, dock, tip);
   root.append(el);
-  let shade = null,
-    tray = null,
-    pick = null,
-    call = null,
-    armedMove = null,
+  let shade: any = null,
+    tray: any = null,
+    pick: any = null,
+    call: any = null,
+    armedMove: any = null,
     tipUntil = 0;
 
   const local = (r) => {
@@ -272,8 +272,8 @@ function makePanel({
     fillTray();
     place();
   }
-  let previewed = null,
-    picked = null; // the move a number named: the same number again buys it
+  let previewed: any = null,
+    picked: any = null; // the move a number named: the same number again buys it
   function fillTray() {
     picked = null;
     if (!tray) return;
@@ -324,7 +324,7 @@ function makePanel({
     );
   }
 
-  function buy(m, at = null) {
+  function buy(m, at: any = null) {
     if (!m?.ok || !canBuy) return;
     if (m.aim && !at) return startAim(m);
     const placed = !!aiming;
@@ -443,7 +443,7 @@ function makePanel({
   function targetAt(px, py) {
     const T = fx.targets;
     if (T.list) {
-      let best = null,
+      let best: any = null,
         near = tune.pick;
       for (const t of T.list) {
         const p = project(t.x, t.y, 0.08);

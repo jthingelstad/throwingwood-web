@@ -270,8 +270,8 @@ export function Locker({
   const [shop, setShop] = useState(startShop);
   const [open, setOpen] = useState(startCard);
   const startedCard = useRef(false);
-  const root = useRef(null);
-  const opener = useRef(null);
+  const root = useRef<any>(null);
+  const opener = useRef<any>(null);
   const preview = usePreview(model, sound, sounds, reducedMotion);
   const ready = model.cat && model.mine;
   // the card is there once the catalog and your emotes are; one the Locker opened on by

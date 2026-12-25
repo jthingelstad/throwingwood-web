@@ -53,8 +53,8 @@ function hull(pts) {
   if (p.length < 3) return p;
   const cross = (o, a, b) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [],
-    upper = [];
+  const lower: any[] = [],
+    upper: any[] = [];
   for (const q of p) {
     while (lower.length >= 2 && cross(lower.at(-2), lower.at(-1), q) <= 0)
       lower.pop();
@@ -77,7 +77,7 @@ export function raiseGeometry(view, cam, need, terrain) {
   const groundZ = terrain?.height(item.x, item.y) ?? 0;
   item.z += groundZ;
   const s = solid(item, cam);
-  const outline = [];
+  const outline: any[] = [];
   for (let k = 0; k < 8; k++) {
     const p = projectView(
       view,
@@ -142,7 +142,7 @@ export function nearerEnd(g, x, y) {
 // The nearest numbered end under the pointer. Use the visible disc before
 // selecting a different lying kubb under its label.
 export function numberedEndAt(labels, x, y, radius = tune.labelR0 + 2) {
-  let nearest = null;
+  let nearest: any = null;
   let best = radius;
   for (const [i, q] of (labels || []).entries()) {
     if (!q) continue;

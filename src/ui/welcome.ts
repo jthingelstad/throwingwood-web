@@ -200,8 +200,8 @@ export function welcomeCard({
     picture: null,
     follow: true,
   };
-  let drawnScene = null;
-  let drawnPicture = null;
+  let drawnScene: any = null;
+  let drawnPicture: any = null;
   const draw = () => {
     const mine = typeof profileName === "string" && profileName !== "";
     title.textContent = mine ? W.titleSignedIn : W.title;

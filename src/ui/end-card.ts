@@ -347,7 +347,7 @@ export function endCard({
         T.signIn,
         async () => {
           go.disabled = true;
-          let words = null;
+          let words: any = null;
           try {
             words = await keep();
           } catch {

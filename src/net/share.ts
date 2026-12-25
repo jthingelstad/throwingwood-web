@@ -87,7 +87,7 @@ const FINAL = new Set(["engine", "does-not-replay", "too-long"]);
 // `ok` or `default`), or (engine 3.0.1 on) the signed-in player's own typed name,
 // `profile`, in the engine's shape. A guest's card offers only the name row. names: the
 // engine's door (src/game/names.ts).
-export function nameProblem(names, name, profile = null) {
+export function nameProblem(names, name, profile: any = null) {
   if (typeof name !== "string") return "pick";
   if (names.passes("player", name)) return null;
   if (name !== profile) return "pick";

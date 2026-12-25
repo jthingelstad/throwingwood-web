@@ -237,7 +237,13 @@ function rowOf(r) {
 // `house` holds the three houses in order when the server sent them (each the copy a
 // newcomer should open), else null; `join` and `watch` likewise.
 export function readOpen(msg) {
-  const out = { now: null, games: [], house: null, join: null, watch: null };
+  const out: Record<string, any> = {
+    now: null,
+    games: [],
+    house: null,
+    join: null,
+    watch: null,
+  };
   if (!msg || typeof msg !== "object") return out;
   out.now = whole(msg.now, 2 ** 53);
   if (Array.isArray(msg.games))
@@ -377,7 +383,7 @@ export function findingApi({
     // POST account/card-token: { card, expires }; `pitch`, the pitch it is for (API.md
     // "The device in use": an act there keeps this device the one in use)
     // and `watch`: a watcher's card, which never makes this device the one in use
-    cardToken(pitch = null, watch = false) {
+    cardToken(pitch: any = null, watch = false) {
       return call<"POST /account/card-token">("account/card-token", {
         method: "POST",
         ...(pitch
@@ -450,7 +456,7 @@ export function findingApi({
     // the status decides, not the body.
     // `variant`: a game mode's id, or "any" (API.md "Modes"); without it a mode's pitch
     // answers as a code with none
-    async pitchRecord(code, variant = null) {
+    async pitchRecord(code, variant: any = null) {
       try {
         return (
           (
@@ -467,7 +473,7 @@ export function findingApi({
     },
     // GET pitches/near: from a point (the device's, src/net/where.ts), else by the
     // session card's city
-    async near(point = null) {
+    async near(point: any = null) {
       const r = await call<"GET /pitches/near">(
         "pitches/near",
         point ? { query: { lat: point.lat, lon: point.lon } } : {},
@@ -640,10 +646,10 @@ export function cardKeeper({
   now?: (...args: any[]) => any;
   timers?: any;
 }) {
-  let token = null;
+  let token: any = null;
   let expires = 0;
-  let asking = null;
-  let timer = null;
+  let asking: any = null;
+  let timer: any = null;
   let none = false; // the api said there is no card to have (signed out, no card)
   // the api said another device is in use (409 active-elsewhere): no card until USE HERE
   let elsewhere = false;

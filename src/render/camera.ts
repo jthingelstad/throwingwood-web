@@ -47,7 +47,7 @@ export function viewFit(view) {
 
 // The part of the frame the canvas shows (frame coordinates; wider than
 // 0..400 x 0..240 on a canvas of another shape). fit: as viewFit.
-export function frameBounds(width, height, fit = null) {
+export function frameBounds(width, height, fit: any = null) {
   const { k, ox, oy } = fit || frameScale(width, height);
   return {
     left: -ox / k,
@@ -123,7 +123,14 @@ export function unprojectView(view, c, vx, vy) {
 // camera.projectPoly: clip the polygon xs, ys, zs (n points; zs may be null
 // for the ground) against the near plane and project it. Returns a flat
 // array [x1, y1, x2, y2, ...] of frame px (empty when all behind).
-export function projectPoly(c, xs, ys, zs, n: any = xs.length, out = []) {
+export function projectPoly(
+  c,
+  xs,
+  ys,
+  zs,
+  n: any = xs.length,
+  out: any[] = [],
+) {
   out.length = 0;
   const vx = new Array(n),
     vy = new Array(n),

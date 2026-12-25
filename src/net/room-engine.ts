@@ -21,7 +21,7 @@
 // the whole document when it takes one. They are made when a document arrives or a
 // player does something, never per frame: seats.ts caches what the render loop asks.
 const engines = new Map<any, any>(); // major.minor -> engine
-let newest = null;
+let newest: any = null;
 let calls = 0;
 
 const minorOf = (engine) =>

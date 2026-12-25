@@ -530,7 +530,7 @@ export function openBackyard(
     "data-test": "by-options",
     "aria-haspopup": "dialog",
   });
-  let closeOptions = null;
+  let closeOptions: any = null;
   function openOptions() {
     closeOptions = openPickSheet(root, {
       kicker: W.title,

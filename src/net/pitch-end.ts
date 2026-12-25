@@ -222,7 +222,7 @@ export class PitchEnd {
 
   // FOLLOW by the pitch's name on the end card, once the api says it is not followed.
   async offerFollow(this: Pitch, card, label) {
-    let list = null;
+    let list: any = null;
     try {
       list = await this.finding.watching();
     } catch {
@@ -280,9 +280,9 @@ export class PitchEnd {
     if (profileSignedIn() === true || !this.room?.key) return;
     const me = this.sideHere();
     const w = need?.winner?.winner;
-    const sides = this.endSides(m);
+    const sides: any = this.endSides(m);
     const them = me === "A" ? "B" : "A";
-    let proof = null;
+    let proof: any = null;
     try {
       proof = await seatProof(this.code, m.n, this.room.key);
     } catch {
@@ -426,7 +426,7 @@ export class PitchEnd {
 
   // EMBED: the HTML that shows this pitch's match on another site.
   // n: one game of the pitch (its replay's embed), else the pitch's last
-  showEmbed(this: Pitch, n = null) {
+  showEmbed(this: Pitch, n: any = null) {
     openEmbed(this.ui, { game: this.game, code: this.code, n });
   }
 
@@ -438,7 +438,7 @@ export class PitchEnd {
   // One game's address: its tag's page when the game has a tag (3.0: the replay's
   // `tag`, else its line in the pitch's games), else the pitch's with `#<n>`
   // (src/replay/games.ts).
-  linkFor(this: Pitch, n, tag = null) {
+  linkFor(this: Pitch, n, tag: any = null) {
     const t =
       tag ?? (n ? this.pitchGames?.find?.((l) => l.n === n)?.tag : null);
     return tagLink(EMBED_ORIGIN, t) ?? (n ? `${this.link}#${n}` : this.link);

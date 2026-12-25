@@ -33,7 +33,7 @@ export function countdown(
   const word = h("b.sp-go.sp-word");
   el.append(word);
   let lit = -1;
-  let goneAt = null; // when GO came
+  let goneAt: any = null; // when GO came
   let counted = false; // saw the count: GO shows; joined partway, it does not
   return {
     el,

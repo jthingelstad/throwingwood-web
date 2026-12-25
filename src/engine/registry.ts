@@ -51,7 +51,7 @@ export function makeRegistry({
   const top = named && engines[named] ? named : (list[0] ?? null);
   const made = new Map<any, any>(); // mm -> Promise<engine>
   const ready = new Map<any, any>(); // mm -> engine
-  const listeners = [];
+  const listeners: any[] = [];
 
   function loadEngine(mm = top) {
     if (!engines[mm])
@@ -97,7 +97,7 @@ export function makeRegistry({
   };
 }
 
-export function engineFor(engines, mm, fallback = null) {
+export function engineFor(engines, mm, fallback: any = null) {
   if (!engines?.newest) return fallback;
   const use = engines.pick(mm);
   return engines.loaded(use) ?? engines.loadEngine(use);

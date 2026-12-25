@@ -85,7 +85,7 @@ export function fieldToClear(card) {
 // settle: { raise, punish }). Returns { state, text }; state names the row of
 // HANDOFF_LINES the line was made from ("batons-field", "batons-base",
 // "batons-king", "inkast", "raise", "punish"), or null with no line.
-export function handoffLine(need, settle = null) {
+export function handoffLine(need, settle: any = null) {
   if (!need) return { state: null, text: "" };
   if (need.kind === "raise")
     return { state: "raise", text: HANDOFF_LINES.raise };

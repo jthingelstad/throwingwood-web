@@ -40,7 +40,7 @@ const made = new Map<any, any>();
 export function pattern(name) {
   if (made.has(name)) return made.get(name);
   const rows = PATTERNS[name];
-  let p = null;
+  let p: any = null;
   const c = rows && newCanvas(8, 8);
   const g = c?.getContext?.("2d");
   if (g) {
@@ -239,7 +239,7 @@ const HILLS = (() => {
     { length: knots },
     (_, i) => t.hillLow + hash(i * 37 + 11) * (t.hillHigh - t.hillLow),
   );
-  const pts = [];
+  const pts: any[] = [];
   for (let i = 0; i < t.hillSegs; i++) {
     const u = (i / t.hillSegs) * knots;
     const a = Math.floor(u),
@@ -257,7 +257,7 @@ const HILLS = (() => {
 
 function hills(ctx, cam, kx) {
   const n = HILLS.length;
-  const ridge = [];
+  const ridge: any[] = [];
   ctx.beginPath();
   for (let i = 0; i < n; i++) {
     const a = HILLS[i],

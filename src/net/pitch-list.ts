@@ -342,7 +342,7 @@ export function rowLine(
       : last
         ? [W.lastGame(last)]
         : [W.noGames];
-  let why = [];
+  let why: any[] = [];
   switch (row.why) {
     case "friends":
       why = row.friends.length
@@ -420,7 +420,7 @@ export function rowCard(
 ) {
   const W = PICK_WORDS;
   const playing = row.players > 0;
-  let badge = null;
+  let badge: any = null;
   if (playing) {
     const s = row.score;
     const whole = (n) => Number.isInteger(n) && n >= 0 && n <= 999;

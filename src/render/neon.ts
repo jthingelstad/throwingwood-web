@@ -80,8 +80,8 @@ const grids = new Map<any, any>();
 function gridOf(every) {
   let g = grids.get(every);
   if (g) return g;
-  const major = [],
-    minor = [];
+  const major: any[] = [],
+    minor: any[] = [];
   const F = tune.far,
     M = tune.major,
     MC = tune.majorChunk;
@@ -627,9 +627,9 @@ export class NeonFx {
     ctx.globalCompositeOperation = "lighter";
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
-    let run = [];
+    let run: any[] = [];
     for (let k = this.n - 1; k >= -1; k--) {
-      let p = null;
+      let p: any = null;
       if (k >= 0) {
         const i = ((this.head - 1 - k + N * 2) % N) * 7;
         const age = this.now - P[i + 6];

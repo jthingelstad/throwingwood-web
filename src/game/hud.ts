@@ -80,8 +80,8 @@ export function verdictIconSvg(icon) {
 // group in the order power, release, steadiness, side.
 export function verdictChips(vs) {
   if (!vs) return [];
-  const off = [];
-  const on = [];
+  const off: any[] = [];
+  const on: any[] = [];
   for (const [key, v] of Object.entries(VERDICT_ON)) {
     const word = vs[key];
     if (!word) continue;
@@ -106,7 +106,7 @@ export function verdictChips(vs) {
 // flag, then the on-target words, then where the throw came to rest when the screen
 // shows it under the verdict (as the iPhone says it). "Short. Miss. Arc on,
 // steady, straight. 50 cm away."
-export function verdictSpeech(flag, vs, rest = null) {
+export function verdictSpeech(flag, vs, rest: any = null) {
   const chips = verdictChips(vs);
   // (words with capitals of their own hold a name: "Mighty Maple wins the lag")
   const calm = (t) => (/\p{Ll}/u.test(t) ? t : t.toLowerCase());
@@ -193,7 +193,7 @@ export function headerLine({
   cpu?: any;
   throwWord?: any;
 } = {}) {
-  const parts = [];
+  const parts: any[] = [];
   if (turn) parts.push(sentence`Turn ${turn}`);
   if (kind) parts.push(n && of ? sentence`${kind} ${n} of ${of}` : kind);
   if (count) parts.push(count);
@@ -222,7 +222,7 @@ const LEVEL_WORDS = wordTable({
 // has it, or the thrower's alone in a side of several: the strip above says whose side it
 // is, and both names never fitted the pill. Anything else is given its words' capitals.
 // sides: a Backyard side's shown name for the engine's "Team A" (sideNamesOf), or null.
-export function headerName(railName, need = null, sides = null) {
+export function headerName(railName, need: any = null, sides: any = null) {
   const r = railName || "";
   if (!r) return "";
   if (r === "PRACTICE") return phrase("Practice");
@@ -250,7 +250,7 @@ export function spokenMetres(words) {
 // The minimap as one image for a screen reader: the kubbs standing in each
 // half, by team, and how far out the target is. "Map of the pitch: Mighty
 // Maple 5 kubbs standing, Computer 4. The target is 8 metres out."
-export function mapSummary(st, distance = null) {
+export function mapSummary(st, distance: any = null) {
   const need = st.need;
   const sd = need?.standing;
   const t = need?.teams || {};
@@ -802,7 +802,7 @@ export class Hud {
   // browser plays, else Team A), each with its face, its word (a name, "Us" or
   // "Them" for a side of several, the bot's level) and its kubbs standing as pips.
   // In practice the line can take the place of the pips. sd: need.standing, or null.
-  updateStrip(st, sd, label = null) {
+  updateStrip(st, sd, label: any = null) {
     const practice = !!st.practice;
     // Upright, the practice buttons occupy the usual advantage chip's row.
     const adv = st.aiming && !st.wide ? advWords(st.aim?.advText) : "";
@@ -990,7 +990,7 @@ export class Hud {
   // not (or, beside the rail, at the open plate's height), never onto the bar or
   // the minimap. Measured only when the caption appears, a plate opens or closes,
   // or the layout changes.
-  showCaption(cap, plan = null) {
+  showCaption(cap, plan: any = null) {
     const key = cap ? cap.key : "";
     if (this.cache.get("capKey") !== key) {
       this.cache.set("capKey", key);
@@ -1084,7 +1084,7 @@ export class Hud {
   // keeps the chip off it: under it where that still clears the prompt, else beside it
   // on the side with more room (wrapping to fit), else over it. Placed again only when
   // the king moves on the screen.
-  showCoach(coach, avoid = null) {
+  showCoach(coach, avoid: any = null) {
     // set only when it changes: written every frame it was an attribute change a
     // frame for the browser's style pass (QA 2026-12-04, iPhone Safari)
     if (this.coach.hidden !== !coach) this.coach.hidden = !coach;

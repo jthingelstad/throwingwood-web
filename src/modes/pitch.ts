@@ -217,8 +217,8 @@ export class ModePitch extends LanePitch {
       actions: [[T.home, this.home]],
       test: "mode-making",
     });
-    let rec = null;
-    let why = null;
+    let rec: any = null;
+    let why: any = null;
     try {
       rec = await this.api().makePitch({
         ...(profileSignedIn() ? { mode: "invite" } : { quick: true }),

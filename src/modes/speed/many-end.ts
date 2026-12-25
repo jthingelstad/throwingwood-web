@@ -83,11 +83,11 @@ export function manyEnd(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   const unshade = endShade(root);
   ctx.root.append(root);
-  let shown = null;
+  let shown: any = null;
   // a way out asked for while the rest of the race runs on (the end shown early): taken
   // once the race is over, so the finished game is sent before the next begins
-  let pending = null;
-  let unwatch = null;
+  let pending: any = null;
+  let unwatch: any = null;
   return {
     show(need, view) {
       if (shown === view) return;

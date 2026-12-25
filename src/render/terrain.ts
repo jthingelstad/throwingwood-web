@@ -24,8 +24,8 @@ function bands(corners, base, vertices, cells, edges) {
   const low = Math.floor(Math.min(toneA, toneB, toneC));
   const high = Math.floor(Math.max(toneA, toneB, toneC));
   for (let level = low + 1; level <= high; level++) {
-    const next = [],
-      band = [];
+    const next: any[] = [],
+      band: any[] = [];
     const cuts = (edges[level + 4] ??= new Map<any, any>());
     for (let j = 0; j < upper.length; j++) {
       const a = upper[j],
@@ -73,10 +73,10 @@ export function terrainView(pitch, side = "A") {
   const obstacles = (pitch.obstacles ?? [])
     .filter((o) => o.kind === "rock" || o.kind === "board")
     .map((o) => ({ ...o, x: turn ? -o.x : o.x, y: turn ? 8 - o.y : o.y }));
-  const vertices = [],
-    cells = [],
-    marks = [],
-    edges = [];
+  const vertices: any[] = [],
+    cells: any[] = [],
+    marks: any[] = [],
+    edges: any[] = [];
   // Since engine 1.11.0 every pitch is flat (h, slopeX and slopeY all 0, never
   // read here), but a scene's material patches (hard, thick) still vary: a pitch
   // with patches keeps its contours of tone, drawn on the plane. One with none

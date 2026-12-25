@@ -1,7 +1,7 @@
 // King Race's views as the engine will give them (MODES.md "Speed Kubb"): what
 // /modes-dev/?mode=speed steps through. Never loaded by the game. `at` is the race
 // clock when the view was taken (ms since GO), for the page with no race clock.
-const lane = (left, splits = [], more: any = {}) => ({
+const lane = (left, splits: any[] = [], more: any = {}) => ({
   down: [],
   left,
   kingOpen: left === 0,

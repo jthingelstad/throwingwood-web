@@ -104,7 +104,7 @@ export function teamOf(id) {
 // The pieces round a raise or a punishment: the others, the king, the kubb.
 // (A punishment need names the king only among its keep-out circles.)
 export function settleItems(need, kubbPose: any = need.pose) {
-  const items = [];
+  const items: any[] = [];
   for (const o of need.others || []) items.push(poseItem(o.id, "kubb", o.pose));
   let king = need.king;
   if (!king) {
@@ -169,5 +169,5 @@ export function punishCamera(n) {
 // centre line where the half is the far one.
 // Lowest on the screen: the camera looks straight down the pitch.
 export function punishNearY(n) {
-  return project(punishCamera(n), 0, punishFar(n) ? 4 : 0, 0)[1];
+  return project(punishCamera(n), 0, punishFar(n) ? 4 : 0, 0)![1];
 }

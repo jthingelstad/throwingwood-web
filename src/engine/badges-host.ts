@@ -57,7 +57,7 @@ export function badgesCaller({
   engine?: any;
   makeWorker?: (...args: any[]) => any;
 } = {}) {
-  let worker = null;
+  let worker: any = null;
   let next = 0;
   const waiting = new Map<any, any>();
   const inline = (method, args) => {

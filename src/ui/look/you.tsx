@@ -31,7 +31,7 @@ import { Art, LinkRow, TabPage, mountScreen, useModel } from "./page.tsx";
 // What the account answers ("Your profile's link is copied."), brought into sight: it
 // stands under the buttons, below the fold of a small phone.
 function Said({ text }: { text?: any }) {
-  const ref = useRef(null);
+  const ref = useRef<any>(null);
   useEffect(() => {
     if (text) ref.current?.scrollIntoView({ block: "nearest" });
   }, [text]);

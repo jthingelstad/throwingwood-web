@@ -26,7 +26,7 @@ export const modeName = (id) => (hasMode(id) ? NAMES[id] : null);
 // deploy build leaves them out of the page's `modeEngine.modes` (tools/build.mjs), so
 // nobody is offered one and a link to one says it is not on the site yet. A local build
 // opens them. Opening a mode is taking its id out of here.
-export const NOT_OPEN = [];
+export const NOT_OPEN: any[] = [];
 
 const loaded = new Map<any, any>();
 

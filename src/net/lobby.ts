@@ -215,7 +215,7 @@ export const addComputer = (
 export const setComputerLevel = (doc, id, level) =>
   write("setComputerLevel", { doc, id, level });
 // To `side` at place `index` in its throwing order (0 first; null: last).
-export const moveComputer = (doc, id, side, index = null) =>
+export const moveComputer = (doc, id, side, index: any = null) =>
   write("moveComputer", { doc, id, side, ...(index == null ? {} : { index }) });
 export const removeComputer = (doc, id) => write("removeComputer", { doc, id });
 
@@ -265,7 +265,7 @@ export function openListing(
 // on the pitch, watchers too, each with its `me`; `engine`: the next match's (engineFor).
 // Since 3.0.3 a seat with no kept name is "Club Bot" when every member announces
 // "botNames", else a generated name from its seat ("Computer" on an engine before 3.0).
-export const lineup = (doc, members, engine = null) =>
+export const lineup = (doc, members, engine: any = null) =>
   roomCall("lineup", { doc, members, ...(engine ? { engine } : {}) });
 
 // The engine's newMatch options for a lineup, on engine `mm` (the room's).
@@ -389,7 +389,7 @@ export const isReplay = (replay) => roomCall("isReplay", { replay });
 // browser's engine saw win match `n`) counts the game in a series, and `again` (PLAY
 // AGAIN, NEXT GAME) asks the host's browser to start the next match at once. An older
 // engine ignores both.
-export const backToLobby = (doc, n, win = null, again = false) =>
+export const backToLobby = (doc, n, win: any = null, again = false) =>
   write(
     "backToLobby",
     again ? { doc, n, win, again: true } : win ? { doc, n, win } : { doc, n },
@@ -399,7 +399,7 @@ export const backToLobby = (doc, n, win = null, again = false) =>
 // play again"): { of, need, played, wins: { A, B }, winner, game, first }, or null on a
 // pitch of one game at a time or an engine without series. `win` counts the result of the
 // match the document holds (the winner card's).
-export function seriesOf(doc, win = null, mm: any = roomEngineMinor()) {
+export function seriesOf(doc, win: any = null, mm: any = roomEngineMinor()) {
   try {
     return roomCall("seriesOf", win ? { doc, win } : { doc }, mm) ?? null;
   } catch (e) {

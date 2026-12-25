@@ -194,11 +194,11 @@ function drawCrater(ctx, cam, kx, B, scene, reduced) {
     N,
   );
   if (lake.length >= 6) fillPolys(ctx, [lake], PAINT.lava[1]);
-  const lit = [],
-    dark = [],
-    mid = [],
-    hot = [],
-    crest = [];
+  const lit: any[] = [],
+    dark: any[] = [],
+    mid: any[] = [],
+    hot: any[] = [],
+    crest: any[] = [];
   for (let n = 0; n < N; n++) {
     const a = WALL[n],
       b = WALL[(n + 1) % N];
@@ -220,8 +220,8 @@ function drawCrater(ctx, cam, kx, B, scene, reduced) {
 
   // the lava's skin: dark plates that drift, and its bright seams
   const t = reduced ? 0 : scene?.time || 0;
-  const plates = [],
-    seams = [];
+  const plates: any[] = [],
+    seams: any[] = [];
   for (let i = 0; i < 40; i++) {
     const th = (i / 40) * TAU + 0.05 * Math.sin(t * 0.12 + i);
     const r = tune.rim + 0.7 + 2.9 * hash(i * 31);
@@ -258,7 +258,7 @@ function drawCrater(ctx, cam, kx, B, scene, reduced) {
     N,
   );
   if (p.length >= 6) fillPolys(ctx, [p], PAINT.ground.rough);
-  const segs = [];
+  const segs: any[] = [];
   for (const line of CRACKS)
     for (let i = 1; i < line.length; i++)
       segs.push(projectSegment(cam, ...line[i - 1], 0, ...line[i], 0));
@@ -295,9 +295,9 @@ function strokeSegs(ctx, segs, color, w) {
 function drawRim(ctx, cam, kx) {
   const near = middleDepth(cam);
   const faces = [[], []],
-    tops = [],
-    glow = [],
-    edges = [];
+    tops: any[] = [],
+    glow: any[] = [],
+    edges: any[] = [];
   for (const b of RIM) {
     if (!ahead(cam, b.in[0], 0, near) || !ahead(cam, b.in[1], 0, near))
       continue;

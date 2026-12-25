@@ -511,8 +511,8 @@ export function mountShell(
     over: null, // "modes" (every mode) or "levels", over the home
   };
   let want = asked !== state.tab ? asked : null;
-  let screen = null; // the tab's screen: { close(why) }
-  let settings = null; // Settings over the tab
+  let screen: any = null; // the tab's screen: { close(why) }
+  let settings: any = null; // Settings over the tab
   let settingsPushed = false; // Settings has a history entry of its own
   let opening = 0; // the newest tab asked for, so a late screen is dropped
 
@@ -715,7 +715,7 @@ export function mountShell(
     draw();
     const opener = open[id];
     if (!opener) return;
-    let s = null;
+    let s: any = null;
     const onClose = (why) => {
       if (screen !== s) return;
       screen = null;

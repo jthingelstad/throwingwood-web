@@ -77,7 +77,7 @@ export class PitchEmotes {
     const now = Date.now();
     if (!bought && now - (this.emoteCardAt ?? 0) < tune.emoteCardGapMs) return;
     this.emoteCardAt = now;
-    let token = null;
+    let token: any = null;
     try {
       token = await this.cardKeep.renew();
     } catch {
@@ -141,7 +141,7 @@ export class PitchEmotes {
   }
 
   botEmoteAsk(this: Pitch, arg) {
-    let r = null;
+    let r: any = null;
     try {
       r = this.game.engine.call("banter", arg);
     } catch {

@@ -98,10 +98,10 @@ export function playingNow(
   };
   let names = houseNames(engine);
   // the game behind the home, which draws the scenes' pictures (setGame)
-  let game = null;
-  let last = null;
-  let lastAt = null;
-  let timer = null;
+  let game: any = null;
+  let last: any = null;
+  let lastAt: any = null;
+  let timer: any = null;
   let busy = false;
 
   const houseList = h("ul.find-list.find-house", { "data-test": "find-house" });
@@ -183,7 +183,7 @@ export function playingNow(
     nearStart,
   );
   // the device's point, once the player has shared it (never kept past the page)
-  let here = null;
+  let here: any = null;
   nearUse.addEventListener("click", async () => {
     nearUse.disabled = true;
     try {
@@ -226,7 +226,7 @@ export function playingNow(
 
   // a row: the pitch's scene as a picture (2.1.2, scene first) when it is known, its
   // words, its buttons. House pitches stay on Park (Jamie, 2026-12-09).
-  function row(text, acts, scene = null, pin = false) {
+  function row(text, acts, scene: any = null, pin = false) {
     const known = scene && Object.hasOwn(SCENE_INFO, scene);
     const thumb = known ? sceneThumb(game, scene) : null;
     if (thumb) thumb.setAttribute("title", sceneName(scene));

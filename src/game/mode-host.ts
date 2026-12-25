@@ -12,7 +12,7 @@ export const MOMENT_MAX_MS = 8000;
 
 // The maker of a mode's scene: the one named (a match's `scene`) when it is the mode's,
 // else its first.
-export function sceneMaker(mod, id = null) {
+export function sceneMaker(mod, id: any = null) {
   const scenes = mod?.scenes ?? {};
   return (
     (Object.hasOwn(scenes, id ?? "") ? scenes[id] : null) ??
@@ -347,7 +347,7 @@ export class ModeHost {
   // The kubb whose box on the screen holds the tap, a finger's width round it, nearest
   // first.
   kubbAt(x, y, slack = 14) {
-    let best = null;
+    let best: any = null;
     for (const it of this.game.items ?? []) {
       if (it?.kind !== "kubb" || it.id == null) continue;
       const b = this.game.pieceBox(it, { h: 0.16 });

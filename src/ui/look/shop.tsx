@@ -156,8 +156,8 @@ function Stage({
   again?: any;
   got?: boolean;
 }) {
-  const [anim, setAnim] = useState(null);
-  const started = useRef(null);
+  const [anim, setAnim] = useState<any>(null);
+  const started = useRef<any>(null);
   // a layout effect: the play starts with the tap's draw, not a frame later
   useLayoutEffect(() => {
     setAnim(null);
@@ -243,7 +243,7 @@ export function EmoteCard({
   const [elsewhere, setElsewhere] = useState(false);
   const [got, setGot] = useState(false);
   const live = useRef(true);
-  const timer = useRef(null);
+  const timer = useRef<any>(null);
   useEffect(
     () => () => {
       live.current = false;

@@ -37,9 +37,9 @@ const back = (u) => {
 
 // A flat ring or disc on the ground at (x, y), r metres, as a path.
 function groundCircle(ctx, cam, x, y, r, z = 0, n = 28) {
-  const xs = [],
-    ys = [],
-    zs = [];
+  const xs: any[] = [],
+    ys: any[] = [],
+    zs: any[] = [];
   for (let i = 0; i < n; i++) {
     const t = (i / n) * TAU;
     xs.push(x + Math.cos(t) * r);
@@ -85,7 +85,7 @@ export function ribbon(points, age, life = 0.45) {
       [p.x - nx * p.half, p.y - ny * p.half],
     ];
   });
-  const out = [];
+  const out: any[] = [];
   for (let i = 1; i < edge.length; i++) {
     const was = edge[i - 1];
     const is = edge[i];
@@ -457,7 +457,7 @@ export class PowerFx {
         this.drawMark(ctx, cam, kx, this.turn(e, scene));
     }
     this.drawFlight(ctx, cam, kx, now, items);
-    const keep = [];
+    const keep: any[] = [];
     for (const m of this.moments) {
       const age = now - m.born;
       if (age < (m.kind === "blast" ? LIFE.scorch : LIFE[m.kind])) keep.push(m);
@@ -476,7 +476,7 @@ export class PowerFx {
   // ---------- the small map ----------
   // The boulder where it stands (an outline until it does), and a shield behind the kubb
   // it is on, until it is used. The map is drawn after the pitch and from the same end.
-  drawMarks(ctx, g, items = []) {
+  drawMarks(ctx, g, items: any[] = []) {
     const at = (p) => [g.x + (p.x + 2.5) * g.s, g.y + (8 - p.y) * g.s];
     ctx.lineJoin = "round";
     if (this.rock) {

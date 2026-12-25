@@ -112,8 +112,8 @@ function Still({ e, w, h }: { e?: any; w?: any; h?: any }) {
 // The one emote, played once as the card opens (src/ui/emotes.ts emotePreview, with no
 // sound: nobody asked for one), its still before and after
 function Played({ e }: { e?: any }) {
-  const [anim, setAnim] = useState(null);
-  const started = useRef(null);
+  const [anim, setAnim] = useState<any>(null);
+  const started = useRef<any>(null);
   useLayoutEffect(() => {
     const preview = emotePreview();
     preview.play(e, (url, go) => {
@@ -253,7 +253,7 @@ export function GiftCard({
   balance?: any;
   onChoose?: any;
 }) {
-  const card = useRef(null);
+  const card = useRef<any>(null);
   // the go button has focus the moment the card is drawn
   useLayoutEffect(() => {
     card.current?.querySelector?.(".lk-gift-go")?.focus?.();

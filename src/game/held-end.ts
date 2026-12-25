@@ -24,7 +24,7 @@ export function holdEnd(
   const cam = shown?.camera;
   if (!reduced || cam?.kind !== "end") return { shown, held: null };
   if (!held) {
-    let f = null;
+    let f: any = null;
     try {
       f = first?.() ?? null;
     } catch {

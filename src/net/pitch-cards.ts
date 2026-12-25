@@ -80,7 +80,7 @@ export class PitchCards {
     // the page's first ask for the profile (main.js loadProfileOnce) naming the card
     // this pitch already joined with: nothing changed
     if (profileName() === this.cardName && this.cardKeep.get()) return;
-    let token = null;
+    let token: any = null;
     try {
       token = await this.cardKeep.renew();
     } catch {
@@ -123,12 +123,12 @@ export class PitchCards {
   // Wood 3.0): { card } a signed-in member's, { bot: level } a bot seat's, {} a guest's
   // grey mark. A match keeps each of its players' as it was at START (takeFaces), so
   // one who drops keeps theirs to the winner card. Only while socialOn("pitches").
-  faceOf(this: Pitch, id, level = null) {
+  faceOf(this: Pitch, id, level: any = null) {
     if (!this.pitches || !id) return null;
     return this.liveFace(id, level) ?? this.faces?.get(id) ?? {};
   }
 
-  liveFace(this: Pitch, id, level = null) {
+  liveFace(this: Pitch, id, level: any = null) {
     if (isSeat(id))
       return {
         bot:
@@ -211,7 +211,7 @@ export class PitchCards {
   ) {
     this.playerSheet?.close();
     this.kingNamesOf();
-    let list = null;
+    let list: any = null;
     try {
       list = this.game.engine.call("badges.list", {});
       if (!list?.badges) list = null;

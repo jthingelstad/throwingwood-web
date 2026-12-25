@@ -223,7 +223,7 @@ export async function badgeMoment({
   if (facts?.ok !== true) return [];
   const list = await call("badges.list", {});
   const defs = new Map<any, any>((list?.badges ?? []).map((d) => [d.id, d]));
-  const out = [];
+  const out: any[] = [];
   for (const rec of facts.seats ?? []) {
     if (!rec || rec.bot || rec.kid) continue;
     // a player with no seat named stands for the one person on a device

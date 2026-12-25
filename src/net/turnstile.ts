@@ -8,7 +8,7 @@
 //   const w = await mountTurnstile(el, { sitekey, script, onToken, onLost })
 //   w.reset()   a fresh check (after a refused send)
 //   w.remove()  takes the widget away
-let loading = null;
+let loading: any = null;
 
 export function loadTurnstile(script, doc: any = globalThis.document) {
   if (globalThis.turnstile) return Promise.resolve(globalThis.turnstile);

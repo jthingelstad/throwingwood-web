@@ -50,8 +50,8 @@ export async function makeNeighboursEngine({
 export function neighboursHost({
   makeEngine = makeNeighboursEngine,
 }: { makeEngine?: (...args: any[]) => any } = {}) {
-  let engine = null;
-  let making = null;
+  let engine: any = null;
+  let making: any = null;
   let chain: Promise<any> = Promise.resolve();
   const answer = async (m) => {
     const gen = m?.gen ?? 0;

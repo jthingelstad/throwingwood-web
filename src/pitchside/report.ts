@@ -52,8 +52,8 @@ function hit(b) {
 }
 
 function turnReport(row, extra) {
-  const first = [],
-    felled = [];
+  const first: any[] = [],
+    felled: any[] = [];
   if (row.inkast > 0) first.push(row.inkast + " in");
   if (row.ink) {
     for (const [key, word] of [

@@ -214,12 +214,12 @@ function matrix(qw, qx, qy, qz) {
 // 2D convex hull (monotone chain) of flat points [x0, y0, x1, y1, ...].
 function hull(pts) {
   const n = pts.length / 2;
-  const idx = [];
+  const idx: any[] = [];
   for (let i = 0; i < n; i++) idx.push(i);
   idx.sort(
     (a, b) => pts[2 * a] - pts[2 * b] || pts[2 * a + 1] - pts[2 * b + 1],
   );
-  const out = [];
+  const out: any[] = [];
   const cross = (o, a, b) =>
     (pts[2 * a] - pts[2 * o]) * (pts[2 * b + 1] - pts[2 * o + 1]) -
     (pts[2 * a + 1] - pts[2 * o + 1]) * (pts[2 * b] - pts[2 * o]);
@@ -315,9 +315,9 @@ export function solid(item, cam, k = 1, profile?) {
   };
 }
 
-function shadowOutline(s, lt: any = DAYLIGHT, terrain = null) {
+function shadowOutline(s, lt: any = DAYLIGHT, terrain: any = null) {
   const v = s.outline ?? s.W;
-  const pts = [];
+  const pts: any[] = [];
   for (let k = 0; k < v.length / 3; k++) {
     let z = v[3 * k + 2];
     if (terrain) {
@@ -352,7 +352,7 @@ export function frontOf(a, b, cam) {
       const l = Math.hypot(n[0], n[1], n[2]);
       if (l > 1e-6) axes.push([n[0] / l, n[1] / l, n[2] / l]);
     }
-  let best = null,
+  let best: any = null,
     bestGap = -Infinity;
   for (const n of axes) {
     const ra =
@@ -393,7 +393,7 @@ export function depthOrder(solids, cam, boxes?) {
   const base = [...Array(n).keys()].sort((i, j) => d[j] - d[i]);
   const rank = new Array(n);
   base.forEach((i, r) => (rank[i] = r));
-  const after = Array.from({ length: n }, () => []); // after[i]: drawn after i
+  const after = Array.from({ length: n }, (): number[] => []); // after[i]: drawn after i
   const indeg = new Array(n).fill(0);
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
@@ -411,18 +411,18 @@ export function depthOrder(solids, cam, boxes?) {
       }
     }
   }
-  const out = [];
+  const out: any[] = [];
   const ready = base.filter((i) => indeg[i] === 0);
   const done = new Array(n).fill(false);
   while (out.length < n) {
     if (ready.length === 0) {
       // a cycle: take the farthest not yet drawn
-      const i = base.find((x) => !done[x]);
+      const i = base.find((x) => !done[x])!;
       ready.push(i);
       indeg[i] = 0;
     }
     ready.sort((a, b) => rank[a] - rank[b]);
-    const i = ready.shift();
+    const i = ready.shift()!;
     if (done[i]) continue;
     done[i] = true;
     out.push(i);
@@ -631,7 +631,7 @@ function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
 // The field lines as segments on the ground: the sidelines, the baselines,
 // the dashed centre line and the advantage line when there is one.
 export function lineSegments(scene) {
-  const segs = [];
+  const segs: any[] = [];
   const line = (x0, y0, x1, y1) => segs.push([x0, y0, x1, y1]);
   line(-2.5, 0, -2.5, 8);
   line(2.5, 0, 2.5, 8);
@@ -713,7 +713,7 @@ function paintTerrainLines(
   terrain,
 ) {
   const w = width / 2;
-  const strokes = [];
+  const strokes: any[] = [];
   ctx.fillStyle = color;
   ctx.beginPath();
   for (const [x0, y0, x1, y1] of segs) {
@@ -755,8 +755,8 @@ function paintTerrainLines(
 // ---------- marks on the ground and in the air ----------
 
 function groundCircle(cam, x, y, r, n = 48) {
-  const xs = [],
-    ys = [];
+  const xs: any[] = [],
+    ys: any[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     xs.push(x + r * Math.cos(a));
@@ -799,8 +799,8 @@ function drawFootprints(ctx, cam, kx, footprints, terrain) {
   for (const fp of footprints) {
     const c = Math.cos(fp.angle || 0),
       s = Math.sin(fp.angle || 0);
-    const xs = [],
-      ys = [];
+    const xs: any[] = [],
+      ys: any[] = [];
     for (const [u, v] of [
       [-h, -h],
       [h, -h],
@@ -1252,7 +1252,7 @@ function projectSolid(cam, s) {
 }
 
 function projectOutline(cam, outline) {
-  const points = [];
+  const points: any[] = [];
   for (let i = 0; i < outline.length; i += 3) {
     const q = project(cam, outline[i], outline[i + 1], outline[i + 2]);
     if (!q) return null;
@@ -1266,7 +1266,7 @@ function projectOutline(cam, outline) {
 export function visibleWoodAt(view, cam, items, geometry, vx, vy) {
   const [x, y] = viewToFrame(view, vx, vy);
   const { k } = viewFit(view);
-  const hits = [];
+  const hits: any[] = [];
   for (const item of items) {
     const s = solid(item, cam, k, geometry?.[item.kind]);
     const p = projectSolid(cam, s);
@@ -1305,7 +1305,7 @@ function faceInfo(s, cam, fi) {
 // A board can straddle the eye plane while most of its inside face is in
 // view. Clip its visible faces separately; a distant rock uses the same path.
 function projectObstacle(cam, s) {
-  const faces = [],
+  const faces: any[] = [],
     box = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < FACES.length; i++) {
     const { F, vis } = faceInfo(s, cam, i);
@@ -1460,7 +1460,7 @@ function drawBox(
   const INK = lit ? lit.ink : paint.ink;
   const bands = set?.bands || null;
   const pal = stake ? paint.stake : WOOD;
-  const faces = [];
+  const faces: any[] = [];
   for (let fi = 0; fi < 6; fi++) {
     const f = faceInfo(s, cam, fi);
     if (f.vis) faces.push(f);
@@ -1616,7 +1616,7 @@ function drawKing(
   const R: Record<string, any> = {};
   for (const key in U) {
     const u = U[key];
-    const pts = [];
+    const pts: any[] = [];
     for (let k = 0; k < 4; k++) {
       const p = project(
         cam,
@@ -2018,9 +2018,9 @@ function mirror(s) {
   };
 }
 function drawReflections(ctx, cam, kx, B, shown, drawPiece, alpha) {
-  const m = [],
-    P = [],
-    boxes = [];
+  const m: any[] = [],
+    P: any[] = [],
+    boxes: any[] = [];
   for (const s of shown) {
     if (s.item.kind === "stake") continue;
     const r = mirror(s);
@@ -2268,9 +2268,9 @@ function drawSolids(
   if (soft) ctx.restore();
 
   // the pieces in depth order
-  const shown = [],
-    projs = [],
-    boxes = [];
+  const shown: any[] = [],
+    projs: any[] = [],
+    boxes: any[] = [];
   for (const s of solids) {
     const P =
       s.item.kind === "rock" ||

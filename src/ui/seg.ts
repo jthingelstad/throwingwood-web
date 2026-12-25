@@ -97,7 +97,7 @@ export function segBar({
 
   function onKey(e) {
     const i = choices.findIndex(([v]) => v === current);
-    let j = null;
+    let j: any = null;
     if (e.key in NEXT) j = (i + NEXT[e.key] + choices.length) % choices.length;
     else if (keyNamed("first", e)) j = 0;
     else if (keyNamed("last", e)) j = choices.length - 1;

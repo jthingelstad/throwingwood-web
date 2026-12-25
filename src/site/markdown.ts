@@ -99,7 +99,7 @@ function list(lines, ordered) {
 
 // A definition list: blocks of a term line and ": " lines, one after another.
 function definitions(block) {
-  const out = [];
+  const out: any[] = [];
   for (const line of block) {
     if (line.startsWith(": ")) out.push(`<dd>${inline(line.slice(2))}</dd>`);
     else out.push(`<dt>${inline(line)}</dt>`);
@@ -117,7 +117,7 @@ export function render(body, words: any = {}) {
     .trim()
     .split(/\n\s*\n/)
     .map((b) => b.split("\n"));
-  const merged = [];
+  const merged: any[] = [];
   for (const b of blocks) {
     const isDef = b.length >= 2 && b.slice(1).every((l) => l.startsWith(": "));
     const last = merged.at(-1);

@@ -50,7 +50,7 @@ export const strengthShare = (strength) => {
 // that toppled with no hit listed (none should) still knocks at its toppleT.
 export function cuesOf(rec) {
   if (!rec) return [];
-  const out = [];
+  const out: any[] = [];
   const pid = rec.projectile?.id;
   const bodies = new Map<any, any>((rec.bodies || []).map((b) => [b.id, b]));
   const heard = new Set<any>();

@@ -87,7 +87,7 @@ export class PitchResult {
     this.momentFor = m.n;
     if (!this.pitch.endCard) return;
     // what the badges call puts on this match's card, kept for a card made again
-    const extras = (this.endExtras = {
+    const extras: Record<string, any> = (this.endExtras = {
       n: m.n,
       guest: null,
       badges: null,
@@ -186,7 +186,7 @@ export class PitchResult {
     if (!self || !this.current(m.n)) return null;
     const mine = self.mine;
     const members = this.room?.members ?? [];
-    const players = [];
+    const players: any[] = [];
     for (const side of ["A", "B"])
       (m.players?.[side] ?? []).forEach((p, i) => {
         if (!p || p.cpu) return;

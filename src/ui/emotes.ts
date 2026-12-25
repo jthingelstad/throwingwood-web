@@ -103,7 +103,7 @@ export const reduced = () =>
 // The bubble every list draws under a still: the catalog's tail-free one in the
 // emote's tier's outline (docs/EMOTES.md), else the plain one, else the crowd's, never
 // none. With no emote (an empty favorite's place) the plain one.
-export const listShell = (cat, e = null) =>
+export const listShell = (cat, e: any = null) =>
   (e?.tier ? cat?.tierShells?.[e.tier]?.list : null) ??
   cat?.shells?.list ??
   cat?.shells?.crowd ??
@@ -393,7 +393,7 @@ export class EmoteBar {
         tiles[0]?.focus({ preventScroll: true });
     };
     // a swipe across the pages: one page on, or back, for a move mostly sideways
-    let down = null;
+    let down: any = null;
     view.addEventListener("pointerdown", (e) => {
       swiped = false;
       down = { x: e.clientX ?? 0, y: e.clientY ?? 0 };
@@ -635,7 +635,7 @@ export class EmotePlaces {
 
   // id: the emote; who: the sender's name (or null); side: at the crowd's place, the
   // screen's side a watcher's comes in from ("left" or "right", crowdSide)
-  play(place, id, who = null, { side = "right" }: { side?: string } = {}) {
+  play(place, id, who: any = null, { side = "right" }: { side?: string } = {}) {
     const p = this.places[place];
     const cat = this.catalog.current();
     const e = cat?.byId.get(id);
@@ -772,7 +772,7 @@ export class EmotePlaces {
 
   // n: the play whose time is up (its sound has ended with it); none: cleared now (a
   // replay's BACK, the match over), its sound faded out at once
-  clear(place, n = null) {
+  clear(place, n: any = null) {
     const p = this.places[place];
     if (!p || (n != null && p.n !== n)) return;
     if (n == null) this.sounds?.stop(place);
@@ -827,13 +827,13 @@ export function lockerModel({
   catalog?: any;
   onChanged?: any;
 }) {
-  let cat = null;
-  let mine = null; // the api's answer
+  let cat: any = null;
+  let mine: any = null; // the api's answer
   let said = "";
   let failed = false;
   let saving = Promise.resolve();
-  let confirmed = [];
-  let wantFav = null; // the newest favorites not yet saved
+  let confirmed: any[] = [];
+  let wantFav: any = null; // the newest favorites not yet saved
   let stopped = false;
   // counts this page's saves and purchases: a background answer asked before one is old
   let mineFrom = 0;
@@ -941,7 +941,7 @@ export function lockerModel({
     said = "";
     const firstAsk = ++mineFrom;
     // a newer answer heard before the catalog is in is the one the Locker opens with
-    let latest = null;
+    let latest: any = null;
     Promise.all([
       catalog.load(),
       api.mine({
@@ -1033,8 +1033,8 @@ export function emotePreview({
   waitMs?: number;
 } = {}) {
   let n = 0;
-  let url = null;
-  let timer = null;
+  let url: any = null;
+  let timer: any = null;
   const drop = () => {
     clearTimeout(timer);
     timer = null;

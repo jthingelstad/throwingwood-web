@@ -176,7 +176,7 @@ export interface Pitch
     PitchLobby,
     PitchCards {}
 export class Pitch {
-  declare linkPin: string;
+  declare linkPin: string | null;
   declare newestEngine: any;
   declare matchMm: any;
   declare engineWait: any;
@@ -208,7 +208,7 @@ export class Pitch {
   declare welcomes: boolean;
   declare aimOut: AimSender;
   declare aimIn: AimBuffer;
-  declare view: WatchView;
+  declare view: WatchView | null;
   declare log: any;
   declare room: any;
   declare apiUrl: any;
@@ -264,7 +264,7 @@ export class Pitch {
   declare hashGameDone: string;
   declare stopEmotes: any;
   declare roomKey: any;
-  declare blockedKey: string;
+  declare blockedKey: string | null;
   declare freshness: any;
   declare togoKept: any;
   declare prefetching: any;
@@ -290,7 +290,7 @@ export class Pitch {
   declare drainTimer: any;
   declare enteredHost: any;
   declare countedMatch: any;
-  declare openKey: string;
+  declare openKey: string | null;
   declare openHost: any;
   declare outOfStepHost: boolean;
   declare hostCard: any;
@@ -506,7 +506,7 @@ export class Pitch {
     // a watcher's too (3.0: a signed-in watcher shows by their card in the Watching
     // list and the Crowd; the pitch server reads a card on any role's join and gives a
     // watcher no seat for it, PROTOCOL.md 3b)
-    let cardName = null;
+    let cardName: any = null;
     if (this.pitches && this.accountUrl) {
       this.finding = findingApi({
         base: this.accountUrl,
@@ -987,7 +987,7 @@ export class Pitch {
     this.owned = null;
     this.askedRecord = false;
     this.renderLobby();
-    let rec = null;
+    let rec: any = null;
     try {
       rec = await this.finding.pitchRecord(this.code);
     } catch {
@@ -1490,15 +1490,15 @@ export class Pitch {
       id === r.you ? this.carries : carriedBy(byId.get(id)?.me);
     const missing = [...new Set([...e.missing, ...e.unknown])];
     const mine = this.carries[0];
-    const lines = [];
+    const lines: any[] = [];
     if (missing.includes(r.you))
       lines.push(
         phrase(
           "This pitch needs the newest version of the game. Reload the page to update.",
         ),
       );
-    const older = [];
-    const newer = [];
+    const older: any[] = [];
+    const newer: any[] = [];
     for (const id of missing) {
       if (id === r.you) continue;
       const list = carriedOf(id);
@@ -1523,7 +1523,7 @@ export class Pitch {
   }
 
   // A refused version can only be watched if its snapshot was readable.
-  showVersion(p, after = null) {
+  showVersion(p, after: any = null) {
     const v = versionNotice(p.engine, p.match, p.why, !p.unreadable);
     this.note("engine", p.why, p.match ?? null);
     const close = this.cards.notice({
@@ -1589,7 +1589,7 @@ export class Pitch {
     const mm = e.engine;
     // the room's engine first: startCheck is that engine's own call, and an older one
     // answers only once it has loaded (the lobby's prefetch may not be done, or failed)
-    let engine = null;
+    let engine: any = null;
     this.starting = true;
     try {
       engine = await this.engineOf(mm);
@@ -1724,8 +1724,8 @@ export class Pitch {
     this.takeFaces(header.match);
     this.newLog(n, hash, meta);
     const lanes = this.lanesFor();
-    let r = null;
-    let why = null;
+    let r: any = null;
+    let why: any = null;
     let said = "";
     try {
       r = await room.start({ doc: header, n, h: hash, snap, meta, lanes });
@@ -2232,7 +2232,7 @@ export class Pitch {
   // This browser's actions after the head `match` that the pitch has not answered, as
   // { seq, h }, when they follow on from it one by one; [] otherwise.
   ownAhead(match) {
-    const out = [];
+    const out: any[] = [];
     let seq = match.seq;
     const mine = (this.room.pending ?? [])
       .filter((p) => p.n === match.n && p.seq > match.seq)
@@ -2589,7 +2589,7 @@ export class Pitch {
   keepGame(m, mm) {
     const side = this.sideHere();
     if (!side || this.refused) return;
-    let sr = null;
+    let sr: any = null;
     try {
       sr = seriesOf(this.room?.doc, null, mm);
     } catch {
@@ -2615,7 +2615,7 @@ export class Pitch {
     if (!m.fresh || !this.sideHere() || this.refused) return;
     if (kid) return counter().action("match_started_kid");
     counter().action("match_started_online");
-    let scene = null;
+    let scene: any = null;
     try {
       scene = sceneAction(sceneId(optionsOf(this.room.doc, mm)?.scene));
     } catch {

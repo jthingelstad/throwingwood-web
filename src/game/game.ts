@@ -989,7 +989,7 @@ export class Game {
   // The engine gives every camera and the pitch in its fixed view from then
   // on (vendor/engine/session/wide.lua); what this Game already holds is fetched again.
   applyWide() {
-    let next = null;
+    let next: any = null;
     if (this.wideWanted && this.W > 0) {
       const box = wideBox(this.W, this.H, this.L?.safe);
       const key = [box.left, box.top, box.right, box.bottom]
@@ -1154,7 +1154,7 @@ export class Game {
   // then: with an applyFrom that went in flight (engine 1.7.0's sliced throws), the
   // answer returned is { inFlight } and `then(answer)` is called with apply's own answer
   // once the throw is computed (src/net/pitch.ts goes on from there). Else not called.
-  applyRemote(action, trust = null, then = null) {
+  applyRemote(action, trust: any = null, then: any = null) {
     if (action instanceof Queued)
       return this.applyRemote(action.a, action.trust, then);
     if (this.racing && !this.engine.job && this.phase !== "lift")
@@ -1448,7 +1448,7 @@ export class Game {
   // one, joined or reloaded): what its last one did is not news (ModeHost.enter)
   adopt(
     snapshotText,
-    trail = null,
+    trail: any = null,
     { partWay = false }: { partWay?: boolean } = {},
   ) {
     // a race's own throw still being computed is finished first, so its actions go out
@@ -1497,7 +1497,7 @@ export class Game {
 
   // `own`: the hash the engine gave just after this action (a race's frame makes several
   // at once, engine 4.0.6), else the engine's as it stands
-  emit(action, own = null) {
+  emit(action, own: any = null) {
     if (!action) return;
     const snap = this.track(action, own);
     if (!this.onAction) return;
@@ -1523,7 +1523,7 @@ export class Game {
 
   // An action applied to the engine (here or elsewhere). Returns a match's
   // snapshot after it. `own`: the hash just after it, when the engine gave one (emit).
-  track(action, own = null) {
+  track(action, own: any = null) {
     // a breadcrumb for an error report: the action's type only (src/net/crumbs.ts)
     crumb("play", action?.type);
     const t = this.trail;
@@ -1549,7 +1549,7 @@ export class Game {
   matchStart() {
     const text = this.trail?.start ?? null;
     if (this.startOf?.text === text) return this.startOf.start;
-    let start = null;
+    let start: any = null;
     try {
       start = JSON.parse(text ?? "null")?.opts?.start ?? null;
     } catch {
@@ -2552,7 +2552,7 @@ export class Game {
     const aim = this.out?.aim;
     const kubb = aim?.projectile === "kubb";
     const c = controlOf(aim?.controls, sl.what, kubb);
-    let r = null;
+    let r: any = null;
     if (c) r = this.setControl(sl.what, kubb, valueAt(c, sl.f));
     else if (sl.what === "arc") r = this.engine.setArc(releaseAt(sl.f));
     else {
@@ -2567,7 +2567,7 @@ export class Game {
   // rec null: a throw in flight (engine 1.7.0's sliced throws), drawn from what is
   // computed (shownAt) until its recording comes (fillPlayback): no knocks, bursts or
   // length yet.
-  startPlayback(rec, local, out = null) {
+  startPlayback(rec, local, out: any = null) {
     this.liftState = null;
     const pending = !rec;
     const ordinal =
@@ -3121,7 +3121,7 @@ export class Game {
 
   raiseAt(x, y) {
     const n = this.raiseNeed();
-    let best = null,
+    let best: any = null,
       bd = 0.45;
     (n.ends || []).forEach((e, i) => {
       const d = Math.hypot(e.pose.x - x, e.pose.y - y);
@@ -3542,7 +3542,7 @@ export class Game {
   // op: what fn does, for the trail ({ type: "reset" }, { type: "drill", on },
   // { type: "surface", surface }).
   // done: called once the change is made (the practice tray marks its buttons).
-  practiceDo(fn, op = null, done = null) {
+  practiceDo(fn, op: any = null, done: any = null) {
     if (this.mode !== "practice") return;
     if (this.whilePlaying(() => this.practiceDo(fn, op, done))) return;
     if (this.phase !== "aim") return;
@@ -4300,7 +4300,7 @@ export class Game {
   neighboursInFlight() {
     const d = this.nbDrawn;
     if (!d || !this.view) return [];
-    const out = [];
+    const out: any[] = [];
     for (const p of d.field) {
       const rec = this.nb?.fieldData?.byId.get(p.id)?.rec;
       if (!rec) continue;
@@ -4415,7 +4415,7 @@ export class Game {
     });
     this.css();
     const watching = !may || !!aim.watching;
-    let coach = null;
+    let coach: any = null;
     if (this.scenery) {
       this.meterShown = null;
     } else if (!wide && covered) {
@@ -4982,9 +4982,9 @@ export class Game {
       }
     }
     const touch = e.pointerType !== "mouse";
-    let kind = null;
-    let raiseShape = null;
-    let stroke = null;
+    let kind: any = null;
+    let raiseShape: any = null;
+    let stroke: any = null;
     if (this.phase === "aim" && this.mayAct()) {
       this.nudge.input();
       const linear = this.L.meter === "linear";
@@ -5085,7 +5085,7 @@ export class Game {
       !this.wide &&
       dragCamera &&
       aimAxes(dragCamera);
-    let rel = null;
+    let rel: any = null;
     if (touch && (kind === "target" || kind === "tap")) {
       const at = this.screenOf(this.out?.aim?.marker);
       if (at) rel = { x: at.x, y: at.y, cam: this.aimCameraShown() };
@@ -5167,8 +5167,8 @@ export class Game {
   pieceBox(pt, { hw = 0.06, h = 0.34 }: { hw?: number; h?: number } = {}) {
     const camera = this.aimCameraShown();
     if (!pt || !camera) return null;
-    const xs = [];
-    const ys = [];
+    const xs: any[] = [];
+    const ys: any[] = [];
     for (const dx of [-hw, hw])
       for (const dy of [-hw, hw])
         for (const z of [0, h]) {

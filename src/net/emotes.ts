@@ -67,7 +67,7 @@ const assetPath = (path, url) =>
 
 const PREVIEW_KEY = "emotesPreview";
 const gate = new Set<any>();
-let wasOn = null;
+let wasOn: any = null;
 
 export function emotesOn() {
   return socialOn("emotes") || prefs.get(PREVIEW_KEY, false) === true;
@@ -105,7 +105,7 @@ export function onEmotesGate(fn) {
 // An emote bought in the shop: a pitch open in this page asks for a new card (the card
 // carries what the player owns) and joins again.
 const boughtHeard = new Set<any>();
-export function emotesBought(id = null) {
+export function emotesBought(id: any = null) {
   for (const fn of boughtHeard) {
     try {
       fn(id);
@@ -165,7 +165,7 @@ export function readCatalog(json, url = EMOTES_URL) {
     return null;
   if (!Array.isArray(json.emotes)) return null;
   const at = (path) => assetPath(path, url);
-  const list = [];
+  const list: any[] = [];
   const byId = new Map<any, any>();
   for (const e of json.emotes) {
     if (!e || typeof e !== "object" || !ID.test(e.id ?? "")) continue;
@@ -255,7 +255,7 @@ export function readCatalog(json, url = EMOTES_URL) {
 // content-addressed WAV. null when the index is for another catalog revision, another
 // schemaVersion or another format: every emote is then silent. An entry that is not
 // right is left out (that emote is silent); an id the catalog does not have is ignored.
-export function readSoundIndex(json, cat, url = null) {
+export function readSoundIndex(json, cat, url: any = null) {
   if (!cat || !json || typeof json !== "object") return null;
   if (json.schemaVersion !== SOUNDS_SCHEMA) return null;
   if (typeof json.catalogRevision !== "string" || !cat.revision) return null;
@@ -313,13 +313,13 @@ export function createEmoteCatalog({
   fetch?: (...args: any[]) => any;
   makeUrl?: (...args: any[]) => any;
 } = {}) {
-  let good = null;
+  let good: any = null;
   let refreshAt = 0;
-  let asking = null;
+  let asking: any = null;
   const kept = new Map<any, any>(); // animation URL -> Promise<Blob|null>
   const heard = new Map<any, any>(); // id -> Promise<ArrayBuffer|null>, a sound's checked bytes
-  let index = null; // { revision, map }: the sound index read for that catalog
-  let indexAsk = null;
+  let index: any = null; // { revision, map }: the sound index read for that catalog
+  let indexAsk: any = null;
 
   function load({ again = false }: { again?: boolean } = {}) {
     if (good && !again && Date.now() < refreshAt) return Promise.resolve(good);
@@ -468,7 +468,7 @@ export function createEmoteCatalog({
   };
 }
 
-let shared = null;
+let shared: any = null;
 export function emoteCatalog() {
   shared ??= createEmoteCatalog();
   return shared;
@@ -534,7 +534,7 @@ export function mineOf(cat, mine) {
   );
   // the free eight are every account's, whatever the answer says
   for (const id of cat?.free ?? []) owned.add(id);
-  const fav = [];
+  const fav: any[] = [];
   for (const id of Array.isArray(mine?.fav) ? mine.fav : [])
     if (owned.has(id) && !fav.includes(id) && fav.length < emoteTune.favMax)
       fav.push(id);
@@ -622,7 +622,7 @@ export function replayEmoteDelayMs(d, speed = 1) {
 // A replay answer's emotes, checked: known ids, in the order they were sent.
 export function replayEmotes(list, cat) {
   if (!Array.isArray(list)) return [];
-  const out = [];
+  const out: any[] = [];
   for (const e of list) {
     if (!e || typeof e !== "object") continue;
     if (!Number.isSafeInteger(e.s) || e.s < 0) continue;

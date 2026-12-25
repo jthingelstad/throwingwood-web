@@ -104,7 +104,7 @@ function polyPath(ctx, flat) {
 
 // The stars: directions on the sphere (a band below the horizon too: the sky
 // shows past the clearing's rim), brightness, colour and twinkle, made once.
-let STARS = null;
+let STARS: any = null;
 function stars() {
   if (STARS) return STARS;
   const n = tune.stars;
@@ -166,7 +166,7 @@ function stars() {
 }
 
 const pt = [0, 0];
-let VIS = null;
+let VIS: any = null;
 function visible(n) {
   if (!VIS || VIS.i.length < n)
     VIS = {
@@ -246,7 +246,7 @@ function skySoft(ctx, cam, B, Bf) {
     w = B.right - B.left + 4;
   let y = B.top - 2,
     from = y,
-    last = null;
+    last: any = null;
   const end = B.bottom + 2;
   for (;;) {
     const c =
@@ -434,7 +434,7 @@ const ALL = 0,
   TWINKLE = 2;
 const SOFT = 1,
   SHARP = 2;
-const SKY = { key: "", seen: 0, canvas: null };
+const SKY: Record<string, any> = { key: "", seen: 0, canvas: null };
 function skyRows(cam, t, H) {
   let low = -Infinity;
   for (const [x, y] of [
@@ -524,7 +524,7 @@ function rectPoly(cam, x0, y0, x1, y1) {
 }
 // the rim's silhouette, one strip per side: along the side on the ground,
 // back along its tufts (made once)
-let RIM = null;
+let RIM: any = null;
 function rim() {
   if (RIM) return RIM;
   const sides = [
@@ -536,9 +536,9 @@ function rim() {
   RIM = sides.map(([x0, y0, x1, y1], si) => {
     const len = Math.hypot(x1 - x0, y1 - y0);
     const n = Math.ceil(len / tune.rimStep);
-    const xs = [],
-      ys = [],
-      zs = [];
+    const xs: any[] = [],
+      ys: any[] = [],
+      zs: any[] = [];
     for (let i = 0; i <= n; i++) {
       xs.push(x0 + ((x1 - x0) * i) / n);
       ys.push(y0 + ((y1 - y0) * i) / n);
@@ -596,7 +596,7 @@ function drawRough(ctx, cam, kx, B, G) {
 }
 
 // The moon's pool: the frame's middle lit, its edges falling into the dark.
-let VIGNETTE = null,
+let VIGNETTE: any = null,
   vignetteAt = -1;
 function drawLightGround(ctx, cam, kx, B) {
   // a small canvas of the gradient, stretched: a smooth fall scales cleanly

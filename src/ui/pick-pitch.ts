@@ -142,19 +142,19 @@ export function mountPickPitch(
   }
 
   let filter = "all";
-  let scene = null;
-  let q = "";
+  let scene: any = null;
+  let q: string | undefined = "";
   let house: Record<string, any> = {};
   let you = signedIn; // null: not known yet
-  let rows = [];
-  let next = null;
-  let total = null;
-  let fallback = [];
+  let rows: any[] = [];
+  let next: any = null;
+  let total: any = null;
+  let fallback: any[] = [];
   let asking = 0; // the newest ask's number: an older answer is dropped
   let state = "loading";
-  let point = null;
-  let timer = null;
-  let searchTimer = null;
+  let point: any = null;
+  let timer: any = null;
+  let searchTimer: any = null;
   let stopped = false;
   let paged = false; // SHOW 20 MORE was pressed: the list is no longer asked again
 
@@ -164,7 +164,7 @@ export function mountPickPitch(
   const pic = (id) => scenePicture(id ?? "day", { cls: "pick-pic" });
   const lineEl = (row) => {
     const parts = rowLine(row, { sceneName, filter });
-    const out = [];
+    const out: any[] = [];
     parts.forEach((p, i) => {
       if (i) out.push(" · ");
       if (p?.pin) out.push(lockIcon(), W.pin);

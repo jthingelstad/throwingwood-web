@@ -22,12 +22,12 @@ import {
 export function gameInput(ui) {
   const read = controllerReader();
   const root = document.documentElement;
-  let game = null,
-    family = null,
+  let game: any = null,
+    family: any = null,
     plan = "arc",
     handoff = false;
-  let lastFocus = null,
-    lastPosition = null;
+  let lastFocus: any = null,
+    lastPosition: any = null;
   const badge = document.createElement("span");
   badge.className = "focus-glyph";
   badge.setAttribute("aria-hidden", "true");
@@ -79,7 +79,7 @@ export function gameInput(ui) {
   // that has the focus from a click, or got it back from a sheet that closed, gives it up
   // to the throw (the button over the pitch says "Space THROW").
   let tabbing = false,
-    tabbed = null;
+    tabbed: any = null;
   document.addEventListener("focusin", (e) => {
     tabbed = tabbing ? e.target : null;
   });

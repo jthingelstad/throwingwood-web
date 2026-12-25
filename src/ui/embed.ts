@@ -14,7 +14,7 @@ export const EMBED_ORIGIN = "https://play.throwingwood.com";
 export const SITE_ORIGIN = "https://throwingwood.com";
 
 // The snippet: full width, 16:10, loaded when it scrolls near, asking for nothing.
-export function embedSnippet(code, n = null) {
+export function embedSnippet(code, n: any = null) {
   return `<iframe src="${EMBED_ORIGIN}/e/${code}${n ? `#${n}` : ""}" title="${phrase("A match of Kubb: Throwing Wood")}" width="100%" style="aspect-ratio: 16 / 10; border: 0;" loading="lazy" allow=""></iframe>`;
 }
 

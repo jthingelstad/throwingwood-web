@@ -41,7 +41,7 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 export class AimSender {
   declare gapMs: number;
   declare last: any;
-  declare key: string;
+  declare key: string | null;
   declare k: number;
 
   constructor({ hz = aimTune.hz }: { hz?: number } = {}) {
@@ -103,7 +103,7 @@ export class AimBuffer {
   declare tune: any;
   declare samples: any;
   declare gaps: any;
-  declare offset: number;
+  declare offset: number | null;
   declare drawn: any;
 
   constructor(tune: any = {}) {

@@ -24,8 +24,8 @@ import { registerBadgeIcons } from "../ui/art.ts";
 export const BADGES_PATH = "/badges.json";
 const TEXT_MAX = 64 * 1024;
 
-let served = null;
-let loading = null;
+let served: any = null;
+let loading: any = null;
 let refreshAt = 0;
 
 const str = (v, max) =>
@@ -41,7 +41,7 @@ export function readBadgeList(text) {
   }
   if (!x || typeof x !== "object" || x.v !== LIST_VERSION) return null;
   if (!Array.isArray(x.badges) || x.badges.length > BADGES_MAX) return null;
-  const badges = [];
+  const badges: any[] = [];
   for (const b of x.badges) {
     if (!BADGE_ID.test(b?.id ?? "")) continue;
     const name = str(b.name, 32);
@@ -125,7 +125,7 @@ export function useBadgeList(list) {
   if (list) registerBadgeIcons(list);
 }
 
-export function badgeList(engineList = null) {
+export function badgeList(engineList: any = null) {
   if (served) return served;
   return engineList?.badges ? servedList(engineList) : null;
 }

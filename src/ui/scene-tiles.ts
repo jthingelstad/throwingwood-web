@@ -183,7 +183,7 @@ export function sceneTiles({
     : allowUnselected
       ? null
       : choices[0][0];
-  const canvases = [];
+  const canvases: any[] = [];
   const btns = choices.map(([v, label]) => {
     // a scene's own picture (src/ui/scene-picture.ts), the same everywhere
     const pic = image?.(v) ?? (paint ? null : scenePicture(v));

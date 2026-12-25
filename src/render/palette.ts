@@ -135,7 +135,7 @@ function reskin(into, day, over) {
   for (const k of Object.keys(into)) if (!(k in day)) delete into[k];
   Object.assign(into, day, over);
 }
-export function useSkin(skin = null) {
+export function useSkin(skin: any = null) {
   // the teams' colours too, for a scene that has none (Black & White)
   reskin(TEAM.A, DAY_SKIN.team.A, skin?.team?.A);
   reskin(TEAM.B, DAY_SKIN.team.B, skin?.team?.B);

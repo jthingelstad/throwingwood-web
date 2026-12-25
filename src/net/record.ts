@@ -56,19 +56,19 @@ export function matchRecord({
   const trail = game.trail;
   if (trail?.kind !== "match" || !GAME_MODES.includes(mode)) return null;
   const engine = game.engine;
-  let sheet = null;
+  let sheet: any = null;
   try {
     sheet = engine.sheet();
   } catch {
     sheet = null;
   }
-  let options = null;
+  let options: any = null;
   try {
     options = JSON.parse(trail.start).opts ?? null;
   } catch {
     options = null;
   }
-  let hash = null;
+  let hash: any = null;
   try {
     hash = engine.hash().hash;
   } catch {
@@ -77,7 +77,7 @@ export function matchRecord({
   const need = game.need || {};
   // the last snapshot, once the match is over: the api pays its badges and chips from it at
   // once and plays start + actions through after (backend/api/API.md "Badges")
-  let final = null;
+  let final: any = null;
   if (need.kind === "over") {
     try {
       final = engine.snapshot();

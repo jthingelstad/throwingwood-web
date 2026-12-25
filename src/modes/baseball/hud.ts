@@ -34,7 +34,7 @@ export function hud(ctx, park) {
   const doc = document.documentElement;
   // The rail has its own ResizeObserver. Let WebKit finish delivering
   // both measurements before resizing the rail under the score.
-  let pending = null;
+  let pending: any = null;
   const sized = () => {
     if (pending !== null) return;
     pending = requestAnimationFrame(() => {
@@ -47,8 +47,8 @@ export function hud(ctx, park) {
   seen?.observe(box);
 
   let key = "";
-  let was = null; // the view shown before
-  let opening = null;
+  let was: any = null; // the view shown before
+  let opening: any = null;
 
   function footOf(view) {
     if (view.phase === "lag" || view.phase === "choose")

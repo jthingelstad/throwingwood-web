@@ -135,7 +135,7 @@ export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 // The request bodies for `events` (at most MAX_EVENTS each; one over MAX_BYTES dropped).
 export function bodies(events, key) {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < events.length; i += MAX_EVENTS) {
     const body = JSON.stringify({
       platform: PLATFORM,

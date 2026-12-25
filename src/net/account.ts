@@ -271,7 +271,7 @@ export function accountApi({
     },
     // (3.0 polish) GET account/games: the account's games log, 20 a page, newest
     // first (API.md "Your games") -> { games, next }
-    games(cursor = null) {
+    games(cursor: any = null) {
       return call<"GET /account/games">(
         "account/games",
         cursor ? { query: { cursor } } : {},

@@ -47,7 +47,7 @@ export const knownText = (text) =>
 
 export function openSheet(root, opts) {
   const { game, engine = game.engine } = opts;
-  let sheet = null;
+  let sheet: any = null;
   try {
     sheet = engine.sheet();
   } catch (err) {
@@ -101,7 +101,7 @@ export function openSheet(root, opts) {
       if (!positions) toggle.click();
       const range = document.createRange();
       range.selectNodeContents(text);
-      const sel = window.getSelection();
+      const sel = window.getSelection()!;
       sel.removeAllRanges();
       sel.addRange(range);
       status.textContent = phrase(

@@ -19,7 +19,7 @@ function NewPlayer({
   onSignedIn?: any;
 }) {
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<any>(null);
 
   async function create() {
     if (busy) return;
@@ -74,6 +74,6 @@ export function offerPlayer(card, props) {
   const { el } = element(NewPlayer, props);
   card.replaceChildren(el);
   (el as HTMLElement)
-    .querySelector<HTMLElement>("[data-default]")
+    .querySelector<HTMLElement>("[data-default]")!
     .focus({ preventScroll: true });
 }
