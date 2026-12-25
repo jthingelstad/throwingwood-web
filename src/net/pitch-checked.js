@@ -167,6 +167,38 @@ export class PitchChecked {
     this.rebuilt(m, acts, start, r);
   }
 
+  // Arriving at a match under way or over: until its log is in and made again nothing of
+  // it can be drawn, and what is on the screen is the lobby's practice pitch. The page's
+  // own loading card stands over it meanwhile, a few seconds at most (tune.coverMs).
+  coverRebuild() {
+    if (this.cover || !(this.rebuilding || this.rebuildWait)) return;
+    const el = h(
+      "div.loading.match-loading",
+      { "data-test": "match-loading", role: "status" },
+      h("h1.display.loading-title", "Kubb", h("span", "Throwing Wood")),
+      h("p.loading-text", phrase("Setting out the pitch...")),
+    );
+    this.ui.append(el);
+    const since = Date.now();
+    const timer = setInterval(() => {
+      if (
+        this.mode === "match" &&
+        (this.rebuilding || this.rebuildWait) &&
+        Date.now() - since < tune.coverMs
+      )
+        return;
+      this.uncover();
+    }, 50);
+    this.cover = { el, timer };
+  }
+
+  uncover() {
+    if (!this.cover) return;
+    clearInterval(this.cover.timer);
+    this.cover.el.remove();
+    this.cover = null;
+  }
+
   // A sliced rebuild whose job went with its session (a match adopted over it): it is
   // over, and what came in meanwhile is taken as it would have been.
   rebuildDropped() {
@@ -178,6 +210,7 @@ export class PitchChecked {
 
   // The rest of rebuildMatch, with rebuild's answer `r`.
   rebuilt(m, acts, start, r) {
+    this.uncover();
     // what came in after this head stays queued; what it covers is in the rebuild
     this.queue = this.queue.filter((e) => e.seq > m.seq);
     // r.ok: every action of the log was taken, every hash agreed, the start was h0.

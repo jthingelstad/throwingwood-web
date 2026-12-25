@@ -243,6 +243,7 @@ export class ReplayPlayer {
     g.seat = NOBODY;
     g.onAction = null;
     g.whoActs = whoActs;
+    g.replayed = true;
     g.localSide = null;
     g.zen = null;
     g.noCards = true;
@@ -390,6 +391,7 @@ export class ReplayPlayer {
     this.places?.destroy();
     this.places = null;
     this.emotes = null;
+    this.game.replayed = false;
     this.root.classList.remove("replaying");
     g.setWide(s.wideWanted);
   }
