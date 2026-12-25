@@ -12,7 +12,7 @@
 // the seats' plain rules are src/ui/lobby-words.js.
 import { phrase, sentence } from "../game/translate.js";
 import { signal } from "@preact/signals";
-import { bot, botName } from "./bot-words.js";
+import { bot, botName, seatLabel } from "./bot-words.js";
 import { linkOrigin } from "../site/config.js";
 import { h } from "./dom.js";
 import { mount } from "./preact/bridge.js";
@@ -403,7 +403,7 @@ export class Lobby {
     const seatOf = (id, side, i, of) => {
       if (isSeat(id)) {
         const level = comps[id].level;
-        const name = st.seatName?.(id) ?? botName(level);
+        const name = seatLabel(st.seatName?.(id)) ?? botName(level);
         const named = !!st.seatIsBot?.(id);
         return {
           kind: "bot",
