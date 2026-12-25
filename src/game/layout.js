@@ -113,6 +113,10 @@ export const tune = {
   // rail's on a wide screen), headerGap px kept from the strip
   plateEdge: 12,
   skipW: 80,
+  skipRowW: 140, // the computer's speed and skip, the wider of the two rows there
+  // a wide screen's strip row holds the verdict and SKIP side by side only where the
+  // verdict keeps this much (skipPlace)
+  verdictBesideW: 300,
   trayRight: 12,
   trayW: { practice: 232, watch: 95 },
   railPracticeW: 218,
@@ -197,6 +201,8 @@ export function verdictBox(L, { adv = false } = {}) {
   let b = p.x1 - t.plateEdge;
   const row = cornerRow(L);
   if (row && row.x < b) b = Math.min(b, row.x - t.verdictGap);
+  // short of SKIP and the computer's bar, where they stand in the same row
+  if (!skipPlace(L)?.under) b = Math.min(b, b - t.skipRowW - t.verdictGap);
   if (b - a < t.verdictCompactW) {
     // the rail leaves the strip's row no room (a phone on its side): the far
     // baseline is level with the band under the strip, so the verdict stands at the
@@ -269,8 +275,8 @@ export function railFit(L) {
 
 // Where SKIP (and the computer's speed and skip in its place) stands on a wide
 // screen: its top right corner beside the rail, or, where the strip reaches over that
-// corner (a phone on its side: the rail leaves the strip's row no room), under the
-// strip's right end. Practice's (the watch view's) corner row is kept clear too: where
+// corner or leaves the verdict no room before it (a phone on its side, a tablet: the
+// rail takes the strip's row), under the strip's right end. Practice's (the watch view's) corner row is kept clear too: where
 // it stands in SKIP's corner, or under the strip beside it without room for both,
 // SKIP goes under the row (Codex on web PR #473). { under, y } (under: moved down from
 // the corner; y the CSS px of its top then), or null upright.
@@ -279,8 +285,9 @@ export function skipPlace(L) {
   const t = tune;
   const h = L.header;
   const x0 = L.pitch.x1 - t.plateEdge - t.skipW;
+  const beside = t.verdictBesideW + 2 * t.verdictGap + t.skipRowW;
   let y = null;
-  if (h.x + h.width + t.headerGap + t.skipW > L.pitch.x1 - t.plateEdge)
+  if (h.x + h.width + beside > L.pitch.x1 - t.plateEdge)
     y = h.y + h.height + t.mapGap;
   const row = cornerRow(L);
   if (row) {
