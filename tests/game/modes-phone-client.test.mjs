@@ -139,6 +139,8 @@ browserTest(
     assert.deepEqual(await blueButtons(a.page), []);
     const code = await a.page.evaluate(() => window.__kubb.pitch.code);
     await b.page.goto(`${site.base}/p/${code}?variant=power&${q()}`);
+    // a browser nobody has thrown in asks first, by the profile's name
+    await b.page.click("[data-test=welcome-join]", { timeout: 30000 });
     for (const { page } of [a, b])
       await page.waitForFunction(
         () => window.__kubb?.pitch?.mode === "match",

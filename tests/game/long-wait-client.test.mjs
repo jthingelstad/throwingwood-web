@@ -106,6 +106,8 @@ browserTest(
     ).jsonValue();
     const link = site.base + `/p/${code}?${q}`;
     await b.page.goto(link);
+    // a browser nobody has thrown in asks first, by the profile's name
+    await b.page.click("[data-test=welcome-join]", { timeout: 30000 });
     for (const { page } of [a, b]) await ready(page);
     // whose turn it is, and whether that is the first player's
     const { turn, first } = await a.page.evaluate(() => {
