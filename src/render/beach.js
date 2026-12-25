@@ -489,6 +489,7 @@ export function makeBeach({ reduced = false } = {}) {
     setOf: daySetOf,
     light: DAYLIGHT,
     paint: PAINTS.beach.paint,
+    mapPaint: BEACH.ground, // the map wears the pitch's own colours
     clearing: null,
     cone: BEACH.cone,
     sky: drawSky,
