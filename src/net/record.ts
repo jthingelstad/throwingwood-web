@@ -25,6 +25,7 @@
 // Beside it go the match's positions (positions.ts, API.md "Checked in sections"), which let
 // the api check it in seconds: as many as fit in GAME_LIMITS.body with the rest, every other
 // one of them, or none. They never push anything else out.
+import type { ApiAnswers } from "./api-answers.ts";
 import { apiCall, asciiJson } from "./api.ts";
 import { everyOther, packPositions, positionsOfTrail } from "./positions.ts";
 import { CLIENT } from "./sync.ts";
@@ -183,7 +184,7 @@ export async function sendGame({
   onTag?: any;
   onId?: any;
 }) {
-  const answer = await apiCall({
+  const answer = await apiCall<ApiAnswers["POST /game"]>({
     base: url,
     call: "game",
     body: { g: message.g, forAccount },

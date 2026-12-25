@@ -26,6 +26,7 @@ import { keyNamed } from "../game/inputs.ts";
 import { h, button } from "./dom.ts";
 import { lockIcon } from "./pin.ts";
 import { fillScenePicture, scenePicture } from "./scene-picture.ts";
+import type { ApiAnswers } from "../net/api-answers.ts";
 import { apiCall } from "../net/api.ts";
 import { reads } from "../net/read-cache.ts";
 import { locate as locateHere } from "../net/where.ts";
@@ -439,9 +440,9 @@ export function mountPickPitch(
       state = "loading";
       draw();
     }
-    let answer;
+    let answer: ApiAnswers["GET /pitches/list"];
     try {
-      answer = await apiCall({
+      answer = await apiCall<ApiAnswers["GET /pitches/list"]>({
         base,
         call: "pitches/list",
         query,

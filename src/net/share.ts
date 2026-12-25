@@ -19,6 +19,7 @@
 // version and `client: "web"` (checked by the server, then dropped: never stored, as
 // the iPhone's "ios" is not). No hashes, no member id, no clock of this browser's. The
 // match's own start, with the day and time it began, is part of the first snapshot.
+import type { ApiAnswers } from "./api-answers.ts";
 import { wordTable } from "../game/translate.ts";
 import { apiCall, asciiJson } from "./api.ts";
 import { CLIENT } from "./sync.ts";
@@ -211,7 +212,7 @@ export function askShare({
   message?: any;
   fetch?: any;
 }) {
-  return apiCall({
+  return apiCall<ApiAnswers["POST /share"]>({
     base: url,
     call: "share",
     body: { g: message.g },

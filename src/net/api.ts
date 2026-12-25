@@ -106,7 +106,10 @@ export function apiUrlFor(base, call, query = null) {
   return `${root}/${call}${q}`;
 }
 
-export async function apiCall({
+// What a call answers is the caller's to say, from api-answers.ts:
+// apiCall<ApiAnswers["GET /tag/{tag}"]>({ ... }). It is what the api says it sends, not
+// a promise that it did.
+export async function apiCall<T = any>({
   base,
   call,
   method = null,
@@ -134,7 +137,7 @@ export async function apiCall({
   headers?: any;
   busyWaitsMs?: any;
   random?: (...args: any[]) => any;
-}) {
+}): Promise<T> {
   if (!base || !fetch)
     throw new ApiError("unavailable", "The server cannot be reached here.");
   const verb = method ?? (body === undefined ? "GET" : "POST");
@@ -201,7 +204,7 @@ export async function apiCall({
     (call !== "account/chips/match" || !res.ok);
   if (res.status === 204) {
     if (signedWrite) wrote(call, verb, {});
-    return {};
+    return {} as T;
   }
   // a write the api refused may still have changed something (a purchase that ran
   // out of chips has not, but a signed-out one has ended the session): heard either way

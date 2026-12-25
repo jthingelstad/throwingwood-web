@@ -14,6 +14,7 @@
 //   tagInPath("/t/k7qm3rxt/")   -> "#K7QM3RXT" (the same rule as infra/viewer-request.js)
 //   tagApi({ base }).lookup(tag) -> { kind: "found", answer } | { kind: "none" }
 //                                   | { kind: "slow" } | { kind: "off" } | { kind: "failed" }
+import type { ApiAnswers } from "./api-answers.ts";
 import { apiCall } from "./api.ts";
 
 export const TAG_RULES = Object.freeze({
@@ -63,7 +64,7 @@ export function tagApi({
       const code = tagCode(tag);
       if (!code) return { kind: "none" };
       try {
-        const answer = await apiCall({
+        const answer = await apiCall<ApiAnswers["GET /tag/{tag}"]>({
           base,
           call: `tag/${code}`,
           fetch,

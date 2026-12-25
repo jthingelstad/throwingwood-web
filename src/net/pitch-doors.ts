@@ -1,3 +1,4 @@
+import type { ApiAnswers } from "./api-answers.ts";
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { localize } from "../game/messages.ts";
@@ -375,7 +376,7 @@ export class PitchDoors {
     // the record, read here with the sign-in when the page has not read it yet
     if (why === "faded" && !this.record && base)
       try {
-        const answer = await apiCall({
+        const answer = await apiCall<ApiAnswers["GET /pitch/{code}"]>({
           base,
           call: `pitch/${encodeURIComponent(this.code)}`,
           credentials: "same-origin",

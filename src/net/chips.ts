@@ -12,6 +12,7 @@
 //   (every signed-in call to the page's /api carries the player's time zone:
 //   src/net/api.ts zoneHeaders; the day of chips runs midnight to midnight there)
 //   chipsShown(answer, on)  whether the profile shows them
+import type { ApiAnswers } from "./api-answers.ts";
 import {
   apiCall,
   ApiError,
@@ -19,7 +20,7 @@ import {
   localZone,
   ZONE_HEADER,
 } from "./api.ts";
-import { reads } from "./read-cache.ts";
+import { type ReadCache, reads } from "./read-cache.ts";
 
 export { zoneHeaders, localZone, ZONE_HEADER };
 
@@ -33,7 +34,7 @@ export function chipsApi({
   return {
     async match(body) {
       try {
-        return await apiCall({
+        return await apiCall<ApiAnswers["POST /account/chips/match"]>({
           base,
           fetch,
           call: "account/chips/match",
@@ -54,10 +55,10 @@ export function chipsApi({
       cached = false,
       onFresh = null,
       cache = reads(),
-    }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
+    }: { cached?: boolean; onFresh?: any; cache?: ReadCache } = {}) {
       const ask = async () => {
         try {
-          return await apiCall({
+          return await apiCall<ApiAnswers["GET /account/chips"]>({
             base,
             call: "account/chips",
             query: { variant: "any" },

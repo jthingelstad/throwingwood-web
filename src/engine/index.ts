@@ -15,6 +15,7 @@
 // (the pointer's, the web's dial) and, when `client` is set, the label its
 // game files carry ("web <package version>"; the engine's own otherwise).
 // engine.version is the engine's version (version.lua), sent with records.
+import type { EngineAnswers } from "./answers.ts";
 import { LuaFactory } from "wasmoon";
 
 // The import shim (the Playdate's `import`): runs a module once, from the
@@ -227,7 +228,11 @@ export class Engine {
     return text;
   }
 
-  call(method, args?) {
+  // A call src/engine/answers.ts names answers its type; any other answers `any`.
+  call<M extends string>(
+    method: M,
+    args?,
+  ): M extends keyof EngineAnswers ? EngineAnswers[M] : any {
     const text = this.callText(
       method,
       args === undefined ? "" : JSON.stringify(args),
@@ -246,7 +251,11 @@ export class Engine {
   // call's own answer, exactly the unsliced call's, once it is complete. Any other answer
   // is complete already and `done` is not called. One job at a time: a call made while
   // one is in flight that needs the match finishes it first (callText).
-  sliced(method, args, done) {
+  sliced<M extends string>(
+    method: M,
+    args,
+    done,
+  ): M extends keyof EngineAnswers ? EngineAnswers[M] : any {
     if (!done) return this.call(method, args);
     const r = this.call(method, { ...args, slice: { budgetMs: this.sliceMs } });
     if (r?.inFlight === true && !r.flight?.done) {
