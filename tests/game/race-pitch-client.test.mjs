@@ -10,7 +10,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, signedOutAsk } from "./browser.mjs";
+import { serve, VIEWPORTS, signedOutAsk, played } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -39,6 +39,7 @@ after(async () => {
 // `lanes` false: a page from before the lanes' own order, whose join does not say it.
 async function racer(name, email, lanes = true) {
   const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
+  await played(ctx);
   if (!lanes)
     await ctx.addInitScript(() => {
       const { send } = WebSocket.prototype;

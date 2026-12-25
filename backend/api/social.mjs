@@ -412,14 +412,20 @@ export function fadesAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
 // A Quick Pitch that has ended, as near as the api can tell: the pitch server ends one
 // 24 hours after the last person leaves, and the api sees only its games and its first
 // opening, so one with neither for 24 hours is taken as ended. `at`: the last throw of a
-// match under way there, for a reader that knows it.
+// match under way there, for a reader that knows it. Players may have stayed on after it,
+// so it has a day more: better listed a day too long than hidden while it can go on.
 export function quickEnded(
   row,
   now,
   { endMs = SOCIAL_LIMITS.quickEndMs, at = 0 } = {},
 ) {
   if (!isQuick(row)) return false;
-  const seen = Math.max(row.last ?? 0, row.opened ?? 0, row.made ?? 0, at);
+  const seen = Math.max(
+    row.last ?? 0,
+    row.opened ?? 0,
+    row.made ?? 0,
+    at && at + endMs,
+  );
   return now >= seen + endMs;
 }
 

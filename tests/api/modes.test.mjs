@@ -491,11 +491,19 @@ both(
     const rows = await s.store.query("acct#null", "");
     assert.deepEqual(rows, []);
 
-    // one nobody came back to goes with its Quick Pitch
+    // one nobody came back to goes with its Quick Pitch: a day after the last throw they
+    // may only just have left, and the pitch still waits for them
     const more = match(s, code, { A: [b.id], B: [null] }, { n: 2 });
     await more.start();
-    assert.equal((await games()).length, 2);
-    s.advance(DAY);
+    s.advance(DAY + 5 * 60 * MINUTE);
+    assert.deepEqual(
+      (await games()).map((g) => [g.n, g.over, g.pitch.code]),
+      [
+        [2, false, code],
+        [1, true, undefined],
+      ],
+    );
+    s.advance(DAY - 5 * 60 * MINUTE);
     const left = await games();
     assert.deepEqual(
       left.map((g) => [g.n, g.over, g.pitch.faded]),
