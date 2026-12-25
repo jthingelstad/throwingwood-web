@@ -501,7 +501,7 @@ body.home
 .btn.plain.games-back {
   justify-content: flex-start;
   min-height: 44px;
-  margin: 0;
+  margin-block: 0;
   padding: 10px 0;
   border: 0;
   background: none;
@@ -520,6 +520,10 @@ body.home
   font-weight: 900;
   font-size: 32px;
   line-height: 1;
+}
+/* the result sits by its own line, clear of the pitch over it */
+.pick .home-games .games-result {
+  margin-block: 8px -2px;
 }
 .games-list .pick-row-main {
   width: 100%;

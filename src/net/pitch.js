@@ -2314,6 +2314,7 @@ export class Pitch {
       this.overSnap = null;
       this.rebuildMatch(m);
       if (this.mode !== "match") return;
+      if (!m.fresh) this.coverRebuild();
     } else if (!this.adoptSnap(m.snap, m.n)) return;
     // a match that ended with no `over` on its last action: the engine says so, after
     // the winner card went up, so it goes up again as an arrival's

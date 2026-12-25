@@ -705,8 +705,9 @@ body.embed .replay-controls {
   .cam-hint {
   visibility: hidden;
 }
-/* a replay has the bottom: the bar goes where the emote button would be */
+/* a replay has the bottom: the bar goes under the header and its status, which can be
+   two pills, one over the other */
 .replaying .cam-bar {
   bottom: auto;
-  top: calc(var(--safe-top) + 92px);
+  top: calc(var(--safe-top) + 146px);
 }
