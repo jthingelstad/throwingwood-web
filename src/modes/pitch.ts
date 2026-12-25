@@ -15,6 +15,7 @@ import { openSharePitch } from "../ui/share-pitch.ts";
 import { goTo, reload } from "../game/leave-guard.ts";
 import { playingSide, shownActor } from "../net/seats.ts";
 import { sidesIn } from "../net/sides.ts";
+import { MOVE_AFTER } from "./other.ts";
 import { ModeLobby } from "./lobby.ts";
 import { HallLobby, hallPeople } from "./hall-lobby.ts";
 import {
@@ -84,20 +85,32 @@ const DAY = 24 * 3600 * 1000;
 // Where a code opens: in its mode, or as Kubb's.
 // Everyone "Play something else" brought is marked `moved`: they are not welcomed a second
 // time, a Kubb pitch asks nothing (Pitch.movedHere), and a watcher who gets there before
-// any player tries again (Pitch.waitForOthers).
+// any player tries again (Pitch.waitForOthers). `late`: a host who had no place, and lets
+// the players sit first (ModePitch.seatsLate).
 export function pitchHref(
   code: string,
   variant: string | null,
   {
     game = null,
     moved = false,
+    late = false,
     here = globalThis.location,
-  }: { game?: string | null; moved?: boolean; here?: any } = {},
+  }: { game?: string | null; moved?: boolean; late?: boolean; here?: any } = {},
 ) {
   const q = new URLSearchParams(here?.search ?? "");
-  for (const k of ["make", "open", "solo", "resume", "play", "moved", "game"])
+  for (const k of [
+    "make",
+    "open",
+    "solo",
+    "resume",
+    "play",
+    "moved",
+    "late",
+    "game",
+  ])
     q.delete(k);
   if (moved) q.set("moved", "1");
+  if (variant && late) q.set("late", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   if (variant && game) q.set("game", game);
@@ -150,6 +163,8 @@ export class ModePitch extends LanePitch {
   declare ui: any;
   declare nameOf: any;
   declare filling: boolean;
+  declare seatAt: number | null;
+  declare seatTimer: any;
   declare stopped: boolean;
   declare begunFor: any;
   declare askedFor: any;
@@ -567,6 +582,19 @@ export class ModePitch extends LanePitch {
     }
   }
 
+  // The host who only watched the pitch they brought everyone from came first, to stay the
+  // host: they take a place once the players had time to, if one is still free.
+  seatsLate() {
+    const q = new URLSearchParams(globalThis.location?.search ?? "");
+    if (q.get("late") !== "1") return false;
+    this.seatAt ??= Date.now() + MOVE_AFTER.unplaced;
+    const left = this.seatAt - Date.now();
+    if (left <= 0) return false;
+    clearTimeout(this.seatTimer);
+    this.seatTimer = setTimeout(() => this.fill(), left);
+    return true;
+  }
+
   // Whoever comes takes the free side, and the host's page begins the game once both are
   // taken: once a game number, so one the engine refuses is said, and left to START.
   async fill() {
@@ -577,6 +605,7 @@ export class ModePitch extends LanePitch {
     const l = lobbyOf(r.doc);
     if (l.started) return;
     if (this.freeHere(r.doc)) {
+      if (this.seatsLate()) return;
       this.filling = true;
       await this.write((d: any) => {
         const side = d?.variant === this.variant && this.freeHere(d);

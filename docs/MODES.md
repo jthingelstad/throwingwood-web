@@ -371,8 +371,8 @@ menu and the end card. The host's page makes the
 new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. The new
 pitch is one that lasts for a signed-in host, and a Quick Pitch for a guest. A player whose
 client lacks the mode stays, and reads that the others went; the mode is not named. Whoever had
-a place goes before whoever had none, so the players keep playing (`MOVE_AFTER`, and
-PROTOCOL.md "When a client goes").
+a place goes before whoever had none, so the players keep playing; a host who had none goes
+first and sits last (`MOVE_AFTER`, and PROTOCOL.md "When a client goes").
 
 ## Badges
 

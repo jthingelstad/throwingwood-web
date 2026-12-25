@@ -792,15 +792,21 @@ export class Pitch {
       });
   }
 
+  // Whether this player has a place in the match or lobby here.
+  placed() {
+    return !!(
+      sideOf(this.room?.doc, this.you) ||
+      (this.mode === "match" && playingSide(this.ctx(), this.you))
+    );
+  }
+
   // After the others, in the order that keeps the players playing (MOVE_AFTER). While it
   // waits this page plays no more here and follows no second move; HOME still goes home.
   followTo(to: any, variant: any, game = null) {
     if (!this.others || this.movingOn) return;
     this.movingOn = true;
     if (this.observe) return this.others.go(to, variant, { game, moved: true });
-    const placed =
-      sideOf(this.room?.doc, this.you) ||
-      (this.mode === "match" && playingSide(this.ctx(), this.you));
+    const placed = this.placed();
     this.shut();
     sayOver(this.ui, {
       title: OTHER_WORDS.going,

@@ -1,6 +1,15 @@
 [
   {
     "part": "web",
+    "version": "4.0.8",
+    "date": "2026-12-25",
+    "engine": "4.1.4",
+    "notes": [
+      "Watching two friends, and you take everyone to another game? They keep their places. You get one only if it is still free."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.7",
     "date": "2026-12-25",
     "engine": "4.1.4",
