@@ -42,6 +42,7 @@ import {
   headFacts,
   gameLine,
   watchingLine,
+  watchersOf,
   seatPlan,
   sidesOf,
   sideWords,
@@ -473,8 +474,7 @@ export class Lobby {
       );
     }
     // Watching: everyone on the pitch with no seat (you first, when you have none)
-    const watchers = st.members
-      .filter((m) => !shown.A.includes(m.id) && !shown.B.includes(m.id))
+    const watchers = watchersOf(st.members, shown)
       .sort((a, b) => (a.id === st.you ? -1 : b.id === st.you ? 1 : 0))
       .map((m) => ({
         id: m.id,

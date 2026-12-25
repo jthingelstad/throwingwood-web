@@ -4105,13 +4105,13 @@
       "fr": "Annulé",
       "nl": "Geannuleerd"
     },
-    "Cannot come along: {0}. That takes the newest version of the game and being signed in.": {
-      "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet och att man är inloggad.",
-      "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels und muss angemeldet sein.",
-      "es": "No pueden venir: {0}. Hace falta la última versión del juego y haber iniciado sesión.",
-      "da": "Kan ikke komme med: {0}. Det kræver den nyeste version af spillet, og at man er logget ind.",
-      "fr": "Impossible d’emmener {0}. Pour venir, il faut avoir la dernière version du jeu et être connecté à son compte.",
-      "nl": "Kan niet mee: {0}. Wie meegaat, heeft de nieuwste versie van het spel nodig en moet ingelogd zijn."
+    "Cannot come along: {0}. That takes the newest version of the game.": {
+      "sv": "Kan inte följa med: {0}. Det kräver den senaste versionen av spelet.",
+      "de": "Nicht dabei: {0}. Dafür braucht man die neueste Version des Spiels.",
+      "es": "No pueden venir: {0}. Hace falta la última versión del juego.",
+      "da": "Kan ikke komme med: {0}. Det kræver den nyeste version af spillet.",
+      "fr": "Impossible d’emmener {0}. Pour venir, il faut avoir la dernière version du jeu.",
+      "nl": "Kan niet mee: {0}. Wie meegaat, heeft de nieuwste versie van het spel nodig."
     },
     "Cannot continue this match": {
       "sv": "Matchen kan inte fortsätta",
@@ -11737,14 +11737,6 @@
       "fr": "Connecte-toi pour créer un terrain qui dure.",
       "nl": "Log in om een veld te maken dat blijft."
     },
-    "Sign in to play with a friend.": {
-      "sv": "Logga in för att spela med en vän.",
-      "de": "Melde dich an, um mit jemandem zu spielen.",
-      "es": "Inicia sesión para jugar con un amigo.",
-      "da": "Log ind for at spille med en ven.",
-      "fr": "Connecte-toi pour jouer avec un ami.",
-      "nl": "Log in om met een vriend te spelen."
-    },
     "Sign in to put this pitch in Pitches near me.": {
       "sv": "Logga in för att visa planen i Planer nära mig.",
       "de": "Melde dich an, um das Feld unter „Spielfelder in meiner Nähe“ zu zeigen.",
@@ -13241,13 +13233,21 @@
       "fr": "La partie s’affichera ici dès qu’elle commencera.",
       "nl": "Je ziet de partij hier zodra die begint."
     },
-    "The game starts when they open it and sign in. Leave any time: it waits in Games.": {
-      "sv": "Spelet börjar när de öppnar länken och loggar in. Du kan gå när du vill. Spelet väntar under Spel.",
-      "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet und sich anmeldet. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
-      "es": "La partida empieza cuando abran el enlace e inicien sesión. Puedes salir cuando quieras: te estará esperando en Partidas.",
-      "da": "Spillet begynder, når din ven åbner linket og logger ind. Du kan gå, når du vil. Spillet venter under Dine spil.",
-      "fr": "La partie commence dès que ton ami ouvre le lien et se connecte. Pars quand tu veux : elle t’attend dans Parties.",
-      "nl": "De partij begint zodra je vriend de link opent en inlogt. Je kunt altijd weggaan: de partij blijft klaarstaan onder Partijen."
+    "The game starts when they open it. Leave any time: it waits in Games.": {
+      "sv": "Spelet börjar när de öppnar länken. Du kan gå när du vill. Spelet väntar under Spel.",
+      "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet. Du kannst jederzeit gehen. Es wartet unter „Spiele“ auf dich.",
+      "es": "La partida empieza cuando abran el enlace. Puedes salir cuando quieras: te estará esperando en Partidas.",
+      "da": "Spillet begynder, når din ven åbner linket. Du kan gå, når du vil. Spillet venter under Dine spil.",
+      "fr": "La partie commence dès que ton ami ouvre le lien. Pars quand tu veux : elle t’attend dans Parties.",
+      "nl": "De partij begint zodra je vriend de link opent. Je kunt altijd weggaan: de partij blijft klaarstaan onder Partijen."
+    },
+    "The game starts when they open it. The link ends a day after everyone leaves.": {
+      "sv": "Spelet börjar när de öppnar länken. Länken slutar gälla ett dygn efter att alla lämnat planen.",
+      "de": "Das Spiel beginnt, sobald dein Freund den Link öffnet. Der Link endet einen Tag, nachdem alle gegangen sind.",
+      "es": "La partida empieza cuando abran el enlace. El enlace deja de funcionar un día después de que todos se vayan.",
+      "da": "Spillet begynder, når din ven åbner linket. Linket slutter en dag efter, at alle er gået.",
+      "fr": "La partie commence dès que ton ami ouvre le lien. Le lien disparaît un jour après le départ de tout le monde.",
+      "nl": "De partij begint zodra je vriend de link opent. De link stopt een dag nadat iedereen weg is."
     },
     "The game stopped": {
       "sv": "Spelet stannade",
@@ -15361,14 +15361,6 @@
       "fr": "Spectateurs ",
       "nl": "Meekijken "
     },
-    "We could not look up your account just now. Check your connection and try again.": {
-      "sv": "Kunde inte hämta ditt konto just nu. Kontrollera anslutningen och försök igen.",
-      "de": "Dein Konto konnte gerade nicht abgerufen werden. Prüfe die Verbindung und versuche es erneut.",
-      "es": "No pudimos consultar tu cuenta en este momento. Revisa tu conexión e inténtalo de nuevo.",
-      "da": "Vi kunne ikke slå din konto op lige nu. Tjek forbindelsen, og prøv igen.",
-      "fr": "Impossible de consulter ton compte pour l’instant. Vérifie ta connexion et réessaie.",
-      "nl": "We konden je account nu niet opzoeken. Controleer je verbinding en probeer het opnieuw."
-    },
     "We could not see who you are": {
       "sv": "Vi kunde inte se vem du är",
       "de": "Wir konnten dich nicht erkennen",
@@ -16856,14 +16848,6 @@
       "da": "· FORBINDER IGEN",
       "fr": "· RECONNEXION",
       "nl": "· OPNIEUW VERBINDEN"
-    },
-    "You need a free account to play together.": {
-      "sv": "Du behöver ett gratiskonto för att spela tillsammans.",
-      "de": "Zum gemeinsamen Spielen brauchst du ein kostenloses Konto.",
-      "es": "Necesitas una cuenta gratuita para jugar con otras personas.",
-      "da": "Du skal have en gratis konto for at spille sammen.",
-      "fr": "Il faut un compte gratuit pour jouer ensemble.",
-      "nl": "Je hebt een gratis account nodig om samen te spelen."
     },
     "Does a translation sound wrong? Tell us.": {
       "sv": "Låter en översättning fel? Berätta för oss.",

@@ -43,10 +43,16 @@ player's `me.throw` stays at its seat's level (section 5 "me"). Nothing new is s
 nothing is refused: a change is dropped as a bad name is, and the `member` frame says what
 was kept, so every app from before reads it as it always did.
 
-**A game mode's pitch** (server 50, 2026-12-21; every account of a 4.x client, a flagged one of an earlier client: API.md "Modes"): a pitch
-whose record says `variant` takes only joins that name that mode with a card that may play
-it, keeps a match for a week and lets an account take its seat up from any device (section
+**A game mode's pitch** (server 50, 2026-12-21; API.md "Modes"): a pitch
+whose record says `variant` takes only joins that name that mode, keeps a match for a week
+and lets an account take its seat up from any device (section
 4e). Every other pitch answers exactly as before.
+
+**A mode is for everyone** (server 71, 2026-12-25; Jamie: "Once live everyone should engage
+with them the same."): a mode's pitch takes a guest as Kubb's does, to play or to watch. No
+card is asked for and what a card says of modes is not read; only a paused mode is refused
+(section 4e). And the display that made a Quick Pitch opens it as an observer ("Who may
+watch").
 
 The pitch knows no Kubb. It keeps who is on the pitch, the host, one lobby document,
 the current match's head and its action log, and relays casts. It never runs the
@@ -205,8 +211,8 @@ Four rules close the other attacks of the security review:
 2. Only a player of the running match, or the host, may `act` (section 5 `act`).
 3. The host may `kick` a member (section 5 `kick`), which closes it and refuses it for
    the pitch's life.
-4. An observer who is not yet a member watches only while a player is connected ("Who may
-   watch", below).
+4. An observer who is not yet a member watches only while a player is connected, but for the
+   display that opens its own Quick Pitch ("Who may watch", below).
 
 ### Who may watch
 
@@ -218,6 +224,23 @@ before, as after a deploy that drops every socket) is let back whoever is on. Th
 counts a connection to a pitch with no player connected against the new-pitches limit
 (section 9), as it counts one to a code nobody has used, so the 429 there tells them apart
 no better.
+
+**The display that made the pitch** (server 71). An Apple TV asks the api for a Quick Pitch,
+Kubb's or a mode's, and shows its code before anybody plays. Its join is an observer's at
+revision 3 with `create: true` (and the `variant` of a mode's), and it is taken while nobody
+has opened the pitch: it opens it, as a player's join does. Then:
+
+- `joined` has `host: null`, `doc: null` and `v: 0`: the pitch has no host and no lobby until
+  the first player joins. That player is the host, and the others get the lobby made from the
+  record (`doc`, by nobody) and a `member` with the `host`. The `open` push goes at the
+  display's join, with `host: null`.
+- The display is a member as any observer: with its key it comes back whoever is on. The pitch
+  ends 24 hours after the last one on it leaves, the display too (section 4d).
+- `create` says it once. At a Quick Pitch somebody has opened, at a lasting pitch (its owner's
+  to open), at a code the api did not make and from revision 2 an observer is answered as above,
+  `no-pitch`, whatever its `create`.
+
+It tells a probe no more than a player's join does, which has always opened such a pitch.
 
 What is left of the oracle, and why: a code is the only thing that lets anyone in, so a
 code that is being played must answer a watcher; an observer probe still learns that a
@@ -334,7 +357,8 @@ another player.
   them for `release` alone (section 5).
 - **The modes on the card.** A card token may carry `m`, the game modes the account may
   play (`["baseball"]`; backend/api/API.md "Modes"): at most 16 ids of 1 to 16 lower case
-  letters. One of another shape is left off and the card stands. `m` is never shown.
+  letters. One of another shape is left off and the card stands. `m` is never shown, and
+  since server 71 the pitch reads it for nothing.
 - **What a kept match tells the api for badges.** The `keep` push adds `host` (the
   starter's account, when signed in), `series` (`{ of, games }`, when the match is one of
   a series) and `seats`: per side, each seat's commitment to its member key,
@@ -676,7 +700,7 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
 - **A Quick Pitch** (`quick: true`; made with no sign-in, invite only, never listed, no
   owner, place or PIN) ends 24 hours after the last person leaves (`quickIdleMs`, not
   section 4a's 30 days), and its kept games stay. The api marks the record `opened` when
-  the pitch is made (its `open` push); once wiped, the pitch finds it fresh with an
+  the pitch is opened (its `open` push); once wiped, the pitch finds it fresh with an
   `opened` record and answers `faded`.
 - **The record waives `unknownPitch: "refuse"`**: a code the api made opens without
   `create`.
@@ -699,8 +723,10 @@ backend/api/API.md "Modes"). Kubb's pitches have no such key and nothing here to
 The pitch never asks which mode it is: every one is held to the same rules, but for a race's
 start (`race` in `variants.mjs`).
 
-- **Who may join, to play or to watch.** A join must be revision 3, name the mode
-  (`variant: "<id>"`) and carry a card whose `m` has it (section 3b).
+- **Who may join, to play or to watch.** Anybody, signed in or not, as on a pitch of Kubb
+  (server 71): a join must be revision 3 and name the mode (`variant: "<id>"`). A card is
+  taken as anywhere (section 3b): one that fails never refuses the join, and the player is a
+  guest.
   - A join that names no mode comes from an app that has none, whatever its card says. It
     is refused `update`, with `rev: 3` and `why: "variant"`, which every such app shows as
     "Update to play online" and stops at (server 70; before it, `no-pitch`, as at a code
@@ -709,24 +735,22 @@ start (`race` in `variants.mjs`).
   - One that names a mode is refused `variant`, with `variant` (the pitch's mode), a
     `message` to show and `why`:
 
-| `why`                                       | What it means                                                              | What to do                  |
-| ------------------------------------------- | -------------------------------------------------------------------------- | --------------------------- |
-| `card`                                      | no card came                                                               | sign in                     |
-| `expired`                                   | the card is out of date                                                    | get a new one, rejoin       |
-| `account`                                   | the mode is paused, or the account of a client before 4.0 does not have it | say it is unavailable; stop |
-| `other`                                     | the pitch plays another mode                                               | open the pitch in it        |
-| `invalid`, `off` or another of section 3b's | the card could not be read                                                 | a new one once; stop        |
+| `why`     | What it means                | What to do                  |
+| --------- | ---------------------------- | --------------------------- |
+| `other`   | the pitch plays another mode | open the pitch in it        |
+| `account` | the mode is paused           | say it is unavailable; stop |
 
 A client that has only a link asks the api which mode it is (`GET
-pitch/<code>?variant=any`). A member already on when its account loses the mode is not put
-off.
+pitch/<code>?variant=any`). A server before 71 asked for a card whose `m` had the mode, and
+refused with `why: "card"` (none came), `expired`, `invalid` or `off` (section 3b) as well: a
+client may meet one while the services are being published.
 
-- **A match begun is finished** (server 62). A player's join whose card is good but has not
-  the mode is taken while a match runs in which its account has a seat (the accounts as the
-  match started, below), and it is that seat's member. Once that match is over its next join
-  is refused `account` as anybody's, and a `start` that names a player whose card has not
-  the mode is answered `error variant` (`re: "start"`, its `id`, `why: "account"`,
-  `without`: their member ids) and starts nothing. To watch is no seat.
+- **A paused mode** (server 63) starts nothing: a `start` is answered `error variant` (`re:
+"start"`, its `id`, `why: "account"`). **A match begun is finished** (server 62): while a
+  match runs, a player's join is taken when it holds a seat in it, a guest's by its member id
+  and key and an account's by its card on any device (below). Nobody else joins, to watch
+  either, and once the match is over those players do not come back. A member already on is not
+  put off.
 
 - **The document says it.** The lobby document carries `variant` from its making, and a
   `set` or `start` that drops or changes it is refused `fixed`. Where the record names one of
@@ -758,8 +782,9 @@ off.
   PLAY AGAIN. Only when one of the people on a side is a member no more (a `leave`, or a
   full pitch's place given up) does the first player back after an hour get a fresh one,
   with everybody who is still a member on their side.
-- **A seat is its account's.** While a match runs, a player's join whose card is the
-  account of one of its seats is that seat's member, on any device: `member` and `key` may
+- **A seat is its account's**, or a guest's own: a guest comes back with the member id and key
+  of the browser or app they played on, as on a pitch of Kubb. While a match runs, a player's
+  join whose card is the account of one of its seats is that seat's member, on any device: `member` and `key` may
   be the device's own, no PIN is asked, and `joined.you` and `joined.key` are the seat's,
   which the client keeps for this pitch from then on. A connection already in the seat is
   `replaced`, as when a member connects twice. The accounts are the cards' as the match
@@ -792,7 +817,7 @@ off.
   still throw to go, and in a race (`race` in the snapshot). When every player and device of
   that side's accounts has been off the pitch for a minute (`turnAwayMs`) since the turn came
   to it, one `turn` push goes to the api, which tells them ("Your turn" in API.md). There is
-  one a turn, and none once somebody of the side has acted in it.
+  one a turn, none once somebody of the side has acted in it, and none for a side of guests.
 - **Never listed, never followed.** Its record is Invite only, it is on no open list
   whatever its document says, and it sends no `lobby` push.
 - **Its pushes say it.** The `body` of each has `variant`, so the api keeps its matches
@@ -855,8 +880,9 @@ off.
 - `v`: the lobby document version this client holds; when it is the current one the
   answer leaves the document out.
 - `n`, `seq`: the match and the last action this client holds, to resume (section 7).
-- `create`: only read when the pitch option `unknownPitch` is `refuse`: a join to a code
-  nobody has used is refused `no-pitch` unless it says `create: true`.
+- `create`: a player's is only read when the pitch option `unknownPitch` is `refuse`: a join to
+  a code nobody has used is refused `no-pitch` unless it says `create: true`. An observer's, at
+  revision 3, opens a Quick Pitch nobody has opened yet (server 71, "Who may watch").
 
 An observer's join to a pitch nobody has used, or (not yet a member) to one on which no
 player is connected, is refused `no-pitch`, and leaves nothing behind (section 3a, "Who may
@@ -876,6 +902,12 @@ Past `meRate` (2 a second, a burst of 4, per connection; section 9) the fields a
 merged and kept at once, but the `member` frame waits until one is due and then goes
 once, with the fields as they are by then: a burst of `me` reaches the others as one
 frame, a moment late, and is never refused or lost.
+
+`screen: true` says the member is a room's display (an Apple TV, an iPad or a Mac showing
+the pitch), not a person. The pitch does nothing with it: the display is a member like any
+other, follows a `move`, and is in the counts of who is on (the open list's `watchers`,
+`apps` and `watching`). The clients leave it out of every list and count of people who
+watch.
 
 **The throw level** (`me.throw`: `easy` or `hard`, none for Standard; engine 1.3 on) is
 each player's own, and everyone on the pitch reads it from the members: the lobby shows
@@ -992,7 +1024,7 @@ such a pitch and plays it on 1.13 as ever, and offers no Kid itself (docs/MULTIP
 - `over`: true on the action that ends the match. The pitch then takes no more actions
   for it and reports the kept replay.
 - A mode paused by the service (server 63) refuses a new `start` with `variant`,
-  `why: "account"` even if the card predates the pause. The current match may finish.
+  `why: "account"`. The current match may finish (section 4e).
 - `claim`: true to end a mode's match for a side that has not thrown for a week (server 61,
   section 4e); not read on Kubb's pitches.
 - `c`: optional client tag (`web`, `ios`, `android`; from the Apple app `ipados`, `mac`
@@ -1443,14 +1475,17 @@ pitches`) and moves everyone there. `variant` is the new pitch's mode, null or l
 Kubb; it must differ from this pitch's. The new pitch checks each join itself, so nobody
 gets on it by this frame alone; make it without a PIN, or the others are asked for it.
 
-- The host alone, `not-host`; with no match running, `playing`; its own card must have the
-  mode, `variant` with `why: "account"`; not on a house pitch, `house`.
-- The others are sent a frame only when their join said `moves: 1`. Those who can play it,
-  players and observers, get `{ t: "move", m, to, variant }` and open that pitch in that mode.
-  One whose card does not have the mode gets `{ t: "move", m, to: null }`: say that the others
-  went to play something else, and stay. A client that never says `moves` (every app before
-  4.0) is sent `error update`, `why: "variant"`, when they go to a mode, which names none and
-  is the only thing it can say of it (server 70); to Kubb, nothing.
+- The host alone, `not-host`; with no match running, `playing`; not to a paused mode,
+  `variant` with `why: "account"`; not on a house pitch, `house`.
+- The others are sent a frame only when their join said `moves: 1`. All of those, players and
+  observers, signed in or not, get `{ t: "move", m, to, variant }` and open that pitch in that
+  mode. (A server before 71 sent one whose card did not have the mode `{ t: "move", m, to:
+null }`: say that the others went to play something else, and stay.) A client that never says
+  `moves` (every app before 4.0) is sent `error update`, `why: "variant"`, when they go to a
+  mode, which names none and is the only thing it can say of it (server 70); to Kubb, nothing.
+- A guest who hosts makes a Quick Pitch to go to. Whoever comes first opens it, an observer that
+  says `create` too. On a signed-in host's pitch an observer is `no-pitch` until a player is
+  there, and tries again for a few seconds.
 - The host is answered `{ t: "ok", re: "move", id, moved, stayed }`: how many of the others on
   the pitch were sent to the new one, and how many were not. Then it goes too. It sends
   `leave` here first when it does not mean to come back, so the host passes at once.

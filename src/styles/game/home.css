@@ -1544,11 +1544,15 @@ button.games-pitch {
   background: linear-gradient(#9fd3ea 0 45%, #4f9a3b 45%);
 }
 .welcome-scene canvas,
+.welcome-scene img,
 .welcome-scene .scene-pic {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.welcome-scene img {
+  object-fit: contain;
 }
 .welcome-pitch-text {
   display: grid;

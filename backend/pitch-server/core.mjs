@@ -1629,7 +1629,7 @@ function onJoin(cx, conn, c, msg) {
   const role = msg.role ?? "player";
   if (!ROLES.includes(role))
     throw new PitchError("bad-message", "`role` is player or observer.");
-  checkVariant(st, msg, rev, now);
+  checkVariant(st, msg, rev, role, now);
   // A pitch that has faded (PROTOCOL.md "The pitch record"): pulled up, 90 days with no
   // game, or a Quick Pitch that ended. Revision 2 cannot say so: no-pitch, as a code
   // nobody has used.
@@ -1674,8 +1674,10 @@ function onJoin(cx, conn, c, msg) {
   let m = st.members.get(id);
   // Who may watch: an observer who is not a member yet watches only while a player is
   // connected, and is otherwise answered exactly as at a code nobody has used, so a
-  // join cannot tell a pitch that is not being played from one that does not exist.
-  if (role === "observer" && !m && (st.fresh || !playerOn(st)))
+  // join cannot tell a pitch that is not being played from one that does not exist. The
+  // one exception (server 71): a display that made a Quick Pitch opens it itself, and
+  // waits on it for the first player.
+  if (role === "observer" && !m && !playerOn(st) && !displayOpens(st, msg, rev))
     throw new PitchError("no-pitch", "Nobody is on this pitch.");
   // A watcher comes for the match under way: an app that cannot show it is told so, not
   // left in a lobby (old-apps.mjs). A player waits there for the next game.
@@ -1859,9 +1861,6 @@ function onJoin(cx, conn, c, msg) {
           // and never shown
           ...(r.card.d ? { d: r.card.d } : {}),
           ...(r.card.u !== undefined ? { u: r.card.u } : {}),
-          // the game modes it may play (server 53; card.mjs `m`), read by `move` and
-          // never shown
-          ...(r.card.m ? { m: r.card.m } : {}),
           exp: r.card.exp,
         }
       : null;
@@ -1958,11 +1957,14 @@ function onJoin(cx, conn, c, msg) {
       pitch: st.code,
       // a generated name, or (pitch server 30; Jamie, 2026-12-10: account holders go
       // by their own names, previews too) the typed name of the host's signed card
+      // none yet when its own display opened it
       host:
-        typedOf(st, m) ??
-        (typeof m.me.name === "string" && NAMES.passes("player", m.me.name)
-          ? m.me.name
-          : null),
+        role === "player"
+          ? (typedOf(st, m) ??
+            (typeof m.me.name === "string" && NAMES.passes("player", m.me.name)
+              ? m.me.name
+              : null))
+          : null,
       by: id,
     });
   if (st.opts.watchPush && arrived && !running(st) && !variantOf(st)) {
@@ -2415,7 +2417,7 @@ function retire(st, id, m) {
 }
 
 // Play something else (section 5 "move"): the host has made a pitch in another mode and
-// everyone here who can play that goes to it. Who cannot stays: a client that said
+// everyone here goes to it, but for who cannot, who stays: a client that said
 // `moves` is told the others went and nothing more, and one that did not (every app)
 // is told that it needs a newer version, the only words it has for this. No mode is named.
 function onMove(cx, conn, who, msg) {
@@ -2439,8 +2441,8 @@ function onMove(cx, conn, who, msg) {
     throw new PitchError("bad-message", "`to` must be another pitch's code.");
   if (variant === variantOf(st))
     throw new PitchError("bad-message", "That pitch plays the same game.");
-  const plays = (m) => variant === null || !!m.card?.m?.includes(variant);
-  if (!plays(who.m))
+  // a paused mode is nobody's to go to
+  if (st.opts.disabledModes.includes(variant))
     throw new PitchError("variant", VARIANT_WHY.account, {
       why: "account",
       variant,
@@ -2449,11 +2451,11 @@ function onMove(cx, conn, who, msg) {
   const staying = [];
   for (const [id, m] of st.members) {
     if (id === who.id || !m.conn) continue;
-    const goes = m.moves === true && plays(m);
+    const goes = m.moves === true;
     count[goes ? "moved" : "stayed"]++;
     if (!goes) staying.push(id);
     if (ask) continue;
-    if (!m.moves && variant !== null)
+    if (!goes && variant !== null)
       send(
         cx,
         m.conn,
@@ -2463,12 +2465,7 @@ function onMove(cx, conn, who, msg) {
           { rev: CARD_REVISION, why: "variant" },
         ),
       );
-    if (m.moves)
-      send(cx, m.conn, {
-        t: "move",
-        m: who.id,
-        ...(goes ? { to, variant } : { to: null }),
-      });
+    if (goes) send(cx, m.conn, { t: "move", m: who.id, to, variant });
   }
   send(cx, conn, {
     t: "ok",
@@ -2645,6 +2642,16 @@ export const recordFaded = (st) =>
   (st.record.faded ||
     (st.fresh && st.record.quick && st.record.opened !== null));
 
+// Whether this observer's join opens the pitch: a Quick Pitch's own display (an Apple TV
+// that asked the api for one) says `create`, as a player does, while nobody has opened it.
+// The host is then the first player to come.
+const displayOpens = (st, msg, rev) =>
+  rev >= CARD_REVISION &&
+  msg.create === true &&
+  st.fresh &&
+  !st.opts.house &&
+  st.record?.quick === true;
+
 // How long the pitch is kept with nobody on it.
 const idleOf = (st) =>
   st.record?.quick ? st.opts.limits.quickIdleMs : st.opts.limits.idleMs;
@@ -2662,19 +2669,19 @@ const abandonOf = (st) => {
 };
 
 const VARIANT_WHY = Object.freeze({
-  card: "This pitch plays a game mode. Sign in to play or watch it.",
+  // (`why` is still the word a paused mode had when an account was asked for)
   account:
-    "This pitch plays a game mode your account does not have yet. Play Kubb with everyone at play.throwingwood.com.",
+    "This game mode is taking a break. Play Kubb with everyone at play.throwingwood.com.",
   other: "This pitch plays another game mode.",
-  start:
-    "A player here no longer has this game mode, so another game cannot start.",
+  start: "This game mode is taking a break, so another game cannot start.",
 });
 
-// Who may join a mode's pitch, to play or to watch. A join that names no mode comes from
-// a client that has none (every app before 4.0, whatever its card says): it is told to
-// update, which each of them already shows. One that does needs a card whose account has the mode. `why` says what to do: `card` a sign-in, `account`
-// nothing, and one of readCard's (`expired`) a new card.
-function checkVariant(st, msg, rev, now) {
+// Who may join a mode's pitch, to play or to watch: anybody, signed in or not, whatever
+// their card says (server 71). A join that names no mode comes from a client that has none
+// (every app before 4.0): it is told to update, which each of them already shows. A paused
+// mode takes only who is to finish its running match there: by its account's seat, or as
+// the member that has the seat (whose key is asked for below, as anybody's).
+function checkVariant(st, msg, rev, role, now) {
   const variant = variantOf(st);
   if (!variant) return;
   if (rev < CARD_REVISION || typeof msg.variant !== "string")
@@ -2683,23 +2690,17 @@ function checkVariant(st, msg, rev, now) {
       "This pitch plays a game mode. Update Throwing Wood to play it.",
       { rev: CARD_REVISION, why: "variant" },
     );
-  const r =
-    msg.card === undefined || msg.card === null
-      ? { why: "card" }
-      : readCard(msg.card, st.opts.cardKey, now);
   let why = null;
   if (msg.variant !== variant) why = "other";
-  else if (!r.card) why = r.why;
-  else if (!r.card.m?.includes(variant)) {
-    // an account that had the mode when its match began may finish that match (server 62)
-    const mine = msg.role !== "observer" && seatHeldBy(st, r.card.acct);
-    if (!mine) why = "account";
+  else if (st.opts.disabledModes.includes(variant)) {
+    const seated =
+      role === "player" &&
+      running(st) &&
+      (matchPlayers(st)?.has(msg.member) ||
+        seatHeldBy(st, readCard(msg.card, st.opts.cardKey, now).card?.acct));
+    if (!seated) why = "account";
   }
-  if (why)
-    throw new PitchError("variant", VARIANT_WHY[why] ?? VARIANT_WHY.card, {
-      why,
-      variant,
-    });
+  if (why) throw new PitchError("variant", VARIANT_WHY[why], { why, variant });
 }
 
 // The member id an account's seat in a mode's running match is played by, or null: a
@@ -3204,16 +3205,6 @@ const peopleOf = (doc) =>
     .filter((p) => typeof p?.id === "string" && p.cpu !== true)
     .map((p) => p.id);
 
-// Those of them whose card has not this pitch's mode (none on a pitch of Kubb).
-function withoutMode(st, doc) {
-  const variant = variantOf(st);
-  if (!variant) return [];
-  return peopleOf(doc).filter((id) => {
-    const card = st.members.get(id)?.card;
-    return card && !card.m?.includes(variant);
-  });
-}
-
 function onStart(cx, conn, who, msg) {
   const { st, now } = cx;
   const L = st.opts.limits;
@@ -3268,20 +3259,12 @@ function onStart(cx, conn, who, msg) {
       "A race starts once everyone in it is connected.",
       { away: awayFrom(st, msg.doc) },
     );
-  // A card minted before a pause may still list this mode. Existing
-  // games keep their seats, actions and reconnect path.
+  // Nothing new starts in a paused mode. A match under way keeps its seats, actions and
+  // reconnect path.
   if (st.opts.disabledModes.includes(variantOf(st)))
     throw new PitchError("variant", VARIANT_WHY.start, {
       why: "account",
       variant: variantOf(st),
-    });
-  // nor with a player here to finish a match of a mode their account has no more
-  const without = withoutMode(st, msg.doc);
-  if (without.length)
-    throw new PitchError("variant", VARIANT_WHY.start, {
-      why: "account",
-      variant: variantOf(st),
-      without,
     });
   // Refused as the message rate is (PROTOCOL.md section 9): the web takes it as a
   // start that did not land and stays in the lobby; the iPhone app says "The pitch did

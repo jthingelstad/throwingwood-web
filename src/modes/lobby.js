@@ -14,7 +14,10 @@ import { optionRows, optionWords } from "./options.js";
 export const LOBBY_WORDS = wordTable({
   waiting: "Send the link to a friend",
   waitingLine:
-    "The game starts when they open it and sign in. Leave any time: it waits in Games.",
+    "The game starts when they open it. Leave any time: it waits in Games.",
+  // a guest's, and a Quick Pitch's: no list has it
+  waitingQuick:
+    "The game starts when they open it. The link ends a day after everyone leaves.",
   ready: "Here we go",
   readyLine: "The game is about to start.",
   watching: "You are watching",
@@ -35,7 +38,8 @@ const T = LOBBY_WORDS;
 
 export class ModeLobby {
   // hooks: { share(), start(), other() -> function or null, games(), home(),
-  //   options() -> the mode's (options.js), pick(option, value) }
+  //   options() -> the mode's (options.js), pick(option, value),
+  //   listed() -> whether this pitch is in this player's Games }
   constructor(cards, mod, hooks) {
     this.cards = cards;
     this.hooks = hooks;
@@ -159,7 +163,7 @@ export class ModeLobby {
     const say = full
       ? [T.ready, T.readyLine]
       : mine
-        ? [T.waiting, T.waitingLine]
+        ? [T.waiting, this.hooks.listed?.() ? T.waitingLine : T.waitingQuick]
         : this.joining
           ? [T.opening, ""]
           : [T.watching, T.watchingLine];

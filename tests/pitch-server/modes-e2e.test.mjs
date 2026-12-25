@@ -1,11 +1,11 @@
 // A game mode's pitch from end to end on this machine: the api, the pitch server's core
-// and real sockets (tools/pitch-dev.mjs). Two flagged accounts make, join, start, leave
-// and come back (one on another device) and finish; an unflagged one is refused.
+// and real sockets (tools/pitch-dev.mjs). Two accounts make, join, start, leave and come
+// back (one on another device) and finish; a guest's pitch is played by a guest and an
+// account, with a display on it.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WebSocket } from "ws";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
-import { grantModes } from "../../backend/api/modes-flag.mjs";
 
 const SNAP = (game) => JSON.stringify({ save: { game } });
 const META = {
@@ -102,29 +102,15 @@ async function world(options = {}) {
 test("a mode's pitch: made, joined, played, left, resumed on another device, finished", async () => {
   const w = await world();
   try {
-    const [a, b, c] = [
+    const [a, b] = [
       await w.signIn("Brave Birch"),
       await w.signIn("Calm Cedar"),
-      await w.signIn("Acorn Queen"),
     ];
-    const store = w.server.api.accountStore;
-    const id = async (cookie) => {
-      const code = (
-        await w.api("account/card-token", {
-          cookie,
-          body: { pitch: "abcdefghjkmn" },
-        })
-      ).json.card;
-      return JSON.parse(Buffer.from(code.split(".").at(-2), "base64url")).acct;
-    };
-    for (const cookie of [a, b])
-      await grantModes(store, await id(cookie), ["baseball"]);
     const make = (cookie) =>
       w.api("pitches", {
         cookie,
         body: { scene: "ballpark", mode: "invite", variant: "baseball" },
       });
-    assert.equal((await make(c)).json.error, "variant");
     const made = await make(a);
     assert.equal(made.status, 201, JSON.stringify(made.json));
     const { code } = made.json.pitch;
@@ -140,11 +126,6 @@ test("a mode's pitch: made, joined, played, left, resumed on another device, fin
       s.send({ t: "join", member, rev: 3, card, ...extra });
       return { ...s, member, joined: await got };
     }
-    const refused = await sit(c, "third-member-id-c");
-    assert.deepEqual(
-      [refused.joined.code, refused.joined.why],
-      ["variant", "account"],
-    );
     const old = await sit(b, "older-member-id-b", {});
     assert.deepEqual([old.joined.code, old.joined.why], ["update", "variant"]);
 
@@ -360,6 +341,143 @@ test("loopback guest policy stays separate from private access", async () => {
       headers: { cookie, "x-throwing-wood-modes": "4.1" },
     });
     assert.deepEqual((await res.json()).account.modes, ["baseball", "power"]);
+  } finally {
+    await w.close();
+  }
+});
+
+test("a guest's pitch in a mode: its display opens it, a guest and an account play", async () => {
+  const w = await world();
+  try {
+    const made = await w.api("pitches", {
+      body: { quick: true, variant: "power" },
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.json));
+    const { code, scene, quick, mine, variant } = made.json.pitch;
+    assert.deepEqual(
+      [scene, quick, mine, variant],
+      ["forge", true, false, "power"],
+    );
+    const read = await w.api(`pitch/${code}?variant=any`);
+    assert.deepEqual(
+      [read.json.pitch.variant, read.json.pitch.mine],
+      ["power", false],
+    );
+    const sit = async (member, extra = {}) => {
+      const s = w.connect(code);
+      await s.ready;
+      const got = s.next((f) => f.t === "joined" || f.t === "error");
+      s.send({ t: "join", member, rev: 3, variant: "power", ...extra });
+      const joined = await got;
+      assert.equal(joined.t, "joined", JSON.stringify(joined));
+      return { ...s, joined };
+    };
+    const tv = await sit("display-member-id", {
+      role: "observer",
+      create: true,
+    });
+    assert.equal(tv.joined.host, null);
+    const guest = await sit("guest-member-id-a");
+    assert.equal(guest.joined.host, "guest-member-id-a");
+    assert.equal(guest.joined.doc.settings.scene, "forge");
+    const cookie = await w.signIn("Calm Cedar");
+    const { card } = (
+      await w.api("account/card-token", { cookie, body: { pitch: code } })
+    ).json;
+    const account = await sit("account-member-id", { card });
+    assert.equal(account.joined.card.taken, true);
+    const ask = async (f, re) => {
+      const said = guest.next(
+        (x) => (x.t === "ok" && x.re === re) || x.t === "error",
+      );
+      guest.send({ t: re, id: re, n: 1, ...f });
+      assert.equal((await said).t, "ok", JSON.stringify(await said));
+    };
+    const over = tv.next((f) => f.t === "act");
+    await ask(
+      {
+        base: account.joined.v,
+        doc: {
+          ...account.joined.doc,
+          teams: { A: ["guest-member-id-a"], B: ["account-member-id"] },
+          started: true,
+          n: 1,
+          match: {
+            n: 1,
+            players: {
+              A: [{ id: "guest-member-id-a" }],
+              B: [{ id: "account-member-id" }],
+            },
+          },
+        },
+        meta: { ...META, setup: { ...META.setup, variant: "power" } },
+        h: "h0",
+        snap: SNAP({ phase: "batons", attacker: "A" }),
+      },
+      "start",
+    );
+    await ask(
+      {
+        seq: 1,
+        a: { type: "throw" },
+        h: "h1",
+        over: true,
+        snap: SNAP({ phase: "over", winner: "B", how: "king", attacker: "A" }),
+      },
+      "act",
+    );
+    assert.equal((await over).seq, 1);
+    let game;
+    for (let i = 0; i < 100 && !game?.over; i++) {
+      await new Promise((done) => setTimeout(done, 10));
+      const { json } = await w.api("account/games?variant=power", { cookie });
+      game = json.games[0];
+    }
+    assert.deepEqual([game.over, game.won, game.side], [true, true, "B"]);
+    // the guest by the name the match had, on nobody's list
+    assert.deepEqual(game.vs, [
+      { name: "Brave Birch", king: null, tag: null, bot: null, gone: false },
+    ]);
+    assert.equal(game.pitch.code, code);
+  } finally {
+    await w.close();
+  }
+});
+
+test("a guest's Kubb pitch: its display opens it, the first player hosts in the record's scene", async () => {
+  const w = await world();
+  try {
+    const made = await w.api("pitches", {
+      body: { quick: true, scene: "beach" },
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.json));
+    const { code, quick, mine, variant } = made.json.pitch;
+    assert.deepEqual([quick, mine, variant], [true, false, undefined]);
+    const sit = async (member, extra = {}) => {
+      const s = w.connect(code);
+      await s.ready;
+      const got = s.next((f) => f.t === "joined" || f.t === "error");
+      s.send({ t: "join", member, rev: 3, ...extra });
+      return { ...s, joined: await got };
+    };
+    const early = await sit("other-observer-id", { role: "observer" });
+    assert.equal(early.joined.code, "no-pitch");
+    const tv = await sit("display-member-id", {
+      role: "observer",
+      create: true,
+    });
+    assert.equal(tv.joined.t, "joined", JSON.stringify(tv.joined));
+    assert.deepEqual([tv.joined.host, tv.joined.doc], [null, null]);
+    const lobby = tv.next((f) => f.t === "doc");
+    const host = tv.next((f) => f.t === "member" && f.host);
+    const guest = await sit("guest-member-id-a", {
+      role: "player",
+      create: true,
+    });
+    assert.equal(guest.joined.host, "guest-member-id-a");
+    assert.equal(guest.joined.doc.settings.scene, "beach");
+    assert.equal((await lobby).doc.settings.scene, "beach");
+    assert.equal((await host).host, "guest-member-id-a");
   } finally {
     await w.close();
   }

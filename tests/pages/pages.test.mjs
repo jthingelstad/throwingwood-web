@@ -10,6 +10,7 @@ import {
   PLAY_ORIGIN,
   SITE_NAME,
   appBannerTag,
+  appPlaysModes,
   cardOf,
   embedState,
   finalLine,
@@ -32,6 +33,7 @@ import { registerJsx } from "../../tools/jsx.mjs";
 import * as site from "../../src/site/site.mjs";
 import { gamePage } from "../../src/site/layout.mjs";
 import { pitchCardImage } from "../../src/site/art.mjs";
+import { versionsFile } from "../../src/site/versions.mjs";
 
 // The modes' modules carry pictures, styles and .jsx parts: read once the hook is in.
 registerJsx();
@@ -834,6 +836,117 @@ test("a pitch with a name of its own (3.0) is that name while it waits; a spun o
     "abcd2345",
   );
   assert.equal(pitchState(readTag).pitch, TAGGED);
+});
+
+// A pitch its display opened (an Apple TV, PROTOCOL.md "Who may watch") has nobody on it
+// yet: the pitch server's `open` push says `host: null`.
+test("a pitch opened by its display waits for players, says so without a name, and offers the app", async () => {
+  const code = "abcd2345";
+  const items = {
+    open: { made: M, host: null, exp: 2e9 },
+    place: { name: null, tag: "#K7MPQ2RS", scene: "beach" },
+  };
+  const read = async () =>
+    pitchState(await readPitch(async (_, sk) => items[sk] ?? null, code));
+  let s = await read();
+  assert.deepEqual(s, {
+    state: "waiting",
+    v: M,
+    host: null,
+    pitch: "#K7MPQ2RS",
+    scene: "beach",
+  });
+  const words = (p) => [p.title, p.description];
+  assert.deepEqual(words(previewOf(s)), [
+    "#K7MPQ2RS",
+    "Waiting for players · Beach",
+  ]);
+  const html = injectPreview(base, { code, s, path: `/p/${code}` });
+  assert.ok(html.includes(appBannerTag(code)));
+  assert.doesNotMatch(html, /null|undefined/);
+  assert.match(pitchCardImage(cardOf(s)), />IS WAITING FOR PLAYERS</);
+  // no record to read: no tag and no scene
+  delete items.place;
+  s = await read();
+  assert.deepEqual(words(previewOf(s)), [
+    "A pitch waiting for players · Kubb: Throwing Wood",
+    "Waiting for players. Join the pitch.",
+  ]);
+  assert.ok(
+    injectPreview(base, { code, s, path: `/p/${code}` }).includes(
+      appBannerTag(code),
+    ),
+  );
+  // a game mode's
+  items.open = { ...items.open, variant: "speed" };
+  assert.deepEqual(words(previewOf(await read())), [
+    "Speed Kubb · Kubb: Throwing Wood",
+    "Open the link to play with a friend.",
+  ]);
+});
+
+// The banner on a game mode's pitch waits for an app in the App Store that plays modes, as
+// /versions.json says (src/site/versions.mjs IOS): never a dead end for who taps it.
+test("a game mode's page offers the app once the App Store's plays modes", async () => {
+  const code = "abcd2345";
+  const file = (appStore) =>
+    JSON.stringify(
+      versionsFile(
+        { version: "4.0.2", engine: "4.1.3" },
+        { ios: { appStore, onlinePlay: "3.2.0", supported: null } },
+      ),
+    );
+  for (const [text, plays] of [
+    [file("3.3.0"), false],
+    [file("4.0.0"), true],
+    [file("4.1.2"), true],
+    [file("10.0.0"), true],
+    ["{}", false],
+    ["<html>", false],
+    [JSON.stringify({ ios: { appStore: "4" } }), false],
+    [undefined, false],
+  ])
+    assert.equal(appPlaysModes(text), plays, String(text));
+  const serve = async (
+    versions,
+    path = "/pitch/index.html",
+    variant = "power",
+  ) => {
+    const asked = [];
+    const logs = [];
+    let body = "";
+    await createPages({
+      load: async () => ({
+        variant,
+        open: { made: M, host: "Brave Birch" },
+      }),
+      base: async (name) => {
+        asked.push(name);
+        if (name !== "/versions.json") return base;
+        if (versions === null) throw new Error("no answer");
+        return versions;
+      },
+      render: async () => Buffer.from("png"),
+      site: ORIGIN,
+      log: (e) => logs.push(e.event),
+    })(
+      { url: `${path}?pitch=${code}`, method: "GET" },
+      { writeHead() {}, end: (b) => (body = String(b)) },
+    );
+    return { banner: body.includes(appBannerTag(code)), asked, logs, body };
+  };
+  assert.equal((await serve(file("4.0.0"))).banner, true);
+  assert.equal((await serve(file("3.3.0"))).banner, false);
+  // no answer: the page as before, without it
+  const none = await serve(null);
+  assert.equal(none.banner, false);
+  assert.deepEqual(none.logs, ["versions-failed"]);
+  assert.match(none.body, /Brave Birch invites you to play\./);
+  // never on the embed, and Kubb's pitch asks nothing
+  const embed = await serve(file("4.0.0"), "/embed/index.html");
+  assert.deepEqual([embed.banner, embed.asked], [false, ["/embed/index.html"]]);
+  const kubb = await serve(file("3.3.0"), "/pitch/index.html", null);
+  assert.deepEqual([kubb.banner, kubb.asked], [true, ["/pitch/index.html"]]);
 });
 
 // A game mode's pitch (backend/api/API.md "Modes"): its link names the mode and who made

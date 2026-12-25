@@ -1,7 +1,8 @@
 // "Play something else" (docs/MODES.md): the host picks another game mode, or Kubb, and
 // everyone on the pitch goes to a new pitch in it. A pitch keeps its mode for life, so the
 // host's page makes the new one, tells the pitch (backend/pitch-server/PROTOCOL.md section
-// 5 "move"), and goes there too. Only a signed-in host is given this.
+// 5 "move"), and goes there too: a lasting pitch for a signed-in host, a Quick Pitch for a
+// guest.
 import { phrase, sentence, wordTable } from "../game/translate.js";
 import { h, button } from "../ui/dom.js";
 import { goTo } from "../game/leave-guard.js";
@@ -19,12 +20,13 @@ export const OTHER_WORDS = wordTable({
   without: "GO WITHOUT THEM",
   failed: "That did not work. Try again in a moment.",
   slowDown: "You have made a lot of games just now. Try again in a while.",
-  // said to a player who cannot go with the others: it names no mode
+  // said to a player who cannot go with the others (a pitch server before 71): it names no
+  // mode
   left: "The others went to play something else",
 });
 const T = OTHER_WORDS;
 const STAYING = (names) =>
-  sentence`Cannot come along: ${names}. That takes the newest version of the game and being signed in.`;
+  sentence`Cannot come along: ${names}. That takes the newest version of the game.`;
 
 // A watcher who was moved may arrive before any player does, and the pitch server lets
 // nobody watch an empty pitch. The address to try next, a few seconds on, counting the
@@ -39,10 +41,16 @@ export function movedAgain(href) {
 }
 
 // Makes the pitch in `variant` (null: Kubb), and sends everyone to it. Resolves with the
-// new code, or throws, with nobody moved.
-export async function moveEveryone({ room, api, variant, scene = "day" }) {
+// new code, or throws, with nobody moved. `quick`: the host is a guest.
+export async function moveEveryone({
+  room,
+  api,
+  variant,
+  scene = "day",
+  quick = false,
+}) {
   const rec = await api.makePitch({
-    mode: "invite",
+    ...(quick ? { quick: true } : { mode: "invite" }),
     ...(variant ? { variant } : { scene }),
   });
   const to = rec?.code ?? "";

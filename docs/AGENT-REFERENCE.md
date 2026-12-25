@@ -119,7 +119,8 @@ single part runs every file: see "CI" below.
   `EMBED_ORIGIN`, the pages function's `PLAY_ORIGIN`), play.'s
   robots.txt is `/robots-play.txt` (no crawler, previews allowed), and an older
   throwingwood.com link takes the 301. The Smart App Banner's argument stays on
-  throwingwood.com until the apps in people's hands read play. links. A browser's `kubb:`
+  throwingwood.com until the apps in people's hands read play. links; a game mode's pitch
+  carries the banner once `/versions.json`'s `ios.appStore` is 4.0.0 or later. A browser's `kubb:`
   and `kubb.` keys come over once through a hidden frame of throwingwood.com's `/handoff/` (`src/net/handoff.js`). The pitch server stays on
   workers.dev (a delegated Cloudflare subzone is Enterprise only; the zone stays on Route
   53): `wss://pitch.throwingwood.workers.dev`, with the older

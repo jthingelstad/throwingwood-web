@@ -795,7 +795,7 @@ browserTest(
 );
 
 browserTest(
-  "a guest starts every mode from Home with no word from the server, and a friend's game asks to sign in",
+  "a guest starts every mode from Home with no word from the server, and Play a friend opens for them too",
   async (t) => {
     const p = await player(t, VIEWPORTS.portrait);
     await played(p.context());
@@ -820,9 +820,11 @@ browserTest(
       await go.first().waitFor({ timeout: 30000 });
       assert.equal(await p.locator("[data-test^=mode-signed]").count(), 0);
       await p.goto(new URL(friend, site.base).href);
-      const door = p.locator("[data-test=mode-signed-out]");
-      await door.waitFor({ timeout: 30000 });
-      assert.match(await door.innerText(), /Sign in to play with a friend/i);
+      // (this page has no pitch server: the way in is what is looked at)
+      await p.waitForFunction(() => !!window.__kubb?.pitch, null, {
+        timeout: 30000,
+      });
+      assert.equal(await p.locator("[data-test^=mode-signed]").count(), 0);
     }
   },
 );

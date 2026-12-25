@@ -17,8 +17,9 @@ import { ModeLobby } from "./lobby.js";
 import { SOLO_WORDS, rulesRefused, revOf } from "./solo.js";
 import { optionsIn, pickedOptions } from "./options.js";
 import { modeOptions, setModeOption } from "./saves.js";
-import { paidLine } from "./paid.js";
+import { guestLine, paidLine } from "./paid.js";
 import { DOOR_WORDS } from "./door.js";
+import { profileSignedIn } from "../game/profile.js";
 
 export const PITCH_WORDS = wordTable({
   making: "Making a place to play…",
@@ -68,9 +69,9 @@ const T = PITCH_WORDS;
 const DAY = 24 * 3600 * 1000;
 
 // Where a code opens: in its mode, or as Kubb's.
-// A Kubb pitch made by "Play something else" asks nothing (Pitch.movedHere).
-// In every mode a moved watcher can get there before both players. Keep
-// the marker for the bounded no-pitch retry (Pitch.waitForOthers).
+// Everyone "Play something else" brought is marked `moved`: they are not welcomed a second
+// time, a Kubb pitch asks nothing (Pitch.movedHere), and a watcher who gets there before
+// any player tries again (Pitch.waitForOthers).
 export function pitchHref(
   code,
   variant,
@@ -79,7 +80,7 @@ export function pitchHref(
   const q = new URLSearchParams(here?.search ?? "");
   for (const k of ["make", "open", "solo", "resume", "play", "moved"])
     q.delete(k);
-  if (moved && (!variant || q.get("observe") === "1")) q.set("moved", "1");
+  if (moved) q.set("moved", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
   const s = q.toString();
@@ -108,11 +109,10 @@ export class ModePitch extends LanePitch {
   constructor(env) {
     super({ ...env, badges: null });
     this.variant = env.mod.id;
-    this.welcomes = false;
     // asks the api whether the mode is paused
     this.paused = env.paused ?? (async () => false);
-    // the card says this account may play: worth waiting for
-    this.cardWaitMs = 15000;
+    // a seat here follows the account, so a signed-in player's card is worth waiting for
+    if (profileSignedIn()) this.cardWaitMs = 15000;
     // a race's throw goes out at its release where the race is in its lanes' own order
     this.game.sendRace = (actions) => this.sendRace(actions);
     this.game.useMode(env.mod, {
@@ -124,13 +124,7 @@ export class ModePitch extends LanePitch {
         ...(this.observe
           ? {}
           : {
-              paid: () =>
-                this.local &&
-                paidLine(this.api(), {
-                  variant: this.variant,
-                  code: this.code,
-                  n: this.local.n,
-                }),
+              paid: () => this.paidHere(),
             }),
         home: this.home,
         games: this.games,
@@ -142,6 +136,21 @@ export class ModePitch extends LanePitch {
     return findingApi({
       base: this.accountUrl,
       ...(this.fetch ? { fetch: this.fetch } : {}),
+    });
+  }
+
+  // A guest is asked to sign in for the games after this one: a seat in a mode's match
+  // cannot be claimed (backend/api/API.md "Claiming a match").
+  paidHere() {
+    if (!this.local) return null;
+    if (profileSignedIn() === false)
+      return this.accounts && this.signIn
+        ? guestLine({ signIn: this.signIn })
+        : null;
+    return paidLine(this.api(), {
+      variant: this.variant,
+      code: this.code,
+      n: this.local.n,
     });
   }
 
@@ -160,7 +169,8 @@ export class ModePitch extends LanePitch {
     );
   }
 
-  // Nothing to ask: the api makes an Invite only pitch in the mode's own scene.
+  // Nothing to ask: the api makes an Invite only pitch in the mode's own scene, one that
+  // lasts for an account and a Quick Pitch for a guest.
   async makeRecord() {
     const close = this.cards.notice({
       kicker: this.mod.name,
@@ -172,7 +182,7 @@ export class ModePitch extends LanePitch {
     let why = null;
     try {
       rec = await this.api().makePitch({
-        mode: "invite",
+        ...(profileSignedIn() ? { mode: "invite" } : { quick: true }),
         variant: this.variant,
       });
     } catch (err) {
@@ -183,8 +193,9 @@ export class ModePitch extends LanePitch {
     if (!PITCH_CODE.test(rec?.code ?? "")) {
       this.stop({
         title: T.notMade,
-        text: why === "slow-down" ? T.slowDown : T.notMadeText,
-        again: true,
+        text:
+          { "slow-down": T.slowDown, variant: T.paused }[why] ?? T.notMadeText,
+        again: why !== "variant",
         test: "mode-not-made",
       });
       return false;
@@ -192,21 +203,14 @@ export class ModePitch extends LanePitch {
     this.takeCode(rec.code);
     this.record = rec;
     this.fixed = true;
+    this.madeHere = true;
+    this.welcomes = false; // whoever made it is no visitor
     return true;
   }
 
   // The code is this mode's before anything of the mode is said to it: Kubb's pitch, or
   // another mode's, opens as what it is.
   async mayOpen() {
-    if (!this.cardName && !this.cardKeep?.get()) {
-      this.stop({
-        title: T.noCard,
-        text: T.noCardText,
-        again: true,
-        test: "mode-no-card",
-      });
-      return false;
-    }
     if (this.record) return true;
     let rec;
     try {
@@ -263,6 +267,7 @@ export class ModePitch extends LanePitch {
         this.shut();
         return goTo(pitchHref(this.code, err.variant));
       }
+      // (any other why is a pitch server before 71, which wants a card of everybody)
       const card = err.why !== "account";
       return this.stop({
         title: card ? T.noCard : T.paused,
@@ -291,8 +296,25 @@ export class ModePitch extends LanePitch {
     if (this.stuckNote && this.lobby.noteText === this.stuckNote)
       this.lobby.say("");
     this.ready = true;
+    // back on a pitch where this browser has its place: no visitor
+    const { teams } = lobbyOf(this.room.doc);
+    if ([...teams.A, ...teams.B].includes(this.you)) this.endWelcome();
     this.renderLobby();
   }
+
+  // The welcome's head is the mode: its name, its place and its picture. A mode's pitch
+  // cannot be followed.
+  welcomePitch() {
+    return {
+      name: this.mod.name,
+      sceneName: this.mod.home?.place ?? null,
+      picture: this.mod.art,
+      follow: false,
+    };
+  }
+
+  // Signed in on the welcome: the page's new profile brings the card (profileChanged).
+  async joinSignedIn() {}
 
   // ---------- filling it ----------
 
@@ -303,6 +325,7 @@ export class ModePitch extends LanePitch {
       other: () => this.playOther(),
       options: () => this.options,
       pick: (option, value) => this.pickOption(option, value),
+      listed: () => !!profileSignedIn() && !this.record?.quick,
       games: this.games,
       home: this.home,
     });
@@ -383,6 +406,7 @@ export class ModePitch extends LanePitch {
     const r = this.room;
     if (!this.ready || this.mode !== "lobby" || r?.status !== "open") return;
     if (this.observe || this.filling || this.starting || this.stopped) return;
+    if (this.welcoming) return; // to play or only to watch is theirs to say first
     const l = lobbyOf(r.doc);
     if (l.started) return;
     if (freeSide(r.doc, this.you)) {
@@ -390,8 +414,9 @@ export class ModePitch extends LanePitch {
       await this.write((d) => {
         const side = d?.variant === this.variant && freeSide(d, this.you);
         const next = side ? joinTeam(d, this.you, side) : undefined;
-        // a pitch this account made begins with what it picked last
-        return next && this.record?.mine && !l.n && r.isHost()
+        // a pitch this player made begins with what they picked last
+        const mine = this.madeHere || this.record?.mine;
+        return next && mine && !l.n && r.isHost()
           ? (this.withOptions(next, modeOptions(this.variant)) ?? next)
           : next;
       });

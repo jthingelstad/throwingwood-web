@@ -1,4 +1,6 @@
-// A friend's link to a mode's game, opened by somebody with an account and no profile yet.
+// A friend's link to a mode's game, opened by a guest, by somebody with an account and no
+// profile yet, and by one who has both; and a guest's own pitch of a mode, from Home to the
+// next game.
 // The page, api and pitch server are this machine's.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -56,7 +58,7 @@ const joined = (page) =>
 
 for (const variant of ["baseball", "power"])
   browserTest(
-    `${variant}: a new player opens a friend's link, makes a profile and is in the game`,
+    `${variant}: an account with no profile yet opens a friend's link and is in the game`,
     async () => {
       const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
       const host = await player(`Hazel${variant}`, true);
@@ -68,22 +70,6 @@ for (const variant of ["baseball", "power"])
         await joined(host);
         const code = await host.evaluate(() => window.__kubb.pitch.code);
         await guest.goto(`${site.base}/p/${code}?variant=${variant}${more}`);
-        await guest.click("[data-test=mode-no-card] button >> nth=0");
-        await guest.fill(
-          "[data-test=card-editor] input >> nth=0",
-          "Lucky Larch",
-        );
-        // SAVE waits for a king, and says so
-        assert.match(
-          await guest.locator("[data-test=card-status]").innerText(),
-          /Pick a king/,
-        );
-        // (the row of kings opens part way along: the first one may be off its edge)
-        await guest
-          .locator("[data-test=card-king] button")
-          .first()
-          .evaluate((b) => b.click());
-        await guest.click("[data-test=card-save]");
         await joined(guest);
         await host.waitForFunction(
           () => window.__kubb.pitch.room.members.length === 2,
@@ -96,29 +82,114 @@ for (const variant of ["baseball", "power"])
     },
   );
 
+const MORE = () =>
+  `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
+// a page signed out: `fresh` has never played
+async function guestPage({ fresh = false } = {}) {
+  const ctx = await site.browser.newContext(VIEWPORTS.portrait);
+  if (!fresh) await played(ctx);
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on("pageerror", (e) => page.errors.push(e.message));
+  return page;
+}
+const inMatch = (page) =>
+  page.waitForFunction(
+    () => window.__kubb?.pitch?.state?.().mode === "match",
+    null,
+    { timeout: 30000 },
+  );
+const seat = (page) =>
+  page.evaluate(() => !!window.__kubb.pitch.state().playing);
+
 browserTest(
-  "a friend signed out reads who asks, and to which game",
+  "a guest opens an account's link: the welcome, not a wall; playing or watching is theirs to say",
   async () => {
-    const more = `&social=accounts&nohowto=1&pitchserver=${encodeURIComponent(local.url)}`;
     const host = await player("Hazelgrove", true);
-    const ctx = await site.browser.newContext(VIEWPORTS.portrait);
+    const [guest, watcher] = [
+      await guestPage({ fresh: true }),
+      await guestPage({ fresh: true }),
+    ];
     try {
       await host.goto(
-        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${more}`,
+        `${site.base}/p/k7m2qx4pz9ab?variant=power&make=1${MORE()}`,
       );
       await joined(host);
       const code = await host.evaluate(() => window.__kubb.pitch.code);
-      const guest = await ctx.newPage();
-      await guest.goto(`${site.base}/p/${code}?variant=power${more}`);
-      const card = guest.locator("[data-test=mode-signed-out]");
-      await card.waitFor({ timeout: 20000 });
-      assert.match(
-        await card.innerText(),
-        /\w+ invites you to Power Kubb\. You need a free account/,
+      const link = `${site.base}/p/${code}?variant=power${MORE()}`;
+      for (const page of [guest, watcher]) {
+        await page.goto(link);
+        const card = page.locator("[data-test=welcome]");
+        await card.waitFor({ timeout: 30000 });
+        assert.match(await card.innerText(), /Hazelgrove/i);
+        assert.match(await card.innerText(), /Power Kubb/i);
+        // the mode's own picture, drawn
+        await page.waitForFunction(
+          () =>
+            document.querySelector("[data-test=welcome] .welcome-scene img")
+              ?.naturalWidth > 0,
+        );
+      }
+      // nobody took the free side by only looking
+      assert.equal(
+        await host.evaluate(() => window.__kubb.pitch.state().mode),
+        "lobby",
+      );
+      await watcher.click("[data-test=welcome-watch]");
+      await guest.click("[data-test=welcome-join]");
+      for (const page of [host, guest, watcher]) await inMatch(page);
+      assert.deepEqual([await seat(guest), await seat(watcher)], [true, false]);
+      assert.deepEqual(
+        [...host.errors, ...guest.errors, ...watcher.errors],
+        [],
       );
     } finally {
-      await ctx.close();
-      await host.context().close();
+      for (const page of [host, guest, watcher]) await page.context().close();
+    }
+  },
+);
+
+browserTest(
+  "guests alone: Play a friend from Home, a King Race on a Quick Pitch, then everyone on to Baseball",
+  async () => {
+    const [host, guest] = [await guestPage(), await guestPage()];
+    try {
+      await host.goto(`${site.base}/p/?make=1&variant=speed${MORE()}`);
+      await joined(host);
+      const code = await host.evaluate(() => window.__kubb.pitch.code);
+      assert.equal(
+        await host.evaluate(() => window.__kubb.pitch.record.quick),
+        true,
+      );
+      assert.match(
+        await host.locator("[data-test=mode-lobby]").innerText(),
+        /ends a day after everyone leaves/,
+      );
+      await guest.goto(`${site.base}/p/${code}?variant=speed${MORE()}`);
+      for (const page of [host, guest]) await inMatch(page);
+      assert.deepEqual([await seat(host), await seat(guest)], [true, true]);
+
+      // over by giving up; the end card offers to sign in, and needs nothing
+      for (const part of ["menu", "menu-resign", "resign-yes"])
+        await guest.click(`[data-test=${part}]`);
+      const end = host.locator("[data-test=speed-end]");
+      await end
+        .getByText("Sign in and games like this earn badges.")
+        .waitFor({ timeout: 30000 });
+      await end.getByRole("button", { name: /something else/i }).click();
+      await host.click("[data-test=other-baseball]");
+      for (const page of [host, guest]) {
+        await page.waitForURL(/variant=baseball/, { timeout: 30000 });
+        await inMatch(page);
+        assert.equal(await page.locator("[data-test=welcome]").count(), 0);
+        assert.equal(await seat(page), true);
+      }
+      const next = await host.evaluate(() => window.__kubb.pitch.record);
+      assert.notEqual(next.code, code);
+      assert.equal(next.quick, true);
+      assert.deepEqual([...host.errors, ...guest.errors], []);
+    } finally {
+      for (const page of [host, guest]) await page.context().close();
     }
   },
 );
@@ -156,6 +227,8 @@ for (const variant of ["baseball", "power", "speed"])
         await joined(host);
         const code = await host.evaluate(() => window.__kubb.pitch.code);
         await guest.goto(`${site.base}/p/${code}?variant=${variant}${more}`);
+        // (a device that has never played is welcomed, signed in too, as to a Kubb pitch)
+        await guest.click("[data-test=welcome-join]");
         await joined(guest);
         await guest.waitForFunction(
           () => window.__kubb.pitch.state().mode === "match",

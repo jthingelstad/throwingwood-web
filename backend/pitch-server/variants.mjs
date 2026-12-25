@@ -2,9 +2,9 @@
 // backend/api/API.md "Modes"). In code, on the wire and in storage a mode is a `variant`;
 // Kubb is the absence of the key, so every Kubb record stays byte for byte what it was.
 //
-// The service never asks which mode a game is: it carries the id, keeps mode pitches and
-// games apart from Kubb's, and lets in only accounts flagged for the mode. Removing a
-// mode is its one line here.
+// The service never asks which mode a game is: it carries the id and keeps mode pitches and
+// games apart from Kubb's. A mode listed here is everybody's, signed in or not, unless it is
+// paused (mode-policy.mjs). Removing a mode is its one line here.
 
 // Each mode's own scenes, the first its default (a scene belongs to one mode ever, and
 // Kubb's list is the api's `scenes`), and its games where it has several, the first the

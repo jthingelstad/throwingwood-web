@@ -22,6 +22,9 @@ change; on the pitch server an observer is a member with `role: "observer"`
   the match.
 - **Watching the computer** (`/p/<code>?watch=1`) and **a replay** (not the embed) watch
   the same way.
+- **A room's display** (an Apple TV, an iPad or Mac showing the pitch) joins with
+  `me.screen: true`: it is on the pitch, and in no list of who watches (`watchersOf`,
+  `src/ui/lobby-words.js`).
 
 Every watcher gets the watcher's view: the wide view by default, the free camera in it,
 THROWER'S VIEW / WIDE VIEW, MENU's View and the V key. Players keep the view they had:
