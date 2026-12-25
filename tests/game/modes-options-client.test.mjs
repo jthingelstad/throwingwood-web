@@ -7,7 +7,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS } from "./browser.mjs";
+import { serve, VIEWPORTS, played } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -53,6 +53,7 @@ after(async () => {
 
 async function player(name, email, size = VIEWPORTS.portrait) {
   const ctx = await site.browser.newContext(size);
+  await played(ctx);
   const page = await ctx.newPage();
   const send = async (method, path, data) => {
     const r = await page.request[method](`${site.base}/api/account/${path}`, {

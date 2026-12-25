@@ -5,7 +5,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, signedOutAsk } from "./browser.mjs";
+import { serve, VIEWPORTS, signedOutAsk, played } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 let available = false;
@@ -37,6 +37,7 @@ after(async () => {
 
 async function player(name, email) {
   const ctx = await site.browser.newContext({ ...VIEWPORTS.portrait });
+  await played(ctx);
   await ctx.route("http://127.0.0.1:8797/open", (route) =>
     route.continue({ url: local.httpUrl + "/open" }),
   );

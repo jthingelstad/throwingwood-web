@@ -296,9 +296,10 @@ export class ModePitch extends LanePitch {
     if (this.stuckNote && this.lobby.noteText === this.stuckNote)
       this.lobby.say("");
     this.ready = true;
-    // back on a pitch where this browser has its place: no visitor
+    // back on a pitch where this player has a place, or on their own: no visitor
     const { teams } = lobbyOf(this.room.doc);
-    if ([...teams.A, ...teams.B].includes(this.you)) this.endWelcome();
+    if (this.record?.mine || [...teams.A, ...teams.B].includes(this.you))
+      this.endWelcome();
     this.renderLobby();
   }
 
