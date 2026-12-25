@@ -77,7 +77,7 @@ const plain = (b, kind) => {
   return out;
 };
 
-export function servedList(engineList, over = null) {
+export function servedList(engineList, over: any = null) {
   const engine = Array.isArray(engineList?.badges) ? engineList.badges : [];
   const extra = Array.isArray(over?.badges) ? over.badges : [];
   const families = [...(engineList?.families ?? [])];
@@ -111,7 +111,7 @@ export function checkOver(
   engineList,
   { scenes = null }: { scenes?: any } = {},
 ) {
-  const bad = [];
+  const bad: any[] = [];
   const engineIds = new Set((engineList?.badges ?? []).map((b) => b.id));
   const families = new Set([
     ...(engineList?.families ?? []),

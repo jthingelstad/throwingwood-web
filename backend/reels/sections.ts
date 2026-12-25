@@ -66,7 +66,7 @@ export async function checkSection({
     (!s.variant && !engines.includes(played))
   )
     return no("engine", "engine");
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     useRoomEngine(e);
@@ -171,7 +171,7 @@ function playSection(e, s, first) {
   const watched = s.facts && !s.variant ? watcher(e, s.facts) : null;
   if (watched) {
     // what only the pieces say is read after every action, and at the game's own start
-    const states = [];
+    const states: any[] = [];
     if (first) states.push(e.snapshot());
     for (let i = 0; i < rest.length; i += 1) {
       e.call("replayStep");
@@ -217,7 +217,7 @@ function playSection(e, s, first) {
   if (!s.facts) return {};
   const out = e.call("badges.facts", { ...s.facts, start: mine, log: [] });
   return out?.ok === true
-    ? { facts: out, watched: watched.out() }
+    ? { facts: out, watched: watched!.out() }
     : { step: "facts" };
 }
 

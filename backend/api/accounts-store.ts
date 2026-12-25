@@ -279,7 +279,7 @@ export function dynamoAccountsStore({
     "attribute_exists(pk) AND (attribute_not_exists(#exp) OR #exp > :now)";
   return {
     async atomic(ops) {
-      const clocks = [];
+      const clocks: any[] = [];
       const TransactItems = ops.map((op) => {
         const names: Record<string, any> = {},
           values: Record<string, any> = {};
@@ -432,7 +432,7 @@ export function dynamoAccountsStore({
       );
     },
     async query(pk, prefix = "") {
-      const out = [];
+      const out: any[] = [];
       let start;
       do {
         const page = await client.send(
@@ -461,7 +461,7 @@ export function dynamoAccountsStore({
       prefix,
       { before = null, limit = 20 }: { before?: any; limit?: number } = {},
     ) {
-      const out = [];
+      const out: any[] = [];
       let start;
       do {
         const page = await client.send(

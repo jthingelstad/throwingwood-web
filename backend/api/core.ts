@@ -429,7 +429,7 @@ export function createApi({
       guests,
     } = limits.gameShares ?? {};
     const part = (cap, f) => (cap == null ? null : Math.ceil(cap * (f ?? 1)));
-    const held = [];
+    const held: any[] = [];
     const giveBack = async () => {
       for (const who of held)
         try {
@@ -529,7 +529,7 @@ export function createApi({
       }
     if (sender) await gameWithinHour(sender, t);
     await gameWithinDay(req, sender, text.length, t);
-    let record = null;
+    let record: any = null;
     try {
       record = await recordGame({ t, game: text });
     } catch (error) {
@@ -543,9 +543,9 @@ export function createApi({
     // A match that says how it ended (`final`) is paid at once and checked after, by
     // the push function; any other is played again here first ("Paid at once, checked
     // after").
-    let tag = null;
-    let logged = null;
-    let reward = null;
+    let tag: any = null;
+    let logged: any = null;
+    let reward: any = null;
     let played = false;
     if (badger && account) {
       try {
@@ -559,7 +559,7 @@ export function createApi({
             beta,
             t,
           };
-          let kept = null;
+          let kept: any = null;
           if (typeof g.final === "string" && job.record) {
             const t0 = now();
             try {
@@ -639,7 +639,7 @@ export function createApi({
       !acct ||
       !(await (
         majorMinor(g.engine) === policy.client.engine ? supported : account
-      ).mayKeepHome(
+      )!.mayKeepHome(
         acct,
         from ?? {
           variant: JSON.parse(g.start)?.opts?.variant,
@@ -661,7 +661,7 @@ export function createApi({
     const t = now();
     const say = (kept) =>
       log({ event: "mode-game", variant: from.variant, kept });
-    let { id, row } = await modeGames.homeOf(acct, from, gameIds(g));
+    let { id, row } = await modeGames!.homeOf(acct, from, gameIds(g));
     if (!row) {
       const text = asciiJson(g);
       await gameWithinHour(acct, t);
@@ -669,7 +669,7 @@ export function createApi({
       let record;
       try {
         record = await recordGame({ t, game: text });
-        await modeGames.homeKept(acct, from, id, {
+        await modeGames!.homeKept(acct, from, id, {
           at: t,
           record,
           final: g.final,
@@ -679,7 +679,7 @@ export function createApi({
         failed("mode game", error);
         throw new ApiError("failed", "The match could not be kept.");
       }
-      row = await modeGames.home(acct, from, id);
+      row = await modeGames!.home(acct, from, id);
       // sent twice at once, or the account is being deleted: no row names this recording
       if (row?.record !== record && eraseGames)
         await eraseGames([record]).catch((error) =>
@@ -689,7 +689,7 @@ export function createApi({
     } else say("had");
     if (row)
       try {
-        await modeChecks.ask(acct, row);
+        await modeChecks!.ask(acct, row);
       } catch (error) {
         // the row is kept: the match sent again asks again
         failed("mode check ask", error);
@@ -705,7 +705,7 @@ export function createApi({
   async function modeHomeCheck(job) {
     const t0 = now();
     const tries = Number.isSafeInteger(job.tries) ? job.tries : 1;
-    let g = null;
+    let g: any = null;
     const say = (check, fields: any = {}) => {
       log({
         event: "mode-check",
@@ -787,8 +787,8 @@ export function createApi({
     const n = gameOf(req.query.get("n"));
     // a game mode's matches only when the request names the mode (API.md "Modes")
     const asked = variantAsked(req, { any: true });
-    let item = null;
-    let games = [];
+    let item: any = null;
+    let games: any[] = [];
     try {
       item = n ? await store.getGame(code, n) : await store.getReplay(code);
       games = await store.getGames(code);
@@ -871,12 +871,12 @@ export function createApi({
     // not whole yet (its other half's push asks again), or a later pitch's match
     if (!item || item.made !== made) return say("not-whole");
     if (item.sealed) return say("sealed");
-    let ok = null;
-    let out = null;
+    let ok: any = null;
+    let out: any = null;
     if (item.checked?.old && item.checked.v === item.v) return say("old");
     if (item.checked && item.checked.v === item.v)
       ok = item.checked.ok === true;
-    let engine = null;
+    let engine: any = null;
     try {
       engine = majorMinor(JSON.parse(item.data)?.engine);
     } catch {
@@ -984,7 +984,7 @@ export function createApi({
       const actions = JSON.parse(item.data).log.length;
       let every = limits.positionEvery;
       while (actions / every > limits.positionsMax) every *= 2;
-      const seqs = [];
+      const seqs: any[] = [];
       for (let seq = every; seq < actions; seq += every) seqs.push(seq);
       return await store.getPositions(code, {
         made: item.made,
@@ -1005,7 +1005,7 @@ export function createApi({
   // A claim that cannot be made asks all the same: no pay goes unchecked.
   async function claimCheck(acct, g) {
     try {
-      return await badger.claimCheck(acct, g);
+      return await badger!.claimCheck(acct, g);
     } catch (error) {
       failed("device check claim", error);
       return true;
@@ -1057,9 +1057,9 @@ export function createApi({
   // is not shown.
   async function checkerNow(engine) {
     try {
-      const good = await homeGame(engine && (await badger.goodRecord(engine)));
+      const good = await homeGame(engine && (await badger!.goodRecord(engine)));
       if (!good) return "none";
-      return (await badger.playsAgain(good)) ? "ok" : "failed";
+      return (await badger!.playsAgain(good)) ? "ok" : "failed";
     } catch (error) {
       failed("device check good", error);
       return error instanceof ShareBusy ? "busy" : "failed";
@@ -1210,7 +1210,7 @@ export function createApi({
     };
     const checked = checkShareMessage(msg, req.body.length, limits);
     if (checked.why) return answer(null, checked.why);
-    const { g } = checked;
+    const g = checked.g!;
     if (!checkShare || !reelEngines.length) return answer(null, "unavailable");
     const engine = majorMinor(g.engine);
     if (!engine || !reelEngines.includes(engine)) return answer(null, "engine");
@@ -1219,7 +1219,7 @@ export function createApi({
     if (junk) return answer(null, junk);
 
     const hash = shareHash(g);
-    let stale = null;
+    let stale: any = null;
     try {
       const had = await store.getShare(hash);
       if (had && (await complete(had.code)))
@@ -1247,7 +1247,7 @@ export function createApi({
     // the sharer's own card name when signed in (the session's cookie): the one typed
     // name the check may take (API.md "Sharing a match"; Jamie, 2026-12-10: only account
     // holders have typed names). A failure to read it is a guest's share.
-    let vouched = [];
+    let vouched: any[] = [];
     if (account?.sessionCardName)
       try {
         const own = await account.sessionCardName(req);
@@ -1323,7 +1323,7 @@ export function createApi({
       throw new ApiError("failed", "The share could not be kept.");
     }
     if (!kept) {
-      let won = null;
+      let won: any = null;
       try {
         won = await store.getShare(hash);
         if (won && !(await complete(won.code))) won = null;
@@ -1436,7 +1436,7 @@ export function createApi({
           req.headers["x-throwing-wood-modes"] === policy.client.engine
             ? supported
             : account;
-        return withHeaders(await routes.handle(req, path), extra);
+        return withHeaders(await routes!.handle(req, path), extra);
       }
       const want = Object.hasOwn(allowed, path) && allowed[path];
       if (!want) throw new ApiError("not-found", "There is nothing here.");

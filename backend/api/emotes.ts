@@ -41,7 +41,7 @@ export const EMOTE_LIMITS = Object.freeze({
 
 const BY_ID = new Map(CATALOG.emotes.map((e) => [e.id, e]));
 const BY_N = [...CATALOG.emotes].sort((a, b) => a.n - b.n);
-const byN = (a, b) => BY_ID.get(a).n - BY_ID.get(b).n;
+const byN = (a, b) => BY_ID.get(a)!.n - BY_ID.get(b)!.n;
 // an account's id (accounts.ts): 12 random bytes, base64url
 const ACCOUNT = /^[A-Za-z0-9_-]{16}$/;
 
@@ -83,7 +83,7 @@ export function ownedBits(ids) {
 // The numbers a bit set holds (the reading side, for the tests and the docs).
 export function bitsOwned(text) {
   const bytes = Buffer.from(typeof text === "string" ? text : "", "base64url");
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < bytes.length * 8; i++)
     if (bytes[i >> 3] & (1 << (i & 7))) out.push(i + 1);
   return out;
@@ -139,7 +139,7 @@ const int = (x, lo, hi) => Number.isSafeInteger(x) && x >= lo && x <= hi;
 // push is still taken).
 export function keptEmotesOf(list, max = EMOTE_LIMITS.keptMax) {
   if (!Array.isArray(list) || list.length > 4 * max) return [];
-  const out = [];
+  const out: any[] = [];
   for (const e of list) {
     if (out.length >= max) break;
     if (!isObject(e) || !BY_ID.has(e.id)) continue;
@@ -189,7 +189,11 @@ export function tallyOf(x, limits: any = EMOTE_LIMITS) {
   return Object.keys(out).length ? out : null;
 }
 
-const fail = (code, message, status) => {
+const fail: (code: any, message: any, status: any) => never = (
+  code,
+  message,
+  status,
+) => {
   throw new ApiError(code, message, status);
 };
 

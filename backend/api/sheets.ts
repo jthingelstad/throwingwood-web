@@ -152,7 +152,7 @@ export function createSheets({
       throw unavailable();
     }
     if (raw == null) throw noSheet();
-    let g = null;
+    let g: any = null;
     try {
       g = JSON.parse(raw)?.game ?? null;
     } catch {

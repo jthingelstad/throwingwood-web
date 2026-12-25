@@ -110,7 +110,7 @@ export function nextMidnight(ms, zone = DEFAULT_ZONE) {
 // some hours after midnight and each one after it nearer to it, until it is midnight again:
 // a day longer than their own would cost them the next one's matches.
 export const DAY_LEAST_MS = 20 * 3600 * 1000;
-export const dayEnds = (ms, zone, last = null) =>
+export const dayEnds = (ms, zone, last: any = null) =>
   Math.max(
     nextMidnight(ms, zone),
     Number.isFinite(last) ? last + DAY_LEAST_MS : 0,
@@ -130,7 +130,7 @@ export function chipsFields(match, rec, rules: any = RULES) {
   const people = Number(match.people?.[other] ?? 0);
   const opponent =
     people > 0 ? "person" : OPPONENTS.includes(rec.vsBot) ? rec.vsBot : null;
-  let standing = null;
+  let standing: any = null;
   if (rec.result === "won" && match.how === "king") {
     const knocked = Number(match.score?.[other]?.base);
     if (Number.isFinite(knocked))
@@ -388,7 +388,7 @@ export function createChips({
     for (let attempt = 0; attempt < 6; attempt++) {
       const had = await store.get(pk(id), "chips");
       const paid = new Set(had?.badges ?? []);
-      const due = [];
+      const due: any[] = [];
       for (const row of await store.query(pk(id), "badge#")) {
         for (const level of levelsHeld(row)) {
           const key = `${row.id}.${level}`;

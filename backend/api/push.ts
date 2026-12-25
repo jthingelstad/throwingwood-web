@@ -38,7 +38,7 @@ export function signatureValid(raw, header, secret) {
 export const sign = (raw, secret) =>
   `sha256=${createHmac("sha256", secret).update(raw).digest("hex")}`;
 
-const bad = (message) => {
+const bad: (message: any) => never = (message) => {
   throw new ApiError("bad-message", message);
 };
 const int = (x, lo = 0) => Number.isSafeInteger(x) && x >= lo;
@@ -546,7 +546,7 @@ export function gameLine({
   snap?: any;
   variant?: any;
 }) {
-  let g = null;
+  let g: any = null;
   try {
     g = JSON.parse(snap)?.save?.game;
   } catch {}

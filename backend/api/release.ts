@@ -57,7 +57,7 @@ export function pitchReleaser({
     d?: any;
     u?: any;
   }) {
-    let secret = null;
+    let secret: any = null;
     try {
       secret = await key();
     } catch {}

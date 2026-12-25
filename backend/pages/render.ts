@@ -6,7 +6,7 @@
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 import { pitchCardImage } from "../../src/site/art.ts";
 
-let ready = null;
+let ready: any = null;
 
 // wasm and font: the bytes of resvg's index_bg.wasm and the TrueType face.
 export function renderer({ wasm, font }: { wasm?: any; font?: any }) {

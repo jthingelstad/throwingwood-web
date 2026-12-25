@@ -413,7 +413,7 @@ export class Engine {
   // ---- each frame ----
   // done: slice a release (sliced, above): its answer then has the `action` and
   // `inFlight`, no recording, and done gets the release's whole answer.
-  frame(input: any = {}, done = null) {
+  frame(input: any = {}, done: any = null) {
     const a: Record<string, any> = { dt: input.dt ?? 1 / 60 };
     if (input.arm !== undefined && input.arm !== null) a.arm = input.arm;
     if (input.touch) a.touch = input.touch;
@@ -432,7 +432,7 @@ export class Engine {
 
   // The computer's whole turn played at once (engine 1.4.0, docs/SESSION.md "The
   // computer's turn, fast"): { steps, need, view }; a solo match only. done: sliced.
-  cpuPlay(opts: any = {}, done = null) {
+  cpuPlay(opts: any = {}, done: any = null) {
     const a: Record<string, any> = {};
     if (opts.at) a.at = opts.at;
     if (opts.recordings) a.recordings = true;
@@ -471,7 +471,7 @@ export class Engine {
     }
   }
   // done: sliced
-  replayStep(done = null) {
+  replayStep(done: any = null) {
     if (!done) return this.call("replayStep");
     return this.sliced("replayStep", {}, done);
   }
@@ -579,7 +579,7 @@ export class Engine {
   }
   // done: sliced (the engine's `apply { a, slice }`); an action that computes a throw
   // (a baton to go's reveal, the last baton in) then comes back in flight.
-  apply(action, done = null) {
+  apply(action, done: any = null) {
     if (!done) return this.call("apply", action);
     return this.sliced("apply", { a: action }, done);
   }
@@ -598,7 +598,7 @@ export class Engine {
       ctx,
       check = true,
     }: { a?: any; from?: any; ctx?: any; check?: boolean },
-    done = null,
+    done: any = null,
   ) {
     return this.sliced("applyFrom", { a, from, ctx, check }, done);
   }
@@ -607,7 +607,7 @@ export class Engine {
   // `head` { h, snap } is verified against it, never taken. { ok, applied, total, hash,
   // snap, over, outOfStep, refusedAt?, why?, refused?, differsAt?, h0ok, verified? }.
   // done: sliced (the match made again a slice a frame).
-  rebuild(args, done = null) {
+  rebuild(args, done: any = null) {
     if (args.use !== true) return this.sliced("rebuild", args, done);
     // Only a rebuild that adopts its result replaces the live session. A
     // partial rebuild still shows the previous pitch until the final slice.

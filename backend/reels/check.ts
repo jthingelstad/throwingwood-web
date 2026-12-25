@@ -127,7 +127,7 @@ export async function checkShare({
   if (typeof g.start !== "string" || !Array.isArray(g.log) || !g.end)
     return no("does-not-replay", "shape");
 
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     useRoomEngine(e);
@@ -142,7 +142,7 @@ export async function checkShare({
     const start = e.call("checkStart", { start: g.start });
     if (!start?.ok) return no("does-not-replay", "start");
     // checkStart proved the start is newMatch's of these options: who plays, and names
-    let opts = null;
+    let opts: any = null;
     try {
       opts = JSON.parse(g.start)?.opts ?? null;
     } catch {

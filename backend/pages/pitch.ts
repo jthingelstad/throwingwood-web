@@ -520,7 +520,7 @@ export function piecesOf(snap) {
     ay: 2 * (q.qy * q.qz - q.qw * q.qx),
   });
   const quat = (q) => ["qw", "qx", "qy", "qz"].every((k) => finite(q?.[k]));
-  const out = [];
+  const out: any[] = [];
   const at = (kind, id, pose, standing) => {
     const d = lying.get(id) || exact[id];
     if (!standing && d && finite(d.x) && finite(d.y))

@@ -111,7 +111,7 @@ function counter({ count: rule }: { count?: any }, dayOf) {
       return n;
     };
   if (rule.how === "best") {
-    let best = null;
+    let best: any = null;
     return (g) => {
       const v = g.facts[rule.field];
       if (fits(g.facts, rule.where) && Number.isFinite(v) && v > 0)
@@ -203,7 +203,7 @@ export function createModeBadges({
   // moment may have read fewer games and written first: then it is all read and counted
   // again.
   async function settle(id, options: any = {}) {
-    const changes = [];
+    const changes: any[] = [];
     for (let attempt = 0; attempt < 5; attempt++) {
       const out = await countOnce(id, options);
       changes.push(...out.changes);
@@ -237,8 +237,8 @@ export function createModeBadges({
     const settled = new Set(
       modeRows.filter((r) => r.badges !== undefined).map((r) => r.sk),
     );
-    const brought = [];
-    const changes = [];
+    const brought: any[] = [];
+    const changes: any[] = [];
     let lost = false;
     for (const { id: badge } of rules.badges) {
       const got = counts[badge];

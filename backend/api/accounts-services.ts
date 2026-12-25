@@ -171,7 +171,7 @@ export function sesMailer({
   configurationSet?: any;
   region?: any;
 }) {
-  let client = null;
+  let client: any = null;
   return async function send({
     to,
     subject,
@@ -322,7 +322,7 @@ export function apnsSender({
   transport?: (...args: any[]) => any;
   now?: (...args: any[]) => any;
 }) {
-  let jwt = null;
+  let jwt: any = null;
   let made = -Infinity;
   async function token() {
     if (jwt && now() - made < JWT_LIFE_MS) return jwt;
@@ -359,7 +359,7 @@ export function apnsSender({
       });
       const host = sandbox ? APNS_HOSTS.sandbox : APNS_HOSTS.production;
       const res = await transport(host, req);
-      let reason = null;
+      let reason: any = null;
       if (res.status !== 200) {
         try {
           reason = JSON.parse(res.body || "{}").reason ?? null;
@@ -405,7 +405,7 @@ export function http2Transport({
         reject(new Error("APNs took too long"));
       }, timeoutMs);
       let status = 0;
-      const chunks = [];
+      const chunks: any[] = [];
       req.on("response", (h) => {
         status = h[":status"];
       });

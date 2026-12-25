@@ -23,7 +23,7 @@ function marker(match, part) {
     exp: match.exp,
   };
 }
-export function once(store, match, part, writes, ids = []) {
+export function once(store, match, part, writes, ids: any[] = []) {
   return store.atomic([
     { put: marker(match, part), absent: true },
     ...ids.map(openGate),

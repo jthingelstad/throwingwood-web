@@ -38,7 +38,7 @@ function newestWithBadges(engines) {
 }
 
 async function withEngine(own, fn) {
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     useRoomEngine(e);

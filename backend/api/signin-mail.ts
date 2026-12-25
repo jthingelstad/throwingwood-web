@@ -67,7 +67,7 @@ const KINDS = {
 // ` class=".." style=".."` from specs: "bg:sky", "c:text", "bd:line", "sh5:line",
 // "cls:name", or plain CSS
 function a(...specs) {
-  const cls = [];
+  const cls: any[] = [];
   let style = "";
   for (const spec of specs) {
     const m = /^(bg|c|bd|sh5|sh3|cls):([a-z-]+)$/.exec(spec);
@@ -98,7 +98,7 @@ function table(attrs, rows, { fit = false }: { fit?: boolean } = {}) {
 // the dark palette, a rule a class, for every colour that changes: all of them for a
 // reader that asks for dark; Outlook.com marks the backgrounds and the type it darkens
 function darkRules(prefix = "", kinds: any = Object.keys(KINDS)) {
-  const rules = [];
+  const rules: any[] = [];
   for (const [name, [light, dark]] of Object.entries(MAIL_COLOURS)) {
     if (light === dark) continue;
     for (const kind of kinds)

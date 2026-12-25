@@ -163,7 +163,7 @@ const claimKey = (made, n, side, seat) =>
 // the UTC day a time (ms) falls on, "YYYY-MM-DD": the day the facts are dated
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
-const fail = (code, message) => {
+const fail: (code: any, message: any) => never = (code, message) => {
   throw new ApiError(code, message);
 };
 
@@ -325,9 +325,9 @@ export function createBadges({
   async function recount(ids) {
     const list = [...new Set(ids)];
     if (!list.length) return;
-    const recs = [];
+    const recs: any[] = [];
     const generations = new Map<any, any>();
-    const matches = [];
+    const matches: any[] = [];
     for (const id of list) {
       const state = await store.get(gate(id).pk, "state");
       generations.set(id, state?.generation);
@@ -638,7 +638,7 @@ export function createBadges({
     const badge = isObject(item.badge) ? item.badge : {};
     const seats = isObject(badge.seats) ? badge.seats : null;
     if (!accounts && !seats) return null;
-    let r = null;
+    let r: any = null;
     try {
       r = JSON.parse(item.data);
     } catch {
@@ -648,7 +648,7 @@ export function createBadges({
     if (!mm || !hasBadges(mm)) return null;
     // the series with this game in it: the games before it, as the match started, and
     // this one's winner, read from its own final snapshot
-    let series = null;
+    let series: any = null;
     if (isObject(badge.series)) {
       const win = gameLine({ n: item.n, v: item.v, snap: r.snap }).winner;
       series = {
@@ -690,13 +690,13 @@ export function createBadges({
         [...seated.A, ...seated.B].filter((a) => ACCOUNT.test(a ?? "")),
       ),
     ];
-    const countryList = [];
+    const countryList: any[] = [];
     for (const id of ids) {
       const c = await countryOf(id);
       if (c) countryList.push(c);
     }
-    const kept = [];
-    const people = [];
+    const kept: any[] = [];
+    const people: any[] = [];
     for (const seat of out.seats ?? []) {
       if (!isObject(seat) || seat.bot === true || seat.kid === true) continue;
       // who it played and the baseline kubbs left standing (API.md "Chips"), kept with
@@ -778,7 +778,7 @@ export function createBadges({
     code,
     item,
     rec,
-    facts = null,
+    facts: any = null,
     claimerBeta = false,
   ) {
     const { commit: _c, acct: _a, ...plain } = rec;
@@ -1188,8 +1188,8 @@ export function createBadges({
       fail("expired", "That match is too old to keep.");
     const seats = item.badge?.seats;
     const want = seatCommitment(msg.proof);
-    let side = null;
-    let seat = null;
+    let side: any = null;
+    let seat: any = null;
     for (const s of ["A", "B"])
       (seats?.[s] ?? []).forEach((c, i) => {
         if (c && sameHex(c, want)) {

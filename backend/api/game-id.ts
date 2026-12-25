@@ -47,7 +47,7 @@ function computersFirst(actions) {
 export const sentId = (g) => hash([String(g.engine), g.start, g.actions]);
 
 export function gameId(g) {
-  let opts = null;
+  let opts: any = null;
   try {
     opts = JSON.parse(g.start)?.opts;
   } catch {}
