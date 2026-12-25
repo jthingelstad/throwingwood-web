@@ -21,6 +21,13 @@ export function nextPatch(version) {
   return `${a}.${b}.${c + 1}`;
 }
 
+// The engine the site ships new games on: a 4.x web plays the pins' staged one, as
+// tests/site/changelog.test.mjs holds the entry to.
+export function shippedEngine(pins, version) {
+  const pin = version.startsWith("4.") ? pins.staged : pins;
+  return pin.tag.replace(/^v/, "");
+}
+
 export function chicagoDay(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Chicago",
@@ -86,9 +93,10 @@ function main(argv) {
   } catch {
     console.log(`${CHANGELOG} does not parse: starting from ${baseRef}'s`);
   }
-  const engine = JSON.parse(
-    fs.readFileSync("vendor/engine.json", "utf8"),
-  ).tag.replace(/^v/, "");
+  const engine = shippedEngine(
+    JSON.parse(fs.readFileSync("vendor/engine.json", "utf8")),
+    version,
+  );
   const next = rebump({
     current,
     base: JSON.parse(show(CHANGELOG)),
