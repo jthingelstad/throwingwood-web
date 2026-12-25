@@ -32,7 +32,7 @@ import { bindings, defineConfig, exports } from "cf/config";
 const PUSH_URL =
   "https://pdtv3isifdl64z7x52etbrqfci0qwlnv.lambda-url.us-east-1.on.aws/push";
 
-// Per-address limits (src/worker.mjs admit, src/pitch-do.mjs makes): Workers rate
+// Per-address limits (src/worker.ts admit, src/pitch-do.ts makes): Workers rate
 // limiting bindings keyed by CF-Connecting-IP, counted per Cloudflare location and
 // approximately (README.md "Configuration"). A `namespace` is the counter's id in the
 // account: bindings with the same id share counters, in any Worker, which is how the
@@ -52,7 +52,7 @@ const WORKERS = {
   pitch: { name: "pitch", owner: false },
 } as const;
 // Bump with each deploy; both Workers carry the same code and the same number.
-const VERSION = "71";
+const VERSION = "72";
 // The commit being published, answered in /health's X-Pitch-Commit header:
 // tools/publish-pitch.mjs sets PITCH_COMMIT (its clean, current main), and a deploy
 // without it says "unknown".
@@ -74,10 +74,10 @@ export default defineConfig(({ mode }) => {
     worker: {
       name: w.name,
       compatibilityDate: "2026-11-01",
-      entrypoint: "src/worker.mjs",
+      entrypoint: "src/worker.ts",
       workersDev: true,
       previewUrls: false,
-      // Workers Logs: the lines the code writes itself (src/log.mjs), and not the
+      // Workers Logs: the lines the code writes itself (src/log.ts), and not the
       // automatic line for every request, which would be one per socket message and
       // would carry each pitch link's code in its URL (README.md "Operate").
       observability: {
@@ -102,7 +102,7 @@ export default defineConfig(({ mode }) => {
         ALLOWED_ORIGINS: bindings.text(ORIGINS),
         // the objects push, and they run on the owner with the owner's env
         ...(w.owner ? { PUSH_URL: bindings.text(PUSH_URL) } : {}),
-        // the lines that are not failures are written too (src/log.mjs)
+        // the lines that are not failures are written too (src/log.ts)
         LOG: bindings.text("1"),
         // the three house pitches and Playing now's sections of GET /open (PROTOCOL.md
         // "House pitches", section 5 "open"): on since 18 (Jamie, 2026-12-09: "turn on

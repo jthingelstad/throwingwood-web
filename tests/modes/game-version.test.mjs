@@ -16,7 +16,7 @@ import {
   startMatch,
   useRoomEngine,
 } from "../../src/net/lobby.ts";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 const engine = await Engine.create({
   sources: bundleLua(modesEngine().dir),

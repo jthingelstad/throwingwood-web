@@ -31,7 +31,7 @@ export const COUNTS = ["pitchesMade", "pitchesPlayed"];
 export const FIRSTS = ["accounts", "pitchMakers"];
 export const CHANNELS = ["testflight"];
 export const ICON_SIZES = [64, 128, 256, 512];
-// the pitch server's card rules (backend/pitch-server/card.mjs badgesOf): letters only,
+// the pitch server's card rules (backend/pitch-server/card.ts badgesOf): letters only,
 // at most 24, at most 40 badges on a card
 export const BADGE_ID = /^[A-Za-z]{1,24}$/;
 export const BADGES_MAX = 40;

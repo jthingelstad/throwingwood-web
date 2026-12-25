@@ -54,7 +54,7 @@ import {
   robotsTxt,
   playRobotsTxt,
 } from "../../src/site/robots.ts";
-import { PITCH_CODE } from "../../backend/pitch-server/core.mjs";
+import { PITCH_CODE } from "../../backend/pitch-server/core.ts";
 import { PITCH_CODE as API_CODE } from "../../backend/api/checks.ts";
 import { releaseOf } from "../../tools/build.mjs";
 import { carriedEngines } from "../../tools/lua-bundle.mjs";

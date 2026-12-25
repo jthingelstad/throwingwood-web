@@ -42,7 +42,7 @@ test("docs, tests, tooling, infra and the pitch server need no bump", () => {
     ["tests/game/x.test.mjs", "contract/words.json"],
     ["tools/check.mjs", ".github/workflows/check.yml"],
     ["infra/pitches.json"],
-    ["backend/pitch-server/core.mjs"],
+    ["backend/pitch-server/core.ts"],
     ["backend/api/API.md"],
   ]) {
     const r = judge({ files, base: "3.2.37", head: "3.2.37" });

@@ -3,14 +3,14 @@
 The live multiplayer server since 2026-11-21. It replaced the rooms server in
 `docs/ROOMS.md` (API Gateway WebSocket, one Lambda invoke a message, DynamoDB), whose
 stack and stored games were deleted the same day (section 12). The parts: the pitch core
-(`backend/pitch-server/core.mjs`, its wire protocol in
+(`backend/pitch-server/core.ts`, its wire protocol in
 `backend/pitch-server/PROTOCOL.md`), the Worker with `PitchDO` and `LobbyDO`
 (`backend/pitch-server/src/`, the Workers `throwingwood-pitches` and `pitch`; deploying and operating
 it: `backend/pitch-server/README.md`; the dev Worker beside it was removed on 2026-12-02),
 and the AWS api it pushes to (`backend/api/`, stack `throwing-wood-pitches`).
 
 Since 2026-11-21 the pitch checks every name it can see against the engine's word lists
-(`backend/pitch-server/names.mjs`, PROTOCOL.md section 6a; the engine's docs/NAMES.md
+(`backend/pitch-server/names.ts`, PROTOCOL.md section 6a; the engine's docs/NAMES.md
 section 6): a member's typed name is dropped, a write or start naming one is refused.
 
 This is a working document. It holds what was decided, what was measured and what is
@@ -296,7 +296,7 @@ Each step is its own pull request.
 
 1. Pitch core as pure, tested logic: the protocol, sequencing, duplicates, resume,
    lobby compare-and-set, observer thinning. No Workers APIs. Built:
-   `backend/pitch-server/core.mjs`, tests in `tests/pitch-server/`.
+   `backend/pitch-server/core.ts`, tests in `tests/pitch-server/`.
 2. `PitchDO`, the Worker and `LobbyDO`, with tests in the Workers pool. Built:
    `backend/pitch-server/src/`, tests in `backend/pitch-server/test/` (CI runs them) and
    `tests/pitch-server/edge.test.mjs`; deployed to dev.

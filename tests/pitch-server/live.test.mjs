@@ -6,14 +6,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness } from "./harness.mjs";
-import { step } from "../../backend/pitch-server/core.mjs";
+import { step } from "../../backend/pitch-server/core.ts";
 import {
   cleanEntry,
   listing,
   live,
   playing,
   report,
-} from "../../backend/pitch-server/src/lobby.mjs";
+} from "../../backend/pitch-server/src/lobby.ts";
 
 const TAG = "#K7QM3RXT";
 const r3 = (extra = {}) => ({ rev: 3, ...extra });

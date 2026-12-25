@@ -85,7 +85,7 @@ export async function receiver(request) {
   }
   const msg = JSON.parse(raw);
   const key = request.headers.get("idempotency-key");
-  // the api's answer to a record read (backend/api/push-receiver.mjs): kept nowhere
+  // the api's answer to a record read (backend/api/push-receiver.ts): kept nowhere
   if (msg.topic === "record") {
     state.reads.push({ pitch: msg.pitch, k: msg.k });
     const r = state.records.get(msg.pitch);

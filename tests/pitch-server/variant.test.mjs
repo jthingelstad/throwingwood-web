@@ -4,18 +4,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, act, id, start } from "./harness.mjs";
-import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
+import { CARD, signCard } from "../../backend/pitch-server/card.ts";
 import {
   MODES,
   VARIANTS,
   snapFacts,
-} from "../../backend/pitch-server/variants.mjs";
+} from "../../backend/pitch-server/variants.ts";
 import {
   LIMITS,
   cleanRecord,
   listingEntry,
   step,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const DAY = 24 * 3600 * 1000;

@@ -1,6 +1,6 @@
 # The pitch protocol
 
-The wire protocol of a live pitch, as built in `core.mjs` beside this file. The web and
+The wire protocol of a live pitch, as built in `core.ts` beside this file. The web and
 iPhone clients are written from it. The design and the reasons are
 [`docs/PITCH-SERVER.md`](../../docs/PITCH-SERVER.md); where the two differ, this file is
 what the server does. The Cloudflare Worker and Durable Objects that serve it are
@@ -268,7 +268,7 @@ another player.
   `{ v: 1, acct, name, king, country, city: { name, region }, iat, exp }` (times in
   seconds; since 2.1.2 a card without a city has neither `country` nor `city`, and a
   member view's `card` then has no `country`) in base64url, the mac HMAC-SHA256 of `tw1.<payload>` under the card key, in
-  base64url (`card.mjs`). The card key is the pitches stack's `throwing-wood/card-key`,
+  base64url (`card.ts`). The card key is the pitches stack's `throwing-wood/card-key`,
   the Worker's `CARD_KEY` (`deploy.sh` reads it as it reads `PUSH_SECRET`). The client
   treats the token as opaque, keeps it in memory, and asks for a new one when it has
   under five minutes left.
@@ -342,7 +342,7 @@ another player.
   the emotes its player owns, as a bit set in base64url over each emote's catalog number
   `n` (`public/art/emotes/catalog.json`): emote `n` is bit `(n - 1) & 7`, least
   significant first, of byte `(n - 1) >> 3`; at most 64 bytes, `""` for none. The free
-  eight need no bit. `card.mjs` makes and reads it (`emoteBits`, `ownsEmote`). An `e`
+  eight need no bit. `card.ts` makes and reads it (`emoteBits`, `ownsEmote`). An `e`
   that is not this shape is left off and the card stands; the member then owns only the
   free eight. `e` is never shown in a member view: the pitch reads it for `emote` alone
   (section 5).
@@ -466,7 +466,7 @@ exactly as they always were.
 | `club`     | `kubbhaus2cub` |
 | `pro`      | `kubbhaus2ace` |
 
-The codes are fixed in `src/house.mjs` (`HOUSE_CODES_LOCAL` overrides them for
+The codes are fixed in `src/house.ts` (`HOUSE_CODES_LOCAL` overrides them for
 `wrangler dev` and the tests only) and are 12 characters, so every client takes a member
 id of its own there (section 3a), never the device's. Each is the first of its house's
 copies (below, "Nobody waits"). A client finds the one to open in GET /open's `house`
@@ -549,7 +549,7 @@ null`), written when the document is not one already: on the first use, or once 
 A house pitch stays shared, and nobody waits to play on one (Jamie, 2026-12-08). Each
 house is a bounded set of copies, all with the house's rules and level: copy 1 is the
 fixed code, copy k (2 to 50) the fixed code and two characters more, k written in the
-codes' 31 characters (`src/house.mjs` `houseCopy`: the Beginner house's copy 2 is
+codes' 31 characters (`src/house.ts` `houseCopy`: the Beginner house's copy 2 is
 `kubbhaus2beg24`, copy 3 `kubbhaus2beg25`). A copy is a house pitch in everything above:
 kept for good (a copy nobody has used is no object at all, so the 150 cost nothing until
 played), its lobby made at the first player's join. The Worker's `HOUSE_COPIES` (1 to 50) may set fewer, for the tests.
@@ -721,7 +721,7 @@ the api never made (a 2.0 app's, a link made before 3.0) is the 30-day room it w
 The api's record of a pitch may say `variant`, the mode it plays (`baseball`, `power`, `speed`;
 backend/api/API.md "Modes"). Kubb's pitches have no such key and nothing here touches them.
 The pitch never asks which mode it is: every one is held to the same rules, but for a race's
-start (`race` in `variants.mjs`).
+start (`race` in `variants.ts`).
 
 - **Who may join, to play or to watch.** Anybody, signed in or not, as on a pitch of Kubb
   (server 71): a join must be revision 3 and name the mode (`variant: "<id>"`). A card is
@@ -758,7 +758,7 @@ client may meet one while the services are being published.
 - **A scene belongs to one mode** (server 51). The document's `settings.scene` is the
   record's, one of the mode's own (its first when the record named none), and a write that
   moves it is refused `fixed`. A mode's scene is refused `fixed` the same way on every pitch
-  of Kubb, lasting or not. The lists are `MODES` in `variants.mjs`.
+  of Kubb, lasting or not. The lists are `MODES` in `variants.ts`.
 - **A match waits a week.** With none of its people on it ends after 7 days
   (`variantAbandonMs`), not section 4a's 10 minutes; after 14 while it waits on one side
   (server 61), so that the other has a week to come back and end it, below.
@@ -1071,7 +1071,7 @@ already received the winner's `act`, so both hold the same log.
 
 The seats are `match.players` as START wrote them, kept with the match as `seats`: what the
 document says afterwards moves nobody (section 5 "set"). By them the pitch settles what an
-action says of itself (`senders.mjs`), and refuses the rest `why: "sender"`, which every
+action says of itself (`senders.ts`), and refuses the rest `why: "sender"`, which every
 client takes as any refusal:
 
 - **A resignation** (`a.type` `resign`) comes from a person of `a.side`, never from a
@@ -1097,7 +1097,7 @@ nobody has neither, and is played as before.
 A match runs on one engine, and an app released before that engine takes it for a match with
 a forged name. So a member whose `me` names its engines without the match's, who has no seat
 in it and is not the web (`c: "web"`, which offers a RELOAD), **waits in the lobby** while the
-document is `started` (`old-apps.mjs`):
+document is `started` (`old-apps.ts`):
 
 - its `joined` and `state` carry `match: null` and the document with `started: false` and
   `match: null`, and so do its `doc` and `no` frames;
@@ -1729,7 +1729,7 @@ actsPerMinute, actsBurst, startsPerHour, startsBurst`.
 Every team name, and every player name but a signed-in player's own on a 3.0 pitch
 (section 6b), is generated from the engine's word lists (the engine's docs/NAMES.md). A
 client is not proof, so the pitch checks every name it
-can see, in JavaScript (`names.mjs`), against `names-words.json`, the engine's own
+can see, in JavaScript (`names.ts`), against `names-words.json`, the engine's own
 `names.words` answer (written from the vendored engine by `tools/names-words.mjs` and
 held to it by `npm run check`; its `hash` is the engine's, so a client can tell it holds
 the same words). The rule is the engine's: a name is valid for a kind (`player` or
@@ -1784,7 +1784,7 @@ was "Player n" on a Quick Pitch), and a typed pitch name from one, the pitch rec
 (section 4d), only on a 3.0 pitch (its record `fixed`).
 
 - **The card.** A card's `name` may be a typed name in its outline (`typedOutline`,
-  `names.mjs`): 3 to 24 UTF-16 units (the engine's `typednames.MIN` and `MAX`), no space
+  `names.ts`): 3 to 24 UTF-16 units (the engine's `typednames.MIN` and `MAX`), no space
   at either end or two together, no control or format character, and not one of the
   engine's names for no name. The mac proves the api judged it.
 - **`me.name`.** A member signed in with a typed name keeps it as their
@@ -1961,7 +1961,7 @@ per-pitch budgets are kept in the `pitch` record, so a wake does not refill them
 
 ## 10. For the Durable Object
 
-`core.mjs` exports:
+`core.ts` exports:
 
 - `rebuildPitch({ code, stored, conns, now, options, alarm }) -> { state, effects }`:
   build the pitch from storage (in the constructor, inside `blockConcurrencyWhile`).
@@ -2003,7 +2003,7 @@ newcomer is sent to, null on the last, section 4b "Nobody waits"; `playingNow`: 
 ### Effects
 
 Carry them out in the order given, synchronously where the platform allows (SQLite in a
-Durable Object is synchronous), and serialize each `send` frame once. `effects.mjs` is
+Durable Object is synchronous), and serialize each `send` frame once. `effects.ts` is
 the one executor: `effectRunner(ports)` takes a function for every kind in
 `EFFECT_KINDS` (the table below) and refuses a set that misses one, and the Durable
 Object, `tools/pitch-dev.mjs` and the tests' harness each run their effects through it.
@@ -2147,7 +2147,7 @@ card's typed name, else a generated player name; null when there is neither). It
 the outbox `by` names the member whose join made it, and the object, as it sends the
 push, puts in its place `maker`, the commitment of that member's key: sha256, hex, of
 the sha256, hex, of `throwing-wood maker <code> <key>` (`sealPush` and `makerCommitment`
-in `src/push.mjs`; the key from the member or `retired`). The maker's device, which holds
+in `src/push.ts`; the key from the member or `retired`). The maker's device, which holds
 the key, proves it to the api with the inner hash (backend/api/API.md "Pitch places").
 A key the object cannot find sends no `maker`. No member id and no key ever goes, nothing
 else of the lobby. The AWS function must take this topic before this pitch server is deployed:
@@ -2191,7 +2191,7 @@ this pitch server is deployed (backend/api/API.md "Pushes").
 
 ### On the wire to AWS
 
-`src/push.mjs` and `src/pitch-do.mjs`. Each push is one `POST` to `PUSH_URL`:
+`src/push.ts` and `src/pitch-do.ts`. Each push is one `POST` to `PUSH_URL`:
 
 | Header              | Value                                                         |
 | ------------------- | ------------------------------------------------------------- |
@@ -2357,15 +2357,15 @@ false`) take `hosts` from the `match` there. `log` is not stamped (it
       `emotes: 1`, has the emote button, and sends `emote` as a player does (one each
       2 s, `rate`). Every client shows an emote whose `m` is an observer at the crowd's
       place: in from the left or right edge of the screen, the same side for the same
-      member on every screen (`crowdSide` in `src/ui/emotes.js`: n = 0, then for each
+      member on every screen (`crowdSide` in `src/ui/emotes.ts`: n = 0, then for each
       UTF-16 unit c of the member id n = (n × 31 + c) mod 2³²; odd is left, even
       right), the bubble's tail to that edge, a dashed `CROWD · NAME` tag, never at a
       player's near or far place. Players see the watchers too: a row of the
       connected observers' faces (their card's king; a guest's grey mark) under the
-      header, a tap opening that member's player card (`src/ui/watchers-row.js`).
+      header, a tap opening that member's player card (`src/ui/watchers-row.ts`).
     - **(b) Any owned emote.** The picker opens on the eight favorites (four by two), then
       pages of eight with every other emote the account owns, in the catalog's order
-      (`pickerPages` in `src/net/emotes.js`), by a sideways swipe, ‹ and › under the
+      (`pickerPages` in `src/net/emotes.ts`), by a sideways swipe, ‹ and › under the
       grid, the arrow past a row's end, Page Up and Page Down, or a controller's LB and
       RB. The pitch takes any emote the card's `e` owns (section 3b): a client that
       buys one asks for a new card and joins again before sending it.

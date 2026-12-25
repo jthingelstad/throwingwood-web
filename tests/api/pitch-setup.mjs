@@ -12,7 +12,7 @@ import {
 import { fakePlaces } from "../../backend/api/accounts-services.ts";
 import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
 import { sign } from "../../backend/api/push.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
 

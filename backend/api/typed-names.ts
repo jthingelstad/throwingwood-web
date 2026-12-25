@@ -20,7 +20,7 @@
 import crypto from "node:crypto";
 
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
-import { NAMES } from "../pitch-server/names.mjs";
+import { NAMES } from "../pitch-server/names.ts";
 import RULES from "./typed-rules.json" with { type: "json" };
 import WORDS from "./typed-words.json" with { type: "json" };
 

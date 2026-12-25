@@ -1,4 +1,4 @@
-// A house pitch's lobby (backend/pitch-server/core.mjs `houseDoc`, PROTOCOL.md "House
+// A house pitch's lobby (backend/pitch-server/core.ts `houseDoc`, PROTOCOL.md "House
 // pitches") as the engine reads and writes it: the pitch makes it without the engine,
 // so this holds it to the engine's own reducers (the 1.13 engine the 2.0 apps carry):
 // its mark, level and door survive every write a client makes in the lobby, one person
@@ -17,7 +17,7 @@ import {
   setOptions,
 } from "../../src/net/lobby.ts";
 import { controlFor } from "../../src/net/seats.ts";
-import { houseDoc, houseProblem } from "../../backend/pitch-server/core.mjs";
+import { houseDoc, houseProblem } from "../../backend/pitch-server/core.ts";
 
 const ANNA = "anna-member-0001";
 const BERT = "bert-member-0002";

@@ -27,7 +27,7 @@ export const GROUP = "/aws/lambda/throwing-wood-api";
 
 // The queries, by name. Each is one Logs Insights query over the window.
 export const QUERIES = {
-  // every request's route and time inside the api, from core.mjs's `request` line
+  // every request's route and time inside the api, from core.ts's `request` line
   routes: `filter message.event = "request"
 | stats count(*) as n, pct(message.ms, 50) as p50, pct(message.ms, 95) as p95, max(message.ms) as max by message.route as route
 | sort n desc`,

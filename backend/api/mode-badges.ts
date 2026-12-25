@@ -12,7 +12,7 @@
 // added to, so counting twice changes nothing and a game counts once however often it was
 // sent. A level is never taken away.
 import RULES from "../../src/badges/mode-badges.json" with { type: "json" };
-import { MODES } from "../pitch-server/variants.mjs";
+import { MODES } from "../pitch-server/variants.ts";
 import { checkedOnly } from "./badges.ts";
 import { DEFAULT_ZONE, zoneOf } from "./chips.ts";
 import { closed, openGate } from "./social-writes.ts";

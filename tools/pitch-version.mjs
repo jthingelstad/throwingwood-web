@@ -33,7 +33,7 @@ export async function sourceFiles(root = ROOT) {
     )
     .map((e) => e.name);
   const src = (await fs.readdir(path.join(root, "src"), { recursive: true }))
-    .filter((name) => /\.(mjs|js|json)$/.test(name))
+    .filter((name) => /\.(ts|mjs|js|json)$/.test(name))
     .map((name) => path.join("src", name));
   return [...top, ...src].sort();
 }

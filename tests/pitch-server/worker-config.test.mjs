@@ -75,7 +75,7 @@ const INTENDED = {
   DEV_WATCH_PREFIX: "local only",
   // on when deployed; the push tests count pushes exactly (wrangler.jsonc)
   WATCH_PUSH: "off in tests",
-  // the lines that are not failures (src/log.mjs) are written when deployed; in the
+  // the lines that are not failures (src/log.ts) are written when deployed; in the
   // Workers test pool their console lines outlive a test file and fail vitest's
   // teardown ("Closing rpc while onUserConsoleLog was pending"), so the tests leave
   // them out

@@ -28,8 +28,8 @@ import {
   withApiFields,
 } from "../../backend/api/badges.ts";
 import { LIMITS } from "../../backend/api/checks.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
-import { readCard } from "../../backend/pitch-server/card.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
+import { readCard } from "../../backend/pitch-server/card.ts";
 import { memoryRecords } from "../../backend/api/records.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 

@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, start, act } from "./harness.mjs";
-import { LIMITS, tooDeep } from "../../backend/pitch-server/core.mjs";
+import { LIMITS, tooDeep } from "../../backend/pitch-server/core.ts";
 
 // A value `depth` objects and arrays deep, as text and parsed: { x: [[ ... 0 ... ]] }.
 const nestedText = (depth) =>

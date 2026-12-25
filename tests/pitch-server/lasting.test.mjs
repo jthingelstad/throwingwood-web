@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id, start, act } from "./harness.mjs";
-import { LIMITS, freshLobby } from "../../backend/pitch-server/core.mjs";
+import { LIMITS, freshLobby } from "../../backend/pitch-server/core.ts";
 
 const HOUR = LIMITS.freshGapMs;
 const TEN = LIMITS.abandonMs;

@@ -630,7 +630,7 @@ test("a new account on the pitch gets its own emotes, never the last one's", asy
 });
 
 test("the replay at a match's end keeps the emotes seen here, as the pitch keeps them", async () => {
-  const { LIMITS } = await import("../../backend/pitch-server/core.mjs");
+  const { LIMITS } = await import("../../backend/pitch-server/core.ts");
   assert.equal(emoteTune.kept, LIMITS.emotesKept, "the pitch's own limit");
   const p = Object.create(Pitch.prototype);
   Object.assign(p, {

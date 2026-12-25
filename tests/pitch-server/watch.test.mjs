@@ -9,17 +9,17 @@ import {
   WATCH,
   memberKey,
   resolveOptions,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 import {
   makerCommitment,
   sealPush,
-} from "../../backend/pitch-server/src/push.mjs";
+} from "../../backend/pitch-server/src/push.ts";
 import {
   makerCommitment as apiCommitment,
   makerProof,
 } from "../../backend/api/social.ts";
 import { Harness, id, start } from "./harness.mjs";
-import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
+import { CARD, signCard } from "../../backend/pitch-server/card.ts";
 
 const on = () => new Harness({ options: { watchPush: true } });
 

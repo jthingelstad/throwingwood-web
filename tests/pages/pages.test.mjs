@@ -28,7 +28,7 @@ import {
 import { gzipSync } from "node:zlib";
 import { renderer } from "../../backend/pages/render.ts";
 import { createPages, siteBase } from "../../backend/pages/server.ts";
-import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.mjs";
+import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.ts";
 import { registerJsx } from "../../tools/jsx.mjs";
 import * as site from "../../src/site/site.ts";
 import { gamePage } from "../../src/site/layout.ts";

@@ -7,9 +7,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, id, start } from "./harness.mjs";
-import { step } from "../../backend/pitch-server/core.mjs";
-import { CARD, readCard, signCard } from "../../backend/pitch-server/card.mjs";
-import { releaseOk } from "../../backend/pitch-server/src/release.mjs";
+import { step } from "../../backend/pitch-server/core.ts";
+import { CARD, readCard, signCard } from "../../backend/pitch-server/card.ts";
+import { releaseOk } from "../../backend/pitch-server/src/release.ts";
 import { pitchReleaser, releaseSignature } from "../../backend/api/release.ts";
 
 const KEY = "test-card-key-not-a-secret";

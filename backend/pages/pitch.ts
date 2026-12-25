@@ -13,7 +13,7 @@
 // Nothing here imports src/site/site.ts (it reads a file at load, which the
 // package does not carry); tests/pages checks these two against it.
 import { gunzipSync } from "node:zlib";
-import { NAMES } from "../pitch-server/names.mjs";
+import { NAMES } from "../pitch-server/names.ts";
 import { typedShown } from "../typed-shown.ts";
 import { shownPitchName } from "../pitch-shown.ts";
 import { replayOpen } from "../../src/replay/window.ts";
@@ -58,7 +58,7 @@ const name = (s, fallback) =>
 // player's, or one of the engine's defaults; anything else is left off for the side's
 // default (the engine's docs/NAMES.md section 6: the pitch card image). A side of one's
 // typed name (3.0) shows when it is the match's start's own (`vouched`: the pitch server
-// took it there only from that player's signed card, backend/pitch-server/core.mjs
+// took it there only from that player's signed card, backend/pitch-server/core.ts
 // badNames), never on a snapshot's word alone.
 const teamName = (s, players, fallback, vouched = null) =>
   NAMES.teamPasses(s, players) ||
@@ -270,8 +270,8 @@ export const SCENE_WORDS = {
   snow: "Snow",
 };
 
-// The game modes by their ids (src/modes/, backend/pitch-server/variants.mjs), and the
-// ones in Beta (mode-policy.mjs), as a link's preview names them; tests/pages holds both.
+// The game modes by their ids (src/modes/, backend/pitch-server/variants.ts), and the
+// ones in Beta (mode-policy.ts), as a link's preview names them; tests/pages holds both.
 export const MODE_NAMES = {
   baseball: "Baseball Kubb",
   power: "Power Kubb (Beta)",

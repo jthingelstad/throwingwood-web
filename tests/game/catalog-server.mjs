@@ -42,7 +42,7 @@ const { memoryAccountsStore } =
 const { createEmotes } = await import("../../backend/api/emotes.ts");
 const { createBadges } = await import("../../backend/api/badges.ts");
 const { Harness } = await import("../pitch-server/harness.mjs");
-const { CARD, signCard } = await import("../../backend/pitch-server/card.mjs");
+const { CARD, signCard } = await import("../../backend/pitch-server/card.ts");
 const store = memoryAccountsStore();
 const shop = () => createEmotes({ store, chipsOn: () => true });
 const player = "AnnaAccount00001";

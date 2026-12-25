@@ -35,7 +35,7 @@ export const LOG_EVENTS = Object.freeze({
 // request is answered 500), and the log says why. Workers Logs keeps only the lines
 // the code writes (`invocationLogs` is off), so without this an uncaught error leaves
 // a count in Cloudflare's analytics and no cause.
-export async function caught(env, where, fields, run, out = console) {
+export async function caught(env, where, fields, run, out: any = console) {
   try {
     return await run();
   } catch (err) {
@@ -49,7 +49,7 @@ export async function caught(env, where, fields, run, out = console) {
   }
 }
 
-export function say(env, event, fields = {}, out = console) {
+export function say(env, event, fields: any = {}, out: any = console) {
   const level = LOG_EVENTS[event];
   if (!level) return false;
   if (level === "log" && env?.LOG !== "1") return false;

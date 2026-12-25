@@ -7,8 +7,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id } from "./harness.mjs";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
-import { placeHash, placeOf } from "../../backend/pitch-server/src/http.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
+import { placeHash, placeOf } from "../../backend/pitch-server/src/http.ts";
 
 const HOME = "a1b2c3d4e5f60718";
 const AWAY = "0f1e2d3c4b5a6978";

@@ -14,7 +14,7 @@ import {
   MEMBER_KEY,
   CARD_REVISION,
   REVISION,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 
 const R2 = { rev: 2 };
 // The harness sends the key a member was given; an impostor sends none.

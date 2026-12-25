@@ -68,7 +68,7 @@ export function ownedOf(row) {
 // The card token's `e`: the owned emotes as a bit set over the catalog's numbers, emote
 // n at bit (n - 1) & 7, least significant first, of byte (n - 1) >> 3 (emote 1 is byte
 // 0's 0x01, emote 9 byte 1's 0x01), as many bytes as the highest number needs, base64url
-// without padding; "" for none. The pitch server's card.mjs emoteBits and ownsEmote, the
+// without padding; "" for none. The pitch server's card.ts emoteBits and ownsEmote, the
 // same bytes (tests/api/emotes.test.mjs pins them); at most CARD_EMOTE_BYTES bytes.
 export const CARD_EMOTE_BYTES = 64;
 export function ownedBits(ids) {
@@ -89,7 +89,7 @@ export function bitsOwned(text) {
   return out;
 }
 
-// A card token (pitch-server/card.mjs signCard: `tw1.<payload>.<HMAC-SHA256>`, each part
+// A card token (pitch-server/card.ts signCard: `tw1.<payload>.<HMAC-SHA256>`, each part
 // base64url) with `e` added and signed again with the same key. signCard keeps only the
 // fields it knows; until it knows `e` the api adds it here. A token that already carries
 // `e`, or one that is not a card, comes back as it was.

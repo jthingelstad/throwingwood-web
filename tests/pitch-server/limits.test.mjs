@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, act, start } from "./harness.mjs";
-import { LIMITS, replayBytes, step } from "../../backend/pitch-server/core.mjs";
+import { LIMITS, replayBytes, step } from "../../backend/pitch-server/core.ts";
 
 // Two players on a pitch with match 1 started by A (the host).
 function playing(options) {

@@ -5,7 +5,7 @@
 // The pitch does not know the game, so it settles here only what an action says of itself:
 // whose resignation it is, and whose lane a race's action is in. The rest (whose throw it
 // was) takes the engine: each action is kept with `by`, who sent it, and the check of the
-// finished match applies the engine's own rule with it (backend/reels/senders.mjs).
+// finished match applies the engine's own rule with it (backend/reels/senders.ts).
 
 const SEAT = /^[A-Z]$/;
 const isObject = (x) =>
@@ -24,7 +24,7 @@ const RESEND_MS = 30_000;
 // race's other lanes too. Null when it names no players that way.
 export function seatsOf(players, isMember) {
   if (!isObject(players)) return null;
-  const seats = {};
+  const seats: Record<string, any> = {};
   for (const [side, list] of Object.entries(players))
     if (SEAT.test(side) && Array.isArray(list))
       seats[side] = list.map((p) =>
@@ -58,7 +58,21 @@ export const laneIn = (a) =>
 // Whether `id` may send `a` by what it says of itself. A resignation is a person's of that
 // side alone, never a stand-in's; one that names no side is the side throwing's, as the
 // engine takes it. In a race (`race`) a person's lane is that person's alone.
-export function maySend({ seats, id, hosts, a, snap, race = false }) {
+export function maySend({
+  seats,
+  id,
+  hosts,
+  a,
+  snap,
+  race = false,
+}: {
+  seats?: any;
+  id?: any;
+  hosts?: any;
+  a?: any;
+  snap?: any;
+  race?: boolean;
+}) {
   if (!seats) return true;
   if (a.type === "resign") {
     const side = a.side ?? (race ? null : throwing(snap));
@@ -85,7 +99,23 @@ function throwing(snap) {
 // `by` for an action `id` sends now, or undefined when the match names no seats.
 // `members`: the pitch's (`conn`, `since`: when it last came or went). `acts`: the log
 // before it; `at`: when the match started.
-export function byOf({ seats, id, hosts, members, acts, at, now }) {
+export function byOf({
+  seats,
+  id,
+  hosts,
+  members,
+  acts,
+  at,
+  now,
+}: {
+  seats?: any;
+  id?: any;
+  hosts?: any;
+  members?: any;
+  acts?: any;
+  at?: any;
+  now?: any;
+}) {
   if (!seats) return undefined;
   // when the sender knew of the position this action goes on from
   const back = members.get(id)?.since ?? 0;

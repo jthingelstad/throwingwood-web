@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, start, act } from "./harness.mjs";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 const DAY = 24 * 3600 * 1000;
 const topics = (h) => h.pushes.map((p) => p.k);
@@ -73,7 +73,7 @@ test("past the day's bytes a push is not made either", () => {
 
 test("a 429's retry-after: whole seconds up to 30 hours, else the usual backoff", async () => {
   const { retryAfterMs } =
-    await import("../../backend/pitch-server/src/push.mjs");
+    await import("../../backend/pitch-server/src/push.ts");
   assert.equal(retryAfterMs(429, "21600"), 21_600_000);
   assert.equal(retryAfterMs(429, " 60 "), 60_000);
   for (const [status, h] of [

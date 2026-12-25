@@ -9,7 +9,7 @@ import { revStep, verifyMatch } from "../../backend/reels/verify.ts";
 import { sectionsOf } from "../../backend/reels/cuts.ts";
 import { checkSection } from "../../backend/reels/sections.ts";
 import { MODE_CHIPS, payRecord } from "../../backend/api/mode-chips.ts";
-import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.mjs";
+import { VARIANTS, snapFacts } from "../../backend/pitch-server/variants.ts";
 import {
   own,
   engines,

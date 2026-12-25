@@ -6,14 +6,14 @@
 import { env } from "cloudflare:workers";
 import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import worker from "../src/worker.mjs";
-import { pitchOptions } from "../src/pitch-do.mjs";
+import worker from "../src/worker.ts";
+import { pitchOptions } from "../src/pitch-do.ts";
 import {
   HOUSE_CODES,
   houseCodes,
   houseCopy,
   houseLevel,
-} from "../src/house.mjs";
+} from "../src/house.ts";
 import {
   actMsg,
   connect,

@@ -7,7 +7,7 @@ import {
   OPTIONS,
   createPitch,
   resolveOptions,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 
 // Two players on a pitch with match 1 started by A (the host).
 function playing(options) {
@@ -62,7 +62,7 @@ test("the join that makes the pitch pushes `open` with its host's checked name, 
   assert.equal(opens.length, 1);
   assert.equal(opens[0].k, "open");
   // `by` is for the object alone: it sends the maker's commitment in its place
-  // (src/push.mjs sealPush; tests/pitch-server/watch.test.mjs)
+  // (src/push.ts sealPush; tests/pitch-server/watch.test.mjs)
   assert.deepEqual(opens[0].body, {
     pitch: h.code,
     host: "Cheerful Cedar",

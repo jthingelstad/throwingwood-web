@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id, start, act } from "./harness.mjs";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 const G = LIMITS.hostGraceMs;
 const refusal = (frames) => frames.find((f) => f.t === "refused");

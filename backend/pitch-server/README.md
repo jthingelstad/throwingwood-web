@@ -30,19 +30,19 @@ only while it may stand in for someone (PROTOCOL.md section 4, section 5 `act`).
 
 | File                   | What it is                                                                                      |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `core.mjs`             | the pitch core: pure logic, no Cloudflare APIs (tested in `tests/pitch-server/`)                |
-| `card.mjs`             | player cards (revision 3): the token, its HMAC-SHA256 in JavaScript, its check, pure            |
-| `variants.mjs`         | the game modes' ids and their check (backend/api/API.md "Modes"), pure                          |
-| `names.mjs`            | the names check, from `names-words.json` (PROTOCOL.md section 6a)                               |
+| `core.ts`              | the pitch core: pure logic, no Cloudflare APIs (tested in `tests/pitch-server/`)                |
+| `card.ts`              | player cards (revision 3): the token, its HMAC-SHA256 in JavaScript, its check, pure            |
+| `variants.ts`          | the game modes' ids and their check (backend/api/API.md "Modes"), pure                          |
+| `names.ts`             | the names check, from `names-words.json` (PROTOCOL.md section 6a)                               |
 | `names-words.json`     | the engine's word lists, written by `tools/names-words.mjs`; never edited                       |
 | `emotes.json`          | the emote catalog's ids and numbers, written by `tools/pitch-emotes.mjs`; never edited          |
-| `src/worker.mjs`       | the Worker: checks each request and hands it on                                                 |
-| `src/pitch-do.mjs`     | `PitchDO`, one per pitch code: the core over hibernating sockets and SQLite                     |
-| `src/lobby-do.mjs`     | `LobbyDO`, one for all: the open games list                                                     |
-| `src/lobby.mjs`        | the list's rules, pure, and Playing now's sections                                              |
-| `src/house.mjs`        | the house pitches' fixed codes, their copies and the `HOUSE_PITCHES` and `PLAYING_NOW` switches |
-| `src/push.mjs`         | pushes to AWS: envelope, signature, backoff, pure                                               |
-| `src/http.mjs`         | the Origin filter and CORS, pure                                                                |
+| `src/worker.ts`        | the Worker: checks each request and hands it on                                                 |
+| `src/pitch-do.ts`      | `PitchDO`, one per pitch code: the core over hibernating sockets and SQLite                     |
+| `src/lobby-do.ts`      | `LobbyDO`, one for all: the open games list                                                     |
+| `src/lobby.ts`         | the list's rules, pure, and Playing now's sections                                              |
+| `src/house.ts`         | the house pitches' fixed codes, their copies and the `HOUSE_PITCHES` and `PLAYING_NOW` switches |
+| `src/push.ts`          | pushes to AWS: envelope, signature, backoff, pure                                               |
+| `src/http.ts`          | the Origin filter and CORS, pure                                                                |
 | `cloudflare.config.ts` | what `cf deploy` deploys                                                                        |
 | `wrangler.jsonc`       | the same Worker for `wrangler dev` and the tests                                                |
 | `test/`                | the Durable Object tests, in the Workers pool (vitest); `identity.spec.js` is revision 2's      |
@@ -56,7 +56,7 @@ only while it may stand in for someone (PROTOCOL.md section 4, section 5 `act`).
 - `GET /ws?pitch=<code>`: the pitch's WebSocket (PROTOCOL.md section 1). 426 without an
   upgrade, 400 on a bad code, 403 on an `Origin` not in `ALLOWED_ORIGINS`; no `Origin`
   (the iPhone app) is let through; 429 past the address's connections (`admit()` in
-  `src/worker.mjs`, also where a Turnstile check would go) or, for a pitch not yet made
+  `src/worker.ts`, also where a Turnstile check would go) or, for a pitch not yet made
   or with no player connected, its new pitches; 503 when the pitch holds `SOCKETS_MAX` sockets (PROTOCOL.md section 1).
 - `GET /open`: the open games list, CORS for `ALLOWED_ORIGINS`, cached 5 s; with
   `HOUSE_PITCHES` or `PLAYING_NOW` on, Playing now's `house`, `join` and `watch` beside
@@ -83,7 +83,7 @@ Plain variables (`env` in `cloudflare.config.ts`, `vars` in `wrangler.jsonc`;
 | `UNKNOWN_PITCH`          | `open` (default) or `refuse`                                                                     |
 | `HOUSE_PITCHES`          | `on`: the three house pitches and GET /open's `house` (PROTOCOL.md 4b); `off`                    |
 | `PLAYING_NOW`            | `on`: GET /open's `join` and `watch` (PROTOCOL.md section 5 "open"); `off`                       |
-| `HOUSE_CODES_LOCAL`      | local and tests only: `beginner=<code>,club=<code>,pro=<code>` (`src/house.mjs`)                 |
+| `HOUSE_CODES_LOCAL`      | local and tests only: `beginner=<code>,club=<code>,pro=<code>` (`src/house.ts`)                  |
 | `HOUSE_COPIES`           | local and tests only: copies of each house, 1 to 50 (50; PROTOCOL.md 4b "Nobody waits")          |
 | `WATCH_PUSH`             | `on`: players coming to a lobby send the api `lobby` pushes (PROTOCOL.md "Watch a pitch"); `off` |
 | `DEV_WATCH_PREFIX`       | local only: codes starting with it send `lobby` pushes whatever `WATCH_PUSH` says                |
@@ -110,10 +110,10 @@ else keeps the default). PROTOCOL.md section 9 says what honest play needs of th
 Rate limiting bindings (`bindings.rateLimit` in `cloudflare.config.ts`, `ratelimits` in
 `wrangler.jsonc`), keyed by the request's `CF-Connecting-IP`:
 
-| Name            | Limit                                               | Checked                                              |
-| --------------- | --------------------------------------------------- | ---------------------------------------------------- |
-| `CONNECT_LIMIT` | 120 new connections a minute (`LIMITS.connections`) | `admit()` in `src/worker.mjs`, every `/ws`           |
-| `PITCHES_LIMIT` | 30 new pitches a minute (`LIMITS.pitches`)          | `makes()` in `src/pitch-do.mjs`, a code not yet made |
+| Name            | Limit                                               | Checked                                             |
+| --------------- | --------------------------------------------------- | --------------------------------------------------- |
+| `CONNECT_LIMIT` | 120 new connections a minute (`LIMITS.connections`) | `admit()` in `src/worker.ts`, every `/ws`           |
+| `PITCHES_LIMIT` | 30 new pitches a minute (`LIMITS.pitches`)          | `makes()` in `src/pitch-do.ts`, a code not yet made |
 
 Cloudflare counts them at each of its locations and approximately, and lets a period of
 10 or 60 seconds only. A `namespace` is the counter's id and must be unique in the
@@ -238,7 +238,7 @@ both `/health` addresses.
 
 Put the new value in Secrets Manager first (`throwing-wood/push-secret-production` or
 `throwing-wood/card-key`, in the console), then publish. The api reads the same secrets
-and caches each for five minutes (`backend/api/handler.mjs` `cachedSecret`), so a
+and caches each for five minutes (`backend/api/handler.ts` `cachedSecret`), so a
 rotation has a window:
 
 - **`PUSH_SECRET`: up to five minutes.** Until the api's cache reads the new key it
@@ -292,7 +292,7 @@ Roll back by deploying the previous commit.
 - Logs: Workers Logs is on for the Worker (`observability` in `cloudflare.config.ts`),
   with the automatic line for every request turned off (`invocationLogs: false`): that
   would be a line a socket message, each with a pitch link's code in its URL. What is
-  kept is what the code writes (`src/log.mjs`), one object a line, so every field can be
+  kept is what the code writes (`src/log.ts`), one object a line, so every field can be
   filtered on in the dashboard's Workers Logs (Query Builder: `event = "push-failed"`):
 
   | `event`          | When                                                                                                                                                                   | Fields                                                                                       |

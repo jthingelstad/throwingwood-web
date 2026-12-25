@@ -20,9 +20,9 @@ test("what counts as a source, and that a change needs a new VERSION", async (t)
   const files = await sourceFiles();
   for (const name of [
     "cloudflare.config.ts",
-    "core.mjs",
+    "core.ts",
     "emotes.json",
-    "src/worker.mjs",
+    "src/worker.ts",
   ])
     assert.ok(files.includes(name), name);
   for (const name of [
@@ -41,14 +41,14 @@ test("what counts as a source, and that a change needs a new VERSION", async (t)
     path.join(dir, "cloudflare.config.ts"),
     'const VERSION = "7";\n',
   );
-  await fs.writeFile(path.join(dir, "src/worker.mjs"), "export default 1;\n");
+  await fs.writeFile(path.join(dir, "src/worker.ts"), "export default 1;\n");
   const before = await current(dir);
   assert.equal(before.version, "7");
   // a test or doc beside it changes nothing
   await fs.writeFile(path.join(dir, "README.md"), "notes");
   assert.equal(verdict(before, await current(dir)), null);
   // the code changes: refused under the same VERSION
-  await fs.writeFile(path.join(dir, "src/worker.mjs"), "export default 2;\n");
+  await fs.writeFile(path.join(dir, "src/worker.ts"), "export default 2;\n");
   const changed = await current(dir);
   assert.match(verdict(before, changed), /bump VERSION/);
   // the bump alone does not move the sources' hash; the record then follows

@@ -1,5 +1,5 @@
-import { sameKey } from "./http.mjs";
-import { sign } from "./push.mjs";
+import { sameKey } from "./http.ts";
+import { sign } from "./push.ts";
 
 const RELEASE_SKEW_MS = 5 * 60 * 1000; // as /live's
 

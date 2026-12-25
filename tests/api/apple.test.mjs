@@ -21,7 +21,7 @@ import {
 } from "../../backend/api/apple-provider.ts";
 import { ACCOUNT_LIMITS } from "../../backend/api/accounts.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 
 const origin = "https://play.throwingwood.com";
 const relay = "private@privaterelay.appleid.com";

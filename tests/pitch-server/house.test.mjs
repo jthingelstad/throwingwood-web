@@ -14,15 +14,15 @@ import {
   houseProblem,
   listingEntry,
   resolveOptions,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 import {
   HOUSE_CODES,
   houseCopy,
   houseList,
   houseNext,
   houseOf,
-} from "../../backend/pitch-server/src/house.mjs";
-import { houseFor, playing } from "../../backend/pitch-server/src/lobby.mjs";
+} from "../../backend/pitch-server/src/house.ts";
+import { houseFor, playing } from "../../backend/pitch-server/src/lobby.ts";
 
 const HOUSE = "kubbhaus2cub";
 const club = () => new Harness({ code: HOUSE, options: { house: "club" } });

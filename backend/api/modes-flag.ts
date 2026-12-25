@@ -9,7 +9,7 @@
 // Which players hold a flag lives only in the table, never in this public repository.
 
 import { openGate } from "./social-writes.ts";
-import { VARIANTS, variantsOf } from "../pitch-server/variants.mjs";
+import { VARIANTS, variantsOf } from "../pitch-server/variants.ts";
 
 export const MODES_SK = "modes";
 // `{ off: true }` on an account that wants no "your turn" notices; no row, they are on

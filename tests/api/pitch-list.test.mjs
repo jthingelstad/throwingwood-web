@@ -22,9 +22,9 @@ import {
   rankedPage,
 } from "../../backend/api/pitch-list.ts";
 import { sign } from "../../backend/api/push.ts";
-import { sign as workerSign } from "../../backend/pitch-server/src/push.mjs";
-import { HOUSE_CODES } from "../../backend/pitch-server/src/house.mjs";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { sign as workerSign } from "../../backend/pitch-server/src/push.ts";
+import { HOUSE_CODES } from "../../backend/pitch-server/src/house.ts";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 11, 18, 0, 0);

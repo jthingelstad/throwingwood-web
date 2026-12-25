@@ -1,4 +1,4 @@
-// The pitch server's one write of the lobby (backend/pitch-server/core.mjs `freshLobby`,
+// The pitch server's one write of the lobby (backend/pitch-server/core.ts `freshLobby`,
 // PROTOCOL.md section 4a) is the engine's own: `backToLobby` with no winner, then
 // `pruneTeams` with who is on, and a pending PLAY AGAIN dropped. The server works on the
 // document's JSON without the engine, so this holds the two together on documents the
@@ -14,7 +14,7 @@ import {
   pruneTeams,
   setOptions,
 } from "../../src/net/lobby.ts";
-import { freshLobby } from "../../backend/pitch-server/core.mjs";
+import { freshLobby } from "../../backend/pitch-server/core.ts";
 
 const A1 = "anna-member-0001";
 const A2 = "arne-member-0002";

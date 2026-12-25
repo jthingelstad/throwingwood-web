@@ -71,7 +71,7 @@ import {
   sesMailer,
   turnstileVerifier,
 } from "./accounts-services.ts";
-import { NAMES } from "../pitch-server/names.mjs";
+import { NAMES } from "../pitch-server/names.ts";
 import { anthropicClient, haikuJudge } from "./typed-names.ts";
 import { appleProvider } from "./apple-provider.ts";
 import { SOCIAL } from "../../src/site/versions.ts";

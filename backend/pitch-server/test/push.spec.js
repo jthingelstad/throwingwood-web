@@ -3,7 +3,7 @@
 import { env } from "cloudflare:workers";
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { makerCommitment } from "../src/push.mjs";
+import { makerCommitment } from "../src/push.ts";
 import {
   actMsg,
   join,

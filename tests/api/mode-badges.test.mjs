@@ -12,7 +12,7 @@ import {
 } from "../../backend/api/mode-badges.ts";
 import { withResigned, withRival } from "../../backend/api/mode-games.ts";
 import { grantModes, revokeModes } from "../../backend/api/modes-flag.ts";
-import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
+import { VARIANTS } from "../../backend/pitch-server/variants.ts";
 import { servedList } from "../../src/badges/served.ts";
 import { badgesOver } from "../../tools/badges-list.mjs";
 import { backfillModeBadges } from "../../tools/mode-badges-backfill.mjs";

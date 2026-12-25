@@ -35,12 +35,12 @@
 // One that is not that shape, or longer than CARD.emoteBytes, is left off, and the card
 // stands with only the free emotes.
 // `m` (Throwing Wood 4.0 preview, backend/api/API.md "Modes") is the game modes the
-// account may play, e.g. ["baseball"]: each a mode id of the right shape (variants.mjs),
+// account may play, e.g. ["baseball"]: each a mode id of the right shape (variants.ts),
 // at most 16. Never shown to anyone: the pitch reads it to let a member onto a mode's
 // pitch. A card without `m` plays Kubb alone, as every card did before.
 
-import { NAMES, typedOutline } from "./names.mjs";
-import { variantsOf } from "./variants.mjs";
+import { NAMES, typedOutline } from "./names.ts";
+import { variantsOf } from "./variants.ts";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
 
 export const CARD = Object.freeze({
@@ -65,7 +65,7 @@ function badgesOf(b) {
   if (b === null || typeof b !== "object" || Array.isArray(b)) return null;
   const ids = Object.keys(b);
   if (ids.length > CARD.badgesMax) return null;
-  const out = {};
+  const out: Record<string, any> = {};
   for (const id of ids) {
     const v = b[id];
     if (
@@ -99,9 +99,9 @@ const pitchShown = (x, names) =>
     names.valid("team", x) ||
     TAG.test(x) ||
     typedOutline(x));
-function pitchesOf(p, names = NAMES) {
+function pitchesOf(p, names: any = NAMES) {
   if (!Array.isArray(p)) return null;
-  const out = [];
+  const out: any[] = [];
   for (const x of p.slice(0, CARD.pitchesMax))
     if (pitchShown(x, names) && !out.includes(x)) out.push(x);
   return out.length ? out : null;
@@ -286,7 +286,7 @@ export function toBase64url(bytes) {
 // unused low bits of the last character must be zero, so one card has one spelling).
 export function fromBase64url(s) {
   if (typeof s !== "string" || s.length % 4 === 1) return null;
-  const vals = [];
+  const vals: any[] = [];
   for (const c of s) {
     const v = B64_INDEX.get(c);
     if (v === undefined) return null;
@@ -386,7 +386,7 @@ function cardOf(json) {
 // must give the same 32 bytes as hmacSha256). `card` is { acct, name, king, country,
 // city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, d?, u?, m?, iat, exp }, times in
 // seconds.
-export function signCard(card, key, mac = hmacSha256) {
+export function signCard(card, key, mac: (...args: any[]) => any = hmacSha256) {
   const body = {
     v: CARD.version,
     acct: card.acct,
@@ -416,9 +416,9 @@ export function signCard(card, key, mac = hmacSha256) {
 //   "off"      no key to check it with (this pitch server checks no cards)
 //   "invalid"  not a card, or not signed with the key
 //   "expired"  signed, and past its `exp` (or made in the future)
-//   "name"     signed, and its name is neither one the game makes (names.mjs) nor a
+//   "name"     signed, and its name is neither one the game makes (names.ts) nor a
 //              typed name's outline (Throwing Wood 3.0: the api judged it, typedOutline)
-export function readCard(token, key, now, names = NAMES) {
+export function readCard(token, key, now, names: any = NAMES) {
   if (typeof key !== "string" || !key) return { why: "off" };
   if (typeof token !== "string" || token.length > CARD.maxChars)
     return { why: "invalid" };
@@ -456,7 +456,10 @@ const cityOf = (c) =>
   c && typeof c === "object" && typeof c.name === "string" && c.name
     ? { name: c.name, region: typeof c.region === "string" ? c.region : "" }
     : null;
-export const publicCard = (card, { city = false } = {}) => ({
+export const publicCard = (
+  card,
+  { city = false }: { city?: boolean } = {},
+) => ({
   name: card.name,
   king: card.king,
   // absent for a card without a city (2.1.2)

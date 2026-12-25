@@ -1,4 +1,4 @@
-// One effect executor (backend/pitch-server/effects.mjs): every kind the core returns has
+// One effect executor (backend/pitch-server/effects.ts): every kind the core returns has
 // a port, a runner without a port for each kind is refused, and the Durable Object, the
 // local stand-in and the tests' harness all carry effects out through it.
 import { test } from "node:test";
@@ -7,14 +7,14 @@ import fs from "node:fs";
 import {
   EFFECT_KINDS,
   effectRunner,
-} from "../../backend/pitch-server/effects.mjs";
+} from "../../backend/pitch-server/effects.ts";
 
 const read = (p) =>
   fs.readFileSync(new URL(`../../${p}`, import.meta.url), "utf8");
 const ports = () => Object.fromEntries(EFFECT_KINDS.map((k) => [k, () => {}]));
 
 test("the kinds are exactly those the core returns", () => {
-  const core = read("backend/pitch-server/core.mjs");
+  const core = read("backend/pitch-server/core.ts");
   const made = new Set(
     [...core.matchAll(/\bkind: "([a-z-]+)"/g)].map((m) => m[1]),
   );
@@ -55,14 +55,14 @@ test("effects run in order, each by its kind's port; stopAt stops before its kin
 
 test("the object, the stand-in and the harness all use it, with no switch of their own", () => {
   for (const f of [
-    "backend/pitch-server/src/pitch-do.mjs",
+    "backend/pitch-server/src/pitch-do.ts",
     "tools/pitch-dev.mjs",
     "tests/pitch-server/harness.mjs",
   ]) {
     const s = read(f);
     assert.match(
       s,
-      /import \{ effectRunner \} from "[./a-z-]*effects\.mjs";/,
+      /import \{ effectRunner \} from "[./a-z-]*effects\.ts";/,
       f,
     );
     assert.doesNotMatch(s, /switch \(e\.kind\)/, f);

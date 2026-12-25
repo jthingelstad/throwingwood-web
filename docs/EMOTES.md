@@ -178,7 +178,7 @@ tiers), checked against the catalog by `npm run check`.
 - **The card carries what you own.** The card token (API.md "The card token") adds `e`, the
   owned emotes as a bit set over `n`, base64url: emote `n` is bit `(n - 1) & 7` (least
   significant first) of byte `(n - 1) >> 3`, at most 64 bytes, and the free eight need no
-  bit. The pitch server's `card.mjs` makes and reads it (`emoteBits`, `ownsEmote`). After a
+  bit. The pitch server's `card.ts` makes and reads it (`emoteBits`, `ownsEmote`). After a
   purchase the client asks for a new card and joins again, so the pitch knows. (The api sets
   the free eight's bits too, and as many bytes as the highest emote owned needs.)
 - **Counting.** The api counts from what the pitch server sends: the `emotes` of each kept

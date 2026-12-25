@@ -39,7 +39,7 @@ import {
   viewerIp,
 } from "../../backend/api/handler.ts";
 import { MAIL_COLOURS, MAIL_LOGO } from "../../backend/api/signin-mail.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import {
   grantModes,
   listModes,
@@ -47,7 +47,7 @@ import {
   revokeModes,
   setModes,
 } from "../../backend/api/modes-flag.ts";
-import { CARD, readCard } from "../../backend/pitch-server/card.mjs";
+import { CARD, readCard } from "../../backend/pitch-server/card.ts";
 import { Harness } from "../pitch-server/harness.mjs";
 import { OPEN_MODES } from "../open-modes.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";

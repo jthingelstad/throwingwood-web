@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { join, newCode, raw, waitUntil } from "./helpers.js";
 import { CARD_TEST_KEY } from "./receiver.mjs";
-import { CARD, signCard } from "../card.mjs";
+import { CARD, signCard } from "../card.ts";
 
 const ACCT = "AbCdEfGhIjKlMnOp";
 const D = "0123456789abcdef";

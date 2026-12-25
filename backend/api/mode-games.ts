@@ -21,7 +21,7 @@
 // match brought, `badges`.
 import { isObject } from "./checks.ts";
 import { errorLine } from "../log.ts";
-import { snapFacts } from "../pitch-server/variants.mjs";
+import { snapFacts } from "../pitch-server/variants.ts";
 import { ACCT, LEVEL_IDS, pad, seatsOfMatch } from "./game-log.ts";
 import { playerRemoved } from "./push.ts";
 import { createModeBadges, gameOfRow } from "./mode-badges.ts";

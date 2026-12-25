@@ -1,10 +1,12 @@
 // LobbyDO: one object (named "open") holding the open games list. Pitches report their
 // own entries over RPC (the core's `listing` effect); the Worker reads the list for
-// GET /open. The rules are ./lobby.mjs.
+// GET /open. The rules are ./lobby.ts.
 import { DurableObject } from "cloudflare:workers";
-import { listing, live, playing, report } from "./lobby.mjs";
+import { listing, live, playing, report } from "./lobby.ts";
 
 export class LobbyDO extends DurableObject {
+  declare sql: any;
+
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -54,15 +56,15 @@ export class LobbyDO extends DurableObject {
     return listing(this.rows(), now);
   }
 
-  // GET /live (server 33): every pitch with someone on it, for the api (./lobby.mjs live).
+  // GET /live (server 33): every pitch with someone on it, for the api (./lobby.ts live).
   live(now = Date.now()) {
     this.purge(now);
     return live(this.rows(), now);
   }
 
   // GET /open whole: `games` as list() gives it, and Playing now's sections that `opts`
-  // asks for ({ houses: [{ level, pitches }] | null, playingNow }; ./lobby.mjs playing).
-  open(now = Date.now(), opts = {}) {
+  // asks for ({ houses: [{ level, pitches }] | null, playingNow }; ./lobby.ts playing).
+  open(now = Date.now(), opts: any = {}) {
     this.purge(now);
     const rows = this.rows();
     return { games: listing(rows, now), ...playing(rows, now, opts) };

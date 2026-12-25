@@ -1,4 +1,4 @@
-// The pitch server's log lines (backend/pitch-server/src/log.mjs): what is written, when,
+// The pitch server's log lines (backend/pitch-server/src/log.ts): what is written, when,
 // and at which level. The deployed Workers set LOG; `wrangler dev` and the tests do not.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -7,7 +7,7 @@ import {
   LOG_EVENTS,
   say,
   short,
-} from "../../backend/pitch-server/src/log.mjs";
+} from "../../backend/pitch-server/src/log.ts";
 
 function sink() {
   const lines = [];

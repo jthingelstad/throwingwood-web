@@ -1,7 +1,7 @@
 import { playerTarget } from "./tags.ts";
 import { isObject } from "./checks.ts";
 import { matchInfo } from "./push.ts";
-import { NAMES } from "../pitch-server/names.mjs";
+import { NAMES } from "../pitch-server/names.ts";
 import { once, receipt, openGate, closed } from "./social-writes.ts";
 
 // ---------- friends and the games log (the 3.0 polish) ----------

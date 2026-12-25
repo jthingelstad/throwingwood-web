@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { roughKm } from "../../backend/api/social.ts";
-import { readCard } from "../../backend/pitch-server/card.mjs";
+import { readCard } from "../../backend/pitch-server/card.ts";
 import { CARD_KEY, setup } from "./pitch-setup.mjs";
 
 const DAY = 24 * 3600 * 1000;

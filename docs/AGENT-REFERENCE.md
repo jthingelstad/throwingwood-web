@@ -133,7 +133,7 @@ single part runs every file: see "CI" below.
   state and replays are kept a year and served for 28 days (API.md "The replay window").
 - Logs: the api and reel functions log JSON through `logLine` (`backend/log.ts`); the
   `product` lines never say who (`PRODUCT_FIELDS`, pinned by a test). Those fields and the
-  pitch server's `log.mjs` events feed Jamie's three Grafana dashboards: treat them as a
+  pitch server's `log.ts` events feed Jamie's three Grafana dashboards: treat them as a
   contract (API.md "Logs").
 
 ## The site
@@ -241,7 +241,7 @@ lists (`src/game/names.ts`, `src/game/player-name.ts`, the name row
 `src/ui/name-row.ts`). Names from outside are judged by the engine, never by reading a
 snapshot's fields: the lobby with `names.check({ document, members })`, every snapshot
 through the strict `restore`, every replay with `names: "check"`. The pitch server checks
-too (`backend/pitch-server/names.mjs`, from `names-words.json`, which
+too (`backend/pitch-server/names.ts`, from `names-words.json`, which
 `tools/names-words.mjs` writes and `check` holds to the engine). docs/CLIENT.md "Names",
 docs/MULTIPLAYER.md "Names". From 3.0, behind `/versions.json`'s `social.typedNames`
 (on since web 1.80.0), a signed-in player may type their own name and a lasting pitch's name; the

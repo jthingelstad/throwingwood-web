@@ -24,7 +24,7 @@ import {
   readOpen,
 } from "../../src/net/finding.ts";
 import { ApiError } from "../../src/net/api.ts";
-import { signCard } from "../../backend/pitch-server/card.mjs";
+import { signCard } from "../../backend/pitch-server/card.ts";
 import {
   makerProof as apiProof,
   makerCommitment,

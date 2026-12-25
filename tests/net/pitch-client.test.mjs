@@ -1,5 +1,5 @@
 // The browser's pitch client (src/net/pitch-client.ts) against the pitch core
-// (backend/pitch-server/core.mjs), served in this process by tools/pitch-dev.mjs over
+// (backend/pitch-server/core.ts), served in this process by tools/pitch-dev.mjs over
 // real sockets (Node's own WebSocket): two players, an observer, lobby writes that
 // cross, actions committed while others are away, a retried action, every socket
 // dropping at once, a refusal and a resync. PROTOCOL.md is the contract.
