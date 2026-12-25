@@ -2,7 +2,13 @@
 // game is, where it plays and who makes it, for search engines and assistants. Every
 // value is one a reading page already says; announce nothing that is not live.
 import { SHARE } from "./layout.mjs";
-import { APP_STORE_URL, ORIGIN, OWNER, SITE_NAME } from "./site.mjs";
+import {
+  APP_STORE_URL,
+  ORIGIN,
+  OWNER,
+  SITE_NAME,
+  MAC_IN_STORE,
+} from "./site.mjs";
 
 const author = () => ({
   "@type": "Person",
@@ -52,7 +58,7 @@ export function homeData(gameBase = "") {
         genre: ["Sports", "Lawn game"],
         gamePlatform: [
           "Web browser",
-          ...(app ? ["iPhone", "iPad", "Mac"] : []),
+          ...(app ? ["iPhone", "iPad", ...(MAC_IN_STORE ? ["Mac"] : [])] : []),
           "Android",
           "Playdate",
         ],

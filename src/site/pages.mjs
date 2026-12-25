@@ -6,8 +6,9 @@ import {
   APP_STORE_URL,
   SITE_TITLE,
   SUPPORT_EMAIL,
+  appOn,
 } from "./site.mjs";
-import { LANDING_PAGES } from "./landing.mjs";
+import { LANDING_PAGES, modesInApp } from "./landing.mjs";
 import { PITCHSIDE_PAGES } from "./pitchside.mjs";
 import { CHANGELOG_PAGES } from "./changelog.mjs";
 import { MARKDOWN_PAGES, fragment } from "./markdown.mjs";
@@ -262,13 +263,13 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   ${
     config.stage4
       ? `<h3>Where are the other game modes?</h3>
-  <p>On the game’s home, beside Kubb. If you are new, finish a game or the throwing lesson first and they appear. The apps need version 4.0 or newer. <a href="/modes/">Game modes</a> says how each one plays.</p>
+  <p>On the game’s home, beside Kubb. If you are new, finish a game or the throwing lesson first and they appear. ${modesInApp() ? "The apps need version 4.0 or newer." : "The apps do not have them yet."} <a href="/modes/">Game modes</a> says how each one plays.</p>
   <h3>Why can’t my friend open my Baseball, Speed or Power pitch?</h3>
-  <p>Those pitches need version 4.0 or newer of the app, or the game in a browser, and your friend has to sign in. An older app can still join a Kubb pitch.</p>`
+  <p>${modesInApp() ? "Those pitches need version 4.0 or newer of the app, or the game in a browser, and your friend has to sign in. An older app can still join a Kubb pitch." : "Those pitches play in a browser. The apps do not have these games yet, so an app that opens the link asks for an update that is not out. Your friend can open the link in a browser and sign in. The apps can still join a Kubb pitch."}</p>`
       : ""
   }
   <h3>Do I need an account?</h3>
-  <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the iPhone, iPad and Mac app, and enter your email; the game sends a link and a six-digit code.</p>
+  <p>No. You can play as a guest and start a Quick Pitch. Sign in to make a lasting pitch. An account also keeps your profile, games and badges. Press SIGN IN at the top of the game’s home, on the web or in the ${appOn()} app, and enter your email; the game sends a link and a six-digit code.</p>
   ${
     social.appleLink
       ? `<h3>How do I link Apple to my player?</h3>
@@ -288,7 +289,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
       : ""
   }
   <h3>How do I delete my account?</h3>
-  <p>On the web or in the iPhone, iPad and Mac app, tap your name at the top of the home screen to open your profile. Press DELETE ACCOUNT and confirm. It removes your email, your profile and everything kept with them. DOWNLOAD MY DATA, beside it, gives you a copy first.</p>
+  <p>On the web or in the ${appOn()} app, tap your name at the top of the home screen to open your profile. Press DELETE ACCOUNT and confirm. It removes your email, your profile and everything kept with them. DOWNLOAD MY DATA, beside it, gives you a copy first.</p>
   <h3>How do I play a friend?</h3>
   <p>Choose Start a pitch on the <a href="/#play">home page</a> or NEW PITCH in the game, then share the pitch link. If you set a PIN, send that too. You can look it up on your pitch card. On older apps, tap PLAY ONLINE, then START A PITCH, then SHARE. Your friend opens the link and picks a side. The iPhone app and the web can share one match, as long as the app is up to date.</p>
   <h3>Can I change my name?</h3>
@@ -303,7 +304,7 @@ function support({ tinylytics, config = {}, social = SOCIAL }) {
   <ul>
     <li><a href="/rules/">How to play</a>: the rules of kubb, and how to throw.</li>
     <li><a href="/privacy/">Privacy</a>: what the game keeps and who sees it.</li>
-    <li><a href="/ios/">iPhone, iPad and Mac</a>: the app.</li>
+    <li><a href="/ios/">${appOn()}</a>: the app.</li>
   </ul>
 </section>`;
   return page({

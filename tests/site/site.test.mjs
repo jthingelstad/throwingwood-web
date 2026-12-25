@@ -31,6 +31,9 @@ import {
   APP_STORE_ID,
   APP_STORE_URL,
   APPLE_TV_IN_STORE,
+  MAC_IN_STORE,
+  appList,
+  appOn,
   VISION_IN_STORE,
   PITCHSIDE_APP_STORE_ID,
   SUPPORT_EMAIL,
@@ -1009,7 +1012,7 @@ test("the landing site: / is the game and its web game, each nav entry a page", 
   assert.deepEqual(
     footNav().map((n) => n.label),
     [
-      "iPhone, iPad, Mac, TV and Vision Pro",
+      `${appList()}, TV and Vision Pro`,
       "Android 3.2 PREVIEW",
       "Playdate",
       "What is kubb",
@@ -1155,7 +1158,7 @@ test("/privacy/ and /support/: accounts, optional, no age question", () => {
   assert.match(support, /<h3>How do I delete my account\?<\/h3>/);
   assert.match(support, /Press DELETE ACCOUNT and confirm/);
   // the 2.1 apps make accounts too (throwingwood-apple docs/DISTRIBUTION.md "From 2.1")
-  assert.match(support, /on the web or in the iPhone, iPad and Mac app/);
+  assert.ok(support.includes(`on the web or in the ${appOn()} app`));
   assert.match(privacy, /on the website or in the iPhone, iPad and Mac app/);
   assert.match(
     privacy,
@@ -2053,18 +2056,46 @@ test("/: the Android preview links to the published APK and its install steps", 
   assert.ok(footer().includes('href="/#on-android"'));
 });
 
-test("the Mac is in every list of where the game runs", () => {
+test("the Mac is in every list of where the game runs once it is in the store, and in none before", () => {
   const html = (path) =>
-    PAGES.find((p) => p.path === path).render({ config: {} });
+    PAGES.find((p) => p.path === path).render({ config: { stage4: true } });
+  assert.deepEqual(
+    [appOn(false), appOn(true), appList(false), appList(true)],
+    [
+      "iPhone and iPad",
+      "iPhone, iPad and Mac",
+      "iPhone, iPad",
+      "iPhone, iPad, Mac",
+    ],
+  );
   for (const [path, words] of [
-    ["/", /Also on iPhone, iPad, Mac, Android \(preview\)/],
-    ["/ios/", /On iPhone, iPad and Mac<\/h1>/],
-    ["/playdate/", /on iPhone, iPad, Mac, Apple TV and Apple Vision Pro<\/a>/],
-    ["/support/", /iPhone, iPad and Mac<\/a>: the app/],
-    ["/changelog/", /the iPhone, iPad and Mac app and the Playdate game/],
-  ])
-    assert.match(html(path), words, path);
-  assert.match(footer(), /on iPhone, iPad, Mac, Android \(preview\)/);
+    ["/", `Also on ${appList()}, Android (preview)`],
+    ["/ios/", `On ${appOn()}</h1>`],
+    ["/playdate/", `on ${appList()}, Apple TV and Apple Vision Pro</a>`],
+    ["/support/", `${appOn()}</a>: the app`],
+    ["/changelog/", `the ${appOn()} app and the Playdate game`],
+  ]) {
+    assert.ok(html(path).includes(words), path);
+    // the trademark line is about the names, not about what is out
+    if (!MAC_IN_STORE)
+      assert.doesNotMatch(
+        html(path).replace(/<p class="foot__small">.*?<\/p>/s, ""),
+        /\bMac\b/,
+        path,
+      );
+  }
+  assert.ok(footer().includes(`on ${appList()}, Android (preview)`));
+});
+
+test("/support/: a mode's pitch names an app version only once the store has it", () => {
+  const support = PAGES.find((p) => p.path === "/support/").render({
+    config: { stage4: true },
+  });
+  assert.equal(support.includes("version 4.0 or newer"), modesInApp());
+  assert.equal(
+    support.includes("The apps do not have them yet."),
+    !modesInApp(),
+  );
 });
 
 test("/: seven platforms; Apple TV and Vision Pro say In beta until each is in the store", () => {
