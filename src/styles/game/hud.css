@@ -252,6 +252,7 @@
   display: inline-block;
 }
 .strip-pill.wraps .rail-name:not([hidden]) {
+  display: inline-flex; /* beside a face too, whose name is a flex row (pin-tags-names.css) */
   max-width: calc(var(--rail-w, 320px) * 0.4);
   vertical-align: bottom;
 }
