@@ -9,20 +9,23 @@ const controls =
   "button, a[href], input, textarea, select, [role=button], [role=slider], [tabindex]";
 const tabs = ".lk-tab, .lk-wtab";
 
-export const shown = (el) =>
+export const shown = (el: any) =>
   !!el &&
   !el.closest("[hidden], [inert]") &&
   el.getClientRects().length > 0 &&
   getComputedStyle(el).visibility !== "hidden";
-const enabled = (el) =>
+const enabled = (el: any) =>
   !el.matches(":disabled,[aria-disabled=true]") && shown(el);
-export const typing = (el) =>
+export const typing = (el: Record<string, any>) =>
   el.matches("input,textarea,select,[contenteditable=true]");
 
-const last = (els) => [...els].reverse().find(shown);
-export const isModeCard = (el) => !!el?.matches(modeCards);
+const last = (els: any) => [...els].reverse().find(shown);
+export const isModeCard = (el: Record<string, any>) => !!el?.matches(modeCards);
 
-export function focusLayer(ui, game?) {
+export function focusLayer(
+  ui: Record<string, any>,
+  game?: Record<string, any> | undefined,
+) {
   const intro = document.querySelector("dialog.opening[open]");
   if (intro) return intro;
   // (the page's own sheets stand over a mode's cards, wherever they are in the page)
@@ -40,14 +43,14 @@ export function focusLayer(ui, game?) {
   return shown(panel) ? panel : null;
 }
 
-function places(layer, tab = false) {
+function places(layer: Record<string, any>, tab = false) {
   return [...layer.querySelectorAll(controls)].filter(
     (el) =>
       (el.tabIndex >= 0 || (!tab && el.matches(".tile,[role=radio]"))) &&
       enabled(el),
   );
 }
-function focus(el) {
+function focus(el: Record<string, any>) {
   if (!el) return;
   el.focus({ preventScroll: true });
   el.scrollIntoView({
@@ -57,7 +60,7 @@ function focus(el) {
   });
 }
 
-export function takeFocus(layer) {
+export function takeFocus(layer: any) {
   const at = document.activeElement as HTMLElement;
   if (layer.contains(at) && at !== layer && enabled(at)) return at;
   const all = places(layer, true);
@@ -76,7 +79,7 @@ export function takeFocus(layer) {
 
 // Prefer the next control in the same row or column. Rank by edge gap,
 // then by distance across, so a long button can reach a short one below it.
-function neighbor(at, all, action) {
+function neighbor(at: Record<string, any>, all: any[], action: string) {
   const horizontal = action === "left" || action === "right";
   const forward = action === "down" || action === "right";
   const [start, end, lo, hi] = horizontal
@@ -101,11 +104,11 @@ function neighbor(at, all, action) {
   return best;
 }
 
-function cycle(all, at, step) {
+function cycle(all: any, at: any, step: number) {
   return all[(all.indexOf(at) + step + all.length) % all.length];
 }
 
-export function navigate(layer, action) {
+export function navigate(layer: Record<string, any>, action: string) {
   const at = takeFocus(layer);
   if (!at) return;
   if (
@@ -176,7 +179,7 @@ export function navigate(layer, action) {
 
 // Use each screen's own back action. A sheet with its own Escape handler
 // gets the event at its focused control. No blind history.back() on a pitch.
-export function goBack(layer, ui) {
+export function goBack(layer: Record<string, any>, ui: Record<string, any>) {
   if (layer.matches(".opening")) {
     layer.click();
     return true;

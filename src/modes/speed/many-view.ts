@@ -19,24 +19,30 @@ export const RIVALS = [
 ];
 export const MINE = "#ffd23f";
 
-export const lanesIn = (view) => Object.keys(view?.lanes ?? {}).sort();
+export const lanesIn = (view: Record<string, any>) =>
+  Object.keys(view?.lanes ?? {}).sort();
 
 // The lanes in the view's order, yours first.
-export function lanesOf(view) {
+export function lanesOf(view: Record<string, any>) {
   const all = lanesIn(view);
   const me = view?.lane ?? "A";
   return [me, ...all.filter((L) => L !== me)];
 }
 
 // Whether a lane is still in.
-export const isIn = (lane) => !!lane && !lane.out && lane.time == null;
+export const isIn = (lane: Record<string, any>) =>
+  !!lane && !lane.out && lane.time == null;
 
 // How many lanes are still in.
-export const stillIn = (view) =>
+export const stillIn = (view: Record<string, any>) =>
   Object.values(view?.lanes ?? {}).filter(isIn).length;
 
 // A lane's colour, seen from `me`'s lane.
-export function colourOf(view, L, me: any = view?.lane ?? "A") {
+export function colourOf(
+  view: Record<string, any>,
+  L: any,
+  me: any = view?.lane ?? "A",
+) {
   if (L === me) return MINE;
   const i = lanesIn(view)
     .filter((X) => X !== me)
@@ -46,7 +52,7 @@ export function colourOf(view, L, me: any = view?.lane ?? "A") {
 
 // A rival in a letter or two, for a tile or a kubb: a computer's number ("4" for
 // "Club Bot 4"; the first has none in its name and is 1), a person's initials.
-export function tagOf(lane, L = "") {
+export function tagOf(lane: Record<string, any>, L = "") {
   const name = String(lane?.name ?? "").trim();
   if (lane?.cpu) return /(\d+)$/.exec(name)?.[1] ?? "1";
   const letters = name
@@ -58,31 +64,34 @@ export function tagOf(lane, L = "") {
 }
 
 // A rival's name short enough for a callout: "Bot 4", a person's whole name.
-export const shortName = (lane, L = "") =>
+export const shortName = (lane: Record<string, any>, L = "") =>
   lane?.cpu
     ? sentence`Bot ${tagOf(lane, L)}`
     : (lane?.name ?? sentence`Lane ${L}`);
 
 // A lane's kubbs down on the pitch it plays now (a clear sets up a fresh one: its splits run
 // on across them, so King Race's progress is not this).
-export const downNow = (lane) =>
+export const downNow = (lane: Record<string, any>) =>
   Math.max(0, Math.min(5, 5 - (lane?.left ?? 5)));
 
 // The kubbs standing in a lane's field: { n, max }. One that lands on a full one cracks it.
-export const fieldOf = (view, lane) => ({
+export const fieldOf = (
+  view: Record<string, any>,
+  lane: Record<string, any>,
+) => ({
   n: lane?.field?.length ?? 0,
   max: view?.many?.fieldMax ?? 5,
 });
 
 // Who sent the kubbs waiting for a lane, one a kubb, in the order they land.
-export const waitingFrom = (lane) =>
-  (lane?.waiting ?? []).flatMap((w) =>
+export const waitingFrom = (lane: Record<string, any>) =>
+  (lane?.waiting ?? []).flatMap((w: { at: number; from: string; n: number }) =>
     Array.from({ length: w.n }, () => w.from),
   );
 
 // The kubbs sent to a lane at `t` (ms since GO): { due, air }. Those due land after its next
 // baton, and a hit of its own blocks them; those still in the air it can do nothing about.
-export function sentTo(lane, t = Infinity) {
+export function sentTo(lane: Record<string, any>, t = Infinity) {
   let due = 0;
   let air = 0;
   if (isIn(lane))
@@ -95,7 +104,11 @@ export function sentTo(lane, t = Infinity) {
 // What a lane's next baton brings if it blocks none of them: { lands, crack, wait, air }.
 // `lands` stand in the field, `crack`: one more than it holds, `wait` are due and land with a
 // later baton. (Nobody is cracked before the grace is over: a full field takes no more.)
-export function nextBaton(view, lane, t = Infinity) {
+export function nextBaton(
+  view: Record<string, any>,
+  lane: Record<string, any>,
+  t = Infinity,
+) {
   const { due, air } = sentTo(lane, t);
   const n = Math.min(due, view.many?.landMax ?? 2);
   const f = fieldOf(view, lane);
@@ -105,12 +118,19 @@ export function nextBaton(view, lane, t = Infinity) {
 }
 
 // Whether what lands with a lane's next baton is more than its field has room for.
-export const crackComing = (view, lane, t = Infinity) =>
-  nextBaton(view, lane, t).crack;
+export const crackComing = (
+  view: Record<string, any>,
+  lane: Record<string, any>,
+  t = Infinity,
+) => nextBaton(view, lane, t).crack;
 
 // Your next baton in words, beside your field: the line, and a small one for the rest of
 // what was sent. "" for the line: nothing is on its way.
-export function comingWords(view, lane, t = Infinity) {
+export function comingWords(
+  view: Record<string, any>,
+  lane: Record<string, any>,
+  t = Infinity,
+) {
   const { lands, crack, wait, air } = nextBaton(view, lane, t);
   const more = [
     ...(wait ? [sentence`${wait} wait`] : []),
@@ -130,7 +150,11 @@ export function comingWords(view, lane, t = Infinity) {
 // lanes that sent those that stood before a crack), `cracked` (how many cracks) and `by` (who
 // sent the kubb that did it). `kept`: the field's kubbs the baton left standing. Read from
 // the two views, since the engine's events are the last action's alone.
-export function landing(was, view, me: any = view?.lane ?? "A") {
+export function landing(
+  was: Record<string, any>,
+  view: Record<string, any>,
+  me: any = view?.lane ?? "A",
+) {
   const a = was?.lanes?.[me];
   const b = view?.lanes?.[me];
   if (!was?.many || !view?.many || !a || !b) return null;
@@ -138,7 +162,9 @@ export function landing(was, view, me: any = view?.lane ?? "A") {
   const { max } = fieldOf(view, b);
   const cleared = (b.clears ?? 0) > (a.clears ?? 0);
   const hit = new Set(b.last?.field ?? []);
-  const kept = cleared ? [] : (a.field ?? []).filter((k) => !hit.has(k.id));
+  const kept = cleared
+    ? []
+    : (a.field ?? []).filter((k: Record<string, any>) => !hit.has(k.id));
   const from = Math.max(0, (a.cracks ?? 0) - (cleared ? 1 : 0));
   const cracked = Math.max(0, (b.cracks ?? 0) - from);
   const now = b.field?.length ?? 0;
@@ -147,11 +173,21 @@ export function landing(was, view, me: any = view?.lane ?? "A") {
   const landed = swept * max + cracked + now - kept.length;
   // everything sent to it, in the order it comes: what was taken before, and now
   const list = (view.many.attacks ?? [])
-    .filter((x) => x.to === me)
-    .flatMap((x) => Array.from({ length: x.n }, () => x.from));
+    .filter(
+      (x: { at: number; from: string; n: number; to: string }) => x.to === me,
+    )
+    .flatMap((x: { at: number; from: string; n: number; to: string }) =>
+      Array.from({ length: x.n }, () => x.from),
+    );
   const before = (was.many.attacks ?? [])
-    .filter((x) => x.to === me)
-    .reduce((n, x) => n + x.n, 0);
+    .filter(
+      (x: { at: number; from: string; n: number; to: string }) => x.to === me,
+    )
+    .reduce(
+      (n: number, x: { at: number; from: string; n: number; to: string }) =>
+        n + x.n,
+      0,
+    );
   const first = before - (a.incoming ?? 0);
   const took: any = b.out ? null : list.length - (b.incoming ?? 0) - first;
   const downed = cleared || (b.last?.took ?? 0) > 0;
@@ -176,19 +212,22 @@ export function landing(was, view, me: any = view?.lane ?? "A") {
 }
 
 // A lane's place now, 1 the best; lanes level share it (the engine's, in or out).
-export const placeNow = (view, L: any = view?.lane) =>
+export const placeNow = (view: Record<string, any>, L: any = view?.lane) =>
   view?.lanes?.[L]?.place ?? null;
 
 // The place of a lane that is out: the engine's (4.0.8 `place`), else after every lane
 // still in.
-export const placeOut = (view, L: any = view?.lane) =>
+export const placeOut = (view: Record<string, any>, L: any = view?.lane) =>
   view?.lanes?.[L]?.place ?? stillIn(view) + 1;
 
 // The rivals, the one in most trouble first: cracks, then how full it is with what is on its
 // way; those out last, the latest first.
-export function byTrouble(view, me: any = view?.lane ?? "A") {
-  const of = (L) => view.lanes[L];
-  const load = (L) => fieldOf(view, of(L)).n + (of(L).incoming ?? 0);
+export function byTrouble(
+  view: Record<string, any>,
+  me: any = view?.lane ?? "A",
+) {
+  const of = (L: string) => view.lanes[L];
+  const load = (L: string) => fieldOf(view, of(L)).n + (of(L).incoming ?? 0);
   return lanesIn(view)
     .filter((L) => L !== me)
     .sort((a, b) => {
@@ -204,7 +243,11 @@ export function byTrouble(view, me: any = view?.lane ?? "A") {
 
 // How near a lane is to going out: 2 when what lands next would put it out, 1 with one crack
 // left, else 0.
-export function danger(view, L: any = view?.lane, t = Infinity) {
+export function danger(
+  view: Record<string, any>,
+  L: any = view?.lane,
+  t = Infinity,
+) {
   const lane = view?.lanes?.[L];
   if (!isIn(lane)) return 0;
   if ((view.many?.cracksOut ?? 3) - (lane.cracks ?? 0) > 1) return 0;
@@ -213,16 +256,20 @@ export function danger(view, L: any = view?.lane, t = Infinity) {
 
 // The two rivals on the pitches beside yours, [left, right]: the nearest lanes still in,
 // counting round. `was` is the pair before: a rival stays where it is while it is in.
-export function besides(view, me: any = view?.lane ?? "A", was: any[] = []) {
+export function besides(
+  view: Record<string, any>,
+  me: any = view?.lane ?? "A",
+  was: any[] = [],
+) {
   const all = lanesIn(view);
   const at = all.indexOf(me);
   const n = all.length;
-  const round = (step) =>
+  const round = (step: number) =>
     Array.from(
       { length: n - 1 },
       (_, i) => all[(((at + step * (i + 1)) % n) + n) % n],
     );
-  const live = (L) => isIn(view.lanes[L]);
+  const live = (L: string) => isIn(view.lanes[L]);
   const kept = was.map((L) => (L && live(L) ? L : null));
   const pair = [kept[0] ?? null, kept[1] ?? null];
   for (const [i, step] of [
@@ -235,47 +282,59 @@ export function besides(view, me: any = view?.lane ?? "A", was: any[] = []) {
 }
 
 // The last lane your kubbs went to, or null.
-export function lastHit(view, L) {
-  const list = (view?.many?.attacks ?? []).filter((a) => a.from === L);
+export function lastHit(view: Record<string, any>, L: string) {
+  const list = (view?.many?.attacks ?? []).filter(
+    (a: { at: number; from: string; n: number; to: string }) => a.from === L,
+  );
   return list.at(-1) ?? null;
 }
 
 // Who sent the last kubb lane L took in (the order they reach it: by time, then by lane),
 // which is the one that cracked it when it has just cracked. Or null.
-export function lastFrom(view, L) {
+export function lastFrom(view: Record<string, any>, L: string) {
   if (view?.lanes?.[L]?.by) return view.lanes[L].by;
   const said = (view?.events ?? []).findLast(
-    (e) => e.kind === "crack" && e.lane === L,
+    (e: Record<string, any>) => e.kind === "crack" && e.lane === L,
   );
   if (said?.by) return said.by;
   const list = (view?.many?.attacks ?? [])
-    .filter((a) => a.to === L)
-    .sort((a, b) => a.at - b.at || (a.from < b.from ? -1 : 1))
-    .flatMap((a) => Array.from({ length: a.n }, () => a.from));
+    .filter((a: Record<string, any>) => a.to === L)
+    .sort(
+      (a: Record<string, any>, b: Record<string, any>) =>
+        a.at - b.at || (a.from < b.from ? -1 : 1),
+    )
+    .flatMap((a: Record<string, any>) =>
+      Array.from({ length: a.n }, () => a.from),
+    );
   const taken = list.length - (view?.lanes?.[L]?.incoming ?? 0);
   return list[taken - 1] ?? null;
 }
 
 // Two kubbs and more with one baton.
-export const multiWord = (n) =>
+export const multiWord = (n: number) =>
   n === 2
     ? phrase("Double!")
     : n === 3
       ? phrase("Triple!")
       : sentence`${n} with one baton!`;
 
-const upper = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const FIELD_FIRST = "Field kubbs first";
 
 // What happened between two views, as short callouts: [{ text, kind, rank }], what matters
 // most first. rank 3 and up: yours to know at once; 2: worth a line; 1: only when nothing else is.
-export function callouts(was, view, me: any = view?.lane ?? "A") {
+export function callouts(
+  was: Record<string, any> | null,
+  view: Record<string, any>,
+  me: any = view?.lane ?? "A",
+) {
   if (!was?.many || !view?.many) return [];
   // BACK in a replay: nothing new happened
   if (view.lanes[me]?.batons < was.lanes?.[me]?.batons) return [];
   const out: any[] = [];
-  const add = (rank, kind, text) => out.push({ rank, kind, text });
-  const who = (L) => shortName(view.lanes[L], L);
+  const add = (rank: number, kind: string, text: string) =>
+    out.push({ rank, kind, text });
+  const who = (L: string | undefined) => shortName(view.lanes[L!], L);
   const of = view.many.cracksOut ?? 3;
   const land = landing(was, view, me);
   const last = view.lanes[me]?.last;
@@ -340,7 +399,8 @@ export function callouts(was, view, me: any = view?.lane ?? "A") {
   const had = was.many.attacks?.length ?? 0;
   if ((view.many.attacks?.length ?? 0) > had) {
     // (the list is in the order they land: what is new is what the old one has not)
-    const key = (a) => `${a.from}>${a.to}@${a.at}`;
+    const key = (a: { at: number; from: string; n: number; to: string }) =>
+      `${a.from}>${a.to}@${a.at}`;
     const seen = new Set((was.many.attacks ?? []).map(key));
     for (const a of view.many.attacks) {
       if (seen.has(key(a))) continue;
@@ -387,20 +447,24 @@ export class Callouts {
     this.now = null;
   }
 
-  push(list, t) {
+  push(list: Record<string, any>[], t: number) {
     for (const c of list) this.queue.push({ ...c, t: t + (c.after ?? 0) });
-    this.queue.sort((a, b) => b.rank - a.rank || a.t - b.t);
+    this.queue.sort(
+      (a: { rank: number; t: number; text: string }, b: Record<string, any>) =>
+        b.rank - a.rank || a.t - b.t,
+    );
     this.queue.length = Math.min(this.queue.length, this.most);
   }
 
   // The callout to show at `t` (ms), or null.
-  at(t) {
+  at(t: number) {
     const cur = this.now;
     const age = cur ? t - cur.shown : Infinity;
     this.queue = this.queue.filter(
-      (c) => t - c.t <= (c.rank >= 3 ? this.staleMine : this.stale),
+      (c: Record<string, any>) =>
+        t - c.t <= (c.rank >= 3 ? this.staleMine : this.stale),
     );
-    const i = this.queue.findIndex((c) => c.t <= t);
+    const i = this.queue.findIndex((c: Record<string, any>) => c.t <= t);
     const next = this.queue[i];
     const wait =
       next?.rank >= 3 && next.rank > (cur?.rank ?? 0) ? this.cut : this.hold;
@@ -415,7 +479,7 @@ export class Callouts {
 // The pressure in words: "x2", and in its last seconds when it next rises ("x3 in 9 s"),
 // else "": a count that runs all the time is only one more number.
 const PRESS_SOON = 10000;
-export function pressureWords(many, now) {
+export function pressureWords(many: Record<string, any> | null, now: number) {
   if (!many) return { now: "", next: "" };
   const p = many.pressure ?? 1;
   const next =
@@ -429,10 +493,12 @@ export function pressureWords(many, now) {
 }
 
 // Some languages use a cardinal here (German, after Platz), and an ordinal on the live board.
-export const finishPlace = (n) =>
-  table[language.code].barePlace ? String(n) : ordinal(n);
+export const finishPlace = (n: number) =>
+  (table as Record<string, any>)[language.code].barePlace
+    ? String(n)
+    : ordinal(n);
 
-export const ordinal = (n) =>
+export const ordinal = (n: number) =>
   placeNumber(
     n,
     n +
@@ -446,7 +512,11 @@ export const ordinal = (n) =>
   );
 
 // A lane in words for a screen reader.
-export function manyLaneWords(label, lane, cracksOut = 3) {
+export function manyLaneWords(
+  label: string,
+  lane: Record<string, any>,
+  cracksOut = 3,
+) {
   if (lane?.out) return sentence`${label}: out`;
   const inc = lane?.incoming ?? 0;
   const field = lane?.field?.length ?? 0;

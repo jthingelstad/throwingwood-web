@@ -36,8 +36,8 @@ import { Art, Bar, TabPage, mountScreen } from "./page.tsx";
 
 export const BADGES_TAB_TEXT = wordTable({
   title: BADGE_TEXT.title,
-  count: (n, of) => sentence`${n} of ${of}`,
-  next: (name, level) =>
+  count: (n: any, of: any) => sentence`${n} of ${of}`,
+  next: (name: any, level: any) =>
     level ? sentence`Next: ${name} · ${level}` : sentence`Next: ${name}`,
   notYet: BADGE_TEXT.notYet,
   allThree: BADGE_TEXT.allThree,
@@ -48,17 +48,23 @@ const T = BADGES_TAB_TEXT;
 
 // The grid's order: had (newest first), then nearest their next level, then the rest
 // in the list's order
-export function badgesOrder(model) {
+export function badgesOrder(model: Record<string, any>) {
   const had = newestBadges(model, model.badges.length);
-  const seen = new Set(had.map((b) => b.id));
-  const rest = nextUp(model).filter((b) => !seen.has(b.id));
+  const seen = new Set(had.map((b: Record<string, any>) => b.id));
+  const rest = nextUp(model).filter(
+    (b: Record<string, any>) => !seen.has(b.id),
+  );
   for (const b of rest) seen.add(b.id);
-  return [...had, ...rest, ...model.badges.filter((b) => !seen.has(b.id))];
+  return [
+    ...had,
+    ...rest,
+    ...model.badges.filter((b: Record<string, any>) => !seen.has(b.id)),
+  ];
 }
 
 // What a badge's tile says under its name: its level when had (and the way to the next
 // while there is one, "Club · 25 of 75"), the way while it has begun, else "Not yet"
-export function tileLine(b) {
+export function tileLine(b: Record<string, any>) {
   if (b.best) {
     if (b.count === null) return T.notYet;
     const best = BADGE_TEXT.best(b.count);
@@ -100,7 +106,7 @@ function NextCard({ b }: { b?: any }) {
 function Grid({ badges, open }: { badges?: any; open?: any }) {
   return (
     <ul class="lk-badge-grid" data-test="badges-list">
-      {badges.map((b) => (
+      {badges.map((b: Record<string, any>) => (
         <li
           key={b.id}
           class={`lk-badge${b.level > 0 ? "" : " lk-badge-not-yet"}`}
@@ -128,7 +134,9 @@ function Grid({ badges, open }: { badges?: any; open?: any }) {
 }
 
 function ModeGroup({ group, open }: { group?: any; open?: any }) {
-  const had = group.badges.filter((b) => b.level > 0).length;
+  const had = group.badges.filter(
+    (b: Record<string, any>) => b.level > 0,
+  ).length;
   return (
     <section
       class="lk-badge-group"
@@ -162,8 +170,10 @@ export function Badges({
   const next = nextUp(model)[0] ?? null;
   const [open, setOpen] = useState(start);
   const groups = modeBadgeGroups(modes);
-  const picked = first ? groups.filter((g) => g.variant === first) : [];
-  const rest = groups.filter((g) => !picked.includes(g));
+  const picked = first
+    ? groups.filter((g: Record<string, any>) => g.variant === first)
+    : [];
+  const rest = groups.filter((g: Record<string, any>) => !picked.includes(g));
   const count = T.count(had, model.badges.length);
   const shown = open
     ? [model, ...groups].flatMap((g) => g.badges).find((b) => b.id === open)
@@ -193,7 +203,7 @@ export function Badges({
         ) : null
       }
     >
-      {picked.map((g) => (
+      {picked.map((g: any) => (
         <ModeGroup key={g.id} group={g} open={setOpen} />
       ))}
       {picked.length ? (
@@ -207,7 +217,7 @@ export function Badges({
       {next ? <NextCard b={next} /> : null}
       {had ? null : <p class="lk-muted">{T.none}</p>}
       <Grid badges={badgesOrder(model)} open={setOpen} />
-      {rest.map((g) => (
+      {rest.map((g: any) => (
         <ModeGroup key={g.id} group={g} open={setOpen} />
       ))}
     </TabPage>
@@ -215,7 +225,7 @@ export function Badges({
 }
 
 export function openBadgesTab(
-  host,
+  host: any,
   {
     list,
     mine,
@@ -236,17 +246,17 @@ export function openBadgesTab(
   if (modes) registerBadgeIcons(modes);
   const props = { list, mine, start, first, modes };
   const screen = mountScreen(host, <Badges {...props} />);
-  const redraw = (more) => {
+  const redraw = (more: Record<string, any>) => {
     if (!closed) screen.render(<Badges {...Object.assign(props, more)} />);
   };
   return {
     el: screen.el,
     // a newer answer from the api (src/net/read-cache.ts)
-    update(next) {
+    update(next: any) {
       if (next) redraw({ mine: next });
     },
     // the modes' badges, for an account that has them (src/net/finding.ts modeBadges)
-    setModes(answer) {
+    setModes(answer: Record<string, any>) {
       registerBadgeIcons(answer);
       redraw({ modes: answer });
     },

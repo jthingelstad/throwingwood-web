@@ -38,7 +38,7 @@ function drawNext() {
   if (waiting.size) raf = requestAnimationFrame(drawNext);
 }
 
-function whenDrawn(id, call) {
+function whenDrawn(id: string, call: (...args: any[]) => any) {
   if (drawn.has(id)) return call(drawn.get(id));
   if (
     typeof document === "undefined" ||
@@ -51,7 +51,7 @@ function whenDrawn(id, call) {
 }
 
 // Shows scene `el.dataset.scene` in `el` (its sky over its ground until drawn).
-export function fillScenePicture(el) {
+export function fillScenePicture(el: any) {
   if (!el) return el;
   const id = el.dataset.scene || "day";
   el.dataset.scene = id;
@@ -72,7 +72,7 @@ export function fillScenePicture(el) {
 }
 
 // A new picture of scene `id`; `cls` adds the screen's own classes ("pick-pic").
-export function scenePicture(id, { cls = "" }: { cls?: string } = {}) {
+export function scenePicture(id: string, { cls = "" }: { cls?: string } = {}) {
   const el = h(`span.scene-pic${cls ? `.${cls.split(/\s+/).join(".")}` : ""}`, {
     "data-scene": id ?? "day",
   });

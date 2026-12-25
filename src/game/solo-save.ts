@@ -54,7 +54,7 @@ export function matchId(startText: string | undefined) {
 // action is tracked, before its throw plays, so the page's need may still be the one
 // before: whether the match is over is the engine's (`over`), and a match that is over
 // is kept until its end is shown (main.js startSolo).
-export function saveOf(game: Record<string, any>, engine: string) {
+export function saveOf(game: Record<string, any>, engine: string | null) {
   const t = game.trail;
   if (game.mode !== "match" || t?.kind !== "match" || !t.now) return null;
   const id = matchId(t.start);

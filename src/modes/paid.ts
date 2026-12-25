@@ -35,13 +35,13 @@ export const BADGES_AFTER = 2;
 // the api's answers that sending again does not change (backend/api/API.md "Modes")
 const FINAL = ["variant", "bad-message", "too-big", "bad-variant"];
 
-const wait = (s) => new Promise((done) => setTimeout(done, s * 1000));
+const wait = (s: number) => new Promise((done) => setTimeout(done, s * 1000));
 
 // The api's row for game `n` of pitch `code` (or the one `is(row)` picks) once it says what
 // it paid (`chips`, a number) or that the mode's rules have changed since (`old`), or null
 // when no answer came while `live()` held. api: src/net/finding.ts findingApi.
 export async function paidFor(
-  api,
+  api: Record<string, any>,
   {
     variant,
     code,
@@ -59,7 +59,7 @@ export async function paidFor(
   } = {},
 ) {
   let at = 0;
-  const seek = async (opts?) =>
+  const seek = async (opts?: { pages: number }) =>
     (await api.modeGames(variant, opts).catch(() => [])).find(is);
   // on the newest page, but for a game begun long ago (the list is by when each began)
   const ask = async () => (await seek({ pages: 1 })) ?? (await seek());
@@ -77,7 +77,7 @@ export async function paidFor(
 }
 
 // The end screen's part: the line of chips, and the badges' row under it.
-function parts(hidden) {
+function parts(hidden: boolean) {
   const chips = h("div.end-chips", {
     "data-test": "end-chips",
     role: "status",
@@ -88,15 +88,15 @@ function parts(hidden) {
     hidden: true,
   });
   const el = h("div.mode-paid", { hidden }, chips, badges);
-  const show = (part, ...kids) => {
+  const show = (part: Record<string, any>, ...kids: any[]) => {
     part.replaceChildren(...kids);
     part.hidden = false;
     el.hidden = false;
   };
   return {
     el,
-    say: (text) => show(chips, h("span.end-chips-note", text)),
-    paid: (n) =>
+    say: (text: string) => show(chips, h("span.end-chips-note", text)),
+    paid: (n: number) =>
       show(
         chips,
         h("img.end-chip-art", chipArt(40)),
@@ -104,12 +104,17 @@ function parts(hidden) {
       ),
     // the levels a game brought ([{ id, level }]), by the api's own list; without the
     // list there is nothing to show, and the Badges tab has them
-    async badges(api, brought) {
+    async badges(
+      api: Record<string, any>,
+      brought: { id: string; level: string }[] | undefined,
+    ) {
       if (!brought?.length) return;
       const list = await api.modeBadges().catch(() => null);
       const won = brought.flatMap(
         ({ id, level }: { id?: any; level?: any }) => {
-          const badge = list?.badges.find((b) => b.id === id);
+          const badge = list?.badges.find(
+            (b: Record<string, any>) => b.id === id,
+          );
           return badge ? [{ ...badge, level }] : [];
         },
       );
@@ -124,7 +129,7 @@ function parts(hidden) {
         ),
         h(
           "div.end-badge-row",
-          won.map((b, i) =>
+          won.map((b: Record<string, any>, i: number) =>
             h(
               "span.end-badge",
               {
@@ -152,7 +157,11 @@ function coinOf({ id, level }: { id?: any; level?: any }) {
 // rules changed under it). Its `row` is a promise of the api's row, or null when none came: a
 // mode's end card may have more to learn from it, and sets `stay` to have it asked for on this
 // page after the card has gone (a rematch).
-export function paidLine(api, game, opts: any = {}) {
+export function paidLine(
+  api: Record<string, any>,
+  game: { code: string; n: number; variant: string },
+  opts: any = {},
+) {
   const line = parts(true);
   const live = () => line.el.isConnected;
   const asking = () => live() || line.el.stay === true;
@@ -169,7 +178,12 @@ export function paidLine(api, game, opts: any = {}) {
 
 // The line of a game against the computer, which this device sends itself: it says where
 // that stands. `kept` resolves to { ok, id, code } (src/net/solo-recording.ts).
-export function sentLine(api, variant, kept, opts: any = {}) {
+export function sentLine(
+  api: Record<string, any>,
+  variant: string,
+  kept: Promise<any>,
+  opts: any = {},
+) {
   const line = parts(false);
   const live = () => line.el.isConnected;
   line.say(PAID_WORDS.checking);

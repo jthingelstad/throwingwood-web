@@ -112,7 +112,7 @@ export function ShopGrid({
 }) {
   return (
     <div class="lk-shop-grid">
-      {ids.map((id) => {
+      {ids.map((id: any) => {
         const e = model.cat.byId.get(id);
         return e ? (
           <ShopTile key={id} e={e} model={model} onOpen={onOpen} />
@@ -161,7 +161,7 @@ function Stage({
   // a layout effect: the play starts with the tap's draw, not a frame later
   useLayoutEffect(() => {
     setAnim(null);
-    preview?.play(e, (url, go) => {
+    preview?.play(e, (url: any, go: any) => {
       started.current = go ?? null;
       setAnim(url);
     });
@@ -349,7 +349,11 @@ export function EmoteCard({
 // back to the tile that opened it, or, when that tile went (bought out of the Shop),
 // to the first tile left. A card the Locker opened on by itself (the gift card's SEE
 // IT IN THE LOCKER) names its emote's tile by `sel`, its tile in Your emotes.
-export function useCardFocus(root, open, opener) {
+export function useCardFocus(
+  root: Record<string, any>,
+  open: any,
+  opener: Record<string, any>,
+) {
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;

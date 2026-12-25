@@ -3,7 +3,7 @@
 import { h } from "../ui/dom.ts";
 import { keyNamed } from "../game/inputs.ts";
 
-export function openHow(mod, ui, options: any = {}) {
+export function openHow(mod: Record<string, any>, ui: any, options: any = {}) {
   if (!mod?.how) return () => {};
   const root = h("div.mode-how", { "data-test": "mode-how" });
   const layer = h(
@@ -19,7 +19,7 @@ export function openHow(mod, ui, options: any = {}) {
     part?.destroy?.();
     layer.remove();
   };
-  const key = (e) => {
+  const key = (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();

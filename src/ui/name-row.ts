@@ -47,7 +47,7 @@ export const NAME_TEXT = wordTable({
   save: "SAVE",
   done: "DONE",
   classic: "Classic",
-  yourName: (label, text) => `${label}: ${text}`,
+  yourName: (label: any, text: any) => `${label}: ${text}`,
   // what a slot's list is, by the engine's list names
   slot: wordTable({
     adjectives: "Describing word",
@@ -59,23 +59,31 @@ export const NAME_TEXT = wordTable({
     woods: "Choose a tree",
     teams: "Choose a team word",
   }),
-  chooseWord: (what, word) => sentence`${what}: ${word}. Choose another`,
+  chooseWord: (what: string, word: string) =>
+    sentence`${what}: ${word}. Choose another`,
 });
 
 // how many whole names to offer under the words
 export const SUGGESTIONS = 4;
 
-const lower = (label) =>
+const lower = (label: string) =>
   /^Team /.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
 
-function shapeOf(names, kind, id) {
+function shapeOf(names: Record<string, any>, kind: string, id: string) {
   const w = (names._words ??= names.words());
-  return w.shapes?.[kind]?.find((s) => s.id === id) ?? null;
+  return (
+    w.shapes?.[kind]?.find((s: Record<string, any>) => s.id === id) ?? null
+  );
 }
 
 // Every word slot `slot` can take with the other words as they are, grouped: the
 // classic words first, then each theme's, by the engine's own lists. [{ name, words }]
-export function wordGroups(names, kind, parts, slot) {
+export function wordGroups(
+  names: Record<string, any>,
+  kind: string,
+  parts: Record<string, any>,
+  slot: number,
+) {
   const shape = shapeOf(names, kind, parts.shape);
   const list = shape?.slots?.[slot] ?? null;
   let words;
@@ -94,13 +102,14 @@ export function wordGroups(names, kind, parts, slot) {
     names._themeLists = themes;
   }
   const groups = [{ name: NAME_TEXT.classic, words: [] }];
-  const byTheme = themes.map((t) => {
+  const byTheme = themes.map((t: Record<string, any>) => {
     const g = { name: t.name, words: [], set: new Set(t.lists?.[list] ?? []) };
     groups.push(g);
     return g;
   });
   for (const w of words ?? []) {
-    const g = byTheme.find((t) => t.set.has(w)) ?? groups[0];
+    const g =
+      byTheme.find((t: Record<string, any>) => t.set.has(w)) ?? groups[0];
     g.words.push(w);
   }
   return groups
@@ -110,7 +119,12 @@ export function wordGroups(names, kind, parts, slot) {
 
 // `n` different whole names, none of them `not`, from the engine's own draw (the
 // themes' words too), so every one is a name the engine's check takes.
-export function suggestions(names, kind, not: any = null, n = SUGGESTIONS) {
+export function suggestions(
+  names: any,
+  kind: string,
+  not: any = null,
+  n = SUGGESTIONS,
+) {
   const out: any[] = [];
   for (let i = 0; out.length < n && i < n * 6; i++) {
     const r = drawName(names, kind);
@@ -123,8 +137,8 @@ export function suggestions(names, kind, not: any = null, n = SUGGESTIONS) {
 // A sheet over everything under `root`: modal, Escape and a tap outside close it, and
 // the keyboard goes back where it was.
 function sheet(
-  root,
-  body,
+  root: any,
+  body: Record<string, any>,
   { onClose = null, test = null }: { onClose?: any; test?: any } = {},
 ) {
   const opener = document.activeElement as HTMLElement;
@@ -141,12 +155,12 @@ function sheet(
     if (opener && opener !== document.body && opener.isConnected)
       opener.focus({ preventScroll: true });
   };
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   root.append(scrim);
@@ -161,7 +175,7 @@ function sheet(
 
 // one whole name from the engine's draw: names.spin (2.1.0 on, the themes' words too),
 // else names.roll (an engine before it, the classic words)
-function drawName(names, kind) {
+function drawName(names: Record<string, any>, kind: string) {
   try {
     return names.spin(kind, { surprise: true });
   } catch {
@@ -169,7 +183,7 @@ function drawName(names, kind) {
   }
 }
 
-const rootOf = (el) =>
+const rootOf = (el: Record<string, any>) =>
   el.closest?.("#ui") ?? document.getElementById("ui") ?? document.body;
 
 export function namePicker({
@@ -215,9 +229,10 @@ export function namePicker({
     live,
   );
 
-  const make = (p) => names.call("make", { kind, parts: p }).text ?? null;
+  const make = (p: Record<string, any>) =>
+    names.call("make", { kind, parts: p }).text ?? null;
 
-  function take(p, announce = true) {
+  function take(p: Record<string, any>, announce = true) {
     parts = p;
     current = make(parts) ?? current;
     draw(announce);
@@ -228,7 +243,7 @@ export function namePicker({
     const shape = shapeOf(names, kind, parts.shape);
     const nodes: any[] = [];
     if (shape?.prefix) nodes.push(h("span.name-prefix", shape.prefix));
-    parts.words.forEach((word, slot) => {
+    parts.words.forEach((word: string, slot: number) => {
       const list = shape?.slots?.[slot];
       const what = NAME_TEXT.slot[list] ?? sentence`Word ${slot + 1}`;
       nodes.push(
@@ -272,7 +287,7 @@ export function namePicker({
     );
   }
 
-  function draw(announce) {
+  function draw(announce: boolean) {
     current = make(parts) ?? current;
     shown.textContent = current;
     if (announce) live.textContent = NAME_TEXT.yourName(label, current);
@@ -280,20 +295,20 @@ export function namePicker({
     drawOffers();
   }
 
-  function reshuffle(focus) {
+  function reshuffle(focus: boolean) {
     offered = suggestions(names, kind, current);
     drawOffers();
     if (focus) shuffle.focus();
   }
 
   // the sheet of every word one slot can take, by theme
-  function openWords(slot) {
+  function openWords(slot: number) {
     const shape = shapeOf(names, kind, parts.shape);
     const list = shape?.slots?.[slot];
     const title = NAME_TEXT.choose[list] ?? sentence`Choose word ${slot + 1}`;
     const titleId = `${key}-sheet-title`;
     let s: any = null;
-    const pick = (w) => {
+    const pick = (w: any) => {
       const p = { shape: parts.shape, words: parts.words.slice() };
       p.words[slot] = w;
       // the name first, then the sheet goes and the focus lands on the new word
@@ -306,7 +321,7 @@ export function namePicker({
         h("h3.opt-label.name-group-title", g.name),
         h(
           "div.name-group-words",
-          g.words.map((w) =>
+          g.words.map((w: any) =>
             h(
               "button.name-choice",
               {
@@ -353,7 +368,7 @@ export function namePicker({
     get text() {
       return current;
     },
-    set(t) {
+    set(t: any) {
       if (t === current) return;
       const v = names.valid(kind, t);
       if (!v.parts) return;
@@ -363,7 +378,7 @@ export function namePicker({
   };
 }
 
-export const nameBuilder = (opts) => namePicker(opts);
+export const nameBuilder = (opts: Record<string, any>) => namePicker(opts);
 
 // The name where it is used: the name and CHANGE, which opens the picker over the card
 // (CANCEL keeps the name; SAVE takes the picked one).
@@ -399,7 +414,7 @@ export function nameRow({
     h("div.name-head", shown, change),
     live,
   );
-  const draw = (announce) => {
+  const draw = (announce: boolean) => {
     shown.textContent = current;
     if (announce) live.textContent = NAME_TEXT.yourName(label, current);
   };
@@ -412,7 +427,7 @@ export function nameRow({
       text: current,
       label,
       key: `${key}-pick`,
-      onChange: (t) => {
+      onChange: (t: any) => {
         picked = t;
       },
     });
@@ -456,7 +471,7 @@ export function nameRow({
     get text() {
       return current;
     },
-    set(t) {
+    set(t: any) {
       if (t === current || !names.valid(kind, t).parts) return;
       current = t;
       draw(false);

@@ -1,7 +1,7 @@
 // King Race's views as the engine will give them (MODES.md "Speed Kubb"): what
 // /modes-dev/?mode=speed steps through. Never loaded by the game. `at` is the race
 // clock when the view was taken (ms since GO), for the page with no race clock.
-const lane = (left, splits: any[] = [], more: any = {}) => ({
+const lane = (left: number, splits: any[] = [], more: any = {}) => ({
   down: [],
   left,
   kingOpen: left === 0,
@@ -12,7 +12,7 @@ const lane = (left, splits: any[] = [], more: any = {}) => ({
 // A lane's pieces as the engine's view gives them (view().lanes[K].items): the five on
 // the far baseline, the first `down` of them lying (a quarter turn about x), the king.
 const R = Math.SQRT1_2;
-const items = (down, king = false) => [
+const items = (down: number, king = false) => [
   ...[-2, -1, 0, 1, 2].map((x, i) => ({
     id: `b${i + 1}`,
     kind: "kubb",
@@ -84,9 +84,9 @@ const FIELD = [
   { id: "a9", x: 0.558, y: 5.069 },
   { id: "a10", x: 0.179, y: 5.264 },
 ];
-const sent = (...from) =>
+const sent = (...from: any[]) =>
   from.map((L, i) => ({ ...FIELD[i], from: L, at: 1000 * i }));
-const lane8 = (L, more: any = {}) => ({
+const lane8 = (L: string, more: any = {}) => ({
   left: 5,
   down: [],
   field: [],
@@ -109,7 +109,12 @@ const lane8 = (L, more: any = {}) => ({
       }),
   ...more,
 });
-const eight = (at, mine, rivals: any = {}, more: any = {}) => ({
+const eight = (
+  at: number,
+  mine: Record<string, any>,
+  rivals: any = {},
+  more: any = {},
+) => ({
   ...base,
   game: "many",
   limit: 600000,
@@ -342,7 +347,7 @@ export default {
           ["H", "B", "C", "D", "E", "F", "G"].map((L, i) => [
             L,
             {
-              ...theirs[L],
+              ...(theirs as Record<string, any>)[L],
               cpu: i > 1,
               out: "cracked",
               outAt: 203100 - i * 9000,

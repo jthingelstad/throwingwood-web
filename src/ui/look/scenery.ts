@@ -12,16 +12,16 @@
 // during a fade waits for its end; of several, the last is shown. One that does not load
 // leaves what was there.
 export function mountScenery(
-  el,
+  el: any,
   { document = globalThis.document }: { document?: any } = {},
 ) {
   let want: any = null;
   let shown: any = null; // { at, layer }
-  let failed; // the one that did not load
+  let failed: any; // the one that did not load
   let busy = false;
   let done = Promise.resolve(); // the last run
 
-  async function lay(at) {
+  async function lay(at: { base: string; src: string }) {
     const layer = document.createElement("div");
     layer.className = "lk-scenery-layer";
     layer.style.setProperty("--base", at.base);
@@ -57,7 +57,9 @@ export function mountScenery(
       el.append(layer);
       // none with reduced motion: it is there at once
       const fades = layer.getAnimations?.() ?? [];
-      await Promise.allSettled(fades.map((a) => a.finished));
+      await Promise.allSettled(
+        fades.map((a: Record<string, any>) => a.finished),
+      );
       shown?.layer.remove();
       shown = { at, layer };
     }
@@ -66,13 +68,13 @@ export function mountScenery(
 
   const warmed = new Set<any>();
   return {
-    show(at) {
+    show(at: { base: string; src: string } | null) {
       want = at ?? null;
       failed = undefined;
       if (!busy) done = run();
       return done;
     },
-    async warm(srcs) {
+    async warm(srcs: string[]) {
       await done;
       for (const src of srcs) {
         if (warmed.has(src)) continue;

@@ -3,10 +3,10 @@
 // come to yet (backend/api/API.md "Modes").
 import { phrase, sentence, wordTable } from "../game/translate.ts";
 export const ONLINE_WORDS = wordTable({
-  vs: (name) => sentence`You vs ${name}`,
+  vs: (name: string) => sentence`You vs ${name}`,
   somebody: "somebody",
   yours: "Your turn",
-  theirs: (name) => sentence`${name}'s turn`,
+  theirs: (name: string) => sentence`${name}'s turn`,
   going: "Under way",
   won: "You won",
   lost: "You lost",
@@ -18,10 +18,10 @@ export const ONLINE_WORDS = wordTable({
     return phrase("OPEN", "action");
   },
   // a finished game the mode's rules changed under (the api's `old: true`): no chips
-  old: (line) => sentence`${line} · Old rules, no chips`,
+  old: (line: string) => sentence`${line} · Old rules, no chips`,
 });
 const T = ONLINE_WORDS;
-const endLine = (g) => {
+const endLine = (g: Record<string, any>) => {
   const line = g.won == null ? T.over : g.won ? T.won : T.lost;
   return g.old === true ? T.old(line) : line;
 };
@@ -107,13 +107,16 @@ export function onlineRows({
 
 // The address of a game under way with somebody else to go back to, or null: one that
 // waits for this player before one that does not.
-export function underWay({ games = [] }: { games?: any[] } = {}, href) {
+export function underWay(
+  { games = [] }: { games?: any[] } = {},
+  href: (...args: any[]) => any,
+) {
   const open = onlineRows({ games, href }).filter((r) => r.open);
   return (open.find((r) => r.yours) ?? open[0])?.href ?? null;
 }
 
 // Both lists, or what of them answered: null when neither did.
-export async function loadOnline(api, variant) {
+export async function loadOnline(api: Record<string, any>, variant: string) {
   const [games, pitches] = await Promise.allSettled([
     api.modeGames(variant),
     api.modePitches(variant),

@@ -14,7 +14,7 @@ import { brief } from "./words.ts";
 
 // The one park in play: the crowd hears the moments.
 const park: Record<string, any> = { look: null, view: null };
-const ballpark = (opts) =>
+const ballpark = (opts: Record<string, any> | undefined) =>
   (park.look = makeBallpark({ ...opts, first: () => park.view?.first }));
 
 export default wordTable(
@@ -43,7 +43,7 @@ export default wordTable(
         line: "One baton each. Closest to the king bats first or last, their choice.",
         again:
           "Throw again. Closest to the king bats first or last, their choice.",
-        won: (name) => sentence`${name} wins the lag`,
+        won: (name: any) => sentence`${name} wins the lag`,
       },
       ["line", "again"],
     ),
@@ -57,8 +57,8 @@ export default wordTable(
       },
       ["title", "text"],
     ),
-    hud: (ctx) => hud(ctx, park),
-    moments: (ctx) => moments(ctx, park),
+    hud: (ctx: any) => hud(ctx, park),
+    moments: (ctx: any) => moments(ctx, park),
     end,
     how,
     fixtures: () => import("./fixtures.ts"),

@@ -27,7 +27,7 @@ let at =
   Math.max(0, Number(params.get("step") ?? 1) - 1) % fixtures.steps.length;
 let view = fixtures.steps[at].view;
 let asks: any = null; // what the step says over the engine's need, until it is answered
-const over = (need) => {
+const over = (need: Record<string, any>) => {
   if (!need) return need;
   const { file, ...rest } = need;
   return { ...rest, ...asks, variant: view };
@@ -56,7 +56,7 @@ engine.apply = (action, done) => {
 language.deviceChanged(navigator.languages);
 
 const game = new Game({ engine, canvas: document.getElementById("pitch"), ui });
-game.onError = (err) => console.error(err);
+game.onError = (err: any) => console.error(err);
 const start = () => {
   game.newMatch({
     seed: 7,
@@ -81,7 +81,7 @@ start();
 ui.querySelector("[data-test=loading]")?.remove();
 
 const name = h("b");
-function go(n) {
+function go(n: number) {
   at = (n + fixtures.steps.length) % fixtures.steps.length;
   view = fixtures.steps[at].view;
   asks = fixtures.steps[at].need ?? null;
@@ -90,7 +90,8 @@ function go(n) {
   game.modeHost.seen = "";
   game.enter(engine.view());
 }
-const step = (label, fn) => h("button", { type: "button", onclick: fn }, label);
+const step = (label: string, fn: Record<string, any>) =>
+  h("button", { type: "button", onclick: fn }, label);
 ui.append(
   h(
     "div",

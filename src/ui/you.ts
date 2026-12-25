@@ -51,24 +51,25 @@ export const YOU_TEXT = wordTable({
   cancel: "CANCEL",
   badges: "Badges",
   // your own: "8 of 27 · newest first"; another player's: "12 · newest first"
-  badgesOwn: (n, of) => sentence`${n} of ${of} · newest first`,
-  badgesTheirs: (n) => sentence`${n} · newest first`,
+  badgesOwn: (n: number, of: number) => sentence`${n} of ${of} · newest first`,
+  badgesTheirs: (n: number) => sentence`${n} · newest first`,
   all: "ALL",
   noBadgesOwn: "No badges yet. Win a game to earn your first one.",
   noBadgesTheirs: "No badges yet. Every game counts toward one.",
   pitches: "Pitches",
   playsOn: "Plays on",
-  pitchCount: (n) => (n === 1 ? phrase("1 pitch") : sentence`${n} pitches`),
-  seeAll: (n) => sentence`SEE ALL ${n}`,
+  pitchCount: (n: number) =>
+    n === 1 ? phrase("1 pitch") : sentence`${n} pitches`,
+  seeAll: (n: number) => sentence`SEE ALL ${n}`,
   noPitchesOwn: "No pitches yet. Pitches you make and play on show here.",
   noPitchesTheirs: "No pitches yet.",
-  withYou: (n) =>
+  withYou: (n: number) =>
     n === 1 ? phrase("1 game with you") : sentence`${n} games with you`,
-  games: (n) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
+  games: (n: number) => (n === 1 ? phrase("1 game") : sentence`${n} games`),
   madeIt: "made it",
   youPlayHere: "you play here too",
   following: "following",
-  lastGame: (when) => sentence`last game ${when}`,
+  lastGame: (when: string) => sentence`last game ${when}`,
   noGames: "no games yet",
   loading: "Loading...",
   failed: "Couldn't load this player. Check the connection and try again.",
@@ -77,18 +78,18 @@ export const YOU_TEXT = wordTable({
   guest: "Guest · no profile yet",
   // Your pitches, the full list
   yourTitle: "Your pitches",
-  yourLead: (n) =>
+  yourLead: (n: number) =>
     n === 1
       ? phrase("1 pitch. The ones you made come first.")
       : sentence`${n} pitches. The ones you made come first.`,
   madeByYou: "Made by you",
   playedOn: "Played on",
   followingGroup: "Following",
-  showMore: (n) => sentence`SHOW ${n} MORE`,
-  youPlayedCap: (n) => sentence`You played ${n}`,
-  lastGameCap: (when) => sentence`Last game ${when}`,
+  showMore: (n: number) => sentence`SHOW ${n} MORE`,
+  youPlayedCap: (n: number) => sentence`You played ${n}`,
+  lastGameCap: (when: string) => sentence`Last game ${when}`,
   noGamesCap: "No games yet",
-  fadesIn: (d) =>
+  fadesIn: (d: number) =>
     d <= 1 ? phrase("Fades in 1 day") : sentence`Fades in ${d} days`,
   withoutGame: "without a game",
   faded: "Faded",
@@ -109,10 +110,10 @@ const DAY = 86400000;
 
 // When something was, in a few words: "today", "yesterday", "Tuesday" within the week,
 // "last week", else "in October" (and the year when it was not this one).
-export function agoWords(at, now = Date.now()) {
+export function agoWords(at: number, now = Date.now()) {
   const t = typeof at === "number" ? at : Number(at);
   if (!Number.isFinite(t) || t <= 0) return "";
-  const start = (x) => {
+  const start = (x: number) => {
     const d = new Date(x);
     d.setHours(0, 0, 0, 0);
     return d.getTime();
@@ -131,7 +132,7 @@ export function agoWords(at, now = Date.now()) {
 }
 
 // The scene's name, or null for one the game does not know
-export const sceneWord = (id) =>
+export const sceneWord = (id: string) =>
   id && Object.hasOwn(SCENE_INFO, id) ? sceneName(id) : null;
 
 // The engine's scene names without the engine, for avatar names ("Snow king")
@@ -141,7 +142,7 @@ export const SCENE_NAMES = Object.keys(SCENE_INFO).map((id) => [
 ]);
 
 // A city as a profile line says it: "Duluth, Minnesota" (the card's name and region)
-export const cityWords = (city) =>
+export const cityWords = (city: Record<string, any>) =>
   city && typeof city === "object"
     ? [city.name, city.region]
         .filter((p) => typeof p === "string" && p)
@@ -149,7 +150,11 @@ export const cityWords = (city) =>
     : "";
 
 // "Camping king · Duluth, Minnesota": the avatar's name and the city when it is set
-export function kingLine(king, city, sceneNames: any = SCENE_NAMES) {
+export function kingLine(
+  king: string,
+  city: any,
+  sceneNames: any = SCENE_NAMES,
+) {
   return [avatarName(king, sceneNames), cityWords(city)]
     .filter(Boolean)
     .join(" · ");
@@ -157,7 +162,7 @@ export function kingLine(king, city, sceneNames: any = SCENE_NAMES) {
 
 // A pitch's picture: its scene's, as the Pick a pitch list shows it
 // (src/ui/scene-picture.ts)
-export function scenePic(scene) {
+export function scenePic(scene: string) {
   return scenePicture(Object.hasOwn(SCENE_INFO, scene ?? "") ? scene : "day", {
     cls: "pick-pic you-pic",
   });
@@ -166,7 +171,7 @@ export function scenePic(scene) {
 const chevron = () => h("span.you-chevron", { "aria-hidden": "true" }, "›");
 
 // A pitch's title in a row: its name in display type, else its tag as a chip
-function pitchName(p) {
+function pitchName(p: Record<string, any>) {
   if (typeof p?.name === "string" && p.name)
     return h("span.you-row-name", { "data-test": "you-row-name" }, p.name);
   const tag = readTag(p?.tag);
@@ -183,7 +188,7 @@ function pitchName(p) {
 // note: a few muted words at the right of the name's row (your games there on your
 // profile), so the line under it keeps the row's width
 export function pitchRow(
-  p,
+  p: Record<string, any>,
   {
     line,
     note = null,
@@ -218,7 +223,7 @@ export function pitchRow(
 // One player as a row: face, name, one line (or a note at the right), and the chevron
 // when the row opens them
 export function personRow(
-  r,
+  r: Record<string, any>,
   {
     line = null,
     note = null,
@@ -261,7 +266,11 @@ export function personRow(
 }
 
 // A section's head: the label at the left, a muted count at the right
-export function sectionHead(label, right: any = null, test: any = null) {
+export function sectionHead(
+  label: string,
+  right: any = null,
+  test: any = null,
+) {
   return h(
     "p.you-section-head",
     test ? { "data-test": test } : {},
@@ -355,7 +364,7 @@ export function badgeShelf({
   onAll?: any;
   onBadge?: any;
 }) {
-  const earned = model.badges.filter((b) => b.level > 0);
+  const earned = model.badges.filter((b: Record<string, any>) => b.level > 0);
   const newest = newestFirst(earned).slice(0, SHELF_SHOWS);
   const head = sectionHead(
     T.badges,
@@ -383,7 +392,7 @@ export function badgeShelf({
     head,
     h(
       "ul.you-shelf",
-      newest.map((b) =>
+      newest.map((b: Record<string, any>) =>
         h(
           "li",
           { "data-test": "you-badge", "data-badge": b.id },
@@ -423,13 +432,13 @@ export function badgeShelf({
 }
 
 // A one-level badge says "Got it"; the rest their level
-const shelfLevel = (b) =>
+const shelfLevel = (b: Record<string, any>) =>
   b.steps.length === 1 ? LEVEL_NAMES.one : levelWord(b.level, b.steps);
 
 // Newest level first, by when each badge's latest level came
-export function newestFirst(badges) {
-  const sec = (v) => (v > 1e11 ? v / 1000 : v);
-  const last = (b) =>
+export function newestFirst(badges: Record<string, any>[]) {
+  const sec = (v: number) => (v > 1e11 ? v / 1000 : v);
+  const last = (b: Record<string, any>) =>
     Math.max(
       0,
       ...Object.values(b.earned ?? {})
@@ -437,9 +446,9 @@ export function newestFirst(badges) {
         .map(sec),
     );
   return badges
-    .map((b, i) => ({ b, t: last(b), i }))
+    .map((b: Record<string, any>, i: number) => ({ b, t: last(b), i }))
     .sort((x, y) => y.t - x.t || y.b.level - x.b.level || x.i - y.i)
-    .map((x) => x.b);
+    .map((x: Record<string, any>) => x.b);
 }
 
 // ---------- the sheet ----------
@@ -476,7 +485,7 @@ function navigatePages() {
     restoring = false;
   }
 }
-function pushPage(reopen, close) {
+function pushPage(reopen: any, close: any) {
   if (!pages.length) addEventListener("popstate", navigatePages);
   if (!restoring) {
     pages.length = pageDepth;
@@ -503,7 +512,7 @@ function pushPage(reopen, close) {
 // page, but it neither slides nor takes a history entry; the tab bar opens and closes
 // it (docs/CLIENT.md "The new look").
 export function youSheet(
-  root,
+  root: any,
   {
     kicker = "",
     close: [word, wordTest] = [T.done, null],
@@ -600,8 +609,8 @@ export function youSheet(
       else c.remove();
     }
   }
-  scrim.closeLayer = (why) => close(why);
-  const onKey = (e) => {
+  scrim.closeLayer = (why: string | undefined) => close(why);
+  const onKey = (e: any) => {
     // a tab's screen stays until another tab is picked
     if (!keyNamed("back", e) || tab) return;
     // only the sheet on top: a picker or confirm opened over this one (the scene
@@ -612,7 +621,7 @@ export function youSheet(
     close("escape");
   };
   document.addEventListener("keydown", onKey, true);
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim && !page) close("scrim");
   });
   for (const c of quieted) c.inert = true;
@@ -649,7 +658,7 @@ export function youSheet(
 // lines say what stops and what stays; CANCEL (quiet, left, the default) and the act
 // (plain, right). onAct is awaited: a throw's words (sayFail(err)) show in the sheet.
 export function confirmSheet(
-  root,
+  root: any,
   {
     title,
     lines = [],
@@ -727,7 +736,7 @@ export function confirmSheet(
 // the pitch's card. api: findingApi (src/net/finding.ts), with `lookup`; mine: the codes
 // of your own pitches (for "you play here too"), or null.
 export function openPlayer(
-  root,
+  root: any,
   {
     tag,
     api,
@@ -744,7 +753,7 @@ export function openPlayer(
     labelledBy: "player-page-top-name",
   });
   sheet.sheet.classList.add("you-player");
-  const said = (text, again = false) => {
+  const said = (text: any, again = false) => {
     clear(sheet.body);
     sheet.body.append(
       h("p.you-empty", { "data-test": "player-page-said" }, text),
@@ -771,14 +780,25 @@ export function openPlayer(
       if (codes == null && api.myPitches)
         codes = await api
           .myPitches()
-          .then((l) => new Set(l.filter((p) => p.plays > 0).map((p) => p.code)))
+          .then(
+            (l: any[]) =>
+              new Set(
+                l
+                  .filter((p: Record<string, any>) => p.plays > 0)
+                  .map((p: Record<string, any>) => p.code),
+              ),
+          )
           .catch(() => new Set());
       if (sheet.closed) return;
       drawPlayer(out.answer.player ?? {}, list ?? servedBadges(null), codes);
     } else if (out?.kind === "none") said(T.gone);
     else said(T.failed, true);
   }
-  function drawPlayer(p, list, codes) {
+  function drawPlayer(
+    p: Record<string, any>,
+    list: Record<string, any>,
+    codes: Record<string, any>,
+  ) {
     const top = profileTop({
       kicker: null,
       name: p.name || phrase("A player"),
@@ -812,7 +832,7 @@ export function openPlayer(
           own: false,
           onAll: () =>
             openBadges(root, { list, mine: mineShape, theirs: true }),
-          onBadge: (id) =>
+          onBadge: (id: any) =>
             openBadges(root, {
               list,
               mine: mineShape,
@@ -847,7 +867,7 @@ export function openPlayer(
         pitches.length
           ? h(
               "ul.you-rows",
-              pitches.map((x) =>
+              pitches.map((x: Record<string, any>) =>
                 pitchRow(x, {
                   line: [
                     sceneWord(x.scene),
@@ -884,8 +904,12 @@ export function openPlayer(
 
 // Who a tag opens, from a row or a name: another player's page, or nothing for a guest
 // or a bot (they have no tag).
-export function playerOpener(root, api, extra: any = {}) {
-  return (r) => {
+export function playerOpener(
+  root: any,
+  api: Record<string, any>,
+  extra: any = {},
+) {
+  return (r: Record<string, any>) => {
     const tag = readTag(r?.tag);
     if (!tag || !api?.lookup) return null;
     return openPlayer(root, { tag, api, ...extra });
@@ -896,7 +920,7 @@ export function playerOpener(root, api, extra: any = {}) {
 
 // The three groups of account/pitches: a pitch is in one only, made beats played and
 // played beats following.
-export function groupPitches(list) {
+export function groupPitches(list: Record<string, any>[]) {
   const made: any[] = [];
   const played: any[] = [];
   const following: any[] = [];
@@ -915,7 +939,11 @@ const MODE_WORD = wordTable({
 });
 
 // The line under a pitch in Your pitches
-export function yourLine(p, group, now = Date.now()) {
+export function yourLine(
+  p: Record<string, any>,
+  group: string,
+  now = Date.now(),
+) {
   const scene = sceneWord(p.scene);
   const last = p.last ? agoWords(p.last, now) : null;
   if (group === "made") {
@@ -953,19 +981,20 @@ export function yourLine(p, group, now = Date.now()) {
 
 // The pitches you play on most, for your profile (Jamie, 2026-12-11): your games there
 // first, then the newest game; the count shows at the row's right (profileNote)
-export function playedMost(list, n = PROFILE_PITCHES) {
-  const plays = (p) => (Number.isSafeInteger(p?.plays) ? p.plays : 0);
+export function playedMost(list: Record<string, any>[], n = PROFILE_PITCHES) {
+  const plays = (p: Record<string, any>) =>
+    Number.isSafeInteger(p?.plays) ? p.plays : 0;
   return (Array.isArray(list) ? list : [])
     .slice()
     .sort((a, b) => plays(b) - plays(a) || (b?.last ?? 0) - (a?.last ?? 0))
     .slice(0, n);
 }
-export const profileNote = (p) =>
+export const profileNote = (p: Record<string, any>) =>
   Number.isSafeInteger(p?.plays) && p.plays > 0 ? T.games(p.plays) : null;
 
 // The line under a pitch on your profile: "Beach · made it · last game today"; your
 // games there are the row's note at the right, not in the line
-export function profileLine(p, now = Date.now()) {
+export function profileLine(p: Record<string, any>, now = Date.now()) {
   // "last game today" after "made it"; the day alone after "following" or nothing
   const last = !p.last
     ? T.noGames
@@ -981,7 +1010,7 @@ export function profileLine(p, now = Date.now()) {
 }
 
 // A line that says a made pitch fades soon: "Fades in 9 days" in ink
-function lineEl(v) {
+function lineEl(v: any) {
   if (typeof v === "string") return v;
   return [
     v.scene ? `${v.scene} · ` : "",
@@ -991,21 +1020,21 @@ function lineEl(v) {
 }
 
 export function openYourPitches(
-  root,
+  root: any,
   { list, open }: { list?: any; open?: any },
 ) {
   const groups = groupPitches(list);
   const total =
     groups.made.length + groups.played.length + groups.following.length;
-  const section = (key, label, rows) => {
+  const section = (key: string, label: any, rows: any[]) => {
     if (!rows.length) return null;
     const ul = h("ul.you-rows");
     const more = button("", () => draw(rows.length), "wide", {
       "data-test": `your-pitches-more-${key}`,
     });
-    const draw = (n) => {
+    const draw = (n: number) => {
       ul.replaceChildren(
-        ...rows.slice(0, n).map((p) => {
+        ...rows.slice(0, n).map((p: Record<string, any>) => {
           const v = yourLine(p, key);
           const row = pitchRow(p, {
             line: "",
@@ -1052,7 +1081,7 @@ export function openYourPitches(
 // Your profile link (/t/<tag>) to share: the system's sheet where there is one, else
 // the clipboard. Resolves to "shared", "copied" or null.
 export async function shareTag(
-  tag,
+  tag: string | null | undefined,
   { origin = globalThis.location?.origin ?? "" }: { origin?: string } = {},
 ) {
   const code = tagCode(tag);

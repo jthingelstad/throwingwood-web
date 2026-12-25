@@ -266,7 +266,7 @@ export function readList(answer: Record<string, any> | null) {
 // What a row goes by (Jamie, 2026-12-10: a pitch is its name, else its tag; never a spun
 // name): the typed name, a house pitch's name from the engine (pitch.houseNames), else
 // the tag, shown as a tag chip. `tag` true says the text is the tag.
-export function rowTitle(row: ListedPitch, house: any = {}) {
+export function rowTitle(row: Record<string, any>, house: any = {}) {
   if (row?.quick) return { text: PICK_WORDS.quick, tag: false };
   if (row?.name) return { text: row.name, tag: false };
   if (row?.house && house[row.house as any])
@@ -312,7 +312,7 @@ export function agoWords(at: number, now = Date.now()) {
   return whenWords(at, now);
 }
 
-const fadeDays = (row: ListedPitch, now: number) => {
+const fadeDays = (row: Record<string, any>, now: number) => {
   if (!row.mine || !row.fadesAt) return null;
   const t = new Date(row.fadesAt).getTime();
   if (Number.isNaN(t)) return null;
@@ -320,7 +320,7 @@ const fadeDays = (row: ListedPitch, now: number) => {
   return days >= 0 && days <= FADE_WARN_DAYS ? Math.max(1, days) : null;
 };
 
-const friendNames = (row: ListedPitch) =>
+const friendNames = (row: Record<string, any>) =>
   row.friends.map((f: Record<string, any>) => f.name).join(", ");
 
 // The line under a row's name (the Pitches and Filters boards): the scene's name first,
@@ -329,7 +329,7 @@ const friendNames = (row: ListedPitch) =>
 // strings, and { pin: true } where the lock and "PIN" go. `filter` near adds the
 // distance. sceneName(id) names the scene.
 export function rowLine(
-  row: ListedPitch,
+  row: Record<string, any>,
   {
     sceneName,
     now = Date.now(),
@@ -417,7 +417,7 @@ export function rowLine(
 // says. Faces are not here: the list's rows carry no kings (API.md "The list of
 // pitches").
 export function rowCard(
-  row: ListedPitch,
+  row: Record<string, any>,
   {
     sceneName,
     now = Date.now(),
@@ -463,7 +463,7 @@ export function rowCard(
 // the seats are full and a game is on, a chevron otherwise (the row opens the pitch's
 // card). A house pitch always has a seat unless the api says none is free; any other
 // pitch has one open only while someone is on it.
-export function rowAction(row: ListedPitch) {
+export function rowAction(row: Record<string, any>) {
   const live = row.house || row.players > 0;
   if (live && (row.free == null ? !!row.house : row.free > 0)) return "join";
   if (row.free === 0 && (row.state === "playing" || row.state === "match"))

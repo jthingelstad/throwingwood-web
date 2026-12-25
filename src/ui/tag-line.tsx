@@ -18,7 +18,7 @@ import { useRef } from "preact/hooks";
 export const TAG_LINE_TEXT = wordTable({
   copy: "COPY",
   copied: "COPIED",
-  label: (tag) => sentence`Copy the tag ${tag}`,
+  label: (tag: any) => sentence`Copy the tag ${tag}`,
 });
 
 export const COPIED_MS = 1600;

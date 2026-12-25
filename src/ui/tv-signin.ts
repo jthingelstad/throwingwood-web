@@ -21,7 +21,7 @@ export const TV_TEXT = wordTable({
   next: "NEXT",
   signedOut: "Sign in on this phone first. Then this phone signs in the TV.",
   signIn: "SIGN IN",
-  ask: (name) => sentence`Sign in the Apple TV as ${name}?`,
+  ask: (name: string) => sentence`Sign in the Apple TV as ${name}?`,
   you: "you",
   note: "Only do this for a TV in front of you. It can then make and host pitches as you.",
   confirm: "SIGN IN THE TV",
@@ -37,7 +37,7 @@ const T = TV_TEXT;
 // numbers, spaces, dashes and "#" dropped; null when it is not one (the api checks
 // again).
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
-export function tvCode(text) {
+export function tvCode(text: string) {
   const c = String(text ?? "")
     .replace(/^#/, "")
     .replace(/[\s#-]/g, "")
@@ -47,10 +47,11 @@ export function tvCode(text) {
     : null;
 }
 // The code shown back in two fours, as the TV shows it.
-export const tvCodeShown = (c) => `${c.slice(0, 4)} ${c.slice(4)}`;
+export const tvCodeShown = (c: string | null) =>
+  `${c!.slice(0, 4)} ${c!.slice(4)}`;
 
 export async function bootTvSignIn(
-  root,
+  root: any,
   {
     on,
     api,

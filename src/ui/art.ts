@@ -24,28 +24,35 @@ export const AVATARS_PICKABLE = "all";
 
 export const ART_LIST = LIST;
 const SIZES = LIST.sizes;
-const AVATARS = new Map(LIST.avatars.map((a) => [a.id, a]));
+const AVATARS = new Map<any, any>(LIST.avatars.map((a) => [a.id, a]));
 const BADGES = new Set(LIST.badges);
 const BOTS = new Set(LIST.bots ?? []);
-const SCENES = new Set(LIST.avatars.map((a) => a.scene));
+const SCENES = new Set<any>(LIST.avatars.map((a) => a.scene));
 
 // The avatar a card's `king` shows: an avatar's id, or a scene's (a card made before the
 // 28, and every card while only kings are picked) as that scene's king; anything else
 // the Park king.
-export function avatarId(king) {
+export function avatarId(king: string | null | undefined) {
   if (AVATARS.has(king)) return king;
   if (SCENES.has(king) && AVATARS.has(`${king}-king`)) return `${king}-king`;
   return "day-king";
 }
 
 // The file for a picture shown `px` device pixels across: the smallest that covers it.
-const sizeFor = (px) => SIZES.find((s) => s >= px) ?? SIZES[SIZES.length - 1];
-const file = (group, id, size) => `/art/${group}/${id}-${size}.png`;
+const sizeFor = (px: number | undefined) =>
+  SIZES.find((s) => s >= px!) ?? SIZES[SIZES.length - 1];
+const file = (group: string, id: string | null | undefined, size: number) =>
+  `/art/${group}/${id}-${size}.png`;
 
 // A picture's attributes, for an <img> built here or in a component (pictureAttrs).
-function pictureAttrs(group, id, cssPx, alt?) {
+function pictureAttrs(
+  group: string,
+  id: string | null | undefined,
+  cssPx: number | undefined,
+  alt?: any,
+) {
   const srcset = [1, 2, 3]
-    .map((d) => `${file(group, id, sizeFor(cssPx * d))} ${d}x`)
+    .map((d) => `${file(group, id, sizeFor(cssPx! * d))} ${d}x`)
     .join(", ");
   return {
     src: file(group, id, sizeFor(cssPx)),
@@ -59,18 +66,32 @@ function pictureAttrs(group, id, cssPx, alt?) {
   };
 }
 
-function picture(group, id, cssPx, cls, alt) {
+function picture(
+  group: string,
+  id: string | null | undefined,
+  cssPx: number | undefined,
+  cls: string,
+  alt: any,
+) {
   return h(`img.${cls}`, pictureAttrs(group, id, cssPx, alt));
 }
 
 // The avatar alone: no adornment is drawn over it (Jamie, 2026-12-09: "Approved: drop
 // the king adornment (crown, cape, gold crown) from avatars in 2.1.2").
-export function avatarImg(king, cssPx, { alt = null }: { alt?: any } = {}) {
+export function avatarImg(
+  king: string,
+  cssPx: number | undefined,
+  { alt = null }: { alt?: any } = {},
+) {
   return picture("avatars", avatarId(king), cssPx, "avatar", alt);
 }
 
 // A bot's avatar: its level's, the club bot's for a level the art does not have.
-export function botImg(level, cssPx, { alt = null }: { alt?: any } = {}) {
+export function botImg(
+  level: any,
+  cssPx: number | undefined,
+  { alt = null }: { alt?: any } = {},
+) {
   const id = BOTS.has(`bot-${level}`) ? `bot-${level}` : "bot-club";
   return picture("bots", id, cssPx, "avatar.bot-face", alt);
 }
@@ -80,7 +101,7 @@ export function botImg(level, cssPx, { alt = null }: { alt?: any } = {}) {
 // else a guest's grey mark (the Park king, greyed, as the Player board shows a guest).
 // faceImg's picture as an <img>'s attributes (its class in `class`), for a Preact
 // component (src/game/look-parts.tsx's score strip).
-export function faceAttrs(who, cssPx) {
+export function faceAttrs(who: Record<string, any>, cssPx: number) {
   if (who?.bot) {
     const id = BOTS.has(`bot-${who.bot}`) ? `bot-${who.bot}` : "bot-club";
     return {
@@ -97,7 +118,10 @@ export function faceAttrs(who, cssPx) {
   };
 }
 
-export function faceImg(who, cssPx) {
+export function faceImg(
+  who: Record<string, any> | null,
+  cssPx: number | undefined,
+) {
   let img;
   if (who?.bot) img = botImg(who.bot, cssPx);
   else if (who?.card) img = avatarImg(who.card.king, cssPx);
@@ -113,7 +137,7 @@ export function faceImg(who, cssPx) {
 // Badges this build has no art for, from the served list (src/net/badge-list.ts): their
 // icon template ("/art/badges/<id>-{level}-{size}.png") and sizes, by id.
 const SERVED = new Map<any, any>();
-export function registerBadgeIcons(list) {
+export function registerBadgeIcons(list: Record<string, any>) {
   const sizes = Array.isArray(list?.icons?.sizes) ? list.icons.sizes : SIZES;
   for (const b of list?.badges ?? [])
     if (typeof b?.icon === "string" && b.icon)
@@ -123,18 +147,18 @@ export function registerBadgeIcons(list) {
 // A badge at a level, or null for one the art does not have (a newer engine's, before
 // the served list names its icon).
 export function badgeImg(
-  badge,
-  level,
-  cssPx,
+  badge: string,
+  level: string,
+  cssPx: number,
   { alt = null }: { alt?: any } = {},
 ) {
   const id = `${badge}-${level}`;
   if (BADGES.has(id)) return picture("badges", id, cssPx, "badge-icon", alt);
   const s = SERVED.get(badge);
   if (!s) return null;
-  const sized = (px) =>
-    s.sizes.find((n) => n >= px) ?? s.sizes[s.sizes.length - 1];
-  const src = (px) =>
+  const sized = (px: number) =>
+    s.sizes.find((n: number) => n >= px) ?? s.sizes[s.sizes.length - 1];
+  const src = (px: number) =>
     s.icon.replace("{level}", level).replace("{size}", String(sized(px)));
   return h("img.badge-icon", {
     src: src(cssPx),
@@ -149,20 +173,20 @@ export function badgeImg(
 }
 
 const PIECES = {
-  king: (scene) => sentence`${scene} king`,
-  kubb: (scene) => sentence`${scene} kubb`,
-  baton: (scene) => sentence`${scene} baton`,
+  king: (scene: string) => sentence`${scene} king`,
+  kubb: (scene: string) => sentence`${scene} kubb`,
+  baton: (scene: string) => sentence`${scene} baton`,
 };
 
 // An avatar's name in the engine's scene names ([[id, name], ...], pitch.optionRows'
 // Scene row: kingChoices): "Park king"; Techno's two kubbs "Techno kubb A" and "B";
 // null for a `king` that is neither an avatar nor a scene.
-export function avatarName(king, sceneNames: any[] = []) {
+export function avatarName(king: string, sceneNames: any[] = []) {
   if (!AVATARS.has(king) && !SCENES.has(king)) return null;
   const a = AVATARS.get(avatarId(king))!;
   const scene = phrase((new Map(sceneNames).get(a.scene) ?? a.scene) as string);
   const team = a.team ? ` ${a.team}` : "";
-  return (PIECES[a.piece]?.(scene) ?? scene) + team;
+  return ((PIECES as Record<string, any>)[a.piece]?.(scene) ?? scene) + team;
 }
 
 // What the profile's picker offers: [value, name] pairs, the value what the card keeps.

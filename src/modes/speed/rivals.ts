@@ -15,7 +15,7 @@ export const tune = {
   same: 0.5, // m: a baton lying nearer than this to one before is that one
 };
 
-const pose = (p) => [
+const pose = (p: Record<string, any>) => [
   p.x,
   p.y,
   p.z ?? 0,
@@ -24,7 +24,7 @@ const pose = (p) => [
   p.qy ?? 0,
   p.qz ?? 0,
 ];
-const alike = (a, b) =>
+const alike = (a: Record<string, any>[], b: Record<string, any>[]) =>
   a.length === b.length &&
   a.every((p, i) => {
     const q = pose(b[i]);
@@ -34,7 +34,7 @@ const alike = (a, b) =>
   });
 
 // Piece b on its way from where a was, e (0 to 1) of it done.
-function between(a, b, e) {
+function between(a: Record<string, any>, b: Record<string, any>, e: number) {
   const p = pose(a);
   const q = pose(b);
   const turn =
@@ -48,18 +48,25 @@ function between(a, b, e) {
 
 // Each of `to` eased from its own place in `from`. A piece not there before is where it is.
 // (Every baton has the one id, so a baton is told by where it lies.)
-function eased(from, to, e) {
+function eased(
+  from: Record<string, any>[] | null,
+  to: Record<string, any>[],
+  e: number,
+) {
   if (!from || e >= 1) return to;
-  const keyed = new Map(pieceKeys(from).map((k, i) => [k, from[i]]));
-  const batons = from.filter((p) => p.kind === "baton");
+  const keyed = new Map(
+    pieceKeys(from).map((k: string, i: number) => [k, from[i]]),
+  );
+  const batons = from.filter((p: Record<string, any>) => p.kind === "baton");
   const keys = pieceKeys(to);
-  return to.map((b, i) => {
+  return to.map((b: Record<string, any>, i: number) => {
     if (b.kind !== "baton") {
       const a = keyed.get(keys[i]);
       return a ? between(a, b, e) : b;
     }
     const at = batons.findIndex(
-      (a) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < tune.same,
+      (a: Record<string, any>) =>
+        Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < tune.same,
     );
     return at < 0 ? b : between(batons.splice(at, 1)[0], b, e);
   });
@@ -79,7 +86,14 @@ export class Rivals {
   // Lane X as the race's view has it, with its pieces as they stand after its last throw.
   // clock: ms since GO; now: performance.now(). frame: the end the pieces are given from
   // ("A" | "B"), the picture's own; the throw's record comes in it too.
-  take(X, lane, items, clock, now, frame = "A") {
+  take(
+    X: string,
+    lane: Record<string, any>,
+    items: Record<string, any>[],
+    clock: number,
+    now: number,
+    frame = "A",
+  ) {
     const was = this.lanes.get(X);
     const thrown = lane?.last?.t ?? null;
     const swung = !!was && was.frame !== frame; // seen from the other end now
@@ -94,7 +108,7 @@ export class Rivals {
       told: was?.told ?? null, // the lane before its throw in the air
       // the kubbs its last throw brought down on it, and whose each sent kubb is
       landed: (lane?.field ?? []).filter(
-        (k) => thrown != null && k.at >= thrown,
+        (k: Record<string, any>) => thrown != null && k.at >= thrown,
       ),
       owners: new Map(was?.owners),
       shown: swung ? null : (was?.shown ?? null),
@@ -127,14 +141,14 @@ export class Rivals {
   }
 
   // The lane as the page may tell it: a throw in the air has changed nothing yet.
-  told(X, clock) {
+  told(X: string, clock: number) {
     const p = this.lanes.get(X);
     if (!p) return null;
     return p.told && this.unseen(X, clock) > 0 ? p.told : p.lane;
   }
 
   // ms until lane X's throw in the air is known, 0 when none is.
-  unseen(X, clock) {
+  unseen(X: string, clock: number) {
     const p = this.lanes.get(X);
     if (!p?.told || p.lane.known == null) return 0;
     // (one that is catching up shows it later than the race's clock has it)
@@ -150,7 +164,7 @@ export class Rivals {
 
   // Lane X's pieces now, each { id, kind, team, x, y, z, qw, qx, qy, qz } and, for a kubb sent
   // to it, `owner` (the lane it came from); null when the race gave none.
-  at(X, clock, now) {
+  at(X: string, clock: number, now: number) {
     const p = this.lanes.get(X);
     if (!p) return null;
     const flown = p.flight ? this.fly(X, p, clock, now) : null;
@@ -158,12 +172,17 @@ export class Rivals {
     const ms = flown?.ms ?? clock;
     const whose = flown?.owners ?? p.owners;
     const e = Math.min(1, Math.max(0, (now - p.since) / 1000 / tune.ease));
-    const landed = new Map<any, any>(p.landed.map((k) => [k.id, k]));
+    const landed = new Map<any, any>(
+      p.landed.map((k: Record<string, any>) => [k.id, k]),
+    );
     // a kubb landing now is no piece of the throw before it, though it has its id
-    const down = (it) => landed.has(it.id) && ms >= landed.get(it.id).at;
-    let list = items.filter((it) => !down(it) && (flown || !landed.has(it.id)));
+    const down = (it: Record<string, any>) =>
+      landed.has(it.id) && ms >= landed.get(it.id).at;
+    let list = items.filter(
+      (it: Record<string, any>) => !down(it) && (flown || !landed.has(it.id)),
+    );
     list = eased(p.from, list, e * e * (3 - 2 * e));
-    list = list.map((it) =>
+    list = list.map((it: Record<string, any>) =>
       whose.has(it.id) ? { ...it, owner: whose.get(it.id) } : it,
     );
     for (const it of p.to) {
@@ -179,7 +198,7 @@ export class Rivals {
 
   // The throw in the air: { items, ms, owners } at the moment shown (ms, the race's clock), or
   // null once it is over.
-  fly(X, p, clock, now) {
+  fly(X: string, p: Record<string, any>, clock: number, now: number) {
     const f = p.flight;
     const over = () => {
       p.flight = null;

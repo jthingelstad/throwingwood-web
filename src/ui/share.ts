@@ -83,7 +83,7 @@ export class Share {
     if (this.profile) this.name = this.profile.name;
     // a guest's name changed in Settings is the shared match's, while nothing is sent yet
     this.stopName =
-      game.onPlayerName?.((v) => {
+      game.onPlayerName?.((v: any) => {
         if (this.profile || this.state.phase !== "idle") return;
         this.name = v;
         // the card shows the new name too (its draw is kept by phase alone)
@@ -100,7 +100,7 @@ export class Share {
     return shareView(this.state);
   }
 
-  dispatch(event) {
+  dispatch(event: any) {
     const next = shareStep(this.state, event);
     if (next === this.state) return;
     this.state = next;
@@ -164,12 +164,12 @@ export class Share {
       "data-test": "share-card",
     });
     const scrim = h("div.scrim.sheet-scrim", body);
-    scrim.addEventListener("pointerdown", (e) => {
+    scrim.addEventListener("pointerdown", (e: any) => {
       if (e.target === scrim) this.close();
     });
     // Escape in Settings opened over the card (SETTINGS by the name) closes Settings
     // alone, back to the card
-    const esc = (e) => {
+    const esc = (e: any) => {
       if (!keyNamed("back", e)) return;
       if (
         scrim.nextElementSibling ||
@@ -254,7 +254,7 @@ export class Share {
     );
   }
 
-  drawForm(body, tried) {
+  drawForm(body: any, tried: boolean) {
     const W = SHARE_WORDS;
     // a guest's generated name as plain text, changed only in Settings (SETTINGS), so the
     // server's check (backend/reels/check.ts) is never what stops an honest page;
@@ -283,7 +283,7 @@ export class Share {
     const go = button(W.share, () => this.send(), "go", {
       "data-test": "share-send",
     });
-    const check = (loud) => {
+    const check = (loud: any) => {
       const problem = nameProblem(this.names, this.name, this.profile?.name);
       go.disabled = !!problem;
       go.setAttribute("aria-disabled", String(!!problem));

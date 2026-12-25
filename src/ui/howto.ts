@@ -74,7 +74,17 @@ export const HOWTO_BANDS = {
 // The part of the ghost's timeline (ghostAt) a step plays, in seconds: [from, to].
 // It plays that span, holds its last frame a moment, and starts again. sweep and descent
 // are the throw level's (Standard's descent when none is given).
-export function ghostWindow(part, st, sweep, descent) {
+export function ghostWindow(
+  part: string,
+  st: {
+    powerHi: number;
+    powerLo: number;
+    releaseHi: number;
+    releaseLo: number;
+  },
+  sweep: number,
+  descent: number | undefined,
+) {
   const T = ghostTimes(st, sweep, descent);
   if (part === "throw") return [0, T.thrown + 0.35];
   if (part === "power") return [ghostTune.in - 0.1, T.power + 0.15];
@@ -89,7 +99,18 @@ export const FINGER_BESIDE = 36; // px: the fingertip outside the bar, on touch
 export const HOLD = 0.6; // s: the step's last frame, before it plays again
 
 // The ghost's time for a step `t` seconds after it opened.
-export function ghostTime(part, t, st, sweep, descent) {
+export function ghostTime(
+  part: string,
+  t: number,
+  st: {
+    powerHi: number;
+    powerLo: number;
+    releaseHi: number;
+    releaseLo: number;
+  },
+  sweep: number,
+  descent: number | undefined,
+) {
   const [a, b] = ghostWindow(part, st, sweep, descent);
   if (part === "all") return a + (t % (b - a));
   const u = t % (b - a + HOLD);
@@ -104,9 +125,14 @@ export function ghostTime(part, t, st, sweep, descent) {
 // (Game.drawGhostOn). { g, beside }
 export function howtoGeometry(
   { width, height }: { width?: any; height?: any },
-  st,
-  side,
-  touch,
+  st: {
+    powerHi: number;
+    powerLo: number;
+    releaseHi: number;
+    releaseLo: number;
+  },
+  side: string,
+  touch: boolean,
 ) {
   const right = side !== "left";
   const pad = 14;
@@ -132,7 +158,7 @@ export function howtoGeometry(
 // in css px; side: Throw side; bands: the player's (Game.throwBands); level: the Throw
 // setting, for the sweep and the descent.
 export function drawHowto(
-  ctx,
+  ctx: Record<string, any>,
   {
     part,
     t,
@@ -187,7 +213,17 @@ export function drawHowto(
 }
 
 // The stills: THROW's press, the ring in the stripes, and the tap at the mark.
-function stillTime(part, st, sweep, descent) {
+function stillTime(
+  part: string,
+  st: {
+    powerHi: number;
+    powerLo: number;
+    releaseHi: number;
+    releaseLo: number;
+  },
+  sweep: number,
+  descent: number,
+) {
   const T = ghostTimes(st, sweep, descent);
   if (part === "throw") return T.thrown - 0.05;
   if (part === "power") return T.power - 0.01;
@@ -198,7 +234,7 @@ export function shouldShowHowto() {
   return !prefs.get("howtoSeen", false);
 }
 
-export function showHowto(root, game: any = null, onDone: any = null) {
+export function showHowto(root: any, game: any = null, onDone: any = null) {
   let i = 0;
   let raf = 0;
   // where the keyboard was, to go back to when the guide closes
@@ -262,7 +298,7 @@ export function showHowto(root, game: any = null, onDone: any = null) {
   root.append(scrim);
   if (game) game.modal++;
   const first = card.querySelector("[data-test=howto-close]");
-  scrim.addEventListener("keydown", (event) => {
+  scrim.addEventListener("keydown", (event: any) => {
     if (!keyNamed("focus", event)) return;
     const edge = event.shiftKey ? first : next;
     if (document.activeElement !== edge) return;
@@ -274,7 +310,7 @@ export function showHowto(root, game: any = null, onDone: any = null) {
   canvas.width = cw * dpr;
   canvas.height = ch * dpr;
   const ctx = canvas.getContext("2d");
-  const frame = (now) => {
+  const frame = (now: number) => {
     if (!reduced) raf = requestAnimationFrame(frame);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawHowto(ctx, {
@@ -288,7 +324,7 @@ export function showHowto(root, game: any = null, onDone: any = null) {
       reduced,
     });
   };
-  function go(n) {
+  function go(n: number) {
     i = Math.max(0, Math.min(STEPS.length - 1, n));
     if (n >= STEPS.length) return done();
     t0 = performance.now();
@@ -324,7 +360,7 @@ export function showHowto(root, game: any = null, onDone: any = null) {
       else nextControl(root);
     });
   }
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (keyNamed("back", e)) done();
   };
   window.addEventListener("keydown", esc);

@@ -36,7 +36,11 @@ export const paintTune = {
 
 // The picture's mapping for a box `width` wide with at most `maxH` of height.
 // { upright, scale (px a metre), w, h, toPx([x, y]), toM(px, py) }
-export function pictureFit(bounds, width, maxH) {
+export function pictureFit(
+  bounds: Record<string, any>,
+  width: number,
+  maxH: number,
+) {
   const across = bounds.x1 - bounds.x0;
   const along = bounds.y1 - bounds.y0;
   const up = Math.min(width / across, maxH / along);
@@ -49,8 +53,14 @@ export function pictureFit(bounds, width, maxH) {
     ? ([x, y]: any[]) => [(x - bounds.x0) * scale, (bounds.y1 - y) * scale]
     : ([x, y]: any[]) => [(y - bounds.y0) * scale, (x - bounds.x0) * scale];
   const toM = upright
-    ? (px, py) => [bounds.x0 + px / scale, bounds.y1 - py / scale]
-    : (px, py) => [bounds.x0 + py / scale, bounds.y0 + px / scale];
+    ? (px: number, py: number) => [
+        bounds.x0 + px / scale,
+        bounds.y1 - py / scale,
+      ]
+    : (px: number, py: number) => [
+        bounds.x0 + py / scale,
+        bounds.y0 + px / scale,
+      ];
   return { upright, scale, w, h: hh, toPx, toM };
 }
 
@@ -72,9 +82,9 @@ export class PaintPad {
   declare layer: any;
 
   // pieces: the report's captured pieces (src/net/report.ts pickPieces)
-  constructor(pieces, { win = globalThis }: { win?: any } = {}) {
+  constructor(pieces: any[], { win = globalThis }: { win?: any } = {}) {
     this.pieces = pieces.filter(
-      (p) => Number.isFinite(p.x) && Number.isFinite(p.y),
+      (p: Record<string, any>) => Number.isFinite(p.x) && Number.isFinite(p.y),
     );
     this.win = win;
     this.bounds = pictureBounds(this.pieces);
@@ -120,7 +130,7 @@ export class PaintPad {
   }
 
   get points() {
-    return this.strokes.reduce((n, s) => n + s.length, 0);
+    return this.strokes.reduce((n: any, s: any) => n + s.length, 0);
   }
 
   fit() {
@@ -159,14 +169,14 @@ export class PaintPad {
 
   listen() {
     const c = this.canvas;
-    const at = (e) => {
+    const at = (e: any) => {
       const r = c.getBoundingClientRect();
       return this.fitted.toM(
         e.clientX - r.left - c.clientLeft,
         e.clientY - r.top - c.clientTop,
       );
     };
-    c.addEventListener("pointerdown", (e) => {
+    c.addEventListener("pointerdown", (e: any) => {
       if (!this.fitted || this.live || e.button > 0) return;
       if (
         this.strokes.length >= PAINT_LIMITS.strokes ||
@@ -181,7 +191,7 @@ export class PaintPad {
       this.strokes.push(this.live.pts);
       this.changed();
     });
-    c.addEventListener("pointermove", (e) => {
+    c.addEventListener("pointermove", (e: any) => {
       if (!this.live || e.pointerId !== this.live.id) return;
       e.preventDefault();
       const p = at(e);
@@ -198,7 +208,7 @@ export class PaintPad {
       this.live.pts.push(p);
       this.draw();
     });
-    const end = (e) => {
+    const end = (e: any) => {
       if (!this.live || e.pointerId !== this.live.id) return;
       this.live = null;
       this.changed();
@@ -206,7 +216,7 @@ export class PaintPad {
     c.addEventListener("pointerup", end);
     c.addEventListener("pointercancel", end);
     // a finger on the picture paints; it never scrolls or zooms the card
-    c.addEventListener("touchstart", (e) => e.preventDefault(), {
+    c.addEventListener("touchstart", (e: any) => e.preventDefault(), {
       passive: false,
     });
   }
@@ -242,7 +252,7 @@ export class PaintPad {
     this.changed();
   }
 
-  set disabled(on) {
+  set disabled(on: any) {
     this.el.inert = on;
     this.el.classList.toggle("is-locked", on);
   }
@@ -258,9 +268,9 @@ export class PaintPad {
     ctx.fillStyle = G.rough;
     ctx.fillRect(0, 0, f.w, f.h);
     // the pitch, 5 by 8, and its lines
-    const poly = (pts) => {
+    const poly = (pts: any[]) => {
       ctx.beginPath();
-      pts.forEach((p, i) => {
+      pts.forEach((p: any, i: any) => {
         const [x, y] = f.toPx(p);
         if (i) ctx.lineTo(x, y);
         else ctx.moveTo(x, y);
@@ -278,7 +288,7 @@ export class PaintPad {
     ctx.strokeStyle = "rgba(255,255,255,0.9)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    const line = (a, b) => {
+    const line = (a: number[], b: number[]) => {
       ctx.beginPath();
       ctx.moveTo(...f.toPx(a));
       ctx.lineTo(...f.toPx(b));
@@ -305,7 +315,7 @@ export class PaintPad {
     ctx.font = "700 11px Inter, system-ui, sans-serif";
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
-    const label = (text, m) => {
+    const label = (text: any, m: number[]) => {
       const [px, py] = f.toPx(m);
       ctx.save();
       ctx.translate(px, py);
@@ -337,7 +347,7 @@ export class PaintPad {
           ? t.wood
           : p.kind === "king"
             ? t.king
-            : (TEAM[p.team]?.fill ?? t.wood);
+            : ((TEAM as Record<string, any>)[p.team]?.fill ?? t.wood);
       poly(fp);
       ctx.globalAlpha = lying ? 0.55 : 1;
       ctx.fillStyle = fill;
@@ -367,7 +377,7 @@ export class PaintPad {
       lc.lineCap = lc.lineJoin = "round";
       lc.lineWidth = 2 * this.brush * f.scale;
       for (const s of this.strokes) {
-        const pts = s.map((p) => f.toPx(p));
+        const pts = s.map((p: any) => f.toPx(p));
         if (pts.length === 1) {
           lc.beginPath();
           lc.arc(pts[0][0], pts[0][1], this.brush * f.scale, 0, Math.PI * 2);
@@ -375,7 +385,9 @@ export class PaintPad {
           continue;
         }
         lc.beginPath();
-        pts.forEach(([x, y], i) => (i ? lc.lineTo(x, y) : lc.moveTo(x, y)));
+        pts.forEach(([x, y]: any[], i: any) =>
+          i ? lc.lineTo(x, y) : lc.moveTo(x, y),
+        );
         lc.stroke();
       }
       ctx.save();

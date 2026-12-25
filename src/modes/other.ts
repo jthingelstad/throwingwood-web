@@ -25,14 +25,14 @@ export const OTHER_WORDS = wordTable({
   left: "The others went to play something else",
 });
 const T = OTHER_WORDS;
-const STAYING = (names) =>
+const STAYING = (names: string) =>
   sentence`Cannot come along: ${names}. That takes the newest version of the game.`;
 
 // A watcher who was moved may arrive before any player does, and the pitch server lets
 // nobody watch an empty pitch. The address to try next, a few seconds on, counting the
 // tries in `moved`; null when nobody was moved here or they have been tried.
 export const MOVED_WAIT = { ms: 3000, tries: 12 };
-export function movedAgain(href) {
+export function movedAgain(href: string) {
   const u = new URL(href);
   const n = Number(u.searchParams.get("moved"));
   if (!(n >= 1 && n < MOVED_WAIT.tries)) return null;
@@ -75,7 +75,10 @@ export async function moveEveryone({
 
 // What a move says (it goes, or the others went), on the page itself: a mode's own end card
 // covers the card layer. actions: [[label, fn, kind]]; each closes it.
-export function sayOver(root, { title, actions, test }) {
+export function sayOver(
+  root: any,
+  { title, actions, test }: Record<string, any>,
+) {
   const scrim = h(
     "div.scrim.other-scrim",
     h(
@@ -84,7 +87,7 @@ export function sayOver(root, { title, actions, test }) {
       h("h2.display", { role: "status" }, title),
       h(
         "div.row",
-        actions.map(([label, fn, kind = "quiet"]) =>
+        actions.map(([label, fn, kind = "quiet"]: any[]) =>
           button(label, () => (scrim.remove(), fn()), kind),
         ),
       ),
@@ -98,8 +101,8 @@ export function sayOver(root, { title, actions, test }) {
 // own left out. hooks: { move(id) -> Promise<code>, href(code, id), staying(id) ->
 // Promise<names> }: the names of those who cannot go there, said before anybody leaves.
 export function openOther(
-  root,
-  games,
+  root: any,
+  games: Record<string, any>[],
   {
     move,
     href,
@@ -107,15 +110,15 @@ export function openOther(
   }: { move?: any; href?: any; staying?: (...args: any[]) => any },
 ) {
   const note = h("p.lobby-note", { role: "status", hidden: true });
-  const say = (text) => {
+  const say = (text: string) => {
     note.textContent = text;
     note.hidden = !text;
   };
-  const all = (on) => {
+  const all = (on: boolean) => {
     for (const b of el.querySelectorAll("button")) b.disabled = !on;
   };
   let picked: any = null;
-  const pick = async (id) => {
+  const pick = async (id: string) => {
     picked = id;
     without.hidden = true;
     all(false);
@@ -128,7 +131,7 @@ export function openOther(
     without.hidden = false;
     without.focus({ preventScroll: true });
   };
-  const go = async (id) => {
+  const go = async (id: string) => {
     all(false);
     say(T.going);
     try {
@@ -150,7 +153,7 @@ export function openOther(
     line,
     h(
       "div.mode-others",
-      games.map((g) =>
+      games.map((g: Record<string, any>) =>
         h(
           "button",
           {

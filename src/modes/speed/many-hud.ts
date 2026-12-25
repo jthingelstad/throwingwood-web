@@ -12,6 +12,7 @@
 //
 // Nothing here is over the throw. The name of the game is the engine's one field (many.name),
 // never written here.
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { kingGlyph, kubbGlyph } from "./glyphs.ts";
@@ -42,7 +43,7 @@ import {
   shortName,
 } from "./many-view.ts";
 
-const html = (tag, cls, inner) => {
+const html = (tag: string, cls: string, inner: string) => {
   const el = h(`${tag}.${cls}`);
   el.innerHTML = inner;
   return el;
@@ -55,20 +56,25 @@ const AFTER_GO = 1200; // ms: GO is away from the screen
 
 // A lane by the one name it has all over the game: "Bot 4", as its tile's number and the
 // callouts say it; a person's own.
-export function manyName(ctx, view, L, side) {
+export function manyName(
+  ctx: any,
+  view: Record<string, any>,
+  L: string,
+  side: string,
+) {
   if (L === side) return phrase("You");
   const lane = view?.lanes?.[L];
   if (lane?.cpu) return shortName(lane, L);
   return lane?.name ?? laneName(ctx, lane, L, sentence`Lane ${L}`);
 }
 
-function cracksRow(cls) {
+function cracksRow(cls: string) {
   const el = h(`span.${cls}`, { "aria-hidden": "true" });
   const dots = [0, 1, 2].map(() => h("i.many-crack"));
   el.append(...dots);
   return {
     el,
-    set(n, of = 3) {
+    set(n: number, of = 3) {
       dots.forEach((d, i) => {
         d.hidden = i >= of;
         d.classList.toggle("on", i < n);
@@ -77,7 +83,7 @@ function cracksRow(cls) {
   };
 }
 
-function pipsRow(cls, king = true) {
+function pipsRow(cls: string, king = true) {
   const el = h(`span.${cls}`, { "aria-hidden": "true" });
   const pips: any[] = [];
   for (let i = 0; i < 5; i++) {
@@ -89,7 +95,7 @@ function pipsRow(cls, king = true) {
   if (k) el.append(k);
   return {
     el,
-    set(lane) {
+    set(lane: Record<string, any>) {
       const n = downNow(lane);
       pips.forEach((p, i) => p.classList.toggle("down", i < n));
       k?.classList.toggle("open", !!lane?.kingOpen && lane?.time == null);
@@ -109,15 +115,24 @@ function fieldRow() {
   return {
     el,
     // `t`: when what is due is judged; `over`: the kubbs of a field cracking now
-    set(view, lane, me, t, over: any = null) {
+    set(
+      view: Record<string, any>,
+      lane: Record<string, any>,
+      me: any,
+      t: number | undefined,
+      over: any = null,
+    ) {
       const { max } = fieldOf(view, lane);
       const kubbs = [
-        ...(over ?? lane?.field ?? []).map((k) => ({ from: k.from, in: true })),
+        ...(over ?? lane?.field ?? []).map((k: Record<string, any>) => ({
+          from: k.from,
+          in: true,
+        })),
         ...(over
           ? []
           : waitingFrom(lane)
               .slice(0, nextBaton(view, lane, t).lands)
-              .map((from) => ({ from, in: false }))),
+              .map((from: any) => ({ from, in: false }))),
       ].slice(0, max);
       const key = `${max}|${kubbs.map((k) => k.from + (k.in ? 1 : 0)).join()}`;
       if (key === was) return;
@@ -139,7 +154,7 @@ function fieldRow() {
 
 // A line made smaller until it is whole in its place: a language with longer words says as
 // much as English does. Called when its words change.
-function fit(el) {
+function fit(el: any) {
   el.style.fontSize = "";
   const { clientWidth: room, scrollWidth: wide } = el;
   if (!room || wide <= room) return;
@@ -147,7 +162,7 @@ function fit(el) {
   el.style.fontSize = `${Math.max(11, Math.floor(((size * room) / wide) * 10) / 10)}px`;
 }
 
-export function makeManyHud(ctx, race) {
+export function makeManyHud(ctx: ModeContext, race: Record<string, any>) {
   const root = h("div.sp.many", { "data-test": "many-hud" });
   // your place: the one thing read first
   const place = h("b.many-place-n.sp-word");
@@ -217,13 +232,13 @@ export function makeManyHud(ctx, race) {
   );
 
   const rows = new Map<any, any>();
-  const rowOf = (L) => {
+  const rowOf = (L: string | undefined) => {
     let r = rows.get(L);
     if (r) return r;
     const said = h("span.sp-sr");
     const cracks = cracksRow("many-t-cracks");
     const tag = h("b.many-t-tag", { "aria-hidden": "true" });
-    tag.textContent = tagOf(race.view.lanes[L], L);
+    tag.textContent = tagOf(race.view.lanes[L!], L);
     const li = h("li.many-t", { "data-lane": L }, said, tag, cracks.el);
     li.style.setProperty("--c", colourOf(race.view, L, race.side));
     r = { li, said, cracks };
@@ -287,10 +302,10 @@ export function makeManyHud(ctx, race) {
   let order = ""; // the tiles as they stand
   let orderedAt = -1e9;
 
-  const nameOf = (L) => manyName(ctx, race.view, L, race.side);
+  const nameOf = (L: string) => manyName(ctx, race.view, L, race.side);
 
   // The callout now, if it is another one.
-  function call(now) {
+  function call(now: number) {
     const c = calls.at(now);
     if (c === calling) return;
     calling = c;
@@ -306,7 +321,7 @@ export function makeManyHud(ctx, race) {
 
   // The tiles in the order of who is in most trouble, a second apart at least: a row that
   // jumps with every baton reads as nothing.
-  function sortTiles(now) {
+  function sortTiles(now: number) {
     if (now - orderedAt < 1000) return;
     const next = byTrouble(race.view, race.side);
     const key = next.join("");
@@ -347,8 +362,11 @@ export function makeManyHud(ctx, race) {
     // a rival whose kubbs are in the air at you flashes
     const at = new Set(
       (v.many?.attacks ?? [])
-        .filter((a) => a.to === race.side && a.at > t && !mine?.out)
-        .map((a) => a.from),
+        .filter(
+          (a: Record<string, any>) =>
+            a.to === race.side && a.at > t && !mine?.out,
+        )
+        .map((a: Record<string, any>) => a.from),
     );
     for (const [L, r] of rows) {
       const on = at.has(L) ? "1" : "";
@@ -422,7 +440,7 @@ export function makeManyHud(ctx, race) {
     }
   }
 
-  function update(view) {
+  function update(view: any) {
     race.take(
       view,
       ctx.mySide() ?? "A",

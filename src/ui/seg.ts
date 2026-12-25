@@ -41,7 +41,9 @@ export function segBar({
   labelledBy?: any;
   disabled?: boolean;
 }) {
-  let current = choices.some(([v]) => v === value) ? value : choices[0][0];
+  let current = choices.some(([v]: any[]) => v === value)
+    ? value
+    : choices[0][0];
   const el = h("div.seg", {
     role: "radiogroup",
     "data-key": key,
@@ -49,7 +51,7 @@ export function segBar({
     "aria-labelledby": labelledBy,
     "aria-disabled": disabled ? "true" : null,
   });
-  const btns = choices.map(([v, text]) =>
+  const btns = choices.map(([v, text]: any[]) =>
     h(
       "button.seg-btn",
       {
@@ -60,14 +62,14 @@ export function segBar({
         "data-value": v,
         disabled: disabled ? "" : null,
         onclick: () => pick(v, false),
-        onkeydown: (e) => onKey(e),
+        onkeydown: (e: any) => onKey(e),
       },
       text,
     ),
   );
   el.append(...btns);
 
-  function show(v) {
+  function show(v: any) {
     current = v;
     for (const b of btns) {
       const on = b.dataset.value === v;
@@ -76,11 +78,12 @@ export function segBar({
     }
   }
 
-  function pick(v, fromKey) {
+  function pick(v: any, fromKey: boolean) {
     if (disabled) return;
     const changed = v !== current;
     show(v);
-    if (fromKey) btns.find((b) => b.dataset.value === v)?.focus();
+    if (fromKey)
+      btns.find((b: Record<string, any>) => b.dataset.value === v)?.focus();
     if (changed || !fromKey) onPick?.(v);
     if (fromKey) refocus();
   }
@@ -95,10 +98,13 @@ export function segBar({
     again?.focus();
   }
 
-  function onKey(e) {
-    const i = choices.findIndex(([v]) => v === current);
+  function onKey(e: any) {
+    const i = choices.findIndex(([v]: any[]) => v === current);
     let j: any = null;
-    if (e.key in NEXT) j = (i + NEXT[e.key] + choices.length) % choices.length;
+    if (e.key in NEXT)
+      j =
+        (i + (NEXT as Record<string, any>)[e.key] + choices.length) %
+        choices.length;
     else if (keyNamed("first", e)) j = 0;
     else if (keyNamed("last", e)) j = choices.length - 1;
     if (j === null || disabled) return;

@@ -31,44 +31,45 @@ const OPPONENT = wordTable({
   person: "a player",
 });
 
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: number) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 // The words, in one place (docs/SYSTEM.md "Words", Chips).
 export const CHIPS_TEXT = wordTable({
   title: "Chips",
-  balance: (n) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
+  balance: (n: number) => `${count(n)} ${phrase(n === 1 ? "chip" : "chips")}`,
   // the five kubbs: left is how many of today's matches still earn
-  fresh: (of) => sentence`${of} matches today earn chips.`,
-  left: (n) =>
+  fresh: (of: number) => sentence`${of} matches today earn chips.`,
+  left: (n: number) =>
     n === 1
       ? phrase("1 more match earns chips today.")
       : sentence`${n} more matches earn chips today.`,
-  down: (of) =>
+  down: (of: number) =>
     of === 5
       ? phrase("All five down. More at midnight.")
       : phrase("All down. More at midnight."),
-  streak: (n) => sentence`${n} wins in a row`,
-  won: (who) => sentence`Won against ${who}`,
-  lost: (who) => sentence`Played ${who}`,
-  badge: (name, level) => sentence`${name} badge, ${level}`,
-  bought: (name) => sentence`Bought ${name}`,
+  streak: (n: number) => sentence`${n} wins in a row`,
+  won: (who: string) => sentence`Won against ${who}`,
+  lost: (who: string) => sentence`Played ${who}`,
+  badge: (name: string, level: string) => sentence`${name} badge, ${level}`,
+  bought: (name: string) => sentence`Bought ${name}`,
   gift: "A gift",
-  giftEmote: (name) => sentence`With ${name}`,
-  earned: (n) => `+${count(n)}`,
-  spent: (n) => `\u2212${count(n)}`,
+  giftEmote: (name: string) => sentence`With ${name}`,
+  earned: (n: number) => `+${count(n)}`,
+  spent: (n: number) => `\u2212${count(n)}`,
   empty: "Play a match to earn your first chips.",
-  kubbs: (left, of) => sentence`${left} of ${of} kubbs standing`,
+  kubbs: (left: number, of: number) =>
+    sentence`${left} of ${of} kubbs standing`,
 });
 const T = CHIPS_TEXT;
 
 // A day's paid games: Kubb's five, or a game mode's own number.
-export function chipGames(today) {
+export function chipGames(today: { of: number; paid: number }) {
   if (!Number.isInteger(today?.of)) return null;
   const { of } = today;
   const paid = Math.min(of, Math.max(0, today.paid ?? 0));
   return { left: of - paid, of, paid };
 }
-export function chipGamesLeft(left, paid) {
+export function chipGamesLeft(left: number, paid: number) {
   if (!(left > 0)) return phrase("More at midnight");
   if (paid === 0)
     return left === 1
@@ -79,14 +80,16 @@ export function chipGamesLeft(left, paid) {
     : sentence`${left} more chip games today`;
 }
 // The game modes in the answer that this page knows, each with its day.
-export const modeDays = (answer) =>
-  (Array.isArray(answer?.modes) ? answer.modes : []).flatMap((m) => {
-    const name = modeName(m?.variant);
-    const day = chipGames(m?.today);
-    return name && day ? [{ id: m.variant, name, ...day }] : [];
-  });
+export const modeDays = (answer: Record<string, any>) =>
+  (Array.isArray(answer?.modes) ? answer.modes : []).flatMap(
+    (m: Record<string, any>) => {
+      const name = modeName(m?.variant);
+      const day = chipGames(m?.today);
+      return name && day ? [{ id: m.variant, name, ...day }] : [];
+    },
+  );
 
-export function chipsPartsLine(parts) {
+export function chipsPartsLine(parts: Record<string, any> | undefined) {
   if (!parts || typeof parts !== "object") return "";
   const bits: any[] = [];
   if (parts.played) bits.push(sentence`${parts.played} played`);
@@ -112,7 +115,10 @@ export const KUBBS_FALL = {
   ms: 650, // ms one takes to fall
 };
 
-export function kubbsToFall(today, seen) {
+export function kubbsToFall(
+  today: Record<string, any>,
+  seen: { paid: number; until: number } | null,
+) {
   const of = Number.isInteger(today?.of) ? today.of : 5;
   const paid = Math.min(of, Math.max(0, Number(today?.paid) || 0));
   const until = Number(today?.until);
@@ -128,7 +134,7 @@ export function kubbsSeen(store: any = prefs) {
   return store.get(KUBBS_FALL.key, null);
 }
 
-export function seeKubbs(today, store: any = prefs) {
+export function seeKubbs(today: Record<string, any>, store: any = prefs) {
   const until = Number(today?.until);
   if (!Number.isFinite(until)) return;
   store.set(KUBBS_FALL.key, {
@@ -137,7 +143,11 @@ export function seeKubbs(today, store: any = prefs) {
   });
 }
 
-function paymentRow(p, badgeName, emoteName) {
+function paymentRow(
+  p: Record<string, any>,
+  badgeName: (...args: any[]) => any,
+  emoteName: (...args: any[]) => any,
+) {
   let name;
   let line = "";
   if (p.kind === "match") {
@@ -186,7 +196,7 @@ function paymentRow(p, badgeName, emoteName) {
 // Motion they are simply down. onSeen(): called once the five are on the screen (at
 // once where that cannot be known), when the falls start: the time to keep the count
 export function chipsSection(
-  answer,
+  answer: Record<string, any>,
   {
     badgeName = () => null,
     emoteName = () => null,
@@ -268,7 +278,7 @@ export function chipsSection(
     days.length
       ? h(
           "ul.chips-modes",
-          days.map((d) =>
+          days.map((d: Record<string, any>) =>
             h(
               "li",
               { "data-test": "chips-mode", "data-mode": d.id },

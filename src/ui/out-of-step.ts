@@ -19,7 +19,7 @@ export const OUT_OF_STEP_WORDS = wordTable({
   wait: "WAIT",
   newMatch: "NEW MATCH",
   // the host's button for the member whose action was refused
-  takeOff: (name) => sentence`TAKE OFF ${String(name).toUpperCase()}`,
+  takeOff: (name: string) => sentence`TAKE OFF ${String(name).toUpperCase()}`,
   // the status line over the pitch while the card is closed
   line: "THIS MATCH IS OUT OF STEP.",
 });
@@ -27,9 +27,9 @@ export const OUT_OF_STEP_WORDS = wordTable({
 // The host's control on a member's row in the lobby, and its question.
 export const KICK_WORDS = wordTable({
   button: "TAKE OFF",
-  label: (name) => sentence`Take ${name} off this pitch`,
-  title: (name) => sentence`Remove ${name}?`,
-  text: (name) =>
+  label: (name: any) => sentence`Take ${name} off this pitch`,
+  title: (name: any) => sentence`Remove ${name}?`,
+  text: (name: any) =>
     sentence`${name} leaves this pitch and cannot join it again. Anyone else can still join with the link.`,
   // the act is plain, never marigold; Cancel is the quiet word on the left (the
   // Confirms board)
@@ -41,7 +41,7 @@ export const KICK_WORDS = wordTable({
 // { name, go } for the member whose action was refused, the host's only; newMatch and
 // leave: what the buttons do. Returns the card's close.
 export function outOfStepCard(
-  cards,
+  cards: Record<string, any>,
   {
     code,
     host = false,
@@ -75,7 +75,7 @@ export function outOfStepCard(
 // The host's question before a member is taken off (cards.notice); `done` after either
 // answer (the lobby comes back).
 export function kickCard(
-  cards,
+  cards: Record<string, any>,
   {
     pitch,
     name,
@@ -115,7 +115,7 @@ export function kickCard(
 }
 
 // The TAKE OFF button on a member's row (src/ui/lobby.ts memberRow), the host's only.
-export function kickButton(name, onclick) {
+export function kickButton(name: any, onclick: any) {
   return h(
     "button.btn.small.quiet.member-kick",
     {

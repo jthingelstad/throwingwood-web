@@ -11,6 +11,8 @@
 // frame drawWorld draws in), drawn at half that so they read on a large screen, and
 // moved with the far baseline as the Playdate moves its rough (so the rough does not
 // swim when the camera turns).
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 import { newCanvas } from "./glow.ts";
 import { hash, horizon, polyPath, skyPoint } from "./scenery.ts";
@@ -37,9 +39,9 @@ const BLACK = "#000000",
 
 // One pattern, made once (null where no canvas can be made: plain colours then).
 const made = new Map<any, any>();
-export function pattern(name) {
+export function pattern(name: string) {
   if (made.has(name)) return made.get(name);
-  const rows = PATTERNS[name];
+  const rows = (PATTERNS as Record<string, any>)[name];
   let p: any = null;
   const c = rows && newCanvas(8, 8);
   const g = c?.getContext?.("2d");
@@ -62,11 +64,11 @@ export function pattern(name) {
 
 // Each pattern's fill, or a plain colour of about its weight where patterns cannot
 // be made.
-const fill = (name, fallback) => pattern(name) || fallback;
+const fill = (name: string, fallback: string) => pattern(name) || fallback;
 
 // Move every pattern to the far baseline's middle on the screen (the Playdate's
 // phase), at tune.scale.
-function phase(cam) {
+function phase(cam: Camera) {
   const p = project(cam, 0, 8, 0) || [0, 0];
   const s = tune.scale;
   for (const pat of made.values()) {
@@ -255,7 +257,7 @@ const HILLS = (() => {
   return pts;
 })();
 
-function hills(ctx, cam, kx) {
+function hills(ctx: Ctx, cam: Camera, kx: number) {
   const n = HILLS.length;
   const ridge: any[] = [];
   ctx.beginPath();
@@ -285,7 +287,7 @@ function hills(ctx, cam, kx) {
   ctx.stroke();
 }
 
-function clouds(ctx, cam, kx) {
+function clouds(ctx: Ctx, cam: Camera, kx: number) {
   const puffs = [
     [-0.62, 0, 0.34],
     [-0.22, -0.16, 0.48],
@@ -323,7 +325,7 @@ const L = (() => {
 })();
 
 // A piece's band: Team A a checker, Team B solid black; nothing else is lit.
-function litOf(it) {
+function litOf(it: Record<string, any>) {
   const T = it.team === "A" ? "A" : it.team === "B" ? "B" : null;
   if (!T) return { ink: BLACK, bevel: WHITE, band: null, bandDeep: null };
   const band = T === "A" ? fill("checker", WHITE) : BLACK;
@@ -342,7 +344,8 @@ export function makeMono({ reduced = false }: { reduced?: boolean } = {}) {
     skin: MONO_SKIN,
     reduced,
     mono: true,
-    groundOf: (surface) => G[surface] || G.grass,
+    groundOf: (surface: string) =>
+      (G as Record<string, any>)[surface] || G.grass,
     // the classic look only: a set's paint is colour
     setOf: () => null,
     light: {
@@ -372,9 +375,9 @@ export function makeMono({ reduced = false }: { reduced?: boolean } = {}) {
     // a spinning piece's own pose never faded over its in-between poses: no greys
     spinOpaque: true,
     // every frame: the patterns move with the far baseline
-    sky: (ctx, cam) => phase(cam),
+    sky: (ctx: Ctx, cam: Camera) => phase(cam),
     // the Playdate's horizon: one black line where the ground meets the white sky
-    beyond: (ctx, cam, kx, B) => {
+    beyond: (ctx: Ctx, cam: Camera, kx: number, B: Edges) => {
       const hz = horizon(cam);
       if (!hz) return;
       clouds(ctx, cam, kx);

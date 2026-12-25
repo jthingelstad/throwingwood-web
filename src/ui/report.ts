@@ -45,7 +45,7 @@ const FAILURES = wordTable({
 // opts: { game, mode, config, pitch?, translation?, url, send? (for tests) }
 // translation: asks only about the words, and says which language was on. From Settings
 // outside a match there is no `game`.
-export function openReport(root, opts) {
+export function openReport(root: any, opts: Record<string, any>) {
   const { translation = false } = opts;
   const game = opts.game ?? { modal: 0 };
   const state = opts.game
@@ -58,7 +58,7 @@ export function openReport(root, opts) {
     : captureSettings({ config: opts.config });
   const send = opts.send ?? sendReport;
   game.modal++;
-  const field = (label, test) => {
+  const field = (label: Record<string, any>, test: string) => {
     const el = h("textarea.report-text", {
       maxlength: REPORT_LIMITS.chars,
       rows: 3,
@@ -143,7 +143,7 @@ export function openReport(root, opts) {
     h("legend.visually-hidden", phrase("What is it about?")),
     radios.map(([, label]) => label),
   );
-  const show = (k) => {
+  const show = (k: string) => {
     kind = k;
     throwPart.hidden = k !== "throw";
     feedbackPart.hidden = k !== "feedback";
@@ -180,7 +180,7 @@ export function openReport(root, opts) {
   const scrim = h("div.scrim.report-scrim", body);
   let closed = false;
   let sending = false;
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (!keyNamed("back", e)) return;
     // Settings under it listens for the same key
     e.stopImmediatePropagation();
@@ -207,7 +207,7 @@ export function openReport(root, opts) {
       button(phrase("CANCEL"), close, "", { "data-test": "report-cancel" }),
     );
   };
-  const lock = (on) => {
+  const lock = (on: boolean) => {
     if (pad) pad.disabled = on;
     kinds.disabled = on;
     for (const el of typing) el.disabled = on;

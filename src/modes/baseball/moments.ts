@@ -1,6 +1,7 @@
 // The big moments: what a throw did, said once over the pitch in a word, and the card
 // between halves. A tap, Space, Enter or Escape ends one early. The game waits for each
 // (docs/MODES.md), so they are short: the pitch has already shown the throw.
+import type { ModeContext } from "../types.ts";
 import { phrase } from "../../game/translate.ts";
 import { button, clear, h } from "../../ui/dom.ts";
 import { boxCard } from "./end.ts";
@@ -13,7 +14,7 @@ export const tune = {
 
 // `ctx` places it over the pitch's middle.
 export function flashEl(
-  ctx,
+  ctx: ModeContext,
   { word, sub, tone, ms }: { word?: any; sub?: any; tone?: any; ms?: any },
 ) {
   const mid = ctx.screenOf?.({ x: 0, y: 4 });
@@ -34,12 +35,16 @@ export function flashEl(
   return el;
 }
 
-export function moments(ctx, park) {
-  const name = (X) => ctx.side(X).name;
+export function moments(ctx: ModeContext, park: Record<string, any>) {
+  const name = (X: any) => ctx.side(X).name;
   let end: any = null; // finishes what shows now
 
   // el over the pitch for ms, or until it is ended (a tap anywhere, if `tap`)
-  function show(el, ms, { tap = true }: { tap?: boolean } = {}) {
+  function show(
+    el: any,
+    ms: number | undefined,
+    { tap = true }: { tap?: boolean } = {},
+  ) {
     end?.();
     // one word at a time: "Play ball!" gives way (hud.ts)
     ctx.root.querySelector(".bb-flash")?.remove();
@@ -54,7 +59,7 @@ export function moments(ctx, park) {
         clear(ctx.root);
         done();
       };
-      const key = (e) => {
+      const key = (e: any) => {
         if (!["Escape", " ", "Enter"].includes(e.key) || !tap) return;
         e.preventDefault();
         e.stopPropagation();
@@ -62,7 +67,7 @@ export function moments(ctx, park) {
       };
       end = stop;
       stop.hold = () => clearTimeout(timer);
-      cover?.addEventListener("pointerdown", (e) => {
+      cover?.addEventListener("pointerdown", (e: any) => {
         e.preventDefault();
         stop();
       });
@@ -72,7 +77,7 @@ export function moments(ctx, park) {
     });
   }
 
-  function between(event, view) {
+  function between(event: any, view: Record<string, any>) {
     const words = halfCard(event, view, ctx.need(), name);
     if (!words) return null;
     const ms = words.long ? tune.card : tune.cardShort;
@@ -123,7 +128,7 @@ export function moments(ctx, park) {
   }
 
   return {
-    async play(event, view) {
+    async play(event: any, view: Record<string, any>) {
       const said = flash(event, view, name);
       if (said) {
         if (said.cheer) park.look?.cheer();

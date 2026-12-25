@@ -3,6 +3,8 @@
 // yellow banners between the arches, and a warm floor with every lane's colour down its
 // sides. The walls are set out once, in metres; a frame projects what is ahead of it and
 // fills one path to a colour.
+import type { Ctx, Edges } from "../../render/types.ts";
+import type { Camera } from "../../engine/answers.ts";
 import { projectPoly } from "../../render/camera.ts";
 import { groundRect, polyPath } from "../../render/scenery.ts";
 
@@ -42,26 +44,35 @@ export const tune = {
 // One wall, `length` m along and `top` m high, its bays `bay` m wide from its middle:
 // [colour, polygons], back to front, each polygon [u0, z0, u1, z1, ...] with u from the
 // wall's middle.
-export function setOut(length, bay, top) {
+export function setOut(length: number, bay: number, top: number) {
   const layers: any[] = [];
-  const layer = (colour) => {
+  const layer = (colour: string) => {
     const polys: any[] = [];
     layers.push([colour, polys]);
     return polys;
   };
-  const box = (u0, z0, u1, z1) => [u0, z0, u1, z0, u1, z1, u0, z1];
+  const box = (u0: number, z0: number, u1: number, z1: number) => [
+    u0,
+    z0,
+    u1,
+    z0,
+    u1,
+    z1,
+    u0,
+    z1,
+  ];
   const half = length / 2;
   const n = Math.floor((half - bay / 2) / bay + 1e-6); // whole bays only
   const bays = Array.from({ length: 2 * n + 1 }, (_, i) => (i - n) * bay);
   const T = tune;
   const r = bay / 2 - T.column;
-  const curve = (c, rx, rise) =>
+  const curve = (c: number, rx: number, rise: number) =>
     Array.from({ length: T.steps + 1 }, (_, i) => {
       const a = Math.PI * (1 - i / T.steps);
       return [c + rx * Math.cos(a), T.spring + rise * Math.sin(a)];
     });
   // a band between two such curves, cut in pieces (each convex enough to be clipped)
-  const band = (out, a, b) => {
+  const band = (out: number[][], a: number[][], b: number[][]) => {
     for (let i = 0; i < T.steps; i++)
       out.push([...a[i], ...a[i + 1], ...b[i + 1], ...b[i]]);
   };
@@ -158,14 +169,23 @@ export function setOut(length, bay, top) {
 }
 
 // A wall set out, standing from (x0, y0) to (x1, y1): only what is in the picture.
-export function drawWall(ctx, cam, B, layers, x0, y0, x1, y1) {
+export function drawWall(
+  ctx: Ctx,
+  cam: Camera,
+  B: Edges,
+  layers: any,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+) {
   const L = Math.hypot(x1 - x0, y1 - y0);
   const [ux, uy] = [(x1 - x0) / L, (y1 - y0) / L];
   const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
   const xs: any[] = [];
   const ys: any[] = [];
   const zs: any[] = [];
-  const depth = (u) =>
+  const depth = (u: number) =>
     (mx + ux * u - cam.px) * cam.fx + (my + uy * u - cam.py) * cam.fy;
   for (const [colour, polys] of layers) {
     ctx.fillStyle = colour;
@@ -195,7 +215,14 @@ export function drawWall(ctx, cam, B, layers, x0, y0, x1, y1) {
 }
 
 // A chequered line across the floor, two squares deep, from (x0, y) to (x1, y).
-export function chequerLine(ctx, cam, x0, x1, y, square) {
+export function chequerLine(
+  ctx: Ctx,
+  cam: Camera,
+  x0: number,
+  x1: number,
+  y: number,
+  square: number,
+) {
   groundRect(ctx, cam, x0, y, x1, y + 2 * square, HALL.chequer[0]);
   ctx.fillStyle = HALL.chequer[1];
   ctx.beginPath();
@@ -219,7 +246,7 @@ export function chequerLine(ctx, cam, x0, x1, y, square) {
 export function makeStill() {
   let key = "";
   let kept: any = null; // { canvas, of }: the picture, and the key it is of
-  return (ctx, cam, draw) => {
+  return (ctx: Ctx, cam: Camera, draw: any) => {
     const at = ctx.getTransform?.();
     if (!at || !ctx.canvas || typeof document === "undefined") return draw(ctx);
     const { width, height } = ctx.canvas;

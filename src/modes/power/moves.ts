@@ -7,9 +7,16 @@ const INK = "#16130f",
   PAPER = "#fbf6ea",
   WOOD = "#ecd2a0",
   GOLD = "#f2b705";
-const wrap = (inner) =>
+const wrap = (inner: string) =>
   `<svg viewBox="0 0 48 48" aria-hidden="true" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
-const baton = (x, y, w, h, turn, fill = WOOD) =>
+const baton = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  turn: number,
+  fill = WOOD,
+) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2.6}" fill="${fill}" transform="rotate(${turn} ${x + w / 2} ${y + h / 2})"/>`;
 
 export const BOLT = "M27 3 9 27h12l-3 18 21-26H26z";
@@ -100,11 +107,13 @@ export const MOVES = {
   ),
 };
 
-export const iconOf = (id) => MOVES[id]?.icon ?? boltSvg();
+export const iconOf = (id: string) =>
+  (MOVES as Record<string, any>)[id]?.icon ?? boltSvg();
 // What a move does: the engine's own line for it, else this page's.
-export const doesOf = (m) => phrase(m.words) ?? MOVES[m.id]?.does ?? "";
-export const aimWords = (m) =>
-  MOVES[m.id]?.aim ??
+export const doesOf = (m: Record<string, any>) =>
+  phrase(m.words) ?? (MOVES as Record<string, any>)[m.id]?.does ?? "";
+export const aimWords = (m: Record<string, any>) =>
+  (MOVES as Record<string, any>)[m.id]?.aim ??
   (m.aim === "point"
     ? phrase("Tap a spot on the pitch")
     : phrase("Tap a kubb"));
@@ -124,10 +133,10 @@ const WHY = wordTable({
   target: "Not there",
 });
 // (the engine's one `used` is a turn's limit for Bonus Baton, a game's for the rest)
-export const whyWords = (why, id: any = null) =>
+export const whyWords = (why: string, id: any = null) =>
   WHY[why === "used" && id === "bonus" ? "usedTurn" : why] ??
   phrase("Not right now");
-export function whyNot(m, have) {
+export function whyNot(m: Record<string, any>, have: number) {
   if (m.ok) return "";
   if (m.cost > have) return sentence`${m.cost - have} more`;
   return whyWords(m.why, m.id);
@@ -141,14 +150,14 @@ export function trayOrder(moves: any[] = []) {
 }
 
 // The moves whose cost lies in (was, now]: what an earning just brought within reach.
-export function reached(moves: any[] = [], was, now) {
+export function reached(moves: any[] = [], was: number, now: number) {
   return moves
     .filter((m) => m.cost > was && m.cost <= now)
     .sort((a, b) => a.cost - b.cost);
 }
 
 // The next move to save for: the cheapest one still out of reach.
-export function nextUp(moves: any[] = [], have) {
+export function nextUp(moves: any[] = [], have: number) {
   let best: any = null;
   for (const m of moves)
     if (m.cost > have && (!best || m.cost < best.cost)) best = m;
@@ -174,7 +183,7 @@ export const MULTI = wordTable([
   "FOUR DOWN",
   "FIVE DOWN",
 ]);
-export const multiWord = (n) =>
+export const multiWord = (n: number) =>
   n < 2 ? "" : (MULTI[n] ?? sentence`${n} DOWN`);
 
 // The rules page's order.

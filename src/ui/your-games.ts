@@ -50,14 +50,14 @@ export const GAMES_TEXT = wordTable({
   empty: "Games you play or watch show here, with who was in them and where.",
   play: "PLAY",
   you: "You",
-  withYou: (n) =>
+  withYou: (n: number) =>
     n === 1 ? phrase("1 game with you") : sentence`${n} games with you`,
-  team: (s) => sentence`Team ${s}`,
+  team: (s: string) => sentence`Team ${s}`,
   youWon: "You won",
   youLost: "You lost",
-  sideWon: (s) => sentence`Team ${s} won`,
+  sideWon: (s: string) => sentence`Team ${s} won`,
   over: "Game over",
-  madeBy: (name) => sentence`made by ${name}`,
+  madeBy: (name: string) => sentence`made by ${name}`,
   follow: "FOLLOW",
   following: "FOLLOWING",
   replay: "REPLAY",
@@ -65,7 +65,7 @@ export const GAMES_TEXT = wordTable({
   again: "PLAY HERE AGAIN",
   copied: "Copied the link.",
   guestStrip: "Sign in to keep your games.",
-  guestCome: (n) =>
+  guestCome: (n: number) =>
     n === 1
       ? phrase("Today's game comes with you.")
       : sentence`Today's ${NUMBER[n] ?? n} come with you.`,
@@ -74,11 +74,12 @@ export const GAMES_TEXT = wordTable({
   tryAgain: "TRY AGAIN",
   gone: "That game is not kept any more.",
   how: {
-    king: (t) => sentence`king down on turn ${t}`,
-    "king toppled early": (t) => sentence`king down too soon on turn ${t}`,
-    "king toppled by a thrown kubb": (t) =>
+    king: (t: number) => sentence`king down on turn ${t}`,
+    "king toppled early": (t: number) =>
+      sentence`king down too soon on turn ${t}`,
+    "king toppled by a thrown kubb": (t: number) =>
       sentence`king down by a kubb on turn ${t}`,
-    resigned: (t) => sentence`resigned on turn ${t}`,
+    resigned: (t: number) => sentence`resigned on turn ${t}`,
   },
 });
 const T = GAMES_TEXT;
@@ -95,14 +96,14 @@ const NUMBER = wordTable([
 ]);
 
 const DAY = 864e5;
-const dayStart = (t) => {
+const dayStart = (t: number) => {
   const d = new Date(t);
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 };
 
 // "Today", "Yesterday", a weekday this week ("Tue"), else "2 Dec"
-export function dayWords(at, now = Date.now()) {
+export function dayWords(at: number, now = Date.now()) {
   const days = Math.round((dayStart(now) - dayStart(at)) / DAY);
   if (days <= 0) return phrase("Today");
   if (days === 1) return phrase("Yesterday");
@@ -117,7 +118,7 @@ export function dayWords(at, now = Date.now()) {
 }
 
 // "Today at 7:40 PM", "Tue at 7:40 PM", "2 Dec at 7:40 PM"
-export function whenWords(at, now = Date.now()) {
+export function whenWords(at: number, now = Date.now()) {
   const time = new Date(at).toLocaleTimeString(localeFor("en-US"), {
     hour: "numeric",
     minute: "2-digit",
@@ -128,20 +129,21 @@ export function whenWords(at, now = Date.now()) {
 // A player as a row says them: a bot by its name ("Club Bot"), a deleted account by its
 // tag, a guest by their generated name.
 // A guest's own list keeps names alone.
-export const personName = (p) =>
+export const personName = (p: Record<string, any>) =>
   typeof p === "string"
     ? p
     : (p?.gone ? p?.tag : p?.name) || p?.tag || phrase("Guest");
 
 // The pitch a row is: its name, a Quick Pitch's tag, "Backyard" for a game on a device.
-export const pitchTitle = (g) =>
+export const pitchTitle = (g: Record<string, any>) =>
   g?.pitch?.name ||
   g?.pitch?.tag ||
   (g?.pitch || g?.kind === "pitch" ? T.aPitch : T.backyard);
 
 // "Won with Kai · vs Jo, Noor", "Lost vs Sam", "Watched · Ana vs Lukas"
-export function rowWords(g) {
-  const names = (xs) => (Array.isArray(xs) ? xs : []).map(personName);
+export function rowWords(g: Record<string, any>) {
+  const names = (xs: any[] | undefined) =>
+    (Array.isArray(xs) ? xs : []).map(personName);
   if (g?.kind === "watched") {
     const vs = names(g.vs);
     // the api's `split` is where side A ends; an answer without it, half
@@ -167,10 +169,10 @@ export function rowWords(g) {
 }
 
 // "Today at 7:40 PM · 2 v 2 · king down on turn 11."
-export function gameLine(game, now = Date.now()) {
+export function gameLine(game: Record<string, any>, now = Date.now()) {
   const seats = Array.isArray(game?.players) ? game.players : [];
-  const a = seats.filter((p) => p.side === "A").length;
-  const b = seats.filter((p) => p.side === "B").length;
+  const a = seats.filter((p: { side: string }) => p.side === "A").length;
+  const b = seats.filter((p: { side: string }) => p.side === "B").length;
   const turn = game?.result?.turn;
   const how = game?.result?.how;
   const ended =
@@ -187,7 +189,7 @@ export function gameLine(game, now = Date.now()) {
 }
 
 // "You won", "You lost", or for a game you watched, the side that won
-export function resultWords(game, mySide) {
+export function resultWords(game: Record<string, any>, mySide: string | null) {
   const w = game?.result?.winner;
   if (w !== "A" && w !== "B") return T.over;
   if (mySide === "A" || mySide === "B")
@@ -195,13 +197,13 @@ export function resultWords(game, mySide) {
   return T.sideWon(w);
 }
 
-const pic = (scene, faded = false) =>
+const pic = (scene: any, faded = false) =>
   scenePicture(scene || "day", {
     cls: `pick-pic games-pic${faded ? " games-faded" : ""}`,
   });
 
 export function mountYourGames(
-  section,
+  section: any,
   {
     api = null,
     tags = null,
@@ -235,7 +237,7 @@ export function mountYourGames(
   };
   const status = h("p.games-status", { role: "status" });
 
-  const back = (run) =>
+  const back = (run: ((...args: any[]) => any) | null | undefined) =>
     run
       ? button(T.back, run, "plain games-back", { "data-test": "games-back" })
       : h("a.games-back", { href: "#", "data-test": "games-back" }, T.back);
@@ -262,7 +264,7 @@ export function mountYourGames(
     );
 
   // a row opens its game (signed in), or a guest's pitch game its replay
-  const row = (g, open) =>
+  const row = (g: Record<string, any>, open: any) =>
     h(
       "li.pick-row.games-row",
       { "data-test": "games-row", "data-tag": g.tag ?? null },
@@ -350,7 +352,7 @@ export function mountYourGames(
     const cursor = first ? null : state.next;
     state.asking = api
       .games(cursor)
-      .then((r) => {
+      .then((r: Record<string, any>) => {
         const list = Array.isArray(r?.games) ? r.games : [];
         state.games = first ? list : state.games.concat(list);
         state.next = typeof r?.next === "string" ? r.next : null;
@@ -372,7 +374,7 @@ export function mountYourGames(
 
   // One game: the row's own fields (the pitch's scene, code, faded; the people's faces)
   // with the tag's answer (the result and every seat) and the pitch's record (its maker).
-  async function drawGame(g) {
+  async function drawGame(g: Record<string, any>) {
     section.dataset.game = g.tag;
     clear(section);
     section.append(
@@ -405,14 +407,21 @@ export function mountYourGames(
     drawOne(g, game, record, found.answer?.replay != null);
   }
 
-  function drawOne(g, game, record, kept = false) {
+  function drawOne(
+    g: Record<string, any>,
+    game: Record<string, any>,
+    record: Record<string, any>,
+    kept = false,
+  ) {
     clear(section);
     const who = me();
     const faded = g.pitch?.faded === true;
     const code = faded ? null : (g.pitch?.code ?? null);
     const scene = g.pitch?.scene ?? record?.scene ?? g.scene ?? null;
     const seats = Array.isArray(game.players) ? game.players : [];
-    const mine = seats.find((p) => p.tag && p.tag === who.tag);
+    const mine = seats.find(
+      (p: Record<string, any>) => p.tag && p.tag === who.tag,
+    );
     const mySide = g.kind === "watched" ? null : (mine?.side ?? null);
     const faces = new Map<any, any>();
     for (const p of [...(g.with ?? []), ...(g.vs ?? [])])
@@ -454,7 +463,7 @@ export function mountYourGames(
     )
       offerFollow(follow, code);
 
-    const person = (p) => {
+    const person = (p: Record<string, any>) => {
       const isMe = mine && p === mine;
       const name = p.bot ? p.name || phrase("Bot") : personName(p);
       const king = isMe ? (who.king ?? null) : p.tag ? faces.get(p.tag) : null;
@@ -492,8 +501,8 @@ export function mountYourGames(
           : h("div.games-person-main", ...body),
       );
     };
-    const team = (side) => {
-      const ps = seats.filter((p) => p.side === side);
+    const team = (side: string) => {
+      const ps = seats.filter((p: Record<string, any>) => p.side === side);
       if (!ps.length) return null;
       return h(
         "section.games-team",
@@ -560,14 +569,18 @@ export function mountYourGames(
     status.textContent = "";
   }
 
-  async function offerFollow(slot, code) {
+  async function offerFollow(slot: any, code: any) {
     let list: any = null;
     try {
       list = await finding.watching();
     } catch {
       return;
     }
-    if (!slot.isConnected || list.some((w) => w.code === code)) return;
+    if (
+      !slot.isConnected ||
+      list.some((w: Record<string, any>) => w.code === code)
+    )
+      return;
     const b = button(
       T.follow,
       async () => {

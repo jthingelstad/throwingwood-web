@@ -103,7 +103,7 @@ export class PitchDoors {
   welcomePitch(this: Pitch, doc?: any): any {
     let scene = "day";
     try {
-      scene = sceneId(optionsOf(doc).scene);
+      scene = sceneId(optionsOf(doc).scene)!;
     } catch {
       scene = "day";
     }
@@ -408,7 +408,7 @@ export class PitchDoors {
             location.reload();
           }
         : null,
-      sceneName: (id) => sceneName(sceneId(id)),
+      sceneName: (id: string) => sceneName(sceneId(id)),
       house: houseNames(this.game.engine),
     });
     this.cards.show(card.el, this.game, { modal: true });

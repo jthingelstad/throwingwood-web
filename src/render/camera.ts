@@ -11,7 +11,8 @@
 
 // Express a B-frame camera in the permanent pitch frame while keeping its
 // screen fit. Objects fixed to the shore use the same projection from either end.
-export function oppositeEndCamera(c) {
+import type { CanvasView } from "../game/types.ts";
+export function oppositeEndCamera<C extends Record<string, any>>(c: C) {
   return {
     ...c,
     px: -c.px,
@@ -32,7 +33,7 @@ export const SCREEN_H = 240;
 export const NEAR = 0.05; // camera.tune.near
 
 // The scale rule: { k, ox, oy } for a canvas of width x height CSS px.
-export function frameScale(width, height) {
+export function frameScale(width: number, height: number) {
   const k = Math.min(width / SCREEN_W, height / SCREEN_H);
   return { k, ox: (width - SCREEN_W * k) / 2, oy: (height - SCREEN_H * k) / 2 };
 }
@@ -41,13 +42,13 @@ export function frameScale(width, height) {
 // for a tall canvas, docs/CLIENT.md) or the scale rule. Everything that maps
 // between the frame and the view goes through it, so drawing and the pointer
 // always agree.
-export function viewFit(view) {
+export function viewFit(view: CanvasView) {
   return view.fit || frameScale(view.width, view.height);
 }
 
 // The part of the frame the canvas shows (frame coordinates; wider than
 // 0..400 x 0..240 on a canvas of another shape). fit: as viewFit.
-export function frameBounds(width, height, fit: any = null) {
+export function frameBounds(width: number, height: number, fit: any = null) {
   const { k, ox, oy } = fit || frameScale(width, height);
   return {
     left: -ox / k,
@@ -58,7 +59,12 @@ export function frameBounds(width, height, fit: any = null) {
 }
 
 // camera.toView: right, up, depth.
-export function toView(c, x, y, z) {
+export function toView(
+  c: Record<string, any>,
+  x: number,
+  y: number,
+  z: number,
+) {
   const dx = x - c.px,
     dy = y - c.py,
     dz = z - c.pz;
@@ -70,22 +76,33 @@ export function toView(c, x, y, z) {
 }
 
 // camera.project: [sx, sy, depth] in frame px, or null behind the near plane.
-export function project(c, x, y, z) {
-  const dx = x - c.px,
-    dy = y - c.py,
-    dz = z - c.pz;
-  const d = dx * c.fx + dy * c.fy + dz * c.fz;
+export function project(
+  c: Record<string, any> | undefined,
+  x: number,
+  y: number,
+  z: number,
+) {
+  const dx = x - c!.px,
+    dy = y - c!.py,
+    dz = z - c!.pz;
+  const d = dx * c!.fx + dy * c!.fy + dz * c!.fz;
   if (d < NEAR) return null;
-  const s = c.f / d;
+  const s = c!.f / d;
   return [
-    c.cx + s * (dx * c.rx + dy * c.ry + dz * c.rz),
-    c.cy - s * (dx * c.ux + dy * c.uy + dz * c.uz),
+    c!.cx + s * (dx * c!.rx + dy * c!.ry + dz * c!.rz),
+    c!.cy - s * (dx * c!.ux + dy * c!.uy + dz * c!.uz),
     d,
   ];
 }
 
 // The same point in view (CSS) px: [vx, vy, depth], or null.
-export function projectView(view, c, x, y, z) {
+export function projectView(
+  view: CanvasView,
+  c: Record<string, any>,
+  x: number,
+  y: number,
+  z: number,
+) {
   const p = project(c, x, y, z);
   if (!p) return null;
   const { k, ox, oy } = viewFit(view);
@@ -93,7 +110,7 @@ export function projectView(view, c, x, y, z) {
 }
 
 // A view (CSS px) point back to the frame.
-export function viewToFrame(view, vx, vy) {
+export function viewToFrame(view: CanvasView, vx: number, vy: number) {
   const { k, ox, oy } = viewFit(view);
   return [(vx - ox) / k, (vy - oy) / k];
 }
@@ -101,7 +118,7 @@ export function viewToFrame(view, vx, vy) {
 // Un-project a frame point onto the ground plane z = 0: { x, y } in metres,
 // or null when the ray through it does not come down to the ground in front
 // of the camera (at or above the horizon).
-export function unproject(c, sx, sy) {
+export function unproject(c: Record<string, any>, sx: number, sy: number) {
   const a = (sx - c.cx) / c.f;
   const b = -(sy - c.cy) / c.f;
   // the ray's direction: forward + a right + b up (depth 1 along the axis)
@@ -115,7 +132,12 @@ export function unproject(c, sx, sy) {
 }
 
 // The same from a view (CSS px) point: what the pitch drag needs.
-export function unprojectView(view, c, vx, vy) {
+export function unprojectView(
+  view: CanvasView,
+  c: Record<string, any>,
+  vx: number,
+  vy: number,
+) {
   const [sx, sy] = viewToFrame(view, vx, vy);
   return unproject(c, sx, sy);
 }
@@ -124,10 +146,10 @@ export function unprojectView(view, c, vx, vy) {
 // for the ground) against the near plane and project it. Returns a flat
 // array [x1, y1, x2, y2, ...] of frame px (empty when all behind).
 export function projectPoly(
-  c,
-  xs,
-  ys,
-  zs,
+  c: Record<string, any>,
+  xs: number[],
+  ys: number[],
+  zs: number[] | null,
   n: any = xs.length,
   out: any[] = [],
 ) {
@@ -159,7 +181,15 @@ export function projectPoly(
 }
 
 // camera.projectSegment: [x1, y1, x2, y2] in frame px, or null.
-export function projectSegment(c, x1, y1, z1, x2, y2, z2) {
+export function projectSegment(
+  c: Record<string, any>,
+  x1: number,
+  y1: number,
+  z1: number,
+  x2: number,
+  y2: number,
+  z2: number,
+) {
   let [ax, ay, ad] = toView(c, x1, y1, z1);
   let [bx, by, bd] = toView(c, x2, y2, z2);
   if (ad < NEAR && bd < NEAR) return null;
@@ -184,6 +214,6 @@ export function projectSegment(c, x1, y1, z1, x2, y2, z2) {
 }
 
 // Depth of a world point along the view axis.
-export function depth(c, x, y, z) {
+export function depth(c: Record<string, any>, x: number, y: number, z: number) {
   return (x - c.px) * c.fx + (y - c.py) * c.fy + (z - c.pz) * c.fz;
 }

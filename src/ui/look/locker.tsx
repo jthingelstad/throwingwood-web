@@ -71,19 +71,19 @@ import {
   useModel,
 } from "./page.tsx";
 
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: any) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export const LOCKER_TEXT = wordTable({
   title: "Locker",
   shop: "SHOP",
   shopTitle: "Shop",
   back: "Back to the Locker",
-  chips: (n) => phrase(n === 1 ? "chip" : "chips"),
+  chips: (n: number) => phrase(n === 1 ? "chip" : "chips"),
   // "chips · 2 more chip games today"
-  today: (left, of, paid) => chipGamesLeft(left, paid),
+  today: (left: number, of: any, paid: number) => chipGamesLeft(left, paid),
   yours: "Your emotes",
-  yoursNote: (n, of) => sentence`${n} of ${of}`,
-  favCount: (n) => sentence`${n} of ${emoteTune.favMax} favorites`,
+  yoursNote: (n: any, of: any) => sentence`${n} of ${of}`,
+  favCount: (n: any) => sentence`${n} of ${emoteTune.favMax} favorites`,
   newIn: "New in the shop",
   dayChips: "Your chips today",
   loading: EMOTES_TEXT.loading,
@@ -97,10 +97,11 @@ const T = LOCKER_TEXT;
 export const NEW_IN_SHOP = 3;
 
 // the chips card: the counter, the balance, today's line (Kubb's games and every mode's)
-export function chipsToday(answer) {
+export function chipsToday(answer: Record<string, any>) {
   const kubb = chipGames({ of: 5, ...answer?.today });
   const days = [kubb, ...modeDays(answer)];
-  const sum = (key) => days.reduce((n, d) => n + d[key], 0);
+  const sum = (key: string) =>
+    days.reduce((n, d) => n + (d as Record<string, any>)![key], 0);
   return T.today(sum("left"), sum("of"), sum("paid"));
 }
 
@@ -177,7 +178,7 @@ function Collection({ model }: { model?: any }) {
 }
 
 function NewInShop({ model, onOpen }: { model?: any; onOpen?: any }) {
-  const n = (id) => model.cat.byId.get(id).n;
+  const n = (id: any) => model.cat.byId.get(id).n;
   const ids = marketOrder(model.cat, model.mine)
     .flatMap((g) => g.ids)
     .sort((a, b) => n(b) - n(a))
@@ -214,7 +215,12 @@ function Market({ model, onOpen }: { model?: any; onOpen?: any }) {
 
 // The card's player: the emote sounds over the game's Sound (its sound setting), made
 // once for the tab and let go with it
-function usePreview(model, sound, sounds, reducedMotion) {
+function usePreview(
+  model: any,
+  sound: any,
+  sounds: any,
+  reducedMotion: (...args: any[]) => any,
+) {
   const made = useMemo(() => {
     const own = sounds
       ? null
@@ -343,7 +349,7 @@ export function Locker({
   };
   // the gift card's tap a moment ago is the gesture that lets its sound start
   if (startingCard) unlock();
-  const onOpen = (id, el) => {
+  const onOpen = (id: any, el: any) => {
     unlock();
     opener.current = { id, el };
     setOpen(id);
@@ -465,7 +471,7 @@ export function Locker({
 }
 
 export function openLockerTab(
-  host,
+  host: any,
   {
     api,
     useHere = null,
@@ -520,7 +526,7 @@ export function openLockerTab(
   return {
     el: screen.el,
     model,
-    update(next) {
+    update(next: Record<string, any>) {
       props = { ...props, ...next };
       if (!closed) screen.render(draw());
     },

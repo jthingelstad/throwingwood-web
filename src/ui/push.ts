@@ -36,11 +36,13 @@ function wanted() {
   return true;
 }
 
-export function slide(update, { back = false }: { back?: boolean } = {}) {
+export function slide(update: any, { back = false }: { back?: boolean } = {}) {
   if (!wanted()) return Promise.resolve(update());
   const root = document.documentElement;
   root.dataset.nav = back ? "back" : "push";
-  if (local()) globalThis.__kubbSlides = (globalThis.__kubbSlides ?? 0) + 1;
+  if (local())
+    (globalThis as any).__kubbSlides =
+      ((globalThis as any).__kubbSlides ?? 0) + 1;
   let t;
   try {
     t = document.startViewTransition(update);

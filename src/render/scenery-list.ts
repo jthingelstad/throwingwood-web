@@ -17,7 +17,7 @@ import { BANNERS, BENCHES, BOARDS, COURT_NEIGHBOURS, HALL } from "./court.ts";
 import { tune as arena } from "./arena.ts";
 import { tune as woods } from "./woods.ts";
 
-const plain = (v) => JSON.parse(JSON.stringify(v));
+const plain = (v: Record<string, any>) => JSON.parse(JSON.stringify(v));
 
 export function sceneryList() {
   return plain({

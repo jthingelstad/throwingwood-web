@@ -55,9 +55,11 @@ export const BOT_WORDS = Object.freeze({
 });
 
 // The words to show for today's `words`: the bot row while `bots` is on, else `words`.
-export const bot = (words) =>
+export const bot = (words: string) =>
   phrase(
-    botsOn() && Object.hasOwn(BOT_WORDS, words) ? BOT_WORDS[words] : words,
+    botsOn() && Object.hasOwn(BOT_WORDS, words)
+      ? (BOT_WORDS as Record<string, any>)[words]
+      : words,
   );
 
 // The side the game plays, named by its level (Jamie, 2026-12-09, the canvas's Words
@@ -69,28 +71,29 @@ const BOT_LEVEL = Object.freeze({
   club: "Club",
   pro: "Pro",
 });
-export function botName(level) {
+export function botName(level: string | null) {
   if (!botsOn()) return phrase("Computer");
-  return Object.hasOwn(BOT_LEVEL, level)
-    ? phrase(`${BOT_LEVEL[level]} Bot`)
+  return Object.hasOwn(BOT_LEVEL, level!)
+    ? phrase(`${(BOT_LEVEL as Record<string, any>)[level!]} Bot`)
     : phrase("Bot");
 }
 // Called only for computer seats. Keep the engine's name for validation,
 // saves and replay. A previously generated seat keeps its original name.
-export function seatLabel(name) {
-  return name?.replace(/^(Beginner|Club|Pro) Bot(?= [1-9]\d?$|$)/, (label) =>
-    phrase(label),
+export function seatLabel(name: string) {
+  return name?.replace(
+    /^(Beginner|Club|Pro) Bot(?= [1-9]\d?$|$)/,
+    (label: string) => phrase(label),
   );
 }
 // A name as a page shows it: the match's "Computer" is the level's bot, any other
 // name (a person's, a seat's generated one) is itself.
-export const shownSide = (name, level) =>
+export const shownSide = (name: string | null, level: string | null) =>
   name === "Computer" ? botName(level) : name;
 // The level of the side a match's start names "Computer" (a match against the
 // computer: its player's level), else the match's `computer` option, else null. The
 // start is a snapshot as the trail keeps it (JSON text, the options under `opts`), or
 // the options themselves.
-export function botLevelOf(start) {
+export function botLevelOf(start: any) {
   let s = start;
   if (typeof s === "string")
     try {
@@ -112,7 +115,7 @@ export function botLevelOf(start) {
 // A name that says Bot itself, as the engine names a computer player since 3.0.3 ("Club
 // Bot", "Club Bot 2"; its core/botnames): shown as it is, with no bot mark and no level
 // beside it (the level is in the name). A generated seat name keeps the mark.
-export const saysBot = (name) =>
+export const saysBot = (name: string) =>
   typeof name === "string" &&
   /^(Beginner|Club|Pro) Bot( [1-9]\d?)?$/.test(name.trim());
 
@@ -126,7 +129,7 @@ export const saysBot = (name) =>
 // player, else null. Four or more keep the engine's name: six joined filled a phone's end
 // card and the line over the pitch.
 const JOINED_MAX = 3;
-export function sideNamesOf(start) {
+export function sideNamesOf(start: any) {
   let s = start;
   if (typeof s === "string")
     try {
@@ -138,14 +141,14 @@ export function sideNamesOf(start) {
   let out: any = null;
   for (const side of ["A", "B"]) {
     const t = o?.teams?.[side];
-    const names = (t?.players ?? []).map((p) => {
+    const names = (t?.players ?? []).map((p: Record<string, any>) => {
       const name = typeof p === "string" ? p : p?.name;
       return p?.cpu && typeof name === "string" ? seatLabel(name) : name;
     });
     // the start keeps the engine's own default, "Team A", where no name was given
     const own = t?.name != null && t.name !== `Team ${side}`;
     if (own || names.length < 2) continue;
-    if (!names.every((n) => typeof n === "string" && n)) continue;
+    if (!names.every((n: string) => typeof n === "string" && n)) continue;
     out ??= {};
     out[`Team ${side}`] =
       names.length > JOINED_MAX

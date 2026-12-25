@@ -1,3 +1,4 @@
+import type { Doc } from "../net/types.ts";
 import { sentence, wordTable } from "../game/translate.ts";
 import { localize } from "../game/messages.ts";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
@@ -40,27 +41,27 @@ export const PITCH_WORDS = wordTable({
   get shareTitle() {
     return localize("sharePitch.modeTitle");
   },
-  shareText: (name) => localize("sharePitch.modeMessage", { name }),
-  away: (name) =>
+  shareText: (name: any) => localize("sharePitch.modeMessage", { name }),
+  away: (name: any) =>
     sentence`${name} is away. It is their turn: it keeps for a week.`,
   // a week without a throw from the one the game waits for
-  longTitle: (name) => sentence`${name} has not thrown for a week`,
-  longText: (name) =>
+  longTitle: (name: any) => sentence`${name} has not thrown for a week`,
+  longText: (name: any) =>
     sentence`You can keep waiting, or end the game now. It counts as a win for you, as if ${name} had resigned.`,
-  longLine: (name) => sentence`${name} has not thrown for a week.`,
+  longLine: (name: any) => sentence`${name} has not thrown for a week.`,
   end: "END THE GAME",
   // a blind opening throw this device does not hold (Pitch.missingSeal)
   elsewhere: "Your opening throw is on another device",
   elsewhereText:
     "Open this game on the device you threw on. If you cannot, you can end the game. It will not count.",
   // a game begun under rules the mode has changed since (its `rev`)
-  changedHost: (mode) =>
+  changedHost: (mode: string) =>
     sentence`${mode}'s rules changed while this game was being played, so it cannot go on. Start a new one here: you both stay on this pitch.`,
-  changedGuest: (mode, host) =>
+  changedGuest: (mode: string, host: string) =>
     sentence`${mode}'s rules changed while this game was being played, so it cannot go on. ${host} can start a new one here, or you can make one of your own.`,
   wait: "WAIT",
   // a race with a racer who has gone: it starts once both are here
-  waitFor: (name) => sentence`Waiting for ${name}`,
+  waitFor: (name: string) => sentence`Waiting for ${name}`,
   waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
@@ -73,8 +74,8 @@ const DAY = 24 * 3600 * 1000;
 // time, a Kubb pitch asks nothing (Pitch.movedHere), and a watcher who gets there before
 // any player tries again (Pitch.waitForOthers).
 export function pitchHref(
-  code,
-  variant,
+  code: string,
+  variant: string | null,
   {
     moved = false,
     here = globalThis.location,
@@ -91,8 +92,8 @@ export function pitchHref(
 }
 
 // The side a member with no place takes on `doc`, or null when both are taken (they watch).
-export function freeSide(doc, you) {
-  const l = lobbyOf(doc);
+export function freeSide(doc: Record<string, any>, you: string) {
+  const l = lobbyOf(doc as Doc);
   if (l.started || l.teams.A.includes(you) || l.teams.B.includes(you))
     return null;
   return ["A", "B"].find((s) => l.teams[s].length === 0) ?? null;
@@ -101,7 +102,7 @@ export function freeSide(doc, you) {
 // how long a full lobby is "about to start" before the friend's page asks why it has not
 const LATE_START_MS = 5000;
 
-export function startModePitch(env) {
+export function startModePitch(env: any) {
   const p = new ModePitch(env);
   p.begin();
   return p;
@@ -145,7 +146,7 @@ export class ModePitch extends LanePitch {
   declare watchTogo: any;
 
   // env: Pitch's, and { mod, games() }
-  constructor(env) {
+  constructor(env: Record<string, any>) {
     super({ ...env, badges: null });
     this.variant = env.mod.id;
     // asks the api whether the mode is paused
@@ -153,7 +154,7 @@ export class ModePitch extends LanePitch {
     // a seat here follows the account, so a signed-in player's card is worth waiting for
     if (profileSignedIn()) this.cardWaitMs = 15000;
     // a race's throw goes out at its release where the race is in its lanes' own order
-    this.game.sendRace = (actions) => this.sendRace(actions);
+    this.game.sendRace = (actions: any) => this.sendRace(actions);
     this.game.useMode(env.mod, {
       actions: {
         ...(this.observe ? {} : { again: () => this.rematch(true) }),
@@ -233,7 +234,12 @@ export class ModePitch extends LanePitch {
       this.stop({
         title: T.notMade,
         text:
-          { "slow-down": T.slowDown, variant: T.paused }[why] ?? T.notMadeText,
+          (
+            { "slow-down": T.slowDown, variant: T.paused } as Record<
+              string,
+              any
+            >
+          )[why] ?? T.notMadeText,
         again: why !== "variant",
         test: "mode-not-made",
       });
@@ -310,7 +316,7 @@ export class ModePitch extends LanePitch {
     this.stop({ title: T.gone, text: T.goneText, test: "mode-no-pitch" });
   }
 
-  joinFailed(err) {
+  joinFailed(err: Record<string, any>) {
     if (err?.code === "variant") {
       if (err.why === "other" && err.variant) {
         this.shut();
@@ -339,7 +345,7 @@ export class ModePitch extends LanePitch {
       this.stop({ title: T.closed, text: DOOR_WORDS.soon, test: "mode-soon" });
       return this.room.close();
     }
-    this.room.on("end", (e) => this.onEnd(e));
+    this.room.on("end", (e: any) => this.onEnd(e));
     clearTimeout(this.stuckTimer);
     this.closePinGate();
     if (this.stuckNote && this.lobby.noteText === this.stuckNote)
@@ -374,7 +380,7 @@ export class ModePitch extends LanePitch {
       start: () => this.start(),
       other: () => this.playOther(),
       options: () => this.options,
-      pick: (option, value) => this.pickOption(option, value),
+      pick: (option: any, value: any) => this.pickOption(option, value),
       listed: () => !!profileSignedIn() && !this.record?.quick,
       games: this.games,
       home: this.home,
@@ -390,9 +396,9 @@ export class ModePitch extends LanePitch {
 
   // The host picks one while they wait. It is remembered for the next game too; the
   // document has it for this pitch's games, a rematch among them.
-  async pickOption(option, value) {
+  async pickOption(option: string, value: string | number) {
     setModeOption(this.variant, option, value);
-    await this.write((d) =>
+    await this.write((d: Record<string, any>) =>
       this.room.isHost()
         ? this.withOptions(d, { ...d.variantOptions, [option]: value })
         : undefined,
@@ -401,7 +407,7 @@ export class ModePitch extends LanePitch {
   }
 
   // `doc` with `picked` of the options, or undefined when that changes nothing.
-  withOptions(doc, picked) {
+  withOptions(doc: any, picked: Record<string, any> | null) {
     if (!this.options.length) return undefined;
     return setOptions(doc, {
       variantOptions: pickedOptions(this.options, picked),
@@ -461,9 +467,9 @@ export class ModePitch extends LanePitch {
     if (l.started) return;
     if (freeSide(r.doc, this.you)) {
       this.filling = true;
-      await this.write((d) => {
+      await this.write((d: Record<string, any>) => {
         const side = d?.variant === this.variant && freeSide(d, this.you);
-        const next = side ? joinTeam(d, this.you, side) : undefined;
+        const next = side ? joinTeam(d as Doc, this.you, side) : undefined;
         // a pitch this player made begins with what they picked last
         const mine = this.madeHere || this.record?.mine;
         return next && mine && !l.n && r.isHost()
@@ -493,13 +499,13 @@ export class ModePitch extends LanePitch {
 
   // The pitch starts no game of a paused mode (PROTOCOL.md section 4e): the lobby says that
   // alone. The host's page is told as it starts one; the other asks once a start is late.
-  startStopped(why) {
+  startStopped(why: string) {
     if (why !== "variant") return false;
     this.stopped = true;
     this.lobby.shut(T.paused);
     return true;
   }
-  askPaused(n) {
+  askPaused(n: number) {
     if (this.askedFor === n) return;
     this.askedFor = n;
     setTimeout(async () => {
@@ -513,7 +519,7 @@ export class ModePitch extends LanePitch {
   }
 
   // the mode is back: the host's page, opened again, began a game
-  onStart(e) {
+  onStart(e: any) {
     if (this.stopped) {
       this.stopped = false;
       this.lobby.shut(null);
@@ -536,7 +542,7 @@ export class ModePitch extends LanePitch {
   // A mode that opens with a throw to go plays its blind form, as Kubb's pitches do: neither
   // player sees the other's first, and two pages agree on it to the last bit (the open form
   // keeps 22.0 where a page that got it as JSON has 22). A mode without one ignores it.
-  matchSetup(opts) {
+  matchSetup(opts: { seed: number }) {
     Object.assign(opts, { togoBlind: true }, this.mod.match ?? {});
   }
 
@@ -588,7 +594,9 @@ export class ModePitch extends LanePitch {
     if (!togo && need?.kind !== "throw" && need?.kind !== "variant")
       return null;
     if (game.phase === "play" || game.engine.job || game.behind()) return null;
-    const side = { A: "B", B: "A" }[playingSide(this.ctx(), this.you)];
+    const side = ({ A: "B", B: "A" } as Record<string, any>)[
+      playingSide(this.ctx(), this.you)
+    ];
     // (the pitch says a time only while the opening throw waits on the other side)
     if (side && togo) return need.thrown?.[side] ? null : side;
     if (!side || need.side !== side) return null;
@@ -678,8 +686,10 @@ export class ModePitch extends LanePitch {
     const rules = setup?.variantOptions?.rules;
     if (rules == null) return false;
     const list = this.game.engine.call("modes", {})?.modes ?? [];
-    const def = list.find((m) => m.id === this.variant);
-    const game = def?.games?.find((g) => g.id === setup.game);
+    const def = list.find((m: Record<string, any>) => m.id === this.variant);
+    const game = def?.games?.find(
+      (g: { id: string; rules: number }) => g.id === setup.game,
+    );
     return !!game && game.rules !== rules;
   }
 
@@ -731,7 +741,7 @@ export class ModePitch extends LanePitch {
 
   // A seat here follows the account, so the throw is most likely safe on another of the
   // player's devices: going back to that one comes first.
-  lostSealCard(giveUp) {
+  lostSealCard(giveUp: () => void) {
     return {
       kicker: this.mod.name,
       title: T.elsewhere,
@@ -749,7 +759,7 @@ export class ModePitch extends LanePitch {
     return super.endTogo();
   }
 
-  onNeed(need) {
+  onNeed(need: Record<string, any>) {
     setTimeout(() => this.drain(), 0);
     this.renderNet();
     this.watchTogo();

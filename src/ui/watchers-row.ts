@@ -21,8 +21,8 @@ import { LOBBY_TEXT as L } from "./lobby-words.ts";
 
 export const WATCHERS_TEXT = {
   label: L.watching,
-  one: (name) => sentence`${name}, watching`,
-  more: (n) => sentence`${n} more watching`,
+  one: (name: any) => sentence`${name}, watching`,
+  more: (n: any) => sentence`${n} more watching`,
 };
 
 const GAP = 8; // px between the row and what stands over it
@@ -54,20 +54,25 @@ export class WatchersRow {
     );
   }
 
-  set(list, shown = true) {
+  set(list: any[], shown = true) {
     const on = shown && list.length > 0;
     this.el.hidden = !on;
     if (!on) return;
     this.place();
     // drawn again only when who watches (or how they look) changes
     const key = JSON.stringify(
-      list.map((w) => [w.id, w.name, w.face?.card?.king ?? null, !!w.you]),
+      list.map((w: Record<string, any>) => [
+        w.id,
+        w.name,
+        w.face?.card?.king ?? null,
+        !!w.you,
+      ]),
     );
     if (key === this.key) return;
     this.key = key;
     const seen = list.slice(0, this.max);
     const rest = list.slice(this.max);
-    const btn = (w) =>
+    const btn = (w: Record<string, any>) =>
       h(
         "button.watcher",
         {
@@ -116,7 +121,8 @@ export class WatchersRow {
       return;
     }
     const me = this.el.getBoundingClientRect();
-    const beside = (b) => b.left < r.left + me.width && b.right > r.left;
+    const beside = (b: Record<string, any>) =>
+      b.left < r.left + me.width && b.right > r.left;
     let top = r.bottom + GAP;
     // the steps' room is kept while they hide (a throw in flight): the faces stand still
     const steps = root

@@ -3,13 +3,20 @@
 // A is home. The view after a half is already the next half's. Six innings, Andy
 // Terveer's rules, but for the two of nine at the end.
 const INNINGS = 6;
-const line = (innings, K = 0, LS = 0, length = INNINGS) => ({
+const line = (innings: number[], K = 0, LS = 0, length = INNINGS) => ({
   innings: Array.from({ length }, (_, i) => innings[i] ?? null),
-  R: innings.reduce((n, r) => n + (r ?? 0), 0),
+  R: innings.reduce((n: number, r: number) => n + (r ?? 0), 0),
   K,
   LS,
 });
-const box = (batons, hits, runs, kings, strikeouts, left) => ({
+const box = (
+  batons: number,
+  hits: number,
+  runs: number,
+  kings: number,
+  strikeouts: number,
+  left: number,
+) => ({
   batons,
   hits,
   runs,
@@ -73,12 +80,12 @@ const tied = {
   box: { ...late.box, A: box(34, 21, 10, 1, 2, 1) },
   throwoff: { round: 1 },
 };
-const toss = (side, n, of) => ({
+const toss = (side: string, n: number, of: number) => ({
   kind: "throw",
   side,
   setup: { kind: "toss", projectile: "kubb", n, of },
 });
-const over = (winner, how) => ({ kind: "over", winner, how });
+const over = (winner: string, how: string) => ({ kind: "over", winner, how });
 
 const steps = [
   { label: "Lag", view: { ...base, phase: "lag" } },
@@ -313,7 +320,7 @@ export default {
   steps,
   // an action the module sends, answered as the engine might: the next view, or
   // { ok: false, why }
-  act: (action, view) =>
+  act: (action: Record<string, any>, view: any) =>
     action.act === "choose"
       ? {
           ...view,

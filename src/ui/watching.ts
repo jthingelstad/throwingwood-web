@@ -33,7 +33,12 @@ export class WatchCard {
   declare gamesOn: boolean;
 
   // hooks: { replay(), join(), home() }
-  constructor(cards, game, hooks, { code }: { code?: any }) {
+  constructor(
+    cards: Record<string, any>,
+    game: Record<string, any>,
+    hooks: Record<string, any>,
+    { code }: { code?: any },
+  ) {
     this.cards = cards;
     this.game = game;
     this.hooks = hooks;
@@ -63,7 +68,7 @@ export class WatchCard {
     });
     // the pitch's games, from two (src/ui/games-list.ts)
     this.games = new GamesList({
-      link: (n) => `${linkOrigin()}/p/${code}#${n}`,
+      link: (n: any) => `${linkOrigin()}/p/${code}#${n}`,
     });
     this.el = h(
       "div.card.options.lobby.watch-card",
@@ -117,14 +122,14 @@ export class WatchCard {
     if (this.closeFn) this.closeFn();
   }
 
-  setReplay(on) {
+  setReplay(on: any) {
     this.replayOn = on;
     this.replayBtn.hidden = !on || this.gamesOn;
   }
 
   // the pitch's games (src/replay/games.ts): listed from two, in place of WATCH THE
   // LAST MATCH
-  setGames(lines, watch, now = Date.now()) {
+  setGames(lines: any, watch: any, now = Date.now()) {
     this.gamesOn = this.games.set(lines, watch);
     this.replayBtn.hidden = !this.replayOn || this.gamesOn;
     const t = tonight(lines, now);
@@ -132,12 +137,12 @@ export class WatchCard {
     this.tonightEl.hidden = !t;
   }
 
-  setLast(text) {
+  setLast(text: string) {
     this.lastLine.textContent = text || "";
     this.lastLine.hidden = !text;
   }
 
-  say(text) {
+  say(text: string) {
     this.note.textContent = text || "";
     this.note.hidden = !text;
   }
@@ -148,9 +153,9 @@ export class WatchCard {
   setName() {}
 
   // st: as Lobby.update's
-  update(st) {
+  update(st: Record<string, any>) {
     const l = lobbyOf(st.doc);
-    let scene = "day";
+    let scene: any = "day";
     try {
       scene = sceneId(optionsOf(st.doc).scene);
     } catch {
@@ -163,17 +168,17 @@ export class WatchCard {
     });
     this.scene = scene;
     this.showScene();
-    const byId = new Map(st.members.map((m) => [m.id, m]));
+    const byId = new Map(st.members.map((m: Record<string, any>) => [m.id, m]));
     clear(this.teamsBox);
     let players = 0;
     for (const side of ["A", "B"]) {
       // members by their names, and a computer seat by its own (a seat is no member)
       const names = l.teams[side]
-        .map((id) =>
+        .map((id: string) =>
           byId.has(id) ? st.nameOf(id) : isSeat(id) ? st.seatName?.(id) : null,
         )
         .filter(Boolean);
-      players += l.teams[side].filter((id) => byId.has(id)).length;
+      players += l.teams[side].filter((id: string) => byId.has(id)).length;
       this.teamsBox.append(
         h(
           "p.watch-team",
@@ -191,7 +196,7 @@ export class WatchCard {
     const watching = watchersOf(st.members, l.teams);
     clear(this.watchList);
     this.watchList.append(h("span.opt-label", phrase("Watching ")));
-    watching.forEach((m, i) => {
+    watching.forEach((m: Record<string, any>, i: number) => {
       if (i) this.watchList.append(", ");
       this.watchList.append(
         h(

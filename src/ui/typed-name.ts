@@ -42,7 +42,7 @@ export const TYPED_WORDS = wordTable({
   hint: "Up to 24 letters. Every name is checked to keep the game family friendly.",
   ok: "Looks good. It is checked when you save.",
   suggest: "Try one of these:",
-  take: (name) => sentence`Use ${name}`,
+  take: (name: any) => sentence`Use ${name}`,
   why: wordTable({
     short: "That name is too short.",
     long: "That name is too long.",
@@ -140,7 +140,7 @@ export function typedNameField({
   }
   input.addEventListener("input", live);
 
-  function suggest(list) {
+  function suggest(list: any) {
     const good = (Array.isArray(list) ? list : [])
       .filter((n) => typeof n === "string" && n)
       .slice(0, 3);
@@ -179,7 +179,7 @@ export function typedNameField({
       input.focus();
       return false;
     },
-    refused(err) {
+    refused(err: Record<string, any>) {
       if (err?.code !== "bad-name" || typeof err.body?.why !== "string")
         return false;
       said.textContent =

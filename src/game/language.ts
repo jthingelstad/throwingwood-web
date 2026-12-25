@@ -89,7 +89,7 @@ export function createLanguage() {
     write(undefined);
   }
 
-  async function write(value: string | undefined) {
+  async function write(value: string | undefined | null) {
     const serial = ++revision;
     const id = account.id;
     const deviceLanguage = system;
@@ -191,7 +191,7 @@ export function createLanguage() {
       changed();
       report();
     },
-    select(value: string, openedFor: number) {
+    select(value: string | null, openedFor: number) {
       if (
         openedFor !== owner ||
         pending !== undefined ||

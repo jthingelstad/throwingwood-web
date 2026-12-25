@@ -111,7 +111,7 @@ const SCENES = [
   "mars",
 ];
 // The action for a scene id of the engine's catalogue, or null (never sent as text).
-export const sceneAction = (id: string) =>
+export const sceneAction = (id: string | null | undefined) =>
   SCENES.includes(id) ? `scene_${id}` : null;
 // The action for the computer's level, or null for Kid and anything else.
 export const opponentAction = (level: string) =>

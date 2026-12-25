@@ -33,7 +33,7 @@ const RAISING = wordRows([
 
 // The device rows' view of a Game and its Sound: read as each row is drawn, so the
 // Settings card, drawn again after a pick, shows the values as they now are.
-function gameDevice(game, sound) {
+function gameDevice(game: Record<string, any>, sound: Record<string, any>) {
   return {
     names: game.names,
     get name() {
@@ -43,15 +43,15 @@ function gameDevice(game, sound) {
     get profile() {
       return profileName();
     },
-    setName: (t) => game.setPlayerName(t),
+    setName: (t: any) => game.setPlayerName(t),
     get meterSide() {
       return game.meterSide;
     },
-    setMeterSide: (v) => game.setMeterSide(v),
+    setMeterSide: (v: any) => game.setMeterSide(v),
     get throwLevel() {
       return game.throwLevel;
     },
-    setThrowLevel: (v) => game.setThrowLevel(v),
+    setThrowLevel: (v: any) => game.setThrowLevel(v),
     // why the throw cannot change now (a match on a pitch), or null
     get throwLocked() {
       return game.standardOnly ? say("race") : (game.throwLocked?.() ?? null);
@@ -64,7 +64,7 @@ function gameDevice(game, sound) {
       return sound?.muted;
     },
     setMuted: sound
-      ? (on) => {
+      ? (on: any) => {
           sound.unlock();
           sound.setMuted(on);
         }
@@ -93,7 +93,7 @@ export class Menu {
 
   // hooks: { game, sound, howto, home, resign?, scene?, sheet?, rules?, report?, view?, release?: { text, detail }, mode }
   // view: { get() -> "wide" | "thrower", set(v) }
-  constructor(root, hooks) {
+  constructor(root: any, hooks: Record<string, any>) {
     this.hooks = hooks;
     // MENU as a word inside the header's plate (src/game/hud.ts menuSlot)
     this.btn = h(
@@ -122,7 +122,7 @@ export class Menu {
       "aria-label": phrase("Menu"),
     });
     const scrim = h("div.scrim.menu-scrim", body);
-    scrim.addEventListener("pointerdown", (e) => {
+    scrim.addEventListener("pointerdown", (e: any) => {
       if (e.target === scrim) this.close();
     });
     this.settings = null;
@@ -139,7 +139,7 @@ export class Menu {
       // the release label, "0.2.0 (0.8.1)"
       const r = this.hooks.release;
       const release = typeof r === "string" ? { text: r } : r?.text ? r : null;
-      const act = (fn) => () => {
+      const act = (fn: (...args: any[]) => any) => () => {
         this.close();
         fn();
       };
@@ -176,7 +176,7 @@ export class Menu {
             })
           : null,
       ].filter(Boolean);
-      const row = (test, label, control) =>
+      const row = (test: string, label: any, control: any) =>
         h(
           "div.opt",
           { "data-test": test },
@@ -281,7 +281,7 @@ export class Menu {
     this.el = scrim;
     this.body = body;
     this.btn.setAttribute("aria-expanded", "true");
-    this.esc = (e) => {
+    this.esc = (e: any) => {
       if (!keyNamed("back", e)) return;
       if (this.settings) this.closeSettings();
       else if (this.asking) this.askResign(false);
@@ -337,7 +337,7 @@ export class Menu {
   // Settings from the menu: the device's rows as a card of their own in the menu's
   // place, DONE (or Escape) back to the menu.
   // Practice's Scene tiles.
-  practiceRows(game) {
+  practiceRows(game: Record<string, any>) {
     const scene = sceneId(game.viewData?.scene);
     let card;
     try {
@@ -345,8 +345,8 @@ export class Menu {
     } catch {
       return [];
     }
-    const sceneRow = card.rows.find(([k]) => k === "scene");
-    const name = sceneRow[2].find(([v]) => v === scene)?.[1] ?? scene;
+    const sceneRow = card.rows.find(([k]: any[]) => k === "scene");
+    const name = sceneRow[2].find(([v]: any[]) => v === scene)?.[1] ?? scene;
     // the Scene row: the scene as a plate, CHANGE opens the scene picker (2.1.2)
     return [
       h(
@@ -365,7 +365,7 @@ export class Menu {
               game,
               go: () => SCENE_TEXT.done,
               test: "menu-scene-picker",
-              onPick: (v) => {
+              onPick: (v: string | number | null | undefined) => {
                 if (v === scene) return;
                 this.hooks.scene(v);
                 this.render?.();

@@ -47,7 +47,7 @@ export const YOU_TAB_TEXT = wordTable({
   games: "games",
   won: "won",
   pitches: "pitches",
-  badges: (n) => (n === 1 ? phrase("1 BADGE") : sentence`${n} BADGES`),
+  badges: (n: number) => (n === 1 ? phrase("1 BADGE") : sentence`${n} BADGES`),
   noBadges: "NO BADGES YET",
   gamesRow: "Games and replays",
   gamesLine: "Every game you played",
@@ -66,13 +66,13 @@ const T = YOU_TAB_TEXT;
 // the badges' strip shows this many coins (the board's four, six wide)
 export const STRIP_COINS = 6;
 
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: number) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 // Games and won from the badges' own counters (Played and Winner count every game and
 // every win); null until the badges are in
-export function youNumbers(model, listed) {
+export function youNumbers(model: Record<string, any> | null, listed: any) {
   const by = new Map<any, any>(
-    (model?.badges ?? []).map((b) => [b.id, b.count]),
+    (model?.badges ?? []).map((b: Record<string, any>) => [b.id, b.count]),
   );
   if (!model || !by.has("played")) return null;
   const games = by.get("played") ?? 0;
@@ -186,7 +186,7 @@ export function You({
           onClick={onBadges}
         >
           <span class="lk-you-coins">
-            {newestBadges(badges, STRIP_COINS).map((b) => (
+            {newestBadges(badges, STRIP_COINS).map((b: Record<string, any>) => (
               <Art
                 key={b.id}
                 cls="lk-coin"
@@ -255,7 +255,7 @@ export function You({
 // The tab: closes itself ("signed-out") when the account goes, after it was shown; a
 // first sign-in opens the card editor once
 export function openYouTab(
-  host,
+  host: any,
   {
     model,
     first = false,

@@ -2,6 +2,9 @@
 // colour with the sender's number over it, drops in where it lands, and the ground says how
 // full it is and carries a crack for each one you have. The engine's lane says which kubbs
 // they are (`field`: { id, from, at, x, y }); this draws them, and moves nothing it counts.
+import type { Ctx, Edges } from "../../render/types.ts";
+import type { Camera, Item } from "../../engine/answers.ts";
+import type { Race } from "./race.ts";
 import { project } from "../../render/camera.ts";
 import { groundLines, groundRect } from "../../render/scenery.ts";
 import { INK } from "../../render/palette.ts";
@@ -14,8 +17,9 @@ export const tune = {
   flash: 700, // ms the field flashes as it cracks
 };
 
-const mix = (hex, to, t) => {
-  const at = (h, i) => parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
+const mix = (hex: string, to: string, t: number) => {
+  const at = (h: string, i: number) =>
+    parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16);
   const c = [0, 1, 2].map((i) =>
     Math.round(at(hex, i) + (at(to, i) - at(hex, i)) * t),
   );
@@ -24,7 +28,7 @@ const mix = (hex, to, t) => {
 
 // A whole kubb painted in a colour: the wood's tones (world.ts DAY_PAINT.wood).
 const woods = new Map<any, any>();
-export function woodOf(colour) {
+export function woodOf(colour: string) {
   let w = woods.get(colour);
   if (!w) {
     const deep = mix(colour, "#16130f", 0.35);
@@ -44,11 +48,12 @@ export function woodOf(colour) {
   return w;
 }
 
-const near = (it, k) => Math.hypot(it.x - k.x, it.y - k.y) < 0.02;
+const near = (it: Record<string, any>, k: Record<string, any>) =>
+  Math.hypot(it.x - k.x, it.y - k.y) < 0.02;
 
 // race: this match's Race.
 export function makeField(
-  race,
+  race: Race,
   { reduced = false }: { reduced?: boolean } = {},
 ) {
   const from = new Map<any, any>(); // a kubb's id -> the lane it came from, kept while it flies off
@@ -59,7 +64,7 @@ export function makeField(
   let list: any[] = [];
 
   // What a kubb of the field is doing now: 0 not here yet, 1 down, between: falling.
-  function fall(k, now, t) {
+  function fall(k: Record<string, any>, now: number, t: number) {
     const key = `${k.id}@${k.at}`;
     let at = landed.get(key);
     if (at == null) {
@@ -88,7 +93,7 @@ export function makeField(
   return {
     // The pieces as this game shows them: a sent kubb in its sender's colour, in the air
     // until it lands. (world.ts `pieces`; the small map's too.)
-    pieces(items) {
+    pieces(items: Record<string, any>[]) {
       if (!race?.view?.many) return items;
       see();
       const now = performance.now();
@@ -142,15 +147,15 @@ export function makeField(
     },
 
     // Under the pieces: how full the field is, the cracks in it, a ring where one lands.
-    ground(ctx, cam, kx, B, turned) {
+    ground(ctx: Ctx, cam: Camera, kx: number, B: Edges, turned: boolean) {
       const lane = race?.view?.many ? race.mine : null;
       if (!lane) return;
       const now = performance.now();
       // (as it is told: the baton in the air has changed nothing yet)
       const f = fieldOf(race.view, race.seen()?.lanes?.[race.side] ?? lane);
       if (show) f.n = show.field.length;
-      const Y = (y) => (turned ? 8 - y : y);
-      const X = (x) => (turned ? -x : x);
+      const Y = (y: number) => (turned ? 8 - y : y);
+      const X = (x: number) => (turned ? -x : x);
       const flash = Math.max(0, 1 - (now - crackedAt) / tune.flash);
       const left = f.max - f.n;
       const alpha = flash
@@ -221,7 +226,7 @@ export function makeField(
     // Over the pieces: the sender's number on a small plate above each, clear of the kubbs
     // and of each other (sent kubbs land close together): one with no room over its own kubb
     // goes higher, on a stem down to it.
-    tags(ctx, cam, kx, items) {
+    tags(ctx: Ctx, cam: Camera, kx: number, items: Item[]) {
       const kubbs: any[] = [];
       for (const it of items ?? []) {
         if (it.kind !== "kubb" || it.toppled) continue;
@@ -286,14 +291,18 @@ export function makeField(
 // Where each number goes: { x, y } its middle, over its kubb (x, y the kubb's top), moved up
 // past any standing kubb (`bodies`) and any number already laid. The farthest first: it is
 // highest on the screen, so the nearer ones go over it. Screen units, `gap` between two.
-export function layTags(tags, bodies, gap) {
+export function layTags(
+  tags: Record<string, any>[],
+  bodies: Record<string, any>[],
+  gap: number,
+) {
   const laid: any[] = [];
   const order = [...tags].sort(
     (a, b) => b.it.y - a.it.y || (a.it.id < b.it.id ? -1 : 1),
   );
   for (const t of order) {
     const boxes = [
-      ...bodies.filter((b) => b.it !== t.it),
+      ...bodies.filter((b: Record<string, any>) => b.it !== t.it),
       ...laid.map((l) => ({
         x0: l.x - l.w / 2,
         x1: l.x + l.w / 2,
@@ -316,7 +325,8 @@ export function layTags(tags, bodies, gap) {
 }
 
 // The cracks across the field, one for each taken (m, the lane's frame).
-const jag = (pts) => pts.slice(1).map((p, i) => [...pts[i], ...p]);
+const jag = (pts: number[][]) =>
+  pts.slice(1).map((p: number[], i: number) => [...pts[i], ...p]);
 const CRACKS = [
   [
     ...jag([

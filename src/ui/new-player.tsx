@@ -70,7 +70,10 @@ function NewPlayer({
   );
 }
 
-export function offerPlayer(card, props) {
+export function offerPlayer(
+  card: Record<string, any>,
+  props: Record<string, any>,
+) {
   const { el } = element(NewPlayer, props);
   card.replaceChildren(el);
   (el as HTMLElement)

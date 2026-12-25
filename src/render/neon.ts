@@ -19,6 +19,8 @@
 //   afterPieces  the effects (makeFx: the ribbon and the sparks)
 // reduced (prefers-reduced-motion): no ribbon, no hit flash, few sparks; the
 // glow stays, still.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { NEON, NEON_SKIN } from "./palette.ts";
 import { byLook } from "./look.ts";
 import { drawGlow } from "./glow.ts";
@@ -77,7 +79,7 @@ export const tune = {
 // The grid as short pieces along each line, made once per spacing; each
 // piece is faded on its own by its distance from the camera.
 const grids = new Map<any, any>();
-function gridOf(every) {
+function gridOf(every: number) {
   let g = grids.get(every);
   if (g) return g;
   const major: any[] = [],
@@ -94,7 +96,7 @@ function gridOf(every) {
   // the fine grid: skip what falls on a major line
   const R = tune.minorTo,
     C = tune.minorChunk;
-  const on = (v) => Math.abs(v / M - Math.round(v / M)) < 1e-6;
+  const on = (v: number) => Math.abs(v / M - Math.round(v / M)) < 1e-6;
   const n = Math.ceil(R / every);
   for (let i = -n; i <= n; i++) {
     const v = i * every;
@@ -108,7 +110,7 @@ function gridOf(every) {
   return g;
 }
 
-const fadeOf = (d) => {
+const fadeOf = (d: number) => {
   const f = tune.fade;
   for (let i = 0; i < f.length; i++) if (d < f[i][0]) return i;
   return f.length - 1;
@@ -116,7 +118,7 @@ const fadeOf = (d) => {
 
 // One piece's ends on the screen into buckets[bucket], clipped at the near
 // plane. w: 1 or the fine grid's fall-off.
-function gridPieces(cam, segs, out, minor) {
+function gridPieces(cam: Camera, segs: any, out: any[][], minor: boolean) {
   const { px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, f, cx, cy } = cam;
   const near = tune.near;
   for (let i = 0; i < segs.length; i += 4) {
@@ -174,7 +176,12 @@ function gridPieces(cam, segs, out, minor) {
 }
 
 const buckets = tune.fade.map(() => []);
-function strokeBuckets(ctx, color, alphaScale, width) {
+function strokeBuckets(
+  ctx: Record<string, any>,
+  color: string,
+  alphaScale: number,
+  width: number,
+) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   for (let b = 0; b < buckets.length; b++) {
@@ -194,7 +201,7 @@ function strokeBuckets(ctx, color, alphaScale, width) {
 
 // The horizon's glow: a soft band of the surface's light where the floor
 // meets the black (level cameras only show it; most look down past it).
-function drawHaze(ctx, cam, B, G) {
+function drawHaze(ctx: Ctx, cam: Camera, B: Edges, G: Ground) {
   const hl = Math.hypot(cam.fx, cam.fy);
   if (hl < 0.05) return;
   const hx = cam.fx / hl,
@@ -218,7 +225,7 @@ function drawHaze(ctx, cam, B, G) {
   ctx.restore();
 }
 
-function withAlpha(hex, a) {
+function withAlpha(hex: string, a: number) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 }
@@ -226,7 +233,7 @@ function withAlpha(hex, a) {
 // The grid floor (Techno's `grid` surface): the floor's own near-black below the
 // horizon, a sheen where it meets the haze (a glossy floor catches the far light),
 // then the grid fainter than the outdoor surfaces' (gridAlpha).
-function drawGlossy(ctx, cam, B, G) {
+function drawGlossy(ctx: Ctx, cam: Camera, B: Edges, G: Ground) {
   const hz = horizon(cam);
   const y = hz ? hz.y : B.top - 2;
   if (y > B.bottom) return;
@@ -242,7 +249,7 @@ function drawGlossy(ctx, cam, B, G) {
   ctx.fillRect(B.left - 2, y, B.right - B.left + 4, H * tune.sheenDown);
 }
 
-function drawFloor(ctx, cam, kx, B, G) {
+function drawFloor(ctx: Ctx, cam: Camera, kx: number, B: Edges, G: Ground) {
   if (G.floor) drawGlossy(ctx, cam, B, G);
   drawHaze(ctx, cam, B, G);
   const g = gridOf(G.gridEvery);
@@ -258,7 +265,14 @@ function drawFloor(ctx, cam, kx, B, G) {
 
 // ---------- the lines ----------
 
-function drawLines(ctx, cam, kx, segs, G, paintLines) {
+function drawLines(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  segs: number[][],
+  G: Ground,
+  paintLines: (...args: any[]) => any,
+) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const [w, a, px] of tune.lineBands) {
@@ -272,7 +286,7 @@ function drawLines(ctx, cam, kx, segs, G, paintLines) {
 
 // ---------- each piece's light ----------
 
-function lying(it) {
+function lying(it: Record<string, any>) {
   const qx = it.qx ?? 0,
     qy = it.qy ?? 0;
   const az = 1 - 2 * (qx * qx + qy * qy);
@@ -282,7 +296,12 @@ function lying(it) {
 // Made again when a served look recolours NEON.
 const lights = byLook(makeLights);
 function makeLights() {
-  const of = (c, deep, band) => ({ ink: c, bevel: deep, band, bandDeep: deep });
+  const of = (c: string, deep: string, band: string | null) => ({
+    ink: c,
+    bevel: deep,
+    band,
+    bandDeep: deep,
+  });
   const T = NEON.team;
   return {
     A: of(T.A.lit, T.A.deep, T.A.lit),
@@ -298,7 +317,7 @@ function makeLights() {
 
 // What lights a piece: its side's colour (the king his own), dimmed while
 // it lies on the floor.
-export function litOf(it) {
+export function litOf(it: Record<string, any>) {
   const LIT = lights();
   if (it.kind === "stake") return LIT.stake;
   const down = lying(it);
@@ -313,12 +332,17 @@ const HALO = {
   king: { foot: 0.36, body: 0.26, a: 0.6, b: 0.3 },
   stake: { foot: 0.14, body: 0.1, a: 0.45, b: 0.25 },
 };
-function drawHalos(ctx, cam, kx, shown) {
+function drawHalos(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  shown: Record<string, any>[],
+) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   for (const s of shown) {
     const it = s.item;
-    const h = HALO[it.kind];
+    const h = (HALO as Record<string, any>)[it.kind];
     if (!h) continue;
     const dim = it.kind !== "stake" && lying(it) ? tune.dim : 1;
     const color = litOf(it).ink;
@@ -355,7 +379,7 @@ function drawHalos(ctx, cam, kx, shown) {
 
 // ---------- a baton ----------
 
-function pt(cam, x, y, z) {
+function pt(cam: Camera, x: number, y: number, z: number) {
   const dx = x - cam.px,
     dy = y - cam.py,
     dz = z - cam.pz;
@@ -371,7 +395,7 @@ function pt(cam, x, y, z) {
 
 // Plain (no bands, as every baton): a dark body, its outline in white light
 // and a faint core of light along it.
-function drawBaton(ctx, cam, kx, s) {
+function drawBaton(ctx: Ctx, cam: Camera, kx: number, s: Record<string, any>) {
   const it = s.item;
   const a = s.axes[2];
   const hl = 0.15,
@@ -402,7 +426,7 @@ function drawBaton(ctx, cam, kx, s) {
   const px = -uy,
     py = ux;
   const ang = Math.atan2(py, px);
-  const cosEnd = (E, sign) => {
+  const cosEnd = (E: number[], sign: number) => {
     const v = [cam.px - E[0], cam.py - E[1], cam.pz - E[2]];
     return (
       (sign * (a[0] * v[0] + a[1] * v[1] + a[2] * v[2])) / Math.hypot(...v)
@@ -561,12 +585,12 @@ export class NeonFx {
     this.rings.clear();
     this.n = 0;
   }
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     this.dust.watch(rec);
     this.rings.watch(rec);
     this.n = 0;
   }
-  observe(items, t) {
+  observe(items: any[], t: number) {
     this.dust.observe(items, t);
     this.rings.observe(items, t);
     this.now = t;
@@ -603,23 +627,23 @@ export class NeonFx {
     this.head = (this.head + 1) % N;
     this.n = Math.min(N, this.n + 1);
   }
-  tick(dt) {
+  tick(dt: number) {
     this.dust.tick(dt);
     this.rings.tick(dt);
     if (dt > 0) this.now += dt;
   }
   // on the floor, under the pieces: the rings
-  drawFloor(ctx, cam, kx) {
+  drawFloor(ctx: Ctx, cam: Camera, kx: number) {
     this.rings.draw(ctx, cam, kx);
   }
-  draw(ctx, cam, kx) {
+  draw(ctx: Ctx, cam: Camera, kx: number) {
     if (this.n > 1) this.ribbon(ctx, cam, kx);
     this.dust.draw(ctx, cam, kx);
   }
   // Each unbroken run of poses is one band and two edge lines, each drawn in
   // one call with a gradient for the fade, so no two pieces of it overlap
   // (drawn piece by piece, every joint was added twice: a bright seam).
-  ribbon(ctx, cam, kx) {
+  ribbon(ctx: Ctx, cam: Camera, kx: number) {
     const N = tune.ribbonN,
       P = this.pts,
       life = tune.ribbonLife;
@@ -650,7 +674,7 @@ export class NeonFx {
   // One run, oldest first: the band between the two ends' paths, then the
   // two paths bright. The fade follows the run from its oldest pose to its
   // newest, a stop at every pose.
-  band(ctx, cam, kx, run) {
+  band(ctx: Ctx, cam: Camera, kx: number, run: any) {
     const C = ribbon();
     const o = run[0],
       h = run[run.length - 1];
@@ -661,7 +685,7 @@ export class NeonFx {
     const vx = hx - ox,
       vy = hy - oy,
       vv = vx * vx + vy * vy;
-    const grad = (rgb, k) => {
+    const grad = (rgb: string, k: number) => {
       if (vv < 1) return `rgba(${rgb},${Math.min(1, h.u * h.u * k)})`;
       const g = ctx.createLinearGradient(ox, oy, hx, hy);
       let last = -1;
@@ -697,7 +721,7 @@ export class NeonFx {
   }
 }
 
-const rgbOf = (hex) =>
+const rgbOf = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
 const ribbon = () => ({
   edge: rgbOf(NEON.ribbon[0]),
@@ -748,7 +772,8 @@ export function makeNeon({ reduced = false }: { reduced?: boolean } = {}) {
     skin: NEON_SKIN,
     reduced,
     set: "neon",
-    groundOf: (surface) => GROUNDS[surface] || GROUNDS.grid,
+    groundOf: (surface: string) =>
+      (GROUNDS as Record<string, any>)[surface] || GROUNDS.grid,
     setOf: () => NEON_SET,
     light: {
       shadowX: -LIGHT[0] * 0.5,
@@ -766,17 +791,33 @@ export function makeNeon({ reduced = false }: { reduced?: boolean } = {}) {
     makeFx: () => new NeonFx({ reduced }),
     // the arena round the grid (src/render/arena.ts): the ridge on the horizon,
     // then the wall, the pylons and the trails
-    sky: (ctx, cam, kx, B) => drawRidge(ctx, cam, kx, B),
+    sky: (ctx: Ctx, cam: Camera, kx: number, B: Edges) =>
+      drawRidge(ctx, cam, kx, B),
     rough: drawFloor,
     lightGround: null,
     lines: drawLines,
-    scenery: (ctx, cam, kx, B, G, scene) =>
-      drawArena(ctx, cam, kx, B, scene, reduced),
-    beforePieces: (ctx, cam, kx, shown, projs, set, scene) => {
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawArena(ctx, cam, kx, B, scene, reduced),
+    beforePieces: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      shown: Record<string, any>[],
+      projs: Record<string, any>[],
+      set: Record<string, any>,
+      scene: Scene,
+    ) => {
       scene?.fx?.drawFloor?.(ctx, cam, kx);
       drawHalos(ctx, cam, kx, shown);
     },
     baton: drawBaton,
-    afterPieces: (ctx, cam, kx, B, scene) => scene.fx?.draw(ctx, cam, kx),
+    afterPieces: (ctx: Ctx, cam: Camera, kx: number, B: Edges, scene: Scene) =>
+      scene.fx?.draw(ctx, cam, kx),
   };
 }

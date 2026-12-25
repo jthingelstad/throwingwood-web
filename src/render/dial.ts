@@ -8,6 +8,7 @@
 // Angles are arm degrees: 0 = 6 o'clock (the arm hanging down), the backswing
 // negative and drawn up the left side (-90 = 9 o'clock), the forward swing
 // positive up the right (+90 = 3), +-180 = 12.
+import type { Ctx } from "./types.ts";
 import { HUD } from "./palette.ts";
 
 export const tune = {
@@ -38,7 +39,7 @@ export const tune = {
 // edge (throwplan.lua: past = back - powerHi), so red never covers the
 // target band (a tester, 2026-11-19: "the target dot is in the red").
 // null: no red zone.
-export function overFrom(st) {
+export function overFrom(st: Record<string, any>) {
   if (st.overDeg == null) return null;
   return Number.isFinite(st.powerHi)
     ? Math.max(st.overDeg, st.powerHi)
@@ -47,7 +48,12 @@ export function overFrom(st) {
 
 // The dial's centre and radius in rect: the largest circle that fits with
 // room for the prompt plate above it and the shadow.
-export function dialGeometry(rect) {
+export function dialGeometry(rect: {
+  height: number;
+  width: number;
+  x: number;
+  y: number;
+}) {
   const pad = Math.min(rect.width, rect.height) * 0.04;
   const promptRoom = 0.42; // of r, above the dial
   const r = Math.max(
@@ -63,20 +69,26 @@ export function dialGeometry(rect) {
 }
 
 // Is a press at (px, py) on the dial?
-export function hitTest(g, px, py) {
+export function hitTest(g: Record<string, any>, px: number, py: number) {
   return Math.hypot(px - g.cx, py - g.cy) <= g.r * tune.grabSlop;
 }
 
 // Is a touch at (px, py) beside the dial: outside the grab of hitTest, out
 // to touchReach radii? (The finger track.)
-export function trackHit(g, px, py) {
+export function trackHit(g: Record<string, any>, px: number, py: number) {
   const d = Math.hypot(px - g.cx, py - g.cy);
   return d > g.r * tune.grabSlop && d <= g.r * tune.touchReach;
 }
 
 // The knob's ghost at (x, y), radius kr: its wood and its end-grain pip,
 // edged in the stem's brown, never ink. The caller sets the opacity.
-export function ghostKnob(ctx, x, y, kr, lw) {
+export function ghostKnob(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  kr: number,
+  lw: number,
+) {
   ctx.fillStyle = HUD.knob;
   ctx.strokeStyle = HUD.hand;
   ctx.lineWidth = Math.max(1, lw * 0.9);

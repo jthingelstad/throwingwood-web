@@ -12,8 +12,12 @@ const WORDS = wordTable({
 });
 const KINDS = { again: "go", other: "quiet", home: "quiet", games: "" };
 
-const plain = (id, words, onclick, attrs) =>
-  button(words, onclick, KINDS[id], attrs);
+const plain = (
+  id: string,
+  words: string,
+  onclick: ((...args: any[]) => any) | undefined,
+  attrs: any,
+) => button(words, onclick, (KINDS as Record<string, any>)[id], attrs);
 
 // tag: the card's element ("div.bb-page"). title: who won, the dialog's name.
 // way(id, words, onclick, attrs): the mode's own button for a way on, or the game's.
@@ -21,8 +25,8 @@ const plain = (id, words, onclick, attrs) =>
 // fill(ways): what stands in the card, with each way's button ({ again, other, home,
 // games }) or null where the shell offers none.
 export function endCard(
-  ctx,
-  tag,
+  ctx: Record<string, any>,
+  tag: string,
   {
     title,
     test = null,
@@ -34,7 +38,7 @@ export function endCard(
     way?: (...args: any[]) => any;
     take?: (...args: any[]) => any;
   },
-  fill,
+  fill: (...args: any[]) => any,
 ) {
   const { again, home, games, other } = ctx.actions ?? {};
   const ways: Record<string, any> = {};

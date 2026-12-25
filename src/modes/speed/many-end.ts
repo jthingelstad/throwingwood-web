@@ -1,6 +1,7 @@
 // The second game's end card, in King Race's end card's look (pages.ts): who was the last one
 // in, where you finished, and every lane in the order the engine put them, with its cracks,
 // clears and the kubbs it sent. Rematch, Home and Games, as King Race's.
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { endCard } from "../end-card.ts";
@@ -14,16 +15,16 @@ import { finishPlace, placeOut } from "./many-view.ts";
 // The lanes in finishing order: the engine's `order` where it gives one, else by each
 // lane's `place` (4.0.8: the winner 1, lanes out sharing a place when they went out
 // together), else the winner, then those still in, then the latest out.
-export function finishOrder(view): string[] {
+export function finishOrder(view: Record<string, any>): string[] {
   if (Array.isArray(view?.order) && view.order.length) {
     const all = Object.keys(view?.lanes ?? {});
     const ordered = [
-      ...new Set<string>(view.order.filter((id) => all.includes(id))),
+      ...new Set<string>(view.order.filter((id: string) => all.includes(id))),
     ];
     if (ordered.length === all.length) return ordered;
   }
   const lanes = Object.keys(view?.lanes ?? {});
-  const rank = (L) => {
+  const rank = (L: string) => {
     const l = view.lanes[L];
     if (view.winner === L) return Infinity;
     if (l.place != null) return 1e13 - l.place;
@@ -32,7 +33,11 @@ export function finishOrder(view): string[] {
   return lanes.sort((a, b) => rank(b) - rank(a));
 }
 
-export function manyHead(view, side, nameOf) {
+export function manyHead(
+  view: Record<string, any>,
+  side: string,
+  nameOf: (...args: any[]) => any,
+) {
   const order = finishOrder(view);
   const place = view.lanes?.[side]?.place ?? order.indexOf(side) + 1;
   const n = order.length;
@@ -61,7 +66,7 @@ export function manyHead(view, side, nameOf) {
 }
 
 // The head of the end shown as you go out, before the race is over: your place is final.
-export function outHead(view, side) {
+export function outHead(view: Record<string, any>, side: string) {
   const n = Object.keys(view?.lanes ?? {}).length;
   const place = view?.lanes?.[side]?.place ?? placeOut(view, side);
   return {
@@ -72,14 +77,14 @@ export function outHead(view, side) {
 }
 
 // Why a lane went out, where it was not its cracks: in their place in its row.
-export const outWord = (lane) =>
+export const outWord = (lane: Record<string, any>) =>
   lane?.out === "early"
     ? phrase("Early king")
     : lane?.out === "left"
       ? phrase("Left", "race")
       : null;
 
-export function manyEnd(ctx) {
+export function manyEnd(ctx: ModeContext) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   const unshade = endShade(root);
   ctx.root.append(root);
@@ -89,7 +94,7 @@ export function manyEnd(ctx) {
   let pending: any = null;
   let unwatch: any = null;
   return {
-    show(need, view) {
+    show(need: Record<string, any>, view: Record<string, any>) {
       if (shown === view) return;
       shown = view;
       const early = need?.kind !== "over";
@@ -102,13 +107,13 @@ export function manyEnd(ctx) {
         return;
       }
       const side = view?.lane ?? ctx.mySide() ?? "A";
-      const nameOf = (X) => manyName(ctx, view, X, side);
+      const nameOf = (X: string) => manyName(ctx, view, X, side);
       const head = early ? outHead(view, side) : manyHead(view, side, nameOf);
       const order = finishOrder(view);
       const of = view?.many?.cracksOut ?? 3;
       // (the last two of a race too close to call share the top, neither the winner)
       const places: Record<string, any> = {};
-      const placeOf = (L, i) => {
+      const placeOf = (L: string, i: number) => {
         const l = view.lanes[L] ?? {};
         return early && !l.out ? "" : String(l.place ?? i + 1);
       };
@@ -150,7 +155,7 @@ export function manyEnd(ctx) {
           }),
         ),
       );
-      const wait = (fn) => {
+      const wait = (fn: any) => {
         pending = fn;
         const say = root.querySelector(".many-finishing");
         if (say) say.textContent = WORDS.finishingGo;

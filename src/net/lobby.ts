@@ -120,7 +120,11 @@ export const lobbyOf = (doc: Doc | null) => roomCall("lobbyOf", { doc });
 // while no scene allows two sets. An unknown scene reads as the day.
 // `pitch` true (engine 1.13.1): a shared pitch's card, ending with the Games row (one
 // game at a time, or best of 3, 5 or 7); an older engine ignores it.
-export const optionRows = (scene: string, mm?: string, pitch = false) => {
+export const optionRows = (
+  scene: string | null | undefined,
+  mm?: string,
+  pitch = false,
+) => {
   const card = roomCall(
     "optionRows",
     pitch ? { scene: scene ?? "day", pitch: true } : { scene: scene ?? "day" },
@@ -182,7 +186,11 @@ export const pitchFixed = (mm?: string) =>
 // The game's options for setOptions on engine `mm`: an engine before 3.0 holds the
 // surface and set to a scene each write names (0.14), so the pitch's scene goes with
 // them there; a 3.0 engine is sent no scene.
-export function gameOptions(options: Options, scene: string, mm?: string) {
+export function gameOptions(
+  options: Options,
+  scene: string | null | undefined,
+  mm?: string,
+) {
   const { scene: _drop, ...game } = options ?? {};
   void _drop;
   return pitchFixed(mm) ? game : { ...game, scene };

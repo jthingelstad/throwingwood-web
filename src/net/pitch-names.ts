@@ -199,7 +199,7 @@ export const PITCH_NAME_KEY = "pitchName";
 // A name for the scene, from the maker's seed; `current` ({ first, second } parts)
 // with both open, so SPIN AGAIN changes both words where it can.
 export function spinPitchName(
-  scene: string,
+  scene: string | null | undefined,
   seed: number,
   current: any = null,
 ) {

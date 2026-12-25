@@ -48,16 +48,16 @@ export const WELCOME_WORDS = wordTable({
   join: "PLAY AS GUEST",
   joinSignedIn: "PLAY",
   signIn: "SIGN IN",
-  why: (pitch) =>
+  why: (pitch: string) =>
     pitch
       ? sentence`Sign in to keep this game, earn badges and follow ${pitch}.`
       : phrase("Sign in to keep this game and earn badges."),
   pin: "PIN",
-  playing: (names) =>
+  playing: (names: string[]) =>
     names.length > 2
       ? sentence`${names[0]} and ${names.length - 1} more playing`
       : sentence`${names.join(phrase(" and "))} playing`,
-  hosting: (host) => sentence`${host}'s pitch`,
+  hosting: (host: string) => sentence`${host}'s pitch`,
   watch: "JUST WATCH",
   howto: "HOW TO THROW",
 });
@@ -65,7 +65,7 @@ export const WELCOME_WORDS = wordTable({
 // A real 4.1 baton does not advance the 3.x nudge's throw count. A
 // returning hand player should not get the welcome again on every link.
 // The lesson alone leaves this a first visit, as does watching.
-export function firstVisit(store) {
+export function firstVisit(store: Record<string, any>) {
   const hand = store.get("handProgress");
   return !(
     Number(store.get("throwsMade", 0)) > 0 ||
@@ -191,7 +191,7 @@ export function welcomeCard({
   let hostName = host;
   let guestName = name;
   let profileName = profile;
-  let pitch = {
+  let pitch: Record<string, any> = {
     name: null,
     scene: null,
     sceneName: null,
@@ -231,11 +231,11 @@ export function welcomeCard({
     }
     picture.dataset.scene = pitch.scene ?? "day";
   };
-  const setHost = (t) => {
+  const setHost = (t: any) => {
     hostName = t || null;
     draw();
   };
-  const setPitch = (p) => {
+  const setPitch = (p: Record<string, any>) => {
     pitch = {
       name: p?.name ?? null,
       scene: p?.scene ?? null,
@@ -252,11 +252,11 @@ export function welcomeCard({
     el,
     setHost,
     setPitch,
-    setName: (v) => {
+    setName: (v: any) => {
       guestName = v;
       draw();
     },
-    setProfile: (p) => {
+    setProfile: (p: any) => {
       profileName = p;
       draw();
     },
@@ -272,13 +272,13 @@ export const JOIN_WORDS = wordTable({
   join: "JOIN",
   cancel: "CANCEL",
   wrong: "No pitch with that code. Check the letters, or paste the whole link.",
-  found: (code) => sentence`Pitch ${code.toUpperCase()}`,
+  found: (code: string) => sentence`Pitch ${code.toUpperCase()}`,
 });
 
 // The pitch code in what was typed or pasted: a code as the host read it out (spaces,
 // dashes and capitals left out) or a pitch's link (/p/<code>, with or without the
 // rest of its address), or null for anything else.
-export function readCode(text) {
+export function readCode(text: string | null) {
   const t = String(text ?? "").trim();
   if (!t) return null;
   const link = /\/p\/([^/?#\s]+)/i.exec(t);
@@ -287,7 +287,7 @@ export function readCode(text) {
 }
 
 export function openJoinCode(
-  root,
+  root: any,
   { go, onClose = null }: { go?: any; onClose?: any },
 ) {
   const W = JOIN_WORDS;
@@ -320,7 +320,7 @@ export function openJoinCode(
       "aria-modal": "true",
       "aria-labelledby": "join-code-title",
       "data-test": "join-code",
-      onsubmit: (e) => {
+      onsubmit: (e: any) => {
         e.preventDefault();
         submit();
       },
@@ -339,7 +339,7 @@ export function openJoinCode(
   );
   // what is typed: the pitch shown as soon as it reads as one; a wrong one said under
   // the field, the letters kept
-  const check = (loud) => {
+  const check = (loud: boolean) => {
     const code = readCode(field.value);
     joinBtn.disabled = !code;
     said.textContent = code
@@ -372,12 +372,12 @@ export function openJoinCode(
     if (opener && opener !== document.body && opener.isConnected)
       opener.focus({ preventScroll: true });
   }
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   root.append(scrim);

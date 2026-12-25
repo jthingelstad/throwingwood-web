@@ -2,10 +2,16 @@
 // The fire is decoration (Jamie, 2026-12-04): it lights nothing that moves. Its light
 // is a fixed point for the baked warm wash on the ground and the near pines' warm
 // side, and no piece casts a shadow from it; only the flame itself flickers.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Terrain } from "./types.ts";
 import { projectPoly } from "./camera.ts";
 import { polyPath } from "./scenery.ts";
 
-export function campfire(side, terrain, time) {
+export function campfire(
+  side: string | undefined,
+  terrain: Terrain | null,
+  time: number,
+) {
   const x = side === "B" ? 3.8 : -3.8;
   const base = terrain?.height(x, 4) ?? 0;
   const sway = 0.055 * Math.sin(time * 3.1) + 0.025 * Math.sin(time * 5.3);
@@ -55,13 +61,13 @@ const layers: [number, number, string][] = [
 ];
 const logAngles = [0.48, -0.82];
 
-export function drawCampfire(ctx, cam, fire) {
-  function face(points, color) {
+export function drawCampfire(ctx: Ctx, cam: Camera, fire: Record<string, any>) {
+  function face(points: number[][], color: string) {
     const p = projectPoly(
       cam,
-      points.map((p) => p[0]),
-      points.map((p) => p[1]),
-      points.map((p) => p[2]),
+      points.map((p: number[]) => p[0]),
+      points.map((p: number[]) => p[1]),
+      points.map((p: number[]) => p[2]),
     );
     if (p.length < 6) return;
     ctx.beginPath();
@@ -116,14 +122,22 @@ const circle = Array.from({ length: 32 }, (_, i) => [
   Math.sin((i * Math.PI) / 16),
 ]);
 
-export function drawFirelight(ctx, cam, fire, terrain, clearing) {
+export function drawFirelight(
+  ctx: Ctx,
+  cam: Camera,
+  fire: Record<string, any>,
+  terrain: Terrain | null,
+  clearing: { x0: number; x1: number; y0: number; y1: number },
+) {
   const { x0, y0, x1, y1 } = clearing;
-  const polygon = (xs, ys) =>
+  const polygon = (xs: number[], ys: number[]) =>
     projectPoly(
       cam,
       xs,
       ys,
-      terrain ? xs.map((x, i) => terrain.height(x, ys[i])) : null,
+      terrain
+        ? xs.map((x: number, i: number) => terrain.height(x, ys[i]))
+        : null,
     );
   const clip = polygon([x0, x1, x1, x0], [y0, y0, y1, y1]);
   if (clip.length < 6) return;

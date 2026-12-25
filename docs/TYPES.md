@@ -35,9 +35,10 @@ a missing or extra argument, an option nothing takes, a dead import and a dead b
 the text "false" means true, so it is `draggable={false}`. It
 does not catch a wrong value passed to a parameter that has no type.
 
-The folders listed in `tools/types.mjs` (`backend/api`, `backend/pitch-server`, `src/game` and `src/net` so far)
+The folders listed in `tools/types.mjs` (`backend/api`, `backend/pitch-server`, `src/game`, `src/modes`, `src/net`, `src/render` and
+`src/ui` so far)
 are held to more: everything there has a type, written or worked out (`noImplicitAny`). To tighten the rest, type the
-parameters of the modules you change (about 5,100 have none) and add the folder to that list
+parameters of the modules you change (about 800 have none) and add the folder to that list
 once it has none left.
 
 ## The api's own shapes
@@ -61,7 +62,9 @@ client sent (`Message`), the lobby document (`Doc`) and what an older server sto
 
 `src/game/types.ts` names what the match screen's parts hand each other (the screen's
 `Layout`, a throw's `Plan`, the `Stroke` under way) and `src/net/types.ts` what the players
-of a pitch share (the lobby `Doc`, a `Member`, a `Lineup`, a message's `Frame`). The
+of a pitch share (the lobby `Doc`, a `Member`, a `Lineup`, a message's `Frame`).
+`src/render/types.ts` names what the drawing code hands itself (the canvas `Ctx`, the
+screen's `Edges`, the `Scene`) and `src/modes/types.ts` the `ModeContext` a mode talks to. The
 canvas a scene is drawn on is a `CanvasView`; the engine's own `View` is what it answers
 about the match. Many inputs there are still `Record<string, any>` or `any`: that says the
 shape has not been described yet, not that anything goes. Name it when you change the code.

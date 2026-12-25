@@ -312,9 +312,7 @@ export function linkToken(hash = globalThis.location?.hash ?? "") {
 }
 
 // A city as the card shows it: "Saint Paul, Minnesota, United States".
-export const cityText = (
-  city: { country: string; name: string; region: string } | null,
-) =>
+export const cityText = (city: Record<string, any> | null) =>
   city
     ? [city.name, city.region, city.country]
         .filter((p) => typeof p === "string" && p)

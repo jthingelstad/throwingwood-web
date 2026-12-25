@@ -11,7 +11,7 @@ import { UPDATE_WORDS } from "../net/update-words.ts";
 import { reload } from "../game/leave-guard.ts";
 
 export function showUpdate(
-  root,
+  root: any,
   {
     canReload = () => true,
     every = 2000,

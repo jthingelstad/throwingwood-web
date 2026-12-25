@@ -13,14 +13,14 @@ import { localeFor, sentence } from "../game/translate.ts";
 import { chipArt } from "./chip-art.ts";
 import { CountUp } from "./look/count-up.tsx";
 
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: any) => Number(n || 0).toLocaleString(localeFor("en-US"));
 export const CHIPS_TEXT = {
-  paid: (n) => sentence`+${count(n)} chips`,
+  paid: (n: any) => sentence`+${count(n)} chips`,
   balance: count,
 };
 
 // Only the receipt returned with this recording can identify its payment.
-export function matchPayment(reward) {
+export function matchPayment(reward: Record<string, any>) {
   if (
     !Number.isSafeInteger(reward?.amount) ||
     reward.amount <= 0 ||

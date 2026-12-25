@@ -1,7 +1,7 @@
 // A small element builder: h("div.card.wide", { onclick }, "text", child).
 // The tag may carry classes after dots. Attributes starting with "on" are
 // listeners; "dataset" and "style" take objects; null children are skipped.
-export function h(tag, attrs?, ...children) {
+export function h(tag: string, attrs?: any, ...children: any[]): any {
   const [name, ...classes] = tag.split(".");
   const el = document.createElement(name || "div");
   if (classes.length) el.className = classes.join(" ");
@@ -26,7 +26,7 @@ export function h(tag, attrs?, ...children) {
   return el;
 }
 
-function append(el, children) {
+function append(el: any, children: any[]) {
   for (const c of children) {
     if (c == null || c === false) continue;
     if (Array.isArray(c)) append(el, c);
@@ -35,7 +35,12 @@ function append(el, children) {
 }
 
 // A button in the game's look. kind: "" | "small" | "go" | "plain".
-export function button(label, onclick, kind = "", attrs: any = {}) {
+export function button(
+  label: string,
+  onclick: ((...args: any[]) => any) | undefined,
+  kind = "",
+  attrs: any = {},
+) {
   return h(
     `button.btn${kind ? "." + kind.split(" ").join(".") : ""}`,
     { type: "button", onclick, ...attrs },
@@ -43,7 +48,7 @@ export function button(label, onclick, kind = "", attrs: any = {}) {
   );
 }
 
-export function clear(el) {
+export function clear(el: Record<string, any>) {
   while (el.firstChild) el.firstChild.remove();
   return el;
 }

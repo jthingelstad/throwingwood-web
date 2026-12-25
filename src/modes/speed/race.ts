@@ -2,6 +2,7 @@
 // and the Speedway (which draws the other lane's pitch beside yours). The race clock is
 // here: ms since GO, from the game's race clock where it has one (ctx.clock, the start's
 // stamp on a shared pitch), else counted on from the last view's `at`.
+import type { ModeContext } from "../types.ts";
 import { otherOf } from "./words.ts";
 import { besides, isIn, landing } from "./many-view.ts";
 import { Rivals } from "./rivals.ts";
@@ -45,13 +46,20 @@ export class Race {
   // say (the engine's `lane`). items: the other lanes' pieces as they stand, by lane, where
   // the game hands them over (the race's view().lanes[K].items), else the view's own; frame:
   // the one they are in.
-  take(view, side, items: any = null, frame = "A") {
+  take(
+    view: Record<string, any>,
+    side: string,
+    items: any = null,
+    frame = "A",
+  ) {
     const before = this.view;
     this.view = view;
     this.side = view?.lane || side || "A";
     const now = performance.now();
     const land = view?.many
-      ? view.events?.find((e) => e.kind === "land" && e.lane === this.side)
+      ? view.events?.find(
+          (e: Record<string, any>) => e.kind === "land" && e.lane === this.side,
+        )
       : null;
     if (land)
       this.landed = {
@@ -81,7 +89,7 @@ export class Race {
     return this.rivals.told(this.other, this.clock()) ?? lane;
   }
   // ms until what lane X's baton in the air does may be told.
-  unseen(X) {
+  unseen(X: string) {
     return this.view?.phase === "over"
       ? 0
       : this.rivals.unseen(X, this.clock());
@@ -112,7 +120,7 @@ export class Race {
 
   // Your baton is told, and what landed after it cracked your field: the field as it was over
   // full, to be seen for a moment.
-  seeCrack(was, v) {
+  seeCrack(was: Record<string, any> | null, v: Record<string, any>) {
     const { batons, out } = v?.lanes?.[this.side] ?? {};
     if (!v?.many || !was || was.lanes?.[this.side]?.batons === batons) return;
     const l = landing(was, v, this.side);
@@ -124,8 +132,12 @@ export class Race {
       batons,
       cracks: was.lanes[this.side].cracks ?? 0,
       field: [
-        ...l.kept.map((k) => ({ ...k, new: false })),
-        ...l.stood.map((from, i) => ({ ...spots[i], from, new: true })),
+        ...l.kept.map((k: any) => ({ ...k, new: false })),
+        ...l.stood.map((from: string, i: number) => ({
+          ...spots[i],
+          from,
+          new: true,
+        })),
       ],
     };
   }
@@ -155,7 +167,7 @@ export class Race {
   beside(now = performance.now()) {
     const v = this.view;
     if (!v?.many) return [null, null];
-    const live = this.pair.every((L) => !L || isIn(v.lanes[L]));
+    const live = this.pair.every((L: string) => !L || isIn(v.lanes[L]));
     if (this.pair.length && live) this.pairOut = null;
     else if (this.pair.length && (this.pairOut ??= now) + OUT_STAYS > now)
       return this.pair;
@@ -200,14 +212,19 @@ export class Race {
   }
 
   // A rival's pieces now (rivals.ts at), or null when the game gave none.
-  piecesAt(X, now = performance.now()) {
+  piecesAt(X: string, now = performance.now()) {
     return this.rivals.at(X, this.clock(), now);
   }
 }
 
 // A lane's name: a person's as the race has it (their card's), a computer's as the page
 // names it (its level, "Pro Bot"), the way Kubb's end screen does.
-export function laneName(ctx, lane, X, fallback) {
+export function laneName(
+  ctx: ModeContext,
+  lane: Record<string, any>,
+  X: string | number,
+  fallback: any,
+) {
   const page = ctx.side(X)?.name;
   return (lane?.cpu ? (page ?? lane?.name) : (lane?.name ?? page)) ?? fallback;
 }

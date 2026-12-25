@@ -3,6 +3,7 @@
 // pitch of their own, endless batons, five baseline kubbs then the king, first king down
 // wins. The race is the engine's (modes/speed/); this folder is the picture of it.
 // Removing the mode is deleting the folder and its line there.
+import type { ModeContext } from "../types.ts";
 import { phrase, sentence, wordTable } from "../../game/translate.ts";
 import art from "./art.svg";
 import scenery from "./home-background.svg";
@@ -31,14 +32,14 @@ export function place({ reduced = false }: { reduced?: boolean } = {}) {
   return makeSpeedway({ reduced, race });
 }
 
-export function hud(ctx) {
+export function hud(ctx: ModeContext) {
   const r = raceNow();
   r.source = ctx.clock ?? null;
   r.rivals.ask = ctx.laneAt ?? null;
   // King Race's HUD, or the second game's: the first view says which (its `many`)
   let part: any = null;
   return {
-    update(view) {
+    update(view: Record<string, any>) {
       part ??= view?.many ? makeManyHud(ctx, r) : makeHud(ctx, r);
       part.update(view);
     },
@@ -51,10 +52,10 @@ export function hud(ctx) {
   };
 }
 
-export const moments = (ctx) => makeMoments(ctx, raceNow());
+export const moments = (ctx: any) => makeMoments(ctx, raceNow());
 
 // A race in a few words for the list of games, from the player's own lane.
-export function brief(view) {
+export function brief(view: Record<string, any>) {
   const me = view?.lanes?.[view?.lane ?? "A"];
   if (!me) return "";
   // the second game: cracks, and how many are in
@@ -89,9 +90,10 @@ export default wordTable(
     ),
     brief,
     // the second game has a hall of computers, not one
-    rivals: (view) => (view?.many ? Object.keys(view.lanes).length - 1 : null),
+    rivals: (view: Record<string, any>) =>
+      view?.many ? Object.keys(view.lanes).length - 1 : null,
     gameOptions: (
-      game,
+      game: string,
       { engine, name, level }: { engine?: any; name?: any; level?: any },
     ) =>
       game === "many" ? { players: manyPlayers(engine, { name, level }) } : {},
@@ -105,15 +107,15 @@ export default wordTable(
     scenes: { speedway: place },
     hud,
     moments,
-    end: (ctx) => {
+    end: (ctx: any) => {
       // King Race's end page, or the second game's
       let part: any = null;
       return {
-        show(need, view) {
+        show(need: any, view: Record<string, any>) {
           part ??= view?.many ? manyEnd(ctx) : end(ctx);
           part.show(need, view);
         },
-        destroy(why) {
+        destroy(why: any) {
           part?.destroy(why);
         },
       };
@@ -123,7 +125,7 @@ export default wordTable(
     // is final; the computers' lanes run to the end behind it (mode-host.ts doneEarly).
     // The second game only: King Race's photo finish says computersOnly too, and its end
     // waits for the result.
-    doneEarly: (view) =>
+    doneEarly: (view: Record<string, any>) =>
       !!view?.many &&
       (view.computersOnly === true || !!view.lanes?.[view.lane]?.out),
     // the games a Home start offers, King Race first (solo.ts); their names are the engine's

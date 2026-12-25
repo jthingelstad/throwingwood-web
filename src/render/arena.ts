@@ -8,6 +8,8 @@
 // with "lighter" (never a canvas shadow blur, which costs a slow canvas a frame). A
 // look only, standing outside the field, its variety from the renderer's own hash.
 // prefers-reduced-motion: the pylons' rings are still and no trails run.
+import type { Camera, Point3 } from "../engine/answers.ts";
+import type { Ctx, Edges, Scene } from "./types.ts";
 import { project, projectPoly, projectSegment } from "./camera.ts";
 import { hash, horizon, middleDepth, polyPath } from "./scenery.ts";
 import { PAINTS } from "./palette.ts";
@@ -32,7 +34,7 @@ export const tune = {
 // engine's Techno (src/render/look.ts).
 export const ARENA = PAINTS.neon.arena;
 
-const rgba = (hex, a) => {
+const rgba = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
 };
@@ -65,7 +67,14 @@ const RIDGE = (() => {
   return out;
 })();
 
-function strokeTwice(ctx, kx, color, draw, wide = 3.2, thin = 1) {
+function strokeTwice(
+  ctx: Ctx,
+  kx: number,
+  color: string | CanvasGradient,
+  draw: (...args: any[]) => any,
+  wide = 3.2,
+  thin = 1,
+) {
   ctx.strokeStyle = color;
   ctx.globalAlpha = 0.22;
   ctx.lineWidth = wide / kx;
@@ -79,7 +88,7 @@ function strokeTwice(ctx, kx, color, draw, wide = 3.2, thin = 1) {
   ctx.stroke();
 }
 
-function seg(ctx, cam, a, b) {
+function seg(ctx: Ctx, cam: Camera, a: number[], b: number[]) {
   const s = projectSegment(cam, a[0], a[1], a[2], b[0], b[1], b[2]);
   if (!s) return;
   ctx.moveTo(s[0], s[1]);
@@ -88,11 +97,11 @@ function seg(ctx, cam, a, b) {
 
 // The ridge, before the floor: a dark body (so the stars of nothing behind it are
 // hidden) and its wireframe, the crest brightest.
-export function drawRidge(ctx, cam, kx, B) {
+export function drawRidge(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   const hz = horizon(cam);
   if (!hz || hz.y < B.top - 2) return;
   const N = RIDGE.length;
-  const front = (p) =>
+  const front = (p: Point3) =>
     (p.x - cam.px) * cam.fx +
       (p.y - cam.py) * cam.fy +
       (p.z - cam.pz) * cam.fz >
@@ -132,7 +141,7 @@ export function drawRidge(ctx, cam, kx, B) {
   ctx.globalCompositeOperation = "lighter";
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
-  const P = (p, u) => [p.x, p.y, p.z * u];
+  const P = (p: Point3, u: number) => [p.x, p.y, p.z * u];
   strokeTwice(ctx, kx, g, () => {
     for (let i = 0; i < N; i++) {
       const a = RIDGE[i],
@@ -168,7 +177,7 @@ export function drawRidge(ctx, cam, kx, B) {
 const WALL = (() => {
   const { x, y0, y1 } = tune.wall;
   const out: any[] = [];
-  const run = (ax, ay, bx, by) => {
+  const run = (ax: number, ay: number, bx: number, by: number) => {
     const n = Math.ceil(Math.hypot(bx - ax, by - ay));
     for (let i = 0; i < n; i++)
       out.push([
@@ -216,7 +225,7 @@ const TRAILS = (() => {
   return out;
 })();
 
-const ring = (cx, cy, z, r, n = 16) => {
+const ring = (cx: number, cy: number, z: number, r: number, n = 16) => {
   const xs: any[] = [],
     ys: any[] = [],
     zs: any[] = [];
@@ -229,21 +238,35 @@ const ring = (cx, cy, z, r, n = 16) => {
   return [xs, ys, zs];
 };
 
-function ringPath(ctx, cam, cx, cy, z, r) {
+function ringPath(
+  ctx: Ctx,
+  cam: Camera,
+  cx: number,
+  cy: number,
+  z: number,
+  r: number,
+) {
   const [xs, ys, zs] = ring(cx, cy, z, r);
   const p = projectPoly(cam, xs, ys, zs, xs.length);
   if (p.length >= 6) polyPath(ctx, p);
 }
 
-const nearOf = (cam, x, y) =>
+const nearOf = (cam: Camera, x: number, y: number) =>
   (x - cam.px) * cam.fx + (y - cam.py) * cam.fy - cam.pz * cam.fz;
 
-export function drawArena(ctx, cam, kx, B, scene, reduced) {
+export function drawArena(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  scene: Scene,
+  reduced: boolean,
+) {
   const nearest = middleDepth(cam);
   const t = reduced ? 0 : scene?.time || 0;
   // the near half is the thrower's side: Team A's red, unless the frame is B's
   const turned = scene?.pitchFrame === "B";
-  const colorOf = (y) => (y < 4 !== turned ? ARENA.red : ARENA.blue);
+  const colorOf = (y: number) => (y < 4 !== turned ? ARENA.red : ARENA.blue);
   const h = tune.wall.h;
   ctx.save();
   ctx.globalCompositeOperation = "lighter";

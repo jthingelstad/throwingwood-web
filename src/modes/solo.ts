@@ -4,6 +4,7 @@
 // key (saves.ts), and offers a game left unfinished back. A finished one is sent for the
 // signed-in account by Kubb's own path (src/net/solo-recording.ts), so it is listed and paid
 // like one on a pitch. No badges and no share.
+import type { Engine } from "../engine/index.ts";
 import { phrase, sentence, wordRows, wordTable } from "../game/translate.ts";
 import { matchTeams, lineupOf } from "../game/backyard.ts";
 import { holdMatch, matchHeld, takeSlot } from "../game/match-lock.ts";
@@ -37,7 +38,7 @@ export const SOLO_WORDS = wordTable({
   fresh: "NEW GAME",
   changed: "This game cannot go on",
   // the rules move while a mode is tried out (its `rev`), or the engine did
-  changedText: (name) =>
+  changedText: (name: string) =>
     sentence`${name} has changed since you started it. Start a new one to play by the rules as they are now.`,
   // the kept game's record on this device is damaged
   unread: "This game cannot go on",
@@ -60,28 +61,31 @@ export const SOLO_WORDS = wordTable({
     ["club", "Club"],
     ["pro", "Pro"],
   ]),
-  against: (game) => sentence`${game}: how well the computer plays`,
+  against: (game: any) => sentence`${game}: how well the computer plays`,
 });
 
 // The computer level of a mode's game: the mode's own for its first game (the home's
 // choice), each other game's kept apart (a level picked for one is not the other's).
-export const gameLevelKey = (mod, gameId, first) =>
-  gameId && gameId !== first ? `${mod.id}.${gameId}` : mod.id;
+export const gameLevelKey = (
+  mod: Record<string, any>,
+  gameId: string | null,
+  first: string | undefined,
+) => (gameId && gameId !== first ? `${mod.id}.${gameId}` : mod.id);
 
 // The card that asks which game: each with its line (the mode's `gameLines`), the first
 // the default, in a box of its own with the level of the computers in it (the first game's is
 // the home's own choice). choose(id) is called once; home() leaves.
 export function gamesCard(
-  mod,
-  offered,
+  mod: Record<string, any>,
+  offered: any[],
   { choose, home, store }: { choose?: any; home?: any; store?: any },
 ) {
   const first = offered[0]?.id;
   const lines = mod.gameLines ?? {};
-  const rows = offered.map((g, i) => {
+  const rows = offered.map((g: Record<string, any>, i: number) => {
     const key = gameLevelKey(mod, g.id, first);
     const now = modeLevel({ id: key, home: mod.home }, store);
-    const chips = SOLO_WORDS.levels.map(([id, word]) =>
+    const chips = SOLO_WORDS.levels.map(([id, word]: any[]) =>
       h(
         "button.mode-games-level",
         {
@@ -122,7 +126,7 @@ export function gamesCard(
 }
 
 // A card before a game stands over the mode's own picture, the home's (its `home.scenery`).
-function overScenery(mod, card) {
+function overScenery(mod: Record<string, any>, card: Record<string, any>) {
   const at = mod.home?.scenery;
   const scrim = card.parentNode;
   if (!at || !scrim) return;
@@ -132,7 +136,7 @@ function overScenery(mod, card) {
 
 // A card before a game, in the mode's name: what there is to pick, and the way out.
 const beforeCard = (
-  mod,
+  mod: Record<string, any>,
   {
     title,
     test,
@@ -152,17 +156,21 @@ const beforeCard = (
 // The card that sets a game up: a row an option of the mode's (options.ts), open on what
 // was picked last, and the button that begins. Each pick is kept as it is made.
 export function setupCard(
-  mod,
-  options,
+  mod: Record<string, any>,
+  options: Record<string, any>[],
   { start, home, store }: { start?: any; home?: any; store?: any },
 ) {
   const rows = h("div.mode-options", { "data-test": "mode-options" });
-  const draw = (at?) => {
+  const draw = (at?: (number | string)[]) => {
     clear(rows).append(
-      ...optionRows(options, modeOptions(mod.id, store), (id, value) => {
-        setModeOption(mod.id, id, value, store);
-        draw([id, value]);
-      }),
+      ...optionRows(
+        options,
+        modeOptions(mod.id, store),
+        (id: string, value: number) => {
+          setModeOption(mod.id, id, value, store);
+          draw([id, value]);
+        },
+      ),
     );
     if (at)
       rows
@@ -189,21 +197,23 @@ export function setupCard(
 
 // The games a mode's Home start offers (the mode's `games`, its first the one it had
 // alone), each with the name the engine gives it: [{ id, name }]. One or none: [].
-export function gamesOf(engine, mod) {
+export function gamesOf(engine: Engine, mod: Record<string, any>) {
   const ids = Array.isArray(mod?.games) ? mod.games : [];
   if (ids.length < 2) return [];
   const list = engine.call("modes", {})?.modes;
   const def = (Array.isArray(list) ? list : []).find((m) => m.id === mod.id);
-  const named = new Map((def?.games ?? []).map((g) => [g.id, g.name]));
+  const named = new Map(
+    (def?.games ?? []).map((g: Record<string, any>) => [g.id, g.name]),
+  );
   const out = ids
-    .filter((id) => named.has(id))
-    .map((id) => ({ id, name: named.get(id) }));
+    .filter((id: string) => named.has(id))
+    .map((id: string) => ({ id, name: named.get(id) }));
   // (an engine with one of them only: nothing to choose)
   return out.length > 1 ? out : [];
 }
 
 // The revision of mode `id`'s rules on this engine, or null when it has no such mode.
-export function revOf(engine, id) {
+export function revOf(engine: Engine, id: string) {
   const list = engine.call("modes", {})?.modes;
   return (
     (Array.isArray(list) ? list : []).find((m) => m.id === id)?.rev ?? null
@@ -213,7 +223,7 @@ export function revOf(engine, id) {
 // Whether this engine refuses a kept game for its rules: a mode's one game may change its own
 // (Speed's second, engine 4.0.11) while its `rev`, and its other games, stay as they were.
 // Asked of the engine by its code, never by its words, with nothing set up.
-export function rulesRefused(engine, save) {
+export function rulesRefused(engine: Engine, save: Record<string, any>) {
   try {
     const { start } = save;
     return engine.call("modeFacts", { start, log: [] })?.code === "rules";
@@ -223,7 +233,7 @@ export function rulesRefused(engine, save) {
 }
 
 // Which of a mode's games a kept one is (its start's), or null.
-export function gameOfSave(save) {
+export function gameOfSave(save: Record<string, any>) {
   try {
     const s = JSON.parse(save.start);
     return (s.opts ?? s).game ?? null;
@@ -332,7 +342,7 @@ export async function startModeSolo({
     releaseSlot?.();
     releaseSlot = null;
   };
-  const reserve = async (expected) => {
+  const reserve = async (expected: Record<string, any> | null) => {
     if (releaseSlot) return true;
     const granted = await takeSlot(mod.id, expected, () =>
       keptModeGame(mod.id),
@@ -341,7 +351,7 @@ export async function startModeSolo({
     releaseSlot = granted;
     return true;
   };
-  let ownerId; // null for an offline or guest start, undefined for older games
+  let ownerId: any; // null for an offline or guest start, undefined for older games
   let unsure: any = null; // the game whose player the page does not know yet, signed in or not
   let answered = !accountAsked;
   const isKnown = () => answered && known();
@@ -382,7 +392,7 @@ export async function startModeSolo({
     });
   };
   game.onTracked = () => keep();
-  const own = async (id) => {
+  const own = async (id: string) => {
     release?.();
     release = await holdMatch(id);
     return !!release;
@@ -390,11 +400,11 @@ export async function startModeSolo({
 
   // a mode with more than one game: picked on a card, then the same again on a rematch
   const offered = gamesOf(game.engine, mod);
-  let which = offered.some((g) => g.id === named) ? named : null;
+  let which = offered.some((g: any) => g.id === named) ? named : null;
   const pick = () =>
     new Promise<void>((resolve) => {
       const card = gamesCard(mod, offered, {
-        choose: (id) => (close(), resolve(id)),
+        choose: (id: any) => (close(), resolve(id)),
         home,
       });
       const close = cards.show(card, null, { scrim: "mode-games-scrim" });
@@ -463,7 +473,7 @@ export async function startModeSolo({
   // A kept game that cannot go on (rules this page does not play, or a record it cannot
   // read): said, then gone. A new one is the same game of the mode's.
   const refuse = (
-    save,
+    save: Record<string, any>,
     {
       title,
       text,
@@ -471,7 +481,7 @@ export async function startModeSolo({
       drop = true,
     }: { title?: any; text?: any; test?: any; drop?: boolean },
   ) => {
-    which ??= offered.find((g) => g.id === gameOfSave(save))?.id ?? null;
+    which ??= offered.find((g: any) => g.id === gameOfSave(save))?.id ?? null;
     if (drop) {
       if (keptModeGame(mod.id)?.id === save.id) dropModeGame(mod.id);
       offeredSave = null;
@@ -486,7 +496,7 @@ export async function startModeSolo({
       text:
         text ??
         SOLO_WORDS.changedText(
-          offered.find((g) => g.id === which)?.name ?? mod.name,
+          offered.find((g: any) => g.id === which)?.name ?? mod.name,
         ),
       actions: [
         [SOLO_WORDS.fresh, fresh, "go"],
@@ -495,7 +505,10 @@ export async function startModeSolo({
       test,
     });
   };
-  const changed = (save, { drop }: { drop?: any } = {}) => {
+  const changed = (
+    save: Record<string, any>,
+    { drop }: { drop?: any } = {},
+  ) => {
     // a mode may say in its own words what one revision of its rules changed
     // (docs/MODES.md `changed`); any other change has the shared words
     const own = mod.changed?.rev === rev && save.rev < rev ? mod.changed : null;
@@ -521,7 +534,7 @@ export async function startModeSolo({
       test: "mode-elsewhere",
     });
   };
-  const goOn = async (save, owner) => {
+  const goOn = async (save: Record<string, any>, owner: any) => {
     cards.close();
     if (!(await reserve(save))) return elsewhere();
     if (!(await own(save.id))) {
@@ -585,7 +598,7 @@ export async function startModeSolo({
         ? send({ id, owner: ownerId ?? null, release: () => held() })
         : null;
     if (!kept) held();
-    kept?.then((r) => sentModeGame(mod.id, id, r?.id));
+    kept?.then((r: Record<string, any>) => sentModeGame(mod.id, id, r?.id));
     sent = { id, kept, line: !kept && ownerId == null ? guest({ id }) : null };
     return sent;
   };
@@ -601,7 +614,7 @@ export async function startModeSolo({
       games,
     },
   });
-  game.onNeed = (need) => {
+  game.onNeed = (need: Record<string, any>) => {
     cards.tick(game);
     if (need.kind === "over") finish();
     // a mode with no end screen of its own yet
@@ -619,7 +632,7 @@ export async function startModeSolo({
       });
   };
 
-  const engineFor = (minor) =>
+  const engineFor = (minor: string) =>
     minor === engine
       ? newest
       : engines?.has(minor)

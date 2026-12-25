@@ -1,5 +1,7 @@
 // The two pages of the mode: the end (who won, what each side earned and spent, the move
 // that did the most) and the one screen of rules. Each fills its slot (docs/MODES.md).
+import type { ModeContext } from "../types.ts";
+import type { Sides } from "../../engine/answers.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { clear, h } from "../../ui/dom.ts";
 import { endCard } from "../end-card.ts";
@@ -8,7 +10,7 @@ import { rulesPage } from "../rules-page.ts";
 import { TEAM } from "../../render/palette.ts";
 import { byPrice, doesOf, EARNS, iconOf, NAMES } from "./moves.ts";
 
-const icon = (tag, id) => {
+const icon = (tag: string, id: string) => {
   const el = h(tag, { "aria-hidden": "true" });
   el.innerHTML = iconOf(id);
   return el;
@@ -16,10 +18,15 @@ const icon = (tag, id) => {
 
 // One side's line: its name, two numbers, and a bar as long as what it earned, solid as
 // far as what it spent.
-function sideLine(name, side, t, most) {
+function sideLine(
+  name: any,
+  side: string,
+  t: Record<string, any>,
+  most: number,
+) {
   const bar = h("div.pw-bar", h("i"));
-  const set = (k, v) => bar.firstChild.style.setProperty(k, v);
-  set("--c", TEAM[side].fill);
+  const set = (k: string, v: string) => bar.firstChild.style.setProperty(k, v);
+  set("--c", (TEAM as Record<string, any>)[side].fill);
   set("--earned", `${(100 * t.earned) / most}%`);
   set("--spent", `${(100 * t.spent) / Math.max(1, t.earned)}%`);
   return h(
@@ -32,7 +39,11 @@ function sideLine(name, side, t, most) {
 
 // "Your best move took 4 kubbs", from the engine's totals.best; null when none
 // took more than one.
-export function bestWords(best, me, nameOf) {
+export function bestWords(
+  best: { felled: number; move: string; side: string } | null,
+  me: string,
+  nameOf: (...args: any[]) => any,
+) {
   if (!best?.move || !(best.felled > 1)) return null;
   return best.side === me
     ? sentence`Your best move took ${best.felled} kubbs`
@@ -43,14 +54,20 @@ export function bestWords(best, me, nameOf) {
 // soon", "Ole resigned"): the engine's line that is neither the best move nor a side's
 // totals, which this page draws itself. `bot` is the name shown for the side the engine
 // calls "Computer".
-export function howWords(lines, names, bot: any = null) {
+export function howWords(
+  lines: string[] | undefined,
+  names: string[],
+  bot: any = null,
+) {
   const said = [
-    ...names.map((n) => [n, n]),
+    ...names.map((n: string) => [n, n]),
     ...(bot ? [["Computer", bot]] : []),
   ];
   // Filter the engine's original lines, then translate for display.
   const drawn = ["Best move: ", ...said.map(([n]) => `${n}: `)];
-  const line = (lines ?? []).find((l) => !drawn.some((d) => l.startsWith(d)));
+  const line = (lines ?? []).find(
+    (l: string) => !drawn.some((d) => l.startsWith(d)),
+  );
   if (!line) return null;
   for (const [n, name] of said) {
     if (line === n + " resigned") return sentence`${name} resigned`;
@@ -65,17 +82,22 @@ export function howWords(lines, names, bot: any = null) {
 // The line under who won: that, or an early king in the words of Kubb's own end card
 // ("You hit the king too soon on turn 1."); null for the plain win. names: { A, B }; me:
 // the side that reads "You".
-export const endWords = (need, names, me, bot: any = null) =>
+export const endWords = (
+  need: Record<string, any>,
+  names: Sides<string>,
+  me: string,
+  bot: any = null,
+) =>
   howWords(need.lines, [names.A, names.B], bot) ||
   (need.how?.endsWith?.(" hit the king too soon")
     ? endSentence(need, { names, me })
     : null);
 
-export function end(ctx) {
+export function end(ctx: ModeContext) {
   return {
-    show(need, view) {
+    show(need: Record<string, any>, view: Record<string, any>) {
       const me = ctx.mySide();
-      const nameOf = (X) => ctx.side(X)?.name ?? sentence`Team ${X}`;
+      const nameOf = (X: string) => ctx.side(X)?.name ?? sentence`Team ${X}`;
       const won = need.winner?.winner ?? need.winner;
       const T = view?.totals;
       const best = T?.best;
@@ -125,8 +147,11 @@ export function end(ctx) {
                   "div",
                   h(
                     "b",
-                    phrase(view.moves?.find((m) => m.id === best.move)?.name) ??
-                      best.move,
+                    phrase(
+                      view.moves?.find(
+                        (m: Record<string, any>) => m.id === best.move,
+                      )?.name,
+                    ) ?? best.move,
                   ),
                   h("span", words),
                 ),
@@ -145,7 +170,7 @@ export function end(ctx) {
   };
 }
 
-export function how(ctx) {
+export function how(ctx: ModeContext) {
   const priced = ctx.view?.()?.moves;
   const moves = priced ? byPrice(priced) : NAMES;
   rulesPage(ctx, {

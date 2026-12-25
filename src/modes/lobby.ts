@@ -24,7 +24,7 @@ export const LOBBY_WORDS = wordTable({
   opening: "Opening pitch…",
   watchingLine: "The game shows here when it starts.",
   open: "An open place",
-  you: (name) => sentence`${name} (you)`,
+  you: (name: string) => sentence`${name} (you)`,
   get share() {
     return localize("sharePitch.modeShare");
   },
@@ -58,7 +58,11 @@ export class ModeLobby {
   // hooks: { share(), start(), other() -> function or null, games(), home(),
   //   options() -> the mode's (options.ts), pick(option, value),
   //   listed() -> whether this pitch is in this player's Games }
-  constructor(cards, mod, hooks) {
+  constructor(
+    cards: Record<string, any>,
+    mod: Record<string, any>,
+    hooks: Record<string, any>,
+  ) {
     this.cards = cards;
     this.hooks = hooks;
     this.closeFn = null;
@@ -120,23 +124,23 @@ export class ModeLobby {
     this.closeFn = null;
   }
 
-  say(text) {
+  say(text: string) {
     this.noteText = text ?? "";
     this.note.textContent = this.noteText;
     this.note.hidden = !this.noteText;
   }
-  announce(text) {
+  announce(text: string) {
     this.say(text);
   }
   // what keeps the game from starting (a player on another version), or null
-  setEngine(text) {
+  setEngine(text: string) {
     if (text || this.engineText) this.say(text);
     this.engineText = text;
   }
   setReplay() {}
   // No game starts here (its mode is paused): `text` stands for all the lobby says, and
   // GAMES and HOME are the ways on.
-  shut(text) {
+  shut(text: string) {
     this.shutText = text;
     this.say("");
     this.showShut();
@@ -149,7 +153,7 @@ export class ModeLobby {
   }
 
   // Drawn again only when they change, so a button keeps its focus.
-  showOptions(picked, mine) {
+  showOptions(picked: { innings: number } | undefined, mine: boolean) {
     const options = this.hooks.options?.() ?? [];
     const key = JSON.stringify([options, picked ?? null, mine]);
     if (key === this.optionsKey) return;

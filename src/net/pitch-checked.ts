@@ -660,7 +660,7 @@ export class PitchChecked {
   // itself is opaque to the server, so a forged start could carry any typed name.
   snapAllowed(
     this: Pitch,
-    snap: string,
+    snap: string | null,
     mm: string | null | undefined,
     players: Sides<any> | undefined,
   ) {

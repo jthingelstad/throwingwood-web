@@ -38,7 +38,7 @@ export default wordTable(
     ),
     // who won, once it is over (the player is A, against the computer); the power left over
     // says nothing of that
-    brief: (view, need) => {
+    brief: (view: Record<string, any>, need: Record<string, any>) => {
       if (need?.kind === "over") {
         const won = need.winner?.winner ?? need.winner;
         return won === "A"
@@ -54,10 +54,10 @@ export default wordTable(
     art,
     css,
     scenes: { forge },
-    hud: (ctx) => (play.hud = hud(ctx, play.fx)),
+    hud: (ctx: any) => (play.hud = hud(ctx, play.fx)),
     // Nothing is waited for: a throw's earnings fly while the next one is aimed.
     moments: () => ({
-      play(event) {
+      play(event: any) {
         play.hud?.event(event);
       },
     }),

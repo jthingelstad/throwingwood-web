@@ -24,14 +24,14 @@ export const LOOK_PATH = "/look.json";
 // the most text the engine reads (look.TEXT_MAX)
 export const LOOK_MAX = 64 * 1024;
 
-const color = (rgb) => "#" + rgb.toString(16).padStart(6, "0");
-const rgba = (rgb, a) =>
+const color = (rgb: number) => "#" + rgb.toString(16).padStart(6, "0");
+const rgba = (rgb: number, a: number) =>
   `rgba(${(rgb >> 16) & 255}, ${(rgb >> 8) & 255}, ${rgb & 255}, ${a})`;
 
-function paintedSet(name, set) {
+function paintedSet(name: string, set: Record<string, any>) {
   return {
     name,
-    bands: set.bands.map(([from, to, rgb]) => ({
+    bands: set.bands.map(([from, to, rgb]: any[]) => ({
       from,
       to,
       paint: color(rgb),
@@ -62,8 +62,8 @@ export function paintedSets({
 // A table of the engine's colours as the canvas takes them: a colour "#rrggbb", or
 // "rgba(r, g, b, a)" where the engine has its <key>Alpha beside it; lists and tables
 // alike. Every number in these tables is a colour or an alpha.
-const isFraction = (k) => k.endsWith("Alpha") || k === "reflect";
-function canvas(t) {
+const isFraction = (k: string) => k.endsWith("Alpha") || k === "reflect";
+function canvas(t: number[]) {
   if (Array.isArray(t)) return t.map(color);
   const out: Record<string, any> = {};
   for (const [k, v] of Object.entries(t)) {
@@ -78,7 +78,7 @@ function canvas(t) {
 // A scene's ground: its colours, with Techno's see-through pitch as one rgba; the numbers
 // that are not colours (gridEvery, gridAlpha, reflect: a 0 or 1 too) and the flags as they are. A ground
 // that has specks of no colour (Techno's) gets clear ones.
-function ground(g) {
+function ground(g: Record<string, any>) {
   const out: Record<string, any> = {};
   for (const [k, v] of Object.entries(g)) {
     if (k === "pitchAlpha") continue;
@@ -97,7 +97,7 @@ function ground(g) {
 }
 
 // A scene's paint for the pieces (world.ts drawBox, drawKing, drawBaton).
-function paint(p) {
+function paint(p: Record<string, any>) {
   return {
     wood: canvas(p.wood),
     stake: canvas(p.stake),
@@ -109,7 +109,7 @@ function paint(p) {
 // Every scene's colours in the shapes the renderer reads them, from a look's scenes.
 export function scenePaints({ scenes }: { scenes?: any }) {
   const { day, beach, snow, tournament, night, neon, court, mars } = scenes;
-  const own = (sc, extra?) => ({
+  const own = (sc: Record<string, any>, extra?: any) => ({
     sky: canvas(sc.sky),
     ground: ground(sc.ground),
     ...canvas(sc.scenery),
@@ -163,8 +163,8 @@ export function scenePaints({ scenes }: { scenes?: any }) {
 // those tables to be made again (terrain.ts's palettes, neon.ts's lights; Codex on #302).
 export let lookRevision = 0;
 // A value made from the tables, made again once a served look has changed them.
-export function byLook(make) {
-  let value,
+export function byLook(make: (...args: any[]) => any) {
+  let value: any,
     at = -1;
   return () => {
     if (at !== lookRevision) {
@@ -175,7 +175,7 @@ export function byLook(make) {
   };
 }
 
-function replace(into, from) {
+function replace(into: Record<string, any>, from: Record<string, any>) {
   if (JSON.stringify(into) === JSON.stringify(from)) return false;
   for (const k of Object.keys(into)) delete into[k];
   Object.assign(into, from);
@@ -185,7 +185,7 @@ function replace(into, from) {
 // `from` written into `into` in place, table by table, so every table the renderer holds
 // stays the object it was (the scenes' modules keep these very objects). Only what `from`
 // has is written: a look always has every key. Returns whether anything changed.
-function refill(into, from) {
+function refill(into: Record<string, any>, from: any): any {
   let changed = false;
   for (const [k, v] of Object.entries(from)) {
     if (v && typeof v === "object" && into[k] && typeof into[k] === "object") {
@@ -205,7 +205,7 @@ function refill(into, from) {
 // (palette.ts and the scenes hold these very objects). A set the look does not have keeps
 // what it had. Returns the look's hash.
 export function useLook(
-  look,
+  look: Record<string, any>,
   sets: any = SET_TABLES,
   paints: any = PAINT_TABLES,
 ) {

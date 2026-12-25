@@ -40,7 +40,7 @@ import {
   locationAllowed as allowedHere,
 } from "../net/where.ts";
 
-const link = (text, href, test, cls = "btn small") =>
+const link = (text: any, href: string, test: string, cls = "btn small") =>
   h(`a.${cls.split(" ").join(".")}`, { href, "data-test": test }, text);
 
 // Which line the list shows (the States board, the same on the web and iPhone): rows
@@ -68,7 +68,7 @@ export function listState({
 }
 
 export function playingNow(
-  root,
+  root: any,
   {
     pitchUrl,
     carry = "",
@@ -92,7 +92,7 @@ export function playingNow(
     sheetRoot?: any;
   },
 ) {
-  const href = (code, observe = false) => {
+  const href = (code: any, observe = false) => {
     const q = [observe ? "observe=1" : "", carry].filter(Boolean).join("&");
     return `/p/${code}${q ? `?${q}` : ""}`;
   };
@@ -226,7 +226,7 @@ export function playingNow(
 
   // a row: the pitch's scene as a picture (2.1.2, scene first) when it is known, its
   // words, its buttons. House pitches stay on Park (Jamie, 2026-12-09).
-  function row(text, acts, scene: any = null, pin = false) {
+  function row(text: any, acts: any[], scene: any = null, pin = false) {
     const known = scene && Object.hasOwn(SCENE_INFO, scene);
     const thumb = known ? sceneThumb(game, scene) : null;
     if (thumb) thumb.setAttribute("title", sceneName(scene));
@@ -252,7 +252,7 @@ export function playingNow(
     );
   }
 
-  function draw(open) {
+  function draw(open: Record<string, any>) {
     last = open;
     lastAt = new Date();
     clear(houseList);
@@ -316,7 +316,7 @@ export function playingNow(
   }
 
   // the status line under the list, with TRY AGAIN, or nothing
-  function say(text) {
+  function say(text: string | null) {
     statusText.textContent = text || "";
     status.hidden = !text;
     again.hidden = !text;
@@ -482,11 +482,11 @@ export function playingNow(
   return {
     el,
     refresh,
-    setEngine(e) {
+    setEngine(e: any) {
       names = houseNames(e);
       if (last) draw(last);
     },
-    setGame(g) {
+    setGame(g: any) {
       game = g;
       if (last) draw(last);
     },

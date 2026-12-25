@@ -1,13 +1,17 @@
 // ground() is in Team A's permanent pitch frame. The moving items, markers
 // and camera have already turned. Cache only this fixed drawing for each side.
+import type { Camera } from "../engine/answers.ts";
+import type { CanvasView } from "../game/types.ts";
+import type { Ctx, Edges } from "./types.ts";
 import { project, projectPoly, unprojectView } from "./camera.ts";
 import { hash, polyPath } from "./scenery.ts";
 import { lookRevision } from "./look.ts";
 
 const views = new WeakMap();
-const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const clamp = (x: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, x));
 
-function material(thick, hard) {
+function material(thick: number, hard: number) {
   // Thicker hard/soft patches change the tone of the ground. Crossing these
   // levels on a triangle gives a continuous contour, rather than painting the
   // sampling grid itself (its sample spacing is not a feature of the field).
@@ -16,7 +20,13 @@ function material(thick, hard) {
 
 // Split one coloured triangle at each crossed integer tone. All the resulting
 // polygons and boundary vertices are fixed and reused across camera frames.
-function bands(corners, base, vertices, cells, edges) {
+function bands(
+  corners: number[],
+  base: string,
+  vertices: number[][],
+  cells: Record<string, any>[],
+  edges: (Map<any, any> | undefined)[],
+) {
   let upper = corners;
   const toneA = vertices[corners[0]][3],
     toneB = vertices[corners[1]][3],
@@ -59,7 +69,10 @@ function bands(corners, base, vertices, cells, edges) {
   if (upper.length >= 3) cells.push({ corners: upper, base, level: high });
 }
 
-export function terrainView(pitch, side = "A") {
+export function terrainView(
+  pitch: Record<string, any> | undefined,
+  side = "A",
+) {
   if (!pitch) return null;
   let cached = views.get(pitch);
   if (!cached) {
@@ -71,8 +84,12 @@ export function terrainView(pitch, side = "A") {
   const turn = frame === "B";
   const { nx, ny, x0, y0, step } = pitch;
   const obstacles = (pitch.obstacles ?? [])
-    .filter((o) => o.kind === "rock" || o.kind === "board")
-    .map((o) => ({ ...o, x: turn ? -o.x : o.x, y: turn ? 8 - o.y : o.y }));
+    .filter((o: Record<string, any>) => o.kind === "rock" || o.kind === "board")
+    .map((o: Record<string, any>) => ({
+      ...o,
+      x: turn ? -o.x : o.x,
+      y: turn ? 8 - o.y : o.y,
+    }));
   const vertices: any[] = [],
     cells: any[] = [],
     marks: any[] = [],
@@ -81,7 +98,8 @@ export function terrainView(pitch, side = "A") {
   // read here), but a scene's material patches (hard, thick) still vary: a pitch
   // with patches keeps its contours of tone, drawn on the plane. One with none
   // (the Court, Techno, Beach) has no cells at all.
-  const patched = (a) => Array.isArray(a) && a.some((v) => v !== 0);
+  const patched = (a: number[] | undefined) =>
+    Array.isArray(a) && a.some((v) => v !== 0);
   if (patched(pitch.hard) || patched(pitch.thick)) {
     for (let j = 0; j < ny; j++)
       for (let i = 0; i < nx; i++) {
@@ -139,7 +157,7 @@ export function terrainView(pitch, side = "A") {
   });
 }
 
-function tint(hex, level) {
+function tint(hex: string, level: number) {
   if (typeof hex !== "string" || !/^#[0-9a-f]{6}$/i.test(hex) || !level)
     return hex;
   const v = parseInt(hex.slice(1), 16);
@@ -154,7 +172,14 @@ function tint(hex, level) {
 
 // `ownRough`: a scene that draws the ground round the pitch itself (the Ballpark's dirt and
 // plate, the Forge's cracks) keeps it, and only the pitch has its tones.
-export function drawTerrain(ctx, cam, B, ground, view, ownRough = false) {
+export function drawTerrain(
+  ctx: Ctx,
+  cam: Camera,
+  B: Edges,
+  ground: Record<string, any>,
+  view: Record<string, any> | null,
+  ownRough = false,
+) {
   if (!view?.cells.length) return;
   let groups = view.palettes.get(ground);
   // made again when a served look has recoloured the ground since (src/render/look.ts)
@@ -210,7 +235,8 @@ export function drawTerrain(ctx, cam, B, ground, view, ownRough = false) {
         }
         ctx.closePath();
       } else {
-        const coord = (axis) => poly.map((i) => view.vertices[i][axis]);
+        const coord = (axis: number) =>
+          poly.map((i: number) => view.vertices[i][axis]);
         const p = projectPoly(cam, coord(0), coord(1), coord(2));
         if (p.length >= 6) polyPath(ctx, p);
       }
@@ -241,11 +267,16 @@ export function drawTerrain(ctx, cam, B, ground, view, ownRough = false) {
   }
 }
 
-export function groundPolygon(cam, xs, ys) {
+export function groundPolygon(cam: Camera, xs: number[], ys: number[]) {
   return projectPoly(cam, xs, ys, null);
 }
 
 // A tap selects the ground drawn under it: the plane z = 0.
-export function groundUnder(view, cam, x, y) {
+export function groundUnder(
+  view: CanvasView,
+  cam: Camera,
+  x: number,
+  y: number,
+) {
   return unprojectView(view, cam, x, y);
 }

@@ -1,10 +1,15 @@
+import type { Ctx } from "./types.ts";
+import type { Camera, Item } from "../engine/answers.ts";
 import { drawLensWood } from "./world.ts";
 import { lookAt } from "./freecam.ts";
 import { project } from "./camera.ts";
 
 // A steep view from the thrower's side. Keep the selected point on the
 // ground under the reticle at every distance. Same camera as AimLens.swift.
-export function lensCamera({ axes, r }: { axes?: any; r?: any }, m) {
+export function lensCamera(
+  { axes, r }: { axes?: any; r?: any },
+  m: Record<string, any>,
+) {
   const pitch = (65 * Math.PI) / 180,
     distance = 2;
   const back = distance * Math.cos(pitch);
@@ -21,7 +26,11 @@ export function lensCamera({ axes, r }: { axes?: any; r?: any }, m) {
 
 // Point at the last obstruction. Keep the warning inside the glass and
 // clear of the crosshair, even when the wood is outside the crop.
-export function blockerPoint(cam, marker, radius) {
+export function blockerPoint(
+  cam: Camera,
+  marker: Record<string, any>,
+  radius: number,
+) {
   const b = marker.blocker;
   if (!b) return null;
   const p = project(cam, b.x, b.y, 0);
@@ -32,11 +41,19 @@ export function blockerPoint(cam, marker, radius) {
   return [p[0] * scale, p[1] * scale];
 }
 
-export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
+export function drawAimLens(
+  ctx: Ctx,
+  lens: Record<string, any>,
+  aim: Record<string, any>,
+  items: Item[],
+  alpha: number,
+  set: string,
+  geometry: Record<string, any> | undefined,
+) {
   const { x, y, r, axes } = lens,
     m = aim.marker,
-    cam = lensCamera(lens, m);
-  const point = (u, v) =>
+    cam = lensCamera(lens, m) as unknown as Camera;
+  const point = (u: number, v: number) =>
     project(
       cam,
       m.x + u * axes.x - v * axes.y,
@@ -46,7 +63,7 @@ export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.translate(x, y);
-  const ring = (radius, color, width) => {
+  const ring = (radius: number, color: any, width: number) => {
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, 2 * Math.PI);
     ctx.lineWidth = width;
@@ -65,7 +82,14 @@ export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
   green.addColorStop(1, "#204f42");
   ctx.fillStyle = green;
   ctx.fillRect(-r, -r, r * 2, r * 2);
-  const line = (a, b, c, d, color, width) => {
+  const line = (
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    color: any,
+    width: number,
+  ) => {
     ctx.beginPath();
     ctx.moveTo(a, b);
     ctx.lineTo(c, d);
@@ -73,7 +97,8 @@ export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
     ctx.lineWidth = width;
     ctx.stroke();
   };
-  const grid = (a, b) => line(a[0], a[1], b[0], b[1], "#ffffff1c", 1);
+  const grid = (a: any[] | null, b: any[] | null) =>
+    line(a![0], a![1], b![0], b![1], "#ffffff1c", 1);
   for (let i = -5; i <= 5; i++) {
     const q = i * 0.05;
     grid(point(q, -0.3), point(q, 0.3));
@@ -97,7 +122,7 @@ export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
   const warning = blockerPoint(cam, m, r);
   if (warning) {
     ctx.save();
-    ctx.translate(...warning);
+    ctx.translate(...(warning as [number, number]));
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, 2 * Math.PI);
     ctx.fillStyle = "#ffbd42";
@@ -113,7 +138,7 @@ export function drawAimLens(ctx, lens, aim, items, alpha, set, geometry) {
   for (const [color, width] of [
     ["#142925", 4],
     ["#fffdf1", 2],
-  ]) {
+  ] as [string, number][]) {
     for (const sign of [-1, 1]) {
       line(5 * sign, 0, 15 * sign, 0, color, width);
       line(0, 5 * sign, 0, 15 * sign, color, width);

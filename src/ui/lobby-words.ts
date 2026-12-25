@@ -3,6 +3,8 @@
 // lobby"). The screen is src/ui/lobby.tsx; the Lobby class Pitch drives is
 // src/ui/lobby.ts. Everything here is plain data and functions, so the node tests and
 // the Apple apps' mirror read one list.
+import type { Sides } from "../engine/answers.ts";
+import type { Doc, Member, Options } from "../net/types.ts";
 import { phrase, sentence, wordRows, wordTable } from "../game/translate.ts";
 import { bot } from "./bot-words.ts";
 import { optionLabel } from "../net/lobby.ts";
@@ -13,7 +15,7 @@ import { THROW_WORD, THROW_LOCKED } from "../game/throw-level.ts";
 export const SIDE_WORD = wordTable({ us: "Us", them: "Them" });
 
 // "Wind", "Wind and Kubb Stacking", "A, B and C"
-const andList = (xs) =>
+const andList = (xs: string[]) =>
   xs.length < 2
     ? (xs[0] ?? "")
     : sentence`${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
@@ -25,15 +27,16 @@ export const LOBBY_TEXT = wordTable({
   ready: "READY",
   notReady: "NOT READY",
   // the note over PLAY (the LWait board)
-  openSeats: (n) =>
+  openSeats: (n: number) =>
     n === 1
       ? phrase("1 seat open: tap it to fill")
       : sentence`${n} seats open: tap to fill`,
   tapSeat: "Tap a seat to play",
-  emptySide: (side, botName) => sentence`${side}: ${botName} plays`,
-  starts: (host) => sentence`${host} starts the game`,
+  emptySide: (side: string, botName: string) =>
+    sentence`${side}: ${botName} plays`,
+  starts: (host: string) => sentence`${host} starts the game`,
   hostStarts: "The host starts the game",
-  readyCount: (n) =>
+  readyCount: (n: number) =>
     n === 1 ? phrase("1 friend ready") : sentence`${n} friends ready`,
   quick: "Quick Pitch",
   quickLine: "today only",
@@ -55,7 +58,8 @@ export const LOBBY_TEXT = wordTable({
   bot: "bot",
   away: "away",
   isReady: "ready",
-  throwLine: (t) => sentence`${THROW_WORD[t] ?? THROW_WORD.standard} throw`,
+  throwLine: (t: string) =>
+    sentence`${THROW_WORD[t] ?? THROW_WORD.standard} throw`,
   // the box's foot
   game: "This game",
   watching: "Watching",
@@ -63,7 +67,7 @@ export const LOBBY_TEXT = wordTable({
   // you with no seat and nobody else watching (the line shows only while someone
   // watches, web 3.1.21, and you are someone: your row opens your card)
   watchYou: "You",
-  more: (n) => sentence`and ${n} more`,
+  more: (n: number) => sentence`and ${n} more`,
   // the seat cards (LSeatOpen, LSeatPerson, LSeatBot)
   fillTitle: "Fill this seat",
   invite: "INVITE BY LINK",
@@ -71,13 +75,13 @@ export const LOBBY_TEXT = wordTable({
   orBot: "Or add a bot",
   sitHere: "SIT HERE",
   profile: "VIEW PROFILE",
-  moveTo: (side) => sentence`MOVE TO ${side.toUpperCase()}`,
+  moveTo: (side: string) => sentence`MOVE TO ${side.toUpperCase()}`,
   remove: "REMOVE FROM PITCH",
   removeBot: "REMOVE BOT",
   level: "Level",
   done: "DONE",
   // Spectators see the team’s literal name, even when it matches a side label.
-  withSide: (word, seated = true) => {
+  withSide: (word: string, seated = true) => {
     if (seated && word === SIDE_WORD.us) return phrase("with us");
     if (seated && word === SIDE_WORD.them) return phrase("with Them");
     return sentence`with ${word}`;
@@ -89,13 +93,13 @@ export const LOBBY_TEXT = wordTable({
   sitOut: "SIT OUT",
   noProfile: "No profile yet.",
   // the pitch menu (LMenu)
-  madeBy: (name) => sentence`made by ${name}`,
+  madeBy: (name: string) => sentence`made by ${name}`,
   share: "Share",
-  shareLine: (tag) =>
+  shareLine: (tag: string | null) =>
     tag ? sentence`Link and tag ${tag}` : phrase("The link"),
   shareGo: "SHARE",
   options: "Options",
-  optionsLine: (line) => sentence`For this game: ${line}`,
+  optionsLine: (line: string) => sentence`For this game: ${line}`,
   edit: "EDIT",
   view: "VIEW",
   changeScene: "Change scene",
@@ -134,19 +138,20 @@ export const LOBBY_TEXT = wordTable({
   optionsTitle: "This game",
   optionsSub: "For the next game only",
   sides: "Sides",
-  sidesChoice: (n) => sentence`${n} v ${n}`,
-  setBy: (host) => sentence`${host} sets these.`,
+  sidesChoice: (n: number) => sentence`${n} v ${n}`,
+  setBy: (host: string) => sentence`${host} sets these.`,
   // a setting the newest engine has and the next game's does not: a player here
   // carries only an older engine, so the game plays on it (docs/ENGINES.md "A setting
   // an older pitch lacks"). Kept in the document, shown, never dropped.
   newerValue: "Not on this pitch",
-  newerNote: (version) => sentence`Needs every player on version ${version}.`,
+  newerNote: (version: string) =>
+    sentence`Needs every player on version ${version}.`,
   // under the seats while such a setting is on: no names, nobody at fault
-  newerOff: (names) =>
+  newerOff: (names: string[]) =>
     sentence`${andList(names)} ${phrase(names.length > 1 ? "are" : "is")} off for this game: not every player has the newest Throwing Wood.`,
-  teamName: (side) => sentence`${side} plays as`,
+  teamName: (side: string) => sentence`${side} plays as`,
   // who is watching
-  watchingTitle: (n) => sentence`Watching · ${n}`,
+  watchingTitle: (n: number) => sentence`Watching · ${n}`,
   rows: wordTable({
     opening: "First turns",
     raising: "Raising",
@@ -177,7 +182,7 @@ export const LOBBY_TEXT = wordTable({
   line: {
     opening: wordTable({ "2-4-6": "2-4-6", six: "6 batons" }),
     raising: wordTable({ hand: null, auto: "raise auto" }),
-    wind: (v) => sentence`wind ${optionLabel("wind", v).toLowerCase()}`,
+    wind: (v: string) => sentence`wind ${optionLabel("wind", v).toLowerCase()}`,
     togo: wordTable({ on: "throw for first" }),
     stacking: wordTable({ on: "kubb stacking" }),
   },
@@ -197,7 +202,7 @@ export const BOT_LEVELS = wordRows([
   ["club", "Club"],
   ["pro", "Pro"],
 ]);
-export const botLevelName = (level) =>
+export const botLevelName = (level: any) =>
   sentence`${BOT_LEVELS.find(([v]) => v === level)?.[1] ?? phrase("Club")} Bot`;
 // How each bot level plays: the line in a bot's card.
 export const BOT_PLAYS = {
@@ -220,26 +225,33 @@ export const KID_SWITCH = wordRows([
 ]);
 
 const TEAM_LABEL = wordTable({ A: "Team A", B: "Team B" });
-const teamWord = (side) => TEAM_LABEL[side] ?? side;
+const teamWord = (side: string) => TEAM_LABEL[side] ?? side;
 
 // What the host's changes say, once, to a screen reader.
 export const SEAT_SAYS = {
-  add: (name, side, level) =>
+  add: (name: string, side: string, level: string) =>
     sentence`${name} joins ${teamWord(side)} at ${LEVEL_WORD[level] ?? level}.`,
-  level: (name, level) =>
+  level: (name: any, level: string | number) =>
     sentence`${name} now plays at ${LEVEL_WORD[level] ?? level}.`,
-  up: (name) => sentence`${name} moves up.`,
-  down: (name) => sentence`${name} moves down.`,
-  across: (name, side) => sentence`${name} moves to ${teamWord(side)}.`,
-  remove: (name) => sentence`${name} is off the team.`,
+  up: (name: any) => sentence`${name} moves up.`,
+  down: (name: any) => sentence`${name} moves down.`,
+  across: (name: string, side: string) =>
+    sentence`${name} moves to ${teamWord(side)}.`,
+  remove: (name: any) => sentence`${name} is off the team.`,
 };
 
 // A seat read as one thing: "Bold Birch, computer, Pro, 2 of 3 in Team A".
-export function seatSpoken(name, level, place, of, side) {
+export function seatSpoken(
+  name: string,
+  level: string,
+  place: number,
+  of: number,
+  side: string,
+) {
   return sentence`${name}, ${bot("computer")}, ${LEVEL_WORD[level] ?? level}, ${place} of ${of} in ${teamWord(side)}`;
 }
 // A generated seat name's words: "Bold Birch · computer · Pro".
-export function seatLine(name, level) {
+export function seatLine(name: string, level: string) {
   return `${name} · ${bot("computer")} · ${LEVEL_WORD[level] ?? level}`;
 }
 
@@ -281,7 +293,7 @@ export function headFacts({
 // more on it than the host's Sides is counted as it sits, the viewer's own first
 // (`seated`): "2 v 1".
 export function gameLine(
-  options,
+  options: Options,
   { sides = null, seated = [] }: { sides?: any; seated?: any[] } = {},
 ) {
   const W = L.line;
@@ -304,14 +316,17 @@ export function gameLine(
 
 // A room's display (an Apple TV, an iPad showing the pitch: `me.screen`, PROTOCOL.md
 // "me") is on the pitch as a member, and nobody who watches.
-export const isScreen = (m) => m?.me?.screen === true;
+export const isScreen = (m: Record<string, any>) => m?.me?.screen === true;
 
 // The people on a pitch who watch: every member with no seat in `teams`, but a display.
-export const watchersOf = (members, { A, B }: Record<string, any>) =>
-  members.filter((m) => !A.includes(m.id) && !B.includes(m.id) && !isScreen(m));
+export const watchersOf = (members: Member[], { A, B }: Record<string, any>) =>
+  members.filter(
+    (m: Record<string, any>) =>
+      !A.includes(m.id) && !B.includes(m.id) && !isScreen(m),
+  );
 
 // "Lea Moss, Tom Reyes and 4 more"
-export function watchingLine(names) {
+export function watchingLine(names: string[]) {
   if (!names.length) return L.watchNone;
   if (names.length <= 2) return names.join(", ");
   return `${names.slice(0, 2).join(", ")} ${L.more(names.length - 2)}`;
@@ -326,7 +341,7 @@ export const TEAM_MAX = 6;
 // How many seats a side shows: the host's Sides, kept as the document's own top-level
 // `sides` (src/net/lobby.ts setSides), else one. A side never shows fewer seats than it
 // has players.
-export function sidesOf(doc) {
+export function sidesOf(doc: Doc) {
   const n = doc?.sides;
   return SIDES.includes(n) ? n : 1;
 }
@@ -340,8 +355,8 @@ export function sidesOf(doc) {
 // Sides (LWait: "1 seat open: tap it to fill"). A side with nobody is played by a bot,
 // as before, so its open seats wait for nobody.
 export function seatPlan(
-  ids,
-  sides,
+  ids: any,
+  sides: number,
   { unseated = false }: { unseated?: boolean } = {},
 ) {
   const plan: Record<string, any> = { A: [], B: [], open: 0, empty: [] };
@@ -358,14 +373,17 @@ export function seatPlan(
 }
 
 // Sides the host may pick: none smaller than a side already is.
-export function sidesChoices(ids) {
+export function sidesChoices(ids: Record<string, any>) {
   const most = Math.max(ids.A?.length ?? 0, ids.B?.length ?? 0);
   return SIDES.map((n) => [n, L.sidesChoice(n), n < most]);
 }
 
 // Shuffle teams (the LMenu board): the same people and bots, each side keeping its
 // size, dealt at random. rand() is Math.random's shape. Returns { A, B }.
-export function shuffled(ids, rand: (...args: any[]) => any = Math.random) {
+export function shuffled(
+  ids: Sides<string[]>,
+  rand: (...args: any[]) => any = Math.random,
+) {
   const all = [...(ids.A ?? []), ...(ids.B ?? [])];
   for (let i = all.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -377,7 +395,10 @@ export function shuffled(ids, rand: (...args: any[]) => any = Math.random) {
 
 // A side's word for this viewer: Us and Them while you sit; the teams' names while you
 // do not.
-export function sideWords(mySide, teamName) {
+export function sideWords(
+  mySide: string | null,
+  teamName: (...args: any[]) => any,
+) {
   if (mySide === "A") return { A: SIDE_WORD.us, B: SIDE_WORD.them };
   if (mySide === "B") return { A: SIDE_WORD.them, B: SIDE_WORD.us };
   return { A: teamName("A"), B: teamName("B") };

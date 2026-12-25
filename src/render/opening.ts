@@ -6,14 +6,15 @@ export const OPENING_SETTLED = 2.94;
 
 // Orbit the king with a level camera, leaving the sky for the title. The
 // portrait lens keeps the king and its shadow in view on a narrow phone.
-export function openingCamera(width, height, seconds) {
-  const smooth = (x) => x * x * (3 - 2 * x);
+export function openingCamera(width: number, height: number, seconds: number) {
+  const smooth = (x: number) => x * x * (3 - 2 * x);
   const phase = Math.min(1, seconds / OPENING_SETTLED);
   const arc = 0.66 * phase + 0.34 * smooth(phase);
   const wide = smooth(
     Math.max(0, Math.min(1, (width / height - 0.55) / 0.254)),
   );
-  const fit = (portrait, landscape) => portrait + (landscape - portrait) * wide;
+  const fit = (portrait: number, landscape: number) =>
+    portrait + (landscape - portrait) * wide;
   const angle = fit(-0.268, 0.02) + fit(0.27, 0.091) * arc;
   const r = 1.082 - 0.158 * arc;
   const distance = fit(0.717, 1.655) * r;
@@ -35,7 +36,7 @@ export function openingCamera(width, height, seconds) {
 // `still`: the Park at rest, where the opening's camera settles, drawn again only when
 // the canvas changes size (behind the PLAY tab, src/ui/look/shell.tsx).
 export function openingPark(
-  canvas,
+  canvas: any,
   { still = false }: { still?: boolean } = {},
 ) {
   const ctx = canvas.getContext("2d");
@@ -56,7 +57,7 @@ export function openingPark(
   const start = performance.now();
   let last = -Infinity;
   let drawn = "";
-  function frame(now) {
+  function frame(now: number) {
     if (!canvas.isConnected) return;
     if (now - last >= 1000 / 30 - 1) {
       const { clientWidth: width, clientHeight: height } = canvas;
