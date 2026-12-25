@@ -40,6 +40,14 @@ export function movedAgain(href) {
   return u.toString();
 }
 
+// Everyone loads the new pitch at once, and it seats whoever comes first. So the people who
+// were playing keep playing, those a move is heard by wait before they follow (ms): whoever
+// had a place where they were a little, for the host to come first and stay the host; one who
+// had none longer, for a seat still free then. The host who picked, and an observer, who
+// takes no seat, go at once. backend/pitch-server/PROTOCOL.md section 5 "move" gives every
+// client the same numbers.
+export const MOVE_AFTER = { placed: 1000, unplaced: 4000 };
+
 // Makes the pitch in `variant` (null: Kubb), and sends everyone to it. Resolves with the
 // new code, or throws, with nobody moved. `quick`: the host is a guest.
 export async function moveEveryone({
@@ -57,6 +65,27 @@ export async function moveEveryone({
   if (!PITCH_CODE.test(to)) throw new Error("no pitch was made");
   await room.move(to, variant);
   return to;
+}
+
+// What a move says (it goes, or the others went), on the page itself: a mode's own end card
+// covers the card layer. actions: [[label, fn, kind]]; each closes it.
+export function sayOver(root, { title, actions, test }) {
+  const scrim = h(
+    "div.scrim.other-scrim",
+    h(
+      "div.card.notice-card",
+      { "data-test": test, role: "dialog", "aria-label": title },
+      h("h2.display", { role: "status" }, title),
+      h(
+        "div.row",
+        actions.map(([label, fn, kind = "quiet"]) =>
+          button(label, () => (scrim.remove(), fn()), kind),
+        ),
+      ),
+    ),
+  );
+  root.append(scrim);
+  scrim.querySelector("button")?.focus({ preventScroll: true });
 }
 
 // The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art, beta }], this pitch's

@@ -4,6 +4,8 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import {
+  goLater,
+  goTo,
   guardLeave,
   inPlay,
   leave,
@@ -114,4 +116,33 @@ test("a way out chosen in the game is not asked twice", () => {
   // back from the back-forward cache, the match is live again
   w.fire("pageshow");
   assert.equal(w.fire("beforeunload").prevented, true);
+});
+
+test("going a little later goes once, and not when the player left another way", (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const was = globalThis.location;
+  const went = [];
+  globalThis.location = {
+    set href(url) {
+      went.push(url);
+    },
+  };
+  t.after(() => (globalThis.location = was));
+  goLater("/p/first", 1000, null);
+  goLater("/p/second", 1000, null);
+  t.mock.timers.tick(999);
+  assert.deepEqual(went, []);
+  t.mock.timers.tick(5000);
+  assert.deepEqual(went, ["/p/second"]);
+  // HOME while it waits
+  goLater("/p/third", 1000, null);
+  goTo("/");
+  t.mock.timers.tick(5000);
+  assert.deepEqual(went, ["/p/second", "/"]);
+  // a link's way out: shown again later, it stays
+  const page = new EventTarget();
+  goLater("/p/fourth", 1000, page);
+  page.dispatchEvent(new Event("pagehide"));
+  t.mock.timers.tick(5000);
+  assert.equal(went.length, 2);
 });

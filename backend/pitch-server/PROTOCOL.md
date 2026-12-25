@@ -1489,6 +1489,13 @@ null }`: say that the others went to play something else, and stay.) A client th
 - The host is answered `{ t: "ok", re: "move", id, moved, stayed }`: how many of the others on
   the pitch were sent to the new one, and how many were not. Then it goes too. It sends
   `leave` here first when it does not mean to come back, so the host passes at once.
+- **When a client goes.** The new pitch seats whoever comes first, so the people who were
+  playing keep playing by the order they go in. The host who picked goes at once. Of those sent
+  the frame, one who had a place in the match or lobby it leaves goes 1 s later, and one who had
+  none 4 s later, for a seat still free then. An observer goes at once and waits there. The
+  same into a mode, between modes and back to Kubb. While it waits a client says where it is
+  going, follows no second `move`, and does not go if the player leaves (the web's
+  `MOVE_AFTER`, `src/modes/other.js`).
 - **Ask first** (server 70): `{ "t": "move", "id", "variant", "ask": true }`, with no `to`, is
   answered the same `ok` with `who`, the ids of those who would stay. Nobody is told and nobody
   goes. The host's page names them before it makes the new pitch.

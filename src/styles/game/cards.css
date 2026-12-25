@@ -373,7 +373,6 @@
   border: 3px solid var(--ink);
   border-radius: 10px;
   background: var(--wood);
-  color: var(--ink);
 }
 .end-chips[hidden] {
   display: none;
