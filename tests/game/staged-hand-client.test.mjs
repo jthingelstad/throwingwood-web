@@ -939,6 +939,7 @@ browserTest(
     local.pitch(code).hostAway -= 60_000; // the friend is the host by now
 
     const b = await player(t, VIEWPORTS.portrait);
+    await played(b.context());
     // the controller's clock stands from the moment the opening throw is there
     await b.addInitScript(() => {
       const every = window.setInterval;

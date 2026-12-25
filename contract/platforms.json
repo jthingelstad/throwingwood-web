@@ -19,7 +19,7 @@
     "throw-locked.json": "f7f7b3cfb48cc00d46d1cf63182c4306bfcf0d0ddba4064d8f72c5d18f6ddc42"
   },
   "references": {
-    "backend/api/API.md": "58e5605bee6bb762a975e1a998260d658c3862a304514c307be1e81cfaadfb98",
+    "backend/api/API.md": "b76357a8af259a284719f808c73c6de255b116646314e28759c7384a54810161",
     "backend/pitch-server/PROTOCOL.md": "a682278cc7882125bd4dec3950af76af68f0901ab0f1ca6c3c4358356a85721b",
     "contract/api-exchanges.json": "72bcf97dd1c3d7ea0b23aa623fd9f255b777ded882cc0d55d3f2a1e70cc7a97d",
     "tests/fixtures/baseball-hand.json": "87cca0d7d664d7526ce6516d9e42b3a2632582dda8627a658a0d2c1fe13198d7",
