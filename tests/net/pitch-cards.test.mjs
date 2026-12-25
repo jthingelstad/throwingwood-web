@@ -163,3 +163,14 @@ test("a watcher follows a profile saved mid-pitch like a player, and shows by th
   assert.equal(p.room.rejoined, 1);
   assert.equal(p.nameOf("o2"), "Grandma Jo");
 });
+
+test("the welcome offers to follow a pitch, never a Quick Pitch", () => {
+  const { p } = pitchWith([{ id: "m1", me: { name: "Lucky Larch" } }]);
+  p.pitchTitle = () => "Our pitch";
+  p.record = { quick: true };
+  assert.equal(p.welcomePitch(null).follow, false);
+  p.record = {};
+  assert.equal(p.welcomePitch(null).follow, true);
+  p.record = null;
+  assert.equal(p.welcomePitch(null).follow, true);
+});
