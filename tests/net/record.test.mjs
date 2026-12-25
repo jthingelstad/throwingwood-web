@@ -125,8 +125,8 @@ test("the limits and modes agree between the browser and the server", () => {
 
 test("a finished match is sent whole, kept under games/browser/ and replays", async () => {
   const game = await playedMatch();
-  const record = matchRecord({ game, mode: "watch", config, now: () => T0 });
-  assert.equal(record.mode, "watch");
+  const record = matchRecord({ game, mode: "solo", config, now: () => T0 });
+  assert.equal(record.mode, "solo");
   assert.equal(record.build.lua, "lua-sources-0123456789ab.json");
   assert.equal(record.engine, game.engine.version);
   assert.match(record.engine, /^\d+\.\d+\.\d+$/);
@@ -154,7 +154,7 @@ test("a finished match is sent whole, kept under games/browser/ and replays", as
   assert.equal(key.slice(25, 38), String(T0));
 
   const m = browserMatch(parseRecord(gzipSync(keptText)));
-  assert.equal(m.mode, "watch");
+  assert.equal(m.mode, "solo");
   const engine = await Engine.create({ sources });
   const r = replayBrowser(engine, m);
   assert.equal(r.same, m.actions.length);
@@ -376,7 +376,7 @@ test("a match may say which client and engine played it; a bad tag is refused", 
 
 test("the web client says it is the web, and which engine played", async () => {
   const game = await playedMatch();
-  const record = matchRecord({ game, mode: "watch", config });
+  const record = matchRecord({ game, mode: "solo", config });
   assert.equal(record.client, "web");
   assert.equal(record.engine, game.engine.version);
   assert.equal(gameMessage(record).g.client, "web");
@@ -387,7 +387,7 @@ test("the web client says it is the web, and which engine played", async () => {
       ...game,
       engine: Object.assign(Object.create(game.engine), { version: null }),
     },
-    mode: "watch",
+    mode: "solo",
     config,
   });
   assert.equal(quiet.engine, null);
@@ -420,14 +420,14 @@ test("a pending signed recording retains its account on disk and across a retry"
   }
 });
 
-test("recordMatch sends once, never for practice, and never throws", async () => {
+test("recordMatch sends once, never for practice or the bots alone, and never throws", async () => {
   const sent = [];
   const send = async (opts) => {
     sent.push(opts);
     return { t: "recorded" };
   };
   const game = await playedMatch();
-  const opts = { game, mode: "watch", config, url: "ws://x", send };
+  const opts = { game, mode: "solo", config, url: "ws://x", send };
   assert.equal(await recordMatch(opts), true);
   assert.equal(await recordMatch(opts), false, "the same match: not again");
   assert.equal(sent.length, 1);
@@ -442,6 +442,10 @@ test("recordMatch sends once, never for practice, and never throws", async () =>
   const other = { ...game, trail: { ...game.trail, recorded: false } };
   assert.equal(
     await recordMatch({ ...opts, game: other, mode: "pitch" }),
+    false,
+  );
+  assert.equal(
+    await recordMatch({ ...opts, game: other, mode: "watch" }),
     false,
   );
   assert.equal(await recordMatch({ ...opts, game: other, url: null }), false);

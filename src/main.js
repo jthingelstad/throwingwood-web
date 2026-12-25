@@ -1823,7 +1823,7 @@ async function boot() {
   // a shared pitch's finished match is read from its own engine (docs/ENGINES.md)
   const sheet = () =>
     pitch?.openSheet ? pitch.openSheet() : openSheet(ui, { game });
-  // A solo or watch match, when it ends, goes to the api to be kept
+  // A solo match, when it ends, goes to the api to be kept
   // (src/net/record.js); a shared pitch's server records it.
   const record = (opts = {}) =>
     apiUrl()
@@ -2056,7 +2056,7 @@ async function boot() {
         asked,
         emotes,
       });
-    else startWatch(game, cards, { ...env, menu, asked });
+    else startWatch(game, cards, { sheet, menu, asked });
   } else if (navigator.onLine === false) {
     offlinePitch();
   } else {
@@ -2804,9 +2804,9 @@ export const watchTune = {
 // side). When a match ends the winner card stays up for watchTune.nextMs and
 // the next match starts by itself, the other team throwing first; STOP on
 // the card holds it there. The options are the solo card's, as last saved.
-// The Game runs unattended: a timer steps it while the tab is hidden. Each
-// match is sent to be recorded once, when it ends, hidden tab or not.
-function startWatch(game, cards, { sheet, record, menu, asked }) {
+// The Game runs unattended: a timer steps it while the tab is hidden. No
+// match is sent or kept (Jamie, 2026-12-24).
+function startWatch(game, cards, { sheet, menu, asked }) {
   game.seat = { sides: [], cpu: true };
   game.localSide = null;
   game.fastCpu = false;
@@ -2846,7 +2846,6 @@ function startWatch(game, cards, { sheet, record, menu, asked }) {
   game.onNeed = (need) => {
     cards.tick(game);
     if (need.kind !== "over") return;
-    record();
     cards.winner(need, {
       rematch: play,
       again: phrase("NEXT MATCH"),
