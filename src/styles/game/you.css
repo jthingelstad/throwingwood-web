@@ -953,10 +953,17 @@ button.you-row {
   flex-direction: column;
   gap: 14px;
 }
+/* the Badges tab's card holds it in a flex box: as wide as the card */
+.lk-art > .badge-detail {
+  flex: 1;
+  min-width: 0;
+}
 .badge-detail-top {
   display: flex;
   align-items: center;
+  align-self: stretch;
   gap: 16px;
+  text-align: left;
 }
 .badge-detail-words {
   display: flex;
