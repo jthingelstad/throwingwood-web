@@ -36,6 +36,9 @@ import "session/api"
 // few milliseconds a frame instead of whole at the release. This is the one budget the
 // page gives a slice, on the host's clock (`__kubbClock`): a quarter of a 60 Hz frame.
 export const SLICE_MS = 4;
+// The same while a page stands over the pitch and nothing on it moves (a match arrived
+// at, made again from its log: pitch-checked.js coverRebuild): most of the frame.
+export const COVERED_MS = 14;
 
 // What the engine takes while a job is in flight (its IN_FLIGHT_OK, the pure doors by
 // prefix): read only, view settings and the job's own calls. Any other call needs the
