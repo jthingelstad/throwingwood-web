@@ -649,7 +649,10 @@ async function bootTag() {
   let emoteSound = null;
   const shown = await bootTagPage(ui, {
     on: socialOn("accounts") && !!apiUrl(),
-    api: apiUrl() ? tagApi({ base: apiUrl() }) : null,
+    // the viewer's sign-in goes along: "5 games with you" is theirs
+    api: apiUrl()
+      ? tagApi({ base: apiUrl(), credentials: "same-origin" })
+      : null,
     tag: tagInPath(location.pathname),
     engine: () => makeEngine(),
     sceneNames: (engine) => kingChoices(engine),
