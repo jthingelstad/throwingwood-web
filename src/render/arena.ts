@@ -44,7 +44,7 @@ const rgba = (hex, a) => {
 const RIDGE = (() => {
   const N = tune.ridgeN,
     R = tune.ridgeR;
-  const out = [];
+  const out: any[] = [];
   const waves = [2, 5, 9, 14].map((k, i) => ({
     k,
     ph: hash(i * 7 + 3) * Math.PI * 2,
@@ -167,7 +167,7 @@ export function drawRidge(ctx, cam, kx, B) {
 // The wall's pieces, a metre long, round the field: [x0, y0, x1, y1], made once.
 const WALL = (() => {
   const { x, y0, y1 } = tune.wall;
-  const out = [];
+  const out: any[] = [];
   const run = (ax, ay, bx, by) => {
     const n = Math.ceil(Math.hypot(bx - ax, by - ay));
     for (let i = 0; i < n; i++)
@@ -194,7 +194,7 @@ const PYLONS = [
 
 // The trails: lines of the long grid (every 4 m) a light runs out along.
 const TRAILS = (() => {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < 8; i++) {
     const across = i % 2 === 0;
     const v = across ? 20 + 4 * Math.floor(hash(i * 3 + 1) * 6) : 0;
@@ -217,9 +217,9 @@ const TRAILS = (() => {
 })();
 
 const ring = (cx, cy, z, r, n = 16) => {
-  const xs = [],
-    ys = [],
-    zs = [];
+  const xs: any[] = [],
+    ys: any[] = [],
+    zs: any[] = [];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     xs.push(cx + Math.cos(a) * r);

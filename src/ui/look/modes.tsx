@@ -123,7 +123,7 @@ export function ModeCarousel({
   onMode?: any;
   onAll?: any;
 }) {
-  const press = useRef(null);
+  const press = useRef<any>(null);
   const swiped = useRef(false);
   const at = modes.find((m) => m.id === mode) ?? modes[0];
   const step = (by) => onMode(modeBeside(modes, at.id, by).id, by);
@@ -227,7 +227,7 @@ export function ModePicker({
   onMode?: any;
   onClose?: any;
 }) {
-  const first = useRef(null);
+  const first = useRef<any>(null);
   // presses on a locked one: the line is said again, to a screen reader too
   const [presses, setPresses] = useState(0);
   useLayoutEffect(() => {

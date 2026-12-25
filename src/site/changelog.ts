@@ -84,7 +84,7 @@ export function entryTitle(e) {
 
 // The small line under the title: where it went and what it runs on.
 export function entryMeta(e) {
-  const bits = [];
+  const bits: any[] = [];
   if (e.channel)
     bits.push(e.channel === "beta" ? "In TestFlight" : "On the App Store");
   if (e.build != null) bits.push(`build ${e.build}`);
@@ -107,12 +107,12 @@ export function entryMeta(e) {
 // the notation.
 export function playingNow(entries: any = CHANGELOG) {
   const first = (f) => entries.find(f);
-  const now = [];
+  const now: any[] = [];
   for (const part of Object.keys(PARTS)) {
     if (part === "iphone" || part === "pitchside") {
       const store = first((e) => e.part === part && e.channel === "app-store");
       const beta = first((e) => e.part === part && e.channel === "beta");
-      const lines = [];
+      const lines: any[] = [];
       if (store)
         lines.push({ e: store, text: `${store.version} on the App Store` });
       if (beta && (!store || beta.date >= store.date))
@@ -133,7 +133,7 @@ export function playingNow(entries: any = CHANGELOG) {
 
 // Entries grouped by day, newest day first, in the order the file gives them.
 export function byDay(entries: any = CHANGELOG) {
-  const days = [];
+  const days: any[] = [];
   for (const e of entries) {
     const last = days[days.length - 1];
     if (last && last.date === e.date) last.entries.push(e);

@@ -145,7 +145,7 @@ function Choice({ pick, onClose }: { pick?: any; onClose?: any }) {
 
 function GuestName({ dev, redraw }: { dev?: any; redraw?: any }) {
   const shuffle = () => {
-    let next = null;
+    let next: any = null;
     try {
       next = dev.names?.roll("player")?.text ?? null;
     } catch {
@@ -188,8 +188,8 @@ export function Settings({
 }) {
   const [, bump] = useState(0);
   const redraw = () => bump((n) => n + 1);
-  const [pick, setPick] = useState(null);
-  const [manage, setManage] = useState(null);
+  const [pick, setPick] = useState<any>(null);
+  const [manage, setManage] = useState<any>(null);
   useModel(model);
   // signing in or out turns the guest's name row on or off
   useEffect(() => onProfile(redraw), []);

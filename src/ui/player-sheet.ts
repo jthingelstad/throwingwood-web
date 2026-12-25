@@ -54,7 +54,7 @@ export function placeText(card) {
 }
 
 // "Beach king · Göteborg, Sweden"
-export function cardLine(card, sceneNames = []) {
+export function cardLine(card, sceneNames: any[] = []) {
   return [avatarName(card?.king, sceneNames), placeText(card)]
     .filter(Boolean)
     .join(" · ");

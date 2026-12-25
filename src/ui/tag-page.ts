@@ -91,7 +91,7 @@ const dayOf = (t) =>
 
 // A seat's name as the page shows it: a bot by its level's words ("Club Bot"), a person
 // by their name, a guest with none as "Guest".
-export function seatName(seat, level = null) {
+export function seatName(seat, level: any = null) {
   if (seat?.bot) return botName(level);
   return typeof seat?.name === "string" && seat.name ? seat.name : T.aGuest;
 }
@@ -147,7 +147,7 @@ function personRow({
   note?: any;
   test?: any;
 }) {
-  let pic = null;
+  let pic: any = null;
   if (king) {
     pic = avatarImg(king, 32);
     pic.classList.add("player-king");
@@ -269,7 +269,7 @@ export async function bootTagPage(
   // Open pitches they play on, each opening that pitch's tag page.
   async function drawPlayer(a) {
     const p = a.player ?? {};
-    let e = null;
+    let e: any = null;
     if (engine)
       try {
         e = await engine();
@@ -277,7 +277,7 @@ export async function bootTagPage(
         e = null;
       }
     let names = SCENE_NAMES;
-    let list = null;
+    let list: any = null;
     try {
       if (e) names = sceneNames(e);
       list = e ? await badgeList(e) : null;
@@ -383,7 +383,7 @@ export async function bootTagPage(
   function drawPitch(a) {
     const p = a.pitch ?? {};
     const known = p.scene && Object.hasOwn(SCENE_INFO, p.scene);
-    let pic = null;
+    let pic: any = null;
     if (known) {
       pic = avatarImg(p.scene, 64);
       pic.classList.add("player-king");

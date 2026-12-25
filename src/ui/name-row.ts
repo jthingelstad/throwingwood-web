@@ -110,8 +110,8 @@ export function wordGroups(names, kind, parts, slot) {
 
 // `n` different whole names, none of them `not`, from the engine's own draw (the
 // themes' words too), so every one is a name the engine's check takes.
-export function suggestions(names, kind, not = null, n = SUGGESTIONS) {
-  const out = [];
+export function suggestions(names, kind, not: any = null, n = SUGGESTIONS) {
+  const out: any[] = [];
   for (let i = 0; out.length < n && i < n * 6; i++) {
     const r = drawName(names, kind);
     if (r?.text && r.text !== not && !out.some((s) => s.text === r.text))
@@ -189,7 +189,7 @@ export function namePicker({
 }) {
   let parts = names.valid(kind, text).parts ?? drawName(names, kind).parts;
   let current = text;
-  let offered = [];
+  let offered: any[] = [];
 
   const shown = h("span.name-text", { "data-test": `${key}-text` });
   const live = h("span.visually-hidden", { "aria-live": "polite" });
@@ -226,7 +226,7 @@ export function namePicker({
 
   function drawWords() {
     const shape = shapeOf(names, kind, parts.shape);
-    const nodes = [];
+    const nodes: any[] = [];
     if (shape?.prefix) nodes.push(h("span.name-prefix", shape.prefix));
     parts.words.forEach((word, slot) => {
       const list = shape?.slots?.[slot];
@@ -292,7 +292,7 @@ export function namePicker({
     const list = shape?.slots?.[slot];
     const title = NAME_TEXT.choose[list] ?? sentence`Choose word ${slot + 1}`;
     const titleId = `${key}-sheet-title`;
-    let s = null;
+    let s: any = null;
     const pick = (w) => {
       const p = { shape: parts.shape, words: parts.words.slice() };
       p.words[slot] = w;
@@ -417,7 +417,7 @@ export function nameRow({
       },
     });
     const titleId = `${key}-pick-title`;
-    let s = null;
+    let s: any = null;
     const body = h(
       "div.card.name-sheet",
       {

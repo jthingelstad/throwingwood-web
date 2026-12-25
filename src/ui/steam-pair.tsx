@@ -32,7 +32,7 @@ function SteamPair({
   code?: any;
 }) {
   const [code, setCode] = useState(initial);
-  const [account, setAccount] = useState(null);
+  const [account, setAccount] = useState<any>(null);
   const [status, say] = useState("");
   const [busy, wait] = useState(false);
   const [step, show] = useState(!api ? "off" : initial ? "check" : "type");

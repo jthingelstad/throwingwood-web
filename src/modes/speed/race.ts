@@ -45,7 +45,7 @@ export class Race {
   // say (the engine's `lane`). items: the other lanes' pieces as they stand, by lane, where
   // the game hands them over (the race's view().lanes[K].items), else the view's own; frame:
   // the one they are in.
-  take(view, side, items = null, frame = "A") {
+  take(view, side, items: any = null, frame = "A") {
     const before = this.view;
     this.view = view;
     this.side = view?.lane || side || "A";

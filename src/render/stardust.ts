@@ -371,7 +371,7 @@ export class Stardust {
     // the king falls: a ring of gold on the ground, a fountain, a flash
     if (this.kingT != null && !this.kingDone && t >= this.kingT) {
       this.kingDone = true;
-      let k = null;
+      let k: any = null;
       for (const it of items) if (it.kind === "king") k = it;
       if (k) {
         const ring = cfg.kingRing;

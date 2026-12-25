@@ -195,7 +195,7 @@ export const SOCIAL = Object.freeze({
 // page of the site, it announces nothing that is not live (AGENTS.md "The site"): no
 // dates, no features in progress. An app shows a given line until its player closes it,
 // and a different line afresh.
-export const ANNOUNCEMENT = null;
+export const ANNOUNCEMENT: any = null;
 
 // ---------- the rest is code: nothing below is set by hand ----------
 

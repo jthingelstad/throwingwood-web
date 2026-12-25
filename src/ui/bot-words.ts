@@ -135,7 +135,7 @@ export function sideNamesOf(start) {
       return null;
     }
   const o = s?.opts && typeof s.opts === "object" ? s.opts : s;
-  let out = null;
+  let out: any = null;
   for (const side of ["A", "B"]) {
     const t = o?.teams?.[side];
     const names = (t?.players ?? []).map((p) => {

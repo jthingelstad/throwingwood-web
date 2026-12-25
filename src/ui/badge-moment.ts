@@ -109,7 +109,7 @@ export function openBadgeMoment(
   const list = momentPlayers(players);
   if (!list.length) return null;
   let i = 0;
-  let timer = null;
+  let timer: any = null;
   let closed = false;
   const face = h("div.badge-face", { "data-test": "badge-card" });
   const kicker = h("p.kicker", { "data-test": "badge-kicker" }, T.kicker);
@@ -166,7 +166,7 @@ export function openBadgeMoment(
         h("span", changeWords(c)),
       ),
     );
-    let leadEl = null;
+    let leadEl: any = null;
     if (lead) {
       const way = progress(lead);
       const unit = BADGE_UNITS[lead.id]?.[0];
@@ -222,7 +222,7 @@ export function openBadgeMoment(
     async function keepIt() {
       clearTimeout(timer);
       keepBtn.disabled = true;
-      let words = null;
+      let words: any = null;
       try {
         words = await keep();
       } catch {

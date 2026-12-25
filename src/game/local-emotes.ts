@@ -207,7 +207,7 @@ export class LocalEmotes {
   }
 
   botAsk(arg) {
-    let r = null;
+    let r: any = null;
     try {
       r = this.game.engine.call("banter", arg);
     } catch {

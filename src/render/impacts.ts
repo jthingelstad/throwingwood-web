@@ -153,8 +153,8 @@ export class Impacts {
       const c = project(cam, l.imp.x, l.imp.y, 0);
       if (!c || c[2] < tune.ringNear) continue;
       const n = 40;
-      const xs = [],
-        ys = [];
+      const xs: any[] = [],
+        ys: any[] = [];
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;
         xs.push(l.imp.x + r * Math.cos(a));
@@ -208,7 +208,7 @@ export class Impacts {
             ? 0.5 * tune.marsGravity * l.age * (this.life - l.age)
             : tune.puffRise * ease(u) * k;
       }
-      const discs = [];
+      const discs: any[] = [];
       for (let j = 0; j < 3; j++) {
         const ox = (j - 1) * tune.puffSize * 1.1 * k;
         const p = project(

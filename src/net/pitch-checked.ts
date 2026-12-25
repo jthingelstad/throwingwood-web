@@ -22,7 +22,7 @@ const BLIND_MAX = 40;
 // The sealed batons of pitches long gone, and the oldest past BLIND_MAX, taken off this
 // device; `keep` never. One kept before they had a time counts as the oldest.
 export function pruneBlind(storage, keep, now = Date.now()) {
-  const all = [];
+  const all: any[] = [];
   for (let i = 0; i < storage.length; i++) {
     const key = storage.key(i);
     if (!key?.startsWith(BLIND_KEY) || key === keep) continue;
@@ -90,7 +90,7 @@ export class PitchChecked {
   // refused before it is applied (senderMay, the same rule as 1.5's), and the match is
   // out of step. Returns whether it was refused.
   senderRefused(this: Pitch, e) {
-    let need = null;
+    let need: any = null;
     try {
       need = this.game.engine.need();
     } catch {
@@ -260,7 +260,7 @@ export class PitchChecked {
     let took = 0;
     for (const x of list) {
       if (x.seq !== this.local.seq + 1 || !this.mayTake()) break;
-      let r = null;
+      let r: any = null;
       try {
         r = engine.applyFrom({
           a: x.a,
@@ -300,7 +300,7 @@ export class PitchChecked {
       return;
     }
     this.note("rebuild-wait", m.seq);
-    const wait = { m, tries: 0, timer: null };
+    const wait: Record<string, any> = { m, tries: 0, timer: null };
     const again = () => {
       if (this.rebuildWait !== wait) return;
       if (++wait.tries > tune.logTries) {
@@ -411,7 +411,7 @@ export class PitchChecked {
   }
 
   restoreBlind(this: Pitch, n) {
-    let saved = null;
+    let saved: any = null;
     try {
       saved = JSON.parse(localStorage.getItem(this.blindKey()) || "null");
     } catch {
@@ -644,7 +644,7 @@ export class PitchChecked {
     // a later snapshot of the match (a resync, its winner card) names no typed name its
     // header's players do not (snapAllowed); the strict door judges the rest
     if (this.match?.players) {
-      let r = null;
+      let r: any = null;
       try {
         r = this.game.engine.call("names.check", { snap });
       } catch {}

@@ -53,10 +53,10 @@ export function makeField(
 ) {
   const from = new Map<any, any>(); // a kubb's id -> the lane it came from, kept while it flies off
   const landed = new Map<any, any>(); // id@at -> when (performance.now()) it began to fall here
-  let cracks = null;
+  let cracks: any = null;
   let crackedAt = -1e9;
-  let show = null; // the field cracking (race.ts cracking)
-  let list = [];
+  let show: any = null; // the field cracking (race.ts cracking)
+  let list: any[] = [];
 
   // What a kubb of the field is doing now: 0 not here yet, 1 down, between: falling.
   function fall(k, now, t) {
@@ -93,7 +93,7 @@ export function makeField(
       see();
       const now = performance.now();
       const t = race.race();
-      const out = [];
+      const out: any[] = [];
       for (const it of items ?? []) {
         const L = it.kind === "kubb" ? from.get(it.id) : null;
         if (!L) {
@@ -201,7 +201,7 @@ export function makeField(
         const p = since / tune.ring;
         const colour = colourOf(race.view, k.from, race.side);
         const r = reduced ? 0.35 : 0.12 + 0.5 * p;
-        const ring = [];
+        const ring: any[] = [];
         for (let i = 0; i < 20; i++) {
           const a = (i / 20) * Math.PI * 2;
           const b = ((i + 1) / 20) * Math.PI * 2;
@@ -222,7 +222,7 @@ export function makeField(
     // and of each other (sent kubbs land close together): one with no room over its own kubb
     // goes higher, on a stem down to it.
     tags(ctx, cam, kx, items) {
-      const kubbs = [];
+      const kubbs: any[] = [];
       for (const it of items ?? []) {
         if (it.kind !== "kubb" || it.toppled) continue;
         const top = project(cam, it.x, it.y, (it.z ?? 0.075) + 0.08);
@@ -231,7 +231,7 @@ export function makeField(
         const s = cam.f / top[2];
         kubbs.push({ it, x: top[0], y: top[1], foot: foot[1], s });
       }
-      const tags = [];
+      const tags: any[] = [];
       for (const k of kubbs) {
         const { sent } = k.it;
         if (!sent) continue;
@@ -287,7 +287,7 @@ export function makeField(
 // past any standing kubb (`bodies`) and any number already laid. The farthest first: it is
 // highest on the screen, so the nearer ones go over it. Screen units, `gap` between two.
 export function layTags(tags, bodies, gap) {
-  const laid = [];
+  const laid: any[] = [];
   const order = [...tags].sort(
     (a, b) => b.it.y - a.it.y || (a.it.id < b.it.id ? -1 : 1),
   );

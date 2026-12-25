@@ -15,8 +15,8 @@ export function mountScenery(
   el,
   { document = globalThis.document }: { document?: any } = {},
 ) {
-  let want = null;
-  let shown = null; // { at, layer }
+  let want: any = null;
+  let shown: any = null; // { at, layer }
   let failed; // the one that did not load
   let busy = false;
   let done = Promise.resolve(); // the last run

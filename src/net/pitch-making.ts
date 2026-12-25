@@ -210,7 +210,7 @@ export class PitchMaking {
     }
     if (this.mode !== "lobby" || this.room !== room) return;
     // a place this card listed (Open, nearby) whose pitch was not yet made
-    let listedAs = null;
+    let listedAs: any = null;
     const card = makePitchCard({
       choices,
       scene: sceneId(options.scene),
@@ -334,7 +334,7 @@ export class PitchMaking {
   // `joined` (rejoin() leaves the status "open" while its new socket connects).
   async joinSignedIn(this: Pitch, room) {
     if (!this.cardKeep || !this.pitches) return;
-    let token = null;
+    let token: any = null;
     try {
       token = await this.cardKeep.renew();
     } catch {

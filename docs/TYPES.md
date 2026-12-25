@@ -46,7 +46,7 @@ To tighten it, in the order that finds the most:
 
 `tsconfig.strict.json` lists the folders that also pass `strictNullChecks`, where a value
 that may be `null` or `undefined` must be checked before it is used. All of `backend/` is
-there, and with it the files of `src/` it imports. Add a folder once it passes, and never take one out. In such a folder an array or a
+there, and so is `src/net/`, each with the files it imports. Add a folder once it passes, and never take one out. In such a folder an array or a
 variable that starts empty says what it will hold (`const out: any[] = []`).
 
 `noImplicitReturns` was tried on everything (18 findings, no bug) and left off.

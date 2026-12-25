@@ -42,7 +42,7 @@ export function analytics(enabled) {
 // when it is installed. No script, no request by the page and nothing for the CSP.
 // `id` is an App Store id (APP_STORE_ID, PITCHSIDE_APP_STORE_ID); `argument` the URL
 // Safari hands the app when it opens it (a pitch's link, backend/pages/pitch.ts).
-export function appBanner(id, argument = null) {
+export function appBanner(id, argument: any = null) {
   if (!id) return "";
   return `<meta name="apple-itunes-app" content="app-id=${esc(id)}${argument ? `, app-argument=${esc(argument)}` : ""}">`;
 }
@@ -61,7 +61,7 @@ export function jsonLd(data) {
 // The files a page's script imports from the start (tools/build.mjs `assets.chunks`),
 // fetched beside it, not after it.
 const PRELOADS = new Map<any, any>();
-export function setPreloads(script, files = []) {
+export function setPreloads(script, files: any[] = []) {
   PRELOADS.set(script, files);
 }
 const preloads = (script) =>
@@ -187,7 +187,7 @@ const current = (href, path) => (href === path ? ' aria-current="page"' : "");
 // release: the release label ("0.2.0 (0.8.1)": the app's version and the newest engine's,
 // src/site/release.ts), small at the foot; none in a build without one.
 export function footer(
-  release = null,
+  release: any = null,
   path = "",
   { photo = true }: { photo?: boolean } = {},
 ) {

@@ -7,7 +7,7 @@
 const PREFIX = "kubb:";
 
 export const prefs = {
-  get(key, fallback = null) {
+  get(key, fallback: any = null) {
     try {
       const text = globalThis.localStorage?.getItem(PREFIX + key);
       return text == null ? fallback : JSON.parse(text);

@@ -79,7 +79,7 @@ function cracksRow(cls) {
 
 function pipsRow(cls, king = true) {
   const el = h(`span.${cls}`, { "aria-hidden": "true" });
-  const pips = [];
+  const pips: any[] = [];
   for (let i = 0; i < 5; i++) {
     const p = html("span", "sp-pip", kubbGlyph());
     pips.push(p);
@@ -104,12 +104,12 @@ function fieldRow() {
     "aria-hidden": "true",
     "data-test": "many-field",
   });
-  const slots = [];
+  const slots: any[] = [];
   let was = "";
   return {
     el,
     // `t`: when what is due is judged; `over`: the kubbs of a field cracking now
-    set(view, lane, me, t, over = null) {
+    set(view, lane, me, t, over: any = null) {
       const { max } = fieldOf(view, lane);
       const kubbs = [
         ...(over ?? lane?.field ?? []).map((k) => ({ from: k.from, in: true })),
@@ -254,7 +254,7 @@ export function makeManyHud(ctx, race) {
     }
     // MENU inside the band: the wider side of it (a wide screen sets MENU by the minimap,
     // and the room is to its right)
-    let other = null; // the band on MENU's other side, where the tiles go held sideways
+    let other: any = null; // the band on MENU's other side, where the tiles go held sideways
     if (menu?.width && menu.left > left && menu.left < right) {
       other = left;
       if (right - (menu.right + 12) > menu.left - 8 - left)
@@ -280,10 +280,10 @@ export function makeManyHud(ctx, race) {
   addEventListener("resize", clear);
 
   let raf = 0;
-  let shown = null; // the view the page shows (race.seen)
-  let was = null; // the view before, for what happened since
+  let shown: any = null; // the view the page shows (race.seen)
+  let was: any = null; // the view before, for what happened since
   const calls = new Callouts();
-  let calling = null;
+  let calling: any = null;
   let order = ""; // the tiles as they stand
   let orderedAt = -1e9;
 
@@ -322,7 +322,7 @@ export function makeManyHud(ctx, race) {
   }
 
   let cleared = 0;
-  let wasAt = null; // the race clock a frame ago: it stands while the race is held
+  let wasAt: any = null; // the race clock a frame ago: it stands while the race is held
   function tick() {
     pause.tick();
     if (!race.view) return;

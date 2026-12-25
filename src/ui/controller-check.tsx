@@ -7,7 +7,7 @@ import { drawThrowHud } from "../render/throw-hud.ts";
 // The meter, the pad and the check share one clock and one animation loop.
 // A check started in Settings covers the sheet that opened it until dismissed.
 export const CHECK_LABEL = "Check the controller";
-let open = null;
+let open: any = null;
 let saved = prefs.get("controllerLag");
 let offered = prefs.get("controllerOffered", false);
 export const controllerLag = () =>
@@ -111,10 +111,10 @@ export function offerCheck(game) {
   return true;
 }
 
-export function showCheck(onDismiss = null) {
+export function showCheck(onDismiss: any = null) {
   if (open) return;
   const opener = document.activeElement as HTMLElement;
-  let check = null,
+  let check: any = null,
     view;
   function close() {
     view.el.remove();

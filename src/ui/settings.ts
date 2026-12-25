@@ -195,7 +195,7 @@ export function deviceRows(
       key: "settings-name",
       onChange: (t) => dev.setName(t),
     });
-  const row = (test, label, control, note = null, noteTest = null) =>
+  const row = (test, label, control, note: any = null, noteTest: any = null) =>
     h(
       "div.opt",
       { "data-test": test },
@@ -376,7 +376,7 @@ export function openSettingsOver(
   }: { names?: any; release?: any; onClose?: any; hand4?: boolean },
 ) {
   const dev = prefsDevice(prefs, names, hand4);
-  let sheet = null;
+  let sheet: any = null;
   const card = settingsCard(dev, {
     done: () => sheet?.close(),
     release,
@@ -420,7 +420,7 @@ export function guestNameRow(dev, render) {
       button(
         SETTINGS_TEXT.shuffle,
         () => {
-          let next = null;
+          let next: any = null;
           try {
             next = dev.names?.roll("player")?.text ?? null;
           } catch {
@@ -544,7 +544,7 @@ export function settingsCard(
   // signed in with a profile: the guest's name row goes (the name is the profile's,
   // changed on Your profile)
   const signedIn = () => !!dev.profile;
-  let shape = null;
+  let shape: any = null;
   const render = () => {
     const profiled = signedIn();
     shape = profiled;
@@ -642,8 +642,8 @@ export function seg(
   choices,
   value,
   onPick,
-  key = null,
-  label = null,
+  key: any = null,
+  label: any = null,
   disabled = false,
 ) {
   return segBar({ choices, value, onPick, key, label, disabled }).el;

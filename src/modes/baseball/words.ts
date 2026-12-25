@@ -373,7 +373,7 @@ function needs(view, name) {
 
 // ---------- the end ----------
 
-export function finish(need, view, name, me = null) {
+export function finish(need, view, name, me: any = null) {
   const final = (view.events ?? []).find((e) => e.kind === "final");
   const w = need?.winner;
   const won =

@@ -26,7 +26,7 @@ function upper(code) {
   return uppers.get(code);
 }
 
-export function phrase(text, context = null) {
+export function phrase(text, context: any = null) {
   const code = language.code;
   if (code === "en" || typeof text !== "string") return text;
   if (context) {

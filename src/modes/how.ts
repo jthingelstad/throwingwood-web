@@ -13,7 +13,7 @@ export function openHow(mod, ui, options: any = {}) {
   );
   const reduced = () =>
     !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  let part = null;
+  let part: any = null;
   const close = () => {
     document.removeEventListener("keydown", key, true);
     part?.destroy?.();

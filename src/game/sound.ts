@@ -92,12 +92,12 @@ export const soundsOf = (scene) => SCENE_SOUNDS[scene] ?? {};
 // sound, the strikes on the ground (`impacts`: every piece, the thrown one
 // included), each at least synth.gap after the last and synth.max a throw.
 // [{ t, what: "knock" | "floor", kind, strength? }]
-export function cuesOf(timeline: any = {}, pid = null, scene = null) {
+export function cuesOf(timeline: any = {}, pid: any = null, scene: any = null) {
   const cues = (timeline.touches || [])
     .filter((x) => x.id !== pid)
     .map((x) => ({ t: x.t, what: "knock", kind: x.kind }));
   if (soundsOf(scene).floor) {
-    let last = null;
+    let last: any = null;
     let n = 0;
     for (const im of [...(timeline.impacts || [])].sort((a, b) => a.t - b.t)) {
       if (n >= tune.synth.max) break;
@@ -123,7 +123,7 @@ export function pickTake(
   busy: any = new Set<any>(),
   rnd: (...args: any[]) => any = Math.random,
 ) {
-  const all = [];
+  const all: any[] = [];
   for (let i = 0; i < n; i++) if (i !== last) all.push(i);
   const free = all.filter((i) => !busy.has(i));
   const pool = free.length ? free : all.length ? all : [0];
@@ -217,7 +217,7 @@ export class Sound {
     return this.knock(c.kind === "king" ? 1 : 0.9, scene, c.kind);
   }
 
-  knock(gain = 1, scene, kind = null) {
+  knock(gain = 1, scene, kind: any = null) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     const voice = soundsOf(scene).knock;
@@ -320,7 +320,7 @@ export class Sound {
   // Techno's wood on wood: a square and a detuned saw on one pentatonic note, falling
   // an octave through a closing resonant filter (held on its note with reduced
   // motion). The king's touch is its own high note.
-  zap(gain = 1, kind = null) {
+  zap(gain = 1, kind: any = null) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     const S = tune.synth;
@@ -416,7 +416,7 @@ export class Sound {
   }
 
   // The king falling: the scene's own (Techno's derez), else the chord.
-  king(scene = null) {
+  king(scene: any = null) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     if (soundsOf(scene).king === "synth") return this.derez();

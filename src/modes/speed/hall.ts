@@ -43,9 +43,9 @@ export const tune = {
 // [colour, polygons], back to front, each polygon [u0, z0, u1, z1, ...] with u from the
 // wall's middle.
 export function setOut(length, bay, top) {
-  const layers = [];
+  const layers: any[] = [];
   const layer = (colour) => {
-    const polys = [];
+    const polys: any[] = [];
     layers.push([colour, polys]);
     return polys;
   };
@@ -162,9 +162,9 @@ export function drawWall(ctx, cam, B, layers, x0, y0, x1, y1) {
   const L = Math.hypot(x1 - x0, y1 - y0);
   const [ux, uy] = [(x1 - x0) / L, (y1 - y0) / L];
   const [mx, my] = [(x0 + x1) / 2, (y0 + y1) / 2];
-  const xs = [];
-  const ys = [];
-  const zs = [];
+  const xs: any[] = [];
+  const ys: any[] = [];
+  const zs: any[] = [];
   const depth = (u) =>
     (mx + ux * u - cam.px) * cam.fx + (my + uy * u - cam.py) * cam.fy;
   for (const [colour, polys] of layers) {
@@ -218,7 +218,7 @@ export function chequerLine(ctx, cam, x0, x1, y, square) {
 // are; the second frame from one place makes the picture.
 export function makeStill() {
   let key = "";
-  let kept = null; // { canvas, of }: the picture, and the key it is of
+  let kept: any = null; // { canvas, of }: the picture, and the key it is of
   return (ctx, cam, draw) => {
     const at = ctx.getTransform?.();
     if (!at || !ctx.canvas || typeof document === "undefined") return draw(ctx);

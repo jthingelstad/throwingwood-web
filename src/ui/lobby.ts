@@ -91,7 +91,7 @@ export class Lobby {
   declare closeFn: any;
   declare names: any;
   declare youName: any;
-  declare profile: string;
+  declare profile: string | null;
   declare throwV: any;
   declare head: any;
   declare noteText: any;
@@ -115,7 +115,7 @@ export class Lobby {
   declare held: any;
   declare openSheet: any;
   declare st: any;
-  declare mySide: string;
+  declare mySide: string | null;
   declare isHost: boolean;
   declare open: boolean;
 
@@ -376,7 +376,7 @@ export class Lobby {
   }
 
   shuffle() {
-    let text = null;
+    let text: any = null;
     try {
       text = this.names.roll("player").text;
     } catch {
@@ -538,7 +538,7 @@ export class Lobby {
     const scened = loaded && takesScene(engineConstants(mm));
     this.scene = scened ? sceneId(options.scene) : "day";
     let rows, unavailable;
-    let newer = [];
+    let newer: any[] = [];
     try {
       const card = optionRows(this.scene, mm);
       rows = card.rows;

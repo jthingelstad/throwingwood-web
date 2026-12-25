@@ -157,16 +157,19 @@ const PIECES = {
 // An avatar's name in the engine's scene names ([[id, name], ...], pitch.optionRows'
 // Scene row: kingChoices): "Park king"; Techno's two kubbs "Techno kubb A" and "B";
 // null for a `king` that is neither an avatar nor a scene.
-export function avatarName(king, sceneNames = []) {
+export function avatarName(king, sceneNames: any[] = []) {
   if (!AVATARS.has(king) && !SCENES.has(king)) return null;
-  const a = AVATARS.get(avatarId(king));
+  const a = AVATARS.get(avatarId(king))!;
   const scene = phrase(new Map(sceneNames).get(a.scene) ?? a.scene);
   const team = a.team ? ` ${a.team}` : "";
   return (PIECES[a.piece]?.(scene) ?? scene) + team;
 }
 
 // What the profile's picker offers: [value, name] pairs, the value what the card keeps.
-export function avatarChoices(sceneNames = [], pickable = AVATARS_PICKABLE) {
+export function avatarChoices(
+  sceneNames: any[] = [],
+  pickable = AVATARS_PICKABLE,
+) {
   if (pickable !== "all")
     return sceneNames.filter(([s]) => SCENES.has(s)).map(([s, n]) => [s, n]);
   // a scene's king, kubb and baton to a row of three; Techno, the one scene with two

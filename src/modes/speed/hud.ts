@@ -36,7 +36,7 @@ export function laneWords(label, lane) {
 }
 
 function laneRow(who) {
-  const pips = [];
+  const pips: any[] = [];
   const row = h(`div.sp-lane.sp-${who}`, { "data-test": `speed-lane-${who}` });
   const name = h("span.sp-who.sp-word");
   const track = h("span.sp-track");
@@ -104,7 +104,7 @@ export function makeHud(ctx, race) {
   addEventListener("resize", aroundMenu);
 
   let raf = 0;
-  let told = null; // their lane as it was last told (race.theirs)
+  let told: any = null; // their lane as it was last told (race.theirs)
 
   function frame() {
     raf = requestAnimationFrame(frame);

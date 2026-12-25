@@ -36,7 +36,7 @@ export function flashEl(
 
 export function moments(ctx, park) {
   const name = (X) => ctx.side(X).name;
-  let end = null; // finishes what shows now
+  let end: any = null; // finishes what shows now
 
   // el over the pitch for ms, or until it is ended (a tap anywhere, if `tap`)
   function show(el, ms, { tap = true }: { tap?: boolean } = {}) {
@@ -76,7 +76,7 @@ export function moments(ctx, park) {
     const words = halfCard(event, view, ctx.need(), name);
     if (!words) return null;
     const ms = words.long ? tune.card : tune.cardShort;
-    let release = null;
+    let release: any = null;
     const go = button(words.go, () => end?.(), "go bb-go", {
       "data-test": "half-go",
     });

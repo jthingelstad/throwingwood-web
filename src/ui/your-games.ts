@@ -380,7 +380,7 @@ export function mountYourGames(
       status,
     );
     status.textContent = "";
-    let found = null;
+    let found: any = null;
     try {
       found = await tags?.lookup(g.tag);
     } catch {
@@ -393,7 +393,7 @@ export function mountYourGames(
       return;
     }
     const code = g.pitch?.code ?? null;
-    let record = null;
+    let record: any = null;
     if (code && finding) {
       try {
         record = await finding.pitchRecord(code);
@@ -561,7 +561,7 @@ export function mountYourGames(
   }
 
   async function offerFollow(slot, code) {
-    let list = null;
+    let list: any = null;
     try {
       list = await finding.watching();
     } catch {

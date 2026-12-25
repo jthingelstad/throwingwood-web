@@ -196,7 +196,7 @@ export class PitchLobby {
     if (!this.room?.isHost() || this.mode !== "lobby") return;
     // no name and no seed (engine 3.0.3): the seat has none in the document, and the
     // lineup names it ("Club Bot", or a generated name while a member takes none)
-    let id = null;
+    let id: any = null;
     const r = await this.write((d) => {
       const before = new Set(Object.keys(lobbyOf(d).computers ?? {}));
       const out = addComputer(d, side, level);
@@ -274,7 +274,7 @@ export class PitchLobby {
     const k = this.lineupKey;
     if (k && k.doc === r.doc && k.members === r.members && k.engine === engine)
       return k.value;
-    let value = null;
+    let value: any = null;
     try {
       value = lineup(r.doc, r.members, engine);
     } catch {

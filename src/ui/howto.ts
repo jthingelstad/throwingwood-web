@@ -198,7 +198,7 @@ export function shouldShowHowto() {
   return !prefs.get("howtoSeen", false);
 }
 
-export function showHowto(root, game = null, onDone = null) {
+export function showHowto(root, game: any = null, onDone: any = null) {
   let i = 0;
   let raf = 0;
   // where the keyboard was, to go back to when the guide closes

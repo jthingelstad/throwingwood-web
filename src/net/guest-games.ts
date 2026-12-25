@@ -80,7 +80,7 @@ function clean(g) {
 
 function all(store) {
   const list = store.get(KEY, []);
-  return (Array.isArray(list) ? list : []).map(clean).filter(Boolean);
+  return (Array.isArray(list) ? list : []).map(clean).filter((g) => g !== null);
 }
 
 function current(now, store) {

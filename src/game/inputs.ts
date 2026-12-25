@@ -199,7 +199,7 @@ export function controllerReader(
     if (!pads) return null;
     for (const i of states.keys()) if (!pads[i]?.connected) states.delete(i);
     const now = clock();
-    let result = null;
+    let result: any = null;
     for (const pad of pads) {
       if (!pad?.connected || pad.mapping !== "standard") continue;
       if (typeof menu === "function") menu = menu();
@@ -220,13 +220,13 @@ export function controllerReader(
             continue;
           }
           if (!menu) {
-            sample[play] = axes;
+            sample[play!] = axes;
             continue;
           }
           if (action !== "focus") continue;
           action = direction(axes);
           if (!action) continue;
-        } else if (!pad.buttons[button]?.pressed) continue;
+        } else if (!pad.buttons[button!]?.pressed) continue;
         const key = typeof button === "string" ? action : button;
         const repeat = prev?.held.get(key);
         const fire =

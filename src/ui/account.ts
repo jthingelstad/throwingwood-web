@@ -195,8 +195,8 @@ export function openSignIn(
     role: "dialog",
     "aria-label": T.sheetTitle,
   });
-  let widget = null;
-  let unmountApple = null;
+  let widget: any = null;
+  let unmountApple: any = null;
   const ov = overlay(root, body, {
     onClose: () => {
       unmountApple?.();
@@ -207,7 +207,7 @@ export function openSignIn(
   askEmail(startEmail);
 
   function askEmail(value) {
-    let token = null;
+    let token: any = null;
     let appleBusy = false;
     const email = h("input.account-field", {
       type: "email",
@@ -727,7 +727,7 @@ export function openCardEditor(
     said.textContent = phrase("Saving...");
     try {
       const r = await api.saveCard({
-        name: field ? field.text : row.text,
+        name: field ? field.text : row!.text,
         king,
         city: city.value() ?? null,
       });
@@ -853,9 +853,9 @@ export function accountModel({
   pitchHref?: (...args: any[]) => any;
 }) {
   let account;
-  let mine = null; // the api's badges answer, once in
-  let listed = null; // account/pitches (3.0), once in
-  let earned = null; // account/chips, once in
+  let mine: any = null; // the api's badges answer, once in
+  let listed: any = null; // account/pitches (3.0), once in
+  let earned: any = null; // account/chips, once in
   let said = "";
   const listeners = new Set<any>();
   const changed = () => {

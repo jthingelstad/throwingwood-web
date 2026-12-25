@@ -43,9 +43,9 @@ const READ_MS = 2000;
 export function makeTips(store: any = prefs) {
   const kept = store.get(KEY, []);
   const seen = new Set(Array.isArray(kept) ? kept : []);
-  let tip = null;
+  let tip: any = null;
   let up = 0;
-  let last = null;
+  let last: any = null;
   return {
     at(view, me, due, now, free) {
       const dt = last == null ? 0 : Math.min(100, now - last);

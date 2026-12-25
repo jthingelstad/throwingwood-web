@@ -18,7 +18,7 @@ try {
   const config = readConfig();
   const host = location.hostname;
   const testing = host === "127.0.0.1" || host === "localhost";
-  const caught = testing ? ((window as any).__kubbErrors = []) : null;
+  const caught = testing ? ((window as any).__kubbErrors = [] as any[]) : null;
   const installed =
     !!globalThis.matchMedia?.("(display-mode: standalone)").matches ||
     navigator.standalone === true;

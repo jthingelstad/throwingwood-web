@@ -30,7 +30,7 @@ const GAP = 8; // px between the row and what stands over it
 export class WatchersRow {
   declare open: any;
   declare max: number;
-  declare key: string;
+  declare key: string | null;
   declare stepsRoom: number;
   declare faces: any;
   declare el: any;

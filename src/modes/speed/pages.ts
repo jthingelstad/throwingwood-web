@@ -170,9 +170,9 @@ export function end(ctx) {
   const root = h("div.sp-end", { "data-test": "speed-end" });
   const unshade = endShade(root);
   ctx.root.append(root);
-  let shown = null;
-  let unwatch = null;
-  let unkeep = null;
+  let shown: any = null;
+  let unwatch: any = null;
+  let unkeep: any = null;
   return {
     show(need, view) {
       // A watcher sees the winner's splits and time first. The race's

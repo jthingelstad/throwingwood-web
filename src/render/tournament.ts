@@ -38,8 +38,8 @@ import {
 // "king" | "baton", x, y, down, team }, or posed, { kind, x, y, z, axis, team } (a live
 // pitch's: its centre and its long axis, a unit vector). A live pitch also brings its
 // `stakes` (the six, from its near baseline).
-export function standardPieces(seed, downs = []) {
-  const pieces = [];
+export function standardPieces(seed, downs: any[] = []) {
+  const pieces: any[] = [];
   for (let i = 0; i < 5; i++) {
     const x = -2 + i;
     pieces.push({
@@ -252,7 +252,7 @@ export function drawNeighbours(
   pitches,
   set: any = daySetOf("usa"),
   turned = false,
-  style = null,
+  style: any = null,
 ) {
   const drawGround = style?.ground || mownPitch;
   const wood = style?.wood || TOURNAMENT.wood;

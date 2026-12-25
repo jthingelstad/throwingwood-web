@@ -345,7 +345,7 @@ function rounds(ctx, R, grow, k = 1, dx = 0, dy = 0) {
   }
 }
 export function oaks(ctx, trees, kx, c) {
-  const R = [];
+  const R: any[] = [];
   let w = 0;
   ctx.beginPath();
   for (const { at, h, seed } of trees) {

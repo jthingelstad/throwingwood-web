@@ -255,7 +255,7 @@ const ridges = [
   { r: 76, color: "#b8735b", h: 5, seed: 327 },
 ].map(
   ({ r, color, h, seed }: { r?: any; color?: any; h?: any; seed?: any }) => {
-    const pts = [];
+    const pts: any[] = [];
     for (let i = 0; i < 48; i++) {
       const a = (i * Math.PI) / 24,
         j = Math.floor(i / 3);

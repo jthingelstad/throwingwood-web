@@ -124,7 +124,7 @@ const WHY = wordTable({
   target: "Not there",
 });
 // (the engine's one `used` is a turn's limit for Bonus Baton, a game's for the rest)
-export const whyWords = (why, id = null) =>
+export const whyWords = (why, id: any = null) =>
   WHY[why === "used" && id === "bonus" ? "usedTurn" : why] ??
   phrase("Not right now");
 export function whyNot(m, have) {
@@ -134,22 +134,22 @@ export function whyNot(m, have) {
 }
 
 // The tray's order: what can be bought first, then the rest, each cheapest first.
-export function trayOrder(moves = []) {
+export function trayOrder(moves: any[] = []) {
   return [...moves].sort(
     (a, b) => Number(b.ok) - Number(a.ok) || a.cost - b.cost,
   );
 }
 
 // The moves whose cost lies in (was, now]: what an earning just brought within reach.
-export function reached(moves = [], was, now) {
+export function reached(moves: any[] = [], was, now) {
   return moves
     .filter((m) => m.cost > was && m.cost <= now)
     .sort((a, b) => a.cost - b.cost);
 }
 
 // The next move to save for: the cheapest one still out of reach.
-export function nextUp(moves = [], have) {
-  let best = null;
+export function nextUp(moves: any[] = [], have) {
+  let best: any = null;
   for (const m of moves)
     if (m.cost > have && (!best || m.cost < best.cost)) best = m;
   return best;
@@ -157,7 +157,7 @@ export function nextUp(moves = [], have) {
 
 // A throw's earnings as they are shown: one flight a kubb and one for the baton, the
 // sum said once more, large, when a baton took two or more.
-export function payout(events = []) {
+export function payout(events: any[] = []) {
   const earns = events.filter((e) => e.kind === "earn" && e.amount > 0);
   const kubbs = earns.filter((e) =>
     ["field", "base", "baseline"].includes(e.why),
@@ -178,7 +178,7 @@ export const multiWord = (n) =>
   n < 2 ? "" : (MULTI[n] ?? sentence`${n} DOWN`);
 
 // The rules page's order.
-export const byPrice = (moves = []) =>
+export const byPrice = (moves: any[] = []) =>
   [...moves].sort((a, b) => a.cost - b.cost);
 
 // The rules page with no game under it: the moves' names, and no price or order of price,

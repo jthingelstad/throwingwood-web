@@ -44,7 +44,7 @@ const deg = Math.PI / 180;
 
 // The trees: a ring of pines and birches past the rough, made once.
 const TREES = (() => {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < tune.trees; i++) {
     const a = hash(i * 11 + 5);
     let x, y;
@@ -74,7 +74,7 @@ const TREES = (() => {
 
 // Snowbanks: along each sideline, a metre off it, and across past the far baseline.
 const BANKS = (() => {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < 22; i++) {
     const side = i % 2 ? 1 : -1;
     out.push({

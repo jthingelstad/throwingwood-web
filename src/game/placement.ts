@@ -58,11 +58,11 @@ export function drawHandle(
 // The nearest place on the line to x that is free. `from` is where the kubb is now, given
 // for a step (the arrows, a stick): a step into a taken stretch goes on past it, where
 // the nearest free place would be the one it came from.
-export function onLine(free, x, from = null) {
+export function onLine(free, x, from: any = null) {
   const spans = free
     .map((s) => ({ a: Math.min(s.x0, s.x1), b: Math.max(s.x0, s.x1), y: s.y0 }))
     .sort((p, q) => p.a - q.a);
-  let best = null;
+  let best: any = null;
   for (const s of spans) {
     const at = Math.max(s.a, Math.min(s.b, x));
     const d = Math.abs(at - x);

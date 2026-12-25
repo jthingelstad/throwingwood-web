@@ -42,7 +42,7 @@ export function AppleAccess({
   onBusy?: any;
   onEmail?: any;
 }) {
-  const attempt = useRef(null);
+  const attempt = useRef<any>(null);
   const [round, retry] = useState(0);
   const [step, show] = useState("preparing");
   const [message, say] = useState("");

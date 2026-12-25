@@ -136,7 +136,7 @@ export function makePitchCard({
   // a guest's pitch is a Quick Pitch: Invite only, no PIN, nothing listed
   const quick = !signedIn && !!onSignIn;
   let chosen = !quick && modes.some(([v]) => v === mode) ? mode : "invite";
-  let point = null;
+  let point: any = null;
 
   const said = h("p.make-said", {
     role: "status",

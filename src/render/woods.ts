@@ -104,7 +104,7 @@ export function drawWoods(ctx, cam, kx, B, C, scene, time) {
   const fire = campfire(scene?.pitchFrame, null, time);
   const [fx, fy] = fire.light;
   const fs = fire.light && project2(cam, fx, fy);
-  const lit = [];
+  const lit: any[] = [];
   // the wood's floor under them, so no sky shows between their feet and the rim
   const W = 0.8 + tune.rows * tune.rowGap;
   ctx.fillStyle = WOODS.pine;

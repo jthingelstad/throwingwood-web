@@ -93,7 +93,7 @@ export async function startEmbed({
     ),
   );
   const s = readPitch();
-  const quiet = (title, line = null, kind = "quiet") => {
+  const quiet = (title, line: any = null, kind = "quiet") => {
     const card = h(
       "div.card.embed-quiet",
       { "data-test": "embed-card", "data-state": kind },

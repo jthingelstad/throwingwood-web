@@ -344,7 +344,7 @@ export function seatPlan(
   sides,
   { unseated = false }: { unseated?: boolean } = {},
 ) {
-  const plan = { A: [], B: [], open: 0, empty: [] };
+  const plan: Record<string, any> = { A: [], B: [], open: 0, empty: [] };
   for (const side of ["A", "B"]) {
     const list = ids[side] ?? [];
     for (const id of list) plan[side].push({ id });

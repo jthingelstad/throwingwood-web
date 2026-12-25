@@ -77,7 +77,7 @@ export class Names {
     return this.engine.call(`names.${name}`, args);
   }
 
-  roll(kind, keep = null) {
+  roll(kind, keep: any = null) {
     const args: Record<string, any> = { kind, seed: this.seed() };
     if (keep) args.keep = keep;
     return this.call("roll", args);

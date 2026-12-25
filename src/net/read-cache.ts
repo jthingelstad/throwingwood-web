@@ -87,7 +87,7 @@ export function createReadCache({
     },
     keys() {
       try {
-        const out = [];
+        const out: any[] = [];
         for (let i = 0; i < (storage?.length ?? 0); i++) {
           const k = storage.key(i);
           if (typeof k === "string" && k.startsWith(READ_PREFIX)) out.push(k);
@@ -169,7 +169,7 @@ export function createReadCache({
   }
 
   // forget the kept answers (all but `keep`'s), here and on the device
-  function forget(keep = []) {
+  function forget(keep: any[] = []) {
     for (const [key, e] of kept) {
       if (keep.includes(key)) continue;
       e.value = undefined;

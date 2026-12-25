@@ -22,7 +22,7 @@ export const name = WORDS.name;
 
 // One match's place, HUD and moments share its race: the HUD takes each view, the
 // Speedway draws the other lane from it. A place made with no HUD (a picture) is still.
-let race = null;
+let race: any = null;
 const raceNow = () => (race ??= new Race());
 
 export function place({ reduced = false }: { reduced?: boolean } = {}) {
@@ -36,7 +36,7 @@ export function hud(ctx) {
   r.source = ctx.clock ?? null;
   r.rivals.ask = ctx.laneAt ?? null;
   // King Race's HUD, or the second game's: the first view says which (its `many`)
-  let part = null;
+  let part: any = null;
   return {
     update(view) {
       part ??= view?.many ? makeManyHud(ctx, r) : makeHud(ctx, r);
@@ -107,7 +107,7 @@ export default wordTable(
     moments,
     end: (ctx) => {
       // King Race's end page, or the second game's
-      let part = null;
+      let part: any = null;
       return {
         show(need, view) {
           part ??= view?.many ? manyEnd(ctx) : end(ctx);

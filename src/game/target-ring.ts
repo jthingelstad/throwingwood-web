@@ -23,7 +23,7 @@ export function targetRing(marker, project) {
     return null;
   const c = project(marker.x, marker.y, 0);
   if (!c) return null;
-  const outline = [];
+  const outline: any[] = [];
   for (let i = 0; i < tune.points; i++) {
     const a = (i / tune.points) * Math.PI * 2;
     const p = project(

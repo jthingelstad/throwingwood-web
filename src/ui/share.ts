@@ -234,7 +234,7 @@ export class Share {
       );
     if (v.text)
       body.append(h("p.share-text", { "data-test": "share-text" }, v.text));
-    const actions = [];
+    const actions: any[] = [];
     if (v.retry)
       actions.push(
         button(phrase("TRY AGAIN"), () => this.send(), "go", {

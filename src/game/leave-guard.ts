@@ -8,7 +8,7 @@
 // through `leave`, `reload` or `goTo` here and is never asked twice.
 
 let chosen = false;
-let later = null; // goLater's timer
+let later: any = null; // goLater's timer
 
 // The match this page's person plays is under way. `game` is src/game/game.ts's Game.
 export function inPlay(game) {

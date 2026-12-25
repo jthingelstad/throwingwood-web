@@ -28,7 +28,7 @@ export class Crumbs {
   declare max: number;
   declare list: any;
   declare conn: string;
-  declare screen: string;
+  declare screen: string | null;
 
   constructor({
     now = () => Date.now(),
@@ -75,7 +75,7 @@ export function resetCrumbs(options) {
 }
 
 // What the page's game adds to a report: () => ({ context?, game? }), set by main.js.
-let provider = null;
+let provider: any = null;
 export function setDetail(fn) {
   provider = typeof fn === "function" ? fn : null;
 }

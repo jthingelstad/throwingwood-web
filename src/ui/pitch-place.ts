@@ -52,7 +52,7 @@ export function pitchPlace({
   access?: any;
   pin?: any;
 }) {
-  let place = null;
+  let place: any = null;
   let watching = false;
   // counts reads of the place, newest last
   let placeSeq = 0;
@@ -77,7 +77,7 @@ export function pitchPlace({
     hidden: !access || house,
   });
   const visNote = h("p.opt-note", { "data-test": "pitch-visibility-note" });
-  let visKey = null;
+  let visKey: any = null;
   const el = h(
     "div.pitch-place",
     h("span.opt-label", W.placeTitle),

@@ -120,7 +120,7 @@ export function takeOldStorage({
   if (done && cleared) return Promise.resolve("done");
   const asking = new Promise((resolve) => {
     const frame = doc.createElement("iframe");
-    let timer = null;
+    let timer: any = null;
     const finish = (how, linger = 0) => {
       win.removeEventListener("message", onMessage);
       clearTimeout(timer);

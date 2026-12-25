@@ -89,7 +89,7 @@ const POLE = foulAt(T.wallR);
 // The wall as a closed line, counterclockwise from the right foul pole: { x, y, nx, ny
 // (outward), at (metres along it), part: "out" (the outfield's) | "side" | "back" }.
 const WALL = (() => {
-  const pts = [];
+  const pts: any[] = [];
   const a0 = Math.atan2(POLE[1] - T.middle, POLE[0]);
   const n = 26;
   for (let i = 0; i <= n; i++) {
@@ -145,7 +145,7 @@ const rowOut = (r) => 0.25 + r * T.rowDeep;
 
 // The people: a seat in a row, its shirt and its skin, sorted far to near when drawn.
 const CROWD = (() => {
-  const out = [];
+  const out: any[] = [];
   const end = WALL[WALL.length - 1].at;
   let n = 0;
   for (let r = 0; r < T.rows; r++)
@@ -177,8 +177,8 @@ const oval = (x, y, rx, ry: any = rx, n = 28) =>
     }),
   );
 function band(cy, r0, r1, a0, a1, n = 36) {
-  const out = [],
-    back = [];
+  const out: any[] = [],
+    back: any[] = [];
   for (let i = 0; i <= n; i++) {
     const a = (a0 + ((a1 - a0) * i) / n) * deg;
     out.push([Math.cos(a) * r1, cy + Math.sin(a) * r1]);
@@ -227,7 +227,7 @@ const CLOUDS = Array.from({ length: 7 }, (_, i) => ({
 
 // ---------- drawing ----------
 
-function fill(ctx, cam, s, color, edge = null, w = 0) {
+function fill(ctx, cam, s, color, edge: any = null, w = 0) {
   const p = projectPoly(cam, s.xs, s.ys, null, s.xs.length);
   if (p.length < 6) return;
   ctx.beginPath();
@@ -306,7 +306,7 @@ function drawField(ctx, cam, kx) {
       ]),
       PARK.chalk,
     );
-  const box = [];
+  const box: any[] = [];
   for (const s of [1, -1]) {
     const x0 = s * 0.32,
       x1 = s * 0.95,
@@ -545,7 +545,7 @@ function dugouts(ctx, cam, run) {
 
 // How far the wall stands from the plate, painted on it: true metres.
 const MARKS = (() => {
-  const out = [];
+  const out: any[] = [];
   const [a, b] = [WALL[0].at, WALL[26].at];
   for (const u of [0.06, 0.28, 0.5, 0.72, 0.94]) {
     const p = wallPoint(lerp(a, b, u));
@@ -789,7 +789,7 @@ export function makeBallpark({
       const cam = cameraOf(cam0, scene);
       const near = middleDepth(cam);
       const t = timeOf(scene);
-      const trees = [];
+      const trees: any[] = [];
       for (const e of farToNear(cam, TREES)) {
         const at = standAt(cam, e.x, e.y, B, near, e.h * 0.6);
         if (at) trees.push({ at, h: e.h, seed: e.seed });

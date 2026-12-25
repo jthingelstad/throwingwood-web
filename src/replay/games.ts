@@ -26,10 +26,10 @@ export const gameLink = (origin, code, n) =>
 // The api's lines, each checked: a whole number, an end time, a side or none, and
 // names the engine passes (names: src/game/names.ts; anything else is the side's
 // default). Sorted by game, one line a game.
-export function gameLines(answer, names = null) {
+export function gameLines(answer, names: any = null) {
   const list = Array.isArray(answer?.games) ? answer.games : [];
   const seen = new Set<any>();
-  const out = [];
+  const out: any[] = [];
   for (const g of list) {
     if (!g || typeof g !== "object") continue;
     const n = g.n;
@@ -83,9 +83,9 @@ export const STREAK_FROM = 3;
 
 export function evenings(lines) {
   const sorted = [...(lines ?? [])].sort((a, b) => a.n - b.n);
-  const out = [];
-  let cur = null;
-  let lastV = null;
+  const out: any[] = [];
+  let cur: any = null;
+  let lastV: any = null;
   for (const line of sorted) {
     const v = line.v ?? null;
     if (!cur || (v !== null && lastV !== null && v - lastV > EVENING_GAP_MS)) {
@@ -116,7 +116,7 @@ export const tonightWords = (t) =>
 export function streaks(lines) {
   const marks = new Map<any, any>();
   for (const e of evenings(lines)) {
-    let side = null;
+    let side: any = null;
     let run = 0;
     const inOrder = [...e.lines].reverse();
     inOrder.forEach((line, i) => {

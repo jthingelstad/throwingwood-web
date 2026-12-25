@@ -33,7 +33,7 @@ export class Cards {
   declare layer: any;
   declare panel: any;
   declare open: any;
-  declare panelKey: string;
+  declare panelKey: string | null;
   declare dims: boolean;
   declare cueDrop: any;
   declare cueKeys: any;
@@ -52,7 +52,7 @@ export class Cards {
   // A card in the middle, over a dimmed pitch. Returns close().
   show(
     card,
-    game = null,
+    game: any = null,
     {
       modal = true,
       onClose = null,
@@ -106,7 +106,7 @@ export class Cards {
     );
     this.layer.append(host);
     let gone = false;
-    let timer = null;
+    let timer: any = null;
     const drop = (quick = false) => {
       if (gone) return;
       gone = true;
@@ -327,7 +327,7 @@ export class Cards {
             () =>
               shareMatch
                 ? shareMatch.open()
-                : openShareCard(this.root, shareOpts),
+                : openShareCard(this.root, shareOpts!),
             "wide",
             { "data-test": "winner-share" },
           )
@@ -462,7 +462,7 @@ export class Cards {
     };
     // your seat: the profile's name and king when signed in, else the device's name;
     // either may change while the lobby is up
-    let setYou = null;
+    let setYou: any = null;
     const youNow = () => ({
       name: profile || kept,
       king: profile ? (profileKing() ?? king) : null,
@@ -627,7 +627,7 @@ export const tune = {
 // surface or set kept from before may come back changed). over: values to take
 // first (the address's ?scene=). The name is the device's now
 // (src/game/player-name.ts moves an older card's across).
-export const soloSaved = (over = null): Record<string, any> => {
+export const soloSaved = (over: any = null): Record<string, any> => {
   const o: Record<string, any> = {
     ...SOLO_DEFAULTS,
     ...soloOptions(prefs.get("solo", {})),
@@ -814,7 +814,7 @@ export function openShareCard(
 // web 1.33.0): the title and one line; no button, no turn number and no map (the
 // header says the turn, the minimap the pitch). Also the settle's and the throw
 // to go's. line: handoffLine's { state, text }.
-function cueCard(name, mine, line, kind, kid = null, cpu = null) {
+function cueCard(name, mine, line, kind, kid: any = null, cpu: any = null) {
   return h(
     `div.cue-card.handoff`,
     { "data-test": kind, "data-line": line.state || "" },

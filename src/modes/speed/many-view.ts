@@ -213,7 +213,7 @@ export function danger(view, L: any = view?.lane, t = Infinity) {
 
 // The two rivals on the pitches beside yours, [left, right]: the nearest lanes still in,
 // counting round. `was` is the pair before: a rival stays where it is while it is in.
-export function besides(view, me: any = view?.lane ?? "A", was = []) {
+export function besides(view, me: any = view?.lane ?? "A", was: any[] = []) {
   const all = lanesIn(view);
   const at = all.indexOf(me);
   const n = all.length;
@@ -273,7 +273,7 @@ export function callouts(was, view, me: any = view?.lane ?? "A") {
   if (!was?.many || !view?.many) return [];
   // BACK in a replay: nothing new happened
   if (view.lanes[me]?.batons < was.lanes?.[me]?.batons) return [];
-  const out = [];
+  const out: any[] = [];
   const add = (rank, kind, text) => out.push({ rank, kind, text });
   const who = (L) => shortName(view.lanes[L], L);
   const of = view.many.cracksOut ?? 3;

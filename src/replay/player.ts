@@ -201,11 +201,11 @@ export class ReplayPlayer {
   declare game: any;
   declare menu: any;
   declare embedded: any;
-  declare cam: CamBar;
+  declare cam: CamBar | null;
   declare root: any;
   declare onDown: any;
   declare data: any;
-  declare places: EmotePlaces;
+  declare places: EmotePlaces | null;
   declare nextWanted: boolean;
   declare restored: boolean;
   declare bar: any;
@@ -625,7 +625,7 @@ export class ReplayPlayer {
   }
 
   renderSheet() {
-    let s = null;
+    let s: any = null;
     try {
       s = this.game.engine.sheet();
     } catch {

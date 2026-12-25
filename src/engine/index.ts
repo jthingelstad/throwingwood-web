@@ -510,7 +510,7 @@ export class Engine {
   // off. The wide view wins while it is on. watch (engine 1.13.2): the camera the other
   // side's throws are watched through, "tv", "near", "side" or "target"; null, the end
   // camera.
-  setView(side, box, watch = null) {
+  setView(side, box, watch: any = null) {
     if (!side) return this.call("setView", {});
     const a: Record<string, any> = { side };
     if (box) a.box = box;

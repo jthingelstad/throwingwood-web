@@ -79,7 +79,7 @@ export class PitchDoors {
     const shown = this.welcomePitch(r.doc);
     const l = lobbyOf(r.doc);
     const here = new Set(r.members.map((m) => m.id));
-    const people = [];
+    const people: any[] = [];
     for (const side of ["A", "B"])
       for (const id of l.teams[side])
         if (id !== r.you && (here.has(id) || isSeat(id)))
@@ -370,7 +370,7 @@ export class PitchDoors {
   // maker pulled up stakes; PROTOCOL.md 4d), or a Quick Pitch a day after its last
   // player left. One line on what happened, then the Backyard and the top two of the
   // ranked list, and PICK A PITCH; its maker sees OPEN AGAIN instead.
-  async showGone(this: Pitch, why, pitch = null) {
+  async showGone(this: Pitch, why, pitch: any = null) {
     const base = this.accountUrl ?? null;
     // a faded pitch's refusal names only its name and scene: its maker is known from
     // the record, read here with the sign-in when the page has not read it yet

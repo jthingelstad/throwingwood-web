@@ -251,7 +251,7 @@ export class Field {
   // The cues due by `now`, taken off the list (those more than soundTune.stale late are
   // dropped): [{ id, kind, at, offset }].
   takeCues(now) {
-    const out = [];
+    const out: any[] = [];
     while (this.cues.length && this.cues[0].at <= now) {
       const c = this.cues.shift();
       if (now - c.at <= soundTune.stale)
@@ -374,7 +374,7 @@ function axisOf(it) {
 // whole field turns half about (0, 4) with it, as the engine's docs/SESSION.md "The
 // pitch frame" says: a point (ox + x, oy + y) is drawn at (-(ox + x), 8 - (oy + y)).
 export function fieldFor(field, now, turned = false) {
-  const out = [];
+  const out: any[] = [];
   const pt = turned ? (x, y) => [-x, 8 - y] : (x, y) => [x, y];
   const stakes = field.stakes.map((s) => {
     const [x, y] = pt(s.x, s.y);
@@ -382,7 +382,7 @@ export function fieldFor(field, now, turned = false) {
   });
   for (const p of field.pitches) {
     const items = field.shownAt(p, now);
-    const pieces = [];
+    const pieces: any[] = [];
     for (const it of items) {
       if (it.kind === "stake") continue;
       const [x, y] = pt(it.x, it.y);

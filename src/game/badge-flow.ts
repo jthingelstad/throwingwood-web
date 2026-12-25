@@ -72,8 +72,8 @@ export async function runBadgeMoment({
   now?: (...args: any[]) => any;
   open?: (...args: any[]) => any;
 }) {
-  let list = [];
-  let defs = null;
+  let list: any[] = [];
+  let defs: any = null;
   try {
     list = await badgeMoment({
       call,

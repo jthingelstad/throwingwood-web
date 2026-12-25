@@ -59,7 +59,7 @@ export function DomNode({
   as?: string;
   [key: string]: any;
 }) {
-  const host = useRef(null);
+  const host = useRef<any>(null);
   useLayoutEffect(() => {
     if (!node) return undefined;
     host.current.append(node);

@@ -7,7 +7,7 @@
 // tools/render-art.mjs) hands its own maker to setSpriteMaker. Without any, glows are drawn as radial gradients.
 
 const SIZE = 64;
-let maker = null;
+let maker: any = null;
 const sprites = new Map<any, any>();
 
 export function setSpriteMaker(fn) {
