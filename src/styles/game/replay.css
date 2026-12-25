@@ -96,6 +96,13 @@
   cursor: pointer;
   touch-action: manipulation;
 }
+/* the watch view: on a disc of its own, as beside the throw */
+.game-html:not(.look-on) .emote-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--paper);
+}
 .emote-btn img {
   display: block;
   width: 40px;
