@@ -720,6 +720,9 @@ button.lk-tile {
   padding: 0;
   list-style: none;
 }
+.mode-places[hidden] {
+  display: none;
+}
 .mode-places li {
   display: flex;
   align-items: center;

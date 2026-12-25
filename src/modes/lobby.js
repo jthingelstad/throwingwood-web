@@ -18,6 +18,7 @@ export const LOBBY_WORDS = wordTable({
   ready: "Here we go",
   readyLine: "The game is about to start.",
   watching: "You are watching",
+  opening: "Opening pitch…",
   watchingLine: "The game shows here when it starts.",
   open: "An open place",
   you: (name) => sentence`${name} (you)`,
@@ -39,6 +40,7 @@ export class ModeLobby {
     this.cards = cards;
     this.hooks = hooks;
     this.closeFn = null;
+    this.joining = false; // this page is taking the free side (pitch.js fill)
     this.noteText = "";
     this.title = h("h2.display");
     this.line = h("p", { "data-test": "mode-lobby-line" });
@@ -158,7 +160,11 @@ export class ModeLobby {
       ? [T.ready, T.readyLine]
       : mine
         ? [T.waiting, T.waitingLine]
-        : [T.watching, T.watchingLine];
+        : this.joining
+          ? [T.opening, ""]
+          : [T.watching, T.watchingLine];
+    // come to play, and the place is on its way: nobody is told they watch meanwhile
+    this.places.hidden = !full && !mine && this.joining;
     this.title.textContent = say[0];
     this.line.textContent = status === "reconnecting" ? T.reconnecting : say[1];
     this.shareBtn.hidden = full || !mine;
