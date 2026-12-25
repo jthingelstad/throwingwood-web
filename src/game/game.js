@@ -41,6 +41,7 @@ import { decimal, phrase, sentence } from "./translate.js";
 import { language } from "./language.js";
 import { atMark, handCue, correction, handLine, say } from "./hand.js";
 import { kingMoment } from "./king-moment.js";
+import { COVERED_MS } from "../engine/index.js";
 import { keyIs, keysFor } from "./inputs.js";
 import { GameLoop } from "./game-loop.js";
 import { sideNamesOf, botName } from "../ui/bot-words.js";
@@ -509,6 +510,7 @@ export class Game {
     this.resignNext = null; // the side that resigned while others' actions waited here
     this.punishAt = null;
     this.quiet = false; // stepping without drawing
+    this.covered = false; // a page stands over the pitch (pitch-checked.js coverRebuild)
     this.loop = new GameLoop(this, tune);
     this.zen = null; // a calm pace for watching (main's watchTune.zen), or null
     this.zenPause = 0; // s still to wait before the computer's next throw
@@ -1814,7 +1816,7 @@ export class Game {
         this.engine.advance(
           Math.min(RACE_JOB_MS, dt * 500) * (this.raceRushJob ? 2 : 1),
         );
-      else this.engine.advance();
+      else this.engine.advance(this.covered ? COVERED_MS : undefined);
     }
     if (!this.quiet) this.resizeIfNeeded();
     this.updateLesson?.();
@@ -3755,10 +3757,18 @@ export class Game {
     return this.L;
   }
 
+  // The canvas as laid out. Never its rectangle on the screen, which the king's shake
+  // (king-moment.js) scales: each frame of it would make the canvas again, blank.
+  pageSize() {
+    const { offsetWidth, offsetHeight } = this.canvas;
+    return {
+      W: Math.max(1, Math.round(offsetWidth || window.innerWidth)),
+      H: Math.max(1, Math.round(offsetHeight || window.innerHeight)),
+    };
+  }
+
   resize() {
-    const r = this.canvas.getBoundingClientRect();
-    const W = Math.max(1, Math.round(r.width || window.innerWidth));
-    const H = Math.max(1, Math.round(r.height || window.innerHeight));
+    const { W, H } = this.pageSize();
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     if (W !== this.W || H !== this.H) {
       this.lens = null;
@@ -3870,14 +3880,9 @@ export class Game {
   }
 
   resizeIfNeeded() {
-    const r = this.canvas.getBoundingClientRect();
+    const { W, H } = this.pageSize();
     const dpr = Math.min(3, window.devicePixelRatio || 1);
-    if (
-      Math.round(r.width) !== this.W ||
-      Math.round(r.height) !== this.H ||
-      dpr !== this.dpr
-    )
-      this.resize();
+    if (W !== this.W || H !== this.H || dpr !== this.dpr) this.resize();
   }
 
   // Pan a tall view after frame x fx (eased; frozen while dragging).
