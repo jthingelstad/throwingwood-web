@@ -338,7 +338,12 @@ export function rowLine(row, { sceneName, now = Date.now(), filter } = {}) {
           : [];
       break;
     case "need":
-      why = [W.needs(Math.max(1, row.free ?? 1))];
+      // seats free beside a match under way: who plays, not how many it "needs"
+      why = [
+        playing && (row.state === "playing" || row.state === "match")
+          ? W.playingCount(row.players)
+          : W.needs(Math.max(1, row.free ?? 1)),
+      ];
       if (!row.house && MODE[row.mode]) why.push(MODE[row.mode]);
       break;
     case "busy":

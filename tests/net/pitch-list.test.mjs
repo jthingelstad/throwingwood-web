@@ -160,6 +160,18 @@ test("the line under a name: the boards' examples", () => {
   );
   assert.equal(
     line({
+      scene: "mars",
+      why: "need",
+      free: 10,
+      mode: "open",
+      players: 2,
+      state: "playing",
+    }),
+    "Mars · 2 playing · Open",
+    "a match under way needs nobody",
+  );
+  assert.equal(
+    line({
       scene: "day",
       why: "played",
       last: day(0),
