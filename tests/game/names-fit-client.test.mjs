@@ -196,6 +196,14 @@ for (const [width, height] of [
             const line = parseFloat(getComputedStyle(what).lineHeight);
             lines[n] = what.getBoundingClientRect().height / line;
           }
+          // words that wrap whatever the name is leave a short name whole (2026-12-25)
+          const pill = name.closest(".strip-pill");
+          pill.classList.add("wraps");
+          name.textContent = "Maple Fox";
+          what.textContent =
+            "Turn 2 · baton 4 of 6 · 2 field kubbs · easy throw";
+          const whole = name.scrollWidth <= name.clientWidth + 1;
+          pill.classList.remove("wraps");
           // the end card's line with six faces, in the card's own styles
           const line = (n) => {
             const card = document.createElement("div");
@@ -215,11 +223,13 @@ for (const [width, height] of [
             us: box("[data-test=strip-us] .pip"),
             them: box("[data-test=strip-them] .pip"),
             lines,
+            whole,
             six: line(6),
             one: line(1),
           };
         });
         assert.ok(m.us.right < m.them.left, JSON.stringify(m));
+        assert.ok(m.whole, "Maple Fox is whole beside words on two lines");
         for (const [n, l] of Object.entries(m.lines))
           assert.ok(l < 1.5, `${n}: ${l} lines`);
         assert.ok(m.six.under, JSON.stringify(m.six));

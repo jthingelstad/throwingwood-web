@@ -174,7 +174,8 @@ export class Cards {
   togoCard(need, game) {
     const name =
       need.throwers?.[need.side]?.name || need.teams?.[need.side] || "";
-    const mine = (game?.seat?.sides?.length ?? 1) <= 1;
+    const who = this.who?.(need);
+    const mine = who ? !!who.mine : (game?.seat?.sides?.length ?? 1) <= 1;
     // a game mode may say what winning it is worth (docs/MODES.md `togo`)
     const own = game?.modeHost?.mod.togo;
     this.cue(

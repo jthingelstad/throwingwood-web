@@ -523,6 +523,7 @@ export class Game {
     this.onNeed = null; // (need) => void: main shows the winner card etc.
     this.seatForNeed = null; // (need) => seat | null: a shared pitch's seat, when a need changes it
     this.whoActs = null; // (need) => { text, mine } | null: a shared pitch's HUD line
+    this.sideFace = null; // ("A" | "B") => face | null: a shared pitch's one player on a side
     this.trail = null; // see the seam above; reset by newPractice, newMatch, adopt
     // The wide view (docs/CLIENT.md "The wide view"): wanted (watching the
     // computer, by the viewer's choice), and shown when the window is big
@@ -2232,7 +2233,9 @@ export class Game {
       ? { bot: bot?.bot ?? "club" }
       : X === mine && profileSignedIn()
         ? { card: { king: profileKing() } }
-        : null;
+        : this.mode === "match" && !many
+          ? (this.sideFace?.(X) ?? null)
+          : null;
     const name = many
       ? mine
         ? X === mine

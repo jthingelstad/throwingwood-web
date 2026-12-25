@@ -217,9 +217,17 @@ export class EmoteBar {
 
   // shown at all: a signed-in member in a match
   show(on) {
+    this.home();
     if (on === this.shown) return;
     this.shown = on;
     this.sync();
+  }
+
+  // on the end card the button stands in the card's head: where the match has it, it lay
+  // over the pitch's name. Back over the pitch when the card goes
+  home() {
+    const at = this.ui?.querySelector?.(".end-head:not([hidden])") ?? this.ui;
+    if (at && this.bar.parentElement !== at) at.append(this.bar);
   }
 
   // while something covers the pitch (coveredByCard): no button, no sheet. Never for

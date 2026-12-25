@@ -684,6 +684,15 @@ export function openCardEditor(
     ),
   );
   kings.el.setAttribute("aria-labelledby", "card-king-label");
+  // the row opens on the king that is picked, not on the first
+  requestAnimationFrame?.(() => {
+    const tile = kings.el.querySelector?.('[aria-checked="true"]');
+    if (tile)
+      kings.el.scrollLeft +=
+        tile.getBoundingClientRect().left -
+        kings.el.getBoundingClientRect().left -
+        (kings.el.clientWidth - tile.offsetWidth) / 2;
+  });
   let busy = false;
   async function go() {
     if (busy || save.disabled) return;
