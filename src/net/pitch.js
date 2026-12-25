@@ -435,6 +435,7 @@ export class Pitch {
     game.onNeed = (need) => this.onNeed(need);
     game.seatForNeed = (need) => this.seatForNeed(need);
     game.whoActs = (need) => this.who(need);
+    game.sideFace = (X) => this.sideFace(X);
     game.remoteFeed = () => this.remoteAim();
     // how many actions others made wait behind the one playing (a watcher catches up)
     game.backlogOf = () => this.queue.length;

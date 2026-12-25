@@ -32,6 +32,12 @@
   .center-placed .center {
     top: var(--center-t);
   }
+  /* the watch view: a turn's card under the header's pills and the view's button, beside
+     the emote button, never over them */
+  .game-html:not(.center-placed) .card-layer > .cue {
+    top: calc(var(--below-rail) + 64px);
+    left: calc(var(--safe-left) + 80px);
+  }
   /* a line on the pitch (somebody away, a resignation, RECONNECTING): the throw's
      verdict under it (--net-h: its height, src/net/pitch.js) */
   .center-placed #ui:has(> .net:not([hidden])) .center {
