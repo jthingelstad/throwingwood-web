@@ -152,8 +152,8 @@ export function newerKept(engines, store = prefs) {
 // engine this page carries (`engines`, a major.minor or a list of them: a match kept on
 // 1.4 goes on on 1.4, docs/ENGINES.md), whole (as many hashes as actions, a snapshot,
 // an id). Anything else is dropped, and `old` says whether it was a whole match made on
-// an engine older than every one this page carries (the site carries the newest engine
-// alone, AGENTS.md): that one is refused cleanly, never silently (OLD_SAVE_WORDS, told
+// an engine older than every one this page carries (the site carries 3.3 and 3.2,
+// AGENTS.md): that one is refused cleanly, never silently (OLD_SAVE_WORDS, told
 // once by main.js startSolo); a broken save goes without a word, as before.
 // `newer`: a whole match made on an engine newer than every one this page carries (a page
 // of the version before, after the newer one was open here). It is left where it is

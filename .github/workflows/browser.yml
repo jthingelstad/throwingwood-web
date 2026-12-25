@@ -122,7 +122,7 @@ jobs:
           fi
           body="The full browser suite ($EVENT) did not pass at $SHA: $RUN
 
-          Each shard's log names the failing files. Fix the test or the code, or quarantine the file with a reason in tools/browser-tests.mjs. Run one shard locally with: npm run check -- --part=browser-all --shard=<i>/4"
+          Each shard's log names the failing files. Fix the test or the code, or quarantine the file with a reason in tools/browser-tests.mjs. Run one shard locally with: npm run check -- --part=browser-all --shard=<i>/8"
           if [[ -n "$open" ]]; then
             gh issue comment "$open" --body "$body"
           else
