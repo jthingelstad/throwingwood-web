@@ -437,7 +437,7 @@ function drawStands(ctx, cam, kx, B, t, cheer) {
   const up = row(rowOut(T.rows), rowZ(lastR));
   const rail = row(rowOut(T.rows), rowZ(lastR) + 0.75);
   const mid = foot[Math.floor(foot.length / 2)];
-  const ink = inkFor((cam.f / mid[2]) * 1.2, kx);
+  const ink = inkFor((cam.f / mid![2]) * 1.2, kx);
   ctx.lineJoin = "round";
   ctx.lineCap = "butt";
   // the back rail, the benches, a line a row
@@ -477,8 +477,8 @@ function drawStands(ctx, cam, kx, B, t, cheer) {
 // People in their seats: a shirt, a head. When something happens they jump.
 function drawCrowd(ctx, cam, kx, B, t, cheer) {
   const near = middleDepth(cam);
-  const shirts = PARK.shirts.map(() => []);
-  const skins = PARK.skin.map(() => []);
+  const shirts = PARK.shirts.map((): number[] => []);
+  const skins = PARK.skin.map((): number[] => []);
   const m = 0.3;
   for (const c of CROWD) {
     const d = (c.x - cam.px) * cam.fx + (c.y - cam.py) * cam.fy;
@@ -710,7 +710,7 @@ function roof(ctx, cam, kx) {
     front = at(0.9, 3.95),
     lip = at(0.9, 3.65);
   if ([...front, ...back, ...lip].some((p) => !p || p[2] < near)) return;
-  const s = cam.f / front[4][2];
+  const s = cam.f / front[4]![2];
   const w = inkFor(s * 3, kx);
   ctx.strokeStyle = PARK.post;
   ctx.lineWidth = Math.max(1 / kx, s * 0.09);
@@ -748,7 +748,10 @@ function net(ctx, cam, kx) {
   for (let z = 0; z <= 1; z += 0.125)
     low.forEach((a, i) => {
       const b = high[i];
-      ctx[i ? "lineTo" : "moveTo"](lerp(a[0], b[0], z), lerp(a[1], b[1], z));
+      ctx[i ? "lineTo" : "moveTo"](
+        lerp(a![0], b![0], z),
+        lerp(a![1], b![1], z),
+      );
     });
   ctx.stroke();
 }

@@ -2,10 +2,10 @@ import { h } from "../ui/dom.ts";
 import { readReport, MAX_BYTES, TOO_LARGE } from "./read.ts";
 import { takeScore } from "./handoff.ts";
 
-const book = document.querySelector<HTMLElement>(".statbook");
-const input = document.querySelector<HTMLInputElement>("#score-file");
-const status = document.querySelector("#score-status");
-const report = document.querySelector("#score-report");
+const book = document.querySelector<HTMLElement>(".statbook")!;
+const input = document.querySelector<HTMLInputElement>("#score-file")!;
+const status = document.querySelector("#score-status")!;
+const report = document.querySelector("#score-report")!;
 let active;
 
 function header(text, scope) {
@@ -135,7 +135,7 @@ async function show(load) {
     controller.signal.throwIfAborted();
     results(game);
     status.textContent = "";
-    report.querySelector("h2").focus({ preventScroll: true });
+    report.querySelector("h2")!.focus({ preventScroll: true });
   } catch (error) {
     if (!controller.signal.aborted)
       status.textContent = error.message || "Could not read this score sheet.";

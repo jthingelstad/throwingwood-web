@@ -93,11 +93,11 @@ export function watchVerdict(
   go(held ? "held" : "stands");
   const timer = held ? setTimeout(() => go("stands"), hold * 1000) : null;
   paid?.row?.then((row) => {
-    clearTimeout(timer);
+    clearTimeout(timer!);
     go(row?.how === TOO_CLOSE ? "close" : "stands", row);
   });
   return () => {
     done = true;
-    clearTimeout(timer);
+    clearTimeout(timer!);
   };
 }

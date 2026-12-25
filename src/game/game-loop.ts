@@ -4,7 +4,7 @@ export class GameLoop {
   declare game: any;
   declare tune: any;
   declare running: boolean;
-  declare raf: number;
+  declare raf: number | null;
   declare hiddenTimer: any;
   declare lastT: any;
   declare visibilityChanged: any;
@@ -63,7 +63,7 @@ export class GameLoop {
 
   stop() {
     this.running = false;
-    cancelAnimationFrame(this.raf);
+    cancelAnimationFrame(this.raf!);
     this.background();
   }
 

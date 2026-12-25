@@ -29,25 +29,22 @@ static part run it too.
 ## How strict it is
 
 The conversion was scripted, so it is loose: parameters without a type are `any`
-(`strict` is off) and what the engine and the api answer is `any`. It catches a wrong name,
+(`strict` is off). It catches a wrong name,
 a missing or extra argument, an option nothing takes, a dead import and a dead branch, and in
 `.tsx` an attribute of the wrong type: Preact sets `draggable="false"` as a property, where
 the text "false" means true, so it is `draggable={false}`. It
-does not catch a value that may be `null`, or a wrong field on an engine's answer.
+does not catch a wrong value passed to a parameter that has no type.
 
-To tighten it, in the order that finds the most:
+To tighten it, in the order that finds the most: type the parameters of the modules you
+change (about 9,400 have none), then `noImplicitAny` a folder at a time.
 
-1. Describe the engine's answers (the view, the need, the snapshot) and the api's.
-2. Type the parameters of the modules you change.
-3. `strictNullChecks`: about 2,500 findings at the conversion. Helpers that always throw
-   (`fail`, `bad`) must be typed `never` first, or their callers all report.
+## Missing values
 
-## Stricter folders
-
-`tsconfig.strict.json` lists the folders that also pass `strictNullChecks`, where a value
-that may be `null` or `undefined` must be checked before it is used. All of `backend/` is
-there, and so is `src/net/`, each with the files it imports. Add a folder once it passes, and never take one out. In such a folder an array or a
-variable that starts empty says what it will hold (`const out: any[] = []`).
+`strictNullChecks` is on for everything the check covers: a value that may be `null` or
+`undefined` must be checked before it is used. An array or a variable that starts empty
+says what it will hold (`const out: any[] = []`), and a helper that always throws is typed
+`never`. Write `!` only where a check elsewhere has already
+ruled the missing value out.
 
 `noImplicitReturns` was tried on everything (18 findings, no bug) and left off.
 

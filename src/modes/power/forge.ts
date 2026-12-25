@@ -294,7 +294,7 @@ function strokeSegs(ctx, segs, color, w) {
 // The broken basalt round the floor, over the lava and the furnaces' feet.
 function drawRim(ctx, cam, kx) {
   const near = middleDepth(cam);
-  const faces = [[], []],
+  const faces: any[][] = [[], []],
     tops: any[] = [],
     glow: any[] = [],
     edges: any[] = [];

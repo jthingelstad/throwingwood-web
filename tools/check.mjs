@@ -204,7 +204,6 @@ if (runs("static")) {
   node("names-words", "tools/names-words.mjs", "check");
   node("pitch emotes", "tools/pitch-emotes.mjs", "check");
   run("types", "npx", ["tsc", "-p", "."]);
-  run("strict types", "npx", ["tsc", "-p", "tsconfig.strict.json"]);
   node("shared:check", "tools/shared.mjs", "check");
   node("infra/site.json", "tools/site-template.mjs", "check");
   node("art", "tools/render-art.mjs", "--check");

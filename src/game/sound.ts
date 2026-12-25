@@ -143,7 +143,7 @@ export class Sound {
   declare base: string;
   declare knocks: boolean;
   declare muteHeard: Set<any>;
-  declare ctx: AudioContext;
+  declare ctx: AudioContext | null;
   declare buffers: any;
   declare last: number;
   declare busy: Map<any, any>;
@@ -186,7 +186,7 @@ export class Sound {
       Array.from({ length: tune.takes }, (_, i) =>
         fetch(`${this.base}knock-${i + 1}.wav`)
           .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-          .then((b) => this.ctx.decodeAudioData(b))
+          .then((b) => this.ctx!.decodeAudioData(b))
           .then((buf) => (this.buffers[i] = buf))
           .catch(() => null),
       ),
@@ -293,7 +293,7 @@ export class Sound {
       filter?: any;
     },
   ) {
-    const ctx = this.ctx;
+    const ctx = this.ctx!;
     const o = ctx.createOscillator();
     o.type = type;
     o.frequency.setValueAtTime(from, t0);

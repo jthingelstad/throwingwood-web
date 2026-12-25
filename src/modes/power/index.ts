@@ -12,7 +12,7 @@ import { end, how } from "./pages.ts";
 
 // The one game in play: the place draws its effects, the HUD feeds them, and the moments
 // are the HUD's.
-const play = { fx: null, hud: null };
+const play: Record<string, any> = { fx: null, hud: null };
 
 const forge = ({ reduced = false }: { reduced?: boolean } = {}) => {
   play.fx = new PowerFx({ reduced });

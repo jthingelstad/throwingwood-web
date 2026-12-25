@@ -715,7 +715,7 @@ export class Pitch {
   matchSetup(_opts?: any): any {}
   // A race's lanes, to ask that it is played in each lane's own order, and the pitch's
   // answer (src/modes/lanes.ts).
-  lanesFor() {
+  lanesFor(): any {
     return null;
   }
   lanesAnswered(_n?: any, _lanes?: any): any {}

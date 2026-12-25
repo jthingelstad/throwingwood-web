@@ -185,7 +185,7 @@ export function deviceRows(
 ) {
   const guest = !profile && withName;
   // the name picker (2.1.2: word buttons, four names to take, SHUFFLE THESE), a guest's
-  const name =
+  const name: any =
     guest &&
     nameBuilder({
       names: dev.names,

@@ -153,7 +153,7 @@ export function landing(was, view, me: any = view?.lane ?? "A") {
     .filter((x) => x.to === me)
     .reduce((n, x) => n + x.n, 0);
   const first = before - (a.incoming ?? 0);
-  const took = b.out ? null : list.length - (b.incoming ?? 0) - first;
+  const took: any = b.out ? null : list.length - (b.incoming ?? 0) - first;
   const downed = cleared || (b.last?.took ?? 0) > 0;
   // (before the grace is over, one that finds the field full is gone: no crack, no block. So
   // there it is counted from what the baton knocked down)

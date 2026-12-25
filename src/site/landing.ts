@@ -760,7 +760,7 @@ export const PLAYDATE_BUILD = {
 export const playdateBuildFile = (url = PLAYDATE_BUILD.url) =>
   new URL(url).pathname.split("/").pop();
 export const playdateBuildVersion = (url = PLAYDATE_BUILD.url) =>
-  playdateBuildFile(url).match(/^ThrowingWood-(\d+\.\d+\.\d+)\.pdx\.zip$/)[1];
+  playdateBuildFile(url)!.match(/^ThrowingWood-(\d+\.\d+\.\d+)\.pdx\.zip$/)![1];
 
 // Simulator captures from the Playdate site (800 x 480).
 const PLAYDATE_SCREENS = [

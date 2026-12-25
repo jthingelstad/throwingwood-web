@@ -494,7 +494,7 @@ export function mountShell(
   // the tab the address asks for; one not there yet (You before the account is heard)
   // is waited for while the tab shown is still the first one
   const asked = start ?? tabFromHash(here());
-  const state = {
+  const state: Record<string, any> = {
     tab: asked === "pitches" ? "pitches" : "play",
     who: { state: "unknown" },
     returning: false,

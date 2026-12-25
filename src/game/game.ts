@@ -338,7 +338,7 @@ const WATCH_MODES = ["tv", "near", "side", "target"];
 export class Game {
   declare engine: any;
   declare nbOpts: any;
-  declare nb: Neighbours;
+  declare nb: Neighbours | null;
   declare nbFailed: boolean;
   declare nbSeed: any;
   declare lastThrower: any;
@@ -353,7 +353,7 @@ export class Game {
   declare onAction: any;
   declare modeHost: any;
   declare cards: any;
-  declare mode: string;
+  declare mode: string | null;
   declare header: any;
   declare phase: string;
   declare need: any;
@@ -385,7 +385,7 @@ export class Game {
   declare fastCpu: boolean;
   declare cpuSpeed: any;
   declare _localSide: any;
-  declare sideKey: string;
+  declare sideKey: string | null;
   declare raiseKubb: any;
   declare names: any;
   declare playerName: any;
@@ -405,7 +405,7 @@ export class Game {
   declare nudgeShown: any;
   declare reducedMotion: any;
   declare raiseFromThrower: boolean;
-  declare raiseSel: number;
+  declare raiseSel: number | null;
   declare raiseDrag: any;
   declare raiseHint: any;
   declare autoRaise: any;
@@ -438,7 +438,7 @@ export class Game {
   declare observing: any;
   declare wideCam: any;
   declare freeCam: FreeCamera;
-  declare pitchView: boolean;
+  declare pitchView: boolean | null;
   declare phone: boolean;
   declare pitchCam: any;
   declare watchMode: any;
@@ -471,13 +471,13 @@ export class Game {
   declare raiseMemo: any;
   declare backlogOf: any;
   declare pitch: any;
-  declare farFrameY: number;
+  declare farFrameY: number | null;
   declare cardWait: boolean;
   declare onError: any;
   declare resigning: boolean;
   declare raceSince: any;
   declare updateLesson: any;
-  declare racePausedAt: number;
+  declare racePausedAt: number | null;
   declare pendingHand: any;
   declare padAim: any;
   declare padStand: any;
@@ -488,7 +488,7 @@ export class Game {
   declare railH: any;
   declare lens: any;
   declare ownKnockAt: number;
-  declare raceGo: number;
+  declare raceGo: number | null;
   declare raceAway: boolean;
   declare raceCovered: boolean;
   declare raceRushing: boolean;
@@ -2775,7 +2775,7 @@ export class Game {
     this.raceAway = false;
     this.raceCovered = false;
     if (this.racePausedAt == null) return;
-    this.raceGo += performance.now() - this.racePausedAt;
+    this.raceGo! += performance.now() - this.racePausedAt;
     this.racePausedAt = null;
   }
 
@@ -2803,7 +2803,7 @@ export class Game {
   raceRushOn() {
     if (this.phase === "play") return false;
     if (this.engine.need()?.variant?.computersOnly !== true) return false;
-    this.raceGo -= RACE_RUSH_MS;
+    this.raceGo! -= RACE_RUSH_MS;
     const done = (r) => {
       this.raceRushJob = false;
       const steps = r?.steps ?? [];
@@ -4054,7 +4054,8 @@ export class Game {
   // plates and SKIP keep off it; the wide view has no rail), and the verdict's box
   // (layout.ts verdictBox).
   placeRoom() {
-    const root = typeof document !== "undefined" && document.documentElement;
+    const root =
+      typeof document !== "undefined" ? document.documentElement : null;
     if (!root?.style) return;
     const L = this.L;
     const p = L?.pitch;
@@ -4341,7 +4342,7 @@ export class Game {
           ? this.liftState.clips[this.liftState.k]?.need || this.need
           : this.need,
       wide: !!this.wide,
-      mode: this.mode,
+      mode: this.mode!,
       thrower: this.lastThrower,
     });
   }

@@ -422,7 +422,7 @@ export class Neighbours {
   declare key: any;
   declare clock: any;
   declare sent: number;
-  declare fieldData: Field;
+  declare fieldData: Field | null;
   declare pending: any;
   declare failed: boolean;
   declare stats: any;

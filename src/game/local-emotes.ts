@@ -44,11 +44,11 @@ export const localEmotesTune = { tickMs: 100 };
 export class LocalEmotes {
   declare mine: any;
   declare ask: number;
-  declare was: boolean;
+  declare was: boolean | null;
   declare kept: any;
   declare acts: any;
   declare actAt: any;
-  declare botKey: string;
+  declare botKey: string | null;
   declare botN: number;
   declare botTimer: any;
   declare places: EmotePlaces;

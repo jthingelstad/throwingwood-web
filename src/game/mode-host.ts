@@ -37,7 +37,7 @@ export class ModeHost {
   declare actions: any;
   declare root: any;
   declare holding: boolean;
-  declare seen: string;
+  declare seen: string | null;
   declare gone: boolean;
   declare view: any;
   declare parts: any;
@@ -49,10 +49,10 @@ export class ModeHost {
   declare dressed: any;
   declare closeHow: any;
   declare endEarly: boolean;
-  declare endOf: string;
+  declare endOf: string | null;
   declare playing: any;
   declare turn: any;
-  declare holds: Set<any>;
+  declare holds: Set<any> | null;
   declare runCap: any;
 
   // game: the Game. mod: the module. root: the page's #ui. actions: what the shell offers

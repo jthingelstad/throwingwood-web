@@ -257,7 +257,7 @@ else {
     })
     .catch(() => {});
 }
-const ui = document.getElementById("ui");
+const ui = document.getElementById("ui")!;
 const attachInput = config.mode !== "embed" ? gameInput(ui) : null;
 const canvas = document.getElementById("pitch");
 const params = new URLSearchParams(location.search);
@@ -287,7 +287,7 @@ if (!params.has("variant") && !config.stage4) {
 // ?cam=off keeps the engine's end camera, ?cam=tv goes back to the default.
 {
   const asked = params.get("cam");
-  if (["near", "side", "target", "off"].includes(asked))
+  if (["near", "side", "target", "off"].includes(asked!))
     prefs.set("cam", asked);
   else if (asked === "tv") prefs.set("cam", null);
 }
@@ -711,7 +711,7 @@ function carryLocal() {
   if (!testing) return "";
   const carry = ["pitchserver", "api", "social"]
     .filter((k) => params.get(k))
-    .map((k) => `${k}=${encodeURIComponent(params.get(k))}`)
+    .map((k) => `${k}=${encodeURIComponent(params.get(k)!)}`)
     .join("&");
   return carry ? `?${carry}` : "";
 }
@@ -1116,7 +1116,7 @@ async function bootHome() {
   }
   // The paused modes with a game under way with somebody else, and its address: a game
   // that was started can always be finished. Asked once for each set of paused modes.
-  let waiting = { key: null, whose: null, games: {} };
+  let waiting: Record<string, any> = { key: null, whose: null, games: {} };
   const modeHref = (id) => (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`;
   async function askPaused(whose) {
     const paused = config.stage4
@@ -1124,7 +1124,7 @@ async function bootHome() {
       : [];
     const key = `${whose}:${paused.join()}`;
     if (key === waiting.key) return;
-    const mine = (waiting = {
+    const mine: Record<string, any> = (waiting = {
       key,
       whose,
       games: whose === waiting.whose ? waiting.games : {},
@@ -1742,7 +1742,7 @@ async function boot() {
   game.onError = fail;
   // closing the tab mid-match asks first (src/game/leave-guard.ts)
   guardLeave(() => inPlay(game));
-  attachInput(game);
+  attachInput!(game);
   const howto = (onDone?) => {
     if (!game.hand4) return showHowto(ui, game, onDone);
     if (lessonPage) reload();
@@ -2205,7 +2205,7 @@ function startPractice(game, cards, asked) {
   );
   if (game.hand4) tray.classList.add("hand-tray");
   else if (game.throwHand) tray.append(handTrial(game));
-  document.getElementById("ui").append(tray);
+  document.getElementById("ui")!.append(tray);
   game.setHeader("practice");
   cards.root.dataset.mode = "practice";
 }
@@ -2435,7 +2435,12 @@ function startSolo(
       const overTrail = game.trail;
       // what the badges call put on the card (its row, or the guest's strip), kept so
       // the card made again after REPLAY's BACK TO THE PITCH shows it too
-      const extras = { guest: null, badges: null, chips: null, card: null };
+      const extras: Record<string, any> = {
+        guest: null,
+        badges: null,
+        chips: null,
+        card: null,
+      };
       soloEnd(need, { share, overSnap, overTrail, extras });
       if (badges && trail?.kind === "match") {
         // a guest: the wood strip at once when the account is known, else once the
@@ -2495,7 +2500,7 @@ function startSolo(
   ) => {
     const signed = profileSignedIn() === true;
     const name = playedName(game.names, profileName(), game.playerName);
-    const sides = soloSides(game.trail?.start, {
+    const sides: any = soloSides(game.trail?.start, {
       name,
       face: signed ? { card: { king: profileKing() } } : {},
       open: (who) => {
@@ -2581,7 +2586,7 @@ function startSolo(
   // A guest's game on this device, for Your games and to send again at sign-in
   // (src/net/guest-games.ts): the result from the person's side, the bots by name.
   const soloGuest = (need, message) => {
-    const sides = soloSides(game.trail?.start, { name: game.playerName });
+    const sides: any = soloSides(game.trail?.start, { name: game.playerName });
     const me = sides.me ?? "A";
     const them = me === "A" ? "B" : "A";
     const w = need?.winner?.winner;

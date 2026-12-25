@@ -121,7 +121,7 @@ function SteamPair({
             onSubmit={(event) => {
               event.preventDefault();
               const value = steamCode(
-                event.currentTarget.querySelector("input").value,
+                event.currentTarget.querySelector("input")!.value,
               );
               if (!value)
                 return say(
