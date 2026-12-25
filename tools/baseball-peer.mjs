@@ -76,9 +76,12 @@ function readState() {
     ["A", "B"].every((k) => p.room.doc?.teams?.[k]?.length === 1)
   )
     document.querySelector("[data-test=lobby-start]")?.click();
-  const button = { variant: "bat-first", raise: "raise-auto", punish: "place" }[
-    n?.kind
-  ];
+  // Baseball's own questions: which half to bat in, and where a kubb left standing goes
+  const button = {
+    variant: v?.place ? "place" : "bat-first",
+    raise: "raise-auto",
+    punish: "place",
+  }[n?.kind];
   const pick = button && document.querySelector(`[data-test=${button}]`);
   const ready = button
     ? pick?.getClientRects().length && !pick.disabled
@@ -142,6 +145,8 @@ function readState() {
           half: v?.half ?? null,
           runsA: v?.line.A.R ?? null,
           runsB: v?.line.B.R ?? null,
+          left: v?.place?.left ?? 0,
+          toss: n?.setup?.kind === "toss",
         }
       : {}),
     winner:
@@ -454,8 +459,10 @@ export function baseballPeer(sharedSite) {
       return page.click("[data-test=raise-auto]");
     if (op === "punish" && s.kind === "punish")
       return page.click("[data-test=place]");
-    if (op === "choose" && s.kind === "variant")
+    if (op === "choose" && s.phase === "choose")
       return page.click("[data-test=bat-first]");
+    if (op === "place" && s.phase === "place")
+      return page.click("[data-test=place]");
     if (op === "throw" && ["throw", "togo"].includes(s.kind))
       return page.evaluate(stroke, {
         miss: request.miss === true,
