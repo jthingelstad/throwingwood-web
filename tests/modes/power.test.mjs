@@ -23,7 +23,7 @@ import { boulderArea, spotOk, targetsOf } from "../../src/modes/power/hud.js";
 import { bestWords, endWords, howWords } from "../../src/modes/power/pages.js";
 import power from "../../src/modes/power/index.js";
 import fixtures, { at, MOVES } from "../../src/modes/power/fixtures.js";
-import { PowerFx, world } from "../../src/modes/power/fx.js";
+import { PowerFx, ribbon, world } from "../../src/modes/power/fx.js";
 import { makeForge, sideAt } from "../../src/modes/power/forge.js";
 import { SCENES, Stage } from "../../src/render/scenes.js";
 import {
@@ -480,4 +480,22 @@ test("a move used up says for how long: Bonus Baton is back next turn, Heal is n
   assert.equal(used("bonus"), "Used up for this turn");
   assert.equal(used("heal"), "Used up for this game");
   assert.equal(whyWords("used", "bonus"), "Used up for this turn");
+});
+
+test("a powered baton's trail is one ribbon: stretches share an edge, none overlap", () => {
+  const at = (x, y) => ({ x, y, half: 2 });
+  const ages = [0.5, 0.4, 0.3, 0.2, 0.1];
+  const line = [at(0, 0), at(10, 0), at(20, 5), at(20, 5), at(30, 20)];
+  const parts = ribbon(line, (i) => ages[i]);
+  assert.equal(parts.length, 4);
+  for (let i = 1; i < parts.length; i++) {
+    const [was, is] = [parts[i - 1][0], parts[i][0]];
+    assert.deepEqual([is[0], is[3]], [was[1], was[2]]);
+  }
+  // the old end goes, and a point behind the camera leaves a gap
+  assert.equal(ribbon(line, (i) => ages[i] + 0.1).length, 3);
+  assert.equal(
+    ribbon([at(0, 0), null, at(9, 9), at(12, 9)], () => 0).length,
+    1,
+  );
 });

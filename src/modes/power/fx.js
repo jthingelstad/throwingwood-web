@@ -68,6 +68,32 @@ function plus(ctx, x, y, r) {
   ctx.rect(x - r, y - w, r * 2, w * 2);
 }
 
+/* A see-through trail as one ribbon: [four corners, age] for each stretch younger than
+   `life`, neighbours sharing their edge so nothing is painted twice. `points` are
+   { x, y, half } on the screen, null where the trail is behind the camera. */
+export function ribbon(points, age, life = 0.45) {
+  let nx = 0;
+  let ny = 1;
+  const edge = points.map((p, i) => {
+    if (!p) return null;
+    const a = points[i - 1] ?? p;
+    const b = points[i + 1] ?? p;
+    const long = Math.hypot(b.x - a.x, b.y - a.y);
+    if (long > 0.01) [nx, ny] = [(a.y - b.y) / long, (b.x - a.x) / long];
+    return [
+      [p.x + nx * p.half, p.y + ny * p.half],
+      [p.x - nx * p.half, p.y - ny * p.half],
+    ];
+  });
+  const out = [];
+  for (let i = 1; i < edge.length; i++) {
+    const was = edge[i - 1];
+    const is = edge[i];
+    if (was && is && age(i) < life)
+      out.push([[was[0], is[0], is[1], was[1]], age(i)]);
+  }
+  return out;
+}
 const axis = (q) => {
   const w = q.qw ?? 1,
     x = q.qx ?? 0,
@@ -553,20 +579,18 @@ export class PowerFx {
     } else if (f.trail.length > 1) {
       const wide = f.move === "giant" ? 0.1 : 0.05;
       const color = f.move === "lowg" ? PAPER : GOLD;
-      let was = null;
-      for (const t of f.trail) {
-        const p = project(cam, t.x, t.y, t.z);
-        const age = now - t.born;
-        if (p && was && age < 0.45) {
-          ctx.globalAlpha = 0.6 * (1 - age / 0.45);
-          ctx.strokeStyle = color;
-          ctx.lineWidth = (wide * cam.f) / p[2];
-          ctx.beginPath();
-          ctx.moveTo(was[0], was[1]);
-          ctx.lineTo(p[0], p[1]);
-          ctx.stroke();
-        }
-        was = p;
+      ctx.fillStyle = color;
+      for (const [quad, age] of ribbon(
+        f.trail.map((t) => {
+          const p = project(cam, t.x, t.y, t.z);
+          return p && { x: p[0], y: p[1], half: (wide * cam.f) / p[2] / 2 };
+        }),
+        (i) => now - f.trail[i].born,
+      )) {
+        ctx.globalAlpha = 0.6 * (1 - age / 0.45);
+        ctx.beginPath();
+        for (const [x, y] of quad) ctx.lineTo(x, y);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
     }
