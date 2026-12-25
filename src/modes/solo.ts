@@ -127,7 +127,9 @@ export function gamesCard(
     title: SOLO_WORDS.pick,
     test: "mode-pick",
     rows,
-    foot: button(SOLO_WORDS.home, home, "quiet", { "data-test": "games-home" }),
+    foot: button(SOLO_WORDS.home, home, "quiet by-back", {
+      "data-test": "games-home",
+    }),
   });
 }
 
@@ -200,7 +202,9 @@ export function setupCard(
         "data-default": true,
       }),
     ],
-    foot: button(SOLO_WORDS.home, home, "quiet", { "data-test": "setup-back" }),
+    foot: button(SOLO_WORDS.home, home, "quiet by-back", {
+      "data-test": "setup-back",
+    }),
   });
 }
 
@@ -509,7 +513,7 @@ export async function startModeSolo({
         ),
       actions: [
         [SOLO_WORDS.fresh, fresh, "go"],
-        [SOLO_WORDS.home, home, "quiet"],
+        [SOLO_WORDS.home, home, "quiet by-back"],
       ],
       test,
     });
@@ -538,7 +542,7 @@ export async function startModeSolo({
       text: phrase("Resume the newer game to keep playing."),
       actions: [
         [SOLO_WORDS.retry, () => (cards.close(), open()), "go"],
-        [SOLO_WORDS.home, home, "quiet"],
+        [SOLO_WORDS.home, home, "quiet by-back"],
       ],
       test: "mode-elsewhere",
     });
@@ -635,7 +639,7 @@ export async function startModeSolo({
         actions: [
           [SOLO_WORDS.again, fresh, "go"],
           [SOLO_WORDS.games, games],
-          [SOLO_WORDS.home, home, "quiet"],
+          [SOLO_WORDS.home, home, "quiet by-back"],
         ],
         test: "mode-over",
       });
@@ -704,7 +708,7 @@ export async function startModeSolo({
       actions: [
         [SOLO_WORDS.resume, () => goOn(save, owner), "go"],
         [SOLO_WORDS.fresh, fresh],
-        [SOLO_WORDS.home, home, "quiet"],
+        [SOLO_WORDS.home, home, "quiet by-back"],
       ],
       test: "mode-resume",
     });

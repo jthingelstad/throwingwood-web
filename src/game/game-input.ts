@@ -89,6 +89,8 @@ export function gameInput(ui: Record<string, any>) {
       e.repeat ||
       t === tabbed ||
       typing(t) ||
+      // the row an open tray has lit: Enter buys it
+      t.closest(".pw-tray") ||
       !keyIs("throw", e) ||
       !t.matches("button, a, [role=button], [role=slider]") ||
       !game ||
@@ -110,6 +112,12 @@ export function gameInput(ui: Record<string, any>) {
     if (layer && !layer.matches(".panel") && !isModeCard(layer))
       return goBack(layer, ui);
     if (game?.hud.tray?.open) return false;
+    // a finished game goes home from its card, as Kubb's does
+    const home = layer?.querySelector("[data-test=end-home]");
+    if (home) {
+      home.click();
+      return true;
+    }
     if (game?.modeHost?.back()) return true;
     if (game?.timedSwing) game.cancelSwipe();
     else ui.querySelector(".menu-btn")?.click();

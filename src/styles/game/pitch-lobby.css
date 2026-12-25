@@ -496,7 +496,7 @@ button.lb-row {
   scroll-margin: 14px;
 }
 /* On the picture, light or dark: a light line inside the ink one. */
-:root[data-input] #ui :is(.menu-btn, .lk-round, .lk-signin):focus {
+:root[data-input] #ui :is(.menu-btn, .lk-round, .lk-signin, .lk-modes):focus {
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--paper);
 }
@@ -631,6 +631,11 @@ button.lb-row {
   }
 }
 
+/* a verdict in the header's row keeps clear of MENU's key */
+:root[data-input].center-placed.verdict-row #ui .center {
+  padding-left: 18px;
+}
+
 /* On a wide pitch there is space beside the score for the camera key. */
 @media (min-width: 1100px) {
   :root[data-input].look-rail #ui .rail-menu:not(:empty)::after {
@@ -646,10 +651,21 @@ button.lb-row {
     border: 2px solid var(--ink);
     border-radius: 18px;
   }
+  /* a verdict takes the row: the camera key comes back after it */
+  :root[data-input].verdict-row
+    #ui:has(.center .flag:not([hidden]))
+    .rail-menu::after {
+    visibility: hidden;
+  }
 }
 :root[data-input]
   #ui
-  :is([data-test="menu-back"], .by-back, .end-home)::before {
+  :is(
+    [data-test="menu-back"],
+    .by-back,
+    .end-home,
+    [data-test="end-home"]
+  )::before {
   content: var(--key-back);
   display: inline-grid;
   place-items: center;
@@ -665,7 +681,12 @@ button.lb-row {
 }
 :root[data-input="keys"]
   #ui
-  :is([data-test="menu-back"], .by-back, .end-home)::before {
+  :is(
+    [data-test="menu-back"],
+    .by-back,
+    .end-home,
+    [data-test="end-home"]
+  )::before {
   border-radius: 4px;
 }
 /* Short legends in the guide follow the last input too. */

@@ -69,7 +69,7 @@ export async function openDoor(
         ? phrase("This mode is currently unavailable.")
         : DOOR_WORDS.title,
     text: why === "soon" ? DOOR_WORDS.soon : null,
-    actions: [[DOOR_WORDS.home, home, "quiet"]],
+    actions: [[DOOR_WORDS.home, home, "quiet by-back"]],
     test: `mode-${why}`,
   });
   return new Promise(() => {});
