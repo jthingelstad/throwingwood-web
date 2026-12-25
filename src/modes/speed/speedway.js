@@ -27,6 +27,7 @@ import { HALL, chequerLine, drawWall, makeStill, setOut } from "./hall.js";
 export const PAINT = {
   ground: {
     pitch: "#78c25a", // the lanes' turf
+    stripe: "#6db650", // and its mown stripes, as the lanes beside it have
     rough: HALL.floor, // the hall's floor, boards
     speck: "#a5733f",
     sky: HALL.wall,
