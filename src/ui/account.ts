@@ -398,9 +398,15 @@ export function openSignIn(
       enter.disabled = !validCode(code.value);
       paint();
     };
+    // the sixth digit signs in by itself, typed, pasted or offered by the phone; the
+    // button is for trying the same code again (no server)
+    let full = false;
     code.addEventListener("input", () => {
       said.textContent = "";
       update();
+      const was = full;
+      full = validCode(code.value);
+      if (full && !was) go();
     });
     code.addEventListener("focus", paint);
     code.addEventListener("blur", paint);
@@ -465,6 +471,7 @@ export function openSignIn(
         if (err?.code === "bad-code" || err?.code === "expired") {
           said.textContent = T.codeWrong;
           code.value = "";
+          full = false;
           again.textContent = T.newCodeNow;
           works.replaceChildren(again);
           code.focus();

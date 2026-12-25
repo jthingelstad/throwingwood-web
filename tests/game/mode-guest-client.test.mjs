@@ -82,7 +82,6 @@ browserTest(
         .exec(local.mails.at(-1).text)[1]
         .replace(" ", "");
       await page.fill("[data-test=signin-code]", code);
-      await page.click("[data-test=signin-verify]");
       // nobody has that address yet: a new player
       await page.getByText("CREATE PLAYER").click();
       await strip.waitFor({ state: "detached", timeout: 30000 });

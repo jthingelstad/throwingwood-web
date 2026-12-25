@@ -264,8 +264,8 @@ browserTest(
     const verify = page.locator("[data-test=signin-verify]");
     await page.fill("[data-test=signin-code]", "12345");
     assert.equal(await verify.isDisabled(), true);
+    // the sixth digit submits by itself
     await page.fill("[data-test=signin-code]", "000000");
-    await verify.click();
     await page.waitForFunction(() =>
       /didn't work/.test(
         document.querySelector("[data-test=signin-status]")?.textContent ?? "",
@@ -278,7 +278,6 @@ browserTest(
       "Send a new code",
     );
     await page.fill("[data-test=signin-code]", "123 456");
-    await verify.click();
 
     // a first sign-in: the card (the SignIn board's step 3) over the profile page, the
     // name a field to type ("Your real name or a nickname"), no picker
@@ -544,7 +543,6 @@ browserTest(
     await page.fill("[data-test=signin-email]", EMAIL);
     await page.click("[data-test=signin-send]");
     await page.fill("[data-test=signin-code]", "123456");
-    await page.click("[data-test=signin-verify]");
     await page.waitForSelector("[data-test=card-editor]");
     if (await page.isVisible("[data-test=card-save]:disabled"))
       await page.click("[data-test=king-tile-mars-kubb]");
@@ -684,7 +682,6 @@ browserTest(
         } else {
           const code = /code: (\d{3} \d{3})/.exec(mail.text)[1];
           await page.fill("[data-test=signin-code]", code);
-          await page.click("[data-test=signin-verify]");
         }
         const choice = page.locator("[data-test=new-player]");
         await choice.waitFor();
@@ -1140,7 +1137,6 @@ browserTest(
       await page.click("[data-test=signin-send]");
       await page.waitForSelector("[data-test=signin-code]");
       await page.fill("[data-test=signin-code]", mailed());
-      await page.click("[data-test=signin-verify]");
       await page.getByText("Marta Lund").waitFor();
       assert.ok((await sheet.textContent()).includes(account.tag));
       assert.ok(!(await sheet.textContent()).includes(email));

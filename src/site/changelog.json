@@ -1,6 +1,18 @@
 [
   {
     "part": "web",
+    "version": "4.0.11",
+    "date": "2026-12-25",
+    "engine": "4.1.6",
+    "notes": [
+      "Got a pitch code from a friend? Type it under Pitches and press JOIN. A code that leads nowhere says so.",
+      "Signing in: the sixth digit of the code signs you in, with no button to press.",
+      "Baseball Kubb on a phone held sideways: the far kubbs, the red one too, no longer hide behind the scoreboard.",
+      "A phone held sideways: the tabs move into the top bar, so every page has more room."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.10",
     "date": "2026-12-25",
     "engine": "4.1.6",

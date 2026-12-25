@@ -286,7 +286,6 @@ browserTest(
     await page.click("[data-test=signin-send]");
     await page.waitForSelector("[data-test=signin-code]");
     await page.fill("[data-test=signin-code]", "123456");
-    await page.click("[data-test=signin-verify]");
     await page.waitForFunction(() =>
       /Kept/.test(document.querySelector(".end-guest-text")?.textContent ?? ""),
     );
