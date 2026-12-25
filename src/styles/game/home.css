@@ -193,6 +193,10 @@ body.home
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
+/* one frame, round the whole field */
+#ui .pick-field input:focus-visible {
+  outline: 0;
+}
 .pick-field input::-webkit-search-cancel-button {
   display: none;
 }
