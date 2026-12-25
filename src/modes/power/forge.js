@@ -646,6 +646,7 @@ export function makeForge({ reduced = false, fx = null } = {}) {
     light: { ...DAYLIGHT, shadowFill: "#2b2329" },
     paint: FORGE_PAINT,
     clearing: null,
+    ownRough: true,
     sky: (ctx, cam, kx, B, G, scene) => {
       fx?.stand(scene); // the first hook of a draw
       drawSky(ctx, cam, kx, B, G, scene, reduced);
