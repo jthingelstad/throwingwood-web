@@ -511,12 +511,18 @@ test("the Backyard: PLAY starts at once; the row opens the lobby; ADD A BOT make
       ["you", "Pro Bot"],
       ["Beginner Bot", "Beginner Bot 2"],
     ]);
-    // the header names a side of several by its players, never "Team A" (the match
-    // itself keeps the engine's name, which its name check takes)
+    // the header names who throws, never "Team A" (the match itself keeps the engine's
+    // name, which its name check takes), and the strip says Us and Them
     await page.waitForFunction(
-      () => / & /.test(document.querySelector(".rail-name-text")?.textContent),
+      () => document.querySelector(".rail-name-text")?.textContent,
       null,
       { timeout: 20000 },
+    );
+    assert.deepEqual(
+      await page.evaluate(() =>
+        ["A", "B"].map((X) => window.__kubb.game.sideLook(X).name),
+      ),
+      ["Us", "Them"],
     );
     assert.doesNotMatch(await page.textContent(".rail-name-text"), /Team [AB]/);
     // kept, and RESUME takes it back: the kept match passes the engine's name check

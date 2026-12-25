@@ -210,8 +210,9 @@ const LEVEL_WORDS = wordTable({
 });
 
 // Whose throw it is, in sentence case: the engine's rail says it in capitals
-// ("MIGHTY MAPLE", "GOLDEN KUBBLETS: PLUCKY PLUM"), so the name is the team's (and
-// the thrower's) as the match has it. Anything else is given its words' capitals.
+// ("MIGHTY MAPLE", "GOLDEN KUBBLETS: PLUCKY PLUM"), so the name is the side's as the match
+// has it, or the thrower's alone in a side of several: the strip above says whose side it
+// is, and both names never fitted the pill. Anything else is given its words' capitals.
 // sides: a Backyard side's shown name for the engine's "Team A" (sideNamesOf), or null.
 export function headerName(railName, need = null, sides = null) {
   const r = railName || "";
@@ -225,7 +226,7 @@ export function headerName(railName, need = null, sides = null) {
     return botName(need?.setup?.thrower?.level);
   if (team && r === team.toUpperCase()) return shown;
   if (team && thrower && r === `${team}: ${thrower}`.toUpperCase())
-    return `${shown}: ${thrower}`;
+    return thrower;
   return r
     .toLowerCase()
     .replace(/(^|[\s:])([a-z])/g, (m, a, b) => a + b.toUpperCase());
