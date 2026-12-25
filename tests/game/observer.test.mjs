@@ -259,6 +259,19 @@ browserTest(
     );
     assert.ok(await obs.locator("[data-test=view]").isVisible());
     assert.ok(await obs.locator("[data-test=cam-hint]").isVisible());
+    // a throw's result comes to the same place, and the hint steps aside for it
+    const hintShown = await obs.evaluate(() => {
+      const flag = document.querySelector("[data-test=flag]");
+      const seen = () =>
+        getComputedStyle(document.querySelector("[data-test=cam-hint]"))
+          .visibility;
+      const was = [flag.textContent, flag.hidden];
+      [flag.textContent, flag.hidden] = ["MISS", false];
+      const under = seen();
+      [flag.textContent, flag.hidden] = was;
+      return [under, seen()];
+    });
+    assert.deepEqual(hintShown, ["hidden", "visible"]);
     assert.equal(await obs.locator("[data-test=cam-reset]").isVisible(), false);
     await waitFor(obs, () =>
       /YOU ARE WATCHING/.test(
