@@ -331,6 +331,21 @@ const PHONES = [
 ];
 const barTop = (H, bottom) => H - bottom - tune.stillBar;
 
+test("a punishment kubb put down at the far end is looked at there, not at an empty near half", () => {
+  // the engine turns the spot into the viewer's frame: "A" waits while "B" places at y 4 to 8
+  const near = punishCamera({ side: "A", frame: "A" });
+  assert.deepEqual(near, punishCamera());
+  const n = { side: "B", frame: "A" };
+  const far = punishCamera(n);
+  for (const x of [-2, 0, 2]) {
+    for (const y of [4, 8]) {
+      const [px, py] = project(far, x, y, 0);
+      assert.ok(px > 0 && px < 400 && py > 0 && py < 240, `(${x}, ${y})`);
+    }
+  }
+  assert.ok(Math.abs(punishNearY(n) - project(far, 0, 4, 0)[1]) < 1e-9);
+});
+
 test("the punishment scene's lowest ground is the near baseline", () => {
   const cam = punishCamera();
   assert.ok(Math.abs(punishNearY() - project(cam, 0, 0, 0)[1]) < 1e-9);
