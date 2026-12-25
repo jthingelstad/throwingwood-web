@@ -290,6 +290,8 @@ export function drawNeighbours(
         p.stakes?.map((q) => [q.x, q.y]) || [
           [-2.5, 0],
           [2.5, 0],
+          [-2.5, 4],
+          [2.5, 4],
           [-2.5, 8],
           [2.5, 8],
         ]
