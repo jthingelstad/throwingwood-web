@@ -270,11 +270,18 @@ export function headFacts({
   };
 }
 
-// "2 v 2 · 2-4-6 · wind off" (the foot of the seats and the menu's Options row)
-export function gameLine(options, { sides = null } = {}) {
+// "2 v 2 · 2-4-6 · wind off" (the foot of the seats and the menu's Options row). A side with
+// more on it than the host's Sides is counted as it sits, the viewer's own first
+// (`seated`): "2 v 1".
+export function gameLine(options, { sides = null, seated = [] } = {}) {
   const W = L.line;
+  const [us, them] = seated.map((n) => Math.max(1, n));
   return [
-    sides ? L.sidesChoice(sides) : null,
+    sides && Math.max(0, ...seated) > sides
+      ? sentence`${us} v ${them}`
+      : sides
+        ? L.sidesChoice(sides)
+        : null,
     W.opening[options.opening] ?? null,
     W.raising[options.raising] ?? null,
     options.wind ? W.wind(options.wind) : null,

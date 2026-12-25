@@ -55,6 +55,15 @@ test("This game: one line, the sides first, defaults left out", () => {
     ),
     "2 v 2 · 2-4-6 · wind off · throw for first",
   );
+  // more on a side than the host's Sides: as they sit, never "1 v 1" over three people
+  assert.equal(
+    gameLine({ opening: "2-4-6" }, { sides: 1, seated: [2, 1] }),
+    "2 v 1 · 2-4-6",
+  );
+  assert.equal(
+    gameLine({ opening: "2-4-6" }, { sides: 2, seated: [2, 0] }),
+    "2 v 2 · 2-4-6",
+  );
   assert.equal(
     gameLine({ opening: "six", raising: "auto", togo: "off" }),
     "6 batons · raise auto",
