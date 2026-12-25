@@ -1,13 +1,14 @@
 -- Baseball Kubb: the mode's definition (core/modes). The rulebook is modes/baseball/rules.
 import "core/tw"
 import "core/debris"
+import "core/frame"
 import "core/modes"
 import "modes/baseball/rules"
 
-local baseball, debris = tw.baseball, tw.debris
+local baseball, debris, frame, pitch = tw.baseball, tw.debris, tw.frame, tw.pitch
 local other = tw.pitch.other
 
-local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 3, pressHand = "level", seats = 1,
+local def = { id = "baseball", name = "Baseball Kubb", preview = true, rev = 4, pressHand = "level", seats = 1,
 	batons = 6, togo = true, Game = baseball.Game,
 	choices = { { id = "innings", name = "Innings", default = baseball.INNINGS, choices = {} } },
 	scenes = { { id = "ballpark", name = "Ballpark", surfaces = { "grass" }, sets = { "classic" } } } }
@@ -18,7 +19,7 @@ end
 
 -- Every fixed string the mode writes into a saved game: its state's values, then its rulings.
 def.words = {}
-for w in ([[baseball choose play throwoff over top bottom hit miss
+for w in ([[baseball choose place play throwoff over top bottom hit miss
 	run strike king half joined final field returned refill illegal early base order
 	strikes batons walkoff innings kings resigned]]):gmatch("%S+") do def.words[w] = true end
 for _, w in ipairs { "1 run", "king: 1 run", "king on the rebound: 1 run", "king down early: a run and a king to the other side",
@@ -35,11 +36,14 @@ function def.firstDecided(s, side)
 	s.m.game:lagWon(side)
 end
 
--- ---------- the computer's choice ----------
+-- ---------- the computer's choices ----------
 
 -- The last bat: it knows what it needs in the last inning, and has the last reply in a throw-off.
 function def.cpu(s)
-	if s.m.game.variant.phase == "choose" then return { act = "choose", bat = "last" } end
+	local g = s.m.game
+	if g.variant.phase == "choose" then return { act = "choose", bat = "last" } end
+	-- a kubb left standing goes where a person is offered it first
+	if g.variant.phase == "place" then return { act = "place", kubb = g.variant.place[1], x = g:autoPlace(), frame = "A" } end
 end
 
 -- An early king costs a run and a king and the half, so the computer may keep its lines further
@@ -60,8 +64,16 @@ function def.setup(_, setup)
 end
 
 function def.act(s, a)
-	if a.act ~= "choose" then return false, "no such action" end
 	local g = s.m.game
+	if a.act == "place" then
+		local side = a.side or g.variant.wait
+		if side ~= "A" and side ~= "B" then return false, "no kubb to place" end
+		if type(a.x) ~= "number" then return false, "no place" end
+		-- x is in a.frame (the view's `frame`), or the placing side's own
+		local from = (a.frame == "A" or a.frame == "world") and "A" or a.frame == "B" and "B" or side
+		return g:placeKubb(side, (frame.point(from, a.x, 0)), a.kubb)
+	end
+	if a.act ~= "choose" then return false, "no such action" end
 	return g:chooseBat(a.side or g.variant.wait, a.bat)
 end
 
@@ -130,12 +142,12 @@ end
 function baseball.view(g, null)
 	local v = g.variant
 	local home = other(v.away)
-	local out = { phase = v.phase, away = v.away, chooser = v.wait, inning = v.inning, half = v.half,
+	local out = { phase = v.phase, away = v.away, chooser = v.phase == "choose" and v.wait or nil, inning = v.inning, half = v.half,
 		innings = baseball.innings(g), last = g:last(),
 		strikes = v.strikes, batonsLeft = v.phase == "over" and 0 or g.batonsLeft, unlimited = g:unlimited(),
 		line = {}, box = {}, how = g.how, events = copy(v.events) }
 	local batting = v.half == "top" and v.away or home
-	local open = v.phase == "play" or (v.phase == "over" and g.how == "resigned" and not v.throwoff)
+	local open = v.phase == "play" or v.phase == "place" or (v.phase == "over" and g.how == "resigned" and not v.throwoff)
 	for _, side in ipairs { "A", "B" } do
 		local innings = copy(v.innings[side])
 		-- the half being played shows its runs so far
@@ -150,11 +162,32 @@ function baseball.view(g, null)
 		local t = v.throwoff
 		out.throwoff = { round = t.round, A = t.A or null, B = t.B or null }
 	end
+	-- the field kubbs standing on or by the baseline: they look like base kubbs, are no run, and
+	-- must fall first. A client marks them
+	out.first = {}
+	if v.phase == "play" then
+		for _, k in ipairs(g:fieldKubbs(g.defender)) do
+			if k.pose.standing and math.abs(k.pose.y - pitch.baseline[g.defender]) < baseball.tune.lineNear then
+				out.first[#out.first + 1] = { id = k.id, x = k.pose.x, y = k.pose.y }
+			end
+		end
+	end
+	-- a kubb to place: where it stands now, the place offered, and the stretches of the baseline
+	-- it may stand in
+	if v.phase == "place" then
+		local y, k, free = pitch.baseline[v.wait], g.kubbs[v.place[1]], {}
+		for i, r in ipairs(g:placeFree()) do free[i] = { x0 = r[1], y0 = y, x1 = r[2], y1 = y } end
+		out.place = { side = v.wait, kubb = k.id, left = #v.place, from = { x = k.pose.x, y = k.pose.y },
+			at = { x = g:autoPlace(), y = y }, free = free }
+	end
 	return out
 end
 
 function def.view(s)
 	local out = baseball.view(s.m.game, tw.web and tw.web.json and tw.web.json.null)
+	-- its places are in the frame the pitch is shown in
+	if s.frameSide == "B" then out = frame.turned(out) end
+	out.frame = s.frameSide or "A"
 	if s.togo then out.phase = "lag" end   -- the throw to go is the session's (session/togo)
 	return out
 end
@@ -244,7 +277,7 @@ end
 
 -- ---------- a restored game ----------
 
-local PHASES = { choose = true, play = true, throwoff = true, over = true }
+local PHASES = { choose = true, place = true, play = true, throwoff = true, over = true }
 local HOW = { innings = true, kings = true, walkoff = true, throwoff = true, resigned = true }
 
 local function int(n, lo, hi)
@@ -260,16 +293,30 @@ function def.shape(g, vo)
 	if not PHASES[v.phase] then return "no such phase of a baseball game" end
 	if not side(v.away) then return "no away side" end
 	if v.phase ~= "choose" and g.first ~= v.away then return "the away side does not bat first" end
-	if (v.phase == "choose") ~= (v.wait ~= nil) or (v.wait ~= nil and not side(v.wait)) then
-		return "a chooser exactly while a bat is chosen"
+	if (v.phase == "choose" or v.phase == "place") ~= (v.wait ~= nil) or (v.wait ~= nil and not side(v.wait)) then
+		return "a side waited for exactly while it chooses or places"
 	end
+	if (v.phase == "place") ~= (v.place ~= nil) then return "kubbs to place exactly while they are placed" end
+	if v.place ~= nil then
+		if type(v.place) ~= "table" or #v.place < 1 or #v.place > 10 or v.wait ~= g.attacker then return "no kubb to place" end
+		local seen = {}
+		for _, id in ipairs(v.place) do
+			local k = g.kubbs[id]
+			if not k or seen[id] or k.kind ~= "field" or k.where ~= "pitch" or k.half ~= v.wait then
+				return "not a kubb left standing"
+			end
+			seen[id] = true
+		end
+	end
+	-- while kubbs are placed the half that follows has begun
+	local playing = v.phase == "play" or v.phase == "place"
 	if (v.phase == "over") ~= (g.phase == "over") then return "the mode and the game disagree on whether it is over" end
 	if g.phase == "over" and not HOW[g.how] then return "not a way a baseball game ends" end
 	if not int(v.inning, 1, I) or (v.half ~= "top" and v.half ~= "bottom") then return "the inning is out of range" end
-	if v.phase == "play" and g.turn ~= 2 * v.inning - (v.half == "top" and 1 or 0) then
+	if playing and g.turn ~= 2 * v.inning - (v.half == "top" and 1 or 0) then
 		return "the turn is not the inning's"
 	end
-	if not int(v.strikes, 0, baseball.STRIKES) or (v.phase == "play" and v.strikes == baseball.STRIKES) then
+	if not int(v.strikes, 0, baseball.STRIKES) or (playing and v.strikes == baseball.STRIKES) then
 		return "the strikes are out of range"
 	end
 	if not int(v.halfRuns, 0, 1e6) or not int(v.halfBatons, 0, 1e6) then return "the half's counts are out of range" end
@@ -287,8 +334,8 @@ function def.shape(g, vo)
 			if not int(b[key], 0, 1e6) then return "side " .. sd .. "'s " .. key .. " are out of range" end
 		end
 		local batting = (v.half == "top") == (sd == v.away)
-		local played = v.inning - (batting and v.phase == "play" and 1 or 0)
-		if v.phase == "play" and #line ~= (batting and played or (v.half == "top" and v.inning - 1 or v.inning)) then
+		local played = v.inning - (batting and playing and 1 or 0)
+		if playing and #line ~= (batting and played or (v.half == "top" and v.inning - 1 or v.inning)) then
 			return "side " .. sd .. "'s innings are not the ones played"
 		end
 		-- the half being played (or resigned in) is not in the line yet

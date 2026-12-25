@@ -5,7 +5,14 @@ import { phrase, sentence } from "../../game/translate.js";
 import { button, clear, h } from "../../ui/dom.js";
 import { bump } from "../../ui/motion.js";
 import { lineTable, lights } from "./score.js";
-import { batting, homeOf, inningsOf, lagSays, status } from "./words.js";
+import {
+  batting,
+  firstLine,
+  homeOf,
+  inningsOf,
+  lagSays,
+  status,
+} from "./words.js";
 import { flashEl } from "./moments.js";
 
 export function hud(ctx, park) {
@@ -14,7 +21,12 @@ export function hud(ctx, park) {
   const foot = h("div.bb-foot");
   const plate = h("div.bb-plate", { "data-test": "line-score" }, table, foot);
   const pill = h("div.bb-pill", { "data-test": "half", role: "status" });
-  const box = h("div.bb-hud", plate, pill);
+  const first = h("div.bb-pill.bb-first", {
+    "data-test": "hit-first",
+    role: "status",
+    hidden: true,
+  });
+  const box = h("div.bb-hud", plate, pill, first);
   const ask = h("div.bb-ask");
   ctx.root.append(box, ask);
 
@@ -119,6 +131,9 @@ export function hud(ctx, park) {
     }
     const words = status(view, need, name);
     if (pill.textContent !== words) pill.textContent = words;
+    const red = firstLine(view, need);
+    if (first.textContent !== red) first.textContent = red;
+    first.hidden = !red;
     pill.dataset.team = view.phase === "play" ? batting(view) : "";
     if (view.phase === "choose") question(view, need);
     else {

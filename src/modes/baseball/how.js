@@ -33,7 +33,7 @@ const RULES = (n) => [
     ),
     phrase("A baseline kubb is a run"),
     phrase(
-      "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.",
+      "Clear the field kubbs first. One on the baseline is red, and is no run. A base that falls with the last one counts only if the baton hit the field kubb first.",
     ),
   ],
   [
@@ -62,7 +62,9 @@ const RULES = (n) => [
       `<path d="M4 8h76" stroke-width="3"/><path d="M26 38V24h9v14z" fill="#ecd09a"/><path d="M42 30q12-2 14-16M50 18l6-5 5 6"/>`,
     ),
     phrase("No advantage line"),
-    phrase("A field kubb left standing joins the baseline you were attacking."),
+    phrase(
+      "The side that defended puts a field kubb left standing anywhere on its baseline.",
+    ),
   ],
   [
     h("span.bb-pic.bb-last", { "aria-hidden": "true" }, ordinal(n)),

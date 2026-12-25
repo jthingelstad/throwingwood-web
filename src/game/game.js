@@ -137,6 +137,7 @@ import {
   tune as raiseTune,
 } from "./raise-touch.js";
 import { ModeHost } from "./mode-host.js";
+import { drawHandle, modePlace, onLine } from "./placement.js";
 import { Hud } from "./hud.js";
 import { FONT, TEAM } from "../render/palette.js";
 import {
@@ -1658,6 +1659,13 @@ export class Game {
     // a race this lane is done in (resigned or out while it aimed): no aim left to run, so
     // the frames are the race's (raceTick), and its rush behind the end card can go
     if (n.kind === "wait" && this.phase === "aim") this.phase = "wait";
+    const place = modePlace(n);
+    if (place) {
+      // ... or a kubb it asks for by hand, placed as a punishment kubb is
+      this.phase = this.mode === "match" && !this.mayAct() ? "wait" : "punish";
+      this.punishAt = { x: place.at.x, y: place.at.y };
+      this.punishCheck = null;
+    }
     if (n.kind === "punish") {
       this.phase = "punish";
       this.punishAt = { ...n.cursor };
@@ -3053,8 +3061,15 @@ export class Game {
     }
   }
 
-  punishMove(x, y) {
+  // step: a small move from where it is (the arrows, a stick), not a place pointed at
+  punishMove(x, y, step = false) {
     const n = this.need;
+    const place = modePlace(n);
+    if (place) {
+      this.punishAt = onLine(place.free, x, step ? this.punishAt?.x : null);
+      this.punishCheck = null;
+      return;
+    }
     const b = n.bounds;
     if (b) {
       x = Math.max(b.xMin, Math.min(b.xMax, x));
@@ -3069,6 +3084,17 @@ export class Game {
     if (this.phase !== "punish" || !this.punishAt) return;
     if (this.modeHost?.holding) return { ok: false, why: "wait" };
     const { x, y } = this.punishAt;
+    const place = modePlace(this.need);
+    if (place) {
+      const r = this.actVariant({
+        act: "place",
+        x,
+        kubb: place.kubb,
+        frame: this.need.variant.frame ?? "A",
+      });
+      if (r?.ok === false) this.punishCheck = r;
+      return r;
+    }
     const at = this.stamp();
     const action = { type: "punish", x, y };
     // engine 1.4's view from one side: x, y are in the need's `frame` (said so only
@@ -4395,7 +4421,9 @@ export class Game {
     const n = this.raiseNeed();
     if (!n || this.quiet) return;
     const v = this.viewData || {};
-    const still = n.kind === "raise" || n.kind === "punish";
+    // (someone else's to place, or the computer's: the pitch as it stands)
+    const place = this.phase === "punish" ? modePlace(n) : null;
+    const still = n.kind === "raise" || n.kind === "punish" || !!place;
     // engine 1.4's raise camera (the whole group, from the raiser's end) is fitted to
     // the box the view was given: the frame's own fit
     if (n.kind === "raise" && n.camera) {
@@ -4409,7 +4437,7 @@ export class Game {
         this.H,
         n.kind === "raise" ? tune.raiseZoom : 1,
         // a phone on its side: the near baseline above the panel's bar
-        n.kind === "punish"
+        n.kind === "punish" || place
           ? { lowest: punishNearY(), bottom: this.L?.safe?.bottom || 0 }
           : undefined,
       );
@@ -4439,6 +4467,25 @@ export class Game {
       this.css();
       this.drawEndLabels(n, sel);
       if (this.phase === "raise") this.describeRaise(n);
+    } else if (place) {
+      const at = this.punishAt;
+      this.world(punishCamera(n), {
+        surface: v.surface,
+        set: v.set,
+        items: [
+          ...this.items.filter((it) => it.id !== place.kubb),
+          poseItem(place.kubb, "kubb", { ...at, standing: true, angle: 0 }),
+        ],
+        footprints: [{ ...at, angle: 0, chosen: true, allowed: true }],
+      });
+      this.css();
+      drawHandle(
+        this.ctx,
+        projectView(this.view, punishCamera(n), at.x, at.y, 0),
+        place.free,
+        at.x,
+        { ink: TEAM.A.text, fill: TEAM[place.side].fill },
+      );
     } else if (n.kind === "punish") {
       const at = this.punishAt || n.cursor;
       const ok = !this.punishCheck || this.punishCheck.ok !== false;
@@ -4480,7 +4527,10 @@ export class Game {
           ? togoWaiting(n)
           : (this.whoActs?.(n) ??
             // a game mode's question to the player, on their own device
-            (n.kind === "variant" && !n.cpu && this.mode === "match"
+            (n.kind === "variant" &&
+            !n.cpu &&
+            this.mode === "match" &&
+            !modePlace(n)
               ? { text: phrase("YOUR CHOICE"), mine: true }
               : null)),
       wide: !!this.wide,

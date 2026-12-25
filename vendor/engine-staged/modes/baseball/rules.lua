@@ -11,9 +11,12 @@
 -- turn of its own, so what lies on the pitch is picked up between them as it always is.
 --
 -- Everything the mode adds to a saved game is in g.variant:
---   phase       "choose" | "play" | "throwoff" | "over" (during the throw to go, which the
---               session plays before turn 1, it is "play" and nothing has been thrown)
---   wait        the side that won the throw to go, while it chooses its bat (core/modes)
+--   phase       "choose" | "place" | "play" | "throwoff" | "over" (during the throw to go,
+--               which the session plays before turn 1, it is "play" and nothing has been thrown)
+--   wait        the side that owes an action (core/modes): the winner of the throw to go while
+--               it chooses its bat, the side about to throw while it places kubbs
+--   place       (phase "place") the field kubbs left standing in the half just played, by id, in
+--               the order that half's defender stands them on its baseline
 --   away        the side that bats first
 --   length      "seven" | "eight" | "nine": the innings of a game longer than six; absent, six. A
 --               word, not a number, on purpose: an engine from before 4.0.10 would play six
@@ -32,7 +35,7 @@ import "core/pitch"
 import "core/raising"
 import "core/rules"
 
-local pitch, rules = tw.pitch, tw.rules
+local pitch, rules, raising = tw.pitch, tw.rules, tw.raising
 local other = pitch.other
 local Base = rules.Game
 local abs, sort = math.abs, table.sort
@@ -50,12 +53,14 @@ baseball.rulings = {
 	walkOff = true,              -- a run that puts home ahead in the bottom of the last inning
 	                             -- ends it
 	skipLast = true,             -- home does not bat in the last inning when it is ahead
-	survivors = "slot",          -- a field kubb left standing joins the attacked baseline, in
-	                             -- the nearest free place
+	survivors = "placed",        -- a field kubb left standing joins the attacked baseline where
+	                             -- its defender places it (rev 4; before, the nearest free place)
 }
 
 baseball.tune = {
 	slotClear = 0.3,   -- m; a place on the baseline is taken when a kubb stands this near it
+	lineNear = 0.3,    -- m; a field kubb this near the baseline can be taken for a base kubb
+	placeClear = 0.02, -- m; the least room between a kubb placed by hand and any other
 	kingFear = 1,      -- the computer's reach across for the king, times Kubb's (modes/baseball/mode);
 	                   -- 1 keeps Kubb's margins. Off until the Gym shows a larger one helps: 1.5
 	                   -- measured no different (no early kings at either, 150 games a level pair)
@@ -123,7 +128,7 @@ end
 
 function Game:need()
 	local v = self.variant
-	if v.phase == "choose" and self.phase ~= "over" then
+	if v.wait and self.phase ~= "over" then
 		return { kind = "variant", side = v.wait }
 	end
 	return Base.need(self)
@@ -131,7 +136,8 @@ end
 
 -- The last inning is played to three strikes, its batons handed back six at a time.
 function Game:unlimited()
-	return self.variant.phase == "play" and self:last()
+	local ph = self.variant.phase
+	return (ph == "play" or ph == "place") and self:last()
 end
 
 -- No advantage line: every baton is thrown from the baseline.
@@ -190,24 +196,99 @@ function Game:_baselinePlace(side, x, except)
 	return best
 end
 
--- Field kubbs left standing in the half just attacked become baseline kubbs there: worth a
--- run each from now on. In pitch order, so it never matters which kubb is which.
-function Game:_joinBaseline(side)
-	local left = self:fieldKubbs(side)
-	if #left == 0 then return end
+-- No kubb placed by hand touches another: a penalty kubb, or one left standing.
+function Game:context(half, except)
+	local ctx = Base.context(self, half, except)
+	ctx.clear = baseball.tune.placeClear
+	return ctx
+end
+
+-- ---------- field kubbs left standing (rev 4) ----------
+-- The defender of the half just played stands each of them on its own baseline, anywhere legal,
+-- before it throws: worth a run each from then on. The rule is the creator's.
+
+-- The field kubbs left standing in `side`'s half, in pitch order, so it never matters which kubb
+-- is which.
+function Game:_leftStanding(side)
+	local left, ids = self:fieldKubbs(side), {}
 	sort(left, function(a, b)
 		if a.pose.x ~= b.pose.x then return a.pose.x < b.pose.x end
 		if a.pose.y ~= b.pose.y then return a.pose.y < b.pose.y end
 		return a.id < b.id
 	end)
-	local ids = {}
-	for i, k in ipairs(left) do
-		local x = self:_baselinePlace(side, k.pose.x, k.id)
-		k.kind, k.half, k.established, k.thrown = "base", side, false, 0
-		k.pose = { x = x, y = pitch.baseline[side], standing = true, angle = 0 }
-		ids[i] = k.id
+	for i, k in ipairs(left) do ids[i] = k.id end
+	return ids
+end
+
+-- May the kubb to place now stand at `x` on its baseline? true, or false and why: a penalty
+-- kubb's own rule (II.D.11), on the line. Kubbs still to be placed are not in the way.
+function Game:placeCheck(x)
+	local v = self.variant
+	if v.phase ~= "place" then return false, "no kubb to place" end
+	if type(x) ~= "number" or x ~= x then return false, "no place" end
+	local waiting = {}
+	for _, id in ipairs(v.place) do waiting[id] = true end
+	local ctx = self:context(v.wait, v.place[1])
+	local others = {}
+	for _, o in ipairs(ctx.others) do
+		if not waiting[o.id] then others[#others + 1] = o end
 	end
-	event(self, { kind = "joined", kubbs = ids })
+	ctx.others = others
+	return raising.punishmentCheck({ x = x, y = pitch.baseline[v.wait], standing = true, angle = 0 }, ctx)
+end
+
+-- The stretches of the baseline the kubb may stand in: { { from, to }, ... }, to the centimeter,
+-- from low x to high.
+function Game:placeFree()
+	local out, open = {}, nil
+	for i = -250, 250 do
+		local x = i / 100
+		if self:placeCheck(x) then
+			if open then open[2] = x else open = { x, x } out[#out + 1] = open end
+		else
+			open = nil
+		end
+	end
+	return out
+end
+
+-- The place offered first, and the computer's own: the nearest of the five that is free, else
+-- the middle of the widest gap. Where that is not legal (it is by a stake), the legal place
+-- farthest from any kubb on the line, the nearest of equals.
+function Game:autoPlace()
+	local v = self.variant
+	local id, y = v.place[1], pitch.baseline[v.wait]
+	local x = self:_baselinePlace(v.wait, self.kubbs[id].pose.x, id)
+	if self:placeCheck(x) then return x end
+	local best, room = nil, -1
+	for i = -250, 250 do
+		local px = i / 100
+		local r = math.huge
+		for _, k in ipairs(self:onPitch()) do
+			if k.id ~= id and abs(k.pose.y - y) < baseball.tune.slotClear then r = math.min(r, abs(k.pose.x - px)) end
+		end
+		if (r > room + 1e-9 or (r > room - 1e-9 and abs(px - x) < abs(best - x) - 1e-9)) and self:placeCheck(px) then
+			best, room = px, r
+		end
+	end
+	return best
+end
+
+-- `side` stands the next kubb at `x` of its baseline. Returns true, or false and why.
+function Game:placeKubb(side, x, id)
+	local v = self.variant
+	if v.phase ~= "place" then return false, "no kubb to place" end
+	if side ~= v.wait then return false, "not your kubb" end
+	if id ~= nil and id ~= v.place[1] then return false, "not that kubb" end
+	local ok, why = self:placeCheck(x)
+	if not ok then return false, why end
+	local k = self.kubbs[table.remove(v.place, 1)]
+	k.kind, k.half, k.established, k.thrown = "base", side, false, 0
+	k.pose = { x = x, y = pitch.baseline[side], standing = true, angle = 0 }
+	v.events = {}
+	event(self, { kind = "joined", side = side, kubbs = { k.id } })
+	if #v.place == 0 then v.phase, v.wait, v.place = "play", nil, nil end
+	return true
 end
 
 -- ---------- innings ----------
@@ -264,14 +345,16 @@ function Game:_endHalf(why)
 			return self:_startTurn()
 		end
 	end
-	self:_joinBaseline(def)
+	local left = self:_leftStanding(def)
 	self:_startTurn()
+	-- (the defender of the half just played throws next)
+	if #left > 0 then v.phase, v.wait, v.place = "place", def, left end
 end
 
 function Game:_finish(winner, how)
 	Base._finish(self, winner, how)
 	local v = self.variant
-	v.phase, v.wait = "over", nil
+	v.phase, v.wait, v.place = "over", nil, nil
 	event(self, { kind = "final", winner = winner, how = how })
 end
 
