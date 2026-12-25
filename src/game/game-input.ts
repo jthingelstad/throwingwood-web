@@ -67,7 +67,7 @@ export function gameInput(ui) {
   }
   try {
     const previous = sessionStorage.getItem("kubb:input");
-    if (["keys", "ps", "switch", "plain", "xbox"].includes(previous)) {
+    if (["keys", "ps", "switch", "plain", "xbox"].includes(previous!)) {
       use(previous);
       handoff = previous !== "keys";
     }
@@ -299,7 +299,7 @@ export function gameInput(ui) {
       return;
     }
     if (!layer) {
-      if (document.activeElement.matches("button,a,[role=slider]"))
+      if (document.activeElement!.matches("button,a,[role=slider]"))
         (document.activeElement as HTMLElement).blur();
       return onPitch(sample);
     }

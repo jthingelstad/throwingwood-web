@@ -309,7 +309,7 @@ export function Locker({
   // kubbsToFall): worked out when the day's count first shows here, which is then kept;
   // a newer answer with the same count (the kept answer, then the fresh one) changes
   // nothing, and once they are down they stay down when the section is drawn again
-  const falls = useRef({ key: null, fall: [] });
+  const falls = useRef<any>({ key: null, fall: [] });
   const today = chips?.today ?? null;
   const dayKey = today ? `${today.until}:${today.paid}` : null;
   if (dayKey !== falls.current.key)

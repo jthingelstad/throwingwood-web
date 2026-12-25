@@ -51,7 +51,7 @@ export class LanePitch extends Pitch {
 
   // What the host's `start` says of its lanes: each one's member, null for a computer's.
   // Asked of a pitch that knows them, which looks whether every page there does.
-  lanesFor() {
+  lanesFor(): any {
     const { game, room } = this;
     if (!game.racing || !room.limits?.lanes) return null;
     const lanes: Record<string, any> = {};

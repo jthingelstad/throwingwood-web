@@ -73,7 +73,7 @@ const buy = (side, move) => ({
   kind: "buy",
   side,
   move,
-  cost: MOVES.find((m) => m.id === move).cost,
+  cost: MOVES.find((m) => m.id === move)!.cost,
 });
 const shield = (side, kubb) => ({
   id: 1,

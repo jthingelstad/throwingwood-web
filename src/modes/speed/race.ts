@@ -22,7 +22,7 @@ export class Race {
   declare takenAt: number;
   declare rivals: Rivals;
   declare pair: any;
-  declare pairOut: number;
+  declare pairOut: number | null;
   declare told: any;
   declare landed: any;
   declare crack: any;

@@ -137,7 +137,7 @@ export class ModePitch extends LanePitch {
   declare longTimer: any;
   declare closeLong: any;
   declare longAsked: string;
-  declare longAsks: string;
+  declare longAsks: string | null;
   declare longAskTimer: any;
   declare claiming: boolean;
   declare outOfStepHost: boolean;

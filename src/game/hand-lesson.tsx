@@ -39,7 +39,7 @@ export function teachHand(game, ui) {
       game.timedLast = game.comparison = game.result = null;
       game.lesson = game.updateLesson = game.lessonDone = null;
       game.releaseAll();
-      actions.el.remove();
+      actions.el!.remove();
       actions.unmount();
       prefs.set("handTaught", true);
       game.stop();

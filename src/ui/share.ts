@@ -45,7 +45,7 @@ export class Share {
   declare drawn: string;
   declare card: any;
   declare message: any;
-  declare link: string;
+  declare link: string | null;
   declare root: any;
   declare game: any;
   declare url: any;

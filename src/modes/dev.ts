@@ -9,9 +9,9 @@ import { h } from "../ui/dom.ts";
 import { loadMode, modeIds } from "./index.ts";
 import { language } from "../game/language.ts";
 
-const config = JSON.parse(document.getElementById("kubb-config").textContent);
+const config = JSON.parse(document.getElementById("kubb-config")!.textContent!);
 const params = new URLSearchParams(location.search);
-const ui = document.getElementById("ui");
+const ui = document.getElementById("ui")!;
 const id = params.get("mode") ?? modeIds()[0];
 const mod = await loadMode(id);
 const { default: fixtures } = await mod.fixtures();

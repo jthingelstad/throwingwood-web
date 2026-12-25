@@ -28,7 +28,7 @@ export function soloSides(
     }
   const o = s?.opts && typeof s.opts === "object" ? s.opts : (s ?? {});
   const cpu = new Set(Array.isArray(o.cpu) ? o.cpu : []);
-  const out = { A: [], B: [], names: {}, me: null };
+  const out: Record<string, any> = { A: [], B: [], names: {}, me: null };
   const joined = sideNamesOf(s);
   for (const side of ["A", "B"]) {
     const t = o.teams?.[side] ?? {};

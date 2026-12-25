@@ -13,7 +13,7 @@ import { moments } from "./moments.ts";
 import { brief } from "./words.ts";
 
 // The one park in play: the crowd hears the moments.
-const park = { look: null, view: null };
+const park: Record<string, any> = { look: null, view: null };
 const ballpark = (opts) =>
   (park.look = makeBallpark({ ...opts, first: () => park.view?.first }));
 

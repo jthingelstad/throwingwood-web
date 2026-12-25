@@ -128,7 +128,7 @@ export function showCheck(onDismiss: any = null) {
     if (view) view.update(props);
     else {
       view = element(Check, props);
-      document.getElementById("ui").append(view.el);
+      document.getElementById("ui")!.append(view.el);
     }
     view.el.querySelector("[data-default]").focus();
   }
