@@ -13,7 +13,7 @@ import { LIMITS } from "../../backend/api/checks.ts";
 import { createApi } from "../../backend/api/core.ts";
 import { dynamoStore } from "../../backend/api/dynamo-store.ts";
 import { memoryStore } from "../../backend/api/memory-store.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const ORIGIN = "https://play.throwingwood.com";

@@ -17,12 +17,12 @@ import {
   ownsEmote,
   readCard,
   signCard,
-} from "../../backend/pitch-server/card.mjs";
+} from "../../backend/pitch-server/card.ts";
 import {
   LIMITS,
   keptReplay,
   replayBytes,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 import {
   CATALOG_FILE,
   PITCH_EMOTES_FILE,

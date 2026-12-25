@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id } from "./harness.mjs";
-import { LIMITS, thinAllow } from "../../backend/pitch-server/core.mjs";
+import { LIMITS, thinAllow } from "../../backend/pitch-server/core.ts";
 
 // Kept times of a steady stream at `hz` for `ms`, through the thinning.
 function thin(hz, ms, start = 0) {

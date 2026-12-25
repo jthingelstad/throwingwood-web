@@ -1,8 +1,8 @@
 // A stand-in for the Durable Object around the pitch core: it carries out the core's
 // effects on an in-memory store and inboxes, as PROTOCOL.md "Effects" says the real
 // object must, so the tests can drive a pitch and put it to sleep.
-import { rebuildPitch, step } from "../../backend/pitch-server/core.mjs";
-import { effectRunner } from "../../backend/pitch-server/effects.mjs";
+import { rebuildPitch, step } from "../../backend/pitch-server/core.ts";
+import { effectRunner } from "../../backend/pitch-server/effects.ts";
 import { OPEN_MODES } from "../open-modes.mjs";
 
 export const CODE = "k7mpq2rstw";

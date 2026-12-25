@@ -1,6 +1,6 @@
-import { matchView, relayAct } from "./match-view.mjs";
-import { lacksEngine, lobbyOnly, waitingFrame, waits } from "./old-apps.mjs";
-import { byOf, keepsSeats, laneIn, maySend, seatsOf } from "./senders.mjs";
+import { matchView, relayAct } from "./match-view.ts";
+import { lacksEngine, lobbyOnly, waitingFrame, waits } from "./old-apps.ts";
+import { byOf, keepsSeats, laneIn, maySend, seatsOf } from "./senders.ts";
 export { matchView };
 // The pitch core: everything a live pitch decides, as pure logic. The wire protocol is
 // PROTOCOL.md beside this file; the design is docs/PITCH-SERVER.md.
@@ -26,9 +26,9 @@ export { matchView };
 // reads is names (PROTOCOL.md "Names"): a member's name that is not a generated name or
 // a default is dropped, and a lobby write or start naming one is refused.
 
-import { NAMES, typedOutline } from "./names.mjs";
+import { NAMES, typedOutline } from "./names.ts";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
-import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.mjs";
+import { CARD, ownsEmote, publicCard, readCard, sha256 } from "./card.ts";
 import {
   VARIANT_ID,
   isModeGame,
@@ -36,8 +36,8 @@ import {
   isRace,
   modeScene,
   snapFacts,
-} from "./variants.mjs";
-import { MODE_POLICY } from "./mode-policy.mjs";
+} from "./variants.ts";
+import { MODE_POLICY } from "./mode-policy.ts";
 import EMOTE_CATALOG from "./emotes.json" with { type: "json" };
 
 export const PITCH_CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
@@ -114,7 +114,7 @@ export const LIMITS = Object.freeze({
   // The pitch's own budgets, whoever sends (a per-connection rate does not stop one
   // client from pushing a stored action, with its snapshot, to AWS every 33 ms for
   // ever). Honest play is far under both: a throw is about 1 to 4 s of flight and
-  // 0.8 s of rest (src/game/pacing.js), so even the computer playing both sides
+  // 0.8 s of rest (src/game/pacing.ts), so even the computer playing both sides
   // commits under 40 actions a minute, and a reconnect's backlog is one turn's worth.
   actsPerMinute: 120, // stored actions a minute, for the whole pitch ...
   actsBurst: 240, // ... after a burst of this many
@@ -144,7 +144,7 @@ export const LIMITS = Object.freeze({
   // folds come from later pushes), then the oldest of any other.
   outboxMax: 500,
   outboxBytes: 8 * 1024 * 1024,
-  // The biggest kept replay the receiver keeps (backend/api/checks.mjs replayBytes,
+  // The biggest kept replay the receiver keeps (backend/api/checks.ts replayBytes,
   // measured as it measures it). A longer match's `keep` is not pushed: the receiver
   // would answer it `kept: false`, or refuse it whole.
   keepBytes: 256 * 1024,
@@ -225,7 +225,7 @@ export const OPTIONS = Object.freeze({
   // (PROTOCOL.md "House pitches"; the plan's "House pitches", Jamie, 2026-12-08), at that
   // level: its lobby made by the pitch with the bots at that level, kept for good, and
   // always in the open games list's `house`. The object sets it for the three fixed codes
-  // only while the Worker's HOUSE_PITCHES is "on" (src/house.mjs); off, those codes are
+  // only while the Worker's HOUSE_PITCHES is "on" (src/house.ts); off, those codes are
   // pitches like any other.
   house: null,
   // On a house pitch, the code of the copy of the same house a newcomer is sent to when
@@ -258,14 +258,17 @@ export const HOUSE_LEVELS = Object.freeze(["beginner", "club", "pro"]);
 export const WATCH = Object.freeze({ awayMs: 10 * 60 * 1000 });
 
 export class PitchError extends Error {
-  constructor(code, message, extra = {}) {
+  declare code: any;
+  declare extra: any;
+
+  constructor(code, message, extra: any = {}) {
     super(message);
     this.code = code;
     this.extra = extra;
   }
 }
 
-export function resolveOptions(options = {}) {
+export function resolveOptions(options: any = {}) {
   const limits = Object.freeze({ ...LIMITS, ...(options.limits ?? {}) });
   const commitOrder = options.commitOrder ?? OPTIONS.commitOrder;
   const unknownPitch = options.unknownPitch ?? OPTIONS.unknownPitch;
@@ -337,7 +340,7 @@ const isHash = (h, limits) =>
 export function tooDeep(value, max) {
   const stack = [[value, 1]];
   while (stack.length) {
-    const [v, d] = stack.pop();
+    const [v, d] = stack.pop()!;
     if (v === null || typeof v !== "object") continue;
     if (d > max) return true;
     for (const x of Object.values(v))
@@ -364,13 +367,17 @@ const optId = (id) =>
 // ---------- state ----------
 
 // A pitch nobody has joined. `fresh` until its first member: nothing is persisted yet.
-export function createPitch({ code, now, options } = {}) {
+export function createPitch({
+  code,
+  now,
+  options,
+}: { code?: any; now?: any; options?: any } = {}) {
   if (typeof code !== "string" || !PITCH_CODE.test(code))
     throw new TypeError("not a pitch code");
   return blank(code, now, resolveOptions(options));
 }
 
-function blank(code, now, opts) {
+function blank(code, now, opts): any {
   return {
     code,
     opts,
@@ -405,7 +412,7 @@ function blank(code, now, opts) {
     // [id, key] of members with a key who left or gave up their place: their id is
     // still theirs, so a join with it needs that key (persisted, at most kickedMax)
     retired: [],
-    // The places (src/pitch-do.mjs names them, PROTOCOL.md section 3) of members the host
+    // The places (src/pitch-do.ts names them, PROTOCOL.md section 3) of members the host
     // took off: refused a new member for the pitch's life (persisted, at most kickedMax).
     // Never in a frame, a push or a log line.
     kickedPlaces: [],
@@ -489,7 +496,7 @@ function connState(st, conn, now) {
 // but never to less than observerCastGapMs after now. So a steady stream is thinned to
 // 1000 / observerCastMs a second on average (15 Hz in, 10 Hz out), never two closer
 // than the gap, and at most T / observerCastMs + 2 in any span T. Dropped, not delayed.
-export function thinAllow(thin, sender, now, limits = LIMITS) {
+export function thinAllow(thin, sender, now, limits: any = LIMITS) {
   const due = thin.get(sender) ?? -Infinity;
   if (now < due) return false;
   thin.set(
@@ -501,7 +508,7 @@ export function thinAllow(thin, sender, now, limits = LIMITS) {
 
 // ---------- the event loop ----------
 
-function context(st, now) {
+function context(st, now): any {
   return {
     st,
     now,
@@ -534,7 +541,7 @@ function send(cx, to, frame) {
 }
 
 // A frame of the match, or of the document that names it, to `conns`: a member whose app
-// cannot play that match is sent what it can take instead (old-apps.mjs).
+// cannot play that match is sent what it can take instead (old-apps.ts).
 function sendMatch(cx, conns, frame) {
   const { st } = cx;
   const waiting = conns.filter((k) => {
@@ -557,8 +564,11 @@ function stamp(cx) {
 }
 
 // Connections of joined members, in join order: all, or one role, less one.
-function joinedConns(st, { role = null, except = null } = {}) {
-  const out = [];
+function joinedConns(
+  st,
+  { role = null, except = null }: { role?: any; except?: any } = {},
+) {
+  const out: any[] = [];
   for (const m of st.members.values())
     if (m.conn && m.conn !== except && (!role || m.role === role))
       out.push(m.conn);
@@ -603,7 +613,7 @@ function onFrame(cx, conn, text) {
     return;
   }
   c.msgWarned = false;
-  let msg = null;
+  let msg: any = null;
   try {
     if (typeof text !== "string")
       throw new PitchError("bad-message", "Messages are text.");
@@ -623,14 +633,14 @@ function onFrame(cx, conn, text) {
     dispatch(cx, conn, c, msg, bytes);
   } catch (error) {
     if (!(error instanceof PitchError)) throw error;
-    const extra = { ...error.extra };
+    const extra: Record<string, any> = { ...error.extra };
     if (msg && typeof msg.t === "string") extra.re = msg.t.slice(0, 20);
     if (msg && optId(msg.id) && msg.id !== undefined) extra.id = msg.id;
     send(cx, conn, err(error.code, error.message, extra));
   }
 }
 
-const err = (code, message, extra = {}) => ({
+const err = (code, message, extra: any = {}) => ({
   t: "error",
   code,
   message,
@@ -698,7 +708,10 @@ function dispatch(cx, conn, c, msg, bytes) {
       // it always was
       if (cx.st.opts.pin && c.rev >= CARD_REVISION)
         return onPin(cx, c, who, msg);
-    // falls through
+      throw new PitchError(
+        "bad-message",
+        `Unknown message "${msg.t.slice(0, 20)}".`,
+      );
     default:
       throw new PitchError(
         "bad-message",
@@ -713,7 +726,7 @@ function dispatch(cx, conn, c, msg, bytes) {
 // sees a member's card (`card`: its public fields, never the account), when it has one;
 // a revision 2 connection is shown exactly what it was before cards (PROTOCOL.md 3b).
 const memberView = (st, id, m, rev = REVISION) => {
-  const v = {
+  const v: Record<string, any> = {
     id,
     role: m.role,
     connected: Boolean(m.conn),
@@ -779,14 +792,14 @@ function publicLimits(L) {
   return Object.fromEntries(keys.map((k) => [k, L[k]]));
 }
 
-// A whole-pitch frame for a member that waits in the lobby (old-apps.mjs).
+// A whole-pitch frame for a member that waits in the lobby (old-apps.ts).
 function toLobby(st, f) {
   f.doc = lobbyOnly(st.doc.value);
   f.match = null;
 }
 
 function stateFrame(st, now, rev = REVISION, id = null) {
-  const f = {
+  const f: Record<string, any> = {
     t: "state",
     s: st.s,
     ts: now,
@@ -813,7 +826,14 @@ function stateFrame(st, now, rev = REVISION, id = null) {
 // (ask again with `resync` in a little while).
 
 const logEntry = (r) => {
-  const e = { seq: r.seq, id: r.id, m: r.m, a: r.a, h: r.h, ts: r.ts };
+  const e: Record<string, any> = {
+    seq: r.seq,
+    id: r.id,
+    m: r.m,
+    a: r.a,
+    h: r.h,
+    ts: r.ts,
+  };
   if (r.lane !== undefined) Object.assign(e, laneOf(r));
   if (r.over) e.over = true;
   return e;
@@ -832,8 +852,8 @@ function logPages(cx) {
     hosts: [...M.hosts],
     ...(M.lanes ? { lanes: M.lanes } : {}),
   };
-  const pages = [];
-  let page = { start, acts: [] };
+  const pages: any[] = [];
+  let page: { start?: any; acts: any[] } = { start, acts: [] };
   let bytes = jsonBytes(start);
   let total = bytes;
   for (const r of M.acts) {
@@ -922,7 +942,7 @@ function owedAt(st) {
   const L = st.opts.limits;
   const ready = (b, rate) =>
     b.t + Math.ceil((Math.max(0, 1 - b.tokens) / rate) * 1000);
-  let at = null;
+  let at: any = null;
   for (const c of st.conns.values()) {
     if (c.owedState) {
       const t = ready(c.resync, L.resyncRate);
@@ -965,7 +985,7 @@ function sameKey(given, kept) {
 // A player is connected: an observer may watch (PROTOCOL.md "Who may watch"), and the
 // object does not count a connection as one that may make a pitch.
 // A member's key, kept or retired, or null: the object's, to make the `open` push's
-// maker commitment (src/push.mjs sealPush). Never in a frame, record or push.
+// maker commitment (src/push.ts sealPush). Never in a frame, record or push.
 export function memberKey(st, id) {
   return (
     st.members.get(id)?.key ?? st.retired.find(([r]) => r === id)?.[1] ?? null
@@ -1016,7 +1036,7 @@ const SIDES = ["A", "B"];
 export function freshLobby(doc, present) {
   if (!isObject(doc)) return null;
   const here = new Set(present);
-  const out = { ...doc };
+  const out: Record<string, any> = { ...doc };
   let changed = false;
   if (out.started) {
     out.started = false;
@@ -1070,7 +1090,7 @@ function writeFresh(cx, value, except = null) {
 
 // The ids of the members connected now.
 const connectedIds = (st) => {
-  const out = [];
+  const out: any[] = [];
   for (const [id, m] of st.members) if (m.conn) out.push(id);
   return out;
 };
@@ -1087,7 +1107,7 @@ function markGone(cx) {
 // latest a player member went away (else the pitch's last change).
 function playerGoneAt(st) {
   if (st.playerGone !== null) return st.playerGone;
-  let at = null;
+  let at: any = null;
   for (const m of st.members.values())
     if (m.role === "player" && !m.conn && (at === null || m.since > at))
       at = m.since;
@@ -1172,7 +1192,7 @@ function houseMatchLeft(st) {
 // place taken by someone connected. Null on any other pitch, for an observer (watching
 // a match under way stays open to anyone), and on the last copy (`houseNext` null),
 // where they join and wait as on any pitch.
-function houseBusy(st, id, m, role, ownAway = []) {
+function houseBusy(st, id, m, role, ownAway: any[] = []) {
   if (!st.opts.house || !st.opts.houseNext || role !== "player") return null;
   if (running(st)) {
     const people = matchPlayers(st);
@@ -1195,7 +1215,7 @@ function ownAwayOf(st, id, role, card) {
   if (role !== "player" || !card?.acct) return [];
   const seated = running(st) ? matchPlayers(st) : new Set();
   if (!seated) return [];
-  const out = [];
+  const out: any[] = [];
   for (const [mid, x] of st.members)
     if (
       mid !== id &&
@@ -1235,7 +1255,7 @@ export function houseDoc(level) {
 // computer seats at that level, open, and the mark.
 export function houseLobby(doc, level) {
   if (!isObject(doc)) return houseDoc(level);
-  const out = { ...doc };
+  const out: Record<string, any> = { ...doc };
   let changed = false;
   if (!isObject(out.house) || out.house.level !== level) {
     out.house = {
@@ -1252,7 +1272,7 @@ export function houseLobby(doc, level) {
     changed = true;
   }
   if (isObject(out.computers)) {
-    const cs = {};
+    const cs: Record<string, any> = {};
     let moved = false;
     for (const [k, r] of Object.entries(out.computers)) {
       if (isObject(r) && r.level !== level) {
@@ -1296,7 +1316,7 @@ export function houseProblem(doc, level) {
 export function docLevel(doc, house = null) {
   if (house) return house;
   if (!isObject(doc)) return null;
-  const levels = new Set();
+  const levels = new Set<string>();
   if (isObject(doc.computers))
     for (const r of Object.values(doc.computers))
       if (isObject(r) && typeof r.level === "string") levels.add(r.level);
@@ -1400,7 +1420,7 @@ function lockThrow(st, id, me) {
   const seat = seatThrow(st, id);
   if (!seat || !isObject(me)) return me;
   if ((me.throw ?? null) === seat.throw) return me;
-  const out = { ...me };
+  const out: Record<string, any> = { ...me };
   if (seat.throw === null) delete out.throw;
   else out.throw = seat.throw;
   return out;
@@ -1411,7 +1431,7 @@ function lockThrow(st, id, me) {
 // the member stays and everyone (the member too) shows them as "Player n", the
 // engine's name for a player with none. On a 3.0 pitch a member signed in with a typed
 // name (`typed`, typedOf) keeps that one name too, and no other typed one.
-export function checkedMe(me, typed = null) {
+export function checkedMe(me, typed: string | null = null) {
   if (!isObject(me) || !("name" in me) || NAMES.passes("player", me.name))
     return me;
   if (typeof typed === "string" && me.name === typed) return me;
@@ -1460,8 +1480,8 @@ export function typedAllowed(st, msg) {
 // players (`doc.match.players`), and a start's `meta`: its players and its setup's teams
 // (a side of one is named after its player). [] when every one passes. A player's name
 // in `typed` (typedAllowed) passes too; a team's or a computer seat's never does.
-export function badNames(doc, meta = null, typed = new Set()) {
-  const bad = [];
+export function badNames(doc, meta: any = null, typed: any = new Set()) {
+  const bad: any[] = [];
   // a bot name ("Club Bot", engine 3.0.3) passes only where the name is a computer's,
   // and in a start only on a 3.0 engine (an older start never carries one)
   const bots = meta === null || engineMajor(meta?.engine) >= 3;
@@ -1538,7 +1558,7 @@ const engineMajor = (e) => {
 // kick. With none of them connected the match waits, its host away.
 function nextHost(st) {
   const only = running(st) ? matchPlayers(st) : null;
-  let best = null;
+  let best: any = null;
   for (const [id, m] of st.members)
     if (m.conn && m.role === "player" && id !== st.host)
       if (!only || only.has(id))
@@ -1680,7 +1700,7 @@ function onJoin(cx, conn, c, msg) {
   if (role === "observer" && !m && !playerOn(st) && !displayOpens(st, msg, rev))
     throw new PitchError("no-pitch", "Nobody is on this pitch.");
   // A watcher comes for the match under way: an app that cannot show it is told so, not
-  // left in a lobby (old-apps.mjs). A player waits there for the next game.
+  // left in a lobby (old-apps.ts). A player waits there for the next game.
   if (role === "observer" && !m && waits(st, id, { me: msg.me, c: msg.c }))
     throw new PitchError(
       "update",
@@ -1777,7 +1797,7 @@ function onJoin(cx, conn, c, msg) {
 
   // read before a new member is made: its own `since` is now
   const goneAt = playerGoneAt(st);
-  const frames = [];
+  const frames: any[] = [];
   const isNew = !m;
   if (!m) {
     const same = [...st.members.entries()].filter(
@@ -1835,7 +1855,7 @@ function onJoin(cx, conn, c, msg) {
   // with the member for as long as it stays on this connection. Every join sets it
   // again: a join without one (a revision 2 join, a guest, a card that does not pass)
   // leaves the member with none. A card that does not pass never refuses the join.
-  let cardCheck = null;
+  let cardCheck: any = null;
   if (rev >= CARD_REVISION && msg.card !== undefined && msg.card !== null) {
     const r = stale
       ? { card: null, why: "elsewhere" }
@@ -1849,15 +1869,15 @@ function onJoin(cx, conn, c, msg) {
           ...(r.card.city ? { city: r.card.city } : {}),
           ...(r.card.adorn !== undefined ? { adorn: r.card.adorn } : {}),
           ...(r.card.b ? { b: r.card.b } : {}),
-          // the pitches the player plays on most (3.0; card.mjs `p`)
+          // the pitches the player plays on most (3.0; card.ts `p`)
           ...(r.card.p ? { p: r.card.p } : {}),
           ...(r.card.t ? { t: r.card.t } : {}),
-          // the emotes it owns (3.0; card.mjs `e`), read by `emote` and never shown
+          // the emotes it owns (3.0; card.ts `e`), read by `emote` and never shown
           ...(r.card.e !== undefined ? { e: r.card.e } : {}),
-          // the build it was made for (server 37; card.mjs `ch`), read by badgeFacts
+          // the build it was made for (server 37; card.ts `ch`), read by badgeFacts
           // for the keep push's `beta` and never shown
           ...(r.card.ch ? { ch: r.card.ch } : {}),
-          // the device it was made for (server 42; card.mjs `d`), read by `release`
+          // the device it was made for (server 42; card.ts `d`), read by `release`
           // and never shown
           ...(r.card.d ? { d: r.card.d } : {}),
           ...(r.card.u !== undefined ? { u: r.card.u } : {}),
@@ -2013,7 +2033,7 @@ function onJoin(cx, conn, c, msg) {
     cx.out.push({ kind: "attach", conn: old, member: null, role: null });
     cx.out.push({ kind: "close", conn: old, code: 4001, reason: "replaced" });
   }
-  const frame = {
+  const frame: Record<string, any> = {
     t: "joined",
     pitch: st.code,
     you: id,
@@ -2108,7 +2128,7 @@ function releasedCard(st, card, now) {
 // player's is, and the device in use may take the place: "Your other device"); its
 // observers keep watching without the card. Its cards with a lower `u` are refused from
 // now.
-function onRelease(cx, { acct, d, u }) {
+function onRelease(cx, { acct, d, u }: { acct?: any; d?: any; u?: any }) {
   const { st, now } = cx;
   if (typeof acct !== "string" || typeof d !== "string") return;
   if (!Number.isSafeInteger(u)) return;
@@ -2221,7 +2241,7 @@ function pinPreview(st) {
 const hasPin = (st) => Boolean(st.opts.pin && st.pin);
 
 const hex = (bytes) =>
-  Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  Array.from(bytes, (b: number) => b.toString(16).padStart(2, "0")).join("");
 function pinHash(code, salt, pin) {
   return hex(
     sha256(
@@ -2448,7 +2468,7 @@ function onMove(cx, conn, who, msg) {
       variant,
     });
   const count = { moved: 0, stayed: 0 };
-  const staying = [];
+  const staying: any[] = [];
   for (const [id, m] of st.members) {
     if (id === who.id || !m.conn) continue;
     const goes = m.moves === true;
@@ -2584,7 +2604,7 @@ function onClose(cx, conn) {
 // The api keeps each 3.0 pitch's record (backend/api/API.md "The pitch record"): its
 // name, scene, who can join (`open`), whether it is a Quick Pitch, whether it has faded
 // and its PIN's salted hash. The object reads it when a pitch opens (a signed `record`
-// read, src/pitch-do.mjs) and hands it in as a `record` event. A record that is `fixed`
+// read, src/pitch-do.ts) and hands it in as a `record` event. A record that is `fixed`
 // (made as a 3.0 pitch) writes its fields into the lobby where the engine's PITCH_FIELDS
 // says (settings.scene, open, pitchName) and holds them there; a place from before 3.0
 // (`fixed` false) only fades. No record: a pitch as before.
@@ -2690,7 +2710,7 @@ function checkVariant(st, msg, rev, role, now) {
       "This pitch plays a game mode. Update Throwing Wood to play it.",
       { rev: CARD_REVISION, why: "variant" },
     );
-  let why = null;
+  let why: any = null;
   if (msg.variant !== variant) why = "other";
   else if (st.opts.disabledModes.includes(variant)) {
     const seated =
@@ -2914,7 +2934,7 @@ export function recordLobby(doc, record) {
       // the mode's game it was made for; the host may pick another in the lobby
       ...(record.game ? { game: record.game } : {}),
     };
-  const out = { ...doc };
+  const out: Record<string, any> = { ...doc };
   let changed = false;
   const settings = isObject(out.settings) ? out.settings : {};
   if (record.scene && settings.scene !== record.scene) {
@@ -3014,12 +3034,12 @@ export function gameChanged(prev, next) {
   if (both(prev.settings, next.settings)) return true;
   const seats = (d) => {
     const cs = isObject(d.computers) ? d.computers : {};
-    const out = {};
+    const out: Record<string, any> = {};
     for (const k of Object.keys(cs).sort())
       out[k] = isObject(cs[k])
         ? { level: cs[k].level ?? null, name: cs[k].name ?? null }
         : null;
-    const order = {};
+    const order: Record<string, any> = {};
     for (const side of ["A", "B"]) {
       const t = isObject(d.teams) ? d.teams[side] : null;
       order[side] = Array.isArray(t)
@@ -3291,7 +3311,7 @@ function onStart(cx, conn, who, msg) {
     ids: new Map(),
     snap0: msg.snap, // the first snapshot: the log's start (revision 2)
     hosts: [who.id], // every member who has been host during the match
-    // the seats as START named them (senders.mjs)
+    // the seats as START named them (senders.ts)
     seats: seatsOf(st.doc.value?.match?.players, isMemberId),
     accounts: null,
     badge: null,
@@ -3308,7 +3328,7 @@ function onStart(cx, conn, who, msg) {
   st.match.accounts = seatAccounts(st);
   // what the api's badges need that the log does not say (backend/api/API.md "Badges"):
   // who started it, the series it is a game of, and each person seat's member, whose
-  // key's commitment the keep push carries in its place (src/push.mjs sealPush)
+  // key's commitment the keep push carries in its place (src/push.ts sealPush)
   st.match.badge = badgeFacts(st, who);
   noteTurn(cx);
   noteWatchers(cx);
@@ -3365,7 +3385,7 @@ function appCounts(st) {
   const lastTag = new Map();
   for (const r of st.match?.acts ?? []) if (r.c) lastTag.set(r.m, r.c);
   const tagOf = (id) => st.members.get(id)?.c ?? lastTag.get(id) ?? "unknown";
-  const apps = {};
+  const apps: Record<string, any> = {};
   const seated = new Set();
   const players = st.doc.value?.match?.players;
   if (isObject(players))
@@ -3376,7 +3396,7 @@ function appCounts(st) {
           const t = tagOf(p.id);
           apps[t] = (apps[t] ?? 0) + 1;
         }
-  const watching = {};
+  const watching: Record<string, any> = {};
   for (const [id, m] of st.members)
     if (m.conn && !seated.has(id)) {
       const t = tagOf(id);
@@ -3397,7 +3417,7 @@ function appCounts(st) {
 function seatAccounts(st) {
   const players = st.doc.value?.match?.players;
   if (!isObject(players)) return null;
-  const out = {};
+  const out: Record<string, any> = {};
   let any = false;
   for (const side of SIDES) {
     const list = Array.isArray(players[side]) ? players[side] : [];
@@ -3420,10 +3440,10 @@ function seatAccounts(st) {
 function badgeFacts(st, who) {
   const players = st.doc.value?.match?.players;
   if (!isObject(players)) return null;
-  const seatIds = {};
+  const seatIds: Record<string, any> = {};
   // each seat played from a TestFlight build, as its card said at the start (server 37:
   // the card's `ch`, backend/api/API.md "Chips", the beta bonus); null when none was
-  const beta = {};
+  const beta: Record<string, any> = {};
   let anyBeta = false;
   for (const side of SIDES) {
     const list = Array.isArray(players[side]) ? players[side] : [];
@@ -3587,7 +3607,7 @@ function mayAct(st, who) {
   );
 }
 
-// Whether an action is its sender's to send by what it says of itself (senders.mjs).
+// Whether an action is its sender's to send by what it says of itself (senders.ts).
 const sends = (st, who, a) =>
   maySend({
     seats: st.match.seats,
@@ -3678,7 +3698,7 @@ function onAct(cx, conn, who, msg) {
   const t = stamp(cx);
   // (a claim is that side's own resignation, for every client and the check of the game)
   const from = claims ? M.badge.seatIds[M.turn.side][0] : who.id;
-  const r = {
+  const r: Record<string, any> = {
     id: msg.id,
     seq: msg.seq,
     m: from,
@@ -3802,7 +3822,7 @@ function onLaneAct(cx, conn, who, msg) {
     });
 
   const t = stamp(cx);
-  const r = {
+  const r: Record<string, any> = {
     id: msg.id,
     seq: M.seq + 1,
     m: who.id,
@@ -4085,7 +4105,7 @@ function seatedIds(st) {
 
 // A match record's watchers again, each checked; {} when none.
 function readWatchers(w) {
-  const out = {};
+  const out: Record<string, any> = {};
   if (!isObject(w)) return out;
   for (const [id, e] of Object.entries(w)) {
     if (Object.keys(out).length >= WATCHERS_MAX) break;
@@ -4108,7 +4128,7 @@ function watchedBy(st) {
   const M = st.match;
   const seated = seatedIds(st);
   const accounts = new Set();
-  const counts = {};
+  const counts: Record<string, any> = {};
   for (const [id, e] of Object.entries(M?.watchers ?? {})) {
     if (seated.has(id)) continue;
     if (e.a && accounts.size < 50) accounts.add(e.a);
@@ -4121,7 +4141,7 @@ function watchedBy(st) {
   };
 }
 
-// The size of the replay the receiver makes from a `keep` (backend/api/push.mjs
+// The size of the replay the receiver makes from a `keep` (backend/api/push.ts
 // keptReplay: the start info spread, the match number, the first hash, the log and the
 // last hash, as JSON with every character above "~" written as a 6-character escape),
 // which it keeps only up to its replayBytes.
@@ -4231,7 +4251,13 @@ function keepEmote(cx, who, id, acct) {
   if (M.emotes.length >= st.opts.limits.emotesKept) return;
   const last = M.acts.at(-1);
   const since = last ? last.ts : M.at;
-  const e = { s: M.seq, d: Math.max(0, now - since), by: "w", id, acct };
+  const e: Record<string, any> = {
+    s: M.seq,
+    d: Math.max(0, now - since),
+    by: "w",
+    id,
+    acct,
+  };
   const seats = M.badge?.seatIds;
   for (const side of SIDES) {
     const i = Array.isArray(seats?.[side]) ? seats[side].indexOf(who.id) : -1;
@@ -4382,7 +4408,7 @@ export function listingEntry(st) {
   // What Playing now shows besides today's counts, only while one of its switches is
   // on: with both off an entry is exactly what it was (2.0's list, byte for byte). Each
   // field only when it says something: `listed` when false, `house`, `level`, `score`.
-  const more = {};
+  const more: Record<string, any> = {};
   if (house || st.opts.playingNow) {
     if (!listed) more.listed = false;
     if (house) more.house = house;
@@ -4433,7 +4459,7 @@ export function listingEntry(st) {
 // leaves it out), and `scene` and `level`,
 // so the api can show the row whatever Playing now's switch says.
 function lastingOf(st, shown) {
-  const accts = [];
+  const accts: any[] = [];
   for (const m of st.members.values())
     if (m.role === "player" && m.conn && m.card?.acct && accts.length < 12)
       if (!accts.includes(m.card.acct)) accts.push(m.card.acct);
@@ -4506,7 +4532,7 @@ function settle(cx) {
 // refresh, or the idle wipe. Null when nothing is due.
 function nextAlarm(st, now) {
   const L = st.opts.limits;
-  const due = [];
+  const due: any[] = [];
   if (st.hostAway !== null) {
     const at = st.hostAway + L.hostGraceMs;
     if (at > now) due.push(at);
@@ -4556,7 +4582,7 @@ function finish(cx) {
     d.pitch = true;
   }
   const alarm = nextAlarm(st, now);
-  let alarmEffect = null;
+  let alarmEffect: any = null;
   if (alarm !== st.alarmAt) {
     st.alarmAt = alarm;
     d.pitch = true;
@@ -4715,7 +4741,7 @@ function readMatch(stored) {
   const acts = (stored.acts ?? [])
     .filter((a) => a.n === match.n)
     .sort((a, b) => a.seq - b.seq)
-    .map(({ n: _n, ...r }) => r);
+    .map(({ n: _n, ...r }: { n?: any; [key: string]: any }) => r);
   return {
     n: match.n,
     meta: match.meta,
@@ -4793,6 +4819,13 @@ export function rebuildPitch({
   now,
   options,
   alarm,
+}: {
+  code?: any;
+  stored?: any;
+  conns?: any[];
+  now?: any;
+  options?: any;
+  alarm?: any;
 } = {}) {
   if (typeof code !== "string" || !PITCH_CODE.test(code))
     throw new TypeError("not a pitch code");
@@ -4860,7 +4893,7 @@ export function rebuildPitch({
       sid: stored.doc.sid,
       value: JSON.parse(stored.doc.text),
     };
-  const wasOn = [];
+  const wasOn: any[] = [];
   const wasOff = new Set();
   for (const r of stored.members ?? []) {
     // A member a revision 1 join made before revision 1 was removed has no key. It gets

@@ -10,23 +10,23 @@
 //   GET|POST /dev/pitch?pitch=   local only: a pitch's stats, or ?op=wipe (needs DEV_KEY,
 //                                which only `wrangler dev`'s .dev.vars sets)
 import emotes from "../emotes.json" with { type: "json" };
-import { PITCH_CODE } from "../core.mjs";
+import { PITCH_CODE } from "../core.ts";
 import {
   allowed,
   corsHeaders,
   parseOrigins,
   sameKey,
   socketOriginOk,
-} from "./http.mjs";
-import { houseList, houseOn, playingNowOn } from "./house.mjs";
-import { RELEASE_ACCT, RELEASE_DEVICE, releaseOk } from "./release.mjs";
-import { caught, say } from "./log.mjs";
-import { sign } from "./push.mjs";
+} from "./http.ts";
+import { houseList, houseOn, playingNowOn } from "./house.ts";
+import { RELEASE_ACCT, RELEASE_DEVICE, releaseOk } from "./release.ts";
+import { caught, say } from "./log.ts";
+import { sign } from "./push.ts";
 
-export { PitchDO } from "./pitch-do.mjs";
-export { LobbyDO } from "./lobby-do.mjs";
+export { PitchDO } from "./pitch-do.ts";
+export { LobbyDO } from "./lobby-do.ts";
 
-const text = (body, status = 200, headers = {}) =>
+const text = (body, status = 200, headers: any = {}) =>
   new Response(body, {
     status,
     headers: {
@@ -39,7 +39,11 @@ const text = (body, status = 200, headers = {}) =>
 // The open games list, kept for a few seconds in this isolate so a crowd of pages
 // polling it costs one LobbyDO request per isolate per OPEN_CACHE_MS, not one each.
 const OPEN_CACHE_MS = 5000;
-let openCache = { at: 0, kind: "", body: null };
+let openCache: { at: number; kind: string; body: string | null } = {
+  at: 0,
+  kind: "",
+  body: null,
+};
 
 async function openGames(request, env, origin, allowed) {
   const cors = corsHeaders(origin, allowed);

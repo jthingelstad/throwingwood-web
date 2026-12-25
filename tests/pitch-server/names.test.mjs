@@ -1,4 +1,4 @@
-// The pitch server's names check (backend/pitch-server/names.mjs, PROTOCOL.md "Names"):
+// The pitch server's names check (backend/pitch-server/names.ts, PROTOCOL.md "Names"):
 // its JSON copy of the word lists is the vendored engine's own names.words, its check
 // gives the engine's names.valid answer on every name and on thousands of near misses
 // (as the engine's tests/node/names.test.mjs does), and the pitch drops a name that
@@ -8,8 +8,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { engine } from "../net/room-engine.mjs";
-import { NAMES, makeNameCheck } from "../../backend/pitch-server/names.mjs";
-import { badNames } from "../../backend/pitch-server/core.mjs";
+import { NAMES, makeNameCheck } from "../../backend/pitch-server/names.ts";
+import { badNames } from "../../backend/pitch-server/core.ts";
 import { Harness, id, start } from "./harness.mjs";
 
 const WORDS = JSON.parse(

@@ -22,7 +22,7 @@ import {
   playerTarget,
   tagOf,
 } from "../../backend/api/tags.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 10, 18, 0, 0);

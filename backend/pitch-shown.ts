@@ -5,7 +5,7 @@
 // pitch-names.json, or a team name a page before 2.1 took) is a spun name: never shown,
 // so the pitches made with one before go by their tags with no migration.
 import PITCH_NAME_LIST from "./pitch-server/pitch-names.json" with { type: "json" };
-import { NAMES } from "./pitch-server/names.mjs";
+import { NAMES } from "./pitch-server/names.ts";
 
 const MADE = new Set(PITCH_NAME_LIST.names ?? []);
 

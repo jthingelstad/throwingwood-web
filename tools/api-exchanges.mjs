@@ -1,5 +1,5 @@
 // The api exchanges (contract/README.md "Api exchanges"): one request and the api's own
-// answer for every route the api takes, recorded by running its handlers (core.mjs
+// answer for every route the api takes, recorded by running its handlers (core.ts
 // createApi) in this process over the in-memory stores, with every outside service a
 // stub. The Apple apps and Android vendor contract/api-exchanges.json and decode each
 // answer with their own models, so a field renamed or dropped here fails their tests,
@@ -28,10 +28,10 @@ import {
 import { seatCommitment, seatProof } from "../backend/api/badges.ts";
 import { sign } from "../backend/api/push.ts";
 import { grantModes } from "../backend/api/modes-flag.ts";
-import { modePolicy } from "../backend/pitch-server/mode-policy.mjs";
-import { VARIANTS } from "../backend/pitch-server/variants.mjs";
+import { modePolicy } from "../backend/pitch-server/mode-policy.ts";
+import { VARIANTS } from "../backend/pitch-server/variants.ts";
 import { memoryRecords } from "../backend/api/records.ts";
-import { NAMES } from "../backend/pitch-server/names.mjs";
+import { NAMES } from "../backend/pitch-server/names.ts";
 
 // ---------- the routes ----------
 
@@ -301,7 +301,7 @@ function world(rng) {
   const records = memoryRecords();
   const reportsKept = [];
   const api = createApi({
-    // every mode open, so a pause (mode-policy.mjs) leaves the recorded exchanges alone
+    // every mode open, so a pause (mode-policy.ts) leaves the recorded exchanges alone
     policy: modePolicy({ publicModes: VARIANTS }),
     store: pitches,
     origins: [ORIGIN],

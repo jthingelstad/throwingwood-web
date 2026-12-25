@@ -14,7 +14,7 @@ import {
   recordLobby,
   recordProblem,
   step,
-} from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/core.ts";
 import { createHash } from "node:crypto";
 
 // as the api makes it (backend/api/social.ts pinHashOf)

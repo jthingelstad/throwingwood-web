@@ -13,8 +13,8 @@
 // answered 2xx and are not ordered across keys.
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { NAMES } from "../pitch-server/names.mjs";
-import { VARIANT_ID } from "../pitch-server/variants.mjs";
+import { NAMES } from "../pitch-server/names.ts";
+import { VARIANT_ID } from "../pitch-server/variants.ts";
 import { keptEmotesOf, tallyOf } from "./emotes.ts";
 import { ApiError, LIMITS, PITCH_CODE, asciiJson, isObject } from "./checks.ts";
 

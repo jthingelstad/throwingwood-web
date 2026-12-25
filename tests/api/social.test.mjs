@@ -35,7 +35,7 @@ import {
 import { WORDS } from "../../backend/api/words/index.ts";
 import { watchFromEnv } from "../../backend/api/handler.ts";
 import { sign } from "../../backend/api/push.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import PITCH_NAME_LIST from "../../backend/pitch-server/pitch-names.json" with { type: "json" };
 import { fakeDynamo } from "./fake-dynamo.mjs";
 import { webPushSender } from "../../backend/api/webpush.ts";
@@ -1607,7 +1607,7 @@ test("small helpers: areas, distance, the push's words, names, seat accounts, th
   assert.equal(PITCH_NAME_LIST.engine, "3.3.4");
   assert.deepEqual(seatAccounts({}), []);
   assert.deepEqual(seatAccounts({ accounts: null }), []);
-  // the cards' shape (push.mjs accountsOf): each account once, empty seats left out
+  // the cards' shape (push.ts accountsOf): each account once, empty seats left out
   assert.deepEqual(
     seatAccounts({
       accounts: {

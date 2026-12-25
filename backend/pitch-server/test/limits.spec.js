@@ -4,9 +4,9 @@
 import { env } from "cloudflare:workers";
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { admit } from "../src/worker.mjs";
-import { pitchOptions } from "../src/pitch-do.mjs";
-import { refusedForGood } from "../src/push.mjs";
+import { admit } from "../src/worker.ts";
+import { pitchOptions } from "../src/pitch-do.ts";
+import { refusedForGood } from "../src/push.ts";
 import {
   actMsg,
   connect,

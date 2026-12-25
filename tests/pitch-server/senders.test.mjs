@@ -1,14 +1,14 @@
-// Who sends what in a running match (backend/pitch-server/senders.mjs, PROTOCOL.md
+// Who sends what in a running match (backend/pitch-server/senders.ts, PROTOCOL.md
 // section 5 "Who sent it"): the seats are START's, a resignation is its own side's, a
 // race's action is its own lane's, and the log says who sent each action.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { keptReplay } from "../../backend/pitch-server/core.mjs";
+import { keptReplay } from "../../backend/pitch-server/core.ts";
 import {
   AWAY_SLACK_MS,
   BY,
   maySend,
-} from "../../backend/pitch-server/senders.mjs";
+} from "../../backend/pitch-server/senders.ts";
 import { Harness, act, id, start } from "./harness.mjs";
 
 const A = "phone-a";

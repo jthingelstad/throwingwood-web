@@ -87,7 +87,7 @@ commit (below) and fixes what no longer replays.
 - A client-to-server entry says who sends it (`cause`): `client`, the socket layer on
   its own (the join on every connect, the join again after `bad-key`, the outbox resent
   after a join, `resync` on a gap in `s`); `game`, the layer above it (the web's
-  `src/net/sync.js`, the iPhone's `PitchController`: `resync` after a refusal); `app`, the
+  `src/net/sync.ts`, the iPhone's `PitchController`: `resync` after a refusal); `app`, the
   player or the app (`start`, `act`, `set`, `kick`). A replay that drives the socket
   layer alone stands in for `game` and `app`, and expects `client` frames unprompted.
 - `check` lists the fields a client must send exactly as written. The rest are the

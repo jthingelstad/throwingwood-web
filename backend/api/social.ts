@@ -25,10 +25,10 @@ import {
 } from "./checks.ts";
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
 import { shownPitchName } from "../pitch-shown.ts";
-import { isModeGame, isVariant, modeScene } from "../pitch-server/variants.mjs";
-import { MODE_POLICY } from "../pitch-server/mode-policy.mjs";
-import { houseList, houseOf } from "../pitch-server/src/house.mjs";
-import { houseFor } from "../pitch-server/src/lobby.mjs";
+import { isModeGame, isVariant, modeScene } from "../pitch-server/variants.ts";
+import { MODE_POLICY } from "../pitch-server/mode-policy.ts";
+import { houseList, houseOf } from "../pitch-server/src/house.ts";
+import { houseFor } from "../pitch-server/src/lobby.ts";
 import RULES from "./typed-rules.json" with { type: "json" };
 import {
   FILTERS,
@@ -437,7 +437,7 @@ export function quickEnded(
   return now >= seen + endMs;
 }
 
-// The pitch server's PIN hash (backend/pitch-server/core.mjs pinHash): sha256, hex, of
+// The pitch server's PIN hash (backend/pitch-server/core.ts pinHash): sha256, hex, of
 // "throwing-wood pin <code> <salt> <pin>".
 export const pinHashOf = (code, salt, pin) =>
   sha256(`throwing-wood pin ${code} ${salt} ${pin}`);
@@ -613,7 +613,7 @@ export function createSocial({
   kit, // from accounts.ts: { signedIn, within, netKey, searched, failed, hash, nameOf }
   scenes,
   limits = SOCIAL_LIMITS,
-  // which game modes are paused (../pitch-server/mode-policy.mjs)
+  // which game modes are paused (../pitch-server/mode-policy.ts)
   policy = MODE_POLICY,
   now = Date.now,
   did = () => {},

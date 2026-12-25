@@ -18,7 +18,7 @@ import {
 } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 import { makePitchCode } from "../../src/net/pitch-client.ts";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 let available = false;
 try {

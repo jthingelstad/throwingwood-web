@@ -1,5 +1,5 @@
 // The site api's Web Function entry (backend/api/web.ts): a Node HTTP server, on
-// 127.0.0.1 only, around the same core.mjs api, and the logs it leaves.
+// 127.0.0.1 only, around the same core.ts api, and the logs it leaves.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";

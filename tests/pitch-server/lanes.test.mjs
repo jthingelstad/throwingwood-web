@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, act, id, start } from "./harness.mjs";
-import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
-import { LIMITS, step } from "../../backend/pitch-server/core.mjs";
+import { CARD, signCard } from "../../backend/pitch-server/card.ts";
+import { LIMITS, step } from "../../backend/pitch-server/core.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const mac = (key, text) => createHmac("sha256", key).update(text).digest();

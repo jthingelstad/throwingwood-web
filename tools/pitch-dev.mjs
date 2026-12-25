@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The pitch server and the api function on this machine, for `npm run dev` and the tests,
 // on 127.0.0.1 only. No Cloudflare and no AWS: the pitch core
-// (backend/pitch-server/core.mjs) runs in this process over the `ws` package, its effects
+// (backend/pitch-server/core.ts) runs in this process over the `ws` package, its effects
 // carried out as the Durable Object does (as tests/pitch-server/harness.mjs does, without
 // the storage: a pitch here never sleeps), and the api core (backend/api/core.ts) over
 // its in-memory store (backend/api/memory-store.ts). Pushes go from one to the other in
@@ -67,22 +67,18 @@ import {
   rebuildPitch,
   step,
   PITCH_CODE,
-} from "../backend/pitch-server/core.mjs";
-import { effectRunner } from "../backend/pitch-server/effects.mjs";
-import {
-  report,
-  listing,
-  playing,
-} from "../backend/pitch-server/src/lobby.mjs";
+} from "../backend/pitch-server/core.ts";
+import { effectRunner } from "../backend/pitch-server/effects.ts";
+import { report, listing, playing } from "../backend/pitch-server/src/lobby.ts";
 import {
   houseLevel,
   houseList,
   houseNext,
   houseOn,
   playingNowOn,
-} from "../backend/pitch-server/src/house.mjs";
-import { pushRequest, sealPush } from "../backend/pitch-server/src/push.mjs";
-import { corsHeaders } from "../backend/pitch-server/src/http.mjs";
+} from "../backend/pitch-server/src/house.ts";
+import { pushRequest, sealPush } from "../backend/pitch-server/src/push.ts";
+import { corsHeaders } from "../backend/pitch-server/src/http.ts";
 import { createApi } from "../backend/api/core.ts";
 
 // The local api's typed-name judge (typed-names.ts's judge contract): never Haiku.
@@ -102,11 +98,11 @@ import { memoryAccountsStore } from "../backend/api/accounts-store.ts";
 import {
   MODE_POLICY,
   modePolicy,
-} from "../backend/pitch-server/mode-policy.mjs";
+} from "../backend/pitch-server/mode-policy.ts";
 import { MODES_SK } from "../backend/api/modes-flag.ts";
 import { giftsProblems } from "../backend/api/gifts.ts";
 import { fakePlaces } from "../backend/api/accounts-services.ts";
-import { NAMES } from "../backend/pitch-server/names.mjs";
+import { NAMES } from "../backend/pitch-server/names.ts";
 import { SOCIAL } from "../src/site/versions.ts";
 
 // Not a secret: the key this machine's pitch server and api sign and check pushes with.
@@ -359,7 +355,7 @@ export async function startPitchServer({
     log,
   });
 
-  const lobby = new Map(); // the open games list: pitch code -> row (lobby.mjs)
+  const lobby = new Map(); // the open games list: pitch code -> row (lobby.ts)
   const live = new Map(); // pitch code -> { state, sockets: Map(conn -> ws), timer }
   let connSeq = 0;
   let listSeq = 0;
@@ -409,7 +405,7 @@ export async function startPitchServer({
     apply(p, r.effects);
   }
 
-  // Each pitch's runner, its ports bound to that pitch (backend/pitch-server/effects.mjs).
+  // Each pitch's runner, its ports bound to that pitch (backend/pitch-server/effects.ts).
   function apply(p, effects) {
     p.run ??= effectRunner({
       send: (e) => {
@@ -498,7 +494,7 @@ export async function startPitchServer({
     else if (res.status >= 300) log("push refused", res.status, res.body);
   }
 
-  // A pitch's record, asked of the api as the Worker asks (pitch-do.mjs readRecord),
+  // A pitch's record, asked of the api as the Worker asks (pitch-do.ts readRecord),
   // for a game mode's pitch and a Quick Pitch: the tests of Kubb's lasting pitches here
   // have no record.
   async function readRecord(code) {

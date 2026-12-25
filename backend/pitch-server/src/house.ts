@@ -5,13 +5,13 @@
 // null until then).
 //
 // Dark until release day: only while the Worker's HOUSE_PITCHES is exactly "on" is a
-// house code a house pitch (src/pitch-do.mjs pitchOptions) and GET /open's `house`
+// house code a house pitch (src/pitch-do.ts pitchOptions) and GET /open's `house`
 // there. Off, these codes are pitches like any other, as they always were.
 //
 // Each fixed code is 12 characters (a copy's 14), as every client makes its codes since revision 2: a
 // client takes a member id of its own for a code of 12 or more, and the device's id
 // only for a shorter one (PROTOCOL.md section 3a), which a public pitch must not get.
-import { PITCH_CODE } from "../core.mjs";
+import { PITCH_CODE } from "../core.ts";
 
 export const HOUSE_CODES = Object.freeze({
   beginner: "kubbhaus2beg",

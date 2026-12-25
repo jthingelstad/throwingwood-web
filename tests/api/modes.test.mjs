@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { setChipsStop } from "../../backend/api/chips-stop.ts";
-import { modePolicy } from "../../backend/pitch-server/mode-policy.mjs";
+import { modePolicy } from "../../backend/pitch-server/mode-policy.ts";
 import {
   mayKeepHome,
   readModes,
@@ -20,7 +20,7 @@ import { LIMITS, shareProblem, startsMode } from "../../backend/api/checks.ts";
 import { SOCIAL_LIMITS } from "../../backend/api/social.ts";
 import { MODE_CHIPS } from "../../backend/api/mode-chips.ts";
 import { seatCommitment, seatProof } from "../../backend/api/badges.ts";
-import { MODES } from "../../backend/pitch-server/variants.mjs";
+import { MODES } from "../../backend/pitch-server/variants.ts";
 import { OPEN_MODES } from "../open-modes.mjs";
 import { T0, setup } from "./pitch-setup.mjs";
 

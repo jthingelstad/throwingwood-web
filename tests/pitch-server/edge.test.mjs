@@ -8,7 +8,7 @@ import {
   cleanEntry,
   listing,
   report,
-} from "../../backend/pitch-server/src/lobby.mjs";
+} from "../../backend/pitch-server/src/lobby.ts";
 import {
   PUSH,
   envelope,
@@ -16,14 +16,14 @@ import {
   pushRequest,
   retryDelay,
   sign,
-} from "../../backend/pitch-server/src/push.mjs";
+} from "../../backend/pitch-server/src/push.ts";
 import {
   corsHeaders,
   originAllowed,
   parseOrigins,
   sameKey,
   socketOriginOk,
-} from "../../backend/pitch-server/src/http.mjs";
+} from "../../backend/pitch-server/src/http.ts";
 
 const entry = (made, extra = {}) => ({
   made,

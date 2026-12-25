@@ -26,8 +26,8 @@ import {
   tallyOf,
   topUsed,
 } from "../../backend/api/emotes.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
-import * as pitchCard from "../../backend/pitch-server/card.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
+import * as pitchCard from "../../backend/pitch-server/card.ts";
 import { API_EMOTES_FILE, wanted } from "../../tools/emotes-catalog.mjs";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
@@ -278,7 +278,7 @@ test("prices by tier, a flag at the flags price", () => {
     assert.ok(Number.isSafeInteger(priceOf(e)) && priceOf(e) > 0, e.id);
 });
 
-// The pitch server's card.mjs emoteBits and ownsEmote (PROTOCOL.md section 5 "emote"),
+// The pitch server's card.ts emoteBits and ownsEmote (PROTOCOL.md section 5 "emote"),
 // copied here as the reference the api's bytes must equal
 const pitchBits = (ns) => {
   const bytes = new Uint8Array(Math.ceil(Math.max(0, ...ns) / 8));

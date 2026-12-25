@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 import { setPitchAlarm } from "../../tools/pitch-dev.mjs";
 
 test("the local pitch fires its 30-day alarm once at the idle deadline", (t) => {

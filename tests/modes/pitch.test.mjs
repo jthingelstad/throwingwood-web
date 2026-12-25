@@ -437,7 +437,7 @@ test("the pitch server's refusals are said in the player's language", () => {
   // a 4.x player has every mode, so a refusal for the account is a pause
   assert.equal(seen.en[0], "This mode is currently unavailable.");
   // the option's, in English, is the server's own
-  const core = readFileSync("backend/pitch-server/core.mjs", "utf8");
+  const core = readFileSync("backend/pitch-server/core.ts", "utf8");
   assert.ok(core.includes(`"${seen.en[2]}"`), seen.en[2]);
   for (const [refused, start] of Object.values(seen))
     assert.equal(refused, start);

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { verifyMatch } from "../../backend/reels/verify.ts";
-import { snapFacts } from "../../backend/pitch-server/variants.mjs";
+import { snapFacts } from "../../backend/pitch-server/variants.ts";
 import {
   engines,
   carried,

@@ -47,7 +47,7 @@ export function makeNameCheck(w) {
     teamPasses: (text, players = 2) =>
       passes("team", text) || (players === 1 && passes("player", text)),
     // the kinds the lists make: "player" and "team", and "pitch" once the engine's
-    // pitch names come (backend/api/social.mjs pitchNameValid)
+    // pitch names come (backend/api/social.ts pitchNameValid)
     kinds: Object.keys(w.shapes),
     hash: w.hash,
     version: w.version,

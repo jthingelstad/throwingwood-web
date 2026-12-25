@@ -3,8 +3,8 @@
 // reach the revision 3 members only, the account reaches no one, the start push names
 // the seats' accounts, and a card that does not pass joins as a guest.
 import { describe, expect, it } from "vitest";
-import { CARD, signCard } from "../card.mjs";
-import { pitchOptions } from "../src/pitch-do.mjs";
+import { CARD, signCard } from "../card.ts";
+import { pitchOptions } from "../src/pitch-do.ts";
 import { CARD_TEST_KEY } from "./receiver.mjs";
 import {
   join,

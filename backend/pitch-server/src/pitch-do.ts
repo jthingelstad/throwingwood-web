@@ -1,5 +1,5 @@
 // PitchDO: one Durable Object per pitch, named by its code. It owns the sockets, the
-// SQLite storage and the alarm, and drives the pure pitch core (../core.mjs), carrying
+// SQLite storage and the alarm, and drives the pure pitch core (../core.ts), carrying
 // out every effect the core returns in the order given (PROTOCOL.md section 10).
 //
 // Nothing lives only in memory. After every wake (hibernation, eviction, a deploy) the
@@ -32,11 +32,11 @@ import {
   playerOn,
   rebuildPitch,
   step,
-} from "../core.mjs";
-import { effectRunner } from "../effects.mjs";
-import { houseLevel, houseNext, playingNowOn } from "./house.mjs";
-import { allowed, placeHash } from "./http.mjs";
-import { caught, say, short } from "./log.mjs";
+} from "../core.ts";
+import { effectRunner } from "../effects.ts";
+import { houseLevel, houseNext, playingNowOn } from "./house.ts";
+import { allowed, placeHash } from "./http.ts";
+import { caught, say, short } from "./log.ts";
 import {
   PUSH,
   pushRequest,
@@ -44,7 +44,7 @@ import {
   retryAfterMs,
   retryDelay,
   sealPush,
-} from "./push.mjs";
+} from "./push.ts";
 
 // Six small records as JSON (pitch, doc, members, match, head, tally), the current
 // match's action log and the emotes kept with it, and the outbox of pushes AWS has not
@@ -93,7 +93,7 @@ export const objectLimit = (env, name, fallback) =>
 
 // The owner's open calls, from the Worker's environment (README.md "Configuration").
 export function pitchOptions(env, code) {
-  const o = {};
+  const o: Record<string, any> = {};
   const wf = env.DEV_WRITE_FIRST_PREFIX;
   if (wf && code.startsWith(wf)) o.commitOrder = "write-first";
   else if (env.COMMIT_ORDER) o.commitOrder = env.COMMIT_ORDER;
@@ -116,7 +116,7 @@ export function pitchOptions(env, code) {
   o.pin = env.PITCH_PIN === "on";
   const wa = env.DEV_WATCH_PREFIX;
   o.watchPush = env.WATCH_PUSH === "on" || Boolean(wa && code.startsWith(wa));
-  const limits = {};
+  const limits: Record<string, any> = {};
   for (const [v, k] of Object.entries(LIMIT_VARS)) {
     const n = positive(env[v]);
     if (n !== null) limits[k] = n;
@@ -141,6 +141,36 @@ const replyCode = (code) =>
     : 1000;
 
 export class PitchDO extends DurableObject {
+  declare sql: any;
+  declare clock: any;
+  declare state: any;
+  declare code: any;
+  declare made: any;
+  declare sockets: Map<any, any>;
+  declare retry: Map<any, any>;
+  declare inflight: Set<any>;
+  declare coreAlarm: any;
+  declare alarmSet: any;
+  declare listSeq: number;
+  declare listPending: any;
+  declare listTimer: any;
+  declare listLast: number;
+  declare listSent: number;
+  declare lobbyPending: any;
+  declare lobbyTimer: any;
+  declare lobbyLast: number;
+  declare lobbySent: number;
+  declare wiping: any;
+  declare recordTried: number;
+  declare recordReading: any;
+  declare recordAgain: boolean;
+  declare bornAt: number;
+  declare woke: any;
+  declare ctx: any;
+  declare env: any;
+  declare runEffects: any;
+  declare listDone: any;
+
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
@@ -183,7 +213,7 @@ export class PitchDO extends DurableObject {
     this.schema();
     this.alarmSet = (await this.ctx.storage.getAlarm()) ?? null;
     const stored = this.readStored();
-    const conns = [];
+    const conns: any[] = [];
     let code = stored.pitch?.code ?? null;
     for (const ws of this.ctx.getWebSockets()) {
       const at = ws.deserializeAttachment();
@@ -212,7 +242,7 @@ export class PitchDO extends DurableObject {
   }
 
   readStored() {
-    const out = {};
+    const out: Record<string, any> = {};
     for (const r of this.sql.exec("SELECT k, v FROM records"))
       out[r.k] = JSON.parse(r.v);
     if (!out.pitch) return {};
@@ -257,7 +287,7 @@ export class PitchDO extends DurableObject {
   // ---------- events ----------
   //
   // Each entry the runtime calls writes an `exception` line for an error nothing else
-  // caught, and throws it again (log.mjs `caught`).
+  // caught, and throws it again (log.ts `caught`).
 
   fetch(request) {
     return this.caught("fetch", () => this.onFetch(request));
@@ -365,7 +395,7 @@ export class PitchDO extends DurableObject {
   // even with players on and inside the gap (the core's budget bounds the asks); one
   // asked while a read is in flight reads again after it, as that read may have left
   // before the change.
-  async readRecord(code, { asked = false } = {}) {
+  async readRecord(code, { asked = false }: { asked?: boolean } = {}) {
     if (this.recordReading) {
       if (asked) this.recordAgain = true;
       return this.recordReading;
@@ -443,7 +473,7 @@ export class PitchDO extends DurableObject {
     const all = this.ctx.getWebSockets();
     if (all.length < max) return null;
     const now = this.clock();
-    let oldest = null;
+    let oldest: any = null;
     for (const ws of all) {
       const at = ws.deserializeAttachment();
       if (at?.member || now - (at?.at ?? 0) < OBJECT.unjoinedMs) continue;
@@ -507,7 +537,7 @@ export class PitchDO extends DurableObject {
     if (!this.state) return;
     // The alarm is shared by the core's deadlines and the push retries; a tick the core
     // did not need changes nothing.
-    const heard = {};
+    const heard: Record<string, any> = {};
     for (const [conn, ws] of this.sockets) {
       const at = this.pinged(ws);
       if (at !== null) heard[conn] = at;
@@ -661,7 +691,7 @@ export class PitchDO extends DurableObject {
   async attempt(e) {
     let status = 0;
     let cause; // why there was no answer: a timeout, or the error the fetch threw
-    let later = null; // a 429's retry-after
+    let later: any = null; // a 429's retry-after
     // A timer of our own, cleared on the answer: AbortSignal.timeout's timer would run
     // on after the answer and keep the object awake (and in-flight) for its full span.
     const abort = new AbortController();
@@ -808,7 +838,7 @@ export class PitchDO extends DurableObject {
     if (wait <= 0 && !this.listTimer) return this.report(e);
     this.listPending = e;
     if (this.listTimer) return;
-    const p = new Promise((resolve) => {
+    const p = new Promise<void>((resolve) => {
       this.listDone = resolve;
       this.listTimer = setTimeout(
         () => {

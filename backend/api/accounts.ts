@@ -17,7 +17,7 @@ import { rewardRoutes } from "./account-rewards.ts";
 //   newsletter       { subscribe(email) -> { created }, unsubscribe(email), remove(email) }
 //                    (Buttondown; `created` false when the address was on the list already)
 //   places(q, count) -> [{ name, region, country, lat, lon }] (Open-Meteo's geocoding)
-//   names            backend/pitch-server/names.mjs's check over the engine's words
+//   names            backend/pitch-server/names.ts's check over the engine's words
 //   cookie           { name, secure }: "__Host-tw_session" and Secure on https, the
 //                    stand-in's "tw_session" without Secure on http://127.0.0.1
 //   signinOrigin     where the mailed link points: https://play.throwingwood.com
@@ -46,7 +46,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { ApiError, PITCH_CODE, asciiJson, isObject } from "./checks.ts";
-import { CARD, CARD_CHANNELS, signCard } from "../pitch-server/card.mjs";
+import { CARD, CARD_CHANNELS, signCard } from "../pitch-server/card.ts";
 import {
   MODES_SK,
   TURN_NOTICES_SK,
@@ -2025,7 +2025,7 @@ export function createAccounts({
         // the player's tag (API.md "Tags")
         ...(acct.tag ? { t: acct.tag } : {}),
         ...(owned ? { e: owned } : {}),
-        // the build the card is made for (card.mjs `ch`): the pitch says which seats
+        // the build the card is made for (card.ts `ch`): the pitch says which seats
         // played from TestFlight in its keep push, for the beta bonus (API.md "Chips")
         ...(buildChannel(req) ? { ch: buildChannel(req) } : {}),
         // the device (API.md "The device in use"): a TV's and Pitchside's cards too

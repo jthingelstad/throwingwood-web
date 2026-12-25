@@ -45,7 +45,21 @@ export const refusedForGood = (status) =>
 // refuse one far from its own clock: it is inside the signature, so it cannot be moved).
 // (Until 2026-12-02 a dev Worker also marked its pushes `dev: true`; it is gone, and the
 // receiver refuses the mark.)
-export function envelope({ pitch, made, k, topic, body, sent }) {
+export function envelope({
+  pitch,
+  made,
+  k,
+  topic,
+  body,
+  sent,
+}: {
+  pitch?: any;
+  made?: any;
+  k?: any;
+  topic?: any;
+  body?: any;
+  sent?: any;
+}) {
   return JSON.stringify({
     v: PUSH.version,
     pitch,
@@ -77,7 +91,7 @@ export async function sign(secret, text) {
 
 // How long to wait after the `tries`-th failure (1, 2, ...): doubling, capped, with up
 // to a fifth of jitter so many pitches retrying after one outage spread out.
-export function retryDelay(tries, rand = Math.random) {
+export function retryDelay(tries, rand: (...args: any[]) => any = Math.random) {
   const base = Math.min(
     PUSH.maxRetryMs,
     PUSH.firstRetryMs * 2 ** Math.max(0, tries - 1),
@@ -95,6 +109,15 @@ export async function pushRequest({
   topic,
   body,
   sent,
+}: {
+  url?: any;
+  secret?: any;
+  pitch?: any;
+  made?: any;
+  k?: any;
+  topic?: any;
+  body?: any;
+  sent?: any;
 }) {
   const text = envelope({ pitch, made, k, topic, body, sent });
   return {
@@ -140,7 +163,7 @@ export async function seatCommitment(code, n, key) {
 export async function sealPush(topic, body, code, keyOf) {
   if (topic === "keep" && body && "seatIds" in body) {
     const { seatIds, ...rest } = body;
-    const seats = {};
+    const seats: Record<string, any> = {};
     let any = false;
     for (const side of ["A", "B"]) {
       const list = Array.isArray(seatIds?.[side]) ? seatIds[side] : [];

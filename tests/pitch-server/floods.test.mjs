@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id } from "./harness.mjs";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 const states = (frames) => frames.filter((f) => f.t === "state");
 const members = (frames) => frames.filter((f) => f.t === "member");

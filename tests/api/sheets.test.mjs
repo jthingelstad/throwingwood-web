@@ -14,7 +14,7 @@ import {
 } from "../../backend/api/accounts-store.ts";
 import { fakePlaces } from "../../backend/api/accounts-services.ts";
 import { sign } from "../../backend/api/push.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import { fakeDynamo } from "./fake-dynamo.mjs";
 
 const T0 = Date.UTC(2026, 11, 12, 18, 0, 0);

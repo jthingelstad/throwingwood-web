@@ -10,13 +10,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id } from "./harness.mjs";
-import { LIMITS, OPTIONS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS, OPTIONS } from "../../backend/pitch-server/core.ts";
 import {
   cleanEntry,
   listing,
   playing,
   report,
-} from "../../backend/pitch-server/src/lobby.mjs";
+} from "../../backend/pitch-server/src/lobby.ts";
 
 const ON = { pin: true };
 const r3 = (extra = {}) => ({ rev: 3, ...extra });

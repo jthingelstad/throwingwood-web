@@ -13,7 +13,7 @@ import {
   makerProof,
   pinHashOf,
 } from "../../backend/api/social.ts";
-import { publicCard, readCard } from "../../backend/pitch-server/card.mjs";
+import { publicCard, readCard } from "../../backend/pitch-server/card.ts";
 import { CARD_KEY, T0, setup } from "./pitch-setup.mjs";
 
 const DAY = 24 * 3600 * 1000;
@@ -504,7 +504,7 @@ for (const kind of ["memory", "dynamo"]) {
     ).json.card;
     const read = readCard(token, CARD_KEY, s.now());
     // a pitch with no name goes by its tag, in the order played most (the card takes
-    // a tag, a typed name or an old made one: backend/pitch-server/card.mjs pitchesOf)
+    // a tag, a typed name or an old made one: backend/pitch-server/card.ts pitchesOf)
     const tags = [nearby.tag, open.tag, other.tag];
     assert.deepEqual(read.card.p, tags);
     assert.deepEqual(publicCard(read.card).pitches, tags);

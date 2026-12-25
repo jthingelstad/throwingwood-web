@@ -1,6 +1,6 @@
 // An action as it is relayed: never the snapshot.
 export const relayAct = (n, r) => {
-  const f = {
+  const f: Record<string, any> = {
     t: "act",
     m: r.m,
     s: r.s,

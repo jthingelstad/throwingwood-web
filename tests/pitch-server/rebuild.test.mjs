@@ -2,11 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, act, id, start } from "./harness.mjs";
-import {
-  LIMITS,
-  rebuildPitch,
-  step,
-} from "../../backend/pitch-server/core.mjs";
+import { LIMITS, rebuildPitch, step } from "../../backend/pitch-server/core.ts";
 
 // A match under way: two players, an observer, some actions, the pitch open.
 const before = [

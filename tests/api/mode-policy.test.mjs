@@ -1,13 +1,13 @@
-// The live policy itself (backend/pitch-server/mode-policy.mjs), which the modes' own
+// The live policy itself (backend/pitch-server/mode-policy.ts), which the modes' own
 // tests leave alone (tests/open-modes.mjs). It holds with any mode paused, and catches a
 // mistake in the pause: a mode misspelt or taken off the list, or a time in seconds.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createApi } from "../../backend/api/core.ts";
 import { memoryStore } from "../../backend/api/memory-store.ts";
-import { resolveOptions } from "../../backend/pitch-server/core.mjs";
-import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.mjs";
-import { VARIANTS } from "../../backend/pitch-server/variants.mjs";
+import { resolveOptions } from "../../backend/pitch-server/core.ts";
+import { MODE_POLICY } from "../../backend/pitch-server/mode-policy.ts";
+import { VARIANTS } from "../../backend/pitch-server/variants.ts";
 
 test("the live policy lists every mode, and a pause names one from its time in milliseconds", () => {
   assert.deepEqual(MODE_POLICY.listed, VARIANTS);

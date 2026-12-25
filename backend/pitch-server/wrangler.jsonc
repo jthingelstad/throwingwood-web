@@ -4,7 +4,7 @@
   // but leave PUSH_URL out here, so a local server never pushes to AWS.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "throwingwood-pitches-local",
-  "main": "src/worker.mjs",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-11-01",
   "workers_dev": true,
   "preview_urls": false,

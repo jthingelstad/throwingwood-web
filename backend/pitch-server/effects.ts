@@ -1,5 +1,5 @@
-// The one place a pitch's effects are carried out. The core (core.mjs `step`,
-// `rebuildPitch`) only returns effects; the Durable Object (src/pitch-do.mjs), the local
+// The one place a pitch's effects are carried out. The core (core.ts `step`,
+// `rebuildPitch`) only returns effects; the Durable Object (src/pitch-do.ts), the local
 // stand-in (tools/pitch-dev.mjs) and the tests' harness (tests/pitch-server/harness.mjs)
 // each give `effectRunner` a port for every kind below and run them through it. A runner
 // is refused when a kind has no port, so a new effect cannot be handled in one of the
@@ -39,7 +39,7 @@ export function effectRunner(ports) {
   const extra = Object.keys(ports).filter((k) => !EFFECT_KINDS.includes(k));
   if (extra.length) throw new TypeError(`unknown effect ${extra.join(", ")}`);
   const table = new Map(EFFECT_KINDS.map((k) => [k, ports[k]]));
-  return function run(effects, { stopAt = null } = {}) {
+  return function run(effects, { stopAt = null }: { stopAt?: any } = {}) {
     for (const e of effects) {
       if (e.kind === stopAt) return false;
       const port = table.get(e.kind);

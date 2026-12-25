@@ -13,8 +13,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { Harness, id } from "./harness.mjs";
-import { LIMITS, OPTIONS } from "../../backend/pitch-server/core.mjs";
-import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
+import { LIMITS, OPTIONS } from "../../backend/pitch-server/core.ts";
+import { CARD, signCard } from "../../backend/pitch-server/card.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const NOW = 1_000_000;

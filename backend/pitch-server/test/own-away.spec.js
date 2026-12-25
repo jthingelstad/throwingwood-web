@@ -3,7 +3,7 @@
 // devices both connected stay two members, and a member seated in a running match is
 // never taken.
 import { describe, expect, it } from "vitest";
-import { CARD, signCard } from "../card.mjs";
+import { CARD, signCard } from "../card.ts";
 import { CARD_TEST_KEY } from "./receiver.mjs";
 import { join, member, newCode, settle, startMsg } from "./helpers.js";
 

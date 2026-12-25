@@ -6,7 +6,7 @@
 //
 // An action with no `by` is not held to it: a match kept, or begun, before the pitch wrote
 // one. Nor is a race, whose lanes the pitch settles itself.
-import { BY } from "../pitch-server/senders.mjs";
+import { BY } from "../pitch-server/senders.ts";
 
 // The whole rule asked of the match as it stands before the action, once for a person of
 // each side and once for a host, so every kind of action stays the engine's to know.

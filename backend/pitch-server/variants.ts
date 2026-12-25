@@ -4,7 +4,7 @@
 //
 // The service never asks which mode a game is: it carries the id and keeps mode pitches and
 // games apart from Kubb's. A mode listed here is everybody's, signed in or not, unless it is
-// paused (mode-policy.mjs). Removing a mode is its one line here.
+// paused (mode-policy.ts). Removing a mode is its one line here.
 
 // Each mode's own scenes, the first its default (a scene belongs to one mode ever, and
 // Kubb's list is the api's `scenes`), and its games where it has several, the first the
@@ -27,7 +27,7 @@ export const isModeScene = (scene) => MODE_SCENES.has(scene);
 
 // A mode's scene: the one named when it is the mode's own, its first for none, or null
 // for one that is not its own.
-export const modeScene = (variant, scene = null) =>
+export const modeScene = (variant, scene: string | null = null) =>
   scene === null
     ? (scenesOf(variant)[0] ?? null)
     : scenesOf(variant).includes(scene)
@@ -54,7 +54,7 @@ export const isVariant = (v) => typeof v === "string" && VARIANTS.includes(v);
 // throws at once. Nulls when unreadable.
 const sideOf = (x) => (x === "A" || x === "B" ? x : null);
 export function snapFacts(snap) {
-  let s = null;
+  let s: any = null;
   try {
     s = JSON.parse(snap);
   } catch {}
@@ -89,12 +89,12 @@ function cpuSide(s, side) {
 
 // A list of modes, checked: the known ids in it, each once, in VARIANTS' order, or null
 // when none. `shape` keeps any id of the right shape instead (what a card carries).
-export function variantsOf(list, { shape = false } = {}) {
+export function variantsOf(list, { shape = false }: { shape?: boolean } = {}) {
   if (!Array.isArray(list) || list.length > 16) return null;
   const ok = shape
     ? (v) => typeof v === "string" && VARIANT_ID.test(v)
     : isVariant;
-  const out = [];
+  const out: any[] = [];
   for (const v of list) if (ok(v) && !out.includes(v)) out.push(v);
   if (!shape) out.sort((a, b) => VARIANTS.indexOf(a) - VARIANTS.indexOf(b));
   return out.length ? out : null;

@@ -3,7 +3,7 @@
 import { env } from "cloudflare:workers";
 import { evictDurableObject } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
-import { CARD, signCard } from "../card.mjs";
+import { CARD, signCard } from "../card.ts";
 import { CARD_TEST_KEY } from "./receiver.mjs";
 import {
   join,
@@ -16,9 +16,9 @@ import {
 } from "./helpers.js";
 
 // Every mode open, whatever the live policy has paused: a pause fails no test of a race.
-vi.mock("../mode-policy.mjs", async (original) => {
+vi.mock("../mode-policy.ts", async (original) => {
   const real = await original();
-  const { VARIANTS } = await import("../variants.mjs");
+  const { VARIANTS } = await import("../variants.ts");
   return { ...real, MODE_POLICY: real.modePolicy({ publicModes: VARIANTS }) };
 });
 

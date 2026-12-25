@@ -1,8 +1,8 @@
-// The apps released before 4.0 on a pitch of players who have it (old-apps.mjs): they
+// The apps released before 4.0 on a pitch of players who have it (old-apps.ts): they
 // carry engines 3.3 and 3.2 (3.3.0) or 3.2 alone (3.2.0, Android Preview 3).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { carried } from "../../backend/pitch-server/old-apps.mjs";
+import { carried } from "../../backend/pitch-server/old-apps.ts";
 import { Harness, act, id, start } from "./harness.mjs";
 
 const me = (...engines) => ({ engine: `${engines[0]}+engines`, engines });

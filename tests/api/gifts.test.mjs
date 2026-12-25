@@ -23,7 +23,7 @@ import {
   giftsProblems,
 } from "../../backend/api/gifts.ts";
 import { createTags, playerTarget } from "../../backend/api/tags.ts";
-import { NAMES } from "../../backend/pitch-server/names.mjs";
+import { NAMES } from "../../backend/pitch-server/names.ts";
 import {
   argsOf,
   giftOf,

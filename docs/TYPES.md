@@ -1,14 +1,15 @@
 # TypeScript
 
 `src/` and `backend/` are TypeScript since December 2026. `npm run types` runs the check
-(`tsc -p .`, about two seconds); `npm run check` and CI's static part run it too.
+(`tsc -p .`, about two seconds, then the stricter folders); `npm run check` and CI's
+static part run it too.
 
 ## What is and is not TypeScript
 
-- TypeScript: `src/`, `backend/api/`, `backend/pages/`, `backend/reels/`, and `types/`.
+- TypeScript: `src/`, `backend/api/`, `backend/pages/`, `backend/reels/`,
+  `backend/pitch-server/`, and `types/`.
 - JavaScript, not checked:
-  - `backend/pitch-server/`. Its VERSION is a hash of its sources and it is deployed by
-    hand, so renaming its files is a deploy of its own.
+  - `backend/pitch-server/driver/` and its `test/`.
   - `src/sw/service-worker.js`, which the build ships as text.
   - `tests/`, `tools/`, `infra/` and what is vendored.
 
@@ -40,6 +41,15 @@ To tighten it, in the order that finds the most:
 2. Type the parameters of the modules you change.
 3. `strictNullChecks`: about 2,500 findings at the conversion. Helpers that always throw
    (`fail`, `bad`) must be typed `never` first, or their callers all report.
+
+## Stricter folders
+
+`tsconfig.strict.json` lists the folders that also pass `strictNullChecks`, where a value
+that may be `null` or `undefined` must be checked before it is used. The pitch server is the
+first. Add a folder once it passes, and never take one out. In such a folder an array or a
+variable that starts empty says what it will hold (`const out: any[] = []`).
+
+`noImplicitReturns` was tried on everything (18 findings, no bug) and left off.
 
 ## A check that reads the sources
 

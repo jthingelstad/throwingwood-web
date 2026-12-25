@@ -1180,7 +1180,7 @@ account.
 ### The card
 
 `account/card` saves `{ name, king, city }`. `name` must be a player name the engine's
-word lists make (`backend/pitch-server/names.mjs`, the pitch server's own check over
+word lists make (`backend/pitch-server/names.ts`, the pitch server's own check over
 `names-words.json`, which `check` holds to the engine: the engine is not loaded here), or,
 while typed names are on, a name the player typed, judged as "Typed names" says and kept
 in its clean form; a default name ("Player 1") or anything else is `400 bad-name`. `king` is the card's avatar
@@ -1213,7 +1213,7 @@ hour (`CARD.ttl`), which a client sends on its revision 3 `join` (PROTOCOL.md se
 "region" }, "iat", "exp" }` (times in seconds; `country` is the city's, and a card
 without a city carries neither `country` nor `city`) in base64url
 without padding, and the mac is HMAC-SHA256 of the text `tw1.<payload>` under the card
-key, base64url without padding (`backend/pitch-server/card.mjs`, shared by both sides).
+key, base64url without padding (`backend/pitch-server/card.ts`, shared by both sides).
 The pitch shows others the name, king and country, and names the account only in its
 signed pushes back here. No card saved yet is `409 no-card`; signed out `401
 signed-out`; no card key (`CARD_KEY_ARN` unset, or it could not be read) `503
@@ -1242,7 +1242,7 @@ numbers: emote `n` is bit `n - 1`, byte `floor((n - 1) / 8)`, bit `(n - 1) % 8` 
 least significant bit first (emote 1 is byte 0's `0x01`, emote 9 byte 1's `0x01`), as many
 bytes as the highest emote owned needs and at most 64, base64url without padding (a reader
 takes a byte past the end as zero). It is the pitch server's `emoteBits` and `ownsEmote`
-(`backend/pitch-server/card.mjs`) byte for byte. The pitch lets the free eight through
+(`backend/pitch-server/card.ts`) byte for byte. The pitch lets the free eight through
 whatever `e` says; the api sets their bits anyway. The free eight alone are `_QAAAAQ`; all 72 are 12 characters. `signCard`
 keeps only the fields it knows, so the api adds `e` to its payload and signs it again with
 the same key (`withCardBits` in `backend/api/emotes.ts`). After a purchase the client
@@ -1341,7 +1341,7 @@ generate-vapid-keys` writes them; the client function reads the public half too,
 
 Every player has every game mode in a 4.x client. In code, on the wire and in storage
 a mode is a **`variant`** (`mode` was taken: a pitch's is invite, open or nearby). The ids
-are `VARIANTS` in `backend/pitch-server/variants.mjs`: `baseball`, `power`, `speed`. Kubb is the
+are `VARIANTS` in `backend/pitch-server/variants.ts`: `baseball`, `power`, `speed`. Kubb is the
 absence of the key: a client that names no mode is answered byte for byte as before.
 
 **Availability.** `GET /modes` needs no session and returns only the public policy.
@@ -1359,7 +1359,7 @@ the account's flag says, on `account` and in the card. Clients that send no head
 the 3.2 and 3.3 apps) see only the account's own flag, as before 4.0. Mode results use the
 recorded engine.
 A disabled mode is paused for everybody. Keep it in the public list when pausing it. The
-pause timestamp in `backend/pitch-server/mode-policy.mjs`
+pause timestamp in `backend/pitch-server/mode-policy.ts`
 lets earlier matches finish under the same limits as a revoked flag. Publish the same
 policy to both services: the api makes no pitch of a paused mode and the pitch starts nothing
 in one.
@@ -1391,7 +1391,7 @@ last person leaves. `{ "quick": true, "variant": "baseball" }` is a whole reques
 
 `scene` is one of the mode's own, or left
 out for its first; a scene belongs to one mode, so any other is `400 bad-scene`, a mode's on a
-pitch of Kubb too (`MODES` in `variants.mjs` lists them: `ballpark`; `forge`; `speedway`). It
+pitch of Kubb too (`MODES` in `variants.ts` lists them: `ballpark`; `forge`; `speedway`). It
 cannot be changed later (`409 fixed`). `game` names one of the mode's games where it has several
 (`speed`: `kingrace`), else `400 bad-game`; the host may pick another in the lobby. `400
 bad-variant` for an id that is not one, `403 variant` for a paused mode. Its
@@ -1614,7 +1614,7 @@ account without the mode (unless the match began before it was taken away), or w
 without it, says which. A match on an engine before 4.1 tells an account by its flag alone. They are on until turned off, and a browser gets them once it has
 registered as for Watch a pitch.
 
-On this machine every mode is public, as in `mode-policy.mjs`; `KUBB_DEV_PUBLIC_MODES` names
+On this machine every mode is public, as in `mode-policy.ts`; `KUBB_DEV_PUBLIC_MODES` names
 fewer and `KUBB_DEV_DISABLED_MODES` pauses some. `KUBB_DEV_MODES=baseball,power npm run dev` flags every account for those
 modes for a client before 4.0, and the local pitch server reads a mode pitch's record as the Worker does.
 
@@ -2387,7 +2387,7 @@ changed). 120 an hour from one network (`429 slow-down`). The answer by `kind`:
 - `player`: `{ player: { tag, name, king, country, city?, adorn?, badges?, earned?,
 pitches, pitchList, pitchesTotal, withYou? } }`, what the card already shows the
   players on a pitch (`pitches` its `p`), never the account id or address.
-  `pitches` are each pitch's typed name, else its tag; the signed card (`card.mjs`
+  `pitches` are each pitch's typed name, else its tag; the signed card (`card.ts`
   `pitchesOf`) takes only names the game makes until the pitch server takes these too.
   The 3.0 polish (2026-12-11) adds, beside the fields the 3.0 apps read unchanged:
   `city` `{ name, region }`, whenever the player's card has one, to anyone (the

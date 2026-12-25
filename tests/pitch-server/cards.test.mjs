@@ -16,8 +16,8 @@ import {
   sha256,
   signCard,
   toBase64url,
-} from "../../backend/pitch-server/card.mjs";
-import { CARD_REVISION, REVISION } from "../../backend/pitch-server/core.mjs";
+} from "../../backend/pitch-server/card.ts";
+import { CARD_REVISION, REVISION } from "../../backend/pitch-server/core.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const NOW = 1_000_000; // the harness's clock, ms
@@ -413,8 +413,8 @@ test("after a sleep, each socket keeps its revision and each member its card", (
 
 test("the keep push carries what badges need: the starter's account, the series, each seat's key's commitment", async () => {
   const { sealPush, seatCommitment } =
-    await import("../../backend/pitch-server/src/push.mjs");
-  const { memberKey } = await import("../../backend/pitch-server/core.mjs");
+    await import("../../backend/pitch-server/src/push.ts");
+  const { memberKey } = await import("../../backend/pitch-server/core.ts");
   const { seatCommitment: apiCommitment, seatProof } =
     await import("../../backend/api/badges.ts");
   const h = new Harness({ options });

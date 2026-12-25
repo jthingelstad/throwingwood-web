@@ -46,7 +46,7 @@ export function cleanEntry(entry) {
   if (!isCount(seats, LOBBY.seatsMax) || seats < 1) return null;
   if (!isCount(players, 1000) || !isCount(watchers, 1000)) return null;
   if (!STATES.includes(state)) return null;
-  const out = { made, players, watchers, seats, state };
+  const out: Record<string, any> = { made, players, watchers, seats, state };
   const { listed, house, level, score, pin, scene } = entry;
   if (listed !== undefined && typeof listed !== "boolean") return null;
   if (listed === false) out.listed = false;
@@ -74,7 +74,7 @@ export function cleanEntry(entry) {
       return null;
     out.score = { A: score.A, B: score.B };
   }
-  // a lasting pitch's (server 33, core.mjs lastingOf): its tag, typed name and whether
+  // a lasting pitch's (server 33, core.ts lastingOf): its tag, typed name and whether
   // it is Open, and the accounts playing there now (for GET /live alone)
   const { rec, accts, only } = entry;
   if (only !== undefined && typeof only !== "boolean") return null;
@@ -116,7 +116,16 @@ const newer = (a, b) => a.at > b.at || (a.at === b.at && a.seq > b.seq);
 
 // Apply one report to `store` (get/set/delete by pitch code). Returns true when it
 // changed what is held.
-export function report(store, { pitch, entry, at, seq = 0 }, now) {
+export function report(
+  store,
+  {
+    pitch,
+    entry,
+    at,
+    seq = 0,
+  }: { pitch?: any; entry?: any; at?: any; seq?: number },
+  now,
+) {
   if (typeof pitch !== "string" || !PITCH.test(pitch)) return false;
   if (!Number.isFinite(at)) return false;
   const held = store.get(pitch);
@@ -153,7 +162,7 @@ export function listing(rows, now) {
     )
     .sort((a, b) => b.entry.made - a.entry.made || (a.pitch < b.pitch ? -1 : 1))
     .slice(0, LOBBY.listMax)
-    .map(({ pitch, entry: e }) => ({
+    .map(({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
       pitch,
       made: e.made,
       age: Math.max(0, now - e.made),
@@ -170,7 +179,7 @@ export function listing(rows, now) {
 // The copy of a house a newcomer should open (PROTOCOL.md "Nobody waits"): the first
 // whose lobby has people waiting and a seat free, else the first nobody plays on (no
 // entry: nobody is on; or a lobby with only watchers), else, every copy busy, the last,
-// where a join waits as on any pitch (the last copy sends nobody on: core.mjs houseBusy).
+// where a join waits as on any pitch (the last copy sends nobody on: core.ts houseBusy).
 export function houseFor(pitches, byPitch) {
   const waiting = (e) => e.state === "waiting" && e.players < e.seats;
   return (
@@ -197,33 +206,42 @@ export function houseFor(pitches, byPitch) {
 // - `watch`: open games under way with a player on, newest first, with the score so far.
 //
 // `country` is the host's, once player cards exist: null until then.
-export function playing(rows, now, { houses = null, playingNow = false } = {}) {
-  const out = {};
+export function playing(
+  rows,
+  now,
+  {
+    houses = null,
+    playingNow = false,
+  }: { houses?: any; playingNow?: boolean } = {},
+) {
+  const out: Record<string, any> = {};
   if (houses) {
-    const byPitch = new Map(
+    const byPitch = new Map<any, any>(
       rows
         .filter((r) => r.entry?.house && r.exp > now)
         .map((r) => [r.pitch, r.entry]),
     );
-    out.house = houses.map(({ level, pitches }) => {
-      const pitch = houseFor(pitches, byPitch);
-      const e = byPitch.get(pitch);
-      return {
-        pitch,
-        level,
-        name: null,
-        players: e?.players ?? 0,
-        watchers: e?.watchers ?? 0,
-        state: e?.state ?? "waiting",
-        scene: e?.scene ?? "day",
-      };
-    });
+    out.house = houses.map(
+      ({ level, pitches }: { level?: any; pitches?: any }) => {
+        const pitch = houseFor(pitches, byPitch);
+        const e = byPitch.get(pitch);
+        return {
+          pitch,
+          level,
+          name: null,
+          players: e?.players ?? 0,
+          watchers: e?.watchers ?? 0,
+          state: e?.state ?? "waiting",
+          scene: e?.scene ?? "day",
+        };
+      },
+    );
   }
   if (playingNow) {
     const live = recent(rows, now).filter(
       (r) => !r.entry.house && !hidden(r.entry),
     );
-    const row = ({ pitch, entry: e }) => ({
+    const row = ({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
       pitch,
       made: e.made,
       age: Math.max(0, now - e.made),
@@ -260,7 +278,7 @@ export function live(rows, now) {
       (r) => r.entry && r.exp > now && r.entry.players + r.entry.watchers > 0,
     )
     .sort((a, b) => b.entry.made - a.entry.made || (a.pitch < b.pitch ? -1 : 1))
-    .map(({ pitch, entry: e }) => ({
+    .map(({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
       pitch,
       made: e.made,
       players: e.players,

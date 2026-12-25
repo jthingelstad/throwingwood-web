@@ -7,9 +7,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash, createHmac } from "node:crypto";
 import { CODE, Harness, id } from "./harness.mjs";
-import { CARD, signCard } from "../../backend/pitch-server/card.mjs";
-import { step } from "../../backend/pitch-server/core.mjs";
-import { typedOutline } from "../../backend/pitch-server/names.mjs";
+import { CARD, signCard } from "../../backend/pitch-server/card.ts";
+import { step } from "../../backend/pitch-server/core.ts";
+import { typedOutline } from "../../backend/pitch-server/names.ts";
 
 const KEY = "test-card-key-not-a-secret";
 const NOW = 1_000_000; // the harness's clock, ms

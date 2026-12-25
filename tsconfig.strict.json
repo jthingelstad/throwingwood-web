@@ -1,0 +1,9 @@
+{
+  // The folders held to more than tsconfig.json asks (docs/TYPES.md "Stricter folders").
+  // `npm run types` checks both. A folder is added here once it passes, never removed.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strictNullChecks": true
+  },
+  "include": ["backend/pitch-server", "types"]
+}

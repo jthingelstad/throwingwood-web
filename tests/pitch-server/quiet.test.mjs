@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Harness, id, start } from "./harness.mjs";
-import { LIMITS } from "../../backend/pitch-server/core.mjs";
+import { LIMITS } from "../../backend/pitch-server/core.ts";
 
 // The alarms as they come due, up to `ms` from now; `each` runs before every one.
 function pass(h, ms, each = () => {}) {

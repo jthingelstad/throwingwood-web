@@ -5,7 +5,7 @@
 import { env } from "cloudflare:workers";
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import { CARD, signCard } from "../card.mjs";
+import { CARD, signCard } from "../card.ts";
 import { CARD_TEST_KEY } from "./receiver.mjs";
 import {
   actMsg,
