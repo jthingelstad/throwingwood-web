@@ -272,6 +272,87 @@ for (const variant of ["kubb", "power", "speed"])
     },
   );
 
+test(
+  "shared 4.1 baseball: the side that defended places a kubb left standing",
+  { skip: !available },
+  async (t) => {
+    const host = await player(t, "baseball", "host", "Maple");
+    const guest = await player(t, "baseball", "join", "Aspen", host.code);
+    const watch = await player(t, "baseball", "watch", "Cedar", host.code);
+    const peers = [host, guest, watch];
+    // everyone on one position, and one of them to act (or `check`'s own)
+    const settled = async (check = (all) => all.some((v) => v.mayAct)) => {
+      let all;
+      for (let i = 0; i < 250; i++) {
+        all = await Promise.all(peers.map((p) => p.send("state")));
+        const [a] = all;
+        if (
+          a.hash &&
+          all.every((v) => v.hash === a.hash && v.seq === a.seq) &&
+          check(all)
+        )
+          return all;
+        await delay(60);
+      }
+      assert.fail("Peers did not converge: " + JSON.stringify(all));
+    };
+    // the first side to bat fells a kubb or two, which the other throws in and then misses
+    let batter = null,
+      hits = 0,
+      views;
+    for (let i = 0; i < 40; i++) {
+      views = await settled();
+      const actor = views.findIndex((v) => v.mayAct);
+      const v = views[actor];
+      if (v.kind === "variant" && v.phase === "place") break;
+      if (v.kind === "throw") batter ??= actor;
+      if (v.kind === "togo")
+        await peers[actor].send("throw", { miss: actor === 1 });
+      else if (v.kind === "throw") {
+        const good = v.toss || (actor === batter && hits < 2);
+        if (!v.toss) hits++;
+        await peers[actor].send("throw", { miss: !good });
+      } else await peers[actor].send(v.kind === "variant" ? v.phase : v.kind);
+    }
+    const [{ left }] = views;
+    assert.ok(left > 0, JSON.stringify(views));
+    // the side that defended is the one that batted first here
+    assert.deepEqual(
+      views.map((v) => v.mayAct),
+      peers.map((_, i) => i === batter),
+    );
+    const card = (p) => p.page.locator("[data-test=place]");
+    assert.equal(await card(peers[1 - batter]).count(), 0);
+    assert.equal(await card(watch).count(), 0);
+    for (let n = left; n > 0; n--) {
+      const [now] = await settled(
+        (all) => all[batter].mayAct && all[0].left === n,
+      );
+      // along the line first, then down: a place of the player's own, not the one offered
+      await peers[batter].page.keyboard.press("ArrowRight");
+      await peers[batter].send("place");
+      const [then] = await settled((all) => all[0].seq > now.seq);
+      assert.equal(then.left, n - 1);
+      assert.notEqual(then.hash, now.hash);
+    }
+    const after = await settled();
+    assert.equal(after[batter].mayAct, true);
+    assert.equal(after[batter].kind, "throw");
+    await peers[batter].send("resign");
+    await settled((all) => all.every((v) => v.kind === "over"));
+    let kept;
+    for (let i = 0; i < 100; i++) {
+      await local.verified();
+      kept = await local.api.store.getGame(host.code, 1);
+      if (kept?.checked) break;
+      await delay(50);
+    }
+    assert.ok(kept?.checked?.ok, JSON.stringify(kept?.checked));
+    const placed = JSON.parse(kept.data).log.filter((e) => e.a.act === "place");
+    assert.equal(placed.length, left);
+  },
+);
+
 for (const [legacy, version] of [
   ["3.2", "3.2.2"],
   ["3.3", "3.3.4"],
