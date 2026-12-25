@@ -861,6 +861,24 @@ for (const kind of ["memory", "dynamo"]) {
     );
   });
 
+  test(`${kind}: an account deleted while a change is being saved is signed out, not a failure`, async () => {
+    const s = setup({ kind });
+    const { cookie } = await s.signIn();
+    // gone once the list has been told, before the answer is read back
+    const { get } = s.store;
+    s.store.get = (pk, sk, ...rest) =>
+      s.list.calls.length && sk === "email"
+        ? Promise.resolve(null)
+        : get.call(s.store, pk, sk, ...rest);
+    const r = await s.call("PUT", "/account/newsletter", {
+      cookie,
+      body: { on: true },
+    });
+    assert.equal(s.list.calls.length, 1);
+    assert.equal(r.status, 401);
+    assert.equal(r.json.error, "signed-out");
+  });
+
   test(`${kind}: signed in on every device; sign out, and sign out everywhere`, async () => {
     const s = setup({ kind });
     const status = async (x, app = false) =>

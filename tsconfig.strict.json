@@ -5,5 +5,5 @@
   "compilerOptions": {
     "strictNullChecks": true
   },
-  "include": ["backend/pitch-server", "types"]
+  "include": ["backend", "types"]
 }

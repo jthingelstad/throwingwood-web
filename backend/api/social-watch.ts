@@ -138,7 +138,7 @@ export function createWatch({
     };
     if (!watchers.length || (!apns && !fcm && !web)) return out;
     const on = new Set(accounts);
-    let level = null;
+    let level: any = null;
     try {
       level = (await pitches?.getState(pitch))?.level ?? null;
     } catch (error) {
@@ -278,7 +278,7 @@ export function createWatch({
   }) {
     // the game's tag (API.md "Tags"): every game kept on a pitch, a Quick Pitch's
     // included. One that fails is logged; the backfill gives it.
-    let gtag = null;
+    let gtag: any = null;
     if (Number.isSafeInteger(made) && Number.isSafeInteger(n))
       try {
         gtag = await tags.assign(pitchGameTarget(pitch, made, n));

@@ -70,8 +70,8 @@ export function cleanTyped(s) {
       if (!inSpace) out += " ";
       inSpace = true;
     } else {
-      const cp = ch.codePointAt(0);
-      out += FOLD.has(cp) ? String.fromCodePoint(FOLD.get(cp)) : ch;
+      const cp = ch.codePointAt(0)!;
+      out += FOLD.has(cp) ? String.fromCodePoint(FOLD.get(cp)!) : ch;
       inSpace = false;
     }
   }
@@ -237,8 +237,8 @@ export function haikuJudge({
   model?: string;
   limits?: any;
 }) {
-  let client = null;
-  let clientKey = null;
+  let client: any = null;
+  let clientKey: any = null;
   return async function judge(kind, names, suggest) {
     const key = (await keys())?.ANTHROPIC_API_KEY;
     if (!key) throw new Error("no Anthropic key");
@@ -373,7 +373,7 @@ export function createTypedNames({
     }
     return null;
   }
-  async function keep(kind, text, ok, suggestions = []) {
+  async function keep(kind, text, ok, suggestions: any[] = []) {
     try {
       await store.put({
         pk: `typed#${kind}#${digest(kind, text)}`,
@@ -437,14 +437,14 @@ export function createTypedNames({
     }
     // the suggestions, each held to the first two gates and then judged together
     const seen = new Set([text.toLowerCase()]);
-    const offered = [];
+    const offered: any[] = [];
     for (const s of first.suggestions) {
       const c = cleanTyped(s);
       if (!c || seen.has(c.toLowerCase()) || free(kind, c)) continue;
       seen.add(c.toLowerCase());
       offered.push(c);
     }
-    let good = [];
+    let good: any[] = [];
     if (offered.length) {
       try {
         const again = await judge(kind, offered, false);

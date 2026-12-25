@@ -243,7 +243,7 @@ export function setSides(doc, n) {
 
 // What the host tells the room server about an open pitch, or null while it is invite
 // only. The host asks on every tick: kept while the document and members are the same.
-let listed = null;
+let listed: any = null;
 export function openListing(
   doc,
   members,

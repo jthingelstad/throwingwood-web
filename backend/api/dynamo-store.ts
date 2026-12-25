@@ -141,7 +141,7 @@ export function dynamoStore({
 }) {
   const seconds = () => Math.floor(now() / 1000);
 
-  async function get(pk, sk, fields = null) {
+  async function get(pk, sk, fields: any = null) {
     const { Item } = await client.send(
       new GetCommand({
         TableName: table,
@@ -190,7 +190,7 @@ export function dynamoStore({
     sk = "count",
   ) {
     if (bytesCap != null && bytes > bytesCap) return false;
-    const parts = [];
+    const parts: any[] = [];
     const values = { ":one": 1, ":bytes": bytes, ":exp": exp };
     if (cap != null) {
       parts.push("#n < :cap");

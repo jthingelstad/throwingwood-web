@@ -6,7 +6,7 @@ export async function groups(store, pk, ...prefixes) {
 }
 
 export async function batches(rows, load, size = 12) {
-  const out = [];
+  const out: any[] = [];
   for (let i = 0; i < rows.length; i += size)
     out.push(...(await Promise.all(rows.slice(i, i + size).map(load))));
   return out;

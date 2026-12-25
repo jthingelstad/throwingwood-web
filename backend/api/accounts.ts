@@ -91,7 +91,7 @@ export function buildChannel(req) {
   return CARD_CHANNELS.includes(said) ? said : null;
 }
 export const isBetaBuild = (req) =>
-  ["testflight", "play-beta"].includes(buildChannel(req));
+  ["testflight", "play-beta"].includes(buildChannel(req) ?? "");
 
 export const ACCOUNT_LIMITS = Object.freeze({
   bodyBytes: 4 * 1024, // a whole request body to an account route
@@ -322,7 +322,7 @@ const sameCity = (a, b) =>
   a.lat === b.lat &&
   a.lon === b.lon;
 
-const fail = (code, message) => {
+const fail: (code: any, message: any) => never = (code, message) => {
   throw new ApiError(code, message);
 };
 
@@ -560,7 +560,7 @@ export function createAccounts({
   // The session, the account's active sessions and its closed flag are read side by
   // side (one round trip, not three; web 3.1.7), and signedIn reads the account with
   // them: reads only, judged in the same order as before.
-  async function sessionOf(req, deleting = false, also = null) {
+  async function sessionOf(req, deleting = false, also: any = null) {
     const c = readCookie(req);
     if (!c) return null;
     const pk = `acct#${c.id}`;
@@ -598,7 +598,7 @@ export function createAccounts({
   }
 
   async function signedIn(req, deleting = false, includeLinks = false) {
-    let read = null;
+    let read: any = null;
     const s = await sessionOf(req, deleting, (id) => {
       read = accountOf(id, includeLinks);
       return read.catch(() => null);
@@ -982,10 +982,16 @@ export function createAccounts({
     _listed?: any;
     [key: string]: any;
   }) => ({ account });
+  // The account as it is after a change, or signed out if it was deleted meanwhile.
+  async function answerNow(id) {
+    const acct = await accountOf(id, true);
+    if (!acct) throw new ApiError("signed-out", "Sign in first.", 401);
+    return json(200, answer(acct));
+  }
 
   // Claim the address and the player together. A caller with a creation proof
   // must spend it in that same transaction, even if another client races it.
-  async function makeAccount(email, claim = [], provider = null) {
+  async function makeAccount(email, claim: any[] = [], provider: any = null) {
     const id = random(12).toString("base64url");
     if (
       !(await store.atomic([
@@ -1494,7 +1500,7 @@ export function createAccounts({
     ["steam-approve", "steam-disconnect", "recovery"].includes(action);
   const fresh = (at) =>
     Number.isInteger(at) && at <= seconds() && seconds() - at < 600;
-  function requireProof() {
+  function requireProof(): never {
     throw new ApiError(
       "email-required",
       "Sign in by email again before linking.",
@@ -1941,7 +1947,7 @@ export function createAccounts({
       ))
     )
       throw new ApiError("signed-out", "Sign in first.", 401);
-    return json(200, answer(await accountOf(id, true)));
+    return answerNow(id);
   }
 
   // A player card for the pitch (PROTOCOL.md section 3b, API.md "The card token"): the
@@ -1961,7 +1967,7 @@ export function createAccounts({
       hash("acct", id),
       limits.cardTokensPerAccountHour,
     );
-    let key = null;
+    let key: any = null;
     try {
       key = await cardKey();
     } catch (error) {
@@ -1981,7 +1987,7 @@ export function createAccounts({
     const { name, king, city } = acct.card;
     // the king's adornment and the badges' counts (API.md "Badges"), for the others on
     // the pitch to tell what is new for this player at a match's end
-    let shown = null;
+    let shown: any = null;
     if (badges) {
       try {
         shown = await badges.cardBadges(id);
@@ -1991,7 +1997,7 @@ export function createAccounts({
     }
     // the pitches the player plays on most, by name (social.ts playedMost): a card
     // that cannot read them goes without
-    let pitchNames = [];
+    let pitchNames: any[] = [];
     try {
       pitchNames = await social.playedMost(id);
     } catch (error) {
@@ -1999,7 +2005,7 @@ export function createAccounts({
     }
     // the emotes the player owns (API.md "Emotes"), the free eight included: a card
     // that cannot read them goes with the free eight
-    let owned = null;
+    let owned: any = null;
     if (emotes) {
       try {
         owned = await emotes.cardBits(id);
@@ -2059,7 +2065,7 @@ export function createAccounts({
         "The search could not be made. Try again later.",
       );
     }
-    const out = [];
+    const out: any[] = [];
     for (const c of found.map(cityOf).filter(Boolean))
       if (!out.some((x) => sameCity(x, c))) out.push(c);
     return json(200, { places: out.slice(0, limits.placesMax) });
@@ -2078,7 +2084,7 @@ export function createAccounts({
       ? await store.atomic([openGate(id), { ...row, remove: true }])
       : await store.put({ ...row, off: true }, { guard: openGate(id) });
     if (!kept) fail("unavailable", "Try again later.");
-    return json(200, answer(await accountOf(id, true)));
+    return answerNow(id);
   }
 
   async function setLanguage(req, msg) {
@@ -2117,7 +2123,7 @@ export function createAccounts({
       }
       await setNewsletter(id, msg.on, created);
     }
-    return json(200, answer(await accountOf(id, true)));
+    return answerNow(id);
   }
 
   // Signing out everywhere ends every session in one write: the three slots cleared, the
@@ -2246,7 +2252,7 @@ export function createAccounts({
     return withHeaders(empty(204), clearCookie());
   }
 
-  async function finishRemoval(id, acct, sessionKey = null) {
+  async function finishRemoval(id, acct, sessionKey: string | null = null) {
     const eh = hash("email", acct.email);
     const rows = await store.query(`acct#${id}`);
     // Its one-device recordings first, named by the `record` of its `device` log rows
@@ -2515,7 +2521,7 @@ export function createAccounts({
 
   // a signed-in match on one device in the account's games log (core.ts game), with
   // where its recording is kept in the games bucket (`record`, for its score sheet)
-  const deviceLogged = (acct, mk, level, record = null) =>
+  const deviceLogged = (acct, mk, level, record: any = null) =>
     social.deviceLogged(acct, mk, level, record);
 
   return {

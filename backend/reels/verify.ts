@@ -88,7 +88,7 @@ export async function verifyMatch({
   engine?: any;
   engines?: any[];
 }) {
-  let r = null;
+  let r: any = null;
   try {
     r = typeof replay === "string" ? JSON.parse(replay) : replay;
   } catch {
@@ -117,7 +117,7 @@ export async function verifyMatch({
   )
     return no("engine", "engine");
   if (variant) return verifyMode(r, own, variant, { started, home });
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     useRoomEngine(e);
@@ -127,7 +127,7 @@ export async function verifyMatch({
     // PR #298)
     let setup = r.setup ?? null;
     if (typeof r.start === "string") {
-      let start = null;
+      let start: any = null;
       try {
         start = e.call("checkStart", { start: r.start });
         setup = JSON.parse(r.start)?.opts ?? null;
@@ -313,7 +313,7 @@ async function verifyMode(
   variant,
   { started, home }: { started?: any; home?: any },
 ) {
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     const plays = e.has("modes") ? (e.call("modes").modes ?? []) : [];

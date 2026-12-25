@@ -47,7 +47,7 @@ export function king(x, ground, h = 130) {
   const top = ground - h;
   const body = top + crown;
   const sw = Math.max(2.5, h * 0.035);
-  const pts = [];
+  const pts: any[] = [];
   const n = 3;
   for (let i = 0; i <= n * 2; i++) {
     const px = left + (w * i) / (n * 2);
@@ -94,7 +94,7 @@ export function speedLines(x, y, len = 70, gap = 16) {
 
 // The ground: grass with a darker rough of short dashes, a white baseline.
 export function ground(width, top, height) {
-  const dashes = [];
+  const dashes: any[] = [];
   for (let y = top + 18, row = 0; y < top + height; y += 22, row++)
     for (let x = (row % 2) * 24 + 8; x < width; x += 48)
       dashes.push(
@@ -256,7 +256,7 @@ function pitchFromAbove(left, top, scale, pieces, scene, surface) {
   const G = CARD_GROUNDS[scene] || CARD_GROUNDS.day;
   const px = (y) => left + (y + 0.8) * scale;
   const py = (x) => top + (x + 3.1) * scale;
-  const out = [];
+  const out: any[] = [];
   const w = 9.6 * scale;
   const h = 6.2 * scale;
   out.push(
@@ -332,7 +332,7 @@ export function pitchCardImage({
   const W = 1200;
   const H = 630;
   const TEXT = 520; // the text column's width
-  const parts = [];
+  const parts: any[] = [];
   const plate = (text, x, y, size, fill, ink) => {
     const w = Math.ceil(text.length * size * 0.52 + size * 0.7);
     return `<rect x="${x + 6}" y="${y - size + 6}" width="${w}" height="${Math.round(size * 1.25)}" rx="${RADIUS}" fill="${C.ink}"/>

@@ -47,7 +47,7 @@ export function chooseCuts(positions, log, most = MAX_SECTIONS) {
   const at = [...positions.map((p) => p[0]), log.length];
   // the cuts that keep every section within `limit`, or null when one cannot be
   const within = (limit) => {
-    const cuts = [];
+    const cuts: any[] = [];
     let from = 0;
     for (let k = 0; k < at.length; k += 1) {
       if (upTo[at[k]] - upTo[from] > limit) return null;
@@ -85,7 +85,7 @@ export function sectionsOf({
   home?: boolean;
   most?: any;
 }) {
-  let r = null;
+  let r: any = null;
   try {
     r = typeof replay === "string" ? JSON.parse(replay) : replay;
   } catch {

@@ -214,7 +214,7 @@ export function asciiJson(value) {
   );
 }
 
-const fail = (code, message) => {
+const fail: (code: any, message: any) => never = (code, message) => {
   throw new ApiError(code, message);
 };
 
@@ -352,7 +352,7 @@ export function checkErrorReport(msg, bytes, limits: any = LIMITS) {
   // it is left out, never kept, and the error is kept without it
   if (r.v !== undefined && r.v !== DETAIL_VERSION)
     fail("bad-message", `The error report's \`v\` is ${DETAIL_VERSION}.`);
-  const dropped = [];
+  const dropped: any[] = [];
   const part = (k, problem) => {
     if (r[k] === undefined) return;
     if (problem(r[k])) {
@@ -395,7 +395,7 @@ export const frameShape = (frame) =>
 // The first `n` lines of a stack that name a place (file:line:col), as firstFrame
 // finds the first.
 export function topFrames(stack, n = 3) {
-  const out = [];
+  const out: any[] = [];
   for (const line of String(stack ?? "").split("\n")) {
     if (out.length >= n) break;
     if (/:\d+(:\d+)?\)?\s*$/.test(line)) out.push(line.trim());
@@ -559,7 +559,7 @@ export function shareProblem(g) {
     if (e.a.type === "throw") throws++;
   }
   if (throws !== g.end.throws) return "does-not-replay";
-  let start = null;
+  let start: any = null;
   try {
     start = JSON.parse(g.start);
   } catch {

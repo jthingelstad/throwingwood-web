@@ -119,7 +119,7 @@ export function cachedSecret({
   retryMs?: number;
   what?: string;
 }) {
-  let value = null;
+  let value: any = null;
   let nextRead = -Infinity;
   let pending;
   async function refresh() {
@@ -290,7 +290,7 @@ export function watchFromEnv(
 
 export function secretsManagerReader(secretId) {
   if (!secretId) return async () => null;
-  let client = null;
+  let client: any = null;
   return async () => {
     // the Node.js runtime carries the SDK (the Web Function's bundle carries its own);
     // loaded only here, so the tests need none

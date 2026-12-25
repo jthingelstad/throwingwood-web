@@ -130,7 +130,7 @@ export const revokeModes = async (store, id, take, opts) =>
 
 // Every flagged account still there: [{ id, modes }]
 export async function listModes(store) {
-  const out = [];
+  const out: any[] = [];
   for (const row of await store.query(MODES_PK)) {
     const id = row.sk.slice("acct#".length);
     const modes = await readModes(store, id);

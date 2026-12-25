@@ -54,7 +54,7 @@ export const positionsOfTrail = (trail) =>
   (trail?.positions?.list ?? []).filter(([i]) => i < trail.actions.length);
 
 export function packPositions(start, list) {
-  let before = start;
+  let before: string | null = start;
   return list.map(([i, text]) => {
     const d = delta(before, text);
     before = text;
@@ -65,8 +65,8 @@ export function packPositions(start, list) {
 export function unpackPositions(start, packed) {
   if (typeof start !== "string" || !Array.isArray(packed)) return null;
   if (!packed.length || packed.length > 2 * POSITIONS_MAX) return null;
-  const list = [];
-  let before = start;
+  const list: any[] = [];
+  let before: string | null = start;
   let all = 0;
   for (const p of packed) {
     if (!Array.isArray(p) || p.length !== 2 || !Array.isArray(p[1]))
@@ -89,7 +89,7 @@ function delta(before, text) {
     const piece = before.slice(i, i + RUN);
     if (!known.has(piece)) known.set(piece, i);
   }
-  const out = [];
+  const out: any[] = [];
   let own = ""; // characters that are in no piece so far
   let i = 0;
   let next = 0; // where the last piece ended: most often where the next begins

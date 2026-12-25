@@ -77,7 +77,7 @@ export function createSectionCheck({
       .map(([, i]) => i);
     const stop = new AbortController();
     const timer = setTimeout(() => stop.abort(), waitMs);
-    let why = null;
+    let why: any = null;
     const work = async () => {
       while (order.length && !stop.signal.aborted) {
         const i = order.shift();

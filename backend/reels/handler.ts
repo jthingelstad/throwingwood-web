@@ -121,8 +121,8 @@ export async function verifyHandler(
     engine,
     engines,
   });
-  let played = null;
-  let actions = null;
+  let played: any = null;
+  let actions: any = null;
   try {
     const r =
       typeof event.verify === "string" ? JSON.parse(event.verify) : null;
@@ -233,7 +233,7 @@ export async function sectionHandler(
 }
 
 // Each job reads the package's engines the first time one comes.
-let carried = null;
+let carried: any = null;
 const JOBS: [string, (...args: any[]) => any][] = [
   ["badges", badgesHandler],
   ["sheet", sheetHandler],

@@ -95,7 +95,7 @@ export async function sheetOf({
   if (!own || majorMinor(own.engine) !== played || !engines.includes(played))
     return no("engine");
   if (rulesOf(got.input) === "kid") return no("kid");
-  let e = null;
+  let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
     useRoomEngine(e);

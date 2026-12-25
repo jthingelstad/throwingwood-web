@@ -107,7 +107,7 @@ export function nobodyWon(data) {
 // person's lane and the computers' levels by lane. Null for more people than one, or none.
 const LANES = "ABCDEFGHIJKLMNOP";
 function lanesOf(players) {
-  const people = [];
+  const people: any[] = [];
   const bots: Record<string, any> = {};
   players.forEach((p, i) => {
     if (p?.cpu === true)
@@ -123,7 +123,7 @@ function lanesOf(players) {
 // match sent twice is one). Null for anything but one side of people against one the
 // computer plays, or one person's lane among the computer's.
 export function homeStart(start) {
-  let opts = null;
+  let opts: any = null;
   try {
     opts = JSON.parse(start)?.opts;
   } catch {}
@@ -305,7 +305,7 @@ export function createModeGames({
   // dynamo-store.ts getGame). The pitch's own count and time go on (its time is what
   // keeps it from fading); nothing is counted for an account.
   async function finished(pitch, item) {
-    let replay = null;
+    let replay: any = null;
     try {
       replay = JSON.parse(item.data);
     } catch {}
@@ -512,7 +512,7 @@ export async function modePayments(store, id, variants, limit) {
 // `state` is the pitch's latest match (getState), read only for one not over.
 export function modeGameLine(row, state, now, waitMs) {
   let { over, at, winner = null, how = null, actions = 0 } = row;
-  let turn = null;
+  let turn: any = null;
   if (!over) {
     if (!state || state.made !== row.made || state.n !== row.n) return null;
     over = state.over === true;

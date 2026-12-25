@@ -113,10 +113,10 @@ export function appleProvider({
       if (
         !text(protectedHeader.kid) ||
         !Number.isSafeInteger(p.iat) ||
-        p.iat > seconds() + 30 ||
+        p.iat! > seconds() + 30 ||
         typeof p.aud !== "string" ||
         (nonce &&
-          (p.nonce !== nonce || !text(p.sub) || seconds() - p.iat > 300))
+          (p.nonce !== nonce || !text(p.sub) || seconds() - p.iat! > 300))
       )
         throw invalid();
       return p;
@@ -191,7 +191,7 @@ export function appleProvider({
         issuer: APPLE_ISSUER,
         subject: back.sub,
         verifiedAt: seconds(),
-        issuedAt: Math.min(front.iat, back.iat),
+        issuedAt: Math.min(front.iat!, back.iat!),
         verifiedEmail: email,
         credential: await seal(
           { audience, token: reply.refresh_token },

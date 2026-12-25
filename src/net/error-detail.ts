@@ -183,7 +183,7 @@ const parse = (text) => {
 
 // The team lists a snapshot names: its options' and its game's.
 function teamsOf(snap) {
-  const out = [];
+  const out: any[] = [];
   if (snap?.opts?.teams) out.push(snap.opts.teams);
   if (snap?.save?.game?.teams) out.push(snap.save.game.teams);
   return out;
@@ -212,7 +212,7 @@ export function placeholderSwaps(snapshots) {
         });
       }
   // a placeholder is never itself swapped
-  const swaps = [];
+  const swaps: any[] = [];
   for (const map of [names, ids, keys])
     for (const [from, to] of map) if (from !== to) swaps.push([from, to]);
   return swaps;
@@ -264,7 +264,7 @@ export function swapTokens(text, swaps) {
       JSON.stringify(to).slice(1, -1),
     ]);
   const words = (lit) => inner.reduce((t, [re, to]) => t.replace(re, to), lit);
-  const stack = []; // { obj, at: the key it stands under, key: the last key read, wantKey }
+  const stack: any[] = []; // { obj, at: the key it stands under, key: the last key read, wantKey }
   const under = (top) => (top ? (top.obj ? top.key : top.at) : null);
   let out = "";
   let i = 0;
@@ -312,7 +312,7 @@ export function swapTokens(text, swaps) {
 
 // Every string in JSON text, keys too, as parsed (escapes read).
 function stringsOf(text) {
-  const out = [];
+  const out: any[] = [];
   const walk = (x) => {
     if (typeof x === "string") out.push(x);
     else if (Array.isArray(x)) x.forEach(walk);
@@ -362,7 +362,7 @@ export function placeholderGame({
   };
   if (typeof engine === "string" && /^[a-z0-9.+-]{1,64}$/.test(engine))
     game.engine = engine;
-  const cut = [];
+  const cut: any[] = [];
   if (game.kind === "practice") {
     const opts = trail.opts ?? null;
     const ops = Array.isArray(trail.ops)

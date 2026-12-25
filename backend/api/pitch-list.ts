@@ -69,9 +69,9 @@ export function liveReader({
   log?: (...args: any[]) => any;
   limits?: any;
 }) {
-  let kept = null;
+  let kept: any = null;
   let until = -Infinity;
-  let pending = null;
+  let pending: any = null;
   async function read() {
     const secret = await key();
     if (!secret) return null;
@@ -234,7 +234,7 @@ export async function rankedPage({
       .update(r.house ? "house#" + r.level : r.code)
       .digest("base64url")
       .slice(0, 14);
-  let seen = [];
+  let seen: any[] = [];
   if (cursor) {
     if (
       typeof cursor.page === "string" &&

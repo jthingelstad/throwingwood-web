@@ -91,7 +91,7 @@ export function giftProblems(
   { own = false, limits = GIFT_LIMITS }: { own?: boolean; limits?: any } = {},
 ) {
   if (!isObject(g)) return ["a gift is an object"];
-  const out = [];
+  const out: any[] = [];
   const name = typeof g.id === "string" ? g.id : "?";
   const say = (s) => out.push(`${name}: ${s}`);
   for (const k of Object.keys(g))
@@ -156,7 +156,11 @@ export const giftFor = (g, created) =>
     Number.isFinite(created) &&
     created < timeOf(g.from));
 
-const fail = (code, message, status) => {
+const fail: (code: any, message: any, status: any) => never = (
+  code,
+  message,
+  status,
+) => {
   throw new ApiError(code, message, status);
 };
 
@@ -287,7 +291,7 @@ export function createGifts({
   }
 
   async function pay(id) {
-    const out = { paid: [], chips: 0 };
+    const out: { paid: any[]; chips: number } = { paid: [], chips: 0 };
     let due;
     try {
       if (await closed(store, id)) return out;

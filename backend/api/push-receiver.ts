@@ -93,7 +93,7 @@ export function createPushReceiver({
     // (API.md "Pushes"). Nothing is kept or counted; null only after a successful read
     // found no record. An unavailable table cannot confirm a legacy room.
     if (p.topic === "record") {
-      let record = null;
+      let record: any = null;
       let failed = !watch;
       if (watch)
         try {
@@ -130,11 +130,11 @@ export function createPushReceiver({
         { "retry-after": String(wait) },
       );
     }
-    let recorded = null;
+    let recorded: any = null;
     if (p.topic === "lobby") {
       // people came to the lobby: the watchers' pushes (API.md "Watch a pitch"). Sent
       // once by the pitch, never retried, so nothing here fails the push
-      let sent = null;
+      let sent: any = null;
       if (watch)
         try {
           sent = await watch.lobby(p.body);
@@ -278,8 +278,8 @@ export function createPushReceiver({
         v: p.body.at,
         data: kept.text,
         hash: kept.hash,
-        cpu: kept.info.cpu,
-        level: kept.info.level,
+        cpu: kept.info!.cpu,
+        level: kept.info!.level,
         // each seat's account (PROTOCOL.md section 3b), for badges later: kept with the
         // match, never served (API.md "Records")
         accounts: p.body.accounts,

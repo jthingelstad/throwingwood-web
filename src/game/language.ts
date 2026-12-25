@@ -20,14 +20,14 @@ export function preferredLanguage(languages) {
 }
 
 export function createLanguage() {
-  let account = null,
-    guest = null,
+  let account: any = null,
+    guest: any = null,
     system = "en",
     pending,
     failed = false,
     missing = false; // the chosen language's words could not be had
   let verified = false,
-    reporting = null,
+    reporting: any = null,
     revision = 0,
     owner = 0;
   let cache, store, save;

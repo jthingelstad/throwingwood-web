@@ -41,11 +41,11 @@ export function normalizePaint(paint, limits: any = PAINT_LIMITS) {
     ]),
   );
   let left = limits.points;
-  const strokes = [];
+  const strokes: any[] = [];
   for (const s of paint.strokes) {
     if (strokes.length >= limits.strokes || left <= 0) break;
     if (!Array.isArray(s)) continue;
-    const pts = [];
+    const pts: any[] = [];
     for (const p of s) {
       if (pts.length >= left) break;
       if (!Array.isArray(p)) continue;
@@ -121,7 +121,7 @@ export function footprint(p) {
     1 - 2 * (qx * qx + qz * qz),
     2 * (qy * qz - qw * qx),
   ];
-  const pts = [];
+  const pts: any[] = [];
   for (const sx of [-1, 1])
     for (const sy of [-1, 1])
       for (const sz of [-1, 1]) {
@@ -143,7 +143,7 @@ function hull(pts) {
   const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (o, a, b) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [];
+  const lower: any[] = [];
   for (const p of s) {
     while (
       lower.length >= 2 &&
@@ -152,7 +152,7 @@ function hull(pts) {
       lower.pop();
     lower.push(p);
   }
-  const upper = [];
+  const upper: any[] = [];
   for (let i = s.length - 1; i >= 0; i--) {
     const p = s[i];
     while (
@@ -269,10 +269,10 @@ export function paintMap(
   const b = pictureBounds(pieces ?? []);
   const cols = Math.round((b.x1 - b.x0) / col);
   const rows = Math.round((b.y1 - b.y0) / row);
-  const grid = [];
+  const grid: any[] = [];
   for (let j = 0; j < rows; j++) {
     const y = b.y1 - (j + 0.5) * row;
-    const line = [];
+    const line: any[] = [];
     for (let i = 0; i < cols; i++) {
       const x = b.x0 + (i + 0.5) * col;
       let c = " ";

@@ -19,7 +19,7 @@ export function readBody(req, limit = BODY_LIMIT) {
   if (Number.isFinite(declared) && declared > limit)
     return Promise.reject(new TooBig());
   return new Promise((resolve, reject) => {
-    const parts = [];
+    const parts: any[] = [];
     let size = 0;
     let done = false;
     req.on("data", (chunk) => {
