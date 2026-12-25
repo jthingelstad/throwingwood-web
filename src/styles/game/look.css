@@ -1124,7 +1124,8 @@ body.home #ui:has(> .lk-shell:not(.lk-wide)) > .account-scrim {
   padding: 0;
 }
 .lk-wide .lk-backyard {
-  width: 420px;
+  /* narrower in a small window: a mode's line in the middle stays clear of it */
+  width: clamp(340px, 50vw - 210px, 420px);
   padding: 18px;
   border-radius: 14px;
 }
