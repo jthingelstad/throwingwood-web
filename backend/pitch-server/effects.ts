@@ -13,7 +13,9 @@
 // - pushes and the lobby: push (to the api), lobby (a player came to the lobby),
 //   listing (the open games list), read-record (read the pitch's record from the api);
 // - logs: note (a diagnostic line).
-export const EFFECT_KINDS = Object.freeze([
+
+import type { Effect, EffectKind, Ports } from "./types.ts";
+export const EFFECT_KINDS: readonly EffectKind[] = Object.freeze([
   "send",
   "close",
   "attach",
@@ -32,17 +34,21 @@ export const EFFECT_KINDS = Object.freeze([
 // kind's port and returns true; `stopAt` (the tests' harness) stops at the first effect
 // of that kind, as an object that died there would, and returns false. An unknown kind
 // throws, as before.
-export function effectRunner(ports) {
+export function effectRunner(ports: Ports) {
   const missing = EFFECT_KINDS.filter((k) => typeof ports?.[k] !== "function");
   if (missing.length)
     throw new TypeError(`no port for effect ${missing.join(", ")}`);
   const extra = Object.keys(ports).filter((k) => !EFFECT_KINDS.includes(k));
   if (extra.length) throw new TypeError(`unknown effect ${extra.join(", ")}`);
   const table = new Map(EFFECT_KINDS.map((k) => [k, ports[k]]));
-  return function run(effects, { stopAt = null }: { stopAt?: any } = {}) {
+  return function run(
+    effects: Effect[],
+    { stopAt = null }: { stopAt?: EffectKind | null } = {},
+  ) {
     for (const e of effects) {
       if (e.kind === stopAt) return false;
-      const port = table.get(e.kind);
+      const port = table.get(e.kind) as
+        ((effect: Effect) => unknown) | undefined;
       if (!port) throw new Error(`unknown effect ${e.kind}`);
       port(e);
     }

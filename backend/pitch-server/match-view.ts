@@ -1,6 +1,8 @@
 // An action as it is relayed: never the snapshot.
-export const relayAct = (n, r) => {
-  const f: Record<string, any> = {
+
+import type { Frame, Act, PitchState } from "./types.ts";
+export const relayAct = (n: number, r: Act) => {
+  const f: Frame = {
     t: "act",
     m: r.m,
     s: r.s,
@@ -23,7 +25,12 @@ export const relayAct = (n, r) => {
 // `seq`, and that match still in play here, close enough behind: the actions it missed
 // (`full: false`). Otherwise the whole state (`full: true`): the start info, the hash
 // at the start and the snapshot at the head.
-export function matchView(st, n, seq, forceFull = false) {
+export function matchView(
+  st: PitchState,
+  n: number | null,
+  seq: number | null,
+  forceFull = false,
+) {
   const M = st.match;
   if (!M) return null;
   const head = {

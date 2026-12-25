@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const LOCKED = ["backend/api/"];
+const LOCKED = ["backend/api/", "backend/pitch-server/"];
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tsc = (...args) =>

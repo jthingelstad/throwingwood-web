@@ -52,7 +52,7 @@ const WORKERS = {
   pitch: { name: "pitch", owner: false },
 } as const;
 // Bump with each deploy; both Workers carry the same code and the same number.
-const VERSION = "72";
+const VERSION = "73";
 // The commit being published, answered in /health's X-Pitch-Commit header:
 // tools/publish-pitch.mjs sets PITCH_COMMIT (its clean, current main), and a deploy
 // without it says "unknown".
@@ -64,7 +64,7 @@ const COMMIT = /^[0-9a-f]{40}$/.test(
 const ORIGINS = "https://throwingwood.com,https://play.throwingwood.com";
 const NAMESPACES = { connections: "1001", pitches: "1002" };
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode }: { mode?: string }) => {
   if (mode !== "production" && mode !== "pitch")
     throw new Error(
       `unknown mode "${mode}": deploy with deploy.sh, which runs --mode production then --mode pitch`,

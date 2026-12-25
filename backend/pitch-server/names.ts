@@ -16,13 +16,25 @@
 //   typedOutline(text)      a typed name's outline (Throwing Wood 3.0), below
 import WORDS from "./names-words.json" with { type: "json" };
 
-export function makeNameCheck(w) {
+// names-words.json
+type Words = {
+  lists: Record<string, string[]>;
+  never: string[];
+  defaults: string[];
+  shapes: Record<string, { prefix: string | null; slots: string[] }[]>;
+  max: Record<string, number>;
+  hash: string;
+  version: any;
+  rules: any;
+};
+
+export function makeNameCheck(w: Words) {
   const sets = Object.fromEntries(
     Object.entries(w.lists).map(([k, v]) => [k, new Set(v)]),
   );
   const never = new Set(w.never);
   const defaults = new Set(w.defaults);
-  function valid(kind, text) {
+  function valid(kind: string, text: unknown) {
     const shapes = w.shapes[kind];
     if (!shapes || typeof text !== "string" || text.length > w.max[kind])
       return false;
@@ -37,14 +49,16 @@ export function makeNameCheck(w) {
       return s.slots.every((list, i) => sets[list].has(ws[lead.length + i]));
     });
   }
-  const isDefault = (text) => typeof text === "string" && defaults.has(text);
-  const passes = (kind, text) => valid(kind, text) || isDefault(text);
+  const isDefault = (text: unknown) =>
+    typeof text === "string" && defaults.has(text);
+  const passes = (kind: string, text: unknown) =>
+    valid(kind, text) || isDefault(text);
   return {
     valid,
     isDefault,
     passes,
     // a team's name: a team name, or on a side of one player, that player's name
-    teamPasses: (text, players = 2) =>
+    teamPasses: (text: unknown, players = 2) =>
       passes("team", text) || (players === 1 && passes("player", text)),
     // the kinds the lists make: "player" and "team", and "pitch" once the engine's
     // pitch names come (backend/api/social.ts pitchNameValid)
@@ -65,7 +79,7 @@ export const NAMES = makeNameCheck(WORDS);
 // space at either end or two together, no control character.
 export const TYPED_MIN = 3;
 export const TYPED_MAX = 24;
-export function typedOutline(text) {
+export function typedOutline(text: unknown): text is string {
   return (
     typeof text === "string" &&
     text.length >= TYPED_MIN &&

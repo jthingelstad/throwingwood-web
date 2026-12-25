@@ -22,11 +22,12 @@ import { houseList, houseOn, playingNowOn } from "./house.ts";
 import { RELEASE_ACCT, RELEASE_DEVICE, releaseOk } from "./release.ts";
 import { caught, say } from "./log.ts";
 import { sign } from "./push.ts";
+import type { Env } from "../types.ts";
 
 export { PitchDO } from "./pitch-do.ts";
 export { LobbyDO } from "./lobby-do.ts";
 
-const text = (body, status = 200, headers: any = {}) =>
+const text = (body: string | null, status = 200, headers: any = {}) =>
   new Response(body, {
     status,
     headers: {
@@ -45,7 +46,12 @@ let openCache: { at: number; kind: string; body: string | null } = {
   body: null,
 };
 
-async function openGames(request, env, origin, allowed) {
+async function openGames(
+  request: Request,
+  env: Env,
+  origin: string | null,
+  allowed: string[],
+) {
   const cors = corsHeaders(origin, allowed);
   if (request.method === "OPTIONS")
     return new Response(null, { status: 204, headers: cors });
@@ -85,7 +91,11 @@ async function openGames(request, env, origin, allowed) {
 // address) answers 404, as does a bad or old signature: nothing says the path exists.
 const LIVE_SKEW_MS = 5 * 60 * 1000;
 
-export async function liveOk(request, secret, now = Date.now()) {
+export async function liveOk(
+  request: Request,
+  secret: string | undefined,
+  now = Date.now(),
+) {
   if (!secret) return false;
   const at = request.headers.get("x-live-at") ?? "";
   if (!/^\d{1,15}$/.test(at) || Math.abs(now - Number(at)) > LIVE_SKEW_MS)
@@ -94,7 +104,7 @@ export async function liveOk(request, secret, now = Date.now()) {
   return sameKey(request.headers.get("x-live-signature") ?? "", want);
 }
 
-async function release(request, env) {
+async function release(request: Request, env: Env) {
   if (request.method !== "POST") return text("not found", 404);
   const body = await request.json().catch(() => null);
   if (
@@ -124,7 +134,7 @@ async function release(request, env) {
   return new Response(null, { status: 204 });
 }
 
-async function livePitches(request, env) {
+async function livePitches(request: Request, env: Env) {
   if (request.method !== "GET") return text("not found", 404);
   const now = Date.now();
   if (!(await liveOk(request, env.CARD_KEY, now)))
@@ -151,15 +161,21 @@ async function livePitches(request, env) {
 // Still the seam for Turnstile (an open owner decision, docs/PITCH-SERVER.md section
 // 11). Turnstile has no native iPhone path, so a check here would have to let the app
 // in some other way.
-export async function admit(request, url, env) {
+export async function admit(request: Request, url: URL, env: Env) {
   if (await allowed(env.CONNECT_LIMIT, request)) return null;
   say(env, "refused", { status: 429, why: "connections" });
   return text("too many connections", 429);
 }
 
-async function socket(request, url, env, origin, allowed) {
+async function socket(
+  request: Request,
+  url: URL,
+  env: Env,
+  origin: string | null,
+  allowed: string[],
+) {
   // A refusal is logged by its reason alone: never the code or the origin that was sent.
-  const refuse = (status, why, body) => {
+  const refuse = (status: number, why: string, body: string) => {
     say(env, "refused", { status, why });
     return text(body, status);
   };
@@ -174,7 +190,7 @@ async function socket(request, url, env, origin, allowed) {
   return env.PITCH.get(env.PITCH.idFromName(code)).fetch(request);
 }
 
-async function devPitch(request, url, env) {
+async function devPitch(request: Request, url: URL, env: Env) {
   const key = (request.headers.get("authorization") ?? "").replace(
     /^Bearer /,
     "",
@@ -190,12 +206,12 @@ async function devPitch(request, url, env) {
 }
 
 export default {
-  fetch(request, env) {
+  fetch(request: Request, env: Env) {
     return caught(env, "worker", {}, () => route(request, env));
   },
 };
 
-async function route(request, env) {
+async function route(request: Request, env: Env) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   const allowed = parseOrigins(env.ALLOWED_ORIGINS);

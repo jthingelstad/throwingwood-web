@@ -16,6 +16,8 @@
 // retried with backoff, `triesMax` times in all, then given up (PROTOCOL.md "On the
 // wire to AWS").
 
+import type { Fields } from "../types.ts";
+
 export const PUSH = Object.freeze({
   version: 1,
   firstRetryMs: 1000, // the first retry, doubled each time ...
@@ -29,7 +31,7 @@ export const PUSH = Object.freeze({
 // A 429 that says when to come back (`retry-after` in seconds; the api's day's cap on a
 // match's end, backend/api/API.md "The day's caps"): the wait in ms, at most a day and
 // a quarter, or null. Such a wait is not a try.
-export function retryAfterMs(status, header) {
+export function retryAfterMs(status: number, header: string | null) {
   if (status !== 429 || typeof header !== "string") return null;
   const s = Number(header.trim());
   if (!Number.isInteger(s) || s < 1 || s > 30 * 3600) return null;
@@ -38,7 +40,7 @@ export function retryAfterMs(status, header) {
 
 // A refusal that trying again cannot change: a 4xx, except 401 (the signature: the
 // receiver may be part way through a secret rotation), 408 and 429 (try later).
-export const refusedForGood = (status) =>
+export const refusedForGood = (status: number) =>
   status >= 400 && status < 500 && ![401, 408, 429].includes(status);
 
 // The text that is sent and signed. `sent` is when this attempt went (the receiver may
@@ -53,12 +55,12 @@ export function envelope({
   body,
   sent,
 }: {
-  pitch?: any;
-  made?: any;
-  k?: any;
-  topic?: any;
-  body?: any;
-  sent?: any;
+  pitch: string | null;
+  made: number | null;
+  k: string;
+  topic: string;
+  body: Fields;
+  sent: number;
 }) {
   return JSON.stringify({
     v: PUSH.version,
@@ -71,13 +73,17 @@ export function envelope({
   });
 }
 
-export const idempotencyKey = (pitch, made, k) => `${pitch}:${made}:${k}`;
+export const idempotencyKey = (
+  pitch: string | null,
+  made: number | null,
+  k: string,
+) => `${pitch}:${made}:${k}`;
 
-const hex = (buf) =>
+const hex = (buf: ArrayBuffer) =>
   [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 // HMAC-SHA256 of the UTF-8 body, as lower-case hex.
-export async function sign(secret, text) {
+export async function sign(secret: string, text: string) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
@@ -91,7 +97,7 @@ export async function sign(secret, text) {
 
 // How long to wait after the `tries`-th failure (1, 2, ...): doubling, capped, with up
 // to a fifth of jitter so many pitches retrying after one outage spread out.
-export function retryDelay(tries, rand: (...args: any[]) => any = Math.random) {
+export function retryDelay(tries: number, rand: () => number = Math.random) {
   const base = Math.min(
     PUSH.maxRetryMs,
     PUSH.firstRetryMs * 2 ** Math.max(0, tries - 1),
@@ -110,14 +116,14 @@ export async function pushRequest({
   body,
   sent,
 }: {
-  url?: any;
-  secret?: any;
-  pitch?: any;
-  made?: any;
-  k?: any;
-  topic?: any;
-  body?: any;
-  sent?: any;
+  url: string;
+  secret: string;
+  pitch: string | null;
+  made: number | null;
+  k: string;
+  topic: string;
+  body: Fields;
+  sent: number;
 }) {
   const text = envelope({ pitch, made, k, topic, body, sent });
   return {
@@ -136,14 +142,14 @@ export async function pushRequest({
   };
 }
 
-const sha256hex = async (text) =>
+const sha256hex = async (text: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 
 // The commitment of the member who made a pitch (backend/api/API.md "Pitch places"):
 // sha256 of the proof the maker's device can make from the key it holds, itself
 // sha256 of "throwing-wood maker <code> <key>". The api keeps the commitment; the
 // device sends the proof; neither the key nor the member id goes to the api.
-export async function makerCommitment(code, key) {
+export async function makerCommitment(code: string, key: string) {
   return sha256hex(await sha256hex(`throwing-wood maker ${code} ${key}`));
 }
 
@@ -151,7 +157,7 @@ export async function makerCommitment(code, key) {
 // a match"): sha256 of the proof that member's device can make from its key, itself
 // sha256 of "throwing-wood seat <code> <n> <key>". A guest who signs in at the badge
 // moment proves the seat with it, and the api keeps the match for their account.
-export async function seatCommitment(code, n, key) {
+export async function seatCommitment(code: string, n: number, key: string) {
   return sha256hex(await sha256hex(`throwing-wood seat ${code} ${n} ${key}`));
 }
 
@@ -160,7 +166,12 @@ export async function seatCommitment(code, n, key) {
 // of that member's key (`keyOf(id)`), takes its place when the key is known. A `keep`
 // names each person seat's member (`seatIds`) the same way: the ids go, and `seats`,
 // each key's commitment (null for a computer seat or a key not known), takes their place.
-export async function sealPush(topic, body, code, keyOf) {
+export async function sealPush(
+  topic: string,
+  body: Fields,
+  code: string,
+  keyOf: (id: string) => string | null,
+) {
   if (topic === "keep" && body && "seatIds" in body) {
     const { seatIds, ...rest } = body;
     const seats: Record<string, any> = {};

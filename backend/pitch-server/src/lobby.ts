@@ -8,6 +8,16 @@
 // it expires. An entry the pitch has not said again within `ttlMs` expires (the pitch
 // says it every 5 minutes while listed, so a pitch that died quietly drops off).
 
+import type {
+  Entry,
+  House,
+  ListedRow,
+  LobbyRow,
+  LobbyStore,
+  Report,
+  Revision,
+} from "../types.ts";
+
 export const LOBBY = Object.freeze({
   ttlMs: 15 * 60 * 1000, // an entry not reported again in this long is gone
   maxAgeMs: 24 * 3600 * 1000, // nothing made longer ago than this is listed
@@ -32,21 +42,22 @@ const SCENES = [
 ];
 const PITCH = /^[2-9a-hjkmnp-z]{8,24}$/;
 
-const isCount = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+const isCount = (n: unknown, max: number) =>
+  Number.isInteger(n) && n >= 0 && n <= max;
 
 // A listing entry from the core, checked, or null when it is not one. Today's fields,
 // and Playing now's (2.1, each optional and only when it says something; the core's
 // listingEntry): `listed: false` (not in today's `games`: an open game under way with
 // no seat free, or a house pitch nobody made open), `house` (a house pitch's level),
 // `level` (the bots' level, or "mixed") and `score` ({ A, B }).
-export function cleanEntry(entry) {
+export function cleanEntry(entry: any): Entry | null {
   if (!entry || typeof entry !== "object") return null;
   const { made, players, watchers, seats, state } = entry;
   if (!Number.isFinite(made)) return null;
   if (!isCount(seats, LOBBY.seatsMax) || seats < 1) return null;
   if (!isCount(players, 1000) || !isCount(watchers, 1000)) return null;
   if (!STATES.includes(state)) return null;
-  const out: Record<string, any> = { made, players, watchers, seats, state };
+  const out: Entry = { made, players, watchers, seats, state };
   const { listed, house, level, score, pin, scene } = entry;
   if (listed !== undefined && typeof listed !== "boolean") return null;
   if (listed === false) out.listed = false;
@@ -105,26 +116,22 @@ const ACCT = /^[A-Za-z0-9_-]{8,64}$/;
 
 // A lasting pitch with nobody's open game on it is reported for GET /live alone
 // (`only`), never on GET /open.
-const hidden = (e) => e.only === true;
+const hidden = (e: Entry) => e.only === true;
 
 // What GET /open's rows add for a lasting Open pitch (server 33): its typed name and
 // tag. A key the 2.0 apps ignore, on that row only.
-const named = (e) =>
+const named = (e: Entry) =>
   e.rec ? { name: e.rec.name ?? null, tag: e.rec.tag ?? null } : {};
 
-const newer = (a, b) => a.at > b.at || (a.at === b.at && a.seq > b.seq);
+const newer = (a: Revision, b: Revision) =>
+  a.at > b.at || (a.at === b.at && a.seq > b.seq);
 
 // Apply one report to `store` (get/set/delete by pitch code). Returns true when it
 // changed what is held.
 export function report(
-  store,
-  {
-    pitch,
-    entry,
-    at,
-    seq = 0,
-  }: { pitch?: any; entry?: any; at?: any; seq?: number },
-  now,
+  store: LobbyStore,
+  { pitch, entry, at, seq = 0 }: Report,
+  now: number,
 ) {
   if (typeof pitch !== "string" || !PITCH.test(pitch)) return false;
   if (!Number.isFinite(at)) return false;
@@ -138,8 +145,8 @@ export function report(
 }
 
 // Live rows made in the last day, newest first.
-const recent = (rows, now) =>
-  rows
+const recent = (rows: LobbyRow[], now: number) =>
+  (rows as ListedRow[])
     .filter(
       (r) => r.entry && r.exp > now && now - r.entry.made <= LOBBY.maxAgeMs,
     )
@@ -150,8 +157,8 @@ const recent = (rows, now) =>
 // What the page gets (`games`): the newest listMax live entries made in the last day
 // that today's rule lists, newest first. Counts, state and age only: never names or
 // member ids, and exactly the fields it always had (the 2.0 apps read it).
-export function listing(rows, now) {
-  return rows
+export function listing(rows: LobbyRow[], now: number) {
+  return (rows as ListedRow[])
     .filter(
       (r) =>
         r.entry &&
@@ -162,7 +169,7 @@ export function listing(rows, now) {
     )
     .sort((a, b) => b.entry.made - a.entry.made || (a.pitch < b.pitch ? -1 : 1))
     .slice(0, LOBBY.listMax)
-    .map(({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
+    .map(({ pitch, entry: e }: ListedRow) => ({
       pitch,
       made: e.made,
       age: Math.max(0, now - e.made),
@@ -180,8 +187,8 @@ export function listing(rows, now) {
 // whose lobby has people waiting and a seat free, else the first nobody plays on (no
 // entry: nobody is on; or a lobby with only watchers), else, every copy busy, the last,
 // where a join waits as on any pitch (the last copy sends nobody on: core.ts houseBusy).
-export function houseFor(pitches, byPitch) {
-  const waiting = (e) => e.state === "waiting" && e.players < e.seats;
+export function houseFor(pitches: string[], byPitch: Map<string, Entry>) {
+  const waiting = (e: Entry) => e.state === "waiting" && e.players < e.seats;
   return (
     pitches.find((p) => {
       const e = byPitch.get(p);
@@ -207,41 +214,39 @@ export function houseFor(pitches, byPitch) {
 //
 // `country` is the host's, once player cards exist: null until then.
 export function playing(
-  rows,
-  now,
+  rows: LobbyRow[],
+  now: number,
   {
     houses = null,
     playingNow = false,
-  }: { houses?: any; playingNow?: boolean } = {},
+  }: { houses?: House[] | null; playingNow?: boolean } = {},
 ) {
   const out: Record<string, any> = {};
   if (houses) {
-    const byPitch = new Map<any, any>(
+    const byPitch = new Map<string, Entry>(
       rows
         .filter((r) => r.entry?.house && r.exp > now)
-        .map((r) => [r.pitch, r.entry]),
+        .map((r) => [r.pitch, r.entry!]),
     );
-    out.house = houses.map(
-      ({ level, pitches }: { level?: any; pitches?: any }) => {
-        const pitch = houseFor(pitches, byPitch);
-        const e = byPitch.get(pitch);
-        return {
-          pitch,
-          level,
-          name: null,
-          players: e?.players ?? 0,
-          watchers: e?.watchers ?? 0,
-          state: e?.state ?? "waiting",
-          scene: e?.scene ?? "day",
-        };
-      },
-    );
+    out.house = houses.map(({ level, pitches }: House) => {
+      const pitch = houseFor(pitches, byPitch);
+      const e = byPitch.get(pitch);
+      return {
+        pitch,
+        level,
+        name: null,
+        players: e?.players ?? 0,
+        watchers: e?.watchers ?? 0,
+        state: e?.state ?? "waiting",
+        scene: e?.scene ?? "day",
+      };
+    });
   }
   if (playingNow) {
     const live = recent(rows, now).filter(
       (r) => !r.entry.house && !hidden(r.entry),
     );
-    const row = ({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
+    const row = ({ pitch, entry: e }: ListedRow) => ({
       pitch,
       made: e.made,
       age: Math.max(0, now - e.made),
@@ -272,13 +277,13 @@ export function playing(
 // games and lasting pitches, Invite only ones included, each with its counts, seats,
 // state, scene, level and PIN, and a lasting pitch's tag, name, whether it is Open and
 // the accounts playing there now. Never a member id or a place.
-export function live(rows, now) {
-  return rows
+export function live(rows: LobbyRow[], now: number) {
+  return (rows as ListedRow[])
     .filter(
       (r) => r.entry && r.exp > now && r.entry.players + r.entry.watchers > 0,
     )
     .sort((a, b) => b.entry.made - a.entry.made || (a.pitch < b.pitch ? -1 : 1))
-    .map(({ pitch, entry: e }: { pitch?: any; entry?: any }) => ({
+    .map(({ pitch, entry: e }: ListedRow) => ({
       pitch,
       made: e.made,
       players: e.players,

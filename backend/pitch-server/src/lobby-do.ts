@@ -3,11 +3,12 @@
 // GET /open. The rules are ./lobby.ts.
 import { DurableObject } from "cloudflare:workers";
 import { listing, live, playing, report } from "./lobby.ts";
+import type { DurableObjectState, Env, LobbyRow, Report } from "../types.ts";
 
 export class LobbyDO extends DurableObject {
   declare sql: any;
 
-  constructor(ctx, env) {
+  constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(
@@ -15,7 +16,7 @@ export class LobbyDO extends DurableObject {
     );
   }
 
-  purge(now) {
+  purge(now: number) {
     this.sql.exec("DELETE FROM open WHERE exp <= ?", now);
   }
 
@@ -23,21 +24,24 @@ export class LobbyDO extends DurableObject {
     return this.sql
       .exec("SELECT pitch, at, seq, exp, entry FROM open")
       .toArray()
-      .map((r) => ({ ...r, entry: r.entry ? JSON.parse(r.entry) : null }));
+      .map((r: any): LobbyRow => ({
+        ...r,
+        entry: r.entry ? JSON.parse(r.entry) : null,
+      }));
   }
 
   // From a pitch: { pitch, entry | null, at, seq }. `now` is for the tests.
-  report(msg, now = Date.now()) {
+  report(msg: Report, now = Date.now()) {
     this.purge(now);
     const sql = this.sql;
     const store = {
-      get(pitch) {
+      get(pitch: string) {
         const r = sql
           .exec("SELECT at, seq FROM open WHERE pitch = ?", pitch)
           .toArray()[0];
         return r ?? undefined;
       },
-      set(pitch, row) {
+      set(pitch: string, row: LobbyRow) {
         sql.exec(
           "INSERT OR REPLACE INTO open (pitch, at, seq, exp, entry) VALUES (?, ?, ?, ?, ?)",
           pitch,
@@ -64,7 +68,7 @@ export class LobbyDO extends DurableObject {
 
   // GET /open whole: `games` as list() gives it, and Playing now's sections that `opts`
   // asks for ({ houses: [{ level, pitches }] | null, playingNow }; ./lobby.ts playing).
-  open(now = Date.now(), opts: any = {}) {
+  open(now = Date.now(), opts: Parameters<typeof playing>[2] = {}) {
     this.purge(now);
     const rows = this.rows();
     return { games: listing(rows, now), ...playing(rows, now, opts) };

@@ -11,23 +11,31 @@
 // one played when none is named. `race`: everyone in it throws at once, so a match starts
 // only with all of them connected (PROTOCOL.md section 4e). The engine's definitions are the source; these ids
 // follow them.
-export const MODES = Object.freeze({
+type Mode = {
+  scenes: readonly string[];
+  games?: readonly string[];
+  race?: boolean;
+};
+export const MODES: Readonly<Record<string, Mode>> = Object.freeze({
   baseball: { scenes: ["ballpark"] },
   power: { scenes: ["forge"] },
   speed: { scenes: ["speedway"], games: ["kingrace"], race: true },
 });
 
 export const VARIANTS = Object.freeze(Object.keys(MODES));
-const scenesOf = (variant) =>
-  Object.hasOwn(MODES, variant) ? MODES[variant].scenes : [];
+const scenesOf = (variant: string | null) =>
+  Object.hasOwn(MODES, variant!) ? MODES[variant!].scenes : [];
 const MODE_SCENES = new Set(VARIANTS.flatMap(scenesOf));
 
 // Whether a scene is some mode's, so never Kubb's.
-export const isModeScene = (scene) => MODE_SCENES.has(scene);
+export const isModeScene = (scene: unknown) => MODE_SCENES.has(scene as string);
 
 // A mode's scene: the one named when it is the mode's own, its first for none, or null
 // for one that is not its own.
-export const modeScene = (variant, scene: string | null = null) =>
+export const modeScene = (
+  variant: string | null,
+  scene: string | null = null,
+) =>
   scene === null
     ? (scenesOf(variant)[0] ?? null)
     : scenesOf(variant).includes(scene)
@@ -35,28 +43,30 @@ export const modeScene = (variant, scene: string | null = null) =>
       : null;
 
 // Whether a mode's matches are races, all of whose players play at once.
-export const isRace = (variant) =>
-  Object.hasOwn(MODES, variant ?? "") && MODES[variant].race === true;
+export const isRace = (variant: string | null) =>
+  Object.hasOwn(MODES, variant ?? "") && MODES[variant!].race === true;
 
 // Whether a mode has a game of this id.
-export const isModeGame = (variant, game) =>
-  Object.hasOwn(MODES, variant) && (MODES[variant].games ?? []).includes(game);
+export const isModeGame = (variant: string | null, game: unknown) =>
+  Object.hasOwn(MODES, variant!) &&
+  (MODES[variant!].games ?? []).includes(game);
 
 // the shape of a mode id anywhere it is read (a card's `m`, a pitch record): a card made
 // for a mode this server does not list yet still reads, so the two deploys need no order
 export const VARIANT_ID = /^[a-z]{1,16}$/;
-export const isVariant = (v) => typeof v === "string" && VARIANTS.includes(v);
+export const isVariant = (v: unknown) =>
+  typeof v === "string" && VARIANTS.includes(v);
 
 // What a match's snapshot says, read alike by the pitch server and the api, whichever
 // mode wrote it: how it ended (`winner`, `how`) and `turn`, the side the game waits on
 // (the engine's docs/MODES.md, "Whose turn it is, from a snapshot"). Null when it waits on
 // nobody in particular: over, both sides still to throw to go or to show their batons, or a race, where everyone
 // throws at once. Nulls when unreadable.
-const sideOf = (x) => (x === "A" || x === "B" ? x : null);
-export function snapFacts(snap) {
+const sideOf = (x: unknown) => (x === "A" || x === "B" ? x : null);
+export function snapFacts(snap: string | null | undefined) {
   let s: any = null;
   try {
-    s = JSON.parse(snap);
+    s = JSON.parse(snap!);
   } catch {}
   const g = s?.save?.game ?? s?.race;
   return {
@@ -65,7 +75,7 @@ export function snapFacts(snap) {
     turn: s?.race || g?.phase === "over" ? null : turnIn(s, g),
   };
 }
-function turnIn(s, g) {
+function turnIn(s: any, g: any) {
   if (s?.togo) {
     const left = ["A", "B"].filter((x) => !s.togo[x] && !cpuSide(s, x));
     const owe = left.filter((x) => !s.togo.commits?.[x]);
@@ -77,7 +87,7 @@ function turnIn(s, g) {
   return sideOf(g?.variant?.wait) ?? sideOf(g?.attacker);
 }
 // a side the computer throws to go for owes no baton
-function cpuSide(s, side) {
+function cpuSide(s: any, side: string) {
   if (Array.isArray(s.opts?.cpu) && s.opts.cpu.includes(side)) return true;
   const players = s.opts?.teams?.[side]?.players;
   return (
@@ -89,10 +99,13 @@ function cpuSide(s, side) {
 
 // A list of modes, checked: the known ids in it, each once, in VARIANTS' order, or null
 // when none. `shape` keeps any id of the right shape instead (what a card carries).
-export function variantsOf(list, { shape = false }: { shape?: boolean } = {}) {
+export function variantsOf(
+  list: unknown,
+  { shape = false }: { shape?: boolean } = {},
+) {
   if (!Array.isArray(list) || list.length > 16) return null;
   const ok = shape
-    ? (v) => typeof v === "string" && VARIANT_ID.test(v)
+    ? (v: unknown) => typeof v === "string" && VARIANT_ID.test(v)
     : isVariant;
   const out: any[] = [];
   for (const v of list) if (ok(v) && !out.includes(v)) out.push(v);
