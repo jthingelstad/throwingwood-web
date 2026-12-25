@@ -60,7 +60,7 @@ test("live labels distinguish actions, field states, Baseball, and the target", 
   assert.equal(ordinal(21), "21:a");
   language.deviceChanged(["de-AT"]);
   assert.deepEqual(choices, [
-    ["Home", "Start"],
+    ["Home", "Startseite"],
     ["Open", "Offen"],
   ]);
   assert.equal(phrase("Home", "baseball"), "Heim");
