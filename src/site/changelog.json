@@ -5,8 +5,8 @@
     "date": "2026-12-25",
     "engine": "4.1.3",
     "notes": [
-      "In a match with a friend, the header shows their own face, and your throw to go says it is your turn.",
-      "Every king can be picked in Edit profile again.",
+      "In a match with a friend, the header shows their own face, and every king can be picked in Edit profile again.",
+      "While the other side places a punishment kubb you see their half, and the map's wind arrow points the right way.",
       "A throw's result, SKIP and the emote button keep clear of each other and of the words beside them.",
       "Matches between two bots are no longer kept."
     ]
