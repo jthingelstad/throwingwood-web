@@ -354,6 +354,12 @@ test("You: the face and name, three numbers, the badges' strip, the rows, EDIT a
     byTest(host, "account-pitches").textContent,
     /Lake pitch, Back field/,
   );
+  // a pitch with no name goes by its tag, never by nothing
+  model.tell({
+    pitches: [{ tag: "AAAA1111", name: null, mine: true, games: 1, last: 1 }],
+  });
+  await settle();
+  assert.match(byTest(host, "account-pitches").textContent, /AAAA1111/);
   byTest(host, "you-badges").dispatch("click");
   byTest(host, "you-games-row").dispatch("click");
   byTest(host, "you-settings-row").dispatch("click");

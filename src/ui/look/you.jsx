@@ -23,6 +23,7 @@ import { avatarImg, faceImg } from "../art.js";
 import { badgesModel, coin, levelWord, newestBadges } from "../badges-board.js";
 import { ACCOUNT_TEXT } from "../account.js";
 import { kingLine, playedMost } from "../you.js";
+import { pitchTitle } from "../../net/finding.js";
 import { TagLine } from "../tag-line.jsx";
 import { BigButton, PopTitle } from "./parts.jsx";
 import { Art, LinkRow, TabPage, mountScreen, useModel } from "./page.jsx";
@@ -117,7 +118,7 @@ export function You({ model, onBadges, onGames, onSettings }) {
   const badges = list ? badgesModel(list, model.badges) : null;
   const had = badges ? badges.badges.filter((b) => b.level > 0).length : 0;
   const nums = youNumbers(badges, model.pitches);
-  const named = playedMost(model.pitches ?? [], 2).map((p) => p.name);
+  const named = playedMost(model.pitches ?? [], 2).map(pitchTitle);
   const head = (
     <div class="lk-you-head" data-test="account-card">
       <Face card={c} />
