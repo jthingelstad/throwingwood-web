@@ -1510,8 +1510,15 @@ export class Game {
       this.afterPlay = () => this.practiceThrowLevel();
       return;
     }
-    if (this.phase !== "aim") return;
+    const training = this.need?.training;
+    if (this.phase !== "aim" && training?.phase !== "call") return;
     try {
+      // a drill starts again on the level, its marks with it
+      if (training) {
+        const { id, step } = training;
+        this.newPractice({ training: { id, step } });
+        return;
+      }
       this.newPractice({
         surface: this.viewData?.surface ?? this.trail?.opts?.surface,
         ...(this.viewData?.scene ? { scene: this.viewData.scene } : {}),
@@ -1672,6 +1679,8 @@ export class Game {
     }
     // a game mode's own question (src/game/mode-host.js asks it): no aim meanwhile
     if (n.kind === "variant") this.phase = "wait";
+    // a training drill's call or its end (src/training/run.js)
+    if (n.kind === "training") this.phase = "wait";
     // a race this lane is done in (resigned or out while it aimed): no aim left to run, so
     // the frames are the race's (raceTick), and its rush behind the end card can go
     if (n.kind === "wait" && this.phase === "aim") this.phase = "wait";
@@ -2890,7 +2899,8 @@ export class Game {
     // a practice press made while the throw played (whilePlaying)
     const after = this.afterPlay;
     this.afterPlay = null;
-    if (after && this.phase === "aim") after();
+    if (after && (this.phase === "aim" || this.need?.kind === "training"))
+      after();
     else this.lessonDone?.(p?.rec?.result?.down);
   }
 
@@ -3370,6 +3380,11 @@ export class Game {
     this.afterPlay = fn;
     this.skip();
     return true;
+  }
+
+  // fn now, or at the end of the throw playing (skipped to it).
+  whenStill(fn) {
+    if (!this.whilePlaying(fn)) fn();
   }
 
   // The practice pitch in another scene (MENU's Scene). The engine keeps a scene
@@ -4558,7 +4573,12 @@ export class Game {
       });
       this.css();
     } else {
-      this.world(v.camera || this.out?.camera, {
+      const still = this.stillCamera?.(n);
+      if (still) {
+        this.fit = still.fit;
+        this.begin();
+      }
+      this.world(still?.camera || v.camera || this.out?.camera, {
         surface: v.surface,
         set: v.set,
         items: this.items,
@@ -4570,7 +4590,7 @@ export class Game {
       throwHand: this.throwHand,
       aim: n.kind === "throw" ? this.out?.aim : null,
       need: n,
-      watching: this.phase === "wait",
+      watching: this.phase === "wait" && n.kind !== "training",
       practice: this.mode === "practice",
       layout: this.L,
       who:

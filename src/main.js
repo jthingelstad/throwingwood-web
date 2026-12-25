@@ -162,6 +162,7 @@ import { allOptions, withOptions } from "./modes/options.js";
 import { moveEveryone, openOther } from "./modes/other.js";
 import { teachHand } from "./game/hand-lesson.jsx";
 import { lessonHref } from "./game/hand.js";
+import { startTraining, takesTraining } from "./training/run.js";
 import { startModeSolo } from "./modes/solo.js";
 import { guestLine, sentLine } from "./modes/paid.js";
 import { pitchHref, startModePitch } from "./modes/pitch.js";
@@ -414,6 +415,8 @@ const lessonPage =
   config.mode === "practice" &&
   (!!params.get("variant") ||
     (config.stage4 && params.get("lesson") === "hand"));
+const trainingPage =
+  config.mode === "practice" && !lessonPage && params.get("training") === "1";
 const variant =
   (pitchCode() || lessonPage) && !watching ? params.get("variant") : null;
 const modeMinor = majorMinor(config.modeEngine?.version);
@@ -1844,7 +1847,7 @@ async function boot() {
     },
     // the practice pitch's Scene (the solo card has its own row)
     scene:
-      mode === "practice" && !lessonPage
+      mode === "practice" && !lessonPage && !trainingPage
         ? (s) => {
             prefs.set("practiceScene", s);
             game.practiceScene(s);
@@ -1955,7 +1958,10 @@ async function boot() {
     await teachHand(game, ui);
   }
   if (mode === "practice") {
-    startPractice(game, cards, lessonPage ? "day" : asked);
+    // training (docs/TRAINING.md): linked from nowhere, and only on an engine that has it
+    if (trainingPage && takesTraining(game.engine)) {
+      startTraining(game, cards, ui);
+    } else startPractice(game, cards, lessonPage ? "day" : asked);
   } else if (mod && mode === "solo") {
     // (a mode's record names the engine that plays it)
     const recordMode = (opts) =>
