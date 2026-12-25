@@ -733,8 +733,10 @@ dialog.opening {
   pointer-events: auto;
 }
 /* under the bar's rounded top corners, the paper of the page above, not the sky
-   behind the shell (web 3.1.20); the room PLAY stands up in stays clear */
-.lk-shell:not(.lk-wide):not([data-shown="play"]) .lk-bottom {
+   behind the shell (web 3.1.20); the room PLAY stands up in stays clear, and a mode's
+   games are on the sky itself */
+.lk-shell:not(.lk-wide):not([data-shown="play"], [data-shown="games"])
+  .lk-bottom {
   background: linear-gradient(transparent 18px, var(--paper) 18px);
 }
 /* a card open in a tab dims the bars with the page (web 3.1.20): the card's dim
