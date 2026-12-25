@@ -163,6 +163,8 @@ test("a move is followed in the order that keeps the players playing, and once",
   const placed = { moved: true, after: MOVE_AFTER.placed, says };
   assert.deepEqual(follow(), placed);
   assert.deepEqual(follow({ you: "bo" }), placed);
+  // (an account that follows this pitch, PitchCards.loadFollowing, goes as anybody)
+  assert.deepEqual(follow({ following: true }), placed);
   assert.deepEqual(follow({ you: "cy" }), {
     ...placed,
     after: MOVE_AFTER.unplaced,
