@@ -258,6 +258,13 @@ test("an empty list says why in one line; signed out, three filters ask to sign 
   });
   assert.equal(emptyWords("yours").make, true);
   assert.equal(emptyWords("all", { q: "zzq" }).title, 'No pitch called "zzq".');
+  // a friend's code typed in whole offers its pitch; a name that could be one does not
+  assert.deepEqual(emptyWords("all", { q: "K7Q2 XBM4 9HFT" }), {
+    title: "Pitch K7Q2XBM49HFT",
+    code: "k7q2xbm49hft",
+  });
+  for (const q of ["sunny bay", "backyard 2", "never ending me"])
+    assert.equal(emptyWords("all", { q }).title, `No pitch called "${q}".`);
   for (const f of ["yours", "following", "played"]) {
     const e = emptyWords(f, { signedIn: false });
     assert.equal(e.signIn, true, f);

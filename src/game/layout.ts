@@ -40,6 +40,10 @@ export const tune = {
   stillShort: 460,
   stillBar: 80,
   stillClear: 8,
+  // a phone on its side under Baseball's scoreboard (boardFit): px from the board's foot
+  // to the far baseline, a kubb's height there, and the least of its size the frame keeps
+  farClear: 20,
+  boardZoom: 0.7,
   margin: 14, // px from the edges (plus the safe area)
   railH: 46,
   // CSS px from the top that the score strip takes before the page has measured it
@@ -129,8 +133,8 @@ export function isTall(W: number, H: number) {
 
 // The world's mapping { k, ox, oy } for a W x H canvas, the frame's x
 // centred on centerX (a tall canvas pans; elsewhere null: the renderer's rule).
-// anchorY: the far baseline's frame y in the aim camera (Game.farFrameY), else the
-// usual one.
+// anchorY: the far baseline's frame y in the aim camera (Game.farFrameY, held to
+// 40..180), else the usual one.
 export function worldFit(
   W: number,
   H: number,
@@ -141,8 +145,29 @@ export function worldFit(
   const k = (W / 400) * tune.tallZoom;
   const half = W / k / 2; // frame px either side of the centre
   const cx = Math.max(half, Math.min(400 - half, centerX));
-  const ay = Number.isFinite(anchorY) ? anchorY : tune.anchorY;
+  const ay = Number.isFinite(anchorY)
+    ? Math.max(40, Math.min(180, anchorY))
+    : tune.anchorY;
   return { k, ox: W / 2 - cx * k, oy: H * tune.anchorAt - ay * k };
+}
+
+// A phone on its side under a tall scoreboard (Baseball's, its foot `under` px down):
+// aimed at a near kubb, the camera has the far baseline as high as the board, which hid
+// the kubbs on it, the red one that must fall first among them. The frame keeps its foot
+// and shrinks until that line (frame y `farY`) stands farClear under the board. null
+// where nothing is hidden, or the canvas is not a short wide one: the renderer's rule.
+export function boardFit(
+  W: number,
+  H: number,
+  under: number,
+  farY: number | null,
+) {
+  if (isTall(W, H) || H > tune.stillShort || farY == null) return null;
+  const { k: whole, oy } = frameScale(W, H);
+  const line = under + tune.farClear;
+  if (oy + farY * whole >= line) return null;
+  const k = Math.max(whole * tune.boardZoom, (H - line) / (240 - farY));
+  return { k, ox: (W - 400 * k) / 2, oy: H - 240 * k };
 }
 
 // The mapping for the raise and punishment scenes on a tall canvas: the

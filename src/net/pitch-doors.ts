@@ -110,6 +110,8 @@ export class PitchDoors {
     return {
       // a Quick Pitch's head says so, never its tag (the States board)
       name: this.record?.quick ? LOBBY_TEXT.quick : this.pitchTitle(),
+      // and nobody can follow one: it ends a day after everyone leaves
+      follow: !this.record?.quick,
       scene,
       sceneName: sceneName(scene),
     };

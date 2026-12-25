@@ -118,6 +118,7 @@ import {
   linearFirst,
   inLinearZone,
   worldFit,
+  boardFit,
   panFor,
   isTall,
   stillFit,
@@ -227,7 +228,7 @@ export function farFrameOf(camera: Camera) {
   if (!camera) return null;
   const p = project(camera, 0, 8, 0);
   if (!p || !Number.isFinite(p[1])) return null;
-  return Math.max(40, Math.min(180, p[1]));
+  return p[1];
 }
 
 export function kidLineOf(aim: Record<string, any> | null) {
@@ -4097,7 +4098,8 @@ export class Game {
     );
     this.fit = this.pitchOn()
       ? null
-      : worldFit(W, H, this.panX, this.farFrameY);
+      : (worldFit(W, H, this.panX, this.farFrameY) ??
+        (this.wide ? null : this.underBoard()));
     if (this.engine) {
       this.applyWide();
       this.applySideView();
@@ -4181,10 +4183,18 @@ export class Game {
     if (W !== this.W || H !== this.H || dpr !== this.dpr) this.resize();
   }
 
+  // Baseball's scoreboard on a phone on its side: the far kubbs stand under it.
+  underBoard() {
+    const head = this.L?.header;
+    return head && this.modeHost?.view?.id === "baseball"
+      ? boardFit(this.W, this.H, head.y + head.height, this.farFrameY)
+      : null;
+  }
+
   // Pan a tall view after frame x fx (eased; frozen while dragging).
   pan(fx: number, dt: number, center = false) {
     if (this.wide || this.pitchOn() || !isTall(this.W, this.H)) {
-      this.fit = null;
+      this.fit = this.wide || this.pitchOn() ? null : this.underBoard();
       return;
     }
     if (!(this.ptr && this.ptr.kind === "target")) {
