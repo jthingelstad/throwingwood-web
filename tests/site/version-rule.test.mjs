@@ -3,7 +3,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { compareVersions, judge } from "../../tools/version-rule.mjs";
-import { chicagoDay, nextPatch, rebump } from "../../tools/bump.mjs";
+import {
+  chicagoDay,
+  nextPatch,
+  rebump,
+  shippedEngine,
+} from "../../tools/bump.mjs";
 
 test("versions compare by number, not by text", () => {
   assert.ok(compareVersions("3.2.10", "3.2.9") > 0);
@@ -189,4 +194,10 @@ test("today is the day in US Central", () => {
 test("CI checks the rule on every pull request", () => {
   const ci = fs.readFileSync(".github/workflows/check.yml", "utf8");
   assert.match(ci, /node tools\/version-rule\.mjs HEAD\^1 HEAD\^2/);
+});
+
+test("a 4.x web's entry names the staged engine, an older one's the pinned", () => {
+  const pins = { tag: "v3.3.4", staged: { tag: "v4.1.3" } };
+  assert.equal(shippedEngine(pins, "4.0.1"), "4.1.3");
+  assert.equal(shippedEngine(pins, "3.3.5"), "3.3.4");
 });
