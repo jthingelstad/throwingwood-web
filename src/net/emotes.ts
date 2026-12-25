@@ -25,9 +25,10 @@
 //   placeOf(by, near)          "near", "far" or "crowd" for a sender's side
 //   replayEmoteDelayMs(d, x)   an emote's wait in a replay at speed x
 //   topUsed(list, cat)         Most used: at most three { emote, count }
+import type { ApiAnswers } from "./api-answers.ts";
 import { phrase } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
-import { reads } from "./read-cache.ts";
+import { type ReadCache, reads } from "./read-cache.ts";
 import { socialOn } from "./social.ts";
 import { chipsApi } from "./chips.ts";
 import { prefs } from "../game/prefs.ts";
@@ -482,8 +483,8 @@ export function emotesApi({
   base?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  const call = (path, opts: any = {}) =>
-    apiCall({
+  const call = <T extends keyof ApiAnswers>(path: string, opts: any = {}) =>
+    apiCall<ApiAnswers[T]>({
       base,
       call: path,
       fetch,
@@ -497,10 +498,10 @@ export function emotesApi({
       cached = false,
       onFresh = null,
       cache = reads(),
-    }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
+    }: { cached?: boolean; onFresh?: any; cache?: ReadCache } = {}) {
       const ask = async () => {
         try {
-          return await call("account/emotes");
+          return await call<"GET /account/emotes">("account/emotes");
         } catch (err) {
           if (err instanceof ApiError && err.code === "signed-out") return null;
           throw err;
@@ -509,10 +510,17 @@ export function emotesApi({
       return cache.read("account/emotes", ask, { onFresh, wait: !cached });
     },
     // { bought, ...mine }; rejects chips (409), chips-off (403), bad-emote (400)
-    buy: (id) => call("account/emotes/buy", { method: "POST", body: { id } }),
+    buy: (id) =>
+      call<"POST /account/emotes/buy">("account/emotes/buy", {
+        method: "POST",
+        body: { id },
+      }),
     // the mine answer; rejects bad-fav (400)
     setFav: (fav) =>
-      call("account/emotes/fav", { method: "PUT", body: { fav } }),
+      call<"PUT /account/emotes/fav">("account/emotes/fav", {
+        method: "PUT",
+        body: { fav },
+      }),
   };
 }
 

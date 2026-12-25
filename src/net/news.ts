@@ -9,6 +9,7 @@
 //   await n.seen(ids)     the same answer, those gifts marked seen
 //   giftsOf(answer)       the answer's gifts, in its order (oldest first), only those
 //                         this page can show
+import type { ApiAnswers } from "./api-answers.ts";
 import { apiCall, ApiError } from "./api.ts";
 
 export function newsApi({
@@ -18,19 +19,28 @@ export function newsApi({
   base?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  const call = (path, opts: any = {}) =>
-    apiCall({ base, call: path, fetch, credentials: "same-origin", ...opts });
+  const call = <T extends keyof ApiAnswers>(path: string, opts: any = {}) =>
+    apiCall<ApiAnswers[T]>({
+      base,
+      call: path,
+      fetch,
+      credentials: "same-origin",
+      ...opts,
+    });
   return {
     async mine() {
       try {
-        return await call("account/news");
+        return await call<"GET /account/news">("account/news");
       } catch (err) {
         if (err instanceof ApiError && err.code === "signed-out") return null;
         throw err;
       }
     },
     seen: (ids) =>
-      call("account/news/seen", { method: "POST", body: { ids: [...ids] } }),
+      call<"POST /account/news/seen">("account/news/seen", {
+        method: "POST",
+        body: { ids: [...ids] },
+      }),
   };
 }
 

@@ -11,6 +11,7 @@
 // page's engine; the embed, which loads the engine only once there is a replay, passes
 // `check: null` and checks it after (src/embed/embed.ts). `sealed`: a shared match
 // against the computer, a pitch that is watched and never joined.
+import type { ApiAnswers } from "../net/api-answers.ts";
 import { apiCall } from "../net/api.ts";
 import { isReplay } from "../net/lobby.ts";
 import { readTag } from "../net/tags.ts";
@@ -76,7 +77,7 @@ export function lookupReplay({
   n?: any;
   fetch?: any;
 }) {
-  return apiCall({
+  return apiCall<ApiAnswers["GET /replay"]>({
     base: url,
     call: "replay",
     query: n ? { pitch: code, n: String(n) } : { pitch: code },

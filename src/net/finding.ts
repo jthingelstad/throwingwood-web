@@ -17,6 +17,7 @@
 // The words a person reads are FIND_WORDS, in one place (docs/SYSTEM.md "Words").
 // "Bot" is the word in these new pieces (Jamie, 2026-12-08: "'bot' is a better name than
 // 'computer'"); the rest of the game says "computer" until the rename lands everywhere.
+import type { ApiAnswers, OwnGame } from "./api-answers.ts";
 import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
 import { readTag, tagApi } from "./tags.ts";
@@ -363,15 +364,21 @@ export function findingApi({
   base?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  const call = (name, opts: any = {}) =>
-    apiCall({ base, call: name, fetch, credentials: "same-origin", ...opts });
+  const call = <T extends keyof ApiAnswers>(name: string, opts: any = {}) =>
+    apiCall<ApiAnswers[T]>({
+      base,
+      call: name,
+      fetch,
+      credentials: "same-origin",
+      ...opts,
+    });
   const path = (code) => `pitch/${encodeURIComponent(code)}/place`;
   return {
     // POST account/card-token: { card, expires }; `pitch`, the pitch it is for (API.md
     // "The device in use": an act there keeps this device the one in use)
     // and `watch`: a watcher's card, which never makes this device the one in use
     cardToken(pitch = null, watch = false) {
-      return call("account/card-token", {
+      return call<"POST /account/card-token">("account/card-token", {
         method: "POST",
         ...(pitch
           ? { body: { pitch, ...(watch ? { watch: true } : {}) } }
@@ -380,12 +387,16 @@ export function findingApi({
     },
     // POST account/use-here: USE HERE, this device is the one in use from now
     useHere() {
-      return call("account/use-here", { method: "POST" });
+      return call<"POST /account/use-here">("account/use-here", {
+        method: "POST",
+      });
     },
     // GET pitch/<code>/place: the place, or null before it has one
     async place(code) {
       try {
-        return (await call(path(code))).place ?? null;
+        return (
+          (await call<"GET /pitch/{code}/place">(path(code))).place ?? null
+        );
       } catch (err) {
         // an answer that there is none: the api's no-place, any 404, or no api on
         // this page at all (nothing can be listed without one)
@@ -418,13 +429,21 @@ export function findingApi({
         listed: listed === true,
       };
       if (proof) body.proof = proof;
-      return (await call(path(code), { method: "PUT", body })).place;
+      return (
+        await call<"PUT /pitch/{code}/place">(path(code), {
+          method: "PUT",
+          body,
+        })
+      ).place;
     },
     // POST pitches (3.0, API.md "The pitch record"): a lasting pitch, signed in,
     // { name, scene, mode, point?, pin? }, or a Quick Pitch, { name, scene, quick: true }
     // -> the pitch, its `code` the api's
     async makePitch(body) {
-      return (await call("pitches", { method: "POST", body })).pitch ?? null;
+      return (
+        (await call<"POST /pitches">("pitches", { method: "POST", body }))
+          .pitch ?? null
+      );
     },
     // GET pitch/<code>: the pitch's record, or null when it has none (a pitch from
     // before 3.0). A code with no record is a 404 that may be CloudFront's HTML, so
@@ -435,7 +454,7 @@ export function findingApi({
       try {
         return (
           (
-            await call(
+            await call<"GET /pitch/{code}">(
               `pitch/${encodeURIComponent(code)}`,
               variant ? { query: { variant } } : {},
             )
@@ -449,7 +468,7 @@ export function findingApi({
     // GET pitches/near: from a point (the device's, src/net/where.ts), else by the
     // session card's city
     async near(point = null) {
-      const r = await call(
+      const r = await call<"GET /pitches/near">(
         "pitches/near",
         point ? { query: { lat: point.lat, lon: point.lon } } : {},
       );
@@ -467,7 +486,7 @@ export function findingApi({
       cache = reads(),
     }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
       const ask = async () => {
-        const r = await call("account/pitches");
+        const r = await call<"GET /account/pitches">("account/pitches");
         return Array.isArray(r.pitches)
           ? r.pitches.filter((p) => CODE.test(p?.code ?? ""))
           : [];
@@ -476,7 +495,9 @@ export function findingApi({
     },
     // The account's pitches and matches of a game mode, on every device (API.md "Modes")
     async modePitches(variant) {
-      const r = await call("account/pitches", { query: { variant } });
+      const r = await call<"GET /account/pitches">("account/pitches", {
+        query: { variant },
+      });
       return Array.isArray(r.pitches)
         ? r.pitches.filter((p) => CODE.test(p?.code ?? ""))
         : [];
@@ -485,12 +506,12 @@ export function findingApi({
     // this player may have begun long before the last ones. A later page that fails
     // leaves the list at what came.
     async modeGames(variant, { pages = 5 }: { pages?: number } = {}) {
-      const games = [];
-      let cursor;
+      const games: OwnGame[] = [];
+      let cursor: string | undefined;
       for (let i = 0; i < pages; i++) {
-        let r;
+        let r: ApiAnswers["GET /account/games"];
         try {
-          r = await call("account/games", {
+          r = await call<"GET /account/games">("account/games", {
             query: cursor ? { variant, cursor } : { variant },
           });
         } catch (err) {
@@ -506,17 +527,22 @@ export function findingApi({
     // The modes' badges with this account's counts (API.md "Mode badges"):
     // { groups, badges, levels }, for an account that has a mode; 403 for any other
     modeBadges() {
-      return call("account/badges", { query: { variant: "any" } });
+      return call<"GET /account/badges">("account/badges", {
+        query: { variant: "any" },
+      });
     },
     // PUT pitch/<code>/scene (3.0): the owner changes the pitch's scene -> the pitch
     // as its owner reads it
     async setScene(code, scene) {
       return (
         (
-          await call(`pitch/${encodeURIComponent(code)}/scene`, {
-            method: "PUT",
-            body: { scene },
-          })
+          await call<"PUT /pitch/{code}/scene">(
+            `pitch/${encodeURIComponent(code)}/scene`,
+            {
+              method: "PUT",
+              body: { scene },
+            },
+          )
         ).pitch ?? null
       );
     },
@@ -533,9 +559,12 @@ export function findingApi({
     ) {
       const query: Record<string, any> = { sort };
       if (cursor) query.cursor = cursor;
-      const r = await call(`pitch/${encodeURIComponent(code)}/players`, {
-        query,
-      });
+      const r = await call<"GET /pitch/{code}/players">(
+        `pitch/${encodeURIComponent(code)}/players`,
+        {
+          query,
+        },
+      );
       return {
         players: Array.isArray(r.players) ? r.players : [],
         total: Number.isSafeInteger(r.total) ? r.total : 0,
@@ -549,10 +578,13 @@ export function findingApi({
     async openAgain(code) {
       return (
         (
-          await call(`pitch/${encodeURIComponent(code)}/open-again`, {
-            method: "POST",
-            body: {},
-          })
+          await call<"POST /pitch/{code}/open-again">(
+            `pitch/${encodeURIComponent(code)}/open-again`,
+            {
+              method: "POST",
+              body: {},
+            },
+          )
         ).pitch ?? null
       );
     },
@@ -562,15 +594,18 @@ export function findingApi({
     },
     // GET account/watch: the pitches the player follows (401 signed out)
     async watching() {
-      const r = await call("account/watch");
+      const r = await call<"GET /account/watch">("account/watch");
       return Array.isArray(r.watching)
         ? r.watching.filter((w) => CODE.test(w?.code ?? ""))
         : [];
     },
     watch(code) {
-      return call(`account/watch/${encodeURIComponent(code)}`, {
-        method: "PUT",
-      });
+      return call<"PUT /account/watch/{code}">(
+        `account/watch/${encodeURIComponent(code)}`,
+        {
+          method: "PUT",
+        },
+      );
     },
     unwatch(code) {
       return call(`account/watch/${encodeURIComponent(code)}`, {

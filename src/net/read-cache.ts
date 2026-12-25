@@ -243,9 +243,9 @@ export function createReadCache({
 
   return {
     // scopeOf(value): for the account's own answer, the id it names (null: signed out)
-    read(
-      key,
-      load,
+    read<T>(
+      key: string,
+      load: () => Promise<T>,
       {
         freshMs: fresh = freshMs,
         onFresh = null,
@@ -258,7 +258,7 @@ export function createReadCache({
         scopeOf?: any;
         wait?: boolean;
       } = {},
-    ) {
+    ): Promise<T> {
       const e = entry(key);
       if (wait || e.value === undefined)
         return ask(key, e, load, onFresh, scopeOf, wait);
@@ -322,9 +322,11 @@ export function afterWrite(
   if (acct) cache.put("account", acct);
 }
 
+export type ReadCache = ReturnType<typeof createReadCache>;
+
 // The page's one cache.
-let shared = null;
-export function reads() {
+let shared: ReadCache | null = null;
+export function reads(): ReadCache {
   if (shared) return shared;
   shared = createReadCache();
   onWrite((w) => afterWrite(shared, w));

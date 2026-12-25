@@ -25,11 +25,12 @@
 // Each rejects an ApiError (src/net/api.ts) whose code is the api's: bad-email,
 // turnstile, slow-down, expired, bad-code, signed-out, bad-name, bad-king, bad-city,
 // accounts-off, or the network's own (timeout, closed, unavailable).
+import type { ApiAnswers } from "./api-answers.ts";
 import { phrase, wordTable } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
 import { webPush } from "./web-push.ts";
 import { counter } from "./counts.ts";
-import { reads } from "./read-cache.ts";
+import { type ReadCache, reads } from "./read-cache.ts";
 
 // An account this sign-in made: the api's verify answer says so in `made` (the first
 // verify of an address makes the account; backend/api/API.md). An answer without it
@@ -83,8 +84,14 @@ export function accountApi({
   base?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  const call = (call, opts: any = {}) =>
-    apiCall({ base, call, fetch, credentials: "same-origin", ...opts });
+  const call = <T extends keyof ApiAnswers>(call: string, opts: any = {}) =>
+    apiCall<ApiAnswers[T]>({
+      base,
+      call,
+      fetch,
+      credentials: "same-origin",
+      ...opts,
+    });
   // A link, code or TV code that has run out is the api's 404 expired, and through
   // CloudFront a 404 arrives as the site's HTML /404.html (src/net/tags.ts), so on these
   // calls the status decides, never the body.
@@ -104,22 +111,35 @@ export function accountApi({
   };
   return {
     apple(operation, body) {
-      const result = call("account/apple/" + operation, { body });
+      const result = apiCall({
+        base,
+        call: "account/apple/" + operation,
+        fetch,
+        credentials: "same-origin",
+        body,
+      });
       return operation === "create" ? result.then(signedIn) : result;
     },
     startRecovery(account, email) {
-      return call("account/recovery/start", { body: { account, email } });
+      return call<"POST /account/recovery/start">("account/recovery/start", {
+        body: { account, email },
+      });
     },
     verifyRecovery(account, email, code) {
-      return call("account/recovery/verify", {
+      return call<"POST /account/recovery/verify">("account/recovery/verify", {
         body: { account, email, code },
       });
     },
     checkDisconnect(account, method) {
-      return call("account/disconnect/check", { body: { account, method } });
+      return call<"POST /account/disconnect/check">(
+        "account/disconnect/check",
+        { body: { account, method } },
+      );
     },
     disconnect(account, method) {
-      return call("account/disconnect", { body: { account, method } });
+      return call<"POST /account/disconnect">("account/disconnect", {
+        body: { account, method },
+      });
     },
     start({
       email,
@@ -132,7 +152,7 @@ export function accountApi({
       newsletter?: any;
       language?: any;
     }) {
-      return call("account/start", {
+      return call<"POST /account/start">("account/start", {
         body: {
           email: String(email ?? "").trim(),
           turnstile,
@@ -144,7 +164,9 @@ export function accountApi({
       });
     },
     link(token) {
-      return expiring(call("account/link", { query: { t: token } }));
+      return expiring(
+        call<"GET /account/link">("account/link", { query: { t: token } }),
+      );
     },
     verify(args) {
       const body = args.token
@@ -154,12 +176,16 @@ export function accountApi({
             code: cleanCode(args.code),
             intent: "existing",
           };
-      return expiring(call("account/verify", { body })).then(signedIn);
+      return expiring(
+        call<"POST /account/verify">("account/verify", { body }),
+      ).then(signedIn);
     },
     create({ email, proof }: { email?: any; proof?: any }) {
-      return expiring(call("account/create", { body: { email, proof } })).then(
-        signedIn,
-      );
+      return expiring(
+        call<"POST /account/create">("account/create", {
+          body: { email, proof },
+        }),
+      ).then(signedIn);
     },
     // { cached: true }: the kept answer at once, asked again in the background, and
     // onFresh(account|null) hears a different one (src/net/read-cache.ts)
@@ -167,10 +193,10 @@ export function accountApi({
       cached = false,
       onFresh = null,
       cache = reads(),
-    }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
+    }: { cached?: boolean; onFresh?: any; cache?: ReadCache } = {}) {
       const ask = async () => {
         try {
-          return (await call("account")).account ?? null;
+          return (await call<"GET /account">("account")).account ?? null;
         } catch (err) {
           if (err instanceof ApiError && err.code === "signed-out") return null;
           throw err;
@@ -183,7 +209,7 @@ export function accountApi({
       });
     },
     saveCard({ name, king, city }: { name?: any; king?: any; city?: any }) {
-      return call("account/card", {
+      return call<"PUT /account/card">("account/card", {
         method: "PUT",
         body: { name, king, city },
       });
@@ -191,7 +217,9 @@ export function accountApi({
     async places(q) {
       const text = String(q ?? "").trim();
       if (text.length < 2) return [];
-      const r = await call("places", { query: { q: text.slice(0, 80) } });
+      const r = await call<"GET /places">("places", {
+        query: { q: text.slice(0, 80) },
+      });
       return Array.isArray(r.places) ? r.places.slice(0, 8) : [];
     },
     async setLanguage({
@@ -203,7 +231,7 @@ export function accountApi({
       language?: any;
       deviceLanguage?: any;
     }) {
-      const answer = await call("account/language", {
+      const answer = await call<"PUT /account/language">("account/language", {
         method: "PUT",
         body: {
           account,
@@ -214,17 +242,20 @@ export function accountApi({
       return answer.account;
     },
     setNewsletter(on) {
-      return call("account/newsletter", {
+      return call<"PUT /account/newsletter">("account/newsletter", {
         method: "PUT",
         body: { on: on === true },
       });
     },
     // a game mode's "your turn" notices (API.md "Your turn"), on every device
     async setTurnNotices(on) {
-      const r = await call("account/turn-notices", {
-        method: "PUT",
-        body: { on: on === true },
-      });
+      const r = await call<"PUT /account/turn-notices">(
+        "account/turn-notices",
+        {
+          method: "PUT",
+          body: { on: on === true },
+        },
+      );
       return r.account;
     },
     async signOut(everywhere = false) {
@@ -236,22 +267,35 @@ export function accountApi({
       });
     },
     exportData() {
-      return call("account/export");
+      return call<"GET /account/export">("account/export");
     },
     // (3.0 polish) GET account/games: the account's games log, 20 a page, newest
     // first (API.md "Your games") -> { games, next }
     games(cursor = null) {
-      return call("account/games", cursor ? { query: { cursor } } : {});
+      return call<"GET /account/games">(
+        "account/games",
+        cursor ? { query: { cursor } } : {},
+      );
     },
     approveSteam(code, account) {
-      return call("account/steam/pair/approve", { body: { code, account } });
+      return call<"POST /account/steam/pair/approve">(
+        "account/steam/pair/approve",
+        { body: { code, account } },
+      );
     },
     cancelSteam(code, account) {
-      return call("account/steam/pair/cancel", { body: { code, account } });
+      return call<"POST /account/steam/pair/cancel">(
+        "account/steam/pair/cancel",
+        { body: { code, account } },
+      );
     },
     // A TV code grants a session only.
     confirmDevice(code) {
-      return expiring(call("account/tv/confirm", { body: { code } }));
+      return expiring(
+        call<"POST /account/tv/confirm">("account/tv/confirm", {
+          body: { code },
+        }),
+      );
     },
     remove() {
       return call("account", { method: "DELETE" });

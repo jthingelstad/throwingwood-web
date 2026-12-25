@@ -24,9 +24,10 @@
 // the counts the player is known to have. The badges counted across matches and cards
 // (Together, Rhythm and range) are the api's alone: they show from the next list load.
 // The server's count wins wherever they differ, and a level once shown never goes.
+import type { ApiAnswers } from "./api-answers.ts";
 import { phrase, wordTable } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
-import { reads } from "./read-cache.ts";
+import { type ReadCache, reads } from "./read-cache.ts";
 
 export const LEVEL_NAMES = wordTable({
   beginner: "Beginner",
@@ -54,8 +55,14 @@ export function badgesApi({
   base?: any;
   fetch?: (...args: any[]) => any;
 }) {
-  const call = (call, opts: any = {}) =>
-    apiCall({ base, call, fetch, credentials: "same-origin", ...opts });
+  const call = <T extends keyof ApiAnswers>(call: string, opts: any = {}) =>
+    apiCall<ApiAnswers[T]>({
+      base,
+      call,
+      fetch,
+      credentials: "same-origin",
+      ...opts,
+    });
   return {
     // { cached: true, onFresh }: the kept answer at once (src/net/read-cache.ts);
     // the badge moment never asks for it, its "before" is the api's own
@@ -63,10 +70,10 @@ export function badgesApi({
       cached = false,
       onFresh = null,
       cache = reads(),
-    }: { cached?: boolean; onFresh?: any; cache?: any } = {}) {
+    }: { cached?: boolean; onFresh?: any; cache?: ReadCache } = {}) {
       const ask = async () => {
         try {
-          return await call("account/badges");
+          return await call<"GET /account/badges">("account/badges");
         } catch (err) {
           if (err instanceof ApiError && err.code === "signed-out") return null;
           throw err;
@@ -85,7 +92,9 @@ export function badgesApi({
       proof?: any;
       forAccount?: any;
     }) {
-      return call("account/claim", { body: { pitch, n, proof, forAccount } });
+      return call<"POST /account/claim">("account/claim", {
+        body: { pitch, n, proof, forAccount },
+      });
     },
   };
 }

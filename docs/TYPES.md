@@ -51,6 +51,25 @@ variable that starts empty says what it will hold (`const out: any[] = []`).
 
 `noImplicitReturns` was tried on everything (18 findings, no bug) and left off.
 
+## Answers
+
+What the api and the engine send is typed, so a misspelt or invented field fails the
+compiler where it is read:
+
+- `src/net/api-answers.ts`: the api's answers by route. A client names the route at the
+  call: `call<"GET /account">("account")`.
+- `src/engine/answers.ts`: the engine's answers by call. `engine.call("view")` and the
+  engine's own methods have them already; a call the file does not name answers `any`.
+
+They are written by hand and held to real answers: `tests/contract/api-answers.test.mjs`
+compiles every exchange in `contract/api-exchanges.json` against its route's type, and
+`tests/engine/answers.test.mjs` plays every engine the site carries and compiles what it
+answers. A field that is missing, new or of another kind fails there. A new route needs
+its type in the same pull request.
+
+A type says what is sent, not that it arrived whole: an answer can be damaged, or come from
+a server a version ahead. Keep the checks on what comes over the network.
+
 ## A check that reads the sources
 
 Several tests and tools find source files by name (`tools/engine-calls.mjs`,
