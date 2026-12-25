@@ -10,6 +10,11 @@
   color: var(--paper);
   text-align: center;
 }
+/* over the header and the pitch while a match arrived at is made again
+   (src/net/pitch-checked.js coverRebuild); a card stands over it */
+.match-loading {
+  z-index: 3;
+}
 .loading-title {
   margin: 0;
   font-family: var(--display);
