@@ -99,6 +99,16 @@ test("the end's big time: yours, the winner's when you lost, and none for a win 
   );
   assert.equal(lost.big, "1:01.23");
   assert.match(lost.under, /^Bo Ash's time\. You had \d of 5 kubbs down\.$/);
+  // nobody's king fell in the five minutes, and the kubbs were level
+  for (const player of ["A", null])
+    assert.deepEqual(
+      big(
+        { winner: null, how: "dead heat" },
+        { ...lanes, B: { time: null, downs: 3, splits: [1, 2, 3] } },
+        player,
+      ),
+      { big: null, under: null },
+    );
   const won = big(
     { winner: "A", how: "king" },
     { ...lanes, A: { time: 50000 } },
