@@ -10,23 +10,25 @@
 //                                       (tag: the game's, "#K7QM3RXT", or null: 3.0)
 //   gameWords(line)                  -> "Game 2 · Lucky Larch won · 18 turns"
 
+import type { Sides } from "../engine/answers.ts";
+import type { KeptGame } from "../net/api-answers.ts";
 import { localeFor, phrase, sentence } from "../game/translate.ts";
 import { readTag } from "../net/tags.ts";
 
 export const MOST_GAMES = 9999; // the api's bound on a match number
 
-export function gameInHash(hash) {
+export function gameInHash(hash: string) {
   const m = /^#([1-9][0-9]{0,3})$/.exec(hash ?? "");
   return m ? Number(m[1]) : null;
 }
 
-export const gameLink = (origin, code, n) =>
+export const gameLink = (origin: any, code: any, n: any) =>
   `${origin}/p/${code}${n ? `#${n}` : ""}`;
 
 // The api's lines, each checked: a whole number, an end time, a side or none, and
 // names the engine passes (names: src/game/names.ts; anything else is the side's
 // default). Sorted by game, one line a game.
-export function gameLines(answer, names: any = null) {
+export function gameLines(answer: Record<string, any>, names: any = null) {
   const list = Array.isArray(answer?.games) ? answer.games : [];
   const seen = new Set<any>();
   const out: any[] = [];
@@ -36,7 +38,7 @@ export function gameLines(answer, names: any = null) {
     if (!Number.isInteger(n) || n < 1 || n > MOST_GAMES || seen.has(n))
       continue;
     seen.add(n);
-    const side = (k) => {
+    const side = (k: string) => {
       const t = g.names?.[k];
       return typeof t === "string" && names?.teamPasses?.(t, 1)
         ? t
@@ -54,12 +56,15 @@ export function gameLines(answer, names: any = null) {
   return out.sort((a, b) => a.n - b.n);
 }
 
-const turnsWord = (t) => (t === 1 ? phrase("1 turn") : sentence`${t} turns`);
+const turnsWord = (t: number) =>
+  t === 1 ? phrase("1 turn") : sentence`${t} turns`;
 
-export function gameWords(line) {
+export function gameWords(line: KeptGame) {
   const parts = [sentence`Game ${line.n}`];
   parts.push(
-    line.winner ? sentence`${line.names[line.winner]} won` : phrase("Over"),
+    line.winner
+      ? sentence`${(line.names as Record<string, any>)[line.winner]} won`
+      : phrase("Over"),
   );
   if (line.turn) parts.push(turnsWord(line.turn));
   return parts.join(" · ");
@@ -81,7 +86,7 @@ export function gameWords(line) {
 export const EVENING_GAP_MS = 60 * 60 * 1000;
 export const STREAK_FROM = 3;
 
-export function evenings(lines) {
+export function evenings(lines: KeptGame[]) {
   const sorted = [...(lines ?? [])].sort((a, b) => a.n - b.n);
   const out: any[] = [];
   let cur: any = null;
@@ -103,17 +108,17 @@ export function evenings(lines) {
   return out.reverse();
 }
 
-export function tonight(lines, now = Date.now()) {
+export function tonight(lines: KeptGame[], now = Date.now()) {
   const last = evenings(lines)[0];
   if (!last || last.end === null || now - last.end > EVENING_GAP_MS)
     return null;
   return { ...last.wins };
 }
 
-export const tonightWords = (t) =>
+export const tonightWords = (t: Sides<number>) =>
   sentence`Tonight: Team A ${t.A} · Team B ${t.B}`;
 
-export function streaks(lines) {
+export function streaks(lines: KeptGame[]) {
   const marks = new Map<any, any>();
   for (const e of evenings(lines)) {
     let side: any = null;
@@ -135,7 +140,7 @@ export function streaks(lines) {
 
 // An evening's heading: "TONIGHT · TEAM A 2 · TEAM B 1", or its day's
 // ("TUESDAY 8 DEC · TEAM A 4 · TEAM B 1").
-export function eveningTitle(e, now = Date.now()) {
+export function eveningTitle(e: Record<string, any>, now = Date.now()) {
   const score = sentence`TEAM A ${e.wins.A} · TEAM B ${e.wins.B}`;
   if (e.end !== null && now - e.end <= EVENING_GAP_MS)
     return sentence`TONIGHT · ${score}`;

@@ -15,7 +15,7 @@ export const DOOR_WORDS = wordTable({
 // "open", or why not: "disabled" (paused), or "soon" (this page has no such mode, or its
 // engine does not play it yet).
 export function doorTo(
-  variant,
+  variant: string | null,
   {
     engine = true,
     disabled = false,
@@ -32,7 +32,7 @@ export function doorTo(
 //   returning()   what was begun before the pause may finish: a game kept on this device,
 //                 or a link to a pitch (the pitch server says whether this player's may)
 export async function openDoor(
-  variant,
+  variant: string | null,
   {
     engine = true,
     disabled = () => false,

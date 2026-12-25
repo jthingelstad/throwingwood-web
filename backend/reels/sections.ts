@@ -29,10 +29,10 @@ import {
   revStep,
 } from "./verify.ts";
 
-const no = (why, step) => ({ ok: false, why, step });
+const no = (why: string, step: string) => ({ ok: false, why, step });
 
 // What a section's replay did, as the whole check says it, or null when all of it held.
-function stepOf(info, last) {
+function stepOf(info: Record<string, any>, last: boolean) {
   if (info.refusedAt != null) return "refused";
   if (info.forged) return "computer";
   if (info.outOfBounds) return "bounds";
@@ -98,7 +98,10 @@ export async function checkSection({
 
 // The start as the whole check holds it: the engine's own first snapshot of its options, and
 // the computer the replay names the one the match plays.
-function startStep(e, { head, variant }: { head?: any; variant?: any }) {
+function startStep(
+  e: Engine,
+  { head, variant }: { head?: any; variant?: any },
+) {
   let setup = head.setup ?? null;
   if (typeof head.start === "string") {
     if (e.call("checkStart", { start: head.start })?.ok !== true)
@@ -117,9 +120,9 @@ function startStep(e, { head, variant }: { head?: any; variant?: any }) {
 }
 
 // One section played: { step } when it does not hold, else what it knows of the game's facts.
-function playSection(e, s, first) {
+function playSection(e: Engine, s: Record<string, any>, first: boolean) {
   const last = s.to === undefined;
-  const log = s.log.map((x, i) => ({
+  const log = s.log.map((x: Record<string, any>, i: number) => ({
     a: x?.a,
     // from Home only a mode's last hash has to be the device's own (verify.ts verifyMode)
     h:
@@ -129,7 +132,7 @@ function playSection(e, s, first) {
     ...(s.home ? {} : byIn(x)),
   }));
   const notTheirs = holdSenders(e, log);
-  const load = (from, part) => {
+  const load = (from: Record<string, any>, part: Record<string, any>[]) => {
     e.call("replayLoad", {
       ...from,
       log: part,
@@ -148,7 +151,9 @@ function playSection(e, s, first) {
     : { start: whole(e, s.from) };
   // a race is closed only once every computer lane is done: asked of the race as it was
   // just before the `close`, so nothing is played twice for it
-  const close = s.variant ? log.findIndex((x) => x.a?.act === "close") : -1;
+  const close = s.variant
+    ? log.findIndex((x: Record<string, any>) => x.a?.act === "close")
+    : -1;
   let rest = log;
   let start = from;
   let info;
@@ -225,7 +230,7 @@ function playSection(e, s, first) {
 // packed (snapshotTransfer), and only that is expanded; any other text is itself. The
 // section that ends on a position and the one that begins from it read the same text here,
 // so they hold it to the same bytes.
-const whole = (e, text) =>
+const whole = (e: Engine, text: string) =>
   text.includes('"k1:') && e.has("snapshotTransfer")
     ? e.call("snapshotExpand", { snap: text }).snap
     : text;
@@ -235,13 +240,13 @@ const whole = (e, text) =>
 // position when it is asked for the facts of the match resigned there, which plays nothing.
 // How far behind makes a win a comeback is its own number too, read from the engine that
 // played the match.
-function watcher(e, facts) {
+function watcher(e: Engine, facts: { date: string; where: string }) {
   const behind: Record<string, any> = {};
   const turns = new Map<any, any>();
   const comebackFrom = e.lua.global.get("tw").web.badgefacts.BEHIND;
   if (!Number.isInteger(comebackFrom)) throw new Error("no BEHIND");
   return {
-    look(snap) {
+    look(snap: string) {
       const out = e.call("badges.facts", {
         ...facts,
         start: snap,
@@ -250,10 +255,12 @@ function watcher(e, facts) {
       // a side cannot resign here (kubbs to raise): the next throw's position has the same
       // baseline, and batons begin only at a throw
       if (out?.ok !== true) return;
-      out.seats.forEach((seat) => {
+      out.seats.forEach((seat: Record<string, any>) => {
         behind[seat.side] = Math.max(behind[seat.side] ?? 0, seat.behind);
       });
-      const tight = out.seats.map((seat) => seat.tightDrills);
+      const tight = out.seats.map(
+        (seat: Record<string, any>) => seat.tightDrills,
+      );
       if (tight.some(Boolean) && !turns.has(out.match.turns))
         turns.set(out.match.turns, tight);
     },

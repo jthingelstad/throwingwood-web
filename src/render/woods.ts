@@ -6,6 +6,8 @@
 // Every pine is one path of three tiers and a trunk; all of them are one fill, then
 // the firelit halves one more (no canvas shadow, no gradient). A look only, outside
 // the field, its variety from the renderer's own hash.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Scene } from "./types.ts";
 import { campfire } from "./campfire.ts";
 import { projectPoly } from "./camera.ts";
 import { PAINTS } from "./palette.ts";
@@ -27,7 +29,7 @@ export const WOODS = PAINTS.night.woods;
 
 // The pines round a clearing { x0, x1, y0, y1 }, made once a clearing.
 const made = new Map<any, any>();
-function pinesOf(C) {
+function pinesOf(C: { x0: number; x1: number; y0: number; y1: number }) {
   let out = made.get(C);
   if (out) return out;
   out = [];
@@ -68,7 +70,7 @@ function pinesOf(C) {
 }
 
 // A pine's silhouette into the current path: three tiers and a trunk.
-function pinePath(ctx, x, y, s) {
+function pinePath(ctx: Ctx, x: number, y: number, s: number) {
   const tw = s * 0.05;
   ctx.moveTo(x - tw, y);
   ctx.lineTo(x - tw, y - s * 0.16);
@@ -87,7 +89,7 @@ function pinePath(ctx, x, y, s) {
 }
 
 // The half of each tier toward the fire (side -1: its left on the screen, 1: right).
-function litPath(ctx, x, y, s, side) {
+function litPath(ctx: Ctx, x: number, y: number, s: number, side: number) {
   for (let i = 0; i < 3; i++) {
     const base = y - s * (0.1 + i * 0.26);
     const top = base - s * 0.44;
@@ -99,7 +101,15 @@ function litPath(ctx, x, y, s, side) {
   }
 }
 
-export function drawWoods(ctx, cam, kx, B, C, scene, time) {
+export function drawWoods(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  C: { x0: number; x1: number; y0: number; y1: number },
+  scene: Scene,
+  time: number,
+) {
   const nearest = middleDepth(cam);
   const fire = campfire(scene?.pitchFrame, null, time);
   const [fx, fy] = fire.light;
@@ -162,7 +172,7 @@ export function drawWoods(ctx, cam, kx, B, C, scene, time) {
 }
 
 // The fire's place on the screen (x only matters: which side a pine is lit on).
-function project2(cam, x, y) {
+function project2(cam: Camera, x: number, y: number) {
   const dx = x - cam.px,
     dy = y - cam.py;
   const d = dx * cam.fx + dy * cam.fy - cam.pz * cam.fz;

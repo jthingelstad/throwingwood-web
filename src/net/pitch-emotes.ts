@@ -141,7 +141,7 @@ export class PitchEmotes {
     this.botEmoteAsk({});
   }
 
-  botEmoteAsk(this: Pitch, arg) {
+  botEmoteAsk(this: Pitch, arg: any) {
     let r: any = null;
     try {
       r = this.game.engine.call("banter", arg);
@@ -168,7 +168,7 @@ export class PitchEmotes {
   }
 
   // A player's emote: a bot across may answer (a watcher's is left alone)
-  botEmoteAnswer(this: Pitch, from, id) {
+  botEmoteAnswer(this: Pitch, from: any, id: string) {
     if (!this.botEmotesMay() || this.isWatcher(from) || this.game.engine.job)
       return;
     const side = playingSide(this.ctx(), from);
@@ -176,7 +176,7 @@ export class PitchEmotes {
     this.botEmoteAsk({ emote: id, side, now: Date.now() });
   }
 
-  sendEmote(this: Pitch, id) {
+  sendEmote(this: Pitch, id: string) {
     if (!this.mayEmote() || this.emoteBar.resting()) return;
     // a tap: the game's sound may start (browsers ask for a gesture)
     this.game?.sound?.unlock();
@@ -190,7 +190,7 @@ export class PitchEmotes {
   }
 
   // Someone else's (PROTOCOL.md section 5 "emote"): in a match, at their place
-  onEmote(this: Pitch, e) {
+  onEmote(this: Pitch, e: Record<string, any>) {
     if (!this.emotesOn() || this.mode !== "match") return;
     if (!emoteCatalog().current()?.byId.has(e.id) && emoteCatalog().current())
       return; // an id this page does not know
@@ -202,7 +202,7 @@ export class PitchEmotes {
   // An emote kept for the replay offered at the match's end, as the pitch keeps it
   // (PROTOCOL.md section 5 "Kept with the game"): after action s, d ms on, by a side
   // or "w". While the log here is whole and the match runs, at most emotesKept a match.
-  keepEmote(this: Pitch, from, id) {
+  keepEmote(this: Pitch, from: string, id: string) {
     if (!this.acts || !this.emotesHere) return;
     // the match is over: the pitch tallies it, it is not in the game's replay
     if (this.game?.need?.kind === "over") return;
@@ -218,7 +218,7 @@ export class PitchEmotes {
 
   // Where a member's emote plays: a watcher's in the crowd's bubble, a player's on
   // the near side when theirs is at the bottom of this view, else the far
-  emotePlace(this: Pitch, from) {
+  emotePlace(this: Pitch, from: any) {
     if (this.isWatcher(from)) return "crowd";
     const side = playingSide(this.ctx(), from);
     return placeOf(side ?? "w", this.nearSide());
@@ -236,7 +236,7 @@ export class PitchEmotes {
 
   // A watcher's comes in from a side of the screen, the same side each time for the
   // same watcher (crowdSide), so nobody takes it for a player's
-  playEmote(this: Pitch, from, id) {
+  playEmote(this: Pitch, from: any, id: string) {
     const place = this.emotePlace(from);
     this.emotePlaces?.play(
       place,

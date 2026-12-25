@@ -100,7 +100,7 @@ function Check({
   );
 }
 
-export function offerCheck(game) {
+export function offerCheck(game: Record<string, any>) {
   if (offered || saved != null) return false;
   offered = true;
   prefs.set("controllerOffered", true);
@@ -115,7 +115,7 @@ export function showCheck(onDismiss: any = null) {
   if (open) return;
   const opener = document.activeElement as HTMLElement;
   let check: any = null,
-    view;
+    view: any;
   function close() {
     view.el.remove();
     view.unmount();
@@ -123,7 +123,7 @@ export function showCheck(onDismiss: any = null) {
     onDismiss?.();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
-  function draw(stage, result?) {
+  function draw(stage: string, result?: any) {
     const props = { stage, result, start, close, tap: check?.click };
     if (view) view.update(props);
     else {
@@ -169,11 +169,11 @@ export function showCheck(onDismiss: any = null) {
     const text = `${pass + 1} / 8 · ${clicks} ${phrase(clicks === 1 ? "tap" : "taps")}`;
     if (status.textContent !== text) status.textContent = text;
   }
-  open = { frame, close, tap: (t) => check?.click(t) };
+  open = { frame, close, tap: (t: any) => check?.click(t) };
   if (onDismiss) draw("offer");
   else start();
 }
 
 export const checkFrame = () => open?.frame();
 export const backFromCheck = () => open?.close();
-export const checkTap = (t) => open?.tap(t);
+export const checkTap = (t: number) => open?.tap(t);

@@ -313,7 +313,7 @@ const momentOff = testing && prefs.get("testMoment", null) === "off";
 const counted: any[] = [];
 if (config.mode !== "embed")
   startCounts(config.counts, {
-    onCount: (kind, name) => {
+    onCount: (kind: string, name: string) => {
       // an error report's breadcrumbs (src/net/crumbs.ts) are the counts' names too
       crumb(kind === "screen" ? "screen" : "count", name);
       if (testing) counted.push(`${kind}:${name}`);
@@ -335,7 +335,10 @@ const loading =
     ),
   );
 
-function fail(err, begun = document.body.dataset.ready === "1") {
+function fail(
+  err: Record<string, any>,
+  begun = document.body.dataset.ready === "1",
+) {
   console.error(err);
   loading.remove();
   const box = h(
@@ -425,7 +428,7 @@ const modeEngines = {
     : {}),
 };
 const access = availability({ stage4: config.stage4, base: apiUrl });
-const modesHere = (account) =>
+const modesHere = (account: Record<string, any> | null) =>
   access
     .visible(account)
     .filter((id) => config.modeEngine?.modes?.includes(id));
@@ -469,7 +472,7 @@ const neighbours = config.neighboursUrl
 // the newest engine's bundle (or on the page, `engine`, without one), the api's badge
 // calls, and signing in from a guest's card.
 let badgesCall: any = null;
-function badgesEnv(engine) {
+function badgesEnv(engine: any) {
   if (!socialOn("badges") || !socialOn("accounts") || !apiUrl()) return null;
   // a local browser test not about badges plays its matches without the moment
   if (momentOff) return null;
@@ -494,7 +497,7 @@ function badgesEnv(engine) {
           turnstile: config.turnstile ?? null,
           // signing in closes the sheet first: the first answer is the one kept;
           // the page knows who it is now (and today's guest games go with them)
-          onSignedIn: (acc) => {
+          onSignedIn: (acc: Record<string, any> | null) => {
             if (acc) setProfile(acc);
             resolve(true);
           },
@@ -579,8 +582,8 @@ const translationReport = () =>
 // each time one of them opens, while accounts are on (socialOn("accounts")); else null.
 // The account's calls go to the page's own /api, with its cookie (src/net/account.ts).
 // onAccount(account|null) hears each change besides the page's profile name.
-function accountRows(engine, names, onAccount: any = null) {
-  return (dev) =>
+function accountRows(engine: any, names: any, onAccount: any = null) {
+  return (dev: any) =>
     socialOn("accounts") && config.apiUrl
       ? accountModel({
           root: ui,
@@ -590,7 +593,7 @@ function accountRows(engine, names, onAccount: any = null) {
           turnstile: config.turnstile ?? null,
           device: dev,
           // the page's profile name follows what the account shows
-          onAccount: (a) => {
+          onAccount: (a: Record<string, any> | null) => {
             setProfile(a);
             onAccount?.(a ?? null);
           },
@@ -616,8 +619,8 @@ async function bootSignInPage() {
     api: config.apiUrl ? accountApi({ base: config.apiUrl }) : null,
     engine: () => makeEngine(),
     names: namesOf,
-    deviceName: (names) => loadName(prefs, names),
-    setDeviceName: (names, t) => saveName(prefs, names, t),
+    deviceName: (names: any) => loadName(prefs, names),
+    setDeviceName: (names: any, t: string) => saveName(prefs, names, t),
     home,
   });
   if (testing) window.__kubb = { config, counted };
@@ -662,7 +665,7 @@ async function bootTag() {
       const r = engine.call("badges.list", {}) ?? null;
       return badgeList(r?.badges ? r : (r?.value ?? null));
     },
-    watch: async (data, back) => {
+    watch: async (data: any, back: () => void) => {
       const engine = await makeEngine();
       if (!isReplay(data)) return { problem: problemText("old") };
       if (!game) {
@@ -751,7 +754,7 @@ async function bootHome() {
         saved: solo,
         level: solo?.computer ?? null,
         onSignIn: () => acct?.signIn(),
-        openCard: (row) =>
+        openCard: (row: Record<string, any>) =>
           openPitchCard(ui, {
             code: row.code,
             api: apiUrl() ? findingApi({ base: apiUrl() }) : null,
@@ -765,9 +768,9 @@ async function bootHome() {
   // everyone."): PLAY first, over the Park at rest; Pick a pitch is the Pitches tab, and
   // #pitches (or #games, Your games over it) opens on it. The bars carry who is signed
   // in, the chips and the gear.
-  const pitchQuery = (q) => `?${q}${carry ? `&${carry}` : ""}`;
+  const pitchQuery = (q: string) => `?${q}${carry ? `&${carry}` : ""}`;
   let acct: any = null;
-  let account; // undefined until the api answers
+  let account: any; // undefined until the api answers
   // settled once the account is heard, or there is none to hear (accounts off, no
   // answer): Settings opened at its own address waits for it to draw the account's rows
   let knowAccount = (_account?: any) => {};
@@ -784,7 +787,7 @@ async function bootHome() {
   const accountFor = async () => {
     const eng = await engineReady;
     const names = eng ? namesOf(eng) : null;
-    return accountRows(eng, names, (a) => acct?.set(a))(
+    return accountRows(eng, names, (a: any) => acct?.set(a))(
       prefsDevice(prefs, names, config.stage4),
     );
   };
@@ -792,18 +795,18 @@ async function bootHome() {
     pick: root,
     wideQuery: WIDE_QUERY,
     pitchHref: (q) => `/p/${makePitchCode()}${pitchQuery(q)}`,
-    park: (canvas) =>
+    park: (canvas: any) =>
       requestAnimationFrame(() => {
         openingPark(canvas, { still: true });
       }),
     // the game modes (docs/MODES.md "Home")
-    onMode: (id) => {
+    onMode: (id: any) => {
       looking = modes.find((m) => m.id === id)?.locked ? id : null;
       if (!looking) pickMode(id);
       showModes();
     },
-    onModeLevel: (id, level) => setModeLevel(id, level),
-    onHow: (mode) =>
+    onModeLevel: (id: string, level: string) => setModeLevel(id, level),
+    onHow: (mode: Record<string, any>) =>
       openHow(
         mode.mod,
         ui,
@@ -813,7 +816,7 @@ async function bootHome() {
     // Settings over the tabs (src/ui/look/settings.tsx): the device's settings, and the
     // account's rows while signed in
     openSettings: (
-      host,
+      host: any,
       { onBack, onClose }: { onBack?: any; onClose?: any },
     ) => {
       let page: any = null;
@@ -830,14 +833,14 @@ async function bootHome() {
               : null,
             onBack,
             onWrong: apiUrl() ? translationReport : null,
-            onClose: (why) => {
+            onClose: (why: string) => {
               closed = true;
               if (why !== "tab" && why !== "back") onClose?.(why);
             },
           });
         });
       return {
-        close: (why) => {
+        close: (why: any) => {
           closed = true;
           page?.close(why);
         },
@@ -845,7 +848,7 @@ async function bootHome() {
     },
     open: {
       you: async (
-        host,
+        host: any,
         {
           onClose,
           first = false,
@@ -867,7 +870,7 @@ async function bootHome() {
           onSettings: settings,
         });
       },
-      games: async (host) => {
+      games: async (host: any) => {
         const mode = modes.find((m) => m.id === pickedMode());
         if (!mode?.id || mode.locked) return null;
         // the newest, waited for a moment: else what the page already has
@@ -884,7 +887,7 @@ async function bootHome() {
           playHref: `/p/${makePitchCode()}${pitchQuery(`solo=1&variant=${mode.id}&play=1`)}`,
           notices: {
             state: apiUrl() ? noticesNow(account, push) : null,
-            onSet: async (on) => {
+            onSet: async (on: boolean) => {
               let got;
               try {
                 got = await setNotices(on, {
@@ -923,7 +926,7 @@ async function bootHome() {
           },
         };
       },
-      badges: async (host, { onClose }: { onClose?: any }) => {
+      badges: async (host: any, { onClose }: { onClose?: any }) => {
         let tab: any = null;
         // a newer answer heard before the tab is drawn is the one it opens with
         let latest: any = null;
@@ -931,7 +934,7 @@ async function bootHome() {
           // the kept badges at once; a newer answer redraws the tab
           badgesApi({ base: apiUrl() }).mine({
             cached: true,
-            onFresh: (m) => {
+            onFresh: (m: any) => {
               if (!m) return;
               latest = m;
               tab?.update(m);
@@ -983,7 +986,7 @@ async function bootHome() {
       // shop: open on the whole shop; emote: an emote to open on its card (both from
       // the gift card; not `show`, which is the shell's own)
       locker: async (
-        host,
+        host: any,
         {
           onClose,
           shop = false,
@@ -999,7 +1002,10 @@ async function bootHome() {
           defs = null;
         }
         const named = new Map(
-          (badgeList(defs)?.badges ?? []).map((b) => [b.id, b.name]),
+          (badgeList(defs)?.badges ?? []).map((b: Record<string, any>) => [
+            b.id,
+            b.name,
+          ]),
         );
         locker = openLockerTab(host, {
           api: emotesApi({ base: apiUrl() }),
@@ -1011,11 +1017,11 @@ async function bootHome() {
           chips: earned,
           mostUsed: account?.emotes ?? null,
           badgeName: (id) => named.get(id),
-          onClose: (why) => {
+          onClose: (why: any) => {
             locker = null;
             onClose?.(why);
           },
-          onChanged: (mine, { id }: { id?: any } = {}) => {
+          onChanged: (mine: Record<string, any>, { id }: { id?: any } = {}) => {
             if (!id) return emotesFavSaved(mine);
             emotesBought(id);
             // the top bar's balance is the page's one: it counts down at once from
@@ -1040,7 +1046,7 @@ async function bootHome() {
   const shownMode = () => looking ?? pickedMode();
   // the games with other people the api last listed, by mode, and asking again
   let online: Record<string, any> = {};
-  async function askOnline(id) {
+  async function askOnline(id: string) {
     if (!account || !apiUrl()) return;
     const whose = account.id;
     const got = await loadOnline(findingApi({ base: apiUrl() }), id);
@@ -1050,19 +1056,23 @@ async function bootHome() {
   }
   // what a mode's engine lets a player pick before a game, from the build (the home runs
   // no modes' engine)
-  const optionsOfMode = (id) => config.modeEngine?.options?.[id] ?? [];
+  const optionsOfMode = (id: string | number | null) =>
+    config.modeEngine?.options?.[id!] ?? [];
   const botsName = ({ level, rivals }: { level?: any; rivals?: any }) =>
     rivals > 1
       ? sentence`You vs ${rivals} ${botName(level)}s`
       : sentence`You vs ${botName(level)}`;
   // the games of a mode for its Games tab, newest first
-  const gamesOf = (id) => {
-    const at = (t) =>
+  const gamesOf = (id: string | null) => {
+    const at = (t: any) =>
       new Date(t).toLocaleDateString(localeFor("en-US"), {
         month: "short",
         day: "numeric",
       });
-    const row = (g, open): Record<string, any> => ({
+    const row = (
+      g: Record<string, any>,
+      open: boolean,
+    ): Record<string, any> => ({
       key: g.id,
       at: g.at,
       open,
@@ -1075,7 +1085,7 @@ async function bootHome() {
     });
     const kept = keptModeGame(id);
     const others = onlineRows({
-      ...online[id],
+      ...online[id!],
       here: finishedModeGames(id).map((g) => g.sent),
       bot: botName,
       words: (line, picked) => withOptions(line, optionsOfMode(id), picked),
@@ -1117,10 +1127,13 @@ async function bootHome() {
   // The paused modes with a game under way with somebody else, and its address: a game
   // that was started can always be finished. Asked once for each set of paused modes.
   let waiting: Record<string, any> = { key: null, whose: null, games: {} };
-  const modeHref = (id) => (code) => `/p/${code}${pitchQuery(`variant=${id}`)}`;
-  async function askPaused(whose) {
+  const modeHref = (id: any) => (code: any) =>
+    `/p/${code}${pitchQuery(`variant=${id}`)}`;
+  async function askPaused(whose: any) {
     const paused = config.stage4
-      ? (config.modeEngine?.modes ?? []).filter((id) => access.disabled(id))
+      ? (config.modeEngine?.modes ?? []).filter((id: string | null) =>
+          access.disabled(id),
+        )
       : [];
     const key = `${whose}:${paused.join()}`;
     if (key === waiting.key) return;
@@ -1131,15 +1144,19 @@ async function bootHome() {
     });
     if (!whose || !apiUrl() || !paused.length) return;
     const got = await Promise.all(
-      paused.map((id) =>
+      paused.map((id: string) =>
         loadOnline(findingApi({ base: apiUrl() }), id).catch(() => null),
       ),
     );
     if (mine !== waiting) return;
     mine.games = Object.fromEntries(
       paused
-        .map((id, i) => [id, got[i] && underWay(got[i], modeHref(id))])
-        .filter(([, href]) => href),
+        .map((id: any, i: number) => [
+          id,
+          (got as Record<string, any>)[i] &&
+            underWay((got as Record<string, any>)[i], modeHref(id)),
+        ])
+        .filter(([, href]: any[]) => href),
     );
     if (Object.keys(mine.games).length) drawModes();
     // one that did not answer is asked for again the next time the modes are drawn
@@ -1152,7 +1169,7 @@ async function bootHome() {
       checkingHistory = whose;
       // Kubb's games and the modes', one under way too: a friend's link may have been
       // this player's first game, and Home is the way back to it
-      const found = (games) => {
+      const found = (games: any) => {
         if (account?.id !== whose || !games?.length || access.returning())
           return;
         prefs.set("playedMatch", true);
@@ -1163,7 +1180,7 @@ async function bootHome() {
         accountApi({ base: apiUrl() })
           .games()
           .then(({ games }: { games?: any }) => found(games)),
-        ...(config.modeEngine?.modes ?? []).map((id) =>
+        ...(config.modeEngine?.modes ?? []).map((id: string) =>
           finding.modeGames(id, { pages: 1 }).then(found),
         ),
       ]).catch(() => {
@@ -1178,8 +1195,9 @@ async function bootHome() {
     // Its card only opens the saved game; it cannot create a new pitch.
     const resumeOnly = config.stage4
       ? (config.modeEngine?.modes ?? []).filter(
-          (id) =>
-            !active.includes(id) && (!!keptModeGame(id) || !!waiting.games[id]),
+          (id: string) =>
+            !active.includes(id) &&
+            (!!keptModeGame(id) || !!waiting.games[id!]),
         )
       : [];
     // a brand-new player sees the others too, locked (docs/MODES.md "Who may open one")
@@ -1193,7 +1211,7 @@ async function bootHome() {
     online = {};
     const mods = await Promise.all(
       ids.map((id) =>
-        loadMode(id).catch((err) => {
+        loadMode(id).catch((err: any) => {
           console.warn("A game mode did not load:", err);
           return null;
         }),
@@ -1265,7 +1283,10 @@ async function bootHome() {
         : null,
       modesToday: chipsShown(earned, socialOn("chips"))
         ? Object.fromEntries(
-            (earned.modes ?? []).map((m) => [m.variant, m.today]),
+            (earned.modes ?? []).map((m: Record<string, any>) => [
+              m.variant,
+              m.today,
+            ]),
           )
         : null,
       tabs: tabsNow(),
@@ -1283,7 +1304,7 @@ async function bootHome() {
       // the kept chips at once, asked again behind them (src/net/read-cache.ts)
       const answer = await chipsApi({ base: apiUrl() }).mine({
         cached: true,
-        onFresh: (fresh) => {
+        onFresh: (fresh: any) => {
           if (asked !== chipsAsked) return;
           earned = fresh ?? null;
           showWho();
@@ -1332,7 +1353,11 @@ async function bootHome() {
     }
   }
   // again(): ask at the next chance, not in five minutes; done(): no card waits or shows
-  async function askGifts(whose, again, done) {
+  async function askGifts(
+    whose: any,
+    again: (...args: any[]) => any,
+    done: (...args: any[]) => any,
+  ) {
     const api = newsApi({ base: apiUrl() });
     let answer: any = null;
     try {
@@ -1366,7 +1391,7 @@ async function bootHome() {
       cat,
       shop: lockerOn,
       locker: lockerOn,
-      onChoose: (why, view) => {
+      onChoose: (why: string, view: Record<string, any>) => {
         done();
         api
           .seen(view.ids)
@@ -1412,7 +1437,7 @@ async function bootHome() {
       knowAccount();
       return;
     }
-    const heard = (a) => {
+    const heard = (a: any) => {
       const was = account;
       account = a ?? null;
       setProfile(account);
@@ -1433,7 +1458,7 @@ async function bootHome() {
     const prefetchTabs = () => {
       if (prefetched === account?.id) return;
       prefetched = account?.id;
-      const idle = (fn) =>
+      const idle = (fn: any) =>
         typeof requestIdleCallback === "function"
           ? requestIdleCallback(fn, { timeout: 3000 })
           : setTimeout(fn, 1500);
@@ -1455,7 +1480,7 @@ async function bootHome() {
       turnstile: config.turnstile ?? null,
       root: ui,
       // a first sign-in goes on to the You tab and the profile's editor
-      openProfile: (_a, { first = false }: { first?: boolean } = {}) =>
+      openProfile: (_a: any, { first = false }: { first?: boolean } = {}) =>
         shell.show("you", { first }),
       onAccount: heard,
     })
@@ -1468,7 +1493,7 @@ async function bootHome() {
   // Your games (#games, src/ui/your-games.ts): signed in, the account's log; a guest,
   // this device's games of today
   let homeAccount: any = null;
-  const openCard = (code) =>
+  const openCard = (code: any) =>
     openPitchCard(ui, {
       code,
       api: apiUrl() ? findingApi({ base: apiUrl() }) : null,
@@ -1508,7 +1533,7 @@ async function bootHome() {
   // from when the browser's back has already changed the address.
   const gamesEl = document.querySelector<HTMLElement>("[data-your-games]");
   // The page it covers is out of the keyboard's and a screen reader's reach meanwhile.
-  const gamesOpen = (on) => {
+  const gamesOpen = (on: any) => {
     gamesEl?.classList.toggle("games-open", on);
     for (const el of gamesEl?.parentElement?.children ?? [])
       if (el !== gamesEl) (el as HTMLElement).inert = on;
@@ -1575,7 +1600,7 @@ function loadProfileOnce() {
 
 // A code that is no Kubb pitch: a mode's pitch whose link lost its `variant` opens in the
 // mode. True when the page is on its way there.
-async function openMode(code) {
+async function openMode(code: string) {
   if (!config.stage4) {
     // The socket can answer before the signed-in profile names its modes.
     await Promise.race([
@@ -1601,11 +1626,11 @@ const others = {
   ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
   on: () => others.ids().length > 0,
   // `after`: ms to wait first (Pitch.followTo)
-  go: (code, id, { after = 0, ...opts } = {}) =>
+  go: (code: string, id: string | null, { after = 0, ...opts } = {}) =>
     after
       ? goLater(pitchHref(code, id, opts), after)
       : goTo(pitchHref(code, id, opts)),
-  async open(pitch) {
+  async open(pitch: Record<string, any>) {
     const here = { variant: pitch.variant ?? null, game: pitch.gameId ?? null };
     const mods = await Promise.all(
       others.ids().map((id) => loadMode(id).catch(() => null)),
@@ -1615,10 +1640,10 @@ const others = {
       .map(access.present)
       .flatMap((mod) => gameRows(mod, here));
     // where a row goes: Kubb, a mode, or one of its games
-    const at = (id) =>
+    const at = (id: any) =>
       id === KUBB_MODE.id ? { variant: null, game: null } : rowOf(id);
     openOther(ui, [...(here.variant ? [KUBB_MODE] : []), ...games], {
-      move: (id) =>
+      move: (id: any) =>
         moveEveryone({
           room: pitch.room,
           api: findingApi({ base: apiUrl() }),
@@ -1627,11 +1652,11 @@ const others = {
         }),
       staying: async (id) => {
         const { variant, game } = at(id);
-        return (await pitch.room.whoStays(variant, game)).map((m) =>
+        return (await pitch.room.whoStays(variant, game)).map((m: any) =>
           pitch.nameOf(m),
         );
       },
-      href: (code, id) => {
+      href: (code: string, id: any) => {
         const { variant, game } = at(id);
         return pitchHref(code, variant, { game, moved: true });
       },
@@ -1641,7 +1666,7 @@ const others = {
 
 // A mode opens for everybody, a paused one only for what was begun before the pause: a game
 // kept on this device, or a pitch's own link.
-async function modeDoor(cards) {
+async function modeDoor(cards: any) {
   await switches();
   await Promise.all([loadProfileOnce(), access.refresh()]);
   const solo = params.get("solo") === "1" || lessonPage;
@@ -1669,17 +1694,21 @@ onSignedIn((account) => {
   if (account.id)
     resendPending(apiUrl(), account.id, {
       // a game mode's: Games lists it once
-      onId: (id, apiId, message) =>
-        sentModeGame(modeOfRecord(message), id, apiId),
+      onId: (
+        id: string | null,
+        apiId: string | undefined,
+        message: Record<string, any>,
+      ) => sentModeGame(modeOfRecord(message), id, apiId),
     });
   sendGuestGames({
     forAccount: account.id,
     url: apiUrl(),
-    claim: (b) => badgesApi({ base: apiUrl() }).claim(b),
-    onId: (g, apiId) => sentModeGame(g.variant, g.game, apiId),
+    claim: (b: Record<string, any>) => badgesApi({ base: apiUrl() }).claim(b),
+    onId: (g: Record<string, any>, apiId: string | undefined) =>
+      sentModeGame(g.variant, g.game, apiId),
   })
     // Your games, open while they went, loads the log again with them in it
-    .then((kept) => {
+    .then((kept: number) => {
       if (kept > 0) gamesAgain();
     })
     .catch(() => {});
@@ -1751,7 +1780,7 @@ async function boot() {
   // closing the tab mid-match asks first (src/game/leave-guard.ts)
   guardLeave(() => inPlay(game));
   attachInput!(game);
-  const howto = (onDone?) => {
+  const howto = (onDone?: any) => {
     if (!game.hand4) return showHowto(ui, game, onDone);
     if (lessonPage) reload();
     else window.open(lessonHref(variant), "_blank", "noopener");
@@ -1813,7 +1842,7 @@ async function boot() {
     // the practice pitch's Scene (the solo card has its own row)
     scene:
       mode === "practice" && !lessonPage
-        ? (s) => {
+        ? (s: string) => {
             prefs.set("practiceScene", s);
             game.practiceScene(s);
             const scene = sceneAction(currentScene(s));
@@ -1846,7 +1875,7 @@ async function boot() {
     !(game.mode === "match" && game.need && game.need.kind !== "over");
   const freshness = watchFreshness({
     release: config.release,
-    onStale: (deployed) =>
+    onStale: (deployed: Record<string, any> | null) =>
       showUpdate(ui, {
         canReload,
         changed: enginesChanged(config.release, deployed),
@@ -1926,9 +1955,9 @@ async function boot() {
     startPractice(game, cards, lessonPage ? "day" : asked);
   } else if (mod && mode === "solo") {
     // (a mode's record names the engine that plays it)
-    const recordMode = (opts) =>
+    const recordMode = (opts: any) =>
       record({ config: { ...config, engines: modeEngines }, ...opts });
-    const line = (kept) =>
+    const line = (kept: any) =>
       sentLine(findingApi({ base: apiUrl() }), mod.id, kept);
     await startModeSolo({
       game,
@@ -1976,7 +2005,7 @@ async function boot() {
               mine: true,
               usable: wholeRecord,
               profileAsked,
-              guest: (message) => ({
+              guest: (message: any) => ({
                 kind: "device",
                 at: Date.now(),
                 variant: mod.id,
@@ -2020,7 +2049,7 @@ async function boot() {
     const env = {
       sheet,
       // the test hook keeps each send's outcome
-      record: (opts) => {
+      record: (opts: any) => {
         const sent = record(opts);
         if (testing) window.__kubb.recorded.push(sent);
         return sent;
@@ -2069,7 +2098,7 @@ async function boot() {
               openSignIn(ui, {
                 api: accountApi({ base: apiUrl() }),
                 turnstile: config.turnstile ?? null,
-                onSignedIn: (acc) => {
+                onSignedIn: (acc: Record<string, any> | null) => {
                   // a mode's pitch takes the new card from here (ModePitch)
                   if (mod && acc) setProfile(acc);
                   resolve(true);
@@ -2085,7 +2114,7 @@ async function boot() {
       // the lobby asks whether this tab is behind when its players share no version
       freshness,
       // the welcome's HOW TO THROW (src/ui/welcome.ts)
-      howto: (onDone) => howto(onDone),
+      howto: (onDone: any) => howto(onDone),
       // the badge moment at a match's end, while badges are on
       badges: observing ? null : badgesEnv(game.engine),
     });
@@ -2114,15 +2143,17 @@ async function boot() {
 
 // The scene the engine takes on this page's newest engine (0.9 on), as an option for
 // newPractice and newMatch: none on an older one, which draws the day.
-const sceneOpt = (id) =>
+const sceneOpt = (id: any) =>
   takesScene({ OPTION_DEFAULTS }) ? { scene: currentScene(id) } : {};
-const currentScene = (id) =>
-  MATCH_OPTIONS?.find(([k]) => k === "scene")?.[2]?.some(([v]) => v === id)
+const currentScene = (id: string | null | undefined) =>
+  MATCH_OPTIONS?.find(([k]) => k === "scene")?.[2]?.some(
+    ([v]: any[]) => v === id,
+  )
     ? sceneId(id)
     : "day";
 
 // The hand's trial (?throw=hand): its marks' size and the swing's speed, each a press away.
-function handTrial(game) {
+function handTrial(game: Record<string, any>) {
   const size = button(
     "",
     () => {
@@ -2155,7 +2186,7 @@ function handTrial(game) {
   return h("div.tray-trial", {}, size, speed);
 }
 
-function startPractice(game, cards, asked) {
+function startPractice(game: any, cards: any, asked: string | null) {
   // the scene decides the surface (engine 1.10.0: a scene, its surface and its set
   // are one unit)
   const scene = asked ?? prefs.get("practiceScene", "day");
@@ -2170,7 +2201,7 @@ function startPractice(game, cards, asked) {
   // pressed. It was one DRILL button labelled with the mode it switched to
   // (BATONS while drilling), a Playdate menu toggle; the rail says the same
   // word as the pressed button.
-  const pick = (kubbs) => {
+  const pick = (kubbs: boolean) => {
     if (!!game.need?.drill !== kubbs)
       game.practiceDo(
         () => game.engine.setDrill(kubbs),
@@ -2237,8 +2268,8 @@ const takesThrow = () => {
 };
 
 function startSolo(
-  game,
-  cards,
+  game: any,
+  cards: any,
   {
     sheet,
     record,
@@ -2274,7 +2305,7 @@ function startSolo(
     if (wrote === "unkept") told = true;
     if (wrote || told) return;
     told = true;
-    let close;
+    let close: any;
     close = cards.notice({
       kicker: bot(YIELD_WORDS.kicker),
       title: YIELD_WORDS.title,
@@ -2289,14 +2320,14 @@ function startSolo(
   };
   // the lock on the match this tab plays (match-lock.ts), and its id
   const locks = new Map<any, any>();
-  const own = async (id) => {
+  const own = async (id: string | null) => {
     const release = await holdMatch(id);
     if (!release) return false;
     locks.set(id, release);
     told = false;
     return true;
   };
-  const letGo = (id) => {
+  const letGo = (id: any) => {
     locks.get(id)?.();
     locks.delete(id);
   };
@@ -2304,12 +2335,12 @@ function startSolo(
   // the counts of a match starting and ending (docs/ANALYTICS.md): the screen, its
   // scene and the computer's level
   let finished: any = null;
-  const countStart = (o) => {
+  const countStart = (o: Record<string, any> | null) => {
     count.screen("/solo");
     count.action("match_started_solo");
-    const scene = sceneAction(currentScene(o.scene));
+    const scene = sceneAction(currentScene(o!.scene));
     if (scene) count.action(scene);
-    const level = opponentAction(o.computer);
+    const level = opponentAction(o!.computer);
     if (level) count.action(level);
   };
   // SHARE on the end card: the match is shared (with the name picked on the share card)
@@ -2318,22 +2349,22 @@ function startSolo(
   let share: any = null;
   // the Backyard lobby (3.0 polish, src/ui/backyard.ts): you and bots, this device
   const options = () =>
-    cards.options((o) => play(o), {
+    cards.options((o: any) => play(o), {
       home,
       // your name: signed in with a profile, the profile's, with its face; else the
       // device's generated one (it changes in Settings)
       name: game.playerName,
-      onName: (f) => game.onPlayerName(f),
+      onName: (f: any) => game.onPlayerName(f),
       profile: profileName(),
       king: profileKing(),
       onProfile,
       // ?scene= over the saved one; the pitch behind shows the pick
       scene: asked,
-      onScene: (id) => game.showScene(id),
+      onScene: (id: any) => game.showScene(id),
       game,
       takesThrow: takesThrow(),
     });
-  let releaseSlot;
+  let releaseSlot: any;
   const occupied = () => {
     releaseSlot?.();
     releaseSlot = null;
@@ -2347,7 +2378,7 @@ function startSolo(
       test: "solo-elsewhere",
     });
   };
-  const play = async (o) => {
+  const play = async (o: Record<string, any> | null) => {
     if (config.stage4) {
       if (releaseSlot) return;
       // a newer version's match in the slot stops no other match (NEWER_SAVE_WORDS)
@@ -2364,33 +2395,33 @@ function startSolo(
     game.showScene(null); // the match's own view carries it now
     // signed in with a profile, the match is played under the profile's name, typed
     // (engine 3.0.1 on) or made; else the device's (src/game/profile.ts playedName)
-    const you = playedName(game.names, profileName(), o.name);
+    const you = playedName(game.names, profileName(), o!.name);
     const now = new Date();
     // the Backyard's lineup (src/game/backyard.ts): 1 v 1 is the match against the
     // computer as it always was; bigger sides seat each bot as a computer player
-    const side = matchTeams(o.lineup ?? lineupOf(o), {
+    const side = matchTeams(o!.lineup ?? lineupOf(o), {
       name: you,
       level: game.level,
       // the person's throw (engine 1.3 on): this game's, from the Backyard, else the
       // device's
-      ...throwEntry(o.throw ?? game.throwLevel, takesThrow()),
+      ...throwEntry(o!.throw ?? game.throwLevel, takesThrow()),
     });
     game.newMatch({
       seed: Math.floor(Math.random() * 2 ** 31),
       teams: side.teams,
       ...(side.cpu ? { cpu: side.cpu } : {}),
       ...(takesComputer() ? { computer: side.computer } : {}),
-      ...sceneOpt(o.scene),
+      ...sceneOpt(o!.scene),
       first: "A",
-      opening: o.opening,
-      raising: o.raising,
-      wind: o.wind,
-      surface: o.surface,
-      set: o.set,
+      opening: o!.opening,
+      raising: o!.raising,
+      wind: o!.wind,
+      surface: o!.surface,
+      set: o!.set,
       // the throw to go (engine 1.4): on unless the card turned it off
-      ...(takesTogo() ? { togo: o.togo !== "off" && !togoOff } : {}),
+      ...(takesTogo() ? { togo: o!.togo !== "off" && !togoOff } : {}),
       // Kubb Stacking (engine 3.3): off unless the card turned it on
-      ...(takesStacking() && o.stacking === "on" ? { stacking: true } : {}),
+      ...(takesStacking() && o!.stacking === "on" ? { stacking: true } : {}),
       start: startStamp(now),
     });
     countStart(o);
@@ -2398,7 +2429,7 @@ function startSolo(
       keep(!config.stage4 || newerKept(engines.carried()));
     else if (config.stage4) occupied();
   };
-  game.onNeed = (need) => {
+  game.onNeed = (need: Record<string, any>) => {
     cards.tick(game);
     if (need.kind === "over") {
       // sent once (the trail is marked), kept apart until the api has kept it; the
@@ -2422,7 +2453,7 @@ function startSolo(
         record: recording ? record : null,
         badges: trail?.kind === "match" ? badges : null,
         profileAsked,
-        guest: (msg) => soloGuest(need, msg),
+        guest: (msg: any) => soloGuest(need, msg),
         release: letGo,
       });
       share?.destroy();
@@ -2459,7 +2490,7 @@ function startSolo(
           extras.card?.setGuest(extras.guest);
         };
         if (profileSignedIn() === false) strip();
-        recorded.then((reward) => {
+        recorded.then((reward: Record<string, any> | null) => {
           if (!chipsShown(reward, socialOn("chips"))) return;
           extras.chips = matchPayment(reward);
           if (extras.chips) extras.card?.setChips(extras.chips);
@@ -2483,7 +2514,7 @@ function startSolo(
             extras.badges = [
               changes,
               {
-                open: (id) =>
+                open: (id: any) =>
                   openBadges(ui, { list, mine: me.after ?? {}, start: id }),
               },
             ];
@@ -2498,7 +2529,7 @@ function startSolo(
   // link), REPLAY (the match played again here, src/replay/player.ts) and
   // PLAY AGAIN (the Backyard). A face opens that player's sheet.
   const soloEnd = (
-    need,
+    need: any,
     {
       share: sh,
       overSnap,
@@ -2511,7 +2542,7 @@ function startSolo(
     const sides: any = soloSides(game.trail?.start, {
       name,
       face: signed ? { card: { king: profileKing() } } : {},
-      open: (who) => {
+      open: (who: Record<string, any>) => {
         let list: any = null;
         try {
           list = game.engine.call("badges.list", {});
@@ -2550,7 +2581,11 @@ function startSolo(
   };
   // REPLAY on the end card: the match played again from its start on this pitch, then
   // BACK TO THE PITCH puts the finished match and its end card back.
-  const soloReplay = (overSnap, overTrail, extras) => {
+  const soloReplay = (
+    overSnap: any,
+    overTrail: Record<string, any>,
+    extras: Record<string, any>,
+  ) => {
     extras.card = null;
     cards.close();
     const p = new ReplayPlayer({
@@ -2558,7 +2593,7 @@ function startSolo(
       root: ui,
       data: {
         start: overTrail.start,
-        log: overTrail.actions.map((a, i) => ({
+        log: overTrail.actions.map((a: any, i: number) => ({
           a,
           h: overTrail.hashes?.[i] ?? undefined,
         })),
@@ -2575,7 +2610,7 @@ function startSolo(
         p.destroy();
         const back = game.onNeed;
         let shown = false;
-        game.onNeed = (n) => {
+        game.onNeed = (n: Record<string, any>) => {
           if (n?.kind !== "over" || shown) return;
           shown = true;
           soloEnd(n, { share, overSnap, overTrail, extras });
@@ -2593,7 +2628,7 @@ function startSolo(
   };
   // A guest's game on this device, for Your games and to send again at sign-in
   // (src/net/guest-games.ts): the result from the person's side, the bots by name.
-  const soloGuest = (need, message) => {
+  const soloGuest = (need: Record<string, any>, message: any) => {
     const sides: any = soloSides(game.trail?.start, { name: game.playerName });
     const me = sides.me ?? "A";
     const them = me === "A" ? "B" : "A";
@@ -2601,15 +2636,17 @@ function startSolo(
     return {
       kind: "device",
       won: w === "A" || w === "B" ? w === me : null,
-      vs: sides[them].map((p) => p.name),
-      with: sides[me].filter((p) => p.bot).map((p) => p.name),
+      vs: sides[them].map((p: Record<string, any>) => p.name),
+      with: sides[me]
+        .filter((p: Record<string, any>) => p.bot)
+        .map((p: Record<string, any>) => p.name),
       scene: startScene(game.trail?.start),
       message,
     };
   };
   // A guest's SIGN IN on the end card: signed in, the match goes again with the cookie
   // for the api to keep and count.
-  const keepSolo = async (b, message) => {
+  const keepSolo = async (b: Record<string, any>, message: any) => {
     if (!(await b.signIn())) return null;
     if (!message() || !apiUrl() || !profileId()) return null;
     const ok = await resendGame({
@@ -2624,14 +2661,21 @@ function startSolo(
   // match again, with the cookie, for the api to count).
   // Guest or not comes from the account (profileSignedIn), never from a badges call that
   // failed: a call that fails twice shows no moment (momentSelf).
-  const soloInputs = (trail) => ({
+  const soloInputs = (trail: Record<string, any>) => ({
     start: trail.start,
-    log: trail.actions.map((a, i) => ({
+    log: trail.actions.map((a: any, i: number) => ({
       a,
       h: trail.hashes?.[i] ?? undefined,
     })),
   });
-  const soloMoment = async (b, inputs, facts, message, open, self) => {
+  const soloMoment = async (
+    b: Record<string, any>,
+    inputs: any,
+    facts: any,
+    message: any,
+    open: any,
+    self: any,
+  ) => {
     const { guest, mine } = self;
     return runBadgeMoment({
       root: ui,
@@ -2680,16 +2724,16 @@ function startSolo(
     game.newPractice({ surface: kept.surface, ...sceneOpt(kept.scene) });
     options();
   };
-  const resume = async (offered) => {
+  const resume = async (offered: Record<string, any> | null) => {
     if (config.stage4) {
       releaseSlot = await takeSlot("kubb", offered, offeredSave);
       if (!releaseSlot) return occupied();
     }
-    if (!(await own(offered.id))) return config.stage4 ? occupied() : begin();
+    if (!(await own(offered!.id))) return config.stage4 ? occupied() : begin();
     // The card may have stayed open while another tab played and closed.
     const save = readSave(engines.carried());
-    if (save?.id !== offered.id) {
-      letGo(offered.id);
+    if (save?.id !== offered!.id) {
+      letGo(offered!.id);
       return config.stage4 ? occupied() : begin();
     }
     // a match kept on an older engine the page carries goes on on that engine
@@ -2736,7 +2780,7 @@ function startSolo(
     const words = old ? OLD_SAVE_WORDS : NEWER_SAVE_WORDS;
     const kept = soloSaved(asked ? { scene: asked } : null);
     game.newPractice({ surface: kept.surface, ...sceneOpt(kept.scene) });
-    let close;
+    let close: any;
     close = cards.notice({
       kicker: bot(words.kicker),
       title: words.title,
@@ -2815,8 +2859,8 @@ export const watchTune = {
 // The Game runs unattended: a timer steps it while the tab is hidden. No
 // match is sent or kept (Jamie, 2026-12-24).
 function startWatch(
-  game,
-  cards,
+  game: any,
+  cards: any,
   { sheet, menu, asked }: { sheet?: any; menu?: any; asked?: any },
 ) {
   game.seat = { sides: [], cpu: true };
@@ -2835,7 +2879,10 @@ function startWatch(
     cards.close();
     const o = soloSaved();
     const now = new Date();
-    const team = (name) => ({ name, players: [{ name, level: o.computer }] });
+    const team = (name: string) => ({
+      name,
+      players: [{ name, level: o.computer }],
+    });
     game.newMatch({
       seed: Math.floor(Math.random() * 2 ** 31),
       teams: { A: team("North"), B: team("South") },
@@ -2855,7 +2902,7 @@ function startWatch(
     });
     first = first === "A" ? "B" : "A";
   };
-  game.onNeed = (need) => {
+  game.onNeed = (need: Record<string, any>) => {
     cards.tick(game);
     if (need.kind !== "over") return;
     cards.winner(need, {
@@ -2876,7 +2923,7 @@ function startWatch(
 
 // The view while watching: the wide view (the default) or the thrower's, and the
 // free camera in the wide view (src/ui/watch-view.ts, docs/OBSERVER.md).
-function watchView(game, menu) {
+function watchView(game: any, menu: any) {
   new WatchView({ game, ui, menu }).on();
 }
 
@@ -2907,7 +2954,8 @@ else {
     cache: reads(),
     store: prefs,
     languages: preferred(),
-    save: (body) => accountApi({ base: apiUrl() }).setLanguage(body),
+    save: (body: Record<string, any>) =>
+      accountApi({ base: apiUrl() }).setLanguage(body),
   });
 }
 const documentLanguage = () => {

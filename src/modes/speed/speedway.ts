@@ -7,6 +7,8 @@
 //
 // The rivals' pitches are drawn from the race (race.ts, rivals.ts). Room is kept for more
 // lanes than two (LANES): a lane with nobody in it stands set up and still.
+import type { Ctx, Edges, Ground, Scene } from "../../render/types.ts";
+import type { Camera, Item } from "../../engine/answers.ts";
 import { sentence } from "../../game/translate.ts";
 import { projectPoly } from "../../render/camera.ts";
 import {
@@ -74,18 +76,18 @@ export const tune = {
 export const LANES = [-2, -1, 0, 1, 2];
 
 // A lane's colour: yours, theirs, then the rest.
-const laneColour = (n) =>
+const laneColour = (n: number) =>
   PAINT.lanes[n === 0 ? 0 : n === 1 ? 1 : n === -1 ? 2 : n === 2 ? 3 : 4];
 
 // The second game: the rival on the pitch beside yours, its lane's letter (n: -1 to your
 // left, 1 to your right), or null: nobody's pitch, or another game.
-const rivalAt = (race, n) =>
+const rivalAt = (race: Record<string, any>, n: number) =>
   race?.view?.many && Math.abs(n) === 1
     ? (race.beside()[n === 1 ? 1 : 0] ?? null)
     : null;
 
 // A pitch's colour: its rival's own where one plays on it, else the place's.
-function pitchColour(race, n) {
+function pitchColour(race: Record<string, any>, n: number) {
   // (the lane a watcher sees has its own colour too)
   const L = n === 0 && race?.watch ? race.side : rivalAt(race, n);
   return L ? race.colour(L) : laneColour(n);
@@ -108,8 +110,14 @@ const STAKES = [0, 4, 8].flatMap((y) =>
 );
 
 // A lane's ground: turf, its lines, and its colour across the near end.
-function laneGround(colour) {
-  return (ctx, cam, kx, B, p) => {
+function laneGround(colour: string) {
+  return (
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    B: Edges,
+    p: Record<string, any>,
+  ) => {
     groundRect(ctx, cam, p.x - 2.5, p.y, p.x + 2.5, p.y + 8, PAINT.turf);
     for (let i = 0; i < 5; i += 2)
       groundRect(
@@ -138,7 +146,17 @@ function laneGround(colour) {
 }
 
 // A wall: a vertical quad from (x0, y0) to (x1, y1), floor to `top`.
-function wall(ctx, cam, x0, y0, x1, y1, top, fill, z0 = 0) {
+function wall(
+  ctx: Ctx,
+  cam: Camera,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  top: number,
+  fill: string | CanvasGradient | CanvasPattern,
+  z0 = 0,
+) {
   const p = projectPoly(
     cam,
     [x0, x1, x1, x0],
@@ -155,7 +173,7 @@ function wall(ctx, cam, x0, y0, x1, y1, top, fill, z0 = 0) {
 }
 
 // The box round a flat quad's points on the screen.
-const boxOf = (p) => {
+const boxOf = (p: any) => {
   let x0 = Infinity,
     y0 = Infinity,
     x1 = -Infinity,
@@ -173,18 +191,26 @@ let WALLS: any = null; // the walls set out, once
 
 // The hall: its walls (hall.ts), the lane lines and each lane's run-out
 // on the floor, and each lane's timing board.
-function drawHall(ctx, cam, kx, B, race, turned, walls) {
+function drawHall(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  race: Record<string, any>,
+  turned: boolean,
+  walls: (...args: any[]) => any,
+) {
   const W = tune.wallY;
   const S = tune.sideX;
   const H = tune.wallH;
-  const f = (y) => (turned ? 8 - y : y);
-  const fx = (x) => (turned ? -x : x);
+  const f = (y: number) => (turned ? 8 - y : y);
+  const fx = (x: number) => (turned ? -x : x);
   // the walls that face the camera, the far one last (the boards stand before it)
   const { far, side } = (WALLS ??= {
     far: setOut(2 * S, tune.spacing, H),
     side: setOut(W - tune.backY, tune.sideBay, H),
   });
-  walls(ctx, cam, (c) => {
+  walls(ctx, cam, (c: Ctx) => {
     for (const [x0, y0, x1, y1, layers] of [
       [fx(-S), f(tune.backY), fx(S), f(tune.backY), far],
       [fx(-S), f(tune.backY), fx(-S), f(W), side],
@@ -206,7 +232,13 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
   LANES.forEach((n) => {
     const x = fx(n * tune.spacing);
     const colour = pitchColour(race, n);
-    const strip = (x0, y0, x1, y1, fill) =>
+    const strip = (
+      x0: number,
+      y0: number,
+      x1: number,
+      y1: number,
+      fill: string,
+    ) =>
       groundRect(
         ctx,
         cam,
@@ -384,7 +416,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
   }
 }
 
-function drawCeiling(ctx, cam, kx, B) {
+function drawCeiling(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   skyGradient(ctx, cam, B, PAINT.ceiling.top, PAINT.ceiling.low);
 }
 
@@ -396,8 +428,8 @@ export function makeSpeedway({
   const field = race ? makeField(race, { reduced }) : null;
   const walls = makeStill();
   // a rival's sent kubbs in their senders' colours, as yours are
-  const sentPaint = (pieces) =>
-    pieces.map((q) =>
+  const sentPaint = (pieces: any[]) =>
+    pieces.map((q: Record<string, any>) =>
       q.owner ? { ...q, wood: woodOf(race.colour(q.owner)) } : q,
     );
   return {
@@ -412,9 +444,22 @@ export function makeSpeedway({
     ownRough: true,
     throwEdge: true, // a light place: the throw's marks each on a dark edge (throw-hud.ts)
     sky: drawCeiling,
-    beyond: (ctx, cam, kx, B, G, scene) =>
-      drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B", walls),
-    scenery: (ctx, cam, kx, B, G, scene) => {
+    beyond: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawHall(ctx, cam, kx, B, race, scene?.pitchFrame === "B", walls),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => {
       const turned = scene?.pitchFrame === "B";
       const set = setOf(scene?.set || "usa");
       const still = turned ? STILL_FAR : STILL;
@@ -436,7 +481,9 @@ export function makeSpeedway({
             ? []
             : still;
         if (beside)
-          pieces = pieces.filter((q) => q.kind !== "stake").concat(STAKES);
+          pieces = pieces
+            .filter((q: Record<string, any>) => q.kind !== "stake")
+            .concat(STAKES);
         pitches.push({
           id: n,
           x: (turned ? -n : n) * tune.spacing,
@@ -468,18 +515,25 @@ export function makeSpeedway({
       );
       field?.ground(ctx, cam, kx, B, turned);
     },
-    pieces: field ? (items) => field.pieces(items) : undefined,
+    pieces: field ? (items: Item[]) => field.pieces(items) : undefined,
     afterPieces: field
-      ? (ctx, cam, kx, B, scene, shown) =>
+      ? (
+          ctx: Ctx,
+          cam: Camera,
+          kx: number,
+          B: Edges,
+          scene: Scene,
+          shown: any[],
+        ) =>
           field.tags(
             ctx,
             cam,
             kx,
-            shown.map((s) => s.item),
+            shown.map((s: Record<string, any>) => s.item),
           )
       : undefined,
   };
 }
 
 // Whether the middle of the hall is ahead of the camera (tests).
-export const ahead = (cam) => middleDepth(cam) > 0;
+export const ahead = (cam: Camera) => middleDepth(cam) > 0;

@@ -5,6 +5,7 @@
 // /t/<TAG>.
 //
 //   findTagForm({ go, value })   -> the form; go(code) is given the 8 characters
+import type { Action } from "../engine/answers.ts";
 import { wordTable } from "../game/translate.ts";
 import { h } from "./dom.ts";
 import { readTag, tagCode } from "../net/tags.ts";
@@ -17,7 +18,7 @@ export const FIND_TAG_TEXT = wordTable({
 });
 const T = FIND_TAG_TEXT;
 
-export const tagPagePath = (text) => {
+export const tagPagePath = (text: string) => {
   const code = tagCode(readTag(text));
   return code ? `/t/${code}` : null;
 };
@@ -46,7 +47,7 @@ export function findTagForm({ go, value = "" }: { go?: any; value?: string }) {
     "form.find-tag",
     {
       "data-test": "find-tag",
-      onsubmit: (e) => {
+      onsubmit: (e: Action) => {
         e.preventDefault();
         const tag = readTag(input.value);
         if (!tag) {

@@ -20,13 +20,13 @@ export const VERDICT = wordTable({
 });
 
 // Whether a race was between people: only one of those is ever found too close.
-export const amongPeople = (view) =>
+export const amongPeople = (view: Record<string, any>) =>
   Object.values(view?.lanes ?? {}).filter((l) => !l.cpu).length > 1;
 
 // Whether a race that is over could be found too close (the engine's tooCloseLate): two
 // people or more in it, and in King Race both kings down, both out, or the time up with
 // both still in; in the second game, nobody left in.
-export function mayBeTooClose(view) {
+export function mayBeTooClose(view: Record<string, any>) {
   const lanes = Object.values(view?.lanes ?? {});
   if (!amongPeople(view)) return false;
   if (view.many || view.how === "out") return lanes.every((l) => l.out);
@@ -36,7 +36,11 @@ export function mayBeTooClose(view) {
 
 // What the card says of one too close to call: `place` for a player of the second game who
 // was out before the last two. The line of pay is left out where the row pays nothing.
-export function tooCloseHead(view, row, side) {
+export function tooCloseHead(
+  view: Record<string, any>,
+  row: { chips: number },
+  side: string,
+) {
   const n = Object.keys(view?.lanes ?? {}).length;
   const place = view?.many ? view.lanes?.[side]?.place : null;
   return {
@@ -55,7 +59,12 @@ export function tooCloseHead(view, row, side) {
 // you won and your finish, as the card says them), and it is asked for after the card has
 // gone. No row, one too close to call, or one of another run: not kept. Returns what stops
 // the waiting, for a card whose run is not the match's after all.
-export function whenItStands(view, paid, mine, keep) {
+export function whenItStands(
+  view: Record<string, any>,
+  paid: Record<string, any> | null,
+  mine: { time: number; won: boolean },
+  keep: (...args: any[]) => any,
+) {
   if (!amongPeople(view)) {
     keep();
     return () => {};
@@ -63,7 +72,7 @@ export function whenItStands(view, paid, mine, keep) {
   if (!paid?.row) return () => {}; // (somebody only watching: not their time)
   let stopped = false;
   paid.stay = true;
-  paid.row.then((row) => {
+  paid.row.then((row: Record<string, any> | null) => {
     if (stopped || !row || row.how === TOO_CLOSE) return;
     if ((row.won === true) === mine.won && row.time === mine.time) keep();
   });
@@ -77,14 +86,14 @@ export function whenItStands(view, paid, mine, keep) {
 // say("stands"), or say("close", row). `paid`: the card's line of what the game paid, whose
 // `row` is a promise of the game's row (none for a race this device keeps itself).
 export function watchVerdict(
-  view,
-  paid,
-  say,
+  view: Record<string, any>,
+  paid: Record<string, any> | null,
+  say: (...args: any[]) => any,
   { hold = HOLD }: { hold?: number } = {},
 ) {
   let done = false;
   let state: any = null;
-  const go = (next, row?) => {
+  const go = (next: string, row?: Record<string, any> | null) => {
     if (done || state === next) return;
     state = next;
     say(next, row);
@@ -92,7 +101,7 @@ export function watchVerdict(
   const held = !!paid?.row && mayBeTooClose(view);
   go(held ? "held" : "stands");
   const timer = held ? setTimeout(() => go("stands"), hold * 1000) : null;
-  paid?.row?.then((row) => {
+  paid?.row?.then((row: Record<string, any> | null) => {
     clearTimeout(timer!);
     go(row?.how === TOO_CLOSE ? "close" : "stands", row);
   });

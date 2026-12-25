@@ -12,14 +12,14 @@
 //   setFrames(fn)                         tests: what runs a frame (null: the browser's)
 
 import { localeFor } from "../game/translate.ts";
-const count = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const count = (n: number) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export function reducedMotion() {
   return !!globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 }
 
 // A count is quick for a few chips and never longer than about a second and a half.
-export function countMs(from, to) {
+export function countMs(from: number, to: number) {
   const d = Math.abs(Number(to) - Number(from));
   if (!d) return 0;
   return Math.round(Math.min(1400, 450 + 180 * Math.log10(1 + d)));
@@ -27,17 +27,17 @@ export function countMs(from, to) {
 
 // What asks for the next frame: the browser's requestAnimationFrame, or a test's clock.
 let frames: any = null;
-export function setFrames(fn) {
+export function setFrames(fn: ((...args: any[]) => any) | null) {
   frames = fn;
 }
 
 // eases out, so the last chips land slowly and the number settles
-const ease = (t) => 1 - Math.pow(1 - t, 3);
+const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
 export function countTo(
-  el,
-  from,
-  to,
+  el: Record<string, any>,
+  from: number,
+  to: number,
   {
     ms = countMs(from, to),
     format = count,
@@ -53,7 +53,7 @@ export function countTo(
   let stopped = false;
   let start: any = null;
   el.classList.add("counting");
-  const step = (now) => {
+  const step = (now: number) => {
     if (stopped) return;
     start ??= now;
     const t = Math.min(1, (now - start) / ms);
@@ -72,7 +72,12 @@ export function countTo(
 
 // A copy of `picture` (an element, cloned) laid over the page at rect `from`, moved and
 // shrunk to rect `to`, then removed. Resolves when it lands.
-export function flyTo(picture, from, to, { ms = 650 }: { ms?: number } = {}) {
+export function flyTo(
+  picture: Record<string, any>,
+  from: Record<string, any>,
+  to: Record<string, any>,
+  { ms = 650 }: { ms?: number } = {},
+) {
   const doc = globalThis.document;
   if (!picture || !from || !to || !doc || reducedMotion())
     return Promise.resolve();
@@ -121,7 +126,7 @@ export function flyTo(picture, from, to, { ms = 650 }: { ms?: number } = {}) {
 }
 
 // A one-shot CSS animation on `el`, played again even when the class is on already.
-export function bump(el, cls = "bump") {
+export function bump(el: Record<string, any>, cls = "bump") {
   if (!el || reducedMotion()) return;
   el.classList.remove(cls);
   void el.offsetWidth;

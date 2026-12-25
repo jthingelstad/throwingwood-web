@@ -1,7 +1,7 @@
 # TypeScript
 
 `src/` and `backend/` are TypeScript since December 2026. `npm run types` runs the check
-(`tsc -p .`, about two seconds, then the stricter folders); `npm run check` and CI's
+(`tsc -p .`, about two seconds); `npm run check` and CI's
 static part run it too.
 
 ## What is and is not TypeScript
@@ -28,17 +28,14 @@ static part run it too.
 
 ## How strict it is
 
-The conversion was scripted, so it is loose: parameters without a type are `any`
-(`strict` is off). It catches a wrong name,
-a missing or extra argument, an option nothing takes, a dead import and a dead branch, and in
-`.tsx` an attribute of the wrong type: Preact sets `draggable="false"` as a property, where
-the text "false" means true, so it is `draggable={false}`. It
-does not catch a wrong value passed to a parameter that has no type.
+`tsconfig.json` has `strict` on for all of `src/` and `backend/`: everything has a type,
+written or worked out, and a value that can be missing is handled before it is used. One part
+of `strict` is off: a caught error is `any` (`useUnknownInCatchVariables`).
 
-The folders listed in `tools/types.mjs` (`backend/api` and `backend/pitch-server` so far)
-are held to more: everything there has a type, written or worked out (`noImplicitAny`). To tighten the rest, type the
-parameters of the modules you change (about 7,100 have none) and add the folder to that list
-once it has none left.
+An input written `any` or `Record<string, any>` still takes anything. That says its shape has
+not been described yet: name it when you change the code. In `.tsx` an attribute of the wrong
+type is caught too: Preact sets `draggable="false"` as a property, where the text "false"
+means true, so it is `draggable={false}`.
 
 ## The api's own shapes
 
@@ -57,9 +54,19 @@ unions, so an effect or an event with a wrong or missing field fails the compile
 client sent (`Message`), the lobby document (`Doc`) and what an older server stored
 (`Stored`) are open on purpose: check each field before using it.
 
+## The game's own shapes
+
+`src/game/types.ts` names what the match screen's parts hand each other (the screen's
+`Layout`, a throw's `Plan`, the `Stroke` under way) and `src/net/types.ts` what the players
+of a pitch share (the lobby `Doc`, a `Member`, a `Lineup`, a message's `Frame`).
+`src/render/types.ts` names what the drawing code hands itself (the canvas `Ctx`, the
+screen's `Edges`, the `Scene`) and `src/modes/types.ts` the `ModeContext` a mode talks to. The
+canvas a scene is drawn on is a `CanvasView`; the engine's own `View` is what it answers
+about the match.
+
 ## Missing values
 
-`strictNullChecks` is on for everything the check covers: a value that may be `null` or
+A value that may be `null` or
 `undefined` must be checked before it is used. An array or a variable that starts empty
 says what it will hold (`const out: any[] = []`), and a helper that always throws is typed
 `never`. Write `!` only where a check elsewhere has already

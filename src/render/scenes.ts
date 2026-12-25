@@ -40,6 +40,9 @@
 // list more), and so is an id the engine does not list. Every surface that draws
 // a match (the game, its replay and embed, the art tools)
 // draws it through one Stage (below). docs/SCENES.md.
+import type { Ctx, Scene } from "./types.ts";
+import type { Camera } from "../engine/answers.ts";
+import type { CanvasView } from "../game/types.ts";
 import { phrase } from "../game/translate.ts";
 import { makeCourt } from "./court.ts";
 import { makeMars } from "./mars.ts";
@@ -57,7 +60,7 @@ import { pieceKeys } from "./piece-keys.ts";
 
 export const DAY = { id: "day" };
 
-const MAKERS = {
+const MAKERS: Record<string, any> = {
   beach: makeBeach,
   night: makeNight,
   neon: makeNeon,
@@ -66,11 +69,11 @@ const MAKERS = {
   bw: makeMono,
   court: makeCourt,
   mars: makeMars,
-  snow: (opts) => ({ ...makeMinnesota(opts), id: "snow" }),
+  snow: (opts: Record<string, any>) => ({ ...makeMinnesota(opts), id: "snow" }),
 };
 
-export function sceneOf(id, opts: any = {}) {
-  const make = MAKERS[id];
+export function sceneOf(id: string | null | undefined, opts: any = {}) {
+  const make = MAKERS[id!];
   return make ? make(opts) : DAY;
 }
 
@@ -84,14 +87,14 @@ export const SCENES = [
   "bw",
 ];
 // A carried engine still lists its own catalogue. Its options never come from this table.
-const SWITCHED = new Set(Object.keys(MAKERS));
+const SWITCHED = new Set<any>(Object.keys(MAKERS));
 
 // The names a player sees come from the engine's rows (pitch.optionRows); this
 // table is the same words for the places that have no engine at hand (the address
 // switch's checks, the server's tests) and is held to the engine's by a test. The
 // stored ids of three are older than their names: day is Park, night Camping, neon
 // Techno (the owner, 2026-11-22: "Park camping and techno.").
-export const SCENE_NAMES = {
+export const SCENE_NAMES: Record<string, any> = {
   day: "Park",
   beach: "Beach",
   night: "Camping",
@@ -101,19 +104,22 @@ export const SCENE_NAMES = {
   bw: "Black & White",
 };
 
-export const sceneName = (id) =>
-  phrase({ court: "Court", mars: "Mars", snow: "Snow" }[id] ?? SCENE_NAMES[id]);
+export const sceneName = (id: string | null | undefined) =>
+  phrase(
+    { court: "Court", mars: "Mars", snow: "Snow" }[id!] ?? SCENE_NAMES[id!],
+  );
 
 // A scene id as this client draws it: a known one, else "day".
-export const sceneId = (id) => (SWITCHED.has(id) ? id : "day");
+export const sceneId = (id: string | null | undefined) =>
+  SWITCHED.has(id) ? id : "day";
 
 // Does engine constants `k` (src/net/lobby.ts engineConstants) take a scene?
 // Engine 0.9 on: `scene` is one of its OPTION_DEFAULTS.
-export const takesScene = (k) =>
+export const takesScene = (k: any) =>
   !!k?.OPTION_DEFAULTS && "scene" in k.OPTION_DEFAULTS;
 
 // The look for a scene id, or null for the day (and any id not known here).
-export function lookOf(id, opts: any = {}) {
+export function lookOf(id: string | null | undefined, opts: any = {}) {
   return SWITCHED.has(id) ? sceneOf(id, opts) : null;
 }
 
@@ -136,11 +142,15 @@ export const spinTune = {
   swingFull: 100,
 };
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 // How much of a spin to draw for a piece that turned from pose a to pose b in one
 // frame (each { qw, qx, qy, qz }): 0 to 1.
-export function spinAmount(a, b, kind = "kubb") {
+export function spinAmount(
+  a: Record<string, any>,
+  b: Record<string, any>,
+  kind = "kubb",
+) {
   const q1 = [a.qw ?? 1, a.qx ?? 0, a.qy ?? 0, a.qz ?? 0];
   const q2 = [b.qw ?? 1, b.qx ?? 0, b.qy ?? 0, b.qz ?? 0];
   // the turn between them in the world: d = q2 * conj(q1)
@@ -184,7 +194,10 @@ const reducedMotion = () =>
 // A sliced throw may not have a finished recording. New engines identify its
 // subjects in the shown frame. Older recordings name the two opening throws
 // separately; the singular "togo" is a recording label, never a piece.
-export function playbackProjectileIds(shown, recording) {
+export function playbackProjectileIds(
+  shown: Record<string, any> | null,
+  recording: Record<string, any>,
+) {
   if (Array.isArray(shown?.projectileIds)) return shown.projectileIds;
   if (recording?.projectiles)
     return [recording.projectiles.A?.id, recording.projectiles.B?.id].filter(
@@ -222,7 +235,7 @@ export class Stage {
     this.look = makePark({ reduced });
     this.fx = null;
   }
-  use(id) {
+  use(id: string | null | undefined) {
     const want = SWITCHED.has(id) ? id : "day";
     if (want === this.id && (want !== "day" || this.look)) return false;
     this.useLook(
@@ -232,7 +245,7 @@ export class Stage {
     );
     return true;
   }
-  useLook(look) {
+  useLook(look: Record<string, any> | null) {
     this.look = look && look.id !== "day" ? look : null;
     this.id = !this.look || this.look.id === "park" ? "day" : this.look.id;
     // a scene brings its own effects (makeFx), or the stardust's numbers
@@ -243,20 +256,20 @@ export class Stage {
         : null;
     if (this.skin) skinPage(this.look);
   }
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     this.fx?.watch(rec);
     this.poses = new Map<any, any>();
     this.spins = null;
   }
   // A shown frame of the throw: the effects, and each piece's spin since the frame
   // before (spinAmount).
-  observe(items, t) {
+  observe(items: Record<string, any>[], t: number) {
     this.fx?.observe(items, t);
     const was = this.poses || new Map();
     const now = new Map<any, any>();
     let spins: any = null;
     const keys = pieceKeys(items);
-    (items || []).forEach((it, i) => {
+    (items || []).forEach((it: Record<string, any>, i: number) => {
       const key = keys[i];
       if (!it || it.kind === "stake" || key == null) return;
       const pose = {
@@ -278,7 +291,7 @@ export class Stage {
     this.spins = spins;
   }
   // Between throws: nothing spins.
-  tick(dt) {
+  tick(dt: number) {
     this.fx?.tick(dt);
     this.spins = null;
   }
@@ -288,17 +301,17 @@ export class Stage {
     this.poses = null;
   }
   // The items with each spinning piece's spin and pose the frame before.
-  spun(items) {
+  spun(items: any) {
     if (!this.spins || !items) return items;
     const keys = pieceKeys(items);
-    return items.map((it, i) => {
+    return items.map((it: Record<string, any>, i: number) => {
       const s = keys[i] == null ? null : this.spins.get(keys[i]);
       return s ? { ...it, spin: s.spin, from: s.from } : it;
     });
   }
   // With no look (useLook(null)), exactly drawWorld's picture
   // (tests/render/scene-day.test.mjs); the day is that picture in the Park.
-  draw(ctx, view, camera, scene, time = 0) {
+  draw(ctx: Ctx, view: CanvasView, camera: Camera, scene: Scene, time = 0) {
     const items = this.spun(scene.items);
     const sc = items === scene.items ? scene : { ...scene, items };
     if (!this.look) return drawWorld(ctx, view, camera, sc);
@@ -314,11 +327,11 @@ export class Stage {
 // The address switch: the scene id `?scene=` names ("day" too), or null
 // when it names none this client draws. Only the exact lower-case name is
 // taken.
-export function sceneFromQuery(search, rows) {
+export function sceneFromQuery(search: string, rows: any[][] | undefined) {
   const want = new URLSearchParams(search || "").get("scene");
   if (
     rows &&
-    !rows.find(([k]) => k === "scene")?.[2].some(([id]) => id === want)
+    !rows.find(([k]) => k === "scene")?.[2].some(([id]: any[]) => id === want)
   )
     return null;
   return want === "day" || SWITCHED.has(want!) ? want : null;
@@ -329,7 +342,7 @@ export function sceneFromQuery(search, rows) {
 // every token built on another resolves with it. No skin: the day's.
 const skinned = new Set<any>();
 export function skinPage(
-  look,
+  look: Record<string, any>,
   root: any = globalThis.document?.documentElement,
 ) {
   const skin = look?.skin || null;

@@ -11,6 +11,9 @@
 // thrower, the target circle), every hard shadow (one fill; none for the
 // stakes, as on the Playdate), the pieces in depth order, the planned arc in
 // the air.
+import type { Camera, Item } from "../engine/answers.ts";
+import type { CanvasView } from "../game/types.ts";
+import type { Ctx, Edges, Ground, Scene, Terrain } from "./types.ts";
 import {
   oppositeEndCamera,
   viewFit,
@@ -162,7 +165,7 @@ const FACES = [
 
 // ---------- small helpers ----------
 
-function hash(n) {
+function hash(n: number) {
   n = n ^ 61 ^ (n >>> 16);
   n = Math.imul(n, 9);
   n ^= n >>> 4;
@@ -170,14 +173,14 @@ function hash(n) {
   n ^= n >>> 15;
   return (n >>> 0) / 4294967296;
 }
-function hashStr(s) {
+function hashStr(s: string) {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++)
     h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
-function mix(a, b, t) {
+function mix(a: string, b: string, t: number) {
   const pa = parseInt(a.slice(1), 16),
     pb = parseInt(b.slice(1), 16);
   const r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
@@ -186,7 +189,7 @@ function mix(a, b, t) {
   return "#" + ((1 << 24) | (r << 16) | (g << 8) | bl).toString(16).slice(1);
 }
 const shadeCache = new Map<any, any>();
-function shaded(color) {
+function shaded(color: string) {
   // a paint on the face away from the light
   let s = shadeCache.get(color);
   if (!s) {
@@ -196,7 +199,7 @@ function shaded(color) {
   return s;
 }
 
-function matrix(qw, qx, qy, qz) {
+function matrix(qw: number, qx: number, qy: number, qz: number) {
   // core/quat.toMatrix: columns are the local axes in the world
   return [
     1 - 2 * (qy * qy + qz * qz),
@@ -212,7 +215,7 @@ function matrix(qw, qx, qy, qz) {
 }
 
 // 2D convex hull (monotone chain) of flat points [x0, y0, x1, y1, ...].
-function hull(pts) {
+function hull(pts: any) {
   const n = pts.length / 2;
   const idx: any[] = [];
   for (let i = 0; i < n; i++) idx.push(i);
@@ -220,7 +223,7 @@ function hull(pts) {
     (a, b) => pts[2 * a] - pts[2 * b] || pts[2 * a + 1] - pts[2 * b + 1],
   );
   const out: any[] = [];
-  const cross = (o, a, b) =>
+  const cross = (o: number, a: number, b: number) =>
     (pts[2 * a] - pts[2 * o]) * (pts[2 * b + 1] - pts[2 * o + 1]) -
     (pts[2 * a + 1] - pts[2 * o + 1]) * (pts[2 * b] - pts[2 * o]);
   for (const i of idx) {
@@ -245,7 +248,7 @@ function hull(pts) {
   return out;
 }
 
-function polyPath(ctx, flat) {
+function polyPath(ctx: Record<string, any>, flat: number[]) {
   ctx.moveTo(flat[0], flat[1]);
   for (let i = 2; i < flat.length; i += 2) ctx.lineTo(flat[i], flat[i + 1]);
   ctx.closePath();
@@ -255,11 +258,16 @@ function polyPath(ctx, flat) {
 
 // Everything about a piece that its pose and kind decide: half extents,
 // the rotation, the eight world corners, its shadow outline on the ground.
-export function solid(item, cam, k = 1, profile?) {
+export function solid(
+  item: Record<string, any>,
+  cam: Camera | null | undefined,
+  k = 1,
+  profile?: Record<string, any>,
+) {
   let [hx, hy, hz] =
     item.kind === "board" || item.kind === "rock" || item.kind === "campfire"
       ? [item.hx, item.hy, item.hz]
-      : SIZES[item.kind] || SIZES.kubb;
+      : (SIZES as Record<string, any>)[item.kind] || SIZES.kubb;
   if (profile) {
     hx = hy = profile.r ?? profile.w / 2;
     hz = (profile.h ?? profile.length) / 2;
@@ -315,7 +323,11 @@ export function solid(item, cam, k = 1, profile?) {
   };
 }
 
-function shadowOutline(s, lt: any = DAYLIGHT, terrain: any = null) {
+function shadowOutline(
+  s: Record<string, any>,
+  lt: any = DAYLIGHT,
+  terrain: any = null,
+) {
   const v = s.outline ?? s.W;
   const pts: any[] = [];
   for (let k = 0; k < v.length / 3; k++) {
@@ -340,7 +352,11 @@ function shadowOutline(s, lt: any = DAYLIGHT, terrain: any = null) {
 // parts them most (or, for boxes that touch or overlap, the one that
 // overlaps least: pieces in contact). Pure geometry: exact for convex boxes
 // that do not interpenetrate.
-export function frontOf(a, b, cam) {
+export function frontOf(
+  a: Record<string, any>,
+  b: Record<string, any>,
+  cam: Camera,
+) {
   const axes = [...a.axes, ...b.axes];
   for (const u of a.axes)
     for (const v of b.axes) {
@@ -379,7 +395,7 @@ export function frontOf(a, b, cam) {
   const bSide = cb >= ca ? camS > plane : camS < plane;
   return bSide ? 1 : -1;
 }
-function dot(a, b) {
+function dot(a: number[], b: number[]) {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
@@ -387,9 +403,15 @@ function dot(a, b) {
 // for every pair whose screen boxes overlap by frontOf (a topological sort;
 // a cycle, which convex pieces cannot make unless they interpenetrate, falls
 // back to the depth order). Returns indices into `solids`.
-export function depthOrder(solids, cam, boxes?) {
+export function depthOrder(
+  solids: Record<string, any>[],
+  cam: Camera,
+  boxes?: number[][],
+) {
   const n = solids.length;
-  const d = solids.map((s) => depthOf(cam, s.c[0], s.c[1], s.c[2]));
+  const d = solids.map((s: Record<string, any>) =>
+    depthOf(cam, s.c[0], s.c[1], s.c[2]),
+  );
   const base = [...Array(n).keys()].sort((i, j) => d[j] - d[i]);
   const rank = new Array(n);
   base.forEach((i, r) => (rank[i] = r));
@@ -437,7 +459,7 @@ export function depthOrder(solids, cam, boxes?) {
 // ---------- the ground ----------
 
 const roughCache = new Map<any, any>();
-function roughPoints(surface) {
+function roughPoints(surface: string) {
   let pts = roughCache.get(surface);
   if (pts) return pts;
   pts = [];
@@ -456,11 +478,23 @@ function roughPoints(surface) {
   return pts;
 }
 
-function groundQuad(cam, x0, y0, x1, y1) {
+function groundQuad(
+  cam: Camera,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+) {
   return projectPoly(cam, [x0, x1, x1, x0], [y0, y0, y1, y1], null, 4);
 }
 
-function fillGround(ctx, cam, xs, ys, color) {
+function fillGround(
+  ctx: Ctx,
+  cam: Camera,
+  xs: number[],
+  ys: number[],
+  color: string,
+) {
   const p = projectPoly(cam, xs, ys, null, xs.length);
   if (p.length < 6) return;
   ctx.fillStyle = color;
@@ -471,7 +505,17 @@ function fillGround(ctx, cam, xs, ys, color) {
 
 // A scene's hooks (src/render/scenes.ts) are called with (ctx, cam, kx, B,
 // G, scene) where kx is the frame's scale and G the scene's ground paint.
-function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
+function drawGround(
+  ctx: Ctx,
+  cam: Camera,
+  B: Edges,
+  scene: Scene,
+  G: Ground,
+  kx: number,
+  lk: Record<string, any> | null,
+  terrain: Terrain | null,
+  fire: Record<string, any> | null,
+) {
   const coast = lk?.shore;
   const turned = scene.pitchFrame === "B";
   const sceneryCam = coast != null && turned ? oppositeEndCamera(cam) : cam;
@@ -489,7 +533,7 @@ function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
   // a scene whose ground ends round the pitch (a clearing) draws it itself
   const clear = lk?.clearing || null;
   if (clear) {
-    lk.rough(ctx, cam, kx, B, G, scene);
+    lk!.rough(ctx, cam, kx, B, G, scene);
     filled = true;
   } else if (hl > 0.05) {
     const hx = cam.fx / hl,
@@ -612,14 +656,20 @@ function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
     }
   }
   drawTerrain(ctx, cam, B, G, terrain, lk?.ownRough);
-  if (fire) drawFirelight(ctx, cam, fire, terrain, lk.clearing);
+  if (fire) drawFirelight(ctx, cam, fire, terrain, lk!.clearing);
   if (lk?.lightGround) lk.lightGround(ctx, cam, kx, B, G, scene);
 
   // the lines: true width on the ground, never under lineMinPx
   const segs = lineSegments(scene);
   const paint = terrain?.cells.length
-    ? (ctx, cam, segs, color, width, minPx) =>
-        paintTerrainLines(ctx, cam, segs, color, width, minPx, terrain)
+    ? (
+        ctx: Ctx,
+        cam: Camera,
+        segs: number[][],
+        color: string,
+        width: number | undefined,
+        minPx: number | undefined,
+      ) => paintTerrainLines(ctx, cam, segs, color, width, minPx, terrain)
     : paintLines;
   if (lk?.lines) lk.lines(ctx, cam, kx, segs, G, paint);
   else paint(ctx, cam, segs, G.line);
@@ -630,14 +680,15 @@ function drawGround(ctx, cam, B, scene, G, kx, lk, terrain, fire) {
 
 // The field lines as segments on the ground: the sidelines, the baselines,
 // the dashed centre line and the advantage line when there is one.
-export function lineSegments(scene) {
+export function lineSegments(scene: Record<string, any>) {
   const segs: any[] = [];
-  const line = (x0, y0, x1, y1) => segs.push([x0, y0, x1, y1]);
+  const line = (x0: number, y0: number, x1: number, y1: number) =>
+    segs.push([x0, y0, x1, y1]);
   line(-2.5, 0, -2.5, 8);
   line(2.5, 0, 2.5, 8);
   line(-2.5, 0, 2.5, 0);
   line(-2.5, 8, 2.5, 8);
-  const dashed = (y, on, off) => {
+  const dashed = (y: number, on: number, off: number) => {
     for (let x = -2.5; x < 2.5; x += on + off)
       line(x, y, Math.min(2.5, x + on), y);
   };
@@ -654,10 +705,10 @@ export function lineSegments(scene) {
 // The lines in one colour, `width` metres across on the ground (the day's
 // tune.lineWidth by default), never under `minPx` frame px.
 function paintLines(
-  ctx,
-  cam,
-  segs,
-  color,
+  ctx: Ctx,
+  cam: Camera,
+  segs: number[][],
+  color: string,
   width = tune.lineWidth,
   minPx = tune.lineMinPx,
 ) {
@@ -704,13 +755,13 @@ function paintLines(
 // Drape the painted width and its far-distance centre stroke on the same
 // sampled skin. Split at the pitch sampling distance to follow changes of grade.
 function paintTerrainLines(
-  ctx,
-  cam,
-  segs,
-  color,
+  ctx: Ctx,
+  cam: Camera,
+  segs: number[][],
+  color: string,
   width = tune.lineWidth,
   minPx = tune.lineMinPx,
-  terrain,
+  terrain: Terrain,
 ) {
   const w = width / 2;
   const strokes: any[] = [];
@@ -754,7 +805,7 @@ function paintTerrainLines(
 
 // ---------- marks on the ground and in the air ----------
 
-function groundCircle(cam, x, y, r, n = 48) {
+function groundCircle(cam: Camera, x: number, y: number, r: number, n = 48) {
   const xs: any[] = [],
     ys: any[] = [];
   for (let i = 0; i < n; i++) {
@@ -765,7 +816,14 @@ function groundCircle(cam, x, y, r, n = 48) {
   return groundPolygon(cam, xs, ys);
 }
 
-function strokeTwice(ctx, kx, path, edge, color, width) {
+function strokeTwice(
+  ctx: Ctx,
+  kx: number,
+  path: (...args: any[]) => any,
+  edge: string,
+  color: string,
+  width: number,
+) {
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
   ctx.strokeStyle = edge;
@@ -778,7 +836,13 @@ function strokeTwice(ctx, kx, path, edge, color, width) {
   ctx.stroke();
 }
 
-function drawKeepOut(ctx, cam, kx, keepOut, terrain) {
+function drawKeepOut(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  keepOut: { r: number; x: number; y: number }[],
+  terrain: Terrain,
+) {
   for (const c of keepOut) {
     const p = groundCircle(cam, c.x, c.y, c.r, 48);
     if (p.length < 6) continue;
@@ -794,7 +858,13 @@ function drawKeepOut(ctx, cam, kx, keepOut, terrain) {
   }
 }
 
-function drawFootprints(ctx, cam, kx, footprints, terrain) {
+function drawFootprints(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  footprints: Record<string, any>[],
+  terrain: Terrain,
+) {
   const h = 0.035;
   for (const fp of footprints) {
     const c = Math.cos(fp.angle || 0),
@@ -840,7 +910,13 @@ function drawFootprints(ctx, cam, kx, footprints, terrain) {
   }
 }
 
-function drawThrower(ctx, cam, kx, t, terrain) {
+function drawThrower(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  t: { facing: number; x: number; y: number },
+  terrain: Terrain,
+) {
   // a ring where the thrower stands and an arrow down the pitch
   const ring = groundCircle(cam, t.x, t.y, 0.2, 32);
   if (ring.length >= 6) {
@@ -879,7 +955,13 @@ function drawThrower(ctx, cam, kx, t, terrain) {
 // A drilled kubb's landing spot: where it first touches the ground (the engine's marker
 // for a drill since kubb-engine 3.3.0), a warm disc with a solid dot in the middle. No
 // cross: it is a place on the ground, not a sight to aim through.
-function drawLanding(ctx, cam, kx, m, terrain) {
+function drawLanding(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  m: Record<string, any>,
+  terrain: Terrain,
+) {
   const p = groundCircle(cam, m.x, m.y, m.r, 48);
   if (p.length < 6) return;
   ctx.fillStyle = AIM.landFill;
@@ -909,7 +991,13 @@ function drawLanding(ctx, cam, kx, m, terrain) {
   ctx.stroke();
 }
 
-function drawMarker(ctx, cam, kx, m, terrain) {
+function drawMarker(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  m: Record<string, any>,
+  terrain: Terrain,
+) {
   if (m.landing) return drawLanding(ctx, cam, kx, m, terrain);
   const p = groundCircle(cam, m.x, m.y, m.r, 48);
   if (p.length < 6) return;
@@ -951,7 +1039,13 @@ function drawMarker(ctx, cam, kx, m, terrain) {
   }
 }
 
-function arcPath(ctx, cam, arc, ground, terrain?) {
+function arcPath(
+  ctx: Ctx,
+  cam: Camera,
+  arc: any,
+  ground: boolean,
+  terrain?: Terrain,
+) {
   ctx.beginPath();
   let pen = false;
   for (const q of arc) {
@@ -971,7 +1065,14 @@ function arcPath(ctx, cam, arc, ground, terrain?) {
   }
 }
 
-function drawArcTrack(ctx, cam, kx, arc, terrain, spot) {
+function drawArcTrack(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  arc: number[][],
+  terrain: Terrain,
+  spot: Record<string, any>,
+) {
   if (spot) {
     // a drill: the flight's shadow on the grass, the clear line from the thrower to
     // the landing spot, ending at its rim
@@ -1000,11 +1101,11 @@ function drawArcTrack(ctx, cam, kx, arc, terrain, spot) {
 // metres along the ground from its last point), so the dashes drawn over the
 // pieces never hide the kubb it is aimed at; the trace on the ground still
 // runs to the end.
-export function arcInAir(arc, stop = tune.arcStopShort) {
+export function arcInAir(arc: number[][], stop = tune.arcStopShort) {
   const n = arc.length;
   if (n < 2 || !(stop > 0)) return arc;
   const [ex, ey] = arc[n - 1];
-  const far = (q) => Math.hypot(q[0] - ex, q[1] - ey);
+  const far = (q: number[]) => Math.hypot(q[0] - ex, q[1] - ey);
   let i = n - 1;
   while (i > 0 && far(arc[i - 1]) <= stop) i--;
   if (i === 0) return [];
@@ -1028,7 +1129,15 @@ export function arcInAir(arc, stop = tune.arcStopShort) {
 // stop: m along the ground short of where it comes down. spot: a drill's landing spot
 // ({ x, y, r }): the dots stop at its rim and are never drawn over it, so from behind the
 // throw (where a high arc climbs through the spot on the screen) the spot stays whole.
-function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
+function drawArc(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  arc: number[][],
+  stop: number | undefined,
+  spot: Record<string, any>,
+  terrain: Terrain,
+) {
   // a drill's flight runs all the way down; the clip below ends it at the spot's rim, so
   // the dots coming down meet the spot instead of stopping in the air above it
   const air = spot ? arc : arcInAir(arc, stop);
@@ -1051,7 +1160,7 @@ function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
   let top = 0;
   if (spot)
     for (let i = 1; i < air.length; i++) if (air[i][2] > air[top][2]) top = i;
-  const parts =
+  const parts: any[][] =
     top > 0
       ? [
           [air.slice(0, top + 1), d * tune.climbDot, tune.climbAlpha],
@@ -1076,7 +1185,7 @@ function drawArc(ctx, cam, kx, arc, stop, spot, terrain) {
 
 // ---------- pieces ----------
 
-function toneOf(n, end, lt: any = DAYLIGHT) {
+function toneOf(n: number[], end: boolean, lt: any = DAYLIGHT) {
   const lit = dot(n, lt.L);
   if (lit <= lt.awayBelow) return end ? "endShade" : "shade";
   if (end) return "end";
@@ -1085,7 +1194,7 @@ function toneOf(n, end, lt: any = DAYLIGHT) {
 
 // A point on a side face: s across from a to b, u up from the foot (a, b)
 // to the top (d, c), in projected corners S (flat frame px).
-function faceAt(S, F, s, u) {
+function faceAt(S: any[], F: number[], s: number, u: number) {
   const ax = S[2 * F[0]],
     ay = S[2 * F[0] + 1],
     bx = S[2 * F[1]],
@@ -1101,7 +1210,15 @@ function faceAt(S, F, s, u) {
   return [lx + (rx - lx) * s, ly + (ry - ly) * s];
 }
 
-function bandPath(ctx, S, F, u0, u1, s0 = 0, s1 = 1) {
+function bandPath(
+  ctx: Ctx,
+  S: any,
+  F: number[],
+  u0: number,
+  u1: number,
+  s0 = 0,
+  s1 = 1,
+) {
   const a = faceAt(S, F, s0, u0),
     b = faceAt(S, F, s1, u0),
     c = faceAt(S, F, s1, u1),
@@ -1114,7 +1231,15 @@ function bandPath(ctx, S, F, u0, u1, s0 = 0, s1 = 1) {
   ctx.closePath();
 }
 
-function star(ctx, x, y, r, points = 5, inner = 0.45, rot = -Math.PI / 2) {
+function star(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  points = 5,
+  inner = 0.45,
+  rot = -Math.PI / 2,
+) {
   ctx.beginPath();
   for (let i = 0; i < points * 2; i++) {
     const a = rot + (i * Math.PI) / points;
@@ -1126,24 +1251,32 @@ function star(ctx, x, y, r, points = 5, inner = 0.45, rot = -Math.PI / 2) {
 }
 
 // A set's detail on a side face's head band (near only).
-function setDetail(ctx, S, F, set, band, ow, dark) {
+function setDetail(
+  ctx: Ctx,
+  S: any,
+  F: number[],
+  set: Record<string, any> | null,
+  band: { from: number; paint: string; to: number },
+  ow: number,
+  dark: boolean,
+) {
   const um = (band.from + band.to) / 2;
-  const color = dark ? shaded(set.detailPaint) : set.detailPaint;
+  const color = dark ? shaded(set!.detailPaint) : set!.detailPaint;
   const hgt = Math.hypot(
     ...sub(faceAt(S, F, 0.5, band.to), faceAt(S, F, 0.5, band.from)),
   );
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
-  if (set.detail === "stars") {
+  if (set!.detail === "stars") {
     for (let i = 1; i <= 3; i++) {
       const [x, y] = faceAt(S, F, i / 4, um);
       star(ctx, x, y, hgt * 0.32);
       ctx.fill();
     }
-  } else if (set.detail === "cross") {
-    bandPath(ctx, S, F, set.bands[1].from, 1, 0.3, 0.4);
+  } else if (set!.detail === "cross") {
+    bandPath(ctx, S, F, set!.bands[1].from, 1, 0.3, 0.4);
     ctx.fill();
-  } else if (set.detail === "wave") {
+  } else if (set!.detail === "wave") {
     ctx.lineWidth = Math.max(ow * 0.7, hgt * 0.12);
     ctx.lineJoin = "round";
     ctx.beginPath();
@@ -1159,7 +1292,7 @@ function setDetail(ctx, S, F, set, band, ow, dark) {
       else ctx.moveTo(x, y);
     }
     ctx.stroke();
-  } else if (set.detail === "cheese") {
+  } else if (set!.detail === "cheese") {
     const holes = [
       [0.2, 0.3, 0.09],
       [0.55, 0.62, 0.12],
@@ -1175,13 +1308,21 @@ function setDetail(ctx, S, F, set, band, ow, dark) {
     }
   }
 }
-function sub(a, b) {
+function sub(a: number[], b: number[]) {
   return [a[0] - b[0], a[1] - b[1]];
 }
 
 // Wood grain on a side face: strokes along its length, placed by the
 // piece's id so a piece keeps its own grain.
-function grain(ctx, S, F, seed, n, color, width) {
+function grain(
+  ctx: Ctx,
+  S: any,
+  F: number[],
+  seed: number,
+  n: number,
+  color: string,
+  width: number,
+) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineCap = "round";
@@ -1201,7 +1342,14 @@ function grain(ctx, S, F, seed, n, color, width) {
 }
 
 // End grain: rings round an off-centre pith, mapped onto the end face.
-function rings(ctx, S, F, seed, color, width) {
+function rings(
+  ctx: Ctx,
+  S: any,
+  F: number[],
+  seed: number,
+  color: string,
+  width: number,
+) {
   const pc = 0.42 + hash(seed) * 0.16,
     pv = 0.42 + hash(seed + 3) * 0.16;
   ctx.strokeStyle = color;
@@ -1232,7 +1380,7 @@ function rings(ctx, S, F, seed, color, width) {
 }
 
 // Project a solid's corners; null when any is behind the near plane.
-function projectSolid(cam, s) {
+function projectSolid(cam: Camera, s: Record<string, any>) {
   const S = new Float64Array(16);
   let x0 = Infinity,
     y0 = Infinity,
@@ -1251,7 +1399,7 @@ function projectSolid(cam, s) {
   return { S, box: [x0, y0, x1, y1] };
 }
 
-function projectOutline(cam, outline) {
+function projectOutline(cam: Camera, outline: any) {
   const points: any[] = [];
   for (let i = 0; i < outline.length; i += 3) {
     const q = project(cam, outline[i], outline[i + 1], outline[i + 2]);
@@ -1263,7 +1411,14 @@ function projectOutline(cam, outline) {
 
 // A tap on a face meets the wood before the ground behind it. Use the
 // painter's silhouette and depth order, including wood obscuring a target.
-export function visibleWoodAt(view, cam, items, geometry, vx, vy) {
+export function visibleWoodAt(
+  view: CanvasView,
+  cam: Camera,
+  items: Record<string, any>[],
+  geometry: Record<string, any> | null | undefined,
+  vx: number,
+  vy: number,
+) {
   const [x, y] = viewToFrame(view, vx, vy);
   const { k } = viewFit(view);
   const hits: any[] = [];
@@ -1289,9 +1444,9 @@ export function visibleWoodAt(view, cam, items, geometry, vx, vy) {
   return hits[depthOrder(hits, cam).at(-1)]?.item;
 }
 
-function faceInfo(s, cam, fi) {
+function faceInfo(s: Record<string, any>, cam: Camera, fi: number) {
   const F = FACES[fi];
-  const n = s.axes[F[4]].map((v) => v * F[5]);
+  const n = s.axes[F[4]].map((v: number) => v * F[5]);
   const h = s.h[F[4]];
   const fc = [s.c[0] + n[0] * h, s.c[1] + n[1] * h, s.c[2] + n[2] * h];
   const vis =
@@ -1304,14 +1459,14 @@ function faceInfo(s, cam, fi) {
 
 // A board can straddle the eye plane while most of its inside face is in
 // view. Clip its visible faces separately; a distant rock uses the same path.
-function projectObstacle(cam, s) {
+function projectObstacle(cam: Camera, s: Record<string, any>) {
   const faces: any[] = [],
     box = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < FACES.length; i++) {
     const { F, vis } = faceInfo(s, cam, i);
     if (!vis) continue;
     const corners = F.slice(0, 4);
-    const coord = (axis) => corners.map((k) => s.W[3 * k + axis]);
+    const coord = (axis: number) => corners.map((k) => s.W[3 * k + axis]);
     const poly = projectPoly(cam, coord(0), coord(1), coord(2));
     if (poly.length < 6) continue;
     for (let j = 0; j < poly.length; j += 2) {
@@ -1330,13 +1485,19 @@ function projectObstacle(cam, s) {
 // plane of the real face, so its collision silhouette stays legible.
 const ROCK_PAINT = ["#765044", "#9b6e53", "#ce9f80"];
 const BOARD_PAINT = ["#a8bbbe", "#c2d0cc", "#f7eedb"];
-function rockFace(ctx, cam, s, F, seed) {
+function rockFace(
+  ctx: Ctx,
+  cam: Camera,
+  s: Record<string, any>,
+  F: number[],
+  seed: number,
+) {
   const W = s.W,
     a = 3 * F[0],
     b = 3 * F[1],
     d = 3 * F[3];
-  const patch = (uv, color) => {
-    const coord = (axis) =>
+  const patch = (uv: number[][], color: string) => {
+    const coord = (axis: number) =>
       uv.map(
         ([u, v]) =>
           W[a + axis] +
@@ -1408,9 +1569,15 @@ function rockFace(ctx, cam, s, F, seed) {
     "#cda582",
   );
 }
-function drawObstacle(ctx, cam, s, p, k) {
+function drawObstacle(
+  ctx: Ctx,
+  cam: Camera,
+  s: Record<string, any>,
+  p: Record<string, any>,
+  k: number | undefined,
+) {
   const rock = s.item.kind === "rock";
-  ctx.lineWidth = (rock ? 0.9 : 1.1) / k;
+  ctx.lineWidth = (rock ? 0.9 : 1.1) / k!;
   ctx.strokeStyle = rock ? "#573e34" : "#33484b";
   ctx.lineJoin = "round";
   const seed = rock ? hash(hashStr(s.item.id)) : 0;
@@ -1426,23 +1593,23 @@ function drawObstacle(ctx, cam, s, p, k) {
   }
 }
 
-function sizes(s, cam, kx) {
+function sizes(s: Record<string, any>, cam: Camera, kx: number | undefined) {
   const d = depthOf(cam, s.c[0], s.c[1], s.c[2]);
-  const tall = d > NEAR ? ((cam.f * 2 * s.h[2]) / d) * kx : 0; // CSS px
+  const tall = d > NEAR ? ((cam.f * 2 * s.h[2]) / d) * kx! : 0; // CSS px
   const ow = Math.min(
     tune.outlineMax,
     Math.max(tune.outlineMin, tall / tune.outlineDiv),
   );
-  return { tall, ow: ow / kx };
+  return { tall, ow: ow / kx! };
 }
 
 function drawBox(
-  ctx,
-  cam,
-  kx,
-  s,
-  P,
-  set,
+  ctx: Ctx,
+  cam: Camera,
+  kx: number | undefined,
+  s: Record<string, any>,
+  P: Record<string, any>,
+  set: Record<string, any> | null,
   paint: any = DAY_PAINT,
   lt: any = DAYLIGHT,
 ) {
@@ -1492,11 +1659,11 @@ function drawBox(
           ow * 0.5,
         );
       }
-      if (item.team && PIECE_TEAM[item.team]) {
+      if (item.team && (PIECE_TEAM as Record<string, any>)[item.team]) {
         const T = lit?.band ? { fill: lit.band, deep: lit.bandDeep } : null;
         ctx.fillStyle = dark
-          ? (T || PIECE_TEAM[item.team]).deep
-          : (T || PIECE_TEAM[item.team]).fill;
+          ? (T || (PIECE_TEAM as Record<string, any>)[item.team]).deep
+          : (T || (PIECE_TEAM as Record<string, any>)[item.team]).fill;
         bandPath(ctx, S, F, tune.teamFrom, tune.teamTo);
         ctx.fill();
       }
@@ -1507,13 +1674,15 @@ function drawBox(
           ctx.fill();
         }
         if (tall >= tune.setDetailFrom)
-          setDetail(ctx, S, F, set, set.bands[0], ow, dark);
+          setDetail(ctx, S, F, set, set!.bands[0], ow, dark);
       }
     } else {
       // an end: the head (+z) is painted in a set; rings when near
       const head = F[5] > 0;
       if (bands && head) {
-        ctx.fillStyle = dark ? shaded(set.bands[0].paint) : set.bands[0].paint;
+        ctx.fillStyle = dark
+          ? shaded(set!.bands[0].paint)
+          : set!.bands[0].paint;
         ctx.beginPath();
         polyPath(ctx, [
           S[2 * F[0]],
@@ -1578,7 +1747,7 @@ function drawBox(
   ctx.stroke();
 }
 
-function boxOutline(ctx, S) {
+function boxOutline(ctx: Ctx, S: any[]) {
   const h = hull(S);
   ctx.beginPath();
   polyPath(
@@ -1590,12 +1759,12 @@ function boxOutline(ctx, S) {
 // The king: a straight body and a head whose top is a crown of points (two
 // V cuts in each side), an ink collar, and near, a ring and a diamond.
 function drawKing(
-  ctx,
-  cam,
-  kx,
-  s,
-  P,
-  set,
+  ctx: Ctx,
+  cam: Camera,
+  kx: number | undefined,
+  s: Record<string, any>,
+  P: Record<string, any>,
+  set: Record<string, any> | null,
   paint: any = DAY_PAINT,
   lt: any = DAYLIGHT,
 ) {
@@ -1615,7 +1784,7 @@ function drawKing(
   };
   const R: Record<string, any> = {};
   for (const key in U) {
-    const u = U[key];
+    const u = (U as Record<string, any>)[key];
     const pts: any[] = [];
     for (let k = 0; k < 4; k++) {
       const p = project(
@@ -1629,11 +1798,11 @@ function drawKing(
     }
     R[key] = pts;
   }
-  const pt = (arr, k) => [arr[2 * k], arr[2 * k + 1]];
-  const corner = (k) => [S[2 * k], S[2 * k + 1]];
+  const pt = (arr: number[], k: number) => [arr[2 * k], arr[2 * k + 1]];
+  const corner = (k: number) => [S[2 * k], S[2 * k + 1]];
   const seed = hashStr(s.item.id || "king");
   // the face's outline: from the foot (or a ring) up to the crown's teeth
-  const sideOutline = (a, b, fromRing?) => {
+  const sideOutline = (a: number, b: number, fromRing?: number[]) => {
     const fa = pt(R.floor, a),
       fb = pt(R.floor, b);
     const ta = corner(a + 4),
@@ -1661,7 +1830,7 @@ function drawKing(
     const p = [(ta[0] + tb[0]) / 2, (ta[1] + tb[1]) / 2];
     return [A, B, tb, v2, p, v1, ta];
   };
-  const path = (pts) => {
+  const path = (pts: number[][]) => {
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
@@ -1756,8 +1925,8 @@ function drawKing(
       ctx.strokeStyle = KING_MARK;
       ctx.lineWidth = ow * 0.7;
       ctx.beginPath();
-      ctx.moveTo(...pt(R.ring, a));
-      ctx.lineTo(...pt(R.ring, b));
+      ctx.moveTo(...(pt(R.ring, a) as [number, number]));
+      ctx.lineTo(...(pt(R.ring, b) as [number, number]));
       ctx.stroke();
       // the diamond in the middle of the face
       const u = tune.kingDiamond,
@@ -1766,7 +1935,7 @@ function drawKing(
         B0 = corner(b),
         A1 = corner(a + 4),
         B1 = corner(b + 4);
-      const at = (s_, u_) => {
+      const at = (s_: number, u_: number) => {
         const lx = A0[0] + (A1[0] - A0[0]) * u_,
           ly = A0[1] + (A1[1] - A0[1]) * u_;
         const rx = B0[0] + (B1[0] - B0[0]) * u_,
@@ -1776,19 +1945,19 @@ function drawKing(
       ctx.fillStyle = KING_MARK;
       path([at(0.5, u + hh), at(0.72, u), at(0.5, u - hh), at(0.28, u)]);
       ctx.fill();
-      if (crown && set.emblem) {
+      if (crown && set!.emblem) {
         // the set's emblem on the painted head, between the collar and the floor
         const mid = (U.collarTop + U.floor) / 2;
         const [x, y] = at(0.5, mid);
         const hgt = Math.hypot(...sub(at(0.5, U.floor), at(0.5, U.collarTop)));
-        ctx.fillStyle = set.emblemPaint;
-        if (set.emblem === "star") {
+        ctx.fillStyle = set!.emblemPaint;
+        if (set!.emblem === "star") {
           star(ctx, x, y, hgt * 0.38);
           ctx.fill();
-        } else if (set.emblem === "northstar") {
+        } else if (set!.emblem === "northstar") {
           star(ctx, x, y, hgt * 0.42, 4, 0.28);
           ctx.fill();
-        } else if (set.emblem === "cross") {
+        } else if (set!.emblem === "cross") {
           path([
             at(0.06, mid + 0.02),
             at(0.94, mid + 0.02),
@@ -1803,7 +1972,7 @@ function drawKing(
             at(0.32, U.collarTop + 0.01),
           ]);
           ctx.fill();
-        } else if (set.emblem === "cheese") {
+        } else if (set!.emblem === "cheese") {
           for (const [ss, du, r] of [
             [0.3, 0.02, 0.16],
             [0.66, -0.01, 0.22],
@@ -1826,7 +1995,13 @@ function drawKing(
 // A baton: a cylinder 0.30 long and 0.044 across, plain pale wood, the end
 // that faces the camera showing its end grain. Batons are always plain and
 // the same in every kubb set, with no bands (Jamie, 2026-11-20).
-function drawBaton(ctx, cam, kx, s, paint: any = DAY_PAINT) {
+function drawBaton(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  s: Record<string, any>,
+  paint: any = DAY_PAINT,
+) {
   const WOOD = paint.wood,
     INK = paint.ink;
   const it = s.item;
@@ -1857,7 +2032,7 @@ function drawBaton(ctx, cam, kx, s, paint: any = DAY_PAINT) {
   const px = -uy,
     py = ux;
   const ang = Math.atan2(py, px);
-  const cosEnd = (E, sign) => {
+  const cosEnd = (E: number[], sign: number) => {
     const v = [cam.px - E[0], cam.py - E[1], cam.pz - E[2]];
     const l = Math.hypot(...v);
     return (sign * dot(a, v)) / l;
@@ -1867,14 +2042,14 @@ function drawBaton(ctx, cam, kx, s, paint: any = DAY_PAINT) {
   // Wound the same way as the caps' ellipses: under the nonzero rule an
   // opposite winding cancels where a cap overlaps the body and punches a
   // half-moon hole in the wood, showing the ink beneath.
-  const body = (w1, w2) => {
+  const body = (w1: number, w2: number) => {
     ctx.moveTo(p1[0] - px * w1, p1[1] - py * w1);
     ctx.lineTo(p2[0] - px * w2, p2[1] - py * w2);
     ctx.lineTo(p2[0] + px * w2, p2[1] + py * w2);
     ctx.lineTo(p1[0] + px * w1, p1[1] + py * w1);
     ctx.closePath();
   };
-  const cap = (p, rr, c) => {
+  const cap = (p: number[], rr: number, c: number) => {
     ctx.moveTo(p[0] + px * rr, p[1] + py * rr);
     ctx.ellipse(
       p[0],
@@ -1977,7 +2152,7 @@ function drawBaton(ctx, cam, kx, s, paint: any = DAY_PAINT) {
 
 // ---------- the picture ----------
 
-function softShadows(ctx, k, lt) {
+function softShadows(ctx: Ctx, k: number | undefined, lt: Record<string, any>) {
   const t = ctx.getTransform?.();
   if (!t) return false;
   const dev = Math.hypot(t.a, t.b); // device px per frame px
@@ -1986,7 +2161,7 @@ function softShadows(ctx, k, lt) {
   ctx.translate(-off, 0);
   ctx.fillStyle = "#000";
   ctx.shadowColor = lt.shadowFill;
-  ctx.shadowBlur = (lt.shadowBlur * dev) / k;
+  ctx.shadowBlur = (lt.shadowBlur * dev) / k!;
   ctx.shadowOffsetX = off * dev;
   ctx.shadowOffsetY = 0;
   return true;
@@ -1994,7 +2169,15 @@ function softShadows(ctx, k, lt) {
 
 // The Kid line's two cones, just off the sidelines (a Kid match): the scene's, or Park's.
 const DAY_CONE = PAINTS.day.cone;
-function drawKidCones(ctx, cam, kx, B, y, c: any = DAY_CONE, terrain) {
+function drawKidCones(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  y: number,
+  c: any = DAY_CONE,
+  terrain: Terrain,
+) {
   for (const x of [-tune.kidConeX, tune.kidConeX]) {
     const at = standAt(cam, x, y, B, 0, 1, terrain?.height(x, y));
     if (at) cone(ctx, at, kx, c);
@@ -2003,21 +2186,29 @@ function drawKidCones(ctx, cam, kx, B, y, c: any = DAY_CONE, terrain) {
 
 // The pieces mirrored in the floor (z turned over), under everything that stands,
 // at `alpha` (a glossy floor's reflections: the Techno grid).
-function mirror(s) {
+function mirror(s: Record<string, any>) {
   const W = Float64Array.from(s.W);
   for (let k = 0; k < 8; k++) W[3 * k + 2] = -W[3 * k + 2];
-  const flip = (a) => [a[0], a[1], -a[2]];
+  const flip = (a: number[]) => [a[0], a[1], -a[2]];
   return {
     item: { ...s.item, z: -s.item.z, mirrored: true },
     h: s.h,
     profile: s.profile,
-    outline: s.outline?.map((v, i) => (i % 3 === 2 ? -v : v)),
+    outline: s.outline?.map((v: number, i: number) => (i % 3 === 2 ? -v : v)),
     axes: s.axes.map(flip),
     c: [s.c[0], s.c[1], -s.c[2]],
     W,
   };
 }
-function drawReflections(ctx, cam, kx, B, shown, drawPiece, alpha) {
+function drawReflections(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number | undefined,
+  B: Edges,
+  shown: Record<string, any>[],
+  drawPiece: (...args: any[]) => any,
+  alpha: number,
+) {
   const m: any[] = [],
     P: any[] = [],
     boxes: any[] = [];
@@ -2034,7 +2225,10 @@ function drawReflections(ctx, cam, kx, B, shown, drawPiece, alpha) {
   ctx.save();
   // a piece up in the air mirrors fainter, and not at all from reflectFade up
   for (const i of depthOrder(m, cam, boxes)) {
-    const lift = Math.max(0, -m[i].item.z - SIZES[m[i].item.kind]?.[2] || 0);
+    const lift = Math.max(
+      0,
+      -m[i].item.z - (SIZES as Record<string, any>)[m[i].item.kind]?.[2] || 0,
+    );
     const a = alpha * Math.max(0, 1 - lift / tune.reflectFade);
     if (a <= 0.01) continue;
     ctx.globalAlpha = a;
@@ -2043,7 +2237,7 @@ function drawReflections(ctx, cam, kx, B, shown, drawPiece, alpha) {
   ctx.restore();
 }
 // Spin samples interpolate the orientation on the shortest arc.
-function slerp(a, b, t) {
+function slerp(a: number[], b: number[], t: number) {
   let [aw, ax, ay, az] = a;
   let [bw, bx, by, bz] = b;
   let d = aw * bw + ax * bx + ay * by + az * bz;
@@ -2073,7 +2267,11 @@ function slerp(a, b, t) {
     az * ka + bz * kb,
   ];
 }
-function drawSpin(cam, s, drawPiece) {
+function drawSpin(
+  cam: Camera,
+  s: Record<string, any>,
+  drawPiece: (...args: any[]) => any,
+) {
   const it = s.item,
     f = it.from;
   const q1 = [f.qw ?? 1, f.qx ?? 0, f.qy ?? 0, f.qz ?? 0];
@@ -2105,14 +2303,19 @@ function drawSpin(cam, s, drawPiece) {
 // scene.look: a scene (src/render/scenes.ts) other than the day, whose data
 // and hooks change the sky, the ground's light, the lines, the pieces' paint
 // and what is drawn over them; none (or the day) draws the day exactly.
-export function drawWorld(ctx, view, camera, scene) {
+export function drawWorld(
+  ctx: Ctx,
+  view: CanvasView,
+  camera: Camera,
+  scene: Scene,
+) {
   const { width, height } = view;
   const dpr = view.dpr || 1;
   const fit = viewFit(view);
   const { k, ox, oy } = fit;
   const B = frameBounds(width, height, fit);
   const lk = scene.look && scene.look.id !== "day" ? scene.look : null;
-  const G = lk ? lk.groundOf(scene.surface) : groundOf(scene.surface);
+  const G = lk ? lk.groundOf(scene.surface) : groundOf(scene.surface!);
   const set = lk ? lk.setOf(scene.set) : setOf(scene.set);
   const terrain = terrainView(scene.pitch, scene.pitchFrame);
   const lt =
@@ -2135,12 +2338,14 @@ export function drawWorld(ctx, view, camera, scene) {
   // the pieces' solids, stakes from the scene or the pitch's six
   // (a look may show the pieces its own way: `pieces`)
   const items = lk?.pieces?.(scene.items || []) ?? (scene.items || []);
-  const hasStakes = items.some((it) => it.kind === "stake");
+  const hasStakes = items.some(
+    (it: Record<string, any>) => it.kind === "stake",
+  );
   const pieces = hasStakes ? items : items.concat(DEFAULT_STAKES);
   const all = terrain?.obstacles.length
     ? pieces.concat(terrain.obstacles)
     : pieces;
-  const solids = all.map((it) => {
+  const solids = all.map((it: Record<string, any>) => {
     // Engine-supplied stakes and fallback stakes both carry their height above the local ground.
     if (terrain && (it.kind === "stake" || it.groundRelative))
       return solid(
@@ -2197,13 +2402,24 @@ export function drawWorld(ctx, view, camera, scene) {
 
 // The magnifier uses the same wood, occlusion and shadows as the pitch.
 // Limit the close camera to nearby pieces, including fallen wood and posts.
-export function drawLensWood(ctx, cam, r, items, set, geometry) {
-  const pieces = items.some((p) => p.kind === "stake")
+export function drawLensWood(
+  ctx: Ctx,
+  cam: Camera,
+  r: number,
+  items: Record<string, any>[],
+  set: string,
+  geometry: Record<string, any> | undefined,
+) {
+  const pieces = items.some((p: Record<string, any>) => p.kind === "stake")
     ? items
     : items.concat(DEFAULT_STAKES);
   const solids = pieces
-    .filter((p) => Math.hypot(p.x - cam.lx, p.y - cam.ly) < 0.5)
-    .map((p) => solid(p, undefined, 1, geometry?.[p.kind]));
+    .filter(
+      (p: Record<string, any>) => Math.hypot(p.x - cam.lx, p.y - cam.ly) < 0.5,
+    )
+    .map((p: Record<string, any>) =>
+      solid(p, undefined, 1, geometry?.[p.kind]),
+    );
   drawSolids(ctx, cam, 1, { left: -r, right: r, top: -r, bottom: r }, solids, {
     set: setOf(set),
     lt: { ...DAYLIGHT, shadowX: 0.18, shadowY: -0.1, shadowFill: "#214738" },
@@ -2215,11 +2431,11 @@ export function drawLensWood(ctx, cam, r, items, set, geometry) {
 // box's, not the engine's mesh: at that distance the two are the same picture, and the mesh's
 // outlines cost more than all the rest of it.
 export function drawPieces(
-  ctx,
-  cam,
-  k,
-  B,
-  items,
+  ctx: Ctx,
+  cam: Camera,
+  k: number | undefined,
+  B: Edges,
+  items: Item[],
   { set, paint, lt }: { set?: any; paint?: any; lt?: any },
 ) {
   const solids = items.map((it) => solid(it, cam, k));
@@ -2227,11 +2443,11 @@ export function drawPieces(
 }
 
 function drawSolids(
-  ctx,
-  cam,
-  k,
-  B,
-  solids,
+  ctx: Ctx,
+  cam: Camera,
+  k: number | undefined,
+  B: Edges,
+  solids: Record<string, any>[],
   {
     scene,
     lk,
@@ -2292,8 +2508,10 @@ function drawSolids(
     boxes.push([b[0] - 2, b[1] - 2, b[2] + 2, b[3] + 2]);
   }
   const drawBat =
-    lk?.baton || ((c, cm, kk, s) => drawBaton(c, cm, kk, s, paint));
-  const drawPiece = (s, P) => {
+    lk?.baton ||
+    ((c: Ctx, cm: Camera, kk: number, s: Record<string, any>) =>
+      drawBaton(c, cm, kk, s, paint));
+  const drawPiece = (s: Record<string, any>, P: Record<string, any>) => {
     const kind = s.item.kind;
     let boundary;
     if (s.outline) {

@@ -38,7 +38,7 @@ export const tune = {
 };
 
 // A hit's share of the full knock, by its strength (0 to 1).
-export const strengthShare = (strength) => {
+export const strengthShare = (strength: number) => {
   const v = Number.isFinite(strength) ? Math.max(0, Math.min(1, strength)) : 1;
   return tune.softest + (1 - tune.softest) * v;
 };
@@ -48,11 +48,13 @@ export const strengthShare = (strength) => {
 // of its kind's knock. A body struck whose track has a `toppleT` toppled ("hit", or
 // "king"), any other struck body (a kubb left standing, a stake) is a "tap"; a body
 // that toppled with no hit listed (none should) still knocks at its toppleT.
-export function cuesOf(rec) {
+export function cuesOf(rec: Record<string, any>) {
   if (!rec) return [];
   const out: any[] = [];
   const pid = rec.projectile?.id;
-  const bodies = new Map<any, any>((rec.bodies || []).map((b) => [b.id, b]));
+  const bodies = new Map<any, any>(
+    (rec.bodies || []).map((b: Record<string, any>) => [b.id, b]),
+  );
   const heard = new Set<any>();
   for (const h of rec.hits || []) {
     if (!h || !Number.isFinite(h.t) || h.id === pid || heard.has(h.id))
@@ -87,7 +89,7 @@ export function cuesOf(rec) {
 }
 
 // A cue's gain for a pitch whose origin is `d` m from the player's, or 0 (not played).
-export function gainFor(d, kind = "hit") {
+export function gainFor(d: number, kind = "hit") {
   const g =
     tune.near *
     Math.min(1, (tune.nearM / Math.max(1, d)) ** tune.fall) *
@@ -97,7 +99,11 @@ export function gainFor(d, kind = "hit") {
 
 // The left-right balance of a point (x, y) on the ground (the drawn frame) seen by a
 // camera: -tune.pan (left) to tune.pan (right), from where it lies across the view.
-export function panFor(cam, x, y) {
+export function panFor(
+  cam: { px: number; py: number; rx: number; ry: number } | null,
+  x: number,
+  y: number,
+) {
   if (!cam) return 0;
   const dx = x - cam.px,
     dy = y - cam.py;
@@ -108,7 +114,7 @@ export function panFor(cam, x, y) {
 }
 
 // The playback rate for a cue.
-export function rateFor(kind) {
+export function rateFor(kind: string) {
   return kind === "land"
     ? tune.landRate
     : kind === "tap"
@@ -118,7 +124,11 @@ export function rateFor(kind) {
 
 // Which voices to keep when a new one would make more than `max`: the faintest goes,
 // the new one among them. voices: [{ gain }]; returns { play: bool, stop: voice | null }.
-export function capVoices(voices, gain, max = tune.voices) {
+export function capVoices(
+  voices: { gain: number }[],
+  gain: number,
+  max = tune.voices,
+) {
   if (voices.length < max) return { play: true, stop: null };
   let low = voices[0];
   for (const v of voices) if (v.gain < low.gain) low = v;

@@ -14,14 +14,15 @@ const added = {
   da: {
     name: "Dansk",
     apple: "da_DK",
-    ordinal: (n, context) => (context === "half" ? "af " : "") + n + ".",
+    ordinal: (n: string | number, context: string) =>
+      (context === "half" ? "af " : "") + n + ".",
     barePlace: true,
     words: da,
   },
   fr: {
     name: "Français",
     apple: "fr_FR",
-    ordinal: (n, context) =>
+    ordinal: (n: number, context: string) =>
       context === "badge"
         ? String(n)
         : (context === "half" ? "de la " : "") +
@@ -32,7 +33,8 @@ const added = {
   nl: {
     name: "Nederlands",
     apple: "nl_NL",
-    ordinal: (n, context) => n + (context === "half" ? "e inning" : "e"),
+    ordinal: (n: string | number, context: string) =>
+      n + (context === "half" ? "e inning" : "e"),
     words: nl,
   },
 };
@@ -51,20 +53,20 @@ export const table = {
   sv: {
     name: "Svenska",
     apple: "sv_SE",
-    ordinal: (n) =>
+    ordinal: (n: number) =>
       n +
       ([1, 2].includes(n % 10) && ![11, 12].includes(n % 100) ? ":a" : ":e"),
   },
   de: {
     name: "Deutsch",
     apple: "de_DE",
-    ordinal: (n) => n + ".",
+    ordinal: (n: number) => n + ".",
     barePlace: true,
   },
   es: {
     name: "Español",
     apple: "es_ES",
-    ordinal: (n, context) =>
+    ordinal: (n: number, context: string | undefined) =>
       context === "badge"
         ? String(n)
         : n + (["inning", "half"].includes(context) ? ".ª" : ".º"),

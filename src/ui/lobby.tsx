@@ -36,13 +36,13 @@ import {
   TEAM_MAX,
 } from "./lobby-words.ts";
 
-const other = (s) => (s === "A" ? "B" : "A");
+const other = (s: any) => (s === "A" ? "B" : "A");
 
 // The keyboard and a card (as the old lobby sheets did; Codex on #474): an opened card
 // takes the focus on its close button, since the lobby under it goes inert; when it
 // closes and nothing else took the focus (a share card, the profile), the focus goes
 // back to what opened it, if that is still on the page.
-function useCardFocus(root, c) {
+function useCardFocus(root: any, c: any) {
   const opener = useRef<any>(null);
   const key = c ? `${c.kind}:${c.side ?? ""}:${c.id ?? ""}` : null;
   useLayoutEffect(() => {
@@ -111,7 +111,7 @@ export function LobbyScreen({
                 {v.word[side]}
               </h3>
               <div class="lb-seats">
-                {v.seats[side].map((s) => (
+                {v.seats[side].map((s: any) => (
                   <Seat
                     key={s.id ?? s.key}
                     s={s}
@@ -407,7 +407,7 @@ function ReadyButton({ v, act }: { v?: any; act?: any }) {
 }
 
 // The one line over PLAY (LWait, LGuest).
-export function hintOf(v) {
+export function hintOf(v: any) {
   if (!v.isHost) {
     if (!v.mySide) return L.tapSeat;
     return v.hostName ? L.starts(v.hostName) : L.hostStarts;
@@ -433,7 +433,7 @@ function Cards({ c, v, act }: { c?: any; v?: any; act?: any }) {
   if (c.kind === "seat") {
     const s =
       ["A", "B"].flatMap((x) => v.seats[x]).find((x) => x.id === c.id) ??
-      v.watchers.find((w) => w.id === c.id);
+      v.watchers.find((w: any) => w.id === c.id);
     if (!s) return <Gone act={act} />;
     if (s.kind === "bot") return <BotCard s={s} v={v} act={act} />;
     if (s.you || s.kind === "you") return <YouCard s={s} v={v} act={act} />;
@@ -533,7 +533,7 @@ function WhoHead({
   );
 }
 
-const ringOf = (v, side) =>
+const ringOf = (v: any, side: any) =>
   !side ? null : side === (v.mySide ?? "A") ? "us" : "them";
 
 // LSeatPerson: their profile; for the host MOVE TO the other side and REMOVE.
@@ -669,7 +669,7 @@ function BotCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
         line={
           s.shownLevel === "kid"
             ? `${L.bot} · ${LEVEL_WORD.kid}`
-            : (BOT_PLAYS[s.level]?.line ?? null)
+            : ((BOT_PLAYS as Record<string, any>)[s.level]?.line ?? null)
         }
       />
       {host && s.shownLevel !== "kid" ? (
@@ -682,7 +682,7 @@ function BotCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
             labelledBy="lobby-label-bot"
             choices={BOT_LEVELS}
             value={s.level}
-            onPick={(lv) => act.setLevel(s.id, lv)}
+            onPick={(lv: any) => act.setLevel(s.id, lv)}
           />
         </div>
       ) : null}
@@ -704,7 +704,7 @@ function BotCard({ s, v, act }: { s?: any; v?: any; act?: any }) {
 }
 
 // The Last game row's line: the last match (or "Watch the replay"), then tonight's score.
-function lastLine(v) {
+function lastLine(v: any) {
   const first = v.lastText || (v.replayOn && !v.gamesOn ? L.replayLine : null);
   if (!v.tonightText) return first;
   const tonight = <span data-test="lobby-tonight">{v.tonightText}</span>;
@@ -867,12 +867,14 @@ function OptionsCard({ v, act }: { v?: any; act?: any }) {
           k="sides"
           name={L.sides}
           host={host}
-          choices={v.sidesChoices.map(([n, w]) => [n, w])}
-          off={v.sidesChoices.filter(([, , o]) => o).map(([n]) => n)}
+          choices={v.sidesChoices.map(([n, w]: any[]) => [n, w])}
+          off={v.sidesChoices
+            .filter(([, , o]: any[]) => o)
+            .map(([n]: any[]) => n)}
           value={v.sides}
           onPick={act.sides}
         />
-        {v.optRows.map((r) =>
+        {v.optRows.map((r: any) =>
           r.k === "computer" ? (
             <ComputerRow r={r} v={v} host={host} act={act} />
           ) : (
@@ -880,14 +882,17 @@ function OptionsCard({ v, act }: { v?: any; act?: any }) {
               k={r.k}
               name={L.rows[r.k] ?? r.label}
               host={host}
-              choices={r.choices.map(([x, w]) => [x, L.values[r.k]?.[x] ?? w])}
+              choices={r.choices.map(([x, w]: any[]) => [
+                x,
+                L.values[r.k]?.[x] ?? w,
+              ])}
               value={v.options[r.k]}
               note={host ? (L.notes[r.k]?.[v.options[r.k]] ?? null) : null}
-              onPick={(x) => act.option(r.k, x)}
+              onPick={(x: any) => act.option(r.k, x)}
             />
           ),
         )}
-        {(v.newerRows ?? []).map((r) => (
+        {(v.newerRows ?? []).map((r: any) => (
           <div
             class="opt lobby-opt lobby-opt-read lobby-opt-newer"
             data-test={`lobby-opt-${r.k}`}
@@ -949,7 +954,7 @@ function Row({
       </div>
     );
   const word =
-    choices.find(([x]) => x === value)?.[1] ??
+    choices.find(([x]: any[]) => x === value)?.[1] ??
     (k === "sides" ? String(value) : optionLabel(k, value));
   return (
     <div class="opt lobby-opt lobby-opt-read" data-test={`lobby-opt-${k}`}>
@@ -983,11 +988,11 @@ function ComputerRow({
         labelledBy={id}
         choices={r.choices}
         value={value}
-        onPick={(x) => act.option("computer", x)}
+        onPick={(x: any) => act.option("computer", x)}
       />
     ) : (
       <span class="opt-value">
-        {r.choices.find(([x]) => x === value)?.[1] ??
+        {r.choices.find(([x]: any[]) => x === value)?.[1] ??
           optionLabel("computer", value)}
       </span>
     );
@@ -998,7 +1003,7 @@ function ComputerRow({
         labelledBy={id}
         choices={KID_SWITCH}
         value={value === "kid" ? "on" : "off"}
-        onPick={(x) => act.option("computer", x === "on" ? "kid" : "club")}
+        onPick={(x: any) => act.option("computer", x === "on" ? "kid" : "club")}
       />
     ) : (
       <span class="opt-value">
@@ -1048,7 +1053,7 @@ function TeamName({
             text: name,
             label: sentence`${v.word[side]}'s name`,
             key: `team-${side}-name`,
-            onChange: (t) => act.teamName(side, t),
+            onChange: (t: any) => act.teamName(side, t),
           })
         : null,
     [host, valid, side],
@@ -1078,7 +1083,7 @@ function WatchersCard({ v, act }: { v?: any; act?: any }) {
       onClose={act.close}
       test="watchers-card"
     >
-      {v.watchers.map((w) => (
+      {v.watchers.map((w: any) => (
         <button
           type="button"
           class="lb-row lb-watcher"
@@ -1118,20 +1123,27 @@ export function Seg({
   labelledBy?: any;
   off?: any[];
 }) {
-  const cur = choices.some(([x]) => x === value) ? value : choices[0]?.[0];
+  const cur = choices.some(([x]: any[]) => x === value)
+    ? value
+    : choices[0]?.[0];
   const bar = useRef<any>(null);
   // the Tab stop: the chosen part, or the first part on when the chosen one is off
   // (Codex on #474: Sides at 1 v 1 with two on a side)
   const stop = off.includes(cur)
-    ? (choices.find(([x]) => !off.includes(x))?.[0] ?? cur)
+    ? (choices.find(([x]: any[]) => !off.includes(x))?.[0] ?? cur)
     : cur;
-  function onKey(e) {
-    const on = choices.map(([x]) => x).filter((x) => !off.includes(x));
+  function onKey(e: any) {
+    const on = choices
+      .map(([x]: any[]) => x)
+      .filter((x: any) => !off.includes(x));
     if (!on.length) return;
     const i = on.indexOf(cur);
     let j: any = null;
     if (e.key in NEXT) {
-      j = i < 0 ? 0 : (i + NEXT[e.key] + on.length) % on.length;
+      j =
+        i < 0
+          ? 0
+          : (i + (NEXT as Record<string, any>)[e.key] + on.length) % on.length;
     } else if (keyNamed("first", e)) j = 0;
     else if (keyNamed("last", e)) j = on.length - 1;
     if (j === null) return;
@@ -1151,7 +1163,7 @@ export function Seg({
       aria-labelledby={labelledBy}
       onKeyDown={onKey}
     >
-      {choices.map(([x, w]) => (
+      {choices.map(([x, w]: any[]) => (
         <button
           type="button"
           class="seg-btn"

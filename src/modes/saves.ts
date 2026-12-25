@@ -9,11 +9,17 @@ import { keepPosition } from "../net/positions.ts";
 // Reloading the tab on its finish card must not start the next race or
 // submit this one twice. Keep only the final snapshot on this history
 // entry. A new visit to the same address has no result.
-export function raceResult(id, history: any = globalThis.history) {
+export function raceResult(
+  id: string | null,
+  history: any = globalThis.history,
+) {
   const saved = history?.state?.raceResult;
   return saved?.variant === id && typeof saved.snap === "string" ? saved : null;
 }
-export function showRaceResult(result, history: any = globalThis.history) {
+export function showRaceResult(
+  result: Record<string, any> | null,
+  history: any = globalThis.history,
+) {
   try {
     history?.replaceState({ ...history.state, raceResult: result }, "");
   } catch {
@@ -23,8 +29,8 @@ export function showRaceResult(result, history: any = globalThis.history) {
 }
 
 export const FINISHED = 12;
-const openKey = (id) => `mode:${id}:game`;
-const doneKey = (id) => `mode:${id}:done`;
+const openKey = (id: string | null) => `mode:${id}:game`;
+const doneKey = (id: string | null) => `mode:${id}:done`;
 
 // Keep the game being played in mode `id`, with its few words (the module's `brief`), the
 // computer's level, how many computers (the module's `rivals`, where it is not one) and the options picked for it (options.ts). A finished one keeps the slot until its end has been shown
@@ -32,9 +38,9 @@ const doneKey = (id) => `mode:${id}:done`;
 // Another game in the slot is another tab's, begun or gone on with since: it is written
 // over only by a `claim` (this tab begins its game, or goes on with it).
 export function keepModeGame(
-  id,
-  game,
-  engine,
+  id: string,
+  game: Record<string, any>,
+  engine: string | null,
   {
     owner = undefined,
     // who is signed in was not known yet when it was kept: `owner` says nothing (solo.ts)
@@ -84,7 +90,12 @@ export function keepModeGame(
 }
 
 // The api has finished game `gameId` as `apiId`: Games lists it once (online-games.ts).
-export function sentModeGame(id, gameId, apiId, store: any = prefs) {
+export function sentModeGame(
+  id: string,
+  gameId: string | null,
+  apiId: string | undefined,
+  store: any = prefs,
+) {
   const list = finishedModeGames(id, store);
   const g = list.find((x) => x.id === gameId);
   if (!g || !apiId) return false;
@@ -95,7 +106,7 @@ export function sentModeGame(id, gameId, apiId, store: any = prefs) {
 
 // The mode a record on its way to the api was played in (src/net/record.ts's message), or
 // null for a match of Kubb.
-export function modeOfRecord(message) {
+export function modeOfRecord(message: Record<string, any>) {
   try {
     return JSON.parse(message.g.start).opts.variant ?? null;
   } catch {
@@ -104,11 +115,11 @@ export function modeOfRecord(message) {
 }
 
 // Whether a record can still be played again by the api: its start and every action.
-export const wholeRecord = (message) =>
+export const wholeRecord = (message: Record<string, any>) =>
   !["history", "late-actions"].some((x) => message?.g?.dropped?.includes(x));
 
 function addFinished(
-  id,
+  id: string,
   {
     id: gameId,
     at,
@@ -124,7 +135,7 @@ function addFinished(
     level?: any;
     options?: any;
   },
-  store,
+  store: Record<string, any>,
 ) {
   const done = finishedModeGames(id, store).filter((g) => g.id !== gameId);
   store.set(
@@ -137,7 +148,11 @@ function addFinished(
 }
 
 // Game `gameId` of mode `id` has ended here: out of the slot, into the finished games.
-export function finishModeGame(id, gameId, store: any = prefs) {
+export function finishModeGame(
+  id: string,
+  gameId: string | null,
+  store: any = prefs,
+) {
   const s = store.get(openKey(id), null);
   if (!s?.over || s.id !== gameId) return false;
   store.set(openKey(id), null);
@@ -148,7 +163,7 @@ export function finishModeGame(id, gameId, store: any = prefs) {
 // The kept game, or null. `refused` says it cannot go on: another engine, or other rules
 // (`rev`) than this page's. It stays until a new game takes its place.
 export function keptModeGame(
-  id,
+  id: string | null,
   { engine = null, rev = null }: { engine?: any; rev?: any } = {},
   store: any = prefs,
 ) {
@@ -166,32 +181,37 @@ export function keptModeGame(
   return refused ? { ...s, refused } : s;
 }
 
-export function finishedModeGames(id, store: any = prefs) {
+export function finishedModeGames(id: string | null, store: any = prefs) {
   const list = store.get(doneKey(id), null);
   return Array.isArray(list) ? list.filter((g) => g?.id && g.at) : [];
 }
 
-export const dropModeGame = (id, store: any = prefs) =>
+export const dropModeGame = (id: string, store: any = prefs) =>
   store.set(openKey(id), null);
 
 // ---------- what the player picked ----------
 
 export const pickedMode = (store: any = prefs) => store.get("mode", null);
-export const pickMode = (id, store: any = prefs) => store.set("mode", id);
+export const pickMode = (id: any, store: any = prefs) => store.set("mode", id);
 
 // The computer's level in a mode: the one picked last, else the mode's own.
-export function modeLevel(mod, store: any = prefs) {
+export function modeLevel(mod: Record<string, any>, store: any = prefs) {
   const kept = store.get("modeLevels", null)?.[mod?.id];
   return kept ?? mod?.home?.level ?? "beginner";
 }
-export function setModeLevel(id, level, store: any = prefs) {
+export function setModeLevel(id: string, level: string, store: any = prefs) {
   store.set("modeLevels", { ...store.get("modeLevels", null), [id]: level });
 }
 
 // What was picked last of a mode's options (options.ts): { [option]: value }.
-export const modeOptions = (id, store: any = prefs) =>
+export const modeOptions = (id: string, store: any = prefs) =>
   store.get("modeOptions", null)?.[id] ?? {};
-export function setModeOption(id, option, value, store: any = prefs) {
+export function setModeOption(
+  id: string,
+  option: string,
+  value: number | string,
+  store: any = prefs,
+) {
   const all = store.get("modeOptions", null);
   store.set("modeOptions", {
     ...all,

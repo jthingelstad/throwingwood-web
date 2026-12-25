@@ -18,21 +18,29 @@
 //
 // The lineup is kept with the solo options (prefs "solo": `bots`, with `computer` its
 // Team B's first bot, so a page before 3.0 polish reads the same level).
+import type { Side } from "../engine/answers.ts";
 export const SIDES = Object.freeze([1, 2, 3, 6]);
 export const MAX_SIDE = 6;
 const LEVELS = ["beginner", "club", "pro"];
-const LEVEL_WORD = { beginner: "Beginner", club: "Club", pro: "Pro" };
-const level = (v, fallback = "beginner") => (LEVELS.includes(v) ? v : fallback);
-const clampSides = (n) =>
+const LEVEL_WORD: Record<string, string> = {
+  beginner: "Beginner",
+  club: "Club",
+  pro: "Pro",
+};
+const level = (v: string | undefined, fallback = "beginner") =>
+  LEVELS.includes(v) ? v : fallback;
+const clampSides = (n: number) =>
   Math.min(MAX_SIDE, Math.max(1, Math.floor(Number(n) || 1)));
 
+// Who plays on the backyard card: how many a side, and each side's seats.
+export type Backyard = { sides: number; A: any[]; B: any[] };
 // The lineup kept with the options, or a 1 v 1 against the kept computer level.
-export function lineupOf(saved) {
+export function lineupOf(saved: Record<string, any> | null) {
   const computer = level(saved?.computer);
   const b = saved?.bots;
   if (b && Array.isArray(b.A) && Array.isArray(b.B) && b.B.length) {
-    const B = b.B.slice(0, MAX_SIDE).map((v) => level(v, computer));
-    const A = b.A.slice(0, MAX_SIDE - 1).map((v) => level(v, computer));
+    const B = b.B.slice(0, MAX_SIDE).map((v: string) => level(v, computer));
+    const A = b.A.slice(0, MAX_SIDE - 1).map((v: string) => level(v, computer));
     return { sides: Math.max(B.length, A.length + 1), A, B };
   }
   return { sides: 1, A: [], B: [computer] };
@@ -41,7 +49,7 @@ export function lineupOf(saved) {
 // Both teams at `sides` seats: a seat added takes its team's last bot's level.
 function fill({ sides, A, B }: { sides?: any; A?: any; B?: any }) {
   const n = clampSides(sides);
-  const grow = (list, len, at) => {
+  const grow = (list: string[], len: number, at: string) => {
     const out = list.slice(0, len);
     while (out.length < len) out.push(out.at(-1) ?? at);
     return out;
@@ -50,38 +58,39 @@ function fill({ sides, A, B }: { sides?: any; A?: any; B?: any }) {
   return { sides: n, A: grow(A, n - 1, b[0]), B: b };
 }
 
-export const withSides = (lineup, n) => fill({ ...lineup, sides: n });
+export const withSides = (lineup: Backyard, n: number) =>
+  fill({ ...lineup, sides: n });
 
 // ADD A BOT seats the bot on the team with fewer players, you counted on Team A, and on
 // Team A when they are even. Six a team is the most.
-export const addSide = (lineup) =>
+export const addSide = (lineup: Backyard) =>
   lineup.B.length < lineup.A.length + 1 ? "B" : "A";
 
-export function addBot(lineup, lvl) {
+export function addBot(lineup: Backyard, lvl: string) {
   if (!canAdd(lineup)) return lineup;
   const side = addSide(lineup);
-  const list = [...lineup[side], level(lvl)];
+  const list = [...lineup[side as Side], level(lvl)];
   const A = side === "A" ? list : lineup.A;
   const B = side === "B" ? list : lineup.B;
   return { sides: Math.max(A.length + 1, B.length), A, B };
 }
 
-export function setBot(lineup, side, i, lvl) {
-  const list = [...lineup[side]];
+export function setBot(lineup: Backyard, side: string, i: number, lvl: string) {
+  const list = [...lineup[side as Side]];
   if (i < 0 || i >= list.length) return lineup;
   list[i] = level(lvl, list[i]);
   return { ...lineup, [side]: list };
 }
 
-export const canAdd = (lineup) =>
+export const canAdd = (lineup: Backyard) =>
   lineup.A.length + 1 < MAX_SIDE || lineup.B.length < MAX_SIDE;
 
 // The bots' names as the engine gives them (core/botnames, engine 3.0.3): the level's
 // "Club Bot", then "Club Bot 2" for a second of the same level on the same side.
-export function seatNames(lineup) {
-  const named = (list) => {
+export function seatNames(lineup: Backyard) {
+  const named = (list: string[]) => {
     const seen: Record<string, any> = {};
-    return list.map((v) => {
+    return list.map((v: string) => {
       seen[v] = (seen[v] ?? 0) + 1;
       const name = `${LEVEL_WORD[v]} Bot`;
       return seen[v] > 1 ? `${name} ${seen[v]}` : name;
@@ -91,14 +100,14 @@ export function seatNames(lineup) {
 }
 
 // The kept form (prefs "solo"): `bots` and `computer`, Team B's first bot.
-export const keptLineup = (lineup) => ({
+export const keptLineup = (lineup: Backyard) => ({
   computer: lineup.B[0],
   bots: { A: [...lineup.A], B: [...lineup.B] },
 });
 
 // The match's teams. `you` is { name, level, ...throwEntry }. 1 v 1 is exactly the match
 // against the computer the web always made, so its records and replays read as before.
-export function matchTeams(lineup, you) {
+export function matchTeams(lineup: Backyard, you: Record<string, any>) {
   if (lineup.A.length === 0 && lineup.B.length === 1)
     return {
       teams: {
@@ -112,10 +121,10 @@ export function matchTeams(lineup, you) {
       computer: lineup.B[0],
     };
   const names = seatNames(lineup);
-  const seat = (side) => (v, i) => ({
+  const seat = (side: string) => (v: string, i: number) => ({
     cpu: true,
     level: v,
-    name: names[side][i],
+    name: names[side as Side][i],
   });
   return {
     teams: {

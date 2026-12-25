@@ -62,7 +62,11 @@ export const COMPUTER = "Computer";
 // that the match's engine takes (names.typed, 3.0.1 on) and that is free of the
 // never-fine words (backend/typed-shown.ts). A side of one player is named after that
 // player, so side A's team name is checked as a player's.
-export function nameAllowed(engine, name, vouched: any = new Set<any>()) {
+export function nameAllowed(
+  engine: Engine,
+  name: string,
+  vouched: any = new Set<any>(),
+) {
   if (typeof name !== "string") return false;
   const v = engine.call("names.valid", { kind: "player", text: name });
   if (v.ok || v.default) return true;
@@ -75,12 +79,16 @@ export function nameAllowed(engine, name, vouched: any = new Set<any>()) {
   }
 }
 
-const no = (why, step) => ({ ok: false, why, step });
+const no = (why: string, step: string) => ({ ok: false, why, step });
 
 // Side A a person under an allowed name, side B the computer under its own: read from
 // the start's options (before the replay) and the setup the engine made of them. null
 // when they are; "name" for side A's name; else what is wrong.
-function sidesOf(setup, engine, vouched: any = new Set<any>()) {
+function sidesOf(
+  setup: Record<string, any>,
+  engine: Engine,
+  vouched: any = new Set<any>(),
+) {
   const cpu = setup?.cpu;
   if (!Array.isArray(cpu) || cpu.length !== 1 || cpu[0] !== "B")
     return "not a person against the computer";
@@ -90,14 +98,18 @@ function sidesOf(setup, engine, vouched: any = new Set<any>()) {
     return "side A has no player";
   if (
     !nameAllowed(engine, a.name, vouched) ||
-    !a.players.every((p) => nameAllowed(engine, p?.name, vouched))
+    !a.players.every((p: { level: string; name: string }) =>
+      nameAllowed(engine, p?.name, vouched),
+    )
   )
     return "name";
   if (
     !b ||
     b.name !== COMPUTER ||
     !Array.isArray(b.players) ||
-    !b.players.every((p) => p?.name === COMPUTER)
+    !b.players.every(
+      (p: { level: string; name: string }) => p?.name === COMPUTER,
+    )
   )
     return "side B is not named Computer";
   return null;

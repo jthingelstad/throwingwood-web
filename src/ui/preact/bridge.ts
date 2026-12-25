@@ -28,12 +28,19 @@
 import { createElement, render } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 
-export function mount(Component, props, parent) {
+export function mount(
+  Component: (...args: any[]) => any,
+  props: Record<string, any>,
+  parent: any,
+) {
   render(createElement(Component, props), parent);
   return () => render(null, parent);
 }
 
-export function element(Component, props) {
+export function element(
+  Component: (...args: any[]) => any,
+  props: Record<string, any>,
+) {
   const holder = document.createElement("div");
   render(createElement(Component, props), holder);
   const el = holder.firstChild;
@@ -43,7 +50,8 @@ export function element(Component, props) {
   }
   return {
     el,
-    update: (next) => render(createElement(Component, next), holder),
+    update: (next: Record<string, any>) =>
+      render(createElement(Component, next), holder),
     unmount: () => {
       render(null, holder);
     },

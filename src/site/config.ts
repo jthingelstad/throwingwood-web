@@ -45,11 +45,11 @@ export function readConfig(doc: any = document) {
   return withEngines(JSON.parse(block.textContent));
 }
 
-const majorMinor = (version) =>
+const majorMinor = (version: string) =>
   typeof version === "string" ? version.split(".").slice(0, 2).join(".") : null;
 
 // The config with its engines map, made from luaUrl and engine when it has none.
-export function withEngines(config) {
+export function withEngines(config: Record<string, any>) {
   if (config.engines && typeof config.engines === "object") return config;
   const mm = majorMinor(config.engine);
   const engines =
@@ -61,7 +61,7 @@ export function withEngines(config) {
 
 // The name of the Lua bundle an engine version was loaded from (records and reports
 // name the build that played), or null.
-export function luaFor(config: any = {}, version) {
+export function luaFor(config: any = {}, version: string | null) {
   const mm =
     typeof version === "string"
       ? version.split(".").slice(0, 2).join(".")

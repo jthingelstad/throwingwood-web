@@ -27,14 +27,14 @@ const accounts = process.env.ACCOUNTS_TABLE || null;
 const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 
 // One item's fields the preview needs, nothing else, from one table.
-async function get(tableName, key, fields) {
+async function get(tableName: any, key: any, fields: any[]) {
   const { Item } = await client.send(
     new GetCommand({
       TableName: tableName,
       Key: key,
-      ProjectionExpression: fields.map((_, i) => `#f${i}`).join(", "),
+      ProjectionExpression: fields.map((_: any, i: any) => `#f${i}`).join(", "),
       ExpressionAttributeNames: Object.fromEntries(
-        fields.map((f, i) => [`#f${i}`, f]),
+        fields.map((f: any, i: any) => [`#f${i}`, f]),
       ),
     }),
   );
@@ -43,7 +43,7 @@ async function get(tableName, key, fields) {
 const load = pitchLoader({ get, table, accounts });
 
 // Beside this file in the package; from node_modules when run from the repository.
-async function asset(name, fallback) {
+async function asset(name: string, fallback: string) {
   try {
     return await fs.readFile(new URL(`./${name}`, import.meta.url));
   } catch {

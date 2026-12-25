@@ -28,16 +28,21 @@ import { carriedLookup } from "./carried.ts";
 import { hasBadges, majorMinor } from "./tag.ts";
 import { errorLine, logLine } from "../log.ts";
 
-const no = (why) => ({ ok: false, why });
+const no = (why: string) => ({ ok: false, why });
 
 // The newest of `engines` (major.minors) with badges, or null.
-function newestWithBadges(engines) {
-  const list = engines.filter(hasBadges).map((mm) => mm.split(".").map(Number));
-  list.sort((x, y) => y[0] - x[0] || y[1] - x[1]);
+function newestWithBadges(engines: any[]) {
+  const list = engines
+    .filter(hasBadges)
+    .map((mm: string) => mm.split(".").map(Number));
+  list.sort((x: number[], y: number[]) => y[0] - x[0] || y[1] - x[1]);
   return list.length ? list[0].join(".") : null;
 }
 
-async function withEngine(own, fn) {
+async function withEngine(
+  own: Record<string, any>,
+  fn: (...args: any[]) => any,
+) {
   let e: any = null;
   try {
     e = await Engine.create({ sources: own.sources });
@@ -52,7 +57,12 @@ async function withEngine(own, fn) {
   }
 }
 
-async function facts(job, lookup, engines, log) {
+async function facts(
+  job: Record<string, any>,
+  lookup: (...args: any[]) => any,
+  engines: any,
+  log: (...args: any[]) => any,
+) {
   let r = job.replay ?? null;
   if (typeof r === "string") {
     try {
@@ -70,7 +80,7 @@ async function facts(job, lookup, engines, log) {
     return no("engine");
   const own = lookup(played);
   if (!own || majorMinor(own.engine) !== played) return no("engine");
-  let inputs;
+  let inputs: Record<string, any>;
   if (r) {
     if (
       !Array.isArray(r.log) ||
@@ -82,7 +92,10 @@ async function facts(job, lookup, engines, log) {
         ? { start: r.start }
         : { setup: r.setup }),
       h0: r.h0 ?? undefined,
-      log: r.log.map((x) => ({ a: x?.a, h: x?.h ?? undefined })),
+      log: r.log.map((x: Record<string, any>) => ({
+        a: x?.a,
+        h: x?.h ?? undefined,
+      })),
       players: r.players ?? undefined,
     };
   } else if (fin && !g) {
@@ -94,10 +107,13 @@ async function facts(job, lookup, engines, log) {
     const hashes = Array.isArray(g.hashes) ? g.hashes : [];
     inputs = {
       start: g.start,
-      log: g.actions.map((a, i) => ({ a, h: hashes[i] ?? undefined })),
+      log: g.actions.map((a: any, i: number) => ({
+        a,
+        h: hashes[i] ?? undefined,
+      })),
     };
   }
-  return withEngine(own, (e) => {
+  return withEngine(own, (e: any) => {
     // a start snapshot only when it is exactly a new match's: a made-up position would
     // earn what its maker liked (as verify.ts and the share check hold it). A final
     // snapshot is no new match: what it earns is paid at once and checked after, by the
@@ -141,14 +157,18 @@ async function facts(job, lookup, engines, log) {
   });
 }
 
-async function count(job, lookup, engines) {
+async function count(
+  job: Record<string, any>,
+  lookup: (...args: any[]) => any,
+  engines: any[],
+) {
   const players = job.players;
   if (!Array.isArray(players) || !players.every(Array.isArray))
     return no("shape");
   const mm = newestWithBadges(engines);
   const own = mm ? lookup(mm) : null;
   if (!own) return no("engine");
-  return withEngine(own, (e) => {
+  return withEngine(own, (e: any) => {
     const counts = players.map((matches) =>
       e.call("badges.count", {
         matches,

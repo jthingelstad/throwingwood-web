@@ -81,11 +81,11 @@ export const tune = {
 
 // Each scene's own sounds: knock, floor and king, by voice. A scene not named keeps
 // the wood (the recorded takes, no floor sound, the king's chord).
-export const SCENE_SOUNDS = Object.freeze({
+export const SCENE_SOUNDS: Record<string, any> = Object.freeze({
   court: Object.freeze({ knock: "foam" }),
   neon: Object.freeze({ knock: "synth", floor: "synth", king: "synth" }),
 });
-export const soundsOf = (scene) => SCENE_SOUNDS[scene] ?? {};
+export const soundsOf = (scene: string) => SCENE_SOUNDS[scene] ?? {};
 
 // A throw's sounds in time order, from its recording's timeline: a knock at each
 // piece's first touch but the thrown one's (`pid`), and, in a scene with a floor
@@ -94,8 +94,12 @@ export const soundsOf = (scene) => SCENE_SOUNDS[scene] ?? {};
 // [{ t, what: "knock" | "floor", kind, strength? }]
 export function cuesOf(timeline: any = {}, pid: any = null, scene: any = null) {
   const cues = (timeline.touches || [])
-    .filter((x) => x.id !== pid)
-    .map((x) => ({ t: x.t, what: "knock", kind: x.kind }));
+    .filter((x: { id: string; kind: string; t: number }) => x.id !== pid)
+    .map((x: { id: string; kind: string; t: number }) => ({
+      t: x.t,
+      what: "knock",
+      kind: x.kind,
+    }));
   if (soundsOf(scene).floor) {
     let last: any = null;
     let n = 0;
@@ -112,14 +116,16 @@ export function cuesOf(timeline: any = {}, pid: any = null, scene: any = null) {
       n += 1;
     }
   }
-  return cues.sort((a, b) => a.t - b.t);
+  return cues.sort(
+    (a: Record<string, any>, b: Record<string, any>) => a.t - b.t,
+  );
 }
 
 // Which take to play: random, not `last`, not one of `busy` when there is a
 // free one. rnd() in [0, 1).
 export function pickTake(
-  n,
-  last,
+  n: number,
+  last: number | null,
   busy: any = new Set<any>(),
   rnd: (...args: any[]) => any = Math.random,
 ) {
@@ -174,7 +180,8 @@ export class Sound {
       if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
       return;
     }
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    const AC =
+      globalThis.AudioContext || (globalThis as any).webkitAudioContext;
     if (!AC) return;
     try {
       this.ctx = new AC();
@@ -193,7 +200,7 @@ export class Sound {
     );
   }
 
-  setMuted(on) {
+  setMuted(on: boolean) {
     this.muted = !!on;
     prefs.set("muted", this.muted);
     for (const fn of this.muteHeard) {
@@ -206,18 +213,18 @@ export class Sound {
   }
 
   // fn(muted) on each change of the sound on or off; returns the unsubscribe
-  onMute(fn) {
+  onMute(fn: (...args: any[]) => any) {
     this.muteHeard.add(fn);
     return () => this.muteHeard.delete(fn);
   }
 
   // One of a throw's sounds (cuesOf) in the match's scene.
-  cue(c, scene) {
+  cue(c: Record<string, any>, scene: string) {
     if (c.what === "floor") return this.floor(c.strength, scene);
     return this.knock(c.kind === "king" ? 1 : 0.9, scene, c.kind);
   }
 
-  knock(gain = 1, scene, kind: any = null) {
+  knock(gain = 1, scene: string, kind: any = null) {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     const voice = soundsOf(scene).knock;
@@ -272,7 +279,7 @@ export class Sound {
   // a quick attack and an exponential fall to silence over `length` s, through an
   // optional resonant low-pass closing from `open` to `close` Hz. At `t0`.
   tone(
-    t0,
+    t0: number,
     {
       type = "sine",
       from,
@@ -353,7 +360,7 @@ export class Sound {
   // A piece striking the floor, `strength` 0 to 1 (the engine's ground impact). Only
   // a scene with a floor sound has one (Techno's: a low falling thump and the
   // grid's tick).
-  floor(strength = 0.5, scene) {
+  floor(strength = 0.5, scene: string) {
     const ctx = this.ctx;
     if (!ctx || this.muted || soundsOf(scene).floor !== "synth") return;
     const S = tune.synth;
@@ -379,16 +386,16 @@ export class Sound {
   // A knock from another pitch (src/game/neighbour-sound.ts): a random take at `gain`,
   // `rate` and a left-right `pan` (-1 to 1), at most its tune.voices at once, the
   // faintest dropped (faded out in 20 ms). Returns whether it plays.
-  distant(gain, pan = 0, rate = 1) {
+  distant(gain: number, pan = 0, rate = 1) {
     const ctx = this.ctx;
     if (!ctx || this.muted || !(gain > 0)) return false;
     const now = ctx.currentTime;
-    this.far = this.far.filter((v) => v.end > now);
+    this.far = this.far.filter((v: Record<string, any>) => v.end > now);
     const cap = capVoices(this.far, gain);
     if (!cap.play) return false;
     if (cap.stop) {
-      cap.stop.g.gain.setTargetAtTime(0, now, 0.02);
-      this.far = this.far.filter((v) => v !== cap.stop);
+      (cap.stop as any).g.gain.setTargetAtTime(0, now, 0.02);
+      this.far = this.far.filter((v: any) => v !== cap.stop);
     }
     const take = pickTake(tune.takes, -1);
     const buf = this.buffers[take];

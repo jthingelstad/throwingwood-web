@@ -64,26 +64,26 @@ const MONTHS = [
   "December",
 ];
 // "27 November 2026", as the privacy page writes its date.
-export function longDay(iso) {
+export function longDay(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
 }
 
 // An entry's anchor: web-1.5.3, iphone-1.1.0-beta, engine-1.4.1.
-export function entryId(e) {
+export function entryId(e: Record<string, any>) {
   return [e.part, e.version, e.channel === "beta" ? "beta" : null]
     .filter(Boolean)
     .join("-");
 }
 
 // "Web 1.5.3", "iPhone 1.1.0 beta", "Engine 1.4.1", "Notation 2".
-export function entryTitle(e) {
-  const p = PARTS[e.part];
+export function entryTitle(e: Record<string, any>) {
+  const p = (PARTS as Record<string, any>)[e.part];
   return `${p.short ?? p.name} ${e.version}${e.channel === "beta" ? " beta" : ""}`;
 }
 
 // The small line under the title: where it went and what it runs on.
-export function entryMeta(e) {
+export function entryMeta(e: Record<string, any>) {
   const bits: any[] = [];
   if (e.channel)
     bits.push(e.channel === "beta" ? "In TestFlight" : "On the App Store");
@@ -91,11 +91,13 @@ export function entryMeta(e) {
   if (e.engine) bits.push(`engine ${e.engine}`);
   if (e.part === "engine")
     bits.push(
-      {
-        same: "Every throw lands as before",
-        changed: "New throws: a match keeps the engine it started on",
-        first: "The first one",
-      }[e.throws],
+      (
+        {
+          same: "Every throw lands as before",
+          changed: "New throws: a match keeps the engine it started on",
+          first: "The first one",
+        } as Record<string, any>
+      )[e.throws],
     );
   if (!bits.length) return "";
   const line = bits.join(", ");
@@ -106,12 +108,17 @@ export function entryMeta(e) {
 // iPhone version and a newer beta beside it, the Playdate download, the engine and
 // the notation.
 export function playingNow(entries: any = CHANGELOG) {
-  const first = (f) => entries.find(f);
+  const first = (f: (...args: any[]) => any) => entries.find(f);
   const now: any[] = [];
   for (const part of Object.keys(PARTS)) {
     if (part === "iphone" || part === "pitchside") {
-      const store = first((e) => e.part === part && e.channel === "app-store");
-      const beta = first((e) => e.part === part && e.channel === "beta");
+      const store = first(
+        (e: Record<string, any>) =>
+          e.part === part && e.channel === "app-store",
+      );
+      const beta = first(
+        (e: Record<string, any>) => e.part === part && e.channel === "beta",
+      );
       const lines: any[] = [];
       if (store)
         lines.push({ e: store, text: `${store.version} on the App Store` });
@@ -120,7 +127,7 @@ export function playingNow(entries: any = CHANGELOG) {
       if (lines.length) now.push({ part, lines });
       continue;
     }
-    const e = first((x) => x.part === part);
+    const e = first((x: Record<string, any>) => x.part === part);
     if (!e) continue;
     // the label every app shows: one number when the part's and its engine's match
     const text = e.engine
@@ -142,12 +149,12 @@ export function byDay(entries: any = CHANGELOG) {
   return days;
 }
 
-function entry(e) {
+function entry(e: Record<string, any>) {
   const meta = entryMeta(e);
   return `<article class="change" id="${esc(entryId(e))}" data-part="${esc(e.part)}">
-      <h3 class="change__title"><span class="change__part change__part--${esc(e.part)}">${esc(PARTS[e.part].short ?? PARTS[e.part].name)}</span> ${esc(e.version)}${e.channel === "beta" ? ' <span class="change__beta">beta</span>' : ""}</h3>
+      <h3 class="change__title"><span class="change__part change__part--${esc(e.part)}">${esc((PARTS as Record<string, any>)[e.part].short ?? (PARTS as Record<string, any>)[e.part].name)}</span> ${esc(e.version)}${e.channel === "beta" ? ' <span class="change__beta">beta</span>' : ""}</h3>
       ${meta ? `<p class="change__meta">${esc(meta)}</p>` : ""}
-      <ul>${e.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+      <ul>${e.notes.map((n: string) => `<li>${esc(n)}</li>`).join("")}</ul>
     </article>`;
 }
 
@@ -161,7 +168,7 @@ function changelog({
   const now = playingNow()
     .map(
       ({ part, lines }: { part?: any; lines?: any }) => `<li class="now__part">
-      <a href="${PARTS[part].href}"><span class="label">${esc(PARTS[part].name)}</span></a>
+      <a href="${(PARTS as Record<string, any>)[part].href}"><span class="label">${esc((PARTS as Record<string, any>)[part].name)}</span></a>
       ${lines.map(({ e, text }: { e?: any; text?: any }) => `<a class="now__version" href="#${esc(entryId(e))}">${esc(text)}</a>`).join("")}
     </li>`,
     )

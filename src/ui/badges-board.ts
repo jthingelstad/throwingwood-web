@@ -21,6 +21,7 @@
 // The rules and the counts are the engine's and the api's; this only draws them. The
 // words for what a badge counts ("doubles") are the web's until the engine carries them
 // (BADGE_UNITS; docs/CLIENT.md "Badges"): a badge with none says its numbers alone.
+import type { OwnBadge } from "../net/api-answers.ts";
 import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { h, button, clear } from "./dom.ts";
 import { segBar } from "./seg.ts";
@@ -39,14 +40,17 @@ export const BADGE_TEXT = wordTable({
   row: "BADGES",
   notYet: "Not yet",
   reached: "Reached",
-  levels: (n, of) => sentence`${n} of ${of} levels`,
-  started: (n, of) => sentence`${n} of ${of} badges started`,
-  toNext: (n, at, level) => sentence`${n} of ${at} to ${LEVEL_NAMES[level]}`,
-  more: (n, level) => sentence`${n} more to ${LEVEL_NAMES[level]}`,
+  levels: (n: any, of: any) => sentence`${n} of ${of} levels`,
+  started: (n: any, of: any) => sentence`${n} of ${of} badges started`,
+  toNext: (n: number, at: number, level: string) =>
+    sentence`${n} of ${at} to ${LEVEL_NAMES[level]}`,
+  more: (n: number, level: string) =>
+    sentence`${n} more to ${LEVEL_NAMES[level]}`,
   allThree: "All three levels",
-  best: (n) => sentence`Best ${n}`,
-  orFewer: (at, level) => sentence`${at} or fewer to ${LEVEL_NAMES[level]}`,
-  fewer: (at, [, many]: any[]) => sentence`${at} ${many} or fewer`,
+  best: (n: number) => sentence`Best ${n}`,
+  orFewer: (at: any, level: string | number) =>
+    sentence`${at} or fewer to ${LEVEL_NAMES[level]}`,
+  fewer: (at: number, [, many]: any[]) => sentence`${at} ${many} or fewer`,
   get gotIt() {
     return LEVEL_NAMES.one;
   },
@@ -55,11 +59,11 @@ export const BADGE_TEXT = wordTable({
   badge: "Badge",
   nextUp: "Next up",
   earned: "Earned",
-  allN: (n) => sentence`All ${n}`,
+  allN: (n: any) => sentence`All ${n}`,
   nextLead: "Nearest the next level first.",
-  summary: (n, of, levels, levelsOf) =>
+  summary: (n: any, of: any, levels: any, levelsOf: any) =>
     sentence`${n} of ${of} badges · ${levels} of ${levelsOf} levels`,
-  theirCount: (n, of) => sentence`${n} of ${of} badges`,
+  theirCount: (n: any, of: any) => sentence`${n} of ${of} badges`,
 });
 const T = BADGE_TEXT;
 
@@ -89,13 +93,13 @@ export const BADGE_UNITS = {
 };
 
 // "25 doubles", "1 double", or the number alone for a badge with no words
-export function countWords(id, n) {
-  const u = BADGE_UNITS[id];
+export function countWords(id: string, n: number) {
+  const u = (BADGE_UNITS as Record<string, any>)[id];
   return u ? `${n} ${n === 1 ? u[0] : u[1]}` : String(n);
 }
 
 // When a level came, as the board says it: "21 Nov" (the api's seconds)
-export function reachedOn(seconds) {
+export function reachedOn(seconds: number | undefined) {
   if (!Number.isFinite(seconds) || seconds <= 0) return T.reached;
   // a row the api kept in ms before 2026-12-10
   const d = new Date(seconds > 1e11 ? seconds : seconds * 1000);
@@ -104,7 +108,7 @@ export function reachedOn(seconds) {
 
 // The game modes' badges (backend/api/API.md "Mode badges"), by group, as the board's
 // badges: [{ id, name, badges }]. Their list and counts are one answer, the api's alone.
-export const modeBadgeGroups = (answer) =>
+export const modeBadgeGroups = (answer: Record<string, any> | null) =>
   (answer?.groups ?? [])
     .map(
       ({
@@ -119,9 +123,9 @@ export const modeBadgeGroups = (answer) =>
         id,
         name,
         variant,
-        badges: answer.badges
-          .filter((b) => b.group === id)
-          .map((b) => ({
+        badges: answer!.badges
+          .filter((b: Record<string, any>) => b.group === id)
+          .map((b: Record<string, any>) => ({
             ...b,
             name: phrase(b.name),
             words: phrase(b.words),
@@ -131,18 +135,21 @@ export const modeBadgeGroups = (answer) =>
           })),
       }),
     )
-    .filter((g) => g.badges.length);
+    .filter((g: Record<string, any>) => g.badges.length);
 
-export function badgesModel(list, mine) {
+export function badgesModel(
+  list: Record<string, any>,
+  mine: Record<string, any> | null,
+) {
   const defs = Array.isArray(list?.badges) ? list.badges : [];
   const known = knownFrom(mine);
   const earned = new Map(
-    (Array.isArray(mine?.badges) ? mine.badges : []).map((b) => [
+    (Array.isArray(mine?.badges) ? mine.badges : []).map((b: OwnBadge) => [
       b.id,
       b.earned && typeof b.earned === "object" ? b.earned : {},
     ]),
   );
-  const badges = defs.map((d) => {
+  const badges = defs.map((d: Record<string, any>) => {
     const steps = stepsOf(d).length ? stepsOf(d) : LEVELS;
     const [count, had] = known[d.id] ?? [0, 0];
     // a level once shown never goes (the api's rule): the higher of the two
@@ -166,26 +173,34 @@ export function badgesModel(list, mine) {
   const names = list?.familyNames ?? {};
   const order = Array.isArray(list?.families)
     ? list.families
-    : [...new Set(badges.map((b) => b.family))];
+    : [...new Set(badges.map((b: Record<string, any>) => b.family))];
   return {
     badges,
-    levels: badges.reduce((n, b) => n + b.level, 0),
-    of: badges.reduce((n, b) => n + b.steps.length, 0),
-    started: badges.filter((b) => b.count > 0 || b.level > 0).length,
+    levels: badges.reduce(
+      (n: number, b: Record<string, any>) => n + b.level,
+      0,
+    ),
+    of: badges.reduce(
+      (n: number, b: Record<string, any>) => n + b.steps.length,
+      0,
+    ),
+    started: badges.filter(
+      (b: Record<string, any>) => b.count > 0 || b.level > 0,
+    ).length,
     families: order
-      .map((f) => ({
+      .map((f: string | undefined) => ({
         id: f,
-        name: phrase(String(names[f] ?? f)).toUpperCase(),
-        title: String(names[f] ?? f),
-        badges: badges.filter((b) => b.family === f),
+        name: phrase(String(names[f!] ?? f)).toUpperCase(),
+        title: String(names[f!] ?? f),
+        badges: badges.filter((b: Record<string, any>) => b.family === f),
       }))
-      .filter((f) => f.badges.length),
+      .filter((f: Record<string, any>) => f.badges.length),
   };
 }
 
 // The way from this level to the next ("12 of 20 to Club"); a Pro badge has none.
 // A one-level badge has no way to show: it is had or not.
-export function progress(b) {
+export function progress(b: Record<string, any>) {
   const steps = b.steps ?? LEVELS;
   if (b.level >= steps.length)
     return { pct: 100, toNext: null, more: null, next: null };
@@ -210,7 +225,7 @@ export function progress(b) {
 
 // A badge for the fewest of something: its levels go down, and its count is the best yet,
 // null for none.
-function progressDown(b, next, at) {
+function progressDown(b: Record<string, any>, next: any, at: number) {
   const from = b.level === 0 ? null : b.levels[b.steps[b.level - 1]];
   const pct =
     b.count === null || from === null
@@ -226,19 +241,27 @@ function progressDown(b, next, at) {
 }
 
 // Newest level first: the latest `earned` time of each badge with a level.
-export function newestBadges(model, n = 4) {
-  const sec = (v) => (v > 1e11 ? v / 1000 : v);
-  const last = (b) =>
+export function newestBadges(model: Record<string, any>, n = 4) {
+  const sec = (v: number) => (v > 1e11 ? v / 1000 : v);
+  const last = (b: Record<string, any>) =>
     Math.max(0, ...Object.values(b.earned).filter(Number.isFinite).map(sec));
   return model.badges
-    .filter((b) => b.level > 0)
-    .map((b, i) => ({ b, t: last(b), i }))
-    .sort((x, y) => y.t - x.t || y.b.level - x.b.level || x.i - y.i)
+    .filter((b: Record<string, any>) => b.level > 0)
+    .map((b: Record<string, any>, i: number) => ({ b, t: last(b), i }))
+    .sort(
+      (x: Record<string, any>, y: Record<string, any>) =>
+        y.t - x.t || y.b.level - x.b.level || x.i - y.i,
+    )
     .slice(0, n)
-    .map((x) => x.b);
+    .map((x: Record<string, any>) => x.b);
 }
 
-export function coin(id, level, px, steps: any = LEVELS) {
+export function coin(
+  id: string,
+  level: number,
+  px: number,
+  steps: any = LEVELS,
+) {
   const at = level > 0 ? steps[level - 1] : steps[0];
   const img = badgeImg(id, at, px);
   const el = img ?? h("span.coin-blank");
@@ -250,7 +273,7 @@ export function coin(id, level, px, steps: any = LEVELS) {
   return el;
 }
 
-export function pips(level, px = 10, n = 3) {
+export function pips(level: number, px = 10, n = 3) {
   const el = h(
     "span.pips",
     { "aria-hidden": "true" },
@@ -260,7 +283,7 @@ export function pips(level, px = 10, n = 3) {
   return el;
 }
 
-export function bar(pct, big = false) {
+export function bar(pct: number, big = false) {
   return h(
     `span.badge-bar${big ? ".big" : ""}`,
     { "aria-hidden": "true" },
@@ -268,11 +291,11 @@ export function bar(pct, big = false) {
   );
 }
 
-export const levelWord = (level, steps: any = LEVELS) =>
+export const levelWord = (level: number, steps: any = LEVELS) =>
   level > 0 ? (LEVEL_NAMES[steps[level - 1]] ?? steps[level - 1]) : T.notYet;
 
 // what a row says under a badge with no way left to show
-const doneWords = (b) =>
+const doneWords = (b: Record<string, any>) =>
   b.steps.length === 1
     ? b.level
       ? T.gotIt
@@ -282,7 +305,11 @@ const doneWords = (b) =>
 // One badge in the board's list: the coin, the name and its level boxes, the way to
 // its next level and what it says (your own); another player's shows no way and no
 // numbers. A one-level badge has no boxes: it reads "Got it" or what earns it.
-function listRow(b, open, theirs = false) {
+function listRow(
+  b: Record<string, any>,
+  open: (...args: any[]) => any,
+  theirs = false,
+) {
   const p = progress(b);
   const one = b.steps.length === 1;
   const said = one
@@ -322,18 +349,19 @@ function listRow(b, open, theirs = false) {
 }
 
 // "Got it 2 Dec" (the api's seconds, or ms for a row kept before 2026-12-10)
-export function gotItOn(at) {
+export function gotItOn(at: number | undefined) {
   if (!Number.isFinite(at) || at <= 0) return T.gotIt;
   const d = new Date(at > 1e11 ? at : at * 1000);
   return `${T.gotIt} ${d.getDate()} ${d.toLocaleString(localeFor("en-GB"), { month: "short" })}`;
 }
 
 // One badge, tapped (here and in the Badges tab's card, src/ui/look/badges.tsx)
-export const badgeDetail = (b, theirs = false) => detail(b, theirs);
+export const badgeDetail = (b: Record<string, any>, theirs = false) =>
+  detail(b, theirs);
 
 // One badge, tapped: the coin, name and words, then a row a level, ink when had ("Got
 // it 2 Dec"), else the way to it ("25 of 75") on your own and "Not yet" on another's.
-function detail(b, theirs = false) {
+function detail(b: Record<string, any>, theirs = false) {
   const one = b.steps.length === 1;
   const c = coin(b.id, b.level, 88, b.steps);
   return h(
@@ -350,7 +378,7 @@ function detail(b, theirs = false) {
     ),
     h(
       "ol.badge-levels",
-      b.steps.map((name, i) => {
+      b.steps.map((name: string, i: number) => {
         const got = b.level > i;
         const at = b.levels?.[name];
         const from = i === 0 ? 0 : (b.levels?.[b.steps[i - 1]] ?? 0);
@@ -379,17 +407,17 @@ function detail(b, theirs = false) {
 
 // "Nearest the next level first": how far along the way to the next level, most first;
 // a badge with no way left (every level had) is not next up
-export function nextUp(model) {
+export function nextUp(model: Record<string, any>) {
   return model.badges
-    .map((b, i) => ({ b, i, p: progress(b) }))
+    .map((b: Record<string, any>, i: number) => ({ b, i, p: progress(b) }))
     .filter(({ b }: { b?: any }) => b.level < b.steps.length)
     .sort(
-      (x, y) =>
+      (x: Record<string, any>, y: Record<string, any>) =>
         Number(y.b.steps.length > 1) - Number(x.b.steps.length > 1) ||
         y.p.pct - x.p.pct ||
         x.i - y.i,
     )
-    .map((x) => x.b);
+    .map((x: Record<string, any>) => x.b);
 }
 
 // The Badges board (the canvas's Badges board): a fixed head (the title, "8 of 27
@@ -397,7 +425,7 @@ export function nextUp(model) {
 // foot with DONE. Yours opens on Next up; another player's (`theirs`) on Earned, with no
 // Next up and no progress. `start` a badge's id opens that badge over the board.
 export function openBadges(
-  root,
+  root: any,
   {
     list,
     mine,
@@ -416,7 +444,7 @@ export function openBadges(
   const earned = model.badges.filter((b) => b.level > 0);
   let filter = theirs ? "earned" : "next";
   const listEl = h("div.badges-list", { "data-test": "badges-list" });
-  const open = (id) => {
+  const open = (id: any) => {
     const b = model.badges.find((x) => x.id === id);
     if (!b) return;
     const one = youSheet(root, {
@@ -436,7 +464,7 @@ export function openBadges(
         h("p.you-muted.badges-lead", T.nextLead),
         h(
           "ul.badges-items",
-          rows.map((b) => listRow(b, open)),
+          rows.map((b: any) => listRow(b, open)),
         ),
       );
     } else if (filter === "earned") {
@@ -492,7 +520,7 @@ export function openBadges(
         value: filter,
         key: "badges-filter",
         label: T.title,
-        onPick: (v) => {
+        onPick: (v: string) => {
           if (v === filter) return;
           filter = v;
           draw();

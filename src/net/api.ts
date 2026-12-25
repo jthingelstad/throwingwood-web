@@ -51,18 +51,22 @@ export const ACTIVE_HEADER = "x-throwing-wood-active";
 // Only the 4.0 client understands public modes. The shipping 3.x client and
 // anonymous calls keep their current account view.
 let modesClient = false;
-export function usePublicModes(on) {
+export function usePublicModes(on: boolean) {
   modesClient = on === true;
 }
 
 // Hears every write (any call but GET) the page sends with its sign-in cookie, once
 // answered: { call, method, answer } (src/net/read-cache.ts forgets its kept answers).
 const writes = new Set<any>();
-export function onWrite(fn) {
+export function onWrite(fn: (...args: any[]) => any) {
   writes.add(fn);
   return () => writes.delete(fn);
 }
-function wrote(call, method, answer) {
+function wrote(
+  call: string,
+  method: string,
+  answer: Record<string, any> | null,
+) {
   for (const fn of [...writes])
     try {
       fn({ call, method, answer });
@@ -78,7 +82,12 @@ export class ApiError extends Error {
 
   // body: the refusal's other fields, as the api sent them ({} when none), such as a
   // typed name's `why`, `suggestions` and `picker` (backend/api/API.md "Typed names")
-  constructor(code, message, status: any = null, body: any = {}) {
+  constructor(
+    code: string,
+    message: string,
+    status: any = null,
+    body: any = {},
+  ) {
     super(message);
     this.code = code;
     this.status = status;
@@ -88,7 +97,7 @@ export class ApiError extends Error {
 
 // JSON with everything above "~" escaped: its length is its size in bytes, which is
 // what the function's limits count.
-export function asciiJson(value) {
+export function asciiJson(value: any) {
   return JSON.stringify(value).replace(
     /[^\x00-\x7e]/g,
     (c) => BACKSLASH + "u" + c.charCodeAt(0).toString(16).padStart(4, "0"),
@@ -96,7 +105,7 @@ export function asciiJson(value) {
 }
 
 // The call's URL: `base` is "/api" on the site, or a full http(s) URL (a test server).
-export function apiUrlFor(base, call, query: any = null) {
+export function apiUrlFor(base: string, call: string, query: any = null) {
   const root = String(base).replace(/\/+$/, "");
   const q = query
     ? `?${new URLSearchParams(

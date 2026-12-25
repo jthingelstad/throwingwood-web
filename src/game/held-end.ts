@@ -14,8 +14,8 @@
 // Returns { shown, held }: the result to draw (its camera the held one when it is held)
 // and the camera to keep for the next frame.
 export function holdEnd(
-  shown,
-  held,
+  shown: Record<string, any> | null,
+  held: Record<string, any> | null,
   { reduced, first }: { reduced?: any; first?: any },
 ) {
   // A slice with nothing new to draw reuses the previous frame in playFrame.

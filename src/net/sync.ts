@@ -8,6 +8,8 @@
 // with `with`, applies the same action to watch the same throw, and then checks its hash
 // against the committed one. A gap, a missing `with`, a refused action or a different
 // hash: it adopts the committed snapshot instead.
+import type { Action } from "../engine/answers.ts";
+import type { Doc } from "./types.ts";
 import { roomCall, roomMinor } from "./room-engine.ts";
 
 // What to do with a document version that arrived (local = { n, seq }, the match and
@@ -17,9 +19,9 @@ import { roomCall, roomMinor } from "./room-engine.ts";
 // verify (engine 1.5.0): "rebuild" where it said "adopt" for another member's snapshot:
 // the match is made again from its log, never taken on trust.
 export const decide = (
-  local,
-  doc,
-  w,
+  local: Record<string, any>,
+  doc: Partial<Doc>,
+  w: any,
   mine = false,
   { verify = false }: { verify?: boolean } = {},
 ) =>
@@ -35,7 +37,7 @@ export const decide = (
 export const CLIENT = "web";
 
 // The label the engine writes into every game file ("Scored by"): "web 0.1.0".
-export const clientLabel = (version) => `${CLIENT} ${version}`;
+export const clientLabel = (version: string) => `${CLIENT} ${version}`;
 // The game file's Location line: where the match was played. The iPhone app writes the
 // same; the Playdate game keeps the engine's own, "Playdate".
 export const LOCATION = "throwingwood.com";
@@ -44,9 +46,9 @@ export const LOCATION = "throwingwood.com";
 // (`bytes`, as ASCII JSON): then the others just adopt the snapshot. `engine`: the
 // version of the engine that played it, whose own rider call makes it.
 export const rider = (
-  n,
-  seq,
-  action,
+  n: number,
+  seq: number,
+  action: Action,
   { bytes = 4096, engine = null }: { bytes?: number; engine?: any } = {},
 ) =>
   roomCall(
@@ -63,9 +65,10 @@ export const rider = (
   ) ?? undefined;
 
 // The characters of JSON.stringify(value), each above U+007E counted as 6.
-export const asciiSize = (value) => roomCall("asciiSize", { value });
+export const asciiSize = (value: { word: string }) =>
+  roomCall("asciiSize", { value });
 
 // An aim cast is sent only when it changed (cast limit: 10 a second).
-export function aimKey(state) {
+export function aimKey(state: { x: number } | null) {
   return state ? JSON.stringify(state) : "";
 }

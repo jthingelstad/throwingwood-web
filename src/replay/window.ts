@@ -20,9 +20,12 @@ export const REPLAY_MS = REPLAY_DAYS * DAY_MS;
 
 // True while a match that ended at `at` (epoch ms) may be watched again at `now`. A
 // replay with no end time to judge by is open (every kept replay has one).
-export const replayOpen = (at, now) =>
+export const replayOpen = (
+  at: number | string | null | undefined,
+  now: number,
+) =>
   !(typeof at === "number" && Number.isFinite(at) && at > 0) ||
   now - at <= REPLAY_MS;
 
 // The last day a match that ended at `at` can be watched, as epoch ms.
-export const replayEnds = (at) => at + REPLAY_MS;
+export const replayEnds = (at: number) => at + REPLAY_MS;

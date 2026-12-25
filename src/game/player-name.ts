@@ -12,7 +12,8 @@
 // names: the engine's door (src/game/names.ts): valid(kind, text), roll(kind, keep).
 // prefs: { get(key, fallback), set(key, value) } (src/game/prefs.ts).
 
-function dropSoloName(prefs) {
+import type { Names } from "./names.ts";
+function dropSoloName(prefs: Record<string, any>) {
   const solo = prefs.get("solo", null);
   if (!solo || typeof solo !== "object" || !("name" in solo)) return;
   const rest = { ...solo };
@@ -26,7 +27,7 @@ function dropSoloName(prefs) {
 // kept before this, so a failing text is typed text, and none of it is shown. (The
 // engine's docs/SESSION.md "Names" lets a client keep the still-good words of a name
 // that lost one for safety; do that once generated names have been kept a while.)
-export function loadName(prefs, names) {
+export function loadName(prefs: Record<string, any>, names: Names) {
   dropSoloName(prefs);
   const kept = prefs.get("name", null);
   if (typeof kept === "string" && names.valid("player", kept).ok) return kept;
@@ -37,7 +38,11 @@ export function loadName(prefs, names) {
 
 // Keeps a generated name on the device; anything else is refused (the kept name stays).
 // Returns the name kept.
-export function saveName(prefs, names, text) {
+export function saveName(
+  prefs: Record<string, any>,
+  names: Names,
+  text: string,
+) {
   if (typeof text === "string" && names.valid("player", text).ok) {
     prefs.set("name", text);
     return text;

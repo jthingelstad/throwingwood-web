@@ -25,7 +25,7 @@ import { faceAttrs } from "../ui/art.ts";
 
 // The pips for one side of the strip: the kubbs standing in its half, filled, in at
 // least five places (a field kubb adds one).
-export function pipsFor(n) {
+export function pipsFor(n: number) {
   if (!Number.isInteger(n) || n < 0) return [];
   return Array.from({ length: Math.max(5, n) }, (_, i) => i < n);
 }
@@ -160,7 +160,7 @@ export function LookSteps({
       aria-hidden="true"
       hidden={!shown}
     >
-      {STEPS.map((w, i) => (
+      {STEPS.map((w: Record<string, any>, i: number) => (
         <li
           key={w}
           class={`look-step${i < at ? " is-done" : ""}${i === at ? " is-now" : ""}`}

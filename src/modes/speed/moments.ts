@@ -1,19 +1,20 @@
 // King Race's moments: a word that flashes over the pitch and is gone. None of them
 // holds the game (each answers at once): in a race nothing stands between one baton and
 // the next, so the next aim opens under the word, never after it.
+import type { ModeContext } from "../types.ts";
 import { phrase } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { WORDS, finish } from "./words.ts";
 import { laneName } from "./race.ts";
 
-export function makeMoments(ctx, race) {
+export function makeMoments(ctx: ModeContext, race: Record<string, any>) {
   const root = h("div.sp-calls", { "data-test": "speed-calls" });
   ctx.root.append(root);
   const timers = new Set<any>();
 
   // A word for `ms` over the pitch: `big` for yours, small under the lanes for theirs.
   function call(
-    words,
+    words: any,
     {
       kind = "",
       big = true,
@@ -39,7 +40,7 @@ export function makeMoments(ctx, race) {
     return el;
   }
 
-  function play(event) {
+  function play(event: any) {
     const mine = event.lane === (race.view?.many ? race.own : race.side);
     // theirs once their baton has done it on their pitch (longer while the race is held)
     const wait = mine || race.view?.many ? 0 : race.unseen(event.lane);
@@ -54,7 +55,7 @@ export function makeMoments(ctx, race) {
     return undefined;
   }
 
-  function say(event, mine) {
+  function say(event: any, mine: boolean) {
     // the second game says its rivals' doings on its hit line (many-hud.ts), and a king
     // there is a clear, not a finish: only your own early king is said over the pitch
     if (race.view?.many && !(mine && event.kind === "earlyKing")) return;

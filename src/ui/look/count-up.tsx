@@ -8,7 +8,7 @@ import { localeFor } from "../../game/translate.ts";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { countTo } from "../motion.ts";
 
-const plain = (n) => Number(n || 0).toLocaleString(localeFor("en-US"));
+const plain = (n: any) => Number(n || 0).toLocaleString(localeFor("en-US"));
 
 export function CountUp({
   value,

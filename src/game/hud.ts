@@ -47,7 +47,7 @@ const VERDICT_ON = {
   side: { on: "STRAIGHT", label: "" },
 };
 
-export const VERDICT_ICON = {
+export const VERDICT_ICON: Record<string, string> = {
   SHORT: "down",
   LOW: "down",
   LONG: "up",
@@ -61,7 +61,7 @@ export const VERDICT_ICON = {
 };
 
 // The arrows, 14 by 14, drawn in the chip's own type colour.
-const ICON_PATH = {
+const ICON_PATH: Record<string, string> = {
   down: '<path d="M7 1V12M2 7.5L7 12.5L12 7.5"/>',
   up: '<path d="M7 13V2M2 6.5L7 1.5L12 6.5"/>',
   left: '<path d="M13 7H2M6.5 2L1.5 7L6.5 12"/>',
@@ -70,7 +70,7 @@ const ICON_PATH = {
   clock: '<circle cx="7" cy="7" r="5.6"/><path d="M7 7V3.4M7 7L9.8 8.6"/>',
 };
 
-export function verdictIconSvg(icon) {
+export function verdictIconSvg(icon: string) {
   const d = ICON_PATH[icon];
   if (!d) return "";
   return `<svg class="verdict-icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -78,7 +78,7 @@ export function verdictIconSvg(icon) {
 
 // [{ text, off, icon }] for the HUD's chips: the off-target ones first, each
 // group in the order power, release, steadiness, side.
-export function verdictChips(vs) {
+export function verdictChips(vs: Record<string, any> | null) {
   if (!vs) return [];
   const off: any[] = [];
   const on: any[] = [];
@@ -106,11 +106,15 @@ export function verdictChips(vs) {
 // flag, then the on-target words, then where the throw came to rest when the screen
 // shows it under the verdict (as the iPhone says it). "Short. Miss. Arc on,
 // steady, straight. 50 cm away."
-export function verdictSpeech(flag, vs, rest: any = null) {
+export function verdictSpeech(
+  flag: string | null,
+  vs: Record<string, any> | null,
+  rest: any = null,
+) {
   const chips = verdictChips(vs);
   // (words with capitals of their own hold a name: "Mighty Maple wins the lag")
-  const calm = (t) => (/\p{Ll}/u.test(t) ? t : t.toLowerCase());
-  const startUpper = (t) => {
+  const calm = (t: string) => (/\p{Ll}/u.test(t) ? t : t.toLowerCase());
+  const startUpper = (t: string) => {
     const l = calm(String(t)).replace(/!+$/, "");
     return l.charAt(0).toUpperCase() + l.slice(1);
   };
@@ -127,7 +131,7 @@ export function verdictSpeech(flag, vs, rest: any = null) {
 // Where a throw came to rest, as the engine says it ("50 CM AWAY", the throw to go's
 // "Mighty Maple 1.06 m · Computer 1.33 m"), with each number held to its unit, so a
 // line that wraps never leaves an "m" alone on the next line.
-function awayWords(text) {
+function awayWords(text: string | null) {
   const raw = String(text || "");
   const distance = /^(\d+(?:\.\d+)? (?:C?M)) AWAY$/.exec(raw);
   return distance ? sentence`${decimal(distance[1])} AWAY` : raw;
@@ -135,13 +139,13 @@ function awayWords(text) {
 
 // The advantage line's chip, as the engine says it ("ADVANTAGE LINE  3.2 M"), in the
 // player's language; anything else as it is.
-export function advWords(text) {
+export function advWords(text: string | undefined) {
   const raw = String(text || "");
   const at = /^ADVANTAGE LINE\s+(\d+(?:\.\d+)?) M$/.exec(raw);
   return at ? sentence`ADVANTAGE LINE ${decimal(at[1])} M` : raw;
 }
 
-export function flagWords(flag) {
+export function flagWords(flag: string) {
   const m = /^(\d+) (DOWN|OUT: THROW AGAIN|PUNISHMENT KUBBS)$/.exec(flag);
   if (!m) return phrase(flag);
   if (flag === "1 DOWN") return phrase("1 DOWN");
@@ -150,7 +154,7 @@ export function flagWords(flag) {
   return sentence`${m[1]} PUNISHMENT KUBBS`;
 }
 
-export function restWords(text) {
+export function restWords(text: string | null) {
   return awayWords(text).replace(/(\d) (c?m)\b/gi, "$1\u00a0$2");
 }
 
@@ -158,7 +162,7 @@ export function restWords(text) {
 // (session.lua aimView): "FIELD 2", "BASE 5", "KING", and a drilled kubb's
 // "2.3 M" (how far out it lands: the landing spot since kubb-engine 3.3.0, so "LANDING"). A new player read "BASE 5" as a level or a score; it is how many
 // of the far team's kubbs are still standing on their baseline.
-export function railCount(t) {
+export function railCount(t: string) {
   const m = /^(FIELD|BASE) (\d+)$/.exec(t || "");
   if (m) {
     const n = Number(m[2]);
@@ -206,7 +210,7 @@ export function headerLine({
 }
 
 // A computer seat's id on a pitch (engine 0.17: "cpu:" and a number, never a member's).
-export const isSeatKey = (key) =>
+export const isSeatKey = (key: string) =>
   typeof key === "string" && /^cpu:[1-9]\d?$/.test(key);
 
 // A computer player's level as the header says it (the engine's words).
@@ -222,7 +226,11 @@ const LEVEL_WORDS = wordTable({
 // has it, or the thrower's alone in a side of several: the strip above says whose side it
 // is, and both names never fitted the pill. Anything else is given its words' capitals.
 // sides: a Backyard side's shown name for the engine's "Team A" (sideNamesOf), or null.
-export function headerName(railName, need: any = null, sides: any = null) {
+export function headerName(
+  railName: string,
+  need: any = null,
+  sides: any = null,
+) {
   const r = railName || "";
   if (!r) return "";
   if (r === "PRACTICE") return phrase("Practice");
@@ -242,7 +250,7 @@ export function headerName(railName, need: any = null, sides: any = null) {
 
 // The meter tab's distance spoken ("8 M", "1.5 M" from metresWords in game.ts):
 // "8 metres", "1.5 metres", "1 metre".
-export function spokenMetres(words) {
+export function spokenMetres(words: string) {
   const n = parseFloat(String(words).replace(",", "."));
   return `${decimal(n)} ${phrase(n === 1 ? "metre" : "metres")}`;
 }
@@ -250,11 +258,11 @@ export function spokenMetres(words) {
 // The minimap as one image for a screen reader: the kubbs standing in each
 // half, by team, and how far out the target is. "Map of the pitch: Mighty
 // Maple 5 kubbs standing, Computer 4. The target is 8 metres out."
-export function mapSummary(st, distance: any = null) {
+export function mapSummary(st: Record<string, any>, distance: any = null) {
   const need = st.need;
   const sd = need?.standing;
   const t = need?.teams || {};
-  const side = (x) => st.sides?.[t[x]] ?? t[x] ?? sentence`Team ${x}`;
+  const side = (x: string) => st.sides?.[t[x]] ?? t[x] ?? sentence`Team ${x}`;
   let text = phrase("Map of the pitch");
   if (!st.practice && sd && Number.isInteger(sd.A) && Number.isInteger(sd.B))
     text += sentence`: ${side("A")} ${sd.A} ${phrase(sd.A === 1 ? "kubb" : "kubbs")} standing, ${side("B")} ${sd.B}`;
@@ -269,7 +277,10 @@ export { STEPS, pipsFor };
 // The hint in the throw tray (the GTray board): one or two words for what to do now
 // and whether it is gold (the throw under way). st: the HUD's frame (Hud.update).
 // "" where nothing is said (the flight).
-export function hintFor(st, { picker = false }: { picker?: boolean } = {}) {
+export function hintFor(
+  st: Record<string, any>,
+  { picker = false }: { picker?: boolean } = {},
+) {
   if (picker) return { text: phrase("SEND ONE"), gold: false };
   if (st.playing) return { text: "", gold: false };
   if (st.watching) return { text: phrase("WATCH"), gold: false };
@@ -336,7 +347,7 @@ export class Hud {
   declare cpuSkip: any;
   declare cpuBar: any;
 
-  constructor(root, actions) {
+  constructor(root: any, actions: any) {
     this.root = root;
     this.actions = actions;
     this.cache = new Map<any, any>();
@@ -406,13 +417,13 @@ export class Hud {
     // is THROW, POWER or RELEASE at the press's own time, as Space is (the canvas
     // under it never hears it, so a finger on it never aims). A click with no
     // pointer (a screen reader, a switch) is the same at its own time.
-    this.hint.addEventListener("pointerdown", (e) => {
+    this.hint.addEventListener("pointerdown", (e: PointerEvent) => {
       if (!this.hintProps.act || e.button !== 0 || e.isPrimary === false)
         return;
       e.preventDefault();
       this.actions.throwPress?.(e.timeStamp / 1000);
     });
-    this.hint.addEventListener("click", (e) => {
+    this.hint.addEventListener("click", (e: MouseEvent) => {
       if (!this.hintProps.act || e.detail !== 0) return;
       this.actions.throwPress?.(performance.now() / 1000);
     });
@@ -438,7 +449,7 @@ export class Hud {
     // keyboard (the 1.0 design's order: the header, the prompt and distance,
     // the meter, the tray, the minimap as one image with a spoken summary).
     // They take no presses: the canvas under them does.
-    const proxy = (test) =>
+    const proxy = (test: any) =>
       h("div.meter-proxy", { tabindex: "0", role: "img", "data-test": test });
     this.promptProxy = proxy("prompt-proxy");
     this.meterProxy = proxy("meter-proxy");
@@ -556,7 +567,7 @@ export class Hud {
   // The hand's instruction at its place in the stylesheet, or lower, under the lines and
   // labels that are there already. Measured once for each new line of it,
   // and again when the screen turns.
-  placeCue(key) {
+  placeCue(key: string | null) {
     if (this.cache.get("cuePlace") === key) return;
     this.cache.set("cuePlace", key);
     const { style } = this.cue;
@@ -576,7 +587,7 @@ export class Hud {
     this.root.style?.setProperty?.("--cue-b", `${Math.ceil(top + c.height)}px`);
   }
 
-  text(el, value) {
+  text(el: any, value: string) {
     const v = value ?? "";
     if (this.cache.get(el) === v) return;
     this.cache.set(el, v);
@@ -586,7 +597,7 @@ export class Hud {
 
   // A picture in a slot (src/ui/art.ts faceImg's `who`), drawn again only when it
   // changes; null empties and hides the slot.
-  face(slot, who, px) {
+  face(slot: any, who: Record<string, any>, px: number | undefined) {
     const key = who
       ? who.bot
         ? `bot:${who.bot}`
@@ -600,7 +611,7 @@ export class Hud {
     slot.hidden = !who;
   }
 
-  show(el, on) {
+  show(el: any, on: boolean) {
     if (this.cache.get(el) === !!on) return;
     this.cache.set(el, !!on);
     el.hidden = !on;
@@ -610,7 +621,7 @@ export class Hud {
   //       verdicts, restText, layout, who: { text, mine } | null, wide,
   //       caption: the held slider's "arc" | "side", or null,
   //       coach: coach.ts coachFor's { stage, lead, line }, or null }
-  update(st) {
+  update(st: Record<string, any>) {
     const aim = st.aim || {};
     const rail = aim.rail || {};
     const what = this.railWhat;
@@ -802,7 +813,7 @@ export class Hud {
   // browser plays, else Team A), each with its face, its word (a name, "Us" or
   // "Them" for a side of several, the bot's level) and its kubbs standing as pips.
   // In practice the line can take the place of the pips. sd: need.standing, or null.
-  updateStrip(st, sd, label: any = null) {
+  updateStrip(st: Record<string, any>, sd: any, label: any = null) {
     const practice = !!st.practice;
     // Upright, the practice buttons occupy the usual advantage chip's row.
     const adv = st.aiming && !st.wide ? advWords(st.aim?.advText) : "";
@@ -811,7 +822,7 @@ export class Hud {
     const mine = this.actions.mySide?.() ?? null;
     const left = mine === "B" ? "B" : "A";
     const right = left === "A" ? "B" : "A";
-    const look = (X) =>
+    const look = (X: string) =>
       this.actions.sideLook?.(X) ?? {
         face: null,
         name: st.need?.teams?.[X] ?? "",
@@ -845,7 +856,7 @@ export class Hud {
   // The throw tray's or the rail's parts (the MReady and WPower boards): the hint,
   // the steps, and the page's classes the CSS lays them out by. They show while a
   // throw is aimed or flies (not over the raise or the watch view's whole pitch).
-  updateLook(st) {
+  updateLook(st: Record<string, any>) {
     const L = st.layout;
     const on = !!L && !st.wide && ("aiming" in st || "playing" in st);
     const mode = on ? (L.rail ? "rail" : "bar") : "";
@@ -903,14 +914,14 @@ export class Hud {
   }
 
   // The steps' and the hint's props, rendered again only when one changes.
-  lookSteps(next) {
+  lookSteps(next: any) {
     const p = { ...this.stepsProps, ...next };
     const o = this.stepsProps;
     if (p.shown === o.shown && p.now === o.now && p.row === o.row) return;
     this.stepsProps = p;
     this.stepsV.update(p);
   }
-  lookHint(next) {
+  lookHint(next: Record<string, any>) {
     const o = this.hintProps;
     if (
       next.text === o.text &&
@@ -926,7 +937,7 @@ export class Hud {
   // The stand-ins' words and places: the prompt with the distance, the meter,
   // and the minimap's summary, each over what the canvas draws there, shown
   // while the meter is (st.meter: game.meterShown; null in the wide view).
-  proxies(st) {
+  proxies(st: Record<string, any>) {
     const L = st.layout;
     const m = st.meter;
     const on = !!(L && m && !st.playing);
@@ -934,14 +945,14 @@ export class Hud {
     this.show(this.meterProxy, on);
     this.show(this.mapProxy, on && !!L.minimap);
     if (!on) return;
-    const startUpper = (t) => {
+    const startUpper = (t: number) => {
       const l = String(t || "")
         .toLowerCase()
         .replace(/[!↓]+/g, "")
         .trim();
       return l.charAt(0).toUpperCase() + l.slice(1);
     };
-    const words = {
+    const words: Record<string, any> = {
       prompt: m.prompt
         ? `${startUpper(m.prompt)}${m.distance ? `, ${spokenMetres(m.distance)}` : ""}`
         : "",
@@ -971,7 +982,7 @@ export class Hud {
     const key = `${L.W}x${L.H}:${L.meter}:${L.meterSide}:${L.dial.x}:${L.dial.y}:${L.minimap?.x}:${L.minimap?.y}`;
     if (this.cache.get("proxyPlace") === key) return;
     this.cache.set("proxyPlace", key);
-    const put = (el, r) => {
+    const put = (el: any, r: Record<string, any>) => {
       if (!r) return;
       Object.assign(el.style, {
         left: `${r.x}px`,
@@ -990,7 +1001,7 @@ export class Hud {
   // not (or, beside the rail, at the open plate's height), never onto the bar or
   // the minimap. Measured only when the caption appears, a plate opens or closes,
   // or the layout changes.
-  showCaption(cap, plan: any = null) {
+  showCaption(cap: { key: string; text: string } | null, plan: any = null) {
     const key = cap ? cap.key : "";
     if (this.cache.get("capKey") !== key) {
       this.cache.set("capKey", key);
@@ -1049,7 +1060,7 @@ export class Hud {
     const barLeft = L.meterSide === "left";
     const lo = barLeft ? L.dial.x + L.dial.width + gap : L.safe.left + gap;
     const hi = barLeft ? L.W - L.safe.right - gap : L.dial.x - gap;
-    const fit = (x, w) => Math.max(lo, Math.min(x, hi - w));
+    const fit = (x: number, w: number) => Math.max(lo, Math.min(x, hi - w));
     this.caption.classList.add("from-left");
     if (o.top - gap - capH >= t.ceiling) {
       const w = Math.max(160, Math.min(330, hi - lo));
@@ -1084,7 +1095,7 @@ export class Hud {
   // keeps the chip off it: under it where that still clears the prompt, else beside it
   // on the side with more room (wrapping to fit), else over it. Placed again only when
   // the king moves on the screen.
-  showCoach(coach, avoid: any = null) {
+  showCoach(coach: any, avoid: any = null) {
     // set only when it changes: written every frame it was an attribute change a
     // frame for the browser's style pass (QA 2026-12-04, iPhone Safari)
     if (this.coach.hidden !== !coach) this.coach.hidden = !coach;
@@ -1173,7 +1184,7 @@ export class Hud {
       s.bottom = `${L.H - (k.bottom + 2 + c.height)}px`;
       return;
     }
-    const side = (least) => {
+    const side = (least: any) => {
       if (Math.max(leftRoom, rightRoom) < least) return false;
       if (rightRoom >= leftRoom) {
         this.coach.dataset.align = "left";
@@ -1198,7 +1209,7 @@ export class Hud {
   // or at the rail's, the plates' size and each open plate's size and shift as CSS
   // variables (game.css .plans), so an open plate grows up from its place and stays
   // on the screen; and the hint, the steps and the emote button's place.
-  place(L) {
+  place(L: Record<string, any>) {
     if (!L || !L.tray) return;
     const t = L.tray;
     const o = t.open;
@@ -1206,7 +1217,7 @@ export class Hud {
     if (this.cache.get("place") === key) return;
     this.cache.set("place", key);
     this.cache.set("placeL", L);
-    const px = (v) => `${Math.round(v * 10) / 10}px`;
+    const px = (v: any) => `${Math.round(v * 10) / 10}px`;
     const s = this.plans.style;
     s.left = px(t.x);
     s.top = px(t.y);
@@ -1225,7 +1236,7 @@ export class Hud {
       s.setProperty(`--open-${k}-w`, px(o[k].width));
       s.setProperty(`--open-${k}-h`, px(o[k].height));
     }
-    const put = (el, r) => {
+    const put = (el: any, r: Record<string, any>) => {
       if (!r) return;
       Object.assign(el.style, {
         left: px(r.x),

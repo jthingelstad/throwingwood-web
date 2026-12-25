@@ -15,6 +15,7 @@
 // Until the first move it draws the engine's own wide camera untouched: the default
 // view is exactly the wide view. RESET VIEW eases back to it (at once with Reduce
 // Motion) and then hands the engine's camera back. Nothing is stored.
+import type { Camera } from "../engine/answers.ts";
 import {
   freeTune,
   orbitOf,
@@ -81,7 +82,7 @@ export class FreeCamera {
 
   // The wide camera, again on every resize (a turned phone): the lens follows the
   // window, the orbit chosen stays.
-  setLens(cam) {
+  setLens(cam: Camera | null) {
     this.lens = cam || null;
     this.cache = null;
     if (!this.lens) this.cancel();
@@ -89,7 +90,7 @@ export class FreeCamera {
   }
 
   // The camera to draw through: `base` (the engine's) in the default view.
-  camera(base) {
+  camera(base: Camera) {
     if (!this.orbit || !this.lens) return base;
     const c = this.cache;
     if (c && c.orbit === this.orbit && c.lens === this.lens) return c.cam;
@@ -106,30 +107,30 @@ export class FreeCamera {
     return this.orbit ?? clampOrbit(orbitOf(this.lens), this.tune);
   }
 
-  set(o) {
+  set(o: Record<string, any>) {
     if (!o) return;
     const was = this.moved;
     this.orbit = o;
     if (!was) this.onChange?.(true);
   }
 
-  turnBy(dyaw, dpitch) {
+  turnBy(dyaw: number, dpitch: number) {
     const o = this.begin();
     if (o) this.set(turn(o, dyaw, dpitch));
   }
 
-  zoomBy(factor) {
+  zoomBy(factor: number) {
     const o = this.begin();
     if (o) this.set(zoom(o, factor));
   }
 
-  moveBy(right, ahead) {
+  moveBy(right: number, ahead: number) {
     const o = this.begin();
     if (o) this.set(move(o, right, ahead));
   }
 
   // a drag of the ground by CSS px
-  dragBy(dx, dy) {
+  dragBy(dx: number, dy: number) {
     const o = this.begin();
     if (o && this.lens)
       this.set(drag(o, dx / this.k, dy / this.k, this.lens.f));
@@ -158,7 +159,7 @@ export class FreeCamera {
 
   // ---------- each frame ----------
 
-  tick(dt) {
+  tick(dt: number) {
     if (!this.lens || !(dt > 0)) return;
     const t = this.tune;
     if (this.ease) {
@@ -171,7 +172,7 @@ export class FreeCamera {
       return;
     }
     if (!this.held.size) return;
-    const h = (n) => (this.held.has(n) ? 1 : 0);
+    const h = (n: string) => (this.held.has(n) ? 1 : 0);
     const yaw = (h("left") - h("right")) * t.keyTurn * dt;
     const pitch = (h("up") - h("down")) * t.keyTilt * dt;
     if (yaw || pitch) this.turnBy(yaw, pitch);
@@ -241,7 +242,7 @@ export class FreeCamera {
   }
 
   // The wheel: deltaY in px (deltaMode 1 is lines, 2 pages).
-  wheel(deltaY, deltaMode = 0) {
+  wheel(deltaY: number, deltaMode = 0) {
     if (!this.lens) return false;
     const px = deltaY * (deltaMode === 1 ? 16 : deltaMode === 2 ? 400 : 1);
     this.zoomBy(
@@ -251,7 +252,7 @@ export class FreeCamera {
   }
 
   // A key pressed or let go. True when it is one of the camera's.
-  key(code, down) {
+  key(code: string, down: boolean) {
     if (RESET_KEYS.has(code)) {
       if (down) this.reset();
       return true;

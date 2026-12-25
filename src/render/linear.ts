@@ -71,7 +71,10 @@ export const tune = {
 // mirrored so the lane (laneLeft..divX) is always toward the screen's
 // centre and the channel (chanX..chanX + chanW) toward its edge, and the
 // prompt tab hangs toward the centre (tabDir -1: to the body's left).
-export function linearGeometry(rect, side = "right") {
+export function linearGeometry(
+  rect: { height: number; width: number; x: number; y: number },
+  side = "right",
+) {
   const w = Math.min(tune.bodyMax, rect.width * 0.92);
   const sh = w * tune.shadow;
   const fr = Math.max(1.5, w * tune.frame);
@@ -121,7 +124,7 @@ export function linearGeometry(rect, side = "right") {
 }
 
 // The y of an arm angle (degrees).
-export function armY(g, arm) {
+export function armY(g: Record<string, any>, arm: number) {
   return g.y0 - arm * g.scale;
 }
 
@@ -131,7 +134,13 @@ export function armY(g, arm) {
 // and chanOuter px past the body's outer edge: the lane beside it stands over
 // the far baseline's outer kubb there, and a press in it is throw zone (a tap
 // aims, a drag strokes).
-export function knobHit(g, px, py, reach, channel = false) {
+export function knobHit(
+  g: Record<string, any>,
+  px: number,
+  py: number,
+  reach: number,
+  channel = false,
+) {
   if (Math.abs(py - g.y0) > reach) return false;
   if (!channel) return px >= g.left - 6 && px <= g.right + 6;
   const lo = g.chanX - (g.side === "left" ? tune.chanOuter : 0);
@@ -143,7 +152,7 @@ export function knobHit(g, px, py, reach, channel = false) {
 // could make it with the distance tab beside it (tabAllow of its heights: the
 // nudge's 5 and the distance's 2), its shadow included: what the coach line,
 // the tray and the minimap keep clear of.
-export function tabRect(g) {
+export function tabRect(g: Record<string, any>) {
   const w = g.promptH * tune.tabAllow;
   return {
     x: g.tabDir < 0 ? g.left - w : g.right + g.sh,
@@ -155,6 +164,6 @@ export function tabRect(g) {
 
 // Is it anywhere on the meter's body? (The body keeps a press from the
 // pitch behind it.)
-export function bodyHit(g, px, py) {
+export function bodyHit(g: Record<string, any>, px: number, py: number) {
   return px >= g.left - 6 && px <= g.right + 6 && py >= g.top && py <= g.bottom;
 }

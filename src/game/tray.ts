@@ -45,10 +45,10 @@ export const SLIDE_SLOP = 8;
 // TILT and SPIN) from a press's move of dx, dy px, and the knob's new place from
 // where it was (f0, 0..1) over a track `span` px long: the knob moves as far as
 // the finger, clamped to the track.
-export function slideAlong(key, dx, dy) {
+export function slideAlong(key: string, dx: number, dy: number) {
   return key === "arc" ? -dy : dx;
 }
-export function slideTo(f0, along, span) {
+export function slideTo(f0: number, along: number, span: number) {
   const f = f0 + along / Math.max(1, span || 0);
   // A return slide adds a fraction to one read back through the engine's
   // value scale. Cancel only floating-point roundoff at the midpoint.
@@ -59,7 +59,7 @@ export function slideTo(f0, along, span) {
 // A plate's band and its spoken name while closed, from the engine's aim:
 // "ARC 32°" and "Arc, 32 degrees"; "TILT 7R" and "Tilt 7 degrees right" (a
 // kubb's "SPIN 1.3L"); "STAND" and "Stand: 1.2 metres left, on the line".
-export function plateWords(key, aim: any = {}) {
+export function plateWords(key: string, aim: any = {}) {
   const plan = aim.plan || {};
   const kubb = aim.projectile === "kubb";
   const controls = aim.controls || null;
@@ -86,7 +86,7 @@ export function plateWords(key, aim: any = {}) {
 // the loft; TILT the caption's baton, leaning by the tilt; SPIN the kubb with
 // an arrow round it the way it spins; STAND the line from above with the
 // ring where the thrower stands, as STAND's own plate draws it.
-export function platePicture(key, aim: any = {}) {
+export function platePicture(key: string, aim: any = {}) {
   const plan = aim.plan || {};
   const ink = "var(--ink)";
   if (key === "arc") {
@@ -118,10 +118,10 @@ export function platePicture(key, aim: any = {}) {
   const span = standSpan(aim);
   const t = aim.thrower || { x: 0, y: span.lineY };
   const { fx, fy } = fractionOf(span, t.x, t.y);
-  const y = (f) => 2 + f * 28;
+  const y = (f: number) => 2 + f * 28;
   const line = y(fractionOf(span, 0, span.lineY).fy);
   const limit = y(fractionOf(span, 0, span.limit).fy);
-  const r1 = (v) => v.toFixed(1);
+  const r1 = (v: number) => v.toFixed(1);
   return `<rect x="4" y="2" width="62" height="28" rx="2" fill="var(--stand-run)"/><rect x="4" y="${r1(limit)}" width="62" height="${r1(30 - limit)}" fill="var(--stand-zone)"/><path d="M2 ${r1(line)} H68" stroke="${ink}" stroke-width="3"/><circle cx="${r1(4 + fx * 62)}" cy="${r1(y(fy))}" r="5" fill="var(--field)" stroke="${ink}" stroke-width="2.5"/>`;
 }
 
@@ -141,7 +141,7 @@ export class Tray {
   declare el: any;
 
   constructor(
-    controls,
+    controls: any,
     {
       onOpen = () => {},
       onKey = () => {},
@@ -171,7 +171,7 @@ export class Tray {
     this.bind();
   }
 
-  plate(key) {
+  plate(key: string) {
     const head = h("span.plate-head");
     const pic = h("span.plate-pic", { "aria-hidden": "true" });
     const toggle = h(
@@ -191,7 +191,7 @@ export class Tray {
       this.controls[key].el,
     );
     if (SLIDES.includes(key)) this.bindSlide(key, toggle);
-    toggle.addEventListener("click", (e) => {
+    toggle.addEventListener("click", (e: MouseEvent) => {
       // the click a slide leaves behind is not a tap
       const slid = this.slid;
       this.slid = false;
@@ -201,7 +201,7 @@ export class Tray {
         focus: e.detail === 0,
       });
     });
-    toggle.addEventListener("keydown", (e) => {
+    toggle.addEventListener("keydown", (e: KeyboardEvent) => {
       const step = {
         ArrowUp: [0, 1],
         ArrowDown: [0, -1],
@@ -220,8 +220,8 @@ export class Tray {
   // plate's control follows the finger, by the control's own hold (PlanSlider
   // grab, glide, letGo), so the game sees what a drag on the open slider sends.
   // The press stays on the band (pointer capture): nothing reaches the pitch.
-  bindSlide(key, toggle) {
-    toggle.addEventListener("pointerdown", (e) => {
+  bindSlide(key: string, toggle: Record<string, any>) {
+    toggle.addEventListener("pointerdown", (e: PointerEvent) => {
       if (e.button != null && e.button > 0) return;
       if (this.press) return;
       this.slid = false;
@@ -237,7 +237,7 @@ export class Tray {
         toggle.setPointerCapture(e.pointerId);
       } catch {}
     });
-    toggle.addEventListener("pointermove", (e) => {
+    toggle.addEventListener("pointermove", (e: PointerEvent) => {
       const p = this.press;
       if (!p || p.id !== e.pointerId) return;
       const dx = e.clientX - p.x;
@@ -265,7 +265,7 @@ export class Tray {
       }
       this.controls[key].glide(slideTo(p.f0, along - p.skip, p.span));
     });
-    const end = (e, cancel) => {
+    const end = (e: PointerEvent, cancel: boolean) => {
       const p = this.press;
       if (!p || p.id !== e.pointerId) return;
       this.press = null;
@@ -276,9 +276,11 @@ export class Tray {
       else ctl.letGo();
       if (p.opened && this.open === key) this.setOpen(null);
     };
-    toggle.addEventListener("pointerup", (e) => end(e, false));
-    toggle.addEventListener("pointercancel", (e) => end(e, true));
-    toggle.addEventListener("lostpointercapture", (e) => end(e, false));
+    toggle.addEventListener("pointerup", (e: PointerEvent) => end(e, false));
+    toggle.addEventListener("pointercancel", (e: PointerEvent) => end(e, true));
+    toggle.addEventListener("lostpointercapture", (e: PointerEvent) =>
+      end(e, false),
+    );
   }
 
   bind() {
@@ -307,7 +309,7 @@ export class Tray {
   }
 
   // Open a plate (key) or close the open one (null). One at a time.
-  setOpen(key, { focus = false }: { focus?: boolean } = {}) {
+  setOpen(key: string | null, { focus = false }: { focus?: boolean } = {}) {
     key = PLATES.includes(key) ? key : null;
     if (this.open === key) return;
     const was = this.open;
@@ -333,7 +335,7 @@ export class Tray {
 
   // Each frame the tray shows: the engine's aim. The bands, the spoken names
   // and the pictures follow it; the open control updates itself (hud.ts).
-  update(aim) {
+  update(aim: any) {
     for (const key of PLATES) {
       const p = this.plates[key];
       const w = plateWords(key, aim);

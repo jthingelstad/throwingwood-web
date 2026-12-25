@@ -12,6 +12,7 @@
 //
 // Nothing here imports src/site/site.ts (it reads a file at load, which the
 // package does not carry); tests/pages checks these two against it.
+import type { Pose, Sides } from "../../src/engine/answers.ts";
 import { gunzipSync } from "node:zlib";
 import { NAMES } from "../pitch-server/names.ts";
 import { typedShown } from "../typed-shown.ts";
@@ -39,19 +40,21 @@ const ESCAPES = {
   '"': "&quot;",
   "'": "&#39;",
 };
-const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
+const esc = (value: string | undefined) =>
+  String(value).replace(/[&<>"']/g, (c) => (ESCAPES as Record<string, any>)[c]);
 
 export const CODE = /^[2-9a-hjkmnp-z]{8,24}$/;
 
-const parse = (text) => {
+const parse = (text: string | undefined) => {
   try {
     return typeof text === "string" ? JSON.parse(text) : null;
   } catch {
     return null;
   }
 };
-const finite = (n) => typeof n === "number" && Number.isFinite(n);
-const name = (s, fallback) =>
+const finite = (n: number | undefined) =>
+  typeof n === "number" && Number.isFinite(n);
+const name = (s: string | undefined, fallback: string) =>
   typeof s === "string" && s.trim() ? s.trim().slice(0, 40) : fallback;
 
 // A side's name as the link shows it: a generated team name, or (a side of one) its
@@ -60,7 +63,12 @@ const name = (s, fallback) =>
 // typed name (3.0) shows when it is the match's start's own (`vouched`: the pitch server
 // took it there only from that player's signed card, backend/pitch-server/core.ts
 // badNames), never on a snapshot's word alone.
-const teamName = (s, players, fallback, vouched = null) =>
+const teamName = (
+  s: string,
+  players: number,
+  fallback: string,
+  vouched = null,
+) =>
   NAMES.teamPasses(s, players) ||
   (players === 1 && s === vouched && hostShown(s))
     ? s
@@ -69,22 +77,24 @@ const teamName = (s, players, fallback, vouched = null) =>
 // The kept replay is this match's own: the same pitch object (`made`) and match number.
 // A rematch that is still in play, or one that ended before its replay was kept,
 // leaves the last match's replay in place, which is not this one.
-export const sameMatch = (kept, state) =>
-  !!kept && !!state && kept.made === state.made && kept.n === state.n;
+export const sameMatch = (
+  kept: Record<string, any> | null,
+  state: Record<string, any>,
+) => !!kept && !!state && kept.made === state.made && kept.n === state.n;
 
 // The kept replay's result is verified (backend/api/API.md "Verified results"): the api
 // played the match again on its own engine and its final snapshot is the engine's
 // (`checked` { v, ok } for this very replay), or it is a shared match, checked before it
 // was kept (`sealed`). Only then does a link show who won, the turn, how and where the
 // pieces lay.
-export const verified = (kept) =>
+export const verified = (kept: Record<string, any> | null) =>
   !!kept &&
   (kept.sealed === true ||
     (kept.checked?.ok === true && kept.checked.v === kept.v));
 
 // A finished match whose result is not verified (not yet, or refused): the teams (their
 // names checked as ever) and that it is over, nothing from its final snapshot.
-const unverified = (shown) => ({
+const unverified = (shown: Record<string, any>) => ({
   ...shown,
   turn: null,
   winner: null,
@@ -150,7 +160,8 @@ export function pitchState({
   now?: any;
 } = {}) {
   if (variant) return modeState({ variant, state, open });
-  const watchable = (own) => own && (now === null || replayOpen(kept?.v, now));
+  const watchable = (own: boolean) =>
+    own && (now === null || replayOpen(kept?.v, now));
   // a pitch made after its last match (or with none): waiting, and who made it
   const waiting =
     !state?.sealed && !kept?.sealed && openOf(open, state, kept, place);
@@ -196,7 +207,7 @@ function modeState({
   variant?: any;
   state?: any;
   open?: any;
-}) {
+}): Record<string, any> {
   if (!Object.hasOwn(MODE_NAMES, variant)) return { state: "none" };
   const fresh =
     finite(open?.made) && !(finite(state?.made) && state.made >= open.made);
@@ -213,19 +224,28 @@ function modeState({
 // server 30 on) the typed name of the host's signed card: the api judged it before
 // signing the card, so it is held here to the outline and the never-fine words alone
 // (Jamie, 2026-12-10: account holders are their own name everywhere).
-export const hostShown = (host) =>
+export const hostShown = (host: string | null) =>
   typeof host === "string" &&
   (NAMES.passes("player", host) || typedShown(host));
 
-function openOf(open, state, kept, place) {
+function openOf(
+  open: Record<string, any> | null,
+  state: Record<string, any> | null,
+  kept: Record<string, any> | null,
+  place: Record<string, any> | null,
+) {
   if (!open || !finite(open.made)) return null;
-  const later = (m) => !m || !finite(m.made) || open.made > m.made;
+  const later = (m: Record<string, any> | null) =>
+    !m || !finite(m.made) || open.made > m.made;
   if (!later(state) || !later(kept)) return null;
   const host = hostShown(open.host) ? open.host : null;
   const pitch = placeName(place);
   // its scene (3.0 polish, the Join board's "What the friend gets"): the card's ground
   // and the description's word, from the record while its stakes are in
-  const scene = pitch && SCENE_WORDS[place?.scene] ? place.scene : null;
+  const scene =
+    pitch && (SCENE_WORDS as Record<string, any>)[place?.scene]
+      ? place!.scene
+      : null;
   return {
     state: "waiting",
     v: open.made,
@@ -239,7 +259,7 @@ function openOf(open, state, kept, place) {
 // before keeping it), else its tag (Jamie, 2026-12-10: a pitch is known by its tag or a
 // name given to it, never a spun one: backend/pitch-shown.ts), or null: neither,
 // pulled up (`faded`), or not text a card can show (one line, at most 40 characters).
-export function placeName(place) {
+export function placeName(place: Record<string, any> | null) {
   if (!place || Number.isSafeInteger(place.faded)) return null;
   const t = shownPitchName(place.name);
   if (
@@ -281,7 +301,7 @@ export const MODE_NAMES = {
 const LEVELS = ["beginner", "club", "pro"];
 
 // The side the computer played, alone, and its level: `cpu` "A" or "B", `level`.
-function computerOf(m) {
+function computerOf(m: Record<string, any>) {
   const side = m?.cpu;
   if (side !== "A" && side !== "B") return null;
   return { side, level: LEVELS.includes(m.level) ? m.level : null };
@@ -289,7 +309,7 @@ function computerOf(m) {
 
 // A state whose computer side carries the engine's "Computer" shows it as "<Level> Bot"
 // (backend/bot-name.ts): on the page, its share card, the embed and the result.
-function withBot(s) {
+function withBot(s: Record<string, any>) {
   const c = s.computer;
   if (!c || !s.teams) return s;
   return {
@@ -298,7 +318,7 @@ function withBot(s) {
   };
 }
 
-const withReplay = (own, replay) => ({
+const withReplay = (own: boolean, replay: boolean) => ({
   replay,
   // this match's replay was kept and is past the window: the link shows the result
   ...(own && !replay ? { expired: true } : {}),
@@ -309,8 +329,8 @@ const withReplay = (own, replay) => ({
 // and the computer's side and level. `kept`: { v, made, n, snap, hash, cpu?, level?,
 // sealed?, checked? } (the api's kept replay). The winner, turn and how are null
 // unless the result is verified. Null when the snapshot shows no finished match.
-export function resultOf(kept) {
-  const s = pitchState({ kept });
+export function resultOf(kept: Record<string, any>) {
+  const s: Record<string, any> = pitchState({ kept });
   if (s.state !== "over") return null;
   return {
     teams: s.teams,
@@ -321,7 +341,7 @@ export function resultOf(kept) {
   };
 }
 
-const unzip = (z) => gunzipSync(Buffer.from(z)).toString();
+const unzip = (z: any) => gunzipSync(Buffer.from(z)).toString();
 
 // What pitchState needs of one pitch, through item(pk, sk, fields), a GetItem that
 // answers null for an item missing or expired (backend/pages/main.ts): the state,
@@ -330,7 +350,11 @@ const unzip = (z) => gunzipSync(Buffer.from(z)).toString();
 // An item as the reader keeps it (backend/pages/main.ts), `now` in epoch seconds: one
 // whose `exp` has passed is gone (DynamoDB deletes it late). A pitch's record (`place`,
 // 3.0) lasts and has no `exp`, so its read asks for none: it is kept as it comes.
-export function liveItem(sk, item, now) {
+export function liveItem(
+  sk: string,
+  item: Record<string, any> | undefined,
+  now: number,
+) {
   if (!item) return null;
   if (sk === "place")
     return item.exp === undefined || item.exp > now ? item : null;
@@ -352,19 +376,20 @@ export function pitchLoader({
   accounts?: any;
   now?: (...args: any[]) => any;
 }) {
-  const reader = (t) => async (pk, sk, fields) =>
-    liveItem(sk, await get(t, { pk, sk }, fields), now());
+  const reader =
+    (t: string) => async (pk: string, sk: string, fields: string[]) =>
+      liveItem(sk, await get(t, { pk, sk }, fields), now());
   const item = reader(table);
   const place = accounts ? reader(accounts) : async () => null;
-  return (code) => readPitch(item, code, { place });
+  return (code: string) => readPitch(item, code, { place });
 }
 
 // `place` reads the pitch's record (sk "place"), which the api keeps in the accounts
 // table, not the pitches table `item` reads (main.ts ACCOUNTS_TABLE); one reader for
 // both where one store holds everything (the api's tests).
 export async function readPitch(
-  item,
-  code,
+  item: (...args: any[]) => any,
+  code: string,
   { place: placeItem = item }: { place?: any } = {},
 ) {
   const pk = `pitch#${code}`;
@@ -468,18 +493,18 @@ export async function readPitch(
 
 // What a snapshot shows; `names` ({ A, B } from the match's start info) only where
 // the snapshot has none.
-function fromSnap(snapText, names) {
+function fromSnap(snapText: string, names: Sides<string> | null | undefined) {
   const s = parse(snapText);
   const g = s?.save?.game;
   if (!g || typeof g !== "object") return null;
-  const side = (k) => {
+  const side = (k: string) => {
     const t = g.teams?.[k];
     const n = Array.isArray(t?.players) ? t.players.length : 1;
     return teamName(
-      name(t?.name ?? names?.[k], ""),
+      name(t?.name ?? (names as Record<string, any>)?.[k], ""),
       n,
       `Team ${k}`,
-      names?.[k] ?? null,
+      (names as Record<string, any>)?.[k] ?? null,
     );
   };
   const teams = { A: side("A"), B: side("B") };
@@ -498,7 +523,7 @@ function fromSnap(snapText, names) {
 }
 
 // A scene id as the card draws it (src/site/art.ts CARD_GROUNDS), else the day.
-const sceneOf = (id) =>
+const sceneOf = (id: string) =>
   typeof id === "string" && /^[a-z0-9-]{1,24}$/.test(id) ? id : "day";
 
 // The pieces on the ground, in world metres (y = 0 Team A's baseline, y = 8 Team
@@ -506,22 +531,23 @@ const sceneOf = (id) =>
 // (ax, ay) a fallen piece's long axis. Kubbs knocked down this turn lie where they
 // fell; a finished match shows its final position, the king down when the match
 // ended on him.
-export function piecesOf(snap) {
+export function piecesOf(snap: Record<string, any>) {
   const g = snap?.save?.game;
   if (!g) return [];
   const debris = snap.save.debris || {};
   const list = Array.isArray(debris.list) ? debris.list : [];
   const exact =
     debris.exact && !Array.isArray(debris.exact) ? debris.exact : {};
-  const lying = new Map(list.map((p) => [p?.id, p]));
+  const lying = new Map(list.map((p: Record<string, any>) => [p?.id, p]));
   const fallen = new Set(["batons", "over"]);
-  const axis = (q) => ({
+  const axis = (q: Record<string, any>) => ({
     ax: 2 * (q.qx * q.qz + q.qw * q.qy),
     ay: 2 * (q.qy * q.qz - q.qw * q.qx),
   });
-  const quat = (q) => ["qw", "qx", "qy", "qz"].every((k) => finite(q?.[k]));
+  const quat = (q: Record<string, any>) =>
+    ["qw", "qx", "qy", "qz"].every((k) => finite(q?.[k]));
   const out: any[] = [];
-  const at = (kind, id, pose, standing) => {
+  const at = (kind: string, id: string, pose: Pose, standing: boolean) => {
     const d = lying.get(id) || exact[id];
     if (!standing && d && finite(d.x) && finite(d.y))
       return out.push({
@@ -582,15 +608,15 @@ export function setOut() {
   return out;
 }
 
-const turns = (n) => `${n} ${n === 1 ? "turn" : "turns"}`;
+const turns = (n: number) => `${n} ${n === 1 ? "turn" : "turns"}`;
 
 // The preview's words. Null for a pitch with nothing to say (no room): the page
 // keeps the site's own.
-export function previewOf(s) {
+export function previewOf(s: Record<string, any>) {
   if (!s || s.state === "none") return null;
   if (s.state === "mode")
     return {
-      title: `${MODE_NAMES[s.variant]} · ${SITE_NAME}`,
+      title: `${(MODE_NAMES as Record<string, any>)[s.variant]} · ${SITE_NAME}`,
       description: s.host
         ? `${s.host} invites you to play.`
         : "Open the link to play with a friend.",
@@ -600,7 +626,7 @@ export function previewOf(s) {
   // invites you · Beach"); never its PIN or its code
   if (s.state === "waiting" && s.pitch) {
     const invites = s.host ? `${s.host} invites you` : null;
-    const scene = SCENE_WORDS[s.scene] ?? null;
+    const scene = (SCENE_WORDS as Record<string, any>)[s.scene] ?? null;
     return {
       title: s.pitch,
       description:
@@ -667,17 +693,17 @@ export function previewOf(s) {
 // against Club Bot, in 9 turns." or "Pro Bot won, against Mighty Maple, in 9 turns." A
 // computer side under a name of its own keeps it, with the bot beside it: "Lucky Larch
 // (Club Bot) won, against Mighty Maple, in 9 turns." Null for any other match.
-function againstComputer(s) {
+function againstComputer(s: Record<string, any>) {
   const c = s.computer;
   if (!c || !s.winner) return null;
   const bot = botName(c.level);
-  const said = (k) =>
+  const said = (k: string) =>
     k === c.side && s.teams[k] !== bot ? `${s.teams[k]} (${bot})` : s.teams[k];
   return `${said(s.winner)} won, against ${said(s.winner === "A" ? "B" : "A")}, in ${turns(s.turn)}.`;
 }
 
 // The image's inputs (src/site/art.ts pitchCardImage) for a state.
-export function cardOf(s) {
+export function cardOf(s: Record<string, any>) {
   const p = previewOf(s);
   if (!p || s.state === "mode") return null;
   return {
@@ -691,7 +717,7 @@ export function cardOf(s) {
 }
 
 // The quiet line an embed shows when there is no replay to play.
-export function finalLine(s) {
+export function finalLine(s: Record<string, any>) {
   if (s?.state !== "over") return null;
   if (s.verified === false) return "Match over";
   const won = s.winner ? s.teams[s.winner] : null;
@@ -702,11 +728,12 @@ export function finalLine(s) {
 // JSON safe inside a <script type="application/json"> element: "<" written as its
 // JSON escape so no value can close the element.
 const LT = `${String.fromCharCode(92)}u003c`;
-export const jsonBlock = (value) => JSON.stringify(value).replace(/</g, LT);
+export const jsonBlock = (value: Record<string, any>) =>
+  JSON.stringify(value).replace(/</g, LT);
 
 // The state an embed's client starts from (src/embed/embed.ts): nothing
 // but what the preview says.
-export function embedState(s, code) {
+export function embedState(s: Record<string, any>, code: string) {
   return {
     code,
     // a game mode's pitch has nothing to embed
@@ -731,16 +758,16 @@ export function embedState(s, code) {
 // people's hands read play.throwingwood.com links.
 // The static page (src/site/pages.ts) carries no banner: it is also every solo match
 // and every new pitch at a fresh code, where the browser is the game.
-export const appBannerTag = (code) =>
+export const appBannerTag = (code: string) =>
   `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${ORIGIN}/p/${code}">`;
 
-const metaRe = (attr, key) =>
+const metaRe = (attr: string, key: string) =>
   new RegExp(`<meta ${attr}="${key}" content="[^"]*">`);
 
 // The App Store's app plays game modes from 4.0: whether the one `versions` (the text of
 // the site's /versions.json, src/site/versions.ts IOS) says is there does. False for a
 // file that cannot be read.
-export function appPlaysModes(versions) {
+export function appPlaysModes(versions: string | undefined) {
   const v = parse(versions)?.ios?.appStore;
   return typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v)
     ? Number(v.split(".")[0]) >= 4
@@ -754,7 +781,7 @@ export function appPlaysModes(versions) {
 // so its image is a new one once its result is). With `embed`, the state block too.
 // `appModes`: the App Store's app plays game modes (appPlaysModes).
 export function injectPreview(
-  html,
+  html: string,
   {
     code,
     s,
@@ -768,7 +795,7 @@ export function injectPreview(
   if (p) {
     const v = s.v ? `${s.v}${s.verified === false ? "-u" : ""}` : "";
     const image = `${PLAY_ORIGIN}/og/${code}.png${v ? `?v=${v}` : ""}`;
-    const set = (attr, key, value) => {
+    const set = (attr: string, key: string, value: string | undefined) => {
       out = out.replace(
         metaRe(attr, key),
         () => `<meta ${attr}="${key}" content="${esc(value)}">`,
@@ -791,7 +818,7 @@ export function injectPreview(
     if (s.state !== "mode")
       out = out.replace(
         /<meta property="og:image" /,
-        (tag) =>
+        (tag: string) =>
           `<meta property="og:url" content="${PLAY_ORIGIN}${path}">\n${tag}`,
       );
   }
@@ -808,7 +835,7 @@ export function injectPreview(
   )
     out = out.replace(
       /<meta name="viewport" [^>]*>/,
-      (tag) => `${tag}\n${appBannerTag(code)}`,
+      (tag: string) => `${tag}\n${appBannerTag(code)}`,
     );
   if (embed)
     out = out.replace(

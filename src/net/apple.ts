@@ -3,7 +3,7 @@
 export const APPLE_SCRIPT =
   "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
 export const APPLE_BUTTON = "https://appleid.cdn-apple.com/appleid/button";
-let loading;
+let loading: any;
 
 export function appleSDK() {
   if (!loading)
@@ -32,12 +32,12 @@ export function appleSDK() {
 // The click must open the popup synchronously. Fetch the challenge and
 // library before enabling the button. Drop late replies on close or retry.
 export function appleAttempt(
-  api,
-  account,
+  api: any,
+  account: Record<string, any>,
   sdk: (...args: any[]) => any = appleSDK,
 ) {
-  let flow,
-    auth,
+  let flow: any,
+    auth: any,
     finished = false;
   const intent = account ? "link" : "sign-in";
   const proof = () => ({ state: flow.state, verifier: flow.verifier });

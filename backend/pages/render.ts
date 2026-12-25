@@ -11,7 +11,7 @@ let ready: any = null;
 // wasm and font: the bytes of resvg's index_bg.wasm and the TrueType face.
 export function renderer({ wasm, font }: { wasm?: any; font?: any }) {
   ready ??= initWasm(wasm);
-  return async (card) => {
+  return async (card: Record<string, any>) => {
     await ready;
     const svg = pitchCardImage(card);
     const r = new Resvg(svg, {

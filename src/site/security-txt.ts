@@ -6,7 +6,7 @@
 export const SECURITY_TXT_PATH = ".well-known/security.txt";
 const YEAR_MS = 365 * 24 * 3600 * 1000;
 
-export function securityTxt(origin, now = Date.now()) {
+export function securityTxt(origin: string, now = Date.now()) {
   const expires = new Date(now + YEAR_MS)
     .toISOString()
     .replace(/\.\d{3}Z$/, "Z");

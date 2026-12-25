@@ -7,6 +7,8 @@
 //   blast(e) broke(p) stood(p) landed(p)    moments, at a place in metres
 //   watch, observe, tick, clear             the Stage's calls
 //   drawUnder(ctx, cam, kx, scene), draw(ctx, cam, kx, B, scene)
+import type { Camera } from "../../engine/answers.ts";
+import type { Ctx, Edges, Scene } from "../../render/types.ts";
 import { project, projectPoly, unproject } from "../../render/camera.ts";
 import { hash, polyPath } from "../../render/scenery.ts";
 import { playbackProjectileIds } from "../../render/scenes.ts";
@@ -28,15 +30,23 @@ export const LIFE = {
   scorch: 150, // fades over the match
 };
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const out = (u) => 1 - (1 - clamp01(u)) ** 3;
-const back = (u) => {
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const out = (u: number) => 1 - (1 - clamp01(u)) ** 3;
+const back = (u: number) => {
   const v = clamp01(u) - 1;
   return 1 + 2.7 * v ** 3 + 1.7 * v ** 2;
 };
 
 // A flat ring or disc on the ground at (x, y), r metres, as a path.
-function groundCircle(ctx, cam, x, y, r, z = 0, n = 28) {
+function groundCircle(
+  ctx: Ctx,
+  cam: Camera,
+  x: number,
+  y: number,
+  r: number,
+  z = 0,
+  n = 28,
+) {
   const xs: any[] = [],
     ys: any[] = [],
     zs: any[] = [];
@@ -50,7 +60,15 @@ function groundCircle(ctx, cam, x, y, r, z = 0, n = 28) {
   if (p.length >= 6) polyPath(ctx, p);
 }
 
-function star(ctx, x, y, r, points, seed, inner = 0.55) {
+function star(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  points: number,
+  seed: number,
+  inner = 0.55,
+) {
   for (let i = 0; i < points * 2; i++) {
     const t = (i / (points * 2)) * TAU - Math.PI / 2;
     const l = (i % 2 ? inner : 0.85 + 0.3 * hash(seed + i)) * r;
@@ -62,7 +80,7 @@ function star(ctx, x, y, r, points, seed, inner = 0.55) {
   ctx.closePath();
 }
 
-function plus(ctx, x, y, r) {
+function plus(ctx: Ctx, x: number, y: number, r: number) {
   const w = r * 0.36;
   ctx.rect(x - w, y - r, w * 2, r * 2);
   ctx.rect(x - r, y - w, r * 2, w * 2);
@@ -71,20 +89,26 @@ function plus(ctx, x, y, r) {
 /* A see-through trail as one ribbon: [four corners, age] for each stretch younger than
    `life`, neighbours sharing their edge so nothing is painted twice. `points` are
    { x, y, half } on the screen, null where the trail is behind the camera. */
-export function ribbon(points, age, life = 0.45) {
+export function ribbon(
+  points: ({ half: number; x: number; y: number } | null)[],
+  age: (...args: any[]) => any,
+  life = 0.45,
+) {
   let nx = 0;
   let ny = 1;
-  const edge = points.map((p, i) => {
-    if (!p) return null;
-    const a = points[i - 1] ?? p;
-    const b = points[i + 1] ?? p;
-    const long = Math.hypot(b.x - a.x, b.y - a.y);
-    if (long > 0.01) [nx, ny] = [(a.y - b.y) / long, (b.x - a.x) / long];
-    return [
-      [p.x + nx * p.half, p.y + ny * p.half],
-      [p.x - nx * p.half, p.y - ny * p.half],
-    ];
-  });
+  const edge = points.map(
+    (p: { half: number; x: number; y: number } | null, i: number) => {
+      if (!p) return null;
+      const a = points[i - 1] ?? p;
+      const b = points[i + 1] ?? p;
+      const long = Math.hypot(b.x - a.x, b.y - a.y);
+      if (long > 0.01) [nx, ny] = [(a.y - b.y) / long, (b.x - a.x) / long];
+      return [
+        [p.x + nx * p.half, p.y + ny * p.half],
+        [p.x - nx * p.half, p.y - ny * p.half],
+      ];
+    },
+  );
   const out: any[] = [];
   for (let i = 1; i < edge.length; i++) {
     const was = edge[i - 1];
@@ -94,7 +118,7 @@ export function ribbon(points, age, life = 0.45) {
   }
   return out;
 }
-const axis = (q) => {
+const axis = (q: Record<string, any>) => {
   const w = q.qw ?? 1,
     x = q.qx ?? 0,
     y = q.qy ?? 0,
@@ -104,11 +128,11 @@ const axis = (q) => {
 
 // A place the engine gives, in the match's own frame. A view says which frame its places
 // are in: "B" is Team B's end; "A", "world" and none are the match's.
-export const world = (p, frame) =>
+export const world = (p: Record<string, any>, frame: string | undefined) =>
   frame === "B" && Number.isFinite(p.x) ? { ...p, x: -p.x, y: 8 - p.y } : p;
 
 // A shield's outline round (x, y), w and h from its middle to its edges.
-function shieldPath(ctx, x, y, w, h) {
+function shieldPath(ctx: Ctx, x: number, y: number, w: number, h: number) {
   ctx.beginPath();
   ctx.moveTo(x, y - h);
   ctx.lineTo(x + w, y - h * 0.72);
@@ -158,22 +182,24 @@ export class PowerFx {
     this.targets = null; // while a move is aimed: { list | area, r, at }
   }
 
-  sync(view, need) {
-    this.effects = (view?.effects ?? []).map((e) => world(e, view.frame));
+  sync(view: Record<string, any>, need: Record<string, any>) {
+    this.effects = (view?.effects ?? []).map((e: Record<string, any>) =>
+      world(e, view.frame),
+    );
     this.settle(need);
     this.armed = view?.armed ?? null;
     this.boulder = view?.boulder ?? null;
     this.thrown = false;
   }
   // A moment at a kubb ({ kubb }) or at a spot of the match's frame ({ x, y }).
-  add(kind, e) {
+  add(kind: string, e: Record<string, any>) {
     this.moments.push({ ...e, kind, born: this.clock() });
   }
   // A bought boulder is listed at once and stands from the engine turn `starts`, the other
   // side's next: until then its place is only marked. It drops in when that turn comes.
-  settle(need) {
+  settle(need: Record<string, any>) {
     const e = this.effects.find(
-      (e) => e.move === "boulder" && Number.isFinite(e.x),
+      (e: Record<string, any>) => e.move === "boulder" && Number.isFinite(e.x),
     );
     const was = this.rock;
     const up = !(need?.turn < e?.starts);
@@ -188,13 +214,13 @@ export class PowerFx {
   // Places are kept here in the match's own frame (`world` below), where A's baseline is
   // y = 0; the pitch is shown from the thrower's end. The turn is its own inverse, so this
   // goes both ways.
-  turn(p, scene: any = this.shown?.scene) {
+  turn(p: Record<string, any>, scene: any = this.shown?.scene) {
     return scene?.pitchFrame === "B" ? { ...p, x: -p.x, y: 8 - p.y } : p;
   }
   // A boulder that stands is a piece like any other: put among this draw's pieces before
   // they are read, so it hides what is behind it and is hidden by what is before it.
   // (The scene is the Stage's own copy, made for one draw.)
-  stand(scene) {
+  stand(scene: Record<string, any>) {
     if (!this.rock?.up) return;
     const at = this.turn(this.rock.e, scene);
     const { half, hz } = this.rockSize();
@@ -222,54 +248,54 @@ export class PowerFx {
       hz: this.boulder?.hz ?? 0.22,
     };
   }
-  fire(side, level, dt) {
+  fire(side: string, level: number, dt: number) {
     const h = this.heat[side];
     h.level = clamp01(level);
     h.flare = Math.max(0, h.flare - dt * 1.3);
     h.roar = Math.max(0, h.roar - dt * 0.75);
   }
-  flare(side, u) {
+  flare(side: string, u: number) {
     const h = this.heat[side];
     if (!this.reduced) h.flare = Math.max(h.flare, u);
   }
-  roar(side, u) {
+  roar(side: string, u: number) {
     if (!this.reduced) this.heat[side].roar = clamp01(u);
   }
   // The camera and the pieces of the frame on the screen, for the HUD: a place in metres
   // to CSS px and back.
-  see(ctx, cam, scene) {
+  see(ctx: Ctx, cam: Camera, scene: Scene) {
     const { a, e, f } = ctx.getTransform();
     const dpr = ctx.canvas.width / (ctx.canvas.clientWidth || 1);
     this.shown = { cam, scene, k: a / dpr, ox: e / dpr, oy: f / dpr };
   }
-  project(x, y, z = 0) {
+  project(x: number, y: number, z = 0) {
     const v = this.shown;
     const p = v && project(v.cam, x, y, z);
     return p ? [v.ox + v.k * p[0], v.oy + v.k * p[1]] : null;
   }
-  unproject(px, py) {
+  unproject(px: number, py: number) {
     const v = this.shown;
     return v && unproject(v.cam, (px - v.ox) / v.k, (py - v.oy) / v.k);
   }
 
-  blast(e) {
+  blast(e: Record<string, any>) {
     this.add("blast", e);
     this.flight = null; // the fuse is spent
   }
-  broke(p) {
+  broke(p: Record<string, any>) {
     this.add("broke", p);
   }
-  stood(p) {
+  stood(p: { r: number; x: number; y: number }) {
     this.add("stood", p);
   }
-  landed(p) {
+  landed(p: Record<string, any>) {
     this.add("landed", p);
   }
 
   // ---------- the Stage's calls ----------
   // A throw's recording arrives before the HUD's next update, so `armed` is still the
   // move this baton carries.
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     const ids = playbackProjectileIds(null, rec);
     this.playing = this.thrown = true;
     this.cues = [];
@@ -279,22 +305,22 @@ export class PowerFx {
     this.cued = new Set<any>();
     this.flight = this.armed ? { move: this.armed, ids, trail: [] } : null;
   }
-  observe(items, t) {
-    for (const c of this.cues.filter((c) => t >= c.t)) {
+  observe(items: Record<string, any>[], t: number) {
+    for (const c of this.cues.filter((c: Record<string, any>) => t >= c.t)) {
       if (c.kind === "blast")
         this.blast(this.turn(c)); // shown as thrown
       else {
         this.broke({ ...this.turn(c), kubb: c.id });
         this.effects = this.effects.filter(
-          (e) => e.move !== "shield" || e.kubb !== c.id,
+          (e: any) => e.move !== "shield" || e.kubb !== c.id,
         );
       }
       this.cued.add(c.kind);
     }
-    this.cues = this.cues.filter((c) => t < c.t);
+    this.cues = this.cues.filter((c: Record<string, any>) => t < c.t);
     const f = this.flight;
     if (!f) return;
-    const it = items?.find((i) => f.ids.includes(i.id));
+    const it = items?.find((i: Record<string, any>) => f.ids.includes(i.id));
     if (!it) return;
     const last = f.trail.at(-1);
     if (!last || Math.hypot(it.x - last.x, it.y - last.y, it.z - last.z) > 0.12)
@@ -310,7 +336,7 @@ export class PowerFx {
   }
 
   // ---------- under the pieces ----------
-  drawUnder(ctx, cam, kx, scene) {
+  drawUnder(ctx: Ctx, cam: Camera, kx: number, scene: Scene) {
     this.see(ctx, cam, scene);
     const now = this.clock();
     for (const m of this.moments) {
@@ -344,10 +370,10 @@ export class PowerFx {
   }
 
   // Where a boulder will come down: its square on the floor, hatched.
-  drawGhost(ctx, cam, kx, scene) {
+  drawGhost(ctx: Ctx, cam: Camera, kx: number, scene: Scene) {
     const { x, y } = this.turn(this.rock.e, scene);
     const { half: a } = this.rockSize();
-    const square = (r) =>
+    const square = (r: number) =>
       projectPoly(
         cam,
         [x - r, x + r, x + r, x - r],
@@ -380,16 +406,17 @@ export class PowerFx {
   }
 
   // Where an effect stands: its kubb as shown, else its own spot.
-  place(e, scene) {
+  place(e: Record<string, any>, scene: Record<string, any>) {
     const it =
-      e.kubb != null && (scene.items || []).find((i) => i.id === e.kubb);
+      e.kubb != null &&
+      (scene.items || []).find((i: Record<string, any>) => i.id === e.kubb);
     if (it) return it;
     return Number.isFinite(e.x) && Number.isFinite(e.y)
       ? this.turn(e, scene)
       : null;
   }
 
-  drawTargets(ctx, cam, kx, now) {
+  drawTargets(ctx: Ctx, cam: Camera, kx: number, now: number) {
     const T = this.targets;
     if (!T) return;
     if (T.area) {
@@ -442,7 +469,7 @@ export class PowerFx {
   }
 
   // ---------- over the pieces ----------
-  draw(ctx, cam, kx, B, scene) {
+  draw(ctx: Ctx, cam: Camera, kx: number, B: Edges, scene: Scene) {
     const now = this.clock();
     const items = scene.items || [];
     ctx.save();
@@ -460,14 +487,27 @@ export class PowerFx {
     const keep: any[] = [];
     for (const m of this.moments) {
       const age = now - m.born;
-      if (age < (m.kind === "blast" ? LIFE.scorch : LIFE[m.kind])) keep.push(m);
-      const at = age < LIFE[m.kind] && this.place(m, scene);
+      if (
+        age <
+        (m.kind === "blast"
+          ? LIFE.scorch
+          : (LIFE as Record<string, any>)[m.kind])
+      )
+        keep.push(m);
+      const at =
+        age < (LIFE as Record<string, any>)[m.kind] && this.place(m, scene);
       if (at)
-        this[`draw_${m.kind}`](ctx, cam, kx, age / LIFE[m.kind], {
-          ...m,
-          x: at.x,
-          y: at.y,
-        });
+        (this as Record<string, any>)[`draw_${m.kind}`](
+          ctx,
+          cam,
+          kx,
+          age / (LIFE as Record<string, any>)[m.kind],
+          {
+            ...m,
+            x: at.x,
+            y: at.y,
+          },
+        );
     }
     this.moments = keep;
     ctx.restore();
@@ -476,8 +516,11 @@ export class PowerFx {
   // ---------- the small map ----------
   // The boulder where it stands (an outline until it does), and a shield behind the kubb
   // it is on, until it is used. The map is drawn after the pitch and from the same end.
-  drawMarks(ctx, g, items: any[] = []) {
-    const at = (p) => [g.x + (p.x + 2.5) * g.s, g.y + (8 - p.y) * g.s];
+  drawMarks(ctx: Ctx, g: Record<string, any>, items: any[] = []) {
+    const at = (p: Record<string, any>) => [
+      g.x + (p.x + 2.5) * g.s,
+      g.y + (8 - p.y) * g.s,
+    ];
     ctx.lineJoin = "round";
     if (this.rock) {
       const [x, y] = at(this.turn(this.rock.e));
@@ -514,7 +557,7 @@ export class PowerFx {
   }
 
   // Low gravity: grit lifts off the floor.
-  drawMotes(ctx, cam, kx, now) {
+  drawMotes(ctx: Ctx, cam: Camera, kx: number, now: number) {
     ctx.fillStyle = PAPER;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1 / kx;
@@ -539,14 +582,20 @@ export class PowerFx {
     ctx.fill();
   }
 
-  drawShield(ctx, cam, kx, now, at) {
+  drawShield(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    now: number,
+    at: Record<string, any>,
+  ) {
     if (!at) return;
     const p = project(cam, at.x, at.y, 0.1);
     if (!p) return;
     const s = cam.f / p[2],
       w = Math.max(0.15 * s, 7 / kx),
       h = Math.max(0.2 * s, 9 / kx);
-    const path = (g) => shieldPath(ctx, p[0], p[1], w * g, h * g);
+    const path = (g: number) => shieldPath(ctx, p[0], p[1], w * g, h * g);
     path(1);
     ctx.fillStyle = "rgba(127, 208, 238, 0.42)";
     ctx.fill();
@@ -574,7 +623,13 @@ export class PowerFx {
 
   // The powered baton in the air: a bomb's red band, fuse and smoke, a bonus baton's
   // gold, the floating one's rings.
-  drawFlight(ctx, cam, kx, now, items) {
+  drawFlight(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    now: number,
+    items: Record<string, any>[],
+  ) {
     const f = this.flight;
     if (!f) return;
     const it = items.find((i) => f.ids.includes(i.id));
@@ -597,7 +652,7 @@ export class PowerFx {
       const color = f.move === "lowg" ? PAPER : GOLD;
       ctx.fillStyle = color;
       for (const [quad, age] of ribbon(
-        f.trail.map((t) => {
+        f.trail.map((t: Record<string, any>) => {
           const p = project(cam, t.x, t.y, t.z);
           return p && { x: p[0], y: p[1], half: (wide * cam.f) / p[2] / 2 };
         }),
@@ -612,7 +667,7 @@ export class PowerFx {
     }
     if (f.move !== "bomb" && f.move !== "bonus") return;
     const a = axis(it);
-    const at = (d) =>
+    const at = (d: number) =>
       project(cam, it.x + a[0] * d, it.y + a[1] * d, it.z + a[2] * d);
     const [p, q] = [at(-0.105), at(0.105)];
     if (!p || !q) return;
@@ -643,7 +698,13 @@ export class PowerFx {
   // ---------- moments ----------
   // The blast: a flash, a ragged ball of fire over a ring that runs out to the blast's
   // true edge, then smoke that rolls up and goes.
-  draw_blast(ctx, cam, kx, u, m) {
+  draw_blast(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    u: number,
+    m: Record<string, any>,
+  ) {
     const p = project(cam, m.x, m.y, 0.12);
     if (!p) return;
     const s = cam.f / p[2];
@@ -738,7 +799,13 @@ export class PowerFx {
   }
 
   // A shield's end: it flies apart.
-  draw_broke(ctx, cam, kx, u, m) {
+  draw_broke(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    u: number,
+    m: Record<string, any>,
+  ) {
     const p = project(cam, m.x, m.y, 0.12);
     if (!p) return;
     const s = Math.max(cam.f / p[2], 55 / kx);
@@ -769,7 +836,13 @@ export class PowerFx {
   }
 
   // A kubb stood back up: a ring under it and crosses that rise.
-  draw_stood(ctx, cam, kx, u, m) {
+  draw_stood(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    u: number,
+    m: Record<string, any>,
+  ) {
     const p = project(cam, m.x, m.y, 0);
     if (!p) return;
     const s = Math.max(cam.f / p[2], 70 / kx);
@@ -797,7 +870,13 @@ export class PowerFx {
   }
 
   // A boulder come down: dust runs out from under it.
-  draw_landed(ctx, cam, kx, life, m) {
+  draw_landed(
+    ctx: Ctx,
+    cam: Camera,
+    kx: number,
+    life: number,
+    m: Record<string, any>,
+  ) {
     const drop = this.reduced ? 0 : LIFE.fall / LIFE.landed;
     if (life < drop) return;
     const u = (life - drop) / (1 - drop);
@@ -826,7 +905,7 @@ export class PowerFx {
   }
 
   // A ghost baton where one was taken.
-  drawMark(ctx, cam, kx, e) {
+  drawMark(ctx: Ctx, cam: Camera, kx: number, e: any) {
     const p = project(cam, e.x - 0.15, e.y, 0.02),
       q = project(cam, e.x + 0.15, e.y, 0.02);
     if (!p || !q) return;

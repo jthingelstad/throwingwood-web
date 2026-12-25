@@ -12,13 +12,18 @@
 //
 // `this.lanes` is there only while such a race runs; without it every method here is
 // Kubb's own (src/net/pitch.ts), as for every mode that takes turns.
+import type { Action } from "../engine/answers.ts";
 import { Pitch } from "../net/pitch.ts";
 
 // The lane an action is for, or null for one for the whole race (the close).
-export const laneOf = (a) => (a?.type === "resign" ? a.side : a?.lane) ?? null;
+export const laneOf = (a: Record<string, any>) =>
+  (a?.type === "resign" ? a.side : a?.lane) ?? null;
 
 // Two actions, one of which may have been through the wire (its keys in any order).
-export function sameAction(a, b) {
+export function sameAction(
+  a: Record<string, any>,
+  b: Record<string, any>,
+): any {
   if (a === b) return true;
   if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
   const keys = Object.keys(a);
@@ -29,9 +34,9 @@ export function sameAction(a, b) {
 }
 
 // A log's actions with their lane and their count in it.
-export function placed(acts) {
+export function placed(acts: Record<string, any>[]) {
   const n: Record<string, any> = {};
-  return acts.map((x) => {
+  return acts.map((x: Record<string, any>) => {
     const lane = laneOf(x.a);
     return lane ? { ...x, lane, k: (n[lane] = (n[lane] ?? 0) + 1) } : { ...x };
   });
@@ -68,7 +73,7 @@ export class LanePitch extends Pitch {
 
   // The pitch's answer: a race of lanes, or by the ordinary rule. What was made here
   // before it (a very slow line) goes by whichever it is.
-  lanesAnswered(n, lanes) {
+  lanesAnswered(n: number, lanes: any) {
     const held = this.lanesHeld ?? [];
     this.lanesHeld = null;
     if (this.mode !== "match" || this.local.n !== n) return;
@@ -79,10 +84,10 @@ export class LanePitch extends Pitch {
   // here: how many of each lane's actions this page has; own: those it made, by lane and
   // count (another host's of the same computer lane is held to them); closed: the race is
   // closed here; endAt: the head its end was last sent for.
-  takeLanes(ids) {
+  takeLanes(ids: string[] | null) {
     this.lanes = ids?.length
       ? {
-          here: Object.fromEntries(ids.map((L) => [L, 0])),
+          here: Object.fromEntries(ids.map((L: string) => [L, 0])),
           own: new Map(),
           closed: false,
           endAt: null,
@@ -91,13 +96,13 @@ export class LanePitch extends Pitch {
       : null;
   }
 
-  newLog(n, h0, meta, lanes: any = null) {
+  newLog(n: number, h0: any, meta: Record<string, any>, lanes: any = null) {
     super.newLog(n, h0, meta);
     this.lanesHeld = null;
     this.takeLanes(lanes);
   }
 
-  enterMatch(m) {
+  enterMatch(m: Record<string, any>) {
     // (one just started has its lanes from newLog)
     if (!m.fresh) this.takeLanes(m.lanes ? Object.keys(m.lanes) : null);
     super.enterMatch(m);
@@ -110,7 +115,11 @@ export class LanePitch extends Pitch {
 
   // The pitch keeps no snapshot of a race under way: its names are judged with the match
   // made from the log (adoptSnap, the engine's strict door).
-  snapAllowed(snap, mm, players) {
+  snapAllowed(
+    snap: string | null,
+    mm: string | null | undefined,
+    players: any,
+  ) {
     if (snap == null && this.lanes) return true;
     return super.snapAllowed(snap, mm, players);
   }
@@ -124,14 +133,17 @@ export class LanePitch extends Pitch {
   }
 
   // The actions of a release still being computed (Game.sendRace): out now. Whether so.
-  sendRace(actions) {
+  sendRace(actions: any[]) {
     if (!this.lanes || !this.mayLane()) return false;
-    if (!actions.every((a) => laneOf(a) in this.lanes.here)) return false;
+    if (
+      !actions.every((a: Record<string, any>) => laneOf(a) in this.lanes.here)
+    )
+      return false;
     for (const a of actions) this.sendLane(a);
     return true;
   }
 
-  sendLane(a) {
+  sendLane(a: Record<string, any>) {
     const lane = laneOf(a);
     const k = ++this.lanes.here[lane];
     this.lanes.own.set(`${lane}:${k}`, a);
@@ -140,9 +152,13 @@ export class LanePitch extends Pitch {
     this.room.actLane({ n: this.local.n, lane, k, a });
   }
 
-  onAction(action, snap?: string | null, hash?: string | null) {
+  onAction(
+    action: Record<string, any>,
+    snap?: string | null,
+    hash?: string | null,
+  ) {
     if (this.lanesHeld) return void this.lanesHeld.push([action, snap, hash]);
-    if (!this.lanes) return super.onAction(action, snap, hash);
+    if (!this.lanes) return super.onAction(action as Action, snap, hash);
     if (!this.mayLane()) return;
     if (laneOf(action)) return this.sendLane(action);
     if (snap == null) return;
@@ -214,14 +230,14 @@ export class LanePitch extends Pitch {
       );
   }
 
-  onOk(e) {
+  onOk(e: { dup: boolean; id: string; n: number; seq: number }) {
     if (!this.lanes) return super.onOk(e);
     this.note("ok", e.seq, e.dup ? "dup" : "");
     this.laneLog();
     this.endLanes();
   }
 
-  onRefused(e) {
+  onRefused(e: Record<string, any>) {
     if (!this.lanes) return super.onRefused(e);
     this.note("refused", e.lane ?? e.whole, e.k ?? "", e.why);
     if (e.n !== this.local.n) return;
@@ -251,7 +267,7 @@ export class LanePitch extends Pitch {
     this.endLanes();
   }
 
-  onState(e) {
+  onState(e: Record<string, any>) {
     const { doc, match } = e;
     const same =
       this.lanes &&
@@ -291,8 +307,10 @@ export class LanePitch extends Pitch {
     if (L.closed && acts.every((x) => x.lane)) return this.remakeLanes("close");
     this.onActs(
       acts
-        .filter((x) => (x.lane ? x.k > (L.here[x.lane] ?? 0) : !L.closed))
-        .map((x) => ({
+        .filter((x: Record<string, any>) =>
+          x.lane ? x.k > (L.here[x.lane] ?? 0) : !L.closed,
+        )
+        .map((x: Record<string, any>) => ({
           ...x,
           n: log.n,
           from: x.m ?? null,
@@ -301,7 +319,7 @@ export class LanePitch extends Pitch {
     );
   }
 
-  onActs(acts) {
+  onActs(acts: Record<string, any>[]) {
     const L = this.lanes;
     if (!L) return super.onActs(acts);
     if (this.mode === "replay" || this.engineWait) {
@@ -314,7 +332,7 @@ export class LanePitch extends Pitch {
       return void this.rebuilding.held.push(...acts);
     if (this.rebuilding) return this.rebuildDropped();
     if (this.rebuildWait) return;
-    const mine = acts.filter((a) => a.n === this.local.n);
+    const mine = acts.filter((a: Record<string, any>) => a.n === this.local.n);
     if (!mine.length) return this.endLanes();
     this.actAt = Date.now();
     // closed here before these were in: the pitch does not take that close (Pitch client
@@ -340,7 +358,7 @@ export class LanePitch extends Pitch {
 
   // Whether a queued action is here already: one a stand-in host of a computer's lane also
   // made. A throw is the seed's, so the same; a mark may not be, and then the pitch's stands.
-  laneHere(e) {
+  laneHere(e: Record<string, any>) {
     const L = this.lanes;
     if (!e.lane || e.k > (L.here[e.lane] ?? 0)) return false;
     const own = L.own.get(`${e.lane}:${e.k}`);
@@ -351,7 +369,9 @@ export class LanePitch extends Pitch {
   drain() {
     const L = this.lanes;
     if (L && this.queue.length) {
-      this.queue = this.queue.filter((e) => !this.laneHere(e));
+      this.queue = this.queue.filter(
+        (e: Record<string, any>) => !this.laneHere(e),
+      );
       if (L.differs) {
         L.differs = false;
         return this.remakeLanes("computer");
@@ -361,7 +381,7 @@ export class LanePitch extends Pitch {
     this.endLanes();
   }
 
-  applied(e, trusted, r) {
+  applied(e: Record<string, any>, trusted: boolean, r: Record<string, any>) {
     const L = this.lanes;
     if (!L) return super.applied(e, trusted, r);
     if (e.lane) L.here[e.lane] = Math.max(L.here[e.lane] ?? 0, e.k);
@@ -382,7 +402,7 @@ export class LanePitch extends Pitch {
   // For a page that joins or reloads (Pitch.enterMatch), and where what is here can never
   // be the pitch's: a close under which another throw came in, a throw after the end.
 
-  remakeLanes(why) {
+  remakeLanes(why: string) {
     const L = this.lanes;
     if (!L || this.mode !== "match" || this.outOfStep) return;
     const { room, game } = this;
@@ -397,7 +417,7 @@ export class LanePitch extends Pitch {
     this.rebuildMatch({ n: this.local.n, seq: room.at.seq });
   }
 
-  rebuildMatch(m) {
+  rebuildMatch(m: Record<string, any>) {
     if (!this.lanes) return super.rebuildMatch(m);
     const { room, game } = this;
     const log = room.log?.n === m.n ? room.log : null;
@@ -405,15 +425,17 @@ export class LanePitch extends Pitch {
     this.cancelRebuildWait();
     this.queue.length = 0;
     // the pitch's, then ours it does not have yet (one whose answer was lost is in both)
-    const had = new Set(log.acts.map((x) => x.id));
+    const had = new Set(log.acts.map((x: Record<string, any>) => x.id));
     const acts = placed([
       ...log.acts,
       ...room.pending
-        .filter((p) => p.lane && p.n === m.n && !had.has(p.id))
-        .map((p) => ({ a: p.msg.a, m: room.you })),
+        .filter(
+          (p: Record<string, any>) => p.lane && p.n === m.n && !had.has(p.id),
+        )
+        .map((p: Record<string, any>) => ({ a: p.msg.a, m: room.you })),
     ]);
     const token = { m, held: [] };
-    const make = (list, done) => {
+    const make = (list: Record<string, any>[], done: any) => {
       const start = log.start ?? {};
       try {
         return game.engine.rebuild(
@@ -422,7 +444,7 @@ export class LanePitch extends Pitch {
               ? { start: start.snap }
               : { setup: start.meta?.setup ?? this.meta?.setup }),
             h0: start.h0 ?? undefined,
-            log: list.map((x) => ({
+            log: list.map((x: Record<string, any>) => ({
               a: x.a,
               from: x.m ?? null,
               // (the hash of a race that ended with no close is its last lane action's)
@@ -437,13 +459,20 @@ export class LanePitch extends Pitch {
         return { ok: false, snap: null, why: String(err?.message || err) };
       }
     };
-    const made = (first) => {
+    const made = (first: Record<string, any>) => {
       let r = first;
       let list = acts;
       // one the engine refuses is passed over, as it was by every page that had it live
       while (r.ok !== true && r.h0ok !== false && list[r.refusedAt]?.lane) {
-        this.note("skipped", list[r.refusedAt].seq ?? "", r.refused, r.why);
-        list = list.filter((_, i) => i !== r.refusedAt);
+        this.note(
+          "skipped",
+          (list[r.refusedAt] as any).seq ?? "",
+          r.refused,
+          r.why,
+        );
+        list = list.filter(
+          (_: Record<string, any>, i: number) => i !== r.refusedAt,
+        );
         r = make(list, null);
       }
       this.lanesMade(m, acts, log, r, token.held);
@@ -451,7 +480,7 @@ export class LanePitch extends Pitch {
     const r = make(
       acts,
       game.sliceable?.()
-        ? (full) => {
+        ? (full: Record<string, any>) => {
             if (this.rebuilding !== token) return;
             this.rebuilding = null;
             made(full);
@@ -462,12 +491,20 @@ export class LanePitch extends Pitch {
     else made(r);
   }
 
-  lanesMade(m, acts, log, r, held) {
+  lanesMade(
+    m: Record<string, any>,
+    acts: Record<string, any>[],
+    log: Record<string, any>,
+    r: Record<string, any>,
+    held: any[],
+  ) {
     const L = this.lanes;
     if (!L || this.mode !== "match" || this.local.n !== m.n) return;
     for (const lane of Object.keys(L.here))
-      L.here[lane] = acts.filter((x) => x.lane === lane).length;
-    L.closed = acts.some((x) => !x.lane);
+      L.here[lane] = acts.filter(
+        (x: Record<string, any>) => x.lane === lane,
+      ).length;
+    L.closed = acts.some((x: Record<string, any>) => !x.lane);
     this.h0 = log.start?.h0 ?? this.h0;
     this.meta = log.start?.meta ?? this.meta;
     this.laneLog();

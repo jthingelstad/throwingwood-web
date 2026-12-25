@@ -20,6 +20,7 @@
 // The pure part (the map both ways and the words) is exported for tests;
 // StandPad is the DOM and the pointer. The game decides what a drag does
 // (game.ts standAt): the engine is called once a frame at most.
+import type { Spot } from "../engine/answers.ts";
 import { decimal, phrase, sentence } from "./translate.ts";
 import { h } from "../ui/dom.ts";
 
@@ -29,13 +30,13 @@ export const tune = {
   still: 0.05, // m: nearer the middle or the line than this reads as on it
 };
 
-const clamp01 = (f) => Math.max(0, Math.min(1, f));
+const clamp01 = (f: number) => Math.max(0, Math.min(1, f));
 
 // The ground the plate shows, from the engine's aim: { x0, x1 } across the
 // line's width, { yBack, yFront } from `backMax` behind the line to a little
 // in front of the forward limit (the advantage line for a baton, else the
 // line itself), and the lines to draw.
-export function standSpan(aim) {
+export function standSpan(aim: Record<string, any>) {
   const hw = aim?.halfWidth ?? 2.5;
   const lineY = aim?.lineY ?? 0;
   const fwd = Math.max(lineY, aim?.forwardY ?? lineY);
@@ -54,26 +55,26 @@ export function standSpan(aim) {
 
 // A place on the plate (fx 0 left to 1 right, fy 0 top to 1 bottom) to the
 // ground, and back. Top is toward the target.
-export function groundAt(span, fx, fy) {
+export function groundAt(span: Record<string, any>, fx: number, fy: number) {
   return {
     x: span.x0 + clamp01(fx) * (span.x1 - span.x0),
     y: span.yFront - clamp01(fy) * (span.yFront - span.yBack),
   };
 }
-export function fractionOf(span, x, y) {
+export function fractionOf(span: Record<string, any>, x: number, y: number) {
   return {
     fx: clamp01((x - span.x0) / (span.x1 - span.x0 || 1)),
     fy: clamp01((span.yFront - y) / (span.yFront - span.yBack || 1)),
   };
 }
 
-const metres = (d) =>
+const metres = (d: number) =>
   `${decimal((Math.round(Math.abs(d) * 10) / 10).toFixed(1))} M`;
 
 // Where the thrower stands, in words: "MIDDLE, ON THE LINE",
 // "1.2 M LEFT, 0.5 M BACK", "0.8 M RIGHT, 1.5 M UP" (on toward the
 // advantage line).
-export function standText(thrower, aim) {
+export function standText(thrower: Spot, aim: Record<string, any>) {
   const x = thrower?.x ?? 0;
   const y = (thrower?.y ?? 0) - (aim?.lineY ?? 0);
   const across =
@@ -92,7 +93,7 @@ export function standText(thrower, aim) {
 
 // What STAND does, shown above the plan while it is held, with where the
 // thrower is.
-export function standCaption(thrower, aim) {
+export function standCaption(thrower: Spot, aim: Record<string, any>) {
   const span = standSpan(aim);
   const kidLine =
     aim?.kidY != null && Math.abs(span.limit - aim.kidY) < tune.still;
@@ -105,7 +106,7 @@ export function standCaption(thrower, aim) {
 }
 
 // For a screen reader.
-export function standValueText(thrower, aim) {
+export function standValueText(thrower: Spot, aim: Record<string, any>) {
   return standText(thrower, aim)
     .toLowerCase()
     .replace(" m ", ` ${phrase("metres")} `);
@@ -152,7 +153,7 @@ export class StandPad {
     this.bind();
   }
 
-  fractionAt(e) {
+  fractionAt(e: PointerEvent) {
     const r = this.run.getBoundingClientRect();
     return {
       fx: clamp01((e.clientX - r.left) / (r.width || 1)),
@@ -162,7 +163,7 @@ export class StandPad {
 
   bind() {
     const body = this.body;
-    body.addEventListener("pointerdown", (e) => {
+    body.addEventListener("pointerdown", (e: PointerEvent) => {
       if (e.button != null && e.button > 0) return;
       e.preventDefault();
       e.stopPropagation();
@@ -174,12 +175,12 @@ export class StandPad {
       } catch {}
       this.el.classList.add("held");
     });
-    body.addEventListener("pointermove", (e) => {
+    body.addEventListener("pointermove", (e: PointerEvent) => {
       if (!this.drag || e.pointerId !== this.drag.id) return;
       const { fx, fy } = this.fractionAt(e);
       this.onStand(fx, fy, "move");
     });
-    const end = (e) => {
+    const end = (e: PointerEvent) => {
       if (!this.drag || e.pointerId !== this.drag.id) return;
       this.drag = null;
       this.el.classList.remove("held");
@@ -189,7 +190,7 @@ export class StandPad {
     body.addEventListener("pointerup", end);
     body.addEventListener("pointercancel", end);
     body.addEventListener("lostpointercapture", end);
-    this.el.addEventListener("keydown", (e) => {
+    this.el.addEventListener("keydown", (e: KeyboardEvent) => {
       const d = {
         ArrowLeft: [-1, 0],
         ArrowRight: [1, 0],
@@ -214,27 +215,27 @@ export class StandPad {
     this.onStand(0, 0, "cancel");
   }
 
-  set(key, value, fn) {
+  set(key: string, value: any, fn: (...args: any[]) => any) {
     if (this.cache.get(key) === value) return;
     this.cache.set(key, value);
     fn(value);
   }
 
   // Each frame the plan shows: aim is the engine's aim.
-  update(aim) {
+  update(aim: any) {
     const span = standSpan(aim);
     const t = aim?.thrower || { x: 0, y: span.lineY };
     const { fx, fy } = fractionOf(span, t.x, t.y);
-    const r3 = (v) => String(Math.round(v * 1000) / 1000);
+    const r3 = (v: any) => String(Math.round(v * 1000) / 1000);
     const s = this.el.style;
-    this.set("fx", r3(fx), (v) => s.setProperty("--fx", v));
-    this.set("fy", r3(fy), (v) => s.setProperty("--fy", v));
+    this.set("fx", r3(fx), (v: any) => s.setProperty("--fx", v));
+    this.set("fy", r3(fy), (v: any) => s.setProperty("--fy", v));
     const line = fractionOf(span, 0, span.lineY).fy;
     const limit = fractionOf(span, 0, span.limit).fy;
-    this.set("line", r3(line), (v) => s.setProperty("--line", v));
-    this.set("limit", r3(limit), (v) => s.setProperty("--limit", v));
-    this.set("adv", limit < line - 0.01, (v) => (this.adv.hidden = !v));
-    this.set("vt", standValueText(t, aim), (v) =>
+    this.set("line", r3(line), (v: any) => s.setProperty("--line", v));
+    this.set("limit", r3(limit), (v: any) => s.setProperty("--limit", v));
+    this.set("adv", limit < line - 0.01, (v: any) => (this.adv.hidden = !v));
+    this.set("vt", standValueText(t, aim), (v: any) =>
       this.el.setAttribute(
         "aria-label",
         sentence`Where you stand: ${v}. Arrow keys move you.`,

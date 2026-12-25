@@ -45,7 +45,7 @@ export const BACKYARD_WORDS = Object.freeze(
     level: "Level",
     addBot: "Add a bot",
     sides: "Sides",
-    sidesChoice: (n) => sentence`${n} v ${n}`,
+    sidesChoice: (n: any) => sentence`${n} v ${n}`,
     thisGame: "This game",
     options: "Options",
     play: "Play",
@@ -53,8 +53,8 @@ export const BACKYARD_WORDS = Object.freeze(
     cancel: "Cancel",
     yourThrow: "Your throw",
     throwNote: sentence`${THROW_NOTE} This game only.`,
-    raise: (v) => sentence`raise ${v.toLowerCase()}`,
-    wind: (v) => sentence`wind ${v.toLowerCase()}`,
+    raise: (v: string) => sentence`raise ${v.toLowerCase()}`,
+    wind: (v: string) => sentence`wind ${v.toLowerCase()}`,
   }),
 );
 
@@ -95,12 +95,13 @@ const OPTION_NOTE = wordTable({
 });
 const OPTION_KEYS = ["opening", "raising", "wind", "togo", "stacking"];
 // The engine's togo row says on/off; the board says On / Off
-const word = (choices, v) => choices?.find(([c]) => c === v)?.[1] ?? v;
+const word = (choices: any[], v: any) =>
+  choices?.find(([c]) => c === v)?.[1] ?? v;
 
 // A sheet from the foot (the Pickers board: paper, a kicker and a title, one quiet
 // button at the top right). Modal over `root`; Escape and a press outside close it.
 export function openPickSheet(
-  root,
+  root: any,
   {
     kicker,
     title,
@@ -138,12 +139,12 @@ export function openPickSheet(
     body,
   );
   const scrim = h("div.scrim.pick-sheet-scrim", sheet);
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   root.append(scrim);
@@ -174,7 +175,7 @@ function choiceRows({
   return h(
     "div.choice-rows",
     { role: "radiogroup" },
-    rows.map(([v, name, text]) =>
+    rows.map(([v, name, text]: any[]) =>
       h(
         "button.choice-row",
         {
@@ -207,7 +208,7 @@ function choiceRows({
 // onYou(f): f(you) when it changes;
 // throwLevel: the device's throw, this game's to start; onStart(o) plays.
 export function openBackyard(
-  cards,
+  cards: any,
   {
     saved,
     rowsFor,
@@ -242,8 +243,8 @@ export function openBackyard(
   let lastPick = lineup.B[0];
   let throwNow = throwLevel;
   const layout = globalThis.matchMedia?.(WIDE_QUERY);
-  const sceneRow = () => card.rows.find(([k]) => k === "scene");
-  const sceneName = (v) => word(sceneRow()?.[2], v);
+  const sceneRow = () => card.rows.find(([k]: any[]) => k === "scene");
+  const sceneName = (v: any) => word(sceneRow()?.[2], v);
 
   // the head: BACK, the scene's picture with Backyard and its name, CHANGE SCENE
   const place = h("div.by-place", {
@@ -265,7 +266,7 @@ export function openBackyard(
       ),
     );
   };
-  const pickScene = (v) => {
+  const pickScene = (v: any) => {
     if (v === values.scene) return;
     values.scene = v;
     card = rowsFor(v);
@@ -285,9 +286,9 @@ export function openBackyard(
       game,
       go: () => SCENE_TEXT.done,
       test: "solo-scene-picker",
-      onPreview: (v) => pickScene(v),
-      onPick: (v) => pickScene(v),
-      onClose: (ok) => {
+      onPreview: (v: any) => pickScene(v),
+      onPick: (v: any) => pickScene(v),
+      onClose: (ok: any) => {
         if (!ok) pickScene(was);
       },
     });
@@ -317,7 +318,7 @@ export function openBackyard(
     value: String(lineup.sides),
     key: "sides",
     labelledBy: "by-label-sides",
-    onPick: (v) => {
+    onPick: (v: any) => {
       lineup = withSides(lineup, Number(v));
       drawTeams();
     },
@@ -335,7 +336,7 @@ export function openBackyard(
     onPick?: any;
     test?: any;
   }) => {
-    let close;
+    let close: any;
     close = openPickSheet(root, {
       kicker,
       title,
@@ -344,8 +345,8 @@ export function openBackyard(
         rows: BOT_ROWS,
         value,
         test,
-        face: (v) => botImg(v, 40),
-        onPick: (v) => {
+        face: (v: any) => botImg(v, 40),
+        onPick: (v: any) => {
           lastPick = v;
           onPick(v);
           close();
@@ -355,7 +356,7 @@ export function openBackyard(
     });
   };
   const throwSheet = () => {
-    let close;
+    let close: any;
     close = openPickSheet(root, {
       kicker: you.name,
       title: W.yourThrow,
@@ -367,7 +368,7 @@ export function openBackyard(
           rows: THROWS.map(([v, label]) => [v, label, null]),
           value: throwNow,
           test: "by-throw-pick",
-          onPick: (v) => {
+          onPick: (v: any) => {
             throwNow = v;
             drawTeams();
             close();
@@ -384,7 +385,7 @@ export function openBackyard(
     img.setAttribute("aria-hidden", "true");
     return img;
   };
-  const seatRow = (side, i, name, level) =>
+  const seatRow = (side: string, i: number, name: string, level: any) =>
     h(
       "li.by-seat",
       { "data-test": `by-seat-${side}${i + 1}`, "data-level": level },
@@ -398,7 +399,7 @@ export function openBackyard(
             title: name,
             value: level,
             test: "by-level",
-            onPick: (v) => {
+            onPick: (v: string) => {
               lineup = setBot(lineup, side, i, v);
               drawTeams();
             },
@@ -412,7 +413,10 @@ export function openBackyard(
     );
   const drawTeams = () => {
     const names = seatNames(lineup);
-    for (const side of ["A", "B"]) names[side] = names[side].map(seatLabel);
+    for (const side of ["A", "B"])
+      (names as Record<string, any>)[side] = (names as Record<string, any>)[
+        side
+      ].map(seatLabel);
     const youRow = h(
       "li.by-seat.by-you",
       { "data-test": "by-you" },
@@ -442,7 +446,7 @@ export function openBackyard(
                   title: W.addBot,
                   value: lastPick,
                   test: "by-add-pick",
-                  onPick: (v) => {
+                  onPick: (v: string) => {
                     lineup = addBot(lineup, v);
                     drawTeams();
                   },
@@ -453,7 +457,7 @@ export function openBackyard(
           ),
         )
       : null;
-    const team = (side, label, rows) =>
+    const team = (side: string, label: any, rows: any[]) =>
       h(
         `section.by-team.by-team-${side.toLowerCase()}`,
         { "data-test": `by-team-${side}`, "aria-label": label },
@@ -463,13 +467,13 @@ export function openBackyard(
     teamsBox.replaceChildren(
       team("A", W.teamA, [
         youRow,
-        ...lineup.A.map((v, i) => seatRow("A", i, names.A[i], v)),
+        ...lineup.A.map((v: any, i: number) => seatRow("A", i, names.A[i], v)),
         add,
       ]),
       team(
         "B",
         W.teamB,
-        lineup.B.map((v, i) => seatRow("B", i, names.B[i], v)),
+        lineup.B.map((v: any, i: number) => seatRow("B", i, names.B[i], v)),
       ),
     );
     // SIDES shows the count when the teams are even at one of its four (the bar's own
@@ -494,7 +498,7 @@ export function openBackyard(
 
   // This game: one line and OPTIONS (narrow), or the rows open (wide)
   const optionRowsEl = () =>
-    OPTION_KEYS.map((key) => card.rows.find(([k]) => k === key))
+    OPTION_KEYS.map((key) => card.rows.find(([k]: any[]) => k === key))
       .filter(Boolean)
       .map(([key, label, choices]) => {
         const id = `solo-label-${key}`;
@@ -503,7 +507,7 @@ export function openBackyard(
           value: values[key],
           key,
           labelledBy: id,
-          onPick: (v) => {
+          onPick: (v: any) => {
             values[key] = v;
             drawLine();
           },
@@ -518,7 +522,7 @@ export function openBackyard(
       });
   const gameLine = h("span.by-game-line", { "data-test": "by-game-line" });
   const drawLine = () => {
-    const rows = Object.fromEntries(card.rows.map(([k, , c]) => [k, c]));
+    const rows = Object.fromEntries(card.rows.map(([k, , c]: any[]) => [k, c]));
     gameLine.textContent = [
       word(rows.opening, values.opening),
       W.raise(word(rows.raising, values.raising)),
@@ -592,7 +596,7 @@ export function openBackyard(
   });
   el.parentElement?.classList.add("backyard-scrim");
   // the profile (or the device's name) changed while the lobby is up
-  onYou?.((y) => {
+  onYou?.((y: any) => {
     you = y;
     drawTeams();
   });

@@ -8,6 +8,7 @@
 // chips. The burst sits up and to the left of the hit with its long spike's
 // tip on it. opts.size is the star's width in px (default 150). Returns
 // false once the burst is over. The king's flash inverts the whole canvas.
+import type { Ctx } from "./types.ts";
 import { wordTable } from "../game/translate.ts";
 import { BURST, FONT } from "./palette.ts";
 
@@ -27,7 +28,7 @@ export const BURSTS = {
   king: { words: wordTable(["KING!"]), crown: true },
 };
 
-export function burstLength(kind) {
+export function burstLength(kind: string) {
   return (
     tune.flash +
     tune.burst +
@@ -36,7 +37,7 @@ export function burstLength(kind) {
   );
 }
 
-function rnd(seed) {
+function rnd(seed: number) {
   let s = seed >>> 0 || 1;
   return () => {
     s ^= s << 13;
@@ -48,7 +49,15 @@ function rnd(seed) {
 
 // A star's outline: spikes of varying length round (cx, cy), one long spike
 // pointing down and right (toward the hit) whose tip is at (tx, ty).
-function starPoints(cx, cy, w, h, seed, tipX, tipY) {
+function starPoints(
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  seed: number,
+  tipX: number,
+  tipY: number,
+) {
   const r = rnd(seed);
   const n = tune.points;
   const pts: any[] = [];
@@ -73,14 +82,14 @@ function starPoints(cx, cy, w, h, seed, tipX, tipY) {
   return pts;
 }
 
-function poly(ctx, pts) {
+function poly(ctx: Ctx, pts: any) {
   ctx.beginPath();
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.closePath();
 }
 
-function crown(ctx, cx, by, w) {
+function crown(ctx: Ctx, cx: number, by: number, w: number) {
   // a three-point crown standing on by
   const h = w * 0.55;
   const pts = [
@@ -114,7 +123,16 @@ function crown(ctx, cx, by, w) {
 }
 
 // One star with its word, its long spike's tip at (tx, ty).
-function star(ctx, tx, ty, size, word, seed, grow, kind) {
+function star(
+  ctx: Ctx,
+  tx: number,
+  ty: number,
+  size: number,
+  word: string,
+  seed: number,
+  grow: number,
+  kind: string,
+) {
   const w = size * grow,
     h = size * 0.78 * grow;
   const cx = tx - size * 0.42,
@@ -159,7 +177,14 @@ function star(ctx, tx, ty, size, word, seed, grow, kind) {
   return { cx, cy, w, h, pts };
 }
 
-function chips(ctx, tx, ty, size, t, seed) {
+function chips(
+  ctx: Ctx,
+  tx: number,
+  ty: number,
+  size: number,
+  t: number,
+  seed: number,
+) {
   // the break-up: the star gone, chips of wood and ink flying out
   const r = rnd(seed * 7 + 3);
   const cx = tx - size * 0.42,
@@ -186,7 +211,7 @@ function chips(ctx, tx, ty, size, t, seed) {
   }
 }
 
-function flash(ctx, x, y, size, t) {
+function flash(ctx: Ctx, x: number, y: number, size: number, t: number) {
   // a pale disc with ink rays round the hit
   const r = size * (0.25 + 0.35 * t);
   ctx.fillStyle = BURST.flash;
@@ -205,7 +230,7 @@ function flash(ctx, x, y, size, t) {
   ctx.stroke();
 }
 
-function invertCanvas(ctx) {
+function invertCanvas(ctx: Ctx) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalCompositeOperation = "difference";
@@ -215,7 +240,16 @@ function invertCanvas(ctx) {
 }
 
 // One star's phases at time t since it began.
-function one(ctx, x, y, size, kind, word, t, seed) {
+function one(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  size: number,
+  kind: any,
+  word: any,
+  t: number,
+  seed: number,
+) {
   if (t < 0) return;
   if (t < tune.flash) {
     flash(ctx, x, y, size, t / tune.flash);
@@ -234,8 +268,15 @@ function one(ctx, x, y, size, kind, word, t, seed) {
   if (t < tune.breakup) chips(ctx, x, y, size, t / tune.breakup, seed);
 }
 
-export function drawBurst(ctx, x, y, kind, phaseTime, opts: any = {}) {
-  const B = BURSTS[kind] || BURSTS.clean;
+export function drawBurst(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  kind: string,
+  phaseTime: number,
+  opts: any = {},
+) {
+  const B = (BURSTS as Record<string, any>)[kind] || BURSTS.clean;
   const size = opts.size || 150;
   const t = phaseTime;
   if (t < 0 || t >= burstLength(kind)) return false;

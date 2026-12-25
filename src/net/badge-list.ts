@@ -28,11 +28,11 @@ let served: any = null;
 let loading: any = null;
 let refreshAt = 0;
 
-const str = (v, max) =>
+const str = (v: any, max: number) =>
   typeof v === "string" && v.length > 0 && v.length <= max ? v : null;
 const ICON = /^\/art\/badges\/[A-Za-z]{1,24}-\{level\}-\{size\}\.png$/;
 
-export function readBadgeList(text) {
+export function readBadgeList(text: string) {
   let x;
   try {
     x = typeof text === "string" ? JSON.parse(text) : text;
@@ -63,11 +63,11 @@ export function readBadgeList(text) {
   }
   if (!badges.length) return null;
   const families = Array.isArray(x.families)
-    ? x.families.filter((f) => str(f, 24))
+    ? x.families.filter((f: any) => str(f, 24))
     : [];
   for (const b of badges)
     if (!families.includes(b.family)) families.push(b.family);
-  const names = (o) =>
+  const names = (o: Record<string, any>) =>
     Object.fromEntries(
       Object.entries(o && typeof o === "object" ? o : {}).filter(
         ([k, v]) => str(k, 24) && str(v, 32),
@@ -84,7 +84,7 @@ export function readBadgeList(text) {
     icons: {
       sizes:
         Array.isArray(x.icons?.sizes) &&
-        x.icons.sizes.every((s) => Number.isSafeInteger(s) && s > 0)
+        x.icons.sizes.every((s: any) => Number.isSafeInteger(s) && s > 0)
           ? x.icons.sizes
           : [64, 128, 256, 512],
     },
@@ -120,7 +120,7 @@ export function loadBadgeList({
 }
 
 // The list to draw from (tests set one with useBadgeList).
-export function useBadgeList(list) {
+export function useBadgeList(list: any) {
   served = list;
   if (list) registerBadgeIcons(list);
 }

@@ -7,6 +7,8 @@
 // throw behind it has been shown (docs/MODES.md); then each amount flies from the kubb or
 // baton that paid it into its tube. Nothing here waits: every flight is a picture over a
 // state the engine already has, so the next throw may start at any time.
+import type { ModeContext } from "../types.ts";
+import type { Spot } from "../../engine/answers.ts";
 import { phrase, sentence } from "../../game/translate.ts";
 import { h } from "../../ui/dom.ts";
 import { focusLayer, typing } from "../../ui/game-focus.ts";
@@ -39,28 +41,29 @@ export const tune = {
   size: { 10: 25, 20: 32, 50: 46 }, // px, an amount's type
 };
 
-const other = (s) => (s === "A" ? "B" : "A");
-const svg = (tag, html) => {
+const other = (s: string) => (s === "A" ? "B" : "A");
+const svg = (tag: string, html: string) => {
   const el = h(tag, { "aria-hidden": "true" });
   el.innerHTML = html;
   return el;
 };
-const smooth = (u) => u * u * (3 - 2 * u);
+const smooth = (u: number) => u * u * (3 - 2 * u);
 
 // Does a spot look like one the engine would take? It colours the ring and refuses nothing.
-export function spotOk(area, at) {
+export function spotOk(area: Record<string, any>, at: Spot | null) {
   if (!area || !at) return false;
   if (at.x < area.x0 || at.x > area.x1 || at.y < area.y0 || at.y > area.y1)
     return false;
   return !(area.keep || []).some(
-    (k) => Math.hypot(at.x - k.x, at.y - k.y) < k.r,
+    (k: { r: number; x: number; y: number }) =>
+      Math.hypot(at.x - k.x, at.y - k.y) < k.r,
   );
 }
 
 // The ground lit while a point move is aimed: the move's `targets`, or with none the
 // buyer's own half, clear of the king and of every standing kubb. A picture only: the engine takes or refuses the spot (its `why`).
 export function boulderArea(
-  view,
+  view: Record<string, any>,
   items: any[] = [],
   m: any = null,
   shown: (...args: any[]) => any = (p) => p,
@@ -76,7 +79,10 @@ export function boulderArea(
       y0: Math.min(a.y, b.y),
       y1: Math.max(a.y, b.y),
       r: T.r,
-      keep: T.keep.map((k) => ({ ...shown(k), r: k.r + T.r })),
+      keep: T.keep.map((k: { r: number; x: number; y: number }) => ({
+        ...shown(k),
+        r: k.r + T.r,
+      })),
     };
   }
   const { r = 0.35, king = 1 } = view?.boulder ?? {};
@@ -89,13 +95,13 @@ export function boulderArea(
 // A move's targets with a place on the pitch each: the engine's ids, found among the
 // pieces shown. One that lies nowhere (a kubb out of the game) has no place and no ring.
 export function targetsOf(
-  m,
+  m: Record<string, any>,
   items: any[] = [],
   shown: (...args: any[]) => any = (p) => p,
 ) {
   return (m.targets ?? [])
-    .map((t) => (typeof t === "object" ? t : { kubb: t }))
-    .map((t) => {
+    .map((t: Record<string, any>) => (typeof t === "object" ? t : { kubb: t }))
+    .map((t: Record<string, any>) => {
       const it = items.find((i) => i.id === t.kubb);
       if (it) return { ...t, x: it.x, y: it.y };
       return Number.isFinite(t.x) ? shown(t) : t;
@@ -104,12 +110,12 @@ export function targetsOf(
 
 // The mode's `hud`: one panel for the side this device plays, made again when that changes.
 // event(e) is the feed from the mode's `moments`.
-export function hud(ctx, fx) {
+export function hud(ctx: ModeContext, fx: any) {
   const taught = { earn: false, spend: false };
   let panel: any = null,
-    me;
+    me: any;
   return {
-    update(view, need) {
+    update(view: any, need: any) {
       const now = ctx.mySide();
       if (!panel || now !== me) {
         panel?.destroy();
@@ -118,7 +124,7 @@ export function hud(ctx, fx) {
       }
       panel.take(view, need);
     },
-    event: (e) => panel?.event(e),
+    event: (e: any) => panel?.event(e),
     back: () => !!panel?.back(), // the shell's Escape: true when this took it
     destroy() {
       panel?.destroy();
@@ -141,8 +147,8 @@ function makePanel({
   const { root } = ctx;
   const reduced = ctx.reduced();
   const colors = { A: TEAM.A.fill, B: TEAM.B.fill };
-  const project = (x, y, z) => fx.project(x, y, z);
-  const unproject = (x, y) => fx.unproject(x, y);
+  const project = (x: any, y: any, z: number) => fx.project(x, y, z);
+  const unproject = (x: any, y: any) => fx.unproject(x, y);
   const mine = me ?? "A";
   let view: any = null,
     over = false,
@@ -159,7 +165,7 @@ function makePanel({
   const flights: any[] = [];
 
   // ---------- the parts ----------
-  const tube = (side, cls) => {
+  const tube = (side: string, cls: string) => {
     const num = h("div.pw-num.pw-word", "0");
     const fill = h("div.pw-fill"),
       edge = h("div.pw-edge"),
@@ -168,7 +174,7 @@ function makePanel({
     fill.append(hot);
     const body = h("div.pw-tube", fill, cost, h("div.pw-cells"), edge);
     const el = h(`div.pw-col.${cls}`, num, body);
-    el.style.setProperty("--c", colors[side]);
+    el.style.setProperty("--c", (colors as Record<string, any>)[side]);
     return { el, num, fill, edge, cost, hot, body, text: "0", heat: 0 };
   };
   const tubes: Record<string, any> = {
@@ -201,20 +207,27 @@ function makePanel({
     armedMove: any = null,
     tipUntil = 0;
 
-  const local = (r) => {
+  const local = (r: any) => {
     const o = el.getBoundingClientRect();
     return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
   };
   // Where the top of a side's fill is now, on the page.
-  const tipOf = (side) => {
+  const tipOf = (side: string) => {
     const r = local(tubes[side].body.getBoundingClientRect());
     return {
       x: r.x + r.w / 2,
-      y: r.y + r.h * (1 - Math.min(1, shown[side] / (view?.cap || 600))),
+      y:
+        r.y +
+        r.h *
+          (1 -
+            Math.min(
+              1,
+              (shown as Record<string, any>)[side] / (view?.cap || 600),
+            )),
     };
   };
 
-  function say(words, seconds = 4) {
+  function say(words: any, seconds = 4) {
     tip.textContent = words;
     const r = local(dock.getBoundingClientRect());
     // low on the screen, where the arc is nearest and the target is not
@@ -226,13 +239,13 @@ function makePanel({
   const clock = () => performance.now() / 1000;
 
   // ---------- the tray ----------
-  function preview(m) {
+  function preview(m: Record<string, any> | null) {
     const t = tubes[mine],
       cap = view.cap || 600,
       have = view.power[mine];
     t.cost.style.display = m ? "block" : "none";
     if (!m) {
-      setNum(mine, Math.round(shown[mine]));
+      setNum(mine, Math.round((shown as Record<string, any>)[mine]));
       return;
     }
     t.cost.style.bottom = `${(100 * (have - m.cost)) / cap}%`;
@@ -285,7 +298,7 @@ function makePanel({
         const ok = m.ok && can;
         const why =
           m.ok && !can ? phrase("On your own throw") : whyNot(m, have);
-        const hold = (on) => {
+        const hold = (on: boolean) => {
           if (!ok) return;
           previewed = on ? m : null;
           row.classList.toggle("held", on);
@@ -324,7 +337,7 @@ function makePanel({
     );
   }
 
-  function buy(m, at: any = null) {
+  function buy(m: Record<string, any>, at: any = null): any {
     if (!m?.ok || !canBuy) return;
     if (m.aim && !at) return startAim(m);
     const placed = !!aiming;
@@ -360,11 +373,11 @@ function makePanel({
   }
 
   // ---------- aiming a move on the pitch ----------
-  const shownAt = (p) => fx.turn(world(p, view.frame));
-  function startAim(m) {
+  const shownAt = (p: Record<string, any>) => fx.turn(world(p, view.frame));
+  function startAim(m: Record<string, any>): any {
     const list = m.aim === "kubb" ? targetsOf(m, ctx.items(), shownAt) : null;
     // nothing to choose between: a fallen kubb is not on the pitch to be tapped
-    const seen = list?.filter((t) => Number.isFinite(t.x));
+    const seen = list?.filter((t: Record<string, any>) => Number.isFinite(t.x));
     if (list?.length && !seen.length) return buy(m, { kubb: list[0].kubb });
     toggle(false);
     aiming = m;
@@ -381,7 +394,10 @@ function makePanel({
       words,
       h(
         "button.pw-cancel",
-        { type: "button", onclick: (e) => (e.stopPropagation(), cancelAim()) },
+        {
+          type: "button",
+          onclick: (e: any) => (e.stopPropagation(), cancelAim()),
+        },
         phrase("Cancel"),
       ),
     );
@@ -389,26 +405,26 @@ function makePanel({
     pick.words = words;
     pick.ask = ask;
     let down = false;
-    const local = (e): [number, number] => {
+    const local = (e: any): [number, number] => {
       const o = el.getBoundingClientRect();
       return [e.clientX - o.left, e.clientY - o.top];
     };
-    const point = (e) => {
+    const point = (e: any) => {
       const at = targetAt(...local(e));
       if (fx.targets) fx.targets.at = at;
       return at;
     };
-    pick.addEventListener("pointerdown", (e) => {
+    pick.addEventListener("pointerdown", (e: any) => {
       if (e.target.closest(".pw-cancel")) return;
       down = true;
       pick.setPointerCapture?.(e.pointerId);
       point(e);
     });
-    pick.addEventListener("pointermove", (e) => {
+    pick.addEventListener("pointermove", (e: any) => {
       if (down || e.pointerType === "mouse") point(e);
     });
     pick.addEventListener("pointercancel", () => (down = false));
-    pick.addEventListener("pointerup", (e) => {
+    pick.addEventListener("pointerup", (e: any) => {
       if (!down) return;
       down = false;
       choose(point(e));
@@ -428,7 +444,7 @@ function makePanel({
     el.append(cover);
     setTimeout(() => cover.remove(), 350);
   }
-  function choose(at) {
+  function choose(at: Record<string, any>) {
     if (!at || !aiming) return;
     if (at.kubb != null) return buy(aiming, { kubb: at.kubb });
     // the colour under the finger is a hint: whether it may stand there is the engine's say
@@ -440,14 +456,14 @@ function makePanel({
       ...(frame && { frame }),
     });
   }
-  function targetAt(px, py) {
+  function targetAt(px: number, py: number | undefined) {
     const T = fx.targets;
     if (T.list) {
       let best: any = null,
         near = tune.pick;
       for (const t of T.list) {
         const p = project(t.x, t.y, 0.08);
-        const d = p ? Math.hypot(p[0] - px, p[1] - py) : Infinity;
+        const d = p ? Math.hypot(p[0] - px, p[1] - py!) : Infinity;
         if (d < near) [best, near] = [t, d];
       }
       return best;
@@ -481,7 +497,7 @@ function makePanel({
   // pressed again, buys it, as Enter does; while aiming the arrows move the pick and Enter
   // takes it; Escape closes. No one press spends power, a held key's repeats least of all.
   // Taken before the game sees them.
-  function onKey(e) {
+  function onKey(e: any) {
     if (!view || over || me == null || e.metaKey || e.ctrlKey || e.altKey)
       return;
     if (root.parentNode?.querySelector(".mode-how > *")) return;
@@ -524,7 +540,7 @@ function makePanel({
     e.preventDefault();
     e.stopPropagation();
   }
-  function number(n) {
+  function number(n: number) {
     const m = trayOrder(view.moves)[n];
     if (!m) return;
     if (trayOpen && picked === m.id) return buy(m);
@@ -534,7 +550,7 @@ function makePanel({
     row?.scrollIntoView?.({ block: "nearest" });
     picked = m.ok ? m.id : null;
   }
-  function nudge(way) {
+  function nudge(way: string | null) {
     const T = fx.targets;
     if (!T) return;
     const dx = way === "left" ? -1 : way === "right" ? 1 : 0,
@@ -560,12 +576,15 @@ function makePanel({
   window.addEventListener("keydown", onKey, true);
 
   // ---------- a throw's earnings ----------
-  function spot(e, items) {
+  function spot(e: any, items: any[]) {
     const it =
-      (e.kubb != null && items?.find((i) => i.id === e.kubb)) ||
+      (e.kubb != null &&
+        items?.find((i: Record<string, any>) => i.id === e.kubb)) ||
       (e.why === "baton" &&
-        items?.find((i) => fx.flight?.ids?.includes(i.id))) ||
-      items?.findLast?.((i) => i.kind === "baton");
+        items?.find((i: Record<string, any>) =>
+          fx.flight?.ids?.includes(i.id),
+        )) ||
+      items?.findLast?.((i: Record<string, any>) => i.kind === "baton");
     const p = it && project(it.x, it.y, 0.12);
     const { W, H } = box;
     const q = p ?? [W / 2, H * 0.42];
@@ -578,7 +597,7 @@ function makePanel({
     tip.classList.remove("on");
     tipUntil = 0;
   }
-  function release(events, items) {
+  function release(events: any[] | undefined, items: any) {
     hush();
     const pay = payout(events);
     const lastExtra = pay.earns.findLast((e) => e.why === "extra");
@@ -587,13 +606,15 @@ function makePanel({
     const piles = new Map<any, any>(); // the amounts of one place, over one another
     for (const [i, e] of pay.earns.entries()) {
       const from = spot(e, items);
-      const px = tune.size[e.amount] ?? 25 + Math.min(26, e.amount * 0.4);
+      const px =
+        (tune.size as Record<string, any>)[e.amount] ??
+        25 + Math.min(26, e.amount * 0.4);
       const word = e === lastExtra ? multiWord(pay.felled) : "";
       const node = h(
         "div.pw-fly.pw-word",
         { style: { fontSize: `${word ? px + 10 : px}px`, opacity: 0 } },
         word ? `${word} +${e.amount}` : `+${e.amount}`,
-        svg("span", boltSvg(colors[e.side])),
+        svg("span", boltSvg((colors as Record<string, any>)[e.side])),
       );
       el.append(node);
       const half = node.offsetWidth / 2 + 8;
@@ -614,7 +635,10 @@ function makePanel({
     }
     for (const [key, pile] of piles) {
       const under = key.endsWith("u");
-      const tall = pile.reduce((sum, f) => sum + f.tall, 0);
+      const tall = pile.reduce(
+        (sum: any, f: Record<string, any>) => sum + f.tall,
+        0,
+      );
       let y = pile[0].from.y + (under ? 34 : -18);
       if (!under) y = Math.max(y, Math.min(roof + tall, H - 120));
       for (const f of pile) {
@@ -622,8 +646,8 @@ function makePanel({
         y += under ? f.tall : -f.tall;
       }
     }
-    const buys = events.some((e) => e.kind === "buy");
-    for (const e of events) {
+    const buys = events!.some((e: any) => e.kind === "buy");
+    for (const e of events!) {
       // what the recording already showed in the air is not shown twice
       if (e.kind === "blast" && !fx.cued.has("blast"))
         fx.blast(world(e, view.frame));
@@ -632,15 +656,15 @@ function makePanel({
       else if (e.kind === "effect" && e.move === "shield") broken(e); // a shield's effect with no purchase is its end
     }
   }
-  function broken(e) {
+  function broken(e: any) {
     if (fx.cued.has("broke")) return;
     fx.broke(world(e, view.frame));
   }
-  function started(e) {
+  function started(e: any) {
     if (e.move === "heal") fx.stood(world(e, view.frame));
   }
-  function bought(e) {
-    const m = view.moves.find((k) => k.id === e.move);
+  function bought(e: any) {
+    const m = view.moves.find((k: Record<string, any>) => k.id === e.move);
     fx.roar(e.side, e.cost / 200);
     if (e.move === "bandit") steal(e.side);
     // your own move is said too, but for one that shows on the baton
@@ -664,13 +688,13 @@ function makePanel({
         h("div.pw-word", phrase(m?.name) ?? phrase("Power")),
       ),
     );
-    call.style.setProperty("--c", colors[e.side]);
+    call.style.setProperty("--c", (colors as Record<string, any>)[e.side]);
     el.append(call);
     const gone = call;
     setTimeout(() => gone.remove(), tune.call);
   }
   // The stolen baton goes across, from their tube to yours or the other way.
-  function steal(side) {
+  function steal(side: any) {
     const node = svg("i", iconOf("bandit"));
     node.className = "pw-fly";
     node.style.cssText = "width:54px;height:54px";
@@ -687,14 +711,14 @@ function makePanel({
     });
   }
 
-  function step(now) {
+  function step(now: number) {
     for (let i = flights.length - 1; i >= 0; i--) {
       const f = flights[i],
         t = now - f.at;
       if (t < 0) continue;
       const total = tune.rise + tune.fly;
       if (t >= total) {
-        pend[f.side] -= f.amount;
+        (pend as Record<string, any>)[f.side] -= f.amount;
         tubes[f.side].heat = f.big ? 1 : Math.max(tubes[f.side].heat, 0.55);
         if (f.amount) fx.flare(f.side, f.big ? 1 : 0.35);
         f.node.remove();
@@ -714,14 +738,14 @@ function makePanel({
     }
   }
 
-  function setNum(side, v) {
+  function setNum(side: string, v: number) {
     const t = tubes[side],
       s = String(v);
     if (t.text !== s) t.num.textContent = t.text = s;
   }
 
   // The moves an earning brought within reach, each named at its price on the tube.
-  function name(moves) {
+  function name(moves: any[]) {
     if (trayOpen) return;
     const r = local(tubes[mine].body.getBoundingClientRect());
     let y = Infinity;
@@ -731,7 +755,7 @@ function makePanel({
       nameOne(m, i, y);
     }
   }
-  function nameOne(m, i, top) {
+  function nameOne(m: Record<string, any>, i: number, top: number) {
     const node = h(
       "div.pw-got",
       Object.assign(svg("i", iconOf(m.id)), { className: "pw-disc" }),
@@ -780,16 +804,19 @@ function makePanel({
     };
   }
 
-  function drawMeter(dt) {
+  function drawMeter(dt: number) {
     const cap = view.cap || 600;
     for (const side of ["A", "B"]) {
       const t = tubes[side];
-      const goal = Math.max(0, view.power[side] - pend[side]);
-      const was = shown[side];
+      const goal = Math.max(
+        0,
+        view.power[side] - (pend as Record<string, any>)[side],
+      );
+      const was = (shown as Record<string, any>)[side];
       let v =
         was + (goal - was) * (reduced ? 1 : 1 - Math.exp(-dt * tune.ease));
       if (Math.abs(goal - v) < 0.4) v = goal;
-      shown[side] = v;
+      (shown as Record<string, any>)[side] = v;
       fx.fire(side, v / cap, dt);
       if (v !== was || !t.drawn) {
         t.drawn = true;
@@ -881,7 +908,7 @@ function makePanel({
         unname();
       }
       if (id) {
-        const m = view.moves.find((k) => k.id === id);
+        const m = view.moves.find((k: Record<string, any>) => k.id === id);
         armedEl.replaceChildren(
           Object.assign(svg("i", iconOf(id)), { className: "pw-disc" }),
           h("span.pw-word", phrase(m?.name) ?? phrase("Power")),
@@ -907,11 +934,13 @@ function makePanel({
   }
 
   // ---------- each view, each event, each frame ----------
-  function take(v, need) {
+  function take(v: Record<string, any>, need: Record<string, any>) {
     const first = !view;
     view = v;
     over = need?.kind === "over";
-    if (first) for (const s of ["A", "B"]) shown[s] = seen[s] = v.power[s];
+    if (first)
+      for (const s of ["A", "B"])
+        (shown as Record<string, any>)[s] = seen[s] = v.power[s];
     if (aiming) endAim();
     // the raise and punishment panels take the foot of the screen
     const panel = need?.kind === "raise" || need?.kind === "punish";
@@ -926,9 +955,10 @@ function makePanel({
       drawMeter(0);
     }
   }
-  function event(e) {
+  function event(e: any) {
     batch.push(e);
-    if (e.kind === "earn" && e.amount > 0) pend[e.side] += e.amount;
+    if (e.kind === "earn" && e.amount > 0)
+      (pend as Record<string, any>)[e.side] += e.amount;
   }
   const box = { W: el.clientWidth, H: el.clientHeight };
   const sized = new ResizeObserver(() => {
@@ -938,7 +968,7 @@ function makePanel({
   });
   sized.observe(el);
 
-  function frame(ms) {
+  function frame(ms: number) {
     raf = requestAnimationFrame(frame);
     const now = ms / 1000;
     const dt = Math.min(0.1, Math.max(0, now - last));
@@ -962,8 +992,10 @@ function makePanel({
       }
     }
     // not before the power that pays for it has landed in the tube
-    const there = view.power[mine] - pend[mine];
-    const ready = canBuy && view.moves.some((m) => m.ok && m.cost <= there);
+    const there = view.power[mine] - (pend as Record<string, any>)[mine];
+    const ready =
+      canBuy &&
+      view.moves.some((m: Record<string, any>) => m.ok && m.cost <= there);
     if (dock.ready !== (ready || trayOpen)) {
       dock.ready = ready || trayOpen;
       dock.classList.toggle("ready", ready || trayOpen);
@@ -988,7 +1020,7 @@ function makePanel({
     }
   }
   // Two sentences, each once: what fills the meter, and that it can be spent.
-  function teach(ready) {
+  function teach(ready: any) {
     if (me == null || trayOpen || aiming || fx.thrown) return;
     if (view.totals?.[mine]?.earned > 0) taught.earn = true;
     if (!taught.earn && canBuy && view.power[mine] === 0) {

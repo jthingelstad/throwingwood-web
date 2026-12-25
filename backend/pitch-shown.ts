@@ -10,9 +10,9 @@ import { NAMES } from "./pitch-server/names.ts";
 const MADE = new Set(PITCH_NAME_LIST.names ?? []);
 
 // A name the game makes for a pitch.
-export const madePitchName = (text) =>
+export const madePitchName = (text: string) =>
   typeof text === "string" && (MADE.has(text) || NAMES.valid("team", text));
 
 // The name to show, or null: the pitch goes by its tag.
-export const shownPitchName = (text) =>
+export const shownPitchName = (text: string | null | undefined) =>
   typeof text === "string" && text !== "" && !madePitchName(text) ? text : null;

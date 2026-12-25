@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { appleAttempt, APPLE_BUTTON } from "../net/apple.ts";
 import { socialOn } from "../net/social.ts";
 
-function failure(error) {
+function failure(error: Record<string, any>) {
   if (error?.code === "email-required")
     return phrase(
       "Sign in again by email, then return to Settings within ten minutes.",
@@ -47,7 +47,7 @@ export function AppleAccess({
   const [step, show] = useState("preparing");
   const [message, say] = useState("");
   const [canCreate, allow] = useState(false);
-  function failed(e) {
+  function failed(e: any) {
     attempt.current?.cancel();
     onBusy?.(false);
     say(failure(e));
@@ -80,7 +80,7 @@ export function AppleAccess({
     show("preparing");
     retry((n) => n + 1);
   }
-  async function send(confirm) {
+  async function send(confirm: boolean) {
     const active = attempt.current;
     if (!active) return;
     onBusy?.(true);
@@ -96,7 +96,7 @@ export function AppleAccess({
       if (active === attempt.current) failed(error);
     }
   }
-  const action = (label, fn, test) => (
+  const action = (label: string | null | undefined, fn: any, test: string) => (
     <button
       type="button"
       class="btn apple-action"
@@ -132,7 +132,7 @@ export function AppleAccess({
               src={
                 APPLE_BUTTON +
                 "?type=continue&width=260&height=44&color=black&border_radius=8&scale=2&locale=" +
-                (table[language.code].apple ?? "en_US")
+                ((table as Record<string, any>)[language.code].apple ?? "en_US")
               }
             />
           </button>

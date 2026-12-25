@@ -25,6 +25,7 @@
 //   placeOf(by, near)          "near", "far" or "crowd" for a sender's side
 //   replayEmoteDelayMs(d, x)   an emote's wait in a replay at speed x
 //   topUsed(list, cat)         Most used: at most three { emote, count }
+import type { EmoteCount } from "./api-answers.ts";
 import type { ApiAnswers } from "./api-answers.ts";
 import { phrase } from "../game/translate.ts";
 import { apiCall, ApiError } from "./api.ts";
@@ -59,7 +60,7 @@ const SHA256 = /^[0-9a-f]{64}$/;
 
 // An asset's path on this site, resolved against the file that names it (the catalog,
 // the sound index), or null for anything that is not a plain relative path.
-const assetPath = (path, url) =>
+const assetPath = (path: string | undefined, url: string) =>
   typeof path === "string" && path && !/^[a-z]+:|^\/\/|\.\./i.test(path)
     ? new URL(path, new URL(url, "http://x/")).pathname
     : null;
@@ -89,7 +90,7 @@ function told() {
 
 // The chips answer (src/net/chips.ts mine()) says whether this account sees chips, and
 // so emotes, before the switch is on. null is signed out: no preview.
-export function notePreview(answer) {
+export function notePreview(answer: Record<string, any> | null) {
   if (answer === undefined) return;
   const on = !!answer && typeof answer === "object" && answer.preview === true;
   if ((prefs.get(PREVIEW_KEY, false) === true) !== on)
@@ -97,7 +98,7 @@ export function notePreview(answer) {
   told();
 }
 
-export function onEmotesGate(fn) {
+export function onEmotesGate(fn: (...args: any[]) => any) {
   if (wasOn === null) wasOn = emotesOn();
   gate.add(fn);
   return () => gate.delete(fn);
@@ -115,7 +116,7 @@ export function emotesBought(id: any = null) {
     }
   }
 }
-export function onEmotesBought(fn) {
+export function onEmotesBought(fn: (...args: any[]) => any) {
   boughtHeard.add(fn);
   return () => boughtHeard.delete(fn);
 }
@@ -123,7 +124,7 @@ export function onEmotesBought(fn) {
 // The favorites saved in the shop: a pitch open in this page takes the answer for its
 // picker (the quick eight), with no new card (favorites are not on it).
 const favHeard = new Set<any>();
-export function emotesFavSaved(mine) {
+export function emotesFavSaved(mine: Record<string, any>) {
   for (const fn of favHeard) {
     try {
       fn(mine);
@@ -132,7 +133,7 @@ export function emotesFavSaved(mine) {
     }
   }
 }
-export function onEmotesFavSaved(fn) {
+export function onEmotesFavSaved(fn: (...args: any[]) => any) {
   favHeard.add(fn);
   return () => favHeard.delete(fn);
 }
@@ -161,11 +162,14 @@ export async function learnPreview({
 // tier the catalog's `bubbleShellsByTier` names (Club and Pro have their own outline),
 // each missing one taken from the plain set. null for anything this page cannot read
 // (another schemaVersion, no emotes). An emote whose fields are not right is left out.
-export function readCatalog(json, url = EMOTES_URL) {
+export function readCatalog(
+  json: Record<string, any> | null,
+  url = EMOTES_URL,
+) {
   if (!json || typeof json !== "object" || json.schemaVersion !== EMOTES_SCHEMA)
     return null;
   if (!Array.isArray(json.emotes)) return null;
-  const at = (path) => assetPath(path, url);
+  const at = (path: string | undefined) => assetPath(path, url);
   const list: any[] = [];
   const byId = new Map<any, any>();
   for (const e of json.emotes) {
@@ -196,7 +200,7 @@ export function readCatalog(json, url = EMOTES_URL) {
   }
   if (!list.length) return null;
   const shells = json.bubbleShells ?? {};
-  const shellsOf = (set, base: any = {}) => {
+  const shellsOf = (set: Record<string, any>, base: any = {}) => {
     const crowd = at(set?.spectator) ?? base.crowd ?? null;
     return {
       far: at(set?.opponent) ?? base.far ?? null,
@@ -256,7 +260,11 @@ export function readCatalog(json, url = EMOTES_URL) {
 // content-addressed WAV. null when the index is for another catalog revision, another
 // schemaVersion or another format: every emote is then silent. An entry that is not
 // right is left out (that emote is silent); an id the catalog does not have is ignored.
-export function readSoundIndex(json, cat, url: any = null) {
+export function readSoundIndex(
+  json: Record<string, any> | null,
+  cat: Record<string, any> | null,
+  url: any = null,
+) {
   if (!cat || !json || typeof json !== "object") return null;
   if (json.schemaVersion !== SOUNDS_SCHEMA) return null;
   if (typeof json.catalogRevision !== "string" || !cat.revision) return null;
@@ -291,7 +299,7 @@ export function readSoundIndex(json, cat, url: any = null) {
 
 // The SHA-256 of bytes as hex (Web Crypto; rejects where there is none, so the sound is
 // not played unchecked)
-async function sha256Hex(bytes) {
+async function sha256Hex(bytes: Uint8Array<ArrayBuffer>) {
   const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)]
     .map((b) => b.toString(16).padStart(2, "0"))
@@ -357,7 +365,7 @@ export function createEmoteCatalog({
   }
 
   // The animation's Blob, fetched once (null when it cannot be had: the still stays)
-  function blobOf(emote) {
+  function blobOf(emote: Record<string, any>) {
     if (!emote) return Promise.resolve(null);
     let p = kept.get(emote.anim);
     if (!p) {
@@ -412,7 +420,7 @@ export function createEmoteCatalog({
 
   // A sound's bytes, fetched once and checked against the index (null: no sound for it,
   // or it failed, and the emote is silent; a failed fetch is asked again next time)
-  function soundOf(emote) {
+  function soundOf(emote: Record<string, any>) {
     if (!emote) return Promise.resolve(null);
     // kept by the animation it was made for: a newer catalog's redraw asks again
     const key = `${emote.id}.${emote.revision}`;
@@ -448,15 +456,17 @@ export function createEmoteCatalog({
     // Promise<ArrayBuffer|null>: the sound's checked bytes (decoded by the player)
     soundOf,
     // { still, anim: Promise<url|null> }: a fresh address for this play
-    art(emote) {
+    art(emote: Record<string, any>) {
       return {
         still: emote.still,
-        anim: blobOf(emote).then((b) => (b ? makeUrl(b) : null)),
+        anim: blobOf(emote).then((b: { url: string } | null) =>
+          b ? makeUrl(b) : null,
+        ),
       };
     },
     // the player's own quick eight, fetched ahead (only these: each is large), with
     // their sounds while the game's sound is on
-    prefetch(ids, { sounds = false }: { sounds?: boolean } = {}) {
+    prefetch(ids: string[], { sounds = false }: { sounds?: boolean } = {}) {
       if (!good) return;
       for (const id of ids ?? []) {
         const e = good.byId.get(id);
@@ -465,7 +475,7 @@ export function createEmoteCatalog({
         if (sounds) soundOf(e);
       }
     },
-    has: (id) => kept.has(good?.byId.get(id)?.anim),
+    has: (id: string) => kept.has(good?.byId.get(id)?.anim),
   };
 }
 
@@ -511,13 +521,13 @@ export function emotesApi({
       return cache.read("account/emotes", ask, { onFresh, wait: !cached });
     },
     // { bought, ...mine }; rejects chips (409), chips-off (403), bad-emote (400)
-    buy: (id) =>
+    buy: (id: string) =>
       call<"POST /account/emotes/buy">("account/emotes/buy", {
         method: "POST",
         body: { id },
       }),
     // the mine answer; rejects bad-fav (400)
-    setFav: (fav) =>
+    setFav: (fav: string[]) =>
       call<"PUT /account/emotes/fav">("account/emotes/fav", {
         method: "PUT",
         body: { fav },
@@ -528,8 +538,11 @@ export function emotesApi({
 // ---------- the rules ----------
 
 // What the account answer says, read against this catalog: only ids it knows.
-export function mineOf(cat, mine) {
-  const known = (id) => !!cat?.byId.has(id);
+export function mineOf(
+  cat: Record<string, any>,
+  mine: Record<string, any> | null,
+) {
+  const known = (id: string) => !!cat?.byId.has(id);
   const owned = new Set(
     (Array.isArray(mine?.owned) ? mine.owned : []).filter(known),
   );
@@ -549,27 +562,38 @@ export function mineOf(cat, mine) {
 // The favorites: what the picker shows in a match and the collection's top grid, in
 // their order. Until the player chooses any they are the free eight, so the picker
 // is never empty and the collection starts from what the picker shows.
-export function quickEight(cat, mine) {
+export function quickEight(
+  cat: Record<string, any>,
+  mine: Record<string, any> | null,
+) {
   const m = mineOf(cat, mine);
   return (m.fav.length ? m.fav : (cat?.free ?? [])).slice(0, emoteTune.quick);
 }
 
 // The collection: the favorites, then every other emote the player owns in the
 // catalog's order (the favorites are not repeated).
-export function collectionOrder(cat, mine) {
+export function collectionOrder(
+  cat: Record<string, any> | null,
+  mine: Record<string, any> | null,
+) {
   if (!cat) return { fav: [], rest: [] };
   const m = mineOf(cat, mine);
   const fav = quickEight(cat, mine);
   const rest = (cat.list ?? [])
-    .filter((e) => m.owned.has(e.id) && !fav.includes(e.id))
-    .map((e) => e.id);
+    .filter(
+      (e: Record<string, any>) => m.owned.has(e.id) && !fav.includes(e.id),
+    )
+    .map((e: Record<string, any>) => e.id);
   return { fav, rest };
 }
 
 // The picker's pages (web 3.2.x, Jamie, 2026-12-19): the favorites first (the quick
 // eight), then every other emote owned, in the catalog's order, eight to a page. Any
 // owned emote may be sent: the pitch checks the card's `e`, never the favorites.
-export function pickerPages(cat, mine) {
+export function pickerPages(
+  cat: Record<string, any>,
+  mine: Record<string, any> | null,
+) {
   const { fav, rest } = collectionOrder(cat, mine);
   const pages = [fav];
   for (let i = 0; i < rest.length; i += emoteTune.quick)
@@ -581,22 +605,27 @@ export const MARKET_TIERS = ["beginner", "club", "pro", "flags"];
 
 // The market: every emote the player does not own, in groups by price (Beginner,
 // Club, Pro, then Flags), each in the catalog's order; a group with none is left out.
-export function marketOrder(cat, mine) {
+export function marketOrder(
+  cat: Record<string, any>,
+  mine: Record<string, any>,
+) {
   if (!cat) return [];
   const m = mineOf(cat, mine);
-  const tierOf = (e) => (e.flag ? "flags" : e.tier);
+  const tierOf = (e: Record<string, any>) => (e.flag ? "flags" : e.tier);
   return MARKET_TIERS.map((tier) => ({
     tier,
     ids: cat.list
-      .filter((e) => !m.owned.has(e.id) && tierOf(e) === tier)
-      .map((e) => e.id),
+      .filter(
+        (e: Record<string, any>) => !m.owned.has(e.id) && tierOf(e) === tier,
+      )
+      .map((e: Record<string, any>) => e.id),
   })).filter((g) => g.ids.length);
 }
 
 // A tap in the collection: on adds the emote at the end (at most eight), off takes it
 // out. full: it was not added, eight are chosen already. fav is quickEight's list, so
 // the first tap starts from the free eight the picker showed.
-export function toggleFav(fav, id, owned) {
+export function toggleFav(fav: string[], id: string, owned: Set<any>) {
   const list = (Array.isArray(fav) ? fav : []).slice(0, emoteTune.favMax);
   if (list.includes(id))
     return { fav: list.filter((x) => x !== id), full: false };
@@ -607,21 +636,24 @@ export function toggleFav(fav, id, owned) {
 
 // Where an emote plays: a watcher's ("w") in the crowd's bubble; a player's on the near
 // side when it is the side at the bottom of this view, else the far.
-export function placeOf(by, near) {
+export function placeOf(by: any, near: string) {
   if (!LANE.test(by ?? "")) return "crowd";
   return by === near ? "near" : "far";
 }
 
 // A kept emote's wait in a replay, from when its action has played: its own delay at
 // the replay's speed, never more than 3 seconds.
-export function replayEmoteDelayMs(d, speed = 1) {
+export function replayEmoteDelayMs(d: number, speed = 1) {
   const ms = Number.isFinite(d) && d > 0 ? d : 0;
   const x = Number.isFinite(speed) && speed > 0 ? speed : 1;
   return Math.min(ms / x, emoteTune.replayCapMs);
 }
 
 // A replay answer's emotes, checked: known ids, in the order they were sent.
-export function replayEmotes(list, cat) {
+export function replayEmotes(
+  list: (Record<string, any> | null)[],
+  cat: Record<string, any>,
+) {
   if (!Array.isArray(list)) return [];
   const out: any[] = [];
   for (const e of list) {
@@ -641,7 +673,10 @@ export function replayEmotes(list, cat) {
 
 // Most used: [{ id, count }] from the api (a profile, a pitch), known ids with a count,
 // at most three, most first.
-export function topUsed(list, cat) {
+export function topUsed(
+  list: EmoteCount[] | undefined,
+  cat: Record<string, any> | null,
+) {
   if (!Array.isArray(list)) return [];
   return list
     .filter(

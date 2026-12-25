@@ -18,12 +18,12 @@ export const POSTCARD_CAM: [number[], number[], number] = [
 
 // The scene on its own ground and with its own set (engine 0.14: the scene decides
 // them), `surface` shown where the scene allows it. Without a room engine, as given.
-function groundOf(id, surface, set) {
+function groundOf(id: string | null | undefined, surface: any, set: any) {
   try {
     const card = optionRows(id);
-    const row = card.rows.find(([k]) => k === "surface");
+    const row = card.rows.find(([k]: any[]) => k === "surface");
     return {
-      surface: row?.[2].some(([s]) => s === surface)
+      surface: row?.[2].some(([s]: any[]) => s === surface)
         ? surface
         : (card.defaults?.surface ?? surface),
       set: card.defaults?.set ?? set,
@@ -35,8 +35,8 @@ function groundOf(id, surface, set) {
 
 // Draws into `canvas` at W x H CSS px, 2x. False when the canvas cannot draw.
 export function drawPostcard(
-  canvas,
-  id,
+  canvas: any,
+  id: string | null | undefined,
   {
     W = 96,
     H = 56,
@@ -76,7 +76,7 @@ export function drawPostcard(
 // scene's own picture over the bare pitch.
 export function postcards() {
   return {
-    sceneThumb: (canvas, id, W = 96, H = 56) =>
+    sceneThumb: (canvas: any, id: any, W = 96, H = 56) =>
       drawPostcard(canvas, id, { W, H }),
   };
 }

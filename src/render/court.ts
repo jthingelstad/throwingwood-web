@@ -13,6 +13,8 @@
 // courts, benches with kit bags line the side walls and club banners hang on the end
 // walls. All of it is drawing only, outside the player's boards, and symmetric about the
 // pitch's centre (0, 4), so it reads the same from either end.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { projectPoly } from "./camera.ts";
 import {
   farToNear,
@@ -38,12 +40,12 @@ const TILE = 1;
 const SEAM = 0.012;
 const SEAM_INK = "rgba(14,34,40,.22)";
 
-function fill(ctx, cam, points, colour) {
+function fill(ctx: Ctx, cam: Camera, points: number[][], colour: string) {
   const p = projectPoly(
     cam,
-    points.map((v) => v[0]),
-    points.map((v) => v[1]),
-    points.map((v) => v[2]),
+    points.map((v: number[]) => v[0]),
+    points.map((v: number[]) => v[1]),
+    points.map((v: number[]) => v[2]),
   );
   if (p.length < 6) return;
   ctx.fillStyle = colour;
@@ -58,7 +60,7 @@ export const HALL = { x: 15.5, y0: -11, y1: 19 };
 
 // Clerestory lights, roof trusses and a quiet lower wall put the low boards in
 // a hall. Keep the architecture outside the engine's playing enclosure.
-function hall(ctx, cam) {
+function hall(ctx: Ctx, cam: Camera) {
   const walls = [
     [
       [-HALL.x, HALL.y0],
@@ -78,9 +80,18 @@ function hall(ctx, cam) {
     ],
   ];
   for (const [a, b] of walls) {
-    const p = (t, z) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z];
-    const rect = (l, r, lo, hi, color) =>
-      fill(ctx, cam, [p(l, lo), p(r, lo), p(r, hi), p(l, hi)], color);
+    const p = (t: number, z: number) => [
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t,
+      z,
+    ];
+    const rect = (
+      l: number,
+      r: number,
+      lo: number,
+      hi: number,
+      color: string,
+    ) => fill(ctx, cam, [p(l, lo), p(r, lo), p(r, hi), p(l, hi)], color);
     rect(0, 1, 0, 7.1, "#d7d9cb");
     rect(0, 1, 0, 0.85, "#919f9b");
     rect(0, 1, 0.78, 0.87, "#587477");
@@ -125,8 +136,8 @@ function hall(ctx, cam) {
 }
 
 // A stencilled 01 at each end. Turn the second copy toward its own baseline.
-function number(ctx, cam, y, sign) {
-  const rect = (a, b, c, d) =>
+function number(ctx: Ctx, cam: Camera, y: number, sign: number) {
+  const rect = (a: number, b: number, c: number, d: number) =>
     fill(
       ctx,
       cam,
@@ -148,14 +159,21 @@ function number(ctx, cam, y, sign) {
 
 // The mat's seams over the whole enclosure, laid from the pitch's centre so a tile's
 // edge runs down each sideline and across each baseline.
-function seams(ctx, cam) {
+function seams(ctx: Ctx, cam: Camera) {
   for (let x = -3.5; x <= 3.5 + 1e-9; x += TILE)
     groundRect(ctx, cam, x - SEAM / 2, -3.5, x + SEAM / 2, 11.5, SEAM_INK);
   for (let y = -3; y <= 11 + 1e-9; y += TILE)
     groundRect(ctx, cam, -3.5, y - SEAM / 2, 3.5, y + SEAM / 2, SEAM_INK);
 }
 
-function floor(ctx, cam, k, B, G, scene) {
+function floor(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+) {
   const turned = scene.pitchFrame === "B";
   groundRect(ctx, cam, -3.5, -3.5, 3.5, 11.5, "#6e9e94");
   groundRect(ctx, cam, -2.5, 0, 2.5, 4, turned ? BLUE : COURT_GROUND.pitch);
@@ -201,8 +219,15 @@ function floor(ctx, cam, k, B, G, scene) {
   ctx.fill("evenodd");
 }
 
-function lines(ctx, cam, k, segs, G, paint) {
-  const marks = segs.filter((s) => s[1] !== 4 || s[3] !== 4);
+function lines(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  segs: number[][],
+  G: Ground,
+  paint: (...args: any[]) => any,
+) {
+  const marks = segs.filter((s: number[]) => s[1] !== 4 || s[3] !== 4);
   marks.push([-2.5, 4, 2.5, 4]);
   for (let y = 1; y < 8; y++)
     marks.push([-2.68, y, -2.5, y], [2.5, y, 2.68, y]);
@@ -242,7 +267,13 @@ const TURNED_NEIGHBOURS = COURT_NEIGHBOURS.map((p) => ({
 }));
 
 // A board seen from the camera at its place: its top and the faces toward the camera.
-function board(ctx, cam, b, ox, oy) {
+function board(
+  ctx: Ctx,
+  cam: Camera,
+  b: Record<string, any>,
+  ox: number,
+  oy: number,
+) {
   const x = ox + b.x,
     y = oy + b.y,
     h = b.hz * 2;
@@ -287,7 +318,12 @@ function board(ctx, cam, b, ox, oy) {
 
 // Is a neighbour's board between the camera and its court (the camera outside it)?
 // Those are drawn after the court's pieces, the rest before.
-function nearBoard(cam, b, ox, oy) {
+function nearBoard(
+  cam: Camera,
+  b: Record<string, any>,
+  ox: number,
+  oy: number,
+) {
   const nx = Math.sign(b.x),
     ny = b.y < 0 ? -1 : b.y > 8 ? 1 : 0;
   return (
@@ -298,7 +334,14 @@ function nearBoard(cam, b, ox, oy) {
 
 // A neighbouring court's mat: its enclosure, the two halves (turned with the frame, as
 // the player's), the baseline boxes and the lines, then its far boards.
-function courtGround(ctx, cam, kx, B, p, turned) {
+function courtGround(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  p: Record<string, any>,
+  turned: boolean,
+) {
   const { x, y } = p;
   groundRect(ctx, cam, x - 3.5, y - 3.5, x + 3.5, y + 11.5, "#6e9e94");
   groundRect(
@@ -340,7 +383,13 @@ function courtGround(ctx, cam, kx, B, p, turned) {
     if (!nearBoard(cam, b, x, y)) board(ctx, cam, b, x, y);
 }
 
-function courtNearBoards(ctx, cam, kx, B, p) {
+function courtNearBoards(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  p: Record<string, any>,
+) {
   for (const b of BOARDS)
     if (nearBoard(cam, b, p.x, p.y)) board(ctx, cam, b, p.x, p.y);
 }
@@ -357,7 +406,7 @@ const COURT_STYLE = {
 // A low net between the player's boards and each neighbour's (x ±4), 1.1 m tall: a
 // faint mesh, a cord along its top and three posts. One on the camera's own side,
 // outside it, would stand between the camera and the pitch: left out.
-function nets(ctx, cam, kx) {
+function nets(ctx: Ctx, cam: Camera, kx: number) {
   for (const x of [-4, 4]) {
     if (Math.abs(cam.px) > 4 && Math.sign(cam.px) === Math.sign(x)) continue;
     fill(
@@ -405,7 +454,14 @@ export const BENCHES = [
 ]);
 const KIT = ["#c8553d", "#2d6383", "#e0b34a", "#3e7c4f", "#5b4a7a"];
 
-function bench(ctx, cam, kx, B, t, nearest) {
+function bench(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  t: { kind: string; seed: number; x: number; y: number },
+  nearest: number,
+) {
   // the bench runs along the wall (y): drawn as its seat and legs between two ends
   const a = standAt(cam, t.x, t.y - 1, B, nearest, 3);
   const b = standAt(cam, t.x, t.y + 1, B, nearest, 3);
@@ -436,8 +492,13 @@ function bench(ctx, cam, kx, B, t, nearest) {
       w * 0.7,
     );
   // kit: a bag on the bench, one at its foot, a bottle
-  const r = (k) => hash(t.seed * 13 + k);
-  const bag = (e, u, onSeat, colour) => {
+  const r = (k: number) => hash(t.seed * 13 + k);
+  const bag = (
+    e: { s: number; x: number; y: number },
+    u: number,
+    onSeat: boolean,
+    colour: string,
+  ) => {
     const bx = e.x + (u - 0.5) * 0.001,
       sy = e.s;
     const by = onSeat ? e.y - sy * 0.45 : e.y;
@@ -455,7 +516,7 @@ function bench(ctx, cam, kx, B, t, nearest) {
       w * 0.8,
     );
   };
-  const mid = (u) => ({
+  const mid = (u: number) => ({
     x: a.x + (b.x - a.x) * u,
     y: a.y + (b.y - a.y) * u,
     s: a.s + (b.s - a.s) * u,
@@ -479,12 +540,18 @@ export const BANNERS = [-11, -6.5, 6.5, 11].map((x, i) => ({
   x,
   c: [KIT[i % KIT.length], KIT[(i + 2) % KIT.length]],
 }));
-function banners(ctx, cam) {
+function banners(ctx: Ctx, cam: Camera) {
   for (const wallY of [HALL.y0, HALL.y1]) {
     const inY = wallY < 0 ? wallY + 0.05 : wallY - 0.05;
     for (const b of BANNERS) {
       const x = wallY < 0 ? -b.x : b.x;
-      const quad = (x0, x1, z0, z1, colour) =>
+      const quad = (
+        x0: number,
+        x1: number,
+        z0: number,
+        z1: number,
+        colour: string,
+      ) =>
         fill(
           ctx,
           cam,
@@ -527,12 +594,26 @@ function banners(ctx, cam) {
   }
 }
 
-function hallAndBanners(ctx, cam, k, B, G, scene) {
+function hallAndBanners(
+  ctx: Ctx,
+  cam: Camera,
+  k: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+) {
   hall(ctx, cam);
   banners(ctx, cam);
 }
 
-function courtThings(ctx, cam, kx, B, G, scene) {
+function courtThings(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+) {
   const nearest = middleDepth(cam);
   const turned = scene.pitchFrame === "B";
   for (const t of farToNear(cam, BENCHES)) bench(ctx, cam, kx, B, t, nearest);

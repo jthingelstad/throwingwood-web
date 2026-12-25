@@ -59,7 +59,8 @@ export const SETTINGS_TAB_TEXT = wordTable({
 });
 const T = SETTINGS_TAB_TEXT;
 
-const wordOf = (choices, v) => choices.find(([k]) => k === v)?.[1] ?? "";
+const wordOf = (choices: any[], v: any) =>
+  choices.find(([k]) => k === v)?.[1] ?? "";
 
 // One row: the label, the value, the chevron; `test` names it as deviceRows did
 function Row({
@@ -121,7 +122,7 @@ function Choice({ pick, onClose }: { pick?: any; onClose?: any }) {
   return (
     <Card title={pick.label} onClose={onClose} test={`${pick.test}-pick`}>
       <div class="lk-choices" role="radiogroup" aria-label={pick.label}>
-        {pick.choices.map(([v, word]) => (
+        {pick.choices.map(([v, word]: any[]) => (
           <button
             key={v}
             class="lk-choice"
@@ -198,11 +199,11 @@ export function Settings({
   const lang = languageRow();
   const activePick =
     pick?.test !== lang.test ? pick : pick.owner === lang.owner ? lang : null;
-  const set = (fn) => (v) => {
+  const set = (fn: (...args: any[]) => any) => (v: any) => {
     fn(v);
     redraw();
   };
-  const choose = (p) => () => setPick(p);
+  const choose = (p: any) => () => setPick(p);
   const a = model?.account ?? null;
   const recovery =
     socialOn("accountRecovery") ||
@@ -222,21 +223,21 @@ export function Settings({
       test: "mute",
       choices: SOUND,
       value: dev.muted ? "off" : "on",
-      onPick: set((v) => dev.setMuted(v === "off")),
+      onPick: set((v: string) => dev.setMuted(v === "off")),
     },
     haptics: dev.setHaptics && {
       label: T.haptics,
       test: "haptics",
       choices: SOUND,
       value: dev.haptics ? "on" : "off",
-      onPick: set((v) => dev.setHaptics(v === "on")),
+      onPick: set((v: string) => dev.setHaptics(v === "on")),
     },
     side: {
       label: T.side,
       test: "menu-side",
       choices: SIDES,
       value: dev.meterSide,
-      onPick: set((v) => dev.setMeterSide(v)),
+      onPick: set((v: any) => dev.setMeterSide(v)),
     },
     throw: {
       label: T.throw,
@@ -246,17 +247,17 @@ export function Settings({
       note: throwNote(dev),
       // locked while a match on a pitch runs: the row says why and opens nothing
       locked: dev.throwLocked ?? null,
-      onPick: set((v) => dev.setThrowLevel(v)),
+      onPick: set((v: any) => dev.setThrowLevel(v)),
     },
     newsletter: a && {
       label: T.newsletter,
       test: "account-newsletter",
       choices: NEWSLETTER,
       value: a.newsletter ? "on" : "off",
-      onPick: (v) => model.setNewsletter(v === "on"),
+      onPick: (v: string) => model.setNewsletter(v === "on"),
     },
   };
-  const row = (r) => (
+  const row = (r: Record<string, any>) => (
     <Row
       label={r.label}
       value={wordOf(r.choices, r.value)}
@@ -391,7 +392,7 @@ export function Settings({
 }
 
 export function openSettingsTab(
-  host,
+  host: any,
   {
     dev,
     model = null,

@@ -5,6 +5,7 @@
 // cannot be reached), and the raise and punishment panels. On a shared pitch
 // `cards.who(need)` (set by src/net/pitch.ts) says who acts: the engine's cues
 // then name them.
+import type { Options } from "../net/types.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { keyNamed } from "../game/inputs.ts";
 import { modePlace } from "../game/placement.ts";
@@ -40,7 +41,7 @@ export class Cards {
   declare who: any;
   declare panelEl: any;
 
-  constructor(root) {
+  constructor(root: any) {
     this.root = root;
     this.layer = h("div.card-layer", { "data-test": "cards" });
     this.panel = h("div.panel-host");
@@ -51,7 +52,7 @@ export class Cards {
 
   // A card in the middle, over a dimmed pitch. Returns close().
   show(
-    card,
+    card: Record<string, any>,
     game: any = null,
     {
       modal = true,
@@ -97,7 +98,7 @@ export class Cards {
   // nothing to tap, taps passing through to the pitch. It fades after
   // `tune.cueMs`, or at once when the player starts their throw (any press or
   // key, `dropCue`). Screen readers hear it (role status). Returns drop().
-  cue(el) {
+  cue(el: any) {
     this.dropCue();
     const host = h(
       "div.cue",
@@ -141,7 +142,7 @@ export class Cards {
   // name's; one line from the engine's state. On a shared pitch someone else's
   // turn is the same cue, so their aim is seen from the first moment
   // (docs/MULTIPLAYER.md "Aim").
-  engineCard(card, need, game) {
+  engineCard(card: Record<string, any>, need: any, game: Record<string, any>) {
     const c = card[card.kind];
     if (!c) return;
     const who = this.who?.(need);
@@ -186,7 +187,7 @@ export class Cards {
   // The throw to go's cue (engine 1.4; the engine has no card for it): before this
   // browser's own baton at the king, the hand-off's cue with the thrower's name and
   // one line. Once a round a side (a tie or both kings down throws again).
-  togoCard(need, game) {
+  togoCard(need: Record<string, any>, game: Record<string, any>) {
     const name =
       need.throwers?.[need.side]?.name || need.teams?.[need.side] || "";
     const who = this.who?.(need);
@@ -227,7 +228,7 @@ export class Cards {
   // series: a best-of series' standing, a line under the winner (a pitch, engine
   // 1.13.1); lobby: a LOBBY button beside the others (back to the pitch's lobby).
   winner(
-    need,
+    need: Record<string, any>,
     {
       rematch,
       // PLAY AGAIN against a bot (the Words board; REMATCH before), NEXT GAME on a pitch
@@ -274,7 +275,7 @@ export class Cards {
     const w = need.winner || {};
     // the match's "Computer" as its level's bot, "Club Bot" (src/ui/bot-words.ts), and
     // a Backyard side of several by its players, "Marta & Club Bot" (sideNamesOf)
-    const named = (n) => sides?.[n] ?? shownSide(n, botLevel);
+    const named = (n: string | null) => sides?.[n!] ?? shownSide(n, botLevel);
     const who = named(w.winnerName || "");
     const headline = sides?.[w.winnerName]
       ? sentence`${who} win`
@@ -359,7 +360,7 @@ export class Cards {
         ? h(
             "div.winner-faces",
             { "data-test": "winner-faces" },
-            faces.map((f) => faceImg(f, 40)),
+            faces.map((f: Record<string, any> | null) => faceImg(f, 40)),
           )
         : null,
       h("h2.display", headline),
@@ -370,7 +371,7 @@ export class Cards {
       w.players
         ? h(
             "ul.players",
-            w.players.map((p) =>
+            w.players.map((p: Record<string, any>) =>
               h(
                 "li",
                 sentence`${named(p.name)}: ${p.hits} of ${p.thrown} batons`,
@@ -412,7 +413,7 @@ export class Cards {
   // polish; src/ui/end-card.ts): one card at the pitch's foot, the pitch undimmed
   // above it and MENU (HOME, SCORE SHEET) still there. Returns the card's handle with
   // close().
-  end(opts) {
+  end(opts: Record<string, any>) {
     const c = endCard(opts);
     const close = this.show(c.el, null, { scrim: "end-scrim" });
     return { ...c, close };
@@ -429,7 +430,7 @@ export class Cards {
   // the device's throw, this game's to start. onStart(o) gets the options with the
   // lineup and this game's throw.
   options(
-    onStart,
+    onStart: any,
     {
       home,
       name: kept,
@@ -456,9 +457,12 @@ export class Cards {
   ) {
     const saved = soloSaved(scene ? { scene } : null);
     onScene?.(saved.scene);
-    const rowsFor = (id) => {
+    const rowsFor = (id: any) => {
       const card = soloCard(id);
-      return { ...card, through: (o) => throughScene(o, card) };
+      return {
+        ...card,
+        through: (o: Record<string, any>) => throughScene(o, card),
+      };
     };
     // your seat: the profile's name and king when signed in, else the device's name;
     // either may change while the lobby is up
@@ -471,24 +475,24 @@ export class Cards {
       saved,
       rowsFor,
       you: youNow(),
-      onYou: (f) => (setYou = f),
+      onYou: (f: any) => (setYou = f),
       throwLevel: game?.throwLevel ?? "standard",
       takesThrow: takesThrow && !!game?.setThrowLevel,
       home,
       game,
       onScene,
-      keep: (o) => prefs.set("solo", o),
-      onStart: (o) => {
+      keep: (o: any) => prefs.set("solo", o),
+      onStart: (o: any) => {
         stopName?.();
         stopProfile?.();
         onStart({ ...o, name: kept });
       },
     });
-    const stopName = onName?.((v) => {
+    const stopName = onName?.((v: any) => {
       kept = v;
       setYou?.(youNow());
     });
-    const stopProfile = onProfile?.((p) => {
+    const stopProfile = onProfile?.((p: any) => {
       profile = p;
       setYou?.(youNow());
     });
@@ -501,12 +505,12 @@ export class Cards {
   // A kept match against the computer (src/game/solo-save.ts): RESUME (go) and NEW
   // MATCH. words: RESUME_WORDS; sceneName the scene's shown name.
   resume(
-    save,
-    words,
-    sceneName,
+    save: any,
+    words: Record<string, any>,
+    sceneName: any,
     { resume, fresh, home }: { resume?: any; fresh?: any; home?: any },
   ) {
-    let close;
+    let close: any;
     const el = h(
       "div.card.resume-card",
       { "data-test": "resume", role: "dialog", "aria-label": words.title },
@@ -525,7 +529,7 @@ export class Cards {
       ),
     );
     // Leaving this question keeps the saved game intact.
-    const back = (e) => {
+    const back = (e: any) => {
       if (keyNamed("back", e)) home?.();
     };
     window.addEventListener("keydown", back);
@@ -572,7 +576,7 @@ export class Cards {
 
   // ---------- the raise and punishment panels (not modal) ----------
 
-  tick(game) {
+  tick(game: Record<string, any>) {
     const phase = game.phase;
     // the kubb picked to raise (engine 1.4: any order), as its own raise need
     const n = phase === "raise" ? (game.raiseNeed?.() ?? game.need) : game.need;
@@ -648,7 +652,7 @@ export const soloSaved = (over: any = null): Record<string, any> => {
 // a room engine (a test of the card alone) the scene alone and the day's defaults.
 // The Computer row has no Kid, whether the engine lists it (1.13) or not (2.1):
 // Kid is gone (src/game/kid-mode.ts).
-export function soloCard(scene) {
+export function soloCard(scene: string | null | undefined) {
   try {
     const card = optionRows(scene);
     return { ...card, rows: withoutKid(card.rows) };
@@ -663,10 +667,13 @@ export function soloCard(scene) {
 
 // The surface and set a card's scene takes from values `o`: the kept one where the
 // scene's rows offer it, else the scene's default.
-export function throughScene(o, card) {
-  const pick = (key) => {
-    const row = card.rows.find(([k]) => k === key);
-    return row && row[2].some(([v]) => v === o[key])
+export function throughScene(
+  o: Record<string, any>,
+  card: Record<string, any>,
+) {
+  const pick = (key: string) => {
+    const row = card.rows.find(([k]: any[]) => k === key);
+    return row && row[2].some(([v]: any[]) => v === o[key])
       ? o[key]
       : card.defaults?.[key];
   };
@@ -702,7 +709,7 @@ export const FIRST_MATCH = {
   raising: "hand",
   wind: "off",
 };
-export const soloKept = (saved) =>
+export const soloKept = (saved: any) =>
   !!saved &&
   typeof saved === "object" &&
   Object.keys(saved).some((k) => k !== "name");
@@ -729,7 +736,7 @@ export const ROW_LABEL = { computer: "Computer level" };
 // here and leave the row out (QA play-through 2026-12-02: the row did nothing in a
 // Kid match). computerPlays: false on a pitch where people take both sides and no
 // seat plays, which the Kid level does not touch.
-export const togoUsed = (options, computerPlays = true) =>
+export const togoUsed = (options: Options, computerPlays = true) =>
   !(computerPlays && options?.computer === "kid");
 
 // SHARE on the winner card of a finished pitch (the 1.0 design: "one SHARE button
@@ -737,7 +744,7 @@ export const togoUsed = (options, computerPlays = true) =>
 // winner card, which stays. A match against the computer, once shared, opens it with
 // its link alone (src/ui/share.ts). BACK, Escape and a press outside close it.
 export function openShareCard(
-  root,
+  root: any,
   { link = null, embed = null }: { link?: any; embed?: any },
 ) {
   const status = h("p.sheet-status", {
@@ -757,7 +764,7 @@ export function openShareCard(
     for (const el of quieted) el.inert = false;
     window.removeEventListener("keydown", esc);
   };
-  const run = (fn) => () => {
+  const run = (fn: () => void) => () => {
     close();
     fn();
   };
@@ -794,10 +801,10 @@ export function openShareCard(
     ),
   );
   const scrim = h("div.scrim.sheet-scrim", body);
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (keyNamed("back", e)) close();
   };
   root.append(scrim);
@@ -814,7 +821,14 @@ export function openShareCard(
 // web 1.33.0): the title and one line; no button, no turn number and no map (the
 // header says the turn, the minimap the pitch). Also the settle's and the throw
 // to go's. line: handoffLine's { state, text }.
-function cueCard(name, mine, line, kind, kid: any = null, cpu: any = null) {
+function cueCard(
+  name: string,
+  mine: boolean,
+  line: Record<string, any>,
+  kind: string,
+  kid: any = null,
+  cpu: any = null,
+) {
   return h(
     `div.cue-card.handoff`,
     { "data-test": kind, "data-line": line.state || "" },
@@ -829,7 +843,7 @@ function cueCard(name, mine, line, kind, kid: any = null, cpu: any = null) {
   );
 }
 
-function pass(c) {
+function pass(c: Record<string, any>) {
   const what =
     c.kind === "kubbs"
       ? phrase("the kubbs in")
@@ -847,7 +861,7 @@ function pass(c) {
 
 // A team's name in capitals. The engine's own capitals are ASCII alone, so a name with
 // another letter came as "BJöRK".
-const upper = (name) => String(name || "").toUpperCase();
+const upper = (name: any) => String(name || "").toUpperCase();
 
 // Raising: an end for this kubb, AUTO (the engine's choice for this one), AUTO
 // ALL (for every kubb still to raise this turn) or REST OF GAME (every raise from
@@ -855,7 +869,7 @@ const upper = (name) => String(name || "").toUpperCase();
 // lobby's Raising), so the part-way choice is here on the raise controls, not in
 // MENU. While the raising is automatic the panel only says so, with BY HAND to
 // take it back (src/game/auto-raise.ts).
-function raisePanel(n, game) {
+function raisePanel(n: Record<string, any>, game: Record<string, any>) {
   const kicker = h(
     "p.kicker",
     sentence`${upper(n.team)}  RAISE ${n.n} OF ${n.of}`,
@@ -895,7 +909,7 @@ function raisePanel(n, game) {
   // The kubb on the pitch is the control (game.ts raisePick, raise-touch.ts):
   // END 1 and END 2 stay for the keyboard and screen readers, out of sight
   // until one has the keyboard's focus.
-  const ends = (n.ends || []).map((e, i) =>
+  const ends = (n.ends || []).map((e: any, i: number) =>
     button(
       e.ok === false
         ? sentence`END ${i + 1}: ${phrase(e.why || "NO ROOM")}`
@@ -907,7 +921,7 @@ function raisePanel(n, game) {
   );
   // The same choice as a tap on another lying kubb, without a pointer.
   if (n.lying?.length > 1) {
-    const index = n.lying.findIndex((e) => e.id === n.kubb);
+    const index = n.lying.findIndex((e: any) => e.id === n.kubb);
     ends.push(
       button(
         phrase("NEXT KUBB"),
@@ -983,7 +997,7 @@ function raisePanel(n, game) {
 
 // A game mode's kubb to place on a line (src/game/placement.ts). It slides along the free
 // stretches only, so there is never a wrong spot to explain.
-function placePanel(n, game) {
+function placePanel(n: any, game: Record<string, any>) {
   const { left, side } = modePlace(n);
   const team = upper(game.sideLook(side).name);
   return h(
@@ -1011,7 +1025,7 @@ function placePanel(n, game) {
   );
 }
 
-function punishPanel(n, game) {
+function punishPanel(n: Record<string, any>, game: Record<string, any>) {
   return h(
     "div.panel",
     { "data-test": "punish" },
@@ -1039,7 +1053,7 @@ function punishPanel(n, game) {
 // for this panel): the automatic choices, plain, at the left; the one confirming
 // action (PLACE IT; raising by hand, END 1 and END 2, out of sight until focused)
 // at the right.
-function slots(autos, confirm) {
+function slots(autos: any[], confirm: any[]) {
   return h(
     "div.row.panel-slots",
     h("div.panel-auto", autos.filter(Boolean)),
@@ -1069,14 +1083,14 @@ if (globalThis.addEventListener)
 const touchOnly = () =>
   !keysUsed && !!globalThis.matchMedia?.("(pointer: coarse)").matches;
 
-export function nextControl(root, doc: any = globalThis.document) {
+export function nextControl(root: any, doc: any = globalThis.document) {
   if (!doc) return;
   const lost = () => {
     const a = doc.activeElement;
     return !a || a === doc.body || !a.isConnected;
   };
   if (!lost()) return;
-  const shown = (el) =>
+  const shown = (el: any) =>
     !!el &&
     !el.disabled &&
     el.getClientRects().length > 0 &&

@@ -37,17 +37,17 @@ export const BADGE_ID = /^[A-Za-z]{1,24}$/;
 export const BADGES_MAX = 40;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function stepsOf(def) {
+export function stepsOf(def: Record<string, any>) {
   const lv = def?.levels;
   if (!lv || typeof lv !== "object") return [];
   return LEVEL_ORDER.filter((l) => Number.isFinite(lv[l]));
 }
 
-export function rankOf(def, level) {
+export function rankOf(def: Record<string, any>, level: string) {
   return stepsOf(def).indexOf(level) + 1;
 }
 
-export function levelAt(def, count) {
+export function levelAt(def: Record<string, any>, count: number) {
   let r = 0;
   stepsOf(def).forEach((l, i) => {
     if (Number.isFinite(count) && count >= def.levels[l]) r = i + 1;
@@ -57,13 +57,14 @@ export function levelAt(def, count) {
 
 // "/art/badges/<id>-{level}-{size}.png": the client puts in the level and a size from
 // `icons.sizes`, against the list's own address
-export const iconTemplate = (id) => `/art/badges/${id}-{level}-{size}.png`;
-export const iconFile = (def, level, size) =>
+export const iconTemplate = (id: string) =>
+  `/art/badges/${id}-{level}-{size}.png`;
+export const iconFile = (def: Record<string, any>, level: string, size: any) =>
   String(def?.icon ?? iconTemplate(def?.id))
     .replace("{level}", level)
     .replace("{size}", String(size));
 
-const plain = (b, kind) => {
+const plain = (b: Record<string, any>, kind: string) => {
   const out: Record<string, any> = {
     id: b.id,
     kind,
@@ -77,7 +78,10 @@ const plain = (b, kind) => {
   return out;
 };
 
-export function servedList(engineList, over: any = null) {
+export function servedList(
+  engineList: Record<string, any> | null,
+  over: any = null,
+) {
   const engine = Array.isArray(engineList?.badges) ? engineList.badges : [];
   const extra = Array.isArray(over?.badges) ? over.badges : [];
   const families = [...(engineList?.families ?? [])];
@@ -89,8 +93,8 @@ export function servedList(engineList, over: any = null) {
   return {
     v: LIST_VERSION,
     badges: [
-      ...engine.map((b) => plain(b, "play")),
-      ...extra.map((b) => plain(b, b.kind)),
+      ...engine.map((b: Record<string, any>) => plain(b, "play")),
+      ...extra.map((b: Record<string, any>) => plain(b, b.kind)),
     ],
     families,
     familyNames,
@@ -107,12 +111,14 @@ export function servedList(engineList, over: any = null) {
 
 // An over file's problems, in words; [] when it is good.
 export function checkOver(
-  over,
-  engineList,
+  over: Record<string, any>,
+  engineList: Record<string, any>,
   { scenes = null }: { scenes?: any } = {},
 ) {
   const bad: any[] = [];
-  const engineIds = new Set((engineList?.badges ?? []).map((b) => b.id));
+  const engineIds = new Set(
+    (engineList?.badges ?? []).map((b: Record<string, any>) => b.id),
+  );
   const families = new Set([
     ...(engineList?.families ?? []),
     ...Object.keys(over?.families ?? {}),

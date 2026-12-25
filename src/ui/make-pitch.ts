@@ -114,28 +114,17 @@ export function makePitchCard({
   onPreview = null,
   onMake,
   onCancel,
-}: {
-  choices?: any;
-  scene?: string;
-  mode?: string;
-  game?: any;
-  nearby?: boolean;
-  signedIn?: boolean;
-  pin?: boolean;
-  onSignIn?: any;
-  typed?: boolean;
-  names?: any;
-  places?: any;
-  locate?: (...args: any[]) => any;
-  onPreview?: any;
-  onMake?: any;
-  onCancel?: any;
-}) {
-  let picked = choices.some(([v]) => v === scene) ? scene : choices[0][0];
-  const modes = nearby ? M.modes : M.modes.filter(([v]) => v !== "nearby");
+}: any) {
+  let picked = choices.some(([v]: any[]) => v === scene)
+    ? scene
+    : choices[0][0];
+  const modes = nearby
+    ? M.modes
+    : M.modes.filter(([v]: any[]) => v !== "nearby");
   // a guest's pitch is a Quick Pitch: Invite only, no PIN, nothing listed
   const quick = !signedIn && !!onSignIn;
-  let chosen = !quick && modes.some(([v]) => v === mode) ? mode : "invite";
+  let chosen =
+    !quick && modes.some(([v]: any[]) => v === mode) ? mode : "invite";
   let point: any = null;
 
   const said = h("p.make-said", {
@@ -150,7 +139,7 @@ export function makePitchCard({
     flat: true,
     labelledBy: "make-scene-label",
     test: "make-pitch-scene",
-    onPick: (v) => {
+    onPick: (v: any) => {
       picked = v;
       onPreview?.(v);
     },
@@ -192,7 +181,7 @@ export function makePitchCard({
     value: chosen,
     key: "make-mode",
     labelledBy: "make-mode-label",
-    onPick: (v) => {
+    onPick: (v: any) => {
       chosen = v;
       said.textContent = "";
       drawMode();
@@ -224,7 +213,7 @@ export function makePitchCard({
     signedIn && places
       ? citySearch({
           api: places,
-          onPick: (c) => {
+          onPick: (c: Record<string, any>) => {
             point = c ? { lat: c.lat, lon: c.lon } : null;
             whereSaid.textContent = "";
           },
@@ -285,7 +274,7 @@ export function makePitchCard({
   });
   pinInput.addEventListener("focus", paintPin);
   pinInput.addEventListener("blur", paintPin);
-  pinInput.addEventListener("keydown", (e) => {
+  pinInput.addEventListener("keydown", (e: any) => {
     if (keyNamed("submit", e)) make();
   });
   const pinBar = segBar({
@@ -293,7 +282,7 @@ export function makePitchCard({
     value: "off",
     key: "make-pin",
     labelledBy: "make-pin-label",
-    onPick: (v) => {
+    onPick: (v: string) => {
       pinOn = v === "on";
       pinBoxes.hidden = !pinOn;
       if (pinOn) pinInput.focus();

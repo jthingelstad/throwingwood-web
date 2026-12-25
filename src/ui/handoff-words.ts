@@ -25,29 +25,29 @@ const COUNT = wordTable([
 ]);
 
 // A count in words up to ten, digits past it.
-export function countWord(n) {
+export function countWord(n: number) {
   return Number.isInteger(n) && n >= 0 && n <= 10 ? COUNT[n] : String(n);
 }
 
-const many = (n, one, more) =>
+const many = (n: number, one: string, more: string) =>
   `${countWord(n)} ${phrase(n === 1 ? one : more)}`;
 
 // Every line the card says, in one table: each state's words.
 export const HANDOFF_LINES = wordTable({
   // a turn of batons: how many, then what stands in the way
-  batons: (n) => `${cap(many(n, "baton", "batons"))}.`,
-  field: (n) =>
+  batons: (n: number) => `${cap(many(n, "baton", "batons"))}.`,
+  field: (n: number) =>
     sentence`${cap(many(n, "field kubb", "field kubbs"))} to clear first.`,
   base: "Aim for the base kubbs.",
   king: "Go for the king.",
   // an inkast: the kubbs to throw into the other half
-  inkast: (n) =>
+  inkast: (n: number) =>
     sentence`Throw ${many(n, "kubb", "kubbs")} into the other half.`,
   // raising by hand
   raise: "Stand your kubbs up.",
   // not in the design's list: placing punishment kubbs (the settle card when
   // there is nothing to raise), in the same plain words
-  punish: (n) =>
+  punish: (n: number) =>
     sentence`Place ${many(n, "punishment kubb", "punishment kubbs")}.`,
   // not in the design's list: the throw to go (engine 1.4), one baton at the king
   togo: "Throw to go. Closest to the king goes first.",
@@ -65,7 +65,7 @@ export const KID_LINES = wordTable({
 });
 
 // The kicker for a need, or null in a match that is not a Kid match.
-export function handoffKid(need) {
+export function handoffKid(need: any) {
   if (!need?.kid) return null;
   if (need.kind !== "throw" || !need.setup) return KID_LINES.plain;
   return need.setup.kingShot ? KID_LINES.king : KID_LINES.cones;
@@ -74,7 +74,7 @@ export function handoffKid(need) {
 // Field kubbs standing in the other half, from the hand-off card's pieces (the
 // engine's core/cards.lua handoff: the receiving team's view frame, its own
 // baseline at y 0, so the other half is past the centre line at 4 m).
-export function fieldToClear(card) {
+export function fieldToClear(card: Record<string, any>) {
   const pieces = card?.pieces;
   if (!Array.isArray(pieces)) return 0;
   return pieces.filter((p) => p.kind === "field" && !p.down && p.y > 4).length;
@@ -85,7 +85,7 @@ export function fieldToClear(card) {
 // settle: { raise, punish }). Returns { state, text }; state names the row of
 // HANDOFF_LINES the line was made from ("batons-field", "batons-base",
 // "batons-king", "inkast", "raise", "punish"), or null with no line.
-export function handoffLine(need, settle: any = null) {
+export function handoffLine(need: any, settle: any = null) {
   if (!need) return { state: null, text: "" };
   if (need.kind === "raise")
     return { state: "raise", text: HANDOFF_LINES.raise };
@@ -114,7 +114,7 @@ export function handoffLine(need, settle: any = null) {
 }
 
 // The card's title: "Your turn" for this browser's own turn, else the name's.
-export function handoffTitle(name, mine) {
+export function handoffTitle(name: string, mine: boolean) {
   if (mine) return phrase("Your turn");
   const n = String(name || "").trim() || "Their";
   if (n === "Their") return phrase("Their turn");
@@ -129,7 +129,7 @@ const LEVEL = wordTable({
   club: "Club",
   pro: "Pro",
 });
-export function handoffCpu(card) {
+export function handoffCpu(card: Record<string, any>) {
   if (!card?.throwerCpu || !card.thrower) return null;
   // "Club Bot throws first": the name says it (engine 3.0.3)
   if (saysBot(card.thrower)) return sentence`${card.thrower} throws first`;

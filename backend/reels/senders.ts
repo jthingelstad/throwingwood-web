@@ -6,6 +6,7 @@
 //
 // An action with no `by` is not held to it: a match kept, or begun, before the pitch wrote
 // one. Nor is a race, whose lanes the pitch settles itself.
+import type { Engine } from "../../src/engine/index.ts";
 import { BY } from "../pitch-server/senders.ts";
 
 // The whole rule asked of the match as it stands before the action, once for a person of
@@ -65,11 +66,13 @@ end
 
 // Has `e` hold every replay it plays from here on to the rule. Returns what says, once
 // played, whether an action was not its sender's to send.
-export function holdSenders(e, log) {
-  if (!log.some((x) => x?.by !== undefined)) return () => false;
+export function holdSenders(e: Engine, log: Record<string, any>[]) {
+  if (!log.some((x: Record<string, any>) => x?.by !== undefined))
+    return () => false;
   e.lua.doStringSync(RULE);
   return () => e.lua.global.get("kubbSendersRefused") != null;
 }
 
 // A kept entry's `by` as the replay takes it.
-export const byIn = (x) => (Number.isSafeInteger(x?.by) ? { by: x.by } : {});
+export const byIn = (x: Record<string, any>) =>
+  Number.isSafeInteger(x?.by) ? { by: x.by } : {};

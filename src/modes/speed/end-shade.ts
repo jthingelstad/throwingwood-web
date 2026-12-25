@@ -1,6 +1,6 @@
 // A race's end card taller than the screen scrolls: it opens on who won, with its buttons
 // held at the foot (style.css `.sp-tall`).
-export function endShade(root) {
+export function endShade(root: any) {
   const fit = () => {
     const card = root.firstElementChild;
     if (!card) return;

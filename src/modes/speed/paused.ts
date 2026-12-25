@@ -4,7 +4,7 @@
 import { h } from "../../ui/dom.ts";
 import { WORDS } from "./words.ts";
 
-export function pausedCard(ctx, root) {
+export function pausedCard(ctx: Record<string, any>, root: any) {
   const pausedWord = h("b.sp-paused-word.sp-word", WORDS.paused);
   const goOn = h(
     "button.sp-rematch",
@@ -22,7 +22,7 @@ export function pausedCard(ctx, root) {
     pausedWord,
     goOn,
   );
-  const show = (on) => {
+  const show = (on: boolean) => {
     if (paused.hidden === !on) return;
     paused.hidden = !on;
     if (on) goOn.focus({ preventScroll: true });

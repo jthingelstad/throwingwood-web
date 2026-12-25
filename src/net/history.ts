@@ -18,11 +18,11 @@ import { PITCH_CODE } from "./pitch-client.ts";
 export const MOST_KEPT = 200;
 const KEY = "onlineGames";
 
-const side = (s) => (s === "A" || s === "B" ? s : null);
-const text = (s) =>
+const side = (s: any) => (s === "A" || s === "B" ? s : null);
+const text = (s: any) =>
   typeof s === "string" && s.trim() ? s.trim().slice(0, 40) : null;
 
-function clean(g) {
+function clean(g: Record<string, any>) {
   if (!g || typeof g !== "object") return null;
   if (typeof g.code !== "string" || !PITCH_CODE.test(g.code)) return null;
   if (!Number.isInteger(g.n) || g.n < 1 || g.n > 9999) return null;
@@ -50,11 +50,12 @@ export function onlineGames(store: any = prefs) {
     .sort((a, b) => b.at - a.at || b.n - a.n);
 }
 
-function keep(list, store) {
+function keep(list: any[], store: any) {
   store.set(KEY, list.slice(0, MOST_KEPT));
 }
 
-const same = (g, code, n) => g.code === code && g.n === n;
+const same = (g: Record<string, any>, code: string, n: number) =>
+  g.code === code && g.n === n;
 
 export function gameStarted(
   {

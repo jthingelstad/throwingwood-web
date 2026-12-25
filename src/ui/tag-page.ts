@@ -17,6 +17,7 @@
 // loaded only to show a player's badges and avatar names, or to play a replay.
 //
 //   bootTagPage(root, { on, api, tag, engine, sceneNames, badgeList, watch, home, go })
+import type { PitchPlayer, Tagged } from "../net/api-answers.ts";
 import { localeFor, phrase, sentence, wordTable } from "../game/translate.ts";
 import { h, button, clear } from "./dom.ts";
 import { avatarImg } from "./art.ts";
@@ -71,16 +72,16 @@ export const TAG_PAGE_TEXT = wordTable({
   watch: "WATCH",
   watchFailed: "This replay could not be played here.",
   expired: EXPIRED_REPLAY,
-  team: (t) => sentence`Team ${t}`,
+  team: (t: string) => sentence`Team ${t}`,
   over: "Match over",
-  won: (name) => sentence`${name} won`,
-  game: (n) => (n ? sentence`Game ${n}` : phrase("A game")),
-  turns: (t) => (t === 1 ? phrase("1 turn") : sentence`${t} turns`),
+  won: (name: string) => sentence`${name} won`,
+  game: (n: number | null) => (n ? sentence`Game ${n}` : phrase("A game")),
+  turns: (t: number) => (t === 1 ? phrase("1 turn") : sentence`${t} turns`),
 });
 const T = TAG_PAGE_TEXT;
 
 // "12 Dec 2026", or null
-const dayOf = (t) =>
+const dayOf = (t: number | null) =>
   Number.isFinite(t) && t > 0
     ? new Date(t).toLocaleDateString(localeFor("en-GB"), {
         day: "numeric",
@@ -91,7 +92,7 @@ const dayOf = (t) =>
 
 // A seat's name as the page shows it: a bot by its level's words ("Club Bot"), a person
 // by their name, a guest with none as "Guest".
-export function seatName(seat, level: any = null) {
+export function seatName(seat: Record<string, any>, level: any = null) {
   if (seat?.bot) return botName(level);
   return typeof seat?.name === "string" && seat.name ? seat.name : T.aGuest;
 }
@@ -99,20 +100,22 @@ export function seatName(seat, level: any = null) {
 // Who won a game, from the api's kept result: the winning side's team name (a bot's side
 // by its bot words), else its one player, else "Match over" (src/replay/player.ts
 // expiredTitle's words when there is no winner).
-export function gameResultWords(game) {
+export function gameResultWords(game: Record<string, any>) {
   const r = game?.result ?? null;
   const w = r?.winner;
   if (w !== "A" && w !== "B") return T.over;
   const level = r?.computer?.level ?? null;
   const team = r?.teams?.[w];
   if (typeof team === "string" && team) return T.won(shownSide(team, level));
-  const seats = (game?.players ?? []).filter((p) => p?.side === w);
+  const seats = (game?.players ?? []).filter(
+    (p: Record<string, any>) => p?.side === w,
+  );
   if (seats.length === 1) return T.won(seatName(seats[0], level));
   return T.won(T.team(w));
 }
 
 // "Game 3 · 14 turns · 8 Dec 2026"
-export function gameLineWords(game) {
+export function gameLineWords(game: Record<string, any>) {
   const turn = game?.result?.turn;
   return [
     T.game(game?.n),
@@ -125,7 +128,7 @@ export function gameLineWords(game) {
 
 // What the page shows for a lookup's outcome (src/net/tags.ts tagApi): the kind drawn,
 // or the one sentence.
-export function tagPageSays(outcome) {
+export function tagPageSays(outcome: Record<string, any>) {
   if (outcome?.kind === "found") return null;
   if (outcome?.kind === "none") return T.none;
   if (outcome?.kind === "slow") return T.slow;
@@ -169,7 +172,7 @@ function personRow({
 }
 
 export async function bootTagPage(
-  root,
+  root: any,
   {
     on,
     api,
@@ -208,7 +211,7 @@ export async function bootTagPage(
     );
 
   function plain(
-    text,
+    text: string,
     {
       again = false,
       find = false,
@@ -236,7 +239,13 @@ export async function bootTagPage(
     );
   }
 
-  function band(kind, pic, name, tagValue, lines) {
+  function band(
+    kind: string,
+    pic: any,
+    name: string,
+    tagValue: string,
+    lines: string[][],
+  ) {
     return h(
       "div.player-band",
       head(T.kicker[kind]),
@@ -267,8 +276,8 @@ export async function bootTagPage(
   // A player (the 3.0 polish: the Player board's layout, src/ui/you.ts): the face,
   // name, king and city, games with you, the tag; their earned badges newest first; the
   // Open pitches they play on, each opening that pitch's tag page.
-  async function drawPlayer(a) {
-    const p = a.player ?? {};
+  async function drawPlayer(a: Tagged) {
+    const p: Record<string, any> = a.player ?? {};
     let e: any = null;
     if (engine)
       try {
@@ -319,10 +328,12 @@ export async function bootTagPage(
         model,
         own: false,
         onAll: () => openBadges(root, { list, mine, theirs: true }),
-        onBadge: (id) =>
+        onBadge: (id: any) =>
           openBadges(root, { list, mine, theirs: true, start: id }),
       });
-      shelf.dataset.test = model.badges.some((b) => b.level > 0)
+      shelf.dataset.test = model.badges.some(
+        (b: Record<string, any>) => b.level > 0,
+      )
         ? "tag-page-badges"
         : "tag-page-badges-none";
       body.append(shelf);
@@ -359,7 +370,7 @@ export async function bootTagPage(
         pitches.length
           ? h(
               "ul.you-rows",
-              pitches.map((x) =>
+              pitches.map((x: Record<string, any>) =>
                 pitchRow(x, {
                   line: [
                     sceneWord(x.scene),
@@ -380,8 +391,8 @@ export async function bootTagPage(
     );
   }
 
-  function drawPitch(a) {
-    const p = a.pitch ?? {};
+  function drawPitch(a: Tagged) {
+    const p: Record<string, any> = a.pitch ?? {};
     const known = p.scene && Object.hasOwn(SCENE_INFO, p.scene);
     let pic: any = null;
     if (known) {
@@ -421,7 +432,7 @@ export async function bootTagPage(
         regulars.length
           ? h(
               "ul.find-list",
-              regulars.map((r) =>
+              regulars.map((r: PitchPlayer) =>
                 personRow({
                   king: r.king,
                   name: r.name,
@@ -459,8 +470,8 @@ export async function bootTagPage(
       );
   }
 
-  function drawGame(a) {
-    const g = a.game ?? {};
+  function drawGame(a: Tagged) {
+    const g: Record<string, any> = a.game ?? {};
     const level = g.result?.computer?.level ?? null;
     const seats = Array.isArray(g.players) ? g.players : [];
     const teams = g.result?.teams ?? null;
@@ -480,7 +491,7 @@ export async function bootTagPage(
         h("span.opt-label", T.players),
         h(
           "ul.find-list",
-          seats.map((s) =>
+          seats.map((s: Record<string, any>) =>
             personRow({
               name: seatName(s, level),
               tag: s.bot ? null : s.tag,

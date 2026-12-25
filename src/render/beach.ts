@@ -6,6 +6,8 @@
 //
 // The sea and beach furniture stand in the permanent pitch frame. The shore is
 // beyond Team B whether the camera faces the sea or faces inland.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 import { BEACH, PAINTS, setOf as daySetOf } from "./palette.ts";
 import { DAYLIGHT } from "./world.ts";
@@ -59,7 +61,7 @@ export const SHORE = 11.2;
 
 const deg = Math.PI / 180;
 
-function drawSky(ctx, cam, kx, B) {
+function drawSky(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   skyGradient(ctx, cam, B, BEACH.sky.top, BEACH.sky.low);
   const az = tune.sunAz * deg,
     el = tune.sunEl * deg;
@@ -85,7 +87,7 @@ function drawSky(ctx, cam, kx, B) {
 
 // The sea, the wet sand and the foam: on the ground past the shore, before the rough's
 // texture and the pitch.
-function drawSea(ctx, cam, kx, B) {
+function drawSea(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   const S = SHORE;
   groundRect(ctx, cam, -400, S - 1.6, 400, S + 0.3, BEACH.wet);
   groundRect(ctx, cam, -400, S, 400, S + 30, BEACH.sea.near);
@@ -142,7 +144,12 @@ function drawSea(ctx, cam, kx, B) {
 }
 
 // An umbrella: a pole and a canopy in gores of two colours.
-function umbrella(ctx, at, u, kx) {
+function umbrella(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  u: Record<string, any>,
+  kx: number,
+) {
   const s = at.s;
   const h = u.h * s,
     r = u.r * s;
@@ -189,7 +196,7 @@ function umbrella(ctx, at, u, kx) {
   );
 }
 
-function towel(ctx, cam, t) {
+function towel(ctx: Ctx, cam: Camera, t: Record<string, any>) {
   const n = 4;
   for (let i = 0; i < n; i++) {
     const y0 = t.y - t.l / 2 + (t.l * i) / n,
@@ -207,7 +214,7 @@ function towel(ctx, cam, t) {
 }
 
 // Dune grass: a few blades in tufts beside the pitch.
-function tufts(ctx, cam, kx, B, nearest) {
+function tufts(ctx: Ctx, cam: Camera, kx: number, B: Edges, nearest: number) {
   ctx.strokeStyle = BEACH.grass;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -229,7 +236,7 @@ function tufts(ctx, cam, kx, B, nearest) {
   ctx.stroke();
 }
 
-function sail(ctx, cam, kx, B) {
+function sail(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   const t = tune.sail;
   const at = standAt(cam, t.x, t.y, B, 0, 8);
   if (!at) return;
@@ -265,7 +272,11 @@ function sail(ctx, cam, kx, B) {
 
 // The lifeguard's chair: four splayed white legs, a seat high up with a red back, and
 // a striped shade over it.
-function lifeguard(ctx, at, kx) {
+function lifeguard(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s,
     H = tune.lifeguard.h * s;
   if (H * kx < 6) return;
@@ -360,14 +371,18 @@ function lifeguard(ctx, at, kx) {
 }
 
 // A sandcastle: a keep and two towers with battlements and a little flag.
-function castle(ctx, at, kx) {
+function castle(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+) {
   const s = at.s;
   if (s * 0.5 * kx < 5) return;
   const w = inkFor(s * 0.5, kx);
   const { x, y } = at;
   const sand = BEACH.puff[0],
     shade = BEACH.puff[1];
-  const tower = (cx, wide, tall) =>
+  const tower = (cx: number, wide: number, tall: number) =>
     inked(
       ctx,
       () => {
@@ -420,7 +435,7 @@ function castle(ctx, at, kx) {
 
 // Gulls wheeling slowly over the water past the far end: each a white M with an ink
 // edge, on a wide circle of its own.
-function gulls(ctx, cam, kx, t) {
+function gulls(ctx: Ctx, cam: Camera, kx: number, t: number) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   for (let i = 0; i < tune.gulls; i++) {
@@ -454,7 +469,15 @@ function gulls(ctx, cam, kx, t) {
   }
 }
 
-function drawThings(ctx, cam, kx, B, G, scene, reduced) {
+function drawThings(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   const nearest = middleDepth(cam);
   gulls(ctx, cam, kx, reduced ? 0 : scene?.time || 0);
   sail(ctx, cam, kx, B);
@@ -485,7 +508,8 @@ export function makeBeach({ reduced = false }: { reduced?: boolean } = {}) {
     // the engine decides the ground (sand); another one (a match from before 0.14)
     // keeps the day's paint for it under this sky
     shore: SHORE,
-    groundOf: (surface) => GROUNDS[surface] || GROUNDS.sand,
+    groundOf: (surface: string) =>
+      (GROUNDS as Record<string, any>)[surface] || GROUNDS.sand,
     setOf: daySetOf,
     light: DAYLIGHT,
     paint: PAINTS.beach.paint,
@@ -494,10 +518,17 @@ export function makeBeach({ reduced = false }: { reduced?: boolean } = {}) {
     cone: BEACH.cone,
     sky: drawSky,
     beyond: drawSea,
-    scenery: (ctx, cam, kx, B, G, scene) =>
-      drawThings(ctx, cam, kx, B, G, scene, reduced),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawThings(ctx, cam, kx, B, G, scene, reduced),
     makeFx: () =>
       new Impacts({ style: "puff", reduced, colors: { puff: BEACH.puff } }),
-    afterPieces: (ctx, cam, kx, B, scene) => scene.fx?.draw(ctx, cam, kx),
+    afterPieces: (ctx: Ctx, cam: Camera, kx: number, B: Edges, scene: Scene) =>
+      scene.fx?.draw(ctx, cam, kx),
   };
 }

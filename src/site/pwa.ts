@@ -36,7 +36,7 @@ export const NETWORK_MS = 4000;
 
 // The launcher's address: the game's host's root where it is live, else /play/ (every
 // local build, the preview, the tests).
-export const launcherPath = (gameBase) => (gameBase ? "/" : "/play/");
+export const launcherPath = (gameBase: string) => (gameBase ? "/" : "/play/");
 
 export function manifest({ gameBase = "" }: { gameBase?: string } = {}) {
   const start = launcherPath(gameBase);
@@ -133,7 +133,7 @@ export function precacheFiles({
 }
 
 // The pages the worker caches, by the address each is fetched at.
-export const precachePages = (gameBase) => [
+export const precachePages = (gameBase: string) => [
   launcherPath(gameBase),
   "/practice/",
   "/pitch/",
@@ -155,7 +155,7 @@ export function swSource({
   dist?: string;
 }) {
   const pages = precachePages(gameBase);
-  const pageFile = (p) =>
+  const pageFile = (p: any) =>
     p === "/" || p === "/play/" ? "play/index.html" : `${p.slice(1)}index.html`;
   const h = createHash("sha256");
   for (const p of pages)

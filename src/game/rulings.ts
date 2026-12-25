@@ -31,21 +31,27 @@ export const KUBB_CODES = [
   "ownHalfOut",
 ];
 
-export function rulingCodes(result) {
+export function rulingCodes(result: Record<string, any>) {
   const r = result?.ruling;
   if (!r) return [];
-  const parts = Array.isArray(r.parts) ? r.parts.map((p) => p?.code) : [];
+  const parts = Array.isArray(r.parts)
+    ? r.parts.map((p: { code: string }) => p?.code)
+    : [];
   return parts.length ? parts : r.code ? [r.code] : [];
 }
 
-export function flagFor(result) {
+export function flagFor(result: Record<string, any>) {
   if (!result) return null;
   const codes = rulingCodes(result);
   const short = result.ruling?.short || null;
   if (codes.includes("placed") && short) return short;
   if (codes.includes("helicopterCounts"))
     return result.flag === "HELICOPTER" ? short || null : result.flag;
-  if (result.flag == null && short && codes.some((c) => KUBB_CODES.includes(c)))
+  if (
+    result.flag == null &&
+    short &&
+    codes.some((c: string) => KUBB_CODES.includes(c))
+  )
     return short;
   return result.flag ?? null;
 }
@@ -55,11 +61,11 @@ export function flagFor(result) {
 // it. A baton that knocks the king down loses the throw to go (the engine's core/togo).
 // `teams` is the need's { A, B } names; `won` a game mode's own words for the winner.
 export function togoWords(
-  r,
+  r: Record<string, any>,
   teams: any = {},
   won: (...args: any[]) => any = (name) => sentence`${name} goes first`,
 ) {
-  const name = (s) => teams?.[s] || sentence`Team ${s}`;
+  const name = (s: string) => teams?.[s] || sentence`Team ${s}`;
   let flag;
   if (r.how === "again")
     flag =
@@ -69,7 +75,7 @@ export function togoWords(
           ? phrase("BOTH HIT THE KING: THROW AGAIN")
           : phrase("THROW AGAIN");
   else flag = won(name(r.first)).toUpperCase();
-  const one = (s) => {
+  const one = (s: string) => {
     const x = r[s] || {};
     if (x.toppled) return sentence`${name(s)} hit the king`;
     if (typeof x.mm === "number")

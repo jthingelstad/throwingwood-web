@@ -43,7 +43,7 @@ import { chipsWords } from "./bars.tsx";
 export const GIFT_TEXT = wordTable({
   band: "A gift from Throwing Wood",
   bandMany: "Gifts from Throwing Wood",
-  chips: (n) =>
+  chips: (n: number) =>
     n === 1 ? phrase("+1 chip") : sentence`+${chipsWords(n)} chips`,
   newEmote: "A new emote",
   several: "While you were away",
@@ -52,7 +52,7 @@ export const GIFT_TEXT = wordTable({
   shop: "OPEN THE SHOP",
   locker: "SEE IT IN THE LOCKER",
   ok: "GOT IT",
-  tier: (e) =>
+  tier: (e: any) =>
     e?.flag
       ? phrase("Flag")
       : e?.tier
@@ -67,19 +67,21 @@ const T = GIFT_TEXT;
 // done. (Not ADD TO FAVORITES: every player starts with the free eight as the
 // favorites, the most there can be, so for nearly everyone it starred nothing.)
 export function giftView(
-  gifts,
-  cat,
+  gifts: any,
+  cat: Record<string, any>,
   { shop = true, locker = true }: { shop?: boolean; locker?: boolean } = {},
 ) {
-  const showable = (g) =>
+  const showable = (g: Record<string, any>) =>
     !g.emote || cat?.byId?.has(g.emote) || (!!cat && g.chips > 0);
-  const items = (gifts ?? []).filter(showable).map((g) => ({
-    id: g.id,
-    chips: Number.isSafeInteger(g.chips) && g.chips > 0 ? g.chips : 0,
-    emote: (g.emote && cat?.byId?.get(g.emote)) || null,
-    title: typeof g.title === "string" ? g.title : "",
-    message: typeof g.message === "string" ? g.message : "",
-  }));
+  const items = (gifts ?? [])
+    .filter(showable)
+    .map((g: Record<string, any>) => ({
+      id: g.id,
+      chips: Number.isSafeInteger(g.chips) && g.chips > 0 ? g.chips : 0,
+      emote: (g.emote && cat?.byId?.get(g.emote)) || null,
+      title: typeof g.title === "string" ? g.title : "",
+      message: typeof g.message === "string" ? g.message : "",
+    }));
   if (!items.length) return null;
   const one = items.length === 1 ? items[0] : null;
   const kind = !one ? "several" : one.emote ? "emote" : "chips";
@@ -88,10 +90,10 @@ export function giftView(
   return {
     kind,
     items,
-    ids: items.map((i) => i.id),
+    ids: items.map((i: Record<string, any>) => i.id),
     go,
     // the balance shows wherever chips came
-    chips: items.some((i) => i.chips > 0),
+    chips: items.some((i: Record<string, any>) => i.chips > 0),
   };
 }
 
@@ -167,7 +169,7 @@ function Body({ view, balance }: { view?: any; balance?: any }) {
           {T.several}
         </h1>
         <ul class="lk-gift-list" data-test="gift-list">
-          {view.items.map((i) => (
+          {view.items.map((i: Record<string, any>) => (
             <li class="lk-gift-row" key={i.id} data-gift={i.id}>
               <span
                 class={`lk-gift-thumb${i.emote ? " lk-gift-thumb-emote" : ""}`}
@@ -312,7 +314,7 @@ export function GiftCard({
 }
 
 export function openGiftCard(
-  host,
+  host: any,
   {
     gifts,
     balance = null,
@@ -337,7 +339,7 @@ export function openGiftCard(
   el.className = "lk-gift-host";
   host.append(el);
   let done = false;
-  const keys = (e) => {
+  const keys = (e: any) => {
     if (keyNamed("back", e)) {
       e.stopPropagation?.();
       e.preventDefault?.();
@@ -368,7 +370,7 @@ export function openGiftCard(
     // focus goes back where it was, when that is still on the page
     if (back?.isConnected && back !== doc.body) (back as HTMLElement).focus?.();
   }
-  function choose(why) {
+  function choose(why: string) {
     if (done) return;
     close();
     onChoose?.(why, view);
@@ -389,7 +391,8 @@ export function whenQuiet(
     doc = globalThis.document,
   }: { stop?: (...args: any[]) => any; every?: number; doc?: any } = {},
 ) {
-  const shows = (el) => (el.getClientRects?.().length ?? 1) > 0;
+  const shows = (el: Record<string, any>) =>
+    (el.getClientRects?.().length ?? 1) > 0;
   const quiet = () =>
     !doc?.querySelector?.("dialog.opening") &&
     ![

@@ -6,6 +6,8 @@
 //
 // Every helper works in the 400 x 240 frame drawWorld draws in (src/render/world.ts),
 // with `kx` its scale (frame px to CSS px), so a line `w` CSS px wide is `w / kx`.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges } from "./types.ts";
 import { project, projectPoly } from "./camera.ts";
 
 export const tune = {
@@ -16,7 +18,7 @@ export const tune = {
 
 // ---------- small helpers ----------
 
-export function hash(n) {
+export function hash(n: number) {
   n = n ^ 61 ^ (n >>> 16);
   n = Math.imul(n, 9);
   n ^= n >>> 4;
@@ -25,14 +27,22 @@ export function hash(n) {
   return (n >>> 0) / 4294967296;
 }
 
-export function polyPath(ctx, flat) {
+export function polyPath(ctx: Record<string, any>, flat: number[]) {
   ctx.moveTo(flat[0], flat[1]);
   for (let i = 2; i < flat.length; i += 2) ctx.lineTo(flat[i], flat[i + 1]);
   ctx.closePath();
 }
 
 // A rectangle of ground, filled.
-export function groundRect(ctx, cam, x0, y0, x1, y1, color) {
+export function groundRect(
+  ctx: Ctx,
+  cam: Camera,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  color: string,
+) {
   const p = projectPoly(cam, [x0, x1, x1, x0], [y0, y0, y1, y1], null, 4);
   if (p.length < 6) return false;
   ctx.fillStyle = color;
@@ -44,7 +54,13 @@ export function groundRect(ctx, cam, x0, y0, x1, y1, color) {
 
 // Thin lines on the ground: [[x0, y0, x1, y1], ...], each cut into pieces a metre
 // long so the near plane clips them right.
-export function groundLines(ctx, cam, segs, color, width) {
+export function groundLines(
+  ctx: Ctx,
+  cam: Camera,
+  segs: number[][],
+  color: string,
+  width: number,
+) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineCap = "butt";
@@ -74,7 +90,7 @@ export function groundLines(ctx, cam, segs, color, width) {
 
 // Where the ground meets the sky on the screen: { y, slope } in frame px (a line
 // through x = cam.cx), or null when the camera looks straight down.
-export function horizon(cam) {
+export function horizon(cam: Camera) {
   const hl = Math.hypot(cam.fx, cam.fy);
   if (hl < 0.05) return null;
   const far = 2000;
@@ -90,7 +106,13 @@ export function horizon(cam) {
 }
 
 // A sky from `top` at the frame's top to `low` at the horizon, over the whole frame.
-export function skyGradient(ctx, cam, B, top, low) {
+export function skyGradient(
+  ctx: Ctx,
+  cam: Camera,
+  B: Edges,
+  top: string,
+  low: string,
+) {
   const hz = horizon(cam);
   const y1 = hz ? Math.max(B.top + 1, hz.y) : B.bottom;
   const g = ctx.createLinearGradient(0, B.top, 0, y1);
@@ -108,7 +130,7 @@ export function skyGradient(ctx, cam, B, top, low) {
 
 // A direction from the camera, azimuth from +y toward -x and elevation in degrees, as
 // a point on the frame, or null behind it (the sky's things: clouds, birds, a planet).
-export function skyPoint(cam, azDeg, elDeg) {
+export function skyPoint(cam: Camera, azDeg: number, elDeg: number) {
   const az = (azDeg * Math.PI) / 180,
     el = (elDeg * Math.PI) / 180,
     far = 5000;
@@ -123,14 +145,22 @@ export function skyPoint(cam, azDeg, elDeg) {
 // The depth along the camera of the pitch's middle: things nearer the camera than
 // it are left out (in the wide view they would stand between the camera and the
 // pitch), so whatever is drawn is behind what the pitch shows.
-export function middleDepth(cam) {
+export function middleDepth(cam: Camera) {
   return (0 - cam.px) * cam.fx + (4 - cam.py) * cam.fy + (0 - cam.pz) * cam.fz;
 }
 
 // A thing standing at (x, y) on the ground: its foot on the screen and the frame px a
 // metre is there ({ x, y, s, d }), or null when it is behind the camera, nearer than
 // `nearest` along it, or wholly off the frame for a thing `size` metres across.
-export function standAt(cam, x, y, B, nearest = 0, size = 4, z = 0) {
+export function standAt(
+  cam: Camera,
+  x: number,
+  y: number,
+  B: Edges,
+  nearest = 0,
+  size = 4,
+  z = 0,
+) {
   const p = project(cam, x, y, z);
   if (!p || p[2] < nearest) return null;
   const s = cam.f / p[2];
@@ -146,7 +176,7 @@ export function standAt(cam, x, y, B, nearest = 0, size = 4, z = 0) {
 }
 
 // The ink line for a thing `tall` frame px high at scale kx, in frame px.
-export function inkFor(tall, kx) {
+export function inkFor(tall: number, kx: number) {
   const css = Math.min(
     tune.ink,
     Math.max(tune.inkMin, tall * kx * tune.inkPerM),
@@ -155,7 +185,13 @@ export function inkFor(tall, kx) {
 }
 
 // Fill then ink a path made by `path()`.
-export function inked(ctx, path, fill, ink, w) {
+export function inked(
+  ctx: Record<string, any>,
+  path: (...args: any[]) => any,
+  fill: string | null,
+  ink: string | null,
+  w: number,
+) {
   ctx.beginPath();
   path();
   if (fill) {
@@ -172,20 +208,26 @@ export function inked(ctx, path, fill, ink, w) {
 }
 
 // Things sorted far to near, so nearer ones are drawn over farther ones.
-export function farToNear(cam, things) {
+export function farToNear(cam: Camera, things: Record<string, any>[]) {
   return things
-    .map((t) => ({
+    .map((t: Record<string, any>) => ({
       t,
       d: (t.x - cam.px) * cam.fx + (t.y - cam.py) * cam.fy - cam.pz * cam.fz,
     }))
-    .sort((a, b) => b.d - a.d)
-    .map((e) => e.t);
+    .sort((a: Record<string, any>, b: Record<string, any>) => b.d - a.d)
+    .map((e: Record<string, any>) => e.t);
 }
 
 // ---------- things ----------
 
 // A pine: a trunk and three stacked tiers, snow on each tier's top when `snow`.
-export function pine(ctx, at, h, kx, c) {
+export function pine(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  h: number,
+  kx: number,
+  c: Record<string, any>,
+) {
   const s = at.s * h; // its height in frame px
   if (s * kx < 3) return;
   const w = inkFor(s, kx);
@@ -235,7 +277,14 @@ export function pine(ctx, at, h, kx, c) {
 }
 
 // A bare birch: a pale trunk with dark marks and a few bare branches.
-export function birch(ctx, at, h, kx, c, seed = 1) {
+export function birch(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  h: number,
+  kx: number,
+  c: { bark: string; ink: string },
+  seed = 1,
+) {
   const s = at.s * h;
   if (s * kx < 3) return;
   const w = inkFor(s, kx);
@@ -272,7 +321,12 @@ export function birch(ctx, at, h, kx, c, seed = 1) {
 }
 
 // A traffic cone (the Kid line's ends): orange with a white band.
-export function cone(ctx, at, kx, c) {
+export function cone(
+  ctx: Ctx,
+  at: Record<string, any>,
+  kx: number,
+  c: Record<string, any>,
+) {
   const s = at.s * 0.3;
   if (s * kx < 3) return;
   const w = inkFor(s * 3, kx);
@@ -313,7 +367,13 @@ export function cone(ctx, at, kx, c) {
 //   oak(ctx, at, h, kx, c, seed)      one tree
 //   oaks(ctx, trees, kx, c)           many ([{ at, h, seed }], far to near) in four
 //                                     fills: a tree line costs what one tree does
-function oakCrown(x, y, s, seed, out) {
+function oakCrown(
+  x: number,
+  y: number,
+  s: number,
+  seed: number,
+  out: number[],
+) {
   const cy = y - s * 0.66,
     R = s * 0.3;
   for (let i = 0; i < 4; i++) {
@@ -327,7 +387,7 @@ function oakCrown(x, y, s, seed, out) {
   }
   out.push(x, cy - R * 0.25, R * 0.7);
 }
-function oakTrunk(ctx, x, y, s) {
+function oakTrunk(ctx: Ctx, x: number, y: number, s: number) {
   const tw = s * 0.055;
   ctx.moveTo(x - tw * 1.3, y);
   ctx.lineTo(x - tw, y - s * 0.42);
@@ -335,7 +395,7 @@ function oakTrunk(ctx, x, y, s) {
   ctx.lineTo(x + tw * 1.3, y);
   ctx.closePath();
 }
-function rounds(ctx, R, grow, k = 1, dx = 0, dy = 0) {
+function rounds(ctx: Ctx, R: number[], grow: number, k = 1, dx = 0, dy = 0) {
   for (let i = 0; i < R.length; i += 3) {
     const r = R[i + 2] * k + grow,
       x = R[i] + R[i + 2] * dx,
@@ -344,7 +404,12 @@ function rounds(ctx, R, grow, k = 1, dx = 0, dy = 0) {
     ctx.arc(x, y, r, 0, Math.PI * 2);
   }
 }
-export function oaks(ctx, trees, kx, c) {
+export function oaks(
+  ctx: Ctx,
+  trees: Record<string, any>[],
+  kx: number,
+  c: { ink: string; leaf: string; lit: string; trunk: string },
+) {
   const R: any[] = [];
   let w = 0;
   ctx.beginPath();
@@ -375,6 +440,13 @@ export function oaks(ctx, trees, kx, c) {
   rounds(ctx, R, 0, 0.55, -0.18, -0.22);
   ctx.fill();
 }
-export function oak(ctx, at, h, kx, c, seed = 1) {
+export function oak(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  h: number,
+  kx: number,
+  c: { ink: string; leaf: string; lit: string; trunk: string },
+  seed = 1,
+) {
   oaks(ctx, [{ at, h, seed }], kx, c);
 }

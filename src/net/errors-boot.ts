@@ -9,7 +9,7 @@ import { crumb, detail, pageContext } from "./crumbs.ts";
 import { ErrorReporter, errorsEnabled, modeOf, platformOf } from "./errors.ts";
 
 // A press on a button or link that the game names in code (`data-test`): its id.
-function tapped(event) {
+function tapped(event: Record<string, any>) {
   const el = event.target?.closest?.("[data-test]");
   if (el) crumb("tap", el.getAttribute("data-test"));
 }
@@ -35,7 +35,7 @@ try {
       // this page's pitch code, taken out of anything sent (errors.ts errorReport)
       codes: [pitchCode(location.pathname)].filter(Boolean),
     },
-    onReport: caught ? (r) => caught.push(r) : null,
+    onReport: caught ? (r: any) => caught.push(r) : null,
     detail: () => detail({ base: pageContext(window) }),
   }).listen(window);
   document.addEventListener("click", tapped, { capture: true, passive: true });

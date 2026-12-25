@@ -28,14 +28,14 @@ export const PIN_WORDS = wordTable({
   back: "BACK",
   title: "A pitch with a PIN",
   label: "PIN",
-  line: (scene, host) =>
+  line: (scene: string, host: string | null) =>
     [scene, phrase("PIN"), host ? sentence`${host} playing` : null]
       .filter(Boolean)
       .join(" · "),
-  has: (host) =>
+  has: (host: string | null) =>
     host ? sentence`Ask ${host} for it.` : phrase("Ask the host for it."),
   wrong: () => phrase("That is not it."),
-  wait: (min) =>
+  wait: (min: number) =>
     sentence`Too many tries. Try again in ${min} minute${min === 1 ? "" : "s"}.`,
   join: "JOIN",
   watch: "JUST WATCH",
@@ -58,11 +58,11 @@ export const PIN_WORDS = wordTable({
 });
 const W = PIN_WORDS;
 
-export const isPin = (t) => typeof t === "string" && /^\d{4}$/.test(t);
+export const isPin = (t: string) => typeof t === "string" && /^\d{4}$/.test(t);
 
 // A pitch's line as text with a lock before its "PIN" (the Join board: "Beach · 🔒 PIN ·
 // Sam playing"): the parts as nodes for an element's replaceChildren.
-export function withLock(text) {
+export function withLock(text: string) {
   const parts = String(text ?? "").split(" · ");
   return parts
     .flatMap((p, i) => [
@@ -103,7 +103,7 @@ export function lockIcon() {
 
 // pitch: { name, scene, host } from the refusal (PROTOCOL.md 4c), any of them null
 export function pinGate(
-  root,
+  root: any,
   {
     pitch = null,
     onJoin,
@@ -137,7 +137,7 @@ export function pinGate(
     },
     boxes,
   );
-  const key = (k, label: any = k) =>
+  const key = (k: string, label: any = k) =>
     h(
       "button.pin-key",
       {
@@ -216,7 +216,7 @@ export function pinGate(
     });
     joinBtn.disabled = digits.length !== 4 || Date.now() < waitUntil;
   }
-  function press(k) {
+  function press(k: string) {
     if (k === "back") digits = digits.slice(0, -1);
     else if (/^\d$/.test(k) && digits.length < 4) digits += k;
     draw();
@@ -226,7 +226,7 @@ export function pinGate(
     joinBtn.disabled = true;
     onJoin(digits);
   }
-  const onKey = (e) => {
+  const onKey = (e: any) => {
     if (/^\d$/.test(e.key)) press(e.key);
     else if (e.key === "Backspace") press("back");
     else if (keyNamed("submit", e)) {
@@ -249,7 +249,7 @@ export function pinGate(
   return {
     el: scrim,
     // the pitch's answer to a join: needed (first), wrong (the digits stay), wait
-    ask(why, retry: any = null) {
+    ask(why: string, retry: any = null) {
       if (why === "wrong") {
         said.textContent = W.wrong(host);
         said.hidden = false;
@@ -274,7 +274,7 @@ export function pinGate(
   };
 }
 
-function safeSceneName(id) {
+function safeSceneName(id: string | null | undefined) {
   try {
     return sceneName(id);
   } catch {

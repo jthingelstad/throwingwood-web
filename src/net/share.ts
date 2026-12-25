@@ -19,6 +19,8 @@
 // version and `client: "web"` (checked by the server, then dropped: never stored, as
 // the iPhone's "ios" is not). No hashes, no member id, no clock of this browser's. The
 // match's own start, with the day and time it began, is part of the first snapshot.
+import type { Action } from "../engine/answers.ts";
+import type { Names } from "../game/names.ts";
 import type { ApiAnswers } from "./api-answers.ts";
 import { wordTable } from "../game/translate.ts";
 import { apiCall, asciiJson } from "./api.ts";
@@ -87,7 +89,11 @@ const FINAL = new Set(["engine", "does-not-replay", "too-long"]);
 // `ok` or `default`), or (engine 3.0.1 on) the signed-in player's own typed name,
 // `profile`, in the engine's shape. A guest's card offers only the name row. names: the
 // engine's door (src/game/names.ts).
-export function nameProblem(names, name, profile: any = null) {
+export function nameProblem(
+  names: Names,
+  name: string | null,
+  profile: any = null,
+) {
   if (typeof name !== "string") return "pick";
   if (names.passes("player", name)) return null;
   if (name !== profile) return "pick";
@@ -101,7 +107,7 @@ export function nameProblem(names, name, profile: any = null) {
 // nameAllowed; Jamie, 2026-12-10: account holders are their own name everywhere); on an
 // older engine the engine's made name for it (names.classic). { name, typed } (`typed`: the stand-in, not the profile's own) or null
 // with no profile, or when no made name can be found (the guest's row then).
-export function profileShareName(names, profile) {
+export function profileShareName(names: any, profile: string | null) {
   if (typeof profile !== "string" || !profile) return null;
   if (names.passes("player", profile)) return { name: profile, typed: false };
   const own = names.typed?.("player", profile);
@@ -117,7 +123,7 @@ export function profileShareName(names, profile) {
 // What the name row starts with: the name the match was played under when it is a
 // generated name (the device's, since names are generated), else `fallback` (the
 // device's name now).
-export function nameFromMatch(names, start, fallback) {
+export function nameFromMatch(names: Names, start: string, fallback: string) {
   try {
     const n = JSON.parse(start)?.opts?.teams?.A?.name;
     return typeof n === "string" && names.valid("player", n).ok ? n : fallback;
@@ -166,7 +172,7 @@ export function shareMessage({
   const out = engine.call("renameStart", {
     start: trail.start,
     names: { A: name },
-    log: trail.actions.map((a) => ({ a })),
+    log: trail.actions.map((a: Action) => ({ a })),
   });
   const log = Array.isArray(out.log) ? out.log : [];
   const g = {
@@ -176,7 +182,8 @@ export function shareMessage({
     log,
     end: {
       winner: need.winner?.winner ?? null,
-      throws: log.filter((e) => e?.a?.type === "throw").length,
+      throws: log.filter((e: Record<string, any>) => e?.a?.type === "throw")
+        .length,
     },
   };
   const message = { t: "share", id, g };
@@ -189,8 +196,12 @@ export function shareMessage({
     return { why: "too-long", bytes };
   const hashes = Array.isArray(trail.hashes) ? trail.hashes : [];
   const kept =
-    asciiJson(log.map((e, i) => ({ a: e.a, h: hashes[i] ?? "" }))).length +
-    asciiJson(trail.now ?? "").length;
+    asciiJson(
+      log.map((e: Record<string, any>, i: number) => ({
+        a: e.a,
+        h: hashes[i] ?? "",
+      })),
+    ).length + asciiJson(trail.now ?? "").length;
   // a margin for the name's length in the last snapshot, which is the one picked
   if (Number.isFinite(LOG_BUDGET) && kept - 4096 > LOG_BUDGET)
     return { why: "too-long", bytes };
@@ -242,7 +253,7 @@ export function shareStart() {
   };
 }
 
-export function shareStep(s, e) {
+export function shareStep(s: Record<string, any>, e: Action) {
   switch (e.type) {
     case "open":
       // the card opened again: a refusal that may pass later starts over
@@ -300,11 +311,11 @@ export function shareStep(s, e) {
   }
 }
 
-const known = (why) =>
+const known = (why: string) =>
   typeof why === "string" && why in SHARE_WORDS.why ? why : "unavailable";
 
 // What the card shows for a state.
-export function shareView(s) {
+export function shareView(s: Record<string, any>) {
   const W = SHARE_WORDS;
   const view = {
     phase: s.phase,

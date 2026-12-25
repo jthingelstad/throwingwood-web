@@ -38,9 +38,9 @@ export const hudTune = {
 
 // g: linearGeometry of the box (with the summon's offset); alpha: the fade.
 export function drawThrowHud(
-  ctx,
-  g,
-  st,
+  ctx: Record<string, any>,
+  g: Record<string, any>,
+  st: Record<string, any>,
   {
     alpha = 1,
     mono = false,
@@ -67,7 +67,7 @@ export function drawThrowHud(
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.lineCap = "round";
-  const soft = (fn) => {
+  const soft = (fn: (...args: any[]) => any) => {
     if (!mono) {
       ctx.shadowColor = t.shadow;
       ctx.shadowBlur = 4;
@@ -78,9 +78,9 @@ export function drawThrowHud(
   };
   const light = mono ? "#ffffff" : t.light;
   const dark = "#000000";
-  const solid = (a) => (mono ? 1 : edge ? t.edgeAlpha : a);
+  const solid = (a: number) => (mono ? 1 : edge ? t.edgeAlpha : a);
   // the dark under a mark: a line of its own width, or a box
-  const under = (width, path) => {
+  const under = (width: number, path: (...args: any[]) => any) => {
     if (!edge) return;
     ctx.globalAlpha = alpha * t.edgeAlpha;
     ctx.strokeStyle = t.edgeColor;
@@ -89,7 +89,7 @@ export function drawThrowHud(
     path();
     ctx.stroke();
   };
-  const underBox = (w, y1, y2) => {
+  const underBox = (w: number, y1: number, y2: number) => {
     if (!edge) return;
     ctx.globalAlpha = alpha * t.edgeAlpha;
     ctx.fillStyle = t.edgeColor;
@@ -103,7 +103,7 @@ export function drawThrowHud(
     );
     ctx.fill();
   };
-  const across = (w, y) => () => {
+  const across = (w: number, y: number) => () => {
     ctx.moveTo(x - w, y);
     ctx.lineTo(x + w, y);
   };
@@ -313,13 +313,17 @@ export const ghostTune = {
   alpha: 0.6, // the ghost display, under the real one's
 };
 
-const ghostBands = (st) => ({
+const ghostBands = (st: Record<string, any>) => ({
   back: ((st.powerLo ?? 90) + (st.powerHi ?? 110)) / 2,
   rel: ((st.releaseLo ?? 50) + (st.releaseHi ?? 70)) / 2,
 });
 
 // The ghost's moments (s): THROW's tap, POWER's tap, the RELEASE tap, the loop's end.
-export function ghostTimes(st, sweep, descent) {
+export function ghostTimes(
+  st: Record<string, any>,
+  sweep: number,
+  descent: number | undefined,
+) {
   const t = ghostTune;
   const { back, rel } = ghostBands(st);
   const thrown = t.in + t.press;
@@ -328,7 +332,11 @@ export function ghostTimes(st, sweep, descent) {
   return { thrown, power, release, length: release + t.after + t.rest };
 }
 
-export function ghostLength(st, sweep, descent) {
+export function ghostLength(
+  st: Record<string, any>,
+  sweep: number,
+  descent: number | undefined,
+) {
   return ghostTimes(st, sweep, descent).length;
 }
 
@@ -336,15 +344,22 @@ export function ghostLength(st, sweep, descent) {
 // release, "done"), finger: 0..1 shown, down: the fingertip pressed, tap: 0..1 the
 // tap's ring, alpha }.
 export function ghostAt(
-  t,
-  st,
-  sweep,
+  t: number,
+  st: Record<string, any>,
+  sweep: number,
   { reduced = false, descent }: { reduced?: boolean; descent?: any } = {},
 ) {
   const g = ghostTune;
   const { back, rel } = ghostBands(st);
   const T = ghostTimes(st, sweep, descent);
-  const frame = (arm, step, finger, down, tap = 0, alpha = 1) => ({
+  const frame = (
+    arm: number,
+    step: string,
+    finger: number,
+    down: boolean,
+    tap = 0,
+    alpha = 1,
+  ) => ({
     arm,
     back: step === "tap" || step === "done" ? back : Math.max(0, -arm),
     step,
@@ -391,10 +406,10 @@ export const GHOST_WORDS = wordTable({
 // finger: false leaves the fingertip and its taps out (the game on touch, where the
 // THROW button shows the taps itself).
 export function drawThrowGhost(
-  ctx,
-  g,
-  st,
-  f,
+  ctx: Record<string, any>,
+  g: Record<string, any>,
+  st: Record<string, any>,
+  f: Record<string, any>,
   {
     alpha = 1,
     mono = false,

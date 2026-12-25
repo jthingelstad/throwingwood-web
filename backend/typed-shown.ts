@@ -12,4 +12,5 @@
 import { typedOutline } from "./pitch-server/names.ts";
 import { badWord } from "./api/typed-names.ts";
 
-export const typedShown = (text) => typedOutline(text) && !badWord(text);
+export const typedShown = (text: string) =>
+  typedOutline(text) && !badWord(text);

@@ -18,7 +18,7 @@ import { TagLine } from "./tag-line.tsx";
 export { COPIED_MS, TAG_LINE_TEXT, TagLine } from "./tag-line.tsx";
 
 export function tagLine(
-  tag,
+  tag: string | null,
   {
     test = "tag-line",
     clipboard = null,

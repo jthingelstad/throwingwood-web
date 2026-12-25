@@ -8,7 +8,7 @@ const KEY = "kubb.unsent.";
 const KEEP_MS = 30 * 24 * 3600 * 1000;
 
 export function unsentStore(
-  code,
+  code: string,
   {
     storage = null,
     now = () => Date.now(),
@@ -27,7 +27,7 @@ export function unsentStore(
         return null;
       }
     },
-    put(member, n, list) {
+    put(member: string, n: number | null, list: Record<string, any>[]) {
       try {
         if (list.length)
           store().setItem(slot, JSON.stringify({ member, n, list, at: now() }));

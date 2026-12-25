@@ -14,10 +14,12 @@ export function carriedLookup({
   engine,
   sources,
 }: { carried?: any; engine?: any; sources?: any } = {}) {
-  if (typeof carried === "function") return (mm) => carried(mm) ?? null;
+  if (typeof carried === "function")
+    return (mm: string | null) => carried(mm) ?? null;
   if (carried && typeof carried === "object")
-    return (mm) =>
+    return (mm: string | number) =>
       Object.prototype.hasOwnProperty.call(carried, mm) ? carried[mm] : null;
   const own = majorMinor(engine);
-  return (mm) => (own && mm === own ? { engine, sources } : null);
+  return (mm: string | null) =>
+    own && mm === own ? { engine, sources } : null;
 }

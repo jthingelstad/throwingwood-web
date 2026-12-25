@@ -3,7 +3,7 @@
 export const STATS_PATH = "/pitchside/stats/";
 const scoreKey = "kubb:pitchside:incoming";
 
-export function openScore(text) {
+export function openScore(text: string) {
   const tab = window.open("about:blank", "_blank");
   if (!tab) throw new Error("The browser blocked the stats tab.");
   try {

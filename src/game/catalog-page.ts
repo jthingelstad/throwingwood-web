@@ -13,11 +13,11 @@ const coming = new Map<any, any>();
 const RETRY_MS = [1000, 3000, 9000];
 
 // The words of this language are in the catalogs.
-export const wordsReady = (code) => here.has(code) || !loaders[code];
+export const wordsReady = (code: string) => here.has(code) || !loaders[code];
 
 // Fetch a language's words. True when they are in, false when they could not be had
 // (a later call tries again).
-export function loadWords(code) {
+export function loadWords(code: string) {
   if (wordsReady(code)) return Promise.resolve(true);
   if (!coming.has(code))
     coming.set(
@@ -27,7 +27,7 @@ export function loadWords(code) {
   return coming.get(code);
 }
 
-async function fetchWords(code) {
+async function fetchWords(code: string) {
   for (let tries = 0; ; tries++)
     try {
       const { default: words } = await loaders[code]();
@@ -42,7 +42,7 @@ async function fetchWords(code) {
     }
 }
 
-function put(code, words) {
+function put(code: string, words: any) {
   for (const [name, into] of Object.entries({ phrases, sentences, extras }))
     for (const [english, text] of Object.entries(words[name] ?? {}))
       (into[english] ??= {})[code] = text;

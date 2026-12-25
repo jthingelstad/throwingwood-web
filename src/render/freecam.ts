@@ -22,6 +22,7 @@
 // Everything here is pure: no DOM, no engine. src/game/free-camera.ts turns the mouse,
 // fingers and keys into calls on it.
 
+import type { Camera } from "../engine/answers.ts";
 const D = Math.PI / 180;
 
 export const freeTune = {
@@ -47,11 +48,12 @@ export const freeTune = {
   pitchMinSin: 0.3, // the ground under a vertical drag never moves faster than 1/this
 };
 
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
 
 // The orbit a core camera stands on: the eye and the point it looks at (lx, ly, lz,
 // which core/camera's lookAt keeps), so cameraOf(orbitOf(c), c) is c again.
-export function orbitOf(c) {
+export function orbitOf(c: Camera) {
   const tx = c.lx ?? c.px + c.fx,
     ty = c.ly ?? c.py + c.fy,
     tz = c.lz ?? c.pz + c.fz;
@@ -70,7 +72,7 @@ export function orbitOf(c) {
 }
 
 // The same orbit held inside the limits: a new object.
-export function clampOrbit(o, t: any = freeTune) {
+export function clampOrbit(o: Record<string, any>, t: any = freeTune) {
   const tx = clamp(o.tx, t.box.x0, t.box.x1);
   const ty = clamp(o.ty, t.box.y0, t.box.y1);
   const tz = o.tz;
@@ -86,7 +88,7 @@ export function clampOrbit(o, t: any = freeTune) {
 }
 
 // An angle in (-pi, pi].
-export function wrap(a) {
+export function wrap(a: number) {
   let r = a % (2 * Math.PI);
   if (r <= -Math.PI) r += 2 * Math.PI;
   if (r > Math.PI) r -= 2 * Math.PI;
@@ -94,7 +96,7 @@ export function wrap(a) {
 }
 
 // The eye of an orbit, [x, y, z].
-export function eyeOf(o) {
+export function eyeOf(o: Record<string, any>) {
   const c = Math.cos(o.pitch);
   return [
     o.tx + o.dist * c * Math.cos(o.yaw),
@@ -104,7 +106,15 @@ export function eyeOf(o) {
 }
 
 // core/camera's lookAt, the same arithmetic: the right vector level, up = right x forward.
-export function lookAt(c, px, py, pz, tx, ty, tz) {
+export function lookAt(
+  c: Record<string, any>,
+  px: number,
+  py: number,
+  pz: number,
+  tx: number,
+  ty: number,
+  tz: number,
+) {
   c.px = px;
   c.py = py;
   c.pz = pz;
@@ -137,7 +147,7 @@ export function lookAt(c, px, py, pz, tx, ty, tz) {
 
 // The camera an orbit gives, with `lens`'s f, cx and cy (the wide camera's): a new
 // table of camera.new()'s shape, which the renderer draws through as it does any.
-export function cameraOf(o, lens) {
+export function cameraOf(o: Record<string, any>, lens: Camera) {
   const [px, py, pz] = eyeOf(o);
   const c = lookAt({}, px, py, pz, o.tx, o.ty, o.tz);
   c.f = lens.f;
@@ -149,19 +159,19 @@ export function cameraOf(o, lens) {
 // ---------- moves (each returns a new orbit, clamped) ----------
 
 // Turn round the point (yaw) and raise or lower the eye over it (pitch).
-export function turn(o, dyaw, dpitch) {
+export function turn(o: Record<string, any>, dyaw: number, dpitch: number) {
   return clampOrbit({ ...o, yaw: o.yaw + dyaw, pitch: o.pitch + dpitch });
 }
 
 // Closer (factor < 1) or farther (factor > 1).
-export function zoom(o, factor) {
+export function zoom(o: Record<string, any>, factor: number) {
   if (!(factor > 0)) return o;
   return clampOrbit({ ...o, dist: o.dist * factor });
 }
 
 // Move the point it looks at over the ground: `right` m to the screen's right and
 // `ahead` m away from the eye, both level.
-export function move(o, right, ahead) {
+export function move(o: Record<string, any>, right: number, ahead: number) {
   const s = Math.sin(o.yaw),
     c = Math.cos(o.yaw);
   // right is (-sin yaw, cos yaw); ahead, from the eye to the point, is (-cos, -sin)
@@ -175,15 +185,24 @@ export function move(o, right, ahead) {
 // A drag of the pitch by (dx, dy) frame px with lens length f: the ground under the
 // finger goes with it, as near as one point turned about allows (the scale at that
 // point's depth; a vertical drag spread by the view's slant).
-export function drag(o, dx, dy, f) {
+export function drag(
+  o: Record<string, any>,
+  dx: number,
+  dy: number,
+  f: number,
+) {
   const perPx = o.dist / Math.max(1, f);
   const sin = Math.max(freeTune.pitchMinSin, Math.sin(o.pitch));
   return move(o, -dx * perPx, (dy * perPx) / sin);
 }
 
 // The way between two orbits at t (0..1), turning the short way round.
-export function mixOrbit(a, b, t) {
-  const m = (x, y) => x + (y - x) * t;
+export function mixOrbit(
+  a: Record<string, any>,
+  b: Record<string, any>,
+  t: number,
+) {
+  const m = (x: number, y: number) => x + (y - x) * t;
   return {
     yaw: wrap(a.yaw + wrap(b.yaw - a.yaw) * t),
     pitch: m(a.pitch, b.pitch),
@@ -195,7 +214,7 @@ export function mixOrbit(a, b, t) {
 }
 
 // Two orbits the same to within a hair (the eye within a millimetre).
-export function sameOrbit(a, b) {
+export function sameOrbit(a: Record<string, any>, b: Record<string, any>) {
   if (!a || !b) return a === b;
   const ea = eyeOf(a),
     eb = eyeOf(b);
@@ -208,7 +227,12 @@ export function sameOrbit(a, b) {
 // Two fingers from (a0, b0) to (a1, b1), CSS px [x, y] each: how far apart they spread
 // (scale, > 1 apart), how much they turned (radians, clockwise on the screen positive)
 // and how far their middle moved.
-export function twoFingers(a0, b0, a1, b1) {
+export function twoFingers(
+  a0: number[],
+  b0: number[],
+  a1: number[],
+  b1: number[],
+) {
   const d0 = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
   const d1 = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]);
   const t0 = Math.atan2(b0[1] - a0[1], b0[0] - a0[0]);

@@ -10,16 +10,17 @@
 //   w.remove()  takes the widget away
 let loading: any = null;
 
-export function loadTurnstile(script, doc: any = globalThis.document) {
-  if (globalThis.turnstile) return Promise.resolve(globalThis.turnstile);
+export function loadTurnstile(script: any, doc: any = globalThis.document) {
+  if ((globalThis as any).turnstile)
+    return Promise.resolve((globalThis as any).turnstile);
   if (loading) return loading;
   loading = new Promise((resolve, reject) => {
     const tag = doc.createElement("script");
     tag.src = script;
     tag.async = true;
     tag.onload = () =>
-      globalThis.turnstile
-        ? resolve(globalThis.turnstile)
+      (globalThis as any).turnstile
+        ? resolve((globalThis as any).turnstile)
         : reject(new Error("Turnstile did not start"));
     tag.onerror = () => {
       loading = null;
@@ -32,7 +33,7 @@ export function loadTurnstile(script, doc: any = globalThis.document) {
 }
 
 export async function mountTurnstile(
-  el,
+  el: any,
   {
     sitekey,
     script,
@@ -52,7 +53,7 @@ export async function mountTurnstile(
     sitekey,
     action: "signin",
     appearance: "always",
-    callback: (token) => onToken(token),
+    callback: (token: any) => onToken(token),
     "expired-callback": () => onLost?.(),
     "error-callback": () => {
       onLost?.();

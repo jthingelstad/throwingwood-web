@@ -4,7 +4,11 @@ export const MAX_BYTES = 256 * 1024;
 export const MAX_LINE_BYTES = 8 * 1024;
 export const TOO_LARGE = "Choose a score sheet of 256 KiB or less.";
 
-export function readReport(text, workerURL, { signal }: { signal?: any } = {}) {
+export function readReport(
+  text: string,
+  workerURL: any,
+  { signal }: { signal?: any } = {},
+) {
   return new Promise((resolve, reject) => {
     signal?.throwIfAborted();
     if (typeof text !== "string" || text.length > MAX_BYTES)
@@ -19,7 +23,7 @@ export function readReport(text, workerURL, { signal }: { signal?: any } = {}) {
       () => finish(null, new Error("This score sheet took too long to read.")),
       10000,
     );
-    function finish(report, error?) {
+    function finish(report: any, error?: any) {
       clearTimeout(timer);
       signal?.removeEventListener("abort", abort);
       worker.terminate();

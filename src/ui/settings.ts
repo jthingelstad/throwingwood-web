@@ -1,3 +1,4 @@
+import type { Names } from "../game/names.ts";
 import { learning } from "../game/hand-learning.ts";
 import { phrase, wordRows, wordTable } from "../game/translate.ts";
 import { language, LANGUAGES } from "../game/language.ts";
@@ -63,7 +64,7 @@ export const SETTINGS_TEXT = wordTable({
 // with "Change your name in Settings.", no CHANGE (`<key>-name-text`, `<key>-name-note`),
 // and SETTINGS (`<key>-name-settings`) when `settings` opens them.
 export function youRow(
-  key,
+  key: string,
   {
     names,
     name,
@@ -89,7 +90,7 @@ export function youRow(
         text: name,
         label: phrase("Your name"),
         key: `${key}-name`,
-        onChange: (t) => setName?.(t),
+        onChange: (t: any) => setName?.(t),
       })
     : guestName(key, name, settings);
   const fixed = h("span.name-text", { "data-test": `${key}-profile-name` });
@@ -110,7 +111,7 @@ export function youRow(
     row.el,
     mine,
   );
-  const show = (p) => {
+  const show = (p: string | null) => {
     const on = typeof p === "string" && p !== "";
     row.el.hidden = on;
     mine.hidden = !on;
@@ -119,7 +120,7 @@ export function youRow(
   show(profile);
   return {
     el,
-    setName(v) {
+    setName(v: string) {
       row.set(v);
     },
     setProfile: show,
@@ -128,7 +129,11 @@ export function youRow(
 
 // A guest's name where it is not changed (a pitch, the solo card, the share card): the
 // name, where to change it and, when `settings` is given, SETTINGS to go there.
-export function guestName(key, name, settings) {
+export function guestName(
+  key: string,
+  name: string,
+  settings: ((...args: any[]) => any) | undefined,
+) {
   const text = h("span.name-text", { "data-test": `${key}-name-text` }, name);
   return {
     el: h(
@@ -153,7 +158,7 @@ export function guestName(key, name, settings) {
         SETTINGS_TEXT.inSettings,
       ),
     ),
-    set(v) {
+    set(v: string) {
       if (typeof v === "string") text.textContent = v;
     },
   };
@@ -176,8 +181,8 @@ export const SOUND = wordRows([
 // name (src/game/profile.ts), or null; with one there is no name row (the name is the
 // profile's, changed with EDIT PROFILE).
 export function deviceRows(
-  dev,
-  render,
+  dev: Record<string, any>,
+  render: (...args: any[]) => any,
   {
     profile = dev.profile,
     nameRow: withName = true,
@@ -193,9 +198,15 @@ export function deviceRows(
       text: dev.name,
       label: phrase("Your name"),
       key: "settings-name",
-      onChange: (t) => dev.setName(t),
+      onChange: (t: any) => dev.setName(t),
     });
-  const row = (test, label, control, note: any = null, noteTest: any = null) =>
+  const row = (
+    test: string,
+    label: string,
+    control: any,
+    note: any = null,
+    noteTest: any = null,
+  ) =>
     h(
       "div.opt",
       { "data-test": test },
@@ -296,11 +307,11 @@ export function deviceRows(
 // The same settings with no game around them: read from and written to the prefs
 // the game reads when it starts (src/game/game.ts, src/game/sound.ts). names: the
 // engine's door (src/game/names.ts).
-export function prefsDevice(store: any = prefs, names, hand4 = false) {
+export function prefsDevice(store: any = prefs, names: Names, hand4 = false) {
   return {
     names,
     name: loadName(store, names),
-    setName(t) {
+    setName(t: string) {
       this.name = saveName(store, names, t);
     },
     // the signed-in player's profile name, or null (src/game/profile.ts)
@@ -308,25 +319,25 @@ export function prefsDevice(store: any = prefs, names, hand4 = false) {
       return profileName();
     },
     meterSide: store.get("meterSide", "right") === "left" ? "left" : "right",
-    setMeterSide(v) {
+    setMeterSide(v: string) {
       this.meterSide = v === "left" ? "left" : "right";
       store.set("meterSide", this.meterSide);
     },
     throwLevel: hand4 ? loadHand(store) : loadThrow(store),
-    setThrowLevel(v) {
+    setThrowLevel(v: string) {
       const previous = this.throwLevel;
       this.throwLevel = saveThrow(store, v, hand4);
       if (hand4 && this.throwLevel !== previous) learning.levelChanged();
     },
     muted: !!store.get("muted", false),
-    setMuted(on) {
+    setMuted(on: boolean) {
       this.muted = !!on;
       store.set("muted", this.muted);
     },
     // Haptics: the king's buzz, where the device can vibrate (src/game/king-moment.ts)
     haptics: hapticsOn(store),
     setHaptics: canVibrate()
-      ? function (this: any, on) {
+      ? function (this: any, on: any) {
           this.haptics = !!on;
           store.set("haptics", on ? "on" : "off");
         }
@@ -337,7 +348,7 @@ export function prefsDevice(store: any = prefs, names, hand4 = false) {
 // /settings/: the device's settings as a card of their own, reached from the gear on
 // the web game's page, with DONE back to it. The engine is loaded for the names only.
 export function openSettingsPage(
-  root,
+  root: any,
   {
     home,
     names,
@@ -355,7 +366,7 @@ export function openSettingsPage(
     heading: "h1",
   });
   root.append(h("div.scrim", body.el));
-  const esc = (e) => {
+  const esc = (e: any) => {
     if (keyNamed("back", e)) home();
   };
   window.addEventListener("keydown", esc);
@@ -367,7 +378,7 @@ export function openSettingsPage(
 // "Settings" and BACK in its head, its own history entry, the device's rows under it.
 // The /settings/ page (openSettingsPage) stays for links from elsewhere.
 export function openSettingsOver(
-  root,
+  root: any,
   {
     names,
     release = null,
@@ -391,7 +402,7 @@ export function openSettingsOver(
     test: "settings-over",
     page: () => openSettingsOver(root, { names, release, onClose, hand4 }),
     body: [card.el],
-    onClose: (why) => {
+    onClose: (why: any) => {
       card.destroy?.();
       onClose?.(why);
     },
@@ -402,7 +413,10 @@ export function openSettingsOver(
 // A guest's name on Settings (the Settings board, 3.0 polish): the grey guest face, the
 // name and SHUFFLE, which spins a new one from the engine's words
 // (names.roll("player")); "A name we picked for you. Players see it on the pitch."
-export function guestNameRow(dev, render) {
+export function guestNameRow(
+  dev: Record<string, any>,
+  render: (...args: any[]) => any,
+) {
   const face = faceImg({}, 40);
   face.classList.add("you-face");
   return h(
@@ -465,7 +479,7 @@ export function languageRow() {
       : language.missing
         ? localize("language.missing")
         : null,
-    onPick: (value) =>
+    onPick: (value: string) =>
       language.select(value === "auto" ? null : value, openedFor),
     // under the language, while the game speaks another than its own
     wrong:
@@ -488,7 +502,7 @@ export function languageRow() {
 // onWrong: opens the feedback card about a translation (src/ui/report.ts), or null.
 // inPage: inside a page that has its own head (openSettingsOver): no title and no DONE
 export function settingsCard(
-  dev,
+  dev: Record<string, any>,
   {
     done,
     release = null,
@@ -639,9 +653,9 @@ export function settingsCard(
 // A row's segmented bar (src/ui/seg.ts). key: the row's data-key (the Scene row's
 // swatches; the keyboard's focus kept across a redraw).
 export function seg(
-  choices,
-  value,
-  onPick,
+  choices: string[][],
+  value: string,
+  onPick: (...args: any[]) => any,
   key: any = null,
   label: any = null,
   disabled = false,

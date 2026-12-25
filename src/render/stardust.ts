@@ -21,11 +21,13 @@
 //
 // The pool is fixed (struct of arrays, `cap` particles): nothing is
 // allocated per frame, and a full pool drops new dust rather than old.
+import type { Ctx } from "./types.ts";
+import type { Camera } from "../engine/answers.ts";
 import { drawGlow } from "./glow.ts";
 
 const KIND = { trail: 0, spin: 1, puff: 2, king: 3, ground: 4 };
 
-function mulberry(seed) {
+function mulberry(seed: number) {
   let a = seed >>> 0 || 1;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -74,7 +76,7 @@ export class Stardust {
   declare peak: number;
   declare flashColor: any;
 
-  constructor(cfg) {
+  constructor(cfg: Record<string, any>) {
     this.cfg = cfg;
     const cap = (this.cap = cfg.cap);
     this.x = new Float32Array(cap);
@@ -123,13 +125,17 @@ export class Stardust {
     this.hasPrev = false;
   }
 
-  watch(rec) {
+  watch(rec: Record<string, any>) {
     const tl = rec?.timeline || {};
     this.pid = rec?.projectile?.id ?? null;
     this.pkind = rec?.projectile?.kind ?? null;
-    this.contacts = (tl.contacts || []).slice().sort((a, b) => a.t - b.t);
+    this.contacts = (tl.contacts || [])
+      .slice()
+      .sort((a: Record<string, any>, b: Record<string, any>) => a.t - b.t);
     this.ci = 0;
-    const king = (tl.bursts || []).find((b) => b.kind === "king");
+    const king = (tl.bursts || []).find(
+      (b: Record<string, any>) => b.kind === "king",
+    );
     this.kingT = king ? king.start : null;
     this.kingDone = false;
     this.landT = tl.batonLanding ? tl.batonLanding.t : null;
@@ -142,7 +148,18 @@ export class Stardust {
     this.rng = mulberry(Math.round((rec?.duration || 1) * 1000) + 13);
   }
 
-  spawn(x, y, z, vx, vy, vz, life, size, col, kind) {
+  spawn(
+    x: number,
+    y: number,
+    z: number,
+    vx: number,
+    vy: number,
+    vz: number,
+    life: number,
+    size: number,
+    col: number,
+    kind: number,
+  ) {
     const i = this.n;
     if (i >= this.cap) return;
     this.x[i] = x;
@@ -162,7 +179,19 @@ export class Stardust {
 
   // A burst of n particles at (x, y, z): speeds round `speed`, lifted by
   // `up`, flattened toward the ground by `flat` (0 a sphere, 1 a disc).
-  puff(x, y, z, n, speed, up, flat, life, size, kind, cols) {
+  puff(
+    x: number,
+    y: number,
+    z: number,
+    n: number,
+    speed: number,
+    up: number,
+    flat: number,
+    life: number,
+    size: number,
+    kind: number,
+    cols: any,
+  ) {
     const r = this.rng;
     for (let k = 0; k < n; k++) {
       const a = r() * Math.PI * 2;
@@ -184,7 +213,7 @@ export class Stardust {
     }
   }
 
-  observe(items, t) {
+  observe(items: any[], t: number) {
     const cfg = this.cfg;
     const dt = this.lastT == null ? 0 : t - this.lastT;
     this.lastT = t;
@@ -415,7 +444,7 @@ export class Stardust {
     this.tick(Math.max(0, Math.min(0.1, dt)));
   }
 
-  tick(dt) {
+  tick(dt: number) {
     if (!(dt > 0)) return;
     const g = this.cfg.gravity,
       drag = Math.exp(-this.cfg.drag * dt);
@@ -459,7 +488,7 @@ export class Stardust {
 
   // In the frame's transform (frame px), after the pieces. Additive, so it
   // brightens what is under it and never hides it.
-  draw(ctx, cam, kx) {
+  draw(ctx: Ctx, cam: Camera, kx: number) {
     if (!this.n && this.flashAge < 0) return;
     const cols = this.cfg.colors;
     const { px, py, pz, fx, fy, fz, rx, ry, rz, ux, uy, uz, f, cx, cy } = cam;

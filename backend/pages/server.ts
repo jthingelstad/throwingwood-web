@@ -21,8 +21,8 @@ import {
 } from "./pitch.ts";
 
 const PAGES = {
-  "/pitch/index.html": { path: (c) => `/p/${c}`, embed: false },
-  "/embed/index.html": { path: (c) => `/e/${c}`, embed: true },
+  "/pitch/index.html": { path: (c: string) => `/p/${c}`, embed: false },
+  "/embed/index.html": { path: (c: string) => `/e/${c}`, embed: true },
 };
 const IMAGE = "/share/kubb.png";
 
@@ -46,7 +46,7 @@ export function createPages({
   log?: (...args: any[]) => any;
   now?: (...args: any[]) => any;
 }) {
-  const read = async (code) => {
+  const read = async (code: string) => {
     try {
       return pitchState({ ...(await load(code)), now: now() });
     } catch (error) {
@@ -65,9 +65,12 @@ export function createPages({
     }
   };
 
-  return async function handle(req, res) {
+  return async function handle(
+    req: Record<string, any>,
+    res: Record<string, any>,
+  ) {
     const url = new URL(req.url, "http://pages.invalid");
-    const send = (status, headers, body = "") => {
+    const send = (status: number, headers: Record<string, any>, body = "") => {
       res.writeHead(status, headers);
       res.end(req.method === "HEAD" ? undefined : body);
     };
@@ -78,7 +81,7 @@ export function createPages({
     const raw = url.searchParams.get("pitch") || "";
     const code = CODE.test(raw) ? raw : null;
 
-    const page = PAGES[url.pathname];
+    const page = (PAGES as Record<string, any>)[url.pathname];
     if (page) {
       let html;
       try {
@@ -100,7 +103,8 @@ export function createPages({
           : html;
       // a finished pitch changes only when a rematch starts, or when its result is
       // verified (a minute or so after it ends)
-      const settled = s?.state === "over" && s.verified !== false;
+      const settled =
+        s?.state === "over" && (s as Record<string, any>).verified !== false;
       const shared = !s ? 30 : settled ? 300 : 60;
       return send(
         200,
@@ -134,7 +138,7 @@ export function createPages({
           "content-type": "image/png",
           "content-length": String(png.length),
           "cache-control":
-            s.state === "over" && s.verified !== false
+            s.state === "over" && (s as Record<string, any>).verified !== false
               ? "public, max-age=3600, s-maxage=86400"
               : "public, max-age=60, s-maxage=300",
         },
@@ -160,7 +164,7 @@ export function siteBase({
   now?: (...args: any[]) => any;
 }) {
   const kept = new Map<any, any>();
-  return async (file) => {
+  return async (file: string) => {
     const hit = kept.get(file);
     if (hit && now() - hit.at < ttl) return hit.html;
     const res = await fetchImpl(`${site}${file}`, {

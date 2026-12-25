@@ -26,7 +26,7 @@ export const emoteSoundTune = {
 };
 
 // The volume an emote at a place plays at
-export const emoteVolume = (place) =>
+export const emoteVolume = (place: string) =>
   place === "crowd" ? emoteSoundTune.crowd : emoteSoundTune.full;
 
 export class EmoteSounds {
@@ -48,7 +48,8 @@ export class EmoteSounds {
     this.decoding = new Map<any, any>(); // "<id>.<revision>" -> Promise
     this.voices = {}; // place -> { src, gain, end }
     // the sound turned off: whatever plays stops
-    this.unhear = sound?.onMute?.((muted) => muted && this.stopAll()) ?? null;
+    this.unhear =
+      sound?.onMute?.((muted: boolean) => muted && this.stopAll()) ?? null;
   }
 
   get ctx() {
@@ -64,7 +65,7 @@ export class EmoteSounds {
   // Fetch and decode an emote's sound, once (the bytes are kept by the catalog, the
   // decoded sound here). With no context yet (no gesture so far) only the bytes are
   // fetched; they are decoded on a later play. Resolves the AudioBuffer or null.
-  prepare(emote) {
+  prepare(emote: Record<string, any>) {
     if (!emote || this.quiet()) return Promise.resolve(null);
     const key = `${emote.id}.${emote.revision}`;
     if (this.decoded.has(key)) return Promise.resolve(this.decoded.get(key));
@@ -86,7 +87,7 @@ export class EmoteSounds {
   }
 
   // At the animation's first frame. Never waits for the sound.
-  start(place, emote) {
+  start(place: string, emote: Record<string, any>) {
     const ctx = this.ctx;
     if (!emote || this.quiet() || !ctx) return "silent";
     const now = ctx.currentTime;
@@ -95,7 +96,7 @@ export class EmoteSounds {
     const buf = this.decoded.get(`${emote.id}.${emote.revision}`);
     if (!buf) return "silent";
     this.stop(place);
-    let voice;
+    let voice: any;
     try {
       const src = ctx.createBufferSource();
       src.buffer = buf;
@@ -115,7 +116,7 @@ export class EmoteSounds {
   }
 
   // That place's sound fades out over 12 ms and stops
-  stop(place) {
+  stop(place: string) {
     const v = this.voices[place];
     if (!v) return;
     delete this.voices[place];

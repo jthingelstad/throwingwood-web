@@ -24,7 +24,7 @@ export function kingPicker({
   const offered = avatarChoices(choices);
   // a card kept as a scene's id (made before the 28) shows as that scene's king
   const ids = new Set(offered.map(([v]) => v));
-  const pickable = (v) => (v == null || ids.has(v) ? v : avatarId(v));
+  const pickable = (v: any) => (v == null || ids.has(v) ? v : avatarId(v));
   const t = sceneTiles({
     choices: offered,
     value: pickable(value),
@@ -32,7 +32,7 @@ export function kingPicker({
     allowUnselected: true,
     test: "king-tile",
     dataKey: "king",
-    image: (v) => avatarImg(v, 96),
+    image: (v: string) => avatarImg(v, 96),
   });
   t.el.classList.add("avatar-tiles");
   const set = t.set;
@@ -42,8 +42,8 @@ export function kingPicker({
 
 // The engine's nine scenes as [id, name] pairs: its Scene row (pitch.optionRows), the
 // same list the solo card's tiles show. engine: the page's Engine (src/engine/index.ts).
-export function kingChoices(engine) {
+export function kingChoices(engine: Record<string, any>) {
   const rows = engine.call("pitch.optionRows", { scene: "day" }).value?.rows;
-  const scene = rows?.find((r) => r[0] === "scene");
+  const scene = rows?.find((r: string[]) => r[0] === "scene");
   return Array.isArray(scene?.[2]) ? wordRows(scene[2]) : [];
 }

@@ -8,7 +8,7 @@ import { phrase } from "../game/translate.ts";
 import { button, clear, h } from "../ui/dom.ts";
 
 export function rulesPage(
-  ctx,
+  ctx: Record<string, any>,
   {
     title,
     lead = null,

@@ -15,6 +15,7 @@
 // (the pointer's, the web's dial) and, when `client` is set, the label its
 // game files carry ("web <package version>"; the engine's own otherwise).
 // engine.version is the engine's version (version.lua), sent with records.
+import type { Action } from "./answers.ts";
 import type { EngineAnswers } from "./answers.ts";
 import { LuaFactory } from "wasmoon";
 
@@ -92,7 +93,7 @@ export class EngineError extends Error {}
 // match has a name the game did not make", never the message's places to a player.
 // What the engine refused with: `code` is its own word for why, where it gives one ("rules":
 // a game of other rules than it plays, engine 4.0.11), to test in place of the sentence.
-const refused = (E, method, out) => {
+const refused = (E: any, method: string, out: Record<string, any>) => {
   const err = new E(`${method}: ${out.error}`);
   if (out.code) err.code = out.code;
   return err;
@@ -101,7 +102,7 @@ const refused = (E, method, out) => {
 export class NamesRefused extends EngineError {}
 
 // A connection that dropped the file once often has it a moment later.
-async function fetchTwice(url) {
+async function fetchTwice(url: any) {
   const first = await fetch(url).catch(() => null);
   if (first?.ok) return first;
   await new Promise((done) => setTimeout(done, 1000));
@@ -121,7 +122,7 @@ export class Engine {
   declare pitchGround: any;
 
   // Use Engine.create.
-  constructor(lua, call) {
+  constructor(lua: any, call: (...args: any[]) => any) {
     this.lua = lua;
     this._kubbCall = call;
     this.version = null;
@@ -137,7 +138,7 @@ export class Engine {
   }
 
   // Whether this engine offers `feature` (engineVersion's `features`, since 1.5.0).
-  has(feature) {
+  has(feature: string) {
     return this.features.includes(feature);
   }
 
@@ -167,7 +168,7 @@ export class Engine {
     // 1.7.0; an older engine never reads it)
     lua.global.set("__kubbClock", () => performance.now());
     // undefined, not null, for a missing module: wasmoon turns it into nil
-    lua.global.set("__kubbSource", (name) =>
+    lua.global.set("__kubbSource", (name: string) =>
       Object.hasOwn(sources, name) ? sources[name] : undefined,
     );
     await lua.doString(BOOT);
@@ -200,7 +201,7 @@ export class Engine {
   }
 
   // The raw door: method name and argument text in, result text out.
-  callText(method, argText = "") {
+  callText(method: string, argText = "") {
     let dropping = false;
     if (this.job) {
       if (FLIGHT_DROPS.has(method)) dropping = true;
@@ -231,7 +232,7 @@ export class Engine {
   // A call src/engine/answers.ts names answers its type; any other answers `any`.
   call<M extends string>(
     method: M,
-    args?,
+    args?: Record<string, any>,
   ): M extends keyof EngineAnswers ? EngineAnswers[M] : any {
     const text = this.callText(
       method,
@@ -253,8 +254,8 @@ export class Engine {
   // one is in flight that needs the match finishes it first (callText).
   sliced<M extends string>(
     method: M,
-    args,
-    done,
+    args: Record<string, any>,
+    done: ((...args: any[]) => any) | null,
   ): M extends keyof EngineAnswers ? EngineAnswers[M] : any {
     if (!done) return this.call(method, args);
     const r = this.call(method, { ...args, slice: { budgetMs: this.sliceMs } });
@@ -295,7 +296,7 @@ export class Engine {
     return this.complete(r);
   }
 
-  complete(r) {
+  complete(r: Record<string, any>) {
     const j = this.job;
     this.job = null;
     this.noteFlight(r?.flight);
@@ -309,12 +310,12 @@ export class Engine {
 
   // fn now, or once the job in flight has completed (an action a player made while a
   // throw is still being computed: it goes in after it, as it would have whole).
-  whenIdle(fn) {
+  whenIdle(fn: any) {
     if (!this.job) return fn();
     (this.idleWaiters ??= []).push(fn);
   }
 
-  noteFlight(f) {
+  noteFlight(f: Record<string, any> | undefined) {
     if (!f) return;
     this.flights.slices += f.slices || 0;
     if (f.worstMs > this.flights.worstMs) this.flights.worstMs = f.worstMs;
@@ -329,7 +330,7 @@ export class Engine {
   }
   // snapshot: the text snapshot() gave (passed through untouched). This browser's own
   // snapshots only: one someone else sent goes through restoreChecked.
-  restore(snapshot) {
+  restore(snapshot: string) {
     if (typeof snapshot !== "string")
       throw new EngineError("restore takes the snapshot text");
     const out = JSON.parse(this.callText("restore", snapshot));
@@ -340,7 +341,7 @@ export class Engine {
   // door (since 0.13.4, its docs/SESSION.md "Names"): refused, with nothing changed,
   // when a name or line in it is not one the game makes. The error is a NamesRefused,
   // whose message names places only, never the text.
-  restoreChecked(snapshot) {
+  restoreChecked(snapshot: string) {
     if (typeof snapshot !== "string")
       throw new EngineError("restore takes the snapshot text");
     // `strict`: a top-level field the engine never writes is refused
@@ -371,7 +372,7 @@ export class Engine {
   }
   // A canonical match head whose score history is too large for the pitch wire.
   // Only the engine changes its representation.
-  snapshotTransfer(snapshot) {
+  snapshotTransfer(snapshot: any) {
     return this.call("snapshotTransfer", { snap: snapshot }).snap;
   }
   // Keep the canonical snapshot opaque, including the Lua number spellings.
@@ -450,7 +451,7 @@ export class Engine {
     return this.sliced("cpuPlay", a, done);
   }
   // The last throw at shown time t, s. lane: a race's, any lane's own (engine 4.0.3).
-  showAt(t, lane) {
+  showAt(t: number, lane: string | undefined) {
     return this.call("showAt", lane ? { t, lane } : { t });
   }
 
@@ -462,7 +463,7 @@ export class Engine {
   // Every replay the web loads came from outside (a pitch's kept match, a share), so it
   // goes through the engine's strict door: refused, a NamesRefused, when a name in it
   // is not one the game makes (`snap` and `players` are checked when given).
-  replayLoad(data) {
+  replayLoad(data: Record<string, any>) {
     try {
       return this.call("replayLoad", {
         setup: data.start ? undefined : data.setup,
@@ -502,7 +503,7 @@ export class Engine {
   // box { left, top, right, bottom } in frame px turns it on: every camera
   // after this is the wide one and the pitch comes in the world frame.
   // null turns it off. Returns { camera, kind, farPx } or {}.
-  setWide(box, kind) {
+  setWide(box: Record<string, any> | null, kind: any) {
     return this.call("setWide", box ? { box, kind } : {});
   }
   // A view from one side (engine 1.4.0, docs/SESSION.md "A view from one side"): every
@@ -510,7 +511,12 @@ export class Engine {
   // off. The wide view wins while it is on. watch (engine 1.13.2): the camera the other
   // side's throws are watched through, "tv", "near", "side" or "target"; null, the end
   // camera.
-  setView(side, box, watch: any = null) {
+  setView(
+    side: string,
+    box:
+      { bottom: number; left: number; right: number; top: number } | undefined,
+    watch: any = null,
+  ) {
     if (!side) return this.call("setView", {});
     const a: Record<string, any> = { side };
     if (box) a.box = box;
@@ -519,43 +525,43 @@ export class Engine {
   }
 
   // ---- aiming ----
-  setTarget(x, y, snap = false) {
+  setTarget(x: number, y: number, snap = false) {
     return this.call("setTarget", { x, y, snap });
   }
-  nudgeTarget(dx, dy) {
+  nudgeTarget(dx: any, dy: any) {
     return this.call("nudgeTarget", { dx, dy });
   }
   // setStance() with no arguments: the stance follows the target again.
-  setStance(x, y) {
+  setStance(x: number, y: number) {
     return this.call("setStance", x === undefined ? {} : { x, y });
   }
-  stepArc(step) {
+  stepArc(step: any) {
     return this.call("stepArc", { step });
   }
-  setArc(deg) {
+  setArc(deg: number) {
     return this.call("setArc", { deg });
   }
-  stepSide(step) {
+  stepSide(step: any) {
     return this.call("stepSide", { step });
   }
   // Since 0.9 (docs/SESSION.md "The controls"): a baton's tilt in degrees or a kubb's
   // spin in taps, any value, clamped by the engine. An older engine has neither (its
   // aim has no `controls`): Game.applySlide steps instead.
-  setTilt(deg) {
+  setTilt(deg: any) {
     return this.call("setTilt", { deg });
   }
-  setSpin(spin) {
+  setSpin(spin: any) {
     return this.call("setSpin", { spin });
   }
   freshPlan() {
     return this.call("freshPlan");
   }
-  setLevel(level) {
+  setLevel(level: string) {
     return this.call("setLevel", { level });
   }
 
   // ---- practice ----
-  setDrill(on) {
+  setDrill(on: boolean) {
     return this.call("setDrill", { on: !!on });
   }
   reset() {
@@ -572,23 +578,23 @@ export class Engine {
       return false;
     }
   }
-  setSurface(surface) {
+  setSurface(surface: any) {
     return this.call("setSurface", { surface });
   }
 
   // ---- a match among browsers ----
-  setControl(control) {
+  setControl(control: Record<string, any>) {
     return this.call("setControl", control);
   }
   aimState() {
     return this.call("aimState");
   }
-  showAim(state) {
+  showAim(state: Record<string, any> | undefined) {
     return this.call("showAim", state);
   }
   // done: sliced (the engine's `apply { a, slice }`); an action that computes a throw
   // (a baton to go's reveal, the last baton in) then comes back in flight.
-  apply(action, done: any = null) {
+  apply(action: Action, done: any = null) {
     if (!done) return this.call("apply", action);
     return this.sliced("apply", { a: action }, done);
   }
@@ -616,7 +622,7 @@ export class Engine {
   // `head` { h, snap } is verified against it, never taken. { ok, applied, total, hash,
   // snap, over, outOfStep, refusedAt?, why?, refused?, differsAt?, h0ok, verified? }.
   // done: sliced (the match made again a slice a frame).
-  rebuild(args, done: any = null) {
+  rebuild(args: Record<string, any>, done: any = null) {
     if (args.use !== true) return this.sliced("rebuild", args, done);
     // Only a rebuild that adopts its result replaces the live session. A
     // partial rebuild still shows the previous pitch until the final slice.
@@ -634,11 +640,11 @@ export class Engine {
   }
   // A blind throw to go's held baton sealed with `salt` (32 to 128 lowercase hex, from
   // crypto.getRandomValues): { ok, action (the togoCommit, applied here), reveal, need }.
-  togoSeal(salt) {
+  togoSeal(salt: any) {
     return this.call("togoSeal", { salt });
   }
   // `frame`: the frame x, y are in (a punish need's `frame`, engine 1.4.0), when set
-  checkPunish(x, y, frame) {
+  checkPunish(x: any, y: any, frame: any) {
     return this.call("checkPunish", frame ? { x, y, frame } : { x, y });
   }
 }

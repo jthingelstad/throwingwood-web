@@ -73,7 +73,7 @@ export class NudgeTrigger {
     this.showing = false;
   }
 
-  pressEnded(thrown) {
+  pressEnded(thrown: boolean) {
     this.input();
     this.meterAt = this.clock;
     this.showing = false;
@@ -99,7 +99,7 @@ export class NudgeTrigger {
     return this.clock - this.inputAt >= tn.idle;
   }
 
-  step(dt, eligible) {
+  step(dt: number, eligible: boolean) {
     if (!eligible) this.showing = false;
     else {
       this.clock += dt;

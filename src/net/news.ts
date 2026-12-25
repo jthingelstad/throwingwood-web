@@ -9,6 +9,7 @@
 //   await n.seen(ids)     the same answer, those gifts marked seen
 //   giftsOf(answer)       the answer's gifts, in its order (oldest first), only those
 //                         this page can show
+import type { GiftNews } from "./api-answers.ts";
 import type { ApiAnswers } from "./api-answers.ts";
 import { apiCall, ApiError } from "./api.ts";
 
@@ -36,7 +37,7 @@ export function newsApi({
         throw err;
       }
     },
-    seen: (ids) =>
+    seen: (ids: string[]) =>
       call<"POST /account/news/seen">("account/news/seen", {
         method: "POST",
         body: { ids: [...ids] },
@@ -48,10 +49,10 @@ export function newsApi({
 const ID = /^[a-z0-9][a-z0-9-]{0,23}$/;
 
 // A gift the card can show: an id, and chips or an emote to show
-export function giftsOf(answer) {
+export function giftsOf(answer: Record<string, any> | null) {
   const list = Array.isArray(answer?.news) ? answer.news : [];
   return list.filter(
-    (n) =>
+    (n: GiftNews) =>
       n &&
       n.kind === "gift" &&
       typeof n.id === "string" &&

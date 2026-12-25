@@ -23,10 +23,12 @@ import { localize } from "../game/messages.ts";
 import { keyNamed } from "../game/inputs.ts";
 import { h, button } from "./dom.ts";
 
-const word = (key, name?) => localize("sharePitch." + key, { name });
+const word = (key: string, name?: string | null) =>
+  localize("sharePitch." + key, { name });
 export const SHARE_TEXT = {
-  title: (name) => word(name ? "title" : "titleQuick", name),
-  message: (name) => word(name ? "message" : "messageQuick", name),
+  title: (name: string) => word(name ? "title" : "titleQuick", name),
+  message: (name: string | null) =>
+    word(name ? "message" : "messageQuick", name),
   get skip() {
     return word("skip");
   },
@@ -36,7 +38,7 @@ export const SHARE_TEXT = {
   get skipOff() {
     return word("skipOff");
   },
-  askMaker: (name) => word(name ? "askMaker" : "askOwner", name),
+  askMaker: (name: string) => word(name ? "askMaker" : "askOwner", name),
   get share() {
     return word("share");
   },
@@ -49,15 +51,15 @@ export const SHARE_TEXT = {
 };
 const T = SHARE_TEXT;
 
-export const pinInHash = (hash) => {
+export const pinInHash = (hash: string | null | undefined) => {
   const m = /^#pin=(\d{4})$/.exec(hash ?? "");
   return m ? m[1] : null;
 };
-export const linkWithPin = (link, pin) =>
+export const linkWithPin = (link: string, pin: any) =>
   /^\d{4}$/.test(pin ?? "") ? `${link}#pin=${pin}` : link;
 
 export function openSharePitch(
-  root,
+  root: any,
   {
     name = null,
     link,
@@ -110,7 +112,7 @@ export function openSharePitch(
           type: "checkbox",
           checked: true,
           "data-test": "share-skip",
-          onchange: (e) => {
+          onchange: (e: any) => {
             skip = e.target.checked;
             draw();
           },
@@ -172,12 +174,12 @@ export function openSharePitch(
       status.textContent = url();
     }
   }
-  scrim.addEventListener("keydown", (e) => {
+  scrim.addEventListener("keydown", (e: any) => {
     if (!keyNamed("back", e)) return;
     e.stopPropagation();
     close();
   });
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) close();
   });
   draw();

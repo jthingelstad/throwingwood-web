@@ -17,7 +17,7 @@ export function badgesHost({
 }: { makeEngine?: (...args: any[]) => any } = {}) {
   const engines = new Map<any, any>();
   let chain: Promise<any> = Promise.resolve();
-  const answer = async (m) => {
+  const answer = async (m: Record<string, any>) => {
     const id = m?.id ?? 0;
     try {
       if (typeof m?.method !== "string" || !m.method.startsWith("badges."))
@@ -34,7 +34,7 @@ export function badgesHost({
       return { id, error: String(err?.message || err) };
     }
   };
-  return (m) => {
+  return (m: Record<string, any>) => {
     const next = chain.then(() => answer(m));
     chain = next.catch(() => {});
     return next;
@@ -60,14 +60,14 @@ export function badgesCaller({
   let worker: any = null;
   let next = 0;
   const waiting = new Map<any, any>();
-  const inline = (method, args) => {
+  const inline = (method: string, args: Record<string, any>) => {
     if (!engine) throw new Error("no engine for badges");
     return engine.call(method, args);
   };
   if (workerUrl && luaUrl) {
     try {
       worker = makeWorker(workerUrl);
-      worker.onmessage = (e) => {
+      worker.onmessage = (e: any) => {
         const r = e.data ?? {};
         const w = waiting.get(r.id);
         if (!w) return;
@@ -84,7 +84,7 @@ export function badgesCaller({
       worker = null;
     }
   }
-  const call = (method, args) => {
+  const call = (method: string, args: Record<string, any>) => {
     if (!worker) return Promise.resolve().then(() => inline(method, args));
     const id = ++next;
     return new Promise((resolve, reject) => {

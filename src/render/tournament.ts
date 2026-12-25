@@ -9,6 +9,8 @@
 // runs their matches in a worker and passes each pitch's pieces as they stand, posed,
 // as scene.neighbours. Without that (reduced motion, the worker not open or failed,
 // the art tools) they are NEIGHBOURS below, still.
+import type { Camera } from "../engine/answers.ts";
+import type { Ctx, Edges, Ground, Scene } from "./types.ts";
 import { project } from "./camera.ts";
 import {
   TOURNAMENT,
@@ -38,7 +40,7 @@ import {
 // "king" | "baton", x, y, down, team }, or posed, { kind, x, y, z, axis, team } (a live
 // pitch's: its centre and its long axis, a unit vector). A live pitch also brings its
 // `stakes` (the six, from its near baseline).
-export function standardPieces(seed, downs: any[] = []) {
+export function standardPieces(seed: number, downs: any[] = []) {
   const pieces: any[] = [];
   for (let i = 0; i < 5; i++) {
     const x = -2 + i;
@@ -105,8 +107,16 @@ export const SIZES = {
   king: { len: 0.3, wide: 0.09 },
   baton: { len: 0.3, wide: 0.044 },
 };
-function posedPiece(ctx, cam, kx, nearest, p, set, wood = TOURNAMENT.wood) {
-  const size = SIZES[p.kind] || SIZES.kubb;
+function posedPiece(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  nearest: number,
+  p: Record<string, any>,
+  set: Record<string, any> | null,
+  wood = TOURNAMENT.wood,
+) {
+  const size = (SIZES as Record<string, any>)[p.kind] || SIZES.kubb;
   const h = size.len / 2;
   const [ax, ay, az] = p.axis;
   const a = project(cam, p.x - ax * h, p.y - ay * h, p.z - az * h);
@@ -163,7 +173,16 @@ function posedPiece(ctx, cam, kx, nearest, p, set, wood = TOURNAMENT.wood) {
 
 // A neighbour's piece, a small flat picture of it: a kubb's wood with its set's head,
 // the king with his crown, a baton (a posed one: posedPiece).
-function piece(ctx, cam, kx, B, nearest, p, set, wood = TOURNAMENT.wood) {
+function piece(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  nearest: number,
+  p: Record<string, any>,
+  set: Record<string, any> | null,
+  wood = TOURNAMENT.wood,
+) {
   if (p.axis)
     return posedPiece(
       ctx,
@@ -221,7 +240,14 @@ function piece(ctx, cam, kx, B, nearest, p, set, wood = TOURNAMENT.wood) {
 }
 
 // A Tournament neighbour's ground: mown stripes, its lines and its number card.
-function mownPitch(ctx, cam, kx, B, p, turned) {
+function mownPitch(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  p: Record<string, any>,
+  turned: boolean,
+) {
   const N = TOURNAMENT.neighbour;
   groundRect(ctx, cam, p.x - 2.5, p.y, p.x + 2.5, p.y + 8, N.pitch);
   for (let i = 0; i < 5; i += 2)
@@ -245,11 +271,11 @@ function mownPitch(ctx, cam, kx, B, p, turned) {
 // `solid` ({ set, paint, lt }) has its pieces, engine items from its near
 // baseline's middle, drawn as the player's own are (world.ts drawPieces): for one close by.
 export function drawNeighbours(
-  ctx,
-  cam,
-  kx,
-  B,
-  pitches,
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  pitches: Record<string, any>[],
   set: any = daySetOf("usa"),
   turned = false,
   style: any = null,
@@ -259,7 +285,12 @@ export function drawNeighbours(
   const nearest = middleDepth(cam);
   const sorted = farToNear(
     cam,
-    pitches.map((p) => ({ ...p, x: p.x, y: p.y + 4, base: p })),
+    pitches.map((p: Record<string, any>) => ({
+      ...p,
+      x: p.x,
+      y: p.y + 4,
+      base: p,
+    })),
   );
   for (const e of sorted) {
     const p = e.base;
@@ -276,20 +307,24 @@ export function drawNeighbours(
       continue;
     drawGround(ctx, cam, kx, B, p, turned);
     if (p.solid) {
-      const at = (q) => ({ ...q, x: p.x + q.x, y: p.y + q.y });
+      const at = (q: Record<string, any>) => ({
+        ...q,
+        x: p.x + q.x,
+        y: p.y + q.y,
+      });
       drawPieces(ctx, cam, kx, B, p.pieces.map(at), p.solid);
       style?.after?.(ctx, cam, kx, B, p, turned);
       continue;
     }
     const things = [
-      ...p.pieces.map((q) => ({
+      ...p.pieces.map((q: Record<string, any>) => ({
         ...q,
         x: p.x + q.x,
         y: p.y + q.y,
         what: "piece",
       })),
       ...(
-        p.stakes?.map((q) => [q.x, q.y]) || [
+        p.stakes?.map((q: Record<string, any>) => [q.x, q.y]) || [
           [-2.5, 0],
           [2.5, 0],
           [-2.5, 4],
@@ -297,7 +332,7 @@ export function drawNeighbours(
           [-2.5, 8],
           [2.5, 8],
         ]
-      ).map(([x, y]) => ({
+      ).map(([x, y]: any[]) => ({
         x: p.x + x,
         y: p.y + y,
         kind: "stake",
@@ -326,7 +361,16 @@ export function drawNeighbours(
 }
 
 // The number card sits on the grass outside the same physical corner from either end.
-function pitchNumber(ctx, cam, kx, B, x, y, number, turned) {
+function pitchNumber(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  x: number,
+  y: number,
+  number: number,
+  turned: boolean,
+) {
   const at = standAt(
     cam,
     x + (turned ? -2.85 : 2.85),
@@ -377,7 +421,13 @@ const CLUBS = [
 ];
 
 // A club flag on its pole, waving (still with reduced motion).
-function flag(ctx, at, kx, i, t) {
+function flag(
+  ctx: Ctx,
+  at: { d: number; s: number; x: number; y: number },
+  kx: number,
+  i: number,
+  t: number,
+) {
   const s = at.s;
   const H = tune.flagH * s;
   if (H * kx < 6) return;
@@ -393,9 +443,10 @@ function flag(ctx, at, kx, i, t) {
   const fw = 1.3 * s,
     fh = 0.8 * s;
   const top = y - H + s * 0.05;
-  const wave = (u) => Math.sin(t * 2.2 + i * 1.3 - u * 3) * s * 0.07 * u;
+  const wave = (u: number) =>
+    Math.sin(t * 2.2 + i * 1.3 - u * 3) * s * 0.07 * u;
   const [a, b] = CLUBS[i % CLUBS.length];
-  const cloth = (v0, v1) => {
+  const cloth = (v0: number, v1: number) => {
     ctx.moveTo(x, top + fh * v0);
     ctx.quadraticCurveTo(
       x + fw * 0.5,
@@ -421,7 +472,14 @@ function flag(ctx, at, kx, i, t) {
 }
 
 // A canopy: a striped roof on four legs, past the far pitches.
-function tent(ctx, cam, kx, B, t: any = tune.tent, nearest = 0) {
+function tent(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  t: any = tune.tent,
+  nearest = 0,
+) {
   const roof = t.roof || TOURNAMENT.tent.roof;
   const at = standAt(cam, t.x, t.y, B, nearest, 8);
   if (!at) return;
@@ -474,11 +532,19 @@ function tent(ctx, cam, kx, B, t: any = tune.tent, nearest = 0) {
   }
 }
 
-function drawSky(ctx, cam, kx, B) {
+function drawSky(ctx: Ctx, cam: Camera, kx: number, B: Edges) {
   skyGradient(ctx, cam, B, TOURNAMENT.sky.top, TOURNAMENT.sky.low);
 }
 
-function drawThings(ctx, cam, kx, B, G, scene, reduced) {
+function drawThings(
+  ctx: Ctx,
+  cam: Camera,
+  kx: number,
+  B: Edges,
+  G: Ground,
+  scene: Scene,
+  reduced: boolean,
+) {
   const nearest = middleDepth(cam);
   const t = reduced ? 0 : scene.time || 0;
   const far = [
@@ -522,7 +588,13 @@ export function makeTournament({
     clearing: null,
     cone: TOURNAMENT.cone,
     sky: drawSky,
-    scenery: (ctx, cam, kx, B, G, scene) =>
-      drawThings(ctx, cam, kx, B, G, scene, reduced),
+    scenery: (
+      ctx: Ctx,
+      cam: Camera,
+      kx: number,
+      B: Edges,
+      G: Ground,
+      scene: Scene,
+    ) => drawThings(ctx, cam, kx, B, G, scene, reduced),
   };
 }

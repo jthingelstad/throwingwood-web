@@ -9,21 +9,22 @@ export const TIPS = [
   {
     // what a crack is: before the first one, while there is a throw to stop it with
     id: "crack",
-    when: (v, me, due) =>
+    when: (v: Record<string, any>, me: string, due: number) =>
       (v.lanes[me].cracks ?? 0) > 0 ||
       fieldOf(v, v.lanes[me]).n >= fieldOf(v, v.lanes[me]).max - 1 ||
       crackComing(v, v.lanes[me], due),
-    words: (v) =>
+    words: (v: Record<string, any>) =>
       sentence`One kubb too many cracks your pitch. ${v.many?.cracksOut ?? 3} cracks and you are out.`,
   },
   {
     id: "coming",
-    when: (v, me) => (v.lanes[me].incoming ?? 0) > 0,
+    when: (v: Record<string, any>, me: string) =>
+      (v.lanes[me].incoming ?? 0) > 0,
     words: () => phrase("Kubbs are coming to you. They land as you throw."),
   },
   {
     id: "send",
-    when: (v, me) => !!lastHit(v, me),
+    when: (v: Record<string, any>, me: string) => !!lastHit(v, me),
     words: () => phrase("Each kubb you knock down goes to a rival."),
   },
   {
@@ -47,7 +48,13 @@ export function makeTips(store: any = prefs) {
   let up = 0;
   let last: any = null;
   return {
-    at(view, me, due, now, free) {
+    at(
+      view: Record<string, any>,
+      me: string | null,
+      due: number,
+      now: number,
+      free: boolean,
+    ) {
       const dt = last == null ? 0 : Math.min(100, now - last);
       last = now;
       if (!view?.many || !me || !isIn(view.lanes?.[me])) return "";

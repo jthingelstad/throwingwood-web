@@ -33,6 +33,7 @@
 // tools/build.mjs); on 127.0.0.1 and localhost a test reads what would have gone in
 // `onReport`. The pure parts (the limits, the lists, the scrubbing) are the server's too.
 
+import type { Action } from "../engine/answers.ts";
 export const ERROR_LIMITS = Object.freeze({
   // a whole error report, as UTF-8 JSON; one up to KEEPALIVE_BYTES goes with keepalive
   // (a fetch's 64 KiB limit), so it is sent even as the page closes
@@ -138,7 +139,7 @@ export const COMMIT_TAG = /^[0-9a-f]{7,40}$/;
 export const BUILD_TAG = /^[0-9]{1,6}$/;
 
 // Text cut to `max` characters (code points).
-export function clip(text, max) {
+export function clip(text: string, max: number) {
   const chars = [...String(text ?? "")];
   return chars.length > max ? chars.slice(0, max).join("") : chars.join("");
 }
@@ -146,7 +147,7 @@ export function clip(text, max) {
 // Every address cut to its origin and path: the query and fragment go, and so does a
 // pitch's code in a /p/ or /e/ path. Control characters become spaces. Idempotent: the
 // server applies it again to what it is sent.
-export function scrubText(text) {
+export function scrubText(text: string) {
   return String(text ?? "")
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ")
     .replace(/\b(https?|blob|wss?):\/\/[^\s'"()<>]+/gi, (url) =>
@@ -163,7 +164,7 @@ export function scrubText(text) {
 // already without a code). Anywhere, a UUID (an app's container or a device's
 // identifier in a file path, a blob's name) becomes "-", and a home directory's name
 // in /Users/<name>/ or /home/<name>/ does too.
-export function scrubMessage(text) {
+export function scrubMessage(text: string) {
   return scrubText(text)
     .replace(
       /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi,
@@ -183,7 +184,7 @@ export function scrubMessage(text) {
 }
 
 // The first line of a stack that names a place (file:line:col), or "".
-export function firstFrame(stack) {
+export function firstFrame(stack: string | undefined) {
   for (const line of String(stack ?? "").split("\n"))
     if (/:\d+(:\d+)?\)?\s*$/.test(line)) return line.trim();
   return "";
@@ -210,7 +211,7 @@ export function platformOf(ua = "", touchPoints = 0) {
 }
 
 // The mode an error is told by: the page's config.mode and its query.
-export function modeOf(configMode, search = "") {
+export function modeOf(configMode: string, search = "") {
   const q = new URLSearchParams(search);
   if (configMode === "pitch") {
     if (q.get("solo") === "1") return "solo";
@@ -221,7 +222,7 @@ export function modeOf(configMode, search = "") {
   return ERROR_MODES.includes(configMode) ? configMode : "other";
 }
 
-const describe = (x) => {
+const describe = (x: Record<string, any>) => {
   if (x instanceof Error || (x && typeof x === "object" && "message" in x)) {
     const name = typeof x.name === "string" && x.name ? x.name : "Error";
     const code = typeof x.code === "string" && x.code ? ` (${x.code})` : "";
@@ -237,7 +238,7 @@ const describe = (x) => {
 
 // What a browser event says, as { source, message, stack, file }: `file` is the script
 // it names (for the origin check), "" when none. Null for an event that is no error.
-export function readEvent(event) {
+export function readEvent(event: Action) {
   if (!event) return null;
   if (event.type === "unhandledrejection") {
     const reason = event.reason;
@@ -273,7 +274,7 @@ export function readEvent(event) {
 // `window.ethereum` (two reports from iOS Safari, 2026-12-06).
 export function ours(
   { message, stack, file }: { message?: any; stack?: any; file?: any },
-  origin,
+  origin: string,
 ) {
   if (/^Script error\.?$/i.test(message.trim()) && !stack) return false;
   if (/ResizeObserver loop/.test(message)) return false;
@@ -286,18 +287,25 @@ export function ours(
 
 // Whether an address is a script file (its path, without query or fragment, ends in
 // .js or .mjs), not a page.
-const scriptFile = (url) => /\.m?js$/i.test(String(url).split(/[?#]/)[0]);
+const scriptFile = (url: string) =>
+  /\.m?js$/i.test(String(url).split(/[?#]/)[0]);
 
 // The report's `r` for a read event and the page's context.
 // `context.codes` are this page's own pitch codes (its /p/<code>), taken out wherever
 // they stand, whatever letters or digits they are made of: the shape-based scrub
 // cannot know a code of letters alone or digits alone from a word or a number.
-export function errorReport(read, context: any = {}) {
+export function errorReport(
+  read: { file: string; message: string; source: string; stack: string },
+  context: any = {},
+) {
   const codes = (Array.isArray(context.codes) ? context.codes : []).filter(
-    (c) => typeof c === "string" && /^[2-9a-hjkmnp-z]{8,24}$/.test(c),
+    (c: string) => typeof c === "string" && /^[2-9a-hjkmnp-z]{8,24}$/.test(c),
   );
-  const own = (text) =>
-    codes.reduce((t, c) => t.split(c).join("-"), String(text ?? ""));
+  const own = (text: string) =>
+    codes.reduce(
+      (t: string, c: string) => t.split(c).join("-"),
+      String(text ?? ""),
+    );
   const lines = scrubMessage(own(read.stack)).split("\n").slice(0, STACK_LINES);
   const r: Record<string, any> = {
     kind: "error",
@@ -324,14 +332,14 @@ export function errorReport(read, context: any = {}) {
 }
 
 // A body's size in bytes as it goes (UTF-8), which the server measures.
-const byteSize = (text) =>
+const byteSize = (text: string) =>
   globalThis.TextEncoder
     ? new TextEncoder().encode(text).length
     : text.length * 3;
 
-const today = (ms) => new Date(ms).toISOString().slice(0, 10);
+const today = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-function post(url, body) {
+function post(url: string, body: string) {
   return globalThis.fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -406,7 +414,7 @@ export class ErrorReporter {
   }
 
   // Handles one browser event; returns the report it sent (or would have), or null.
-  capture(event) {
+  capture(event: Action) {
     try {
       if (!this.on && !this.onReport) return null;
       const read = readEvent(event);
@@ -456,7 +464,7 @@ export class ErrorReporter {
   }
 
   listen(win: any = globalThis) {
-    const take = (event) => this.capture(event);
+    const take = (event: any) => this.capture(event);
     win.addEventListener?.("error", take);
     win.addEventListener?.("unhandledrejection", take);
     return this;
@@ -472,6 +480,9 @@ function safeStorage() {
 }
 
 // Whether this page sends: the deploy build's errors config, on the host it names.
-export function errorsEnabled(errors, hostname) {
+export function errorsEnabled(
+  errors: { host: string } | null,
+  hostname: string,
+) {
   return !!errors?.host && hostname === errors.host;
 }

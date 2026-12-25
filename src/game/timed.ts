@@ -18,6 +18,8 @@
 // Arm degrees as the dial draws them (render/dial.ts): 0 at 6 o'clock, the backswing
 // negative, the forward swing positive.
 
+import type { Dial } from "../engine/answers.ts";
+import type { Plan, Stroke } from "./types.ts";
 import { phrase, sentence } from "./translate.ts";
 export const timedTune = {
   // The sweep through the release, degrees a second, by throw level. Standard's 400 was
@@ -49,16 +51,23 @@ export const timedTune = {
 
 // Whether THROW may start a new swing at nowMs (performance.now()), given the last
 // stroke's outcome: not within timedTune.rearm of a let-down.
-export const timedRearmed = (last, nowMs) =>
+export const timedRearmed = (last: Record<string, any> | null, nowMs: number) =>
   !last?.letDown || nowMs - last.at >= timedTune.rearm * 1000;
 
-export const sweepFor = (level) =>
-  timedTune.sweep[level] ?? timedTune.sweep.standard;
+export const sweepFor = (level: string | undefined) =>
+  (timedTune.sweep as Record<string, number>)[level!] ??
+  timedTune.sweep.standard;
 
-export const descentFor = (level?) =>
-  timedTune.descent[level] ?? timedTune.descent.standard;
+export const descentFor = (level?: string) =>
+  (timedTune.descent as Record<string, number>)[level!] ??
+  timedTune.descent.standard;
 
-export function beginTimed(y, t, unit, level) {
+export function beginTimed(
+  y: number,
+  t: number,
+  unit: number,
+  level: string | undefined,
+) {
   return {
     y0: y,
     unit,
@@ -71,7 +80,7 @@ export function beginTimed(y, t, unit, level) {
 }
 
 // THROW: the ring starts down on its own from 6 o'clock at time t.
-export function beginDescent(t, level) {
+export function beginDescent(t: number, level: string | undefined) {
   return {
     mode: "power",
     t0: t,
@@ -85,25 +94,28 @@ export function beginDescent(t, level) {
 
 // The descent's speed (degrees a second) of a stroke made by beginDescent, or of
 // { descent } (the ghost's); Standard's when it has none.
-const descentOf = (stroke) => stroke?.descent ?? descentFor();
+const descentOf = (stroke: Partial<Stroke> | undefined) =>
+  stroke?.descent ?? descentFor();
 
 // How far back the descending ring is at time t (degrees), held to maxBack.
-export function descentBack(stroke, t) {
+export function descentBack(stroke: Partial<Stroke>, t: number) {
   return Math.min(
     stroke.guide?.back ?? timedTune.maxBack,
-    descentOf(stroke) * Math.max(0, t - stroke.t0),
+    descentOf(stroke) * Math.max(0, t - stroke.t0!),
   );
 }
 
 // The time from THROW to the bottom of the descent (s).
-export const descentTime = (stroke) => timedTune.maxBack / descentOf(stroke);
+export const descentTime = (stroke: Partial<Stroke> | undefined) =>
+  timedTune.maxBack / descentOf(stroke);
 
 // The time from THROW at which the descent is `back` degrees down (s).
-export const descentAt = (back, stroke) => back / descentOf(stroke);
+export const descentAt = (back: number, stroke: Partial<Stroke> | undefined) =>
+  back / descentOf(stroke);
 
 // POWER starts a swing only once the active engine can arm it. Compare
 // timestamps so subtracting a large clock origin cannot reject an exact tap.
-export function powerTap(stroke, t, dial) {
+export function powerTap(stroke: Stroke, t: number, dial: Dial | undefined) {
   if (stroke.phase !== "descent") return { why: "pull" };
   const minBack = dial?.deadDeg ?? timedTune.minBack;
   if (t < stroke.t0 + descentAt(minBack, stroke)) return { why: "early" };
@@ -115,17 +127,17 @@ export function powerTap(stroke, t, dial) {
 }
 
 // The pull follows the finger, pausing and easing back allowed.
-export function trackTimed(stroke, y) {
+export function trackTimed(stroke: Stroke, y: number) {
   if (stroke.phase !== "pull") return;
   const { pullPerUnit, maxBack } = timedTune;
   stroke.back = Math.max(
     0,
-    Math.min(maxBack, ((y - stroke.y0) / stroke.unit) * pullPerUnit),
+    Math.min(maxBack, ((y - stroke.y0!) / stroke.unit!) * pullPerUnit),
   );
 }
 
 // Letting go of the pull: the swing starts, or a short pull is let down.
-export function startTimed(stroke, t) {
+export function startTimed(stroke: Stroke, t: number) {
   if (stroke.phase !== "pull") return false;
   if (stroke.back < timedTune.minBack) return false;
   stroke.phase = "swing";
@@ -134,25 +146,25 @@ export function startTimed(stroke, t) {
 }
 
 // The arm at time t: wound back while pulling, then sweeping forward.
-export function timedArm(stroke, t) {
+export function timedArm(stroke: Stroke, t: number) {
   if (stroke.phase === "descent") return -descentBack(stroke, t);
   if (stroke.phase !== "swing") return -stroke.back;
-  const arm = -stroke.back + stroke.sweep * Math.max(0, t - stroke.swingAt);
+  const arm = -stroke.back + stroke.sweep * Math.max(0, t - stroke.swingAt!);
   return Math.min(stroke.guide?.stop ?? Infinity, arm);
 }
 
 // Too late: the forward swing past the cap, or the descent at its bottom untapped
 // (the throw is let down; timedLateWhy says which).
-export const timedLate = (stroke, t) =>
+export const timedLate = (stroke: Stroke, t: number) =>
   !stroke.guide &&
   ((stroke.phase === "swing" && timedArm(stroke, t) > timedTune.cap) ||
     (stroke.phase === "descent" && t - stroke.t0 >= descentTime(stroke)));
 
-export const timedLateWhy = (stroke) =>
+export const timedLateWhy = (stroke: Stroke) =>
   stroke.phase === "descent" ? "deep" : "late";
 
 // The tap: { back, stop } to throw, or { why } when nothing is thrown.
-export function timedRelease(stroke, t) {
+export function timedRelease(stroke: Stroke, t: number) {
   if (stroke.phase !== "swing") return { why: "pull" };
   const stop = timedArm(stroke, t);
   if (stop > timedTune.cap) return { why: "late" };
@@ -161,7 +173,7 @@ export function timedRelease(stroke, t) {
 }
 
 // How far the lift was from the middle of the release bar, in ms (+ late).
-export function timedOff(stroke, stop, plan) {
+export function timedOff(stroke: Stroke, stop: number, plan: Plan | undefined) {
   if (plan?.releaseLo == null || plan?.releaseHi == null) return null;
   const mid = (plan.releaseLo + plan.releaseHi) / 2;
   return ((stop - mid) / stroke.sweep) * 1000;
@@ -170,7 +182,10 @@ export function timedOff(stroke, stop, plan) {
 // The touch samples for session/touch.lua (y in short edges, + behind; t in s): down
 // at the origin, wound back to the pull and held a moment, then a steady forward
 // stroke at flickDps to the release angle, lifted there.
-export function timedSamples({ back, stop }: { back?: any; stop?: any }, dial) {
+export function timedSamples(
+  { back, stop }: { back?: any; stop?: any },
+  dial: Record<string, any> | undefined,
+) {
   const { flickDps, hz } = timedTune;
   const deg = 600; // session/touch.lua: one short edge is 600 arm degrees
   const out: any[] = [
@@ -202,19 +217,19 @@ export function timedSamples({ back, stop }: { back?: any; stop?: any }, dial) {
 // The words over the meter while the stroke runs: the design's labels, one word each
 // (the timed backswing; a pull's stroke, the Apple apps' until they follow, keeps its
 // old words).
-export function timedPrompt(stroke, dial) {
+export function timedPrompt(stroke: Stroke, dial: Partial<Dial>) {
   if (stroke.mode === "power")
     return stroke.phase === "descent" ? phrase("POWER") : phrase("RELEASE");
   if (stroke.phase === "swing") return phrase("TAP ON THE SOLID MARK!");
   if (dial?.powerLo != null && stroke.back >= dial.powerLo) {
-    return stroke.back > dial.powerHi + 6
+    return stroke.back > dial.powerHi! + 6
       ? phrase("EASE OFF ↑")
       : phrase("LET GO TO SWING!");
   }
   return phrase("PULL DOWN ↓");
 }
 
-export function timedWords(r, off?) {
+export function timedWords(r: Record<string, any>, off?: any) {
   if (r.why === "pull") return phrase("PULL FURTHER, THEN LET GO");
   // labels are one or two words (Jamie, 2026-12-14)
   if (r.why === "late" || r.why === "deep") return phrase("TOO LATE");

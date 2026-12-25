@@ -17,6 +17,7 @@
 //   mapPaint, terrain   optional scene paint and fixed pitch in this view frame
 //   marks       optional (ctx, g, items): what a scene's look adds under the pieces
 //               (`mapMarks`: a game mode's boulder and shield), g from minimapGeometry
+import type { Ctx } from "./types.ts";
 import { UI, TEAM, AIM, HUD, FONT, groundOf } from "./palette.ts";
 
 // The plaque is a plate like the tray's (the 1.0 design, "Minimap"): a 3 px
@@ -35,25 +36,33 @@ export const tune = {
 // mapping to it. The plaque hangs from rect's top (under the wind's label
 // when there is one), so a minimap under the header stays put whatever its
 // width leaves of rect's height.
-export function minimapGeometry(rect, withLabel = true) {
-  const labelH = withLabel ? rect.width * tune.label * 1.25 : 0;
+export function minimapGeometry(
+  rect: { height: number; width: number; x: number; y: number } | undefined,
+  withLabel = true,
+) {
+  const labelH = withLabel ? rect!.width * tune.label * 1.25 : 0;
   const s = Math.min(
-    (rect.width - 2 * tune.frame - tune.shadow) / (5 * (1 + 2 * tune.pad)),
-    (rect.height - labelH - 2 * tune.frame - tune.shadow) / (8 + 10 * tune.pad),
+    (rect!.width - 2 * tune.frame - tune.shadow) / (5 * (1 + 2 * tune.pad)),
+    (rect!.height - labelH - 2 * tune.frame - tune.shadow) /
+      (8 + 10 * tune.pad),
   );
   const pw = 5 * s,
     ph = 8 * s;
   const pad = 5 * s * tune.pad;
-  const x = rect.x + (rect.width - tune.shadow - pw) / 2;
-  const y = rect.y + labelH + tune.frame + pad;
+  const x = rect!.x + (rect!.width - tune.shadow - pw) / 2;
+  const y = rect!.y + labelH + tune.frame + pad;
   return { x, y, w: pw, h: ph, s, pad };
 }
 
-export function toMap(g, x, y) {
+export function toMap(g: Record<string, any>, x: number, y: number) {
   return [g.x + (x + 2.5) * g.s, g.y + (8 - y) * g.s];
 }
 
-export function drawMinimap(ctx, rect, st) {
+export function drawMinimap(
+  ctx: Ctx,
+  rect: { height: number; width: number; x: number; y: number },
+  st: Record<string, any>,
+) {
   const g = minimapGeometry(rect, !!(st.wind && st.wind.text));
   const G =
     st.mapPaint ||
@@ -197,7 +206,10 @@ export function drawMinimap(ctx, rect, st) {
     const r = Math.max(king ? 3 : 2.2, s * (king ? 0.17 : 0.12));
     const fill = king
       ? UI.paper
-      : (p.fill ?? (p.team && TEAM[p.team] ? TEAM[p.team].fill : UI.paper));
+      : (p.fill ??
+        (p.team && (TEAM as Record<string, any>)[p.team]
+          ? (TEAM as Record<string, any>)[p.team].fill
+          : UI.paper));
     // a thin edge, so the team's colour still shows on a small plaque
     ctx.lineWidth = Math.max(1, Math.min(lw, r * 0.4));
     ctx.strokeStyle = UI.ink;

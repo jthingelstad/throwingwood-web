@@ -244,6 +244,8 @@ export type Need = {
   kind: string;
   king?: Pose;
   kubb?: string;
+  // a race's lane, whose own need this is
+  lane?: string;
   // the last ruling, in words
   last?: { short: string; text: string };
   level?: string;
@@ -260,6 +262,8 @@ export type Need = {
   n?: number;
   of?: number;
   others?: { id: string; pose: Pose }[];
+  // a mode with sides that throw in turn: who still owes a throw
+  owe?: any[];
   players?: { id: string; level?: string; name: string }[];
   pose?: Pose;
   practice?: boolean;

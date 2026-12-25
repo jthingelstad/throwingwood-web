@@ -215,7 +215,7 @@ export const PITCH_SERVER =
 const SEMVER = /^\d+\.\d+\.\d+$/;
 
 // Which of two "1.2.3" versions is newer: > 0 when a is.
-export function compareVersion(a, b) {
+export function compareVersion(a: string, b: string) {
   const x = String(a).split(".").map(Number);
   const y = String(b).split(".").map(Number);
   for (let i = 0; i < 3; i++) {
@@ -230,8 +230,8 @@ export function compareVersion(a, b) {
 // file without one as no file. Otherwise appStore may be null, and then so are both
 // floors.
 export function checkPlatform(
-  label,
-  app,
+  label: string,
+  app: Record<string, any>,
   { inStore = false }: { inStore?: boolean } = {},
 ) {
   if (!inStore && app.appStore === null) {
@@ -356,7 +356,7 @@ export function onlineNote(ios: any = IOS) {
 }
 export const ONLINE_NOTE = onlineNote();
 
-const platform = (app) => ({
+const platform = (app: Record<string, any>) => ({
   appStore: app.appStore,
   onlinePlay: app.onlinePlay,
   supported: app.supported,
@@ -367,7 +367,7 @@ const platform = (app) => ({
 // (src/site/release.ts: the web's version, its newest engine and the older ones it
 // still plays). No commit, no time, nothing about a visitor. `settings` overrides the
 // values set above, for tests.
-export function versionsFile(release, settings: any = {}) {
+export function versionsFile(release: Record<string, any>, settings: any = {}) {
   const s = checkSettings(settings);
   return {
     schema: VERSIONS_SCHEMA,

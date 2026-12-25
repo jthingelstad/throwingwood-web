@@ -6,7 +6,10 @@
 //   "off"     they can: not allowed here yet, or turned off
 //   "denied"  this browser was told no, which only its own settings change
 //   null      nothing to offer (no mode, or a browser without them)
-export function noticesNow(account, push) {
+export function noticesNow(
+  account: Record<string, any> | null,
+  push: Record<string, any>,
+) {
   if (typeof account?.turnNotices !== "boolean") return null;
   const here = push.state();
   if (here === "unsupported") return null;
@@ -17,7 +20,7 @@ export function noticesNow(account, push) {
 // Turn them on or off, from a tap: { state, account }, the account as the api answers it,
 // or null when it was not changed. The browser is asked first, while the tap still counts.
 export async function setNotices(
-  on,
+  on: boolean,
   { push, api, account }: { push?: any; api?: any; account?: any },
 ) {
   if (on) {

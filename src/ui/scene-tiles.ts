@@ -114,24 +114,32 @@ export const SCENE_GROUPS = Object.freeze(
     ["unreal", "Unreal"],
   ]),
 );
-const groupWord = (id) =>
-  SCENE_GROUPS.find(([g]) => g === SCENE_INFO[id]?.group)?.[1] ?? null;
+const groupWord = (id: string) =>
+  SCENE_GROUPS.find(
+    ([g]) => g === (SCENE_INFO as Record<string, any>)[id]?.group,
+  )?.[1] ?? null;
 
 // "Snow · Demanding · changes as you play", or the name alone for a scene not listed
-export function sceneShort(id, name) {
+export function sceneShort(id: string, name: string) {
   const g = groupWord(id);
-  return g ? `${name} · ${g} · ${SCENE_INFO[id].short}` : name;
+  return g
+    ? `${name} · ${g} · ${(SCENE_INFO as Record<string, any>)[id].short}`
+    : name;
 }
 // "Snow, Demanding. A pitch that is different at the end of the match from the start."
-export function sceneLine(id, name) {
+export function sceneLine(id: string, name: string) {
   const g = groupWord(id);
-  return g ? `${name}, ${g}. ${SCENE_INFO[id].feel}` : name;
+  return g
+    ? `${name}, ${g}. ${(SCENE_INFO as Record<string, any>)[id].feel}`
+    : name;
 }
 
 // "Park · Everyday. Forgiving and relaxed: ...": the flat grid's line
-export function sceneLineFlat(id, name) {
+export function sceneLineFlat(id: string, name: any) {
   const g = groupWord(id);
-  return g ? `${name} · ${g}. ${SCENE_INFO[id].feel}` : name;
+  return g
+    ? `${name} · ${g}. ${(SCENE_INFO as Record<string, any>)[id].feel}`
+    : name;
 }
 
 export const SCENE_TEXT = wordTable({
@@ -139,9 +147,10 @@ export const SCENE_TEXT = wordTable({
   change: "CHANGE",
   cancel: "CANCEL",
   done: "DONE",
-  changeScene: (name) => sentence`Change the scene, ${name}`,
+  changeScene: (name: string) => sentence`Change the scene, ${name}`,
   // the owner changes a pitch's scene (3.0, server 32): its card and its lobby
-  changed: (name) => sentence`The scene is now ${name}. The next game uses it.`,
+  changed: (name: string) =>
+    sentence`The scene is now ${name}. The next game uses it.`,
   changeFailed: "Couldn't change the scene. Try again.",
   changeNotOwner: "Only the player who made this pitch can change its scene.",
 });
@@ -178,13 +187,13 @@ export function sceneTiles({
   grouped?: boolean;
   flat?: boolean;
 }) {
-  let current = choices.some(([v]) => v === value)
+  let current = choices.some(([v]: any[]) => v === value)
     ? value
     : allowUnselected
       ? null
       : choices[0][0];
   const canvases: any[] = [];
-  const btns = choices.map(([v, label]) => {
+  const btns = choices.map(([v, label]: any[]) => {
     // a scene's own picture (src/ui/scene-picture.ts), the same everywhere
     const pic = image?.(v) ?? (paint ? null : scenePicture(v));
     if (pic) pic.setAttribute("aria-hidden", "true");
@@ -206,11 +215,16 @@ export function sceneTiles({
         "data-value": v,
         "data-test": `${test}-${v}`,
         onclick: () => pick(v),
-        onkeydown: (e) => {
-          const i = choices.findIndex(([c]) => c === current);
-          const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
-            e.key
-          ];
+        onkeydown: (e: any) => {
+          const i = choices.findIndex(([c]: any[]) => c === current);
+          const d = (
+            {
+              ArrowRight: 1,
+              ArrowDown: 1,
+              ArrowLeft: -1,
+              ArrowUp: -1,
+            } as Record<string, any>
+          )[e.key];
           let j = d ? (i + d + choices.length) % choices.length : null;
           if (keyNamed("first", e)) j = 0;
           if (keyNamed("last", e)) j = choices.length - 1;
@@ -224,7 +238,7 @@ export function sceneTiles({
       h("span.tile-name", label),
     );
   });
-  function mark(v) {
+  function mark(v: any) {
     current = v;
     for (const b of btns) {
       const on = b.dataset.value === v;
@@ -232,7 +246,7 @@ export function sceneTiles({
       b.tabIndex = on ? 0 : -1;
     }
   }
-  function pick(v) {
+  function pick(v: any) {
     if (v === current) return;
     mark(v);
     drawLine?.();
@@ -240,11 +254,12 @@ export function sceneTiles({
   }
   if (paint) for (const [c, v] of canvases) paint(c, v);
   const groupedNow =
-    (grouped || flat) && choices.every(([v]) => Object.hasOwn(SCENE_INFO, v));
+    (grouped || flat) &&
+    choices.every(([v]: any[]) => Object.hasOwn(SCENE_INFO, v));
   const line = groupedNow
     ? h("p.scene-line", { "aria-live": "polite", "data-test": `${test}-line` })
     : null;
-  const nameOf = (v) => choices.find(([c]) => c === v)?.[1] ?? v;
+  const nameOf = (v: any) => choices.find(([c]: any[]) => c === v)?.[1] ?? v;
   const drawLine = () => {
     if (line)
       line.textContent = current
@@ -253,7 +268,10 @@ export function sceneTiles({
   };
   const groupRows = () =>
     SCENE_GROUPS.map(([g, word]) => {
-      const mine = btns.filter((b) => SCENE_INFO[b.dataset.value]?.group === g);
+      const mine = btns.filter(
+        (b: Record<string, any>) =>
+          (SCENE_INFO as Record<string, any>)[b.dataset.value]?.group === g,
+      );
       if (!mine.length) return null;
       const id = `${test}-group-${g}`;
       return h(
@@ -295,7 +313,7 @@ export function sceneTiles({
   return {
     el,
     value: () => current,
-    set: (v) => {
+    set: (v: any) => {
       mark(v);
       drawLine();
     },
@@ -307,7 +325,11 @@ export function sceneTiles({
 // A picture of a scene (src/ui/scene-picture.ts): the lobby's head, the Backyard, a
 // pitch's card, the welcome, Playing now. `game` is no longer needed; kept so callers
 // read the same.
-export function sceneThumb(_game, id, { cls = "" }: { cls?: string } = {}) {
+export function sceneThumb(
+  _game: any,
+  id: string,
+  { cls = "" }: { cls?: string } = {},
+) {
   return scenePicture(id, { cls: cls ? `scene-thumb ${cls}` : "scene-thumb" });
 }
 
@@ -336,7 +358,7 @@ export function scenePlate({
       groupWord(id)
         ? h(
             "span.scene-plate-feel",
-            `${groupWord(id)} · ${SCENE_INFO[id].short}`,
+            `${groupWord(id)} · ${(SCENE_INFO as Record<string, any>)[id].short}`,
           )
         : null,
     ),
@@ -354,7 +376,7 @@ export function scenePlate({
 // picked scene's line (Make a pitch's grid) and the go button (go(name): "DONE").
 // onPick(v) on go; Escape or a tap outside closes it with no change.
 export function openScenePicker(
-  root,
+  root: any,
   {
     choices,
     value,
@@ -383,7 +405,7 @@ export function openScenePicker(
     "data-default": true,
     "data-test": `${test}-go`,
   });
-  const nameOf = (v) => choices.find(([c]) => c === v)?.[1] ?? v;
+  const nameOf = (v: any) => choices.find(([c]: any[]) => c === v)?.[1] ?? v;
   const label = () => {
     goBtn.textContent = go(nameOf(picked));
   };
@@ -393,7 +415,7 @@ export function openScenePicker(
     flat: true,
     labelledBy: titleId,
     test: `${test}-tile`,
-    onPick: (v) => {
+    onPick: (v: any) => {
       picked = v;
       label();
       onPreview?.(v);
@@ -419,7 +441,7 @@ export function openScenePicker(
   const scrim = h("div.scrim.scene-scrim", body);
   const quieted = [...root.children].filter((el) => !el.inert);
   let closed = false;
-  function done(ok) {
+  function done(ok: boolean) {
     if (closed) return;
     closed = true;
     tiles.stop();
@@ -433,7 +455,7 @@ export function openScenePicker(
   }
   // Escape closes the picker alone, wherever the focus is, while it is the top
   // layer (a sheet or card under it never sees it: src/styles/game/base.css's one order)
-  const onKey = (e) => {
+  const onKey = (e: any) => {
     if (!keyNamed("back", e)) return;
     const tops = [...document.querySelectorAll(".scrim:not([hidden])")];
     if (tops.at(-1) !== scrim) return;
@@ -441,7 +463,7 @@ export function openScenePicker(
     done(false);
   };
   document.addEventListener("keydown", onKey, true);
-  scrim.addEventListener("pointerdown", (e) => {
+  scrim.addEventListener("pointerdown", (e: any) => {
     if (e.target === scrim) done(false);
   });
   root.append(scrim);

@@ -5,14 +5,14 @@ import { mount } from "./preact/bridge.ts";
 import { openSignIn } from "./account.ts";
 import { accountWords } from "../net/account.ts";
 
-export function steamCode(value) {
+export function steamCode(value: string) {
   const code = value.toUpperCase().replace(/[\s-]/g, "");
   return /^STEAM[23456789ABCDEFGHJKMNPQRSTVWXYZ]{8}$/.test(code)
     ? "STEAM-" + code.slice(5, 9) + "-" + code.slice(9)
     : null;
 }
 
-export function bootSteamPair(root, props) {
+export function bootSteamPair(root: any, props: Record<string, any>) {
   const host = document.createElement("div");
   root.append(host);
   mount(SteamPair, { ...props, root }, host);
@@ -37,7 +37,7 @@ function SteamPair({
   const [busy, wait] = useState(false);
   const [step, show] = useState(!api ? "off" : initial ? "check" : "type");
 
-  function choose(player) {
+  function choose(player: Record<string, any> | null) {
     setAccount(player);
     say("");
     show(
@@ -51,7 +51,7 @@ function SteamPair({
   function signIn() {
     openSignIn(root, { api, turnstile, onSignedIn: choose });
   }
-  async function act(action) {
+  async function act(action: string) {
     if (busy) return;
     wait(true);
     say("");
@@ -85,7 +85,7 @@ function SteamPair({
     }
   }
 
-  function button(label, run, kind = "go") {
+  function button(label: any, run: any, kind = "go") {
     return (
       <button type="button" class={"btn " + kind} disabled={busy} onClick={run}>
         {label}
@@ -99,7 +99,7 @@ function SteamPair({
     "quiet",
   );
   const homeOnly = button(phrase("Home"), home);
-  const foot = (...actions) => <div class="card-foot">{actions}</div>;
+  const foot = (...actions: any[]) => <div class="card-foot">{actions}</div>;
   const player = account && (
     <p class="steam-player">
       <strong>{account.card?.name || phrase("Throwing Wood player")}</strong>{" "}

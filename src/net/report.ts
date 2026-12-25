@@ -43,6 +43,7 @@
 // snapshot after, and in a game mode's match last the snapshot before (a late race of eight
 // lanes is too big alone). The typed answers, the paint, the last action and Kubb's
 // snapshot before are never cut.
+import type { Action, Item, Need } from "../engine/answers.ts";
 import { apiCall, asciiJson } from "./api.ts";
 import { CLIENT } from "./sync.ts";
 import { luaFor } from "../site/config.ts";
@@ -59,19 +60,21 @@ export const REPORT_LIMITS = Object.freeze({
 export const REPORT_MODES = ["practice", "solo", "watch", "pitch", "settings"];
 export const REPORT_KINDS = ["throw", "feedback"];
 
-const r4 = (x) => (typeof x === "number" ? Math.round(x * 1e4) / 1e4 : x);
+const r4 = (x: number) =>
+  typeof x === "number" ? Math.round(x * 1e4) / 1e4 : x;
 
-function pieces(items) {
-  return (items || []).map((it) => {
+function pieces(items: Item[]) {
+  return (items || []).map((it: Item) => {
     const p: Record<string, any> = { id: it.id, kind: it.kind };
     if (it.team) p.team = it.team;
-    for (const k of ["x", "y", "z", "qw", "qx", "qy", "qz"]) p[k] = r4(it[k]);
+    for (const k of ["x", "y", "z", "qw", "qx", "qy", "qz"] as const)
+      p[k] = r4(it[k]);
     if (it.toppled !== undefined) p.toppled = !!it.toppled;
     return p;
   });
 }
 
-function needOf(n) {
+function needOf(n: Need | undefined) {
   if (!n) return null;
   const out: Record<string, any> = {};
   for (const k of [
@@ -86,19 +89,19 @@ function needOf(n) {
     "winner",
     "how",
     "resignPending",
-  ])
+  ] as const)
     if (n[k] !== undefined && n[k] !== null) out[k] = n[k];
   if (n.last?.text) out.last = n.last.text;
   return out;
 }
 
-function lastThrowOf(actions) {
+function lastThrowOf(actions: Action[]) {
   for (let i = actions.length - 1; i >= 0; i--)
     if (actions[i]?.type === "throw") return actions[i];
   return null;
 }
 
-const buildOf = (config, engine) => ({
+const buildOf = (config: Record<string, any>, engine: string | null) => ({
   version: config.version ?? null,
   // the label the player sees, "0.2.0 (0.8.1)" (src/site/release.ts); a report's `engine`
   // names the engine the game was played on, which may be an older one
@@ -106,7 +109,7 @@ const buildOf = (config, engine) => ({
   commit: config.commit ?? null,
   lua: engine ? luaFor(config, engine) : null,
 });
-const viewportOf = (win) => ({
+const viewportOf = (win: Record<string, any>) => ({
   w: Math.round(win.innerWidth ?? 0),
   h: Math.round(win.innerHeight ?? 0),
   dpr: r4(win.devicePixelRatio ?? 1),
@@ -236,7 +239,7 @@ const MEMBER_ID = /^[A-Za-z0-9_-]{8,40}$/;
 
 function memberIds({ pitch, trail }: { pitch?: any; trail?: any }) {
   const ids = new Set<any>();
-  const add = (id) =>
+  const add = (id: string | undefined) =>
     typeof id === "string" && MEMBER_ID.test(id) && ids.add(id);
   for (const m of pitch?.room?.members ?? []) add(m?.id);
   add(pitch?.room?.me?.id);
@@ -255,12 +258,12 @@ function memberIds({ pitch, trail }: { pitch?: any; trail?: any }) {
   return [...ids];
 }
 
-export function pseudonymise(r, ids) {
+export function pseudonymise(r: Record<string, any>, ids: string[]) {
   if (!ids.length) return r;
   let text = JSON.stringify(r);
   ids
-    .sort((a, b) => b.length - a.length)
-    .forEach((id, i) => {
+    .sort((a: string, b: string) => b.length - a.length)
+    .forEach((id: string, i: number) => {
       text = text.split(id).join(`member${i + 1}`);
     });
   return JSON.parse(text);
@@ -268,7 +271,7 @@ export function pseudonymise(r, ids) {
 
 // The message for the server: the captured state with what was typed, cut to fit.
 export function reportMessage(
-  state,
+  state: Record<string, any>,
   {
     kind = "throw",
     happened = "",
@@ -284,7 +287,7 @@ export function reportMessage(
   },
   { id = 1, limits = REPORT_LIMITS }: { id?: number; limits?: any } = {},
 ) {
-  const clip = (s, n = limits.chars) =>
+  const clip = (s: string, n = limits.chars) =>
     [...String(s ?? "")].slice(0, n).join("");
   const r = structuredClone(state);
   const picture = r.pickPieces;

@@ -2,6 +2,7 @@
 // keeping a guest's match and claiming it, the badge levels on the end card, and the
 // replay offered after it (docs/CLIENT.md "Badges" and "Replays"). Methods of Pitch
 // (src/net/pitch.ts mixes them in), so `this` is the pitch.
+import type { Need } from "../engine/answers.ts";
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
 import { botName, saysBot } from "../ui/bot-words.ts";
@@ -43,7 +44,7 @@ export class PitchEnd {
     const engine = this.engines?.loaded?.(next) ?? this.newestEngine;
     this.game.useEngine(engine);
     const mm = majorMinor(engine.version);
-    this.behind(optionsOf(this.room.doc, mm), mm);
+    this.behind(optionsOf(this.room.doc, mm), mm!);
     this.syncView();
     this.lobby.show();
     counter().setKid(false);
@@ -64,7 +65,11 @@ export class PitchEnd {
       ...this.meta,
       n,
       h0: this.h0,
-      log: this.acts.map((e) => ({ a: e.a, h: e.h, ts: e.ts ?? null })),
+      log: this.acts.map((e: Record<string, any>) => ({
+        a: e.a,
+        h: e.h,
+        ts: e.ts ?? null,
+      })),
       snap,
       hash: this.head?.h ?? null,
     };
@@ -73,7 +78,7 @@ export class PitchEnd {
     return this.emotesHere?.length ? { ...r, emotes: this.emotesHere } : r;
   }
 
-  onNeed(this: Pitch, need) {
+  onNeed(this: Pitch, need: Need) {
     setTimeout(() => this.drain(), 0);
     this.renderNet();
     this.watchTogo();
@@ -126,7 +131,7 @@ export class PitchEnd {
 
   // A side's name in match `m`: a side of one plays under its player's name, a side of
   // several under its team name.
-  sideName(this: Pitch, m, side) {
+  sideName(this: Pitch, m: Record<string, any>, side: string) {
     const w = this.game?.need?.winner;
     if (w?.winner === side && w.winnerName)
       return w.winnerName === "Computer" ? this.botName() : w.winnerName;
@@ -149,13 +154,13 @@ export class PitchEnd {
   }
 
   // The winning side's pictures, by the match's players (3.0), or null.
-  winnerFaces(this: Pitch, need, m) {
+  winnerFaces(this: Pitch, need: Need, m: Record<string, any>) {
     const side = need?.winner?.winner;
     if (!this.pitches || (side !== "A" && side !== "B")) return null;
     if (m?.cpu === side) return [{ bot: this.botLevel() ?? "club" }];
     const ps = m?.players?.[side] ?? [];
     const out = ps
-      .map((p) =>
+      .map((p: Record<string, any>) =>
         p?.cpu && !p?.id
           ? { bot: p.level ?? this.botLevel() ?? "club" }
           : this.faceOf(p?.id, p?.level ?? null),
@@ -164,7 +169,13 @@ export class PitchEnd {
     return out.length ? out : null;
   }
 
-  winnerCard(this: Pitch, need, m, data, arrived) {
+  winnerCard(
+    this: Pitch,
+    need: Need,
+    m: Record<string, any>,
+    data: any,
+    arrived: any,
+  ) {
     // PLAY AGAIN is every player's (engine 1.13.1; before, the host's REMATCH): the
     // host's browser starts the match. An observer only watches. One card in place of
     // three since the 3.0 polish (the MatchEnd board, src/ui/end-card.ts): HOME and the
@@ -200,7 +211,9 @@ export class PitchEnd {
       home: this.home,
       note: player ? null : phrase("The players start the next game."),
       teams: arrived
-        ? teamsLine(m.players, (s, k, name) => this.headerName(s, k, name))
+        ? teamsLine(m.players, (s: string, k: number, name: any) =>
+            this.headerName(s, k, name),
+          )
         : null,
     });
     // FOLLOW: signed in, on a lasting pitch they do not follow yet (only on a tap,
@@ -221,7 +234,7 @@ export class PitchEnd {
   }
 
   // FOLLOW by the pitch's name on the end card, once the api says it is not followed.
-  async offerFollow(this: Pitch, card, label) {
+  async offerFollow(this: Pitch, card: any, label: string) {
     let list: any = null;
     try {
       list = await this.finding.watching();
@@ -229,22 +242,24 @@ export class PitchEnd {
       return;
     }
     if (this.endCard !== card) return;
-    if (list.some((w) => w.code === this.code)) return;
+    if (list.some((w: Record<string, any>) => w.code === this.code)) return;
     card.setFollow(() => this.finding.watch(this.code), label);
   }
 
   // The sides of match m as the end card shows them: each player's name and face, a
   // bot as "<Level> Bot"; a tap opens their sheet (openPlayer).
-  endSides(this: Pitch, m) {
-    const out = { A: [], B: [], names: {} };
+  endSides(this: Pitch, m: Record<string, any>) {
+    const out: Record<string, any> = { A: [], B: [], names: {} };
     const members = this.room?.members ?? [];
     for (const side of ["A", "B"]) {
       const ps = m?.players?.[side] ?? [];
-      ps.forEach((p, k) => {
+      ps.forEach((p: Record<string, any>, k: number) => {
         if (!p) return;
         const bot = (p.cpu && !p.id) || m?.cpu === side || isSeat(p.id);
         const level = p.level ?? this.botLevel() ?? "club";
-        const card = bot ? null : cardOf(members.find((x) => x.id === p.id));
+        const card = bot
+          ? null
+          : cardOf(members.find((x: Record<string, any>) => x.id === p.id));
         const name = bot
           ? saysBot(p.name)
             ? p.name
@@ -276,7 +291,7 @@ export class PitchEnd {
   // A guest's seat in game m (signed out, accounts on): kept on this device for Your
   // games and claimed for the account once they sign in (src/net/guest-games.ts), with
   // the seat's proof worked out now from the member key.
-  async keepGuest(this: Pitch, need, m) {
+  async keepGuest(this: Pitch, need: Need, m: Record<string, any>) {
     if (profileSignedIn() === true || !this.room?.key) return;
     const me = this.sideHere();
     const w = need?.winner?.winner;
@@ -295,10 +310,12 @@ export class PitchEnd {
       n: m.n,
       proof,
       won: w === "A" || w === "B" ? w === me : null,
-      vs: sides[them].map((p) => p.name),
+      vs: sides[them].map((p: Record<string, any>) => p.name),
       with: sides[me]
-        .filter((p) => p.name !== this.lobbyNameOf(this.you))
-        .map((p) => p.name),
+        .filter(
+          (p: Record<string, any>) => p.name !== this.lobbyNameOf(this.you),
+        )
+        .map((p: Record<string, any>) => p.name),
       pitch: {
         name: rec?.quick ? null : this.pitchName(),
         tag: this.pitchTag(),
@@ -312,7 +329,7 @@ export class PitchEnd {
   // This seat of match n kept for the signed-in account (POST account/claim), with the
   // proof of the member key this browser holds for the pitch. The match may not be kept
   // whole yet (its last pushes on their way): asked again a few times.
-  async claimMatch(this: Pitch, n, tries = 0) {
+  async claimMatch(this: Pitch, n: number, tries = 0): Promise<any> {
     const b = this.badges;
     const key = this.room?.key;
     if (!b || !key) return null;
@@ -333,7 +350,7 @@ export class PitchEnd {
 
   // Why a kept match will not play here: "old" (made on an engine the site no longer
   // carries), "names" (a name the game did not make) or null (src/replay/player.ts).
-  replayIssue(this: Pitch, r) {
+  replayIssue(this: Pitch, r: any) {
     return replayProblem(r, {
       engines: this.engines?.newest ? this.engines : null,
       engine: this.newestEngine,
@@ -342,12 +359,12 @@ export class PitchEnd {
 
   // A kept replay as the api answers it: one this engine reads, or one made on an
   // engine the site no longer carries (shown with the one sentence, never played).
-  keptCheck(this: Pitch, r) {
+  keptCheck(this: Pitch, r: any) {
     return this.replayIssue(r) === "old" || isReplay(r);
   }
 
   // The one sentence for a kept match that will not play, over whatever is up.
-  replayRefused(this: Pitch, why) {
+  replayRefused(this: Pitch, why: any) {
     this.note("replay-refused", why);
     const close = this.cards.notice({
       kicker: sentence`PITCH ${this.code}`,
@@ -373,7 +390,7 @@ export class PitchEnd {
   // WATCH REPLAY (the winner card) or WATCH THE LAST MATCH (the lobby): the match
   // played again here (src/replay/player.ts), read only. The pitch stays joined; its
   // news is looked at again at BACK TO THE PITCH.
-  watch(this: Pitch, data) {
+  watch(this: Pitch, data: any) {
     if (
       this.mode !== "match" &&
       this.mode !== "lobby" &&
@@ -389,13 +406,13 @@ export class PitchEnd {
       this.engines,
       data.engine,
       this.game.engine,
-      (engine) => {
+      (engine: any) => {
         if (this.mode === from) this.playReplay(data, engine);
       },
     );
   }
 
-  playReplay(this: Pitch, data, engine) {
+  playReplay(this: Pitch, data: any, engine: any) {
     this.replayFrom = this.mode;
     this.mode = "replay";
     counter().screen("/replay");
@@ -438,9 +455,12 @@ export class PitchEnd {
   // One game's address: its tag's page when the game has a tag (3.0: the replay's
   // `tag`, else its line in the pitch's games), else the pitch's with `#<n>`
   // (src/replay/games.ts).
-  linkFor(this: Pitch, n, tag: any = null) {
+  linkFor(this: Pitch, n: number, tag: any = null) {
     const t =
-      tag ?? (n ? this.pitchGames?.find?.((l) => l.n === n)?.tag : null);
+      tag ??
+      (n
+        ? this.pitchGames?.find?.((l: Record<string, any>) => l.n === n)?.tag
+        : null);
     return tagLink(EMBED_ORIGIN, t) ?? (n ? `${this.link}#${n}` : this.link);
   }
 
