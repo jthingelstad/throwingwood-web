@@ -15,6 +15,7 @@ import {
   TINYLYTICS_SITE,
   NEWSLETTER_URL,
   ref,
+  appList,
 } from "./site.mjs";
 import { pwaHead } from "./pwa.mjs";
 
@@ -147,7 +148,7 @@ export const NAV = [
 // Support is the support page, /support/ (src/site/pages.mjs): the site's one
 // support text, where the App Store listing's Support URL points too.
 export const footNav = () => [
-  { href: "/ios/", label: "iPhone, iPad, Mac, TV and Vision Pro" },
+  { href: "/ios/", label: `${appList()}, TV and Vision Pro` },
   { href: "/#on-android", label: `Android ${ANDROID_PREVIEW.label}` },
   { href: "/playdate/", label: "Playdate" },
   { href: "/kubb/", label: "What is kubb" },
@@ -189,7 +190,7 @@ export function footer(release = null, path = "", { photo = true } = {}) {
       )}</ul>${release ? `<p class="foot__release" data-release>Version ${esc(release)}</p>` : ""}</nav>
     <p>Made by
       <a class="h-card" href="${OWNER.url}" rel="me author">${avatar}<span class="p-name">${esc(OWNER.name)}</span><data class="u-url" value="${OWNER.url}"></data><data class="p-note" value="${esc(OWNER.note)}"></data></a>.
-      Throw wood in your browser, on iPhone, iPad, Mac, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
+      Throw wood in your browser, on ${appList()}, Android (preview), Apple TV and Apple Vision Pro, or on <a href="/playdate/">Playdate</a>. Jamie’s other projects are on <a href="${ref("https://thingelstad.xyz/", "footer")}">Things I’ve built</a>. He also writes the <a href="${ref(WEEKLY.url, "footer")}">${esc(WEEKLY.name)}</a>, a weekly email of links and ideas.
     </p>
     <p class="foot__small">Playdate is a trademark of Panic Inc. This game is not made by Panic. iPhone, iPad, Mac, Apple TV and Apple Vision Pro are trademarks of Apple Inc., and App Store is its service mark.</p>
   </div>

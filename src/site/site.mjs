@@ -147,6 +147,16 @@ export const APP_STORE_URL =
 // it is in the App Store, and the card carries Apple's badge. Flip each the day Apple
 // releases it. Vision Pro 2.0.0 was released on 2026-12-07, Apple TV 2.0.0 on 2026-12-09.
 export const APPLE_TV_IN_STORE = true;
+// The Mac app reads the iPhone's entry in /versions.json and has no switch there, so
+// this one alone says whether the site names it. The web goes out before the apps
+// (Jamie, 2026-12-24), and the site announces nothing a player cannot get: flip it the
+// day Apple releases the Mac app. /privacy/ covers it already, for its testers.
+export const MAC_IN_STORE = false;
+// "iPhone, iPad and Mac", and the same names inside a longer list
+export const appOn = (mac = MAC_IN_STORE) =>
+  mac ? "iPhone, iPad and Mac" : "iPhone and iPad";
+export const appList = (mac = MAC_IN_STORE) =>
+  mac ? "iPhone, iPad, Mac" : "iPhone, iPad";
 export const VISION_IN_STORE = true;
 export const APP_STORE_BADGE = "/landing/app-store-badge.svg";
 // The app's App Store id (public; the number in APP_STORE_URL): Safari's Smart App

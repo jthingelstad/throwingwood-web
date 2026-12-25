@@ -34,6 +34,9 @@ import {
   WEB_REPO,
   WEEKLY_BUILD_ISSUE,
   ref,
+  MAC_IN_STORE,
+  appList,
+  appOn,
 } from "./site.mjs";
 
 import { img } from "./media.mjs";
@@ -188,7 +191,7 @@ function facts(inStore = {}) {
   const apps = [
     "iPhone",
     "iPad",
-    "Mac",
+    MAC_IN_STORE && "Mac",
     "Android (preview)",
     tv && "Apple TV",
     vision && "Vision Pro",
@@ -559,8 +562,7 @@ ${signup({ size: "big" })}`;
     path: "/",
     title: HOME_TITLE,
     shareTitle: SITE_TITLE,
-    description:
-      "Play kubb free in your browser with friends or a bot. Also on iPhone, iPad, Mac, Apple TV and Apple Vision Pro. Try the Android preview.",
+    description: `Play kubb free in your browser with friends or a bot. Also on ${appList()}, Apple TV and Apple Vision Pro. Try the Android preview.`,
     body,
     bodyClass: "landing",
     tinylytics,
@@ -669,7 +671,7 @@ function ios({ tinylytics, config = {} }) {
   <div class="frame hero__inner hero__split">
     <div class="hero__text">
       ${APP_STORE_URL ? "" : `<p class="label kicker">In beta on TestFlight</p>`}
-      <h1 class="display">On iPhone, iPad and Mac</h1>
+      <h1 class="display">On ${appOn()}</h1>
       <p class="lede">Kubb in the palm of your hand. ${modesInApp() ? "Tap to swing, tap for power and tap to let go." : "Wind up with your thumb and feel the meter tick."} On an iPad the pitch is just bigger. There is also an app for <a href="#tv">Apple TV</a> and one for <a href="#vision">Apple Vision Pro</a>.</p>
       ${iosJoin()}
     </div>
@@ -712,8 +714,8 @@ ${storeSections()}
 ${signup()}`;
   return page({
     path: "/ios/",
-    title: `iPhone, iPad, Mac, Apple TV and Vision Pro · ${SITE_TITLE}`,
-    description: `Kubb: Throwing Wood for iPhone, iPad and Mac${APP_STORE_URL ? ", free on the App Store" : ", in beta on TestFlight"}. Throw with your thumb and play friends on the web.`,
+    title: `${appList()}, Apple TV and Vision Pro · ${SITE_TITLE}`,
+    description: `Kubb: Throwing Wood for ${appOn()}${APP_STORE_URL ? ", free on the App Store" : ", in beta on TestFlight"}. Throw with your thumb and play friends on the web.`,
     body,
     tinylytics,
     ld: iosData(),
@@ -865,7 +867,7 @@ function playdate({ tinylytics, config = {} }) {
 </section>
 <section class="frame prose" aria-labelledby="open">
   <h2 class="display" id="open">The same game, in color</h2>
-  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on iPhone, iPad, Mac, Apple TV and Apple Vision Pro</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
+  <p>No Playdate? The same game plays <a href="/#play">in your browser</a> and <a href="/ios/">on ${appList()}, Apple TV and Apple Vision Pro</a>, in color. They grew from this one, and all of them run the same <a href="/engine/">Kubb Engine</a>.</p>
   <p>The Playdate game is open source. Its code is ${external(PLAYDATE_REPO, "on GitHub")}.</p>
 </section>
 ${signup()}`;

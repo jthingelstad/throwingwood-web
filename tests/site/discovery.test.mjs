@@ -7,7 +7,12 @@ import { homeData, iosData } from "../../src/site/structured.mjs";
 import { jsonLd } from "../../src/site/layout.mjs";
 import { PAGES, RULES } from "../../src/site/pages.mjs";
 import { MARKDOWN_PAGES } from "../../src/site/markdown.mjs";
-import { APP_STORE_URL, ORIGIN, PLAY_ORIGIN } from "../../src/site/site.mjs";
+import {
+  APP_STORE_URL,
+  MAC_IN_STORE,
+  ORIGIN,
+  PLAY_ORIGIN,
+} from "../../src/site/site.mjs";
 
 const render = (path, config = {}) =>
   PAGES.find((p) => p.path === path).render({ config, assets: {} });
@@ -64,7 +69,8 @@ test("structured data: the home page's game and the iPhone app", () => {
   const game = home["@graph"][1];
   assert.equal(game.installUrl, `${PLAY_ORIGIN}/`);
   assert.equal(game.offers.price, "0");
-  if (APP_STORE_URL) assert.ok(game.gamePlatform.includes("Mac"));
+  if (APP_STORE_URL)
+    assert.equal(game.gamePlatform.includes("Mac"), MAC_IN_STORE);
   assert.equal(homeData("")["@graph"][1].installUrl, `${ORIGIN}/#play`);
   if (APP_STORE_URL) assert.equal(iosData().installUrl, APP_STORE_URL);
 });
