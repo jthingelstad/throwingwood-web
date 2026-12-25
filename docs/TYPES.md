@@ -35,9 +35,9 @@ a missing or extra argument, an option nothing takes, a dead import and a dead b
 the text "false" means true, so it is `draggable={false}`. It
 does not catch a wrong value passed to a parameter that has no type.
 
-The folders listed in `tools/types.mjs` (`backend/api` so far) are held to more: everything
-there has a type, written or worked out (`noImplicitAny`). To tighten the rest, type the
-parameters of the modules you change (about 8,000 have none) and add the folder to that list
+The folders listed in `tools/types.mjs` (`backend/api` and `backend/pitch-server` so far)
+are held to more: everything there has a type, written or worked out (`noImplicitAny`). To tighten the rest, type the
+parameters of the modules you change (about 7,100 have none) and add the folder to that list
 once it has none left.
 
 ## The api's own shapes
@@ -48,6 +48,14 @@ table's rows by sort key, so `store.get(pk, "card")` answers a `CardRow | null` 
 fields may be anything. A new kind of row gets its type there. The rows were described from
 what the tests keep: a field an old row may lack is optional. `Message` is what a client sent
 and nobody has checked yet, so its fields are `any` on purpose: check each before using it.
+
+## The pitch server's own shapes
+
+`backend/pitch-server/types.ts` does the same for the pitch server: `PitchState` is a pitch
+as the core holds it, `Context` what one event gathers, and `Effect` and `PitchEvent` are
+unions, so an effect or an event with a wrong or missing field fails the compiler. What a
+client sent (`Message`), the lobby document (`Doc`) and what an older server stored
+(`Stored`) are open on purpose: check each field before using it.
 
 ## Missing values
 

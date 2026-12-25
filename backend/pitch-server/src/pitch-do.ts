@@ -45,6 +45,21 @@ import {
   retryDelay,
   sealPush,
 } from "./push.ts";
+import type {
+  Fields,
+  Persisted,
+  DurableObjectState,
+  Effect,
+  EffectOf,
+  Env,
+  EnvName,
+  PitchEvent,
+  PitchState,
+  Socket,
+  Stored,
+  Untimed,
+  Waking,
+} from "../types.ts";
 
 // Six small records as JSON (pitch, doc, members, match, head, tally), the current
 // match's action log and the emotes kept with it, and the outbox of pushes AWS has not
@@ -55,7 +70,14 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS emotes (n INTEGER NOT NULL, i INTEGER NOT NULL, rec TEXT NOT NULL, PRIMARY KEY (n, i)) WITHOUT ROWID",
   "CREATE TABLE IF NOT EXISTS outbox (k TEXT PRIMARY KEY, topic TEXT NOT NULL, body TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, due INTEGER NOT NULL DEFAULT 0)",
 ];
-const RECORDS = ["pitch", "doc", "members", "match", "head", "tally"];
+const RECORDS: readonly (keyof Persisted)[] = [
+  "pitch",
+  "doc",
+  "members",
+  "match",
+  "head",
+  "tally",
+];
 
 // The core's limits the owner may set from the environment (README.md "Configuration"),
 // each a positive integer; anything else keeps the core's default.
@@ -84,15 +106,15 @@ export const OBJECT = Object.freeze({
   recordWaitMs: 3000,
 });
 
-const positive = (v) => {
+const positive = (v: unknown) => {
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : null;
 };
-export const objectLimit = (env, name, fallback) =>
+export const objectLimit = (env: Env, name: EnvName, fallback: number) =>
   positive(env?.[name]) ?? fallback;
 
 // The owner's open calls, from the Worker's environment (README.md "Configuration").
-export function pitchOptions(env, code) {
+export function pitchOptions(env: Env, code: string) {
   const o: Record<string, any> = {};
   const wf = env.DEV_WRITE_FIRST_PREFIX;
   if (wf && code.startsWith(wf)) o.commitOrder = "write-first";
@@ -118,7 +140,7 @@ export function pitchOptions(env, code) {
   o.watchPush = env.WATCH_PUSH === "on" || Boolean(wa && code.startsWith(wa));
   const limits: Record<string, any> = {};
   for (const [v, k] of Object.entries(LIMIT_VARS)) {
-    const n = positive(env[v]);
+    const n = positive(env[v as EnvName]);
     if (n !== null) limits[k] = n;
   }
   if (Object.keys(limits).length) o.limits = limits;
@@ -133,7 +155,7 @@ const newConn = () =>
   ).join("");
 
 // A close code the runtime lets a server send back.
-const replyCode = (code) =>
+const replyCode = (code: number) =>
   Number.isInteger(code) &&
   ((code >= 3000 && code < 5000) ||
     (code >= 1000 && code < 1015 && ![1004, 1005, 1006].includes(code)))
@@ -141,37 +163,37 @@ const replyCode = (code) =>
     : 1000;
 
 export class PitchDO extends DurableObject {
-  declare sql: any;
-  declare clock: any;
-  declare state: any;
-  declare code: any;
-  declare made: any;
-  declare sockets: Map<any, any>;
-  declare retry: Map<any, any>;
-  declare inflight: Set<any>;
-  declare coreAlarm: any;
-  declare alarmSet: any;
+  declare sql: DurableObjectState["storage"]["sql"];
+  declare clock: () => number;
+  declare state: PitchState | null;
+  declare code: string | null;
+  declare made: number | null;
+  declare sockets: Map<string, Socket>;
+  declare retry: Map<string, { tries: number; due: number }>;
+  declare inflight: Set<string>;
+  declare coreAlarm: number | null;
+  declare alarmSet: number | null;
   declare listSeq: number;
-  declare listPending: any;
-  declare listTimer: any;
+  declare listPending: EffectOf<"listing"> | null;
+  declare listTimer: ReturnType<typeof setTimeout> | null;
   declare listLast: number;
   declare listSent: number;
-  declare lobbyPending: any;
-  declare lobbyTimer: any;
+  declare lobbyPending: EffectOf<"lobby"> | null;
+  declare lobbyTimer: ReturnType<typeof setTimeout> | null;
   declare lobbyLast: number;
   declare lobbySent: number;
-  declare wiping: any;
+  declare wiping: Promise<void> | null;
   declare recordTried: number;
-  declare recordReading: any;
+  declare recordReading: Promise<void> | null;
   declare recordAgain: boolean;
   declare bornAt: number;
-  declare woke: any;
-  declare ctx: any;
-  declare env: any;
-  declare runEffects: any;
-  declare listDone: any;
+  declare woke: { stored: boolean; sockets: number };
+  declare ctx: DurableObjectState;
+  declare env: Env;
+  declare runEffects: ReturnType<typeof effectRunner> | undefined;
+  declare listDone: (() => void) | undefined;
 
-  constructor(ctx, env) {
+  constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.clock = () => Date.now(); // the tests move it to reach the idle wipe
@@ -237,25 +259,25 @@ export class PitchDO extends DurableObject {
   }
 
   // When the runtime last answered this socket's `ping`, or null.
-  pinged(ws) {
+  pinged(ws: Socket) {
     return this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? null;
   }
 
   readStored() {
     const out: Record<string, any> = {};
-    for (const r of this.sql.exec("SELECT k, v FROM records"))
+    for (const r of this.sql.exec<Fields>("SELECT k, v FROM records"))
       out[r.k] = JSON.parse(r.v);
     if (!out.pitch) return {};
     out.acts = this.sql
-      .exec("SELECT rec FROM acts ORDER BY n, seq")
+      .exec<Fields>("SELECT rec FROM acts ORDER BY n, seq")
       .toArray()
       .map((r) => JSON.parse(r.rec));
     out.emotes = this.sql
-      .exec("SELECT rec FROM emotes ORDER BY n, i")
+      .exec<Fields>("SELECT rec FROM emotes ORDER BY n, i")
       .toArray()
       .map((r) => JSON.parse(r.rec));
     out.outbox = [];
-    for (const r of this.sql.exec(
+    for (const r of this.sql.exec<Fields>(
       "SELECT k, topic, body, tries, due FROM outbox ORDER BY rowid",
     )) {
       out.outbox.push({ k: r.k, topic: r.topic, body: JSON.parse(r.body) });
@@ -265,7 +287,7 @@ export class PitchDO extends DurableObject {
     return out;
   }
 
-  build(code, stored, conns) {
+  build(code: string, stored: Stored, conns: Waking[]) {
     this.code = code;
     this.made = stored.pitch?.made ?? null;
     this.coreAlarm = stored.pitch?.alarmAt ?? null;
@@ -289,19 +311,21 @@ export class PitchDO extends DurableObject {
   // Each entry the runtime calls writes an `exception` line for an error nothing else
   // caught, and throws it again (log.ts `caught`).
 
-  fetch(request) {
+  // (`any`: the runtime's Request and Response are not the browser's, which
+  // types/workers.d.ts keeps)
+  fetch(request: any): any {
     return this.caught("fetch", () => this.onFetch(request));
   }
 
-  webSocketMessage(ws, message) {
+  webSocketMessage(ws: Socket, message: string | ArrayBuffer) {
     return this.caught("message", () => this.onMessage(ws, message));
   }
 
-  webSocketClose(ws, code, reason) {
+  webSocketClose(ws: Socket, code: number, reason: string) {
     return this.caught("close", () => this.onClose(ws, code, reason));
   }
 
-  webSocketError(ws) {
+  webSocketError(ws: Socket) {
     return this.caught("socket-error", () => this.gone(ws));
   }
 
@@ -309,11 +333,11 @@ export class PitchDO extends DurableObject {
     return this.caught("alarm", () => this.onAlarm());
   }
 
-  caught(where, run) {
+  caught<T>(where: string, run: () => T | Promise<T>) {
     return caught(this.env, where, { pitch: this.code ?? null }, run);
   }
 
-  async onFetch(request) {
+  async onFetch(request: Request) {
     if (this.wiping) await this.wiping;
     const url = new URL(request.url);
     const code = url.searchParams.get("pitch") ?? "";
@@ -343,8 +367,8 @@ export class PitchDO extends DurableObject {
     // development without a record service and the three houses need no read.
     if (
       this.env.PUSH_URL &&
-      !this.state.opts.house &&
-      this.state.recordAt === null
+      !this.state!.opts.house &&
+      this.state!.recordAt === null
     )
       return new Response("Pitch settings unavailable", {
         status: 503,
@@ -375,7 +399,7 @@ export class PitchDO extends DurableObject {
   // A pitch with no player connected counts the same way, so that a refusal here does
   // not tell a code nobody has used from a pitch nobody is playing (PROTOCOL.md "Who
   // may watch").
-  async makes(request) {
+  async makes(request: Request) {
     if (this.made !== null && this.state && playerOn(this.state)) return null;
     if (!(await allowed(this.env.PITCHES_LIMIT, request))) {
       say(this.env, "refused", { status: 429, why: "pitches" });
@@ -395,7 +419,7 @@ export class PitchDO extends DurableObject {
   // even with players on and inside the gap (the core's budget bounds the asks); one
   // asked while a read is in flight reads again after it, as that read may have left
   // before the change.
-  async readRecord(code, { asked = false }: { asked?: boolean } = {}) {
+  async readRecord(code: string, { asked = false }: { asked?: boolean } = {}) {
     if (this.recordReading) {
       if (asked) this.recordAgain = true;
       return this.recordReading;
@@ -421,14 +445,14 @@ export class PitchDO extends DurableObject {
     return this.recordReading;
   }
 
-  async fetchRecord(code, now) {
+  async fetchRecord(code: string, now: number) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), OBJECT.recordWaitMs);
     let record;
     try {
       const req = await pushRequest({
-        url: this.env.PUSH_URL,
-        secret: this.env.PUSH_SECRET,
+        url: this.env.PUSH_URL!,
+        secret: this.env.PUSH_SECRET!,
         pitch: code,
         made: this.made ?? now,
         k: `record:${now}`,
@@ -497,7 +521,7 @@ export class PitchDO extends DurableObject {
 
   // No await on the way through unless a wipe is still being made: the relay path from
   // receive to send is synchronous.
-  async onMessage(ws, message) {
+  async onMessage(ws: Socket, message: string | ArrayBuffer) {
     if (this.wiping) await this.wiping;
     const at = ws.deserializeAttachment();
     if (!at?.conn || !this.state) return;
@@ -510,7 +534,7 @@ export class PitchDO extends DurableObject {
     });
   }
 
-  async onClose(ws, code, reason) {
+  async onClose(ws: Socket, code: number, reason: string) {
     // The runtime should answer a client's close itself; answer it in case it did not
     // (a second close() is ignored).
     try {
@@ -519,7 +543,7 @@ export class PitchDO extends DurableObject {
     await this.gone(ws);
   }
 
-  async gone(ws) {
+  async gone(ws: Socket) {
     if (this.wiping) await this.wiping;
     const at = ws.deserializeAttachment();
     if (!at?.conn) return;
@@ -546,7 +570,7 @@ export class PitchDO extends DurableObject {
     if (this.wiping) return; // the tick wiped the pitch
     const now = this.clock();
     for (const r of this.sql
-      .exec(
+      .exec<Fields>(
         "SELECT k, topic, body FROM outbox WHERE due <= ? ORDER BY rowid",
         now,
       )
@@ -560,14 +584,14 @@ export class PitchDO extends DurableObject {
     this.syncAlarm();
   }
 
-  handle(event) {
-    const r = step(this.state, { ...event, now: this.clock() });
+  handle(event: Untimed<PitchEvent>) {
+    const r = step(this.state!, { ...event, now: this.clock() });
     this.apply(r.effects);
   }
 
   // ---------- effects ----------
 
-  apply(effects) {
+  apply(effects: Effect[]) {
     this.runEffects ??= effectRunner({
       // sockets
       send: (e) => {
@@ -617,7 +641,7 @@ export class PitchDO extends DurableObject {
       listing: (e) => this.listing(e),
       // a player asked (a `record` frame, server 32): read it now, while players are
       // on, and again after a read in flight
-      "read-record": () => this.readRecord(this.code, { asked: true }),
+      "read-record": () => this.readRecord(this.code!, { asked: true }),
       // logs
       note: (e) => {
         const { kind: _k, what, ...fields } = e;
@@ -629,7 +653,7 @@ export class PitchDO extends DurableObject {
 
   // One transaction. SQLite in a Durable Object is synchronous: the write is in place
   // when this returns, and the output gate holds what is sent after it until durable.
-  persist(e) {
+  persist(e: EffectOf<"persist">) {
     const sql = this.sql;
     this.ctx.storage.transactionSync(() => {
       for (const k of RECORDS)
@@ -678,7 +702,7 @@ export class PitchDO extends DurableObject {
 
   // Send one push, unless the receiver is not configured (it waits in the outbox, and
   // nothing else changes), it is on its way already, or its retry is not due yet.
-  push(e) {
+  push(e: Omit<EffectOf<"push">, "kind">) {
     if (!this.pushConfigured()) return;
     if (this.inflight.has(e.k)) return;
     const r = this.retry.get(e.k);
@@ -688,7 +712,7 @@ export class PitchDO extends DurableObject {
     this.ctx.waitUntil?.(p);
   }
 
-  async attempt(e) {
+  async attempt(e: Omit<EffectOf<"push">, "kind">) {
     let status = 0;
     let cause; // why there was no answer: a timeout, or the error the fetch threw
     let later: any = null; // a 429's retry-after
@@ -698,14 +722,14 @@ export class PitchDO extends DurableObject {
     const timer = setTimeout(() => abort.abort(), PUSH.timeoutMs);
     try {
       const req = await pushRequest({
-        url: this.env.PUSH_URL,
-        secret: this.env.PUSH_SECRET,
+        url: this.env.PUSH_URL!,
+        secret: this.env.PUSH_SECRET!,
         pitch: this.code,
         made: e.made,
         k: e.k,
         topic: e.topic,
         // an `open`'s maker, by member id in the outbox, goes as its key's commitment
-        body: await sealPush(e.topic, e.body, this.code, (id) =>
+        body: await sealPush(e.topic, e.body, this.code!, (id) =>
           this.state ? memberKey(this.state, id) : null,
         ),
         sent: this.clock(),
@@ -743,7 +767,7 @@ export class PitchDO extends DurableObject {
       return;
     }
     const still = this.sql
-      .exec("SELECT 1 AS x FROM outbox WHERE k = ?", e.k)
+      .exec<Fields>("SELECT 1 AS x FROM outbox WHERE k = ?", e.k)
       .toArray().length;
     if (!still) return;
     // told when to come back (the api's day's cap on a match's end): then, and it is
@@ -824,7 +848,7 @@ export class PitchDO extends DurableObject {
       at === null
         ? this.ctx.storage.deleteAlarm()
         : this.ctx.storage.setAlarm(at);
-    p?.catch?.((err) =>
+    p?.catch?.((err: unknown) =>
       say(this.env, "alarm-failed", { pitch: this.code, message: short(err) }),
     );
   }
@@ -832,7 +856,7 @@ export class PitchDO extends DurableObject {
   // A report to the lobby: at once, or, within listingGapMs of the last one, the newest
   // waiting report when the gap is over (members coming and going cannot make it more
   // than one a gap; the last word, a take-off included, always goes).
-  listing(e) {
+  listing(e: EffectOf<"listing">) {
     const gap = objectLimit(this.env, "LISTING_GAP_MS", OBJECT.listingGapMs);
     const wait = this.listLast + gap - Date.now();
     if (wait <= 0 && !this.listTimer) return this.report(e);
@@ -854,7 +878,7 @@ export class PitchDO extends DurableObject {
     this.ctx.waitUntil?.(p);
   }
 
-  report(e) {
+  report(e: Pick<EffectOf<"listing">, "pitch" | "entry">) {
     this.listLast = Date.now();
     this.listSent++;
     const lobby = this.env.LOBBY.get(this.env.LOBBY.idFromName("open"));
@@ -865,7 +889,7 @@ export class PitchDO extends DurableObject {
         at: this.clock(),
         seq: this.listSeq++,
       })
-      .catch((err) =>
+      .catch((err: unknown) =>
         say(this.env, "listing-failed", {
           pitch: e.pitch,
           message: short(err),
@@ -878,7 +902,7 @@ export class PitchDO extends DurableObject {
   // once, or, within watchGapMs of the last, the newest waiting one when the gap is
   // over. Not in the outbox and never retried: a join an hour late is no news, and the
   // api's own limits (one push a watcher, a pitch, an hour) hold whatever comes.
-  lobby(e) {
+  lobby(e: EffectOf<"lobby">) {
     if (!this.pushConfigured()) return;
     const gap = objectLimit(this.env, "WATCH_GAP_MS", OBJECT.watchGapMs);
     const wait = this.lobbyLast + gap - Date.now();
@@ -899,7 +923,7 @@ export class PitchDO extends DurableObject {
     this.ctx.waitUntil?.(p);
   }
 
-  sendLobby(e) {
+  sendLobby(e: EffectOf<"lobby">) {
     if (!this.code || this.made === null) return;
     this.lobbyLast = Date.now();
     this.lobbySent++;
@@ -909,8 +933,8 @@ export class PitchDO extends DurableObject {
       const timer = setTimeout(() => abort.abort(), PUSH.timeoutMs);
       try {
         const req = await pushRequest({
-          url: this.env.PUSH_URL,
-          secret: this.env.PUSH_SECRET,
+          url: this.env.PUSH_URL!,
+          secret: this.env.PUSH_SECRET!,
           pitch: this.code,
           made: this.made,
           k: `lobby:${t}`,
@@ -963,7 +987,7 @@ export class PitchDO extends DurableObject {
 
   // ---------- dev only (the Worker answers 404 here without DEV_KEY) ----------
 
-  async dev(request, url, code) {
+  async dev(request: Request, url: URL, code: string) {
     if (request.method === "POST" && url.searchParams.get("op") === "wipe") {
       for (const ws of this.ctx.getWebSockets())
         try {
@@ -971,7 +995,7 @@ export class PitchDO extends DurableObject {
         } catch {}
       this.sockets.clear();
       // a report still waiting its turn would list the pitch again after this one
-      clearTimeout(this.listTimer);
+      clearTimeout(this.listTimer!);
       this.listTimer = null;
       this.listPending = null;
       this.listDone?.();
@@ -982,14 +1006,14 @@ export class PitchDO extends DurableObject {
       this.code = null;
       return Response.json({ wiped: true });
     }
-    const rec = (k) => {
+    const rec = (k: string) => {
       const r = this.sql
-        .exec("SELECT v FROM records WHERE k = ?", k)
+        .exec<Fields>("SELECT v FROM records WHERE k = ?", k)
         .toArray()[0];
       return r ? JSON.parse(r.v) : null;
     };
     const head = rec("head");
-    const count = (t) =>
+    const count = (t: string) =>
       this.sql.exec(`SELECT COUNT(*) AS n FROM ${t}`).toArray()[0].n;
     return Response.json({
       pitch: code,

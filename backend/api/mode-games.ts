@@ -82,7 +82,7 @@ const pickedOf = (meta: { setup?: ModeSetup }) => {
 };
 
 const SIDES = ["A", "B"];
-const otherOf = (side: string) => (side === "A" ? "B" : "A");
+const otherOf = (side: string | null) => (side === "A" ? "B" : "A");
 
 // The sides the computer plays whole, by a match's own options.
 const computerSides = (opts: ModeSetup) => {
@@ -318,7 +318,7 @@ export function createModeGames({
       at?: number;
       how?: string;
       over: boolean;
-      winner?: string;
+      winner?: string | null;
     },
   ) {
     const seats = seatsOfMatch(meta, accounts);

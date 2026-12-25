@@ -1,5 +1,6 @@
 import { sameKey } from "./http.ts";
 import { sign } from "./push.ts";
+import type { Fields } from "../types.ts";
 
 const RELEASE_SKEW_MS = 5 * 60 * 1000; // as /live's
 
@@ -10,7 +11,12 @@ const RELEASE_SKEW_MS = 5 * 60 * 1000; // as /live's
 export const RELEASE_ACCT = /^[A-Za-z0-9_-]{16}$/;
 export const RELEASE_DEVICE = /^[0-9a-f]{16}$/;
 
-export async function releaseOk(request, secret, body, now = Date.now()) {
+export async function releaseOk(
+  request: Request,
+  secret: string | undefined,
+  body: Fields,
+  now = Date.now(),
+) {
   if (!secret) return false;
   const at = request.headers.get("x-release-at") ?? "";
   if (!/^\d{1,15}$/.test(at) || Math.abs(now - Number(at)) > RELEASE_SKEW_MS)

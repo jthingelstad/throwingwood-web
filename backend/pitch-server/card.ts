@@ -42,6 +42,7 @@
 import { NAMES, typedOutline } from "./names.ts";
 import { variantsOf } from "./variants.ts";
 import PITCH_NAME_LIST from "./pitch-names.json" with { type: "json" };
+import type { Card, CardRead, Names, SignedCard } from "./types.ts";
 
 export const CARD = Object.freeze({
   version: 1,
@@ -61,7 +62,7 @@ const KING = /^(?=.{1,24}$)[a-z]+(-[a-z]+){0,2}$/;
 const BADGE_ID = /^[A-Za-z]{1,24}$/;
 
 // A card's badges as the api signs them, checked, or null (left off the card).
-function badgesOf(b) {
+function badgesOf(b: any) {
   if (b === null || typeof b !== "object" || Array.isArray(b)) return null;
   const ids = Object.keys(b);
   if (ids.length > CARD.badgesMax) return null;
@@ -92,14 +93,14 @@ function badgesOf(b) {
 // card).
 const PITCH_NAMES = new Set(PITCH_NAME_LIST.names ?? []);
 const CODE_SHAPE = /^[2-9a-hjkmnp-z]{8,24}$/;
-const pitchShown = (x, names) =>
+const pitchShown = (x: unknown, names: Names) =>
   typeof x === "string" &&
   !CODE_SHAPE.test(x) &&
   (PITCH_NAMES.has(x) ||
     names.valid("team", x) ||
     TAG.test(x) ||
     typedOutline(x));
-function pitchesOf(p, names: any = NAMES) {
+function pitchesOf(p: unknown, names: Names = NAMES) {
   if (!Array.isArray(p)) return null;
   const out: any[] = [];
   for (const x of p.slice(0, CARD.pitchesMax))
@@ -107,36 +108,38 @@ function pitchesOf(p, names: any = NAMES) {
   return out.length ? out : null;
 }
 const TAG = /^#[2-9A-HJKMNP-TV-Z]{8}$/;
-const tagOf = (t) => (typeof t === "string" && TAG.test(t) ? t : null);
+const tagOf = (t: unknown) => (typeof t === "string" && TAG.test(t) ? t : null);
 // The build the card was made for (`ch`, server 37): "testflight" when the api made it
 // for a call from a TestFlight app (backend/api/API.md "Chips", the beta bonus), else
 // left off. Never shown to the others on the pitch; only the `keep` push's `beta` says
 // it, to the api.
 export const CARD_CHANNELS = ["testflight", "play-beta"];
-const channelOf = (c) => (CARD_CHANNELS.includes(c) ? c : null);
+const channelOf = (c: unknown): string | null =>
+  CARD_CHANNELS.includes(c) ? (c as string) : null;
 
 // The device the card was made for (`d`, server 40; backend/api/API.md "The device in
 // use"): 16 hex characters the api derives from the session, so a pitch told that a
 // device is no longer in use knows its members. Never shown; one of another shape is
 // left off.
 const DEVICE = /^[0-9a-f]{16}$/;
-const deviceOf = (d) => (typeof d === "string" && DEVICE.test(d) ? d : null);
+const deviceOf = (d: unknown) =>
+  typeof d === "string" && DEVICE.test(d) ? d : null;
 // and the account's move number when it was made (`u`): one more each time the account
 // moves to another device; a pitch told of a move refuses the earlier device's cards
 // with a lower one. A whole number; anything else is left off.
-const moveOf = (u) => (Number.isSafeInteger(u) && u >= 0 ? u : null);
+const moveOf = (u: any) => (Number.isSafeInteger(u) && u >= 0 ? u : null);
 // The modes the card may play (`m`), checked, or null (left off the card).
-const modesOf = (m) => variantsOf(m, { shape: true });
+const modesOf = (m: unknown) => variantsOf(m, { shape: true });
 // A card's owned emotes (`e`), checked: base64url of at most CARD.emoteBytes bytes (""
 // owns none beyond the free ones), or null (left off the card).
-const emotesOf = (e) => {
+const emotesOf = (e: unknown) => {
   if (typeof e !== "string") return null;
   const bytes = fromBase64url(e);
   return bytes && bytes.length <= CARD.emoteBytes ? e : null;
 };
 // The bit set `e` for a list of catalog numbers (the api's side): base64url, as short as
 // the highest number needs.
-export function emoteBits(ns) {
+export function emoteBits(ns: number[]) {
   const top = Math.max(0, ...ns);
   if (!Number.isInteger(top) || top > CARD.emoteBytes * 8)
     throw new RangeError("an emote number is 1 to 512");
@@ -149,7 +152,7 @@ export function emoteBits(ns) {
   return toBase64url(bytes);
 }
 // Whether a card's `e` holds emote number `n`. False for a missing or bad `e`.
-export function ownsEmote(e, n) {
+export function ownsEmote(e: unknown, n: number) {
   if (typeof e !== "string" || !Number.isInteger(n) || n < 1) return false;
   const bytes = fromBase64url(e);
   const i = n - 1;
@@ -157,7 +160,8 @@ export function ownsEmote(e, n) {
     bytes && i >> 3 < bytes.length && (bytes[i >> 3] >> (i & 7)) & 1,
   );
 }
-const adornOf = (x) => (Number.isInteger(x) && x >= 0 && x <= 3 ? x : null);
+const adornOf = (x: any) =>
+  Number.isInteger(x) && x >= 0 && x <= 3 ? x : null;
 
 // ---------- SHA-256 and HMAC ----------
 
@@ -179,10 +183,10 @@ const H0 = [
   0x1f83d9ab, 0x5be0cd19,
 ];
 
-const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
 
 // SHA-256 of bytes (a Uint8Array), as 32 bytes.
-export function sha256(bytes) {
+export function sha256(bytes: Uint8Array) {
   const len = bytes.length;
   const padded = (((len + 9 + 63) / 64) | 0) * 64;
   const buf = new Uint8Array(padded);
@@ -235,10 +239,10 @@ export function sha256(bytes) {
   return out;
 }
 
-const utf8 = (s) => new TextEncoder().encode(s);
+const utf8 = (s: string) => new TextEncoder().encode(s);
 
 // HMAC-SHA256 (RFC 2104) of text under a key, both strings taken as UTF-8: 32 bytes.
-export function hmacSha256(key, text) {
+export function hmacSha256(key: string, text: string) {
   let k = utf8(key);
   if (k.length > 64) k = sha256(k);
   const ipad = new Uint8Array(64);
@@ -263,7 +267,7 @@ export function hmacSha256(key, text) {
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 const B64_INDEX = new Map([...B64].map((c, i) => [c, i]));
 
-export function toBase64url(bytes) {
+export function toBase64url(bytes: Uint8Array) {
   let out = "";
   let i = 0;
   for (; i + 2 < bytes.length; i += 3) {
@@ -284,7 +288,7 @@ export function toBase64url(bytes) {
 
 // Bytes from base64url without padding, or null when the text is not exactly that (the
 // unused low bits of the last character must be zero, so one card has one spelling).
-export function fromBase64url(s) {
+export function fromBase64url(s: unknown) {
   if (typeof s !== "string" || s.length % 4 === 1) return null;
   const vals: any[] = [];
   for (const c of s) {
@@ -317,14 +321,14 @@ export function fromBase64url(s) {
 
 // ---------- the card ----------
 
-const text = (x, max, min = 0) =>
+const text = (x: unknown, max: number, min = 0) =>
   typeof x === "string" &&
   [...x].length >= min &&
   [...x].length <= max &&
   !/[\u0000-\u001f\u007f]/.test(x);
 
 // Two MACs compared in time that does not depend on where they differ.
-function sameBytes(a, b) {
+function sameBytes(a: Uint8Array | null, b: Uint8Array | null) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
@@ -332,7 +336,7 @@ function sameBytes(a, b) {
 }
 
 // The card a token signs, its fields checked, or null.
-function cardOf(json) {
+function cardOf(json: string): SignedCard | null {
   let c;
   try {
     c = JSON.parse(json);
@@ -386,7 +390,11 @@ function cardOf(json) {
 // must give the same 32 bytes as hmacSha256). `card` is { acct, name, king, country,
 // city: { name, region } | null, adorn?, b?, p?, t?, e?, ch?, d?, u?, m?, iat, exp }, times in
 // seconds.
-export function signCard(card, key, mac: (...args: any[]) => any = hmacSha256) {
+export function signCard(
+  card: Omit<SignedCard, "ch"> & { ch?: string | null },
+  key: string,
+  mac: (key: string, text: string) => Uint8Array = hmacSha256,
+) {
   const body = {
     v: CARD.version,
     acct: card.acct,
@@ -418,7 +426,12 @@ export function signCard(card, key, mac: (...args: any[]) => any = hmacSha256) {
 //   "expired"  signed, and past its `exp` (or made in the future)
 //   "name"     signed, and its name is neither one the game makes (names.ts) nor a
 //              typed name's outline (Throwing Wood 3.0: the api judged it, typedOutline)
-export function readCard(token, key, now, names: any = NAMES) {
+export function readCard(
+  token: unknown,
+  key: unknown,
+  now: number,
+  names: Names = NAMES,
+): CardRead {
   if (typeof key !== "string" || !key) return { why: "off" };
   if (typeof token !== "string" || token.length > CARD.maxChars)
     return { why: "invalid" };
@@ -452,12 +465,12 @@ export function readCard(token, key, now, names: any = NAMES) {
 // What the pitch shows other members of a card (PROTOCOL.md section 3b): never the
 // account's id. With badges, the king's adornment and the badges; with `city` (the
 // Worker's CARD_CITY, revision 3 only), the card's city when it has one.
-const cityOf = (c) =>
+const cityOf = (c: any) =>
   c && typeof c === "object" && typeof c.name === "string" && c.name
     ? { name: c.name, region: typeof c.region === "string" ? c.region : "" }
     : null;
 export const publicCard = (
-  card,
+  card: Card,
   { city = false }: { city?: boolean } = {},
 ) => ({
   name: card.name,
