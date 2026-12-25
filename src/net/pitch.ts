@@ -43,7 +43,6 @@ import {
   LEVELS,
   sideOf,
   setAccess,
-  addComputer,
   moveComputer,
   isSeat,
   startCheck,
@@ -238,7 +237,6 @@ export class Pitch {
   declare stopThrow: any;
   declare fixed: boolean;
   declare pinDigits: any;
-  declare pinUi: any;
   declare ready: boolean;
   declare welcoming: boolean;
   declare stuckTimer: any;
@@ -668,7 +666,7 @@ export class Pitch {
     // member (a host after this one) set a new PIN
     room.on("pin", ({ on, by }: { on?: any; by?: any }) => {
       if (!on || (by && by !== this.room?.you)) this.pinDigits = null;
-      this.pinUi?.update();
+      this.renderLobby();
     });
     room.on("failed", (err) => {
       if (this.ready) this.joinFailed(err);
@@ -2794,10 +2792,7 @@ export class Pitch {
     if (s === "open") this.closePinGate({ welcome: !this.ready });
     // back after a drop: a PIN set meanwhile by another host would not be known here, so
     // the digits this device remembered are not shown as the pitch's any more
-    if (s === "open" && this.ready && this.pinDigits) {
-      this.pinDigits = null;
-      this.pinUi?.update();
-    }
+    if (s === "open" && this.ready) this.pinDigits = null;
     if (s === "replaced")
       return this.joinFailed(
         new PitchError(

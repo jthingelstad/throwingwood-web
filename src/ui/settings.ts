@@ -326,7 +326,7 @@ export function prefsDevice(store: any = prefs, names, hand4 = false) {
     // Haptics: the king's buzz, where the device can vibrate (src/game/king-moment.ts)
     haptics: hapticsOn(store),
     setHaptics: canVibrate()
-      ? function (on) {
+      ? function (this: any, on) {
           this.haptics = !!on;
           store.set("haptics", on ? "on" : "off");
         }

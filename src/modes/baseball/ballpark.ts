@@ -191,7 +191,6 @@ const TRACK = shape([
   ...WALL.map((p) => [p.x, p.y]),
   ...WALL.map((p) => [p.x - p.nx * T.track, p.y - p.ny * T.track]).reverse(),
 ]);
-const LAWN = shape(WALL.map((p) => [p.x, p.y]));
 // the base paths, from the plate's dirt to first and third, along the foul lines
 const PATHS = [1, -1].map((s) => {
   const [fx, fy] = T.first;

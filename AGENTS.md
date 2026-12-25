@@ -35,6 +35,9 @@ citing `AGENTS.md` "<section>" for a section not here means the same heading the
   seated player carries; saves, replays and links play on their own engine from 3.2.0 on.
   Add a minor with `--keep`. Dropping 3.2 is Jamie's call. See docs/ENGINES.md and
   docs/VERSIONS.md.
+- **`src/` and `backend/` are TypeScript** (the pitch server, the service worker, tests and
+  tools are JavaScript). `npm run types` checks them and the required check runs it.
+  Imports name the `.ts` file; types only, nothing Node cannot strip. See docs/TYPES.md.
 - **Game logic is Lua, in kubb-engine.** This repository has no Lua. JavaScript draws,
   listens and talks to the network, and exchanges JSON strings with the engine in a few
   coarse calls a frame. Pitch rules are the engine's too: `src/net/lobby.ts`, `seats.ts`

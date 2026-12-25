@@ -1,4 +1,4 @@
-import { phrase, sentence, wordTable } from "../game/translate.ts";
+import { sentence, wordTable } from "../game/translate.ts";
 import { localize } from "../game/messages.ts";
 // A mode's game with another person (docs/MODES.md "With a friend"): Kubb's shared pitch
 // (src/net/pitch.ts) with a mode's own way of being made, joined, filled and ended. The

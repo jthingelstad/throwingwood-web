@@ -13,7 +13,7 @@ import { phrase, wordRows, wordTable } from "../game/translate.ts";
 import { say } from "../game/hand.ts";
 import { throwNext } from "../game/throw-level.ts";
 import { keyNamed } from "../game/inputs.ts";
-import { prefs } from "../game/prefs.ts";
+
 import { h, button, clear } from "./dom.ts";
 import { seg, settingsCard } from "./settings.ts";
 import { profileName } from "../game/profile.ts";
@@ -114,7 +114,7 @@ export class Menu {
   }
 
   open() {
-    const { game, sound, howto, home } = this.hooks;
+    const { game, howto, home } = this.hooks;
     game.modal++;
     const body = h("div.card.menu", {
       "data-test": "menu-card",

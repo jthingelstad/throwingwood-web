@@ -10,7 +10,7 @@ import { keyNamed } from "../game/inputs.ts";
 import { modePlace } from "../game/placement.ts";
 import { faceImg } from "./art.ts";
 import { endCard, resultWords } from "./end-card.ts";
-import { bot, shownSide } from "./bot-words.ts";
+import { shownSide } from "./bot-words.ts";
 import { MAX_MINUTES } from "../game/clock.ts";
 import { h, button, clear } from "./dom.ts";
 import { prefs } from "../game/prefs.ts";

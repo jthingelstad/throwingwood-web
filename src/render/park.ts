@@ -13,7 +13,7 @@
 // A look only: nothing here is in the physics. Everything stands outside the field
 // (past |x| 3.5 or y 10.5) and takes its variety from the renderer's own hash.
 // With prefers-reduced-motion the clouds and the kite are still and no birds fly.
-import { project, projectPoly } from "./camera.ts";
+import { projectPoly } from "./camera.ts";
 import {
   PARK,
   PAINTS,

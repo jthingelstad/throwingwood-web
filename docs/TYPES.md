@@ -1,0 +1,48 @@
+# TypeScript
+
+`src/` and `backend/` are TypeScript since December 2026. `npm run types` runs the check
+(`tsc -p .`, about two seconds); `npm run check` and CI's static part run it too.
+
+## What is and is not TypeScript
+
+- TypeScript: `src/`, `backend/api/`, `backend/pages/`, `backend/reels/`, and `types/`.
+- JavaScript, not checked:
+  - `backend/pitch-server/`. Its VERSION is a hash of its sources and it is deployed by
+    hand, so renaming its files is a deploy of its own.
+  - `src/sw/service-worker.js`, which the build ships as text.
+  - `tests/`, `tools/`, `infra/` and what is vendored.
+
+## How it works
+
+- Nothing is compiled ahead of time. esbuild strips the types when it bundles. Node strips
+  them when a test or a tool imports a `.ts` file. `tools/jsx.mjs` loads `.tsx`.
+- Imports name the real file: `import { h } from "../ui/dom.ts"`.
+- Only types that can be stripped: no `enum`, no `namespace`, no parameter properties
+  (`erasableSyntaxOnly`). A type is imported with `import type` (`verbatimModuleSyntax`).
+- A class field that is only a type is written `declare name: T`. Without `declare` it is
+  a real field, set to `undefined` after the parent's constructor has run.
+- `types/build.d.ts` holds what the build defines, `types/browser.d.ts` what a browser or a
+  script adds to `window`, `types/library.d.ts` the looser `Object.values` and
+  `Object.entries` used while so much is `any`.
+
+## How strict it is
+
+The conversion was scripted, so it is loose: parameters without a type are `any`
+(`strict` is off) and what the engine and the api answer is `any`. It catches a wrong name,
+a missing or extra argument, an option nothing takes, a dead import and a dead branch, and in
+`.tsx` an attribute of the wrong type: Preact sets `draggable="false"` as a property, where
+the text "false" means true, so it is `draggable={false}`. It
+does not catch a value that may be `null`, or a wrong field on an engine's answer.
+
+To tighten it, in the order that finds the most:
+
+1. Describe the engine's answers (the view, the need, the snapshot) and the api's.
+2. Type the parameters of the modules you change.
+3. `strictNullChecks`: about 2,500 findings at the conversion. Helpers that always throw
+   (`fail`, `bad`) must be typed `never` first, or their callers all report.
+
+## A check that reads the sources
+
+Several tests and tools find source files by name (`tools/engine-calls.mjs`,
+`tests/game/game-words.test.mjs`). They must look for `.ts` and `.tsx`: one that looks for
+`.js` finds nothing and may pass.

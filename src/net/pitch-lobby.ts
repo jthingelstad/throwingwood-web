@@ -4,7 +4,7 @@
 // them in), so `this` is the pitch.
 import type { Pitch } from "./pitch.ts";
 import { phrase, sentence } from "../game/translate.ts";
-import { bot, botName } from "../ui/bot-words.ts";
+import { botName } from "../ui/bot-words.ts";
 import { linkOrigin } from "../site/config.ts";
 import { cardOf } from "./finding.ts";
 import { cardLine } from "../ui/player-sheet.ts";
@@ -28,7 +28,7 @@ import {
 import { SEAT_SAYS } from "../ui/lobby.ts";
 import { openSharePitch } from "../ui/share-pitch.ts";
 import { prefs } from "../game/prefs.ts";
-import { placeOf } from "./emotes.ts";
+
 import { readTag } from "./tags.ts";
 import { sceneId } from "../render/scenes.ts";
 import { apartNames, playerDefault, teamDefault } from "../game/names.ts";

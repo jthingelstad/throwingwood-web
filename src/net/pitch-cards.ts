@@ -3,7 +3,7 @@
 // in place of a full one. Methods of Pitch (src/net/pitch.ts mixes them in), so `this`
 // is the pitch.
 import type { Pitch } from "./pitch.ts";
-import { bot } from "../ui/bot-words.ts";
+
 import { PitchError, PITCH_CODE } from "./pitch-client.ts";
 import { cardOf, cardPayload } from "./finding.ts";
 import { openPlayerSheet } from "../ui/player-sheet.ts";

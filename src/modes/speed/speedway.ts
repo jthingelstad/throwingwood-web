@@ -18,7 +18,7 @@ import {
 } from "../../render/scenery.ts";
 import { drawNeighbours } from "../../render/tournament.ts";
 import { DAYLIGHT, DAY_PAINT } from "../../render/world.ts";
-import { INK, setOf } from "../../render/palette.ts";
+import { setOf } from "../../render/palette.ts";
 import { clock } from "./words.ts";
 import { colourOf, isIn, shortName } from "./many-view.ts";
 import { makeField, woodOf } from "./field.ts";
