@@ -12,6 +12,6 @@ export const tune = {
   watchNoteMs: 7000,
   logWaitMs: 5000, // a head waiting for its log (rebuildMatch): asked again after this
   logTries: 4, // and this many times, then the match is out of step
-  coverMs: 8000, // the loading card over a match being made again (coverRebuild)
+  coverMs: 20000, // the loading card over a match being made again (coverRebuild)
   cardWaitMs: 3000, // 2.1: the card token is waited for at most this long before a join
 };

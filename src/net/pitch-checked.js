@@ -179,6 +179,7 @@ export class PitchChecked {
       h("p.loading-text", phrase("Setting out the pitch...")),
     );
     this.ui.append(el);
+    this.game.covered = true; // nothing else to draw: the work takes the frame
     const since = Date.now();
     const timer = setInterval(() => {
       if (
@@ -197,6 +198,7 @@ export class PitchChecked {
     clearInterval(this.cover.timer);
     this.cover.el.remove();
     this.cover = null;
+    this.game.covered = false;
   }
 
   // A sliced rebuild whose job went with its session (a match adopted over it): it is
