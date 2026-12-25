@@ -181,7 +181,7 @@ test("the line under a name: the boards' examples", () => {
   );
   assert.equal(
     line({ scene: "tournament", why: "busy", watchers: 40, players: 4 }),
-    "Tournament · 40 watching",
+    "Tournament · 4 playing · 40 watching",
   );
   assert.equal(
     line({
@@ -307,10 +307,10 @@ test("a wide screen's card: the badge while someone is on, and the facts the lin
     words: "Live",
     score: "3\u20131",
   });
-  // the line says "2 watching" (why busy), so the facts do not say it again
+  // the line says who plays and "2 watching" (why busy), so the facts do not say it again
   assert.equal(
     line({ why: "busy", players: 4, watchers: 2 }),
-    "Park · 2 watching",
+    "Park · 4 playing · 2 watching",
   );
   assert.deepEqual(live.facts, [
     "Birch Bandit, Maple Moth playing",
