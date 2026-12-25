@@ -1,6 +1,16 @@
 [
   {
     "part": "web",
+    "version": "4.0.7",
+    "date": "2026-12-25",
+    "engine": "4.1.4",
+    "notes": [
+      "A King Race that nobody finishes in the five minutes no longer shows an empty box and a time nobody had.",
+      "An aim that arrives damaged is skipped, so the throw you are watching is still drawn."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.6",
     "date": "2026-12-25",
     "engine": "4.1.4",

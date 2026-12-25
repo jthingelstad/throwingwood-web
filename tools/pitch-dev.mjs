@@ -151,9 +151,11 @@ export async function startPitchServer({
   // process (tools/reels-dev.mjs devBadgesRunner): off unless asked, as `npm run dev`
   // does, so a test not about badges is answered 503 as before
   badges = false,
-  // gifts (API.md "Gifts"): a list or () -> list in place of chips.json's; by default
-  // the file KUBB_DEV_GIFTS names, when it is set
-  gifts = null,
+  // gifts (API.md "Gifts"): a list or () -> list in place of chips.json's; null is the
+  // file KUBB_DEV_GIFTS names, else chips.json's own. None unless asked: chips.json's
+  // begin and end on real dates, and from then on every test that signs in had the
+  // Christmas gift's card over the page a moment after it loaded
+  gifts = [],
   // game modes every account here plays: a list, by default KUBB_DEV_MODES's
   modes = (process.env.KUBB_DEV_MODES ?? "").split(",").filter(Boolean),
   // the public modes, as MODE_POLICY has them unless KUBB_DEV_PUBLIC_MODES names some
@@ -711,6 +713,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     verifier: true,
     sheetRenderer: true,
     badges: true,
+    gifts: null, // the site's own, or KUBB_DEV_GIFTS's
     log: (...a) => console.log(new Date().toISOString(), ...a),
   });
   console.log(

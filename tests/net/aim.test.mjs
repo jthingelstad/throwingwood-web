@@ -3,7 +3,13 @@
 // short way round, never across a new throw, and an action held for its aim.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AimBuffer, AimSender, aimTune, lerpAim } from "../../src/net/aim.ts";
+import {
+  AimBuffer,
+  AimSender,
+  aimDrawable,
+  aimTune,
+  lerpAim,
+} from "../../src/net/aim.ts";
 
 const aim = (seq, x, extra = {}) => ({
   seq,
@@ -108,4 +114,27 @@ test("aim: an action waits for the aim before it to be drawn, at most 250 ms", (
   const slow = new AimBuffer({ delayMs: 1000 });
   slow.push(cast("m1", 1000, aim(1, 0), 1), 1000);
   assert.equal(slow.holdFor(1000, 1000), aimTune.holdMaxMs);
+});
+
+test("aim: one no engine could draw is not kept (the engine's aimDrawable)", () => {
+  const whole = aim(1, 2, { tx: 1, tilt: 0, on: "k1", mix: null });
+  const buf = new AimBuffer();
+  assert.ok(buf.push(cast("a", 1000, whole, 1), 1000));
+  for (const bad of [
+    { ...whole, arm: "up" },
+    { ...whole, x: undefined },
+    { ...whole, y: null },
+    { ...whole, spin: true },
+    { ...whole, seq: "1" },
+    { ...whole, tilt: 1e6 },
+    { ...whole, phase: 3 },
+    { ...whole, on: {} },
+    [],
+    "aim",
+  ]) {
+    assert.ok(!aimDrawable(bad), JSON.stringify(bad));
+    assert.equal(buf.push(cast("a", 1100, bad, 2), 1100), false);
+  }
+  assert.equal(buf.samples.length, 1);
+  assert.equal(buf.at(1100).x, 2);
 });

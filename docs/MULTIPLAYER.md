@@ -821,7 +821,9 @@ clears when they are back; RECONNECTING, a browser's own drop, comes first.
   earlier sample's. Never between two throws (`seq`) or two senders. Past the newest it
   holds the newest. A throw arriving from elsewhere waits until its aim has been drawn:
   `min(250, ts + offset + 100 - now)` ms, or not at all when the last aim is more than
-  1.5 s older than the throw.
+  1.5 s older than the throw. An aim no engine could draw (a word for a number, no `x`
+  or `y`: `aimDrawable`, the engine's own rule since 4.0.7) is dropped as it comes, since
+  3.3 and 3.2 keep it and then fail on every later frame of the throw.
 - **The hand-off while watching**: someone else's turn is the same status cue as one's
   own (docs/CLIENT.md "Match flow"), not a modal: no dimming, the thrower's aim drawn
   under it, fading after 2.5 s. It says whose turn and the one line.

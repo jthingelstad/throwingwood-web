@@ -39,6 +39,20 @@ const LINEAR = ["x", "y", "tx", "ty", "release", "tilt", "spin", "back", "mix"];
 const isNum = (v: number | undefined) =>
   typeof v === "number" && Number.isFinite(v);
 
+// Whether every engine here could draw the aim: the engine's own rule since 4.0.7
+// (session.lua aimDrawable). An older engine keeps a field before it fails on it, so one
+// word where a number belongs would stop every later frame of that throw in a 3.2 or 3.3
+// match. x and y are needed; the rest may be missing.
+const NUMBERS = "tx ty release tilt spin mix arm back seq".split(" ");
+export function aimDrawable(s: any) {
+  const finite = (v: any) => isNum(v) && Math.abs(v) < 1e6;
+  if (!s || typeof s !== "object" || !finite(s.x) || !finite(s.y)) return false;
+  return (
+    NUMBERS.every((f) => s[f] == null || finite(s[f])) &&
+    ["phase", "on"].every((f) => s[f] == null || typeof s[f] === "string")
+  );
+}
+
 export class AimSender {
   declare gapMs: number;
   declare last: any;
@@ -126,7 +140,7 @@ export class AimBuffer {
   // A cast from the pitch: { from, d, ts } as the pitch client gives it, and when it
   // came (this page's Date.now()).
   push({ from, d, ts }: { from?: any; d?: any; ts?: any }, arrival: number) {
-    if (!d || d.t !== "aim" || !d.s || typeof d.s !== "object") return false;
+    if (!d || d.t !== "aim" || !aimDrawable(d.s)) return false;
     if (!isNum(ts)) ts = arrival;
     this.gaps.push(arrival - ts);
     if (this.gaps.length > this.tune.offsetSamples) this.gaps.shift();

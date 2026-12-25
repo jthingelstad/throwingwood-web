@@ -111,7 +111,9 @@ export function bigTime({
       big: clock(view?.limit ?? 300000, { tenths: false }),
       under: null,
     };
-  if (over?.winner === side) return { big: null, under: null };
+  // nor has a race that ran out level: a dead heat with no king down
+  if (over?.winner === side || them.time == null)
+    return { big: null, under: null };
   const kubbs = kubbsOf(view);
   const n = progressOf(me, kubbs);
   const got =
