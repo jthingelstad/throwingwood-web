@@ -114,7 +114,13 @@ export { tune } from "./pitch-tune.js";
 import { tune } from "./pitch-tune.js";
 import { unsentStore } from "./unsent.js";
 import { PitchEmotes } from "./pitch-emotes.js";
-import { MOVED_WAIT, OTHER_WORDS, movedAgain } from "../modes/other.js";
+import {
+  MOVED_WAIT,
+  MOVE_AFTER,
+  OTHER_WORDS,
+  movedAgain,
+  sayOver,
+} from "../modes/other.js";
 import { PitchDoors } from "./pitch-doors.js";
 import { PitchMaking } from "./pitch-making.js";
 import { PitchChecked } from "./pitch-checked.js";
@@ -584,10 +590,10 @@ export class Pitch {
   // The host took everyone to another pitch; or everyone but this player, whom a pitch
   // server before 71 leaves behind without an account: that is said, and no more.
   onMove({ to, variant }) {
-    if (to) return this.others?.go(to, variant, { moved: true });
+    if (to) return this.followTo(to, variant);
     this.lobby?.say?.(OTHER_WORDS.left);
     if (this.mode === "match")
-      this.cards.notice({
+      sayOver(this.ui, {
         title: OTHER_WORDS.left,
         actions: [
           ...(this.observe
@@ -597,6 +603,28 @@ export class Pitch {
         ],
         test: "others-left",
       });
+  }
+
+  // After the others, in the order that keeps the players playing (MOVE_AFTER). While it
+  // waits this page plays no more here and follows no second move; HOME still goes home.
+  followTo(to, variant) {
+    if (!this.others || this.following) return;
+    this.following = true;
+    if (this.observe) return this.others.go(to, variant, { moved: true });
+    const placed =
+      sideOf(this.room?.doc, this.you) ||
+      (this.mode === "match" && playingSide(this.ctx(), this.you));
+    this.shut();
+    sayOver(this.ui, {
+      title: OTHER_WORDS.going,
+      actions: [[phrase("HOME"), this.home]],
+      test: "others-going",
+    });
+    this.others.go(to, variant, {
+      // (who has not said yet whether they play is welcomed there)
+      moved: !this.welcoming,
+      after: placed ? MOVE_AFTER.placed : MOVE_AFTER.unplaced,
+    });
   }
 
   // The card between matches: the lobby, or an observer's.

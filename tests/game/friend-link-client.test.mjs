@@ -6,7 +6,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { chromium } from "playwright";
-import { serve, VIEWPORTS, played } from "./browser.mjs";
+import { serve, VIEWPORTS, played, sit } from "./browser.mjs";
 import { startPitchServer } from "../../tools/pitch-dev.mjs";
 
 const available = fs.existsSync(chromium.executablePath());
@@ -190,6 +190,96 @@ browserTest(
       assert.deepEqual([...host.errors, ...guest.errors], []);
     } finally {
       for (const page of [host, guest]) await page.context().close();
+    }
+  },
+);
+
+browserTest(
+  "Play something else keeps the players playing and the host the host, however fast the third one's page is",
+  async () => {
+    const [host, seated, third] = [
+      await guestPage(),
+      await guestPage(),
+      await guestPage(),
+    ];
+    const all = [host, seated, third];
+    try {
+      await host.goto(`${site.base}/p/?make=1&variant=power${MORE()}`);
+      await joined(host);
+      let code = await host.evaluate(() => window.__kubb.pitch.code);
+      for (const page of [seated, third]) {
+        await page.goto(`${site.base}/p/${code}?variant=power${MORE()}`);
+        await inMatch(page);
+      }
+      // from here on the players' pages are the slow ones
+      for (const page of [host, seated])
+        await page.route("**/p/*", async (route) => {
+          await new Promise((done) => setTimeout(done, 700));
+          await route.continue();
+        });
+      const seats = () => Promise.all(all.map(seat));
+      const isHost = () =>
+        Promise.all(
+          all.map((p) => p.evaluate(() => window.__kubb.pitch.room.isHost())),
+        );
+      assert.deepEqual(await seats(), [true, true, false]);
+      const moveTo = async (id) => {
+        await host.evaluate(() => window.__kubb.pitch.playOther()());
+        await host.click(`[data-test=other-${id}]`);
+        for (const page of [seated, third])
+          await page.waitForSelector("[data-test=others-going]");
+        for (const page of all)
+          await page.waitForFunction(
+            (was) =>
+              window.__kubb?.pitch?.room?.status === "open" &&
+              window.__kubb.pitch.code !== was,
+            code,
+            { timeout: 30000 },
+          );
+        code = await host.evaluate(() => window.__kubb.pitch.code);
+        for (const page of all)
+          assert.equal(
+            await page.evaluate(() => window.__kubb.pitch.code),
+            code,
+          );
+        assert.deepEqual(await isHost(), [true, false, false]);
+      };
+
+      // the side to throw gives up, so the match ends there and then
+      const giveUp = async () => {
+        for (const page of [host, seated])
+          if (await page.evaluate(() => window.__kubb.pitch.state().mayAct)) {
+            for (const part of ["menu", "menu-resign", "resign-yes"])
+              await page.click(`[data-test=${part}]`);
+            break;
+          }
+        await host.waitForFunction(
+          () => window.__kubb.game.need?.kind === "over",
+          null,
+          { timeout: 30000 },
+        );
+      };
+
+      // between modes
+      await giveUp();
+      await moveTo("speed");
+      for (const page of all) await inMatch(page);
+      assert.deepEqual(await seats(), [true, true, false]);
+
+      // back to Kubb, and from its lobby into a mode again
+      await giveUp();
+      await moveTo("kubb");
+      await sit(host, "A");
+      await sit(seated, "B");
+      await moveTo("baseball");
+      for (const page of all) await inMatch(page);
+      assert.deepEqual(await seats(), [true, true, false]);
+      assert.deepEqual(
+        all.flatMap((p) => p.errors),
+        [],
+      );
+    } finally {
+      for (const page of all) await page.context().close();
     }
   },
 );

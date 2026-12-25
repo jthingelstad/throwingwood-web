@@ -102,7 +102,13 @@ import {
   NEWER_SAVE_WORDS,
 } from "./game/solo-save.js";
 import { holdMatch, matchHeld, takeSlot } from "./game/match-lock.js";
-import { goTo, guardLeave, inPlay, reload } from "./game/leave-guard.js";
+import {
+  goLater,
+  goTo,
+  guardLeave,
+  inPlay,
+  reload,
+} from "./game/leave-guard.js";
 import { resendGame } from "./net/record.js";
 import {
   finishSolo,
@@ -1578,7 +1584,11 @@ async function openMode(code) {
 const others = {
   ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
   on: () => others.ids().length > 0,
-  go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
+  // `after`: ms to wait first (Pitch.followTo)
+  go: (code, id, { after = 0, ...opts } = {}) =>
+    after
+      ? goLater(pitchHref(code, id, opts), after)
+      : goTo(pitchHref(code, id, opts)),
   async open(pitch) {
     const here = pitch.variant ?? null;
     const mods = await Promise.all(

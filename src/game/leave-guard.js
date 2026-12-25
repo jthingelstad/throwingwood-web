@@ -8,6 +8,7 @@
 // through `leave`, `reload` or `goTo` here and is never asked twice.
 
 let chosen = false;
+let later = null; // goLater's timer
 
 // The match this page's person plays is under way. `game` is src/game/game.js's Game.
 export function inPlay(game) {
@@ -66,6 +67,7 @@ export function guardLeave(live, target = globalThis.window) {
 
 // The player chose to go: the next unload is not asked about.
 export function leave() {
+  clearTimeout(later);
   chosen = true;
 }
 
@@ -79,7 +81,18 @@ export function goTo(url) {
   location.href = url;
 }
 
+// The same, `ms` from now, once: any other way out before then is the one taken, and a page
+// put away by a link does not go when it is shown again.
+export function goLater(url, ms, target = globalThis.window) {
+  clearTimeout(later);
+  later = setTimeout(() => goTo(url), ms);
+  target?.addEventListener?.("pagehide", () => clearTimeout(later), {
+    once: true,
+  });
+}
+
 // tests
 export function resetLeave() {
+  clearTimeout(later);
   chosen = false;
 }

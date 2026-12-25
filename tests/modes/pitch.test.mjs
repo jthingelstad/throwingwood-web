@@ -10,6 +10,7 @@ import { PitchClient } from "../../src/net/pitch-client.js";
 import { startRefused } from "../../src/net/pitch-lines.js";
 import { language } from "../../src/game/language.js";
 import { setProfile } from "../../src/game/profile.js";
+import { MOVE_AFTER } from "../../src/modes/other.js";
 
 test("a code opens in its own mode, and Kubb's with none", () => {
   const here = { search: "?make=1&variant=one&nohowto=1" };
@@ -136,6 +137,47 @@ test("a visitor with no card opens the pitch, and takes a side only once they sa
   p.welcoming = false;
   await p.fill();
   assert.deepEqual(room.doc.teams, { A: ["ann"], B: ["bo"] });
+});
+
+test("a move is followed in the order that keeps the players playing, and once", () => {
+  const follow = ({ you = "ann", ...more } = {}) => {
+    const went = [];
+    const { body: ui } = fakeDom();
+    const p = Object.create(ModePitch.prototype);
+    Object.assign(p, {
+      ui,
+      mode: "lobby",
+      room: { you, doc: doc(["ann"], ["bo"]) },
+      others: { go: (...a) => went.push(a) },
+      home: () => {},
+      ...more,
+    });
+    p.onMove({ to: "k7m2qx4p", variant: "two" });
+    p.onMove({ to: "k7m2qx4q", variant: null });
+    assert.equal(went.length, 1, "a second move sends nobody twice");
+    const [[to, variant, opts]] = went;
+    assert.deepEqual([to, variant], ["k7m2qx4p", "two"]);
+    return { ...opts, says: ui.querySelector("h2")?.textContent };
+  };
+  const says = "Taking everyone there…";
+  const placed = { moved: true, after: MOVE_AFTER.placed, says };
+  assert.deepEqual(follow(), placed);
+  assert.deepEqual(follow({ you: "bo" }), placed);
+  assert.deepEqual(follow({ you: "cy" }), {
+    ...placed,
+    after: MOVE_AFTER.unplaced,
+  });
+  // on the welcome still: asked there, not here
+  assert.deepEqual(follow({ you: "cy", welcoming: true }), {
+    moved: false,
+    after: MOVE_AFTER.unplaced,
+    says,
+  });
+  assert.deepEqual(follow({ you: "cy", observe: true }), {
+    moved: true,
+    says: undefined,
+  });
+  assert.ok(MOVE_AFTER.placed < MOVE_AFTER.unplaced);
 });
 
 test("the end card: a guest is asked to sign in, nobody is asked for a row they cannot have", (t) => {
