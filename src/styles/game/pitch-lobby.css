@@ -615,6 +615,21 @@ button.lb-row {
   content: var(--key-next);
   left: calc(100% + 10px);
 }
+/* a small window: no space beside the tabs, so the keys hang at their foot */
+@media (max-width: 1279px) {
+  :root[data-input] .lk-pill::before,
+  :root[data-input] .lk-pill::after {
+    top: calc(100% - 8px);
+  }
+  :root[data-input] .lk-pill::before {
+    right: auto;
+    left: 18px;
+  }
+  :root[data-input] .lk-pill::after {
+    right: 18px;
+    left: auto;
+  }
+}
 
 /* On a wide pitch there is space beside the score for the camera key. */
 @media (min-width: 1100px) {
