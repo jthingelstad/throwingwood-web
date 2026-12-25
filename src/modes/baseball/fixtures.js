@@ -175,12 +175,19 @@ const steps = [
   },
   {
     label: "Middle, survivors",
-    need: toss("A", 1, 4),
+    need: { kind: "variant", side: "A" },
     view: {
       ...mid,
+      phase: "place",
+      place: {
+        side: "A",
+        kubb: "a2",
+        left: 2,
+        at: { x: -1, y: 0 },
+        free: [{ x0: -2.1, y0: 0, x1: 2.1, y1: 0 }],
+      },
       events: [
         { kind: "strike", n: 3, why: "miss" },
-        { kind: "joined", side: "A", kubbs: ["a2", "a4"] },
         { kind: "half", side: "B", runs: 2, why: "strikes" },
       ],
     },

@@ -179,7 +179,7 @@ for (const variant of ["kubb", "power", "speed"])
                 v.seq === s.seq &&
                 v.hash === s.hash &&
                 v.variant === variant &&
-                v.engine === "4.1.2",
+                v.engine === "4.1.3",
             ) &&
             check(views)
           )
@@ -261,7 +261,7 @@ for (const variant of ["kubb", "power", "speed"])
       assert.ok(kept?.checked?.ok, JSON.stringify(kept?.checked));
       const replay = JSON.parse(kept.data);
       assert.equal(replay.hash, ended.hash);
-      assert.equal(replay.version, "4.1.2");
+      assert.equal(replay.version, "4.1.3");
       if (bought)
         assert.ok(
           replay.log.some((e) => e.a.act === "buy" && e.a.move === "bonus"),

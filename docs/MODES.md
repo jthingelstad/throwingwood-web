@@ -342,6 +342,12 @@ keeps to `ctx` and never reaches for the Game. The host is `src/game/mode-host.j
 Game's side is `useMode(module, { actions })` and `actVariant(action)`. A need of kind
 `variant` is a mode's own question: the aim is put away until the mode's action answers it.
 
+A mode may ask for a kubb to be put down by hand on a line: `view.place`, `{ side, kubb,
+left, at, free }`, with `free` the stretches of the line it may stand in (Baseball's kubb left
+standing). The Game shows that itself, on the punishment kubb's screen: the kubb slides along
+the free stretches by a drag, a tap, the arrows or a stick, and PLACE IT sends `{ act: "place",
+x, kubb, frame }` (`src/game/placement.js`). The module draws nothing for it.
+
 ## Play something else
 
 The host of a pitch, between matches, may take everyone there to a pitch in another mode, or

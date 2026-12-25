@@ -7,6 +7,19 @@ export const MARIGOLD = "#f2b705";
 export const VIOLET = "#8e44ad";
 export const RED = "#e2483d";
 
+// a field kubb on the baseline, which must fall first (ballpark.js markFirst)
+export const FIRST_WOOD = {
+  top: "#ff8a78",
+  light: RED,
+  shade: "#a92d26",
+  end: "#ff8a78",
+  endShade: "#c93a30",
+  grain: "#c93a30",
+  grainShade: "#8c241e",
+  ring: "#c93a30",
+  bevel: "#ffb3a6",
+};
+
 export const PARK = {
   sky: { top: "#86c3e6", low: "#d8eef6" },
   cloud: { face: "#ffffff", shade: "#dcebf1" },

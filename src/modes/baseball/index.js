@@ -14,7 +14,8 @@ import { brief } from "./words.js";
 
 // The one park in play: the crowd hears the moments.
 const park = { look: null, view: null };
-const ballpark = (opts) => (park.look = makeBallpark(opts));
+const ballpark = (opts) =>
+  (park.look = makeBallpark({ ...opts, first: () => park.view?.first }));
 
 export default wordTable(
   {
@@ -46,12 +47,13 @@ export default wordTable(
       },
       ["line", "again"],
     ),
-    // a game kept from before Andy Terveer's rules came in cannot go on (src/modes/solo.js)
+    // a game kept from before a kubb left standing was placed by hand cannot go on
+    // (src/modes/solo.js)
     changed: wordTable(
       {
-        rev: 2,
+        rev: 4,
         title: "New rules, new game",
-        text: "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
+        text: "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.",
       },
       ["title", "text"],
     ),

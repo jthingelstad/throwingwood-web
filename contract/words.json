@@ -2001,6 +2001,14 @@
       "fr": "9 manches",
       "nl": "9 innings"
     },
+    "A field kubb left standing is now placed on the baseline by hand, by the side that defended. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
+      "sv": "En fältkubb som blir stående placeras nu för hand på baslinjen av laget som försvarade. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
+      "de": "Ein stehen gebliebener Feldkubb wird jetzt von der Seite, die verteidigt hat, von Hand auf der Grundlinie platziert. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
+      "es": "Ahora el equipo que defendía coloca a mano en la línea de fondo cada kubb de campo que quede en pie. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra.",
+      "da": "En feltkubb, der bliver stående, placeres nu i hånden på baglinjen af holdet, der forsvarede. Dit igangværende spil begyndte efter de gamle regler og kan ikke fortsætte. Tryk for at starte et nyt.",
+      "fr": "Un kubb de champ resté debout est maintenant placé à la main sur la ligne de fond par le camp qui défendait. Ta partie a commencé avec les anciennes règles et ne peut pas continuer. Touche pour en commencer une autre.",
+      "nl": "Een veldkubb die blijft staan, wordt nu met de hand op de basislijn geplaatst door de kant die verdedigde. Jouw partij begon onder de oude regels en kan dus niet verder. Met één tik begin je een nieuwe."
+    },
     "A Minnesota kubb loses its grip on the ice, skids off and peeks back in under a snowdrift.": {
       "sv": "En kubb från Minnesota halkar iväg på isen och kikar fram under en snödriva.",
       "de": "Ein Kubb aus Minnesota rutscht auf dem Eis davon und schaut unter einer Schneewehe hervor.",
@@ -2224,14 +2232,6 @@
       "da": "En indkastet kubb jubler for tidligt og hopper så rædselsslagen forbi pinden ved sidelinjen.",
       "fr": "Un kubb relancé fête trop tôt son atterrissage, puis file, horrifié, au-delà du piquet.",
       "nl": "Een teruggeworpen kubb juicht te vroeg en stuitert dan vol afschuw langs het paaltje aan de zijlijn."
-    },
-    "A field kubb left standing joins the baseline you were attacking.": {
-      "sv": "En fältkubb som står kvar flyttas till baslinjen du kastade mot.",
-      "de": "Ein stehen gebliebener Feldkubb kommt auf die Grundlinie, die du angegriffen hast.",
-      "es": "Un kubb de campo que quede en pie se suma a la línea de fondo que atacabas.",
-      "da": "En feltkubb, der bliver stående, flyttes til den baglinje, du angreb.",
-      "fr": "Un kubb de champ resté debout rejoint la ligne de fond que tu attaquais.",
-      "nl": "Een veldkubb die blijft staan, gaat naar de basislijn die je aanviel."
     },
     "A finished match": {
       "sv": "En avslutad match",
@@ -3601,14 +3601,6 @@
       "fr": "À mains nues",
       "nl": "Met blote handen"
     },
-    "Baseball Kubb now plays six innings or more, and an early king gives the other side a run. The game you had going began under the old rules, so it cannot go on. A new one is a tap away.": {
-      "sv": "Baseball Kubb spelas nu i minst sex omgångar. En kung som faller för tidigt ger motståndarna en poäng. Ditt pågående spel följer de gamla reglerna och kan inte fortsätta. Tryck för att börja om.",
-      "de": "Baseball Kubb dauert jetzt mindestens sechs Innings, und ein zu früh gefällter König gibt dem Gegner einen Run. Dein laufendes Spiel hat noch nach den alten Regeln begonnen und kann nicht fortgesetzt werden. Tippe für ein neues Spiel.",
-      "es": "Ahora Baseball Kubb se juega a seis entradas o más, y derribar al rey antes de tiempo le da una carrera al rival. Tu partida empezó con las reglas anteriores y ya no puede continuar. Toca para empezar otra.",
-      "da": "Baseball Kubb spilles nu i mindst seks innings, og en konge, der falder for tidligt, giver modstanderne et point. Dit igangværende spil begyndte efter de gamle regler og kan ikke fortsætte. Tryk for at starte et nyt.",
-      "fr": "Baseball Kubb se joue maintenant en six manches ou plus, et un roi renversé trop tôt donne un point à l’autre équipe. Ta partie a commencé avec les anciennes règles et ne peut pas continuer. Touche pour en commencer une autre.",
-      "nl": "Baseball Kubb duurt nu zes innings of meer, en een te vroege koning geeft het andere team een punt. Jouw partij begon onder de oude regels en kan dus niet verder. Met één tik begin je een nieuwe."
-    },
     "Baseball Kubb was created by Andy Terveer.": {
       "sv": "Andy Terveer skapade Baseball Kubb.",
       "de": "Andy Terveer hat Baseball Kubb erfunden.",
@@ -3993,6 +3985,14 @@
       "fr": "EFFACER",
       "nl": "WISSEN"
     },
+    "Clear the field kubbs first. One on the baseline is red, and is no run. A base that falls with the last one counts only if the baton hit the field kubb first.": {
+      "sv": "Fäll fältkubbarna först. En på baslinjen är röd och ger ingen poäng. En baskubb som faller med den sista räknas bara om pinnen träffade fältkubben först.",
+      "de": "Wirf zuerst die Feldkubbs um. Einer auf der Grundlinie ist rot und zählt nicht als Run. Fällt mit dem letzten auch ein Basiskubb, zählt er nur, wenn das Wurfholz zuerst den Feldkubb traf.",
+      "es": "Derriba primero los kubbs de campo. Uno en la línea de fondo es rojo y no vale carrera. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el palo golpeó primero al de campo.",
+      "da": "Vælt feltkubberne først. En på baglinjen er rød og giver ikke point. Vælter en basekubb i samme kast som den sidste, tæller den kun, hvis pinden ramte feltkubben først.",
+      "fr": "Renverse d’abord les kubbs de champ. Un kubb de champ sur la ligne de fond est rouge et ne rapporte pas de point. Un kubb de base qui tombe avec le dernier ne compte que si le bâton a touché le kubb de champ en premier.",
+      "nl": "Gooi eerst de veldkubbs om. Een op de basislijn is rood en telt niet als punt. Valt er een basiskubb samen met de laatste, dan telt die alleen als de werpstok eerst de veldkubb raakte."
+    },
     "CLOSE": {
       "sv": "STÄNG",
       "de": "SCHLIESSEN",
@@ -4368,14 +4368,6 @@
       "da": "Vælt det hele, også kongen, for at reparere en revne og sende flere.",
       "fr": "Renverse tout, roi compris, pour réparer une fissure et envoyer plus de kubbs.",
       "nl": "Gooi alles om, ook de koning. Dat herstelt een barst en je stuurt meer kubbs."
-    },
-    "Clear the field kubbs first. A base that falls with the last one counts only if the baton hit the field kubb first.": {
-      "sv": "Fäll fältkubbarna först. En baskubb som faller med den sista räknas bara om pinnen träffade fältkubben först.",
-      "de": "Wirf zuerst die Feldkubbs um. Fällt mit dem letzten auch ein Basiskubb, zählt er nur, wenn das Wurfholz zuerst den Feldkubb traf.",
-      "es": "Derriba primero los kubbs de campo. Si un kubb de base cae junto con el último kubb de campo, solo cuenta si el palo golpeó primero al de campo.",
-      "da": "Vælt feltkubberne først. Vælter en basekubb i samme kast som den sidste, tæller den kun, hvis pinden ramte feltkubben først.",
-      "fr": "Renverse d’abord les kubbs de champ. Un kubb de base qui tombe avec le dernier ne compte que si le bâton a touché le kubb de champ en premier.",
-      "nl": "Gooi eerst de veldkubbs om. Valt er een basiskubb samen met de laatste, dan telt die alleen als de werpstok eerst de veldkubb raakte."
     },
     "Clear the field kubbs first. The base stands again": {
       "sv": "Fäll fältkubbarna först. Baskubben ställs upp igen",
@@ -4904,6 +4896,14 @@
       "da": "HENT MINE DATA",
       "fr": "TÉLÉCHARGER MES DONNÉES",
       "nl": "MIJN GEGEVENS DOWNLOADEN"
+    },
+    "Drag or tap along your baseline. It can’t touch another kubb.": {
+      "sv": "Dra eller tryck längs din baslinje. Kubben får inte röra en annan.",
+      "de": "Ziehe oder tippe entlang deiner Grundlinie. Der Kubb darf keinen anderen berühren.",
+      "es": "Arrastra o toca a lo largo de tu línea de fondo. No puede tocar otro kubb.",
+      "da": "Træk eller tryk langs din baglinje. Kubben må ikke røre en anden.",
+      "fr": "Fais glisser ou touche le long de ta ligne de fond. Il ne peut pas toucher un autre kubb.",
+      "nl": "Sleep of tik langs je basislijn. De kubb mag geen andere raken."
     },
     "DRIVE": {
       "sv": "LÅGT",
@@ -6176,6 +6176,22 @@
       "da": "HØJ",
       "fr": "HAUT",
       "nl": "HOOG"
+    },
+    "Hit the red kubb first": {
+      "sv": "Träffa den röda kubben först",
+      "de": "Triff zuerst den roten Kubb",
+      "es": "Dale primero al kubb rojo",
+      "da": "Ram den røde kubb først",
+      "fr": "Touche d’abord le kubb rouge",
+      "nl": "Raak eerst de rode kubb"
+    },
+    "Hit the red kubbs first": {
+      "sv": "Träffa de röda kubbarna först",
+      "de": "Triff zuerst die roten Kubbs",
+      "es": "Dale primero a los kubbs rojos",
+      "da": "Ram de røde kubber først",
+      "fr": "Touche d’abord les kubbs rouges",
+      "nl": "Raak eerst de rode kubbs"
     },
     "HOME": {
       "sv": "HEM",
@@ -9328,6 +9344,14 @@
       "da": "Åbner banen…",
       "fr": "Ouverture du terrain…",
       "nl": "Veld wordt geopend…"
+    },
+    "The side that defended puts a field kubb left standing anywhere on its baseline.": {
+      "sv": "Laget som försvarade placerar en kvarstående fältkubb var som helst på sin baslinje.",
+      "de": "Die Seite, die verteidigt hat, platziert einen stehen gebliebenen Feldkubb beliebig auf ihrer Grundlinie.",
+      "es": "El equipo que defendía coloca un kubb de campo que quede en pie donde quiera de su línea de fondo.",
+      "da": "Holdet, der forsvarede, placerer en feltkubb, der bliver stående, hvor som helst på sin baglinje.",
+      "fr": "Le camp qui défendait place un kubb de champ resté debout où il veut sur sa ligne de fond.",
+      "nl": "De kant die verdedigde plaatst een veldkubb die blijft staan ergens op de eigen basislijn."
     },
     "Used up for this turn": {
       "sv": "Redan använt den här omgången",

@@ -279,10 +279,10 @@
     "sv": "Inget att kasta in. {0} slår direkt.",
     "es": "No hay kubbs que lanzar. {0} batea de inmediato."
   },
-  "One field kubb was left standing. It joins {0}’s baseline.": {
-    "de": "Ein Feldkubb blieb stehen. Er kommt auf die Grundlinie von {0}.",
-    "sv": "En fältkubb står kvar. Den flyttas till baslinjen för {0}.",
-    "es": "Quedó un kubb de campo en pie. Pasa a la línea de fondo de {0}."
+  "One field kubb was left standing. {0} places it on the baseline, then bats.": {
+    "sv": "En fältkubb blev stående. {0} placerar den på baslinjen och slår sedan.",
+    "de": "Ein Feldkubb blieb stehen. {0} platziert ihn auf der Grundlinie und schlägt dann.",
+    "es": "Un kubb de campo quedó en pie. {0} lo coloca en la línea de fondo y luego batea."
   },
   "One kubb too many cracks your pitch. {0} cracks and you are out.": {
     "de": "Ein Kubb zu viel lässt dein Spielfeld reißen. Bei {0} Rissen bist du raus.",
@@ -894,6 +894,11 @@
     "sv": "du mot {0}",
     "es": "tú contra {0}"
   },
+  "{0}  ONE KUBB TO PLACE": {
+    "sv": "{0}  EN KUBB ATT PLACERA",
+    "de": "{0}  EIN KUBB ZU PLATZIEREN",
+    "es": "{0}  UN KUBB POR COLOCAR"
+  },
   "{0}  PUNISHMENT KUBB {1} OF {2}": {
     "de": "{0}  STRAFKUBB {1} VON {2}",
     "sv": "{0}  STRAFFKUBB {1} AV {2}",
@@ -913,6 +918,11 @@
     "de": "{0}  gegen  {1}",
     "sv": "{0}  mot  {1}",
     "es": "{0}  contra  {1}"
+  },
+  "{0}  {1} KUBBS TO PLACE": {
+    "sv": "{0}  {1} KUBBAR ATT PLACERA",
+    "de": "{0}  {1} KUBBS ZU PLATZIEREN",
+    "es": "{0}  {1} KUBBS POR COLOCAR"
   },
   "{0} (you)": {
     "de": "{0} (du)",
@@ -948,6 +958,11 @@
     "de": "{0} GEFALLEN",
     "sv": "{0} FÄLLDA",
     "es": "{0} DERRIBADOS"
+  },
+  "{0} field kubbs were left standing. {1} places them on the baseline, then bats.": {
+    "sv": "{0} fältkubbar blev stående. {1} placerar dem på baslinjen och slår sedan.",
+    "de": "{0} Feldkubbs blieben stehen. {1} platziert sie auf der Grundlinie und schlägt dann.",
+    "es": "{0} kubbs de campo quedaron en pie. {1} los coloca en la línea de fondo y luego batea."
   },
   "{0} FIELD {1}": {
     "de": "{0} {1} IM FELD",
@@ -1093,11 +1108,6 @@
     "de": "{0} Grad nach unten",
     "sv": "{0} grader nedåt",
     "es": "{0} grados hacia abajo"
-  },
-  "{0} field kubbs were left standing. They join {1}’s baseline.": {
-    "de": "{0} Feldkubbs blieben stehen. Sie kommen auf die Grundlinie von {1}.",
-    "sv": "{0} fältkubbar står kvar. De flyttas till baslinjen för {1}.",
-    "es": "{0} kubbs de campo quedaron en pie. Pasan a la línea de fondo de {1}."
   },
   "{0} for {1} this half.": {
     "de": "{0} für {1} in dieser Hälfte.",
