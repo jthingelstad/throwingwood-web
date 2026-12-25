@@ -25,6 +25,7 @@ import { createHmac } from "node:crypto";
 import { ApiError, isObject } from "./checks.ts";
 import { LEDGER, chipsWrite, pad13 } from "./chips.ts";
 import { closed, once, openGate } from "./social-writes.ts";
+import { LANE } from "../pitch-server/variants.ts";
 import CATALOG from "./emotes.json" with { type: "json" };
 import RULES from "../../src/chips/chips.json" with { type: "json" };
 import { SOCIAL } from "../../src/site/versions.ts";
@@ -138,15 +139,19 @@ const int = (x: number | string, lo: number, hi: number) =>
 // A `keep` push's `emotes` (PROTOCOL.md "Pushes", docs/EMOTES.md "Kept with the game"):
 // each { s, d, by, seat?, id, acct? } checked, an id the catalog does not have or an
 // entry of another shape left out, at most `keptMax`. Anything but a list is none (the
-// push is still taken).
-export function keptEmotesOf(list: any, max = EMOTE_LIMITS.keptMax) {
+// push is still taken). `lanes`: a game mode's keep, whose players may be in lanes A to H.
+export function keptEmotesOf(
+  list: any,
+  max = EMOTE_LIMITS.keptMax,
+  lanes = false,
+) {
   if (!Array.isArray(list) || list.length > 4 * max) return [];
   const out: any[] = [];
   for (const e of list) {
     if (out.length >= max) break;
     if (!isObject(e) || !BY_ID.has(e.id)) continue;
     if (!int(e.s, 0, 1e6) || !int(e.d, 0, 864e5)) continue;
-    if (e.by !== "A" && e.by !== "B" && e.by !== "w") continue;
+    if (!(lanes ? LANE : /^[AB]$/).test(e.by ?? "") && e.by !== "w") continue;
     const seated = e.by !== "w" && e.seat !== undefined;
     if (seated && !int(e.seat, 0, 12)) continue;
     const acct =

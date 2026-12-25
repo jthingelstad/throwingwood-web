@@ -776,6 +776,7 @@ export class PitchClient {
           from: m.m,
           to: m.to,
           variant: typeof m.variant === "string" ? m.variant : null,
+          game: typeof m.game === "string" ? m.game : null,
         });
       // the pitch's PIN set or cleared (PROTOCOL.md 4c): unstamped
       // (every one is passed on, with who set it: a new PIN in place of an old one says
@@ -1842,15 +1843,20 @@ export class PitchClient {
     return this.send({ t: "emote", id });
   }
 
-  /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb). It
+  /** The host's: everyone here to the pitch `to`, in mode `variant` (null: Kubb) and,
+   * for a mode of several, its `game` (null: its first). It
    * resolves once the pitch has told them, and rejects with a PitchError. */
-  move(to, variant: any = null) {
-    return this.askMove({ to, variant });
+  move(to, variant: any = null, game: any = null) {
+    return this.askMove({ to, variant, ...(game ? { game } : {}) });
   }
   /** The member ids here who could not follow to a pitch in mode `variant`. Nobody is told
    * and nobody moves (a pitch server before this refuses the question). */
-  async whoStays(variant: any = null) {
-    const m = await this.askMove({ variant, ask: true });
+  async whoStays(variant: any = null, game: any = null) {
+    const m = await this.askMove({
+      variant,
+      ...(game ? { game } : {}),
+      ask: true,
+    });
     return Array.isArray(m?.who) ? m.who : [];
   }
   askMove(ask) {

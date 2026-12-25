@@ -3,8 +3,9 @@
 // here: ms since GO, from the game's race clock where it has one (ctx.clock, the start's
 // stamp on a shared pitch), else counted on from the last view's `at`.
 import { otherOf } from "./words.ts";
-import { besides, isIn, landing } from "./many-view.ts";
+import { besides, colourOf, isIn, landing, tellApart } from "./many-view.ts";
 import { Rivals } from "./rivals.ts";
+import { Watch } from "./many-watch.ts";
 
 // How long a rival who went out stays on the pitch beside yours, ms: long enough to see it.
 const OUT_STAYS = 3000;
@@ -17,6 +18,10 @@ export const CRACK_SHOW = { cracks: 450, swept: 850 };
 export class Race {
   declare view: any;
   declare side: any;
+  declare own: any;
+  declare shared: boolean;
+  declare away: ((lane: string) => boolean) | undefined;
+  declare watch: Watch | null;
   declare source: any;
   declare at: any;
   declare takenAt: number;
@@ -29,7 +34,11 @@ export class Race {
 
   constructor() {
     this.view = null;
-    this.side = "A";
+    this.side = "A"; // the lane on this page's own pitch: yours, or the one watched
+    this.own = "A"; // the lane you race in, null for a watcher
+    this.shared = false; // on a shared pitch: a player who is out watches the others
+    this.away = undefined; // (lane) => whether its person has gone from the pitch
+    this.watch = null; // which lane a watcher sees (many-watch.ts), while one does
     this.source = null; // () => ms since GO, or null
     this.at = null; // the view's clock when it was taken, and when
     this.takenAt = 0;
@@ -44,12 +53,13 @@ export class Race {
   // view: the engine's need().variant. side: this device's lane when the view does not
   // say (the engine's `lane`). items: the other lanes' pieces as they stand, by lane, where
   // the game hands them over (the race's view().lanes[K].items), else the view's own; frame:
-  // the one they are in.
-  take(view, side, items: any = null, frame = "A") {
+  // the one they are in. main: the pieces of the pitch the game shows as its own.
+  take(view, side, items: any = null, frame = "A", main: any = null) {
     const before = this.view;
-    this.view = view;
-    this.side = view?.lane || side || "A";
+    this.view = tellApart(view);
+    this.own = view?.lane || side || (view?.many ? null : "A");
     const now = performance.now();
+    this.look(now);
     const land = view?.many
       ? view.events?.find((e) => e.kind === "land" && e.lane === this.side)
       : null;
@@ -63,12 +73,44 @@ export class Race {
       this.takenAt = performance.now();
     }
     const clock = this.clock();
+    // (the game's own pitch is this lane, the engine's first for somebody with none)
+    const first = view?.lane ?? Object.keys(view?.lanes ?? {}).sort()[0];
     for (const X of Object.keys(view?.lanes ?? {})) {
-      if (X === this.side) continue;
+      if (X === this.side && !this.watch) continue;
       // (the game's lanes are { X: { items } }, Race:view's)
-      const got = items?.[X]?.items ?? view.lanes[X].items;
+      const got =
+        items?.[X]?.items ??
+        view.lanes[X].items ??
+        (this.watch && X === first ? main : null);
       if (got) this.rivals.take(X, view.lanes[X], got, clock, now, frame);
     }
+  }
+
+  // The lane on this page's own pitch: yours; for a watcher, or a player out of a shared
+  // race, where something happens. Whether it is another one now.
+  look(now = performance.now()) {
+    const v = this.view;
+    const out = !!v?.lanes?.[this.own]?.out;
+    const watching = !!v?.many && (!this.own || (this.shared && out));
+    if (!watching) this.watch = null;
+    else if (!this.watch) {
+      this.watch = new Watch();
+      // (your own pitch a moment more, as you went out)
+      if (this.own) Object.assign(this.watch, { lane: this.own, since: now });
+    }
+    const side = this.watch
+      ? this.watch.at(v, this.clock(), now, this.away)
+      : (this.own ?? "A");
+    if (side === this.side) return false;
+    this.side = side;
+    this.pair = [];
+    this.pairOut = this.told = this.crack = this.landed = null;
+    return true;
+  }
+
+  // Lane X's colour as this page has it: yours is gold.
+  colour(X) {
+    return colourOf(this.view, X, this.own);
   }
 
   get mine() {
@@ -114,6 +156,7 @@ export class Race {
   // full, to be seen for a moment.
   seeCrack(was, v) {
     const { batons, out } = v?.lanes?.[this.side] ?? {};
+    if (this.watch) return;
     if (!v?.many || !was || was.lanes?.[this.side]?.batons === batons) return;
     const l = landing(was, v, this.side);
     this.crack = null;

@@ -8,6 +8,9 @@
 --   host:      memberId                          the pitch's host now
 --   connected: [memberId, ...]                   the members connected now (a Set in JS)
 -- }
+-- (4.1.4) A race of more than two lanes (Kubb 99) has its players by lane, A to H, one each.
+-- There everybody acts for their own lane alone, away or not: no one stands in for a person,
+-- the host neither, who throws only for the computers.
 --
 -- - A throw is for the member whose player the engine names (need.setup.thrower.key). If
 --   they are not connected, the first connected member of that team in throwing order
@@ -29,6 +32,16 @@ local object = json.object
 local truthy, same, get, includes = js.truthy, js.same, js.get, js.includes
 
 local seats = {}
+
+-- The keys the match's players are under, and whether they are a race's lanes past two.
+local LANES = { "C", "D", "E", "F", "G", "H" }
+local function sidesOf(ctx)
+	local out, players = { "A", "B" }, get(ctx, "players")
+	for _, L in ipairs(LANES) do
+		if js.isTable(get(players, L)) then out[#out + 1] = L end
+	end
+	return out, #out > 2
+end
 
 local function isConnected(ctx, id)
 	return truthy(id) and includes(get(ctx, "connected"), id)
@@ -74,6 +87,7 @@ function seats.actorsFor(need, ctx)
 		for _, id in ipairs(seats.teamIds(ctx, side)) do
 			if isConnected(ctx, id) then return { id } end
 		end
+		if select(2, sidesOf(ctx)) then return {} end
 		return hostOnly(ctx)
 	end
 	if same(kind, "togo") then
@@ -145,12 +159,14 @@ end
 -- anyone), and the computer when it is the host. mayAct decides need by need.
 -- (1.4.0) Given the view's need, a `togo` need adds `togo`: the sides whose baton to go
 -- this member throws (togoActor), so a host who may stand in for both throws only its own.
+-- (4.1.4) In a race of more than two lanes `sides` is this member's own lane, the host's too.
 function seats.controlFor(ctx, me, need)
 	local sides = {}
 	local host = get(ctx, "host")
-	for _, s in ipairs { "A", "B" } do
+	local list, lanes = sidesOf(ctx)
+	for _, s in ipairs(list) do
 		if not same(s, get(ctx, "cpu")) then
-			if same(me, host) or includes(seats.teamIds(ctx, s), me) then sides[#sides + 1] = s end
+			if (same(me, host) and not lanes) or includes(seats.teamIds(ctx, s), me) then sides[#sides + 1] = s end
 		end
 	end
 	local out = { sides = sides, cpu = same(me, host) }
@@ -179,9 +195,9 @@ function seats.sameControl(a, b)
 	return true
 end
 
--- The side member `me` plays for in this match, or nil (watching).
+-- The side member `me` plays for in this match (its lane in a race), or nil (watching).
 function seats.playingSide(ctx, me)
-	for _, s in ipairs { "A", "B" } do
+	for _, s in ipairs(sidesOf(ctx)) do
 		if includes(seats.teamIds(ctx, s), me) then return s end
 	end
 	return nil

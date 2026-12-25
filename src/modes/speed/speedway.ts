@@ -20,7 +20,7 @@ import { drawNeighbours } from "../../render/tournament.ts";
 import { DAYLIGHT, DAY_PAINT } from "../../render/world.ts";
 import { setOf } from "../../render/palette.ts";
 import { clock } from "./words.ts";
-import { colourOf, isIn, shortName } from "./many-view.ts";
+import { isIn, shortName } from "./many-view.ts";
 import { makeField, woodOf } from "./field.ts";
 import { HALL, chequerLine, drawWall, makeStill, setOut } from "./hall.ts";
 
@@ -86,8 +86,9 @@ const rivalAt = (race, n) =>
 
 // A pitch's colour: its rival's own where one plays on it, else the place's.
 function pitchColour(race, n) {
-  const L = rivalAt(race, n);
-  return L ? colourOf(race.view, L, race.side) : laneColour(n);
+  // (the lane a watcher sees has its own colour too)
+  const L = n === 0 && race?.watch ? race.side : rivalAt(race, n);
+  return L ? race.colour(L) : laneColour(n);
 }
 
 // A pitch set out: the pieces of one nobody plays on, or whose race gave none.
@@ -303,7 +304,7 @@ function drawHall(ctx, cam, kx, B, race, turned, walls) {
       const many = race?.view?.many;
       // the second game: your board says how many are still in (the HUD has the time), a
       // rival's who it is, and OUT once it is
-      const L = rivalAt(race, n);
+      const L = n === 0 && race?.watch ? race.side : rivalAt(race, n);
       if (b.h * kx > 5 && L) {
         const them = race.view.lanes[L];
         const inn = isIn(them);
@@ -397,9 +398,7 @@ export function makeSpeedway({
   // a rival's sent kubbs in their senders' colours, as yours are
   const sentPaint = (pieces) =>
     pieces.map((q) =>
-      q.owner
-        ? { ...q, wood: woodOf(colourOf(race.view, q.owner, race.side)) }
-        : q,
+      q.owner ? { ...q, wood: woodOf(race.colour(q.owner)) } : q,
     );
   return {
     id: "speedway",
@@ -465,7 +464,7 @@ export function makeSpeedway({
         turned ? 8.7 : -1.3,
         2.5,
         turned ? 9.3 : -0.7,
-        PAINT.lanes[0],
+        pitchColour(race, 0),
       );
       field?.ground(ctx, cam, kx, B, turned);
     },

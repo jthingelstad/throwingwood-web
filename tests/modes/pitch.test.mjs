@@ -160,7 +160,7 @@ test("a move is followed in the order that keeps the players playing, and once",
     return { ...opts, says: ui.querySelector("h2")?.textContent };
   };
   const says = "Taking everyone there…";
-  const placed = { moved: true, after: MOVE_AFTER.placed, says };
+  const placed = { game: null, moved: true, after: MOVE_AFTER.placed, says };
   assert.deepEqual(follow(), placed);
   assert.deepEqual(follow({ you: "bo" }), placed);
   // (an account that follows this pitch, PitchCards.loadFollowing, goes as anybody)
@@ -171,11 +171,13 @@ test("a move is followed in the order that keeps the players playing, and once",
   });
   // on the welcome still: asked there, not here
   assert.deepEqual(follow({ you: "cy", welcoming: true }), {
+    game: null,
     moved: false,
     after: MOVE_AFTER.unplaced,
     says,
   });
   assert.deepEqual(follow({ you: "cy", observe: true }), {
+    game: null,
     moved: true,
     says: undefined,
   });

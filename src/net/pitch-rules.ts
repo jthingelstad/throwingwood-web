@@ -1,5 +1,6 @@
 import { phrase, wordTable } from "../game/translate.ts";
 import { UPDATE_WORDS } from "./update-words.ts";
+import { sidesIn } from "./sides.ts";
 
 // Which of two engine versions ("0.3") is newer: > 0 when a is.
 export function compareVersions(a, b) {
@@ -61,7 +62,7 @@ export function typedFromPlayers(report, players) {
   const typed = (report?.names ?? []).filter((x) => x.typed === true);
   if (!typed.length) return true;
   const known = new Set(
-    ["A", "B"].flatMap((s) => (players?.[s] ?? []).map((p) => p?.name)),
+    sidesIn(players).flatMap((s) => (players?.[s] ?? []).map((p) => p?.name)),
   );
   return typed.every((x) => known.has(x.text));
 }

@@ -318,7 +318,9 @@ both("deleting the account lets its mode pitches go", async (s) => {
 // ---------- a mode's matches ----------
 
 const DAY = 24 * 3600 * 1000;
-const snap = (game) => JSON.stringify({ save: { game } });
+// (a race's snapshot is another shape: `race`)
+const snap = ({ race, ...game }) =>
+  JSON.stringify(race ? { race } : { save: { game } });
 const META = {
   engine: "4.0.0",
   setup: {
@@ -1060,6 +1062,98 @@ for (const [name, seats, credit] of [
         const full = S.played + (won && credit ? S.win.person : 0);
         assert.equal(line.chips, gone ? 0 : full);
       }
+    },
+    checking,
+  );
+
+// Kubb 99 on a shared pitch: a seat a lane, A to H. Three people, the third in lane C, and
+// computers in the rest.
+const LANES8 = [..."ABCDEFGH"];
+const manyMeta = (people) => ({
+  engine: "4.1.4",
+  setup: {
+    variant: "speed",
+    game: "many",
+    teams: {
+      A: { players: [{ name: "Brave Birch" }] },
+      B: { players: [{ name: "Calm Cedar" }] },
+    },
+    variantOptions: {
+      players: LANES8.map((_, i) =>
+        i < people
+          ? {
+              key: `m${i + 1}`,
+              name: ["Brave Birch", "Calm Cedar", "Early Elder"][i],
+            }
+          : { cpu: true, key: `cpu:${i}`, level: "pro", name: `Pro Bot ${i}` },
+      ),
+    },
+  },
+});
+const manyFacts = (order, people) =>
+  Object.fromEntries(
+    LANES8.map((L, i) => [
+      L,
+      {
+        lanes: 8,
+        how: "last",
+        finished: false,
+        resigned: false,
+        down: 3,
+        place: order.indexOf(L) + 1,
+        result: order[0] === L ? "won" : "lost",
+        ...(i < people ? { vsBot: "pro" } : { cpu: true }),
+      },
+    ]),
+  );
+for (const [name, people, order, won] of [
+  ["three people, and the one in lane C wins", 3, "CABDEFGH", "C"],
+  ["three people, and a computer wins", 3, "DABCEFGH", null],
+  ["one person against seven computers", 1, "ABCDEFGH", "A"],
+])
+  both(
+    `Kubb 99 on a pitch: ${name}`,
+    async (s) => {
+      const { a, b, code, games } = await two(s, "speed");
+      const c = await s.signIn("c@example.com");
+      await grantModes(s.store, c.id, ["speed"], { now: s.now });
+      const who = { A: a, B: b, C: c };
+      const on = Object.fromEntries(
+        LANES8.map((L, i) => [L, i < people ? [who[L].id] : []]),
+      );
+      const m = match(s, code, on, {
+        variant: "speed",
+        meta: manyMeta(people),
+      });
+      await m.start();
+      for (const L of LANES8.slice(0, people)) {
+        const [g] = await games(who[L]);
+        assert.deepEqual([g.side, g.over, g.vs.length], [L, false, 7], L);
+        assert.equal(g.vs.filter((x) => x.bot).length, 8 - people);
+      }
+      await m.act(1, {
+        ...OVER,
+        race: { ...OVER, winner: order[0], how: "last" },
+      });
+      await m.keep();
+      reel.seats = manyFacts([...order], people);
+      try {
+        assert.deepEqual(await s.verify(), ["ok"]);
+      } finally {
+        reel.seats = null;
+      }
+      const S = MODE_CHIPS.speed;
+      for (const L of LANES8.slice(0, people)) {
+        const [g] = await games(who[L]);
+        assert.equal(g.won, L === won, L);
+        const win = people > 1 ? S.win.person : S.win.pro;
+        assert.equal(g.chips, S.played + (L === won ? win : 0), L);
+        const [row] = await s.store.query(`acct#${who[L].id}`, "mode-game#");
+        assert.equal("rivalDown" in row.facts, false);
+        assert.equal(row.facts.vsBot, people > 1 ? undefined : "pro");
+      }
+      // nobody else has it
+      if (people === 1) assert.deepEqual(await games(b), []);
     },
     checking,
   );

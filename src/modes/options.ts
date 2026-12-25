@@ -6,11 +6,26 @@
 import { phrase } from "../game/translate.ts";
 import { h } from "../ui/dom.ts";
 
-// The options mode `id` has on this engine; none on one from before it had any.
-export function optionsIn(engine, id) {
+const modeIn = (engine, id) => {
   const list = engine.call("modes", {})?.modes;
-  const def = (Array.isArray(list) ? list : []).find((m) => m.id === id);
-  return Array.isArray(def?.options) ? def.options : [];
+  return (Array.isArray(list) ? list : []).find((m) => m.id === id);
+};
+
+// A game of mode `id` whose shared pitch has a lane for each player (Kubb 99, engine 4.1.4):
+// { seats, lanes, options }, `seats` the most on each side of the lobby's document and
+// `options` the pitch's own; null for a game of two sides.
+export function hallIn(engine, id, game) {
+  if (!game) return null;
+  return modeIn(engine, id)?.games?.find((g) => g.id === game)?.pitch ?? null;
+}
+
+// The options mode `id` has on this engine; none on one from before it had any. `game`: one of
+// its games played in lanes, which has its pitch's.
+export function optionsIn(engine, id, game: string | null = null) {
+  const options = game
+    ? hallIn(engine, id, game)?.options
+    : modeIn(engine, id)?.options;
+  return Array.isArray(options) ? options : [];
 }
 
 const choiceOf = (option, value) =>

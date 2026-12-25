@@ -128,6 +128,11 @@ export default wordTable(
       (view.computersOnly === true || !!view.lanes?.[view.lane]?.out),
     // the games a Home start offers, King Race first (solo.ts); their names are the engine's
     games: ["kingrace", "many"],
+    // and those a shared pitch plays (src/modes/pitch.ts, other.ts), its first the default
+    pitchGames: [
+      { id: "kingrace", name: WORDS.game },
+      { id: "many", name: "Kubb 99" },
+    ],
     // each game in a line, under its name on that card
     gameLines: wordTable({
       kingrace: "First to clear five and the king",

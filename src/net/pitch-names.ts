@@ -42,6 +42,7 @@
 import { compareMinor } from "../engine/registry.ts";
 import { roomCall } from "./room-engine.ts";
 import { lobbyOf } from "./lobby.ts";
+import { sidesIn } from "./sides.ts";
 
 // The first engine with the themed words and the reels.
 export const THEMES_FROM = "2.1";
@@ -142,7 +143,7 @@ export function checkedLineup(
       typed.set(m.id, n);
   });
   const players: Record<string, any> = {};
-  for (const s of ["A", "B"])
+  for (const s of sidesIn(lu.players))
     players[s] = (lu.players[s] ?? []).map((p, k) =>
       passes(p.name) ||
       (p.cpu && bot(p.name)) ||
@@ -160,7 +161,7 @@ export function checkedLineup(
 export function withCardNames(lu, cards) {
   if (!lu || !cards?.size) return lu;
   const players: Record<string, any> = {};
-  for (const s of ["A", "B"])
+  for (const s of sidesIn(lu.players))
     players[s] = (lu.players[s] ?? []).map((p) =>
       !p.cpu && cards.has(p.id) && cards.get(p.id) !== p.name
         ? { ...p, name: cards.get(p.id) }
@@ -174,7 +175,7 @@ export function withCardNames(lu, cards) {
 export function lineupFor(lu, mm, names) {
   if (!lu || typedEngine(mm)) return lu;
   const players: Record<string, any> = {};
-  for (const s of ["A", "B"])
+  for (const s of sidesIn(lu.players))
     players[s] = (lu.players[s] ?? []).map((p) =>
       names.passes("player", p.name)
         ? p

@@ -36,10 +36,10 @@ export function endCard(
   },
   fill,
 ) {
-  const { again, home, games, other } = ctx.actions ?? {};
+  const { again, mayAgain, home, games, other } = ctx.actions ?? {};
   const ways: Record<string, any> = {};
   for (const [id, fn] of Object.entries({
-    again,
+    again: mayAgain?.() === false ? null : again,
     other: other?.(),
     home,
     games,

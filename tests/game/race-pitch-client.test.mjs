@@ -179,7 +179,7 @@ const throwOnce = (page, label = "") =>
 // A makes the pitch and B comes in by its code: the race starts.
 async function meet(a, b) {
   const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
-  await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
+  await a.page.goto(site.base + `/p/?make=1&variant=speed&game=kingrace&${q}`);
   // the pitch the api made (the address holds a code of its own until then)
   const code = await (
     await a.page.waitForFunction(
@@ -307,7 +307,9 @@ browserTest(
     t.after(() => a.ctx.close());
     t.after(() => b.ctx.close());
     const q = `nohowto=1&social=accounts&pitchserver=${encodeURIComponent(local.url)}`;
-    await a.page.goto(site.base + `/p/?make=1&variant=speed&${q}`);
+    await a.page.goto(
+      site.base + `/p/?make=1&variant=speed&game=kingrace&${q}`,
+    );
     const code = await (
       await a.page.waitForFunction(
         () =>

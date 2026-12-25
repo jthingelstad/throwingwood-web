@@ -32,6 +32,7 @@ import { type ReadCache, reads } from "./read-cache.ts";
 import { socialOn } from "./social.ts";
 import { chipsApi } from "./chips.ts";
 import { prefs } from "../game/prefs.ts";
+import { LANE } from "./sides.ts";
 
 export const EMOTES_URL = "/art/emotes/catalog.json";
 export const EMOTES_SCHEMA = 1;
@@ -607,7 +608,7 @@ export function toggleFav(fav, id, owned) {
 // Where an emote plays: a watcher's ("w") in the crowd's bubble; a player's on the near
 // side when it is the side at the bottom of this view, else the far.
 export function placeOf(by, near) {
-  if (by !== "A" && by !== "B") return "crowd";
+  if (!LANE.test(by ?? "")) return "crowd";
   return by === near ? "near" : "far";
 }
 
@@ -631,7 +632,7 @@ export function replayEmotes(list, cat) {
     out.push({
       s: e.s,
       d: Number.isFinite(e.d) && e.d > 0 ? e.d : 0,
-      by: e.by === "A" || e.by === "B" ? e.by : "w",
+      by: LANE.test(e.by ?? "") ? e.by : "w",
       id: e.id,
     });
   }

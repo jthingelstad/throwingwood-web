@@ -54,6 +54,9 @@ card is asked for and what a card says of modes is not read; only a paused mode 
 (section 4e). And the display that made a Quick Pitch opens it as an observer ("Who may
 watch").
 
+**A game in lanes** (server 74, 2026-12-25): Kubb 99, Speed Kubb's second game, for one to
+eight people on one pitch (section 4e "A game in lanes", 5b "Away in a race").
+
 The pitch knows no Kubb. It keeps who is on the pitch, the host, one lobby document,
 the current match's head and its action log, and relays casts. It never runs the
 engine: clients run it and cross-check hashes, as they do today. The one thing it reads
@@ -754,7 +757,22 @@ client may meet one while the services are being published.
 
 - **The document says it.** The lobby document carries `variant` from its making, and a
   `set` or `start` that drops or changes it is refused `fixed`. Where the record names one of
-  the mode's games, the document starts with that `game`; the host may pick another.
+  the mode's games, the document starts with that `game`, and it is the pitch's for good
+  (server 74): a write that names another, or drops it, is refused `fixed`. No `game` is the
+  mode's first. Another game is another pitch (`move`).
+- **A game in lanes** (server 74; `lanes` in `variants.ts`): Speed Kubb's `many`, Kubb 99.
+  Each player has a lane, `A` to `H`, and there is no side.
+  - A join, to play or to watch, needs `me.features` to name the game on a pitch,
+    `variant:speed:<rev>:many:pitch` (the engine's `pitch.memberFeatures`, 4.1.4), else it is
+    refused `update` with `why: "variant"` and a `message` to show. A `start` asks the same of
+    everybody in it, as of every feature.
+  - The lobby document has `teams.A` and `teams.B` as ever, up to four on each: whoever comes
+    goes on the one with fewer, A when level. The lanes are A1, B1, A2, B2 and so on. No
+    computer is in the document; `variantOptions.level` is how well they play.
+  - `match.players` has a key for each lane, `A` to `H`, one player in each, the computers'
+    marked `cpu: true`. So have the match's `accounts` and `seatIds` in the pushes, and a kept
+    emote's `by` is a lane. The winner in a snapshot is any lane.
+  - It is a race of lanes (section 5b). The match budget there is for eight.
 - **A scene belongs to one mode** (server 51). The document's `settings.scene` is the
   record's, one of the mode's own (its first when the record named none), and a write that
   moves it is refused `fixed`. A mode's scene is refused `fixed` the same way on every pitch
@@ -1472,7 +1490,9 @@ the pitch next opens with nobody on.
 `{ "t": "move", "id": "<yours>", "to": "<code>", "variant": "baseball" }`: a pitch keeps its
 mode for life (section 4e), so to play another one the host makes a pitch in it (`POST
 pitches`) and moves everyone there. `variant` is the new pitch's mode, null or left out for
-Kubb; it must differ from this pitch's. The new pitch checks each join itself, so nobody
+Kubb; it must differ from this pitch's. A `game` beside it (server 74) names one of that mode's
+games, and the same mode with another game is a move too; the frame the others get has `game`
+when it was given. Who has not the feature a game in lanes needs (section 4e) stays. The new pitch checks each join itself, so nobody
 gets on it by this frame alone; make it without a PIN, or the others are asked for it.
 
 - The host alone, `not-host`; with no match running, `playing`; not to a paused mode,
@@ -1571,11 +1591,32 @@ Answered:
 | `over`     | the race has ended                                                                                                                                         | drop it                                              |
 | `seq`      | this match is not a race of lanes                                                                                                                          | `resync`, and play by section 5                      |
 | `sender`   | the lane is another member's, or a computer's and the sender is not host; or the action inside is not `lane`'s (`a.side` for a resignation, else `a.lane`) | drop it                                              |
+| `not-away` | the host's `leave` for a player who is here, or gone for less than 30 seconds (server 74)                                                                  | drop it                                              |
 | `lane`     | `k` is not the lane's next                                                                                                                                 | a computer's lane: drop it. Your own: see "A resend" |
 | `full`     | the match has 3000 actions, or the race's budget is spent (section 9)                                                                                      | send again in a second, the same `id` and `k`        |
 
-A person's lane is theirs alone: the host never acts in it, away or not. A computer's is
-the host's of the moment. That is the engine's own rule for a race.
+A person's lane is theirs alone: the host never acts in it, away or not, but for the one
+action below. A computer's is the host's of the moment. That is the engine's own rule for a race.
+
+### Away in a race (server 74)
+
+In a game in lanes (section 4e; never in a King Race) a player who is away for 30 seconds is
+out, so nobody wins by being away and nobody waits for the time limit. The host's client says
+so, with the ordinary action by which a lane leaves:
+
+```json
+{ "type": "variant", "act": "leave", "lane": "C", "t": 41200 }
+```
+
+- `t` is the lane's own clock, when it last acted, and 0 for one that never did. So everybody
+  who went out since then came after them.
+- The pitch takes it from the host for another's lane only as this `leave`, and only once that
+  member has been away `laneAwayMs` (30 s, by its own clock); sooner, or when they are here, it is
+  refused `not-away`. A client waits a second more than that. One who sent `leave` is counted
+  from then.
+- Nobody else's word counts. When the host is the one who has gone, the next host says it.
+- Back within the 30 seconds the lane is theirs still. Back later they are out, watch the rest,
+  and have their place in the next one.
 
 ### The end
 
@@ -1585,7 +1626,8 @@ the host's of the moment. That is the engine's own rule for a race.
   been the match's host): take what came, and send it again if it is still
   due. Nothing may follow it, so the pitch takes no lane's action after it.
 - **`end`**, when every lane is done and no close is needed. Any racer whose page holds
-  every action up to `seq` and sees the race over sends it:
+  every action up to `seq` and sees the race over sends it, and so does a host who only watches
+  (the racers may all have gone):
   ```json
   {
     "t": "end",
@@ -1662,7 +1704,7 @@ leaves the api its `start` alone.
 | `error`   | the sender                                  | `code, message, re?, id?` (and `n` on `bad-match`, `why: "kicked"` on a kick, `rev` on `update`)      |
 | `house`   | a revision 3 player's join, a busy house    | `go, why` (unstamped; nothing joined: section 4b "Nobody waits")                                      |
 | `pin`     | revision 3 connections, the PIN changed     | `pin, by, ts` (unstamped; section 4c)                                                                 |
-| `move`    | the others that said `moves: 1`             | `m, to, variant` or `m, to: null` (unstamped; section 5 "move")                                       |
+| `move`    | the others that said `moves: 1`             | `m, to, variant, game?` or `m, to: null` (unstamped; section 5 "move")                                |
 | `emote`   | the others that said `emotes: 1`            | `m, id` (unstamped; section 5 "emote")                                                                |
 
 `card` in `joined` is revision 3's, only when the join carried a card (section 3b).
@@ -1760,7 +1802,8 @@ before. A seat with no `name` is shown as "Computer".
 
 **Bot names** (server 31, engine 3.0.3, its core/botnames): a computer player may be named
 by its level, "Beginner Bot", "Club Bot" or "Pro Bot", numbered from the second of a level
-on a side ("Club Bot 2", up to 6). One passes only where the name is a computer's: a
+on a side ("Club Bot 2"), up to 7, the most computers a race has (server 74; up to 6
+before it). One passes only where the name is a computer's: a
 seat's `computers[id].name`; a `players` entry with `cpu: true` or a seat id; in a
 start's `meta.setup.teams`, a player with `cpu: true`, every player of a side in
 `meta.setup.cpu`, and the team name of such a side or of a side of one computer player.

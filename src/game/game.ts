@@ -138,6 +138,7 @@ import {
   tune as raiseTune,
 } from "./raise-touch.ts";
 import { ModeHost } from "./mode-host.ts";
+import { LANE } from "../net/sides.ts";
 import { drawHandle, modePlace, onLine } from "./placement.ts";
 import { Hud } from "./hud.ts";
 import { FONT, TEAM } from "../render/palette.ts";
@@ -916,7 +917,8 @@ export class Game {
   }
 
   set localSide(side) {
-    this._localSide = side === "A" || side === "B" ? side : null;
+    // (a side, or a lane of a race of more: A to H)
+    this._localSide = LANE.test(side ?? "") ? side : null;
     this.applySideView();
   }
 
@@ -932,6 +934,12 @@ export class Game {
     { refetch = true }: { refetch?: boolean } = {},
   ) {
     let side = this.mode === "match" ? this._localSide : null;
+    // a race of more than two: each lane is a pitch of its own, seen from its thrower's end
+    if (
+      side &&
+      (side > "B" || Object.keys(need?.variant?.lanes ?? {}).length > 2)
+    )
+      side = "A";
     // (engine 1.4.1) a raise by hand made here for the other side likewise, so the held
     // raise camera stands over that side's kubbs from the raiser's own side, not from
     // this end (the iPhone app's PR 65)

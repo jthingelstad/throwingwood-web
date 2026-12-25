@@ -48,28 +48,30 @@ export function movedAgain(href) {
 // client the same numbers.
 export const MOVE_AFTER = { placed: 1000, unplaced: 4000 };
 
-// Makes the pitch in `variant` (null: Kubb), and sends everyone to it. Resolves with the
+// Makes the pitch in `variant` (null: Kubb; `game`: the one of its games), and sends everyone to it. Resolves with the
 // new code, or throws, with nobody moved. `quick`: the host is a guest.
 export async function moveEveryone({
   room,
   api,
   variant,
+  game = null,
   scene = "day",
   quick = false,
 }: {
   room?: any;
   api?: any;
   variant?: any;
+  game?: string | null;
   scene?: string;
   quick?: boolean;
 }) {
   const rec = await api.makePitch({
     ...(quick ? { quick: true } : { mode: "invite" }),
-    ...(variant ? { variant } : { scene }),
+    ...(variant ? { variant, ...(game ? { game } : {}) } : { scene }),
   });
   const to = rec?.code ?? "";
   if (!PITCH_CODE.test(to)) throw new Error("no pitch was made");
-  await room.move(to, variant);
+  await room.move(to, variant, game);
   return to;
 }
 
@@ -94,8 +96,35 @@ export function sayOver(root, { title, actions, test }) {
   scrim.querySelector("button")?.focus({ preventScroll: true });
 }
 
+// The rows a mode has there: itself, or one for each game it plays on a pitch (the module's
+// `pitchGames`, the first its default). `here`: { variant, game } this pitch plays.
+export function gameRows(
+  mod,
+  here: { variant?: string | null; game?: string | null } = {},
+) {
+  const games = mod.pitchGames ?? [];
+  const mine = here.variant === mod.id;
+  if (!games.length) return mine ? [] : [mod];
+  return games
+    .map((g, i) => ({
+      id: i ? `${mod.id}/${g.id}` : mod.id,
+      name: g.name,
+      line: mod.gameLines?.[g.id] ?? mod.line,
+      art: mod.art,
+      beta: mod.beta,
+      game: g.id,
+    }))
+    .filter((g) => !mine || g.game !== (here.game ?? games[0].id));
+}
+// A row's id in its parts: { variant, game } (game null: the mode's first).
+export function rowOf(id) {
+  const [variant, game = null] = String(id).split("/");
+  return { variant, game };
+}
+
 // The card, over whatever is open: the other modes, one tap each. games: [{ id, name, line, art, beta }], this pitch's
-// own left out. hooks: { move(id) -> Promise<code>, href(code, id), staying(id) ->
+// own left out; a mode of several games has a row for each, its id "speed/many" after the
+// first (gameRows). hooks: { move(id) -> Promise<code>, href(code, id), staying(id) ->
 // Promise<names> }: the names of those who cannot go there, said before anybody leaves.
 export function openOther(
   root,

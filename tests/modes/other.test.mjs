@@ -39,8 +39,8 @@ test("the new pitch is made first, in the mode, then everyone is told", async ()
     { quick: true, scene: "day" },
   ]);
   assert.deepEqual(told, [
-    ["k7m2qx4p", "two"],
-    ["k7m2qx4p", null],
+    ["k7m2qx4p", "two", null],
+    ["k7m2qx4p", null, null],
   ]);
   await assert.rejects(moveEveryone({ room, api: api(null), variant: "two" }));
   assert.equal(told.length, 2, "nobody is moved to a pitch that was not made");
@@ -78,8 +78,8 @@ test("a move heard: where to, or that the others went", () => {
   c.frame({ t: "move", m: "host", to: "../elsewhere", variant: "two" });
   c.frame({ t: "move", m: "host" });
   assert.deepEqual(c.heard, [
-    ["move", { from: "host", to: "k7m2qx4p", variant: "two" }],
-    ["move", { from: "host", to: null, variant: null }],
+    ["move", { from: "host", to: "k7m2qx4p", variant: "two", game: null }],
+    ["move", { from: "host", to: null, variant: null, game: null }],
   ]);
 });
 

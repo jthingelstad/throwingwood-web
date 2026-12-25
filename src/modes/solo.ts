@@ -71,10 +71,16 @@ export const gameLevelKey = (mod, gameId, first) =>
 // The card that asks which game: each with its line (the mode's `gameLines`), the first
 // the default, in a box of its own with the level of the computers in it (the first game's is
 // the home's own choice). choose(id) is called once; home() leaves.
+// `levels` false: no computer to pick a level for (a friend's pitch).
 export function gamesCard(
   mod,
   offered,
-  { choose, home, store }: { choose?: any; home?: any; store?: any },
+  {
+    choose,
+    home,
+    store,
+    levels = true,
+  }: { choose?: any; home?: any; store?: any; levels?: boolean },
 ) {
   const first = offered[0]?.id;
   const lines = mod.gameLines ?? {};
@@ -110,7 +116,7 @@ export function gamesCard(
         ...(i === 0 ? { "data-default": true } : {}),
       }),
       lines[g.id] ? h("p.mode-games-line", lines[g.id]) : null,
-      levelRow,
+      levels ? levelRow : null,
     );
   });
   return beforeCard(mod, {
@@ -122,7 +128,7 @@ export function gamesCard(
 }
 
 // A card before a game stands over the mode's own picture, the home's (its `home.scenery`).
-function overScenery(mod, card) {
+export function overScenery(mod, card) {
   const at = mod.home?.scenery;
   const scrim = card.parentNode;
   if (!at || !scrim) return;

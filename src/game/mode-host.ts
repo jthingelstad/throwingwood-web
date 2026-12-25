@@ -138,6 +138,10 @@ export class ModeHost {
       // a race (pace "race"): its clock, ms since GO, and the other lanes' pieces
       // a race's clock, ms since GO; null for any other mode
       clock: () => (game.racing ? game.raceNow() : null),
+      // on a shared pitch, where the race is everybody's to the end
+      shared: () => !!game.raceSince,
+      // whether the person in a lane has gone from it
+      away: (L) => game.laneAway?.(L) === true,
       lanes: () => game.raceLanes ?? null,
       lanesFrame: () => game.raceFrame ?? "A", // the frame those pieces are in
       // a lane's last throw as it was `t` s after its release: { items, done, view

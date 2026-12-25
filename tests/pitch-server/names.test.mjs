@@ -311,8 +311,8 @@ test("bot names (engine 3.0.3) pass only where the name is a computer's", () => 
   );
   assert.deepEqual(badNames({ teamNames: { A: "Pro Bot" } }), ["Pro Bot"]);
   assert.deepEqual(
-    badNames({ computers: { "cpu:1": { level: "club", name: "Club Bot 7" } } }),
-    ["Club Bot 7"],
+    badNames({ computers: { "cpu:1": { level: "club", name: "Club Bot 8" } } }),
+    ["Club Bot 8"],
   );
   assert.deepEqual(
     badNames({ computers: { "cpu:1": { level: "club", name: "Kid Bot" } } }),

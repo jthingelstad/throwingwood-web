@@ -1,6 +1,27 @@
 [
   {
     "part": "web",
+    "version": "4.0.6",
+    "date": "2026-12-25",
+    "engine": "4.1.4",
+    "notes": [
+      "Kubb 99 with friends: up to eight of you on one link, each on your own pitch at once, and computers in the empty places.",
+      "Everybody takes a place by themselves, and whoever made the game presses START and picks how good the computers are.",
+      "Out, or late? Watch the others: the big pitch goes to where something happens.",
+      "Close the page and you have 30 seconds to come back to your place."
+    ]
+  },
+  {
+    "part": "engine",
+    "version": "4.1.4",
+    "date": "2026-12-25",
+    "throws": "same",
+    "notes": [
+      "Kubb 99 can be played on a shared pitch, by one to eight people with computers in the other places. A player who leaves is out from their last throw."
+    ]
+  },
+  {
+    "part": "web",
     "version": "4.0.5",
     "date": "2026-12-25",
     "engine": "4.1.3",

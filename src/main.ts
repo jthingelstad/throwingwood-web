@@ -159,7 +159,7 @@ import { availability } from "./modes/availability.ts";
 import { openDoor } from "./modes/door.ts";
 import { openHow } from "./modes/how.ts";
 import { allOptions, withOptions } from "./modes/options.ts";
-import { moveEveryone, openOther } from "./modes/other.ts";
+import { gameRows, moveEveryone, openOther, rowOf } from "./modes/other.ts";
 import { teachHand } from "./game/hand-lesson.tsx";
 import { lessonHref } from "./game/hand.ts";
 import { startModeSolo } from "./modes/solo.ts";
@@ -1588,7 +1588,7 @@ async function openMode(code) {
   try {
     const rec = await findingApi({ base: apiUrl() }).pitchRecord(code, "any");
     if (!rec?.variant) return false;
-    goTo(pitchHref(code, rec.variant));
+    goTo(pitchHref(code, rec.variant, { game: rec.game ?? null }));
     return true;
   } catch {
     return false;
@@ -1606,27 +1606,35 @@ const others = {
       ? goLater(pitchHref(code, id, opts), after)
       : goTo(pitchHref(code, id, opts)),
   async open(pitch) {
-    const here = pitch.variant ?? null;
+    const here = { variant: pitch.variant ?? null, game: pitch.gameId ?? null };
     const mods = await Promise.all(
-      others
-        .ids()
-        .filter((id) => id !== here)
-        .map((id) => loadMode(id).catch(() => null)),
+      others.ids().map((id) => loadMode(id).catch(() => null)),
     );
-    const games = mods.filter(Boolean).map(access.present);
-    openOther(ui, [...(here ? [KUBB_MODE] : []), ...games], {
+    const games = mods
+      .filter(Boolean)
+      .map(access.present)
+      .flatMap((mod) => gameRows(mod, here));
+    // where a row goes: Kubb, a mode, or one of its games
+    const at = (id) =>
+      id === KUBB_MODE.id ? { variant: null, game: null } : rowOf(id);
+    openOther(ui, [...(here.variant ? [KUBB_MODE] : []), ...games], {
       move: (id) =>
         moveEveryone({
           room: pitch.room,
           api: findingApi({ base: apiUrl() }),
-          variant: id === KUBB_MODE.id ? null : id,
+          ...at(id),
           quick: profileSignedIn() !== true,
         }),
-      staying: async (id) =>
-        (await pitch.room.whoStays(id === KUBB_MODE.id ? null : id)).map((m) =>
+      staying: async (id) => {
+        const { variant, game } = at(id);
+        return (await pitch.room.whoStays(variant, game)).map((m) =>
           pitch.nameOf(m),
-        ),
-      href: (code, id) => pitchHref(code, id, { moved: true }),
+        );
+      },
+      href: (code, id) => {
+        const { variant, game } = at(id);
+        return pitchHref(code, variant, { game, moved: true });
+      },
     });
   },
 };

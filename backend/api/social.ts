@@ -25,7 +25,12 @@ import {
 } from "./checks.ts";
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
 import { shownPitchName } from "../pitch-shown.ts";
-import { isModeGame, isVariant, modeScene } from "../pitch-server/variants.ts";
+import {
+  isModeGame,
+  isVariant,
+  modeScene,
+  sidesIn,
+} from "../pitch-server/variants.ts";
 import { MODE_POLICY } from "../pitch-server/mode-policy.ts";
 import { houseList, houseOf } from "../pitch-server/src/house.ts";
 import { houseFor } from "../pitch-server/src/lobby.ts";
@@ -2113,10 +2118,12 @@ export function createSocial({
         won: r.over && r.winner ? r.winner === r.side : null,
         chips: r.paid ?? null,
         facts: r.facts ?? null,
-        seats: {
-          A: (Array.isArray(r.seats?.A) ? r.seats.A : []).map(seatOut),
-          B: (Array.isArray(r.seats?.B) ? r.seats.B : []).map(seatOut),
-        },
+        seats: Object.fromEntries(
+          sidesIn(r.seats).map((side) => [
+            side,
+            (Array.isArray(r.seats?.[side]) ? r.seats[side] : []).map(seatOut),
+          ]),
+        ),
       }));
     return {
       places: made,
@@ -2454,7 +2461,13 @@ export function createSocial({
         const at = line.over ? 0 : line.at;
         if (!line.over && (await places.quickOver(row.pitch, at))) return null;
         const own = row.seats?.[row.side] ?? [];
-        const other = row.seats?.[row.side === "A" ? "B" : "A"] ?? [];
+        // everybody else, those on an account first and the computers last
+        const rank = (x: any) => (x?.acct ? 0 : x?.bot ? 2 : 1);
+        const other = Object.keys(row.seats ?? {})
+          .filter((side) => side !== row.side)
+          .sort()
+          .flatMap((side) => row.seats[side] ?? [])
+          .sort((x, y) => rank(x) - rank(y));
         return {
           ...line,
           pitch: row.pitch ? await places.show(row.pitch, at) : null,

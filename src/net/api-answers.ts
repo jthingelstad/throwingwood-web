@@ -198,6 +198,7 @@ export type PitchRow = {
 };
 export type MadePitch = PitchRow & { game?: string };
 export type PitchRecord = PitchRow & {
+  game?: string | null;
   emotes: EmoteCount[];
   maker: { king: string | null; name: string | null; tag: string } | null;
   on: number | null;

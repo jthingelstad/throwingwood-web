@@ -17,6 +17,7 @@ import {
 } from "./emotes.ts";
 import { socialOn } from "./social.ts";
 import { tune } from "./pitch-tune.ts";
+import { LANE } from "./sides.ts";
 
 export class PitchEmotes {
   // ---------- emotes (3.0; docs/EMOTES.md, docs/CLIENT.md "Emotes") ----------
@@ -210,7 +211,7 @@ export class PitchEmotes {
     this.emotesHere.push({
       s: this.acts.length,
       d: Math.max(0, Date.now() - (this.actAt ?? Date.now())),
-      by: side === "A" || side === "B" ? side : "w",
+      by: LANE.test(side ?? "") ? side : "w",
       id,
     });
   }

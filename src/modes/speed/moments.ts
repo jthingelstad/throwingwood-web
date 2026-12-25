@@ -40,7 +40,7 @@ export function makeMoments(ctx, race) {
   }
 
   function play(event) {
-    const mine = event.lane === race.side;
+    const mine = event.lane === (race.view?.many ? race.own : race.side);
     // theirs once their baton has done it on their pitch (longer while the race is held)
     const wait = mine || race.view?.many ? 0 : race.unseen(event.lane);
     if (wait > 0) {

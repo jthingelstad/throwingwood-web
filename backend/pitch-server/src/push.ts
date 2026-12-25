@@ -16,6 +16,7 @@
 // retried with backoff, `triesMax` times in all, then given up (PROTOCOL.md "On the
 // wire to AWS").
 
+import { sidesIn } from "../variants.ts";
 import type { Fields } from "../types.ts";
 
 export const PUSH = Object.freeze({
@@ -176,7 +177,7 @@ export async function sealPush(
     const { seatIds, ...rest } = body;
     const seats: Record<string, any> = {};
     let any = false;
-    for (const side of ["A", "B"]) {
+    for (const side of sidesIn(seatIds)) {
       const list = Array.isArray(seatIds?.[side]) ? seatIds[side] : [];
       seats[side] = [];
       for (const id of list) {

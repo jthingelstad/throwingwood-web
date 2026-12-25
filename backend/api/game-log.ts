@@ -3,7 +3,7 @@ import { isObject } from "./checks.ts";
 import { matchInfo } from "./push.ts";
 import { NAMES } from "../pitch-server/names.ts";
 import { once, receipt, openGate, closed } from "./social-writes.ts";
-import type { AccountsStore, LogRow, Sides } from "./types.ts";
+import type { AccountsStore, LogRow, LoggedSeat, Sides } from "./types.ts";
 
 // ---------- friends and the games log (the 3.0 polish) ----------
 //
@@ -62,6 +62,27 @@ export function seatsOfMatch(
     }
   }
   return out;
+}
+
+// The seats of a match whose players each have a lane of their own, { A: [seat], ..., H: [seat] },
+// or null for any other: its mode's own options list them in lane order.
+const LANES = "ABCDEFGH";
+export function seatsByLane(
+  meta: any,
+  accounts: Sides<any> | null,
+): Sides<LoggedSeat[]> | null {
+  const players = meta?.setup?.variantOptions?.players;
+  if (!Array.isArray(players) || players.length <= 2) return null;
+  return Object.fromEntries(
+    players.slice(0, LANES.length).map((p, i) => {
+      const lane = LANES[i];
+      const { A } = seatsOfMatch(
+        { setup: { teams: { A: { players: [p] } } } },
+        { A: (accounts?.[lane] ?? []).slice(0, 1), B: [] },
+      );
+      return [lane, A];
+    }),
+  ) as Sides<LoggedSeat[]>;
 }
 
 // A game's log rows and friends: each seat account's row, each pair's `with#` rows, and

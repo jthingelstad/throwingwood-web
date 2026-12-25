@@ -551,6 +551,26 @@ test("lanes: the host's close waits for its own throws to be in, and ends the ra
   assert.equal(noted(a, "end") + noted(b, "end"), 0, "a close needs no end");
 });
 
+test("lanes: a host who only watches gives the end when the racers have gone without it", async () => {
+  const { pitch, a, b } = await two();
+  a.p.endLanes = b.p.endLanes = () => {}; // both went before they had said so
+  for (let i = 0; i < 6; i++) (a.throw(), b.throw());
+  settle(a, b);
+  assert.equal(b.game.need.kind, "over");
+  assert.equal(pitch.over, false);
+  delete b.p.endLanes;
+  b.engine.setControl({ sides: [], cpu: true, me: "somebody else" });
+  assert.equal(b.game.need.variant.lane ?? null, null, "no lane of its own");
+  b.room.isHost = () => false;
+  ModePitch.prototype.endLanes.call(b.p);
+  settle(a, b);
+  assert.equal(pitch.over, false, "not a watcher's to say");
+  b.room.isHost = () => true;
+  b.p.endLanes();
+  settle(a, b);
+  assert.deepEqual([pitch.over, pitch.h], [true, RACE.h]);
+});
+
 test("lanes: a computer's action two hosts made is taken once, the pitch's where they differ", () => {
   const p = Object.create(ModePitch.prototype);
   p.takeLanes(["A", "B"]);

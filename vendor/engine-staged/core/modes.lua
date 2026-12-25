@@ -49,6 +49,11 @@
 --             a game that chooses nothing keeps the snapshot it always had. Each option is a
 --             feature a client announces, so a game that uses one starts only among clients
 --             that have it (pitch/lobby startCheck). A game of `games` may have its own
+--   pitch     (4.1.4) a race whose shared pitch has a place for more than two: { lanes, choices? }.
+--             People are seated `seats` a side in the lobby and race in lanes A, B, C, ..., and
+--             computers fill the rest to `lanes` (pitch/lobby). `choices`, of the same form as
+--             above, are the pitch's own (the computers' `level`): the document keeps them, and
+--             no match does. `modes` reports it as `pitch` { seats, lanes, options }
 --   words     a set of every fixed string the mode writes into the saved game (its state's
 --             values, a `how`, a ruling m.text): session/namecheck allows these and no others
 --   Game      a table of rules.Game methods the mode overrides (it inherits the rest)
@@ -121,12 +126,12 @@ local function checkChoices(list, what)
 	end
 end
 
--- Match options `o` held to the definition's `choices`: a plain table of what was chosen, the
+-- Options `o` held to a list of `choices` (`what` has them): a plain table of what was chosen, the
 -- defaults left out, or an error in words. An option the mode does not have is refused, not
 -- dropped: the game would be another one than was asked for.
-local function choose(def, o)
+local function choose(what, choices, o)
 	local out, known = {}, {}
-	for _, c in ipairs(def.choices) do
+	for _, c in ipairs(choices) do
 		known[c.id] = true
 		local x = o[c.id]
 		if x ~= nil then
@@ -136,13 +141,13 @@ local function choose(def, o)
 				if y.value == x then found = y.value end   -- (7.0 is 7: the listed value is kept)
 			end
 			if found == nil then
-				error("newMatch: " .. def.name .. "'s " .. c.name:lower() .. ": one of " .. table.concat(labels, ", "), 0)
+				error("newMatch: " .. what .. "'s " .. c.name:lower() .. ": one of " .. table.concat(labels, ", "), 0)
 			end
 			if found ~= c.default then out[c.id] = found end
 		end
 	end
 	for k in pairs(o) do
-		if not known[k] then error("newMatch: " .. def.name .. " has no option " .. tostring(k), 0) end
+		if not known[k] then error("newMatch: " .. what .. " has no option " .. tostring(k), 0) end
 	end
 	return out
 end
@@ -161,7 +166,14 @@ local function fill(def, what, over)
 	end
 	if rawget(def, "choices") then
 		checkChoices(def.choices, what)
-		def.options = rawget(def, "options") or function(o) return choose(def, o) end
+		def.options = rawget(def, "options") or function(o) return choose(def.name, def.choices, o) end
+	end
+	local shared = rawget(def, "pitch")
+	if shared then
+		if def.play ~= "race" or math.tointeger(shared.lanes) == nil or shared.lanes < 3 or shared.lanes > 2 * def.seats then
+			fail(what .. "'s pitch is a race's, with lanes for its seats")
+		end
+		if shared.choices then checkChoices(shared.choices, what .. "'s pitch") end
 	end
 	local G = rawget(def, "Game") or {}
 	G.__index = G
@@ -231,6 +243,14 @@ function modes.version(def)
 	return def.rules and def.rev .. "." .. def.rules or tostring(def.rev)
 end
 
+-- (4.1.4) A pitch's own options (a definition's `pitch.choices`) as its document keeps them: a
+-- plain table of what was chosen, the defaults left out, or nil when one is not offered here.
+function modes.pitchOptions(def, vo)
+	if vo == nil then return {} end
+	local ok, clean = pcall(choose, def.gameName or def.name, def.pitch.choices or {}, vo)
+	return ok and clean or nil
+end
+
 -- An option or a value a newer version has. Only for a mode that lists its `choices`.
 local function optionsRefusal(def, vo)
 	if not def.choices or vo == nil then return nil end
@@ -291,10 +311,10 @@ function modes.ids()
 	return out
 end
 
-local function choicesOf(def)
-	if not def.choices then return nil end
+local function choicesOf(list)
+	if not list then return nil end
 	local out = {}
-	for i, c in ipairs(def.choices) do
+	for i, c in ipairs(list) do
 		out[i] = { id = c.id, name = c.name, default = c.default, choices = {} }
 		for j, x in ipairs(c.choices) do out[i].choices[j] = { value = x.value, label = x.label, text = x.text } end
 	end
@@ -317,11 +337,12 @@ function modes.offered()
 				local x = games[id][e.id]
 				own[j] = { id = e.id, name = e.name, play = x.play, seats = x.seats, rules = x.rules,
 					version = modes.version(x),
-					options = choicesOf(x) }
+					options = choicesOf(x.choices),
+					pitch = x.pitch and { seats = x.seats, lanes = x.pitch.lanes, options = choicesOf(x.pitch.choices) } or nil }
 			end
 		end
 		out[i] = { id = id, name = d.name, rev = d.rev, version = modes.version(modes.get(id)), preview = d.preview, play = modes.get(id).play,
-			seats = modes.get(id).seats, scenes = list, options = choicesOf(modes.get(id)), games = own }
+			seats = modes.get(id).seats, scenes = list, options = choicesOf(modes.get(id).choices), games = own }
 	end
 	return out
 end

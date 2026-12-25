@@ -376,9 +376,11 @@ local function modeOptions(o)
 	if first then checkScene(o.scene, def.id) end
 	c.scene, c.surface, c.set = scenes.resolve(first and (o.scene or first.id) or scenes.DEFAULT, surfaceOf(o.surface), o.set)
 	if def.togo then c.togo = true else c.togo, c.togoBlind = nil, nil end
+	-- (4.1.4: a race of lanes lists its players itself; `seats` is its pitch's)
+	local seats = def.pitch and 1 or def.seats
 	for _, side in ipairs { "A", "B" } do
-		if #(((o.teams or {})[side] or {}).players or {}) > def.seats then
-			error("newMatch: " .. def.name .. " is played with " .. def.seats .. " a side", 0)
+		if #(((o.teams or {})[side] or {}).players or {}) > seats then
+			error("newMatch: " .. def.name .. " is played with " .. seats .. " a side", 0)
 		end
 	end
 	return c, def

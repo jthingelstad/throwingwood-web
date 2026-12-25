@@ -919,6 +919,11 @@
     "de": "Gleichstand. Wieder ein Wurfholz pro Seite",
     "es": "Empate. Otro palo para cada uno"
   },
+  "All the places are taken": {
+    "sv": "Alla platser är tagna",
+    "de": "Alle Plätze sind vergeben",
+    "es": "No quedan plazas"
+  },
   "All three levels": {
     "sv": "Alla tre nivåer",
     "de": "Alle drei Stufen",
@@ -1273,6 +1278,11 @@
     "sv": "Nybörjarbot",
     "de": "Anfängerbot",
     "es": "Bot principiante"
+  },
+  "Beginner computers": {
+    "sv": "Nybörjardatorer",
+    "de": "Computer: Anfänger",
+    "es": "Máquina: principiante"
   },
   "Belgium Flag Bearer": {
     "sv": "Belgisk fanbärare",
@@ -1749,6 +1759,11 @@
     "de": "Vereinsbot",
     "es": "Bot de club"
   },
+  "Club computers": {
+    "sv": "Klubbdatorer",
+    "de": "Computer: Verein",
+    "es": "Máquina: club"
+  },
   "Cold Snap": {
     "sv": "Köldknäpp",
     "de": "Kälteeinbruch",
@@ -1778,6 +1793,16 @@
     "sv": "Datorns hastighet",
     "de": "Computertempo",
     "es": "Velocidad de la computadora"
+  },
+  "Computers": {
+    "sv": "Datorn",
+    "de": "Computer",
+    "es": "Máquina"
+  },
+  "Computers take the empty places.": {
+    "sv": "Datorn tar de tomma platserna.",
+    "de": "Computer übernehmen die freien Plätze.",
+    "es": "La máquina ocupa las plazas libres."
   },
   "Connecting again…": {
     "sv": "Ansluter igen…",
@@ -4793,6 +4818,21 @@
     "sv": "Öppnar planen…",
     "de": "Spielfeld wird geöffnet…",
     "es": "Abriendo el campo…"
+  },
+  "Pro computers": {
+    "sv": "Proffsdatorer",
+    "de": "Computer: Profi",
+    "es": "Máquina: profesional"
+  },
+  "Start when everyone is here": {
+    "sv": "Starta när alla är här",
+    "de": "Starte, wenn alle da sind",
+    "es": "Empieza cuando estén todos"
+  },
+  "THE RACE IS ON: YOU ARE WATCHING. YOU ARE IN THE NEXT ONE.": {
+    "sv": "LOPPET PÅGÅR. DU TITTAR PÅ. DU ÄR MED I NÄSTA.",
+    "de": "DAS RENNEN LÄUFT. DU SCHAUST ZU. BEIM NÄCHSTEN BIST DU DABEI.",
+    "es": "LA CARRERA ESTÁ EN CURSO. LA ESTÁS VIENDO. ESTARÁS EN LA SIGUIENTE."
   },
   "The side that defended puts a field kubb left standing anywhere on its baseline.": {
     "sv": "Laget som försvarade placerar en kvarstående fältkubb var som helst på sin baslinje.",
@@ -8948,6 +8988,11 @@
     "sv": "Dessa kan du skicka i en match. Tryck för att ta bort en.",
     "de": "Diese schickst du im Spiel. Tippe auf ein Emote, um es zu entfernen.",
     "es": "Estos son los gestos que puedes enviar durante una partida. Toca uno para quitarlo."
+  },
+  "You watch this one.": {
+    "sv": "Du tittar på den här gången.",
+    "de": "Diesmal schaust du zu.",
+    "es": "Esta vez la ves."
   },
   "You were signed out. Sign in again to make this pitch.": {
     "sv": "Du loggades ut. Logga in igen för att skapa planen.",

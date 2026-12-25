@@ -12,6 +12,7 @@ import { chipsShown } from "./chips.ts";
 import { socialOn } from "./social.ts";
 import { matchPayment } from "../ui/end-chips.tsx";
 import { openBadges } from "../ui/badges-board.ts";
+import { sidesIn } from "./sides.ts";
 
 // One result survives a replay of this match. Rejoining a different room,
 // leaving, a rematch or a change of account invalidates its outstanding work.
@@ -187,7 +188,7 @@ export class PitchResult {
     const mine = self.mine;
     const members = this.room?.members ?? [];
     const players: any[] = [];
-    for (const side of ["A", "B"])
+    for (const side of sidesIn(m.players))
       (m.players?.[side] ?? []).forEach((p, i) => {
         if (!p || p.cpu) return;
         const me = p.id === this.pitch.you;

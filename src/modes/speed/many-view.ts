@@ -6,6 +6,7 @@
 // The rivals' colours, in lane order (yours is gold, PAINT.lanes[0]). None is the turf's green
 // or the red of a crack, and none is ever the only sign: each goes with the rival's number.
 import { phrase, placeNumber, sentence } from "../../game/translate.ts";
+import { NUMERALS, apartNames } from "../../game/names.ts";
 import { language } from "../../game/language.ts";
 import { table } from "../../languages/index.ts";
 export const RIVALS = [
@@ -41,14 +42,33 @@ export function colourOf(view, L, me: any = view?.lane ?? "A") {
   const i = lanesIn(view)
     .filter((X) => X !== me)
     .indexOf(L);
-  return RIVALS[Math.max(0, i) % RIVALS.length];
+  // (for a watcher, who has no lane, the eighth is the gold one)
+  return RIVALS[Math.max(0, i)] ?? MINE;
+}
+
+// Two people with one name are told apart as the lobby does it (src/game/names.ts), in the
+// order of their lanes: "Lucky Larch" and "Lucky Larch II". The engine's view, with the names
+// as they are shown; done twice it changes nothing.
+export function tellApart(view) {
+  if (!view?.many) return view;
+  const people = lanesIn(view).filter(
+    (L) => !view.lanes[L].cpu && view.lanes[L].name,
+  );
+  const names = apartNames(
+    people.map((id) => ({ id, name: view.lanes[id].name })),
+  );
+  for (const L of people) view.lanes[L].name = names.get(L);
+  return view;
 }
 
 // A rival in a letter or two, for a tile or a kubb: a computer's number ("4" for
-// "Club Bot 4"; the first has none in its name and is 1), a person's initials.
+// "Club Bot 4"; the first has none in its name and is 1), a person's initials, or with the
+// numeral of a second with the name "L2".
 export function tagOf(lane, L = "") {
   const name = String(lane?.name ?? "").trim();
   if (lane?.cpu) return /(\d+)$/.exec(name)?.[1] ?? "1";
+  const nth = NUMERALS.indexOf(/ [IV]+$/.exec(name)?.[0] ?? "-");
+  if (nth > 0) return `${[...name][0].toUpperCase()}${nth + 1}`;
   const letters = name
     .split(/\s+/)
     .map((w) => [...w][0] ?? "")
@@ -318,14 +338,17 @@ export function callouts(was, view, me: any = view?.lane ?? "A") {
       if (b.last?.early?.length && b.last.t !== a.last?.t)
         add(2, "bad", phrase(FIELD_FIRST));
     } else if (b.out && !a.out) {
-      const mine = b.out === "cracked" && by === me;
+      const mine = b.out === "cracked" && !!me && by === me;
       add(
         mine ? 3 : 2,
         mine ? "good" : "out",
         mine ? sentence`You put ${who(L)} out` : sentence`${who(L)} is out`,
       );
-    } else if (cracked && by === me)
+    } else if (cracked && me && by === me)
       add(2, "good", sentence`You cracked ${who(L)}`);
+    else if (cracked && by && !isIn(view.lanes[me]))
+      // (for somebody watching: a player hears of their own alone)
+      add(2, "out", sentence`${who(by)} cracked ${who(L)}`);
   }
   // one baton that took two or more of yours, unless what it did to a rival or your pitch is
   // the news (one line a baton, the weightier)

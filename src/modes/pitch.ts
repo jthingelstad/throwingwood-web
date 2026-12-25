@@ -7,15 +7,24 @@ import { localize } from "../game/messages.ts";
 // left out: none of it is a mode's.
 import { LanePitch } from "./lanes.ts";
 import { PitchError, PITCH_CODE } from "../net/pitch-client.ts";
+import { tune } from "../net/pitch-tune.ts";
 import { findingApi } from "../net/finding.ts";
-import { joinTeam, lobbyOf, setOptions } from "../net/lobby.ts";
+import { joinTeam, lobbyOf, pruneTeams, setOptions } from "../net/lobby.ts";
 import { linkOrigin } from "../site/config.ts";
 import { openSharePitch } from "../ui/share-pitch.ts";
 import { goTo, reload } from "../game/leave-guard.ts";
 import { playingSide, shownActor } from "../net/seats.ts";
+import { sidesIn } from "../net/sides.ts";
 import { ModeLobby } from "./lobby.ts";
-import { SOLO_WORDS, rulesRefused, revOf } from "./solo.ts";
-import { optionsIn, pickedOptions } from "./options.ts";
+import { HallLobby, hallPeople } from "./hall-lobby.ts";
+import {
+  SOLO_WORDS,
+  gamesCard,
+  overScenery,
+  rulesRefused,
+  revOf,
+} from "./solo.ts";
+import { hallIn, optionsIn, pickedOptions } from "./options.ts";
 import { modeOptions, setModeOption } from "./saves.ts";
 import { guestLine, paidLine } from "./paid.ts";
 import { DOOR_WORDS } from "./door.ts";
@@ -64,6 +73,10 @@ export const PITCH_WORDS = wordTable({
   waitForLine: "The race starts when you are both here.",
   // the line over the pitch while that card is closed
   changedLine: "NEW RULES: THIS GAME CANNOT GO ON.",
+  // the end of a game in lanes, for everybody but the host
+  hostAgain: (name) => sentence`${name} can start the next one`,
+  // a game in lanes that began before this player came
+  late: "THE RACE IS ON: YOU ARE WATCHING. YOU ARE IN THE NEXT ONE.",
 });
 const T = PITCH_WORDS;
 const DAY = 24 * 3600 * 1000;
@@ -76,26 +89,30 @@ export function pitchHref(
   code,
   variant,
   {
+    game = null,
     moved = false,
     here = globalThis.location,
-  }: { moved?: boolean; here?: any } = {},
+  }: { game?: string | null; moved?: boolean; here?: any } = {},
 ) {
   const q = new URLSearchParams(here?.search ?? "");
-  for (const k of ["make", "open", "solo", "resume", "play", "moved"])
+  for (const k of ["make", "open", "solo", "resume", "play", "moved", "game"])
     q.delete(k);
   if (moved) q.set("moved", "1");
   if (variant) q.set("variant", variant);
   else q.delete("variant");
+  if (variant && game) q.set("game", game);
   const s = q.toString();
   return `/p/${code}${s ? `?${s}` : ""}`;
 }
 
 // The side a member with no place takes on `doc`, or null when both are taken (they watch).
-export function freeSide(doc, you) {
+// `most`: how many a side has room for; of two with room, the one with fewer.
+export function freeSide(doc, you, most = 1) {
   const l = lobbyOf(doc);
-  if (l.started || l.teams.A.includes(you) || l.teams.B.includes(you))
-    return null;
-  return ["A", "B"].find((s) => l.teams[s].length === 0) ?? null;
+  const { A, B } = l.teams;
+  if (l.started || A.includes(you) || B.includes(you)) return null;
+  const s = B.length < A.length ? "B" : "A";
+  return l.teams[s].length < most ? s : null;
 }
 
 // how long a full lobby is "about to start" before the friend's page asks why it has not
@@ -110,6 +127,10 @@ export function startModePitch(env) {
 export class ModePitch extends LanePitch {
   declare madeHere: boolean;
   declare variant: any;
+  declare gameId: string | null;
+  declare hallFor: string | null;
+  declare hallHere: any;
+  declare goneSince: Map<string, number>;
   declare paused: any;
   declare cardWaitMs: number;
   declare game: any;
@@ -148,6 +169,8 @@ export class ModePitch extends LanePitch {
   constructor(env) {
     super({ ...env, badges: null });
     this.variant = env.mod.id;
+    // which of the mode's games: what the address asks for, then the pitch's own for good
+    this.gameId = new URLSearchParams(location.search).get("game");
     // asks the api whether the mode is paused
     this.paused = env.paused ?? (async () => false);
     // a seat here follows the account, so a signed-in player's card is worth waiting for
@@ -156,7 +179,14 @@ export class ModePitch extends LanePitch {
     this.game.sendRace = (actions) => this.sendRace(actions);
     this.game.useMode(env.mod, {
       actions: {
-        ...(this.observe ? {} : { again: () => this.rematch(true) }),
+        ...(this.observe ? {} : { again: () => this.rematch(!this.hall) }),
+        // asked when the end shows, and while it does: the host may go
+        mayAgain: () => this.mayAgain(),
+        // who the others wait for then
+        waits: () =>
+          this.mayAgain()
+            ? null
+            : T.hostAgain(this.lobbyNameOf(this.room?.host)),
         // asked when the end shows: a function for the host, else null
         other: () => this.playOther(),
         // the line of what the game paid this player, asked when the end shows
@@ -193,7 +223,25 @@ export class ModePitch extends LanePitch {
     });
   }
 
+  // Who may press PLAY AGAIN: anybody, or in a game of lanes the host, who takes everybody to
+  // the lobby, where the next one waits for START.
+  mayAgain() {
+    return !this.hall || !!this.room?.isHost();
+  }
+
   // ---------- making and joining ----------
+
+  // The game's pitch with a lane for each player (options.ts hallIn), or null for two sides.
+  get hall() {
+    if (this.hallFor !== this.gameId) {
+      this.hallFor = this.gameId;
+      this.hallHere = hallIn(this.game?.engine, this.variant, this.gameId);
+    }
+    return this.hallHere;
+  }
+  freeHere(doc = this.room?.doc) {
+    return freeSide(doc, this.you, this.hall?.seats ?? 1);
+  }
 
   // The mode's own place, with nothing thrown.
   behind() {
@@ -208,9 +256,31 @@ export class ModePitch extends LanePitch {
     );
   }
 
-  // Nothing to ask: the api makes an Invite only pitch in the mode's own scene, one that
+  // A mode of several games asks which, unless the address says.
+  async pickGame() {
+    const games = this.mod.pitchGames ?? [];
+    if (!games.length) return;
+    if (!games.some((g) => g.id === this.gameId))
+      this.gameId = await new Promise((resolve) => {
+        const card = gamesCard(this.mod, games, {
+          choose: (id) => (close(), resolve(id)),
+          home: this.home,
+          levels: false,
+        });
+        const close = this.cards.show(card, null, {
+          scrim: "mode-games-scrim",
+        });
+        overScenery(this.mod, card);
+      });
+    // (the first is a pitch with no game named)
+    if (this.gameId === games[0].id) this.gameId = null;
+  }
+
+  // Nothing else to ask: the api makes an Invite only pitch in the mode's own scene, one that
   // lasts for an account and a Quick Pitch for a guest.
   async makeRecord() {
+    await this.pickGame();
+    if (this.mode === "gone") return false;
     const close = this.cards.notice({
       kicker: this.mod.name,
       title: T.making,
@@ -223,6 +293,7 @@ export class ModePitch extends LanePitch {
       rec = await this.api().makePitch({
         ...(profileSignedIn() ? { mode: "invite" } : { quick: true }),
         variant: this.variant,
+        ...(this.gameId ? { game: this.gameId } : {}),
       });
     } catch (err) {
       why = err?.code ?? null;
@@ -265,10 +336,11 @@ export class ModePitch extends LanePitch {
     }
     if ((rec.variant ?? null) !== this.variant) {
       this.shut();
-      goTo(pitchHref(this.code, rec.variant));
+      goTo(pitchHref(this.code, rec.variant, { game: rec.game ?? null }));
       return false;
     }
     this.record = rec;
+    this.gameId = rec.game ?? null;
     return true;
   }
 
@@ -369,29 +441,47 @@ export class ModePitch extends LanePitch {
   // ---------- filling it ----------
 
   makeLobby() {
-    return new ModeLobby(this.cards, this.mod, {
+    const Lobby = this.hall ? HallLobby : ModeLobby;
+    return new Lobby(this.cards, this.mod, {
       share: () => this.share(),
-      start: () => this.start(),
+      start: () => (this.hall ? this.startHall() : this.start()),
       other: () => this.playOther(),
       options: () => this.options,
       pick: (option, value) => this.pickOption(option, value),
       listed: () => !!profileSignedIn() && !this.record?.quick,
       games: this.games,
       home: this.home,
+      hall: () => this.hall,
+      gameName: () => this.gameName,
+      lineup: () => this.lobbyLineup(),
     });
+  }
+
+  // The game's own name, in a mode of several ("Kubb 99"), else the mode's.
+  get gameName() {
+    const g = this.mod.pitchGames?.find((x) => x.id === this.gameId);
+    return g?.name ?? this.mod.name;
   }
 
   // ---------- the mode's options (options.ts) ----------
 
   // The engine's, asked once.
   get options() {
-    return (this.optionList ??= optionsIn(this.game.engine, this.variant));
+    return (this.optionList ??= optionsIn(
+      this.game.engine,
+      this.variant,
+      this.hall ? this.gameId : null,
+    ));
+  }
+  // where what is picked is remembered: a game in lanes has its own
+  get optionsKept() {
+    return this.hall ? `${this.variant}.${this.gameId}` : this.variant;
   }
 
   // The host picks one while they wait. It is remembered for the next game too; the
   // document has it for this pitch's games, a rematch among them.
   async pickOption(option, value) {
-    setModeOption(this.variant, option, value);
+    setModeOption(this.optionsKept, option, value);
     await this.write((d) =>
       this.room.isHost()
         ? this.withOptions(d, { ...d.variantOptions, [option]: value })
@@ -410,20 +500,21 @@ export class ModePitch extends LanePitch {
 
   // The link names the mode, so whoever opens it comes in by the mode's own door.
   linkFor() {
-    return `${linkOrigin()}/p/${this.code}?variant=${this.variant}`;
+    const game = this.gameId ? `&game=${this.gameId}` : "";
+    return `${linkOrigin()}/p/${this.code}?variant=${this.variant}${game}`;
   }
   share() {
     this.shareSheet = openSharePitch(this.ui, {
       link: this.linkFor(),
       title: T.shareTitle,
-      text: T.shareText(this.mod.name),
+      text: T.shareText(this.hall ? this.gameName : this.mod.name),
     });
   }
 
   renderLobby() {
     if (this.lobby)
       this.lobby.joining =
-        !this.observe && !!freeSide(this.room?.doc, this.you);
+        !this.observe && !!this.room?.doc && !!this.freeHere();
     super.renderLobby();
     this.showMissing();
     this.fill();
@@ -440,7 +531,7 @@ export class ModePitch extends LanePitch {
   // The lobby says who the race waits for, with the link to send them again.
   showMissing() {
     const { lobby, room } = this;
-    if (this.mode !== "lobby" || room?.status !== "open") return;
+    if (this.mode !== "lobby" || room?.status !== "open" || this.hall) return;
     const { teams } = lobbyOf(room.doc);
     const id = this.missing().find((x) => x !== this.you);
     if (!id || !teams.A.length || !teams.B.length) return;
@@ -448,6 +539,23 @@ export class ModePitch extends LanePitch {
     lobby.line.textContent = T.waitForLine;
     lobby.startBtn.hidden = true;
     lobby.shareBtn.hidden = ![...teams.A, ...teams.B].includes(this.you);
+  }
+
+  // START in a game of lanes: whoever has a place and is not here gives it up, to a computer
+  // (the pitch starts a race only with every racer connected), and may be back for the next.
+  async startHall() {
+    const { room } = this;
+    if (!room?.isHost() || this.mode !== "lobby" || this.starting) return;
+    this.lobby.say("");
+    for (let i = 0; i < 3 && this.mode === "lobby"; i++) {
+      if (this.missing().length) {
+        const here = () =>
+          room.members.filter((m) => m.connected).map((m) => m.id);
+        await this.write((d) => pruneTeams(d, here()));
+      }
+      await this.start();
+      if (this.mode !== "lobby" || !this.missing().length) return;
+    }
   }
 
   // Whoever comes takes the free side, and the host's page begins the game once both are
@@ -459,20 +567,22 @@ export class ModePitch extends LanePitch {
     if (this.welcoming) return; // to play or only to watch is theirs to say first
     const l = lobbyOf(r.doc);
     if (l.started) return;
-    if (freeSide(r.doc, this.you)) {
+    if (this.freeHere(r.doc)) {
       this.filling = true;
       await this.write((d) => {
-        const side = d?.variant === this.variant && freeSide(d, this.you);
+        const side = d?.variant === this.variant && this.freeHere(d);
         const next = side ? joinTeam(d, this.you, side) : undefined;
         // a pitch this player made begins with what they picked last
         const mine = this.madeHere || this.record?.mine;
         return next && mine && !l.n && r.isHost()
-          ? (this.withOptions(next, modeOptions(this.variant)) ?? next)
+          ? (this.withOptions(next, modeOptions(this.optionsKept)) ?? next)
           : next;
       });
       this.filling = false;
       return this.renderLobby();
     }
+    // a game of lanes begins with the host's START alone
+    if (this.hall) return;
     if (!l.teams.A.length || !l.teams.B.length) return;
     if (this.missing().length) return;
     if (!r.isHost()) return this.askPaused(l.n);
@@ -521,7 +631,7 @@ export class ModePitch extends LanePitch {
     return super.onStart(e);
   }
 
-  // (fill starts every game, the next one too)
+  // (fill starts every game, the next one too; START one of lanes)
   startAgain() {}
   rollTeamNames() {}
   publishOpen() {}
@@ -548,13 +658,82 @@ export class ModePitch extends LanePitch {
     const ctx = super.ctx();
     if (ctx !== this.ctxSeen) {
       this.ctxSeen = ctx;
-      const players = [...(ctx.players.A ?? []), ...(ctx.players.B ?? [])];
+      const players = sidesIn(ctx.players).flatMap((s) => ctx.players[s] ?? []);
       this.ctxHere = ctx.connected;
       ctx.connected = [
         ...new Set([...ctx.connected, ...players.map((p) => p.id)]),
       ].filter(Boolean);
     }
     return ctx;
+  }
+
+  // The tiles and the plate of a game in lanes stand where the watchers' faces would: they
+  // go under the minimap, and on an upright phone under the callouts' line below it too.
+  watchersUnder() {
+    const m = this.hall ? this.game?.L?.minimap : null;
+    if (!m || m.y >= innerHeight / 2) return null;
+    const line = innerWidth < 600 && innerHeight > innerWidth ? 28 : 0;
+    return { x: m.x, y: m.y, height: m.height + line };
+  }
+
+  // In a game in lanes names are told apart in the lanes' order, as the race does it from its
+  // own lanes, so nobody is "II" in the one and not in the other.
+  apartFirst() {
+    if (!this.hall) return [];
+    const players = this.mode === "match" ? this.match?.players : null;
+    if (players)
+      return sidesIn(players).flatMap((L) => players[L].map((p) => p.id));
+    const members = this.room?.members ?? [];
+    return hallPeople(this.room?.doc, new Set(members.map((m) => m.id)));
+  }
+
+  // Whether the person whose lane it is has gone from the pitch, for their tile.
+  laneAway(lane) {
+    const p = this.match?.players?.[lane]?.[0];
+    if (!this.hall || this.mode !== "match" || !p || p.cpu) return false;
+    return !this.room?.members.find((m) => m.id === p.id)?.connected;
+  }
+
+  // A game in lanes puts out whoever has been away too long: the host's page says so for
+  // their lane, and the pitch judges it (PROTOCOL.md section 5b "Away in a race").
+  tick() {
+    super.tick();
+    this.putOutAway();
+  }
+  putOutAway() {
+    const { game, room } = this;
+    if (!this.hall || !this.lanes || this.mode !== "match") return;
+    if (!room?.isHost() || room.status !== "open" || !this.mayLane()) return;
+    if (!game.racing || game.engine.job || this.rebuilding || this.rebuildWait)
+      return;
+    if (this.queue.length || game.need?.kind === "over") return;
+    const now = room.serverNow();
+    this.goneSince ??= new Map();
+    for (const [lane, list] of Object.entries(this.match?.players ?? {})) {
+      const id = list[0]?.cpu ? null : list[0]?.id;
+      if (!id || id === this.you) continue;
+      const m = room.members.find((x) => x.id === id);
+      if (m?.connected) {
+        this.goneSince.delete(id);
+        continue;
+      }
+      // (one who left the pitch: since this page saw it)
+      if (!this.goneSince.has(id)) this.goneSince.set(id, m?.since ?? now);
+      if (now - this.goneSince.get(id)! < tune.laneAwayMs) continue;
+      const at = game.engine.need()?.variant?.lanes?.[lane];
+      if (!at || at.out || at.time != null) continue;
+      // the lane's own clock, when it last acted: whoever went out since came after them
+      const t = Math.max(0, at.clock ?? 0);
+      // asked again only after as long, should the pitch say they are not
+      this.goneSince.set(id, now - tune.laneAwayMs + 5000);
+      const a = { type: "variant", act: "leave", lane, t };
+      if (game.applyRemote(a)?.ok === false) continue;
+      this.onAction(a);
+    }
+  }
+
+  watchingLine() {
+    return this.hall && !this.observe ? T.late : super.watchingLine();
   }
 
   awayLine(need: any = this.game?.need) {
@@ -706,6 +885,8 @@ export class ModePitch extends LanePitch {
       for (const k of ["open", "solo", "resume", "play", "moved"]) q.delete(k);
       q.set("make", "1");
       q.set("variant", this.variant);
+      const first = this.mod.pitchGames?.[0]?.id;
+      if (first) q.set("game", this.gameId ?? first);
       goTo(`/p/?${q}`);
     };
     const close = this.cards.notice({
