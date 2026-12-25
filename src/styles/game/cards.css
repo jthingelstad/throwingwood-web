@@ -373,6 +373,7 @@
   border: 3px solid var(--ink);
   border-radius: 10px;
   background: var(--wood);
+  color: var(--ink);
 }
 .end-chips[hidden] {
   display: none;
@@ -427,6 +428,7 @@
   border: 3px solid var(--ink);
   border-radius: 10px;
   background: var(--field);
+  color: var(--ink); /* the race's end card is light on dark round it */
 }
 .end-badges-head {
   display: flex;

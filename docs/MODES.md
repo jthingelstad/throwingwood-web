@@ -63,9 +63,11 @@ module's `hud.back()`, which answers true when it closed something. Else it is M
 
 ## Who may open one
 
-A mode's address names it with `/p/<code>?variant=<id>`. Shared pitches require
-a signed account card. An invitation can open immediately, independent of the
-first-game Home menu. The service decides who may join or return to an existing
+A mode's address names it with `/p/<code>?variant=<id>`. A live mode is everybody's, on a
+pitch as against the computer, signed in or not (the owner, 2026-12-25: "Once live everyone
+should engage with them the same"). Only a mode still being built is some accounts' alone,
+and no 4.x page carries one. An invitation can open immediately, independent of the
+first-game Home menu. The pitch server decides who may return to a paused mode's
 game. Joining, watching and resuming bypass the hand lesson.
 
 A 4.x page offers every mode it carries, signed in or not, online or offline
@@ -74,7 +76,7 @@ mode the server has paused: the last good `GET /api/modes` names it in `disabled
 kept on the device. No answer, an old server or an error hides nothing. Home shows what the
 device knows at once, asks again, and asks on reconnect. A paused mode with a local game,
 or one under way with somebody else, offers Resume only: a game that was started can
-always be finished. A link to a pitch of one still opens for a signed-in player, and the
+always be finished. A link to a pitch of one still opens, and the
 pitch server lets in who has a seat in its match. Setup and rematch check for a pause again.
 
 Home alone holds the modes back from a brand-new player, and shows them **locked** (Jamie,
@@ -103,9 +105,10 @@ Home alone holds the modes back from a brand-new player, and shows them **locked
 
 A link or an invitation opens its mode for anybody, new or not.
 
-A guest plays any mode against the computer. A shared pitch, badges and chips need an
-account: the door of a shared pitch asks to sign in. "Play something else" is for a
-signed-in host.
+A guest makes, joins, watches and finishes a mode's pitch as they do Kubb's, and may take
+everyone to another game. Only chips, badges and a place in Games need an account: the end
+card offers to sign in for the games after it (a guest's seat in a mode's match cannot be
+claimed later: backend/api/API.md "Claiming a match").
 
 ## The engine
 
@@ -172,12 +175,18 @@ an action with no throw, which the Game logs and shows like any other (`variantC
 ## With a friend
 
 `/p/<code>?make=1&variant=<id>` (Play a friend) makes a pitch at once, Invite only, and shows
-one card: who is here and the link to send, which names the mode. `src/modes/pitch.js` is
+one card: who is here and the link to send, which names the mode. Signed in, the pitch lasts
+and waits in Games; a guest's is a Quick Pitch, whose link ends a day after everyone leaves,
+and the card says which. `src/modes/pitch.js` is
 Kubb's shared pitch (`src/net/pitch.js`) with a mode's own way in and out of it:
 
 - **In.** The pitch's record is read first, so a code opens as what it is: a mode's link
-  without its mode, or Kubb's with one, goes to the right page. A join names the mode and
-  always carries the account's card, a watcher's too (PROTOCOL.md section 4e).
+  without its mode, or Kubb's with one, goes to the right page. A join names the mode, and
+  carries the card of a player who has one (PROTOCOL.md section 4e). A pitch server before 71
+  refuses a join with no card; the page then says to sign in.
+- **A first visit.** A device that has never played sees Kubb's welcome (`src/ui/welcome.js`)
+  with the mode's name, place and picture: a made-up name, JOIN THE GAME, sign in, or JUST
+  WATCH. No side is taken for them until they say.
   A pitch server older than modes (before 50) writes no mode into the document: the page
   says that the game is not on the site yet, and nothing is played or written.
 - **Sides.** One a side, and only the mode's options to set ("Options"). Whoever comes takes the free side, and the
@@ -352,9 +361,10 @@ x, kubb, frame }` (`src/game/placement.js`). The module draws nothing for it.
 
 The host of a pitch, between matches, may take everyone there to a pitch in another mode, or
 in Kubb (`src/modes/other.js`): the lobby's card, the end screen, and in Kubb the lobby's
-menu and the end card. A signed-in host is offered it. The host's page makes the
-new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. A player
-who is not signed in, or whose client lacks the mode, stays, and reads that the others went; the mode is not named.
+menu and the end card. The host's page makes the
+new pitch, sends `move` (backend/pitch-server/PROTOCOL.md section 5), and follows. The new
+pitch is one that lasts for a signed-in host, and a Quick Pitch for a guest. A player whose
+client lacks the mode stays, and reads that the others went; the mode is not named.
 
 ## Badges
 
@@ -408,7 +418,7 @@ field throw, before the session starts. The hand waits at both centers for
 confirmation, then the same shot runs continuously. Both shots start at
 4.25 m with ARC 40°. Joining a pitch, observing
 and resuming a game bypass the guide. How to throw opens
-`/practice/?variant=<id>` through the same account check. After the guide
+`/practice/?variant=<id>` through the same door. After the guide
 this is normal 4.x practice starting at the outside baseline. There is no
 control selector. The 4.x labels, prompts and corrections live in
 `src/game/hand.js` and the generated words contract.

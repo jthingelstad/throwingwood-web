@@ -1035,6 +1035,7 @@ export function createAccounts({
     names,
     scenes: KINGS,
     limits: socialLimits,
+    policy,
     webPushKey,
     ...(live ? { live } : {}),
     now,
@@ -1961,8 +1962,8 @@ export function createAccounts({
         // the device (API.md "The device in use"): a TV's and Pitchside's cards too
         d: deviceMark(s.sk),
         u: useN,
-        // the game modes the account may play (API.md "Modes"): the pitch lets a member
-        // onto a mode's pitch only with it
+        // the game modes the account may play (API.md "Modes"), for a pitch server from
+        // before 71; none since reads it
         ...(acct.modes ? { m: acct.modes } : {}),
         iat,
         exp,

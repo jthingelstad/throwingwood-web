@@ -204,18 +204,13 @@ browserTest(
   },
 );
 
-browserTest("the lesson uses the same account door as its game", async (t) => {
+browserTest("the lesson opens for a guest, as its game does", async (t) => {
   const ctx = await site.browser.newContext(VIEWPORTS.desktop);
   t.after(() => ctx.close());
   const page = await ctx.newPage();
-  const fetched = [];
-  page.on("request", (r) => {
-    if (r.url().includes("lua-sources-modes")) fetched.push(r.url());
-  });
   await page.goto(site.base + path);
-  await page.waitForSelector("[data-test=mode-signed-out]");
-  assert.deepEqual(fetched, []);
-  assert.equal(await page.locator(skip).count(), 0);
+  await page.waitForSelector(skip, { timeout: 30000 });
+  assert.equal(await page.locator("[data-test^=mode-signed]").count(), 0);
 });
 
 for (const [variant, pick, level] of [

@@ -1,5 +1,5 @@
-// Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by a flagged
-// account, and a client that says nothing about modes answered byte for byte as if no
+// Game modes on the api (backend/api/API.md "Modes"): a mode's pitch made by an account or
+// a guest, and a client that says nothing about modes answered byte for byte as if no
 // mode's pitch were there.
 import { WORDS } from "../../backend/api/words/index.mjs";
 import { createModeChecks, waitAfter } from "../../backend/api/mode-checks.mjs";
@@ -30,11 +30,8 @@ const both = (name, fn, options = () => ({})) => {
     test(`${kind}: ${name}`, () => fn(setup({ kind, ...options() })));
 };
 
-both("a flagged account makes a mode's pitch, no other does", async (s) => {
-  const { cookie, id } = await s.signIn("a@example.com");
-  const none = await s.make(cookie, { variant: "baseball" });
-  assert.deepEqual([none.status, none.json.error], [403, "variant"]);
-  await grantModes(s.store, id, ["baseball"], { now: s.now });
+both("any account makes a mode's pitch, whatever its list says", async (s) => {
+  const { cookie } = await s.signIn("a@example.com");
   const made = await s.make(cookie, {
     variant: "baseball",
     pin: "1234",
@@ -61,10 +58,8 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
     const r = await s.make(who, body);
     assert.deepEqual([r.status, r.json.error], [status, error]);
   };
-  await refused({ variant: "power" }, 403, "variant");
   await refused({ variant: "cricket" }, 400, "bad-variant");
   await refused({ variant: 7 }, 400, "bad-variant");
-  await refused({ variant: "baseball", quick: true }, 400, "bad-variant");
   await refused({ variant: "baseball", mode: "open" }, 400, "bad-mode");
   await refused({ variant: "baseball", scene: "mars" }, 400, "bad-scene");
   await refused({ variant: "baseball", scene: "forge" }, 400, "bad-scene");
@@ -72,7 +67,6 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
     for (const scene of scenes) await refused({ scene }, 400, "bad-scene");
   // a mode of several games is told which; one without them takes none
   await refused({ variant: "baseball", game: "kingrace" }, 400, "bad-game");
-  await grantModes(s.store, id, ["speed"], { now: s.now });
   await refused({ variant: "speed", game: "marathon" }, 400, "bad-game");
   const race = await s.make(cookie, { variant: "speed", game: "kingrace" });
   assert.deepEqual(
@@ -85,15 +79,107 @@ both("a flagged account makes a mode's pitch, no other does", async (s) => {
   );
   assert.equal("game" in p, false);
   await refused({ variant: "baseball" }, 401, "signed-out", null);
-  // taken away again, and the pitch stays
-  await revokeModes(s.store, id, null, { now: s.now });
-  await refused({ variant: "baseball" }, 403, "variant");
   // no `pitch-make` line on the dashboards
   assert.deepEqual(
     s.lines.filter((l) => l.event === "product" && l.action === "pitch-make"),
     [],
   );
 });
+
+both(
+  "a guest makes a Quick Pitch in a mode, on Kubb's Quick Pitch's own terms",
+  async (s) => {
+    const make = (body, from = "10.9.9.9") =>
+      s.call("POST", "/pitches", { from, body: { quick: true, ...body } });
+    for (const [variant, { scenes, games }] of Object.entries(MODES)) {
+      const { status, json } = await make({ variant });
+      assert.equal(status, 201, JSON.stringify(json));
+      const { code, tag, made, ...rest } = json.pitch;
+      assert.match(tag, /^#/);
+      assert.equal(made, T0);
+      assert.deepEqual(rest, {
+        name: null,
+        scene: scenes[0],
+        mode: "invite",
+        open: false,
+        quick: true,
+        listed: false,
+        pin: false,
+        point: null,
+        last: null,
+        games: 0,
+        regulars: 0,
+        faded: null,
+        mine: false,
+        variant,
+      });
+      // the pitch server is told both, and anybody who names modes may read it
+      const { pitch } = (await s.record(code)).json;
+      assert.deepEqual([pitch.quick, pitch.variant], [true, variant]);
+      const read = (query) => s.call("GET", `/pitch/${code}`, { query });
+      assert.equal((await read("variant=any")).json.pitch.variant, variant);
+      assert.equal((await read("")).status, 404);
+      for (const game of games ?? [])
+        assert.equal((await make({ variant, game })).json.pitch.game, game);
+    }
+    for (const [body, error] of [
+      [{ variant: "cricket" }, "bad-variant"],
+      [{ variant: "baseball", scene: "day" }, "bad-scene"],
+      [{ variant: "baseball", game: "kingrace" }, "bad-game"],
+      [{ variant: "speed", game: "marathon" }, "bad-game"],
+      [{ variant: "baseball", name: "Our own words" }, "bad-name"],
+      [{ variant: "baseball", mode: "open" }, "bad-mode"],
+      [{ variant: "baseball", pin: "1234" }, "bad-pin"],
+      [{ variant: "baseball", point: { lat: 45, lon: -93 } }, "bad-point"],
+    ])
+      assert.deepEqual(
+        [(await make(body)).status, (await make(body)).json.error],
+        [400, error],
+        JSON.stringify(body),
+      );
+    // on no list, and one count with Kubb's
+    const { cookie } = await s.signIn("a@example.com");
+    const mine = await s.call("GET", "/account/pitches", {
+      cookie,
+      query: "variant=baseball",
+    });
+    assert.deepEqual(mine.json.pitches, []);
+    const each = Math.floor(SOCIAL_LIMITS.quickPerNetworkHour / 2);
+    for (let i = 0; i < each; i++) {
+      assert.equal((await make({ variant: "power" }, "10.1.1.1")).status, 201);
+      assert.equal((await make({ scene: "day" }, "10.1.1.1")).status, 201);
+    }
+    assert.equal((await make({ variant: "power" }, "10.1.1.1")).status, 429);
+  },
+);
+
+both(
+  "a paused mode's pitch is made by nobody, signed in or not",
+  async (s) => {
+    const { cookie, id } = await s.signIn("a@example.com");
+    await grantModes(s.store, id, ["power"], { now: s.now });
+    for (const headers of [{}, { "x-throwing-wood-modes": "4.1" }])
+      for (const [who, body] of [
+        [cookie, { variant: "power", mode: "invite" }],
+        [undefined, { variant: "power", quick: true }],
+      ]) {
+        const no = await s.call("POST", "/pitches", {
+          cookie: who,
+          headers,
+          body,
+        });
+        assert.deepEqual([no.status, no.json.error], [403, "variant"]);
+      }
+    const other = await s.make(null, { variant: "baseball", quick: true });
+    assert.equal(other.status, 201);
+  },
+  () => ({
+    policy: modePolicy({
+      publicModes: Object.keys(MODES),
+      disabled: { power: T0 },
+    }),
+  }),
+);
 
 both("a mode's pitch is read only when the request names it", async (s) => {
   const { cookie, id } = await s.signIn("a@example.com");
@@ -368,6 +454,55 @@ both(
     assert.deepEqual([place.games, place.last], [1, s.now()]);
     assert.deepEqual(await games(a, "variant=power"), []);
   },
+);
+
+both(
+  "a match between a guest and an account: the account's is kept and paid, the guest's nobody's",
+  async (s) => {
+    const b = await s.signIn("b@example.com");
+    const { code } = (await s.make(null, { quick: true, variant: "baseball" }))
+      .json.pitch;
+    const games = async () =>
+      (
+        await s.call("GET", "/account/games", {
+          cookie: b.cookie,
+          query: "variant=baseball",
+        })
+      ).json.games;
+    const m = match(s, code, { A: [null], B: [b.id] });
+    await m.start();
+    // days of it, a throw a day: the pitch has not ended
+    for (let seq = 1; seq < 4; seq++) {
+      s.advance(DAY - MINUTE);
+      await m.act(seq);
+      const [g] = await games();
+      assert.deepEqual([g.over, g.pitch.code], [false, code]);
+      assert.deepEqual([g.vs[0].name, g.vs[0].tag], ["Brave Birch", null]);
+    }
+    await m.act(4, { ...OVER, winner: "B" });
+    await m.keep();
+    reel.seats = {
+      A: { ...reel.facts, result: "lost", runs: 2 },
+      B: reel.facts,
+    };
+    assert.deepEqual(await s.verify(), ["ok"]);
+    const [won] = await games();
+    assert.deepEqual([won.won, won.chips], [true, B.played + B.win.person]);
+    const rows = await s.store.query("acct#null", "");
+    assert.deepEqual(rows, []);
+
+    // one nobody came back to goes with its Quick Pitch
+    const more = match(s, code, { A: [b.id], B: [null] }, { n: 2 });
+    await more.start();
+    assert.equal((await games()).length, 2);
+    s.advance(DAY);
+    const left = await games();
+    assert.deepEqual(
+      left.map((g) => [g.n, g.over, g.pitch.faded]),
+      [[1, true, true]],
+    );
+  },
+  () => checking(),
 );
 
 // senders that keep what they are given; `gone`, a token its service has dropped
@@ -1550,9 +1685,6 @@ both(
     assert.equal(await sent(3), "kept");
     s.advance(1);
     assert.equal(await sent(4), "variant");
-    // and no new pitch of it is made
-    const made = await s.make(a.cookie, { variant: "baseball" });
-    assert.equal(made.json.error, "variant");
   },
   () => checking(),
 );
@@ -2127,7 +2259,6 @@ both(
       ["GET", "/account/export"],
       ["GET", `/pitch/${pitch}`],
       ["GET", `/pitch/${pitch}`, { query: "variant=any" }],
-      ["POST", "/pitches", { body: { variant: "speed", mode: "invite" } }],
       ["PUT", "/account/turn-notices", { body: { on: true } }],
     ];
     const seen = [];
@@ -2146,7 +2277,7 @@ both(
         assert.deepEqual(await ask(now), was, `${method} ${path}`);
         seen.push(was.status);
       }
-    assert.ok(seen.includes(200) && seen.includes(403), seen.join());
+    assert.ok(seen.includes(200) && seen.includes(401), seen.join());
     // the same accounts from a 4.x client have every mode, whatever their rows say
     const headers = { "x-throwing-wood-modes": "4.1" };
     for (const { cookie, id } of [none, some, had]) {
@@ -2186,7 +2317,7 @@ both(
 );
 
 both(
-  "public starts need a compatible client and never change private grants",
+  "a compatible client sees the public modes, and private grants never change",
   async (s) => {
     const { cookie, id } = await s.signIn("home@example.test");
     const policy = modePolicy({
@@ -2233,9 +2364,11 @@ both(
           body: { variant, mode: "invite" },
         })
       ).status;
-    assert.equal(await make("baseball"), 403);
-    assert.equal(await make("baseball", headers), 201);
-    assert.equal(await make("power", headers), 403);
+    // a pitch asks nothing of the account's list, only that the mode is not paused
+    for (const more of [undefined, headers]) {
+      assert.equal(await make("baseball", more), 201);
+      assert.equal(await make("power", more), 403);
+    }
     for (const offset of [-1, 0, 1])
       assert.equal(
         await mayKeepHome(s.store, id, "power", T0 + offset, T0 + 1, policy),

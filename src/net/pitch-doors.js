@@ -74,12 +74,7 @@ export class PitchDoors {
     this.welcome?.setHost(host);
     // the pitch first (2.1.2, the Arriving board): its name, scene and who is on a side
     if (!this.welcome?.setPitch || !r?.doc) return;
-    let scene = "day";
-    try {
-      scene = sceneId(optionsOf(r.doc).scene);
-    } catch {
-      scene = "day";
-    }
+    const shown = this.welcomePitch(r.doc);
     const l = lobbyOf(r.doc);
     const here = new Set(r.members.map((m) => m.id));
     const people = [];
@@ -93,15 +88,28 @@ export class PitchDoors {
           });
     // the pitch behind the card in the pitch's scene, as behind the lobby (QA
     // 2026-12-10: it stood in Park, whatever the pitch's scene)
-    if (this.welcomeClose) this.game.showScene?.(scene);
+    if (this.welcomeClose && shown.scene) this.game.showScene?.(shown.scene);
     this.welcome.setPitch({
+      ...shown,
+      people,
+      pin: this.record?.pin === true || !!r.pinOn,
+    });
+  }
+
+  // The pitch's name and scene on the welcome (a game mode's own: src/modes/pitch.js).
+  welcomePitch(doc) {
+    let scene = "day";
+    try {
+      scene = sceneId(optionsOf(doc).scene);
+    } catch {
+      scene = "day";
+    }
+    return {
       // a Quick Pitch's head says so, never its tag (the States board)
       name: this.record?.quick ? LOBBY_TEXT.quick : this.pitchTitle(),
       scene,
       sceneName: sceneName(scene),
-      people,
-      pin: this.record?.pin === true || !!r.pinOn,
-    });
+    };
   }
 
   // JOIN THE GAME: the lobby, where a side is picked.

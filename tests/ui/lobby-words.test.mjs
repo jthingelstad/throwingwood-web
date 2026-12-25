@@ -5,11 +5,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import "../net/room-engine.mjs";
+import { fakeDom } from "./fake-dom.mjs";
+import { registerJsx } from "../../tools/jsx.mjs";
+
+registerJsx();
 
 const {
   headFacts,
   gameLine,
   watchingLine,
+  watchersOf,
   LOBBY_TEXT,
   BOT_PLAYS,
   BOT_LEVELS,
@@ -68,6 +73,41 @@ test("This game: one line, the sides first, defaults left out", () => {
     gameLine({ opening: "six", raising: "auto", togo: "off" }),
     "6 batons · raise auto",
   );
+});
+
+test("a room's display is on the pitch and in no list of who watches", async () => {
+  const members = [
+    { id: "ann", role: "player", me: {} },
+    {
+      id: "tv",
+      role: "observer",
+      me: { name: "Tumbling Balsa", screen: true },
+    },
+    { id: "bo", role: "observer", me: { screen: "yes" } },
+    { id: "cy", role: "player" },
+  ].map((m) => ({ connected: true, ...m }));
+  const teams = { A: ["ann"], B: [] };
+  assert.deepEqual(
+    watchersOf(members, teams).map((m) => m.id),
+    ["bo", "cy"],
+  );
+  // the card between matches says the same
+  fakeDom();
+  const { WatchCard } = await import("../../src/ui/watching.js");
+  const card = new WatchCard({}, {}, {}, { code: "k7m2qx4p" });
+  const line = (list) => {
+    card.update({
+      you: "bo",
+      host: "ann",
+      status: "open",
+      doc: { teams },
+      members: list,
+      nameOf: (id) =>
+        ({ ann: "Ann", tv: "Tumbling Balsa", bo: "Bo" })[id] ?? id,
+    });
+    return card.watchList.textContent;
+  };
+  assert.equal(line(members.slice(0, 3)), "Watching Bo (you)");
 });
 
 test("Watching: two names, then how many more; Nobody", () => {

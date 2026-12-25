@@ -70,7 +70,7 @@ import {
   playingSide,
 } from "./seats.js";
 import { Lobby, SEAT_SAYS, LEVEL_WORD, LOBBY_TEXT } from "../ui/lobby.js";
-import { shuffled } from "../ui/lobby-words.js";
+import { isScreen, shuffled } from "../ui/lobby-words.js";
 import { firstVisit, openJoinCode } from "../ui/welcome.js";
 import { pinInHash } from "../ui/share-pitch.js";
 import { SCENE_TEXT, openScenePicker } from "../ui/scene-tiles.js";
@@ -492,8 +492,13 @@ export class Pitch {
     });
 
     // a device that has never played sees the welcome first, on a pitch someone else
-    // made (onReady takes it away for the host of a new pitch)
-    this.welcoming = !this.observe && this.welcomes && firstVisit(prefs);
+    // made (onReady takes it away for the host of a new pitch), unless the host of
+    // another pitch brought it along
+    this.welcoming =
+      !this.observe &&
+      this.welcomes &&
+      !this.broughtHere() &&
+      firstVisit(prefs);
     if (this.welcoming) this.showWelcome();
     else this.lobby.show();
     this.renderLobby();
@@ -534,7 +539,7 @@ export class Pitch {
   }
   lanesAnswered() {}
 
-  // PLAY SOMETHING ELSE: a signed-in host's, on a page with game modes
+  // PLAY SOMETHING ELSE: the host's, on a page with game modes
   // (`env.others`, src/main.js), between matches; null when there is nothing to offer.
   playOther() {
     const { others, room } = this;
@@ -542,12 +547,15 @@ export class Pitch {
       return null;
     return () => others.open(this);
   }
+  // Whether "Play something else" brought this page here (src/modes/pitch.js pitchHref).
+  broughtHere() {
+    return new URLSearchParams(location.search).get("moved") === "1";
+  }
   // A Kubb pitch the host of another one just made for everybody there (`?moved=1`): made
   // already, whoever comes first, so its record says what it is and nobody is asked.
   async movedHere() {
     const { finding } = this;
-    if (!finding || new URLSearchParams(location.search).get("moved") !== "1")
-      return;
+    if (!finding || !this.broughtHere()) return;
     const rec = await finding.pitchRecord(this.code).catch(() => null);
     if (rec?.scene && rec.faded == null)
       this.madeWith = {
@@ -573,8 +581,8 @@ export class Pitch {
     return true;
   }
 
-  // The host took everyone to another pitch; or everyone but this player, whose account
-  // cannot play it: that is said, and no more.
+  // The host took everyone to another pitch; or everyone but this player, whom a pitch
+  // server before 71 leaves behind without an account: that is said, and no more.
   onMove({ to, variant }) {
     if (to) return this.others?.go(to, variant, { moved: true });
     this.lobby?.say?.(OTHER_WORDS.left);
@@ -2756,7 +2764,7 @@ export class Pitch {
       !!this.pitches && this.mode === "match" && !coveredByCard(this.ui);
     const list = shown
       ? (this.room?.members ?? [])
-          .filter((m) => m.role === "observer" && m.connected)
+          .filter((m) => m.role === "observer" && m.connected && !isScreen(m))
           .map((m) => ({
             id: m.id,
             name: this.lobbyNameOf(m.id),

@@ -140,7 +140,7 @@ import { END_TEXT } from "./ui/end-card.js";
 import { openBadges } from "./ui/badges-board.js";
 import { openPlayerSheet } from "./ui/player-sheet.js";
 import { loadName, saveName } from "./game/player-name.js";
-import { accountModel, openCardEditor, openSignIn } from "./ui/account.js";
+import { accountModel, openSignIn } from "./ui/account.js";
 import { badgesCaller } from "./engine/badges-host.js";
 import { bootSignIn } from "./ui/signin.js";
 import { bootSteamPair, steamCode } from "./ui/steam-pair.jsx";
@@ -1574,11 +1574,9 @@ async function openMode(code) {
 }
 
 // "Play something else" on a pitch (src/modes/other.js): the modes this build plays, and
-// Kubb. For a signed-in host, since a mode's pitch belongs to an account and takes in
-// signed-in players alone. Following a host to another pitch is any page's.
+// Kubb. Any host's: a guest's next pitch is a Quick Pitch, as the one they made.
 const others = {
-  ids: () =>
-    apiUrl() && profileSignedIn() ? modesHere({ modes: profileModes() }) : [],
+  ids: () => (apiUrl() ? modesHere({ modes: profileModes() }) : []),
   on: () => others.ids().length > 0,
   go: (code, id, opts) => goTo(pitchHref(code, id, opts)),
   async open(pitch) {
@@ -1596,6 +1594,7 @@ const others = {
           room: pitch.room,
           api: findingApi({ base: apiUrl() }),
           variant: id === KUBB_MODE.id ? null : id,
+          quick: profileSignedIn() !== true,
         }),
       staying: async (id) =>
         (await pitch.room.whoStays(id === KUBB_MODE.id ? null : id)).map((m) =>
@@ -1606,88 +1605,23 @@ const others = {
   },
 };
 
-// Shared pitches require an account. A public solo game also works offline.
-// Keep a saved game resumable even when new starts have been turned off.
+// A mode opens for everybody, a paused one only for what was begun before the pause: a game
+// kept on this device, or a pitch's own link.
 async function modeDoor(cards) {
   await switches();
   await Promise.all([loadProfileOnce(), access.refresh()]);
   const solo = params.get("solo") === "1" || lessonPage;
-  const door = {
-    offline: () =>
-      config.stage4 &&
-      solo &&
-      (access.visible(null).includes(variant) ||
-        !!keptModeGame(variant) ||
-        !!raceResult(variant)),
-    returning: () => config.stage4 && !solo && params.get("make") !== "1",
-    disabled: () => config.stage4 && access.disabled(variant),
-    signedIn: () => (socialOn("accounts") ? profileSignedIn() : false),
+  loading.hidden = true;
+  const mod = await openDoor(variant, {
     engine: !!config.modeEngine?.modes?.includes(variant),
-    signIn:
-      socialOn("accounts") && apiUrl()
-        ? () =>
-            new Promise((resolve) => {
-              openSignIn(ui, {
-                api: accountApi({ base: apiUrl() }),
-                turnstile: config.turnstile ?? null,
-                onSignedIn: (acc) => {
-                  if (acc) setProfile(acc);
-                  resolve(true);
-                },
-                onClose: () => setTimeout(() => resolve(false), 0),
-              });
-            })
-        : null,
-    profile: () => !!profileName(),
-    // a friend's link: who asks, and to which game. Waited for a moment only
-    invite: solo
-      ? null
-      : async () => {
-          const code = pitchCode();
-          if (!code || params.get("make") === "1" || !apiUrl()) return null;
-          const known = Promise.all([
-            findingApi({ base: apiUrl() }).pitchRecord(code, "any"),
-            loadMode(variant),
-          ]).then(([rec, mod]) => ({
-            name: rec?.maker?.name ?? null,
-            mode: access.present(mod)?.name ?? null,
-          }));
-          return Promise.race([
-            known,
-            new Promise((done) => setTimeout(() => done(null), 2500)),
-          ]);
-        },
-    makeProfile:
-      socialOn("accounts") && apiUrl()
-        ? async () => {
-            const engine = await makeEngine();
-            const names = namesOf(engine);
-            return new Promise((resolve) => {
-              openCardEditor(ui, {
-                api: accountApi({ base: apiUrl() }),
-                names,
-                engine,
-                account: null,
-                name: loadName(prefs, names),
-                first: true,
-                onSaved: (acc) => {
-                  setProfile(acc);
-                  // the device keeps generated names alone (a typed one is the card's)
-                  if (acc?.card?.name && names.passes("player", acc.card.name))
-                    saveName(prefs, names, acc.card.name);
-                  resolve(true);
-                },
-                onClose: () => setTimeout(() => resolve(false), 0),
-              });
-            });
-          }
-        : null,
+    disabled: () => access.disabled(variant),
+    returning: () =>
+      solo
+        ? !!keptModeGame(variant) || !!raceResult(variant)
+        : params.get("make") !== "1",
     cards,
     home,
-    reload,
-  };
-  loading.hidden = true;
-  const mod = await openDoor(variant, door);
+  });
   loading.hidden = false;
   return access.present(mod);
 }
@@ -2093,7 +2027,11 @@ async function boot() {
               openSignIn(ui, {
                 api: accountApi({ base: apiUrl() }),
                 turnstile: config.turnstile ?? null,
-                onSignedIn: () => resolve(true),
+                onSignedIn: (acc) => {
+                  // a mode's pitch takes the new card from here (ModePitch)
+                  if (mod && acc) setProfile(acc);
+                  resolve(true);
+                },
                 onClose: () => setTimeout(() => resolve(false), 0),
               });
             })

@@ -1904,11 +1904,6 @@
     "sv": "{0}{1}. Fortsätt där du slutade eller börja om.",
     "es": "{0}{1}. Continúa donde lo dejaste o empieza una partida nueva."
   },
-  "{0} invites you to {1}.": {
-    "sv": "{0} bjuder in dig till {1}.",
-    "de": "{0} lädt dich zu {1} ein.",
-    "es": "{0} te invita a {1}."
-  },
   "Manage {0}": {
     "sv": "Hantera {0}",
     "de": "{0} verwalten",

@@ -26,6 +26,7 @@ import {
 import PITCH_NAME_LIST from "../pitch-server/pitch-names.json" with { type: "json" };
 import { shownPitchName } from "../pitch-shown.mjs";
 import { isModeGame, isVariant, modeScene } from "../pitch-server/variants.mjs";
+import { MODE_POLICY } from "../pitch-server/mode-policy.mjs";
 import { houseList, houseOf } from "../pitch-server/src/house.mjs";
 import { houseFor } from "../pitch-server/src/lobby.mjs";
 import RULES from "./typed-rules.json" with { type: "json" };
@@ -410,10 +411,15 @@ export function fadesAt(row, now, fadeMs = SOCIAL_LIMITS.fadeMs) {
 
 // A Quick Pitch that has ended, as near as the api can tell: the pitch server ends one
 // 24 hours after the last person leaves, and the api sees only its games and its first
-// opening, so one with neither for 24 hours is taken as ended.
-export function quickEnded(row, now, endMs = SOCIAL_LIMITS.quickEndMs) {
+// opening, so one with neither for 24 hours is taken as ended. `at`: the last throw of a
+// match under way there, for a reader that knows it.
+export function quickEnded(
+  row,
+  now,
+  { endMs = SOCIAL_LIMITS.quickEndMs, at = 0 } = {},
+) {
   if (!isQuick(row)) return false;
-  const seen = Math.max(row.last ?? 0, row.opened ?? 0, row.made ?? 0);
+  const seen = Math.max(row.last ?? 0, row.opened ?? 0, row.made ?? 0, at);
   return now >= seen + endMs;
 }
 
@@ -588,6 +594,8 @@ export function createSocial({
   kit, // from accounts.mjs: { signedIn, within, netKey, searched, failed, hash, nameOf }
   scenes,
   limits = SOCIAL_LIMITS,
+  // which game modes are paused (../pitch-server/mode-policy.mjs)
+  policy = MODE_POLICY,
   now = Date.now,
   did = () => {},
   // an account made a pitch (its `made#` row is in): its badges settled (badges.mjs,
@@ -783,8 +791,9 @@ export function createSocial({
     const variant = msg.variant ?? null;
     if (variant !== null && !isVariant(variant))
       fail("bad-variant", "That is not a game mode.");
-    if (variant !== null && quick)
-      fail("bad-variant", "A game mode has no Quick Pitch.");
+    // (`403 variant`: the code every client knows for a mode it may not play now)
+    if (variant !== null && Object.hasOwn(policy.disabled, variant))
+      fail("variant", "This game mode is taking a break.");
     const scene =
       variant !== null ? modeScene(variant, msg.scene ?? null) : msg.scene;
     if (variant === null ? !scenes.includes(scene) : scene === null)
@@ -812,11 +821,8 @@ export function createSocial({
         limits.quickPerNetworkHour,
       );
     } else {
-      let acct;
-      ({ id, acct } = await kit.signedIn(req));
+      ({ id } = await kit.signedIn(req));
       if (variant !== null) {
-        if (!acct.modes?.includes(variant))
-          fail("variant", "Your account cannot play this game mode yet.");
         if (msg.mode !== undefined && msg.mode !== "invite")
           fail("bad-mode", "A game mode's pitch is Invite only.");
       } else {
@@ -2247,35 +2253,43 @@ export function createSocial({
     };
   }
 
-  // A pitch as a page of games shows it, read once a page.
+  // A pitch as a page of games shows it, its record read once a page. `at` is the last
+  // throw of a match under way there, which keeps a Quick Pitch from being taken as ended.
   function placeShower() {
-    const places = new Map();
+    const records = new Map();
     const t = now();
-    return async (code) => {
-      if (!places.has(code)) {
-        const row = await store.get(`pitch#${code}`, "place");
-        let pitch = null;
-        if (row) {
-          const faded =
-            fadedAt(row, t, limits.fadeMs) !== null || quickEnded(row, t);
-          pitch = {
-            tag: (isRecord(row) ? await tagOfPitch(code, row) : null) ?? null,
-            name: shownPitchName(row.name),
-            scene: row.scene ?? null,
-            ...(faded ? {} : { code }),
-            faded,
-          };
-        } else
-          pitch = { tag: null, name: null, scene: null, code, faded: false };
-        places.set(code, pitch);
-      }
-      return places.get(code);
+    const recordOf = async (code) => {
+      const row = await store.get(`pitch#${code}`, "place");
+      return { row, tag: isRecord(row) ? await tagOfPitch(code, row) : null };
+    };
+    const read = (code) => {
+      if (!records.has(code)) records.set(code, recordOf(code));
+      return records.get(code);
+    };
+    return {
+      async show(code, at = 0) {
+        const { row, tag } = await read(code);
+        if (!row)
+          return { tag: null, name: null, scene: null, code, faded: false };
+        const faded =
+          fadedAt(row, t, limits.fadeMs) !== null || quickEnded(row, t, { at });
+        return {
+          tag: tag ?? null,
+          name: shownPitchName(row.name),
+          scene: row.scene ?? null,
+          ...(faded ? {} : { code }),
+          faded,
+        };
+      },
+      quickOver: async (code, at) =>
+        quickEnded((await read(code)).row, t, { at }),
     };
   }
 
   // GET account/games?variant=<id>: the account's matches of a game mode, by when they
   // started, newest first, on whichever device (API.md "Modes"). One that ended with
-  // no result is left out, so a page may hold fewer than its size.
+  // no result is left out, so a page may hold fewer than its size: one cut short by the
+  // end of its Quick Pitch too.
   async function myModeGames(req, id, variant) {
     const prefix = modeGamesOf(variant);
     const c = cursorIn(req.query.get("cursor"));
@@ -2288,17 +2302,19 @@ export function createSocial({
     const list = rows.slice(0, limits.gamesPage);
     await kit.modeChecks?.again(id, list);
     const show = seatShower();
-    const placeOf = placeShower();
+    const places = placeShower();
     const games = await Promise.all(
       list.map(async (row) => {
         const state = row.over ? null : await pitches?.getState(row.pitch);
         const line = modeGameLine(row, state, now(), limits.modeWaitMs);
         if (!line) return null;
+        const at = line.over ? 0 : line.at;
+        if (!line.over && (await places.quickOver(row.pitch, at))) return null;
         const own = row.seats?.[row.side] ?? [];
         const other = row.seats?.[row.side === "A" ? "B" : "A"] ?? [];
         return {
           ...line,
-          pitch: row.pitch ? await placeOf(row.pitch) : null,
+          pitch: row.pitch ? await places.show(row.pitch, at) : null,
           with: await Promise.all(own.filter((s) => s?.acct !== id).map(show)),
           vs: await Promise.all(other.map(show)),
         };
@@ -2332,7 +2348,7 @@ export function createSocial({
     });
     const list = rows.slice(0, limits.gamesPage);
     const show = seatShower();
-    const placeOf = placeShower();
+    const places = placeShower();
     const games = [];
     for (const r of list) {
       const seats = isObject(r.seats) ? r.seats : {};
@@ -2354,7 +2370,7 @@ export function createSocial({
         pitch:
           r.kind === "device" || typeof r.pitch !== "string"
             ? null
-            : await placeOf(r.pitch),
+            : await places.show(r.pitch),
         with: await Promise.all(mine.map(show)),
         vs: await Promise.all(theirs.map(show)),
         // a watched game's team boundary: the first `split` of `vs` are side A

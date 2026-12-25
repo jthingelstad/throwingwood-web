@@ -11,6 +11,7 @@ import { tonight, tonightWords } from "../replay/games.js";
 import { linkOrigin } from "../site/config.js";
 import { lobbyOf, isSeat, optionsOf } from "../net/lobby.js";
 import { sceneId, sceneName } from "../render/scenes.js";
+import { watchersOf } from "./lobby-words.js";
 
 export class WatchCard {
   // hooks: { replay(), join(), home() }
@@ -169,9 +170,7 @@ export class WatchCard {
         ? sentence`Waiting for ${st.nameOf(st.host)} to start the match.`
         : phrase("Waiting for the host to start the match.")
       : phrase("Nobody has picked a side yet.");
-    const watching = st.members.filter(
-      (m) => !l.teams.A.includes(m.id) && !l.teams.B.includes(m.id),
-    );
+    const watching = watchersOf(st.members, l.teams);
     clear(this.watchList);
     this.watchList.append(h("span.opt-label", phrase("Watching ")));
     watching.forEach((m, i) => {

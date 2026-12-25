@@ -1354,19 +1354,22 @@ error or a server without this call hides nothing. It never reads an account's `
 The Beta label describes Power's rules and balance, independent of access.
 
 Clients on 4.1 send `x-throwing-wood-modes: 4.1` on sign-in and account calls, including
-pitch creation and card requests. The service then answers with every public mode, whatever
+card requests. The service then answers with every public mode, whatever
 the account's flag says, on `account` and in the card. Clients that send no header (web 3.x,
 the 3.2 and 3.3 apps) see only the account's own flag, as before 4.0. Mode results use the
 recorded engine.
 A disabled mode is paused for everybody. Keep it in the public list when pausing it. The
 pause timestamp in `backend/pitch-server/mode-policy.mjs`
 lets earlier matches finish under the same limits as a revoked flag. Publish the same
-policy to both services so the pitch refuses a fresh start even on an old card.
+policy to both services: the api makes no pitch of a paused mode and the pitch starts nothing
+in one.
 
 **The flag.** For clients from before 4.0, until it is retired. An account that may play modes has them in every `account` answer,
 `modes: ["baseball", "power"]`, with `turnNotices` ("Your turn" below); the key is absent for one with none, and so for every
 account without access. Its card token carries the same list as `m` ("The card token"),
-so a change reaches a pitch with the next token. No call of the api sets it: the operator
+which a pitch server from before 71 read. The flag has no say in who makes a mode's pitch or
+plays on one: since web 4.0.2 anybody may (Jamie, 2026-12-25: "Once live everyone should
+engage with them the same."). No call of the api sets it: the operator
 does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantModes`,
 `revokeModes`, `listModes`). Which players hold it is in the table alone.
 
@@ -1374,20 +1377,26 @@ does, with the workstream's `./tw modes` (`backend/api/modes-flag.mjs`: `grantMo
 counted as any other. The flag's row keeps the time (`ended`) until the mode is given again,
 and the `account` answer lists such modes as `modesEnded` (absent for none, `turnNotices` with
 it): for a page to let its player back into a running match, never to offer the mode. The card's
-`m` leaves them out: the pitch knows by its own seats who is in the match. A match from Home is
+`m` leaves them out. A match from Home is
 taken when it began before that time, for 7 days after it; "Your turn" goes on for a match that
 began before; and `account/chips` asks again for those modes' checks too. Everything else
 answers as for an account that never had the mode.
 
-**Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch: a lasting one,
-Invite only (`mode` absent or `invite`, else `400 bad-mode`; `quick` is `400
-bad-variant`), with a `name` and `pin` as any other. `scene` is one of the mode's own, or left
+**Pitches.** `POST pitches` with `variant: "<id>"` makes a mode's pitch, as a pitch of Kubb is
+made ("The pitch record"): with a session a lasting one of the account's, Invite only (`mode`
+absent or `invite`, else `400 bad-mode`), with a `name` and `pin` as any other; with `quick:
+true` and no session a **Quick Pitch**, on the terms of Kubb's: no owner, name, place or PIN,
+Invite only, on no list, in the same 120 an hour from one network, and over 24 hours after the
+last person leaves. `{ "quick": true, "variant": "baseball" }` is a whole request.
+
+`scene` is one of the mode's own, or left
 out for its first; a scene belongs to one mode, so any other is `400 bad-scene`, a mode's on a
 pitch of Kubb too (`MODES` in `variants.mjs` lists them: `ballpark`; `forge`; `speedway`). It
 cannot be changed later (`409 fixed`). `game` names one of the mode's games where it has several
 (`speed`: `kingrace`), else `400 bad-game`; the host may pick another in the lobby. `400
-bad-variant` for an id that is not one, `403 variant` for a paused mode, or from a client before 4.0 for an account without the flag. Its
-record and every answer that shows it carry `variant`, and `game` when it was named. Making one earns nothing and is no `pitch-make` line.
+bad-variant` for an id that is not one, `403 variant` for a paused mode. Its
+record and every answer that shows it carry `variant`, and `game` when it was named. Making one earns nothing and is no `pitch-make` line. (An api from before web 4.0.2 answers
+`quick` with a `variant` `400 bad-variant`.)
 
 A client that says nothing about modes never learns of one. A mode's pitch is on no list,
 map, profile or card, and the calls that take a code or a tag answer for it as for one
@@ -1402,13 +1411,15 @@ that names nothing, unless the request's query names it: `?variant=<id>`, or
 | `PUT account/watch/<code>`                                        | `403 variant`: nobody follows one | the same                                       |
 
 **On the pitch.** The pitch server reads `variant` on the record and takes only a join that
-names it with a card whose `m` has it, keeps a match for a week, lets the account take its
+names it, from a guest or an account, keeps a match for a week, lets an account take its
 seat up from any device, and puts `variant` in the `body` of every push of that pitch
 (PROTOCOL.md section 4e). It sends no `lobby` push for one.
 
 **Its matches.** A mode's pushes say `variant`, and its matches are kept apart from Kubb's:
 the replay and the result as any other's, for a year (an unfinished one's state 30 days),
-and a row for each player's account. They are on no `account/games` page, game log, list of
+and a row for each player's account. A guest's seat has no row, is paid nothing and counts for
+no badge; the account it plays has its own as against anybody, with the guest's name of the match and
+no tag in `vs`. They are on no `account/games` page, game log, list of
 friends or regulars, have no tag, no claim and no product line, and count toward no badge.
 Their chips are their mode's own ("Chips and facts" below). The pitch counts its own games and takes the
 time of the last, so it does not fade while it is played. Emotes sent on it count as on any
@@ -1471,7 +1482,7 @@ from Home's ("Games from Home"), null for a pitch's. `time` is a race's: this ac
 milliseconds as the check played it, absent until then and for a racer who did not finish. `game` is the one of the mode's games it was, from its options,
 null for the first. `options` is what its players picked of the mode's options (`{ "innings": 9 }`), absent when
 that was nothing: the names and values are the engine's (`modes`), and a client says only those its engine offers. A match that ended with no result (its pitch went on to another, or
-nobody has thrown for 14 days) is left out, so a page may hold fewer than 20. A pitch with
+nobody has thrown for 14 days, or for 24 hours on a Quick Pitch, which has then ended) is left out, so a page may hold fewer than 20. A pitch with
 no match yet is in `account/pitches?variant=<id>`, which also lists the ones the account has
 played on. `replay?pitch=<code>&n=<n>&variant=<id>` (or `any`) gives the replay, with
 `variant` in the answer and each line of `games`; without `variant` it answers as for a pitch
@@ -1826,7 +1837,8 @@ earns the beta bonus when it is kept ("Chips").
   is claimed, or this account keeps the match already), `409 not-yet` (the match is not
   kept whole yet: ask again shortly), `429 slow-down` (30 claims an account an hour).
 
-A seat whose `keep` came from a pitch server without commitments cannot be claimed.
+A seat whose `keep` came from a pitch server without commitments cannot be claimed, nor a
+seat in a game mode's match (`403 not-yours`): a guest who signs in keeps the games after it.
 
 ## Chips (Throwing Wood 3.0)
 
@@ -2200,15 +2212,15 @@ The record is the pitch's `place` row in the accounts table, grown (`social.mjs`
 pitch record"), so the regulars, the map, Watch a pitch, the export and deleting an
 account read it as before.
 
-| Call                      | Method | Body                                                                    | Answer                             |
-| ------------------------- | ------ | ----------------------------------------------------------------------- | ---------------------------------- |
-| `pitches`                 | POST   | `{ name, scene, mode, point?, pin? }` or `{ name, scene, quick: true }` | `201 { pitch }`                    |
-| `pitch/<code>`            | GET    |                                                                         | `200 { pitch }`                    |
-| `pitch/<code>`            | DELETE |                                                                         | `204` (pull up stakes)             |
-| `pitch/<code>/scene`      | PUT    | `{ scene }`                                                             | `200 { pitch }`                    |
-| `pitch/<code>/open-again` | POST   | `{}`                                                                    | `200 { pitch }`                    |
-| `pitch/<code>/players`    | GET    | query `sort`, `cursor`                                                  | `200 { players: [], total, next }` |
-| `account/pitches`         | GET    |                                                                         | `200 { pitches: [pitch] }`         |
+| Call                      | Method | Body                                                                                                           | Answer                             |
+| ------------------------- | ------ | -------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `pitches`                 | POST   | `{ name, scene, mode, point?, pin? }` or `{ name, scene, quick: true }`; `variant` for a game mode's ("Modes") | `201 { pitch }`                    |
+| `pitch/<code>`            | GET    |                                                                                                                | `200 { pitch }`                    |
+| `pitch/<code>`            | DELETE |                                                                                                                | `204` (pull up stakes)             |
+| `pitch/<code>/scene`      | PUT    | `{ scene }`                                                                                                    | `200 { pitch }`                    |
+| `pitch/<code>/open-again` | POST   | `{}`                                                                                                           | `200 { pitch }`                    |
+| `pitch/<code>/players`    | GET    | query `sort`, `cursor`                                                                                         | `200 { players: [], total, next }` |
+| `account/pitches`         | GET    |                                                                                                                | `200 { pitches: [pitch] }`         |
 
 `pitch` is `{ code, name, scene, mode, open, quick, listed, pin, pinCode?, point, made,
 last, games, regulars, faded, mine }`:
@@ -2277,7 +2289,7 @@ answered as null, so those pitches go by their tags with no migration.
   `{ lat, lon }` (kept to 0.01 degree, as "Pitch places") and no other mode takes one
   (`400 bad-point`); `pin` is four digits as a string, or absent (`400 bad-pin`). Twenty
   a day an account (`429 slow-down`).
-- A Quick Pitch (`quick: true`) needs no session: Invite only (`mode` absent or
+- A Quick Pitch (`quick: true`), Kubb's or a game mode's, needs no session: Invite only (`mode` absent or
   `invite`), no owner, no place, no PIN, never listed. 120 an hour from one network
   (`429 slow-down`). It ends 24 hours after the last person leaves it (the pitch server
   says so: PROTOCOL.md), and its games are kept. It is in nobody's `account/pitches`.
