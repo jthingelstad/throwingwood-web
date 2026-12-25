@@ -173,6 +173,10 @@ test("two with one baton: said, unless what it did is the bigger news", () => {
   assert.deepEqual(said(calm, took(3)), ["Triple!"]);
   assert.deepEqual(said(calm, took(4)), ["4 with one baton!"]);
   assert.deepEqual(said(took(2), took(2)), [], "once");
+  // BACK in a replay, from a later throw to this one
+  const later = took(1, (v) => (v.lanes.A.batons += 1));
+  later.lanes.A.last.t = 33000;
+  assert.deepEqual(said(later, took(2)), []);
   const cracked = took(2, (v) => {
     v.lanes.E.cracks = 1;
     v.events = [{ kind: "crack", lane: "E", by: "A", at: 1, cracks: 1 }];
