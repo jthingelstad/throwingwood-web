@@ -327,6 +327,10 @@ export function mountPickPitch(
       status.append(statusEl({ title: W.badTag }, "pick-bad-tag"));
       return;
     }
+    if (state === "no-code") {
+      status.append(statusEl({ title: W.noCode }, "pick-no-code"));
+      return;
+    }
     if (state === "signed-out") {
       const e = emptyWords(filter, { signedIn: false });
       status.append(
@@ -367,7 +371,13 @@ export function mountPickPitch(
                       W.newPitch,
                     ),
                   ]
-                : [],
+                : e.code
+                  ? [
+                      button(W.join, () => openTyped(e.code!), "go", {
+                        "data-test": "pick-code-join",
+                      }),
+                    ]
+                  : [],
             },
             "pick-empty",
           ),
@@ -468,6 +478,39 @@ export function mountPickPitch(
     if (key) cache.put(key, answer);
     show(answer, cursor);
     if (!cursor) schedule();
+  }
+
+  // A typed code opens its pitch. One that names none says so here: at /p/ the pitch server
+  // opens any unused code, and a slip of the thumb would be a new pitch of your own with
+  // no friend on it. An api that does not answer leaves it to that page.
+  async function openTyped(code: string) {
+    const n = asking;
+    const ask = <K extends keyof ApiAnswers>(call: string, query: any) =>
+      apiCall<ApiAnswers[K]>({
+        base,
+        call,
+        query,
+        credentials: "same-origin",
+        fetch,
+      });
+    let known = true;
+    if (base && online())
+      try {
+        await ask<"GET /pitch/{code}">(`pitch/${code}`, { variant: "any" });
+      } catch (err) {
+        // a house has no record
+        if (err?.status === 404)
+          known = await ask<"GET /pitches/list">("pitches/list", {
+            filter: "house",
+          }).then(
+            (a) => readList(a).pitches.some((p: any) => p?.code === code),
+            () => true,
+          );
+      }
+    if (n !== asking) return;
+    if (known) return go(link(`/p/${code}`));
+    state = "no-code";
+    draw();
   }
 
   function show(answer: Record<string, any> | null, cursor: any) {
@@ -625,10 +668,11 @@ export function mountPickPitch(
           if (state !== "ready" && state !== "signed-out") return;
           const found = state === "ready" ? rows : [];
           if (fieldIntent(typed, { rows: found }).kind === "code")
-            go(link(`/p/${intent.code}`));
+            return openTyped(intent.code!);
         });
       }
-      return go(link(`/p/${intent.code}`));
+      // a pasted link says it all, a watch link's and a game's too
+      return text ? openTyped(intent.code!) : go(link(`/p/${intent.code}`));
     }
     if (intent.q !== q) {
       q = intent.q;

@@ -36,6 +36,13 @@ export function readCode(text: string) {
   return PITCH_CODE.test(raw) ? raw : null;
 }
 
+// A code as the api makes them, twelve letters and digits: what the list offers to open as
+// it is typed. "Sunny Bay" could be a code by readCode's rule and is far likelier a name.
+export function madeCode(text: string) {
+  const code = readCode(text);
+  return code?.length === 12 && /\d/.test(code) ? code : null;
+}
+
 // The filters, in the board's order: the first FILTERS_SHOWN in the segmented bar, the
 // rest in MORE's card (web 3.1.3). "scene" is the client's: By scene asks the list with
 // filter=all and the scene picked.
@@ -138,6 +145,11 @@ export const PICK_WORDS = Object.freeze(
     noMatch: (q: string) => sentence`No pitch called "${q}".`,
     noMatchMore:
       "A pitch with a PIN opens from its link or #tag. Ask its maker.",
+    // a whole code with no pitch of that name: the pitch it opens (JOIN_WORDS.found)
+    found: (code: string) => sentence`Pitch ${code.toUpperCase()}`,
+    // JOIN_WORDS.wrong: the code typed names no pitch
+    noCode:
+      "No pitch with that code. Check the letters, or paste the whole link.",
     badTag: "That is not a tag. A tag is # and 8 letters and numbers.",
     nearAsk: "Share your location to see pitches near you.",
     nearAskMore:
@@ -512,7 +524,8 @@ export const searchText = (text: string) => {
 // ---------- empty lists and counts ----------
 
 // A list with no rows says why in one line, and at most one way on (the States and
-// Filters boards). { title, text, signIn?, make? }. q: the search; signedIn: false asks
+// Filters boards). { title, text, signIn?, make?, code? }. q: the search, which may be a
+// friend's code typed in whole: then the pitch it opens; signedIn: false asks
 // to sign in on Yours, Following and Played on; sceneName names a By scene pick.
 export function emptyWords(
   filter: string,
@@ -524,6 +537,8 @@ export function emptyWords(
   }: { q?: string; signedIn?: boolean; scene?: any; sceneName?: any } = {},
 ) {
   const W = PICK_WORDS;
+  const code = q ? madeCode(q) : null;
+  if (code) return { title: W.found(code), code };
   if (q) return { title: W.noMatch(q), text: W.noMatchMore };
   if (!signedIn && SIGNED_IN_FILTERS.includes(filter))
     return {

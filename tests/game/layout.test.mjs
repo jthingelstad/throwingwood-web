@@ -11,6 +11,7 @@ import {
   skipPlace,
   layoutFor,
   worldFit,
+  boardFit,
   stillFit,
   panFor,
   isTall,
@@ -314,6 +315,29 @@ test("a wide canvas keeps the renderer's framing", () => {
   assert.equal(worldFit(1280, 768), null);
   assert.equal(stillFit(844, 390), null);
   assert.equal(panFor(1280, 768, 30), 200);
+});
+
+test("on a phone on its side the far line stands under Baseball's scoreboard", () => {
+  for (const [W, H] of [
+    [844, 390],
+    [932, 430],
+    [667, 375],
+  ]) {
+    const under = 132;
+    const f = boardFit(W, H, under, 40);
+    assert.ok(f.oy + 40 * f.k >= under + 18, `${W}x${H}`);
+    // the frame keeps its foot and its middle
+    assert.ok(Math.abs(f.oy + 240 * f.k - H) < 1e-9);
+    assert.ok(Math.abs(f.ox + 200 * f.k - W / 2) < 1e-9);
+    // a far line that is clear already: the picture is not made smaller
+    assert.equal(boardFit(W, H, 60, 96), null);
+  }
+  // an inkast's aim has the line higher still: its true height counts, not the upright view's 40
+  const inkast = boardFit(844, 390, 116, 14);
+  assert.ok(inkast.oy + 14 * inkast.k >= 116 + 14, "a far kubb's height");
+  assert.equal(boardFit(390, 844, 132, 40), null, "upright");
+  assert.equal(boardFit(1280, 768, 132, 40), null, "a tall wide screen");
+  assert.equal(boardFit(844, 390, 132, null), null);
 });
 
 // A phone on its side (Jamie's two-hands ask, 2026-11-19, and the panel that
