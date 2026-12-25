@@ -313,7 +313,8 @@
   overflow: hidden;
   pointer-events: none;
 }
-.lk-shell:not([data-shown="play"]) .lk-scenery {
+.lk-shell:not([data-shown="play"]) .lk-scenery,
+.lk-shell:not(.lk-wide)[data-page="settings"] .lk-scenery {
   visibility: hidden;
 }
 .lk-scenery-layer,
