@@ -25,6 +25,8 @@
 //   paint              bare wood, stakes, ink, the king's marks; litOf(item),
 //                      a piece's own light (the neon's sides), or none
 //   clearing           where the ground ends round the pitch, or none
+//   ownRough           true where `beyond` draws the ground right up to the pitch, so
+//                      the rough's tones are not painted over it (terrain.js)
 //   sky, rough, beyond, lightGround, lines, scenery, beforePieces, baton,
 //   afterPieces        the hooks, in drawing order
 //   reflect            a glossy floor's reflections (Techno's grid), or none

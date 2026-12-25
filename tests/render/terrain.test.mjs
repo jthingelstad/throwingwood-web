@@ -8,7 +8,11 @@ import { createCanvas } from "@napi-rs/canvas";
 import { Game } from "../../src/game/game.js";
 import { Engine } from "../../src/engine/index.js";
 import { bundleLua } from "../../tools/lua-bundle.mjs";
-import { terrainView, groundUnder } from "../../src/render/terrain.js";
+import {
+  terrainView,
+  groundUnder,
+  drawTerrain,
+} from "../../src/render/terrain.js";
 import { Stage, sceneFromQuery } from "../../src/render/scenes.js";
 import {
   drawMinimap,
@@ -372,4 +376,20 @@ test("the minimap turns the painted court halves and the seeded rock with each p
   }
   drawMinimap(ctx, rect, { surface: "grass" });
   assert.deepEqual(pixel(0, 2), [95, 164, 60]);
+});
+
+test("a place that draws its own ground round the pitch keeps it: only the pitch has tones", () => {
+  const view = terrainView(pitches.mars, "A");
+  const tones = (ground, ownRough) => {
+    const ctx = createCanvas(400, 300).getContext("2d");
+    const cam = lookAt([0, -3, 3], [0, 5, 0], 350);
+    const B = { left: 0, right: 400, top: 0, bottom: 300 };
+    drawTerrain(ctx, cam, B, ground, view, ownRough);
+    return [...view.palettes.get(ground).values()].flat().length;
+  };
+  const count = (base) => view.cells.filter((c) => c.base === base).length;
+  assert.ok(count("rough") > 0);
+  const paint = { pitch: "#808080", stripe: "#909090", rough: "#404040" };
+  assert.equal(tones({ ...paint }, false), view.cells.length);
+  assert.equal(tones({ ...paint }, true), view.cells.length - count("rough"));
 });

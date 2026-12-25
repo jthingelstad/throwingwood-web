@@ -407,6 +407,7 @@ export function makeSpeedway({ reduced = false, race = null } = {}) {
     light: DAYLIGHT,
     paint: DAY_PAINT,
     clearing: null,
+    ownRough: true,
     throwEdge: true, // a light place: the throw's marks each on a dark edge (throw-hud.js)
     sky: drawCeiling,
     beyond: (ctx, cam, kx, B, G, scene) =>

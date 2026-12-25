@@ -193,6 +193,10 @@
   text-transform: uppercase;
   visibility: hidden;
 }
+.pw-spend.wordy {
+  padding: 0 8px;
+  font-size: 16px;
+}
 .pw-dock.ready .pw-spend {
   visibility: visible;
 }

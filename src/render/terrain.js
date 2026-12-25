@@ -152,7 +152,9 @@ function tint(hex, level) {
   );
 }
 
-export function drawTerrain(ctx, cam, B, ground, view) {
+// `ownRough`: a scene that draws the ground round the pitch itself (the Ballpark's dirt and
+// plate, the Forge's cracks) keeps it, and only the pitch has its tones.
+export function drawTerrain(ctx, cam, B, ground, view, ownRough = false) {
   if (!view?.cells.length) return;
   let groups = view.palettes.get(ground);
   // made again when a served look has recoloured the ground since (src/render/look.js)
@@ -161,6 +163,7 @@ export function drawTerrain(ctx, cam, B, ground, view) {
     groups.revision = lookRevision;
     const tones = new Map();
     for (const { corners, base, level } of view.cells) {
+      if (ownRough && base === "rough") continue;
       let palette = tones.get(base);
       if (!palette) tones.set(base, (palette = []));
       const paint = ground[base] ?? ground.pitch;
