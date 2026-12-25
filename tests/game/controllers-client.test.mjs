@@ -352,7 +352,7 @@ test("4.1 controller, keyboard and mouse complete one guided hand without duplic
   );
   assert.equal(
     await p.evaluate(() => window.__kubb.game.engine.version),
-    "4.1.4",
+    "4.1.6",
   );
   assert.deepEqual(errors, []);
 });

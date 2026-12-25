@@ -162,19 +162,19 @@ separate from the guest setting. The `privateModes` cases record the current
 account filter for a build that carries all three modes. They describe the
 private build only.
 
-### The same game on 4.1.4
+### The same game on 4.1.6
 
 [baseball-hand-4.1.json](../tests/fixtures/baseball-hand-4.1.json) carries the
-start, starting hash, action hashes and saved position from kubb-engine v4.1.4.
+start, starting hash, action hashes and saved position from kubb-engine v4.1.6.
 Check `referenceSha256` against the bytes of `baseball-hand.json`. Keep that
 file's setup, four strokes, nine actions and facts, with the companion's `rev` as
 `facts.rev`. Use its `engine`, `start`, `h0` and `save` and pair each action at index `i` with
 `hashes[i]`. Each engine needs its own snapshot and hashes.
 
-With an unpacked kubb-engine v4.1.4 source tree, run from this repo's root
+With an unpacked kubb-engine v4.1.6 source tree, run from this repo's root
 
 ```sh
-TW_BASEBALL_41_DIR=/path/to/kubb-engine-4.1.4 node --test tests/contract/baseball-hand.test.mjs
+TW_BASEBALL_41_DIR=/path/to/kubb-engine-4.1.6 node --test tests/contract/baseball-hand.test.mjs
 ```
 
 The test checks the Lua bundle against the tag's `engine.json` digest
